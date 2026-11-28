@@ -32,12 +32,15 @@ injury system. We have all four. Building any of them again would be the mistake
    you; the gang never runs out of cartridges; your own shot has a small random cone on top of the sway.
 7. **A dropped gun is scenery.** Nobody, you included, can pick one up.
 
-**The plan:** eight small steps, each a session. The first four make one fight in saloon B that Sean
+**The plan:** eight small steps (ten since Sean's additions), each a session. The first four make one fight in saloon B that Sean
 can play and score: the lab's fight moved into saloon B (no new scene, no new lab), its frame fixed,
 the Colt's trigger made honest, then **Sean plays and fills in the brief's scorecard**. What he scores
 lowest decides the order of the other four (what they know, what you hear, guns and cartridges, the
 hideout tuned). Fire in the valley, a navigation mesh, voiced barks and next-morning repairs wait
 until after the slice.
+
+**Sean answered the picks on 2026-11-28: yes to all** (section 7 has the list; C1 is #1349, the gun
+sounds #1350), and added comfort settings (C3b) and the moment of the hit (C9) to the plan.
 
 **Decided while this was written** (Sean, 2026-11-28): there is **no rule against shooting unarmed
 people**: "there are no rules in the game - if you shoot someone unarmed that's on the player". The
@@ -239,16 +242,18 @@ Sean scores lowest in C4; the order below is the guess. Nothing here touches `hu
 | **C1** | **The fight in saloon B.** A lab arena in the valley's saloon B at night: the three gang men, the room's own evening (a handful of townsfolk, the band), you at the door or the card table, by seed. The lab's matrix run headless (about 100 fights, D and D+), a play key, a film, `SCORECARD.md` (the brief's card, as a file to copy). **No behaviour changes.** | nothing | `baseline.md` for saloon B: length, who hits first, endings, unfair shots, cover changes, and the frame's cost by system; Sean has a build number and a key to press | Opus, medium |
 | **C2** | **The fight's frame.** From C1's numbers: the first-shot hitch (materials made on first use), the cover search's long frames, the men's cost with the room's townsfolk. Cut waste only; nothing faked. | C1 | The saloon B fight holds the people budget with the room's cast, and no frame over twice the budget in 20 seeded fights (the exact line set from C1's baseline) | Opus, medium |
 | **C3** | **The Colt's trigger.** A blocked pull answers (the dead trigger's click, the hand's small move); a press made just before the gun is ready is kept, as the Winchester's is; the lab measures press-to-shot in ticks; the wound and tuck numbers move to data; the random cone on your shot goes, if Sean says so (decision 3), with the gun lab's R50 before and after. | nothing (beside C2) | Tests for each; `test_gun_feel` green; press-to-shot is one tick when ready | Sonnet, medium |
+| **C3b** | **Comfort settings** (added by Sean, 2026-11-28). In `Settings` and the options screen: volume (master, and guns and voices apart if the buses allow), and a strength each for view kick, view bob and gun sway on the view, down to off. They change what the camera does, never where the ball goes: the gun's own kick and sway stay. | nothing (beside C3) | Each setting saved and tested; at "off" the camera holds still through a shot and the shot lands where it did before; `test_gun_feel` green at the defaults | Sonnet, medium |
 | **C4** | **Sean plays it.** Twenty fights or as many as he likes, D against D+, the scorecard filled once. A blind playtest agent plays it first (`tools/playtest.md`). This answers #349 and #257. | C1-C3 | A filled scorecard in `docs/playtests/`; D+ in or out; the two lowest scores named | Sean; a Sonnet session to write it up and set D+ |
 | **C5** | **What they know.** Smoke and haze in `Senses._visibility`; the press, rage, flee and tend on `last_known`; fighters mind fire as calm men do. | C4 | The lab's unfair shots at zero over 100 fights; a test that a man behind his own smoke loses you; fight length and endings no worse | Opus, medium |
 | **C6** | **What you hear.** Other men's steps (boards, dirt), their hammers, a body down, a case on the floor, glass underfoot; the gang's guns sound like their guns; two or three room sizes of reverb. All through `GameAudio`. (Sound lane.) | C4 | Each sound has a test that it plays at the man's place and is muffled through a wall; Sean listens in the C1 arena | Sonnet, medium |
 | **C7** | **Cartridges and guns on the floor.** A man carries a counted belt; dry, he says so and then runs, gives up or goes for a gun on the floor; you can pick one up (its loads as they were). | C4; decision 4 | Tests: a dry man stops firing; a gun picked up fires what it held; the save keeps it | Opus, medium |
 | **C8** | **The hideout, tuned.** What C4-C7 taught, applied to No Justice's fight: its posts, its men's nerve, the chance you get. | C4 | Sean's word on #349's "is it too hard"; `test_no_justice_whole` green; the four endings each reached by the bot | Opus, medium |
+| **C9** | **The moment of the hit** (added by Sean, 2026-11-28; it reopens his 2026-10-18 decision to take the flinch out, so it starts with a choice, not a change). In the falls lab and the saloon B arena, the same seeded hits filmed with what already exists and is switched off: the recorded hit clips (`LibraryMotion.hits`, `Settings.library_motion`), the `dying`/`fade` muscle tone (`TONE_GAME`), D+'s `wince`, and a small flinch at a ball scaled by where it hit. Sean picks from the films; only his pick goes into the game. A balance controller stays after the slice. | C4 (his scores for impact say how far to go) | Before-and-after films for each option (the `human_body.gd` rule); his pick on by default with its dials in data; `test_falls`, `test_bodies`, `test_get_up` green; the fight's frame no worse | Opus, medium |
 
 **After the slice** (an `after slice` issue each when someone reaches it, not now): fire in the
 valley's fights (lamps that spill and burn); a navigation mesh that follows broken walls; voiced
 barks (after #1150 and the takes); an active balance controller and the falls' open faults; repairs
-the morning after; view-kick and volume settings and captions for sounds; the Sharps, derringer and
+the morning after; captions for sounds; the Sharps, derringer and
 knife by #733's order; a mine.
 
 ## 5. Test plan
@@ -321,6 +326,13 @@ knife by #733's order; a mine.
 7. **Fire in the valley's fights.** The brief's falling lantern needs the fire system in the
    valley, which costs frame time nobody has measured there. Recommended: **after the slice**; until
    then a shot lamp goes dark.
+
+**Answered, 2026-11-28** (Sean, #1347: "yes to all your recommendations"): 1 no Schofield; 3 the
+cone comes out; 4 guns can be picked up; 5 C1-C4 are slice work; 6 D+ is played in saloon B (#349
+and #257 closed into #1349); 7 fire after the slice. He added: sound really needs improving, so
+**C6 runs straight after C1**; the gun reports are remade from recordings in the sound lab as the
+dynamite's were, with a board for the sound effects (#1350); and two steps joined the plan, **C3b**
+(comfort settings) and **C9** (the moment of the hit).
 
 Not asked again: "may unseen men think less often" is #1321's finding 2. Recorded gunshots, a
 navigation mesh and voiced barks are not decisions yet.
