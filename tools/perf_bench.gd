@@ -85,6 +85,8 @@ var catch_up_guard := false
 
 
 func _initialize() -> void:
+	if not NativeGuard.require(self):  # the plain stop (#1328)
+		return
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seconds="):
 			seconds = float(a.substr(10))

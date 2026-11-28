@@ -108,6 +108,6 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   Three valley test runs at once run out of memory.
 - Tests at night in the valley turn the murder off (`-- --no-murder`); a drawn rifle on Main Street sets the
   gang off (use the rope range).
-- A fresh container: Godot 4.7.2's zip from GitHub, `cargo build --release` the plugin (.so to `bin/`), import (~10 min). project.godot changes select all tests.
+- A fresh container: run `tools/setup.sh` (Godot 4.7.2, the plugin built into `bin/`, the import; ~10 min the first time). Without the plugin the valley refuses to start. project.godot changes select all tests.
 - Bridge commands: LAYOUT "The dev bridge". `bridge.py start` is the old town (the gang, the store, the widow) unless
   `--game-args=--world=valley` or a story `--mission=`; clock held (`clock on`).
