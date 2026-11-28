@@ -1,7 +1,8 @@
 # Recorded sounds (issue #596): Freesound can't be reached from the workspace, so its API is called
 # here (tools/sounds/fetch.py; CC0 only; the Sonniss bundles not at all). Runs on a push to a
-# gameplay sound branch that changes tools/sounds/, or by hand. The pool goes to the branch
-# claude/gameplay-dynamite-sound-pool (one orphan commit, [skip ci]; the workspace can't reach the
+# sound branch that changes tools/sounds/, or by hand. The dynamite's branches search queries.json,
+# the guns' (claude/sound-gun*, #1350) queries_guns.json. The pool goes to the branch
+# <branch>-pool (one orphan commit, [skip ci]; the workspace can't reach the
 # artifacts' storage) ENCRYPTED to tools/sounds/pool_key.pub (tools/sounds/pool_key.sh): Freesound's
 # API terms allow intermediate copies only and no publishing of its content outside the game
 # (1b, 4a). With no public key only the run's log is pushed.
@@ -9,7 +10,7 @@ name: Sounds fetch
 
 on:
   push:
-    branches: ["claude/gameplay-dynamite-sound*"]
+    branches: ["claude/gameplay-dynamite-sound*", "claude/sound-gun*"]
     paths: ["tools/sounds/**", ".github/workflows/sounds.yml"]
   workflow_dispatch:
 
@@ -26,7 +27,10 @@ jobs:
       - name: Fetch
         env:
           FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
-        run: python3 tools/sounds/fetch.py --out=build/sounds 2>&1 | tee build-sounds.log
+        run: |
+          q=tools/sounds/queries.json
+          case "${{ github.ref_name }}" in claude/sound-gun*) q=tools/sounds/queries_guns.json ;; esac
+          python3 tools/sounds/fetch.py --out=build/sounds --queries=$q 2>&1 | tee build-sounds.log
       - name: Seal the pool
         if: always()
         run: |
@@ -44,4 +48,4 @@ jobs:
           git init -q -b pool
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git add -A && git commit -qm "Sounds fetched by run ${{ github.run_number }} [skip ci]"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pool:claude/gameplay-dynamite-sound-pool
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "pool:${{ github.ref_name }}-pool"

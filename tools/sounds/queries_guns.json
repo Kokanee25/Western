@@ -1,0 +1,14 @@
+{
+  "_doc": "What tools/sounds/fetch.py searches Freesound for (CC0 only) for the guns' recorded sets (#1350): the Colt, the coach gun and the Winchester, near and far, indoors, and their actions. min_s/max_s: the recording's length; keep: how many of the layer go in the pool.",
+  "per_query": 6,
+  "layers": {
+    "colt_near":    {"min_s": 0.4, "max_s": 8,  "keep": 10, "queries": ["black powder revolver", "colt 45 gunshot", "revolver gunshot outdoor", "44 magnum gunshot", "pistol shot outdoor"]},
+    "colt_far":     {"min_s": 1,   "max_s": 15, "keep": 6,  "queries": ["distant gunshot pistol", "gunshot far away", "gunshot echo"]},
+    "shotgun_near": {"min_s": 0.4, "max_s": 8,  "keep": 10, "queries": ["shotgun blast", "12 gauge shotgun", "double barrel shotgun", "shotgun outdoor"]},
+    "shotgun_far":  {"min_s": 1,   "max_s": 15, "keep": 6,  "queries": ["distant shotgun", "shotgun far away", "shotgun echo"]},
+    "rifle_near":   {"min_s": 0.4, "max_s": 8,  "keep": 10, "queries": ["lever action rifle", "30-30 rifle shot", "winchester rifle", "rifle shot outdoor", "black powder rifle"]},
+    "rifle_far":    {"min_s": 1,   "max_s": 15, "keep": 6,  "queries": ["distant rifle shot", "rifle shot echo valley", "gunshot distant hunting"]},
+    "indoor":       {"min_s": 0.4, "max_s": 8,  "keep": 8,  "queries": ["gunshot indoor", "gunshot room", "shotgun indoor"]},
+    "actions":      {"min_s": 0.2, "max_s": 6,  "keep": 14, "queries": ["revolver cock hammer", "revolver cylinder spin", "lever action reload", "shotgun break open", "double barrel shotgun reload"]}
+  }
+}
