@@ -10,8 +10,9 @@
 > - **"The New Occidental"** is saloon B's sign (#886); the slice's saloon is saloon B.
 > - **The slice comes first** (#953): the brief's "combat vertical slice" feeds the slice's own
 >   fights (No Law's night, the hideout, the cabin), not a separate track.
-> - **"Harlan's inability to shoot unarmed people"** is not a rule anywhere in DESIGN.md, the story
->   bible or the code (the audit's "Owner decisions").
+> - **"Harlan's inability to shoot unarmed people" is not a rule** (Sean, 2026-11-28: "there are no
+>   rules in the game - if you shoot someone unarmed that's on the player"). The player can shoot
+>   anyone; the town judges the deed (DESIGN.md §9, §10). Nothing is to be built that stops the shot.
 
 ---
 
