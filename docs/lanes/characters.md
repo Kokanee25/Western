@@ -11,7 +11,8 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   Sean before any training run; give each man's cost before paying. Studio ledger $82.88 of $85 (check it).
 - AI crowd men (Meshy 7.1 on fal, #1303, #1339): tried and set aside (Sean, 2026-11-28: "we need meta"). Ten made
   (Studio `docs/crowd_six/`, branch `claude/studio-crowd-six`): fine for trousered men at 10 m+, but clothes and hats
-  baked on, a skirt fails the fit, the talking face tears on beards. The crowd stays MetaHuman.
+  baked on, a skirt fails the fit, the talking face tears on beards. The crowd stays MetaHuman. AI garments for MetaHumans instead: a Meshy hat looks right on the townsman but needs
+  a seat by his scalp and his hair under it (#1342; Studio `docs/metahuman_hat/`). Studio ledger $84.31 of $85.
 
 ## What's in the game
 - Every Studio man: MakeHuman face grafted (20 blend shapes), `FaceLife`, `FaceSpeech` (talking), skinned
