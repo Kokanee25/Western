@@ -56,9 +56,8 @@ the history in `docs/status/`.
   origin/main`), run all the tests, and **merge small and often**: one finished, tested piece
   of work per merge, not a day's worth. **Don't pile on:** if main's "Test and build" is still
   running, wait for it to finish before you merge (Sean, 2026-10-21: many labs at once). **Suspended from
-  2026-11-13 evening until Sean says otherwise** (about ten PRs ready at once merged one an hour): merge as
-  soon as your PR's own "Test and build" is green, after merging main in; if main goes red after, the next
-  session finds which merge did it and fixes it first. The
+  2026-11-13 until Sean says otherwise:** merge as soon as your PR's own "Test and build" is green, after
+  merging main in; if main goes red after, the next session finds which merge did it and fixes it first. The
   status logs merge by union (`.gitattributes`), so two sessions' entries both land.
 - **CI builds PRs, not branch pushes** (Sean, #504: Actions minutes): run the tests locally
   before every push. A plain push to your branch builds nothing; opening the PR builds it, and
@@ -118,11 +117,9 @@ the history in `docs/status/`.
 - **Playtests before Sean:** once the dev bridge exists, a build with new gameplay is played first
   by a playtest agent that hasn't read the code (`tools/playtest.md`), and its report
   (`docs/playtests/<date>.md`) goes with the build.
-- **Refactor and adversarial review:** every few weeks or at each milestone, a Fable session
-  restructures what has grown messy and reviews the codebase for what's fragile, slow, untested or
-  likely to break. It reports before changing anything. This is the only Fable review: PRs are
-  not sent to Fable one by one (Sean, 2026-10-31, too many tokens). A session merges its PR once
-  "Test and build" is green, and its issues don't add a Fable review step.
+- **Refactor and adversarial review:** every few weeks a Fable session restructures what has grown
+  messy and reviews for what's fragile, slow or untested; it reports before changing anything. It is the
+  only Fable review: PRs aren't sent to Fable one by one (Sean, 2026-10-31).
 - **Motion:** people move by mocap; breathing, idles, flinches, aim and recoil are procedural,
   driven by dials (tunable numbers), not keyframes.
 
@@ -156,27 +153,21 @@ the valley's numbers are `docs/reviews/2026-11-valley-bench.md` (after the peopl
   and runs headless for automated tests.
 - **Language: GDScript** by default. Use C# only for a measured performance hotspot, and ask first.
 - **Target: PC / big screen**, keyboard + mouse and controller. First person only.
-- **Look:** render the 3D scene into a SubViewport (1280×720 by default since 2026-09-30; was 640×360)
-  and scale it to the window with nearest-neighbour filtering; the chunky pixels are the textures'
-  squares, each several screen pixels big. Keep the internal resolution a setting (F2).
+- **Look:** the 3D scene renders into a SubViewport (1280×720 by default, F2 changes it) scaled to the
+  window with nearest-neighbour filtering; the chunky pixels are the textures' squares.
 - **AI characters:** called through a small relay server that holds the API key (OpenRouter, so the
   model can be switched). **The key never goes in this repo or in the game build.** The AI is only
-  called for conversation, asynchronously — never inside the frame loop. Since 2026-10-06 (DESIGN.md
-  §9 "Conversation") it only *reads* what the player types or says into a deed; people answer with
-  written, recorded lines (ElevenLabs, voiced by a script), and the game works fully without it.
+  called for conversation, asynchronously — never inside the frame loop. It only *reads* what the player
+  types or says into a deed (DESIGN.md §9); people answer with recorded lines, and the game works without it.
 - **Asset pipeline: Blender, run headless by script** (`blender -b --python …`) in the cloud workspace.
   Most props and buildings are built in code (see DESIGN.md §4 and `src/structures/`); Blender is for
   what code does poorly. Scripts live in the repo (`tools/blender/`) so every step is repeatable: bodies
-  and faces, fitting garments to body types, splitting bodies at joints with finished stumps, rigging
-  and retargeting mocap, cleaning up any AI-generated models (decimate, fix normals/UVs/scale), and
-  exporting glTF for Godot. Framing and timber numbers: Sean is not a framer (he's framed two
-  things); use published references (USDA Wood Handbook, period carpentry manuals), not him.
-  Blender MCP (driving a live Blender window) is optional later, once Sean has a PC that can run it,
-  for hands-on art-direction sessions.
-- **Motion capture:** Sean records on his iPhone (Move One / Rokoko Vision) following
-  `docs/MOCAP.md` (shot list, recording rules, naming). Raw FBX goes in `assets/mocap/raw/`; a headless
-  Blender script retargets, cleans (foot sliding, jitter, loops) and exports glTF to `assets/animations/`.
-  Recoil and deaths are never recorded: recoil is procedural, deaths are ragdoll.
+  and faces, garment fitting, body splitting, rigging and mocap retargeting, cleaning AI-generated
+  models, glTF export. Framing and timber numbers come from published references (USDA Wood Handbook,
+  period carpentry manuals), not Sean.
+- **Motion capture:** Sean records on his iPhone following `docs/MOCAP.md`; raw FBX in `assets/mocap/raw/`,
+  a headless Blender script retargets and cleans it into `assets/animations/`. Recoil and deaths are
+  never recorded: recoil is procedural, deaths are ragdoll.
 - **External asset APIs** (Meshy for 3D, image models, voice services) are called with keys stored as
   environment secrets — never in the repo.
 - **Saving:** only when the player sleeps in a bed. Save files store the difference from the authored
@@ -203,12 +194,11 @@ the valley's numbers are `docs/reviews/2026-11-valley-bench.md` (after the peopl
 
 ## Build plan
 
-**The plan is `docs/ROADMAP.md`: phases, steps, gates and the ▶ Now marker. Work only on your
-lane's current step there.** Done before it (history in `docs/status/`): M0 skeleton, M1 the
-revolver, M2 bodies and its follow-ups, M3 structures, fire and dynamite, M4 steps 1–4 (senses,
-deeds and the ladder, a day in town, the gang together). M4's steps 5–9 and M5 are in the
-roadmap's Phases 3 and 5; rope, the town build-out beyond the block, and M6+ wait until after the
-demo. The first slice's definition (DESIGN.md §12) is the roadmap's Gate D.
+**The plan is `docs/ROADMAP.md`: phases, steps, gates and the ▶ Now marker. Work only on your lane's current
+step there.** Now (Sean, 2026-11-26): the vertical slice of the opening in the valley (the list is #953), **with no
+fixed date: it is done when its list is done**. The three missions and **free roam** (one evening in town worth
+playing with no mission running) come first; the cloth solver and the dancer's act go last. Earlier work (M0-M4's
+first steps, the labs, the realistic look) is history in `docs/status/`. The slice's definition is Gate D (DESIGN.md §12).
 
 ## Working lean
 
@@ -374,12 +364,12 @@ python3 tools/bridge.py stop
 keeping it under ~10 KB: where things stand, what's open, the traps. No history in these files: that goes in
 `docs/status/` and the PR. The roadmap (`docs/ROADMAP.md`) decides what each lane does next.
 
-- `docs/lanes/art.md`: the real look, the material library and judges, buildings in mission order (the jail done, #811; next its stone as rubble, #860, then the general store).
-- `docs/lanes/gameplay.md`: the slice's missions (No Justice built to its four endings, #966), the townsfolk, the valley, weapons.
+- `docs/lanes/art.md`: the real look, the material library and judges, the buildings in mission order (doctor's, jail, store, saloon B, church, hotel, Railroad Saloon, line shack, undertaker's, Harlan's homestead; open: the land's second pass, the floors' haze, #964).
+- `docs/lanes/gameplay.md`: the missions (No Law, No Justice built to its four endings), free roam (cards, the bar, things overheard, the town drunk, saving by sleeping), the townsfolk, the valley, benches and CI.
 - `docs/lanes/characters.md`: the Studio and recipe, Harlan (#692, #693), faces and motion.
-- `docs/lanes/props.md`: the kit and factory (saloon B's S1 and S2 made, not placed; next S3, #892).
+- `docs/lanes/props.md`: the kit and factory (the line shack's L1, the undertaker's U1, the store's G1-G4, saloon B's S1-S3 and S5, the booze; next S5's steps 7-8, S4).
 - `docs/lanes/sound.md`: GameAudio, the fiddler (#799), voiced lines (#807).
 
-Latest status entries: `docs/status/2026-11-24_onward.md` (the end of the file). The full Current state as
+Latest status entries: `docs/status/2026-11-24_onward.md` (the end of the file; it holds the lanes' trimmed history of 2026-11-28). The full Current state as
 it stood until 2026-11-11: `docs/status/current-state-2026-11-11.md` (only to trace history).
 DESIGN.md's backlog (§11) and the prompt library (`docs/prompts/`) are frozen until Sean names one.
