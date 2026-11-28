@@ -105,6 +105,27 @@
 				"kid": {"at": [7.62, 0.78, 0.4]}
 			},
 			"camera": {"at": [0.0, 3.0, -12.0], "look": [8.0, 2.0, -1.0]}
+		},
+		"saloon_b": {
+			"what": "C1 (#1349): the valley's saloon B at night, its evening going on (the bar's drinkers, the card table, the band, as No Law's night has the room: ValleyFolk's set): Brody at the bar, Lyle by the middle card table, the Kid at the back by the piano corner; you just in at the corner door (odd seeds) or at No Law's card table (even seeds; `at=door|table` picks). Places in the building's own space (config/buildings/saloon_b.json: x along the front, z back, the floor 0.95), set in the world by its lot's transform.",
+			"world": "valley",
+			"hall": "saloon",
+			"spec": "res://config/buildings/saloon_b.json",
+			"floor": 0.95,
+			"room_rect": [0.1, 0.1, 16.36, 13.36],
+			"start": "standoff",
+			"lamps": {"lit": "saloon"},
+			"player": {"at": [14.06, 0.95, 2.4], "facing": "gang"},
+			"starts": {
+				"door": {"at": [14.06, 0.95, 2.4], "facing": "gang"},
+				"table": {"at": [12.0, 0.95, 5.2], "facing": "gang"}
+			},
+			"gang": {
+				"brody": {"at": [3.4, 0.95, 4.8]},
+				"lyle": {"at": [7.2, 0.95, 6.6]},
+				"kid": {"at": [9.0, 0.95, 12.0]}
+			},
+			"camera": {"at": [15.6, 3.6, 1.0], "look": [6.0, 1.0, 8.0]}
 		}
 	}
 }

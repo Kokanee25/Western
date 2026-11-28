@@ -13,7 +13,8 @@ const FallLog := preload("res://experiments/gunfight_lab/fall_log.gd")
 ## A ball of his that lands this soon after he was last stepped out from a post (s) came from out there.
 const OUT_LATE := 0.25
 ## Prof's timers that are people (CLAUDE.md's frame budget table, "People").
-const PEOPLE := [&"people_body", &"people_prep", &"people_skeleton", &"senses", &"outlaw_brain", &"civilian_brain", &"player", &"town_life", &"blood"]
+const PEOPLE := [&"people_body", &"people_prep", &"people_skeleton", &"senses", &"outlaw_brain", &"civilian_brain", &"player", &"town_life", &"blood",
+	&"valley_folk", &"saloon_room"]
 ## How long with nobody firing before a fight's called a lull (both sides lost each other).
 const LULL := 45.0
 ## A ball into the ground this near a man's line of sight to another (m) throws dust across it.
@@ -34,6 +35,12 @@ var player: Player
 var opts := {}
 var scen := {}
 var _origin := Vector3.ZERO
+## The arena's own space in the world: the spec saloon's (a shift) or saloon B's (its lot's
+## transform, turned as the valley sets it); the street's own metres are the world's.
+var _xf := Transform3D.IDENTITY
+## In the valley (saloon B, C1 #1349): the town's people (ValleyFolk), the room's evening round the fight.
+var folk: ValleyFolk
+var _murder_was := true
 ## Played (style human): does your draw turn them (the lab's protocol), or only your shot and the
 ## count (play.gd: as in town, they warn you; opts draw_turns=false)?
 var draw_turns := true
@@ -70,6 +77,16 @@ var _prof_fight := {}
 var _prof_calm := {}
 var _people_frames: Array = []  # people ms each frame of the fight
 var _frame_us: Array = []
+## The worst frames (C1, #1349): the WORST_N heaviest, each with its time and heaviest systems; the
+## heaviest frame in the FIRST_SHOT_S after the first shot (the first-shot hitch); the gang's brains'
+## heaviest frame and how many frames they took over BRAIN_LONG_MS.
+const WORST_N := 8
+const FIRST_SHOT_S := 0.3
+const BRAIN_LONG_MS := 2.0
+var _worst: Array = []
+var _first_shot_ms := 0.0
+var _brain_max := 0.0
+var _brain_long := 0
 var _last_us := 0
 var _calm_frames := 0
 var _fight_frames := 0
@@ -151,6 +168,25 @@ func setup() -> String:
 	clock.set_time(hour)
 	clock.set_time_scale(1.0)
 	var town := street.get_node_or_null(^"TownLife") as TownLife
+	var valley := String(scen.get("world", "")) == "valley"
+	if valley != (street is ValleyWorld):
+		return "%s is in the %s: start the game with%s -- --world=valley" % [opts.scenario, "valley" if valley else "old town", "" if valley else "out"]
+	var places: Waypoints = town.places if town else null
+	if valley:
+		# Saloon B in the valley (C1, #1349): the room as the night has it (ValleyFolk's set: the bar,
+		# the card table, the band, whoever's drinking), the arena's places in the building's space.
+		folk = (street as ValleyWorld).folk
+		if folk == null or not folk.halls.has(String(scen.hall)):
+			return "no %s in the valley's folk (built with --no-buildings?)" % scen.hall
+		places = folk.places
+		_xf = (folk.halls[String(scen.hall)] as Node3D).global_transform
+		_floor_y = (_xf * Vector3(0.0, float(scen.get("floor", 0.95)), 0.0)).y
+		# No Law's murder is the clock's at 22:00 on the first night: not in the middle of this.
+		_murder_was = ValleyFolk.murder_auto
+		ValleyFolk.murder_auto = false
+		var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(String(scen.spec)))
+		for q: Array in spec.posts.free:
+			_posts.append(_xf * Vector3(float(q[0]), float(scen.get("floor", 0.95)), float(q[1])))
 	if scen.get("building", "") == "spec":
 		# The building lab's saloon, out in the desert west of town (F5's eighth stop), its ways
 		# joined to the town's places; built the first time (a few seconds), then left to settle.
@@ -160,28 +196,42 @@ func setup() -> String:
 		var dressing: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://experiments/gunfight_lab/dressing.json")) if dress != "" else {}
 		SpecSaloon.ensure(street, town.places, dressing.get(dress, []))
 		_origin = SpecSaloon.Play.ORIGIN
+		_xf = Transform3D(Basis(), _origin)
 		_posts = _spec_posts()
 		_floor_y = SpecSaloon.at(Vector3(0.0, 0.78, 0.0)).y
 		if not built:
 			await lab.physics_frames(30)
-	town._arrived = true  # the gang's day doesn't start on its own: they're the lab's
-	for g in town.gang:
-		if is_instance_valid(g):
-			g.queue_free()
-	town.gang.clear()
+	if town:
+		town._arrived = true  # the gang's day doesn't start on its own: they're the lab's
+		for g in town.gang:
+			if is_instance_valid(g):
+				g.queue_free()
+		town.gang.clear()
 	Prof.on = true
 	PhysicsWindow.add_to(get_tree().root)  # the frame as window, step and rest (per_system_ms)
 	_prof_last = Prof._sum.duplicate()
 	# You: where the scenario puts you, your gun out (or away, walking into an ambush).
 	var p: Dictionary = scen.player
+	# Several places you might start (saloon B: at the door, at the card table): `at=NAME`, else by
+	# the seed (odd the first, even the second, ...).
+	var starts: Dictionary = scen.get("starts", {})
+	if not starts.is_empty():
+		var names := starts.keys()
+		var pick := String(opts.get("at", ""))
+		if not starts.has(pick):
+			pick = String(names[(int(opts.seed) - 1) % names.size()] if int(opts.seed) >= 1 else names[0])
+		p = starts[pick]
+		record["start_at"] = pick
 	var at := _at(p.at)
+	if valley:
+		at.y = folk.floor_under(at.x, at.z, at.y) + 0.05
 	player.global_position = at
 	player.velocity = Vector3.ZERO
 	var gang_mid := Vector3.ZERO
 	for id: String in scen.gang:
 		gang_mid += _at(scen.gang[id].at) / float((scen.gang as Dictionary).size())
 	var facing: Variant = p.get("facing", "gang")
-	var yaw := HumanBody.yaw_toward(at, gang_mid) if facing is String else deg_to_rad(-float(facing))
+	var yaw := HumanBody.yaw_toward(at, gang_mid) if facing is String else deg_to_rad(-float(facing)) + _xf.basis.get_euler().y
 	player.rotation.y = yaw
 	var gun: WeaponViewmodel = player.revolver() if opts.weapon == "revolver" else player.shotgun()
 	human = opts.style == "human"
@@ -195,6 +245,11 @@ func setup() -> String:
 		var until := Engine.get_physics_frames() + 240
 		while Engine.get_physics_frames() < until and not (player.weapon == gun and gun.drawn):
 			await get_tree().physics_frame
+	if valley:
+		# The clock's jumped to the night: the room's people take their night places and settle
+		# (a frame each as they're placed) before the calm second is measured.
+		await lab.seconds(float(scen.get("settle", 3.0)))
+		_prof_last = Prof._sum.duplicate()
 	if not human:
 		await lab.seconds(1.0)  # a second of the street as it is, for the frame's calm share
 	else:
@@ -233,10 +288,12 @@ func setup() -> String:
 			if other != id:
 				friends.append(StringName(other))
 		brain.friends = friends
-		brain.places = town.places
+		brain.places = places
 		brain.variant = OutlawBrain.Variant.get(String(opts.get("variant", "C")), OutlawBrain.Variant.C)
 		man.add_child(brain)
 		var pos := _at(s.at)
+		if valley:
+			pos.y = folk.floor_under(pos.x, pos.z, pos.y) + 0.05
 		var cover := {}
 		if s.get("cover", false):
 			cover = _cover_near(space, pos, eye, man)
@@ -248,7 +305,8 @@ func setup() -> String:
 		gang.append(man)
 		gang_ids.append(id)
 		brains[id] = brain
-		town.gang.append(man)
+		if town:
+			town.gang.append(man)
 		_men[id] = {"id": id, "model": String(man.body_model), "temper": g.temper, "nerve": g.nerve, "start": _arr(pos),
 			"cover_found": (_arr(cover.at) if not cover.is_empty() else false) if s.get("cover", false) else null,
 			"cover_kind": ("lie" if cover.get("lie", false) else "low" if cover.get("low", false) else "wall") if not cover.is_empty() else "", "shots": 0, "hits_on_you": 0,
@@ -256,15 +314,20 @@ func setup() -> String:
 			"pinned": 0, "reloads": 0, "callouts": {}, "near_misses_on_him": 0, "outcome": "standing", "out_at": -1.0,
 			"moods": [], "_cover": cover}
 		i += 1
-	if String(opts.get("joe", "")) in ["1", "on", "true"]:
+	if String(opts.get("joe", "")) in ["1", "on", "true"] and town:
 		_joe_in(at, yaw, town)
 	await lab.physics_frames(3)
 	_check_bodies()
+	if folk != null:
+		_room_cast()
 	# Lamps the scenario wants lit, and every lamp near enough to be part of it, to watch.
 	var lit_in: String = (scen.get("lamps", {}) as Dictionary).get("lit", "")
+	var lit_node: Node = street.get_node_or_null(NodePath(lit_in)) if lit_in != "" else null
+	if valley and lit_in != "":
+		lit_node = folk.halls.get(lit_in)
 	for n in street.find_children("*", "OilLamp", true, false):
 		var lamp := n as OilLamp
-		if lit_in != "" and street.get_node_or_null(NodePath(lit_in)) and street.get_node(NodePath(lit_in)).is_ancestor_of(lamp):
+		if lit_node != null and lit_node.is_ancestor_of(lamp):
 			lamp.set_lit(true)
 		if lamp.global_position.distance_to(at) < 30.0:
 			_lamps.append([lamp, lamp.broken])
@@ -381,6 +444,23 @@ func _cover_near(space: PhysicsDirectSpaceState3D, p: Vector3, eye: Vector3, _ma
 	return best
 
 
+## Who of the town is in the room as it starts (saloon B: the hall's rect, ValleyFolk's people).
+func _room_cast() -> void:
+	var cast := []
+	var rect: Array = scen.get("room_rect", [])
+	var inv := _xf.affine_inverse()
+	for id: StringName in folk.people:
+		var m: HumanBody = folk.folk_man(id)
+		if m == null:
+			continue
+		var l := inv * m.global_position
+		if rect.size() == 4 and (l.x < rect[0] or l.z < rect[1] or l.x > rect[2] or l.z > rect[3] or l.y > 3.0):
+			continue
+		cast.append(String(id))
+	cast.sort()
+	record["room_cast"] = cast
+
+
 ## Whatever about the new men doesn't work as the old ones do: noted, not fixed.
 func _check_bodies() -> void:
 	var notes: Array = []
@@ -418,6 +498,7 @@ func _physics_process(delta: float) -> void:
 	for k in PEOPLE:
 		people += float(d.get(k, 0.0))
 	_people_frames.append(people)
+	_note_frame(float(_frame_us[-1]) / 1000.0, people, d)
 	for k: StringName in d:
 		_prof_fight[k] = float(_prof_fight.get(k, 0.0)) + float(d[k])
 	_fight_frames += 1
@@ -1153,6 +1234,8 @@ func _who(n: Variant) -> String:
 ## not with the fixes this fight was given (play.gd's trial "D+").
 func _exit_tree() -> void:
 	OutlawBrain.d_fixes = OutlawBrain.D_FIXES.duplicate()
+	if folk != null:
+		ValleyFolk.murder_auto = _murder_was
 	HumanBody.keep_stride = HumanBody.KEEP_STRIDE_GAME
 
 
@@ -1274,7 +1357,32 @@ func _perf() -> Dictionary:
 	fu.sort()
 	return {"frames": _fight_frames, "per_system_ms": per, "people_ms": snappedf(people, 0.001), "people_calm_ms": snappedf(calm, 0.001),
 		"three_men_ms": snappedf(people - calm, 0.001), "people_p95_ms": snappedf(float(pf[int(pf.size() * 0.95)]) if not pf.is_empty() else 0.0, 0.001),
-		"frame_ms": snappedf(_mean(fu) / 1000.0, 0.01), "frame_p95_ms": snappedf(float(fu[int(fu.size() * 0.95)]) / 1000.0 if not fu.is_empty() else 0.0, 0.01)}
+		"frame_ms": snappedf(_mean(fu) / 1000.0, 0.01), "frame_p95_ms": snappedf(float(fu[int(fu.size() * 0.95)]) / 1000.0 if not fu.is_empty() else 0.0, 0.01),
+		"frame_max_ms": snappedf(float(fu[-1]) / 1000.0 if not fu.is_empty() else 0.0, 0.01),
+		"frames_over_ms": {"16.7": fu.filter(func(u: int) -> bool: return u > 16667).size(), "28": fu.filter(func(u: int) -> bool: return u > 28000).size()},
+		"worst": _worst, "first_shot_frame_ms": snappedf(_first_shot_ms, 0.01),
+		"outlaw_brain_max_ms": snappedf(_brain_max, 0.01), "outlaw_brain_long_frames": _brain_long}
+
+
+func _note_frame(ms: float, people: float, d: Dictionary) -> void:
+	var brain := float(d.get(&"outlaw_brain", 0.0))
+	_brain_max = maxf(_brain_max, brain)
+	if brain > BRAIN_LONG_MS:
+		_brain_long += 1
+	if _first.has("shot_at") and t - float(_first.shot_at) <= FIRST_SHOT_S:
+		_first_shot_ms = maxf(_first_shot_ms, ms)
+	if _worst.size() >= WORST_N and ms <= float(_worst[-1].ms):
+		return
+	# Its heaviest systems (Prof's timers this frame; `window`, `step` and `rest` are the whole frame's parts).
+	var keys := d.keys().filter(func(k: StringName) -> bool: return not String(k) in ["window", "step", "rest", "rest_idle", "rest_after"] and not String(k).begins_with("q_") and not String(k).begins_with("n_"))
+	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return float(d[a]) > float(d[b]))
+	var top := {}
+	for k: StringName in keys.slice(0, 5):
+		top[String(k)] = snappedf(float(d[k]), 0.01)
+	_worst.append({"t": snappedf(t, 0.01), "ms": snappedf(ms, 0.01), "people_ms": snappedf(people, 0.01), "top": top})
+	_worst.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.ms) > float(b.ms))
+	if _worst.size() > WORST_N:
+		_worst.resize(WORST_N)
 
 
 func _mean(a: Array) -> float:
@@ -1352,7 +1460,7 @@ func _named(d: Dictionary) -> Dictionary:
 
 ## A place in the arena: the street's own (world) metres, or the spec saloon's own space.
 func _at(a: Array) -> Vector3:
-	return _v(a) + _origin
+	return _xf * _v(a)
 
 
 func _v(a: Array) -> Vector3:

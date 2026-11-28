@@ -73,6 +73,11 @@ def matrix(args):
     return [dict(zip(keys, combo)) for combo in itertools.product(*keys.values())]
 
 
+def world_of(scenario):
+    with open(os.path.join(ROOT, "experiments", "gunfight_lab", "scenarios.json")) as fh:
+        return json.load(fh)["scenarios"].get(scenario, {}).get("world", "town")
+
+
 def run_one(f, out, ports, max_s, godot):
     name = name_of(f)
     rec = os.path.join(out, "fights", name + ".json")
@@ -87,6 +92,9 @@ def run_one(f, out, ports, max_s, godot):
            f"--bridge-script={os.path.abspath(script)}"]
     # --game-args=A,B: more of the game's own (--jolt-sight: sight lines asked of Jolt, the before).
     cmd += [a for a in opt(sys.argv[1:], "game-args", "").split(",") if a]
+    # An arena in the valley (saloon B, C1 #1349) loads the valley, not the old town.
+    if world_of(f["scenario"]) == "valley" and "--world=valley" not in cmd:
+        cmd.append("--world=valley")
     render = opt(sys.argv[1:], "render-thread")
     if render:
         cmd[1:1] = ["--render-thread", "separate" if render == "on" else "safe"]
