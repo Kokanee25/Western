@@ -95,7 +95,7 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   spot before the saloon has a tied horse in view; the S1 stand is on the road east (40, 0, -5.4).
 - A repeated member's mesh draw isn't renumbered: lay meshed members out one by one.
 - A sandbox under ~10 GB can't render the town or the valley (lavapipe is killed loading); no `cargo` crates
-  there either (the native plugin's 10 tests fail locally, CI builds it). Vulkan: `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json`.
+  there either (build the plugin with `tools/setup.sh`; without it the valley refuses to start). Vulkan: `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json`.
 - A hanging lamp's hook goes 1 cm under a joist: they're every 0.305 from z 0.157 (dance floor), 13.417 (upper
   hall), 15.297 (rooms), underside 3.635 over the ground floor; the ties' 7.31 (`joist_z` in saloon_b_dress.py).
 - The stand puts props in the wall's shadow at noon: everything reads blue-black there (both critics said so);
