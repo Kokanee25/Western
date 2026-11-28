@@ -1,0 +1,28 @@
+## tests
+
+- `tests/` — tiny self-contained runner (no addon): `extends TestCase`, methods `test_*`, may `await`.
+  A Logger turns any script error during a test into a failure.
+- `--shard=K/N` (#1015) runs the K-th of N shares of the files, split by `config/test_times.json`
+  (seconds per file; longest first, each to the lightest share; a missing file counts 30 s). The
+  runner prints `  time test_x.gd 12.3s` after each file; `python3 tools/test_times.py LOG...`
+  rebuilds the table from the shards' raw logs (`--check` shows the split). Every file runs in
+  exactly one shard (`test_test_shards.gd`). A test that fails only in its shard leans on one run
+  before it: a real fault, fixed in the test.
+- Each file starts from `GameReset.clear_statics()` and the settings as the suite began (#1015): the props' per-id counters (ids,
+  variants, seeds), lamps, blood, smoke and the story as at the game's start, so a file plays the
+  same alone, in its shard or in the whole suite (before, the props earlier files made changed its
+  world: the card game's and town_day's fights passed only after them). The runner quits as
+  GameQuit does, without the watchdog (in-flight tasks waited for, the sound warm-up finished):
+  without it three of the six shards crashed at exit (SIGABRT, a null mutex in the engine's
+  cleanup) after every test passed; the whole suite in one run didn't.
+- **The leak check** (#1326, `tests/leak_check.gd`): after each file the runner compares the root's
+  children, the nodes under each autoload, the world's physics bodies, dead listeners on autoload
+  signals, every class's public plain `static var`, the engine's dials and tweens with before it. A
+  leak fails the file (`LEAK test_x.gd: static ValleyFolk.murder_auto: true -> false`) and is put back;
+  `config/test_leaks.json` "known" only prints. Put a file-wide dial back in `after_all()` (TestCase,
+  once after its last test). GameAudio, SpawnQueue and DentWatch (made on the root with no scene) are
+  freed after every file; statics that follow a setting are re-applied (`FOLLOWERS`); counters are
+  `IGNORED_STATICS`. SceneTreeTimers can't be listed. `--leaks=off` skips it (to replay the old order).
+- `--shuffle=SEED` (or `random`) runs the files in a seeded order after the shard's split; the nightly
+  (`nightly.yml` "shuffled tests") runs all eight shards shuffled by its run number. Replay a red
+  shard's order exactly with `--files=` (its files up to the red one, in order).

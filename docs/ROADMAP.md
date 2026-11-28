@@ -211,51 +211,31 @@ All lanes, one at a time. **Gate F: the demo ships.**
 
 ## ▶ Now
 
-**Sean, 2026-11-04: the look goes realistic, in Red Dead Redemption 2's direction** (DESIGN.md §4;
-the plan `docs/briefs/red-dead.md`; "not that level, just that direction"). The painted look is
-retired. Its steps, by lane, each judged by the cheap judge with the AAA references:
-- **Art R0** the realistic renderer (behind a look first, then the default) ▶; **R1** light with
-  shape (the saloon at night, then the street by day: #608, #618); **R2** sets (scanned CC0
-  materials, wear, imperfect boards); **R3** dressing and variety.
-- **Prop lab P1** realistic props and variety; **P2** the horse (coat, mane and tail, gait).
-- **Characters C1** the Studio's men drawn realistically (the light route); MetaHuman (#558) only
-  if that falls short.
-- **Gameplay M1** motion polish (planted feet, idles, no popping in).
+**The slice** (the list is #953; Sean, 2026-11-26: **no fixed date: it is done when its list is done**). Phases 0-3 are
+behind us and the look went realistic (2026-11-04, `docs/briefs/red-dead.md`); what runs now is the vertical slice in the
+valley, the gate being D (DESIGN.md §12), played blind. Order (Sean, 2026-11-26): **the three missions and free roam
+first; the cloth solver and the dancer's act stay in the slice but go last.**
 
-**Sean, 2026-10-22: the labs are parked** (each where it stands, with how to pick it up:
-`docs/briefs/parked-labs-2026-10-22.md`). **Focus: the card cheat playable in the saloon, and
-whether the shooting is fun** (Sean plays the gunfight lab's nine runs, #257). One gameplay session
-at a time until those are answered; then 3.5 (Acts). What follows below is where things stood when
-the labs ran.
+- **Missions (gameplay):** the sheriff on the road, No Law (steps 1-5; its whole night played end to end, #876) and
+  No Justice (steps 1-4 built to its four endings, #966) are in; open: the scripts' OK (#1150), the first night, the
+  seams between them.
+- **Free roam joins the slice** (Sean, 2026-11-26): one evening in town (~20 min) worth playing with no mission
+  running. Done when: things to do (cards #1294, the bar #1292, sitting and listening #1293, riding out to Harlan's
+  homestead and sleeping to save #1138); people answer every ordinary verb (#1272-#1284; the manners list #1274) and start
+  things with you (an invitation to sit, a drunk who wants a fight #1312, a request for the deputy's help); two or three
+  small town happenings (a dispute settled with a head shake, the drunk walked to the jail, a minor theft); nothing
+  obviously broken on a walk round town (Sean's F12 reports).
+- **Places (art, props):** doctor's, jail, general store, saloon B, the church, hotel, Railroad Saloon, line shack,
+  undertaker's and Harlan's homestead are built or in progress (`docs/lanes/art.md`, `props.md`); the land's second pass
+  and the floors' haze are open.
+- **People (characters):** the Studio's men, Harlan's hands and the Colt, the MetaHumans Sean supplies (`docs/lanes/characters.md`).
+- **Last:** the cloth solver (#973, `docs/briefs/garment-cloth.md`), the dancer's act, the Fable playthrough (#900), a
+  fix week, then the friends-and-family build.
+- **Each night** the nightly (#924) runs; the day's first gameplay session reads it and fixes or files what's red.
+- Parked: the labs of 2026-10-22 (`docs/briefs/parked-labs-2026-10-22.md`); Phase 1's Gate A is Sean's word on the look, building by building.
 
-Sean, 2026-10-21: the look is good enough to test with. Phase 1 is parked (Gate A before Phase 4);
-**Phases 2 and 3 run now, up to four sessions at once.**
-
-- **Phase 2** (characters): **2.1** the generic bad guys, then 2.2 Sean's quick OK.
-- **Phase 3** (gameplay):
-  - **3.0** the three-gunman fight, in the **gunfight lab** first (bench and baseline, then fixes).
-  - **3.1** falls and hits (moved up 2026-10-16; brief `docs/briefs/fix-the-falls.md`), with
-    **3.1b** the **body lab** beside it.
-  - **3.2** guns: the kick merged (#153), the smoke next (`claude/gameplay-smoke`).
-  - **3.3a** the **breakage lab**, before 3.3.
-- **Phase 1, beside them** (art): **1.4a** the **material lab** (Sean 2026-10-21). Progress: the lab
-  built (stand, three lights, the Studio men, the measures, the critic's question;
-  `docs/briefs/material-lab.md`); round 1 measured and painted (~$4.44): no wood passes yet, the
-  critic finds the repaints' fine grain photographic; round 2 (broad paint, 384 a metre): the store
-  boards SAME; round 3 (the weathering layer in texel_grid, the boards graded to one palette in the
-  cut, the seam dashes fixed): saloon red and timber up to CLOSE, weathered pine SAME, 2-3 SAME of
-  8 against round 2's none; round 4 (free: stains darker than the wood, bleach on sky faces only):
-  no wood DIFFERENT for the first time (1 SAME, 7 CLOSE); round 5 (free): timber and the deck SAME;
-  round 6 (free: banded light on the woods, pine's knots soft, flat tone steps): knots gone, the
-  critic otherwise unmoved; Sean picked 6b: the game's exterior woods since 2026-10-22, with the
-  flipbook fire and the bar's lighter oak; round 7 (the paint, not the light, rolls) and a texture
-  memory test next; the interior woodwork (Sean's saloon picture: profiles,
-  the interior stand, one umber stain, `interior-woodwork.md`) waits on his pick. Nothing in the
-  game's woods until Sean picks. The hotel's oak stair on the bench. Wear-down planned (after Gate A).
-- When the other labs start: "When the labs start", under the phases table.
-- Still open from Phase 0: **0.1** green and quiet (nightlies green three nights).
-- Parked with Phase 1: 1.2, 1.3, 1.3b and 1.4 where they stand (1.3's proper garments were
-  next; art had paused 2026-10-17 until the man was done). Gate A (1.5) before Phase 4.
+The earlier Now (the 2026-10 text: the realistic-look steps R0-R3, the parked labs, Phases 2 and 3's first steps, the
+material lab's rounds) was moved to `docs/status/2026-11-24_onward.md` on 2026-11-28 (#1328).
 
 ## Decisions Sean can change
 

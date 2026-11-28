@@ -1,0 +1,358 @@
+## src/people
+
+- **`PeopleTick`** (`people_tick.gd`; more-cores step 4): the people's tick from one place. Every
+  `HumanBody` gets a `tick_index` as he first enters the world (kept, saved in `to_dict`); his
+  engine `_physics_process` is gone and the node (an internal child of the last man in, so the
+  fight's men still tick after the player) ticks everyone in index order: his body, then his own
+  nodes in tree order (`HumanBody.add_ticker`: brain, `FaceLife`, `FaceSpeech`, `Senses`, each a
+  `tick(delta)`; physics processing on and `can_process` stay their switch). In phases: each man's
+  pure first half (`begin_prepare` on the main thread, then `prepare`: physiology, favouring, the
+  pose's maths into `_rots`) for all, on the worker pool (`WorkerThreadPool.add_group_task`, high
+  priority) while `Settings.people_threads` is on (`-- --people-threads=on|off`; `[performance]` in
+  the settings file), the same game either way; then each man's tick applies it (`_pose_writes`:
+  the joints, the rig, the skeleton) with his signs, brain, face and senses. Prof: `people_prep`
+  (phase 2's wall), `people_prep_sum` (its men's own times). Not ahead (his whole tick on the main
+  thread as before): limp, getting up, stumbling, on a clip or the mocap walk.
+  **Bands** (step 4b, `config/people_tick.tres`, `PeopleTickTuning`): a man past 25 m from the
+  player and from everyone `in_trouble` ticks every 2nd tick, past 60 m every 4th (a 3 m margin
+  each way: `tick_band`), staggered by his index; skipped, he's skipped in every phase and owed the
+  time (`tick_owed`), so his tick (`tick_dt`) carries it. In the camera's view one band nearer;
+  within 8 deg of its middle, every tick. Never slowed: `HumanBody.can_slow` false (down, prone,
+  getting up, stumbling, dragged, on a clip but his walk, or a node's `can_slow` false: a brain not
+  calm, a chore in hand; a townsman cowering or shaken where he stands can slow, #495, and isn't
+  `in_trouble`) or `woken` (`wake()`: a noise heard, a deed done to him). A slowed
+  `walk_to` stops where the one-tick steps would have and carries the ticks left (`_walk_spare`).
+  No player in the world, or `Settings.people_bands` off (`-- --people-bands=on|off`): every tick.
+  Prof counts `n_people_ticked`, `n_people_owed`, `n_people_trouble`, `n_slow` and why each
+  unslowed man isn't (`n_full_<reason>`: `HumanBody.slow_reason`/the brains', `near_player`,
+  `near_trouble`, `woken`, `seen`, `aimed`); `perf_bench --folk=N` (`tools/folk_copies.gd`);
+  `tools/people_after_blast.gd` (before and after a stick, `--spec`; `PeopleTick.time_by_why`).
+- `src/people/` — `Senses` (per person: sight cone + light + line of sight + movement/crouch;
+  hearing via `Events.noise`; `known[who]` last seen/heard), `SightLight` (the light a man is seen
+  by, in lux: the sky's where it reaches him, open overhead or through a roofed spot's open sides,
+  at least a shut room's 3 %; plus every lit `OilLamp` (group `oil_lamps`) with a clear line to his
+  chest, falling off as the lamp is drawn; his reach goes with log(lux), 14 m at a night sky's
+  0.02 lux, 60 m at a day's 10,000; the lines re-cast once he's moved 0.5 m or a second has
+  passed; `config/sight.tres`, `SightTuning`; every line asked of `Sight`, the sight service, in
+  "addons/saltcreek_native"; **glass** (#565): an unbroken pane is on WORLD for the physics but
+  sight holds it on `Layers.SIGHT_GLASS` (`Sight.KIND_GLASS`, the plugin's `sight_layer`; without
+  it `Sight._jolt_hit` looks past panes), so sight, shot lines, Cover and the light pass windows;
+  `Sight.see` says a line went through glass and Senses dims it, `glass_seen`, and for glare by
+  the light on him against the looker's, `glass_glare_*`), `Relations` (per person towards each
+  other: pressure, grudge, fear, stance on the ladder IGNORE…FIGHT; `Relations.WEIGHTS` per deed),
+  `DeedWatch` (turns shots/deaths/surrenders/speech into `Events.deed` and `Events.noise`),
+  `PlayerDeeds` (your draw/holster/aim_at/crowd/stare/shout/call_out deeds), `Waypoints` (named
+  places + links, `route()` / `route_to_point()`; `test_street()` defines the street, store and
+  saloon; `route` asks only the first place of the shortest way and a ray down the middle before
+  each sweep, the same ways as asking every place, #510; since G5 one search back from the goal
+  (`_ways_to`, a heap) and the places asked in order of straight line plus way on: ~1 s -> 10 ms in
+  the valley's town; `_no_step_up` asks a foot's width round a ray that fell between planks), `CivilianBrain` (unarmed townsfolk at a post: hands up, cower, thanks), `TownLife` (the
+  test street's people: storekeeper, barkeep, and the gang with a day's `agenda`; U brings them in;
+  the riders' bodies are built while the street loads and wait out of the tree in `_waiting`, so
+  `bring_gang` only adds them with their brains, #488; `tools/gang_frame.gd` holds its frame).
+  `OutlawBrain.agenda` steps: go, wait, drink, harass, call_out, duel, leave. `BucketLine`
+  (a bucket brigade, one a water source, `bucket_lines`): the townsfolk fighting a fire stand along
+  the way from the water to a spot a couple of paces off the nearest burning (`_stand_by`: of eight
+  round it, one a man can stand on, nearest the water), re-laid every 3 s; buckets are drawn things
+  (a pile by the water, one for every two men), filled by the man at the water, handed up full and
+  back empty (`PASS_REACH` 1.4 m arm to arm, walked across wider gaps; a full and an empty meeting
+  swap), thrown by the man at the end (`FireSystem.douse`, 10 l); a man only takes one at his
+  place, and one who can't reach it in `GIVE_UP` 30 s drops out. Townsfolk who see a fire within
+  `CivilianBrain.FIRE_SEEN` 30 m come to fight it. `Crew` (per man:
+  his friends in a fight as he knows them, from what he saw and `Events.callout`s he heard:
+  reloading, hit, spotted, flank, covering, help, drag, down, dead, quit, fall_back, give_up).
+  After a fight: a man who's lost you gives up looking `OutlawBrain.HUNT_GIVE_UP` (30 s) after he
+  last saw or heard you, goes for a friend down only while you're about (`RESCUE_WHILE_KNOWN`),
+  and rides out (a `leave` step isn't held up by being wary, only by a warning or worse). A man
+  down with his legs gone gives himself up to a man he's against within `GIVE_UP_HEARD` 4 m (or 8
+  seen). The shout key in arm's reach (3 m) of a man who's given up arrests him
+  (`PlayerWounds._arrest`, `OutlawBrain.arrest`, `Events.person_arrested`): `hands_bound`, he
+  follows a few steps behind; shouted again, he waits (again, follows). No jail yet.
+  **Chores** (`CivilianBrain.chores`, one at a time: the busy one, `chore`, asked every tick with
+  whether he's free: calm, fear < 0.05, no one to thank; not free, or a hand on a wound of his, it
+  stops; idle, each asked in turn; far from his post he walks home by the places): the barkeep's `WipeBar`
+  (`src/people/wipe_bar.gd`, dials `WipeTuning` in `config/wipe.tres`; docs/briefs/barkeep-rag.md).
+  Steps IDLE → TAKE (hand to `ClothProp.shoulder_top`) → LAY (over the stretch, down, let go, palm on
+  it) → WIPE (circles drifting across, then strokes along; the hand's height from a ray down onto
+  WORLD, skipping props) → MOVE (along his side, `span` each way, the next clear stretch: no bottle
+  or lamp on it) → GLASS (a cup on his free hand's side in reach: taken into his palm, held up, the
+  cloth turned in it, put back where it was) → PUT_BACK (`hang_on`); FETCH a lost cloth (along the
+  bar and across it, leaning; or round by the places and crouched for the floor). A customer
+  (someone within `customer_near`, past his front) stops it; trouble tosses the cloth down.
+  `watching`: his FaceLife watches it (`FaceLife.attend_to(point)`, renewed each tick: his eyes on
+  his work, a start or a fight still take them; a man with no talking face turns his head and neck
+  instead, `pose_offsets`). TownLife gives the barkeep his cloth and chore.
+  The barkeep's `MopFloor` (`src/people/mop_floor.gd`, dials `MopTuning` in `config/mop.tres`;
+  docs/briefs/mopping.md): every `look_every` s, free at his post and nobody within `quiet`, he scores
+  the floor round him (`FloorMarks.mess`, blood first); past `mess_to_start`: FETCH (mop and bucket
+  from their corner, `MOP_CORNER` in TownLife) → CARRY (to the dirtiest stretch, bucket set down by
+  it) → DIP/PRESS (in the bucket, wrung) → MOP (side to side, `stroke_width` x `stretch_depth`, worked
+  back toward him, both hands on the handle by `reach_to`, the mop's foot moved at most 2 m/s) →
+  dry or dirty, DIP again; out of reach, MOVE_BUCKET; murky past `change_water`, CHANGE_WATER (out the
+  door, emptied in the street, filled at the trough) → PUT_BACK. Trouble: the mop let go, the
+  bucket down where he is; calm, he picks them up wherever they are and finishes. TownLife gives
+  him both chores (`[mopping, wipe]`).
+- **`ValleyFolk`** (`src/people/valley_folk.gd`, #756; data `config/valley_folk.json`;
+  `tests/test_valley_folk.gd`): the valley's townsfolk (no TownLife there). **The day and the book**
+  (townsfolk step 2, #870; `docs/briefs/townsfolk.md` §3): each man has a model, a `home` (a place: a
+  building's lot id, its door, or a way out of town such as `back@0`) and a `day`: blocks by the hour
+  (`from`, the last running round to the first), each `at` a named spot (`spots`: `behind`/`at_bar`
+  the set's bar, a card table `chair`, or `lot` + `at` facing `faces`; the place's, not the man's) or
+  `in` a place (**on the book**, `TownBook`: a row, no body, no cost), and `do` (`stand`, `drink`...;
+  on the book `sleep`, `home`, `work`, `breakfast`, `supper`, `away`). One list, or one a **day kind**
+  (`ordinary` the default; `calendar.kinds`: `sunday` by `week_day`, `payday` `every` 14 from day 13,
+  an `if` on StoryState facts for the story's days; the town's day starts at `starts_h` 5, so a night
+  past midnight is the day before's; day 0 is ordinary). **A new person is one entry in `people`**
+  (model, seed, colours, `home`, `day`; `says` for lines), and a new spot one in `spots`.
+  **Errands** (#1167): a block with `round` `[{at|in, do, stay: [s, s]}...]` walks him leg to leg (`_leg_block`,
+  `_leg_step`; a leg is the block as an `at` or `in`, stays in real seconds, never to a spot another holds);
+  `run_seed` (random a run; Engine meta `town_seed` fixes it: the tests' runner 0, replay the report's) spreads
+  the legs, the barks' gaps (`talk.gap_jitter`, `first_s`), the news' slips and the room's bits.
+  **Shops** (`shops`, #1167): a knock at an open shop with its keeper in (or out on his walk within `by_door_m`,
+  #1184) brings him to its `spot` with a line (`_shop_answers`; `on` knock, then pass; `knock.wait` if you stand
+  there `again_s`); in on the book, he's out after the walk from his `inside` use point (`coming_to_door`,
+  #1230). A man at a door makes E the door's (`PlayerKnock.door_here(any)`), never a shove.
+  `tests/test_town_streets.gd` (also: no man out of doors still ten minutes, by the data and played), `test_town_open.gd`.
+  **The roster** (townsfolk step 3, #936): the brief's sixteen are in `people` (`ROSTER` in
+  `tests/test_valley_folk.gd`), each with `dials` `{nerve, nosy, duty}` 0-1 (`ValleyFolk.dials_of`; data
+  only, nothing reads them till step 5), a `home` and an ordinary day (`sunday` for the store, the smithy).
+  Act men (`doc`, `preacher`, `wife`, `cowboy`...) have no hours, so the doctor and the preacher have a
+  second id for their day (`doctor` on the book except 14-15; `churchman` on the street 8-9, off by the
+  funeral's ten). `places` entries take a `lot` (the livery's door, its lot having no walk). Spots on the
+  street are `<lot>_walk` entries, `lot` + `at` [a, -1] (b under 0: on the walk). The saloon at night (step 10): the
+  night's people are at saloon B's bar room's spots (use points: `bar_*`, `room_*`, `band_fiddle`; the room,
+  `SaloonRoom` below; ways in `saloonb_cards`, `saloonb_room`, `saloonb_piano`), its window lit (`room.lights`).
+  `floor_under` (a building's floor, not the town's ground) for points inside.
+  **Spots** (townsfolk step 4, #957; `SpotChore`, `src/people/spot_chore.gd`, `tests/test_spot_chore.gd`):
+  a block `at` a spot gets its `do` as the man's chore (`_chores_for`: a card chair stays SitChore, a
+  band player PlayChore): `stand`, `lean` (back to the wall a ray finds behind him, a boot up; none, a
+  hip-shot stand), `sit` (a SitChore on the spot's `seat`, a kit chair `_build_seats` stands there),
+  `counter`, `sweep` (`tool: rug` shakes a rug), `carry` (three sacks from the spot to its `to`),
+  `talk` (faces the others talking within 3.5 m, his FaceSpeech's mouth, no line heard), `drink`,
+  `work` (`tool` `anvil` or `bench`). Each a main doing and three breaks picked by seed (`KINDS`; never
+  15 s at one: `SpotChore.plan`); its hands by `reach_to`, leans by `pose_offsets`; the broom, rug,
+  sacks, glass, anvil and bench are drawn stand-ins (no bodies) for the prop lab's. It lets him go on
+  trouble (the broom and sack set down), when sent off (`leave`) or when his brain's post moves (an
+  act's: the funeral); the same spot with a new `do` swaps the chore (`_new_doing`). Hands busy, he
+  doesn't slow (`lets_slow`).
+  **Reactions in stages** (townsfolk step 5, #982; `Reaction`, `src/people/reaction.gd`,
+  `tests/test_reactions.gd`): CivilianBrain hands it what Senses heard (`heard`: the guess, the maker
+  only if seen; never Events.noise's own place), a shot at him, a gun drawn in sight (9 m), a man
+  fallen in sight (20 m). Start (`start_after`: 0.15 + 0.15 x nerve + 0.2 by distance, after the
+  sound's travel; each start claims a frame of its own, `_claim`), look (0.5-2 s, `wary`, faces the
+  guess), decide by `dials` (ValleyFolk.dials_of) against the stimulus's fear (`STIMULI`): flee to a
+  `refuges` door not by way of it (ValleyFolk.refuges_of: his home, the store, the saloon, the hotel),
+  hide (cower), gawk (toward it but at most 14 m nearer; the ring 5-8 m round a man down), watch,
+  help (`tend` beside the man down), back away (a gun), carry on (a breath). Back after a calm time
+  (20-90 s, by nerve), a look round, then his spot and chore; shaken an hour of the clock (starts
+  sooner, more afraid). Moods ALARMED, WATCHING, RUNNING. `go_to` drops it (an act's errand) and for
+  60 s after, unarrived, it won't walk him off to look. The hat shot and a gun on him stay immediate.
+  **The runner** (townsfolk step 6, #1040; `FetchHelp`, `src/people/fetch_help.gd`, `tests/test_runner.gd`):
+  a man down in sight, a calm (fear under nerve) dutiful (0.6+) man who isn't the doctor decides `run`
+  if `FetchHelp.claim` gives him the event (one runner a man down; not if one of more duty is still
+  looking, or the doctor saw it); shots still going, he waits till they stop (`_run_later`); a second
+  who'd have gone helps. `errand_for`: alive, the doctor (`ValleyFolk.doctor_where`: himself if out,
+  his book door if in); dead, the law (`nolaw.deputy`: Harlan if any folk saw him within the clock
+  hour, `harlan_at`, else the doctor; no deputy, nobody). He runs (RUN), follows a moving man, tells it
+  at 2.2 m (`say_line`: shot only if he heard one, breathing if he was); the doctor's call: `BAG_BEAT`
+  2 s, `ValleyFolk.call_out` (state `called`: his day waits), out of his door at `DOC_WALK` 1.9 m/s
+  (`CivilianBrain.walk_speed`) with the bag model in hand, `tend` beside the man `TEND_FOR` 240 s, then
+  `call_over` (back to his block). The bridge's `read fetch`: the events (shot, ran, told, left frames,
+  the route's m) and the log.
+  **The town's news** (townsfolk step 7, #1051; `TownNews`, `src/people/town_news.gd`, `tests/test_town_news.gd`,
+  `tests/test_town_news_valley.gd`): `records` the truth (Events.noise gunshots and their maker within 15 s / 30 m are one;
+  `deed` hit/kill and a fall or death near it set whom and what); `versions` per person id, filled only by his
+  CivilianBrain (`heard`: shots, who only if he saw him fire, first = who fired the first shot he saw; `saw_down`:
+  whom, dead), a body still lying found by anyone who sees it within 25 m (`_found_step`), the dead's own erased.
+  Telling: two calm men within 3 m, 6-10 s, the biggest piece the hearer lacks, one in three a slot wrong
+  (`_go_wrong`: first swapped, shots ±1, who or where dropped); two on the book in one house each clock hour;
+  the runner to the doctor (`hand_over`). `overnight` at the town's day turn (`ValleyFolk._news_turn`): size 0.5+
+  to everyone as told, small told news fades; StoryState `news.yesterday` (calendar kind `uneasy`), `news.harlan`
+  (`view_of_harlan`: stopped_a_killer / shot_a_man / split), `news.dead.<id>`. Story records (an act man's shot)
+  travel but don't set the day and aren't spoken (`to_say`). The folk's talk says a calm man's own version once
+  (`line_of`). **The words are the town's script's** (#1144, `TownScript`, `src/people/town_script.gd`): `docs/scripts/town.json`
+  copied to `config/town_script.json` (docs/ is hidden from Godot; `tests/test_town_script.gd` holds them equal: edit the
+  script, then `cp` it); `pick(ids, seed, slots)` the first id with words, a wording by the speaker's seed, slots
+  {who} {whom} {where} {shots} {teller}; `line_of` a head line (`news.<kind>[.you|.nobody]`) and tails, FetchHelp's
+  `run_doc`/`run_law`/`runner[_dead|_you][.shot]`; the built strings only a fallback. **The dead taken away** (`ValleyFolk._dead_step`, data `dead`): a day man dead,
+  seen (`known_down`) within 0.75 clock h, else from 06:00 next morning, the undertaker called out to him, the
+  body to the undertaker's once you're off it (`to_undertaker`, `death.<id>`); Earl keeps No Law's way. Bridge `read news`.
+  **A shove is news** (#1272, `_rough`): Harlan's shove or kick is a record `what` rough (`rough` true; never merged
+  with shots: `_record_near`/`_record_heard`/`_record_of` skip it), held by the man it was done to and each townsman who
+  saw it (within `ROUGH_SEEN_M`); kind `rough`, size 0.2 (told on; only told, it fades overnight); not told nor said to
+  your face for `ROUGH_TELL_S` (30 s, `_too_soon`); `news.rough[.you|.nobody]`, `{whom}` "me" from the man shoved.
+  **Regard and the barks** (townsfolk step 9, #1152; `TownRegard` `src/people/town_regard.gd`, `TownBarks`
+  `src/people/town_barks.gd`, `tests/test_town_barks.gd`, `_valley`, `tests/test_answers.gd`; bridge `read regard`): each man's trust, fear,
+  liking, respect of Harlan worked out when asked from his own `view_of_harlan` and StoryState facts (data `regard`:
+  `view`, `facts` with `all`/`who`/`split`), and what he saw Harlan do himself (#1167: `deeds`, from Events.deed
+  and a won pot, `saw_harlan`; `fired`, his versions with Harlan firing and nobody down; kept in the save); band afraid / warm / wary / cold, the town's the average. Within
+  `show_m` a calm man at his post who sees you shows it (`CivilianBrain.show_regard`: nod, look_away, turn, clear;
+  the head through `FaceGaze.nod`). The barks: town.json lines with an `if` (`on` pass / react.* / undertaker;
+  keys in TownBarks' head), `fitting` most specific first (`specificity`), `pick` with the limits (once a day a
+  person, `once: ever`, no line another said within `same_line_s`), one at you a group (`blocked`/`block`/
+  `clear_far`; again after `group_again_s` if you stay, #1184). `_talk_step`: his news, else No Law's set (wins;
+  the same limits; from `near_m`), else a `pass` bark (from `bark_m`). `_chat_step` (#1184, data `chat`): two calm
+  day men by each other in your hearing: a `chat` line, a `chat.reply` a beat on (`_later`; none if the first's gone). A `talk` with nobody near
+  waits looking about (`SpotChore.alone_s`); a round moves on after `chat.alone_s` (#1230).
+  **Things to listen to** (#1293; `Overheard`, `src/people/overheard.gd`, data `overheard`; `tests/test_overheard.gd`):
+  two or three men by each other hold an exchange of the town's script (scenes `heard.*`: lines sharing an `ex`, each
+  `who` to `to` with a `delivery`, cast by person, tagged with a people.json `place`; `TownScript.exchanges()`). It
+  starts with its cast in play, calm, at spots carrying its place (`tags_of`, data `tags`) and within `talk_m`, you
+  within `start_m`; its first line's `if` (`on: heard`; hour, day, fact, regard, once) asked of the opener
+  (`TownBarks.holds`). Lines go out as `Events.overheard(speaker, text, info)` on the physics frame (`flush`):
+  `info.clarity` by distance and walls (`clarity_at`, Sight), `to`, `delivery`, `exchange`, `line`; FaceSpeech moves
+  his mouth; `PlayerWounds._on_overheard` shows it on its own line, words dropping out below `full_at` (`garbled`).
+  Heard ones aren't held again that town day (`heard_day`, in the save), never-heard first. Stopped by a shot, your
+  shout, a man of it not calm or saying something else (`ended`: why); stood at their elbow one may turn to you
+  (`heard.you`). The card table's are started between hands (`CardGame.between_talk` -> `table_break`), the band's
+  between tunes. The one-line `chat` goes out the same way (`murmur`). Bench: `experiments/overheard/` (run.py: what
+  you hear in four game hours at the bar, the back table, the porch, the store's walk, walking the street). **A shove answered** (#1272):
+  the man shoved always knows it (even from behind), turns (`show_look`) and speaks up; everyone who saw it looks, the
+  first `ROUGH_SPEAK` (2) by distance say `react.shove` (`CivilianBrain._saw_shove`); one shove seen turns a man cold
+  (data `regard.deeds.shove`). Bark ctx `indoors` (a hall spot, at home, or in the saloon room): `react.inside` is out of
+  doors only. Measured by `experiments/answers/` (its README: the table, verb by verb). Reaction's
+  stages call `brain.bark` (ValleyFolk.bark_for); the undertaker's at the body (`_undertaker_says`). Pools in data
+  `barks.pools`.
+  **The bar** (#1292; `BarService` `src/people/bar_service.gd`, `ValleyFolk.service`, group `bars`; dials
+  `config/drink.json` `_bar`; `tests/test_drink.gd`): `order(player, kind)` (whiskey, beer, bottle, round) answers
+  at once (TownScript `bar.*`, said every time, scene `saloon`): a gun out, past `cut_off`, short of money: refused
+  in words; else paid from the purse and poured (CivilianBrain bit `pour`: his hand to the nearest kit bottle of
+  the drink, `GlassProp.set_litres` down by `pour_l`, into a kit glass `spot_before` you; beer from the tap; the
+  bottle moved before you). Empties on the bar `collect_s` he takes away; a glass of his broken: `bar.broke`.
+  Answers: `bought` (his regard), a round (`toast` bits, `bar.round.thanks`, regard `round`, TownNews `bar`
+  round), the deputy (`bar.deputy`, news), you drunk (`bar.drunk`, regard, news), alone at the bar (`bar.alone`).
+  SaloonRoom's glass on the house is a real one (`give_glass`). Bridge `drink bar` stands you before him.
+  **The saloon as a room** (townsfolk step 10, #1157; `SaloonRoom` `src/people/saloon_room.gd`, data `room`,
+  `tests/test_saloon_room.gd`; bridge `read room`): saloon B's bar room (`room.hall_rect`, #1230; the night's
+  people at its spots: `bar_far`, `bar_near`, `room_talk_a/b/c`, `room_bar_end`). `mood` 0-1 once a second from who's
+  in, their drink (hours at a drinking spot), the band sounding, the night (`nights`: bold / after_murder /
+  sheriff_dead, else the day kind), the town's band of Harlan while he's in, times the calm share of the room and
+  the climb back after trouble; `mood_name()` hushed / tense / calm / lively. The director (`_hand_out`, a `gap` by
+  the mood, `again_s` a bit a man): `start(bit, id)` gives a man who `can_do` (calm, at his chore, may speak, no
+  band player) a bit his brain does (`CivilianBrain.start_bit` / `_bit_step`: laugh, grin, toast, lift, cough,
+  stretch, hail, wave, nod, glass; cut the tick he isn't calm at his chore, `cut_bit`); lines by
+  `ValleyFolk.room_line` (the barks' rules; town.json scene `saloon`, `on` room.toast / hail / leave / answer /
+  glass); sounds (`_sound`: SynthSounds stand-ins `laugh_0-2`, `cough`, `glass_down`) at the man, logged
+  (`log`, `sounds`). Events: a man come in hailed, a man going "Night, all", you in: warm a hail, cold `drop`
+  (`CivilianBrain.quiet`, glances), the barkeep's glass (`_glass_step`). The hush (`trouble`: Events.deed of
+  `trouble.deeds` or a shot in the room): men who sensed it are Reaction's; the rest `CivilianBrain.show_look` after
+  base + per_m x d + nerve; a man with dial `ducks` (the pianist) gets Reaction `hush` and hides `DUCK_CALM`;
+  `hush_log` each man's seconds to his turn. The band (`config/band.json` `shaky`): two wrong notes
+  (`Band._wrong_notes`), the start again the piano alone and the hurried render `fast_s`. SpotChore `directed`
+  (its own laugh break off), `glass_up`; `FaceLife.mirth`; `FaceGaze.tip` (a head tip kept over speech's nods).
+  The clock read every 0.5 s (`block_now`, `block_key`): his block begun while you watched (or a jump
+  to within `walk_in_h` of its start while he was settled) and he walks: out of his book place's door
+  (`door`: the place's way), to his spot or in at the next door, by the folk's own `places`
+  (ValleyTown.add_ways onto a new Waypoints, ~560, plus the data's `nolaw_*`); a jump past and he's
+  there at once (`_place`). **Nothing in view**: he comes out of a door only when you can't see it
+  and goes in only once you can't see him (`seen`: the camera's frustum, nearer than the book's
+  `seen_m` 120 m, no WORLD between; waiting `_due` behind it, or at the door; `GONE_ANYWAY` 240 s only
+  out of sight); `view_log` logs every body in or out with whether it was seen (the test's probe).
+  **BookLights** (`src/people/book_lights.gd`, a greybox stand-in for art's fronts): each building in
+  anyone's day gets a window beside its door lit after dark (`book.dark`) while someone's in at a
+  `lamp` doing, and chimney smoke while someone's at a `smoke` doing (`book.doings`). A CivilianBrain
+  at his spot (`go_to` a new one), the card players held in their chairs by **`SitChore`**
+  (`src/people/sit_chore.gd`: within 2 m of a free chair, free, wanted: Seating.sit_step; trouble or
+  sent off: up out of it). Built while the valley loads and kept out of the tree (TownLife's riders,
+  #488): ~4.3 s the first time a process builds these models, ~12 ms a man after. Tonight: the barkeep
+  17-3 (the saloon), the miner 19-1.5 and the drifter 19.6-2 (the hotel), the rancher 19.3-1 (Back
+  Street), Earl 19.5-2 (round by the corner door), the band's fiddler and piano player 19-1.5 (#799, `plays`: PlayChore at
+  their spot); by day the townsman, the loudmouth and the undertaker on their
+  walks. `report()` (state, block, book, where, seated; `_day`: number, kind, the windows and smoke);
+  Prof `valley_folk`; valley_bench spot `saloon_room`.
+  A man with `act` (No Law's Cody and the stranger, #773) has no hours: prebuilt with the rest, the
+  act `take`s him (no brain) and `release`s him. A dead man stays (state `dead`); `send_off(id)` walks
+  a man home for the rest of his block (`kept_out`). It starts No Law's murder (`_maybe_murder`,
+  `start_murder`; src/moments). **CivilianBrain**'s lines: a man's no closer than `SAY_GAP` 2.5 s
+  (but fire, thanks, his chair), a shot's cry `CRY_SPREAD` after it, kept back if another just cried,
+  never another man's line of the last 4 s; `hush(s)` (an act's quiet); a gun drawn within `GUN_SEEN`
+  9 m that he sees: uneasy, a line (`gun_out`), his eye on the man; SitChore's man whose chair went
+  from under him says so once he's up (`chair`).
+- **`CardGame`** (`src/people/card_game.gd`, #766, No Law step 2; data `config/card_game.json`, rules
+  **`Poker`** `src/people/poker.gd`: cards 0..51, `score`/`compare`/`name`/`discards`;
+  `tests/test_card_game.gd`): ValleyFolk makes one at the set's table with its four chairs. Five-card
+  draw among whoever's sat and fit in them (`sat()`: a conscious HumanBody, or the player), two or more
+  with a man among them: shuffle, ante, deal (the men deal in turn; Earl the cheat deals himself one
+  off the bottom `cheat.odds` of his deals, `cheated`), a betting round, the draw, a second round, the
+  showdown (`hand_done`), between; the men bet by `Poker.strength` and the data's `play`, say lines
+  (`lines`, `by` a man; `say_chance`, `say_gap_s`; Events.spoke), reach for the deck and the pot
+  (`reach_to`) and watch whoever's turn it is (`FaceLife.attend_to`). You're dealt in from the next
+  hand after you sit at it: your cards face up before you, on your turn a nod calls/checks and a shake
+  folds (HeadGesture), waited on `you_wait_s` (10 s, told at 3 s left) you check or fold to a bet; prompts by PlayerWounds.say (what a call costs, the pot, your chips). Stops
+  (`interrupted(reason)`, the cards left lying, the pot riding): a shot within `stop_on.shot_m`, a blast
+  within `blast_m`, any man of the hand out of his chair (`up`: kicked, his brain's trouble), an act's
+  `interrupt(reason, hold)`; deals again after `resume_after_s` calm with two sat, unless `hold`; you
+  standing only folds you. Cards and chips are stand-ins (two MultiMeshes, faces Label3D text), not
+  drawn past 40 m. `speed` runs it faster (tests). Bridge `cards [wait N]`; Prof `card_game`;
+  valley_bench spot `card_seat` (you sat in the north chair, the game going).
+  **The real game** (#1294; `tests/test_card_play.gd`): the cards, chips and coin are `PlayingCards` (an 1880s
+  deck, a card face down is the card turned over; the MultiMesh's custom data the face); your cards lie face
+  down till you lift them (`lift`, PlayerCards) and are turned up only at a showdown. Your play: `you_call`,
+  `you_fold`, `you_raise(n)` (1..`limit()`, the round's; `you_more`), at your draw (`you_drawing`) `you_mark(slot)`
+  and `you_draw()` by `draw` (`most` 3, four keeping an ace: `Poker.can_throw`; out of time, what's marked). The
+  men: `Poker.equity` (their own cards against hands dealt from the 47 they can't see, everyone drawing as
+  `discards`) queued after the deal and the draw and worked `odds.per_frame` deals a frame (`_work_odds`, `odds`,
+  `share_now` against fewer); `decide(nature, share, ...)` (static, `natures`: careful, reckless, bluffer; `men`
+  gives each his and his tell); `tells`: the chips man's hand to his chips while strong (`strong`, `tells_shown`),
+  the bluffer's eyes on you while he's bluffing (`_bluffing`). Silver beside each stack (`coins`; yours your purse's
+  dollars). Bridge `cards lift|call|fold|raise N|mark S..|draw [S..]|turn [S]`.
+  **The table answers you** (#1279, pillar 6; `tests/test_card_answers.gd`): fire on your turn raises
+  (`you_raise`; on a hand under `call_at` it's a bluff, `_you_bluffing`), G sat there calls a cheat on the
+  man you face (PlayerWounds `_at_cards` -> Events.shouted `cheat` -> `accuse`: true if he's `cheat.who`
+  and dealt from the bottom this hand or the last). Each verb gets a line at once (`lines` `you_raise`,
+  `you_call`, `you_fold`, `you_win[_quiet]`, `you_lose`, `bluff_called`, `caught`/`cheat_seen`,
+  `accused`/`accused_seen`, `you_up[_ahead]`) and `you_did(verb, info)`: ValleyFolk `_on_table_deed` ->
+  TownRegard (`saw_harlan(..., known)`: the table's men keep it whatever their Senses saw; the accused
+  his own `caught_him`/`accused_him`) and TownNews `table` (`TABLE_NEWS`: a pot, a bluff shown up, a
+  cheat called; a `rough` record with `cards` the verb, kinds `cards`/`cheat`, lines `news.cards.<verb>`).
+  It starts things: `invite` (you stood within `invite.m` `after_s`, a chair free), `needle` (the hand
+  after a pot of `needle_pot`+). Bench: `experiments/answers/` (the table's verbs).
+- **`CompanionBrain`** (`src/people/companion_brain.gd`, #843, No Justice step 1; data
+  `config/companion_joe.json`; `tests/test_companion.gd`): Joe, the one full companion. An
+  `OutlawBrain` (variant D and the trial's fixes, "D+") on your side: `follow_man(player)`;
+  `Relations.friend_nodes` holds you, so your deeds (a gun on him, "Drop it!", a stray ball) are never
+  against him. Your fight is his (you shoot at an armed man, or one shoots at you: `side_with`), and
+  theirs is his: `OutlawBrain._start_fight` takes on the man's `CompanionBrain.allies_of` within
+  `ALLY_REACH` 60 m, and Joe's shots add to that man's pressure on him (`DRAW_EYE`). Never gives up
+  or runs (`_go_to_ground`). Leaves you your man (`yours`: one you hit in the last 3 s, or hurt and in
+  your sights); in your sights he'd rather another. Out of your line of fire (`line_offset`: within
+  0.9 m of it for 0.35 s, he steps 1.8 m aside). Calm, he walks behind you and to one side
+  (`follow_spot`; the town's ways when stuck) or waits (`told`: G with him in your view,
+  `PlayerWounds`). He calls what he sees (a man to your side or behind, one loading, going round,
+  down, quit; his own hits and yours; `lines` in the data, subtitled), and the gang brain's own words
+  only as `brain_lines` has them. **`Physiology.spared`**: a wound that would kill him (`_die`) puts
+  him down instead (`_spare`: the brain, neck, cord, lungs and gut a near thing, the bleeds clotting,
+  his blood short of the loss that kills, out `SPARED_OUT` 8 s); the brain holds him out while a fight
+  is on within 80 m and he comes to and gets up after (`_get_back_up`; a broken leg: he says so). The
+  rope turns `spared` off. `-- --joe` brings him in beside you; bridge `joe [here|wait|come|state]`;
+  the gunfight lab's `joe=1` (Shift+Y to play it; `joe_stats.py`). Stand-in body `miner_s4_talking`.
+- **Scenes that hold their cast** (`scene_hold.gd`, `SceneHold`, #1050; DESIGN.md "Little acts"): an act's
+  `SceneHold.claim(self, {cast, marks, chairs, centre|follow, radius, breaks, keep_armed, invited})`. The cast's
+  brains `held` (CivilianBrain: no tick but senses; OutlawBrain/CompanionBrain: calm business off, squaring up
+  and fights still theirs); `walk_to` asks `SceneHold.steer` (off marks, held chairs, actors; an armed man not
+  invited stops at the zone's edge), `Seating` skips a held chair (its sitter at claim keeps it), OutlawBrain
+  `spares` a held actor unless he turned on that man; a townsman stood in a walking actor's way steps aside.
+  `breaks` (default shot, draw, hit, mark; within radius + 15 m, or at the cast): let go on that frame,
+  `broken(why)`, a brainless actor gets one (armed: OutlawBrain, provoked by your shot; else CivilianBrain).
+  Users: NoLawMurder (`scene_hold`, the stranger then Cody, Earl's and his chairs, Cody's next mark;
+  broken: `end` broken, `nolaw.hold_broken`), NoJusticeCabin (Joe, no breaks: its answers are yours),
+  CardGame (`seat_hold`: a hand's chairs). `tests/test_scene_hold.gd`.
+
+- **The town drunk** (#1312; `TownDrunk` `src/people/town_drunk.gd`, `ValleyFolk.drunk`; dials `config/valley_folk.json`
+  `drunk`; his card `docs/story/people.json` `town_drunk`, Sarge; the roster's `town_drunk`, `jibes: true` keeps him off the
+  street's barks). A meeting (Harlan within `call_m`, seen): one jibe, TownBarks `on: jibe` (`jibe.first` the brevet's, once
+  for good), the most specific of his pool by the picker's `you` (Harlan's tags: what he sees now, the town's day-deeds,
+  `you_tags`) and `sober` (before ten; the morning after the jail); none before `nolaw.deputy`. Answers within `answer_s`:
+  nod/shake (HeadGesture), a shove (any time), a drink (E with a glass by him, `PlayerDrink.give_away`, or a round with
+  him in the room, `BarService` -> `round_bought`): `jibe.drink` once each, then `.again`; G at him walks him to the jail
+  (`state` called, `_lead_step`; in at its door, `kept_out` till `jail_until_h`). The nearest calm hearer answers by his
+  band (`jibe.heard`, via `_later`); regard deeds `mocked`, `took_it`, `stood_sarge`, `jailed_sarge`; TownNews.bar `jibe`
+  (once a day), `stood_sarge`, `jailed_sarge`. Saved in the folk's save (`drunk`: deeds, the jail, his said-for-good).
+  **His notes** (`DrunkNotes` `src/people/drunk_notes.gd`, `ValleyFolk.notes`; `config/drunk_notes.json`): paper, a bill,
+  chalk, a knife's scratch (Label3D lettering; `SignArt.letters(id)` where the factory paints it; a picture's strokes as
+  data), put up by a ray into a lot's front, when due (`day` from the badge's day, `fact`, `after` a TownDrunk deed
+  `after_h` on) and not in view; read within `read_m` looking at it (PlayerWounds.say, held). The scene `drunk` in
+  `docs/scripts/town.json`; tests `tests/test_town_drunk.gd`.
+  **Nerves of steel** (Sean): his dials `nerve` 1.0 and `steady` (`ValleyFolk.dials_of`): `CivilianBrain.steady()` gates
+  every flight: Reaction `_decide` carries on (hurt, a walk to a door), no flinch, no cower at his cap shot off, no fire
+  flight or bucket run; a dry word `react.steady.<shot|fire|blast|hat|down|brawl>` (`_steady_says`, one a `STEADY_GAP`).

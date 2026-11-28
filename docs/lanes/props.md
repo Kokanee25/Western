@@ -35,9 +35,6 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   goods still DIFFERENT: too big from the door's camera (the cluster at z 2.6 to 2.7), hams read as gourds, boots as slabs. Next G5:
   shrink or drop that near cluster, net and string on the hams, boots with an opening. The room's ceiling, posts, light are art's.
   Rodin sack and boots wait on Sean (#1175). `probe_shelves.gd` reports "BAD" for anything not on a board (hung, counter goods): read `moved`.
-- **Saloon B's S1, S2 and S3 are placed** (#950): its spec's `dressing`, written by `tools/props/saloon_b_dress.py`
-  (edit there, re-run; it also moves the bar to x 2.25 and the use points it touches). What was decided: README
-  "Saloon B, S1 to S3 placed". Kit files `tools/props/saloon.py`, `saloon_s2.py`, `saloon_s3.py`. **Judged by lamplight** (#987, `results/2026-11-15_saloon_b_placed/`): placement and lamps stand; kit faults in the README's "Judged by lamplight", for S4.
 - **Open from S3's critic:** the kit's `bentwood_chair` DIFFERENT (a black tubular bistro chair) and `strongbox`
   DIFFERENT (a steamer trunk), both seen by the owner's desk; CLOSE notes in the README (kegs and rack near-black
   at noon, the bed too clean, the desk grainless, the ledgers blank slabs). S2's CLOSE notes still open (the
@@ -57,14 +54,6 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   Hollow barrel), the store's top grocery board, the doctor's three. **Not yet placed:** the hotel's F brands and the Railroad
   Saloon's R and dumb ones (Lowry's barrel, Wiener's, Uranus...): place them when those buildings are dressed. Critic r2
   (`results/2026-11-24_booze/r2/`): `glass:amber` reads opaque maroon under lamps; labels too alike (one layout, tone).
-- **The doctor's office is furnished** (D1-D3 merged, #788/#805/#819; no D4). Coat and bookcase DIFFERENT, waiting on
-  Sean (#871); don't re-judge the rest. The Studio's `claude/studio-doctor-bag` branch is unmerged (Sean's OK needed).
-- **In the game since #844:** a building's props are its spec's `dressing` (`{"batches": {"D1": [...]}}`),
-  placed by its build (`SpecBuilding._dressing` -> `PropDressing`); `dress.gd` only reads `building.dressed`.
-  D3 moved there too, the sick room rearranged so no cot blocks a door; the jail's (#811) and the store's the same way.
-  `Checks.people_fit` now checks each door's way in (0.45 m either side) and a use point's `prop`.
-- Parked until after the slice: the Concord-bodied coach (#787; `tools/props/coach.py`, the boxy
-  `baron_coach` stays), farmhouse props (#540).
 
 ## Traps
 - `bpy`: `python3.11 -m venv ~/.venvs/bpy && ~/.venvs/bpy/bin/pip install bpy==5.0.1 pillow numpy` (pypi works); Vulkan:

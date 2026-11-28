@@ -1,0 +1,249 @@
+## src/structures
+
+- Memory (#1259; `docs/reviews/2026-11-member-memory.md`): `tools/member_memory.gd -- --spec=...` builds one
+  spec alone and takes it apart a part at a time (KB a member by part); `tests/test_member_memory.gd` holds
+  the hotel to `FrameBudget.kb_per_member_held`; perf_bench `--world=valley --scene=load` prints the valley's
+  `memory` line against `valley_peak_mb`. Strips share a mesh a shape (`PropKit.shared_strips`, as boards,
+  #1246); a board batch's shadow is merged from its members' arrays and places (`Structure._shadow_source`).
+- The support graph (#1239): `Structure.infer_from_geometry`, Structure's and SpecBuilding's both:
+  the pairs from `near_lists` (a sweep over the boxes, native `BoxPairs` or the script's), each
+  member's tier and kind worked out once; `tests/test_support_graph.gd` holds the old ways and
+  checks the graph is identical, in order.
+- `church_tower.gd` (#1142): the church's bell tower, belfry, louvres, spire and pointed window heads, called from `SpecBuilding.build` when the spec has a `tower`; the cemetery is `src/world/cemetery.gd` (`config/cemetery.json`), placed by `ValleyWorld._make_church` and `_make_cemetery`.
+- `src/structures/` — `Structure` + `StructureMember` (members with IDs, kinds, support tiers and an
+  inferred support graph; `settle()` breaks/drops what can't stand, rubble), `StructuralAnalysis`
+  (loads down the graph, compression/buckling/bending/joint checks; `config/timber.tres` via
+  `TimberTuning`), `FalseFrontBuilding` (shape options: two-storey fronts with `sign_from`, a barn's
+  `gable_front` + `loft_door` + `gable_sign`, `batwings`, `window_bars`, `porch`, `furnished`,
+  `interior`: store, telegraph, doctor, bank: each furnished in members, with its lamps),
+  `SashWindow` (#826: a lined double-hung sash, a glass member a light, dusty glass in
+  `window_glass.gdshader`; the spec builder makes one for a window with `lights`),
+  `Storefront` (#1053: a window's `show` is plate glass with a transom row over a panelled bulkhead; an
+  opening of type `recess` a recessed entry, its door set back with angled glass and a ceiling; an
+  opening's `header` its header's depth),
+  **`SpecBuilding`** (`spec_building.gd`, with `stair.gd`, `marks.gd`, `stone.gd`; R1, #975: the one
+  builder of every spec building, in the game, not a lab's; its specs are `config/buildings/*.json`,
+  which the export ships by `*.json` and which must never sit under a `.gdignore`, #1003; the
+  gunfight lab's `extra_furniture` is a var on the one building, set before it enters the tree;
+  a common-rafter roof (`frame.rafters`) is tied by a loft's ceiling joists, or with `frame.trusses`
+  by queen-post trusses on the plates with purlins under the commons and the room open to them, #1203),
+  `Boardwalk`, `HitchingRail`, `WaterTrough`, `Well` and the windpump's tank (group
+  `water_source`, as the trough: a bucket fills there), `Windpump` (its wheel turns; drawn, not
+  members), `Corral`. Wood `iron` (the bank's safe, the windpump's rod and pump): a ball stops on
+  it and glances off as metal, it doesn't burn, it isn't carved. A structure draws its untouched members as one mesh
+  per material (`batch_meshes`); `unbatch(m)` (a hole, a cut, breaking, burning away) shows the member's own.
+  **Fire in the batch** (#434): heat no longer unbatches. `show_fire(m, char, glow)` (FireSystem)
+  keeps each member's look; a batch with any (rebuilt once with them) carries each vertex's
+  member's place in CUSTOM2 and draws `char_batch.gdshader` over itself (`looks[64]`, a piece's
+  members); a member drawn on its own has the shared `char_overlay.gdshader` with its look as
+  instance uniforms, carried over when it's unbatched or snaps (`_own_fire_look`); both share
+  `char.gdshaderinc`. A KitProp leaves its PropBatch when it heats.
+  **Library boards** (#765): a member drawn by the material library's `scan_wood.gdshader` (its mesh's
+  meta `board_frame`, made by `src/structures/spec_building.gd`) batches only with its material's
+  boards facing the same way, merged and drawn in that frame (`_batch_axes`) with their CUSTOM0-2
+  channels (the shader reads a board's axes from its node); no fire places on those batches.
+  **Members at rest** (`rest_batched`, on; `-- --no-member-rest` off; docs/briefs/props-scale.md): a
+  batched member is its body alone (`StructureMember.rest`: its mesh and shape nodes out of the tree,
+  kept, the shape held on the body as a shape owner, so it's still the collider); `realise()` puts
+  them back as child 0 and 1 before anything reads them (`unbatch`, `add_hole`, `carve_hit`,
+  `shatter`, the voxel mesh). Read a member's mesh with `drawn_node()`, never `get_child(0)`,
+  unless it's been unbatched. The street went ~31,700 -> ~16,000 nodes. Falling (`_drop`), a
+  member's nodes go straight into its new body (`unbatch(m, false, true)` leaves them aside,
+  `take_parts()` hands them over), and the body is made up whole before it enters the world
+  (`_new_rubble(ids, false)`, `_enter_rubble`; its members' `member_broken` after): a kit prop's
+  ~20 members each put back, moved and registered with a body already there was ~1 ms a prop (#538).
+  A building's timber cracks and panes sound at most `breaking_limit` (GameAudio's voice limit) a
+  tick each (`under_this_tick`; what's heard, `Events.noise`, once a tick as before).
+  **A member's `look`** (art, 2026-10-26, #405): the wood its mesh is drawn in when not its own
+  (`drawn_wood()`); `wood` still decides the timber, ballistics and voxel tunings. A building's
+  inside floor and framing (`FalseFrontBuilding.INSIDE_LOOK`/`INSIDE_KINDS`, not the porch; the
+  saloon's balcony and stair) are drawn in `int_r1_floor`/`int_r1_framing`, Sean's A; a cut
+  piece keeps its member's look, and the kit's inside fixtures (counter, shelves, table) take
+  `wood:int_r1_*` looks.
+  **Fittings** (`Fittings`, a node at the end of the test street): four physics frames after load
+  it finds every prop, lamp and drawn thing in a structure or the street's dressing whose bottom
+  is off the ground, and the members its box touches (a shape query on WORLD, 4 cm round it) and
+  the fittings it rests on; a quarter second at a time it looks, and when every member is gone
+  (broken, consumed, moved) and everything it rests on has fallen, it becomes a RigidBody3D in
+  group `fallen` (DEBRIS under 0.6 m, else WORLD) and falls; a lamp in it landing at 1.5 m/s or
+  more `smash`es (burning oil). Painted signs are the sign member's children and go with it;
+  loose bodies and invisible things (a stair's ramp) aren't fittings. Not saved yet.
+  **The analysis carried over** (issue #374, 2026-10-25: a stick in the spec saloon froze the game
+  11.6 s here, the settle's 64 rounds each a fresh analysis of 5,150 members): a structure keeps
+  `last_analysis` and `start_analysis()` brings it up to date (`StructuralAnalysis.begin_update`)
+  for the members marked changed since (`mark_dirty(id)`: broken, holed, charred, a man seated on
+  it, a cut's new ends, the ground dug from under it; every path that sets `broken` marks, the
+  fire marks its burning members each `settle_every`), working out again only what the change
+  reaches: the broken member's `touching`, everything they hand load down through
+  (`supported_by`), what lost its last support (`falling`, up through `StructureMember.dependents`)
+  and its neighbours; the rest keep last time's loads (`_received`, by contributor). Full from the
+  top when the graph is new (`infer_supports` → `invalidate_analysis()`), a third of the members
+  changed, every 30th routine check (FireSystem `FULL_CHECK_EVERY`), or `-- --full-analysis`
+  (`Structure.incremental` off: the before). `overloaded()` breaks ties by id. `settle(budget_ms)`:
+  rounds while the frame has budget (`SETTLE_FRAME_MS` 6, the blast's and a body impact's), then
+  the FireSystem's (its queue: below); a settle with many changes waiting (`SETTLE_DIRTY_NOW`), an analysis far from done
+  (`SLICE_LEFT`), one the FireSystem is already settling (`FireSystem.settling`: a piece of a
+  blast's collapse landing on a joist was a whole round, ~15 ms, on the stick's next frame, #538)
+  or a big building's first (`SLICED_ABOVE`; also queued when built,
+  `queue_check`; a blast's settle, `first_sliced`, any first bigger than the frame's share or than
+  `BLAST_FIRST_WHOLE` (24), #538: Main Street's store's was ~100 ms on a stick's frame, a boardwalk's
+  ~10) goes straight to the FireSystem (which sits out the tick a stick goes off on,
+  `FireSystem.sit_out`: a lit stick asks a tick ahead); a round drops at most `DROP_PER_ROUND` members (whole
+  clumps). `tests/test_settle_incremental.gd` holds it to the full analysis member by member.
+  **The analysis on a worker** (more-cores step 8): `StructuralAnalysis.advance` reads no member,
+  only its `LoadRecord` (weight, capacities, weakest point, supports, geometry: the member's own
+  methods, worked out on the main thread). A structure keeps one a member (`load_record`), taken
+  again when it's been `mark_dirty`'d since or for an analysis from the top (`records_all_stale`).
+  The settle queue (`SettleQueue`, src/structures/settle_queue.gd, group `settle_queue`; a FireSystem's child,
+  run from its tick, or the valley's own, on its physics frame, #1128; `Structure.settle` hands an over-budget
+  settle to `SettleQueue.find`, none = whole on its frame): `start_analysis` (main), the records copied a slice a frame (`prepare`,
+  `CHECK_MEMBERS` 120 for a routine look, `SETTLE_MEMBERS` 150 a slice while it's coming down,
+  `SETTLE_FRAME_MS` 8), the rest on a worker (`run_async`, the pool, high priority), applied
+  (`apply_round`) on a tick fixed by its size (1 + members / `WORKER_MEMBERS_A_TICK` 200), never
+  when it's done, so a run is the same with and without it (`-- --analysis-worker=off`: the same work on the
+  main thread on the same ticks). Anything that touches an analysis or its records
+  (`start_analysis`, `settle`, `apply_round`, `begin`, `prepare`, freeing the structure) waits
+  for the job first (`wait_analysis`); another analysis begun meanwhile (`analysis_epoch`) or a
+  `queue_settle` throws the worker's results away and begins again (#454). Under
+  `World.deterministic` the budget counts members (`MEMBERS_A_MS` 15; a record is a sixth of one).
+  **Batches**: a material's batch rebuilds from its own members (`_batch_members`) within
+  `BATCH_FRAME_MS` (3) of a *drawn* frame for every structure together (`_batch_frame*`, static;
+  was each structure's 6 ms on each physics tick, 90-163 ms a frame under the catch-up, #459), the
+  rest on the next `process_frame`. Each piece's members are gathered on the main thread (their
+  mesh arrays read once a mesh, `_mesh_arrays`) and merged on a worker (`_merge_members`: what
+  SurfaceTool.append_from makes, held to it by `test_batch_rebuild`); only the ArrayMesh is made
+  here (`_batch_done` → `_apply_batch`); a batch changed meanwhile (`_batch_gen`) stays dirty.
+  Under `World.deterministic` (and quitting) the merge runs in place. A cut's ends join a batch of
+  their material (`_batch_new`; drawn on their own till it's built: `_hide_after`). The
+  shadow-only merge of every batch is plain arrays merged on a worker thread (`_shadow_soon`, at
+  most every `SHADOW_REBUILD_GAP`; no rendering calls off the main thread: they deadlock against
+  a main thread that waits, and a mesh made on a worker was used before the server had it, #538).
+  Its ArrayMesh on the main thread is `shadow_set` (~30 ms for the spec saloon, a second apart while
+  it changes), never sooner than `SHADOW_FIRST_WAIT` (0.3 s) after the change that asks for it (it
+  landed on a blast's next frame). GameQuit waits for both (`batches_running`, `shadow_running`).
+  **SpawnQueue** (`src/structures/spawn_queue.gd`, #538; one per tree, group `spawn_queue`): the
+  loose bodies a break makes, `PER_TICK` (120) bodies a physics tick at most, in the order asked,
+  `SOON` (a cut's flying pieces, `Structure._make_chunks`) before `LATER` (glass shards,
+  `StructureMember._make_shards`). A kit prop blown loose counts its members against the tick
+  (`SpawnQueue.spent`: each a mesh and a shape moved into its body, as a shard is a body; the
+  saloon's 27 props are 488 members, so the shards wait a tick). A kit prop's blast push and tipping over stay on their tick
+  (queued, three sticks brought the spec saloon down to 450 members, not 240).
+  A job that fits the tick's room with nothing ahead of it runs at once (a ball's pane shatters on
+  its tick, as before). Counted in bodies, never time (World.deterministic); after every system's
+  tick (`TICK_PRIORITY`). (Holding all of a blast's bodies to the next tick saved ~30 ms of its
+  frame but made `test_settle_incremental`'s worker/main-thread pair break different ground
+  boards run to run: not done.)
+  What breaks is decided and shown on its tick (the pane hidden, the board's ends, the settle);
+  a cut's pieces' velocities are drawn then too, so they fly as before, a tick or few later.
+  **Rubble at rest** (`RubbleRest`, `src/structures/rubble_rest.gd`, #459; `-- --no-rubble-rest`
+  off): one per world (a child of the street, made by `for_node`; not under Compatibility, as
+  PropBatch). Rubble (`Structure._new_rubble`) and shards (`StructureMember.shatter`, GlassProp)
+  are `watch`ed; a piece that hasn't moved (`MOVED` 1.5 cm at its far end) for `REST_AFTER`
+  (1.5 s), asleep, frozen or awake, joins its 20 m cell: its mesh arrays (in the cell's space,
+  non-indexed) are drawn as a new **chunk** of the cell (per material and char overlay; joined
+  on a worker, its meshes made `MESH_MS` a frame, shown when all are), at most every `BUILD_GAP`;
+  past `MAX_CHUNKS` the cell's chunks are made one. Its own mesh nodes leave the tree once its
+  chunk shows (`_tidy`, a share a frame); its shape nodes only while it's frozen (`_shapes_aside`:
+  held on the body as shape owners). A body's shapes changed wakes it: done to awake piles it was
+  1.4x the physics step; done as a pile fell asleep, it woke the whole pile on the next tick, every
+  time it slept (#584: ~900 pieces awake most of a minute; `-- --rr-shapes-asleep` the before, a
+  lab switch). Its sleep is never forced. Let go (nodes back, its stretch of
+  the chunk zeroed in place, `_zero`): moving or moved (`_look_at_stirring`, woken pieces every
+  `STIR_TICKS`), shot/blasted/shoved (`let_go`: Ballistics, Blast, PlayerShove), the fire or a
+  break touching its member (`touch`: `Structure.unbatch`, `_own_fire_look`; then held `HOLD`),
+  broken up, or its body leaving the tree (its kept nodes freed with it). A kept node carries
+  `rest_body` (its body: `StructureMember.world_aabb`, FireSystem's `_lying_still` read it);
+  a resting body carries `resting_in`. Glowing pieces don't join. `counts`/`refused` for the
+  bench (`perf_bench --census-by`: `rubble_rest`, and what's on loose bodies by state).
+  **Restless rubble held still** (`RubbleSleep`, `src/structures/rubble_sleep.gd`, #585;
+  `-- --no-rubble-sleep` off): Jolt sleeps a pile (an island) only when every body in it is
+  still, and after dynamite one restless piece (wedged and spinning, a jittering fitting or
+  glass prop, a bone fragment twirling) kept hundreds awake for minutes. One per world (made by
+  `for_node` from `Structure._enter_rubble`). Every `EVERY` (0.5 s, the look spread over the
+  ticks between) it looks at the awake bodies in `GROUPS` (rubble, fallen fittings, bone
+  fragments, shards, chips, spent cases) and loose glass props' bodies: one whose middle has
+  stayed within `STILL_M` for `STILL_S`, with no break within `QUIET_M` of it for `QUIET_S`
+  (`disturbed`, from Structure's `_wake_near`/`_wake_near_all`), still moving faster than
+  `RESTLESS` at some point (turning in place), is frozen static (`held_still` meta); so is a quiet
+  one still awake `QUIET_AWAKE_S` past its spell (#647: kept awake by a ragdoll or bone chips in
+  its pile, which aren't looked at). Held pieces are kept by 1 m cell (`_held_within`). Let go
+  (unfrozen, awake): `RubbleRest.let_go` (ball, blast, shove), `RubbleRest.touch`, a break near
+  it (`disturbed`), rubble landing on it (`_on_rubble_hit`), Ground's dig; one let go so lets go
+  what's held lying on it (`_lying_on`, a shape query, three deep). Putting whole piles to
+  sleep from here doesn't hold (the contact monitor's 4 contacts a body don't show Jolt's
+  islands), nor damping the restless one to a stop; freezing one wakes the sleeping pile it
+  touches once. `counts` for the lab (`bf_blast`'s `rubble_sleep`).
+  **What rubble reports** (#626): a piece reports its contacts (`max_contacts_reported`
+  `REPORTED`, its `body_entered` to `_on_rubble_hit`) only while it's faster than `REPORT_ON` x
+  the harmless speed (off under `REPORT_OFF` x; `Structure._report`, from `_physics_step`), or
+  over a dug tile (`Ground.rescue` reads its contacts). Godot's JoltBody3D turns Jolt's manifold
+  reduction off for any body that reports, and changing it wakes the body (so only awake pieces
+  are changed); turned on, its first reports are what it already touched (`reports_from`).
+  `-- --rubble-contacts=always|off` the lab's before and none. **No read back**: a mesh's arrays
+  come from `MemberMesh.arrays_of` (kept on the meshes `MemberMesh.made` makes, a primitive's made
+  again, any other read once and kept) and `MemberMesh.placed` (append_from + deindex without the
+  renderer): `surface_get_arrays` on Vulkan stalls for every frame in flight
+  (`tools/readback_cost.gd`); RubbleRest's `_part` and `Structure._member_inputs` use them.
+  **Particles**: a new GPUParticles3D starts emitting, so setting `emitting = true` on it again
+  cancelled `finished` and one-shot bursts never freed (225 alive in a blaze, #459): every
+  one-shot sets `emitting = false` first (ImpactEffects, Blood, BlastCloud, FireFX.steam, the
+  bucket's spray).
+  **Cut** (`Structure.cut_member(m, t0, t1, push)`, docs/briefs/blast-surfaces.md step 2): the stretch
+  t0..t1 of a member flies as ~0.3 m pieces of rubble (DEBRIS when small); what's left either side
+  stays as members `<id>/a`, `<id>/b` relinked to the old one's neighbours (`_relink`, the rules of
+  `infer_supports` for those alone); the member is broken with `cut`/`cut_pieces` meta, saved in
+  `to_dict().cuts`; `Events.member_cut` tells Fittings (what stood on a piece stays; Fittings
+  keeps each member's items, `items_on`, #538). In `break_members` the cuts' wakes are one pass
+  (`_wake_near_all`); a building's breaking noise is heard once a tick (`first_this_tick`).
+  **Voxel damage** (docs/DESTRUCTION_BRIEF.md step 2; `config/voxel_damage.tres` via
+  `VoxelDamageTuning`): a member hit for the first time gets `voxels`, the native plugin's
+  `VoxelMember` (64 cells a metre, a whole number per side so the uncarved member is its box);
+  `Ballistics` walks the solid runs a projectile meets (`solid_runs`) and each is carved
+  (`carve_hit`: the channel at the projectile's size, plus spall from the energy spent and the
+  muzzle blast, split along the grain, ragged, the wood round it torn: fresh-cut faces), chips
+  thrown (DEBRIS, frozen after 2.5 s), meshed on the plugin's workers and swapped in by
+  `VoxelWorks` (one per structure: the outside keeps its material, carved and torn faces are
+  fresh wood, collision a ConcavePolygonShape3D); `section_left`/`weakest_t`/`weight` read the
+  voxels (holes within the member's depth along the grain count together). No plugin (web) or
+  `enabled` off: holes drawn by `member_holes.gdshader` as before.
+  **A body thrown into timber** (`BodyImpacts`, one per limp man, since 2026-10-21): near any
+  member (a 1.6 m probe round his pelvis every 10 ticks) his parts' contacts are reported; a
+  member breaks (`break_member`) when the level work of stopping him on it passes
+  `impact_toughness` × its volume (as rubble's), and an upright one whose top nothing holds
+  (its cap broken) tears off its nails when his bearing on it, times the height, passes
+  `nailed_moment` (`joint_moment` scaled by its section). From above (#759): only boards
+  (`ABOVE_KINDS`: roof and floor boards, never judged from the side) and a railing's members, only
+  while his middle comes down past `body_above_speed`, each push at that speed (a foot or shin
+  under him carries `body_feet_share` of his weight), against `capacity_above` (its breaking load
+  where he lands, over the span between the supports either side, × `body_stop`); the span drops out
+  (`cut_member`), the rest stays nailed; a board on no timber never breaks. Roof boards from
+  ~3-3.5 m, a porch roof's ~2.5-3, floors ~6 feet first (`experiments/falls_lab/`). A post set in
+  the ground isn't nailed. **Railings** (`Railing.build(s, id, from, to, spec)`):
+  balusters (kind `baluster`, tier 5) on the floor under each or on given `posts` (a stair's
+  treads), the rail on them in spans of up to 1.2 m (trim), level or sloped; the saloon's balcony
+  and stair rails and the lab's 1 m railing (group Q) are built of it.
+  **Old buildings** (`BuildingAge`, dials `config/building_age.tres`; issue #326): `age_years` on a
+  `FalseFrontBuilding` or `Boardwalk` (town.json's `set`, or `age` on a StreetDressing entry) wears it,
+  seeded by its id and build seed (nothing saved). `alter` (before `infer_supports`): rough boards
+  gone or rotted short (never one a trim hangs on, never left on nothing: `remove_built`), a stretch
+  of one wall in newer boards (`WoodMaterials.newer`), shutters on side and back windows (members
+  resting on the siding), porch boards gone, a plank replaced, a step cracked in two (`.../a`,
+  `/b`). `settle_in` (after): fields move members (`reshape`: whole onto the chord of where its
+  ends go, body and collision with it, drawn bent by `MemberMesh.warped` where it bends): the porch
+  sags span by span and racks, the ridge sways, the false front leans out above the roofline; then
+  `pivot`s: a post kicked out at the foot, boards pulled off their nails, a lap board drooped, the
+  framed or gable sign tilted, planks rocked, treads dished. The graph is the as-built one. Interiors
+  untouched. `-- --young-town` builds the town new (the before shots: `experiments/old_buildings/`).
+  **Masonry** (the masonry lab, step 2; `docs/briefs/masonry-lab.md`, `experiments/masonry_lab/`):
+  `MasonryStructure` (a Structure) builds a structure file's expanded elements
+  (`config/destruction/structures/*.json`, laid by `MasonryExpander`/`tools/masonry_expand.gd`) as
+  members (`wood` the material id, drawn in `stone`, `stone_mesh` chamfered); supports from
+  `rests_on`, `touching` from the joints (`MasonryWall`: arrays, each joint bonded or broken).
+  `Blast.detonate` hands a masonry structure in reach to `take_blast` (its members skip
+  `_member_response`): `MasonryBlast.strike` (spec section 5) breaks joints, frees and cracks stones,
+  `_fling` throws them (far leaf first, through the standing stones near it till it's clear), then
+  the settle `free_before_settle_s` later. A loose stone's box sheds its mortar (`_loose_shape`, a
+  hook in `Structure._drop`); rubble falls a stone at a time (`falls_as` `units`). The analysis checks masonry by `_masonry` (S1 bearing, S2
+  bond; never the timber checks); overloaded masonry falls whole (`Structure._gives_way`), with
+  what it's still mortared to (`_clump_with`). Numbers only from `config/destruction/materials.json`
+  (`MasonryMaterials`); `StructureMember.is_masonry()` is the one "is it stone?" test.
