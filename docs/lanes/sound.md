@@ -41,6 +41,9 @@ history. Keep under ~10 KB. History to 2026-11-11: `docs/status/current-state-20
   https://claude.ai/artifact/3ojdVLjNoGLCt5qkADSEiW) the same way. All three wait on Sean's Script OK (#835).
   Next: casting (#836, the sheriff's first), then 3-4 takes a line, then into the game.
 - Waiting on Sean's ears: #601 (train), #264 (snap or whirr).
+- **Gun recordings (#1350)**: waiting on Sean for the repo secret `FREESOUND_API_KEY` (run 7 had none). Branch
+  claude/sound-gun-recordings has the guns' queries and the sounds workflow for it; the pool's private key was in
+  that session's scratch space only: the next session makes a new pair (`pool_key.sh new`) before re-running.
 
 ## Traps
 - Pre-1929 music only; recordings CC0/CC BY, credited. Wikimedia refuses downloads here: Sean uploads them.
