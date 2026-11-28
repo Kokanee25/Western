@@ -84,7 +84,7 @@ the history in `docs/status/`.
 - **Labs measure; parts live in the game** (Sean, 2026-10-21): a lab may build anything to test
   with, but what it makes is only done once **promoted** into the game's shared code or assets,
   where every lab, building and scene can use it (a lab's railing becomes a railing part in
-  `src/structures/`; an approved wood goes into the texture factory). **`docs/PARTS.md`** lists
+  `src/structures/`; an approved wood goes into the texture factory). **`docs/PARTS.md`** (an index; a file a section in `docs/parts/`) lists
   every part: read it before building something new (use or extend what's there, never make a
   second one), and update your rows in the merge that promotes one. The test saloon (the Systems
   Playground) is built only from parts marked "in the game".
@@ -267,7 +267,7 @@ paid on every turn of every session.
 - **Two judge rounds, then Sean** (Sean, 2026-11-11): at most two blind judge or critic rounds on one
   thing in a session; then merge what passed or open a `waiting on Sean` issue with the pick.
 - **Read on demand:** DESIGN.md's index then only the sections the task touches; the
-  `docs/LAYOUT.md` section for the system you're in; never a whole status file, the judge's
+  `docs/layout/` file for the system you're in; never a whole status file, the judge's
   `history.md`, `docs/BUILD_NOTES.md` or a brief's history unless asked. Grep for the heading,
   read the range.
 - **Status, at the end of a session:** ONE short entry (a few lines: what merged, the build
@@ -275,7 +275,7 @@ paid on every turn of every session.
   newest passes ~80 KB, named by its period), and replace your own lines in your lane's file
   (`docs/lanes/`; don't append; don't touch other lanes' files; keep it under ~10 KB). Detailed
   write-ups go in the PR description, a brief, or the status entry, never into CLAUDE.md or a lane file.
-- **Layout changes** go in the system's section of `docs/LAYOUT.md`, kept short; this file only
+- **Layout changes** go in the system's file in `docs/layout/` (index: `docs/LAYOUT.md`), kept short; this file only
   gets a new index line when a subsystem is new.
 - **Images are expensive:** downscale a render before viewing it (~800 px wide), view crops
   rather than full frames, compare a few images a session, not dozens; let the judge and the
@@ -311,7 +311,7 @@ python3 tools/visual_checks.py --from=DIR [--twin=DIR2] --probe=PDIR # blank, mi
 ```
 
 **The dev bridge** (`src/debug/dev_bridge.gd`, `tools/bridge.py`; the full command list is in
-`docs/LAYOUT.md` "The dev bridge"): drive the running game from a session or a script, debug builds
+`docs/layout/the-dev-bridge.md`): drive the running game from a session or a script, debug builds
 only (`-- --dev-bridge`, 127.0.0.1:8737, one command a line, one JSON line back).
 `python3 tools/bridge.py start [--size=960x540] [--headless] [--fps=N]` runs the game under xvfb;
 `stop` quits it; `run FILE` does both round a file of commands; `help` lists them. Example:
@@ -323,7 +323,7 @@ python3 tools/bridge.py "time 17.6" "goto street_east" "look saloon_porch" "scre
 python3 tools/bridge.py stop
 ```
 
-### Where things are (each a `##` section of `docs/LAYOUT.md`; read the one you need)
+### Where things are (each a file in `docs/layout/`, listed in `docs/LAYOUT.md`; `grep -l` the heading, read the one you need)
 
 - **The dev bridge** — every bridge command, facing and places.
 - **The playtest** — the fresh sub-agent that plays a build (`tools/playtest.md`).

@@ -1,0 +1,266 @@
+## src/render (the per-texel look)
+
+- `src/render/` — **one per-texel lighting system for the world, people and props:**
+  `tiles.gdshaderinc` (mosaic tiles: `tile_centre()`, `tile_light_at()` moves `LIGHT_VERTEX` and
+  the normal to the centre of the texel a fragment shows, from screen derivatives of texel coords,
+  so light, shadows and fog are flat per texel; ragged tile edges; shader globals
+  `tile_light`/`tile_ragged` in project.godot [shader_globals], set by `Settings.tile_look`,
+  **P** cycles square / ragged / off, default square). Users: `texel_grid.gdshader(inc)`, the one
+  material for everything in the world on the texel grid (`PixelArt.material()`: pixel texture at
+  `texels_per_meter`, UV or triplanar mapping; members, blockouts, props; `member_holes.gdshader`
+  is the same with bullet holes; a `WEAR` hook at the end of its fragment, inert unless defined, is
+  the building lab's lived-in marks, `experiments/building_lab/wear.gdshaderinc`), `src/world/ground.gdshader`, and the people's
+  `body_skin.gdshaderinc`. `MemberMesh` puts each face's size in UV2 so the point stays on thin
+  faces. **A minimum square on screen** (shader global `min_square_px`, 2 render pixels since §10.4,
+  was 4: the painting's far men are still 2–3 px blocks, but distance softens, never chunks; 0 = off;
+  `screenshots.gd --min-square=N`): where a texel would be smaller, `tile_square()` gives squares
+  of 2, 4, 8... texels, each the colour of the one texel at its centre (not the mip's average: that
+  read plain) and lit as one, on the texel grid and the ground, so the far street stays chunky as
+  the painting's does; `fixed_squares` keeps a material out of it (SignArt's boards: lettering).
+  **The screen mosaic** (`depth_mosaic.gd(shader)`, `DepthMosaic` on the game camera, since
+  2026-10-03, `Settings.mosaic` on by default, saved; `screenshots.gd --no-mosaic`, `--mosaic=K
+  --steps=N`): the finished lit frame cut into blocks of about `MOSAIC_K` 5 / depth render
+  pixels (3–4 px on a man across a table, 2 px far off, at 1280 wide: the saloon painting's
+  blocks are nearly one size), each block one colour (the sample at its centre; a block takes
+  its colour only from its own distance band, so a near thing keeps its own blocks), the light
+  posterised into `MOSAIC_STEPS` 14 tones. Silhouettes go stair-stepped at the block size as the
+  painting's are and a model's facets hide under the blocks. Not on the Compatibility renderer
+  (no depth texture). The finish's softening is off by default under it (`LOOK_VERSION` 5).
+  The first trial of it (`--screen-squares=N`, 2026-10-02) only chunked far surfaces and
+  averaged each block, and lost to the old judge that rewarded noise. `pixel_screen`: F6.
+  **The quantise-once look** (Pixel-factory's plan A1, 2026-10-03; `Settings.quantise_once`,
+  **I** toggles, saved, off by default until Sean's eye on a real GPU; `screenshots.gd
+  --quantise-once`): every pre-blocking step off (tile light off, `min_square_px` 0: Settings
+  owns that global now, `MIN_SQUARE_PX` 2; `PixelArt.smooth`: the factory's textures from
+  `assets/textures/smooth/`, the same paintings cut by `reduce.py --smooth` at four times the
+  texels with no palette, the grid density ×4 with them; `PeopleBodies.smooth_paint`: a whole
+  man's `<id>_skin_smooth.png` / `_head_smooth.png` from `fit_tripo.py --smooth`, no squares,
+  from `head_paint.py bake --smooth`'s unquantised head) and the mosaic refined by
+  `DepthMosaic.tuning` (`Settings.QUANTISE_TUNING`; shader knobs `depth_power`, block size as
+  `block_k / depth^power`, 0.5 = nearly one size near and far; `soft`, pixels of blend across
+  block edges; `average`, a block as the mean of its own band's pixels, with `dark_weight` the
+  darker pixels weighing more so shadow edges keep the shadow; `sat_steps`, `hue_steps`, the
+  block's colour snapped to a limited palette as well as `steps` of light; and `block_in` /
+  `block_out`, the block size under a roof and in the open, 4 and 6 px: the mosaic node casts a
+  ray up from the camera every quarter second and eases between them; `--mosaic-tune=k:v,...`,
+  `--saloon-tune=` / `--street-tune=` for one shot). The world's materials take their textures
+  when built, so the switch reloads the scene. Verdict in the status entries;
+  `docs/screenshots/quantise_once/compare.png` (`tools/quantise_compare.py`).
+  **Native is the default** (`Settings.NATIVE`, F2's first stop, since §10.10: render at the window's
+  size; `LOOK_VERSION` 4 moves a saved 1280×720 to it) and **the finish pass** (off by default
+  since the screen mosaic, `Settings.finish`, docs/ART_REVIEW.md §8.7; `screenshots.gd --no-finish`): `pixel_screen`
+  softens a render pixel on a hard edge between blocks toward its neighbours (`finish_soften`
+  0.5, a jump across the pixel both ways; fine lines and smooth areas untouched) and the tile
+  light is worked out part way back from the tile's centre toward the fragment (shader global
+  `tile_gradient` 0.3), a faint gradient of the real lighting across each tile.
+  **The surface-blocks look** (docs/briefs/renderer.md, 2026-10-05; `Settings.surface_blocks`,
+  **M** toggles and reloads the scene, saved, off by default until Sean's eye; `--blocks` on any
+  run's command line for that run; `screenshots.gd --global=name:value,...` sets any shader
+  global for a render): the blocks are the surfaces' own texels, as the tile look's are, with
+  no screen pass. `tiles.gdshaderinc`: `block_soft` (global, render pixels of blend across a
+  texel's edge: `tile_soft_point()` is the pixel-art anti-aliasing trick, the texel sampled at
+  its centre everywhere but within that of its edge, where the sample slides to the neighbour,
+  and `tile_sample_soft()` the bilinear fetch that blends there; the light is worked out at the
+  same point, so it slides across the edge too), `light_bands` (each light's share in steps,
+  `tile_band()`; 0 = smooth: the judge preferred flat blocks lit smoothly, bands drew rings on
+  the table) and each material's `shade_tint` (what the lower light leans toward:
+  `PixelArt.SHADE_TINT`, a warm brown, on the world and on skin). `texel_grid_blocks.gdshader`
+  / `member_holes_blocks.gdshader` are the grid shaders with that `light()`
+  (`PixelArt.blocks`, `grid_shader()`, `hole_shader()`; compare shaders with `is_grid_shader`
+  / `is_hole_shader`, since either may be in use); `body_skin` and `ground.gdshader` take the
+  globals in place. Under it `min_square_px` is 0 (distance softens into the mip and the haze,
+  never chunks), the mosaic and the finish are off (`Settings.mosaic_active()`).
+  `tools/pan_frames.gd` pans a view frame by frame and measures how much changes and flips back
+  (the flicker probe's measures), for judging a look in motion.
+  **The probe mosaic** (a trial, 2026-10-05, the characters session at Sean's request;
+  `src/render/probe_mosaic.gd(shader)`, `ProbeMosaic` on the game camera; `Settings.probe_mosaic`,
+  **V** toggles, not saved, off by default; `--probe-mosaic[=texels] [--probe-bands=N]` on any
+  run's command line, `--probe-param=name:value,...` in `screenshots.gd` and `probe_walk.gd`):
+  texel splatting's idea (Ebert 2026, from the paper's description) as one pass over the finished
+  frame. Each pixel's point in the world falls in a texel of a cube of `probe_texels` (384, spaced
+  by equal angle) a face round an origin snapped to a `probe_cell` (0.5 m) grid, and the whole
+  block takes the frame's colour at its centre, so blocks stay put as you turn and, within a cell,
+  as you walk, and outlines step at the block size; crossing a cell re-cuts them with a
+  block-by-block cross-fade; within `near_screen` (0.7 m, the gun) blocks are cut on the screen,
+  past `far` (200 m, sky and backdrop) the frame is left. Under it the game viewport is
+  multisampled (`ProbeMosaic.MSAA`, 4x, put back when it goes; `--probe-msaa=N` for a trial) and
+  the textures' texel edges are soft (`Settings.PROBE_SOFT`, 1 px of blend; `--probe-soft=`): it
+  re-reads the frame at each block's middle, so a texel edge or an outline's stair-step jumping a
+  pixel there flips the whole block. Light bands (`probe_bands`), a mean of 3x3 samples
+  (`samples`), a dark-weighted mean (`dark_weight`), a blurred read (`prefilter`) and a
+  cross-fade that blends the old cube's colours into the new (`fade_blend`) are there, off. It
+  brings the quantise-once textures and gives way to the surface blocks
+  (`Settings.probe_active()`). **Motion measures:** `tools/probe_walk.gd` renders six camera paths
+  through the saloon shot's set at a fixed step (or, `--depth-pass`, every pixel's distance and
+  each frame's camera), and `tools/probe_walk.py stability DEPTH RUN...` moves each pixel back to
+  where its point of the world was a frame before and counts those whose colour isn't there (the
+  camera's own movement taken out; no mosaic scores 0.1-0.2 %); `measure` gives the plain changed
+  and flipped-back shares, `video` a side-by-side (`--crop=` for a phone).
+  **Surfaces to the man** (roadmap 1.4, 2026-10-15): the world's near surfaces in the portrait
+  man's squares (his face and coat, 36-48 a metre). The game's woods are drawn in squares of 4 of
+  C's 128 texels, 32 a metre (`grain_woods.py` `squared`, `woods_grain.json` `squares`: a square's
+  dark-weighted mean, specks under a square left out, snapped to the board's tones; ends in squares
+  of 2), and `texel_grid` `square_texels` / `end_square_texels` (`PixelArt.WOODS_SQUARE`;
+  not the table's drawn top, finer in the painting) reads each whole (`tile_block_sample`: the mip of
+  its size) and lights it as one. `tools/surface_squares.py` measures square size and finish crop by
+  crop (`surface_squares.json`) and makes target | before | now sheets.
+  **The main street** (`docs/briefs/road.md`, Sean's road target, 2026-10-16): smooth painted earth
+  to the boardwalks, no squares. `tools/textures/draw_street.py` draws its map from `config/town.json`
+  (`assets/textures/street/street_map.png` + `.json`: R churned vs packed, G the wagon ruts' height
+  the street's length at a wagon's gauge, depth and wear varying, A where stones lie; imported as
+  data, no alpha-border fix) and the old prints' list and decal pictures. `ground.gdshader`'s street
+  path (`use_street`, `PixelArt._street`): two painted earths (`road_compact`, `road_loose`, the
+  texture factory's, each with `_height`) blended by the map, the earths' relief and the ruts lit
+  pixel by pixel, rut troughs dark and lips lit, a short shadow trace toward the sun; the squared
+  ground past the map (the drawn road at 32 a metre, squares square on screen, `tile_square_screen`).
+  `RoadStones` (`src/art/road_stones.gd`): faceted rocks along the ruts' lips, one MultiMesh;
+  `RoadPrints`: old horseshoe and boot prints as Decals, `press()` for gameplay's fresh ones.
+  Fixed views `road_low_golden` / `road_low_noon` look down the ruts as the target does.
+  Still lit smoothly (StandardMaterial3D): guns, lamps, `PropLibrary` props, effects.
+  **Light with range** (`docs/ART_REVIEW.md` §3.1, §8.1): the night room is dark
+  (`ambient_energy_night` 0.7, the saloon's `night_ambient` 0.035, `exposure_night` 0.72) and lit by
+  its lamps; only true emitters bloom: the chimney glass is drawn well over display white round
+  the flame (`chimney_glass.gdshader` `bloom`), the moon at 2.5, and the environment's glow
+  (scene file, lighting lines) is screen-blended at threshold 1.7 with `glow_bloom` 0 (any bloom
+  share veils the whole frame), so nothing lit by a lamp blooms. The review's light numbers
+  (median L*, deep-shadow and highlight shares, chroma–L* correlation) are the check, not the
+  judge's score, until judge v2.
+
+**The light pass's looks** (issues #318, #321, `docs/screenshots/light_pass/`): `LightLooks`
+(`light_looks.gd`, a node `main.gd` adds). **The game's light** (Sean, #321) is B by day and C at
+night: `config/looks/light_game.json` names the two and the sun heights between which every dial
+they set is blended (`night_share`; the sky's dials stay day's; the grade steps in four lookups,
+cached). **8** cycles the game's / today's old / A / B / C (`--light-look=game|today|a|b|c` for a
+run). Moving the clock re-blends: a bridge `set` before a `time` is overwritten (set after it).
+The blend's cost (#491: it was a ~160 ms stall at Sean's every ~2.4 s at dusk): LookPreset finds
+the clock, the lamps and the buildings by their groups (`day_cycle`, `oil_lamps`, `structures`),
+never a search of the tree; every grade step's lookup is built when the game's light is picked
+(`LightLooks.warm_grades`); Prof `light_looks` times it (in "else"). `tools/dusk_frame.gd`
+(`-- [--hour=17.6] [--speed=30] [--seconds=20] [--spec]`) times dusk frame by frame and fails
+if the light's share of a frame passes 8 ms at Sean's.
+Round 2's parts: the noon fill's colour (`DayCycleConfig.ambient_day_cool`, `ambient_day_colour`:
+cool shade); `MoonWindows` (`src/art/moon_windows.gd`: a soft cool spot inside the saloon's door
+and windows, strength by the moon's, `moon_window_*`); grime and sun on upright texel-grid faces by
+world height (shader globals `grime_amount|height|tint`, `bleach_amount|from|to`); `StreetWear`
+(`src/art/street_wear.gd`, `config/street_wear.json`: damp ground round troughs and rails via the
+ground's `damp_spots`/`damp_dark`, straw and droppings as two MultiMeshes); the saloon's lamps'
+range edges were the floor's curved shapes (soft with `attenuation`, `lamps.saloon_hanging|wall`).
+Round 3 (issue #412, the saloon at night): `light_game.json`'s `night_values` go over the night
+look's (C's file unchanged for 8; `LightLooks.addresses()` counts them): the saloon's fill (its
+ambient probe, `building.saloon.night_ambient`, in the lamps' gold, `SaloonDressing.ROOM_FILL_COLOUR`)
+up, its lamps' falloff softer and reach longer, the night grade flatter, warmer and fuller. Lamp props' lights burn at their own chimney's flame and light that chimney
+(`SaloonDressing._light_at_flame`, `_prop_chimney`: a sconce's light was ~0.3 m over its flame,
+the critic's blown wall smears); `chimney_glass.gdshader` clear glass, near-white only over the
+flame. Round 4 (the street at golden hour): `light_game.json`'s `day_values` go over the day
+look's (B's file unchanged) and stay day's at every night share (they act only with the sun low):
+the shade's fill a warm colour (`day.ambient_sky_low_sun` down, `ambient_low_sun` up: at golden
+hour the coded sky's radiance, which the fill took half from, is dim, and the ambient's energy
+doesn't scale it), `exposure_low_sun` up, the road's `ground.sky_fill_low_sun` up, and the painted
+sky's `paint_span` shorter (its panels' blue tops come down between the clouds), `paint_gain` and
+`paint_saturation` down. Round 5 (the saloon's back and table, no dials): the back bar's mirrors
+painted (src/art/saloon_dressing.gd), the probe re-taken (`RoomReflections`), the shot's table top
+drawn smooth (`tools/textures/draw_table.py --style=painted`, the default; `blocks` the old) and
+polished (`ShotMatch.TABLE_*`), the lamps' brass and the table's token gold. `screenshots.gd --variants=A.json,B.json` saves a view again under each LookPreset file
+(over the game's light) in the same run, for trials.
+The looks' files apply `config/looks/light_{a,b,c}.json`, LookPreset files of dials: DayCycle's high-sun dials,
+the sky's `cloud_band`, the ground's `ground_tint`/`ground_saturation`/`churn_dark`/`patches`
+(street colour), SSAO, `grade.*` (`LightGrade`: a 16-cube lookup on the environment's colour
+correction: split tone, oranges pulled back, saturation, an S of contrast; strength 0 = off and the
+environment's adjustments off as before), `finish.*` (`LightFinish`: a quad the player's camera
+carries, vignette, grain, heat shimmer by day on far level ground seen just under the horizon, never a
+building (#1266: `shimmer_flat`, `shimmer_band`, `shimmer_rise`); none carried at 0), the saloon's lamps
+by kind (`lamps.saloon_hanging|saloon_wall`) and night fill. Today's = every address they set put
+back to what LookPreset read first. Not saved; the goldens are today's until Sean picks.
+
+**The real look** (docs/briefs/red-dead.md R0, Sean 2026-11-04: realistic, in Red Dead's
+direction; `RealLook`, `src/render/real_look.gd(shaderinc)`; `Settings.real_look`, off by default
+and saved; the look panel N's first group, `--real` / `--painted` for a run,
+`--look=res://config/looks/real.json`, `screenshots.gd --variants=res://config/looks/real.json`
+renders both looks in one run; `tests/test_real_look.gd`). No reload: on, it recompiles the world's
+shaders (`RealLook.SHADERS`: texel grid, holes, ground, skin, insides) with `REAL_LOOK` defined after
+`shader_type` (`Shader.code`), so their `GRID_FILTER` samplers are linear, mipmapped and anisotropic,
+no drawn squares, no light per texel, members' seams a soft groove `real_groove` m wide with a
+rounded arris, relief from the albedo's lightness (`real_bump`, Mikkelsen 2010: `real_relief` m)
+until R2's scanned maps, people lit by the engine's own light (no painted light or glow); the tile
+globals off (`Settings.tile_globals`), no screen mosaic, shading or finish; the game viewport
+anti-aliased by FSR2 at native scale (sharper than Godot's TAA + MSAA, which read soft), 16x
+anisotropic (`RealLook.VIEW_REAL`, look addresses `view.*`; `view.scaling_3d_scale` under 1 upscales); the environment's dials
+from `config/looks/real_dials.json` (AgX, SSIL, the fog taking GI; SDFGI off since #643, its cascades
+scrolling as you walk a long frame every ~0.8 m, N's switch turns it on), every one put back off;
+exposure a `CameraAttributesPractical` multiplier (`real.exposure`: DayCycle sets the tonemap's
+own); inside a building by day (under a roof and in an `interior_ambient` probe's box, so not under a
+porch roof) the exposure eases to `real.exposure_indoor` (1.7) over `real.indoor_ease` s, scaled by
+daylight, snapping across a cut (#1053: the eye adapting; the street keeps `real.exposure`);
+SDFGI's energy eased to `real.sdfgi_indoor` under a roof (a ray up four times a second),
+`real.sdfgi_outdoor` in the open; StandardMaterial3Ds' and decals' nearest filtering made linear,
+what's added later too. Emitters that undo ACES (`aces.gdshaderinc`: fire, glass, backdrop) still
+assume ACES under AgX.
+**Its anti-aliasing** (#721, Sean's test): FSR2 at native scale by default (`VIEW_REAL`); **key 0**
+(`debug_aa`) switches FSR2 <-> Godot's TAA live, `--aa=fsr2|taa` for a run (`RealLook.aa`, `set_aa`,
+not saved). Under lavapipe FSR2 anti-aliases almost nothing (a 1 m old board's pixel noise 11.8, TAA
+3.1): the material lab renders through TAA (`--aa=taa`). The game's default waits on Sean's PC.
+
+**The real look's light** (docs/briefs/red-dead.md R1, light with shape; `config/looks/real_light.json`):
+while `Settings.real_look` is on, LightLooks lays the file's `night_values` over the game's night
+and its `day_values` over the game's day (light_game.json's stay the painted look's; switching the
+look re-picks the light at once, `LightLooks._on_settings`), and RoomLight is on whatever
+`Settings.room_light` says (its bounce carries the lamps' pools). The saloon at night: light pass
+round 3's warm wash taken back (the room's fill, the wall lamps' reach and falloff, the grade's
+blacks and its cool shadow tint), RoomLight's bounce up and its moonlight down, the room's fill
+neutral, the lamps' haze in a thin room haze.
+RealLook's own part of it: the four lamps hung over the saloon (OilLamp meta `lamp_group` "hung";
+the `saloon_hanging` dials reach only the porch lantern) shaded, their tin shade casting a shadow
+and the lamp casting shadows with the camera within 14 m, their light x `real.hung_energy` (after
+OilLamp's flicker, read back) and reach x `real.hung_reach`: a pool on the floor with the chairs'
+shadows in it, the ceiling over each dark; every building's interior probe (`interior_ambient`,
+taken once at noon) taken again when the room's light changes. By day nothing yet (`day_values`
+empty: R1's haze and shade read as washed noon to the cheap judge, round 2).
+Trials: `screenshots.gd --variants=` files that set `settings.real_look` first, then the dials.
+
+**The real sky** (#918; `RealSky`, RealLook's child; dials `config/looks/real_sky.json`; `tests/test_real_sky.gd`).
+Under the real look it swaps our own sky in for the painted one on the world's Sky (`-- --painted-sky`:
+the before) and lights the world from it each frame after DayCycle (process priority 101): `SkyModel`
+(`src/render/sky_model.gd`: Hillaire 2020 / Bruneton 2017 air, dust and ozone, a 128x32 transmittance
+table, CPU single scattering for the fog and clouds, the moon's phase, Allen's phase law, the stars'
+frame) gives the sun's colour and energy (what the air leaves of it), the moon's (phase by date: day 1
+full, so every shot keeps its moon; it rides `(phase - 0.5) * 24.8` h behind DayCycle's full-moon
+path), the fog's colour (the horizon's radiance; density x `light.fog`, x `fog_far` with far land), the
+ambient (the sky's own radiance, contribution 1). `src/render/real_sky.gdshader` draws it: the
+scattering at quarter size (Rayleigh, Mie, ozone, multiple scattering as a share), sun disk and glare,
+the moon lit from its phase, airglow, stars on a cube grid (PCG hash) and the Milky Way turning round
+the pole (opposite the noon sun, `sun_tilt_degrees` up). Its uniforms are named apart from the painted
+sky's (DayCycle keeps sending `sun_dir`/`moon_dir`/`star_strength` to whatever sky is in place); it
+reads no `POSITION` (a sky that does is re-lit whenever the camera moves: `eye_height` in 25 m steps).
+`sky.<uniform>` addresses reach it while it's on; `sky.coverage` is the clouds' coverage.
+**The clouds** (`src/render/cloud_layer.gdshader`): a dome kept on the camera, drawn at the back of the
+depth range (behind everything, over the sky), a flat sheet `height` m up, two scales of a tiling noise
+and a broad one bunching them, Beer and powder along the light (Schneider 2015), lit by the sun at a
+third of their height, then the moon; `coverage` (RealSky.set_coverage(to, seconds), for weather)
+dims the sun (`overcast_sun`), fades its shadows and greys the sky. **The far land** (`FarLand`, the valley
+only; `-- --no-far-land`): the bake every 32 m (its quads re-sorted back to front from the camera every
+150 m, ~8 ms) and the ranges round the valley to 45 km (a ring mesh, outer rings first), in the
+transparent pass at depth 0 so only the sky's pixels take it, unshaded: lit and hazed in its shader
+from RealSky's light (`FarLand.set_light`, `set_haze`). Traps: Godot keeps a 24-bit depth where the card
+has it (one step behind the far plane: no far-plane depth tricks); the scene's fog reads a fragment's
+depth (the far land is fog_disabled and hazes itself); a 45 km far plane drew the whole valley from the
+trestle (22.7 M primitives); LightFinish's quad (sorting -1000) lays the pre-transparent screen over the
+frame, so the clouds and far land sort after it (`RealSky.SORT_*`), and anything transparent sorted
+before it is wiped.
+
+**Indoor light that knows the building** (issue #608 part 1, `RoomLight`, `src/render/room_light.gd`;
+dials `config/room_light.tres` `RoomLightTuning`, look addresses `room.<dial>`; lab
+`experiments/light_lab/`). **Off** (`Settings.room_light`; `-- --room-light=on`, `settings.room_light`);
+main adds the node. On: each lit `OilLamp` in a `FalseFrontBuilding` casts three rays (down, up, the
+nearest wall) and a shadowless spot under 90 degrees faces into the room from each surface (the
+patch's share of the lamp x its wood's sRGB lightness x `bounce_gain`, tinted by the wood's texture
+averaged once), merged and capped per room, following the flicker; lamps looked at every 0.2 s
+(moved, out, smashed: re-cast). The interior probe at night dark amber at `ambient_scale` x the
+share of its lamps lit (DayCycle multiplies the probe's `room_light_scale` meta). Openings: the door
+and front windows and holes found from `Events.member_broken` (`RoomLight.wall_patch`, then a ray
+grid through that patch, again after `hole_settle`) each a spot of moon or sky (MoonWindows stands
+down while it's on). `Events.shot_fired`/`exploded` inside thicken `RoomHaze` (`haze_*`). Off takes
+it all away and puts the probe and haze back.
+A building that has `light_openings()` (a spec building with `light`, #824) gives every outer
+door and window instead (each with its wall's frame); its meta `room_fill` is its fill colour and
+`room_window_gain` scales its daylight in them (its opening spots then have no specular). Under the
+real look RoomLight is on whatever `Settings.room_light` says.

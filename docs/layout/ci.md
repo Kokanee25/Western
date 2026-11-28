@@ -1,0 +1,43 @@
+## CI
+
+- CI (`build.yml`, since #504): every push to `main`, every pull request (opened and each push
+  to it) and a branch push whose last commit message says `[build]` run the tests and the native
+  plugin; any other branch push gets a run with every job skipped (no minutes). Pushes to `main`
+  also export Windows/Mac/Linux to a Release (notes from `docs/BUILD_NOTES.md` — update it each
+  milestone) and the web build to GitHub Pages. A `[build]` push and its open PR share a
+  concurrency group, so only one of them builds. Trap: `[build]` anywhere in the last commit's
+  message counts, its body too (so a message that only mentions it builds).
+- The nightlies (tour 05:11, visual 06:43, soak 09:17 UTC) each start with a one-minute `pick` or
+  `changed` job and skip when main hasn't changed since their last finished run (the tour: when
+  the latest green build's video is already on the `tour` release). A skipped night shows green
+  with "unchanged" in its summary; the last real result is the run before it. By hand they always
+  run.
+  The tests are a matrix of eight jobs, `test (K/8)` (#1015, #1220; ~100 min in one job before), each
+  running `--shard=K/N` of the chosen files (see "Which tests a run needs"); `export` needs them all. Refresh `config/test_times.json` with
+  `tools/test_times.py` when one shard's "Run tests" runs well over the others; change the matrix
+  list and `test_map.json`'s shard counts together. Each shard restores main's newest `.godot` import from the cache
+  (`godot-import-<version>-<hash of the .import files>`, saved by main's shard 1 when that's new;
+  PRs only read it; an asset edited in place is reimported from the last), so the import takes
+  seconds, not ~10 min; it builds the plugin itself (rust-cache) and skips the plugin's Rust tests,
+  which the `native` job's Linux leg runs.
+  The test job fails if Godot's import writes any `.import` file that isn't committed as it
+  writes them ("Import files committed"): run `godot --headless --import` and commit them.
+- **Which tests a run needs** (#1234): the `select` job runs `tools/test_select.py`. Main and by hand:
+  all, 8 shards. A PR: `config/test_map.json`'s `core` plus, per changed file, the rules its path
+  matches (globs; `except`; `{x}` captures, `@group`s, `"all"`, `[]`), the tests naming it (its
+  `res://` path or class_name) and a changed test itself; a file no rule matches runs all. Shards:
+  the table's seconds / `per_shard_seconds`, at most `max_shards`; matrix jobs past that only echo
+  (names stay `test (K/8)`). On a push to an open PR whose previous head had a green run
+  (`--since`): what the push changed in the PR's own files, plus the PR's tests main's files also
+  touch, plus the `canary` group if main's files hold code (#1326). The `canary` (the whole mission
+  runs and the save) also rides every building, structure, blast, body, prop, people's-look and
+  plugin rule. The runner takes the list as `--files=` (before `--shard`). `--check` (in the job and
+  `test_test_map.gd`) fails on a pattern matching no test; `--replay=N` puts main's last N merges
+  through the map with estimated minutes (table x1.5 + 4 min setup). Trap: a test that moves into the
+  valley belongs in the `valley` or `missions` group, or valley changes stop running it.
+- **A lab's film on a runner** (`lab_film.yml`, `tools/lab_film.py`; #973): a `claude/` branch push whose
+  last commit changes `experiments/<lab>/film/request.txt` (dev bridge commands, plus `@start`, `@stop`,
+  `@encode`, `@still`, `@godot`) builds the native plugin, renders under software Vulkan and commits
+  `film/out/` (mp4s, stills, `replies.jsonl`; a `.gdignore` keeps Godot off it) back to the branch, ~15
+  min plus the film (~4 min a 7 s angle at 960x540). For workspaces that can't build the plugin (crates.io
+  blocked) or fetch CI's artifacts (their host blocked). Its push builds nothing; pull before pushing again.
