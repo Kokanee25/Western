@@ -54,6 +54,10 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   (`Sean_blendshapes.zip` in the private `sean-metahuman` release).
 - A MetaHuman's finger bones point +Y to the tip with the hinge flipped (rest hand ~20° closed):
   `HeldHand._canonical_fingers` reframes them (from #919, closed unmerged; its Studio branch kept).
+- **A separate hat on a MetaHuman** (#1342; waiting on Sean, #1343): the Studio's `studio hat-seat` (branch
+  `claude/studio-hat-seat`, its `docs/metahuman_hat/README.md` "The seat") rests a hat's inside on his scalp and
+  presses his hair under it, free. The Meshy hat on the townsman: no hair through, brows clear. Not in the game
+  yet; the Studio has $0.69 of $85 left for more hats.
 - Talking face: four men's jaws go back more than down (#247).
 - **The townsman's sewn clothes** (Studio, private; its `docs/METAHUMAN.md`): shirt and trousers from period
   patterns (w8, #1013, paused), our vest (w12) on him in t1. Still open: whether the shirt and trousers are cut
