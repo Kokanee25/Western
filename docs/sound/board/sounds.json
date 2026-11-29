@@ -4,20 +4,46 @@
   {
    "key": "10",
    "label": "Colt R1",
-   "about": "Big: a bright crack, a deep punch you feel, two slaps off the walls, a long roll",
+   "about": "Your pick from round 3: a bright crack, a deep punch, two slaps off the walls, a long roll",
+   "runs": "build/none"
+  },
+  {
+   "key": "13",
+   "label": "R1 + crack",
+   "about": "the crack louder and brighter",
+   "runs": "build/none"
+  },
+  {
+   "key": "14",
+   "label": "R1 + punch",
+   "about": "a harder, slightly longer thump",
+   "runs": "build/none"
+  },
+  {
+   "key": "15",
+   "label": "R1 tighter",
+   "about": "less roll and quieter slaps, closer and drier",
+   "runs": "build/none"
+  },
+  {
+   "key": "16",
+   "label": "R1 wider",
+   "about": "a louder, longer roll and the slaps further off, a bigger space",
    "runs": "build/none"
   },
   {
    "key": "11",
-   "label": "Colt R2",
+   "label": "Colt R2 (round 3)",
    "about": "Bigger: more and longer punch, a louder, longer roll",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "12",
-   "label": "Colt R3",
+   "label": "Colt R3 (round 3)",
    "about": "Mean: a real .45 Colt's gritty crack on top, the punch, a long echo off the trees",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "6",

@@ -263,6 +263,66 @@
      ]
     }
    }
+  },
+  "13": {
+   "name": "Colt R1 + crack: the crack louder and brighter (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c8/colt_near_1.wav",
+      "c8/colt_near_2.wav",
+      "c8/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "14": {
+   "name": "Colt R1 + punch: a harder, slightly longer thump (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c9/colt_near_1.wav",
+      "c9/colt_near_2.wav",
+      "c9/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "15": {
+   "name": "Colt R1 tighter: less roll and quieter slaps, closer and drier (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c10/colt_near_1.wav",
+      "c10/colt_near_2.wav",
+      "c10/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "16": {
+   "name": "Colt R1 wider: a louder, longer roll and the slaps further off, a bigger space (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c11/colt_near_1.wav",
+      "c11/colt_near_2.wav",
+      "c11/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
   }
  }
 }

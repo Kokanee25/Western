@@ -1185,6 +1185,487 @@
      }
     }
    ]
+  },
+  "c8/colt": {
+   "about": "R1 + crack: the crack louder and brighter",
+   "layers": [
+    {
+     "name": "crack",
+     "src": "kurt_black_powder",
+     "at": 0.8385,
+     "len": 0.07,
+     "hp": 900,
+     "shelf": [
+      4000,
+      9
+     ],
+     "tail": 0.04,
+     "db": 3
+    },
+    {
+     "name": "bite",
+     "src": "fs773873",
+     "at": 0.0076,
+     "len": 0.03,
+     "hp": 2000,
+     "shelf": [
+      6000,
+      9
+     ],
+     "db": -1,
+     "tail": 0.015
+    },
+    {
+     "name": "body",
+     "src": "fs773873",
+     "at": 0.0076,
+     "len": 0.2,
+     "hp": 90,
+     "lp": 3500,
+     "db": -6,
+     "decay": 0.06,
+     "tail": 0.06
+    },
+    {
+     "name": "punch",
+     "src": "kick",
+     "f0": 160,
+     "f1": 50,
+     "sweep": 0.025,
+     "decay": 0.09,
+     "len": 0.35,
+     "db": -2
+    },
+    {
+     "name": "slap1",
+     "src": "kurt_black_powder",
+     "at": 0.8385,
+     "len": 0.12,
+     "hp": 300,
+     "lp": 5000,
+     "db": -12,
+     "decay": 0.04,
+     "delay": 0.085,
+     "tail": 0.05
+    },
+    {
+     "name": "slap2",
+     "src": "kurt_black_powder",
+     "at": 0.8385,
+     "len": 0.12,
+     "hp": 300,
+     "lp": 3500,
+     "db": -16,
+     "decay": 0.04,
+     "delay": 0.16,
+     "tail": 0.05
+    },
+    {
+     "name": "roll",
+     "src": "fs541164",
+     "at": 0.1,
+     "len": 2.8,
+     "lp": 5000,
+     "db": -9,
+     "fade_in": 0.04,
+     "delay": 0.05,
+     "tail": 1.6
+    }
+   ],
+   "drive": 1.0,
+   "rms_db": -6.0,
+   "limit_db": 9.0,
+   "takes": [
+    {},
+    {
+     "pitch": 0.97,
+     "swap": {
+      "crack": {
+       "at": 1.5533
+      },
+      "slap1": {
+       "at": 1.5533
+      },
+      "slap2": {
+       "at": 1.5533
+      }
+     }
+    },
+    {
+     "pitch": 1.03,
+     "swap": {
+      "crack": {
+       "at": 2.2607
+      },
+      "slap1": {
+       "at": 2.2607
+      },
+      "slap2": {
+       "at": 2.2607
+      }
+     }
+    }
+   ]
+  },
+  "c9/colt": {
+   "about": "R1 + punch: a harder, slightly longer thump",
+   "layers": [
+    {
+     "name": "crack",
+     "src": "kurt_black_powder",
+     "at": 0.8385,
+     "len": 0.07,
+     "hp": 900,
+     "shelf": [
+      4000,
+      6
+     ],
+     "tail": 0.04
+    },
+    {
+     "name": "bite",
+     "src": "fs773873",
+     "at": 0.0076,
+     "len": 0.03,
+     "hp": 2000,
+     "shelf": [
+      6000,
+      6
+     ],
+     "db": -4,
+     "tail": 0.015
+    },
+    {
+     "name": "body",
+     "src": "fs773873",
+     "at": 0.0076,
+     "len": 0.2,
+     "hp": 90,
+     "lp": 3500,
+     "db": -6,
+     "decay": 0.06,
+     "tail": 0.06
+    },
+    {
+     "name": "punch",
+     "src": "kick",
+     "f0": 180,
+     "f1": 50,
+     "sweep": 0.025,
+     "decay": 0.12,
+     "len": 0.35,
+     "db": 0
+    },
+    {
+     "name": "slap1",
+     "src": "kurt_black_powder",
+     "at": 0.8385,
+     "len": 0.12,
+     "hp": 300,
+     "lp": 5000,
+     "db": -12,
+     "decay": 0.04,
+     "delay": 0.085,
+     "tail": 0.05
+    },
+    {
+     "name": "slap2",
+     "src": "kurt_black_powder",
+     "at": 0.8385,
+     "len": 0.12,
+     "hp": 300,
+     "lp": 3500,
+     "db": -16,
+     "decay": 0.04,
+     "delay": 0.16,
+     "tail": 0.05
+    },
+    {
+     "name": "roll",
+     "src": "fs541164",
+     "at": 0.1,
+     "len": 2.8,
+     "lp": 5000,
+     "db": -9,
+     "fade_in": 0.04,
+     "delay": 0.05,
+     "tail": 1.6
+    }
+   ],
+   "drive": 1.0,
+   "rms_db": -6.0,
+   "limit_db": 9.0,
+   "takes": [
+    {},
+    {
+     "pitch": 0.97,
+     "swap": {
+      "crack": {
+       "at": 1.5533
+      },
+      "slap1": {
+       "at": 1.5533
+      },
+      "slap2": {
+       "at": 1.5533
+      }
+     }
+    },
+    {
+     "pitch": 1.03,
+     "swap": {
+      "crack": {
+       "at": 2.2607
+      },
+      "slap1": {
+       "at": 2.2607
+      },
+      "slap2": {
+       "at": 2.2607
+      }
+     }
+    }
+   ]
+  },
+  "c10/colt": {
+   "about": "R1 tighter: less roll and quieter slaps, closer and drier",
+   "layers": [
+    {
+     "name": "crack",
+     "src": "kurt_black_powder",
+     "at": 0.8385,
+     "len": 0.07,
+     "hp": 900,
+     "shelf": [
+      4000,
+      6
+     ],
+     "tail": 0.04
+    },
+    {
+     "name": "bite",
+     "src": "fs773873",
+     "at": 0.0076,
+     "len": 0.03,
+     "hp": 2000,
+     "shelf": [
+      6000,
+      6
+     ],
+     "db": -4,
+     "tail": 0.015
+    },
+    {
+     "name": "body",
+     "src": "fs773873",
+     "at": 0.0076,
+     "len": 0.2,
+     "hp": 90,
+     "lp": 3500,
+     "db": -6,
+     "decay": 0.06,
+     "tail": 0.06
+    },
+    {
+     "name": "punch",
+     "src": "kick",
+     "f0": 160,
+     "f1": 50,
+     "sweep": 0.025,
+     "decay": 0.09,
+     "len": 0.35,
+     "db": -2
+    },
+    {
+     "name": "slap1",
+     "src": "kurt_black_powder",
+     "at": 0.8385,
+     "len": 0.12,
+     "hp": 300,
+     "lp": 5000,
+     "db": -15,
+     "decay": 0.04,
+     "delay": 0.085,
+     "tail": 0.05
+    },
+    {
+     "name": "slap2",
+     "src": "kurt_black_powder",
+     "at": 0.8385,
+     "len": 0.12,
+     "hp": 300,
+     "lp": 3500,
+     "db": -19,
+     "decay": 0.04,
+     "delay": 0.16,
+     "tail": 0.05
+    },
+    {
+     "name": "roll",
+     "src": "fs541164",
+     "at": 0.1,
+     "len": 2.0,
+     "lp": 5000,
+     "db": -14,
+     "fade_in": 0.04,
+     "delay": 0.05,
+     "tail": 1.2
+    }
+   ],
+   "drive": 1.0,
+   "rms_db": -6.0,
+   "limit_db": 9.0,
+   "takes": [
+    {},
+    {
+     "pitch": 0.97,
+     "swap": {
+      "crack": {
+       "at": 1.5533
+      },
+      "slap1": {
+       "at": 1.5533
+      },
+      "slap2": {
+       "at": 1.5533
+      }
+     }
+    },
+    {
+     "pitch": 1.03,
+     "swap": {
+      "crack": {
+       "at": 2.2607
+      },
+      "slap1": {
+       "at": 2.2607
+      },
+      "slap2": {
+       "at": 2.2607
+      }
+     }
+    }
+   ]
+  },
+  "c11/colt": {
+   "about": "R1 wider: a louder, longer roll and the slaps further off, a bigger space",
+   "layers": [
+    {
+     "name": "crack",
+     "src": "kurt_black_powder",
+     "at": 0.8385,
+     "len": 0.07,
+     "hp": 900,
+     "shelf": [
+      4000,
+      6
+     ],
+     "tail": 0.04
+    },
+    {
+     "name": "bite",
+     "src": "fs773873",
+     "at": 0.0076,
+     "len": 0.03,
+     "hp": 2000,
+     "shelf": [
+      6000,
+      6
+     ],
+     "db": -4,
+     "tail": 0.015
+    },
+    {
+     "name": "body",
+     "src": "fs773873",
+     "at": 0.0076,
+     "len": 0.2,
+     "hp": 90,
+     "lp": 3500,
+     "db": -6,
+     "decay": 0.06,
+     "tail": 0.06
+    },
+    {
+     "name": "punch",
+     "src": "kick",
+     "f0": 160,
+     "f1": 50,
+     "sweep": 0.025,
+     "decay": 0.09,
+     "len": 0.35,
+     "db": -2
+    },
+    {
+     "name": "slap1",
+     "src": "kurt_black_powder",
+     "at": 0.8385,
+     "len": 0.12,
+     "hp": 300,
+     "lp": 5000,
+     "db": -12,
+     "decay": 0.04,
+     "delay": 0.11,
+     "tail": 0.05
+    },
+    {
+     "name": "slap2",
+     "src": "kurt_black_powder",
+     "at": 0.8385,
+     "len": 0.12,
+     "hp": 300,
+     "lp": 3500,
+     "db": -16,
+     "decay": 0.04,
+     "delay": 0.23,
+     "tail": 0.05
+    },
+    {
+     "name": "roll",
+     "src": "fs541164",
+     "at": 0.1,
+     "len": 3.2,
+     "lp": 5000,
+     "db": -7,
+     "fade_in": 0.04,
+     "delay": 0.05,
+     "tail": 1.8
+    }
+   ],
+   "drive": 1.0,
+   "rms_db": -6.0,
+   "limit_db": 9.0,
+   "takes": [
+    {},
+    {
+     "pitch": 0.97,
+     "swap": {
+      "crack": {
+       "at": 1.5533
+      },
+      "slap1": {
+       "at": 1.5533
+      },
+      "slap2": {
+       "at": 1.5533
+      }
+     }
+    },
+    {
+     "pitch": 1.03,
+     "swap": {
+      "crack": {
+       "at": 2.2607
+      },
+      "slap1": {
+       "at": 2.2607
+      },
+      "slap2": {
+       "at": 2.2607
+      }
+     }
+    }
+   ]
   }
  }
 }
