@@ -50,8 +50,8 @@ def get(url: str, timeout=60) -> bytes:
 
 def licences(page: str) -> list:
     """The licence names on an art page (Drupal's field-art-licenses block)."""
-    m = re.search(r'field-name-field-art-licenses(.*?)</div>\s*</div>\s*</div>', page, re.S)
-    block = m.group(1) if m else page
+    i = page.find("field-name-field-art-licenses")
+    block = page[i:i + 4000] if i >= 0 else page
     names = re.findall(r'class="license-name"[^>]*>([^<]+)<', block)
     if not names:  # older markup: the licence links themselves
         names = re.findall(r'href="[^"]*creativecommons\.org/(publicdomain/zero|licenses/by)/([0-9.]+)?', block)
