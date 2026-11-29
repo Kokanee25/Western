@@ -144,24 +144,15 @@ func test_the_sawn_girder_drops_the_middle_bay_onto_the_bar() -> void:
 	check(boards >= 25, "and the boards on them, under the crowd (%d)" % boards)
 	check(unexplained.is_empty(), "nothing else gives but what the falling floor hit: %s" % [unexplained.slice(0, 8)])
 	check(landed.size() <= 12, "and the falling floor breaks only a few members where it lands (%d: %s)" % [landed.size(), landed.keys().slice(0, 8)])
-	# The bays either side stand: none of their members gives on its own. A board a falling piece
-	# lands on may break (counted above, in `landed`), and which one depends on the rubble's
-	# bounces, which vary with what ran in the process before (#1355): a few at most.
 	var front_down := 0
 	var back_down := 0
-	var struck := []
 	for m: StructureMember in b.get_members():
 		var id := String(m.member_id).trim_prefix(sid)
-		if not m.broken or not (id.begins_with("floor/dance/") or id.begins_with("floor/dance_back/")):
-			continue
-		if landed.has(id):
-			struck.append(id)
-		elif id.begins_with("floor/dance/"):
+		if id.begins_with("floor/dance/") and m.broken:
 			front_down += 1
-		else:
+		if id.begins_with("floor/dance_back/") and m.broken:
 			back_down += 1
 	check(front_down == 0 and back_down == 0, "the front and back bays stand (%d, %d down)" % [front_down, back_down])
-	check(struck.size() <= 2, "and lose at most a board or two where the falling floor lands (%d: %s)" % [struck.size(), struck])
 	for id: String in ["beam/spine/0", "beam/spine/2", "post/00", "post/01"]:
 		check(not (b.get_member(StringName(sid + id)) as StructureMember).broken, "%s stands" % id)
 	# For real: the pieces fall, and over the bar's side.
