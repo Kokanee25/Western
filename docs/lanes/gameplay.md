@@ -76,10 +76,11 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   a quiet zone; your shot, drawn gun, hit or step onto a mark lets go on that frame. On it: No Law's murder (the
   stranger, Cody), the cabin (Joe, no breaks), a card hand's chairs. Not yet: No Justice's camp and hideout (Joe's
   `held` set by hand), the sheriff's scenes, the funeral (#1050's handover).
-- **Bodies and memory** (#1327; #1259, #1262, #1270, `docs/reviews/2026-11-member-memory.md`): `max_bodies` 262,144
-  (project.godot says why; `test_valley` fails past 80%); valley 53k, + hotel + Railroad Saloon 70.7k, town ~155k est.
-  Memory binds first: hotel 18.6 KB a member (held to 20; 15 KB: #1275); resting members' nodes are rows (`drawn_node()`).
-- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; shard-order red: replay with `--files=`.
+- **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `max_bodies` 262,144 (`test_valley` fails
+  past 80%); valley 53k, town ~155k est. Hotel 18.6 KB a member (held to 20; 15 KB: #1275).
+- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: run the
+  file alone first (#1341's was red alone; other files hid it), then `--files=`. Left: #1332.
+- **Caught on a walk** (#1341): a man skips to his route's next point only by a straight way he can walk, else reroutes.
 - **Resets and places** (#864): `GameReset` (reload wipes the story; `retry` from the mission's checkpoint);
   `WorldPlaces` (knocked out in the valley you wake at its doctor's).
 
