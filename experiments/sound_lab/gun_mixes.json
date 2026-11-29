@@ -2712,6 +2712,252 @@
      }
     }
    ]
+  },
+  "c24/colt": {
+   "about": "K2 with the mechanism, its tail cut to about 0.9 s",
+   "layers": [
+    {
+     "name": "hammer",
+     "src": "fs402790",
+     "at": 0.928,
+     "len": 0.03,
+     "hp": 800,
+     "db": -6,
+     "tail": 0.015
+    },
+    {
+     "name": "shot",
+     "src": "fs683175",
+     "at": 0.0,
+     "len": 0.9,
+     "hp": 40,
+     "tail": 0.4,
+     "delay": 0.015
+    },
+    {
+     "name": "crack",
+     "src": "fs346906",
+     "at": 0.0,
+     "len": 0.06,
+     "hp": 1500,
+     "db": -4,
+     "tail": 0.03,
+     "delay": 0.015
+    },
+    {
+     "name": "punch",
+     "src": "kick",
+     "f0": 150,
+     "f1": 50,
+     "sweep": 0.025,
+     "decay": 0.08,
+     "len": 0.3,
+     "db": -8,
+     "delay": 0.015
+    },
+    {
+     "name": "rattle",
+     "src": "fs795313",
+     "at": 0.875,
+     "len": 0.22,
+     "hp": 1200,
+     "db": -12,
+     "decay": 0.08,
+     "delay": 0.03,
+     "tail": 0.08
+    }
+   ],
+   "drive": 1.0,
+   "rms_db": -18.0,
+   "limit_db": 10.0,
+   "takes": [
+    {},
+    {
+     "pitch": 0.97,
+     "swap": {
+      "hammer": {
+       "src": "fs111676",
+       "at": 0.347
+      }
+     }
+    },
+    {
+     "pitch": 1.03,
+     "swap": {
+      "hammer": {
+       "src": "fs402790",
+       "at": 0.874
+      }
+     }
+    }
+   ]
+  },
+  "c25/colt": {
+   "about": "K2, its tail cut to about 0.9 s",
+   "layers": [
+    {
+     "name": "shot",
+     "src": "fs683175",
+     "at": 0.0,
+     "len": 0.9,
+     "hp": 40,
+     "tail": 0.4
+    },
+    {
+     "name": "crack",
+     "src": "fs346906",
+     "at": 0.0,
+     "len": 0.06,
+     "hp": 1500,
+     "db": -4,
+     "tail": 0.03
+    },
+    {
+     "name": "punch",
+     "src": "kick",
+     "f0": 150,
+     "f1": 50,
+     "sweep": 0.025,
+     "decay": 0.08,
+     "len": 0.3,
+     "db": -8
+    }
+   ],
+   "drive": 1.0,
+   "rms_db": -18.0,
+   "limit_db": 10.0,
+   "takes": [
+    {},
+    {
+     "pitch": 0.97
+    },
+    {
+     "pitch": 1.03
+    }
+   ]
+  },
+  "c26/colt": {
+   "about": "K2 with the mechanism, its tail cut to about 0.6 s",
+   "layers": [
+    {
+     "name": "hammer",
+     "src": "fs402790",
+     "at": 0.928,
+     "len": 0.03,
+     "hp": 800,
+     "db": -6,
+     "tail": 0.015
+    },
+    {
+     "name": "shot",
+     "src": "fs683175",
+     "at": 0.0,
+     "len": 0.6,
+     "hp": 40,
+     "tail": 0.3,
+     "delay": 0.015
+    },
+    {
+     "name": "crack",
+     "src": "fs346906",
+     "at": 0.0,
+     "len": 0.06,
+     "hp": 1500,
+     "db": -4,
+     "tail": 0.03,
+     "delay": 0.015
+    },
+    {
+     "name": "punch",
+     "src": "kick",
+     "f0": 150,
+     "f1": 50,
+     "sweep": 0.025,
+     "decay": 0.08,
+     "len": 0.3,
+     "db": -8,
+     "delay": 0.015
+    },
+    {
+     "name": "rattle",
+     "src": "fs795313",
+     "at": 0.875,
+     "len": 0.22,
+     "hp": 1200,
+     "db": -12,
+     "decay": 0.08,
+     "delay": 0.03,
+     "tail": 0.08
+    }
+   ],
+   "drive": 1.0,
+   "rms_db": -18.0,
+   "limit_db": 10.0,
+   "takes": [
+    {},
+    {
+     "pitch": 0.97,
+     "swap": {
+      "hammer": {
+       "src": "fs111676",
+       "at": 0.347
+      }
+     }
+    },
+    {
+     "pitch": 1.03,
+     "swap": {
+      "hammer": {
+       "src": "fs402790",
+       "at": 0.874
+      }
+     }
+    }
+   ]
+  },
+  "c27/colt": {
+   "about": "K2, its tail cut to about 0.6 s",
+   "layers": [
+    {
+     "name": "shot",
+     "src": "fs683175",
+     "at": 0.0,
+     "len": 0.6,
+     "hp": 40,
+     "tail": 0.3
+    },
+    {
+     "name": "crack",
+     "src": "fs346906",
+     "at": 0.0,
+     "len": 0.06,
+     "hp": 1500,
+     "db": -4,
+     "tail": 0.03
+    },
+    {
+     "name": "punch",
+     "src": "kick",
+     "f0": 150,
+     "f1": 50,
+     "sweep": 0.025,
+     "decay": 0.08,
+     "len": 0.3,
+     "db": -8
+    }
+   ],
+   "drive": 1.0,
+   "rms_db": -18.0,
+   "limit_db": 10.0,
+   "takes": [
+    {},
+    {
+     "pitch": 0.97
+    },
+    {
+     "pitch": 1.03
+    }
+   ]
   }
  }
 }

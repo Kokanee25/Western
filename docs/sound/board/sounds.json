@@ -2,52 +2,84 @@
  "_doc": "The Sound board's cards (#1350; Sean, 2026-11-28: a board for the sound effects, like the character and mission boards; 2026-11-29: one gun at a time, a row a version). A card is one sound in the game; a row each take (`takes`: a recorded or mixed set, or what plays now; `earlier` ones folded away): its close shots as the game holds them (played one after another) and the whole game's sound heard from each `where` (a sound-lab scenario, experiments/sound_lab/run.py --gun-set=N, under the take's `runs`). Built by build_sounds.py into the page's JSON and clips; more sounds get cards later (impacts, steps, the actions, the room, the band, the train, the dynamite).",
  "takes": [
   {
-   "key": "25",
-   "label": "Colt K1 + mechanism",
-   "about": "K1 with the hammer falling just before the bang and the cylinder rattling with the shot",
+   "key": "29",
+   "label": "Colt K2 trimmed + mechanism",
+   "about": "K2 with the mechanism, its tail cut to about 0.9 s",
    "runs": "build/none"
   },
   {
-   "key": "21",
-   "label": "Colt K1",
-   "about": "The .357 as it is, with a little weight under it",
+   "key": "30",
+   "label": "Colt K2 trimmed",
+   "about": "K2, its tail cut to about 0.9 s",
+   "runs": "build/none"
+  },
+  {
+   "key": "31",
+   "label": "Colt K2 short + mechanism",
+   "about": "K2 with the mechanism, its tail cut to about 0.6 s",
+   "runs": "build/none"
+  },
+  {
+   "key": "32",
+   "label": "Colt K2 short",
+   "about": "K2, its tail cut to about 0.6 s",
    "runs": "build/none"
   },
   {
    "key": "26",
    "label": "Colt K2 + mechanism",
    "about": "K2 with the hammer falling just before the bang and the cylinder rattling with the shot",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": false
   },
   {
    "key": "22",
    "label": "Colt K2",
    "about": "The .357 with the .38 revolver's crack on top",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": false
+  },
+  {
+   "key": "25",
+   "label": "Colt K1 + mechanism (round 6)",
+   "about": "K1 with the hammer falling just before the bang and the cylinder rattling with the shot",
+   "runs": "build/none",
+   "earlier": true
+  },
+  {
+   "key": "21",
+   "label": "Colt K1 (round 6)",
+   "about": "The .357 as it is, with a little weight under it",
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "27",
-   "label": "Colt K3 + mechanism",
+   "label": "Colt K3 + mechanism (round 6)",
    "about": "K3 with the hammer falling just before the bang and the cylinder rattling with the shot",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "23",
-   "label": "Colt K3",
+   "label": "Colt K3 (round 6)",
    "about": "A blend: the 1911's and the Glock's cracks, the .357's body and tail",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "28",
-   "label": "Colt K4 + mechanism",
+   "label": "Colt K4 + mechanism (round 6)",
    "about": "K4 with the hammer falling just before the bang and the cylinder rattling with the shot",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "24",
-   "label": "Colt K4",
+   "label": "Colt K4 (round 6)",
    "about": "A different real shot each time (.357, .38, 1911), the .357's tail behind each",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "10",

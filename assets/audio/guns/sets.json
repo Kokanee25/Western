@@ -503,6 +503,66 @@
      ]
     }
    }
+  },
+  "29": {
+   "name": "Colt K2 trimmed + mechanism (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c24/colt_near_1.wav",
+      "c24/colt_near_2.wav",
+      "c24/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "30": {
+   "name": "Colt K2 trimmed (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c25/colt_near_1.wav",
+      "c25/colt_near_2.wav",
+      "c25/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "31": {
+   "name": "Colt K2 short + mechanism (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c26/colt_near_1.wav",
+      "c26/colt_near_2.wav",
+      "c26/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "32": {
+   "name": "Colt K2 short (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c27/colt_near_1.wav",
+      "c27/colt_near_2.wav",
+      "c27/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
   }
  }
 }
