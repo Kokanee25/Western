@@ -67,7 +67,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertic
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:6px">
     <h1>Salt Creek Sound Board</h1>
-    <p class="lede">One sound at a time. Each version has a <strong>Close</strong> button that plays its three shots one after another, so you hear how they vary, then the same shot heard in the game from further off, inside the saloon and through its wall. Tap “Use this one” on the one you want, or leave a note.</p>
+    <p class="lede">One sound at a time. Each version has a <strong>Close</strong> button that plays its shots one after another, so you hear how they vary, then each shot on its own. Tap “Use this one” on the one you want, or leave a note.</p>
   </header>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <main id="panel" style="display:flex;flex-direction:column;gap:12px"></main>
@@ -125,10 +125,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertic
     head.appendChild(el("span", "vabout", v.about));
     box.appendChild(head);
     const plays = el("div", "plays");
-    plays.appendChild(playBtn(v.close.length > 1 ? "Close: " + v.close.length + " shots" : "Close", v.close, true));
-    data.where.forEach(function (w) {
-      plays.appendChild(playBtn(w.label, v.places[w.key] ? [v.places[w.key]] : [], false));
-    });
+    plays.appendChild(playBtn(v.close.length > 1 ? "Close: all " + v.close.length + " shots" : "Close", v.close, true));
+    for (let k = 0; k < v.close.length; k++) plays.appendChild(playBtn("Shot " + (k + 1), [v.close[k]], false));
     box.appendChild(plays);
     const foot = el("div", "vfoot");
     const use = el("button", "use", p && p.pick === v.key ? "Picked" : "Use this one"); use.type = "button";
