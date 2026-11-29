@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500&display=swap">
 <style>
-/* Layout: one column of cards a sound; inside each, a grid of where it's heard (rows) against the takes (columns). */
+/* Layout: tabs, one sound at a time; under it a row a version: its name, then buttons to hear it close and from each place. */
 :root {
   --bg: #eceff1; --panel: #f8f9fa; --fg: #1c2329; --muted: #5b6770; --line: #cfd6db;
   --accent: #2f5d7c; --accent-fg: #ffffff; --brass: #8a6a1f; --brass-soft: #f1e6c8; --warn: #9b3d22;
@@ -18,254 +18,193 @@
   --bg: #13171a; --panel: #1b2125; --fg: #e2e7ea; --muted: #94a1aa; --line: #2e373d;
   --accent: #7fb0d3; --accent-fg: #0f1418; --brass: #d4b15f; --brass-soft: #3a321d; --warn: #e48a6a; color-scheme: dark }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
-.wrap { max-width: 920px; margin: 0 auto; padding-block: 28px 64px;
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 24px 64px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: flex; flex-direction: column; gap: 28px; }
-header { display: flex; flex-direction: column; gap: 6px; }
-h1 { font-family: var(--display); font-weight: 600; font-size: 30px; letter-spacing: 0.01em; margin: 0; text-wrap: balance; }
-.lede { color: var(--muted); max-width: 64ch; margin: 0; }
-.status { font-size: 13px; color: var(--muted); }
-h2 { font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--muted); margin: 0; }
-.group { display: flex; flex-direction: column; gap: 16px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: flex;
-  flex-direction: column; gap: 14px; min-width: 0; }
-.card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
-.card h3 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 0; }
-.about { margin: 0; color: var(--muted); max-width: 64ch; }
-.chip { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.chip.picked { background: var(--brass-soft); border-color: var(--brass); color: var(--fg); }
-.chip.stale { border-color: var(--warn); color: var(--warn); }
-.grid { display: grid; grid-template-columns: minmax(120px, 1.1fr) repeat(var(--n), minmax(0, 1fr)); gap: 6px 8px; align-items: stretch; }
-.colhead { font-size: 12px; font-weight: 500; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-.colhead .t { color: var(--fg); font-weight: 500; font-size: 13px; }
-.where { font-size: 13px; align-self: center; }
-.cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-button { font: inherit; cursor: pointer; }
+  display: flex; flex-direction: column; gap: 18px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 28px; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); margin: 0; max-width: 62ch; }
+button { font: inherit; cursor: pointer; color: var(--fg); }
 button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.play { display: flex; align-items: center; gap: 8px; width: 100%; border: 1px solid var(--line); background: var(--bg);
-  color: var(--fg); border-radius: 4px; padding: 7px 9px; font-size: 13px; min-height: 38px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.tab { border: 1px solid transparent; border-bottom: 0; background: none; padding: 8px 14px; border-radius: 6px 6px 0 0;
+  font-family: var(--display); font-weight: 600; font-size: 16px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.tab[aria-selected="true"] { background: var(--panel); border-color: var(--line); color: var(--fg); margin-bottom: -1px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brass); }
+.about { margin: 0; color: var(--muted); }
+.version { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex;
+  flex-direction: column; gap: 10px; min-width: 0; }
+.version.chosen { border-color: var(--brass); box-shadow: inset 4px 0 0 var(--brass); }
+.vhead { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.vname { font-family: var(--display); font-weight: 600; font-size: 19px; margin: 0; }
+.vabout { color: var(--muted); font-size: 14px; }
+.plays { display: flex; flex-wrap: wrap; gap: 6px; }
+.play { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--bg);
+  border-radius: 4px; padding: 7px 11px; font-size: 14px; min-height: 38px; }
 .play:hover { border-color: var(--accent); }
 .play.on { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-.play svg { flex: none; width: 12px; height: 12px; fill: currentColor; }
-.play[disabled] { opacity: 0.45; cursor: default; }
-.nums { font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.tk { display: none; font-size: 11px; color: var(--muted); }
-.none { font-size: 12px; color: var(--muted); font-style: italic; padding: 7px 2px; }
-.sub { font-family: var(--display); font-weight: 600; font-size: 15px; margin: 6px 0 0; text-wrap: balance; }
-.colplay { align-self: flex-start; border: 0; background: none; color: var(--accent); padding: 0; font-size: 12px; text-decoration: underline; }
-details { font-size: 13px; }
-summary { cursor: pointer; color: var(--muted); }
-.src { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.play.big { font-weight: 500; }
+.play[disabled] { opacity: 0.45; cursor: default; border-style: dashed; }
+.play svg { width: 11px; height: 11px; fill: currentColor; flex: none; }
+.vfoot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.use { border: 1px solid var(--brass); background: none; border-radius: 4px; padding: 6px 12px; font-size: 13px; }
+.use[aria-pressed="true"] { background: var(--brass-soft); font-weight: 500; }
+.use[disabled] { opacity: 0.5; cursor: default; }
+details { font-size: 13px; color: var(--muted); }
+summary { cursor: pointer; }
+.nums { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.src { margin: 6px 0 0; padding-left: 18px; }
 .src a { color: var(--accent); }
-.pick { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
-.pick-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.pick-row .label { font-size: 13px; color: var(--muted); margin-right: 4px; }
-.choice { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 4px; padding: 6px 12px; font-size: 13px; }
-.choice[aria-pressed="true"] { background: var(--brass-soft); border-color: var(--brass); font-weight: 500; }
-textarea { width: 100%; box-sizing: border-box; min-height: 58px; resize: vertical; font: inherit; font-size: 14px; padding: 8px;
-  border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); }
+.earlier > summary { font-family: var(--display); font-weight: 600; font-size: 15px; color: var(--fg); padding: 6px 0; }
+.earlier[open] { display: flex; flex-direction: column; gap: 10px; }
+.note { display: flex; flex-direction: column; gap: 6px; }
+.note label { font-size: 13px; color: var(--muted); }
+textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertical; font: inherit; font-size: 14px; padding: 8px;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--fg); }
 .saved { font-size: 12px; color: var(--muted); min-height: 1em; }
-.legend { font-size: 12px; color: var(--muted); font-family: var(--mono); }
-@media (max-width: 560px) {
-  .grid { grid-template-columns: repeat(min(var(--n), 2), minmax(0, 1fr)); }
-  .grid .corner { display: none; }
-  .tk { display: block; }
-  .where { grid-column: 1 / -1; margin-top: 6px; font-weight: 500; }
-  .play { padding: 7px 6px; }
-}
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.stale { color: var(--warn); }
 </style>
 
 <div class="wrap">
-  <header>
+  <header style="display:flex;flex-direction:column;gap:6px">
     <h1>Salt Creek Sound Board</h1>
-    <p class="lede">Every sound in the game on a card, heard where you'd hear it in town. Each column is a take: what plays now, and the recorded sets that could replace it. Each row is a layer of the shot: the report close up (a set plays its takes in turn, shot after shot) and the roll you hear from far off. Under the files, each card has the same takes heard in the game from five places: close and far in the street, inside the saloon and through its wall. Pick one per card, or leave a note on what's off (louder, duller, longer).</p>
-    <p class="legend">Under each clip: peak dB · loudness dB · length s · bass under 100 Hz %</p>
-    <p class="status" id="status">Loading the sounds…</p>
+    <p class="lede">One sound at a time. Each version has a <strong>Close</strong> button that plays its three shots one after another, so you hear how they vary, then the same shot heard in the game from further off, inside the saloon and through its wall. Tap “Use this one” on the one you want, or leave a note.</p>
   </header>
-  <main id="board" class="wrap" style="padding:0;gap:28px"></main>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <main id="panel" style="display:flex;flex-direction:column;gap:12px"></main>
+  <p class="saved" id="status">Loading the sounds…</p>
 </div>
 
 <script>
 (function () {
   "use strict";
-  const board = document.getElementById("board");
-  const status = document.getElementById("status");
+  const tabs = document.getElementById("tabs"), panel = document.getElementById("panel"), status = document.getElementById("status");
   const audio = new Audio();
-  let data = null, db = null, picks = {}, notes = {};
-  let playing = null, queue = [];
   const PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
   const STOP = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h8v8H2z"/></svg>';
+  let data = null, db = null, picks = {}, notes = {}, current = 0, playing = null, queue = [];
+  try { current = Number(localStorage.getItem("soundboard.tab")) || 0; } catch (e) { /* none */ }
 
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function fmt(v, d) { return v == null ? "–" : Number(v).toFixed(d); }
-
-  function stopAll() {
-    queue = []; audio.pause();
-    if (playing) { playing.classList.remove("on"); playing.querySelector(".ico").innerHTML = PLAY; }
-    playing = null;
+  function setIcon(b, on) { const i = b.querySelector(".ico"); if (i) i.innerHTML = on ? STOP : PLAY; b.classList.toggle("on", on); }
+  function stop() { queue = []; audio.pause(); if (playing) setIcon(playing, false); playing = null; }
+  function next() {
+    if (!queue.length) { stop(); return; }
+    audio.src = queue.shift(); audio.currentTime = 0;
+    audio.play().catch(stop);
   }
-  function start(btn) {
-    if (playing) { playing.classList.remove("on"); playing.querySelector(".ico").innerHTML = PLAY; }
-    playing = btn; btn.classList.add("on"); btn.querySelector(".ico").innerHTML = STOP;
-    audio.src = btn.dataset.clip; audio.currentTime = 0;
-    audio.play().catch(function () { stopAll(); });
+  audio.addEventListener("ended", function () { if (queue.length) setTimeout(next, 700); else stop(); });
+  function playBtn(label, clips, big) {
+    const b = el("button", "play" + (big ? " big" : "")); b.type = "button";
+    const i = el("span", "ico"); i.innerHTML = PLAY; b.appendChild(i); b.appendChild(el("span", null, label));
+    if (!clips.length) { b.disabled = true; b.title = "Not rendered yet"; return b; }
+    b.addEventListener("click", function () {
+      if (playing === b) { stop(); return; }
+      stop(); playing = b; setIcon(b, true); queue = clips.slice(); next();
+    });
+    return b;
   }
-  audio.addEventListener("ended", function () {
-    if (queue.length) { setTimeout(function () { if (queue.length) start(queue.shift()); }, 600); return; }
-    stopAll();
-  });
-  function tap(btn) { if (playing === btn) { stopAll(); return; } queue = []; start(btn); }
 
-  function render() {
-    board.textContent = "";
-    const groups = {};
-    data.cards.forEach(function (c) { (groups[c.group] = groups[c.group] || []).push(c); });
-    Object.keys(groups).forEach(function (g) {
-      const sec = el("section", "group");
-      sec.appendChild(el("h2", null, g));
-      groups[g].forEach(function (c) { sec.appendChild(card(c)); });
-      board.appendChild(sec);
+  function renderTabs() {
+    tabs.textContent = "";
+    data.cards.forEach(function (c, i) {
+      const t = el("button", "tab"); t.type = "button"; t.setAttribute("role", "tab");
+      t.setAttribute("aria-selected", String(i === current));
+      t.appendChild(el("span", null, c.title));
+      if (picks[c.id]) { const d = el("span", "dot"); d.title = "Picked"; t.appendChild(d); }
+      t.addEventListener("click", function () { current = i; try { localStorage.setItem("soundboard.tab", String(i)); } catch (e) { /* none */ } stop(); render(); });
+      tabs.appendChild(t);
     });
   }
 
-  function card(c) {
-    const box = el("article", "card"); box.id = c.id.replace(/\./g, "-");
-    const head = el("div", "card-head");
-    head.appendChild(el("h3", null, c.title));
-    const chip = el("span", "chip"); head.appendChild(chip);
+  function version(c, v) {
+    const box = el("section", "version");
+    const p = picks[c.id];
+    if (p && p.pick === v.key) box.classList.add("chosen");
+    const head = el("div", "vhead");
+    head.appendChild(el("h2", "vname", v.label));
+    head.appendChild(el("span", "vabout", v.about));
     box.appendChild(head);
-    box.appendChild(el("p", "about", c.about || ""));
-
-    function makeGrid(rows) {
-      const grid = el("div", "grid"); grid.style.setProperty("--n", data.takes.length);
-      grid.appendChild(el("div", "corner"));
-      const cols = data.takes.map(function () { return []; });
-      data.takes.forEach(function (t, i) {
-        const h = el("div", "colhead");
-        h.appendChild(el("span", "t", t.label));
-        if (t.about) h.appendChild(el("span", null, t.about));
-        const all = el("button", "colplay", "Play this column");
-        all.type = "button";
-        all.addEventListener("click", function () {
-          const list = cols[i].filter(function (b) { return !b.disabled; });
-          if (!list.length) return;
-          stopAll(); queue = list.slice(1); start(list[0]);
-        });
-        h.appendChild(all);
-        grid.appendChild(h);
-      });
-      rows.forEach(function (r) {
-        grid.appendChild(el("div", "where", r.label));
-        r.cells.forEach(function (x, i) {
-          const cell = el("div", "cell");
-          cell.appendChild(el("span", "tk", data.takes[i].label));
-          if (!x.clip) { cell.appendChild(el("span", "none", x.note || "–")); grid.appendChild(cell); return; }
-          const b = el("button", "play"); b.type = "button";
-          const ico = el("span", "ico"); ico.innerHTML = PLAY; b.appendChild(ico);
-          b.appendChild(el("span", null, "Play"));
-          b.setAttribute("aria-label", c.title + ", " + r.label + ", " + data.takes[i].label);
-          b.dataset.clip = x.clip; b.addEventListener("click", function () { tap(b); });
-          cols[i].push(b);
-          cell.appendChild(b);
-          const m = x.m || {};
-          cell.appendChild(el("span", "nums", fmt(m.peak_db, 1) + " · " + fmt(m.rms_db, 1) + " · " + fmt(m.length_s, 2) + " · " + fmt(m.bass_pct, 0)));
-          grid.appendChild(cell);
-        });
-      });
-      return grid;
-    }
-    box.appendChild(el("h4", "sub", "The files"));
-    box.appendChild(makeGrid(c.rows));
-    if (c.heard && c.heard.length) {
-      box.appendChild(el("h4", "sub", "In the game: heard from each place (the delay, the air, the echoes off the fronts, the room, the walls)"));
-      box.appendChild(makeGrid(c.heard));
-    }
-
+    const plays = el("div", "plays");
+    plays.appendChild(playBtn(v.close.length > 1 ? "Close: " + v.close.length + " shots" : "Close", v.close, true));
+    data.where.forEach(function (w) {
+      plays.appendChild(playBtn(w.label, v.places[w.key] ? [v.places[w.key]] : [], false));
+    });
+    box.appendChild(plays);
+    const foot = el("div", "vfoot");
+    const use = el("button", "use", p && p.pick === v.key ? "Picked" : "Use this one"); use.type = "button";
+    use.setAttribute("aria-pressed", String(!!p && p.pick === v.key));
+    if (!db) use.disabled = true;
+    use.addEventListener("click", function () { savePick(c, v); });
+    foot.appendChild(use);
+    if (p && p.pick === v.key && p.hash !== v.hash) foot.appendChild(el("span", "stale", "This sound has changed since you picked it"));
     const det = el("details");
-    det.appendChild(el("summary", null, "Where each take comes from"));
+    det.appendChild(el("summary", null, "Numbers and sources"));
+    const m = v.m || {};
+    det.appendChild(el("div", "nums", "First shot: peak " + m.peak_db + " dB · loudness " + m.rms_db + " dB · " + m.length_s + " s · bass " + m.bass_pct + "%"));
     const ul = el("ul", "src");
-    data.takes.forEach(function (t) {
-      const srcs = (c.sources || {})[t.key] || [];
-      const li = el("li");
-      li.appendChild(el("strong", null, t.label + ": "));
-      if (!srcs.length) li.appendChild(document.createTextNode("made in the game's code (SynthSounds), no recording."));
-      srcs.forEach(function (s, k) {
-        if (k) li.appendChild(document.createTextNode("; "));
-        li.appendChild(document.createTextNode("“" + s.title + "” by " + s.author + ", " + s.licence + " ("));
-        const a = el("a", null, "page");
-        if (/^https:\/\//.test(s.page)) { a.href = s.page; a.target = "_blank"; a.rel = "noopener"; }
-        li.appendChild(a); li.appendChild(document.createTextNode(")"));
-      });
-      ul.appendChild(li);
+    if (!v.sources.length) ul.appendChild(el("li", null, "Made in the game's code (SynthSounds): no recording."));
+    v.sources.forEach(function (s) {
+      const li = el("li", null, "“" + s.title + "” by " + s.author + ", " + s.licence + " ");
+      const a = el("a", null, "page");
+      if (/^https:\/\//.test(s.page)) { a.href = s.page; a.target = "_blank"; a.rel = "noopener"; }
+      li.appendChild(a); ul.appendChild(li);
     });
     det.appendChild(ul);
-    box.appendChild(det);
-
-    const pick = el("div", "pick");
-    const row = el("div", "pick-row");
-    row.appendChild(el("span", "label", "Your pick"));
-    const saved = el("div", "saved");
-    const buttons = data.takes.map(function (t) {
-      const b = el("button", "choice", t.key === "0" ? "Keep what plays now" : t.label);
-      b.type = "button";
-      b.addEventListener("click", function () { savePick(c, t.key, saved, refresh); });
-      row.appendChild(b);
-      return b;
-    });
-    pick.appendChild(row);
-    const ta = el("textarea"); ta.id = "note-" + c.id; ta.placeholder = "A note on this sound: which take, and what's off (louder, duller, longer, too clean)…";
-    ta.value = (notes[c.id] && notes[c.id].note) || "";
-    let timer = null;
-    ta.addEventListener("input", function () { clearTimeout(timer); saved.textContent = "Not saved yet"; timer = setTimeout(function () { saveNote(c, ta.value, saved); }, 900); });
-    pick.appendChild(ta);
-    pick.appendChild(saved);
-    if (!db) { buttons.forEach(function (b) { b.disabled = true; }); ta.disabled = true; saved.textContent = "Picks and notes need you signed in to claude.ai."; }
-    box.appendChild(pick);
-
-    function refresh() {
-      const p = picks[c.id];
-      buttons.forEach(function (b, i) { b.setAttribute("aria-pressed", String(!!p && p.pick === data.takes[i].key)); });
-      if (!p) { chip.className = "chip"; chip.textContent = "Not picked"; return; }
-      const label = (data.takes.find(function (t) { return t.key === p.pick; }) || {}).label || p.pick;
-      if (p.hash !== c.hash) { chip.className = "chip stale"; chip.textContent = "Picked " + label + ", but the sounds have changed since"; }
-      else { chip.className = "chip picked"; chip.textContent = "Picked: " + label; }
-    }
-    refresh();
+    foot.appendChild(det);
+    box.appendChild(foot);
     return box;
   }
 
-  async function savePick(c, key, saved, refresh) {
-    if (!db) return;
-    const d = { pick: key, hash: c.hash, at: new Date().toISOString(), title: c.title };
-    saved.textContent = "Saving…";
-    try { await db.doc("picks/" + c.id).set(d); picks[c.id] = d; saved.textContent = "Pick saved."; refresh(); }
-    catch (e) { saved.textContent = "Couldn't save the pick (" + ((e && e.code) || "error") + "). Try again in a moment."; }
+  function render() {
+    renderTabs();
+    panel.textContent = "";
+    const c = data.cards[current] || data.cards[0];
+    panel.appendChild(el("p", "about", c.about));
+    c.versions.filter(function (v) { return !v.earlier; }).forEach(function (v) { panel.appendChild(version(c, v)); });
+    const older = c.versions.filter(function (v) { return v.earlier; });
+    if (older.length) {
+      const d = el("details", "earlier");
+      d.appendChild(el("summary", null, "Earlier tries: the recordings as they are (" + older.length + ")"));
+      older.forEach(function (v) { d.appendChild(version(c, v)); });
+      panel.appendChild(d);
+    }
+    const note = el("div", "note");
+    const lab = el("label", null, "Notes on the " + c.title.replace(/^The /, "").toLowerCase() + ": what's off, what to try next");
+    const ta = el("textarea"); ta.id = "note-" + c.id; lab.htmlFor = ta.id;
+    ta.value = (notes[c.id] && notes[c.id].note) || "";
+    const saved = el("div", "saved");
+    if (!db) { ta.disabled = true; saved.textContent = "Picks and notes need you signed in to claude.ai."; }
+    let timer = null;
+    ta.addEventListener("input", function () { clearTimeout(timer); saved.textContent = "Not saved yet"; timer = setTimeout(function () { saveNote(c, ta.value, saved); }, 900); });
+    note.appendChild(lab); note.appendChild(ta); note.appendChild(saved);
+    panel.appendChild(note);
+  }
+
+  async function savePick(c, v) {
+    const d = { pick: v.key, label: v.label, hash: v.hash, at: new Date().toISOString(), title: c.title };
+    try { await db.doc("picks/" + c.id).set(d); picks[c.id] = d; status.textContent = c.title + ": " + v.label + " picked."; render(); }
+    catch (e) { status.textContent = "Couldn't save the pick (" + ((e && e.code) || "error") + "). Try again in a moment."; }
   }
   async function saveNote(c, text, saved) {
-    if (!db) return;
     try {
-      if (text.trim()) { const d = { note: text, at: new Date().toISOString(), title: c.title, hash: c.hash }; await db.doc("notes/" + c.id).set(d); notes[c.id] = d; }
+      if (text.trim()) { const d = { note: text, at: new Date().toISOString(), title: c.title }; await db.doc("notes/" + c.id).set(d); notes[c.id] = d; }
       else if (notes[c.id]) { await db.doc("notes/" + c.id).delete(); delete notes[c.id]; }
       saved.textContent = "Note saved.";
     } catch (e) { saved.textContent = "Couldn't save the note (" + ((e && e.code) || "error") + ")."; }
   }
 
   async function boot() {
-    try {
-      const r = await fetch("sounds_board.json", { cache: "no-store" });
-      data = await r.json();
-    } catch (e) { status.textContent = "The board's sounds didn't load. Reload the page."; return; }
-    status.textContent = data.cards.length + " sounds. Tap a clip to play it, tap again to stop; “Play this column” plays a take's layers one after another. Headphones help.";
+    try { data = await (await fetch("sounds_board.json", { cache: "no-store" })).json(); }
+    catch (e) { status.textContent = "The sounds didn't load. Reload the page."; return; }
+    status.textContent = "Tap a button to play, tap again to stop. Headphones help.";
     render();
     try {
       const use = window.claude && window.claude.use;
       db = use ? await Promise.race([window.claude.use("db"), new Promise(function (ok) { setTimeout(function () { ok(null); }, 10000); })]) : null;
     } catch (e) { db = null; }
     if (db) {
-      try { const c = await db.collection("picks").get(); c.docs.forEach(function (x) { picks[x.id] = x.data(); }); } catch (e) { /* empty */ }
-      try { const c = await db.collection("notes").get(); c.docs.forEach(function (x) { notes[x.id] = x.data(); }); } catch (e) { /* empty */ }
+      try { (await db.collection("picks").get()).docs.forEach(function (x) { picks[x.id] = x.data(); }); } catch (e) { /* empty */ }
+      try { (await db.collection("notes").get()).docs.forEach(function (x) { notes[x.id] = x.data(); }); } catch (e) { /* empty */ }
     }
     render();
   }

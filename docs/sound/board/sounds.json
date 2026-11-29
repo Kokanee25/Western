@@ -1,29 +1,44 @@
 {
- "_doc": "The Sound board's cards (#1350; Sean, 2026-11-28: a board for the sound effects, like the character and mission boards). A card is one sound in the game; its rows are the layers it plays (each take of the close report, the far roll); each column a take: what plays now (SynthSounds, dumped by tools/synth_dump.gd into build/gun_rec/synth) or a recorded set (assets/audio/guns/sets.json). Two grids a card: the files as the game holds them, and the whole game's sound heard from each `where` (a sound-lab scenario, experiments/sound_lab/run.py --gun-set=N, under each take's `runs`): the delay, the air, the slaps, the room and the walls. Built by build_sounds.py into the page's JSON and clips; more sounds get cards here later (impacts, steps, the actions, the room, the band, the train, the dynamite).",
+ "_doc": "The Sound board's cards (#1350; Sean, 2026-11-28: a board for the sound effects, like the character and mission boards; 2026-11-29: one gun at a time, a row a version). A card is one sound in the game; a row each take (`takes`: a recorded or mixed set, or what plays now; `earlier` ones folded away): its close shots as the game holds them (played one after another) and the whole game's sound heard from each `where` (a sound-lab scenario, experiments/sound_lab/run.py --gun-set=N, under the take's `runs`). Built by build_sounds.py into the page's JSON and clips; more sounds get cards later (impacts, steps, the actions, the room, the band, the train, the dynamite).",
  "takes": [
   {
+   "key": "4",
+   "label": "Mix A",
+   "about": "Our own: a hard crack, a punchy body, a short sub and the echo behind",
+   "runs": "build/sound_lab/guns/set4"
+  },
+  {
+   "key": "5",
+   "label": "Mix B",
+   "about": "Our own, pushed: more sub and boom, a longer tail, driven harder",
+   "runs": "build/sound_lab/guns/set5"
+  },
+  {
    "key": "0",
-   "label": "Now (synthesised)",
-   "about": "made in the game's code",
+   "label": "What plays now",
+   "about": "Synthesised in the game's code",
    "runs": "build/sound_lab/guns/set0"
   },
   {
    "key": "1",
    "label": "Set 1: kurt's",
-   "about": "OpenGameArt: close and dry, a black-powder revolver; no roll of its own",
-   "runs": "build/sound_lab/guns/set1"
+   "about": "Recordings as they are: close and dry, black powder",
+   "runs": "build/sound_lab/guns/set1",
+   "earlier": true
   },
   {
    "key": "2",
    "label": "Set 2: Tabasco's",
-   "about": "OpenGameArt: outdoors, each gun's own echo as the roll",
-   "runs": "build/sound_lab/guns/set2"
+   "about": "Recordings as they are: outdoors, their own echo",
+   "runs": "build/sound_lab/guns/set2",
+   "earlier": true
   },
   {
    "key": "3",
    "label": "Set 3: Freesound's",
-   "about": "field recordings: a 12-bore at a range, a rifle in woods, a shot heard far off; the Colt kurt's",
-   "runs": "build/sound_lab/guns/set3"
+   "about": "Recordings as they are: a 12-bore, a rifle in woods, a shot far off",
+   "runs": "build/sound_lab/guns/set3",
+   "earlier": true
   }
  ],
  "cards": [
@@ -65,52 +80,26 @@
   }
  ],
  "synth_dir": "build/gun_rec/synth",
- "rows": [
-  {
-   "key": "near.0",
-   "layer": "near",
-   "n": 0,
-   "label": "Close: the report"
-  },
-  {
-   "key": "near.1",
-   "layer": "near",
-   "n": 1,
-   "label": "Close: next shot"
-  },
-  {
-   "key": "near.2",
-   "layer": "near",
-   "n": 2,
-   "label": "Close: third shot"
-  },
-  {
-   "key": "far.0",
-   "layer": "far",
-   "n": 0,
-   "label": "Far off: the roll"
-  }
- ],
  "where": [
   {
    "key": "street_2",
-   "label": "2 m, in the street"
+   "label": "2 m"
   },
   {
    "key": "street_30",
-   "label": "30 m, down the street"
+   "label": "30 m"
   },
   {
    "key": "street_150",
-   "label": "150 m, out of town"
+   "label": "150 m"
   },
   {
    "key": "saloon_2",
-   "label": "2 m, inside the saloon"
+   "label": "In the saloon"
   },
   {
    "key": "saloon_wall7",
-   "label": "7 m, through the saloon's wall"
+   "label": "Through the wall"
   }
  ]
 }
