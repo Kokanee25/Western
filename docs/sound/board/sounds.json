@@ -2,34 +2,63 @@
  "_doc": "The Sound board's cards (#1350; Sean, 2026-11-28: a board for the sound effects, like the character and mission boards; 2026-11-29: one gun at a time, a row a version). A card is one sound in the game; a row each take (`takes`: a recorded or mixed set, or what plays now; `earlier` ones folded away): its close shots as the game holds them (played one after another) and the whole game's sound heard from each `where` (a sound-lab scenario, experiments/sound_lab/run.py --gun-set=N, under the take's `runs`). Built by build_sounds.py into the page's JSON and clips; more sounds get cards later (impacts, steps, the actions, the room, the band, the train, the dynamite).",
  "takes": [
   {
-   "key": "10",
-   "label": "Colt R1",
-   "about": "Your pick from round 3: a bright crack, a deep punch, two slaps off the walls, a long roll",
+   "key": "21",
+   "label": "Colt K1",
+   "about": "The .357 as it is, with a little weight under it",
    "runs": "build/none"
+  },
+  {
+   "key": "22",
+   "label": "Colt K2",
+   "about": "The .357 with the .38 revolver's crack on top",
+   "runs": "build/none"
+  },
+  {
+   "key": "23",
+   "label": "Colt K3",
+   "about": "A blend: the 1911's and the Glock's cracks, the .357's body and tail",
+   "runs": "build/none"
+  },
+  {
+   "key": "24",
+   "label": "Colt K4",
+   "about": "A different real shot each time (.357, .38, 1911), the .357's tail behind each",
+   "runs": "build/none"
+  },
+  {
+   "key": "10",
+   "label": "Colt R1 (round 3)",
+   "about": "Your pick from round 3: a bright crack, a deep punch, two slaps off the walls, a long roll",
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "17",
-   "label": "R1 + cap gun pop",
+   "label": "R1 + cap gun pop (round 5)",
    "about": "Joedozer's old cap gun, bright, right on the crack",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "18",
-   "label": "R1 + cap bang",
+   "label": "R1 + cap bang (round 5)",
    "about": "Fission9's cap, a fuller snap",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "19",
-   "label": "R1 + dynamite crack",
+   "label": "R1 + dynamite crack (round 5)",
    "about": "the quarry blast's snap, hard and wide",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "20",
-   "label": "R1 + cap pop and dynamite crack",
+   "label": "R1 + cap pop and dynamite crack (round 5)",
    "about": "both snaps stacked, the loudest",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "13",

@@ -383,6 +383,66 @@
      ]
     }
    }
+  },
+  "21": {
+   "name": "Colt K1 (#1350, from Sean's likes): The .357 as it is, with a little weight under it",
+   "guns": {
+    "colt": {
+     "near": [
+      "c16/colt_near_1.wav",
+      "c16/colt_near_2.wav",
+      "c16/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "22": {
+   "name": "Colt K2 (#1350, from Sean's likes): The .357 with the .38 revolver's crack on top",
+   "guns": {
+    "colt": {
+     "near": [
+      "c17/colt_near_1.wav",
+      "c17/colt_near_2.wav",
+      "c17/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "23": {
+   "name": "Colt K3 (#1350, from Sean's likes): A blend: the 1911's and the Glock's cracks, the .357's body and tail",
+   "guns": {
+    "colt": {
+     "near": [
+      "c18/colt_near_1.wav",
+      "c18/colt_near_2.wav",
+      "c18/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "24": {
+   "name": "Colt K4 (#1350, from Sean's likes): A different real shot each time (.357, .38, 1911), the .357's tail behind each",
+   "guns": {
+    "colt": {
+     "near": [
+      "c19/colt_near_1.wav",
+      "c19/colt_near_2.wav",
+      "c19/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
   }
  }
 }
