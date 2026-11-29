@@ -140,6 +140,17 @@ python3 experiments/gunfight_lab/saloon_b.py D=build/gf/D D+=build/gf/Dplus --pe
   fight over 2 ms of brains.
 - **Not measured:** drawing (headless; render CPU isn't counted).
 
-## The film
+## The film: not made (the software renderer crashed again)
 
-See "Filmed" below.
+`film_posts.sh saloon_b 2 they build/gf/film 640x360 30 post night` was tried twice.
+
+1. **The first try** was killed for memory, because the full test suite was running beside it.
+2. **The second try ran alone** and crashed before the fight:
+   - Under this xvfb, Vulkan wasn't found ("VK_KHR_surface not found"), so Godot fell back to
+     OpenGL 3 on llvmpipe.
+   - It then crashed with signal 11 inside `libLLVM.so.20.1`: llvmpipe compiling a shader.
+   - The film is 0.1 s long.
+
+This is the third time the software renderer has crashed in saloon B (after the two of 2026-11-25,
+`docs/playtests/2026-11-25-saloon-b-night.md`). As the issue asked, it's said here and not fought. A
+film needs a real GPU (Sean's PC), or the lab's old saloon (the audit's fallback).
