@@ -1,7 +1,8 @@
 {
- "_doc": "A one-off search for tools/sounds/fetch.py (#1350): when this file exists the sounds workflow searches it instead of the guns' full list. Snaps to layer on the Colt's crack.",
- "per_query": 8,
+ "_doc": "A one-off search for tools/sounds/fetch.py (#1350): when this file exists the sounds workflow searches it instead of the guns' full list. Revolver and pistol shots for Sean to audition (Sean, 2026-11-29: find a bunch).",
+ "per_query": 10,
  "layers": {
-  "snap": {"min_s": 0.05, "max_s": 5, "keep": 30, "queries": ["whip crack", "firecracker close", "cap gun", "gunshot crack supersonic", "bullet crack", "snap crack sharp", "firework bang close", "rifle crack close"]}
+  "revolver": {"min_s": 0.3, "max_s": 8, "keep": 40, "queries": ["revolver", "revolver gunshot", "revolver shot", "45 colt", "44 magnum", "357 magnum", "single action revolver", "black powder revolver", "38 special", "cowboy gun shot"]},
+  "pistol": {"min_s": 0.3, "max_s": 8, "keep": 40, "queries": ["pistol shot", "handgun shot", "9mm gunshot", "gunshot close", "gun shot outdoor", "pistol gunshot outdoor", "1911 45 acp", "glock gunshot", "gunshot field recording", "handgun firing range"]}
  }
 }
