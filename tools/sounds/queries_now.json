@@ -1,0 +1,7 @@
+{
+ "_doc": "A one-off search for tools/sounds/fetch.py (#1350): when this file exists the sounds workflow searches it instead of the guns' full list. Snaps to layer on the Colt's crack.",
+ "per_query": 8,
+ "layers": {
+  "snap": {"min_s": 0.05, "max_s": 5, "keep": 30, "queries": ["whip crack", "firecracker close", "cap gun", "gunshot crack supersonic", "bullet crack", "snap crack sharp", "firework bang close", "rifle crack close"]}
+ }
+}

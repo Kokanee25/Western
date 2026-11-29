@@ -30,9 +30,10 @@ jobs:
         run: |
           q=tools/sounds/queries.json
           case "${{ github.ref_name }}" in claude/sound-gun*) q=tools/sounds/queries_guns.json ;; esac
+          if [ -f tools/sounds/queries_now.json ]; then q=tools/sounds/queries_now.json; fi
           python3 tools/sounds/fetch.py --out=build/sounds --queries=$q 2>&1 | tee build-sounds.log
       - name: Fetch from OpenGameArt (the guns, #1350)
-        if: startsWith(github.ref_name, 'claude/sound-gun')
+        if: startsWith(github.ref_name, 'claude/sound-gun') && hashFiles('tools/sounds/queries_now.json') == ''
         run: python3 tools/sounds/fetch_oga.py --out=build/sounds --queries=tools/sounds/queries_guns.json 2>&1 | tee -a build-sounds.log
       - name: Seal the pool
         if: always()
