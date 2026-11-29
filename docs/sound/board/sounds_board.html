@@ -52,6 +52,7 @@ button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent);
 .nums { font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .tk { display: none; font-size: 11px; color: var(--muted); }
 .none { font-size: 12px; color: var(--muted); font-style: italic; padding: 7px 2px; }
+.sub { font-family: var(--display); font-weight: 600; font-size: 15px; margin: 6px 0 0; text-wrap: balance; }
 .colplay { align-self: flex-start; border: 0; background: none; color: var(--accent); padding: 0; font-size: 12px; text-decoration: underline; }
 details { font-size: 13px; }
 summary { cursor: pointer; color: var(--muted); }
@@ -79,7 +80,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 58px; resize: vertic
 <div class="wrap">
   <header>
     <h1>Salt Creek Sound Board</h1>
-    <p class="lede">Every sound in the game on a card, heard where you'd hear it in town. Each column is a take: what plays now, and the recorded sets that could replace it. Each row is a layer of the shot: the report close up (a set plays its takes in turn, shot after shot) and the roll you hear from far off. The game adds the distance, the walls and the room itself. Pick one per card, or leave a note on what's off (louder, duller, longer).</p>
+    <p class="lede">Every sound in the game on a card, heard where you'd hear it in town. Each column is a take: what plays now, and the recorded sets that could replace it. Each row is a layer of the shot: the report close up (a set plays its takes in turn, shot after shot) and the roll you hear from far off. Under the files, each card has the same takes heard in the game from five places: close and far in the street, inside the saloon and through its wall. Pick one per card, or leave a note on what's off (louder, duller, longer).</p>
     <p class="legend">Under each clip: peak dB · loudness dB · length s · bass under 100 Hz %</p>
     <p class="status" id="status">Loading the sounds…</p>
   </header>
@@ -137,42 +138,50 @@ textarea { width: 100%; box-sizing: border-box; min-height: 58px; resize: vertic
     box.appendChild(head);
     box.appendChild(el("p", "about", c.about || ""));
 
-    const grid = el("div", "grid"); grid.style.setProperty("--n", data.takes.length);
-    grid.appendChild(el("div", "corner"));
-    const cols = data.takes.map(function () { return []; });
-    data.takes.forEach(function (t, i) {
-      const h = el("div", "colhead");
-      h.appendChild(el("span", "t", t.label));
-      if (t.about) h.appendChild(el("span", null, t.about));
-      const all = el("button", "colplay", "Play this column");
-      all.type = "button";
-      all.addEventListener("click", function () {
-        const list = cols[i].filter(function (b) { return !b.disabled; });
-        if (!list.length) return;
-        stopAll(); queue = list.slice(1); start(list[0]);
+    function makeGrid(rows) {
+      const grid = el("div", "grid"); grid.style.setProperty("--n", data.takes.length);
+      grid.appendChild(el("div", "corner"));
+      const cols = data.takes.map(function () { return []; });
+      data.takes.forEach(function (t, i) {
+        const h = el("div", "colhead");
+        h.appendChild(el("span", "t", t.label));
+        if (t.about) h.appendChild(el("span", null, t.about));
+        const all = el("button", "colplay", "Play this column");
+        all.type = "button";
+        all.addEventListener("click", function () {
+          const list = cols[i].filter(function (b) { return !b.disabled; });
+          if (!list.length) return;
+          stopAll(); queue = list.slice(1); start(list[0]);
+        });
+        h.appendChild(all);
+        grid.appendChild(h);
       });
-      h.appendChild(all);
-      grid.appendChild(h);
-    });
-    c.rows.forEach(function (r) {
-      grid.appendChild(el("div", "where", r.label));
-      r.cells.forEach(function (x, i) {
-        const cell = el("div", "cell");
-        cell.appendChild(el("span", "tk", data.takes[i].label));
-        if (!x.clip) { cell.appendChild(el("span", "none", x.note || "–")); grid.appendChild(cell); return; }
-        const b = el("button", "play"); b.type = "button";
-        const ico = el("span", "ico"); ico.innerHTML = PLAY; b.appendChild(ico);
-        b.appendChild(el("span", null, "Play"));
-        b.setAttribute("aria-label", c.title + ", " + r.label + ", " + data.takes[i].label);
-        b.dataset.clip = x.clip; b.addEventListener("click", function () { tap(b); });
-        cols[i].push(b);
-        cell.appendChild(b);
-        const m = x.m || {};
-        cell.appendChild(el("span", "nums", fmt(m.peak_db, 1) + " · " + fmt(m.rms_db, 1) + " · " + fmt(m.length_s, 2) + " · " + fmt(m.bass_pct, 0)));
-        grid.appendChild(cell);
+      rows.forEach(function (r) {
+        grid.appendChild(el("div", "where", r.label));
+        r.cells.forEach(function (x, i) {
+          const cell = el("div", "cell");
+          cell.appendChild(el("span", "tk", data.takes[i].label));
+          if (!x.clip) { cell.appendChild(el("span", "none", x.note || "–")); grid.appendChild(cell); return; }
+          const b = el("button", "play"); b.type = "button";
+          const ico = el("span", "ico"); ico.innerHTML = PLAY; b.appendChild(ico);
+          b.appendChild(el("span", null, "Play"));
+          b.setAttribute("aria-label", c.title + ", " + r.label + ", " + data.takes[i].label);
+          b.dataset.clip = x.clip; b.addEventListener("click", function () { tap(b); });
+          cols[i].push(b);
+          cell.appendChild(b);
+          const m = x.m || {};
+          cell.appendChild(el("span", "nums", fmt(m.peak_db, 1) + " · " + fmt(m.rms_db, 1) + " · " + fmt(m.length_s, 2) + " · " + fmt(m.bass_pct, 0)));
+          grid.appendChild(cell);
+        });
       });
-    });
-    box.appendChild(grid);
+      return grid;
+    }
+    box.appendChild(el("h4", "sub", "The files"));
+    box.appendChild(makeGrid(c.rows));
+    if (c.heard && c.heard.length) {
+      box.appendChild(el("h4", "sub", "In the game: heard from each place (the delay, the air, the echoes off the fronts, the room, the walls)"));
+      box.appendChild(makeGrid(c.heard));
+    }
 
     const det = el("details");
     det.appendChild(el("summary", null, "Where each take comes from"));

@@ -6,7 +6,7 @@ repo root, after `godot --headless -s res://tools/synth_dump.gd -- --ids=report,
     python3 docs/sound/board/build_sounds.py OUT_DIR     # OUT_DIR/sounds_board.json and OUT_DIR/clips/*.mp3 (not committed)
 Then publish docs/sound/board/sounds_board.html with `files` mapping sounds_board.json and every clips/ file (#1350).
 
-A card's `hash` is of what it plays (each clip's source bytes): Sean's pick stores the hash it was made on, so a pick
+A card's `hash` is of what it plays (each file's bytes, not the renders): Sean's pick stores the hash it was made on, so a pick
 counts only while the sounds are as he heard them."""
 import hashlib, json, os, subprocess, sys, wave
 
@@ -27,6 +27,8 @@ def numbers(path):
         rate, ch = w.getframerate(), w.getnchannels()
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float) / 32768.0
     x = x.reshape(-1, ch).mean(1)
+    if len(x) > rate * 12:  # a lab render: the shot and its tail, not the town after
+        x = x[:rate * 12]
     win = max(1, int(rate * 0.01))
     env = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, 'same'))
     top = env.max() + 1e-12
@@ -92,7 +94,21 @@ def main():
                     cell.update(clip=clip, m=numbers(src))
                 cells.append(cell)
             rows.append({'row': r['key'], 'label': r['label'], 'cells': cells})
-        cards.append(dict(c, rows=rows, hash=h.hexdigest()[:12],
+        heard = []
+        for w in spec.get('where', []):
+            scen = f"{c['scenario']}_{w['key']}"
+            cells = []
+            for t in spec['takes']:
+                wav = os.path.join(ROOT, t['runs'], scen, 'heard.wav')
+                cell = {'take': t['key'], 'clip': None, 'note': 'still rendering', 'm': None}
+                if os.path.exists(wav):
+                    clip = f"clips/{c['id']}.{w['key']}.{t['key']}.mp3"
+                    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-codec:a', 'libmp3lame', '-q:a', '2',
+                                    os.path.join(out, clip)], check=True)
+                    cell.update(clip=clip, note='', m=numbers(wav))
+                cells.append(cell)
+            heard.append({'row': w['key'], 'label': w['label'], 'cells': cells})
+        cards.append(dict(c, rows=rows, heard=heard, hash=h.hexdigest()[:12],
                           sources={t['key']: sources_of(t['key'], c['gun']) for t in spec['takes'] if t['key'] != '0'}))
     json.dump({'takes': spec['takes'], 'cards': cards}, open(os.path.join(out, 'sounds_board.json'), 'w'), indent=1)
     print(f"{len(cards)} cards, {sum(1 for c in cards for r in c['rows'] for x in r['cells'] if x['clip'])} clips in {out}")
