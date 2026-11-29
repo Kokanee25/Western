@@ -100,6 +100,24 @@
    "licence": "CC0",
    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
    "note": "a .45 Colt (225 grain) fired in the open, the mic near the target; its peaks clip; Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350)"
+  },
+  "fs452815": {
+   "file": "fs452815.ogg",
+   "title": "Cap Gun Bang",
+   "author": "Fission9",
+   "page": "https://freesound.org/s/452815/",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "a small cap going off outdoors; Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350)"
+  },
+  "fs396422": {
+   "file": "fs396422.ogg",
+   "title": "Pop.wav",
+   "author": "Joedozer",
+   "page": "https://freesound.org/s/396422/",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "an old-school cap gun, a single shot (ZOOM H2N); Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350)"
   }
  },
  "cuts": [

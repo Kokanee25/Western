@@ -155,6 +155,9 @@ credit; listed all the same:
 - **a loud gunshot in the woods** by florianreichelt, CC0 (https://freesound.org/s/563015/): a rifle in woods, its echo off the trees; Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350). Cut into `s3/winchester_near_1`.
 - **Distant Gunshot** by Resaural, CC0 (https://freesound.org/s/541164/): a gunshot heard far off one evening, rolling; Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350). Cut into `s3/colt_far`, `s3/coach_gun_far`, `s3/winchester_far`.
 - **Gunshot open area .wav** by BlacklightKabuki, CC0 (https://freesound.org/s/368805/): a .45 Colt fired in the open; its crack is a layer of the Colt's mix R3 (`experiments/sound_lab/gun_mixes.json`, `assets/audio/guns/c7/`).
+- **Pop.wav** by Joedozer, CC0 (https://freesound.org/s/396422/): an old-school cap gun; its snap is a layer of the Colt's mixes (`gun_mixes.json`).
+- **Cap Gun Bang** by Fission9, CC0 (https://freesound.org/s/452815/): a small cap going off outdoors; its snap is a layer of the Colt's mixes.
+- The dynamite's recorded crack (boilingsand's, above) is also a layer of the Colt's mixes.
 
 The fiddler's sound experiment (#790, the sound lab; `experiments/sound_lab/fiddle/`); nothing
 of it is in the game yet:

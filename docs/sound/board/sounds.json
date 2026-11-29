@@ -8,28 +8,56 @@
    "runs": "build/none"
   },
   {
-   "key": "13",
-   "label": "R1 + crack",
-   "about": "the crack louder and brighter",
+   "key": "17",
+   "label": "R1 + cap gun pop",
+   "about": "Joedozer's old cap gun, bright, right on the crack",
    "runs": "build/none"
+  },
+  {
+   "key": "18",
+   "label": "R1 + cap bang",
+   "about": "Fission9's cap, a fuller snap",
+   "runs": "build/none"
+  },
+  {
+   "key": "19",
+   "label": "R1 + dynamite crack",
+   "about": "the quarry blast's snap, hard and wide",
+   "runs": "build/none"
+  },
+  {
+   "key": "20",
+   "label": "R1 + cap pop and dynamite crack",
+   "about": "both snaps stacked, the loudest",
+   "runs": "build/none"
+  },
+  {
+   "key": "13",
+   "label": "R1 + crack (round 4)",
+   "about": "the crack louder and brighter",
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "14",
-   "label": "R1 + punch",
+   "label": "R1 + punch (round 4)",
    "about": "a harder, slightly longer thump",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "15",
-   "label": "R1 tighter",
+   "label": "R1 tighter (round 4)",
    "about": "less roll and quieter slaps, closer and drier",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "16",
-   "label": "R1 wider",
+   "label": "R1 wider (round 4)",
    "about": "a louder, longer roll and the slaps further off, a bigger space",
-   "runs": "build/none"
+   "runs": "build/none",
+   "earlier": true
   },
   {
    "key": "11",

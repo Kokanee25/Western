@@ -323,6 +323,66 @@
      ]
     }
    }
+  },
+  "17": {
+   "name": "Colt R1 + cap gun pop: Joedozer's old cap gun, bright, right on the crack (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c12/colt_near_1.wav",
+      "c12/colt_near_2.wav",
+      "c12/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "18": {
+   "name": "Colt R1 + cap bang: Fission9's cap, a fuller snap (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c13/colt_near_1.wav",
+      "c13/colt_near_2.wav",
+      "c13/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "19": {
+   "name": "Colt R1 + dynamite crack: the quarry blast's snap, hard and wide (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c14/colt_near_1.wav",
+      "c14/colt_near_2.wav",
+      "c14/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "20": {
+   "name": "Colt R1 + cap pop and dynamite crack: both snaps stacked, the loudest (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c15/colt_near_1.wav",
+      "c15/colt_near_2.wav",
+      "c15/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
   }
  }
 }
