@@ -141,7 +141,9 @@ The guns' recordings (#1350; `assets/audio/guns/`, `GunSounds`): sounds under **
 OpenGameArt.org (fetched by `tools/sounds/fetch_oga.py` on GitHub, its robots.txt obeyed, only pages offering CC0 or
 CC-BY) and Freesound (`tools/sounds/fetch.py`, its API and its terms as for the dynamite above; the high-quality
 previews), cut by `experiments/train_lab/recordings.py --manifest=experiments/sound_lab/gun_recordings.json`
-(trimmed, filtered, levelled to the synthesised reports). CC0 asks for no credit; listed all the same:
+(trimmed, filtered, levelled to the synthesised reports), or layered into the guns' own mixes by
+`experiments/sound_lab/gun_mix.py` (`gun_mixes.json`; its punch layer is designed, not recorded). CC0 asks for no
+credit; listed all the same:
 
 - **Gunshots (Black Powder.wav)** by kurt, CC0 (https://opengameart.org/content/gunshots): six black-powder shots, 96 kHz, dry; fetched from OpenGameArt by the sounds workflow (#1350). Cut into `s1/colt_near_1`, `s1/colt_near_2`, `s1/colt_near_3`, `s1/winchester_near_1`, `s1/winchester_near_2`.
 - **Gunshots (Unkown.wav)** by kurt, CC0 (https://opengameart.org/content/gunshots): four big shots with long tails, 96 kHz; their peaks clip (the fourth least); fetched by the sounds workflow (#1350). Cut into `s1/coach_gun_near_1`, `s1/coach_gun_near_2`.
@@ -152,6 +154,7 @@ previews), cut by `experiments/train_lab/recordings.py --manifest=experiments/so
 - **shotgun shoot** by MrGungus, CC0 (https://freesound.org/s/773873/): a 12-bore at a range, close, clean; Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350). Cut into `s3/coach_gun_near_1`.
 - **a loud gunshot in the woods** by florianreichelt, CC0 (https://freesound.org/s/563015/): a rifle in woods, its echo off the trees; Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350). Cut into `s3/winchester_near_1`.
 - **Distant Gunshot** by Resaural, CC0 (https://freesound.org/s/541164/): a gunshot heard far off one evening, rolling; Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350). Cut into `s3/colt_far`, `s3/coach_gun_far`, `s3/winchester_far`.
+- **Gunshot open area .wav** by BlacklightKabuki, CC0 (https://freesound.org/s/368805/): a .45 Colt fired in the open; its crack is a layer of the Colt's mix R3 (`experiments/sound_lab/gun_mixes.json`, `assets/audio/guns/c7/`).
 
 The fiddler's sound experiment (#790, the sound lab; `experiments/sound_lab/fiddle/`); nothing
 of it is in the game yet:

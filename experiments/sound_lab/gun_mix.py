@@ -41,7 +41,31 @@ def source(key):
     return _cache[key]
 
 
+def kick(L):
+    """The punch you feel (designed, not recorded: how a modern gunshot gets its weight): a sine falling from
+    `f0` to `f1` Hz over `sweep` s, dying over `decay` s, with a 2 ms attack."""
+    n = int(L["len"] * RATE)
+    t = np.arange(n) / RATE
+    f = L["f1"] + (L["f0"] - L["f1"]) * np.exp(-t / L.get("sweep", 0.03))
+    s = np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t / L["decay"])
+    a = int(RATE * 0.002)
+    s[:a] *= np.linspace(0, 1, a)
+    return s
+
+
+def shelf(s, hz, db):
+    """A high shelf: everything above `hz` up (or down) by `db`, a smooth octave's step."""
+    F = np.fft.rfft(s)
+    fr = np.fft.rfftfreq(len(s), 1.0 / RATE)
+    g = np.clip(np.log2(np.maximum(fr, 1.0) / (hz / 2.0)), 0.0, 1.0)
+    return np.fft.irfft(F * 10 ** (db * g / 20.0), len(s))
+
+
 def layer(L, jit):
+    if L["src"] == "kick":
+        s = kick(L)
+        s /= max(np.abs(s).max(), 1e-9)
+        return s * 10 ** ((L.get("db", 0.0) + jit.get("db", {}).get(L["name"], 0.0)) / 20.0), int(L.get("delay", 0.0) * RATE)
     x = source(L["src"])
     a = int(L["at"] * RATE)
     s = x[a:a + int(L["len"] * RATE)].copy()
@@ -52,6 +76,8 @@ def layer(L, jit):
         s = rec.highpass(s, L["hp"])
     if L.get("lp"):
         s = rec.lowpass(s, L["lp"])
+    if L.get("shelf"):
+        s = shelf(s, L["shelf"][0], L["shelf"][1])
     fi = max(1, int(RATE * L.get("fade_in", 0.001)))
     s[:fi] *= rec.fade(fi, "in")
     if L.get("decay"):  # cut it short: an exponential fall

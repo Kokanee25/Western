@@ -218,6 +218,51 @@
      ]
     }
    }
+  },
+  "10": {
+   "name": "Colt R1 (#1350): R1, Big: a bright crack, a deep punch you feel, two slaps off the walls, a long roll",
+   "guns": {
+    "colt": {
+     "near": [
+      "c5/colt_near_1.wav",
+      "c5/colt_near_2.wav",
+      "c5/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "11": {
+   "name": "Colt R2 (#1350): R2, Bigger: more and longer punch, a louder, longer roll",
+   "guns": {
+    "colt": {
+     "near": [
+      "c6/colt_near_1.wav",
+      "c6/colt_near_2.wav",
+      "c6/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "12": {
+   "name": "Colt R3 (#1350): R3, Mean: a real .45 Colt's gritty crack on top, the punch, a long echo off the trees",
+   "guns": {
+    "colt": {
+     "near": [
+      "c7/colt_near_1.wav",
+      "c7/colt_near_2.wav",
+      "c7/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
   }
  }
 }

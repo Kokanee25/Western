@@ -91,6 +91,15 @@
    "licence": "CC0",
    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
    "note": "a gunshot heard far off one evening, rolling; Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350)"
+  },
+  "fs368805": {
+   "file": "fs368805.ogg",
+   "title": "Gunshot open area .wav",
+   "author": "BlacklightKabuki",
+   "page": "https://freesound.org/s/368805/",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "a .45 Colt (225 grain) fired in the open, the mic near the target; its peaks clip; Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350)"
   }
  },
  "cuts": [
