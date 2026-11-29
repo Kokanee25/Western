@@ -112,7 +112,7 @@ jobs:
     env:
       TEST_SHARDS: ${{ needs.select.outputs.shards }}
       TEST_FILES: ${{ needs.select.outputs.files }}
-      ACTIVE: true  # BISECT #1341 (temporary)
+      ACTIVE: ${{ matrix.shard <= fromJSON(needs.select.outputs.shards) }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -193,18 +193,8 @@ jobs:
       - name: Run tests
         if: env.ACTIVE == 'true'
         run: |
-          # BISECT #1341 (temporary): each job a part of shard 4's list, then the street test.
-          case "${{ matrix.shard }}" in
-            1) F=test_board_instances.gd,test_building_doctor.gd,test_building_undertaker.gd,test_church_props.gd,test_coach.gd,test_crash_reports.gd,test_face_rig.gd,test_face_speech.gd,test_fire_core.gd,test_funeral.gd,test_game_audio.gd,test_hands_up.gd,test_mop_floor.gd,test_movement.gd,test_overheard.gd,test_perception_lab.gd,test_pixel_art.gd,test_places.gd,test_runner.gd,test_shotgun.gd,test_sleep.gd,test_studio_shoulders.gd,test_test_map.gd,test_town_barks_valley.gd ;;
-            2) F=test_board_instances.gd,test_building_doctor.gd,test_building_undertaker.gd,test_church_props.gd,test_coach.gd,test_crash_reports.gd,test_face_rig.gd,test_face_speech.gd,test_fire_core.gd,test_funeral.gd,test_game_audio.gd,test_hands_up.gd,test_town_barks_valley.gd ;;
-            3) F=test_mop_floor.gd,test_movement.gd,test_overheard.gd,test_perception_lab.gd,test_pixel_art.gd,test_places.gd,test_runner.gd,test_shotgun.gd,test_sleep.gd,test_studio_shoulders.gd,test_test_map.gd,test_town_barks_valley.gd ;;
-            4) F=test_board_instances.gd,test_building_doctor.gd,test_building_undertaker.gd,test_church_props.gd,test_coach.gd,test_crash_reports.gd,test_town_barks_valley.gd ;;
-            5) F=test_face_rig.gd,test_face_speech.gd,test_fire_core.gd,test_funeral.gd,test_game_audio.gd,test_hands_up.gd,test_town_barks_valley.gd ;;
-            6) F=test_mop_floor.gd,test_movement.gd,test_overheard.gd,test_perception_lab.gd,test_pixel_art.gd,test_places.gd,test_town_barks_valley.gd ;;
-            7) F=test_runner.gd,test_shotgun.gd,test_sleep.gd,test_studio_shoulders.gd,test_test_map.gd,test_town_barks_valley.gd ;;
-            8) F=test_town_barks_valley.gd ;;
-          esac
-          ~/godot/godot --headless --fixed-fps 60 -s res://tests/run_tests.gd -- --files=$F
+          ~/godot/godot --headless --fixed-fps 60 -s res://tests/run_tests.gd -- \
+              --shard=${{ matrix.shard }}/${TEST_SHARDS} ${TEST_FILES:+--files=$TEST_FILES}
 
       - name: The feel numbers
         # What tests/test_feel.gd and friends measured, against the ranges in config/feel_ranges.json
