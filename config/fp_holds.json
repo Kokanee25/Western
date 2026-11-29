@@ -1,5 +1,5 @@
 {
- "about": "Harlan's first-person hands (option 2, #914): MetaHuman Sean's hands cut at the wrist with a cuff and sleeve, fitted per gun. HeldHand.hold(key, painted) reads these where his hands are in (assets/people/private/harlan_fp.glb), else each viewmodel keeps its own constant. Fingers: degrees of grasp (the middle joint; HeldHand.GRASP couples the three). Thumbs: [[root x, y, z], bend 1, bend 2]. Places: design inches (the rifle) or metres and degrees under the camera ([at, rot]: the Colt's poses).",
+ "about": "Harlan's first-person hands (option 2, #914): MetaHuman Sean's hands cut at the wrist with a cuff and sleeve, fitted per gun. HeldHand.hold(key, painted) reads these where his hands are in (assets/people/private/harlan_fp.glb), else each viewmodel keeps its own constant. Fingers: degrees of grasp (the middle joint; HeldHand.GRASP couples the three). Thumbs: [[root x, y, z], bend 1, bend 2]. Places: design inches (the rifle) or metres and degrees under the camera ([at, rot]: the Colt's poses). aim_turn is [0, 0] (#1359): turned about the front sight ([6, 5] and [3, 3] from #1036, framing A, which Sean turned down in #1037), the rear notch sat 2.4 degrees off the eye's line and the gun pointed 6.5 degrees from where the shot went; aimed, the notch and blade are on the line.",
  "colt.grip": {
   "middle": 75.0,
   "ring": 59.0,
@@ -115,12 +115,12 @@
   -5.0
  ],
  "colt.aim_turn": [
-  6.0,
-  5.0
+  0.0,
+  0.0
  ],
  "win73.aim_turn": [
-  3.0,
-  3.0
+  0.0,
+  0.0
  ],
  "win73.r_elbow_aim": [
   0.35,

@@ -77,6 +77,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: run the
   file alone first (#1341's was red alone; other files hid it), then `--files=`. Left: #1332.
 - **Caught on a walk** (#1341): a man skips to his route's next point only by a straight way he can walk, else reroutes.
+- **Aimed sights** (#1359): `tests/test_aimed_sights.gd` holds notch, blade and shot on the centre for both hand sets.
 - **Resets and places** (#864): `GameReset` (reload wipes the story; `retry` from the mission's checkpoint);
   `WorldPlaces` (knocked out in the valley you wake at its doctor's).
 
@@ -93,6 +94,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   churns (`tests/test_collapse_steady.gd`'s `_churn`), find the hit that differs (#1357: a slab's whole energy).
 - A `-s` script can't build a structure (autoloads); probe through a test or the bridge. A `-s` tool must
   `load()` GameQuit, not name it.
+- Harlan's private hands' holds (`config/fp_holds.json`) show only in Sean's builds: `HeldHand.metahuman_holds`.
 - Never measure two games at once; compare alternately. The lab's `--deterministic` keeps the workers'
   merges off: crashes in threaded paths need runs without it.
 - After merging main: `godot --headless --import` before the next run (a new class_name breaks every script).
