@@ -344,6 +344,9 @@ static func metahuman() -> bool:
 ## overshoot or float; the grips are the gun lab's `views.gd --fit` for his, the places set by eye.
 const HOLDS_PATH := "res://config/fp_holds.json"
 static var _holds := {}
+## On, `hold` gives the MetaHuman's holds whatever arms are in (tests: CI has no private file, and
+## his holds alone once turned every aimed gun off the line of sight unseen, #1359).
+static var metahuman_holds := false
 
 
 static func holds() -> Dictionary:
@@ -357,7 +360,7 @@ static func holds() -> Dictionary:
 ## `painted` (the viewmodel's own constant). The data takes the painted value's shape: a Vector3 from
 ## [x, y, z], a thumb ([root, bend, bend]) from [[x, y, z], b1, b2], a pose ([at, rot]) from two.
 static func hold(key: String, painted: Variant) -> Variant:
-	if not metahuman() or not holds().has(key):
+	if not (metahuman() or metahuman_holds) or not holds().has(key):
 		return painted
 	return _shaped(holds()[key], painted)
 
