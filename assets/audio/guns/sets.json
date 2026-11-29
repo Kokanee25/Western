@@ -57,6 +57,37 @@
      ]
     }
    }
+  },
+  "3": {
+   "name": "Freesound's field recordings (CC0): a 12-bore at a range, a rifle in woods, shots heard far off; the Colt kurt's black powder (set 1's)",
+   "guns": {
+    "colt": {
+     "near": [
+      "s1/colt_near_1.wav",
+      "s1/colt_near_2.wav",
+      "s1/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    },
+    "coach_gun": {
+     "near": [
+      "s3/coach_gun_near_1.wav"
+     ],
+     "far": [
+      "s3/coach_gun_far.wav"
+     ]
+    },
+    "winchester": {
+     "near": [
+      "s3/winchester_near_1.wav"
+     ],
+     "far": [
+      "s3/winchester_far.wav"
+     ]
+    }
+   }
   }
  }
 }

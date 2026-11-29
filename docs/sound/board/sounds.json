@@ -1,23 +1,76 @@
 {
  "_doc": "The Sound board's cards (#1350; Sean, 2026-11-28: a board for the sound effects, like the character and mission boards). A card is one sound in the game; each `where` a place it is heard from (a sound-lab scenario's suffix); each take a render of the whole game's sound (experiments/sound_lab/run.py, the directory under build/ named by `runs`). `pick` is what Sean chooses between. Built by build_sounds.py into the page's JSON and clips; more sounds get cards here later (impacts, steps, the actions, the room, the band, the train, the dynamite).",
  "takes": [
-  {"key": "0", "label": "Now (synthesised)", "runs": "build/sound_lab/guns/set0"},
-  {"key": "1", "label": "Set 1: kurt's", "runs": "build/sound_lab/guns/set1", "about": "close and dry; a black-powder revolver; the roll still synthesised"},
-  {"key": "2", "label": "Set 2: Tabasco's", "runs": "build/sound_lab/guns/set2", "about": "outdoors, with each gun's own echo as the roll"}
+  {
+   "key": "0",
+   "label": "Now (synthesised)",
+   "runs": "build/sound_lab/guns/set0"
+  },
+  {
+   "key": "1",
+   "label": "Set 1: kurt's",
+   "runs": "build/sound_lab/guns/set1",
+   "about": "close and dry; a black-powder revolver; the roll still synthesised"
+  },
+  {
+   "key": "2",
+   "label": "Set 2: Tabasco's",
+   "runs": "build/sound_lab/guns/set2",
+   "about": "outdoors, with each gun's own echo as the roll"
+  },
+  {
+   "key": "3",
+   "label": "Set 3: Freesound's",
+   "runs": "build/sound_lab/guns/set3",
+   "about": "field recordings: a 12-bore at a range, a rifle in woods, shots heard far off; the Colt kurt's"
+  }
  ],
  "where": [
-  {"key": "street_2", "label": "2 m, in the street"},
-  {"key": "street_30", "label": "30 m, down the street"},
-  {"key": "street_150", "label": "150 m, out of town"},
-  {"key": "saloon_2", "label": "2 m, inside the saloon"},
-  {"key": "saloon_wall7", "label": "7 m, through the saloon's wall"}
+  {
+   "key": "street_2",
+   "label": "2 m, in the street"
+  },
+  {
+   "key": "street_30",
+   "label": "30 m, down the street"
+  },
+  {
+   "key": "street_150",
+   "label": "150 m, out of town"
+  },
+  {
+   "key": "saloon_2",
+   "label": "2 m, inside the saloon"
+  },
+  {
+   "key": "saloon_wall7",
+   "label": "7 m, through the saloon's wall"
+  }
  ],
  "cards": [
-  {"id": "gun.colt", "group": "Guns", "title": "The Colt", "scenario": "revolver", "gun": "colt",
-   "about": "The single-action .45, black powder: a boom and a shove more than a crack (DESIGN.md §7). Also every outlaw's shot."},
-  {"id": "gun.coach_gun", "group": "Guns", "title": "The coach gun", "scenario": "shotgun", "gun": "coach_gun",
-   "about": "The 12-bore double: the biggest report in town, heard furthest."},
-  {"id": "gun.winchester", "group": "Guns", "title": "The Winchester", "scenario": "rifle", "gun": "winchester",
-   "about": "The lever rifle, black powder: between the two."}
+  {
+   "id": "gun.colt",
+   "group": "Guns",
+   "title": "The Colt",
+   "scenario": "revolver",
+   "gun": "colt",
+   "about": "The single-action .45, black powder: a boom and a shove more than a crack (DESIGN.md \u00a77). Also every outlaw's shot."
+  },
+  {
+   "id": "gun.coach_gun",
+   "group": "Guns",
+   "title": "The coach gun",
+   "scenario": "shotgun",
+   "gun": "coach_gun",
+   "about": "The 12-bore double: the biggest report in town, heard furthest."
+  },
+  {
+   "id": "gun.winchester",
+   "group": "Guns",
+   "title": "The Winchester",
+   "scenario": "rifle",
+   "gun": "winchester",
+   "about": "The lever rifle, black powder: between the two."
+  }
  ]
 }

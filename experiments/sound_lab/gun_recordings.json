@@ -1,5 +1,5 @@
 {
- "_doc": "The guns' recorded takes (#1350): CC0 recordings from OpenGameArt fetched by the sounds workflow (tools/sounds/fetch_oga.py), cut by experiments/train_lab/recordings.py --manifest=experiments/sound_lab/gun_recordings.json into assets/audio/guns/<set>/<gun>_<layer>_<n>.wav, each levelled to its synthesised sound's loudness (build/gun_rec/synth, tools/synth_dump.gd). The sets are assets/audio/guns/sets.json (GunSounds). Sources go in build/gun_rec/src/ (not in the repo).",
+ "_doc": "The guns' recorded takes (#1350): CC0 recordings from OpenGameArt (tools/sounds/fetch_oga.py) and Freesound (tools/sounds/fetch.py), fetched by the sounds workflow, cut by experiments/train_lab/recordings.py --manifest=experiments/sound_lab/gun_recordings.json into assets/audio/guns/<set>/<gun>_<layer>_<n>.wav, each levelled to its synthesised sound's loudness (build/gun_rec/synth, tools/synth_dump.gd). The sets are assets/audio/guns/sets.json (GunSounds). Sources go in build/gun_rec/src/ (not in the repo).",
  "src_dir": "build/gun_rec/src",
  "out": "assets/audio/guns",
  "report": "build/gun_rec/cuts.json",
@@ -64,6 +64,33 @@
    "licence": "CC0",
    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
    "note": "a Mosin rifle outdoors, 48 kHz, long echoes; fetched by the sounds workflow (#1350)"
+  },
+  "fs773873": {
+   "file": "fs773873.ogg",
+   "title": "shotgun shoot",
+   "author": "MrGungus",
+   "page": "https://freesound.org/s/773873/",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "a 12-bore at a range, close, clean; Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350)"
+  },
+  "fs563015": {
+   "file": "fs563015.ogg",
+   "title": "a loud gunshot in the woods",
+   "author": "florianreichelt",
+   "page": "https://freesound.org/s/563015/",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "a rifle in woods, its echo off the trees; Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350)"
+  },
+  "fs541164": {
+   "file": "fs541164.ogg",
+   "title": "Distant Gunshot",
+   "author": "Resaural",
+   "page": "https://freesound.org/s/541164/",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "a gunshot heard far off one evening, rolling; Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350)"
   }
  },
  "cuts": [
@@ -243,6 +270,60 @@
    "lp": 2200,
    "fade_in": 0.03,
    "tail": 0.9299999999999999,
+   "level_like": "rolling_rifle"
+  },
+  {
+   "id": "s3/colt_far",
+   "src": "fs541164",
+   "kind": "shot",
+   "at": 0.0,
+   "len": 3.2,
+   "hp": 45,
+   "lp": 3000,
+   "tail": 1.6,
+   "level_like": "rolling"
+  },
+  {
+   "id": "s3/coach_gun_near_1",
+   "src": "fs773873",
+   "kind": "shot",
+   "at": 0.005,
+   "len": 1.15,
+   "hp": 45,
+   "tail": 0.45,
+   "level_like": "report_big"
+  },
+  {
+   "id": "s3/coach_gun_far",
+   "src": "fs541164",
+   "kind": "shot",
+   "at": 0.0,
+   "len": 3.2,
+   "hp": 45,
+   "tail": 1.6,
+   "level_like": "rolling_big",
+   "lp": 2400,
+   "pitch": 0.88
+  },
+  {
+   "id": "s3/winchester_near_1",
+   "src": "fs563015",
+   "kind": "shot",
+   "at": 0.62,
+   "len": 2.55,
+   "hp": 45,
+   "tail": 0.9,
+   "level_like": "report_rifle"
+  },
+  {
+   "id": "s3/winchester_far",
+   "src": "fs541164",
+   "kind": "shot",
+   "at": 0.0,
+   "len": 3.2,
+   "hp": 45,
+   "lp": 2200,
+   "tail": 1.6,
    "level_like": "rolling_rifle"
   }
  ]
