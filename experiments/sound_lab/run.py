@@ -11,6 +11,7 @@ nothing drawn but the view's one frame), the heard WAVs measured by measure.py, 
     --jobs=N (3), --seed=N, --picture (draw every frame: slow, the movie kept as ROOT/<s>/movie.avi),
     --old-sound (the game's sounds as before the lab's changes, GameAudio: the "before" from this build)
     --blast-set=N (dynamite from recording set N, BlastSounds; 0 the synthesised blast; #596)
+    --gun-set=N (the guns from recording set N, GunSounds; 0 the synthesised reports; #1350)
     --file=WAV (the recording a music scenario plays: the fiddler, #790)
     --timeout=S (a game's limit in seconds; 900, 2400 drawn: a long tune from the porch needs more)
 """
@@ -104,6 +105,8 @@ def main():
     extra = ["--old-sound"] if _opt("old-sound") else []
     if _opt("blast-set") is not None:
         extra.append(f"--blast-set={_opt('blast-set')}")
+    if _opt("gun-set") is not None:
+        extra.append(f"--gun-set={_opt('gun-set')}")
     if _opt("picture"):
         # A drawn run stalls past 5 s under lavapipe: no stall reports over the film (CrashReports).
         extra.append("--crash-watch=600,0")

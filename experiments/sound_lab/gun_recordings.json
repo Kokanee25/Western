@@ -1,0 +1,249 @@
+{
+ "_doc": "The guns' recorded takes (#1350): CC0 recordings from OpenGameArt fetched by the sounds workflow (tools/sounds/fetch_oga.py), cut by experiments/train_lab/recordings.py --manifest=experiments/sound_lab/gun_recordings.json into assets/audio/guns/<set>/<gun>_<layer>_<n>.wav, each levelled to its synthesised sound's loudness (build/gun_rec/synth, tools/synth_dump.gd). The sets are assets/audio/guns/sets.json (GunSounds). Sources go in build/gun_rec/src/ (not in the repo).",
+ "src_dir": "build/gun_rec/src",
+ "out": "assets/audio/guns",
+ "report": "build/gun_rec/cuts.json",
+ "synth_dir": "build/gun_rec/synth",
+ "sources": {
+  "kurt_black_powder": {
+   "file": "kurt_black_powder.wav",
+   "title": "Gunshots (Black Powder.wav)",
+   "author": "kurt",
+   "page": "https://opengameart.org/content/gunshots",
+   "url": "https://opengameart.org/sites/default/files/Black%20Powder.wav",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "six black-powder shots, 96 kHz, dry; fetched from OpenGameArt by the sounds workflow (#1350)"
+  },
+  "kurt_unknown": {
+   "file": "kurt_unknown.wav",
+   "title": "Gunshots (Unkown.wav)",
+   "author": "kurt",
+   "page": "https://opengameart.org/content/gunshots",
+   "url": "https://opengameart.org/sites/default/files/Unkown.wav",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "four big shots with long tails, 96 kHz; their peaks clip (the fourth least); fetched by the sounds workflow (#1350)"
+  },
+  "tabasco_cz": {
+   "file": "tabasco_cz.wav",
+   "title": "Gunshot Sounds (sounds/cz.wav)",
+   "author": "Tabasco",
+   "page": "https://opengameart.org/content/gunshot-sounds",
+   "url": "https://opengameart.org/sites/default/files/sounds.zip",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "a CZ pistol outdoors, 48 kHz, its echo; fetched by the sounds workflow (#1350)"
+  },
+  "tabasco_shotty": {
+   "file": "tabasco_shotty.wav",
+   "title": "Gunshot Sounds (sounds/shotty.wav)",
+   "author": "Tabasco",
+   "page": "https://opengameart.org/content/gunshot-sounds",
+   "url": "https://opengameart.org/sites/default/files/sounds.zip",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "a shotgun outdoors, 48 kHz, short; fetched by the sounds workflow (#1350)"
+  },
+  "tabasco_sks": {
+   "file": "tabasco_sks.wav",
+   "title": "Gunshot Sounds (sounds/sks.wav)",
+   "author": "Tabasco",
+   "page": "https://opengameart.org/content/gunshot-sounds",
+   "url": "https://opengameart.org/sites/default/files/sounds.zip",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "an SKS rifle outdoors, 48 kHz, long echoes; fetched by the sounds workflow (#1350)"
+  },
+  "tabasco_mosin": {
+   "file": "tabasco_mosin.wav",
+   "title": "Gunshot Sounds (sounds/mosin.wav)",
+   "author": "Tabasco",
+   "page": "https://opengameart.org/content/gunshot-sounds",
+   "url": "https://opengameart.org/sites/default/files/sounds.zip",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "a Mosin rifle outdoors, 48 kHz, long echoes; fetched by the sounds workflow (#1350)"
+  }
+ },
+ "cuts": [
+  {
+   "id": "s1/colt_near_1",
+   "src": "kurt_black_powder",
+   "kind": "shot",
+   "at": 0.835,
+   "len": 0.68,
+   "hp": 45,
+   "tail": 0.30600000000000005,
+   "level_like": "report"
+  },
+  {
+   "id": "s1/colt_near_2",
+   "src": "kurt_black_powder",
+   "kind": "shot",
+   "at": 1.55,
+   "len": 0.68,
+   "hp": 45,
+   "tail": 0.30600000000000005,
+   "level_like": "report"
+  },
+  {
+   "id": "s1/colt_near_3",
+   "src": "kurt_black_powder",
+   "kind": "shot",
+   "at": 2.258,
+   "len": 0.66,
+   "hp": 45,
+   "tail": 0.29700000000000004,
+   "level_like": "report"
+  },
+  {
+   "id": "s1/coach_gun_near_1",
+   "src": "kurt_unknown",
+   "kind": "shot",
+   "at": 4.862,
+   "len": 0.85,
+   "hp": 45,
+   "tail": 0.35,
+   "level_like": "report_big"
+  },
+  {
+   "id": "s1/coach_gun_near_2",
+   "src": "kurt_unknown",
+   "kind": "shot",
+   "at": 2.305,
+   "len": 1.3,
+   "hp": 45,
+   "tail": 0.35,
+   "level_like": "report_big"
+  },
+  {
+   "id": "s1/winchester_near_1",
+   "src": "kurt_black_powder",
+   "kind": "shot",
+   "at": 2.94,
+   "len": 0.55,
+   "hp": 45,
+   "tail": 0.24750000000000003,
+   "level_like": "report_rifle",
+   "pitch": 0.88
+  },
+  {
+   "id": "s1/winchester_near_2",
+   "src": "kurt_black_powder",
+   "kind": "shot",
+   "at": 0.143,
+   "len": 0.66,
+   "hp": 45,
+   "tail": 0.29700000000000004,
+   "level_like": "report_rifle",
+   "pitch": 0.88
+  },
+  {
+   "id": "s2/colt_near_1",
+   "src": "tabasco_cz",
+   "kind": "shot",
+   "at": 0.26,
+   "len": 1.4,
+   "hp": 45,
+   "tail": 0.35,
+   "level_like": "report"
+  },
+  {
+   "id": "s2/colt_near_2",
+   "src": "tabasco_cz",
+   "kind": "shot",
+   "at": 2.796,
+   "len": 1.2,
+   "hp": 45,
+   "tail": 0.35,
+   "level_like": "report"
+  },
+  {
+   "id": "s2/colt_near_3",
+   "src": "tabasco_cz",
+   "kind": "shot",
+   "at": 4.043,
+   "len": 1.4,
+   "hp": 45,
+   "tail": 0.35,
+   "level_like": "report"
+  },
+  {
+   "id": "s2/colt_far",
+   "src": "tabasco_cz",
+   "kind": "shot",
+   "at": 0.36,
+   "len": 2.2,
+   "hp": 45,
+   "lp": 2500,
+   "fade_in": 0.03,
+   "tail": 1.32,
+   "level_like": "rolling"
+  },
+  {
+   "id": "s2/coach_gun_near_1",
+   "src": "tabasco_shotty",
+   "kind": "shot",
+   "at": 0.13,
+   "len": 0.55,
+   "hp": 45,
+   "tail": 0.24750000000000003,
+   "level_like": "report_big"
+  },
+  {
+   "id": "s2/coach_gun_far",
+   "src": "tabasco_mosin",
+   "kind": "shot",
+   "at": 8.95,
+   "len": 2.8,
+   "hp": 45,
+   "lp": 1800,
+   "fade_in": 0.03,
+   "tail": 1.68,
+   "level_like": "rolling_big"
+  },
+  {
+   "id": "s2/winchester_near_1",
+   "src": "tabasco_sks",
+   "kind": "shot",
+   "at": 0.342,
+   "len": 1.9,
+   "hp": 45,
+   "tail": 0.35,
+   "level_like": "report_rifle"
+  },
+  {
+   "id": "s2/winchester_near_2",
+   "src": "tabasco_sks",
+   "kind": "shot",
+   "at": 3.345,
+   "len": 2.5,
+   "hp": 45,
+   "tail": 0.35,
+   "level_like": "report_rifle"
+  },
+  {
+   "id": "s2/winchester_near_3",
+   "src": "tabasco_mosin",
+   "kind": "shot",
+   "at": 5.984,
+   "len": 2.7,
+   "hp": 45,
+   "tail": 0.35,
+   "level_like": "report_rifle"
+  },
+  {
+   "id": "s2/winchester_far",
+   "src": "tabasco_sks",
+   "kind": "shot",
+   "at": 6.1,
+   "len": 1.55,
+   "hp": 45,
+   "lp": 2200,
+   "fade_in": 0.03,
+   "tail": 0.9299999999999999,
+   "level_like": "rolling_rifle"
+  }
+ ]
+}

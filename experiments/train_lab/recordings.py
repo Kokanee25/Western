@@ -8,7 +8,9 @@ Commons, every cut, in recordings.json beside this script; the game's files in a
     python3 -I experiments/train_lab/recordings.py credits       # CREDITS.md lines for the sources
     ... --manifest=PATH   another manifest (the dynamite's: experiments/sound_lab/blast_recordings.json,
                           #596): its "src_dir", "out" and "report" in place of the train's, a source's
-                          "file" in place of its url's name
+                          "file" in place of its url's name; the guns' (#1350):
+                          experiments/sound_lab/gun_recordings.json, with "synth_dir" and a cut's
+                          "level_like" (the synthesised id whose loudness it takes) and "pitch"
 
 Every file is mono 16-bit at 44.1 kHz, as TrainSynth's (src/audio/train_synth.gd) and with its
 rules (tests/test_train_sound.gd): a one-shot starts with LEAD (50 ms) of silence, then its onset;
@@ -70,9 +72,10 @@ def manifest():
 
 def _use_manifest(path):
     """Point the cutter at another manifest: its own sources, output folder and report."""
-    global MANIFEST, SRC, OUT, REPORT
+    global MANIFEST, SRC, OUT, REPORT, SYNTH
     MANIFEST = os.path.abspath(path)
     m = manifest()
+    SYNTH = os.path.join(ROOT, m.get("synth_dir", os.path.relpath(SYNTH, ROOT)))
     SRC = os.path.join(ROOT, m.get("src_dir", os.path.relpath(SRC, ROOT)))
     OUT = os.path.join(ROOT, m.get("out", os.path.relpath(OUT, ROOT)))
     REPORT = os.path.join(ROOT, m.get("report", os.path.relpath(REPORT, ROOT)))
@@ -294,13 +297,15 @@ def cut(only):
             x[lo:hi] = denoise(x[lo:hi], (d["from"][0] - lo / RATE, d["from"][1] - lo / RATE), d.get("amount", 1.5))
         is_loop = c["kind"] == "loop"
         s = loop(x, c) if is_loop else one_shot(x, c)
+        if c.get("pitch") and not is_loop:  # played slower (a heavier gun from a lighter one's take)
+            s = np.interp(np.arange(0.0, len(s) - 1, c["pitch"]), np.arange(len(s)), s)
         s = shape(s, c, is_loop)
         if not is_loop:
             fo = int(RATE * 0.01)
             s[-fo:] *= fade(fo, "out")
         # Its loudness: the synthesised sound's, then the cut's own `db`.
         target = None
-        sp = os.path.join(SYNTH, c["id"] + ".wav")
+        sp = os.path.join(SYNTH, c.get("level_like", c["id"]) + ".wav")
         if os.path.exists(sp):
             target = rms_loud(read_wav(sp))
         gain = (target / max(rms_loud(s), 1e-9) if target else 0.25 / max(rms_loud(s), 1e-9))

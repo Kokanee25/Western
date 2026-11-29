@@ -137,6 +137,18 @@ The dynamite's recordings (#596), Freesound, cut by `experiments/train_lab/recor
 - **dynamite explosion in the mountain** by felixblume, CC0 (https://freesound.org/s/251401/): downloaded by hand by Sean from Freesound's CC0-only search (#599). Cut into `assets/audio/blast/s1/boom`, `s1/sub`, `s1/roll`.
 
 
+The guns' recordings (#1350; `assets/audio/guns/`, `GunSounds`): OpenGameArt.org sounds under **Creative
+Commons 0**, fetched by `tools/sounds/fetch_oga.py` on GitHub (its robots.txt obeyed; only pages offering CC0 or
+CC-BY), cut by `experiments/train_lab/recordings.py --manifest=experiments/sound_lab/gun_recordings.json`
+(trimmed, filtered, levelled to the synthesised reports). CC0 asks for no credit; listed all the same:
+
+- **Gunshots (Black Powder.wav)** by kurt, CC0 (https://opengameart.org/content/gunshots): six black-powder shots, 96 kHz, dry; fetched from OpenGameArt by the sounds workflow (#1350). Cut into `s1/colt_near_1`, `s1/colt_near_2`, `s1/colt_near_3`, `s1/winchester_near_1`, `s1/winchester_near_2`.
+- **Gunshots (Unkown.wav)** by kurt, CC0 (https://opengameart.org/content/gunshots): four big shots with long tails, 96 kHz; their peaks clip (the fourth least); fetched by the sounds workflow (#1350). Cut into `s1/coach_gun_near_1`, `s1/coach_gun_near_2`.
+- **Gunshot Sounds (sounds/cz.wav)** by Tabasco, CC0 (https://opengameart.org/content/gunshot-sounds): a CZ pistol outdoors, 48 kHz, its echo; fetched by the sounds workflow (#1350). Cut into `s2/colt_near_1`, `s2/colt_near_2`, `s2/colt_near_3`, `s2/colt_far`.
+- **Gunshot Sounds (sounds/shotty.wav)** by Tabasco, CC0 (https://opengameart.org/content/gunshot-sounds): a shotgun outdoors, 48 kHz, short; fetched by the sounds workflow (#1350). Cut into `s2/coach_gun_near_1`.
+- **Gunshot Sounds (sounds/sks.wav)** by Tabasco, CC0 (https://opengameart.org/content/gunshot-sounds): an SKS rifle outdoors, 48 kHz, long echoes; fetched by the sounds workflow (#1350). Cut into `s2/winchester_near_1`, `s2/winchester_near_2`, `s2/winchester_far`.
+- **Gunshot Sounds (sounds/mosin.wav)** by Tabasco, CC0 (https://opengameart.org/content/gunshot-sounds): a Mosin rifle outdoors, 48 kHz, long echoes; fetched by the sounds workflow (#1350). Cut into `s2/coach_gun_far`, `s2/winchester_near_3`.
+
 The fiddler's sound experiment (#790, the sound lab; `experiments/sound_lab/fiddle/`); nothing
 of it is in the game yet:
 

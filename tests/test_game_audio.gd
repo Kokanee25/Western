@@ -207,6 +207,63 @@ func test_every_recorded_set_loads() -> void:
 				"set %s has a boom and a roll" % n)
 
 
+## The recorded guns (#1350): with no set in play (the default) every gun is synthesised; with
+## one, each gun's near takes play in turn for its report and its slaps, its far take for the roll,
+## and a gun or layer the set lacks falls back to the synthesised id.
+func test_a_recorded_gun_plays_its_takes_and_falls_back() -> void:
+	GunSounds.use(-1)
+	check_eq(GameAudio.t().gun_set, 0, "the synthesised guns by default, until Sean picks")
+	check_eq(GunSounds.active(), 0, "no recorded set in play")
+	check(GunSounds.take(&"report") == null, "nothing recorded with no set")
+	var a := SynthSounds.get_sound(&"thump").duplicate()
+	var b := SynthSounds.get_sound(&"thump").duplicate()
+	var roll := SynthSounds.get_sound(&"thump").duplicate()
+	GunSounds.inject(98, {&"colt": {&"near": [a, b]}, &"winchester": {&"near": [a], &"far": [roll]}})
+	GunSounds.use(98)
+	ears.global_position = Vector3(0, 1.6, 0)
+	var made: Array[AudioStreamPlayer3D] = []
+	var note := func(n: Node) -> void:
+		if n is AudioStreamPlayer3D:
+			made.append(n)
+	get_tree().node_added.connect(note)
+	GameAudio.gunshot(world, Vector3(10, 1.5, 0))
+	var first := made.duplicate()
+	made.clear()
+	GameAudio.gunshot(world, Vector3(10, 1.5, 0))
+	var second := made.duplicate()
+	made.clear()
+	GameAudio.gunshot(world, Vector3(10, 1.5, 0), true)
+	var coach := made.duplicate()
+	made.clear()
+	GameAudio.gunshot(world, Vector3(10, 1.5, 0), false, &"report_rifle", &"rolling_rifle")
+	var rifle := made.duplicate()
+	get_tree().node_added.disconnect(note)
+	GunSounds.use(-1)
+	var has := func(list: Array, s: AudioStream) -> bool:
+		return list.any(func(p: AudioStreamPlayer3D) -> bool: return p.stream == s)
+	check(has.call(first, a) and not has.call(first, SynthSounds.get_sound(&"report")), "the Colt's first take, not the synthesised report")
+	check(has.call(first, SynthSounds.get_sound(&"rolling")), "no recorded roll for the Colt: the synthesised roll")
+	check(has.call(second, b) and not has.call(second, a), "the next shot the next take")
+	check(has.call(coach, SynthSounds.get_sound(&"report_big")) and has.call(coach, SynthSounds.get_sound(&"rolling_big")),
+			"the set has no coach gun: it stays synthesised")
+	check(has.call(rifle, a) and has.call(rifle, roll), "the Winchester's take and its recorded roll")
+
+
+## The game's recorded gun sets (assets/audio/guns/sets.json, #1350): every file each names loads,
+## and each set has a near take for all three guns.
+func test_every_recorded_gun_set_loads() -> void:
+	var sets := GunSounds.sets()
+	check(sets.size() >= 1, "at least one recorded gun set")
+	for n: String in sets:
+		if not int(n) in [1, 2, 3, 4]:
+			continue
+		for gun: StringName in [&"colt", &"coach_gun", &"winchester"]:
+			check(GunSounds.files(int(n), gun, &"near").size() >= 1, "set %s has the %s's report" % [n, gun])
+			for layer: StringName in [&"near", &"far"]:
+				for f: String in GunSounds.files(int(n), gun, layer):
+					check(GunSounds.stream(GunSounds.DIR + f) != null, "set %s's %s loads" % [n, f])
+
+
 ## Charges fired together (#647's bundles on one plunger) are one volley: each its own crack and
 ## boom, pitched apart so they don't comb into a flange; the sub and the roll once, grown.
 func test_charges_fired_together_are_one_volley() -> void:

@@ -45,12 +45,17 @@ static func gunshot(host: Node, at: Vector3, big := false, near_id := &"", far_i
 	var near := near_id if near_id != &"" else (&"report_big" if big else &"report")
 	var far := far_id if far_id != &"" else (&"rolling_big" if big else &"rolling")
 	var k := t()
-	var heard := play(host, near, at, {"unit_size": k.report_unit_size, "volume_db": k.report_db, "max_db": k.report_db})
-	play(host, far, at, {"unit_size": k.roll_unit_size, "volume_db": k.roll_db, "max_db": k.roll_max_db, "panning": 0.5})
+	# A recorded take of each when a set is in play (GunSounds, #1350), else the synthesised id.
+	var near_rec := GunSounds.take(near)
+	var far_rec := GunSounds.take(far)
+	var heard := play(host, near, at, {"unit_size": k.report_unit_size, "volume_db": k.report_db, "max_db": k.report_db,
+			"stream": near_rec})
+	play(host, far, at, {"unit_size": k.roll_unit_size, "volume_db": k.roll_db, "max_db": k.roll_max_db, "panning": 0.5,
+			"stream": far_rec})
 	if heard and not heard.get_meta(&"inside", false):
 		for s: Dictionary in slaps(host, at):
 			play(host, near, s.at, {"unit_size": k.report_unit_size, "volume_db": k.report_db + k.slap_db,
-					"max_db": k.report_db + k.slap_db, "walls": false})
+					"max_db": k.report_db + k.slap_db, "walls": false, "stream": near_rec})
 
 
 ## A charge of `kg` going off at `at`: the blast (full within a few metres, more for a bigger

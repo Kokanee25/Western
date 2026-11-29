@@ -1,0 +1,62 @@
+{
+ "_doc": "GunSounds' sets (#1350): each gun's recorded takes under assets/audio/guns/, cut by experiments/train_lab/recordings.py from experiments/sound_lab/gun_recordings.json. Layers: near (the report, a take a shot in turn), far (the roll; missing: the synthesised roll). SoundTuning.gun_set picks a set (0: the synthesised guns).",
+ "sets": {
+  "1": {
+   "name": "kurt's (OpenGameArt, CC0): close and dry, a black-powder revolver; the roll synthesised",
+   "guns": {
+    "colt": {
+     "near": [
+      "s1/colt_near_1.wav",
+      "s1/colt_near_2.wav",
+      "s1/colt_near_3.wav"
+     ]
+    },
+    "coach_gun": {
+     "near": [
+      "s1/coach_gun_near_1.wav",
+      "s1/coach_gun_near_2.wav"
+     ]
+    },
+    "winchester": {
+     "near": [
+      "s1/winchester_near_1.wav",
+      "s1/winchester_near_2.wav"
+     ]
+    }
+   }
+  },
+  "2": {
+   "name": "Tabasco's (OpenGameArt, CC0): outdoors, their own echo for the roll",
+   "guns": {
+    "colt": {
+     "near": [
+      "s2/colt_near_1.wav",
+      "s2/colt_near_2.wav",
+      "s2/colt_near_3.wav"
+     ],
+     "far": [
+      "s2/colt_far.wav"
+     ]
+    },
+    "coach_gun": {
+     "near": [
+      "s2/coach_gun_near_1.wav"
+     ],
+     "far": [
+      "s2/coach_gun_far.wav"
+     ]
+    },
+    "winchester": {
+     "near": [
+      "s2/winchester_near_1.wav",
+      "s2/winchester_near_2.wav",
+      "s2/winchester_near_3.wav"
+     ],
+     "far": [
+      "s2/winchester_far.wav"
+     ]
+    }
+   }
+  }
+ }
+}
