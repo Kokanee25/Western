@@ -286,8 +286,7 @@ line and an object (rule 3).
   the bedside, where every player passes. If Harlan left him, the freighter: "A sorrel, he kept
   saying. A sorrel, and 'friend'."
 - Again, night one: the sorrel at the saloon's rail as Harlan goes in, then the stranger's built
-  "Don't move, friend." A player who listened joins them himself; nobody tells him. His gun line, later,
-  "Best put that by, Deputy. These gentlemen might take it wrong." (re-made 2026-11-18) is the same coward's manners. Tonight he can do nothing about
+  "Don't move, friend." A player who listened joins them himself; nobody tells him. His gun lines, later, are cut (Sean, 2026-11-23, #1362). Tonight he can do nothing about
   it (No Law's point); he has no gun until the sheriff gives him his on day 2 (Sean, 2026-11-17), so there is nothing to go for him with.
 - Again: the sorrel at the Baron's buggy at the funeral, the foreman standing behind the Baron
   while he makes the widow his offer.
