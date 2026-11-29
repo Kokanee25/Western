@@ -50,6 +50,8 @@ button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent);
 .play svg { flex: none; width: 12px; height: 12px; fill: currentColor; }
 .play[disabled] { opacity: 0.45; cursor: default; }
 .nums { font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tk { display: none; font-size: 11px; color: var(--muted); }
+.none { font-size: 12px; color: var(--muted); font-style: italic; padding: 7px 2px; }
 .colplay { align-self: flex-start; border: 0; background: none; color: var(--accent); padding: 0; font-size: 12px; text-decoration: underline; }
 details { font-size: 13px; }
 summary { cursor: pointer; color: var(--muted); }
@@ -65,8 +67,9 @@ textarea { width: 100%; box-sizing: border-box; min-height: 58px; resize: vertic
 .saved { font-size: 12px; color: var(--muted); min-height: 1em; }
 .legend { font-size: 12px; color: var(--muted); font-family: var(--mono); }
 @media (max-width: 560px) {
-  .grid { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .grid { grid-template-columns: repeat(min(var(--n), 2), minmax(0, 1fr)); }
   .grid .corner { display: none; }
+  .tk { display: block; }
   .where { grid-column: 1 / -1; margin-top: 6px; font-weight: 500; }
   .play { padding: 7px 6px; }
 }
@@ -76,8 +79,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 58px; resize: vertic
 <div class="wrap">
   <header>
     <h1>Salt Creek Sound Board</h1>
-    <p class="lede">Every sound in the game on a card, heard where you'd hear it in town. Each row is one place, each column a take: what plays now, and the recordings that could replace it. Pick one per card, or leave a note on what's off (louder, duller, longer).</p>
-    <p class="legend">Under each clip: peak dBFS · loudest LUFS · length s · bass share &lt;100 Hz dB</p>
+    <p class="lede">Every sound in the game on a card, heard where you'd hear it in town. Each column is a take: what plays now, and the recorded sets that could replace it. Each row is a layer of the shot: the report close up (a set plays its takes in turn, shot after shot) and the roll you hear from far off. The game adds the distance, the walls and the room itself. Pick one per card, or leave a note on what's off (louder, duller, longer).</p>
+    <p class="legend">Under each clip: peak dB · loudness dB · length s · bass under 100 Hz %</p>
     <p class="status" id="status">Loading the sounds…</p>
   </header>
   <main id="board" class="wrap" style="padding:0;gap:28px"></main>
@@ -155,16 +158,17 @@ textarea { width: 100%; box-sizing: border-box; min-height: 58px; resize: vertic
       grid.appendChild(el("div", "where", r.label));
       r.cells.forEach(function (x, i) {
         const cell = el("div", "cell");
+        cell.appendChild(el("span", "tk", data.takes[i].label));
+        if (!x.clip) { cell.appendChild(el("span", "none", x.note || "–")); grid.appendChild(cell); return; }
         const b = el("button", "play"); b.type = "button";
         const ico = el("span", "ico"); ico.innerHTML = PLAY; b.appendChild(ico);
-        b.appendChild(el("span", null, x.clip ? "Play" : "Not rendered"));
+        b.appendChild(el("span", null, "Play"));
         b.setAttribute("aria-label", c.title + ", " + r.label + ", " + data.takes[i].label);
-        if (x.clip) { b.dataset.clip = x.clip; b.addEventListener("click", function () { tap(b); }); } else b.disabled = true;
+        b.dataset.clip = x.clip; b.addEventListener("click", function () { tap(b); });
         cols[i].push(b);
         cell.appendChild(b);
         const m = x.m || {};
-        const bass = m.bands_db ? m.bands_db["<100"] : null;
-        cell.appendChild(el("span", "nums", fmt(m.peak_dbfs, 1) + " · " + fmt(m.lufs_max, 1) + " · " + fmt(m.length_s, 2) + " · " + fmt(bass, 0)));
+        cell.appendChild(el("span", "nums", fmt(m.peak_db, 1) + " · " + fmt(m.rms_db, 1) + " · " + fmt(m.length_s, 2) + " · " + fmt(m.bass_pct, 0)));
         grid.appendChild(cell);
       });
     });
@@ -244,7 +248,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 58px; resize: vertic
       const r = await fetch("sounds_board.json", { cache: "no-store" });
       data = await r.json();
     } catch (e) { status.textContent = "The board's sounds didn't load. Reload the page."; return; }
-    status.textContent = data.cards.length + " sounds. Tap a clip to play it, tap again to stop. Headphones help.";
+    status.textContent = data.cards.length + " sounds. Tap a clip to play it, tap again to stop; “Play this column” plays a take's layers one after another. Headphones help.";
     render();
     try {
       const use = window.claude && window.claude.use;
