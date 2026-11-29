@@ -85,6 +85,17 @@ def main():
     synth = os.path.join(ROOT, spec['synth_dir'])
     cards, n = [], 0
     for c in spec['cards']:
+        if c.get('audition'):  # recordings to audition (not in the game): one shot each, liked or not
+            versions = []
+            for i, a in enumerate(json.load(open(os.path.join(ROOT, c['audition'])))):
+                src = os.path.join(os.path.dirname(os.path.join(ROOT, c['audition'])), a['file'])
+                clip = f"clips/{c['id']}.{a['n']:02d}.mp3"
+                mp3(src, out, clip); n += 1
+                versions.append({'key': f"a{a['n']}", 'label': f"{i + 1}. {a['name']}", 'about': a['about'], 'earlier': False,
+                                 'close': [clip], 'far': None, 'places': {}, 'm': numbers(src), 'hash': str(a['id']),
+                                 'sources': [{k: a[k] for k in ('author', 'licence', 'page')} | {'title': a['name']}]})
+            cards.append({k: c[k] for k in ('id', 'group', 'title', 'about')} | {'versions': versions, 'audition': True})
+            continue
         versions = []
         for t in spec['takes']:
             if t['key'] == '0':

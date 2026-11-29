@@ -81,7 +81,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertic
   const audio = new Audio();
   const PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
   const STOP = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h8v8H2z"/></svg>';
-  let data = null, db = null, picks = {}, notes = {}, current = 0, playing = null, queue = [];
+  let data = null, db = null, picks = {}, notes = {}, likes = {}, current = 0, playing = null, queue = [];
   try { current = Number(localStorage.getItem("soundboard.tab")) || 0; } catch (e) { /* none */ }
 
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -110,7 +110,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertic
       const t = el("button", "tab"); t.type = "button"; t.setAttribute("role", "tab");
       t.setAttribute("aria-selected", String(i === current));
       t.appendChild(el("span", null, c.title));
-      if (picks[c.id]) { const d = el("span", "dot"); d.title = "Picked"; t.appendChild(d); }
+      if (picks[c.id] || (c.audition && Object.keys(likes).some(function (k) { return k.indexOf(c.id + ".") === 0; }))) { const d = el("span", "dot"); d.title = "Picked"; t.appendChild(d); }
       t.addEventListener("click", function () { current = i; try { localStorage.setItem("soundboard.tab", String(i)); } catch (e) { /* none */ } stop(); render(); });
       tabs.appendChild(t);
     });
@@ -125,14 +125,17 @@ textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertic
     head.appendChild(el("span", "vabout", v.about));
     box.appendChild(head);
     const plays = el("div", "plays");
-    plays.appendChild(playBtn(v.close.length > 1 ? "Close: all " + v.close.length + " shots" : "Close", v.close, true));
-    for (let k = 0; k < v.close.length; k++) plays.appendChild(playBtn("Shot " + (k + 1), [v.close[k]], false));
+    plays.appendChild(playBtn(v.close.length > 1 ? "Close: all " + v.close.length + " shots" : "Play", v.close, true));
+    if (v.close.length > 1) for (let k = 0; k < v.close.length; k++) plays.appendChild(playBtn("Shot " + (k + 1), [v.close[k]], false));
     box.appendChild(plays);
     const foot = el("div", "vfoot");
-    const use = el("button", "use", p && p.pick === v.key ? "Picked" : "Use this one"); use.type = "button";
-    use.setAttribute("aria-pressed", String(!!p && p.pick === v.key));
+    const lk = c.id + "." + v.key;
+    const liked = !!likes[lk];
+    const use = el("button", "use", c.audition ? (liked ? "Liked" : "I like this") : (p && p.pick === v.key ? "Picked" : "Use this one")); use.type = "button";
+    use.setAttribute("aria-pressed", String(c.audition ? liked : (!!p && p.pick === v.key)));
+    if (c.audition && liked) box.classList.add("chosen");
     if (!db) use.disabled = true;
-    use.addEventListener("click", function () { savePick(c, v); });
+    use.addEventListener("click", function () { if (c.audition) toggleLike(c, v); else savePick(c, v); });
     foot.appendChild(use);
     if (p && p.pick === v.key && p.hash !== v.hash) foot.appendChild(el("span", "stale", "This sound has changed since you picked it"));
     const det = el("details");
@@ -184,6 +187,16 @@ textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertic
     try { await db.doc("picks/" + c.id).set(d); picks[c.id] = d; status.textContent = c.title + ": " + v.label + " picked."; render(); }
     catch (e) { status.textContent = "Couldn't save the pick (" + ((e && e.code) || "error") + "). Try again in a moment."; }
   }
+  async function toggleLike(c, v) {
+    const id = c.id + "." + v.key;
+    try {
+      if (likes[id]) { await db.doc("likes/" + id).delete(); delete likes[id]; }
+      else { const d = { card: c.id, key: v.key, label: v.label, source: (v.sources[0] || {}).page || "", at: new Date().toISOString() };
+             await db.doc("likes/" + id).set(d); likes[id] = d; }
+      status.textContent = Object.keys(likes).length + " liked so far.";
+      render();
+    } catch (e) { status.textContent = "Couldn't save that (" + ((e && e.code) || "error") + "). Try again in a moment."; }
+  }
   async function saveNote(c, text, saved) {
     try {
       if (text.trim()) { const d = { note: text, at: new Date().toISOString(), title: c.title }; await db.doc("notes/" + c.id).set(d); notes[c.id] = d; }
@@ -204,6 +217,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertic
     if (db) {
       try { (await db.collection("picks").get()).docs.forEach(function (x) { picks[x.id] = x.data(); }); } catch (e) { /* empty */ }
       try { (await db.collection("notes").get()).docs.forEach(function (x) { notes[x.id] = x.data(); }); } catch (e) { /* empty */ }
+      try { (await db.collection("likes").get()).docs.forEach(function (x) { likes[x.id] = x.data(); }); } catch (e) { /* empty */ }
     }
     render();
   }

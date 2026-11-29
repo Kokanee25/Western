@@ -145,6 +145,13 @@
  ],
  "cards": [
   {
+   "id": "audition.handguns",
+   "group": "Guns",
+   "title": "Revolvers & pistols",
+   "about": "Real revolver and pistol shots from Freesound (CC0), the first clean shot of each, levelled alike. Mark every one you like: the Colt gets built from the ones you pick.",
+   "audition": "build/audition/list.json"
+  },
+  {
    "id": "gun.colt",
    "group": "Guns",
    "title": "The Colt",
