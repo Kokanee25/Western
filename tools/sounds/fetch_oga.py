@@ -49,14 +49,21 @@ def get(url: str, timeout=60) -> bytes:
 
 
 def licences(page: str) -> list:
-    """The licence names on an art page (Drupal's field-art-licenses block)."""
-    i = page.find("field-name-field-art-licenses")
-    block = page[i:i + 4000] if i >= 0 else page
-    names = re.findall(r'class="license-name"[^>]*>([^<]+)<', block)
-    if not names:  # older markup: the licence links themselves
-        names = re.findall(r'href="[^"]*creativecommons\.org/(publicdomain/zero|licenses/by)/([0-9.]+)?', block)
-        names = ["CC0" if a.startswith("publicdomain") else f"CC-BY {b}" for a, b in names]
-    return [html.unescape(n).strip() for n in names]
+    """The licence names on an art page: its licences field (Drupal's field-art-licenses) read for
+    the names OGA uses (CC0, CC-BY 3.0, CC-BY-SA 4.0, OGA-BY 3.0, GPL 2.0, ...) and for Creative
+    Commons links; with no such field, the Creative Commons links anywhere on the page."""
+    i = page.find("field-art-licenses")
+    block = page[i:i + 6000] if i >= 0 else ""
+    names = [re.sub(r"\s+", " ", n).strip() for n in
+             re.findall(r"\b(CC0|CC-BY(?:-SA)?(?: [0-9.]+)?|OGA-BY(?: [0-9.]+)?|L?GPL(?: [0-9.]+)?)\b", block)]
+    for a, b in re.findall(r'creativecommons\.org/(publicdomain/zero|licenses/by(?:-sa)?)/([0-9.]+)?', block or page):
+        names.append("CC0" if a.startswith("publicdomain") else
+                     ("CC-BY-SA" if a.endswith("sa") else "CC-BY") + (f" {b}" if b else ""))
+    seen = []
+    for n in names:
+        if n not in seen:
+            seen.append(n)
+    return seen
 
 
 def usable(lics: list) -> str:
@@ -95,7 +102,7 @@ def main() -> int:
         return 0
     allowed = lambda u: robots.can_fetch(UA, u)
     pool, seen, total, n = [], set(), 0, 0
-    debug_art = False
+    debug_art = 0
     for q in queries:
         # Art type 13 is "Sound Effect" on OGA's advanced search.
         url = f"{SITE}/art-search-advanced?" + urllib.parse.urlencode(
@@ -119,7 +126,7 @@ def main() -> int:
                 links.append(slug)
         print(f"'{q}': {len(links)} pages found")
         for slug in links[:per_query]:
-            if slug in seen:
+            if slug in seen or slug in ("/content/faq", "/content/blog"):
                 continue
             seen.add(slug)
             art_url = SITE + slug
@@ -131,10 +138,10 @@ def main() -> int:
             except Exception as e:
                 print(f"  page failed: {slug}: {e}")
                 continue
-            if not debug_art:
-                (out / "oga_debug" / "art.html").write_text(art)
-                debug_art = True
             lics = licences(art)
+            if not lics and debug_art < 3:  # keep a few unread pages to fix the reader by
+                (out / "oga_debug" / f"art_{slug.rsplit('/', 1)[1]}.html").write_text(art)
+                debug_art += 1
             lic = usable(lics)
             t = re.search(r"<title>(.*?)\s*\|\s*OpenGameArt", art, re.S)
             title = html.unescape(t.group(1)).strip() if t else slug

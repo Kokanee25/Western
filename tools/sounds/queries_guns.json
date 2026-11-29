@@ -92,15 +92,21 @@
  },
  "opengameart": {
   "_doc": "tools/sounds/fetch_oga.py's searches (Sound Effect pages, CC0/CC-BY only); pages_per_query: the most-viewed few of each.",
-  "pages_per_query": 8,
+  "pages_per_query": 14,
   "queries": [
    "gunshot",
+   "gunshots",
+   "gun shot",
    "revolver",
    "pistol",
    "shotgun",
    "rifle",
+   "musket",
+   "firearm",
+   "weapon sounds",
    "gun",
    "western",
+   "cowboy",
    "gun reload",
    "gun cock"
   ]
