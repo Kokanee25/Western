@@ -2390,6 +2390,328 @@
      }
     }
    ]
+  },
+  "c20/colt": {
+   "about": "The .357 as it is, with a little weight under it, with the hammer falling just before and the cylinder rattling with the shot",
+   "layers": [
+    {
+     "name": "hammer",
+     "src": "fs402790",
+     "at": 0.928,
+     "len": 0.03,
+     "hp": 800,
+     "db": -6,
+     "tail": 0.015
+    },
+    {
+     "name": "shot",
+     "src": "fs683175",
+     "at": 0.0,
+     "len": 2.2,
+     "hp": 40,
+     "tail": 0.6,
+     "delay": 0.015
+    },
+    {
+     "name": "punch",
+     "src": "kick",
+     "f0": 150,
+     "f1": 50,
+     "sweep": 0.025,
+     "decay": 0.08,
+     "len": 0.3,
+     "db": -8,
+     "delay": 0.015
+    },
+    {
+     "name": "rattle",
+     "src": "fs795313",
+     "at": 0.875,
+     "len": 0.22,
+     "hp": 1200,
+     "db": -12,
+     "decay": 0.08,
+     "delay": 0.03,
+     "tail": 0.08
+    }
+   ],
+   "drive": 1.0,
+   "rms_db": -18.0,
+   "limit_db": 10.0,
+   "takes": [
+    {},
+    {
+     "pitch": 0.97,
+     "swap": {
+      "hammer": {
+       "src": "fs111676",
+       "at": 0.347
+      }
+     }
+    },
+    {
+     "pitch": 1.03,
+     "swap": {
+      "hammer": {
+       "src": "fs402790",
+       "at": 0.874
+      }
+     }
+    }
+   ]
+  },
+  "c21/colt": {
+   "about": "The .357 with the .38 revolver's crack on top, with the hammer falling just before and the cylinder rattling with the shot",
+   "layers": [
+    {
+     "name": "hammer",
+     "src": "fs402790",
+     "at": 0.928,
+     "len": 0.03,
+     "hp": 800,
+     "db": -6,
+     "tail": 0.015
+    },
+    {
+     "name": "shot",
+     "src": "fs683175",
+     "at": 0.0,
+     "len": 2.2,
+     "hp": 40,
+     "tail": 0.6,
+     "delay": 0.015
+    },
+    {
+     "name": "crack",
+     "src": "fs346906",
+     "at": 0.0,
+     "len": 0.06,
+     "hp": 1500,
+     "db": -4,
+     "tail": 0.03,
+     "delay": 0.015
+    },
+    {
+     "name": "punch",
+     "src": "kick",
+     "f0": 150,
+     "f1": 50,
+     "sweep": 0.025,
+     "decay": 0.08,
+     "len": 0.3,
+     "db": -8,
+     "delay": 0.015
+    },
+    {
+     "name": "rattle",
+     "src": "fs795313",
+     "at": 0.875,
+     "len": 0.22,
+     "hp": 1200,
+     "db": -12,
+     "decay": 0.08,
+     "delay": 0.03,
+     "tail": 0.08
+    }
+   ],
+   "drive": 1.0,
+   "rms_db": -18.0,
+   "limit_db": 10.0,
+   "takes": [
+    {},
+    {
+     "pitch": 0.97,
+     "swap": {
+      "hammer": {
+       "src": "fs111676",
+       "at": 0.347
+      }
+     }
+    },
+    {
+     "pitch": 1.03,
+     "swap": {
+      "hammer": {
+       "src": "fs402790",
+       "at": 0.874
+      }
+     }
+    }
+   ]
+  },
+  "c22/colt": {
+   "about": "A blend: the 1911's and the Glock's cracks, the .357's body and tail, with the hammer falling just before and the cylinder rattling with the shot",
+   "layers": [
+    {
+     "name": "hammer",
+     "src": "fs402790",
+     "at": 0.928,
+     "len": 0.03,
+     "hp": 800,
+     "db": -6,
+     "tail": 0.015
+    },
+    {
+     "name": "crack",
+     "src": "fs112073",
+     "at": 0.0,
+     "len": 0.05,
+     "hp": 1500,
+     "db": -3,
+     "tail": 0.03,
+     "delay": 0.015
+    },
+    {
+     "name": "crack2",
+     "src": "fs828786",
+     "at": 0.0,
+     "len": 0.05,
+     "hp": 2000,
+     "db": -6,
+     "tail": 0.03,
+     "delay": 0.015
+    },
+    {
+     "name": "shot",
+     "src": "fs683175",
+     "at": 0.0,
+     "len": 2.2,
+     "hp": 40,
+     "tail": 0.6,
+     "db": -2,
+     "delay": 0.015
+    },
+    {
+     "name": "punch",
+     "src": "kick",
+     "f0": 150,
+     "f1": 50,
+     "sweep": 0.025,
+     "decay": 0.08,
+     "len": 0.3,
+     "db": -6,
+     "delay": 0.015
+    },
+    {
+     "name": "rattle",
+     "src": "fs795313",
+     "at": 0.875,
+     "len": 0.22,
+     "hp": 1200,
+     "db": -12,
+     "decay": 0.08,
+     "delay": 0.03,
+     "tail": 0.08
+    }
+   ],
+   "drive": 1.0,
+   "rms_db": -18.0,
+   "limit_db": 10.0,
+   "takes": [
+    {},
+    {
+     "pitch": 0.97,
+     "swap": {
+      "hammer": {
+       "src": "fs111676",
+       "at": 0.347
+      }
+     }
+    },
+    {
+     "pitch": 1.03,
+     "swap": {
+      "hammer": {
+       "src": "fs402790",
+       "at": 0.874
+      }
+     }
+    }
+   ]
+  },
+  "c23/colt": {
+   "about": "A different real shot each time (.357, .38, 1911), the .357's tail behind each, with the hammer falling just before and the cylinder rattling with the shot",
+   "layers": [
+    {
+     "name": "hammer",
+     "src": "fs402790",
+     "at": 0.928,
+     "len": 0.03,
+     "hp": 800,
+     "db": -6,
+     "tail": 0.015
+    },
+    {
+     "name": "shot",
+     "src": "fs683175",
+     "at": 0.0,
+     "len": 0.35,
+     "hp": 40,
+     "tail": 0.15,
+     "delay": 0.015
+    },
+    {
+     "name": "tail",
+     "src": "fs683175",
+     "at": 0.25,
+     "len": 1.95,
+     "hp": 60,
+     "db": -6,
+     "fade_in": 0.03,
+     "delay": 0.265,
+     "tail": 0.6
+    },
+    {
+     "name": "punch",
+     "src": "kick",
+     "f0": 150,
+     "f1": 50,
+     "sweep": 0.025,
+     "decay": 0.08,
+     "len": 0.3,
+     "db": -8,
+     "delay": 0.015
+    },
+    {
+     "name": "rattle",
+     "src": "fs795313",
+     "at": 0.875,
+     "len": 0.22,
+     "hp": 1200,
+     "db": -12,
+     "decay": 0.08,
+     "delay": 0.03,
+     "tail": 0.08
+    }
+   ],
+   "drive": 1.0,
+   "rms_db": -18.0,
+   "limit_db": 10.0,
+   "takes": [
+    {},
+    {
+     "swap": {
+      "shot": {
+       "src": "fs346906"
+      },
+      "hammer": {
+       "src": "fs111676",
+       "at": 0.347
+      }
+     }
+    },
+    {
+     "swap": {
+      "shot": {
+       "src": "fs112073"
+      },
+      "hammer": {
+       "src": "fs402790",
+       "at": 0.874
+      }
+     }
+    }
+   ]
   }
  }
 }

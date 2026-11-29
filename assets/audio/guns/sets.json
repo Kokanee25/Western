@@ -443,6 +443,66 @@
      ]
     }
    }
+  },
+  "25": {
+   "name": "Colt K1 + mechanism (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c20/colt_near_1.wav",
+      "c20/colt_near_2.wav",
+      "c20/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "26": {
+   "name": "Colt K2 + mechanism (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c21/colt_near_1.wav",
+      "c21/colt_near_2.wav",
+      "c21/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "27": {
+   "name": "Colt K3 + mechanism (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c22/colt_near_1.wav",
+      "c22/colt_near_2.wav",
+      "c22/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "28": {
+   "name": "Colt K4 + mechanism (#1350)",
+   "guns": {
+    "colt": {
+     "near": [
+      "c23/colt_near_1.wav",
+      "c23/colt_near_2.wav",
+      "c23/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
   }
  }
 }

@@ -163,6 +163,42 @@
    "licence": "CC0",
    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
    "note": "one of Sean's likes on the Sound board (2026-11-29); its first shot, cut from Freesound's high-quality preview (OGG) through its API by the sounds workflow (#1350)"
+  },
+  "fs402790": {
+   "file": "fs402790.ogg",
+   "title": "Cocking a revolver",
+   "author": "acidsnowflake",
+   "page": "https://freesound.org/s/402790/",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "a revolver's mechanism (the Colt's mechanical layer); Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350)"
+  },
+  "fs795313": {
+   "file": "fs795313.ogg",
+   "title": "Revolver Cylinder Spin - Remington 1875",
+   "author": "Guy_Personface",
+   "page": "https://freesound.org/s/795313/",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "a revolver's mechanism (the Colt's mechanical layer); Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350)"
+  },
+  "fs111676": {
+   "file": "fs111676.ogg",
+   "title": "revolvercock1.wav",
+   "author": "Dredile",
+   "page": "https://freesound.org/s/111676/",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "a revolver's mechanism (the Colt's mechanical layer); Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350)"
+  },
+  "fs139001": {
+   "file": "fs139001.ogg",
+   "title": "Revolver Chamber Spin (Ratchet Sound)",
+   "author": "jhka",
+   "page": "https://freesound.org/s/139001/",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "note": "a revolver's mechanism (the Colt's mechanical layer); Freesound's high-quality preview (OGG) through its API, fetched by the sounds workflow (#1350)"
   }
  },
  "cuts": [
