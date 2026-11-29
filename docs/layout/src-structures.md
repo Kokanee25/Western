@@ -179,6 +179,11 @@
   over a dug tile (`Ground.rescue` reads its contacts). Godot's JoltBody3D turns Jolt's manifold
   reduction off for any body that reports, and changing it wakes the body (so only awake pieces
   are changed); turned on, its first reports are what it already touched (`reports_from`).
+  **What a hit gives** (#1357): a piece breaks a member it strikes by `Structure.struck_energy`, ½·m_eff·vₙ²
+  at its contacts' centre with that member (m_eff from its inertia, vₙ along the normal; `v`/`w` meta its
+  velocity before the step), not all its ½mv²: a flat landing gives nearly all, a timber's end a quarter, a
+  graze nothing. Sounds, blows to people and breaking up still go by its whole speed.
+  `tests/test_collapse_steady.gd` runs the sawn girder after churns of 0-5,000 bodies and wants the same.
   `-- --rubble-contacts=always|off` the lab's before and none. **No read back**: a mesh's arrays
   come from `MemberMesh.arrays_of` (kept on the meshes `MemberMesh.made` makes, a primitive's made
   again, any other read once and kept) and `MemberMesh.placed` (append_from + deindex without the

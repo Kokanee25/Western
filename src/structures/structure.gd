@@ -2530,6 +2530,7 @@ func _physics_step(delta: float) -> void:
 			if v.length_squared() > RUNAWAY_SPEED * RUNAWAY_SPEED:
 				v = _runaway(rb, v, lost)
 			rb.set_meta(&"v", v)
+			rb.set_meta(&"w", rb.angular_velocity)
 			if gated and not rb.freeze and not rb.has_meta(&"dent_watch"):  # (Dents.Watch reads its contacts)
 				_report(rb, v.length_squared(), on2, off2, tick)
 			if rb.global_position.y < lost_below:
@@ -2635,7 +2636,8 @@ func _on_rubble_hit(other: Node, rb: RigidBody3D) -> void:
 			person.call_deferred(&"take_blow", other, energy, rb.global_position, v.normalized(), rb.mass * speed)
 	if other is StructureMember and not (other as StructureMember).broken:
 		var hit := other as StructureMember
-		if energy > tuning.impact_toughness * hit.volume():
+		var struck := struck_energy(rb, hit, v, energy)
+		if struck > tuning.impact_toughness * hit.volume():
 			var owner_structure := hit.get_parent() as Structure
 			if owner_structure:
 				owner_structure.break_member.call_deferred(hit, v * 0.3)
@@ -2646,6 +2648,51 @@ func _on_rubble_hit(other: Node, rb: RigidBody3D) -> void:
 	var ids: Array = rb.get_meta(&"members", [])
 	if breaks_up and ids.size() > 1 and speed > tuning.break_up_speed:
 		_break_up.call_deferred(rb)
+
+
+## What a falling piece gives the member it strikes: not all it carries, but what its point of
+## contact brings into the struck face, ½·m_eff·vₙ² (the impulse of a rigid body striking at a
+## point: m_eff = 1/(1/m + (r×n)·I⁻¹(r×n)), r from its centre of mass to the contact, n the contact's
+## normal, vₙ the speed of that point along n; Mirtich & Canny, "Impulse-based simulation of rigid
+## bodies", 1995). A floor's whole bay of boards (#1357: 264 kg, 7 m by 3 m) coming down flat and
+## catching its edge on a post's top or the next bay's board ends strikes them with what its edge
+## brings, ~50 kg's worth at 4 m/s, not all 264 kg's 2,000 J: counted whole, whether it caught them
+## at speed (whatever the solver's order gave) brought down the next bay through the post. A piece
+## glancing past along a face brings nothing into it. `whole` (½·m·v², all it carries) where the
+## engine has no contact with it to read (it can't be more).
+static func struck_energy(rb: RigidBody3D, other: Node, v: Vector3, whole: float) -> float:
+	var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
+	if st == null or rb.mass <= 0.0:
+		return whole
+	var id := other.get_instance_id()
+	var w: Vector3 = rb.get_meta(&"w", rb.angular_velocity)
+	var com := rb.global_position + st.center_of_mass
+	var inv_i := st.inverse_inertia
+	var axes := st.principal_inertia_axes.orthonormalized()
+	# Where it touches the member, all its points together (a flat landing across a joist is one
+	# blow through near its centre of mass, not four corners' worth).
+	var at := Vector3.ZERO
+	var n := Vector3.ZERO
+	var count := 0
+	for i in st.get_contact_count():
+		if st.get_contact_collider_id(i) != id:
+			continue
+		var ni := st.get_contact_local_normal(i)
+		if n.dot(ni) < 0.0:
+			ni = -ni
+		n += ni
+		at += st.get_contact_local_position(i)
+		count += 1
+	if count == 0 or n.length_squared() < 0.01:
+		return whole
+	n = n.normalized()
+	var r := at / count - com
+	var vn := (v + w.cross(r)).dot(n)
+	# (r×n) on its principal axes, through its inverse inertia about them.
+	var rn := axes.transposed() * r.cross(n)
+	var k := 1.0 / rb.mass + rn.x * rn.x * inv_i.x + rn.y * rn.y * inv_i.y + rn.z * rn.z * inv_i.z
+	var best := 0.5 * vn * vn / k
+	return minf(best, whole)
 
 
 ## A fallen piece of several members comes apart into separate members.

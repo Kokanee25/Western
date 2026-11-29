@@ -89,6 +89,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   (#1326); red opens `nightly red`. Trap: a `.gdignore` drops its folder from the pack. Not in the valley: goldens, tour.
 
 ## Traps
+- A collapse that changes with test order follows the physics server's state, not a leftover: run it after
+  churns (`tests/test_collapse_steady.gd`'s `_churn`), find the hit that differs (#1357: a slab's whole energy).
 - A `-s` script can't build a structure (autoloads); probe through a test or the bridge. A `-s` tool must
   `load()` GameQuit, not name it.
 - Never measure two games at once; compare alternately. The lab's `--deterministic` keeps the workers'
