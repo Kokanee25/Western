@@ -75,6 +75,19 @@ def mix_one(m, take):
     drive = m.get("drive", 1.0)
     if drive > 1.0:  # a soft clip: the peaks rounded, the body brought up (density)
         out = np.tanh(out * drive / max(np.abs(out).max(), 1e-9)) / np.tanh(drive)
+    if m.get("limit_db"):  # a fast peak limiter: the spikes held down, the crack's shape kept (no clip)
+        out /= max(np.abs(out).max(), 1e-9)
+        thr = 10 ** (-m["limit_db"] / 20.0)
+        w = max(1, int(RATE * 0.0015))  # look-ahead and hold: 1.5 ms
+        a = np.abs(np.concatenate([out, np.zeros(w)]))
+        held = np.array([a[i:i + w].max() for i in range(0, len(out))]) if len(out) < 4 * RATE else None
+        g = np.minimum(1.0, thr / np.maximum(held, 1e-9))
+        rel = np.exp(-1.0 / (RATE * 0.06))  # 60 ms release
+        sm = np.empty_like(g); cur = 1.0
+        for i, gi in enumerate(g):
+            cur = gi if gi < cur else gi + (cur - gi) * rel
+            sm[i] = cur
+        out = out * sm
     target = 10 ** (m.get("rms_db", -16.0) / 20.0)
     out *= target / max(rec.rms_loud(out), 1e-9)
     pk = np.abs(out).max()

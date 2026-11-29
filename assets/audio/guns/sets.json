@@ -158,6 +158,66 @@
      ]
     }
    }
+  },
+  "6": {
+   "name": "Colt C1 (#1350): Crack: three cracks stacked, a tight body, a short echo off the trees",
+   "guns": {
+    "colt": {
+     "near": [
+      "c1/colt_near_1.wav",
+      "c1/colt_near_2.wav",
+      "c1/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "7": {
+   "name": "Colt C2 (#1350): Crack and thump: the same with a small low thump under it",
+   "guns": {
+    "colt": {
+     "near": [
+      "c2/colt_near_1.wav",
+      "c2/colt_near_2.wav",
+      "c2/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "8": {
+   "name": "Colt C3 (#1350): Crack and roll: the same cracks, then the shot rolling away far off",
+   "guns": {
+    "colt": {
+     "near": [
+      "c3/colt_near_1.wav",
+      "c3/colt_near_2.wav",
+      "c3/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
+  },
+  "9": {
+   "name": "Colt C4 (#1350): Raw black powder: kurt's whole shot, the CZ's snap on top, a short echo",
+   "guns": {
+    "colt": {
+     "near": [
+      "c4/colt_near_1.wav",
+      "c4/colt_near_2.wav",
+      "c4/colt_near_3.wav"
+     ],
+     "far": [
+      "s3/colt_far.wav"
+     ]
+    }
+   }
   }
  }
 }

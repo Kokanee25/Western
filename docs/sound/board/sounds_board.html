@@ -157,12 +157,13 @@ textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertic
     renderTabs();
     panel.textContent = "";
     const c = data.cards[current] || data.cards[0];
+    const has = function (v) { return v.close.length > 0; };
     panel.appendChild(el("p", "about", c.about));
-    c.versions.filter(function (v) { return !v.earlier; }).forEach(function (v) { panel.appendChild(version(c, v)); });
-    const older = c.versions.filter(function (v) { return v.earlier; });
+    c.versions.filter(function (v) { return has(v) && !v.earlier; }).forEach(function (v) { panel.appendChild(version(c, v)); });
+    const older = c.versions.filter(function (v) { return has(v) && v.earlier; });
     if (older.length) {
       const d = el("details", "earlier");
-      d.appendChild(el("summary", null, "Earlier tries: the recordings as they are (" + older.length + ")"));
+      d.appendChild(el("summary", null, "Earlier tries (" + older.length + ")"));
       older.forEach(function (v) { d.appendChild(version(c, v)); });
       panel.appendChild(d);
     }
