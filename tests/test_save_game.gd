@@ -414,5 +414,37 @@ func test_the_valley_saved_and_loaded_matches() -> void:
 	print("    save: %d bytes, capture %.1f ms, write %.1f ms; load %.1f ms %s" % [size, timed.capture_ms, timed.write_ms, load_ms, report.ms])
 
 
+## A town's day saved by main before valley_folk.gd was split (#1365: roster, day book, indoors and
+## save; tests/saves/folk_main_1365.txt, written by that code: eight out, the doctor kept indoors
+## shot in the shin, the barkeep dead, laid out) loads into the split town and saves again the same.
+func test_a_town_day_saved_before_the_split_loads() -> void:
+	ValleyFolk.murder_auto = false
+	await _valley()
+	var old: Dictionary = str_to_var(FileAccess.get_file_as_string("res://tests/saves/folk_main_1365.txt"))
+	check(old.has("folk"), "the old save reads")
+	if not old.has("folk"):
+		return
+	var was: Dictionary = old.folk
+	var clock := valley.get_node(^"DayCycle") as DayCycle
+	clock.day = int(old.day)
+	clock.set_time(float(old.hour))
+	var folk := valley.folk
+	folk.load_dict(was)
+	folk.load_laid(was)
+	await physics_frames(2)
+	for id: StringName in was.here:
+		check(folk.folk_man(id) != null, "%s is out, as saved" % id)
+	check(folk.kept.has(&"doctor") and folk.laid.has(&"barkeep"), "the doctor's kept indoors and the barkeep laid out")
+	var now := folk.save_dict()
+	var keys := now.keys()
+	keys.sort()
+	var old_keys := was.keys()
+	old_keys.sort()
+	check_eq(keys, old_keys, "the save's shape")
+	# (Where his sheet lies is his body's: the people section, not in this file, has it.)
+	_same(was, now, "the town's day", 1e-3, ["frame", "last_frame", "body", "laid"])
+	check_eq(String(now.laid.barkeep.place), String(was.laid.barkeep.place), "laid out where he was")
+
+
 func after_all() -> void:
 	ValleyFolk.murder_auto = _murder_was
