@@ -96,3 +96,15 @@ Story docs that quote the old words (VOICES.md, SETUPS.md) were updated; the mis
 4. "14 comes before 13": Cody's "Ain't no law left..." before the shot (`murder.gloat`'s trigger; No Law's beats 13 and 14 swapped in MISSIONS.md and missions/1_opening.md).
 5. "Call him Kett" (`fight.runs`): the crew yell "Kett!", not "Red!"; Harlan first hears the name there (K3, VOICES.md).
 6. "He wouldn't know Harlan... sat with the bold cowboy" (`cabin.bargain_table`): Kett wasn't in the saloon, so he sells what he knows, who pays, and the line plays whatever Harlan did at the table. Read blind once.
+
+## 8. What Kett's men did at the camp (Sean, 2026-11-30, #1059), written 2026-11-30 (#1376)
+
+Waits on Sean's Script OK on No Justice's page like the rest.
+
+| File | Key | Script line | The game says | The script says |
+|---|---|---|---|---|
+| `config/moments/no_justice_camp.json` | `lines.what.any.0` | no_justice.json `camp.what` | Six men. One says seven. They shot the dogs first. We were four days out, after elk. | Six men. One says seven. They shot the dogs first. Two old men. My wife's grandmother. Two women down at the creek. They killed them and they scalped them. Three of them raped my wife. Then they killed her. They scalped her too. We were four days out, after elk. |
+
+New lines, in the cabin (`config/moments/no_justice_cabin.json`), before `cabin.knife`: `cabin.scalps` (Joe, "Four. Five. ... And hers.", as he takes the scalps off Kett's saddle) and `cabin.not_mine` (Kett, "That ain't... that ain't my rig! That's one of them boys' out there. I never raised no hair in my life, Deputy, I swear to God!").
+
+A thing, not a line (S52): Kett's saddle on a peg inside the cabin door, S. KETT cut in the cantle, the scalps tied at its strings, for the prop lab; Joe takes them down one at a time (an act in the world, no cutscene) and keeps them to bury. Nothing at the camp shows the dead's wounds.
