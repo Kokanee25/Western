@@ -85,9 +85,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   past 80%); valley 53k, town ~155k est. Hotel 18.6 KB a member (held to 20; 15 KB: #1275).
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: run the
   file alone first (#1341's was red alone; other files hid it), then `--files=`. Left: #1332.
-- **ValleyFolk split** (#1365): state and API stay in `valley_folk.gd`; code in `folk_roster`, `folk_day_book`
-  (with the murder's check and the lines), `folk_indoors`, `folk_save`. New code goes in its helper; members via `vf.`.
-- **Aimed sights** (#1359): `tests/test_aimed_sights.gd` holds notch, blade and shot on the centre for both hand sets.
+- **Splits** (state and API stay on the node; new code goes in its helper): `valley_folk.gd` (#1365) into `folk_roster`,
+  `folk_day_book`, `folk_indoors`, `folk_save` (members via `vf.`); `spec_building.gd` (#1379) into `building_openings`,
+  `building_stairs`, `building_furnishing`, `building_use_points` (via `bu.`); framing stays in the builder.
 - **Resets and places** (#864): `GameReset` (reload wipes the story; `retry` from the mission's checkpoint);
   `WorldPlaces` (knocked out in the valley you wake at its doctor's).
 
