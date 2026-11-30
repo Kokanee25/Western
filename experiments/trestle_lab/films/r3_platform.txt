@@ -1,0 +1,5 @@
+# Trestle round 3 (#658): the proper job (as r3_rim), you on the coach's front platform: the rails
+# ending ahead, the cars in front going over one by one, you with them.
+trestle_lab
+train_caption You on the coach's front platform: the proper job, 60 m ahead of the engine at 40 km/h.
+trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=60 kmh=40 run_up=120 board=6 secs=9

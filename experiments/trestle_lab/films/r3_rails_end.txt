@@ -1,0 +1,6 @@
+# Trestle round 3 (#658): the proper job with no train, from the deck 8 m short of the hole: the
+# rails end in the air at the cut, the lengths past it hanging into the hole.
+trestle_lab
+train_caption The proper job, no train: from the deck, the rails end at the hole.
+trestle_cam deck 604
+trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges secs=7

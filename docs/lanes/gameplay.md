@@ -81,6 +81,10 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Resets and places** (#864): `GameReset` (reload wipes the story; `retry` from the mission's checkpoint);
   `WorldPlaces` (knocked out in the valley you wake at its doctor's).
 
+- **The Bridge Is Out, stretch** (#658 round 3; `experiments/trestle_lab/results/2026-11-30_r3/`): rails as iron
+  (`Trestle.bear`, hang on joints, cut only by a charge at the rail), the deck falls clear, couplers hold till a car's
+  down. A proper job goes over 15 of 15; it carries 12-15 m (coupled, it swings off the tender). Slow spell still fails.
+
 ## Open problems
 - **The valley's people tests** (#925): sample a people test's odds by running its scene many times in one
   process, each start shifted a few frames (#1248: a run here is deterministic; CI's shard order isn't).

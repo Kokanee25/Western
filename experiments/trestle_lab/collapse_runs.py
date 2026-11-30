@@ -36,6 +36,14 @@ RUNS = {
     "two_under_40": ("two bents blown as the engine comes on (40 m short) at 40 km/h", {"how": "stick", "posts": "all", "sticks": 4, "bents": 2, "train": "cross", "when": "under", "lead": 40, "kmh": 40}),
     "two_under_40_coach": ("the same, twelve men seated in the coach", {"how": "stick", "posts": "all", "sticks": 4, "bents": 2, "train": "cross", "when": "under", "lead": 40, "kmh": 40, "riders": 12}),
     "three_under_40": ("three bents blown as the engine comes on (60 m short) at 40 km/h", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "train": "cross", "when": "under", "lead": 60, "kmh": 40}),
+    "three_blown": ("three bents blown, no train", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3}),
+    # Round 3 (#658): the range of jobs, poor to proper, with the bundles against the rails too.
+    "one_post_under_40": ("a poor job: one bundle on one post, as the engine comes on (40 m short) at 40 km/h", {"how": "stick", "posts": 1, "sticks": 4, "train": "cross", "when": "under", "lead": 40, "kmh": 40}),
+    "two_rails_under_40": ("two bents and bundles against both rails over them, as the engine comes on (40 m short) at 40 km/h", {"how": "stick", "posts": "all", "sticks": 4, "bents": 2, "rails": "all", "train": "cross", "when": "under", "lead": 40, "kmh": 40}),
+    "three_rails_blown": ("a proper job, no train: three bents and bundles against both rails at the hole's two ends", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "rails": "edges"}),
+    "three_rails_under_40": ("a proper job: three bents and both rails at the hole's ends, as the engine comes on (60 m short) at 40 km/h", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "rails": "edges", "train": "cross", "when": "under", "lead": 60, "kmh": 40}),
+    "three_rails_early": ("the same fired early (120 m short, ~11 s before)", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "rails": "edges", "train": "cross", "when": "under", "lead": 120, "kmh": 40}),
+    "three_rails_late": ("the same fired late (25 m short, ~2 s before)", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "rails": "edges", "train": "cross", "when": "under", "lead": 25, "kmh": 40}),
     "three_under_40_coach": ("the same, twelve men seated in the coach", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "train": "cross", "when": "under", "lead": 60, "kmh": 40, "riders": 12}),
     # Bundles (#647): two bundles of four sticks on the tallest bent's two inner posts (the light
     # charge), fired by the plunger (a tick apart, the game's fire_spread_ticks), as the engine comes
@@ -48,7 +56,8 @@ RUNS = {
 
 # The train going over is chaotic (Jolt's threads, where the charges fall against the frames): these
 # run three times each (name_r2, name_r3 beside name).
-REPEAT = ["one_under_40", "two_under_40", "three_under_40", "three_under_40_coach", "bundles_two_under_40"]
+REPEAT = ["one_under_40", "two_under_40", "three_under_40", "three_under_40_coach", "bundles_two_under_40",
+          "one_post_under_40", "two_rails_under_40", "three_rails_under_40", "three_rails_early", "three_rails_late"]
 for _n in REPEAT:
     for _k in (2, 3):
         RUNS[f"{_n}_r{_k}"] = (RUNS[_n][0] + f" (run {_k})", RUNS[_n][1])
@@ -103,7 +112,65 @@ def table(out):
     print(text)
 
 
+def outcome3(d):
+    """What a run came to (#658): no train / crossed / held (stopped on the bridge) / wedged (the
+    engine down in the hole short of the gorge's floor) / dipped (into the gorge, off the deck's end
+    under 3 m/s) / flew (into the gorge at speed)."""
+    if d["outcome"] != "fell":
+        return d["outcome"]
+    f = d.get("flight") or {}
+    tr = f.get("trace") or []
+    eng = [c for r in tr for c in r["cars"] if c[0] == 0]
+    if not f.get("engine_down"):
+        return "wedged" if eng and min(c[2] for c in eng) < -3 else "held"
+    # its speed along as it went 3 m under the rail
+    under = [c for c in eng if c[2] < -3]
+    return "flew" if under and under[0][4] >= 3.0 else "dipped"
+
+
+def table3(out, names):
+    rows = ["| Run | What | Rails cut / hanging / gave / let go | Train | Engine: off at s, carried (m) | Its speed going over (m/s) | Couplers torn before the first car down | Cars down (of 7) | Carried with it | Worst frame here / Sean's (ms) | Slow spell (s) | Gate |",
+            "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for name in names:
+        p = os.path.join(out, f"{name}.json")
+        if not os.path.exists(p):
+            continue
+        d = json.load(open(p))
+        ev = d.get("rail_events", [])
+        cut = sum(1 for k, v in d["after"]["by_kind"].items() if k == "rail")
+        n = lambda w: sum(1 for e in ev if e["what"] == w)
+        f = d.get("flight") or {}
+        tr = f.get("trace") or []
+        eng = [c for r in tr for c in r["cars"] if c[0] == 0]
+        under = [c for c in eng if c[2] < -3]
+        speed = f"{under[0][4]:.1f}" if under else "-"
+        ed = f.get("engine_down") or {}
+        carried = f"{f.get('left_at_s', '-')}, {ed.get('carried_m', '-')}" if f else "-"
+        down = len(f.get("over_edge_t", {})) if f else "-"
+        fr = d["frames"]
+        rails = f"{n('cut')} / {n('hangs')} / {n('gives')} / {n('joints let go')}"
+        rows.append(f"| {name} | {RUNS[name][0]} | {rails} | {outcome3(d)} | {carried} | {speed} | {f.get('torn_before_first_down', '-') if f else '-'} | {down} | "
+                    f"{d.get('carried', {})} | {fr['worst_ms']} / {fr['sean_worst_ms']} | {fr['slow_spell_s']} | {fr['gate']} |")
+    text = "\n".join(rows) + "\n"
+    with open(os.path.join(out, "table3.md"), "w") as fh:
+        fh.write(text)
+    print(text)
+
+
+ROUND3 = ["bent_blown", "three_blown", "three_rails_blown"] + [f"{n}{k}" for n in
+          ["one_post_under_40", "bundles_two_under_40", "one_under_40", "two_under_40", "two_rails_under_40",
+           "three_under_40", "three_rails_under_40", "three_rails_early", "three_rails_late"] for k in ("", "_r2", "_r3")]
+
+
 def main():
+    if opt("round3"):
+        out = opt("out", "build/trestle/r3")
+        if not opt("table"):
+            os.makedirs(out, exist_ok=True)
+            for n in (opt("only").split(",") if opt("only") else ROUND3):
+                run_one(n, RUNS[n][1], out)
+        table3(out, ROUND3)
+        return
     out = opt("out", "build/trestle/runs")
     if opt("table"):
         table(opt("table"))
