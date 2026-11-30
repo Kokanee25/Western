@@ -4,7 +4,8 @@
   lab's at 44.1 kHz, `HI`). `src/audio/game_audio.gd` — `GameAudio.play(host, id, at, opts)`: a
   sound heard from where it happened (the sound lab, `docs/briefs/sound-lab.md`): started
   distance / 343 m/s late (a physics-time timer), the air's high shelf by distance, the `Room` bus
-  under a roof walled every way, `Muffled` (`RoomMuffled`) with a wall between the ears (the current
+  under a roof walled every way (`RoomSmall` when the four rays make its floor under `small_room_m2`: a cell,
+  an office; `GameAudio.room`, `bus_for`, C6), `Muffled` (`RoomMuffled`) with a wall between the ears (the current
   `AudioListener3D`, else the camera) and it, and outdoors `slaps()`: image sources off the nearest
   fronts. `GameAudio.gunshot` (the report, the roll, the slaps); `GameAudio.blast` (the blast, its roll, the
   slaps, debris landing round it after; `BlastEffects`). Breaking (`Structure`, `StructureMember`,
@@ -16,6 +17,15 @@
   a glance (`glance_<surface>`) through it, one per charge. Dials in `config/sound.tres`
   (`SoundTuning`); the buses are made in code beside Master. `--old-sound` puts the gunshots back as
   before the lab (its "before" from one build). Measured by `experiments/sound_lab/`.
+- `src/audio/men_sounds.gd` — `MenSounds` (combat C6, #1375): what you hear of other men, ticked by
+  `PeopleTick` after the people's tick (Prof `men_sounds`). Their steps each `STEP_M` of ground covered
+  (boards or dirt by `surface()`, louder running); the hammer (drawn, after a shot with a round left, loaded
+  again); `OutlawBrain`'s reload by its `_reload_left` (the gate, each case knocked out as real brass by
+  `ImpactEffects.spent_case`, each round in, the gate shut); a body down (the ragdoll pelvis's fall stopped;
+  prone, a softer drop); spent cases and dropped guns landing (groups `spent_cases`, `dropped_guns`, their
+  first two bounces); glass underfoot (`glass_under`, a `glass_shards` node within `glass_foot_m`; your steps
+  too). Dials in `SoundTuning` "Other men (C6)". Synthesised stand-ins (`case_*`, `body_fall_*`,
+  `gun_drop_*`, `glass_crunch`). Tests `tests/test_men_sounds.gd`.
 - `src/audio/blast_sounds.gd` — `BlastSounds` (#596): dynamite from recordings, sets of layers
   (crack, boom, sub, roll, debris_dirt/wood/glass, groan) in `assets/audio/blast/sets.json`;
   `SoundTuning.blast_set` picks one (0, or a set with no files: the synthesised blast), `-- --blast-set=N`

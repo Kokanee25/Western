@@ -223,12 +223,21 @@ static func play(host: Node, id: StringName, at: Vector3, o := {}) -> AudioStrea
 ## between (RoomMuffled both). A sound made on a surface (a ball striking it) is judged from a hand's
 ## breadth off it along `normal`, or the surface itself would be the wall.
 static func place(p: AudioStreamPlayer3D, holder: Node3D, at: Vector3, ears: Vector3, normal := Vector3.ZERO) -> void:
-	_make_buses()
-	var is_inside := inside(holder, at)
+	var kind := room(holder, at)
 	var blocked := walled(holder, ears, at + normal * 0.25)
-	p.set_meta(&"inside", is_inside)
+	p.set_meta(&"inside", kind != &"")
 	p.set_meta(&"walled", blocked)
-	p.bus = (&"RoomMuffled" if blocked else &"Room") if is_inside else (&"Muffled" if blocked else &"Master")
+	p.bus = bus_for(kind, blocked)
+
+
+## The bus for a sound in a room of `kind` (`room`: "", small, big), with a wall between or not:
+## Room / RoomSmall inside, Muffled with a wall between, RoomMuffled / RoomSmallMuffled both.
+static func bus_for(kind: StringName, blocked: bool) -> StringName:
+	_make_buses()
+	match kind:
+		&"small": return &"RoomSmallMuffled" if blocked else &"RoomSmall"
+		&"big": return &"RoomMuffled" if blocked else &"Room"
+	return &"Muffled" if blocked else &"Master"
 
 
 ## A looping sound that stays (a fire): placed again as it or the ears move (no delay; it goes on).
@@ -299,14 +308,24 @@ static func air_cutoff(d: float) -> float:
 ## Under a roof with walls round: a roof overhead and a wall every way (a porch's roof with the
 ## street open in front isn't a room).
 static func inside(world: Node3D, at: Vector3) -> bool:
+	return room(world, at) != &""
+
+
+## The room a sound at `at` rings in (C6, #1375): "" outdoors (no roof, or a way out within
+## ROOM_REACH), else "small" (a cell, an office, a shack: wall to wall under
+## SoundTuning.small_room_m2 by the same four rays) or "big" (a bar room, a store).
+static func room(world: Node3D, at: Vector3) -> StringName:
 	var space := World.space(world)
 	var from := at + Vector3.UP * 0.1
 	if _ray(space, from, from + Vector3.UP * ROOF_REACH).is_empty():
-		return false
+		return &""
+	var d := []
 	for dir: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
-		if _ray(space, from, from + dir * ROOM_REACH).is_empty():
-			return false
-	return true
+		var hit := _ray(space, from, from + dir * ROOM_REACH)
+		if hit.is_empty():
+			return &""
+		d.append(from.distance_to(hit.position))
+	return &"small" if (float(d[0]) + float(d[1])) * (float(d[2]) + float(d[3])) < t().small_room_m2 else &"big"
 
 
 ## Something solid between the ears and the sound (more than a hand's breadth short of it).
@@ -395,22 +414,23 @@ static func _holder(host: Node) -> Node3D:
 
 
 ## The buses, made once beside Master (which keeps the ears' filter and the speakers' guard):
-## Room (a small timber room: a short, damped reverb), Muffled (through a wall: the highs gone and
-## a little quieter) and RoomMuffled (a room heard through its wall).
+## Room (a big timber room, a bar room: a damped reverb), RoomSmall (a cell or an office: short and
+## close), Muffled (through a wall: the highs gone and a little quieter) and RoomMuffled /
+## RoomSmallMuffled (a room heard through its wall).
 static func _make_buses() -> void:
 	if _buses_made:
 		return
 	_buses_made = true
-	if AudioServer.get_bus_index(&"Room") >= 0:
-		return
-	for name: StringName in [&"Room", &"Muffled", &"RoomMuffled"]:
+	for name: StringName in [&"Room", &"Muffled", &"RoomMuffled", &"RoomSmall", &"RoomSmallMuffled"]:
+		if AudioServer.get_bus_index(name) >= 0:
+			continue
 		var i := AudioServer.bus_count
 		AudioServer.add_bus(i)
 		AudioServer.set_bus_name(i, name)
 		AudioServer.set_bus_send(i, &"Master")
 		if name != &"Muffled":
-			AudioServer.add_bus_effect(i, _room())
-		if name != &"Room":
+			AudioServer.add_bus_effect(i, _room(String(name).begins_with("RoomSmall")))
+		if name != &"Room" and name != &"RoomSmall":
 			var wall := AudioEffectLowPassFilter.new()
 			wall.cutoff_hz = t().wall_cutoff_hz
 			wall.resonance = 0.5
@@ -420,14 +440,15 @@ static func _make_buses() -> void:
 			AudioServer.add_bus_effect(i, quieter)
 
 
-static func _room() -> AudioEffectReverb:
-	var room := AudioEffectReverb.new()
-	room.room_size = t().room_size
-	room.damping = t().room_damping
-	room.spread = 0.7
-	room.hipass = 0.1
-	room.predelay_msec = 12.0
-	room.predelay_feedback = 0.2
-	room.dry = 1.0
-	room.wet = t().room_wet
-	return room
+static func _room(small := false) -> AudioEffectReverb:
+	var k := t()
+	var r := AudioEffectReverb.new()
+	r.room_size = k.small_room_size if small else k.room_size
+	r.damping = k.small_room_damping if small else k.room_damping
+	r.spread = 0.5 if small else 0.7
+	r.hipass = 0.1
+	r.predelay_msec = 4.0 if small else 12.0
+	r.predelay_feedback = 0.1 if small else 0.2
+	r.dry = 1.0
+	r.wet = k.small_room_wet if small else k.room_wet
+	return r
