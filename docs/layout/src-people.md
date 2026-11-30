@@ -92,6 +92,12 @@
   door, emptied in the street, filled at the trough) → PUT_BACK. Trouble: the mop let go, the
   bucket down where he is; calm, he picks them up wherever they are and finishes. TownLife gives
   him both chores (`[mopping, wipe]`).
+- **ValleyFolk's split** (#1365, moves only): `valley_folk.gd` keeps the state, signals, consts, `_ready` and the
+  frame, and one-line calls for what others use; the code is in four helpers it holds (each `vf`, back to it):
+  - `FolkRoster` (`folk_roster.gd`, `roster`): the set and its points, spots, doors, homes, building and bringing men, acts' men, `report`.
+  - `FolkDayBook` (`folk_day_book.gd`, `daybook`): the clock, blocks and legs, `_step`, seeing; the murder's check and the story's beats; the lines.
+  - `FolkIndoors` (`folk_indoors.gd`, `indoors`): doors, knocks and shops, damage, taken in, laid out, the kept.
+  - `FolkSave` (`folk_save.gd`, `saver`): `save_dict`/`load_dict`/`load_laid`, the shape as before (`tests/saves/folk_main_1365.txt`).
 - **`ValleyFolk`** (`src/people/valley_folk.gd`, #756; data `config/valley_folk.json`;
   `tests/test_valley_folk.gd`): the valley's townsfolk (no TownLife there). **The day and the book**
   (townsfolk step 2, #870; `docs/briefs/townsfolk.md` §3): each man has a model, a `home` (a place: a
