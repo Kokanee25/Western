@@ -112,14 +112,12 @@ func _footsteps() -> void:
 	Events.noise.emit(global_position, loud, &"footsteps", self)
 	if GameAudio.enabled():
 		# The sound lab: on boards (any timber underfoot) a hollow knock, on the street's dirt a crunch.
-		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.2, global_position + Vector3.DOWN * 0.4, Layers.STAND)
-		q.exclude = [get_rid()]
-		var under := World.space(self).intersect_ray(q)
-		var boards: bool = not under.is_empty() and (under.collider is StructureMember or under.collider is KitProp)
 		_step_n += 1
-		var id := StringName("step_%s_%d" % ["boards" if boards else "dirt", _step_n % 4])
+		var id := StringName("step_%s_%d" % [MenSounds.surface(self, global_position, [get_rid()]), _step_n % 4])
+		var db := -14.0 if is_crouching else (-4.0 if is_running else -9.0)
 		GameAudio.play(self, id, global_position, {"unit_size": 1.5, "max_db": 0.0, "walls": false, "delay": false,
-				"volume_db": -14.0 if is_crouching else (-4.0 if is_running else -9.0)})
+				"volume_db": db})
+		MenSounds.glass_under(self, global_position, db + 9.0)  # glass underfoot (C6)
 
 
 ## The revolver comes from the scene (Head/Camera3D/Gun); the shotgun, the rifle, the dynamite, a water

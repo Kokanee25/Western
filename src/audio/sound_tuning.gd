@@ -72,3 +72,36 @@ extends Resource
 @export var room_size := 0.6
 @export var room_damping := 0.45
 @export var room_wet := 0.5
+## Two sizes of room (C6, #1375): a room whose floor (by the four rays out from the sound, wall to
+## wall) is under `small_room_m2` square metres rings short and close (a cell, an office, a
+## shack); a bigger one (saloon B's bar room, the store) rings as above. Outdoors: no room, the
+## slaps off the fronts.
+@export var small_room_m2 := 36.0
+@export var small_room_size := 0.25
+@export var small_room_damping := 0.65
+@export var small_room_wet := 0.35
+
+@export_group("Other men (C6)")
+## What you hear of the men round you (MenSounds): their steps within `step_reach` metres, their
+## guns (the hammer, the gate, a round going in, a case and a dropped gun landing) within
+## `gun_reach`, a body going down within `fall_reach`. Levels in dB at the man; `*_unit_size`: full
+## within that many metres.
+@export var step_reach := 30.0
+@export var step_unit_size := 2.0
+@export var step_walk_db := -10.0
+@export var step_run_db := -3.0
+@export var step_limp_db := -12.0
+@export var step_crawl_db := -18.0
+@export var gun_reach := 25.0
+@export var gun_unit_size := 1.2
+@export var cock_db := -4.0
+@export var gate_db := -8.0
+@export var insert_db := -10.0
+@export var case_db := -10.0
+@export var gun_drop_db := -2.0
+@export var fall_reach := 50.0
+@export var fall_unit_size := 4.0
+@export var fall_db := 0.0
+## Glass underfoot: a shard within this of a foot crunches.
+@export var glass_foot_m := 0.45
+@export var glass_db := -8.0

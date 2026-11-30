@@ -321,7 +321,7 @@ func test_payday_night_the_band_on_saloon_b_s_stage() -> void:
 	cam.global_position = hall.to_global(Vector3(8.0, 1.7, -6.0))
 	await physics_frames(30)
 	var street := String((band.players[&"fiddle"].sound as AudioStreamPlayer3D).bus)
-	check(street in ["Muffled", "RoomMuffled"], "from Main Street, through the saloon's walls: muffled (%s)" % street)
+	check(street in ["Muffled", "RoomMuffled", "RoomSmallMuffled"], "from Main Street, through the saloon's walls: muffled (%s)" % street)
 	print("  band buses: below %s, street %s" % [below, street])
 	clock.day = 1
 	ValleyFolk.murder_auto = true
