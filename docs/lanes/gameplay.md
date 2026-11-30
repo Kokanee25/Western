@@ -36,9 +36,10 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `nolaw.earl_died`). Open: the room's sounds are synth stand-ins (#807); react.fight*, body_child, kett.meal
   untriggered; nobody carries the body. A spot's `hall` is its building for the barks (#1240).
 - **Things to listen to** (#1293; LAYOUT "src/people" Overheard; `test_overheard`; `experiments/overheard/`): exchanges of
-  the town's script (`heard.*`; 20 `story` ones wait on Sean's OK on the People board), heard by distance and walls.
-  Open: by day the street's men seldom stand within 8 m, so its exchanges rarely play; no Sunday at the church; the
-  drunk, the editor and Caleb have exchanges but no day; unjudged on screen.
+  the town's script (`heard.*`; 20 `story` ones wait on Sean's OK), heard by distance and walls, one begun not again that
+  day. By day (#1325) the company gather (store mornings, livery 13-15, hotel porch from 3, saloon walk at 5): four hours
+  hear store 9, livery 5, hotel 6, walking 2 (README). Near the script's cap: more lines after the slice (Sean, #1338 C).
+  Open: no Sunday at the church; the editor and Caleb have exchanges but no day; unjudged on screen.
 - **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
   `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
   chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
