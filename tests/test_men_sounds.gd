@@ -81,21 +81,26 @@ func _steps(surface: String) -> Array:
 	return range(4).map(func(i: int) -> StringName: return StringName("step_%s_%d" % [surface, i]))
 
 
-## Walks him north `frames` ticks at `speed`, keeping every step heard (they free when done).
-func _walk(man: HumanBody, speed: float, frames: int, ids: Array) -> Array[AudioStreamPlayer3D]:
-	var got: Array[AudioStreamPlayer3D] = []
+## Walks him north `frames` ticks at `speed`, keeping what each step heard was as it started (its
+## place, bus and level: a step's player frees itself when done).
+func _walk(man: HumanBody, speed: float, frames: int, ids: Array) -> Array[Dictionary]:
+	var got: Array[Dictionary] = []
+	var seen := {}
 	for i in frames:
 		man.walk_to(Vector3(0, 0, -30), speed, 1.0 / Engine.physics_ticks_per_second)
 		await physics_frames(1)
 		for p in _heard(ids):
-			if not p in got:
-				got.append(p)
+			if not seen.has(p.get_instance_id()):
+				seen[p.get_instance_id()] = true
+				got.append({"at": p.global_position, "bus": p.bus, "db": p.volume_db, "man": man.global_position})
 	return got
 
 
-func _check_at(p: AudioStreamPlayer3D, where: Vector3, within: float, what: String, walled: bool) -> void:
-	check(p.global_position.distance_to(where) < within, "%s at its place (%s, %s)" % [what, p.global_position.snappedf(0.01), where.snappedf(0.01)])
-	check_eq(p.bus, &"Muffled" if walled else &"Master", "%s %s" % [what, "muffled through the wall" if walled else "heard in the open"])
+func _check_at(p: Variant, where: Vector3, within: float, what: String, walled: bool) -> void:
+	var at: Vector3 = p.at if p is Dictionary else (p as AudioStreamPlayer3D).global_position
+	var bus: StringName = p.bus if p is Dictionary else (p as AudioStreamPlayer3D).bus
+	check(at.distance_to(where) < within, "%s at its place (%s, %s)" % [what, at.snappedf(0.01), where.snappedf(0.01)])
+	check_eq(bus, &"Muffled" if walled else &"Master", "%s %s" % [what, "muffled through the wall" if walled else "heard in the open"])
 
 
 func _steps_case(walled: bool) -> void:
@@ -106,11 +111,10 @@ func _steps_case(walled: bool) -> void:
 	check(walks.size() >= 2, "his steps on the dirt are heard walking (%d)" % walks.size())
 	if walks.is_empty():
 		return
-	var p := walks.back() as AudioStreamPlayer3D
-	_check_at(p, man.global_position, 1.2, "his step", walled)
+	var p: Dictionary = walks.back()
+	_check_at(p, p.man, 1.2, "his step", walled)
 	var runs := await _walk(man, 4.0, 60, _steps("dirt"))
-	runs = runs.filter(func(r: AudioStreamPlayer3D) -> bool: return not r in walks)
-	check(not runs.is_empty() and runs.back().volume_db > p.volume_db, "louder running than walking")
+	check(not runs.is_empty() and float(runs.back().db) > float(p.db), "louder running than walking")
 
 
 func test_his_steps_on_the_dirt() -> void:
@@ -205,21 +209,23 @@ func _fall_case(walled: bool) -> void:
 	var man := _man(false)
 	await physics_frames(3)
 	man.go_limp()
-	var fell: Array[AudioStreamPlayer3D] = []
-	var gun: Array[AudioStreamPlayer3D] = []
+	var fell := {}
+	var gun := {}
 	man.drop_gun()
 	for i in int(2.0 * Engine.physics_ticks_per_second):
 		await physics_frames(1)
-		if fell.is_empty():
-			fell = _heard([&"body_fall_dirt"])
-		if gun.is_empty():
-			gun = _heard([&"gun_drop_dirt"])
-	check_eq(fell.size(), 1, "his body heard going down on the dirt")
-	if fell.size() == 1:
-		_check_at(fell[0], (man.parts[&"pelvis"] as Node3D).global_position, 0.8, "his body", walled)
+		for p in _heard([&"body_fall_dirt"]):
+			if fell.is_empty():
+				fell = {"at": p.global_position, "bus": p.bus, "where": (man.parts[&"pelvis"] as Node3D).global_position}
+		for p in _heard([&"gun_drop_dirt"]):
+			if gun.is_empty() and man.dropped_gun != null:
+				gun = {"at": p.global_position, "bus": p.bus, "where": man.dropped_gun.global_position}
+	check(not fell.is_empty(), "his body heard going down on the dirt")
+	if not fell.is_empty():
+		_check_at(fell, fell.where, 0.8, "his body", walled)
 	check(not gun.is_empty(), "his gun heard landing")
-	if not gun.is_empty() and man.dropped_gun != null:
-		_check_at(gun[0], man.dropped_gun.global_position, 0.6, "the gun", walled)
+	if not gun.is_empty():
+		_check_at(gun, gun.where, 0.6, "the gun", walled)
 
 
 func test_a_body_and_a_gun_going_down() -> void:
