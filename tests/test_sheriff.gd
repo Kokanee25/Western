@@ -195,6 +195,7 @@ func test_help_him_well() -> void:
 	check(over, "the doctor takes him (%s)" % m.state)
 	check_eq(m.care, "good", "care good (lost %.3f)" % m.loss_at_doctor)
 	check_eq(StoryState.get_fact("sheriff.care"), "good", "the story knows")
+	check_eq(StoryState.get_fact("sheriff.shook"), false, "never shook your head at him (#1060)")
 	check(m.doctor != null and is_instance_valid(m.doctor), "the doctor's there")
 	var walk_in := m.clock().time_of_day - float(_data().hour)
 	check(walk_in > 0.5 and walk_in < 2.0, "about an hour on the clock, not the morning (#1082: %.2f h)" % walk_in)
@@ -206,7 +207,9 @@ func test_help_him_poorly() -> void:
 	var p := m.player()
 	_put(p, m._sheriff_at() + Vector3(1.0, 0, 0.6))
 	await wait_until(func() -> bool: return m.asked, 60 * 5)
+	m._answer("shake", "clear")  # a shake first ("Go on, then."), then you think better of it
 	await _nod(m, p)
+	check_eq(m.answer, "nod", "the last answer's the nod")
 	# Straight to his horse, the wound not tended.
 	_put(p, m.horse.global_position + Vector3(1.5, 0, 0))
 	await physics_frames(2)
@@ -217,6 +220,8 @@ func test_help_him_poorly() -> void:
 	check(over, "done")
 	check_eq(m.care, "poor", "care poor (lost %.3f)" % m.loss_at_doctor)
 	check_eq(StoryState.get_fact("sheriff.care"), "poor", "the story knows")
+	check_eq(StoryState.get_fact("sheriff.answer"), "nod", "sheriff.answer keeps the last")
+	check_eq(StoryState.get_fact("sheriff.shook"), true, "sheriff.shook keeps the shake, whatever came after (#1060)")
 
 
 func test_leave_him() -> void:
@@ -235,6 +240,7 @@ func test_leave_him() -> void:
 	check(over, "done once you've walked off")
 	check_eq(m.care, "left him", "care: left him")
 	check_eq(StoryState.get_fact("sheriff.care"), "left him", "the story knows")
+	check_eq(StoryState.get_fact("sheriff.shook"), true, "you shook your head at him")
 	check(m.phys.alive, "a freighter finds him alive")
 
 

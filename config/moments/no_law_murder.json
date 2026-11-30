@@ -26,7 +26,8 @@
     "_aim": "Where his ball goes: an anatomy structure's middle as Earl lies (config/anatomy.json ids), or \"head\". Sean, 2026-11-17 (#1057): Earl's down and bleeding, not shot dead: down through the right collarbone (the subclavian), a wound that kills him in a minute or two by the body's own clock, so he's alive when the barkeep sends you to Doc's and dead before you get him there. The body decides; a second ball only if the first missed him.",
     "aim": "subclavian_r",
     "second_shot_s": 0.7,
-    "gloat_s": 0.9,
+    "gloat_s": 2.6,
+    "after_shot_s": 0.9,
     "leave_s": 1.6
   },
   "stranger": {
@@ -47,14 +48,16 @@
   },
   "seen": {"_doc": "nolaw.seen_from: table (sat at it), yard (within saw_m, the shot in your view's half), heard (within heard_m), away.", "saw_m": 25.0, "heard_m": 400.0},
   "lines": {
-    "stranger_sit": ["Evening. Mind if I sit in a while?"],
+    "stranger_sit": ["Evening. Harlan, isn't it? Sit with me a while, if you've no objection."],
+    "table_drink": ["What'll you take? ... No, put your money up. I asked you."],
+    "table_talk": ["They tell me it was you brought the sheriff in. Carried him the best part of four miles. That's a deal of trouble to go to."],
+    "table_talk_left": ["You'll have heard about the sheriff. Shot on the East Road this morning, not four miles from where we sit."],
+    "table_good_man": ["I only met him the once. He seemed a good man. He didn't deserve that."],
     "stranger_warn": ["Don't move, friend. Whatever happens next, you sit still."],
-    "stranger_word": ["You didn't see a thing tonight. Nobody did. Remember that."],
     "accuse": ["Earl, you cheating son of a bitch!"],
     "earl_reply": ["Now, Cody, I never..."],
     "gloat": ["Ain't no law left in this valley to save you now, Earl."],
     "barkeep": ["Jesus, Cody, my chair!"],
-    "barkeep_more": ["Somebody ought to fetch the... hell. Ain't nobody left to fetch."],
-    "stranger_aimed": ["Easy, friend. I ain't the one you want.", "Put it up. You'll only get yourself killed.", "Walk away. That's my advice."]
+    "barkeep_more": ["Somebody ought to fetch the... hell. Ain't nobody left to fetch."]
   }
 }

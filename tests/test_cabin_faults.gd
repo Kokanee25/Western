@@ -179,7 +179,7 @@ func test_joe_round_you_isnt_between_and_silence_lets_him() -> void:
 	check(m._between(Vector2(p.global_position.x, p.global_position.z)), "you're between them now (%s)" % m.result())
 	await physics_frames(60)
 	check_eq(m.answer, "", "not an answer: you didn't step in (%s)" % m.result())
-	check(not _lines_of("joe").has("Then take him. Take him to your law. We will see what it does."), "no 'Then take him'")
+	check(not _lines_of("joe").has("Take him. Go on. See what your badge does."), "no 'Then take him'")
 	# And nothing more from you: he does it.
 	var waited := await wait_until(func() -> bool: return m.answer != "", 60 * 12)
 	check(waited, "he stops waiting (%s)" % m.result())
