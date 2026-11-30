@@ -66,6 +66,8 @@ var _pitch := 15.0
 var _jolted := {}
 ## The most each coupler (by the body in front of it) has folded, degrees (for the lab).
 var max_fold := {}
+## The most pull each coupler (by the body in front of it) took with a car of it in the air, kN (#1372).
+var max_air_pull := {}
 ## Off a bridge (kind `fell`, #658): each body's height on the rails at the hand-off, and whether
 ## it's landed (a jolt past `LAND_G` once it's a metre under it). Till the first car is down, and
 ## while either car at a coupler is in the air (under the rails and not yet down), that coupler
@@ -144,6 +146,11 @@ func start(what: Dictionary) -> void:
 	_pitch = 70.0 if fell else 15.0
 	for i in bodies.size():
 		_y0[i] = (bodies[i].body as RigidBody3D).global_position.y
+		if fell:
+			# Off a bridge it strikes what's left of it on the way down (#1372).
+			var rb := bodies[i].body as RigidBody3D
+			rb.contact_monitor = true
+			rb.max_contacts_reported = 8
 	for j in sim.cars.size() - 1:
 		_couple(j, j + 1)
 	if StringName(what.get("kind", "")) == &"fell":
@@ -240,6 +247,10 @@ func tick(delta: float) -> void:
 			events.append({"t": time, "what": "lost", "body": i})
 			continue
 		_plough(rb)
+		if fell:
+			_strikes(i, rb)
+		_v_last[i] = rb.linear_velocity
+		_w_last[i] = rb.angular_velocity
 		var h: Array = _hist.get_or_add(i, [])
 		h.append([time, rb.linear_velocity])
 		while h.size() > 2 and float(h[1][0]) < time - BREAK_WINDOW:
@@ -314,6 +325,19 @@ func _couplers() -> void:
 			var fold := _fold(ra, rbb)
 			max_fold[c.a] = maxf(float(max_fold.get(c.a, 0.0)), fold)
 			if fell and (landed.is_empty() or in_air(int(c.a)) or in_air(int(c.b))):
+				# Trial B (#1372): with `coupler_air_pull` set, a coupler with a car in the air lets go
+				# when the pull on it passes that (its pin shears), and the car flies on free.
+				var pull := _air_pull(int(c.a), int(c.b))
+				max_air_pull[c.a] = maxf(float(max_air_pull.get(c.a, 0.0)), snappedf(pull / 1000.0, 1.0))
+				if tuning.coupler_air_pull <= 0.0 or pull <= tuning.coupler_air_pull * 1000.0:
+					continue
+				gone = true
+				why = "pulled in the air"
+				events.append({"t": time, "what": "coupler pulled", "kn": snappedf(pull / 1000.0, 1.0), "between": [bodies[c.a].car, bodies[c.b].car]})
+				if is_instance_valid(c.joint):
+					(c.joint as Node).queue_free()
+				couplers.remove_at(k)
+				events.append({"t": time, "what": "coupler torn", "why": why, "between": [bodies[c.a].car, bodies[c.b].car]})
 				continue  # going over it holds (till the first car's down, and in the air): they come apart where they land
 			if fold > tuning.jackknife_deg:
 				gone = true
@@ -331,6 +355,95 @@ func _couplers() -> void:
 				(c.joint as Node).queue_free()
 			couplers.remove_at(k)
 			events.append({"t": time, "what": "coupler torn", "why": why, "between": [bodies[c.a].car, bodies[c.b].car]})
+
+
+## The pull on the coupler between bodies a and b, N, by a car of it in the air (#1372): what acts
+## on that car besides its weight, m (a - g), its acceleration over the last `PULL_WINDOW` s. In the
+## air nothing else holds it (a bent it strikes on the way down counts too: that tears a coupler as
+## well). Both in the air, the lesser (the other may be striking something).
+func _air_pull(a: int, b: int) -> float:
+	var out := -1.0
+	for i in [a, b]:
+		if not in_air(i):
+			continue
+		var h: Array = _hist.get(i, [])
+		var rb := body(i)
+		if h.size() < 2 or rb == null:
+			continue
+		var k := h.size() - 1
+		while k > 0 and float(h[h.size() - 1][0]) - float(h[k - 1][0]) <= PULL_WINDOW:
+			k -= 1
+		var span := float(h[h.size() - 1][0]) - float(h[k][0])
+		if span <= 0.0:
+			continue
+		var acc: Vector3 = ((h[h.size() - 1][1] as Vector3) - (h[k][1] as Vector3)) / span
+		var f := rb.mass * (acc - Vector3.DOWN * 9.81).length()
+		out = f if out < 0.0 else minf(out, f)
+	return maxf(out, 0.0)
+
+
+const PULL_WINDOW := 0.05
+
+
+## Off a bridge, a car in the air (or just landing) striking a member of the bridge breaks it as the
+## bridge's own falling timber does (Structure._on_rubble_hit: what its point of contact brings into
+## the blow, `Structure.strike`, past the wood's `impact_toughness` a cubic metre of the member).
+## Without it the far edge of a hole was a wall to the engine (#1372: the stringers lying on the
+## standing cap, 2 m under the deck, stopped a 31 t engine from 14 m/s dead), and nothing it fell
+## on broke. Only the bridge's members (a Trestle's), only off a bridge (kind `fell`).
+## Read every tick while it's in the air (a first touch is often a graze, and a car then grinds
+## into the member with no new contact to report).
+func _strikes(i: int, rb: RigidBody3D) -> void:
+	if not _y0.has(i) or rb.sleeping:
+		return
+	var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
+	if st == null:
+		return
+	for c in st.get_contact_count():
+		var o := st.get_contact_collider_object(c)
+		if o is RigidBody3D and (o as RigidBody3D).freeze:
+			RubbleSleep.let_go(o, " (the train)")  # (held still, it'd hold the train up like the ground)
+	if rb.global_position.y > float(_y0[i]) - 1.0 or (landed.has(i) and time - float(landed[i]) > 0.3):
+		return  # on the deck still, or down and settling
+	var seen := {}
+	for c in st.get_contact_count():
+		var o := st.get_contact_collider_object(c)
+		if o is StructureMember and not seen.has(o) and (o as StructureMember).get_parent() is Trestle:
+			seen[o] = true
+			_strike(i, rb, o as StructureMember)
+
+
+func _strike(i: int, rb: RigidBody3D, hit: StructureMember) -> void:
+	var tr := hit.get_parent() as Trestle
+	if hit.broken:
+		return
+	var v: Vector3 = _v_last.get(i, rb.linear_velocity)
+	if v.length() < tr.tuning.harmless_speed:
+		return
+	var whole := 0.5 * rb.mass * v.length_squared()
+	var energy := Structure.struck_energy(rb, hit, v, whole)
+	var takes := tr.tuning.impact_toughness * hit.volume()
+	if energy > takes:
+		events.append({"t": time, "what": "struck", "car": int(bodies[i].car), "member": String(hit.member_id).get_slice("/", 1) + "/" + String(hit.kind), "kj": snappedf(energy / 1000.0, 1.0)})
+		# It goes through: the member took only what breaks it, the rest goes back to the car (as
+		# BodyImpacts._give_back does for a man thrown through a railing); the solver had stopped it
+		# against the member as if it were the ground.
+		var k := sqrt(maxf(1.0 - takes / maxf(whole, 1.0), 0.0))
+		_through(i, tr, hit, v * k, _w_last.get(i, rb.angular_velocity))
+
+
+## Each body's velocity at the end of the tick before (what it brings into a contact).
+var _v_last := {}
+var _w_last := {}
+
+
+func _through(i: int, tr: Trestle, hit: StructureMember, v: Vector3, w: Vector3) -> void:
+	if is_instance_valid(tr) and is_instance_valid(hit) and not hit.broken:
+		tr.break_member(hit, v * 0.3)
+	var rb := body(i)
+	if rb != null:
+		rb.linear_velocity = v
+		rb.angular_velocity = w
 
 
 ## Off a bridge, under the rails and not yet down (#658).

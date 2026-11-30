@@ -94,6 +94,15 @@ extends Resource
 ## rail with its ties gone hangs from its joints by its own weight (~2.5 kN) easily; a truck's
 ## share of an engine (~76 kN a rail) on a sagging length pulls several times that. PROPOSED.
 @export var joint_pull := 190000.0
+## What a spike holds before it draws out of its tie, N (#1372; Sean on #658: the spikes let go
+## before the rail does, but the ties stay spiked and hang from the rails like a rope ladder). The
+## USDA Wood Handbook's withdrawal of a nail from side grain (FPL-GTR-282, 2021, ch. 7, eq. 7-1,
+## SI): p = 54.12 G^2.5 D L, for a 5/8 in spike (D 15.9 mm) driven 5 in (L 127 mm) into a tie of
+## the deck's fir (G 0.45): ~14.8 kN. A tie hangs by `spikes_a_rail` on each rail over it (a ~40 kg
+## tie hangs by four, easily); struck by what falls on it, or snatched as its rail lands, they draw.
+## 0: the ties fall with the deck (round 3's).
+@export var spike_pull := 14800.0
+@export var spikes_a_rail := 2
 
 @export_group("The wreck")
 ## A falling piece of the viaduct (a bent's tower, a span) breaks up on landing into pieces of at

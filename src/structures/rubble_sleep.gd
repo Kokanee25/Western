@@ -110,6 +110,14 @@ static func disturbed(n: Node, at: Vector3, radius: float) -> void:
 		r._release(b, "let go: gave way near")
 
 
+## A piece a save had held still, held again where it's laid back (Trestle.restore_dict, #1372: a
+## ladder of hanging ties with some held still lies as it was saved, not settling further on load).
+static func hold(rb: RigidBody3D) -> void:
+	var r := for_node(rb)
+	if r != null and is_instance_valid(rb) and not rb.freeze:
+		r._hold(rb, "held still: loaded")
+
+
 ## A body about to be moved (struck, shot, blasted, shoved, its member touched): if it's held still
 ## here, its own again, awake.
 static func let_go(body: Object, tag := "") -> void:

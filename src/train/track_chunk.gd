@@ -337,26 +337,52 @@ func cut_rail(m: StructureMember, at: Vector3, push := Vector3.ZERO) -> Array[St
 	var local := global_transform.affine_inverse() * at
 	var t := clampf((local - m.position).dot(m.axis()), -half, half)
 	var g := train_tuning.rail_cut_gap * 0.5
-	# Its axis (z: Basis.looking_at's back) points from its b end to its a end: t = half at a.
+	var pieces := cut_member(m, t - g, t + g, push)
+	_rail_cut_pieces(m, r, pieces)
+	out.append(m.member_id)
+	out.append_array(settle(SETTLE_FRAME_MS))
+	return out
+
+
+## A save's rail cut made again (#1372): the stretch `t0`..`t1` (cut_member's, as `to_dict`'s
+## "cuts" keep it) out of rail `m` quietly, the lengths either side standing and the chunk's rails
+## list as the cut left it (the gap broken on that side only), so the track's state reads it as it
+## was. Returns the pieces.
+func restore_rail_cut(m: StructureMember, t0: float, t1: float) -> Array[StructureMember]:
+	var r: Dictionary = {}
+	for o: Dictionary in rails:
+		if o.member == m:
+			r = o
+			break
+	var pieces := cut_member(m, t0, t1, Vector3.ZERO, true)
+	if not r.is_empty():
+		_rail_cut_pieces(m, r, pieces)
+	return pieces
+
+
+## The rails list after rail `m` (its entry `r`) was cut (its `cut` meta: the stretch, from its
+## middle): its entry narrowed to the gap, a new entry for each length left standing.
+func _rail_cut_pieces(m: StructureMember, r: Dictionary, pieces: Array[StructureMember]) -> void:
+	var half := m.length() * 0.5
+	var cut: Vector2 = m.get_meta(&"cut", Vector2.ZERO)
 	var a := float(r.a)
 	var b := float(r.b)
-	var s_cut := clampf(a + JOINT_GAP * 0.5 + (half - t), a, b)
-	var pieces := cut_member(m, t - g, t + g, push)
+	# Its axis (z: Basis.looking_at's back) points from its b end to its a end: t = half at a.
+	var s_of := func(t: float) -> float: return clampf(a + JOINT_GAP * 0.5 + (half - t), a, b)
+	var gap_a: float = s_of.call(cut.y)
+	var gap_b: float = s_of.call(cut.x)
 	bent.erase(m.member_id)
-	r["a"] = maxf(a, s_cut - g)
-	r["b"] = minf(b, s_cut + g)
+	r["a"] = gap_a
+	r["b"] = gap_b
 	r["gap"] = true
 	for p in pieces:
 		var toward_a := (p.position - m.position).dot(m.axis()) > 0.0
-		var lo := a if toward_a else s_cut + g
-		var hi := s_cut - g if toward_a else b
+		var lo := a if toward_a else gap_b
+		var hi := gap_a if toward_a else b
 		p.set_meta(&"rail_x", m.get_meta(&"rail_x", 0.0))
 		p.set_meta(&"rail_s", Vector2(lo, hi))
 		rails.append({"member": p, "side": r.side, "a": lo, "b": hi})
 	rails.sort_custom(func(u: Dictionary, v: Dictionary) -> bool: return float(u.a) < float(v.a))
-	out.append(m.member_id)
-	out.append_array(settle(SETTLE_FRAME_MS))
-	return out
 
 
 ## Damage as numbers by the line (for the track's state and the save): ties gone, rails gone, rails

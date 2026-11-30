@@ -205,6 +205,15 @@ extends Resource
 ## coupler shears and both cars break into sections (Sean, #620). PROPOSED: the wrecks at 20-40 km/h
 ## fold 21-28 degrees at their worst coupler; a car on the 120 m bend folds ~5.
 @export var jackknife_deg := 20.0
+## Off a bridge (#1372, Sean's trial B on #1371): a coupler in the air lets go when the pull on it
+## passes this, kN; 0 keeps round 3's rule (A: it holds whatever it takes till the cars are down).
+## The figure for B: an 1880s link and pin parts at its pin, a 1 1/4 in wrought-iron pin in double
+## shear (2 x 1.23 in^2 x ~36,000 psi, three quarters of wrought iron's ~48,000 psi tensile:
+## Kirkaldy's and the U.S. Board's tests of the 1870s) ~88,000 lb, ~390 kN; the link's two legs of
+## the same bar break at ~118,000 lb. About 1.3 times a 31 t engine's weight: hung still it holds,
+## swung down from the rail end it doesn't. `coupler_air_pull_b` is that figure, for the lab.
+@export var coupler_air_pull := 0.0
+const coupler_air_pull_b := 390.0
 
 @export_group("The repair crew (step 5)")
 ## The railroad's men come this many game hours after the line's damaged (the next day). PROPOSED.

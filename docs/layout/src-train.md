@@ -114,10 +114,18 @@ joints (`_hang`, `hanging`) and lets go when the pull of what's on it passes `jo
 charge against a rail cuts it (`TrackChunk.cut_rail`, `rail_cut_*`: FM 5-250). A bent's member
 falling drags its girts and long braces off the next bent (`_tear_framing`); what falls clumps by
 layer (`_clump_with`: ties and guards, each stringer, the bents, each rail) and never touches the
-standing members that rested on it (`_off_the_spikes`); `rail_events` logs it. Off a bridge the
-couplers hold till the first car's down and while a car's in the air (`TrainWreck.in_air`, `landed`).
+standing members that rested on it (`_off_the_spikes`); `rail_events` logs it. A tie whose deck falls
+with a rail still over it hangs from the rails on its spikes, a rope ladder (#1372: `_spiking`, `_spike`,
+`spikes`; re-pinned to a rail's body as it goes, `_spikes_to`, or a cut rail's length, `_rail_spikes_broken`),
+and draws when what holds it pulls past `spike_pull` a spike (`_draw_spikes`, the Wood Handbook's
+withdrawal); a hanging rail struck, or loaded through its ties, past its joints' `joint_pull` lets go (`_struck`). Off a bridge the
+couplers hold till the first car's down and while a car's in the air (`TrainWreck.in_air`, `landed`),
+unless `TrainTuning.coupler_air_pull` (0, A) is set (B, Sean's trial on #1371: 390 kN, a link and pin's
+pin), when one with a car in the air lets go past that pull (`_air_pull`); and a car in the air striking
+a member of the bridge breaks it past its `impact_toughness` and carries on with the rest (`_strikes`).
 Falling pieces of it fall 2 cm smaller (framed face to face they wedged), a tall one is tipped over across the line
 `fold_after` s after it starts to fall (`_topple`, a model: it would stand on its stubs), and they
 break up into sections of at most `section_members` (`_break_up`); its rubble isn't "lost" till 10
 m under the gorge's floor (`Structure.lost_below`). `save_dict`/`restore_dict` keep its wreck by member path and the
-crossing's frame. Lab bridge: `trestle_lab`, `trestle_cost`, `trestle_collapse`, `trestle_matrix`.
+crossing's frame, its cuts (a cut rail's lengths again, `TrackChunk.restore_rail_cut`, so TrackState reads the
+gap only), the hanging rails' pins and the ties' spikes (in their bodies' frames), and what RubbleSleep held still. Lab bridge: `trestle_lab`, `trestle_cost`, `trestle_collapse`, `trestle_matrix`.
