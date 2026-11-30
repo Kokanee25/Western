@@ -238,31 +238,6 @@ func test_a_small_nod_is_that_a_yes() -> void:
 	check_eq(m.answer, "nod", "a plain nod answers it (%s)" % m.result())
 
 
-## You move while Kett bargains: he doesn't try again (cabin.bargain_table is for a man who stands
-## there and lets it happen). The ending with Kett alive: he saw Joe's face (nojustice.kett_saw_joe).
-func test_you_move_at_his_bargain_and_he_saw_joes_face() -> void:
-	var m := await _start()
-	if m == null:
-		return
-	await _kick_in(m)
-	_put(m._local([2.1, 1.3]), m.kett.global_position)
-	await physics_frames(10)
-	_put(m._local([3.5, 2.4]), m.kett.global_position)
-	var bargained := await wait_until(func() -> bool: return m._spoken.has("bargain"), 60 * 40)
-	check(bargained, "Kett bargains (%s)" % m.result())
-	_put(m._local([3.5, 3.4]), m.joe.global_position + Vector3.UP * 1.5)  # a step back
-	var asked := await wait_until(func() -> bool: return m.state == &"ask", 60 * 40)
-	check(asked, "to the ask (%s)" % m.result())
-	check(not m._spoken.has("bargain_table"), "you moved: no second try (%s)" % [_lines_of("kett")])
-	await _nod(_player())
-	var p := _player()
-	await wait_until(func() -> bool: return m.kett_brain != null and m.kett_brain.mood == OutlawBrain.Mood.SURRENDERED and _lines_of("kett").size() > 3, 60 * 10)
-	_put(m.kett.global_position + (m.joe.global_position - m.kett.global_position).normalized() * 0.9, m.kett.global_position + Vector3.UP * 1.0)
-	p.wounds._arrest(m.kett)
-	await wait_until(func() -> bool: return m.ending != "", 60 * 20)
-	check_eq(StoryState.get_fact("nojustice.kett_saw_joe"), true, "the hat off and Kett alive: he saw Joe (%s)" % m.result())
-
-
 func test_stepping_between_them_stops_him() -> void:
 	var m := await _start()
 	if m == null or not await _to_the_ask(m):
@@ -410,3 +385,28 @@ func test_you_walk_in_through_the_door_standing() -> void:
 	Input.parse_input_event(up)
 	check(inside, "in, standing (%s)" % [m.shack.global_transform.affine_inverse() * p.global_position])
 	check(not p.is_crouching, "not crouched")
+
+
+## You move while Kett bargains: he doesn't try again (cabin.bargain_table is for a man who stands
+## there and lets it happen). The ending with Kett alive: he saw Joe's face (nojustice.kett_saw_joe).
+func test_you_move_at_his_bargain_and_he_saw_joes_face() -> void:
+	var m := await _start()
+	if m == null:
+		return
+	await _kick_in(m)
+	_put(m._local([2.1, 1.3]), m.kett.global_position)
+	await physics_frames(10)
+	_put(m._local([3.5, 2.4]), m.kett.global_position)
+	var bargained := await wait_until(func() -> bool: return m._spoken.has("bargain"), 60 * 40)
+	check(bargained, "Kett bargains (%s)" % m.result())
+	_put(m._local([3.5, 3.4]), m.joe.global_position + Vector3.UP * 1.5)  # a step back
+	var asked := await wait_until(func() -> bool: return m.state == &"ask", 60 * 40)
+	check(asked, "to the ask (%s)" % m.result())
+	check(not m._spoken.has("bargain_table"), "you moved: no second try (%s)" % [_lines_of("kett")])
+	await _nod(_player())
+	var p := _player()
+	await wait_until(func() -> bool: return m.kett_brain != null and m.kett_brain.mood == OutlawBrain.Mood.SURRENDERED and _lines_of("kett").size() > 3, 60 * 10)
+	_put(m.kett.global_position + (m.joe.global_position - m.kett.global_position).normalized() * 0.9, m.kett.global_position + Vector3.UP * 1.0)
+	p.wounds._arrest(m.kett)
+	await wait_until(func() -> bool: return m.ending != "", 60 * 20)
+	check_eq(StoryState.get_fact("nojustice.kett_saw_joe"), true, "the hat off and Kett alive: he saw Joe (%s)" % m.result())
