@@ -171,7 +171,7 @@ func _start_missions(args: PackedStringArray) -> void:
 		var why := "no mission %s (the table's: %s)" % [", ".join(bad), ", ".join(Missions.flag_names())]
 		push_error("ValleyWorld: " + why)
 		printerr("ValleyWorld: " + why)
-		get_tree().quit(1)
+		GameQuit.quit(get_tree(), 1)
 		return
 	var flags := Missions.flags_in(args)
 	for f: String in flags:

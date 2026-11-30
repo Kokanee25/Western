@@ -5,9 +5,12 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 (that goes in `docs/status/` and the PR). Keep under 10 KB (a test fails the build over it). History: `docs/status/`.
 
 ## The slice's missions (LAYOUT "src/missions", "src/moments")
-- **The sheriff on the road** (#746): `-- --world=valley --mission=sheriff`; `StoryState`, `HeadGesture`, `Act`.
-  #1081: carried in over the shoulder, a knock brings the doctor by day; a slow nod answers; the clock at a quarter
-  rate till it's over (#1082). Waiting on Sean: #755. The carry's pose is unjudged on a real screen.
+- **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's starting facts and the facts it sets;
+  the valley asks it at a plain start (the road at dawn), each dawn and after a load (camp the day after the funeral
+  at 10:30); flags and retries (`Missions.again`) go through it. On only in a plain windowed start (`--missions`
+  forces it; tests `Missions.forced`). Open: a hideout you rode off from comes back only on a load. Next: step 2.
+- **The sheriff on the road** (#746): a new game's first act (`--mission=sheriff`); carried in or led (#1081).
+  Waiting on Sean: #755. The carry's pose is unjudged on a real screen.
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`;
   `experiments/valley_folk/README.md`). Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905).
   **The night's carry (#1057):** Cody's ball through Earl's collarbone; the barkeep sends you to Doc's; `PlayerCarry`,
@@ -20,14 +23,13 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   part 8, the camp, waits on Script OK, #1376).
   Trap: the road writes `sheriff.care` "left him", day 2 "left": test with `begins_with("left")`.
 - **No Justice: steps 1-4 done** (#843's plan; each `-- --world=valley --mission=<m>`, bridge `moment <m> set_up=1`).
-  Joe is `CompanionBrain` (`--joe`, the lab's `joe=1`, `--joe-tune`); `held`, a scene walks him and he doesn't step out
-  of your line. 2: `NoJusticeCamp` (`no_justice`). 3: `NoJusticeHideout` (`no_justice_hideout [--arrive]`), ends
+  Joe is `CompanionBrain` (`held` while a scene walks him). 2: `NoJusticeCamp` (`no_justice`). 3: `NoJusticeHideout` (`no_justice_hideout [--arrive]`), ends
   `nojustice.kett` = holed_up / dead_outside / down_outside / dead_inside, then starts 4: `NoJusticeCabin` (#966,
   `no_justice_cabin [--down]`): kicks add up against the bar; Kett gives up (an OutlawBrain, silent) in the corner;
   Joe's knife and ask; nod / between / gun on either / a shove at Joe / binding Kett = arrest (a card, then Kett bound
   to the jail's door); shake / walking out / silence = revenge (`take_knife`); your ball in him = murder. Facts
   nojustice.ending, answer, joe_trust, camp_trust, joe_saw, bodies, jail.
-  **Played whole (#979):** `tests/test_no_justice_whole.gd`; down in the fight, Enter retries it (`retry_on_load`).
+  **Played whole (#979):** `tests/test_no_justice_whole.gd`; down in the fight, Enter retries it (`Missions.again`).
   Open: the hideout fight's hard (C8 of the combat plan, `docs/reviews/2026-11-combat-audit.md`); the jail and rides are cards; no line when Kett's jailed (C8 a);
   Joe out cold in the cabin it waits for him. A limp man goes through the player (`HumanBody._through_the_player`, #1092); so the carry lays him with all of him clear of you (`PlayerCarry.LAY_CLEAR_M`).
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`; LAYOUT "src/people"): steps 2-10 done (book, roster, spots,
@@ -72,7 +74,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   plain start; `load_slot` reloads with it. A hurt man indoors stays hurt (`ValleyFolk.kept`, run on by the clock;
   can't stand: laid up; dead in there: `died_indoors`). A kit prop's contents are kept (`contents`: level, let go;
   a barrel knocked over whole loads shut, #1315). Open: the doctor doesn't tend a laid-up man; the brief's
-  "Not yet"; no start in play for No Justice; Harlan's bed once #1126's spec has a `sleep` point.
+  "Not yet"; Harlan's bed once #1126's spec has a `sleep` point.
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): G1-G7 done;
   G8 step 1 (#1098): a plain start is the valley (`Settings.world_for`); script runs and the bridge keep the town.
   **Saloon B's frame is on its lot** (art, #848: `experiments/building_lab/saloon_b/` README).
@@ -83,13 +85,10 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `held` set by hand), the sheriff's scenes, the funeral (#1050's handover).
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `max_bodies` 262,144 (`test_valley` fails
   past 80%); valley 53k, town ~155k est. Hotel 18.6 KB a member (held to 20; 15 KB: #1275).
-- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: run the
-  file alone first (#1341's was red alone; other files hid it), then `--files=`. Left: #1332.
-- **ValleyFolk split** (#1365): state and API stay in `valley_folk.gd`; code in `folk_roster`, `folk_day_book`
-  (with the murder's check and the lines), `folk_indoors`, `folk_save`. New code goes in its helper; members via `vf.`.
-- **Aimed sights** (#1359): `tests/test_aimed_sights.gd` holds notch, blade and shot on the centre for both hand sets.
-- **Resets and places** (#864): `GameReset` (reload wipes the story; `retry` from the mission's checkpoint);
-  `WorldPlaces` (knocked out in the valley you wake at its doctor's).
+- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
+  alone first, then `--files=`. Left: #1332.
+- **ValleyFolk split** (#1365): state and API in `valley_folk.gd`; code in `folk_roster`, `folk_day_book` (No Law's
+  beats, the lines), `folk_indoors`, `folk_save`; new code in its helper.
 
 - **The Bridge Is Out, stretch** (#1372 round 4; `experiments/trestle_lab/results/2026-11-30_r4/`): couplers hold in
   the air (A) unless `TrainTuning.coupler_air_pull` (B, 390 kN; Sean picks on #1377); the wreck breaks the members it
@@ -113,7 +112,6 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - Never measure two games at once; compare alternately. The lab's `--deterministic` keeps the workers'
   merges off: crashes in threaded paths need runs without it.
 - After merging main: `godot --headless --import` before the next run (a new class_name breaks every script).
-  Three valley test runs at once run out of memory.
 - Tests at night in the valley turn the murder off (`-- --no-murder`); a drawn rifle on Main Street sets the
   gang off (use the rope range).
 - A fresh container: run `tools/setup.sh` (Godot 4.7.2, the plugin built into `bin/`, the import; ~10 min the first time). Without the plugin the valley refuses to start. project.godot changes select all tests.
