@@ -51,10 +51,6 @@ var _call_t := 0.0
 var _rng := RandomNumberGenerator.new()
 
 
-## Enter after you went down here (`retry`): the valley starts this act again on its next load, on
-## the slope above the hideout, the story as it was when the act began (#979's playtest: going down
-## was a dead end, you came round at the doctor's and nothing went on).
-static var retry_on_load := false
 var _down_t := -1.0
 
 
@@ -879,7 +875,10 @@ func _down_step() -> void:
 
 
 func retry() -> void:
-	retry_on_load = true
+	# Enter after you went down here: the valley starts this act again on its next load (Missions.again,
+	# #1329), on the slope above the hideout, the story as it was when the act began (#979's playtest:
+	# going down was a dead end, you came round at the doctor's and nothing went on).
+	Missions.again(&"no_justice_hideout")
 	GameReset.retry(street.get_tree() if street else Engine.get_main_loop() as SceneTree, "No Justice's hideout, again")
 
 
