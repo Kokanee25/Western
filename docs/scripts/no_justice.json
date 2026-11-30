@@ -203,7 +203,7 @@
           "words": [
             {
               "text": "Harlan. This is Joe. Riders came through his people's camp the night Earl was shot, with the men off hunting. His wife... she's dead.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -221,7 +221,7 @@
           "words": [
             {
               "text": "That's the one sat at Earl's table. Sat right there.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "note": "A callback: the saloon followed him here. It makes Joe's question about the badge bite.",
@@ -305,7 +305,7 @@
           "words": [
             {
               "text": "A jury? They'd stand him a drink.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -326,7 +326,7 @@
           "words": [
             {
               "text": "I'm going today. You coming?",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -344,7 +344,7 @@
           "words": [
             {
               "text": "Good. Get your horse.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -362,7 +362,7 @@
           "words": [
             {
               "text": "No. ... All right.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "note": "the card has no 'no' path yet: Joe goes alone?",
@@ -405,7 +405,7 @@
           "words": [
             {
               "text": "Six men. One says seven. They shot the dogs first. We were four days out, after elk.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -423,7 +423,7 @@
           "words": [
             {
               "text": "The one who did it to her wore a red shirt. Old. The red gone out of it. Nobody saw his face.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -444,7 +444,7 @@
           "words": [
             {
               "text": "They rode for the hills. That way.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -465,7 +465,7 @@
           "words": [
             {
               "text": "You saw them ride out.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -495,7 +495,7 @@
           "words": [
             {
               "text": "A Ute kills a white man, the whites burn the camp. So today I'm a cowboy.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -516,7 +516,7 @@
           "words": [
             {
               "text": "I won this hat at monte, from a Texas man. He said it was a good hat. He lied about the cards, too.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -542,11 +542,11 @@
             },
             {
               "text": "They watered here. Took their time.",
-              "status": "new"
+              "status": "built"
             },
             {
               "text": "These are fresh. An hour.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": []
@@ -576,7 +576,7 @@
           "words": [
             {
               "text": "The doctor says you know wounds. One of us will want that.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -595,7 +595,7 @@
           "words": [
             {
               "text": "They say the sheriff called a name from the road, and the man kept walking. ... Don't walk off from me.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "note": "A callback: what you did on the road has reached Joe.",
@@ -612,7 +612,7 @@
           "words": [
             {
               "text": "When we have him, don't watch.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -634,7 +634,7 @@
             },
             {
               "text": "How do you want it? Creep in, or shoot from here?",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -668,7 +668,7 @@
             },
             {
               "text": "Somebody's out there!",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -728,7 +728,7 @@
           "words": [
             {
               "text": "Kett! Where you going? Kett, you yellow son of a bitch!",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -750,7 +750,7 @@
           "words": [
             {
               "text": "I quit! Don't shoot!",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -776,7 +776,7 @@
             },
             {
               "text": "Red shirt's running! The shack!",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -862,7 +862,7 @@
             },
             {
               "text": "I'll shoot through the door! I will!",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -896,7 +896,7 @@
           "words": [
             {
               "text": "It weren't only me. Ask them. Ask any of them. Hell, they're dead, ain't they. It weren't only me.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -914,7 +914,7 @@
           "words": [
             {
               "text": "Look at me. You were at my camp.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -955,7 +955,7 @@
           "words": [
             {
               "text": "His name, Deputy, I'll give you his name. Where he's at, who he pays, all of it. Just call him off. Call him off, Deputy!",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -994,7 +994,7 @@
           "words": [
             {
               "text": "Is that yes?",
-              "status": "new",
+              "status": "built",
               "note": "Sean's"
             }
           ],
@@ -1014,7 +1014,7 @@
           "words": [
             {
               "text": "Take him. Go on. See what your badge does.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1033,7 +1033,7 @@
           "words": [
             {
               "text": "Bless you, Deputy. Bless you. I always did say a town wants law. I'll come quiet as a lamb.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1051,7 +1051,7 @@
           "words": [
             {
               "text": "Go outside, Harlan.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "added": "2026-11-17 (#1056)",
@@ -1067,7 +1067,7 @@
           "words": [
             {
               "text": "Get the horses.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1132,11 +1132,11 @@
             },
             {
               "text": "Who learned you to tie a man like this? The Army?",
-              "status": "new"
+              "status": "built"
             },
             {
               "text": "I've rode in worse company. Not a deal worse.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1154,7 +1154,7 @@
           "words": [
             {
               "text": "I can gag him.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],

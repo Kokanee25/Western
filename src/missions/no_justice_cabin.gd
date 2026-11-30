@@ -7,7 +7,7 @@ extends Act
 ## members); he gives himself up in the corner; Joe comes in behind you, draws his knife and asks
 ## "Are you going to stop me?". Your head answers (HeadGesture): a nod, the arrest; a shake, the
 ## revenge, on the wound system (HumanBody.take_knife), the camera never moving in; a small or slow
-## nod, "Is that a yes?". Doing answers too: stepping between them or drawing on either of them
+## nod, "Is that yes?". Doing answers too: stepping between them or drawing on either of them
 ## stops him, walking out lets him. Shooting the man who's given up is the murder. Endings in
 ## StoryState `nojustice.ending`: arrest / revenge / murder / outside (killed in the fight).
 ##
@@ -64,6 +64,12 @@ var aid_s := 0.0
 var _aid_told_t := -INF
 var _joe_way_t := 0.0
 
+
+## Joe's dropped the cowboy's hat (cabin.knife); where you stood at Kett's bargain, and whether he's
+## had his second try.
+var hat_dropped := false
+var _p_at_bargain := Vector3.INF
+var _bargain_looked := false
 
 func begin() -> void:
 	if opts.get("set_up", false):
@@ -234,6 +240,7 @@ func _physics_process(delta: float) -> void:
 				state_t = 0.0
 			if state_t > float(data.get("after_s", 8.0)) * _pace():
 				_release_joe()
+				_kett_saw_joe()  # (again at the end: cut down, he can die after the ending's called)
 				_finish(StringName(ending))
 
 
@@ -376,6 +383,7 @@ func _scene_step(p: Player, delta: float) -> void:
 					_next_t = t + _gap(line_preview("not_only"))
 				elif _spoken.has("not_only") and t >= _next_t:
 					_draw_knife()
+					_hat_off()
 					_say_once(joe, "knife")
 					_next_t = t + _gap(line_preview("knife"))
 					_joe_best = INF
@@ -390,7 +398,14 @@ func _scene_step(p: Player, delta: float) -> void:
 			if t >= _next_t and not _spoken.has("bargain"):
 				_say_once(kett, "bargain")
 				_next_t = t + _gap(line_preview("bargain"))
-			elif _spoken.has("bargain") and t >= _next_t and (_flat(joe.global_position, to) < 0.5 or there):
+				_p_at_bargain = p.global_position
+			elif _spoken.has("bargain") and t >= _next_t and not _bargain_looked:
+				# You haven't moved: he tries again, louder (no_justice.json cabin.bargain_table).
+				_bargain_looked = true
+				if _flat(p.global_position, _p_at_bargain) < float(data.get("still_m", 0.6)):
+					_say_once(kett, "bargain_table")
+					_next_t = t + _gap(line_preview("bargain_table"))
+			elif _spoken.has("bargain") and _bargain_looked and t >= _next_t and (_flat(joe.global_position, to) < 0.5 or there):
 				joe.face(p.camera.global_position)
 				_say_once(joe, "ask")
 				prompt(String(_prompts().get("answer", "")), 10.0)
@@ -416,7 +431,7 @@ func _loose_gesture() -> HeadGesture:
 
 
 ## Your head: a plain nod or shake answers; a nod read only loosely (small, or slow) waits a moment
-## for the plain one, then "Is that a yes?" and he waits again.
+## for the plain one, then "Is that yes?" and he waits again.
 func _read_head(p: Player, delta: float) -> void:
 	var yaw := rad_to_deg(p.rotation.y)
 	var pitch := p.get_pitch_degrees()
@@ -530,6 +545,9 @@ func _answered(how: String) -> void:
 		_go(&"stop")
 	else:
 		_stab_t = 0.4 * _pace()
+		if how == "shake":
+			_say_once(joe, "shake")  # "Go outside, Harlan." (no_justice.json cabin.shake)
+			_stab_t += _gap(line_preview("shake"))
 		_go(&"revenge")
 
 
@@ -570,7 +588,7 @@ func _give_up_kett() -> void:
 
 
 ## The shake: Joe's knife, on the wound system (stabs to the chest and belly, then across the neck),
-## from where you are (nothing moves your view); then "It is done." and the long quiet.
+## from where you are (nothing moves your view); then "Get the horses." and the long quiet.
 func _revenge_step(p: Player, delta: float) -> void:
 	var sd: Dictionary = data.get("stab", {})
 	if _done_t >= 0.0:
@@ -937,6 +955,22 @@ func _bind_joe() -> void:
 # --- The knife ----------------------------------------------------------------------------------
 
 ## Joe's knife: in his right hand only (his gun holstered). A stand-in: a blade and a grip.
+## Kett saw Joe's face, the hat off, and lived to tell it (street.kett; the kin and the camp, S12).
+func _kett_saw_joe() -> void:
+	fact("nojustice.kett_saw_joe", hat_dropped and kett != null and is_instance_valid(kett) and kett.physiology.alive)
+
+
+## The cowboy's hat dropped before "Look at me." (no_justice.json cabin.knife): Kett's to see who he is.
+func _hat_off() -> void:
+	if hat_dropped:
+		return
+	hat_dropped = true
+	_note("Joe drops the hat")
+	# Off by being hidden, as the funeral's hats are (no hat in the hand yet): a loose hat on the lane's
+	# floor can lie where the storeroom's door swings (#1368's CI: one run in ten, Joe 5 m short, the door shut).
+	Funeral._hat(joe, false)
+
+
 func _draw_knife() -> void:
 	if knife != null or not joe.visuals.has(&"hand_r"):
 		return
@@ -1003,6 +1037,7 @@ func _end(how: String, yours := false) -> void:
 		return
 	ending = how
 	fact("nojustice.ending", how)
+	_kett_saw_joe()
 	var tr: Dictionary = (data.get("trust", {}) as Dictionary).get("outside_yours" if how == OUTSIDE and yours else how, {})
 	fact("nojustice.joe_trust", String(tr.get("joe", "")))
 	fact("nojustice.camp_trust", String(tr.get("camp", "")))

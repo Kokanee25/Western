@@ -540,9 +540,27 @@ func _trail_step(p: Player) -> void:
 	var on := gone.dot(to)
 	var off := rad_to_deg(gone.angle_to(to)) if gone.length() > 1.0 else 180.0
 	var joe_near := _flat(p.global_position, joe.global_position) < float(td.get("joe_m", 14.0))
+	# Once on the trail, Joe on the sheriff (no_justice.json ride.carried / ride.left): what he's
+	# heard of what you did on the road. The ride waits for him to have said it.
+	var said := ride_line()
+	if said != "" and joe_near and on > 2.0 and not _spoken.has(said):
+		_say_once(joe, said)
+		_next_said = t + _gap(line_preview(said))
+	if said != "" and _spoken.has(said) and t < _next_said:
+		return
 	# Their way only (the playtest: any walk at all, or standing 90 s, took you there).
 	if on > float(td.get("go_m", 22.0)) and off < float(td.get("off_deg", 50.0)) and joe_near:
 		_ride()
+
+
+## Joe's word on the trail by how you cared for the sheriff: you packed his wound, or left him.
+func ride_line() -> String:
+	var care := String(StoryState.get_fact("sheriff.care", ""))
+	if care == "good":
+		return "ride_carried"
+	if care.begins_with("left"):  # the road's "left him", day 2's "left"
+		return "ride_left"
+	return ""
 
 
 ## The ride's metres: from where you set off to the mesa's back trail's top, then down it.
