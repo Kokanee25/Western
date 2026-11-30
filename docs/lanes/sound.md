@@ -7,6 +7,10 @@ history. Keep under ~10 KB. History to 2026-11-11: `docs/status/current-state-20
 ## What's in the game
 - `GameAudio` places every sound (delay by distance, air, rooms, walls, slaps; `config/sound.tres`);
   black-powder gunshots; dynamite (Sean's recordings, #605; the crack held 0.3 s; volleys for bundles).
+- **Other men heard (combat C6, #1375)**: `MenSounds` (src/audio/men_sounds.gd): their steps (boards, dirt;
+  louder running), hammer, reload (gate, cases knocked out as real brass, rounds in), a body down, cases and a
+  dropped gun landing, glass underfoot (yours too); two room sizes (`RoomSmall` under 36 m², `Room` the bar
+  room's). All synthesised stand-ins; Sean's listen in the C1 arena (Y in the valley) open. Recordings later.
 - Train: 18 of 20 sounds real recordings (`assets/audio/train/`, `CREDITS.md`), brakes synthesised.
 
 ## Open
@@ -43,6 +47,8 @@ history. Keep under ~10 KB. History to 2026-11-11: `docs/status/current-state-20
 - Waiting on Sean's ears: #601 (train), #264 (snap or whirr).
 
 ## Traps
+- `MenSounds` reads OutlawBrain's `_reload_left`/`rounds` and HumanBody's `gait`/`parts` from outside; steps
+  go by ground covered (`STEP_M`), not `_gait_phase` (a walk clip or the library doesn't move it).
 - Pre-1929 music only; recordings CC0/CC BY, credited. Wikimedia refuses downloads here: Sean uploads them.
   On 2026-11-14 archive.org, loc.gov and PyPI were refused too (no numba: the cornet and drums run without it).
 - The balcony's boards don't stop GameAudio's wall ray (the dance hall's floor does: the stage heard RoomMuffled
