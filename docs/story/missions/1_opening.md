@@ -329,14 +329,16 @@ funeral, where the Baron offers to buy the widow's claim.
     held in his seat. [D, Sean 2026-11-09: "the stranger sits there and tells the character not to do anything";
     built]
 12. Cody kicks Earl's chair out from under him. [P, draft "Keep these details" 1; built]
-13. Cody draws and shoots him where he lies. [draft; built]
-14. Cody: "Ain't no law left in this valley to save you now, Earl." [built; the remark is the draft's]
+13. Cody: "Ain't no law left in this valley to save you now, Earl." [built; the remark is the draft's; before the shot, Sean
+    2026-11-29, #1362: "14 comes before 13". The game still says it after]
+14. Cody draws and shoots him where he lies. [draft; built]
 15. The room goes quiet. Nobody challenges him. [draft; built]
 16. The barman's first words: "Jesus, Cody, my chair!" [D, Sean's pick 2026-11-09; built]
 17. Cody walks out. [draft; built] He rides for the foothills. [D, Sean's pick 2026-11-09]
 18. A player who runs out after him can't catch him but sees which way he rode. Sets `nolaw.followed`. [D, Sean's
     pick 2026-11-09; the fact is in the game]
-19. The stranger: "You didn't see a thing tonight. Nobody did. Remember that." He goes. [built]
+19. The stranger stands and goes without a word, his hand on Harlan's shoulder as he passes. [his line cut, Sean
+    2026-11-27, #1362: "Cut"; the game still has "You didn't see a thing tonight..."]
 20. The drifter and the miner leave the table. [built]
 
 *Night 1: the carry*
@@ -517,9 +519,8 @@ cowboy as the killer (D 2026-11-11), Joe ("Joe is not yet Harlan's companion", d
   able to talk any, when you got him in?" (new; bible's earlier: "Heard it was you brought the sheriff in. He say
   who it was?") · "You'd have come down that road yourself this morning. ... See anything of it?" (new) · answers:
   "Did he." / "No. I'd not think he could." / "No matter." (new) · "Don't move, friend. Whatever happens next, you
-  sit still." (built) · "You didn't see a thing tonight. Nobody did. Remember that." (built) · to a gun pointed at
-  him: "Easy, friend. I ain't the one you want." / "Put it up. You'll only get yourself killed." / "Walk away.
-  That's my advice." (built; can't be reached on night one now) · VOICES: "Might I stand you a drink?" (P·bible)
+  sit still." (built) · "You didn't see a thing tonight. Nobody did. Remember that." (built; cut, Sean 2026-11-27, #1362) · to a gun
+  pointed at him: "Easy, friend. I ain't the one you want." and two more (built; cut, Sean 2026-11-23, #1362) · VOICES: "Might I stand you a drink?" (P·bible)
 - Cody: "Earl. You been dealing off the bottom of that deck." (first built; Superseded) → "Earl, you cheating son
   of a bitch!" (Sean's, 2026-11-12, built) · "Ain't no law left in this valley to save you now, Earl." (built) ·
   to a player who follows: "Go on back to your cards, nester." → "Go on back to your cards, farmer." (new)
@@ -948,8 +949,8 @@ sheriff died [built:no_justice_camp].
 - Rourke is met whatever the ending. [D, Sean 2026-11-09]; how in the revenge ending is O.
 
 **Who is in it:** Harlan. Joe (his own name O). The doctor. The bold cowboy (who he is: O). The camp's survivors
-(not shown, not written). Silas Kett, the red shirt (his crew call him "Red"; the town knows him only as "the red
-shirt" until someone names him; who names him O). Five men of his crew. Rourke's officer on the platform (P). Not
+(not shown, not written). Silas Kett, the red shirt (his crew call him "Kett", and Harlan first hears the name
+from them in the fight: Sean, 2026-11-29, #1362; the town knows him as "the red shirt" until then). Five men of his crew. Rourke's officer on the platform (P). Not
 in it: Cody (the script's reading: "he rode on to the Baron's after the raid"; s24, P until Script OK). Dropped
 from DESIGN's version: the war leader, the elder, the trackers, the husband as a separate man.
 
@@ -1053,8 +1054,7 @@ from DESIGN's version: the war leader, the elder, the trackers, the husband as a
   shoot through the door! I will!" (new) · "I'm done! I ain't heeled! You're law, ain't you? Then take me in!"
   (built) · "It weren't only me. Ask them. It weren't only me." (built) → "It weren't only me. Ask them. Ask any of
   them. Hell, they're dead, ain't they. It weren't only me." (new) · "You'll want to hear who sent me, Deputy,
-  before that Indian opens my throat." (built) · "I know you. You're the one he sat with. I can tell you who he
-  is, Deputy. Him at your table. His whole business." (new) · "Bless you, Deputy. You're a fair man. I'll come
+  before that Indian opens my throat." (built) · "His name, Deputy, I'll give you his name. Where he's at, who he pays, all of it. Just call him off. Call him off, Deputy!" (new, 2026-11-29, #1362; was "I know you. You're the one he sat with...": he wasn't in the saloon) · "Bless you, Deputy. You're a fair man. I'll come
   quiet." (built) → "Bless you, Deputy. Bless you. I always did say a town wants law. I'll come quiet as a lamb."
   (new)
 - Joe in the cabin: "You know me. You were at my camp." (built) → "Look at me. You were at my camp." (new) · "Then
@@ -1227,8 +1227,8 @@ From the sources read for these three; each belongs to no card in this reader's 
   sheriff's revolver, arrests him: "the answer to night one". It has no card of its own. [D, Sean 2026-11-11,
   #830, C6 b; OUTLINE] A third way offered: on a coroner's warrant, "a small mission of its own" (C6 c, not
   picked).
-- The stranger's built gun lines ("Easy, friend. I ain't the one you want." and two more) wait for "the first time
-  you meet him with the sheriff's revolver in your hand". No scene is named for it. [script:nolaw; CHANGES.md]
+- The stranger's gun lines are cut (Sean, 2026-11-23, #1362): what he says at a gun is open again, for the scene
+  where it happens. [script:nolaw `cut`; CHANGES.md]
 - The foreman needs a `foreman.fate` fact every later card reads. [P·bible, CONTRA f6]
 - A third plant for the Baron's want, for a player who skips the funeral and the widow. [O, SETUPS S3]
 - Harlan's spring: the Baron admires it at the grave; "nobody ever asks for it" on any card. [P·bible S49; s14, M6]

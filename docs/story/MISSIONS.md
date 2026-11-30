@@ -316,14 +316,16 @@ funeral, where the Baron offers to buy the widow's claim.
     held in his seat. [D, Sean 2026-11-09: "the stranger sits there and tells the character not to do anything";
     built]
 12. Cody kicks Earl's chair out from under him. [P, draft "Keep these details" 1; built]
-13. Cody draws and shoots him where he lies. [draft; built]
-14. Cody: "Ain't no law left in this valley to save you now, Earl." [built; the remark is the draft's]
+13. Cody: "Ain't no law left in this valley to save you now, Earl." [built; the remark is the draft's; before the shot, Sean
+    2026-11-29, #1362: "14 comes before 13". The game still says it after]
+14. Cody draws and shoots him where he lies. [draft; built]
 15. The room goes quiet. Nobody challenges him. [draft; built]
 16. The barman's first words: "Jesus, Cody, my chair!" [D, Sean's pick 2026-11-09; built]
 17. Cody walks out. [draft; built] He rides for the foothills. [D, Sean's pick 2026-11-09]
 18. A player who runs out after him can't catch him but sees which way he rode. Sets `nolaw.followed`. [D, Sean's
     pick 2026-11-09; the fact is in the game]
-19. The stranger: "You didn't see a thing tonight. Nobody did. Remember that." He goes. [built]
+19. The stranger stands and goes without a word, his hand on Harlan's shoulder as he passes. [his line cut, Sean
+    2026-11-27, #1362: "Cut"; the game still has "You didn't see a thing tonight..."]
 20. The drifter and the miner leave the table. [built]
 
 *Night 1: the carry*

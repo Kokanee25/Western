@@ -67,9 +67,11 @@ with their tests (several tests check a line's words).
 | `config/moments/the_sheriff.json` | `lines.doctor.clear.0` | sheriff_road.json `town.doctor.clear` | Gut-shot. Help me get him up the steps. | Shot in the belly. Help me get him up the steps. (Sean, 2026-11-18; a new take) |
 | `config/moments/sheriff_dies.json` | `lines.shake.clear.0` | sheriff_road.json `day2.shake.clear` | That's not the way this works, son. ... Doc. Pin it on him. | That ain't how it's done, son. ... Doc. Pin it on him. (Sean, 2026-11-18) |
 | `config/moments/sheriff_dies.json` | `lines.shake.fading.0` | sheriff_road.json `day2.shake.fading` | ...not how it works... son. | ...ain't how it's done... son. (Sean, 2026-11-18) |
-| `config/moments/no_law_murder.json` | `lines.stranger_word.0` | no_law.json `after.word` | You didn't see a thing tonight. Nobody did. Remember that. | I'll say good night, friend. Anybody asks, I'd take it kindly if you'd been looking into your glass. (Sean, 2026-11-18: re-made) |
-| `config/moments/no_law_murder.json` | `lines.stranger_aimed` (all three) | no_law.json `after.aimed` | Easy, friend. I ain't the one you want. / Put it up. You'll only get yourself killed. / Walk away. That's my advice. | Why, Deputy. I'd sooner you pointed that some other way, if it's no trouble. / Best put that by, Deputy. These gentlemen might take it wrong. / Go on home, Deputy. I'll not hold it against you. (Sean, 2026-11-18: re-made; still for the first armed meeting, not night one, see part 4) |
+| `config/moments/no_law_murder.json` | `lines.stranger_word.0` | no_law.json `after.word` (cut) | You didn't see a thing tonight. Nobody did. Remember that. | **Cut** (Sean, 2026-11-27, #1362): he goes without a word, a hand on Harlan's shoulder. The line and its event go; the re-make of 2026-11-18 is dropped too |
+| `config/moments/no_law_murder.json` | `lines.stranger_aimed` (all three) | no_law.json `after.aimed` (cut) | Easy, friend. I ain't the one you want. / Put it up. You'll only get yourself killed. / Walk away. That's my advice. | **Cut** (Sean, 2026-11-23, #1362): no lines at a gun; what he says then is written with the scene where it happens |
 | `config/moments/no_justice_cabin.json` | `lines.unclear.any.0` | no_justice.json `cabin.unclear` | Is that a yes? | Is that yes? (Sean, 2026-11-18) |
+| `config/moments/no_justice_hideout.json` | `lines.runs.any.0` | no_justice.json `fight.runs` | Red! Where you going? Red, you yellow son of a bitch! | Kett! Where you going? Kett, you yellow son of a bitch! (Sean, 2026-11-29, #1362: "Call him Kett"; a new take) |
+| `config/moments/no_law_murder.json` | `lines.gloat` (its place) | no_law.json `murder.gloat` | said over Earl after the shot | the same words, said **before** the shot (Sean, 2026-11-29, #1362: "14 comes before 13") |
 
 ## 2. New lines
 
@@ -119,7 +121,7 @@ Each waits on its fact (`when`). A line whose fact isn't in the game yet waits o
 | no_justice.json `doctor.cowboy_carried` | cowboy | nolaw.carried_earl = yes | He's the one carried Earl up here. Still got him on his coat. |
 | no_justice.json `ride.carried` | joe | sheriff.care = good (you packed the sheriff's wound) | The doctor says you know wounds. One of us will want that. |
 | no_justice.json `ride.left` | joe | sheriff.care = left | They say the sheriff called a name from the road, and the man kept walking. ... Don't walk off from me. |
-| no_justice.json `cabin.bargain_table` | kett | nolaw.seen_from = table (you sat with the stranger) | I know you. You're the one he sat with. I can tell you who he is, Deputy. Him at your table. His whole business. |
+| no_justice.json `cabin.bargain_table` | kett | any (after `cabin.bargain`, when Harlan hasn't moved) | His name, Deputy, I'll give you his name. Where he's at, who he pays, all of it. Just call him off. Call him off, Deputy! (re-written 2026-11-29, #1362: he wasn't in the saloon, so it no longer waits on `nolaw.seen_from`) |
 | no_justice.json `cabin.shake` | joe | nojustice.answer = shake | Go outside, Harlan. |
 
 ## 3. StoryState facts the callbacks need that the game doesn't set yet
@@ -168,3 +170,12 @@ Every other fact the scripts' `when` fields name is set by the game now (`sherif
 5. "Gut-shot" -> "shot in the belly" (`road.ask.clear`, `town.doctor.clear`); both lose their takes on the sheriff's page.
 
 Story docs that quote the old words (VOICES.md, SETUPS.md) were updated; the mission cards (`docs/story/missions/`) wait for #959.
+
+## 7. Sean's board notes of 2026-11-23 to 2026-11-29, applied 2026-11-29 (#1362)
+
+1. "Did they call it a pistol in 1882?" (`day2.pistol.clear`): yes, everyday speech then beside "revolver" and "six-shooter". Unchanged; answered on #1059.
+2. "Remove line" (`after.aimed`): the stranger's three gun lines cut (part 1; kept in no_law.json's `cut`).
+3. "Cut" (No Law's beat 19): the stranger's leaving line `after.word` cut; he goes without a word (part 1; in `cut`).
+4. "14 comes before 13": Cody's "Ain't no law left..." before the shot (`murder.gloat`'s trigger; No Law's beats 13 and 14 swapped in MISSIONS.md and missions/1_opening.md).
+5. "Call him Kett" (`fight.runs`): the crew yell "Kett!", not "Red!"; Harlan first hears the name there (K3, VOICES.md).
+6. "He wouldn't know Harlan... sat with the bold cowboy" (`cabin.bargain_table`): Kett wasn't in the saloon, so he sells what he knows, who pays, and the line plays whatever Harlan did at the table. Read blind once.
