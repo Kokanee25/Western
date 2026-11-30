@@ -1,0 +1,43 @@
+# The Sound effects board's recordings (#1381; Sean, 2026-11-30: a board of its own beside the guns',
+# #1350): tools/sounds/fetch.py searches Freesound (CC0 only) for tools/sounds/queries_effects.json.
+# Freesound can't be reached from the workspace, so it runs here, on a push to claude/sound-effects*
+# that changes those files, or by hand. The pool goes to <branch>-pool (one orphan commit, [skip ci])
+# ENCRYPTED to tools/sounds/effects_key.pub (the board's own key pair, made by the session with
+# tools/sounds/pool_key.sh new; its private half never leaves that session): Freesound's API terms
+# allow intermediate copies only (1b, 4a). The sounds workflow (sounds.yml) is the dynamite's and guns'.
+name: Sounds fetch (effects board)
+
+on:
+  push:
+    branches: ["claude/sound-effects*"]
+    paths: ["tools/sounds/queries_effects.json", "tools/sounds/effects_key.pub", ".github/workflows/sounds_effects.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch
+        env:
+          FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+        run: python3 tools/sounds/fetch.py --out=build/sounds --queries=tools/sounds/queries_effects.json 2>&1 | tee build-sounds.log
+      - name: Seal the pool
+        if: always()
+        run: |
+          mkdir -p build/push
+          cp build-sounds.log build/push/ || true
+          cp tools/sounds/effects_key.pub tools/sounds/pool_key.pub   # on the runner only: pool_key.sh seals to pool_key.pub
+          tools/sounds/pool_key.sh seal build/sounds build/push
+      - name: Commit to the pool branch
+        if: always()
+        run: |
+          cd build/push
+          git init -q -b pool
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "Sounds fetched by run ${{ github.run_number }} [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "pool:${{ github.ref_name }}-pool"
