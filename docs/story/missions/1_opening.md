@@ -843,8 +843,11 @@ sheriff died [built:no_justice_camp].
 9. The raid's damage is still there: burned belongings, bullet holes. [D, sean-card; built with stand-in props]
 10. Joe: "Wait here." He goes to the survivors. Their talk is in Ute and isn't written ("a Southern Ute speaker or
     not at all"); no survivor is shown until the Studio has them, "made with care". [built]
-11. Joe comes back and tells it: six men, maybe seven; the one who did it wore a faded red shirt; they rode for the
-    hills. [D that they name him "by one thing: a faded red shirt" and know the way, sean-card; built]
+11. Joe comes back and tells it: six men, maybe seven; who they killed (two old men, his wife's grandmother, two
+    women at the creek), that they scalped the dead, that three of them raped his wife and then killed her; the one
+    who did it wore a faded red shirt; they rode for the hills. Said, never shown: the scene shows no wounds. [D that
+    they name him "by one thing: a faded red shirt" and know the way, sean-card; built. The account: D, Sean
+    2026-11-30 (#1059); its words (`camp.what`) rewritten for his Script OK (#1376), the game says the old ones]
 12. If Harlan followed Cody on night one, Joe sees he already knows the way. [D, Sean's pick 2026-11-09; built]
 13. Joe puts on a cowboy's hat and neckerchief and says why: so the gang's friends won't take revenge on his
     people. [D, sean-card; "Keep the costume", Sean 2026-11-11; built]
@@ -880,6 +883,13 @@ sheriff died [built:no_justice_camp].
 26. Inside, Kett is cornered, frightened and unarmed, hands up. He surrenders and begs to be taken in. [D,
     sean-card; built]
 27. Joe comes in behind, draws his knife and walks to him. [D, sean-card; built: knife in hand, gun holstered]
+    Before the knife (S52; D that it's proven in play, Sean 2026-11-30, #1059; the rest P·bible, #1376): Kett's
+    saddle hangs on a peg inside the door, S. KETT cut in the cantle, the camp's scalps tied to its strings. Joe
+    takes them down one at a time and puts them inside his shirt ("Four. Five. ... And hers.", `cabin.scalps`); Kett: "That
+    ain't... that ain't my rig!" (`cabin.not_mine`). **For the build:** the saddle is a prop for the prop lab (a worn stock saddle
+    on a peg, the name cut by knife in the cantle, the scalps at the saddle strings: dark hair, seen at the saddle's
+    distance and never closer, nothing on the camp's bodies); gameplay plays the two lines and Joe's taking them
+    down (an act, not a cutscene) after Sean's Script OK. Not built.
 28. Kett bargains: he'll say who sent him. [P, script; built line]
 29. Joe turns to Harlan: "Are you going to stop me?" The player must look Joe in the eye and answer with his head.
     [D, sean-card; built]
@@ -907,7 +917,8 @@ sheriff died [built:no_justice_camp].
 40. The man on the platform who lets him go is Rourke or his officer. [D, Sean 2026-11-09, picked from the story
     judge. C8 a (P): Rourke's officer comes on the train with a paper, a crime against a Ute woman on the
     reservation being the United States' matter, and turns him loose there "for want of a witness the court will
-    hear"]
+    hear"] (since 2026-11-30 the paper says the killings at the camp, not a crime against one woman; the scalps
+    went with Joe to be buried, so nothing reaches a court)
 41. Kett comes back and walks free through Salt Creek; Harlan can run into him. "No new mission is needed, just a
     man on the street." [D, sean-card]
 42. Joe learns of the release when the town does. [D, sean-card; VOICES]

@@ -16,7 +16,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   undertaker's lines aren't wired; the coat isn't drawn bloody. **Next: the whole mission end to end (#876).**
 - **The scripts' lines (#1060):** the game says the OK'd scripts' words; callbacks gated on facts (`sheriff.shook`,
   `nolaw.seen_from`, `sheriff.care`, `nolaw.accepted`, `nojustice.answer`; `nojustice.kett_saw_joe` with Joe's hat off
-  at the knife). What's left is `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`).
+  at the knife). What's left is `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`;
+  part 8, the camp, waits on Script OK, #1376).
   Trap: the road writes `sheriff.care` "left him", day 2 "left": test with `begins_with("left")`.
 - **No Justice: steps 1-4 done** (#843's plan; each `-- --world=valley --mission=<m>`, bridge `moment <m> set_up=1`).
   Joe is `CompanionBrain` (`--joe`, the lab's `joe=1`, `--joe-tune`); `held`, a scene walks him and he doesn't step out

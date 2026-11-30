@@ -392,6 +392,17 @@ although I'm sure people will be guessing it right away"); the plants and the pa
 - Pays off mid-game: the first time nobody stands behind him. The widow's lane, walked in at gunpoint
   (`CONTRADICTIONS.md` f6), is the likely place; the raid if not. And the Baron's contempt for a job half done.
 
+**S52. The scalps on Kett's saddle** · T2 · D that the raid is said and proven in play (Sean, 2026-11-30, #1059:
+"it needs to mention the scalping and murder and rape so that when Joe gets his revenge it's just"); the saddle and
+the lines P·bible (#1376). Two things, of two kinds (rule 3):
+- **Said:** at the camp, Joe gives the survivors' account (`camp.what`): five dead by relation, scalped, and his wife
+  raped by three of them and killed. Never shown: the camp scene shows no wounds.
+- **Seen:** in the cabin, Kett's saddle on a peg by the door, S. KETT cut in the cantle, the scalps tied to its
+  strings. Joe takes them down and counts them ("Four. Five. ... And hers.", `cabin.scalps`); Kett denies the rig
+  (`cabin.not_mine`). The name was yelled in the fight (K3), the red shirt is in the corner (S1): one man.
+- Pays off: the nod at the cabin is asked with the proof in Joe's shirt; Sean's early note that "the bandits are scalp
+  hunters" (2026-10-06) holds. Joe takes them to bury, so no evidence reaches the court and the release (S6) stands.
+
 ## Missing
 
 **Payoffs with no setup:**

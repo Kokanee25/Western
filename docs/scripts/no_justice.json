@@ -4,7 +4,7 @@
   "title": "No Justice",
   "mission": "no-justice (built to its four endings, #966; the jail and the release are not built)",
   "year": 1882,
-  "status": "rewritten 2026-11-17 in the house style (#1056): waiting on Sean's Script OK again",
+  "status": "rewritten 2026-11-30 (#1376): the camp's account and the scalps in the cabin; waiting on Sean's Script OK again",
   "written": "2026-11-12",
   "sources": [
     "docs/missions/no-justice.md (Sean's card of 2026-11-09, on PR #743's branch)",
@@ -22,7 +22,8 @@
     "Joe is a man whose wife was murdered, and he talks about horses, dogs, a hat and what her mother will ask. He never says what he feels. 'It is done' and 'It did not give her back' are gone for that reason.",
     "The town remembers: lines with an 'If:' wait on what you did (carried the sheriff or left him, sat at Earl's table, went out after Cody). Joe has heard all of it.",
     "Kett has been in the state prison at Cañon City and rates jails by their supper. He has seen Joe's face at the cabin, so in the arrest ending the costume has not held with him.",
-    "Sean's board notes applied 2026-11-29 (#1362): the crew yell 'Kett', not 'Red' (fight.runs); Kett's bargain_table re-written to what he knows (he wasn't in the saloon)."
+    "Sean's board notes applied 2026-11-29 (#1362): the crew yell 'Kett', not 'Red' (fight.runs); Kett's bargain_table re-written to what he knows (he wasn't in the saloon).",
+    "Sean, 2026-11-30 (#1059, #1376): the camp says what Kett's men did. camp.what is the survivors' account as Joe gives it: who was killed, that the dead were scalped, and that three of them raped his wife and then killed her. The doctor still stops himself ('His wife... she's dead.'); it is Joe's to tell, and at the camp he does. The proof is in the cabin: the scalps on Kett's saddle (S52). Checked and kept as they are: doctor.who, doctor.warning, doctor.cowboy, camp.shirt, cabin.murder ('He had his hands up.', Sean's card) and the release's lines; the jail's setting now says the killings, not a crime against one woman."
   ],
   "words_to_check": [
     {
@@ -53,7 +54,8 @@
       "what": "The faded red shirt (paid off)",
       "here": [
         "camp.shirt",
-        "fight.runs"
+        "fight.runs",
+        "cabin.scalps"
       ]
     },
     {
@@ -125,6 +127,16 @@
       "here": [
         "ride.carried"
       ]
+    },
+    {
+      "id": "S52",
+      "what": "The scalps on Kett's saddle (the proof in play)",
+      "here": [
+        "camp.what",
+        "cabin.scalps",
+        "cabin.not_mine"
+      ],
+      "status": "P·bible (#1376): Sean's decision of 2026-11-30, the saddle and its place this script's"
     }
   ],
   "cast": [
@@ -401,17 +413,19 @@
           "trigger": "He comes back from the survivors",
           "when": "any",
           "condition": "flat, controlled",
-          "delivery": "A list. If he stops on any of it he won't go on.",
+          "delivery": "A list, in the order they told it to him, one thing at a time. If he stops on any of it he won't go on. Nothing in the voice on the worst of it; it is said the same as the dogs.",
           "words": [
             {
-              "text": "Six men. One says seven. They shot the dogs first. We were four days out, after elk.",
-              "status": "built"
+              "text": "Six men. One says seven. They shot the dogs first. Two old men. My wife's grandmother. Two women down at the creek. They killed them and they scalped them. Three of them raped my wife. Then they killed her. They scalped her too. We were four days out, after elk.",
+              "status": "rewritten"
             }
           ],
           "takes": [],
           "was": [
-            "Six of them. Seven, one says. They came in the night. We were four days gone, hunting. Four days."
-          ]
+            "Six of them. Seven, one says. They came in the night. We were four days gone, hunting. Four days.",
+            "Six men. One says seven. They shot the dogs first. We were four days out, after elk."
+          ],
+          "note": "Sean, 2026-11-30 (#1059, #1376): the camp must say what Kett's men did, so that Joe's revenge is just: the murders, the scalping, and his wife raped and killed. Said, never shown. Who was killed is by relation (no names until a Southern Ute speaker gives them). Five dead and his wife: cabin.scalps counts the same. The game says the old words (built) until Sean taps Script OK. Read blind once (2026-11-30): the dead now come as a list, not one long sentence."
         },
         {
           "id": "camp.shirt",
@@ -846,7 +860,7 @@
       "title": "The cabin",
       "when": "Inside the main cabin",
       "built": false,
-      "setting": "Harlan forces the door (a kick, or through a wall), Joe close behind. The red shirt is cornered, frightened and unarmed; he surrenders and begs to be taken in. Joe draws his knife and asks if Harlan is going to stop him. The nod answers: nod, I'll stop you; shake, I won't. Stepping between them, drawing on the man or walking out answer too.",
+      "setting": "Harlan forces the door (a kick, or through a wall), Joe close behind. Kett's saddle hangs on a peg inside the door, S. KETT cut in the cantle, and the camp's scalps are tied to its strings: the first thing Joe sees (S52). The red shirt is cornered, frightened and unarmed; he surrenders and begs to be taken in. Joe draws his knife and asks if Harlan is going to stop him. The nod answers: nod, I'll stop you; shake, I won't. Stepping between them, drawing on the man or walking out answer too.",
       "lines": [
         {
           "id": "cabin.barred",
@@ -903,6 +917,47 @@
           "was": [
             "It weren't only me. Ask them. It weren't only me."
           ]
+        },
+        {
+          "id": "cabin.scalps",
+          "speaker": "joe",
+          "trigger": "Joe comes in and sees the saddle by the door, before he goes to Kett",
+          "when": "Joe in the cabin (any ending he walks in on)",
+          "condition": "counting",
+          "delivery": "He doesn't look at Kett yet. He takes them off the saddle strings one at a time, counting under his breath, and puts them inside his shirt. Only the end is said aloud, to nobody. Then he draws the knife.",
+          "words": [
+            {
+              "text": "Four. Five. ... And hers.",
+              "status": "new"
+            }
+          ],
+          "setups": [
+            "S52",
+            "S1"
+          ],
+          "note": "The proof in play (Sean, 2026-11-30, #1059): the camp's dead, counted as camp.what gave them (two old men, her grandmother, two women, and his wife). The saddle has Kett's name, which Harlan has just heard yelled in the fight, so the scalps, the name and the red shirt in the corner are one man. Joe takes them to bury; nothing of them is shown closer than the saddle.",
+          "added": "2026-11-30 (#1376)",
+          "takes": []
+        },
+        {
+          "id": "cabin.not_mine",
+          "speaker": "kett",
+          "trigger": "Joe takes them down",
+          "when": "after cabin.scalps",
+          "condition": "terrified, lying",
+          "delivery": "Too quick, with his own name cut in the leather a yard from him. The salesman's lie, and he can hear it isn't selling.",
+          "words": [
+            {
+              "text": "That ain't... that ain't my rig! That's one of them boys' out there. I never raised no hair in my life, Deputy, I swear to God!",
+              "status": "new"
+            }
+          ],
+          "setups": [
+            "S52"
+          ],
+          "added": "2026-11-30 (#1376)",
+          "takes": [],
+          "note": "Read blind once (2026-11-30): the first wording ('That ain't my rig! That's theirs, out there! I never took no hair') was too tidy for a man cracking; 'raise hair' is the period's phrase."
         },
         {
           "id": "cabin.knife",
@@ -1169,7 +1224,7 @@
       "title": "The jail and the release",
       "when": "Salt Creek, the arrest ending (C8 a: P until Sean nods)",
       "built": false,
-      "setting": "Kett sits a couple of days in Harlan's jail. Then the train brings Rourke's officer with a paper: a crime against a Ute woman on the reservation is the United States' matter, not the county's. Harlan hands him over on the platform, and the officer turns him loose for want of a witness the court will hear. Later Kett walks Main Street.",
+      "setting": "Kett sits a couple of days in Harlan's jail. Then the train brings Rourke's officer with a paper: the killings at a Ute camp on the reservation are the United States' matter, not the county's. Harlan hands him over on the platform, and the officer turns him loose for want of a witness the court will hear. Later Kett walks Main Street.",
       "lines": [
         {
           "id": "jail.kett",
@@ -1281,7 +1336,7 @@
       ]
     }
   ],
-  "rewritten": "2026-11-26",
+  "rewritten": "2026-11-30",
   "facts": [
     {
       "fact": "sheriff.care",
@@ -1358,5 +1413,5 @@
       "why": "Barks in a gunfight: plain on purpose."
     }
   ],
-  "rewritten_at": "2026-11-29T18:00:00Z"
+  "rewritten_at": "2026-11-30T18:00:00Z"
 }
