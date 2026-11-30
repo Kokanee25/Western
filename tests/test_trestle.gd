@@ -291,6 +291,78 @@ func test_a_save_keeps_the_bridge_wreck() -> void:
 
 
 
+
+## A save after a proper job (#1372): three bents cut out and both rails cut over the middle one.
+## Built again and the save put back, the cut rails' lengths stand on their ties (the gap broken on
+## each side, the lengths either side not), the track's state reads the same rails gone, and the
+## rails that hung over the hole hang again on their pins where they hung (they don't drop), and
+## the ties from them on their spikes.
+func test_a_save_keeps_the_cut_and_hanging_rails() -> void:
+	var line := _line()
+	var tr: Trestle = line.trestles[0]
+	tr.settle()
+	var mid := _mid(tr)
+	var i := tr.bents.find(mid)
+	var kg := Blast.t().tnt_per_stick * 4.0
+	var s := float(mid.s)
+	for side in [-1, 1]:
+		Blast.detonate(world, _against_rail(tr, s, side), kg)
+	await physics_frames(10)
+	for k in 3:
+		_cut_bottom(tr, tr.bents[i - 1 + k])
+	tr.settle()
+	await physics_frames(60 * 4)
+	# (A save comes when he sleeps, long after: the hanging rails at rest, not swinging.)
+	await wait_until(func() -> bool: return tr.hanging.all(func(h: Dictionary) -> bool:
+		return not is_instance_valid(h.body) or (h.body as RigidBody3D).linear_velocity.length() < 0.05), 60 * 30)
+	var d := tr.save_dict()
+	var track := line.state.to_dict()
+	check(not (d.cuts as Dictionary).is_empty(), "rails cut (%d)" % (d.cuts as Dictionary).size())
+	var pins := (d.pins as Array).size()
+	var hung := tr.hanging.size()
+	check(pins > 0 and hung > 0, "rails hang over the hole (%d on %d pins)" % [hung, pins])
+	var gone_before := _rails_gone(tr)
+	var hung_at := {}
+	for h: Dictionary in tr.hanging:
+		hung_at[(h.member as StructureMember).member_id] = tr.crossing_frame().affine_inverse() * (h.body as RigidBody3D).global_position
+	var json: Dictionary = JSON.parse_string(JSON.stringify(d))
+	var track_json: Dictionary = JSON.parse_string(JSON.stringify(track))
+	line.free()
+	await physics_frames(2)
+	var again := _line()
+	var tr2: Trestle = again.trestles[0]
+	check_eq(tr2.restore_dict(json), 0, "every member and pin found")
+	check_eq(again.state.from_dict(track_json), 0, "the track's damage placed")
+	tr2.settle()
+	await physics_frames(60 * 2)
+	check_eq(_rails_gone(tr2), gone_before, "the same stretches of rail gone, side by side")
+	for side in [-1, 1]:
+		var piece := tr2.rail_at(side, s - 1.0)
+		check(piece != null and String(piece.member_id).get_slice("/", 4) in ["a", "b"], "a cut rail's length in its place (side %d: %s)" % [side, piece.member_id if piece else "none"])
+		var broken_here := false
+		for w: Dictionary in again.state.at(s):
+			broken_here = broken_here or (w.kind == &"broken" and int(w.side) == side)
+		check(broken_here, "the line broken at the cut on side %d" % side)
+	check_eq(tr2.hanging.size(), hung, "the same rails hang")
+	var worst := 0.0
+	for h: Dictionary in tr2.hanging:
+		var was: Vector3 = hung_at.get((h.member as StructureMember).member_id, Vector3.INF)
+		var off := (tr2.crossing_frame().affine_inverse() * (h.body as RigidBody3D).global_position).distance_to(was)
+		worst = maxf(worst, off)
+	check(worst < 0.5, "each hanging where it hung (worst %.2f m off)" % worst)
+	check_eq(tr2.save_dict().pins.size(), pins, "on their pins")
+	check_eq(tr2.spikes.size(), (d.spikes as Array).size(), "the ties hang from them by their spikes again")
+
+
+## The rails gone (by the track's own damage list): side and stretch, sorted.
+func _rails_gone(tr: Trestle) -> Array:
+	var out := []
+	for r: Dictionary in tr.damage().rails:
+		out.append("%d %.2f-%.2f" % [int(r.side), float(r.a), float(r.b)])
+	out.sort()
+	return out
+
+
 # --- Round 3 (#658): the rails torn at the hole, the train off the end, coupled till it lands -----
 
 ## A charge's spot against a rail's outer face at s (a bundle of `sticks`, on the ties).
@@ -356,6 +428,23 @@ func test_rails_over_a_long_hole_hang_and_go_under_the_engine() -> void:
 		var rb := h.body as RigidBody3D
 		var rail_y := (tr.line.global_transform * tr.line.point_at((float(h.a) + float(h.b)) * 0.5)).y
 		check(rb.global_position.y > rail_y - 4.0, "a hanging rail still up by the deck (%.1f m under it)" % (rail_y - rb.global_position.y))
+	# The ties over the hole hang from them by their spikes (#1372), a rope ladder; the deck's other
+	# timbers (the guards over the ties' ends, the stringers) went down.
+	var ladder := {}
+	var low := 0.0
+	for sp: Dictionary in tr.spikes:
+		var rb := sp.body as RigidBody3D
+		if is_instance_valid(rb) and not ladder.has(rb):
+			ladder[rb] = true
+			var l := tr.line.global_transform.affine_inverse() * rb.global_position
+			low = maxf(low, tr.line.point_at(tr.line.curve.get_closest_offset(l)).y - l.y)
+	check(ladder.size() >= 15, "the ties hang from the rails (%d, %d drawn)" % [ladder.size(), tr.ties_drawn])
+	check(low < 4.0, "up by the rails (the lowest %.1f m under the rail)" % low)
+	var gone := {"guard": 0, "stringer": 0}
+	for m in tr.get_members():
+		if m.broken and gone.has(String(m.kind)):
+			gone[String(m.kind)] += 1
+	check(int(gone.guard) > 0 and int(gone.stringer) > 0, "the guards and stringers went down (%s)" % gone)
 	var train := _coming(line, float(mid.s), 70.0, 30.0)
 	var ok := await wait_until(func() -> bool: return not train.derail.is_empty(), 60 * 20)
 	check(ok, "the train goes off the end")

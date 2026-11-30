@@ -1,0 +1,6 @@
+# Trestle round 4 (#1372): Sean's trial on #1371, b. The proper job (three bents, both rails at the hole's ends), from the floor.
+# python3 tools/bridge.py run experiments/trestle_lab/films/r4_floor_b.txt --size=960x540 --movie=build/films/r4_floor_b.avi --timeout=3000
+trestle_lab
+train_caption B: a coupler in the air lets go past 390 kN (its pin sheared). The same job, 40 km/h.
+trestle_cam floor
+trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=60 kmh=40 run_up=120 secs=9 couplers=air

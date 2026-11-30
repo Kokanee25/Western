@@ -51,13 +51,22 @@ RUNS = {
     "bundles_two": ("two bundles of four on the inner posts, the plunger, no train", {"how": "stick", "posts": "inner", "sticks": 4, "stagger": 1}),
     "bundles_two_one_tick": ("the same, both on one tick", {"how": "stick", "posts": "inner", "sticks": 4, "stagger": 0}),
     "bundles_two_under_40": ("two bundles of four on the inner posts, the plunger as the engine comes on (40 m short) at 40 km/h", {"how": "stick", "posts": "inner", "sticks": 4, "stagger": 1, "train": "cross", "when": "under", "lead": 40, "kmh": 40}),
+    # Round 4 (#1372): Sean's trial on #1371. The proper job as three_rails_under_40, with the couplers
+    # held in the air (A, round 3's) or letting go past TrainTuning.coupler_air_pull_b (B), at line
+    # speed (40 km/h, ~11 m/s: round 3's runs were already at it when the engine left the rails) and
+    # at 25 km/h (~7 m/s, the speed round 3's engine had as it went over).
+    "r4_a": ("A: the proper job at 40 km/h, the couplers holding in the air (round 3's)", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "rails": "edges", "train": "cross", "when": "under", "lead": 60, "kmh": 40}),
+    "r4_b": ("B: the same, a coupler in the air letting go past 390 kN", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "rails": "edges", "train": "cross", "when": "under", "lead": 60, "kmh": 40, "couplers": "air"}),
+    "r4_b_fast": ("B at 60 km/h (~17 m/s: faster than the line's, to see what carries it to the far bents)", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "rails": "edges", "train": "cross", "when": "under", "lead": 90, "kmh": 60, "couplers": "air"}),
+    "r4_b_slow": ("B at 25 km/h (~7 m/s)", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "rails": "edges", "train": "cross", "when": "under", "lead": 40, "kmh": 25, "couplers": "air"}),
 }
 
 
 # The train going over is chaotic (Jolt's threads, where the charges fall against the frames): these
 # run three times each (name_r2, name_r3 beside name).
 REPEAT = ["one_under_40", "two_under_40", "three_under_40", "three_under_40_coach", "bundles_two_under_40",
-          "one_post_under_40", "two_rails_under_40", "three_rails_under_40", "three_rails_early", "three_rails_late"]
+          "one_post_under_40", "two_rails_under_40", "three_rails_under_40", "three_rails_early", "three_rails_late",
+          "r4_a", "r4_b", "r4_b_slow", "r4_b_fast"]
 for _n in REPEAT:
     for _k in (2, 3):
         RUNS[f"{_n}_r{_k}"] = (RUNS[_n][0] + f" (run {_k})", RUNS[_n][1])
@@ -159,10 +168,59 @@ def table3(out, names):
 
 ROUND3 = ["bent_blown", "three_blown", "three_rails_blown"] + [f"{n}{k}" for n in
           ["one_post_under_40", "bundles_two_under_40", "one_under_40", "two_under_40", "two_rails_under_40",
-           "three_under_40", "three_rails_under_40", "three_rails_early", "three_rails_late"] for k in ("", "_r2", "_r3")]
+           "three_under_40", "three_rails_under_40", "three_rails_early", "three_rails_late",
+          "r4_a", "r4_b", "r4_b_slow", "r4_b_fast"] for k in ("", "_r2", "_r3")]
+
+
+ROUND4 = [f"{n}{k}" for n in ["r4_a", "r4_b", "r4_b_slow", "r4_b_fast"] for k in ("", "_r2", "_r3")]
+
+
+def table4(out, names):
+    """The trial (#1372): how far the engine carried (at 20 m down, and where it lay at the end), the
+    bents and stringers the train broke after it left the rails, where the cars ended, the couplers."""
+    rows = ["| Run | Train | Off at (km/h) | Engine carried: 20 m down / at rest (m) | Couplers let go in the air (kN) | Most pull held in the air (kN) | Bents it struck (fresh / already hurt) | Broken after it left the rails | Cars at rest: s past the end, m down |",
+            "|---|---|---|---|---|---|---|---|---|"]
+    for name in names:
+        p = os.path.join(out, f"{name}.json")
+        if not os.path.exists(p):
+            continue
+        d = json.load(open(p))
+        f = d.get("flight") or {}
+        w = d.get("wreck") or {}
+        s0 = f.get("left_at_s", 0)
+        ed = f.get("engine_down") or {}
+        ev = w.get("events", [])
+        kmh = next((e["kmh"] for e in ev if e["what"] == "fell"), 0)
+        pulled = [f"{e['between'][0]}-{e['between'][1]} {e['kn']} @{e['t']:.1f}s" for e in ev if e["what"] == "coupler pulled"]
+        rest = []
+        eng_rest = "-"
+        for x in w.get("where", []):
+            car, part = x.split(" ")[0].split("/")
+            bits = x.split(" ")
+            ss = float(bits[1][1:]); dy = float(bits[2][2:])
+            if part in ("whole", "front"):
+                rest.append(f"{car}: {ss - s0:+.0f}, {-dy:.0f}")
+            if car == "0":
+                eng_rest = f"{ss - s0:.1f}"
+        bh = d.get("bents_hit") or {}
+        ap = d.get("air_pull_kn") or {}
+        rows.append(f"| {name} | {outcome3(d)} | {kmh:.0f} | {ed.get('carried_m', '-')} / {eng_rest} | {'; '.join(pulled) or '-'} | "
+                    f"{max(ap.values()) if ap else '-'} | {len(bh.get('new_bents', []))} / {len(bh.get('hurt_bents_more', []))} | {bh.get('broken_after_by_kind', {})} | {'; '.join(rest)} |")
+    text = "\n".join(rows) + "\n"
+    with open(os.path.join(out, "table4.md"), "w") as fh:
+        fh.write(text)
+    print(text)
 
 
 def main():
+    if opt("round4"):
+        out = opt("out", "build/trestle/r4")
+        if not opt("table"):
+            os.makedirs(out, exist_ok=True)
+            for n in (opt("only").split(",") if opt("only") else ROUND4):
+                run_one(n, RUNS[n][1], out)
+        table4(out, ROUND4)
+        return
     if opt("round3"):
         out = opt("out", "build/trestle/r3")
         if not opt("table"):

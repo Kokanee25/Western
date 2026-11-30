@@ -1,0 +1,6 @@
+# Trestle round 4 (#1372): Sean's trial on #1371, a. The proper job (three bents, both rails at the hole's ends), from the rim.
+# python3 tools/bridge.py run experiments/trestle_lab/films/r4_rim_a.txt --size=960x540 --movie=build/films/r4_rim_a.avi --timeout=3000
+trestle_lab
+train_caption A: the couplers hold in the air (round 3's). A proper job, the engine coming on at 40 km/h.
+trestle_cam rim 60 22
+trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=60 kmh=40 run_up=120 secs=9 couplers=hold

@@ -21,6 +21,8 @@ extends Node
 ##   kmh     the train's speed (held; nobody watches: it's the trap)                     30
 ##   run_up  m back from the bridge's start it starts                                     250
 ##   riders  passengers in the coach                                                      0
+##   couplers hold (A: round 3's, they hold till the cars are down) | air (B: one in the air lets
+##           go past TrainTuning.coupler_air_pull_b) | a pull in kN                       hold
 ##   secs    s watched after the charge (and after the train's off the rails)            10
 ##   out     the summary's file (JSON)
 ##   fresh   1: on a viaduct built afresh (0: as it stands)                              1
@@ -105,7 +107,7 @@ var _off_wall := -1.0
 
 static func parse(a: Array) -> Dictionary:
 	var spec := {"bent": "mid", "bents": 1, "story": "bottom", "posts": "all", "how": "stick", "sticks": 4, "at": 0.6,
-		"train": "none", "when": "before", "wait": 6.0, "lead": 0.0, "kmh": 30.0, "run_up": 250.0, "riders": 0,
+		"train": "none", "when": "before", "wait": 6.0, "lead": 0.0, "kmh": 30.0, "run_up": 250.0, "riders": 0, "couplers": "hold",
 		"secs": 10.0, "out": "", "fresh": 1, "stagger": 1, "board": -1}
 	for w: String in a:
 		var kv := w.split("=", true, 1)
@@ -234,6 +236,8 @@ func run(spec: Dictionary) -> Dictionary:
 	var bents := pick_bents(tr, spec)
 	var bent_s := float(bents[0].s) if not bents.is_empty() else (tr.from_s + tr.to_s) * 0.5
 	var crossing := str(spec.train) == "cross"
+	var cp := str(spec.couplers)
+	train.tuning.coupler_air_pull = 0.0 if cp == "hold" else (TrainTuning.coupler_air_pull_b if cp == "air" else float(cp))
 	if crossing:
 		train.place(maxf(tr.from_s - float(spec.run_up), train.sim.length + 5.0), 0.0)
 		train.sim.set_speed(float(spec.kmh) / 3.6)
@@ -289,6 +293,7 @@ func run(spec: Dictionary) -> Dictionary:
 		if t_off < 0.0 and not train.derail.is_empty():
 			t_off = now
 			_off_wall = _wall()
+			_broken_at_off = _broken_ids(tr)
 			_flight.clear()
 		if t_fire >= 0.0 and now - t_fire <= 8.0 and Engine.get_physics_frames() % 15 == 0:
 			_deck_sample(tr, spec, now - t_fire)
@@ -371,7 +376,12 @@ func _trace(tr: Trestle, train: Train, t: float) -> void:
 			var c: Node = hit.collider
 			var ms: Array = c.get_meta(&"members", []) if c.has_meta(&"members") else []
 			under = "%s %s%s" % [c.name, str(ms.slice(0, 2)) if not ms.is_empty() else "", " F" if c is RigidBody3D and (c as RigidBody3D).freeze else ""]
-	_flight.append({"t": snappedf(t, 0.01), "cars": cars, "couplers": train.wreck.couplers.size(), "under": under})
+	var touch := []
+	if e != null:
+		for b in e.get_colliding_bodies():
+			var nm := String((b as StructureMember).member_id).get_slice("/", 1) + "/" + String((b as StructureMember).kind) if b is StructureMember else (str(b.get_meta(&"members", []).slice(0, 1)) + ("H" if b.has_meta(&"hanging_rail") else "") if b.has_meta(&"members") else String(b.name))
+			touch.append(nm)
+	_flight.append({"t": snappedf(t, 0.01), "cars": cars, "couplers": train.wreck.couplers.size(), "under": under, "touch": touch})
 
 
 ## The flight's numbers: where the deck ended under the engine (the first broken stretch it left
@@ -442,6 +452,49 @@ func _deck_sample(tr: Trestle, spec: Dictionary, t: float) -> void:
 			if rb.freeze:
 				high_frozen += 1
 	_deck_line.append([snappedf(t, 0.01), standing, caps, ties, high, high_frozen, _broken(tr)])
+
+
+## The bridge broken before the train left the rails (#1372): its members' ids.
+var _broken_at_off := {}
+
+
+func _broken_ids(tr: Trestle) -> Dictionary:
+	var out := {}
+	for m in tr.get_members():
+		if m.broken:
+			out[m.member_id] = true
+	return out
+
+
+## What the train broke on its way down and where it landed (#1372): the bents with nothing broken
+## before it left the rails that had members broken after, the bents already hurt that lost more,
+## and the stringers and other members broken after, by kind.
+func _bents_hit(tr: Trestle, _spec: Dictionary) -> Dictionary:
+	if _broken_at_off.is_empty():
+		return {}
+	var before := {}
+	var after := {}
+	var kinds := {}
+	var re := RegEx.create_from_string("bent(\\d+)")
+	for m in tr.get_members():
+		var id := String(m.member_id)
+		var hit := re.search(id)
+		if _broken_at_off.has(m.member_id):
+			if hit:
+				before[hit.get_string(1)] = true
+			continue
+		if not m.broken:
+			continue
+		kinds[String(m.kind)] = int(kinds.get(String(m.kind), 0)) + 1
+		if hit:
+			after[hit.get_string(1)] = int(after.get(hit.get_string(1), 0)) + 1
+	var fresh := []
+	var more := []
+	for b: String in after:
+		(more if before.has(b) else fresh).append(int(b))
+	fresh.sort()
+	more.sort()
+	return {"new_bents": fresh, "hurt_bents_more": more, "broken_after_by_kind": kinds}
 
 
 ## What the train took with it (#658: "maybe taking the timbers with it"): the bridge's pieces that
@@ -594,6 +647,8 @@ func summary(spec: Dictionary, tr: Trestle, train: Train, t_fire: float, t_off: 
 		out["wreck"] = {"bodies": train.wreck.bodies.size(), "fell_into_gorge": fell, "events": train.wreck.events.duplicate(), "where": where, "gaps": gaps,
 			"bents_s": pick_bents(tr, spec).map(func(b: Dictionary) -> float: return snappedf(float(b.s), 0.1))}
 		out["flight"] = flight_report(tr, train)
+		out["air_pull_kn"] = train.wreck.max_air_pull.duplicate()
+		out["bents_hit"] = _bents_hit(tr, spec)
 	out["rail_events"] = tr.rail_events.duplicate()
 	out["high_rubble"] = high_rubble(tr)
 	out["carried"] = carried(tr)
