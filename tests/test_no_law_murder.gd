@@ -107,7 +107,7 @@ func test_the_murder_with_you_sat_at_the_table() -> void:
 	var sat := await wait_until(func() -> bool: return m._str_state == &"sat", 60 * 30)
 	check(sat and _chair("n").seated == m.stranger, "the stranger sits in the free (north) chair (%s)" % m.result())
 	check(m.events.any(func(e: Array) -> bool: return String(e[1]).begins_with("the stranger sits")) and m.state == &"stranger", "sat before Cody comes in (%s)" % [m.events])
-	check_eq(_lines_of("stranger"), ["Evening. Mind if I sit in a while?"], "his first line first")
+	check_eq(_lines_of("stranger"), ["Evening. Harlan, isn't it? Sit with me a while, if you've no objection."], "his first line first")
 	var stopped := await wait_until(func() -> bool: return m.state not in [&"stranger", &"come"], 60 * 40)
 	check(stopped, "Cody comes up to Earl (%s)" % m.result())
 	check(f.cards.state == &"stopped" and f.cards.stop_reason == &"cody" and f.cards.holds.has(&"cody"), "the game stopped and held (%s)" % f.cards.state)
@@ -160,15 +160,29 @@ func test_the_murder_with_you_sat_at_the_table() -> void:
 	r = m.result()
 	check(over and r.end == "done", "it plays out (%s)" % r)
 	check(_lines_of("cody").any(func(l: String) -> bool: return "no law" in l), "no law to save him (%s)" % [_lines_of("cody")])
+	var evs: Array = m.events.map(func(e: Array) -> String: return String(e[1]))
+	var gloat_i := evs.find("Cody: no law")
+	var shot_i := -1
+	for i in evs.size():
+		if evs[i].begins_with("Cody shoots Earl") and shot_i < 0:
+			shot_i = i
+	check(gloat_i >= 0 and shot_i > gloat_i, "his word over Earl before the shot (#1362: %s)" % [evs])
+	# No sheriff.care in this valley (the road not played): the drink and his word on the sheriff,
+	# not what he's heard of you.
+	var sl := _lines_of("stranger")
+	check(sl.has("What'll you take? ... No, put your money up. I asked you.") and sl.has("I only met him the once. He seemed a good man. He didn't deserve that."), "the stranger's drink and his word on the sheriff, before Cody (%s)" % [sl])
+	check(not sl.any(func(l: String) -> bool: return "the sheriff in" in l or "East Road" in l), "nothing of you and the sheriff (%s)" % [sl])
 	check(_lines_of("barkeep").has("Jesus, Cody, my chair!"), "the barman's first words")
 	check(m.events.any(func(e: Array) -> bool: return e[1] == "the barkeep by Earl"), "the barkeep comes round to Earl (%s)" % [m.events.slice(-6)])
 	check_eq(int(f.cards.report().cards_on_table), 0, "and gathers the cards")
-	# A gun on the stranger as he goes: he has his word.
+	# A gun on the stranger as he goes: he looks at you and says nothing (his gun lines cut, #1362),
+	# and he goes without a word (`after.word` cut).
+	check(not _lines_of("stranger").any(func(l: String) -> bool: return "Remember that" in l), "no leaving word (%s)" % [_lines_of("stranger")])
 	if m.stranger != null and is_instance_valid(m.stranger):
 		var n := _lines_of("stranger").size()
 		Events.deed.emit(p, &"aim_at", m.stranger, p.global_position)
 		await physics_frames(2)
-		check(_lines_of("stranger").size() == n + 1, "the stranger answers a gun on him (%s)" % [_lines_of("stranger")])
+		check(_lines_of("stranger").size() == n, "the stranger says nothing to a gun on him (%s)" % [_lines_of("stranger")])
 	# The room quiet from the shot to the barman's line: nobody else says a word.
 	var shot_t := -1.0
 	for e: Array in m.events:
@@ -500,3 +514,18 @@ func test_the_mission_flag_sets_up_the_night_and_the_clock_brings_the_murder() -
 		var shot := await wait_until(func() -> bool: return m.done or m.shots > 0, 60 * 120)
 		check(shot and m.shots > 0, "it plays to Cody's shot (%s)" % m.result())
 		check_eq(String(m.broken_by), "", "nothing broke the hold")
+
+
+## What the stranger says at the table by how you cared for the sheriff (no_law.json scene table,
+## #1060): both ways for each.
+func test_the_strangers_table_talk_knows_the_road() -> void:
+	var m := NoLawMurder.new()
+	StoryState.set_fact("sheriff.care", "good")
+	check_eq(m.table_talk(), ["table_drink", "table_talk", "table_good_man"], "you brought him in: he's heard")
+	StoryState.set_fact("sheriff.care", "poor")
+	check(m.table_talk().has("table_talk"), "brought in, unpacked: he's heard")
+	StoryState.set_fact("sheriff.care", "left him")
+	check_eq(m.table_talk(), ["table_drink", "table_talk_left", "table_good_man"], "you left him: he tells you")
+	StoryState.clear("sheriff.")
+	check_eq(m.table_talk(), ["table_drink", "table_good_man"], "no road played: neither")
+	m.free()

@@ -16,6 +16,8 @@ extends Act
 const ATTENDED := "attended"
 const DISTANCE := "distance"
 const MISSED := "missed"
+## The beats said to you, only if you came and stood near.
+const TO_YOU := ["baron_you", "baron_spring", "foreman", "you_came"]
 
 var folk: ValleyFolk
 var grave: Vector3
@@ -383,8 +385,8 @@ func _physics_process(delta: float) -> void:
 			var near := _flat(p.global_position, grave) < float(data.get("start_m", 16.0))
 			if state_t > float(data.get("gather_min_s", 6.0)) * _pace() and (near or state_t > float(data.get("gather_s", 150.0)) * _pace()):
 				_beats = [["say", "prayer"], ["do", "lower"], ["say", "commit"], ["do", "lowered"], ["say", "amen"], ["say", "town_1"], ["say", "town_2"], ["walk", "baron"],
-						["say", "offer"], ["say", "refuse"], ["do", "tally"], ["do", "baron_out"], ["say", "baron_you"],
-						["do", "baron_gone"], ["say", "you_came"], ["do", "to_grave"], ["do", "end"]]
+						["say", "offer"], ["say", "refuse"], ["say", "baron_pardon"], ["do", "tally"], ["do", "baron_out"], ["say", "baron_you"],
+						["say", "baron_spring"], ["say", "foreman"], ["do", "baron_gone"], ["say", "you_came"], ["do", "to_grave"], ["do", "end"]]
 				_beat = 0
 				_next_t = t + 1.5 * _pace()
 				_counting = true
@@ -432,12 +434,14 @@ func _service_step(p: Player) -> void:
 	match String(b[0]):
 		"say":
 			var who := man(StringName((data.get("speakers", {}) as Dictionary).get(what, "")))
-			if what in ["baron_you", "you_came"] and (outcome != ATTENDED or who == null or _flat(p.global_position, who.global_position) > float(data.get("prayer_m", 25.0))):
+			if what == "foreman" and not foreman_knows_you():
+				return
+			if what in TO_YOU and (outcome != ATTENDED or who == null or _flat(p.global_position, who.global_position) > float(data.get("prayer_m", 25.0))):
 				return  # for the one who came
 			if who == null or not who.physiology.is_conscious():
 				return
-			var text := line(what)
-			if what in ["baron_you", "you_came"]:
+			var text := line(said_as(what))
+			if what in TO_YOU:
 				var br := who.get_node_or_null(^"Brain") as CivilianBrain
 				if br:
 					br.faces = p.global_position + Vector3.UP * 1.5
@@ -461,6 +465,28 @@ func _service_step(p: Player) -> void:
 				_walk = [id, to, t + float(data.get("walk_wait_s", 25.0))]
 		"do":
 			_do(what, p)
+
+
+## The line a beat says, by what you did before (docs/scripts/no_law.json scene funeral, #1060): the
+## Baron's word to you if you packed the sheriff's wound; the widow's if you left him on the road, or
+## shook your head at his oath.
+func said_as(what: String) -> String:
+	var care := String(StoryState.get_fact("sheriff.care", ""))
+	match what:
+		"baron_you":
+			return "baron_you_care" if care == "good" else what
+		"you_came":
+			if care.begins_with("left"):  # the road's "left him", day 2's "left"
+				return "you_came_left"
+			if String(StoryState.get_fact("nolaw.accepted", "")) == "shake":
+				return "you_came_shake"
+	return what
+
+
+## The foreman (the stranger) knows you: you sat at his table the night Earl was shot, and you wear
+## the badge now.
+func foreman_knows_you() -> bool:
+	return String(StoryState.get_fact("nolaw.seen_from", "")) == "table" and bool(StoryState.get_fact("nolaw.deputy", false))
 
 
 func _do(what: String, p: Player) -> void:
