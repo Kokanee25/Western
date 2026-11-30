@@ -107,6 +107,7 @@
     {"name": "the build itself", "paths": [".github/workflows/build.yml", ".github/actions/**"], "tests": "all"},
     {"name": "the runner", "paths": ["tests/run_tests.gd", "tests/run_tests.gd.uid", "tests/test_case.gd", "tests/test_case.gd.uid", "tests/leak_check.gd", "tests/leak_check.gd.uid", "config/test_leaks.json"], "tests": "all"},
     {"name": "test helpers", "paths": ["tests/feel.gd", "tests/feel.gd.uid", "tests/labs/**"], "tests": []},
+    {"name": "saves from before a change", "paths": ["tests/saves/**"], "tests": ["test_save_game.gd"]},
     {"name": "the map", "paths": ["config/test_map.json", "config/test_times.json", "tools/test_select.py", "tools/test_times.py"], "tests": ["test_test_shards.gd", "test_test_map.gd"]},
     {"name": "the game's frame", "paths": ["project.godot", "export_presets.cfg", "src/autoload/**", "src/main/**", "scenes/main.tscn", "scenes/player.tscn", "default_bus_layout.tres"], "tests": "all"},
     {"name": "the native plugin", "paths": ["addons/**"], "tests": ["test_native.gd", "@structures", "@blast", "test_voxel*", "test_ballistics.gd", "@canary"]},
