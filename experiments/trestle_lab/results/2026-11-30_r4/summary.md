@@ -48,3 +48,19 @@ alone (`r4_floor_*`, `r4_rim_*`), and from the deck with no train, the ties hang
 (the bents blown at their feet: rails and ties hang across the hole), `r4_rails_end.mp4` (the proper
 job: the rails end at the cut). 960x540 under lavapipe; the sky renders black there, and the movie
 writer's slow frames raise the game's "stalled" notice at the bottom: neither is this round's.
+
+## Round 3's matrix again (`runs/table3.md`, 30 runs, A)
+
+Outcomes no worse: the poor jobs (one post, two inner posts, one bent) hold or wedge in 8 of 9; two
+bents go over 2 of 3 (round 3: 1); two bents with the rails cut over them go over 3 of 3 (round 3:
+dipped and wedged); the proper job over 9 of 9, fired on time, early or late (round 3: 8 of 9); three
+bents at their feet only over 2, dipped 1 (round 3: 3 of 3: within the runs' chaos). The engine
+carries 11-16 m (round 3: 12-15). The frames: worst 76 ms at Sean's (round 3: 59.5; under the
+100 ms gate), the slow spell 0.04-1.6 s (round 3: up to 1.0; it fails on two and three bents as
+before, #638 is Sean's): the hanging ties are ~40 more bodies while they swing.
+
+## Open
+
+- The landing (#466): the cars on the gorge's floor, what they break and how they lie.
+- B's coupler figure is worked from wrought iron's strength, not a measured 1880s coupler.
+- The slow spell over the half second on two and three bents (#638).
