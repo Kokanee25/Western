@@ -1,7 +1,14 @@
 {
- "_doc": "A one-off search for tools/sounds/fetch.py (#1350): when this file exists the sounds workflow searches it instead of the guns' full list. Shotgun shots for Sean to audition for the coach gun (Sean, 2026-11-30).",
- "per_query": 10,
+ "_doc": "A one-off search for tools/sounds/fetch.py (#1350): when this file exists the sounds workflow searches it instead of the guns' full list. The guns' mechanical sounds, an action each, for Sean to audition (Sean, 2026-11-30).",
+ "per_query": 8,
  "layers": {
-  "shotgun": {"min_s": 0.3, "max_s": 8, "keep": 60, "queries": ["shotgun", "shotgun shot", "shotgun blast", "12 gauge", "12 gauge shotgun", "double barrel shotgun", "side by side shotgun", "shotgun outdoor", "shotgun field recording", "coach gun", "black powder shotgun", "shotgun firing range", "shotgun close", "trap shooting", "clay shooting shotgun"]}
+  "rev_cock":    {"min_s": 0.1, "max_s": 6,  "keep": 10, "queries": ["revolver cock", "revolver hammer cock", "cocking revolver", "single action hammer"]},
+  "rev_cylinder":{"min_s": 0.1, "max_s": 8,  "keep": 10, "queries": ["revolver cylinder spin", "revolver cylinder", "revolver chamber click", "revolver ratchet"]},
+  "rev_load":    {"min_s": 0.2, "max_s": 10, "keep": 10, "queries": ["revolver reload", "revolver loading", "loading revolver cartridges", "revolver eject"]},
+  "dry_fire":    {"min_s": 0.05,"max_s": 4,  "keep": 10, "queries": ["dry fire", "gun dry fire", "revolver empty click", "hammer click empty"]},
+  "shotgun_break":{"min_s": 0.1,"max_s": 8,  "keep": 10, "queries": ["shotgun break open", "double barrel shotgun open", "break action shotgun", "shotgun close"]},
+  "shell":       {"min_s": 0.1, "max_s": 8,  "keep": 10, "queries": ["shotgun shell insert", "shotgun shells loading", "shotgun shell drop", "shotgun reload double barrel"]},
+  "lever":       {"min_s": 0.1, "max_s": 8,  "keep": 10, "queries": ["lever action", "lever action rifle cocking", "winchester lever", "lever action reload"]},
+  "casing":      {"min_s": 0.05,"max_s": 4,  "keep": 10, "queries": ["bullet casing drop", "shell casing falling", "brass casing", "cartridge drop"]}
  }
 }
