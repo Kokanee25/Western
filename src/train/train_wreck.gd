@@ -396,11 +396,15 @@ const PULL_WINDOW := 0.05
 func _strikes(i: int, rb: RigidBody3D) -> void:
 	if not _y0.has(i) or rb.sleeping:
 		return
-	if rb.global_position.y > float(_y0[i]) - 1.0 or (landed.has(i) and time - float(landed[i]) > 0.3):
-		return  # on the deck still, or down and settling
 	var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
 	if st == null:
 		return
+	for c in st.get_contact_count():
+		var o := st.get_contact_collider_object(c)
+		if o is RigidBody3D and (o as RigidBody3D).freeze:
+			RubbleSleep.let_go(o, " (the train)")  # (held still, it'd hold the train up like the ground)
+	if rb.global_position.y > float(_y0[i]) - 1.0 or (landed.has(i) and time - float(landed[i]) > 0.3):
+		return  # on the deck still, or down and settling
 	var seen := {}
 	for c in st.get_contact_count():
 		var o := st.get_contact_collider_object(c)

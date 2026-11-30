@@ -756,6 +756,8 @@ func _spike(rb: RigidBody3D, tie: StructureMember) -> void:
 
 func _spiked(rb: RigidBody3D) -> void:
 	rb.set_meta(&"spiked", true)
+	# Its spikes bind in the wood as it swings on them (hinged on its two, it swung on for good).
+	rb.angular_damp = HANG_DAMP
 	rb.contact_monitor = true  # (struck: `_draw_spikes`)
 	rb.max_contacts_reported = 4
 
@@ -842,9 +844,9 @@ func _draw(list: Array[int]) -> void:
 		spikes.remove_at(list[k])
 		var rb := sp.body as RigidBody3D
 		if is_instance_valid(rb):
-			rb.freeze = false
-			rb.sleeping = false
+			_wake_held(rb)
 			if not spikes.any(func(o: Dictionary) -> bool: return o.body == rb):
+				rb.angular_damp = 0.0
 				_tie_v.erase(rb)
 				ties_drawn += 1
 
@@ -858,6 +860,7 @@ func _draw_spikes(delta: float) -> void:
 	for sp: Dictionary in spikes:
 		n[sp.body] = int(n.get(sp.body, 0)) + 1
 	var go := {}
+	var on_rail := {}
 	for rb: Object in n:
 		if not is_instance_valid(rb):
 			go[rb] = true
@@ -876,6 +879,26 @@ func _draw_spikes(delta: float) -> void:
 		var pull := (b.mass * ((b.linear_velocity - v_was) / delta - Vector3.DOWN * 9.81) - j / delta).length()
 		if pull > tt.spike_pull * tt.spikes_a_rail * int(n[rb]):
 			go[rb] = true
+		else:
+			# What it hangs on its rails: their load as a wheel's is (`bear`).
+			for sp: Dictionary in spikes:
+				if sp.body == rb:
+					on_rail[sp.rail] = float(on_rail.get(sp.rail, 0.0)) + pull / float(n[rb])
+	# A hanging rail carries what's on its ties as it carries a wheel: the load over the sine of its
+	# slope, half each end, against its joints (`joint_pull`). (Through its ties, an engine come down
+	# on the ladder was held by it: the joints never saw its weight, #1372.)
+	for h: Dictionary in hanging:
+		var load := float(on_rail.get((h.member as StructureMember).member_id, 0.0))
+		if load <= 0.0 or not is_instance_valid(h.body) or h.get("go", false):
+			continue
+		var slope := absf(_rail_frame(h.body as RigidBody3D).basis.z.normalized().y)
+		var p := load * 0.5 / maxf(slope, 0.05)
+		if p > tt.joint_pull:
+			rail_events.append({"t": _clock(), "what": "joints let go", "why": "its ties", "s": snappedf((float(h.a) + float(h.b)) * 0.5, 0.1), "side": int(h.side), "pull_kn": int(p / 1000.0)})
+			h["go"] = true
+	for k in range(hanging.size() - 1, -1, -1):
+		if hanging[k].get("go", false):
+			_let_go_of((hanging[k].member as StructureMember).member_id)
 	if not go.is_empty():
 		var list: Array[int] = []
 		for k in spikes.size():
@@ -1082,14 +1105,12 @@ func _let_go_of(id: StringName, anchors_only := false) -> void:
 		for h: Dictionary in hanging:
 			if (h.member as StructureMember).member_id in [p.a, p.b] and is_instance_valid(h.body):
 				var rb := h.body as RigidBody3D
-				rb.freeze = false
-				rb.sleeping = false
+				_wake_held(rb)
 				if (h.member as StructureMember).member_id == id and not anchors_only:
 					rb.angular_damp = 0.0
 	for sp: Dictionary in spikes:
 		if sp.rail == id and is_instance_valid(sp.body):
-			(sp.body as RigidBody3D).freeze = false
-			(sp.body as RigidBody3D).sleeping = false
+			_wake_held(sp.body as RigidBody3D)
 	if not anchors_only:
 		for k in range(hanging.size() - 1, -1, -1):
 			if (hanging[k].member as StructureMember).member_id == id:
@@ -1133,6 +1154,16 @@ func _struck(delta: float) -> void:
 		if hanging[k].get("go", false):
 			_let_go_of((hanging[k].member as StructureMember).member_id)
 	Prof.add(&"trestle_bear", Time.get_ticks_usec() - u)
+
+
+## A piece let go (its rail's joints, its spikes): its own body again, awake, and, if RubbleSleep held
+## it still, what's held lying on it let go with it (a guard frozen on the hanging ties stayed in the
+## air when they fell, and the engine came to rest on it at the deck, #1372).
+func _wake_held(rb: RigidBody3D) -> void:
+	if rb.freeze and rb.has_meta(&"held_still"):
+		RubbleSleep.let_go(rb, " (its rail let go)")
+	rb.freeze = false
+	rb.sleeping = false
 
 
 func _clock() -> float:
