@@ -219,7 +219,11 @@ func break_members(list: Array[StructureMember], pushes: Array[Vector3], cuts: A
 		var m := list[i]
 		var push: Vector3 = pushes[i] if i < pushes.size() else Vector3.ZERO
 		if m != null and is_instance_valid(m) and m.kind == &"rail":
-			out.append_array(tear_loose(m, push))
+			var at: Variant = m.get_meta(&"blast_at", null)
+			if at is Vector3 and _in_contact(m, at as Vector3):
+				out.append_array(cut_rail(m, at as Vector3, push))
+			else:
+				out.append_array(tear_loose(m, push))
 		else:
 			keep.append(m)
 			keep_push.append(push)
@@ -297,13 +301,62 @@ func _on_exploded(at: Vector3, kg: float) -> void:
 	if bounds_distance(local) > Blast.reach(kg):
 		return
 	var t := train_tuning
-	for r: Dictionary in rails:
+	for r: Dictionary in rails.duplicate():
 		var m: StructureMember = r.member
-		if m.broken or not is_instance_valid(m):
+		if not is_instance_valid(m) or m.broken:
+			continue
+		if kg >= t.rail_cut_kg and _in_contact(m, at):
+			cut_rail(m, at, Vector3.ZERO)
 			continue
 		var share := Blast.rail_share(m, at, kg, tuning)
 		if share > t.rail_bend_share:
 			bend(m, t.rail_bend_max * clampf((share - t.rail_bend_share) / (1.0 - t.rail_bend_share), 0.0, 1.0))
+
+
+## A charge against a rail (its middle within `rail_cut_reach` of the iron), as one is laid to cut it.
+func _in_contact(m: StructureMember, at: Vector3) -> bool:
+	return Blast._nearest_on(m, at).distance_to(at) <= train_tuning.rail_cut_reach
+
+
+## A rail cut by a charge against it (#658; FM 5-250's rail cut: half a pound of TNT against a rail
+## 5 in high or less cuts it): `rail_cut_gap` of it gone at the charge (thrown), the two lengths
+## either side standing on their ties as they were, each with its own stretch of the line, the
+## stretch between them broken. Returns what broke.
+func cut_rail(m: StructureMember, at: Vector3, push := Vector3.ZERO) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if m == null or not is_instance_valid(m) or m.broken or not collapses:
+		return out
+	var r: Dictionary = {}
+	for o: Dictionary in rails:
+		if o.member == m:
+			r = o
+			break
+	if r.is_empty():
+		return tear_loose(m, push)
+	var half := m.length() * 0.5
+	var local := global_transform.affine_inverse() * at
+	var t := clampf((local - m.position).dot(m.axis()), -half, half)
+	var g := train_tuning.rail_cut_gap * 0.5
+	# Its axis (z: Basis.looking_at's back) points from its b end to its a end: t = half at a.
+	var a := float(r.a)
+	var b := float(r.b)
+	var s_cut := clampf(a + JOINT_GAP * 0.5 + (half - t), a, b)
+	var pieces := cut_member(m, t - g, t + g, push)
+	bent.erase(m.member_id)
+	r["a"] = maxf(a, s_cut - g)
+	r["b"] = minf(b, s_cut + g)
+	r["gap"] = true
+	for p in pieces:
+		var toward_a := (p.position - m.position).dot(m.axis()) > 0.0
+		var lo := a if toward_a else s_cut + g
+		var hi := s_cut - g if toward_a else b
+		p.set_meta(&"rail_x", m.get_meta(&"rail_x", 0.0))
+		p.set_meta(&"rail_s", Vector2(lo, hi))
+		rails.append({"member": p, "side": r.side, "a": lo, "b": hi})
+	rails.sort_custom(func(u: Dictionary, v: Dictionary) -> bool: return float(u.a) < float(v.a))
+	out.append(m.member_id)
+	out.append_array(settle(SETTLE_FRAME_MS))
+	return out
 
 
 ## Damage as numbers by the line (for the track's state and the save): ties gone, rails gone, rails

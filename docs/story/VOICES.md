@@ -182,11 +182,10 @@ fact, not the beat.
 - **His built lines are fixed** (`config/moments/no_law_murder.json`), and this sheet must fit them:
   1. "Evening. Mind if I sit in a while?" (built)
   2. "Don't move, friend. Whatever happens next, you sit still." (built)
-  3. "I'll say good night, friend. Anybody asks, I'd take it kindly if you'd been looking into your glass." (re-made on
-     Sean's call, 2026-11-18, #1059; was the built "You didn't see a thing tonight. Nobody did. Remember that.")
-  4. At a gun, later (re-made the same way; were "Easy, friend. I ain't the one you want." and two more): "Why, Deputy.
-     I'd sooner you pointed that some other way, if it's no trouble." / "Best put that by, Deputy. These gentlemen might
-     take it wrong." / "Go on home, Deputy. I'll not hold it against you."
+  3. Cut (Sean, 2026-11-27, #1362): he goes without a word, a hand on Harlan's shoulder. Was the built "You didn't
+     see a thing tonight. Nobody did. Remember that.", re-made 2026-11-18 as "I'll say good night, friend...".
+  4. Cut (Sean, 2026-11-23, #1362): his lines at a gun, later (the built "Easy, friend. I ain't the one you want." and
+     two more, and their re-makes). What he says at a gun is open, for the scene where it happens.
 - **What he is (D, Sean 2026-11-17, #1056):** "cocky and arrogant … but also a coward - that's why the sheriff was only
   shot in the gut and not finished off". **Held back: "probably a mid game reveal"** (Sean), though players will guess.
   So: he fired once from the saddle and rode, which is why the sheriff lived a day and talked, which is why he has to
@@ -231,7 +230,8 @@ fact, not the beat.
   ending (C8 a, P until Sean nods) he sits a couple of days in Harlan's jail, until Rourke's officer
   comes on the train with a paper and turns him loose on the platform. One of the few men allowed a
   slur (D, Sean 2026-11-11, #830, C13 b), and only at a moment that matters. The town knows him only
-  as "the red shirt" until someone names him (D, 2026-11-11; who: O).
+  as "the red shirt" until someone names him (D, 2026-11-11): his crew yell "Kett" in the fight, and Harlan hears it
+  there (Sean, 2026-11-29, #1362).
 - **How he talks:** easy, friendly, a drummer's patter. Wheedles when cornered, and bargains with
   what he knows.
 - **Calls Harlan:** "Deputy", and makes it sound like a joke.
@@ -242,7 +242,9 @@ fact, not the beat.
   2. "I'm done! I ain't heeled! You're law, ain't you? Then take me in!"
   3. "It weren't only me. Ask them. It weren't only me."
   4. "You'll want to hear who sent me, Deputy, before that Indian opens my throat."
-  5. "Morning, Deputy. Fine day to be at liberty." (Main Street, the arrest ending)
+  5. "His name, Deputy, I'll give you his name. Where he's at, who he pays, all of it. Just call him off. Call him off, Deputy!" (2026-11-29, #1362: he
+     wasn't in the saloon, so he can't know who sat with the stranger; he sells who pays)
+  6. "Morning, Deputy. Fine day to be at liberty." (Main Street, the arrest ending)
 - **Threads:** T2, T7.
 
 ### Cody
@@ -410,7 +412,7 @@ A line that gives one of these away before its beat is wrong.
 |---|---|---|---|---|
 | K1 | A stranger shot the sheriff (by C16 a, D: soft-spoken, "friend", a bald-faced sorrel) | The sheriff; Kett, Cody, the foreman, the Baron | B1 on the road, or B3 at the doctor's | Loosely, after B3: "some stranger on a sorrel" |
 | K2 | A man in a faded red shirt killed Joe's wife: **not** the man who shot the sheriff (D, Sean 2026-11-13, #830) | Kett's crew; the camp (the shirt) | B5, at the camp | Never, unless Harlan's arrest or Cody's talk makes it known |
-| K3 | His name is Silas Kett | The crew, the foreman, the Baron, Rourke (P) | When someone names him (D; who: O) | The same |
+| K3 | His name is Silas Kett | The crew, the foreman, the Baron, Rourke (P) | In the fight at the cabin, when his crew yell "Kett!" after him (Sean, 2026-11-29, #1362) | When Harlan or the crew's survivors say it |
 | K4 | The Baron's men did both, on his pay | The Baron, the foreman, the crew | From Cody (after B8), Gang B's man (B11), the Kid (B12 on), or the papers (B14) | The paper, B17, if the case is strong |
 | K5 | Cody killed Earl | Everyone in the saloon at B2 | B2 if he was there; B3 if not | B3 |
 | K6 | The Baron wants the widow's water | The sheriff and his wife, for years (P·bible) | B4 at the grave, or B6 at her ditch | B4 |

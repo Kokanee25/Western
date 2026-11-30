@@ -13,8 +13,11 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   **The night's carry (#1057):** Cody's ball through Earl's collarbone; the barkeep sends you to Doc's; `PlayerCarry`,
   `PlayerKnock`, `NoLawCarry` (Earl laid in the front room), `tests/test_no_law_carry.gd`. Open: the doctor in the
   doorway can block dragging him in; he's laid on the floor, not "on the table"; carry.street, morning.coat and the
-  undertaker's lines aren't wired; the coat isn't drawn bloody. No Law's script
-  isn't OK'd (#1059). **Next: the whole mission played end to end, its seams mended (#876).**
+  undertaker's lines aren't wired; the coat isn't drawn bloody. **Next: the whole mission end to end (#876).**
+- **The scripts' lines (#1060):** the game says the OK'd scripts' words; callbacks gated on facts (`sheriff.shook`,
+  `nolaw.seen_from`, `sheriff.care`, `nolaw.accepted`, `nojustice.answer`; `nojustice.kett_saw_joe` with Joe's hat off
+  at the knife). What's left is `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`).
+  Trap: the road writes `sheriff.care` "left him", day 2 "left": test with `begins_with("left")`.
 - **No Justice: steps 1-4 done** (#843's plan; each `-- --world=valley --mission=<m>`, bridge `moment <m> set_up=1`).
   Joe is `CompanionBrain` (`--joe`, the lab's `joe=1`, `--joe-tune`); `held`, a scene walks him and he doesn't step out
   of your line. 2: `NoJusticeCamp` (`no_justice`). 3: `NoJusticeHideout` (`no_justice_hideout [--arrive]`), ends
@@ -81,8 +84,13 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: run the
   file alone first (#1341's was red alone; other files hid it), then `--files=`. Left: #1332.
 - **Caught on a walk** (#1341): a man skips to his route's next point only by a straight way he can walk, else reroutes.
+- **Aimed sights** (#1359): `tests/test_aimed_sights.gd` holds notch, blade and shot on the centre for both hand sets.
 - **Resets and places** (#864): `GameReset` (reload wipes the story; `retry` from the mission's checkpoint);
   `WorldPlaces` (knocked out in the valley you wake at its doctor's).
+
+- **The Bridge Is Out, stretch** (#658 round 3; `experiments/trestle_lab/results/2026-11-30_r3/`): rails as iron
+  (`Trestle.bear`, hang on joints, cut only by a charge at the rail), the deck falls clear, couplers hold till a car's
+  down. A proper job goes over 15 of 15; it carries 12-15 m (coupled, it swings off the tender). Slow spell still fails.
 
 ## Open problems
 - **The valley's people tests** (#925): sample a people test's odds by running its scene many times in one
@@ -90,11 +98,15 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members toward N; CI draws differently (#1094);
   a kit chair's pieces keep exceptions to freed bodies. `--only=a,b,c` takes a list; `-- --no-buildings`.
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
-  (#1326); red opens `nightly red`. Trap: a `.gdignore` drops its folder from the pack. Not in the valley: goldens, tour.
+  (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack. Not in the valley: goldens, tour.
 
 ## Traps
+- A collapse that changes with test order follows the physics state: run it after churns
+  (`test_collapse_steady`'s `_churn`), find the hit that differs (#1357).
+- A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
 - A `-s` script can't build a structure (autoloads); probe through a test or the bridge. A `-s` tool must
   `load()` GameQuit, not name it.
+- Harlan's private hands' holds (`config/fp_holds.json`) show only in Sean's builds: `HeldHand.metahuman_holds`.
 - Never measure two games at once; compare alternately. The lab's `--deterministic` keeps the workers'
   merges off: crashes in threaded paths need runs without it.
 - After merging main: `godot --headless --import` before the next run (a new class_name breaks every script).

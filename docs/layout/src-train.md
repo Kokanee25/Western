@@ -107,8 +107,16 @@ down into intact bents (`Structure.closure_stop`, `StructuralAnalysis.begin_upda
 the wreck's cars on the deck weigh on it too. `Train._check_bridge`: any truck over a broken
 stretch on a bridge leaves the rails (kind `fell`: `TrainWreck` gives no derail kick, and doesn't
 plough in the air or off the deck), its couplers loose in pitch (a car hangs from its coupler).
-A rail with no tie under it for `rail_span` under a wheel tears off (`_rails_give`). Falling pieces
-of it fall 2 cm smaller (framed face to face they wedged), a tall one is tipped over across the line
+The rails over a hole (#658, `bear` every tick from `Train`, the 1D train's axles or the wreck's
+trucks, `wheels`): a wheel past what the iron carries from its standing ties (`rail_moment`, a beam's
+or a cantilever's moment) tears it off (`gives`); a rail with every tie gone hangs on PinJoints at its
+joints (`_hang`, `hanging`) and lets go when the pull of what's on it passes `joint_pull`; only a
+charge against a rail cuts it (`TrackChunk.cut_rail`, `rail_cut_*`: FM 5-250). A bent's member
+falling drags its girts and long braces off the next bent (`_tear_framing`); what falls clumps by
+layer (`_clump_with`: ties and guards, each stringer, the bents, each rail) and never touches the
+standing members that rested on it (`_off_the_spikes`); `rail_events` logs it. Off a bridge the
+couplers hold till the first car's down and while a car's in the air (`TrainWreck.in_air`, `landed`).
+Falling pieces of it fall 2 cm smaller (framed face to face they wedged), a tall one is tipped over across the line
 `fold_after` s after it starts to fall (`_topple`, a model: it would stand on its stubs), and they
 break up into sections of at most `section_members` (`_break_up`); its rubble isn't "lost" till 10
 m under the gorge's floor (`Structure.lost_below`). `save_dict`/`restore_dict` keep its wreck by member path and the

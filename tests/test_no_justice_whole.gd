@@ -162,7 +162,7 @@ func _the_camp(m: NoJusticeCamp) -> NoJusticeHideout:
 	await _walk_to(m._local([float(door[0]), float(door[1]) - 1.5]))
 	await _walk_to(m._local(door))
 	await _walk_to(m._local([4.6, 1.2]))
-	var asked := await wait_until(func() -> bool: return m._waiting and _lines_of("joe").has("I ride today. Will you come?"), _frames(120))
+	var asked := await wait_until(func() -> bool: return m._waiting and _lines_of("joe").has("I'm going today. You coming?"), _frames(120))
 	check(asked, "Joe asks at the doctor's (you at %s; %s)" % [m._in_building(p.global_position), m.result()])
 	if not asked:
 		return null
@@ -220,7 +220,7 @@ func _the_trail(h: NoJusticeHideout) -> bool:
 func _open_fire(h: NoJusticeHideout) -> void:
 	var p := _player()
 	await _walk_to(h.spot(h.data.watch))
-	await wait_until(func() -> bool: return _lines_of("joe").has("How do you want it? Quiet, or now?") or h.alarm_t >= 0.0, _frames(40))
+	await wait_until(func() -> bool: return _lines_of("joe").has("How do you want it? Creep in, or shoot from here?") or h.alarm_t >= 0.0, _frames(40))
 	# Down toward their fire to open it, unless they've seen you first (then straight back: CI's run
 	# walked on into five guns and went down before a shot).
 	await _walk_to(h.spot([-26.0, -6.0]), 0.4, 60.0, func() -> bool: return h.alarm_t >= 0.0)
@@ -248,7 +248,7 @@ func _the_fight(h: NoJusticeHideout, kett_out := false) -> NoJusticeCabin:
 	if kett_out:
 		var p := _player()
 		await _walk_to(h.spot(h.data.watch))
-		await wait_until(func() -> bool: return _lines_of("joe").has("How do you want it? Quiet, or now?") or h.alarm_t >= 0.0, _frames(40))
+		await wait_until(func() -> bool: return _lines_of("joe").has("How do you want it? Creep in, or shoot from here?") or h.alarm_t >= 0.0, _frames(40))
 		# Down toward their fire till they see you, then at him as he breaks for the shack.
 		await _walk_to(h.spot([-22.0, -5.0]), 0.4, 60.0, func() -> bool: return h.alarm_t >= 0.0)
 		# (Down outside, still alive: shot again where he lies, as you would; 16 shots left him down but
@@ -356,7 +356,7 @@ func test_whole_to_the_arrest() -> void:
 	var p := _player()
 	await _nod(p)
 	check_eq(c.answer, "nod", "you nodded (%s)" % c.result())
-	await wait_until(func() -> bool: return _lines_of("kett").has("Bless you, Deputy. You're a fair man. I'll come quiet."), _frames(40))
+	await wait_until(func() -> bool: return _lines_of("kett").has("Bless you, Deputy. Bless you. I always did say a town wants law. I'll come quiet as a lamb."), _frames(40))
 	_put(c.kett.global_position + (c.joe.global_position - c.kett.global_position).normalized() * 0.9, c.kett.global_position + Vector3.UP * 1.0)
 	var given := p.wounds._given_up_in_reach()
 	check(given == c.kett, "G by him finds him (%s)" % [given])

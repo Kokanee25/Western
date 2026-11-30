@@ -508,6 +508,7 @@ static func _member_response(m: StructureMember, at: Vector3, kg: float, s: Stru
 	var speed := minf(maxf(total / mass, near_j / (mass * share) * 0.5), tn.max_throw)
 	if broke:
 		m.set_meta(&"blast_t", clampf((at - m.global_position).dot(m.axis()), -length * 0.5, length * 0.5))
+		m.set_meta(&"blast_at", at)  # (a rail against the charge is cut there, not torn off: TrackChunk)
 	return {"break": broke, "push": (dir + Vector3.UP * 0.25).normalized() * speed, "distance": dist}
 
 

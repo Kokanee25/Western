@@ -26,7 +26,8 @@
     "The sheriff's last day (Beat 5) is shown here as a copy of the sheriff's script's scene 5 (day2.*), so the oath reads with the rest of No Law: he asks if you'll take the badge, you nod or shake, and a shake gets 'That ain't how it's done, son.' The lines are kept in sheriff_road.json, so his voice is in one place.",
     "Sean, 2026-11-17 (decided): the stranger is cocky, arrogant and a coward, which is why the sheriff was shot once in the belly and not finished. Held back: a mid-game reveal. Written in: his manners are amused and condescending at the table; the doctor's 'didn't get down to make sure' and the sheriff's 'never got down' (the sheriff's page) are the only hints.",
     "Sean, 2026-11-17: Harlan has no gun on night one; he gets the sheriff's on day 2. That is what stops a shoot-out in the saloon. So nothing on night one waits on a gun: the stranger's 'aimed' lines are marked for later, and no fact records drawing on him.",
-    "Sean's five calls of 2026-11-18 (#1059) applied 2026-11-26 (#1288): the doctor's 'The man wants burying, not doctoring.', the stranger's after.word and after.aimed re-made, and day2 copied again from the sheriff's script."
+    "Sean's five calls of 2026-11-18 (#1059) applied 2026-11-26 (#1288): the doctor's 'The man wants burying, not doctoring.', the stranger's after.word and after.aimed re-made, and day2 copied again from the sheriff's script.",
+    "Sean's six board notes (2026-11-23 to 2026-11-29) applied 2026-11-29 (#1362): the stranger's after.word and after.aimed cut (in `cut`); Cody's 'Ain't no law left...' before the shot. 'Pistol' (the sheriff's day2.pistol) answered on #1059, unchanged."
   ],
   "words_to_check": [],
   "setups": [
@@ -81,8 +82,7 @@
       "what": "\"Friend\", and the bald-faced sorrel (the sheriff's marks; a thing at the rail, not a line)",
       "here": [
         "table.asks",
-        "table.warn",
-        "after.aimed"
+        "table.warn"
       ],
       "status": "D (Sean 2026-11-13, #906); the sorrel needs a horse coat (art)"
     },
@@ -91,7 +91,6 @@
       "what": "The foreman's face",
       "here": [
         "table.sit",
-        "after.word",
         "funeral.offer"
       ],
       "status": "the funeral's part P·bible: he stands behind the Baron, silent"
@@ -420,7 +419,7 @@
           "words": [
             {
               "text": "Evening. Harlan, isn't it? Sit with me a while, if you've no objection.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -442,7 +441,7 @@
           "words": [
             {
               "text": "What'll you take? ... No, put your money up. I asked you.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "note": "Sean's review, 2026-11-17: 'he buys you a drink'.",
@@ -459,7 +458,7 @@
           "words": [
             {
               "text": "They tell me it was you brought the sheriff in. Carried him the best part of four miles. That's a deal of trouble to go to.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -479,7 +478,7 @@
           "words": [
             {
               "text": "You'll have heard about the sheriff. Shot on the East Road this morning, not four miles from where we sit.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -498,7 +497,7 @@
           "words": [
             {
               "text": "I only met him the once. He seemed a good man. He didn't deserve that.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -625,7 +624,7 @@
       "title": "The murder",
       "when": "Night 1, the card table",
       "built": true,
-      "setting": "Cody walks up, accuses Earl, kicks his chair out from under him and shoots him in the head where he lies. Very quick; not a fair fight. The room goes quiet until the barman.",
+      "setting": "Cody walks up, accuses Earl, kicks his chair out from under him, tells him there's no law left to save him, and shoots him in the head where he lies. Very quick; not a fair fight. The room goes quiet until the barman.",
       "lines": [
         {
           "id": "murder.accuse",
@@ -661,7 +660,7 @@
         {
           "id": "murder.gloat",
           "speaker": "cody",
-          "trigger": "Over Earl on the ground, after the shot",
+          "trigger": "Over Earl on the ground, before the shot",
           "when": "any",
           "condition": "cold, boastful",
           "delivery": "Not shouted: almost conversational, a man who knows nobody will stop him.",
@@ -674,7 +673,8 @@
           "setups": [
             "S2"
           ],
-          "takes": []
+          "takes": [],
+          "note": "Sean, 2026-11-29 (the board, No Law's beats: \"14 comes before 13\"; #1362): Cody says it before he shoots, not after. Was 'Over Earl on the ground, after the shot'."
         },
         {
           "id": "murder.chair",
@@ -720,60 +720,6 @@
       "setting": "Cody walks out; the drifter and the miner leave; the stranger has his word and goes. Earl is down and bleeding, not dead (Sean, 2026-11-17: his wound by the body system). The barkeep tells Harlan to get him to the doctor's. Harlan can follow Cody out instead and see which way he rides. Built: the stranger's lines. New: the rest; the carry is #1057.",
       "lines": [
         {
-          "id": "after.word",
-          "speaker": "stranger",
-          "trigger": "Cody's out of the yard; the stranger stands to go",
-          "when": "any",
-          "condition": "calm, a warning",
-          "delivery": "Friendly again, which is worse; a hand on your shoulder as he passes.",
-          "words": [
-            {
-              "text": "I'll say good night, friend. Anybody asks, I'd take it kindly if you'd been looking into your glass.",
-              "status": "new"
-            }
-          ],
-          "setups": [
-            "S39"
-          ],
-          "takes": [],
-          "was": [
-            "You didn't see a thing tonight. Nobody did. Remember that."
-          ],
-          "note": "Sean, 2026-11-18 (#1059): the stranger's gangster-film lines re-made in his own voice, soft-spoken and mannerly (#1288; read blind once)."
-        },
-        {
-          "id": "after.aimed",
-          "speaker": "stranger",
-          "trigger": "Not on night one: you have no gun. Kept for the first time you meet him with the sheriff's revolver in your hand",
-          "when": "you are armed (never on night one)",
-          "condition": "calm",
-          "delivery": "Unbothered, amused, polite to a man pointing a gun at him. He isn't alone when you meet him next: his men are behind him.",
-          "words": [
-            {
-              "text": "Why, Deputy. I'd sooner you pointed that some other way, if it's no trouble.",
-              "status": "new"
-            },
-            {
-              "text": "Best put that by, Deputy. These gentlemen might take it wrong.",
-              "status": "new"
-            },
-            {
-              "text": "Go on home, Deputy. I'll not hold it against you.",
-              "status": "new"
-            }
-          ],
-          "setups": [
-            "S40"
-          ],
-          "takes": [],
-          "note": "Sean, 2026-11-17: Harlan has no gun on night one; he gets the sheriff's on day 2. That is what stops a shoot-out in the saloon. These three are in the game's night-one scene, where they can't be reached in the story: for gameplay to move or drop (CHANGES.md). Sean, 2026-11-18 (#1059): the stranger's gangster-film lines re-made in his own voice, soft-spoken and mannerly (#1288; read blind once). The third the reader flagged in 2026-11-17's read isn't recorded by name, so all three of his gun lines are re-made.",
-          "was": [
-            "Easy, friend. I ain't the one you want.",
-            "Put it up. You'll only get yourself killed.",
-            "Walk away. That's my advice."
-          ]
-        },
-        {
           "id": "after.drifter",
           "speaker": "drifter",
           "trigger": "He gets up to leave (~5 s after Cody's out)",
@@ -813,11 +759,11 @@
           "words": [
             {
               "text": "He's breathing. Harlan. You. Get him up to Doc's.",
-              "status": "new"
+              "status": "built"
             },
             {
               "text": "Go on! He can't lie there.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -836,7 +782,7 @@
           "words": [
             {
               "text": "He owes me four dollars.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -887,19 +833,19 @@
           "words": [
             {
               "text": "Mind my arm.",
-              "status": "new"
+              "status": "built"
             },
             {
               "text": "I left my hat.",
-              "status": "new"
+              "status": "built"
             },
             {
               "text": "Tell Cody I'll make it good. You tell him.",
-              "status": "new"
+              "status": "built"
             },
             {
               "text": "It was only a dollar.",
-              "status": "new"
+              "status": "built"
             },
             {
               "text": "...",
@@ -936,11 +882,11 @@
           "words": [
             {
               "text": "Who is it? I've a man dying in here.",
-              "status": "new"
+              "status": "built"
             },
             {
               "text": "I hear you! I've only the two hands.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -983,7 +929,7 @@
           "words": [
             {
               "text": "That's two you've carried to this door today.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1003,7 +949,7 @@
           "words": [
             {
               "text": "This one you carried.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1022,11 +968,11 @@
           "words": [
             {
               "text": "Lay him in the front room. On the table. There's a sheet on the chair.",
-              "status": "new"
+              "status": "built"
             },
             {
               "text": "Then go home. I've the sheriff to sit with.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "added": "2026-11-17 (#1056)",
@@ -1215,7 +1161,7 @@
           "words": [
             {
               "text": "He was dead when you knocked. I'd not have you think it was the door.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1260,7 +1206,7 @@
           "words": [
             {
               "text": "He's asking for you. He's clear this morning.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1293,7 +1239,7 @@
           "words": [
             {
               "text": "He's been asking for you since the freighter brought him.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1311,7 +1257,7 @@
           "words": [
             {
               "text": "The sheriff's not been told about Earl. Don't you tell him.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "note": "A callback: the sheriff dies not knowing what his town did the night he lay there.",
@@ -1348,7 +1294,7 @@
           "words": [
             {
               "text": "I can hear you, Doc. Send him in.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "added": "2026-11-17 (#1056)",
@@ -1448,7 +1394,7 @@
           "words": [
             {
               "text": "Bald-faced sorrel. Soft-spoken man. Called me friend. Shot me from the saddle and never got down.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1471,7 +1417,7 @@
           "words": [
             {
               "text": "Sorrel... white face. Said friend. He said friend.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1492,7 +1438,7 @@
           "words": [
             {
               "text": "The Baron's wanted that ditch since the day I cut it. He'll go at my wife for it now. Look to her and the boys.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1531,7 +1477,7 @@
           "words": [
             {
               "text": "Doc. My badge. ... Harlan. I want this on you. Keep the peace of this county and serve its papers. There's more to the oath. I disremember it. Will you take it?",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1551,7 +1497,7 @@
           "words": [
             {
               "text": "Badge... Harlan. Take it. ... Will you?",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1569,7 +1515,7 @@
           "words": [
             {
               "text": "Doc, you saw that. He's sworn.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1602,7 +1548,7 @@
           "words": [
             {
               "text": "That ain't how it's done, son. ... Doc. Pin it on him.",
-              "status": "new",
+              "status": "built",
               "note": "Sean's beat 2026-11-09; this wording #796's"
             }
           ],
@@ -1625,7 +1571,7 @@
           "words": [
             {
               "text": "Second time you've shook your head at me. ... That ain't how it's done, son. Doc. Pin it on him.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1648,7 +1594,7 @@
           "words": [
             {
               "text": "...ain't how it's done... son.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1670,7 +1616,7 @@
           "words": [
             {
               "text": "It's only for now. The county commissioners name the next man. Till they do, Doc's coroner, so he's sheriff, and you're his deputy.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "note": "Sean's review, 2026-11-17: the sheriff says it himself. How it was done: a sheriff appointed his own deputies; when a Colorado sheriff died the coroner acted as sheriff (the 1877 law, WORDS.md) until the county commissioners filled the office (C12 a).",
@@ -1687,7 +1633,7 @@
           "words": [
             {
               "text": "Only till the county... names a man. Doc... tell him.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "added": "2026-11-17 (#1056)",
@@ -1736,7 +1682,7 @@
           "words": [
             {
               "text": "Go home to the boys.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1774,7 +1720,7 @@
           "words": [
             {
               "text": "Hold him. No... yes, like that. You've held a man down before.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1813,7 +1759,7 @@
           "words": [
             {
               "text": "He had it right. I'm the coroner, so I'm sheriff until the commissioners name one. Keep the badge on.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1831,7 +1777,7 @@
           "words": [
             {
               "text": "A sorrel horse and one word. I can't hang a man on that, Harlan.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1897,7 +1843,7 @@
           "words": [
             {
               "text": "He fined me twice, and I'll own I had it coming both times.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1915,7 +1861,7 @@
           "words": [
             {
               "text": "Never once took a drink on the house. I'd pour it and he'd leave the dime.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "added": "2026-11-17 (#1056)",
@@ -1931,7 +1877,7 @@
           "words": [
             {
               "text": "It is a hard day, ma'am, and I'd not trouble you on it, only to say that when that place grows too much for you, as it may, I hope you will come to me before another. You'll not find a fairer figure.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1953,7 +1899,7 @@
           "words": [
             {
               "text": "He's not covered over yet.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1974,7 +1920,7 @@
           "words": [
             {
               "text": "Forgive me, ma'am; it was ill-timed of me, and we will speak of it another day.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -1993,7 +1939,7 @@
           "words": [
             {
               "text": "Mr. Harlan. A sad day for the county, and I'd not have chosen it to make your acquaintance.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -2011,7 +1957,7 @@
           "words": [
             {
               "text": "Mr. Harlan, they tell me he had a night with his wife that he'd not have had but for you, and I call that well done.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "added": "2026-11-17 (#1056)",
@@ -2027,7 +1973,7 @@
           "words": [
             {
               "text": "You have the spring above the creek, I'm told, and the only sweet water for some miles. I have admired it from the road.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -2047,7 +1993,7 @@
           "words": [
             {
               "text": "Good morning to you, Deputy.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -2083,7 +2029,7 @@
           "words": [
             {
               "text": "He told me you shook your head at him. It tickled him.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -2102,7 +2048,7 @@
           "words": [
             {
               "text": "Mr. Harlan.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "added": "2026-11-17 (#1056)",
@@ -2230,5 +2176,39 @@
       "why": "Built and fixed (VOICES.md); 'Don't move, friend' is S40. The stranger's other night-one line (after.word) and his gun lines (after.aimed) were re-made on Sean's call of 2026-11-18 (#1059)."
     }
   ],
-  "rewritten_at": "2026-11-26T17:47:04Z"
+  "rewritten_at": "2026-11-29T18:00:00Z",
+  "cut": [
+    {
+      "line": "after.word",
+      "scene": "after",
+      "speaker": "stranger",
+      "trigger": "Cody's out of the yard; the stranger stands to go",
+      "words": [
+        "I'll say good night, friend. Anybody asks, I'd take it kindly if you'd been looking into your glass."
+      ],
+      "was": [
+        "You didn't see a thing tonight. Nobody did. Remember that."
+      ],
+      "cut": "2026-11-29 (#1362)",
+      "why": "Sean, 2026-11-27 (the Missions board, No Law's beat 19: \"Cut\"; #1362): the stranger goes without a word, his hand on your shoulder as he passes. The warning is in the hand and in 'Don't move, friend.'"
+    },
+    {
+      "line": "after.aimed",
+      "scene": "after",
+      "speaker": "stranger",
+      "trigger": "Not on night one: you have no gun. Kept for the first time you meet him with the sheriff's revolver in your hand",
+      "words": [
+        "Why, Deputy. I'd sooner you pointed that some other way, if it's no trouble.",
+        "Best put that by, Deputy. These gentlemen might take it wrong.",
+        "Go on home, Deputy. I'll not hold it against you."
+      ],
+      "was": [
+        "Easy, friend. I ain't the one you want.",
+        "Put it up. You'll only get yourself killed.",
+        "Walk away. That's my advice."
+      ],
+      "cut": "2026-11-29 (#1362)",
+      "why": "Sean, 2026-11-23 (the board: \"Remove line\"; #1362): the stranger's lines at a gun pointed at him, later, are gone. What he does at a gun is open again, for the scene where it happens."
+    }
+  ]
 }

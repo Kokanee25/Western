@@ -3,7 +3,7 @@ extends TestCase
 ## end, Kett barred in the shack; his bluff; kicks adding up against the bar till the door gives; his
 ## surrender in the corner, Joe in behind you, the knife (in his hand only), the bargain and the ask.
 ## The nod and the arrest (G, his walk bound to the jail's door); the shake and the revenge on the
-## wound system; a small nod's "Is that a yes?"; stepping between them; shooting the man who'd given
+## wound system; a small nod's "Is that yes?"; stepping between them; shooting the man who'd given
 ## up (the murder); Kett dead before it (outside); the hideout handing over to it.
 
 var holder: Node
@@ -128,7 +128,7 @@ func test_the_barred_door_gives_to_kicks_and_he_surrenders_in_the_corner() -> vo
 	await _kick_in(m, 1, 0.55)
 	check(m.kicks == 1, "a kick at its jamb counts on the door (%s)" % m.result())
 	check(not m.door_open(), "the bar holds one standing kick (%.0f J)" % m.kicked_j)
-	check(_lines_of("kett").has("First man through that door gets it!"), "his second bluff")
+	check(_lines_of("kett").has("I'll shoot through the door! I will!"), "his second bluff")
 	await _kick_in(m)
 	check(m.door_open() and not m.barred(), "it gives to more (%d kicks, %.0f J)" % [m.kicks, m.kicked_j])
 	check(m.kicks >= 2 and m.kicks <= 4, "two to four kicks (%d)" % m.kicks)
@@ -140,10 +140,10 @@ func test_the_barred_door_gives_to_kicks_and_he_surrenders_in_the_corner() -> vo
 	check(gave, "his surrender (%s)" % m.result())
 	var knife := await wait_until(func() -> bool: return m.knife != null, 60 * 40)
 	check(knife, "Joe's knife out (%s)" % m.result())
-	check(_lines_of("kett").has("It weren't only me. Ask them. It weren't only me."), "it weren't only me, with Joe in")
+	check(_lines_of("kett").has("It weren't only me. Ask them. Ask any of them. Hell, they're dead, ain't they. It weren't only me."), "it weren't only me, with Joe in")
 	check(m.hideout.in_shack(m.joe.global_position), "Joe's in the shack")
 	check(m.joe.gun_holstered or m.joe.held_gun == null, "the knife in his hand only: his gun put up")
-	check(_lines_of("joe").has("You know me. You were at my camp."), "Joe to him")
+	check(_lines_of("joe").has("Look at me. You were at my camp."), "Joe to him")
 	var asked := await wait_until(func() -> bool: return m.state == &"ask", 60 * 20)
 	check(asked, "to the ask (%s)" % m.result())
 	check(_lines_of("kett").has("You'll want to hear who sent me, Deputy, before that Indian opens my throat."), "the bargain")
@@ -158,12 +158,16 @@ func test_the_nod_and_the_arrest_to_the_jail() -> void:
 	if m == null or not await _to_the_ask(m):
 		return
 	var p := _player()
+	# The callbacks (#1060): the hat off before "Look at me.", Kett's second try with you stood still.
+	check(m.hat_dropped, "Joe drops the cowboy's hat at the knife")
+	check(_lines_of("kett").has("His name, Deputy, I'll give you his name. Where he's at, who he pays, all of it. Just call him off. Call him off, Deputy!"), "you didn't move: he tries again (%s)" % [_lines_of("kett")])
 	await _nod(p)
 	check_eq(m.answer, "nod", "you nodded (%s)" % m.result())
-	check(_lines_of("joe").has("Then take him. Take him to your law. We will see what it does."), "Joe's bitter word")
+	check(_lines_of("joe").has("Take him. Go on. See what your badge does."), "Joe's bitter word")
+	check(not _lines_of("joe").has("Go outside, Harlan."), "a nod: not sent out")
 	check(m.knife == null, "the knife put away")
 	check(m.kett_brain != null and m.kett_brain.mood == OutlawBrain.Mood.SURRENDERED, "Kett's given up to the law (%s)" % m.result())
-	var thanks := await wait_until(func() -> bool: return _lines_of("kett").has("Bless you, Deputy. You're a fair man. I'll come quiet."), 60 * 10)
+	var thanks := await wait_until(func() -> bool: return _lines_of("kett").has("Bless you, Deputy. Bless you. I always did say a town wants law. I'll come quiet as a lamb."), 60 * 10)
 	check(thanks, "his relief (%s)" % m.result())
 	# G by him.
 	_put(m.kett.global_position + (m.joe.global_position - m.kett.global_position).normalized() * 0.9, m.kett.global_position + Vector3.UP * 1.0)
@@ -202,10 +206,11 @@ func test_the_shake_and_the_revenge() -> void:
 	var cam_was := p.camera.global_position
 	await _shake(p)
 	check_eq(m.answer, "shake", "you shook your head (%s)" % m.result())
+	check(_lines_of("joe").has("Go outside, Harlan."), "Joe sends you out (#1060)")
 	var down := await wait_until(func() -> bool: return m.stabs > 0 and not m.kett.physiology.is_conscious(), 60 * 40)
 	check(down, "Joe's knife puts him down (%s)" % m.result())
 	check(m.kett.physiology.wounds > 0 and m.kett.wounds.any(func(w: Dictionary) -> bool: return w.kind in [&"stab", &"slash"]), "knife wounds on him")
-	var done_said := await wait_until(func() -> bool: return _lines_of("joe").has("It is done."), 60 * 10)
+	var done_said := await wait_until(func() -> bool: return _lines_of("joe").has("Get the horses."), 60 * 10)
 	check(done_said, "it is done (%s)" % m.result())
 	check_eq(StoryState.get_fact("nojustice.ending"), "revenge", "nojustice.ending")
 	check_eq(StoryState.get_fact("nojustice.bodies"), "left", "the bodies left")
@@ -216,6 +221,7 @@ func test_the_shake_and_the_revenge() -> void:
 	check(over, "it ends once he's gone (%s)" % m.result())
 	check(not m.kett.physiology.alive, "dead of it")
 	check(not m.joe_brain.held, "Joe his own man again")
+	check_eq(StoryState.get_fact("nojustice.kett_saw_joe"), false, "the hat off, but Kett's dead: nobody to tell it")
 
 
 func test_a_small_nod_is_that_a_yes() -> void:
@@ -225,7 +231,7 @@ func test_a_small_nod_is_that_a_yes() -> void:
 	var p := _player()
 	await _nod(p, 3.0, 3)
 	await physics_frames(60)
-	check(_lines_of("joe").has("Is that a yes?"), "Is that a yes? (%s)" % [_lines_of("joe")])
+	check(_lines_of("joe").has("Is that yes?"), "Is that a yes? (%s)" % [_lines_of("joe")])
 	check_eq(m.answer, "", "not an answer yet")
 	check_eq(m.state, &"ask", "he waits again")
 	await _nod(p)
@@ -241,7 +247,7 @@ func test_stepping_between_them_stops_him() -> void:
 	var stopped := await wait_until(func() -> bool: return m.answer != "", 60 * 3)
 	check(stopped, "an answer (%s)" % m.result())
 	check_eq(m.answer, "between", "stepping between them")
-	check(_lines_of("joe").has("Then take him. Take him to your law. We will see what it does."), "the nod's way")
+	check(_lines_of("joe").has("Take him. Go on. See what your badge does."), "the nod's way")
 	check(m.knife == null, "the knife put away")
 
 
@@ -330,7 +336,7 @@ func test_your_gun_on_joe_stops_him() -> void:
 	var stopped := await wait_until(func() -> bool: return m.answer != "", 60 * 3)
 	check(stopped, "an answer (%s)" % m.result())
 	check_eq(m.answer, "drew_on_joe", "your gun on Joe")
-	check(_lines_of("joe").has("Then take him. Take him to your law. We will see what it does."), "the nod's way")
+	check(_lines_of("joe").has("Take him. Go on. See what your badge does."), "the nod's way")
 
 
 func test_binding_him_before_the_ask_answers_it() -> void:
@@ -379,3 +385,28 @@ func test_you_walk_in_through_the_door_standing() -> void:
 	Input.parse_input_event(up)
 	check(inside, "in, standing (%s)" % [m.shack.global_transform.affine_inverse() * p.global_position])
 	check(not p.is_crouching, "not crouched")
+
+
+## You move while Kett bargains: he doesn't try again (cabin.bargain_table is for a man who stands
+## there and lets it happen). The ending with Kett alive: he saw Joe's face (nojustice.kett_saw_joe).
+func test_you_move_at_his_bargain_and_he_saw_joes_face() -> void:
+	var m := await _start()
+	if m == null:
+		return
+	await _kick_in(m)
+	_put(m._local([2.1, 1.3]), m.kett.global_position)
+	await physics_frames(10)
+	_put(m._local([3.5, 2.4]), m.kett.global_position)
+	var bargained := await wait_until(func() -> bool: return m._spoken.has("bargain"), 60 * 40)
+	check(bargained, "Kett bargains (%s)" % m.result())
+	_put(m._local([3.5, 3.4]), m.joe.global_position + Vector3.UP * 1.5)  # a step back
+	var asked := await wait_until(func() -> bool: return m.state == &"ask", 60 * 40)
+	check(asked, "to the ask (%s)" % m.result())
+	check(not m._spoken.has("bargain_table"), "you moved: no second try (%s)" % [_lines_of("kett")])
+	await _nod(_player())
+	var p := _player()
+	await wait_until(func() -> bool: return m.kett_brain != null and m.kett_brain.mood == OutlawBrain.Mood.SURRENDERED and _lines_of("kett").size() > 3, 60 * 10)
+	_put(m.kett.global_position + (m.joe.global_position - m.kett.global_position).normalized() * 0.9, m.kett.global_position + Vector3.UP * 1.0)
+	p.wounds._arrest(m.kett)
+	await wait_until(func() -> bool: return m.ending != "", 60 * 20)
+	check_eq(StoryState.get_fact("nojustice.kett_saw_joe"), true, "the hat off and Kett alive: he saw Joe (%s)" % m.result())

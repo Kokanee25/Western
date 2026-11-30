@@ -7,9 +7,9 @@ takes under every line, and he picks one.
 
 | Mission | Script | Page | State |
 |---|---|---|---|
-| The sheriff on the road | `sheriff_road.json` (page `board.html`) | https://claude.ai/artifact/FyzbCopumhRVDAeH7hN1vX | rewritten 2026-11-17 (#1056); Sean's five calls applied 2026-11-26 (#1288); waiting on Sean's Script OK |
-| No Law | `no_law.json` (page `no_law.html`) | https://claude.ai/artifact/65eAXArWQm5XD5FCEXpYuY | rewritten 2026-11-17 (#1056); Sean's five calls applied 2026-11-26 (#1288); waiting on Sean's Script OK |
-| No Justice | `no_justice.json` (page `no_justice.html`) | https://claude.ai/artifact/3ojdVLjNoGLCt5qkADSEiW | rewritten 2026-11-17 (#1056); Sean's five calls applied 2026-11-26 (#1288); waiting on Sean's Script OK |
+| The sheriff on the road | `sheriff_road.json` (page `board.html`) | https://claude.ai/artifact/FyzbCopumhRVDAeH7hN1vX | rewritten 2026-11-17 (#1056); Sean's five calls applied 2026-11-26 (#1288); his six board notes 2026-11-29 (#1362) |
+| No Law | `no_law.json` (page `no_law.html`) | https://claude.ai/artifact/65eAXArWQm5XD5FCEXpYuY | rewritten 2026-11-17 (#1056); Sean's five calls applied 2026-11-26 (#1288); his six board notes 2026-11-29 (#1362) |
+| No Justice | `no_justice.json` (page `no_justice.html`) | https://claude.ai/artifact/3ojdVLjNoGLCt5qkADSEiW | rewritten 2026-11-17 (#1056); Sean's five calls applied 2026-11-26 (#1288); his six board notes 2026-11-29 (#1362) |
 | The town (no mission: the runner, the news, the morning after, the uneasy day, the undertaker; townsfolk step 8) | `town.json` (page `town.html`; the game reads its copy `config/town_script.json`, kept identical by `tests/test_town_script.gd`) | https://claude.ai/artifact/JFQURoGdJrUGWHtQp9LfA6 | written 2026-11-22 (#1144), waiting on Sean's Script OK; scene `saloon` (ten lines, first wordings, not yet read blind) added the same day by gameplay (#1157): the page wants republishing; scenes `heard.*` (#1293, 2026-11-27): the overheard exchanges, 116 of them, each line with `ex` (its exchange), `who`, `to`, `place` (a people.json tag) and `delivery`, read blind; background chatter is accepted as written (Sean, 2026-11-23) and shown on the People board by person and by place; the exchanges marked `story` (they touch the story's people or events) wait on his OK there |
 
 ## The house style, and the rewrite of 2026-11-17 (#1056)
@@ -25,7 +25,7 @@ most). The three scripts were rewritten that way on 2026-11-17, as one story:
   with status `built` is what the game says now; `new` is what it should say. Every difference is in
   [`CHANGES.md`](CHANGES.md) (file, key, old and new words, the new lines, the facts to add), for a
   gameplay session once Sean has tapped Script OK. A story session never edits `config/moments/`.
-- **New fields:** `was` (a line's wordings before the rewrite), `added` (a line that's new), a line's
+- **New fields:** `cut` at the top (lines Sean cut: their words, scene and why; #1362), `was` (a line's wordings before the rewrite), `added` (a line that's new), a line's
   `note` (the answer to Sean's note on the page, where he left one), and at the top `facts` and `kept`
   (lines the blind reader flagged that stay because they're Sean's own or fixed in the game, each
   with a period way to say it if he wants one).
