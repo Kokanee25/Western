@@ -207,14 +207,18 @@ func test_every_recorded_set_loads() -> void:
 				"set %s has a boom and a roll" % n)
 
 
-## The recorded guns (#1350): with no set in play (the default) every gun is synthesised; with
-## one, each gun's near takes play in turn for its report and its slaps, its far take for the roll,
-## and a gun or layer the set lacks falls back to the synthesised id.
+## The recorded guns (#1350): set 0 is every gun synthesised; the game's set (100, Sean's picks)
+## has the Colt and falls back for the rest; with a set, each gun's near takes play in turn for its
+## report and its slaps, its far take for the roll, and a gun or layer it lacks stays synthesised.
 func test_a_recorded_gun_plays_its_takes_and_falls_back() -> void:
 	GunSounds.use(-1)
-	check_eq(GameAudio.t().gun_set, 0, "the synthesised guns by default, until Sean picks")
-	check_eq(GunSounds.active(), 0, "no recorded set in play")
-	check(GunSounds.take(&"report") == null, "nothing recorded with no set")
+	check_eq(GameAudio.t().gun_set, 100, "the game plays Sean's picks")
+	check(GunSounds.take(&"report") != null, "the Colt is recorded")
+	check(GunSounds.take(&"report_big") == null and GunSounds.take(&"report_rifle") == null,
+			"the coach gun and the Winchester not picked yet: synthesised")
+	GunSounds.use(0)
+	check_eq(GunSounds.active(), 0, "set 0: no recorded set in play")
+	check(GunSounds.take(&"report") == null, "nothing recorded with set 0")
 	var a := SynthSounds.get_sound(&"thump").duplicate()
 	var b := SynthSounds.get_sound(&"thump").duplicate()
 	var roll := SynthSounds.get_sound(&"thump").duplicate()
@@ -250,15 +254,15 @@ func test_a_recorded_gun_plays_its_takes_and_falls_back() -> void:
 
 
 ## The game's recorded gun sets (assets/audio/guns/sets.json, #1350): every file each names loads,
-## and each set has a near take for all three guns.
+## sets 1-5 have a near take for all three guns, the rest (one gun's tries, the game's picks) some.
 func test_every_recorded_gun_set_loads() -> void:
 	var sets := GunSounds.sets()
 	check(sets.size() >= 1, "at least one recorded gun set")
 	for n: String in sets:
-		if not int(n) in [1, 2, 3, 4]:
-			continue
-		for gun: StringName in [&"colt", &"coach_gun", &"winchester"]:
-			check(GunSounds.files(int(n), gun, &"near").size() >= 1, "set %s has the %s's report" % [n, gun])
+		var guns: Array[StringName] = [&"colt", &"coach_gun", &"winchester"]
+		for gun: StringName in guns:
+			if int(n) in [1, 2, 3, 4, 5]:
+				check(GunSounds.files(int(n), gun, &"near").size() >= 1, "set %s has the %s's report" % [n, gun])
 			for layer: StringName in [&"near", &"far"]:
 				for f: String in GunSounds.files(int(n), gun, layer):
 					check(GunSounds.stream(GunSounds.DIR + f) != null, "set %s's %s loads" % [n, f])

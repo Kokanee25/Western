@@ -2,6 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://5j5ununi61gy"
+path="res://.godot/imported/colt_near_1.wav-bc70e439c575fcd5df7c4329f386d2cf.sample"
+
+[deps]
+
+source_file="res://assets/audio/guns/c17/colt_near_1.wav"
+dest_files=["res://.godot/imported/colt_near_1.wav-bc70e439c575fcd5df7c4329f386d2cf.sample"]
 
 [params]
 

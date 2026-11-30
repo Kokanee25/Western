@@ -30,8 +30,8 @@ extends Resource
 ## boom's; the roll keeps blast_roll_unit_size).
 @export var blast_set := 1
 ## The recorded guns (GunSounds, #1350): which set of recordings the Colt, coach gun and Winchester
-## play (0: the synthesised reports, the default until Sean picks one by ear).
-@export var gun_set := 0
+## play (0: the synthesised reports). 100: the set of Sean's picks, gun by gun (the Colt so far, 2026-11-29).
+@export var gun_set := 100
 @export var rec_boom_db := 3.0
 @export var rec_crack_unit_size := 6.0
 @export var rec_crack_db := 6.0

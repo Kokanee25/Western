@@ -1,8 +1,7 @@
 {
- "_doc": "A one-off search for tools/sounds/fetch.py (#1350): when this file exists the sounds workflow searches it instead of the guns' full list. Revolver and pistol shots for Sean to audition (Sean, 2026-11-29: find a bunch).",
+ "_doc": "A one-off search for tools/sounds/fetch.py (#1350): when this file exists the sounds workflow searches it instead of the guns' full list. Shotgun shots for Sean to audition for the coach gun (Sean, 2026-11-30).",
  "per_query": 10,
  "layers": {
-  "revolver": {"min_s": 0.3, "max_s": 8, "keep": 40, "queries": ["revolver", "revolver gunshot", "revolver shot", "45 colt", "44 magnum", "357 magnum", "single action revolver", "black powder revolver", "38 special", "cowboy gun shot"]},
-  "pistol": {"min_s": 0.3, "max_s": 8, "keep": 40, "queries": ["pistol shot", "handgun shot", "9mm gunshot", "gunshot close", "gun shot outdoor", "pistol gunshot outdoor", "1911 45 acp", "glock gunshot", "gunshot field recording", "handgun firing range"]}
+  "shotgun": {"min_s": 0.3, "max_s": 8, "keep": 60, "queries": ["shotgun", "shotgun shot", "shotgun blast", "12 gauge", "12 gauge shotgun", "double barrel shotgun", "side by side shotgun", "shotgun outdoor", "shotgun field recording", "coach gun", "black powder shotgun", "shotgun firing range", "shotgun close", "trap shooting", "clay shooting shotgun"]}
  }
 }

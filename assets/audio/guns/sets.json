@@ -563,6 +563,18 @@
      ]
     }
    }
+  },
+  "100": {
+   "name": "The game's guns: Sean's picks on the Sound board (#1350). The Colt: K2 trimmed + mechanism (2026-11-29). A gun not here stays synthesised; no far take: the synthesised roll.",
+   "guns": {
+    "colt": {
+     "near": [
+      "c24/colt_near_1.wav",
+      "c24/colt_near_2.wav",
+      "c24/colt_near_3.wav"
+     ]
+    }
+   }
   }
  }
 }
