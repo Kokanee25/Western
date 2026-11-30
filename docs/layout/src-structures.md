@@ -26,7 +26,12 @@
   which the export ships by `*.json` and which must never sit under a `.gdignore`, #1003; the
   gunfight lab's `extra_furniture` is a var on the one building, set before it enters the tree;
   a common-rafter roof (`frame.rafters`) is tied by a loft's ceiling joists, or with `frame.trusses`
-  by queen-post trusses on the plates with purlins under the commons and the room open to them, #1203),
+  by queen-post trusses on the plates with purlins under the commons and the room open to them, #1203;
+  #1379 split its code, the state and the public calls staying on the builder: `building_openings.gd`
+  (`BuildingOpenings`, `doorways`: a wall's openings, door leaves, the corner entrance, the line shack's barred and latched doors),
+  `building_stairs.gd` (`BuildingStairs`, `stairwork`: stairs, landings, balconies, gallery rails, a side ramp, ladders),
+  `building_furnishing.gd` (`BuildingFurnishing`, `furnisher`: hung things and repair jobs, the chandelier, furniture, lamps, kit, dressing, the stage),
+  `building_use_points.gd` (`BuildingUsePoints`, `usepoints`: use points, `traffic_ways`); each holds `bu`, the builder),
   `Boardwalk`, `HitchingRail`, `WaterTrough`, `Well` and the windpump's tank (group
   `water_source`, as the trough: a bucket fills there), `Windpump` (its wheel turns; drawn, not
   members), `Corral`. Wood `iron` (the bank's safe, the windpump's rod and pump): a ball stops on

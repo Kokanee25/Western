@@ -87,8 +87,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   past 80%); valley 53k, town ~155k est. Hotel 18.6 KB a member (held to 20; 15 KB: #1275).
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone first, then `--files=`. Left: #1332.
-- **ValleyFolk split** (#1365): state and API in `valley_folk.gd`; code in `folk_roster`, `folk_day_book` (No Law's
-  beats, the lines), `folk_indoors`, `folk_save`; new code in its helper.
+- **Splits** (state and API stay on the node; new code in its helper): `valley_folk.gd` (#1365) into `folk_roster`,
+  `folk_day_book`, `folk_indoors`, `folk_save` (via `vf.`); `spec_building.gd` (#1379) into `building_openings`,
+  `building_stairs`, `building_furnishing`, `building_use_points` (via `bu.`).
 
 - **The Bridge Is Out, stretch** (#1372 round 4; `experiments/trestle_lab/results/2026-11-30_r4/`): couplers hold in
   the air (A) unless `TrainTuning.coupler_air_pull` (B, 390 kN; Sean picks on #1377); the wreck breaks the members it

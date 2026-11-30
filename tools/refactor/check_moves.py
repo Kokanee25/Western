@@ -17,6 +17,10 @@ def funcs(text):
 def strip(s):
     return re.sub(PREFIX, "", s).replace("(vf)", "(self)").replace(" vf)", " self)").replace("= vf\n", "= self\n")
 base, path, split = sys.argv[1], sys.argv[2], sys.argv[3:]
+if path.endswith("spec_building.gd"):  # #1379's prefixes; the node is `bu`
+    PREFIX = r"\b(bu\.(doorways|stairwork|furnisher|usepoints)\.|bu\.|SpecBuilding\.|FalseFrontBuilding\.|Structure\.|(?<![\w.])(doorways|stairwork|furnisher|usepoints)\.)"
+    _strip0 = strip
+    strip = lambda s: re.sub(r"\bbu\b", "self", _strip0(s))  # what's left of `bu` was `self`
 orig = funcs(subprocess.run(["git", "show", "%s:%s" % (base, path)], capture_output=True, text=True).stdout)
 new = {}
 for f in split:
