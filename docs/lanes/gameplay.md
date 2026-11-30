@@ -27,7 +27,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   to the jail's door); shake / walking out / silence = revenge (`take_knife`); your ball in him = murder. Facts
   nojustice.ending, answer, joe_trust, camp_trust, joe_saw, bodies, jail.
   **Played whole (#979):** `tests/test_no_justice_whole.gd`; down in the fight, Enter retries it (`retry_on_load`).
-  Open: the hideout fight's hard (#349, Sean's; the combat audit's plan C1-C8, `docs/reviews/2026-11-combat-audit.md`, waits on #1347); the jail and rides are cards; no line when Kett's jailed (C8 a);
+  Open: the hideout fight's hard (C8 of the combat plan, `docs/reviews/2026-11-combat-audit.md`); the jail and rides are cards; no line when Kett's jailed (C8 a);
   Joe out cold in the cabin it waits for him. A limp man goes through the player (`HumanBody._through_the_player`, #1092); so the carry lays him with all of him clear of you (`PlayerCarry.LAY_CLEAR_M`).
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`; LAYOUT "src/people"): steps 2-10 done (book, roster, spots,
   `Reaction`, `FetchHelp`, `TownNews`, `TownScript` (Script OK waiting on Sean, #1150), `TownRegard`, `TownBarks`,
@@ -57,6 +57,10 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   Sarge in the valley (`town_drunk`), a jibe a meeting from 124 (TownBarks `you`/`sober`), answers (nod, shake, shove, a
   glass given, G walks him to the jail; nerves of steel, `steady`), the street's word, regard, news; eleven notes by data. Read blind twice; Sean's
   script OK (#1150). Open: no privy in the valley (the picture's on the livery); no mud or water on Harlan (no tags).
+
+- **Combat** (the audit's plan C1-C9): C1 done (#1349): the gunfight lab's `saloon_b` arena in the valley, Y/X/Z play
+  it there (D, D+), baseline `experiments/gunfight_lab/results/2026-11-28_saloon_b/`. Traps: four valley games OOM here (`--jobs=3`);
+  the lab's "unfair" counts glass as solid; llvmpipe crashes filming saloon B. Next: C2 (the frame), C6 (sound lane).
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`; LAYOUT "src/creatures"): E at a tied horse, a fade, the clock on, you at the place's
