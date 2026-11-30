@@ -217,25 +217,53 @@ func test_he_dies_and_you_nod() -> void:
 	await _answer_and_end(m, "nod")
 	check_eq(m.answer, "nod", "you nod")
 	var sl := _lines_of("dying_sheriff")
-	check(sl.has("Bald-faced sorrel. Called me friend. I'd know him again. You find him, Harlan."), "clear: the sorrel and 'friend' (%s)" % [sl])
-	check(sl.has("Good. You're my deputy. Doc, you heard him."), "the nod's line")
-	check(not sl.has("That's not the way this works, son. ... Doc. Pin it on him."), "not the shake's")
-	check(sl.has("Sun's up. Ain't that something."), "his last words")
+	check(sl.has("Bald-faced sorrel. Soft-spoken man. Called me friend. Shot me from the saddle and never got down."), "clear: the sorrel and 'friend' (%s)" % [sl])
+	check(sl.has("Doc, you saw that. He's sworn."), "the nod's line")
+	check(not sl.has("That ain't how it's done, son. ... Doc. Pin it on him."), "not the shake's")
+	check(sl.has("Go home to the boys."), "his last words")
 	check(_lines_of("wife").has("He said it was you that brought him. I'm obliged to you, Mr. Harlan."), "his wife's thanks")
+	# The callbacks (#1060): set up from the table (nolaw.seen_from), the sheriff clear.
+	var dl := _lines_of("doctor")
+	check(dl.has("The sheriff's not been told about Earl. Don't you tell him."), "you saw Earl shot: Doc's warning at the door (%s)" % [dl])
+	check(sl.has("I can hear you, Doc. Send him in."), "clear: he hears you from his bed")
+	check(sl.has("It's only for now. The county commissioners name the next man. Till they do, Doc's coroner, so he's sheriff, and you're his deputy."), "deputy only for now")
+	check(dl.has("A sorrel horse and one word. I can't hang a man on that, Harlan."), "you sat with the stranger: not enough to hang him on")
+	check(not sl.any(func(l: String) -> bool: return l.begins_with("Second time")), "no shake on the road: no 'second time'")
 	check(not _lines_of("doctor").any(func(l: String) -> bool: return l.begins_with("Hold him")), "packed well: no holding him")
 	_after(m)
 
 
 func test_shake_your_head_and_you_get_it_anyway() -> void:
+	StoryState.set_fact("nolaw.seen_from", "heard")  # away from the table that night
+	StoryState.set_fact("sheriff.shook", true)  # (fading, he'd not say it)
 	var m := await _to_the_room("poor")
 	if m == null:
 		return
 	await _answer_and_end(m, "shake")
 	check_eq(m.answer, "shake", "you shake your head")
 	var sl := _lines_of("dying_sheriff")
-	check(sl.has("...not how it works... son."), "fading: that's not how it works (%s)" % [sl])
+	check(sl.has("...ain't how it's done... son."), "fading: that's not how it works (%s)" % [sl])
+	check(not sl.any(func(l: String) -> bool: return l.begins_with("Second time")), "fading: no 'second time'")
+	check(sl.has("Only till the county... names a man. Doc... tell him."), "fading: only for now")
+	check(not sl.has("I can hear you, Doc. Send him in."), "fading: he doesn't call from the bed")
+	var dl := _lines_of("doctor")
+	check(not dl.has("The sheriff's not been told about Earl. Don't you tell him."), "not at the table: no warning at the door (%s)" % [dl])
+	check(not dl.has("A sorrel horse and one word. I can't hang a man on that, Harlan."), "not at the table: nothing on the stranger")
 	check(sl.has("...boot."), "his last word")
 	check(_lines_of("doctor").any(func(l: String) -> bool: return l.begins_with("Hold him")), "Doc has you hold him")
+	_after(m)
+
+
+## You shook your head at him on the road (sheriff.shook) and again at the oath, him clear: "Second time".
+func test_a_second_shake_he_remembers() -> void:
+	StoryState.set_fact("sheriff.shook", true)
+	var m := await _to_the_room("good")
+	if m == null:
+		return
+	await _answer_and_end(m, "shake")
+	var sl := _lines_of("dying_sheriff")
+	check(sl.has("Second time you've shook your head at me. ... That ain't how it's done, son. Doc. Pin it on him."), "the second shake (%s)" % [sl])
+	check(not sl.has("That ain't how it's done, son. ... Doc. Pin it on him."), "in place of the first's")
 	_after(m)
 
 

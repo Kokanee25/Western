@@ -4,7 +4,7 @@ extends Act
 ## the whole scene). The morning after the murder: the doctor's runner finds you in town, the doctor
 ## at his door leads you to the sick room, the sheriff on the cot and his wife sat by him. His lines
 ## by how you cared for him on the road (sheriff.care: good, he's clear; else fading), the oath (your
-## nod or shake, HeadGesture; a shake or no answer: "That's not the way this works, son."), his
+## nod or shake, HeadGesture; a shake or no answer: "That ain't how it's done, son."), his
 ## revolver given you (Player.give), and he dies of his gut (Physiology's own death). Then the
 ## doctor, the acting law, keeps you on as his deputy.
 ##
@@ -48,6 +48,9 @@ var _early := ""
 var state_t := 0.0
 ## The doctor's said his word by Earl's body (#1057).
 var _earl_said := false
+## At the door, after his first words: [who, beat, band] still to say, and when (#1060's callbacks).
+var _door_q: Array = []
+var _door_t := 0.0
 
 
 func begin() -> void:
@@ -234,12 +237,16 @@ func _physics_process(delta: float) -> void:
 		&"go":
 			if _flat(p.global_position, doctor.global_position) < float(data.get("door_m", 5.0)):
 				doctor.face(p.global_position + Vector3.UP * 1.5)
-				_say(doctor, line("door", care))
+				var first := line("door", care)
+				_say(doctor, first)
+				_door_q = door_lines()
+				_door_t = t + _gap(first)
 				for ab: Array in data.get("lead", []):
 					_lead.append(_local(ab))
 				_lead.append(_local(data.get("doctor_spot", [3.3, 10.9])))
 				_go(&"lead")
 		&"lead":
+			_door_step()
 			_lead_step(p, delta)
 			_by_earl(p)
 		&"room":
@@ -330,6 +337,33 @@ func _lead_step(p: Player, delta: float) -> void:
 		_go(&"room")
 
 
+## What's said at the door after the doctor's first words, by what you did (docs/scripts/
+## sheriff_road.json day2): the doctor's warning if you saw Earl shot (nolaw.seen_from table or
+## yard; `door.coat` in its place once Earl can be carried, #1057), and the sheriff from his bed
+## if he's clear.
+func door_lines() -> Array:
+	var q: Array = []
+	if String(StoryState.get_fact("nolaw.seen_from", "")) in ["table", "yard"] and not bool(StoryState.get_fact("nolaw.carried_earl", false)):
+		q.append(["doctor", "door_table", "any"])
+	if care == GOOD:
+		q.append(["sheriff", "heard", "clear"])
+	return q
+
+
+func _door_step() -> void:
+	if _door_q.is_empty() or t < _door_t:
+		return
+	var b: Array = _door_q.pop_front()
+	var who: HumanBody = {"doctor": doctor, "sheriff": sheriff}[String(b[0])]
+	var text := line(String(b[1]), String(b[2]))
+	_say(who, text)
+	_door_t = t + _gap(text)
+
+
+func _gap(text: String) -> float:
+	return maxf(float(data.get("gap_min_s", 2.6)), float(text.length()) / float(data.get("cps", 13.0)) + 0.8) * _pace()
+
+
 # --- The room's beats ---------------------------------------------------------------------------
 
 ## [who, beat, band] in order, by how you cared for him; `wait` beats are yours (`hold`, `answer`).
@@ -345,6 +379,7 @@ func _beat_list() -> Array:
 	b.append(["wait", "answer", ""])
 	b.append(["sheriff", "answer", voice])
 	b.append(["do", "badge", ""])
+	b.append(["sheriff", "for_now", voice])
 	b.append(["sheriff", "pistol", voice])
 	b.append(["do", "give", ""])
 	b.append(["sheriff", "last", voice])
@@ -352,6 +387,8 @@ func _beat_list() -> Array:
 	b.append(["doctor", "gone", "any"])
 	b.append(["wife", "sit", "any"])
 	b.append(["doctor", "acting", "any"])
+	if String(StoryState.get_fact("nolaw.seen_from", "")) == "table":
+		b.append(["doctor", "not_enough", "any"])
 	b.append(["do", "end", ""])
 	return b
 
@@ -389,12 +426,15 @@ func _room_step(p: Player, delta: float) -> void:
 			var beat := String(b[1])
 			if beat == "answer":
 				beat = "nod" if answer == "nod" else "shake"
+				# He'd had a shake from you on the road too (sheriff.shook): "Second time".
+				if answer == "shake" and voice == "clear" and bool(StoryState.get_fact("sheriff.shook", false)):
+					beat = "shake_twice"
 			var text := line(beat, String(b[2]))
 			_say(who, text)
 			if beat == "oath":
 				_early_from = true
 				gesture = HeadGesture.new()
-			_next_t = t + maxf(float(data.get("gap_min_s", 2.6)), float(text.length()) / float(data.get("cps", 13.0)) + 0.8) * _pace()
+			_next_t = t + _gap(text)
 
 
 ## Your part: hold him (E by the cot, `hold_s`), or the nod or shake (no answer in `answer_s`: he

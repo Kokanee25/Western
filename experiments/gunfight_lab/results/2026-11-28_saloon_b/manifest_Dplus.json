@@ -1,0 +1,11 @@
+{
+ "source": "ebc2712b",
+ "godot": "4.7.2.stable.official.ed1daf0bf",
+ "cpu": 4,
+ "jobs": 3,
+ "max_s": 180.0,
+ "physics_thread": "as set",
+ "render_thread": "as set",
+ "command": "run.py --scenarios=saloon_b --hours=night --weapons=revolver --styles=hold,cover,push --seeds=1-16 --variant=D --fixes=all+pain_fight+floor_fight+odds+flinch --jobs=3 --out=build/gf/Dplus",
+ "fights": 48
+}

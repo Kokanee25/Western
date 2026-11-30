@@ -102,6 +102,7 @@ func _kill_crew(m: NoJusticeHideout, leave := 0) -> void:
 
 
 func test_from_the_camps_trail_the_ride_to_the_slope_above_the_hideout() -> void:
+	StoryState.set_fact("sheriff.care", "left him")  # you left the sheriff on the road (#1060)
 	var m := await _start()
 	if m == null:
 		return
@@ -121,8 +122,10 @@ func test_from_the_camps_trail_the_ride_to_the_slope_above_the_hideout() -> void
 	check_eq(m.state, &"trail", "walking away from their trail isn't following it")
 	_put(m._trail_from + to.normalized() * 26.0)
 	m.joe.global_position = p.global_position + Vector3(1.5, 0.0, 0.0)
-	var rode := await wait_until(func() -> bool: return m.state == &"ride", 60 * 3)
+	var rode := await wait_until(func() -> bool: return m.state == &"ride", 60 * 6)
 	check(rode, "on along it, the ride's card (%s)" % m.result())
+	check(_lines_of("joe").has("They say the sheriff called a name from the road, and the man kept walking. ... Don't walk off from me."), "Joe's heard you left the sheriff (%s)" % [_lines_of("joe")])
+	check(not _lines_of("joe").has("The doctor says you know wounds. One of us will want that."), "and not that you packed his wound")
 	check(m.ride_s > 400.0 and m.ride_s < 2400.0, "the ride takes 7-40 minutes (%.0f s)" % m.ride_s)
 	var there := await wait_until(func() -> bool: return m.state in [&"approach", &"watch"], 60 * 6)
 	check(there, "come in (%s)" % m.result())
@@ -133,9 +136,9 @@ func test_from_the_camps_trail_the_ride_to_the_slope_above_the_hideout() -> void
 		check(c.time_of_day > was + 0.1, "the clock on by the ride (%.2f -> %.2f h)" % [was, c.time_of_day])
 	check(m.shack != null and m.props.size() >= 8 and m.crew.size() == 5 and m.kett != null, "the shack, the props, five men and Kett (%s)" % m.result())
 	check(not m.kett.has_gun, "Kett carries no gun")
-	await wait_until(func() -> bool: return _lines_of("joe").has("When I find him, you will not like what I do. Better you know it now."), 60 * 6)
+	await wait_until(func() -> bool: return _lines_of("joe").has("When we have him, don't watch."), 60 * 6)
 	check(_lines_of("joe").has("Fresh. We are close."), "Joe: close (%s)" % [_lines_of("joe")])
-	check(_lines_of("joe").has("When I find him, you will not like what I do. Better you know it now."), "Joe's warning")
+	check(_lines_of("joe").has("When we have him, don't watch."), "Joe's warning")
 
 
 func test_on_the_slope_joe_counts_them_and_asks_how() -> void:
@@ -144,11 +147,11 @@ func test_on_the_slope_joe_counts_them_and_asks_how() -> void:
 		return
 	await physics_frames(10)
 	_put(m.spot(m.data.watch))
-	var asked := await wait_until(func() -> bool: return _lines_of("joe").has("How do you want it? Quiet, or now?") or m.alarm_t >= 0.0, 60 * 12)
+	var asked := await wait_until(func() -> bool: return _lines_of("joe").has("How do you want it? Creep in, or shoot from here?") or m.alarm_t >= 0.0, 60 * 12)
 	check(asked, "to the ask (%s)" % m.result())
 	check(_lines_of("joe").has("Five. Six. There. By the fire. The red shirt."), "he counts them (%s)" % [_lines_of("joe")])
 	if m.alarm_t < 0.0:
-		check(_lines_of("joe").has("How do you want it? Quiet, or now?"), "and asks how you want it")
+		check(_lines_of("joe").has("How do you want it? Creep in, or shoot from here?"), "and asks how you want it")
 		check(m.crew.all(func(g: Dictionary) -> bool: return (g.brain as OutlawBrain).mood == OutlawBrain.Mood.CALM), "they're easy at their camp")
 
 
@@ -159,11 +162,11 @@ func test_you_open_fire_and_the_red_shirt_bars_himself_in() -> void:
 	await physics_frames(10)
 	await _open_fire(m)
 	check_eq(StoryState.get_fact("nojustice.started"), "opened", "you started it")
-	check(_all_lines().has("We got company!") or _all_lines().has("Riders! On the hill!"), "the alarm called (%s)" % [_all_lines()])
+	check(_all_lines().has("Somebody's out there!") or _all_lines().has("Riders! On the hill!"), "the alarm called (%s)" % [_all_lines()])
 	var ran := await wait_until(func() -> bool: return m.kett_state != "", 60 * 3)
 	check(ran, "Kett breaks (%s)" % m.result())
-	check(_all_lines().has("Red! Where you going? Red, you yellow son of a bitch!"), "yelled after")
-	check(_lines_of("joe").has("The red shirt. He runs."), "Joe calls it")
+	check(_all_lines().has("Kett! Where you going? Kett, you yellow son of a bitch!"), "yelled after")
+	check(_lines_of("joe").has("Red shirt's running! The shack!"), "Joe calls it")
 	var holed := await wait_until(func() -> bool: return m.kett_state == NoJusticeHideout.HOLED_UP, 60 * 20)
 	check(holed, "in the shack (%s)" % m.result())
 	check(m.in_shack(m.kett.global_position), "inside its walls")
@@ -248,9 +251,9 @@ func test_the_last_mans_nerve_breaks_in_the_scripts_words() -> void:
 	if b.mood != OutlawBrain.Mood.SURRENDERED:
 		b._said_at = -INF
 		b._surrender()
-	check(_lines_of(String(last.id)).has("I'm done! Don't shoot!"), "the last man quits in the script's words (%s)" % [_lines_of(String(last.id))])
+	check(_lines_of(String(last.id)).has("I quit! Don't shoot!"), "the last man quits in the script's words (%s)" % [_lines_of(String(last.id))])
 	var others := m.crew.slice(0, m.crew.size() - 1)
-	check(not others.any(func(g: Dictionary) -> bool: return _lines_of(String(g.id)).has("I'm done! Don't shoot!")), "and only he")
+	check(not others.any(func(g: Dictionary) -> bool: return _lines_of(String(g.id)).has("I quit! Don't shoot!")), "and only he")
 
 
 ## Shot down in the fight (#979's playtest: a dead end): you come round at the doctor's free to walk
@@ -320,3 +323,16 @@ func test_the_retry_starts_it_again_on_the_slope() -> void:
 		check(m.state in [&"approach", &"watch"], "on the slope above it (%s)" % m.result())
 		check(m.crew.size() == 5 and m.kett != null and m.joe != null, "the crew, Kett and Joe")
 		m.opts["no_next"] = true
+
+
+## Joe's word on the trail by how you cared for the sheriff (no_justice.json ride.carried, ride.left).
+func test_joes_word_on_the_trail_knows_the_road() -> void:
+	var m := NoJusticeHideout.new()
+	check_eq(m.ride_line(), "", "no road played: nothing")
+	StoryState.set_fact("sheriff.care", "good")
+	check_eq(m.ride_line(), "ride_carried", "you packed his wound")
+	StoryState.set_fact("sheriff.care", "poor")
+	check_eq(m.ride_line(), "", "brought in, unpacked: nothing")
+	StoryState.set_fact("sheriff.care", "left him")
+	check_eq(m.ride_line(), "ride_left", "you left him on the road")
+	m.free()

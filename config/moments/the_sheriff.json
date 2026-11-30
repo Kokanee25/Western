@@ -57,33 +57,33 @@
       "fading": ["Who... who is that?"]
     },
     "ask": {
-      "clear": ["Harlan. You're Harlan, from up the creek. I'm gut-shot. I need the doc. You going to help me or not?"],
+      "clear": ["Harlan. You're Harlan, from up the creek. I'm shot in the belly. I need the doc. You going to help me or not?"],
       "weak": ["I'm shot. In the belly. Get me to the doc... will you?"],
       "fading": ["Doc... get me to the doc."]
     },
     "ask_again": {
-      "clear": ["Well? Nod or don't, but don't just stand there."],
-      "weak": ["Please."],
+      "clear": ["Well? Nod or don't, but don't just stand there.", "Yes or no, Harlan.", "You deaf, man? Help me or get on."],
+      "weak": ["Please.", "Harlan... please."],
       "fading": ["..."]
     },
     "nod": {
-      "clear": ["Thank God. Press on it. Hard. It won't quit bleeding."],
-      "weak": ["Press on it... hard."],
+      "clear": ["Thank God. It won't quit bleeding. Press on it. Hard."],
+      "weak": ["Press on it. Hard, damn it."],
       "fading": ["...hurts."]
     },
     "shot_by": {
-      "clear": ["Stranger on a bald-faced sorrel. Rode up easy, like he wanted directions. Called me friend. Then he shot me."],
-      "weak": ["Bald-faced sorrel. Rode up like a friend."],
-      "fading": ["...friend..."]
+      "clear": ["Stranger on a bald-faced sorrel. Rode up easy. Called me friend and shot me."],
+      "weak": ["Sorrel horse. White face. Called me friend."],
+      "fading": ["Friend. He said friend."]
     },
     "shake": {
-      "clear": ["You'd leave a man in the road? Then go on. Damn you."],
+      "clear": ["You'd leave a man in the road? Then go on. Damn you.", "Go on, then. Go on home."],
       "weak": ["Don't... don't leave me here."],
       "fading": ["..."]
     },
     "press": {
       "clear": ["Christ! That's it. Keep on it."],
-      "weak": ["...that's it."],
+      "weak": ["There. Hold it there."],
       "fading": ["..."]
     },
     "packed": {
@@ -102,8 +102,8 @@
       "fading": ["Mm...", "..."]
     },
     "idle": {
-      "clear": ["Damn, it burns.", "Sun's coming up. Ain't that something.", "Don't you let me lie here."],
-      "weak": ["I'm cold.", "Don't let me lie here."],
+      "clear": ["Damn, it burns.", "Sun's coming up. Ain't that something.", "Don't you let me lie here.", "I know every rut in this road.", "Winchester's right there on my saddle. Never put a hand to it.", "My wife's got bread rising."],
+      "weak": ["I'm cold.", "Don't let me lie here.", "Stay where I can see you."],
       "fading": ["..."]
     },
     "walked_off": {
@@ -113,10 +113,10 @@
     },
     "door_wait": {"any": ["I hear you! Coming."]},
     "doctor": {
-      "clear": ["Gut-shot. Help me get him up the steps."],
+      "clear": ["Shot in the belly. Help me get him up the steps."],
       "weak": ["He's bled a fair bit. Up the steps with him, quick now."],
       "fading": ["Lord. He's near bled white. Get him inside."],
-      "out": ["He's out cold. Help me with him. Now."]
+      "out": ["He's insensible. Help me with him. Now."]
     },
     "doctor_after": {
       "good": ["Somebody packed that wound, and packed it right. That's bought him some hours. Come back tonight."],

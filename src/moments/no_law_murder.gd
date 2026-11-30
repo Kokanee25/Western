@@ -2,7 +2,7 @@ class_name NoLawMurder
 extends CardCheat
 ## No Law, beat 3 (docs/missions/no-law.md; issue #773; data config/moments/no_law_murder.json): at
 ## night in the saloon (saloon B's bar room since #1230), the card game going. A stranger walks in and sits in the free chair
-## you're not in ("Evening. Mind if I sit in a while?"). A minute on, Cody (one of the Baron's hired
+## you're not in ("Evening. Harlan, isn't it? Sit with me a while, if you've no objection."). A minute on, Cody (one of the Baron's hired
 ## guns; not the red shirt, Kett, who raids Joe's camp that night; the stranger, the Baron's foreman, shot the sheriff: #905) comes in off the street already
 ## shouting at Earl ("Earl, you cheating son of a bitch!", Sean's note 2026-11-12: as he walks into
 ## the yard, not at the table); as he comes up the game stops and holds (CardGame.interrupt(&"cody",
@@ -70,6 +70,9 @@ var _hushed := false
 var _cody_going := -1.0
 ## The stranger's way to his chair (walked back the other way when he goes).
 var _str_approach: Array[Vector3] = []
+## The stranger's talk at the table still to say (table_talk), and when the next.
+var _talk_q: Array = []
+var _talk_t := 0.0
 var _str_said_at := -100.0
 ## The barkeep over by Earl: since he was sent (s; -1 not), and back at his bar.
 var _barkeep_go := -1.0
@@ -130,6 +133,24 @@ func _behind(c: KitProp) -> Vector3:
 	var p := Seating.spot(c) - c.global_basis.z * 0.75
 	p.y = folk.floor_under(p.x, p.z, c.global_position.y)
 	return p
+
+
+## The stranger's talk at the table once he's sat, you at it (docs/scripts/no_law.json scene table):
+## the drink he stands you, what he's heard of you and the sheriff (sheriff.care), and his word on
+## the sheriff. His question (table.asks: a nod or shake, nolaw.told_stranger) isn't built: #1057.
+func table_talk() -> Array:
+	var care := String(StoryState.get_fact("sheriff.care", ""))
+	var q: Array = ["table_drink"]
+	if care in ["good", "poor"]:
+		q.append("table_talk")
+	elif care.begins_with("left"):  # the road's "left him"
+		q.append("table_talk_left")
+	q.append("table_good_man")
+	return q
+
+
+func _talk_gap(text: String) -> float:
+	return maxf(float(_str.get("talk_gap_s", 2.4)), float(text.length()) / float(_str.get("cps", 13.0)) + 1.0)
 
 
 ## You're sat at the card table (one of its chairs).
@@ -215,7 +236,10 @@ func _stranger_step(delta: float) -> void:
 				_str_t = 0.0
 				_note("the stranger sits in %s" % stranger_chair.name)
 				if state == &"stranger":
-					speak(stranger, line("stranger_sit"))  # (not once Cody's in: the playtest heard it after his warning)
+					var first := line("stranger_sit")
+					speak(stranger, first)  # (not once Cody's in: the playtest heard it after his warning)
+					_talk_q = table_talk() if _you_at_table() else []
+					_talk_t = t + _talk_gap(first)
 			elif stranger_chair == null or _str_t > float(_str.get("sit_timeout_s", 20.0)):
 				# No chair to be had: he stands by the table.
 				_str_state = &"sat"
@@ -223,6 +247,10 @@ func _stranger_step(delta: float) -> void:
 				stranger.set_pose(&"stand")
 				_note("the stranger stands by")
 		&"sat":
+			if state == &"stranger" and not _talk_q.is_empty() and t >= _talk_t and _you_at_table() and stranger.physiology.is_conscious():
+				var said := line(String(_talk_q.pop_front()))
+				speak(stranger, said)
+				_talk_t = t + _talk_gap(said)
 			if stranger_chair != null and is_instance_valid(stranger_chair) and stranger_chair.seated == stranger:
 				Seating.sit_step(stranger, stranger_chair, delta)
 			elif not stranger.limp:
@@ -293,7 +321,7 @@ func _in_your_sight(at: Vector3) -> bool:
 	return to.length() < 60.0 and fwd.dot(to.normalized()) > 0.2
 
 
-## A gun drawn on the stranger or "Drop it!" at him: he has his word (#773's playtest: silence).
+## A gun drawn on the stranger or "Drop it!" at him: he looks at you (his gun lines cut, #1362).
 func _on_deed(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void:
 	if stranger == null or not is_instance_valid(stranger) or actor == stranger or not actor is Player:
 		return
@@ -304,8 +332,9 @@ func _on_deed(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void
 	if t - _str_said_at < 4.0 or not stranger.physiology.is_conscious():
 		return
 	_str_said_at = t
+	# He looks at you and says nothing (Sean, 2026-11-23, #1362: his three gun lines cut; what he
+	# says at a gun is written with the scene where it happens).
 	stranger.face((actor as Node3D).global_position + Vector3.UP * 1.5)
-	speak(stranger, line("stranger_aimed"))
 
 
 ## The barkeep comes round to Earl's body, says his piece there, gathers the cards; back to his bar
@@ -413,7 +442,8 @@ func _physics_process(delta: float) -> void:
 		cheater.keep_down = true
 	match state:
 		&"stranger":
-			if _str_state in [&"sat", &"gone"] and (_str_t > float(_cody.get("after_s", 3.0)) or _str_state == &"gone"):
+			var talked := (_talk_q.is_empty() and t >= _talk_t) or not _you_at_table()
+			if _str_state in [&"sat", &"gone"] and ((_str_t > float(_cody.get("after_s", 3.0)) and talked) or _str_state == &"gone"):
 				_cody_in()
 			elif state_t > 60.0:
 				_cody_in()
@@ -425,9 +455,7 @@ func _physics_process(delta: float) -> void:
 			if _again() and state_t > float(_cody.get("second_shot_s", 0.7)):
 				_shoot_head()
 				state_t = 0.0
-			elif state_t > float(_cody.get("gloat_s", 0.9)):
-				speak(victim, line("gloat"))
-				_note("Cody: no law")
+			elif state_t > float(_cody.get("after_shot_s", 0.9)):
 				_go(&"gloat")
 		&"gloat":
 			if state_t > float(_cody.get("leave_s", 1.6)):
@@ -525,11 +553,19 @@ func _hush(s: float) -> void:
 				b.hush(s)
 
 
+var _gloated := false
+
+
 func _stand_over() -> void:
 	var head := (cheater.parts[&"head"] as Node3D).global_position
 	victim.face(head)
 	victim.set_pose(&"aim")
-	if state_t > float(_cody.get("aim_s", 0.6)):
+	# His word over Earl comes before the shot (Sean, 2026-11-29, #1362: "14 comes before 13").
+	if not _gloated:
+		_gloated = true
+		speak(victim, line("gloat"))
+		_note("Cody: no law")
+	if state_t > float(_cody.get("aim_s", 0.6)) + float(_cody.get("gloat_s", 2.6)):
 		_shoot_head()
 		seen_from = _seen_from()
 		fact("nolaw.murder", "earl")
@@ -751,7 +787,7 @@ func _release_you() -> void:
 			prompt("E: stand up", 2.0)
 
 
-## After Cody's out: the stranger's word and his going, you let go, the drifter and miner off, the
+## After Cody's out: the stranger's going (no word: #1362), you let go, the drifter and miner off, the
 ## barkeep again; then it's done (the facts set).
 func _after_step(delta: float) -> void:
 	if victim != null and is_instance_valid(victim) and end_reason not in [&"done", &"broken"] and victim.physiology.alive and not victim.limp:
@@ -762,8 +798,8 @@ func _after_step(delta: float) -> void:
 	_barkeep_step(delta)
 	var leave_s := float(_str.get("leave_s", 4.0))
 	if state_t > leave_s and _str_state in [&"sat", &"walk", &"sit"]:
-		if stranger != null and is_instance_valid(stranger) and end_reason == &"done":
-			speak(stranger, line("stranger_word"))
+		# He goes without a word (Sean, 2026-11-27, #1362: `after.word` cut; the hand on your
+		# shoulder he leaves with isn't built).
 		_release_you()
 		_stranger_leaves()
 	if end_reason == &"done":

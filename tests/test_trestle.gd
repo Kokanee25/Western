@@ -289,3 +289,130 @@ func test_a_save_keeps_the_bridge_wreck() -> void:
 	var median := offs[offs.size() / 2] if not offs.is_empty() else INF
 	check(median < 0.25, "its pieces where they lay (median %.2f m off, %d pieces)" % [median, offs.size()])
 
+
+
+# --- Round 3 (#658): the rails torn at the hole, the train off the end, coupled till it lands -----
+
+## A charge's spot against a rail's outer face at s (a bundle of `sticks`, on the ties).
+func _against_rail(tr: Trestle, s: float, side: int, sticks := 4) -> Vector3:
+	var t := tr.train_tuning
+	var f := tr.line.transform_at(s)
+	var x := float(side) * (t.gauge * 0.5 + t.rail_size.x + DynamiteStick.radius_of(sticks) + 0.003)
+	return tr.line.global_transform * (f * Vector3(x, -t.rail_size.y * 0.5, 0.0))
+
+
+## Only a charge at the rail cuts it (Sean on #658: "a bundle only low on a post doesn't touch the
+## rail at all"). Bundles on the tallest bent's bottom posts, 26 m down, leave every rail whole and
+## unbent; a bundle against one rail over the bent cuts that rail there (FM 5-250's rail charge): a
+## short stretch gone, the lengths either side standing on their ties, the line broken there on
+## that side, the other rail whole.
+func test_only_a_charge_at_the_rail_cuts_it() -> void:
+	var line := _line()
+	var tr: Trestle = line.trestles[0]
+	tr.settle()
+	var mid := _mid(tr)
+	var kg := Blast.t().tnt_per_stick * 4.0
+	var st: Dictionary = (mid.stories as Array).back()
+	var p: StructureMember = (st.posts as Array)[0]
+	var foot := p.global_transform * Vector3(0.0, 0.0, -p.size.z * 0.5)
+	Blast.detonate(world, foot + p.global_transform.basis.z.normalized() * 0.6 + p.global_transform.basis.y.normalized() * (p.size.y * 0.5 + 0.05), kg)
+	await physics_frames(10)
+	for r: Dictionary in tr.rails:
+		check(not (r.member as StructureMember).broken, "a bundle low on a post leaves the rails whole")
+	check(tr.bent.is_empty(), "nor bent (%s)" % [tr.bent])
+	var s := float(mid.s)
+	Blast.detonate(world, _against_rail(tr, s, -1), kg)
+	await physics_frames(10)
+	var r := tr.rail_at(-1, s)
+	check(r != null and r.broken, "the bundle against the left rail cut it there")
+	var before := tr.rail_at(-1, s - 1.0)
+	var after := tr.rail_at(-1, s + 1.0)
+	check(before != null and not before.broken and after != null and not after.broken, "the lengths either side of the cut stand on their ties")
+	var right := tr.rail_at(1, s)
+	check(right != null and not right.broken, "the right rail whole")
+	var broken_here := false
+	for w: Dictionary in line.state.at(s):
+		broken_here = broken_here or (w.kind == &"broken" and int(w.side) == -1)
+	check(broken_here, "the line's state broken at the cut, on the left")
+	check(tr.rail_events.any(func(e: Dictionary) -> bool: return e.what == "cut"), "the cut logged")
+
+
+## Three bents cut out from under the deck (charges only at the posts): the rails over the hole
+## don't drop free, they hang on their joints from the rails either side (a washout's track, the
+## line looking whole from the cab), and the engine coming onto them is too much for them: the
+## rail ends past their ties give under its wheels, the hanging lengths' joints let go, and it goes.
+func test_rails_over_a_long_hole_hang_and_go_under_the_engine() -> void:
+	var line := _line()
+	var tr: Trestle = line.trestles[0]
+	tr.settle()
+	var mid := _mid(tr)
+	var i := tr.bents.find(mid)
+	for k in 3:
+		_cut_bottom(tr, tr.bents[i + k])
+	tr.settle()
+	await physics_frames(60 * 5)
+	check(tr.hanging.size() >= 2, "rails hang over the hole on their joints (%d)" % tr.hanging.size())
+	for h: Dictionary in tr.hanging:
+		var rb := h.body as RigidBody3D
+		var rail_y := (tr.line.global_transform * tr.line.point_at((float(h.a) + float(h.b)) * 0.5)).y
+		check(rb.global_position.y > rail_y - 4.0, "a hanging rail still up by the deck (%.1f m under it)" % (rail_y - rb.global_position.y))
+	var train := _coming(line, float(mid.s), 70.0, 30.0)
+	var ok := await wait_until(func() -> bool: return not train.derail.is_empty(), 60 * 20)
+	check(ok, "the train goes off the end")
+	await physics_frames(60 * 3)
+	var gave := tr.rail_events.filter(func(e: Dictionary) -> bool: return e.what in ["gives", "joints let go"])
+	check(not gave.is_empty(), "the rails gave under it (%s)" % [tr.rail_events.map(func(e: Dictionary) -> String: return str(e.what)).slice(-6)])
+
+
+## A proper job (three bents and both rails cut at the hole's near end) and the train at line speed
+## (40 km/h): handed off with its momentum, the engine goes on past the end of the rails as it falls
+## (its nose down first, the rear truck still on the rail), and no coupler lets go before the first
+## car is down: the cars go over on their couplers, one by one.
+func test_the_train_goes_over_the_end_coupled() -> void:
+	var line := _line()
+	var tr: Trestle = line.trestles[0]
+	tr.settle()
+	var mid := _mid(tr)
+	var i := tr.bents.find(mid)
+	for k in 3:
+		_cut_bottom(tr, tr.bents[i + k])
+	var kg := Blast.t().tnt_per_stick * 4.0
+	for side in [-1, 1]:
+		Blast.detonate(world, _against_rail(tr, float(mid.s), side), kg)
+	tr.settle()
+	await physics_frames(60 * 5)
+	var train := _coming(line, float(mid.s), 90.0, 40.0)
+	var ok := await wait_until(func() -> bool: return not train.derail.is_empty(), 60 * 20)
+	check(ok, "it goes off the end of the rails")
+	if not ok:
+		return
+	var inv := line.global_transform.affine_inverse()
+	var e := train.wreck.body(0)
+	var s0 := line.curve.get_closest_offset(inv * e.global_position)
+	var nose_first := false
+	var s_down := -1.0
+	for k in 60 * 6:
+		await physics_frames(1)
+		if not is_instance_valid(e):
+			break
+		var l := inv * e.global_position
+		var ss := line.curve.get_closest_offset(l)
+		var dy := l.y - line.point_at(ss).y
+		var pitch := rad_to_deg(asin(clampf((-e.global_basis.z).y, -1.0, 1.0)))
+		if dy > -1.0 and pitch < -8.0:
+			nose_first = true  # its nose down while its middle's still up by the rail
+		if dy < -10.0:
+			s_down = ss
+			break
+	check(nose_first, "the engine's nose went down first")
+	check(s_down > 0.0, "the engine went down")
+	print("  engine off at s %.1f, 10 m down at %.1f (%.1f m on)" % [s0, s_down, s_down - s0])
+	check(s_down - s0 > 6.0, "it carried on past the end as it fell (%.1f m)" % (s_down - s0))
+	await physics_frames(60 * 4)
+	var first_down := INF
+	for ev: Dictionary in train.wreck.events:
+		if ev.what == "landed":
+			first_down = minf(first_down, float(ev.t))
+	for ev: Dictionary in train.wreck.events:
+		if ev.what == "coupler torn":
+			check(float(ev.t) >= first_down, "no coupler let go before the first car was down (%s at %.2f s, first down %.2f)" % [ev.why, float(ev.t), first_down])

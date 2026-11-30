@@ -110,6 +110,19 @@ the final table are in `results/2026-10-23_commit/README.md`.
 **The blind playtest** plays it through the bridge: `gf_play SETUP [seed=N]` and `gf_result`
 (`PLAYTEST_AGENT.md`; its report `docs/playtests/2026-10-23-gunfight.md`).
 
+## In the valley's saloon B (C1, #1349, 2026-11-28)
+
+`saloon_b`: the valley's saloon B at night, the room's evening round it (ValleyFolk's ten at 22:00:
+the bar's drinkers, No Law's card game, the band), Brody at the bar, Lyle by the middle card table, the
+Kid by the piano corner; you in at the corner door (odd seeds) or at the card table (even; `at=`).
+Places in the building's own space, set by its lot's transform. `run.py` and `film_posts.sh` load the
+valley for it (`world` in scenarios.json); No Law's murder is held off while it runs. **Played:** in
+the valley Y/X/Z play it (door/table x D/D+, `play.gd`'s SALOON_B_RUNS); the card to fill is
+`SCORECARD.md`. The baseline (96 fights) and the frame: `results/2026-11-28_saloon_b/README.md`
+(`saloon_b.py` makes its table). Each record now has `room_cast`, `start_at` and, in `perf`, the worst
+frames (`worst`, with their heaviest timers), `first_shot_frame_ms`, `outlaw_brain_max_ms` and
+`frames_over_ms`. Memory: four valley games at once is too many here (`--jobs=3`).
+
 ## The arenas (`scenarios.json`)
 
 | Scenario | Set-up | Start |

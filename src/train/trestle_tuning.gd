@@ -82,9 +82,18 @@ extends Resource
 ## 13 ft: its four pairs at 1.3 m). Others take `axle_half`.
 @export var engine_axle_half := 2.0
 
-## A rail with no ties under it for this long under a wheel tears off its spikes and drops (the
-## iron can't carry an axle over a hole), m (three ties).
-@export var rail_span := 1.8
+@export_group("The rails over a hole (#658)")
+## The most a rail carries in bending before it bows and tears off its spikes, N m: the section of
+## a 56-60 lb/yd rail of the 1880s (~4 in^3, 66 cm^3: the ASCE sections of 1893, a 60 lb rail 4 1/4
+## in high) at iron's strength (TimberTuning's iron, 250 MPa). Past its last standing tie it takes
+## an engine's axle (38 kN a rail) ~0.4 m out, a car's (15 kN) ~1.1 m; a wheel further out and it
+## goes. PROPOSED: check the section against a period rail book.
+@export var rail_moment := 16500.0
+## What a rail joint hangs before its bolts shear, N: the joint bars' two bolts each side of the
+## joint (four a joint, Sean on #658), 7/8 in wrought iron (3.8 cm^2 each) at 250 MPa in shear. A
+## rail with its ties gone hangs from its joints by its own weight (~2.5 kN) easily; a truck's
+## share of an engine (~76 kN a rail) on a sagging length pulls several times that. PROPOSED.
+@export var joint_pull := 190000.0
 
 @export_group("The wreck")
 ## A falling piece of the viaduct (a bent's tower, a span) breaks up on landing into pieces of at
