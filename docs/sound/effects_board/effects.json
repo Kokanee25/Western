@@ -1,0 +1,184 @@
+{
+ "_doc": "The Sound effects board (#1381; Sean, 2026-11-30: its own board beside the guns' #1350, a tab a kind of sound, mix and match). A tab holds sounds; a sound shows what the game plays now (SynthSounds' ids, dumped by dump_synth.gd) beside recordings to audition (the Freesound pool's `layers`, CC0, fetched by .github/workflows/sounds_effects.yml). Sean taps 'I like this'; the next session mixes a set from his likes. Built by build_effects.py. A sound's `skip`: words in a recording's title that drop it (searches that found the wrong thing).",
+ "tabs": [
+  {
+   "id": "steps",
+   "title": "Steps",
+   "about": "Boots on boards, on dirt and on a porch, walking and running, and glass underfoot. Each sound starts with what the game plays now (made in code), then recordings to try. Tap “I like this” on any you like: the next session mixes the game's set from your likes.",
+   "sounds": [
+    {
+     "id": "step_boards",
+     "title": "Boots on boards",
+     "about": "Inside: the saloon, the store, the boardwalk. The game has four steps it takes turns with.",
+     "synth": [
+      "step_boards_0",
+      "step_boards_1",
+      "step_boards_2",
+      "step_boards_3"
+     ],
+     "layers": [
+      "step_boards"
+     ],
+     "skip": [
+      "socks",
+      "multiple people"
+     ]
+    },
+    {
+     "id": "step_porch",
+     "title": "Boots on a porch",
+     "about": "Hollow boards over air: porches and the boardwalk. The game uses the boards' steps for these now.",
+     "synth": [
+      "step_boards_0",
+      "step_boards_1"
+     ],
+     "layers": [
+      "step_porch"
+     ]
+    },
+    {
+     "id": "step_dirt",
+     "title": "Boots on dirt",
+     "about": "The street and the valley. Four steps in turn.",
+     "synth": [
+      "step_dirt_0",
+      "step_dirt_1",
+      "step_dirt_2",
+      "step_dirt_3"
+     ],
+     "layers": [
+      "step_dirt"
+     ],
+     "skip": [
+      "slush",
+      "concrete",
+      "tennis"
+     ]
+    },
+    {
+     "id": "run",
+     "title": "Running",
+     "about": "The game plays the same steps louder and closer together when a man runs; a recording of running might sit better.",
+     "synth": [
+      "step_boards_0",
+      "step_dirt_0"
+     ],
+     "layers": [
+      "run_boards",
+      "run_dirt"
+     ],
+     "skip": [
+      "drag"
+     ]
+    },
+    {
+     "id": "spurs",
+     "title": "Spurs",
+     "about": "Not in the game yet: a jingle under a cowboy's steps, if you want one.",
+     "synth": [],
+     "layers": [
+      "spurs"
+     ],
+     "skip": [
+      "thunder",
+      "crane",
+      "sea spurs"
+     ]
+    },
+    {
+     "id": "glass_crunch",
+     "title": "Glass underfoot",
+     "about": "Stepping on a broken pane or bottle (yours and other men's).",
+     "synth": [
+      "glass_crunch"
+     ],
+     "layers": [
+      "glass_crunch"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bodies",
+   "title": "Bodies and things landing",
+   "about": "A man going down, a dropped revolver, a spent case landing, a punch or kick, a ball striking a man. What the game plays now first, then recordings to try.",
+   "sounds": [
+    {
+     "id": "body_fall",
+     "title": "A man going down",
+     "about": "On boards and on dirt.",
+     "synth": [
+      "body_fall_boards",
+      "body_fall_dirt"
+     ],
+     "layers": [
+      "body_fall"
+     ]
+    },
+    {
+     "id": "gun_drop",
+     "title": "A dropped revolver",
+     "about": "On boards and on dirt.",
+     "synth": [
+      "gun_drop_boards",
+      "gun_drop_dirt"
+     ],
+     "layers": [
+      "gun_drop"
+     ],
+     "skip": [
+      "splash",
+      "punch",
+      "bullet shells"
+     ]
+    },
+    {
+     "id": "case",
+     "title": "A spent case landing",
+     "about": "Brass knocked out of a cylinder, on boards and on dirt.",
+     "synth": [
+      "case_boards",
+      "case_dirt"
+     ],
+     "layers": [
+      "case_drop"
+     ],
+     "skip": [
+      "shoot",
+      "rifle",
+      "gunshot",
+      "stairs",
+      "thrown"
+     ]
+    },
+    {
+     "id": "thump",
+     "title": "A punch or kick landing",
+     "about": "Fists and boots in a fight.",
+     "synth": [
+      "thump"
+     ],
+     "layers": [
+      "punch"
+     ],
+     "skip": [
+      "swosh",
+      "whoosh",
+      "swipe"
+     ]
+    },
+    {
+     "id": "flesh",
+     "title": "A ball striking a man",
+     "about": "The hit itself, under the shot.",
+     "synth": [
+      "flesh"
+     ],
+     "layers": [
+      "flesh"
+     ]
+    }
+   ]
+  }
+ ]
+}

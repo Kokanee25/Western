@@ -44,6 +44,13 @@ history. Keep under ~10 KB. History to 2026-11-11: `docs/status/current-state-20
   No Law (32 lines, https://claude.ai/artifact/65eAXArWQm5XD5FCEXpYuY) and No Justice (47 lines,
   https://claude.ai/artifact/3ojdVLjNoGLCt5qkADSEiW) the same way. All three wait on Sean's Script OK (#835).
   Next: casting (#836, the sheriff's first), then 3-4 takes a line, then into the game.
+- **The Sound effects board (#1381)**: its own board beside the guns' (`docs/sound/effects_board/`, page
+  https://claude.ai/artifact/RFjqiJuS9aRjvThkF4k8Eo; likes in its db as `likes/<sound>.<freesound id>`, notes as
+  `notes/<sound>`). Tabs Steps and Bodies up; waiting on Sean's likes (#1387). Next: mix from them into
+  assets/audio/<kind>/ with a sets.json behind a setting at 0, then tabs 3-5 (strikes, breaking, rooms). Branch
+  claude/sound-effects-board (unmerged). Its pool: workflow `sounds_effects.yml` -> branch
+  `claude/sound-effects-board-pool`, sealed to `tools/sounds/effects_key.pub`; the private key was in that
+  session's scratch only: a new session makes a new pair (`pool_key.sh new`, then copy the .pub over) and re-fetches.
 - Waiting on Sean's ears: #601 (train), #264 (snap or whirr).
 
 ## Traps

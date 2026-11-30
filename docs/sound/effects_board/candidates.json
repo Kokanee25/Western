@@ -1,0 +1,874 @@
+{
+ "_doc": "Every recording on the Sound effects board (#1381), by sound: its Freesound page, author and licence (CC0 only). Written by build_effects.py; the audio itself is not in the repo.",
+ "sounds": {
+  "step_boards": [
+   {
+    "title": "Footsteps on wood floor",
+    "author": "IENBA",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/IENBA/sounds/485421/",
+    "freesound_id": 485421,
+    "length_s": 18.0,
+    "downloads": 2944,
+    "query": "boots wooden floor footsteps",
+    "layer": "step_boards"
+   },
+   {
+    "title": "Indoor Footsteps.mp3",
+    "author": "Yin_Yang_Jake007",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Yin_Yang_Jake007/sounds/415301/",
+    "freesound_id": 415301,
+    "length_s": 10.09,
+    "downloads": 2591,
+    "query": "boots wooden floor footsteps",
+    "layer": "step_boards"
+   },
+   {
+    "title": "Work boots on wood floor",
+    "author": "Stefan021",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Stefan021/sounds/798870/",
+    "freesound_id": 798870,
+    "length_s": 19.0,
+    "downloads": 484,
+    "query": "boots wooden floor footsteps",
+    "layer": "step_boards"
+   },
+   {
+    "title": "Work boots on wood floor",
+    "author": "Stefan021",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Stefan021/sounds/798871/",
+    "freesound_id": 798871,
+    "length_s": 11.73,
+    "downloads": 412,
+    "query": "boots wooden floor footsteps",
+    "layer": "step_boards"
+   },
+   {
+    "title": "wood_17c_boots_run.wav",
+    "author": "sturmankin",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/sturmankin/sounds/273399/",
+    "freesound_id": 273399,
+    "length_s": 18.87,
+    "downloads": 222,
+    "query": "boots wooden floor footsteps",
+    "layer": "step_boards"
+   },
+   {
+    "title": "Indoor Footsteps.wav",
+    "author": "WakuWakuWakuWaku",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/WakuWakuWakuWaku/sounds/366111/",
+    "freesound_id": 366111,
+    "length_s": 3.82,
+    "downloads": 75715,
+    "query": "footsteps wood floor",
+    "layer": "step_boards"
+   },
+   {
+    "title": "running.wav",
+    "author": "moxobna",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/moxobna/sounds/32939/",
+    "freesound_id": 32939,
+    "length_s": 7.97,
+    "downloads": 14243,
+    "query": "footsteps wood floor",
+    "layer": "step_boards"
+   },
+   {
+    "title": "Walking_Wood.mp3",
+    "author": "taure",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/taure/sounds/362777/",
+    "freesound_id": 362777,
+    "length_s": 17.0,
+    "downloads": 6195,
+    "query": "footsteps wood floor",
+    "layer": "step_boards"
+   },
+   {
+    "title": "Footsteps_Boots_Wood_Mono.wav",
+    "author": "Nox_Sound",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Nox_Sound/sounds/533044/",
+    "freesound_id": 533044,
+    "length_s": 11.46,
+    "downloads": 4109,
+    "query": "footsteps wood floor",
+    "layer": "step_boards"
+   }
+  ],
+  "step_porch": [
+   {
+    "title": "footsteps - wood 01.wav",
+    "author": "Anthousai",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Anthousai/sounds/398780/",
+    "freesound_id": 398780,
+    "length_s": 7.3,
+    "downloads": 3695,
+    "query": "footsteps wooden porch",
+    "layer": "step_porch"
+   },
+   {
+    "title": "footsteps - wood & stairs 02.wav",
+    "author": "Anthousai",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Anthousai/sounds/398781/",
+    "freesound_id": 398781,
+    "length_s": 12.22,
+    "downloads": 1160,
+    "query": "footsteps wooden porch",
+    "layer": "step_porch"
+   },
+   {
+    "title": "footsteps - wood & stairs 01.wav",
+    "author": "Anthousai",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Anthousai/sounds/398782/",
+    "freesound_id": 398782,
+    "length_s": 10.51,
+    "downloads": 961,
+    "query": "footsteps wooden porch",
+    "layer": "step_porch"
+   },
+   {
+    "title": "footsteps - wood stairs 02.wav",
+    "author": "Anthousai",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Anthousai/sounds/398784/",
+    "freesound_id": 398784,
+    "length_s": 4.38,
+    "downloads": 648,
+    "query": "footsteps wooden porch",
+    "layer": "step_porch"
+   },
+   {
+    "title": "footsteps - wood stairs 03.wav",
+    "author": "Anthousai",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Anthousai/sounds/398783/",
+    "freesound_id": 398783,
+    "length_s": 3.89,
+    "downloads": 456,
+    "query": "footsteps wooden porch",
+    "layer": "step_porch"
+   },
+   {
+    "title": "footsteps - wood stairs 01.wav",
+    "author": "Anthousai",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Anthousai/sounds/398779/",
+    "freesound_id": 398779,
+    "length_s": 3.85,
+    "downloads": 311,
+    "query": "footsteps wooden porch",
+    "layer": "step_porch"
+   },
+   {
+    "title": "Hiking Boot Footsteps on Wooden Planks",
+    "author": "Fission9",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Fission9/sounds/521589/",
+    "freesound_id": 521589,
+    "length_s": 2.51,
+    "downloads": 3034,
+    "query": "footsteps hollow wood",
+    "layer": "step_porch"
+   },
+   {
+    "title": "Multiple Footsteps over Wooden Bridge",
+    "author": "OBXJohn",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/OBXJohn/sounds/253093/",
+    "freesound_id": 253093,
+    "length_s": 13.99,
+    "downloads": 1845,
+    "query": "footsteps hollow wood",
+    "layer": "step_porch"
+   }
+  ],
+  "step_dirt": [
+   {
+    "title": "Footsteps_6_Dirt_shoe.wav",
+    "author": "monte32",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/monte32/sounds/353799/",
+    "freesound_id": 353799,
+    "length_s": 6.3,
+    "downloads": 18545,
+    "query": "footsteps dirt",
+    "layer": "step_dirt"
+   },
+   {
+    "title": "run road.wav",
+    "author": "taure",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/taure/sounds/575316/",
+    "freesound_id": 575316,
+    "length_s": 19.13,
+    "downloads": 9269,
+    "query": "footsteps dirt",
+    "layer": "step_dirt"
+   },
+   {
+    "title": "boots_water_step_creaky_dirt_gravel.wav",
+    "author": "EricsSoundschmiede",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/EricsSoundschmiede/sounds/454623/",
+    "freesound_id": 454623,
+    "length_s": 10.0,
+    "downloads": 4056,
+    "query": "footsteps dirt",
+    "layer": "step_dirt"
+   },
+   {
+    "title": "Hiking Boot Footsteps on Gravel",
+    "author": "Fission9",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Fission9/sounds/521588/",
+    "freesound_id": 521588,
+    "length_s": 2.73,
+    "downloads": 3437,
+    "query": "footsteps dirt",
+    "layer": "step_dirt"
+   },
+   {
+    "title": "14-Man fast walking dirt.wav",
+    "author": "14GPanskaHonc_Petr",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/14GPanskaHonc_Petr/sounds/419181/",
+    "freesound_id": 419181,
+    "length_s": 11.0,
+    "downloads": 3346,
+    "query": "boots walking dirt",
+    "layer": "step_dirt"
+   },
+   {
+    "title": "Sneaker Shoes Quick Forest Footstep 1_8",
+    "author": "Joao_Janz",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Joao_Janz/sounds/504347/",
+    "freesound_id": 504347,
+    "length_s": 0.25,
+    "downloads": 503,
+    "query": "boots walking dirt",
+    "layer": "step_dirt"
+   },
+   {
+    "title": "Boots Gravel Feet Slide  1_5",
+    "author": "Joao_Janz",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Joao_Janz/sounds/504383/",
+    "freesound_id": 504383,
+    "length_s": 1.23,
+    "downloads": 375,
+    "query": "boots walking dirt",
+    "layer": "step_dirt"
+   },
+   {
+    "title": "Footsteps_Grass+Dirt_1",
+    "author": "Joao_Janz",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Joao_Janz/sounds/571933/",
+    "freesound_id": 571933,
+    "length_s": 15.25,
+    "downloads": 331,
+    "query": "boots walking dirt",
+    "layer": "step_dirt"
+   }
+  ],
+  "run": [
+   {
+    "title": "Running Up The Stairs.wav",
+    "author": "RutgerMuller",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/RutgerMuller/sounds/51163/",
+    "freesound_id": 51163,
+    "length_s": 2.73,
+    "downloads": 23205,
+    "query": "footsteps running wood",
+    "layer": "run_boards"
+   },
+   {
+    "title": "Footsteps while running on wood",
+    "author": "florianreichelt",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/florianreichelt/sounds/459965/",
+    "freesound_id": 459965,
+    "length_s": 4.27,
+    "downloads": 16990,
+    "query": "footsteps running wood",
+    "layer": "run_boards"
+   },
+   {
+    "title": "RUNNING_1-2.aif",
+    "author": "mistorcaveman",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/mistorcaveman/sounds/154702/",
+    "freesound_id": 154702,
+    "length_s": 6.76,
+    "downloads": 8813,
+    "query": "footsteps running wood",
+    "layer": "run_boards"
+   },
+   {
+    "title": "Footsteps Wooden Stairs Squeaking 1.wav",
+    "author": "RutgerMuller",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/RutgerMuller/sounds/51149/",
+    "freesound_id": 51149,
+    "length_s": 7.3,
+    "downloads": 3528,
+    "query": "running footsteps wooden",
+    "layer": "run_boards"
+   },
+   {
+    "title": "Footsteps Wooden Stairs Squeaking 2.wav",
+    "author": "RutgerMuller",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/RutgerMuller/sounds/51150/",
+    "freesound_id": 51150,
+    "length_s": 8.26,
+    "downloads": 2759,
+    "query": "running footsteps wooden",
+    "layer": "run_boards"
+   },
+   {
+    "title": "Running on wooden floorboards.wav",
+    "author": "775noise",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/775noise/sounds/494566/",
+    "freesound_id": 494566,
+    "length_s": 6.03,
+    "downloads": 1361,
+    "query": "running footsteps wooden",
+    "layer": "run_boards"
+   },
+   {
+    "title": "Gravel.wav",
+    "author": "Q.K.",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Q.K./sounds/56305/",
+    "freesound_id": 56305,
+    "length_s": 9.83,
+    "downloads": 3748,
+    "query": "running gravel",
+    "layer": "run_dirt"
+   },
+   {
+    "title": "Footsteps Gravel Running-Stop",
+    "author": "KikeVilaplana",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/KikeVilaplana/sounds/436525/",
+    "freesound_id": 436525,
+    "length_s": 5.91,
+    "downloads": 2970,
+    "query": "running gravel",
+    "layer": "run_dirt"
+   },
+   {
+    "title": "Gravel/Sand Walking 3",
+    "author": "Cornwallis89",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Cornwallis89/sounds/244597/",
+    "freesound_id": 244597,
+    "length_s": 10.8,
+    "downloads": 1751,
+    "query": "running gravel",
+    "layer": "run_dirt"
+   }
+  ],
+  "spurs": [
+   {
+    "title": "Single Spur Step",
+    "author": "wjb_88",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/wjb_88/sounds/828863/",
+    "freesound_id": 828863,
+    "length_s": 1.45,
+    "downloads": 269,
+    "query": "spurs",
+    "layer": "spurs"
+   }
+  ],
+  "glass_crunch": [
+   {
+    "title": "Glass smash under boot (+ footsteps)",
+    "author": "peridactyloptrix",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/peridactyloptrix/sounds/208696/",
+    "freesound_id": 208696,
+    "length_s": 5.83,
+    "downloads": 1402,
+    "query": "glass crunch footstep",
+    "layer": "glass_crunch"
+   },
+   {
+    "title": "Glass_Shards_Crunching_10",
+    "author": "BlondPanda",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/BlondPanda/sounds/778603/",
+    "freesound_id": 778603,
+    "length_s": 0.76,
+    "downloads": 197,
+    "query": "glass crunch footstep",
+    "layer": "glass_crunch"
+   },
+   {
+    "title": "Glass_Shards_Crunching_07",
+    "author": "BlondPanda",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/BlondPanda/sounds/778600/",
+    "freesound_id": 778600,
+    "length_s": 1.17,
+    "downloads": 80,
+    "query": "glass crunch footstep",
+    "layer": "glass_crunch"
+   },
+   {
+    "title": "Glass_Shards_Crunching_05",
+    "author": "BlondPanda",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/BlondPanda/sounds/778598/",
+    "freesound_id": 778598,
+    "length_s": 2.19,
+    "downloads": 75,
+    "query": "glass crunch footstep",
+    "layer": "glass_crunch"
+   },
+   {
+    "title": "Glass_Shards_Crunching_09",
+    "author": "BlondPanda",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/BlondPanda/sounds/778602/",
+    "freesound_id": 778602,
+    "length_s": 0.52,
+    "downloads": 64,
+    "query": "glass crunch footstep",
+    "layer": "glass_crunch"
+   },
+   {
+    "title": "Glass_Shards_Crunching_04",
+    "author": "BlondPanda",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/BlondPanda/sounds/778597/",
+    "freesound_id": 778597,
+    "length_s": 1.03,
+    "downloads": 64,
+    "query": "glass crunch footstep",
+    "layer": "glass_crunch"
+   },
+   {
+    "title": "Glass Shards 2",
+    "author": "unfa",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/unfa/sounds/221536/",
+    "freesound_id": 221536,
+    "length_s": 2.53,
+    "downloads": 634,
+    "query": "glass shards crunch",
+    "layer": "glass_crunch"
+   },
+   {
+    "title": "glass_shard_bounce_4.ogg",
+    "author": "C_Rogers",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/C_Rogers/sounds/203381/",
+    "freesound_id": 203381,
+    "length_s": 0.33,
+    "downloads": 430,
+    "query": "glass shards crunch",
+    "layer": "glass_crunch"
+   },
+   {
+    "title": "glass_shard_bounce.ogg",
+    "author": "C_Rogers",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/C_Rogers/sounds/203379/",
+    "freesound_id": 203379,
+    "length_s": 0.76,
+    "downloads": 377,
+    "query": "glass shards crunch",
+    "layer": "glass_crunch"
+   },
+   {
+    "title": "Glass Shards 1",
+    "author": "unfa",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/unfa/sounds/221529/",
+    "freesound_id": 221529,
+    "length_s": 2.26,
+    "downloads": 305,
+    "query": "glass shards crunch",
+    "layer": "glass_crunch"
+   }
+  ],
+  "body_fall": [
+   {
+    "title": "Body fall.wav",
+    "author": "DylanTheFish",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/DylanTheFish/sounds/417994/",
+    "freesound_id": 417994,
+    "length_s": 1.78,
+    "downloads": 21237,
+    "query": "body fall",
+    "layer": "body_fall"
+   },
+   {
+    "title": "BODY FALL - V HVY - DIRT",
+    "author": "leonelmail",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/leonelmail/sounds/504626/",
+    "freesound_id": 504626,
+    "length_s": 1.63,
+    "downloads": 16664,
+    "query": "body fall",
+    "layer": "body_fall"
+   },
+   {
+    "title": "Body fall 1.wav",
+    "author": "deleted_user_2104797",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/deleted_user_2104797/sounds/325270/",
+    "freesound_id": 325270,
+    "length_s": 2.54,
+    "downloads": 16200,
+    "query": "body fall",
+    "layer": "body_fall"
+   },
+   {
+    "title": "Body Fall Over.wav",
+    "author": "raubana",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/raubana/sounds/82027/",
+    "freesound_id": 82027,
+    "length_s": 0.35,
+    "downloads": 14796,
+    "query": "body fall",
+    "layer": "body_fall"
+   },
+   {
+    "title": "Body fall 2.wav",
+    "author": "deleted_user_2104797",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/deleted_user_2104797/sounds/325269/",
+    "freesound_id": 325269,
+    "length_s": 1.89,
+    "downloads": 14762,
+    "query": "body fall",
+    "layer": "body_fall"
+   },
+   {
+    "title": "Thud / Falling on wooden floor / Snapping, breaking neck",
+    "author": "Breviceps",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Breviceps/sounds/447922/",
+    "freesound_id": 447922,
+    "length_s": 0.39,
+    "downloads": 11921,
+    "query": "body fall",
+    "layer": "body_fall"
+   },
+   {
+    "title": "Body fall_01.wav",
+    "author": "deleted_user_2104797",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/deleted_user_2104797/sounds/346695/",
+    "freesound_id": 346695,
+    "length_s": 1.57,
+    "downloads": 10687,
+    "query": "body drop",
+    "layer": "body_fall"
+   },
+   {
+    "title": "Body fall_04.wav",
+    "author": "deleted_user_2104797",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/deleted_user_2104797/sounds/346692/",
+    "freesound_id": 346692,
+    "length_s": 1.37,
+    "downloads": 9373,
+    "query": "body drop",
+    "layer": "body_fall"
+   },
+   {
+    "title": "G24-11-Single Body Fall on Wood.wav",
+    "author": "craigsmith",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/craigsmith/sounds/438311/",
+    "freesound_id": 438311,
+    "length_s": 5.49,
+    "downloads": 139,
+    "query": "body fall dirt",
+    "layer": "body_fall"
+   },
+   {
+    "title": "Person Knocked Down",
+    "author": "qubodup",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/qubodup/sounds/222501/",
+    "freesound_id": 222501,
+    "length_s": 0.52,
+    "downloads": 6296,
+    "query": "person falling ground",
+    "layer": "body_fall"
+   },
+   {
+    "title": "Thump.wav",
+    "author": "Macif",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Macif/sounds/207824/",
+    "freesound_id": 207824,
+    "length_s": 1.4,
+    "downloads": 4798,
+    "query": "person falling ground",
+    "layer": "body_fall"
+   },
+   {
+    "title": "fall and floor.mp3",
+    "author": "mariiao2",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/mariiao2/sounds/240675/",
+    "freesound_id": 240675,
+    "length_s": 2.79,
+    "downloads": 271,
+    "query": "person falling ground",
+    "layer": "body_fall"
+   }
+  ],
+  "gun_drop": [
+   {
+    "title": "small metal object fall ",
+    "author": "nicktermer",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/nicktermer/sounds/259553/",
+    "freesound_id": 259553,
+    "length_s": 2.0,
+    "downloads": 7216,
+    "query": "gun drop",
+    "layer": "gun_drop"
+   },
+   {
+    "title": "gundropped.wav",
+    "author": "j1987",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/j1987/sounds/107794/",
+    "freesound_id": 107794,
+    "length_s": 0.76,
+    "downloads": 2354,
+    "query": "gun drop",
+    "layer": "gun_drop"
+   },
+   {
+    "title": "Foley bullet drop .wav",
+    "author": "martian",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/martian/sounds/182222/",
+    "freesound_id": 182222,
+    "length_s": 2.3,
+    "downloads": 1918,
+    "query": "gun drop",
+    "layer": "gun_drop"
+   },
+   {
+    "title": "hand gun hits wooden floor and slides.wav",
+    "author": "DrDufus",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/DrDufus/sounds/522167/",
+    "freesound_id": 522167,
+    "length_s": 2.75,
+    "downloads": 428,
+    "query": "pistol drop floor",
+    "layer": "gun_drop"
+   }
+  ],
+  "case": [
+   {
+    "title": "empty shotgun shells/casings hitting ground bouncing",
+    "author": "Metrolynn",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Metrolynn/sounds/620929/",
+    "freesound_id": 620929,
+    "length_s": 2.27,
+    "downloads": 518,
+    "query": "shell casing",
+    "layer": "case_drop"
+   }
+  ],
+  "thump": [
+   {
+    "title": "punch.wav",
+    "author": "Ekokubza123",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Ekokubza123/sounds/104183/",
+    "freesound_id": 104183,
+    "length_s": 1.19,
+    "downloads": 78758,
+    "query": "punch",
+    "layer": "punch"
+   },
+   {
+    "title": "Punch_02.wav",
+    "author": "thefsoundman",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/thefsoundman/sounds/118513/",
+    "freesound_id": 118513,
+    "length_s": 0.63,
+    "downloads": 65820,
+    "query": "punch",
+    "layer": "punch"
+   },
+   {
+    "title": "Hitting in a Face",
+    "author": "florianreichelt",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/florianreichelt/sounds/460509/",
+    "freesound_id": 460509,
+    "length_s": 3.12,
+    "downloads": 61193,
+    "query": "punch",
+    "layer": "punch"
+   },
+   {
+    "title": "Melee Weapon hit with male moan & body fall ",
+    "author": "Paul368",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Paul368/sounds/264062/",
+    "freesound_id": 264062,
+    "length_s": 1.6,
+    "downloads": 10699,
+    "query": "punch body hit",
+    "layer": "punch"
+   },
+   {
+    "title": "Slap 2",
+    "author": "ihitokage",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/ihitokage/sounds/395347/",
+    "freesound_id": 395347,
+    "length_s": 0.42,
+    "downloads": 6631,
+    "query": "punch body hit",
+    "layer": "punch"
+   },
+   {
+    "title": "Blocking Arm With Hand",
+    "author": "mmasonghi",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/mmasonghi/sounds/321810/",
+    "freesound_id": 321810,
+    "length_s": 0.43,
+    "downloads": 6491,
+    "query": "punch body hit",
+    "layer": "punch"
+   },
+   {
+    "title": "body_hit.wav",
+    "author": "insanity54",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/insanity54/sounds/276600/",
+    "freesound_id": 276600,
+    "length_s": 0.84,
+    "downloads": 6180,
+    "query": "punch body hit",
+    "layer": "punch"
+   }
+  ],
+  "flesh": [
+   {
+    "title": "Major punch",
+    "author": "janbezouska",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/janbezouska/sounds/399183/",
+    "freesound_id": 399183,
+    "length_s": 1.42,
+    "downloads": 8509,
+    "query": "bullet hit flesh",
+    "layer": "flesh"
+   },
+   {
+    "title": "Bullet Blood 4",
+    "author": "JustInvoke",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/JustInvoke/sounds/138481/",
+    "freesound_id": 138481,
+    "length_s": 0.22,
+    "downloads": 3931,
+    "query": "bullet hit flesh",
+    "layer": "flesh"
+   },
+   {
+    "title": "Bullet Blood 2",
+    "author": "JustInvoke",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/JustInvoke/sounds/138479/",
+    "freesound_id": 138479,
+    "length_s": 0.18,
+    "downloads": 1348,
+    "query": "bullet hit flesh",
+    "layer": "flesh"
+   },
+   {
+    "title": "Bullet Blood 3",
+    "author": "JustInvoke",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/JustInvoke/sounds/138480/",
+    "freesound_id": 138480,
+    "length_s": 0.16,
+    "downloads": 1311,
+    "query": "bullet hit flesh",
+    "layer": "flesh"
+   },
+   {
+    "title": "Bullet Blood 1",
+    "author": "JustInvoke",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/JustInvoke/sounds/138478/",
+    "freesound_id": 138478,
+    "length_s": 0.14,
+    "downloads": 880,
+    "query": "bullet hit flesh",
+    "layer": "flesh"
+   },
+   {
+    "title": "VisceralBulletImpacts.wav",
+    "author": "u1769092",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/u1769092/sounds/423301/",
+    "freesound_id": 423301,
+    "length_s": 2.47,
+    "downloads": 7372,
+    "query": "flesh impact",
+    "layer": "flesh"
+   },
+   {
+    "title": "Pound of Flesh 1",
+    "author": "magnuswaker",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/magnuswaker/sounds/522091/",
+    "freesound_id": 522091,
+    "length_s": 0.62,
+    "downloads": 6880,
+    "query": "flesh impact",
+    "layer": "flesh"
+   },
+   {
+    "title": "Headshot.wav",
+    "author": "Pablobd",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Pablobd/sounds/511194/",
+    "freesound_id": 511194,
+    "length_s": 0.97,
+    "downloads": 3988,
+    "query": "flesh impact",
+    "layer": "flesh"
+   }
+  ]
+ }
+}
