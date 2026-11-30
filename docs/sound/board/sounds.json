@@ -2,6 +2,30 @@
  "_doc": "The Sound board's cards (#1350; Sean, 2026-11-28: a board for the sound effects, like the character and mission boards; 2026-11-29: one gun at a time, a row a version). A card is one sound in the game; a row each take (`takes`: a recorded or mixed set, or what plays now; `earlier` ones folded away): its close shots as the game holds them (played one after another) and the whole game's sound heard from each `where` (a sound-lab scenario, experiments/sound_lab/run.py --gun-set=N, under the take's `runs`). Built by build_sounds.py into the page's JSON and clips; more sounds get cards later (impacts, steps, the actions, the room, the band, the train, the dynamite).",
  "takes": [
   {
+   "key": "33",
+   "label": "Coach gun S1",
+   "about": "The side-by-side double as it is (both barrels in turn), a little weight under it",
+   "runs": "build/none"
+  },
+  {
+   "key": "34",
+   "label": "Coach gun S2",
+   "about": "The double with MrGungus's 12-bore crack on top",
+   "runs": "build/none"
+  },
+  {
+   "key": "35",
+   "label": "Coach gun S3",
+   "about": "Gun_Shot_85, big and designed, with the 12-bore's crack on top",
+   "runs": "build/none"
+  },
+  {
+   "key": "36",
+   "label": "Coach gun S4",
+   "about": "A blend: the 12-bore's crack, the double's body, Gun_Shot_85's low end under it",
+   "runs": "build/none"
+  },
+  {
    "key": "29",
    "label": "Colt K2 trimmed + mechanism",
    "about": "K2 with the mechanism, its tail cut to about 0.9 s",

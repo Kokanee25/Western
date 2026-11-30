@@ -160,6 +160,7 @@ credit; listed all the same:
 - The dynamite's recorded crack (boilingsand's, above) is also a layer of the Colt's mixes.
 - From Sean's likes on the Sound board, layered into the Colt's mixes K1-K4 (`gun_mixes.json`), all CC0 on Freesound: **357 Magnum Revolver Gunshot with Tail** by Shark_Anthony (https://freesound.org/s/683175/), **Revolver calibre 38 - vários disparos_02** by reishugo (https://freesound.org/s/346906/), **kimber 1911 shooting.mp3** by cheesepuff (https://freesound.org/s/112073/), **Glock 19X** by areniporgen (https://freesound.org/s/828786/).
 - The Colt's mechanism (hammer and cylinder) in its mixes, all CC0 on Freesound: **Cocking a revolver** by acidsnowflake (https://freesound.org/s/402790/), **revolvercock1.wav** by Dredile (https://freesound.org/s/111676/), **Revolver Cylinder Spin - Remington 1875** by Guy_Personface (https://freesound.org/s/795313/).
+- From Sean's likes for the coach gun, layered into its mixes S1-S4 (`gun_mixes.json`), all CC0 on Freesound: **Two close range shots.wav** by moosegravy (https://freesound.org/s/435405/), **shotgun shoot** by MrGungus (https://freesound.org/s/773873/), **Gun_Shot_85** by SignatureSoundsOrg (https://freesound.org/s/876004/).
 
 The fiddler's sound experiment (#790, the sound lab; `experiments/sound_lab/fiddle/`); nothing
 of it is in the game yet:

@@ -575,6 +575,54 @@
      ]
     }
    }
+  },
+  "33": {
+   "name": "Coach gun S1 (#1350, from Sean's likes): The side-by-side double as it is (both barrels in turn), a little weight under it",
+   "guns": {
+    "coach_gun": {
+     "near": [
+      "c28/coach_gun_near_1.wav",
+      "c28/coach_gun_near_2.wav",
+      "c28/coach_gun_near_3.wav"
+     ]
+    }
+   }
+  },
+  "34": {
+   "name": "Coach gun S2 (#1350, from Sean's likes): The double with MrGungus's 12-bore crack on top",
+   "guns": {
+    "coach_gun": {
+     "near": [
+      "c29/coach_gun_near_1.wav",
+      "c29/coach_gun_near_2.wav",
+      "c29/coach_gun_near_3.wav"
+     ]
+    }
+   }
+  },
+  "35": {
+   "name": "Coach gun S3 (#1350, from Sean's likes): Gun_Shot_85, big and designed, with the 12-bore's crack on top",
+   "guns": {
+    "coach_gun": {
+     "near": [
+      "c30/coach_gun_near_1.wav",
+      "c30/coach_gun_near_2.wav",
+      "c30/coach_gun_near_3.wav"
+     ]
+    }
+   }
+  },
+  "36": {
+   "name": "Coach gun S4 (#1350, from Sean's likes): A blend: the 12-bore's crack, the double's body, Gun_Shot_85's low end under it",
+   "guns": {
+    "coach_gun": {
+     "near": [
+      "c31/coach_gun_near_1.wav",
+      "c31/coach_gun_near_2.wav",
+      "c31/coach_gun_near_3.wav"
+     ]
+    }
+   }
   }
  }
 }
