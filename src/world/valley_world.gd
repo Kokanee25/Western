@@ -45,30 +45,22 @@ static var farm_mission_default := not "--no-farm-mission" in OS.get_cmdline_use
 ## The town's spec buildings (the doctor's, the jail, saloon B); `-- --no-buildings`: the valley
 ## without them (#925: the people tests run both ways, so a new building can't be what holds them up).
 static var buildings_default := not "--no-buildings" in OS.get_cmdline_user_args()
-## `-- --mission=sheriff`: the first story mission from dawn at Harlan's place (#746).
-const SHERIFF_ARG := "--mission=sheriff"
-## `-- --mission=no_law`: No Law's first night (#1125: there was no flag, so it never started): the
-## clock at `NO_LAW_HOUR`, a quarter hour of game time before the murder's (config/moments/
-## no_law_murder.json, 22:00), you unarmed in the saloon yard facing the card table, the folk at
-## their night posts (Earl at the table from 19:30).
-const NO_LAW_ARG := "--mission=no_law"
+## The acts' starts (#1329): the Missions table (config/missions.json) says what starts when; each
+## act's `--mission=<flag>` (kept for testing) starts it set up, as the table's `flag_opts` say:
+## `sheriff` the road from dawn at Harlan's place (#746); `no_law` No Law's first night (#1125: the clock
+## at NO_LAW_HOUR, a quarter hour before the murder's, you unarmed in saloon B facing the card table);
+## `sheriff_dies [--care=good|poor|left]` its sheriff's last day (#796); `funeral` the funeral (#868);
+## `no_justice [--followed]` the doctor's and the camp (#859); `no_justice_hideout [--arrive]` the
+## hideout (#934); `no_justice_cabin [--down]` the cabin (#966); `coach` the coach cut (#794).
 const NO_LAW_HOUR := 21.75
-## `-- --mission=sheriff_dies [--care=good|poor|left]`: No Law's sheriff's last day alone (#796:
-## SheriffDies, the morning after set up, you on Main Street).
-const SHERIFF_DIES_ARG := "--mission=sheriff_dies"
-## `-- --mission=funeral`: No Law's funeral alone (#868: Funeral, the sheriff dead yesterday, you on
-## Church Lane below the church).
-const FUNERAL_ARG := "--mission=funeral"
-## `-- --mission=no_justice [--followed]`: No Justice step 2 alone (#859: NoJusticeCamp, the day the
-## sheriff died set up, you on Main Street by the doctor's; --followed: you'd followed Cody out, S10).
-const NO_JUSTICE_ARG := "--mission=no_justice"
-## `-- --mission=no_justice_hideout [--arrive]`: No Justice step 3 alone (#934: NoJusticeHideout, steps 1
-## and 2 done, you and Joe at the Ute camp where he read the trail; --arrive: straight to the slope
-## above the hideout, the ride done).
-const NO_JUSTICE_HIDEOUT_ARG := "--mission=no_justice_hideout"
-## `-- --mission=no_justice_cabin [--down]`: No Justice step 4 alone (#966: NoJusticeCabin, the hideout
-## fought and over, Kett barred in the shack; --down: alive in the dirt by it).
-const NO_JUSTICE_CABIN_ARG := "--mission=no_justice_cabin"
+## The hour each dawn the table's asked at (PlayerSleep wakes you at it).
+const DAWN_HOUR := 6
+## The acts the table's due today, waiting for their hours ([{id, opts, now}]), and how often the clock's read (s).
+var missions_due: Array = []
+const MISSIONS_POLL_S := 0.5
+var _missions_t := 0.0
+## What the table started, in order ([day, hour, id, why]): the tests and the bridge read it.
+var missions_started: Array = []
 ## The coach heist in the coach cut (#794: CoachCut, `-- --mission=coach`).
 var coach_cut: CoachCut
 ## "Ride there" (#1120): the hitching rails, your horse and the ride list (RideThere).
@@ -149,7 +141,10 @@ func _ready() -> void:
 		player.transform = start_transform(layout)
 	if not SaveGame.pending.is_empty():
 		# A save loaded (#1148: Continue, the bridge's `load`): it's put on once the folk are in, under
-		# a black cover; no mission starts from the command line or a retry's flag.
+		# a black cover; then the Missions table's asked what the save's story brings (#1329), not the
+		# command line's flags.
+		if Missions.on():
+			Events.hour_changed.connect(_on_hour)
 		_load_pending.call_deferred()
 		return
 	if ContinueCard.offered():
@@ -158,33 +153,115 @@ func _ready() -> void:
 		add_child(card)
 	else:
 		ContinueCard.done = true
-	if SHERIFF_ARG in OS.get_cmdline_user_args():
-		_start_sheriff.call_deferred()
-	if NO_LAW_ARG in OS.get_cmdline_user_args():
-		_start_no_law.call_deferred()
-	if SHERIFF_DIES_ARG in OS.get_cmdline_user_args():
-		_start_sheriff_dies.call_deferred()
-	if FUNERAL_ARG in OS.get_cmdline_user_args():
-		_start_funeral.call_deferred()
-	if JoeLost.restart != &"":
-		# Enter after Joe was lost to you (#1125): that act of No Justice again.
-		var again := JoeLost.restart
-		JoeLost.restart = &""
-		_start_act_again.call_deferred(again)
-	elif NoJusticeHideout.retry_on_load:
-		# Its retry (Enter after you went down there): the act again on the slope above it, whatever
-		# mission the game was started on.
-		NoJusticeHideout.retry_on_load = false
-		_start_no_justice_hideout.call_deferred(true)
-	elif NO_JUSTICE_ARG in OS.get_cmdline_user_args():
-		_start_no_justice.call_deferred()
-	elif NO_JUSTICE_HIDEOUT_ARG in OS.get_cmdline_user_args():
-		_start_no_justice_hideout.call_deferred()
-	elif NO_JUSTICE_CABIN_ARG in OS.get_cmdline_user_args():
-		_start_no_justice_cabin.call_deferred()
-	if CoachCut.START_ARG in OS.get_cmdline_user_args() or CoachCut.start_on_load:
-		CoachCut.start_on_load = false
-		_start_coach_cut.call_deferred()
+	_start_missions(OS.get_cmdline_user_args())
+
+
+## How this valley's acts begin (#1329): a retry's reload starts its act again (Missions.again); else
+## each `--mission=` flag its act, set up (a name not in the table fails loudly); else, a plain start
+## with the table on, what a new game brings (the road), once the Continue card's answered "new".
+func _start_missions(args: PackedStringArray) -> void:
+	if Missions.on(args):
+		Events.hour_changed.connect(_on_hour)
+	var again := Missions.take_again()
+	if again != &"":
+		start_act(again, Missions.opts_of(Missions.act(again).get("retry", {})), "retry")
+		return
+	var bad := Missions.unknown_flags(args)
+	if not bad.is_empty():
+		var why := "no mission %s (the table's: %s)" % [", ".join(bad), ", ".join(Missions.flag_names())]
+		push_error("ValleyWorld: " + why)
+		printerr("ValleyWorld: " + why)
+		GameQuit.quit(get_tree(), 1)
+		return
+	var flags := Missions.flags_in(args)
+	for f: String in flags:
+		var a := Missions.by_flag(f)
+		start_act(StringName(a.id), Missions.flag_opts(a, args), "flag")
+	if not flags.is_empty() or not Missions.on(args):
+		return
+	var card := get_node_or_null(^"ContinueCard") as ContinueCard
+	if card:
+		card.answered.connect(func(continued: bool) -> void:
+			if not continued:
+				ask_missions(&"start"))
+	else:
+		ask_missions(&"start")
+
+
+## Ask the table (`when`: &"start", &"dawn", &"load"): what's due now starts; what's due later today
+## waits for its hours (`missions_due`, read twice a second).
+func ask_missions(when: StringName) -> Array:
+	var clock := get_node_or_null(^"DayCycle") as DayCycle
+	var due := Missions.due(when, clock.day if clock else 1)
+	missions_due.clear()
+	for d: Dictionary in due:
+		if d.now:
+			start_act(d.id, d.opts, String(when))
+			break  # (one act at a time: the next waits for its facts)
+		missions_due.append(d)
+	return due
+
+
+func _on_hour(hour: int) -> void:
+	if hour == DAWN_HOUR:
+		ask_missions(&"dawn")
+
+
+func _physics_process(delta: float) -> void:
+	if missions_due.is_empty():
+		return
+	_missions_t += delta
+	if _missions_t < MISSIONS_POLL_S:
+		return
+	_missions_t = 0.0
+	if mission_running():
+		return
+	var clock := get_node_or_null(^"DayCycle") as DayCycle
+	if clock == null:
+		return
+	for d: Dictionary in missions_due.duplicate():
+		var a := Missions.act(d.id)
+		if not Missions.ready(a, clock.day):
+			missions_due.erase(d)  # (its facts went another way since)
+			continue
+		if Missions.in_hours(a, clock.time_of_day):
+			missions_due.erase(d)
+			start_act(d.id, d.opts, "hour")
+			return
+
+
+## A scene in play (a Moment not done): the table starts nothing over it.
+func mission_running() -> bool:
+	for m: Node in get_tree().get_nodes_in_group(&"moment"):
+		if m is Moment and not (m as Moment).done and m.is_inside_tree():
+			return true
+	return false
+
+
+## Start the table's act `id` with `opts` (once the valley's in: its places, the ground, the folk).
+func start_act(id: StringName, opts: Dictionary, why := "") -> void:
+	var a := Missions.act(id)
+	if a.is_empty():
+		push_error("ValleyWorld: no act %s in the Missions table" % id)
+		return
+	var clock := get_node_or_null(^"DayCycle") as DayCycle
+	missions_started.append([clock.day if clock else 1, clock.time_of_day if clock else 0.0, id, why])
+	_start_act.call_deferred(a, opts)
+
+
+func _start_act(a: Dictionary, opts: Dictionary) -> void:
+	for i in 5:
+		await get_tree().physics_frame
+	var how := String(a.get("start", "moment"))
+	match how:
+		"own":
+			pass  # (it starts itself: FarmhouseMission's flag and retry)
+		"moment":
+			if a.get("unarmed", false):
+				_unarmed()
+			Moment.start_named(StringName(a.moment), self, null, opts)
+		_:
+			call(how, opts)
 
 
 ## The save SaveGame.load_slot left (#1148), put on this fresh valley once its folk are built (the
@@ -215,6 +292,8 @@ func _load_pending() -> void:
 		push_warning("the save's load missed: %s" % [report.missed])
 	if folk:
 		folk._look = 0.0
+	if Missions.on():
+		ask_missions(&"load")
 	for i in 3:
 		await get_tree().physics_frame
 	if p and is_instance_valid(p):
@@ -230,28 +309,15 @@ func _load_pending() -> void:
 	cover.queue_free()
 
 
-## The sheriff on the road (#746), once the valley's in (its places, the ground under you). The
-## story's Harlan has no revolver till the dying sheriff gives him his (No Law, #796).
-func _start_sheriff() -> void:
-	for i in 5:
-		await get_tree().physics_frame
-	_unarmed()
-	Moment.start_named(&"the_sheriff", self, null)
-
-
 ## No Law's first night (#1125), once the folk are built: the clock, you in the yard, unarmed.
-func _start_no_law() -> void:
-	for i in 5:
-		await get_tree().physics_frame
+func _start_no_law(_opts: Dictionary) -> void:
 	_unarmed()
 	if folk:
 		folk.set_up_no_law(NO_LAW_HOUR)
 
 
 ## No Law's sheriff's last day alone (#796), once the folk are built.
-func _start_sheriff_dies() -> void:
-	for i in 5:
-		await get_tree().physics_frame
+func _start_sheriff_dies(_opts: Dictionary) -> void:
 	var care := "good"
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--care="):
@@ -261,43 +327,9 @@ func _start_sheriff_dies() -> void:
 
 
 ## No Law's funeral alone (#868), once the folk are built.
-func _start_funeral() -> void:
-	for i in 5:
-		await get_tree().physics_frame
+func _start_funeral(_opts: Dictionary) -> void:
 	if folk:
 		folk.start_funeral({"set_up": true})
-
-
-## No Justice's doctor's and camp (#859), once the folk are built.
-func _start_no_justice() -> void:
-	for i in 5:
-		await get_tree().physics_frame
-	if folk:
-		var o := {"set_up": true}
-		if "--followed" in OS.get_cmdline_user_args():
-			o["followed"] = true
-		Moment.start_named(&"no_justice_camp", self, null, o)
-
-
-## No Justice's hideout fight (#934), once the folk are built.
-func _start_no_justice_hideout(arrive := false) -> void:
-	for i in 5:
-		await get_tree().physics_frame
-	Moment.start_named(&"no_justice_hideout", self, null, {"set_up": true, "arrive": arrive or "--arrive" in OS.get_cmdline_user_args()})
-
-
-## An act of No Justice again (JoeLost's Enter, #1125), set up as its own flag starts it.
-func _start_act_again(act_name: StringName) -> void:
-	for i in 5:
-		await get_tree().physics_frame
-	Moment.start_named(act_name, self, null, {"set_up": true, "arrive": true})
-
-
-## No Justice's cabin (#966), once the folk are built.
-func _start_no_justice_cabin() -> void:
-	for i in 5:
-		await get_tree().physics_frame
-	Moment.start_named(&"no_justice_cabin", self, null, {"set_up": true})
 
 
 func _unarmed() -> void:
@@ -321,9 +353,7 @@ func start_coach_cut(lead := -1.0, back := 40.0, fight_seed := 815) -> CoachCut:
 	return coach_cut
 
 
-func _start_coach_cut() -> void:
-	for i in 5:
-		await get_tree().physics_frame
+func _start_coach_cut(_opts: Dictionary) -> void:
 	start_coach_cut()
 	coach_cut.place_player(get_node_or_null(^"Player") as Node3D)
 

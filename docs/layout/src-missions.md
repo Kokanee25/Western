@@ -1,5 +1,16 @@
 ## src/missions (the farmhouse)
 
+- **The Missions table** (#1329; `config/missions.json`, `src/missions/missions.gd`, `Missions`): the slice's
+  acts in order (the road, No Law's night and day, the funeral, the free evening, No Justice's camp, hideout,
+  cabin; the coach and farmhouse by flag), each with the facts that start it (`needs`, `days_after`, `hours`),
+  the facts it sets and who starts it (`table`, `folk`: ValleyFolk's clock, `chain`: the act before, `free`,
+  `flag`). ValleyWorld asks it (`ask_missions`) at a plain start (a new game: the road), at each dawn (06:00)
+  and after a load (`table` acts wait for their hours in `missions_due`; a `chain` act whose facts stand
+  starts again at once, as its retry); `missions_started` logs what it started. On only in a plain windowed
+  start (`Missions.on`: off headless, under the bridge, on `--mission=`/`--moment=`/the smoke test;
+  `--missions` / `--no-missions`; tests set `Missions.forced`). `--mission=<flag>` starts an act set up
+  (`flag_opts`, `flag_args`); a flag not in the table quits with an error. Retries: `Missions.again(id)`
+  before GameReset.retry (the hideout, JoeLost, the coach). `tests/test_missions.gd`.
 - `src/missions/farmhouse.gd` — **the farmhouse** (issue #520): `Farmhouse`, a node in the street
   (`scenes/test_street.tscn`) at `config/town.json`'s `Farmhouse` (out east on its knoll in the
   hills, facing the road; its y the ground under its low corner, held to `TownLayout.footing` by
@@ -177,6 +188,6 @@
   `cornered`), `caught_cold` 3 ticks on. The strongbox: E held at the door (`haul_out`: a fresh standing
   kit prop by you, padlock away from the wreck; not `keep_footed`: it'd have no feet to balance on once
   the padlock's off), padlock shot, E opens and takes the papers, or E shoulders it shut (`Player.burden`).
-  Won up the rimrock trail (`on_trail`); lost down, got by or left it; Enter again (`CoachCut.start_on_load`,
+  Won up the rimrock trail (`on_trail`); lost down, got by or left it; Enter again (`Missions.again(&"coach")`,
   GameReset). StoryState `coach.*`. Sight's first question in the valley takes the whole world (~80 ms
   here): CoachFight asks one on its first tick. Lab: bridge `ch_fight`, `ch_fight_run`, `fight_runs.py`.

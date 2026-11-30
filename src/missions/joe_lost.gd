@@ -5,10 +5,7 @@ extends Node
 ## act (NoJusticeCamp, NoJusticeHideout, NoJusticeCabin) while it plays: once Joe has turned on you
 ## and is gone from the world or dead, or is dead of your balls, and you're awake, the act ends
 ## (`joe_lost`) with a card that says what happened, the story's `nojustice.ending` = joe_lost, and
-## Enter starts that act again (on the valley's next load: `restart`, as the hideout's retry).
-
-## The act to start again on the valley's next load (ValleyWorld), or &"".
-static var restart := &""
+## Enter starts that act again (on the valley's next load: Missions.again, as the hideout's retry).
 
 var act: Act
 var joe: HumanBody
@@ -72,5 +69,5 @@ func _end(dead: bool) -> void:
 
 ## Enter: the act again from the story as it was when it began (its checkpoint).
 func again() -> void:
-	restart = act.moment_name
+	Missions.again(act.moment_name)
 	GameReset.retry(get_tree(), "No Justice again (Joe lost)")

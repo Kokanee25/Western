@@ -302,20 +302,20 @@ func test_down_in_the_fight_you_come_round_free_and_can_try_again() -> void:
 	check(free >= 2, "you walk off two ways of four (%d)" % free)
 	var told := await wait_until(func() -> bool: return shown.has(String(m.data.prompts.retry)), 60 * 25)
 	check(told, "the retry put to you (%s)" % [shown])
-	check(not NoJusticeHideout.retry_on_load, "not till you press it")
+	check(Missions.again_on_load == &"", "not till you press it")
 
 
 ## The retry's reload: the valley starts the hideout again on the slope above it, whatever mission
 ## the game was started on, and only once.
 func test_the_retry_starts_it_again_on_the_slope() -> void:
-	NoJusticeHideout.retry_on_load = true
+	Missions.again(&"no_justice_hideout")
 	holder = Node.new()
 	holder.name = "Main"
 	add_child(holder)
 	valley = load("res://scenes/valley.tscn").instantiate()
 	holder.add_child(valley)
 	await physics_frames(12)
-	check(not NoJusticeHideout.retry_on_load, "the flag's spent")
+	check(Missions.again_on_load == &"", "the retry's spent")
 	var ms := get_tree().get_nodes_in_group(&"moment").filter(func(n: Node) -> bool: return n is NoJusticeHideout)
 	check(ms.size() == 1, "one hideout act (%d)" % ms.size())
 	if ms.size() == 1:

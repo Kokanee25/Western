@@ -68,18 +68,18 @@ your horse where you tied him.
 
 ### The missions across a sleep (what a load brings back from the story's facts alone)
 
-- **The sheriff on the road** (day 1's dawn): started only by `--mission=sheriff`; nothing in play
-  starts it, so a load never does. What it leaves (`sheriff.care`, `sheriff.blood_loss`) is in the
-  story and No Law's day 2 reads it.
+- **The Missions table** (#1329, `config/missions.json`) decides what a start, a dawn and a load bring.
+- **The sheriff on the road** (day 1's dawn): a new game starts it (or `--mission=sheriff`); a load never
+  does. What it leaves (`sheriff.care`, `sheriff.blood_loss`) is in the story and No Law's day 2 reads it.
 - **No Law's night (the murder, the carry):** ValleyFolk starts the murder from the clock and the story
   (no `nolaw.murder` yet, at 22:00 or after your hands at the table). Slept through before it, it plays
   the next night: a load brings it back as it stood. You can't sleep in it (a Moment).
 - **No Law's morning, the sheriff's death, the funeral:** ValleyFolk starts each from the clock and the
   facts (`nolaw.morning`, `sheriff_from`, `nolaw.sheriff` and when it was set, `funeral`'s hours): a load
   between them brings the next one on as it would have come. Nothing to wire.
-- **No Justice** (camp, hideout, cabin): started only by its `--mission=` flags or the act before it;
-  there's no start in play after the funeral yet, so a load between No Law and No Justice brings nothing
-  back (nor would playing on). Its retry flag (`NoJusticeHideout.retry_on_load`) isn't taken on a load.
+- **No Justice** (camp, hideout, cabin): the camp the day after the funeral, from 10:30 (the table asks
+  at dawn and after a load; Joe waits in the doctor's office); the hideout and cabin follow from the act
+  before, and a load whose facts stand between them starts that act again as its retry does.
 - `SaveGame.apply`'s `missed` is empty for a sleep between missions (the test holds it): no mission's
   cast is in the world then.
 
@@ -152,7 +152,7 @@ from data, so not saved.
 - **Mission casts.** Outlaws, Joe, the sheriff and horses are made by their missions, not the roster. A
   save keeps them (dead ones are made again from `made` and lie where they fell); a living one the
   fresh world hasn't got is reported in `apply`'s `missed`. Resuming a mission's cast from the story's
-  facts is step 2 or 3's, per mission (`retry_on_load` is the existing shape).
+  facts is step 2 or 3's, per mission (`Missions.again` is the existing shape).
 - **Horses** beyond yours (a mission's) have no id, no health and no state to save; yours keeps only his rail.
 - **Loose and glass props, oil lamps smashed, fallen fittings** (`LooseProp`, `GlassProp`, `OilLamp`,
   group `fallen`) have no ids. Kit props (chairs, tables, the bar) are structures and are saved.
