@@ -966,7 +966,9 @@ func _hat_off() -> void:
 		return
 	hat_dropped = true
 	_note("Joe drops the hat")
-	joe.knock_hat_off(-joe.global_transform.basis.z * 0.3 + Vector3.DOWN * 0.2)
+	# Off by being hidden, as the funeral's hats are (no hat in the hand yet): a loose hat on the lane's
+	# floor can lie where the storeroom's door swings (#1368's CI: one run in ten, Joe 5 m short, the door shut).
+	Funeral._hat(joe, false)
 
 
 func _draw_knife() -> void:
