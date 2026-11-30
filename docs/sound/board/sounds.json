@@ -249,6 +249,13 @@
    "scenario": "revolver"
   },
   {
+   "id": "audition.shotguns",
+   "group": "Guns",
+   "title": "Shotguns",
+   "about": "Real shotgun shots from Freesound (CC0), the first clean shot of each, levelled alike: moosegravy's are a side-by-side double at a pheasant shoot, the coach gun's own kind. Mark every one you like: the coach gun gets built from the ones you pick.",
+   "audition": "build/audition_shotgun/list.json"
+  },
+  {
    "id": "gun.coach_gun",
    "group": "Guns",
    "title": "The coach gun",
