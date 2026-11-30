@@ -168,8 +168,7 @@ def table3(out, names):
 
 ROUND3 = ["bent_blown", "three_blown", "three_rails_blown"] + [f"{n}{k}" for n in
           ["one_post_under_40", "bundles_two_under_40", "one_under_40", "two_under_40", "two_rails_under_40",
-           "three_under_40", "three_rails_under_40", "three_rails_early", "three_rails_late",
-          "r4_a", "r4_b", "r4_b_slow", "r4_b_fast"] for k in ("", "_r2", "_r3")]
+           "three_under_40", "three_rails_under_40", "three_rails_early", "three_rails_late"] for k in ("", "_r2", "_r3")]
 
 
 ROUND4 = [f"{n}{k}" for n in ["r4_a", "r4_b", "r4_b_slow", "r4_b_fast"] for k in ("", "_r2", "_r3")]
