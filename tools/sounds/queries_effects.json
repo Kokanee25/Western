@@ -2,17 +2,145 @@
  "_doc": "What tools/sounds/fetch.py searches Freesound for (CC0 only) for the Sound effects board (#1381; Sean, 2026-11-30): tab 1 the steps (step_*, glass_crunch), tab 2 bodies and things landing (body_fall_*, gun_drop_*, case_*, thump, flesh). Run by .github/workflows/sounds_effects.yml on claude/sound-effects* branches. min_s/max_s: the recording's length; keep: how many of the layer go in the pool.",
  "per_query": 6,
  "layers": {
-  "step_boards": {"min_s": 0.2, "max_s": 20, "keep": 12, "queries": ["boots wooden floor footsteps", "footsteps wood floor", "cowboy boots walking wood", "footsteps wooden boards", "heavy boots wood"]},
-  "step_porch":  {"min_s": 0.2, "max_s": 20, "keep": 8,  "queries": ["footsteps wooden porch", "footsteps hollow wood", "footsteps wooden deck", "footsteps old creaky floor"]},
-  "step_dirt":   {"min_s": 0.2, "max_s": 20, "keep": 12, "queries": ["footsteps dirt", "boots walking dirt", "footsteps gravel", "footsteps dirt road", "footsteps dry ground"]},
-  "run_boards":  {"min_s": 0.2, "max_s": 20, "keep": 6,  "queries": ["running wood floor", "footsteps running wood"]},
-  "run_dirt":    {"min_s": 0.2, "max_s": 20, "keep": 6,  "queries": ["running dirt footsteps", "running gravel"]},
-  "spurs":       {"min_s": 0.2, "max_s": 20, "keep": 6,  "queries": ["spurs jingle", "cowboy spurs walking"]},
-  "glass_crunch":{"min_s": 0.1, "max_s": 10, "keep": 10, "queries": ["glass crunch footstep", "stepping on broken glass", "walking on glass", "glass shards crunch"]},
-  "body_fall":   {"min_s": 0.2, "max_s": 6,  "keep": 12, "queries": ["body fall", "body fall wood floor", "body drop", "body fall dirt", "person falling ground"]},
-  "gun_drop":    {"min_s": 0.1, "max_s": 5,  "keep": 8,  "queries": ["gun drop", "pistol drop floor", "metal object drop wood", "revolver drop"]},
-  "case_drop":   {"min_s": 0.05,"max_s": 5,  "keep": 8,  "queries": ["shell casing drop wood", "brass casing drop", "bullet casings falling floor"]},
-  "punch":       {"min_s": 0.05,"max_s": 4,  "keep": 10, "queries": ["punch", "punch body hit", "face punch", "kick body", "punch impact"]},
-  "flesh":       {"min_s": 0.05,"max_s": 4,  "keep": 8,  "queries": ["bullet impact body", "bullet hit flesh", "flesh impact", "body hit meat"]}
+  "step_boards": {
+   "min_s": 0.2,
+   "max_s": 20,
+   "keep": 12,
+   "queries": [
+    "boots wooden floor footsteps",
+    "footsteps wood floor",
+    "cowboy boots walking wood",
+    "footsteps wooden boards",
+    "heavy boots wood"
+   ]
+  },
+  "step_porch": {
+   "min_s": 0.2,
+   "max_s": 20,
+   "keep": 8,
+   "queries": [
+    "footsteps wooden porch",
+    "footsteps hollow wood",
+    "footsteps wooden deck",
+    "footsteps old creaky floor"
+   ]
+  },
+  "step_dirt": {
+   "min_s": 0.2,
+   "max_s": 20,
+   "keep": 12,
+   "queries": [
+    "footsteps dirt",
+    "boots walking dirt",
+    "footsteps gravel",
+    "footsteps dirt road",
+    "footsteps dry ground"
+   ]
+  },
+  "run_boards": {
+   "min_s": 0.2,
+   "max_s": 20,
+   "keep": 6,
+   "queries": [
+    "running wood floor",
+    "footsteps running wood",
+    "running footsteps wooden",
+    "running indoor footsteps",
+    "run wood"
+   ]
+  },
+  "run_dirt": {
+   "min_s": 0.2,
+   "max_s": 20,
+   "keep": 6,
+   "queries": [
+    "running dirt footsteps",
+    "running gravel"
+   ]
+  },
+  "spurs": {
+   "min_s": 0.2,
+   "max_s": 20,
+   "keep": 6,
+   "queries": [
+    "spurs",
+    "spur",
+    "spurs walking",
+    "jingle spurs",
+    "western spurs",
+    "boots spurs"
+   ]
+  },
+  "glass_crunch": {
+   "min_s": 0.1,
+   "max_s": 10,
+   "keep": 10,
+   "queries": [
+    "glass crunch footstep",
+    "stepping on broken glass",
+    "walking on glass",
+    "glass shards crunch"
+   ]
+  },
+  "body_fall": {
+   "min_s": 0.2,
+   "max_s": 6,
+   "keep": 12,
+   "queries": [
+    "body fall",
+    "body fall wood floor",
+    "body drop",
+    "body fall dirt",
+    "person falling ground"
+   ]
+  },
+  "gun_drop": {
+   "min_s": 0.1,
+   "max_s": 5,
+   "keep": 8,
+   "queries": [
+    "gun drop",
+    "pistol drop floor",
+    "metal object drop wood",
+    "revolver drop"
+   ]
+  },
+  "case_drop": {
+   "min_s": 0.05,
+   "max_s": 5,
+   "keep": 8,
+   "queries": [
+    "shell casing",
+    "casing drop",
+    "bullet shell",
+    "brass shell",
+    "shell casings",
+    "cartridge case drop",
+    "metal small drop wood"
+   ]
+  },
+  "punch": {
+   "min_s": 0.05,
+   "max_s": 4,
+   "keep": 10,
+   "queries": [
+    "punch",
+    "punch body hit",
+    "face punch",
+    "kick body",
+    "punch impact"
+   ]
+  },
+  "flesh": {
+   "min_s": 0.05,
+   "max_s": 4,
+   "keep": 8,
+   "queries": [
+    "bullet impact body",
+    "bullet hit flesh",
+    "flesh impact",
+    "body hit meat"
+   ]
+  }
  }
 }
