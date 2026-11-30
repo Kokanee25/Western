@@ -302,6 +302,27 @@
     "far": "rolling_rifle"
    },
    "scenario": "rifle"
+  },
+  {
+   "id": "audition.colt_mech",
+   "group": "Mechanics",
+   "title": "Colt mechanics",
+   "about": "Real revolver mechanics from Freesound (CC0), each labelled by what it is: the hammer cocked, the cylinder turning, loading, the hammer falling on an empty chamber (dry fire), a case dropping. Like every one that sounds right for a Colt Single Action Army.",
+   "audition": "build/aud_mech_colt/list.json"
+  },
+  {
+   "id": "audition.coach_mech",
+   "group": "Mechanics",
+   "title": "Coach gun mechanics",
+   "about": "Shotgun mechanics from Freesound (CC0): breaking it open and shut, shells going in and dropping, dry fire, cases. Break-open recordings are scarce; like what sounds right for a side-by-side.",
+   "audition": "build/aud_mech_coach/list.json"
+  },
+  {
+   "id": "audition.rifle_mech",
+   "group": "Mechanics",
+   "title": "Winchester mechanics",
+   "about": "Lever-action mechanics from Freesound (CC0): the lever worked (C-V's .22 lever and a 30-30 being reloaded), dry fire, cases. Like what sounds right for the Winchester.",
+   "audition": "build/aud_mech_rifle/list.json"
   }
  ],
  "synth_dir": "build/gun_rec/synth",

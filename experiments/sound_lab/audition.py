@@ -5,6 +5,8 @@ same peak, in OUT/NN.wav with OUT/list.json. Made-up, toy and badly clipped soun
 descriptions and samples; `--keep=` (the numbers the first pass printed) narrows the list to real shots.
 
     python3 -I experiments/sound_lab/audition.py POOL_DIR LAYER OUT [--keep=1,2,5]
+    python3 -I experiments/sound_lab/audition.py POOL_DIR LAYER,LAYER OUT --whole --labels=Cock,Cylinder
+        (mechanical sounds: the whole action, its silence trimmed, up to 3 s; each labelled by its layer)
 """
 import importlib.util, json, os, re, sys
 
@@ -14,6 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 spec = importlib.util.spec_from_file_location("r", os.path.join(ROOT, "experiments", "train_lab", "recordings.py"))
 r = importlib.util.module_from_spec(spec); spec.loader.exec_module(r)
 R = r.RATE
+MADE = re.compile(r"synth|procedur|fl studio|created (in|with|using)|made (in|with|using)|artificial|toy|airsoft|nerf|laser|"
+                  r"blaster|cap gun|bb gun|cartoon|8.?bit|retro|chiptune", re.I)
 BAD = re.compile(r"synth|procedur|fl studio|created (in|with|using)|made (in|with|using)|artificial|toy|airsoft|nerf|laser|"
                  r"blaster|cap gun|bb gun|air rifle|air pistol|cartoon|8.?bit|retro|chiptune|silenc|suppress|reload|rack|pump|"
                  r"cock|shell|casing|empty|dry ?fire|holster", re.I)
@@ -29,6 +33,28 @@ def main():
     os.makedirs(out, exist_ok=True)
     p = json.load(open(os.path.join(pool, "pool.json")))
     L = []
+    if "--whole" in sys.argv:
+        labels = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--labels=")), [])
+        for li, lay in enumerate(layer.split(",")):
+            for x in p.get(lay, []):
+                if MADE.search(x["name"] + " " + (x.get("description") or "")):
+                    continue
+                s = r.decode(os.path.join(pool, x["file"]))
+                if len(s) < R * 0.03:
+                    continue
+                env = np.sqrt(np.convolve(s ** 2, np.ones(220) / 220, "same")); on = np.where(env > env.max() * 0.03)[0]
+                a, b = max(0, on[0] - int(R * 0.01)), min(len(s), on[-1] + int(R * 0.05), on[0] + int(R * 3.0))
+                c = s[a:b].copy(); fo = min(len(c) // 4, int(R * 0.05)); c[-fo:] *= r.fade(fo, "out")
+                c = r.highpass(c, 60); c *= 0.89 / max(np.abs(c).max(), 1e-9)
+                n = len(L) + 1
+                r.write_wav(os.path.join(out, f"{n:02d}.wav"), c)
+                tag = labels[li] if li < len(labels) else lay
+                L.append({"n": n, "id": x["id"], "name": f"[{tag}] {x['name']}", "author": x["username"], "layer": lay,
+                          "page": f"https://freesound.org/s/{x['id']}/", "licence": "CC0",
+                          "about": re.sub(r"\s+", " ", x.get("description") or "")[:160], "file": f"{n:02d}.wav", "len": round(len(c) / R, 2)})
+                print(n, L[-1]["name"][:60], "|", x["username"], L[-1]["len"])
+        json.dump(L, open(os.path.join(out, "list.json"), "w"), indent=1)
+        return
     for x in p[layer]:
         text = x["name"] + " " + (x.get("description") or "") + " " + " ".join(x.get("tags") or [])
         if BAD.search(x["name"] + " " + (x.get("description") or "")):
