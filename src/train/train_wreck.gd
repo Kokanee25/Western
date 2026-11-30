@@ -66,6 +66,17 @@ var _pitch := 15.0
 var _jolted := {}
 ## The most each coupler (by the body in front of it) has folded, degrees (for the lab).
 var max_fold := {}
+## Off a bridge (kind `fell`, #658): each body's height on the rails at the hand-off, and whether
+## it's landed (a jolt past `LAND_G` once it's a metre under it). Till the first car is down, and
+## while either car at a coupler is in the air (under the rails and not yet down), that coupler
+## holds whatever it folds or pulls (the derail's jackknife rule is for the flat):
+## the cars go over the edge one by one on their couplers like a chain, and come apart only where
+## they land (the jolt, the joint's strain after it).
+var fell := false
+var _y0 := {}
+var landed := {}
+const LAND_G := 3.0
+
 ## Cars waiting to break up (indices into bodies): a jackknife's two, a tick apart.
 var _to_break: Array[int] = []
 ## The cars of boards, which break into sections (the engine and tender are iron: they don't).
@@ -129,7 +140,10 @@ func start(what: Dictionary) -> void:
 	# pull, not a bending moment, so it swings free in pitch and its weight drags the rest over the
 	# edge (held at step 5's 15 degrees, the cars on the deck held a 31 t engine out over a 19 m
 	# hole like a beam: the trestle lab, #623).
-	_pitch = 70.0 if StringName(what.get("kind", "")) == &"fell" else 15.0
+	fell = StringName(what.get("kind", "")) == &"fell"
+	_pitch = 70.0 if fell else 15.0
+	for i in bodies.size():
+		_y0[i] = (bodies[i].body as RigidBody3D).global_position.y
 	for j in sim.cars.size() - 1:
 		_couple(j, j + 1)
 	if StringName(what.get("kind", "")) == &"fell":
@@ -233,6 +247,9 @@ func tick(delta: float) -> void:
 		var dv: Vector3 = rb.linear_velocity - (h[0][1] as Vector3)
 		var span := maxf(time - float(h[0][0]), delta)
 		var jolt := dv.length() / span / 9.81
+		if fell and not landed.has(i) and _y0.has(i) and rb.global_position.y < float(_y0[i]) - 1.0 and jolt > LAND_G:
+			landed[i] = time
+			events.append({"t": time, "what": "landed", "car": int(bodies[i].car), "g": snappedf(jolt, 0.1)})
 		var tilt := rad_to_deg(rb.global_basis.y.angle_to(Vector3.UP))
 		_throw_riders(i, jolt, tilt)
 		if bodies[i].part == "whole" and dv.length() > tuning.car_break_dv and bodies[i].kind in BREAKS:
@@ -296,6 +313,8 @@ func _couplers() -> void:
 			# `jackknife_deg` at the coupler, its pin shears and both cars break up there.
 			var fold := _fold(ra, rbb)
 			max_fold[c.a] = maxf(float(max_fold.get(c.a, 0.0)), fold)
+			if fell and (landed.is_empty() or in_air(int(c.a)) or in_air(int(c.b))):
+				continue  # going over it holds (till the first car's down, and in the air): they come apart where they land
 			if fold > tuning.jackknife_deg:
 				gone = true
 				why = "jackknife"
@@ -312,6 +331,14 @@ func _couplers() -> void:
 				(c.joint as Node).queue_free()
 			couplers.remove_at(k)
 			events.append({"t": time, "what": "coupler torn", "why": why, "between": [bodies[c.a].car, bodies[c.b].car]})
+
+
+## Off a bridge, under the rails and not yet down (#658).
+func in_air(i: int) -> bool:
+	var rb := body(i)
+	if rb == null or not fell or landed.has(i) or not _y0.has(i):
+		return false
+	return rb.global_position.y < float(_y0[i]) - 1.0
 
 
 ## How far two cars are folded at their coupler, degrees: the angle between their lines seen from above.

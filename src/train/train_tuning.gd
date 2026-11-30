@@ -137,6 +137,13 @@ extends Resource
 @export var rail_bend_share := 0.15
 ## The most a rail is bowed out at its middle, m. PROPOSED.
 @export var rail_bend_max := 0.25
+## A charge against a rail cuts it (#658): FM 5-250 (Explosives and Demolitions, 1992) cuts a rail
+## 5 in high or less with 1/2 lb of TNT placed against it (more for taller rails). A stick (0.2 kg)
+## is just short of it; a bundle cuts. kg of TNT, m from the charge's middle to the iron (a bundle
+## tied on: its radius and a hand), and the stretch the cut takes out, m. PROPOSED.
+@export var rail_cut_kg := 0.23
+@export var rail_cut_reach := 0.12
+@export var rail_cut_gap := 0.15
 ## A rail bowed less than this is passed over (the flanges ride it); more, it derails a train going
 ## faster than `bent_pass_speed` (m/s). PROPOSED.
 @export var bent_passable := 0.03
