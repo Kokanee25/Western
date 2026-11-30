@@ -205,7 +205,13 @@ func test_a_stick_in_the_spec_saloon_doesnt_freeze_the_frame() -> void:
 	check(members > 4000, "the spec saloon (%d members)" % members)
 	check(direct >= 10, "the blast holes the floor (%d)" % direct)
 	check(ms < 400.0, "the frame the stick goes off on is bounded (%.0f ms; was 11,600)" % ms)
-	check(broken > direct, "and what the holes left unsupported comes down over the frames after (%d > %d)" % [broken, direct])
+	# The collapse comes over the frames after: by then the game's own settle finds nothing left to
+	# give. (Not "more broken than the blast broke": the stick's holes in the ground floor leave
+	# nothing unsupported, and what made it more was flung boards glancing off their own stubs,
+	# counted by all their energy until #1357.)
+	check(broken >= direct, "what the blast broke stays broken (%d of %d)" % [broken, direct])
+	var left: Array = saloon.settle()
+	check(left.is_empty(), "and over the frames after, the collapse is done: a settle finds nothing left to give (%d: %s)" % [left.size(), left.slice(0, 4)])
 	check(lab.fire.settles.idle(), "the settle is finished 5 s on")
 	lab.queue_free()
 	await physics_frames(2)
