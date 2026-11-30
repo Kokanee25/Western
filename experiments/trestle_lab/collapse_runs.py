@@ -59,6 +59,9 @@ RUNS = {
     "r4_b": ("B: the same, a coupler in the air letting go past 390 kN", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "rails": "edges", "train": "cross", "when": "under", "lead": 60, "kmh": 40, "couplers": "air"}),
     "r4_b_fast": ("B at 60 km/h (~17 m/s: faster than the line's, to see what carries it to the far bents)", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "rails": "edges", "train": "cross", "when": "under", "lead": 90, "kmh": 60, "couplers": "air"}),
     "r4_b_slow": ("B at 25 km/h (~7 m/s)", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "rails": "edges", "train": "cross", "when": "under", "lead": 40, "kmh": 25, "couplers": "air"}),
+    # The landing, step 1 (#1383): A (Sean's pick on #1377) at line speed, and faster, the engine
+    # coming down on the creek bed: where it digs in, how it turns over, how far it slides.
+    "l1_a_58": ("A at 58 km/h (~16 m/s): the engine carried further, striking flatter", {"how": "stick", "posts": "all", "sticks": 4, "bents": 3, "rails": "edges", "train": "cross", "when": "under", "lead": 90, "kmh": 58}),
 }
 
 
@@ -66,7 +69,7 @@ RUNS = {
 # run three times each (name_r2, name_r3 beside name).
 REPEAT = ["one_under_40", "two_under_40", "three_under_40", "three_under_40_coach", "bundles_two_under_40",
           "one_post_under_40", "two_rails_under_40", "three_rails_under_40", "three_rails_early", "three_rails_late",
-          "r4_a", "r4_b", "r4_b_slow", "r4_b_fast"]
+          "r4_a", "r4_b", "r4_b_slow", "r4_b_fast", "l1_a_58"]
 for _n in REPEAT:
     for _k in (2, 3):
         RUNS[f"{_n}_r{_k}"] = (RUNS[_n][0] + f" (run {_k})", RUNS[_n][1])
@@ -211,7 +214,63 @@ def table4(out, names):
     print(text)
 
 
+LANDING = ["r4_a", "r4_a_r2", "r4_a_r3", "l1_a_58", "l1_a_58_r2", "l1_a_58_r3"]
+
+
+def lands(d):
+    """The engine's landing (#1383) from a run: its trace (s, dy, pitch, speed along, down, roll, tilt,
+    turn) and the wreck's events (landed, dug in)."""
+    f = d.get("flight") or {}
+    ev = (d.get("wreck") or {}).get("events", [])
+    s0 = f.get("left_at_s", 0)
+    tr = [(x["t"], c) for x in f.get("trace", []) for c in x["cars"] if c[0] == 0]
+    digs = [e for e in ev if e["what"] == "dug in" and e["car"] == 0]
+    land = next((e for e in ev if e["what"] == "landed" and e["car"] == 0), None)
+    t0 = digs[0]["t"] if digs else (land["t"] if land else None)
+    if t0 is None or not tr:
+        return None
+    before = [c for t, c in tr if t <= t0 - 0.05] or [tr[0][1]]
+    at = before[-1]
+    after = [c for t, c in tr if t >= t0]
+    rest = tr[-1][1]
+    tilt_max = max((c[7] for c in after), default=at[7])
+    tilt = rest[7]
+    lie = "on its wheels" if tilt < 45 else ("on its side" if tilt < 135 else "on its back")
+    turned = "folded over (nose to back)" if tilt_max >= 135 else ("rolled" if abs(rest[6]) > 45 else "righted")
+    return {"t": t0, "v_down": -at[5], "v_along": at[4], "pitch": at[3], "roll": at[6], "s_at": at[1] - s0,
+            "digs": digs, "rest_pitch": rest[3], "rest_roll": rest[6], "tilt": tilt, "tilt_max": tilt_max,
+            "lie": lie, "turned": turned, "slide": rest[1] - at[1], "s_rest": rest[1] - s0, "down": -rest[2]}
+
+
+def table_landing(out, names):
+    rows = ["| Run | Engine strikes: s past the end, speed down / along (m/s), pitch, roll | Craters it dug (depth x radius m, m^3, at m/s) | Turned | At rest: pitch, roll, how it lies | Slid after (m along the line) | At rest: s past the end, m down |",
+            "|---|---|---|---|---|---|---|"]
+    for name in names:
+        p = os.path.join(out, f"{name}.json")
+        if not os.path.exists(p):
+            continue
+        L = lands(json.load(open(p)))
+        if not L:
+            rows.append(f"| {name} | (no landing) | | | | | |")
+            continue
+        craters = "; ".join(f"{e['depth_m']:.2f} x {e['radius_m']:.2f}, {e['m3']:.1f}, {e['v']:.0f}" for e in L["digs"]) or "none (on the timber)"
+        rows.append(f"| {name} | {L['s_at']:.1f}, {L['v_down']:.0f} / {L['v_along']:.0f}, {L['pitch']:.0f}, {L['roll']:.0f} | {craters} | {L['turned']} (most tilt {L['tilt_max']:.0f}) | "
+                    f"{L['rest_pitch']:.0f}, {L['rest_roll']:.0f}, {L['lie']} | {L['slide']:+.1f} | {L['s_rest']:.1f}, {L['down']:.1f} |")
+    text = "\n".join(rows) + "\n"
+    with open(os.path.join(out, "table_landing.md"), "w") as fh:
+        fh.write(text)
+    print(text)
+
+
 def main():
+    if opt("landing"):
+        out = opt("out", "build/trestle/landing")
+        if not opt("table"):
+            os.makedirs(out, exist_ok=True)
+            for n in (opt("only").split(",") if opt("only") else LANDING):
+                run_one(n, RUNS[n][1], out)
+        table_landing(out, list(dict.fromkeys(LANDING + (opt("only").split(",") if opt("only") else []))))
+        return
     if opt("round4"):
         out = opt("out", "build/trestle/r4")
         if not opt("table"):

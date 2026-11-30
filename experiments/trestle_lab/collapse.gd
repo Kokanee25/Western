@@ -297,7 +297,7 @@ func run(spec: Dictionary) -> Dictionary:
 			_flight.clear()
 		if t_fire >= 0.0 and now - t_fire <= 8.0 and Engine.get_physics_frames() % 15 == 0:
 			_deck_sample(tr, spec, now - t_fire)
-		if t_off >= 0.0 and train.wreck != null and now - t_off <= 6.0 and Engine.get_physics_frames() % 6 == 0:
+		if t_off >= 0.0 and train.wreck != null and now - t_off <= float(spec.secs) and Engine.get_physics_frames() % 6 == 0:
 			_trace(tr, train, now - t_off)
 		var last := maxf(t_fire, t_off)
 		if not crossing and t_fire >= 0.0 and now - t_fire > float(spec.secs):
@@ -366,7 +366,8 @@ func _trace(tr: Trestle, train: Train, t: float) -> void:
 		var fwd := -rb.global_basis.z
 		cars.append([int(train.wreck.bodies[bi].car), snappedf(ss, 0.1), snappedf(l.y - tr.line.point_at(ss).y, 0.1),
 			snappedf(rad_to_deg(asin(clampf(fwd.y, -1.0, 1.0))), 1.0), snappedf(Vector2(rb.linear_velocity.x, rb.linear_velocity.z).length(), 0.1),
-			snappedf(rb.linear_velocity.y, 0.1)])
+			snappedf(rb.linear_velocity.y, 0.1), snappedf(rad_to_deg(asin(clampf(rb.global_basis.x.y, -1.0, 1.0))), 1.0),
+			snappedf(rad_to_deg(rb.global_basis.y.angle_to(Vector3.UP)), 1.0), snappedf(rb.angular_velocity.length(), 0.1)])
 	var under := ""
 	var e := train.wreck.body(0)
 	if e != null:

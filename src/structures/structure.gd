@@ -282,6 +282,11 @@ func _on_ground_changed(area: Rect2) -> void:
 	var g := Ground.of(get_tree())
 	if g == null:
 		return
+	# Nowhere near it: every building in the valley walked its members for each edit, ~55 ms a crater
+	# (the trestle's landing runs, #1383).
+	var c := area.get_center()
+	if not may_reach(Vector3(c.x, g.height_at(c.x, c.y), c.y), area.size.length() * 0.5 + g.tuning.earth_depth + 1.0):
+		return
 	var lost := false
 	for m: StructureMember in get_members():
 		if not m.grounded or m.broken:
