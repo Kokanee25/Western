@@ -182,7 +182,9 @@
   **What a hit gives** (#1357): a piece breaks a member it strikes by `Structure.struck_energy`, ½·m_eff·vₙ²
   at its contacts' centre with that member (m_eff from its inertia, vₙ along the normal; `v`/`w` meta its
   velocity before the step), not all its ½mv²: a flat landing gives nearly all, a timber's end a quarter, a
-  graze nothing. Sounds, blows to people and breaking up still go by its whole speed.
+  graze nothing. A blow to a man goes the same way (#1364, `Structure.strike`: the energy, m_eff and the contact
+  point for `take_blow`; the speed taken against his animated limb's own, never more than ½mv²), so a board swept
+  past his legs isn't all of its ½mv² on the nearest segment. Sounds and breaking up still go by its whole speed.
   `tests/test_collapse_steady.gd` runs the sawn girder after churns of 0-5,000 bodies and wants the same.
   `-- --rubble-contacts=always|off` the lab's before and none. **No read back**: a mesh's arrays
   come from `MemberMesh.arrays_of` (kept on the meshes `MemberMesh.made` makes, a primitive's made

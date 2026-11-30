@@ -2631,9 +2631,16 @@ func _on_rubble_hit(other: Node, rb: RigidBody3D) -> void:
 			hurt.append(person)
 			rb.set_meta(&"hurt", hurt)
 		if not away and not hurt.has(person):
-			hurt.append(person)
-			rb.set_meta(&"hurt", hurt)
-			person.call_deferred(&"take_blow", other, energy, rb.global_position, v.normalized(), rb.mass * speed)
+			# What it brings into him where it touches, as for a member (`strike`): a board flung along
+			# past his legs isn't a blow of all it carries (#1364: the hideout's kicked door, a 7.7 kg
+			# board thrown up beside Joe's feet at 7 m/s and grazing his capsule, broke his foot with
+			# its whole 210 J, and the scene waited on him for good).
+			var st := strike(rb, other, v, energy)
+			var j: float = st[0]
+			if j > 5.0:
+				hurt.append(person)
+				rb.set_meta(&"hurt", hurt)
+				person.call_deferred(&"take_blow", other, j, st[2], v.normalized(), sqrt(2.0 * float(st[1]) * j))
 	if other is StructureMember and not (other as StructureMember).broken:
 		var hit := other as StructureMember
 		var struck := struck_energy(rb, hit, v, energy)
@@ -2661,9 +2668,18 @@ func _on_rubble_hit(other: Node, rb: RigidBody3D) -> void:
 ## glancing past along a face brings nothing into it. `whole` (½·m·v², all it carries) where the
 ## engine has no contact with it to read (it can't be more).
 static func struck_energy(rb: RigidBody3D, other: Node, v: Vector3, whole: float) -> float:
+	return strike(rb, other, v, whole)[0]
+
+
+## `struck_energy`'s whole working: [the energy it brings (J), the mass it strikes with (m_eff, kg),
+## where (the centre of its contacts with `other`)]. The speed is taken against `other`'s own where
+## it moves (a man's animated limb), and never counts for more than the piece's ½·m·v² (a limb
+## moving into a resting board isn't the board's blow). Where the engine has no contact to read:
+## [whole, its mass, its centre].
+static func strike(rb: RigidBody3D, other: Node, v: Vector3, whole: float) -> Array:
 	var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
 	if st == null or rb.mass <= 0.0:
-		return whole
+		return [whole, rb.mass, rb.global_position]
 	var id := other.get_instance_id()
 	var w: Vector3 = rb.get_meta(&"w", rb.angular_velocity)
 	var com := rb.global_position + st.center_of_mass
@@ -2684,15 +2700,22 @@ static func struck_energy(rb: RigidBody3D, other: Node, v: Vector3, whole: float
 		at += st.get_contact_local_position(i)
 		count += 1
 	if count == 0 or n.length_squared() < 0.01:
-		return whole
+		return [whole, rb.mass, rb.global_position]
 	n = n.normalized()
 	var r := at / count - com
-	var vn := (v + w.cross(r)).dot(n)
+	var vp := v + w.cross(r)
+	if other is CollisionObject3D and not other is RigidBody3D:
+		# (a falling member or a limp man's part is a RigidBody: its own speed is the solver's, after
+		# the hit; an animated limb's is how it's being moved)
+		var ost := PhysicsServer3D.body_get_direct_state((other as CollisionObject3D).get_rid())
+		if ost:
+			vp -= ost.get_velocity_at_local_position(com + r - (other as Node3D).global_position)
+	var vn := vp.dot(n)
 	# (r×n) on its principal axes, through its inverse inertia about them.
 	var rn := axes.transposed() * r.cross(n)
 	var k := 1.0 / rb.mass + rn.x * rn.x * inv_i.x + rn.y * rn.y * inv_i.y + rn.z * rn.z * inv_i.z
 	var best := 0.5 * vn * vn / k
-	return minf(best, whole)
+	return [minf(best, whole), 1.0 / k, com + r]
 
 
 ## A fallen piece of several members comes apart into separate members.
