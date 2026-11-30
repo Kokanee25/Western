@@ -15,13 +15,14 @@
   "notes": [
     "Harlan doesn't speak: he answers Joe with the nod and the shake, and by what he does.",
     "Joe: English is his third language (WORDS.md). Exact, plain, few contractions, says a thing once. Never 'heap', 'many moons', dropped verbs or speeches about the land. His talk with the survivors is in Ute and is not written here: a Southern Ute speaker or not at all.",
-    "Nobody says Kett's name (K3, who names him is open). His crew call him 'Red', a cowhand's nickname by look (WORDS.md).",
+    "His crew call him Kett, and that is where Harlan first hears the name (Sean, 2026-11-29, #1362: \"Call him Kett\"; K3). Before the fight nobody names him; the town knows him as the red shirt.",
     "Where Joe and Harlan meet is open (s3); the card says the doctor's office, so that's where it's written. The bold cowboy's part is open (s4): his one line is the card's.",
     "Rule 7 (slurs, Kett one of three men allowed, at a moment that matters): one moment is marked (cabin.bargain) and written without the word. Sean decides whether it gets one; the word is chosen then, and may not be voiceable.",
     "Rewritten 2026-11-17 (#1056). Sean's lines stay word for word: 'Are you going to stop me?', 'Is that yes?' (his own period way, 2026-11-18), 'That was mine to take.'",
     "Joe is a man whose wife was murdered, and he talks about horses, dogs, a hat and what her mother will ask. He never says what he feels. 'It is done' and 'It did not give her back' are gone for that reason.",
     "The town remembers: lines with an 'If:' wait on what you did (carried the sheriff or left him, sat at Earl's table, went out after Cody). Joe has heard all of it.",
-    "Kett has been in the state prison at Cañon City and rates jails by their supper. He has seen Joe's face at the cabin, so in the arrest ending the costume has not held with him."
+    "Kett has been in the state prison at Cañon City and rates jails by their supper. He has seen Joe's face at the cabin, so in the arrest ending the costume has not held with him.",
+    "Sean's board notes applied 2026-11-29 (#1362): the crew yell 'Kett', not 'Red' (fight.runs); Kett's bargain_table re-written to what he knows (he wasn't in the saloon)."
   ],
   "words_to_check": [
     {
@@ -119,14 +120,6 @@
       "status": "P·bible (#1056)"
     },
     {
-      "id": "S39",
-      "what": "The foreman's face (Kett offers to sell who sat with you)",
-      "here": [
-        "cabin.bargain_table"
-      ],
-      "status": "P·bible (#1056)"
-    },
-    {
       "id": "S5",
       "what": "Harlan is a steward (Joe has heard)",
       "here": [
@@ -162,7 +155,7 @@
     {
       "id": "kett",
       "name": "The red shirt (Silas Kett)",
-      "called": "nobody names him; 'Red' to his crew",
+      "called": "'Kett' to his crew (Sean, 2026-11-29)",
       "bible": "VOICES.md, Silas Kett",
       "brief": "Thirties, a drummer's easy patter on a gunman; light, friendly, quick. Wheedles and whines when cornered; a coward's voice that cracks. Has done time at Cañon City; talks like a man selling something even with his hands tied.",
       "voice": null
@@ -180,7 +173,7 @@
       "name": "Kett's crew (two)",
       "called": "",
       "bible": "WORDS.md, Cowhands",
-      "brief": "Forties, older and rougher, gravel voice; the one who sees Red run.",
+      "brief": "Forties, older and rougher, gravel voice; the one who sees Kett run.",
       "voice": null
     },
     {
@@ -734,14 +727,18 @@
           "delivery": "Yelled after him, as much contempt as fear.",
           "words": [
             {
-              "text": "Red! Where you going? Red, you yellow son of a bitch!",
-              "status": "built"
+              "text": "Kett! Where you going? Kett, you yellow son of a bitch!",
+              "status": "new"
             }
           ],
           "setups": [
             "S1"
           ],
-          "takes": []
+          "takes": [],
+          "was": [
+            "Red! Where you going? Red, you yellow son of a bitch!"
+          ],
+          "note": "Sean, 2026-11-29 (the board: \"Call him Kett\"; #1362): his crew call him by his name. Harlan first hears it here (K3)."
         },
         {
           "id": "fight.crew_quit",
@@ -952,22 +949,24 @@
           "id": "cabin.bargain_table",
           "speaker": "kett",
           "trigger": "After cabin.bargain, when Harlan hasn't moved",
-          "when": "nolaw.seen_from = table (you sat with the stranger)",
+          "when": "any",
           "condition": "panic, selling",
-          "delivery": "Faster. He has remembered something he can sell.",
+          "delivery": "Faster, running on, cracking: he is selling the one thing he has before the knife.",
           "words": [
             {
-              "text": "I know you. You're the one he sat with. I can tell you who he is, Deputy. Him at your table. His whole business.",
+              "text": "His name, Deputy, I'll give you his name. Where he's at, who he pays, all of it. Just call him off. Call him off, Deputy!",
               "status": "new"
             }
           ],
           "setups": [
-            "K4",
-            "S39"
+            "K4"
           ],
-          "note": "A hint only: he never says it. K11 and K14 stay shut.",
+          "note": "Sean, 2026-11-29 (the board: \"He wouldn't know Harlan was at the bar and sat with the bold cowboy\"; #1362): Kett wasn't in the saloon, so he can't know who sat with whom. Re-written to what he does know: who pays (VOICES.md). It no longer waits on nolaw.seen_from. A hint only: he never says the name; K11 and K14 stay shut. Was 'When: nolaw.seen_from = table'. Read blind once (2026-11-29): the first wording was too composed for a man with a knife coming.",
           "added": "2026-11-17 (#1056)",
-          "takes": []
+          "takes": [],
+          "was": [
+            "I know you. You're the one he sat with. I can tell you who he is, Deputy. Him at your table. His whole business."
+          ]
         },
         {
           "id": "cabin.ask",
@@ -1298,8 +1297,7 @@
       "values": "table / yard / heard / away",
       "exists": true,
       "used": [
-        "doctor.cowboy_table",
-        "cabin.bargain_table"
+        "doctor.cowboy_table"
       ]
     },
     {
@@ -1360,5 +1358,5 @@
       "why": "Barks in a gunfight: plain on purpose."
     }
   ],
-  "rewritten_at": "2026-11-26T17:47:04Z"
+  "rewritten_at": "2026-11-29T18:00:00Z"
 }

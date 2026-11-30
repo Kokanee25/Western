@@ -17,6 +17,8 @@ const VALLEY_SCENE := "res://scenes/valley.tscn"
 func _enter_tree() -> void:
 	if Settings.world != &"valley":
 		return
+	if not NativeGuard.require(get_tree()):  # no plugin: one plain line and exit 1, not an out-of-memory first frame (#1328)
+		return
 	var viewport := get_node(^"GameViewport")
 	var street := viewport.get_node_or_null(^"TestStreet")
 	if street:

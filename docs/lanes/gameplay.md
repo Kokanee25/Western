@@ -24,25 +24,23 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   to the jail's door); shake / walking out / silence = revenge (`take_knife`); your ball in him = murder. Facts
   nojustice.ending, answer, joe_trust, camp_trust, joe_saw, bodies, jail.
   **Played whole (#979):** `tests/test_no_justice_whole.gd`; down in the fight, Enter retries it (`retry_on_load`).
-  Open: the hideout fight's hard (#349, Sean's); the jail and rides are cards; no line when Kett's jailed (C8 a);
+  Open: the hideout fight's hard (#349, Sean's; the combat audit's plan C1-C8, `docs/reviews/2026-11-combat-audit.md`, waits on #1347); the jail and rides are cards; no line when Kett's jailed (C8 a);
   Joe out cold in the cabin it waits for him. A limp man goes through the player (`HumanBody._through_the_player`, #1092); so the carry lays him with all of him clear of you (`PlayerCarry.LAY_CLEAR_M`).
-- **Playtest faults (#1095-#1125)** built. Open: one stick at 1.2-1.7 m takes a foot, a hand; the slowdown after dynamite.
-- Story: #744, STORY.md; the bible #809.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`; LAYOUT "src/people"): steps 2-10 done (book, roster, spots,
   `Reaction`, `FetchHelp`, `TownNews`, `TownScript` (Script OK waiting on Sean, #1150), `TownRegard`, `TownBarks`,
   `SaloonRoom`). Step 11's gate (#1162) not passed blind; Sean plays it himself (#1208). **The evening is in saloon B**
   (#1230: `set.hall`, `_bind_hall_set`, ways `saloonb_*`). Facts still say "yard" (`nolaw.seen_from`,
   `nolaw.earl_died`). Open: the room's sounds are synth stand-ins (#807); react.fight*, body_child, kett.meal
   untriggered; nobody carries the body. A spot's `hall` is its building for the barks (#1240).
-- **Things to listen to** (#1293; LAYOUT "src/people" Overheard; data `overheard`; `tests/test_overheard.gd`; bench
-  `experiments/overheard/`): men stood together hold exchanges of the town's script (scenes `heard.*`, cast by person,
-  tagged by place; 20 `story` ones wait on Sean's OK on the People board), heard by distance and walls, one begun not
-  again that day. By day (#1325) the company gather (store mornings, livery 13-15, hotel porch from 3, saloon walk at
-  5): four hours at the store hear 8-11, livery 4-5, hotel 5-7, walking 0-3 (bench README). The store is near its
-  script's cap (~13): Sean's call on more lines or the rate. Open: no Sunday at the church (no lot spot); the editor
-  and Caleb have exchanges but no day; `delivery` unused (#1316); unjudged on screen.
-- **Every verb gets an answer** (DESIGN §2 pillar 6; #1272, #1279 the card table): bench `experiments/answers/`.
-  Still flat: standing close (nothing), the barkeep's "Don't shoot!" over and over.
+- **Things to listen to** (#1293; LAYOUT "src/people" Overheard; `test_overheard`; `experiments/overheard/`): exchanges of
+  the town's script (`heard.*`; 20 `story` ones wait on Sean's OK), heard by distance and walls, one begun not again that
+  day. By day (#1325) the company gather (store mornings, livery 13-15, hotel porch from 3, saloon walk at 5): four hours
+  hear store 9, livery 5, hotel 6, walking 2 (README). Near the script's cap: more lines after the slice (Sean, #1338 C).
+  Open: no Sunday at the church; the editor and Caleb have exchanges but no day; unjudged on screen.
+- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
+  `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
+  chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
+  untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
 - **The real card game** (#1294; LAYOUT CardGame "The real game", PlayerCards; `tests/test_card_play.gd`): an 1880s
   deck (`PlayingCards`, `draw_cards.py`), your cards face down till lifted (aim or look down), your bets (Space call,
   C fold, click raise by W/S's amount within `limit`) and draw (A/D, Space mark, click; 4 keeping an ace), men by
@@ -75,18 +73,12 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   a quiet zone; your shot, drawn gun, hit or step onto a mark lets go on that frame. On it: No Law's murder (the
   stranger, Cody), the cabin (Joe, no breaks), a card hand's chairs. Not yet: No Justice's camp and hideout (Joe's
   `held` set by hand), the sheriff's scenes, the funeral (#1050's handover).
-- **Winchester** (#792, key 6; waiting on Sean's play, #801). **The Colt** (#693). **Gunfight D+** (#633; #349 is Sean's).
-- **Benches:** chaos (`docs/reviews/2026-11-chaos-bench.md`, `--scene=chaos [--world=valley]`; open: `kit_blast`
-  ~130 ms after saloon B's sticks); the valley (`docs/reviews/2026-11-valley-bench.md`, `--townsfolk=N`: 24 fit).
-- **Bodies and memory** (#1327; #1259, #1262, #1270, `docs/reviews/2026-11-member-memory.md`): `max_bodies` 262,144
-  (project.godot says why; `test_valley` fails past 80%); valley 53k, + hotel + Railroad Saloon 70.7k, town ~155k est.
-  Memory binds first: hotel 18.6 KB a member (held to 20; 15 KB: #1275); resting members' nodes are rows (`drawn_node()`).
-- **CI runs what a PR needs** (#1234, LAYOUT "CI"): `config/test_map.json` + `tools/test_select.py` (core set + mapped
-  tests, up to 8 shards); main runs all 8. A test moving into the valley joins the map's `valley`/`missions` group.
-  `canary` (#1326): whole missions + the save, on building/structure/blast/body/prop changes and merge-ins.
-- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: replay
-  with `--files=`. Left: #1332; test_valley_folk after shard 8's files.
-- **Two collapses** (#1214): compare with impacts off.
+- **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `max_bodies` 262,144 (`test_valley` fails
+  past 80%); valley 53k, town ~155k est. Hotel 18.6 KB a member (held to 20; 15 KB: #1275).
+- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: run the
+  file alone first (#1341's was red alone; other files hid it), then `--files=`. Left: #1332.
+- **Caught on a walk** (#1341): a man skips to his route's next point only by a straight way he can walk, else reroutes.
+- **Aimed sights** (#1359): `tests/test_aimed_sights.gd` holds notch, blade and shot on the centre for both hand sets.
 - **Resets and places** (#864): `GameReset` (reload wipes the story; `retry` from the mission's checkpoint);
   `WorldPlaces` (knocked out in the valley you wake at its doctor's).
 
@@ -101,12 +93,13 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 ## Traps
 - A `-s` script can't build a structure (autoloads); probe through a test or the bridge. A `-s` tool must
   `load()` GameQuit, not name it.
+- Harlan's private hands' holds (`config/fp_holds.json`) show only in Sean's builds: `HeldHand.metahuman_holds`.
 - Never measure two games at once; compare alternately. The lab's `--deterministic` keeps the workers'
   merges off: crashes in threaded paths need runs without it.
 - After merging main: `godot --headless --import` before the next run (a new class_name breaks every script).
   Three valley test runs at once run out of memory.
 - Tests at night in the valley turn the murder off (`-- --no-murder`); a drawn rifle on Main Street sets the
   gang off (use the rope range).
-- A fresh container: Godot 4.7.2's zip from GitHub, `cargo build --release` the plugin (.so to `bin/`), import (~10 min). project.godot changes select all tests.
+- A fresh container: run `tools/setup.sh` (Godot 4.7.2, the plugin built into `bin/`, the import; ~10 min the first time). Without the plugin the valley refuses to start. project.godot changes select all tests.
 - Bridge commands: LAYOUT "The dev bridge". `bridge.py start` is the old town (the gang, the store, the widow) unless
   `--game-args=--world=valley` or a story `--mission=`; clock held (`clock on`).

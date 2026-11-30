@@ -3548,13 +3548,6 @@
           "when": "night 1",
           "words": "Don't move, friend. Whatever happens next, you sit still.",
           "src": "built"
-        },
-        {
-          "id": "stranger.built.glass",
-          "place": "saloon.table",
-          "when": "night 1",
-          "words": "I'll say good night, friend. Anybody asks, I'd take it kindly if you'd been looking into your glass.",
-          "src": "built"
         }
       ],
       "fixed": {

@@ -1031,6 +1031,11 @@ func _physics_step(delta: float) -> void:
 				_home_detours += 1
 			elif _home_route.size() > 1:
 				_home_route.pop_front()
+				# On past that point only by a way he can walk straight from here; else a fresh route
+				# (#1341: caught under the store's raised walk, the loudmouth gave up its points one by
+				# one and walked straight at one out in the street, over a freight wagon's wheel and off).
+				if not Waypoints._walkable(World.space(body), body.global_position, _home_route[0], FireFlight.exclude(body)):
+					reroute()
 			elif returning:
 				returning = false
 			else:

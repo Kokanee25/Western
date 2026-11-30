@@ -19,15 +19,6 @@ session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (
   drifting cloud (`coverage`; `RealSky.set_coverage` for weather) and in the valley the far land (the
   bake past 800 m and the ranges to 45 km, over the sky only). Dials `config/looks/real_sky.json`.
   Weather (#947) is after the slice.
-- **Shared board meshes** (#1246, PR #1254): a SpecBuilding's plain library boards take one mesh per (length, width,
-  thickness, role) (`PropKit.shared_board`); seed, warp, nails and ground ride on the node (`board_values`) and the batch
-  writes them into the vertex channels; a board drawn alone gets its own back (`own_board`). Valley load -2.2 s, -480 MB.
-  Tests reading CUSTOM1/2 off one board read `board_values`. Next cut: the batches' per-vertex copies (and shadow mesh).
-- **Eased edges** (#873): library boards' arrises rounded in `scan_wood.gdshader` (`MaterialLibrary.EDGE_ROUND`); `Railing`'s
-  rail the `handrail` profile. Not eased: Main Street's older buildings, kit props.
-- **Wear by use** (#901, PR #963; RECIPE.md "Wear by use"): scan_wood's use pass from a spec's `materials.wear` and
-  members' `use_role` or a kit look's `/<role>` (the bar's top `bar`, plinth `kick`). Dents (`dings`) built, set 0
-  (Sean). Not done: chairs (test_perf's 1800 meshes), the brass rail. Quick look: `tools/wood_probe.gd`.
 - **Saloon B's gallery view over budget:** render CPU 5.9 ms at Sean's (lavapipe) since step 2's look (was 3.8-4.0).
 - **Goldens stale on main:** the nightly fails 69 of 84 views (porch_dusk, street_night, the outlaws...), not
   from one change; re-approving them needs each view's diff looked at, not a blanket approve.
@@ -37,8 +28,6 @@ session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (
 
 ## Open
 - **Main Street dressed** (#1304, PR #1306): `ValleyStreetDressing` from `config/valley_street.json`, kept off the ways, folk spots, slots; its props rest (`KitProp.rests`). Sheets `experiments/street_width/dressed/`; Sean's call on width (A kept or B) on #1307. Traps: spots' ways to the steps' head, not the door; wagons stand on 4 of 5 feet.
-- **The builder is in the game** (R1, #975): `src/structures/spec_building.gd` (+ stair, marks, stone), specs in
-  `config/buildings/`; the lab (`experiments/building_lab/`) loads them from there. New buildings: add a spec there.
 - **Buildings in mission order** (#765): doctor's office done, in his paints (`experiments/building_lab/doctor/`,
   `RECIPE.md`); **the jail done** (#811, steps 1-6; `experiments/building_lab/jail/` README, on its valley lot).
   **The jail's stone and form** (#860, PR #927): the stepped parapet with corner piers, the cell wing a metre lower,
@@ -65,7 +54,6 @@ session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (
   dig moves the card set's ground). Doors swing clear (`Checks.door_swings`, `test_building_doors.gd`, #1266). Traps: RECIPE "A
   two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short (restore from git).
 - **Floors and furniture, still open:** FL1's path a milky haze, FN1 laminate-looking (no pores, ray fleck): #964 (slice, week 3).
-- **The doctor's walls, windows and light** (#826, #824, #829): RECIPE.md "Walls and windows", "Light".
 
 ## Traps
 - The sky: Godot keeps a 24-bit depth where the card has it (no tricks behind the far plane); the scene's
