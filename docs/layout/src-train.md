@@ -118,7 +118,7 @@ standing members that rested on it (`_off_the_spikes`); `rail_events` logs it. A
 with a rail still over it hangs from the rails on its spikes, a rope ladder (#1372: `_spiking`, `_spike`,
 `spikes`; re-pinned to a rail's body as it goes, `_spikes_to`, or a cut rail's length, `_rail_spikes_broken`),
 and draws when what holds it pulls past `spike_pull` a spike (`_draw_spikes`, the Wood Handbook's
-withdrawal); a hanging rail struck past its joints' `joint_pull` lets go (`_struck`). Off a bridge the
+withdrawal); a hanging rail struck, or loaded through its ties, past its joints' `joint_pull` lets go (`_struck`). Off a bridge the
 couplers hold till the first car's down and while a car's in the air (`TrainWreck.in_air`, `landed`),
 unless `TrainTuning.coupler_air_pull` (0, A) is set (B, Sean's trial on #1371: 390 kN, a link and pin's
 pin), when one with a car in the air lets go past that pull (`_air_pull`); and a car in the air striking

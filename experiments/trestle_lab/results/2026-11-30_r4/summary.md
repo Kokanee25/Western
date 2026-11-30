@@ -32,14 +32,14 @@ game. The trial: `collapse_runs.py --round4=1` (`runs/table4.md`); round 3's mat
 
 | | Engine past the end, 20 m down / at rest (m) | Fresh bents it took out | What goes over |
 |---|---|---|---|
-| A, couplers hold, 40 km/h | 13-14 / 12-18 | 0-2 | all seven cars, coupled (in one run two stayed on the deck) |
-| B, 390 kN, 40 km/h | 19-22 / 15-22 | 1-3 | engine, tender, first car; the other four on the bridge |
-| B, 25 km/h | 15-19 / 5-19 | 0-1 | the engine; the train stops on the deck |
-| B, 58 km/h | 22-24 / 23-24 | 2 | engine, tender, a car or two |
+| A, couplers hold, 40 km/h | 12-13 / 1-13 | 1-2 | all seven cars, coupled |
+| B, 390 kN, 40 km/h | 17-20 / 18-20 | 2-3 | engine, tender, first car (a second once); the rest on the bridge |
+| B, 25 km/h | 11-18 / 10-18 | 0-1 | the engine; the train stops on the deck |
+| B, 58 km/h | 12-24 / 10-24 | 0-2 | engine, tender, then most of the train, chaotically |
 
 The engine leaves the rails at 39 km/h (~11 m/s) in every 40 km/h run: round 3 was already at line
 speed; its 5-7 m/s was the engine's speed going 3 m under the rail, its nose already down. In A the
-couplers held 0.8-2.9 MN in the air, 2-7 times what the pin takes.
+couplers held 0.8-2.9 MN in the air (the first runs), 2-7 times what the pin takes.
 
 ## Films
 
@@ -52,12 +52,16 @@ writer's slow frames raise the game's "stalled" notice at the bottom: neither is
 ## Round 3's matrix again (`runs/table3.md`, 30 runs, A)
 
 Outcomes no worse: the poor jobs (one post, two inner posts, one bent) hold or wedge in 8 of 9; two
-bents go over 2 of 3 (round 3: 1); two bents with the rails cut over them go over 3 of 3 (round 3:
-dipped and wedged); the proper job over 9 of 9, fired on time, early or late (round 3: 8 of 9); three
-bents at their feet only over 2, dipped 1 (round 3: 3 of 3: within the runs' chaos). The engine
-carries 11-16 m (round 3: 12-15). The frames: worst 76 ms at Sean's (round 3: 59.5; under the
-100 ms gate), the slow spell 0.04-1.6 s (round 3: up to 1.0; it fails on two and three bents as
-before, #638 is Sean's): the hanging ties are ~40 more bodies while they swing.
+bents go over 3 of 3 (round 3: 1); two bents with the rails cut over them 3 of 3 (round 3: dipped and
+wedged); the proper job over 9 of 9, fired on time, early or late (round 3: 8 of 9); three bents at
+their feet only over 2, dipped 1 (round 3: 3 of 3: within the runs' chaos). The engine carries 6-17 m.
+The frames: worst 76 ms at Sean's (round 3: 59.5; under the 100 ms gate), the slow spell to 1.04 s
+(round 3: 1.0; it fails on two and three bents as before, #638 is Sean's). The runs with hanging rails
+(two bents and up) were run again after the last fixes (a rail carries its ties' load at its joints;
+what RubbleSleep held on the ladder is let go with it): those are the figures here; the poor jobs hang
+no rails and weren't.
+
+The films were made before those last two fixes: in them the train goes over as in the runs.
 
 ## Open
 
