@@ -1,0 +1,12 @@
+{
+ "_doc": "A one-off search for the Sound effects board (#1381), added to the pool the session has (sounds_effects.yml prefers this file when it exists). Sean, 2026-12-01: more options for boots on dirt (none liked), brass cases (not shotgun shells), punches, a ball striking a man, spurs; and floorboard squeaks, new.",
+ "per_query": 8,
+ "layers": {
+  "step_dirt_more": {"min_s": 0.3, "max_s": 30, "keep": 20, "queries": ["boots dirt", "footsteps sand", "footsteps dry dirt", "walking on dirt path", "cowboy boots", "footsteps earth", "footsteps soil", "boots gravel road", "footsteps dusty", "leather boots walking"]},
+  "case_more":      {"min_s": 0.05,"max_s": 6,  "keep": 20, "queries": ["bullet casing", "brass shell casing", "shell casing drop", "casings falling", "brass drop", "empty cartridge", "pistol casing", "spent casing", "casing bounce", "brass shells"]},
+  "flesh_more":     {"min_s": 0.05,"max_s": 4,  "keep": 20, "queries": ["bullet hit body", "body impact", "meat hit", "gore impact", "flesh hit", "body shot", "impact squish", "meat slap", "stab", "bullet hit"]},
+  "punch_more":     {"min_s": 0.05,"max_s": 4,  "keep": 20, "queries": ["punch hit", "punch face", "kick hit", "body punch", "fist punch", "realistic punch", "fight punch", "kick impact", "boxing punch", "punch foley"]},
+  "spurs_more":     {"min_s": 0.2, "max_s": 20, "keep": 10, "queries": ["spurs", "spur jingle", "spurs boots", "jingling spurs", "rowel spur", "cowboy walking"]},
+  "squeak":         {"min_s": 0.2, "max_s": 15, "keep": 20, "queries": ["floorboard creak", "floor creak", "wood floor squeak", "creaky floorboard", "wooden floor creaking", "creaking floor", "squeaky floor", "floor squeak", "old floor creak", "wood creak step"]}
+ }
+}
