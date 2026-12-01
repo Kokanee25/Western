@@ -22,8 +22,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   bench `experiments/answers/` "Step 4". Open: no chair to throw (no picking up props); 18 lines wait on #1150.
 - **The scripts' lines (#1060):** the OK'd scripts' words; callbacks gated on facts (`sheriff.shook`,
   `nolaw.seen_from`, `sheriff.care`, `nolaw.accepted`, `nojustice.answer`; `nojustice.kett_saw_joe` with Joe's hat off
-  at the knife). What's left is `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`;
-  part 8, the camp, waits on Script OK, #1376).
+  at the knife). Left: `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`;
+  parts 8-9 wait on Script OK, #1385).
   Trap: `sheriff.care` "left him"/"left": test `begins_with("left")`; `nolaw.carried_earl` is "yes"/"no", not a bool.
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
   `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
