@@ -68,13 +68,14 @@ What's left is Ground's edit itself (its loops are GDScript) and the sight's re-
 
 ## Films
 
-`films/l1_landing_a.mp4`: A at 40 km/h in the valley, from the creek's bank below the trestle, looking
-down into the bed where the engine comes down (the bridge's free camera, `camera 1199.4 -10 -63.5
-1189.45 -20 -80.5`: the lab's own cameras aren't what's drawn in the valley, and 30 m along the canyon
-from the line on its west side a bank hides the bed); `films/l1_beside_r4.mp4`: it beside round 4's floor
-film (the lab's gorge, the same job, before). 1280x720 under the GL fallback (lavapipe's Vulkan wasn't
-there here), the sky black. A film is its own run: going over is chaotic, so it may land as any row
-of the table.
+`films/l1_landing_a.mp4`: A at 40 km/h in the valley at noon (`hour=12`: at the runs' 17:30 the canyon's
+floor is in shadow), from 18 m over the creek bed looking down at where the engine comes down (the
+bridge's free camera, `camera 1201 -2 -70 1189.45 -20 -80.5`), from the charges to 10 s after it left the
+rails; saved by the run itself (`shots=`: in the valley the movie writer recorded the player's eyes, not
+the camera), 30 frames a second of game time, 1280x720 under the GL fallback (lavapipe's Vulkan wasn't
+there here), the sky black. `films/l1_beside_r4.mp4`: round 4's floor film (the lab's gorge, the same
+job, before: it stops dead) on the left, this on the right. A film is its own run (going over is
+chaotic): its row is under the table.
 
 ## Open
 

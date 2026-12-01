@@ -29,6 +29,10 @@ extends Node
 ##   board   you on this car's front platform as it comes on (-1: not; 6 the coach)       -1
 ##   rails   none | edges | all: bundles against both rails over the blown bents too (edges: the
 ##           first and last of them)                                                       none
+##   hour    the time of day it runs at (a film's light: 12 lights the gorge's floor)         17.5
+##   shots   a folder: the window saved there as PNGs, one every 2 ticks (30 a second at 60) from
+##           1.5 s before the train leaves the rails to the end, for a film (#1383: in the valley the
+##           movie writer recorded the player's eyes, not the camera)                       (none)
 ##   stagger physics ticks between one charge and the next (0: all on one tick). The game sets
 ##           no two off on one tick (each planted stick is lit as it's let go); a tick is the
 ##           least two hand-lit fuses could differ                                       1
@@ -42,6 +46,7 @@ var _t0_us := 0
 ## The frames over 40 ms: {t, ms, top (their biggest systems), rubble, awake}.
 var slow: Array = []
 var _tr: Trestle
+var _shot_n := 0
 
 
 func _alive() -> int:
@@ -229,7 +234,7 @@ func run(spec: Dictionary) -> Dictionary:
 	var tree := lab.get_tree()
 	var clock := tree.root.find_child("DayCycle", true, false) as DayCycle
 	if clock:
-		clock.set_time(17.5)
+		clock.set_time(float(spec.get("hour", 17.5)))
 		clock.set_time_scale(0.0)
 	Prof.on = true
 	Prof._sum.clear()
@@ -299,6 +304,13 @@ func run(spec: Dictionary) -> Dictionary:
 			_deck_sample(tr, spec, now - t_fire)
 		if t_off >= 0.0 and train.wreck != null and now - t_off <= float(spec.secs) and Engine.get_physics_frames() % 6 == 0:
 			_trace(tr, train, now - t_off)
+		if str(spec.get("shots", "")) != "" and Engine.get_physics_frames() % 2 == 0 and DisplayServer.get_name() != "headless" \
+				and ((t_off < 0.0 and crossing and t_fire >= 0.0) or (t_off >= 0.0 and now - t_off <= float(spec.secs))):
+			await RenderingServer.frame_post_draw
+			var img := lab.get_viewport().get_texture().get_image()
+			DirAccess.make_dir_recursive_absolute(str(spec.shots))
+			img.save_png("%s/f%05d.png" % [str(spec.shots), _shot_n])
+			_shot_n += 1
 		var last := maxf(t_fire, t_off)
 		if not crossing and t_fire >= 0.0 and now - t_fire > float(spec.secs):
 			break
