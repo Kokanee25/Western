@@ -507,6 +507,7 @@ func test_the_train_goes_over_the_end_coupled() -> void:
 			on.append(String((b as StructureMember).member_id) if b is StructureMember else "%s%s%s" % [str(b.get_meta(&"members", []).slice(0, 2)), " frozen" if b is RigidBody3D and (b as RigidBody3D).freeze else "", " hanging" if b.has_meta(&"hanging_rail") else ""])
 	check(s_down > 0.0, "the engine went down (it rests on %s; %s)" % [on, tr.rail_events.slice(-4).map(func(x: Dictionary) -> String: return str(x.what))])
 	print("  engine off at s %.1f, 10 m down at %.1f (%.1f m on)" % [s0, s_down, s_down - s0])
+	if s_down - s0 < 6.0: print("  EVENTS ", train.wreck.events)
 	check(s_down - s0 > 6.0, "it carried on past the end as it fell (%.1f m)" % (s_down - s0))
 	await physics_frames(60 * 4)
 	var first_down := INF

@@ -112,8 +112,10 @@ func tick() -> void:
 				or w.time - float(_motion[i][0][0]) < BLOW_S - 0.001:
 			continue  # (a whole blow's window read first)
 		var b: Dictionary = w.bodies[i]
-		if b.part == "whole" and not (w.landed.has(i) or w.in_air(i)):
-			continue  # (on the deck still: the hand-off from the line's train is a jolt, not a blow)
+		if b.part == "whole" and not w.landed.has(i):
+			continue  # (on the deck, or on the way down: what breaks is the landing's. In the air the
+			# blows read are Jolt stopping it a tick on the bridge's timber before `_strike` gives the speed
+			# back, and the couplers held in the air (A): they tore trucks and boilers mid-fall, #1399.)
 		if b.part == "whole" and b.kind in TrainWreck.BREAKS and not w.telescoped.has(i):
 			_sills(i, rb)
 		if b.kind != &"engine" and String(b.part) in ["whole", "front", "back"]:
