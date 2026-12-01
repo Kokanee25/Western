@@ -54,3 +54,19 @@
   forks can't reach `RUNPOD_API_KEY`. A run: ~10 min building and packing (3.3 GB), ~1-2 min upload, then the job.
   Trap: a request whose text didn't change doesn't run (the push's diff picks them); `xvfb-run -a` takes :99, so the
   job's own screen is :42.
+- **Auto-merge, keeping PRs current, the red-main alarm** (#1410). A session sets its PR to merge itself
+  on green (`gh api -X PUT repos/Kokanee25/Western/pulls/N/ccr/auto_merge -f merge_method=merge`); main's
+  protection requires `test (1/8)`..`test (8/8)` and both `native (...)` legs, not `select` (a plain push's
+  run reports it "skipped", which counts as passing), not up to date (#1424: Sean's two settings).
+  `pr_current.yml` + `tools/pr_current.py`: on a push to main and a PR's opening (`pull_request_target`, main's
+  copy, same-repo `claude/` only), each PR GitHub says won't merge gets main merged in when only `UNION`
+  files conflict (status, lanes, PARTS, parts; kept in step with `.gitattributes`, checked by `--self-test`),
+  pushed, and `build.yml` dispatched with `since=` the old head (a GITHUB_TOKEN push starts no workflow;
+  with `since` the dispatch picks tests as a PR push would, without it everything). A real conflict: one
+  comment naming the files (`<!-- pr-current: files -->`, again only when they change). PRs that merge are
+  left alone; PRs untouched 14 days skipped. Traps: a merge that brings in a workflow change can't be pushed
+  by GITHUB_TOKEN (it comments "push refused"); a shallow clone fails as "unrelated histories" (`--dry-run`
+  locally needs `git fetch --shallow-since=...` of main and the branches). `main_red.yml` + `tools/main_red.py`:
+  on main's "Test and build" failing (`workflow_run`), one line (build, commit, failing jobs and step,
+  link) to the newest open "Session log" issue (else #951), only when main's previous finished build wasn't
+  red. Each tries itself as a dry run in a PR that changes it (the run's summary).

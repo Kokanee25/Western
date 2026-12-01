@@ -8,7 +8,8 @@ name: Test and build
 #   select job, #1234) and the native plugin;
 # - a branch push whose last commit's message says [build]: the same, for a session that wants CI
 #   before its PR;
-# - by hand (workflow_dispatch).
+# - by hand (workflow_dispatch): everything; or, with `since` (a PR branch's previous head), the tests
+#   that PR's run would pick, which is how pr_current.yml (#1410) builds a branch it merged main into.
 # No macOS: Sean tests only the Windows build (2026-11-03), and a macOS runner bills 10x. The
 # native-build action and the export preset still know macOS, to bring it back.
 # Any other branch push starts a run whose jobs are all skipped (no runner, no minutes): sessions
@@ -19,6 +20,10 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      since:
+        description: A PR branch's previous head (pr_current.yml); empty runs everything
+        default: ""
 
 env:
   GODOT_VERSION: "4.7.2"
@@ -67,20 +72,28 @@ jobs:
             tools
       - name: The PR's last run green?
         id: last
-        if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
+        if: >-
+          (github.event_name == 'pull_request' && github.event.action == 'synchronize')
+          || (github.event_name == 'workflow_dispatch' && inputs.since != '')
         env:
           GH_TOKEN: ${{ github.token }}
-          BEFORE: ${{ github.event.before }}
+          BEFORE: ${{ github.event.before || inputs.since }}
         run: |
-          n=$(gh api "repos/${{ github.repository }}/actions/workflows/build.yml/runs?head_sha=$BEFORE&event=pull_request" \
-              --jq '[.workflow_runs[] | select(.conclusion == "success")] | length' || echo 0)
+          # A green PR run, or a green run pr_current.yml started (a plain push's run is all skipped: "success").
+          n=0
+          for ev in pull_request workflow_dispatch; do
+            k=$(gh api "repos/${{ github.repository }}/actions/workflows/build.yml/runs?head_sha=$BEFORE&event=$ev" \
+                --jq '[.workflow_runs[] | select(.conclusion == "success")] | length' || echo 0)
+            n=$((n + k))
+          done
           echo "green runs for ${BEFORE:0:10}: $n"
           [ "$n" -gt 0 ] && echo "since=$BEFORE" >> "$GITHUB_OUTPUT" || true
       - name: Pick the tests
         id: pick
         env:
           EVENT: ${{ github.event_name }}
-          FULL: ${{ github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+          FULL: ${{ github.ref == 'refs/heads/main'
+            || (github.event_name == 'workflow_dispatch' && inputs.since == '')
             || contains(github.event.head_commit.message, '[full]') }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
