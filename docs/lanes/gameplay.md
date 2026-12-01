@@ -37,8 +37,11 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
   exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
   slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (~8 min,
-  20 seeds x 1000 days): rules, chronicle, encounters, coverage, the line demand list. Findings #1426-#1430 (slice: #1426, #1427); step 2 waits on #1431.
+- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
+  x 1000 days): rules, chronicle, encounters, coverage, the line demand list. `--proposed` (#1434) adds the people who
+  have a card and no body (people.json `day_blocks`); `tie()` reads `ties`. Findings #1426-#1430.
+- **The town's cards** (#1434): docs/story/people.json has 60 people, each with `ties` (true both ways; the board's
+  `--check` holds it); the 31 new wait on Sean's Person OK (#1438). The writing step (#1423 step 2) opens after it.
 - **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
   `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
   chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)

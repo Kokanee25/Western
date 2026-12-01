@@ -297,6 +297,27 @@ textarea:focus-visible, button:focus-visible { outline: 2px solid var(--new); ou
     return big;
   }
 
+  // Ties (#1434): family, work, friends, enemies and debts, each with its other half on the other person's sheet.
+  const TIE = { family: "Family", works_for: "Works for", employs: "Employs", friend: "Friend", enemy: "Enemy", owes: "Owes", owed: "Is owed by" };
+  function tiesBox(p) {
+    const s = el("div", "f");
+    const list = p.ties || [];
+    s.append(el("div", "k", '<span class="label">Ties (true both ways)</span> ' + (list.length ? '<span class="tag p">proposed</span>' : '<span class="tag o">open</span>')));
+    if (!list.length) s.append(el("div", "v none", "None written."));
+    list.forEach((r) => {
+      const o = data.people[r.id]; if (!o) return;
+      const f = el("div", "f");
+      const v = el("div", "v");
+      const kind = (TIE[r.kind] || r.kind) + (r.as ? " (" + r.as + ")" : "");
+      v.append(el("span", "label", esc(kind) + " "));
+      const b = el("button", "link"); b.type = "button"; b.textContent = nameOf(o); b.addEventListener("click", () => go("p-" + r.id));
+      v.append(b); v.append(el("span", "why", ": " + esc(r.why)));
+      f.append(v); f.append(noteBox("p." + p.id + ".ties." + r.id, kind + " " + nameOf(o) + ": " + r.why, nameOf(p)));
+      s.append(f);
+    });
+    return s;
+  }
+
   function relations(p, key, title) {
     const s = el("div", "f");
     const list = p[key] || [];
@@ -346,6 +367,7 @@ textarea:focus-visible, button:focus-visible { outline: 2px solid var(--new); ou
     who.append(field(p, "habit", "A habit you can see", p.habit));
     who.append(relations(p, "likes", "Likes"));
     who.append(relations(p, "dislikes", "Dislikes"));
+    who.append(tiesBox(p));
     sheet.append(who);
 
     const talk = el("section", "sec"); talk.append(el("h2", "", "How they talk"));
@@ -445,23 +467,24 @@ textarea:focus-visible, button:focus-visible { outline: 2px solid var(--new); ou
   function more(p) {
     const box = el("section", "sec");
     box.append(el("h2", "", "More about them"));
-    if (!p.more) {
+    if (!p.more && !p.circle) {
       box.append(el("p", "small", p.kind === "cast" ? "A mission's character: these sections are left to the bible and the scripts." : "Not written yet: time in town, friends and family, home, funeral, what they know, and the rest come in the next batch."));
       if (p.if_dies) box.append(fold(p, "if_dies", "If they die", p.if_dies.lines.length + " lines", (inn) => dies(p, inn)));
       return box;
     }
+    if (!p.more) box.append(el("p", "small", "A first card: friends and family, home, the funeral and their loyalties are written; the rest comes with the next batch."));
     box.append(el("p", "small", 'Each section opens when tapped. All of it is <span class="tag p">proposed</span> unless marked.'));
     const whole = (sec) => (inn) => { inn.append(el("div", "v", esc(p[sec]))); inn.append(noteBox("p." + p.id + "." + sec, p[sec], nameOf(p))); };
     const subs = (sec) => (inn) => { SUBS[sec].forEach(([k, t]) => { if (sec === "looks" && k === "beard" && !p.looks.beard) return; inn.append(sub(p, sec, k, t, p[sec][k])); }); };
-    box.append(fold(p, "in_town", "Their time in town", "", whole("in_town")));
-    box.append(fold(p, "circle", "Friends, circle and family", "", subs("circle")));
-    box.append(fold(p, "home", "Where they live", p.home.state, (inn) => {
+    if (p.in_town) box.append(fold(p, "in_town", "Their time in town", "", whole("in_town")));
+    if (p.circle) box.append(fold(p, "circle", "Friends, circle and family", "", subs("circle")));
+    if (p.home) box.append(fold(p, "home", "Where they live", p.home.state, (inn) => {
       const f = el("div", "f");
       f.append(el("div", "k", '<span class="tag ' + (p.home.state === "built" ? "d" : "o") + '">' + esc(p.home.state) + '</span> <span class="src">' + esc(p.home.where || "") + "</span>"));
       f.append(el("div", "v", esc(p.home.what))); f.append(noteBox("p." + p.id + ".home", p.home.what, nameOf(p))); inn.append(f);
     }));
-    box.append(fold(p, "if_dies", "If they die", p.if_dies.lines.length + " lines", (inn) => dies(p, inn)));
-    box.append(fold(p, "knows", "What they know of the story", "", (inn) => {
+    if (p.if_dies) box.append(fold(p, "if_dies", "If they die", p.if_dies.lines.length + " lines", (inn) => dies(p, inn)));
+    if (p.knows) box.append(fold(p, "knows", "What they know of the story", "", (inn) => {
       p.knows.forEach((k, i) => {
         const f = el("div", "f");
         f.append(el("div", "v", esc(k.what)));
@@ -472,20 +495,20 @@ textarea:focus-visible, button:focus-visible { outline: 2px solid var(--new); ou
         inn.append(f);
       });
     }));
-    box.append(fold(p, "trouble", "When things go wrong", "", whole("trouble")));
-    box.append(fold(p, "harlan", "How they feel about Harlan", "", (inn) => {
+    if (p.trouble) box.append(fold(p, "trouble", "When things go wrong", "", whole("trouble")));
+    if (p.harlan) box.append(fold(p, "harlan", "How they feel about Harlan", "", (inn) => {
       subs("harlan")(inn);
       inn.append(el("h3", "", "How they greet the deputy"));
       GREET.forEach(([k, t]) => inn.append(said("p." + p.id + ".harlan.greet." + k, t, p.harlan.greets[k], "", nameOf(p) + " / greeting")));
     }));
-    box.append(fold(p, "jobs", "Jobs they could bring the deputy", p.jobs.length + "", (inn) => {
+    if (p.jobs) box.append(fold(p, "jobs", "Jobs they could bring the deputy", p.jobs.length + "", (inn) => {
       p.jobs.forEach((j, i) => { const f = el("div", "f"); f.append(el("div", "v", esc(j))); f.append(noteBox("p." + p.id + ".jobs." + i, j, nameOf(p))); inn.append(f); });
     }));
-    box.append(fold(p, "looks", "How they look", "", subs("looks")));
-    box.append(fold(p, "casting", "Their voice, for casting", "", subs("casting")));
-    box.append(fold(p, "owns", "What they own and owe", "", subs("owns")));
-    box.append(fold(p, "week", "Their week", "", subs("week")));
-    box.append(fold(p, "loyalty", "Their loyalties", "", subs("loyalty")));
+    if (p.looks) box.append(fold(p, "looks", "How they look", "", subs("looks")));
+    if (p.casting) box.append(fold(p, "casting", "Their voice, for casting", "", subs("casting")));
+    if (p.owns) box.append(fold(p, "owns", "What they own and owe", "", subs("owns")));
+    if (p.week) box.append(fold(p, "week", "Their week", "", subs("week")));
+    if (p.loyalty) box.append(fold(p, "loyalty", "Their loyalties", "", subs("loyalty")));
     return box;
   }
   function dies(p, inn) {
@@ -493,8 +516,9 @@ textarea:focus-visible, button:focus-visible { outline: 2px solid var(--new); ou
     inn.append(sub(p, "if_dies", "grief", "Who grieves, and how", x.grief));
     inn.append(el("h3", "", "At the grave"));
     x.lines.forEach((ln) => inn.append(said("p." + p.id + ".grave." + ln.id, ln.by_name, ln.words, ln.src, nameOf(p) + " / funeral")));
-    inn.append(sub(p, "if_dies", "bearers", "Who carries the coffin", x.bearers));
-    inn.append(sub(p, "if_dies", "after", "What changes in town", x.after));
+    if (!x.lines.length) inn.append(el("p", "small", x.card ? 'No lines of their own: the shared card "The man nobody knew" serves (' + esc(x.card) + ")." : "No lines written here."));
+    if (x.bearers != null) inn.append(sub(p, "if_dies", "bearers", "Who carries the coffin", x.bearers));
+    if (x.after != null) inn.append(sub(p, "if_dies", "after", "What changes in town", x.after));
   }
 
   function nobody() {

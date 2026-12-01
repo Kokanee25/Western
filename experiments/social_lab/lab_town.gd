@@ -58,6 +58,14 @@ var today := {}
 var _ages := {}
 var _last_area := {}
 var _closed := false
+## `--proposed=1` (#1434): the people who have a card but no body yet come too, each from his card's
+## `day_blocks` in docs/story/people.json (a day in valley_folk.json's own format), with the card's `dials`
+## and `home_in`. They're added to this run's copy of the roster only: config/valley_folk.json is the
+## people factory's (#1415). `lab_places`: people.json's `proposed_places`, the places their days name
+## that aren't lots yet (the depot, the Railroad Saloon, a house): a room men meet in, `public` if
+## Harlan could stand there and hear them.
+static var proposed := false
+var lab_places := {}
 
 
 func _init(s: int, parent: Node) -> void:
@@ -73,6 +81,8 @@ func _init(s: int, parent: Node) -> void:
 	clock.time_of_day = 5.0
 	folk = ValleyFolk.new()
 	folk.data = JSON.parse_string(FileAccess.get_file_as_string("res://config/valley_folk.json"))
+	if proposed:
+		_add_proposed()
 	folk.layout = layout
 	folk._clock = clock
 	folk.run_seed = s
@@ -110,6 +120,33 @@ func close() -> void:
 	folk.free()
 	clock.free()
 	StoryState.wipe()
+
+
+## The proposed people into this run's roster (never the file): see `proposed`.
+func _add_proposed() -> void:
+	var d := _people_json()
+	lab_places = d.get("proposed_places", {})
+	var cards: Dictionary = d.get("people", {})
+	var have := {}
+	for p: Dictionary in folk.data.people:
+		have[String(p.id)] = true
+	var pools: Dictionary = (folk.data.barks as Dictionary).get("pools", {})
+	for id: String in cards:
+		var c: Dictionary = cards[id]
+		if have.has(id) or not c.has("day_blocks"):
+			continue
+		(folk.data.people as Array).append({"id": id, "name": String(c.get("role", id)),
+				"seed": 3000 + TownScript.seed_of(id, "proposed") % 1000,
+				"dials": c.get("dials", {"nerve": 0.5, "nosy": 0.5, "duty": 0.5}),
+				"home": String(c.get("home_in", "back@0")), "day": c.day_blocks})
+		if String(c.get("sex", "m")) == "f" and not pools.has(id):
+			pools[id] = ["townswoman"]
+
+
+func _people_json() -> Dictionary:
+	var path := ProjectSettings.globalize_path("res://") + "docs/story/people.json"
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return d if d is Dictionary else {}
 
 
 # --- The tokens ----------------------------------------------------------------------------------
@@ -181,7 +218,7 @@ func _index_areas() -> void:
 					if x.is_empty():
 						continue
 					areas[x.area] = x
-					if not x.indoors or String(x.area).begins_with("hall:"):
+					if not x.indoors or String(x.area).begins_with("hall:") or String(x.area).begins_with("at:"):
 						if not harlan_pool.has(x.area) and not x.get("away", false):
 							harlan_pool.append(x.area)
 	harlan_pool.sort()
@@ -192,6 +229,11 @@ func _where_of(b: Dictionary) -> Dictionary:
 	var doing := String(b.get("do", ""))
 	if b.has("in"):
 		var place := String(b.in)
+		if lab_places.has(place):
+			var lp: Dictionary = lab_places[place]
+			var at: Array = lp.get("at", [0.0, 0.0])
+			return {"area": ("at:" if bool(lp.get("public", false)) else "in:") + place, "in": place, "do": doing,
+					"indoors": true, "away": false, "pos": Vector3(float(at[0]), 0.0, float(at[1]))}
 		if place.contains("@") or layout.lot(place).is_empty():
 			return {"area": "away:" + place, "in": place, "do": doing, "indoors": true, "away": true, "pos": Vector3(0, -500, 0)}
 		return {"area": "in:" + place, "in": place, "do": doing, "indoors": true, "away": false, "pos": _lot_mid(place)}
@@ -458,7 +500,7 @@ func _tell() -> void:
 	var busy := {}
 	var ids: Array[StringName] = []
 	for id: StringName in day_folk:
-		if awake(id) and not loc[id].indoors and not loc[id].away or awake(id) and String(loc[id].area).begins_with("hall:"):
+		if awake(id) and not loc[id].indoors and not loc[id].away or awake(id) and (String(loc[id].area).begins_with("hall:") or String(loc[id].area).begins_with("at:")):
 			ids.append(id)
 	ids.sort_custom(func(x: StringName, y: StringName) -> bool: return TownScript.seed_of(String(x), "t%d" % steps) < TownScript.seed_of(String(y), "t%d" % steps))
 	for i in ids.size():
@@ -653,23 +695,33 @@ static func _sorted(a: Array) -> Array:
 	return b
 
 
-# --- Ties (docs/story/people.json: likes a friend, dislikes an enemy; no family or debts there) ---
+# --- Ties (docs/story/people.json `ties`, #1434: family, friend, enemy, owes, owed, works_for, employs) ---
 
 var _ties := {}
 
 
+## `a`'s tie to `b`: his card's `ties` entry for b (its `kind`), else b's for him turned round (owes <->
+## owed, works_for <-> employs), else what he feels (a `likes` counts as friend, a `dislikes` as enemy:
+## one-sided, so only his own), else "stranger".
 func tie(a: StringName, b: StringName) -> String:
 	if _ties.is_empty():
 		_ties["_"] = true
-		var path := ProjectSettings.globalize_path("res://") + "docs/story/people.json"
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		var ps: Dictionary = (d as Dictionary).get("people", {}) if d is Dictionary else {}
+		var ps: Dictionary = _people_json().get("people", {})
+		var back := {"owes": "owed", "owed": "owes", "works_for": "employs", "employs": "works_for"}
+		for id: String in ps:
+			var c: Dictionary = ps[id]
+			for e: Variant in c.get("ties", []):
+				if e is Dictionary and (e as Dictionary).has("id"):
+					var kind := String((e as Dictionary).get("kind", "friend"))
+					_ties["%s>%s" % [id, e.id]] = kind
+					if not _ties.has("%s>%s" % [e.id, id]):
+						_ties["%s>%s" % [e.id, id]] = String(back.get(kind, kind))
 		for id: String in ps:
 			for k: String in ["likes", "dislikes"]:
 				for e: Variant in (ps[id] as Dictionary).get(k, []):
-					if e is Dictionary and (e as Dictionary).has("id"):
+					if e is Dictionary and (e as Dictionary).has("id") and not _ties.has("%s>%s" % [id, e.id]):
 						_ties["%s>%s" % [id, e.id]] = "friend" if k == "likes" else "enemy"
-	return String(_ties.get("%s>%s" % [a, b], _ties.get("%s>%s" % [b, a], "stranger")))
+	return String(_ties.get("%s>%s" % [a, b], "stranger"))
 
 
 # --- Helpers -------------------------------------------------------------------------------------
