@@ -54,7 +54,15 @@ func _falling_engine(up: float, pitch: float, v: Vector3) -> TrainWreck:
 	e.linear_velocity = v
 	e.angular_velocity = Vector3.ZERO
 	w._y0[0] = up + 20.0  # (it left the rails 20 m over where it is)
+	_moved_by_hand(w)
 	return w
+
+
+## Bodies set by hand: what breaks (#1399) reads no blow from the move.
+func _moved_by_hand(w: TrainWreck) -> void:
+	if w.breaks:
+		w.breaks._motion.clear()
+		w.breaks._hits.clear()
 
 
 func test_a_31_t_engine_at_14_m_s_goes_its_poncelet_depth() -> void:
@@ -110,7 +118,7 @@ func test_a_coach_coming_down_end_on_onto_the_engine_telescopes() -> void:
 	await physics_frames(60)  # (the engine down on its wheels)
 	w.landed[0] = w.time  # (set down gently: no landing jolt to read)
 	var e := w.body(0)
-	var coach := w.bodies.size() - 1
+	var coach := 6  # (the last car: what breaks may have added parts after it, #1399)
 	check_eq(w.bodies[coach].kind, &"coach", "the last car's the coach")
 	var c := w.body(coach)
 	c.freeze = false
@@ -128,6 +136,7 @@ func test_a_coach_coming_down_end_on_onto_the_engine_telescopes() -> void:
 	c.angular_velocity = Vector3.ZERO
 	w._y0[coach] = c.global_position.y + 20.0
 	w._hist.erase(coach)  # (its speed while it was held out of the way isn't a jolt)
+	_moved_by_hand(w)
 	var y0 := c.global_position.y
 	for k in 60 * 3:
 		await physics_frames(1)

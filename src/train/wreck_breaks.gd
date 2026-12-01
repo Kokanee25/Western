@@ -371,6 +371,7 @@ func _tear_truck(q: Dictionary) -> void:
 	var which := 0 if (rb.global_transform.affine_inverse() * truck.global_position).z < 0.0 else 1
 	var nb := _piece(i, rb, truck.global_transform, tuning.truck_mass, "Truck", "truck", q, "truck%d" % which)
 	nb.center_of_mass = Vector3(0.0, TrainModels.WHEEL_R, 0.0)
+	_less(rb, nb, tuning.truck_mass)
 	truck.reparent(nb, true)
 	for s: Node in wheels:
 		s.reparent(nb, true)
@@ -417,6 +418,7 @@ func _tear_wheel(q: Dictionary) -> void:
 	var nb := _piece(i, rb, set_xf, tuning.wheel_mass, "Wheel", "wheel", q, "w%d%d" % [0 if lz < 0.0 else 1, 0 if side < 0.0 else 1])
 	w.bodies[-1]["side"] = side
 	nb.center_of_mass = Vector3(side * (tuning.gauge * 0.5), 0.0, 0.0)
+	_less(rb, nb, tuning.wheel_mass)
 	s.reparent(nb, true)
 	nb.add_child(TrainModels.lone_wheel(tuning, side))
 	w.events.append({"t": w.time, "what": "torn off", "car": int(w.bodies[i].car), "part": "wheel", "kn": q.kn,
@@ -494,6 +496,7 @@ func _tear_engine_part(q: Dictionary) -> void:
 			c += s.position
 			s.reparent(nb, true)
 	nb.center_of_mass = c / maxf((q.shapes as Array).size(), 1)
+	_less(rb, nb, float(q.m))
 	var t0 := Time.get_ticks_usec()
 	var regions: Array[AABB] = [_engine_parts()[part].box]
 	w.bodies[-1]["with"] = q.with
@@ -584,6 +587,16 @@ func _piece(i: int, rb: RigidBody3D, at: Transform3D, m: float, nm: String, part
 	((w.bodies[i] as Dictionary).get_or_add("lost", []) as Array).append(lost if lost != "" else part)
 	RubbleSleep.let_go(rb)
 	return nb
+
+
+## What a part took with it moves its body's centre of mass: (M c - m c_p) / (M - m), in the body's frame
+## (an engine's frame without its 11 t boiler balances as a frame, low and back over its drivers).
+static func _less(rb: RigidBody3D, nb: RigidBody3D, m: float) -> void:
+	if rb.center_of_mass_mode != RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM:
+		return
+	var whole := rb.mass + m
+	var cp := rb.global_transform.affine_inverse() * (nb.global_transform * nb.center_of_mass)
+	rb.center_of_mass = (rb.center_of_mass * whole - cp * m) / maxf(rb.mass, 1.0)
 
 
 # --- A save laid again (TrainWreck.restore) --------------------------------------------------------
