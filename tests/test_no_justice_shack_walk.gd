@@ -84,7 +84,13 @@ func test_joe_walks_from_the_door_to_kett_ten_times() -> void:
 		_put(m._local([2.1, 1.3]), m.kett.global_position)
 		await physics_frames(10)
 		_put(m._local([3.0, 1.0]), m.kett.global_position)
-		var got := await wait_until(func() -> bool: return m.state == &"ask" or m.done, 60 * 45)
+		var got := await wait_until(func() -> bool: return m.state == &"ask" or m.done or not is_instance_valid(m.joe) \
+				or not is_instance_valid(m.kett), 60 * 45)
+		if not is_instance_valid(m.joe) or not is_instance_valid(m.kett):
+			# (#1402's CI, run 2 twice, never here: say which went and what the cabin was doing)
+			check(false, "run %d: %s freed in state %s (%s)" % [run, "Joe" if not is_instance_valid(m.joe) else "Kett",
+					m.state, m.timeline.slice(-14)])
+			return
 		var d := NoJusticeCabin._flat(m.joe.global_position, m.kett.global_position)
 		var hops := m.timeline.filter(func(e: Array) -> bool: return String(e[1]).begins_with("Joe over the"))
 		# (he asks from his place 0.8 m short of Kett, within 0.5 of it: NoJusticeCabin's knife step; in the
