@@ -130,7 +130,13 @@ the timber lying there), the solver's rigid stop given back and the soil's force
 ground (`_soil_force`), so it stops over the depth and turns over its nose; half the earth heaved out as a lip in
 `LIP_HEAPS` heaps outside the rim, a third of a second on (`_lips`, `_lay_lip`); at most `dig_max` craters a car,
 each `Ground.rescue`d for 3 s. Down, a car slides at `ground_friction` (`_on_the_ground`). No Ground there (the lab's
-gorge line): no crater.
+gorge line): no crater. The pile (#1395): a broken car's couplers go to its section at that end (`_join`; they went
+with it before). A car striking another end on (within `TELESCOPE_END` of its end, closing along it past
+`telescope_speed`, one of them of boards) telescopes (`_telescopes`, read for every body before any jolt): their contact
+off, the solver's stop given back, `telescope_crush_kn` at the point against the end's going (`_crush`) till it's
+stopped or gone `telescope_max` of its length or the other's depth along the blow (`_extent`); then welded as one heap
+(`_lock`, `_heaps`, kept in a save as `heaps`). Under `TELESCOPE_IN` it was a knock: they part (`_part`). Past it, a
+coupler between them goes (`_telescoping`). Not two cars both in the air. A telescoped car isn't broken further.
 Falling pieces of it fall 2 cm smaller (framed face to face they wedged), a tall one is tipped over across the line
 `fold_after` s after it starts to fall (`_topple`, a model: it would stand on its stubs), and they
 break up into sections of at most `section_members` (`_break_up`); its rubble isn't "lost" till 10

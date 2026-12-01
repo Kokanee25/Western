@@ -6,9 +6,11 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 
 ## The slice's missions (LAYOUT "src/missions", "src/moments")
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's starting facts and the facts it sets;
-  the valley asks it at a plain start (the road at dawn), each dawn and after a load (camp the day after the funeral
-  at 10:30); flags and retries (`Missions.again`) go through it. On only in a plain windowed start (`--missions`
-  forces it; tests `Missions.forced`). Open: a hideout you rode off from comes back only on a load. Next: step 2.
+  the valley asks it at a plain start (the road), each dawn and after a load (the camp at 10:30 the day after the
+  funeral); flags and retries go through it; on in a plain windowed start (`--missions`; tests `Missions.forced`).
+  **Played whole (#1390):** `test_slice_whole.gd` (road to the sleep), `test_slice_whole_load.gd` (load, No Justice),
+  steps in `tests/slice_whole.gd`; nightly smoke: every act's flag, `--missions`. Open: a hideout ridden off from
+  comes back only on a load; `Missions.now` says `evening` on the camp's day till you meet Joe.
 - **The sheriff on the road** (#746): a new game's first act (`--mission=sheriff`); carried in or led (#1081).
   Waiting on Sean: #755. The carry's pose is unjudged on a real screen.
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`;
@@ -16,12 +18,12 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   **The night's carry (#1057):** Cody's ball through Earl's collarbone; the barkeep sends you to Doc's; `PlayerCarry`,
   `PlayerKnock`, `NoLawCarry` (Earl laid in the front room), `tests/test_no_law_carry.gd`. Open: the doctor in the
   doorway can block dragging him in; he's laid on the floor, not "on the table"; carry.street, morning.coat and the
-  undertaker's lines aren't wired; the coat isn't drawn bloody. **Next: the whole mission end to end (#876).**
-- **The scripts' lines (#1060):** the game says the OK'd scripts' words; callbacks gated on facts (`sheriff.shook`,
+  undertaker's lines aren't wired; the coat isn't drawn bloody. Played whole by `test_slice_whole` (#1390).
+- **The scripts' lines (#1060):** the OK'd scripts' words; callbacks gated on facts (`sheriff.shook`,
   `nolaw.seen_from`, `sheriff.care`, `nolaw.accepted`, `nojustice.answer`; `nojustice.kett_saw_joe` with Joe's hat off
-  at the knife). What's left is `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`;
-  part 8, the camp, waits on Script OK, #1376).
-  Trap: the road writes `sheriff.care` "left him", day 2 "left": test with `begins_with("left")`.
+  at the knife). Left: `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`;
+  parts 8-9 wait on Script OK, #1385).
+  Trap: `sheriff.care` "left him"/"left": test `begins_with("left")`; `nolaw.carried_earl` is "yes"/"no", not a bool.
 - **No Justice: steps 1-4 done** (#843's plan; each `-- --world=valley --mission=<m>`, bridge `moment <m> set_up=1`).
   Joe is `CompanionBrain` (`held` while a scene walks him). 2: `NoJusticeCamp` (`no_justice`). 3: `NoJusticeHideout` (`no_justice_hideout [--arrive]`), ends
   `nojustice.kett` = holed_up / dead_outside / down_outside / dead_inside, then starts 4: `NoJusticeCabin` (#966,
@@ -30,8 +32,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   to the jail's door); shake / walking out / silence = revenge (`take_knife`); your ball in him = murder. Facts
   nojustice.ending, answer, joe_trust, camp_trust, joe_saw, bodies, jail.
   **Played whole (#979):** `tests/test_no_justice_whole.gd`; down in the fight, Enter retries it (`Missions.again`).
-  Open: the hideout fight's hard (C8 of the combat plan, `docs/reviews/2026-11-combat-audit.md`); the jail and rides are cards; no line when Kett's jailed (C8 a);
-  Joe out cold in the cabin it waits for him. A limp man goes through the player (`HumanBody._through_the_player`, #1092); so the carry lays him with all of him clear of you (`PlayerCarry.LAY_CLEAR_M`).
+  Open: the hideout fight's hard (combat plan C8); the jail and rides are cards; no line when Kett's jailed; Joe out
+  cold in the cabin it waits for him. A limp man goes through the player (`HumanBody._through_the_player`, #1092); so the carry lays him with all of him clear of you (`PlayerCarry.LAY_CLEAR_M`).
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`; LAYOUT "src/people"): steps 2-10 done (book, roster, spots,
   `Reaction`, `FetchHelp`, `TownNews`, `TownScript` (Script OK waiting on Sean, #1150), `TownRegard`, `TownBarks`,
   `SaloonRoom`). Step 11's gate (#1162) not passed blind; Sean plays it himself (#1208). **The evening is in saloon B**
@@ -92,9 +94,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `folk_day_book`, `folk_indoors`, `folk_save` (via `vf.`); `spec_building.gd` (#1379) into `building_openings`,
   `building_stairs`, `building_furnishing`, `building_use_points` (via `bu.`).
 
-- **The Bridge Is Out, stretch** (#1372 r4, #1383 landing 1): couplers hold in the air (A, Sean's pick on #1377;
-  `coupler_air_pull` B unused); the wreck breaks what it strikes; ties hang on their spikes. Landing 1: iron cars dig in
-  where Ground reaches (`TrainWreck._soil`, Poncelet, `results/2026-11-30_landing1/`), not the lab's gorge. Next: the cars piling in.
+- **The Bridge Is Out, stretch** (#1383, #1395 landings 1-2): couplers hold in the air (A, #1377); iron cars dig in where
+  Ground reaches (`TrainWreck._soil`), not the lab's gorge; a broken car keeps its couplers on its sections; cars telescope
+  end on (`_telescopes`, `telescope_crush_kn`), then welded (`results/2026-12-01_landing2/`). Next: what breaks.
 
 ## Open problems
 - **The valley's people tests** (#925): sample a people test's odds by running its scene many times in one
