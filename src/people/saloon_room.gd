@@ -1,7 +1,7 @@
 class_name SaloonRoom
 extends RefCounted
 ## The saloon at night as a room (townsfolk step 10, #1157; docs/briefs/townsfolk.md §6; data
-## `room` of config/valley_folk.json, its _doc the dials). ValleyFolk owns one, on the set's lot.
+## `room` of config/valley_folk.json, its _doc the dials). ValleyFolk owns one: saloon B's bar room (#1230).
 ##
 ## - **The mood**: one number, 0 hushed to 1 roaring, from what's really there (who's in, their
 ##   drink, the band sounding, the night, the town's regard of Harlan while he's in the room, how
@@ -59,8 +59,8 @@ var _entered_at := -INF
 var _drop_at := -INF
 var _by_bar := 0.0
 var _glass_day := -1
-var glass: MeshInstance3D
-## The room's box on the ground: its corner and two sides (world).
+var glass: Node3D  # a real GlassProp since #1292 (BarService.give_glass); a stand-in cylinder without the bar's service
+## The room's box on its floor: its corner and two sides (world); saloon B's bar room.
 var _o := Vector3.ZERO
 var _ax := Vector3.RIGHT
 var _bx := Vector3.BACK
@@ -82,11 +82,23 @@ func _n(k: String, dflt: float) -> float:
 
 func _build() -> void:
 	_built = true
-	var r: Array = d.get("rect", [0.0, 0.0, 10.0, 12.0])
-	var lot := String((folk.data.get("set", {}) as Dictionary).get("lot", ""))
-	_o = folk.lot_point(lot, float(r[0]), float(r[1]))
-	_ax = folk.lot_point(lot, float(r[2]), float(r[1])) - _o
-	_bx = folk.lot_point(lot, float(r[0]), float(r[3])) - _o
+	# Saloon B's bar room (`hall_rect` {hall, rect [x0, z0, x1, z1] in its space, y its floor}): the
+	# room, by day and night since #1230 (the night's set moved in off the yard, Sean on #755).
+	var hr: Dictionary = d.get("hall_rect", {})
+	if not hr.is_empty() and folk.halls.has(String(hr.get("hall", ""))):
+		var h := String(hr.hall)
+		var q: Array = hr.rect
+		var y := float(hr.get("y", 0.95))
+		_o = folk.hall_point(h, [q[0], y, q[1]])
+		_ax = folk.hall_point(h, [q[2], y, q[1]]) - _o
+		_bx = folk.hall_point(h, [q[0], y, q[3]]) - _o
+	elif d.has("rect"):
+		# (A room on a lot, [a0, b0, a1, b1] on the set's: a valley without saloon B.)
+		var r: Array = d.rect
+		var lot := String((folk.data.get("set", {}) as Dictionary).get("lot", ""))
+		_o = folk.lot_point(lot, float(r[0]), float(r[1]))
+		_ax = folk.lot_point(lot, float(r[2]), float(r[1])) - _o
+		_bx = folk.lot_point(lot, float(r[0]), float(r[3])) - _o
 	if bool((d.get("sounds", {}) as Dictionary).get("on", true)) and GameAudio.enabled():
 		SynthSounds.warm([&"laugh_0", &"laugh_1", &"laugh_2", &"cough", &"glass_down"])
 
@@ -95,11 +107,15 @@ func _build() -> void:
 func inside(at: Vector3, margin := 0.0) -> bool:
 	if not _built:
 		return false
-	var v := at - _o
-	var a := v.dot(_ax.normalized())
-	var b := v.dot(_bx.normalized())
-	return a >= -margin and a <= _ax.length() + margin and b >= -margin and b <= _bx.length() + margin \
-			and absf(v.y) < 4.0
+	return _in_box(at, _o, _ax, _bx, margin)
+
+
+static func _in_box(at: Vector3, o: Vector3, ax: Vector3, bx: Vector3, margin: float) -> bool:
+	var v := at - o
+	var a := v.dot(ax.normalized())
+	var b := v.dot(bx.normalized())
+	return a >= -margin and a <= ax.length() + margin and b >= -margin and b <= bx.length() + margin \
+			and absf(v.y) < 3.0  # (its floor, not the dance hall 3.96 over it)
 
 
 func centre() -> Vector3:
@@ -535,6 +551,8 @@ func _goes(id: StringName) -> void:
 	var man := folk.folk_man(id)
 	if b == null or man == null or not b.may_speak() or b.mood != CivilianBrain.Mood.CALM or mood < 0.2:
 		return
+	if folk._story_on():
+		return  # a story's scene has the room (#1230: the barkeep's "Night." before his lines in No Law's)
 	var l := folk.room_line(id, "room.leave")
 	if l.is_empty():
 		return
@@ -558,16 +576,23 @@ func _you_came_in(p: Node3D) -> bool:
 		return true
 	var band := folk.regard.town_band()
 	if band == &"warm":
-		# A man who's warm to him himself, who sees him, says it.
-		for o: StringName in ins:
-			var b := _brain(o)
-			if not can_do(o) or folk.regard.band(o) != &"warm" or b.senses == null or not b.senses.sees(p):
-				continue
-			var l := folk.room_line(o, "room.hail", {"whom": false, "who_you": true})
-			if l.is_empty():
-				continue
-			_give(o, {"what": &"hail", "for": 2.2, "look": p, "say": String(l[1]), "line": String(l[0]), "say_at": 0.3}, ["you"])
-			return true
+		# A man who's warm to him himself, who sees him, says it: one not talking first, else one breaks off his
+		# exchange for it (#1325: the room's talk had every warm man busy, and Harlan came in unhailed).
+		for pass_ in 2:
+			for o: StringName in ins:
+				var b := _brain(o)
+				if not can_do(o) or folk.regard.band(o) != &"warm" or b.senses == null or not b.senses.sees(p):
+					continue
+				var talking := folk.overheard != null and folk.overheard.busy(o)
+				if talking != (pass_ == 1):
+					continue
+				if talking:
+					folk.overheard.spoke(folk.folk_man(o), folk._ran)
+				var l := folk.room_line(o, "room.hail", {"whom": false, "who_you": true})
+				if l.is_empty():
+					continue
+				_give(o, {"what": &"hail", "for": 2.2, "look": p, "say": String(l[1]), "line": String(l[0]), "say_at": 0.3}, ["you"])
+				return true
 		return false
 	elif band in [&"cold", &"afraid"]:
 		# The talk drops: mouths shut, the nearest few look round at him and away.
@@ -624,15 +649,21 @@ func _glass_step(p: Node3D, dt: float) -> void:
 
 func _set_glass(at: Vector3, man: HumanBody) -> void:
 	_clear_glass()
-	glass = MeshInstance3D.new()
+	if folk.service != null:
+		# A real glass with a real shot in it (#1292): yours to pick up and drink (BarService).
+		glass = folk.service.give_glass(at, _player())
+		_sound(&"glass_down", man, "glass", at)
+		return
+	var mi := MeshInstance3D.new()
+	glass = mi
 	var m := CylinderMesh.new()
 	m.top_radius = 0.03
 	m.bottom_radius = 0.026
 	m.height = 0.08
-	glass.mesh = m
+	mi.mesh = m
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.7, 0.62, 0.45)
-	glass.material_override = mat
+	mi.material_override = mat
 	glass.name = "RoomGlass"
 	folk.add_child(glass)
 	glass.global_position = at + Vector3.UP * 0.04
@@ -641,7 +672,9 @@ func _set_glass(at: Vector3, man: HumanBody) -> void:
 
 func _clear_glass() -> void:
 	if glass != null and is_instance_valid(glass) and (not open() or _glass_day != folk.town_day()):
-		glass.queue_free()
+		# (A real glass in your hand, or broken, is yours or the floor's now: only forgotten.)
+		if not (glass is GlassProp and ((glass as GlassProp).held or (glass as GlassProp).broken)):
+			glass.queue_free()
 		glass = null
 
 

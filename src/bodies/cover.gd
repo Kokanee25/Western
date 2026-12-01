@@ -108,6 +108,8 @@ class Search:
 const STEP_MS := 4.0
 const STEP_ASKS := 400
 ## Every query the cover search asks (rays, sweeps), counted always (Prof's q_cover only while it's on).
+## (A sweep counts as one, though in saloon B it costs ~100 rays: under World.deterministic a step can
+## spend far more than the game's 4 ms buys; #1374's README.)
 static var asked := 0
 
 
@@ -134,13 +136,21 @@ class Pick:
 	var _angle: float
 	var _places: Waypoints
 	var _ctx: Dictionary
-	enum { LINES, SCORE, ROUTE, UP, PLAIN, DONE }
+	enum { LINES, SCORE, ROUTE, UP, PLAIN, DONE, WAYS }
 	var _stage := LINES
 	var _first: Array = []
 	var _scored: Array[Dictionary] = []
 	var _k := 0
 	var _tries := 0
 	var _seen := 0
+	## ROUTE's spot under way: its straight way (Cover.route) asked, [] when there's none.
+	var _straight: Variant = null
+	var _route_ask: RouteAsk = null
+	## WAYS: his ways to the town's places (`_town_way`'s `routes`), a place asked a piece
+	## (Waypoints.routes_from in its parts: one was 10-36 ms of a step in the valley's fight; #1374).
+	var _asks: Array[StringName] = []
+	var _ask_i := 0
+	var _starts: Array[StringName] = []
 
 	func _init(space: PhysicsDirectSpaceState3D, cands: Array[Vector3], from: Vector3, eye: Vector3, flat: Vector3,
 			exclude: Array[RID], rng: RandomNumberGenerator, bias: Vector3, angle: float, places: Waypoints, ctx: Dictionary) -> void:
@@ -196,8 +206,26 @@ class Pick:
 					_stage = DONE
 					return
 				var spot := _scored[_k]
+				if _straight == null:
+					# Straight there, or round by a point to the side: a query a piece.
+					if _route_ask == null:
+						_route_ask = Cover.RouteAsk.new(_space, _from, spot.at, _exclude)
+					if not _route_ask.step():
+						return
+					_straight = _route_ask.result
+					_route_ask = null
+				if (_straight as Array).is_empty() and not _ctx.has("routes"):
+					# Its way's round by the town's places: those he can start from first, a piece each.
+					_asks = _places.routes_asks(_from, Cover._way_reach(_ctx))
+					_ask_i = 0
+					_starts.clear()
+					_stage = WAYS
+					return
+				var straight: Array[Vector3] = []
+				straight.assign(_straight)
+				_straight = null
 				_k += 1
-				if Cover._route_in_town(_space, spot, _from, _exclude, _places, _ctx):
+				if Cover._route_in_town(_space, spot, _from, _exclude, _places, _ctx, straight):
 					_tries += 1
 					# By the way there (`by_way`): the best few he can reach; else the first.
 					if not _ctx.get("by_way", false):
@@ -220,6 +248,15 @@ class Pick:
 					_tries += 1
 					if _tries >= Cover.WAY_TRIES:
 						_stage = DONE
+			WAYS:
+				if _ask_i < _asks.size():
+					var n := _asks[_ask_i]
+					_ask_i += 1
+					if _places.start_ok(_space, _from, n, _exclude):
+						_starts.append(n)
+					return
+				_ctx.routes = _places.routes_on(_from, _starts, Cover._way_reach(_ctx))
+				_stage = ROUTE
 			PLAIN:
 				if _k >= _cands.size():
 					_stage = DONE
@@ -388,8 +425,13 @@ static func _score_in_town(space: PhysicsDirectSpaceState3D, first: Array, from:
 ## and the score it costs: OutlawBrain's variant D `way_cost`, Experiment B: round the end of the
 ## bar is 10 m for a spot 2 m off, not the straight line). False if he can't get there.
 static func _route_in_town(space: PhysicsDirectSpaceState3D, spot: Dictionary, from: Vector3, exclude: Array[RID],
-		places: Waypoints, ctx: Dictionary) -> bool:
-	var way := route(space, from, spot.at, exclude)
+		places: Waypoints, ctx: Dictionary, straight: Variant = null) -> bool:
+	# `straight`: `route`'s answer, if it's been asked already (Pick's ROUTE).
+	var way: Array[Vector3] = []
+	if straight == null:
+		way = route(space, from, spot.at, exclude)
+	else:
+		way.assign(straight)
 	if way.is_empty():
 		way = _town_way(space, from, spot.at, exclude, places, spot.r, ctx)
 	if way.is_empty():
@@ -990,11 +1032,17 @@ static func _town_way(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vecto
 	if not ctx.has("routes"):
 		ctx.routes = places.routes_from(space, from, exclude, _way_reach(ctx))
 	var routes: Dictionary = ctx.routes
-	var near: Array = routes.keys()
-	near.sort_custom(func(a: StringName, b: StringName) -> bool:
-		return (places.points[a] as Vector3).distance_squared_to(to) < (places.points[b] as Vector3).distance_squared_to(to))
+	# Nearest `to` first, by the engine's own sort of [distance², order, name] (a script comparator
+	# here was most of a spot's routing in the valley's fights; #1374).
+	var near: Array = []
+	var seq := 0
+	for n: StringName in routes:
+		near.append([(places.points[n] as Vector3).distance_squared_to(to), seq, n])
+		seq += 1
+	near.sort()
 	var way: Array[Vector3] = []
-	for n: StringName in near.slice(0, TOWN_NEAREST):
+	for e: Array in near.slice(0, TOWN_NEAREST):
+		var n: StringName = e[2]
 		var at_place: Vector3 = places.points[n]
 		if absf(at_place.y - to.y) < 0.6 and Waypoints._walkable(space, at_place, to, exclude):
 			way.assign(routes[n])
@@ -1025,20 +1073,69 @@ static func _way_reach(ctx: Dictionary) -> float:
 ## How to get there on foot: straight if he can, else round the thing in the way by one point
 ## off to the side. The points to walk through, ending at `to`; [] if there's no way.
 static func route(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID]) -> Array[Vector3]:
-	if path_clear(space, from, to, exclude):
-		return [to]
-	var flat := (to - from) * Vector3(1, 0, 1)
-	var side := flat.normalized().cross(Vector3.UP)
-	var mid := from + flat * 0.5
-	for off: float in [1.2, -1.2, 2.0, -2.0, 3.0, -3.0]:
-		var wp := mid + side * off
-		var g: Variant = _ground(space, wp, exclude)
-		if g == null:
-			continue
-		wp = g
-		if path_clear(space, from, wp, exclude) and path_clear(space, wp, to, exclude):
-			return [wp, to]
-	return []
+	var ask := RouteAsk.new(space, from, to, exclude)
+	while not ask.step():
+		pass
+	return ask.result
+
+
+## `route`, a query a `step()` (a sweep or a look at the ground), for the spread cover search
+## (Pick's ROUTE): up to 13 sweeps, and in saloon B's fight one route was 15-52 ms of a step
+## (#1374). The same questions in the same order: the same way. `result` once `step()` is true.
+class RouteAsk:
+	extends RefCounted
+	const OFFSETS := [1.2, -1.2, 2.0, -2.0, 3.0, -3.0]
+	var result: Array[Vector3] = []
+	var _space: PhysicsDirectSpaceState3D
+	var _from: Vector3
+	var _to: Vector3
+	var _exclude: Array[RID]
+	var _i := -1  # -1 the straight line, then each offset to the side
+	var _phase := 0  # 0 the ground there, 1 the sweep to it, 2 the sweep on from it
+	var _mid: Vector3
+	var _side: Vector3
+	var _wp: Vector3
+
+	func _init(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID]) -> void:
+		_space = space
+		_from = from
+		_to = to
+		_exclude = exclude
+
+	func step() -> bool:
+		if _i < 0:
+			if Cover.path_clear(_space, _from, _to, _exclude):
+				result = [_to]
+				return true
+			var flat := (_to - _from) * Vector3(1, 0, 1)
+			_side = flat.normalized().cross(Vector3.UP)
+			_mid = _from + flat * 0.5
+			_i = 0
+			_phase = 0
+			return false
+		if _i >= OFFSETS.size():
+			return true  # no way round: []
+		match _phase:
+			0:
+				var g: Variant = Cover._ground(_space, _mid + _side * float(OFFSETS[_i]), _exclude)
+				if g == null:
+					_i += 1
+				else:
+					_wp = g
+					_phase = 1
+			1:
+				if Cover.path_clear(_space, _from, _wp, _exclude):
+					_phase = 2
+				else:
+					_i += 1
+					_phase = 0
+			2:
+				if Cover.path_clear(_space, _wp, _to, _exclude):
+					result = [_wp, _to]
+					return true
+				_i += 1
+				_phase = 0
+		return _i >= OFFSETS.size()
 
 
 ## Can he get from one spot to the other on foot, in a straight line?

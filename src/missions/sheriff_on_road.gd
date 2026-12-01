@@ -35,6 +35,7 @@ var found := false  ## been within found_m of him
 var hailed := false
 var asked := false
 var answer := ""  ## "", "nod" or "shake" (the last one)
+var shook := false  ## shook your head at him at any time, whatever you did after (day 2's "Second time")
 var pressed_s := 0.0  ## seconds of your hand on the wound, all told
 var pressing := false
 var packed := false
@@ -360,6 +361,8 @@ func _road_step(delta: float) -> void:
 
 func _answer(g: String, band: String) -> void:
 	answer = g
+	if g == "shake":
+		shook = true
 	_note("answer: " + g)
 	if g == "nod":
 		_wound_beat = t
@@ -760,6 +763,7 @@ func _record() -> void:
 	fact("sheriff.blood_loss", snappedf(loss_at_doctor, 0.001))
 	fact("sheriff.packed", packed)
 	fact("sheriff.answer", answer if answer != "" else "none")
+	fact("sheriff.shook", shook)
 
 
 func _end(final_care: String) -> void:

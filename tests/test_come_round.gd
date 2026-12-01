@@ -124,6 +124,24 @@ func test_the_man_who_downed_you_has_gone_about_his_day() -> void:
 	check(player.wounds._message.text.contains("Brody shot you down"), "told who did it: %s" % player.wounds._message.text)
 
 
+## #1284: Joe, with you, with the valley's walking places (NoJusticeHideout gives him them), is there when
+## you come round; once he's turned on you (#1125), he's gone.
+func test_joe_with_you_is_there_when_you_come_round() -> void:
+	var places := Waypoints.test_street()
+	var joe := CompanionBrain.make_joe(world, Vector3(2, 0, -2), 0.0, player, places)
+	var brain := joe.get_node(^"Brain") as CompanionBrain
+	await physics_frames(3)
+	await _knock_out()
+	await physics_frames(2)
+	check(is_instance_valid(joe) and not joe.is_queued_for_deletion(), "Joe's still with you")
+	if not is_instance_valid(joe):
+		return
+	brain.turned = true
+	Events.hours_passed.emit(6.0, &"test")
+	await physics_frames(2)
+	check(not is_instance_valid(joe), "turned on you, he's gone in the hours")
+
+
 ## #1125: the riders went in the black-out with no word: who left is an event and a line.
 func test_the_men_who_left_while_you_were_out_are_told() -> void:
 	var places := Waypoints.test_street()

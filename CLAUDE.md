@@ -52,21 +52,21 @@ the history in `docs/status/`.
     the end, in date order).
 - **Each works on its own branch** (`claude/art-…`, `claude/characters-…` or `claude/gameplay-…`),
   never on `main`.
-- **Pull `main` before starting and again before merging** (`git fetch origin main && git merge
-  origin/main`), run all the tests, and **merge small and often**: one finished, tested piece
-  of work per merge, not a day's worth. **Don't pile on:** if main's "Test and build" is still
-  running, wait for it to finish before you merge (Sean, 2026-10-21: many labs at once). **Suspended from
-  2026-11-13 evening until Sean says otherwise** (about ten PRs ready at once merged one an hour): merge as
-  soon as your PR's own "Test and build" is green, after merging main in; if main goes red after, the next
-  session finds which merge did it and fixes it first. The
-  status logs merge by union (`.gitattributes`), so two sessions' entries both land.
-- **CI builds PRs, not branch pushes** (Sean, #504: Actions minutes): run the tests locally
-  before every push. A plain push to your branch builds nothing; opening the PR builds it, and
-  so does every push to it after. Need CI before the PR? Put `[build]` in the commit message.
-  Merge on the PR's own "Test and build" run (the `pull_request` one) being green. Tour, visual
-  checks and soak run once a night, only if main changed.
-- **After merging, confirm the build on `main` is green** (Actions → "Test and build" for that
-  commit) and give Sean the build number. A red main is fixed before anything else.
+- **Merging** (#1410): pull main first (`git fetch origin main && git merge origin/main`), run the tests
+  locally before every push, and merge small and often (one finished, tested piece a PR). CI builds PRs,
+  not branch pushes (#504; `[build]` in a commit builds a branch before its PR). Open the PR, then set it to
+  merge itself once its "Test and build" is green: `gh api -X PUT
+  repos/Kokanee25/Western/pulls/N/ccr/auto_merge -f merge_method=merge` (elsewhere `gh pr merge N --auto
+  --merge`; refused while auto-merge is off: then merge by hand on green). `pr_current.yml` merges main into
+  a PR whose only conflicts are union files (status, lanes, parts) and comments naming the files on a real
+  conflict: settle those and push.
+- **A PR runs the tests its changes need; main runs them all** (#1234): a core set plus what
+  `config/test_map.json` maps from its files (`python3 tools/test_select.py --base=origin/main` shows it);
+  after main is merged in, what that push touched plus the mission `canary`. `[full]` in the last commit
+  runs everything; a new folder or kind of file does too until a rule maps it.
+- **A red main is fixed first** (#1326): `main_red.yml` posts a red's first build to the session log, and
+  the next session fixes it before its own step. The fix's PR says in a line what broke it and why its PR
+  was green (replay the shard with `--files=`, `LEAK` lines, `--shuffle=N`); if no check would catch it, add one.
 - **Never edit the other session's files without saying so**: in the commit message and in your
   status entry (`docs/status/`), naming the file and why. If it's more than a line or two, ask Sean first.
 - **A brief per big job:** before anything larger than a day, write `docs/briefs/<name>.md` (goal,
@@ -75,7 +75,7 @@ the history in `docs/status/`.
 - **Labs measure; parts live in the game** (Sean, 2026-10-21): a lab may build anything to test
   with, but what it makes is only done once **promoted** into the game's shared code or assets,
   where every lab, building and scene can use it (a lab's railing becomes a railing part in
-  `src/structures/`; an approved wood goes into the texture factory). **`docs/PARTS.md`** lists
+  `src/structures/`; an approved wood goes into the texture factory). **`docs/PARTS.md`** (an index; a file a section in `docs/parts/`) lists
   every part: read it before building something new (use or extend what's there, never make a
   second one), and update your rows in the merge that promotes one. The test saloon (the Systems
   Playground) is built only from parts marked "in the game".
@@ -109,11 +109,9 @@ the history in `docs/status/`.
 - **Playtests before Sean:** once the dev bridge exists, a build with new gameplay is played first
   by a playtest agent that hasn't read the code (`tools/playtest.md`), and its report
   (`docs/playtests/<date>.md`) goes with the build.
-- **Refactor and adversarial review:** every few weeks or at each milestone, a Fable session
-  restructures what has grown messy and reviews the codebase for what's fragile, slow, untested or
-  likely to break. It reports before changing anything. This is the only Fable review: PRs are
-  not sent to Fable one by one (Sean, 2026-10-31, too many tokens). A session merges its PR once
-  "Test and build" is green, and its issues don't add a Fable review step.
+- **Refactor and adversarial review:** every few weeks a Fable session restructures what has grown
+  messy and reviews for what's fragile, slow or untested; it reports before changing anything. It is the
+  only Fable review: PRs aren't sent to Fable one by one (Sean, 2026-10-31).
 - **Motion:** people move by mocap; breathing, idles, flinches, aim and recoil are procedural,
   driven by dials (tunable numbers), not keyframes.
 
@@ -135,6 +133,7 @@ his own).
 | Render CPU (draw calls) | 4.0 | 2.9 | – | 6.1–6.4 |
 | Everything else (day cycle, lamps, engine, untimed) | 1.0 | 0.1 | **1.5** | 0.2 |
 | **Total** | **≤ 14** | **6.0** | 6.6 + render | 4.7 + 6.4 |
+| **Memory** (#1259, #1262, #1270) | ≤ 15 KB a member; valley ≤ 4,096 MB peak | hotel 18.6 KB | valley + hotel 3,470 MB (2026-11-26 workspace; main 3,681) | suite holds ≤ 20 KB |
 
 \* noisy: pausing the server also stops the rubble falling. These columns are the old town's (2026-10);
 the valley's numbers are `docs/reviews/2026-11-valley-bench.md` (after the people cuts: 24 townsfolk fit).
@@ -146,27 +145,21 @@ the valley's numbers are `docs/reviews/2026-11-valley-bench.md` (after the peopl
   and runs headless for automated tests.
 - **Language: GDScript** by default. Use C# only for a measured performance hotspot, and ask first.
 - **Target: PC / big screen**, keyboard + mouse and controller. First person only.
-- **Look:** render the 3D scene into a SubViewport (1280×720 by default since 2026-09-30; was 640×360)
-  and scale it to the window with nearest-neighbour filtering; the chunky pixels are the textures'
-  squares, each several screen pixels big. Keep the internal resolution a setting (F2).
+- **Look:** the 3D scene renders into a SubViewport (1280×720 by default, F2 changes it) scaled to the
+  window with nearest-neighbour filtering; the chunky pixels are the textures' squares.
 - **AI characters:** called through a small relay server that holds the API key (OpenRouter, so the
   model can be switched). **The key never goes in this repo or in the game build.** The AI is only
-  called for conversation, asynchronously — never inside the frame loop. Since 2026-10-06 (DESIGN.md
-  §9 "Conversation") it only *reads* what the player types or says into a deed; people answer with
-  written, recorded lines (ElevenLabs, voiced by a script), and the game works fully without it.
+  called for conversation, asynchronously — never inside the frame loop. It only *reads* what the player
+  types or says into a deed (DESIGN.md §9); people answer with recorded lines, and the game works without it.
 - **Asset pipeline: Blender, run headless by script** (`blender -b --python …`) in the cloud workspace.
   Most props and buildings are built in code (see DESIGN.md §4 and `src/structures/`); Blender is for
   what code does poorly. Scripts live in the repo (`tools/blender/`) so every step is repeatable: bodies
-  and faces, fitting garments to body types, splitting bodies at joints with finished stumps, rigging
-  and retargeting mocap, cleaning up any AI-generated models (decimate, fix normals/UVs/scale), and
-  exporting glTF for Godot. Framing and timber numbers: Sean is not a framer (he's framed two
-  things); use published references (USDA Wood Handbook, period carpentry manuals), not him.
-  Blender MCP (driving a live Blender window) is optional later, once Sean has a PC that can run it,
-  for hands-on art-direction sessions.
-- **Motion capture:** Sean records on his iPhone (Move One / Rokoko Vision) following
-  `docs/MOCAP.md` (shot list, recording rules, naming). Raw FBX goes in `assets/mocap/raw/`; a headless
-  Blender script retargets, cleans (foot sliding, jitter, loops) and exports glTF to `assets/animations/`.
-  Recoil and deaths are never recorded: recoil is procedural, deaths are ragdoll.
+  and faces, garment fitting, body splitting, rigging and mocap retargeting, cleaning AI-generated
+  models, glTF export. Framing and timber numbers come from published references (USDA Wood Handbook,
+  period carpentry manuals), not Sean.
+- **Motion capture:** Sean records on his iPhone following `docs/MOCAP.md`; raw FBX in `assets/mocap/raw/`,
+  a headless Blender script retargets and cleans it into `assets/animations/`. Recoil and deaths are
+  never recorded: recoil is procedural, deaths are ragdoll.
 - **External asset APIs** (Meshy for 3D, image models, voice services) are called with keys stored as
   environment secrets — never in the repo.
 - **Saving:** only when the player sleeps in a bed. Save files store the difference from the authored
@@ -193,12 +186,11 @@ the valley's numbers are `docs/reviews/2026-11-valley-bench.md` (after the peopl
 
 ## Build plan
 
-**The plan is `docs/ROADMAP.md`: phases, steps, gates and the ▶ Now marker. Work only on your
-lane's current step there.** Done before it (history in `docs/status/`): M0 skeleton, M1 the
-revolver, M2 bodies and its follow-ups, M3 structures, fire and dynamite, M4 steps 1–4 (senses,
-deeds and the ladder, a day in town, the gang together). M4's steps 5–9 and M5 are in the
-roadmap's Phases 3 and 5; rope, the town build-out beyond the block, and M6+ wait until after the
-demo. The first slice's definition (DESIGN.md §12) is the roadmap's Gate D.
+**The plan is `docs/ROADMAP.md`: phases, steps, gates and the ▶ Now marker. Work only on your lane's current
+step there.** Now (Sean, 2026-11-26): the vertical slice of the opening in the valley (the list is #953), **with no
+fixed date: it is done when its list is done**. The three missions and **free roam** (one evening in town worth
+playing with no mission running) come first; the cloth solver and the dancer's act go last. Earlier work (M0-M4's
+first steps, the labs, the realistic look) is history in `docs/status/`. The slice's definition is Gate D (DESIGN.md §12).
 
 ## Working lean
 
@@ -220,9 +212,9 @@ paid on every turn of every session.
 - **One task per session.** Start a fresh session (or `/clear`) for each piece of work; hand off
   through the status file and your lane's file, not through a long-running session.
 - **Stop at the end of your step** (Sean, 2026-10-22: long sessions burn the usage). A step ends
-  when its merge is green, or when it can't go on without Sean (a `waiting on Sean` issue is
-  open). Then, and never later: write the status entry and your lane file's lines, and do no
-  more work. **If the work goes on in a new session, hand it over** (Sean, 2026-11-02): end your
+  when its PR has auto-merge set with the status entry and lane lines in it and the handover posted (no
+  waiting on CI or main's build: the alarm catches a red; Sean, 2026-12-01), or when it can't go on
+  without Sean (a `waiting on Sean` issue is open). Then do no more work. **If the work goes on in a new session, hand it over** (Sean, 2026-11-02): end your
   last message with **"Step done: <what>."**, one plain sentence for Sean saying what the next
   session will do and why (so he knows what he's starting), and then a **handover prompt** in one fenced block (its first line `#N: <short title>`, the issue it works, so the session's name in Sean's list starts with the number (Sean, 2026-11-13); its second line the model line below)
   that Sean pastes, unedited, into a fresh session. It stands alone (the fresh session has seen
@@ -257,7 +249,7 @@ paid on every turn of every session.
 - **Two judge rounds, then Sean** (Sean, 2026-11-11): at most two blind judge or critic rounds on one
   thing in a session; then merge what passed or open a `waiting on Sean` issue with the pick.
 - **Read on demand:** DESIGN.md's index then only the sections the task touches; the
-  `docs/LAYOUT.md` section for the system you're in; never a whole status file, the judge's
+  `docs/layout/` file for the system you're in; never a whole status file, the judge's
   `history.md`, `docs/BUILD_NOTES.md` or a brief's history unless asked. Grep for the heading,
   read the range.
 - **Status, at the end of a session:** ONE short entry (a few lines: what merged, the build
@@ -265,7 +257,7 @@ paid on every turn of every session.
   newest passes ~80 KB, named by its period), and replace your own lines in your lane's file
   (`docs/lanes/`; don't append; don't touch other lanes' files; keep it under ~10 KB). Detailed
   write-ups go in the PR description, a brief, or the status entry, never into CLAUDE.md or a lane file.
-- **Layout changes** go in the system's section of `docs/LAYOUT.md`, kept short; this file only
+- **Layout changes** go in the system's file in `docs/layout/` (index: `docs/LAYOUT.md`), kept short; this file only
   gets a new index line when a subsystem is new.
 - **Images are expensive:** downscale a render before viewing it (~800 px wide), view crops
   rather than full frames, compare a few images a session, not dozens; let the judge and the
@@ -280,10 +272,12 @@ paid on every turn of every session.
 
 ## Commands and layout
 
-Godot **4.7.2** (pinned in `.github/workflows/build.yml`; bump both together).
+Godot **4.7.2** (pinned in `.github/workflows/build.yml`; bump both together). **Without the native plugin** the valley, `perf_bench` and the bench tools stop with "native plugin not built: run tools/setup.sh" and exit 1 (`NativeGuard`; `--no-native` or the web build keeps the slow fallback).
+**The nightly** (Sean, 2026-11-28): the day's first gameplay session reads #924 (the nightly) and fixes or files what's red before its own step.
 
 
 ```sh
+tools/setup.sh                                                # a fresh container: Godot, the native plugin built, the import (run it first)
 godot --headless --import                                      # after adding class_name scripts
 godot --headless --fixed-fps 60 -s res://tests/run_tests.gd     # all tests (exit 1 on failure)
 godot --headless --fixed-fps 60 -s res://tests/run_tests.gd -- --only=player   # one file or method
@@ -299,7 +293,7 @@ python3 tools/visual_checks.py --from=DIR [--twin=DIR2] --probe=PDIR # blank, mi
 ```
 
 **The dev bridge** (`src/debug/dev_bridge.gd`, `tools/bridge.py`; the full command list is in
-`docs/LAYOUT.md` "The dev bridge"): drive the running game from a session or a script, debug builds
+`docs/layout/the-dev-bridge.md`): drive the running game from a session or a script, debug builds
 only (`-- --dev-bridge`, 127.0.0.1:8737, one command a line, one JSON line back).
 `python3 tools/bridge.py start [--size=960x540] [--headless] [--fps=N]` runs the game under xvfb;
 `stop` quits it; `run FILE` does both round a file of commands; `help` lists them. Example:
@@ -311,7 +305,7 @@ python3 tools/bridge.py "time 17.6" "goto street_east" "look saloon_porch" "scre
 python3 tools/bridge.py stop
 ```
 
-### Where things are (each a `##` section of `docs/LAYOUT.md`; read the one you need)
+### Where things are (each a file in `docs/layout/`, listed in `docs/LAYOUT.md`; `grep -l` the heading, read the one you need)
 
 - **The dev bridge** — every bridge command, facing and places.
 - **The playtest** — the fresh sub-agent that plays a build (`tools/playtest.md`).
@@ -362,12 +356,12 @@ python3 tools/bridge.py stop
 keeping it under ~10 KB: where things stand, what's open, the traps. No history in these files: that goes in
 `docs/status/` and the PR. The roadmap (`docs/ROADMAP.md`) decides what each lane does next.
 
-- `docs/lanes/art.md`: the real look, the material library and judges, buildings in mission order (the jail done, #811; next its stone as rubble, #860, then the general store).
-- `docs/lanes/gameplay.md`: the slice's missions (No Justice built to its four endings, #966), the townsfolk, the valley, weapons.
+- `docs/lanes/art.md`: the real look, the material library and judges, the buildings in mission order (doctor's, jail, store, saloon B, church, hotel, Railroad Saloon, line shack, undertaker's, Harlan's homestead; open: the land's second pass, the floors' haze, #964).
+- `docs/lanes/gameplay.md`: the missions (No Law, No Justice built to its four endings), free roam (cards, the bar, things overheard, the town drunk, saving by sleeping), the townsfolk, the valley, benches and CI.
 - `docs/lanes/characters.md`: the Studio and recipe, Harlan (#692, #693), faces and motion.
-- `docs/lanes/props.md`: the kit and factory (saloon B's S1 and S2 made, not placed; next S3, #892).
+- `docs/lanes/props.md`: the kit and factory (the line shack's L1, the undertaker's U1, the store's G1-G4, saloon B's S1-S3 and S5, the booze; next S5's steps 7-8, S4).
 - `docs/lanes/sound.md`: GameAudio, the fiddler (#799), voiced lines (#807).
 
-Latest status entries: `docs/status/2026-11-16_onward.md` (the end of the file). The full Current state as
+Latest status entries: `docs/status/2026-11-24_onward.md` (the end of the file; it holds the lanes' trimmed history of 2026-11-28). The full Current state as
 it stood until 2026-11-11: `docs/status/current-state-2026-11-11.md` (only to trace history).
 DESIGN.md's backlog (§11) and the prompt library (`docs/prompts/`) are frozen until Sean names one.

@@ -133,7 +133,7 @@ the saddle; it stands at the livery; the livery man complains of the oats. Payof
 **S14. The sheriff's rifle** · T1 → T2 · D. Plant: in its scabbard on that horse from day 1 (P); the
 widow gives it to him (D). Payoff: the rope shot. The dead sheriff's rifle saves Joe.
 
-**S15. "That's not the way this works, son."** · T1 · plant D, payoff P·bible. Plant: the dying sheriff,
+**S15. "That ain't how it's done, son."** (Sean's wording, 2026-11-18; was "That's not the way this works, son.") · T1 · plant D, payoff P·bible. Plant: the dying sheriff,
 when Harlan shakes his head at the badge. Payoff: the widow, when he tries to refuse the rifle: her
 husband's own words, and the first time she smiles. If he nodded on day 2 he never heard the line,
 so hers has to land without it.
@@ -286,8 +286,7 @@ line and an object (rule 3).
   the bedside, where every player passes. If Harlan left him, the freighter: "A sorrel, he kept
   saying. A sorrel, and 'friend'."
 - Again, night one: the sorrel at the saloon's rail as Harlan goes in, then the stranger's built
-  "Don't move, friend." A player who listened joins them himself; nobody tells him. His built "Easy,
-  friend. I ain't the one you want." is a lie with no word changed. Tonight he can do nothing about
+  "Don't move, friend." A player who listened joins them himself; nobody tells him. His gun lines, later, are cut (Sean, 2026-11-23, #1362). Tonight he can do nothing about
   it (No Law's point); he has no gun until the sheriff gives him his on day 2 (Sean, 2026-11-17), so there is nothing to go for him with.
 - Again: the sorrel at the Baron's buggy at the funeral, the foreman standing behind the Baron
   while he makes the widow his offer.
@@ -368,7 +367,7 @@ above the creek, I believe. I have admired it." (`funeral.baron_spring`). Payoff
 doctor's and bang on the door"; the doctor "says, more or less, that this man needs a grave, not a
 doctor"); the wordings P·bible. Three things, of three kinds (rule 3):
 - **The door.** The doctor is up with the sheriff and slow to come ("Who is it? I've a man dying in
-  here."). He opens, looks once: "This man wants burying, Harlan, not doctoring." Earl is laid in the
+  here."). He opens, looks once: "The man wants burying, not doctoring." (Sean's wording) Earl is laid in the
   front room under a sheet. Payoff, next morning, by the body: "He was dead when you knocked. I'd not
   have you think it was the door." Which is how Harlan knows the doctor has thought about it.
 - **The count.** The doctor counts what Harlan carries: "That's two you've carried to this door
@@ -392,6 +391,17 @@ although I'm sure people will be guessing it right away"); the plants and the pa
   the saloon), so the stranger is never tested then. The first time Harlan faces him armed is where it can start to show.
 - Pays off mid-game: the first time nobody stands behind him. The widow's lane, walked in at gunpoint
   (`CONTRADICTIONS.md` f6), is the likely place; the raid if not. And the Baron's contempt for a job half done.
+
+**S52. The scalps on Kett's saddle** · T2 · D that the raid is said and proven in play (Sean, 2026-11-30, #1059:
+"it needs to mention the scalping and murder and rape so that when Joe gets his revenge it's just"); the saddle and
+the lines P·bible (#1376). Two things, of two kinds (rule 3):
+- **Said:** at the camp, Joe gives the survivors' account (`camp.what`): five dead by relation, scalped, and his wife
+  raped by three of them and killed. Never shown: the camp scene shows no wounds.
+- **Seen:** in the cabin, Kett's saddle on a peg by the door, S. KETT cut in the cantle, the scalps tied to its
+  strings. Joe takes them down and counts them ("Four. Five. ... And hers.", `cabin.scalps`); Kett denies the rig
+  (`cabin.not_mine`). The name was yelled in the fight (K3), the red shirt is in the corner (S1): one man.
+- Pays off: the nod at the cabin is asked with the proof in Joe's shirt; Sean's early note that "the bandits are scalp
+  hunters" (2026-10-06) holds. Joe takes them to bury, so no evidence reaches the court and the release (S6) stands.
 
 ## Missing
 

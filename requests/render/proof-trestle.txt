@@ -1,0 +1,14 @@
+# #1411's proof: a 20-s trestle film on the GPU (trestle lab film 4's run: three bents blown as the
+# engine comes on at 40 km/h, the train goes over; from the floor). collapse.gd saves a frame every
+# 2 ticks (30 a second) from 1.5 s before the train leaves the rails, 20 s on.
+@start --size=1280x720 --fps=60
+trestle_lab
+train_caption Three bents blown as the engine comes on at 40 km/h.
+trestle_cam floor
+trestle_collapse how=stick posts=all sticks=4 bents=3 train=cross when=under lead=60 kmh=40 run_up=120 secs=20 shots=$OUT/frames
+@stop
+@encode $OUT/frames $OUT/trestle_floor.mp4 30
+@still $OUT/frames 0 $OUT/trestle_start.jpg
+@still $OUT/frames 90 $OUT/trestle_3s.jpg
+@still $OUT/frames 300 $OUT/trestle_10s.jpg
+@post 1411

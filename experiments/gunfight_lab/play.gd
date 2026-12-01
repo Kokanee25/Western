@@ -18,13 +18,20 @@ extends Node
 ## fight (fight.gd, style "human") watches it and writes it down: user://gunfight_runs/, one JSON
 ## a run and a line in runs.csv. F3 shows each man's state and his last decision and why.
 ## main.gd adds this node when the lab's folder is there; it changes nothing until a key is pressed.
+##
+## In the valley (C1, #1349) the same keys play saloon B at night, the room's evening round you:
+##   Y  the next run: just in at the corner door or standing at No Law's card table, D or D+, in the
+##      order of SALOON_B_RUNS (four a seed, then the next seed).
+##   X  this run again.   Z  this run with the other variant (D and D+), shown.
 ## The run state lives on Engine (STATE), so it outlives the reload.
 
 const Fight := preload("res://experiments/gunfight_lab/fight.gd")
 ## The setups (scenarios.json), in the order Y plays them, and what the HUD calls them.
 const SETUPS := ["spec_hall", "spec_stair", "spec_gallery", "spec_back", "spec_front"]
 const SETUP_NAMES := {"spec_hall": "the hall", "spec_stair": "the stair", "spec_gallery": "the galleries",
-	"spec_back": "the back of the hall", "spec_front": "out front"}
+	"spec_back": "the back of the hall", "spec_front": "out front", "saloon_b": "saloon B at night"}
+## Saloon B's runs in the valley, in the order Y plays them on each seed: [where you start, variant].
+const SALOON_B_RUNS := [["door", "D"], ["table", "D+"], ["door", "D+"], ["table", "D"]]
 const VARIANTS := ["A", "B", "C", "D", "D+"]
 ## "D+": variant D with these of OutlawBrain's fixes on trial (Sean's build to play, 2026-10-24).
 const TRIAL := ["pain_fight", "floor_fight", "odds", "flinch"]
@@ -55,7 +62,7 @@ static func _state() -> Dictionary:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var main := get_parent()
-	street = main.find_child("TestStreet", true, false)
+	street = World.root(main)
 	player = main.find_child("Player", true, false) as Player
 	var layer := CanvasLayer.new()
 	layer.layer = 120  # over F3's readout
@@ -98,6 +105,9 @@ func _input(event: InputEvent) -> void:
 	var st := _state()
 	var last: Dictionary = st.last
 	var game := "D+"
+	if street is ValleyWorld:
+		_valley_keys(event, st, last)
+		return
 	if event.is_action_pressed(&"gunfight_next"):
 		var i := int(st.next)
 		_queue({"setup": SETUPS[i % SETUPS.size()], "variant": game, "seed": 1 + i / SETUPS.size(), "run": i + 1,
@@ -108,6 +118,21 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"gunfight_free"):
 		var v: String = VARIANTS[(VARIANTS.find(String(last.get("variant", game))) + 1) % VARIANTS.size()] if not last.is_empty() else "A"
 		_queue({"setup": String(last.get("setup", SETUPS[0])), "variant": v, "seed": int(last.get("seed", 1)), "run": int(last.get("run", 0))})
+
+
+## The keys in the valley: saloon B's runs (SALOON_B_RUNS), D against D+.
+func _valley_keys(event: InputEvent, st: Dictionary, last: Dictionary) -> void:
+	if event.is_action_pressed(&"gunfight_next"):
+		var i := int(st.next)
+		var r: Array = SALOON_B_RUNS[i % SALOON_B_RUNS.size()]
+		_queue({"setup": "saloon_b", "at": r[0], "variant": r[1], "seed": 1 + i / SALOON_B_RUNS.size(), "run": i + 1})
+		st.next = i + 1
+	elif event.is_action_pressed(&"gunfight_again") and not last.is_empty():
+		_queue(last)
+	elif event.is_action_pressed(&"gunfight_free"):
+		var run := last.duplicate() if not last.is_empty() else {"setup": "saloon_b", "at": "door", "variant": "D+", "seed": 1, "run": 0}
+		run.variant = "D" if String(run.get("variant", "D")) == "D+" else "D+"
+		_queue(run)
 
 
 ## Start a run from a fresh town: the scene reloads and the new GunfightPlay picks it up.
@@ -121,7 +146,7 @@ func _queue(run: Dictionary) -> void:
 func _start() -> void:
 	await get_tree().physics_frame
 	await seconds(0.5)  # the town settles (people placed, lamps made) before the men come in
-	var opts := {"scenario": String(_run.get("setup", SETUPS[0])), "hour": "golden", "weapon": "revolver", "style": "human", "bodies": "game",
+	var opts := {"scenario": String(_run.get("setup", SETUPS[0])), "hour": "night" if street is ValleyWorld else "golden", "at": String(_run.get("at", "")), "weapon": "revolver", "style": "human", "bodies": "game",
 		"variant": "D" if _run.variant == "D+" else _run.variant, "seed": int(_run.seed), "max": 300.0, "count": COUNT, "draw_turns": "false",
 		"fixes": "all+" + "+".join(TRIAL) if _run.variant == "D+" else "all", "joe": "1" if _run.get("joe", false) else ""}
 	_fight = Fight.new(self, opts)
@@ -140,7 +165,8 @@ func _update_hud() -> void:
 	if not _panel.visible:
 		return
 	var setup := String(_run.get("setup", SETUPS[0]))
-	var head := "THREE GUNMEN   %s   run %d   variant %s   seed %d%s" % [SETUP_NAMES.get(setup, setup), int(_run.run), _run.variant, int(_run.seed),
+	var where: String = {"door": ", in at the door", "table": ", at the card table"}.get(String(_run.get("at", "")), "")
+	var head := "THREE GUNMEN   %s%s   run %d   variant %s   seed %d%s" % [SETUP_NAMES.get(setup, setup), where, int(_run.run), _run.variant, int(_run.seed),
 			"   JOE WITH YOU" if _run.get("joe", false) else ""]
 	var line := ""
 	if _over != "":
@@ -152,7 +178,9 @@ func _update_hud() -> void:
 			line = "Shoot first, or wait: they go for theirs in %.0f s" % ceilf(_fight._count)
 		else:
 			line = "%.0f s" % _fight.t
-	_hud.text = head + "\n" + line + "\nY next setup (Shift+Y with Joe)   X this run again   Z this one with the next variant   F3 what they're thinking"
+	var keys := "Y next run   X this run again   Z this one with the other variant (D, D+)   F3 what they're thinking" if street is ValleyWorld \
+			else "Y next setup (Shift+Y with Joe)   X this run again   Z this one with the next variant   F3 what they're thinking"
+	_hud.text = head + "\n" + line + "\n" + keys
 
 
 ## The run's record to user://gunfight_runs/, a line in runs.csv, and what happened on screen.
@@ -161,7 +189,8 @@ func _save(rec: Dictionary) -> void:
 	rec["saved_at"] = Time.get_datetime_string_from_system()
 	DirAccess.make_dir_recursive_absolute(OUT)
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-")
-	var path := "%s/%s_run%d_%s_%s_s%d.json" % [OUT, stamp, int(_run.run), String(_run.get("setup", "")), _run.variant, int(_run.seed)]
+	var path := "%s/%s_run%d_%s%s_%s_s%d.json" % [OUT, stamp, int(_run.run), String(_run.get("setup", "")),
+			("_" + String(_run.at)) if String(_run.get("at", "")) != "" else "", _run.variant, int(_run.seed)]
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(rec, " "))

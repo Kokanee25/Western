@@ -88,6 +88,8 @@ var _every := 0.0
 
 
 func _initialize() -> void:
+	if not NativeGuard.require(self):  # the plain stop (#1328)
+		return
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--minutes="):
 			_minutes = float(a.substr(10))
@@ -342,6 +344,7 @@ func _close_window() -> void:
 		"people": root.get_tree().get_nodes_in_group(&"people").size(), "rss_mb": snappedf(_rss_mb(), 1.0)}
 	w.merge(_census())
 	w["unheld"] = w.orphans - w.held
+	w["unrubbled"] = w.nodes - w.rubble_nodes
 	_windows.append(w)
 	_frame_ms = PackedFloat32Array()
 	print("soak %s: frame %.2f ms (p99 %.1f), %.0f MB (resident %.0f), %d nodes, %d orphans (%d held), %d people, %d rubble (%d empty), %d members at rest, rubble rest %s, mesh cache %d" % [
@@ -358,7 +361,9 @@ func _census() -> Dictionary:
 			at_rest += 1
 	var rubble := root.get_tree().get_nodes_in_group(&"rubble")
 	var empty := 0
+	var rubble_nodes := 0
 	for rb: Node in rubble:
+		rubble_nodes += 1 + rb.find_children("*", "", true, false).size()
 		if rb.get_child_count() == 0 and (rb as CollisionObject3D).get_shape_owners().is_empty():
 			empty += 1
 	var rest = _street.get_node_or_null(^"RubbleRest")
@@ -376,7 +381,7 @@ func _census() -> Dictionary:
 	if _windows.size() == 1:
 		_kinds_first = kinds
 	_kinds_last = kinds
-	return {"at_rest": at_rest, "held": at_rest * 2 + rest_held, "rubble": rubble.size(), "rubble_empty": empty,
+	return {"at_rest": at_rest, "held": at_rest * 2 + rest_held, "rubble": rubble.size(), "rubble_nodes": rubble_nodes, "rubble_empty": empty,
 			"rubble_rest": rr, "mesh_cache": load("res://src/structures/member_mesh.gd").cached()}
 
 
@@ -406,6 +411,20 @@ static func orphans_problem(windows: Array) -> String:
 	return ""
 
 
+## The node rule: the nodes less the rubble's (each blast leaves its debris lying, by design, and
+## the rubble has its own rule: none of it empty), still climbing and 30% past the first full
+## window's. The nightly of Nov 29 failed on a stick at 230:00 whose rubble was still landing when
+## the run ended. "" when all's well. (tests/test_soak_rules.gd)
+static func nodes_problem(windows: Array) -> String:
+	if windows.size() < 3:
+		return ""
+	var first: Dictionary = windows[1]
+	var last: Dictionary = windows[-1]
+	if climbing(windows, "unrubbled") and int(last.unrubbled) > int(first.unrubbled) * 1.3:
+		return "still climbing: %d at the end, %d at the start (less the rubble's %d)" % [last.unrubbled, first.unrubbled, last.rubble_nodes]
+	return ""
+
+
 func _finish() -> void:
 	OS.remove_logger(_catcher)
 	if not _catcher.counts.is_empty():
@@ -418,8 +437,9 @@ func _finish() -> void:
 			_problem("frame time", "creeping: %.2f ms a frame at the end, %.2f at the start" % [last.frame_ms, first.frame_ms])
 		if float(last.memory_mb) > float(first.memory_mb) * MEMORY_GROWTH and _climbing("memory_mb"):
 			_problem("memory", "still climbing: %.0f MB at the end, %.0f at the start" % [last.memory_mb, first.memory_mb])
-		if _climbing("nodes") and int(last.nodes) > int(first.nodes) * 1.3:
-			_problem("nodes", "still climbing: %d at the end, %d at the start" % [last.nodes, first.nodes])
+		var nodes := nodes_problem(_windows)
+		if nodes != "":
+			_problem("nodes", nodes)
 		# Held on purpose (members at rest, rubble in its cell) isn't lost; what's left climbing is.
 		var orphans := orphans_problem(_windows)
 		if orphans != "":

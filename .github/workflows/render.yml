@@ -1,0 +1,166 @@
+name: GPU render
+
+# Real-GPU shots, films and frame numbers for sessions (#1411; tools/gpu_render.py writes the
+# request, docs/layout: "CI"). A request is tools/lab_film.py's format (bridge commands, @start,
+# @encode, @still, @godot, @shots, @golden) in requests/render/<name>.txt, pushed to a claude/
+# branch; or by hand (Actions -> GPU render -> Run workflow, a request's path).
+#
+# This runner builds the game (native plugin, import) and packs it; tools/gpu/runpod_job.py makes
+# a Runpod GPU pod for the job alone, copies the game over SSH (a key made for the job; the pod
+# holds no secrets), runs tools/gpu/pod_job.sh there, copies the results back, terminates the pod
+# and checks it's gone. Results: requests/render/out/<name>/ committed back to the branch (JPEGs
+# 960 wide, the films, replies.jsonl with each command's seconds, job.json with the pod's minutes
+# and cost), the full PNGs as the run's artifact, and a comment on the issue or PR the request
+# names (`@post N`). It refuses to start a pod once the month's pods have cost $9 (Sean: ask
+# before $10).
+#
+# Locked down: it runs only for pushes to this repository's claude/ branches and by hand (both
+# need write access); never for pull requests, so a fork can't reach RUNPOD_API_KEY. The push it
+# makes builds nothing (GITHUB_TOKEN pushes start no workflows).
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["requests/render/*.txt"]
+  workflow_dispatch:
+    inputs:
+      request:
+        description: "A request's path (requests/render/<name>.txt)"
+        required: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+concurrency:
+  group: gpu-render-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Which requests
+        id: req
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            reqs="${{ github.event.inputs.request }}"
+          else
+            reqs=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'requests/render/*.txt' | tr '\n' ' ')
+          fi
+          echo "requests=$reqs" >> "$GITHUB_OUTPUT"
+          # A request that's only "@probe" needs no game: the pod's GPU and Vulkan, no build.
+          game=0
+          for r in $reqs; do grep -qvE '^\s*(#|@probe|@post|$)' "$r" && game=1; done
+          echo "game=$game" >> "$GITHUB_OUTPUT"
+          echo "requests: $reqs (game: $game)"
+
+      - name: Cache Godot
+        if: steps.req.outputs.game == '1'
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Download Godot
+        if: steps.req.outputs.game == '1' && steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSLO "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          rm ./*.zip
+
+      - name: Build the native plugin (Linux)
+        if: steps.req.outputs.game == '1'
+        uses: ./.github/actions/native-build
+        with:
+          target: x86_64-unknown-linux-gnu
+          tests: "false"
+
+      - name: Import and pack the game
+        if: steps.req.outputs.game == '1'
+        run: |
+          ~/godot/godot --headless --import > build_import.log 2>&1 || true
+          mkdir -p _godot build && cp ~/godot/godot _godot/godot
+          # The game and its import; not git, the docs (but the goldens), films or the plugin's Rust build.
+          tar -cf build/bundle.tar --exclude=./.git --exclude=./build --exclude=./requests --exclude=./docs \
+            --exclude=./addons/saltcreek_native/target --exclude='*.mp4' --exclude='*.webm' \
+            --exclude='./experiments/*/results' .
+          tar -rf build/bundle.tar ./docs/screenshots/golden
+          zstd -1 -T0 -q --rm build/bundle.tar -o build/bundle.tar.zst
+          ls -la build/bundle.tar.zst
+
+      - name: Pictures' tools
+        run: pip install -q pillow
+
+      - name: Render on a GPU pod
+        id: gpu
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          status=0
+          for req in ${{ steps.req.outputs.requests }}; do
+            [ -f "$req" ] || continue
+            name=$(basename "$req" .txt)
+            echo "::group::$req"
+            bundle=""; mins=20
+            if [ -f build/bundle.tar.zst ]; then bundle="--bundle=build/bundle.tar.zst"; mins=60; fi
+            python3 tools/gpu/runpod_job.py run $bundle --request="$req" --out="build/gpu/$name" \
+              --name="$name-${{ github.run_number }}" --max-minutes=$mins || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Make sure no pod is left
+        if: always()
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          for f in build/gpu/*/pod_id; do
+            [ -f "$f" ] && python3 tools/gpu/runpod_job.py terminate --pod="$(cat "$f")"
+          done
+          python3 tools/gpu/runpod_job.py spend || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpu-render
+          path: build/gpu
+          retention-days: 14
+
+      - name: Commit the results back and post them
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for d in build/gpu/*/; do
+            [ -d "$d" ] || continue
+            name=$(basename "$d")
+            python3 tools/gpu_render.py collect "$d" "requests/render/out/$name"
+          done
+          git add requests/render/out 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -q -m "GPU render: the results (run ${{ github.run_number }})"
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" || true
+            git push -q || true
+          fi
+          sha=$(git rev-parse HEAD)
+          for d in build/gpu/*/; do
+            [ -d "$d" ] || continue
+            name=$(basename "$d")
+            python3 tools/gpu_render.py post "requests/render/out/$name" --request="requests/render/$name.txt" \
+              --sha="$sha" --run-url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+              --branch="${GITHUB_REF_NAME}" >> "$GITHUB_STEP_SUMMARY" || true
+          done

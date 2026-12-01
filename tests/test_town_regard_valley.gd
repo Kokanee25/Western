@@ -56,7 +56,8 @@ func _two_men() -> Array[HumanBody]:
 	var out: Array[HumanBody] = []
 	for id: StringName in f.people:
 		var man := f.folk_man(id)
-		if man != null and not f._person(id).has("act") and f._person(id).has("day") and f.state.get(id) == &"in":
+		if man != null and not f._person(id).has("act") and f._person(id).has("day") and f.state.get(id) == &"in" \
+				and not f.spot_of(f._person(id)).has("hall"):  # out of doors (#1213: the barkeep's inside by day)
 			out.append(man)
 		if out.size() == 2:
 			break
@@ -88,10 +89,13 @@ func test_a_shot_and_a_shove_move_the_men_who_saw_them() -> void:
 	var a := men[0]
 	var w := men[1]
 	var p := _player()
-	var here := a.global_position + Vector3(0.0, 0.0, 4.0)
+	# The street's middle by the crossroads, clear of its dressing (#1304: where a man happened to be, a
+	# wagon or a tied horse could stand between them).
+	var here := Vector3(4.0, 0.0, 1.0)
 	here.y = f.ground(here.x, here.z)
-	_put(here, a.global_position)
-	var ab := _stand(a, a.global_position, here)
+	var at_a := here - Vector3(0.0, 0.0, 4.0)
+	_put(here, at_a)
+	var ab := _stand(a, at_a, here)
 	var wb := _stand(w, here + Vector3(6.0, 0.0, 0.0), here)
 	var seen := await wait_until(func() -> bool: return ab.senses.sees(p) and wb.senses.sees(p), 60 * 4)
 	check(seen, "both see Harlan")
@@ -141,7 +145,8 @@ func test_a_won_pot_earns_the_table_s_respect() -> void:
 	var sees := await wait_until(func() -> bool:
 		return seen_by.any(func(m: HumanBody) -> bool: return (m.get_node(^"Brain") as CivilianBrain).senses.sees(p)), 60 * 4)
 	check(sees, "a man at the table sees Harlan")
-	f.cards.hand_done.emit(CardGame.YOU, 30, "two pair")
+	# (#1279: the table's deeds come from CardGame.you_did; no men listed, so only those who see it keep it)
+	f.cards.you_did.emit(&"won_pot", {"men": [], "pot": 30, "shown": true})
 	await physics_frames(2)
 	var moved := 0
 	for man: HumanBody in seen_by:

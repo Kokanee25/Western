@@ -36,6 +36,7 @@ func _new_valley() -> void:
 
 
 func after_each() -> void:
+	ValleyFolk.murder_auto = true
 	if Events.spoke.is_connected(_on_spoke):
 		Events.spoke.disconnect(_on_spoke)
 
@@ -107,7 +108,7 @@ func test_the_murder_with_you_sat_at_the_table() -> void:
 	var sat := await wait_until(func() -> bool: return m._str_state == &"sat", 60 * 30)
 	check(sat and _chair("n").seated == m.stranger, "the stranger sits in the free (north) chair (%s)" % m.result())
 	check(m.events.any(func(e: Array) -> bool: return String(e[1]).begins_with("the stranger sits")) and m.state == &"stranger", "sat before Cody comes in (%s)" % [m.events])
-	check_eq(_lines_of("stranger"), ["Evening. Mind if I sit in a while?"], "his first line first")
+	check_eq(_lines_of("stranger"), ["Evening. Harlan, isn't it? Sit with me a while, if you've no objection."], "his first line first")
 	var stopped := await wait_until(func() -> bool: return m.state not in [&"stranger", &"come"], 60 * 40)
 	check(stopped, "Cody comes up to Earl (%s)" % m.result())
 	check(f.cards.state == &"stopped" and f.cards.stop_reason == &"cody" and f.cards.holds.has(&"cody"), "the game stopped and held (%s)" % f.cards.state)
@@ -130,12 +131,25 @@ func test_the_murder_with_you_sat_at_the_table() -> void:
 			warn_i = i
 	check(shout_i >= 0 and warn_i > shout_i, "the stranger's warning after the shout (%d, %d)" % [shout_i, warn_i])
 	check(m.you_held and p.seat.held(), "you're held in your seat")
-	check_eq(p.seat.use(), &"held", "E doesn't stand you")
+	check(p.seat.breakers.has(&"cody"), "E would get you up against his word (#1284: no beat holds you against a verb)")
 	check(_lines_of("stranger").any(func(l: String) -> bool: return l.begins_with("Don't move")), "the stranger tells you not to move (%s)" % [_lines_of("stranger")])
 	var shot := await wait_until(func() -> bool: return m.shots > 0, 60 * 20)
 	check(shot, "Cody shoots (%s)" % m.result())
 	var r := m.result()
 	check(r.chair_loose and r.earl_fell, "Earl's chair kicked out from under him (%s)" % r)
+	# #1248 (the blind playtest, 2026-11-25): the card table went over with Earl's chair, and in saloon B
+	# it lay on the way out. The table stands, and the other chairs (the stranger's, yours) with it.
+	var table := f.props.table as KitProp
+	check(table != null and not table.loose, "the card table still standing after the kick (%s)" % (table.global_position if table else Vector3.INF))
+	if table != null:
+		var feet := 0
+		for i in 4:
+			if table._has_footing(table.get_member(StringName("%s/foot%d" % [table.structure_id, i]))):
+				feet += 1
+		check_eq(feet, 4, "on its four feet")
+		check(int(f.cards.report().cards_on_table) > 0, "the cards still on it (%s)" % f.cards.report())
+	# His fall off the chair bruised him, no more (#1248: logged as four "hits" before the shot).
+	check(earl.physiology.injuries() <= 1, "no injury but Cody's ball (%d wounds, %d bruises)" % [earl.physiology.wounds, earl.physiology.bruises])
 	# Down and bleeding, not shot dead (Sean, 2026-11-17, #1057): the ball through his collarbone,
 	# what it does the body's.
 	await physics_frames(20)
@@ -147,15 +161,29 @@ func test_the_murder_with_you_sat_at_the_table() -> void:
 	r = m.result()
 	check(over and r.end == "done", "it plays out (%s)" % r)
 	check(_lines_of("cody").any(func(l: String) -> bool: return "no law" in l), "no law to save him (%s)" % [_lines_of("cody")])
+	var evs: Array = m.events.map(func(e: Array) -> String: return String(e[1]))
+	var gloat_i := evs.find("Cody: no law")
+	var shot_i := -1
+	for i in evs.size():
+		if evs[i].begins_with("Cody shoots Earl") and shot_i < 0:
+			shot_i = i
+	check(gloat_i >= 0 and shot_i > gloat_i, "his word over Earl before the shot (#1362: %s)" % [evs])
+	# No sheriff.care in this valley (the road not played): the drink and his word on the sheriff,
+	# not what he's heard of you.
+	var sl := _lines_of("stranger")
+	check(sl.has("What'll you take? ... No, put your money up. I asked you.") and sl.has("I only met him the once. He seemed a good man. He didn't deserve that."), "the stranger's drink and his word on the sheriff, before Cody (%s)" % [sl])
+	check(not sl.any(func(l: String) -> bool: return "the sheriff in" in l or "East Road" in l), "nothing of you and the sheriff (%s)" % [sl])
 	check(_lines_of("barkeep").has("Jesus, Cody, my chair!"), "the barman's first words")
 	check(m.events.any(func(e: Array) -> bool: return e[1] == "the barkeep by Earl"), "the barkeep comes round to Earl (%s)" % [m.events.slice(-6)])
 	check_eq(int(f.cards.report().cards_on_table), 0, "and gathers the cards")
-	# A gun on the stranger as he goes: he has his word.
+	# A gun on the stranger as he goes: he looks at you and says nothing (his gun lines cut, #1362),
+	# and he goes without a word (`after.word` cut).
+	check(not _lines_of("stranger").any(func(l: String) -> bool: return "Remember that" in l), "no leaving word (%s)" % [_lines_of("stranger")])
 	if m.stranger != null and is_instance_valid(m.stranger):
 		var n := _lines_of("stranger").size()
 		Events.deed.emit(p, &"aim_at", m.stranger, p.global_position)
 		await physics_frames(2)
-		check(_lines_of("stranger").size() == n + 1, "the stranger answers a gun on him (%s)" % [_lines_of("stranger")])
+		check(_lines_of("stranger").size() == n, "the stranger says nothing to a gun on him (%s)" % [_lines_of("stranger")])
 	# The room quiet from the shot to the barman's line: nobody else says a word.
 	var shot_t := -1.0
 	for e: Array in m.events:
@@ -169,13 +197,28 @@ func test_the_murder_with_you_sat_at_the_table() -> void:
 	var talk := said.filter(func(s: Array) -> bool: return float(s[3]) > shot_t and float(s[3]) < chair_t and s[1] != "cody")
 	check(talk.is_empty(), "the room quiet till the barman (%s)" % [talk])
 	check(_lines_of("barkeep").size() <= 1 or _lines_of("barkeep")[0] == "Jesus, Cody, my chair!", "the barman's first words are those (%s)" % [_lines_of("barkeep")])
+	# Sat still through it (#1284; #1060's playtest: never mentioned again): the room keeps it, and it's news.
+	check(_night_news(&"sat_still") > 0, "sitting still through it is news (%s)" % [m.did])
+	check(not _regard_kept(&"sat_still").is_empty(), "and the room's regard keeps it")
 	# After: let go, Earl stays, the men leave, the facts.
 	check(not p.seat.held(), "let go")
 	check(f.folk_man(&"earl") == earl and earl.is_inside_tree(), "Earl's body stays")
 	# Down and breathing when it's over (#1057): the carry's, and he dies by his own clock.
 	check(String(f.state[&"earl"]) == "dead" or earl.physiology.alive, "Earl breathing, or dead to the folk (%s)" % f.state[&"earl"])
 	var gone := await wait_until(func() -> bool: return not f.people.has(&"cody") and not f.people.has(&"stranger"), 60 * 90)
-	check(gone, "Cody and the stranger walk off down the street and are gone (%s)" % [m.result().events.slice(-3)])
+	var touching := []
+	if not gone and m.stranger != null and is_instance_valid(m.stranger):
+		var q := PhysicsShapeQueryParameters3D.new()
+		var cap := CapsuleShape3D.new()
+		cap.radius = 0.3
+		cap.height = 1.6
+		q.shape = cap
+		q.transform = Transform3D(Basis(), m.stranger.global_position + Vector3.UP * 0.9)
+		q.collision_mask = Layers.WORLD
+		for hit: Dictionary in valley.get_world_3d().direct_space_state.intersect_shape(q, 12):
+			touching.append(str((hit.collider as Node).get_path()).get_slice("/Valley/", 1))
+	check(gone, "Cody and the stranger walk off down the street and are gone (%s; the stranger %s at %s by %s, his way left %s)" % [m.result().events.slice(-3), m._str_state,
+			m.stranger.global_position if m.stranger != null and is_instance_valid(m.stranger) else "gone", touching, m._str_route])
 	check(String(f.state[&"drifter"]) in ["going", "out"] and f.kept_out.has(&"drifter"), "the drifter leaves (%s)" % f.state[&"drifter"])
 	check_eq(StoryState.get_fact("nolaw.murder"), "done", "nolaw.murder")
 	check_eq(StoryState.get_fact("nolaw.seen_from"), "table", "seen from the table")
@@ -286,7 +329,8 @@ func test_a_gun_drawn_by_the_table_is_noticed() -> void:
 	var p := _player()
 	# Stood by the table, between the bar and it, a while, so they've seen you.
 	p.global_position = f.cards.centre() + Vector3(-1.8, 0.0, 0.0)
-	p.global_position.y = f.ground(p.global_position.x, p.global_position.z) + 0.1
+	# On the bar room's floor (#1304: the street's ground under it put you in the floor, pushed out up or down by luck).
+	p.global_position.y = f.floor_under(p.global_position.x, p.global_position.z, f.cards.centre().y) + 0.1
 	await physics_frames(60 * 2)
 	said.clear()
 	Events.deed.emit(p, &"draw", null, p.global_position)
@@ -474,3 +518,181 @@ func test_the_mission_flag_sets_up_the_night_and_the_clock_brings_the_murder() -
 		var shot := await wait_until(func() -> bool: return m.done or m.shots > 0, 60 * 120)
 		check(shot and m.shots > 0, "it plays to Cody's shot (%s)" % m.result())
 		check_eq(String(m.broken_by), "", "nothing broke the hold")
+
+
+## What the stranger says at the table by how you cared for the sheriff (no_law.json scene table,
+## #1060): both ways for each.
+func test_the_strangers_table_talk_knows_the_road() -> void:
+	var m := NoLawMurder.new()
+	StoryState.set_fact("sheriff.care", "good")
+	check_eq(m.table_talk(), ["table_drink", "table_talk", "table_good_man"], "you brought him in: he's heard")
+	StoryState.set_fact("sheriff.care", "poor")
+	check(m.table_talk().has("table_talk"), "brought in, unpacked: he's heard")
+	StoryState.set_fact("sheriff.care", "left him")
+	check_eq(m.table_talk(), ["table_drink", "table_talk_left", "table_good_man"], "you left him: he tells you")
+	StoryState.clear("sheriff.")
+	check_eq(m.table_talk(), ["table_drink", "table_good_man"], "no road played: neither")
+	m.free()
+
+
+# --- #1284: the night's verbs, unarmed (Sean, 2026-11-30): warn Earl, go for Cody, a glass at him ----------
+
+## Sat in the south chair, the murder started.
+func _night() -> NoLawMurder:
+	ValleyFolk.murder_auto = false
+	await _at(21.0)
+	await _sit("s")
+	return _folk().start_murder() as NoLawMurder
+
+
+func _press(action: StringName, s := 0.05) -> void:
+	Input.action_press(action)
+	await physics_frames(maxi(2, int(60.0 * s)))
+	Input.action_release(action)
+	await physics_frames(2)
+
+
+## Your view turned onto `man`'s chest (sat, as far as the chair lets you).
+func _look_at_man(man: HumanBody) -> void:
+	var p := _player()
+	var to := man.global_position + Vector3.UP * 1.1 - p.camera.global_position
+	var yaw := rad_to_deg(angle_difference(p.rotation.y, atan2(-to.x, -to.z)))
+	var pitch := rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length()))
+	p.add_look(Vector2(-yaw, pitch - p.get_pitch_degrees()), false)
+
+
+## How many of the town hold No Law's night news of `verb` (TownNews.night).
+func _night_news(verb: StringName) -> int:
+	var news := _folk().news
+	var n := 0
+	for pid: Variant in news.versions:
+		for rid: Variant in news.versions[pid]:
+			if (news.versions[pid][rid] as Dictionary).get("night", &"") == verb:
+				n += 1
+	return n
+
+
+## Who keeps `kind` in their regard of you.
+func _regard_kept(kind: String) -> Array:
+	var r := _folk().regard
+	return r.deeds.keys().filter(func(pid: Variant) -> bool: return (r.deeds[pid] as Dictionary).has(kind))
+
+
+func test_a_warning_gets_earl_up_and_an_answer() -> void:
+	var m := await _night()
+	var p := _player()
+	var f := _folk()
+	var earl := f.folk_man(&"earl")
+	check(m.shout_words(p) == "", "nothing to shout before Cody's in")
+	var came := await wait_until(func() -> bool: return m.state == &"come" and m.victim != null \
+			and m.victim.global_position.distance_to(p.global_position) < 9.0, 60 * 120)
+	check(came, "Cody comes in (%s)" % m.result())
+	check_eq(m.shout_words(p), "Earl! Behind you!", "G's your warning")
+	await _press(&"shout")
+	check(m.did.has(&"warned_earl"), "warned (%s)" % [m.did])
+	check(_chair("w").seated != earl, "Earl's up out of his chair")
+	await physics_frames(100)
+	check(_lines_of("earl").has("Cody? Now hold on, Cody..."), "Earl turns to him (%s)" % [_lines_of("earl")])
+	check(_lines_of("cody").has("You keep out of this, mister."), "Cody's word at you (%s)" % [_lines_of("cody")])
+	var shot := await wait_until(func() -> bool: return m.shots > 0, 60 * 30)
+	check(shot, "and he shoots Earl all the same (%s)" % m.result())
+	check(m.strikes.is_empty() and not _chair("w").loose, "no kick: Earl was on his feet (%s)" % [m.strikes])
+	check(StoryState.get_fact("nolaw.warned_earl") == true, "nolaw.warned_earl")
+	check(_regard_kept("warned_earl").has(&"earl") and _regard_kept("warned_earl").size() >= 3, "Earl and the room keep it (%s)" % [_regard_kept("warned_earl")])
+	check(_night_news(&"warned_earl") >= 2, "it's news (%d)" % _night_news(&"warned_earl"))
+	var over := await wait_until(func() -> bool: return m.done, 60 * 60)
+	check(over and m.end_reason == &"done", "it plays out (%s)" % m.result())
+	check(_night_news(&"sat_still") == 0, "not 'sat still'")
+
+
+## Cody within your reach (`grab_m`; here wider than the south chair's 3.5 m to him): E is up and at him.
+func test_going_for_cody_from_your_chair() -> void:
+	var m := await _night()
+	var p := _player()
+	var up := await wait_until(func() -> bool: return m.state in [&"turn", &"kick", &"after_kick", &"draw", &"approach"], 60 * 120)
+	check(up, "Cody's at Earl (%s)" % m.result())
+	(m.data.answers as Dictionary)["grab_m"] = 5.0
+	_look_at_man(m.victim)
+	await physics_frames(1)
+	check(m.grab_target(p) == m.victim, "in your reach (%s m)" % m.victim.global_position.distance_to(p.global_position))
+	check_eq(p.seat.use(), &"grab", "E: up and at him")
+	await physics_frames(40)
+	check(not p.seat.seated(), "up out of your chair")
+	check(p.shove.last.get("what") == &"man", "your hands on him (%s)" % [p.shove.last])
+	check(m.did.has(&"grabbed_cody"), "the scene has it (%s)" % [m.did])
+	check(m.scene_hold.on, "and holds on: it's answered, not broken (%s)" % m.scene_hold.report())
+	await _answered_and_played_on(m)
+	check(_regard_kept("grabbed_cody").size() >= 3 and _regard_kept("shove").is_empty(), "the room keeps it as going for Cody, not a shove (%s; shove %s)" % [_regard_kept("grabbed_cody"), _regard_kept("shove")])
+	check(_night_news(&"grabbed_cody") >= 2, "it's news (%d)" % _night_news(&"grabbed_cody"))
+	check(_night_news(&"sat_still") == 0, "not 'sat still'")
+
+
+## Cody out of your reach (3.5 m off from the south chair by the shot): E gets you up (the stranger has his
+## word), you go to him, and your boot in him is answered the same.
+func test_up_out_of_your_chair_and_a_boot_in_cody() -> void:
+	var m := await _night()
+	var p := _player()
+	var up := await wait_until(func() -> bool: return m.state in [&"turn", &"kick", &"after_kick", &"draw", &"approach"], 60 * 120)
+	check(up, "Cody's at Earl (%s)" % m.result())
+	(m.data.answers as Dictionary)["grab_m"] = 1.0  # (he's 2.0 m off at the kick, in the data's 2.3: out of it here)
+	check(m.grab_target(p) == null, "not in your reach")
+	check_eq(p.seat.use(), &"broke_free", "E: you shake off his hand")
+	await physics_frames(3)
+	check(not p.seat.seated(), "up")
+	var to := p.global_position - m.victim.global_position
+	to.y = 0.0
+	p.global_position = m.victim.global_position + to.normalized() * 0.85
+	p.rotation.y = atan2(to.x, to.z)
+	_look_at_man(m.victim)
+	await physics_frames(1)
+	p.shove.wants = &"kick"
+	var kicked := await wait_until(func() -> bool: return m.did.has(&"grabbed_cody") or p.shove.last.get("what", &"") in [&"miss", &"cant", &"slip"], 60 * 3)
+	check(kicked and m.did.has(&"grabbed_cody"), "your boot in him (%s; %s)" % [p.shove.last, m.did])
+	await _answered_and_played_on(m)
+
+
+## After your hands on him: his word and the stranger's, Earl shot all the same, and Cody doesn't turn his
+## gun loose on you.
+func _answered_and_played_on(m: NoLawMurder) -> void:
+	var p := _player()
+	await physics_frames(60 * 3)
+	check(_lines_of("cody").has("Get your hands off me! Sit down, or you're next."), "Cody's word at you (%s)" % [_lines_of("cody")])
+	check(_lines_of("stranger").has("Sit down, friend. There's nothing you can do for him."), "the stranger's (%s)" % [_lines_of("stranger")])
+	var shot := await wait_until(func() -> bool: return m.shots > 0, 60 * 40)
+	check(shot, "and Cody goes back to Earl (%s)" % m.result())
+	var over := await wait_until(func() -> bool: return m.done, 60 * 60)
+	check(over and m.end_reason == &"done", "it plays out (%s)" % m.result())
+	check(p.wounds.physiology.alive and p.wounds.physiology.injuries() == 0, "Cody didn't turn his gun loose on you (%s)" % p.wounds.physiology.describe())
+	check(StoryState.get_fact("nolaw.went_for_cody") == true, "nolaw.went_for_cody")
+
+
+## The stranger's whiskey set before you (#1284: the bar's held that night), taken up from your chair and
+## thrown at Cody (E held): he answers it, the room keeps it, and he goes back to Earl.
+func test_a_glass_thrown_at_cody_is_answered() -> void:
+	var m := await _night()
+	var p := _player()
+	var set_down := await wait_until(func() -> bool: return m.drink != null, 60 * 60)
+	check(set_down and m.drink.get_meta(&"served_to") == p, "his whiskey set before you (%s)" % [m.events.slice(-4)])
+	if not set_down:
+		m.reset()
+		return
+	var to := m.drink.global_position + Vector3.UP * 0.04 - p.camera.global_position
+	p.add_look(Vector2(0.0, rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length())) - p.get_pitch_degrees()), false)
+	await physics_frames(2)
+	await _press(&"shove")
+	check(p.drink.holding() and p.seat.seated(), "E sat: taken up, still sat (%s; %s)" % [p.drink.report(), p.seat.report()])
+	var up := await wait_until(func() -> bool: return m.state in [&"turn", &"kick", &"after_kick", &"draw"], 60 * 120)
+	check(up, "Cody's at Earl (%s)" % m.result())
+	_look_at_man(m.victim)
+	await physics_frames(1)
+	await _press(&"shove", p.drink.throw_hold_s() + 0.15)
+	check(p.drink.last == &"thrown", "E held: thrown (%s)" % p.drink.report())
+	await physics_frames(30)
+	check_eq(int(m.did.get(&"threw_at_cody", 0)), 1, "one throw, one answer (%s)" % [m.did])
+	await physics_frames(120)
+	check(_lines_of("cody").has("Throw another and I'll put one in you."), "Cody's word at you (%s)" % [_lines_of("cody")])
+	check(_regard_kept("threw_at_cody").size() >= 3, "the room keeps it (%s)" % [_regard_kept("threw_at_cody")])
+	check(_night_news(&"threw_at_cody") >= 2, "it's news (%d)" % _night_news(&"threw_at_cody"))
+	var shot := await wait_until(func() -> bool: return m.shots > 0, 60 * 40)
+	check(shot, "and he goes back to Earl (%s)" % m.result())
+	m.reset()

@@ -61,6 +61,7 @@ static func clear_for_load(d: Dictionary) -> void:
 static func clear_statics() -> void:
 	clear_world()
 	StoryState.wipe()
+	Missions.again_on_load = &""  # (a new game retries nothing)
 
 
 ## A retry: the world's statics cleared, the story put back to the mission's checkpoint.

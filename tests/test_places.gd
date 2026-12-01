@@ -246,3 +246,22 @@ func test_a_spread_cover_search_finds_the_same_spot() -> void:
 	check(spread_steps > chunk_steps * 5, "spread over many more steps (%d against %d)" % [spread_steps, chunk_steps])
 	check(differ.is_empty(), "the same spots: %s" % str(differ))
 	street.queue_free()
+
+
+## Each place's ways back are kept between routes (#1374): a place added or linked after is in the
+## next route's search, as if nothing had been kept.
+func test_the_kept_ways_follow_a_new_place_or_link() -> void:
+	var w := Waypoints.new()
+	w.add(&"a", Vector3(0, 0, 0))
+	w.add(&"b", Vector3(10, 0, 0), [&"a"])
+	var first: Dictionary = w._ways_to(&"a")[0]
+	check(first.has(&"b") and not first.has(&"c"), "a and b")
+	check(w._ways_to(&"a")[0] == first, "kept: the same search the second time")
+	w.add(&"c", Vector3(10, 0, 10), [&"b"])
+	var then: Dictionary = w._ways_to(&"a")[0]
+	check_eq(float(then.get(&"c", INF)), 20.0, "a new place linked on is found: c by b")
+	w.add(&"d", Vector3(0, 0, 10))
+	check(not (w._ways_to(&"a")[0] as Dictionary).has(&"d"), "d not linked yet")
+	w.link(&"d", &"a")
+	check_eq(float((w._ways_to(&"a")[0] as Dictionary).get(&"d", INF)), 10.0, "a new link is found: d by a")
+	check_eq(float((w._ways_to(&"a")[0] as Dictionary).get(&"c", INF)), 20.0, "c by b or d, both 20")

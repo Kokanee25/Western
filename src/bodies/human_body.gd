@@ -243,6 +243,9 @@ const MASS_SHARE := {
 ## His bandana pulled up over his nose and mouth (a Studio man's `cloth_bandana_mask`,
 ## tools/faces/bandana.py), in place of the one at his neck.
 @export var masked := false
+## The shapes of his model he goes without, when he's cast as a private man (PeopleBodies.cast_dress,
+## config/private_cast.json `off`: a beard, a mustache).
+var cast_off: Array = []
 ## A talking face (his model's report has a "facerig") comes alive: FaceLife, his look and his
 ## expressions. Off where something else drives his face (the face lab's sheets and takes).
 @export var face_life := true
@@ -301,6 +304,15 @@ var limp := false
 ## A drop under his feet further than this (m) and he falls rather than steps down: further than
 ## the snap to the ground ever followed.
 const DROP_FALLS := 1.0
+## Walking, the most he rises in one step (m): a stair's riser and some (walks' treads are 0.2 at most,
+## config/valley.json `riser_max`); more is in his way (walk_to).
+const STEP_UP_MAX := 0.35
+
+
+## Risen more than STEP_UP_MAX since `was`, and that far above the ground he last stood level on (back up
+## to it is a step: a man sunk in a hollow comes out).
+func _climbed(was: Vector3) -> bool:
+	return _stood and global_position.y - was.y > STEP_UP_MAX and global_position.y - _level_y > STEP_UP_MAX
 ## Ground steeper than this (the up of its face: ~50 degrees) he can't walk down, and going on down
 ## it more than STEEP_DROP (m) below where he last stood level he falls.
 const STEEP_UP := 0.64
@@ -316,6 +328,9 @@ var pose := &"stand"
 ## Staged scenes' touch on top of whatever pose he's in: segment -> extra rotation (degrees, same
 ## axes as POSES), e.g. {&"head": Vector3(0, 12, -10)} to turn his head to you and tip it.
 var pose_offsets := {}
+## A line's gestures (#1316, LineGesture): segment -> degrees on top of pose_offsets and whatever his
+## chore or bit lays there (added, never written over: a nod over his wiping lean, not instead of it).
+var gesture_offsets := {}
 ## The "post" pose's joints for him (PostPose.make from his dials, `take_post`).
 var post_pose := {}
 var _post_made := 0
@@ -548,6 +563,12 @@ func _ready() -> void:
 	add_to_group(&"people")
 	Events.ground_changed.connect(_on_ground_changed)
 	_rng.seed = rng_seed
+	# Played by a private man when the cast is on and he's laid in (#933, #1282:
+	# config/private_cast.json, any man, however he was made), re-dressed so he isn't a clone.
+	var cast := PeopleBodies.cast_model(person_id, body_model)
+	if cast != body_model:
+		body_model = cast
+		PeopleBodies.cast_dress(self, person_id)
 	# His own proportions if his model has them (#696: the Studio's men with their own bone lengths;
 	# the hitboxes, the ragdoll and what's inside go with him), else everyone's.
 	anatomy = Anatomy.for_model(body_model)
@@ -565,6 +586,9 @@ func _ready() -> void:
 		var speech := FaceSpeech.new()   # his mouth saying his lines (Events.spoke)
 		speech.name = "FaceSpeech"
 		add_child(speech)
+	var gest := LineGesture.new()   # his lines' face and gestures (#1316; a ticker only while one plays)
+	gest.name = "LineGesture"
+	add_child(gest)
 	if has_gun:
 		_give_gun()
 	_use_wound_materials()
@@ -875,7 +899,7 @@ func _build_visual(sid: StringName, vis: Node3D) -> void:
 func _build_skin() -> void:
 	var outfit := {"shirt": true, "vest": vest_color.a > 0.0, "coat": coat_color.a > 0.0, "trousers": true,
 			"boots": true, "gun_belt": has_gun, "bandana": bandana_color.a > 0.0, "hat": hat_color.a > 0.0,
-			"hair": look.get("hair_long", false), "mask": masked}
+			"hair": look.get("hair_long", false), "mask": masked, "off": cast_off}
 	var data := PeopleBodies.build(anatomy, outfit, body_model)
 	if data.has("skin_tone"):
 		skin_tone = data.skin_tone
@@ -2174,12 +2198,27 @@ func walk_to(target: Vector3, speed: float, delta: float, facing := true) -> boo
 		if need < ticks:
 			step = minf(need * per, dist)
 			_walk_spare = (ticks - need) * tick
+	var was := global_position
 	var moved := _slide(dir * step)
 	if facing and moved.length() > 0.001:
 		var look := global_position + (moved if not prone else dir)
 		var fwd := look - global_position
 		global_rotation.y = atan2(-fwd.x, -fwd.z)
 	_snap_to_ground()
+	if _climbed(was):
+		# More than a stair's riser up in one step, above the ground he last stood level on, is something in his
+		# way, not a step (#1325: the snap's ray takes anything within half a metre above as ground, and the
+		# loudmouth walked up a freight wagon's wheel, bed and load in four steps, off its top and down in the
+		# street: "a man down by the bakery"). He tries round it to either side, else stops there.
+		global_position = was
+		moved = Vector3.ZERO
+		for turn: float in [deg_to_rad(60.0), deg_to_rad(-60.0)]:
+			var side := _slide(dir.rotated(Vector3.UP, turn) * step)
+			_snap_to_ground()
+			if not _climbed(was):
+				moved = side
+				break
+			global_position = was
 	gait = how
 	move_speed = moved.length() / maxf(delta, 1e-4)
 	lib_travel = global_basis.inverse() * moved / maxf(delta, 1e-4)
@@ -2464,7 +2503,8 @@ func _pose_maths(delta: float, snap: bool) -> void:
 	_injury_targets()
 	# (Asked of every joint every tick: only the lists with something in them.)
 	var injured := not _injury_now.is_empty() or not _injury_w.is_empty()
-	var leans := not overlay.is_empty() or not pose_offsets.is_empty() or not _stumble_lean.is_empty() or not _favour_lean.is_empty()
+	var leans := not overlay.is_empty() or not pose_offsets.is_empty() or not _stumble_lean.is_empty() or not _favour_lean.is_empty() \
+			or not gesture_offsets.is_empty()
 	var track := _hands_goals(delta, snap, target)
 	_rots.resize(pivots.size())
 	var i := 0
@@ -2472,7 +2512,7 @@ func _pose_maths(delta: float, snap: bool) -> void:
 		var tracked := track.has(sid)
 		var goal: Vector3 = track[sid] if tracked else target.get(sid, Vector3.ZERO)
 		if leans:
-			goal += overlay.get(sid, Vector3.ZERO) + pose_offsets.get(sid, Vector3.ZERO) \
+			goal += overlay.get(sid, Vector3.ZERO) + pose_offsets.get(sid, Vector3.ZERO) + gesture_offsets.get(sid, Vector3.ZERO) \
 					+ _stumble_lean.get(sid, Vector3.ZERO) + _favour_lean.get(sid, Vector3.ZERO)
 		if injured:
 			goal = _injured(sid, goal, delta)
@@ -2608,7 +2648,7 @@ func _pose_writes(delta: float, snap: bool) -> void:
 			# The library clip under any played one (a kick, his own walk lead over it), what's on
 			# top of any pose on top of it, as the played clip's.
 			var lf: Vector3 = (_flinch.get(sid, _NO_FLINCH) as Array)[0]
-			var lx: Vector3 = lf + pose_offsets.get(sid, Vector3.ZERO) + _stumble_lean.get(sid, Vector3.ZERO) \
+			var lx: Vector3 = lf + pose_offsets.get(sid, Vector3.ZERO) + gesture_offsets.get(sid, Vector3.ZERO) + _stumble_lean.get(sid, Vector3.ZERO) \
 					+ _favour_lean.get(sid, Vector3.ZERO)
 			var lq: Quaternion = lib[sid] if lx == Vector3.ZERO else (lib[sid] as Quaternion) * Quaternion.from_euler(lx * (PI / 180.0))
 			pv.quaternion = lq if lib_only else pv.quaternion.slerp(lq, lib_j)
@@ -2618,7 +2658,7 @@ func _pose_writes(delta: float, snap: bool) -> void:
 			# as he stumbles, the lean his wounds give him) on top of it. The played clip leads
 			# every joint it has.
 			var flinch: Vector3 = (_flinch.get(sid, _NO_FLINCH) as Array)[0]
-			var extra: Vector3 = (flinch + pose_offsets.get(sid, Vector3.ZERO) + _stumble_lean.get(sid, Vector3.ZERO)
+			var extra: Vector3 = (flinch + pose_offsets.get(sid, Vector3.ZERO) + gesture_offsets.get(sid, Vector3.ZERO) + _stumble_lean.get(sid, Vector3.ZERO)
 					+ _favour_lean.get(sid, Vector3.ZERO)) * (PI / 180.0)
 			if mocap_here:
 				pv.quaternion = pv.quaternion.slerp((clip[sid] as Quaternion) * Quaternion.from_euler(extra), _mocap_w)
@@ -3792,6 +3832,24 @@ func grab_side() -> String:
 	return "" if _grab.is_empty() else String(_grab.side)
 
 
+## The poses whose arms are the pose's business (a gun up, hands up or bound, clutching himself).
+const HANDS_POSES := [&"aim", &"crouch_aim", &"prone_aim", &"hands_up", &"hands_bound", &"clutch", &"wince", &"duck"]
+
+
+## Is the hand on `side` ("r"/"l") about something (#1316: a line's gesture leaves it be)? A chore's
+## reach renewed this tick or last (a glass, the cloth, his cards, the fiddle), a hand to a wound, the
+## gun out in his right, a clip or the mocap leading his arms, carried or limp, or a pose that has them.
+func hand_busy(side: String) -> bool:
+	if limp or carried or _clip != null or pose in HANDS_POSES:
+		return true
+	var r: Variant = _reach.get(side)
+	if r != null and Engine.get_physics_frames() - int((r as Dictionary).frame) <= 2 and float((r as Dictionary).k) > 0.05:
+		return true
+	if grab_side() == side or _dying.has(side):
+		return true
+	return side == "r" and held_gun != null and not gun_holstered
+
+
 func _reach_step() -> void:
 	if _reach.is_empty():
 		return
@@ -4151,6 +4209,7 @@ func take_cut(collider: Node3D, pos: Vector3, dir: Vector3, depth: float, embedd
 	var o := inv * pos + center - d * 0.02
 	var tr := anatomy.trace(seg, o, d, depth * 100.0 * anatomy.flesh_resistance, 0.002, _rng)
 	tr.cut = true
+	tr.glass = true  # (a scratch, not a wound he's hurt by: Physiology.scratches)
 	var bleeds := physiology.apply_trace(tr)
 	var wound := {"segment": seg, "entry": tr.entry - center, "exit": null, "lodged": embedded,
 			"stop": (tr.stop - center) if tr.stop != null else tr.entry - center,
@@ -6991,7 +7050,9 @@ func _load(d: Dictionary) -> void:
 		var w := saved.duplicate(true)
 		w["stain"] = null
 		wounds.append(w)
-		if w.get("kind", &"") in [&"severed", &"amputated"] or w.get("entry") == null or not w.has("dir") or not visuals.has(w.segment):
+		# (A blast's wound is never painted as it's made (take_blast): painted here it came back with a stop and a
+		# stain it never had: #1325, men by the store when test_save_game's charge went off.)
+		if w.get("kind", &"") in [&"severed", &"amputated", &"blast"] or w.get("entry") == null or not w.has("dir") or not visuals.has(w.segment):
 			continue
 		if not w.has("stop"):
 			w["stop"] = null

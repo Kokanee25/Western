@@ -10,8 +10,9 @@ extends Node
 ## software Vulkan on a CI runner the first takes ~50 s of shader compiling), and each event waits
 ## for a few frames after the last, so no effect's first draw is left for the frame it quits on.
 ## On the desktop it fails without the native plugin (an export once shipped without it).
-## A plain start is the valley (G8, #1098); `-- --world=town` the old street. With a mission (`--mission=sheriff`, `sheriff_dies`,
-## `coach`): then it fails if the mission never started. The nightly runs those legs (#863,
+## A plain start is the valley (G8, #1098); `-- --world=town` the old street. With a mission (any
+## `--mission=` the Missions table names): then it fails if the mission never started; with
+## `--missions` (the table on), if it started nothing. The nightly runs those legs (#863, #1390,
 ## .github/workflows/nightly.yml, smoke).
 
 const SECONDS := 30.0
@@ -137,6 +138,12 @@ func _finish(street: Node, t: float) -> void:
 	var mission := mission_arg()
 	if mission != "" and not mission_started(street):
 		problems.append("the mission %s never started" % mission)
+	# `--missions` (#1390): the Missions table on, a plain start brings the road.
+	var table := "--missions" in OS.get_cmdline_user_args() and not "--no-missions" in OS.get_cmdline_user_args()
+	if table and mission == "":
+		mission = ",".join(table_started(street))
+		if mission == "":
+			problems.append("the Missions table started nothing")
 	if street.get_node_or_null(^"Player") == null:
 		problems.append("no player")
 	if DisplayServer.get_name() == "headless" and _frames < 10:  # it asks only that it runs
@@ -173,7 +180,24 @@ static func mission_arg() -> String:
 	return ""
 
 
-## Is a mission under way: a moment of its (the sheriff's, No Law's) or the coach cut?
+## Is a mission under way: a moment of its (the sheriff's, No Law's) or the coach cut; or an act the
+## valley started by its own set-up, not a moment (No Law's night: the clock and you in the saloon,
+## the murder at its hour, after the smoke's 30 s).
 func mission_started(street: Node) -> bool:
-	return not get_tree().get_nodes_in_group(&"moment").is_empty() \
-			or not street.find_children("*", "CoachCut", true, false).is_empty()
+	if not get_tree().get_nodes_in_group(&"moment").is_empty() \
+			or not street.find_children("*", "CoachCut", true, false).is_empty():
+		return true
+	for id: StringName in table_started(street):
+		var how := String(Missions.act(id).get("start", "moment"))
+		if how != "moment" and how != "own":
+			return true
+	return false
+
+
+## The acts the valley's Missions table started (ValleyWorld.missions_started), by id.
+static func table_started(street: Node) -> PackedStringArray:
+	var out := PackedStringArray()
+	if street is ValleyWorld:
+		for s: Array in (street as ValleyWorld).missions_started:
+			out.append(String(s[2]))
+	return out

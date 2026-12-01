@@ -1,0 +1,117 @@
+{
+  "_doc": "The slice's acts in story order (#1329; docs/story/OUTLINE.md Act I; Missions, src/missions/missions.gd): each names the facts that start it (`needs`: StoryState facts as ValleyFolk.story_holds reads them, {fact: value | [values] | \"*\"; \"!fact\": not set}, plus {fact: {\"not\": value | [values]}}: unset or another value) and the facts it sets (`sets`: what later acts read; the act's script writes them, the table doesn't). `days_after` {fact: n}: not before the day that fact was set plus n (StoryState.when). `by`: who starts it in play: `table` (the valley asks the table at a plain start, each dawn and after a load, and starts it once the clock's in its `hours`), `folk` (ValleyFolk's clock and the same facts: No Law's beats; the table only names them), `chain` (the act before starts it; the table starts it only after a load or a retry, with `load`), `free` (nothing starts: free roam), `flag` (only by its flag: not the slice's). `at_start`: what a plain start (a new game) brings. `flag`: `-- --mission=<flag>` starts it set up (`flag_opts`, plus `flag_args`' options when those args are given); a name not here fails loudly. `retry`: the options a retry's reload starts it with (Missions.again: Enter after a lost try). `start`: `moment` (Moment.start_named(`moment`)), `own` (the mission starts itself: the farmhouse), or ValleyWorld's method taking the options. An option \"@fact\" is that fact's value.",
+  "acts": [
+    {
+      "id": "the_sheriff",
+      "_doc": "The sheriff on the road, day 1 at dawn: Harlan's homestead, the ford path, the East Road (#746). A new game starts here.",
+      "by": "table",
+      "at_start": true,
+      "start": "moment",
+      "moment": "the_sheriff",
+      "unarmed": true,
+      "needs": {"!sheriff.care": true, "!nolaw.murder": true},
+      "flag": "sheriff",
+      "sets": ["sheriff.care", "sheriff.shook", "sheriff.packed", "sheriff.blood_loss", "sheriff.answer"]
+    },
+    {
+      "id": "no_law_night",
+      "_doc": "No Law's first night: the card table, the murder at its hour (or after your hands), the carry to the doctor's (ValleyFolk, NoLawMurder, NoLawCarry; saloon B held as a scene).",
+      "by": "folk",
+      "start": "_start_no_law",
+      "needs": {"!nolaw.murder": true},
+      "hours": [22.0, 2.0],
+      "flag": "no_law",
+      "sets": ["nolaw.murder", "nolaw.seen_from", "nolaw.witnessed", "nolaw.followed", "nolaw.carried_earl", "nolaw.earl_died", "nolaw.earl"]
+    },
+    {
+      "id": "no_law_day",
+      "_doc": "Day 2: the morning after, Earl to the undertaker's, the sheriff dies at the doctor's and swears you in (ValleyFolk's morning, SheriffDies).",
+      "by": "folk",
+      "start": "_start_sheriff_dies",
+      "needs": {"nolaw.murder": "done", "!nolaw.sheriff": true},
+      "hours": [7.5, 19.5],
+      "flag": "sheriff_dies",
+      "sets": ["nolaw.morning", "nolaw.sheriff", "nolaw.deputy", "nolaw.revolver", "nolaw.acting", "nolaw.accepted"]
+    },
+    {
+      "id": "funeral",
+      "_doc": "The sheriff's funeral the day after he died, up at the church; past its hours unseen, missed (Funeral).",
+      "by": "folk",
+      "start": "_start_funeral",
+      "needs": {"nolaw.sheriff": "dead", "!nolaw.funeral": true},
+      "days_after": {"nolaw.sheriff": 1},
+      "hours": [10.0, 11.5],
+      "flag": "funeral",
+      "sets": ["nolaw.funeral_due", "nolaw.funeral", "nolaw.offer_heard"]
+    },
+    {
+      "id": "evening",
+      "_doc": "Free roam: the funeral's day to its night, no mission running (the town's evening, the bar, the cards, sleeping to save). No Justice comes the day after.",
+      "by": "free",
+      "needs": {"nolaw.funeral": "*", "!nojustice.met": true},
+      "days_after": {"nolaw.funeral": 0},
+      "sets": []
+    },
+    {
+      "id": "no_justice_camp",
+      "_doc": "No Justice's doctor's and camp (#859): the day after the funeral, Joe in the doctor's front office from its hour; walk in when you will.",
+      "by": "table",
+      "start": "moment",
+      "moment": "no_justice_camp",
+      "needs": {"nolaw.funeral": "*", "!nojustice.met": true, "!nojustice.ending": true},
+      "days_after": {"nolaw.funeral": 1},
+      "hours": [10.5, 18.0],
+      "flag": "no_justice",
+      "flag_opts": {"set_up": true},
+      "flag_args": {"--followed": {"followed": true}},
+      "retry": {"set_up": true, "arrive": true},
+      "sets": ["nojustice.met", "nojustice.camp", "nojustice.costume", "nojustice.knew_the_way", "nojustice.trail"]
+    },
+    {
+      "id": "no_justice_hideout",
+      "_doc": "The hideout fight (#934): the camp walks you there; after a load or a retry, on the slope above it.",
+      "by": "chain",
+      "start": "moment",
+      "moment": "no_justice_hideout",
+      "needs": {"nojustice.trail": "hideout", "nojustice.hideout": {"not": "fought"}, "!nojustice.ending": true},
+      "flag": "no_justice_hideout",
+      "flag_opts": {"set_up": true},
+      "flag_args": {"--arrive": {"arrive": true}},
+      "load": {"set_up": true, "arrive": true},
+      "retry": {"set_up": true, "arrive": true},
+      "sets": ["nojustice.started", "nojustice.hideout", "nojustice.kett", "nojustice.crew", "nojustice.seen", "nojustice.joe"]
+    },
+    {
+      "id": "no_justice_cabin",
+      "_doc": "The cabin (#966): Kett barred in, Joe's knife and his ask; its ending closes No Justice.",
+      "by": "chain",
+      "start": "moment",
+      "moment": "no_justice_cabin",
+      "needs": {"nojustice.hideout": "fought", "!nojustice.ending": true},
+      "flag": "no_justice_cabin",
+      "flag_opts": {"set_up": true},
+      "load": {"set_up": true, "kett": "@nojustice.kett"},
+      "retry": {"set_up": true, "arrive": true},
+      "sets": ["nojustice.answer", "nojustice.ending", "nojustice.joe_trust", "nojustice.camp_trust", "nojustice.joe_saw", "nojustice.bodies", "nojustice.jail", "nojustice.kett_saw_joe"]
+    },
+    {
+      "id": "coach",
+      "_doc": "The Baron's coach heist in the coach cut (#794): not the slice's; by its flag and its retry only.",
+      "by": "flag",
+      "start": "_start_coach_cut",
+      "needs": {},
+      "flag": "coach",
+      "retry": {},
+      "sets": ["coach.outcome", "coach.took", "coach.dead", "coach.guards_alive"]
+    },
+    {
+      "id": "farmhouse",
+      "_doc": "The farmhouse hostage rescue (FarmhouseMission starts itself: its flag, its retry, walking up to the widow's place).",
+      "by": "flag",
+      "start": "own",
+      "needs": {},
+      "flag": "farmhouse",
+      "sets": []
+    }
+  ]
+}

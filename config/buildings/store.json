@@ -354,7 +354,9 @@
    "width": 0.9,
    "risers": 13,
    "going": 0.2
-  }
+  },
+  "dig": true,
+  "_dig": "#1266 (CellarDig): in the valley the ground under it is dug to its floor (Ground's dug tiles), the cut's edge inside the walls' stone. The store's lot (x -54 to -37) is outside the valley's first ground chunk, so the card set's ground in saloon B's yard is untouched (the hotel's _dig)."
  },
  "posts": {
   "free": [
@@ -2406,7 +2408,7 @@
     },
     {
      "id": "east_bottles_a",
-     "kit": "medicine_bottle",
+     "kit": "bitters_bottle",
      "at": [
       0.28400000000000003,
       2.7125000000000004,
@@ -2415,20 +2417,45 @@
      "facing": 0,
      "row": {
       "kits": [
-       "medicine_bottle",
-       "whiskey_bottle",
-       "medicine_bottle_round"
+       "bitters_bottle",
+       "bitters_cabin",
+       "patent_medicine_bottle",
+       "bitters_bottle",
+       "patent_medicine_bottle",
+       "liquor_quart",
+       "patent_medicine_bottle",
+       "bitters_bottle",
+       "patent_medicine_bottle",
+       "ginger_beer_bottle",
+       "patent_medicine_bottle",
+       "bitters_bottle",
+       "beer_bottle"
       ],
-      "count": 8,
+      "count": 13,
       "step": [
        0,
        0,
-       0.22
+       0.145
       ],
       "jitter": [
-       0.01,
+       0.008,
        0.01,
        20
+      ],
+      "variants": [
+       6,
+       0,
+       1,
+       7,
+       4,
+       13,
+       6,
+       2,
+       3,
+       1,
+       5,
+       5,
+       4
       ]
      }
     },
@@ -2541,7 +2568,7 @@
      "id": "crates_b",
      "kit": "crate",
      "at": [
-      6.65,
+      6.8,
       0.0,
       6.45
      ],
@@ -2551,9 +2578,9 @@
      "id": "crates_c",
      "kit": "crate",
      "at": [
-      6.35,
+      6.4,
       0.0,
-      7.05
+      7.3
      ],
      "facing": 30
     },
@@ -3901,42 +3928,52 @@
      "facing": 15
     },
     {
-     "id": "hung_pails_w",
-     "kit": "hung_pails",
-     "at": [
-      13.7,
-      2.61,
-      2.9
-     ],
-     "facing": 0
-    },
-    {
-     "id": "hung_pails_e",
-     "kit": "hung_pails",
-     "at": [
-      3.4,
-      2.61,
-      3.2
-     ],
-     "facing": 0
-    },
-    {
      "id": "hung_ham_a",
      "kit": "hung_ham",
      "at": [
-      3.2,
-      2.76,
-      8.4
+      7.0,
+      2.36,
+      4.7
      ],
-     "facing": 20
+     "facing": 0
     },
     {
      "id": "hung_ham_b",
      "kit": "hung_ham",
      "at": [
-      14.4,
-      2.76,
-      8.2
+      9.9,
+      2.36,
+      7.9
+     ],
+     "facing": 0
+    },
+    {
+     "id": "hung_pails_a",
+     "kit": "hung_pails",
+     "at": [
+      9.9,
+      2.41,
+      4.3
+     ],
+     "facing": 0
+    },
+    {
+     "id": "hung_pails_b",
+     "kit": "hung_pails",
+     "at": [
+      6.9,
+      2.41,
+      8.3
+     ],
+     "facing": 0
+    },
+    {
+     "id": "hung_boots_a",
+     "kit": "hung_boots",
+     "at": [
+      7.0,
+      2.46,
+      2.7
      ],
      "facing": 0
     },
@@ -3944,29 +3981,19 @@
      "id": "hung_lantern_a",
      "kit": "hung_lantern",
      "at": [
-      9.4,
-      2.91,
-      3.0
+      9.9,
+      2.51,
+      2.6
      ],
-     "facing": 20
+     "facing": 0
     },
     {
      "id": "hung_lantern_b",
      "kit": "hung_lantern",
      "at": [
-      6.6,
-      2.91,
-      9.0
-     ],
-     "facing": 0
-    },
-    {
-     "id": "hung_lantern_c",
-     "kit": "hung_lantern",
-     "at": [
-      11.2,
-      2.91,
-      5.6
+      7.4,
+      2.51,
+      6.3
      ],
      "facing": 0
     }

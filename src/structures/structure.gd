@@ -142,6 +142,21 @@ var _batch_arrays := {}
 ## so such boards batch only with boards facing the same way, merged in their own frame.
 var _batch_axes := {}
 var _batch_dirty := {}
+## Batch -> [segments, role] for boards and strips shared by their shape (PropKit.shared_board,
+## shared_strips) drawn by the library shader: drawn as instances of one board a metre each way
+## (PropKit.unit_board; #1262), each board's place, size, seed, warp, nails and ground its instance's,
+## not their vertices copied into a mesh (11.7 KB a member on the hotel, its batches and their
+## shadow's). A piece holds up to INST_PIECE members, near ones together; its node a MultiMeshInstance3D.
+var _batch_inst := {}
+const INST_PIECE := 512
+## Instanced batch -> its boards' boxes for the far lamps' shadow (12 floats a board: a transform
+## scaled to the board, a unit box's), and the box round them; one shadow-only MultiMesh of them all.
+var _inst_shadow := {}
+var _inst_box := {}
+var _inst_shadow_node: MultiMeshInstance3D
+var _inst_shadow_queued := false
+const WOOD_SHADER := preload("res://src/render/scan_wood.gdshader")
+static var _unit_box: BoxMesh
 ## The shadow mesh (every batch merged) is built on a worker thread, at most every
 ## SHADOW_REBUILD_GAP: a far lamp's shadow of a fallen board lingers that long at most (it was
 ## 60 ms on the main thread for the spec saloon, every frame something broke, 2026-10-25).
@@ -196,10 +211,6 @@ var _batch_gen := {}
 var _batch_job: Array = []
 var _batch_out: Array = []
 var _batch_task := -1
-## A member mesh's arrays, read once (the worker mustn't ask the rendering server: it waits on the
-## main thread, which deadlocks the moment the main thread waits on it).
-static var _mesh_arrays := {}
-const MESH_ARRAYS_KEPT := 20000
 ## A material's members are batched in pieces of at most this many, near ones together (in the
 ## order of 2 m cells along a Morton curve): a ball into one board rebuilt the material's batch for
 ## the whole building, 683 members of the spec saloon's, ~20 ms on the physics frame every shot
@@ -270,6 +281,11 @@ func _on_ground_changed(area: Rect2) -> void:
 		return
 	var g := Ground.of(get_tree())
 	if g == null:
+		return
+	# Nowhere near it: every building in the valley walked its members for each edit, ~55 ms a crater
+	# (the trestle's landing runs, #1383).
+	var c := area.get_center()
+	if not may_reach(Vector3(c.x, g.height_at(c.x, c.y), c.y), area.size.length() * 0.5 + g.tuning.earth_depth + 1.0):
 		return
 	var lost := false
 	for m: StructureMember in get_members():
@@ -401,8 +417,6 @@ func add_member(id_path: String, kind: StringName, wood: StringName, size: Vecto
 
 	add_child(m)
 	m.pieces = [[mi, cs]]
-	m.damaged.connect(unbatch.bind(m))
-	m.damaged.connect(_on_member_damaged.bind(m))
 	members[id] = m
 	_order.append(m)
 	if _bounds_ok:
@@ -427,23 +441,249 @@ func remove_built(m: StructureMember) -> void:
 
 ## Work out supports from geometry: a member rests on every lower-tier member it touches.
 func infer_supports() -> void:
+	infer_from_geometry()
+
+
+## The support graph from the members' boxes (Structure's and SpecBuilding's, #1239). A member
+## touches every member whose box its own (grown by CONTACT_EPSILON) overlaps, and rests on each one
+## of those in a lower tier (`_tier`), or of its own tier lying wholly beneath it: the same kind only
+## where `_stacks_by_kind` (timbers in a pile; a pane on its sash's trim, #826). Each member, in build
+## order, takes its neighbours in build order too, so `supported_by`, `touching` and `dependents`
+## come out in exactly the order trying every pair did (StructuralAnalysis, the settle and the blast
+## read them in order). The pairs come from a sweep over the boxes (`near_lists`); the rules are
+## tested here, per pair, from each member's tier and kind worked out once.
+func infer_from_geometry() -> void:
 	invalidate_analysis()
 	_by_stack.clear()
-	var boxes := {}
-	for m in _order:
-		boxes[m] = m.structure_aabb()
+	var n := _order.size()
+	var boxes: Array[AABB] = []
+	boxes.resize(n)
+	var tiers := PackedInt32Array()
+	tiers.resize(n)
+	var kinds: Array[StringName] = []
+	kinds.resize(n)
+	var ids: Array[StringName] = []
+	ids.resize(n)
+	var tilted := PackedByteArray()
+	tilted.resize(n)
+	var obbs: Array[PackedVector3Array] = []
+	obbs.resize(n)
+	for i in n:
+		var m := _order[i]
+		boxes[i] = m.structure_aabb()
+		tiers[i] = _tier(m)
+		kinds[i] = m.kind
+		ids[i] = m.member_id
+		tilted[i] = 1 if _tilted_test and _tilted(m) else 0
+		if _tilted_test:
+			obbs[i] = _obb(m)
 		m.dependents.clear()  # before any linking: the others' links fill it
-	for m in _order:
+	var near := near_lists(boxes, CONTACT_EPSILON)
+	var eps := CONTACT_EPSILON
+	var by_kind := _stacks_by_kind
+	for i in n:
+		var m := _order[i]
 		m.supported_by.clear()
 		m.support_points.clear()
 		m.support_boxes.clear()
 		m.touching.clear()
-		m.analysis_cache = {}
-		var box: AABB = boxes[m]
+		m.forget_analysis()
+		var box := boxes[i]
 		_place_in_stack(m, box)
-		for other in _order:
-			if other != m:
-				_link(m, box, other, boxes[other])
+		var grown := box.grow(eps)
+		var tier := tiers[i]
+		var kind := kinds[i]
+		var top := box.position.y + eps
+		var under := box.position.y - eps
+		var id := ids[i]
+		var touching := m.touching
+		var supported_by := m.supported_by
+		var points := m.support_points
+		var contacts := m.support_boxes
+		for j in near[i]:
+			var other_box := boxes[j]
+			if not grown.intersects(other_box):
+				continue
+			# In a common-rafter roof a tilted member's box is far bigger than it is (a rafter's
+			# spans the loft): it touches only what its oriented box truly meets.
+			if (tilted[i] or tilted[j]) and not _obbs_meet(obbs[i], obbs[j]):
+				continue
+			var other_id := ids[j]
+			touching.append(other_id)
+			var other_tier := tiers[j]
+			if other_tier < tier or (other_tier == tier and other_box.end.y <= top and other_box.position.y < under \
+					and (not by_kind or _same_stack(kind, kinds[j]))):
+				supported_by.append(other_id)
+				_order[j].dependents.append(id)
+				var contact := grown.intersection(other_box)
+				points[other_id] = contact.get_center()
+				contacts[other_id] = contact
+
+
+## One pair of infer_from_geometry's (the same rules, for `_relink`'s few): `m` notes the touch, and
+## rests on `other` if that's a lower tier, or its own tier wholly beneath it.
+func _link(m: StructureMember, box: AABB, other: StructureMember, other_box: AABB) -> void:
+	var grown := box.grow(CONTACT_EPSILON)
+	if not grown.intersects(other_box):
+		return
+	if _tilted_test and (_tilted(m) or _tilted(other)) and not _boxes_meet(m, other):
+		return
+	m.touching.append(other.member_id)
+	var tier := _tier(m)
+	var other_tier := _tier(other)
+	if other_tier < tier or (other_tier == tier and other_box.end.y <= box.position.y + CONTACT_EPSILON \
+			and other_box.position.y < box.position.y - CONTACT_EPSILON \
+			and (not _stacks_by_kind or _same_stack(m.kind, other.kind))):
+		m.supported_by.append(other.member_id)
+		other.dependents.append(m.member_id)
+		var contact := grown.intersection(other_box)
+		m.support_points[other.member_id] = contact.get_center()
+		m.support_boxes[other.member_id] = contact
+
+
+## Where kinds stack only on their own (`_stacks_by_kind`): a pane rests on its sash's rail and bars
+## as one trim on another (SashWindow, #826).
+static func _same_stack(kind: StringName, other_kind: StringName) -> bool:
+	return other_kind == kind or (kind == &"glass" and other_kind == &"trim")
+
+
+## A member's rung on the support ladder (StructureMember's tiers; SpecBuilding adds its bands).
+func _tier(m: StructureMember) -> int:
+	return StructureMember.tier_of(m.kind)
+
+
+## Whether a member rests on one of its own tier beneath it only when they're the same kind.
+var _stacks_by_kind := false
+## Whether tilted members touch only what their oriented boxes meet (SpecBuilding's rafters).
+var _tilted_test := false
+
+
+static func _tilted(m: StructureMember) -> bool:
+	var b := m.transform.basis
+	return absf(b.x.y) > 0.01 or absf(b.y.x) > 0.01 or absf(b.y.z) > 0.01 or absf(b.z.y) > 0.01
+
+
+## Whether two members' oriented boxes overlap (within the contact distance), by the separating
+## axes of both boxes' faces (6 of the 15: enough for timber meeting timber).
+static func _boxes_meet(a: StructureMember, b: StructureMember) -> bool:
+	var fa := _obb(a)
+	var fb := _obb(b)
+	return _obbs_meet(fa, fb)
+
+
+## A member's oriented box for `_obbs_meet`: its three axes (unit), its half size with and without
+## the contact distance, its centre (structure space).
+static func _obb(m: StructureMember) -> PackedVector3Array:
+	var t := m.transform
+	return PackedVector3Array([t.basis[0].normalized(), t.basis[1].normalized(), t.basis[2].normalized(),
+			m.size * 0.5 + Vector3.ONE * CONTACT_EPSILON, m.size * 0.5, t.origin])
+
+
+static func _obbs_meet(a: PackedVector3Array, b: PackedVector3Array) -> bool:
+	var d := b[5] - a[5]
+	# a's faces, a grown by the contact distance; then b's, b grown.
+	for k in 2:
+		var p := a if k == 0 else b
+		var q := b if k == 0 else a
+		var h1 := p[3]
+		var h2 := q[4]
+		for i in 3:
+			var ax := p[i]
+			var r2 := absf(ax.dot(q[0])) * h2.x + absf(ax.dot(q[1])) * h2.y + absf(ax.dot(q[2])) * h2.z
+			if absf(ax.dot(d)) > h1[i] + r2:
+				return false
+	return true
+
+
+## For each box, the others (their indices, ascending) whose box comes within `reach` of it: every
+## pair `box.grow(reach).intersects(other)` holds for, and perhaps a few that miss by a hair (the
+## caller tests each). The native plugin's `BoxPairs` when it's there; else a sweep in script.
+## Neither keeps a box as its own neighbour.
+static func near_lists(boxes: Array[AABB], reach: float) -> Array[PackedInt32Array]:
+	var n := boxes.size()
+	# (A little over the reach, so float rounding never drops a pair the exact test would keep.)
+	var slack := reach + 0.001
+	var lo := PackedVector3Array()
+	var hi := PackedVector3Array()
+	lo.resize(n)
+	hi.resize(n)
+	for i in n:
+		lo[i] = boxes[i].position
+		hi[i] = boxes[i].end
+	if native_pairs and n > 1:
+		var core: Object = ClassDB.instantiate(&"BoxPairs")
+		var flat: PackedInt32Array = core.near(lo, hi, slack)
+		var lists: Array[PackedInt32Array] = []
+		lists.resize(n)
+		# `flat` is CSR: n + 1 offsets, then the neighbours.
+		for i in n:
+			lists[i] = flat.slice(n + 1 + flat[i], n + 1 + flat[i + 1])
+		return lists
+	return _near_lists_script(lo, hi, slack)
+
+
+## Whether `near_lists` uses the native plugin (tests turn it off to check the script's sweep).
+static var native_pairs := ClassDB.class_exists(&"BoxPairs")
+
+
+## The script's sweep: the boxes sorted along the axis they overlap least on, each one paired with
+## those after it that start before it ends there, then checked on the other two axes.
+static func _near_lists_script(lo: PackedVector3Array, hi: PackedVector3Array, slack: float) -> Array[PackedInt32Array]:
+	var n := lo.size()
+	var lists: Array[PackedInt32Array] = []
+	lists.resize(n)
+	if n == 0:
+		return lists
+	var axis := _sweep_axis(lo, hi)
+	var b := (axis + 1) % 3
+	var c := (axis + 2) % 3
+	var keys: Array[Vector2] = []
+	keys.resize(n)
+	for i in n:
+		keys[i] = Vector2(lo[i][axis], i)
+	keys.sort()
+	var order := PackedInt32Array()
+	order.resize(n)
+	var a0 := PackedFloat64Array()
+	a0.resize(n)
+	for k in n:
+		order[k] = int(keys[k].y)
+		a0[k] = lo[order[k]][axis]
+	for k in n:
+		var i := order[k]
+		var li := lo[i]
+		var hi_i := hi[i]
+		var stop := hi_i[axis] + slack
+		var bl := li[b] - slack
+		var bh := hi_i[b] + slack
+		var cl := li[c] - slack
+		var ch := hi_i[c] + slack
+		for q in range(k + 1, n):
+			if a0[q] > stop:
+				break
+			var j := order[q]
+			var lj := lo[j]
+			var hj := hi[j]
+			if lj[b] <= bh and hj[b] >= bl and lj[c] <= ch and hj[c] >= cl:
+				lists[i].append(j)
+				lists[j].append(i)
+	for i in n:
+		lists[i].sort()
+	return lists
+
+
+## The axis the boxes overlap least along: their summed lengths over the whole span, smallest.
+static func _sweep_axis(lo: PackedVector3Array, hi: PackedVector3Array) -> int:
+	var sum := Vector3.ZERO
+	var mn := lo[0]
+	var mx := hi[0]
+	for i in lo.size():
+		sum += hi[i] - lo[i]
+		mn = mn.min(lo[i])
+		mx = mx.max(hi[i])
+	var span := (mx - mn).max(Vector3.ONE * 0.001)
+	var d := sum / span
+	return 0 if d.x <= d.y and d.x <= d.z else (1 if d.y <= d.z else 2)
 
 
 ## Where a member sits in the stack (its tier, then its height), and whether it's on the ground.
@@ -451,25 +691,6 @@ func _place_in_stack(m: StructureMember, box: AABB) -> void:
 	var tier := StructureMember.tier_of(m.kind)
 	m.grounded = tier <= 1 and box.position.y <= GROUND_EPSILON
 	m.stack_key = tier * 100.0 + box.position.y
-
-
-## `m` touching `other` (their boxes, structure space): it notes the touch, and rests on `other` if
-## that's a lower tier, or the same kind stacked underneath it (timbers in a pile).
-func _link(m: StructureMember, box: AABB, other: StructureMember, other_box: AABB) -> void:
-	var grown := box.grow(CONTACT_EPSILON)
-	if not grown.intersects(other_box):
-		return
-	m.touching.append(other.member_id)
-	var tier := StructureMember.tier_of(m.kind)
-	var other_tier := StructureMember.tier_of(other.kind)
-	var beneath := other_tier == tier and other_box.end.y <= box.position.y + CONTACT_EPSILON \
-			and other_box.position.y < box.position.y - CONTACT_EPSILON
-	if other_tier < tier or beneath:
-		m.supported_by.append(other.member_id)
-		other.dependents.append(m.member_id)
-		var contact := grown.intersection(other_box)
-		m.support_points[other.member_id] = contact.get_center()
-		m.support_boxes[other.member_id] = contact
 
 
 ## True if a chain of supports leads from this member down to the ground.
@@ -513,6 +734,9 @@ func by_stack() -> Array[StructureMember]:
 func _batch_all() -> void:
 	_clear_batches()
 	if not batch_meshes:
+		for m in _order:
+			if m.resting() or m.get_child_count() > 0:
+				PropKit.own_board(m.drawn_node())  # (drawn on its own: its own mesh, #1246)
 		return
 	var groups := {}
 	for m in _order:
@@ -521,11 +745,15 @@ func _batch_all() -> void:
 		# member under its painted board) or drawn its own way.
 		if mi == null or not mi.visible or m.kind == &"glass" or mi.material_override == null \
 				or mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON or mi.material_overlay != null:
+			PropKit.own_board(mi)
 			continue
 		var mat := mi.material_override
 		var gk: Variant = mat
-		var frame: Variant = _frame_of(m, mi)
-		if frame != null:
+		var ig: Variant = _inst_group(m)
+		var frame: Variant = null if ig != null else _frame_of(m, mi)
+		if ig != null:
+			gk = [mat, &"inst", ig[0], ig[1]]
+		elif frame != null:
 			gk = [mat, var_to_str(frame)]
 		if not groups.has(gk):
 			groups[gk] = []
@@ -534,12 +762,15 @@ func _batch_all() -> void:
 	var next := {}
 	for gk in groups:
 		var mat: Material = gk[0] if gk is Array else gk
-		var pieces := _batch_pieces(groups[gk])
+		var inst: bool = gk is Array and gk.size() == 4
+		var pieces := _batch_pieces(groups[gk], INST_PIECE if inst else BATCH_PIECE)
 		for i in pieces.size():
 			var key := [mat, int(next.get(mat, 0))]
 			next[mat] = int(next.get(mat, 0)) + 1
 			_batch_members[key] = pieces[i]
-			if gk is Array:
+			if inst:
+				_batch_inst[key] = [gk[2], gk[3]]
+			elif gk is Array:
 				_batch_axes[key] = str_to_var(gk[1])
 			for m: StructureMember in pieces[i]:
 				_batched[m] = key
@@ -551,15 +782,16 @@ func _batch_all() -> void:
 	for key in _batch_members:
 		_build_batch(key)
 	_build_shadow()
+	_set_inst_shadow()
 	if rest_batched and members_rest:
 		for m: StructureMember in _batched:
-			m.rest()
+			m.rest(_frees_rest_nodes())
 
 
 ## One material's members in pieces of at most BATCH_PIECE, each piece near together: sorted by
 ## their 2 m cell's place on a Morton curve (then as built), and cut in runs.
-static func _batch_pieces(members: Array) -> Array:
-	if members.size() <= BATCH_PIECE:
+static func _batch_pieces(members: Array, piece := BATCH_PIECE) -> Array:
+	if members.size() <= piece:
 		return [members]
 	var low := Vector3.INF
 	for m: StructureMember in members:
@@ -570,7 +802,7 @@ static func _batch_pieces(members: Array) -> Array:
 		keyed.append([_morton(int(c.x), int(c.y), int(c.z)), i])
 	keyed.sort()  # (by cell, then the order they were built in: the same every time)
 	var out: Array = []
-	var n := ceili(members.size() / float(BATCH_PIECE))
+	var n := ceili(members.size() / float(piece))
 	var each := ceili(members.size() / float(n))  # even pieces, not 64, 64, ..., 3
 	for k in range(0, keyed.size(), each):
 		out.append(keyed.slice(k, k + each).map(func(e: Array) -> StructureMember: return members[e[1]]))
@@ -587,6 +819,9 @@ static func _morton(x: int, y: int, z: int) -> int:
 
 func _build_batch(key: Array) -> void:
 	var list: Array = _batch_members.get(key, [])
+	if _batch_inst.has(key):
+		_apply_instances(key, list)
+		return
 	var fire := _any_fire(list)
 	if list.is_empty():
 		_apply_batch(key, list, [], false)
@@ -594,12 +829,13 @@ func _build_batch(key: Array) -> void:
 	if _batch_axes.has(key):
 		var inputs: Variant = _member_inputs(list, _batch_axes[key])
 		if inputs != null:
-			_apply_batch(key, list, _merge_members(inputs, false), false)
+			_apply_batch(key, list, _merge_members(inputs, false), false, inputs)
 			return
 	var st := SurfaceTool.new()
 	var counts := PackedInt32Array()
 	for m: StructureMember in list:
 		var mi := m.drawn_node()
+		PropKit.own_board(mi)  # (append_from takes the mesh as it is: a shared board's own first, #1246)
 		st.append_from(mi.mesh, 0, m.transform * mi.transform)
 		if fire:
 			counts.append(mi.mesh.surface_get_array_len(0))
@@ -622,7 +858,7 @@ func _any_fire(list: Array) -> bool:
 
 ## A batch's mesh made from its arrays (worked out here or on a worker) for `list`, its members as
 ## they were then; nothing left of it if `list` is empty.
-func _apply_batch(key: Array, list: Array, arrays: Array, fire: bool) -> void:
+func _apply_batch(key: Array, list: Array, arrays: Array, fire: bool, inputs: Variant = null) -> void:
 	var mat: Material = key[0]
 	var old: MeshInstance3D = _batches.get(key)
 	if list.is_empty() or arrays.is_empty():
@@ -643,7 +879,9 @@ func _apply_batch(key: Array, list: Array, arrays: Array, fire: bool) -> void:
 				flags |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << (Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT + c * Mesh.ARRAY_FORMAT_CUSTOM_BITS)
 	elif fire:
 		flags = Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT
-	_batch_arrays[key] = arrays if frame == null else _in_structure(arrays, frame)
+	# What the shadow is merged from (`_merge_batches`): a board batch's members' own arrays (shared by
+	# shape) and where each sits, not a copy of its vertices (#1259: the copies were ~4 KB a member).
+	_batch_arrays[key] = arrays if frame == null or inputs == null else _shadow_source(inputs, frame)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 	if old == null:
@@ -779,6 +1017,8 @@ func unbatch(m: StructureMember, soon := false, aside := false) -> void:
 	RubbleRest.touch(m)  # (its pieces lying at rest in a cell are their bodies' own again)
 	if not aside:
 		m.realise()
+	if m.resting() or m.get_child_count() > 0:
+		PropKit.own_board(m.drawn_node())  # (drawn on its own from now: its own mesh, not its shape's, #1246)
 	if not _batched.has(m):
 		return
 	var key: Array = _batched[m]
@@ -814,18 +1054,22 @@ func _batch_new(m: StructureMember) -> void:
 			or mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON or mi.material_overlay != null:
 		return
 	var mat := mi.material_override
-	var frame: Variant = _frame_of(m, mi)
+	var ig: Variant = _inst_group(m)
+	var frame: Variant = null if ig != null else _frame_of(m, mi)
 	var key: Variant = null
 	var next := 0
 	for k: Array in _batch_members:
 		if k[0] == mat:
 			next = maxi(next, int(k[1]) + 1)
-			if key == null and (_batch_members[k] as Array).size() < BATCH_PIECE and _batch_axes.get(k) == frame:
+			if key == null and (_batch_members[k] as Array).size() < (INST_PIECE if ig != null else BATCH_PIECE) \
+					and _batch_axes.get(k) == frame and _batch_inst.get(k) == ig:
 				key = k
 	if key == null:
 		key = [mat, next]
 		_batch_members[key] = []
-		if frame != null:
+		if ig != null:
+			_batch_inst[key] = ig
+		elif frame != null:
 			_batch_axes[key] = frame
 	(_batch_members[key] as Array).append(m)
 	_batched[m] = key
@@ -867,6 +1111,10 @@ func _rebuild_dirty_batches() -> void:
 		var list: Array = (_batch_members.get(key, []) as Array).duplicate()
 		_batch_frame_units += list.size()
 		_batch_dirty.erase(key)
+		if _batch_inst.has(key):
+			_apply_instances(key, list)  # (no merge: its instances' data, here)
+			_show_rebuilt(key)
+			continue
 		var inputs: Variant = null if list.is_empty() else _member_inputs(list, _batch_axes.get(key))
 		if inputs == null:
 			_build_batch(key)  # (nothing left of it, or members the merge doesn't take: here)
@@ -914,17 +1162,14 @@ func _member_inputs(list: Array, frame: Variant = null) -> Variant:
 		var mi := m.drawn_node()
 		if mi == null or mi.mesh == null or mi.mesh.get_surface_count() == 0:
 			return null
-		var arrays: Variant = _mesh_arrays.get(mi.mesh)
-		if arrays == null:
-			if _mesh_arrays.size() > MESH_ARRAYS_KEPT:
-				_mesh_arrays.clear()
-			arrays = MemberMesh.arrays_of(mi.mesh)  # (kept from its making: no read back, #626)
-			_mesh_arrays[mi.mesh] = arrays
+		# Kept on the mesh from its making (no read back, #626; the worker mustn't ask the rendering
+		# server). A static cache of them here kept every mesh it had seen alive, up to 20,000 (#1259).
+		var arrays: Array = MemberMesh.arrays_of(mi.mesh)
 		var has := _channels(arrays)
 		if has < 0 or (shape >= 0 and has != shape):
 			return null
 		shape = has
-		out.append([arrays, into * m.transform * mi.transform])
+		out.append([arrays, into * m.transform * mi.transform, PropKit.board_values(mi)])
 	return out
 
 
@@ -982,6 +1227,8 @@ static func _merge_members(inputs: Array, fire: bool) -> Array:
 	for inp: Array in inputs:
 		var a: Array = inp[0]
 		var xf: Transform3D = inp[1]
+		# A shared board's own seed, shape and nails (#1246, PropKit.shared_board): [seed, CUSTOM1, CUSTOM2].
+		var own: Variant = inp[2] if inp.size() > 2 else null
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var base := verts.size()
 		verts.append_array(xf * v)
@@ -1007,12 +1254,40 @@ static func _merge_members(inputs: Array, fire: bool) -> Array:
 			uvs.append_array(a[Mesh.ARRAY_TEX_UV])
 		if first[Mesh.ARRAY_TEX_UV2] != null:
 			uv2s.append_array(a[Mesh.ARRAY_TEX_UV2])
-		if first[Mesh.ARRAY_CUSTOM0] != null:
+		if own != null and own[0] is PackedFloat32Array:
+			# Shared strips (#1259, PropKit.shared_strips): each strip's seed, the member's warp, nails and
+			# ground in; each strip's own length, width and thickness as its shape has them.
+			var c0_at := cu0.size()
 			cu0.append_array(a[Mesh.ARRAY_CUSTOM0])
-		if first[Mesh.ARRAY_CUSTOM1] != null:
+			var seeds: PackedFloat32Array = own[0]
+			var counts_of: PackedInt32Array = own[3]
+			var at := c0_at
+			for k in seeds.size():
+				for i in counts_of[k]:
+					cu0[at] = seeds[k]
+					at += 4
+			var c1_at := cu1.size()
 			cu1.append_array(a[Mesh.ARRAY_CUSTOM1])
-		if first[Mesh.ARRAY_CUSTOM2] != null:
-			cu2.append_array(a[Mesh.ARRAY_CUSTOM2])
+			var warp: float = (own[1] as Vector4).w
+			for i in range(c1_at + 3, cu1.size(), 4):
+				cu1[i] = warp
+			cu2.append_array(_repeated(own[2], v.size()))
+		elif own != null:
+			# Its shape's channels with its own values in: board_mesh's, float for float.
+			var c0_at := cu0.size()
+			cu0.append_array(a[Mesh.ARRAY_CUSTOM0])
+			var seed: float = own[0]
+			for i in range(c0_at, cu0.size(), 4):
+				cu0[i] = seed
+			cu1.append_array(_repeated(own[1], v.size()))
+			cu2.append_array(_repeated(own[2], v.size()))
+		else:
+			if first[Mesh.ARRAY_CUSTOM0] != null:
+				cu0.append_array(a[Mesh.ARRAY_CUSTOM0])
+			if first[Mesh.ARRAY_CUSTOM1] != null:
+				cu1.append_array(a[Mesh.ARRAY_CUSTOM1])
+			if first[Mesh.ARRAY_CUSTOM2] != null:
+				cu2.append_array(a[Mesh.ARRAY_CUSTOM2])
 		if indexed:
 			for i: int in (a[Mesh.ARRAY_INDEX] as PackedInt32Array):
 				indices.append(i + base)
@@ -1043,6 +1318,14 @@ static func _merge_members(inputs: Array, fire: bool) -> Array:
 	return arrays
 
 
+## `v` n times over, as floats (a channel the same at every vertex of a board).
+static func _repeated(v: Vector4, n: int) -> PackedFloat32Array:
+	var q := PackedVector4Array()
+	q.resize(n)
+	q.fill(v)
+	return q.to_byte_array().to_float32_array()
+
+
 ## A job's batches in: each made into its mesh (as its members were when the job began; a batch
 ## changed since is left dirty and its members unbatched meanwhile not shown yet).
 func _batch_done() -> void:
@@ -1063,7 +1346,7 @@ func _batch_done() -> void:
 		if fire and (arrays[Mesh.ARRAY_CUSTOM2] as PackedFloat32Array).is_empty():
 			fire = false  # (the vertices weren't its members': drawn without places)
 			arrays[Mesh.ARRAY_CUSTOM2] = null
-		_apply_batch(j[0], j[2], arrays, fire)
+		_apply_batch(j[0], j[2], arrays, fire, j[4])
 		if int(_batch_gen.get(j[0], 0)) == int(j[1]):
 			_show_rebuilt(j[0])
 	Prof.stop(&"batches", t)
@@ -1089,7 +1372,7 @@ func _show_rebuilt(key: Variant = null) -> void:
 			if own:
 				own.visible = false
 			if rest_batched and members_rest:
-				(m as StructureMember).rest()
+				(m as StructureMember).rest(_frees_rest_nodes())
 	for m: Variant in _show_after.keys():
 		if key != null and _show_after[m] != key:
 			continue
@@ -1113,6 +1396,18 @@ static func _in_structure(arrays: Array, frame: Basis) -> Array:
 	return out
 
 
+## A board batch's shadow source (#1259): each member's arrays and its place in the structure (the
+## batch's frame and its place in that), not its vertices.
+static func _shadow_source(inputs: Array, frame: Basis) -> Dictionary:
+	var arrays: Array = []
+	var xfs: Array[Transform3D] = []
+	var into := Transform3D(frame, Vector3.ZERO)
+	for inp: Array in inputs:
+		arrays.append(inp[0])
+		xfs.append(into * (inp[1] as Transform3D))
+	return {"arrays": arrays, "xfs": xfs}
+
+
 ## The shadow mesh now, on this thread (the build; tests).
 func _build_shadow() -> void:
 	_set_shadow(_merge_batches(_batch_arrays.values()))
@@ -1126,7 +1421,11 @@ static func _merge_batches(parts: Array) -> Array:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
-	for arrays: Array in parts:
+	for part: Variant in parts:
+		if part is Dictionary:
+			_merge_shadow_source(part, verts, normals, indices)
+			continue
+		var arrays: Array = part
 		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var n: Variant = arrays[Mesh.ARRAY_NORMAL]
 		var idx: Variant = arrays[Mesh.ARRAY_INDEX]
@@ -1149,6 +1448,30 @@ static func _merge_batches(parts: Array) -> Array:
 		out[Mesh.ARRAY_NORMAL] = normals
 	out[Mesh.ARRAY_INDEX] = indices
 	return out
+
+
+## A board batch's members (`_shadow_source`) into the shadow's arrays: each member's own vertices
+## put where it sits, as the batch has them (its normals turned with it; its basis is a turn, so they
+## stay unit).
+static func _merge_shadow_source(src: Dictionary, verts: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array) -> void:
+	var arrays: Array = src.arrays
+	var xfs: Array[Transform3D] = src.xfs
+	for i in arrays.size():
+		var a: Array = arrays[i]
+		var xf := xfs[i]
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var base := verts.size()
+		verts.append_array(xf * v)
+		var n: Variant = a[Mesh.ARRAY_NORMAL]
+		if n is PackedVector3Array:
+			normals.append_array(Transform3D(xf.basis, Vector3.ZERO) * (n as PackedVector3Array))
+		var idx: Variant = a[Mesh.ARRAY_INDEX]
+		if idx is PackedInt32Array:
+			for k: int in idx:
+				indices.append(k + base)
+		else:
+			for k in v.size():
+				indices.append(base + k)
 
 
 func _set_shadow(arrays: Array) -> void:
@@ -1244,10 +1567,16 @@ func _clear_batches() -> void:
 		_shadow.free()
 	_shadow = null
 	for key in _batches:
-		var mi: MeshInstance3D = _batches[key]
+		var mi: Node = _batches[key]
 		if is_instance_valid(mi):
 			mi.free()
 	_batches.clear()
+	_batch_inst.clear()
+	_inst_shadow.clear()
+	_inst_box.clear()
+	if _inst_shadow_node and is_instance_valid(_inst_shadow_node):
+		_inst_shadow_node.free()
+	_inst_shadow_node = null
 	_batched.clear()
 	_batch_members.clear()
 	_batch_arrays.clear()
@@ -1261,6 +1590,157 @@ func _clear_batches() -> void:
 	_looks_dirty.clear()
 
 
+# --- Boards drawn as instances (#1262) ---------------------------------------------------------
+
+## Whether its resting members' mesh and shape nodes are freed, kept as data (#1262: 4.4 KB a member).
+func _frees_rest_nodes() -> bool:
+	return true
+
+
+## Whether its shared boards are drawn as instances (a kit prop's batches are joined into its
+## neighbours' meshes at rest, PropBatch: they stay meshes).
+func _instanced_boards() -> bool:
+	return true
+
+
+## The instanced batch a member goes in ([segments, role]), or null: a board or strips
+## shared by shape (PropKit.shared_board, shared_strips) drawn by the library shader.
+func _inst_group(m: StructureMember) -> Variant:
+	var mesh := m.drawn_mesh()
+	if mesh == null or not _instanced_boards():
+		return null
+	var mat := m.drawn_material() as ShaderMaterial
+	if mat == null or mat.shader != WOOD_SHADER:
+		return null
+	if mesh.has_meta(&"board_shared"):
+		var k: Array = mesh.get_meta(&"board_shared")
+		return [PropKit.board_segments(k[0]), float(k[3])]
+	if mesh.has_meta(&"strips_shared"):
+		var sk: Array = mesh.get_meta(&"strips_shared")
+		return [PropKit.board_segments(sk[0]), 0.0]
+	return null
+
+
+## An instanced batch drawn as its members are now: each board (each strip of a strips member) an
+## instance of the unit board, its own transform, (warp, nails, ground) its colour and (L, W, T, seed)
+## its custom data, as scan_wood.gdshader reads them; nothing left of it if `list` is empty.
+func _apply_instances(key: Array, list: Array) -> void:
+	var node: MultiMeshInstance3D = _batches.get(key)
+	_batch_arrays.erase(key)
+	_fire_mats.erase(key)
+	_looks.erase(key)
+	var buf := PackedFloat32Array()
+	var shadow := PackedFloat32Array()
+	var lo := Vector3.INF
+	var hi := -Vector3.INF
+	var n := 0
+	for m: StructureMember in list:
+		# Read as data: a resting member's nodes are freed (StructureMember._rest_data), not made again here.
+		var mesh := m.drawn_mesh()
+		if mesh == null:
+			continue
+		var xf := m.transform * m.drawn_transform()
+		var b: Vector4 = m.drawn_meta(&"board", Vector4.ZERO)
+		var look := Vector4(b.y, b.z, b.w, float(m.drawn_meta(&"board_ground", 0.0)))
+		var boards: Array = []  # [transform, size, seed]
+		if mesh.has_meta(&"strips_shared"):
+			var sk: Array = mesh.get_meta(&"strips_shared")
+			var widths: Array = mesh.get_meta(&"strip_widths")
+			var ys := PropKit.strip_centres(sk[1], widths)
+			var rng: int = m.drawn_meta(&"strips_rng", 0)
+			for i in widths.size():
+				boards.append([xf.translated_local(Vector3(0.0, ys[i], 0.0)), Vector3(sk[0], widths[i], sk[2]), PropKit.strip_seed(rng, i)])
+		elif mesh.has_meta(&"board_shared"):
+			var k: Array = mesh.get_meta(&"board_shared")
+			boards.append([xf, Vector3(k[0], k[1], k[2]), b.x])
+		else:
+			push_warning("Structure: %s in an instanced batch isn't a shared board" % m.member_id)
+			m.drawn_node().visible = true
+			continue
+		for e: Array in boards:
+			var at: Transform3D = e[0]
+			var size: Vector3 = e[1]
+			var bs := at.basis
+			buf.append_array([bs.x.x, bs.y.x, bs.z.x, at.origin.x, bs.x.y, bs.y.y, bs.z.y, at.origin.y,
+					bs.x.z, bs.y.z, bs.z.z, at.origin.z, look.x, look.y, look.z, look.w, size.x, size.y, size.z, e[2]])
+			# The far lamps' shadow: a unit box (centred) scaled to the board, its middle where the board's is.
+			var c := at * Vector3(size.x * 0.5, 0.0, 0.0)
+			var sx := bs.x * size.x
+			var sy := bs.y * size.y
+			var sz := bs.z * size.z
+			shadow.append_array([sx.x, sy.x, sz.x, c.x, sx.y, sy.y, sz.y, c.y, sx.z, sy.z, sz.z, c.z])
+			var half := (sx.abs() + sy.abs() + sz.abs()) * 0.5 + Vector3(0.03, 0.03, 0.03)  # (and its warp)
+			lo = lo.min(c - half)
+			hi = hi.max(c + half)
+			n += 1
+	if n == 0:
+		if node:
+			node.queue_free()
+		_batches.erase(key)
+		_inst_shadow.erase(key)
+		_inst_box.erase(key)
+		_inst_shadow_soon()
+		return
+	var ig: Array = _batch_inst[key]
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = PropKit.unit_board(ig[0], ig[1])
+	mm.instance_count = n
+	mm.buffer = buf
+	var box := AABB(lo, hi - lo)
+	mm.custom_aabb = box
+	if node == null:
+		node = MultiMeshInstance3D.new()
+		node.name = "Batch"
+		node.material_override = key[0]
+		add_child(node, false, Node.INTERNAL_MODE_BACK)
+		_batches[key] = node
+	node.multimesh = mm
+	_inst_shadow[key] = shadow
+	_inst_box[key] = box
+	_inst_shadow_soon()
+
+
+func _inst_shadow_soon() -> void:
+	if _inst_shadow_queued or not is_inside_tree():
+		return
+	_inst_shadow_queued = true
+	_set_inst_shadow.call_deferred()
+
+
+## The far lamps' shadow of every instanced board (Layers.VIS_WALLS, as `_shadow` is of the rest):
+## one unit box a board, one draw.
+func _set_inst_shadow() -> void:
+	_inst_shadow_queued = false
+	var all := PackedFloat32Array()
+	var box := AABB()
+	for k: Array in _inst_shadow:
+		all.append_array(_inst_shadow[k])
+		box = _inst_box[k] if box.size == Vector3.ZERO else box.merge(_inst_box[k])
+	if all.is_empty():
+		if _inst_shadow_node and is_instance_valid(_inst_shadow_node):
+			_inst_shadow_node.queue_free()
+		_inst_shadow_node = null
+		return
+	if _unit_box == null:
+		_unit_box = BoxMesh.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _unit_box
+	mm.instance_count = all.size() / 12
+	mm.buffer = all
+	mm.custom_aabb = box
+	if _inst_shadow_node == null or not is_instance_valid(_inst_shadow_node):
+		_inst_shadow_node = MultiMeshInstance3D.new()
+		_inst_shadow_node.name = "BoardShadow"
+		_inst_shadow_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		_inst_shadow_node.layers = Layers.VIS_WALLS
+		add_child(_inst_shadow_node, false, Node.INTERNAL_MODE_BACK)
+	_inst_shadow_node.multimesh = mm
+
+
 ## How many draw calls its intact members take (tests, F3).
 func batch_count() -> int:
 	return _batches.size()
@@ -1268,7 +1748,10 @@ func batch_count() -> int:
 
 # --- Standing and falling -----------------------------------------------------------------------
 
-func _on_member_damaged(m: StructureMember) -> void:
+## One of its members was damaged (StructureMember._report_damage, before its `damaged` signal): out of
+## its batch, and its loads checked again.
+func member_damaged(m: StructureMember) -> void:
+	unbatch(m)
 	mark_dirty(m.member_id)
 	settle_soon()
 
@@ -1718,7 +2201,7 @@ func _relink(old: StructureMember, pieces: Array[StructureMember]) -> void:
 		o.supported_by.erase(old.member_id)
 		o.support_points.erase(old.member_id)
 		o.support_boxes.erase(old.member_id)
-		o.analysis_cache = {}
+		o.forget_analysis()
 		for p in pieces:
 			_link(p, boxes[p], o, obox)
 			_link(o, obox, p, boxes[p])
@@ -2052,6 +2535,7 @@ func _physics_step(delta: float) -> void:
 			if v.length_squared() > RUNAWAY_SPEED * RUNAWAY_SPEED:
 				v = _runaway(rb, v, lost)
 			rb.set_meta(&"v", v)
+			rb.set_meta(&"w", rb.angular_velocity)
 			if gated and not rb.freeze and not rb.has_meta(&"dent_watch"):  # (Dents.Watch reads its contacts)
 				_report(rb, v.length_squared(), on2, off2, tick)
 			if rb.global_position.y < lost_below:
@@ -2141,19 +2625,31 @@ func _on_rubble_hit(other: Node, rb: RigidBody3D) -> void:
 		# 9 kg seat as a 3,900 J blow to the belly each time he rose, and never got up (#834, #875).
 		if person.get(&"rising") == true:
 			return
+		# Going away from him, it isn't striking him: a piece he walked into and shoved on (#1248: Earl,
+		# up among the card table's pieces, broke a hand and a foot on the pedestal he pushed along).
+		var toward := (other as Node3D).global_position - rb.global_position
+		var away := toward.length() > 0.001 and v.dot(toward.normalized()) < 0.0
 		# The man whose boot just broke it: the piece leaves at his boot's speed, against his own leg
 		# (No Law's kicked chair: Cody went down to his own kick's spindle, #887). Spared a moment.
 		var by: Array = get_meta(&"broken_by", [])
 		if by.size() == 2 and by[0] == person and Engine.get_physics_frames() - int(by[1]) <= BREAKER_SPARED_FRAMES:
 			hurt.append(person)
 			rb.set_meta(&"hurt", hurt)
-		if not hurt.has(person):
-			hurt.append(person)
-			rb.set_meta(&"hurt", hurt)
-			person.call_deferred(&"take_blow", other, energy, rb.global_position, v.normalized(), rb.mass * speed)
+		if not away and not hurt.has(person):
+			# What it brings into him where it touches, as for a member (`strike`): a board flung along
+			# past his legs isn't a blow of all it carries (#1364: the hideout's kicked door, a 7.7 kg
+			# board thrown up beside Joe's feet at 7 m/s and grazing his capsule, broke his foot with
+			# its whole 210 J, and the scene waited on him for good).
+			var st := strike(rb, other, v, energy)
+			var j: float = st[0]
+			if j > 5.0:
+				hurt.append(person)
+				rb.set_meta(&"hurt", hurt)
+				person.call_deferred(&"take_blow", other, j, st[2], v.normalized(), sqrt(2.0 * float(st[1]) * j))
 	if other is StructureMember and not (other as StructureMember).broken:
 		var hit := other as StructureMember
-		if energy > tuning.impact_toughness * hit.volume():
+		var struck := struck_energy(rb, hit, v, energy)
+		if struck > tuning.impact_toughness * hit.volume():
 			var owner_structure := hit.get_parent() as Structure
 			if owner_structure:
 				owner_structure.break_member.call_deferred(hit, v * 0.3)
@@ -2164,6 +2660,67 @@ func _on_rubble_hit(other: Node, rb: RigidBody3D) -> void:
 	var ids: Array = rb.get_meta(&"members", [])
 	if breaks_up and ids.size() > 1 and speed > tuning.break_up_speed:
 		_break_up.call_deferred(rb)
+
+
+## What a falling piece gives the member it strikes: not all it carries, but what its point of
+## contact brings into the struck face, ½·m_eff·vₙ² (the impulse of a rigid body striking at a
+## point: m_eff = 1/(1/m + (r×n)·I⁻¹(r×n)), r from its centre of mass to the contact, n the contact's
+## normal, vₙ the speed of that point along n; Mirtich & Canny, "Impulse-based simulation of rigid
+## bodies", 1995). A floor's whole bay of boards (#1357: 264 kg, 7 m by 3 m) coming down flat and
+## catching its edge on a post's top or the next bay's board ends strikes them with what its edge
+## brings, ~50 kg's worth at 4 m/s, not all 264 kg's 2,000 J: counted whole, whether it caught them
+## at speed (whatever the solver's order gave) brought down the next bay through the post. A piece
+## glancing past along a face brings nothing into it. `whole` (½·m·v², all it carries) where the
+## engine has no contact with it to read (it can't be more).
+static func struck_energy(rb: RigidBody3D, other: Node, v: Vector3, whole: float) -> float:
+	return strike(rb, other, v, whole)[0]
+
+
+## `struck_energy`'s whole working: [the energy it brings (J), the mass it strikes with (m_eff, kg),
+## where (the centre of its contacts with `other`)]. The speed is taken against `other`'s own where
+## it moves (a man's animated limb), and never counts for more than the piece's ½·m·v² (a limb
+## moving into a resting board isn't the board's blow). Where the engine has no contact to read:
+## [whole, its mass, its centre].
+static func strike(rb: RigidBody3D, other: Node, v: Vector3, whole: float) -> Array:
+	var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
+	if st == null or rb.mass <= 0.0:
+		return [whole, rb.mass, rb.global_position]
+	var id := other.get_instance_id()
+	var w: Vector3 = rb.get_meta(&"w", rb.angular_velocity)
+	var com := rb.global_position + st.center_of_mass
+	var inv_i := st.inverse_inertia
+	var axes := st.principal_inertia_axes.orthonormalized()
+	# Where it touches the member, all its points together (a flat landing across a joist is one
+	# blow through near its centre of mass, not four corners' worth).
+	var at := Vector3.ZERO
+	var n := Vector3.ZERO
+	var count := 0
+	for i in st.get_contact_count():
+		if st.get_contact_collider_id(i) != id:
+			continue
+		var ni := st.get_contact_local_normal(i)
+		if n.dot(ni) < 0.0:
+			ni = -ni
+		n += ni
+		at += st.get_contact_local_position(i)
+		count += 1
+	if count == 0 or n.length_squared() < 0.01:
+		return [whole, rb.mass, rb.global_position]
+	n = n.normalized()
+	var r := at / count - com
+	var vp := v + w.cross(r)
+	if other is CollisionObject3D and not other is RigidBody3D:
+		# (a falling member or a limp man's part is a RigidBody: its own speed is the solver's, after
+		# the hit; an animated limb's is how it's being moved)
+		var ost := PhysicsServer3D.body_get_direct_state((other as CollisionObject3D).get_rid())
+		if ost:
+			vp -= ost.get_velocity_at_local_position(com + r - (other as Node3D).global_position)
+	var vn := vp.dot(n)
+	# (r×n) on its principal axes, through its inverse inertia about them.
+	var rn := axes.transposed() * r.cross(n)
+	var k := 1.0 / rb.mass + rn.x * rn.x * inv_i.x + rn.y * rn.y * inv_i.y + rn.z * rn.z * inv_i.z
+	var best := 0.5 * vn * vn / k
+	return [minf(best, whole), 1.0 / k, com + r]
 
 
 ## A fallen piece of several members comes apart into separate members.
@@ -2289,7 +2846,7 @@ func maybe_changed() -> bool:
 	if not rubble.is_empty() or get(&"loose") == true:
 		return true
 	for m in _order:
-		if m.broken or m.consumed or m.burning or m.fire_slot >= 0 or m._char_depth > 0.0 or m._wet > 0.0 \
+		if m.broken or m.consumed or m.burning or m.fire_slot >= 0 or m.char_depth > 0.0 or m.wet > 0.0 \
 				or not m.holes.is_empty() or m.has_meta(&"cut") or m.has_meta(&"dents") or m.has_meta(&"dent_torn"):
 			return true
 	return false
@@ -2444,6 +3001,7 @@ func _lay_piece(m: StructureMember, along: float, t: Transform3D) -> RigidBody3D
 	pcs.shape = _box_shape(size)
 	rb.add_child(pcs)
 	if m.has_meta(&"snapped"):
+		m.own_pieces()
 		m.pieces.append([pmi, pcs])
 	rb.mass = maxf(m.weight(tuning) / 9.81 * along / maxf(m.length(), 0.01), 0.05)
 	if maxf(size.x, maxf(size.y, size.z)) < Fittings.SMALL:

@@ -1,0 +1,17 @@
+# Landing 3 (#1399) on the GPU: the proper job (three bents, both rails at the hole's ends) as the engine comes
+# on at 40 km/h, in the valley at noon, from landing 2's nearer free camera, 11 m over the creek bed where the
+# engine comes down. What breaks: frames at their sills, trucks at the king bolt, wheels off axles, the
+# engine's cab, stack, dome and boiler. collapse.gd saves a frame every 2 ticks (30 a second), 20 s on.
+@start --size=1280x720 --fps=60 --game-args=--world=valley
+trestle_lab
+train_caption Landing 3: the bridge out at 40 km/h. Trucks, wheels, cab and boiler come off by their own blows.
+camera 1197 -9 -73 1189 -20 -80.5 70
+trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=60 kmh=40 hour=12 run_up=80 secs=20 shots=$OUT/frames
+@stop
+@encode $OUT/frames $OUT/film.mp4 30
+@encode $OUT/frames $OUT/film_third_speed.mp4 10
+@still $OUT/frames 90 $OUT/at_3s.jpg
+@still $OUT/frames 120 $OUT/at_4s.jpg
+@still $OUT/frames 180 $OUT/at_6s.jpg
+@still $OUT/frames 300 $OUT/at_10s.jpg
+@still $OUT/frames 590 $OUT/at_20s.jpg

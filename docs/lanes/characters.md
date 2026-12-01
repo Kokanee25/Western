@@ -19,11 +19,21 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 - No working girl for now (#698).
 - MetaHumans (#889): `tools/metahuman_to_game.sh <build>` in the Studio lays one into the git-ignored
   `assets/people/private/` (model `private/<build>`; never committed, #692's licence) with three lighter
-  levels cut at load (`<build>_lod1..3`, `PeopleBodies.glb_of/simplified/thin_cards`), the grooms' alpha cut,
-  his hair under a hat. Costs: `docs/reviews/2026-11-metahumans-town.md` (~18 with levels, like today's men;
-  ~150 MB textures a distinct man). Fetched by `tools/characters/fetch_private.sh` (CI's export, with
-  `STUDIO_TOKEN`); cast by `config/private_cast.json` (townsman, loudmouth; lod1; hat and vest re-dressed)
-  but **off**: his export wears only a vest and drawers. Sean picks how to dress him (#933's waiting issue).
+  levels cut at load (`<build>_lod1..3`), the grooms' alpha cut, textures at most 2048. Fetched by
+  `tools/characters/fetch_private.sh <build>` (a frozen GLB over 100 MB is in `.glb.part0/1`).
+- **The MetaHuman townsman** (NOT Harlan, Sean 2026-11-26; #1282, #1404): `config/private_cast.json` casts him as
+  every man (`everyone`) but the women and the player. **The wardrobe** (#1404): two builds, `sean_metahuman_k1`
+  (the working man: the shirt cut to his measures with sleeves rolled, braces, sewn trousers) and `c1` (the
+  cowboy: our vest, kerchief, chaps), and eight `looks` over them (six `outfit`s): a look's `build` when it's laid
+  in, else the cast's `build` (t1, frozen); tints (`braces`, `kerchief`, `chaps` too) and `off`. Picked by id, the
+  same every day. k1 and c1 aren't frozen until Sean's word (the #1404 waiting-on-Sean issue);
+  `fetch_private.sh --cast` lays in every build the cast names and skips an unfrozen one. On in debug and local
+  builds, **off in release exports** until #1300. Sean's build with the cast: the Studio's `private_build.yml`
+  (default `cast`) -> its private release `private-build`. The public CI fetches only s3 (for the hands).
+  Bench (valley, 15 townsfolk, headless): load peak 3,467 MB with the wardrobe (3,448 with t1 alone); night
+  people 6.0-6.4 ms against 5.5-5.8 with t1 alone on this workspace (cause not found; both over 4.0 here).
+  Left: the Meshy hat (#1343) not in the game yet; the trousers sewn or the bundle's (Sean's pick); his neck's
+  back, the beard rim; saloon B's wide shots run lavapipe out of memory (close views draw, on Vulkan at 960x540).
 
 ## Open
 - **First-person hands, option 2: in the game** (#914). `HeldHand` cuts MetaHuman Sean's hands, cuff and coat
@@ -43,11 +53,15 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   the stage's lamp glows cream-yellow, the cloud is a disc round the muzzle. `game_views.gd` steps the smoke
   by hand and puts the world's flash light out at 0.07 s; `--fog` for the valley's haze.
   No Hunt pictures reachable from a session: the judge works from memory.
-- **Harlan / MetaHuman Sean** (#692): waiting on Sean's Unreal re-export with blend shapes
+- **Harlan** (#692; a MetaHuman of his own, not the townsman): waiting on Sean's Unreal re-export with blend shapes
   (`Sean_blendshapes.zip` in the private `sean-metahuman` release).
 - A MetaHuman's finger bones point +Y to the tip with the hinge flipped (rest hand ~20° closed):
   `HeldHand._canonical_fingers` reframes them (from #919, closed unmerged; its Studio branch kept).
 - Talking face: four men's jaws go back more than down (#247).
+- **The townsman's sewn clothes** (Studio, private; its `docs/METAHUMAN.md` "The townsfolk wardrobe"): the shirt
+  is cut to his measures (`sewn_shirt_r2`); braces, kerchief and chaps in `sew_extras.py` (`hides: false`: a look
+  may leave them off). Store empty in a new container: rebuild what you need (free, ~4-6 min); the Studio's body
+  shots need ~11 GB, run them alone (with a build beside them the kernel kills them).
 - Proper garments (shirt, waistcoat, trousers as their own meshes): brief first; not in the slice.
 - The run's planting foot drifts (foot IK).
 - **Joe's people's clothes** (#1096): brief `docs/briefs/ute-dress.md` (plain, no beads etc.); waiting on Sean's OK of

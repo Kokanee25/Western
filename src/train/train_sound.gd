@@ -548,9 +548,7 @@ func _where_heard() -> StringName:
 	for b in train.view.solids:
 		own.append(b.get_rid())
 	var blocked := GameAudio.walled(holder, _ears_at, at, own)  # not through its own cars
-	var is_inside := GameAudio.inside(holder, at)
-	GameAudio._make_buses()
-	return (&"RoomMuffled" if blocked else &"Room") if is_inside else (&"Muffled" if blocked else &"Master")
+	return GameAudio.bus_for(GameAudio.room(holder, at), blocked)
 
 
 ## A one-shot's kind (for `solo`): chuff, cocks, clack, clank (a bang or bump), bell.

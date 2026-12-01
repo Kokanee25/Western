@@ -76,7 +76,8 @@ func _ready() -> void:
 	lost_below = to_global(Vector3(0.0, lowest - 10.0, 0.0)).y
 	Events.member_broken.connect(func(id: StringName) -> void:
 		if String(id).begins_with(String(structure_id) + "/"):
-			_intact_stale = true)
+			_intact_stale = true
+			_on_member_broken(id))
 
 
 func build() -> void:
@@ -410,7 +411,7 @@ func infer_supports() -> void:
 		m.support_points.clear()
 		m.support_boxes.clear()
 		m.touching.clear()
-		m.analysis_cache = {}
+		m.forget_analysis()
 		m.grounded = m.kind == &"pier"
 	for l: Array in _links:
 		var m: StructureMember = l[0]
@@ -499,7 +500,6 @@ func carry(train: Train) -> bool:
 				var each := float(car.mass) * g * 0.5 / 4.0  # a truck's share, on two axles, two rails
 				for ax in [-half, half]:
 					_put(want, truck + float(ax), each)
-					_rails_give(truck + float(ax))
 	elif train.wreck != null:
 		# Off the rails: the cars still on the deck weigh on it where they lie (a car's weight at a
 		# quarter of its length either side of its middle, half on each rail).
@@ -523,7 +523,6 @@ func carry(train: Train) -> bool:
 			var each := rb.mass * 9.81 / 4.0
 			for d in [-quarter, quarter]:
 				_put(want, s + float(d), each)
-				_rails_give(s + float(d))
 	Prof.add(&"trestle_want", Time.get_ticks_usec() - u)
 	var changed := false
 	for id in _loaded:
@@ -628,27 +627,729 @@ func _stringer_at(q: int, s: float) -> StructureMember:
 var _by_chord := {}
 
 
-## A rail over s with no ties under it for `rail_span` m about s (the deck gone from under it) can't
-## carry a wheel there: the iron bows down and tears off its spikes (TrackChunk.tear_loose), so
-## whatever's on it goes down with it. Empty, it hangs on its joints as any chunk's.
-func _rails_give(s: float) -> void:
-	if s < from_s or s > to_s:
-		return
-	var half := tt.rail_span * 0.5
-	var i := _tie_index(s - half)
-	var any := false
-	while i < ties.size() and float(ties[i][1]) <= s + half:
-		var tie: StructureMember = ties[i][0]
-		if is_instance_valid(tie) and not tie.broken:
-			return  # held there
-		any = true
-		i += 1
-	if not any:
-		return
+# --- The rails over a hole (#658) ----------------------------------------------------------------
+
+## The rails as the iron would behave over a hole (Sean's notes on #658, "how the track would
+## really behave"):
+##   - A rail is a beam on its ties. Past its last standing tie, or between two far apart, it can
+##     carry a wheel only as far as its bending strength allows (`rail_moment`: a 56-60 lb rail
+##     carries an engine's axle ~0.4 m past a tie, a car's ~1.7 m). Past that it bows down,
+##     tears off its spikes and goes (TrackChunk.tear_loose): the wheel goes with it. Worked out
+##     every tick for every wheel on the bridge (`bear`), the 1D train's and the wreck's.
+##   - A rail with every tie under it gone doesn't drop free: it hangs from its joint bars on the
+##     rails either side (a pin at each joint, `_hang`), so a long hole leaves the track sagging
+##     across it like a rope ladder (a washout's), and from the cab the line looks whole.
+##   - A hanging rail carries a wheel only while the pull at its joints (the load over the sine of
+##     its slope, half each end) is under the joint bars' bolts in shear (`joint_pull`): it sags,
+##     the nose dips into it, and its joints let go and it goes down with what's on it.
+##   - Only a charge at the rail cuts it (TrackChunk: FM 5-250's rail charge); a charge low on a
+##     bent never touches the rails 26 m up. What reaches them is the deck going from under them.
+## Hanging rails: {body, member, side, a, b}; their pins: {joint, a (member id), b (member id or
+## &"" for the rail's own end on a standing rail)}.
+var hanging: Array[Dictionary] = []
+var _pins: Array[Dictionary] = []
+## A rail being torn off its spikes or cut (it flies, it isn't let down to hang).
+var _tearing := false
+## Till a tie's damaged, no wheel on the bridge can be past a tie's reach.
+var _ties_hurt := false
+## Each wreck body's place along the line last tick (its trucks' s, found from it each tick).
+var _wheel_s := {}
+## What the rails did under the wheels, in order (for the lab): {t, what, s, side}.
+var rail_events: Array[Dictionary] = []
+
+
+## What falls together falls by its layer, never one body wrapped round a timber that stays
+## (#658): the ties with the guard timbers bolted over their ends (the ladder of the deck), each
+## stringer alone, a bent's members (posts, cap, sills, braces, girts) together; each rail alone
+## (it hangs or goes by its own joints). Clumped by touching alone, a blown bent's top story fell as
+## one body with the ties that lay over the stringers on its cap: hooked round a stringer lying on
+## the standing caps either side, it hung there at deck height, and the train stopped on it.
+const _LAYER := {&"tie": 1, &"guard": 1, &"stringer": 2, &"rail": 3}
+
+
+func _clump_with(id: StringName) -> Array[StringName]:
+	var m := get_member(id)
+	var out: Array[StringName] = []
+	if m == null or _spiking.has(id):
+		return out  # (a tie still spiked to a rail over it hangs from it, alone: `_spike`)
+	var layer := int(_LAYER.get(m.kind, 0))
+	if layer >= 2:
+		return out
+	for n in m.touching:
+		var o := get_member(n)
+		if o != null and int(_LAYER.get(o.kind, 0)) == layer and not _spiking.has(n):
+			out.append(n)
+	return out
+
+
+# --- The ties hang from the rails by their spikes (#1372) -------------------------------------------
+
+## Sean on #658: "the spikes let go before the rail does, but the ties tend to stay spiked and hang
+## like a rope ladder". A tie whose stringers fall from under it while a rail still lies over it
+## (standing, or hanging on its joints) doesn't go down with the deck: it's its own body, pinned to
+## each rail over it where the rail sat on it (`spikes_a_rail` spikes there), and it hangs from them.
+## Its spikes draw (`spike_pull` each, the Wood Handbook's withdrawal) when what holds it pulls
+## harder than they do: struck by the engine or a timber falling on it, or snatched as the rail it
+## hangs from lands; then it falls. A rail that goes down (torn off, let go at its joints, cut) takes
+## its ties with it; one that's cut leaves each tie spiked to the length over it. The guards and the
+## rest of the deck still fall. 0 `spike_pull`: the ties fall with the deck, as in round 3.
+## Ties falling in this drop with a rail over them (`_drop`).
+var _spiking := {}
+## Each tie's spikes on one rail: {joint, tie, rail (member ids), body (the tie's), target (the rail
+## member standing, or its body), side}.
+var spikes: Array[Dictionary] = []
+## Each spiked tie's velocity a tick before (`_draw_spikes`).
+var _tie_v := {}
+## Ties drawn off their spikes (for the lab).
+var ties_drawn := 0
+
+
+func _drop(ids: Array[StringName], at_most := 0) -> Array[StringName]:
+	if tt == null or tt.spike_pull <= 0.0 or _restoring:
+		return super._drop(ids, at_most)
+	for id in ids:
+		var m := get_member(id)
+		if m != null and m.kind == &"tie" and not _over_tie(_s_of_tie(id)).is_empty():
+			_spiking[id] = true
+	var out := super._drop(ids, at_most)
+	_spiking.clear()
+	return out
+
+
+func _s_of_tie(id: StringName) -> float:
+	if _tie_s.is_empty():
+		for pair: Array in ties:
+			_tie_s[(pair[0] as StructureMember).member_id] = float(pair[1])
+	return float(_tie_s.get(id, NAN))
+
+
+## The rails over a tie at s: [side, what's there to hang from (the rail standing, or its hanging
+## body), the rail's id].
+func _over_tie(s: float) -> Array:
+	var out := []
+	if is_nan(s):
+		return out
 	for side in [-1, 1]:
 		var r := rail_at(side, s)
+		if r == null:
+			continue
+		if not r.broken:
+			out.append([side, r, r.member_id])
+			continue
+		for h: Dictionary in hanging:
+			if h.member == r and is_instance_valid(h.body):
+				out.append([side, h.body, r.member_id])
+	return out
+
+
+## A falling tie hung from the rails over it by its spikes.
+func _spike(rb: RigidBody3D, tie: StructureMember) -> void:
+	var s := _s_of_tie(tie.member_id)
+	var n := 0
+	for o: Array in _over_tie(s):
+		var x := float(o[0]) * (train_tuning.gauge * 0.5 + train_tuning.rail_size.x * 0.5)
+		_spike_pin(rb, tie.member_id, o[1], o[2], int(o[0]), global_transform * (line.transform_at(s) * Vector3(x, -train_tuning.rail_size.y, 0.0)))
+		n += 1
+	if n > 0:
+		_spiked(rb)
+
+
+func _spiked(rb: RigidBody3D) -> void:
+	rb.set_meta(&"spiked", true)
+	# Its spikes bind in the wood as it swings on them (hinged on its two, it swung on for good).
+	rb.angular_damp = HANG_DAMP
+	rb.contact_monitor = true  # (struck: `_draw_spikes`)
+	rb.max_contacts_reported = 4
+
+
+func _spike_pin(rb: RigidBody3D, tie: StringName, target: PhysicsBody3D, rail: StringName, side: int, at: Vector3) -> void:
+	var j := PinJoint3D.new()
+	j.name = "Spikes"
+	add_child(j)
+	j.global_position = at
+	j.node_a = j.get_path_to(rb)
+	j.node_b = j.get_path_to(target)
+	rb.add_collision_exception_with(target)  # (it hangs under the rail's foot: they don't fight)
+	spikes.append({"joint": j, "tie": tie, "rail": rail, "body": rb, "target": target, "side": side})
+
+
+## Rail `id` became a body (hanging, torn off, let down): its ties' spikes go with it.
+func _spikes_to(rail_rb: RigidBody3D, id: StringName) -> void:
+	for sp: Dictionary in spikes:
+		if sp.rail != id or sp.target == rail_rb or not is_instance_valid(sp.joint) or not is_instance_valid(sp.body):
+			continue
+		var at := (sp.joint as Node3D).global_position
+		(sp.joint as Node).queue_free()
+		var j := PinJoint3D.new()
+		j.name = "Spikes"
+		add_child(j)
+		j.global_position = at
+		j.node_a = j.get_path_to(sp.body)
+		j.node_b = j.get_path_to(rail_rb)
+		(sp.body as RigidBody3D).add_collision_exception_with(rail_rb)
+		sp["joint"] = j
+		sp["target"] = rail_rb
+
+
+## Rail `m` broken: a cut one's ties are spiked to the length over each (the stretch that flew had
+## none worth keeping); any still spiked to the rail where it stood let go (it's gone from there).
+func _rail_spikes_broken(m: StructureMember) -> void:
+	var pieces: Array = m.get_meta(&"cut_pieces", [])
+	var go: Array[int] = []
+	for k in spikes.size():
+		var sp: Dictionary = spikes[k]
+		if sp.rail != m.member_id or sp.target != m:
+			continue
+		var at := (sp.joint as Node3D).global_position if is_instance_valid(sp.joint) else Vector3.INF
+		var to: StructureMember = null
+		for p: StructureMember in pieces:
+			if is_instance_valid(p) and not p.broken and _to_member(p, at) < 0.3:
+				to = p
+		if to == null:
+			go.append(k)
+			continue
+		if is_instance_valid(sp.joint):
+			(sp.joint as Node).queue_free()
+		var j := PinJoint3D.new()
+		j.name = "Spikes"
+		add_child(j)
+		j.global_position = at
+		j.node_a = j.get_path_to(sp.body)
+		j.node_b = j.get_path_to(to)
+		sp["joint"] = j
+		sp["target"] = to
+		sp["rail"] = to.member_id
+	_draw(go)
+
+
+## How far a point (world) is from a member's middle line.
+static func _to_member(m: StructureMember, p: Vector3) -> float:
+	var half := m.length() * 0.5
+	var l := m.global_transform.affine_inverse() * p
+	var ax := m.axis_index()
+	var along := clampf(l[ax], -half, half)
+	var on := Vector3.ZERO
+	on[ax] = along
+	return (m.global_transform * on).distance_to(p)
+
+
+## Spikes (indices into `spikes`) drawn: their ties fall (a tie with spikes left on the other rail
+## hangs from that one).
+func _draw(list: Array[int]) -> void:
+	list.sort()
+	for k in range(list.size() - 1, -1, -1):
+		var sp: Dictionary = spikes[list[k]]
+		if is_instance_valid(sp.joint):
+			(sp.joint as Node).queue_free()
+		spikes.remove_at(list[k])
+		var rb := sp.body as RigidBody3D
+		if is_instance_valid(rb):
+			_wake_held(rb)
+			if not spikes.any(func(o: Dictionary) -> bool: return o.body == rb):
+				rb.angular_damp = 0.0
+				_tie_v.erase(rb)
+				ties_drawn += 1
+
+
+## The pull on each hanging tie's spikes (#1372): what holds it is its pins, m (a - g) less what
+## touches it (the contacts' impulses over the tick: the engine striking it, a timber landing on it);
+## past its spikes' withdrawal (`spike_pull` each) they draw and it goes.
+func _draw_spikes(delta: float) -> void:
+	var u := Time.get_ticks_usec()
+	var n := {}
+	for sp: Dictionary in spikes:
+		n[sp.body] = int(n.get(sp.body, 0)) + 1
+	var go := {}
+	var on_rail := {}
+	for rb: Object in n:
+		if not is_instance_valid(rb):
+			go[rb] = true
+			continue
+		var b := rb as RigidBody3D
+		if b.sleeping or b.freeze:
+			_tie_v.erase(b)
+			continue
+		var v_was: Vector3 = _tie_v.get(b, b.linear_velocity)
+		_tie_v[b] = b.linear_velocity
+		var st := PhysicsServer3D.body_get_direct_state(b.get_rid())
+		var j := Vector3.ZERO
+		if st != null:
+			for i in st.get_contact_count():
+				j += st.get_contact_impulse(i)
+		var pull := (b.mass * ((b.linear_velocity - v_was) / delta - Vector3.DOWN * 9.81) - j / delta).length()
+		if pull > tt.spike_pull * tt.spikes_a_rail * int(n[rb]):
+			go[rb] = true
+		else:
+			# What it hangs on its rails: their load as a wheel's is (`bear`).
+			for sp: Dictionary in spikes:
+				if sp.body == rb:
+					on_rail[sp.rail] = float(on_rail.get(sp.rail, 0.0)) + pull / float(n[rb])
+	# A hanging rail carries what's on its ties as it carries a wheel: the load over the sine of its
+	# slope, half each end, against its joints (`joint_pull`). (Through its ties, an engine come down
+	# on the ladder was held by it: the joints never saw its weight, #1372.)
+	for h: Dictionary in hanging:
+		var load := float(on_rail.get((h.member as StructureMember).member_id, 0.0))
+		if load <= 0.0 or not is_instance_valid(h.body) or h.get("go", false):
+			continue
+		var slope := absf(_rail_frame(h.body as RigidBody3D).basis.z.normalized().y)
+		var p := load * 0.5 / maxf(slope, 0.05)
+		if p > tt.joint_pull:
+			rail_events.append({"t": _clock(), "what": "joints let go", "why": "its ties", "s": snappedf((float(h.a) + float(h.b)) * 0.5, 0.1), "side": int(h.side), "pull_kn": int(p / 1000.0)})
+			h["go"] = true
+	for k in range(hanging.size() - 1, -1, -1):
+		if hanging[k].get("go", false):
+			_let_go_of((hanging[k].member as StructureMember).member_id)
+	if not go.is_empty():
+		var list: Array[int] = []
+		for k in spikes.size():
+			if go.has(spikes[k].body):
+				list.append(k)
+		_draw(list)
+	Prof.add(&"trestle_bear", Time.get_ticks_usec() - u)
+
+
+func cut_rail(m: StructureMember, at: Vector3, push := Vector3.ZERO) -> Array[StringName]:
+	if m != null and is_instance_valid(m) and not m.broken:
+		var r := _rail_entry(m)
+		rail_events.append({"t": _clock(), "what": "cut", "s": snappedf((float(r.get("a", 0.0)) + float(r.get("b", 0.0))) * 0.5, 0.1), "side": int(r.get("side", 0))})
+	_tearing = true
+	var out := super.cut_rail(m, at, push)
+	_tearing = false
+	return out
+
+
+func tear_loose(m: StructureMember, push := Vector3.ZERO) -> Array[StringName]:
+	_tearing = true
+	var out := super.tear_loose(m, push)
+	_tearing = false
+	return out
+
+
+func member_damaged(m: StructureMember) -> void:
+	super.member_damaged(m)
+	_intact_stale = true
+
+
+## A member of it broken (fallen, cut, torn): a tie gone wakes the rails' reach under the wheels; a
+## rail torn away lets go of what hung from it.
+func _on_member_broken(id: StringName) -> void:
+	var m := get_member(id)
+	if m == null:
+		return
+	if m.kind == &"tie":
+		_ties_hurt = true
+	elif m.kind == &"rail":
+		_ties_hurt = true
+		_let_go_of(id, true)
+		_rail_spikes_broken(m)
+	elif m.kind in [&"post", &"bent_sill", &"cap"] and not m.has_meta(&"cut_pieces"):
+		# A bent's member falling (not cut: its pieces still hold what's framed to it) drags the
+		# girts and longitudinal braces bolted to it off the next bent (#658): left standing on that
+		# bent alone, a static shelf to the physics, they held a blown bent's 40 t tower up at the
+		# deck by its posts (round 2's "stopped on what was left").
+		for d in m.dependents:
+			var o := get_member(d)
+			if o != null and not o.broken and o.kind in [&"girt", &"brace"] and not _to_tear.has(d):
+				if _to_tear.is_empty():
+					_tear_framing.call_deferred()
+				_to_tear.append(d)
+
+
+## A falling tie leaves the rails over it (#658): the spikes pull out at a few kN (a tie and
+## what's clumped with it weigh tonnes), and it drops away from the iron. Framed face to face and
+## shrunk 2 cm as it falls, the tie still lay inside the physics' contact margin under the rail,
+## and the rails (standing, or hanging on their joints) held the blown bents' top stories and the
+## stringers on them at deck height for good: so a piece with ties in it doesn't touch the rails
+## over them, and a rail let down to hang doesn't touch the falling ties under it.
+var _tie_s := {}
+
+
+func _off_the_spikes(rb: RigidBody3D, ids: Array) -> void:
+	# What rested on it and still stands (a stringer on a fallen cap, a rail on a fallen tie): it's
+	# falling away from them, so they don't hold it by the contact's margin. (They meet again only if
+	# they fall too, as bodies of their own.)
+	for id in ids:
+		var m := get_member(id)
+		if m == null:
+			continue
+		for d in m.dependents:
+			var o := get_member(d)
+			if o != null and not o.broken and is_instance_valid(o):
+				rb.add_collision_exception_with(o)
+	if _tie_s.is_empty():
+		for pair: Array in ties:
+			_tie_s[(pair[0] as StructureMember).member_id] = float(pair[1])
+	var lo := INF
+	var hi := -INF
+	for id in ids:
+		if _tie_s.has(id):
+			lo = minf(lo, float(_tie_s[id]))
+			hi = maxf(hi, float(_tie_s[id]))
+	if lo == INF:
+		return
+	rb.set_meta(&"tie_s", Vector2(lo, hi))
+	for h: Dictionary in hanging:
+		if float(h.b) >= lo - 0.1 and float(h.a) <= hi + 0.1 and is_instance_valid(h.body):
+			rb.add_collision_exception_with(h.body)
+
+
+## A rail let down to hang: not touching the falling ties that were under it.
+func _off_the_ties(rail_rb: RigidBody3D, a: float, b: float) -> void:
+	for o in rubble:
+		if not is_instance_valid(o) or o == rail_rb or not o.has_meta(&"tie_s"):
+			continue
+		var span: Vector2 = o.get_meta(&"tie_s")
+		if span.y >= a - 0.1 and span.x <= b + 0.1:
+			rail_rb.add_collision_exception_with(o)
+
+
+var _to_tear: Array[StringName] = []
+
+
+## The framing a fallen bent member dragged down (`_on_member_broken`), down with it.
+func _tear_framing() -> void:
+	var ids: Array[StringName] = []
+	for id in _to_tear:
+		var o := get_member(id)
+		if o != null and not o.broken:
+			ids.append(id)
+	_to_tear.clear()
+	if ids.is_empty() or not collapses:
+		return
+	rail_events.append({"t": _clock(), "what": "framing torn off", "n": ids.size()})
+	_drop(ids)
+	settle_soon()
+
+
+## The rails entry (TrackChunk.rails) holding `m`, or {}.
+func _rail_entry(m: StructureMember) -> Dictionary:
+	for r: Dictionary in rails:
+		if r.member == m:
+			return r
+	return {}
+
+
+## A rail fallen with nothing under it: pinned at each end to the rail it's jointed to there (one
+## standing, or one hanging already), if there's one; with none it falls free.
+func _hang(rb: RigidBody3D, m: StructureMember) -> void:
+	var r := _rail_entry(m)
+	if r.is_empty() or r.get("gap", false):
+		return
+	var side := int(r.side)
+	var x := float(side) * (train_tuning.gauge * 0.5 + train_tuning.rail_size.x * 0.5)
+	var pinned := 0
+	for end in [float(r.a), float(r.b)]:
+		var other: Dictionary = {}
+		for o: Dictionary in rails:
+			if o == r or int(o.side) != side or o.get("gap", false):
+				continue
+			if absf(float(o.b) - end) < 0.02 or absf(float(o.a) - end) < 0.02:
+				other = o
+				break
+		if other.is_empty():
+			continue
+		var om: StructureMember = other.member
+		var target: PhysicsBody3D = null
+		if is_instance_valid(om) and not om.broken:
+			target = om
+		else:
+			for h: Dictionary in hanging:
+				if h.member == om and is_instance_valid(h.body):
+					target = h.body
+		if target == null:
+			continue
+		_pin(rb, m, target, om.member_id, global_transform * _rail_point(x, end))
+		pinned += 1
+	_off_the_ties(rb, float(r.a), float(r.b))
+	if pinned > 0:
+		_hung(rb, m, r)
+		rail_events.append({"t": _clock(), "what": "hangs", "s": snappedf((float(r.a) + float(r.b)) * 0.5, 0.1), "side": side, "pins": pinned})
+
+
+## A joint bar's pin: rail `m`'s body to what it's jointed to there (`b`: a standing rail, or a
+## hanging one's body), at `at` (world).
+func _pin(rb: RigidBody3D, m: StructureMember, target: PhysicsBody3D, b: StringName, at: Vector3) -> void:
+	var j := PinJoint3D.new()
+	j.name = "RailJoint"
+	add_child(j)
+	j.global_position = at
+	j.node_a = j.get_path_to(rb)
+	j.node_b = j.get_path_to(target)
+	_pins.append({"joint": j, "a": m.member_id, "b": b})
+
+
+const HANG_DAMP := 1.5
+
+
+## Rail `m`'s body hangs (its rails entry `r`).
+func _hung(rb: RigidBody3D, m: StructureMember, r: Dictionary) -> void:
+	rb.set_meta(&"hanging_rail", m.member_id)
+	rb.contact_monitor = true  # (struck: `_struck`)
+	rb.max_contacts_reported = 6
+	# Its joint bars rub on its ends as it swings: it comes to rest in a few swings (with the
+	# physics' own damping alone it swung over half a minute, and a save caught it mid-swing).
+	rb.angular_damp = HANG_DAMP
+	hanging.append({"body": rb, "member": m, "side": int(r.side), "a": float(r.a), "b": float(r.b)})
+
+
+## Every pin on rail `id` lets go (its joint bars' bolts sheared): `anchors_only`, only the pins
+## where it's the standing rail another hangs from (it's been torn away under them).
+func _let_go_of(id: StringName, anchors_only := false) -> void:
+	for k in range(_pins.size() - 1, -1, -1):
+		var p: Dictionary = _pins[k]
+		if p.b != id and (anchors_only or p.a != id):
+			continue
+		if is_instance_valid(p.joint):
+			(p.joint as Node).queue_free()
+		_pins.remove_at(k)
+		for h: Dictionary in hanging:
+			if (h.member as StructureMember).member_id in [p.a, p.b] and is_instance_valid(h.body):
+				var rb := h.body as RigidBody3D
+				_wake_held(rb)
+				if (h.member as StructureMember).member_id == id and not anchors_only:
+					rb.angular_damp = 0.0
+	for sp: Dictionary in spikes:
+		if sp.rail == id and is_instance_valid(sp.body):
+			_wake_held(sp.body as RigidBody3D)
+	if not anchors_only:
+		for k in range(hanging.size() - 1, -1, -1):
+			if (hanging[k].member as StructureMember).member_id == id:
+				hanging.remove_at(k)
+
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if not hanging.is_empty():
+		_struck(delta)
+	if not spikes.is_empty():
+		_draw_spikes(delta)
+
+
+## A hanging rail struck (#1372): what hits it (a falling engine, a car, a timber) pulls on its
+## joints as hard as it's stopped, the contacts' impulses over the tick; past what its joints hold
+## (`joint_pull` a pin) they let go. Round 3's pins held anything but a wheel on the rail (`bear`):
+## the lengths hanging inside a hole were an iron net, and the engine stopped dead in it 2 m under
+## the deck whatever its speed.
+func _struck(delta: float) -> void:
+	var u := Time.get_ticks_usec()
+	var pins := {}
+	for p: Dictionary in _pins:
+		pins[p.a] = int(pins.get(p.a, 0)) + 1
+	for h: Dictionary in hanging:
+		var rb := h.body as RigidBody3D
+		if not is_instance_valid(rb) or rb.sleeping or h.get("go", false):
+			continue
+		var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
+		if st == null:
+			continue
+		var j := Vector3.ZERO
+		for i in st.get_contact_count():
+			j += st.get_contact_impulse(i)
+		var pull := j.length() / maxf(delta, 1e-4)
+		var n := maxi(int(pins.get((h.member as StructureMember).member_id, 0)), 1)
+		if pull > tt.joint_pull * n:
+			rail_events.append({"t": _clock(), "what": "struck, joints let go", "s": snappedf((float(h.a) + float(h.b)) * 0.5, 0.1), "side": int(h.side), "pull_kn": int(pull / 1000.0)})
+			h["go"] = true
+	for k in range(hanging.size() - 1, -1, -1):
+		if hanging[k].get("go", false):
+			_let_go_of((hanging[k].member as StructureMember).member_id)
+	Prof.add(&"trestle_bear", Time.get_ticks_usec() - u)
+
+
+## A piece let go (its rail's joints, its spikes): its own body again, awake, and, if RubbleSleep held
+## it still, what's held lying on it let go with it (a guard frozen on the hanging ties stayed in the
+## air when they fell, and the engine came to rest on it at the deck, #1372).
+func _wake_held(rb: RigidBody3D) -> void:
+	if rb.freeze and rb.has_meta(&"held_still"):
+		RubbleSleep.let_go(rb, " (its rail let go)")
+	rb.freeze = false
+	rb.sleeping = false
+
+
+func _clock() -> float:
+	return float(Engine.get_physics_frames()) / float(Engine.physics_ticks_per_second)
+
+
+## The train's wheels on the bridge this tick, each {s, side, at (world), n (newtons on that rail)}:
+## the 1D train's at its axles on the rails, or the wreck's bodies' trucks where they bear on the
+## line (within a hand of the rails' height over them).
+func wheels(train: Train) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var sim := train.sim
+	if sim == null:
+		return out
+	var g := 9.81
+	if train.wreck == null:
+		for i in sim.cars.size():
+			var car: Dictionary = sim.cars[i]
+			var half: float = tt.engine_axle_half if String(car.kind) in ["engine", "tender"] else tt.axle_half
+			for w in 2:
+				var truck := sim.truck_s(i, w)
+				if truck < from_s - 3.0 or truck > to_s + 3.0:
+					continue
+				var each := float(car.mass) * g / 8.0  # a truck, two axles, two rails
+				for ax in [-half, half]:
+					var at_s := truck + float(ax)
+					for side in [-1, 1]:
+						out.append({"s": at_s, "side": side, "at": null, "n": each})
+		return out
+	var w := train.wreck
+	var inv := line.global_transform.affine_inverse()
+	for i in w.bodies.size():
+		var rb := w.body(i)
+		if rb == null or rb.freeze:
+			continue
+		var car: Dictionary = sim.cars[int(w.bodies[i].car)]
+		var part := String(w.bodies[i].part)
+		if part != "whole":
+			continue
+		var tr: Vector2 = car.trucks
+		var d := absf(tr.y - tr.x) * 0.5
+		var key := rb.get_instance_id()
+		var last: Array = _wheel_s.get(key, [])
+		for k in 2:
+			var local := inv * (rb.global_transform * Vector3(0.0, 0.0, -d if k == 0 else d))
+			var s0: float = float(last[k]) if last.size() == 2 else sim.truck_s(int(w.bodies[i].car), k)
+			var s1 := _near_s(local, s0)
+			if last.size() == 2:
+				last[k] = s1
+			else:
+				last = [s1, s1] if k == 0 else last
+			if s1 < from_s or s1 > to_s:
+				continue
+			var f := line.transform_at(s1)
+			var rel := f.affine_inverse() * local
+			if rel.y < -1.2 or rel.y > 0.8 or absf(rel.x) > 1.6:
+				continue  # not on the line's rails (fallen past them, or off the side)
+			var each := rb.mass * g / 4.0  # a truck's half, on each of its two rails
+			for side in [-1, 1]:
+				out.append({"s": s1, "side": side, "at": line.global_transform * (f * Vector3(float(side) * train_tuning.gauge * 0.5, rel.y, 0.0)), "n": each})
+		_wheel_s[key] = last
+	return out
+
+
+## s on the line nearest `local` (the line's space), from a guess a few metres off: two steps along
+## the tangent (the curve's own nearest point is a search of the whole curve).
+func _near_s(local: Vector3, s: float) -> float:
+	for k in 3:
+		var f := line.transform_at(s)
+		s = clampf(s + (local - f.origin).dot(-f.basis.z), 0.0, line.length)
+	return s
+
+
+## Each tick, for every wheel on the bridge: the rail under it past its reach gives; a hanging rail
+## with more on it than its joints can hang lets go. Returns how many rails went.
+func bear(train: Train) -> int:
+	if rails.is_empty() or (not _ties_hurt and hanging.is_empty()):
+		return 0
+	var u := Time.get_ticks_usec()
+	var list := wheels(train)
+	var went := 0
+	var on_hung := {}
+	for wh: Dictionary in list:
+		var s: float = wh.s
+		if s < from_s or s > to_s:
+			continue
+		var side: int = wh.side
+		var r := rail_at(side, s)
 		if r != null and not r.broken:
-			tear_loose(r, Vector3.DOWN)
+			if _ties_hurt and _past_reach(r, side, s, float(wh.n)):
+				rail_events.append({"t": _clock(), "what": "gives", "s": snappedf(s, 0.1), "side": side, "n": int(wh.n)})
+				tear_loose(r, Vector3.DOWN)
+				went += 1
+			continue
+		if wh.at == null:
+			continue
+		for k in hanging.size():
+			var h: Dictionary = hanging[k]
+			if int(h.side) != side or s < float(h.a) - 0.3 or s > float(h.b) + 0.3 or not is_instance_valid(h.body):
+				continue
+			if _to_rail((h.body as RigidBody3D), wh.at as Vector3) < 0.9:
+				on_hung[k] = float(on_hung.get(k, 0.0)) + float(wh.n)
+	for k in on_hung:
+		var h: Dictionary = hanging[k]
+		var rb := h.body as RigidBody3D
+		var slope := absf(_rail_frame(rb).basis.z.normalized().y)
+		var pull := float(on_hung[k]) * 0.5 / maxf(slope, 0.05)
+		if pull > tt.joint_pull:
+			rail_events.append({"t": _clock(), "what": "joints let go", "s": snappedf((float(h.a) + float(h.b)) * 0.5, 0.1), "side": int(h.side), "pull_kn": int(pull / 1000.0)})
+			h["go"] = true
+	for k in range(hanging.size() - 1, -1, -1):
+		if hanging[k].get("go", false):
+			_let_go_of((hanging[k].member as StructureMember).member_id)
+			went += 1
+	Prof.add(&"trestle_bear", Time.get_ticks_usec() - u)
+	return went
+
+
+## How far a world point is from a fallen rail's middle line (its segment, end to end).
+static func _to_rail(rb: RigidBody3D, p: Vector3) -> float:
+	var xf := _rail_frame(rb)
+	var half := xf.basis.z.length() * 0.5
+	var l := Transform3D(xf.basis.orthonormalized(), xf.origin).affine_inverse() * p
+	return Vector3(l.x, l.y, maxf(absf(l.z) - half, 0.0)).length()
+
+
+## A fallen rail's box: its frame in the world, its basis z scaled to the rail's length.
+static func _rail_frame(rb: RigidBody3D) -> Transform3D:
+	for c in rb.get_children():
+		if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
+			var g := (c as CollisionShape3D).global_transform
+			var size := ((c as CollisionShape3D).shape as BoxShape3D).size
+			return Transform3D(g.basis.orthonormalized() * Basis.from_scale(Vector3(1.0, 1.0, size.z)), g.origin)
+	return Transform3D(rb.global_basis.orthonormalized() * Basis.from_scale(Vector3(1.0, 1.0, 9.0)), rb.global_position)
+
+
+## A wheel of `n` newtons at s on rail r: past what the iron can carry from the standing ties under
+## it (the ties along the run of standing rails it's on, either side of s): between two, a beam's
+## P a b / L; past the last, a cantilever's P d; against `rail_moment`.
+func _past_reach(r: StructureMember, side: int, s: float, n: float) -> bool:
+	# The run of standing rails s is on (joint bars carry it across a joint).
+	var lo := s
+	var hi := s
+	var grew := true
+	while grew:
+		grew = false
+		for o: Dictionary in rails:
+			if int(o.side) != side or o.get("gap", false):
+				continue
+			var om: StructureMember = o.member
+			if not is_instance_valid(om) or om.broken:
+				continue
+			if float(o.a) < lo - 0.001 and float(o.b) >= lo - 0.02:
+				lo = float(o.a)
+				grew = true
+			if float(o.b) > hi + 0.001 and float(o.a) <= hi + 0.02:
+				hi = float(o.b)
+				grew = true
+	var below := -INF
+	var above := INF
+	var i := _tie_index(s)
+	var k := i - 1
+	while k >= 0 and float(ties[k][1]) >= lo - 0.01:
+		var tie: StructureMember = ties[k][0]
+		if is_instance_valid(tie) and not tie.broken:
+			below = float(ties[k][1])
+			break
+		k -= 1
+	k = i
+	while k < ties.size() and float(ties[k][1]) <= hi + 0.01:
+		var tie: StructureMember = ties[k][0]
+		if is_instance_valid(tie) and not tie.broken:
+			above = float(ties[k][1])
+			break
+		k += 1
+	var moment := 0.0
+	if below > -INF and above < INF:
+		var span := maxf(above - below, 0.01)
+		moment = n * (s - below) * (above - s) / span
+	elif below > -INF:
+		moment = n * (s - below)
+	elif above < INF:
+		moment = n * (above - s)
+	else:
+		return true  # nothing under it at all
+	return moment > tt.rail_moment
 
 
 ## The first tie at or after s.
@@ -732,11 +1433,6 @@ func _intact_caps() -> Dictionary:
 	return _intact
 
 
-func _on_member_damaged(m: StructureMember) -> void:
-	super._on_member_damaged(m)
-	_intact_stale = true
-
-
 static func _same(a: PackedVector2Array, b: PackedVector2Array) -> bool:
 	if a.size() != b.size():
 		return false
@@ -778,6 +1474,15 @@ func _enter_rubble(rb: RigidBody3D) -> void:
 	if tt == null:
 		return
 	var ids: Array = rb.get_meta(&"members", [])
+	if ids.size() == 1 and not _restoring:
+		var only := get_member(ids[0])
+		if only != null and only.kind == &"rail" and not only.has_meta(&"cut"):
+			_spikes_to(rb, only.member_id)  # (its ties with it)
+			if not _tearing:
+				_hang(rb, only)
+	_off_the_spikes(rb, ids)
+	if ids.size() == 1 and _spiking.has(ids[0]):
+		_spike(rb, get_member(ids[0]))
 	if ids.size() <= tt.section_members:
 		return
 	var lo := INF
@@ -948,9 +1653,43 @@ func save_dict() -> Dictionary:
 		for id in rb.get_meta(&"members", []):
 			ids.append(String(id).trim_prefix(prefix))
 		var t := inv * rb.global_transform
-		pieces.append({"members": ids, "origin": [t.origin.x, t.origin.y, t.origin.z],
-			"basis": [t.basis.x.x, t.basis.x.y, t.basis.x.z, t.basis.y.x, t.basis.y.y, t.basis.y.z, t.basis.z.x, t.basis.z.y, t.basis.z.z]})
-	return {"crossing": crossing_id, "broken": broken, "rubble": pieces}
+		var piece := {"members": ids, "origin": [t.origin.x, t.origin.y, t.origin.z],
+			"basis": [t.basis.x.x, t.basis.x.y, t.basis.x.z, t.basis.y.x, t.basis.y.y, t.basis.y.z, t.basis.z.x, t.basis.z.y, t.basis.z.z]}
+		if rb.freeze and rb.has_meta(&"held_still"):
+			piece["held"] = true  # (RubbleSleep's: held again where it's laid back)
+		pieces.append(piece)
+	# The cuts (a cut rail's lengths standing, #1372), and each hanging rail's pins where they hold
+	# it (in its body's own frame: it hung where it lay).
+	var cuts := {}
+	for id: String in d.get("cuts", {}):
+		cuts[id.trim_prefix(prefix)] = d.cuts[id]
+	var pins := []
+	var body_of := _bodies_by_member()
+	for p: Dictionary in _pins:
+		var rb: RigidBody3D = body_of.get(p.a)
+		if rb == null or not is_instance_valid(p.joint):
+			continue
+		var at := rb.global_transform.affine_inverse() * (p.joint as Node3D).global_position
+		pins.append({"a": String(p.a).trim_prefix(prefix), "b": String(p.b).trim_prefix(prefix), "at": [at.x, at.y, at.z]})
+	var spiked := []
+	for sp: Dictionary in spikes:
+		var rb := sp.body as RigidBody3D
+		if not is_instance_valid(rb) or not is_instance_valid(sp.joint):
+			continue
+		var at := rb.global_transform.affine_inverse() * (sp.joint as Node3D).global_position
+		spiked.append({"tie": String(sp.tie).trim_prefix(prefix), "rail": String(sp.rail).trim_prefix(prefix), "side": int(sp.side), "at": [at.x, at.y, at.z]})
+	return {"crossing": crossing_id, "broken": broken, "rubble": pieces, "cuts": cuts, "pins": pins, "spikes": spiked}
+
+
+## Each single member's body among the rubble (a hanging rail's, a tie's), by member id.
+func _bodies_by_member() -> Dictionary:
+	var out := {}
+	for rb in rubble:
+		if is_instance_valid(rb):
+			var ids: Array = rb.get_meta(&"members", [])
+			if ids.size() == 1:
+				out[ids[0]] = rb
+	return out
 
 
 ## A save put back on a freshly built viaduct: each saved piece of rubble made again of its members
@@ -962,6 +1701,22 @@ func restore_dict(d: Dictionary) -> int:
 	var frame := crossing_frame()
 	var placed := {}
 	var laid: Array = []  # [body, transform]
+	# The cuts first (#1372): the pieces the rest may name, a cut rail's lengths standing on their
+	# ties and the chunk's rails list as the cut left it.
+	var cuts: Dictionary = d.get("cuts", {})
+	var cut_ids := cuts.keys()
+	cut_ids.sort_custom(func(a: String, b: String) -> bool: return a.length() < b.length())
+	for path: String in cut_ids:
+		var m := get_member(StringName(prefix + path))
+		if m == null:
+			missed += 1
+			continue
+		var c: Array = cuts[path]
+		if m.kind == &"rail":
+			restore_rail_cut(m, float(c[0]), float(c[1]))
+		else:
+			cut_member(m, float(c[0]), float(c[1]), Vector3.ZERO, true)
+	_restoring = true
 	for p: Dictionary in d.get("rubble", []):
 		var ids: Array[StringName] = []
 		for path in p.members:
@@ -989,7 +1744,7 @@ func restore_dict(d: Dictionary) -> int:
 				rb.angular_velocity = Vector3.ZERO
 				rb.set_meta(&"broken_up", true)
 				rb.sleeping = true
-				laid.append([rb, t])
+				laid.append([rb, t, p.get("held", false)])
 	# Broken and lost: gone.
 	var gone: Array[StringName] = []
 	for path in d.get("broken", []):
@@ -1007,10 +1762,62 @@ func restore_dict(d: Dictionary) -> int:
 			rubble.remove_at(k)
 			if is_instance_valid(rb):
 				rb.queue_free()
+	_restoring = false
+	missed += _restore_pins(d.get("pins", []), prefix)
+	missed += _restore_spikes(d.get("spikes", []), prefix)
 	invalidate_analysis()
 	settle_soon()
 	# (`_drop` wakes what's near and wakes it again a frame on: laid back where they lay, asleep.)
 	_lay_asleep.call_deferred(laid)
+	return missed
+
+
+## The ties hanging from the rails spiked again where they hung (#1372). Returns those it couldn't.
+func _restore_spikes(saved: Array, prefix: String) -> int:
+	var missed := 0
+	var body_of := _bodies_by_member()
+	for p: Dictionary in saved:
+		var tie := StringName(prefix + String(p.tie))
+		var rail := StringName(prefix + String(p.rail))
+		var rb: RigidBody3D = body_of.get(tie)
+		var r := get_member(rail)
+		var target: PhysicsBody3D = r if r != null and not r.broken else body_of.get(rail)
+		if rb == null or target == null:
+			missed += 1
+			continue
+		var at: Array = p.at
+		_spike_pin(rb, tie, target, rail, int(p.side), rb.global_transform * Vector3(at[0], at[1], at[2]))
+		_spiked(rb)
+	return missed
+
+
+## While a save's rubble is laid back, a rail doesn't hang by itself (its saved pins hang it where
+## it lay: `_restore_pins`).
+var _restoring := false
+
+
+## The hanging rails pinned again where they hung (#1372): each saved pin at its place on the rail's
+## body, to the rail it's jointed to (standing, or hanging too). Returns the pins it couldn't make.
+func _restore_pins(saved: Array, prefix: String) -> int:
+	var missed := 0
+	var body_of := _bodies_by_member()
+	for p: Dictionary in saved:
+		var a := StringName(prefix + String(p.a))
+		var b := StringName(prefix + String(p.b))
+		var m := get_member(a)
+		var om := get_member(b)
+		var rb: RigidBody3D = body_of.get(a)
+		var target: PhysicsBody3D = om if om != null and not om.broken else body_of.get(b)
+		if m == null or rb == null or target == null:
+			missed += 1
+			continue
+		var at: Array = p.at
+		_pin(rb, m, target, b, rb.global_transform * Vector3(at[0], at[1], at[2]))
+		if not hanging.any(func(h: Dictionary) -> bool: return h.body == rb):
+			var r := _rail_entry(m)
+			if not r.is_empty():
+				_hung(rb, m, r)
+				_off_the_ties(rb, float(r.a), float(r.b))
 	return missed
 
 
@@ -1022,3 +1829,5 @@ func _lay_asleep(laid: Array) -> void:
 			rb.linear_velocity = Vector3.ZERO
 			rb.angular_velocity = Vector3.ZERO
 			rb.sleeping = true
+			if pair.size() > 2 and pair[2]:
+				RubbleSleep.hold(rb)

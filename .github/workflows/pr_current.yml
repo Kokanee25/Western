@@ -1,0 +1,64 @@
+name: Keep PRs current
+
+# #1410 (Sean, 2026-12-01): when main moves, or a PR opens, each open claude/ PR that no longer merges
+# gets main merged in when its only conflicts are in union-merged files (the status logs, the lanes'
+# notes, the parts index: tools/pr_current.py's UNION, .gitattributes), pushed, and its "Test and
+# build" started by hand (since= the old head, so the PR's own test selection; a push made with this
+# token starts no workflow). A real conflict gets one comment naming the files. PRs that still merge
+# are left alone (no minutes spent). pull_request_target, not pull_request: a conflicted PR gets no
+# pull_request runs; it runs main's copy of this file and script, never the PR's code (the PR's
+# branch is only merged as data, and only from this repo). A change to the script or this file is
+# tried as a dry run in its own PR (nothing pushed or posted; the run's summary says what it would do).
+
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    types: [opened, reopened]
+  pull_request:
+    paths: [".github/workflows/pr_current.yml", "tools/pr_current.py"]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: One PR's number (empty for all)
+        default: ""
+      dry_run:
+        description: Say what it would do, push and post nothing
+        type: boolean
+        default: false
+
+concurrency:
+  group: pr-current-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: false
+
+jobs:
+  current:
+    if: >-
+      github.event_name != 'pull_request_target'
+      || (github.event.pull_request.head.repo.full_name == github.repository
+          && startsWith(github.event.pull_request.head.ref, 'claude/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Always main's script (a pull_request dry run: the PR's, to try it).
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
+          fetch-depth: 0
+      - name: Self-test
+        run: python3 tools/pr_current.py --self-test
+      - name: Keep them current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          DRY: ${{ github.event_name == 'pull_request' || inputs.dry_run == true }}
+        run: |
+          # The script runs from a copy: it checks other branches out under itself.
+          cp tools/pr_current.py "$RUNNER_TEMP/pr_current.py"
+          if [ "${{ github.event_name }}" = pull_request ]; then PR=""; fi
+          python3 "$RUNNER_TEMP/pr_current.py" ${PR:+--pr=$PR} $([ "$DRY" = true ] && echo --dry-run)
