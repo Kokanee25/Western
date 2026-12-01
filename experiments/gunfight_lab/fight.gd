@@ -85,6 +85,10 @@ const FIRST_SHOT_S := 0.3
 const BRAIN_LONG_MS := 2.0
 var _worst: Array = []
 var _first_shot_ms := 0.0
+var _lab_us := 0  # the lab's own work last tick (not the game's frame)
+var _first_frames: Array = []  # GF_PROBE: each frame of the first shot's 0.3 s
+var _probe := false
+var _align: Array = []  # GF_PROBE: each frame's [ms, parts, probes' sum, outlaw_brain, the Kid bucket]  # GF_PROBE=1: SubtreeProbe's frame profile in the worst frames
 var _brain_max := 0.0
 var _brain_long := 0
 var _last_us := 0
@@ -398,6 +402,18 @@ func setup() -> String:
 	_note("start", "the gang turns on you (%s, %s, %s, %s, variant %s, seed %d)" % [opts.scenario, opts.hour, opts.weapon, opts.style, opts.get("variant", "C"), int(opts.seed)])
 	_prof_last = Prof._sum.duplicate()
 	_last_us = Time.get_ticks_usec()
+	if OS.get_environment("GF_ROUTE_BENCH") != "":
+		var from_at: Array[Vector3] = [player.global_position]
+		var wp: Waypoints = null
+		for man: HumanBody in _live():
+			from_at.append(man.global_position)
+			wp = (brains[_mid(man)] as OutlawBrain).places
+		RouteBench.run(wp, World.space(player), from_at, [], OS.get_environment("GF_ROUTE_BENCH"))
+		get_tree().quit()
+		return ""
+	if OS.get_environment("GF_PROBE") == "1":
+		_probe = true
+		_note("probe", "subtree probes: %d" % SubtreeProbe.install(get_tree().root))
 	_shoot_dir = String(opts.get("shots", ""))
 	_shot_every = float(opts.get("every", 4.0))
 	if _shoot_dir != "" and DisplayServer.get_name() != "headless":
@@ -491,7 +507,9 @@ func _physics_process(delta: float) -> void:
 	if not started or done:
 		return
 	var now_us := Time.get_ticks_usec()
-	_frame_us.append(now_us - _last_us)
+	# The game's frame: the wall clock since the last tick less the lab's own work in it (the bot that
+	# plays you, its cover finder included, and the watchers: a player thinks for free; C2, #1374).
+	_frame_us.append(maxi(now_us - _last_us - _lab_us, 0))
 	_last_us = now_us
 	var d := _prof_delta()
 	var people := 0.0
@@ -499,22 +517,41 @@ func _physics_process(delta: float) -> void:
 		people += float(d.get(k, 0.0))
 	_people_frames.append(people)
 	_note_frame(float(_frame_us[-1]) / 1000.0, people, d)
+	if _probe:
+		var psum := 0
+		for k: String in SubtreeProbe.last_frame:
+			psum += int(SubtreeProbe.last_frame[k])
+		var parts := float(d.get(&"window", 0.0)) + float(d.get(&"step", 0.0)) + float(d.get(&"rest", 0.0))
+		_align.append([snappedf(float(_frame_us[-1]) / 1000.0, 0.1), snappedf(parts, 0.1), snappedf(psum / 1000.0, 0.1),
+			snappedf(float(d.get(&"outlaw_brain", 0.0)), 0.1), snappedf(float(SubtreeProbe.last_frame.get("p:/Main/GameViewport/Valley/Kid", 0)) / 1000.0, 0.1)])
 	for k: StringName in d:
 		_prof_fight[k] = float(_prof_fight.get(k, 0.0)) + float(d[k])
 	_fight_frames += 1
 	t += delta
+	var lt := Time.get_ticks_usec()
 	_watch_you(delta)
+	var l1 := Time.get_ticks_usec()
 	if bot:
 		bot.tick(delta, t)
+	var l2 := Time.get_ticks_usec()
 	_watch_men(delta)
 	if joe_brain != null and is_instance_valid(joe_brain):
 		_watch_joe()
+	var l3 := Time.get_ticks_usec()
 	_settle_doubts()
+	var l4 := Time.get_ticks_usec()
 	_watch_world(delta)
 	_track_t -= delta
 	if _track_t <= 0.0:
 		_track_t = 0.5
 		_sample()
+	var l5 := Time.get_ticks_usec()
+	Prof.add(&"lab_you", l1 - lt)
+	Prof.add(&"lab_bot", l2 - l1)
+	Prof.add(&"lab_men", l3 - l2)
+	Prof.add(&"lab_doubts", l4 - l3)
+	Prof.add(&"lab_world", l5 - l4)
+	_lab_us = l5 - lt
 	if _shoot_dir != "" and t >= _next_shot_t:
 		_next_shot_t += _shot_every
 		_capture.call_deferred("t%05.1f" % t)
@@ -1361,7 +1398,21 @@ func _perf() -> Dictionary:
 		"frame_max_ms": snappedf(float(fu[-1]) / 1000.0 if not fu.is_empty() else 0.0, 0.01),
 		"frames_over_ms": {"16.7": fu.filter(func(u: int) -> bool: return u > 16667).size(), "28": fu.filter(func(u: int) -> bool: return u > 28000).size()},
 		"worst": _worst, "first_shot_frame_ms": snappedf(_first_shot_ms, 0.01),
-		"outlaw_brain_max_ms": snappedf(_brain_max, 0.01), "outlaw_brain_long_frames": _brain_long}
+		"outlaw_brain_max_ms": snappedf(_brain_max, 0.01), "outlaw_brain_long_frames": _brain_long,
+		"probe": _probe_totals(n), "first_shot_frames": _first_frames, "align": _align}
+
+
+## SubtreeProbe's whole fight, ms a frame, the heaviest 40 (empty without GF_PROBE).
+func _probe_totals(n: float) -> Dictionary:
+	if not _probe:
+		return {}
+	var tot: Dictionary = SubtreeProbe.total
+	var ks := tot.keys()
+	ks.sort_custom(func(a: String, b: String) -> bool: return int(tot[a]) > int(tot[b]))
+	var out := {}
+	for k: String in ks.slice(0, 40):
+		out[k] = snappedf(float(tot[k]) / 1000.0 / n, 0.001)
+	return out
 
 
 func _note_frame(ms: float, people: float, d: Dictionary) -> void:
@@ -1371,15 +1422,45 @@ func _note_frame(ms: float, people: float, d: Dictionary) -> void:
 		_brain_long += 1
 	if _first.has("shot_at") and t - float(_first.shot_at) <= FIRST_SHOT_S:
 		_first_shot_ms = maxf(_first_shot_ms, ms)
+		if _probe:
+			var ks := d.keys().filter(func(k: StringName) -> bool: return not String(k) in ["window", "step", "rest", "rest_idle", "rest_after"] and not String(k).begins_with("q_") and not String(k).begins_with("n_"))
+			ks.sort_custom(func(a: StringName, b: StringName) -> bool: return float(d[a]) > float(d[b]))
+			var tops := {}
+			for k: StringName in ks.slice(0, 8):
+				tops[String(k)] = snappedf(float(d[k]), 0.01)
+			var pf: Dictionary = SubtreeProbe.last_frame
+			var pk := pf.keys()
+			pk.sort_custom(func(a: String, b: String) -> bool: return int(pf[a]) > int(pf[b]))
+			var probe := {}
+			for k: String in pk.slice(0, 8):
+				probe[k] = snappedf(float(pf[k]) / 1000.0, 0.01)
+			_first_frames.append({"t": snappedf(t, 0.01), "ms": snappedf(ms, 0.01), "top": tops, "probe": probe})
 	if _worst.size() >= WORST_N and ms <= float(_worst[-1].ms):
 		return
 	# Its heaviest systems (Prof's timers this frame; `window`, `step` and `rest` are the whole frame's parts).
-	var keys := d.keys().filter(func(k: StringName) -> bool: return not String(k) in ["window", "step", "rest", "rest_idle", "rest_after"] and not String(k).begins_with("q_") and not String(k).begins_with("n_"))
+	var keys := d.keys().filter(func(k: StringName) -> bool: return not String(k) in ["window", "step", "rest", "rest_idle", "rest_after"] and not String(k).begins_with("q_") and not (String(k).begins_with("n_") and not String(k).begins_with("n_rtp") and not String(k).begins_with("n_points")) and not String(k).begins_with("lab_"))
 	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return float(d[a]) > float(d[b]))
 	var top := {}
-	for k: StringName in keys.slice(0, 5):
+	for k: StringName in keys.slice(0, 12):
 		top[String(k)] = snappedf(float(d[k]), 0.01)
-	_worst.append({"t": snappedf(t, 0.01), "ms": snappedf(ms, 0.01), "people_ms": snappedf(people, 0.01), "top": top})
+	# Where the frame went (PhysicsWindow, the frame before's parts): our ticks, the engine's step and
+	# deferred calls, the idle process, what follows it; and the timers' sum, so the untimed part shows.
+	var parts := {}
+	for k in ["window", "step", "rest_idle", "rest_after"]:
+		parts[k] = snappedf(float(d.get(StringName(k), 0.0)), 0.01)
+	var timed := 0.0
+	for k: StringName in keys:
+		timed += float(d[k])
+	_worst.append({"t": snappedf(t, 0.01), "ms": snappedf(ms, 0.01), "people_ms": snappedf(people, 0.01), "top": top,
+		"parts": parts, "timed_ms": snappedf(timed, 0.01)})
+	if _probe:
+		var pf: Dictionary = SubtreeProbe.last_frame
+		var pk := pf.keys()
+		pk.sort_custom(func(a: String, b: String) -> bool: return int(pf[a]) > int(pf[b]))
+		var probe := {}
+		for k: String in pk.slice(0, 10):
+			probe[k] = snappedf(float(pf[k]) / 1000.0, 0.01)
+		_worst[-1]["probe"] = probe
 	_worst.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.ms) > float(b.ms))
 	if _worst.size() > WORST_N:
 		_worst.resize(WORST_N)
