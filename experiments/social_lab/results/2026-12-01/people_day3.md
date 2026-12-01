@@ -1,0 +1,1261 @@
+# Each person's day 3 (seed 1): where, when, with whom, every line said and heard
+
+## barkeep
+**Day 3 (ordinary)**
+- 05.00 in:saloon, sleep
+- 10.00 hall:saloon, counter, with drifter, townsman, miner, loudmouth, fiddler, liveryman, saloon_girl, town_drunk, rancher, storekeeper, undertaker, harlan
+  - says 21.25: "Professor wants a tuner up from Denver. Twelve dollars and his fare." (heard.tuner.1)
+  - says 21.25: "I can't hear it. Can you hear it over them boots?" (heard.tuner.3)
+  - says 21.50: "Whiskey's up a dollar ten the barrel since the cars. They told me the cars'd bring it down." (heard.wool_price.2)
+  - says 21.50: "They all got a paper." (heard.wool_price.4)
+  - says 22.00: "That's a churchyard cough, Jory." (heard.cough.1)
+  - says 22.00: "I had a faro dealer told me that. We put him up the hill inside the year." (heard.cough.3)
+  - says 22.00: "He dealt faro, Jory. I just told you." (heard.cough.5)
+  - says 22.50: "Beer's warm. Ice wagon never came." (chat.bar)
+  - says 22.50: "Creek's down again. My well's fourteen foot to water, and it was ten." (heard.acequia.1)
+  - says 22.50: "Drowned?" (heard.acequia.3)
+  - says 23.00: "What kind of saddle?" (heard.noon_train.2)
+  - says 23.00: "Who'd he ask for?" (heard.noon_train.4)
+  - says 23.75: "Been worse." (chat.reply.worse)
+  - says 23.75: "Eight. Pueblo again?" (heard.eight_back.2)
+  - says 23.75: "I never said a thing but the town." (heard.eight_back.4)
+  - says 00.00: "Cap and ball. That's an old one. You ever fire it?" (heard.cap_and_ball.2)
+  - says 00.00: "Get him?" (heard.cap_and_ball.4)
+  - says 00.25: "God damn it, Rufe, set it down like you paid for it!" (heard.glass.1)
+  - says 00.25: "You paid for the whiskey. Them glasses come up from Denver in straw, and half of 'em don't come." (heard.glass.3)
+  - says 00.25: "Thirty-one dollars, Rufe." (heard.glass.5)
+  - says 00.50: "It's the same barrel as yesterday." (heard.thin_barrel.2)
+  - says 00.50: "Somebody's been at it with a dipper, then, and by God it ain't me. I'll sleep down here tonight." (heard.thin_barrel.4)
+  - says 00.75: "You share a bed?" (heard.shared_bed.2)
+  - says 00.75: "She charge the both of you?" (heard.shared_bed.4)
+  - says 01.00: "Talking how?" (heard.drift.2)
+  - says 01.00: "Well. He'd know, I guess." (heard.drift.4)
+  - says 01.25: "That's your fourth, Jory." (heard.dust.2)
+  - says 01.50: "He's bought six. I don't see what you got to grieve over." (heard.picture.2)
+  - says 01.50: "Fellow by the window's got nobody with him." (heard.picture.4)
+  - says 01.75: "That's the last on the slate, Rufe." (heard.cut_off.1)
+  - says 01.75: "Go on. They want cash down there, same as me." (heard.cut_off.3)
+  - says 01.75: "So you tell me, every time. Mind the step." (heard.cut_off.5)
+  - hears 21.00 liveryman: news.rough
+  - hears 21.00 saloon_girl: heard.lost_his_place.1
+  - hears 21.00 liveryman: heard.lost_his_place.2
+  - hears 21.00 saloon_girl: heard.lost_his_place.3
+  - hears 21.00 storekeeper: heard.lost_his_place.4
+  - hears 21.00 saloon_girl: heard.lost_his_place.5
+  - hears 21.25 miner: chat.cards
+  - hears 21.25 rancher: chat.reply.could
+  - hears 21.25 miner: heard.tuner.2
+  - hears 21.25 miner: heard.tuner.4
+  - hears 21.50 liveryman: chat.flour
+  - hears 21.50 miner: chat.reply.heard
+  - hears 21.50 rancher: heard.wool_price.1
+  - hears 21.50 rancher: heard.wool_price.3
+  - hears 21.75 rancher: chat.herd
+  - hears 21.75 loudmouth: chat.reply.know
+  - hears 21.75 loudmouth: heard.twelve_yoke.1
+  - hears 21.75 miner: heard.twelve_yoke.2
+  - hears 21.75 loudmouth: heard.twelve_yoke.3
+  - hears 21.75 miner: heard.twelve_yoke.4
+  - hears 21.75 loudmouth: heard.twelve_yoke.5
+  - hears 22.00 loudmouth: chat.mail
+  - hears 22.00 rancher: chat.reply.later
+  - hears 22.00 miner: heard.cough.2
+  - hears 22.00 miner: heard.cough.4
+  - hears 22.25 miner: heard.mules_water.1
+  - hears 22.25 rancher: heard.mules_water.2
+  - hears 22.25 miner: heard.mules_water.3
+  - hears 22.25 rancher: heard.mules_water.4
+  - hears 22.25 miner: heard.mules_water.5
+  - hears 22.50 rancher: chat.reply.laugh
+  - hears 22.50 rancher: heard.acequia.2
+  - hears 22.50 rancher: heard.acequia.4
+  - hears 22.75 saloon_girl: chat.girl
+  - hears 22.75 rancher: chat.reply.say
+  - hears 22.75 loudmouth: heard.sit_by.1
+  - hears 22.75 saloon_girl: heard.sit_by.2
+  - hears 22.75 loudmouth: heard.sit_by.3
+  - hears 22.75 saloon_girl: heard.sit_by.4
+  - hears 23.00 fiddler: chat.mine
+  - hears 23.00 rancher: chat.reply.shrug
+  - hears 23.00 loudmouth: heard.noon_train.1
+  - hears 23.00 loudmouth: heard.noon_train.3
+  - hears 23.00 loudmouth: heard.noon_train.5
+  - hears 23.25 fiddler: chat.railroad
+  - hears 23.25 miner: chat.reply.so
+  - hears 23.25 rancher: heard.brakeman.1
+  - hears 23.25 miner: heard.brakeman.2
+  - hears 23.25 rancher: heard.brakeman.3
+  - hears 23.25 miner: heard.brakeman.4
+  - hears 23.25 rancher: heard.brakeman.5
+  - hears 23.50 saloon_girl: chat.woman
+  - hears 23.50 loudmouth: chat.reply.true
+  - hears 23.50 miner: heard.stove.1
+  - hears 23.50 loudmouth: heard.stove.2
+  - hears 23.50 miner: heard.stove.3
+  - hears 23.50 loudmouth: heard.stove.4
+  - hears 23.75 loudmouth: chat.wife
+  - hears 23.75 saloon_girl: heard.eight_back.1
+  - hears 23.75 saloon_girl: heard.eight_back.3
+  - hears 00.00 rancher: heard.cap_and_ball.1
+  - hears 00.00 rancher: heard.cap_and_ball.3
+  - hears 00.00 rancher: heard.cap_and_ball.5
+  - hears 00.25 loudmouth: heard.glass.2
+  - hears 00.25 loudmouth: heard.glass.4
+  - hears 00.50 saloon_girl: chat.woman2
+  - hears 00.50 miner: heard.thin_barrel.1
+  - hears 00.50 miner: heard.thin_barrel.3
+  - hears 00.75 miner: heard.shared_bed.1
+  - hears 00.75 miner: heard.shared_bed.3
+  - hears 00.75 miner: heard.shared_bed.5
+  - hears 01.00 miner: heard.drift.1
+  - hears 01.00 miner: heard.drift.3
+  - hears 01.00 miner: heard.drift.5
+  - hears 01.25 miner: chat.preacher
+  - hears 01.25 miner: heard.dust.1
+  - hears 01.25 miner: heard.dust.3
+  - hears 01.50 saloon_girl: heard.picture.1
+  - hears 01.50 saloon_girl: heard.picture.3
+  - hears 01.50 saloon_girl: heard.picture.5
+  - hears 01.75 loudmouth: heard.cut_off.2
+  - hears 01.75 loudmouth: heard.cut_off.4
+- 03.00 in:saloon, sleep
+
+## churchman
+**Day 3 (ordinary)**
+- 05.00 away:ns@-61, away
+- 08.00 lot:jail, stand
+- 08.75 lot:hotel, stand
+- 09.50 lot:general_store, stand, with townsman, loudmouth, storekeeper, store_wife
+- 10.00 away:ns@-61, away
+
+## doctor
+**Day 3 (ordinary)**
+- 05.00 in:doctor, sleep
+- 06.00 in:doctor, breakfast
+- 07.00 in:doctor, work
+- 08.75 lot:doctor, stand
+- 09.75 in:hotel, errand, with miner, drifter, landlady
+- 11.25 lot:hotel, stand
+- 12.00 in:doctor, dinner
+- 13.00 lot:doctor, stand
+- 14.00 lot:hotel, stand, with drifter, landlady, townsman
+- 15.25 in:general_store, errand, with storekeeper
+- 16.25 in:doctor, work
+- 17.50 lot:doctor, stand
+- 18.00 in:doctor, supper
+- 19.00 in:doctor, home
+- 22.00 in:doctor, sleep
+
+## drifter
+**Day 3 (ordinary)**
+- 05.00 in:hotel, sleep
+- 06.00 in:livery, work, with liveryman
+- 07.25 lot:livery, lean, with harlan, liveryman
+- 08.50 in:livery, work
+- 09.00 in:hotel, breakfast, with miner, landlady, doctor
+- 10.00 lot:hotel, stand, with landlady
+- 10.75 in:hotel, home, with miner, doctor
+- 11.50 hall:saloon, drink, with barkeep
+- 12.50 lot:saloon, lean, with town_drunk
+- 13.00 lot:livery, lean, with liveryman, townsman
+- 13.75 lot:saloon, lean, with harlan
+- 15.00 lot:hotel, lean, with doctor, landlady, townsman
+- 16.25 lot:saloon, lean
+- 16.50 lot:saloon, stand
+- 17.00 in:hotel, home, with miner, landlady
+- 17.75 lot:saloon, lean, with saloon_girl, harlan
+  - says 17.75: "I'll take any work going. Fences, horses, anything." (chat.drifter)
+  - says 17.75: "Evening, Kitty." (heard.for_later.1)
+  - says 17.75: "I'm saving it." (heard.for_later.3)
+  - says 17.75: "I ain't settled that. Something good." (heard.for_later.5)
+  - hears 17.75 saloon_girl: chat.reply.woman
+  - hears 17.75 saloon_girl: heard.for_later.2
+  - hears 17.75 saloon_girl: heard.for_later.4
+- 18.00 in:hotel, supper, with miner, landlady, townsman, town_drunk
+- 19.75 hall:saloon_annex, play, with pianist
+- 02.00 in:hotel, sleep
+
+## earl
+**Day 3 (ordinary)**
+- 05.00 gone, dead
+
+## fiddler
+**Day 3 (ordinary)**
+- 05.00 in:saloon, sleep
+- 19.00 hall:saloon, play, with barkeep, miner, liveryman, saloon_girl, loudmouth, town_drunk, rancher, storekeeper, undertaker, harlan
+  - says 23.00: "They say the mine's hiring again." (chat.mine)
+  - says 23.25: "They say the line's coming through north of the creek." (chat.railroad)
+  - hears 21.00 liveryman: news.rough
+  - hears 21.00 saloon_girl: heard.lost_his_place.1
+  - hears 21.00 liveryman: heard.lost_his_place.2
+  - hears 21.00 saloon_girl: heard.lost_his_place.3
+  - hears 21.00 storekeeper: heard.lost_his_place.4
+  - hears 21.00 saloon_girl: heard.lost_his_place.5
+  - hears 21.25 miner: chat.cards
+  - hears 21.25 rancher: chat.reply.could
+  - hears 21.25 barkeep: heard.tuner.1
+  - hears 21.25 miner: heard.tuner.2
+  - hears 21.25 barkeep: heard.tuner.3
+  - hears 21.25 miner: heard.tuner.4
+  - hears 21.50 liveryman: chat.flour
+  - hears 21.50 miner: chat.reply.heard
+  - hears 21.50 rancher: heard.wool_price.1
+  - hears 21.50 barkeep: heard.wool_price.2
+  - hears 21.50 rancher: heard.wool_price.3
+  - hears 21.50 barkeep: heard.wool_price.4
+  - hears 21.75 rancher: chat.herd
+  - hears 21.75 loudmouth: chat.reply.know
+  - hears 21.75 loudmouth: heard.twelve_yoke.1
+  - hears 21.75 miner: heard.twelve_yoke.2
+  - hears 21.75 loudmouth: heard.twelve_yoke.3
+  - hears 21.75 miner: heard.twelve_yoke.4
+  - hears 21.75 loudmouth: heard.twelve_yoke.5
+  - hears 22.00 loudmouth: chat.mail
+  - hears 22.00 rancher: chat.reply.later
+  - hears 22.00 barkeep: heard.cough.1
+  - hears 22.00 miner: heard.cough.2
+  - hears 22.00 barkeep: heard.cough.3
+  - hears 22.00 miner: heard.cough.4
+  - hears 22.00 barkeep: heard.cough.5
+  - hears 22.25 miner: heard.mules_water.1
+  - hears 22.25 rancher: heard.mules_water.2
+  - hears 22.25 miner: heard.mules_water.3
+  - hears 22.25 rancher: heard.mules_water.4
+  - hears 22.25 miner: heard.mules_water.5
+  - hears 22.50 barkeep: chat.bar
+  - hears 22.50 rancher: chat.reply.laugh
+  - hears 22.50 barkeep: heard.acequia.1
+  - hears 22.50 rancher: heard.acequia.2
+  - hears 22.50 barkeep: heard.acequia.3
+  - hears 22.50 rancher: heard.acequia.4
+  - hears 22.75 saloon_girl: chat.girl
+  - hears 22.75 rancher: chat.reply.say
+  - hears 22.75 loudmouth: heard.sit_by.1
+  - hears 22.75 saloon_girl: heard.sit_by.2
+  - hears 22.75 loudmouth: heard.sit_by.3
+  - hears 22.75 saloon_girl: heard.sit_by.4
+  - hears 23.00 rancher: chat.reply.shrug
+  - hears 23.00 loudmouth: heard.noon_train.1
+  - hears 23.00 barkeep: heard.noon_train.2
+  - hears 23.00 loudmouth: heard.noon_train.3
+  - hears 23.00 barkeep: heard.noon_train.4
+  - hears 23.00 loudmouth: heard.noon_train.5
+  - hears 23.25 miner: chat.reply.so
+  - hears 23.25 rancher: heard.brakeman.1
+  - hears 23.25 miner: heard.brakeman.2
+  - hears 23.25 rancher: heard.brakeman.3
+  - hears 23.25 miner: heard.brakeman.4
+  - hears 23.25 rancher: heard.brakeman.5
+  - hears 23.50 saloon_girl: chat.woman
+  - hears 23.50 loudmouth: chat.reply.true
+  - hears 23.50 miner: heard.stove.1
+  - hears 23.50 loudmouth: heard.stove.2
+  - hears 23.50 miner: heard.stove.3
+  - hears 23.50 loudmouth: heard.stove.4
+  - hears 23.75 loudmouth: chat.wife
+  - hears 23.75 barkeep: chat.reply.worse
+  - hears 23.75 saloon_girl: heard.eight_back.1
+  - hears 23.75 barkeep: heard.eight_back.2
+  - hears 23.75 saloon_girl: heard.eight_back.3
+  - hears 23.75 barkeep: heard.eight_back.4
+  - hears 00.00 rancher: heard.cap_and_ball.1
+  - hears 00.00 barkeep: heard.cap_and_ball.2
+  - hears 00.00 rancher: heard.cap_and_ball.3
+  - hears 00.00 barkeep: heard.cap_and_ball.4
+  - hears 00.00 rancher: heard.cap_and_ball.5
+  - hears 00.25 barkeep: heard.glass.1
+  - hears 00.25 loudmouth: heard.glass.2
+  - hears 00.25 barkeep: heard.glass.3
+  - hears 00.25 loudmouth: heard.glass.4
+  - hears 00.25 barkeep: heard.glass.5
+  - hears 00.50 saloon_girl: chat.woman2
+  - hears 00.50 miner: heard.thin_barrel.1
+  - hears 00.50 barkeep: heard.thin_barrel.2
+  - hears 00.50 miner: heard.thin_barrel.3
+  - hears 00.50 barkeep: heard.thin_barrel.4
+  - hears 00.75 miner: heard.shared_bed.1
+  - hears 00.75 barkeep: heard.shared_bed.2
+  - hears 00.75 miner: heard.shared_bed.3
+  - hears 00.75 barkeep: heard.shared_bed.4
+  - hears 00.75 miner: heard.shared_bed.5
+  - hears 01.00 miner: heard.drift.1
+  - hears 01.00 barkeep: heard.drift.2
+  - hears 01.00 miner: heard.drift.3
+  - hears 01.00 barkeep: heard.drift.4
+  - hears 01.00 miner: heard.drift.5
+  - hears 01.25 miner: chat.preacher
+  - hears 01.25 miner: heard.dust.1
+  - hears 01.25 barkeep: heard.dust.2
+  - hears 01.25 miner: heard.dust.3
+- 01.50 in:saloon, sleep
+
+## harlan
+**Day 3 (ordinary)**
+- 05.00 lot:bakery, about
+- 06.00 lot:livery, about, with liveryman, drifter
+  - hears 06.00 liveryman: deputy.first
+- 08.00 lot:undertaker, about, with undertaker
+- 09.00 lot:hardware, about
+- 10.00 away, away
+- 11.00 hall:saloon_annex, about
+- 13.00 lot:saloon, about, with loudmouth, town_drunk, drifter
+  - hears 13.00 loudmouth: news.night
+  - hears 13.50 loudmouth: chat.loud
+- 14.00 lot:livery, about, with liveryman, townsman, loudmouth, smith, town_drunk
+  - hears 14.00 liveryman: news.night
+  - hears 14.00 loudmouth: heard.ox_or_mule.1
+  - hears 14.00 liveryman: heard.ox_or_mule.2
+  - hears 14.00 loudmouth: heard.ox_or_mule.3
+  - hears 14.00 liveryman: heard.ox_or_mule.4
+  - hears 14.25 loudmouth: chat.preacher
+  - hears 14.25 townsman: chat.reply.could
+  - hears 14.25 townsman: heard.buggy.1
+  - hears 14.25 liveryman: heard.buggy.2
+  - hears 14.25 townsman: heard.buggy.3
+  - hears 14.25 liveryman: heard.buggy.4
+  - hears 14.25 townsman: heard.buggy.5
+  - hears 14.50 townsman: chat.rain
+  - hears 14.50 loudmouth: chat.reply.heard
+  - hears 14.75 smith: heard.bar_iron.1
+  - hears 14.75 liveryman: heard.bar_iron.2
+  - hears 14.75 smith: heard.bar_iron.3
+  - hears 14.75 liveryman: heard.bar_iron.4
+  - hears 15.75 liveryman: chat.feed
+  - hears 15.75 smith: chat.reply.know
+  - hears 15.75 liveryman: heard.mules_at_the_landing.1
+  - hears 15.75 town_drunk: heard.mules_at_the_landing.2
+  - hears 15.75 liveryman: heard.mules_at_the_landing.3
+  - hears 15.75 town_drunk: heard.mules_at_the_landing.4
+- 17.00 lot:saloon, about, with saloon_girl, drifter
+  - hears 17.00 saloon_girl: sheriff.gone_care
+  - hears 17.75 drifter: chat.drifter
+  - hears 17.75 saloon_girl: chat.reply.woman
+  - hears 17.75 drifter: heard.for_later.1
+  - hears 17.75 saloon_girl: heard.for_later.2
+  - hears 17.75 drifter: heard.for_later.3
+  - hears 17.75 saloon_girl: heard.for_later.4
+  - hears 17.75 drifter: heard.for_later.5
+- 19.00 lot:hotel, about, with townsman, landlady
+  - hears 19.00 townsman: news.night
+  - hears 19.75 townsman: chat.preacher
+  - hears 19.75 landlady: chat.reply.woman2
+  - hears 19.75 townsman: heard.nine_minutes_down.1
+  - hears 19.75 landlady: heard.nine_minutes_down.2
+  - hears 19.75 townsman: heard.nine_minutes_down.3
+  - hears 19.75 landlady: heard.nine_minutes_down.4
+- 20.00 lot:livery, about
+- 21.00 hall:saloon, about, with barkeep, miner, rancher, fiddler, storekeeper, liveryman, saloon_girl, loudmouth, town_drunk
+  - hears 21.00 liveryman: news.rough
+  - hears 21.00 saloon_girl: heard.lost_his_place.1
+  - hears 21.00 liveryman: heard.lost_his_place.2
+  - hears 21.00 saloon_girl: heard.lost_his_place.3
+  - hears 21.00 storekeeper: heard.lost_his_place.4
+  - hears 21.00 saloon_girl: heard.lost_his_place.5
+  - hears 21.25 miner: chat.cards
+  - hears 21.25 rancher: chat.reply.could
+  - hears 21.25 barkeep: heard.tuner.1
+  - hears 21.25 miner: heard.tuner.2
+  - hears 21.25 barkeep: heard.tuner.3
+  - hears 21.25 miner: heard.tuner.4
+  - hears 21.50 liveryman: chat.flour
+  - hears 21.50 miner: chat.reply.heard
+  - hears 21.50 rancher: heard.wool_price.1
+  - hears 21.50 barkeep: heard.wool_price.2
+  - hears 21.50 rancher: heard.wool_price.3
+  - hears 21.50 barkeep: heard.wool_price.4
+  - hears 21.75 rancher: chat.herd
+  - hears 21.75 loudmouth: chat.reply.know
+  - hears 21.75 loudmouth: heard.twelve_yoke.1
+  - hears 21.75 miner: heard.twelve_yoke.2
+  - hears 21.75 loudmouth: heard.twelve_yoke.3
+  - hears 21.75 miner: heard.twelve_yoke.4
+  - hears 21.75 loudmouth: heard.twelve_yoke.5
+  - hears 22.00 loudmouth: chat.mail
+  - hears 22.00 rancher: chat.reply.later
+  - hears 22.00 barkeep: heard.cough.1
+  - hears 22.00 miner: heard.cough.2
+  - hears 22.00 barkeep: heard.cough.3
+  - hears 22.00 miner: heard.cough.4
+  - hears 22.00 barkeep: heard.cough.5
+  - hears 22.25 miner: heard.mules_water.1
+  - hears 22.25 rancher: heard.mules_water.2
+  - hears 22.25 miner: heard.mules_water.3
+  - hears 22.25 rancher: heard.mules_water.4
+  - hears 22.25 miner: heard.mules_water.5
+  - hears 22.50 barkeep: chat.bar
+  - hears 22.50 rancher: chat.reply.laugh
+  - hears 22.50 barkeep: heard.acequia.1
+  - hears 22.50 rancher: heard.acequia.2
+  - hears 22.50 barkeep: heard.acequia.3
+  - hears 22.50 rancher: heard.acequia.4
+  - hears 22.75 saloon_girl: chat.girl
+  - hears 22.75 rancher: chat.reply.say
+  - hears 22.75 loudmouth: heard.sit_by.1
+  - hears 22.75 saloon_girl: heard.sit_by.2
+  - hears 22.75 loudmouth: heard.sit_by.3
+  - hears 22.75 saloon_girl: heard.sit_by.4
+  - hears 23.00 fiddler: chat.mine
+  - hears 23.00 rancher: chat.reply.shrug
+  - hears 23.00 loudmouth: heard.noon_train.1
+  - hears 23.00 barkeep: heard.noon_train.2
+  - hears 23.00 loudmouth: heard.noon_train.3
+  - hears 23.00 barkeep: heard.noon_train.4
+  - hears 23.00 loudmouth: heard.noon_train.5
+  - hears 23.25 fiddler: chat.railroad
+  - hears 23.25 miner: chat.reply.so
+  - hears 23.25 rancher: heard.brakeman.1
+  - hears 23.25 miner: heard.brakeman.2
+  - hears 23.25 rancher: heard.brakeman.3
+  - hears 23.25 miner: heard.brakeman.4
+  - hears 23.25 rancher: heard.brakeman.5
+  - hears 23.50 saloon_girl: chat.woman
+  - hears 23.50 loudmouth: chat.reply.true
+  - hears 23.50 miner: heard.stove.1
+  - hears 23.50 loudmouth: heard.stove.2
+  - hears 23.50 miner: heard.stove.3
+  - hears 23.50 loudmouth: heard.stove.4
+  - hears 23.75 loudmouth: chat.wife
+  - hears 23.75 barkeep: chat.reply.worse
+  - hears 23.75 saloon_girl: heard.eight_back.1
+  - hears 23.75 barkeep: heard.eight_back.2
+  - hears 23.75 saloon_girl: heard.eight_back.3
+  - hears 23.75 barkeep: heard.eight_back.4
+  - hears 00.00 rancher: heard.cap_and_ball.1
+  - hears 00.00 barkeep: heard.cap_and_ball.2
+  - hears 00.00 rancher: heard.cap_and_ball.3
+  - hears 00.00 barkeep: heard.cap_and_ball.4
+  - hears 00.00 rancher: heard.cap_and_ball.5
+  - hears 00.25 barkeep: heard.glass.1
+  - hears 00.25 loudmouth: heard.glass.2
+  - hears 00.25 barkeep: heard.glass.3
+  - hears 00.25 loudmouth: heard.glass.4
+  - hears 00.25 barkeep: heard.glass.5
+  - hears 00.50 saloon_girl: chat.woman2
+  - hears 00.50 miner: heard.thin_barrel.1
+  - hears 00.50 barkeep: heard.thin_barrel.2
+  - hears 00.50 miner: heard.thin_barrel.3
+  - hears 00.50 barkeep: heard.thin_barrel.4
+  - hears 00.75 miner: heard.shared_bed.1
+  - hears 00.75 barkeep: heard.shared_bed.2
+  - hears 00.75 miner: heard.shared_bed.3
+  - hears 00.75 barkeep: heard.shared_bed.4
+  - hears 00.75 miner: heard.shared_bed.5
+  - hears 01.00 miner: heard.drift.1
+  - hears 01.00 barkeep: heard.drift.2
+  - hears 01.00 miner: heard.drift.3
+  - hears 01.00 barkeep: heard.drift.4
+  - hears 01.00 miner: heard.drift.5
+  - hears 01.25 miner: chat.preacher
+  - hears 01.25 miner: heard.dust.1
+  - hears 01.25 barkeep: heard.dust.2
+  - hears 01.25 miner: heard.dust.3
+  - hears 01.50 saloon_girl: heard.picture.1
+  - hears 01.50 barkeep: heard.picture.2
+  - hears 01.50 saloon_girl: heard.picture.3
+  - hears 01.50 barkeep: heard.picture.4
+  - hears 01.50 saloon_girl: heard.picture.5
+  - hears 01.75 barkeep: heard.cut_off.1
+  - hears 01.75 loudmouth: heard.cut_off.2
+  - hears 01.75 barkeep: heard.cut_off.3
+  - hears 01.75 loudmouth: heard.cut_off.4
+  - hears 01.75 barkeep: heard.cut_off.5
+
+## landlady
+**Day 3 (ordinary)**
+- 05.00 in:hotel, sleep
+- 05.50 in:hotel, breakfast
+- 06.00 in:hotel, work, with miner, townsman
+- 06.75 lot:hotel, sweep
+- 07.00 in:hotel, work, with miner, drifter, doctor
+- 10.25 lot:hotel, sweep, with drifter
+- 11.00 in:general_store, errand, with townsman
+- 11.75 lot:bakery, stand
+- 12.00 in:hotel, dinner, with miner
+- 13.00 in:hotel, work, with miner
+- 15.00 lot:hotel, sit, with drifter, doctor, townsman, store_wife
+- 16.50 in:hotel, work, with miner, drifter
+- 17.25 lot:hotel, sweep, with store_wife, townsman, loudmouth
+- 18.00 in:hotel, supper, with miner, drifter, townsman, town_drunk
+- 19.00 in:hotel, home, with drifter
+- 19.75 lot:hotel, talk, with townsman, harlan
+  - says 19.75: "I'm sure I don't know." (chat.reply.woman2)
+  - says 19.75: "Caleb said. He was there for it." (heard.nine_minutes_down.2)
+  - says 19.75: "He didn't say. He ate and went out again." (heard.nine_minutes_down.4)
+  - hears 19.75 townsman: chat.preacher
+  - hears 19.75 townsman: heard.nine_minutes_down.1
+  - hears 19.75 townsman: heard.nine_minutes_down.3
+- 20.00 in:hotel, home, with townsman
+- 22.00 in:hotel, sleep
+
+## liveryman
+**Day 3 (ordinary)**
+- 05.00 lot:livery, lean, with harlan
+  - says 06.00: "Deputy, is it. Well." (deputy.first)
+- 06.75 in:livery, work, with drifter
+- 08.00 lot:livery, stand, with drifter
+- 09.25 lot:livery, lean
+- 10.50 lot:wagonwright, stand
+- 11.25 in:livery, work
+- 12.00 lot:livery, stand, with drifter, townsman, loudmouth
+- 14.00 lot:livery, lean, with townsman, loudmouth, harlan, smith
+  - says 14.00: "You went for Cody, by the street. Bare hands. I never seen the like. The drifter told me." (news.night)
+  - says 14.00: "Nobody's asked for an ox in this town since the cars come." (heard.ox_or_mule.2)
+  - says 14.00: "Get off my bench." (heard.ox_or_mule.4)
+  - says 14.25: "After what?" (heard.buggy.2)
+  - says 14.25: "Dollar a day, paid before. And the mare's got a splint coming, so you'll walk her." (heard.buggy.4)
+  - says 14.75: "I get that off Hollis every night of my life. Flour's down, oil's down, iron's down." (heard.bar_iron.2)
+  - says 14.75: "No. I didn't think they would be." (heard.bar_iron.4)
+  - hears 14.00 loudmouth: heard.ox_or_mule.1
+  - hears 14.00 loudmouth: heard.ox_or_mule.3
+  - hears 14.25 loudmouth: chat.preacher
+  - hears 14.25 townsman: chat.reply.could
+  - hears 14.25 townsman: heard.buggy.1
+  - hears 14.25 townsman: heard.buggy.3
+  - hears 14.25 townsman: heard.buggy.5
+  - hears 14.50 townsman: chat.rain
+  - hears 14.50 loudmouth: chat.reply.heard
+  - hears 14.75 smith: heard.bar_iron.1
+  - hears 14.75 smith: heard.bar_iron.3
+- 15.00 in:livery, work
+- 15.75 lot:livery, lean, with smith, town_drunk, harlan
+  - says 15.75: "Feed bill's due. I'm not a charity." (chat.feed)
+  - says 15.75: "A mule'll go where an ox won't, and you know it. You drove 'em." (heard.mules_at_the_landing.1)
+  - says 15.75: "That was the driving." (heard.mules_at_the_landing.3)
+  - hears 15.75 smith: chat.reply.know
+  - hears 15.75 town_drunk: heard.mules_at_the_landing.2
+  - hears 15.75 town_drunk: heard.mules_at_the_landing.4
+- 17.00 lot:livery, stand
+- 17.75 in:livery, work
+- 18.00 in:livery, supper
+- 19.00 hall:saloon, talk, with barkeep, miner, fiddler, saloon_girl, loudmouth, town_drunk, rancher, storekeeper, undertaker, harlan
+  - says 21.00: "Somebody shoved the storekeeper about, by the street. That's what the townsman says, anyhow." (news.rough)
+  - says 21.00: "He's dropped a note." (heard.lost_his_place.2)
+  - says 21.50: "Flour's up again. Robbery, plain and simple." (chat.flour)
+  - hears 21.00 saloon_girl: heard.lost_his_place.1
+  - hears 21.00 saloon_girl: heard.lost_his_place.3
+  - hears 21.00 storekeeper: heard.lost_his_place.4
+  - hears 21.00 saloon_girl: heard.lost_his_place.5
+  - hears 21.25 miner: chat.cards
+  - hears 21.25 rancher: chat.reply.could
+  - hears 21.25 barkeep: heard.tuner.1
+  - hears 21.25 miner: heard.tuner.2
+  - hears 21.25 barkeep: heard.tuner.3
+  - hears 21.25 miner: heard.tuner.4
+  - hears 21.50 miner: chat.reply.heard
+  - hears 21.50 rancher: heard.wool_price.1
+  - hears 21.50 barkeep: heard.wool_price.2
+  - hears 21.50 rancher: heard.wool_price.3
+  - hears 21.50 barkeep: heard.wool_price.4
+  - hears 21.75 rancher: chat.herd
+  - hears 21.75 loudmouth: chat.reply.know
+  - hears 21.75 loudmouth: heard.twelve_yoke.1
+  - hears 21.75 miner: heard.twelve_yoke.2
+  - hears 21.75 loudmouth: heard.twelve_yoke.3
+  - hears 21.75 miner: heard.twelve_yoke.4
+  - hears 21.75 loudmouth: heard.twelve_yoke.5
+- 22.00 in:livery, sleep
+
+## loudmouth
+**Day 3 (ordinary)**
+- 05.00 in:saloon, sleep
+- 08.00 lot:general_store, stand, with storekeeper, store_wife, townsman
+- 09.25 lot:general_store, sit, with townsman, churchman, storekeeper, store_wife
+- 11.25 lot:general_store, stand, with storekeeper, store_wife, townsman
+- 12.00 lot:general_store, sit
+- 13.00 lot:saloon, stand, with town_drunk, harlan
+  - says 13.00: "You went for Cody, right here. Bare hands. I never seen the like." (news.night)
+  - says 13.50: "I'll tell you what this town needs. A second saloon." (chat.loud)
+- 13.75 lot:livery, lean, with liveryman, townsman, harlan, smith
+  - says 14.00: "A mule! I wouldn't give you one yoke of oxen for a barn full of mules." (heard.ox_or_mule.1)
+  - says 14.00: "An ox don't spook, and you can eat him after!" (heard.ox_or_mule.3)
+  - says 14.25: "Preacher's coming through next month, if he don't get lost again." (chat.preacher)
+  - says 14.50: "I heard different." (chat.reply.heard)
+  - hears 14.00 liveryman: news.night
+  - hears 14.00 liveryman: heard.ox_or_mule.2
+  - hears 14.00 liveryman: heard.ox_or_mule.4
+  - hears 14.25 townsman: chat.reply.could
+  - hears 14.25 townsman: heard.buggy.1
+  - hears 14.25 liveryman: heard.buggy.2
+  - hears 14.25 townsman: heard.buggy.3
+  - hears 14.25 liveryman: heard.buggy.4
+  - hears 14.25 townsman: heard.buggy.5
+  - hears 14.50 townsman: chat.rain
+  - hears 14.75 smith: heard.bar_iron.1
+  - hears 14.75 liveryman: heard.bar_iron.2
+  - hears 14.75 smith: heard.bar_iron.3
+  - hears 14.75 liveryman: heard.bar_iron.4
+- 15.00 lot:saloon, stand, with town_drunk
+- 15.75 hall:saloon, drink, with barkeep
+- 17.00 lot:hotel, stand, with store_wife, townsman, landlady
+- 18.00 in:saloon, supper
+- 19.00 hall:saloon, drink, with barkeep, miner, fiddler, liveryman, saloon_girl, town_drunk, rancher, storekeeper, undertaker, harlan
+  - says 21.75: "You're telling me." (chat.reply.know)
+  - says 21.75: "Twelve yoke I had. Twelve! Over Mosquito Pass in the snow, and never lost a sack." (heard.twelve_yoke.1)
+  - says 21.75: "Butcher's got the last of 'em. Railroad done that. I went down to the agent and I told him what I thought of his cars, to his face!" (heard.twelve_yoke.3)
+  - says 21.75: "He never heard me. He was inside." (heard.twelve_yoke.5)
+  - says 22.00: "Letter come for the widow Pratt. Nobody wants to take it up." (chat.mail)
+  - says 22.75: "Kitty! Come sit by a man that's been somewhere." (heard.sit_by.1)
+  - says 22.75: "Put it on the slate!" (heard.sit_by.3)
+  - says 23.00: "Fellow got down off the noon train with a saddle and no trunk. That's worth a short one." (heard.noon_train.1)
+  - says 23.00: "Texas rig, double cinch. Went up to the hotel and never looked at nobody." (heard.noon_train.3)
+  - says 23.00: "I never followed him in! I got freight to carry, I can't be following every man with a saddle!" (heard.noon_train.5)
+  - says 23.50: "True enough." (chat.reply.true)
+  - says 23.50: "Who says?" (heard.stove.2)
+  - says 23.50: "It wasn't heavy. And don't you go telling that round, I got a name in this town." (heard.stove.4)
+  - says 23.75: "Wife's sister's coming. For a month." (chat.wife)
+  - says 00.25: "I did pay for it!" (heard.glass.2)
+  - says 00.25: "I've throwed better glasses than that at a mule! In Santa Fe, this was, the mule had got into..." (heard.glass.4)
+  - says 01.75: "Then I'll take my trade down to the Railroad Saloon!" (heard.cut_off.2)
+  - says 01.75: "They got forty-rod at a nickel!" (heard.cut_off.4)
+  - hears 21.00 liveryman: news.rough
+  - hears 21.00 saloon_girl: heard.lost_his_place.1
+  - hears 21.00 liveryman: heard.lost_his_place.2
+  - hears 21.00 saloon_girl: heard.lost_his_place.3
+  - hears 21.00 storekeeper: heard.lost_his_place.4
+  - hears 21.00 saloon_girl: heard.lost_his_place.5
+  - hears 21.25 miner: chat.cards
+  - hears 21.25 rancher: chat.reply.could
+  - hears 21.25 barkeep: heard.tuner.1
+  - hears 21.25 miner: heard.tuner.2
+  - hears 21.25 barkeep: heard.tuner.3
+  - hears 21.25 miner: heard.tuner.4
+  - hears 21.50 liveryman: chat.flour
+  - hears 21.50 miner: chat.reply.heard
+  - hears 21.50 rancher: heard.wool_price.1
+  - hears 21.50 barkeep: heard.wool_price.2
+  - hears 21.50 rancher: heard.wool_price.3
+  - hears 21.50 barkeep: heard.wool_price.4
+  - hears 21.75 rancher: chat.herd
+  - hears 21.75 miner: heard.twelve_yoke.2
+  - hears 21.75 miner: heard.twelve_yoke.4
+  - hears 22.00 rancher: chat.reply.later
+  - hears 22.00 barkeep: heard.cough.1
+  - hears 22.00 miner: heard.cough.2
+  - hears 22.00 barkeep: heard.cough.3
+  - hears 22.00 miner: heard.cough.4
+  - hears 22.00 barkeep: heard.cough.5
+  - hears 22.25 miner: heard.mules_water.1
+  - hears 22.25 rancher: heard.mules_water.2
+  - hears 22.25 miner: heard.mules_water.3
+  - hears 22.25 rancher: heard.mules_water.4
+  - hears 22.25 miner: heard.mules_water.5
+  - hears 22.50 barkeep: chat.bar
+  - hears 22.50 rancher: chat.reply.laugh
+  - hears 22.50 barkeep: heard.acequia.1
+  - hears 22.50 rancher: heard.acequia.2
+  - hears 22.50 barkeep: heard.acequia.3
+  - hears 22.50 rancher: heard.acequia.4
+  - hears 22.75 saloon_girl: chat.girl
+  - hears 22.75 rancher: chat.reply.say
+  - hears 22.75 saloon_girl: heard.sit_by.2
+  - hears 22.75 saloon_girl: heard.sit_by.4
+  - hears 23.00 fiddler: chat.mine
+  - hears 23.00 rancher: chat.reply.shrug
+  - hears 23.00 barkeep: heard.noon_train.2
+  - hears 23.00 barkeep: heard.noon_train.4
+  - hears 23.25 fiddler: chat.railroad
+  - hears 23.25 miner: chat.reply.so
+  - hears 23.25 rancher: heard.brakeman.1
+  - hears 23.25 miner: heard.brakeman.2
+  - hears 23.25 rancher: heard.brakeman.3
+  - hears 23.25 miner: heard.brakeman.4
+  - hears 23.25 rancher: heard.brakeman.5
+  - hears 23.50 saloon_girl: chat.woman
+  - hears 23.50 miner: heard.stove.1
+  - hears 23.50 miner: heard.stove.3
+  - hears 23.75 barkeep: chat.reply.worse
+  - hears 23.75 saloon_girl: heard.eight_back.1
+  - hears 23.75 barkeep: heard.eight_back.2
+  - hears 23.75 saloon_girl: heard.eight_back.3
+  - hears 23.75 barkeep: heard.eight_back.4
+  - hears 00.00 rancher: heard.cap_and_ball.1
+  - hears 00.00 barkeep: heard.cap_and_ball.2
+  - hears 00.00 rancher: heard.cap_and_ball.3
+  - hears 00.00 barkeep: heard.cap_and_ball.4
+  - hears 00.00 rancher: heard.cap_and_ball.5
+  - hears 00.25 barkeep: heard.glass.1
+  - hears 00.25 barkeep: heard.glass.3
+  - hears 00.25 barkeep: heard.glass.5
+  - hears 00.50 saloon_girl: chat.woman2
+  - hears 00.50 miner: heard.thin_barrel.1
+  - hears 00.50 barkeep: heard.thin_barrel.2
+  - hears 00.50 miner: heard.thin_barrel.3
+  - hears 00.50 barkeep: heard.thin_barrel.4
+  - hears 00.75 miner: heard.shared_bed.1
+  - hears 00.75 barkeep: heard.shared_bed.2
+  - hears 00.75 miner: heard.shared_bed.3
+  - hears 00.75 barkeep: heard.shared_bed.4
+  - hears 00.75 miner: heard.shared_bed.5
+  - hears 01.00 miner: heard.drift.1
+  - hears 01.00 barkeep: heard.drift.2
+  - hears 01.00 miner: heard.drift.3
+  - hears 01.00 barkeep: heard.drift.4
+  - hears 01.00 miner: heard.drift.5
+  - hears 01.25 miner: chat.preacher
+  - hears 01.25 miner: heard.dust.1
+  - hears 01.25 barkeep: heard.dust.2
+  - hears 01.25 miner: heard.dust.3
+  - hears 01.50 saloon_girl: heard.picture.1
+  - hears 01.50 barkeep: heard.picture.2
+  - hears 01.50 saloon_girl: heard.picture.3
+  - hears 01.50 barkeep: heard.picture.4
+  - hears 01.50 saloon_girl: heard.picture.5
+  - hears 01.75 barkeep: heard.cut_off.1
+  - hears 01.75 barkeep: heard.cut_off.3
+  - hears 01.75 barkeep: heard.cut_off.5
+- 02.00 in:saloon, sleep
+
+## miner
+**Day 3 (ordinary)**
+- 05.00 in:hotel, sleep
+- 06.00 in:hotel, breakfast, with landlady, townsman
+- 07.00 in:hotel, home, with landlady, drifter, doctor
+- 14.25 hall:saloon, drink, with barkeep
+- 15.50 in:hotel, home, with landlady, drifter
+- 17.25 hall:saloon, drink, with barkeep
+- 18.00 in:hotel, supper, with drifter, landlady, townsman, town_drunk
+- 19.00 hall:saloon, drink, with barkeep, fiddler, liveryman, saloon_girl, loudmouth, town_drunk, rancher, storekeeper, undertaker, harlan
+  - says 21.25: "That drifter plays cards like he's got nowhere to be." (chat.cards)
+  - says 21.25: "The C sticks. I've heard it stick." (heard.tuner.2)
+  - says 21.25: "Chapel at St Just had a harmonium with three dead. We sang round 'em." (heard.tuner.4)
+  - says 21.50: "I heard different." (chat.reply.heard)
+  - says 21.75: "And where be they now?" (heard.twelve_yoke.2)
+  - says 21.75: "What'd he say to that?" (heard.twelve_yoke.4)
+  - says 22.00: "'Tis powder smoke. Comes up of a morning and then I'm right." (heard.cough.2)
+  - says 22.00: "Did he work powder?" (heard.cough.4)
+  - says 22.25: "Company mules used to water at the spring below the dump. There's posts round it now." (heard.mules_water.1)
+  - says 22.25: "So now they haul it up from the creek, two barrels a day." (heard.mules_water.3)
+  - says 22.25: "Nobody at the office will say." (heard.mules_water.5)
+  - says 23.25: "That so." (chat.reply.so)
+  - says 23.25: "How old is he?" (heard.brakeman.2)
+  - says 23.25: "I were five year under ground by that. You'll not keep him, if he's set." (heard.brakeman.4)
+  - says 23.50: "Preacher says you carried his stove up the lane on your back." (heard.stove.1)
+  - says 23.50: "He do. Says you took nothing for it." (heard.stove.3)
+  - says 00.50: "This one's thin, my son." (heard.thin_barrel.1)
+  - says 00.50: "I thought yesterday's were thin." (heard.thin_barrel.3)
+  - says 00.75: "There's the whistle. Night shift's going down, and my bed's empty for the first time since morning." (heard.shared_bed.1)
+  - says 00.75: "Share it! We never met. He's in it days and I'm in it nights. I know him by his boots under it." (heard.shared_bed.3)
+  - says 00.75: "She do." (heard.shared_bed.5)
+  - says 01.00: "Ground's talking in the east drift again. All night shift she were at it." (heard.drift.1)
+  - says 01.00: "Little cracks. Like a man's knuckles. Timber man says 'tis only settling." (heard.drift.3)
+  - says 01.00: "He goes up to grass at ten every morning. I couldn't tell 'ee what he knows." (heard.drift.5)
+  - says 01.25: "Preacher's coming through next month, if he don't get lost again." (chat.preacher)
+  - says 01.25: "Same again, my son. It do lay the dust." (heard.dust.1)
+  - says 01.25: "Is it? I'd lost the count. Go on, then." (heard.dust.3)
+  - hears 21.00 liveryman: news.rough
+  - hears 21.00 saloon_girl: heard.lost_his_place.1
+  - hears 21.00 liveryman: heard.lost_his_place.2
+  - hears 21.00 saloon_girl: heard.lost_his_place.3
+  - hears 21.00 storekeeper: heard.lost_his_place.4
+  - hears 21.00 saloon_girl: heard.lost_his_place.5
+  - hears 21.25 rancher: chat.reply.could
+  - hears 21.25 barkeep: heard.tuner.1
+  - hears 21.25 barkeep: heard.tuner.3
+  - hears 21.50 liveryman: chat.flour
+  - hears 21.50 rancher: heard.wool_price.1
+  - hears 21.50 barkeep: heard.wool_price.2
+  - hears 21.50 rancher: heard.wool_price.3
+  - hears 21.50 barkeep: heard.wool_price.4
+  - hears 21.75 rancher: chat.herd
+  - hears 21.75 loudmouth: chat.reply.know
+  - hears 21.75 loudmouth: heard.twelve_yoke.1
+  - hears 21.75 loudmouth: heard.twelve_yoke.3
+  - hears 21.75 loudmouth: heard.twelve_yoke.5
+  - hears 22.00 loudmouth: chat.mail
+  - hears 22.00 rancher: chat.reply.later
+  - hears 22.00 barkeep: heard.cough.1
+  - hears 22.00 barkeep: heard.cough.3
+  - hears 22.00 barkeep: heard.cough.5
+  - hears 22.25 rancher: heard.mules_water.2
+  - hears 22.25 rancher: heard.mules_water.4
+  - hears 22.50 barkeep: chat.bar
+  - hears 22.50 rancher: chat.reply.laugh
+  - hears 22.50 barkeep: heard.acequia.1
+  - hears 22.50 rancher: heard.acequia.2
+  - hears 22.50 barkeep: heard.acequia.3
+  - hears 22.50 rancher: heard.acequia.4
+  - hears 22.75 saloon_girl: chat.girl
+  - hears 22.75 rancher: chat.reply.say
+  - hears 22.75 loudmouth: heard.sit_by.1
+  - hears 22.75 saloon_girl: heard.sit_by.2
+  - hears 22.75 loudmouth: heard.sit_by.3
+  - hears 22.75 saloon_girl: heard.sit_by.4
+  - hears 23.00 fiddler: chat.mine
+  - hears 23.00 rancher: chat.reply.shrug
+  - hears 23.00 loudmouth: heard.noon_train.1
+  - hears 23.00 barkeep: heard.noon_train.2
+  - hears 23.00 loudmouth: heard.noon_train.3
+  - hears 23.00 barkeep: heard.noon_train.4
+  - hears 23.00 loudmouth: heard.noon_train.5
+  - hears 23.25 fiddler: chat.railroad
+  - hears 23.25 rancher: heard.brakeman.1
+  - hears 23.25 rancher: heard.brakeman.3
+  - hears 23.25 rancher: heard.brakeman.5
+  - hears 23.50 saloon_girl: chat.woman
+  - hears 23.50 loudmouth: chat.reply.true
+  - hears 23.50 loudmouth: heard.stove.2
+  - hears 23.50 loudmouth: heard.stove.4
+  - hears 23.75 loudmouth: chat.wife
+  - hears 23.75 barkeep: chat.reply.worse
+  - hears 23.75 saloon_girl: heard.eight_back.1
+  - hears 23.75 barkeep: heard.eight_back.2
+  - hears 23.75 saloon_girl: heard.eight_back.3
+  - hears 23.75 barkeep: heard.eight_back.4
+  - hears 00.00 rancher: heard.cap_and_ball.1
+  - hears 00.00 barkeep: heard.cap_and_ball.2
+  - hears 00.00 rancher: heard.cap_and_ball.3
+  - hears 00.00 barkeep: heard.cap_and_ball.4
+  - hears 00.00 rancher: heard.cap_and_ball.5
+  - hears 00.25 barkeep: heard.glass.1
+  - hears 00.25 loudmouth: heard.glass.2
+  - hears 00.25 barkeep: heard.glass.3
+  - hears 00.25 loudmouth: heard.glass.4
+  - hears 00.25 barkeep: heard.glass.5
+  - hears 00.50 saloon_girl: chat.woman2
+  - hears 00.50 barkeep: heard.thin_barrel.2
+  - hears 00.50 barkeep: heard.thin_barrel.4
+  - hears 00.75 barkeep: heard.shared_bed.2
+  - hears 00.75 barkeep: heard.shared_bed.4
+  - hears 01.00 barkeep: heard.drift.2
+  - hears 01.00 barkeep: heard.drift.4
+  - hears 01.25 barkeep: heard.dust.2
+- 01.50 in:hotel, sleep
+
+## pianist
+**Day 3 (ordinary)**
+- 05.00 in:saloon, sleep
+- 19.00 hall:saloon_annex, play, with drifter
+- 01.50 in:saloon, sleep
+
+## rancher
+**Day 3 (ordinary)**
+- 05.00 away:back@0, away
+- 19.50 hall:saloon, drink, with barkeep, miner, fiddler, storekeeper, liveryman, saloon_girl, loudmouth, town_drunk, undertaker, harlan
+  - says 21.25: "Might be, might be." (chat.reply.could)
+  - says 21.50: "Wool's twenty-two cents at Pueblo. Last year, twenty-eight." (heard.wool_price.1)
+  - says 21.50: "They told me the same about freight on wool. The agent, he had a paper with it printed." (heard.wool_price.3)
+  - says 21.75: "Saw dust on the east road. Cattle, a lot of 'em." (chat.herd)
+  - says 22.00: "Tell me later. I've work." (chat.reply.later)
+  - says 22.25: "Cedar posts. I saw them, coming in." (heard.mules_water.2)
+  - says 22.25: "Whose posts?" (heard.mules_water.4)
+  - says 22.50: "Ha. Pull the other one." (chat.reply.laugh)
+  - says 22.50: "My acequia's a hand deep at noon. When I was a boy it was over my head. We lost my brother in it." (heard.acequia.2)
+  - says 22.50: "He was eight. I was up with the sheep, I didn't see it." (heard.acequia.4)
+  - says 22.75: "Well, I'll be." (chat.reply.say)
+  - says 23.00: "Nothing to be done about it." (chat.reply.shrug)
+  - says 23.25: "My younger boy wants to go on the railroad. A brakeman." (heard.brakeman.1)
+  - says 23.25: "Nineteen. Eusebio." (heard.brakeman.3)
+  - says 23.25: "No. His mother thinks I can. She has me talk to him every Sunday, and he listens, he's a good boy. And Monday he's down at the depot again." (heard.brakeman.5)
+  - says 00.00: "My pistol, please. I'm going." (heard.cap_and_ball.1)
+  - says 00.00: "At a coyote, in the spring. He was among the lambs." (heard.cap_and_ball.3)
+  - says 00.00: "I don't think so. He ran, anyway, and I had the lamb." (heard.cap_and_ball.5)
+  - hears 21.00 liveryman: news.rough
+  - hears 21.00 saloon_girl: heard.lost_his_place.1
+  - hears 21.00 liveryman: heard.lost_his_place.2
+  - hears 21.00 saloon_girl: heard.lost_his_place.3
+  - hears 21.00 storekeeper: heard.lost_his_place.4
+  - hears 21.00 saloon_girl: heard.lost_his_place.5
+  - hears 21.25 miner: chat.cards
+  - hears 21.25 barkeep: heard.tuner.1
+  - hears 21.25 miner: heard.tuner.2
+  - hears 21.25 barkeep: heard.tuner.3
+  - hears 21.25 miner: heard.tuner.4
+  - hears 21.50 liveryman: chat.flour
+  - hears 21.50 miner: chat.reply.heard
+  - hears 21.50 barkeep: heard.wool_price.2
+  - hears 21.50 barkeep: heard.wool_price.4
+  - hears 21.75 loudmouth: chat.reply.know
+  - hears 21.75 loudmouth: heard.twelve_yoke.1
+  - hears 21.75 miner: heard.twelve_yoke.2
+  - hears 21.75 loudmouth: heard.twelve_yoke.3
+  - hears 21.75 miner: heard.twelve_yoke.4
+  - hears 21.75 loudmouth: heard.twelve_yoke.5
+  - hears 22.00 loudmouth: chat.mail
+  - hears 22.00 barkeep: heard.cough.1
+  - hears 22.00 miner: heard.cough.2
+  - hears 22.00 barkeep: heard.cough.3
+  - hears 22.00 miner: heard.cough.4
+  - hears 22.00 barkeep: heard.cough.5
+  - hears 22.25 miner: heard.mules_water.1
+  - hears 22.25 miner: heard.mules_water.3
+  - hears 22.25 miner: heard.mules_water.5
+  - hears 22.50 barkeep: chat.bar
+  - hears 22.50 barkeep: heard.acequia.1
+  - hears 22.50 barkeep: heard.acequia.3
+  - hears 22.75 saloon_girl: chat.girl
+  - hears 22.75 loudmouth: heard.sit_by.1
+  - hears 22.75 saloon_girl: heard.sit_by.2
+  - hears 22.75 loudmouth: heard.sit_by.3
+  - hears 22.75 saloon_girl: heard.sit_by.4
+  - hears 23.00 fiddler: chat.mine
+  - hears 23.00 loudmouth: heard.noon_train.1
+  - hears 23.00 barkeep: heard.noon_train.2
+  - hears 23.00 loudmouth: heard.noon_train.3
+  - hears 23.00 barkeep: heard.noon_train.4
+  - hears 23.00 loudmouth: heard.noon_train.5
+  - hears 23.25 fiddler: chat.railroad
+  - hears 23.25 miner: chat.reply.so
+  - hears 23.25 miner: heard.brakeman.2
+  - hears 23.25 miner: heard.brakeman.4
+  - hears 23.50 saloon_girl: chat.woman
+  - hears 23.50 loudmouth: chat.reply.true
+  - hears 23.50 miner: heard.stove.1
+  - hears 23.50 loudmouth: heard.stove.2
+  - hears 23.50 miner: heard.stove.3
+  - hears 23.50 loudmouth: heard.stove.4
+  - hears 23.75 loudmouth: chat.wife
+  - hears 23.75 barkeep: chat.reply.worse
+  - hears 23.75 saloon_girl: heard.eight_back.1
+  - hears 23.75 barkeep: heard.eight_back.2
+  - hears 23.75 saloon_girl: heard.eight_back.3
+  - hears 23.75 barkeep: heard.eight_back.4
+  - hears 00.00 barkeep: heard.cap_and_ball.2
+  - hears 00.00 barkeep: heard.cap_and_ball.4
+  - hears 00.25 barkeep: heard.glass.1
+  - hears 00.25 loudmouth: heard.glass.2
+  - hears 00.25 barkeep: heard.glass.3
+  - hears 00.25 loudmouth: heard.glass.4
+  - hears 00.25 barkeep: heard.glass.5
+  - hears 00.50 saloon_girl: chat.woman2
+  - hears 00.50 miner: heard.thin_barrel.1
+  - hears 00.50 barkeep: heard.thin_barrel.2
+  - hears 00.50 miner: heard.thin_barrel.3
+  - hears 00.50 barkeep: heard.thin_barrel.4
+  - hears 00.75 miner: heard.shared_bed.1
+  - hears 00.75 barkeep: heard.shared_bed.2
+  - hears 00.75 miner: heard.shared_bed.3
+  - hears 00.75 barkeep: heard.shared_bed.4
+  - hears 00.75 miner: heard.shared_bed.5
+- 01.00 away:back@0, away
+
+## saloon_girl
+**Day 3 (ordinary)**
+- 05.00 in:saloon, sleep
+- 12.00 in:saloon, home
+- 17.00 lot:saloon, lean, with harlan, drifter
+  - says 17.00: "You gave him a night with his wife." (sheriff.gone_care)
+  - says 17.75: "Well, I never." (chat.reply.woman)
+  - says 17.75: "Wiley. You've had that cigarette behind your ear since Monday." (heard.for_later.2)
+  - says 17.75: "For what?" (heard.for_later.4)
+  - hears 17.75 drifter: chat.drifter
+  - hears 17.75 drifter: heard.for_later.1
+  - hears 17.75 drifter: heard.for_later.3
+  - hears 17.75 drifter: heard.for_later.5
+- 19.00 hall:saloon, talk, with barkeep, miner, fiddler, liveryman, loudmouth, town_drunk, rancher, storekeeper, undertaker, harlan
+  - says 21.00: "Watch the Professor when I say 'Mrs. Rudd'. ...There. Did you hear that?" (heard.lost_his_place.1)
+  - says 21.00: "He mends her organ Sundays and eats in the kitchen for it." (heard.lost_his_place.3)
+  - says 21.00: "Ah, sure. I wouldn't say it to him." (heard.lost_his_place.5)
+  - hears 21.00 liveryman: news.rough
+  - hears 21.00 liveryman: heard.lost_his_place.2
+  - hears 21.00 storekeeper: heard.lost_his_place.4
+  - hears 21.25 miner: chat.cards
+  - hears 21.25 rancher: chat.reply.could
+  - hears 21.25 barkeep: heard.tuner.1
+  - hears 21.25 miner: heard.tuner.2
+  - hears 21.25 barkeep: heard.tuner.3
+  - hears 21.25 miner: heard.tuner.4
+  - hears 21.50 liveryman: chat.flour
+  - hears 21.50 miner: chat.reply.heard
+  - hears 21.50 rancher: heard.wool_price.1
+  - hears 21.50 barkeep: heard.wool_price.2
+  - hears 21.50 rancher: heard.wool_price.3
+  - hears 21.50 barkeep: heard.wool_price.4
+  - hears 21.75 rancher: chat.herd
+  - hears 21.75 loudmouth: chat.reply.know
+  - hears 21.75 loudmouth: heard.twelve_yoke.1
+  - hears 21.75 miner: heard.twelve_yoke.2
+  - hears 21.75 loudmouth: heard.twelve_yoke.3
+  - hears 21.75 miner: heard.twelve_yoke.4
+  - hears 21.75 loudmouth: heard.twelve_yoke.5
+- 22.00 hall:saloon, stand, with barkeep, miner, rancher, fiddler, loudmouth, town_drunk, harlan
+  - says 22.75: "The piano man's sweet on the landlady. Don't say I told you." (chat.girl)
+  - says 22.75: "It's four bits, Rufe. Have you got it?" (heard.sit_by.2)
+  - says 22.75: "Ask himself, so. I'll wait here while you do." (heard.sit_by.4)
+  - says 23.50: "The Pratt girl's walking out with the bank clerk." (chat.woman)
+  - says 23.75: "Hold eight back for the first. Same as always." (heard.eight_back.1)
+  - says 23.75: "It's wrote in your book where it goes. You needn't say it out across the bar." (heard.eight_back.3)
+  - says 00.50: "Hens have stopped laying. It's the heat." (chat.woman2)
+  - says 01.50: "He's had six and he's showing me a picture of his mother." (heard.picture.1)
+  - says 01.50: "She's a hard-looking woman, is what. And he wants me to say she's not." (heard.picture.3)
+  - says 01.50: "I saw him. Let me stand here a while first." (heard.picture.5)
+  - hears 22.00 loudmouth: chat.mail
+  - hears 22.00 rancher: chat.reply.later
+  - hears 22.00 barkeep: heard.cough.1
+  - hears 22.00 miner: heard.cough.2
+  - hears 22.00 barkeep: heard.cough.3
+  - hears 22.00 miner: heard.cough.4
+  - hears 22.00 barkeep: heard.cough.5
+  - hears 22.25 miner: heard.mules_water.1
+  - hears 22.25 rancher: heard.mules_water.2
+  - hears 22.25 miner: heard.mules_water.3
+  - hears 22.25 rancher: heard.mules_water.4
+  - hears 22.25 miner: heard.mules_water.5
+  - hears 22.50 barkeep: chat.bar
+  - hears 22.50 rancher: chat.reply.laugh
+  - hears 22.50 barkeep: heard.acequia.1
+  - hears 22.50 rancher: heard.acequia.2
+  - hears 22.50 barkeep: heard.acequia.3
+  - hears 22.50 rancher: heard.acequia.4
+  - hears 22.75 rancher: chat.reply.say
+  - hears 22.75 loudmouth: heard.sit_by.1
+  - hears 22.75 loudmouth: heard.sit_by.3
+  - hears 23.00 fiddler: chat.mine
+  - hears 23.00 rancher: chat.reply.shrug
+  - hears 23.00 loudmouth: heard.noon_train.1
+  - hears 23.00 barkeep: heard.noon_train.2
+  - hears 23.00 loudmouth: heard.noon_train.3
+  - hears 23.00 barkeep: heard.noon_train.4
+  - hears 23.00 loudmouth: heard.noon_train.5
+  - hears 23.25 fiddler: chat.railroad
+  - hears 23.25 miner: chat.reply.so
+  - hears 23.25 rancher: heard.brakeman.1
+  - hears 23.25 miner: heard.brakeman.2
+  - hears 23.25 rancher: heard.brakeman.3
+  - hears 23.25 miner: heard.brakeman.4
+  - hears 23.25 rancher: heard.brakeman.5
+  - hears 23.50 loudmouth: chat.reply.true
+  - hears 23.50 miner: heard.stove.1
+  - hears 23.50 loudmouth: heard.stove.2
+  - hears 23.50 miner: heard.stove.3
+  - hears 23.50 loudmouth: heard.stove.4
+  - hears 23.75 loudmouth: chat.wife
+  - hears 23.75 barkeep: chat.reply.worse
+  - hears 23.75 barkeep: heard.eight_back.2
+  - hears 23.75 barkeep: heard.eight_back.4
+  - hears 00.00 rancher: heard.cap_and_ball.1
+  - hears 00.00 barkeep: heard.cap_and_ball.2
+  - hears 00.00 rancher: heard.cap_and_ball.3
+  - hears 00.00 barkeep: heard.cap_and_ball.4
+  - hears 00.00 rancher: heard.cap_and_ball.5
+  - hears 00.25 barkeep: heard.glass.1
+  - hears 00.25 loudmouth: heard.glass.2
+  - hears 00.25 barkeep: heard.glass.3
+  - hears 00.25 loudmouth: heard.glass.4
+  - hears 00.25 barkeep: heard.glass.5
+  - hears 00.50 miner: heard.thin_barrel.1
+  - hears 00.50 barkeep: heard.thin_barrel.2
+  - hears 00.50 miner: heard.thin_barrel.3
+  - hears 00.50 barkeep: heard.thin_barrel.4
+  - hears 00.75 miner: heard.shared_bed.1
+  - hears 00.75 barkeep: heard.shared_bed.2
+  - hears 00.75 miner: heard.shared_bed.3
+  - hears 00.75 barkeep: heard.shared_bed.4
+  - hears 00.75 miner: heard.shared_bed.5
+  - hears 01.00 miner: heard.drift.1
+  - hears 01.00 barkeep: heard.drift.2
+  - hears 01.00 miner: heard.drift.3
+  - hears 01.00 barkeep: heard.drift.4
+  - hears 01.00 miner: heard.drift.5
+  - hears 01.25 miner: chat.preacher
+  - hears 01.25 miner: heard.dust.1
+  - hears 01.25 barkeep: heard.dust.2
+  - hears 01.25 miner: heard.dust.3
+  - hears 01.50 barkeep: heard.picture.2
+  - hears 01.50 barkeep: heard.picture.4
+  - hears 01.75 barkeep: heard.cut_off.1
+  - hears 01.75 loudmouth: heard.cut_off.2
+  - hears 01.75 barkeep: heard.cut_off.3
+  - hears 01.75 loudmouth: heard.cut_off.4
+  - hears 01.75 barkeep: heard.cut_off.5
+- 03.00 in:saloon, sleep
+
+## smith
+**Day 3 (ordinary)**
+- 05.00 lot:hardware, stand
+- 05.75 lot:blacksmith, work
+- 07.00 lot:hardware, stand
+- 07.50 lot:blacksmith, work
+- 10.50 in:blacksmith, work
+- 11.50 lot:hardware, stand
+- 12.00 in:blacksmith, dinner
+- 13.00 lot:blacksmith, work
+- 14.75 lot:livery, stand, with liveryman, loudmouth, harlan, town_drunk
+  - says 14.75: "Bar iron's two cents down since the cars." (heard.bar_iron.1)
+  - says 14.75: "Shoes ain't down." (heard.bar_iron.3)
+  - says 15.75: "You're telling me." (chat.reply.know)
+  - hears 14.75 liveryman: heard.bar_iron.2
+  - hears 14.75 liveryman: heard.bar_iron.4
+  - hears 15.75 liveryman: chat.feed
+  - hears 15.75 liveryman: heard.mules_at_the_landing.1
+  - hears 15.75 town_drunk: heard.mules_at_the_landing.2
+  - hears 15.75 liveryman: heard.mules_at_the_landing.3
+  - hears 15.75 town_drunk: heard.mules_at_the_landing.4
+- 16.00 in:blacksmith, work
+- 17.00 lot:blacksmith, work
+- 18.00 in:blacksmith, supper
+- 19.00 in:blacksmith, home
+- 22.00 in:blacksmith, sleep
+
+## store_wife
+**Day 3 (ordinary)**
+- 05.00 in:general_store, sleep
+- 06.00 in:general_store, breakfast, with storekeeper
+- 07.00 in:general_store, work
+- 07.75 lot:general_store, sit, with storekeeper, loudmouth
+- 08.75 in:general_store, work, with storekeeper
+- 09.75 lot:general_store, stand, with storekeeper, churchman, townsman, loudmouth
+- 11.00 lot:general_store, sit, with storekeeper, loudmouth, townsman
+- 12.00 in:general_store, dinner, with storekeeper
+- 13.00 lot:general_store, sit, with storekeeper, town_drunk
+- 14.50 in:general_store, work, with storekeeper
+- 15.00 lot:general_store, sit, with storekeeper
+- 16.25 lot:hotel, stand, with landlady, townsman, loudmouth
+- 17.75 lot:general_store, sit, with storekeeper, town_drunk
+- 18.00 in:general_store, supper, with storekeeper
+- 19.00 in:general_store, home, with storekeeper
+- 22.00 in:general_store, sleep
+
+## storekeeper
+**Day 3 (ordinary)**
+- 05.00 in:general_store, breakfast
+- 06.00 lot:general_store, carry
+- 06.75 in:general_store, work, with store_wife
+- 07.00 lot:general_store, stand, with store_wife
+- 08.00 lot:general_store, carry, with store_wife, loudmouth
+- 08.75 in:general_store, work, with store_wife
+- 09.75 lot:general_store, stand, with store_wife, churchman, townsman, loudmouth
+- 11.00 lot:general_store, carry, with store_wife, loudmouth, townsman
+- 12.00 in:general_store, dinner, with store_wife
+- 13.00 lot:general_store, stand, with store_wife, town_drunk
+- 14.00 in:general_store, work, with store_wife, doctor
+- 15.50 lot:general_store, stand, with store_wife
+- 16.50 in:general_store, work, with undertaker
+- 17.50 lot:general_store, stand, with town_drunk, store_wife
+- 18.50 in:general_store, supper, with store_wife
+- 19.50 hall:saloon, talk, with barkeep, miner, rancher, fiddler, liveryman, saloon_girl, loudmouth, town_drunk, undertaker, harlan
+  - says 21.00: "That's nobody's business but theirs." (heard.lost_his_place.4)
+  - hears 21.00 liveryman: news.rough
+  - hears 21.00 saloon_girl: heard.lost_his_place.1
+  - hears 21.00 liveryman: heard.lost_his_place.2
+  - hears 21.00 saloon_girl: heard.lost_his_place.3
+  - hears 21.00 saloon_girl: heard.lost_his_place.5
+  - hears 21.25 miner: chat.cards
+  - hears 21.25 rancher: chat.reply.could
+  - hears 21.25 barkeep: heard.tuner.1
+  - hears 21.25 miner: heard.tuner.2
+  - hears 21.25 barkeep: heard.tuner.3
+  - hears 21.25 miner: heard.tuner.4
+- 21.50 in:general_store, home, with store_wife
+- 22.00 in:general_store, sleep
+
+## town_drunk
+**Day 3 (ordinary)**
+- 05.00 in:livery, sleep
+- 09.50 lot:saloon, stand
+- 10.50 lot:saloon, sweep
+- 11.00 lot:saloon, stand
+- 11.75 lot:saloon, lean, with drifter, loudmouth, harlan
+  - hears 13.00 loudmouth: news.night
+  - hears 13.50 loudmouth: chat.loud
+- 13.75 lot:general_store, sit, with storekeeper, store_wife, townsman
+- 15.00 lot:saloon, lean, with loudmouth
+- 15.75 lot:livery, stand, with liveryman, smith, harlan
+  - says 15.75: "I drove six of 'em into the river at Pittsburg Landing, and they went, and I ain't forgive a one!" (heard.mules_at_the_landing.2)
+  - says 15.75: "That was General Buell's driving! I only had the lines." (heard.mules_at_the_landing.4)
+  - hears 15.75 liveryman: chat.feed
+  - hears 15.75 smith: chat.reply.know
+  - hears 15.75 liveryman: heard.mules_at_the_landing.1
+  - hears 15.75 liveryman: heard.mules_at_the_landing.3
+- 17.00 lot:general_store, sit, with storekeeper, store_wife
+- 18.00 lot:jail, stand
+- 18.50 in:hotel, supper, with miner, drifter, landlady, townsman
+- 19.00 hall:saloon, drink, with barkeep, miner, fiddler, liveryman, saloon_girl, loudmouth, rancher, storekeeper, undertaker, harlan
+  - hears 21.00 liveryman: news.rough
+  - hears 21.00 saloon_girl: heard.lost_his_place.1
+  - hears 21.00 liveryman: heard.lost_his_place.2
+  - hears 21.00 saloon_girl: heard.lost_his_place.3
+  - hears 21.00 storekeeper: heard.lost_his_place.4
+  - hears 21.00 saloon_girl: heard.lost_his_place.5
+  - hears 21.25 miner: chat.cards
+  - hears 21.25 rancher: chat.reply.could
+  - hears 21.25 barkeep: heard.tuner.1
+  - hears 21.25 miner: heard.tuner.2
+  - hears 21.25 barkeep: heard.tuner.3
+  - hears 21.25 miner: heard.tuner.4
+  - hears 21.50 liveryman: chat.flour
+  - hears 21.50 miner: chat.reply.heard
+  - hears 21.50 rancher: heard.wool_price.1
+  - hears 21.50 barkeep: heard.wool_price.2
+  - hears 21.50 rancher: heard.wool_price.3
+  - hears 21.50 barkeep: heard.wool_price.4
+  - hears 21.75 rancher: chat.herd
+  - hears 21.75 loudmouth: chat.reply.know
+  - hears 21.75 loudmouth: heard.twelve_yoke.1
+  - hears 21.75 miner: heard.twelve_yoke.2
+  - hears 21.75 loudmouth: heard.twelve_yoke.3
+  - hears 21.75 miner: heard.twelve_yoke.4
+  - hears 21.75 loudmouth: heard.twelve_yoke.5
+  - hears 22.00 loudmouth: chat.mail
+  - hears 22.00 rancher: chat.reply.later
+  - hears 22.00 barkeep: heard.cough.1
+  - hears 22.00 miner: heard.cough.2
+  - hears 22.00 barkeep: heard.cough.3
+  - hears 22.00 miner: heard.cough.4
+  - hears 22.00 barkeep: heard.cough.5
+  - hears 22.25 miner: heard.mules_water.1
+  - hears 22.25 rancher: heard.mules_water.2
+  - hears 22.25 miner: heard.mules_water.3
+  - hears 22.25 rancher: heard.mules_water.4
+  - hears 22.25 miner: heard.mules_water.5
+- 22.50 in:livery, sleep
+
+## townsman
+**Day 3 (ordinary)**
+- 05.00 in:hotel, sleep
+- 06.00 in:hotel, breakfast, with miner, landlady
+- 07.00 lot:hotel, stand
+- 08.00 in:general_store, errand, with undertaker
+- 08.75 lot:general_store, sit, with loudmouth, churchman, storekeeper, store_wife
+- 10.50 in:general_store, errand, with landlady
+- 11.25 lot:general_store, stand, with storekeeper, store_wife, loudmouth
+- 12.00 lot:hotel, lean
+- 13.00 hall:saloon, drink, with barkeep
+- 13.50 lot:livery, stand, with drifter, liveryman, loudmouth, harlan
+  - says 14.25: "Might be, might be." (chat.reply.could)
+  - says 14.25: "A buggy, Friday, should my gentleman come. I'd settle after." (heard.buggy.1)
+  - says 14.25: "After the sale." (heard.buggy.3)
+  - says 14.25: "I see. Yes. I'll send word." (heard.buggy.5)
+  - says 14.50: "Rain by Sunday. You mark me." (chat.rain)
+  - hears 14.00 liveryman: news.night
+  - hears 14.00 loudmouth: heard.ox_or_mule.1
+  - hears 14.00 liveryman: heard.ox_or_mule.2
+  - hears 14.00 loudmouth: heard.ox_or_mule.3
+  - hears 14.00 liveryman: heard.ox_or_mule.4
+  - hears 14.25 loudmouth: chat.preacher
+  - hears 14.25 liveryman: heard.buggy.2
+  - hears 14.25 liveryman: heard.buggy.4
+  - hears 14.50 loudmouth: chat.reply.heard
+- 14.75 lot:general_store, sit, with town_drunk
+- 15.00 lot:hotel, lean, with drifter, doctor, landlady
+- 15.50 lot:hotel, sit, with drifter, landlady, store_wife, loudmouth
+- 18.00 in:hotel, supper, with miner, drifter, landlady, town_drunk
+- 19.00 lot:hotel, stand, with harlan, landlady
+  - says 19.00: "You went for Cody, by the street. Bare hands. I never seen the like. The loudmouth told me." (news.night)
+  - says 19.75: "Preacher's coming through next month, if he don't get lost again." (chat.preacher)
+  - says 19.75: "I had it from the depot that the noon train was nine minutes down." (heard.nine_minutes_down.1)
+  - says 19.75: "Did he say why it was down?" (heard.nine_minutes_down.3)
+  - hears 19.75 landlady: chat.reply.woman2
+  - hears 19.75 landlady: heard.nine_minutes_down.2
+  - hears 19.75 landlady: heard.nine_minutes_down.4
+- 20.00 in:hotel, home, with landlady
+- 22.00 in:hotel, sleep
+
+## undertaker
+**Day 3 (ordinary)**
+- 05.00 in:undertaker, sleep
+- 06.00 in:undertaker, breakfast
+- 07.00 lot:carpenter, stand
+- 07.75 in:general_store, errand, with townsman
+- 08.75 lot:undertaker, work, with harlan
+- 11.50 in:undertaker, work
+- 12.25 lot:carpenter, stand
+- 13.00 in:general_store, errand
+- 13.75 lot:undertaker, work
+- 15.50 in:undertaker, work
+- 16.50 lot:carpenter, stand
+- 17.25 in:general_store, errand, with storekeeper
+- 18.00 in:undertaker, supper
+- 19.00 in:undertaker, home
+- 20.00 hall:saloon, drink, with barkeep, miner, rancher, fiddler, storekeeper, liveryman, saloon_girl, loudmouth, town_drunk
+- 20.50 in:undertaker, home
+- 22.00 in:undertaker, sleep

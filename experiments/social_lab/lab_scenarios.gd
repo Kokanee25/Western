@@ -119,6 +119,8 @@ func plan_day(t: RefCounted, d: int) -> void:
 	for i in r.randi_range(0, 3):
 		var verbs := VERBS.keys()
 		var v: String = verbs[r.randi() % verbs.size()]
+		if String(VERBS[v].via) == "night":
+			continue  # (No Law's night verbs come with the act)
 		var night := String(VERBS[v].get("where", "")) == "hall:saloon"
 		plan.append({"h": r.randf_range(19.5, 25.5) if night else r.randf_range(7.0, 26.0), "kind": "verb", "verb": v})
 	# An incident one day in ten or so.
@@ -183,6 +185,9 @@ func _act(t: RefCounted, d: int, id: String) -> void:
 	var set_: Dictionary = {}
 	for k: String in a.get("sets", []):
 		var vs: Array = values.get(k, [true])
+		var wanted := _needed_values(k)
+		if not wanted.is_empty() and t.rng.randf() < 0.85:
+			vs = wanted
 		var v: Variant = vs[t.rng.randi() % vs.size()]
 		StoryState.set_fact(k, v, d, t.hour)
 		set_[k] = v
@@ -195,13 +200,29 @@ func _act(t: RefCounted, d: int, id: String) -> void:
 				_put_at(t, &"earl", "hall:saloon")
 				shoot(t, &"cody", &"earl", true, 1)
 			var men := bodies_in(t, "hall:saloon")
-			for v: String in ["warned_earl", "sat_still", "grabbed_cody", "threw_at_cody"]:
-				if t.rng.randf() < 0.25:
+			# One of the night's answers (or none: he wasn't at the table), as a player gives one.
+			var night_v: String = ["warned_earl", "sat_still", "grabbed_cody", "threw_at_cody", ""][t.rng.randi() % 5]
+			for v: String in [night_v]:
+				if v != "":
 					var n0: int = t.folk.news.records.size()
 					t.folk.news.night(StringName(v), men, t.areas.get("hall:saloon", {}).get("pos", Vector3.ZERO))
 					for i in range(n0, t.folk.news.records.size()):
 						t.checks.call(&"allow_seen", t, int(t.folk.news.records[i].id), "hall:saloon")
-					t.event("verb", {"verb": v, "via": "night"})
+					t.event("verb", {"verb": v, "via": "night", "where": "hall:saloon", "news": t.folk.news.records.size() > n0})
+
+
+## The values a later act's `needs` asks of fact `k` (so the story goes on most runs; the rest test the
+## values that stop it).
+static func _needed_values(k: String) -> Array:
+	var out: Array = []
+	for a: Dictionary in Missions.acts():
+		var n: Dictionary = a.get("needs", {})
+		if n.has(k):
+			var w: Variant = n[k]
+			for x: Variant in (w as Array if w is Array else [w]):
+				if not x is Dictionary and not (x is String and x == "*") and not out.has(x):
+					out.append(x)
+	return out
 
 
 func _put_at(t: RefCounted, id: StringName, area: String) -> void:
@@ -223,6 +244,9 @@ func _found(t: RefCounted, id: StringName) -> void:
 	if t.dead.has(und):
 		return
 	t.folk.news.found(und, id, true, t._token(id).position)
+	if String(t.dead[id].cause) != "shot":
+		t._odd("natural_death_killing", "%s died of %s; the undertaker's finding him made it a %s in the news (TownNews.found)" % [
+			id, t.dead[id].cause, t.folk.news._record_of(id).what])
 	t.checks.call(&"sensed_by", int(t.folk.news._record_of(id).id), [und])
 	t.event("found", {"who": String(id), "by": String(und)})
 
@@ -259,6 +283,12 @@ func verb(t: RefCounted, v: String) -> void:
 	if spec.has("where") and String(t.you.area) != String(spec.where):
 		t.you = (t.areas.get(String(spec.where), t.you) as Dictionary).duplicate()
 		t.harlan.position = t.you.pos
+	if spec.via == "drunk":
+		if not _sarge_here(t) and t.day_folk.has(TownDrunk.ID) and t.awake(TownDrunk.ID) and t.loc[TownDrunk.ID].has("at"):
+			t.you = (t.areas[String(t.loc[TownDrunk.ID].area)] as Dictionary).duplicate()
+			t.you["do"] = "about"
+			t.harlan.position = t.you.pos
+		jibe(t)
 	var whom := &""
 	if spec.get("target", false):
 		if _target(t) == &"":
@@ -280,6 +310,8 @@ func verb(t: RefCounted, v: String) -> void:
 			Events.deed.emit(t.harlan, StringName(v), man, at)
 			if v in ["shove", "kick"]:
 				_shove_answers(t, whom)
+			else:
+				_react(t, "react.gun", 9.0)
 		"shoot":
 			if v == "shoot_air":
 				shoot(t, HARLAN, &"", false, 1)
@@ -313,14 +345,9 @@ func verb(t: RefCounted, v: String) -> void:
 		"night":
 			t.folk.news.night(StringName(v), bodies_in(t, area), at)
 		"drunk":
-			if not _sarge_here(t) and t.day_folk.has(TownDrunk.ID) and t.awake(TownDrunk.ID):
-				t.you = (t.areas[String(t.loc[TownDrunk.ID].area)] as Dictionary).duplicate()
-				t.you["do"] = "about"
-				t.harlan.position = t.you.pos
 			if not _sarge_here(t):
 				rec.no_target = int(rec.no_target) + 1
 				return
-			jibe(t)
 			var vb := String(spec.get("verb", v))
 			var d: TownDrunk = t.folk.drunk
 			if vb == "jail":
@@ -341,6 +368,7 @@ func verb(t: RefCounted, v: String) -> void:
 		"arrest":
 			Events.person_arrested.emit(t._token(whom), t.harlan)
 	t.folk.news._take_heard()
+	area = String(t.you.area)
 	for i in range(recs_before, t.folk.news.records.size()):
 		t.checks.call(&"allow_seen", t, int(t.folk.news.records[i].id), area)
 	_drain(t, said_before)
@@ -402,7 +430,25 @@ func _shove_answers(t: RefCounted, whom: StringName) -> void:
 
 
 func _sarge_here(t: RefCounted) -> bool:
-	return t.day_folk.has(TownDrunk.ID) and t.awake(TownDrunk.ID) and String(t.loc[TownDrunk.ID].area) == String(t.you.area)
+	return t.day_folk.has(TownDrunk.ID) and t.awake(TownDrunk.ID) and t.loc[TownDrunk.ID].has("at") \
+			and String(t.loc[TownDrunk.ID].area) == String(t.you.area)
+
+
+## A Reaction stage's word (its `brain.bark`, ValleyFolk.bark_for) from the first two calm men who saw it
+## within `m` of Harlan: the gun's (react.gun), a shot heard far (react.shot_far).
+func _react(t: RefCounted, on: String, m: float, ids: Array = []) -> void:
+	var n := 0
+	var who: Array = ids if not ids.is_empty() else t.in_area(String(t.you.area), false)
+	for id: Variant in who:
+		if n >= 2:
+			break
+		var pid := StringName(String(id))
+		if pid == TownDrunk.ID or t.dead.has(pid) or not t.loc.get(pid, {}).has("at"):
+			continue  # (a man on the book has no body: no Reaction)
+		if ids.is_empty() and (t._token(pid).position as Vector3).distance_to(t.harlan.position) > m:
+			continue
+		if t.folk.bark_for(t.brain_of(pid), on):
+			n += 1
 
 
 ## Sarge sees Harlan come by: his jibe (TownDrunk.jibe, the game's), once a meeting.
@@ -437,12 +483,18 @@ func shoot(t: RefCounted, by: StringName, whom: StringName, kill: bool, n: int) 
 	shooter.position = at + Vector3(2.0, 0.0, 0.0)
 	var heard: Array[StringName] = []
 	var saw: Array[StringName] = []
+	t.age_news(60.0)  # (an earlier shooting this step is a minute older: its own record)
 	for i in n:
 		Events.noise.emit(at, 1.0, &"gunshot", shooter)
 		for id: StringName in t.day_folk:
 			if id == whom or t.dead.has(id) or t.loc.get(id, {}).get("away", true):
 				continue
 			var dist := (t.loc[id].pos as Vector3).distance_to(at)
+			if not t.loc[id].has("at"):
+				# On the book (indoors, no body): the game has no Senses for him; he learns nothing of it.
+				if i == 0 and dist <= Town.HEAR_ASLEEP_M:
+					t._odd("indoors_deaf", "%s, indoors at %s %.0f m off, hears nothing of %s's shots (a man on the book has no Senses)" % [id, t.loc[id].in, dist, by])
+				continue
 			if dist > (Town.HEAR_SHOT_M if t.awake(id) else Town.HEAR_ASLEEP_M):
 				continue
 			var b: CivilianBrain = t.brain_of(id)
@@ -471,6 +523,8 @@ func shoot(t: RefCounted, by: StringName, whom: StringName, kill: bool, n: int) 
 		if not kill:
 			man.limp = false
 	t.checks.call(&"sensed", t, saw, heard, by, whom)
+	var far: Array = heard.filter(func(x: StringName) -> bool: return not saw.has(x))
+	_react(t, "react.shot_far", 0.0, far)
 	t.event("shots", {"by": String(by), "whom": String(whom), "kill": kill, "n": n, "saw": saw.size(), "heard": heard.size()})
 
 
@@ -510,6 +564,10 @@ func incident(t: RefCounted, what: String) -> void:
 		return
 	var whom: StringName = alive[t.rng.randi() % alive.size()]
 	var recs := int(t.folk.news.records.size())
+	var seen_by: Array[StringName] = []
+	for id: StringName in t.day_folk:
+		if id != whom and t.sees(id, whom):
+			seen_by.append(id)
 	var who := &""
 	match what:
 		"shot":
@@ -530,10 +588,6 @@ func incident(t: RefCounted, what: String) -> void:
 		"arrest":
 			Events.person_arrested.emit(t._token(whom), _outsider(t, &"marshal", whom))
 	var got_news: bool = t.folk.news.records.size() > recs
-	var seen_by: Array[StringName] = []
-	for id: StringName in t.day_folk:
-		if id != whom and t.sees(id, whom):
-			seen_by.append(id)
 	t.agg.incidents[what] = (t.agg.incidents.get(what, {"n": 0, "news": 0, "seen": 0}) as Dictionary)
 	var inc: Dictionary = t.agg.incidents[what]
 	inc.n = int(inc.n) + 1
@@ -541,4 +595,4 @@ func incident(t: RefCounted, what: String) -> void:
 		inc.news = int(inc.news) + 1
 	inc.seen = int(inc.seen) + seen_by.size()
 	t.checks.call(&"incident", t, what, whom, who, seen_by, got_news)
-	t.event("incident", {"what": what, "whom": String(whom), "who": String(who), "seen_by": seen_by.size(), "news": got_news})
+	t.event("incident", {"kind": what, "whom": String(whom), "who": String(who), "seen_by": seen_by.size(), "news": got_news})

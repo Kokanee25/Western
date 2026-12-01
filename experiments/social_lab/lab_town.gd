@@ -378,6 +378,7 @@ func step_at(d: int, h: float) -> void:
 	folk.news._book_step()
 	t1 = _prof("tell", t1)
 	_talk_to_you()
+	_drunk_step()
 	t1 = _prof("talk", t1)
 	_exchanges()
 	t1 = _prof("exchanges", t1)
@@ -432,23 +433,22 @@ func _meet() -> void:
 		for i in ids.size():
 			for j in range(i + 1, ids.size()):
 				var key := "%s|%s|%s" % [ids[i], ids[j], a]
-				var seen_key := "%s@%d" % [key, hr]
+				var seen_key := "%s@%d:%d" % [key, day, hr]
 				if _ages.has(seen_key):
 					continue
 				_ages[seen_key] = true
 				_count(agg.encounters, key)
 		var seated: Array = []
 		for id: StringName in ids:
-			var sp := folk.spot(loc[id].get("at", ""))
-			if sp.has("chair"):
+			if String(loc[id].get("at", "")).begins_with("card"):
 				seated.append(String(id))
 		if seated.size() >= 2:
 			seated.sort()
-			var sk := "%s@%d" % [",".join(seated), hr]
+			var sk := "%s@%d:%d" % [",".join(seated), day, hr]
 			if not _ages.has(sk):
 				_ages[sk] = true
 				_count(agg.seats, ",".join(seated))
-	if _ages.size() > 4000:
+	if _ages.size() > 20000:
 		_ages.clear()
 
 
@@ -529,8 +529,6 @@ func _talk_to_you() -> void:
 				continue
 			if _speak_to_you(id):
 				break
-		if here.has(TownDrunk.ID):
-			scen.call(&"jibe", self)
 	elif here.size() >= 2:
 		var x: StringName = here[rng.randi() % here.size()]
 		var y: StringName = here[rng.randi() % here.size()]
@@ -542,6 +540,26 @@ func _talk_to_you() -> void:
 				var r := folk.barks.pick("chat.reply", folk.bark_ctx(y, tokens[y]), day, folk._ran)
 				if not r.is_empty():
 					said(y, String(r[0]), String(r[1]), "chat.reply", x)
+
+
+## Sarge's own step (TownDrunk.step: the jail kept till morning, his jibe when he sees Harlan within
+## call_m), the lab's Harlan stood by him when they share a place.
+func _drunk_step() -> void:
+	var d: TownDrunk = folk.drunk
+	if d == null or not day_folk.has(TownDrunk.ID) or dead.has(TownDrunk.ID):
+		return
+	var a := String(you.get("area", ""))
+	var from: int = folk.heard.size()
+	var n0: int = folk.news.records.size()
+	if a != "" and loc.has(TownDrunk.ID) and String(loc[TownDrunk.ID].area) == a and loc[TownDrunk.ID].has("at"):
+		harlan.position = _token(TownDrunk.ID).position + Vector3(2.0, 0.0, 0.0)
+	d.step(STEP_H * DAY_S / 24.0)
+	harlan.position = you.get("pos", harlan.position)
+	for i in range(n0, folk.news.records.size()):
+		checks.call(&"allow_seen", self, int(folk.news.records[i].id), a)
+	for i in range(from, folk.heard.size()):
+		var e: Array = folk.heard[i]
+		said(StringName(String(e[0])), String(e[1]), String(e[2]), "jibe", HARLAN)
 
 
 func _speak_to_you(id: StringName) -> bool:

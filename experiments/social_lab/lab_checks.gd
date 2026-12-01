@@ -147,6 +147,8 @@ func line(t: RefCounted, speaker: StringName, id: String, text: String, area: St
 		fail(t, "empty_line", "%s said %s with no words" % [speaker, id])
 	elif text.contains("{") or text.contains("}"):
 		fail(t, "slot_unfilled", "%s said %s: \"%s\"" % [speaker, id, text])
+	elif text.contains("  ") or text.begins_with(" "):
+		fail(t, "slot_blank", "%s said %s with a slot filled with nothing: \"%s\"" % [speaker, id, text])
 	for h: Variant in hearers:
 		var k := "%s|%s|%s" % [h, id, text]
 		if heard_today.has(k):

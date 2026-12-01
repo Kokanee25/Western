@@ -38,6 +38,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
   exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
   slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
+- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (~8 min,
+  20 seeds x 1000 days): rules, chronicle, encounters, coverage, the line demand list. Findings SL_FINDINGS; step 2 waits on SL_ASK.
 - **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
   `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
   chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
@@ -77,9 +79,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   past 80%); valley 53k, town ~155k est. Hotel 18.6 KB a member (held to 20; 15 KB: #1275).
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone first, then `--files=`. Left: #1332.
-- **Splits** (state and API stay on the node; new code in its helper): `valley_folk.gd` (#1365) into `folk_roster`,
-  `folk_day_book`, `folk_indoors`, `folk_save` (via `vf.`); `spec_building.gd` (#1379) into `building_openings`,
-  `building_stairs`, `building_furnishing`, `building_use_points` (via `bu.`).
+- **Splits** (#1365 `valley_folk.gd`, #1379 `spec_building.gd`): state and API stay on the node, code in its helpers (LAYOUT).
 
 - **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers hold in the air (A); iron cars dig in
   (`_soil`, pushes only going in); cars telescope then weld; parts break by their own blows (`WreckBreaks`: sills, king

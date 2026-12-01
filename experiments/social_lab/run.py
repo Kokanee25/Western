@@ -304,7 +304,7 @@ def describe(e):
         return "%s fired %d at %s%s: %d saw, %d heard" % (e["by"], e["n"], e["whom"] or "the air", " (killed)" if e["kill"] else "",
                                                           e["saw"], e["heard"])
     if w == "incident":
-        return "incident: %s, %s%s; %d saw it; %s" % (e["what"], e["whom"], " by " + e["who"] if e.get("who") else "", e["seen_by"],
+        return "incident: %s, %s%s; %d saw it; %s" % (e.get("kind", "?"), e["whom"], " by " + e["who"] if e.get("who") else "", e["seen_by"],
                                                        "in the news" if e["news"] else "THE NEWS HAS NOTHING OF IT")
     if w == "found":
         return "%s found %s dead" % (e["by"], e["who"])

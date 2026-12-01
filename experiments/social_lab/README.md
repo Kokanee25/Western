@@ -7,7 +7,7 @@ scene, no bodies, no rendering and no physics, for thousands of seeded days, eve
 step, and what happened written in words.
 
 ```sh
-python3 experiments/social_lab/run.py --days=1000 --seeds=1-20          # ~4 min a seed; 20 seeds ~20 min on 4 cores
+python3 experiments/social_lab/run.py --days=1000 --seeds=1-20          # ~3.5 min a seed; 20 seeds ~8 min on 4 cores
 python3 experiments/social_lab/run.py --report-only --out=build/social_lab  # the reports again from the JSON
 python3 experiments/social_lab/run.py --save-check=3:40 --seeds=1-3     # saved day 3 at 15:00, loaded: the same after?
 godot --headless -s res://experiments/social_lab/lab_main.gd -- --seed=1 --days=30 --out=build/x   # one seed
@@ -76,7 +76,7 @@ doesn't hold it), `told_apart` (told across places, not overnight), `dead_learn`
 town day), `regard_bounds`, `regard_wrong_way` (a deed's regard against its dial, his view of Harlan
 unchanged), `two_places` (on the book and at a spot), `day_kind` (Sunday and payday by the calendar,
 uneasy after a killing or shooting the town knew of, and only then), `act_early`, `verb_unanswered`,
-`slot_unfilled`, `empty_line`. And the save check: carried on vs. saved and loaded mid-day, the first
+`slot_unfilled`, `slot_blank` (a slot filled with nothing: two spaces), `empty_line`. And the save check: carried on vs. saved and loaded mid-day, the first
 difference in lines said, versions held or places, with each piece the game's save leaves out put back
 in turn to name the one a load misses.
 
@@ -93,3 +93,18 @@ findings (its `KNOWN`, each an issue).
   people" are findings, not checks.
 - **Ties** beyond likes/dislikes: people.json has no family or debts as data.
 - **Seating**: who sits with whom is each man's day (his block's card chair), not a seating system.
+- **Harlan's own state**: the stand-in has no drink, wounds, gun or carry, so Sarge's jibes keyed to what he
+  sees on Harlan (`you`: drunk, glass, hurt, bloody, carrying...) never come up here; they count as never said.
+- **What a body does** (Reaction's flight and gawking, chores, the card game's hands, the bar's pour, the
+  band) isn't run: only the words those call for (`react.gun`, `react.shot_far`, `react.shove` by
+  ValleyFolk.bark_for, as Reaction's stages and CivilianBrain._saw_shove call it).
+
+## Findings, 2026-12-01 (20 seeds x 1000 days, main at 22900118)
+
+Rule failures and oddities, each an issue: #1426 the same words heard twice in a town day (slice); #1427 no
+card game after No Law's night (slice); #1428 the news and regard (a blank name in told news, a natural death
+as a killing, small news retold daily, men indoors deaf to shots, Sarge heard through walls, fear falling when
+Harlan's shot hits); #1429 the law's verbs (an arrest unanswered, Sarge's answers run dry, verbs not in the
+game); #1430 what a load changes (the save check). The sample week and the line demand list went to Sean on
+SL_ASK. The story's acts all play in 19-20 of 20 seeds; no act early, nobody in two places, the dead never
+talk, walk or learn, no day kind against the facts, no unfilled slot.
