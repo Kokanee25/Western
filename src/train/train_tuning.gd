@@ -239,6 +239,24 @@ const coupler_air_pull_b := 390.0
 ## each is ~40-90 ms of the ground's and the people's sight's work in its frames: #1383).
 @export var dig_max := 2
 
+@export_group("The pile (#1395)")
+## Off a bridge, a car striking another end on (the closing speed at the point, along the striking
+## car's length, at its end) faster than `telescope_speed` (m/s) telescopes: its frame rides over the
+## other's end sill and goes into its body, as wooden cars did (Ashtabula 1876, Revere 1871: the cars
+## "telescoped", one driven a third of its length into the next). One of them must be a car of boards
+## (two iron ones don't). The two pass into one another against the crushing of the body that gives,
+## `telescope_crush_kn` (its posts, sides and seats shearing as the frame goes through: far under its
+## sills' crushing, ~6 MN for four 5 x 8 in pine sills at the Wood Handbook's 58 MPa), so it stops over
+## d = m v^2 / (2 F) (m the pair's reduced mass, the train behind pushing through its couplers on top),
+## and once stopped they're locked together, one crushed heap. Two coupled cars' coupler goes as it
+## starts (its drawbar driven back out of its pocket). PROPOSED: 300 kN takes a coach into a
+## standing engine from 10 m/s ~1.5 m on its own, a few metres with the train behind.
+@export var telescope_speed := 4.0
+@export var telescope_crush_kn := 300.0
+## A car telescopes at most this share of the shorter car's length into the other (its frame's end
+## comes up against the other's trucks and bolster), then they're locked as they are.
+@export var telescope_max := 0.6
+
 @export_group("The repair crew (step 5)")
 ## The railroad's men come this many game hours after the line's damaged (the next day). PROPOSED.
 @export var repair_delay_h := 24.0

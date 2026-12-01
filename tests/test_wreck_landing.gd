@@ -100,3 +100,57 @@ func test_slow_it_lands_as_on_the_ground() -> void:
 	var w: TrainWreck = await _falling_engine(0.3, 0.0, Vector3.ZERO)  # (dropped 0.3 m: ~2.4 m/s)
 	await physics_frames(60 * 2)
 	check(w.craters.get(0, []).is_empty(), "under dig_speed: no crater")
+
+
+## The pile (#1395): a coach coming down nose first on the engine lying on the bed telescopes into
+## it (TrainTuning's pile group): it goes in against the crush, over a stretch, not stopped in a tick
+## and broken into sections as on rock, and they're locked as one heap.
+func test_a_coach_coming_down_end_on_onto_the_engine_telescopes() -> void:
+	var w: TrainWreck = await _falling_engine(0.4, 0.0, Vector3.ZERO)
+	await physics_frames(60)  # (the engine down on its wheels)
+	var e := w.body(0)
+	var coach := w.bodies.size() - 1
+	check_eq(w.bodies[coach].kind, &"coach", "the last car's the coach")
+	var c := w.body(coach)
+	c.freeze = false
+	var top := e.global_position.y + 3.5
+	# Nose down 80 degrees along the line, its front end (6.4 m ahead of its middle) just over the
+	# engine's boiler, coming down at 10 m/s.
+	var along := -e.global_basis.z
+	along.y = 0.0
+	along = along.normalized()
+	var fwd := (Vector3.DOWN * cos(deg_to_rad(10.0)) + along * sin(deg_to_rad(10.0))).normalized()
+	c.global_transform = Transform3D(Basis.looking_at(fwd, along), Vector3.ZERO)
+	var nose := c.global_transform * Vector3(0.0, 1.0, -6.4)
+	c.global_position = Vector3(e.global_position.x, top + 0.3, e.global_position.z) - nose
+	c.linear_velocity = Vector3(0.0, -10.0, 0.0)
+	c.angular_velocity = Vector3.ZERO
+	w._y0[coach] = c.global_position.y + 20.0
+	w._hist.erase(coach)  # (its speed while it was held out of the way isn't a jolt)
+	var y0 := c.global_position.y
+	for k in 60 * 3:
+		await physics_frames(1)
+		if w.events.any(func(ev: Dictionary) -> bool: return ev.what == "telescoped"):
+			break
+	var into: Array = w.events.filter(func(ev: Dictionary) -> bool: return ev.what == "telescoping")
+	check(not into.is_empty(), "it telescopes: %s" % [w.events])
+	var done: Array = w.events.filter(func(ev: Dictionary) -> bool: return ev.what == "telescoped")
+	check(not done.is_empty(), "and stops in it")
+	if done.is_empty():
+		return
+	var d: Dictionary = done[0]
+	var nose_y := (c.global_transform * Vector3(0.0, 1.0, -6.4)).y - e.global_position.y
+	check(nose_y > 0.0, "its nose still in the engine, not through it to the bed (%.2f m over)" % nose_y)
+	print("  telescoped %.2f m in %.2f s from %.1f m/s" % [float(d.m), float(d.s), float(d.v)])
+	check_eq([int(d.car), int(d.into)], [6, 0], "the coach into the engine")
+	# m v^2 / 2F: the pair's reduced mass (13.5 t and 31 t: 9.4 t) from 10 m/s against 300 kN, ~1.6 m,
+	# its own weight on top a little more; never past the most a frame goes into an engine standing
+	# on its wheels (its height, ~4 m, not its length: `telescope_max` of it).
+	check(float(d.m) > 0.8 and float(d.m) <= 4.5 * tuning.telescope_max + 0.2, "went in %.2f m" % float(d.m))
+	check(float(d.s) > 0.1, "over %.2f s, not a tick" % float(d.s))
+	check(not w.events.any(func(ev: Dictionary) -> bool: return ev.what == "car broken"), "not broken into sections as on rock")
+	await physics_frames(60)
+	check(c.global_position.y < y0, "lying in it, not thrown off (%.1f from %.1f)" % [c.global_position.y, y0])
+	check(c.linear_velocity.length() < 3.0 and e.linear_velocity.length() < 3.0, "the heap still (%.1f, %.1f m/s)" % [c.linear_velocity.length(), e.linear_velocity.length()])
+	var saved := w.to_dict()
+	check_eq((saved.heaps as Array).size(), 1, "the heap kept in a save")

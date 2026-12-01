@@ -262,6 +262,77 @@ def table_landing(out, names):
     print(text)
 
 
+def pile(d):
+    """The pile (#1395) from a run: how the cars lie (on what), telescoping, couplers torn, cars
+    broken, the pile's spread, and how the train behind took the front's stop (each car's speed along
+    on the deck just before the engine landed and 0.5 s after)."""
+    w = d.get("wreck") or {}
+    ev = w.get("events", [])
+    f = d.get("flight") or {}
+    s0 = f.get("left_at_s", 0)
+    on = []
+    spots = []
+    eng = None
+    near = []
+    for x in w.get("where", []):
+        head = x.split(" ")[0]
+        bits = x.split(" ")
+        ss = float(bits[1][1:]); dy = float(bits[2][2:])
+        if dy > -100:
+            spots.append((ss - s0, dy))
+        if head == "0/whole":
+            eng = (ss, dy)
+    for x in w.get("where", []):
+        head = x.split(" ")[0]
+        bits = x.split(" ")
+        ss = float(bits[1][1:]); dy = float(bits[2][2:])
+        if eng and not head.startswith("0/") and abs(ss - eng[0]) < 8 and abs(dy - eng[1]) < 6:
+            near.append(f"{head} {ss - eng[0]:+.0f}")
+        if " on " in x:
+            under = x.split(" on ", 1)[1].split(" ")[0]
+            if "Wreck" in under:
+                on.append(f"{head} on {under.replace('Wreck', '').lower()}")
+    tele = [f"{e['car']}{'' if e.get('part') == 'whole' else e.get('part', '')[:1]}>{e['into']}{'' if e.get('into_part') == 'whole' else e.get('into_part', '')[:1]} {e['v']:.0f} m/s" for e in ev if e["what"] == "telescoping"]
+    tele_m = [f"{e['m']:.2f}" for e in ev if e["what"] == "telescoped"]
+    torn = [f"{e['between'][0]}-{e['between'][1]} {e['t']:.1f} {e['why'][:5]}" for e in ev if e["what"] == "coupler torn"]
+    broke = {}
+    for e in ev:
+        if e["what"] == "car broken":
+            broke[e["why"]] = broke.get(e["why"], 0) + 1
+    land = next((e for e in ev if e["what"] == "landed" and e["car"] == 0), None)
+    jolt = []
+    if land:
+        tr = f.get("trace", [])
+        def at(t):
+            best = min(tr, key=lambda x: abs(x["t"] - t)) if tr else None
+            return {c[0]: c for c in best["cars"]} if best else {}
+        a, b = at(land["t"] - 0.1), at(land["t"] + 0.5)
+        for car in sorted(a):
+            if car in b and a[car][2] > -3 and car > 0:
+                jolt.append(f"{car}: {a[car][4]:.0f}>{b[car][4]:.0f}")
+    bed = [p for p in spots if p[1] < -15]
+    spread = f"{min(p[0] for p in bed):+.0f} to {max(p[0] for p in bed):+.0f}, {max(p[1] for p in bed) - min(p[1] for p in bed):.1f} high" if bed else "-"
+    return {"near": near, "on": on, "tele": tele, "tele_m": tele_m, "torn": torn, "broke": broke, "jolt": jolt, "spread": spread,
+            "on_bed": len(bed), "bodies": len(spots)}
+
+
+def table_pile(out, names):
+    rows = ["| Run | By the engine (within 8 m along, 6 m up or down: m along from it) | Lying on another car | Telescoped (car > into, at; m) | Couplers torn (t s, why) | Cars broken | On the bed: pieces, m along past the end, height | The stop through the train (speed along on the deck, m/s: as the engine landed > 0.5 s on) |",
+            "|---|---|---|---|---|---|---|---|"]
+    for name in names:
+        p = os.path.join(out, f"{name}.json")
+        if not os.path.exists(p):
+            continue
+        P = pile(json.load(open(p)))
+        tele = "; ".join(f"{t} ({m} m)" for t, m in zip(P["tele"], P["tele_m"] + ["?"] * len(P["tele"]))) or "-"
+        rows.append(f"| {name} | {'; '.join(P['near']) or '-'} | {'; '.join(P['on']) or '-'} | {tele} | {'; '.join(P['torn']) or '-'} | "
+                    f"{', '.join(f'{v} {k}' for k, v in P['broke'].items()) or '-'} | {P['on_bed']} of {P['bodies']}, {P['spread']} | {'; '.join(P['jolt']) or '-'} |")
+    text = "\n".join(rows) + "\n"
+    with open(os.path.join(out, "table_pile.md"), "w") as fh:
+        fh.write(text)
+    print(text)
+
+
 def main():
     if opt("landing"):
         out = opt("out", "build/trestle/landing")
@@ -270,6 +341,7 @@ def main():
             for n in (opt("only").split(",") if opt("only") else LANDING):
                 run_one(n, RUNS[n][1], out)
         table_landing(out, list(dict.fromkeys(LANDING + (opt("only").split(",") if opt("only") else []))))
+        table_pile(out, list(dict.fromkeys(LANDING + (opt("only").split(",") if opt("only") else []))))
         return
     if opt("round4"):
         out = opt("out", "build/trestle/r4")
