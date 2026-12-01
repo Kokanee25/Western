@@ -75,7 +75,9 @@ rails; saved by the run itself (`shots=`: in the valley the movie writer recorde
 the camera), 30 frames a second of game time, 1280x720 under the GL fallback (lavapipe's Vulkan wasn't
 there here), the sky black. `films/l1_beside_r4.mp4`: round 4's floor film (the lab's gorge, the same
 job, before: it stops dead) on the left, this on the right. A film is its own run (going over is
-chaotic): its row is under the table.
+chaotic). The film's run: it struck 10.7 m past the end at 11 m/s down and 4 along, nose down 80 degrees;
+one crater 1.07 m deep, 1.44 m across the middle; rolled onto its side and slid 3.3 m. From above, the
+dust and the falling timber hide it in places, and at the end it lies partly under the bents' timber.
 
 ## Open
 
