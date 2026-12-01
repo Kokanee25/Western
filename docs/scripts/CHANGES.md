@@ -110,3 +110,49 @@ New lines, in the cabin (`config/moments/no_justice_cabin.json`), before `cabin.
 A thing, not a line (S52): Kett's saddle on a peg inside the cabin door, S. KETT cut in the cantle, the scalps tied at its strings, for the prop lab; Joe takes them down one at a time (an act in the world, no cutscene) and keeps them to bury. Nothing at the camp shows the dead's wounds.
 
 Also (Sean's board note, 2026-12-01): `config/moments/no_justice_camp.json` `lines.cowboy_table.any.0` (no_justice.json `doctor.cowboy_table`), the game says "That's the one sat at Earl's table. Sat right there."; the script says "That one was in the saloon when Cody shot Earl. Never got up out of his chair." (Harlan sat at the stranger's table, never Earl's.)
+
+## 9. The thin scenes built out (Sean, 2026-12-01: "it's pretty light on lines"), written 2026-12-01 (#1394)
+
+Waits on Sean's Script OK on No Justice's page like the rest. Thirty new lines and five new wordings on two built lines; read blind once. Every one is `new`; the game says none of them yet.
+
+| Scene | Line | Speaker | When | Words |
+|---|---|---|---|---|
+| camp | `camp.horses` | joe | any | Hold him. He doesn't like it here. |
+| camp | `camp.lodges` | joe | any | Not there, Harlan. / Stay with the horses. They don't know you. / Harlan. They've had white men in this camp already. |
+| camp | `camp.long` | joe | any | A while yet. |
+| ride | `ride.trail_horses` | joe | any | All shod. Agency horses aren't. / That one's carrying double. See how deep it goes. / The lame one's dropping back. They don't wait for him. |
+| ride | `ride.trail_camp` | joe | any | They made coffee here. Didn't even kick the fire out. / Somebody cleaned a gun here. There's his rag. / Slept here. Six places. That one sat up and smoked. |
+| ride | `ride.trail_fresh` | joe | nojustice.trail (on the hideout's trail) | Still wet, where they came out of the creek. / That's warm yet. They aren't far ahead of us. |
+| ride | `ride.trail_lost` | joe | any | Rock. Wait. ... There. They went on up. / Two split off here. ... No, they came back in, up by the cedar. |
+| ride | `ride.see` | joe | any | You see it? |
+| ride | `ride.see_shake` | joe | after ride.see | There. Where the grass is laid over. |
+| ride | `ride.stove` | joe | any | We went for the elk to trade the hides. She wanted a stove. An iron one, from the store in your town. |
+| ride | `ride.grandmother` | joe | any | Her grandmother taught her to shoot. Bottles on the creek bank, with an old Spencer. |
+| ride | `ride.soldier` | joe | any | You load like the soldiers at the fort. Were you one? |
+| ride | `ride.soldier_nod` | joe | after ride.soldier | My wife's uncle scouted for them. One summer, up on the Animas. |
+| ride | `ride.soldier_shake` | joe | after ride.soldier | You load like one, anyway. |
+| ride | `ride.behind` | joe | any | Harlan. They won't wait for us. / Come on. We'll lose the light. |
+| ride | `ride.ahead` | joe | any | Behind me, Harlan. You're on their tracks. / Not in front. You'll spoil it. |
+| ride | `ride.game` | joe | any | Leave it. They'll hear that in the hills. / Now they know somebody's on the trail. |
+| ride | `ride.stopped` | joe | any | Harlan. / What is it? ... All right. Come on. |
+| ride | `ride.mare` | joe | any | The gray on the picket line. That's her mare. |
+| fight | `fight.crew_reload` | crew1 | any | I'm empty! Hold 'em! / Dutch! Throw me your belt, I'm out! / Who's got forty-fours? |
+| fight | `fight.crew_flank` | crew1 | any | Get round the shack! Get behind 'em! / Shorty! Up the rocks, go round on 'em! / Go round by the corral, I'll keep 'em down! |
+| fight | `fight.crew_wounded` | crew2 | any | Dutch! I'm hit bad! Dutch! / Somebody pull me in. Oh God. Somebody. / Don't leave me out here! Boys! |
+| fight | `fight.crew_quit` (more wordings) | crew1 | any | Don't shoot! I only held the horses! I never touched no woman! / All right! I'm throwing it out! See? It's out! |
+| fight | `fight.joe_call` (more wordings) | joe | any | One in the rocks. Above the shack. / That one's going round. Your side. / He's loading. Now, Harlan. |
+| back | `back.bury` | joe | Joe took the scalps (cabin.scalps), any ending | These go in the ground tomorrow, with the others. |
+| back | `back.wash` | joe | revenge (shake) | Hold my horse. |
+| back | `back.tell` | joe | revenge (shake) | In town they'll ask what happened out here. You going to tell them? |
+| back | `back.tell_nod` | joe | after back.tell | Then tell them I did it. Just me. |
+| back | `back.outside_ahead` | joe | outside (you killed the red shirt outside, fight.mine) | Ride on ahead, Harlan. / Go on in front. |
+| back | `back.outside_mother` | joe | outside | Her mother'll ask who killed him. I'll tell her I did. |
+| back | `back.murder_front` | joe | murder (you shot the red shirt with his hands up) | Ride in front of me. / No. In front. |
+| back | `back.murder_home` | joe | murder | I'm going home this way. Don't follow me. |
+
+For gameplay, after the OK:
+- **Triggers the game doesn't have yet:** Joe noticing what you do on the trail (`ride.behind`, `ride.ahead`, `ride.game`, `ride.stopped`: distance to Joe, a shot fired, standing still) and at the camp (`camp.lodges`: walking toward the lodges or the survivors). CompanionBrain's following already has the distances; the ride itself is still a card (#478), so these play on the trail legs walked with Joe.
+- **Nods:** `ride.see`, `ride.soldier` and `back.tell` are questions a nod or shake answers (the doctor's `doctor.ask` pattern). No new StoryState fact is needed; `ride.soldier` is a plant for S38 only.
+- **A thing, not a line:** `ride.mare` needs a gray mare among the hideout's picketed horses (`no_justice_hideout.json` `horses`).
+- **Endings:** `back.*` keys on `nojustice.ending` (exists): revenge, outside, murder. `back.bury` waits on Joe having taken the scalps (`cabin.scalps`, part 8).
+- `fight.joe_call`'s new wordings overlap CompanionBrain's call lines (`config/companion_joe.json` `reloading`, `flanking`); gameplay decides which pool says them.
