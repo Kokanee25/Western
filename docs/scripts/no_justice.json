@@ -4,7 +4,7 @@
   "title": "No Justice",
   "mission": "no-justice (built to its four endings, #966; the jail and the release are not built)",
   "year": 1882,
-  "status": "rewritten 2026-11-30 (#1376): the camp's account and the scalps in the cabin; waiting on Sean's Script OK again",
+  "status": "rewritten 2026-12-01 (#1376, #1385): the camp's account, the scalps in the cabin, the cowboy's table line; waiting on Sean's Script OK again",
   "written": "2026-11-12",
   "sources": [
     "docs/missions/no-justice.md (Sean's card of 2026-11-09, on PR #743's branch)",
@@ -20,7 +20,7 @@
     "Rule 7 (slurs, Kett one of three men allowed, at a moment that matters): one moment is marked (cabin.bargain) and written without the word. Sean decides whether it gets one; the word is chosen then, and may not be voiceable.",
     "Rewritten 2026-11-17 (#1056). Sean's lines stay word for word: 'Are you going to stop me?', 'Is that yes?' (his own period way, 2026-11-18), 'That was mine to take.'",
     "Joe is a man whose wife was murdered, and he talks about horses, dogs, a hat and what her mother will ask. He never says what he feels. 'It is done' and 'It did not give her back' are gone for that reason.",
-    "The town remembers: lines with an 'If:' wait on what you did (carried the sheriff or left him, sat at Earl's table, went out after Cody). Joe has heard all of it.",
+    "The town remembers: lines with an 'If:' wait on what you did (carried the sheriff or left him, sat at the stranger's table by Earl's game, went out after Cody). Joe has heard all of it.",
     "Kett has been in the state prison at Cañon City and rates jails by their supper. He has seen Joe's face at the cabin, so in the arrest ending the costume has not held with him.",
     "Sean's board notes applied 2026-11-29 (#1362): the crew yell 'Kett', not 'Red' (fight.runs); Kett's bargain_table re-written to what he knows (he wasn't in the saloon).",
     "Sean, 2026-11-30 (#1059, #1376): the camp says what Kett's men did. camp.what is the survivors' account as Joe gives it: who was killed, that the dead were scalped, and that three of them raped his wife and then killed her. The doctor still stops himself ('His wife... she's dead.'); it is Joe's to tell, and at the camp he does. The proof is in the cabin: the scalps on Kett's saddle (S52). Checked and kept as they are: doctor.who, doctor.warning, doctor.cowboy, camp.shirt, cabin.murder ('He had his hands up.', Sean's card) and the release's lines; the jail's setting now says the killings, not a crime against one woman."
@@ -227,18 +227,21 @@
           "id": "doctor.cowboy_table",
           "speaker": "cowboy",
           "trigger": "From the corner, when you come in",
-          "when": "nolaw.seen_from = table (you sat at Earl's table)",
+          "when": "nolaw.seen_from = table (you sat at the stranger's table by Earl's game)",
           "condition": "needling",
-          "delivery": "Doesn't look up from rolling his smoke. Says it to the room.",
+          "delivery": "Doesn't look up from rolling his smoke. Says it to the room. He saw you sit there; he doesn't know the stranger had you by the arm, or that you had no gun.",
           "words": [
             {
-              "text": "That's the one sat at Earl's table. Sat right there.",
-              "status": "built"
+              "text": "That one was in the saloon when Cody shot Earl. Never got up out of his chair.",
+              "status": "rewritten"
             }
           ],
-          "note": "A callback: the saloon followed him here. It makes Joe's question about the badge bite.",
+          "note": "Sean, 2026-12-01 (the board: \"Who is the bold cowboy even talking about?! Harlan didn't sit with Earl\"): Harlan sat at the stranger's table beside the card game, not Earl's. The cowboy now says what he saw: Harlan in his chair while Cody shot Earl. A callback: the saloon followed him here, and it makes Joe's question about the badge bite.",
           "added": "2026-11-17 (#1056)",
-          "takes": []
+          "takes": [],
+          "was": [
+            "That's the one sat at the stranger's table by Earl's game. Sat right there."
+          ]
         },
         {
           "id": "doctor.cowboy_carried",
@@ -1336,7 +1339,7 @@
       ]
     }
   ],
-  "rewritten": "2026-11-30",
+  "rewritten": "2026-12-01",
   "facts": [
     {
       "fact": "sheriff.care",
@@ -1413,5 +1416,5 @@
       "why": "Barks in a gunfight: plain on purpose."
     }
   ],
-  "rewritten_at": "2026-11-30T18:00:00Z"
+  "rewritten_at": "2026-12-01T01:00:00Z"
 }
