@@ -121,7 +121,12 @@ the valley Y/X/Z play it (door/table x D/D+, `play.gd`'s SALOON_B_RUNS); the car
 `SCORECARD.md`. The baseline (96 fights) and the frame: `results/2026-11-28_saloon_b/README.md`
 (`saloon_b.py` makes its table). Each record now has `room_cast`, `start_at` and, in `perf`, the worst
 frames (`worst`, with their heaviest timers), `first_shot_frame_ms`, `outlaw_brain_max_ms` and
-`frames_over_ms`. Memory: four valley games at once is too many here (`--jobs=3`).
+`frames_over_ms`. Memory: four valley games at once is too many here (`--jobs=3`). **The frame (C2,
+#1374):** `results/2026-12-01_saloon_b_c2/README.md`. The frame leaves out the lab's own work (the bot
+that plays you, the watchers); a worst frame's `parts` and `timed_ms` say where it went; `--wallclock`
+runs the game's millisecond budgets (the frame as the game has it; `--deterministic`'s counts let a
+cover step spend ~40 ms of sweeps); `GF_PROBE=1` adds a profile by subtree (`subtree_probe.gd`) and
+`GF_ROUTE_BENCH=tag` times the ways and the bug recorder in the valley and quits (`route_bench.gd`).
 
 ## The arenas (`scenarios.json`)
 
