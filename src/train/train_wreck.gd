@@ -234,6 +234,8 @@ func _couple(a: int, b: int) -> void:
 
 func tick(delta: float) -> void:
 	time += delta
+	if not _lips.is_empty() and Engine.get_physics_frames() >= int(_lips[0].tick):
+		_lay_lip(_lips.pop_front())
 	_couplers()
 	for i in bodies.size():
 		var rb := body(i)
@@ -249,6 +251,8 @@ func tick(delta: float) -> void:
 		_plough(rb)
 		if fell:
 			_strikes(i, rb)
+			if not bodies[i].kind in BREAKS:
+				_soil(i, rb, delta)
 		_v_last[i] = rb.linear_velocity
 		_w_last[i] = rb.angular_velocity
 		var h: Array = _hist.get_or_add(i, [])
@@ -260,6 +264,7 @@ func tick(delta: float) -> void:
 		var jolt := dv.length() / span / 9.81
 		if fell and not landed.has(i) and _y0.has(i) and rb.global_position.y < float(_y0[i]) - 1.0 and jolt > LAND_G:
 			landed[i] = time
+			_on_the_ground(rb)
 			events.append({"t": time, "what": "landed", "car": int(bodies[i].car), "g": snappedf(jolt, 0.1)})
 		var tilt := rad_to_deg(rb.global_basis.y.angle_to(Vector3.UP))
 		_throw_riders(i, jolt, tilt)
@@ -430,6 +435,201 @@ func _strike(i: int, rb: RigidBody3D, hit: StructureMember) -> void:
 		# against the member as if it were the ground.
 		var k := sqrt(maxf(1.0 - takes / maxf(whole, 1.0), 0.0))
 		_through(i, tr, hit, v * k, _w_last.get(i, rb.angular_velocity))
+
+
+## The landing (#1383): an iron car off a bridge coming down on the ground digs in. The soil gives
+## as soil does (TrainTuning's landing group: F = (q + rho v^2 / 2) A at the point that strikes), not
+## as the rock Jolt's contact makes of it: the crater is dug just ahead of the point (`Ground.take`,
+## its spoil thrown out as the lip), the speed the solver took in its rigid stop given back, and the
+## soil's force acting at the point while it's in the ground, so the car stops over the crater's depth
+## and turns over its nose by how it struck (folds onto its back, rolls, or ploughs on), sliding on the
+## way it was going with what's left. Where there's no Ground under it (the lab's gorge), nothing.
+## Body index -> {p (the point, in the body's frame), top (the ground's surface there, y), until, a (m^2)}.
+var _digging := {}
+## Body index -> the craters it's dug: [{at, depth, radius, v, m3, t}].
+var craters := {}
+## Craters' lips still to lay, a heap at a time: [{at, bank, r, tick}].
+var _lips: Array[Dictionary] = []
+const LIP_HEAPS := 2
+## Ticks after the dig its lip starts, and between heaps.
+const LIP_AFTER := 20
+const LIP_EVERY := 20
+
+
+func _soil(i: int, rb: RigidBody3D, delta: float) -> void:
+	if rb.freeze or rb.global_position.y > float(_y0.get(i, INF)) - 3.0:
+		return
+	var dig: Variant = _digging.get(i)
+	if dig != null:
+		_soil_force(i, rb, dig, delta)
+	var made: Array = craters.get(i, [])
+	if not made.is_empty() and time - float(made[-1].t) < 3.0:
+		# Pressed into a dug tile's height field it'd be held between it and the earth's column under it
+		# and thrown out at speed (Ground.rescue, as Structure does its rubble): one landing ran 34 m/s.
+		var g := Ground.of(rb.get_tree())
+		if g:
+			g.rescue(rb)
+	if made.size() >= tuning.dig_max:
+		return
+	# The point of it nearest the ground going down: its lowest by its shapes, against the speed it
+	# comes down at there (this tick's, or the one before if the solver's stopped it already).
+	var com := rb.global_transform * rb.center_of_mass
+	var v_now := rb.linear_velocity
+	var w_now := rb.angular_velocity
+	var v_was: Vector3 = _v_last.get(i, v_now)
+	var w_was: Vector3 = _w_last.get(i, w_now)
+	var low := Vector3.INF
+	for w in _low_points_of(rb):
+		if w.y < low.y:
+			low = w
+	if low == Vector3.INF:
+		return
+	var r := low - com
+	var close_now := -(v_now + w_now.cross(r)).y
+	var close_was := -(v_was + w_was.cross(r)).y
+	var closing := maxf(close_now, close_was)
+	if closing < tuning.dig_speed:
+		return
+	# The ground's own surface under it (a ray would stop on the timber lying on it), where a Ground
+	# reaches (the valley's bake, the town's 2 km; not the lab's gorge).
+	var ground := Ground.of(rb.get_tree())
+	if ground == null or not _ground_has(ground, low):
+		return
+	var top := ground.height_at(low.x, low.z)
+	# (Up to a timber's depth over it: what lies on the bed under it is driven into it, the crater
+	# opening under that too.)
+	if low.y - top > closing * delta * 2.5 + 1.0:
+		return
+	var at := Vector3(low.x, top, low.z)
+	for c: Dictionary in made:
+		if (c.at as Vector3).distance_to(at) < 1.5:
+			return  # (still in the crater it dug)
+	# The stopped tick undone: what it brought into the ground, given back (the soil takes it now).
+	var v: Vector3 = v_now
+	var w: Vector3 = w_now
+	if close_was > close_now:
+		v = v_was
+		w = w_was
+		rb.linear_velocity = v
+		rb.angular_velocity = w
+	var m := _mass_at(rb, r, Vector3.UP)
+	var depth := _dig_depth(m, closing)
+	depth = minf(depth, ground.tuning.earth_depth)  # (the hardpan under the earth: Ground.take's floor)
+	if depth < 0.15:
+		return  # (a knock: the ground takes it as ground)
+	var radius := sqrt(tuning.dig_area / PI) + depth * 0.6
+	var t_dig := Prof.start()
+	var bank := ground.take(at, radius, depth)
+	var take_ms := (Time.get_ticks_usec() - t_dig) / 1000.0
+	Prof.stop(&"wreck_dig", t_dig)
+	# Half the earth it pushes aside is pressed into the ground round it (a blunt body driven into soil
+	# compacts it, as a blast's crater keeps its `crater_packed` share); the rest is heaved out as the
+	# lip (it comes up loose: Ground.put swells it), in LIP_HEAPS heaps round it from just outside the
+	# rim, near the angle it lies at, a quarter second apart once the landing's first blows are over:
+	# laid steep against the rim in one edit, Ground's slump spent 1-2 s in a frame, and every edit of
+	# the ground is ~80 ms of the people's sight taking its tiles again the frame after (the landing
+	# runs, #1383). Lips: [{at, bank, r, tick}].
+	var spin := _rng.randf() * TAU
+	var next := maxi(Engine.get_physics_frames() + LIP_AFTER, int(_lips[-1].tick) + LIP_EVERY if not _lips.is_empty() else 0)
+	for k in LIP_HEAPS:
+		var a := spin + TAU * k / LIP_HEAPS
+		# (each wholly outside the rim, from 1.3 radii out: one reaching over it slid into the crater,
+		# Ground's slump 300-650 ms a heap; a heap of this much this wide lies at ~25 degrees)
+		var c := at + Vector3(cos(a), 0.0, sin(a)) * radius * 2.3
+		_lips.append({"at": c, "bank": bank * 0.5 / LIP_HEAPS, "r": radius, "tick": next + k * LIP_EVERY})
+	RubbleSleep.disturbed(rb, at, radius * 2.0)
+	made.append({"at": at, "depth": depth, "radius": radius, "v": closing, "m3": bank, "t": time})
+	craters[i] = made
+	_digging[i] = {"p": rb.global_transform.affine_inverse() * low, "top": at.y + 0.1, "until": time + 1.5}
+	events.append({"t": time, "what": "dug in", "car": int(bodies[i].car), "v": snappedf(closing, 0.1),
+		"depth_m": snappedf(depth, 0.01), "radius_m": snappedf(radius, 0.01), "m3": snappedf(bank, 0.1),
+		"mass_t": snappedf(m / 1000.0, 0.1), "take_ms": snappedf(take_ms, 0.1)})
+
+
+func _lay_lip(lip: Dictionary) -> void:
+	var ground := Ground.of(train.track.get_tree()) if train.track.is_inside_tree() else null
+	if ground == null:
+		return
+	var t_lip := Prof.start()
+	var at: Vector3 = lip.at
+	at.y = ground.height_at(at.x, at.z)
+	ground.put(at, float(lip.bank), float(lip.r))
+	Prof.stop(&"wreck_dig", t_lip)
+
+
+## The soil's resistance at the point that dug in, while it's in the ground: (q + rho v^2 / 2) A against
+## the point's going, never more than stops it this tick.
+func _soil_force(i: int, rb: RigidBody3D, dig: Dictionary, delta: float) -> void:
+	var w := rb.global_transform * (dig.p as Vector3)
+	if time > float(dig.until) or w.y > float(dig.top):
+		if time > float(dig.until) or w.y > float(dig.top) + 1.0:
+			_digging.erase(i)
+		return
+	var com := rb.global_transform * rb.center_of_mass
+	var r := w - com
+	var vp := rb.linear_velocity + rb.angular_velocity.cross(r)
+	var speed := vp.length()
+	if speed < 0.05:
+		return
+	var dir := -vp / speed
+	var f := (tuning.soil_bearing_kpa * 1000.0 + 0.5 * tuning.soil_density * speed * speed) * tuning.dig_area
+	f = minf(f, _mass_at(rb, r, dir) * speed / delta)
+	rb.apply_force(dir * f, w - rb.global_position)
+
+
+## Down (#1383): what it slides on now is the ground, at `ground_friction`, not its wheels on the ties.
+func _on_the_ground(rb: RigidBody3D) -> void:
+	var m := PhysicsMaterial.new()
+	m.friction = tuning.ground_friction
+	m.bounce = 0.02
+	rb.physics_material_override = m
+
+
+## Whether `g` reaches out to `p` (world): the valley's bake, or the town's ground to its reach.
+static func _ground_has(g: Ground, p: Vector3) -> bool:
+	if g.terrain:
+		return g.terrain.rect().has_point(Vector2(p.x, p.z))
+	return absf(p.x - g.global_position.x) < g.tuning.reach_half and absf(p.z - g.global_position.z) < g.tuning.reach_half
+
+
+## How deep (m) a body felt as `m` kg at its point goes into the soil from `v` m/s: Poncelet's
+## m v dv/dx = -(q + rho v^2 / 2) A, integrated.
+func _dig_depth(m: float, v: float) -> float:
+	var q := tuning.soil_bearing_kpa * 1000.0
+	var rho := tuning.soil_density
+	return m / (rho * tuning.dig_area) * log(1.0 + rho * v * v / (2.0 * q))
+
+
+## The mass a push along `n` at `r` (from its centre of mass) feels: 1 / (1/m + (r x n) . I^-1 (r x n)).
+func _mass_at(rb: RigidBody3D, r: Vector3, n: Vector3) -> float:
+	var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
+	if st == null:
+		return rb.mass
+	var rn := r.cross(n)
+	return 1.0 / (1.0 / rb.mass + rn.dot(st.inverse_inertia_tensor * rn))
+
+
+## Its shapes' points that could touch the ground first, in the world (Ground's, and a cylinder's rims).
+static func _low_points_of(rb: RigidBody3D) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var xf := rb.global_transform
+	for o: int in rb.get_shape_owners():
+		if rb.is_shape_owner_disabled(o):
+			continue
+		var sxf := xf * rb.shape_owner_get_transform(o)
+		for k in rb.shape_owner_get_shape_count(o):
+			var s := rb.shape_owner_get_shape(o, k)
+			var pts: Array[Vector3] = []
+			if s is CylinderShape3D:
+				var c := s as CylinderShape3D
+				for y in [-c.height * 0.5, c.height * 0.5]:
+					for d: Vector3 in [Vector3(c.radius, 0, 0), Vector3(-c.radius, 0, 0), Vector3(0, 0, c.radius), Vector3(0, 0, -c.radius)]:
+						pts.append(Vector3(0.0, y, 0.0) + d)
+			else:
+				pts = Ground._low_points(s)
+			for p in pts:
+				out.append(sxf * p)
+	return out
 
 
 ## Each body's velocity at the end of the tick before (what it brings into a contact).

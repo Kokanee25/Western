@@ -70,7 +70,8 @@ floor|rim|deck|under`, `trestle_where`. The train lab's commands work on the gor
 
 `results/` (one folder a round): `2026-11-04_r1/` (the 66 m, 300 m viaduct) and
 `2026-11-04_r2_kwai/` (Sean's River Kwai size, 130 m and ~27 m over a river: today's route),
-`2026-11-30_r3/` (#658: the rails torn at the hole, the train off the end coupled; `collapse_runs.py
+`2026-11-30_landing1/` (#1383: the engine digs in, folds or rolls; `collapse_runs.py --landing=1
+--world=valley`, `table_landing.md`; the lab's gorge isn't diggable ground, so the landing runs are the valley's), `2026-11-30_r3/` (#658: the rails torn at the hole, the train off the end coupled; `collapse_runs.py
 --round3=1`, the range of jobs poor to proper, `table3.md`). Each
 has `summary.md`, the frame table `runs/table.md`, the cut matrix, the idle cost, the sheet and
 the films.

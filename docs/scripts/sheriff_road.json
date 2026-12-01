@@ -19,7 +19,7 @@
     "The game says a beat's wordings in order and repeats the last (Act.line): once there are takes, the idle and ask-again lines should cycle instead (a gameplay change, later).",
     "Scenes 3 to 5 aren't built yet: their triggers say what they'll need. The built mission ends at the doctor's lot (scene 2) or the freighter's card (scene 3).",
     "Rewritten 2026-11-17 (#1056). The road's built lines Sean picked a take for are left alone; the ones he marked Redo are re-worded so the words carry the acting, and each says what was done.",
-    "The town remembers: lines with an 'If:' wait on what you did (packed him, left him, shook your head at him, sat at Earl's table). The sheriff never learns about Earl: the doctor keeps it from him.",
+    "The town remembers: lines with an 'If:' wait on what you did (packed him, left him, shook your head at him, sat at the stranger's table by Earl's game). The sheriff never learns about Earl: the doctor keeps it from him.",
     "Sean, 2026-11-17: Harlan carries Earl to the doctor's on night one, and the body is in the doctor's front room on day 2 (No Law's script, scenes carry and morning). So day 2 here has the coat: the doctor has him button it, and the sheriff, if he sees the blood, is lied to.",
     "Sean's review, 2026-11-17: the sheriff himself tells Harlan he's deputy only for now, until the county names a man (day2.for_now); the doctor confirms it after.",
     "Sean's five calls of 2026-11-18 (#1059) applied 2026-11-26 (#1288): 'That ain't how it's done, son.', 'shot in the belly' for 'gut-shot'. Each changed line keeps its old words in 'was'."

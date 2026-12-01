@@ -215,6 +215,30 @@ extends Resource
 @export var coupler_air_pull := 0.0
 const coupler_air_pull_b := 390.0
 
+@export_group("The landing (#1383)")
+## Off a bridge, an iron car (the engine, the tender) coming down on the ground faster than
+## `dig_speed` (m/s, its closing speed at the point that strikes) digs in: the ground gives under it as
+## soil does, not as rock. The soil resists a blunt body pushed into it with its bearing pressure and
+## its inertia, F = (q + rho v^2 / 2) A (Poncelet's form for a body driven into earth), so it stops in
+## d = m / (rho A) ln(1 + rho v^2 / (2 q)), m its mass felt at that point: the crater (`Ground.take`, the
+## spoil thrown out as its lip) is dug that deep, and the force acts at the point as it goes in, turning
+## the car over its nose by how it struck. PROPOSED, from published figures:
+## q, the creek bed's ultimate bearing, kPa: NAVFAC DM-7.02's presumptive allowable bearing for
+## loose to medium sand and gravel, 2-3 tons/ft^2 (~200-300 kPa), at its usual safety factor of 3;
+@export var soil_bearing_kpa := 800.0
+## rho, the wet sand and gravel's density, kg/m^3 (the Wood Handbook's neighbour, any soils text: 1,800-2,100);
+@export var soil_density := 1900.0
+## A, the face that strikes, m^2: an 1870s 4-4-0's smokebox (~5 ft across) and pilot beam end on,
+## its cab's roof or a side as it rolls (all about the same);
+@export var dig_area := 2.0
+@export var dig_speed := 3.0
+## Down on the ground, a car's grip on it (its iron or its boards sliding on sand and gravel, not its
+## wheels rolling on ties: `wreck_friction`): Potyondy's (1961) soil-to-steel tests, 0.4-0.6 for sand.
+@export var ground_friction := 0.5
+## how many craters one car digs at most (its nose, then its cab or side as it folds or rolls over;
+## each is ~40-90 ms of the ground's and the people's sight's work in its frames: #1383).
+@export var dig_max := 2
+
 @export_group("The repair crew (step 5)")
 ## The railroad's men come this many game hours after the line's damaged (the next day). PROPOSED.
 @export var repair_delay_h := 24.0

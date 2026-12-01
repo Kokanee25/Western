@@ -108,3 +108,5 @@ Waits on Sean's Script OK on No Justice's page like the rest.
 New lines, in the cabin (`config/moments/no_justice_cabin.json`), before `cabin.knife`: `cabin.scalps` (Joe, "Four. Five. ... And hers.", as he takes the scalps off Kett's saddle) and `cabin.not_mine` (Kett, "That ain't... that ain't my rig! That's one of them boys' out there. I never raised no hair in my life, Deputy, I swear to God!").
 
 A thing, not a line (S52): Kett's saddle on a peg inside the cabin door, S. KETT cut in the cantle, the scalps tied at its strings, for the prop lab; Joe takes them down one at a time (an act in the world, no cutscene) and keeps them to bury. Nothing at the camp shows the dead's wounds.
+
+Also (Sean's board note, 2026-12-01): `config/moments/no_justice_camp.json` `lines.cowboy_table.any.0` (no_justice.json `doctor.cowboy_table`), the game says "That's the one sat at Earl's table. Sat right there."; the script says "That one was in the saloon when Cody shot Earl. Never got up out of his chair." (Harlan sat at the stranger's table, never Earl's.)
