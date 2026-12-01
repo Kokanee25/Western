@@ -215,6 +215,11 @@ def run(args):
     t_start = time.time()
     os.makedirs(args.out, exist_ok=True)
     job = {"ok": False, "started": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+    if not os.environ.get("RUNPOD_API_KEY"):
+        job["error"] = "RUNPOD_API_KEY isn't in the repository's Actions secrets: no pod was started"
+        json.dump(job, open(os.path.join(args.out, "job.json"), "w"), indent=1)
+        log(job["error"])
+        return 2
     total, balance = spend()
     job["month_spend_before"] = total
     job["balance_before"] = balance
@@ -299,8 +304,8 @@ def run(args):
         job["balance_after"] = bal2
         job["wall_s"] = round(time.time() - t_start)
         json.dump(job, open(os.path.join(args.out, "job.json"), "w"), indent=1)
-        if not gone:
-            return 5
+    if not job["terminated"]:
+        return 5
     return 0 if job["ok"] else 1
 
 
