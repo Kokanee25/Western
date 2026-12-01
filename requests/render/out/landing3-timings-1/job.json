@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "started": "2026-12-01T18:53:41+00:00",
+ "month_spend_before": 0.17846636078320444,
+ "balance_before": 9.7572548182,
+ "pod": "me95er59bhe36l",
+ "gpu": "NVIDIA RTX A4000",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.25,
+ "data_center": "EUR-IS-1",
+ "ready_s": 22,
+ "upload_s": 270,
+ "job_s": 2485,
+ "exit": 0,
+ "pod_minutes": 50.95,
+ "terminated": true,
+ "cost_estimate": 0.2123,
+ "month_spend_after": 0.2427451848052442,
+ "balance_after": 9.5401638923,
+ "wall_s": 3060
+}

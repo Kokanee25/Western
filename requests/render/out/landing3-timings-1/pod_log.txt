@@ -1,0 +1,143 @@
+pod: 0s packages
+pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 595.112.07, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+128
+model name	: AMD EPYC 7702 64-Core Processor
+pod: 12s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 15s screen :42 up
+pod: 15s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
+pod: 26s the request
+> @start --size=1280x720 --fps=60 --game-args=--world=valley  (56.1 s)
+game up (pid 858, port 8737)
+> trestle_lab  (65.7 s)
+{"bents": 26, "build_ms": 0.5, "cmd": "trestle_lab", "id": "great_trestle", "kinds": {"bent_sill": 51, "brace": 600, "cap": 26, "girt": 146, "guard": 54, "pier": 28, "post": 308, "rail": 30, "sill": 26, "stringer": 56, "tie": 217}, "length": 130.040307617188, "line_length": 4601.42626953125, "marks": {"depot": 2416.7491015625, "depot_east_switch": 2230.69143066406, "depot_west_switch": 2720.843359375, "east_portal": 50.0155029296875, "east_start": 90.0279052734375, "ore_works": 4031.24953613281, "ore_works_east": 3931.21853027344, "ore_works_west": 4131.28054199219, "overpass": 550.17053222656
+> train_caption Fired early: the engine 60 m short of the blown bents.  (0.1 s)
+{"caption": "Fired early: the engine 60 m short of the blown bents.", "cmd": "train_caption Fired early: the engine 60 m short of the blown bents.", "ok": true, "t": 0.58}
+> trestle_cam rim 90  (0.1 s)
+{"cmd": "trestle_cam rim 90", "eye": [1103.05, 11.74, -161.92], "look": [1183.08, 7.08, -79.83], "ok": true, "t": 0.62, "view": "rim"}
+> trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=60 kmh=40 hour=12 run_up=80 secs=20 shots=/job/out/short60  (436.4 s)
+{"after": {"bents_down": 3, "broken": 267, "by_kind": {"bent_sill": 9, "brace": 112, "cap": 3, "girt": 32, "guard": 8, "post": 48, "rail": 12, "stringer": 10, "tie": 33}, "deck_damage": 15, "rails_gone": 12}, "cmd": "trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=60 kmh=40 hour=12 run_up=80 secs=20 shots=/job/out/short60", "empty": {}, "fired": {"how": "stick", "kg_each": 0.8, "ms": 1455.894, "posts": 12, "stagger_ticks": 1, "worst_one_ms": 23.2}, "frames": {"before_mean_ms": 46.24, "frames": 1523, "gate": "fail", "last_under_50fps_s": 393.72, "me
+> @stop  (5.2 s)
+{"cmd": "quit", "ok": true, "t": 38.4}
+> @encode /job/out/short60 /job/out/short60.mp4 30  (7.1 s)
+{"encoded": "/job/out/short60.mp4", "ok": true, "error": ""}
+> @still /job/out/short60 120 /job/out/short60_4s.jpg  (0.2 s)
+{"still": "/job/out/short60_4s.jpg", "ok": true}
+> @start --size=1280x720 --fps=60 --game-args=--world=valley  (47.1 s)
+game up (pid 1417, port 8737)
+> trestle_lab  (40.2 s)
+{"bents": 26, "build_ms": 0.4, "cmd": "trestle_lab", "id": "great_trestle", "kinds": {"bent_sill": 51, "brace": 600, "cap": 26, "girt": 146, "guard": 54, "pier": 28, "post": 308, "rail": 30, "sill": 26, "stringer": 56, "tie": 217}, "length": 130.040307617188, "line_length": 4601.42626953125, "marks": {"depot": 2416.7491015625, "depot_east_switch": 2230.69143066406, "depot_west_switch": 2720.843359375, "east_portal": 50.0155029296875, "east_start": 90.0279052734375, "ore_works": 4031.24953613281, "ore_works_east": 3931.21853027344, "ore_works_west": 4131.28054199219, "overpass": 550.17053222656
+> train_caption Fired as the engine reaches the blown bents.  (0.1 s)
+{"caption": "Fired as the engine reaches the blown bents.", "cmd": "train_caption Fired as the engine reaches the blown bents.", "ok": true, "t": 0.58}
+> trestle_cam rim 90  (0.1 s)
+{"cmd": "trestle_cam rim 90", "eye": [1103.05, 11.74, -161.92], "look": [1183.08, 7.08, -79.83], "ok": true, "t": 0.62, "view": "rim"}
+> trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=0 kmh=40 hour=12 run_up=80 secs=20 shots=/job/out/short0  (366.6 s)
+{"after": {"bents_down": 3, "broken": 270, "by_kind": {"bent_sill": 9, "brace": 115, "cap": 3, "girt": 32, "guard": 8, "post": 48, "rail": 12, "sill": 1, "stringer": 10, "tie": 32}, "deck_damage": 14, "rails_gone": 12}, "cmd": "trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=0 kmh=40 hour=12 run_up=80 secs=20 shots=/job/out/short0", "empty": {}, "fired": {"how": "stick", "kg_each": 0.8, "ms": 1452.4, "posts": 12, "stagger_ticks": 1, "worst_one_ms": 22.8}, "frames": {"before_mean_ms": 34.93, "frames": 1220, "gate": "fail", "last_under_50fps_s": 317.
+> @stop  (4.7 s)
+{"cmd": "quit", "ok": true, "t": 39.2}
+> @encode /job/out/short0 /job/out/short0.mp4 30  (6.0 s)
+{"encoded": "/job/out/short0.mp4", "ok": true, "error": ""}
+> @still /job/out/short0 120 /job/out/short0_4s.jpg  (0.2 s)
+{"still": "/job/out/short0_4s.jpg", "ok": true}
+> @start --size=1280x720 --fps=60 --game-args=--world=valley  (47.1 s)
+game up (pid 1976, port 8737)
+> trestle_lab  (41.1 s)
+{"bents": 26, "build_ms": 0.4, "cmd": "trestle_lab", "id": "great_trestle", "kinds": {"bent_sill": 51, "brace": 600, "cap": 26, "girt": 146, "guard": 54, "pier": 28, "post": 308, "rail": 30, "sill": 26, "stringer": 56, "tie": 217}, "length": 130.040307617188, "line_length": 4601.42626953125, "marks": {"depot": 2416.7491015625, "depot_east_switch": 2230.69143066406, "depot_west_switch": 2720.843359375, "east_portal": 50.0155029296875, "east_start": 90.0279052734375, "ore_works": 4031.24953613281, "ore_works_east": 3931.21853027344, "ore_works_west": 4131.28054199219, "overpass": 550.17053222656
+> train_caption Fired with the engine 10 m past the first blown bent, the tender over it.  (0.1 s)
+{"caption": "Fired with the engine 10 m past the first blown bent, the tender over it.", "cmd": "train_caption Fired with the engine 10 m past the first blown bent, the tender over it.", "ok": true, "t": 0.58}
+> trestle_cam rim 90  (0.1 s)
+{"cmd": "trestle_cam rim 90", "eye": [1103.05, 11.74, -161.92], "look": [1183.08, 7.08, -79.83], "ok": true, "t": 0.62, "view": "rim"}
+> trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=-10 kmh=40 hour=12 run_up=80 secs=20 shots=/job/out/past10  (370.1 s)
+{"after": {"bents_down": 4, "broken": 285, "by_kind": {"bent_sill": 9, "brace": 112, "cap": 4, "girt": 32, "guard": 10, "post": 48, "rail": 18, "stringer": 12, "tie": 40}, "deck_damage": 19, "rails_gone": 18}, "cmd": "trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=-10 kmh=40 hour=12 run_up=80 secs=20 shots=/job/out/past10", "empty": {}, "fired": {"how": "stick", "kg_each": 0.8, "ms": 1435.22, "posts": 12, "stagger_ticks": 1, "worst_one_ms": 23.2}, "frames": {"before_mean_ms": 37.7, "frames": 1218, "gate": "fail", "last_under_50fps_s": 317.64, "mea
+> @stop  (4.7 s)
+{"cmd": "quit", "ok": true, "t": 40.12}
+> @encode /job/out/past10 /job/out/past10.mp4 30  (5.9 s)
+{"encoded": "/job/out/past10.mp4", "ok": true, "error": ""}
+> @still /job/out/past10 120 /job/out/past10_4s.jpg  (0.2 s)
+{"still": "/job/out/past10_4s.jpg", "ok": true}
+> @start --size=1280x720 --fps=60 --game-args=--world=valley  (47.1 s)
+game up (pid 2535, port 8737)
+> trestle_lab  (40.9 s)
+{"bents": 26, "build_ms": 0.4, "cmd": "trestle_lab", "id": "great_trestle", "kinds": {"bent_sill": 51, "brace": 600, "cap": 26, "girt": 146, "guard": 54, "pier": 28, "post": 308, "rail": 30, "sill": 26, "stringer": 56, "tie": 217}, "length": 130.040307617188, "line_length": 4601.42626953125, "marks": {"depot": 2416.7491015625, "depot_east_switch": 2230.69143066406, "depot_west_switch": 2720.843359375, "east_portal": 50.0155029296875, "east_start": 90.0279052734375, "ore_works": 4031.24953613281, "ore_works_east": 3931.21853027344, "ore_works_west": 4131.28054199219, "overpass": 550.17053222656
+> train_caption Fired with the train halfway over: its middle over the blown bents.  (0.1 s)
+{"caption": "Fired with the train halfway over: its middle over the blown bents.", "cmd": "train_caption Fired with the train halfway over: its middle over the blown bents.", "ok": true, "t": 0.58}
+> trestle_cam rim 90  (0.1 s)
+{"cmd": "trestle_cam rim 90", "eye": [1103.05, 11.74, -161.92], "look": [1183.08, 7.08, -79.83], "ok": true, "t": 0.62, "view": "rim"}
+> trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=-37 kmh=40 hour=12 run_up=80 secs=20 shots=/job/out/past37  (376.8 s)
+{"after": {"bents_down": 3, "broken": 268, "by_kind": {"bent_sill": 9, "brace": 112, "cap": 3, "girt": 32, "guard": 8, "post": 48, "rail": 14, "stringer": 10, "tie": 32}, "deck_damage": 15, "rails_gone": 14}, "cmd": "trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=-37 kmh=40 hour=12 run_up=80 secs=20 shots=/job/out/past37", "empty": {}, "fired": {"how": "stick", "kg_each": 0.8, "ms": 1309.309, "posts": 12, "stagger_ticks": 1, "worst_one_ms": 22.6}, "frames": {"before_mean_ms": 35.19, "frames": 1223, "gate": "fail", "last_under_50fps_s": 309.83, "me
+> @stop  (4.7 s)
+{"cmd": "quit", "ok": true, "t": 46.73}
+> @encode /job/out/past37 /job/out/past37.mp4 30  (5.9 s)
+{"encoded": "/job/out/past37.mp4", "ok": true, "error": ""}
+> @still /job/out/past37 120 /job/out/past37_4s.jpg  (0.2 s)
+{"still": "/job/out/past37_4s.jpg", "ok": true}
+> @start --size=1280x720 --fps=60 --game-args=--world=valley  (46.1 s)
+game up (pid 3094, port 8737)
+> trestle_lab  (40.6 s)
+{"bents": 26, "build_ms": 0.4, "cmd": "trestle_lab", "id": "great_trestle", "kinds": {"bent_sill": 51, "brace": 600, "cap": 26, "girt": 146, "guard": 54, "pier": 28, "post": 308, "rail": 30, "sill": 26, "stringer": 56, "tie": 217}, "length": 130.040307617188, "line_length": 4601.42626953125, "marks": {"depot": 2416.7491015625, "depot_east_switch": 2230.69143066406, "depot_west_switch": 2720.843359375, "east_portal": 50.0155029296875, "east_start": 90.0279052734375, "ore_works": 4031.24953613281, "ore_works_east": 3931.21853027344, "ore_works_west": 4131.28054199219, "overpass": 550.17053222656
+> train_caption Fired late: only the last cars short of the hole.  (0.1 s)
+{"caption": "Fired late: only the last cars short of the hole.", "cmd": "train_caption Fired late: only the last cars short of the hole.", "ok": true, "t": 0.58}
+> trestle_cam rim 90  (0.1 s)
+{"cmd": "trestle_cam rim 90", "eye": [1103.05, 11.74, -161.92], "look": [1183.08, 7.08, -79.83], "ok": true, "t": 0.62, "view": "rim"}
+> trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=-60 kmh=40 hour=12 run_up=80 secs=20 shots=/job/out/past60  (379.5 s)
+{"after": {"bents_down": 3, "broken": 279, "by_kind": {"bent_sill": 9, "brace": 116, "cap": 3, "girt": 37, "guard": 10, "post": 48, "rail": 14, "stringer": 10, "tie": 32}, "deck_damage": 15, "rails_gone": 14}, "cmd": "trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=-60 kmh=40 hour=12 run_up=80 secs=20 shots=/job/out/past60", "empty": {}, "fired": {"how": "stick", "kg_each": 0.8, "ms": 1467.996, "posts": 12, "stagger_ticks": 1, "worst_one_ms": 24.0}, "frames": {"before_mean_ms": 36.1, "frames": 1230, "gate": "fail", "last_under_50fps_s": 310.54, "me
+> @stop  (4.6 s)
+{"cmd": "quit", "ok": true, "t": 48.98}
+> @encode /job/out/past60 /job/out/past60.mp4 30  (5.9 s)
+{"encoded": "/job/out/past60.mp4", "ok": true, "error": ""}
+> @still /job/out/past60 120 /job/out/past60_4s.jpg  (0.2 s)
+{"still": "/job/out/past60_4s.jpg", "ok": true}
+pod: 2484s done (0)
