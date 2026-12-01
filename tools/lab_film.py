@@ -102,7 +102,10 @@ def main(req: str) -> int:
             r = subprocess.run([os.environ.get("GODOT", "godot")] + w[1:], cwd=ROOT, capture_output=True, text=True)
             # Its BENCH/RESULT lines if it prints any, else its last 20 lines.
             lines = (r.stdout + r.stderr).strip().splitlines()
-            keep = [l for l in lines if l.startswith(("BENCH", "RESULT"))]
+            n_godot = len(glob.glob(os.path.join(out_dir, "godot_*.log")))
+            open(os.path.join(out_dir, "godot_%d.log" % n_godot), "w").write(r.stdout + r.stderr)
+            # perf_bench's report: its "== scene: avg..." and "budget" lines (#1411)
+            keep = [l for l in lines if l.startswith(("BENCH", "RESULT", "==")) or l.lstrip().startswith(("budget", "main thread"))]
             text = "\n".join(keep or lines[-20:])
             if r.returncode != 0:
                 text += '\n{"ok": false}'
