@@ -65,7 +65,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   script OK (#1150). Open: no privy in the valley (the picture's on the livery); no mud or water on Harlan (no tags).
 
 - **Combat** (audit plan C1-C9): C1 (#1349) the lab's `saloon_b` arena, baseline `results/2026-11-28_saloon_b/`; C2 (#1374)
-  `results/2026-12-01_saloon_b_c2/`: the long frames are the people's base cost (#1321 waits on Sean). Traps: `--jobs=3`
+  `results/2026-12-01_saloon_b_c2/`: the long frames are the people's base cost (#1323). Traps: `--jobs=3`
   at most; "unfair" counts glass as solid; llvmpipe crashes filming saloon B; frames need `--wallclock`.
 
 ## Systems the slice leans on

@@ -139,9 +139,12 @@ tick or two, so each seed's fight goes its own way after the first search: media
   shot's frame is the senses, the ball and the gang's first searches, 40-45 ms here before and after);
   garbage (GDScript counts references); ragdoll set-up (never among the heaviest); untimed engine work
   (the frame's parts add up to its length once read on the right tick).
-- **What would move it** is the people's base cost with the room in: the week-3 review's finding 2
-  (unseen men think less often, resting bodies stop ticking, senses on a grid), waiting on Sean in
-  #1321, or a smaller room's cast in a fight. Neither is "waste only".
+- **The first-shot hitch isn't cut:** 42.4 → 42.5 ms here (median). It is the senses taking the
+  changed bodies, the ball and the gang's first searches, each ordinary work, none made on first use.
+- **What moves it next** is the people's base cost with the room in: unseen townsfolk thinking less
+  often and resting bodies not ticking (Sean decided it 2026-11-27, #1321 finding 2; not faking). That
+  is #1323's work (sixty people in the frame); this README's numbers and commands are its baseline.
+  The room's cast stays (Sean wants ~40 in the saloon).
 
 ## Found on the way (not changed here)
 
@@ -151,7 +154,7 @@ tick or two, so each seed's fight goes its own way after the first search: media
   rays was tried: the lab's gang then takes cover many ticks later and the fights change (gang hit
   first 17% → 0%, push fights 21 → 7 s, 24 fights). That is closer to the game's gang, which runs on
   the wall clock, but it moves every lab result and test, so it was taken out again. It's for a combat
-  step to decide (#1374's handover): the lab's fights may show a quicker gang than the game has.
+  step to decide (#1323 or a later combat step): the lab's fights may show a quicker gang than the game has.
 - **The first shot's smoke is made on first use headless only.** On a screen
   `RevolverViewmodel._warm_up` makes it at load; the lab never draws.
 - `test_save_game::test_a_structure_comes_back` ("and lies still") failed once with a fight running
