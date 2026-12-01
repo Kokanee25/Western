@@ -239,7 +239,7 @@ func _say(text: String, seconds := 6.0) -> void:
 ## The build, the clock, you, everyone near, the settings and what's been happening.
 static func report(tree: SceneTree, tick: int, events: Array) -> Dictionary:
 	var player := tree.get_first_node_in_group(&"player") as Player
-	var clock := tree.root.find_child("DayCycle", true, false) as DayCycle
+	var clock := clock_of(tree)
 	var settings := tree.root.get_node_or_null(^"Settings")
 	var out := {
 		"build": load("res://src/debug/debug_overlay.gd").build_label(), "engine": Engine.get_version_info().string,
@@ -299,12 +299,27 @@ static func positions(tree: SceneTree) -> Dictionary:
 
 
 static func street_of(tree: SceneTree) -> Node:
-	return World.root(tree.root)  # the old town's street, or the valley (Settings.world)
+	# The old town's street, or the valley (Settings.world). Kept while it's in the tree: World.root
+	# looks through every node (~77,000 in the valley, 12 ms a look) and this asks each second (#1374).
+	if not is_instance_valid(_street) or not _street.is_inside_tree() or _street.get_tree() != tree:
+		_street = World.root(tree.root)
+	return _street
+
+
+## The day's clock, kept as the street is (the snapshot asks every KEEP_SECONDS).
+static func clock_of(tree: SceneTree) -> DayCycle:
+	if not is_instance_valid(_clock) or not _clock.is_inside_tree() or _clock.get_tree() != tree:
+		_clock = tree.root.find_child("DayCycle", true, false) as DayCycle
+	return _clock
+
+
+static var _street: Node
+static var _clock: DayCycle
 
 
 ## Enough to put the world back roughly as it was: the clock and everyone's place.
 static func snapshot(tree: SceneTree, tick: int) -> Dictionary:
-	var clock := tree.root.find_child("DayCycle", true, false) as DayCycle
+	var clock := clock_of(tree)
 	var player := tree.get_first_node_in_group(&"player") as Player
 	return {&"tick": tick, &"hour": clock.time_of_day if clock else 12.0, &"positions": positions(tree),
 		&"pitch": player.get_pitch_degrees() if player else 0.0}

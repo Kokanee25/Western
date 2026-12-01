@@ -614,7 +614,7 @@ static var _cast: Variant = null
 static var cast_suspended := false
 ## The shapes a cast man's tints go on (config/private_cast.json `looks`): each key is a shape of his
 ## model (`skin` takes his head too).
-const CAST_TINTS := ["hat", "vest", "shirt", "trousers", "skin"]
+const CAST_TINTS := ["hat", "vest", "shirt", "trousers", "skin", "braces", "kerchief", "chaps"]
 
 
 static func _cast_data() -> Dictionary:
@@ -676,8 +676,13 @@ static func cast_model(person: StringName, model: StringName) -> StringName:
 		return model
 	var c := _cast_data()
 	var level := String(who.get("level", c.get("near", "lod1")))
-	var m := StringName("private/%s_%s" % [c.build, level] if level != "" else "private/%s" % c.build)
-	return m if has_model(m) else model
+	# A look may name its own build (#1404: the working man's and the cowboy's outfits are two builds of the
+	# same man); without it laid in he wears the cast's `build`, else his own model.
+	for b: String in [String(who.get("build", c.build)), String(c.build)]:
+		var m := StringName("private/%s_%s" % [b, level] if level != "" else "private/%s" % b)
+		if has_model(m):
+			return m
+	return model
 
 
 ## Re-dress a man cast by cast_model: his hat (`hat`: a tint on his own hat, or BodyMesh's hat's

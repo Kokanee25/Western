@@ -70,10 +70,13 @@ func test_a_cast_man_is_the_private_level_only_when_laid_in() -> void:
 	c["on"] = true
 	var level := StringName("private/%s_%s" % [c.build, c.near])
 	var laid := PeopleBodies.has_model(level)
-	var want := level if laid else &"storekeeper_s1_talking"
+	var tb := StringName("private/%s_%s" % [PeopleBodies.cast_of(&"townsman", &"x").get("build", c.build), c.near])
+	var want := tb if PeopleBodies.has_model(tb) else (level if laid else &"storekeeper_s1_talking")
 	check_eq(PeopleBodies.cast_model(&"townsman", &"storekeeper_s1_talking"), want,
 			"laid in: his level; not: his own man")
-	check_eq(PeopleBodies.cast_model(&"kett_man_1", &"outlaw"), level if laid else &"outlaw",
+	# His look's own build (#1404: the working man's or the cowboy's) when that's laid in, else the cast's.
+	var kb := StringName("private/%s_%s" % [PeopleBodies.cast_of(&"kett_man_1", &"outlaw").get("build", c.build), c.near])
+	check_eq(PeopleBodies.cast_model(&"kett_man_1", &"outlaw"), kb if PeopleBodies.has_model(kb) else (level if laid else &"outlaw"),
 			"a mission's man is cast by `everyone`")
 	check_eq(PeopleBodies.cast_model(&"landlady", &"widow_s6_talking"), &"widow_s6_talking", "the women keep theirs")
 	check_eq(PeopleBodies.cast_model(&"player", &"outlaw"), &"outlaw", "the player keeps his")
@@ -85,6 +88,14 @@ func test_a_cast_man_is_the_private_level_only_when_laid_in() -> void:
 	for id: String in ["barkeep", "miner", "earl", "doctor", "smith", "cody", "joe", "drifter", "rancher", "fiddler"]:
 		seen[str(PeopleBodies.cast_of(StringName(id), &"outlaw"))] = true
 	check(seen.size() >= 4, "ten men wear at least four looks (%d)" % seen.size())
+	# The wardrobe (#1404): working men and cowboys, each look on one of the cast's builds, five outfits or more.
+	var builds := {}
+	var outfits := {}
+	for look: Dictionary in c.get("looks", []):
+		builds[String(look.get("build", c.build))] = true
+		outfits[String(look.get("outfit", ""))] = true
+	check(builds.size() >= 2, "the looks wear the working man's and the cowboy's builds (%s)" % [builds.keys()])
+	check(outfits.size() >= 5, "five outfits or more (%d)" % outfits.size())
 	var man := HumanBody.new()
 	man.body_model = &"storekeeper_s1_talking"
 	man.hat_color = Color(0, 0, 0, 0)
