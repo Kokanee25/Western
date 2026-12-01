@@ -57,6 +57,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `results/2026-12-01_saloon_b_c2/`: the long frames are the people's base cost (#1323). Traps: `--jobs=3`
   at most; "unfair" counts glass as solid; llvmpipe crashes filming saloon B; frames need `--wallclock`.
 
+- The mission cards are `docs/missions/` (index `README.md`, order `BUILD_ORDER.md`); each card's first line says what the
+  story bible (`docs/story/`) changed. Where they differ, the bible wins.
+
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`; LAYOUT "src/creatures"): E at a tied horse, a fade, the clock on, you at the place's
   rail; bridge `ride [PLACE]`; saved where he's tied (#1154). Open: unjudged on screen.

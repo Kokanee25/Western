@@ -211,6 +211,8 @@ All lanes, one at a time. **Gate F: the demo ships.**
 
 ## ▶ Now
 
+The missions' cards, map and judge (planning, 2026-11-09) are in `docs/missions/` (`README.md` is the index; the order is `BUILD_ORDER.md`). Where a card and the story bible (`docs/story/`) disagree, the bible wins.
+
 **The slice** (the list is #953; Sean, 2026-11-26: **no fixed date: it is done when its list is done**). Phases 0-3 are
 behind us and the look went realistic (2026-11-04, `docs/briefs/red-dead.md`); what runs now is the vertical slice in the
 valley, the gate being D (DESIGN.md §12), played blind. Order (Sean, 2026-11-26): **the three missions and free roam
