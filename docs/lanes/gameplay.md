@@ -18,8 +18,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Open: the doctor in the doorway can block the drag;
   Earl laid on the floor, not "on the table"; carry.street, morning.coat and the undertaker's lines unwired.
   **The night answers you (#1284; unarmed, Sean 2026-11-30):** G warns Earl, E gets you up (at Cody if in reach),
-  your hands or the stranger's whiskey thrown at Cody, sat still: each answered, regard, news (`news.night.*`);
-  bench `experiments/answers/` "Step 4". Open: no chair to throw (no picking up props); 17 new lines wait on #1150.
+  a thrown glass, sat still: each answered, regard, news; bench `experiments/answers/` "Step 4". Open: no chair to
+  throw; 17 new lines wait on #1150.
 - **The scripts' lines (#1060):** the OK'd scripts' words; callbacks gated on facts (`sheriff.shook`,
   `nolaw.seen_from`, `sheriff.care`, `nolaw.accepted`, `nojustice.answer`; `nojustice.kett_saw_joe` with Joe's hat off
   at the knife). Left: `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`;
@@ -97,6 +97,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - A collapse that changes with test order follows the physics state: run it after churns
   (`test_collapse_steady`'s `_churn`), find the hit that differs (#1357).
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
+- A red only CI shows: replay its shard's earlier files from a temporary test that runs first in its shard (#1284).
 - A `-s` script can't build a structure (autoloads); probe through a test or the bridge. A `-s` tool must
   `load()` GameQuit, not name it.
 - Harlan's private hands' holds (`config/fp_holds.json`) show only in Sean's builds: `HeldHand.metahuman_holds`.
