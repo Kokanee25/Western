@@ -746,6 +746,7 @@ var telescoped := {}
 var _heaps: Array[Dictionary] = []
 const TELESCOPE_END := 1.5  # (m from its end along it: the end sill and platform)
 const TELESCOPE_S := 2.0  # (the most a crush lasts, s)
+const TELESCOPE_IN := 0.1  # (m: less is a knock, and they part again)
 
 
 func _telescopes(i: int, rb: RigidBody3D) -> void:
@@ -763,6 +764,8 @@ func _telescopes(i: int, rb: RigidBody3D) -> void:
 			continue
 		if not (bodies[i].kind in BREAKS or bodies[j].kind in BREAKS):
 			continue  # two iron cars don't telescope
+		if in_air(i) and in_air(j):
+			continue  # (bunching on their couplers going over: A holds them; they telescope where they land)
 		var ob := o as RigidBody3D
 		var p := st.get_contact_local_position(c)
 		var lp := rb.global_transform.affine_inverse() * p
@@ -812,14 +815,6 @@ func _telescope(a: int, b: int, n: Vector3, v: float, at: Vector3) -> void:
 	rbb.add_collision_exception_with(ra)
 	(telescoped.get_or_add(a, []) as Array).append(b)
 	(telescoped.get_or_add(b, []) as Array).append(a)
-	# Coupled to each other, the drawbar's driven back out of its pocket.
-	for k in range(couplers.size() - 1, -1, -1):
-		var c: Dictionary = couplers[k]
-		if (int(c.a) == a and int(c.b) == b) or (int(c.a) == b and int(c.b) == a):
-			if is_instance_valid(c.joint):
-				(c.joint as Node).queue_free()
-			couplers.remove_at(k)
-			events.append({"t": time, "what": "coupler torn", "why": "telescoped", "between": [bodies[c.a].car, bodies[c.b].car]})
 	# As far as a frame goes: `telescope_max` of the shorter of its length and what it's driven into
 	# measured along the blow (a car lying across, an engine on its side: their depth, not their length).
 	var la: float = float(train.sim.cars[bodies[a].car].length)
@@ -827,9 +822,38 @@ func _telescope(a: int, b: int, n: Vector3, v: float, at: Vector3) -> void:
 	# (n and the point where they meet kept in a's frame: the crush acts there, against the end's own
 	# going, so a car pivoting onto the other as it falls is read at its end, not its middle.)
 	_scoping.append({"a": a, "b": b, "n": ra.global_basis.inverse() * n, "p": ra.global_transform.affine_inverse() * at,
-		"went": 0.0, "t": time, "v": v, "most": most})
-	events.append({"t": time, "what": "telescoping", "car": int(bodies[a].car), "part": String(bodies[a].part),
-		"into": int(bodies[b].car), "into_part": String(bodies[b].part), "v": snappedf(v, 0.1)})
+		"went": 0.0, "t": time, "v": v, "most": most, "deep": false})
+
+
+## Gone `TELESCOPE_IN` into each other, it's a telescoping: logged, and a coupler between them goes (its
+## drawbar driven back out of its pocket). Short of that it was a knock: `_crush` parts them again.
+func _telescoping(sc: Dictionary) -> void:
+	sc.deep = true
+	var a := int(sc.a)
+	var b := int(sc.b)
+	events.append({"t": float(sc.t), "what": "telescoping", "car": int(bodies[a].car), "part": String(bodies[a].part),
+		"into": int(bodies[b].car), "into_part": String(bodies[b].part), "v": snappedf(float(sc.v), 0.1)})
+	for k in range(couplers.size() - 1, -1, -1):
+		var c: Dictionary = couplers[k]
+		if (int(c.a) == a and int(c.b) == b) or (int(c.a) == b and int(c.b) == a):
+			if is_instance_valid(c.joint):
+				(c.joint as Node).queue_free()
+			couplers.remove_at(k)
+			events.append({"t": time, "what": "coupler torn", "why": "telescoped", "between": [bodies[c.a].car, bodies[c.b].car]})
+
+
+## A knock, not a telescoping: their contact on again (they're under `TELESCOPE_IN` into each other: the
+## solver parts them gently).
+func _part(a: int, b: int) -> void:
+	for pair in [[a, b], [b, a]]:
+		var r := body(pair[0])
+		var o := body(pair[1])
+		if r and o:
+			r.remove_collision_exception_with(o)
+		var l: Array = telescoped.get(pair[0], [])
+		l.erase(pair[1])
+		if l.is_empty():
+			telescoped.erase(pair[0])
 
 
 ## The pairs telescoping: the crush against their going into each other, till they've stopped or gone
@@ -845,8 +869,13 @@ func _crush(delta: float) -> void:
 		var n: Vector3 = ra.global_basis * (sc.n as Vector3)
 		var p: Vector3 = ra.global_transform * (sc.p as Vector3)
 		var vr := (_point_v(ra, p) - _point_v(rbb, p)).dot(n)
+		if not sc.deep and float(sc.went) >= TELESCOPE_IN:
+			_telescoping(sc)
 		if vr < 0.3 or float(sc.went) >= float(sc.most) or time - float(sc.t) > TELESCOPE_S:
 			_scoping.remove_at(k)
+			if not sc.deep:
+				_part(int(sc.a), int(sc.b))
+				continue
 			_lock(int(sc.a), int(sc.b))
 			events.append({"t": time, "what": "telescoped", "car": int(bodies[sc.a].car), "into": int(bodies[sc.b].car),
 				"m": snappedf(float(sc.went), 0.01), "s": snappedf(time - float(sc.t), 0.01), "v": sc.v})

@@ -1,8 +1,8 @@
 | Run | Gate | Worst here / at Sean's (ms) | Slow spell (s) | Digs | The worst three frames (timers over 15 ms) |
 |---|---|---|---|---|---|
-| l1_a_58 | fail | 156.3 / 101.6 | 2.65 | 4 | 156: lines_senses 61, senses 61, sight_sync 19, train 68, wreck_dig 66; 145: lines_senses 47, senses 48, train 49, wreck_dig 47; 137: lines_senses 83, senses 83, sight_sync 23 |
-| l1_a_58_r2 | fail | 111.3 / 72.4 | 1.26 | 1 | 111: ballistics 26, blast_fx 16; 98: lines_senses 53, senses 53; 82: ballistics 22 |
-| l1_a_58_r3 | fail | 509.9 / 331.4 | 3.82 | 2 | 510: scatter 489; 426: scatter 399; 419: scatter 393 |
-| r4_a | fail | 257.0 / 167.1 | 4.03 | 2 | 257: lines_senses 134, senses 135, train 83, wreck_dig 74; 223: lines_senses 120, senses 120, sight_sync 19, train 63, wreck_dig 61; 207: lines_senses 97, senses 98, train 78, wreck_dig 71 |
-| r4_a_r2 | fail | 141.2 / 91.8 | 1.44 | 3 | 141: lines_senses 70, senses 70, train 39, wreck_dig 36; 130: lines_senses 93, senses 93; 127: train 99, wreck_dig 92 |
-| r4_a_r3 | fail | 88.5 / 57.5 | 1.33 | 0 | 108: room_light 76; 95: civilian_brain 55, fire_route 52; 88: ballistics 21 |
+| l1_a_58 | fail | 199.5 / 129.7 | 2.96 | 3 | 200: lines_senses 105, senses 106, train 66, wreck_dig 59; 198: lines_senses 43, senses 92, train 22, wreck_dig 16; 124: lines_senses 92, senses 93 |
+| l1_a_58_r2 | fail | 208.6 / 135.6 | 9.22 | 2 | 209: train 169, wreck_dig 163; 165: lines_senses 114, senses 115, train 22, wreck_dig 19; 135: lines_senses 93, senses 94 |
+| l1_a_58_r3 | fail | 384.3 / 249.8 | 1.22 | 1 | 384: scatter 356; 368: scatter 338; 356: scatter 331 |
+| r4_a | fail | 104.7 / 68.1 | 1.42 | 0 | 105: civilian_brain 73, fire_route 72; 96: ballistics 24, blast_fx 16; 84: room_light 60 |
+| r4_a_r2 | fail | 159.6 / 103.7 | 1.29 | 2 | 160: lines_senses 64, senses 64, train 60, wreck_dig 57; 158: lines_senses 87, senses 88, train 31, wreck_dig 29; 117: lines_senses 88, senses 90 |
+| r4_a_r3 | fail | 131.9 / 85.7 | 2.9 | 1 | 132: lines_senses 52, senses 53, train 42, wreck_dig 39; 111: ballistics 37, train 16; 100: lines_senses 63, senses 64, sight_sync 16 |

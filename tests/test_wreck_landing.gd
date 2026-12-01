@@ -108,6 +108,7 @@ func test_slow_it_lands_as_on_the_ground() -> void:
 func test_a_coach_coming_down_end_on_onto_the_engine_telescopes() -> void:
 	var w: TrainWreck = await _falling_engine(0.4, 0.0, Vector3.ZERO)
 	await physics_frames(60)  # (the engine down on its wheels)
+	w.landed[0] = w.time  # (set down gently: no landing jolt to read)
 	var e := w.body(0)
 	var coach := w.bodies.size() - 1
 	check_eq(w.bodies[coach].kind, &"coach", "the last car's the coach")
@@ -154,3 +155,24 @@ func test_a_coach_coming_down_end_on_onto_the_engine_telescopes() -> void:
 	check(c.linear_velocity.length() < 3.0 and e.linear_velocity.length() < 3.0, "the heap still (%.1f, %.1f m/s)" % [c.linear_velocity.length(), e.linear_velocity.length()])
 	var saved := w.to_dict()
 	check_eq((saved.heaps as Array).size(), 1, "the heap kept in a save")
+
+
+## A knock end on (two cars bunching, under TELESCOPE_IN into each other) isn't a telescoping: they part
+## again and aren't welded.
+func test_a_knock_end_on_parts_again() -> void:
+	var w: TrainWreck = await _falling_engine(0.4, 0.0, Vector3.ZERO)
+	await physics_frames(30)
+	w._v_tick = {0: Vector3.ZERO, 6: Vector3(0.0, -5.0, 0.0)}
+	w._w_tick = {0: Vector3.ZERO, 6: Vector3.ZERO}
+	var e := w.body(0)
+	var c := w.body(w.bodies.size() - 1)
+	c.freeze = false
+	w._telescope(w.bodies.size() - 1, 0, Vector3.DOWN, 5.0, e.global_position)
+	check(w.telescoped.has(0), "a crush started")
+	# Stopped against each other before it's gone a tenth of a metre.
+	c.linear_velocity = Vector3.ZERO
+	e.linear_velocity = Vector3.ZERO
+	w._crush(1.0 / 60.0)
+	check(not w.telescoped.has(0), "parted again: %s" % [w.telescoped])
+	check(w._heaps.is_empty(), "not welded")
+	check(not w.events.any(func(ev: Dictionary) -> bool: return ev.what == "telescoping" or ev.what == "telescoped"), "nothing logged: %s" % [w.events])

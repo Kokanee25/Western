@@ -135,7 +135,8 @@ with it before). A car striking another end on (within `TELESCOPE_END` of its en
 `telescope_speed`, one of them of boards) telescopes (`_telescopes`, read for every body before any jolt): their contact
 off, the solver's stop given back, `telescope_crush_kn` at the point against the end's going (`_crush`) till it's
 stopped or gone `telescope_max` of its length or the other's depth along the blow (`_extent`); then welded as one heap
-(`_lock`, `_heaps`, kept in a save as `heaps`). A telescoped car isn't broken further. Coupled, their coupler goes.
+(`_lock`, `_heaps`, kept in a save as `heaps`). Under `TELESCOPE_IN` it was a knock: they part (`_part`). Past it, a
+coupler between them goes (`_telescoping`). Not two cars both in the air. A telescoped car isn't broken further.
 Falling pieces of it fall 2 cm smaller (framed face to face they wedged), a tall one is tipped over across the line
 `fold_after` s after it starts to fall (`_topple`, a model: it would stand on its stubs), and they
 break up into sections of at most `section_members` (`_break_up`); its rubble isn't "lost" till 10

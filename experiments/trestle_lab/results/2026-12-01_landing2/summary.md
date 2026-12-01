@@ -33,27 +33,31 @@ Two things kept it from being a pile:
   and stops over that distance, not in a tick: a coach from 10 m/s into a standing engine goes 1.5 m in 0.18 s
   (the test). At most `telescope_max` (0.6) of its length, or of the other's depth along the blow (an engine
   lying on its side is ~3 m deep, not 9 m long). Then the two are welded as they lie, one crushed heap, which a
-  save keeps (`heaps`). A telescoped car isn't broken into sections after (what breaks is the next step's). Two
-  coupled cars' coupler goes as they telescope (the drawbar driven back out of its pocket).
+  save keeps (`heaps`). A telescoped car isn't broken into sections after (what breaks is the next step's). Once
+  they've gone 0.1 m into each other (`TELESCOPE_IN`) a coupler between them goes (the drawbar driven back out of
+  its pocket); short of that it was a knock, and they part again. Two cars both still in the air don't telescope:
+  A holds them on their couplers there.
   The figure: a wooden car's body above its floor (posts, sides, seats) shearing as the other's frame goes
   through. It's far under its sills' crushing: ~6 MN for four 5 x 8 in pine sills at the Wood Handbook's 58 MPa
   along the grain. Cited: Ashtabula (1876), the cars "telescoped" as they came down on each other in the gorge;
   Revere (1871), the express driven into the standing train's rear car. Both from Wikipedia's accounts.
 
-## The pile (`runs/table_pile.md`, six runs; `table_pile_set1.md`, the set before the crush acted at the point)
+## The pile (`runs/table_pile.md`: the final code, six runs)
 
-| | Cars or sections lying by the engine (within 8 m along, 6 m up or down) | On another car (by a ray down) | Telescoped | Couplers torn |
-|---|---|---|---|---|
-| 40 km/h x3 | 7; 10; 3 pieces | 5's front on the engine (one run) | 0-1 a run, 0.07-0.58 m, at 4-11 m/s | all six in 3.3-7.5 s: jackknife, one telescoped |
-| 58 km/h x3 | 2; 4; 4 | none | 1-2 a run, 0.0-0.28 m, at 4-8 m/s | three to six in 1.8-10.7 s |
+Two sets came before it, on earlier versions: `table_pile_set1.md` read the crush at the cars' middles, and
+`table_pile_set2.md` let a knock count as a telescoping. In both, some telescopings stopped at 0.00 m but still
+tore the coupler and welded the cars, including two cars bunching in the air. The final code fixes both.
 
-Over both sets (12 runs): every car went into the canyon in 10. In the other two (58 km/h, run 3 of each set)
-the couplers tore at a jackknife 2-2.5 s in and the last cars stopped on the deck. The pile ran from 0-10 m before
-the end (20 m once) to 20-30 m past it (a thrown roof to 49), 3-12 m high. The tender lay within 8 m of the engine
-in 9 of 12. Cars telescoped in 11 of 12 runs, 0.0-0.8 m, into the car ahead, the tender or the engine. The
-furthest: the engine 0.79 m into car 3's front at 14 m/s, after car 3 came down on it first. The couplers tore at
-the jackknife as the cars folded on the bed (every coupler in 9 of 12 runs, from the engine's landing to 8.5 s
-after it), and in 7 runs at least one as two cars telescoped.
+| | Cars or sections lying by the engine (within 8 m along, 6 m up or down) | Telescoped (into, at, how far) | Couplers torn |
+|---|---|---|---|
+| 40 km/h x3 | 7; 5; 5 pieces; the tender 6 m behind it each time | 4 into 5, 5 m/s, 0.22 m; none; 5 into 4 and 6, 4 m/s, 0.18 and 0.13 m | 5 or 6 of 6, 3.8-8.4 s; two as cars telescoped |
+| 58 km/h x3 | 5; 2; 2 | none; the tender into 2, 8 m/s, 0.25 m; the tender into both halves of 2, 8 m/s, 1.04 and 0.69 m | 6, 4 and 6 of 6, 1.8-7.6 s, all at a jackknife |
+
+Every car went into the canyon in 5 of the 6. In the sixth (58 km/h, run 2), the couplers tore at a jackknife 2-3 s
+in and cars 5 and 6 stopped on the deck, with part of car 4. Over all 18 runs every car went in, in 15. The pile ran from 0-16 m
+before the end to 16-34 m past it, 3-11 m high. Cars telescoped in 4 of 6 runs, 0.13-1.04 m. The furthest was the
+tender, 1.04 m into car 2's back half at 8 m/s, after car 2 broke on the bed just ahead of it. The couplers tore as
+the cars folded on the bed (at the jackknife), and twice as two cars telescoped.
 
 **The stop through the train** (the last column): as the engine lands the car going over the edge is pulled
 down hard (8-10 m/s along to 3-6), but the cars still on the deck barely slow (10 to 9). In the air the couplers
@@ -62,29 +66,49 @@ only pull, so the train behind keeps its way and pours over the edge on top of w
 lands on the pile, not through the train at once.
 
 **Short telescoping.** The cars come down nearly straight onto the pile (the held couplers take their way along
-the line), so the blow is mostly down and the closing along a car's length is 4-11 m/s. At 300 kN that's under
-a metre. Historical telescoping of several metres came from trains running into each other along the line at
+the line), so the blow is mostly down and the closing along a car's length is 4-8 m/s. At 300 kN that's about
+a metre at most. Historical telescoping of several metres came from trains running into each other along the line at
 speed (Revere). If Sean wants the cars driven further in, `telescope_crush_kn` is the dial (150 kN about
 doubles it).
 
 ## Frames (`runs/frames.md`)
 
-All six fail the gate (#492), one at 57 ms only on its slow spell. The worst frames are what they were in landing 1:
-Ground's edits under a crater (`wreck_dig` 36-109 ms here) with the people's sight re-reading the new tiles
-(`senses` 50-135 ms), art's scatter as the camera follows the wreck (up to 489 ms), the room light, a fire
-route. The new code costs little: in those frames `train` less `wreck_dig` is 2-10 ms, the same as before.
-This session's run of the old code (`r4_a`, before) also failed: 106 ms worst here and a 1.3 s slow spell.
-Landing 1's 3 of 6 is not met here. What would fix it: the digs and the sight's re-sync (#1383's open item).
+All six fail the gate (#492): worst 105-384 ms here (68-250 at Sean's), slow spells of 1.2-9.2 s. The worst frames
+are what they were in landing 1:
+- Ground's edits under a crater (`wreck_dig`, 16-163 ms here) and the people's sight re-reading the new tiles after
+  (`senses`, 50-115 ms);
+- art's scatter as the camera follows the wreck (up to 356 ms);
+- a fire route and the room light.
+
+In those frames `train` less `wreck_dig` is 3-6 ms, the same as before this step. This session's run of the old
+code (`r4_a`, before) failed too: 106 ms worst here and a 1.3 s slow spell. Landing 1's 3 of 6 isn't met on this
+machine today. What would fix it is the digs and the sight's re-sync, #1383's open item.
 
 ## Films
 
 `films/l2_pile_a.mp4`: A at 40 km/h in the valley at noon, from the same free camera as landing 1's film,
 18 m over the bed where the engine comes down. It runs from the charges to 12 s after the engine left the rails.
-`films/l2_beside_l1.mp4`: landing 1's film (left) beside this (right).
+`films/l2_beside_l1.mp4`: landing 1's film (left) beside this (right). A film is its own run (going over is
+chaotic). In this one, the engine struck 12 m past the end at 14 m/s and dug two craters (1.6 m and 1.3 m deep).
+Car 2 broke on a bent's timber on the way down. The tender, car 2's halves and car 3 came down on and behind the
+engine. The couplers between them tore at a jackknife 0.3 s after, and the last three cars stopped on the deck
+(the 3-in-18 case above). From 18 m up, the dust and the falling timber hide most of it, and at the end the
+wreck lies under the bents' timber, as in landing 1's film.
+`films/l2_pile_b.mp4`: a second run, from a free camera 11 m over the bed and nearer the landing
+(`camera 1197 -9 -73 1189 -20 -80.5 70`). Every car came down: the tender and car 2 beside the engine, the rest
+behind it on the bed. The tender telescoped 0.24 m into car 2. Cars 4 and 6 broke as they struck the bed. Between
+the timbers you can see the coach shells and the trucks coming down, and the frames and wheels lying in the pile
+at the end. Both films were made on set 2's code. In this one, cars 2 and 3 "telescoped" 0.00 m in the air (it tore
+their coupler and welded them), which the final code no longer does.
+
+How they were made: `collapse.gd` with `hour=12 shots=DIR run_up=80`, in a copy of the tree on bridge port
+8740, 1280x720 under the GL fallback. The frames were joined at 30 fps with the gamma lifted 2.4. Each film
+took ~55 min here, the first frame after ~20. One attempt died inside LLVM's shader compiler (lavapipe), not in
+the game's code.
 
 ## Open
 
-- Telescoping is short (0-0.8 m) because the cars come down onto the pile from above. `telescope_crush_kn` sets it.
+- Telescoping is short (0.1-1 m) because the cars come down onto the pile from above. `telescope_crush_kn` sets it.
 - A car's roof section thrown hard enough sometimes goes through the bed (`lost`, kept from going on falling).
   Already so before this step.
 - The frames: as landing 1 (the digs, the sight's re-sync, art's scatter).
