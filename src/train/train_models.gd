@@ -641,36 +641,63 @@ static func truck(t: TrainTuning) -> Node3D:
 	return root
 
 
-static var _wheelset_mesh: ArrayMesh
+static var _wheelset_meshes := {}
 
 
 static func _wheelset(t: TrainTuning) -> Node3D:
-	if _wheelset_mesh == null:
-		var b := Build.new()
-		var gx := t.gauge * 0.5
-		for s: float in [-1.0, 1.0]:
-			b.rod("steel", steel(), Vector3(s * (gx - 0.03), 0, 0), Vector3(s * (gx + 0.07), 0, 0), WHEEL_R, 20)
-			b.rod("steel", steel(), Vector3(s * (gx - 0.04), 0, 0), Vector3(s * (gx - 0.02), 0, 0), WHEEL_R + 0.025, 20)
-			# The plate's ribs, so it can be seen to turn.
-			for k in 4:
-				var a := TAU * k / 4.0
-				b.block("iron", iron(), -0.03, 0.03, s * (gx + 0.07), s * (gx + 0.085), -WHEEL_R * 0.8, WHEEL_R * 0.8,
-					Basis(Vector3.RIGHT, a))
-			b.rod("steel", iron(), Vector3(s * (gx + 0.07), 0, 0), Vector3(s * (gx + 0.12), 0, 0), 0.08, 10)
-		b.rod("steel", iron(), Vector3(-gx, 0, 0), Vector3(gx, 0, 0), 0.06, 8)
-		var n := b.done("Wheelset")
-		var am := ArrayMesh.new()
-		for mi: MeshInstance3D in n.get_children():
-			var src := mi.mesh as ArrayMesh
-			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, src.surface_get_arrays(0))
-			am.surface_set_material(am.get_surface_count() - 1, mi.material_override)
-		n.free()
-		_wheelset_mesh = am
 	var mi := MeshInstance3D.new()
-	mi.mesh = _wheelset_mesh
+	mi.mesh = _wheelset_mesh(t, [-1.0, 1.0], true)
 	var root := Node3D.new()
 	root.add_child(mi)
 	return root
+
+
+## A wheelset's mesh: the wheels on `sides` (-1 left, 1 right), the axle or not (cached).
+static func _wheelset_mesh(t: TrainTuning, sides: Array, axle: bool) -> ArrayMesh:
+	var key := "%s%s" % [str(sides), axle]
+	if _wheelset_meshes.has(key):
+		return _wheelset_meshes[key]
+	var b := Build.new()
+	var gx := t.gauge * 0.5
+	for s: float in sides:
+		b.rod("steel", steel(), Vector3(s * (gx - 0.03), 0, 0), Vector3(s * (gx + 0.07), 0, 0), WHEEL_R, 20)
+		b.rod("steel", steel(), Vector3(s * (gx - 0.04), 0, 0), Vector3(s * (gx - 0.02), 0, 0), WHEEL_R + 0.025, 20)
+		# The plate's ribs, so it can be seen to turn.
+		for k in 4:
+			var a := TAU * k / 4.0
+			b.block("iron", iron(), -0.03, 0.03, s * (gx + 0.07), s * (gx + 0.085), -WHEEL_R * 0.8, WHEEL_R * 0.8,
+				Basis(Vector3.RIGHT, a))
+		b.rod("steel", iron(), Vector3(s * (gx + 0.07), 0, 0), Vector3(s * (gx + 0.12), 0, 0), 0.08, 10)
+	if axle:
+		b.rod("steel", iron(), Vector3(-gx, 0, 0), Vector3(gx, 0, 0), 0.06, 8)
+	var n := b.done("Wheelset")
+	var am := ArrayMesh.new()
+	for mi: MeshInstance3D in n.get_children():
+		var src := mi.mesh as ArrayMesh
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, src.surface_get_arrays(0))
+		am.surface_set_material(am.get_surface_count() - 1, mi.material_override)
+	n.free()
+	_wheelset_meshes[key] = am
+	return am
+
+
+## A wheelset that's lost its wheel on `side` (pressed off its axle: WreckBreaks), drawn so from now on.
+static func lose_wheel(t: TrainTuning, ws: Node3D, side: float) -> void:
+	var have: Array = ws.get_meta(&"sides", [-1.0, 1.0]).duplicate()
+	have.erase(signf(side))
+	ws.set_meta(&"sides", have)
+	for c in ws.get_children():
+		if c is MeshInstance3D:
+			(c as MeshInstance3D).mesh = _wheelset_mesh(t, have, true)
+
+
+## One wheel off its axle, at its place on the wheelset (x by `side`), as a model of its own.
+static func lone_wheel(t: TrainTuning, side: float) -> Node3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = _wheelset_mesh(t, [signf(side)], false)
+	mi.name = "Model"
+	return mi
+
 
 
 ## Turn a car's model's moving parts for its having come `s` m (the engine's rods and wheels).

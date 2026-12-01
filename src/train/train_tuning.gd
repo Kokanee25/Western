@@ -257,6 +257,49 @@ const coupler_air_pull_b := 390.0
 ## comes up against the other's trucks and bolster), then they're locked as they are.
 @export var telescope_max := 0.6
 
+@export_group("What breaks (#1399)")
+## Off a bridge, each part of the wreck breaks from its own blow (TrainWreck's WreckBreaks): the force
+## on it, read as the contacts' impulses and its own inertia over `BLOW_S` (0.05 s: a wooden frame's
+## crush to a stop; Jolt stops a body in a tick, which no wreck did), past what holds it. PROPOSED, each
+## from a published strength:
+## A car of boards splits where its frame's bending passes its sills' and truss rods' moment, kN m:
+## four 5 x 10 in sills (TrainModels' underframe) at the Wood Handbook's modulus of rupture for
+## longleaf pine dry, 100 MPa (FPL-GTR-282, table 5-3a): 4 x 0.13 x 0.25^2 / 6 x 100 MPa = 540 kN m
+## either way; sagging, two 1 3/8 in wrought-iron truss rods (~330 MPa, 2 x 335 kN) 0.5 m under them
+## add ~335. Across (on its side) the sills bend the flat way: 4 x 0.25 x 0.13^2 / 6 x 100 MPa = 280.
+@export var sill_mor_mpa := 100.0
+@export var truss_rods_kn := 670.0
+## A truck is held to its car by the king bolt through the centre plates: a 1 1/2 in wrought-iron bolt
+## (~1,140 mm^2), in shear at ~40,000 psi (276 MPa: a machinist's handbook's wrought iron in shear,
+## five sixths of its ~48,000 psi tensile) 315 kN, pulled at the root of its thread (three quarters of
+## it) at ~48,000 psi 280 kN; pushed into the car it bears on the plate. The truck's mass, kg (an 1870s
+## four-wheel truck: its frame ~800, two wheelsets ~750 each).
+@export var king_pin_shear_kn := 315.0
+@export var king_pin_pull_kn := 280.0
+@export var truck_mass := 2300.0
+## A wheel comes off its axle when the push along the axle passes its press fit: 1870s practice
+## pressed a 33 in cast-iron wheel on at 25-35 tons (~270 kN). A wheel's mass, kg (~550 lb).
+@export var wheel_press_kn := 270.0
+@export var wheel_mass := 250.0
+## The engine's parts, torn off when the force on them (a strike on them, or their own way) passes
+## their fastening, kN, and their mass, kg. The stack: its flange's bolts (eight 3/4 in at ~330 MPa,
+## half in tension on a ~0.25 m arm, ~95 kN m) against a blow ~1 m up its side, ~90 kN. The dome:
+## a ring of studs on a shorter arm, ~150. The cab (wood, bolted to the running boards): ~120.
+## The boiler, on its smokebox saddle (sixteen 1 in bolts to the cylinders, in shear at 276 MPa:
+## 2.2 MN) and its sliding firebox pads; ~11 t of the 31 with its water.
+@export var stack_hold_kn := 90.0
+@export var dome_hold_kn := 150.0
+@export var cab_hold_kn := 120.0
+@export var boiler_hold_kn := 2200.0
+@export var stack_mass := 400.0
+@export var dome_mass := 300.0
+@export var cab_mass := 900.0
+@export var boiler_mass := 11000.0
+## The boiler's shell splits when what crushes it passes its seam: 3/8 in plate at 45,000 psi (the
+## figure 49 CFR 230.24 takes for wrought iron of unknown strength), a riveted seam ~70% of the
+## plate, torn over ~1 m either side of the blow: 2 x 0.0095 x 310 MPa x 0.7 x 1 m ~ 4.1 MN.
+@export var boiler_split_kn := 4100.0
+
 @export_group("The repair crew (step 5)")
 ## The railroad's men come this many game hours after the line's damaged (the next day). PROPOSED.
 @export var repair_delay_h := 24.0
