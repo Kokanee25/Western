@@ -134,6 +134,7 @@ func start(what: Dictionary) -> void:
 		var k := train.track.curvature_at(mid)
 		rb.linear_velocity = fwd * float(sim.vel[i])
 		rb.angular_velocity = solid.global_basis.y * float(sim.vel[i]) * k
+		rb.set_meta(&"wreck_i", bodies.size())
 		bodies.append({"body": rb, "car": i, "kind": car.kind, "part": "whole"})
 		solid.collision_layer = 0
 		solid.queue_free()
@@ -205,7 +206,14 @@ func _couple(a: int, b: int) -> void:
 	var y := 0.8  # the drawheads' height
 	var back_a := ra.global_transform * Vector3(0.0, y, float(ca.length) - mid_a)
 	var front_b := rbb.global_transform * Vector3(0.0, y, -mid_b)
-	var at := (back_a + front_b) * 0.5
+	_join(a, b, (back_a + front_b) * 0.5)
+
+
+## The coupler's joint between bodies a (ahead) and b at `at` (world): link and pin, its free play
+## along, loose in yaw (#616; and again on a broken car's section, #1395).
+func _join(a: int, b: int, at: Vector3) -> void:
+	var ra := bodies[a].body as RigidBody3D
+	var rbb := bodies[b].body as RigidBody3D
 	var j := Generic6DOFJoint3D.new()
 	j.name = "Coupler%d" % a
 	_host().add_child(j)
@@ -237,6 +245,17 @@ func tick(delta: float) -> void:
 	if not _lips.is_empty() and Engine.get_physics_frames() >= int(_lips[0].tick):
 		_lay_lip(_lips.pop_front())
 	_couplers()
+	_crush(delta)
+	# (Each body's speed from the tick before, as it was before this tick's contacts, for the pile's
+	# reading of what two cars brought into each other: _v_last is overwritten body by body below.)
+	_v_tick = _v_last.duplicate()
+	_w_tick = _w_last.duplicate()
+	if fell:
+		# (All read before any car's own jolt is: one struck end on mustn't break on the tick it telescopes.)
+		for i in bodies.size():
+			var rb := body(i)
+			if rb != null:
+				_telescopes(i, rb)
 	for i in bodies.size():
 		var rb := body(i)
 		if rb == null:
@@ -268,12 +287,12 @@ func tick(delta: float) -> void:
 			events.append({"t": time, "what": "landed", "car": int(bodies[i].car), "g": snappedf(jolt, 0.1)})
 		var tilt := rad_to_deg(rb.global_basis.y.angle_to(Vector3.UP))
 		_throw_riders(i, jolt, tilt)
-		if bodies[i].part == "whole" and dv.length() > tuning.car_break_dv and bodies[i].kind in BREAKS:
+		if bodies[i].part == "whole" and dv.length() > tuning.car_break_dv and bodies[i].kind in BREAKS and not telescoped.has(i):
 			_break_car(i, dv.length())
 	# Cars a jackknife broke, one a tick (a car's sections are three models built: ~a frame's share).
 	while not _to_break.is_empty():
 		var j: int = _to_break.pop_front()
-		if j < bodies.size() and bodies[j].part == "whole" and bodies[j].kind in BREAKS and body(j) != null:
+		if j < bodies.size() and bodies[j].part == "whole" and bodies[j].kind in BREAKS and body(j) != null and not telescoped.has(j):
 			_break_car(j, 0.0, "jackknife")
 			break
 
@@ -635,6 +654,8 @@ static func _low_points_of(rb: RigidBody3D) -> Array[Vector3]:
 ## Each body's velocity at the end of the tick before (what it brings into a contact).
 var _v_last := {}
 var _w_last := {}
+var _v_tick := {}
+var _w_tick := {}
 
 
 func _through(i: int, tr: Trestle, hit: StructureMember, v: Vector3, w: Vector3) -> void:
@@ -712,12 +733,200 @@ func _throw_riders(i: int, jolt: float, tilt: float) -> void:
 			"g": jolt, "tilt": tilt})
 
 
+## The pile (#1395): off a bridge, a car striking another end on telescopes (TrainTuning's pile group):
+## its frame rides over the other's end and goes into its body against the crushing of the one that
+## gives, `telescope_crush_kn`, till they've stopped against each other (or it's gone `telescope_max`
+## of the shorter's length in), then they're locked as one crushed heap. Jolt's contact made each car
+## rock to the other: the one behind stopped on the one ahead in a tick and broke into sections there.
+## Pairs going in: [{a (the striking body), b, n (world, along a's length toward the end that struck),
+## went (m), t, v}]; the bodies in a pair or a heap: index -> the others' indices.
+var _scoping: Array[Dictionary] = []
+var telescoped := {}
+## The locks of the heaps: [{joint, a, b}].
+var _heaps: Array[Dictionary] = []
+const TELESCOPE_END := 1.5  # (m from its end along it: the end sill and platform)
+const TELESCOPE_S := 2.0  # (the most a crush lasts, s)
+const TELESCOPE_IN := 0.1  # (m: less is a knock, and they part again)
+
+
+func _telescopes(i: int, rb: RigidBody3D) -> void:
+	if rb.sleeping or rb.freeze or bodies[i].part == "roof" or bodies[i].part == "broken":
+		return
+	var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
+	if st == null:
+		return
+	for c in st.get_contact_count():
+		var o := st.get_contact_collider_object(c)
+		if not (o is RigidBody3D) or not (o as Node).is_in_group(GROUP) or not (o as Node).has_meta(&"wreck_i"):
+			continue
+		var j := int((o as Node).get_meta(&"wreck_i"))
+		if j == i or body(j) == null or bodies[j].part == "broken" or bodies[j].car == bodies[i].car or j in telescoped.get(i, []):
+			continue
+		if not (bodies[i].kind in BREAKS or bodies[j].kind in BREAKS):
+			continue  # two iron cars don't telescope
+		if in_air(i) and in_air(j):
+			continue  # (bunching on their couplers going over: A holds them; they telescope where they land)
+		var ob := o as RigidBody3D
+		var p := st.get_contact_local_position(c)
+		var lp := rb.global_transform.affine_inverse() * p
+		var ends := _ends(i)
+		var e := Vector3.ZERO
+		if lp.z < ends.x + TELESCOPE_END:
+			e = -rb.global_basis.z
+		elif lp.z > ends.y - TELESCOPE_END:
+			e = rb.global_basis.z
+		else:
+			continue  # struck along its side: a blow, not a telescoping
+		var va: Vector3 = _v_tick.get(i, rb.linear_velocity) + (_w_tick.get(i, rb.angular_velocity) as Vector3).cross(p - rb.global_transform * rb.center_of_mass)
+		var vb: Vector3 = _v_tick.get(j, ob.linear_velocity) + (_w_tick.get(j, ob.angular_velocity) as Vector3).cross(p - ob.global_transform * ob.center_of_mass)
+		var rel := va - vb
+		var closing := rel.dot(e)
+		if closing < tuning.telescope_speed or closing < 0.7 * rel.length():
+			continue
+		_telescope(i, j, e, closing, p)
+		return
+
+
+## Body i's ends along its length, in its frame (z: the front, the back): its car's, or its section's.
+func _ends(i: int) -> Vector2:
+	var car: Dictionary = train.sim.cars[bodies[i].car]
+	var mid: float = (car.trucks.x + car.trucks.y) * 0.5
+	var l: float = car.length
+	match String(bodies[i].part):
+		"front":
+			return Vector2(-mid, l * 0.5 - mid)
+		"back":
+			return Vector2(l * 0.5 - mid, l - mid)
+	return Vector2(-mid, l - mid)
+
+
+func _telescope(a: int, b: int, n: Vector3, v: float, at: Vector3) -> void:
+	var ra := body(a)
+	var rbb := body(b)
+	# The tick the solver stopped them on, undone (the crush takes it now), and they pass into each other.
+	for k: int in [a, b]:
+		var r := body(k)
+		if r.freeze:
+			RubbleSleep.let_go(r, " (telescoped)")
+		r.sleeping = false
+		r.linear_velocity = _v_tick.get(k, r.linear_velocity)
+		r.angular_velocity = _w_tick.get(k, r.angular_velocity)
+	ra.add_collision_exception_with(rbb)
+	rbb.add_collision_exception_with(ra)
+	(telescoped.get_or_add(a, []) as Array).append(b)
+	(telescoped.get_or_add(b, []) as Array).append(a)
+	# As far as a frame goes: `telescope_max` of the shorter of its length and what it's driven into
+	# measured along the blow (a car lying across, an engine on its side: their depth, not their length).
+	var la: float = float(train.sim.cars[bodies[a].car].length)
+	var most := tuning.telescope_max * minf(la, _extent(rbb, n))
+	# (n and the point where they meet kept in a's frame: the crush acts there, against the end's own
+	# going, so a car pivoting onto the other as it falls is read at its end, not its middle.)
+	_scoping.append({"a": a, "b": b, "n": ra.global_basis.inverse() * n, "p": ra.global_transform.affine_inverse() * at,
+		"went": 0.0, "t": time, "v": v, "most": most, "deep": false})
+
+
+## Gone `TELESCOPE_IN` into each other, it's a telescoping: logged, and a coupler between them goes (its
+## drawbar driven back out of its pocket). Short of that it was a knock: `_crush` parts them again.
+func _telescoping(sc: Dictionary) -> void:
+	sc.deep = true
+	var a := int(sc.a)
+	var b := int(sc.b)
+	events.append({"t": float(sc.t), "what": "telescoping", "car": int(bodies[a].car), "part": String(bodies[a].part),
+		"into": int(bodies[b].car), "into_part": String(bodies[b].part), "v": snappedf(float(sc.v), 0.1)})
+	for k in range(couplers.size() - 1, -1, -1):
+		var c: Dictionary = couplers[k]
+		if (int(c.a) == a and int(c.b) == b) or (int(c.a) == b and int(c.b) == a):
+			if is_instance_valid(c.joint):
+				(c.joint as Node).queue_free()
+			couplers.remove_at(k)
+			events.append({"t": time, "what": "coupler torn", "why": "telescoped", "between": [bodies[c.a].car, bodies[c.b].car]})
+
+
+## A knock, not a telescoping: their contact on again (they're under `TELESCOPE_IN` into each other: the
+## solver parts them gently).
+func _part(a: int, b: int) -> void:
+	for pair in [[a, b], [b, a]]:
+		var r := body(pair[0])
+		var o := body(pair[1])
+		if r and o:
+			r.remove_collision_exception_with(o)
+		var l: Array = telescoped.get(pair[0], [])
+		l.erase(pair[1])
+		if l.is_empty():
+			telescoped.erase(pair[0])
+
+
+## The pairs telescoping: the crush against their going into each other, till they've stopped or gone
+## as far as a frame goes; then locked.
+func _crush(delta: float) -> void:
+	for k in range(_scoping.size() - 1, -1, -1):
+		var sc: Dictionary = _scoping[k]
+		var ra := body(sc.a)
+		var rbb := body(sc.b)
+		if ra == null or rbb == null:
+			_scoping.remove_at(k)
+			continue
+		var n: Vector3 = ra.global_basis * (sc.n as Vector3)
+		var p: Vector3 = ra.global_transform * (sc.p as Vector3)
+		var vr := (_point_v(ra, p) - _point_v(rbb, p)).dot(n)
+		if not sc.deep and float(sc.went) >= TELESCOPE_IN:
+			_telescoping(sc)
+		if vr < 0.3 or float(sc.went) >= float(sc.most) or time - float(sc.t) > TELESCOPE_S:
+			_scoping.remove_at(k)
+			if not sc.deep:
+				_part(int(sc.a), int(sc.b))
+				continue
+			_lock(int(sc.a), int(sc.b))
+			events.append({"t": time, "what": "telescoped", "car": int(bodies[sc.a].car), "into": int(bodies[sc.b].car),
+				"m": snappedf(float(sc.went), 0.01), "s": snappedf(time - float(sc.t), 0.01), "v": sc.v})
+			continue
+		var ma := _mass_at(ra, p - ra.global_transform * ra.center_of_mass, n)
+		var mb := INF if rbb.freeze else _mass_at(rbb, p - rbb.global_transform * rbb.center_of_mass, n)
+		var mu := 1.0 / (1.0 / ma + 1.0 / mb)
+		var f := minf(tuning.telescope_crush_kn * 1000.0, mu * vr / delta)
+		ra.apply_force(-n * f, p - ra.global_position)
+		if not rbb.freeze:
+			rbb.sleeping = false
+			rbb.apply_force(n * f, p - rbb.global_position)
+		sc.went = float(sc.went) + vr * delta
+
+
+## A body's velocity at `p` (world).
+static func _point_v(rb: RigidBody3D, p: Vector3) -> Vector3:
+	return rb.linear_velocity + rb.angular_velocity.cross(p - rb.global_transform * rb.center_of_mass)
+
+
+## How deep body `rb` is along `n` (world), m: its shapes' points' spread.
+static func _extent(rb: RigidBody3D, n: Vector3) -> float:
+	var lo := INF
+	var hi := -INF
+	for p in _low_points_of(rb):
+		lo = minf(lo, p.dot(n))
+		hi = maxf(hi, p.dot(n))
+	return hi - lo if hi > lo else 1.0
+
+
+## Two cars telescoped, locked as they lie (one crushed heap; their own contact off between them).
+func _lock(a: int, b: int) -> void:
+	var ra := body(a)
+	var rbb := body(b)
+	if ra == null or rbb == null:
+		return
+	var j := Generic6DOFJoint3D.new()  # (every axis held at nought: a weld)
+	j.name = "Heap%d_%d" % [a, b]
+	_host().add_child(j)
+	j.global_transform = Transform3D(ra.global_basis, (ra.global_position + rbb.global_position) * 0.5)
+	j.node_a = j.get_path_to(ra)
+	j.node_b = j.get_path_to(rbb)
+	_heaps.append({"joint": j, "a": a, "b": b})
+
+
 ## A car stopped hard breaks into its front half, back half and (a shell's) roof: each a body of
 ## its own with the shapes and the boards in it, the car's speed and spin, its share of the mass.
 func _break_car(i: int, dv: float, why := "stopped hard") -> void:
 	var rb := body(i)
-	if rb == null:
-		return
+	if rb == null or telescoped.has(i):
+		return  # (a telescoped car is one crushed heap with the other: what breaks it is a later step's)
 	var ci: int = bodies[i].car
 	var car: Dictionary = train.sim.cars[ci]
 	var mid: float = (car.trucks.x + car.trucks.y) * 0.5
@@ -758,15 +967,30 @@ func _break_car(i: int, dv: float, why := "stopped hard") -> void:
 	# The car's own drawn body goes (its sections are drawn now).
 	for c in rb.get_children():
 		c.queue_free()
-	# Couplers to it go to the section at that end.
-	for c: Dictionary in couplers:
-		if int(c.a) == i or int(c.b) == i:
-			if is_instance_valid(c.joint):
-				(c.joint as Node).queue_free()
-	couplers = couplers.filter(func(c: Dictionary) -> bool: return int(c.a) != i and int(c.b) != i)
 	var base := bodies.size()
 	for k in made.size():
+		made[k].set_meta(&"wreck_i", bodies.size())
 		bodies.append({"body": made[k], "car": ci, "kind": car.kind, "part": parts[k][0]})
+	# Couplers to it go to the section at that end (its draft gear stays with its end sill, #1395):
+	# the train behind still pulls and pushes on what's ahead through it. Before, they went with the
+	# car, and the train came loose at the first car that broke.
+	var keep: Array[Dictionary] = []
+	for c: Dictionary in couplers:
+		if int(c.a) != i and int(c.b) != i:
+			keep.append(c)
+			continue
+		if is_instance_valid(c.joint):
+			(c.joint as Node).queue_free()
+		var mine: Vector3 = c.at_a if int(c.a) == i else c.at_b
+		var at: Vector3 = rb.global_transform * mine
+		var sec := base + (0 if mine.z + mid < l * 0.5 else 1)
+		keep.append({"rejoin": true, "a": sec if int(c.a) == i else int(c.a), "b": sec if int(c.b) == i else int(c.b), "at": at})
+	couplers.clear()
+	for c: Dictionary in keep:
+		if c.get("rejoin", false):
+			_join(int(c.a), int(c.b), c.at as Vector3)
+		else:
+			couplers.append(c)
 	for r: Dictionary in riders:
 		if int(r.body) == i and is_instance_valid(r.man):
 			var at := (r.man as Node3D).get_parent()
@@ -784,16 +1008,23 @@ func _break_car(i: int, dv: float, why := "stopped hard") -> void:
 func to_dict() -> Dictionary:
 	var out := []
 	var line := train.track
+	var at := {}
 	for i in bodies.size():
 		var b: Dictionary = bodies[i]
 		var rb := body(i)
 		if rb == null or b.part == "broken":
 			continue
+		at[i] = out.size()
 		var in_line := line.global_transform.affine_inverse() * rb.global_transform
 		var s := _nearest_s(in_line.origin)
 		var local := line.transform_at(s).affine_inverse() * in_line
 		out.append({"car": int(b.car), "part": String(b.part), "key": line.key_of(s), "local": _xf(local)})
-	return {"bodies": out, "derail": train.derail.duplicate()}
+	# The telescoped heaps, by their places in `bodies` here (#1395): laid again into each other.
+	var heaps := []
+	for h: Dictionary in _heaps:
+		if at.has(h.a) and at.has(h.b):
+			heaps.append([at[h.a], at[h.b]])
+	return {"bodies": out, "derail": train.derail.duplicate(), "heaps": heaps}
 
 
 func _nearest_s(p: Vector3) -> float:
@@ -820,7 +1051,10 @@ static func restore(t: Train, d: Dictionary) -> TrainWreck:
 	var host := w._host()
 	var mat := w._physics_mat()
 	var whole := {}
-	for b: Dictionary in d.get("bodies", []):
+	var at_out := {}
+	var saved: Array = d.get("bodies", [])
+	for bi in saved.size():
+		var b: Dictionary = saved[bi]
 		var s := line.s_of(b.key)
 		if is_nan(s):
 			continue
@@ -862,7 +1096,19 @@ static func restore(t: Train, d: Dictionary) -> TrainWreck:
 					view._solid_shape_into(rb, sh)
 		rb.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 		rb.freeze = true
+		rb.set_meta(&"wreck_i", w.bodies.size())
 		w.bodies.append({"body": rb, "car": ci, "kind": car.kind, "part": b.part})
+		at_out[bi] = w.bodies.size() - 1
+	# Telescoped heaps lie in each other again (their contact off, locked).
+	for h: Array in d.get("heaps", []):
+		if at_out.has(int(h[0])) and at_out.has(int(h[1])):
+			var a: int = at_out[int(h[0])]
+			var bb: int = at_out[int(h[1])]
+			w.body(a).add_collision_exception_with(w.body(bb))
+			w.body(bb).add_collision_exception_with(w.body(a))
+			(w.telescoped.get_or_add(a, []) as Array).append(bb)
+			(w.telescoped.get_or_add(bb, []) as Array).append(a)
+			w._lock(a, bb)
 	# Cars not in the wreck (sections only, or not saved): gone from the line.
 	for i in view.solids.size():
 		view.solids[i].queue_free()

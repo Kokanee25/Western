@@ -417,6 +417,40 @@ func test_a_car_stopped_hard_breaks_into_big_sections() -> void:
 	check(shapes >= 10, "every shape went to a section (%d)" % shapes)
 
 
+func test_a_broken_cars_couplers_go_to_its_sections() -> void:
+	# (#1395: they went with the car, and the train came loose at the first car that broke.)
+	var train: Train = await _derail_run(30.0, 400.0, 0.5)
+	var w := train.wreck
+	var express := -1
+	for i in w.bodies.size():
+		if w.bodies[i].kind == &"express" and w.bodies[i].part == "whole":
+			express = i
+	var ahead := -1
+	var behind := -1
+	for c: Dictionary in w.couplers:
+		if int(c.b) == express:
+			ahead = int(c.a)
+		if int(c.a) == express:
+			behind = int(c.b)
+	check(express >= 0 and ahead >= 0 and behind >= 0, "the express car coupled both ways (%d, %d, %d)" % [express, ahead, behind])
+	if ahead < 0 or behind < 0:
+		return
+	var before := w.bodies.size()
+	w._break_car(express, 9.0)
+	await physics_frames(2)
+	var front := before
+	var back := before + 1
+	check_eq([String(w.bodies[front].part), String(w.bodies[back].part)], ["front", "back"], "its sections")
+	var pairs: Array = w.couplers.map(func(c: Dictionary) -> Array: return [int(c.a), int(c.b)])
+	check(pairs.has([ahead, front]), "the car ahead coupled to its front section: %s" % [pairs])
+	check(pairs.has([back, behind]), "the coach behind to its back section: %s" % [pairs])
+	for c: Dictionary in w.couplers:
+		if int(c.a) == back:
+			var pa: Vector3 = w.body(c.a).global_transform * (c.at_a as Vector3)
+			var pb: Vector3 = w.body(c.b).global_transform * (c.at_b as Vector3)
+			check(pa.distance_to(pb) < 0.1, "joined where it was (%.2f m apart)" % pa.distance_to(pb))
+
+
 func test_cars_that_jackknife_come_apart() -> void:
 	var train: Train = await _derail_run(30.0, 400.0, 0.5)
 	var w := train.wreck
