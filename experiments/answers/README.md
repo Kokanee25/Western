@@ -129,3 +129,36 @@ bench's day-1 evening is No Law's night, whose scene holds the bar, and the firs
 
 Held by tests/test_drink.gd, not met on the bench's run: no money, a gun out and the cut-off refused in words; drunk
 answered (a word, regard, news); the deputy's "On duty, Deputy?"; a dropped glass's "There goes a glass."
+
+## Step 4, No Law's murder night (#1284): `results/baseline_night/`, `results/after_night/`
+
+Harlan has no gun that night (Sean, 2026-11-30), so the night's verbs are unarmed. Each run: sat in the south chair,
+`moment no_law_murder`, then `ans_murder in|at|over` (this lab: Cody come in, at Earl's chair, Earl shot) and the verb:
+**sit_still** nothing till the shot; **warn** G as Cody comes in; **grab** E (up out of the chair), to him
+(`ans_close cody 0.85`) and E (a shove); **throw** the stranger's whiskey taken up (`drink take`) and E held at Cody.
+"Reacted" counts the folk only: Cody and the stranger (act men) are quoted from each run's JSON.
+
+Baseline (main at d0ae1c34):
+
+| verb | saw it | answered at once (the words) | regard moved | mentioned later |
+|---|---|---|---|---|
+| sit_still | 7 | the night's own beats (the stranger's warning, Earl's reply, the shot) | 8 (the shot's) | no |
+| warn | 7 | none: G at the table called Earl a cheat ("You're dealing off the bottom!"); Earl's and the stranger's lines are the scene's own | 6 | no |
+| grab | 7 | none: E said "Sit still." (held); the shove from the chair met nothing; the room ducked at Cody's shot | 0 | no |
+| throw | 7 | none: no glass to be had (the bar's held that night); E held did nothing | 0 | no |
+
+After:
+
+| verb | saw it | answered at once (the words) | regard moved | mentioned later |
+|---|---|---|---|---|
+| sit_still | 7 | (the beats) | 7 | yes: to your face, "You were sat at that table when Cody shot Earl. Never moved."; told on, "The new man was sat right there when Cody shot Earl. Never lifted a hand." |
+| warn | 7 | Earl, up out of his chair: "Cody? Now hold on, Cody..."; Cody: "You keep out of this, mister."; the room looks round | 8 | yes: "You hollered to Earl, right here, when Cody come for him. More than the rest of us did."; told on by the liveryman |
+| grab | 7 | Cody, his gun on you: "Get your hands off me! Sit down, or you're next.", "Last time, mister. The next one's yours."; the stranger: "Sit down, friend. There's nothing you can do for him."; the room looks | 8 | yes: "You laid hands on Cody, by the saloon, and him with his iron out. Brave or a fool, I ain't decided." |
+| throw | 7 | Cody: "Throw another and I'll put one in you."; the stranger's word; the room looks | 8 | yes: "The new man let fly at Cody with a glass, right here. Cody near put one in him." |
+
+What changed: the scene's hold breaks only on a shot or a drawn gun; your hands on Cody and a glass at him are its
+own to answer (`SceneHold.answers`), and the beats go on (Earl is shot all the same). Warned before the kick, Earl's
+up out of his chair and Cody draws on him standing. From the south chair Cody's 2.0 m off at the kick (`grab_m`
+2.3: E is up and at him), 3.5 m at the shot (E gets you up; walk to him and E). The stranger's "What'll you take?"
+now sets a whiskey before you (a stand-in for the barkeep bringing it). A man getting up from the held game no
+longer gets the table's "Had enough?". Not built: a chair to throw (no picking up props yet).

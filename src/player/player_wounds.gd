@@ -883,8 +883,13 @@ func _physics_step(delta: float) -> void:
 		var w := player.weapon
 		var given_up := _given_up_in_reach()
 		var companion := CompanionBrain.in_view(player)
+		var taker := _shout_taker()
 		if given_up != null:
 			_arrest(given_up)
+		elif taker != null:
+			# A scene that takes your shout (#1284: No Law's night, Cody come for Earl: "Earl! Behind you!").
+			say("\"%s\"" % String(taker.call(&"shout_words", player)), 2.5)
+			taker.call(&"shouted", player)
 		elif _at_cards():
 			# Sat at the card table (#1279): calling a cheat on the man you face (CardGame.accuse).
 			say("\"You're dealing off the bottom!\"", 2.5)
@@ -1245,6 +1250,14 @@ func _name_of(who: Node) -> String:
 
 
 ## Sat in a chair at a card game's table (#1279: a shout there calls a cheat).
+## A scene with a word for you to shout now (in the group `shout_takers`: `shout_words(player)` not ""), or null.
+func _shout_taker() -> Node:
+	for n in get_tree().get_nodes_in_group(&"shout_takers"):
+		if n.has_method(&"shout_words") and String(n.call(&"shout_words", player)) != "":
+			return n
+	return null
+
+
 func _at_cards() -> bool:
 	if player.seat == null or not player.seat.seated():
 		return false

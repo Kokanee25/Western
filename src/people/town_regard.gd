@@ -128,6 +128,8 @@ func _harlan_fired(pid: StringName) -> int:
 func _on_deed(actor: Node, kind: StringName, target: Node, at: Vector3) -> void:
 	if not actor is Player or not (dials.get("deeds", {}) as Dictionary).has(String(kind)):
 		return
+	if SceneHold.answers_for(kind, target):
+		return  # a scene's own (#1284: you at Cody on No Law's night): it keeps its own kind of it
 	saw_harlan(String(kind), at, actor as Node3D, target)
 
 

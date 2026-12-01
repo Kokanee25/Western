@@ -33,7 +33,32 @@ func _put(at: Vector3, look_at := Vector3.INF) -> void:
 		p.rotation.y = atan2(-to.x, -to.z)
 
 
+## Near `at` (within `most_m`), a spot with none of the door's pieces within 0.6 m and room to stand
+## (Player.clear_spot_near): put on or into a loose board, you shove it and it comes back at you
+## (#1402's CI: a 7.7 kg board, a broken foot and pelvis, out cold). `at` if there's none.
+func _clear_of_pieces(at: Vector3, most_m: float) -> Vector3:
+	var p := _player()
+	var pieces := get_tree().get_nodes_in_group(&"rubble").filter(func(n: Node) -> bool: return n is Node3D and n.is_inside_tree())
+	for r: float in [0.0, 0.3, 0.6, 0.9, 1.25]:
+		if r > most_m:
+			break
+		var n := 1 if r == 0.0 else 12
+		for i in n:
+			var a := TAU * float(i) / float(n)
+			var c := p.clear_spot_near(at + Vector3(cos(a), 0.0, sin(a)) * r, 0.0)
+			var near := pieces.any(func(b: Node3D) -> bool: return Vector2(b.global_position.x - c.x, b.global_position.z - c.z).length() < 0.6)
+			if not near and absf(c.y - at.y) < 0.08:
+				return c
+	return at
+
+
 func _start() -> NoJusticeCabin:
+	# The last run's valley out first (#1402's CI: they were all kept, ten valleys stacked in one physics
+	# space, and `_player()` found run 0's player; on CI's slower machine Joe or Kett was freed mid-run 2).
+	if holder != null and is_instance_valid(holder):
+		holder.queue_free()
+		holder = null
+		await physics_frames(3)
 	holder = Node.new()
 	holder.name = "Main"
 	add_child(holder)
@@ -75,10 +100,21 @@ func test_joe_walks_from_the_door_to_kett_ten_times() -> void:
 		check(m.door_open(), "run %d: the door's in (%s)" % [run, m.result()])
 		await physics_frames(60)  # (the pieces down)
 		# In (he gives up), then aside by the east wall, out of the lane.
-		_put(m._local([2.1, 1.3]), m.kett.global_position)
+		# (Put where the door's pieces leave room to stand, as you'd step in among them: put into a 7.7 kg
+		# board, #1402's CI threw you off it, a broken foot and pelvis, out cold, and Joe sent off in the hours.)
+		var in_at := _clear_of_pieces(m._local([2.1, 1.3]), 1.25)
+		check(m.hideout.in_shack(in_at), "run %d: a clear spot in the shack (%s)" % [run, in_at])
+		_put(in_at, m.kett.global_position)
 		await physics_frames(10)
-		_put(m._local([3.0, 1.0]), m.kett.global_position)
-		var got := await wait_until(func() -> bool: return m.state == &"ask" or m.done, 60 * 45)
+		var aside := _clear_of_pieces(m._local([3.0, 1.0]), 0.9)
+		_put(aside, m.kett.global_position)
+		var got := await wait_until(func() -> bool: return m.state == &"ask" or m.done or not is_instance_valid(m.joe) \
+				or not is_instance_valid(m.kett), 60 * 45)
+		if not is_instance_valid(m.joe) or not is_instance_valid(m.kett):
+			# (#1402's CI, run 2: you put into the door's pieces, out cold, and in the hours Joe sent off his way)
+			check(false, "run %d: %s freed in state %s (%s)" % [run, "Joe" if not is_instance_valid(m.joe) else "Kett",
+					m.state, m.timeline.slice(-14)])
+			return
 		var d := NoJusticeCabin._flat(m.joe.global_position, m.kett.global_position)
 		var hops := m.timeline.filter(func(e: Array) -> bool: return String(e[1]).begins_with("Joe over the"))
 		# (he asks from his place 0.8 m short of Kett, within 0.5 of it: NoJusticeCabin's knife step; in the
@@ -92,6 +128,7 @@ func test_joe_walks_from_the_door_to_kett_ten_times() -> void:
 			got = await wait_until(func() -> bool: return m.stabs > 0 or m.done, 60 * 30)
 			d = NoJusticeCabin._flat(m.joe.global_position, m.kett.global_position)
 			hops = m.timeline.filter(func(e: Array) -> bool: return String(e[1]).begins_with("Joe over the"))
+		check(_player().wounds.last_hurt.is_empty(), "run %d: nothing hurt you (%s)" % [run, _player().wounds.last_hurt.get("words", "")])
 		var ok := got and m.stabs > 0 and d < 0.95 and hops.is_empty() and not m.store_shut()
 		print("  run %d (kicked at %+.2f): %s, asked %.2f m from Kett, at the knife %.2f m (in the storeroom %s), its door shut %s, step-overs %d" % [
 				run, sides[run], m.state, asked_d, d, m.hideout.in_storeroom(m.joe.global_position), m.store_shut(), hops.size()])

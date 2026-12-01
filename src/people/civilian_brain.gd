@@ -378,7 +378,11 @@ func _on_deed(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void
 	if not to_me:
 		if kind == &"shove" and actor is Player and target is HumanBody and senses.sees(actor) \
 				and (actor as Node3D).global_position.distance_to(body.global_position) < ASSAULT_SEEN:
-			_saw_shove(actor as Node3D, target as HumanBody)
+			if SceneHold.answers_for(kind, target):
+				# A scene's own (#1284: you at Cody, No Law's night): its men answer it; he looks.
+				show_look((target as Node3D).global_position, actor as Node3D, 4.0)
+			else:
+				_saw_shove(actor as Node3D, target as HumanBody)
 		elif kind in ASSAULTS and actor is Node3D and senses.sees(actor) \
 				and (actor as Node3D).global_position.distance_to(body.global_position) < ASSAULT_SEEN:
 			# A man kicked in front of him: it's turned ugly.
