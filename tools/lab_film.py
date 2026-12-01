@@ -88,6 +88,7 @@ def main(req: str) -> int:
             if not os.environ.get("DISPLAY"):
                 cmd = ["xvfb-run", "-a", "-s", "-screen 0 1920x1080x24"] + cmd
             r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+            open(os.path.join(ROOT, w[1], "godot.log"), "w").write(r.stdout + r.stderr)
             made = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROOT, w[1], "*.png")))
             text = json.dumps({"shots": made, "ok": r.returncode == 0 and bool(made),
                                "error": "" if r.returncode == 0 else (r.stdout + r.stderr)[-400:]})

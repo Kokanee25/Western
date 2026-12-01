@@ -97,7 +97,7 @@ jobs:
             --exclude=./addons/saltcreek_native/target --exclude='*.mp4' --exclude='*.webm' \
             --exclude='./experiments/*/results' .
           tar -rf build/bundle.tar ./docs/screenshots/golden
-          zstd -T0 -q --rm build/bundle.tar -o build/bundle.tar.zst
+          zstd -1 -T0 -q --rm build/bundle.tar -o build/bundle.tar.zst
           ls -la build/bundle.tar.zst
 
       - name: Pictures' tools

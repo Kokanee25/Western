@@ -47,9 +47,10 @@ else
 fi
 
 # One screen for the whole job: golden_check, @shots and @godot draw on it (bridge.py makes its own).
-Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp >/dev/null 2>&1 &
+Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp >"$OUT/xvfb.txt" 2>&1 &
 export DISPLAY=:99
 sleep 2
+[ -e /tmp/.X11-unix/X99 ] && say "screen :99 up" || say "screen :99 DIDN'T START: $(tail -3 "$OUT/xvfb.txt")"
 
 if [ -f /job/bundle.tar.zst ]; then
 	say "unpacking the game"
@@ -58,6 +59,7 @@ if [ -f /job/bundle.tar.zst ]; then
 	export GODOT=/job/game/_godot/godot
 	chmod +x "$GODOT"
 	echo "## godot"; "$GODOT" --version | tee -a "$OUT/pod.txt"
+	ls -d .godot addons/saltcreek_native/bin/*.so 2>&1 | tee -a "$OUT/pod.txt"
 	say "the request"
 	cd /job/game
 	LAB_FILM_OUT="$OUT" python3 tools/lab_film.py /job/request.txt

@@ -82,7 +82,9 @@ def month_start():
 
 def spend():
     """This month's pod spend (USD) and the balance."""
-    q = "?startTime=" + month_start().strftime("%Y-%m-%dT%H:%M:%SZ") + "&bucketSize=day"
+    fmt = "%Y-%m-%dT%H:%M:%SZ"
+    end = dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1)
+    q = "?startTime=" + month_start().strftime(fmt) + "&endTime=" + end.strftime(fmt) + "&bucketSize=day"
     code, b = api("GET", "/billing/pods" + q)
     total = None
     if code == 200:
