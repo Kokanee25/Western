@@ -866,6 +866,7 @@ func knock_hat_off(velocity := Vector3.ZERO, at := Vector3.INF) -> RigidBody3D:
 		hat.set_meta(&"hole", hat.to_local(at))
 	hat.linear_velocity = velocity
 	hat.angular_velocity = Vector3(velocity.z, 0.0, -velocity.x) * 2.0 + Vector3.UP * 4.0
+	FreeLog.note(hat_body, "human_body.gd:869")
 	hat_body.queue_free()
 	hat_body = null
 	return hat
@@ -1076,6 +1077,7 @@ func _unmerge() -> void:
 	if _merged.is_empty():
 		return
 	for mi: MeshInstance3D in _merged.values():
+		FreeLog.note(mi, "human_body.gd:1079")
 		mi.queue_free()
 	_merged.clear()
 	for mi: MeshInstance3D in skin_meshes.values():
@@ -2141,11 +2143,13 @@ func _rebuild_rig() -> void:
 		parts[sid] = part
 	for c in get_children():
 		if c is Joint3D:
+			FreeLog.note(c, "human_body.gd:2144")
 			c.queue_free()
 	for rb in _spared:
 		if is_instance_valid(rb):
 			_unspare_from(rb, old.values())  # (`_spare_rubble` lets them through the new rig)
 	for sid: StringName in old:
+		FreeLog.note((old[sid] as Node), "human_body.gd:2149")
 		(old[sid] as Node).queue_free()
 	_impacts = null
 	_tone.clear()
@@ -3393,6 +3397,7 @@ func amputate(segment: StringName) -> void:
 		physiology.gangrene_hours = 0.0
 	_stop_skinning_across_joints(segment)
 	if joint:
+		FreeLog.note(joint, "human_body.gd:3396")
 		joint.queue_free()
 	for sid in anatomy.segments_below(segment):
 		var rb := parts.get(sid) as Node3D
@@ -3432,6 +3437,7 @@ func _heal(game_dt: float) -> void:
 				physiology.bleeds[i].rate = 0.0
 		for d: Variant in w.get("marks", []):
 			if is_instance_valid(d):
+				FreeLog.note((d as Node), "human_body.gd:3435")
 				(d as Node).queue_free()
 		w.marks = []
 		w.stain = null
@@ -4849,6 +4855,7 @@ func mop_pool(share: float) -> void:
 	if _pool == null:
 		return
 	if _pool_ml < 1.0:
+		FreeLog.note(_pool, "human_body.gd:4852")
 		_pool.queue_free()
 		_pool = null
 		_pool_ml = 0.0
@@ -5257,8 +5264,10 @@ func go_limp(push := Vector3.ZERO) -> void:
 				w = leg_w
 		rb.linear_velocity = v + push
 		rb.angular_velocity = w
+	FreeLog.note(_rig, "human_body.gd:5260")
 	_rig.queue_free()
 	pivots.clear()
+	FreeLog.note(_blocker, "human_body.gd:5262")
 	_blocker.queue_free()
 	if _restoring:
 		return  # (a save's man laid as he lay: nobody falls, nobody sees one fall)
@@ -6376,6 +6385,7 @@ func sever_limb(segment: StringName, push := Vector3.ZERO) -> void:
 	physiology.sever(segment)
 	_stop_skinning_across_joints(segment)
 	if joint:
+		FreeLog.note(joint, "human_body.gd:6379")
 		joint.queue_free()
 	for sid in anatomy.segments_below(segment):
 		var rb := parts.get(sid) as RigidBody3D
@@ -6766,6 +6776,7 @@ func set_xray(on: bool) -> void:
 		var vis: Node3D = visuals[sid]
 		var old := vis.get_node_or_null(^"XRay")
 		if old:
+			FreeLog.note(old, "human_body.gd:6769")
 			old.free()
 		for mi in vis.find_children("*", "MeshInstance3D", true, false):
 			(mi as MeshInstance3D).transparency = 0.88 if on else 0.0
@@ -7063,6 +7074,7 @@ func _load(d: Dictionary) -> void:
 			dropped_gun.global_transform = d.gun_at  # (where it fell, not under his hand as he's made)
 			dropped_gun.sleeping = true
 		elif dropped_gun != null:
+			FreeLog.note(dropped_gun, "human_body.gd:7066")
 			dropped_gun.queue_free()  # (picked up or lost since)
 			dropped_gun = null
 	if d.limp:
@@ -7102,6 +7114,7 @@ func _load(d: Dictionary) -> void:
 		_stop_skinning_across_joints(seg)
 		var joint := get_node_or_null(NodePath("Joint_%s" % seg))
 		if joint:
+			FreeLog.note(joint, "human_body.gd:7105")
 			joint.queue_free()
 		var r := float(anatomy.segments[seg].radius) * 1.2
 		if w.kind == &"amputated":

@@ -29,6 +29,7 @@ static func native_label() -> String:
 		return "native plugin: not loaded"
 	var bench: Object = ClassDB.instantiate(&"NativeBench")
 	var label := "native plugin: %s, %d threads" % [bench.version(), bench.threads()]
+	FreeLog.note(bench, "debug_overlay.gd:32")
 	bench.free()
 	return label
 

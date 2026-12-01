@@ -57,6 +57,7 @@ static func leave(man: HumanBody) -> void:
 	var n := _node
 	_node = null
 	man.remove_child(n)
+	FreeLog.note(n, "people_tick.gd:60")
 	n.queue_free()
 
 

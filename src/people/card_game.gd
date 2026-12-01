@@ -506,6 +506,7 @@ func _hold_seats() -> void:
 func _let_seats_go() -> void:
 	if seat_hold != null and is_instance_valid(seat_hold):
 		seat_hold.release()
+		FreeLog.note(seat_hold, "card_game.gd:509")
 		seat_hold.queue_free()
 	seat_hold = null
 

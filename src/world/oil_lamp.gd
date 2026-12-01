@@ -305,6 +305,7 @@ func smash(direction := Vector3.DOWN) -> void:
 	if not hit.is_empty():
 		at = hit.position
 	if hitbox:
+		FreeLog.note(hitbox, "oil_lamp.gd:308")
 		hitbox.queue_free()
 	var fire := FireSystem.find(get_tree())
 	if fire and FireSystem.in_play:  # (fire out of the game for now: FireSystem.in_play)

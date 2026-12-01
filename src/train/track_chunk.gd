@@ -270,6 +270,7 @@ func lie_loose(m: StructureMember) -> void:
 		var rb := rubble.back() as RigidBody3D
 		if m.kind == &"tie":
 			rubble.erase(rb)
+			FreeLog.note(rb, "track_chunk.gd:273")
 			rb.queue_free()
 		else:
 			rb.global_position += global_basis * (m.basis.x * signf(x) * 1.6 + Vector3.DOWN * 0.2)

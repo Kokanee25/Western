@@ -37,6 +37,7 @@ static func apply(camera: Camera3D, on: bool, texels: float, cell_m: float, band
 	if on and RenderingServer.get_current_rendering_method() != "gl_compatibility":
 		var old := camera.get_node_or_null(^"DepthMosaic")
 		if old != null:
+			FreeLog.note(old, "probe_mosaic.gd:40")
 			old.queue_free()
 		attach(camera, texels, cell_m, bands)
 		var want := msaa_wanted()
@@ -46,6 +47,7 @@ static func apply(camera: Camera3D, on: bool, texels: float, cell_m: float, band
 	else:
 		var m := camera.get_node_or_null(^"ProbeMosaic")
 		if m != null:
+			FreeLog.note(m, "probe_mosaic.gd:49")
 			m.queue_free()
 		if vp != null and vp.has_meta(&"msaa_before_probe"):
 			vp.msaa_3d = vp.get_meta(&"msaa_before_probe")

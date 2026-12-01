@@ -644,7 +644,9 @@ func haul_out() -> void:
 	if old:
 		for rb in old.rubble:
 			if is_instance_valid(rb):
+				FreeLog.note(rb, "coach_fight.gd:647")
 				rb.queue_free()
+		FreeLog.note(old, "coach_fight.gd:648")
 		old.queue_free()
 	var p := player()
 	var from := p.global_position if p else hatch_top
@@ -675,6 +677,7 @@ func _place_box(at: Vector3, face: Vector3) -> void:
 
 func shoulder() -> void:
 	if box and is_instance_valid(box):
+		FreeLog.note(box, "coach_fight.gd:678")
 		box.queue_free()
 	box = null
 	box_state = &"carried"

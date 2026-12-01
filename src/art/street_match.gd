@@ -27,6 +27,7 @@ const EYE_HEIGHT := 1.6
 static func stage(street: Node3D) -> void:
 	var spawner := street.find_child("OutlawSpawn", true, false)
 	if spawner and spawner.get(&"outlaw"):
+		FreeLog.note((spawner.get(&"outlaw") as Node), "street_match.gd:30")
 		(spawner.get(&"outlaw") as Node).queue_free()
 	var town := street.find_child("TownLife", true, false)
 	if town:

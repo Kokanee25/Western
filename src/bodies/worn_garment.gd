@@ -470,6 +470,7 @@ func cover_skin(on: bool) -> bool:
 		skin_mi.mesh = _skin_cut
 		return true
 	if _under_mi != null and is_instance_valid(_under_mi):
+		FreeLog.note(_under_mi, "worn_garment.gd:473")
 		_under_mi.queue_free()
 	_under_mi = null
 	_shown_bytes = PackedByteArray()

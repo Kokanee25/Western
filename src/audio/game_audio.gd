@@ -199,6 +199,7 @@ static func play(host: Node, id: StringName, at: Vector3, o := {}) -> AudioStrea
 	p.volume_db = float(o.get("volume_db", 0.0))
 	p.max_db = float(o.get("max_db", 3.0))
 	if ears and not _room_for(holder, p, at, ears.global_position, int(o.get("limit", 0))):
+		FreeLog.note(p, "game_audio.gd:202")
 		p.free()
 		return null
 	p.panning_strength = float(o.get("panning", 1.0))
@@ -281,6 +282,7 @@ static func _make_room(crowd: Array, cap: int, mine: float, ears: Vector3) -> bo
 	if quietest == null or mine <= low:
 		return false
 	quietest.stop()
+	FreeLog.note(quietest, "game_audio.gd:284")
 	quietest.queue_free()
 	return true
 

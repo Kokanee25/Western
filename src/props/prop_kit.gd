@@ -1003,6 +1003,7 @@ static func model_part(model: String, part: String) -> Mesh:
 			for surface in mi.mesh.get_surface_count():
 				st.append_from(mi.mesh, surface, xf)
 			found = true
+		FreeLog.note(scene, "prop_kit.gd:1006")
 		scene.free()
 		if found:
 			mesh = st.commit()

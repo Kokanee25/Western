@@ -567,6 +567,7 @@ func _shards_from(host: Node, rng: RandomNumberGenerator, at: Vector3, dir: Vect
 		if _in_world(Transform3D(b, p), dims):
 			p = centre + out * r * 0.3 + Vector3.UP * (p.y - centre.y) * 0.3
 			if _in_world(Transform3D(b, p), dims):
+				FreeLog.note(shard, "glass_prop.gd:570")
 				shard.free()
 				continue
 		host.add_child(shard)
@@ -585,6 +586,7 @@ func _shards_from(host: Node, rng: RandomNumberGenerator, at: Vector3, dir: Vect
 	while _shards.size() > MAX_SHARDS:
 		var old: Variant = _shards.pop_front()
 		if is_instance_valid(old):
+			FreeLog.note((old as Node), "glass_prop.gd:588")
 			(old as Node).queue_free()
 
 

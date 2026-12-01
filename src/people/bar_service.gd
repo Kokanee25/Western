@@ -349,6 +349,7 @@ func _collect(delta: float) -> void:
 
 func _take_away(g: GlassProp) -> void:
 	if is_instance_valid(g) and not g.held and not g.broken:
+		FreeLog.note(g, "bar_service.gd:352")
 		g.queue_free()
 
 

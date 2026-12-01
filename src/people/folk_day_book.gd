@@ -660,12 +660,14 @@ func to_undertaker(id: StringName) -> void:
 	var lay: Dictionary = vf.laid.get(id, {})
 	vf.laid.erase(id)
 	if lay.get("sheet") != null and is_instance_valid(lay.sheet):
+		FreeLog.note((lay.sheet as Node), "folk_day_book.gd:663")
 		(lay.sheet as Node).queue_free()
 	var man := vf.roster.folk_man(id)
 	vf.people.erase(id)
 	vf.state[id] = &"buried"
 	if man != null:
-		FolkRoster.free_note(man, "daybook.to_undertaker")
+		FreeLog.note(man, "daybook.to_undertaker")
+		FreeLog.note(man, "folk_day_book.gd:669")
 		man.queue_free()
 	if id == &"earl":
 		_story("nolaw.earl", "undertaker")

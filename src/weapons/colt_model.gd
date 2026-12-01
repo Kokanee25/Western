@@ -101,6 +101,7 @@ func _join_static() -> void:
 	_gun.add_child(joined)
 	for mi: MeshInstance3D in _gun.find_children("*", "MeshInstance3D", true, false):
 		if mi.has_meta(&"joined"):
+			FreeLog.note(mi, "colt_model.gd:104")
 			mi.queue_free()
 
 

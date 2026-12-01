@@ -33,6 +33,7 @@ static func spawn(parent: Node, at: Vector3, direction: Vector3, amount := 1.0, 
 			alive.append(c)
 	_clouds = alive
 	while _clouds.size() >= tuning.max_clouds:
+		FreeLog.note(_clouds.pop_front(), "gun_smoke.gd:36")
 		_clouds.pop_front().queue_free()
 	# Only the newest clouds keep a fog volume.
 	var with_fog := 0
@@ -41,6 +42,7 @@ static func spawn(parent: Node, at: Vector3, direction: Vector3, amount := 1.0, 
 		if c._fog:
 			with_fog += 1
 			if with_fog >= tuning.max_fog_volumes:
+				FreeLog.note(c._fog, "gun_smoke.gd:44")
 				c._fog.queue_free()
 				c._fog = null
 	var s := GunSmoke.new()

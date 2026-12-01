@@ -137,6 +137,7 @@ func start(what: Dictionary) -> void:
 		rb.set_meta(&"wreck_i", bodies.size())
 		bodies.append({"body": rb, "car": i, "kind": car.kind, "part": "whole"})
 		solid.collision_layer = 0
+		FreeLog.note(solid, "train_wreck.gd:140")
 		solid.queue_free()
 	view.solids.clear()
 	# Off a bridge (the deck gone from under it) a car hangs from its coupler: link and pin takes a
@@ -359,6 +360,7 @@ func _couplers() -> void:
 				why = "pulled in the air"
 				events.append({"t": time, "what": "coupler pulled", "kn": snappedf(pull / 1000.0, 1.0), "between": [bodies[c.a].car, bodies[c.b].car]})
 				if is_instance_valid(c.joint):
+					FreeLog.note((c.joint as Node), "train_wreck.gd:362")
 					(c.joint as Node).queue_free()
 				couplers.remove_at(k)
 				events.append({"t": time, "what": "coupler torn", "why": why, "between": [bodies[c.a].car, bodies[c.b].car]})
@@ -376,6 +378,7 @@ func _couplers() -> void:
 				why = "strained"
 		if gone:
 			if is_instance_valid(c.joint):
+				FreeLog.note((c.joint as Node), "train_wreck.gd:379")
 				(c.joint as Node).queue_free()
 			couplers.remove_at(k)
 			events.append({"t": time, "what": "coupler torn", "why": why, "between": [bodies[c.a].car, bodies[c.b].car]})
@@ -837,6 +840,7 @@ func _telescoping(sc: Dictionary) -> void:
 		var c: Dictionary = couplers[k]
 		if (int(c.a) == a and int(c.b) == b) or (int(c.a) == b and int(c.b) == a):
 			if is_instance_valid(c.joint):
+				FreeLog.note((c.joint as Node), "train_wreck.gd:840")
 				(c.joint as Node).queue_free()
 			couplers.remove_at(k)
 			events.append({"t": time, "what": "coupler torn", "why": "telescoped", "between": [bodies[c.a].car, bodies[c.b].car]})
@@ -966,6 +970,7 @@ func _break_car(i: int, dv: float, why := "stopped hard") -> void:
 			c.reparent(made[k], true)
 	# The car's own drawn body goes (its sections are drawn now).
 	for c in rb.get_children():
+		FreeLog.note(c, "train_wreck.gd:969")
 		c.queue_free()
 	var base := bodies.size()
 	for k in made.size():
@@ -980,6 +985,7 @@ func _break_car(i: int, dv: float, why := "stopped hard") -> void:
 			keep.append(c)
 			continue
 		if is_instance_valid(c.joint):
+			FreeLog.note((c.joint as Node), "train_wreck.gd:983")
 			(c.joint as Node).queue_free()
 		var mine: Vector3 = c.at_a if int(c.a) == i else c.at_b
 		var at: Vector3 = rb.global_transform * mine
@@ -999,6 +1005,7 @@ func _break_car(i: int, dv: float, why := "stopped hard") -> void:
 					r.body = base + k
 	bodies[i].part = "broken"
 	rb.remove_from_group(&"rubble")
+	FreeLog.note(rb, "train_wreck.gd:1002")
 	rb.queue_free()
 	events.append({"t": time, "what": "car broken", "car": ci, "dv": dv, "why": why})
 
@@ -1111,11 +1118,14 @@ static func restore(t: Train, d: Dictionary) -> TrainWreck:
 			w._lock(a, bb)
 	# Cars not in the wreck (sections only, or not saved): gone from the line.
 	for i in view.solids.size():
+		FreeLog.note(view.solids[i], "train_wreck.gd:1114")
 		view.solids[i].queue_free()
 		if not whole.has(i):
+			FreeLog.note(view.bodies[i], "train_wreck.gd:1116")
 			view.bodies[i].queue_free()
 	for i in view.trucks.size():
 		if not whole.has(i / 2):
+			FreeLog.note(view.trucks[i], "train_wreck.gd:1119")
 			view.trucks[i].queue_free()
 	view.solids.clear()
 	t.derail = d.get("derail", {"numeric": false})

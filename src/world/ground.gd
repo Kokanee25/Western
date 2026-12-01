@@ -73,6 +73,7 @@ func _ready() -> void:
 	for c in get_children():
 		if c is CollisionShape3D:
 			remove_child(c)
+			FreeLog.note(c, "ground.gd:76")
 			c.free()
 	_rebuild_flat()
 
@@ -82,6 +83,7 @@ func _ready_valley() -> void:
 	for c in get_children():
 		if c is CollisionShape3D:
 			remove_child(c)
+			FreeLog.note(c, "ground.gd:85")
 			c.free()
 	if valley_tuning == null:
 		valley_tuning = load("res://config/valley_terrain.tres")
@@ -221,6 +223,7 @@ func _rebuild_flat() -> void:
 	for c in get_children():
 		if c is CollisionShape3D:
 			remove_child(c)
+			FreeLog.note(c, "ground.gd:224")
 			c.free()
 	var area := _rise_area()
 	var hills := _hill_area()
@@ -968,6 +971,7 @@ func to_dict() -> Dictionary:
 ## The ground back as `to_dict` had it (over the authored ground: every dug tile not in it goes).
 func from_dict(d: Dictionary) -> void:
 	for key: Vector2i in tiles:
+		FreeLog.note((tiles[key] as GroundTile), "ground.gd:971")
 		(tiles[key] as GroundTile).free()
 	tiles.clear()
 	var n2 := (tuning.tile_cells + 1) * (tuning.tile_cells + 1)

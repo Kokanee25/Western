@@ -306,6 +306,7 @@ func _load_pending() -> void:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 		black.color.a = 1.0 - clampf(t / 0.6, 0.0, 1.0)
+	FreeLog.note(cover, "valley_world.gd:309")
 	cover.queue_free()
 
 
@@ -342,6 +343,7 @@ func _unarmed() -> void:
 ## coming up the grade, you at the high spot. Made again by the coach heist lab's `ch_cut`.
 func start_coach_cut(lead := -1.0, back := 40.0, fight_seed := 815) -> CoachCut:
 	if coach_cut and is_instance_valid(coach_cut):
+		FreeLog.note(coach_cut, "valley_world.gd:345")
 		coach_cut.queue_free()
 	coach_cut = CoachCut.new()
 	coach_cut.layout = layout
@@ -413,6 +415,7 @@ func _make_buildings() -> void:
 			if not sp.has("lot") or not sp.has("levels"):
 				# #1003: a spec left out of the export read as {} and the build crashed on start.
 				push_error("ValleyWorld: %s's spec %s didn't load; the lot is left empty" % [l.id, l.spec])
+				FreeLog.note(b, "valley_world.gd:416")
 				b.free()
 				continue
 			b.set(&"spec_path", String(l.spec))
@@ -445,6 +448,7 @@ func _make_church() -> void:
 	var sp: Dictionary = b.load_spec(path)
 	if not sp.has("lot") or not sp.has("levels"):
 		push_error("ValleyWorld: the church's spec %s didn't load" % path)
+		FreeLog.note(b, "valley_world.gd:448")
 		b.free()
 		return
 	b.set(&"spec_path", path)

@@ -90,6 +90,7 @@ func rebuild() -> void:
 		WorkerThreadPool.wait_for_task_completion(_fill_task)  # (it reads the line)
 		_fill_task = -1
 	if line and is_instance_valid(line):
+		FreeLog.note(line, "valley_railway.gd:93")
 		line.free()
 	engineer = null
 	engineer_body = null
@@ -347,6 +348,7 @@ func _on_leg(elapsed: float, k: int) -> Dictionary:
 
 func _put_engineer_in_cab() -> void:
 	if engineer_body and is_instance_valid(engineer_body):
+		FreeLog.note(engineer_body, "valley_railway.gd:350")
 		engineer_body.queue_free()
 	engineer_body = null
 	if train.view.solids.is_empty():

@@ -108,6 +108,7 @@ func leave(prop: KitProp) -> void:
 		# The last of the cell's: nothing left to draw there.
 		for mi: Variant in (_cells.get(cell, {}) as Dictionary).values():
 			if is_instance_valid(mi):
+				FreeLog.note((mi as Node), "prop_batch.gd:111")
 				(mi as Node).queue_free()
 		_cells.erase(cell)
 		_ranges.erase(cell)
@@ -199,6 +200,7 @@ func _build(cell: Vector3i) -> void:
 	var old: Dictionary = _cells.get(cell, {})
 	for key: String in old:
 		if not tools.has(key) and is_instance_valid(old[key]):
+			FreeLog.note((old[key] as Node), "prop_batch.gd:202")
 			(old[key] as Node).queue_free()
 	var now := {}
 	for key: String in tools:

@@ -13,14 +13,14 @@ var _seen: Array[String] = []
 
 
 func _ready() -> void:
-	FolkRoster.free_ids = {&"joe": true}
+	FreeLog.ids = {&"joe": true}
 	Events.hours_passed.connect(_on_hours)
 	Events.person_left.connect(_on_left)
 	Events.deed.connect(_on_deed)
 
 
 func after_all() -> void:
-	FolkRoster.free_ids = {}
+	FreeLog.ids = {}
 	Events.hours_passed.disconnect(_on_hours)
 	Events.person_left.disconnect(_on_left)
 	Events.deed.disconnect(_on_deed)

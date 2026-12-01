@@ -139,6 +139,7 @@ static func _sign(b: FalseFrontBuilding, bt: float, framed: bool, painted := fal
 			if c is MeshInstance3D:
 				(c as MeshInstance3D).visible = false
 			if c.name == "SignBoard" or c.name == "SignText":  # the factory's board, or the plain label
+				FreeLog.note(c, "facade_art.gd:142")
 				c.free()
 	var id: StringName = DRAWN_SIGNS.get(b.sign_text.to_upper(), &"")
 	var tex := _drawn(id)

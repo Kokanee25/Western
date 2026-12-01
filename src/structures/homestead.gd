@@ -81,6 +81,7 @@ func _building(bd: Dictionary) -> void:
 	var sp: Dictionary = b.load_spec(String(bd.spec))
 	if not sp.has("lot"):
 		push_error("Homestead: %s's spec %s didn't load" % [bd.id, bd.spec])
+		FreeLog.note(b, "homestead.gd:84")
 		b.free()
 		return
 	b.set(&"spec_path", String(bd.spec))

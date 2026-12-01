@@ -99,6 +99,7 @@ static func _brighten_lamps(s: FalseFrontBuilding) -> void:
 static func _fresh(s: FalseFrontBuilding, name: String) -> Node3D:
 	var old := s.get_node_or_null(NodePath(name))
 	if old:
+		FreeLog.note(old, "saloon_dressing.gd:102")
 		old.free()
 	var n := Node3D.new()
 	n.name = name
@@ -298,6 +299,7 @@ static func mirror_material() -> ShaderMaterial:
 static func _reflections(s: FalseFrontBuilding, f: float) -> void:
 	var old := s.get_node_or_null(^"RoomReflections")
 	if old:
+		FreeLog.note(old, "saloon_dressing.gd:301")
 		old.free()
 	var probe := RoomReflections.new()
 	probe.name = "RoomReflections"
@@ -365,6 +367,7 @@ static func _add_bottle(tools: Dictionary, variant: int, xf: Transform3D) -> voi
 			st.begin(Mesh.PRIMITIVE_TRIANGLES)
 			tools[key] = [st, mat]
 		(tools[key][0] as SurfaceTool).append_from(mi.mesh, 0, xf * mi.transform)
+	FreeLog.note(model, "saloon_dressing.gd:368")
 	model.free()
 
 

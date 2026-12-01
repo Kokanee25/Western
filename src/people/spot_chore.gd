@@ -228,9 +228,11 @@ func leave() -> void:
 	wanted = false
 	stop()
 	if _tool and is_instance_valid(_tool):
+		FreeLog.note(_tool, "spot_chore.gd:231")
 		_tool.queue_free()
 	for s in _sacks:
 		if is_instance_valid(s):
+			FreeLog.note(s, "spot_chore.gd:234")
 			s.queue_free()
 	_sacks.clear()
 

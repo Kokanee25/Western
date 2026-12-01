@@ -1146,6 +1146,7 @@ func _end_bit(cut: bool) -> void:
 		var p: Variant = bit.get("player")
 		if p != null and is_instance_valid(p):
 			(p as AudioStreamPlayer3D).stop()
+			FreeLog.note((p as AudioStreamPlayer3D), "civilian_brain.gd:1149")
 			(p as AudioStreamPlayer3D).queue_free()
 		var sp := body.get_node_or_null(^"FaceSpeech") as FaceSpeech
 		if sp != null and sp.speaking() and bit.what == &"laugh":

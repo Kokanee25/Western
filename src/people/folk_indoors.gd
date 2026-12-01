@@ -372,6 +372,7 @@ func lay_out(id: StringName, place: StringName, to := Vector3.INF) -> Node3D:
 		move_body(man, to)
 	var old: Dictionary = vf.laid.get(id, {})
 	if old.get("sheet") != null and is_instance_valid(old.sheet):
+		FreeLog.note((old.sheet as Node), "folk_indoors.gd:375")
 		(old.sheet as Node).queue_free()
 	var sheet := MeshInstance3D.new()
 	sheet.name = "Sheet_%s" % id

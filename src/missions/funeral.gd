@@ -695,5 +695,6 @@ func reset() -> void:
 			folk.funeral = null
 	for n: Node in _made:
 		if is_instance_valid(n):
+			FreeLog.note(n, "funeral.gd:698")
 			n.queue_free()
 	queue_free()

@@ -314,6 +314,7 @@ func give_away() -> bool:
 	_release()
 	last = &"given"
 	let_go.emit(v, false)
+	FreeLog.note(v, "player_drink.gd:317")
 	v.queue_free()  # it's off you and down him before you've let go of it
 	f.drunk.answer(&"drink")
 	return true

@@ -42,6 +42,7 @@ func setup(on_track: TrackLine, train_sim: TrainSim) -> void:
 	track = on_track
 	sim = train_sim
 	for c in get_children():
+		FreeLog.note(c, "train_view.gd:45")
 		c.free()
 	bodies.clear()
 	solids.clear()

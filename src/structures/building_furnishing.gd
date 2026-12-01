@@ -130,6 +130,7 @@ func _snap_member(m: StructureMember) -> Array[StructureMember]:
 	var c := m.transform.origin
 	bu.members.erase(m.member_id)
 	bu._order.erase(m)
+	FreeLog.note(m, "building_furnishing.gd:133")
 	m.free()
 	bu.band = b0
 	for e in 2:
@@ -152,6 +153,7 @@ func _snap_member(m: StructureMember) -> Array[StructureMember]:
 func _dust() -> void:
 	var old := bu.get_node_or_null(^"FloorDust")
 	if old:
+		FreeLog.note(old, "building_furnishing.gd:155")
 		old.free()
 	var d: Dictionary = bu.spec.get("dust", {})
 	if d.is_empty():

@@ -65,6 +65,7 @@ func _build_furniture() -> void:
 
 	var props := get_node_or_null(^"Props")
 	if props:
+		FreeLog.note(props, "saloon_building.gd:68")
 		props.free()
 	props = Node3D.new()
 	props.name = "Props"

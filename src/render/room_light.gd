@@ -207,11 +207,14 @@ func _stop() -> void:
 		if not is_instance_valid(r.building):
 			continue
 		for s in r.spots:
+			FreeLog.note(s, "room_light.gd:210")
 			s.queue_free()
 		for o: Dictionary in r.openings:
 			if is_instance_valid(o.spot):
+				FreeLog.note((o.spot as Node), "room_light.gd:213")
 				(o.spot as Node).queue_free()
 			if is_instance_valid(o.get("sun")):
+				FreeLog.note((o.sun as Node), "room_light.gd:215")
 				(o.sun as Node).queue_free()
 		if is_instance_valid(r.probe):
 			r.probe.remove_meta(&"room_light_scale")
@@ -463,6 +466,7 @@ func _merge(r: Room) -> void:
 	clusters = clusters.filter(func(c: Dictionary) -> bool: return c.weight >= tn.min_bounce_energy)
 	clusters.resize(mini(clusters.size(), tn.max_bounces_per_room))
 	while r.spots.size() > clusters.size():
+		FreeLog.note(r.spots.pop_back(), "room_light.gd:466")
 		r.spots.pop_back().queue_free()
 	while r.spots.size() < clusters.size():
 		var s := SpotLight3D.new()
@@ -855,6 +859,7 @@ func _begin_probe(r: Room, wall: StringName, rect: Rect2) -> void:
 		if o.kind == &"hole" and o.wall == wall and (o.rect as Rect2).grow(0.1).intersects(rect):
 			rect = rect.merge(o.rect)
 			if is_instance_valid(o.spot):
+				FreeLog.note((o.spot as Node), "room_light.gd:858")
 				(o.spot as Node).queue_free()
 			r.openings.erase(o)
 	var tn := tune()
@@ -917,6 +922,7 @@ func _end_probe(r: Room, p: Dictionary) -> void:
 			box = box.merge(h.rect)
 			area += float(h.get("area", 0.0))
 			if is_instance_valid(h.spot):
+				FreeLog.note((h.spot as Node), "room_light.gd:920")
 				(h.spot as Node).queue_free()
 			r.openings.erase(h)
 	var o := _add_opening(r, p.wall, box, &"hole")

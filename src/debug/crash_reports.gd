@@ -353,6 +353,7 @@ static func _crash(how: String) -> void:
 	if how == "script":
 		# What a release build makes of a call on a freed object (the train's, #624): no check.
 		var n := Node.new()
+		FreeLog.note(n, "crash_reports.gd:356")
 		n.free()
 		n.call(&"get_tree")
 		return

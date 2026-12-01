@@ -447,6 +447,7 @@ static func _load(anatomy: Anatomy, model: StringName) -> Dictionary:
 		out[shape] = BodyMesh.split_pieces(verts, normals, uvs, sb, sw, tris, centres, piece_of, blends, bones, weights)
 		if shape == "head":
 			_hat_fits[model] = hat_fit(verts)
+	FreeLog.note(root, "people_bodies.gd:450")
 	root.free()
 	out["_skeleton"] = own
 	_cache[key] = out

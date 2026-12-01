@@ -304,6 +304,7 @@ func drop(item: Dictionary) -> void:
 		# A prop: its pieces (and its light) into the falling body, the static one gone.
 		for c in node.get_children():
 			c.reparent(rb, true)
+		FreeLog.note(node, "fittings.gd:307")
 		node.queue_free()
 	else:
 		node.reparent(rb, true)

@@ -136,6 +136,7 @@ func build() -> void:
 	# What the last build made that isn't a member (Structure.rebuild frees only those).
 	for c in get_children():
 		if c == _furnish or String(c.name).begins_with("Ramp_") or c.name in [&"InteriorAmbient", &"RoomHaze", &"CellarHaze", &"PastStains"]:
+			FreeLog.note(c, "spec_building.gd:139")
 			c.free()
 	_furnish = Node3D.new()
 	_furnish.name = "Furnishings"
@@ -2410,6 +2411,7 @@ func _physics_process(delta: float) -> void:
 			if is_instance_valid(m) and not (m as StructureMember).broken and not (m as StructureMember).consumed:
 				standing = true
 		if not standing:
+			FreeLog.note(ramp, "spec_building.gd:2413")
 			ramp.queue_free()
 			ramps.remove_at(i)
 
@@ -3751,6 +3753,7 @@ func break_member(m: StructureMember, push := Vector3.ZERO) -> Array[StringName]
 	var pieces: Array = []
 	for c in m.get_children():
 		if c is MeshInstance3D or c is CollisionShape3D:
+			FreeLog.note(c, "spec_building.gd:3754")
 			c.queue_free()
 	for i in n:
 		var pw := w / n

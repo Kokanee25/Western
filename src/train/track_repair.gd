@@ -109,6 +109,7 @@ func _physics_process(delta: float) -> void:
 				for m in men:
 					# The dead and the down stay where they lie (#562: they were freed with the crew).
 					if is_instance_valid(m) and not m.limp:
+						FreeLog.note(m, "track_repair.gd:112")
 						m.queue_free()
 				men.clear()
 				state = IDLE

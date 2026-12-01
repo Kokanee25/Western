@@ -197,6 +197,7 @@ func _to_rest(now: PackedVector3Array) -> void:
 	baked.material_override = soft.material_override
 	baked.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(baked)
+	FreeLog.note(soft, "garment_cloth.gd:200")
 	soft.queue_free()  # out of the physics: its shape is the baked mesh now
 	soft = null
 	resting = true

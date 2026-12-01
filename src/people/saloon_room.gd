@@ -674,6 +674,7 @@ func _clear_glass() -> void:
 	if glass != null and is_instance_valid(glass) and (not open() or _glass_day != folk.town_day()):
 		# (A real glass in your hand, or broken, is yours or the floor's now: only forgotten.)
 		if not (glass is GlassProp and ((glass as GlassProp).held or (glass as GlassProp).broken)):
+			FreeLog.note(glass, "saloon_room.gd:677")
 			glass.queue_free()
 		glass = null
 

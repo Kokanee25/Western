@@ -46,6 +46,7 @@ static func build(id: StringName, variant := 0) -> Node3D:
 		&"framed_painting": _painting(root, variant)
 		&"wall_sconce": _sconce(root)
 		_:
+			FreeLog.note(root, "prop_models.gd:49")
 			root.free()
 			return null
 	return root

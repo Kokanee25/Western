@@ -97,6 +97,7 @@ static func _voxel_meshes(path: String) -> Dictionary:
 			out[name.substr(1, 2).to_int()] = mi.mesh
 		else:
 			out[out.size()] = mi.mesh
+	FreeLog.note(inst, "voxel_trial.gd:100")
 	inst.free()
 	return out
 

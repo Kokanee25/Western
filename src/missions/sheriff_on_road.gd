@@ -483,6 +483,7 @@ func _take_him_in() -> void:
 	_forward_clock(trip_s)
 	if is_instance_valid(sheriff):
 		_wounds_seen = sheriff.wounds.duplicate(true)
+		FreeLog.note(sheriff, "sheriff_on_road.gd:486")
 		sheriff.queue_free()
 	sheriff = null
 	var p := player()
@@ -769,6 +770,7 @@ func _record() -> void:
 func _end(final_care: String) -> void:
 	_end_t = t
 	if final_care == LEFT and is_instance_valid(sheriff):
+		FreeLog.note(sheriff, "sheriff_on_road.gd:772")
 		sheriff.queue_free()  # carried off by the freighter
 		sheriff = null
 	if final_care == LEFT:
@@ -841,6 +843,7 @@ func reset() -> void:
 		valley.folk.knocked.disconnect(_on_knocked)
 	for n in [sheriff, doctor, horse]:
 		if is_instance_valid(n):
+			FreeLog.note((n as Node), "sheriff_on_road.gd:844")
 			(n as Node).queue_free()
 	var p := player()
 	if p:
