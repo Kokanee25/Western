@@ -41,6 +41,17 @@ done; over before he came in, `played` false: nothing written, and ValleyFolk tr
 `nolaw.seen_from` (table, yard, heard, away), `nolaw.witnessed`, `nolaw.earl`. Cody (#796: not the red shirt;
 the role `cody`, the blacksmith's model) shouts his accusation as he's taken in off the street; the stranger's
 warning `warn_after_s` after it.
+**Your answers that night** (#1284; Harlan unarmed; data `answers`; `did`): the hold breaks only on your shot or a
+drawn gun (`breaks`); your hands on Cody and a glass at him are the scene's own (`answers`: `SceneHold.answers_for`
+keeps TownRegard, TownNews' rough handling and a townsman's shove word off them). G (group `shout_takers`:
+`shout_words`/`shouted`, PlayerWounds) once Cody's in: "Earl! Behind you!", Earl up out of his chair before the kick
+(then cast; Cody draws on him standing), Cody's word at you. E sat (`PlayerSeat.hold`'s breaker, `seat_breaker`): up
+out of the chair (the stranger's word), at Cody with a shove if he's within `grab_m` (`grab_target`; from the south
+chair he's 3.5 m off: walk up and E). A shove, a kick or a glass (`throw`, `throw_at`) at Cody: `_cody_answers`, he
+turns on you (gun up if out, his line, `answer_s` once on his feet; down past `rise_wait_s`: cody_down), then
+`stand_down` and back to his beat. Each: `_answered` (TownRegard `warned_earl` / `grabbed_cody` / `threw_at_cody`
+for the men within `room_m`, TownNews.night), facts `nolaw.warned_earl`, `nolaw.went_for_cody`; sat still through
+it all, `sat_still`.
 
 **No Law's carry** (#1057; `src/missions/no_law_carry.gd`, `NoLawCarry`, an Act; `config/moments/no_law_carry.json`;
 `tests/test_no_law_carry.gd`): started by ValleyFolk (`_carry_step`) once the murder's shot is fired, Earl breathing

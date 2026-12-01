@@ -32,7 +32,9 @@
   to `seat_eye_height` (`PlayerMotion.seated`), the legs sat (`PlayerBody.seated`), the crouch's capsule.
   Sat: the walk skipped (`step`), the view held within `seat_turn_deg` of the chair (`clamp_turn`, on
   each look too), no gun (PlayerWounds sets `hands_busy`, `busy_why`: "you're sat at the table"). E
-  stands you a step clear (`_clear_spot`) unless `hold(reason, why)` (an act; E says `why`). The chair's
+  stands you a step clear (`_clear_spot`) unless `hold(reason, why, breaker)` (an act; E says `why`; its
+  `breaker(player)`, #1284, may say otherwise: a man, up and a step at him with a shove (`_go_at`); `true`,
+  up and free). The chair's
   `went_loose` (kicked, broken, blown) drops you flat (the crawl) and still for `seat_fall_s`
   (`dumped`); `Player.fell` exists only so a kit chair can listen for it. Bridge `sit [n|e|s|w]`,
   `stand`; `read player`'s `seat`.
@@ -66,7 +68,9 @@
   `GlassProp.take_up` under the camera's `DrinkHold` with a HeldHand, the held layer, body off); fire with no gun
   out `sip` (raised over `raise_s`, a shot glass's shot in one, `swig_l` from a bottle; `drank`); E `set_down`
   on a top ahead above your knees (`_surface_ahead`), else `drop` (`GlassProp.let_fall`: breaks by its own
-  rules); a gun drawn drops it. Seat and carry yield E to it (`claims_use`). The dial: `gut` -> `units` over
+  rules); a gun drawn drops it; E held `throw_hold_s` (sat too: the chair's E then on a tap's release) `throw`s it
+  along your look at `throw_mps` (deed `throw` at `throw_target`; in the air it meets men's BODY_PARTS, not you,
+  and GlassProp makes the first man it strikes a `throw_at` deed, #1284). Seat and carry yield E to it (`claims_use`). The dial: `gut` -> `units` over
   `absorb_h`, `burn_per_h` by the clock (held clock: `held_hour_s`; `hours_passed` burns it); `sway_scale`
   (PlayerComposure), `settle_scale` (WeaponViewmodel's settle), `nerve_scale` (flinch and rattle, steadier round
   one), past `body_from` the view drifts (`_body_sway`, add_look) and the walk weaves (`weave`, Player);

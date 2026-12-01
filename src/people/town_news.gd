@@ -50,7 +50,7 @@ const LOOK_EVERY := 1.0
 ## Overnight, this big and more reaches everyone; less, and only told, it fades.
 const OVERNIGHT := 0.5
 ## The size of a version by what it holds.
-const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15}
+const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3}
 ## The bar (#1292, BarService): a round Harlan stood the house, Harlan drunk, the deputy drinking on duty; a
 ## record of its own like the table's (`rough` true, never merged with shots, told after `ROUGH_TELL_S`),
 ## `bar` the verb. Held by the men the bar names and those who saw it.
@@ -60,6 +60,11 @@ const BAR_NEWS := [&"round", &"drunk", &"deputy", &"jibe", &"stood_sarge", &"jai
 ## verb: a pot Harlan took, his bluff shown up (small, `cards`), a cheat he called true or false (`cheat`:
 ## `whom` the man called). Held by the table's men and those who saw it.
 const TABLE_NEWS := [&"won_pot", &"bluff_called", &"cheat_true", &"cheat_false"]
+## No Law's night (#1284, NoLawMurder._answered): what Harlan did while Cody came for Earl: warned him
+## (`warned_earl`), went for Cody bare-handed (`grabbed_cody`), threw a glass at him (`threw_at_cody`), or
+## sat still through it (`sat_still`). A record of its own like the bar's (`rough` true, never merged with
+## the shot, told after `ROUGH_TELL_S`), `night` the verb. Held by the room's men the scene names.
+const NIGHT_NEWS := [&"warned_earl", &"grabbed_cody", &"threw_at_cody", &"sat_still"]
 ## Rough handling (#1272, DESIGN §2 pillar 6: every verb leaves a mark): a shove or a kick by Harlan is a
 ## record of its own (`what` rough, `rough` true), held by the man it was done to and those who saw it
 ## (their Senses, within `ROUGH_SEEN_M`); small news, told on and said to his face, faded overnight when
@@ -138,7 +143,7 @@ func _on_noise(at: Vector3, _loud: float, kind: StringName, source: Node) -> voi
 
 
 func _on_deed(actor: Node, kind: StringName, target: Node, at: Vector3) -> void:
-	if kind in ROUGH and actor is Player and target is HumanBody:
+	if kind in ROUGH and actor is Player and target is HumanBody and not SceneHold.answers_for(kind, target):
 		_rough(actor as Node3D, target as HumanBody, at)
 		return
 	if not kind in [&"hit", &"kill"] or not target is HumanBody:
@@ -215,6 +220,25 @@ func bar(verb: StringName, men: Array, at: Vector3) -> void:
 		var v := _version(b.body.person_id, r, &"saw")
 		v["rough"] = true
 		v["bar"] = verb
+		v.who = HARLAN
+		if v.where == "":
+			v.where = _place(at)
+
+
+## No Law's night (#1284): `men` (the room's) hold what Harlan did.
+func night(verb: StringName, men: Array, at: Vector3) -> void:
+	if not verb in NIGHT_NEWS:
+		return
+	var r := _new_record(&"rough", at)
+	r["rough"] = true
+	r["night"] = verb
+	r.who = HARLAN
+	for b: CivilianBrain in brains:
+		if not is_instance_valid(b) or b.body == null or not b.body.physiology.is_conscious() or not men.has(b.body):
+			continue
+		var v := _version(b.body.person_id, r, &"saw")
+		v["rough"] = true
+		v["night"] = verb
 		v.who = HARLAN
 		if v.where == "":
 			v.where = _place(at)
@@ -454,6 +478,8 @@ static func kind_of(v: Dictionary) -> StringName:
 		return &"cheat" if String(v.cards).begins_with("cheat") else &"cards"
 	if v.get("bar", &"") != &"":
 		return &"bar"
+	if v.get("night", &"") != &"":
+		return &"night"
 	if v.get("rough", false):
 		return &"rough"
 	return &"shots" if int(v.shots) > 0 else &""
@@ -836,6 +862,10 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 		# The bar (#1292): news.bar.<verb>, ".you" to his face.
 		var base := "news.bar." + String(v.bar)
 		head = [base + ".you"] if v.who == HARLAN and to == HARLAN else [base]
+	elif k == &"night":
+		# No Law's night (#1284): news.night.<verb>, ".you" to his face.
+		var base := "news.night." + String(v.night)
+		head = [base + ".you"] if v.who == HARLAN and to == HARLAN else [base]
 	elif k == &"rough":
 		# A shove (#1272): to his face, "you"; the man it was done to says "me".
 		head = ["news.rough.you"] if v.who == HARLAN and to == HARLAN else (["news.rough"] if v.who != &"" else ["news.rough.nobody"])
@@ -906,6 +936,16 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 				&"jailed_sarge":
 					return "%s walked Sarge to the jail to sleep it off, %s." % [_doer(v, to), at]
 			return "%s took a drink on duty, %s." % [_doer(v, to), at]
+		&"night":
+			var doer := _doer(v, to)
+			match StringName(v.night):
+				&"warned_earl":
+					return "%s hollered to Earl when Cody come for him, %s." % [doer, at]
+				&"grabbed_cody":
+					return "%s went for Cody bare-handed, %s, and him with his iron out." % [doer, at]
+				&"threw_at_cody":
+					return "%s threw a glass at Cody, %s." % [doer, at]
+			return "%s sat at the table and watched Cody do it, %s." % [doer, at]
 		&"rough":
 			if v.who != &"":
 				return "%s shoved %s about, %s." % [_doer(v, to), _whom(v), at]

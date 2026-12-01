@@ -420,6 +420,14 @@ func _on_bullet_hit(info: Dictionary) -> void:
 
 ## Falling onto something, or something moving into it, faster than its glass takes.
 func _on_body_entered(other: Node) -> void:
+	if has_meta(&"thrown_by"):
+		# Thrown (#1284, PlayerDrink.throw): what it first strikes; a man, it's a deed at him (`throw_at`).
+		var by: Variant = get_meta(&"thrown_by")
+		remove_meta(&"thrown_by")
+		body.collision_mask = Layers.DEBRIS_MASK
+		var man: Variant = other.get_meta(&"human_body") if other.has_meta(&"human_body") else null
+		if man is HumanBody and is_instance_valid(by):
+			Events.deed.emit(by, &"throw_at", man, body.global_position)
 	if broken:
 		return
 	var v := _v_before if loose else Vector3.ZERO

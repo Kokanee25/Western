@@ -1,0 +1,1051 @@
+{
+ "verb": "sit_still",
+ "setup": [
+  {
+   "by_chair": "",
+   "chair": "ValleySaloonChair10",
+   "cmd": "sit s",
+   "did": "sat",
+   "down_s": 0.0,
+   "held": [],
+   "last": "sat",
+   "ok": true,
+   "seated": true,
+   "t": 26.97
+  },
+  {
+   "answering": false,
+   "broken": "",
+   "chair_loose": false,
+   "cmd": "moment no_law_murder",
+   "did": {},
+   "done": false,
+   "earl": "Unhurt.",
+   "earl_dead": false,
+   "earl_fell": false,
+   "end": "",
+   "events": [
+    [
+     0.0,
+     "the stranger comes in"
+    ]
+   ],
+   "game": "shuffle",
+   "moment": "no_law_murder",
+   "ok": true,
+   "played": false,
+   "seen_from": "",
+   "shots": 0,
+   "state": "stranger",
+   "stranger": "walk",
+   "stranger_chair": "ValleySaloonChair8",
+   "strikes": [],
+   "t": 27.03,
+   "you_held": false
+  },
+  {
+   "after_s": 29.4,
+   "at": "in",
+   "cmd": "ans_murder in 120",
+   "cody_d": 7.42,
+   "ok": true,
+   "state": "come",
+   "t": 56.48
+  }
+ ],
+ "act": [
+  {
+   "after_s": 14.8,
+   "at": "over",
+   "cmd": "ans_murder over 60",
+   "cody_d": 2.69,
+   "ok": true,
+   "state": "shot",
+   "t": 71.4
+  }
+ ],
+ "before": {
+  "barks": 0,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 12.1,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "cody": {
+    "alive": true,
+    "d": 7.41,
+    "state": "act",
+    "table": false
+   },
+   "drifter": {
+    "alive": true,
+    "band": "wary",
+    "d": 1.23,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.06,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.0
+   },
+   "earl": {
+    "alive": true,
+    "band": "wary",
+    "d": 1.23,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.06,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.0
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 6.42,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.13,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.53,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 9.77,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.86,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 9.73,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.51,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "storekeeper": {
+    "alive": true,
+    "band": "wary",
+    "d": 7.56,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "stranger": {
+    "alive": true,
+    "d": 1.74,
+    "state": "act",
+    "table": true
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.01,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   }
+  },
+  "ok": true,
+  "t": 56.53
+ },
+ "watch": {
+  "cmd": "ans_watch 3",
+  "first": {
+   "barkeep": {
+    "how": "reaction:shot:look",
+    "s": 0.05
+   },
+   "drifter": {
+    "how": "reaction:shot:act",
+    "s": 0.05
+   },
+   "earl": {
+    "how": "reaction:at_me:start",
+    "s": 0.05,
+    "also_said": "\"Now, Cody, I never...\""
+   },
+   "fiddler": {
+    "how": "reaction:shot_seen:start",
+    "s": 0.05
+   },
+   "liveryman": {
+    "how": "reaction:shot_seen:look",
+    "s": 0.05
+   },
+   "loudmouth": {
+    "how": "reaction:shot:start",
+    "s": 0.05
+   },
+   "miner": {
+    "how": "reaction:shot_seen:start",
+    "s": 0.05
+   },
+   "pianist": {
+    "how": "reaction:shot_seen:act",
+    "s": 0.05
+   },
+   "rancher": {
+    "how": "reaction:shot_seen:start",
+    "s": 0.05
+   },
+   "saloon_girl": {
+    "how": "reaction:shot_seen:look",
+    "s": 0.05
+   },
+   "storekeeper": {
+    "how": "reaction:shot_seen:start",
+    "s": 0.05
+   },
+   "town_drunk": {
+    "how": "reaction:shot_seen:start",
+    "s": 0.05
+   },
+   "undertaker": {
+    "how": "reaction:shot:start",
+    "s": 0.05
+   },
+   "stranger": {
+    "how": "said",
+    "s": 1.77,
+    "text": "\"Don't move, friend. Whatever happens next, you sit still.\""
+   },
+   "cody": {
+    "how": "said",
+    "s": 11.67,
+    "text": "\"Ain't no law left in this valley to save you now, Earl.\""
+   }
+  },
+  "lines": [],
+  "ok": true,
+  "real_ms": 3087,
+  "t": 74.43
+ },
+ "after": {
+  "barks": 0,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 7.4,
+    "fear": 0.0,
+    "kind": "shot",
+    "liking": 0.0,
+    "mood": "cowering",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "cody": {
+    "alive": true,
+    "d": 2.23,
+    "state": "act",
+    "table": false
+   },
+   "drifter": {
+    "alive": true,
+    "band": "wary",
+    "d": 0.93,
+    "fear": 0.0,
+    "kind": "shot",
+    "liking": 0.06,
+    "mood": "watching",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "earl": {
+    "alive": true,
+    "band": "wary",
+    "d": 1.23,
+    "fear": 0.0,
+    "kind": "at_me",
+    "liking": 0.06,
+    "mood": "down",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "look_away",
+    "stage": "start",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 1.0,
+    "fear": 0.0,
+    "kind": "shot_seen",
+    "liking": 0.0,
+    "mood": "running",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 4.77,
+    "fear": 0.0,
+    "kind": "shot_seen",
+    "liking": 0.0,
+    "mood": "running",
+    "respect": -0.25,
+    "sees": false,
+    "shown": "",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.6,
+    "fear": 0.0,
+    "kind": "shot",
+    "liking": 0.0,
+    "mood": "running",
+    "respect": -0.25,
+    "sees": true,
+    "shown": "",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.77,
+    "fear": 0.0,
+    "kind": "shot_seen",
+    "liking": 0.0,
+    "mood": "running",
+    "respect": -0.25,
+    "sees": true,
+    "shown": "",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 6.16,
+    "fear": 0.0,
+    "kind": "shot_seen",
+    "liking": 0.0,
+    "mood": "cowering",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.09,
+    "fear": 0.0,
+    "kind": "shot_seen",
+    "liking": 0.0,
+    "mood": "running",
+    "respect": -0.25,
+    "sees": true,
+    "shown": "",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.39,
+    "fear": 0.0,
+    "kind": "shot_seen",
+    "liking": 0.0,
+    "mood": "running",
+    "respect": -0.25,
+    "sees": true,
+    "shown": "",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "storekeeper": {
+    "alive": true,
+    "band": "wary",
+    "d": 4.18,
+    "fear": 0.0,
+    "kind": "shot_seen",
+    "liking": 0.0,
+    "mood": "running",
+    "respect": -0.25,
+    "sees": true,
+    "shown": "",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "stranger": {
+    "alive": true,
+    "d": 1.74,
+    "state": "act",
+    "table": true
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.01,
+    "fear": 0.0,
+    "kind": "shot_seen",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": -0.25,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "undertaker": {
+    "alive": true,
+    "band": "wary",
+    "d": 21.28,
+    "fear": 0.0,
+    "kind": "shot",
+    "liking": 0.0,
+    "mood": "watching",
+    "respect": -0.25,
+    "sees": false,
+    "shown": "",
+    "stage": "act",
+    "state": "going",
+    "table": false,
+    "trust": 0.0
+   }
+  },
+  "ok": true,
+  "t": 74.48
+ },
+ "saw": [
+  "barkeep",
+  "drifter",
+  "earl",
+  "fiddler",
+  "liveryman",
+  "saloon_girl",
+  "stranger"
+ ],
+ "reacted": [
+  "barkeep",
+  "drifter",
+  "earl",
+  "fiddler",
+  "liveryman",
+  "saloon_girl",
+  "stranger"
+ ],
+ "moved": [
+  "liveryman",
+  "loudmouth",
+  "miner",
+  "rancher",
+  "saloon_girl",
+  "storekeeper",
+  "town_drunk"
+ ],
+ "later_lines": [
+  "barkeep: \"Jesus, Cody, my chair!\"",
+  "undertaker: \"Where'd that come from?\"",
+  "barkeep: \"Somebody ought to fetch the... hell. Ain't nobody left to fetch.\"",
+  "pianist: \"Is he done, you reckon?\"",
+  "barkeep: \"He's breathing. Harlan. You. Get him up to Doc's.\"",
+  "rancher: \"Is it done?\"",
+  "saloon_girl: \"Who was it? Anybody see?\"",
+  "liveryman: \"Is it over?\"",
+  "barkeep: \"Go on! He can't lie there.\"",
+  "barkeep: \"You were sat at that table when Cody shot Earl. Never moved.\"",
+  "loudmouth: \"Somebody tell me that's the end of it.\"",
+  "fiddler: \"Anybody hurt?\"",
+  "storekeeper: \"Damn fool, whoever it was.\"",
+  "barkeep: \"The new man was sat right there when Cody shot Earl. Never lifted a hand.\"",
+  "barkeep: \"The new man was sat right there when Cody shot Earl. Never lifted a hand.\"",
+  "pianist: \"The new man was sat right there when Cody shot Earl. Never lifted a hand.\"",
+  "fiddler: \"The new man was sat right there when Cody shot Earl. Never lifted a hand. That's what the piano player says, anyhow.\"",
+  "fiddler: \"The new man was sat right there when Cody shot Earl. Never lifted a hand. That's what the piano player says, anyhow.\"",
+  "runner: \"Harlan! Doc's asking for you. Says the sheriff's sinking.\"",
+  "pianist: \"The new man was sat right there when Cody shot Earl. Never lifted a hand.\"",
+  "pianist: \"The new man was sat right there when Cody shot Earl. Never lifted a hand.\"",
+  "miner: \"The  sat at the table and watched Cody do it, right here. That's what the drifter says, anyhow.\""
+ ],
+ "mentions": [
+  "barkeep: \"You were sat at that table when Cody shot Earl. Never moved.\"",
+  "barkeep: \"The new man was sat right there when Cody shot Earl. Never lifted a hand.\"",
+  "barkeep: \"The new man was sat right there when Cody shot Earl. Never lifted a hand.\"",
+  "pianist: \"The new man was sat right there when Cody shot Earl. Never lifted a hand.\"",
+  "fiddler: \"The new man was sat right there when Cody shot Earl. Never lifted a hand. That's what the piano player says, anyhow.\"",
+  "fiddler: \"The new man was sat right there when Cody shot Earl. Never lifted a hand. That's what the piano player says, anyhow.\"",
+  "pianist: \"The new man was sat right there when Cody shot Earl. Never lifted a hand.\"",
+  "pianist: \"The new man was sat right there when Cody shot Earl. Never lifted a hand.\"",
+  "miner: \"The  sat at the table and watched Cody do it, right here. That's what the drifter says, anyhow.\""
+ ],
+ "news": {
+  "harlan": "",
+  "records": [
+   {
+    "day": 1,
+    "first": "cody",
+    "hour": 20.5,
+    "id": 1,
+    "shots": 1,
+    "story": true,
+    "what": "killing",
+    "where": "the saloon",
+    "who": "cody",
+    "whom": "earl"
+   },
+   {
+    "day": 1,
+    "first": "",
+    "hour": 20.5,
+    "id": 2,
+    "shots": 0,
+    "story": false,
+    "what": "rough",
+    "where": "the saloon",
+    "who": "harlan",
+    "whom": ""
+   }
+  ],
+  "talks": 1,
+  "versions": {
+   "barkeep": {
+    "1": {
+     "by": "",
+     "dead": true,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "killing",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "",
+     "whom": "earl",
+     "wrong": ""
+    },
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "night",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "churchman": {
+    "1": {
+     "by": "storekeeper",
+     "dead": false,
+     "down": true,
+     "first": "cody",
+     "how": "told",
+     "kind": "shooting",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": ""
+    }
+   },
+   "doctor": {
+    "1": {
+     "by": "liveryman",
+     "dead": true,
+     "down": true,
+     "first": "cody",
+     "how": "told",
+     "kind": "killing",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": ""
+    }
+   },
+   "drifter": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "shooting",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "",
+     "whom": "earl",
+     "wrong": ""
+    },
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "night",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "fiddler": {
+    "1": {
+     "by": "",
+     "dead": true,
+     "down": true,
+     "first": "cody",
+     "how": "saw",
+     "kind": "killing",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": ""
+    },
+    "2": {
+     "by": "pianist",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "told",
+     "kind": "night",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "landlady": {
+    "1": {
+     "by": "miner",
+     "dead": false,
+     "down": true,
+     "first": "cody",
+     "how": "told",
+     "kind": "shooting",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": ""
+    },
+    "2": {
+     "by": "drifter",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "told",
+     "kind": "night",
+     "shots": 0,
+     "where": "",
+     "who": "harlan",
+     "whom": "",
+     "wrong": "where"
+    }
+   },
+   "liveryman": {
+    "1": {
+     "by": "",
+     "dead": true,
+     "down": true,
+     "first": "cody",
+     "how": "saw",
+     "kind": "killing",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": ""
+    }
+   },
+   "loudmouth": {
+    "1": {
+     "by": "",
+     "dead": true,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "killing",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "",
+     "whom": "earl",
+     "wrong": ""
+    }
+   },
+   "miner": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "cody",
+     "how": "saw",
+     "kind": "shooting",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": ""
+    },
+    "2": {
+     "by": "drifter",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "told",
+     "kind": "night",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "",
+     "wrong": "who"
+    }
+   },
+   "pianist": {
+    "1": {
+     "by": "",
+     "dead": true,
+     "down": true,
+     "first": "cody",
+     "how": "saw",
+     "kind": "killing",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": ""
+    },
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "night",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "rancher": {
+    "1": {
+     "by": "",
+     "dead": true,
+     "down": true,
+     "first": "cody",
+     "how": "saw",
+     "kind": "killing",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": ""
+    }
+   },
+   "saloon_girl": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "cody",
+     "how": "saw",
+     "kind": "shooting",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": ""
+    }
+   },
+   "smith": {
+    "1": {
+     "by": "fiddler",
+     "dead": true,
+     "down": true,
+     "first": "cody",
+     "how": "told",
+     "kind": "killing",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": ""
+    }
+   },
+   "store_wife": {
+    "1": {
+     "by": "rancher",
+     "dead": true,
+     "down": true,
+     "first": "cody",
+     "how": "told",
+     "kind": "killing",
+     "shots": 1,
+     "where": "",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": "where"
+    }
+   },
+   "storekeeper": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "cody",
+     "how": "saw",
+     "kind": "shooting",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": ""
+    }
+   },
+   "town_drunk": {
+    "1": {
+     "by": "",
+     "dead": true,
+     "down": true,
+     "first": "cody",
+     "how": "saw",
+     "kind": "killing",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": ""
+    }
+   },
+   "townsman": {
+    "1": {
+     "by": "miner",
+     "dead": false,
+     "down": true,
+     "first": "earl",
+     "how": "told",
+     "kind": "shooting",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "cody",
+     "whom": "earl",
+     "wrong": "first"
+    },
+    "2": {
+     "by": "landlady",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "told",
+     "kind": "night",
+     "shots": 0,
+     "where": "",
+     "who": "",
+     "whom": "",
+     "wrong": "who"
+    }
+   },
+   "undertaker": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "heard",
+     "kind": "shots",
+     "shots": 1,
+     "where": "the saloon",
+     "who": "",
+     "whom": "",
+     "wrong": ""
+    }
+   }
+  },
+  "yesterday": ""
+ },
+ "barks": [
+  [
+   "pianist",
+   "react.back.saw",
+   "Is he done, you reckon?",
+   "react.back.saw",
+   99.5490029696977
+  ],
+  [
+   "rancher",
+   "react.back",
+   "Is it done?",
+   "react.back",
+   114.732575757578
+  ]
+ ]
+}

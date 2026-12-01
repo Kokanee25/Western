@@ -82,6 +82,27 @@ var scene_hold: SceneHold
 var broken_by := &""
 var _calm_since_break := 0.0
 
+## Your answers that night (#1284, DESIGN §2 pillar 6; Harlan unarmed: Sean, 2026-11-30): G warns Earl
+## (`shout_words`/`shouted`), E gets you up out of your chair, at Cody if he's in reach (PlayerSeat's breaker: `seat_breaker`), a
+## glass thrown at him (PlayerDrink.throw). Each is answered at once in the scene's own beats (Cody turns
+## on you, the stranger's word, Earl up out of his chair), moves the room's regard and is news
+## (`_answered`); the beats then go on. What you did, kind -> times: for the bridge, the tests, the facts.
+var did := {}
+## Cody answering you (s since; -1 not): he's turned on you, the beat he was in held till he's done.
+var _ans_t := -1.0
+var _ans_state := &""
+var _ans_up_t := -1.0
+var _ans_line := ""
+var _ans_aimed := false
+var _shout_at := -100.0
+var _stranger_spoke := false
+## Lines due: [t, man, text].
+var _say_q: Array = []
+## The stranger's drink, set before you (s of the act's clock; -1 not due), and it (#1284: the glass you'd throw).
+var _drink_t := -1.0
+var drink: GlassProp
+var _earl_replied := false
+
 
 func begin() -> void:
 	folk = get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
@@ -102,6 +123,7 @@ func begin() -> void:
 	_take_chair(c)
 	barkeep = folk.folk_man(StringName(data.get("barkeep", "barkeep")))
 	folk.murder = self
+	add_to_group(&"shout_takers")
 	_start_stranger()
 	state = &"stranger"
 
@@ -153,6 +175,20 @@ func _talk_gap(text: String) -> float:
 	return maxf(float(_str.get("talk_gap_s", 2.4)), float(text.length()) / float(_str.get("cps", 13.0)) + 1.0)
 
 
+## The whiskey he stood you ("What'll you take? ... I asked you."), set on the felt before your chair: yours
+## to drink, or to throw (#1284). A stand-in for the barkeep bringing it over (the night's scene holds him).
+func _your_drink() -> void:
+	var p := player()
+	if not _you_at_table() or folk.service == null or game == null or (drink != null and is_instance_valid(drink)):
+		return
+	var c := game.centre()
+	var mine := Seating.spot(p.seat.chair) - c
+	mine.y = 0.0
+	drink = folk.service.give_glass(c + mine * float(_str.get("drink_in", 0.6)), p)
+	if drink != null:
+		_note("your whiskey set before you")
+
+
 ## You're sat at the card table (one of its chairs).
 func _you_at_table() -> bool:
 	var p := player()
@@ -198,7 +234,10 @@ func _start_stranger() -> void:
 func _claim_hold() -> void:
 	scene_hold = SceneHold.claim(self, {"label": &"no_law_murder", "cast": [stranger],
 			"centre": game.centre() if game else chair.global_position, "radius": float(data.get("hold_m", 7.0)),
-			"chairs": [chair, stranger_chair] if stranger_chair else [chair]})
+			"chairs": [chair, stranger_chair] if stranger_chair else [chair],
+			# Harlan's unarmed that night (#1284): your hands on Cody, or a glass at him, are the scene's to
+			# answer (`_on_deed`), not a break; your shot or a drawn gun (a game that gave you one) still is.
+			"breaks": [&"shot", &"draw"], "answers": [&"shove", &"kick", &"kick_down", &"hit", &"throw", &"throw_at"]})
 	scene_hold.broken.connect(_on_hold_broken)
 
 
@@ -248,9 +287,15 @@ func _stranger_step(delta: float) -> void:
 				_note("the stranger stands by")
 		&"sat":
 			if state == &"stranger" and not _talk_q.is_empty() and t >= _talk_t and _you_at_table() and stranger.physiology.is_conscious():
-				var said := line(String(_talk_q.pop_front()))
+				var beat := String(_talk_q.pop_front())
+				var said := line(beat)
 				speak(stranger, said)
 				_talk_t = t + _talk_gap(said)
+				if beat == "table_drink":
+					_drink_t = t + float(_str.get("drink_s", 3.0))
+			if _drink_t >= 0.0 and t >= _drink_t:
+				_drink_t = -1.0
+				_your_drink()
 			if stranger_chair != null and is_instance_valid(stranger_chair) and stranger_chair.seated == stranger:
 				Seating.sit_step(stranger, stranger_chair, delta)
 			elif not stranger.limp:
@@ -321,8 +366,12 @@ func _in_your_sight(at: Vector3) -> bool:
 	return to.length() < 60.0 and fwd.dot(to.normalized()) > 0.2
 
 
-## A gun drawn on the stranger or "Drop it!" at him: he looks at you (his gun lines cut, #1362).
+## A gun drawn on the stranger or "Drop it!" at him: he looks at you (his gun lines cut, #1362). Your hands
+## on Cody or a glass at him (#1284): he answers it (`_cody_answers`).
 func _on_deed(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void:
+	if actor is Player and victim != null and is_instance_valid(victim) and target == victim \
+			and kind in [&"shove", &"kick", &"kick_down", &"hit", &"throw", &"throw_at"]:
+		_cody_answers(kind)
 	if stranger == null or not is_instance_valid(stranger) or actor == stranger or not actor is Player:
 		return
 	if kind not in [&"aim_at", &"shout", &"draw"] or (target != stranger and kind != &"draw"):
@@ -407,6 +456,7 @@ func _physics_process(delta: float) -> void:
 	if done:
 		# Over (the facts set): Cody and the stranger still walking off till they're gone.
 		t += delta
+		_say_step()
 		_stranger_step(delta)
 		_cody_walks(delta)
 		_barkeep_step(delta)
@@ -415,6 +465,11 @@ func _physics_process(delta: float) -> void:
 		if m != null and is_instance_valid(m):
 			m.wake()  # full ticks while it plays, however far off you are (PeopleTick's bands)
 	_stranger_step(delta)
+	_say_step()
+	if _ans_t >= 0.0 and state != &"after":
+		t += delta
+		_answer_step(delta)
+		return
 	card_step(delta)
 	if scene_hold and scene_hold.on and victim != null and state in [&"come", &"turn", &"kick", &"after_kick", &"draw", &"approach"]:
 		scene_hold.set_marks([_target] if _target != Vector3.ZERO else [])  # Cody's next mark kept clear
@@ -514,7 +569,9 @@ func _come(delta: float) -> void:
 		victim.stop_clip()
 		if not _stopped:
 			_stop_all()
-		speak(cheater, line("earl_reply"))
+		if not _earl_replied:  # (once: not again after Cody's turned on you and come back to it)
+			_earl_replied = true
+			speak(cheater, line("earl_reply"))
 		_go(&"turn")
 
 
@@ -526,7 +583,7 @@ func _stop_all() -> void:
 	if game:
 		game.interrupt(&"cody", true)
 	if _you_at_table():
-		player().seat.hold(&"cody", String(data.get("hold_why", "Sit still.")))
+		player().seat.hold(&"cody", String(data.get("hold_why", "Sit still.")), seat_breaker)
 		you_held = true
 	if t - _accuse_t > float(_cody.get("warn_after_s", 1.8)):
 		_warn()  # (else in a moment: his shout's still in the air)
@@ -821,8 +878,220 @@ func _after_step(delta: float) -> void:
 			fact("nolaw.murder", how)
 			if broken_by != &"":
 				fact("nolaw.hold_broken", String(broken_by))
+			if you_held and did.is_empty() and end_reason == &"done":
+				# Sat still at the table while Cody shot Earl (#1060's playtest: never mentioned again).
+				_answered(&"sat_still", null)
 			fact("nolaw.earl", "dead" if cheater != null and is_instance_valid(cheater) and not cheater.physiology.alive else "alive")
 		_finish(end_reason)
+
+
+# --- Your answers (#1284) -------------------------------------------------------------------------
+
+## Cody's in and Earl not yet shot: there's something to do.
+func _live_for_you() -> bool:
+	return played and not done and shots == 0 and state in [&"come", &"turn", &"kick", &"after_kick", &"draw", &"approach", &"stand_over"] \
+			and victim != null and is_instance_valid(victim) and cheater != null and is_instance_valid(cheater)
+
+
+## In the room with it (the shout's reach).
+func _you_in_room() -> bool:
+	var p := player()
+	return p != null and game != null and p.global_position.distance_to(game.centre()) < float(_ans().get("shout_m", 12.0))
+
+
+func _ans() -> Dictionary:
+	return data.get("answers", {})
+
+
+## G now (PlayerWounds, the group `shout_takers`): your warning to Earl, then your word at Cody; "" if
+## there's nothing for it (G is the table's, or whatever else it's for).
+func shout_words(_p: Node) -> String:
+	if not _live_for_you() or not _you_in_room():
+		return ""
+	return line("warn_again") if did.has(&"warned_earl") else line("warn_shout")
+
+
+## You shouted (`shout_words`): Earl hears it (out of his chair, if he's still in it and Cody's not at the
+## kick yet), Cody turns his eye on you, the room looks round; regard and the news.
+func shouted(p: Node) -> void:
+	if not _live_for_you():
+		return
+	var first := not did.has(&"warned_earl")
+	did[&"warned_earl"] = int(did.get(&"warned_earl", 0)) + 1
+	Events.deed.emit(p, &"warn", cheater, (p as Node3D).global_position)
+	if t - _shout_at < 3.0:
+		return
+	_shout_at = t
+	if first and chair != null and is_instance_valid(chair) and chair.seated == cheater and state in [&"come", &"turn"]:
+		# Earl hears it: up out of his chair and round to Cody. No kick now; Cody draws on him standing.
+		Seating.stand_up(cheater, chair)
+		cheater.set_pose(&"stand")
+		cheater.face(victim.global_position + Vector3.UP * 1.5)
+		if scene_hold and scene_hold.on:
+			scene_hold.add_cast(cheater)  # (his brain held: he doesn't sit back down to his cards)
+		_say_q.append([t + 0.4, cheater, line("earl_warned")])
+		if state == &"turn":
+			victim.stop_clip()
+			_go(&"draw")
+		_note("Earl warned: up out of his chair")
+	else:
+		_note("you shout at Cody")
+	_say_q.append([t + 1.0, victim, line("cody_warned") if first else line("cody_shut")])
+	if first:
+		fact("nolaw.warned_earl", true)
+		_answered(&"warned_earl", cheater)
+
+
+## E sat and held (PlayerSeat's breaker), Cody in and Earl not yet shot: Cody, if he's in your reach
+## (`grab_target`: up and at him); else `true`, you shake off the stranger's hand and stand (from the south
+## chair Cody kicks 3.5 m off: you go to him and E there, as anywhere); before Cody's in, null (the
+## stranger's hand holds you: "Sit still.").
+func seat_breaker(p: Node) -> Variant:
+	if not _live_for_you() or not (p is Player):
+		return null
+	_stood_up()
+	var man := grab_target(p)
+	return man if man != null else true
+
+
+## Cody within `grab_m` of you and `grab_view_deg` of your view, Earl not yet shot; else null.
+func grab_target(p: Node) -> HumanBody:
+	if not _live_for_you() or not (p is Player):
+		return null
+	var pl := p as Player
+	var at := victim.global_position + Vector3.UP * 1.1
+	var flat := victim.global_position - pl.global_position
+	flat.y = 0.0
+	var fwd := -pl.camera.global_basis.z
+	if flat.length() > float(_ans().get("grab_m", 1.9)) \
+			or rad_to_deg(fwd.angle_to(at - pl.camera.global_position)) > float(_ans().get("grab_view_deg", 75.0)):
+		return null
+	return victim
+
+
+## Up out of your chair against the stranger's word: his answer (once).
+func _stood_up() -> void:
+	did[&"stood"] = true
+	if not _stranger_spoke and stranger != null and is_instance_valid(stranger) and stranger.physiology.is_conscious():
+		_stranger_spoke = true
+		_say_q.append([t + 0.6, stranger, line("stranger_grabbed")])
+
+
+## Your hands on Cody, or a glass at him: he turns on you, gun and all, and has his say (`answer_s`, once
+## he's on his feet), the stranger his; then back to Earl where he left off. Regard and news once a kind.
+func _cody_answers(kind: StringName) -> void:
+	var p := player()
+	var throw := kind in [&"throw", &"throw_at"]
+	var verb := &"threw_at_cody" if throw else &"grabbed_cody"
+	if kind == &"throw_at" and t - float(did.get(&"_thrown_t", -100.0)) < 2.0:
+		return  # (the glass you threw at him, landing: one answer)
+	if throw:
+		did[&"_thrown_t"] = t
+	var n := int(did.get(verb, 0)) + 1
+	did[verb] = n
+	_note("you at Cody (%s)" % kind)
+	if victim.physiology.is_conscious():
+		var key := "cody_thrown" if throw else ("cody_grabbed" if not did.has(&"_grab_said") else "cody_grabbed_again")
+		if not throw:
+			did[&"_grab_said"] = true
+		_ans_line = line(key)
+		if state == &"after":
+			_say_q.append([t + 0.5, victim, _ans_line])
+			_ans_line = ""
+		elif _ans_t < 0.0:
+			_ans_state = state
+			_ans_t = 0.0
+			_ans_up_t = -1.0
+			_ans_aimed = false
+		else:
+			_ans_up_t = -1.0  # (again: he's at it again, his time with you starts over)
+	if not _stranger_spoke and stranger != null and is_instance_valid(stranger) and stranger.physiology.is_conscious():
+		_stranger_spoke = true
+		_say_q.append([t + float(_ans().get("stranger_after_s", 1.6)), stranger, line("stranger_grabbed")])
+	fact("nolaw.went_for_cody", true)
+	if n == 1:
+		_answered(verb, victim)
+
+
+## Cody on you: up off the floor if you put him there (or down for good: it ends), then his gun and his
+## word on you `answer_s`, then the beat he was in again (his kick, his draw, Earl).
+func _answer_step(delta: float) -> void:
+	_ans_t += delta
+	if victim == null or not is_instance_valid(victim) or not victim.physiology.is_conscious():
+		_ans_t = -1.0
+		_note("Cody's down")
+		_end(&"cody_down")
+		return
+	if victim.limp:
+		if _ans_t > float(_ans().get("rise_wait_s", 8.0)):
+			_ans_t = -1.0
+			_note("Cody's down")
+			_end(&"cody_down")
+		return
+	var p := player()
+	if _ans_up_t < 0.0:
+		_ans_up_t = _ans_t
+		victim.stop_clip()
+		if _ans_line != "":
+			speak(victim, _ans_line)
+			_ans_line = ""
+	if p != null:
+		victim.face(p.global_position + Vector3.UP * 1.3)
+		if not victim.gun_holstered:
+			victim.set_pose(&"aim")
+			if not _ans_aimed:
+				_ans_aimed = true
+				Events.deed.emit(victim, &"aim_at", p, victim.global_position)
+		else:
+			victim.set_pose(&"stand")
+	if _ans_t - _ans_up_t > float(_ans().get("answer_s", 2.8)):
+		_ans_t = -1.0
+		var b := victim.get_node_or_null(^"Brain") as OutlawBrain
+		if b != null and p != null:
+			b.relations.stand_down(p)  # he's said his piece: you're not his business tonight
+		victim.set_pose(&"stand")
+		_note("Cody back to Earl")
+		if shots > 0:
+			_go(_ans_state)
+		elif not victim.gun_holstered:
+			_go(&"approach")
+		else:
+			_route.clear()
+			_go(&"come")
+
+
+## Lines due now (said by a man still able to).
+func _say_step() -> void:
+	var i := 0
+	while i < _say_q.size():
+		var q: Array = _say_q[i]
+		if t >= float(q[0]):
+			_say_q.remove_at(i)
+			var man := q[1] as HumanBody
+			if man != null and is_instance_valid(man) and man.physiology.is_conscious():
+				speak(man, String(q[2]))
+		else:
+			i += 1
+
+
+## What you did that night, kept: the room's regard (each man in it who could see it, and the table's men
+## and Earl whatever they saw: it was done in front of them) and the news (TownNews.night).
+func _answered(verb: StringName, to: Node) -> void:
+	var p := player()
+	if folk == null or p == null:
+		return
+	var at := game.centre() if game else p.global_position
+	var men: Array = []
+	for pid: StringName in folk.people:
+		var man: HumanBody = folk.people[pid]
+		if man != null and is_instance_valid(man) and man.physiology.is_conscious() \
+				and man.global_position.distance_to(at) < float(_ans().get("room_m", 9.0)):
+			men.append(man)
+	if folk.regard != null:
+		folk.regard.saw_harlan(String(verb), at, p, to if to in folk.people.values() else null, men)
+	if folk.news != null:
+		folk.news.night(verb, men, at)
+	_note("answered: %s (%d in the room)" % [verb, men.size()])
 
 
 func result() -> Dictionary:
@@ -831,7 +1100,7 @@ func result() -> Dictionary:
 			"stranger": String(_str_state), "stranger_chair": String(stranger_chair.name) if stranger_chair and is_instance_valid(stranger_chair) else "",
 			"played": played, "broken": String(broken_by), "chair_loose": chair != null and is_instance_valid(chair) and chair.loose, "strikes": strikes.duplicate(),
 			"earl_fell": _fell_t >= 0.0, "earl_dead": cheater != null and is_instance_valid(cheater) and not cheater.physiology.alive,
-			"game": String(game.state) if game else "", "events": events.duplicate()}
+			"game": String(game.state) if game else "", "did": did.duplicate(), "answering": _ans_t >= 0.0, "events": events.duplicate()}
 	if cheater != null and is_instance_valid(cheater):
 		r["earl"] = cheater.physiology.describe()
 	return r
@@ -839,6 +1108,7 @@ func result() -> Dictionary:
 
 ## Take back what it put in the world (its men), and let everyone go; Earl, if dead, stays dead.
 func reset() -> void:
+	remove_from_group(&"shout_takers")
 	if Events.deed.is_connected(_on_deed):
 		Events.deed.disconnect(_on_deed)
 	_release_you()
