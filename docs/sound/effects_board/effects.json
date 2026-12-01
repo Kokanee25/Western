@@ -286,31 +286,118 @@
     {
      "id": "flesh",
      "title": "A ball striking a man",
-     "about": "The hit itself, under the shot.",
+     "about": "The hit itself, under the shot. A ball into a man is a dull thud, not a wet splat (Sean, 2026-12-01): the gushy ones are gone.",
      "synth": [
       "flesh"
      ],
      "layers": [
+      "hit_thud",
       "flesh_more",
-      "flesh"
+      "flesh",
+      "punch",
+      "punch_more"
      ],
      "only": [
+      685204,
+      276600,
+      676461,
+      676462,
+      676463,
+      676464,
+      676465,
+      676466,
+      411693,
+      395025,
       399183,
-      138481,
-      138479,
-      138480,
-      138478,
-      423301,
       522091,
-      511194,
-      528834,
-      877027,
-      877025,
-      495118,
-      223967,
-      223966,
-      395365,
-      547042
+      547042,
+      209018
+     ]
+    }
+   ]
+  },
+  {
+   "id": "strikes",
+   "title": "Ball strikes",
+   "about": "A ball hitting wood, dirt, metal and stone (Sean, 2026-12-01: a thud, not a gush). Real bullet impacts are rare in free recordings, so rocks, arrows and knocks are here as stand-ins for the thud. Glances, ricochets and a ball going past come later in this tab.",
+   "sounds": [
+    {
+     "id": "impact_wood",
+     "title": "Into wood",
+     "about": "Walls, posts, the bar, a door.",
+     "synth": [
+      "impact_wood"
+     ],
+     "layers": [
+      "impact_wood"
+     ],
+     "only": [
+      205938,
+      319226,
+      319228,
+      319227,
+      319223,
+      457741,
+      330997,
+      812363,
+      454222,
+      434146
+     ]
+    },
+    {
+     "id": "impact_dirt",
+     "title": "Into dirt",
+     "about": "The street and the valley floor.",
+     "synth": [
+      "impact_dirt"
+     ],
+     "layers": [
+      "impact_dirt",
+      "impact_stone"
+     ],
+     "only": [
+      789388,
+      319222,
+      325268,
+      640204
+     ]
+    },
+    {
+     "id": "impact_metal",
+     "title": "Into metal",
+     "about": "A stove, a lamp, a bucket, iron hardware.",
+     "synth": [
+      "impact_metal"
+     ],
+     "layers": [
+      "impact_metal",
+      "case_more"
+     ],
+     "only": [
+      267893,
+      351369,
+      351371,
+      30932,
+      778028,
+      778026,
+      259563
+     ]
+    },
+    {
+     "id": "impact_stone",
+     "title": "Into stone",
+     "about": "Foundations, chimneys, rock.",
+     "synth": [
+      "impact_stone"
+     ],
+     "layers": [
+      "impact_stone",
+      "impact_dirt"
+     ],
+     "only": [
+      321478,
+      332058,
+      52143
      ]
     }
    ]

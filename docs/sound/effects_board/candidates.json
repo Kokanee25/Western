@@ -1337,6 +1337,116 @@
   ],
   "flesh": [
    {
+    "title": "BodyHit1.wav",
+    "author": "Shakedown_M",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Shakedown_M/sounds/685204/",
+    "freesound_id": 685204,
+    "length_s": 0.8,
+    "downloads": 324,
+    "query": "body hit thud",
+    "layer": "hit_thud"
+   },
+   {
+    "title": "body_hit.wav",
+    "author": "insanity54",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/insanity54/sounds/276600/",
+    "freesound_id": 276600,
+    "length_s": 0.84,
+    "downloads": 6180,
+    "query": "body hit thud",
+    "layer": "hit_thud"
+   },
+   {
+    "title": "Hit 1",
+    "author": "NearTheAtmoshphere",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/NearTheAtmoshphere/sounds/676461/",
+    "freesound_id": 676461,
+    "length_s": 0.47,
+    "downloads": 551,
+    "query": "sandbag hit",
+    "layer": "hit_thud"
+   },
+   {
+    "title": "Hit 2",
+    "author": "NearTheAtmoshphere",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/NearTheAtmoshphere/sounds/676462/",
+    "freesound_id": 676462,
+    "length_s": 0.31,
+    "downloads": 586,
+    "query": "sandbag hit",
+    "layer": "hit_thud"
+   },
+   {
+    "title": "Hit 3",
+    "author": "NearTheAtmoshphere",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/NearTheAtmoshphere/sounds/676463/",
+    "freesound_id": 676463,
+    "length_s": 0.31,
+    "downloads": 593,
+    "query": "sandbag hit",
+    "layer": "hit_thud"
+   },
+   {
+    "title": "Hit 4",
+    "author": "NearTheAtmoshphere",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/NearTheAtmoshphere/sounds/676464/",
+    "freesound_id": 676464,
+    "length_s": 0.38,
+    "downloads": 593,
+    "query": "sandbag hit",
+    "layer": "hit_thud"
+   },
+   {
+    "title": "Hit 5",
+    "author": "NearTheAtmoshphere",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/NearTheAtmoshphere/sounds/676465/",
+    "freesound_id": 676465,
+    "length_s": 0.34,
+    "downloads": 556,
+    "query": "sandbag hit",
+    "layer": "hit_thud"
+   },
+   {
+    "title": "Hit 6",
+    "author": "NearTheAtmoshphere",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/NearTheAtmoshphere/sounds/676466/",
+    "freesound_id": 676466,
+    "length_s": 0.66,
+    "downloads": 531,
+    "query": "sandbag hit",
+    "layer": "hit_thud"
+   },
+   {
+    "title": "punch2.wav",
+    "author": "deoking",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/deoking/sounds/411693/",
+    "freesound_id": 411693,
+    "length_s": 0.45,
+    "downloads": 511,
+    "query": "body hit thud",
+    "layer": "hit_thud"
+   },
+   {
+    "title": "Body Hitting StageProcessed.wav",
+    "author": "genel",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/genel/sounds/395025/",
+    "freesound_id": 395025,
+    "length_s": 2.37,
+    "downloads": 1456,
+    "query": "sandbag hit",
+    "layer": "hit_thud"
+   },
+   {
     "title": "Major punch",
     "author": "janbezouska",
     "licence": "CC0",
@@ -1346,61 +1456,6 @@
     "downloads": 8510,
     "query": "meat hit",
     "layer": "flesh_more"
-   },
-   {
-    "title": "Bullet Blood 4",
-    "author": "JustInvoke",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/JustInvoke/sounds/138481/",
-    "freesound_id": 138481,
-    "length_s": 0.22,
-    "downloads": 3931,
-    "query": "bullet hit flesh",
-    "layer": "flesh"
-   },
-   {
-    "title": "Bullet Blood 2",
-    "author": "JustInvoke",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/JustInvoke/sounds/138479/",
-    "freesound_id": 138479,
-    "length_s": 0.18,
-    "downloads": 1348,
-    "query": "bullet hit flesh",
-    "layer": "flesh"
-   },
-   {
-    "title": "Bullet Blood 3",
-    "author": "JustInvoke",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/JustInvoke/sounds/138480/",
-    "freesound_id": 138480,
-    "length_s": 0.16,
-    "downloads": 1311,
-    "query": "bullet hit flesh",
-    "layer": "flesh"
-   },
-   {
-    "title": "Bullet Blood 1",
-    "author": "JustInvoke",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/JustInvoke/sounds/138478/",
-    "freesound_id": 138478,
-    "length_s": 0.14,
-    "downloads": 880,
-    "query": "bullet hit flesh",
-    "layer": "flesh"
-   },
-   {
-    "title": "VisceralBulletImpacts.wav",
-    "author": "u1769092",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/u1769092/sounds/423301/",
-    "freesound_id": 423301,
-    "length_s": 2.47,
-    "downloads": 7372,
-    "query": "flesh impact",
-    "layer": "flesh"
    },
    {
     "title": "Pound of Flesh 1",
@@ -1414,94 +1469,6 @@
     "layer": "flesh_more"
    },
    {
-    "title": "Headshot.wav",
-    "author": "Pablobd",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/Pablobd/sounds/511194/",
-    "freesound_id": 511194,
-    "length_s": 0.97,
-    "downloads": 3990,
-    "query": "gore impact",
-    "layer": "flesh_more"
-   },
-   {
-    "title": "Meaty Splosh",
-    "author": "magnuswaker",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/magnuswaker/sounds/528834/",
-    "freesound_id": 528834,
-    "length_s": 1.03,
-    "downloads": 2343,
-    "query": "meat hit",
-    "layer": "flesh_more"
-   },
-   {
-    "title": "Meat Slime Hit Layer 3",
-    "author": "qubodup",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/qubodup/sounds/877027/",
-    "freesound_id": 877027,
-    "length_s": 0.49,
-    "downloads": 200,
-    "query": "meat hit",
-    "layer": "flesh_more"
-   },
-   {
-    "title": "Meat Slime Hit Layer 1",
-    "author": "qubodup",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/qubodup/sounds/877025/",
-    "freesound_id": 877025,
-    "length_s": 0.38,
-    "downloads": 130,
-    "query": "meat hit",
-    "layer": "flesh_more"
-   },
-   {
-    "title": "Wet Splat 1.mp3",
-    "author": "nebulasnails",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/nebulasnails/sounds/495118/",
-    "freesound_id": 495118,
-    "length_s": 0.66,
-    "downloads": 4414,
-    "query": "gore impact",
-    "layer": "flesh_more"
-   },
-   {
-    "title": "d0 Meatslap on Glass  1",
-    "author": "dav0r",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/dav0r/sounds/223967/",
-    "freesound_id": 223967,
-    "length_s": 1.12,
-    "downloads": 1021,
-    "query": "meat hit",
-    "layer": "flesh_more"
-   },
-   {
-    "title": "d0 Meatslap on Glass 2",
-    "author": "dav0r",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/dav0r/sounds/223966/",
-    "freesound_id": 223966,
-    "length_s": 1.38,
-    "downloads": 1377,
-    "query": "meat hit",
-    "layer": "flesh_more"
-   },
-   {
-    "title": "Sword stab 4",
-    "author": "ihitokage",
-    "licence": "CC0",
-    "page": "https://freesound.org/people/ihitokage/sounds/395365/",
-    "freesound_id": 395365,
-    "length_s": 1.37,
-    "downloads": 2278,
-    "query": "meat hit",
-    "layer": "flesh_more"
-   },
-   {
     "title": "Hit Impact Sword 3",
     "author": "CogFireStudios",
     "licence": "CC0",
@@ -1511,6 +1478,289 @@
     "downloads": 5350,
     "query": "gore impact",
     "layer": "flesh_more"
+   },
+   {
+    "title": "Fruit Impact 3",
+    "author": "OwlStorm",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/OwlStorm/sounds/209018/",
+    "freesound_id": 209018,
+    "length_s": 0.42,
+    "downloads": 2439,
+    "query": "dull thud impact",
+    "layer": "hit_thud"
+   }
+  ],
+  "impact_wood": [
+   {
+    "title": "Arrow Impact",
+    "author": "Twisted_Euphoria",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Twisted_Euphoria/sounds/205938/",
+    "freesound_id": 205938,
+    "length_s": 0.61,
+    "downloads": 15187,
+    "query": "wood impact",
+    "layer": "impact_wood"
+   },
+   {
+    "title": "Single rock hitting wood.wav",
+    "author": "worthahep88",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/worthahep88/sounds/319226/",
+    "freesound_id": 319226,
+    "length_s": 0.38,
+    "downloads": 2274,
+    "query": "bullet hit wood",
+    "layer": "impact_wood"
+   },
+   {
+    "title": "Single Rock hitting wood 2.wav",
+    "author": "worthahep88",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/worthahep88/sounds/319228/",
+    "freesound_id": 319228,
+    "length_s": 0.27,
+    "downloads": 2182,
+    "query": "bullet hit wood",
+    "layer": "impact_wood"
+   },
+   {
+    "title": "Single Rock hitting wood 4.wav",
+    "author": "worthahep88",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/worthahep88/sounds/319227/",
+    "freesound_id": 319227,
+    "length_s": 0.74,
+    "downloads": 2068,
+    "query": "bullet hit wood",
+    "layer": "impact_wood"
+   },
+   {
+    "title": "Single Rock Hitting wood 3.wav",
+    "author": "worthahep88",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/worthahep88/sounds/319223/",
+    "freesound_id": 319223,
+    "length_s": 0.13,
+    "downloads": 1727,
+    "query": "bullet hit wood",
+    "layer": "impact_wood"
+   },
+   {
+    "title": "Wall Bump 1.wav",
+    "author": "Osiruswaltz",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Osiruswaltz/sounds/457741/",
+    "freesound_id": 457741,
+    "length_s": 1.25,
+    "downloads": 4156,
+    "query": "wood hit thud",
+    "layer": "impact_wood"
+   },
+   {
+    "title": "Stick Hitting a Dreadlock (Small thud)",
+    "author": "Rudmer_Rotteveel",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Rudmer_Rotteveel/sounds/330997/",
+    "freesound_id": 330997,
+    "length_s": 0.66,
+    "downloads": 3343,
+    "query": "wood hit thud",
+    "layer": "impact_wood"
+   },
+   {
+    "title": "Knocking once on wood, single footstep",
+    "author": "CuboRodante",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/CuboRodante/sounds/812363/",
+    "freesound_id": 812363,
+    "length_s": 1.11,
+    "downloads": 152,
+    "query": "wood knock thud",
+    "layer": "impact_wood"
+   },
+   {
+    "title": "thud pint glass beer down on table wood knock door Vows.flac",
+    "author": "kyles",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/kyles/sounds/454222/",
+    "freesound_id": 454222,
+    "length_s": 0.39,
+    "downloads": 1355,
+    "query": "wood knock thud",
+    "layer": "impact_wood"
+   },
+   {
+    "title": "Table Smash",
+    "author": "NeoSpica",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/NeoSpica/sounds/434146/",
+    "freesound_id": 434146,
+    "length_s": 0.61,
+    "downloads": 3191,
+    "query": "wood hit thud",
+    "layer": "impact_wood"
+   }
+  ],
+  "impact_dirt": [
+   {
+    "title": "Bullet impact ground (subsonic) SFX",
+    "author": "modusmogulus",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/modusmogulus/sounds/789388/",
+    "freesound_id": 789388,
+    "length_s": 0.95,
+    "downloads": 489,
+    "query": "bullet hit ground",
+    "layer": "impact_dirt"
+   },
+   {
+    "title": "Single Rock hit Dirt.wav",
+    "author": "worthahep88",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/worthahep88/sounds/319222/",
+    "freesound_id": 319222,
+    "length_s": 2.18,
+    "downloads": 1398,
+    "query": "bullet impact dirt",
+    "layer": "impact_dirt"
+   },
+   {
+    "title": "Brick on soil.wav",
+    "author": "deleted_user_2104797",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/deleted_user_2104797/sounds/325268/",
+    "freesound_id": 325268,
+    "length_s": 3.87,
+    "downloads": 4000,
+    "query": "stone impact",
+    "layer": "impact_stone"
+   },
+   {
+    "title": "Heavy Metal Thud on Ground",
+    "author": "7of9Designs",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/7of9Designs/sounds/640204/",
+    "freesound_id": 640204,
+    "length_s": 0.75,
+    "downloads": 1497,
+    "query": "dirt impact",
+    "layer": "impact_dirt"
+   }
+  ],
+  "impact_metal": [
+   {
+    "title": "Bullet Hit Metal",
+    "author": "coolguy244e",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/coolguy244e/sounds/267893/",
+    "freesound_id": 267893,
+    "length_s": 1.29,
+    "downloads": 1088,
+    "query": "bullet hit metal",
+    "layer": "impact_metal"
+   },
+   {
+    "title": "LightBulletPing.mp3",
+    "author": "wilhellboy",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/wilhellboy/sounds/351369/",
+    "freesound_id": 351369,
+    "length_s": 0.28,
+    "downloads": 3238,
+    "query": "bullet hit metal",
+    "layer": "impact_metal"
+   },
+   {
+    "title": "HeavyBulletPing.mp3",
+    "author": "wilhellboy",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/wilhellboy/sounds/351371/",
+    "freesound_id": 351371,
+    "length_s": 0.42,
+    "downloads": 2585,
+    "query": "bullet hit metal",
+    "layer": "impact_metal"
+   },
+   {
+    "title": "bullet ricochet.wav",
+    "author": "aust_paul",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/aust_paul/sounds/30932/",
+    "freesound_id": 30932,
+    "length_s": 2.36,
+    "downloads": 11307,
+    "query": "bullet hit metal",
+    "layer": "impact_metal"
+   },
+   {
+    "title": "Small_Bullet_Very_Soft_Hit_07",
+    "author": "BlondPanda",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/BlondPanda/sounds/778028/",
+    "freesound_id": 778028,
+    "length_s": 0.3,
+    "downloads": 192,
+    "query": "bullet impact metal",
+    "layer": "impact_metal"
+   },
+   {
+    "title": "Small_Bullet_Very_Soft_Hit_05",
+    "author": "BlondPanda",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/BlondPanda/sounds/778026/",
+    "freesound_id": 778026,
+    "length_s": 0.58,
+    "downloads": 26,
+    "query": "bullet impact metal",
+    "layer": "impact_metal"
+   },
+   {
+    "title": "knife throw.wav",
+    "author": "nicktermer",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/nicktermer/sounds/259563/",
+    "freesound_id": 259563,
+    "length_s": 0.23,
+    "downloads": 513,
+    "query": "bullet impact metal",
+    "layer": "impact_metal"
+   }
+  ],
+  "impact_stone": [
+   {
+    "title": "Concrete Hit 2",
+    "author": "dslrguide",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/dslrguide/sounds/321478/",
+    "freesound_id": 321478,
+    "length_s": 0.84,
+    "downloads": 1181,
+    "query": "dirt impact",
+    "layer": "impact_dirt"
+   },
+   {
+    "title": "Collision",
+    "author": "qubodup",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/qubodup/sounds/332058/",
+    "freesound_id": 332058,
+    "length_s": 0.91,
+    "downloads": 2762,
+    "query": "stone impact",
+    "layer": "impact_stone"
+   },
+   {
+    "title": "imp_01.wav",
+    "author": "blaukreuz",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/blaukreuz/sounds/52143/",
+    "freesound_id": 52143,
+    "length_s": 3.69,
+    "downloads": 2796,
+    "query": "stone impact",
+    "layer": "impact_stone"
    }
   ]
  }

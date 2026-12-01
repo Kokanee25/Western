@@ -243,6 +243,77 @@
     "old floor creak",
     "wood creak step"
    ]
+  },
+  "hit_thud": {
+   "min_s": 0.05,
+   "max_s": 4,
+   "keep": 24,
+   "queries": [
+    "bullet impact body thud",
+    "bullet hit body",
+    "body hit thud",
+    "sandbag hit",
+    "bullet impact sandbag",
+    "body blow",
+    "dull thud impact",
+    "body impact thump",
+    "thud",
+    "punch body",
+    "bullet impact"
+   ]
+  },
+  "impact_wood": {
+   "min_s": 0.05,
+   "max_s": 5,
+   "keep": 20,
+   "queries": [
+    "bullet impact wood",
+    "bullet hit wood",
+    "bullet wood",
+    "wood impact",
+    "wood hit thud",
+    "bullet into wood",
+    "wood knock thud"
+   ]
+  },
+  "impact_dirt": {
+   "min_s": 0.05,
+   "max_s": 5,
+   "keep": 16,
+   "queries": [
+    "bullet impact dirt",
+    "bullet hit ground",
+    "bullet dirt",
+    "bullet impact sand",
+    "dirt impact",
+    "bullet ground impact"
+   ]
+  },
+  "impact_metal": {
+   "min_s": 0.05,
+   "max_s": 5,
+   "keep": 16,
+   "queries": [
+    "bullet impact metal",
+    "bullet hit metal",
+    "bullet metal",
+    "metal impact ping",
+    "bullet hits metal sheet",
+    "metal hit"
+   ]
+  },
+  "impact_stone": {
+   "min_s": 0.05,
+   "max_s": 5,
+   "keep": 16,
+   "queries": [
+    "bullet impact stone",
+    "bullet hit concrete",
+    "bullet impact rock",
+    "bullet brick",
+    "bullet impact concrete",
+    "stone impact"
+   ]
   }
  }
 }
