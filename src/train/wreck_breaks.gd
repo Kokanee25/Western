@@ -82,6 +82,8 @@ func tick() -> void:
 		if rb == null or rb.freeze or rb.sleeping or not _motion.has(i) or w.time - float(_motion[i][0][0]) < BLOW_S - 0.001:
 			continue  # (a whole blow's window read first)
 		var b: Dictionary = w.bodies[i]
+		if b.part == "whole" and not (w.landed.has(i) or w.in_air(i)):
+			continue  # (on the deck still: the hand-off from the line's train is a jolt, not a blow)
 		if b.part == "whole" and b.kind in TrainWreck.BREAKS and not w.telescoped.has(i):
 			_sills(i, rb)
 		if b.kind != &"engine" and String(b.part) in ["whole", "front", "back"]:
