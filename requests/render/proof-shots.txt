@@ -1,0 +1,5 @@
+# #1411's proof: the street and the saloon at night on the GPU, each view its own Godot (its seconds
+# are the whole render: start, load, draw), beside lavapipe's in the issue.
+@shots $OUT/street --only=street_golden_hour --fresh
+@shots $OUT/saloon --only=saloon_night --fresh
+@post 1411
