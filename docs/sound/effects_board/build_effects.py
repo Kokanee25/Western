@@ -10,6 +10,9 @@ not the volume, and a long recording is cut to its first CUT_S seconds with a fa
     godot --headless -s res://docs/sound/effects_board/dump_synth.gd -- --out=build/effects_board/synth
     python3 docs/sound/effects_board/build_effects.py --pool=POOL_DIR --synth=build/effects_board/synth OUT_DIR
 
+A second board has its own spec (--spec=effects_more.json: CC-BY and OpenGameArt; its `page` names it), its own
+candidates_<spec>.json and its page written to OUT_DIR/<page file>, published from there as its own artifact.
+
 OUT_DIR/effects_board.json and OUT_DIR/clips/*.mp3 are published with effects_board.html (`files`), not
 committed (Freesound's terms: no copies of its content outside the game). The candidates' records (no audio)
 go to docs/sound/effects_board/candidates.json, committed: every card's source, author and licence.
@@ -28,8 +31,35 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 CUT_S = 12.0        # a long recording (a walk across a room) is cut to this many seconds
 PEAK_DB = -3.0      # every clip's peak, for the audition only
 MAX_PER_SOUND = 16  # candidates a sound shows (the issue asks for 10-20 a tab's sound)
-LICENCE = {'http://creativecommons.org/publicdomain/zero/1.0/': 'CC0',
-           'https://creativecommons.org/publicdomain/zero/1.0/': 'CC0'}
+
+
+def licence(name):
+    """A record's licence (a Freesound licence URL or an OpenGameArt name) as CC0 or CC-BY <version>; '' for any
+    other (NonCommercial, ShareAlike, OGA-BY: CLAUDE.md takes CC0 and CC-BY only)."""
+    n = (name or '').strip()
+    if 'publicdomain/zero' in n or n.upper().replace(' ', '') == 'CC0':
+        return 'CC0'
+    m = re.search(r'/licenses/by/([0-9.]+)', n) or re.fullmatch(r'CC-BY ?([0-9.]*)', n, re.I)
+    return ('CC-BY ' + m.group(1)).strip() if m else ''
+
+
+def oga_records(pool_dir, want):
+    """OpenGameArt's files (fetch_oga.py's oga_pool.json) a sound wants, as pool records: those its `queries`
+    found whose file or page title has one of its `words`. Keyed oga<n> (the pool's file number)."""
+    path = os.path.join(pool_dir, 'oga_pool.json')
+    if not os.path.exists(path):
+        return []
+    out = []
+    for r in json.load(open(path)):
+        if not isinstance(r, dict) or r.get('query') not in want.get('queries', []):
+            continue
+        text = (r['member'] + ' ' + r['title']).lower()
+        if want.get('words') and not any(w in text for w in want['words']):
+            continue
+        out.append({'id': 'oga' + os.path.basename(r['file']).split('_', 1)[0], 'name': os.path.basename(r['member']),
+                    'username': r['author'], 'license': r['licence'], 'url': r['page'], 'file': r['file'],
+                    'description': 'From the OpenGameArt page “' + r['title'] + '”.', 'query': r['query'], 'site': 'OpenGameArt'})
+    return out
 
 
 def numbers(path):
@@ -79,12 +109,13 @@ def main():
     ap.add_argument('out')
     ap.add_argument('--pool', required=True, help='the opened pool: pool.json and <layer>/<id>.ogg')
     ap.add_argument('--synth', default=os.path.join(ROOT, 'build', 'effects_board', 'synth'))
+    ap.add_argument('--spec', default='effects.json', help="the board's spec, beside this script (a second board has its own)")
     a = ap.parse_args()
     out = os.path.abspath(a.out)
     tmp = os.path.join(out, 'wav')
     os.makedirs(os.path.join(out, 'clips'), exist_ok=True)
     os.makedirs(tmp, exist_ok=True)
-    spec = json.load(open(os.path.join(HERE, 'effects.json')))
+    spec = json.load(open(os.path.join(HERE, a.spec)))
     pool = json.load(open(os.path.join(a.pool, 'pool.json')))
     tabs, records, n = [], {}, 0
     for t in spec['tabs']:
@@ -110,22 +141,24 @@ def main():
             cands = []
             for layer in s['layers']:
                 cands += [dict(r, layer=layer) for r in pool.get(layer, []) if r.get('file')]
+            if s.get('oga'):
+                cands += [dict(r, layer='opengameart') for r in oga_records(a.pool, s['oga'])]
             cands = list({r['id']: r for r in reversed(cands)}.values())[::-1]  # a recording two searches found, once
             if s.get('only'):
                 cands = [r for i in s['only'] for r in cands if r['id'] == i]
             skip = [w.lower() for w in s.get('skip', [])]
             cands = [r for r in cands if not any(w in r['name'].lower() for w in skip)]
-            for r in (cands if s.get('only') else cands[:MAX_PER_SOUND]):
-                lic = LICENCE.get(r['license'], r['license'])
-                if lic != 'CC0':  # fetch.py keeps CC0 only; checked again here
+            for r in (cands if s.get('only') else cands[:s.get('max', MAX_PER_SOUND)]):
+                lic = licence(r['license'])
+                if not lic:  # the fetchers keep CC0 and CC-BY only; checked again here
                     continue
                 wav = os.path.join(tmp, f"{r['id']}.wav")
                 full = to_wav(os.path.join(a.pool, r['file']), wav, CUT_S)
                 clip = f"clips/{s['id']}.{r['id']}.mp3"
                 to_mp3(wav, out, clip); n += 1
                 src = {'title': r['name'], 'author': r['username'], 'licence': lic, 'page': r['url'],
-                       'freesound_id': r['id'], 'length_s': full, 'downloads': r.get('num_downloads'),
-                       'query': r.get('query'), 'layer': r['layer']}
+                       'site': r.get('site', 'Freesound'), 'id': r['id'], 'length_s': full,
+                       'downloads': r.get('num_downloads'), 'query': r.get('query'), 'layer': r['layer']}
                 records.setdefault(s['id'], []).append(src)
                 about = (r.get('description') or '').replace('\r', ' ').replace('\n', ' ').strip()
                 versions.append({'key': str(r['id']), 'label': r['name'], 'game': False, 'clips': [clip],
@@ -139,8 +172,8 @@ def main():
                 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', tr['filter'], '-c:a', 'pcm_s16le', made], check=True)
                 clip = f"clips/{s['id']}.{tr['key']}.mp3"
                 to_mp3(made, out, clip); n += 1
-                src = {'title': r['name'], 'author': r['username'], 'licence': LICENCE.get(r['license'], r['license']),
-                       'page': r['url'], 'freesound_id': r['id'], 'length_s': full, 'downloads': r.get('num_downloads'),
+                src = {'title': r['name'], 'author': r['username'], 'licence': licence(r['license']),
+                       'page': r['url'], 'site': 'Freesound', 'id': r['id'], 'length_s': full, 'downloads': r.get('num_downloads'),
                        'query': r.get('query'), 'layer': tr['from_layer'], 'made': tr['filter']}
                 records.setdefault(s['id'], []).append(src)
                 versions.append({'key': tr['key'], 'label': tr['label'], 'game': False, 'clips': [clip], 'about': tr['about'],
@@ -148,9 +181,19 @@ def main():
             sounds.append({k: s[k] for k in ('id', 'title', 'about')} | {'versions': versions})
         tabs.append({k: t[k] for k in ('id', 'title', 'about')} | {'sounds': sounds})
     json.dump({'cut_s': CUT_S, 'tabs': tabs}, open(os.path.join(out, 'effects_board.json'), 'w'), indent=1)
-    json.dump({'_doc': "Every recording on the Sound effects board (#1381), by sound: its Freesound page, author and "
-                       "licence (CC0 only). Written by build_effects.py; the audio itself is not in the repo.",
-               'sounds': records}, open(os.path.join(HERE, 'candidates.json'), 'w'), indent=1)
+    stem = os.path.splitext(a.spec)[0]
+    cand = 'candidates.json' if stem == 'effects' else f'candidates_{stem}.json'
+    json.dump({'_doc': f"Every recording on the Sound effects board built from {a.spec} (#1381), by sound: its page "
+                       "(Freesound or OpenGameArt), author and licence (CC0 or CC-BY: credit CC-BY in CREDITS.md when "
+                       "used). Written by build_effects.py; the audio itself is not in the repo.",
+               'sounds': records}, open(os.path.join(HERE, cand), 'w'), indent=1)
+    if spec.get('page'):  # a second board: the same page under its own name, published from OUT_DIR
+        pg = spec['page']
+        html = open(os.path.join(HERE, 'effects_board.html')).read()
+        html = re.sub(r'<title>.*?</title>', f"<title>{pg['title']}</title>", html, count=1)
+        html = re.sub(r'<h1>.*?</h1>', f"<h1>{pg['title']}</h1>", html, count=1)
+        html = re.sub(r'(<p class="lede">).*?(</p>)', lambda m: m.group(1) + pg['lede'] + m.group(2), html, count=1, flags=re.S)
+        open(os.path.join(out, pg['file']), 'w').write(html)
     print(f"{sum(len(t['sounds']) for t in tabs)} sounds, {n} clips in {out}")
 
 

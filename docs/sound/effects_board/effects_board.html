@@ -131,7 +131,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertic
     meta.appendChild(document.createTextNode((v.game ? "" : (v.source.length_s + " s recording" + (v.cut ? ", first " + data.cut_s + " s here" : "") + " · ")) +
       "as recorded: peak " + m.peak_db + " dB, loudness " + m.rms_db + " dB "));
     if (v.source && /^https:\/\//.test(v.source.page)) {
-      const a = el("a", null, "Freesound page"); a.href = v.source.page; a.target = "_blank"; a.rel = "noopener"; meta.appendChild(a);
+      const a = el("a", null, (v.source.site || "Freesound") + " page"); a.href = v.source.page; a.target = "_blank"; a.rel = "noopener"; meta.appendChild(a);
     }
     box.appendChild(meta);
     return box;

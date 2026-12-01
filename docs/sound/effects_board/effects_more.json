@@ -1,0 +1,453 @@
+{
+ "_doc": "The second Sound effects board (#1381; Sean, 2026-12-01: 'do 1 and 2 for all sounds so far but make it its own board'): the same sounds as effects.json, with Freesound's plain CC-BY recordings (the first board took CC0 only) and OpenGameArt's CC0 and CC-BY ones (`oga`: the searches whose files it takes, kept when the file or page title has one of `words`). Its own page and db. CC-BY needs a credit in CREDITS.md when used.",
+ "page": {
+  "file": "effects_more.html",
+  "title": "Salt Creek Effects Board II",
+  "lede": "More recordings for every sound on the first board: Freesound's CC-BY sounds (the first board only had CC0) and OpenGameArt's. Each sound starts with what the game plays now (blue). Tap &ldquo;I like this&rdquo; on any you like; your likes here are kept apart from the first board's. Every clip plays at the same peak, so you compare the sound, not the volume."
+ },
+ "tabs": [
+  {
+   "id": "steps",
+   "title": "Steps",
+   "about": "Boots on boards, on dirt and on a porch, walking and running, and glass underfoot. Each sound starts with what the game plays now (made in code), then recordings to try. Tap “I like this” on any you like: the next session mixes the game's set from your likes.",
+   "sounds": [
+    {
+     "id": "step_boards",
+     "title": "Boots on boards",
+     "about": "Inside: the saloon, the store, the boardwalk. The game has four steps it takes turns with.",
+     "synth": [
+      "step_boards_0",
+      "step_boards_1",
+      "step_boards_2",
+      "step_boards_3"
+     ],
+     "layers": [
+      "step_boards_by"
+     ],
+     "oga": {
+      "queries": [
+       "footsteps",
+       "footstep",
+       "foley"
+      ],
+      "words": [
+       "wood",
+       "board",
+       "floor",
+       "indoor"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "step_porch",
+     "title": "Boots on a porch",
+     "about": "Hollow boards over air: porches and the boardwalk. The game uses the boards' steps for these now.",
+     "synth": [
+      "step_boards_0",
+      "step_boards_1"
+     ],
+     "layers": [
+      "step_porch_by"
+     ],
+     "oga": {
+      "queries": [
+       "footsteps",
+       "footstep",
+       "foley"
+      ],
+      "words": [
+       "porch",
+       "deck",
+       "hollow",
+       "stair",
+       "wood"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "step_overhead",
+     "title": "Boots overhead",
+     "about": "A man walking on the floor above you (the saloon's or the hotel's upstairs; Sean, 2026-12-01). The game plays the boards' steps through a floor as through a wall: the highs cut (700 Hz) and 6 dB quieter; a timber floor overhead booms and knocks more than that. Few recordings of this are free (most were stairs), so there's also a try: your liked boots-on-wood recording through a floor.",
+     "synth": [
+      "step_boards_0",
+      "step_boards_1",
+      "step_boards_2",
+      "step_boards_3"
+     ],
+     "synth_bus": "Muffled",
+     "layers": [
+      "step_overhead_by"
+     ],
+     "max": 24
+    },
+    {
+     "id": "squeak",
+     "title": "Floorboard squeaks",
+     "about": "A board giving under a boot (Sean, 2026-12-01): not in the game yet. Played now and then under steps on old boards, the saloon's upstairs, the hotel's halls.",
+     "synth": [],
+     "layers": [
+      "squeak_by"
+     ],
+     "oga": {
+      "queries": [
+       "floor creak",
+       "foley",
+       "footsteps"
+      ],
+      "words": [
+       "creak",
+       "squeak"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "step_dirt",
+     "title": "Boots on dirt",
+     "about": "The street and the valley. Four steps in turn.",
+     "synth": [
+      "step_dirt_0",
+      "step_dirt_1",
+      "step_dirt_2",
+      "step_dirt_3"
+     ],
+     "layers": [
+      "step_dirt_by"
+     ],
+     "oga": {
+      "queries": [
+       "footsteps",
+       "footstep",
+       "foley"
+      ],
+      "words": [
+       "dirt",
+       "gravel",
+       "sand",
+       "ground",
+       "grass",
+       "earth",
+       "dust"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "run",
+     "title": "Running",
+     "about": "The game plays the same steps louder and closer together when a man runs; a recording of running might sit better.",
+     "synth": [
+      "step_boards_0",
+      "step_dirt_0"
+     ],
+     "layers": [
+      "run_by"
+     ],
+     "oga": {
+      "queries": [
+       "footsteps",
+       "footstep",
+       "foley"
+      ],
+      "words": [
+       "run"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "spurs",
+     "title": "Spurs",
+     "about": "Not in the game yet: a jingle under a cowboy's steps, if you want one. Freesound has no other free spur recordings (two searches); if you want spurs, the next session can make them from this one.",
+     "synth": [],
+     "layers": [
+      "spurs_by"
+     ],
+     "oga": {
+      "queries": [
+       "footsteps",
+       "footstep",
+       "foley"
+      ],
+      "words": [
+       "spur",
+       "jingle"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "glass_crunch",
+     "title": "Glass underfoot",
+     "about": "Stepping on a broken pane or bottle (yours and other men's).",
+     "synth": [
+      "glass_crunch"
+     ],
+     "layers": [
+      "glass_crunch_by"
+     ],
+     "oga": {
+      "queries": [
+       "glass break",
+       "foley"
+      ],
+      "words": [
+       "glass",
+       "shard"
+      ]
+     },
+     "max": 24
+    }
+   ]
+  },
+  {
+   "id": "bodies",
+   "title": "Bodies and things landing",
+   "about": "A man going down, a dropped revolver, a spent case landing, a punch or kick, a ball striking a man. What the game plays now first, then recordings to try.",
+   "sounds": [
+    {
+     "id": "body_fall",
+     "title": "A man going down",
+     "about": "On boards and on dirt.",
+     "synth": [
+      "body_fall_boards",
+      "body_fall_dirt"
+     ],
+     "layers": [
+      "body_fall_by"
+     ],
+     "oga": {
+      "queries": [
+       "body fall",
+       "foley",
+       "hit impact"
+      ],
+      "words": [
+       "fall",
+       "body",
+       "thud"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "gun_drop",
+     "title": "A dropped revolver",
+     "about": "On boards and on dirt.",
+     "synth": [
+      "gun_drop_boards",
+      "gun_drop_dirt"
+     ],
+     "layers": [
+      "gun_drop_by"
+     ],
+     "oga": {
+      "queries": [
+       "bullet",
+       "foley",
+       "shell casing"
+      ],
+      "words": [
+       "gun",
+       "pistol",
+       "revolver"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "case",
+     "title": "A spent case landing",
+     "about": "Brass knocked out of a cylinder, on boards and on dirt.",
+     "synth": [
+      "case_boards",
+      "case_dirt"
+     ],
+     "layers": [
+      "case_by"
+     ],
+     "oga": {
+      "queries": [
+       "shell casing",
+       "bullet",
+       "foley"
+      ],
+      "words": [
+       "shell",
+       "casing",
+       "case",
+       "brass"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "thump",
+     "title": "A punch or kick landing",
+     "about": "Fists and boots in a fight.",
+     "synth": [
+      "thump"
+     ],
+     "layers": [
+      "punch_by"
+     ],
+     "oga": {
+      "queries": [
+       "punch",
+       "hit impact"
+      ],
+      "words": [
+       "punch",
+       "kick",
+       "hit",
+       "smack"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "flesh",
+     "title": "A ball striking a man",
+     "about": "The hit itself, under the shot. A ball into a man is a dull thud, not a wet splat (Sean, 2026-12-01): the gushy ones are gone.",
+     "synth": [
+      "flesh"
+     ],
+     "layers": [
+      "flesh_by"
+     ],
+     "oga": {
+      "queries": [
+       "bullet impact",
+       "hit impact",
+       "punch"
+      ],
+      "words": [
+       "body",
+       "flesh",
+       "thud",
+       "hit"
+      ]
+     },
+     "max": 24
+    }
+   ]
+  },
+  {
+   "id": "strikes",
+   "title": "Ball strikes",
+   "about": "A ball hitting wood, dirt, metal and stone (Sean, 2026-12-01: a thud, not a gush). Real bullet impacts are rare in free recordings, so rocks, arrows and knocks are here as stand-ins for the thud. Glances, ricochets and a ball going past come later in this tab.",
+   "sounds": [
+    {
+     "id": "impact_wood",
+     "title": "Into wood",
+     "about": "Walls, posts, the bar, a door.",
+     "synth": [
+      "impact_wood"
+     ],
+     "layers": [
+      "impact_wood_by"
+     ],
+     "oga": {
+      "queries": [
+       "bullet impact",
+       "wood hit",
+       "hit impact",
+       "bullet",
+       "ricochet"
+      ],
+      "words": [
+       "wood",
+       "timber",
+       "plank"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "impact_dirt",
+     "title": "Into dirt",
+     "about": "The street and the valley floor.",
+     "synth": [
+      "impact_dirt"
+     ],
+     "layers": [
+      "impact_dirt_by"
+     ],
+     "oga": {
+      "queries": [
+       "bullet impact",
+       "hit impact",
+       "bullet",
+       "ricochet"
+      ],
+      "words": [
+       "dirt",
+       "ground",
+       "sand",
+       "earth",
+       "mud"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "impact_metal",
+     "title": "Into metal",
+     "about": "A stove, a lamp, a bucket, iron hardware.",
+     "synth": [
+      "impact_metal"
+     ],
+     "layers": [
+      "impact_metal_by"
+     ],
+     "oga": {
+      "queries": [
+       "bullet impact",
+       "metal hit",
+       "hit impact",
+       "bullet",
+       "ricochet"
+      ],
+      "words": [
+       "metal",
+       "ricochet",
+       "ping",
+       "steel",
+       "iron",
+       "ricco"
+      ]
+     },
+     "max": 24
+    },
+    {
+     "id": "impact_stone",
+     "title": "Into stone",
+     "about": "Foundations, chimneys, rock.",
+     "synth": [
+      "impact_stone"
+     ],
+     "layers": [
+      "impact_stone_by"
+     ],
+     "oga": {
+      "queries": [
+       "bullet impact",
+       "hit impact",
+       "bullet",
+       "ricochet"
+      ],
+      "words": [
+       "stone",
+       "rock",
+       "concrete",
+       "brick"
+      ]
+     },
+     "max": 24
+    }
+   ]
+  }
+ ]
+}
