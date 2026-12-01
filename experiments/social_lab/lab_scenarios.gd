@@ -381,6 +381,8 @@ func verb(t: RefCounted, v: String) -> void:
 		rec.regard = int(rec.regard) + 1
 	if news_new:
 		rec.news = int(rec.news) + 1
+	if spoke:
+		rec.spoke = int(rec.get("spoke", 0)) + 1  # (every day's, not only the detail week's)
 	if spoke or moved or news_new:
 		rec.answered = int(rec.answered) + 1
 	t.checks.call(&"verb", t, v, spoke, moved, news_new, men)

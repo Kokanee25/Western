@@ -147,14 +147,14 @@ def summary(runs, out, lines):
     miss = {}
     for r in runs:
         for v, x in r["agg"]["verbs"].items():
-            for k in ("n", "done", "answered", "news", "regard", "no_target"):
+            for k in ("n", "done", "answered", "news", "regard", "no_target", "spoke"):
                 vt[v][k] += int(x.get(k, 0))
             if x.get("missing"):
                 miss[v] = x["missing"]
     vline = verb_lines(runs)
     for v in sorted(vt, key=lambda v: (v in miss, -vt[v]["done"])):
         x = vt[v]
-        md.append("| %s | %d | %d | %d | %d | %d | %d | %d | %s |" % (v, x["n"], x["done"], x["answered"], vline.get(v, 0), x["news"],
+        md.append("| %s | %d | %d | %d | %d | %d | %d | %d | %s |" % (v, x["n"], x["done"], x["answered"], x["spoke"] or vline.get(v, 0), x["news"],
                   x["regard"], x["no_target"], "MISSING: " + miss[v] if v in miss else "yes"))
     md.append("")
     # Incidents.
@@ -348,7 +348,7 @@ VERB_ANSWERS = {
     "warned_earl": (["news.night.warned_earl"], 2), "sat_still": (["news.night.sat_still"], 2), "grabbed_cody": (["news.night.grabbed_cody"], 2),
     "nod": (["drunk.nod"], 1), "shake": (["drunk.shake"], 1), "stood_sarge": (["drunk.drink", "news.bar.stood_sarge"], 2),
     "jail_sarge": (["drunk.lead", "drunk.jail", "news.bar.jailed_sarge"], 3), "let_go_sarge": (["drunk.let_go"], 1),
-    "arrest": ([], 4), "helped": ([], 3), "cheated_at_cards": ([], 3), "ignored_crime": ([], 3), "look_away": ([], 3),
+    "arrest": (["react.arrest", "news.arrest"], 4), "helped": ([], 3), "cheated_at_cards": ([], 3), "ignored_crime": ([], 3), "look_away": ([], 3),
     "detain": ([], 3), "drunk_tank": ([], 3), "take_to_jail": ([], 3),
 }
 

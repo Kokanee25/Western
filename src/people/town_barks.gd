@@ -18,7 +18,9 @@ extends RefCounted
 ##   under a roof, #1272: "Get in and shut it" from a woman already in the saloon); `opinion` {name: at
 ##   least}; `once` "ever" (said once in the game, not once a day); `you` tags of Harlan's that must
 ##   all be in ctx `you` ("!x": must not be; TownDrunk.you_tags, #1312: what the drunk sees on him and
-##   the town knows he did today), each counting 3; `sober` (true or false: the drunk's own, #1312).
+##   the town knows he did today), each counting 3; `sober` (true or false: the drunk's own, #1312);
+##   `law` what the law verb was done to (TownLaw, #1433: `shooter` a man the town holds shot somebody,
+##   `man` anyone else), a value or a list.
 ## The rules: the most specific line that fits wins (`specificity`, his own pool's one more; then a
 ## line of his own pool before a shared one); a person says a given line once a day; nobody says a line another said in
 ## the last `same_line_s`; the speaker must hold the news (view, whom, who_you are his own
@@ -131,6 +133,9 @@ static func holds(c: Dictionary, ctx: Dictionary) -> bool:
 					return false
 			"spot":
 				if not _is_in(String(ctx.get("spot", "")), want):
+					return false
+			"law":
+				if not _is_in(String(ctx.get("law", "")), want):
 					return false
 			"at":
 				var tags: Array = ctx.get("at", [])
