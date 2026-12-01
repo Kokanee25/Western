@@ -17,6 +17,7 @@ A like is saved in the page's db as likes/<sound>.<key>; the key is the Freesoun
 import argparse
 import json
 import os
+import re
 import subprocess
 import wave
 
@@ -57,6 +58,15 @@ def to_wav(src, dst, cut):
     return round(dur, 2)
 
 
+def bus_filter(bus):
+    """The ffmpeg filter that stands in for a GameAudio bus's wall effects (Muffled: a low-pass at wall_cutoff_hz and
+    wall_db, read from src/audio/sound_tuning.gd). Godot's filter isn't ffmpeg's: close, not the same."""
+    if bus != 'Muffled':
+        raise SystemExit(f'unknown synth_bus {bus}')
+    k = dict(re.findall(r'@export var (wall_cutoff_hz|wall_db) := (-?[0-9.]+)', open(os.path.join(ROOT, 'src', 'audio', 'sound_tuning.gd')).read()))
+    return f"lowpass=f={float(k['wall_cutoff_hz']):.0f},volume={float(k['wall_db']):.1f}dB"
+
+
 def to_mp3(wav, out, clip):
     """Level the WAV's peak to PEAK_DB and write it as an MP3 clip."""
     gain = PEAK_DB - numbers(wav)['peak_db']
@@ -85,10 +95,17 @@ def main():
                 clips = []
                 for sid in s['synth']:
                     clip = f"clips/{s['id']}.game.{sid}.mp3"
-                    to_mp3(os.path.join(a.synth, sid + '.wav'), out, clip); clips.append(clip); n += 1
+                    src = os.path.join(a.synth, sid + '.wav')
+                    if s.get('synth_bus'):  # heard through a floor or wall: the bus's filter first
+                        heard = os.path.join(tmp, f"{s['id']}.{sid}.wav")
+                        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', bus_filter(s['synth_bus']),
+                                        '-c:a', 'pcm_s16le', heard], check=True)
+                        src = heard
+                    to_mp3(src, out, clip); clips.append(clip); n += 1
                 versions.append({'key': 'game', 'label': 'In the game now', 'game': True, 'clips': clips,
                                  'about': 'Made in code (SynthSounds: ' + ', '.join(s['synth']) + ')' +
-                                          (', played in turn' if len(clips) > 1 else ''),
+                                          (', played in turn' if len(clips) > 1 else '') +
+                                          (f", heard through the {s['synth_bus']} bus ({bus_filter(s['synth_bus'])})" if s.get('synth_bus') else ''),
                                  'm': numbers(os.path.join(a.synth, s['synth'][0] + '.wav')), 'source': None})
             cands = []
             for layer in s['layers']:

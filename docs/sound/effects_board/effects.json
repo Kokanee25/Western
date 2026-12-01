@@ -1,5 +1,5 @@
 {
- "_doc": "The Sound effects board (#1381; Sean, 2026-11-30: its own board beside the guns' #1350, a tab a kind of sound, mix and match). A tab holds sounds; a sound shows what the game plays now (SynthSounds' ids, dumped by dump_synth.gd) beside recordings to audition (the Freesound pool's `layers`, CC0, fetched by .github/workflows/sounds_effects.yml). Sean taps 'I like this'; the next session mixes a set from his likes. Built by build_effects.py. A sound's `skip`: words in a recording's title that drop it (searches that found the wrong thing).",
+ "_doc": "The Sound effects board (#1381; Sean, 2026-11-30: its own board beside the guns' #1350, a tab a kind of sound, mix and match). A tab holds sounds; a sound shows what the game plays now (SynthSounds' ids, dumped by dump_synth.gd) beside recordings to audition (the Freesound pool's `layers`, CC0, fetched by .github/workflows/sounds_effects.yml). Sean taps 'I like this'; the next session mixes a set from his likes. Built by build_effects.py. A sound's `skip`: words in a recording's title that drop it (searches that found the wrong thing). A sound's `synth_bus`: the game's bus it is heard through (Muffled: GameAudio's wall low-pass and level, from sound_tuning.gd), applied to its code-made clips.",
  "tabs": [
   {
    "id": "steps",
@@ -34,6 +34,21 @@
      ],
      "layers": [
       "step_porch"
+     ]
+    },
+    {
+     "id": "step_overhead",
+     "title": "Boots overhead",
+     "about": "A man walking on the floor above you (the saloon's or the hotel's upstairs; Sean, 2026-12-01). The game plays the boards' steps through a floor as through a wall: the highs cut (700 Hz) and 6 dB quieter. A timber floor overhead booms and creaks more than that.",
+     "synth": [
+      "step_boards_0",
+      "step_boards_1",
+      "step_boards_2",
+      "step_boards_3"
+     ],
+     "synth_bus": "Muffled",
+     "layers": [
+      "step_overhead"
      ]
     },
     {
