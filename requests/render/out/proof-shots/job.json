@@ -1,0 +1,21 @@
+{
+ "ok": false,
+ "started": "2026-12-01T16:22:10+00:00",
+ "month_spend_before": null,
+ "balance_before": 9.9963863333,
+ "pod": "05zqpf89suvp6t",
+ "gpu": "NVIDIA RTX A5000",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.27,
+ "data_center": "CA-MTL-1",
+ "ready_s": 29,
+ "upload_s": 53,
+ "job_s": 18,
+ "exit": 1,
+ "pod_minutes": 1.69,
+ "terminated": true,
+ "cost_estimate": 0.0076,
+ "month_spend_after": null,
+ "balance_after": 9.9963863333,
+ "wall_s": 107
+}
