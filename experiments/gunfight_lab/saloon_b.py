@@ -104,11 +104,12 @@ def perf_table(groups):
             v = (st.mean(xs) if key in ("people_calm_ms", "frame_ms", "frame_p95_ms") else med(xs)) if xs else float("nan")
             cells.append("%.2f / **%.2f**" % (v, v * SEAN))
         lines.append("| %s | %s | %s |" % (name, "14 (the frame)" if "frame" in key and "hitch" not in name else "", " | ".join(cells)))
-    for name, key in [("Frames over 16.7 ms here, a fight", "16.7"), ("Frames over 28 ms here (twice the budget), a fight", "28")]:
+    for name, key in [("Frames over 16.7 ms here, a fight", "16.7"), ("Frames over 28 ms here, a fight", "28"),
+                      ("Frames over 43 ms here (28 at Sean's, twice the budget), a fight; the fights with none", "43")]:
         cells = []
         for g, ps in pm.items():
-            xs = [p.get("frames_over_ms", {}).get(key, 0) for p in ps if "frames_over_ms" in p]
-            cells.append("%.1f" % st.mean(xs) if xs else "–")
+            xs = [p.get("frames_over_ms", {}).get(key, 0) for p in ps if key in p.get("frames_over_ms", {})]
+            cells.append(("%.1f" % st.mean(xs) + ("; %d of %d" % (sum(1 for x in xs if x == 0), len(xs)) if key == "43" else "")) if xs else "–")
         lines.append("| %s | | %s |" % (name, " | ".join(cells)))
     for name, key in [("Gang brain frames over 2 ms, a fight", "outlaw_brain_long_frames")]:
         cells = []
