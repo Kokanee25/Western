@@ -1711,11 +1711,17 @@ func _on_hours_passed(hours: float, _why: StringName) -> void:
 	fear = 0.0
 	_set_mood(Mood.CALM)
 	_after_fight()
-	if places and hold.is_empty() and body.physiology.can_stand() and not body.limp and not body.prone:
+	if places and hold.is_empty() and _gone_after_hours() and body.physiology.can_stand() and not body.limp and not body.prone:
 		agenda.clear()
 		left_town.emit()
 		Events.person_left.emit(body, &"day_done")
 		body.queue_free()
+
+
+## Through the hours you were out, he's had his day and gone (a man with a day in town; CompanionBrain:
+## only a companion who's turned on you).
+func _gone_after_hours() -> bool:
+	return true
 
 
 ## A fight's over and he's still standing: he's done with this town for today.
