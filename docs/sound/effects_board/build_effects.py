@@ -110,6 +110,8 @@ def main():
             cands = []
             for layer in s['layers']:
                 cands += [dict(r, layer=layer) for r in pool.get(layer, []) if r.get('file')]
+            if s.get('only'):
+                cands = [r for i in s['only'] for r in cands if r['id'] == i]
             skip = [w.lower() for w in s.get('skip', [])]
             cands = [r for r in cands if not any(w in r['name'].lower() for w in skip)]
             for r in cands[:MAX_PER_SOUND]:
@@ -128,6 +130,20 @@ def main():
                 versions.append({'key': str(r['id']), 'label': r['name'], 'game': False, 'clips': [clip],
                                  'about': (about[:220] + '…') if len(about) > 220 else about,
                                  'cut': full > CUT_S, 'm': numbers(wav), 'source': src})
+            for tr in s.get('tries', []):  # an idea to hear: another layer's recording through a filter
+                r = next(x for x in pool.get(tr['from_layer'], []) if x['id'] == tr['from_id'])
+                wav = os.path.join(tmp, f"{s['id']}.{tr['key']}.wav")
+                full = to_wav(os.path.join(a.pool, r['file']), wav, CUT_S)
+                made = os.path.join(tmp, f"{s['id']}.{tr['key']}.made.wav")
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', tr['filter'], '-c:a', 'pcm_s16le', made], check=True)
+                clip = f"clips/{s['id']}.{tr['key']}.mp3"
+                to_mp3(made, out, clip); n += 1
+                src = {'title': r['name'], 'author': r['username'], 'licence': LICENCE.get(r['license'], r['license']),
+                       'page': r['url'], 'freesound_id': r['id'], 'length_s': full, 'downloads': r.get('num_downloads'),
+                       'query': r.get('query'), 'layer': tr['from_layer'], 'made': tr['filter']}
+                records.setdefault(s['id'], []).append(src)
+                versions.append({'key': tr['key'], 'label': tr['label'], 'game': False, 'clips': [clip], 'about': tr['about'],
+                                 'cut': full > CUT_S, 'm': numbers(made), 'source': src})
             sounds.append({k: s[k] for k in ('id', 'title', 'about')} | {'versions': versions})
         tabs.append({k: t[k] for k in ('id', 'title', 'about')} | {'sounds': sounds})
     json.dump({'cut_s': CUT_S, 'tabs': tabs}, open(os.path.join(out, 'effects_board.json'), 'w'), indent=1)

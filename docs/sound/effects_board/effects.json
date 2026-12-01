@@ -1,5 +1,5 @@
 {
- "_doc": "The Sound effects board (#1381; Sean, 2026-11-30: its own board beside the guns' #1350, a tab a kind of sound, mix and match). A tab holds sounds; a sound shows what the game plays now (SynthSounds' ids, dumped by dump_synth.gd) beside recordings to audition (the Freesound pool's `layers`, CC0, fetched by .github/workflows/sounds_effects.yml). Sean taps 'I like this'; the next session mixes a set from his likes. Built by build_effects.py. A sound's `skip`: words in a recording's title that drop it (searches that found the wrong thing). A sound's `synth_bus`: the game's bus it is heard through (Muffled: GameAudio's wall low-pass and level, from sound_tuning.gd), applied to its code-made clips.",
+ "_doc": "The Sound effects board (#1381; Sean, 2026-11-30: its own board beside the guns' #1350, a tab a kind of sound, mix and match). A tab holds sounds; a sound shows what the game plays now (SynthSounds' ids, dumped by dump_synth.gd) beside recordings to audition (the Freesound pool's `layers`, CC0, fetched by .github/workflows/sounds_effects.yml). Sean taps 'I like this'; the next session mixes a set from his likes. Built by build_effects.py. A sound's `skip`: words in a recording's title that drop it (searches that found the wrong thing). A sound's `synth_bus`: the game's bus it is heard through (Muffled: GameAudio's wall low-pass and level, from sound_tuning.gd), applied to its code-made clips. `only`: the pool ids a sound shows, in order (a search that found mostly the wrong thing). `tries`: a recording from another layer put through an ffmpeg filter, to hear an idea.",
  "tabs": [
   {
    "id": "steps",
@@ -39,7 +39,7 @@
     {
      "id": "step_overhead",
      "title": "Boots overhead",
-     "about": "A man walking on the floor above you (the saloon's or the hotel's upstairs; Sean, 2026-12-01). The game plays the boards' steps through a floor as through a wall: the highs cut (700 Hz) and 6 dB quieter. A timber floor overhead booms and creaks more than that.",
+     "about": "A man walking on the floor above you (the saloon's or the hotel's upstairs; Sean, 2026-12-01). The game plays the boards' steps through a floor as through a wall: the highs cut (700 Hz) and 6 dB quieter; a timber floor overhead booms and knocks more than that. Few recordings of this are free (most were stairs), so there's also a try: your liked boots-on-wood recording through a floor.",
      "synth": [
       "step_boards_0",
       "step_boards_1",
@@ -49,6 +49,24 @@
      "synth_bus": "Muffled",
      "layers": [
       "step_overhead"
+     ],
+     "only": [
+      451238,
+      91259,
+      91260,
+      515279,
+      630413,
+      50724
+     ],
+     "tries": [
+      {
+       "key": "floor533044",
+       "label": "A try: your liked boots on wood, through a floor",
+       "from_layer": "step_boards",
+       "from_id": 533044,
+       "filter": "highpass=f=50,lowpass=f=420,equalizer=f=110:t=o:w=1.2:g=9,equalizer=f=240:t=o:w=1:g=3,aecho=0.8:0.5:14|29:0.35|0.18",
+       "about": "Nox_Sound's boots on a wood floor (you liked it) with the highs cut at 420 Hz, the joists' boom around 110 Hz brought up 9 dB and a short knock in the boards (14 and 29 ms echoes). Made here, not a recording of a floor above."
+      }
      ]
     },
     {

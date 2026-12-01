@@ -192,6 +192,86 @@
     "layer": "step_porch"
    }
   ],
+  "step_overhead": [
+   {
+    "title": "Thumping/walking from upstairs",
+    "author": "wlabarron",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/wlabarron/sounds/451238/",
+    "freesound_id": 451238,
+    "length_s": 4.22,
+    "downloads": 941,
+    "query": "upstairs footsteps",
+    "layer": "step_overhead"
+   },
+   {
+    "title": "Noisy Neighbors Foley.wav",
+    "author": "Kevinflo",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Kevinflo/sounds/91259/",
+    "freesound_id": 91259,
+    "length_s": 27.33,
+    "downloads": 916,
+    "query": "upstairs footsteps",
+    "layer": "step_overhead"
+   },
+   {
+    "title": "Noisy Neighbors Real.wav",
+    "author": "Kevinflo",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Kevinflo/sounds/91260/",
+    "freesound_id": 91260,
+    "length_s": 23.45,
+    "downloads": 659,
+    "query": "neighbor upstairs",
+    "layer": "step_overhead"
+   },
+   {
+    "title": "Fx_silla_arrastrandose.wav",
+    "author": "Metalchemyx",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Metalchemyx/sounds/515279/",
+    "freesound_id": 515279,
+    "length_s": 15.0,
+    "downloads": 378,
+    "query": "neighbours upstairs",
+    "layer": "step_overhead"
+   },
+   {
+    "title": "Noisy Neighbours_Renovation works (dropping and dragging objects).wav",
+    "author": "KaleidacousticsAudio",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/KaleidacousticsAudio/sounds/630413/",
+    "freesound_id": 630413,
+    "length_s": 11.69,
+    "downloads": 159,
+    "query": "neighbours upstairs",
+    "layer": "step_overhead"
+   },
+   {
+    "title": "Footsteps Metallic Muffled Louder.wav",
+    "author": "RutgerMuller",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/RutgerMuller/sounds/50724/",
+    "freesound_id": 50724,
+    "length_s": 5.66,
+    "downloads": 7760,
+    "query": "muffled footsteps",
+    "layer": "step_overhead"
+   },
+   {
+    "title": "Footsteps_Boots_Wood_Mono.wav",
+    "author": "Nox_Sound",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Nox_Sound/sounds/533044/",
+    "freesound_id": 533044,
+    "length_s": 11.46,
+    "downloads": 4109,
+    "query": "footsteps wood floor",
+    "layer": "step_boards",
+    "made": "highpass=f=50,lowpass=f=420,equalizer=f=110:t=o:w=1.2:g=9,equalizer=f=240:t=o:w=1:g=3,aecho=0.8:0.5:14|29:0.35|0.18"
+   }
+  ],
   "step_dirt": [
    {
     "title": "Footsteps_6_Dirt_shoe.wav",

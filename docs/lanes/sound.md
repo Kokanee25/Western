@@ -46,7 +46,7 @@ history. Keep under ~10 KB. History to 2026-11-11: `docs/status/current-state-20
   Next: casting (#836, the sheriff's first), then 3-4 takes a line, then into the game.
 - **The Sound effects board (#1381)**: its own board beside the guns' (`docs/sound/effects_board/`, page
   https://claude.ai/artifact/RFjqiJuS9aRjvThkF4k8Eo; likes in its db as `likes/<sound>.<freesound id>`, notes as
-  `notes/<sound>`). Tabs Steps and Bodies up; waiting on Sean's likes (#1387). Next: mix from them into
+  `notes/<sound>`). Tabs Steps (with Boots overhead, Sean 2026-12-01: a floor's muffle via `synth_bus`, and a `tries` filter idea) and Bodies up; waiting on Sean's likes (#1387). Next: mix from them into
   assets/audio/<kind>/ with a sets.json behind a setting at 0, then tabs 3-5 (strikes, breaking, rooms). Branch
   claude/sound-effects-board (unmerged). Its pool: workflow `sounds_effects.yml` -> branch
   `claude/sound-effects-board-pool`, sealed to `tools/sounds/effects_key.pub`; the private key was in that

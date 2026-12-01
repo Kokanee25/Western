@@ -1,5 +1,5 @@
 {
- "_doc": "What tools/sounds/fetch.py searches Freesound for (CC0 only) for the Sound effects board (#1381; Sean, 2026-11-30): tab 1 the steps (step_*, glass_crunch), tab 2 bodies and things landing (body_fall_*, gun_drop_*, case_*, thump, flesh). Run by .github/workflows/sounds_effects.yml on claude/sound-effects* branches. min_s/max_s: the recording's length; keep: how many of the layer go in the pool.",
+ "_doc": "What tools/sounds/fetch.py searches Freesound for (CC0 only) for the Sound effects board (#1381; Sean, 2026-11-30): tab 1 the steps (step_*, glass_crunch), tab 2 bodies and things landing (body_fall_*, gun_drop_*, case_*, thump, flesh). Run by .github/workflows/sounds_effects.yml on claude/sound-effects* branches. min_s/max_s: the recording's length; keep: how many of the layer go in the pool. step_overhead added 2026-12-01 (Sean: boots heard from a second floor).",
  "per_query": 6,
  "layers": {
   "step_boards": {
@@ -140,6 +140,23 @@
     "bullet hit flesh",
     "flesh impact",
     "body hit meat"
+   ]
+  },
+  "step_overhead": {
+   "min_s": 0.5,
+   "max_s": 30,
+   "keep": 20,
+   "queries": [
+    "upstairs footsteps",
+    "neighbor upstairs",
+    "neighbours upstairs",
+    "upstairs walking",
+    "muffled footsteps",
+    "footsteps through ceiling",
+    "apartment footsteps",
+    "floor above walking",
+    "upstairs thumping",
+    "footsteps upper floor"
    ]
   }
  }
