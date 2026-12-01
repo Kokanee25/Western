@@ -19,7 +19,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   Earl laid on the floor, not "on the table"; carry.street, morning.coat and the undertaker's lines unwired.
   **The night answers you (#1284; unarmed, Sean 2026-11-30):** G warns Earl, E gets you up (at Cody if in reach),
   your hands or the stranger's whiskey thrown at Cody, sat still: each answered, regard, news (`news.night.*`);
-  bench `experiments/answers/` "Step 4". Open: no chair to throw (no picking up props); 18 lines wait on #1150.
+  bench `experiments/answers/` "Step 4". Open: no chair to throw (no picking up props); 17 new lines wait on #1150.
 - **The scripts' lines (#1060):** the OK'd scripts' words; callbacks gated on facts (`sheriff.shook`,
   `nolaw.seen_from`, `sheriff.care`, `nolaw.accepted`, `nojustice.answer`; `nojustice.kett_saw_joe` with Joe's hat off
   at the knife). Left: `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`;
