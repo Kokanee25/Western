@@ -21,16 +21,19 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   `assets/people/private/` (model `private/<build>`; never committed, #692's licence) with three lighter
   levels cut at load (`<build>_lod1..3`), the grooms' alpha cut, textures at most 2048. Fetched by
   `tools/characters/fetch_private.sh <build>` (a frozen GLB over 100 MB is in `.glb.part0/1`).
-- **The MetaHuman townsman** (`sean_metahuman_t1`, frozen; NOT Harlan, Sean 2026-11-26; #1282): the bundle's
-  trousers, boots and hat with the sewn shirt and our red-brown vest. `config/private_cast.json` casts him as
-  every man (`everyone`) but the women and the player, in eight `looks` (tints, hatless, shirtsleeves, beard or
-  mustache off); HumanBody._ready casts any man; tests run uncast (`PeopleBodies.cast_suspended`). On in debug
-  and local builds, **off in release exports** (`release`) until #1300 encrypts the pack. Sean's build with the
-  cast: the Studio's `private_build.yml` (Actions, or push `private_build.txt` naming a game build tag to a
-  `claude/studio-*` branch) -> the Studio's private release `private-build`. The public CI still fetches only
-  s3 (for the hands): keep it so. People cost as the Studio men's (night saloon ~4.1/4.0 ms either way).
-  Left (critic): clones across the saloon at night; his neck's back dark with orange specks; the beard rim
-  spiky; two hats sized oddly. The bundle's whole Jacket lost to our vest (Studio METAHUMAN.md).
+- **The MetaHuman townsman** (NOT Harlan, Sean 2026-11-26; #1282, #1404): `config/private_cast.json` casts him as
+  every man (`everyone`) but the women and the player. **The wardrobe** (#1404): two builds, `sean_metahuman_k1`
+  (the working man: the shirt cut to his measures with sleeves rolled, braces, sewn trousers) and `c1` (the
+  cowboy: our vest, kerchief, chaps), and eight `looks` over them (six `outfit`s): a look's `build` when it's laid
+  in, else the cast's `build` (t1, frozen); tints (`braces`, `kerchief`, `chaps` too) and `off`. Picked by id, the
+  same every day. k1 and c1 aren't frozen until Sean's word (the #1404 waiting-on-Sean issue);
+  `fetch_private.sh --cast` lays in every build the cast names and skips an unfrozen one. On in debug and local
+  builds, **off in release exports** until #1300. Sean's build with the cast: the Studio's `private_build.yml`
+  (default `cast`) -> its private release `private-build`. The public CI fetches only s3 (for the hands).
+  Bench (valley, 15 townsfolk, headless): load peak 3,467 MB with the wardrobe (3,448 with t1 alone); night
+  people 6.0-6.4 ms against 5.5-5.8 with t1 alone on this workspace (cause not found; both over 4.0 here).
+  Left: the Meshy hat (#1343) not in the game yet; the trousers sewn or the bundle's (Sean's pick); his neck's
+  back, the beard rim; saloon B's wide shots run lavapipe out of memory (close views draw, on Vulkan at 960x540).
 
 ## Open
 - **First-person hands, option 2: in the game** (#914). `HeldHand` cuts MetaHuman Sean's hands, cuff and coat
@@ -55,10 +58,10 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 - A MetaHuman's finger bones point +Y to the tip with the hinge flipped (rest hand ~20° closed):
   `HeldHand._canonical_fingers` reframes them (from #919, closed unmerged; its Studio branch kept).
 - Talking face: four men's jaws go back more than down (#247).
-- **The townsman's sewn clothes** (Studio, private; its `docs/METAHUMAN.md`): shirt and trousers from period
-  patterns (w8, #1013, paused), our vest (w12) on him in t1. Still open: whether the shirt and trousers are cut
-  to his measures like the vest (#1209's second question). Store empty in a new container: rebuild what you need
-  (free, ~4-6 min); the Studio's body shots need ~11 GB, run them alone.
+- **The townsman's sewn clothes** (Studio, private; its `docs/METAHUMAN.md` "The townsfolk wardrobe"): the shirt
+  is cut to his measures (`sewn_shirt_r2`); braces, kerchief and chaps in `sew_extras.py` (`hides: false`: a look
+  may leave them off). Store empty in a new container: rebuild what you need (free, ~4-6 min); the Studio's body
+  shots need ~11 GB, run them alone (with a build beside them the kernel kills them).
 - Proper garments (shirt, waistcoat, trousers as their own meshes): brief first; not in the slice.
 - The run's planting foot drifts (foot IK).
 - **Joe's people's clothes** (#1096): brief `docs/briefs/ute-dress.md` (plain, no beads etc.); waiting on Sean's OK of
