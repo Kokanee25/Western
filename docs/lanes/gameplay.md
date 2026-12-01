@@ -91,9 +91,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `folk_day_book`, `folk_indoors`, `folk_save` (via `vf.`); `spec_building.gd` (#1379) into `building_openings`,
   `building_stairs`, `building_furnishing`, `building_use_points` (via `bu.`).
 
-- **The Bridge Is Out, stretch** (#1372 round 4; `experiments/trestle_lab/results/2026-11-30_r4/`): couplers hold in
-  the air (A) unless `TrainTuning.coupler_air_pull` (B, 390 kN; Sean picks on #1377); the wreck breaks the members it
-  strikes; ties hang from the rails on their spikes; saves keep cuts, pins, spikes. Next: the landing (#466). Slow spell fails.
+- **The Bridge Is Out, stretch** (#1372 r4, #1383 landing 1): couplers hold in the air (A, Sean's pick on #1377;
+  `coupler_air_pull` B unused); the wreck breaks what it strikes; ties hang on their spikes. Landing 1: iron cars dig in
+  where Ground reaches (`TrainWreck._soil`, Poncelet, `results/2026-11-30_landing1/`), not the lab's gorge. Next: the cars piling in.
 
 ## Open problems
 - **The valley's people tests** (#925): sample a people test's odds by running its scene many times in one

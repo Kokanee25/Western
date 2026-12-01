@@ -122,7 +122,15 @@ withdrawal); a hanging rail struck, or loaded through its ties, past its joints'
 couplers hold till the first car's down and while a car's in the air (`TrainWreck.in_air`, `landed`),
 unless `TrainTuning.coupler_air_pull` (0, A) is set (B, Sean's trial on #1371: 390 kN, a link and pin's
 pin), when one with a car in the air lets go past that pull (`_air_pull`); and a car in the air striking
-a member of the bridge breaks it past its `impact_toughness` and carries on with the rest (`_strikes`).
+a member of the bridge breaks it past its `impact_toughness` and carries on with the rest (`_strikes`). The landing (#1383):
+an iron car (engine, tender) coming down on a Ground faster than `dig_speed` digs in (`_soil`): the soil gives as
+Poncelet's F = (q + rho v^2 / 2) A (`soil_bearing_kpa`, `soil_density`, `dig_area`), the crater dug to its depth
+(`_dig_depth`, at most the hardpan) just ahead of the point that strikes (by the ground's own height: a ray stops on
+the timber lying there), the solver's rigid stop given back and the soil's force applied there while it's in the
+ground (`_soil_force`), so it stops over the depth and turns over its nose; half the earth heaved out as a lip in
+`LIP_HEAPS` heaps outside the rim, a third of a second on (`_lips`, `_lay_lip`); at most `dig_max` craters a car,
+each `Ground.rescue`d for 3 s. Down, a car slides at `ground_friction` (`_on_the_ground`). No Ground there (the lab's
+gorge line): no crater.
 Falling pieces of it fall 2 cm smaller (framed face to face they wedged), a tall one is tipped over across the line
 `fold_after` s after it starts to fall (`_topple`, a model: it would stand on its stubs), and they
 break up into sections of at most `section_members` (`_break_up`); its rubble isn't "lost" till 10
