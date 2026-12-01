@@ -343,7 +343,7 @@ func _lead_step(p: Player, delta: float) -> void:
 ## if he's clear.
 func door_lines() -> Array:
 	var q: Array = []
-	if String(StoryState.get_fact("nolaw.seen_from", "")) in ["table", "yard"] and not bool(StoryState.get_fact("nolaw.carried_earl", false)):
+	if String(StoryState.get_fact("nolaw.seen_from", "")) in ["table", "yard"] and StoryState.get_fact("nolaw.carried_earl", "") != "yes":  # ("yes"/"no": bool() of it was a script error, #1390)
 		q.append(["doctor", "door_table", "any"])
 	if care == GOOD:
 		q.append(["sheriff", "heard", "clear"])
