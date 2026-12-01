@@ -81,9 +81,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `folk_day_book`, `folk_indoors`, `folk_save` (via `vf.`); `spec_building.gd` (#1379) into `building_openings`,
   `building_stairs`, `building_furnishing`, `building_use_points` (via `bu.`).
 
-- **The Bridge Is Out, stretch** (#1383, #1395 landings 1-2): couplers hold in the air (A, #1377); iron cars dig in where
-  Ground reaches (`TrainWreck._soil`), not the lab's gorge; a broken car keeps its couplers on its sections; cars telescope
-  end on (`_telescopes`, `telescope_crush_kn`), then welded (`results/2026-12-01_landing2/`). Next: what breaks.
+- **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers hold in the air (A); iron cars dig in
+  (`_soil`, pushes only going in); cars telescope then weld; parts break by their own blows (`WreckBreaks`: sills, king
+  bolts, wheels, stack/dome/cab/boiler; `results/2026-12-01_landing3/`). RubbleSleep skips wreck bodies. Next: the timbers and the creek.
 
 ## Open problems
 - **The valley's people tests** (#925): sample a people test's odds by running its scene many times in one

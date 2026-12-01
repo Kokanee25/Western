@@ -322,7 +322,88 @@ func run(spec: Dictionary) -> Dictionary:
 			break
 	_on = false
 	await _probe_contacts(tr)
-	return summary(spec, tr, train, t_fire, t_off, fired, broken_before, empty_report)
+	var out := summary(spec, tr, train, t_fire, t_off, fired, broken_before, empty_report)
+	if train.wreck != null:
+		# What broke (#1399): each part torn off, how far it lies from where it came off (along the ground).
+		var pieces := []
+		for bi in train.wreck.bodies.size():
+			var b: Dictionary = train.wreck.bodies[bi]
+			var rb := train.wreck.body(bi)
+			if rb != null and b.has("torn_at"):
+				var d := rb.global_position - (b.torn_at as Vector3)
+				pieces.append({"car": int(b.car), "part": String(b.part), "t": snappedf(float(b.t), 0.01),
+					"thrown_m": snappedf(Vector2(d.x, d.z).length(), 0.1), "drop_m": snappedf(-d.y, 0.1)})
+		out["pieces"] = pieces
+		if train.wreck.breaks:
+			var bend := {}
+			for bi: int in train.wreck.breaks.worst_bend:
+				bend[str(train.wreck.bodies[bi].car)] = train.wreck.breaks.worst_bend[bi]
+			out["worst_bend"] = bend
+		out["engine_rest"] = await _engine_rest(train)
+	return out
+
+
+## How the engine lies at rest and what holds it there (#1399, step 0: the nose-first stick): its pitch,
+## the tender's, the coupler between them (its pitch fold against the joint's stop), what it touches
+## (the physics' own contacts, where along it), and then the coupler cut: its pitch 4 s after, held by
+## that coupler or not.
+func _engine_rest(train: Train) -> Dictionary:
+	var w := train.wreck
+	var e := w.body(0)
+	if e == null:
+		return {}
+	var r := {"pitch": _pitch_of(e), "tilt": snappedf(rad_to_deg(e.global_basis.y.angle_to(Vector3.UP)), 1.0), "frozen": e.freeze}
+	var t := w.body(1)
+	if t != null:
+		r["tender_pitch"] = _pitch_of(t)
+	for c: Dictionary in w.couplers:
+		if int(c.a) == 0 and is_instance_valid(c.joint):
+			var rel := ((w.body(int(c.a)).global_basis.inverse() * w.body(int(c.b)).global_basis)).get_euler()
+			r["coupler"] = [int(c.b), snappedf(rad_to_deg(rel.x), 1.0), snappedf(rad_to_deg(rel.y), 1.0), snappedf(rad_to_deg(rel.z), 1.0)]
+	RubbleSleep.let_go(e)
+	e.contact_monitor = true
+	e.max_contacts_reported = 16
+	for k in 3:
+		await e.get_tree().physics_frame
+	var st := PhysicsServer3D.body_get_direct_state(e.get_rid())
+	var touch := []
+	var l := float(train.sim.cars[0].trucks.x + train.sim.cars[0].trucks.y)
+	for k in st.get_contact_count():
+		var obj := st.get_contact_collider_object(k)
+		var at := e.global_transform.affine_inverse() * st.get_contact_local_position(k)
+		touch.append("%s z%.1f y%.1f" % [String((obj as Node).name) if obj is Node else "?", at.z + l * 0.5, at.y])
+	r["touch"] = touch
+	# Woken (#1399): the engine and everything it touches let go of RubbleSleep's hold, 4 s on.
+	var held := 0
+	for k in st.get_contact_count():
+		var obj := st.get_contact_collider_object(k)
+		if obj is RigidBody3D and (obj as RigidBody3D).freeze:
+			held += 1
+			RubbleSleep.let_go(obj)
+	r["touching_frozen"] = held
+	if e.freeze:
+		RubbleSleep.let_go(e)
+	e.sleeping = false
+	for k in 240:
+		await e.get_tree().physics_frame
+	r["woken_pitch"] = _pitch_of(e)
+	r["woken_frozen"] = e.freeze
+	if r.has("coupler"):
+		for c: Dictionary in w.couplers.duplicate():
+			if int(c.a) == 0 and is_instance_valid(c.joint):
+				(c.joint as Node).queue_free()
+		RubbleSleep.let_go(e)
+		if t != null:
+			RubbleSleep.let_go(t)
+		for k in 240:
+			await e.get_tree().physics_frame
+		r["cut_pitch"] = _pitch_of(e)
+		r["cut_tilt"] = snappedf(rad_to_deg(e.global_basis.y.angle_to(Vector3.UP)), 1.0)
+	return r
+
+
+static func _pitch_of(rb: RigidBody3D) -> float:
+	return snappedf(rad_to_deg(asin(clampf((-rb.global_basis.z).y, -1.0, 1.0))), 1.0)
 
 
 ## What the rubble still up by the deck really touches (the physics' own contacts, its collision

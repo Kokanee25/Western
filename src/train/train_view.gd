@@ -139,6 +139,10 @@ func _solid_shape_into(solid: CollisionObject3D, sh: Dictionary) -> void:
 		if sh.has("basis"):
 			cs.basis = sh.basis
 		cs.position = sh.at
+	if sh.get("wheel", false):
+		cs.set_meta(&"wheel", true)
+	if sh.has("part"):
+		cs.set_meta(&"part", sh.part)
 	solid.add_child(cs)
 
 

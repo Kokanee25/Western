@@ -236,6 +236,8 @@ def lands(d):
     tilt_max = max((c[7] for c in after), default=at[7])
     tilt = rest[7]
     lie = "on its wheels" if tilt < 45 else ("on its side" if tilt < 135 else "on its back")
+    if rest[3] < -35:
+        lie = "on its nose"  # (#1399: stood nose down, whatever its roll)
     turned = "folded over (nose to back)" if tilt_max >= 135 else ("rolled" if abs(rest[6]) > 45 else "righted")
     return {"t": t0, "v_down": -at[5], "v_along": at[4], "pitch": at[3], "roll": at[6], "s_at": at[1] - s0,
             "digs": digs, "rest_pitch": rest[3], "rest_roll": rest[6], "tilt": tilt, "tilt_max": tilt_max,
@@ -258,6 +260,65 @@ def table_landing(out, names):
                     f"{L['rest_pitch']:.0f}, {L['rest_roll']:.0f}, {L['lie']} | {L['slide']:+.1f} | {L['s_rest']:.1f}, {L['down']:.1f} |")
     text = "\n".join(rows) + "\n"
     with open(os.path.join(out, "table_landing.md"), "w") as fh:
+        fh.write(text)
+    print(text)
+
+
+def table_rest(out, names):
+    """What holds the engine where it rests (#1399, step 0): its pitch and the tender's, the coupler
+    between them (fold in pitch, yaw, roll, degrees, against the joint's stop), what it touches (where
+    along it, m behind its front), and its pitch 4 s after that coupler is cut."""
+    rows = ["| Run | Engine pitch at rest | Tender pitch | Coupler to the tender (pitch, yaw, roll fold) | Touching (m behind its front) | Frozen (it; what it touches) | Pitch 4 s after they're let go | Pitch 4 s after the coupler is cut |",
+            "|---|---|---|---|---|---|---|---|"]
+    for name in names:
+        p = os.path.join(out, f"{name}.json")
+        if not os.path.exists(p):
+            continue
+        r = json.load(open(p)).get("engine_rest") or {}
+        if not r:
+            rows.append(f"| {name} | (no engine) | | | | | | |")
+            continue
+        c = r.get("coupler")
+        touch = sorted(set(t.rsplit(" y", 1)[0] for t in r.get("touch", [])))
+        rows.append(f"| {name} | {r['pitch']:.0f} | {r.get('tender_pitch', '-')} | {', '.join(str(x) for x in c[1:]) if c else 'torn'} | "
+                    f"{'; '.join(touch[:8]) or '-'} | {'yes' if r.get('frozen') else 'no'}; {r.get('touching_frozen', '-')} | {r.get('woken_pitch', '-')} | {r.get('cut_pitch', '-')} |")
+    text = "\n".join(rows) + "\n"
+    with open(os.path.join(out, "table_rest.md"), "w") as fh:
+        fh.write(text)
+    print(text)
+
+
+def table_breaks(out, names):
+    """What breaks (#1399): each part torn off (car, part, the force on it kN, its speed and its body's
+    at the blow, how far it lies from where it came off), frames split at their sills (where, of their
+    hold), boilers split, and every car's worst bending against its sills' hold."""
+    rows = ["| Run | Frames split at the sills (car at u m, x hold) | Parts torn off (car part: kN, its m/s / body's, thrown m) | Boilers split (kN) | Cars broken (why) | Worst bend of the whole cars (x hold) |",
+            "|---|---|---|---|---|---|"]
+    for name in names:
+        p = os.path.join(out, f"{name}.json")
+        if not os.path.exists(p):
+            continue
+        d = json.load(open(p))
+        ev = (d.get("wreck") or {}).get("events", [])
+        pieces = {(x["car"], x["part"], round(x["t"], 2)): x for x in d.get("pieces", [])}
+        sills = [f"{e['car']} at {e['at_u']:.1f}, x{e['of_hold']:.2f}" for e in ev if e["what"] == "sills broke"]
+        torn = []
+        for e in ev:
+            if e["what"] != "torn off":
+                continue
+            pc = pieces.get((e["car"], e["part"], round(e["t"], 2)))
+            thrown = f", {pc['thrown_m']:.1f} m" if pc else ""
+            torn.append(f"{e['car']} {e['part']}: {e['kn']:.0f}, {e['v']:.0f}/{e.get('body_v', 0):.0f}{thrown}")
+        split = [f"{e['kn']:.0f}" for e in ev if e["what"] == "boiler split"]
+        broke = {}
+        for e in ev:
+            if e["what"] == "car broken":
+                broke[e["why"]] = broke.get(e["why"], 0) + 1
+        bend = d.get("worst_bend") or {}
+        rows.append(f"| {name} | {'; '.join(sills) or '-'} | {'; '.join(torn) or '-'} | {', '.join(split) or '-'} | "
+                    f"{', '.join(f'{v} {k}' for k, v in broke.items()) or '-'} | {', '.join(f'{k}: {v:.2f}' for k, v in sorted(bend.items())) or '-'} |")
+    text = "\n".join(rows) + "\n"
+    with open(os.path.join(out, "table_breaks.md"), "w") as fh:
         fh.write(text)
     print(text)
 
@@ -342,6 +403,8 @@ def main():
                 run_one(n, RUNS[n][1], out)
         table_landing(out, list(dict.fromkeys(LANDING + (opt("only").split(",") if opt("only") else []))))
         table_pile(out, list(dict.fromkeys(LANDING + (opt("only").split(",") if opt("only") else []))))
+        table_rest(out, list(dict.fromkeys(LANDING + (opt("only").split(",") if opt("only") else []))))
+        table_breaks(out, list(dict.fromkeys(LANDING + (opt("only").split(",") if opt("only") else []))))
         return
     if opt("round4"):
         out = opt("out", "build/trestle/r4")
