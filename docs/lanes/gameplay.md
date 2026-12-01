@@ -64,22 +64,21 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   glass given, G walks him to the jail; nerves of steel, `steady`), the street's word, regard, news; eleven notes by data. Read blind twice; Sean's
   script OK (#1150). Open: no privy in the valley (the picture's on the livery); no mud or water on Harlan (no tags).
 
-- **Combat** (the audit's plan C1-C9): C1 (#1349) the lab's `saloon_b` arena, Y/X/Z play it, baseline `results/2026-11-28_saloon_b/`;
-  C2 (#1374) cut the ways, the bug recorder's look, the cover step's pieces (`results/2026-12-01_saloon_b_c2/`); the long
-  frames are the people's base cost with the room in (#1321 waits on Sean). Traps: `--jobs=3` at most (OOM); "unfair"
-  counts glass as solid; llvmpipe crashes filming saloon B; frames need `--wallclock`; a `.gd` under `build/` takes its `class_name`.
+- **Combat** (audit plan C1-C9): C1 (#1349) the lab's `saloon_b` arena, baseline `results/2026-11-28_saloon_b/`; C2 (#1374)
+  `results/2026-12-01_saloon_b_c2/`: the long frames are the people's base cost (#1321 waits on Sean). Traps: `--jobs=3`
+  at most; "unfair" counts glass as solid; llvmpipe crashes filming saloon B; frames need `--wallclock`.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`; LAYOUT "src/creatures"): E at a tied horse, a fade, the clock on, you at the place's
   rail; bridge `ride [PLACE]`; saved where he's tied (#1154). Open: unjudged on screen.
-- **Saving by sleeping** (#1138, #1148, #1154 steps 1-3 done; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`;
+- **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`;
   E at a bed (group `beds`: spec `use: sleep` points) sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a
   plain start; `load_slot` reloads with it. A hurt man indoors stays hurt (`ValleyFolk.kept`, run on by the clock;
   can't stand: laid up; dead in there: `died_indoors`). A kit prop's contents are kept (`contents`: level, let go;
   a barrel knocked over whole loads shut, #1315). Open: the doctor doesn't tend a laid-up man; the brief's
   "Not yet"; Harlan's bed once #1126's spec has a `sleep` point.
-- **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): G1-G7 done;
-  G8 step 1 (#1098): a plain start is the valley (`Settings.world_for`); script runs and the bridge keep the town.
+- **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
+  the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   **Saloon B's frame is on its lot** (art, #848: `experiments/building_lab/saloon_b/` README).
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): an act claims its men, marks, chairs and
@@ -113,9 +112,10 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - A `-s` script can't build a structure (autoloads); probe through a test or the bridge. A `-s` tool must
   `load()` GameQuit, not name it.
 - Harlan's private hands' holds (`config/fp_holds.json`) show only in Sean's builds: `HeldHand.metahuman_holds`.
-- Never measure two games at once; compare alternately. The lab's `--deterministic` keeps the workers'
-  merges off: crashes in threaded paths need runs without it.
-- After merging main: `godot --headless --import` before the next run (a new class_name breaks every script).
+- Never measure two games at once; compare alternately. `--deterministic` keeps the workers' merges off:
+  crashes in threaded paths need runs without it.
+- After merging main: `godot --headless --import` before the next run (a new class_name breaks every script). A
+  `.gd` copy under `build/` takes over its `class_name`: keep backups outside the project.
 - Tests at night in the valley turn the murder off (`-- --no-murder`); a drawn rifle on Main Street sets the
   gang off (use the rope range).
 - A fresh container: run `tools/setup.sh` (Godot 4.7.2, the plugin built into `bin/`, the import; ~10 min the first time). Without the plugin the valley refuses to start. project.godot changes select all tests.
