@@ -9,8 +9,22 @@
 #     CI's secret, #970; never written to disk), into build/studio_fetch/.
 # Without either it says so and exits 0: the game builds and runs without him (Studio men instead).
 #   tools/characters/fetch_private.sh [build] [--no-import]     # default sean_metahuman_s3
+#   tools/characters/fetch_private.sh --cast [--no-import]      # every build config/private_cast.json names
+#                                                              # (its `build` and its looks' own, #1404)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+if [ "${1:-}" = "--cast" ]; then
+    shift
+    for b in $(python3 -c "import json; c = json.load(open('config/private_cast.json')); print(' '.join(dict.fromkeys([c['build']] + [l['build'] for l in c.get('looks', []) if l.get('build')])))"); do
+        # A build not yet frozen in the Studio (Sean's word) is skipped: its looks wear the cast's `build`.
+        "$0" "$b" --no-import || echo "fetch_private: $b not laid in (not frozen in the Studio yet?)"
+    done
+    if [ "${1:-}" != "--no-import" ]; then
+        GODOT="${GODOT:-$(command -v godot || echo "$HOME/godot/godot")}"
+        "$GODOT" --headless --import > build/fetch_private_import.log 2>&1 || true
+    fi
+    exit 0
+fi
 BUILD=sean_metahuman_s3
 IMPORT=1
 for a in "$@"; do
