@@ -41,3 +41,16 @@
   `film/out/` (mp4s, stills, `replies.jsonl`; a `.gdignore` keeps Godot off it) back to the branch, ~15
   min plus the film (~4 min a 7 s angle at 960x540). For workspaces that can't build the plugin (crates.io
   blocked) or fetch CI's artifacts (their host blocked). Its push builds nothing; pull before pushing again.
+- **The GPU runner** (`render.yml`, `tools/gpu_render.py`, `tools/gpu/`; #1411): real-GPU shots, films and
+  frame numbers. `python3 tools/gpu_render.py shots|golden|film|bench|run|probe ...` on a `claude/` branch writes
+  `requests/render/<name>.txt` (`tools/lab_film.py`'s format: `$OUT`, `@shots`, `@golden`, `@godot`, `@start`...,
+  `@post N`), pushes it and waits; the runner builds and packs the game, `runpod_job.py` makes a Runpod pod for the
+  job alone (first with capacity of RTX 2000 Ada, Sean's Shadow card, A4000, ..., ~$0.25/h), copies the game over
+  SSH with a key made for the job (the pod holds no secrets), runs `pod_job.sh` (NVIDIA Vulkan on Xvfb), copies
+  back, terminates the pod and checks it's gone; results committed to `requests/render/out/<name>/` (JPEGs 960
+  wide, films, `replies.jsonl` with each command's seconds, `job.json` with minutes and cost), full PNGs in the
+  run's artifact, a comment on `@post`'s issue (else the branch's PR). Refuses once the month's pods cost $9
+  (`MONTH_CAP`). Locked down: push to this repo's `claude/` branches or by hand only, never `pull_request`, so
+  forks can't reach `RUNPOD_API_KEY`. A run: ~10 min building and packing (3.3 GB), ~1-2 min upload, then the job.
+  Trap: a request whose text didn't change doesn't run (the push's diff picks them); `xvfb-run -a` takes :99, so the
+  job's own screen is :42.
