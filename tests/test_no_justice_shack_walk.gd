@@ -27,10 +27,57 @@ func after_all() -> void:
 
 
 func _log(what: String) -> void:
-	var st := get_stack().slice(2, 10).map(func(f: Dictionary) -> String: return "%s:%d %s" % [String(f.source).get_file(), f.line, f.function])
+	var st := get_stack().slice(1, 14).map(func(f: Dictionary) -> String: return "%s:%d %s" % [String(f.source).get_file(), f.line, f.function])
 	_seen.append("f%d %s <- %s" % [Engine.get_physics_frames(), what, " < ".join(st)])
 	if _seen.size() > 30:
 		_seen.pop_front()
+
+
+## On Joe: says the stack when he leaves the tree or is deleted (a direct free() shows its caller; a
+## queue_free shows the frame's flush, so `_watch_joe` notes the frame he was queued in).
+class JoeWatch extends Node:
+	var say: Callable
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PREDELETE and say.is_valid():
+			say.call("PREDELETE of Joe's watch (Joe queued %s)" % (get_parent() != null and get_parent().is_queued_for_deletion()))
+
+
+func _watch_joe(m: NoJusticeCabin) -> void:
+	var w := JoeWatch.new()
+	w.name = "JoeWatch1284"
+	w.say = _log_now
+	m.joe.add_child(w)
+	m.joe.tree_exiting.connect(func() -> void:
+		_log_now("Joe tree_exiting (queued %s, parent %s)" % [m.joe.is_queued_for_deletion(), m.joe.get_parent().get_path() if m.joe.get_parent() else "none"]))
+	var path := []
+	var queued := [false]
+	var tick := func() -> void:
+		if not is_instance_valid(m) or not is_instance_valid(m.joe):
+			return
+		var pp := String(m.joe.get_parent().get_path()) if m.joe.get_parent() else "none"
+		if path.is_empty() or path[0] != pp:
+			_log_now("Joe's parent now %s" % pp)
+			path.clear()
+			path.append(pp)
+		var up := []
+		var n: Node = m.joe.get_parent()
+		while n != null:
+			if n.is_queued_for_deletion():
+				up.append(String(n.name))
+			n = n.get_parent()
+		if (m.joe.is_queued_for_deletion() or not up.is_empty()) and not queued[0]:
+			queued[0] = true
+			_log_now("Joe queued for deletion (cabin %s t %.2f; ancestors queued %s; Joe at %s, alive %s)" % [
+					m.state, m.t, up, m.joe.global_position, m.joe.physiology.alive])
+	get_tree().physics_frame.connect(tick)
+	m.tree_exiting.connect(func() -> void: get_tree().physics_frame.disconnect(tick), CONNECT_ONE_SHOT)
+
+
+## Printed there and then (and kept), with its stack.
+func _log_now(what: String) -> void:
+	_log(what)
+	print("  #1284 %s" % _seen[-1])
 
 
 func _on_hours(hours: float, why: StringName) -> void:
@@ -112,6 +159,7 @@ func test_joe_walks_from_the_door_to_kett_ten_times() -> void:
 		if m == null:
 			return
 		(m.shack.get(&"_rng") as RandomNumberGenerator).seed = 7000 + run * 31
+		_watch_joe(m)
 		check(m.hideout.in_storeroom(m.kett.global_position), "run %d: Kett hides in the storeroom" % run)
 		check(m.store_shut(), "run %d: he's pulled its door to" % run)
 		await _kick_in(m, sides[run])
