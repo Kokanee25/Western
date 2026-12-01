@@ -1,5 +1,6 @@
 # The Sound effects board's recordings (#1381; Sean, 2026-11-30: a board of its own beside the guns',
-# #1350): tools/sounds/fetch.py searches Freesound (CC0 only) for tools/sounds/queries_effects.json.
+# #1350): tools/sounds/fetch.py searches Freesound (CC0, or CC-BY when the file says) for tools/sounds/queries_effects.json,
+# and OpenGameArt (the guns' fetch_oga.py) when a one-off queries_effects_now.json asks.
 # Freesound can't be reached from the workspace, so it runs here, on a push to claude/sound-effects*
 # that changes those files, or by hand. The pool goes to <branch>-pool (one orphan commit, [skip ci])
 # ENCRYPTED to tools/sounds/effects_key.pub (the board's own key pair, made by the session with
@@ -29,6 +30,14 @@ jobs:
           q=tools/sounds/queries_effects.json
           if [ -f tools/sounds/queries_effects_now.json ]; then q=tools/sounds/queries_effects_now.json; fi   # a one-off search, added to the pool the session has
           python3 tools/sounds/fetch.py --out=build/sounds --queries=$q 2>&1 | tee build-sounds.log
+      - name: Fetch from OpenGameArt (when the queries file asks; the guns' fetcher, #1350)
+        if: hashFiles('tools/sounds/queries_effects_now.json') != ''
+        run: |
+          grep -q '"opengameart"' tools/sounds/queries_effects_now.json || exit 0
+          git fetch -q origin claude/sound-gun-recordings
+          git show FETCH_HEAD:tools/sounds/fetch_oga.py > /tmp/fetch_oga.py
+          sed -i 's/^MAX_TOTAL = .*/MAX_TOTAL = 60 * 1024 * 1024/' /tmp/fetch_oga.py   # the sealed pool stays under GitHub's 100 MB a file
+          python3 /tmp/fetch_oga.py --out=build/sounds --queries=tools/sounds/queries_effects_now.json 2>&1 | tee -a build-sounds.log
       - name: Seal the pool
         if: always()
         run: |

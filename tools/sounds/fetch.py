@@ -6,7 +6,7 @@ terms (https://freesound.org/help/tos_api/, read 2026-11-03) forbid robots or sc
 content (4f); nothing here touches the site's pages. Needs the repo secret FREESOUND_API_KEY (a free
 key, https://freesound.org/apiv2/apply), sent in the Authorization header (kept secret, terms §2 and
 B4). For every layer in tools/sounds/queries.json it searches
-Creative Commons 0 sounds only, keeps the most downloaded few of each query inside the layer's
+Creative Commons 0 sounds only (or plain CC-BY, when the queries file says "licence": "Attribution"), keeps the most downloaded few of each query inside the layer's
 length, and downloads each one's high-quality OGG preview (no login needed for previews) with its
 record: id, name, author, licence, page, length, rating, downloads, tags, description.
 
@@ -43,8 +43,13 @@ def get(url: str, timeout=60, key="") -> bytes:
         return r.read()
 
 
-def search(key: str, query: str, lo: float, hi: float, n: int) -> list:
-    q = {"query": query, "filter": f'license:"{CC0}" duration:[{lo} TO {hi}]', "fields": FIELDS,
+# The licences a queries file may ask for ("licence"; CC0 by default), and how each record's licence URL is
+# checked again: CC-BY only plain (never NonCommercial or ShareAlike; CLAUDE.md: CC0 and CC-BY, credited).
+LICENCES = {CC0: "publicdomain/zero", "Attribution": "/licenses/by/"}
+
+
+def search(key: str, query: str, lo: float, hi: float, n: int, licence: str = CC0) -> list:
+    q = {"query": query, "filter": f'license:"{licence}" duration:[{lo} TO {hi}]', "fields": FIELDS,
          "sort": "downloads_desc", "page_size": str(n)}
     d = json.loads(get(API + "?" + urllib.parse.urlencode(q), key=key))
     return d.get("results", [])
@@ -63,19 +68,23 @@ def main() -> int:
         (out / "pool.json").write_text(json.dumps({"error": "no FREESOUND_API_KEY"}, indent=1))
         return 0
     spec = json.loads(pathlib.Path(a.queries).read_text())
+    licence = spec.get("licence", CC0)
+    if licence not in LICENCES:
+        print(f"licence {licence!r} not taken (only {list(LICENCES)})")
+        return 1
     pool, seen = {}, set()
     for layer, L in spec["layers"].items():
         got = []
         for query in L["queries"]:
             try:
-                res = search(key, query, L["min_s"], L["max_s"], spec.get("per_query", 6))
+                res = search(key, query, L["min_s"], L["max_s"], spec.get("per_query", 6), licence)
             except Exception as e:
                 print(f"search failed: {layer} '{query}': {e}")
                 continue
             time.sleep(0.5)
             for r in res:
-                # The filter asks for CC0; each record's own licence is checked again.
-                if r["id"] in seen or "publicdomain/zero" not in r.get("license", ""):
+                # The filter asks for the licence; each record's own is checked again.
+                if r["id"] in seen or LICENCES[licence] not in r.get("license", ""):
                     continue
                 seen.add(r["id"])
                 r["query"] = query
