@@ -38,6 +38,8 @@ var _hits := {}
 ## Body index -> [[t, its transform, its inertia (world)], ...] over BLOW_S.
 var _motion := {}
 var _queue: Array[Dictionary] = []
+## Body index -> the time till which it isn't read: moved by hand (`moved_by_hand`).
+var _by_hand := {}
 ## Body index -> [the time, its contacts' forces then] (`_forces`, once a tick).
 var _fit := {}
 var _apart: Array[Array] = []
@@ -55,6 +57,10 @@ func _init(wreck: TrainWreck) -> void:
 ## Body i's contacts and motion this tick (read before the rest of the wreck's tick moves anything).
 func read(i: int, rb: RigidBody3D) -> void:
 	var t := w.time
+	if t < float(_by_hand.get(i, -1.0)):
+		_motion.erase(i)
+		_hits.erase(i)
+		return
 	var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
 	if st == null:
 		return
@@ -81,6 +87,14 @@ func read(i: int, rb: RigidBody3D) -> void:
 	m.append([t, rb.global_transform, st.inverse_inertia_tensor.inverse()])
 	while m.size() > 1 and float(m[0][0]) < t - BLOW_S - 0.001:
 		m.pop_front()
+
+
+## Body i set somewhere by hand (a test, a load): its moves for the next few ticks aren't blows (the
+## physics takes a transform set by hand on its next step, after a history cleared at once).
+func moved_by_hand(i: int) -> void:
+	_by_hand[i] = w.time + BLOW_S
+	_motion.erase(i)
+	_hits.erase(i)
 
 
 ## Every body's checks, then one part torn (built) a tick.
