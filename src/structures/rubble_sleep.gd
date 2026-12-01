@@ -192,6 +192,12 @@ func _look_at(o: Variant, now: float) -> void:
 	if not is_instance_valid(o) or not o is RigidBody3D:
 		return
 	var rb := o as RigidBody3D
+	if rb.is_in_group(&"train_wreck"):
+		# (#1399) A wreck's cars and the parts torn off them are few and heavy, and the one way to tell a
+		# piece jiggling in place from one starting to topple is to wait: the engine balanced on its nose
+		# on the timber, rocking a few millimetres as it began to go over, was held still here and stood
+		# there for good. Jolt sleeps them with their pile when they've truly stopped.
+		return
 	if rb.sleeping and _still.has(rb):
 		# Asleep, it's been still all along: its spell kept, so woken again (the pile beside a piece
 		# held wakes with it) and still restless, it's held at the next look, not a spell later.

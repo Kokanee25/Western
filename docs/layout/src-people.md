@@ -317,6 +317,7 @@
   TownRegard (`saw_harlan(..., known)`: the table's men keep it whatever their Senses saw; the accused
   his own `caught_him`/`accused_him`) and TownNews `table` (`TABLE_NEWS`: a pot, a bluff shown up, a
   cheat called; a `rough` record with `cards` the verb, kinds `cards`/`cheat`, lines `news.cards.<verb>`).
+  No Law's night the same way (#1284): `TownNews.night` (`NIGHT_NEWS`, kind `night`, `news.night.<verb>[.you]`).
   It starts things: `invite` (you stood within `invite.m` `after_s`, a chair free), `needle` (the hand
   after a pot of `needle_pot`+). Bench: `experiments/answers/` (the table's verbs).
 - **`CompanionBrain`** (`src/people/companion_brain.gd`, #843, No Justice step 1; data
@@ -344,6 +345,7 @@
   and fights still theirs); `walk_to` asks `SceneHold.steer` (off marks, held chairs, actors; an armed man not
   invited stops at the zone's edge), `Seating` skips a held chair (its sitter at claim keeps it), OutlawBrain
   `spares` a held actor unless he turned on that man; a townsman stood in a walking actor's way steps aside.
+  `answers` (#1284): your deeds on its cast it answers itself (`answers_for`: the town's own answers leave them).
   `breaks` (default shot, draw, hit, mark; within radius + 15 m, or at the cast): let go on that frame,
   `broken(why)`, a brainless actor gets one (armed: OutlawBrain, provoked by your shot; else CivilianBrain).
   Users: NoLawMurder (`scene_hold`, the stranger then Cody, Earl's and his chairs, Cody's next mark;

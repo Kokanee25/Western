@@ -133,8 +133,27 @@ func gun_out() -> bool:
 # --- E -------------------------------------------------------------------------------------------------
 
 func _e_input(delta: float) -> void:
-	if not player.input_enabled or (player.seat != null and player.seat.seated()):
+	if not player.input_enabled:
 		_e_t = -1.0
+		return
+	if player.seat != null and player.seat.seated():
+		# Sat (#1284): E takes up a glass set before you; with one in hand, E held throws it and a tap is the
+		# chair's (PlayerSeat).
+		if Input.is_action_just_pressed(&"shove") and not holding():
+			var v := vessel_here()
+			if v != null:
+				take(v)
+			_e_t = -1.0
+		elif not holding():
+			_e_t = -1.0
+		elif Input.is_action_just_pressed(&"shove"):
+			_e_t = 0.0
+		elif _e_t >= 0.0 and Input.is_action_pressed(&"shove"):
+			_e_t += delta
+		elif _e_t >= 0.0:
+			if _e_t >= throw_hold_s():
+				throw()
+			_e_t = -1.0
 		return
 	if Input.is_action_just_pressed(&"shove"):
 		_e_t = 0.0
@@ -153,7 +172,9 @@ func _e_input(delta: float) -> void:
 		_e_t = -1.0
 		match _e_for:
 			&"hand":
-				if not give_away():
+				if held >= throw_hold_s():
+					throw()
+				elif not give_away():
 					set_down()
 			&"glass":
 				var v := vessel_here()
@@ -295,6 +316,53 @@ func give_away() -> bool:
 	let_go.emit(v, false)
 	v.queue_free()  # it's off you and down him before you've let go of it
 	f.drunk.answer(&"drink")
+	return true
+
+
+## E held this long with a glass in hand throws it (s).
+func throw_hold_s() -> float:
+	return _n("throw_hold_s", 0.5)
+
+
+## The man you'd throw at: the nearest the middle of your view within `throw_aim_deg` and `throw_m`, or null.
+func throw_target() -> HumanBody:
+	var eye := player.camera.global_position
+	var fwd := -player.camera.global_basis.z
+	var best: HumanBody = null
+	var best_ang := _n("throw_aim_deg", 12.0)
+	for n in player.get_tree().get_nodes_in_group(&"people"):
+		var h := n as HumanBody
+		if h == null or not h.is_inside_tree() or not h.physiology.alive:
+			continue
+		var at := h.global_position + Vector3.UP * 1.2
+		if at.distance_to(eye) > _n("throw_m", 12.0):
+			continue
+		var ang := rad_to_deg(fwd.angle_to(at - eye))
+		if ang < best_ang:
+			best_ang = ang
+			best = h
+	return best
+
+
+## Thrown (#1284): out of your hand along your look at `throw_mps` and your way on it; a deed at the man
+## you threw at (`throw`), and one at the man it strikes (`throw_at`, GlassProp's).
+func throw() -> bool:
+	if not holding():
+		return false
+	var v := vessel
+	var fwd := -player.camera.global_basis.z
+	var at := throw_target()
+	_release()
+	v.set_meta(&"thrown_by", player)
+	v.let_fall(player.get_parent(), fwd * _n("throw_mps", 9.0) + player.velocity + Vector3.UP * 0.6)
+	if v.body != null:
+		# In the air it can strike a man (debris passes through people: Layers), never you; GlassProp puts it
+		# back to debris at the first thing it meets.
+		v.body.collision_mask |= Layers.BODY_PARTS
+		v.body.add_collision_exception_with(player)
+	last = &"thrown"
+	let_go.emit(v, true)
+	Events.deed.emit(player, &"throw", at, player.camera.global_position)
 	return true
 
 

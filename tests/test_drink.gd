@@ -324,3 +324,56 @@ func test_the_card_table_stake_comes_from_the_purse() -> void:
 	check(not p.seat.seated(), "up")
 	check_eq(p.purse.cents, cents - 20 * chip + 31 * chip, "cashed out to your purse")
 	check_eq(int(g.stacks.get(CardGame.YOU, 0)), 0, "no chips left at the table")
+
+
+## #1284: E held with a glass in hand throws it where you look: a deed at the man you threw at (`throw`),
+## one at the man it strikes (`throw_at`), and it breaks on him; a tap still sets it down.
+func test_a_glass_thrown_at_a_man() -> void:
+	await _valley()
+	var p := _player()
+	var bar := _bar()
+	check(await _at_bar(), "at the bar")
+	p.drink.order(&"whiskey")
+	var glass := await _wait_pour()
+	await _look_at(glass)
+	check(p.drink.take(glass), "taken up")
+	# A man out in the room (the barkeep's behind his counter: the glass meets the bar first), 2.5 m off on
+	# the room side of him.
+	var keep: HumanBody = null
+	for id: StringName in [&"rancher", &"liveryman", &"miner", &"drifter", &"saloon_girl"]:
+		var man := valley.folk.folk_man(id)
+		if man != null and man.is_inside_tree() and man.physiology.alive and man.global_position.distance_to(p.global_position) < 15.0:
+			keep = man
+			break
+	check(keep != null, "a man in the room")
+	if keep == null:
+		return
+	var away := keep.global_position - bar.barkeep().global_position  # the room side of him
+	away.y = 0.0
+	var from := keep.global_position + away.normalized() * 2.5
+	from.y = p.global_position.y
+	p.global_position = from
+	p.velocity = Vector3.ZERO
+	await physics_frames(2)
+	var to := keep.global_position + Vector3.UP * 1.2 - p.camera.global_position
+	p.rotation.y = atan2(-to.x, -to.z)
+	await physics_frames(1)
+	to = keep.global_position + Vector3.UP * 1.2 - p.camera.global_position
+	p.add_look(Vector2(0.0, rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length())) - p.get_pitch_degrees()), false)
+	await physics_frames(2)
+	var deeds := []
+	var f := func(a: Node, k: StringName, tg: Node, _at: Vector3) -> void:
+		if a == p and k in [&"throw", &"throw_at"]:
+			deeds.append([k, tg])
+	Events.deed.connect(f)
+	Input.action_press(&"shove")
+	await physics_frames(int(60 * (p.drink.throw_hold_s() + 0.2)))
+	Input.action_release(&"shove")
+	await physics_frames(2)
+	check(not p.drink.holding() and p.drink.last == &"thrown", "E held: thrown (%s)" % p.drink.report())
+	await wait_until(func() -> bool: return glass.broken or deeds.size() >= 2, 60 * 2)
+	Events.deed.disconnect(f)
+	check(deeds.size() > 0 and deeds[0][0] == &"throw" and deeds[0][1] == keep, "a deed at the man (%s)" % [deeds])
+	check(deeds.any(func(d: Array) -> bool: return d[0] == &"throw_at" and d[1] == keep), "it strikes him (%s)" % [deeds])
+	await wait_until(func() -> bool: return glass.broken, 60 * 2)
+	check(glass.broken, "and breaks")
