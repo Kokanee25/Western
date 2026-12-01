@@ -46,11 +46,11 @@ else
 	echo "present: xvfb FAILED ($(tail -2 "$OUT/vkcube.txt" | tr '\n' ' '))" | tee -a "$OUT/pod.txt"
 fi
 
-# One screen for the whole job: golden_check, @shots and @godot draw on it (bridge.py makes its own).
-Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp >"$OUT/xvfb.txt" 2>&1 &
-export DISPLAY=:99
+# One screen for the whole job: golden_check, @shots and @godot draw on it (bridge.py makes its own; xvfb-run -a starts at :99).
+Xvfb :42 -screen 0 1920x1080x24 -nolisten tcp >"$OUT/xvfb.txt" 2>&1 &
+export DISPLAY=:42
 sleep 2
-[ -e /tmp/.X11-unix/X99 ] && say "screen :99 up" || say "screen :99 DIDN'T START: $(tail -3 "$OUT/xvfb.txt")"
+[ -e /tmp/.X11-unix/X42 ] && say "screen :42 up" || say "screen :42 DIDN'T START: $(tail -3 "$OUT/xvfb.txt")"
 
 if [ -f /job/bundle.tar.zst ]; then
 	say "unpacking the game"
