@@ -599,7 +599,10 @@ func _soil_force(i: int, rb: RigidBody3D, dig: Dictionary, delta: float) -> void
 	var r := w - com
 	var vp := rb.linear_velocity + rb.angular_velocity.cross(r)
 	var speed := vp.length()
-	if speed < 0.05:
+	if speed < 0.05 or vp.y >= 0.0:
+		# (#1399) Soil resists a body driven into it; it doesn't pull it back. Coming up or out (the
+		# nose lifting over the crater's rim as the engine topples), nothing holds it: before, this
+		# held the nose against any going for 1.5 s, a pin the engine turned about as on concrete.
 		return
 	var dir := -vp / speed
 	var f := (tuning.soil_bearing_kpa * 1000.0 + 0.5 * tuning.soil_density * speed * speed) * tuning.dig_area
