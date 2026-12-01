@@ -62,9 +62,10 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   glass given, G walks him to the jail; nerves of steel, `steady`), the street's word, regard, news; eleven notes by data. Read blind twice; Sean's
   script OK (#1150). Open: no privy in the valley (the picture's on the livery); no mud or water on Harlan (no tags).
 
-- **Combat** (the audit's plan C1-C9): C1 done (#1349): the gunfight lab's `saloon_b` arena in the valley, Y/X/Z play
-  it there (D, D+), baseline `experiments/gunfight_lab/results/2026-11-28_saloon_b/`. Traps: four valley games OOM here (`--jobs=3`);
-  the lab's "unfair" counts glass as solid; llvmpipe crashes filming saloon B. Next: C2 (the frame), C6 (sound lane).
+- **Combat** (the audit's plan C1-C9): C1 (#1349) the lab's `saloon_b` arena, Y/X/Z play it, baseline `results/2026-11-28_saloon_b/`;
+  C2 (#1374) cut the ways, the bug recorder's look, the cover step's pieces (`results/2026-12-01_saloon_b_c2/`); the long
+  frames are the people's base cost with the room in (#1321 waits on Sean). Traps: `--jobs=3` at most (OOM); "unfair"
+  counts glass as solid; llvmpipe crashes filming saloon B; frames need `--wallclock`; a `.gd` under `build/` takes its `class_name`.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`; LAYOUT "src/creatures"): E at a tied horse, a fade, the clock on, you at the place's

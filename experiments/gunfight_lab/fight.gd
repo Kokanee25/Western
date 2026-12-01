@@ -87,6 +87,7 @@ var _worst: Array = []
 var _first_shot_ms := 0.0
 var _lab_us := 0  # the lab's own work last tick (not the game's frame)
 var _first_frames: Array = []  # GF_PROBE: each frame of the first shot's 0.3 s
+var _parts_for := {}  # the worst frame noted last tick, its parts still to read
 var _probe := false
 var _align: Array = []  # GF_PROBE: each frame's [ms, parts, probes' sum, outlaw_brain, the Kid bucket]  # GF_PROBE=1: SubtreeProbe's frame profile in the worst frames
 var _brain_max := 0.0
@@ -1396,7 +1397,8 @@ func _perf() -> Dictionary:
 		"three_men_ms": snappedf(people - calm, 0.001), "people_p95_ms": snappedf(float(pf[int(pf.size() * 0.95)]) if not pf.is_empty() else 0.0, 0.001),
 		"frame_ms": snappedf(_mean(fu) / 1000.0, 0.01), "frame_p95_ms": snappedf(float(fu[int(fu.size() * 0.95)]) / 1000.0 if not fu.is_empty() else 0.0, 0.01),
 		"frame_max_ms": snappedf(float(fu[-1]) / 1000.0 if not fu.is_empty() else 0.0, 0.01),
-		"frames_over_ms": {"16.7": fu.filter(func(u: int) -> bool: return u > 16667).size(), "28": fu.filter(func(u: int) -> bool: return u > 28000).size()},
+		"frames_over_ms": {"16.7": fu.filter(func(u: int) -> bool: return u > 16667).size(), "28": fu.filter(func(u: int) -> bool: return u > 28000).size(),
+			"43": fu.filter(func(u: int) -> bool: return u > 43077).size()},
 		"worst": _worst, "first_shot_frame_ms": snappedf(_first_shot_ms, 0.01),
 		"outlaw_brain_max_ms": snappedf(_brain_max, 0.01), "outlaw_brain_long_frames": _brain_long,
 		"probe": _probe_totals(n), "first_shot_frames": _first_frames, "align": _align}
@@ -1416,6 +1418,9 @@ func _probe_totals(n: float) -> Dictionary:
 
 
 func _note_frame(ms: float, people: float, d: Dictionary) -> void:
+	if not _parts_for.is_empty():
+		_fill_parts(_parts_for, d)
+		_parts_for = {}
 	var brain := float(d.get(&"outlaw_brain", 0.0))
 	_brain_max = maxf(_brain_max, brain)
 	if brain > BRAIN_LONG_MS:
@@ -1438,21 +1443,32 @@ func _note_frame(ms: float, people: float, d: Dictionary) -> void:
 	if _worst.size() >= WORST_N and ms <= float(_worst[-1].ms):
 		return
 	# Its heaviest systems (Prof's timers this frame; `window`, `step` and `rest` are the whole frame's parts).
-	var keys := d.keys().filter(func(k: StringName) -> bool: return not String(k) in ["window", "step", "rest", "rest_idle", "rest_after"] and not String(k).begins_with("q_") and not (String(k).begins_with("n_") and not String(k).begins_with("n_rtp") and not String(k).begins_with("n_points")) and not String(k).begins_with("lab_"))
+	var keys := d.keys().filter(func(k: StringName) -> bool: return not String(k) in ["window", "step", "rest", "rest_idle", "rest_after"] and not String(k).begins_with("q_") and not String(k).begins_with("n_") and not String(k).begins_with("lab_"))
 	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return float(d[a]) > float(d[b]))
 	var top := {}
-	for k: StringName in keys.slice(0, 12):
+	for k: StringName in keys.slice(0, 8):
 		top[String(k)] = snappedf(float(d[k]), 0.01)
-	# Where the frame went (PhysicsWindow, the frame before's parts): our ticks, the engine's step and
-	# deferred calls, the idle process, what follows it; and the timers' sum, so the untimed part shows.
-	var parts := {}
-	for k in ["window", "step", "rest_idle", "rest_after"]:
-		parts[k] = snappedf(float(d.get(StringName(k), 0.0)), 0.01)
+	# The timers' sum, so the untimed part shows; where the frame went (`parts`, `probe`) is filled in
+	# next tick, where PhysicsWindow and SubtreeProbe have it (they close a frame as the next begins).
 	var timed := 0.0
 	for k: StringName in keys:
 		timed += float(d[k])
-	_worst.append({"t": snappedf(t, 0.01), "ms": snappedf(ms, 0.01), "people_ms": snappedf(people, 0.01), "top": top,
-		"parts": parts, "timed_ms": snappedf(timed, 0.01)})
+	var entry := {"t": snappedf(t, 0.01), "ms": snappedf(ms, 0.01), "people_ms": snappedf(people, 0.01), "top": top,
+		"timed_ms": snappedf(timed, 0.01)}
+	_worst.append(entry)
+	_parts_for = entry
+	_worst.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.ms) > float(b.ms))
+	if _worst.size() > WORST_N:
+		_worst.resize(WORST_N)
+
+
+## A worst frame's parts (PhysicsWindow: our ticks, the engine's step and deferred calls, the idle
+## process, what follows it) and, with GF_PROBE, its heaviest subtrees: read the tick after it.
+func _fill_parts(entry: Dictionary, d: Dictionary) -> void:
+	var parts := {}
+	for k in ["window", "step", "rest_idle", "rest_after"]:
+		parts[k] = snappedf(float(d.get(StringName(k), 0.0)), 0.01)
+	entry["parts"] = parts
 	if _probe:
 		var pf: Dictionary = SubtreeProbe.last_frame
 		var pk := pf.keys()
@@ -1460,10 +1476,7 @@ func _note_frame(ms: float, people: float, d: Dictionary) -> void:
 		var probe := {}
 		for k: String in pk.slice(0, 10):
 			probe[k] = snappedf(float(pf[k]) / 1000.0, 0.01)
-		_worst[-1]["probe"] = probe
-	_worst.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.ms) > float(b.ms))
-	if _worst.size() > WORST_N:
-		_worst.resize(WORST_N)
+		entry["probe"] = probe
 
 
 func _mean(a: Array) -> float:

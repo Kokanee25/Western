@@ -103,24 +103,19 @@ class Search:
 
 
 ## What a step may spend: ms of the wall clock in the game, or (World.deterministic) this many
-## queries in rays' worth (`asked` and Waypoints.asked; a sweep SWEEP_ASKS), about what the ms buy
-## here (#1123).
+## queries (rays and sweeps, `asked` and Waypoints.asked), about what the ms buy here (#1123).
 ## At least one spot's worth goes each step, whatever it costs.
 const STEP_MS := 4.0
 const STEP_ASKS := 400
-## Every query the cover search asks (rays, sweeps), counted always (Prof's q_cover only while it's on),
-## in rays' worth: a sweep counts as SWEEP_ASKS.
+## Every query the cover search asks (rays, sweeps), counted always (Prof's q_cover only while it's on).
+## (A sweep counts as one, though in saloon B it costs ~100 rays: under World.deterministic a step can
+## spend far more than the game's 4 ms buys; #1374's README.)
 static var asked := 0
-## What a sphere sweep (`path_clear`) costs in rays (#1374, saloon B in the valley on this workspace:
-## a sweep 0.75 ms, a ray 0.007; counted as one, a deterministic step's 400 "asks" were up to 40 ms of
-## sweeps where the game's own 4 ms buys about five).
-const SWEEP_ASKS := 100
 
 
-## `n` queries, `units` rays' worth of them (n if not given).
-static func _ask(n := 1, units := -1) -> void:
+static func _ask(n := 1) -> void:
 	Prof.count(&"q_cover", n)
-	asked += n if units < 0 else units
+	asked += n
 
 
 ## The best of a chunk of spots (`_best`), worked out a piece at a time: `run(budget)` until it
@@ -1153,6 +1148,6 @@ static func path_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vect
 	q.exclude = exclude
 	q.transform = Transform3D(Basis.IDENTITY, from + Vector3.UP * 0.75)
 	q.motion = (to - from) * Vector3(1, 0, 1)
-	_ask(1, SWEEP_ASKS)
+	_ask()
 	var frac := space.cast_motion(q)
 	return frac[0] >= 0.98
