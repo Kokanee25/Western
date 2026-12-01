@@ -117,7 +117,10 @@ func start(what: Dictionary) -> void:
 	# placed every frame (Train._process), nor its solids every tick: the wreck took the drawn trucks over
 	# as last drawn, 300 m back (its own blows read them as thrown at 500 m/s).
 	view.place(1.0)
-	view.place_solids(true)
+	if train.far:
+		# (Only far: placed by hand every tick near, teleporting them again jolted the train going over the
+		# end, test_the_train_goes_over_the_end_coupled 1 in 6 short of its 6 m, main build #5934.)
+		view.place_solids(true)
 	for i in sim.cars.size():
 		var solid := view.solids[i]
 		var car: Dictionary = sim.cars[i]
