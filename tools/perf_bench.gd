@@ -31,7 +31,7 @@ extends SceneTree
 ##
 ## THE VALLEY (#865, the review's R4): `-- --world=valley` runs the valley instead, its scenes
 ## `day` (Main Street at two in the afternoon, you by the saloon's yard looking west down it), `night`
-## (nine at night before the saloon's yard: the folk's bar and card table, the lamps lit), `gunfight`
+## (nine at night in saloon B's bar room, #1230: its bar and card table, the lamps lit), `gunfight`
 ## (the day's street, two crews of three shooting it out 20 to 40 m from you) and `blast` (the day's
 ## street, a stick in the saloon's front and one in the doctor's, measured from 3 s after), each
 ## after the valley's load; `chaos` (#1117, only by --scene=chaos, here or in the town): the gunfight,
@@ -85,6 +85,8 @@ var catch_up_guard := false
 
 
 func _initialize() -> void:
+	if not NativeGuard.require(self):  # the plain stop (#1328)
+		return
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seconds="):
 			seconds = float(a.substr(10))
@@ -602,6 +604,33 @@ func _print_budget(b: Dictionary) -> void:
 	print("   budget (ms at 3.25 GHz%s): %s" % ["" if render else ", no render", "  ".join(bits)])
 
 
+## The valley's memory after its load against the budget (#1259): Godot's static memory, peak and
+## current RSS, the structures' members and what they come to a member.
+func _memory_report() -> void:
+	var fb = load("res://config/frame_budget.tres")
+	var hwm := 0.0
+	var now := 0.0
+	var f := FileAccess.open("/proc/self/status", FileAccess.READ)
+	while f and not f.eof_reached():
+		var line := f.get_line()
+		if line.begins_with("VmHWM:"):
+			hwm = float(line.split(":")[1].strip_edges().split(" ")[0]) / 1024.0
+		elif line.begins_with("VmRSS:"):
+			now = float(line.split(":")[1].strip_edges().split(" ")[0]) / 1024.0
+	var members := 0
+	var biggest := {}
+	for st in root.get_tree().get_nodes_in_group(&"structures"):
+		var n: int = st.member_count()
+		members += n
+		if n > 2000:
+			biggest[String(st.name)] = n
+	var static_mb := OS.get_static_memory_usage() / 1048576.0
+	report["memory"] = {"static_mb": static_mb, "peak_rss_mb": hwm, "rss_mb": now, "members": members, "big": biggest}
+	print("   memory: static %.0f MB, RSS %.0f MB, peak RSS %.0f MB; %d members in structures (over 2,000: %s)" % [
+			static_mb, now, hwm, members, JSON.stringify(biggest)])
+	print("   memory budget: peak RSS %.0f/%.0f MB%s" % [hwm, fb.valley_peak_mb, " OVER" if hwm > fb.valley_peak_mb else ""])
+
+
 func _print(s: String, e: Dictionary) -> void:
 	var f: Dictionary = e.frames
 	if f.has("charges"):
@@ -627,7 +656,7 @@ func _print(s: String, e: Dictionary) -> void:
 # --- The valley (#865) ----------------------------------------------------------------------------
 
 ## Where you stand by day: Main Street by the saloon's yard, looking west down the street (the
-## saloon, the store's row, the crossroads); at night: before the yard, looking up it at the bar.
+## saloon, the store's row, the crossroads); at night: in saloon B's bar room (the folk's room place).
 const DAY_AT := Vector3(40.0, 0.0, 2.0)
 const DAY_HEADING := 270.0
 const NIGHT_AT := Vector3(29.2, 0.0, -8.0)
@@ -672,6 +701,12 @@ func _run_valley() -> void:
 			clock.set_time(21.0 if night else 14.0)
 		if folk:
 			folk._look = 0.0  # (the folk read the clock now, not in half a second)
+		if night and folk and folk.room_place() != &"":
+			# In saloon B's bar room by its bar, looking at the card table (#1230: the night moved in).
+			var ra: Vector3 = folk.places.at(folk.room_place())
+			player.global_position = ra + Vector3.UP * 0.1
+			var to: Vector3 = folk.props.table.global_position - ra
+			player.rotation.y = atan2(-to.x, -to.z)
 		await _frames(60)
 		var made: Array = []
 		var lay_ms := 0.0
@@ -720,6 +755,8 @@ func _run_valley() -> void:
 			if is_instance_valid(man):
 				man.queue_free()
 		await _frames(2)
+	if only == "load":
+		_memory_report()
 	if only == "load" and bodies:
 		await _frames(60)
 		report["bodies"] = _bodies_census()

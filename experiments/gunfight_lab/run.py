@@ -17,6 +17,7 @@ into OUT/sheets/NAME/ (fight.json, shots/, sheet.png): the same fight as the hea
 --physics-thread=on|off: physics on its own thread or not for this run's games (more-cores step 6;
 written to the game's user://engine.cfg while it runs, then put back); without it, as the game is set.
 --joe=1: Joe beside you (CompanionBrain, #843); the record gets a "joe" part (joe_stats.py sums them).
+--wallclock: the game's millisecond budgets, not --deterministic's counts (for the frame; C2, #1374).
 --render-thread=on|off: the renderer on its own thread or not for the fights (more-cores step 7;
 Godot's --render-thread separate|safe on each game's command line); without it, as the game is set.
 A --sheet is always drawn on the main thread (its shots are the frames it sets up).
@@ -73,6 +74,11 @@ def matrix(args):
     return [dict(zip(keys, combo)) for combo in itertools.product(*keys.values())]
 
 
+def world_of(scenario):
+    with open(os.path.join(ROOT, "experiments", "gunfight_lab", "scenarios.json")) as fh:
+        return json.load(fh)["scenarios"].get(scenario, {}).get("world", "town")
+
+
 def run_one(f, out, ports, max_s, godot):
     name = name_of(f)
     rec = os.path.join(out, "fights", name + ".json")
@@ -83,10 +89,17 @@ def run_one(f, out, ports, max_s, godot):
         fh.write("gf_fight {scenario} hour={hour} weapon={weapon} style={style} bodies={bodies} seed={seed} variant={variant} opening={opening} fixes={fixes} dress={dress} falls={falls} momentum={momentum} joe={joe} max={max} out={out}\nquit\n".format(
             max=max_s, out=os.path.abspath(rec), dress=opt(sys.argv[1:], "dress", ""), joe=opt(sys.argv[1:], "joe", ""),
             falls=opt(sys.argv[1:], "falls", ""), momentum=opt(sys.argv[1:], "momentum", ""), **f))
-    cmd = [godot, "--headless", "--fixed-fps", "60", "--path", ROOT, "--", "--dev-bridge", "--deterministic", "--bridge-port=PORT",
+    # --wallclock: spread work by the game's own milliseconds (WorkBudget), not World.deterministic's
+    # counts, for the frame as the game has it (C2, #1374: a cover step's 400 "asks" could be 40 ms of
+    # sweeps where the game's 4 ms buys five). The fights' choices then depend on the machine.
+    det = [] if "--wallclock" in sys.argv[1:] else ["--deterministic"]
+    cmd = [godot, "--headless", "--fixed-fps", "60", "--path", ROOT, "--", "--dev-bridge"] + det + ["--bridge-port=PORT",
            f"--bridge-script={os.path.abspath(script)}"]
     # --game-args=A,B: more of the game's own (--jolt-sight: sight lines asked of Jolt, the before).
     cmd += [a for a in opt(sys.argv[1:], "game-args", "").split(",") if a]
+    # An arena in the valley (saloon B, C1 #1349) loads the valley, not the old town.
+    if world_of(f["scenario"]) == "valley" and "--world=valley" not in cmd:
+        cmd.append("--world=valley")
     render = opt(sys.argv[1:], "render-thread")
     if render:
         cmd[1:1] = ["--render-thread", "separate" if render == "on" else "safe"]

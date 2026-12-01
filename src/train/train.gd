@@ -136,6 +136,7 @@ func _physics_process(delta: float) -> void:
 	if wreck:
 		wreck.tick(delta)
 		for tr in track.trestles:
+			tr.bear(self)  # (the rails under its wheels give, or hang, by the iron's numbers: #658)
 			tr.carry(self)  # (the wreck's cars still on the deck weigh on it)
 		Prof.stop(&"train", t0)
 		return
@@ -169,6 +170,10 @@ func _physics_process(delta: float) -> void:
 		_check_bridge()
 		Prof.stop(&"train_bridge", t_c)
 		cost.bridge_us = cost.get("bridge_us", 0) + Time.get_ticks_usec() - ub
+	if not track.trestles.is_empty() and derail.is_empty():
+		# Every tick (not only on a look: a rail past its reach under a wheel goes that tick, #658).
+		for tr in track.trestles:
+			tr.bear(self)
 	if derail.is_empty() and (look_now or (distant and not far)):
 		var ul := Time.get_ticks_usec()
 		if look_now:

@@ -1,0 +1,6 @@
+# Trestle round 4 (#1372): Sean's trial on #1371, b_fast. The proper job (three bents, both rails at the hole's ends), from the rim.
+# python3 tools/bridge.py run experiments/trestle_lab/films/r4_rim_b_fast.txt --size=960x540 --movie=build/films/r4_rim_b_fast.avi --timeout=3000
+trestle_lab
+train_caption B at 60 km/h: the couplers letting go, the engine faster than the line's speed.
+trestle_cam rim 60 22
+trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=90 kmh=60 run_up=180 secs=9 couplers=air

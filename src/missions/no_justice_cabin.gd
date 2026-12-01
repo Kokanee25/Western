@@ -7,7 +7,7 @@ extends Act
 ## members); he gives himself up in the corner; Joe comes in behind you, draws his knife and asks
 ## "Are you going to stop me?". Your head answers (HeadGesture): a nod, the arrest; a shake, the
 ## revenge, on the wound system (HumanBody.take_knife), the camera never moving in; a small or slow
-## nod, "Is that a yes?". Doing answers too: stepping between them or drawing on either of them
+## nod, "Is that yes?". Doing answers too: stepping between them or drawing on either of them
 ## stops him, walking out lets him. Shooting the man who's given up is the murder. Endings in
 ## StoryState `nojustice.ending`: arrest / revenge / murder / outside (killed in the fight).
 ##
@@ -64,6 +64,12 @@ var aid_s := 0.0
 var _aid_told_t := -INF
 var _joe_way_t := 0.0
 
+
+## Joe's dropped the cowboy's hat (cabin.knife); where you stood at Kett's bargain, and whether he's
+## had his second try.
+var hat_dropped := false
+var _p_at_bargain := Vector3.INF
+var _bargain_looked := false
 
 func begin() -> void:
 	if opts.get("set_up", false):
@@ -133,6 +139,8 @@ func _set_up() -> void:
 		var sd: Dictionary = h.data.get("shack", {})
 		var inn: Array = sd.get("in", [0.0, 1.6])
 		h.kett.global_position = h.shack.global_transform * Vector3(h.shack.width * 0.5 + float(inn[0]), h.shack.floor_top + 0.05, float(inn[1]) + 0.6)
+		if not h.kett_corner().is_empty():
+			h.kett.global_position = h.shack_point(h.kett_corner(), 0.05)  # (in the storeroom, #1250)
 		h._holed_up()
 	fact("nojustice.started", "opened")
 	fact("nojustice.crew", {"dead": h.crew.size(), "down": 0, "quit": 0, "fled": 0})
@@ -202,6 +210,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if answer == "" and state in [&"barred", &"down", &"in", &"knife"]:
 		_aid_step(p, delta)
+	_store_step(p)
 	match state:
 		&"barred":
 			_barred_step(p)
@@ -231,6 +240,7 @@ func _physics_process(delta: float) -> void:
 				state_t = 0.0
 			if state_t > float(data.get("after_s", 8.0)) * _pace():
 				_release_joe()
+				_kett_saw_joe()  # (again at the end: cut down, he can die after the ending's called)
 				_finish(StringName(ending))
 
 
@@ -259,6 +269,9 @@ func _on_kick(info: Dictionary) -> void:
 	if String(info.get("what", "")) == "man" and StringName(info.get("who", &"")) == joe.person_id and answer == "" \
 			and state in [&"in", &"knife", &"ask"]:
 		_answered("shoved_joe")
+		return
+	if String(info.get("move", "")) == "kick" and info.has("at") and _by_store_door(info.at, 0.8):
+		_open_store("kicked")
 		return
 	if state != &"barred" or String(info.get("move", "")) != "kick":
 		return
@@ -323,7 +336,7 @@ func takes_kick(_p: Player, at: Vector3, _info: Dictionary) -> bool:
 ## nothing): which way the door is from you.
 func _wrong_wall(at: Vector3) -> void:
 	var l := shack.global_transform.affine_inverse() * at
-	if l.x < -0.4 or l.x > shack.width + 0.4 or l.z < -0.6 or l.z > shack.depth + 0.4 or l.y > 3.5:
+	if l.x < -0.4 or l.x > shack.width + 0.4 or l.z < -0.6 or l.z > hideout.shack_depth + 0.4 or l.y > 3.5:
 		return  # (not the shack)
 	var p := player()
 	var words := String(_prompts().get("wall_round", "That's the wall. The door's round the front."))
@@ -370,6 +383,7 @@ func _scene_step(p: Player, delta: float) -> void:
 					_next_t = t + _gap(line_preview("not_only"))
 				elif _spoken.has("not_only") and t >= _next_t:
 					_draw_knife()
+					_hat_off()
 					_say_once(joe, "knife")
 					_next_t = t + _gap(line_preview("knife"))
 					_joe_best = INF
@@ -384,7 +398,14 @@ func _scene_step(p: Player, delta: float) -> void:
 			if t >= _next_t and not _spoken.has("bargain"):
 				_say_once(kett, "bargain")
 				_next_t = t + _gap(line_preview("bargain"))
-			elif _spoken.has("bargain") and t >= _next_t and (_flat(joe.global_position, to) < 0.5 or there):
+				_p_at_bargain = p.global_position
+			elif _spoken.has("bargain") and t >= _next_t and not _bargain_looked:
+				# You haven't moved: he tries again, louder (no_justice.json cabin.bargain_table).
+				_bargain_looked = true
+				if _flat(p.global_position, _p_at_bargain) < float(data.get("still_m", 0.6)):
+					_say_once(kett, "bargain_table")
+					_next_t = t + _gap(line_preview("bargain_table"))
+			elif _spoken.has("bargain") and _bargain_looked and t >= _next_t and (_flat(joe.global_position, to) < 0.5 or there):
 				joe.face(p.camera.global_position)
 				_say_once(joe, "ask")
 				prompt(String(_prompts().get("answer", "")), 10.0)
@@ -410,7 +431,7 @@ func _loose_gesture() -> HeadGesture:
 
 
 ## Your head: a plain nod or shake answers; a nod read only loosely (small, or slow) waits a moment
-## for the plain one, then "Is that a yes?" and he waits again.
+## for the plain one, then "Is that yes?" and he waits again.
 func _read_head(p: Player, delta: float) -> void:
 	var yaw := rad_to_deg(p.rotation.y)
 	var pitch := p.get_pitch_degrees()
@@ -524,6 +545,9 @@ func _answered(how: String) -> void:
 		_go(&"stop")
 	else:
 		_stab_t = 0.4 * _pace()
+		if how == "shake":
+			_say_once(joe, "shake")  # "Go outside, Harlan." (no_justice.json cabin.shake)
+			_stab_t += _gap(line_preview("shake"))
 		_go(&"revenge")
 
 
@@ -564,7 +588,7 @@ func _give_up_kett() -> void:
 
 
 ## The shake: Joe's knife, on the wound system (stabs to the chest and belly, then across the neck),
-## from where you are (nothing moves your view); then "It is done." and the long quiet.
+## from where you are (nothing moves your view); then "Get the horses." and the long quiet.
 func _revenge_step(p: Player, delta: float) -> void:
 	var sd: Dictionary = data.get("stab", {})
 	if _done_t >= 0.0:
@@ -631,7 +655,7 @@ func _kett_cornered(p: Player, delta: float) -> void:
 			kett.get_up()  # (knocked over in there: back up, hands up)
 		return
 	kett.set_pose(&"hands_up")
-	var c := _local(data.get("corner", [0.75, 4.3]))
+	var c := _local(data.get("corner", [0.65, 6.1]))
 	if _flat(kett.global_position, c) > 0.25:
 		kett.walk_to(c, float(data.get("kett_walk", 0.9)), delta, false)
 	kett.face(p.camera.global_position)
@@ -691,7 +715,50 @@ func _joe_go(to: Vector3, speed: float, delta: float) -> bool:
 		_walk(joe, _joe_way[0], speed, delta)
 		_over_the_wreck(delta)
 		return false
-	return _walk(joe, to, speed, delta)
+	# In, and Kett in the storeroom (#1250): down the lane, its door opened on the way (his hand on the
+	# latch), then on to him.
+	if _lane_step(to, speed, delta):
+		return false
+	# Already over the sill (in, by in_shack) but held on the wreck's pieces: the same step over.
+	var there := _walk(joe, to, speed, delta)
+	if not there:
+		_over_the_wreck(delta)
+	return there
+
+
+## Joe in the room and `to` in the storeroom (or the other way): along the spec's lane (its walk) from
+## the point he's nearest on, through the storeroom's doorway. True while he's on it.
+func _lane_step(to: Vector3, speed: float, delta: float) -> bool:
+	if forced_by == "down" or not hideout.in_shack(joe.global_position):
+		_lane.clear()
+		return false
+	var lj := shack.global_transform.affine_inverse() * joe.global_position
+	var lt := shack.global_transform.affine_inverse() * to
+	if (lj.z > shack.depth) == (lt.z > shack.depth):
+		_lane.clear()
+		return false
+	if _lane.is_empty():
+		var pts: Array = hideout.shack_lane()
+		if lt.z < shack.depth:
+			pts.reverse()
+		# From the point he's nearest to that's on his way.
+		var best := 0
+		for i in pts.size():
+			if _flat(_local(pts[i]), joe.global_position) < _flat(_local(pts[best]), joe.global_position):
+				best = i
+		for i in range(best, pts.size()):
+			_lane.append(_local(pts[i]))
+	while not _lane.is_empty() and _flat(joe.global_position, _lane[0]) < 0.3:
+		_lane.pop_front()
+	if _lane.is_empty():
+		return false
+	if store_shut() and _flat(joe.global_position, _store_door(0.4)) < 0.9:
+		_open_store("lifted by Joe")
+	_walk(joe, _lane[0], speed, delta)
+	return true
+
+
+var _lane: Array[Vector3] = []
 
 
 ## The broken door lies in the doorway in pieces, and a man's walk_to stops short of them (you push
@@ -700,7 +767,9 @@ func _over_the_wreck(delta: float) -> void:
 	var l := shack.global_transform.affine_inverse() * joe.global_position
 	var on_sill := absf(l.z) < 0.6 and absf(l.x - shack.width * 0.5) < 0.8
 	var moved := joe.global_position.distance_to(_sill_at)
-	if not on_sill or moved > 0.08:
+	# (on a knee getting up, or stumbling, he isn't held by the wreck: a plank going over took his legs,
+	# #1326's run 8; he walks on once he's up)
+	if not on_sill or moved > 0.08 or _joe_down_a_moment():
 		_sill_at = joe.global_position
 		_sill_t = 0.0
 		return
@@ -713,6 +782,11 @@ func _over_the_wreck(delta: float) -> void:
 		_note("Joe over the broken door")
 
 
+## Joe getting up or stumbling (not the wreck holding him): the step-overs' clocks wait.
+func _joe_down_a_moment() -> bool:
+	return joe.rising or joe.stumbling > 0.0
+
+
 var _sill_at := Vector3.INF
 var _sill_t := 0.0
 
@@ -722,7 +796,7 @@ var _sill_t := 0.0
 ## `wreck_s`, he steps over them to Kett.
 func _over_the_pieces(to: Vector3, delta: float) -> void:
 	var d := _flat(joe.global_position, to)
-	if d < _over_best - 0.05 or not hideout.in_shack(joe.global_position):
+	if d < _over_best - 0.05 or not hideout.in_shack(joe.global_position) or _joe_down_a_moment():
 		_over_best = d
 		_over_t = 0.0
 		return
@@ -754,9 +828,52 @@ func joe_down() -> bool:
 	return joe.physiology.alive and (joe.limp or joe.prone) and not joe.rising
 
 
-## E is your hands on Joe's wound while he's down and you're by it (PlayerShove: no kick on letting go).
+## E is your hands on Joe's wound while he's down and you're by it (PlayerShove: no kick on letting go),
+## or your hand on the storeroom's latch by its shut door (#1250).
 func claims_use(p: Player) -> bool:
+	if not done and store_shut() and _by_store_door(p.global_position, 1.1):
+		return true
 	return not done and answer == "" and joe != null and is_instance_valid(joe) and joe_down() and _by_joe(p)
+
+
+# --- The storeroom's door (#1250: the line shack's back storeroom, Kett behind it) ---------------
+
+## Its door shut (he pulled it to behind him: NoJusticeHideout._holed_up).
+func store_shut() -> bool:
+	return shack != null and is_instance_valid(shack) and shack.has_method(&"leaf_shut") and bool(shack.call(&"leaf_shut", "back"))
+
+
+## The storeroom's doorway, on the room's side [x, z] of the shack's space; `out_m` back from it.
+func _store_door(out_m := 0.0) -> Vector3:
+	var r: Rect2 = shack.call(&"latched_door", "back") if shack.has_method(&"latched_door") else Rect2()
+	return _local([r.get_center().x, shack.depth - out_m])
+
+
+func _by_store_door(at: Vector3, reach: float) -> bool:
+	if not store_shut():
+		return false
+	return _flat(at, _store_door(0.0)) <= reach and absf(at.y - _store_door(0.0).y - 0.9) < 1.6
+
+
+## Opened: E on the latch, a kick (the latch gives) or Joe's hand on it.
+func _open_store(how: String) -> void:
+	if not store_shut():
+		return
+	shack.call(&"open_leaf", "back")
+	if how == "kicked":
+		GameAudio.play(player(), &"timber_crack", _store_door(0.0) + Vector3.UP * 1.0, {"volume_db": -6.0})
+	_note("the storeroom's door %s open" % how)
+
+
+var _e_was := false
+
+
+## E pressed (not held) by its shut door: you lift the latch.
+func _store_step(p: Player) -> void:
+	var e := p.input_enabled and Input.is_action_pressed(&"shove")
+	if e and not _e_was and _by_store_door(p.global_position, 1.1):
+		_open_store("latched")
+	_e_was = e
 
 
 func _by_joe(p: Player) -> bool:
@@ -838,6 +955,22 @@ func _bind_joe() -> void:
 # --- The knife ----------------------------------------------------------------------------------
 
 ## Joe's knife: in his right hand only (his gun holstered). A stand-in: a blade and a grip.
+## Kett saw Joe's face, the hat off, and lived to tell it (street.kett; the kin and the camp, S12).
+func _kett_saw_joe() -> void:
+	fact("nojustice.kett_saw_joe", hat_dropped and kett != null and is_instance_valid(kett) and kett.physiology.alive)
+
+
+## The cowboy's hat dropped before "Look at me." (no_justice.json cabin.knife): Kett's to see who he is.
+func _hat_off() -> void:
+	if hat_dropped:
+		return
+	hat_dropped = true
+	_note("Joe drops the hat")
+	# Off by being hidden, as the funeral's hats are (no hat in the hand yet): a loose hat on the lane's
+	# floor can lie where the storeroom's door swings (#1368's CI: one run in ten, Joe 5 m short, the door shut).
+	Funeral._hat(joe, false)
+
+
 func _draw_knife() -> void:
 	if knife != null or not joe.visuals.has(&"hand_r"):
 		return
@@ -904,6 +1037,7 @@ func _end(how: String, yours := false) -> void:
 		return
 	ending = how
 	fact("nojustice.ending", how)
+	_kett_saw_joe()
 	var tr: Dictionary = (data.get("trust", {}) as Dictionary).get("outside_yours" if how == OUTSIDE and yours else how, {})
 	fact("nojustice.joe_trust", String(tr.get("joe", "")))
 	fact("nojustice.camp_trust", String(tr.get("camp", "")))
@@ -1057,6 +1191,15 @@ func result() -> Dictionary:
 	if p and joe and is_instance_valid(joe):
 		r["joe"] = {"held": joe_brain.held, "to_kett_m": snappedf(_flat(joe.global_position, kett.global_position), 0.1) if kett else -1.0,
 				"to_you_m": snappedf(_flat(joe.global_position, p.global_position), 0.1)}
+		if shack:
+			# Where he is in the shack's space (x along its front, z in from the door) and on his way (#1041).
+			var l := shack.global_transform.affine_inverse() * joe.global_position
+			r["joe"]["in_shack_at"] = [snappedf(l.x, 0.01), snappedf(l.z, 0.01)]
+			r["joe"]["in_shack"] = hideout.in_shack(joe.global_position) if hideout else false
+			r["joe"]["way"] = _joe_way.size()
+			if kett:
+				var k := shack.global_transform.affine_inverse() * kett.global_position
+				r["kett"]["in_shack_at"] = [snappedf(k.x, 0.01), snappedf(k.z, 0.01)]
 	r["story"] = StoryState.to_dict().facts
 	r["timeline"] = timeline.slice(-16)
 	return r

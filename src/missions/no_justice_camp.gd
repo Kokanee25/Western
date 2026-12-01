@@ -238,6 +238,10 @@ func _physics_process(delta: float) -> void:
 					or _flat(p.global_position, joe.global_position) < 3.0:
 				_beats = [["doctor", "who"], ["joe", "joe_wants"], ["joe", "badge"], ["doctor", "warning"],
 						["cowboy", "cowboy"], ["joe", "ask"], ["wait", "answer"]]
+				# The cowboy in the corner knows you: you sat at Earl's table (no_justice.json
+				# doctor.cowboy_table; `cowboy_carried` waits on carrying Earl, #1057).
+				if String(StoryState.get_fact("nolaw.seen_from", "")) == "table":
+					_beats.push_front(["cowboy", "cowboy_table"])
 				_beat = 0
 				_next_t = t + 0.6
 				_go(&"office")
@@ -291,7 +295,7 @@ func _office_step(p: Player, delta: float) -> void:
 		return
 	var who: HumanBody = {"doctor": doctor, "joe": joe, "cowboy": cowboy}[String(b[0])]
 	if who != null and is_instance_valid(who):
-		if b[0] == "cowboy":
+		if b[0] == "cowboy" and b[1] != "cowboy_table":
 			who.face(joe.global_position + Vector3.UP * 1.0)  # (not looking up from his smoke)
 		else:
 			who.face(p.global_position + Vector3.UP * 1.5)

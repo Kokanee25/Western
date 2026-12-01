@@ -12,9 +12,14 @@ var stairs := {}
 ## Every query a way's asked (rays and sweeps), counted always (unlike Prof's q_walk): what a
 ## spread-out cover search spends of its WorkBudget under World.deterministic (Cover.Search, #1123).
 static var asked := 0
+## Every point's way to each place asked of `route` (`_ways_to`, by the place), kept while the graph
+## is as it was: the links never change in play, and the search back over the valley's ~640 points
+## was 6-18 ms of each route (C2, #1374). Any add, link or stair clears it.
+var _ways_cache := {}
 
 
 func add(name: StringName, at: Vector3, linked: Array = []) -> void:
+	_ways_cache.clear()
 	points[name] = at
 	links.get_or_add(name, [])
 	for other: StringName in linked:
@@ -22,6 +27,7 @@ func add(name: StringName, at: Vector3, linked: Array = []) -> void:
 
 
 func link(a: StringName, b: StringName) -> void:
+	_ways_cache.clear()
 	if not (links.get_or_add(a, []) as Array).has(b):
 		links[a].append(b)
 	if not (links.get_or_add(b, []) as Array).has(a):
@@ -31,6 +37,7 @@ func link(a: StringName, b: StringName) -> void:
 ## The link between `a` and `b` climbs a stair (its ramp carries a man up; a level sweep would meet
 ## its treads).
 func mark_stair(a: StringName, b: StringName) -> void:
+	_ways_cache.clear()
 	stairs["%s|%s" % [a, b]] = true
 	stairs["%s|%s" % [b, a]] = true
 
@@ -70,7 +77,9 @@ func route(space: PhysicsDirectSpaceState3D, from: Vector3, to: StringName, excl
 	for n: StringName in dist:
 		order.append([from.distance_to(points[n]) + float(dist[n]), seq, n])
 		seq += 1
-	order.sort_custom(_heap_less)
+	# The engine's own sort of [distance, order, name] (each `seq` its own: the order `_heap_less`
+	# gives), not a script comparator called ~6,000 times (3-8 ms a route in the valley; #1374).
+	order.sort()
 	for e: Array in order:
 		var first: StringName = e[2]
 		if _walkable(space, from, points[first], exclude):
@@ -93,6 +102,15 @@ func route(space: PhysicsDirectSpaceState3D, from: Vector3, to: StringName, excl
 ## Every point's way to `to` along the links (Dijkstra's by a binary heap, ties to the point found
 ## first): [{name: distance}, {name: the next point on}].
 func _ways_to(to: StringName) -> Array:
+	var have: Variant = _ways_cache.get(to)
+	if have != null:
+		return have
+	var out := _search_back(to)
+	_ways_cache[to] = out
+	return out
+
+
+func _search_back(to: StringName) -> Array:
 	var dist := {to: 0.0}
 	var next := {}
 	var heap: Array = [[0.0, 0, to]]
@@ -200,18 +218,39 @@ func _route_from_nearest(from: Vector3, to: StringName) -> Array[Vector3]:
 ## among many places at once. With `reach` and nowhere in it he can walk to straight: none (not the
 ## nearest anyway: a way from there would start through the wall).
 func routes_from(space: PhysicsDirectSpaceState3D, from: Vector3, exclude: Array[RID] = [], reach := INF) -> Dictionary:
-	var dist := {}
-	var prev := {}
-	var open: Array[StringName] = []
+	var starts: Array[StringName] = []
+	for n: StringName in routes_asks(from, reach):
+		if start_ok(space, from, n, exclude):
+			starts.append(n)
+	return routes_on(from, starts, reach)
+
+
+## `routes_from` in its parts, for work spread over frames (Cover.Pick, #1374): the places to ask
+## whether he can start there, in order; each asked (`start_ok`, a sweep); then the ways on from
+## those he can (`routes_on`). The same ways as `routes_from`, which is the three in one.
+func routes_asks(from: Vector3, reach := INF) -> Array[StringName]:
+	var out: Array[StringName] = []
 	for n: StringName in points:
 		# `reach` (m): only ways no longer than it. A place further than it in a straight line can't
 		# start one, so it isn't asked (each ask is a sweep: the valley's ~360 places were ~110 ms a
 		# cover search, #1119).
-		if from.distance_to(points[n]) > reach:
-			continue
-		if absf(from.y - (points[n] as Vector3).y) < 0.6 and _walkable(space, from, points[n], exclude):
-			dist[n] = from.distance_to(points[n])
-			open.append(n)
+		if from.distance_to(points[n]) <= reach:
+			out.append(n)
+	return out
+
+
+func start_ok(space: PhysicsDirectSpaceState3D, from: Vector3, n: StringName, exclude: Array[RID]) -> bool:
+	return absf(from.y - (points[n] as Vector3).y) < 0.6 and _walkable(space, from, points[n], exclude)
+
+
+## `starts`: the places he can walk straight to, in `routes_asks`' order.
+func routes_on(from: Vector3, starts: Array[StringName], reach := INF) -> Dictionary:
+	var dist := {}
+	var prev := {}
+	var open: Array[StringName] = []
+	for n: StringName in starts:
+		dist[n] = from.distance_to(points[n])
+		open.append(n)
 	if open.is_empty() and not points.is_empty() and reach == INF:
 		# Nothing in a straight line: head for the nearest anyway (as `route` does).
 		var near: StringName = points.keys()[0]
@@ -260,7 +299,7 @@ func route_to_point(space: PhysicsDirectSpaceState3D, from: Vector3, point: Vect
 	for n: StringName in points:
 		order.append([(points[n] as Vector3).distance_to(point), seq, n])
 		seq += 1
-	order.sort_custom(_heap_less)
+	order.sort()  # as `route`'s: the same order as `_heap_less`
 	var best := &""
 	for e: Array in order:
 		if _walkable(space, points[e[2]], point, exclude):

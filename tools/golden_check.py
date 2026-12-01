@@ -5,6 +5,10 @@ docs/screenshots/golden/<view>.png, and a change beyond its tolerance fails the 
 
   python3 tools/golden_check.py --render [--only=a,b] [--out=DIR] [--diffs=DIR]
       renders the views (tools/screenshots.gd, Vulkan under xvfb) and checks them
+  python3 tools/golden_check.py --render --gpu [--only=a,b]
+      the same on a real GPU (a Runpod pod, tools/gpu_render.py golden, #1411): renders and check
+      come back in requests/render/out/<name>/ (JPEGs). The goldens are lavapipe's, so a GPU's
+      check reads only as a guide: approve from lavapipe renders
   python3 tools/golden_check.py --from=DIR [--only=a,b] [--diffs=DIR]
       checks renders already made
   python3 tools/golden_check.py --approve --from=DIR [--only=a,b] [--noise=DIR_A,DIR_B]
@@ -227,7 +231,11 @@ def main():
     ap.add_argument("--noise", default=None, help="DIR_A,DIR_B: two renders of the same build, for tolerances")
     ap.add_argument("--allow-new", action="store_true")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--gpu", action="store_true", help="with --render: on the GPU runner (render.yml)")
     args = ap.parse_args()
+    if args.render and args.gpu:
+        cmd = [sys.executable, os.path.join(ROOT, "tools", "gpu_render.py"), "golden"]
+        sys.exit(subprocess.run(cmd + (["--only=" + args.only] if args.only else [])).returncode)
     if args.list:
         for v in views():
             print(("golden " if os.path.exists(os.path.join(GOLDEN, v + ".png")) else "       ") + v)

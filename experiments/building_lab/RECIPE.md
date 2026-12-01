@@ -331,6 +331,9 @@ What the corner saloon's frame taught (its record: `saloon_b/README.md`):
 - A lot's `spec` builds its building in place of its block (`ValleyWorld._make_buildings`); tests
   that counted a block a lot or a walk a whole frontage were told so.
 - An alley beside an open yard is no alley: fence the yard (the doctor's side fence).
+- **A cellar dug in the valley's first ground chunk (x -30 to 98) fails the card-game tests** (#1220): ValleyGround
+  re-cuts a chunk's collision into squares round any dug tile, and the saloon yard's card set stands in that chunk.
+  The hotel's and saloon B's cellars wait for it (`cellar._dig`); the undertaker's is in the next chunk.
 - **A change to the valley's static bodies can tip the card-game tests** (they share one valley; Jolt's contact
   order moves the chairs' pieces): the jail's shorter walk failed both chair tests in every full CI run. Run
   `--only=card_game` after any valley.json walk or lot change; the jail's walk waits on #834.
@@ -353,6 +356,12 @@ Record: `church/README.md`. What it taught:
 - **A bell is a kit prop on four posts** (`solid` 0.035 for its weight); hung bells aren't supported by the member rules.
 - **Use points on a platform fail the "used" check** (it wants the floor's height): put the room's point on the floor by it.
 - Blocks the place's old grey box and `bell_tower` blocks in valley.json (they drew a box where the building stands).
+- **Tiers decide what rests on what** (#1170, StructureMember.TIERS): a bracket's arm (a `beam`) beside its plate (a `beam`)
+  had no load path; an arm of a higher tier (`rafter`) on the plate, a brace a `cripple`, did. A second pitch hung off the first
+  by its edge fails "joint": lay a ledger on the plates under the joint (`ChurchTower._flare`'s `ledger_from`).
+- **A pointed door is a pointed window's head over leaves** (a door's `pointed`/`rise`): the opening cut to the apex, the leaves
+  to the springing under a transom bar, `SashWindow.pointed_head` glazed over them.
+- **The valley render now peaks over 14 GB:** a 16 GB box OOM-kills it; a 6 GB swapfile outside the repo lets it finish.
 
 ## A log building and its yard (Harlan's homestead, #1126)
 
@@ -394,4 +403,59 @@ Record: `church/README.md`. What it taught:
 - **The walk test** (`Waypoints._foot_height`, `_walkable`, as saloon B's): sample every 0.2 m up a steep
   stair (a 44 degree stair rises 0.27 in 0.3 m, over STEP_UP); the player's own limit is 46 degrees.
 - **Valley bodies:** 44,986 of Jolt's 65,536 with the undertaker in (his 4,079): no guard to raise.
+- **A building's history in blood** (#1187, `src/art/past_stains.gd`): a `past` event's `blood` is laid once the building
+  stands in a world, through the game's own systems (dried Blood splats, FloorMarks stains), so it scrubs off, saves and
+  draws as any blood. Place it by the props (`by`, `off`) and the ways people go (the stair, the carrying path), never on a
+  prop's top (a ray finds the floor; a kit prop's hit is refused) and beside a heap, not under it. Keep it under two fifths of
+  Blood's cap (160 a world); Blood's cull spares it (`past`). A save holds it all (SaveGame clears Blood before loading).
+  A `smoky` lamp burns deeper and sooty (soot up the boards over it); `light.cellar_haze` the cellar's close air.
 
+## A big two-storey hotel (#1220, the Salt Creek Hotel's main block)
+
+- **Past 60 ft wide, a flat roof behind the parapet** (`frame.flat_roof`): a queen-post truss won't span 80 ft, and the
+  period's blocks were flat behind their fronts. The roof is a floor on the plates, a ribbon on the false front's
+  studs and the upper bearing partitions (those full height, the rest 2 cm short); its boards take no crowd.
+- **A bearing wall across the joists needs a sole** (a floor's `blocking` {z, sole}): the analysis bends a board under
+  studs however well it's carried (blocks under it still failed 2x). Lay the wall's line on one board row over the
+  girder, and the sole replaces that row.
+- **Keep every joist line 1.2 cm clear of a wall's studs and of every post** (CONTACT_EPSILON): 5 mm from the lane
+  wall's studs, a ground joist carried two storeys of wall; a well's post through the floor stood a joist on it. Floors
+  stop 0.12 short of a 4x4 wall; posts go where the joists' lines (0.145 + 0.406 k) aren't.
+- **A stair's stringer stops clear of the partition at its head** (its boards rest on the stringer), and the leaves of
+  doors near a stair's foot open away from it. A back stair is easiest with its head at the outer wall (the stringers
+  on its ribbon, the well wall to wall: no tail joists).
+- **A balcony to be blown down: a beam a bay ending on the posts, and a deck a bay** (its boards cut at the post lines,
+  or the fallen bays hang on their neighbours' boards). The decks end at the posts' centres, the rails' ends over them.
+  Measured by physics: blow the post (`break_member`), settle, and count the broken joists bay by bay.
+- **A drift (a tunnel) under the valley's height field**: dig its trench and lay a cover of the ground's own material
+  over its lagging (CellarDig: the cover's top where the ground was, sampled before the dig; skipped on a re-dig).
+  Measure its head room with a man's box, not a ray (rays up from the planks found nothing).
+- **A wing behind the main block** (#1226, the kitchen wing; `wings`): its own foundation, sills and balloon walls on
+  three sides, against the main block's back wall: no siding there, the wing's joists on ledgers spiked to that wall's
+  outer face, its ground floor's first girder right under their ends.
+- **Tail joists carry no boards** (a tail is a rafter on its header, a tier over the boards): frame an opening girder
+  to girder or wall to wall, and a gallery as joists running on past their support (a cantilever over two supports).
+- **Nothing wider than 10 cm under a joist that runs on past it** (an arch's girder, a partition's plate and boards):
+  StructuralAnalysis bears it at both edges and reads the overhang as lifting the inner one ("joint"). Nor a beam
+  overhanging its posts: put the posts at its ends.
+- **A post standing on a sole is 3 cm narrower than it**, and slots for posts 2.5 cm clear: touching a board's edge, it
+  stands on the board.
+- **A wing's partitions on its joists' lines** (0.145 + 0.406 k), and floors in 12 ft stock (`board_length`): the
+  crowd check bears a board piece's whole crowd at its middle.
+
+
+## A small saloon whose floor falls (#1285, #1286, the Railroad Saloon)
+
+- **A storey with knee walls isn't a loft.** With its floor 1.2 m under the plates, the rafters had followed only the
+  first upper floor's joists (the loft's tie) and left two bays bare. The builder now spaces them on their own.
+- **No door in a 4 ft knee wall:** an upstairs door goes in a gable, its head under the rafters at its edge.
+- **Dressing heights are over the ground floor's top**, not the pad: upstairs props set at the floor's own height
+  dropped 0.375 m and the valley's save found them moved. A hanging lamp's `at` is its foot, 1.01 under its hook.
+- **A gable sign on board-and-batten** sits on the battens, in their band: on the boards it hung on nothing.
+- **A sheet's or plan's folder gets a `.gdignore`**, or the import writes `.import` files for every panel.
+- **A building on a town extra** (`valley.json` `town.extras` with `spec` and `pad`): the valley builds it as a lot's,
+  its floor on its pad (no walk; `lot.walk: false` in the lab).
+- **A crowd on a floor that falls** (`crowd_bench.gd`):
+  - Load each man's board from the members' boxes. A ray down from his feet starts inside his own blocker and
+    missed a whole half of the floor.
+  - A standing HumanBody doesn't fall when his floor goes: the bench sends him limp when his board breaks.

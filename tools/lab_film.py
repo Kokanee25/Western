@@ -11,20 +11,38 @@ The request is the dev bridge's commands, one a line (# comments), and these of 
     @encode FRAMES_DIR OUT [FPS=60] [SKIP=0]   FRAMES_DIR/0000.png... to OUT (H.264 mp4)
     @still FRAMES_DIR N OUT        frame N of FRAMES_DIR as a JPEG, 960 wide
     @godot ARGS...                 godot ARGS (headless scripts: benches); its lines starting BENCH or RESULT (else its last 20) as the answer
+    @shots DIR ARGS...             tools/screenshots.gd's views into DIR (Vulkan; xvfb unless DISPLAY), ARGS its own (--only=a,b --fresh --real)
+    @golden DIR [--only=a,b]       tools/golden_check.py --render --out=DIR: the views as the goldens are made, then checked
+
+$OUT in a line is the out folder: the request's film/out, or LAB_FILM_OUT when set (the GPU runner's,
+#1411). @encode finds the frames' names itself (0000.png or f00000.png...). Every answer carries
+"secs", the command's wall time.
 
 Every command's answer goes to film/out/replies.jsonl beside the request; OUT paths are relative to
 the repository (put them under the request's film/out/). Exits 1 if a command answers ok: false.
 """
+import glob
 import json
 import os
+import re
 import subprocess
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def _frames(d):
+    """FRAMES_DIR's PNG pattern and first number: 0000.png, f00000.png, frame_000001.png..."""
+    names = sorted(os.path.basename(f) for f in glob.glob(os.path.join(d, "*.png")))
+    m = re.match(r"^(\D*)(\d+)\.png$", names[0]) if names else None
+    if not m:
+        return os.path.join(d, "%04d.png"), 0
+    return os.path.join(d, "%s%%0%dd.png" % (m.group(1), len(m.group(2)))), int(m.group(2))
+
+
 def main(req: str) -> int:
-    out_dir = os.path.join(os.path.dirname(os.path.abspath(req)), "out")
+    out_dir = os.environ.get("LAB_FILM_OUT") or os.path.join(os.path.dirname(os.path.abspath(req)), "out")
     os.makedirs(out_dir, exist_ok=True)
     # (Godot mustn't import the stills: their .import files would be new to every checkout.)
     open(os.path.join(out_dir, ".gdignore"), "w").close()
@@ -35,7 +53,11 @@ def main(req: str) -> int:
         line = line.strip()
         if not line or line.startswith("#"):
             continue
+        line = line.replace("$OUT", out_dir)
         w = line.split()
+        if w[0] in ("@post", "@probe"):   # the GPU runner's (#1411): where results go; a pod-only probe
+            continue
+        t0 = time.time()
         if w[0] == "@start":
             r = subprocess.run(bridge + ["start"] + w[1:], cwd=ROOT, capture_output=True, text=True)
             text = r.stdout.strip() or r.stderr.strip()
@@ -44,32 +66,55 @@ def main(req: str) -> int:
             text = r.stdout.strip()
         elif w[0] == "@encode":
             fps = w[3] if len(w) > 3 else "60"
-            skip = w[4] if len(w) > 4 else "0"
+            pattern, first = _frames(os.path.join(ROOT, w[1]))
+            skip = str(first + int(w[4])) if len(w) > 4 else str(first)
             os.makedirs(os.path.dirname(os.path.join(ROOT, w[2])), exist_ok=True)
             r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", fps, "-start_number", skip,
-                                "-i", os.path.join(ROOT, w[1], "%04d.png"), "-c:v", "libx264", "-preset", "slow",
+                                "-i", pattern, "-c:v", "libx264", "-preset", "slow",
                                 "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                                 os.path.join(ROOT, w[2])], capture_output=True, text=True)
             text = json.dumps({"encoded": w[2], "ok": r.returncode == 0, "error": r.stderr[-300:]})
         elif w[0] == "@still":
             os.makedirs(os.path.dirname(os.path.join(ROOT, w[3])), exist_ok=True)
+            pattern, first = _frames(os.path.join(ROOT, w[1]))
             r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i",
-                                os.path.join(ROOT, w[1], "%04d.png" % int(w[2])), "-vf", "scale=960:-2",
+                                pattern % (first + int(w[2])), "-vf", "scale=960:-2",
                                 "-q:v", "3", os.path.join(ROOT, w[3])], capture_output=True, text=True)
             text = json.dumps({"still": w[3], "ok": r.returncode == 0})
+        elif w[0] == "@shots":
+            os.makedirs(os.path.join(ROOT, w[1]), exist_ok=True)
+            cmd = [os.environ.get("GODOT", "godot"), "--path", ROOT, "--rendering-driver", "vulkan", "-s",
+                   "res://tools/screenshots.gd", "--", "--out=" + os.path.join(ROOT, w[1])] + w[2:]
+            if not os.environ.get("DISPLAY"):
+                cmd = ["xvfb-run", "-a", "-s", "-screen 0 1920x1080x24"] + cmd
+            r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+            open(os.path.join(ROOT, w[1], "godot.log"), "w").write(r.stdout + r.stderr)
+            made = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROOT, w[1], "*.png")))
+            text = json.dumps({"shots": made, "ok": r.returncode == 0 and bool(made),
+                               "error": "" if r.returncode == 0 else (r.stdout + r.stderr)[-400:]})
+        elif w[0] == "@golden":
+            r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "golden_check.py"), "--render",
+                                "--out=" + os.path.join(ROOT, w[1])] + w[2:], cwd=ROOT, capture_output=True, text=True)
+            lines = (r.stdout + r.stderr).strip().splitlines()
+            text = "\n".join(l for l in lines if not l.startswith("rendering:"))[-1500:]
+            text += "\n" + json.dumps({"golden": w[1], "ok": r.returncode == 0})
         elif w[0] == "@godot":
             r = subprocess.run([os.environ.get("GODOT", "godot")] + w[1:], cwd=ROOT, capture_output=True, text=True)
             # Its BENCH/RESULT lines if it prints any, else its last 20 lines.
             lines = (r.stdout + r.stderr).strip().splitlines()
-            keep = [l for l in lines if l.startswith(("BENCH", "RESULT"))]
+            n_godot = len(glob.glob(os.path.join(out_dir, "godot_*.log")))
+            open(os.path.join(out_dir, "godot_%d.log" % n_godot), "w").write(r.stdout + r.stderr)
+            # perf_bench's report: its "== scene: avg..." and "budget" lines (#1411)
+            keep = [l for l in lines if l.startswith(("BENCH", "RESULT", "==")) or l.lstrip().startswith(("budget", "main thread"))]
             text = "\n".join(keep or lines[-20:])
             if r.returncode != 0:
                 text += '\n{"ok": false}'
         else:
             r = subprocess.run(bridge + ["--timeout=2400", line], cwd=ROOT, capture_output=True, text=True)
             text = r.stdout.strip() or json.dumps({"ok": False, "error": r.stderr.strip()[-300:]})
-        print(f"> {line}\n{text[:600]}", flush=True)
-        replies.write(json.dumps({"command": line, "reply": text}) + "\n")
+        secs = round(time.time() - t0, 1)
+        print(f"> {line}  ({secs} s)\n{text[:600]}", flush=True)
+        replies.write(json.dumps({"command": line, "reply": text, "secs": secs}) + "\n")
         replies.flush()
         if '"ok": false' in text.replace('"ok":false', '"ok": false'):
             failed += 1

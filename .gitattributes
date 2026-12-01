@@ -3,5 +3,9 @@
 *.jpg binary
 # Every session appends to the status log; keep both sides' entries instead of conflicting.
 docs/status/*.md merge=union
+# The lanes' notes and the parts index too (#1410: tools/pr_current.py keeps PRs current by the same rule).
+docs/lanes/*.md merge=union
+docs/PARTS.md merge=union
+docs/parts/*.md merge=union
 *.gz binary
 *.ogg binary

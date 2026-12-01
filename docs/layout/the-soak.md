@@ -1,0 +1,29 @@
+## The soak
+
+**The soak** (`tools/soak.gd`, `.github/workflows/nightly.yml`, every night at 09:17 UTC if main
+changed since the last soak, and by hand): `godot --headless --fixed-fps 60 -s res://tools/soak.gd -- --minutes=240 --out=build/soak`
+runs the street for hours of game time flat out (~3.4x real time here) with the clock at 30x: the
+gang rides in whenever it's gone, one of them picks a fight every 5 minutes, a fire and a stick
+twice every 100 minutes. Two soaks a night since #863 (a matrix, `--world=town` and `--world=valley`:
+in the valley No Law's folk and their murder, the player carried round at a gallop, sticks and holes).
+Fails on any error, memory or nodes still climbing, orphan nodes *not held on purpose* still climbing
+(members at rest keep their mesh and shape aside, `StructureMember.rest`, and rubble drawn by its cell
+too, `RubbleRest.held_nodes()`: ~19,000 of a town's orphans are those; `orphans_problem`, tested in
+`test_soak_rules`), rubble with nothing left on it, the members' mesh cache past
+`MemberMesh.CACHE_LIMIT`, anyone stuck a minute on his way somewhere, anything under the ground or off the map, or the frame
+time creeping (the last 5-minute window's median over 3x the first's). `soak.md` is the run's
+summary and an artifact; its table has, each window, the held count, the rubble, members at rest and
+the mesh cache, and it ends with the kinds of node that grew most. Rubble growing is by design
+(DESIGN §8: persistent, nothing vanishes); it isn't a fault. A red night opens an issue labelled
+`nightly red` (or comments on the open one). Each problem is also printed as it's found (`soak problem, <kind>: ...`,
+lost bodies with their path, script, rubble members and speed; stuck men with where they are and
+where they're going) and each window prints the process's resident memory, so a run the runner
+kills still leaves its log; past 6 GB resident it stops early and reports. A frozen game prints
+nothing, so it writes the game clock to `build/soak/clock.txt` every 600 frames; the workflow runs
+it in the background into `build/soak/soak.log`, and with that log quiet 10 minutes writes
+`frozen.md` (the clock a minute apart, every thread's state, wait channel and gdb backtrace, five
+samples of the main thread) to the log and the summary, sends SIGSEGV for the GDScript backtrace
+and fails. `--hang-at=S` hangs it on purpose to try that. (A GDScript watchdog thread was tried and
+went silent with the game: a GDScript thread runs through the engine, its calls, prints and the
+script language's locks, so a main thread stuck in the engine can hold it too. The game's own
+watchdog since #624 is native, `CrashGuard`, and touches only the system; "Bug reports".)

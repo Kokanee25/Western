@@ -25,7 +25,7 @@ extends Node
 ##   the box (44 kg: you walk at `box_pace`; E again sets it down).
 ## - **Won:** the papers or the box, and you up the rimrock trail (it leaves the South Road 40 m on).
 ##   **Lost:** you're down, the coach got by (not struck), or you left without them. Either way a
-##   line on screen; Enter tries again from the high spot (`CoachCut.start_on_load`, GameReset).
+##   line on screen; Enter tries again from the high spot (Missions.again(&"coach"), GameReset).
 ##   StoryState: `coach.outcome`, `coach.took`, `coach.guards_alive`, `coach.dead`, `coach.driver`,
 ##   `coach.messenger`.
 
@@ -818,7 +818,7 @@ func _retry_step(delta: float) -> void:
 
 
 func retry() -> void:
-	CoachCut.start_on_load = true
+	Missions.again(&"coach")
 	var p := player()
 	if p:
 		p.burden = 1.0

@@ -6,6 +6,8 @@ extends SceneTree
 
 
 func _initialize() -> void:
+	if not NativeGuard.require(self):  # the plain stop (#1328)
+		return
 	_run.call_deferred()
 
 

@@ -1,0 +1,6 @@
+| verb | in the room (10 m) | saw it | reacted in 3 s | regard moved | mentioned later |
+|---|---|---|---|---|---|
+| sit_still | 11 | 7 | 7 (barkeep shot:look, drifter shot:act, earl said, fiddler shot_seen:start, liveryman shot_seen:look, saloon_girl shot_seen:look, stranger said) | 7 | yes: barkeep: "You were sat at that table when Cody shot Earl. Never moved."; barkeep: "The new man was sat right there when Cody shot Earl. Never lifted a hand." |
+| warn | 11 | 7 | 7 (barkeep look, drifter look, earl said, fiddler look, liveryman look, saloon_girl look, stranger said) | 8 | yes: drifter: "You hollered to Earl, right here, when Cody come for him. More than the rest of us did."; rancher: "The new man hollered a warning to Earl, right here, when Cody come in. Didn't save him. The livery man told me." |
+| grab | 11 | 7 | 7 (barkeep look, drifter said, earl look, fiddler look, liveryman look, saloon_girl look, stranger said) | 8 | yes: liveryman: "The new man laid hands on Cody, right here. With Cody's iron out."; storekeeper: "You laid hands on Cody, by the saloon, and him with his iron out. Brave or a fool, I ain't decided." |
+| throw | 11 | 7 | 7 (barkeep look, drifter look, earl look, fiddler look, liveryman look, saloon_girl look, stranger said) | 8 | yes: fiddler: "The new man let fly at Cody with a glass, right here. Cody near put one in him." |

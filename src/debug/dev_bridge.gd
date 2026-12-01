@@ -18,7 +18,7 @@ const HELP := {
 	"look": "look TX TY TZ | look PERSON [PART] | look PLACE -> turn to face a point, a person (his chest, or PART: head, abdomen, pelvis, upper_arm_l...) or a place (eye height); at a person it says what stands in the line (and whether a ball goes through it) and which of him you can see",
 	"ride": "ride [PLACE] -> \"ride there\" (#1120) from the tied horse you're at, as E and the list do: the fade, the clock on, you by your horse at PLACE's rail; answers the ride (or why not). Alone: what's offered from here and why not (goto horse_PLACE: by the horse there)",
 	"turn": "turn DEGREES [PITCH] -> turn right by DEGREES, pitch up by PITCH",
-	"walk": "walk X Z [run] | walk PLACE [run] | walk PERSON [run] -> walk there (to a place or a point it routes round buildings, furniture and posts by the places, steps aside when caught; stops if stuck 4 s). It lets go in time to stop there and answers once you've stopped. A walk keeps your crouch; a run stands you up from it, as the run key does",
+	"walk": "walk X Z [run] | walk PLACE [run] | walk SPOT [run] | walk PERSON [run] -> walk there (SPOT: a folk spot, e.g. saloon_porch; `saloon_room`: the town's saloon room (`saloon` is its door); PERSON: within a shove's reach, facing his chest) (to a place or a point it routes round buildings, furniture and posts by the places, steps aside when caught; stops if stuck 4 s). It lets go in time to stop there and answers once you've stopped. A walk keeps your crouch; a run stands you up from it, as the run key does",
 	"key": "key NAME [SECONDS] -> a keyboard key down and up (8, F12, Backspace...: Godot's key names), as typed: for the keys no action names (the labs')",
 	"crawl": "crawl [on|off] -> down flat and crawl (as holding C), or back up when there's room; no word: on",
 	"press": "press ACTION [SECONDS] -> hold an input action (fire, aim, cock, reload, holster, jump, crouch_toggle, shout, weapon_revolver...) then let go",
@@ -52,13 +52,15 @@ const HELP := {
 	"band": "band [hush] -> the band (#799, Band): its state, tune, clock and each part's gain, bus, place and man; hush stops it as a shot would",
 	"sit": "sit [n|e|s|w] -> E by a free kit chair, as the key does (sits you in it); with a compass letter, put by that chair of the valley's card table first (#766)",
 	"stand": "stand -> E sat: up out of the chair (something holding you there: says why)",
+	"drink": "drink [bar|buy whiskey|beer|bottle|round|take|sip [N]|set|drop] -> #1292: bar: stood at the valley's bar facing the barkeep; buy: ask him (as E/G there); take: E at the glass he set you (looked at); sip: fire N times, waiting for each; set: E with it in hand; drop: let it fall; none: the report",
+	"purse": "purse [CENTS] -> what's in Harlan's pocket (#1292); with CENTS, set it",
 	"sleep": "sleep [bed] -> E at a bed (#1148, PlayerSleep): sleep till dawn and save to slot1. With `bed`: put by the nearest bed first. Answers the night (hours, day, hour, the save's size and time) or why it was refused",
 	"save": "save [SLOT] -> save now without sleeping (SaveGame.save; default slot1): its size and time",
 	"load": "load [SLOT] -> the game reloaded with that save on it (as Continue): answers, then the scene reloads; `state` after shows it",
 	"continue": "continue -> the start's Continue (the save in slot1 loaded, as Enter on the card)",
 	"newgame": "newgame -> the start's card answered with a new game (Space): the old save is kept",
 	"saves": "saves [SLOT] -> the slot's head (day, hour, when written), the last load's report",
-	"cards": "cards [wait N] -> the card game at the valley's table (CardGame): its state, the hand, who's in, stacks, wins; wait: till N more hands are done (up to 180 s)",
+	"cards": "cards [wait N | guests | lift on|off | call | fold | raise [N] | mark S.. | draw [S..] | turn [S]] -> the card game at the valley's table (CardGame): its state, the hand, who's in, stacks, wins; wait: till N more hands are done (up to 180 s); sat there (#1294): lift your cards to read, call or check, fold, raise by N, mark slots 0-4 to throw at your draw, draw (the marked, or the slots given); turn: wait up to S s (30) for your bet or your draw; guests: stand-ins of the roster's card players (no brains) sat in its free chairs, so a game deals by day (photographs: saloon B at night crashes lavapipe, #1260)",
 	"joe": "joe [here|wait|come|state] -> Joe, the companion (#843): here brings him in beside you (none yet), wait/come is your word to him (G looking at him), state what he's doing (the default)",
 	"glove": "glove MAN [toss_to X Y Z] -> MAN (any man with a Skin_whole: a Studio man) takes off a long glove (#949, GloveAct): it's made from his skin and put on his left arm, drawn off by his right hand as real cloth and flicked away (toward X Y Z if given: not aimed, it lands where it lands); again while he's at it: its phase",
 	"nod": "nod -> nod your head (the view down, up, down: HeadGesture's yes)",
@@ -401,13 +403,30 @@ func _cmd_turn(a: Array) -> Dictionary:
 	return {"facing": _facing(), "pitch": snappedf(player.get_pitch_degrees(), 0.1)}
 
 
+## A spot of the valley folk's by name (config/valley_folk.json `spots`), its point; INF if none.
+func _folk_spot(name: String) -> Vector3:
+	var vf := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	if vf == null or vf.spot(name).is_empty():
+		return Vector3.INF
+	return vf.spot_point(vf.spot(name))[0]
+
+
 func _cmd_walk(a: Array) -> Dictionary:
 	if a.is_empty():
 		return {"ok": false, "error": "walk X Z [run] | walk PLACE [run] | walk PERSON [run]"}
 	var run := "run" in a
 	var points: Array[Vector3] = []
 	var place := StringName(a[0])
-	if _places().has(place):
+	# `saloon_room`: the town's saloon room, saloon B's bar room (#1230; #1194: `walk saloon` stops at saloon B's
+	# door, 17 m short of the bar and the card table; the door it stays, test_valley_town walks to it).
+	# (The set's places are the folk's own, not the valley's: routed by theirs.)
+	var vf := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	var man: HumanBody = null
+	if place == &"saloon_room" and vf != null and vf.places != null and vf.room_place() != &"":
+		points = vf.places.route(World.space(player), player.global_position, vf.room_place(), [player.get_rid()])
+		if points.is_empty():
+			points = [vf.places.at(vf.room_place())]
+	elif _places().has(place):
 		points = _places().route(World.space(player), player.global_position, place, [player.get_rid()])
 		if points.is_empty():
 			# Off the places' links (#1095: `walk hideout`, 2 km out across open country, said "no way
@@ -416,10 +435,18 @@ func _cmd_walk(a: Array) -> Dictionary:
 			points = _places().route_to_point(World.space(player), player.global_position, at, [player.get_rid()])
 			if points.is_empty():
 				points = [at]
+	elif _folk_spot(a[0]) != Vector3.INF:
+		# A spot of the folk's (#1184: `walk saloon_porch` said "no way there": it's a spot, not a
+		# place): to it as to a point, else straight at it.
+		var at := _folk_spot(a[0])
+		points = _places().route_to_point(World.space(player), player.global_position, at, [player.get_rid()])
+		if points.is_empty():
+			points = [at]
 	elif _person(a[0]) != null:
 		# Routed round what's in the way as a point is (#1095: `walk storekeeper` went straight at him
 		# through the buildings: 215 s for 154 m, and stopped short).
-		var p := _lies(_person(a[0]))
+		man = _person(a[0])
+		var p := _lies(man)
 		var near := p + (player.global_position - p).normalized() * 1.5
 		near.y = player.global_position.y
 		points = _places().route_to_point(World.space(player), player.global_position, near, [player.get_rid()])
@@ -436,8 +463,15 @@ func _cmd_walk(a: Array) -> Dictionary:
 	var arrived := true
 	if run:
 		_act(true, &"run")
-	for target in points:
-		var last_leg: bool = target == points[-1]
+	# Stuck on a leg (#1194's merge: from the crossroads to lane_n6 the leg up onto the hotel's walk cut
+	# its end steps' corner and caught on the fascia): once, plan the way again from where you are and
+	# go on by that.
+	var replanned := false
+	var leg_i := 0
+	while leg_i < points.size():
+		var target: Vector3 = points[leg_i]
+		leg_i += 1
+		var last_leg: bool = leg_i == points.size()
 		var limit := _game_seconds() + Vector2(target.x - player.global_position.x, target.z - player.global_position.z).length() / 0.8 + 4.0
 		var stuck_since := _game_seconds()
 		var last := player.global_position
@@ -446,6 +480,8 @@ func _cmd_walk(a: Array) -> Dictionary:
 		var side_until := -1.0
 		var side := 1.0
 		var next_side := 0.8
+		var best := INF  # the nearest he's come to the target, and when
+		var best_at := _game_seconds()
 		while true:
 			var flat := Vector2(target.x - player.global_position.x, target.z - player.global_position.z)
 			# On the last leg let go in time to stop there: running, you carry on ~1.3 m after
@@ -460,6 +496,17 @@ func _cmd_walk(a: Array) -> Dictionary:
 				else:
 					break
 			var now := _game_seconds()
+			if flat.length() < best - 0.3:
+				best = flat.length()
+				best_at = now
+			# (Not nearer in 3 s: the sidesteps move him, so a corner holds him till the leg's time is up.)
+			if not replanned and (now - stuck_since > 2.5 or now - best_at > 3.0) and not _knocked_out():
+				replanned = true
+				var again := _replan(place, man, points[-1])
+				if not again.is_empty():
+					points = again
+					leg_i = 0
+					break
 			if now > limit or now - stuck_since > 4.0 or _knocked_out():
 				arrived = false
 				break
@@ -479,6 +526,8 @@ func _cmd_walk(a: Array) -> Dictionary:
 			break
 	_act(false, &"move_forward")
 	_act(false, &"run")
+	if arrived and man != null and is_instance_valid(man):
+		await _close_in(man)
 	await _physics_frames(10)
 	var settle := _game_seconds() + 3.0
 	while player.get_horizontal_speed() > 0.1 and _game_seconds() < settle and not _knocked_out():
@@ -488,6 +537,48 @@ func _cmd_walk(a: Array) -> Dictionary:
 	return {"arrived": arrived, "at": _arr(player.global_position), "walked_m": snappedf(start.distance_to(player.global_position), 0.1),
 			"facing": _facing(), "legs": points.size(), "crouching": player.is_crouching,
 			"slowed": player.wounds.slow_why if player.wounds else "", "carrying": player.carry != null and player.carry.carrying()}
+
+
+## The way from where you stand to a walk's end (`_cmd_walk`'s replan): a place by the places' route,
+## anything else as a point. Empty if there's none.
+func _replan(place: StringName, man: HumanBody, end: Vector3) -> Array[Vector3]:
+	var from := player.global_position
+	var out: Array[Vector3] = []
+	if man == null and _places().has(place):
+		out = _places().route(World.space(player), from, place, [player.get_rid()])
+	if out.is_empty():
+		out = _places().route_to_point(World.space(player), from, end, [player.get_rid()])
+	return out
+
+
+## The last of `walk PERSON` (#1194: it stopped 1.5-2 m off, past a shove's reach, and shoves went at
+## nothing): on in at a walk till he's within reach (SHOVE_NEAR, body to body), then face his chest.
+const SHOVE_NEAR := 0.85
+
+
+func _close_in(man: HumanBody) -> void:
+	var until := _game_seconds() + 3.0
+	var last := player.global_position
+	var still := _game_seconds()
+	while _game_seconds() < until and not _knocked_out() and is_instance_valid(man):
+		var p := _lies(man)
+		var flat := Vector2(p.x - player.global_position.x, p.z - player.global_position.z)
+		if flat.length() < SHOVE_NEAR:
+			break
+		_set_view(atan2(-flat.x, -flat.y), player.get_pitch_degrees())
+		_act(true, &"move_forward")
+		await get_tree().physics_frame
+		if player.global_position.distance_to(last) > 0.05:
+			last = player.global_position
+			still = _game_seconds()
+		elif _game_seconds() - still > 0.6:
+			break  # against him or something between: as near as you'll get
+	_act(false, &"move_forward")
+	if is_instance_valid(man):
+		var chest := _lies(man) + Vector3.UP * 1.2
+		var to := chest - player.camera.global_position
+		var flat := Vector2(to.x, to.z)
+		_set_view(atan2(-flat.x, -flat.y), rad_to_deg(atan2(to.y, flat.length())))
 
 
 func _cmd_key(a: Array) -> Dictionary:
@@ -939,6 +1030,80 @@ func _cmd_saves(a: Array) -> Dictionary:
 			"card_up": get_tree().root.find_child("ContinueCard", true, false) != null}
 
 
+## #1292: the bar, the glass, the drink (PlayerDrink, BarService).
+func _cmd_drink(a: Array) -> Dictionary:
+	var dr := player.drink
+	var what := String(a[0]) if a.size() > 0 else ""
+	await get_tree().physics_frame  # (its look round and the barkeep's answer ask the physics space)
+	var out := {}
+	match what:
+		"bar":
+			var bar := get_tree().get_first_node_in_group(&"bars")
+			if bar == null:
+				return {"ok": false, "error": "no bar with a barkeep in this world"}
+			var at: Array = bar.call(&"customer_spot")
+			if at.is_empty():
+				return {"ok": false, "error": "no barkeep at his bar"}
+			player.global_position = at[0]
+			player.velocity = Vector3.ZERO
+			var to: Vector3 = (at[1] as Vector3) - (at[0] as Vector3)
+			player.rotation.y = atan2(-to.x, -to.z)
+			await _physics_frames(3)
+			out["at_bar"] = dr.bar_here() != null
+		"buy":
+			out = dr.order(StringName(a[1] if a.size() > 1 else "whiskey"))
+			await _physics_frames(2)
+		"take":
+			var v := dr.vessel_here()
+			if v == null:
+				# Look at the nearest of yours first.
+				for n in get_tree().get_nodes_in_group(&"glass_props"):
+					var g := n as GlassProp
+					if g != null and not g.broken and g.has_meta(&"served_to") and g.get_meta(&"served_to") == player and g.global_position.distance_to(player.global_position) < 2.0:
+						_look_at_point(g.global_position + Vector3.UP * 0.04)
+						await _physics_frames(2)
+						v = dr.vessel_here()
+						break
+			out["took"] = dr.take(v) if v != null else false
+		"sip":
+			var n := int(a[1]) if a.size() > 1 else 1
+			var done := 0
+			for i in n:
+				if not dr.sip():
+					break
+				done += 1
+				for k in 240:
+					await get_tree().physics_frame
+					if dr._sip_t < 0.0:
+						break
+			out["sips"] = done
+		"set":
+			out["set"] = dr.set_down()
+		"drop":
+			dr.drop()
+			out["dropped"] = true
+	var r := dr.report()
+	r.merge(out, true)
+	r["purse"] = player.purse.cents
+	return r
+
+
+func _cmd_purse(a: Array) -> Dictionary:
+	if a.size() > 0 and String(a[0]).is_valid_int():
+		player.purse.cents = int(a[0])
+	return {"cents": player.purse.cents, "money": PlayerPurse.money(player.purse.cents), "log": player.purse.log.slice(-8)}
+
+
+func _look_at_point(p: Vector3) -> void:
+	var to := p - player.camera.global_position
+	player.rotation.y = atan2(-to.x, -to.z)
+	var pitch := rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length()))
+	var was := player.input_enabled
+	player.input_enabled = true
+	player.add_look(Vector2(0.0, pitch - player.get_pitch_degrees()), false)
+	player.input_enabled = was
+
+
 func _cmd_stand(_a: Array) -> Dictionary:
 	if not player.seat.seated():
 		return {"ok": false, "error": "you're not sat down"}
@@ -954,6 +1119,55 @@ func _cmd_cards(a: Array) -> Dictionary:
 	var g := get_tree().get_first_node_in_group(&"card_game") as CardGame
 	if g == null:
 		return {"ok": false, "error": "no card game (the valley: -- --world=valley, at night)"}
+	var verb := String(a[0]) if a.size() > 0 else ""
+	var did: Variant = null
+	match verb:
+		"guests":
+			var folk := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+			var ids := [&"earl", &"drifter", &"earl"]
+			var k := 0
+			for c: KitProp in g.chairs:
+				if c.seated != null or folk == null:
+					continue
+				var man := folk._make(folk._person(ids[k % ids.size()]))
+				man.person_id = StringName("guest_%d" % k)
+				man.name = "Guest%d" % k
+				man.rng_seed += 100 + k
+				k += 1
+				get_tree().current_scene.add_child(man)
+				man.global_position = Seating.spot(c) - c.global_basis.z * 0.4
+				for i in 300:
+					if Seating.sit_step(man, c, 1.0 / 60.0):
+						break
+					await get_tree().physics_frame
+			did = k
+		"lift":
+			if player.cards:
+				player.cards.force_lift = a.size() < 2 or a[1] != "off"
+			await _physics_frames(30)
+		"call":
+			did = g.you_call()
+		"fold":
+			did = g.you_fold()
+		"raise":
+			did = g.you_raise(int(a[1]) if a.size() > 1 else -1)
+		"mark":
+			did = []
+			for x in a.slice(1):
+				(did as Array).append(g.you_mark(int(x)))
+		"draw":
+			did = g.you_draw(a.slice(1).map(func(x: Variant) -> int: return int(x)) if a.size() > 1 else null)
+		"turn":
+			var ticks := 0
+			var most := (float(a[1]) if a.size() > 1 else 30.0) * Engine.physics_ticks_per_second
+			while not (g.your_turn() or g.you_drawing) and g.state != &"stopped" and ticks < most:
+				await get_tree().physics_frame
+				ticks += 1
+	if did != null:
+		var r := g.report()
+		r["did"] = did
+		r["your_cards"] = g.your_cards().map(func(c: int) -> String: return Poker.label(c, true))
+		return r
 	if a.size() > 1 and a[0] == "wait":
 		var want := g.hands + int(a[1])
 		var ticks := 0
@@ -1256,6 +1470,9 @@ func _listen_to_events() -> void:
 			_shots += 1
 		_log("shot", "%s fired" % _who(shooter)))
 	_hook(Events.spoke, func(who: Node, text: String) -> void: _log("said", "%s: \"%s\"" % [_who(who), text]))
+	_hook(Events.overheard, func(who: Node, text: String, info: Dictionary) -> void:
+		_log("overheard", "%s: \"%s\" (clarity %.2f%s)" % [_who(who), text, float(info.get("clarity", 0.0)),
+				", " + String(info.get("delivery")) if String(info.get("delivery", "")) != "" else ""]))
 	_hook(Events.person_left, func(who: Node, why: StringName) -> void:
 		_log("left", "%s left town (%s)" % [_who(who), "his day done, while you were out" if why == &"day_done" else "rode out"]))
 	# What the screen told you (a wound, the gun you can't hold, coming round): #595's gun lost without a word.
@@ -1263,6 +1480,9 @@ func _listen_to_events() -> void:
 	_hook(Events.body_hit, func(info: Dictionary) -> void:
 		if info.get("kind") == &"blast":  # what the blast did to him, not a "hit" in the chest (#488)
 			_log("hit", "%s caught by the blast: %s" % [_who(info.get("person")), ", ".join(info.get("harm", []))])
+			return
+		if info.get("kind") == &"blow" and not info.has("pushed"):  # a fall, a knock: not a "hit" before any shot (#1248)
+			_log("knock", "%s took a knock on the %s: %s" % [_who(info.get("person")), info.get("segment", "?"), ", ".join(info.get("harm", []))])
 			return
 		var how := " (graze)" if info.get("graze", false) else (" (a push: %s)" % info.pushed if info.has("pushed") else "")
 		_log("hit", "%s hit in the %s%s" % [_who(info.get("person")), info.get("segment", "?"), how]))
@@ -1391,6 +1611,9 @@ func _player_state() -> Dictionary:
 	if player.knock:
 		out["knock"] = player.knock.report()
 		out["sleep"] = player.sleep.report()
+	if player.drink:
+		out["drink"] = player.drink.report()
+		out["purse"] = player.purse.cents
 	if w and w.physiology:
 		out["blood_ml"] = int(w.physiology.blood_ml)
 		out["alive"] = w.physiology.alive
@@ -1408,7 +1631,7 @@ func _people() -> Array:
 			continue
 		var at := _lies(man)
 		var rel := at - player.global_position
-		var e := {"name": String(man.person_id), "at": _arr(at), "distance_m": snappedf(rel.length(), 0.1),
+		var e := {"name": String(man.person_id), "model": String(man.body_model), "at": _arr(at), "distance_m": snappedf(rel.length(), 0.1),
 			"bearing": _bearing(rel), "alive": man.physiology.alive, "conscious": man.physiology.is_conscious(),
 			# Armed is a gun on him, in his hand or his holster (#607: `has_gun` is whether he was given
 			# one, so men who'd dropped theirs to give up still read armed).

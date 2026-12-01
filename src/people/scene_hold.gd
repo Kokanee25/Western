@@ -54,6 +54,10 @@ var centre := Vector3.INF
 var follow: Node3D
 var radius := 8.0
 var breaks: Array[StringName] = BREAKS_ALL.duplicate()
+## Your deeds on its cast that the scene answers itself, in its own beats (#1284: No Law's night, unarmed:
+## a shove, a kick, a thrown glass at Cody), so the town's own answers to them (TownRegard, TownNews'
+## rough handling, a townsman's word at a shove) leave them to it: `answers_for`.
+var answers: Array[StringName] = []
 ## Armed men not in the cast stop at the zone's edge.
 var keep_armed := true
 ## A townsman stood in a walking actor's way steps aside (off for a scene whose actors walk up to
@@ -78,7 +82,7 @@ var _owner := {}
 
 
 ## A scene's hold, a child of `scene` (it goes when the scene does). `opts`: cast, marks, chairs,
-## centre, follow, radius, breaks, keep_armed, invited, label.
+## centre, follow, radius, breaks, answers, keep_armed, invited, label.
 static func claim(scene: Node, opts := {}) -> SceneHold:
 	var h := SceneHold.new()
 	h.name = "SceneHold"
@@ -88,6 +92,8 @@ static func claim(scene: Node, opts := {}) -> SceneHold:
 	h.make_way = bool(opts.get("make_way", true))
 	if opts.has("breaks"):
 		h.breaks.assign(opts.breaks)
+	if opts.has("answers"):
+		h.answers.assign(opts.answers)
 	if opts.has("centre"):
 		h.centre = opts.centre
 	h.follow = opts.get("follow") as Node3D
@@ -413,6 +419,16 @@ static func _live() -> Array[SceneHold]:
 	if out.size() != live.size():
 		live = out.duplicate()
 	return out
+
+
+## A live hold answers your `kind` done to `target` itself (one of its cast, the kind in its `answers`).
+static func answers_for(kind: StringName, target: Node) -> bool:
+	if live.is_empty() or target == null:
+		return false
+	for h: SceneHold in _live():
+		if kind in h.answers and h.in_cast(target):
+			return true
+	return false
 
 
 ## Where `man` may walk instead of `target`: off the live holds' marks, chairs and actors, and an armed

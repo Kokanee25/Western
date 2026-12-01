@@ -470,8 +470,9 @@ static func dress_lib(m: StructureMember, look: String, cut := {}) -> void:
 ## (MemberMesh.arrays_of: the batch merges them without a read back) and marked `board_frame` for
 ## Structure's batching. The doctor's builder's (#765), shared here so props and buildings draw
 ## their boards one way.
-static func board_mesh(length: float, width: float, thick: float, seed: float, warp: float, nails: Vector2, ground_y: float, role := 0.0) -> ArrayMesh:
-	var nx := clampi(ceili(length / 0.4), 2, 14)
+static func board_mesh(length: float, width: float, thick: float, seed: float, warp: float, nails: Vector2, ground_y: float, role := 0.0,
+		segments := 0) -> ArrayMesh:
+	var nx := segments if segments > 0 else board_segments(length)
 	var ny := 2
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
@@ -525,6 +526,231 @@ static func board_mesh(length: float, width: float, thick: float, seed: float, w
 	mesh.custom_aabb = AABB(Vector3(-0.02, -hw - 0.02, -ht - 0.02), Vector3(length + 0.04, width + 0.04, thick + 0.04))
 	mesh.set_meta(&"arrays", arrays)
 	mesh.set_meta(&"board_frame", true)
+	return mesh
+
+
+## How many lengths a board's long faces are cut into (its bow and twist bend at them): board_mesh's.
+static func board_segments(length: float) -> int:
+	return clampi(ceili(length / 0.4), 2, 14)
+
+
+## A board one metre each way (#1262, Structure's board instances): board_mesh's vertices for `segments`
+## lengths with its length, width and thickness 1, its CUSTOM1 (-1, -1, -1, 0) marking it for
+## scan_wood.gdshader, which scales it by each instance's own (INSTANCE_CUSTOM: L, W, T, seed; COLOR:
+## warp, nails, ground y) and works out its UV from that, as board_mesh would have made them. One mesh
+## per (segments, role), made once.
+static var _unit_boards := {}
+
+
+static func unit_board(segments: int, role := 0.0) -> ArrayMesh:
+	var key := Vector2(segments, role)
+	_shared_lock.lock()
+	var mesh: ArrayMesh = _unit_boards.get(key)
+	if mesh == null:
+		var arrays: Array = board_mesh(1.0, 1.0, 1.0, 0.0, 0.0, Vector2.ZERO, 0.0, role, segments).get_meta(&"arrays")
+		var n: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var c1 := PackedFloat32Array()
+		for i in n:
+			c1.append_array([-1.0, -1.0, -1.0, 0.0])
+		arrays[Mesh.ARRAY_CUSTOM1] = c1
+		var white := PackedColorArray()
+		white.resize(n)
+		white.fill(Color.WHITE)  # (the instance's colour is multiplied into COLOR: here by exactly 1)
+		arrays[Mesh.ARRAY_COLOR] = white
+		var fmt := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+				| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
+				| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
+		mesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, fmt)
+		_unit_boards[key] = mesh
+	_shared_lock.unlock()
+	return mesh
+
+
+## Where each of a shared strips mesh's strips sits across it (its centre's y), from its widths.
+static func strip_centres(width: float, widths: Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var y := -width * 0.5
+	for wi: float in widths:
+		out.append(y + wi * 0.5)
+		y += wi
+	return out
+
+
+## Boards shared by their shape (#1246; docs/reviews/2026-11-building-bodies.md: a board's own mesh
+## was 26.5 KB, ~60% of a member, and 37,000 boards across the valley came in ~4,000 shapes). A
+## building's plain boards take one mesh per (length, width, thickness, role), its seed, warp and
+## nails 0; the board's own (seed, warp, nails, nail place) and ground y ride on its node (metas
+## `board`, `board_ground`). In a batch, Structure's merge writes them into each board's vertices
+## (CUSTOM0.x, CUSTOM1, CUSTOM2: what board_mesh would have put there, float for float), so the
+## shader draws every board as before; a board drawn on its own (unbatched: hit, burning, falling)
+## gets its own mesh back first (own_board). Kept by weak reference: a shape no board uses is freed.
+static var _shared_boards := {}
+static var _shared_lock := Mutex.new()
+
+
+static func shared_board(mi: MeshInstance3D, length: float, width: float, thick: float, seed: float, warp: float,
+		nails: Vector2, ground_y: float, role := 0.0) -> void:
+	var key := [length, width, thick, role]
+	_shared_lock.lock()
+	var ref: WeakRef = _shared_boards.get(key)
+	var mesh: ArrayMesh = ref.get_ref() if ref else null
+	if mesh == null:
+		mesh = board_mesh(length, width, thick, 0.0, 0.0, Vector2.ZERO, 0.0, role)
+		mesh.set_meta(&"board_shared", key)
+		if _shared_boards.size() > 8192:  # (shapes nothing uses any more, gone)
+			for k: Array in _shared_boards.keys():
+				if (_shared_boards[k] as WeakRef).get_ref() == null:
+					_shared_boards.erase(k)
+		_shared_boards[key] = weakref(mesh)
+	_shared_lock.unlock()
+	mi.mesh = mesh
+	mi.set_meta(&"board", Vector4(seed, warp, nails.x, nails.y))
+	mi.set_meta(&"board_ground", ground_y)
+
+
+## A shared board's own values for the batch's merge: [seed, CUSTOM1, CUSTOM2] (board_mesh's layout),
+## or null for any other mesh. Shared strips (#1259, `shared_strips`): [each strip's seed
+## (PackedFloat32Array), Vector4(0, 0, 0, warp), CUSTOM2, each strip's vertex count], the strips' own
+## lengths, widths and thicknesses kept in the mesh.
+static func board_values(mi: MeshInstance3D) -> Variant:
+	if mi == null or mi.mesh == null:
+		return null
+	if mi.mesh.has_meta(&"strips_shared"):
+		var w: Vector4 = mi.get_meta(&"board", Vector4.ZERO)
+		var seeds := PackedFloat32Array()
+		var rng: int = mi.get_meta(&"strips_rng", 0)
+		for i in (mi.mesh.get_meta(&"strip_widths") as Array).size():
+			seeds.append(strip_seed(rng, i))
+		return [seeds, Vector4(0.0, 0.0, 0.0, w.y), Vector4(w.z, w.w, float(mi.get_meta(&"board_ground", 0.0)), 0.0),
+				mi.mesh.get_meta(&"strip_counts")]
+	if not mi.mesh.has_meta(&"board_shared"):
+		return null
+	var k: Array = mi.mesh.get_meta(&"board_shared")
+	var b: Vector4 = mi.get_meta(&"board", Vector4.ZERO)
+	return [b.x, Vector4(k[0], k[1], k[2], b.y), Vector4(b.z, b.w, float(mi.get_meta(&"board_ground", 0.0)), k[3])]
+
+
+## A shared board given its own mesh (board_mesh's, as it was before #1246), to be drawn on its own.
+static func own_board(mi: MeshInstance3D) -> void:
+	if mi == null or mi.mesh == null:
+		return
+	if mi.mesh.has_meta(&"strips_shared"):
+		var sk: Array = mi.mesh.get_meta(&"strips_shared")
+		var w: Vector4 = mi.get_meta(&"board", Vector4.ZERO)
+		mi.mesh = strips_mesh(sk[0], sk[1], sk[2], sk[3], mi.get_meta(&"strips_rng", 0), w.y, Vector2(w.z, w.w),
+				float(mi.get_meta(&"board_ground", 0.0)))
+		mi.remove_meta(&"board")
+		mi.remove_meta(&"board_ground")
+		mi.remove_meta(&"strips_rng")
+		return
+	if not mi.mesh.has_meta(&"board_shared"):
+		return
+	var k: Array = mi.mesh.get_meta(&"board_shared")
+	var b: Vector4 = mi.get_meta(&"board", Vector4.ZERO)
+	mi.mesh = board_mesh(k[0], k[1], k[2], b.x, b.y, Vector2(b.z, b.w), float(mi.get_meta(&"board_ground", 0.0)), k[3])
+	mi.remove_meta(&"board")
+	mi.remove_meta(&"board_ground")
+
+
+# --- strips: a member drawn as several boards side by side (#826; shared by shape, #1259) ---------
+
+## Strips shared by their shape (#1259, the hotel's memory: its ~4,100 inside wall and ceiling members
+## were each a strips mesh of its own, ~150 vertices and their arrays, about 10 KB a member). One
+## mesh per (length, width, thickness, strip), its strips' seeds, warp, nails and ground at zero; each
+## member's own on its node (`board`: Vector4(0, warp, nails), `board_ground`, `strips_rng`), written
+## into the batch by Structure's merge float for float as `strips_mesh` would have made them.
+static var _shared_strips := {}
+
+
+static func shared_strips(mi: MeshInstance3D, length: float, width: float, thick: float, strip: float, rng: int, warp: float,
+		nails: Vector2, ground_y: float) -> void:
+	var key := [length, width, thick, strip]
+	_shared_lock.lock()
+	var ref: WeakRef = _shared_strips.get(key)
+	var mesh: ArrayMesh = ref.get_ref() if ref else null
+	if mesh == null:
+		mesh = strips_mesh(length, width, thick, strip, 0, 0.0, Vector2.ZERO, 0.0)
+		mesh.set_meta(&"strips_shared", key)
+		if _shared_strips.size() > 8192:
+			for k: Array in _shared_strips.keys():
+				if (_shared_strips[k] as WeakRef).get_ref() == null:
+					_shared_strips.erase(k)
+		_shared_strips[key] = weakref(mesh)
+	_shared_lock.unlock()
+	mi.mesh = mesh
+	mi.set_meta(&"board", Vector4(0.0, warp, nails.x, nails.y))
+	mi.set_meta(&"board_ground", ground_y)
+	mi.set_meta(&"strips_rng", rng)
+
+
+## The seed of a member's strip `i` (its member's `rng`, the hash of its id).
+static func strip_seed(rng: int, i: int) -> float:
+	return float(hash(rng + i * 7919) % 100000) / 100000.0
+
+
+## A member drawn as boards `strip` wide side by side across its width (#826: a wall cut 27 cm a
+## member, drawn as the three 9 cm beaded boards its paint was judged at), the last one ripped to
+## what's left; each a library board of its own (its own seed, grain, bead and nails), one mesh in
+## the board frame (`board_mesh`'s), so it batches as one board does. Its strips' widths
+## (`strip_widths`) and vertex counts (`strip_counts`) kept on it. (Moved from SpecBuilding, #1259.)
+static func strips_mesh(length: float, width: float, thick: float, strip: float, rng: int, warp: float, nails: Vector2, ground_y: float) -> ArrayMesh:
+	var widths: Array[float] = []
+	var left := width
+	while left > 0.0005:
+		var w := minf(strip, left)
+		if left - w < 0.03 and widths.size() > 0 and left - w > 0.0005:
+			w = left  # (no sliver: the last board takes it)
+		widths.append(w)
+		left -= w
+	var parts: Array = []
+	var y := -width * 0.5
+	for i in widths.size():
+		var wi: float = widths[i]
+		var arr: Array = board_mesh(length, wi, thick, strip_seed(rng, i), warp, nails, ground_y).get_meta(&"arrays")
+		parts.append([arr, y + wi * 0.5])
+		y += wi
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var c0 := PackedFloat32Array()
+	var c1 := PackedFloat32Array()
+	var c2 := PackedFloat32Array()
+	var idx := PackedInt32Array()
+	var counts := PackedInt32Array()
+	for p: Array in parts:
+		var a: Array = p[0]
+		var off := Vector3(0.0, float(p[1]), 0.0)
+		var base := v.size()
+		for q: Vector3 in a[Mesh.ARRAY_VERTEX]:
+			v.append(q + off)
+		counts.append(v.size() - base)
+		n.append_array(a[Mesh.ARRAY_NORMAL])
+		uv.append_array(a[Mesh.ARRAY_TEX_UV])
+		c0.append_array(a[Mesh.ARRAY_CUSTOM0])
+		c1.append_array(a[Mesh.ARRAY_CUSTOM1])
+		c2.append_array(a[Mesh.ARRAY_CUSTOM2])
+		for k: int in a[Mesh.ARRAY_INDEX]:
+			idx.append(base + k)
+	out[Mesh.ARRAY_VERTEX] = v
+	out[Mesh.ARRAY_NORMAL] = n
+	out[Mesh.ARRAY_TEX_UV] = uv
+	out[Mesh.ARRAY_CUSTOM0] = c0
+	out[Mesh.ARRAY_CUSTOM1] = c1
+	out[Mesh.ARRAY_CUSTOM2] = c2
+	out[Mesh.ARRAY_INDEX] = idx
+	var fmt := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
+			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out, [], {}, fmt)
+	mesh.custom_aabb = AABB(Vector3(-0.02, -width * 0.5 - 0.02, -thick * 0.5 - 0.02), Vector3(length + 0.04, width + 0.04, thick + 0.04))
+	mesh.set_meta(&"arrays", out)
+	mesh.set_meta(&"board_frame", true)
+	mesh.set_meta(&"strip_widths", widths)
+	mesh.set_meta(&"strip_counts", counts)
 	return mesh
 
 

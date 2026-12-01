@@ -2,7 +2,7 @@ extends TestCase
 ## No Justice step 2 (#859; NoJusticeCamp, config/moments/no_justice_camp.json): Joe in the doctor's
 ## front office, the doctor's warning and the cowboy's, Joe's ask and your answer (a nod; a shake and
 ## then following him out; a shake and staying), the ride's card, the camp's damage, what the
-## survivors said through Joe (and "You knew that already." only if you'd followed Cody out), the
+## survivors said through Joe (and "You saw them ride out." only if you'd followed Cody out), the
 ## costume, the trail read toward the hideout, and Joe walking with you after.
 
 var holder: Node
@@ -82,8 +82,8 @@ func _to_the_ask(opts := {}) -> NoJusticeCamp:
 	var asked := await wait_until(func() -> bool: return m._waiting, 60 * 60)
 	check(asked, "to the ask (%s)" % m.result())
 	check(_lines_of("doctor").has("Bring them in if you like. I never yet saw a white man hang on an Indian's word."), "the doctor's warning (%s)" % [_lines_of("doctor")])
-	check(_lines_of("cowboy").has("Doc's right. No jury in Colorado'll hang a white man for a Ute woman. I've seen 'em try."), "the cowboy's (%s)" % [_lines_of("cowboy")])
-	check(_lines_of("joe").has("I ride today. Will you come?"), "Joe asks (%s)" % [_lines_of("joe")])
+	check(_lines_of("cowboy").has("A jury? They'd stand him a drink."), "the cowboy's (%s)" % [_lines_of("cowboy")])
+	check(_lines_of("joe").has("I'm going today. You coming?"), "Joe asks (%s)" % [_lines_of("joe")])
 	return m
 
 
@@ -111,9 +111,9 @@ func _out_and_camp(m: NoJusticeCamp) -> void:
 	check(m.holes >= 6, "balls put through the camp's things (%d)" % m.holes)
 	var jl := _lines_of("joe")
 	check(jl.has("Wait here."), "Joe: wait here (%s)" % [jl])
-	check(jl.has("The one who did it to her wore a red shirt. Faded. That is all they saw of him. It is enough."), "the faded red shirt (S1)")
-	check(jl.has("They went toward the hills. That way."), "which way they went (S10)")
-	check(jl.has("If they see a Ute, they go to the camp after. If they see a cowboy, they come to me."), "why the costume (S12)")
+	check(jl.has("The one who did it to her wore a red shirt. Old. The red gone out of it. Nobody saw his face."), "the faded red shirt (S1)")
+	check(jl.has("They rode for the hills. That way."), "which way they went (S10)")
+	check(jl.has("A Ute kills a white man, the whites burn the camp. So today I'm a cowboy."), "why the costume (S12)")
 	check(jl.has("Six horses. One throws his right fore."), "he reads the trail")
 	check(m.joe_brain.costume and StoryState.get_fact("nojustice.costume") == true, "in the cowboy's hat")
 	check(not m.joe_brain.held, "with you again")
@@ -126,15 +126,18 @@ func _out_and_camp(m: NoJusticeCamp) -> void:
 
 
 func test_nod_and_ride() -> void:
+	StoryState.set_fact("nolaw.seen_from", "table")  # you sat at Earl's table that night
 	var m := await _to_the_ask()
 	if m == null:
 		return
+	var cl := _lines_of("cowboy")
+	check(not cl.is_empty() and cl[0] == "That's the one sat at Earl's table. Sat right there.", "the cowboy knows you from the table, first (#1060: %s)" % [cl])
 	await _nod(_player())
 	await _out_and_camp(m)
 	check_eq(m.met, "nod", "you nodded")
 	check_eq(StoryState.get_fact("nojustice.met"), "nod", "nojustice.met")
-	check(_lines_of("joe").has("Then we go now."), "Joe: then we go now")
-	check(not _lines_of("joe").has("You knew that already."), "you didn't follow Cody: no 'you knew'")
+	check(_lines_of("joe").has("Good. Get your horse."), "Joe: then we go now")
+	check(not _lines_of("joe").has("You saw them ride out."), "you didn't follow Cody: no 'you knew'")
 	check_eq(StoryState.get_fact("nojustice.knew_the_way"), false, "nojustice.knew_the_way")
 
 
@@ -145,9 +148,9 @@ func test_shake_then_follow_him_out_and_you_knew() -> void:
 	await _shake(_player())
 	await _out_and_camp(m)
 	check_eq(m.answer, "shake", "you shook your head")
-	check(_lines_of("joe").has("No. I did not think so."), "Joe: I did not think so")
+	check(_lines_of("joe").has("No. ... All right."), "Joe: I did not think so")
 	check_eq(StoryState.get_fact("nojustice.met"), "followed", "followed him out: you came anyway")
-	check(_lines_of("joe").has("You knew that already."), "you'd followed Cody out: he sees you knew (S10)")
+	check(_lines_of("joe").has("You saw them ride out."), "you'd followed Cody out: he sees you knew (S10)")
 	check_eq(StoryState.get_fact("nojustice.knew_the_way"), true, "nojustice.knew_the_way")
 
 
@@ -155,6 +158,7 @@ func test_shake_and_stay() -> void:
 	var m := await _to_the_ask()
 	if m == null:
 		return
+	check(not _lines_of("cowboy").has("That's the one sat at Earl's table. Sat right there."), "not at the table: the cowboy doesn't know you")
 	await _shake(_player())
 	var over := await wait_until(func() -> bool: return m.done, 60 * 30)
 	check(over and m.state == &"declined", "he rides alone (%s)" % m.result())
