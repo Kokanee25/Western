@@ -25,6 +25,8 @@ const BLOW_S := 4.0 / 60.0
 ## (a falling car's centre comes down at ~22 m/s from the deck, ~30 with the train's way), was moved by hand (a test, a
 ## load, Ground.rescue lifting it out of the earth), not by the wreck: its blow is read afresh.
 const MOVED_BY_HAND := 40.0
+## A part's contact closing this fast (m/s) at the blow's start struck it (`_struck`).
+const STRUCK_MS := 2.0
 ## (after a part's torn, it and what it came off pass through each other this long, s: it starts
 ## inside it)
 const APART_S := 0.3
@@ -64,6 +66,8 @@ func read(i: int, rb: RigidBody3D) -> void:
 			continue
 		tick.append([rb.shape_owner_get_owner(owner_id), st.get_contact_local_position(k), st.get_contact_local_normal(k)])
 	var h: Array = _hits.get_or_add(i, [])
+	if not h.is_empty() and float(h[-1][0]) > t - 0.5 / Engine.physics_ticks_per_second:
+		h.pop_back()  # (read twice in a tick: the later reading stands)
 	h.append([t, tick])
 	while h.size() > 1 and float(h[0][0]) < t - BLOW_S + 0.001:
 		h.pop_front()
@@ -72,6 +76,8 @@ func read(i: int, rb: RigidBody3D) -> void:
 			or _spin_of(m[-1], [t, rb.global_transform]).length() > 15.0):
 		m.clear()
 		_hits.erase(i)
+	if not m.is_empty() and float(m[-1][0]) > t - 0.5 / Engine.physics_ticks_per_second:
+		m.pop_back()
 	m.append([t, rb.global_transform, st.inverse_inertia_tensor.inverse()])
 	while m.size() > 1 and float(m[0][0]) < t - BLOW_S - 0.001:
 		m.pop_front()
@@ -110,12 +116,28 @@ func tick() -> void:
 
 ## The force over the blow on a part of body i: its mass m at its point p (world), the shapes it has
 ## (their contacts' share), as what its body must put on it to take it along: m (a - g) - F_contacts.
-func _on_part(i: int, rb: RigidBody3D, m: float, p: Vector3, shapes: Array) -> Vector3:
+func _on_part(i: int, rb: RigidBody3D, m: float, p: Vector3, shapes: Array, struck_only := false) -> Vector3:
 	var at := rb.global_transform.affine_inverse() * p
 	var f := m * (_point_acc(i, at) - Vector3.DOWN * 9.81)
-	if not shapes.is_empty():
+	if not shapes.is_empty() and (not struck_only or _struck(i, rb, shapes)):
 		f -= _contact_force(i, rb, shapes)
 	return f
+
+
+## Whether any of `shapes` struck what it touches over the blow: one of its contact points closing on
+## it at STRUCK_MS or more at the blow's start (from where the body went). A part only touching when
+## its body's stopped by something else isn't struck: the shared-out pushes gave a cab resting on
+## nothing hard a share of the engine's set-down.
+func _struck(i: int, rb: RigidBody3D, shapes: Array) -> bool:
+	var mo: Array = _motion[i]
+	var inv := rb.global_transform.affine_inverse()
+	for c: Array in _forces(i, rb):
+		if not c[0] in shapes:
+			continue
+		var into := -(c[2] as Vector3).normalized()  # (the push is out of what it struck)
+		if _point_v(mo[0], mo[1], inv * (c[1] as Vector3)).dot(into) >= STRUCK_MS:
+			return true
+	return false
 
 
 ## What the contacts on `shapes` push body i with over the blow, N (world).
@@ -369,7 +391,7 @@ func _wheels(i: int, rb: RigidBody3D) -> void:
 			continue
 		var s := c as CollisionShape3D
 		var p := s.global_position
-		var f := _on_part(i, rb, tuning.wheel_mass, p, [s])
+		var f := _on_part(i, rb, tuning.wheel_mass, p, [s], true)
 		var along := absf(f.dot(rb.global_basis.x))
 		if along >= tuning.wheel_press_kn * 1000.0:
 			s.set_meta(&"torn", true)
@@ -437,7 +459,7 @@ func _engine(i: int, rb: RigidBody3D) -> void:
 				split[i] = true
 				rb.set_meta(&"boiler_split", true)
 				w.events.append({"t": w.time, "what": "boiler split", "car": int(w.bodies[i].car), "kn": snappedf(crush / 1000.0, 1.0)})
-		var f := _on_part(i, rb, m, p, shapes)
+		var f := _on_part(i, rb, m, p, shapes, part != "boiler")
 		if f.length() >= float(d.hold) * 1000.0:
 			for s: Node in shapes:
 				s.set_meta(&"part_torn", true)

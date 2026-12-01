@@ -113,6 +113,11 @@ func start(what: Dictionary) -> void:
 	var view := train.view
 	var host := _host()
 	var mat := _physics_mat()
+	# The drawn cars and trucks where the solids are now (#1399): far from the player the view isn't
+	# placed every frame (Train._process), nor its solids every tick: the wreck took the drawn trucks over
+	# as last drawn, 300 m back (its own blows read them as thrown at 500 m/s).
+	view.place(1.0)
+	view.place_solids(true)
 	for i in sim.cars.size():
 		var solid := view.solids[i]
 		var car: Dictionary = sim.cars[i]
