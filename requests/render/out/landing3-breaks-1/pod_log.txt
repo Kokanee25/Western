@@ -1,0 +1,89 @@
+pod: 0s packages
+pod: 8s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+48
+model name	: AMD EPYC 7443P 24-Core Processor
+pod: 9s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 11s screen :42 up
+pod: 11s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
+pod: 18s the request
+> @start --size=1280x720 --fps=60 --game-args=--world=valley  (44.1 s)
+game up (pid 858, port 8737)
+> trestle_lab  (91.9 s)
+{"bents": 26, "build_ms": 0.4, "cmd": "trestle_lab", "id": "great_trestle", "kinds": {"bent_sill": 51, "brace": 600, "cap": 26, "girt": 146, "guard": 54, "pier": 28, "post": 308, "rail": 30, "sill": 26, "stringer": 56, "tie": 217}, "length": 130.040307617188, "line_length": 4601.42626953125, "marks": {"depot": 2416.7491015625, "depot_east_switch": 2230.69143066406, "depot_west_switch": 2720.843359375, "east_portal": 50.0155029296875, "east_start": 90.0279052734375, "ore_works": 4031.24953613281, "ore_works_east": 3931.21853027344, "ore_works_west": 4131.28054199219, "overpass": 550.17053222656
+> train_caption Landing 3: the bridge out at 40 km/h. Trucks, wheels, cab and boiler come off by their own blows.  (0.1 s)
+{"caption": "Landing 3: the bridge out at 40 km/h. Trucks, wheels, cab and boiler come off by their own blows.", "cmd": "train_caption Landing 3: the bridge out at 40 km/h. Trucks, wheels, cab and boiler come off by their own blows.", "ok": true, "t": 0.58}
+> camera 1197 -9 -73 1189 -20 -80.5 70  (0.1 s)
+{"at": [1197.0, -9.0, -73.0], "camera": "free", "cmd": "camera 1197 -9 -73 1189 -20 -80.5 70", "looking": [-0.52, -0.71, -0.48], "ok": true, "t": 0.62}
+> trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=60 kmh=40 hour=12 run_up=80 secs=20 shots=/job/out/frames  (311.1 s)
+{"after": {"bents_down": 3, "broken": 270, "by_kind": {"bent_sill": 9, "brace": 114, "cap": 3, "girt": 32, "guard": 9, "post": 48, "rail": 12, "stringer": 10, "tie": 33}, "deck_damage": 16, "rails_gone": 12}, "cmd": "trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=60 kmh=40 hour=12 run_up=80 secs=20 shots=/job/out/frames", "empty": {}, "fired": {"how": "stick", "kg_each": 0.8, "ms": 1110.547, "posts": 12, "stagger_ticks": 1, "worst_one_ms": 18.0}, "frames": {"before_mean_ms": 26.86, "frames": 1523, "gate": "fail", "last_under_50fps_s": 285.89, "mea
+> @stop  (3.6 s)
+{"cmd": "quit", "ok": true, "t": 38.4}
+> @encode /job/out/frames /job/out/film.mp4 30  (15.8 s)
+{"encoded": "/job/out/film.mp4", "ok": true, "error": ""}
+> @encode /job/out/frames /job/out/film_third_speed.mp4 10  (19.1 s)
+{"encoded": "/job/out/film_third_speed.mp4", "ok": true, "error": ""}
+> @still /job/out/frames 90 /job/out/at_3s.jpg  (0.1 s)
+{"still": "/job/out/at_3s.jpg", "ok": true}
+> @still /job/out/frames 120 /job/out/at_4s.jpg  (0.1 s)
+{"still": "/job/out/at_4s.jpg", "ok": true}
+> @still /job/out/frames 180 /job/out/at_6s.jpg  (0.1 s)
+{"still": "/job/out/at_6s.jpg", "ok": true}
+> @still /job/out/frames 300 /job/out/at_10s.jpg  (0.1 s)
+{"still": "/job/out/at_10s.jpg", "ok": true}
+> @still /job/out/frames 590 /job/out/at_20s.jpg  (0.1 s)
+{"still": "/job/out/at_20s.jpg", "ok": true}
+pod: 505s done (0)
