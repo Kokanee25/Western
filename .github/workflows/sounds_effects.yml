@@ -10,7 +10,7 @@ name: Sounds fetch (effects board)
 on:
   push:
     branches: ["claude/sound-effects*"]
-    paths: ["tools/sounds/queries_effects.json", "tools/sounds/effects_key.pub", ".github/workflows/sounds_effects.yml"]
+    paths: ["tools/sounds/queries_effects*.json", "tools/sounds/effects_key.pub", ".github/workflows/sounds_effects.yml"]
   workflow_dispatch:
 
 permissions:
@@ -25,7 +25,10 @@ jobs:
       - name: Fetch
         env:
           FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
-        run: python3 tools/sounds/fetch.py --out=build/sounds --queries=tools/sounds/queries_effects.json 2>&1 | tee build-sounds.log
+        run: |
+          q=tools/sounds/queries_effects.json
+          if [ -f tools/sounds/queries_effects_now.json ]; then q=tools/sounds/queries_effects_now.json; fi   # a one-off search, added to the pool the session has
+          python3 tools/sounds/fetch.py --out=build/sounds --queries=$q 2>&1 | tee build-sounds.log
       - name: Seal the pool
         if: always()
         run: |

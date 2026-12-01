@@ -1,0 +1,7 @@
+{
+ "_doc": "A one-off search for the Sound effects board (#1381): when this file exists, sounds_effects.yml searches it instead of queries_effects.json, and the session adds its layers to the pool it already has (so the recordings Sean has liked stay as they are). Sean, 2026-12-01: boots and the like heard from overhead, a second floor.",
+ "per_query": 6,
+ "layers": {
+  "step_overhead": {"min_s": 0.5, "max_s": 30, "keep": 14, "queries": ["footsteps upstairs", "footsteps above", "footsteps ceiling", "upstairs neighbour walking", "footsteps from below", "walking upstairs floor above", "footsteps overhead", "creaky floor above"]}
+ }
+}
