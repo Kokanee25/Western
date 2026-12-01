@@ -98,6 +98,10 @@ var _shout_at := -100.0
 var _stranger_spoke := false
 ## Lines due: [t, man, text].
 var _say_q: Array = []
+## The stranger's drink, set before you (s of the act's clock; -1 not due), and it (#1284: the glass you'd throw).
+var _drink_t := -1.0
+var drink: GlassProp
+var _earl_replied := false
 
 
 func begin() -> void:
@@ -169,6 +173,20 @@ func table_talk() -> Array:
 
 func _talk_gap(text: String) -> float:
 	return maxf(float(_str.get("talk_gap_s", 2.4)), float(text.length()) / float(_str.get("cps", 13.0)) + 1.0)
+
+
+## The whiskey he stood you ("What'll you take? ... I asked you."), set on the felt before your chair: yours
+## to drink, or to throw (#1284). A stand-in for the barkeep bringing it over (the night's scene holds him).
+func _your_drink() -> void:
+	var p := player()
+	if not _you_at_table() or folk.service == null or game == null or (drink != null and is_instance_valid(drink)):
+		return
+	var c := game.centre()
+	var mine := Seating.spot(p.seat.chair) - c
+	mine.y = 0.0
+	drink = folk.service.give_glass(c + mine * float(_str.get("drink_in", 0.6)), p)
+	if drink != null:
+		_note("your whiskey set before you")
 
 
 ## You're sat at the card table (one of its chairs).
@@ -269,9 +287,15 @@ func _stranger_step(delta: float) -> void:
 				_note("the stranger stands by")
 		&"sat":
 			if state == &"stranger" and not _talk_q.is_empty() and t >= _talk_t and _you_at_table() and stranger.physiology.is_conscious():
-				var said := line(String(_talk_q.pop_front()))
+				var beat := String(_talk_q.pop_front())
+				var said := line(beat)
 				speak(stranger, said)
 				_talk_t = t + _talk_gap(said)
+				if beat == "table_drink":
+					_drink_t = t + float(_str.get("drink_s", 3.0))
+			if _drink_t >= 0.0 and t >= _drink_t:
+				_drink_t = -1.0
+				_your_drink()
 			if stranger_chair != null and is_instance_valid(stranger_chair) and stranger_chair.seated == stranger:
 				Seating.sit_step(stranger, stranger_chair, delta)
 			elif not stranger.limp:
@@ -545,7 +569,9 @@ func _come(delta: float) -> void:
 		victim.stop_clip()
 		if not _stopped:
 			_stop_all()
-		speak(cheater, line("earl_reply"))
+		if not _earl_replied:  # (once: not again after Cody's turned on you and come back to it)
+			_earl_replied = true
+			speak(cheater, line("earl_reply"))
 		_go(&"turn")
 
 

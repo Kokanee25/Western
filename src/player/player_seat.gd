@@ -122,13 +122,14 @@ func _physics_process(delta: float) -> void:
 			_told_ago = 0.0
 			player.wounds.say("E: sit down", 1.5)
 	if player.input_enabled:
-		# A glass in your hand sat (#1284): E held throws it (PlayerDrink), so the chair's E is on a tap's release.
+		# A glass in your hand sat (#1284): E held throws it (PlayerDrink), so the chair's E is on a tap's release;
+		# one set before you, E takes it up.
 		var glass := player.drink != null and player.drink.holding() and seated()
 		if Input.is_action_just_pressed(&"shove"):
 			if glass:
 				_e_t = 0.0
-			else:
-				use()
+			elif not (seated() and player.drink != null and player.drink.vessel_here() != null):
+				use()  # (a glass set before you sat: E takes it up, PlayerDrink)
 		elif _e_t >= 0.0 and Input.is_action_pressed(&"shove"):
 			_e_t += delta
 		elif _e_t >= 0.0:

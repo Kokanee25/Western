@@ -13,52 +13,40 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   comes back only on a load; `Missions.now` says `evening` on the camp's day till you meet Joe.
 - **The sheriff on the road** (#746): a new game's first act (`--mission=sheriff`); carried in or led (#1081).
   Waiting on Sean: #755. The carry's pose is unjudged on a real screen.
-- **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`;
-  `experiments/valley_folk/README.md`). Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905).
-  **The night's carry (#1057):** Cody's ball through Earl's collarbone; the barkeep sends you to Doc's; `PlayerCarry`,
-  `PlayerKnock`, `NoLawCarry` (Earl laid in the front room), `tests/test_no_law_carry.gd`. Open: the doctor in the
-  doorway can block dragging him in; he's laid on the floor, not "on the table"; carry.street, morning.coat and the
-  undertaker's lines aren't wired; the coat isn't drawn bloody. Played whole by `test_slice_whole` (#1390).
+- **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
+  Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
+  Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Open: the doctor in the doorway can block the drag;
+  Earl laid on the floor, not "on the table"; carry.street, morning.coat and the undertaker's lines unwired.
+  **The night answers you (#1284; unarmed, Sean 2026-11-30):** G warns Earl, E gets you up (at Cody if in reach),
+  your hands or the stranger's whiskey thrown at Cody, sat still: each answered, regard, news (`news.night.*`);
+  bench `experiments/answers/` "Step 4". Open: no chair to throw (no picking up props); 18 lines wait on #1150.
 - **The scripts' lines (#1060):** the OK'd scripts' words; callbacks gated on facts (`sheriff.shook`,
   `nolaw.seen_from`, `sheriff.care`, `nolaw.accepted`, `nojustice.answer`; `nojustice.kett_saw_joe` with Joe's hat off
   at the knife). What's left is `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`;
   part 8, the camp, waits on Script OK, #1376).
   Trap: `sheriff.care` "left him"/"left": test `begins_with("left")`; `nolaw.carried_earl` is "yes"/"no", not a bool.
-- **No Justice: steps 1-4 done** (#843's plan; each `-- --world=valley --mission=<m>`, bridge `moment <m> set_up=1`).
-  Joe is `CompanionBrain` (`held` while a scene walks him). 2: `NoJusticeCamp` (`no_justice`). 3: `NoJusticeHideout` (`no_justice_hideout [--arrive]`), ends
-  `nojustice.kett` = holed_up / dead_outside / down_outside / dead_inside, then starts 4: `NoJusticeCabin` (#966,
-  `no_justice_cabin [--down]`): kicks add up against the bar; Kett gives up (an OutlawBrain, silent) in the corner;
-  Joe's knife and ask; nod / between / gun on either / a shove at Joe / binding Kett = arrest (a card, then Kett bound
-  to the jail's door); shake / walking out / silence = revenge (`take_knife`); your ball in him = murder. Facts
-  nojustice.ending, answer, joe_trust, camp_trust, joe_saw, bodies, jail.
-  **Played whole (#979):** `tests/test_no_justice_whole.gd`; down in the fight, Enter retries it (`Missions.again`).
-  Open: the hideout fight's hard (combat plan C8); the jail and rides are cards; no line when Kett's jailed; Joe out
-  cold in the cabin it waits for him. A limp man goes through the player (`HumanBody._through_the_player`, #1092); so the carry lays him with all of him clear of you (`PlayerCarry.LAY_CLEAR_M`).
+- **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
+  `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
+  Played whole (#979, `test_no_justice_whole.gd`). Open: the hideout fight's hard (C8); the jail and rides are cards;
+  no line when Kett's jailed. A limp man goes through the player (#1092: the carry lays him clear, `LAY_CLEAR_M`).
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`; LAYOUT "src/people"): steps 2-10 done (book, roster, spots,
   `Reaction`, `FetchHelp`, `TownNews`, `TownScript` (Script OK waiting on Sean, #1150), `TownRegard`, `TownBarks`,
   `SaloonRoom`). Step 11's gate (#1162) not passed blind; Sean plays it himself (#1208). **The evening is in saloon B**
   (#1230: `set.hall`, `_bind_hall_set`, ways `saloonb_*`). Facts still say "yard" (`nolaw.seen_from`,
   `nolaw.earl_died`). Open: the room's sounds are synth stand-ins (#807); react.fight*, body_child, kett.meal
   untriggered; nobody carries the body. A spot's `hall` is its building for the barks (#1240).
-- **Things to listen to** (#1293; LAYOUT "src/people" Overheard; `test_overheard`; `experiments/overheard/`): exchanges of
-  the town's script (`heard.*`; 20 `story` ones wait on Sean's OK), heard by distance and walls, one begun not again that
-  day. By day (#1325) the company gather (store mornings, livery 13-15, hotel porch from 3, saloon walk at 5): four hours
-  hear store 9, livery 5, hotel 6, walking 2 (README). Near the script's cap: more lines after the slice (Sean, #1338 C).
-  Open: no Sunday at the church; the editor and Caleb have exchanges but no day; unjudged on screen.
+- **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
+  exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
+  slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
 - **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
   `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
   chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
   untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
-- **The real card game** (#1294; LAYOUT CardGame "The real game", PlayerCards; `tests/test_card_play.gd`): an 1880s
-  deck (`PlayingCards`, `draw_cards.py`), your cards face down till lifted (aim or look down), your bets (Space call,
-  C fold, click raise by W/S's amount within `limit`) and draw (A/D, Space mark, click; 4 keeping an ace), men by
-  honest odds (`Poker.equity`, spread over frames) and natures (Earl bluffer/stare, drifter reckless/chips). Unjudged
-  on a real screen: the hand's pose round the fan. Open: no cheating by you; the men read nothing of your tells.
+- **The real card game** (#1294; LAYOUT CardGame "The real game", PlayerCards): the deck, your cards and bets, men by
+  honest odds and natures. Unjudged on a real screen (the hand round the fan). Open: no cheating by you; no tells read.
 
-- **The drink** (#1292; LAYOUT "src/player" PlayerPurse/PlayerDrink, "src/people" the bar; `config/drink.json`):
-  a purse (saved), E at saloon B's bar (tap whiskey, hold beer/the bottle, G a round), a real bottle and glass, the dial
-  (sway, nerve, the walk weaves). Answers: round, deputy, drunk, alone; news `bar`. Unjudged on screen. 18 lines for
-  Sean's script OK (#1150). Open: only the valley's bar has a BarService (no old town, no hotel).
+- **The drink** (#1292; LAYOUT "src/player" PlayerDrink, "src/people" the bar): a purse, the bar, a real glass (E held
+  throws it, #1284), the dial; answers, news `bar`. Unjudged on screen. Open: only the valley's bar has a BarService.
 - **The town drunk** (#1312; LAYOUT "src/people" The town drunk; `TownDrunk`, `DrunkNotes`, `config/drunk_notes.json`):
   Sarge in the valley (`town_drunk`), a jibe a meeting from 124 (TownBarks `you`/`sober`), answers (nod, shake, shove, a
   glass given, G walks him to the jail; nerves of steel, `steady`), the street's word, regard, news; eleven notes by data. Read blind twice; Sean's

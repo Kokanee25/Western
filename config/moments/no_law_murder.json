@@ -34,6 +34,8 @@
     "_doc": "Sits in the free chair you're not in (the first of `chairs` free), a minute's quiet before Cody; stands and leaves `leave_s` after Cody's out of the yard.",
     "id": "stranger", "in": ["saloon", "saloonb_corner_in", "saloonb_corner_inside", "saloonb_cards"], "chairs": ["s", "n"], "walk_speed": 1.2,
     "sit_timeout_s": 20.0, "leave_s": 4.0,
+    "_drink": "#1284: `drink_s` after his `table_drink` line a whiskey's set on the felt before you (`drink_in` of the way from the table's middle to your chair; BarService.give_glass, yours: E takes it up, fire drinks it, E held throws it). A stand-in for the barkeep bringing it (the night holds him).",
+    "drink_s": 3.0, "drink_in": 0.6,
     "_approach": "The way to each chair from inside the corner door (`saloonb_cards`), [x, z] on saloon B's floor in its space (#1230; the set's `hall`), round the table and its men (#773's playtest: the north chair's way went through the table): the south chair's straight on, the north chair's round the table's east side (the window side has Earl's back and the wall's lamp); walked back the other way when he goes.",
     "approach": {"s": [], "n": [[11.3, 5.9], [11.6, 9.0]]}
   },
@@ -49,7 +51,7 @@
   "seen": {"_doc": "nolaw.seen_from: table (sat at it), yard (within saw_m, the shot in your view's half), heard (within heard_m), away.", "saw_m": 25.0, "heard_m": 400.0},
   "answers": {
     "_doc": "#1284 (DESIGN §2 pillar 6; Harlan unarmed that night: Sean, 2026-11-30): what you can do and how it's answered, in the scene's own beats, which then go on. G sat or stood within `shout_m` of the table, Cody in and Earl not yet shot: `warn_shout` (then `warn_again`); Earl, still in his chair with Cody not yet at the kick, gets up and turns to him (`earl_warned`; no kick then: Cody draws on him standing), Cody's `cody_warned` (then `cody_shut`). E sat and held with Cody within `grab_m` of you and within `grab_view_deg` of your view: up and at him (PlayerSeat, the shove); a glass thrown at him (PlayerDrink, E held): he's turned on you, his gun on you if it's out, his word (`cody_grabbed`, `cody_grabbed_again`, `cody_thrown`) for `answer_s` once he's on his feet (down past `rise_wait_s`, it ends: cody_down), the stranger's `stranger_grabbed` `stranger_after_s` after (once). Each moves the regard of the men within `room_m` of the table (TownRegard deeds `warned_earl`, `grabbed_cody`, `threw_at_cody`; sat still through it all, `sat_still`) and is news (TownNews.night). PROPOSED numbers; the lines wait on Sean's script OK (#1150).",
-    "shout_m": 12.0, "grab_m": 1.9, "grab_view_deg": 75.0, "answer_s": 2.8, "rise_wait_s": 8.0, "stranger_after_s": 1.6, "room_m": 9.0
+    "shout_m": 12.0, "grab_m": 2.3, "grab_view_deg": 75.0, "answer_s": 2.8, "rise_wait_s": 8.0, "stranger_after_s": 1.6, "room_m": 9.0
   },
   "lines": {
     "stranger_sit": ["Evening. Harlan, isn't it? Sit with me a while, if you've no objection."],

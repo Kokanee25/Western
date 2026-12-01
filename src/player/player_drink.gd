@@ -137,8 +137,14 @@ func _e_input(delta: float) -> void:
 		_e_t = -1.0
 		return
 	if player.seat != null and player.seat.seated():
-		# Sat with a glass in hand (#1284): E held throws it; a tap is the chair's (PlayerSeat).
-		if not holding():
+		# Sat (#1284): E takes up a glass set before you; with one in hand, E held throws it and a tap is the
+		# chair's (PlayerSeat).
+		if Input.is_action_just_pressed(&"shove") and not holding():
+			var v := vessel_here()
+			if v != null:
+				take(v)
+			_e_t = -1.0
+		elif not holding():
 			_e_t = -1.0
 		elif Input.is_action_just_pressed(&"shove"):
 			_e_t = 0.0

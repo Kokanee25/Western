@@ -432,8 +432,9 @@ func _watch_you() -> void:
 	elif not now and _you_seated:
 		# Up and off (#1279): a word after you, ahead of the table or not.
 		var ahead := int(stacks.get(YOU, _came_with)) > _came_with
-		_say(_a_man(), "you_up_ahead" if ahead else "you_up", {}, true)
-		you_did.emit(&"up", {"men": _men(), "ahead": ahead})
+		if holds.is_empty():  # (not with the game held by an act: #1284, up against Cody, not off with your winnings)
+			_say(_a_man(), "you_up_ahead" if ahead else "you_up", {}, true)
+			you_did.emit(&"up", {"men": _men(), "ahead": ahead})
 		_cash_out()
 	_you_seated = now
 

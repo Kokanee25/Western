@@ -56,8 +56,9 @@ VERBS = {
     "grab": (["sit s", "moment no_law_murder", "ans_murder at 120", "ans_face cody"],
              ["press shove", "wait 0.4", "ans_close cody 0.85", "ans_face cody", "press shove"],
              r"hands on|laid hands|went for|grab|bare.?hand|jump"),
-    "throw": (["drink bar", "drink buy whiskey", "wait 4", "drink take", "sit s", "moment no_law_murder",
-               "ans_murder at 120", "ans_face cody"], ["press shove 0.9"], r"threw|throw|glass|bottle|let fly"),
+    # The stranger's whiskey, set before you (the bar's held that night): taken up, thrown at Cody.
+    "throw": (["sit s", "moment no_law_murder", "ans_murder at 120", "drink take", "ans_face cody"], ["press shove 0.9"],
+              r"threw|throw|glass|bottle|let fly"),
 }
 NIGHT = ("sit_still", "warn", "grab", "throw")
 

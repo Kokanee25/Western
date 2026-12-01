@@ -665,17 +665,33 @@ func _answered_and_played_on(m: NoLawMurder) -> void:
 	check(StoryState.get_fact("nolaw.went_for_cody") == true, "nolaw.went_for_cody")
 
 
+## The stranger's whiskey set before you (#1284: the bar's held that night), taken up from your chair and
+## thrown at Cody (E held): he answers it, the room keeps it, and he goes back to Earl.
 func test_a_glass_thrown_at_cody_is_answered() -> void:
 	var m := await _night()
 	var p := _player()
-	var up := await wait_until(func() -> bool: return m.state in [&"turn", &"kick", &"after_kick", &"draw", &"approach"], 60 * 120)
+	var set_down := await wait_until(func() -> bool: return m.drink != null, 60 * 60)
+	check(set_down and m.drink.get_meta(&"served_to") == p, "his whiskey set before you (%s)" % [m.events.slice(-4)])
+	if not set_down:
+		m.reset()
+		return
+	var to := m.drink.global_position + Vector3.UP * 0.04 - p.camera.global_position
+	p.add_look(Vector2(0.0, rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length())) - p.get_pitch_degrees()), false)
+	await physics_frames(2)
+	await _press(&"shove")
+	check(p.drink.holding() and p.seat.seated(), "E sat: taken up, still sat (%s; %s)" % [p.drink.report(), p.seat.report()])
+	var up := await wait_until(func() -> bool: return m.state in [&"turn", &"kick", &"after_kick", &"draw"], 60 * 120)
 	check(up, "Cody's at Earl (%s)" % m.result())
-	Events.deed.emit(p, &"throw", m.victim, p.global_position)
-	Events.deed.emit(p, &"throw_at", m.victim, m.victim.global_position)
+	_look_at_man(m.victim)
+	await physics_frames(1)
+	await _press(&"shove", p.drink.throw_hold_s() + 0.15)
+	check(p.drink.last == &"thrown", "E held: thrown (%s)" % p.drink.report())
+	await physics_frames(30)
 	check_eq(int(m.did.get(&"threw_at_cody", 0)), 1, "one throw, one answer (%s)" % [m.did])
 	await physics_frames(120)
 	check(_lines_of("cody").has("Throw another and I'll put one in you."), "Cody's word at you (%s)" % [_lines_of("cody")])
 	check(_regard_kept("threw_at_cody").size() >= 3, "the room keeps it (%s)" % [_regard_kept("threw_at_cody")])
+	check(_night_news(&"threw_at_cody") >= 2, "it's news (%d)" % _night_news(&"threw_at_cody"))
 	var shot := await wait_until(func() -> bool: return m.shots > 0, 60 * 40)
 	check(shot, "and he goes back to Earl (%s)" % m.result())
 	m.reset()
