@@ -45,7 +45,21 @@ VERBS = {
     "buy": (["drink bar"], ["drink buy whiskey"], r"whiskey|cents|pour|money|drink|glass|nickel"),
     "drink": (["drink bar", "drink buy whiskey", "wait 4", "drink take"], ["drink sip 1"], r"drink|whiskey|glass|alone|thirst|bottle|drunk"),
     "round": (["drink bar"], ["drink buy round"], r"round|buying|house|obliged|health|drink|neighbourly|bought"),
+    # No Law's murder night (#1284): sat at the table (south chair), the murder started (`moment`), then the
+    # night's unarmed verbs: G to warn Earl as Cody comes in, E up out of the chair, to Cody and E (a shove) at
+    # him by Earl's chair (the grab), a glass
+    # bought at the bar and thrown at him (E held), and doing nothing (sat still till Earl's shot).
+    "sit_still": (["sit s", "moment no_law_murder", "ans_murder in 120"], ["ans_murder over 60"],
+                  r"\bsat\b|sitting|never moved|watched|just sat|nothing"),
+    "warn": (["sit s", "moment no_law_murder", "ans_murder in 120", "look earl"], ["press shout"],
+             r"warn|holler|behind you|look out|shout"),
+    "grab": (["sit s", "moment no_law_murder", "ans_murder at 120", "ans_face cody"],
+             ["press shove", "wait 0.4", "ans_close cody 0.85", "ans_face cody", "press shove"],
+             r"hands on|laid hands|went for|grab|bare.?hand|jump"),
+    "throw": (["drink bar", "drink buy whiskey", "wait 4", "drink take", "sit s", "moment no_law_murder",
+               "ans_murder at 120", "ans_face cody"], ["press shove 0.9"], r"threw|throw|glass|bottle|let fly"),
 }
+NIGHT = ("sit_still", "warn", "grab", "throw")
 
 
 def bridge(*cmds, timeout=900):

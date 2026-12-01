@@ -11,6 +11,8 @@ const HELP := {
 	"ans_close": "ans_close PERSON D -> you put D m in front of PERSON, facing him",
 	"ans_turn": "ans_turn [any|bet|weak|strong] MAX_S -> waits (at most MAX_S game s) till it's your turn at the valley's table (bet: with a bet open to you; weak/strong: your hand under or over the table's call_at; answers your hand",
 	"ans_lose": "ans_lose MAX_S -> waits till a hand you played to the end is won by another man; answers the hand",
+	"ans_murder": "ans_murder in|at|over MAX_S -> waits (at most MAX_S game s) till No Law's murder has Cody in the room (in), at Earl's chair (at: his turn to the kick, the kick, the draw) or Earl shot (over); answers its state",
+	"ans_face": "ans_face PERSON -> your view on PERSON's chest (the valley folk's act men too: cody, stranger); sat, as far as the chair turns",
 	"ans_watch": "ans_watch S -> S seconds watched: each man's first answer (said / reaction / look / flinch / mood) and when, the lines said",
 }
 
@@ -128,8 +130,16 @@ func _cmd_ans_pot(a: Array) -> Dictionary:
 	return {"won": won[0], "after_s": snappedf(bridge._game_seconds() - game0, 0.1), "hands": g.hands}
 
 
+## A man by id: the bridge's, else the valley folk's (an act's man: Cody, the stranger).
+func _who(id: String) -> HumanBody:
+	var man := person(id)
+	if man == null and _folk() != null:
+		man = _folk().people.get(StringName(id)) as HumanBody
+	return man
+
+
 func _cmd_ans_close(a: Array) -> Dictionary:
-	var man := person(String(a[0])) if a.size() > 0 else null
+	var man := _who(String(a[0])) if a.size() > 0 else null
 	if man == null:
 		return {"ok": false, "error": "ans_close PERSON D"}
 	var d := float(a[1]) if a.size() > 1 else 0.6
@@ -190,3 +200,39 @@ func _cmd_ans_lose(a: Array) -> Dictionary:
 			await bridge._cmd_nod([])
 	g.hand_done.disconnect(f)
 	return {"lost": lost[0], "after_s": snappedf(bridge._game_seconds() - game0, 0.1), "hands": g.hands}
+
+
+## No Law's murder night (#1284): wait for its beat. `in` Cody's come in (shouting) and Earl still in his
+## chair; `at` Cody at Earl's chair (3.5 m from the south chair); `over` Earl shot.
+func _cmd_ans_murder(a: Array) -> Dictionary:
+	var want := String(a[0]) if a.size() > 0 else "in"
+	var limit := float(a[1]) if a.size() > 1 else 120.0
+	var game0 := bridge._game_seconds()
+	while bridge._game_seconds() - game0 < limit:
+		await physics_frames(1)
+		var vf := _folk()
+		var m := vf.murder as NoLawMurder if vf != null else null
+		if m == null or not is_instance_valid(m) or m.victim == null or not is_instance_valid(m.victim):
+			continue
+		var d := m.victim.global_position.distance_to(player.global_position)
+		var hit := (want == "in" and m.state == &"come" and d < 9.0) or (want == "at" and m.state in [&"turn", &"kick", &"after_kick", &"draw"] and m.shots == 0) \
+				or (want == "over" and m.shots > 0)
+		if hit:
+			return {"at": want, "state": String(m.state), "cody_d": snappedf(d, 0.01), "after_s": snappedf(bridge._game_seconds() - game0, 0.1)}
+	return {"ok": false, "error": "not met in %.0f s" % limit}
+
+
+func _cmd_ans_face(a: Array) -> Dictionary:
+	var man := _who(String(a[0])) if a.size() > 0 else null
+	if man == null:
+		return {"ok": false, "error": "ans_face PERSON"}
+	var to := man.global_position + Vector3.UP * 1.1 - player.camera.global_position
+	var yaw := rad_to_deg(angle_difference(player.rotation.y, atan2(-to.x, -to.z)))
+	var pitch := rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length()))
+	var was := player.input_enabled
+	player.input_enabled = true
+	player.add_look(Vector2(-yaw, pitch - player.get_pitch_degrees()), false)
+	player.input_enabled = was
+	await physics_frames(2)
+	return {"d": snappedf(player.global_position.distance_to(man.global_position), 0.01),
+			"off_deg": snappedf(rad_to_deg((-player.camera.global_basis.z).angle_to(to)), 0.1)}

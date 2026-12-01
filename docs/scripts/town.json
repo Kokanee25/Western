@@ -9259,6 +9259,166 @@
      "takes": []
     },
     {
+     "id": "news.night.warned_earl.you",
+     "speaker": "townsman",
+     "trigger": "His version told to Harlan's face: No Law's night, Harlan shouted a warning to Earl as Cody came for him (#1284)",
+     "when": "",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You hollered to Earl, {at}, when Cody come for him. More than the rest of us did.",
+       "status": "new"
+      },
+      {
+       "text": "I heard you sing out to Earl, {at}. Didn't save him. Still.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-01 (#1284)",
+     "takes": []
+    },
+    {
+     "id": "news.night.warned_earl",
+     "speaker": "townsman",
+     "trigger": "His version: No Law's night, Harlan shouted a warning to Earl (#1284)",
+     "when": "",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} hollered a warning to Earl, {at}, when Cody come in. Didn't save him.",
+       "status": "new"
+      },
+      {
+       "text": "{who} sang out to Earl, {at}. Only one of us that did.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-01 (#1284)",
+     "takes": []
+    },
+    {
+     "id": "news.night.grabbed_cody.you",
+     "speaker": "townsman",
+     "trigger": "His version told to Harlan's face: Harlan went for Cody bare-handed (#1284)",
+     "when": "",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You laid hands on Cody, {at}, and him with his iron out. Brave or a fool, I ain't decided.",
+       "status": "new"
+      },
+      {
+       "text": "You went for Cody, {at}. Bare hands. I never seen the like.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-01 (#1284)",
+     "takes": []
+    },
+    {
+     "id": "news.night.grabbed_cody",
+     "speaker": "townsman",
+     "trigger": "His version: Harlan went for Cody bare-handed (#1284)",
+     "when": "",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} went for Cody bare-handed, {at}. Cody near shot him for it.",
+       "status": "new"
+      },
+      {
+       "text": "{who} laid hands on Cody, {at}. With Cody's iron out.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-01 (#1284)",
+     "takes": []
+    },
+    {
+     "id": "news.night.threw_at_cody.you",
+     "speaker": "townsman",
+     "trigger": "His version told to Harlan's face: Harlan threw a glass at Cody (#1284)",
+     "when": "",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You threw your glass at Cody, {at}. I saw it.",
+       "status": "new"
+      },
+      {
+       "text": "That glass you let fly at Cody, {at}. Lord.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-01 (#1284)",
+     "takes": []
+    },
+    {
+     "id": "news.night.threw_at_cody",
+     "speaker": "townsman",
+     "trigger": "His version: Harlan threw a glass at Cody (#1284)",
+     "when": "",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} threw a glass at Cody, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{who} let fly at Cody with a glass, {at}. Cody near put one in him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-01 (#1284)",
+     "takes": []
+    },
+    {
+     "id": "news.night.sat_still.you",
+     "speaker": "townsman",
+     "trigger": "His version told to Harlan's face: Harlan sat at the table through Earl's shooting and never moved (#1284; #1060's playtest)",
+     "when": "",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You were sat at that table when Cody shot Earl. Never moved.",
+       "status": "new"
+      },
+      {
+       "text": "You was right there at the table, {at}, when Cody done it. Sat like a stone.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-01 (#1284)",
+     "takes": []
+    },
+    {
+     "id": "news.night.sat_still",
+     "speaker": "townsman",
+     "trigger": "His version: Harlan sat still at the table while Cody shot Earl (#1284)",
+     "when": "",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} sat at the table and watched Cody do it, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{who} was sat right there when Cody shot Earl. Never lifted a hand.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-01 (#1284)",
+     "takes": []
+    },
+    {
      "id": "news.bar.stood_sarge.you",
      "speaker": "townsman",
      "trigger": "Told to Harlan's face: Harlan stood Sarge a drink (#1312)",

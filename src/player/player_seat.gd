@@ -25,6 +25,12 @@ var player: Player
 var chair: KitProp
 ## Who's holding you in it (reason -> why, in plain words): E won't stand you while any is set.
 var holds := {}
+## A hold's way out (reason -> Callable(player) -> Variant), asked on E: a man (Node3D) E goes for, up out
+## of the chair and a step at him with your hands on him; `true`, you shake it off and stand; null or
+## false, it holds (#1284: No Law's night, Cody come for Earl: no beat holds you against a verb).
+var breakers := {}
+var _grab_at: Node3D
+var _e_t := -1.0  ## E held sat with a glass (s; -1 not)
 ## On the floor after the chair went (s left before you can move).
 var down_t := 0.0
 ## The last thing E did here (&"sat", &"stood", &"held", &""): for the bridge and the tests.
@@ -46,12 +52,16 @@ func seated() -> bool:
 
 
 ## Hold him in his seat (an act: the card game's last hand, a man with a gun on you): E says `why`.
-func hold(reason: StringName, why := "") -> void:
+## `breaker` (optional): asked on E, the man you'd go for now instead (or null: E says `why`).
+func hold(reason: StringName, why := "", breaker := Callable()) -> void:
 	holds[reason] = why
+	if breaker.is_valid():
+		breakers[reason] = breaker
 
 
 func let_go(reason: StringName) -> void:
 	holds.erase(reason)
+	breakers.erase(reason)
 
 
 func held() -> bool:
@@ -92,6 +102,11 @@ func _physics_process(delta: float) -> void:
 	if player == null:
 		return
 	down_t = maxf(down_t - delta, 0.0)
+	if _grab_at != null:
+		var man := _grab_at
+		_grab_at = null
+		if is_instance_valid(man) and seated():
+			_go_at(man)
 	if _stand_soon and seated():
 		stand()
 	if chair != null and not seated():
@@ -106,14 +121,38 @@ func _physics_process(delta: float) -> void:
 		if _told_ago > SIT_TOLD_GAP:
 			_told_ago = 0.0
 			player.wounds.say("E: sit down", 1.5)
-	if player.input_enabled and Input.is_action_just_pressed(&"shove"):
-		use()
+	if player.input_enabled:
+		# A glass in your hand sat (#1284): E held throws it (PlayerDrink), so the chair's E is on a tap's release.
+		var glass := player.drink != null and player.drink.holding() and seated()
+		if Input.is_action_just_pressed(&"shove"):
+			if glass:
+				_e_t = 0.0
+			else:
+				use()
+		elif _e_t >= 0.0 and Input.is_action_pressed(&"shove"):
+			_e_t += delta
+		elif _e_t >= 0.0:
+			if _e_t < player.drink.throw_hold_s():
+				use()
+			_e_t = -1.0
 
 
 ## What E does here: sit in the chair you're by, or stand up out of yours.
 func use() -> StringName:
 	if seated():
 		if held():
+			for b: Callable in breakers.values():
+				var out: Variant = b.call(player) if b.is_valid() else null
+				if out is Node3D:
+					_grab_at = out  # up and at him, on the physics tick (the room for it is a query)
+					last = &"grab"
+					return last
+				if out is bool and out:
+					holds.clear()
+					breakers.clear()
+					stand()
+					last = &"broke_free"
+					return last
 			for why: String in holds.values():
 				if why != "" and player.wounds:
 					player.wounds.say(why, 2.0)
@@ -178,6 +217,36 @@ func stand() -> void:
 	stood.emit(c)
 
 
+## Up out of the chair and at `man` (a hold's breaker named him): its holds shaken off, a step at him
+## if there's room, facing him, and your hands on him (PlayerShove's shove: what it does is the knock's).
+func _go_at(man: Node3D) -> void:
+	holds.clear()
+	breakers.clear()
+	stand()
+	var flat := man.global_position - player.global_position
+	flat.y = 0.0
+	if flat.length() > 0.95:
+		# A step in at him: 0.65 m off him, on your side of him first, else round him (the table's corner).
+		var back := -flat.normalized()
+		for deg: float in [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0]:
+			var to := man.global_position + back.rotated(Vector3.UP, deg_to_rad(deg)) * 0.65
+			to.y = player.global_position.y
+			if _room_at(to):
+				player.global_position = to
+				break
+		flat = man.global_position - player.global_position
+		flat.y = 0.0
+	if flat.length() > 0.05:
+		player.rotation.y = atan2(-flat.x, -flat.z)
+	var was := player.input_enabled
+	player.input_enabled = true
+	player.add_look(Vector2(0.0, -8.0 - player.get_pitch_degrees()), false)  # his chest, not over his head
+	player.input_enabled = was
+	if player.shove:
+		player.shove.wants = &"shove"
+	last = &"grab"
+
+
 ## Where to stand clear of the chair: behind it, else to either side, else where you are.
 func _clear_spot(c: KitProp) -> Vector3:
 	var at := Seating.spot(c)
@@ -216,6 +285,7 @@ func _lost_chair() -> void:
 		c.went_loose.disconnect(_on_chair_went)
 	chair = null
 	holds.clear()
+	breakers.clear()
 	down_t = player.tuning.seat_fall_s
 	player.dumped_from_seat()
 	last = &"dumped"
