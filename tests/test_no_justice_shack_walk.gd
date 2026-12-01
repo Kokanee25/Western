@@ -34,6 +34,12 @@ func _put(at: Vector3, look_at := Vector3.INF) -> void:
 
 
 func _start() -> NoJusticeCabin:
+	# The last run's valley out first (#1402's CI: they were all kept, ten valleys stacked in one physics
+	# space, and `_player()` found run 0's player; on CI's slower machine Joe or Kett was freed mid-run 2).
+	if holder != null and is_instance_valid(holder):
+		holder.queue_free()
+		holder = null
+		await physics_frames(3)
 	holder = Node.new()
 	holder.name = "Main"
 	add_child(holder)
