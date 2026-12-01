@@ -56,7 +56,10 @@ def oga_records(pool_dir, want):
         text = (r['member'] + ' ' + r['title']).lower()
         if want.get('words') and not any(w in text for w in want['words']):
             continue
-        out.append({'id': 'oga' + os.path.basename(r['file']).split('_', 1)[0], 'name': os.path.basename(r['member']),
+        name = os.path.basename(r['member'])
+        if len(os.path.splitext(name)[0]) < 6:  # "1.ogg": say which pack
+            name = r['title'] + ': ' + name
+        out.append({'id': 'oga' + os.path.basename(r['file']).split('_', 1)[0], 'name': name,
                     'username': r['author'], 'license': r['licence'], 'url': r['page'], 'file': r['file'],
                     'description': 'From the OpenGameArt page “' + r['title'] + '”.', 'query': r['query'], 'site': 'OpenGameArt'})
     return out
@@ -141,6 +144,8 @@ def main():
             cands = []
             for layer in s['layers']:
                 cands += [dict(r, layer=layer) for r in pool.get(layer, []) if r.get('file')]
+            for layer, prefix in s.get('also', []):  # a recording another sound's search found, by its name
+                cands += [dict(r, layer=layer) for r in pool.get(layer, []) if r.get('file') and r['name'].startswith(prefix)]
             if s.get('oga'):
                 cands += [dict(r, layer='opengameart') for r in oga_records(a.pool, s['oga'])]
             cands = list({r['id']: r for r in reversed(cands)}.values())[::-1]  # a recording two searches found, once

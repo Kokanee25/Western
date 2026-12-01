@@ -1,5 +1,5 @@
 {
- "_doc": "The second Sound effects board (#1381; Sean, 2026-12-01: 'do 1 and 2 for all sounds so far but make it its own board'): the same sounds as effects.json, with Freesound's plain CC-BY recordings (the first board took CC0 only) and OpenGameArt's CC0 and CC-BY ones (`oga`: the searches whose files it takes, kept when the file or page title has one of `words`). Its own page and db. CC-BY needs a credit in CREDITS.md when used.",
+ "_doc": "The second Sound effects board (#1381; Sean, 2026-12-01: 'do 1 and 2 for all sounds so far but make it its own board'): the same sounds as effects.json, with Freesound's plain CC-BY recordings (the first board took CC0 only) and OpenGameArt's CC0 and CC-BY ones (`oga`: the searches whose files it takes, kept when the file or page title has one of `words`). Its own page and db. CC-BY needs a credit in CREDITS.md when used. `skip`: words in a title that drop a recording; `also`: [layer, name prefix] pulls one another sound's search found.",
  "page": {
   "file": "effects_more.html",
   "title": "Salt Creek Effects Board II",
@@ -28,7 +28,8 @@
       "queries": [
        "footsteps",
        "footstep",
-       "foley"
+       "foley",
+       "gravel footsteps"
       ],
       "words": [
        "wood",
@@ -37,7 +38,16 @@
        "indoor"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "metal_pan",
+      "stone",
+      "mud",
+      "leaves",
+      "gravel",
+      "running",
+      "up_stairs"
+     ]
     },
     {
      "id": "step_porch",
@@ -54,7 +64,8 @@
       "queries": [
        "footsteps",
        "footstep",
-       "foley"
+       "foley",
+       "gravel footsteps"
       ],
       "words": [
        "porch",
@@ -64,7 +75,13 @@
        "wood"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "stone",
+      "mud",
+      "leaves",
+      "gravel"
+     ]
     },
     {
      "id": "step_overhead",
@@ -80,7 +97,11 @@
      "layers": [
       "step_overhead_by"
      ],
-     "max": 24
+     "max": 24,
+     "skip": [
+      "voc_",
+      "dress shoes"
+     ]
     },
     {
      "id": "squeak",
@@ -94,14 +115,18 @@
       "queries": [
        "floor creak",
        "foley",
-       "footsteps"
+       "footsteps",
+       "creak"
       ],
       "words": [
        "creak",
        "squeak"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "horror gate"
+     ]
     },
     {
      "id": "step_dirt",
@@ -120,7 +145,8 @@
       "queries": [
        "footsteps",
        "footstep",
-       "foley"
+       "foley",
+       "gravel footsteps"
       ],
       "words": [
        "dirt",
@@ -132,7 +158,12 @@
        "dust"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "monster",
+      "ice",
+      "snow"
+     ]
     },
     {
      "id": "run",
@@ -149,13 +180,18 @@
       "queries": [
        "footsteps",
        "footstep",
-       "foley"
+       "foley",
+       "gravel footsteps"
       ],
       "words": [
        "run"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "dog",
+      "horse"
+     ]
     },
     {
      "id": "spurs",
@@ -169,14 +205,20 @@
       "queries": [
        "footsteps",
        "footstep",
-       "foley"
+       "foley",
+       "spurs"
       ],
       "words": [
        "spur",
        "jingle"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "squirrel",
+      "thunder",
+      "jingle_"
+     ]
     },
     {
      "id": "glass_crunch",
@@ -198,7 +240,11 @@
        "shard"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "glitch",
+      "powerful crush"
+     ]
     }
    ]
   },
@@ -222,7 +268,8 @@
       "queries": [
        "body fall",
        "foley",
-       "hit impact"
+       "hit impact",
+       "impact"
       ],
       "words": [
        "fall",
@@ -230,7 +277,12 @@
        "thud"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "hit by car",
+      "impact wet",
+      "object falls"
+     ]
     },
     {
      "id": "gun_drop",
@@ -255,7 +307,13 @@
        "revolver"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "frypan",
+      "flintlock",
+      "reload",
+      "shell"
+     ]
     },
     {
      "id": "case",
@@ -281,7 +339,21 @@
        "brass"
       ]
      },
-     "max": 24
+     "max": 24,
+     "also": [
+      [
+       "impact_dirt_by",
+       "Shell_"
+      ],
+      [
+       "impact_stone_by",
+       "BLLTShel"
+      ],
+      [
+       "impact_metal_by",
+       "OWI - Gun Casing"
+      ]
+     ]
     },
     {
      "id": "thump",
@@ -296,7 +368,9 @@
      "oga": {
       "queries": [
        "punch",
-       "hit impact"
+       "hit impact",
+       "impact",
+       "bullet hit"
       ],
       "words": [
        "punch",
@@ -305,7 +379,14 @@
        "smack"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "whoosh",
+      "stab",
+      "snare",
+      "soccer",
+      "cable"
+     ]
     },
     {
      "id": "flesh",
@@ -321,7 +402,9 @@
       "queries": [
        "bullet impact",
        "hit impact",
-       "punch"
+       "punch",
+       "impact",
+       "bullet hit"
       ],
       "words": [
        "body",
@@ -330,7 +413,17 @@
        "hit"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "superhero",
+      "splat"
+     ],
+     "also": [
+      [
+       "impact_metal_by",
+       "bulletimpact_bone"
+      ]
+     ]
     }
    ]
   },
@@ -355,7 +448,9 @@
        "wood hit",
        "hit impact",
        "bullet",
-       "ricochet"
+       "ricochet",
+       "impact",
+       "bullet hit"
       ],
       "words": [
        "wood",
@@ -363,7 +458,17 @@
        "plank"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "whiz",
+      "shield"
+     ],
+     "also": [
+      [
+       "impact_metal_by",
+       "Ricochet wood"
+      ]
+     ]
     },
     {
      "id": "impact_dirt",
@@ -380,7 +485,9 @@
        "bullet impact",
        "hit impact",
        "bullet",
-       "ricochet"
+       "ricochet",
+       "impact",
+       "bullet hit"
       ],
       "words": [
        "dirt",
@@ -390,7 +497,11 @@
        "mud"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "shell_",
+      "explosion"
+     ]
     },
     {
      "id": "impact_metal",
@@ -408,7 +519,10 @@
        "metal hit",
        "hit impact",
        "bullet",
-       "ricochet"
+       "ricochet",
+       "impact",
+       "bullet hit",
+       "wood hit"
       ],
       "words": [
        "metal",
@@ -419,7 +533,15 @@
        "ricco"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "flyby",
+      "bone",
+      "inceptiomatic",
+      "sword",
+      "ricochet wood",
+      "casing"
+     ]
     },
     {
      "id": "impact_stone",
@@ -436,7 +558,10 @@
        "bullet impact",
        "hit impact",
        "bullet",
-       "ricochet"
+       "ricochet",
+       "impact",
+       "bullet hit",
+       "wood hit"
       ],
       "words": [
        "stone",
@@ -445,7 +570,12 @@
        "brick"
       ]
      },
-     "max": 24
+     "max": 24,
+     "skip": [
+      "casing",
+      "magic",
+      "blink"
+     ]
     }
    ]
   }

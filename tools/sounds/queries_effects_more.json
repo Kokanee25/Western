@@ -1,0 +1,212 @@
+{
+ "_doc": "The second Sound effects board's search (#1381; Sean, 2026-12-01: better strikes and more of everything, on a board of its own): Freesound's plain CC-BY sounds (the first board searched CC0 only), a layer each of the first board's sounds, and OpenGameArt (CC0 and CC-BY), run from the guns' fetch_oga.py (#1350's branch). Every one used is credited in CREDITS.md. Kept as tools/sounds/queries_effects_more.json (both OpenGameArt rounds' searches); to fetch again, copy it to queries_effects_now.json and push.",
+ "licence": "Attribution",
+ "per_query": 6,
+ "layers": {
+  "step_boards_by": {
+   "min_s": 0.2,
+   "max_s": 20,
+   "keep": 12,
+   "queries": [
+    "boots wood floor",
+    "footsteps wood floor",
+    "footsteps wooden floor",
+    "cowboy boots walking"
+   ]
+  },
+  "step_porch_by": {
+   "min_s": 0.2,
+   "max_s": 20,
+   "keep": 10,
+   "queries": [
+    "footsteps porch",
+    "footsteps wooden deck",
+    "hollow wood footsteps"
+   ]
+  },
+  "step_overhead_by": {
+   "min_s": 0.5,
+   "max_s": 30,
+   "keep": 10,
+   "queries": [
+    "footsteps upstairs",
+    "upstairs neighbour",
+    "footsteps ceiling",
+    "footsteps above"
+   ]
+  },
+  "squeak_by": {
+   "min_s": 0.2,
+   "max_s": 15,
+   "keep": 12,
+   "queries": [
+    "floorboard creak",
+    "floor creak",
+    "creaky floor",
+    "wood floor squeak"
+   ]
+  },
+  "step_dirt_by": {
+   "min_s": 0.2,
+   "max_s": 20,
+   "keep": 12,
+   "queries": [
+    "footsteps dirt",
+    "footsteps gravel",
+    "boots dirt",
+    "footsteps sand"
+   ]
+  },
+  "run_by": {
+   "min_s": 0.2,
+   "max_s": 20,
+   "keep": 10,
+   "queries": [
+    "running footsteps wood",
+    "running dirt",
+    "running footsteps"
+   ]
+  },
+  "spurs_by": {
+   "min_s": 0.2,
+   "max_s": 20,
+   "keep": 8,
+   "queries": [
+    "spurs",
+    "spur jingle",
+    "spurs walking"
+   ]
+  },
+  "glass_crunch_by": {
+   "min_s": 0.1,
+   "max_s": 10,
+   "keep": 10,
+   "queries": [
+    "glass crunch",
+    "walking on broken glass",
+    "glass shards step"
+   ]
+  },
+  "body_fall_by": {
+   "min_s": 0.2,
+   "max_s": 6,
+   "keep": 10,
+   "queries": [
+    "body fall",
+    "body drop",
+    "body fall wood"
+   ]
+  },
+  "gun_drop_by": {
+   "min_s": 0.1,
+   "max_s": 5,
+   "keep": 8,
+   "queries": [
+    "gun drop",
+    "pistol drop",
+    "revolver drop"
+   ]
+  },
+  "case_by": {
+   "min_s": 0.05,
+   "max_s": 6,
+   "keep": 10,
+   "queries": [
+    "bullet casing",
+    "shell casing drop",
+    "brass casing",
+    "casings falling"
+   ]
+  },
+  "punch_by": {
+   "min_s": 0.05,
+   "max_s": 4,
+   "keep": 12,
+   "queries": [
+    "punch",
+    "body punch",
+    "kick hit",
+    "punch impact"
+   ]
+  },
+  "flesh_by": {
+   "min_s": 0.05,
+   "max_s": 4,
+   "keep": 12,
+   "queries": [
+    "bullet impact body",
+    "body hit thud",
+    "sandbag hit",
+    "bullet hit flesh"
+   ]
+  },
+  "impact_wood_by": {
+   "min_s": 0.05,
+   "max_s": 5,
+   "keep": 14,
+   "queries": [
+    "bullet impact wood",
+    "bullet hit wood",
+    "wood impact",
+    "bullet wood"
+   ]
+  },
+  "impact_dirt_by": {
+   "min_s": 0.05,
+   "max_s": 5,
+   "keep": 14,
+   "queries": [
+    "bullet impact dirt",
+    "bullet hit ground",
+    "dirt impact",
+    "bullet impact sand"
+   ]
+  },
+  "impact_metal_by": {
+   "min_s": 0.05,
+   "max_s": 5,
+   "keep": 14,
+   "queries": [
+    "bullet impact metal",
+    "bullet hit metal",
+    "ricochet",
+    "metal impact"
+   ]
+  },
+  "impact_stone_by": {
+   "min_s": 0.05,
+   "max_s": 5,
+   "keep": 14,
+   "queries": [
+    "bullet impact concrete",
+    "bullet impact stone",
+    "stone impact",
+    "bullet impact rock"
+   ]
+  }
+ },
+ "opengameart": {
+  "pages_per_query": 5,
+  "queries": [
+   "footsteps",
+   "footstep",
+   "floor creak",
+   "glass break",
+   "body fall",
+   "punch",
+   "hit impact",
+   "bullet impact",
+   "bullet",
+   "ricochet",
+   "shell casing",
+   "metal hit",
+   "wood hit",
+   "foley",
+   "impact",
+   "bullet hit",
+   "creak",
+   "gravel footsteps",
+   "spurs"
+  ]
+ }
+}

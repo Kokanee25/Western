@@ -46,7 +46,7 @@ history. Keep under ~10 KB. History to 2026-11-11: `docs/status/current-state-20
   Next: casting (#836, the sheriff's first), then 3-4 takes a line, then into the game.
 - **The Sound effects board (#1381)**: its own board beside the guns' (`docs/sound/effects_board/`, page
   https://claude.ai/artifact/RFjqiJuS9aRjvThkF4k8Eo; likes in its db as `likes/<sound>.<freesound id>`, notes as
-  `notes/<sound>`). Tabs Steps (with Boots overhead and Floorboard squeaks, Sean 2026-12-01: a floor's muffle via `synth_bus`, and a `tries` filter idea), Bodies and Ball strikes (wood, dirt, metal, stone: thuds, Sean 2026-12-01) up; waiting on Sean's likes (#1387). Next: mix from them into
+  `notes/<sound>`). Board II (Sean 2026-12-01, its own page and db: https://claude.ai/artifact/86jwaAzYWdNw5Jzw41Fwku; `effects_more.json`, built with `--spec=effects_more.json`, published from build/effects_more/effects_more.html): Freesound's CC-BY and OpenGameArt for the same sounds; CC-BY needs a CREDITS.md line when used. Tabs Steps (with Boots overhead and Floorboard squeaks, Sean 2026-12-01: a floor's muffle via `synth_bus`, and a `tries` filter idea), Bodies and Ball strikes (wood, dirt, metal, stone: thuds, Sean 2026-12-01) up; waiting on Sean's likes (#1387). Next: mix from them into
   assets/audio/<kind>/ with a sets.json behind a setting at 0, then the rest of tab 3 (glances, ricochets, a ball going past) and tabs 4-5 (breaking, rooms). Branch
   claude/sound-effects-board (unmerged). Its pool: workflow `sounds_effects.yml` -> branch
   `claude/sound-effects-board-pool`, sealed to `tools/sounds/effects_key.pub`; the private key was in that
