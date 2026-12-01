@@ -87,6 +87,8 @@ def spend():
     total = None
     if code == 200:
         total = float(((b or {}).get("metadata") or {}).get("totals", {}).get("totalAmount") or 0.0)
+    else:
+        log("pod billing answered", code, str(b)[:300])
     code2, bal = api("GET", "/billing/balance")
     balance = float(bal.get("balanceAmount")) if code2 == 200 and bal else None
     return total, balance
