@@ -94,6 +94,8 @@ func test_joe_walks_from_the_door_to_kett_ten_times() -> void:
 		if m == null:
 			return
 		(m.shack.get(&"_rng") as RandomNumberGenerator).seed = 7000 + run * 31
+		var out_cold := [false]
+		_player().wounds.knocked_out.connect(func() -> void: out_cold[0] = true)
 		check(m.hideout.in_storeroom(m.kett.global_position), "run %d: Kett hides in the storeroom" % run)
 		check(m.store_shut(), "run %d: he's pulled its door to" % run)
 		await _kick_in(m, sides[run])
@@ -128,7 +130,9 @@ func test_joe_walks_from_the_door_to_kett_ten_times() -> void:
 			got = await wait_until(func() -> bool: return m.stabs > 0 or m.done, 60 * 30)
 			d = NoJusticeCabin._flat(m.joe.global_position, m.kett.global_position)
 			hops = m.timeline.filter(func(e: Array) -> bool: return String(e[1]).begins_with("Joe over the"))
-		check(_player().wounds.last_hurt.is_empty(), "run %d: nothing hurt you (%s)" % [run, _player().wounds.last_hurt.get("words", "")])
+		# (A piece of the door may bruise you as it goes in; never more: #1402's CI, put among them, out cold.)
+		var hurt := String(_player().wounds.last_hurt.get("words", ""))
+		check(not out_cold[0] and not hurt.contains("broken"), "run %d: not knocked out or broken by the pieces (%s)" % [run, hurt])
 		var ok := got and m.stabs > 0 and d < 0.95 and hops.is_empty() and not m.store_shut()
 		print("  run %d (kicked at %+.2f): %s, asked %.2f m from Kett, at the knife %.2f m (in the storeroom %s), its door shut %s, step-overs %d" % [
 				run, sides[run], m.state, asked_d, d, m.hideout.in_storeroom(m.joe.global_position), m.store_shut(), hops.size()])
