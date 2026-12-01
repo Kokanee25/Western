@@ -443,6 +443,7 @@ func _tear_engine_part(q: Dictionary) -> void:
 			c += s.position
 			s.reparent(nb, true)
 	nb.center_of_mass = c / maxf((q.shapes as Array).size(), 1)
+	var t0 := Time.get_ticks_usec()
 	var regions: Array[AABB] = [_engine_parts()[part].box]
 	w.bodies[-1]["with"] = q.with
 	for o: String in q.with:
@@ -452,7 +453,8 @@ func _tear_engine_part(q: Dictionary) -> void:
 		nb.add_child(model)
 		model.transform = Transform3D.IDENTITY
 	w.events.append({"t": w.time, "what": "torn off", "car": int(w.bodies[i].car), "part": part, "kn": q.kn,
-		"v": snappedf((q.was[0] as Vector3).length(), 0.1), "body_v": snappedf(rb.linear_velocity.length(), 0.1)})
+		"v": snappedf((q.was[0] as Vector3).length(), 0.1), "body_v": snappedf(rb.linear_velocity.length(), 0.1),
+		"build_ms": snappedf((Time.get_ticks_usec() - t0) / 1000.0, 0.1)})
 
 
 ## The triangles of `rb`'s drawn model (its meshes) whose middles lie in any of `regions` (the body's

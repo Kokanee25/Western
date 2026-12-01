@@ -157,6 +157,8 @@ func test_the_engine_on_its_back_loses_its_stack() -> void:
 		await physics_frames(1)
 	var gone := _events(w, "torn off").map(func(e: Dictionary) -> String: return e.part)
 	check(gone.has("stack"), "the stack torn off: %s" % [w.events])
+	for e: Dictionary in _events(w, "torn off"):
+		print("  %s torn off at %s kN, built in %s ms" % [e.part, e.kn, e.get("build_ms", "?")])
 	var st := w.bodies.filter(func(b: Dictionary) -> bool: return b.part == "stack")
 	if st.is_empty():
 		return

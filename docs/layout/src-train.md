@@ -143,3 +143,17 @@ break up into sections of at most `section_members` (`_break_up`); its rubble is
 m under the gorge's floor (`Structure.lost_below`). `save_dict`/`restore_dict` keep its wreck by member path and the
 crossing's frame, its cuts (a cut rail's lengths again, `TrackChunk.restore_rail_cut`, so TrackState reads the
 gap only), the hanging rails' pins and the ties' spikes (in their bodies' frames), and what RubbleSleep held still. Lab bridge: `trestle_lab`, `trestle_cost`, `trestle_collapse`, `trestle_matrix`.
+What breaks (#1399, `WreckBreaks`, off a bridge; TrainTuning's "What breaks" group, each figure cited there): every body's
+contacts and speeds over `BLOW_S` (0.05 s); its contacts' forces from its change of momentum and spin (Newton, Euler:
+Jolt's contact impulses read ~170x a resting engine's weight, so they aren't used), shared as pushes along the contact
+normals, none pulling (`_forces`, `_pushes`), only for a blow past twice its weight. A whole car of boards splits where
+its frame's bending (`_moments`, a free beam under those forces and its own inertia) passes its sills' and truss rods'
+(and a shell's side trusses', `body_truss_knm`) hold, at that point (`_break_car(..., at_u)`, the sections' `cut`); the
+dv rule stays for derails on the ground. A truck goes at its king bolt (`king_pin_*`: its mass's pull and the wheels'
+contacts, shear and pull together) as a body with its wheels and a frame box; a thrown truck's wheel comes off its axle
+past `wheel_press_kn` along the axle (`TrainModels.lose_wheel`, `lone_wheel`). The engine's stack, dome, cab (tagged
+`part` in TrainCars) and boiler (with what's still on it) go past their `*_hold_kn`, each taking its triangles of the
+model (`cut_model`, by `region`); its shell splits (an event, `boiler_split` meta) past `boiler_split_kn`. One part built
+a tick (`_queue`); a part and its body pass through each other `APART_S`. Saved: a section's `cut`, a body's `lost`, a
+boiler's `with`, a wheel's `side` (`restore_lost`, `restore_piece`). RubbleSleep leaves the wreck's bodies to Jolt (#1399:
+it held the engine balanced on its nose); the soil resists a nose going in, never pulls it back out (`_soil_force`).

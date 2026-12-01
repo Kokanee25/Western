@@ -17,7 +17,9 @@ extends RefCounted
 ##     shears and both break into sections, a tick apart.
 ##   - A car stopped harder than `car_break_dv` (m/s inside BREAK_WINDOW) breaks into big sections:
 ##     its front half, its back half and its roof (a shell's), each its own body with its share of
-##     the shapes and the model (TrainModels.car_section), never every board.
+##     the shapes and the model (TrainModels.car_section), never every board. Off a bridge (#1399)
+##     it splits instead where its sills break, and trucks, wheels and the engine's stack, dome, cab
+##     and boiler come off by their own blows (WreckBreaks).
 ##   - Men riding (the engineer, the passengers) ride on in their places till their car jolts past
 ##     `thrown_g` or tips past THROWN_TILT: then they go limp, moving on as they were (HumanBody.
 ##     go_limp carries each part's own speed) while the car stops under them: thrown by their own
