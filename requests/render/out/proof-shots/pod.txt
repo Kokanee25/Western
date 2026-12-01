@@ -1,6 +1,6 @@
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA RTX A5000, 595.112.07, 24564 MiB
+NVIDIA GeForce RTX 3090, 595.112.07, 24576 MiB
 ## driver libraries
 libEGL_nvidia.so.0
 libGLESv1_CM_nvidia.so.1
@@ -39,15 +39,17 @@ libvdpau_nvidia.so.1
 libvulkan.so.1
 ## vulkaninfo
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX A5000
+	deviceName         = NVIDIA GeForce RTX 3090
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX A5000
+	deviceName         = NVIDIA GeForce RTX 3090
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 ## cpu
-96
-model name	: Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
+256
+model name	: AMD EPYC 7H12 64-Core Processor
 present: xvfb ok
 4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
