@@ -1,5 +1,5 @@
 {
- "_doc": "The Sound effects board (#1381; Sean, 2026-11-30: its own board beside the guns' #1350, a tab a kind of sound, mix and match). A tab holds sounds; a sound shows what the game plays now (SynthSounds' ids, dumped by dump_synth.gd) beside recordings to audition (the Freesound pool's `layers`, CC0, fetched by .github/workflows/sounds_effects.yml). Sean taps 'I like this'; the next session mixes a set from his likes. Built by build_effects.py. A sound's `skip`: words in a recording's title that drop it (searches that found the wrong thing). A sound's `synth_bus`: the game's bus it is heard through (Muffled: GameAudio's wall low-pass and level, from sound_tuning.gd), applied to its code-made clips. `only`: the pool ids a sound shows, in order (a search that found mostly the wrong thing). `tries`: a recording from another layer put through an ffmpeg filter, to hear an idea.",
+ "_doc": "The Sound effects board (#1381; Sean, 2026-11-30: its own board beside the guns' #1350, a tab a kind of sound, mix and match). A tab holds sounds; a sound shows what the game plays now (SynthSounds' ids, dumped by dump_synth.gd) beside recordings to audition (the Freesound pool's `layers`, CC0, fetched by .github/workflows/sounds_effects.yml). Sean taps 'I like this'; the next session mixes a set from his likes. Built by build_effects.py. A sound's `skip`: words in a recording's title that drop it (searches that found the wrong thing). A sound's `synth_bus`: the game's bus it is heard through (Muffled: GameAudio's wall low-pass and level, from sound_tuning.gd), applied to its code-made clips. `only`: the pool ids a sound shows, in order (a search that found mostly the wrong thing). `tries`: a recording from another layer put through an ffmpeg filter, to hear an idea. With `only`, a sound shows exactly those ids (no cap).",
  "tabs": [
   {
    "id": "steps",
@@ -70,6 +70,29 @@
      ]
     },
     {
+     "id": "squeak",
+     "title": "Floorboard squeaks",
+     "about": "A board giving under a boot (Sean, 2026-12-01): not in the game yet. Played now and then under steps on old boards, the saloon's upstairs, the hotel's halls.",
+     "synth": [],
+     "layers": [
+      "squeak"
+     ],
+     "only": [
+      119837,
+      248258,
+      164523,
+      326460,
+      502507,
+      269722,
+      238288,
+      506665,
+      506661,
+      502511,
+      502505,
+      502504
+     ]
+    },
+    {
      "id": "step_dirt",
      "title": "Boots on dirt",
      "about": "The street and the valley. Four steps in turn.",
@@ -80,7 +103,32 @@
       "step_dirt_3"
      ],
      "layers": [
+      "step_dirt_more",
       "step_dirt"
+     ],
+     "only": [
+      571935,
+      571934,
+      636840,
+      854190,
+      328935,
+      384082,
+      528953,
+      528948,
+      244591,
+      529153,
+      353799,
+      575316,
+      319225,
+      454623,
+      319224,
+      521588,
+      419181,
+      611278,
+      504347,
+      504383,
+      571933,
+      459964
      ],
      "skip": [
       "slush",
@@ -107,7 +155,7 @@
     {
      "id": "spurs",
      "title": "Spurs",
-     "about": "Not in the game yet: a jingle under a cowboy's steps, if you want one.",
+     "about": "Not in the game yet: a jingle under a cowboy's steps, if you want one. Freesound has no other free spur recordings (two searches); if you want spurs, the next session can make them from this one.",
      "synth": [],
      "layers": [
       "spurs"
@@ -174,6 +222,7 @@
       "case_dirt"
      ],
      "layers": [
+      "case_more",
       "case_drop"
      ],
      "skip": [
@@ -182,6 +231,18 @@
       "gunshot",
       "stairs",
       "thrown"
+     ],
+     "only": [
+      773857,
+      773858,
+      773859,
+      773855,
+      773854,
+      182266,
+      182265,
+      778028,
+      778026,
+      620929
      ]
     },
     {
@@ -192,12 +253,34 @@
       "thump"
      ],
      "layers": [
+      "punch_more",
       "punch"
      ],
      "skip": [
       "swosh",
       "whoosh",
       "swipe"
+     ],
+     "only": [
+      104183,
+      118513,
+      460509,
+      264062,
+      395347,
+      321810,
+      276600,
+      162370,
+      348242,
+      390462,
+      95735,
+      244513,
+      182836,
+      269232,
+      102130,
+      564230,
+      539163,
+      368298,
+      127197
      ]
     },
     {
@@ -208,7 +291,26 @@
       "flesh"
      ],
      "layers": [
+      "flesh_more",
       "flesh"
+     ],
+     "only": [
+      399183,
+      138481,
+      138479,
+      138480,
+      138478,
+      423301,
+      522091,
+      511194,
+      528834,
+      877027,
+      877025,
+      495118,
+      223967,
+      223966,
+      395365,
+      547042
      ]
     }
    ]

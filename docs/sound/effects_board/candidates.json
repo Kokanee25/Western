@@ -272,7 +272,251 @@
     "made": "highpass=f=50,lowpass=f=420,equalizer=f=110:t=o:w=1.2:g=9,equalizer=f=240:t=o:w=1:g=3,aecho=0.8:0.5:14|29:0.35|0.18"
    }
   ],
+  "squeak": [
+   {
+    "title": "Floorboard_creak.aif",
+    "author": "kbnevel",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/kbnevel/sounds/119837/",
+    "freesound_id": 119837,
+    "length_s": 3.73,
+    "downloads": 2563,
+    "query": "floorboard creak",
+    "layer": "squeak"
+   },
+   {
+    "title": "floorboards creaking",
+    "author": "stondi",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/stondi/sounds/248258/",
+    "freesound_id": 248258,
+    "length_s": 2.61,
+    "downloads": 1379,
+    "query": "floorboard creak",
+    "layer": "squeak"
+   },
+   {
+    "title": "Creak_floorboard 31.wav",
+    "author": "deleted_user_2104797",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/deleted_user_2104797/sounds/164523/",
+    "freesound_id": 164523,
+    "length_s": 0.69,
+    "downloads": 1303,
+    "query": "floorboard creak",
+    "layer": "squeak"
+   },
+   {
+    "title": "creaking floor OWI.wav",
+    "author": "miekyj",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/miekyj/sounds/326460/",
+    "freesound_id": 326460,
+    "length_s": 4.16,
+    "downloads": 5028,
+    "query": "floor creak",
+    "layer": "squeak"
+   },
+   {
+    "title": "Creaking Wood 4 Steps",
+    "author": "Rudmer_Rotteveel",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Rudmer_Rotteveel/sounds/502507/",
+    "freesound_id": 502507,
+    "length_s": 5.83,
+    "downloads": 6425,
+    "query": "floor creak",
+    "layer": "squeak"
+   },
+   {
+    "title": "wood creaks",
+    "author": "seth-m",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/seth-m/sounds/269722/",
+    "freesound_id": 269722,
+    "length_s": 5.31,
+    "downloads": 1506,
+    "query": "floorboard creak",
+    "layer": "squeak"
+   },
+   {
+    "title": "Quiet Creak",
+    "author": "LoafDV",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/LoafDV/sounds/238288/",
+    "freesound_id": 238288,
+    "length_s": 3.04,
+    "downloads": 2241,
+    "query": "floorboard creak",
+    "layer": "squeak"
+   },
+   {
+    "title": "Wood Creak Single V10",
+    "author": "Rudmer_Rotteveel",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Rudmer_Rotteveel/sounds/506665/",
+    "freesound_id": 506665,
+    "length_s": 1.19,
+    "downloads": 1270,
+    "query": "floorboard creak",
+    "layer": "squeak"
+   },
+   {
+    "title": "Wood Creak Single V6",
+    "author": "Rudmer_Rotteveel",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Rudmer_Rotteveel/sounds/506661/",
+    "freesound_id": 506661,
+    "length_s": 1.65,
+    "downloads": 1246,
+    "query": "floorboard creak",
+    "layer": "squeak"
+   },
+   {
+    "title": "Wood Creak Single V3",
+    "author": "Rudmer_Rotteveel",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Rudmer_Rotteveel/sounds/502511/",
+    "freesound_id": 502511,
+    "length_s": 1.18,
+    "downloads": 3416,
+    "query": "floor creak",
+    "layer": "squeak"
+   },
+   {
+    "title": "Wood Creak Single V1",
+    "author": "Rudmer_Rotteveel",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Rudmer_Rotteveel/sounds/502505/",
+    "freesound_id": 502505,
+    "length_s": 0.99,
+    "downloads": 3088,
+    "query": "floor creak",
+    "layer": "squeak"
+   },
+   {
+    "title": "Wood Creak Single V2",
+    "author": "Rudmer_Rotteveel",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Rudmer_Rotteveel/sounds/502504/",
+    "freesound_id": 502504,
+    "length_s": 0.91,
+    "downloads": 2504,
+    "query": "floor creak",
+    "layer": "squeak"
+   }
+  ],
   "step_dirt": [
+   {
+    "title": "Footsteps_Dry_Dirt_1",
+    "author": "Joao_Janz",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Joao_Janz/sounds/571935/",
+    "freesound_id": 571935,
+    "length_s": 10.09,
+    "downloads": 107,
+    "query": "footsteps dry dirt",
+    "layer": "step_dirt_more"
+   },
+   {
+    "title": "Footsteps_Dry_Dirt_2",
+    "author": "Joao_Janz",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Joao_Janz/sounds/571934/",
+    "freesound_id": 571934,
+    "length_s": 13.21,
+    "downloads": 98,
+    "query": "footsteps dry dirt",
+    "layer": "step_dirt_more"
+   },
+   {
+    "title": "Walking on stony dirt path.wav",
+    "author": "Alex_hears_things",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Alex_hears_things/sounds/636840/",
+    "freesound_id": 636840,
+    "length_s": 28.64,
+    "downloads": 94,
+    "query": "footsteps dry dirt",
+    "layer": "step_dirt_more"
+   },
+   {
+    "title": "Heavy Footsteps | Crunchy Thuds",
+    "author": "GammaGool",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/GammaGool/sounds/854190/",
+    "freesound_id": 854190,
+    "length_s": 2.91,
+    "downloads": 232,
+    "query": "footsteps dry dirt",
+    "layer": "step_dirt_more"
+   },
+   {
+    "title": "Boot scuffle small rocks",
+    "author": "oscaraudiogeek",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/oscaraudiogeek/sounds/328935/",
+    "freesound_id": 328935,
+    "length_s": 12.58,
+    "downloads": 895,
+    "query": "boots dirt",
+    "layer": "step_dirt_more"
+   },
+   {
+    "title": "Foot_Step_grit_Sand.wav",
+    "author": "savataivanov",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/savataivanov/sounds/384082/",
+    "freesound_id": 384082,
+    "length_s": 15.46,
+    "downloads": 6364,
+    "query": "footsteps sand",
+    "layer": "step_dirt_more"
+   },
+   {
+    "title": "Walking on sand and gravel 2",
+    "author": "fthgurdy",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/fthgurdy/sounds/528953/",
+    "freesound_id": 528953,
+    "length_s": 17.98,
+    "downloads": 3902,
+    "query": "footsteps sand",
+    "layer": "step_dirt_more"
+   },
+   {
+    "title": "Footsteps on sand and gravel",
+    "author": "fthgurdy",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/fthgurdy/sounds/528948/",
+    "freesound_id": 528948,
+    "length_s": 26.42,
+    "downloads": 1757,
+    "query": "footsteps sand",
+    "layer": "step_dirt_more"
+   },
+   {
+    "title": "Gravel/Sand Walking 2",
+    "author": "Cornwallis89",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Cornwallis89/sounds/244591/",
+    "freesound_id": 244591,
+    "length_s": 24.58,
+    "downloads": 1982,
+    "query": "footsteps sand",
+    "layer": "step_dirt_more"
+   },
+   {
+    "title": "steps, sand, river, NY.wav",
+    "author": "labanca",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/labanca/sounds/529153/",
+    "freesound_id": 529153,
+    "length_s": 18.55,
+    "downloads": 4137,
+    "query": "footsteps sand",
+    "layer": "step_dirt_more"
+   },
    {
     "title": "Footsteps_6_Dirt_shoe.wav",
     "author": "monte32",
@@ -303,8 +547,8 @@
     "freesound_id": 454623,
     "length_s": 10.0,
     "downloads": 4056,
-    "query": "footsteps dirt",
-    "layer": "step_dirt"
+    "query": "boots dirt",
+    "layer": "step_dirt_more"
    },
    {
     "title": "Hiking Boot Footsteps on Gravel",
@@ -314,8 +558,8 @@
     "freesound_id": 521588,
     "length_s": 2.73,
     "downloads": 3437,
-    "query": "footsteps dirt",
-    "layer": "step_dirt"
+    "query": "boots dirt",
+    "layer": "step_dirt_more"
    },
    {
     "title": "14-Man fast walking dirt.wav",
@@ -324,9 +568,9 @@
     "page": "https://freesound.org/people/14GPanskaHonc_Petr/sounds/419181/",
     "freesound_id": 419181,
     "length_s": 11.0,
-    "downloads": 3346,
-    "query": "boots walking dirt",
-    "layer": "step_dirt"
+    "downloads": 3347,
+    "query": "boots dirt",
+    "layer": "step_dirt_more"
    },
    {
     "title": "Sneaker Shoes Quick Forest Footstep 1_8",
@@ -347,8 +591,8 @@
     "freesound_id": 504383,
     "length_s": 1.23,
     "downloads": 375,
-    "query": "boots walking dirt",
-    "layer": "step_dirt"
+    "query": "boots dirt",
+    "layer": "step_dirt_more"
    },
    {
     "title": "Footsteps_Grass+Dirt_1",
@@ -358,8 +602,8 @@
     "freesound_id": 571933,
     "length_s": 15.25,
     "downloads": 331,
-    "query": "boots walking dirt",
-    "layer": "step_dirt"
+    "query": "boots dirt",
+    "layer": "step_dirt_more"
    }
   ],
   "run": [
@@ -770,6 +1014,105 @@
   ],
   "case": [
    {
+    "title": ".357 magnum casing drop",
+    "author": "MrGungus",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/MrGungus/sounds/773857/",
+    "freesound_id": 773857,
+    "length_s": 0.87,
+    "downloads": 51,
+    "query": "shell casing drop",
+    "layer": "case_more"
+   },
+   {
+    "title": ".22lr casing drop",
+    "author": "MrGungus",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/MrGungus/sounds/773858/",
+    "freesound_id": 773858,
+    "length_s": 1.39,
+    "downloads": 35,
+    "query": "shell casing drop",
+    "layer": "case_more"
+   },
+   {
+    "title": ".223 Remington casing drop",
+    "author": "MrGungus",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/MrGungus/sounds/773859/",
+    "freesound_id": 773859,
+    "length_s": 1.18,
+    "downloads": 67,
+    "query": "shell casing drop",
+    "layer": "case_more"
+   },
+   {
+    "title": "5.56x45 casing drop",
+    "author": "MrGungus",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/MrGungus/sounds/773855/",
+    "freesound_id": 773855,
+    "length_s": 1.06,
+    "downloads": 56,
+    "query": "shell casing drop",
+    "layer": "case_more"
+   },
+   {
+    "title": "7.62x39 casing drop",
+    "author": "MrGungus",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/MrGungus/sounds/773854/",
+    "freesound_id": 773854,
+    "length_s": 0.78,
+    "downloads": 47,
+    "query": "shell casing drop",
+    "layer": "case_more"
+   },
+   {
+    "title": "bullet case release.wav",
+    "author": "martian",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/martian/sounds/182266/",
+    "freesound_id": 182266,
+    "length_s": 1.2,
+    "downloads": 286,
+    "query": "bullet casing",
+    "layer": "case_more"
+   },
+   {
+    "title": "bullet case released.wav",
+    "author": "martian",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/martian/sounds/182265/",
+    "freesound_id": 182265,
+    "length_s": 2.87,
+    "downloads": 98,
+    "query": "bullet casing",
+    "layer": "case_more"
+   },
+   {
+    "title": "Small_Bullet_Very_Soft_Hit_07",
+    "author": "BlondPanda",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/BlondPanda/sounds/778028/",
+    "freesound_id": 778028,
+    "length_s": 0.3,
+    "downloads": 192,
+    "query": "bullet casing",
+    "layer": "case_more"
+   },
+   {
+    "title": "Small_Bullet_Very_Soft_Hit_05",
+    "author": "BlondPanda",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/BlondPanda/sounds/778026/",
+    "freesound_id": 778026,
+    "length_s": 0.58,
+    "downloads": 26,
+    "query": "shell casing drop",
+    "layer": "case_more"
+   },
+   {
     "title": "empty shotgun shells/casings hitting ground bouncing",
     "author": "Metrolynn",
     "licence": "CC0",
@@ -777,8 +1120,8 @@
     "freesound_id": 620929,
     "length_s": 2.27,
     "downloads": 518,
-    "query": "shell casing",
-    "layer": "case_drop"
+    "query": "bullet casing",
+    "layer": "case_more"
    }
   ],
   "thump": [
@@ -800,9 +1143,9 @@
     "page": "https://freesound.org/people/thefsoundman/sounds/118513/",
     "freesound_id": 118513,
     "length_s": 0.63,
-    "downloads": 65820,
-    "query": "punch",
-    "layer": "punch"
+    "downloads": 65821,
+    "query": "punch hit",
+    "layer": "punch_more"
    },
    {
     "title": "Hitting in a Face",
@@ -811,9 +1154,9 @@
     "page": "https://freesound.org/people/florianreichelt/sounds/460509/",
     "freesound_id": 460509,
     "length_s": 3.12,
-    "downloads": 61193,
-    "query": "punch",
-    "layer": "punch"
+    "downloads": 61194,
+    "query": "punch hit",
+    "layer": "punch_more"
    },
    {
     "title": "Melee Weapon hit with male moan & body fall ",
@@ -822,9 +1165,9 @@
     "page": "https://freesound.org/people/Paul368/sounds/264062/",
     "freesound_id": 264062,
     "length_s": 1.6,
-    "downloads": 10699,
-    "query": "punch body hit",
-    "layer": "punch"
+    "downloads": 10700,
+    "query": "body punch",
+    "layer": "punch_more"
    },
    {
     "title": "Slap 2",
@@ -858,6 +1201,138 @@
     "downloads": 6180,
     "query": "punch body hit",
     "layer": "punch"
+   },
+   {
+    "title": "Punch #1.mp3",
+    "author": "lewisisminted",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/lewisisminted/sounds/162370/",
+    "freesound_id": 162370,
+    "length_s": 1.32,
+    "downloads": 12650,
+    "query": "punch hit",
+    "layer": "punch_more"
+   },
+   {
+    "title": "PUNCH-BOXING-03.wav",
+    "author": "newagesoup",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/newagesoup/sounds/348242/",
+    "freesound_id": 348242,
+    "length_s": 1.28,
+    "downloads": 11188,
+    "query": "punch hit",
+    "layer": "punch_more"
+   },
+   {
+    "title": "Punch in the face",
+    "author": "Huminaatio",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Huminaatio/sounds/390462/",
+    "freesound_id": 390462,
+    "length_s": 0.67,
+    "downloads": 21989,
+    "query": "punch face",
+    "layer": "punch_more"
+   },
+   {
+    "title": "face punch.aif",
+    "author": "makemebad",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/makemebad/sounds/95735/",
+    "freesound_id": 95735,
+    "length_s": 1.4,
+    "downloads": 7048,
+    "query": "punch face",
+    "layer": "punch_more"
+   },
+   {
+    "title": "Realistic Punch",
+    "author": "JewTwinz",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/JewTwinz/sounds/244513/",
+    "freesound_id": 244513,
+    "length_s": 0.4,
+    "downloads": 6502,
+    "query": "punch face",
+    "layer": "punch_more"
+   },
+   {
+    "title": "Punch In The Effing Face.wav",
+    "author": "Mixedupmoviestuff",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/Mixedupmoviestuff/sounds/182836/",
+    "freesound_id": 182836,
+    "length_s": 2.93,
+    "downloads": 2484,
+    "query": "punch face",
+    "layer": "punch_more"
+   },
+   {
+    "title": "Punch (2)",
+    "author": "johnfolker",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/johnfolker/sounds/269232/",
+    "freesound_id": 269232,
+    "length_s": 0.51,
+    "downloads": 7135,
+    "query": "body punch",
+    "layer": "punch_more"
+   },
+   {
+    "title": "Hard_Subby_Kick.mp3",
+    "author": "NoirPantalon",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/NoirPantalon/sounds/102130/",
+    "freesound_id": 102130,
+    "length_s": 0.44,
+    "downloads": 6372,
+    "query": "kick hit",
+    "layer": "punch_more"
+   },
+   {
+    "title": "Huge Slap in the Face",
+    "author": "njjjjjjjjjjjjjjjjjjjjjjjj",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/njjjjjjjjjjjjjjjjjjjjjjjj/sounds/564230/",
+    "freesound_id": 564230,
+    "length_s": 1.32,
+    "downloads": 6160,
+    "query": "punch face",
+    "layer": "punch_more"
+   },
+   {
+    "title": "Slap hit on the face or shoulder",
+    "author": "khenshom",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/khenshom/sounds/539163/",
+    "freesound_id": 539163,
+    "length_s": 1.42,
+    "downloads": 4316,
+    "query": "punch face",
+    "layer": "punch_more"
+   },
+   {
+    "title": "slap.wav",
+    "author": "radioactive_blueberry",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/radioactive_blueberry/sounds/368298/",
+    "freesound_id": 368298,
+    "length_s": 0.38,
+    "downloads": 2501,
+    "query": "punch face",
+    "layer": "punch_more"
+   },
+   {
+    "title": "fast simple chop 5.aif",
+    "author": "dave.des",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/dave.des/sounds/127197/",
+    "freesound_id": 127197,
+    "length_s": 0.5,
+    "downloads": 23462,
+    "query": "punch hit",
+    "layer": "punch_more"
    }
   ],
   "flesh": [
@@ -868,9 +1343,9 @@
     "page": "https://freesound.org/people/janbezouska/sounds/399183/",
     "freesound_id": 399183,
     "length_s": 1.42,
-    "downloads": 8509,
-    "query": "bullet hit flesh",
-    "layer": "flesh"
+    "downloads": 8510,
+    "query": "meat hit",
+    "layer": "flesh_more"
    },
    {
     "title": "Bullet Blood 4",
@@ -934,9 +1409,9 @@
     "page": "https://freesound.org/people/magnuswaker/sounds/522091/",
     "freesound_id": 522091,
     "length_s": 0.62,
-    "downloads": 6880,
-    "query": "flesh impact",
-    "layer": "flesh"
+    "downloads": 6881,
+    "query": "gore impact",
+    "layer": "flesh_more"
    },
    {
     "title": "Headshot.wav",
@@ -945,9 +1420,97 @@
     "page": "https://freesound.org/people/Pablobd/sounds/511194/",
     "freesound_id": 511194,
     "length_s": 0.97,
-    "downloads": 3988,
-    "query": "flesh impact",
-    "layer": "flesh"
+    "downloads": 3990,
+    "query": "gore impact",
+    "layer": "flesh_more"
+   },
+   {
+    "title": "Meaty Splosh",
+    "author": "magnuswaker",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/magnuswaker/sounds/528834/",
+    "freesound_id": 528834,
+    "length_s": 1.03,
+    "downloads": 2343,
+    "query": "meat hit",
+    "layer": "flesh_more"
+   },
+   {
+    "title": "Meat Slime Hit Layer 3",
+    "author": "qubodup",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/qubodup/sounds/877027/",
+    "freesound_id": 877027,
+    "length_s": 0.49,
+    "downloads": 200,
+    "query": "meat hit",
+    "layer": "flesh_more"
+   },
+   {
+    "title": "Meat Slime Hit Layer 1",
+    "author": "qubodup",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/qubodup/sounds/877025/",
+    "freesound_id": 877025,
+    "length_s": 0.38,
+    "downloads": 130,
+    "query": "meat hit",
+    "layer": "flesh_more"
+   },
+   {
+    "title": "Wet Splat 1.mp3",
+    "author": "nebulasnails",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/nebulasnails/sounds/495118/",
+    "freesound_id": 495118,
+    "length_s": 0.66,
+    "downloads": 4414,
+    "query": "gore impact",
+    "layer": "flesh_more"
+   },
+   {
+    "title": "d0 Meatslap on Glass  1",
+    "author": "dav0r",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/dav0r/sounds/223967/",
+    "freesound_id": 223967,
+    "length_s": 1.12,
+    "downloads": 1021,
+    "query": "meat hit",
+    "layer": "flesh_more"
+   },
+   {
+    "title": "d0 Meatslap on Glass 2",
+    "author": "dav0r",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/dav0r/sounds/223966/",
+    "freesound_id": 223966,
+    "length_s": 1.38,
+    "downloads": 1377,
+    "query": "meat hit",
+    "layer": "flesh_more"
+   },
+   {
+    "title": "Sword stab 4",
+    "author": "ihitokage",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/ihitokage/sounds/395365/",
+    "freesound_id": 395365,
+    "length_s": 1.37,
+    "downloads": 2278,
+    "query": "meat hit",
+    "layer": "flesh_more"
+   },
+   {
+    "title": "Hit Impact Sword 3",
+    "author": "CogFireStudios",
+    "licence": "CC0",
+    "page": "https://freesound.org/people/CogFireStudios/sounds/547042/",
+    "freesound_id": 547042,
+    "length_s": 1.3,
+    "downloads": 5350,
+    "query": "gore impact",
+    "layer": "flesh_more"
    }
   ]
  }

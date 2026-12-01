@@ -110,11 +110,12 @@ def main():
             cands = []
             for layer in s['layers']:
                 cands += [dict(r, layer=layer) for r in pool.get(layer, []) if r.get('file')]
+            cands = list({r['id']: r for r in reversed(cands)}.values())[::-1]  # a recording two searches found, once
             if s.get('only'):
                 cands = [r for i in s['only'] for r in cands if r['id'] == i]
             skip = [w.lower() for w in s.get('skip', [])]
             cands = [r for r in cands if not any(w in r['name'].lower() for w in skip)]
-            for r in cands[:MAX_PER_SOUND]:
+            for r in (cands if s.get('only') else cands[:MAX_PER_SOUND]):
                 lic = LICENCE.get(r['license'], r['license'])
                 if lic != 'CC0':  # fetch.py keeps CC0 only; checked again here
                     continue
