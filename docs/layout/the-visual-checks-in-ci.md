@@ -8,3 +8,5 @@ the run's summary lists what failed and the artifact `visual-report` holds golde
 difference for each. Rendered with `--fresh` (`screenshots.gd` loads the scene again before every
 view, as `golden_check.py --render` does), so no view carries the one before it and `--only=` of
 a few views renders them as the full run does.
+On a real GPU (#1411): `python3 tools/golden_check.py --render --gpu [--only=]` runs the same on a Runpod
+pod (docs/layout/ci.md, "The GPU runner"); the goldens are lavapipe's, so its check is a guide only.
