@@ -104,6 +104,7 @@
   "rules": [
     {"name": "notes", "paths": ["docs/**", "**/*.md", "LICENSE*", "icon.svg*", ".gitignore", ".gitattributes"], "tests": []},
     {"name": "tools", "paths": ["tools/**"], "tests": []},
+    {"name": "GPU render requests and results (#1411)", "paths": ["requests/**"], "tests": []},
     {"name": "other workflows", "paths": [".github/**"], "tests": []},
     {"name": "the build itself", "paths": [".github/workflows/build.yml", ".github/actions/**"], "tests": "all"},
     {"name": "the runner", "paths": ["tests/run_tests.gd", "tests/run_tests.gd.uid", "tests/test_case.gd", "tests/test_case.gd.uid", "tests/leak_check.gd", "tests/leak_check.gd.uid", "config/test_leaks.json"], "tests": "all"},
