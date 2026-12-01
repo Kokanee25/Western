@@ -444,6 +444,14 @@ func hang_over(rail: Node3D, along: Vector3, top: Vector3) -> void:
 		for i in [mid - 1, mid]:
 			take.append(j * cols + i)
 	_pin(take, rail)
+	# Its first second hung touching nothing (#1323): laid flat over the rail it starts in the stand,
+	# was pushed out through the floor and caught among the boards and joists for good (the doctor's
+	# towel: ~2 ms of Jolt's step a tick). Hung straight first, it then lies on what it should.
+	var mask := soft.collision_mask
+	soft.collision_mask = 0
+	get_tree().create_timer(1.0, true, true).timeout.connect(func() -> void:
+		if not burnt and is_instance_valid(soft):
+			soft.collision_mask = mask)
 
 
 ## On top of his shoulder (world), where a rag over it lies: above the joint, in toward his neck.
