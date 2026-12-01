@@ -14,17 +14,21 @@ extends FalseFrontBuilding
 ##   within its band by the usual ladder. 0 the foundation, posts and beams; 1 the ground floor and
 ##   the outer walls; 2 what stands on the ground floor; 3 the upper floor and balconies; 4 what
 ##   stands on that; 5 the trusses; 6 the roof's covering (FORMAT.md "Bands").
-## - **A broadphase.** Structure.infer_supports tries every pair (977 members, 0.4 s; this saloon
-##   has ~6000); this one tries the pairs that share a 2 m cell, with the same rules and order.
+## - **A broadphase.** Structure.infer_supports once tried every pair (977 members, 0.4 s; this saloon
+##   has ~6000); both now try only the pairs a sweep over the boxes finds (#1239), in the same order.
 ## - **Ramps that go with their stair** (a stair's walking ramp is freed once its stringers break).
 
 const Stair := preload("res://src/structures/stair.gd")
 const Marks := preload("res://src/structures/marks.gd")
 const StoneBuilder := preload("res://src/structures/stone.gd")
 const Bulkhead := preload("res://src/structures/bulkhead.gd")
-const CELL := 2.0
 const SPEC := "res://config/buildings/saloon.json"
 
+## Its helpers (#1379): the code, by what it builds; the state stays here, where the game calls.
+var doorways := BuildingOpenings.new(self)
+var stairwork := BuildingStairs.new(self)
+var furnisher := BuildingFurnishing.new(self)
+var usepoints := BuildingUsePoints.new(self)
 var spec_path := SPEC
 var spec: Dictionary
 ## Furniture laid in on top of the spec's, for this building only (the gunfight lab's `dress`: more
@@ -33,6 +37,8 @@ var spec: Dictionary
 var extra_furniture: Array = []
 ## The band members added now go in (see the top).
 var band := 0
+## The band the walls' battens were laid in (board-and-batten; -1 none): a sign on them goes in it (#1286).
+var _batten_band := -1
 ## [StaticBody3D ramp, [stringers]] for each stair.
 var ramps: Array = []
 var lamps: Array[OilLamp] = []
@@ -62,14 +68,14 @@ static func load_spec(path: String) -> Dictionary:
 
 func add_member(id_path: String, kind: StringName, wood: StringName, size: Vector3, center: Vector3, basis := Basis()) -> StructureMember:
 	var m := super(id_path, kind, wood, size, center, basis)
-	m.set_meta(&"band", band)
+	m.band = band
 	return m
 
 
 # --- the support ladder in bands ------------------------------------------------------------------
 
 func _tier(m: StructureMember) -> int:
-	return StructureMember.tier_of(m.kind) + 10 * int(m.get_meta(&"band", 0))
+	return StructureMember.tier_of(m.kind) + 10 * maxi(m.band, 0)
 
 
 func _place_in_stack(m: StructureMember, box: AABB) -> void:
@@ -77,104 +83,12 @@ func _place_in_stack(m: StructureMember, box: AABB) -> void:
 	m.stack_key = _tier(m) * 100.0 + box.position.y
 
 
-func _link(m: StructureMember, box: AABB, other: StructureMember, other_box: AABB) -> void:
-	var grown := box.grow(CONTACT_EPSILON)
-	if not grown.intersects(other_box):
-		return
-	# In a common-rafter roof a tilted member's box is far bigger than it is (a rafter's spans the
-	# loft): it touches only what its oriented box truly meets.
-	if _tilted_test and (_tilted(m) or _tilted(other)) and not _boxes_meet(m, other):
-		return
-	m.touching.append(other.member_id)
-	var tier := _tier(m)
-	var other_tier := _tier(other)
-	# (A pane rests on its sash's rail and bars as one trim on another: SashWindow, #826.)
-	var same := other.kind == m.kind or (m.kind == &"glass" and other.kind == &"trim")
-	var beneath := other_tier == tier and same and other_box.end.y <= box.position.y + CONTACT_EPSILON \
-			and other_box.position.y < box.position.y - CONTACT_EPSILON
-	if other_tier < tier or beneath:
-		m.supported_by.append(other.member_id)
-		other.dependents.append(m.member_id)
-		var contact := grown.intersection(other_box)
-		m.support_points[other.member_id] = contact.get_center()
-		m.support_boxes[other.member_id] = contact
-
-
-var _tilted_test := false
-
-
-static func _tilted(m: StructureMember) -> bool:
-	var b := m.transform.basis
-	return absf(b.x.y) > 0.01 or absf(b.y.x) > 0.01 or absf(b.y.z) > 0.01 or absf(b.z.y) > 0.01
-
-
-## Whether two members' oriented boxes overlap (within the contact distance), by the separating
-## axes of both boxes' faces (6 of the 15: enough for timber meeting timber).
-static func _boxes_meet(a: StructureMember, b: StructureMember) -> bool:
-	var ta := a.transform
-	var tb := b.transform
-	var ha := a.size * 0.5 + Vector3.ONE * CONTACT_EPSILON
-	var hb := b.size * 0.5
-	var d := tb.origin - ta.origin
-	for pair in [[ta.basis, ha, tb.basis, hb], [tb.basis, hb + Vector3.ONE * CONTACT_EPSILON, ta.basis, a.size * 0.5]]:
-		var ba: Basis = pair[0]
-		var h1: Vector3 = pair[1]
-		var bb: Basis = pair[2]
-		var h2: Vector3 = pair[3]
-		for i in 3:
-			var ax := ba[i].normalized()
-			var r2 := absf(ax.dot(bb[0].normalized())) * h2.x + absf(ax.dot(bb[1].normalized())) * h2.y + absf(ax.dot(bb[2].normalized())) * h2.z
-			if absf(ax.dot(d)) > h1[i] + r2:
-				return false
-	return true
-
-
-## Structure.infer_supports with a grid: the same links in the same order, from the pairs that
-## share a cell.
+## Structure's support graph (Structure.infer_from_geometry, #1239), with this building's bands
+## (`_tier`), its kinds stacking only on their own kind, and rafters by their oriented boxes.
 func infer_supports() -> void:
 	_tilted_test = _fr.has("rafters")
-	invalidate_analysis()
-	_by_stack.clear()
-	var boxes := {}
-	var grid := {}
-	for i in _order.size():
-		var m := _order[i]
-		var b := m.structure_aabb()
-		boxes[m] = b
-		m.dependents.clear()  # before any linking: the others' links fill it
-		for c in _cells(b.grow(CONTACT_EPSILON)):
-			if not grid.has(c):
-				grid[c] = []
-			(grid[c] as Array).append(i)
-	for i in _order.size():
-		var m := _order[i]
-		m.supported_by.clear()
-		m.support_points.clear()
-		m.support_boxes.clear()
-		m.touching.clear()
-		m.analysis_cache = {}
-		var box: AABB = boxes[m]
-		_place_in_stack(m, box)
-		var seen := {}
-		for c in _cells(box.grow(CONTACT_EPSILON)):
-			for j: int in grid.get(c, []):
-				seen[j] = true
-		var near: Array = seen.keys()
-		near.sort()
-		for j: int in near:
-			if j != i:
-				_link(m, box, _order[j], boxes[_order[j]])
-
-
-static func _cells(b: AABB) -> Array[Vector3i]:
-	var out: Array[Vector3i] = []
-	var lo := Vector3i((b.position / CELL).floor())
-	var hi := Vector3i((b.end / CELL).floor())
-	for x in range(lo.x, hi.x + 1):
-		for y in range(lo.y, hi.y + 1):
-			for z in range(lo.z, hi.z + 1):
-				out.append(Vector3i(x, y, z))
-	return out
+	_stacks_by_kind = true
+	infer_from_geometry()
 
 
 # --- the build ------------------------------------------------------------------------------------
@@ -211,6 +125,9 @@ func build() -> void:
 		"ground_joist_bottom": floor_top - float(_fr.floor_board.thick) - float(joist[1]),
 		"upper_joist_bottom": float(lv.upper.top) - float(_fr.floor_board.thick) - float(up_joist[1]),
 	}
+	# A flat roof's boards (#1220, the hotel: `frame.flat_roof`, a floor of level "roof" on the plates).
+	if lv.has("roof"):
+		_lv["roof"] = float(lv.roof.top)
 	ramps.clear()
 	lamps.clear()
 	kit_props.clear()
@@ -229,9 +146,9 @@ func build() -> void:
 		# A load-bearing stone building (#780, the jail): stone.gd lays it; then what every building has.
 		StoneBuilder.new(self).build()
 		band = 0
-		_lamps()
-		_kit()
-		_use_points()
+		furnisher._lamps()
+		furnisher._kit()
+		usepoints._use_points()
 		_add_interior_ambient()
 		marks = Marks.place(self, spec)
 		_library_finishes()
@@ -243,6 +160,8 @@ func build() -> void:
 	if church_tower:
 		church_tower.foundation()  # the church's bell tower (#1142): src/structures/church_tower.gd
 	_cellar()
+	if spec.has("drift"):
+		Drift.build(self, spec.drift, _lv.cellar)  # (#1220, the hotel's: under the lane to saloon B's cellar)
 	_posts_and_beams()
 	# A cellar's rooms (#1174, the undertaker's): partitions on its flags, under the girders.
 	_partitions("cellar", 0)
@@ -254,28 +173,45 @@ func build() -> void:
 	if church_tower:
 		church_tower.belfry()
 	if spec.has("corner"):
-		_corner_entrance()
+		doorways._corner_entrance()
 	_bulkhead()
-	_side_ramp()
+	stairwork._side_ramp()
 	band = 2
 	_partitions("ground", 2)
-	_stairs_inside()
+	_arches("ground")
+	_ledgers()
+	band = 2
+	stairwork._stairs_inside()
 	_summer_beams()
 	band = 3
 	_upper_floors()
-	_balconies()
-	_gallery_rails()
+	stairwork._balconies()
+	stairwork._gallery_rails()
 	band = 4
 	_partitions("upper", 4)
-	_outside_stair()
-	_stage()
+	_arches("upper")
+	band = 4
+	stairwork._outside_stair()
+	furnisher._stage()
 	band = 2 if _fr.get("stacked", false) else 1
 	if _has_false_front():
 		_false_front()
 	band = 1
 	if spec.has("porch"):
 		_porch()
-	if _fr.has("rafters"):
+	if _fr.has("flat_roof"):
+		# A flat roof behind the parapet (#1220, the hotel): its joists on the plates, the front's roof
+		# ribbon and the upper bearing partitions, boarded; ceilings nailed up under both floors.
+		band = 5
+		for f: Dictionary in spec.floors:
+			if f.level == "roof":
+				_floor(f, f.get("breaks", []))
+		band = 1
+		_stoops()
+		if spec.has("ceilings"):
+			band = 4
+			_ceilings()
+	elif _fr.has("rafters"):
 		# A common-rafter roof tied by the loft's joists (the doctor's), then what a small building has.
 		band = 1
 		_braces()
@@ -297,7 +233,7 @@ func build() -> void:
 		_stoops()
 		band = 0
 		_yard_front()
-		_ladders()
+		stairwork._ladders()
 	else:
 		band = 5
 		_trusses()
@@ -310,20 +246,21 @@ func build() -> void:
 			band = 4
 			_ceilings()
 	if (spec.get("lamps", {}) as Dictionary).has("chandelier"):
-		_chandelier()
+		furnisher._chandelier()
 	band = 2
-	_furniture_members()
+	furnisher._furniture_members()
 	band = 0
+	_doorstep()
 	_outbuildings()
-	_lamps()
-	_kit()
-	_dressing()
+	furnisher._lamps()
+	furnisher._kit()
+	furnisher._dressing()
 	band = 1
-	_hung()
-	_use_points()
+	furnisher._hung()
+	usepoints._use_points()
 	_add_interior_ambient()
-	_dust()
-	_repairs()
+	furnisher._dust()
+	furnisher._repairs()
 	marks = Marks.place(self, spec)
 	_library_finishes()
 	_stone_finish()
@@ -347,38 +284,7 @@ func _past_stains() -> void:
 	add_child(ps)
 
 
-# --- things hung on a wall, and the repair jobs left in a building (#1126, Harlan's) ---------------
-
-## Small things hung on a wall's face (spec `hung`: {id, wall, side "in"/"out", at along it, y over
-## `over` (a level, or "porch": the back porch's deck), size [w, h]}): a frame of four strips and a
-## pane (a shaving mirror) standing off the face 2 cm, each a member resting on the wall it's nailed to.
-func _hung() -> void:
-	for h: Dictionary in spec.get("hung", []):
-		if not walls.has(h.wall):
-			continue
-		var wall: Dictionary = walls[h.wall].dict
-		var lw := LogWall.numbers(_fr)
-		var inside := String(h.get("side", "out")) == "in"
-		var face := -float(lw.thick) if inside and walls[h.wall].spec.get("log", false) else (-STUD_D if inside else 0.0)
-		var over := String(h.get("over", "ground"))
-		var porch_d: Dictionary = spec.get("side_porch", spec.get("back_porch", {}))
-		var y0 := float(porch_d.get("deck_top", 0.0)) if over == "porch" else float(_lv.get(over, floor_top))
-		y0 += float(h.y)
-		var sz: Array = h.size
-		var x0 := float(h.at) - float(sz[0]) * 0.5
-		var x1 := float(h.at) + float(sz[0]) * 0.5
-		var y1 := y0 + float(sz[1])
-		var d0 := face - 0.02 if inside else face
-		var d1 := face if inside else face + 0.02
-		var f := 0.03
-		var id := "hung/%s" % h.id
-		_wall_member(id + "/frame_b", &"trim", &"dark_trim", wall, x0, x1, y0, y0 + f, d0, d1)
-		_wall_member(id + "/frame_t", &"trim", &"dark_trim", wall, x0, x1, y1 - f, y1, d0, d1)
-		_wall_member(id + "/frame_0", &"trim", &"dark_trim", wall, x0, x0 + f, y0 + f, y1 - f, d0, d1)
-		_wall_member(id + "/frame_1", &"trim", &"dark_trim", wall, x1 - f, x1, y0 + f, y1 - f, d0, d1)
-		var dm := (d0 + d1) * 0.5
-		_wall_member(id + "/glass", &"glass", &"glass", wall, x0 + f, x1 - f, y0 + f, y1 - f, dm - 0.002, dm + 0.002)
-
+# --- the repair jobs left in a building (#1126; the code is BuildingFurnishing's) ----------------
 
 ## The jobs left to do on the building (spec `repairs`), as real broken or missing pieces: a later
 ## repair action reads `repair_jobs` (id -> {what, kind, members}) and each member's meta `repair`.
@@ -387,127 +293,6 @@ func _hung() -> void:
 ## door's leaf dropped `drop` m at its free end, hanging from its bottom hinge), `rotten` (`member`
 ## marked rotten and weak; with `break`, snapped in the middle, the halves sagging).
 var repair_jobs := {}
-
-
-func _repairs() -> void:
-	repair_jobs.clear()
-	for r: Dictionary in spec.get("repairs", []):
-		var job := {"what": String(r.get("what", "")), "kind": String(r.kind), "members": []}
-		repair_jobs[String(r.id)] = job
-		var found: Array[StructureMember] = []
-		var pat := "%s/%s" % [structure_id, r.get("member", r.get("members", "-"))]
-		for m: StructureMember in get_members():
-			if String(m.member_id).begins_with(pat):
-				found.append(m)
-		match String(r.kind):
-			"missing":
-				pass
-			"loose":
-				for m in found.slice(0, 1):
-					_tilt_member(m, float(r.get("lift", 0.04)))
-			"off_hinge":
-				for m in found.slice(0, 1):
-					_drop_leaf(m, float(r.get("drop", 0.15)))
-			"rotten":
-				var made: Array[StructureMember] = []
-				for m in found.slice(0, 1):
-					if r.get("break", false):
-						made = _snap_member(m)
-					else:
-						made = [m]
-				found = made
-		for m in found:
-			m.set_meta(&"repair", StringName(r.id))
-			if String(r.kind) == "rotten":
-				m.set_meta(&"rotten", true)
-			(job.members as Array).append(m.member_id)
-
-
-## A member lifted `lift` at its -long end, pivoting on its +long end (a board sprung off its nails).
-func _tilt_member(m: StructureMember, lift: float) -> void:
-	var ax := m.axis_index()
-	var length: float = m.size[ax]
-	var a := asin(clampf(lift / length, -1.0, 1.0))
-	var long_dir: Vector3 = m.transform.basis[ax].normalized()
-	var side := long_dir.cross(Vector3.UP).normalized()
-	var pivot := m.transform.origin + long_dir * (length * 0.5)
-	var rot := Basis(side, -a)
-	if (rot * -long_dir).y < 0.0:
-		rot = Basis(side, a)
-	m.transform = Transform3D(rot * m.transform.basis, pivot + rot * (m.transform.origin - pivot))
-
-
-## A door's leaf off its top hinge: turned in its own plane about its bottom hinge so its free end
-## drops `drop` (the corner on the ground).
-func _drop_leaf(m: StructureMember, drop: float) -> void:
-	var into: Vector3 = (m.get_meta(&"latch", Vector3.ZERO) as Vector3)
-	if into == Vector3.ZERO:
-		return
-	var reach := absf(m.size.dot(into.abs()))
-	var hinge := m.transform.origin - into * (reach * 0.5) - Vector3.UP * (m.size.y * 0.5)
-	var axis := into.cross(Vector3.UP).normalized()
-	var a := asin(clampf(drop / reach, -1.0, 1.0))
-	var rot := Basis(axis, a)
-	if (rot * into).y > 0.0:
-		rot = Basis(axis, -a)
-	m.transform = Transform3D(rot * m.transform.basis, hinge + rot * (m.transform.origin - hinge))
-
-
-## A member snapped in its middle: two halves, each pivoting down on its outer end (a rotten tread
-## broken through), the old member gone. Returns the halves.
-func _snap_member(m: StructureMember) -> Array[StructureMember]:
-	var ax := m.axis_index()
-	var length: float = m.size[ax]
-	var dir: Vector3 = m.transform.basis[ax].normalized()
-	var half := m.size
-	half[ax] = length * 0.46
-	var out: Array[StructureMember] = []
-	var id := String(m.member_id).trim_prefix(String(structure_id) + "/")
-	var b0 := int(m.get_meta(&"band", band))
-	var kind := m.kind
-	var wood := m.wood
-	var basis := m.transform.basis
-	var c := m.transform.origin
-	members.erase(m.member_id)
-	_order.erase(m)
-	m.free()
-	band = b0
-	for e in 2:
-		var k := -1.0 if e == 0 else 1.0
-		var outer := c + dir * (k * length * 0.5)
-		var drop := 0.06
-		var a := asin(drop / (length * 0.46))
-		var side := dir.cross(Vector3.UP).normalized()
-		var rot := Basis(side, a)
-		if (rot * (-dir * k)).y > 0.0:
-			rot = Basis(side, -a)
-		var hc := outer - dir * (k * length * 0.23)
-		var piece := add_member("%s/%s" % [id, "a" if e == 0 else "b"], kind, wood, half, outer + rot * (hc - outer), rot * basis)
-		out.append(piece)
-	return out
-
-
-## Dust sifting through an upper floor's boards (FloorDust; saloon B's dance floor over the bar,
-## #867): the spec's `dust` {floor, rest, motes} names the floor it falls from.
-func _dust() -> void:
-	var old := get_node_or_null(^"FloorDust")
-	if old:
-		old.free()
-	var d: Dictionary = spec.get("dust", {})
-	if d.is_empty():
-		return
-	for f: Dictionary in spec.floors:
-		if String(f.id) != String(d.get("floor", "")):
-			continue
-		var r: Array = f.rect
-		var fd := FloorDust.new()
-		fd.name = "FloorDust"
-		fd.rect = Rect2(float(r[0]), float(r[1]), float(r[2]) - float(r[0]), float(r[3]) - float(r[1]))
-		fd.top = float(_lv.upper) - float(_fr.floor_board.thick)
-		fd.bottom = floor_top
-		fd.rest = float(d.get("rest", fd.rest))
-		fd.motes = int(d.get("motes", fd.motes))
-		add_child(fd)
 
 
 # --- the room's light (#824) -------------------------------------------------------------------------
@@ -585,7 +370,7 @@ func light_openings() -> Array:
 		var d: Dictionary = wl.dict
 		var o: Vector3 = d.out
 		var side := "front" if o.z < -0.5 else ("back" if o.z > 0.5 else ("left" if o.x < -0.5 else "right"))
-		for op: Array in _openings(wl.spec):
+		for op: Array in doorways._openings(wl.spec):
 			if String(op[1].type) == "void":
 				continue
 			if String(op[1].type) == "recess":
@@ -599,7 +384,7 @@ func light_openings() -> Array:
 					"frame": {"origin": d.origin, "along": d.along, "inward": -o}})
 	if spec.has("corner"):
 		# The corner's double doors and their transom, in the diagonal wall.
-		var c := _corner_frame()
+		var c := doorways._corner_frame()
 		var dw := float(spec.corner.door.width)
 		var dh := float(spec.corner.door.height) + float(spec.corner.door.get("transom", 0.0))
 		out.append({"wall": "front", "rect": Rect2((float(c.length) - dw) * 0.5, floor_top, dw, dh), "kind": "door",
@@ -632,6 +417,10 @@ func _foundation() -> void:
 	for r in runs:
 		var a: Vector2 = r[1]
 		var e: Vector2 = r[2]
+		if absf(a.x - e.x) < 0.001 and _passage_run(String(r[0]), a, e, t, top, cel, floor, bk):
+			continue
+		if absf(a.y - e.y) < 0.001 and _passage_run_x(String(r[0]), a, e, t, top, cel, floor):
+			continue
 		if not bk.is_empty() and absf(a.x - e.x) < 0.001:
 			# The bulkhead's passage (#1174) through a side wall along z: the wall either side, jambs
 			# under a stone lintel (its ends bearing 0.25 m on them), the gap from the cellar's floor up.
@@ -663,7 +452,133 @@ func _foundation() -> void:
 		_stone_run("cellar/wall_x0", Vector2(c0.x - t * 0.5, za), Vector2(c0.x - t * 0.5, zb), t, top, [], floor)
 	if c1.x < w - 0.01:
 		_stone_run("cellar/wall_x1", Vector2(c1.x - t * 0.5, za), Vector2(c1.x - t * 0.5, zb), t, top, [], floor)
+	_wing_foundations()
 	_sills()
+
+
+## A side wall's foundation run (along z) with openings through it (#1220, the hotel's drift door; spec
+## `foundation_passages` [{wall, z [z0, z1], height}]: from the cellar's floor up `height`, under a timber
+## lintel bearing 0.25 m each side, the stone on over it), the bulkhead's passage among them if it's on
+## this wall. Returns false (nothing built) when no passage is on this run, so the old path builds it.
+func _passage_run(name: String, a: Vector2, e: Vector2, t: float, top: float, cel: Array, floor: float, bk: Dictionary) -> bool:
+	var gaps: Array = []
+	var on_run := func(wall_id: String) -> bool:
+		var wl: Array = _wall_line(wall_id)
+		return not wl.is_empty() and absf(float(wl[0][0]) - (a.x if a.x < 0.01 else a.x + t)) < 0.01
+	for ps: Dictionary in spec.get("foundation_passages", []):
+		if ps.has("z") and on_run.call(String(ps.wall)):
+			var lb := floor + float(ps.height)
+			gaps.append({"z0": float(ps.z[0]), "z1": float(ps.z[1]), "lb": lb, "lt": minf(top, lb + 0.25), "kind": "drift"})
+	if gaps.is_empty():
+		return false
+	if not bk.is_empty() and on_run.call(String(bk.wall)):
+		var lt := top - float(bk.get("lintel", 0.2))
+		gaps.append({"z0": float(bk.z[0]), "z1": float(bk.z[1]), "lb": lt, "lt": top, "kind": "bulkhead"})
+	gaps.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return float(p.z0) < float(q.z0))
+	var z := a.y
+	for k in gaps.size():
+		var g: Dictionary = gaps[k]
+		var z0 := float(g.z0)
+		var z1 := float(g.z1)
+		var id := "foundation/%s_%s%d" % [name, g.kind, k]
+		_stone_run("%s_before" % id, Vector2(a.x, z), Vector2(a.x, z0 - 0.25), t, top, cel, floor)
+		_stone_run("%s_jamb_a" % id, Vector2(a.x, z0 - 0.25), Vector2(a.x, z0), t, float(g.lb), cel, floor)
+		add_member("%s_lintel" % id, &"sill", &"stone" if g.kind == "bulkhead" else &"framing", Vector3(t, float(g.lt) - float(g.lb), z1 - z0 + 0.5), Vector3(a.x + t * 0.5, (float(g.lt) + float(g.lb)) * 0.5, (z0 + z1) * 0.5))
+		if float(g.lt) < top - 0.01:
+			_stone_run("%s_over" % id, Vector2(a.x, z0 - 0.25), Vector2(a.x, z1 + 0.25), t, top, [], float(g.lt))
+		_stone_run("%s_jamb_b" % id, Vector2(a.x, z1), Vector2(a.x, z1 + 0.25), t, float(g.lb), cel, floor)
+		z = z1 + 0.25
+	_stone_run("foundation/%s_after" % name, Vector2(a.x, z), e, t, top, cel, floor)
+	return true
+
+
+## A front or back foundation run (along x) with passages through it (#1226, the hotel's cellar stair from the
+## kitchen wing's pit into the wine room; spec `foundation_passages` [{wall, x [x0, x1], height}]): from the
+## cellar's floor up `height` under a timber lintel bearing 0.25 m each side, the stone on over it. Returns
+## false (nothing built) when no passage is on this run.
+func _passage_run_x(name: String, a: Vector2, e: Vector2, t: float, top: float, cel: Array, floor: float) -> bool:
+	var gaps: Array = []
+	for ps: Dictionary in spec.get("foundation_passages", []):
+		if not ps.has("x"):
+			continue
+		var wl: Array = _wall_line(String(ps.wall))
+		if wl.is_empty() or absf(float(wl[0][1]) - float(wl[1][1])) > 0.001:
+			continue
+		if absf(float(wl[0][1]) - (a.y if a.y < 0.01 else a.y + t)) > 0.01:
+			continue
+		var lb := floor + float(ps.height)
+		gaps.append([float(ps.x[0]), float(ps.x[1]), lb, minf(top, lb + 0.25)])
+	if gaps.is_empty():
+		return false
+	gaps.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
+	var x := a.x
+	for k in gaps.size():
+		var g: Array = gaps[k]
+		var x0 := float(g[0])
+		var x1 := float(g[1])
+		var lb := float(g[2])
+		var lt := float(g[3])
+		var id := "foundation/%s_passage%d" % [name, k]
+		_stone_run("%s_before" % id, Vector2(x, a.y), Vector2(x0 - 0.25, a.y), t, top, cel, floor)
+		_stone_run("%s_jamb_a" % id, Vector2(x0 - 0.25, a.y), Vector2(x0, a.y), t, lb, cel, floor)
+		add_member("%s_lintel" % id, &"sill", &"framing", Vector3(x1 - x0 + 0.5, lt - lb, t), Vector3((x0 + x1) * 0.5, (lt + lb) * 0.5, a.y + t * 0.5))
+		if lt < top - 0.01:
+			_stone_run("%s_over" % id, Vector2(x0 - 0.25, a.y), Vector2(x1 + 0.25, a.y), t, top, [], lt)
+		_stone_run("%s_jamb_b" % id, Vector2(x1, a.y), Vector2(x1 + 0.25, a.y), t, lb, cel, floor)
+		x = x1 + 0.25
+	_stone_run("foundation/%s_after" % name, Vector2(x, a.y), e, t, top, cel, floor)
+	return true
+
+
+## A wing behind the main block (#1226, the hotel's kitchen wing; spec `wings` [{id, rect [x0, z0, x1, z1],
+## pits}]: z0 the main block's depth, its front the main's back wall): its own foundation on its three free
+## sides, down to a pit's floor where it walls one. A pit (`pits` [{rect}], one a wing: a stair's well down
+## into the main block's cellar through the passage in its back foundation) is walled in stone on its other
+## sides down to the cellar's floor and flagged, its flags on through the passage. Its sills are `_sills`'.
+func _wing_foundations() -> void:
+	var t := float(_fr.foundation.thick)
+	var top := float(_fr.foundation.top)
+	var floor: float = _lv.cellar
+	for wg: Dictionary in spec.get("wings", []):
+		var r: Array = wg.rect
+		var x0 := float(r[0])
+		var z0 := float(r[1])
+		var x1 := float(r[2])
+		var z1 := float(r[3])
+		var pits: Array = wg.get("pits", [])
+		# (a run's piece whose middle is within a wall's thickness of the pit goes down to its floor)
+		var deep: Array = []
+		var low := float(_fr.foundation.bottom)
+		if not pits.is_empty():
+			var pr: Array = pits[0].rect
+			deep = [float(pr[0]) - t - 0.1, float(pr[1]) - t - 0.1, float(pr[2]) + t + 0.1, float(pr[3]) + t + 0.1]
+			low = floor
+		for rn: Array in [["back", Vector2(x0, z1 - t), Vector2(x1, z1 - t)], ["x0", Vector2(x0, z0), Vector2(x0, z1 - t)],
+				["x1", Vector2(x1 - t, z0), Vector2(x1 - t, z1 - t)]]:
+			if deep.is_empty():
+				_stone_run("foundation/%s_%s" % [wg.id, rn[0]], rn[1], rn[2], t, top, [], low)
+			else:
+				_stone_run("foundation/%s_%s" % [wg.id, rn[0]], rn[1], rn[2], t, top, deep, low)
+		for p: Dictionary in pits:
+			var pr: Array = p.rect
+			var px0 := float(pr[0])
+			var pz0 := float(pr[1])
+			var px1 := float(pr[2])
+			var pz1 := float(pr[3])
+			var id := "foundation/%s_pit" % wg.id
+			if px0 > x0 + t + 0.01:
+				_stone_run(id + "_x0", Vector2(px0 - t, pz0), Vector2(px0 - t, pz1 + t), t, top, [], floor)
+			if px1 < x1 - t - 0.01:
+				_stone_run(id + "_x1", Vector2(px1, pz0), Vector2(px1, pz1 + t), t, top, [], floor)
+			if pz1 < z1 - t - 0.01:
+				_stone_run(id + "_back", Vector2(px0, pz1), Vector2(px1, pz1), t, top, [], floor)
+			# Its flags, on through the passage under the main block's back wall to the cellar's.
+			var fz0 := pz0 - t
+			var n := maxi(1, ceili((pz1 - fz0) / 1.0))
+			for k in n:
+				var a := lerpf(fz0, pz1, float(k) / n)
+				var b := lerpf(fz0, pz1, float(k + 1) / n)
+				add_member("%s_flags/%d" % [id, k], &"sill", &"stone", Vector3(px1 - px0 - 0.004, 0.08, b - a - 0.004), Vector3((px0 + px1) * 0.5, floor + 0.04, (a + b) * 0.5))
 
 
 ## A wall's line in the spec ([[x, z], [x, z]]), or [] if there's none by that id.
@@ -672,6 +587,55 @@ func _wall_line(id: String) -> Array:
 		if w.id == id:
 			return w.line
 	return []
+
+
+## A wide opening in a bearing wall (#1226, the hotel's 18 ft arch from the lobby into the stair hall): spec
+## `arches` [{id, z (the wall's line, along x), from, to (its posts' centres along it), post [along, across],
+## beam [across, depth], beam_x}]: two posts standing on the floor's sole at its ends and a beam on them under the
+## joists the wall carried (the partitions either side stop at the posts). Band 2, as the ground floor's partitions;
+## `level` "upper": on the upper floor's boards under the flat roof's joists, band 4 (the upper partitions').
+func _arches(level: String) -> void:
+	for ar: Dictionary in spec.get("arches", []):
+		if String(ar.get("level", "ground")) != level:
+			continue
+		var foot := _lv[level] as float
+		# (upstairs, under a flat roof's joists: their bottom at the plates, #1226)
+		var top := (_lv.upper_joist_bottom as float) if level == "ground" else wall_height
+		var b0 := 2 if level == "ground" else 4
+		var ps: Array = ar.post
+		var bm: Array = ar.beam
+		var bb := top - float(bm[1])
+		var z := float(ar.z)
+		var a := float(ar.from)
+		var e := float(ar.to)
+		band = b0
+		for k in 2:
+			var s := a if k == 0 else e
+			var m := add_member("arch/%s/post_%d" % [ar.id, k], &"post", &"framing", Vector3(ps[0], bb - foot, ps[1]), Vector3(s, (foot + bb) * 0.5, z))
+			PropKit.dress_member(m, {"shape": "profile", "profile": "chamfered", "along": "y", "up": "z", "args": [float(_fr.post.chamfer)]}, String(ar.get("look", _fr.post.look)))
+		# (`beam_x` [x0, x1]: the beam on past its posts, the wall's ends under it stopped short of it)
+		var bx: Array = ar.get("beam_x", [a - float(ps[0]) * 0.5, e + float(ps[0]) * 0.5])
+		var x0 := float(bx[0])
+		var x1 := float(bx[1])
+		var bmm := add_member("arch/%s/beam" % ar.id, &"beam", &"framing", Vector3(x1 - x0, bm[1], bm[0]), Vector3((x0 + x1) * 0.5, (top + bb) * 0.5, z))
+		PropKit.dress_member(bmm, {"shape": "profile", "profile": "chamfered", "along": "x", "up": "y", "args": [float(_fr.beam.chamfer)]}, String(ar.get("look", _fr.beam.look)))
+
+
+## Ledgers nailed to a wall's face for joists to rest on (#1226, the hotel's kitchen wing: its upper floor's and
+## roof's joists on the main block's back wall's outer face). Spec `ledgers` [{id, wall, side ("out" its outer
+## face; "in" its inner), from, to (along the wall), top, section [thick, depth]}]: band 2, on the studs.
+func _ledgers() -> void:
+	for l: Dictionary in spec.get("ledgers", []):
+		var wall: Dictionary = walls[l.wall].dict
+		var sec: Array = l.get("section", [0.05, 0.15])
+		var top := float(l.top)
+		var d0 := 0.0
+		var d1 := float(sec[0])
+		if String(l.get("side", "out")) == "in":
+			d1 = -STUD_D
+			d0 = d1 - float(sec[0])
+		band = 2
+		_wall_member("ledger/" + String(l.id), &"ledger", &"framing", wall, float(l.from), float(l.to), top - float(sec[1]), top, d0, d1)
 
 
 ## The yard's ground under (x, z), building space (`lot.ground.plane` [a, b, c]: y = a + b x + c z;
@@ -693,49 +657,6 @@ func _bulkhead() -> void:
 	ramps.append([st.ramp, st.stringers])
 
 
-## A plank ramp from a side door's sill down to the yard (#1174, spec `side_ramp`: the undertaker's
-## workroom door 'at grade'): two stringers notched over the wall's sill, footed on a stone in the
-## yard, planks across them with cleats for the feet. Band 2: it rests on the wall and its stone.
-func _side_ramp() -> void:
-	var sr: Dictionary = spec.get("side_ramp", {})
-	if sr.is_empty():
-		return
-	var wall: Dictionary = walls[sr.wall].dict
-	var at := float(sr.at)
-	var w := float(sr.width)
-	var run := float(sr.run)
-	var wood := StringName(sr.get("wood", "framing"))
-	var outv: Vector3 = wall.out
-	var along: Vector3 = wall.along
-	var top_p: Vector3 = (wall.origin as Vector3) + along * at + Vector3.UP * (floor_top - 0.03)
-	var foot_xz: Vector3 = top_p + outv * run
-	var gy := ground_y(foot_xz.x, foot_xz.z)
-	var foot := Vector3(foot_xz.x, gy + 0.03, foot_xz.z)
-	var dir := (top_p - foot).normalized()
-	var acr := along.abs()
-	var normal := acr.cross(dir)
-	if normal.y < 0.0:
-		normal = -normal
-	var basis := Basis(acr, normal, acr.cross(normal)).orthonormalized()
-	var length := top_p.distance_to(foot) + 0.15
-	band = 0
-	var y0 := minf(0.0, gy - 0.2)  # (down to the building's 0: grounded)
-	add_member("side_ramp/foot", &"sill", &"stone", acr * (w + 0.1) + outv.abs() * 0.4 + Vector3.UP * (gy + 0.02 - y0),
-			Vector3(foot.x, (gy + 0.02 + y0) * 0.5, foot.z) + outv * 0.1)
-	band = 2
-	var mid := (top_p + foot) * 0.5 + outv * 0.075
-	for k in 2:
-		var off := (w * 0.5 - 0.1) * (1.0 if k == 0 else -1.0)
-		add_member("side_ramp/stringer_%d" % k, &"rafter", &"framing", Vector3(0.05, 0.2, length), mid + acr * off - normal * 0.12, basis)
-	var n := maxi(2, floori(length / 0.2))
-	for k in n:
-		var c := foot + dir * ((k + 0.5) * length / n - 0.05) + outv * 0.075
-		var pl := add_member("side_ramp/plank_%02d" % k, &"board", wood, Vector3(w, 0.04, length / n - 0.006), c, basis)
-		pl.set_meta(&"use_role", 4.0)
-		if k % 2 == 1:
-			add_member("side_ramp/cleat_%02d" % k, &"trim", wood, Vector3(w - 0.1, 0.025, 0.04), c + normal * 0.032, basis)
-
-
 ## Wood sills on the foundation's top, under the studs.
 func _sills() -> void:
 	var top := float(_fr.foundation.top)
@@ -747,6 +668,14 @@ func _sills() -> void:
 	_pieces("sill/back", Vector3(0, sy, d - float(sill[0]) * 0.5), Vector3.RIGHT, w, Vector2(sill[1], sill[0]), &"sill", &"framing")
 	_pieces("sill/west", Vector3(float(sill[0]) * 0.5, sy, float(sill[0])), Vector3.BACK, d - float(sill[0]) * 2.0, Vector2(sill[1], sill[0]), &"sill", &"framing")
 	_pieces("sill/east", Vector3(w - float(sill[0]) * 0.5, sy, float(sill[0])), Vector3.BACK, d - float(sill[0]) * 2.0, Vector2(sill[1], sill[0]), &"sill", &"framing")
+	# A wing's (#1226): on its three free sides, from the main block's back wall.
+	for wg: Dictionary in spec.get("wings", []):
+		var r: Array = wg.rect
+		var s0 := float(sill[0])
+		_pieces("sill/%s_back" % wg.id, Vector3(float(r[0]), sy, float(r[3]) - s0 * 0.5), Vector3.RIGHT, float(r[2]) - float(r[0]), Vector2(sill[1], sill[0]), &"sill", &"framing")
+		for e in 2:
+			var sx := float(r[0]) + s0 * 0.5 if e == 0 else float(r[2]) - s0 * 0.5
+			_pieces("sill/%s_x%d" % [wg.id, e], Vector3(sx, sy, float(r[1])), Vector3.BACK, float(r[3]) - float(r[1]) - s0, Vector2(sill[1], sill[0]), &"sill", &"framing")
 
 
 ## A stone wall along x or z from a to b (its near edge on the line), `t` thick, in pieces; where it
@@ -942,6 +871,31 @@ func _ground_floor() -> void:
 			x += every
 			k += 1
 		_pieces("girder/%d" % int(z * 100), Vector3(0.2, top + float(g[1]) * 0.5, z), Vector3.RIGHT, width - 0.4, Vector2(g[1], g[0]), &"sill", &"framing")
+	# Girders along x over part of the width (`girders.runs` [{z, x [x0, x1]}], #1226: the hotel's kitchen wing's),
+	# on piers, none inside a wing's pit (its walls carry it).
+	var pit_rects: Array = []
+	for wg: Dictionary in spec.get("wings", []):
+		for p: Dictionary in wg.get("pits", []):
+			var t := float(_fr.foundation.thick)
+			pit_rects.append([float(p.rect[0]) - t - 0.25, float(p.rect[1]) - 0.25, float(p.rect[2]) + t + 0.25, float(p.rect[3]) + t + 0.25])
+	for gr: Dictionary in spec.girders.get("runs", []):
+		var z := float(gr.z)
+		var xa := float(gr.x[0])
+		var xb := float(gr.x[1])
+		var xs: Array[float] = []
+		var x := xa + 0.25
+		while x < xb - 0.3:
+			xs.append(x)
+			x += every
+		xs.append(xb - 0.25)
+		for k in xs.size():
+			var px := xs[k]
+			if pit_rects.any(func(pr: Array) -> bool: return px > float(pr[0]) and px < float(pr[2]) and z > float(pr[1]) and z < float(pr[3])):
+				continue
+			band = 0
+			add_member("pier/r%d_%02d" % [int(z * 100), k], &"sill", &"stone", Vector3(pier, top + 0.3, pier), Vector3(px, (top - 0.3) * 0.5, z))
+			band = 1
+		_pieces("girder/run%d_%d" % [int(z * 100), int(xa * 100)], Vector3(xa, top + float(g[1]) * 0.5, z), Vector3.RIGHT, xb - xa, Vector2(g[1], g[0]), &"sill", &"framing")
 	# A girder under a bearing partition that runs with the joists (`girders.under`: saloon B's stair
 	# hall and store room walls): from the piers to the floor's top, the joists beside it and the
 	# boards butted to it each side, so the wall's studs stand on the girder and not on a board.
@@ -955,8 +909,10 @@ func _ground_floor() -> void:
 		var z := z0 + 0.3
 		var k := 0
 		while z < z1:
-			band = 0
-			add_member("pier/u%d_%02d" % [int(ux * 100), k], &"sill", &"stone", Vector3(pier, top + 0.3, pier), Vector3(ux, (top - 0.3) * 0.5, z))
+			# Over a cellar (the hotel's, #1220) its walls and posts carry it, not piers.
+			if not (ux > float(cel[0]) - 0.3 and ux < float(cel[2]) + 0.3 and z > float(cel[1]) - 0.35 and z < float(cel[3]) + 0.2):
+				band = 0
+				add_member("pier/u%d_%02d" % [int(ux * 100), k], &"sill", &"stone", Vector3(pier, top + 0.3, pier), Vector3(ux, (top - 0.3) * 0.5, z))
 			band = 1
 			z += every
 			k += 1
@@ -968,13 +924,20 @@ func _ground_floor() -> void:
 				var h := float(pe.get("size", 0.1)) * 0.5 + 0.035
 				slots.append({"id": "post_%s_%d" % [sb.id, int(float(pe.z) * 100)], "slot": true,
 						"rect": [float(sb.x) - h + 0.035, float(pe.z) - h, float(sb.x) + h - 0.035, float(pe.z) + h]})
+	# A landing's posts down onto their girder (#1226, the hotel's grand stair) go through the floor in slots.
+	for ld: Dictionary in spec.get("landings", []):
+		var h := float((ld.post as Array)[0]) * 0.5 + 0.025  # (2.5 cm clear: a post touching a board's end stands on it)
+		for px: float in ld.get("posts", []):
+			slots.append({"id": "landing_%s_%d" % [ld.id, int(px * 100)], "slot": true,
+					"rect": [px - h, float(ld.z) - h, px + h, float(ld.z) + h]})
 	for f: Dictionary in spec.floors:
 		if f.level == "ground":
 			var fl := f
 			if not slots.is_empty():
 				fl = f.duplicate()
 				fl.openings = (f.get("openings", []) as Array) + slots
-			_floor(fl, spec.girders.get("x", []) if spec.girders.has("x") else gz)
+			# (`breaks`: a floor's own girder lines, a wing's: #1226)
+			_floor(fl, f.get("breaks", spec.girders.get("x", []) if spec.girders.has("x") else gz))
 
 
 func _upper_floors() -> void:
@@ -982,6 +945,7 @@ func _upper_floors() -> void:
 		if f.level == "upper":
 			# `breaks`: where its joists are cut over a bearing wall under them (along them).
 			_floor(f, f.get("breaks", []))
+	stairwork._landings()
 
 
 ## A floor: joists along its `joists` axis at their spacing across `rect` (cut at `breaks` along
@@ -996,13 +960,15 @@ func _floor(f: Dictionary, breaks: Array) -> void:
 	var jf: Dictionary = _fr[f.get("joist", "joist")]
 	var js: Array = jf.section
 	var spacing := float(jf.spacing)
-	var top := _lv[f.level] as float
+	var top := float(f.top) if f.has("top") else (_lv[f.level] as float)
 	var bt := float(_fr.floor_board.thick)
 	var jt := top - bt
 	var jb := jt - float(js[1])
 	var along_z: bool = f.joists == "z"
 	var openings: Array = f.get("openings", [])
 	var id: String = "floor/" + f.id
+	# A flat roof's boards (#1220) take no crowd: `board`, not `floor_board`.
+	var board_kind := StringName((_fr.get("flat_roof", {}) as Dictionary).get("board_kind", "floor_board")) if f.level == "roof" else &"floor_board"
 	var a0 := x0 if along_z else z0  # across the joists
 	var a1 := x1 if along_z else z1
 	var l0 := z0 if along_z else x0  # along them
@@ -1052,6 +1018,43 @@ func _floor(f: Dictionary, breaks: Array) -> void:
 				# A joist cut short at an opening rests on its header (a tail: hung on it).
 				add_member("%s/joist/%03d" % [id, n], &"rafter" if cut else &"joist", &"framing", size, c)
 				n += 1
+	# Solid blocking between the joists along a bearing wall's line over their support (#1220, the hotel's
+	# 28 ft wall: its studs stand on boards over blocks, not on a board spanning between two joists).
+	# `blocking` [[l0, l1], ...]: the stretch along the joists each block takes. {"z": [l0, l1], "sole": true}:
+	# a sole the wall stands on instead (StructuralAnalysis bends a board under a bearing wall's studs,
+	# however it's carried): full depth to the floor's top, continuous across the joists, the boards
+	# stopped either side of it.
+	var soles: Array = []
+	for be: Variant in f.get("blocking", []):
+		if be is Dictionary and (be as Dictionary).get("sole", false):
+			var sz: Array = be.z
+			soles.append(sz)
+			var n_s := maxi(1, ceili((a1 - a0) / 2.4))
+			for k in n_s:
+				# (its ends 3 cm clear of the walls' studs: they'd stand on it)
+				var sa := lerpf(a0 + 0.03, a1 - 0.03, float(k) / n_s) + 0.002
+				var sb := lerpf(a0 + 0.03, a1 - 0.03, float(k + 1) / n_s) - 0.002
+				var size := Vector3(sb - sa, top - jb, float(sz[1]) - float(sz[0]))
+				var c := Vector3((sa + sb) * 0.5, (top + jb) * 0.5, (float(sz[0]) + float(sz[1])) * 0.5)
+				if not along_z:
+					size = Vector3(size.z, size.y, size.x)
+					c = Vector3(c.z, c.y, c.x)
+				add_member("%s/sole/%d_%d" % [id, int(float(sz[0]) * 100), k], &"joist", &"framing", size, c)
+	for be: Variant in f.get("blocking", []):
+		if be is Dictionary:
+			continue
+		var bl: Array = be
+		for li in lines.size() - 1:
+			var qa := lines[li] + float(js[0]) * 0.5 + 0.003
+			var qb := lines[li + 1] - float(js[0]) * 0.5 - 0.003
+			if qb - qa < 0.05:
+				continue
+			var size := Vector3(qb - qa, js[1], float(bl[1]) - float(bl[0]))
+			var c := Vector3((qa + qb) * 0.5, (jt + jb) * 0.5, (float(bl[0]) + float(bl[1])) * 0.5)
+			if not along_z:
+				size = Vector3(size.z, size.y, size.x)
+				c = Vector3(c.z, c.y, c.x)
+			add_member("%s/block/%d_%03d" % [id, int(float(bl[0]) * 100), li], &"joist", &"framing", size, c)
 	# Headers across each opening's ends, on the trimmers either side.
 	for o: Dictionary in openings:
 		if o.get("slot", false):
@@ -1082,6 +1085,28 @@ func _floor(f: Dictionary, breaks: Array) -> void:
 			var ll := ol / leaves - 0.02
 			var c := Vector3(float(orr[2]) + ow * 0.5 + 0.01, top + 0.02, float(orr[1]) + (ll + 0.02) * (k + 0.5))
 			add_member("%s/%s/leaf_%d" % [id, o.id, k], &"door", &"floor", Vector3(ow - 0.02, 0.04, ll), c)
+		# A skylight over it (#1226, the hotel's over the grand stair: `skylight` its curb's height): a plank curb
+		# on the headers and trimmers round it, a frame of bars and the glass laid on it.
+		var sk := float(o.get("skylight", 0.0))
+		if sk > 0.0:
+			var cx0 := float(orr[0])
+			var cz0 := float(orr[1])
+			var cx1 := float(orr[2])
+			var cz1 := float(orr[3])
+			var ct := 0.05
+			var cy := jb + (top + sk - jb) * 0.5
+			var ch := top + sk - jb
+			add_member("%s/%s/curb_0" % [id, o.id], &"trim", &"framing", Vector3(cx1 - cx0 + ct * 2.0, ch, ct), Vector3((cx0 + cx1) * 0.5, cy, cz0 - ct * 0.5))
+			add_member("%s/%s/curb_1" % [id, o.id], &"trim", &"framing", Vector3(cx1 - cx0 + ct * 2.0, ch, ct), Vector3((cx0 + cx1) * 0.5, cy, cz1 + ct * 0.5))
+			add_member("%s/%s/curb_2" % [id, o.id], &"trim", &"framing", Vector3(ct, ch, cz1 - cz0), Vector3(cx0 - ct * 0.5, cy, (cz0 + cz1) * 0.5))
+			add_member("%s/%s/curb_3" % [id, o.id], &"trim", &"framing", Vector3(ct, ch, cz1 - cz0), Vector3(cx1 + ct * 0.5, cy, (cz0 + cz1) * 0.5))
+			var gy := top + sk + 0.01
+			var nb := maxi(1, roundi((cx1 - cx0) / 0.6))
+			for k in range(1, nb):
+				var bx := lerpf(cx0, cx1, float(k) / nb)
+				add_member("%s/%s/bar_%d" % [id, o.id, k], &"trim", &"dark_trim", Vector3(0.04, 0.03, cz1 - cz0 + ct * 2.0), Vector3(bx, top + sk + 0.015, (cz0 + cz1) * 0.5))
+			var gl := add_member("%s/%s/glass" % [id, o.id], &"glass", &"glass", Vector3(cx1 - cx0 + ct, 0.008, cz1 - cz0 + ct), Vector3((cx0 + cx1) * 0.5, gy + 0.025, (cz0 + cz1) * 0.5))
+			gl.get_child(0).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# The boards, across the joists, in stock lengths, round the openings.
 	var bw := float(_fr.floor_board.width)
 	var rough: Array = f.get("rough", [])
@@ -1089,6 +1114,13 @@ func _floor(f: Dictionary, breaks: Array) -> void:
 	var row := 0
 	while b < l1 - 0.02:
 		var b1 := minf(b + bw, l1)
+		var on_sole := false
+		for sz: Array in soles:
+			on_sole = on_sole or (b > float(sz[0]) - 0.005 and b1 < float(sz[1]) + 0.005)
+		if on_sole:
+			b = b1
+			row += 1
+			continue
 		var spans: Array = [[a0, a1]]
 		for o: Dictionary in openings:
 			var orr: Array = o.rect
@@ -1107,7 +1139,8 @@ func _floor(f: Dictionary, breaks: Array) -> void:
 		var piece := 0
 		for sp: Array in spans:
 			var length := float(sp[1]) - float(sp[0])
-			var cuts := maxi(1, ceili(length / 4.9))
+			# (`board_length`: the stock the floor's laid in, 4.9 m unless the spec says shorter, #1226)
+			var cuts := maxi(1, ceili(length / float(f.get("board_length", 4.9))))
 			# Each joint on a joist (half the joist's width each side), staggered row to row.
 			var joints: Array[float] = [float(sp[0])]
 			for k in range(1, cuts):
@@ -1128,7 +1161,7 @@ func _floor(f: Dictionary, breaks: Array) -> void:
 				if not along_z:
 					size = Vector3(size.z, size.y, size.x)
 					c = Vector3(c.z, c.y, c.x)
-				var m := add_member("%s/board/%03d_%d" % [id, row, piece], &"floor_board", &"floor", size, c)
+				var m := add_member("%s/board/%03d_%d" % [id, row, piece], board_kind, &"floor", size, c)
 				piece += 1
 				var is_rough := false
 				for rr: Array in rough:
@@ -1165,21 +1198,6 @@ static func _axis(n: String) -> Vector3:
 	return -v if n.begins_with("-") else v
 
 
-## A wall's openings as Rect2s (x along it, y up), and their specs alongside.
-func _openings(w: Dictionary, level := "") -> Array:
-	var out := []
-	for o: Dictionary in w.get("openings", []):
-		var lvl: String = o.get("level", w.get("level", "ground"))
-		if level != "" and lvl != level:
-			continue
-		# (a cellar's openings from its flags' top, #1174)
-		var y0 := (_lv[lvl] as float) + (0.08 if lvl == "cellar" else 0.0) + float(o.get("sill", 0.0))
-		# A pointed window's opening runs on up to its apex (SashWindow.pointed_head; `height` is to the springing).
-		var h := float(o.height) + (float(o.get("rise", 0.0)) if o.get("pointed", false) and o.type in ["window", "door"] else 0.0)
-		out.append([Rect2(float(o.at) - float(o.width) * 0.5, y0, float(o.width), h), o, lvl])
-	return out
-
-
 func _outer_walls() -> void:
 	var sill_top := float(_fr.foundation.top) + float(_fr.sill.section[1])
 	var tanp := tan(deg_to_rad(roof_pitch_degrees))
@@ -1188,7 +1206,7 @@ func _outer_walls() -> void:
 			continue
 		var wall := _outer_dict(w)
 		walls[w.id] = {"dict": wall, "spec": w}
-		var ops := _openings(w)
+		var ops := doorways._openings(w)
 		var rects: Array[Rect2] = []
 		for o in ops:
 			rects.append(o[0])
@@ -1250,6 +1268,9 @@ func _outer_walls() -> void:
 		var rs: Array = _fr.ribbon.section
 		if w.get("ribbon", true):
 			_wall_run(wall, "%s/ribbon" % w.id, &"ledger", x0, x1, rb - float(rs[1]), rb, -STUD_D - float(rs[0]), -STUD_D, rects, x0 + sw * 0.5)
+		if top_kind == "height" and _fr.has("flat_roof"):
+			# The flat roof's joists on a ribbon let into the false front's studs (#1220, the hotel).
+			_wall_run(wall, "%s/roof_ribbon" % w.id, &"ledger", x0, x1, wall_height - float(rs[1]), wall_height, -STUD_D - float(rs[0]), -STUD_D, rects, x0 + sw * 0.5)
 		# Outside: siding, cut round the openings and where a balcony's ledger is nailed to the studs.
 		var cut := rects.duplicate()
 		for b: Dictionary in spec.get("balconies", []):
@@ -1258,12 +1279,19 @@ func _outer_walls() -> void:
 					# (the balcony's own joists: 2x10s under a floor of deeper ones, saloon B's)
 					var bj := float(_fr.joist.section[1])
 					cut.append(Rect2(float(l.from), (_lv.upper as float) - float(_fr.floor_board.thick) - bj, float(l.to) - float(l.from), bj))
+		# A wing's span of the wall it's built against (#1226): inside the wing, no siding.
+		for wg: Dictionary in spec.get("wings", []):
+			if String(wg.get("against", "back")) == w.id:
+				cut.append(Rect2(float(wg.rect[0]) - 0.01, -5.0, float(wg.rect[2]) - float(wg.rect[0]) + 0.02, 30.0))
 		# Where the porch roof's ledger and a lean-to's are nailed to the studs.
 		if w.id == "front" and spec.has("porch"):
 			cut.append(Rect2(-1.0, float(spec.porch.height) + 0.21, width + 2.0, 0.17))
 		for o: Dictionary in spec.get("outbuildings", []):
 			if o.kind == "lean_to" and o.get("wall", "") == w.id:
-				cut.append(Rect2(float(o.rect[0]) - 0.01, float(o.high) - 0.16, float(o.rect[2]) - float(o.rect[0]) + 0.02, 0.17))
+				# (along the wall: a lean-to on a side wall's rect runs along z, #1250)
+				var ax := 0 if absf((wall.along as Vector3).x) > 0.5 else 1
+				var a0 := float(o.rect[ax]) - float(w.line[0][ax])
+				cut.append(Rect2(a0 - 0.01, float(o.high) - 0.16, float(o.rect[ax + 2]) - float(o.rect[ax]) + 0.02, 0.17))
 		var wood := StringName(w.outside.wood)
 		if w.outside.siding == "lap" and w.outside.has("exposure"):
 			_lap_courses(wall, board_top, cut, wood, float(w.outside.exposure))
@@ -1272,6 +1300,8 @@ func _outer_walls() -> void:
 			_lap_siding(wall, float(w.top) if w.top is float else wall_height, cut, wood)
 		else:
 			_vertical_siding(wall, board_top, cut, -BOARD_T, length + BOARD_T if absf((wall.along as Vector3).x) > 0.5 else length, wood)
+			if w.outside.get("battens", false):
+				_battens(wall, wood)
 		for o in ops:
 			var spec_o: Dictionary = o[1]
 			var window: bool = spec_o.type == "window"
@@ -1327,6 +1357,26 @@ func _outer_walls() -> void:
 			_finish(face, fid, float(fin.from), float(fin.to), y0, y1, String(fin.finish), _rects_on(ops, lvl), 1)
 		if top_kind == "gable" and bool(spec.get("inside_finish", {}).get("gables", false)):
 			_gable_lining(w, wall, tanp)
+		# The wing's rooms' finish on this wall's outer face where a wing is built against it (#1226): `finish`
+		# [{level, from, to, finish}], as `inside`.
+		for wg: Dictionary in spec.get("wings", []):
+			if String(wg.get("against", "back")) != w.id:
+				continue
+			for fin: Dictionary in wg.get("finish", []):
+				var lvl: String = fin.level
+				var y0 := _lv[lvl] as float
+				var y1 := (_lv.upper_joist_bottom as float) if lvl == "ground" else (wall_height - PLATE_H)
+				y1 = minf(y1, float(fin.get("to_y", y1)))
+				_finish(_face(wall, 0.0, 1.0), "%s/%s_%s" % [w.id, wg.id, lvl], float(fin.from), float(fin.to), y0, y1, String(fin.finish), _rects_on(ops, lvl), 1)
+		# A ground floor door through the wall a wing's built against (#1226): a threshold over the wall's
+		# depth from the sill to the floor's top, flush with the wing's floor on the far side.
+		var wing_wall := false
+		for wg: Dictionary in spec.get("wings", []):
+			wing_wall = wing_wall or String(wg.get("against", "back")) == w.id
+		for o in ops if wing_wall else []:
+			var r: Rect2 = o[0]
+			if String((o[1] as Dictionary).type) == "door" and String(o[2]) == "ground":
+				_wall_member("%s/threshold_%d" % [w.id, int(r.position.x * 100)], &"header", &"framing", wall, r.position.x, r.end.x, sill_top, floor_top, -STUD_D, 0.03)
 		# Doors in it.
 		for o in ops:
 			var so: Dictionary = o[1]
@@ -1344,7 +1394,15 @@ func _outer_walls() -> void:
 					var bar := Rect2(lr.position.x, lr.end.y, lr.size.x, 0.05)
 					_wall_member("%s/transom_bar_%d" % [w.id, int(lr.position.x * 100)], &"trim", StringName(spec.materials.get("trim_outside", "dark_trim")), wall, bar.position.x, bar.end.x, bar.position.y, bar.end.y, -STUD_D, BOARD_T)
 					_glass(wall, Rect2(lr.position.x, lr.end.y + 0.05, lr.size.x, tr - 0.05))
-				_leaves(wall, lr, so, -STUD_D)
+				doorways._leaves(wall, lr, so, -STUD_D)
+				if so.has("bar"):
+					doorways._bar_brackets(wall, w.id, lr, so)
+				elif so.has("latch") and String(o[2]) == "ground":
+					_latched[w.id] = [wall, lr, so]
+				if so.has("breaks") and String(o[2]) == "ground" and floor_top > sill_top + 0.02:
+					# A threshold across the wall's depth from the sill to the floor's top (#1250): a door
+					# kicked in falls on it, not into the gap under it.
+					_wall_member("%s/threshold_%d" % [w.id, int(lr.position.x * 100)], &"header", &"framing", wall, lr.position.x, lr.end.x, sill_top, floor_top, -STUD_D, 0.0)
 				band = clad
 			elif so.type == "batwings":
 				door_rect = o[0]
@@ -1424,7 +1482,7 @@ func _log_wall(w: Dictionary, wall: Dictionary, ops: Array, rects: Array[Rect2],
 			else:
 				_glass(wall, o[0])
 		elif so.type == "door":
-			_leaf(wall, o[0], String(so.get("leaf", "inward")) == "outward", -t)
+			doorways._leaf(wall, o[0], String(so.get("leaf", "inward")) == "outward", -t)
 
 
 ## A wall's run of one member kind along it (plates, ribbons) in stock lengths, each joint over a
@@ -1798,39 +1856,6 @@ func _judged_board_w(id: String) -> float:
 	return 0.0
 
 
-## A door's leaf standing open at right angles to its wall, into the room (or out of it).
-## A door's leaf, or its pair (`leaves: 2`, #1174: the undertaker's street doors and side door, each
-## hung on its own jamb); `thick` a heavier leaf (the ice room's, two layers of planks).
-func _leaves(wall: Dictionary, o: Rect2, so: Dictionary, d: float) -> void:
-	var outward := String(so.get("leaf", "inward")) == "outward"
-	var thick := float(so.get("thick", 0.04))
-	if int(so.get("leaves", 1)) == 2:
-		var half := o.size.x * 0.5
-		_leaf(wall, Rect2(o.position, Vector2(half, o.size.y)), outward, d, false, thick)
-		_leaf(wall, Rect2(o.position + Vector2(half, 0.0), Vector2(half, o.size.y)), outward, d, true, thick)
-	else:
-		_leaf(wall, o, outward, d, String(so.get("hinge", "start")) == "end", thick)
-
-
-func _leaf(wall: Dictionary, o: Rect2, outward: bool, d: float, at_end := false, thick := 0.04) -> void:
-	var lw := o.size.x - 0.05
-	var lh := o.size.y - 0.05
-	var into := (wall.out as Vector3) * (1.0 if outward else -1.0)
-	var along: Vector3 = wall.along
-	# Hung on the opening's start jamb, or its end's (`hinge: "end"`, #902: the wing's leaf clear of its steps).
-	var k := -1.0 if at_end else 1.0
-	var hinge: Vector3 = wall.origin + along * ((o.end.x - 0.03) if at_end else (o.position.x + 0.03)) + (wall.out as Vector3) * (0.0 if outward else d)
-	var c := hinge + into * (lw * 0.5 + 0.03) + along * (0.025 * k)
-	c.y = o.position.y + 0.01 + lh * 0.5
-	c += along * (thick - 0.04) * 0.5 * k
-	var size := into.abs() * lw + Vector3.UP * lh + along.abs() * thick
-	var leaf := add_member("%s/door_%d" % [wall.name, int(o.position.x * 100)], &"door", &"painted_rust", size, c)
-	# Its use (#901): hands at the latch, the edge away from the hinge.
-	if leaf:
-		leaf.set_meta(&"use_role", 3.0)
-		leaf.set_meta(&"latch", into)
-
-
 func _partitions(level: String, b: int) -> void:
 	band = b
 	for w: Dictionary in spec.walls:
@@ -1846,16 +1871,24 @@ func _partitions(level: String, b: int) -> void:
 		# A ground-floor partition carries the joists over it; one upstairs stops short of the
 		# trusses' ties (they span wall to wall: a tie on a partition would load the floor under it).
 		var top := (_lv.upper_joist_bottom as float) - PLATE_H if level == "ground" else wall_height - PLATE_H - 0.02
+		if level == "upper" and _fr.has("flat_roof") and w.get("bearing", false):
+			top = wall_height - PLATE_H  # (a flat roof's joists rest on it, #1220)
+		# `gap`: a partition that carries nothing over it stops short (the hotel's office front, across the
+		# joists between two girders: under the upper floor it would load the boards it stands on, #1220).
+		top -= float(w.get("gap", 0.0))
 		if level == "cellar":
 			# A cellar's (#1174): from its flags to the girders' underside (it carries them where it crosses them).
 			foot += 0.08
 			top = float(_fr.foundation.top) - PLATE_H
-		var ops := _openings(w, level)
+		var ops := doorways._openings(w, level)
 		var rects: Array[Rect2] = []
 		for o in ops:
 			rects.append(o[0])
+			if (o[1] as Dictionary).has("header"):
+				_header_h[o[0]] = float(o[1].header)  # (a wide arch's deeper header, #1226)
 		var top_at := func(_x: float) -> float: return top
-		_studs(wall, foot, top_at, rects, -STUD_D * 0.5, STUD_D * 0.5)
+		# (`stud`: a heavier stud for a partition that carries two floors, the hotel's 28 ft wall, #1220)
+		_studs(wall, foot, top_at, rects, -STUD_D * 0.5, STUD_D * 0.5, float(w.get("stud", STUD_W)))
 		_wall_run(wall, "%s/plate" % w.id, &"plate", 0.0, wall.length, top, top + PLATE_H, -STUD_D * 0.5, STUD_D * 0.5, rects, STUD_W * 0.5)
 		for fin: Dictionary in w.inside:
 			var plus: bool = fin.side == "+"
@@ -1865,104 +1898,7 @@ func _partitions(level: String, b: int) -> void:
 			# Into the room it serves: a partition's leaf swings to its -out side unless its spec
 			# says "outward" (the back rooms' doors open into the rooms, not across the gallery).
 			if String((o[1] as Dictionary).type) == "door":  # (an arch and a hatch have no leaf)
-				_leaves(wall, o[0], o[1], -STUD_D * 0.5)
-
-
-# --- stairs, balconies, rails ---------------------------------------------------------------------
-
-func _stair(st: Dictionary, lower: float, upper: float) -> void:
-	var up := _axis(String(st.get("dir", "+z")))
-	var across := Vector3(absf(up.z), 0, absf(up.x))
-	var head := Vector3(st.head[0], upper, st.head[1])
-	var risers := int(st.risers)
-	var rise := (upper - lower) / risers
-	var posts: Array = []
-	var run := float(st.going) * (risers - 1)
-	for p: Array in st.get("posts", []):
-		# Posts given in plan: [along from the foot, across from the head's corner].
-		var foot := head - up * run
-		var q := Vector3(p[0], 0, p[1]) - Vector3(foot.x, 0, foot.z)
-		posts.append([q.dot(up), q.dot(across)])
-	var made := Stair.build(self, "stair/" + String(st.id), head, up, across, float(st.width), risers, rise, float(st.going),
-			{"rail": 0 if String(st.get("rail", "+x")) == "none" else (1 if _axis(String(st.get("rail", "+x"))).dot(across) > 0.0 else -1), "posts": posts, "wood": StringName(st.get("wood", "framing")), "look": st.get("look", ""),
-			"stringer_look": st.get("stringer_look", st.get("look", "")), "ground_block": st.get("ground_block", false)})
-	ramps.append([made.ramp, made.stringers])
-
-
-func _stairs_inside() -> void:
-	for st: Dictionary in spec.stairs:
-		if st.from is String and st.from == "ground":
-			_stair(st, _lv.ground, _lv[st.to])
-	if not spec.has("cellar"):
-		return
-	var c: Dictionary = spec.cellar.stair
-	_stair({"id": "cellar", "head": c.head, "dir": c.dir, "width": c.width, "risers": c.risers, "going": c.going},
-			_lv.cellar + 0.08, _lv.ground)
-
-
-func _outside_stair() -> void:
-	for st: Dictionary in spec.stairs:
-		if not (st.from is String):
-			_stair(st, float(st.from), float(st.to) if not (st.to is String) else (_lv[st.to] as float))
-
-
-func _balconies() -> void:
-	var js: Array = _fr.joist.section
-	var top := _lv.upper as float
-	var jt := top - float(_fr.floor_board.thick)
-	var jb := jt - float(js[1])
-	for b: Dictionary in spec.get("balconies", []):
-		var wood := StringName(b.wood)
-		var ps: Array = b.post
-		var bs: Array = b.beam
-		band = 0
-		for k in (b.posts as Array).size():
-			var p: Array = b.posts[k]
-			add_member("%s/post/%d" % [b.id, k], &"post", wood, Vector3(ps[0], jb - float(bs[1]), ps[1]), Vector3(p[0], (jb - float(bs[1])) * 0.5, p[1]))
-		for k in (b.beams as Array).size():
-			var be: Array = b.beams[k]
-			var a := Vector3(be[0][0], 0, be[0][1])
-			var e := Vector3(be[1][0], 0, be[1][1])
-			var dir := (e - a).normalized()
-			var size := dir.abs() * a.distance_to(e) + Vector3.UP * float(bs[1]) + Vector3(dir.z, 0, dir.x).abs() * float(bs[0])
-			add_member("%s/beam/%d" % [b.id, k], &"beam", wood, size, (a + e) * 0.5 + Vector3.UP * (jb - float(bs[1]) * 0.5))
-		band = 2 if _fr.get("stacked", false) else 1
-		for l: Dictionary in b.ledgers:
-			var wall: Dictionary = walls[l.wall].dict
-			_wall_member("%s/ledger_%s" % [b.id, l.wall], &"ledger", wood, wall, float(l.from), float(l.to), jb, jt, 0.0, 0.05)
-		band = 3
-		for k in (b.decks as Array).size():
-			var dk: Dictionary = b.decks[k]
-			_floor({"id": "%s_%d" % [b.id, k], "level": "upper", "rect": dk.rect, "joists": dk.joists}, [])
-		for k in (b.rails as Array).size():
-			var r: Array = b.rails[k]
-			Railing.build(self, "%s/rail/%d" % [b.id, k], Vector3(r[0][0], top, r[0][1]), Vector3(r[1][0], top, r[1][1]),
-					{"height": 1.0, "spacing": 0.15, "wood": wood})
-	band = 3
-
-
-func _gallery_rails() -> void:
-	if not spec.has("galleries"):
-		return
-	var g: Dictionary = spec.galleries
-	var top := _lv.upper as float
-	var look := String(g.look)
-	for k in (g.rails as Array).size():
-		var r: Array = g.rails[k]
-		var a := Vector3(r[0][0], top, r[0][1])
-		var e := Vector3(r[1][0], top, r[1][1])
-		var rh := float(g.get("height", 1.0))
-		var made := Railing.build(self, "gallery/rail/%d" % k, a, e, {"height": rh, "spacing": 0.12, "baluster": 0.045,
-				"rail": Vector2(0.075, 0.06), "wood": &"oak"})
-		for m in made:
-			if m.kind == &"trim":
-				PropKit.dress_member(m, {"shape": "profile", "profile": "handrail", "along": "x", "up": "y"}, look)
-			else:
-				PropKit.dress_member(m, {}, look)
-		# Square newels with caps at its ends.
-		for p in [a, e]:
-			var nw := add_member("gallery/newel/%d_%d" % [k, int(p.x * 10 + p.z)], &"furniture_frame", &"oak", Vector3(0.125, rh + 0.15, 0.125), p + Vector3.UP * (rh + 0.15) * 0.5)
-			PropKit.dress_member(nw, {"shape": "profile", "profile": "chamfered", "along": "y", "up": "z", "args": [0.015]}, look)
+				doorways._leaves(wall, o[0], o[1], -STUD_D * 0.5)
 
 
 # --- the false front and the roof -----------------------------------------------------------------
@@ -2043,6 +1979,8 @@ func _side_cornice(id: String, cn: Dictionary) -> void:
 
 ## The height of the common rafters' underside over the wall's outer face.
 func _roof_under() -> float:
+	if _fr.has("flat_roof"):
+		return float(_lv.roof) + 0.05  # (the siding past the flat roof's boards: the eave's cornice covers it)
 	if _fr.has("rafters"):
 		return wall_height
 	var t: Dictionary = _fr.truss
@@ -2168,80 +2106,13 @@ func _porch() -> void:
 	_build_porch()
 
 
-func _chandelier() -> void:
-	var c: Dictionary = spec.lamps.chandelier
-	var at := Vector3(c.at[0], c.y, c.at[1])
-	var r := float(c.radius)
-	var tie_bottom := wall_height
-	band = 6
-	# Three iron rods from the truss's tie down to the wheel, its rim in eight felloes, four spokes and a hub.
-	for k in 3:
-		var p := at + Vector3((k - 1) * r * 0.8, 0, 0)
-		add_member("chandelier/rod_%d" % k, &"rafter", &"iron", Vector3(0.012, tie_bottom - at.y, 0.012), Vector3(p.x, (tie_bottom + at.y) * 0.5, float(c.truss)))
-	var n := 8
-	for k in n:
-		var a0 := TAU * k / n
-		var a1 := TAU * (k + 1) / n
-		var p0 := at + Vector3(cos(a0), 0, sin(a0)) * r
-		var p1 := at + Vector3(cos(a1), 0, sin(a1)) * r
-		var dir := (p1 - p0).normalized()
-		var m := add_member("chandelier/felloe_%d" % k, &"trim", &"oak", Vector3(p0.distance_to(p1) + 0.02, 0.07, 0.06), (p0 + p1) * 0.5,
-				Basis(dir, Vector3.UP, dir.cross(Vector3.UP)))
-		PropKit.dress_member(m, {}, String(_fr.post.look))
-	for k in 2:
-		var a := PI * 0.5 * k
-		var m := add_member("chandelier/spoke_%d" % k, &"board", &"oak", Vector3(r * 2.0 - 0.08, 0.04, 0.04), at, Basis(Vector3.UP, a))
-		PropKit.dress_member(m, {}, String(_fr.post.look))
-	var hub := add_member("chandelier/hub", &"board", &"oak", Vector3(0.16, 0.12, 0.16), at)
-	PropKit.dress_member(hub, {}, String(_fr.post.look))
-
-
-# --- furniture, lamps, kit, use points ------------------------------------------------------------
-
-func _furniture_members() -> void:
-	for f: Dictionary in spec.furniture:
-		if not f.has("members"):
-			continue
-		var r: Array = f.get("rect", [])
-		var keep := floor_top
-		band = 0 if f.level == "cellar" else 2
-		floor_top = (_lv.cellar + 0.08) if f.level == "cellar" else (_lv[f.level] as float)
-		# A rect in the building's axes; or `at` (x, z) and `size` (in its own axes, turned `facing`).
-		var cx := (float(r[0]) + float(r[2])) * 0.5 if f.has("rect") else float(f.at[0])
-		var cz := (float(r[1]) + float(r[3])) * 0.5 if f.has("rect") else float(f.at[1])
-		var sx := float(r[2]) - float(r[0]) if f.has("rect") else float(f.size[0])
-		var sz := float(r[3]) - float(r[1]) if f.has("rect") else float(f.size[2])
-		match String(f.members):
-			"table":
-				_table(String(f.id), r[0], r[2], r[1], r[3], float(f.height))
-			"shelves":
-				_shelves(String(f.id), r[0], r[2], r[1], r[3], int(f.boards))
-			"bed":
-				# The kit's table as a bed's frame (legs and a board bottom), a head board at its +x
-				# or -x end (`head`), the tick on it a soft sack (grain sacks' canvas).
-				var head := 1.0 if String(f.get("head", "+x")) == "+x" else -1.0
-				var h := float(f.get("height", 0.45))
-				_fixture(&"table", String(f.id), Vector2(cx, cz), Vector3(sx, h, sz), 0.0, {"top": {"wood": "framing", "look": "wood:" + String(inside_look(&"framing"))}},
-						[{"id": "headboard", "kind": "furniture_frame", "wood": "framing", "size": [0.05, 0.6, sz], "at": [head * (sx * 0.5 - 0.025), h + 0.3, 0.0]},
-						{"id": "tick", "kind": "furniture_top", "wood": "framing", "look": "prop:burlap", "size": [sx - 0.1, 0.12, sz - 0.08], "at": [0.0, h + 0.06, 0.0]}])
-			"dresser":
-				# The kit's counter turned to the room as a dresser: a front, two ends and a top.
-				_fixture(&"counter", String(f.id), Vector2(cx, cz), Vector3(sx, float(f.get("size", [0, 0.95])[1]), sz), float(f.get("facing", 0.0)), {})
-			"stove":
-				# A cast-iron cook stove (iron: a ball or a charge doesn't break it): the kit's counter in
-				# iron, its pipe up through the roof.
-				var h := float(f.get("size", [0, 0.8])[1])
-				var pipe_h := float(f.get("pipe", 2.0))
-				_fixture(&"counter", String(f.id), Vector2(cx, cz), Vector3(sx, h, sz), float(f.get("facing", 0.0)),
-						{"front": {"wood": "iron", "look": "prop:iron"}, "end_l": {"wood": "iron", "look": "prop:iron"},
-						"end_r": {"wood": "iron", "look": "prop:iron"}, "top": {"wood": "iron", "look": "prop:iron"}},
-						[{"id": "pipe", "kind": "trim", "wood": "iron", "look": "prop:iron", "size": [0.15, pipe_h, 0.15], "at": [0.0, h + pipe_h * 0.5, sz * 0.25]}])
-		floor_top = keep
-	band = 2
-
+# --- outbuildings, sheds and lean-tos ------------------------------------------------------------
 
 func _outbuildings() -> void:
 	for o: Dictionary in spec.get("outbuildings", []):
+		if o.kind == "lean_to" and o.get("open", false):
+			_open_lean_to(o)
+			continue
 		if o.kind == "lean_to":
 			_lean_to(o)
 			continue
@@ -2520,208 +2391,6 @@ func _lean_to(o: Dictionary) -> void:
 		row += 1
 
 
-func _lamp(at: Vector3, sconce := false) -> OilLamp:
-	var lamp := OilLamp.new()
-	lamp.name = "Lamp%02d" % lamps.size()
-	lamp.casts_shadows = false
-	lamp.lit_from_hour = 17
-	lamp.lit_until_hour = 4
-	if sconce:
-		lamp.energy = SaloonDressing.SCONCE_ENERGY
-		lamp.attenuation = SaloonDressing.SCONCE_FALLOFF
-		lamp.light_range = SaloonDressing.SCONCE_REACH
-	else:
-		lamp.energy = 1.1
-		lamp.light_range = 6.0
-	lamp.position = at
-	_furnish.add_child(lamp)
-	lamps.append(lamp)
-	return lamp
-
-
-func _lamps() -> void:
-	var L: Dictionary = spec.lamps
-	# Sconces: a bracket shelf nailed to the wall's boards, the lamp standing on it.
-	for sc: Dictionary in L.get("sconces", []):
-		var wl: Dictionary = walls[sc.wall]
-		var wall: Dictionary = wl.dict
-		var partition: bool = wl.spec.get("partition", false)
-		# On an outer wall's inside; on a partition's - side or its + side (`side`).
-		var plus: bool = partition and sc.get("side", "-") == "+"
-		var face_d := (STUD_D * 0.5 + 0.02 if plus else -STUD_D * 0.5 - 0.02) if partition else -STUD_D - 0.02
-		var into := (wall.out as Vector3) if plus else -(wall.out as Vector3)
-		band = 1 if not partition else (2 if sc.level == "ground" else 4)
-		for s: float in sc.at:
-			var y := (_lv[sc.level] as float) + float(sc.height)
-			var p: Vector3 = wall.origin + (wall.along as Vector3) * s + (wall.out as Vector3) * face_d
-			var c := p + into * 0.07 + Vector3.UP * (y - 0.015)
-			var m := add_member("sconce/%s_%s_%d" % [sc.wall, sc.level, int(s * 100)], &"trim", &"oak", into.abs() * 0.14 + Vector3.UP * 0.03 + (wall.along as Vector3).abs() * 0.12, c)
-			PropKit.dress_member(m, {}, String(spec.materials.woodwork))
-			_lamp(p + into * 0.08 + Vector3.UP * y, true)
-	band = 0
-	for lp: Array in L.get("on_furniture", []):
-		# A lamp standing on furniture (a table's top, a dresser's), [x, y over its floor, z].
-		_lamp(Vector3(lp[0], floor_top + float(lp[1]), lp[2]))
-	_kit_lamps(L)
-	if not L.has("chandelier"):
-		return
-	# The chandelier's lamps on its rim.
-	var c: Dictionary = L.chandelier
-	for k in int(c.lamps):
-		var a := TAU * (k + 0.5) / int(c.lamps)
-		var p := Vector3(c.at[0], float(c.y) + 0.035, c.at[1]) + Vector3(cos(a), 0, sin(a)) * float(c.radius) * cos(PI / 8.0)
-		_lamp(p)
-
-
-## The kit's lamps hung on the walls (#824: a building names its lamps, a room each): `lamps.kit`,
-## each {kit (a lamp the kit hangs on a nail: reflector_lamp), wall, level, at (along the wall),
-## height (its foot over the floor), side (a partition's - or +; an outer wall's "out", on its siding
-## outside), lit [from, until hours], energy,
-## reach, shadows}. The prop hangs on its nail in the wall's boards (it falls when they go) and
-## carries its OilLamp (the flame's light, lit by the clock; GlassProp takes it as its hitbox).
-func _kit_lamps(L: Dictionary) -> void:
-	for e: Dictionary in L.get("kit", []):
-		if e.has("hang"):
-			# Hung on its hook from a truss's tie (#1203, the church's nave: `hang` [x, truss index]):
-			# its hook at the tie's underside (it falls when the tie goes: GlassProp's hook).
-			var hd := PropKit.definition(StringName(e.kit))
-			var hook := PropKit.vec(hd.get("hangs", {}).get("hook", [0, 1.0, 0]))
-			var hz := float(_fr.trusses.at[int(e.hang[1])])
-			var hp := PropKit.make(StringName(e.kit))
-			hp.name = "KitLamp%02d" % lamps.size()
-			hp.transform = Transform3D(Basis(), Vector3(float(e.hang[0]), wall_height - hook.y - 0.004, hz) - Vector3(hook.x, 0, hook.z))
-			_furnish.add_child(hp)
-			_kit_lamp_light(hp, e, [0.0, float(hd.get("light_height", 0.3)), 0.0])
-			continue
-		var wl: Dictionary = walls[e.wall]
-		var wall: Dictionary = wl.dict
-		var partition: bool = wl.spec.get("partition", false)
-		var plus: bool = partition and e.get("side", "-") == "+"
-		# `side: "out"` on an outer wall (#886, saloon B's walks): on the siding's face, outside.
-		var out: bool = not partition and e.get("side", "") == "out"
-		var face_d := (STUD_D * 0.5 + 0.02 if plus else -STUD_D * 0.5 - 0.02) if partition else (BOARD_T + 0.005 if out else -STUD_D - 0.02)
-		var into := (wall.out as Vector3) if plus or out else -(wall.out as Vector3)
-		var level := String(e.get("level", "ground"))
-		var foot := (_lv[level] as float) + (0.08 if level == "cellar" else 0.0) + float(e.height)
-		if wl.spec.get("stone", false):
-			# A stone wall (#811, the jail): on its face at the lamp's height (its profile; a stone
-			# partition's + side is its line, the - side its thickness in).
-			var band := StoneBuilder.band_at(wl.spec.profile, foot)
-			face_d = band.y if plus else band.x
-		var p: Vector3 = wall.origin + (wall.along as Vector3) * float(e.at) + (wall.out as Vector3) * face_d
-		var kit := StringName(e.get("kit", "reflector_lamp"))
-		var def := PropKit.definition(kit)
-		# Its back on the boards: the nail's tab is the back of its box.
-		var back := absf(float((def.get("hangs", {}).get("nails", [[0, 0, -0.12]]) as Array)[0][2])) + 0.01
-		var prop := PropKit.make(kit)
-		prop.name = "KitLamp%02d" % lamps.size()
-		prop.transform = Transform3D(Basis(Vector3.UP, atan2(into.x, into.z)), Vector3(p.x, foot, p.z) + into * back)
-		_furnish.add_child(prop)
-		# The flame: over the fount, in front of the reflector.
-		_kit_lamp_light(prop, e, [0.0, 0.24, 0.04])
-
-
-## A kit lamp's light (an OilLamp at its flame, `flame` or the kit's), lit by the clock (`lit`).
-func _kit_lamp_light(prop: Node3D, e: Dictionary, flame_at: Array) -> void:
-	var lamp := OilLamp.new()
-	lamp.name = "Light"
-	lamp.show_mesh = false
-	var lit: Array = e.get("lit", [17, 23])
-	lamp.lit_from_hour = int(lit[0])
-	lamp.lit_until_hour = int(lit[1])
-	lamp.energy = float(e.get("energy", 1.2))
-	lamp.light_range = float(e.get("reach", 6.0))
-	lamp.casts_shadows = bool(e.get("shadows", false))
-	if e.has("smoky"):
-		# A wick turned high and smoking (#1187, the embalming room's): a deeper flame, a halo in the air,
-		# soot up the boards over it (PastStains).
-		var sm := float(e.smoky)
-		lamp.colour = Color(1.0, 0.74, 0.48).lerp(Color(1.0, 0.56, 0.27), sm)
-		lamp.haze = 1.2 + 2.0 * sm
-		lamp.set_meta(&"smoky", sm)
-	var flame: Array = e.get("flame", flame_at)
-	lamp.position = Vector3(flame[0], flame[1], flame[2])
-	prop.add_child(lamp)
-	lamps.append(lamp)
-
-
-## The kit's fixtures and furniture, and the lamps that stand on them.
-func _kit() -> void:
-	var f0 := floor_top
-	for fx: Dictionary in spec.get("fixtures", []):
-		var rep: Dictionary = fx.get("repeat", {"count": 1, "step": [0, 0]})
-		for k in int(rep.count):
-			var at := Vector3(fx.at[0] + float(rep.step[0]) * k, f0, fx.at[1] + float(rep.step[1]) * k)
-			_spawn(StringName(fx.kit), at, float(fx.facing))
-	for lp: Array in spec.lamps.get("on_bar", []):
-		var top := PropKit.bounds(PropKit.definition(&"bar")).end.y
-		_lamp(Vector3(lp[0], f0 + top, lp[1]))
-	for f: Dictionary in spec.furniture:
-		if not f.has("kit"):
-			continue
-		var at := Vector3(f.at[0], f0, f.at[1])
-		_spawn(StringName(f.kit), at, float(f.get("facing", 15.0)))
-		if f.kit == "card_table" or f.has("chairs"):
-			for k in int(f.get("chairs", 0)):
-				var a := deg_to_rad(15.0 + 90.0 * k)
-				var off := Vector3(sin(a), 0.0, cos(a)) * 0.85
-				# A chair faces +Z: turned to look at the table.
-				_spawn(&"chair", at + off, rad_to_deg(atan2(-off.x, -off.z)))
-			if spec.lamps.get("on_tables", false):
-				var top := PropKit.bounds(PropKit.definition(&"card_table")).end.y
-				_lamp(at + Vector3(0.1, top, -0.1))
-
-
-## The spec's furniture and props laid into its rooms (#844, `dressing`: PropDressing), every batch;
-## the labs that judge them read `dressed`, never a placement of their own.
-func _dressing() -> void:
-	if "--no-dressing" in OS.get_cmdline_user_args():
-		return  # (the bench's before: the rooms bare)
-	var d: Dictionary = spec.get("dressing", {})
-	for b: String in d.get("batches", {}):
-		var placed := PropDressing.place(_furnish, d.batches[b], floor_top, String(structure_id))
-		dressed[b] = placed
-		for n: Node3D in placed.values():
-			if n is KitProp:
-				kit_props.append(n)
-	if not dressed.is_empty():
-		# Its glass props' fixed parts (corks, labels, contents: ~750 meshes in the doctor's) drawn
-		# as the town's are (StaticBatch: one draw a kind; a shot or a fall hands a prop back). The
-		# valley has no StaticBatch of its own; its kit props join PropBatch by themselves.
-		var batch := StaticBatch.new()
-		batch.name = "DressingBatch"
-		_furnish.add_child(batch)
-
-
-func _spawn(id: StringName, at: Vector3, yaw: float) -> KitProp:
-	var p := PropKit.spawn(id, StringName("%s_%s_%d" % [structure_id, id, kit_props.size()]))
-	p.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), at)
-	_furnish.add_child(p)
-	kit_props.append(p)
-	return p
-
-
-func _use_points() -> void:
-	var root := Node3D.new()
-	root.name = "UsePoints"
-	_furnish.add_child(root)
-	for u: Dictionary in spec.use_points:
-		if u.has("seats"):
-			continue  # the kit's seats are its use points (KitProp.sit)
-		var m := Marker3D.new()
-		m.name = String(u.id)
-		m.position = Vector3(u.at[0], u.at[1], u.at[2])
-		m.rotation.y = deg_to_rad(float(u.get("facing", 0.0)))
-		m.set_meta(&"use", u.use)
-		m.set_meta(&"who", u.who)
-		if String(u.use) == "sleep":
-			m.add_to_group(&"beds")  # the player can sleep here (PlayerSleep, #1148)
-		if u.has("prop"):
-			# The dressing entry he sits or lies on (#844): the fit check leaves it out.
-			m.set_meta(&"prop", StringName("%s_dress_%s" % [structure_id, u.prop]))
-		root.add_child(m)
-
-
 # --- a stair's ramp goes with it ------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
@@ -2803,6 +2472,8 @@ func _corner_boards(wall: Dictionary, board_top: Callable) -> void:
 ## of the floor rests on the brick; a chimney carries only itself).
 func _chimney_openings() -> void:
 	for c: Dictionary in (spec.get("chimneys", {}) as Dictionary).get("list", []):
+		if String(c.get("kind", "")) == "stovepipe":
+			continue  # (a stove's pipe stands on the floor, in the stove: no hole in it, #1250)
 		var h := float(c.size) * 0.5 + 0.05
 		for f: Dictionary in spec.floors:
 			# Across the joists the hole runs from trimmer to trimmer: out to the joist lines either side.
@@ -2847,6 +2518,21 @@ func _rafter_lines() -> Array[float]:
 			if not near:
 				out.append(z)
 		out.append(last)
+		return out
+	var loft := false
+	for f: Dictionary in spec.floors:
+		loft = loft or f.level == "upper"
+	# An upper floor well under the plates is a storey with knee walls, not a loft whose joists tie the
+	# rafters' feet (#1286, the Railroad Saloon's dance floor 1.2 m under them): the rafters at their own spacing.
+	if loft and float((spec.levels.get("upper", {}) as Dictionary).get("top", 0.0)) < float(spec.levels.plate) - 0.3:
+		loft = false
+	if not loft:
+		# No loft (#1250, the line shack: open to the shakes): the rafters at their spacing on the plates,
+		# tied by their collars.
+		var last := depth - float(rf[0]) * 0.5 - 0.025
+		var n := maxi(1, roundi((last - out[0]) / float(_fr.rafters.spacing)))
+		for k in range(1, n + 1):
+			out.append(lerpf(out[0], last, float(k) / n))
 		return out
 	var cj: Dictionary = _fr.get("ceiling_joist", _fr.joist)
 	var js: Array = cj.section
@@ -3145,6 +2831,9 @@ func _chimneys() -> void:
 		if c.has("fieldstone"):
 			_fieldstone_chimney(c, y0, y1, StringName(ch.get("wood", "stone")))
 			continue
+		if String(c.get("kind", "")) == "stovepipe":
+			_stovepipe(c, wall_height + (float(c.at[0]) if float(c.at[0]) < width * 0.5 else width - float(c.at[0])) * tan(ang), StringName(ch.get("wood", "iron")))
+			continue
 		var n := maxi(1, ceili((y1 - y0) / 1.2))
 		for k in n:
 			var a := y0 + (y1 - y0) * k / n
@@ -3210,11 +2899,22 @@ func _ceilings() -> void:
 			var e := Vector2(bm.to[0], bm.to[1])
 			var hb := float(bs[0]) * 0.5
 			holes.append({"rect": [minf(a.x, e.x) - hb, minf(a.y, e.y) - hb, maxf(a.x, e.x) + hb, maxf(a.y, e.y) + hb]})
+	# `holes`: gaps in the floor over that aren't its openings (the hotel's stair well between floors, #1220).
+	for hr: Array in cs.get("holes", []):
+		holes.append({"rect": hr})
 	var look := StringName(spec.materials.wall_boards)
 	var only: Array = cs.get("rooms", []) if cs.get("rooms") is Array else []
+	# `levels`: the rooms of which floors get a ceiling (default the ground's); an upper room's goes under
+	# a flat roof's joists (the hotel, #1220).
+	var lvls: Array = cs.get("levels", ["ground"])
+	var ground_holes := holes
 	for rm: Dictionary in spec.rooms:
-		if rm.level != "ground" or (not only.is_empty() and not only.has(rm.id)):
+		if not lvls.has(rm.level) or (not only.is_empty() and not only.has(rm.id)):
 			continue
+		if rm.level != "ground" and rm.level != "upper":
+			continue
+		y1 = _lv.upper_joist_bottom if rm.level == "ground" else wall_height
+		holes = ground_holes if rm.level == "ground" else []
 		var r: Array = rm.rect
 		var x := float(r[0])
 		var i := 0
@@ -3265,7 +2965,13 @@ func _gable_sign() -> void:
 	var front: Dictionary = walls["front"].dict
 	var w := float(gs.width)
 	var x0 := (width - w) * 0.5
-	var sign := _wall_member("front/sign", &"trim", &"sign", front, x0, x0 + w, float(gs.y[0]), float(gs.y[1]), BOARD_T, BOARD_T + 0.03)
+	# On board-and-batten (#1286, the Railroad Saloon) the sign is nailed to the battens' face, 19 mm proud.
+	var out0 := BOARD_T + (0.019 if String(((walls["front"].spec as Dictionary).get("outside", {}) as Dictionary).get("siding", "")) == "vertical" else 0.0)
+	var keep := band
+	if out0 > BOARD_T and _batten_band >= 0:
+		band = _batten_band  # (a trim on the battens, in their band: it rests on them)
+	var sign := _wall_member("front/sign", &"trim", &"sign", front, x0, x0 + w, float(gs.y[0]), float(gs.y[1]), out0, out0 + 0.03)
+	band = keep
 	SignArt.hang(self, sign, String(spec.front.sign_text))
 
 
@@ -3522,41 +3228,6 @@ func _yard_front() -> void:
 		add_member("fence/gate_%d" % e, &"door", wood, Vector3(0.05, 1.1, lw), Vector3(hx, 0.65, z + lw * 0.5 + 0.06))
 
 
-## Ladders (the game's Ladder part) fixed to a wall: its foot on the ground by the wall's face, up
-## to `to` (a loft door's sill), with stiles and rungs as members on the wall's studs.
-func _ladders() -> void:
-	for l: Dictionary in spec.get("ladders", []):
-		if not walls.has(l.wall):
-			continue
-		var wall: Dictionary = walls[l.wall].dict
-		var out: Vector3 = wall.out
-		var along: Vector3 = wall.along
-		var foot: Vector3 = wall.origin + along * float(l.at) + out * (BOARD_T + 0.08)
-		if String(l.get("side", "out")) == "in":
-			# Up the wall's inside (the barn's loft, #1126): on the studs' inner face, facing out into the room.
-			foot = wall.origin + along * float(l.at) - out * (STUD_D + 0.08)
-			out = -out
-		foot.y = float(l.from)
-		var h := float(l.to) - float(l.from)
-		var lw := float(l.width)
-		band = int(l.get("band", 1))  # (the church's ladder stands on the porch's floor: band 2)
-		for e in 2:
-			var c := foot + along * (lw * 0.5 * (1 if e == 0 else -1)) + Vector3.UP * (h * 0.5 + 0.45)
-			add_member("ladder/%s/stile_%d" % [l.id, e], &"post", &"framing", along.abs() * 0.05 + Vector3.UP * (h + 0.9) + out.abs() * 0.07, c)
-		var y := 0.3
-		var k := 0
-		while y < h + 0.8:
-			add_member("ladder/%s/rung_%d" % [l.id, k], &"trim", &"framing", along.abs() * lw + Vector3.UP * 0.035 + out.abs() * 0.035, foot + Vector3.UP * y)
-			y += 0.3
-			k += 1
-		var ld := Ladder.new()
-		ld.name = "Ladder_" + String(l.id)
-		ld.height = h
-		ld.width = lw
-		ld.transform = Transform3D(Basis.looking_at(-out, Vector3.UP), foot)
-		_furnish.add_child(ld)
-
-
 ## Summer beams (spec.summer_beams): where the loft's joists break over a room with no bearing wall
 ## under them (the doctor's front office, across the hall's lines), a beam on two posts standing on
 ## the floor over the girders, its top at the joists' underside, the posts let into the walls at its ends.
@@ -3597,12 +3268,19 @@ func _braces() -> void:
 			continue
 		var wall: Dictionary = walls[w.id].dict
 		var length: float = wall.length
-		var rects := _rects_on(_openings(w), "ground") + _rects_on(_openings(w), "upper")
+		var rects := _rects_on(doorways._openings(w), "ground") + _rects_on(doorways._openings(w), "upper")
 		var y1 := wall_height - PLATE_H - 0.02
+		# A wall with its own top (a lean-to's, sloping [start, end]): the brace ends under it there
+		# (#1250: the storeroom's braces stood through its roof at the main walls' height).
+		var own_top: Variant = w.get("top", null)
 		for e in 2:
 			for run: float in [2.0, 1.6, 1.2, 0.9, 0.6]:
 				var a := Vector2(0.15 if e == 0 else length - 0.15, sill_top + 0.02)
-				var b := Vector2(a.x + run * (1 if e == 0 else -1), y1)
+				var bx := a.x + run * (1 if e == 0 else -1)
+				var by := y1
+				if own_top is Array and (own_top as Array).size() == 2:
+					by = lerpf(float(own_top[0]), float(own_top[1]), clampf(bx / length, 0.0, 1.0)) - PLATE_H - 0.02
+				var b := Vector2(bx, by)
 				var clear := true
 				for o in rects:
 					var g := o.grow(0.06)
@@ -3721,9 +3399,11 @@ func _library_finishes() -> void:
 			mi.mesh = PropKit.lib_profile_mesh(m.get_meta(&"draw"), m.size, Transform3D(Basis(ex, ey, ez), -ex * length * 0.5),
 					float(rng % 100000) / 100000.0, Vector3(length, s[order[1]], s[order[2]]), warp * 0.3, ground, role)
 		elif strip > 0.0:
-			mi.mesh = strips_mesh(length, s[order[1]], s[order[2]], strip, rng, warp, nails, ground)
+			# One mesh a shape here too, its own seeds, warp and nails on its node (#1259: PropKit.shared_strips).
+			PropKit.shared_strips(mi, length, s[order[1]], s[order[2]], strip, rng, warp, nails, ground)
 		else:
-			mi.mesh = PropKit.board_mesh(length, s[order[1]], s[order[2]], float(rng % 100000) / 100000.0, warp, nails, ground, role)
+			# One mesh a board's shape, its own seed, warp and nails on its node (#1246: PropKit.shared_board).
+			PropKit.shared_board(mi, length, s[order[1]], s[order[2]], float(rng % 100000) / 100000.0, warp, nails, ground, role)
 		mi.transform = Transform3D(Basis(ex, ey, ez), -ex * length * 0.5)
 		mi.material_override = _lib_material(f, gy)
 
@@ -3765,7 +3445,7 @@ func _lib_material(f: Dictionary, gy: float) -> ShaderMaterial:
 	mat.set_shader_parameter(&"dings", float(wr.get("dings", WEAR_DEFAULT.dings)))
 	# A floor wood with feet's wear takes this building's ways (#825).
 	if String(f.get("role", "")) == "floor" and float(MaterialLibrary.resolved(MaterialLibrary.entry(String(f.entry))).get("traffic", 0.0)) > 0.0:
-		var tw := traffic_ways()
+		var tw := usepoints.traffic_ways()
 		if not (tw.ways as Array).is_empty():
 			var gt := global_transform if is_inside_tree() else transform
 			var gl := float(_lv.get("ground", 0.0))
@@ -3773,70 +3453,6 @@ func _lib_material(f: Dictionary, gy: float) -> ShaderMaterial:
 					gt.basis.x, gt.basis.z, tw.size, (gt * Vector3(0.0, gl, 0.0)).y)
 	_lib_mats[key] = mat
 	return mat
-
-
-## The ground floor's ways (#825), for its floor's traffic map: in each room, from every door to every
-## other (through traffic) and from each use point on the floor to its nearest door and to the room's
-## nearest outside door (where callers come in), heavier where someone works or serves. Doors are the walls' door openings on the ground level; rooms their
-## rects. {ways: [[Vector2, Vector2, weight]], rooms: [[x0, z0, x1, z1]], size: Vector2} in the
-## building's own x, z.
-func traffic_ways() -> Dictionary:
-	var ground := float(_lv.get("ground", 0.0))
-	var rooms := []
-	var size := Vector2.ZERO
-	for r: Dictionary in spec.get("rooms", []):
-		if String(r.get("level", "ground")) != "ground":
-			continue
-		var rc: Array = r.rect
-		rooms.append([float(rc[0]), float(rc[1]), float(rc[2]), float(rc[3])])
-		size = Vector2(maxf(size.x, float(rc[2]) + 0.1), maxf(size.y, float(rc[3]) + 0.1))
-	var doors := []
-	var outer := []
-	for w: Dictionary in spec.get("walls", []):
-		var a := Vector2(w.line[0][0], w.line[0][1])
-		var e := Vector2(w.line[1][0], w.line[1][1])
-		var dir := (e - a).normalized()
-		for o: Dictionary in w.get("openings", []):
-			if String(o.get("type", "")) in ["door", "arch"] and String(o.get("level", w.get("level", "ground"))) in ["ground", "<null>"]:
-				doors.append(a + dir * float(o.at))
-				if w.has("out"):
-					outer.append(a + dir * float(o.at))
-	if spec.has("corner"):
-		var cf: Array = spec.corner.from
-		var ct: Array = spec.corner.to
-		var mid := Vector2((float(cf[0]) + float(ct[0])) * 0.5, (float(cf[1]) + float(ct[1])) * 0.5)
-		doors.append(mid)
-		outer.append(mid)
-	var heavy := ["work", "serve", "operate", "buy"]
-	var ways := []
-	for rc: Array in rooms:
-		var ds := doors.filter(func(d: Vector2) -> bool:
-			return d.x > rc[0] - 0.3 and d.x < rc[2] + 0.3 and d.y > rc[1] - 0.3 and d.y < rc[3] + 0.3)
-		for i in ds.size():
-			for j in range(i + 1, ds.size()):
-				ways.append([ds[i], ds[j], 0.8])
-		if ds.is_empty():
-			continue
-		for u: Dictionary in spec.get("use_points", []):
-			if not u.has("at"):
-				continue  # a kit's seats (the card tables')
-			var at: Array = u.at
-			var p := Vector2(at[0], at[2])
-			if absf(float(at[1]) - ground) > 0.2 or p.x < rc[0] or p.x > rc[2] or p.y < rc[1] or p.y > rc[3]:
-				continue
-			var near: Vector2 = ds[0]
-			for d: Vector2 in ds:
-				if d.distance_to(p) < near.distance_to(p):
-					near = d
-			var k := 1.0 if String(u.get("use", "")) in heavy else 0.7
-			ways.append([near, p, k])
-			var near_out := Vector2.INF
-			for d: Vector2 in ds:
-				if outer.has(d) and d.distance_to(p) < near_out.distance_to(p):
-					near_out = d
-			if near_out != Vector2.INF and near_out != near:
-				ways.append([near_out, p, k * 0.8])
-	return {"ways": ways, "rooms": rooms, "size": size}
 
 
 ## A board's mesh in the library shader's own layout (scan_wood.gdshader's header: X along 0..L,
@@ -3848,97 +3464,13 @@ static func _board_mesh(length: float, width: float, thick: float, seed: float, 
 	return PropKit.board_mesh(length, width, thick, seed, warp, nails, ground_y)  # (shared with the kit's props, #788)
 
 
-## A member drawn as boards `strip` wide side by side across its width (#826: a wall cut 27 cm a
-## member, drawn as the three 9 cm beaded boards its paint was judged at), the last one ripped to
-## what's left; each a library board of its own (its own seed, grain, bead and nails), one mesh in
-## the board frame (`_board_mesh`'s), so it batches as one board does.
+## A member drawn as boards `strip` wide side by side (PropKit.strips_mesh, where it lives since #1259).
 static func strips_mesh(length: float, width: float, thick: float, strip: float, rng: int, warp: float, nails: Vector2, ground_y: float) -> ArrayMesh:
-	var widths: Array[float] = []
-	var left := width
-	while left > 0.0005:
-		var w := minf(strip, left)
-		if left - w < 0.03 and widths.size() > 0 and left - w > 0.0005:
-			w = left  # (no sliver: the last board takes it)
-		widths.append(w)
-		left -= w
-	var parts: Array = []
-	var y := -width * 0.5
-	for i in widths.size():
-		var wi: float = widths[i]
-		var seed := float(hash(rng + i * 7919) % 100000) / 100000.0
-		var arr: Array = PropKit.board_mesh(length, wi, thick, seed, warp, nails, ground_y).get_meta(&"arrays")
-		parts.append([arr, y + wi * 0.5])
-		y += wi
-	var out := []
-	out.resize(Mesh.ARRAY_MAX)
-	var v := PackedVector3Array()
-	var n := PackedVector3Array()
-	var uv := PackedVector2Array()
-	var c0 := PackedFloat32Array()
-	var c1 := PackedFloat32Array()
-	var c2 := PackedFloat32Array()
-	var idx := PackedInt32Array()
-	for p: Array in parts:
-		var a: Array = p[0]
-		var off := Vector3(0.0, float(p[1]), 0.0)
-		var base := v.size()
-		for q: Vector3 in a[Mesh.ARRAY_VERTEX]:
-			v.append(q + off)
-		n.append_array(a[Mesh.ARRAY_NORMAL])
-		uv.append_array(a[Mesh.ARRAY_TEX_UV])
-		c0.append_array(a[Mesh.ARRAY_CUSTOM0])
-		c1.append_array(a[Mesh.ARRAY_CUSTOM1])
-		c2.append_array(a[Mesh.ARRAY_CUSTOM2])
-		for k: int in a[Mesh.ARRAY_INDEX]:
-			idx.append(base + k)
-	out[Mesh.ARRAY_VERTEX] = v
-	out[Mesh.ARRAY_NORMAL] = n
-	out[Mesh.ARRAY_TEX_UV] = uv
-	out[Mesh.ARRAY_CUSTOM0] = c0
-	out[Mesh.ARRAY_CUSTOM1] = c1
-	out[Mesh.ARRAY_CUSTOM2] = c2
-	out[Mesh.ARRAY_INDEX] = idx
-	var fmt := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
-			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
-			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out, [], {}, fmt)
-	mesh.custom_aabb = AABB(Vector3(-0.02, -width * 0.5 - 0.02, -thick * 0.5 - 0.02), Vector3(length + 0.04, width + 0.04, thick + 0.04))
-	mesh.set_meta(&"arrays", out)
-	mesh.set_meta(&"board_frame", true)
-	mesh.set_meta(&"strip_widths", widths)
-	return mesh
+	return PropKit.strips_mesh(length, width, thick, strip, rng, warp, nails, ground_y)
 
 
+# --- saloon B's stage (its state; the code is BuildingFurnishing's) and the girder's sabotage ----
 
-# --- the corner entrance (saloon B, #848) -------------------------------------------------------------
-
-## The diagonal wall's frame: its line from `corner.from` to `corner.to` (the studs' outer face),
-## `along` it, `out` to the street corner, and the basis its members take (x along, z into the room).
-func _corner_frame() -> Dictionary:
-	var c: Dictionary = spec.corner
-	var a := Vector3(c.from[0], 0, c.from[1])
-	var e := Vector3(c.to[0], 0, c.to[1])
-	var along := (e - a).normalized()
-	var out := Vector3(along.z, 0, -along.x)
-	if out.dot(Vector3(width, 0, 0) - a) < 0.0:
-		out = -out
-	return {"origin": a, "along": along, "out": out, "length": a.distance_to(e), "basis": Basis(along, Vector3.UP, along.cross(Vector3.UP))}
-
-
-## A member of the diagonal wall: `s0..s1` along it, `y0..y1`, `d0..d1` out from its line.
-func _diag(c: Dictionary, id: String, kind: StringName, wood: StringName, s0: float, s1: float, y0: float, y1: float, d0: float, d1: float) -> StructureMember:
-	var along: Vector3 = c.along
-	var out: Vector3 = c.out
-	var b: Basis = c.basis
-	# (the basis' z is `along x up`: into the room when that is -out)
-	var center: Vector3 = (c.origin as Vector3) + along * ((s0 + s1) * 0.5) + Vector3.UP * ((y0 + y1) * 0.5) + out * ((d0 + d1) * 0.5)
-	return add_member(id, kind, wood, Vector3(s1 - s0, y1 - y0, d1 - d0), center, b)
-
-
-## Payday Night's sabotage (`sabotage`, saloon B: the girder the Baron's men saw): the kerf cut
-## through it (`cut`: metres along it from its middle), as Structure.cut_member; what it carried
-## comes down when the structure next settles. Returns the two halves left on their posts.
 ## A stage on a floor (#902, saloon B's dance hall; FORMAT.md "Saloon B's stage"): `stage` {level,
 ## rect, height, leg, bearer, joist, spacing, legs_every, bearers, skirt, steps, proscenium,
 ## curtain, backdrop}. A platform built as a floor is: legs on the floor's boards under bearers
@@ -3952,156 +3484,9 @@ var curtain: DrawCurtain
 var backdrop: PaintedDrop
 
 
-func _stage() -> void:
-	curtain = null
-	backdrop = null
-	var st: Dictionary = spec.get("stage", {})
-	if st.is_empty():
-		return
-	var r: Array = st.rect
-	var x0 := float(r[0])
-	var z0 := float(r[1])
-	var x1 := float(r[2])
-	var z1 := float(r[3])
-	var foot := _lv[String(st.get("level", "upper"))] as float
-	var top := foot + float(st.height)
-	var bt := float(_fr.floor_board.thick)
-	var js: Array = st.get("joist", [0.05, 0.2])
-	var bs: Array = st.get("bearer", [0.1, 0.2])
-	var leg := float(st.get("leg", 0.1))
-	var jt := top - bt
-	var jb := jt - float(js[1])
-	var bb := jb - float(bs[1])
-	# The bearers along x, front, back and between, each on a row of legs.
-	var nb := maxi(2, int(st.get("bearers", 3)))
-	var bz: Array[float] = []
-	for k in nb:
-		bz.append(lerpf(z0 + float(bs[0]) * 0.5, z1 - float(bs[0]) * 0.5, float(k) / (nb - 1)))
-	var nl := maxi(2, ceili((x1 - x0) / float(st.get("legs_every", 1.25))) + 1)
-	band = 4
-	for k in nb:
-		for i in nl:
-			var lx := lerpf(x0 + leg * 0.5, x1 - leg * 0.5, float(i) / (nl - 1))
-			add_member("stage/leg/%d_%d" % [k, i], &"post", &"framing", Vector3(leg, bb - foot, leg), Vector3(lx, (foot + bb) * 0.5, bz[k]))
-		_pieces("stage/bearer/%d" % k, Vector3(x0, (bb + jb) * 0.5, bz[k]), Vector3.RIGHT, x1 - x0, Vector2(bs[1], bs[0]), &"beam", &"framing")
-	# The skirt: boards laid along each boarded side, from the floor to under the boards' nosing.
-	var sk: Array = st.get("skirt", [])
-	var t := 0.022
-	var bx0 := x0 - (t if sk.has("-x") else 0.0)
-	var bx1 := x1 + (t if sk.has("+x") else 0.0)
-	var bz0 := z0 - (t if sk.has("front") else 0.0)
-	var h := jt - foot
-	var courses := maxi(1, roundi(h / 0.15))
-	for k in courses:
-		var y0 := foot + h * k / courses
-		var hy := h / courses - 0.003
-		if sk.has("front"):
-			_pieces("stage/skirt/front_%d" % k, Vector3(bx0, y0 + hy * 0.5, z0 - t * 0.5), Vector3.RIGHT, bx1 - bx0, Vector2(hy, t), &"board", &"framing")
-		for s: String in ["-x", "+x"]:
-			if sk.has(s):
-				var sx := (x0 - t * 0.5) if s == "-x" else (x1 + t * 0.5)
-				_pieces("stage/skirt/%s_%d" % [s.trim_prefix("+").trim_prefix("-") + ("m" if s == "-x" else "p"), k], Vector3(sx, y0 + hy * 0.5, z0), Vector3.BACK, z1 - z0, Vector2(hy, t), &"board", &"framing")
-	# The joists front to back across the bearers, and the boards along x on them.
-	band = 5
-	var lines: Array[float] = []
-	var p := x0 + float(js[0]) * 0.5
-	while p < x1 - float(js[0]) * 0.5 - 0.15:
-		lines.append(p)
-		p += float(st.get("spacing", 0.406))
-	lines.append(x1 - float(js[0]) * 0.5)
-	for i in lines.size():
-		add_member("stage/joist/%02d" % i, &"joist", &"framing", Vector3(js[0], js[1], z1 - z0 - 0.004), Vector3(lines[i], (jt + jb) * 0.5, (z0 + z1) * 0.5))
-	var bw := float(_fr.floor_board.width)
-	var row := 0
-	var b := bz0
-	while b < z1 - 0.02:
-		var b1 := minf(b + bw, z1)
-		var length := bx1 - bx0
-		var cuts := maxi(1, ceili(length / 4.9))
-		var joints: Array[float] = [bx0]
-		for k in range(1, cuts):
-			# Each joint on a joist, staggered row to row.
-			var want := bx0 + length * k / cuts + (0.4 if row % 2 == 1 else 0.0)
-			var best := lines[0]
-			for q in lines:
-				if absf(q - want) < absf(best - want):
-					best = q
-			joints.append(best)
-		joints.append(bx1)
-		for k in cuts:
-			add_member("stage/board/%02d_%d" % [row, k], &"floor_board", &"floor", Vector3(joints[k + 1] - joints[k] - 0.003, bt, b1 - b - 0.004),
-					Vector3((joints[k] + joints[k + 1]) * 0.5, top - bt * 0.5, (b + b1) * 0.5))
-		b = b1
-		row += 1
-	# Its steps: the lab's stair, from the floor to the stage's top, no rail; in the boards' band, so
-	# a stringer's head rests on the stage's boards and its foot on the floor's.
-	for s: Dictionary in st.get("steps", []):
-		var up := _axis(String(s.dir))
-		var made := Stair.build(self, "stair/" + String(s.id), Vector3(s.head[0], top, s.head[1]), up, Vector3(absf(up.z), 0, absf(up.x)), float(s.width),
-				int(s.risers), (top - foot) / int(s.risers), float(s.going), {"rail": 0, "wood": &"framing"})
-		ramps.append([made.ramp, made.stringers])
-	# The proscenium: a post at each front corner, a header across, the rod between the posts.
-	var pr: Dictionary = st.get("proscenium", {})
-	var rod_y := top + 2.0
-	var rod_z := z0 + 0.15
-	var inner := Vector2(x0, x1)
-	if not pr.is_empty():
-		band = 6
-		var pw := float(pr.get("post", 0.12))
-		var pd := float(pr.get("depth", 0.3))
-		var oh := float(pr.get("opening", 2.2))
-		var hh := float(pr.get("header", 0.25))
-		for side in 2:
-			var px := (x0 + pw * 0.5) if side == 0 else (x1 - pw * 0.5)
-			add_member("stage/proscenium/post_%d" % side, &"post", &"framing", Vector3(pw, oh, pd), Vector3(px, top + oh * 0.5, z0 + pd * 0.5))
-		add_member("stage/proscenium/header", &"beam", &"framing", Vector3(x1 - x0, hh, 0.05), Vector3((x0 + x1) * 0.5, top + oh + hh * 0.5, z0 + 0.025))
-		inner = Vector2(x0 + pw, x1 - pw)
-		rod_y = top + oh - 0.07
-		rod_z = z0 + float(pr.get("rod", pd * 0.55))  # back from the stage's front edge
-		var rod := add_member("stage/proscenium/rod", &"trim", &"iron", Vector3(inner.y - inner.x, 0.025, 0.025), Vector3((inner.x + inner.y) * 0.5, rod_y, rod_z))
-		PropKit.dress_member(rod, {}, "prop:iron")
-	var cu: Dictionary = st.get("curtain", {})
-	if not cu.is_empty():
-		curtain = DrawCurtain.new()
-		curtain.name = "Curtain"
-		curtain.width = inner.y - inner.x
-		curtain.height = rod_y - 0.03 - (top + 0.02)
-		if cu.has("color"):
-			curtain.color = Color(cu.color[0], cu.color[1], cu.color[2])
-		# Its front (+z of its own) to the house, the -z of the building.
-		curtain.transform = Transform3D(Basis(Vector3.UP, PI), Vector3((inner.x + inner.y) * 0.5, rod_y - 0.03, rod_z))
-		_furnish.add_child(curtain)
-		curtain.set_open(bool(cu.get("open", false)), true)
-	var bd: Dictionary = st.get("backdrop", {})
-	if not bd.is_empty():
-		# A batten nailed to the wall behind the stage (its boards' face at `wall`), the drop under it.
-		band = 5
-		var wz := float(bd.get("wall", z1 + 0.035))
-		var dw := float(bd.get("width", 4.6))
-		var dh := float(bd.get("height", 2.3))
-		var dy := top + float(bd.get("lift", 0.08)) + dh
-		var cx := (x0 + x1) * 0.5
-		add_member("stage/backdrop/batten", &"ledger", &"framing", Vector3(dw + 0.1, 0.06, 0.05), Vector3(cx, dy + 0.03, wz - 0.025))
-		backdrop = PaintedDrop.new()
-		backdrop.name = "Backdrop"
-		backdrop.width = dw
-		backdrop.height = dh
-		backdrop.art = String(bd.get("art", ""))
-		backdrop.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(cx, dy, wz - 0.06))
-		_furnish.add_child(backdrop)
-
-
-## The stage's curtain drawn open or shut (`stage.curtain`; DrawCurtain): Payday Night's acts.
-func open_curtain() -> void:
-	if curtain:
-		curtain.open_curtain()
-
-
-func close_curtain() -> void:
-	if curtain:
-		curtain.close_curtain()
-
-
+## Payday Night's sabotage (`sabotage`, saloon B: the girder the Baron's men saw): the kerf cut
+## through it (`cut`: metres along it from its middle), as Structure.cut_member; what it carried
+## comes down when the structure next settles. Returns the two halves left on their posts.
 func saw_girder() -> Array[StructureMember]:
 	var sb: Dictionary = spec.get("sabotage", {})
 	var g := get_member(StringName("%s/%s" % [structure_id, sb.get("girder", "")]))
@@ -4109,103 +3494,6 @@ func saw_girder() -> Array[StructureMember]:
 		return []
 	var c: Array = sb.get("cut", [-0.15, 0.15])
 	return cut_member(g, float(c[0]), float(c[1]), Vector3.DOWN * 0.5)
-
-
-## A corner cut off on the diagonal for the entrance (`corner`; the walls' `void` openings leave it
-## open): one cast-iron column at the corner from the sill to the balcony's beam, a deep beam each
-## way from it to the walls' studs under their headers (the upper floor runs on over the porch), and
-## the diagonal wall: studs under a plate against the upper joists, glazed double doors standing
-## open inward, a transom light over them, boarded both sides.
-func _corner_entrance() -> void:
-	var cs: Dictionary = spec.corner
-	var c := _corner_frame()
-	var sill_top := float(_fr.foundation.top) + float(_fr.sill.section[1])
-	var col: Dictionary = cs.column
-	var cw := float(col.size)
-	var bj := float(_fr.joist.section[1])
-	var balcony_beam := 0.25
-	for b: Dictionary in spec.get("balconies", []):
-		balcony_beam = float((b.beam as Array)[1])
-		break
-	var col_top := (_lv.upper as float) - float(_fr.floor_board.thick) - bj - balcony_beam
-	band = 0
-	var column := add_member("corner/column", &"post", StringName(col.get("wood", "iron")), Vector3(cw, col_top - sill_top, cw),
-			Vector3(col.at[0], (col_top + sill_top) * 0.5, col.at[1]))
-	column.set_meta(&"corner_column", true)
-	# The beams under the two walls' headers over the cut (their voids), column to king studs.
-	band = 1
-	var bm: Array = cs.beam
-	for w: Dictionary in spec.walls:
-		if w.get("partition", false):
-			continue
-		for o: Dictionary in w.get("openings", []):
-			if o.type != "void":
-				continue
-			var wall: Dictionary = walls[w.id].dict
-			var top := floor_top + float(o.height)
-			var s0 := float(o.at) - float(o.width) * 0.5
-			var s1 := float(o.at) + float(o.width) * 0.5
-			# Clear of the column's own square at the wall's corner end.
-			if s0 < 0.01:
-				s0 = cw
-			if s1 > float(wall.length) - 0.01:
-				s1 = float(wall.length) - cw
-			_wall_member("corner/beam_%s" % w.id, &"header", &"framing", wall, s0, s1, top - float(bm[1]), top, -float(bm[0]), 0.0)
-	# The diagonal wall, standing on the ground floor.
-	band = 2
-	var L: float = c.length
-	var foot := floor_top
-	var top := (_lv.upper_joist_bottom as float)
-	var dw := float(cs.door.width)
-	var dh := float(cs.door.height)
-	var tr := float(cs.door.get("transom", 0.0))
-	var d0 := (L - dw) * 0.5
-	var d1 := (L + dw) * 0.5
-	var head := foot + dh + tr
-	_diag(c, "corner/plate", &"plate", &"framing", 0.0, L, top - PLATE_H, top, -STUD_D, 0.0)
-	var k := 0
-	for sx: Array in [[0.0, STUD_W], [L - STUD_W, L], [d0 - STUD_W * 2.0, d0], [d1, d1 + STUD_W * 2.0],
-			[d0 * 0.5 - STUD_W, d0 * 0.5], [(d1 + L) * 0.5, (d1 + L) * 0.5 + STUD_W]]:
-		_diag(c, "corner/stud/%d" % k, &"stud", &"framing", sx[0], sx[1], foot, top - PLATE_H, -STUD_D, 0.0)
-		k += 1
-	_diag(c, "corner/header", &"header", &"framing", d0, d1, head, head + HEADER_H, -STUD_D, 0.0)
-	for i in 3:
-		var sx := d0 + dw * (i + 1) / 4.0
-		_diag(c, "corner/cripple/%d" % i, &"cripple", &"framing", sx - STUD_W * 0.5, sx + STUD_W * 0.5, head + HEADER_H, top - PLATE_H, -STUD_D, 0.0)
-	# Boarded outside and in: each side of the doors, and over them.
-	var trim := StringName(spec.materials.get("trim_outside", "dark_trim"))
-	var n := 0
-	for part: Array in [[0.0, d0, foot, top], [d1, L, foot, top], [d0, d1, head, top]]:
-		var x := float(part[0])
-		while x < float(part[1]) - 0.02:
-			var x1 := minf(x + 0.25, float(part[1]))
-			_diag(c, "corner/out/b%02d" % n, &"board", &"saloon_red", x, x1 - 0.004, float(part[2]) - 0.25, float(part[3]), 0.0, BOARD_T)
-			_diag(c, "corner/in/board/%02d" % n, &"board", &"framing", x, x1 - 0.004, float(part[2]), float(part[3]) - 0.02, -STUD_D - 0.02, -STUD_D)
-			x = x1
-			n += 1
-	# The transom: its bar and its light.
-	if tr > 0.0:
-		_diag(c, "corner/transom_bar", &"trim", trim, d0, d1, foot + dh, foot + dh + 0.05, -STUD_D, BOARD_T)
-		_diag(c, "corner/transom_glass", &"glass", &"glass", d0 + 0.01, d1 - 0.01, foot + dh + 0.05, head - 0.005, -0.055, -0.045)
-	# The two leaves, each glazed over a panel, standing open into the room at their jambs.
-	var along: Vector3 = c.along
-	var inward: Vector3 = -(c.out as Vector3)
-	var lw := dw * 0.5 - 0.02
-	var lh := dh - 0.02
-	var lb := Basis(inward, Vector3.UP, inward.cross(Vector3.UP))
-	for side in 2:
-		var hinge: Vector3 = (c.origin as Vector3) + along * (d0 + 0.025 if side == 0 else d1 - 0.025) + inward * STUD_D
-		var mid := hinge + inward * (lw * 0.5 + 0.02)
-		var pre := "corner/leaf%d" % side
-		var st := 0.11
-		var panel := 0.95
-		add_member(pre + "/panel", &"trim", trim, Vector3(lw, panel, 0.045), mid + Vector3.UP * (foot + 0.01 + panel * 0.5), lb)
-		for e in 2:
-			var off := inward * ((lw - st) * 0.5) * (-1.0 if e == 0 else 1.0)
-			add_member("%s/stile%d" % [pre, e], &"trim", trim, Vector3(st, lh - panel - st, 0.045), mid + off + Vector3.UP * (foot + 0.01 + panel + (lh - panel - st) * 0.5), lb)
-		add_member(pre + "/rail", &"trim", trim, Vector3(lw, st, 0.045), mid + Vector3.UP * (foot + 0.01 + lh - st * 0.5), lb)
-		add_member(pre + "/glass", &"glass", &"glass", Vector3(lw - st * 2.0, lh - panel - st, 0.008), mid + Vector3.UP * (foot + 0.01 + panel + (lh - panel - st) * 0.5), lb)
-	band = 1
 
 
 # --- the stone in the library's stone and lime (#860, #857; StoneFinish) ---------------------------
@@ -4265,3 +3553,280 @@ func refresh_stone_space() -> void:
 	var regions: Array = (spec.get("inside_finish", {}) as Dictionary).get("regions", [])
 	var plane: Array = (spec.lot.get("ground", {}) as Dictionary).get("plane", [-1000.0, 0.0, 0.0])
 	StoneFinish.set_space(stone_material, gt.affine_inverse(), plane, regions, get_meta(&"stone_corners", []), get_meta(&"stone_drips", []))
+
+
+# --- the line shack's parts (#1250, Kett's cabin) -------------------------------------------------
+
+## Battens over the joints of a wall's vertical boards (`outside.battens`, board-and-batten: Hodgson
+## 1883; Sloane, An Age of Barns): a 1x3 nailed over each joint, cut where either board is (round the
+## openings), proud of the boards. Ids `<wall>/batten/<col>_<piece>`; they bear on the boards.
+func _battens(wall: Dictionary, wood: StringName) -> void:
+	var n: String = wall.name
+	var origin: Vector3 = wall.origin
+	var along: Vector3 = wall.along
+	var pre := "%s/%s/siding/c" % [structure_id, n]
+	var cols := {}  # col -> [x0, x1, [Vector2 y spans]]
+	for m in get_members():
+		var id := String(m.member_id)
+		if not id.begins_with(pre):
+			continue
+		var parts := id.substr(pre.length()).split("_")
+		var col := int(parts[0])
+		var mid := (m.position - origin).dot(along)
+		var half := absf(m.size.dot(along.abs())) * 0.5
+		var span := Vector2(m.position.y - m.size.y * 0.5, m.position.y + m.size.y * 0.5)
+		if not cols.has(col):
+			cols[col] = [mid - half, mid + half, []]
+		(cols[col][2] as Array).append(span)
+	var keys := cols.keys()
+	keys.sort()
+	var bw := 0.07
+	band += 1
+	_batten_band = band
+	for i in keys.size() - 1:
+		var a: Array = cols[keys[i]]
+		var b: Array = cols[keys[i + 1]]
+		var x := (float(a[1]) + float(b[0])) * 0.5
+		var k := 0
+		for sa: Vector2 in a[2]:
+			for sb: Vector2 in b[2]:
+				var y0 := maxf(sa.x, sb.x)
+				var y1 := minf(sa.y, sb.y)
+				if y1 - y0 > 0.1:
+					_wall_member("%s/batten/%02d_%d" % [n, i, k], &"board", wood, wall, x - bw * 0.5, x + bw * 0.5, y0, y1, BOARD_T, BOARD_T + 0.019)
+					k += 1
+	band -= 1
+
+
+## An open lean-to (`outbuildings[] open`, #1250: the line shack's saddle shed): no walls, no floor
+## (`floor: "dirt"`), its shed roof from a ledger on the house wall's studs at `high` falling away from
+## the wall to a pole beam on juniper posts (`posts` [[x, z]], each on a flat stone), pole rafters
+## over the beam, old boards across them. Any house wall: its fall is the wall's `out`.
+func _open_lean_to(o: Dictionary) -> void:
+	var id := String(o.id)
+	var house: Dictionary = walls[String(o.wall)].dict
+	var hs: Dictionary = walls[String(o.wall)].spec
+	var along: Vector3 = house.along
+	var out: Vector3 = house.out
+	var r: Array = o.rect
+	var ax := 0 if absf(along.x) > 0.5 else 1
+	var a0 := float(r[ax]) - float(hs.line[0][ax])
+	var a1 := float(r[ax + 2]) - float(hs.line[0][ax])
+	var high := float(o.high)
+	var low := float(o.low)
+	var wood := StringName(o.get("post_wood", "framing"))
+	if not WoodMaterials.PALETTES.has(wood):
+		wood = &"framing"
+	var posts: Array = o.get("posts", [])
+	var ps := 0.14  # a juniper post's thickness
+	var bh := 0.14  # the pole beam's
+	var rf := Vector2(0.09, 0.09)  # pole rafters
+	var reach := 0.0  # from the wall's face to the posts' line
+	for p: Array in posts:
+		reach = maxf(reach, (Vector3(float(p[0]), 0.0, float(p[1])) - (house.origin as Vector3)).dot(out))
+	band = 0
+	var beam_top := low
+	for i in posts.size():
+		var p: Array = posts[i]
+		var at := Vector3(float(p[0]), 0.0, float(p[1]))
+		add_member("%s/post_stone/%d" % [id, i], &"sill", &"stone", Vector3(0.3, 0.08, 0.3), at + Vector3.UP * 0.04)
+		var ph := beam_top - bh - 0.08
+		add_member("%s/post/%d" % [id, i], &"post", wood, Vector3(ps, ph, ps), at + Vector3.UP * (0.08 + ph * 0.5))
+	band = 1
+	# The beam along the posts' line (under the rafters' foot), its ends a little past the posts.
+	var bline: Vector3 = (house.origin as Vector3) + out * reach
+	var bc := bline + along * ((a0 + a1) * 0.5) + Vector3.UP * (beam_top - bh * 0.5)
+	add_member("%s/beam" % id, &"beam", wood, along.abs() * (a1 - a0) + Vector3.UP * bh + out.abs() * bh, bc)
+	# The ledger on the house's studs (its boards are cut for it: `_outer_walls`).
+	_wall_member("%s/ledger" % id, &"ledger", &"framing", house, a0, a1, high - 0.15, high, 0.0, 0.05)
+	band = 2
+	var run := reach - 0.05
+	var ang := atan2(high - beam_top, run)
+	var dir := (out * cos(ang) - Vector3.UP * sin(ang)).normalized()
+	var normal := (out * sin(ang) + Vector3.UP * cos(ang)).normalized()
+	var over := 0.3
+	var length := (run + over) / cos(ang)
+	var start: Vector3 = (house.origin as Vector3) + out * 0.05 + Vector3.UP * high
+	# (the rafter's own axes: x along the wall, y its normal, z down the slope)
+	var basis := Basis(along.normalized(), normal, dir)
+	var r0 := a0 + rf.x * 0.5 + 0.03
+	var r1 := a1 - rf.x * 0.5 - 0.03
+	var nr := maxi(2, ceili((r1 - r0) / 0.6) + 1)
+	for i in nr:
+		var x := lerpf(r0, r1, float(i) / (nr - 1))
+		var c := start + along * x + dir * (length * 0.5) + normal * (rf.y * 0.5)
+		add_member("%s/rafter/%02d" % [id, i], &"rafter", wood, Vector3(rf.x, rf.y, length), c, basis)
+	band = 3
+	var row := 0
+	var sl := 0.0
+	while sl < length - 0.02:
+		var bw := minf(0.25, length - sl)
+		var c := start + along * ((a0 + a1) * 0.5) + dir * (sl + bw * 0.5) + normal * (rf.y + BOARD_T * 0.5)
+		add_member("%s/roof/%02d" % [id, row], &"roof_board", StringName(o.get("roof_wood", "weathered_pine")),
+				Vector3(a1 - a0 + 0.2, BOARD_T, bw - 0.006), c, basis)
+		sl += bw
+		row += 1
+	band = 0
+
+
+## A tin stovepipe (`chimneys.list[] kind "stovepipe"`, #1250): up from the stove (standing on the
+## floor inside the stove's box, where it's hidden) through its hole in the roof (the rafters headered
+## round it, no shakes over it) to `over_roof` above the roof's skin there, in joints, with a coolie
+## cap on short legs (`cap`). `roof_y` the roof's top over the pipe's line.
+func _stovepipe(c: Dictionary, roof_y: float, wood: StringName) -> void:
+	var sz := float(c.size)
+	var was := band
+	band = 2  # (on the floor, as the furniture's members)
+	var y0 := floor_top
+	var y1 := roof_y + float(_fr.rafters.rafter[1]) + float(c.get("over_roof", 0.9))
+	var n := maxi(1, ceili((y1 - y0) / 0.9))
+	for k in n:
+		var a := y0 + (y1 - y0) * k / n
+		var b := y0 + (y1 - y0) * (k + 1) / n
+		add_member("chimney/%s/%d" % [c.id, k], &"post", wood, Vector3(sz, b - a - 0.002, sz), Vector3(c.at[0], (a + b) * 0.5, c.at[1]))
+	if c.get("cap", false):
+		add_member("chimney/%s/cap" % c.id, &"trim", wood, Vector3(sz * 2.2, 0.03, sz * 2.2), Vector3(c.at[0], y1 + 0.08, c.at[1]))
+		add_member("chimney/%s/cap_leg" % c.id, &"post", wood, Vector3(sz * 0.3, 0.062, sz * 0.3), Vector3(c.at[0], y1 + 0.032, c.at[1]))
+	band = was
+
+
+## A flat stone before the front door (`doorstep` {at [x, z], size [w, d], top}, #966: half the floor's
+## height, so you step 0.3 m at most), on the ground. Id `doorstep`.
+func _doorstep() -> void:
+	var ds: Dictionary = spec.get("doorstep", {})
+	if ds.is_empty():
+		return
+	var top := float(ds.top)
+	var sz: Array = ds.size
+	add_member("doorstep", &"sill", StringName(ds.get("wood", "stone")), Vector3(float(sz[0]), top, float(sz[1])),
+			Vector3(float(ds.at[0]), top * 0.5, float(ds.at[1])))
+
+
+## A door's bar's iron brackets (`openings[] bar` {height, brackets}), one on each jamb's inside face,
+## the bar (when it's dropped in: `shut_door`) resting across them. The front's barred door is the
+## building's `door_rect` (the No Justice cabin's kicks, #1250).
+var _barred := {}
+
+
+## Shut the barred door (No Justice's cabin, #934, #1250): its open leaf taken out, a shut batten leaf
+## in the opening and, `barred`, the bar dropped into its brackets across the inside. A door that
+## `breaks: "planks"` breaks along its planks when it gives (`break_member`). Already shut, nothing.
+func shut_door(barred := true) -> void:
+	if _barred.is_empty():
+		super.shut_door(barred)
+		return
+	if get_member(StringName("%s/front/door_shut" % structure_id)) != null:
+		return
+	wait_analysis()
+	var o: Rect2 = _barred.rect
+	var wall: Dictionary = _barred.dict
+	var open := get_member(StringName("%s/%s/door_%d" % [structure_id, _barred.wall, int(o.position.x * 100)]))
+	if open != null and not open.broken and open.get_parent() == self:
+		unbatch(open)
+		remove_built(open)
+	var leaf := _wall_member("%s/door_shut" % _barred.wall, &"door", &"weathered_pine", wall, o.position.x + 0.01, o.end.x - 0.01,
+			o.position.y + 0.01, o.end.y - 0.01, -STUD_D, -STUD_D + 0.04)
+	if leaf and _barred.planks:
+		leaf.set_meta(&"planks", maxi(2, roundi(o.size.x / 0.24)))
+	if barred:
+		_wall_member("%s/door_bar" % _barred.wall, &"bar", &"framing", wall, o.position.x - 0.15, o.end.x + 0.15,
+				float(_barred.y), float(_barred.y) + 0.09, -STUD_D - 0.08, -STUD_D - 0.002)
+	infer_supports()
+	door_shut = true
+
+
+## A batten door (meta `planks`) gives along its planks: each falls on its own, flat boards a man
+## walks over (#1091's must: Joe never stalls on the sill). Anything else breaks as any member.
+func break_member(m: StructureMember, push := Vector3.ZERO) -> Array[StringName]:
+	if m == null or not is_instance_valid(m) or m.broken or not m.has_meta(&"planks") or not collapses:
+		return super.break_member(m, push)
+	unbatch(m)
+	m.broken = true
+	mark_dirty(m.member_id)
+	var n := int(m.get_meta(&"planks"))
+	# Its width: the leaf's longer horizontal side.
+	var across := m.global_basis.x if m.size.x >= m.size.z else m.global_basis.z
+	var w := maxf(m.size.x, m.size.z)
+	var t := minf(m.size.x, m.size.z)
+	var pieces: Array = []
+	for c in m.get_children():
+		if c is MeshInstance3D or c is CollisionShape3D:
+			c.queue_free()
+	for i in n:
+		var pw := w / n
+		var size := Vector3(pw - 0.004, m.size.y, t) if m.size.x >= m.size.z else Vector3(t, m.size.y, pw - 0.004)
+		var rb := _new_rubble([m.member_id])
+		rb.global_transform = Transform3D(m.global_basis, m.global_position + across.normalized() * (-w * 0.5 + pw * (i + 0.5)))
+		var pmi := MeshInstance3D.new()
+		pmi.mesh = MemberMesh.box(size)
+		pmi.material_override = WoodMaterials.get_material(m.drawn_wood(), hash(String(m.member_id) + str(i)))
+		rb.add_child(pmi)
+		var pcs := CollisionShape3D.new()
+		pcs.shape = _box_shape(size)
+		rb.add_child(pcs)
+		pieces.append([pmi, pcs])
+		rb.mass = maxf(m.weight(tuning) / 9.81 / n, 0.2)
+		# Each plank goes over inward from its foot, a little this way or that.
+		var wob := Vector3(_rng.randf_range(-0.15, 0.15), 0.0, _rng.randf_range(-0.15, 0.15))
+		rb.linear_velocity = push + wob
+		rb.angular_velocity = push.normalized().cross(Vector3.DOWN) * 2.0 if push.length() > 0.01 else Vector3.ZERO
+	m.pieces = pieces
+	m.set_meta(&"snapped", true)
+	_play(&"timber_crack", m.global_position)
+	var out: Array[StringName] = [m.member_id]
+	out.append_array(settle(SETTLE_FRAME_MS))
+	return out
+
+
+## Latched doors (`openings[] latch`, #1250: the shack's storeroom): wall id -> [wall, rect, spec]. Built
+## open; `shut_leaf` puts its leaf to in the opening (a man pulling it to behind him), `open_leaf` swings
+## it open again (a hand on the latch, or a kick: the latch gives).
+var _latched := {}
+
+
+# --- BuildingOpenings (building_openings.gd): its calls, as they were ------------------------
+
+func _leaf(wall: Dictionary, o: Rect2, outward: bool, d: float, at_end := false, thick := 0.04) -> void:
+	doorways._leaf(wall, o, outward, d, at_end, thick)
+
+func _corner_frame() -> Dictionary:
+	return doorways._corner_frame()
+
+func latched_door(wall_id: String) -> Rect2:
+	return doorways.latched_door(wall_id)
+
+func leaf_shut(wall_id: String) -> bool:
+	return doorways.leaf_shut(wall_id)
+
+func shut_leaf(wall_id: String) -> void:
+	doorways.shut_leaf(wall_id)
+
+func open_leaf(wall_id: String) -> void:
+	doorways.open_leaf(wall_id)
+
+
+# --- BuildingStairs (building_stairs.gd): its calls, as they were ----------------------------
+
+func _stair(st: Dictionary, lower: float, upper: float) -> void:
+	stairwork._stair(st, lower, upper)
+
+
+# --- BuildingFurnishing (building_furnishing.gd): its calls, as they were --------------------
+
+func _lamps() -> void:
+	furnisher._lamps()
+
+func _dressing() -> void:
+	furnisher._dressing()
+
+func open_curtain() -> void:
+	furnisher.open_curtain()
+
+func close_curtain() -> void:
+	furnisher.close_curtain()
+
+
+# --- BuildingUsePoints (building_use_points.gd): its calls, as they were ---------------------
+
+func traffic_ways() -> Dictionary:
+	return usepoints.traffic_ways()

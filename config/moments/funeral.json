@@ -24,7 +24,7 @@
     {"id": "rancher", "how": "borrow", "spot": [-1.2, -2.0]},
     {"id": "drifter", "how": "borrow", "spot": [-2.3, -2.2]}
   ],
-  "speakers": {"prayer": "preacher", "commit": "preacher", "amen": "preacher", "town_1": "loudmouth", "town_2": "barkeep", "offer": "baron", "refuse": "wife", "baron_you": "baron", "you_came": "wife"},
+  "speakers": {"prayer": "preacher", "commit": "preacher", "amen": "preacher", "town_1": "loudmouth", "town_2": "barkeep", "offer": "baron", "refuse": "wife", "baron_you": "baron", "you_came": "wife", "baron_pardon": "baron", "baron_spring": "baron", "foreman": "foreman"},
   "baron_to": [1.5, -2.9],
   "gather_min_s": 6.0,
   "gather_s": 150.0,
@@ -48,12 +48,18 @@
     "prayer": {"any": ["Man that is born of a woman hath but a short time to live, and is full of misery. He cometh up, and is cut down, like a flower."]},
     "commit": {"_doc": "PROPOSED (#868, not in the scripts yet): the same 1662 service's committal, said as the box goes down.", "any": ["We therefore commit his body to the ground; earth to earth, ashes to ashes, dust to dust."]},
     "amen": {"_doc": "PROPOSED (#868, not in the scripts yet).", "any": ["Amen."]},
-    "town_1": {"any": ["Fined me twice. Fair, both times."]},
-    "town_2": {"any": ["He'd come in Saturdays. One drink. Never two."]},
-    "offer": {"any": ["A hard day, ma'am. When that place grows too much for you, come to me first. You'll not find a fairer figure."]},
-    "refuse": {"any": ["Not today. Not any day."]},
-    "baron_you": {"any": ["Mr. Harlan. A sad day for the county."]},
+    "town_1": {"any": ["He fined me twice, and I'll own I had it coming both times."]},
+    "town_2": {"any": ["Never once took a drink on the house. I'd pour it and he'd leave the dime."]},
+    "offer": {"any": ["It is a hard day, ma'am, and I'd not trouble you on it, only to say that when that place grows too much for you, as it may, I hope you will come to me before another. You'll not find a fairer figure."]},
+    "refuse": {"any": ["He's not covered over yet."]},
+    "baron_you": {"any": ["Mr. Harlan. A sad day for the county, and I'd not have chosen it to make your acquaintance."]},
     "you_came": {"any": ["You came, Mr. Harlan. He'd have noticed that."]},
+    "baron_pardon": {"_doc": "no_law.json funeral.baron_pardon: after her answer", "any": ["Forgive me, ma'am; it was ill-timed of me, and we will speak of it another day."]},
+    "baron_you_care": {"_doc": "funeral.baron_you_care: in place of baron_you when sheriff.care = good", "any": ["Mr. Harlan, they tell me he had a night with his wife that he'd not have had but for you, and I call that well done."]},
+    "baron_spring": {"_doc": "funeral.baron_spring: a step later, half turned back (you came)", "any": ["You have the spring above the creek, I'm told, and the only sweet water for some miles. I have admired it from the road."]},
+    "foreman": {"_doc": "funeral.foreman: the stranger, following the Baron out, if you sat at his table and wear the badge (nolaw.seen_from table, nolaw.deputy)", "any": ["Good morning to you, Deputy."]},
+    "you_came_shake": {"_doc": "funeral.you_came_shake: in place of you_came when you shook your head at the oath (nolaw.accepted = shake)", "any": ["He told me you shook your head at him. It tickled him."]},
+    "you_came_left": {"_doc": "funeral.you_came_left: in place of you_came when you left him on the road (sheriff.care = left)", "any": ["Mr. Harlan."]},
     "its_time": {"any": ["It's time. They're burying him now, up the hill."]}
   }
 }

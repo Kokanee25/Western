@@ -35,6 +35,24 @@ func test_held_growth_isnt_a_leak() -> void:
 	check_eq(Soak.orphans_problem(w), "", "orphans climbing with what's held: no fault")
 
 
+func _node_windows(nodes: Array, rubble_nodes: Array) -> Array:
+	var out := []
+	for i in nodes.size():
+		out.append({"nodes": nodes[i], "rubble_nodes": rubble_nodes[i], "unrubbled": int(nodes[i]) - int(rubble_nodes[i])})
+	return out
+
+
+func test_rubble_landing_at_the_end_isnt_a_leak() -> void:
+	# The nightly of Nov 29: a stick at 230:00, its rubble still landing as the run ended.
+	var w := _node_windows([18763, 18016, 22823, 22830, 23376, 23597, 23604], [12, 12, 2630, 2630, 3100, 3370, 3380])
+	check_eq(Soak.nodes_problem(w), "", "nodes climbing with the rubble: no fault")
+
+
+func test_nodes_climbing_past_the_rubble_fail() -> void:
+	var w := _node_windows([18763, 18016, 20000, 22000, 24000, 26000, 28000], [12, 12, 12, 12, 12, 12, 12])
+	check(Soak.nodes_problem(w) != "", "nodes climbing with no rubble to show for it: a fault")
+
+
 func test_member_mesh_cache_keeps_to_its_limit() -> void:
 	var before := MemberMesh.cached()
 	var keep := Vector3(0.123, 0.045, 2.345)

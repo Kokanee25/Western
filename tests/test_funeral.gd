@@ -124,10 +124,12 @@ func test_attended() -> void:
 	check(over, "it plays out (%s)" % m.result())
 	check_eq(StoryState.get_fact("nolaw.funeral"), "attended", "attended")
 	check(_lines_of("preacher").size() == 3 and _lines_of("preacher")[0].begins_with("Man that is born of a woman") and _lines_of("preacher")[2] == "Amen.", "the burial words, the committal, Amen (%s)" % [_lines_of("preacher")])
-	check(_lines_of("loudmouth").has("Fined me twice. Fair, both times.") and _lines_of("barkeep").has("He'd come in Saturdays. One drink. Never two."), "two of the town (%s)" % [said])
-	check(_lines_of("baron").size() == 2 and _lines_of("baron")[0].begins_with("A hard day, ma'am."), "the Baron's offer (%s)" % [_lines_of("baron")])
-	check_eq(_lines_of("baron")[-1] if not _lines_of("baron").is_empty() else "", "Mr. Harlan. A sad day for the county.", "his word to you")
-	check_eq(_lines_of("wife"), ["Not today. Not any day.", "You came, Mr. Harlan. He'd have noticed that."], "her refusal, her thanks")
+	check(_lines_of("loudmouth").has("He fined me twice, and I'll own I had it coming both times.") and _lines_of("barkeep").has("Never once took a drink on the house. I'd pour it and he'd leave the dime."), "two of the town (%s)" % [said])
+	var bl := _lines_of("baron")
+	check(bl.size() == 4 and bl[0].begins_with("It is a hard day, ma'am,") and bl[1].begins_with("Forgive me, ma'am;"), "the Baron's offer, and his pardon after her answer (%s)" % [bl])
+	check_eq(bl.slice(2), ["Mr. Harlan. A sad day for the county, and I'd not have chosen it to make your acquaintance.",
+			"You have the spring above the creek, I'm told, and the only sweet water for some miles. I have admired it from the road."], "his word to you, and the spring")
+	check_eq(_lines_of("wife"), ["He's not covered over yet.", "You came, Mr. Harlan. He'd have noticed that."], "her refusal, her thanks")
 	check_eq(StoryState.get_fact("nolaw.offer_heard"), true, "you heard the offer")
 	check_eq(StoryState.get_fact("baron.met"), true, "the Baron's met you")
 	check(not m.coffin.visible, "the box is down")
@@ -203,3 +205,33 @@ func test_the_clock_past_it() -> void:
 	var m := f.funeral as Funeral
 	check(m != null and m.done and m.filled.visible and m.men.is_empty(), "buried without you (%s)" % (m.result() if m else {}))
 	check_eq(StoryState.get_fact("nolaw.funeral"), "missed", "missed")
+
+
+## What's said to you at the grave by what you did before (no_law.json scene funeral, #1060), each
+## both ways: the Baron's thanks if you packed the wound, the widow's word if you left him on the
+## road or shook your head at his oath, the foreman's if you sat at his table and wear the badge.
+func test_the_grave_remembers() -> void:
+	var m := Funeral.new()
+	check_eq(m.said_as("baron_you"), "baron_you", "no road played: his plain word")
+	StoryState.set_fact("sheriff.care", "good")
+	check_eq(m.said_as("baron_you"), "baron_you_care", "you packed it: his thanks")
+	check_eq(m.said_as("you_came"), "you_came", "packed, and the badge taken: her thanks")
+	StoryState.set_fact("nolaw.accepted", "shake")
+	check_eq(m.said_as("you_came"), "you_came_shake", "you shook your head at the oath")
+	StoryState.set_fact("sheriff.care", "left him")
+	check_eq(m.said_as("baron_you"), "baron_you", "you left him: no thanks")
+	check_eq(m.said_as("you_came"), "you_came_left", "you left him: 'Mr. Harlan.' and no more")
+	StoryState.set_fact("sheriff.care", "poor")
+	StoryState.set_fact("nolaw.accepted", "nod")
+	check_eq(m.said_as("you_came"), "you_came", "brought in, the badge taken: her thanks")
+	check(not m.foreman_knows_you(), "the foreman: you never sat with him")
+	StoryState.set_fact("nolaw.seen_from", "table")
+	check(not m.foreman_knows_you(), "sat with him, no badge: nothing")
+	StoryState.set_fact("nolaw.deputy", true)
+	check(m.foreman_knows_you(), "sat with him and a deputy now: 'Good morning to you, Deputy.'")
+	StoryState.set_fact("nolaw.seen_from", "yard")
+	check(not m.foreman_knows_you(), "from the yard: he never saw you close")
+	var lines: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/funeral.json")).lines
+	for k: String in ["baron_pardon", "baron_you_care", "baron_spring", "foreman", "you_came_shake", "you_came_left"]:
+		check(lines.has(k) and not (lines[k].any as Array).is_empty(), "%s has its line" % k)
+	m.free()

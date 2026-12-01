@@ -6,7 +6,7 @@ extends RefCounted
 ##   `pass` (Harlan within the folk's talk reach, ValleyFolk._talk_step), `chat` and `chat.reply` (two
 ##   men by each other, in your hearing, ValleyFolk._chat_step: one says, the other answers), `knock`
 ##   and `knock.wait` (a shopkeeper at his door, and again if you stand there), `react.<x>` (Reaction's
-##   stages: shot_far, flee, ring, doc, gun, back), `undertaker` (at a body, ValleyFolk._dead_step),
+##   stages: shot_far, flee, ring, doc, gun, back; `react.shove`, a shove seen, CivilianBrain._saw_shove), `undertaker` (at a body, ValleyFolk._dead_step),
 ##   `room.<x>` (the saloon's bits, SaloonRoom by ValleyFolk.room_line: toast, hail, leave, answer, glass).
 ## The rest of `if`, all of which must hold (each counts toward how specific the line is):
 ##   `regard` the speaker's own band (TownRegard) or a list; `view` his own view of Harlan
@@ -14,8 +14,11 @@ extends RefCounted
 ##   (ValleyFolk.story_holds' shape, each key counts); `day` the day kind; `hour` [from, to) (to past
 ##   24 runs over midnight); `spot` what he's doing there (his block's `do`); `at` a tag of where he
 ##   is (`saloon`, `store`, his block's place or spot); `whom` his version has the man down's name
-##   (true) or not (false); `who_you` his version has Harlan firing; `shaken`; `opinion` {name: at
-##   least}; `once` "ever" (said once in the game, not once a day).
+##   (true) or not (false); `who_you` his version has Harlan firing; `shaken`; `indoors` (true or false:
+##   under a roof, #1272: "Get in and shut it" from a woman already in the saloon); `opinion` {name: at
+##   least}; `once` "ever" (said once in the game, not once a day); `you` tags of Harlan's that must
+##   all be in ctx `you` ("!x": must not be; TownDrunk.you_tags, #1312: what the drunk sees on him and
+##   the town knows he did today), each counting 3; `sober` (true or false: the drunk's own, #1312).
 ## The rules: the most specific line that fits wins (`specificity`, his own pool's one more; then a
 ## line of his own pool before a shared one); a person says a given line once a day; nobody says a line another said in
 ## the last `same_line_s`; the speaker must hold the news (view, whom, who_you are his own
@@ -39,6 +42,9 @@ var last_said := {}
 ## folk's seconds, -1 for good till he's off).
 var blocks: Array[Vector3] = []
 var block_t: Array[float] = []
+## Who barked at each block (#1325: a man who barked walking by, then sat with another, let her bark too):
+## a block holds round where he stands now as well as where he spoke.
+var block_by: Array = []
 ## What was said: [pid, line id, text, on, when].
 var log: Array = []
 
@@ -92,6 +98,9 @@ static func specificity(c: Dictionary) -> int:
 			n += 2 * (c[k] as Dictionary).size()
 		elif k == "opinion":
 			n += (c[k] as Dictionary).size()
+		elif k == "you":
+			for t: Variant in (c[k] if c[k] is Array else [c[k]]):
+				n += 0 if String(t).begins_with("!") else 3  # what he sees on you, over the story's facts (2 each)
 		else:
 			n += int(WEIGHT.get(k, 1))
 	return n
@@ -130,7 +139,16 @@ static func holds(c: Dictionary, ctx: Dictionary) -> bool:
 					any = any or tags.has(String(w))
 				if not any:
 					return false
-			"whom", "who_you", "shaken":
+			"you":
+				var tags: Array = ctx.get("you", [])
+				for w: Variant in (want if want is Array else [want]):
+					var t := String(w)
+					if t.begins_with("!"):
+						if tags.has(t.substr(1)):
+							return false
+					elif not tags.has(t):
+						return false
+			"whom", "who_you", "shaken", "indoors", "sober":
 				if not ctx.has(k) or bool(ctx[k]) != bool(want):
 					return false
 			"opinion":
@@ -203,32 +221,47 @@ func said_today(pid: String, id: String, day: int) -> bool:
 
 ## One bark at Harlan a group as he passes: a man within `group_m` of a group already barked at.
 ## `now` (the folk's seconds) given: a block older than `group_again_s` has lapsed.
-func blocked(at: Vector3, now := -1.0) -> bool:
+func blocked(at: Vector3, now := -1.0, but: Node3D = null) -> bool:
 	for i in blocks.size():
 		var b := blocks[i]
+		if but != null and i < block_by.size() and is_instance_valid(block_by[i]) and block_by[i] == but:
+			continue  # (`but`: his own block doesn't hold him: his set's next line, #1325)
 		if now >= 0.0 and block_t[i] >= 0.0 and now - block_t[i] > group_again_s:
 			continue
 		if Vector2(b.x - at.x, b.z - at.z).length() < group_m:
 			return true
+		var by: Variant = block_by[i] if i < block_by.size() else null
+		if by != null and is_instance_valid(by) and by is Node3D:
+			var n := (by as Node3D).global_position
+			if Vector2(n.x - at.x, n.z - at.z).length() < group_m:
+				return true
 	return false
 
 
-func block(at: Vector3, now := -1.0) -> void:
+func block(at: Vector3, now := -1.0, by: Node3D = null) -> void:
 	blocks.append(at)
 	block_t.append(now)
+	block_by.append(by)
 
 
 ## Harlan's moved on: the groups he's left behind may greet him again next time.
-func clear_far(harlan: Vector3) -> void:
+## (`now` given: a block younger than CLEAR_AFTER_S stays, #1325: off 40 m and straight back, the group you'd
+## just passed greeted you again 2.6 s on.)
+const CLEAR_AFTER_S := 8.0
+func clear_far(harlan: Vector3, now := -1.0) -> void:
 	var keep: Array[Vector3] = []
 	var keep_t: Array[float] = []
+	var keep_by: Array = []
 	for i in blocks.size():
 		var b := blocks[i]
-		if Vector2(b.x - harlan.x, b.z - harlan.z).length() < group_clear_m:
+		if Vector2(b.x - harlan.x, b.z - harlan.z).length() < group_clear_m \
+				or (now >= 0.0 and block_t[i] >= 0.0 and now - block_t[i] < CLEAR_AFTER_S):
 			keep.append(b)
 			keep_t.append(block_t[i])
+			keep_by.append(block_by[i] if i < block_by.size() else null)
 	blocks = keep
 	block_t = keep_t
+	block_by = keep_by
 
 
 func to_dict() -> Dictionary:

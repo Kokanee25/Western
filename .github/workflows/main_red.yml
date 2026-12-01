@@ -1,0 +1,41 @@
+name: Red-main alarm
+
+# #1410 (Sean, 2026-12-01): when main's "Test and build" fails, one line to the session log (the newest
+# open "Session log" issue, else #951): the build number, the commit, the failing jobs and the run's
+# link. Once per red (tools/main_red.py: nothing while main's previous build was red too). A change
+# to the script or this file is tried as a dry run in its own PR on the start of main's newest red.
+
+on:
+  workflow_run:
+    workflows: ["Test and build"]
+    types: [completed]
+    branches: [main]
+  pull_request:
+    paths: [".github/workflows/main_red.yml", "tools/main_red.py"]
+
+jobs:
+  alarm:
+    if: >-
+      github.event_name == 'pull_request'
+      || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: Self-test
+        run: python3 tools/main_red.py --self-test
+      - name: Post to the session log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            python3 tools/main_red.py --latest --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            python3 tools/main_red.py --run=${{ github.event.workflow_run.id }} | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

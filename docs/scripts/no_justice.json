@@ -4,7 +4,7 @@
   "title": "No Justice",
   "mission": "no-justice (built to its four endings, #966; the jail and the release are not built)",
   "year": 1882,
-  "status": "rewritten 2026-11-17 in the house style (#1056): waiting on Sean's Script OK again",
+  "status": "rewritten 2026-12-01 (#1376, #1385): the camp's account, the scalps in the cabin, the cowboy's table line; waiting on Sean's Script OK again",
   "written": "2026-11-12",
   "sources": [
     "docs/missions/no-justice.md (Sean's card of 2026-11-09, on PR #743's branch)",
@@ -15,13 +15,15 @@
   "notes": [
     "Harlan doesn't speak: he answers Joe with the nod and the shake, and by what he does.",
     "Joe: English is his third language (WORDS.md). Exact, plain, few contractions, says a thing once. Never 'heap', 'many moons', dropped verbs or speeches about the land. His talk with the survivors is in Ute and is not written here: a Southern Ute speaker or not at all.",
-    "Nobody says Kett's name (K3, who names him is open). His crew call him 'Red', a cowhand's nickname by look (WORDS.md).",
+    "His crew call him Kett, and that is where Harlan first hears the name (Sean, 2026-11-29, #1362: \"Call him Kett\"; K3). Before the fight nobody names him; the town knows him as the red shirt.",
     "Where Joe and Harlan meet is open (s3); the card says the doctor's office, so that's where it's written. The bold cowboy's part is open (s4): his one line is the card's.",
     "Rule 7 (slurs, Kett one of three men allowed, at a moment that matters): one moment is marked (cabin.bargain) and written without the word. Sean decides whether it gets one; the word is chosen then, and may not be voiceable.",
-    "Rewritten 2026-11-17 (#1056). Sean's lines stay word for word: 'Are you going to stop me?', 'Is that a yes?', 'That was mine to take.'",
+    "Rewritten 2026-11-17 (#1056). Sean's lines stay word for word: 'Are you going to stop me?', 'Is that yes?' (his own period way, 2026-11-18), 'That was mine to take.'",
     "Joe is a man whose wife was murdered, and he talks about horses, dogs, a hat and what her mother will ask. He never says what he feels. 'It is done' and 'It did not give her back' are gone for that reason.",
-    "The town remembers: lines with an 'If:' wait on what you did (carried the sheriff or left him, sat at Earl's table, went out after Cody). Joe has heard all of it.",
-    "Kett has been in the state prison at Cañon City and rates jails by their supper. He has seen Joe's face at the cabin, so in the arrest ending the costume has not held with him."
+    "The town remembers: lines with an 'If:' wait on what you did (carried the sheriff or left him, sat at the stranger's table by Earl's game, went out after Cody). Joe has heard all of it.",
+    "Kett has been in the state prison at Cañon City and rates jails by their supper. He has seen Joe's face at the cabin, so in the arrest ending the costume has not held with him.",
+    "Sean's board notes applied 2026-11-29 (#1362): the crew yell 'Kett', not 'Red' (fight.runs); Kett's bargain_table re-written to what he knows (he wasn't in the saloon).",
+    "Sean, 2026-11-30 (#1059, #1376): the camp says what Kett's men did. camp.what is the survivors' account as Joe gives it: who was killed, that the dead were scalped, and that three of them raped his wife and then killed her. The doctor still stops himself ('His wife... she's dead.'); it is Joe's to tell, and at the camp he does. The proof is in the cabin: the scalps on Kett's saddle (S52). Checked and kept as they are: doctor.who, doctor.warning, doctor.cowboy, camp.shirt, cabin.murder ('He had his hands up.', Sean's card) and the release's lines; the jail's setting now says the killings, not a crime against one woman."
   ],
   "words_to_check": [
     {
@@ -52,7 +54,8 @@
       "what": "The faded red shirt (paid off)",
       "here": [
         "camp.shirt",
-        "fight.runs"
+        "fight.runs",
+        "cabin.scalps"
       ]
     },
     {
@@ -119,19 +122,21 @@
       "status": "P·bible (#1056)"
     },
     {
-      "id": "S39",
-      "what": "The foreman's face (Kett offers to sell who sat with you)",
-      "here": [
-        "cabin.bargain_table"
-      ],
-      "status": "P·bible (#1056)"
-    },
-    {
       "id": "S5",
       "what": "Harlan is a steward (Joe has heard)",
       "here": [
         "ride.carried"
       ]
+    },
+    {
+      "id": "S52",
+      "what": "The scalps on Kett's saddle (the proof in play)",
+      "here": [
+        "camp.what",
+        "cabin.scalps",
+        "cabin.not_mine"
+      ],
+      "status": "P·bible (#1376): Sean's decision of 2026-11-30, the saddle and its place this script's"
     }
   ],
   "cast": [
@@ -162,7 +167,7 @@
     {
       "id": "kett",
       "name": "The red shirt (Silas Kett)",
-      "called": "nobody names him; 'Red' to his crew",
+      "called": "'Kett' to his crew (Sean, 2026-11-29)",
       "bible": "VOICES.md, Silas Kett",
       "brief": "Thirties, a drummer's easy patter on a gunman; light, friendly, quick. Wheedles and whines when cornered; a coward's voice that cracks. Has done time at Cañon City; talks like a man selling something even with his hands tied.",
       "voice": null
@@ -180,7 +185,7 @@
       "name": "Kett's crew (two)",
       "called": "",
       "bible": "WORDS.md, Cowhands",
-      "brief": "Forties, older and rougher, gravel voice; the one who sees Red run.",
+      "brief": "Forties, older and rougher, gravel voice; the one who sees Kett run.",
       "voice": null
     },
     {
@@ -210,7 +215,7 @@
           "words": [
             {
               "text": "Harlan. This is Joe. Riders came through his people's camp the night Earl was shot, with the men off hunting. His wife... she's dead.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -222,18 +227,21 @@
           "id": "doctor.cowboy_table",
           "speaker": "cowboy",
           "trigger": "From the corner, when you come in",
-          "when": "nolaw.seen_from = table (you sat at Earl's table)",
+          "when": "nolaw.seen_from = table (you sat at the stranger's table by Earl's game)",
           "condition": "needling",
-          "delivery": "Doesn't look up from rolling his smoke. Says it to the room.",
+          "delivery": "Doesn't look up from rolling his smoke. Says it to the room. He saw you sit there; he doesn't know the stranger had you by the arm, or that you had no gun.",
           "words": [
             {
-              "text": "That's the one sat at Earl's table. Sat right there.",
-              "status": "new"
+              "text": "That one was in the saloon when Cody shot Earl. Never got up out of his chair.",
+              "status": "rewritten"
             }
           ],
-          "note": "A callback: the saloon followed him here. It makes Joe's question about the badge bite.",
+          "note": "Sean, 2026-12-01 (the board: \"Who is the bold cowboy even talking about?! Harlan didn't sit with Earl\"): Harlan sat at the stranger's table beside the card game, not Earl's. The cowboy now says what he saw: Harlan in his chair while Cody shot Earl. A callback: the saloon followed him here, and it makes Joe's question about the badge bite.",
           "added": "2026-11-17 (#1056)",
-          "takes": []
+          "takes": [],
+          "was": [
+            "That's the one sat at the stranger's table by Earl's game. Sat right there."
+          ]
         },
         {
           "id": "doctor.cowboy_carried",
@@ -312,7 +320,7 @@
           "words": [
             {
               "text": "A jury? They'd stand him a drink.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -333,7 +341,7 @@
           "words": [
             {
               "text": "I'm going today. You coming?",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -351,7 +359,7 @@
           "words": [
             {
               "text": "Good. Get your horse.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -369,7 +377,7 @@
           "words": [
             {
               "text": "No. ... All right.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "note": "the card has no 'no' path yet: Joe goes alone?",
@@ -403,22 +411,80 @@
           "takes": []
         },
         {
+          "id": "camp.horses",
+          "speaker": "joe",
+          "trigger": "As he goes to the survivors, after camp.wait",
+          "when": "any",
+          "condition": "practical",
+          "delivery": "Handing you his reins without looking. The horses are stamping at the burned smell.",
+          "words": [
+            {
+              "text": "Hold him. He doesn't like it here.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "camp.lodges",
+          "speaker": "joe",
+          "trigger": "You walk toward the lodges or the survivors while he's with them",
+          "when": "any",
+          "condition": "hard, low",
+          "delivery": "He comes partway back, a hand up, and stops you well short. Not loud: the survivors shouldn't hear him say it. One a time, at most twice.",
+          "words": [
+            {
+              "text": "Not there, Harlan.",
+              "status": "new"
+            },
+            {
+              "text": "Stay with the horses. They don't know you.",
+              "status": "new"
+            },
+            {
+              "text": "Harlan. They've had white men in this camp already.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "camp.long",
+          "speaker": "joe",
+          "trigger": "You've waited a long while; he looks back at you once",
+          "when": "any",
+          "condition": "flat",
+          "delivery": "Called across, not coming over. Then back to them.",
+          "words": [
+            {
+              "text": "A while yet.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
           "id": "camp.what",
           "speaker": "joe",
           "trigger": "He comes back from the survivors",
           "when": "any",
           "condition": "flat, controlled",
-          "delivery": "A list. If he stops on any of it he won't go on.",
+          "delivery": "A list, in the order they told it to him, one thing at a time. If he stops on any of it he won't go on. Nothing in the voice on the worst of it; it is said the same as the dogs.",
           "words": [
             {
-              "text": "Six men. One says seven. They shot the dogs first. We were four days out, after elk.",
-              "status": "new"
+              "text": "Six men. One says seven. They shot the dogs first. Two old men. My wife's grandmother. Two women down at the creek. They killed them and they scalped them. Three of them raped my wife. Then they killed her. They scalped her too. We were four days out, after elk.",
+              "status": "rewritten"
             }
           ],
           "takes": [],
           "was": [
-            "Six of them. Seven, one says. They came in the night. We were four days gone, hunting. Four days."
-          ]
+            "Six of them. Seven, one says. They came in the night. We were four days gone, hunting. Four days.",
+            "Six men. One says seven. They shot the dogs first. We were four days out, after elk."
+          ],
+          "note": "Sean, 2026-11-30 (#1059, #1376): the camp must say what Kett's men did, so that Joe's revenge is just: the murders, the scalping, and his wife raped and killed. Said, never shown. Who was killed is by relation (no names until a Southern Ute speaker gives them). Five dead and his wife: cabin.scalps counts the same. The game says the old words (built) until Sean taps Script OK. Read blind once (2026-11-30): the dead now come as a list, not one long sentence."
         },
         {
           "id": "camp.shirt",
@@ -430,7 +496,7 @@
           "words": [
             {
               "text": "The one who did it to her wore a red shirt. Old. The red gone out of it. Nobody saw his face.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -451,7 +517,7 @@
           "words": [
             {
               "text": "They rode for the hills. That way.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -472,7 +538,7 @@
           "words": [
             {
               "text": "You saw them ride out.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -502,7 +568,7 @@
           "words": [
             {
               "text": "A Ute kills a white man, the whites burn the camp. So today I'm a cowboy.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -523,7 +589,7 @@
           "words": [
             {
               "text": "I won this hat at monte, from a Texas man. He said it was a good hat. He lied about the cards, too.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -549,13 +615,302 @@
             },
             {
               "text": "They watered here. Took their time.",
-              "status": "new"
+              "status": "built"
             },
             {
               "text": "These are fresh. An hour.",
+              "status": "built"
+            }
+          ],
+          "takes": []
+        },
+        {
+          "id": "ride.trail_horses",
+          "speaker": "joe",
+          "trigger": "Reading the ground, every so often on the trail, in turn with ride.trail: the horses",
+          "when": "any",
+          "condition": "focused",
+          "delivery": "Down on one knee or leaning from the saddle. Half to himself.",
+          "words": [
+            {
+              "text": "All shod. Agency horses aren't.",
+              "status": "new"
+            },
+            {
+              "text": "That one's carrying double. See how deep it goes.",
+              "status": "new"
+            },
+            {
+              "text": "The lame one's dropping back. They don't wait for him.",
               "status": "new"
             }
           ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.trail_camp",
+          "speaker": "joe",
+          "trigger": "Where the trail passes a place they stopped (a fire ring, a flat): in turn with ride.trail",
+          "when": "any",
+          "condition": "focused, contemptuous",
+          "delivery": "Kicking at what they left. Not to you especially.",
+          "words": [
+            {
+              "text": "They made coffee here. Didn't even kick the fire out.",
+              "status": "new"
+            },
+            {
+              "text": "Somebody cleaned a gun here. There's his rag.",
+              "status": "new"
+            },
+            {
+              "text": "Slept here. Six places. That one sat up and smoked.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.trail_fresh",
+          "speaker": "joe",
+          "trigger": "Closer in, every so often: how old the sign is",
+          "when": "nojustice.trail (on the hideout's trail)",
+          "condition": "focused, quicker",
+          "delivery": "Short. He's moving faster after each one.",
+          "words": [
+            {
+              "text": "Still wet, where they came out of the creek.",
+              "status": "new"
+            },
+            {
+              "text": "That's warm yet. They aren't far ahead of us.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.trail_lost",
+          "speaker": "joe",
+          "trigger": "Where the trail crosses rock or splits, and he stops to find it",
+          "when": "any",
+          "condition": "focused",
+          "delivery": "Stopped, looking; then he has it. The pause is real: the player waits with him.",
+          "words": [
+            {
+              "text": "Rock. Wait. ... There. They went on up.",
+              "status": "new"
+            },
+            {
+              "text": "Two split off here. ... No, they came back in, up by the cedar.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.see",
+          "speaker": "joe",
+          "trigger": "Once, he stops and points at the ground, watching you, not the track",
+          "when": "any",
+          "condition": "testing",
+          "delivery": "A test, like the badge. A nod or a shake answers it.",
+          "words": [
+            {
+              "text": "You see it?",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.see_shake",
+          "speaker": "joe",
+          "trigger": "You shake your head, or don't answer",
+          "when": "after ride.see",
+          "condition": "patient, dry",
+          "delivery": "Pointing again, not unkindly. A nod gets nothing: he walks on.",
+          "words": [
+            {
+              "text": "There. Where the grass is laid over.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.stove",
+          "speaker": "joe",
+          "trigger": "Once, on a quiet stretch, after ride.her or in its place",
+          "when": "any",
+          "condition": "quiet",
+          "delivery": "Looking ahead. A plain fact about the hunt; he doesn't say what it means now. Nothing after.",
+          "words": [
+            {
+              "text": "We went for the elk to trade the hides. She wanted a stove. An iron one, from the store in your town.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.grandmother",
+          "speaker": "joe",
+          "trigger": "Once, on a quiet stretch, after ride.her or in its place",
+          "when": "any",
+          "condition": "quiet",
+          "delivery": "Looking ahead. A thing he remembers, not a story; nothing after.",
+          "words": [
+            {
+              "text": "Her grandmother taught her to shoot. Bottles on the creek bank, with an old Spencer.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.soldier",
+          "speaker": "joe",
+          "trigger": "Once, after you reload or clean the sheriff's revolver at a halt with him watching",
+          "when": "any",
+          "condition": "curious, testing",
+          "delivery": "He's watched your hands, not your face. A real question, and a nod or shake answers it.",
+          "words": [
+            {
+              "text": "You load like the soldiers at the fort. Were you one?",
+              "status": "new"
+            }
+          ],
+          "setups": [
+            "S38"
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.soldier_nod",
+          "speaker": "joe",
+          "trigger": "You nod",
+          "when": "after ride.soldier",
+          "condition": "plain",
+          "delivery": "A fact about soldiers he has from her family. Back to the trail.",
+          "words": [
+            {
+              "text": "My wife's uncle scouted for them. One summer, up on the Animas.",
+              "status": "new"
+            }
+          ],
+          "setups": [
+            "S38"
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.soldier_shake",
+          "speaker": "joe",
+          "trigger": "You shake your head",
+          "when": "after ride.soldier",
+          "condition": "dry",
+          "delivery": "He doesn't believe you, and lets it go.",
+          "words": [
+            {
+              "text": "You load like one, anyway.",
+              "status": "new"
+            }
+          ],
+          "setups": [
+            "S38"
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.behind",
+          "speaker": "joe",
+          "trigger": "You fall well behind him on the trail",
+          "when": "any",
+          "condition": "impatient",
+          "delivery": "Over his shoulder; he doesn't stop or wait.",
+          "words": [
+            {
+              "text": "Harlan. They won't wait for us.",
+              "status": "new"
+            },
+            {
+              "text": "Come on. We'll lose the light.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.ahead",
+          "speaker": "joe",
+          "trigger": "You go out ahead of him, onto the tracks",
+          "when": "any",
+          "condition": "sharp",
+          "delivery": "Sharp, then plain. He waits till you're behind him again.",
+          "words": [
+            {
+              "text": "Behind me, Harlan. You're on their tracks.",
+              "status": "new"
+            },
+            {
+              "text": "Not in front. You'll spoil it.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.game",
+          "speaker": "joe",
+          "trigger": "You shoot on the trail (game, a mark, nothing)",
+          "when": "any",
+          "condition": "hard",
+          "delivery": "Not loud. He's already listening to the hills.",
+          "words": [
+            {
+              "text": "Leave it. They'll hear that in the hills.",
+              "status": "new"
+            },
+            {
+              "text": "Now they know somebody's on the trail.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "ride.stopped",
+          "speaker": "joe",
+          "trigger": "You stop and stand a long while",
+          "when": "any",
+          "condition": "flat",
+          "delivery": "He stops too, turned half round. If you still don't come, he goes on.",
+          "words": [
+            {
+              "text": "Harlan.",
+              "status": "new"
+            },
+            {
+              "text": "What is it? ... All right. Come on.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
           "takes": []
         },
         {
@@ -583,7 +938,7 @@
           "words": [
             {
               "text": "The doctor says you know wounds. One of us will want that.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -602,7 +957,7 @@
           "words": [
             {
               "text": "They say the sheriff called a name from the road, and the man kept walking. ... Don't walk off from me.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "note": "A callback: what you did on the road has reached Joe.",
@@ -619,7 +974,7 @@
           "words": [
             {
               "text": "When we have him, don't watch.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -641,7 +996,7 @@
             },
             {
               "text": "How do you want it? Creep in, or shoot from here?",
-              "status": "new"
+              "status": "built"
             }
           ],
           "setups": [
@@ -651,6 +1006,22 @@
           "was": [
             "How do you want it? Quiet, or now?"
           ]
+        },
+        {
+          "id": "ride.mare",
+          "speaker": "joe",
+          "trigger": "On the hillside above the hideout, after the count",
+          "when": "any",
+          "condition": "flat",
+          "delivery": "Only telling you which horse. Nothing in it. Needs a gray mare among the hideout's horses (gameplay; see CHANGES.md part 9).",
+          "words": [
+            {
+              "text": "The gray on the picket line. That's her mare.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
         }
       ]
     },
@@ -675,7 +1046,7 @@
             },
             {
               "text": "Somebody's out there!",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -726,6 +1097,78 @@
           "takes": []
         },
         {
+          "id": "fight.crew_reload",
+          "speaker": "crew1",
+          "trigger": "A man of the crew runs dry",
+          "when": "any",
+          "condition": "fighting, scared",
+          "delivery": "Yelled to his own, ducking down.",
+          "words": [
+            {
+              "text": "I'm empty! Hold 'em!",
+              "status": "new"
+            },
+            {
+              "text": "Dutch! Throw me your belt, I'm out!",
+              "status": "new"
+            },
+            {
+              "text": "Who's got forty-fours?",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "fight.crew_flank",
+          "speaker": "crew1",
+          "trigger": "A man of the crew goes round on you",
+          "when": "any",
+          "condition": "fighting",
+          "delivery": "Shouted, pointing; the man going doesn't answer.",
+          "words": [
+            {
+              "text": "Get round the shack! Get behind 'em!",
+              "status": "new"
+            },
+            {
+              "text": "Shorty! Up the rocks, go round on 'em!",
+              "status": "new"
+            },
+            {
+              "text": "Go round by the corral, I'll keep 'em down!",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "fight.crew_wounded",
+          "speaker": "crew2",
+          "trigger": "A man of the crew is down and can't get up",
+          "when": "any",
+          "condition": "badly hurt, afraid",
+          "delivery": "Calling, not to you. Weaker each time, still voiced: fewer words, not quieter.",
+          "words": [
+            {
+              "text": "Dutch! I'm hit bad! Dutch!",
+              "status": "new"
+            },
+            {
+              "text": "Somebody pull me in. Oh God. Somebody.",
+              "status": "new"
+            },
+            {
+              "text": "Don't leave me out here! Boys!",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
           "id": "fight.runs",
           "speaker": "crew2",
           "trigger": "The red shirt breaks for the cabin",
@@ -734,14 +1177,18 @@
           "delivery": "Yelled after him, as much contempt as fear.",
           "words": [
             {
-              "text": "Red! Where you going? Red, you yellow son of a bitch!",
+              "text": "Kett! Where you going? Kett, you yellow son of a bitch!",
               "status": "built"
             }
           ],
           "setups": [
             "S1"
           ],
-          "takes": []
+          "takes": [],
+          "was": [
+            "Red! Where you going? Red, you yellow son of a bitch!"
+          ],
+          "note": "Sean, 2026-11-29 (the board: \"Call him Kett\"; #1362): his crew call him by his name. Harlan first hears it here (K3)."
         },
         {
           "id": "fight.crew_quit",
@@ -753,7 +1200,17 @@
           "words": [
             {
               "text": "I quit! Don't shoot!",
-              "status": "new"
+              "status": "built"
+            },
+            {
+              "text": "Don't shoot! I only held the horses! I never touched no woman!",
+              "status": "new",
+              "added": "2026-12-01 (#1394)"
+            },
+            {
+              "text": "All right! I'm throwing it out! See? It's out!",
+              "status": "new",
+              "added": "2026-12-01 (#1394)"
             }
           ],
           "takes": [],
@@ -779,7 +1236,22 @@
             },
             {
               "text": "Red shirt's running! The shack!",
-              "status": "new"
+              "status": "built"
+            },
+            {
+              "text": "One in the rocks. Above the shack.",
+              "status": "new",
+              "added": "2026-12-01 (#1394)"
+            },
+            {
+              "text": "That one's going round. Your side.",
+              "status": "new",
+              "added": "2026-12-01 (#1394)"
+            },
+            {
+              "text": "He's loading. Now, Harlan.",
+              "status": "new",
+              "added": "2026-12-01 (#1394)"
             }
           ],
           "setups": [
@@ -849,7 +1321,7 @@
       "title": "The cabin",
       "when": "Inside the main cabin",
       "built": false,
-      "setting": "Harlan forces the door (a kick, or through a wall), Joe close behind. The red shirt is cornered, frightened and unarmed; he surrenders and begs to be taken in. Joe draws his knife and asks if Harlan is going to stop him. The nod answers: nod, I'll stop you; shake, I won't. Stepping between them, drawing on the man or walking out answer too.",
+      "setting": "Harlan forces the door (a kick, or through a wall), Joe close behind. Kett's saddle hangs on a peg inside the door, S. KETT cut in the cantle, and the camp's scalps are tied to its strings: the first thing Joe sees (S52). The red shirt is cornered, frightened and unarmed; he surrenders and begs to be taken in. Joe draws his knife and asks if Harlan is going to stop him. The nod answers: nod, I'll stop you; shake, I won't. Stepping between them, drawing on the man or walking out answer too.",
       "lines": [
         {
           "id": "cabin.barred",
@@ -865,7 +1337,7 @@
             },
             {
               "text": "I'll shoot through the door! I will!",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -899,13 +1371,54 @@
           "words": [
             {
               "text": "It weren't only me. Ask them. Ask any of them. Hell, they're dead, ain't they. It weren't only me.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
           "was": [
             "It weren't only me. Ask them. It weren't only me."
           ]
+        },
+        {
+          "id": "cabin.scalps",
+          "speaker": "joe",
+          "trigger": "Joe comes in and sees the saddle by the door, before he goes to Kett",
+          "when": "Joe in the cabin (any ending he walks in on)",
+          "condition": "counting",
+          "delivery": "He doesn't look at Kett yet. He takes them off the saddle strings one at a time, counting under his breath, and puts them inside his shirt. Only the end is said aloud, to nobody. Then he draws the knife.",
+          "words": [
+            {
+              "text": "Four. Five. ... And hers.",
+              "status": "new"
+            }
+          ],
+          "setups": [
+            "S52",
+            "S1"
+          ],
+          "note": "The proof in play (Sean, 2026-11-30, #1059): the camp's dead, counted as camp.what gave them (two old men, her grandmother, two women, and his wife). The saddle has Kett's name, which Harlan has just heard yelled in the fight, so the scalps, the name and the red shirt in the corner are one man. Joe takes them to bury; nothing of them is shown closer than the saddle.",
+          "added": "2026-11-30 (#1376)",
+          "takes": []
+        },
+        {
+          "id": "cabin.not_mine",
+          "speaker": "kett",
+          "trigger": "Joe takes them down",
+          "when": "after cabin.scalps",
+          "condition": "terrified, lying",
+          "delivery": "Too quick, with his own name cut in the leather a yard from him. The salesman's lie, and he can hear it isn't selling.",
+          "words": [
+            {
+              "text": "That ain't... that ain't my rig! That's one of them boys' out there. I never raised no hair in my life, Deputy, I swear to God!",
+              "status": "new"
+            }
+          ],
+          "setups": [
+            "S52"
+          ],
+          "added": "2026-11-30 (#1376)",
+          "takes": [],
+          "note": "Read blind once (2026-11-30): the first wording ('That ain't my rig! That's theirs, out there! I never took no hair') was too tidy for a man cracking; 'raise hair' is the period's phrase."
         },
         {
           "id": "cabin.knife",
@@ -917,7 +1430,7 @@
           "words": [
             {
               "text": "Look at me. You were at my camp.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -952,22 +1465,24 @@
           "id": "cabin.bargain_table",
           "speaker": "kett",
           "trigger": "After cabin.bargain, when Harlan hasn't moved",
-          "when": "nolaw.seen_from = table (you sat with the stranger)",
+          "when": "any",
           "condition": "panic, selling",
-          "delivery": "Faster. He has remembered something he can sell.",
+          "delivery": "Faster, running on, cracking: he is selling the one thing he has before the knife.",
           "words": [
             {
-              "text": "I know you. You're the one he sat with. I can tell you who he is, Deputy. Him at your table. His whole business.",
-              "status": "new"
+              "text": "His name, Deputy, I'll give you his name. Where he's at, who he pays, all of it. Just call him off. Call him off, Deputy!",
+              "status": "built"
             }
           ],
           "setups": [
-            "K4",
-            "S39"
+            "K4"
           ],
-          "note": "A hint only: he never says it. K11 and K14 stay shut.",
+          "note": "Sean, 2026-11-29 (the board: \"He wouldn't know Harlan was at the bar and sat with the bold cowboy\"; #1362): Kett wasn't in the saloon, so he can't know who sat with whom. Re-written to what he does know: who pays (VOICES.md). It no longer waits on nolaw.seen_from. A hint only: he never says the name; K11 and K14 stay shut. Was 'When: nolaw.seen_from = table'. Read blind once (2026-11-29): the first wording was too composed for a man with a knife coming.",
           "added": "2026-11-17 (#1056)",
-          "takes": []
+          "takes": [],
+          "was": [
+            "I know you. You're the one he sat with. I can tell you who he is, Deputy. Him at your table. His whole business."
+          ]
         },
         {
           "id": "cabin.ask",
@@ -994,12 +1509,16 @@
           "delivery": "He wants it said plainly, with your head.",
           "words": [
             {
-              "text": "Is that a yes?",
+              "text": "Is that yes?",
               "status": "built",
               "note": "Sean's"
             }
           ],
-          "takes": []
+          "takes": [],
+          "was": [
+            "Is that a yes?"
+          ],
+          "note": "Sean, 2026-11-18 (#1059): Sean's period way (#1288)."
         },
         {
           "id": "cabin.nod",
@@ -1011,7 +1530,7 @@
           "words": [
             {
               "text": "Take him. Go on. See what your badge does.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1030,7 +1549,7 @@
           "words": [
             {
               "text": "Bless you, Deputy. Bless you. I always did say a town wants law. I'll come quiet as a lamb.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1048,7 +1567,7 @@
           "words": [
             {
               "text": "Go outside, Harlan.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "added": "2026-11-17 (#1056)",
@@ -1064,7 +1583,7 @@
           "words": [
             {
               "text": "Get the horses.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1112,6 +1631,151 @@
           "takes": []
         },
         {
+          "id": "back.bury",
+          "speaker": "joe",
+          "trigger": "Once, on the ride back",
+          "when": "Joe took the scalps (cabin.scalps), any ending",
+          "condition": "plain",
+          "delivery": "A hand flat on his shirt where they are. Said ahead, not to you.",
+          "words": [
+            {
+              "text": "These go in the ground tomorrow, with the others.",
+              "status": "new"
+            }
+          ],
+          "setups": [
+            "S52"
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "back.wash",
+          "speaker": "joe",
+          "trigger": "At the first creek on the way back, he gets down",
+          "when": "revenge (shake)",
+          "condition": "flat",
+          "delivery": "Handing you the reins. He washes his hands and the knife a long time; the player can wait or not.",
+          "words": [
+            {
+              "text": "Hold my horse.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "back.tell",
+          "speaker": "joe",
+          "trigger": "Once, nearer town",
+          "when": "revenge (shake)",
+          "condition": "level",
+          "delivery": "A real question; a nod or shake answers it. He has thought about the camp, not himself.",
+          "words": [
+            {
+              "text": "In town they'll ask what happened out here. You going to tell them?",
+              "status": "new"
+            }
+          ],
+          "setups": [
+            "S12"
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "back.tell_nod",
+          "speaker": "joe",
+          "trigger": "You nod",
+          "when": "after back.tell",
+          "condition": "level",
+          "delivery": "An instruction. The hat is gone; this is the costume's reason said another way. A shake gets nothing.",
+          "words": [
+            {
+              "text": "Then tell them I did it. Just me.",
+              "status": "new"
+            }
+          ],
+          "setups": [
+            "S12"
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "back.outside_ahead",
+          "speaker": "joe",
+          "trigger": "Setting off home, and again if you come up beside him",
+          "when": "outside (you killed the red shirt outside, fight.mine)",
+          "condition": "cold",
+          "delivery": "An order. He never says why. He doesn't ride beside you all the way back.",
+          "words": [
+            {
+              "text": "Ride on ahead, Harlan.",
+              "status": "new"
+            },
+            {
+              "text": "Go on in front.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "back.outside_mother",
+          "speaker": "joe",
+          "trigger": "Once, on the ride back",
+          "when": "outside",
+          "condition": "flat",
+          "delivery": "To the road ahead. The lie is the point; he doesn't explain it.",
+          "words": [
+            {
+              "text": "Her mother'll ask who killed him. I'll tell her I did.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "back.murder_front",
+          "speaker": "joe",
+          "trigger": "Setting off home, and again if you drop back beside or behind him",
+          "when": "murder (you shot the red shirt with his hands up)",
+          "condition": "cold, watchful",
+          "delivery": "He keeps you where he can see your gun hand, and never says so.",
+          "words": [
+            {
+              "text": "Ride in front of me.",
+              "status": "new"
+            },
+            {
+              "text": "No. In front.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
+          "id": "back.murder_home",
+          "speaker": "joe",
+          "trigger": "Where the camp's trail leaves the town road",
+          "when": "murder",
+          "condition": "flat",
+          "delivery": "He turns off without stopping. Once.",
+          "words": [
+            {
+              "text": "I'm going home this way. Don't follow me.",
+              "status": "new"
+            }
+          ],
+          "added": "2026-12-01 (#1394)",
+          "takes": []
+        },
+        {
           "id": "back.kett",
           "speaker": "kett",
           "trigger": "On the ride back, every so often",
@@ -1129,11 +1793,11 @@
             },
             {
               "text": "Who learned you to tie a man like this? The Army?",
-              "status": "new"
+              "status": "built"
             },
             {
               "text": "I've rode in worse company. Not a deal worse.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1151,7 +1815,7 @@
           "words": [
             {
               "text": "I can gag him.",
-              "status": "new"
+              "status": "built"
             }
           ],
           "takes": [],
@@ -1166,7 +1830,7 @@
       "title": "The jail and the release",
       "when": "Salt Creek, the arrest ending (C8 a: P until Sean nods)",
       "built": false,
-      "setting": "Kett sits a couple of days in Harlan's jail. Then the train brings Rourke's officer with a paper: a crime against a Ute woman on the reservation is the United States' matter, not the county's. Harlan hands him over on the platform, and the officer turns him loose for want of a witness the court will hear. Later Kett walks Main Street.",
+      "setting": "Kett sits a couple of days in Harlan's jail. Then the train brings Rourke's officer with a paper: the killings at a Ute camp on the reservation are the United States' matter, not the county's. Harlan hands him over on the platform, and the officer turns him loose for want of a witness the court will hear. Later Kett walks Main Street.",
       "lines": [
         {
           "id": "jail.kett",
@@ -1278,7 +1942,7 @@
       ]
     }
   ],
-  "rewritten": "2026-11-17",
+  "rewritten": "2026-12-01 (#1376, #1385): the camp's account, the scalps in the cabin, the cowboy's table line; 2026-12-01 (#1394): the thin scenes built out (the ride, the hideout, the camp, the way back); waiting on Sean's Script OK",
   "facts": [
     {
       "fact": "sheriff.care",
@@ -1294,8 +1958,7 @@
       "values": "table / yard / heard / away",
       "exists": true,
       "used": [
-        "doctor.cowboy_table",
-        "cabin.bargain_table"
+        "doctor.cowboy_table"
       ]
     },
     {
@@ -1347,8 +2010,8 @@
   "kept": [
     {
       "line": "cabin.ask, cabin.unclear, fight.mine",
-      "words": "Are you going to stop me? / Is that a yes? / That was mine to take.",
-      "why": "Sean's lines (2026-11-09), word for word. The blind reader heard 'Is that a yes?' as present-day. A period way, if Sean wants one: 'Is that yes?'"
+      "words": "Are you going to stop me? / Is that yes? / That was mine to take.",
+      "why": "Sean's lines (2026-11-09), word for word; 'Is that a yes?' became 'Is that yes?' on his call of 2026-11-18 (#1059)."
     },
     {
       "line": "fight.crew_*",
@@ -1356,5 +2019,5 @@
       "why": "Barks in a gunfight: plain on purpose."
     }
   ],
-  "rewritten_at": "2026-11-17T15:56:06Z"
+  "rewritten_at": "2026-12-01T03:34:47Z"
 }

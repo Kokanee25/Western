@@ -1,0 +1,97 @@
+class_name FolkSave
+extends RefCounted
+## ValleyFolk's save (#1365, split from valley_folk.gd, moves only): what a save keeps of the town's
+## day (`save_dict`) and putting it back (`load_dict`, `load_laid`); the shape unchanged.
+
+## The town's people it works for: the node others call, which holds the state.
+var vf: ValleyFolk
+
+
+func _init(folk: ValleyFolk) -> void:
+	vf = folk
+
+
+# --- Saved (SaveGame, #1138) -------------------------------------------------------------------
+
+## What a save keeps of the town's day: who's a body in the world and who's a row on the book, the
+## dead and the buried, who's laid out where, who an act sent off, the hands you've played. (The
+## acts themselves aren't kept: nobody sleeps in the middle of one; a man an act had goes back to
+## his day.)
+func save_dict() -> Dictionary:
+	var lay := {}
+	for id: StringName in vf.laid:
+		lay[id] = {"place": String(vf.laid[id].place), "at": vf.laid[id].at}
+	var here: Array[StringName] = []
+	for id: StringName in vf.people:
+		if vf.roster.folk_man(id) != null:
+			here.append(id)
+	# (The order men came into the world isn't kept: a load brings them in its own. By name: a
+	# StringName's own order is its pointer's.)
+	here.sort_custom(func(x: StringName, y: StringName) -> bool: return String(x) < String(y))
+	# The dead not yet taken away (#1051): since when, and whether anyone's seen them.
+	var dead := {}
+	for id: StringName in vf.dead_out:
+		dead[id] = {"since": vf.dead_out[id].since, "day": vf.dead_out[id].day, "seen": vf.dead_out[id].seen}
+	return {"state": vf.state.duplicate(), "here": here, "book": vf.book.rows.duplicate(true), "laid": lay,
+			"gone_for_good": vf.gone_for_good.duplicate(), "kept_out": vf.kept_out.duplicate(), "hands": vf._your_hands,
+			"news": vf.news.save_dict() if vf.news else {}, "news_day": vf._news_day, "dead_out": dead,
+			"kept": vf.kept.duplicate(true), "regard": vf.regard.save_dict() if vf.regard else {},
+			"overheard": vf.overheard.save_dict() if vf.overheard else {},
+			"drunk": vf.drunk.to_dict() if vf.drunk else {}, "notes": vf.notes.to_dict() if vf.notes else {}}
+
+
+## A save's town day put back on a fresh town, before its people's bodies are (`SaveGame.apply`):
+## the same men in the world (each at his spot: the body's own place follows) and on the book.
+func load_dict(d: Dictionary) -> void:
+	if not vf.daybook._ready_once():
+		vf.roster._prebuild()
+	vf.gone_for_good = (d.gone_for_good as Dictionary).duplicate()
+	vf.kept_out = (d.kept_out as Dictionary).duplicate()
+	vf._your_hands = int(d.hands)
+	if vf.news and not (d.get("news", {}) as Dictionary).is_empty():
+		vf.news.load_dict(d.news)
+	vf._news_day = int(d.get("news_day", -1))
+	if vf.regard:
+		vf.regard.load_dict(d.get("regard", {}))
+	if vf.overheard:
+		vf.overheard.load_dict(d.get("overheard", {}))
+	if vf.drunk:
+		vf.drunk.from_dict(d.get("drunk", {}))
+	if vf.notes:
+		vf.notes.from_dict(d.get("notes", {}))
+	vf.kept = (d.get("kept", {}) as Dictionary).duplicate(true)
+	vf.dead_out.clear()
+	for id: StringName in d.get("dead_out", {}):
+		var e: Dictionary = d.dead_out[id]
+		vf.dead_out[id] = {"since": e.since, "day": e.day, "seen": e.seen, "undertaker": false, "sent": 0.0}
+	vf._last_hour = NAN
+	vf._look = 0.0
+	vf.daybook._step(0.0)
+	var here: Array = d.here
+	for id: StringName in vf.people.keys():
+		if not here.has(id):
+			vf.roster._gone(id, true)
+	for id: StringName in here:
+		if vf.roster.folk_man(id) == null and not vf.roster._person(id).is_empty():
+			if vf.roster._person(id).has("act"):
+				vf.roster.take(id, vf.roster.door(FolkRoster.home_of(vf.roster._person(id))), Vector3.FORWARD)
+			else:
+				vf.roster._bring(vf.roster._person(id), false)
+	for id: StringName in vf.gone_for_good:
+		var man := vf.roster.folk_man(id)
+		vf.people.erase(id)
+		if man:
+			man.queue_free()
+	for id: StringName in d.state:
+		var st: StringName = d.state[id]
+		if st in [&"act", &"called"]:
+			st = &"in" if here.has(id) else &"out"
+		vf.state[id] = st
+	vf.book.rows = (d.book as Dictionary).duplicate(true)
+
+
+## The save's dead laid out again under their sheets, once their bodies lie as saved.
+func load_laid(d: Dictionary) -> void:
+	for id: StringName in d.laid:
+		if vf.roster.folk_man(id) != null:
+			vf.indoors.lay_out(id, StringName(String(d.laid[id].place)))

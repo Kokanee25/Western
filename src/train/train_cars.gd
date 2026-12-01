@@ -91,9 +91,12 @@ static func shapes(car: Dictionary, t: TrainTuning) -> Array[Dictionary]:
 			var cab := 2.6
 			# The boiler and smokebox, in front of the cab.
 			out.append({"cylinder": true, "radius": 0.62, "height": l - cab - 1.4,
-				"at": Vector3(0.0, 1.75, (1.2 + l - cab) * 0.5 - mid), "colour": colour, "solid": true, "surface": wood})
+				"at": Vector3(0.0, 1.75, (1.2 + l - cab) * 0.5 - mid), "colour": colour, "solid": true, "surface": wood,
+				"part": &"boiler"})
 			box.call(1.9, 2.4, -0.25, 0.25, 2.3, 3.4, colour.darkened(0.2))  # the stack
+			out[-1].part = &"stack"
 			box.call(3.6, 4.6, -0.35, 0.35, 2.3, 2.8, colour)  # the steam dome
+			out[-1].part = &"dome"
 			# The cab: its front (the backhead) and sides, its roof; open behind to the tender.
 			var red := Color(0.32, 0.12, 0.08)
 			box.call(l - cab, l - cab + 0.08, -1.1, 1.1, DECK, DECK + 2.1, red)
@@ -101,6 +104,8 @@ static func shapes(car: Dictionary, t: TrainTuning) -> Array[Dictionary]:
 			box.call(l - cab, l - 0.75, -1.1, -1.02, DECK, DECK + 2.1, red)
 			box.call(l - cab, l - 0.75, 1.02, 1.1, DECK, DECK + 2.1, red)
 			box.call(l - cab - 0.15, l + 0.1, -1.18, 1.18, DECK + 2.1, DECK + 2.18, red.darkened(0.3))
+			for k in 4:  # (the cab's four: torn off whole by a strike on it, WreckBreaks)
+				out[-1 - k].part = &"cab"
 			# The pilot: a wedge ahead of the frame that shoves what's on the line aside.
 			var hull := PackedVector3Array()
 			for p in [Vector3(-0.12, 0.12, 0.0), Vector3(0.12, 0.12, 0.0), Vector3(-0.12, 0.9, 0.0), Vector3(0.12, 0.9, 0.0),

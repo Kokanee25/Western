@@ -59,6 +59,9 @@ class _World:
 	var space: RID
 	## body id -> the body, for what a line met.
 	var bodies := {}
+	## The ground's bodies among them (Ground, its dug tiles): body id -> body, so an edit of the
+	## ground looks at these, not every body (#1383: the valley's ~30 ms an edit).
+	var grounds := {}
 	var frame := -1
 
 
@@ -351,6 +354,7 @@ static func _on_removed(n: Node) -> void:
 	if n is CollisionObject3D:
 		var id := (n as CollisionObject3D).get_rid().get_id()
 		for w: _World in _worlds.values():
+			w.grounds.erase(id)
 			if w.bodies.erase(id):
 				w.native.remove_bodies(PackedInt64Array([id]))
 	elif n is CollisionShape3D:
@@ -359,11 +363,18 @@ static func _on_removed(n: Node) -> void:
 			_now.append(p)
 
 
-static func _on_ground_changed(_area: Rect2) -> void:
+static func _on_ground_changed(area: Rect2) -> void:
 	for w: _World in _worlds.values():
-		for b: Variant in w.bodies.values():
-			if is_instance_valid(b) and (b is Ground or b is GroundTile):
-				_now.append(b)
+		for b: Variant in w.grounds.values():
+			if not is_instance_valid(b):
+				continue
+			if b is GroundTile:
+				# (only the tiles the edit touched: a tile's a square of the ground's centred on it)
+				var t := b as GroundTile
+				var half := t._cell * (t._n - 1) * 0.5 + 0.1
+				if not area.intersects(Rect2(t.global_position.x - half, t.global_position.z - half, half * 2.0, half * 2.0), true):
+					continue
+			_now.append(b)
 
 
 static func _move_pending(frame: int) -> void:
@@ -434,6 +445,8 @@ static func _take(bodies: Array) -> void:
 		(pack[1] as Array).append(_kind_of(co))
 		(pack[2] as Array).append(_disabled(co))
 		w.bodies[id] = co
+		if co is Ground or co is GroundTile:
+			w.grounds[id] = co
 	for w: _World in by:
 		var pack: Array = by[w]
 		w.native.add_bodies(PackedInt64Array(pack[0]), PackedInt32Array(pack[1]), PackedInt64Array(pack[2]))

@@ -116,10 +116,14 @@ func _physics_process(delta: float) -> void:
 	_prep_phase()
 	if time_by_why and Prof.on:
 		_tick_by_why(due)
-		return
-	for man: HumanBody in due:
-		if is_instance_valid(man) and man.is_inside_tree():
-			man.people_tick(man.tick_dt)
+	else:
+		for man: HumanBody in due:
+			if is_instance_valid(man) and man.is_inside_tree():
+				man.people_tick(man.tick_dt)
+	# What you hear of them (C6, #1375): their steps, guns and falls, this tick's.
+	var ts := Prof.start()
+	MenSounds.tick(men)
+	Prof.stop(&"men_sounds", ts)
 
 
 ## A lab's switch (tools/people_after_blast.gd, #495): each man's tick timed and summed by why he
