@@ -81,6 +81,7 @@ func load_dict(d: Dictionary) -> void:
 		var man := vf.roster.folk_man(id)
 		vf.people.erase(id)
 		if man:
+			FolkRoster.free_note(man, "folk_save")
 			man.queue_free()
 	for id: StringName in d.state:
 		var st: StringName = d.state[id]

@@ -946,6 +946,7 @@ func result() -> Dictionary:
 func reset() -> void:
 	for n: Node in _made:
 		if is_instance_valid(n):
+			FolkRoster.free_note(n, "hideout.reset")
 			n.queue_free()
 	var p := player()
 	if p:

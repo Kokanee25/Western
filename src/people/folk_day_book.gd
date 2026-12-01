@@ -665,6 +665,7 @@ func to_undertaker(id: StringName) -> void:
 	vf.people.erase(id)
 	vf.state[id] = &"buried"
 	if man != null:
+		FolkRoster.free_note(man, "daybook.to_undertaker")
 		man.queue_free()
 	if id == &"earl":
 		_story("nolaw.earl", "undertaker")

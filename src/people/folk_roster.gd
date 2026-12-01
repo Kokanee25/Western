@@ -675,6 +675,7 @@ func _gone(id: StringName, cut := false) -> void:
 		# (Out of his name first: brought again this frame, the new body takes it, not an @Node3D@ one
 		# the save would see as another man.)
 		man.name = String(man.name) + "_gone"
+		FolkRoster.free_note(man, "roster._gone")
 		man.queue_free()
 
 
@@ -755,6 +756,7 @@ func release(id: StringName) -> void:
 	vf.people.erase(id)
 	vf.state[id] = &"out"
 	if man != null and is_instance_valid(man):
+		FolkRoster.free_note(man, "roster.release")
 		man.queue_free()
 
 
@@ -901,3 +903,18 @@ func report() -> Dictionary:
 		out[String(id)] = d
 	out["_day"] = {"day": vf.daybook.town_day(), "kind": String(vf.daybook.day_kind(vf.daybook.town_day())), "shows": vf.lights.report() if vf.lights else {}}
 	return out
+
+
+## TEMPORARY (#1284, PR #1402's CI-only red: Joe freed in the cabin's run 2): a watched man freed says
+## where from (the stack at the request, not at the frame's end). Out again once the cause is found.
+static var free_ids: Dictionary = {}
+
+
+static func free_note(n: Variant, why: String) -> void:
+	if free_ids.is_empty() or not (n is Node) or not is_instance_valid(n):
+		return
+	var pid: Variant = (n as Node).get(&"person_id")
+	if pid == null or not free_ids.has(StringName(pid)):
+		return
+	var st := get_stack().slice(1, 12).map(func(f: Dictionary) -> String: return "%s:%d %s" % [String(f.source).get_file(), f.line, f.function])
+	print("  #1284 FREELOG f%d %s %s: %s" % [Engine.get_physics_frames(), (n as Node).name, why, " < ".join(st)])

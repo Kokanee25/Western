@@ -7,6 +7,42 @@ extends TestCase
 
 var holder: Node
 var valley: Node
+## (#1284: PR #1402's CI-only red, Joe freed in run 2) What went on round him: who left and why, hours
+## passed, your deeds, each with the stack that sent it. Printed when he goes.
+var _seen: Array[String] = []
+
+
+func _ready() -> void:
+	FolkRoster.free_ids = {&"joe": true}
+	Events.hours_passed.connect(_on_hours)
+	Events.person_left.connect(_on_left)
+	Events.deed.connect(_on_deed)
+
+
+func after_all() -> void:
+	FolkRoster.free_ids = {}
+	Events.hours_passed.disconnect(_on_hours)
+	Events.person_left.disconnect(_on_left)
+	Events.deed.disconnect(_on_deed)
+
+
+func _log(what: String) -> void:
+	var st := get_stack().slice(2, 10).map(func(f: Dictionary) -> String: return "%s:%d %s" % [String(f.source).get_file(), f.line, f.function])
+	_seen.append("f%d %s <- %s" % [Engine.get_physics_frames(), what, " < ".join(st)])
+	if _seen.size() > 30:
+		_seen.pop_front()
+
+
+func _on_hours(hours: float, why: StringName) -> void:
+	_log("hours_passed %.1f %s" % [hours, why])
+
+
+func _on_left(who: Node, why: StringName) -> void:
+	_log("person_left %s %s" % [who.name if is_instance_valid(who) else "?", why])
+
+
+func _on_deed(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void:
+	_log("deed %s %s -> %s" % [actor.name if is_instance_valid(actor) else "?", kind, target.name if is_instance_valid(target) else "?"])
 
 
 func after_each() -> void:
@@ -70,6 +106,7 @@ func test_joe_walks_from_the_door_to_kett_ten_times() -> void:
 	var reached := 0
 	var sides := [0.0, 0.3, -0.3, 0.15, -0.15, 0.4, -0.4, 0.05, -0.25, 0.25]
 	for run in 10:
+		_seen.clear()
 		var m := await _start()
 		check(m != null and not m.done, "run %d starts" % run)
 		if m == null:
@@ -90,6 +127,9 @@ func test_joe_walks_from_the_door_to_kett_ten_times() -> void:
 			# (#1402's CI, run 2 twice, never here: say which went and what the cabin was doing)
 			check(false, "run %d: %s freed in state %s (%s)" % [run, "Joe" if not is_instance_valid(m.joe) else "Kett",
 					m.state, m.timeline.slice(-14)])
+			var pw := _player().wounds if _player() else null
+			print("  #1284 diag: player conscious %s, out_cold %.2f\n    %s" % [
+					pw.physiology.is_conscious() if pw else null, pw.out_cold if pw else -1.0, "\n    ".join(_seen)])
 			return
 		var d := NoJusticeCabin._flat(m.joe.global_position, m.kett.global_position)
 		var hops := m.timeline.filter(func(e: Array) -> bool: return String(e[1]).begins_with("Joe over the"))
@@ -107,6 +147,9 @@ func test_joe_walks_from_the_door_to_kett_ten_times() -> void:
 		var ok := got and m.stabs > 0 and d < 0.95 and hops.is_empty() and not m.store_shut()
 		print("  run %d (kicked at %+.2f): %s, asked %.2f m from Kett, at the knife %.2f m (in the storeroom %s), its door shut %s, step-overs %d" % [
 				run, sides[run], m.state, asked_d, d, m.hideout.in_storeroom(m.joe.global_position), m.store_shut(), hops.size()])
+		for e: String in _seen:
+			if not e.contains(" deed "):
+				print("    #1284: %s" % e)
 		check(ok, "run %d: Joe walked to Kett (%s; %.2f m; %s)" % [run, m.state, d, hops])
 		if ok:
 			reached += 1
