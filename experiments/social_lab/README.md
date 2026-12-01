@@ -1,0 +1,95 @@
+# The social lab (#1423)
+
+Sean, 2026-12-01: "a social simulator side program... not tied to the in-game... just running and go
+through all the thousands of scenarios... to make sure they're all working and they all make sense and
+they're all lining up." A lab (labs measure; parts live in the game): the town's minds run with no
+scene, no bodies, no rendering and no physics, for thousands of seeded days, every rule checked each
+step, and what happened written in words.
+
+```sh
+python3 experiments/social_lab/run.py --days=1000 --seeds=1-20          # ~4 min a seed; 20 seeds ~20 min on 4 cores
+python3 experiments/social_lab/run.py --report-only --out=build/social_lab  # the reports again from the JSON
+python3 experiments/social_lab/run.py --save-check=3:40 --seeds=1-3     # saved day 3 at 15:00, loaded: the same after?
+godot --headless -s res://experiments/social_lab/lab_main.gd -- --seed=1 --days=30 --out=build/x   # one seed
+```
+
+Writes in `build/social_lab/` (`--out`): `summary.md` (rule failures and oddities first; Harlan's verbs
+and their answers; incidents; the missions table; day kinds; encounters and the pairs who never meet;
+seating; line coverage; script errors), `chronicle.md` (the first seed's first week, a day at a time),
+`people.md` (each person's full days that week: where, when, with whom, every line said and heard),
+`demand.md` / `demand.json` (the line demand list), and `seed_N.json` per seed.
+
+## What runs, and what stands in
+
+**The game's own code, unchanged:** ValleyFolk (out of the tree: its data, clock, book and state) and
+its FolkDayBook (the hour, the town's day, day kinds, each man's block and round legs `_leg_step`, the
+news' turn `_news_turn`, talk sets `line_for`, `bark_ctx`, `bark_for`), FolkRoster's spots and
+`point_of_lot`, ValleyLayout, TownBook, TownNews (records from `Events.noise`/`deed`/`person_died`,
+versions from `heard`/`saw_down`/`found`/`_rough`/`table`/`bar`/`night`, telling `_piece`/`_told`, the
+book's telling `_book_step`, `overnight`, `view_of_harlan`, `line_of`, `to_say`), TownRegard
+(`saw_harlan`, `opinions`, `band`), TownBarks (`pick`, `holds`, `specificity`), TownScript, Overheard
+(`tags_of`, `heard_day`), TownDrunk (`jibe`, `answer`, `_let_go`, `_in_jail`, `round_bought`),
+StoryState and Missions (`ready`, `acts`). The save check uses ValleyFolk.save_dict and each system's
+`load_dict` as FolkSave.load_dict calls them.
+
+**Tokens** (`lab_tokens.gd`): the game's HumanBody, CivilianBrain, Senses and Player with only what
+builds or ticks a body overridden (no mesh, skeleton, physics, PeopleTick; `face` does nothing). A
+token man has his id, seed, dials and a Physiology (alive, conscious); his Senses' `sees` asks the
+stand-in world.
+
+**The stand-in world** (`lab_town.gd`): where each man is (his block's place: a lot's ground or walk, a
+building's room `hall:`, a building on the book `in:`, a way out of town `away:`; a point by ValleyLayout),
+who sees whom (the same place, or both out of doors within 60 m by day, 14 m by night: the people
+layout's reaches), who hears a shot (300 m awake, 60 m asleep), who's near enough to talk (the same
+place). A step is a quarter hour (28 s of the game's real time; TownNews's frame ages are shifted to
+match, as its own `load_dict` shifts them).
+
+**The lab's own pieces, where the game's need a body** (said so, not copied): pairing two calm men in
+one place for telling (TownNews.step pairs bodies within 3 m), choosing an exchange to hear
+(Overheard.fitting needs bodies stood at posts and the player: the lab asks the same rules, each
+exchange's cast free at spots of its place by `tags_of`, the opener's `if` by `TownBarks.holds`, not
+heard today by `heard_day`, in fitting's order), the speaker when Harlan comes by (ValleyFolk._talk_step's
+order: his news, his set's line, a `pass` bark), the card table's deeds (ValleyFolk._on_table_deed's two
+calls; its pot's place is the room's), and the undertaker coming on a man nobody saw die
+(`_dead_step` walks a body: the lab makes its `news.found` call at six the next morning).
+
+## The scenario generators (`lab_scenarios.gd`, seeded)
+
+- **Harlan** walks an hour at a time (away a fifth of the time, the saloon most evenings) and does none
+  to three verbs a day at any hour, to whoever's there: shove, kick, shoot to wound or kill, fire in the
+  air, draw, aim, get drunk at the bar, buy a round, win a pot, have a bluff called, call a cheat (true or
+  false), No Law's night verbs, nod or shake at Sarge's jibe, stand Sarge a drink, walk him to the jail,
+  let him go, arrest a man. Verbs the game hasn't got are listed as missing, not invented: help, cheat at
+  the cards, ignore a crime, look the other way, detain, the drunk tank, take a man to jail.
+- **The missions**: each dawn every act the table has ready (Missions.ready) starts at its hours, its
+  `sets` given values the game's own conditions test for (missions.json, valley_folk.json, the town's
+  script, the moments). No Law's night has Cody shoot Earl at the cards (a story record).
+- **Incidents**, about one day in ten: a man shot or killed by a rider, a man dying of nothing anyone
+  did, a fight between two townsmen, a theft, an arrest, a fire, the train. Payday and Sunday come from
+  the calendar.
+
+## The rules (`lab_checks.gd`, each failure with its seed, day and hour)
+
+`sensed_unseen` (a version saw/heard by a man the world had unable to), `news_early` (told by a man who
+doesn't hold it), `told_apart` (told across places, not overnight), `dead_learn` / `dead_talk` /
+`dead_walk`, `asleep_talk`, `heard_twice` (a man, Harlan included, hears the same words twice in a
+town day), `regard_bounds`, `regard_wrong_way` (a deed's regard against its dial, his view of Harlan
+unchanged), `two_places` (on the book and at a spot), `day_kind` (Sunday and payday by the calendar,
+uneasy after a killing or shooting the town knew of, and only then), `act_early`, `verb_unanswered`,
+`slot_unfilled`, `empty_line`. And the save check: carried on vs. saved and loaded mid-day, the first
+difference in lines said, versions held or places, with each piece the game's save leaves out put back
+in turn to name the one a load misses.
+
+`tests/test_social_lab.gd` runs two seeds for four days: no script error, and no failure but the known
+findings (its `KNOWN`, each an issue).
+
+## What the lab can't say yet
+
+- **Leads** in what's overheard: the script marks none (no exchange says where a man is or what's
+  planned in a way the game can check), so "a lead is true when heard and leads somewhere" has nothing
+  to run on: a finding.
+- **A townsman's funeral**: only the sheriff's exists (an act); `if_dies` lines in people.json aren't
+  wired to anything, so "the dead don't attend their own funeral" and "the eulogy fires for the right
+  people" are findings, not checks.
+- **Ties** beyond likes/dislikes: people.json has no family or debts as data.
+- **Seating**: who sits with whom is each man's day (his block's card chair), not a seating system.

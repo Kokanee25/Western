@@ -214,7 +214,9 @@
   (`heard.you`). The card table's are started between hands (`CardGame.between_talk` -> `table_break`), the band's
   between tunes. The one-line `chat` goes out the same way (`murmur`). Bench: `experiments/overheard/` (run.py: what
   you hear in four game hours at the bar, the back table, the porch, the store's walk, walking the street, the livery,
-  the hotel's porch; `why_not` says what stopped each). **By day** (#1325) the street's company gather where their
+  the hotel's porch; `why_not` says what stopped each). **The social lab** (#1423, `experiments/social_lab/`, its README): these minds (the day
+  book, the news, regard, barks, exchanges, Sarge, StoryState and Missions) run with no scene on tokens for thousands of
+  seeded days, every rule checked; the chronicle, encounters, line coverage and the line demand list; `tests/test_social_lab.gd`. **By day** (#1325) the street's company gather where their
   exchanges are: the store's walk and benches by morning (the preacher stops there 8-10), the livery's doors 13-15 (the
   smith at `livery_post`, tagged smithy too), the hotel's porch from three, the saloon's walk at five; a man mid-exchange
   stays on his leg up to `EXCHANGE_HOLD_S` (ValleyFolk) to finish it, and the one-line chat leaves alone the men
