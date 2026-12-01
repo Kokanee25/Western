@@ -81,6 +81,9 @@ const LAND_G := 3.0
 
 ## Cars waiting to break up (indices into bodies): a jackknife's two, a tick apart.
 var _to_break: Array[int] = []
+## Off a bridge, what breaks from its own blow (#1399): frames at their sills, trucks, wheels, the
+## engine's stack, dome, cab and boiler.
+var breaks: WreckBreaks
 ## The cars of boards, which break into sections (the engine and tender are iron: they don't).
 const BREAKS: Array[StringName] = [&"ore", &"box", &"express", &"coach"]
 
@@ -145,13 +148,16 @@ func start(what: Dictionary) -> void:
 	# hole like a beam: the trestle lab, #623).
 	fell = StringName(what.get("kind", "")) == &"fell"
 	_pitch = 70.0 if fell else 15.0
+	if fell:
+		breaks = WreckBreaks.new(self)
 	for i in bodies.size():
 		_y0[i] = (bodies[i].body as RigidBody3D).global_position.y
 		if fell:
 			# Off a bridge it strikes what's left of it on the way down (#1372).
 			var rb := bodies[i].body as RigidBody3D
 			rb.contact_monitor = true
-			rb.max_contacts_reported = 8
+			# (every wheel and the frame on the ground: what breaks reads them all, #1399)
+			rb.max_contacts_reported = 96
 	for j in sim.cars.size() - 1:
 		_couple(j, j + 1)
 	if StringName(what.get("kind", "")) == &"fell":
@@ -267,10 +273,12 @@ func tick(delta: float) -> void:
 			rb.visible = false
 			events.append({"t": time, "what": "lost", "body": i})
 			continue
+		if breaks:
+			breaks.read(i, rb)
 		_plough(rb)
 		if fell:
 			_strikes(i, rb)
-			if not bodies[i].kind in BREAKS:
+			if bodies[i].kind in [&"engine", &"tender"] and rb.mass > 4000.0:
 				_soil(i, rb, delta)
 		_v_last[i] = rb.linear_velocity
 		_w_last[i] = rb.angular_velocity
@@ -287,8 +295,11 @@ func tick(delta: float) -> void:
 			events.append({"t": time, "what": "landed", "car": int(bodies[i].car), "g": snappedf(jolt, 0.1)})
 		var tilt := rad_to_deg(rb.global_basis.y.angle_to(Vector3.UP))
 		_throw_riders(i, jolt, tilt)
-		if bodies[i].part == "whole" and dv.length() > tuning.car_break_dv and bodies[i].kind in BREAKS and not telescoped.has(i):
+		# (Off a bridge a car's frame breaks where its sills do: WreckBreaks.)
+		if not fell and bodies[i].part == "whole" and dv.length() > tuning.car_break_dv and bodies[i].kind in BREAKS and not telescoped.has(i):
 			_break_car(i, dv.length())
+	if breaks:
+		breaks.tick()
 	# Cars a jackknife broke, one a tick (a car's sections are three models built: ~a frame's share).
 	while not _to_break.is_empty():
 		var j: int = _to_break.pop_front()
@@ -750,8 +761,8 @@ const TELESCOPE_IN := 0.1  # (m: less is a knock, and they part again)
 
 
 func _telescopes(i: int, rb: RigidBody3D) -> void:
-	if rb.sleeping or rb.freeze or bodies[i].part == "roof" or bodies[i].part == "broken":
-		return
+	if rb.sleeping or rb.freeze or not String(bodies[i].part) in ["whole", "front", "back"]:
+		return  # (a roof, a broken car's ghost, a part torn off: nothing to telescope)
 	var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
 	if st == null:
 		return
@@ -760,7 +771,7 @@ func _telescopes(i: int, rb: RigidBody3D) -> void:
 		if not (o is RigidBody3D) or not (o as Node).is_in_group(GROUP) or not (o as Node).has_meta(&"wreck_i"):
 			continue
 		var j := int((o as Node).get_meta(&"wreck_i"))
-		if j == i or body(j) == null or bodies[j].part == "broken" or bodies[j].car == bodies[i].car or j in telescoped.get(i, []):
+		if j == i or body(j) == null or not String(bodies[j].part) in ["whole", "front", "back", "roof"] or bodies[j].car == bodies[i].car or j in telescoped.get(i, []):
 			continue
 		if not (bodies[i].kind in BREAKS or bodies[j].kind in BREAKS):
 			continue  # two iron cars don't telescope

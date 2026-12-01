@@ -324,6 +324,21 @@ func run(spec: Dictionary) -> Dictionary:
 	await _probe_contacts(tr)
 	var out := summary(spec, tr, train, t_fire, t_off, fired, broken_before, empty_report)
 	if train.wreck != null:
+		# What broke (#1399): each part torn off, how far it lies from where it came off (along the ground).
+		var pieces := []
+		for bi in train.wreck.bodies.size():
+			var b: Dictionary = train.wreck.bodies[bi]
+			var rb := train.wreck.body(bi)
+			if rb != null and b.has("torn_at"):
+				var d := rb.global_position - (b.torn_at as Vector3)
+				pieces.append({"car": int(b.car), "part": String(b.part), "t": snappedf(float(b.t), 0.01),
+					"thrown_m": snappedf(Vector2(d.x, d.z).length(), 0.1), "drop_m": snappedf(-d.y, 0.1)})
+		out["pieces"] = pieces
+		if train.wreck.breaks:
+			var bend := {}
+			for bi: int in train.wreck.breaks.worst_bend:
+				bend[str(train.wreck.bodies[bi].car)] = train.wreck.breaks.worst_bend[bi]
+			out["worst_bend"] = bend
 		out["engine_rest"] = await _engine_rest(train)
 	return out
 
@@ -352,7 +367,7 @@ func _engine_rest(train: Train) -> Dictionary:
 		await e.get_tree().physics_frame
 	var st := PhysicsServer3D.body_get_direct_state(e.get_rid())
 	var touch := []
-	var l := float(train.sim.cars[0].length)
+	var l := float(train.sim.cars[0].trucks.x + train.sim.cars[0].trucks.y)
 	for k in st.get_contact_count():
 		var obj := st.get_contact_collider_object(k)
 		var at := e.global_transform.affine_inverse() * st.get_contact_local_position(k)

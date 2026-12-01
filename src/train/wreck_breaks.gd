@@ -31,6 +31,8 @@ var _hits := {}
 ## Body index -> [[t, v, w, basis], ...] over BLOW_S.
 var _motion := {}
 var _queue: Array[Dictionary] = []
+## Body index -> [the time, its contacts' forces then] (`_forces`, once a tick).
+var _fit := {}
 var _apart: Array[Array] = []
 ## Body index -> the engine's shell split (once).
 var split := {}
@@ -55,13 +57,13 @@ func read(i: int, rb: RigidBody3D) -> void:
 		var owner_id := rb.shape_find_owner(idx)
 		if owner_id < 0:
 			continue
-		tick.append([rb.shape_owner_get_owner(owner_id), st.get_contact_local_position(k), st.get_contact_impulse(k)])
+		tick.append([rb.shape_owner_get_owner(owner_id), st.get_contact_local_position(k), st.get_contact_local_normal(k)])
 	var h: Array = _hits.get_or_add(i, [])
 	h.append([t, tick])
 	while h.size() > 1 and float(h[0][0]) < t - BLOW_S + 0.001:
 		h.pop_front()
 	var m: Array = _motion.get_or_add(i, [])
-	m.append([t, rb.linear_velocity, rb.angular_velocity, rb.global_basis])
+	m.append([t, rb.linear_velocity, rb.angular_velocity, rb.global_basis, st.inverse_inertia_tensor.inverse()])
 	while m.size() > 1 and float(m[0][0]) < t - BLOW_S - 0.001:
 		m.pop_front()
 
@@ -77,8 +79,8 @@ func tick() -> void:
 			_apart.remove_at(k)
 	for i in w.bodies.size():
 		var rb := w.body(i)
-		if rb == null or rb.freeze or rb.sleeping or not _motion.has(i) or (_motion[i] as Array).size() < 2:
-			continue
+		if rb == null or rb.freeze or rb.sleeping or not _motion.has(i) or w.time - float(_motion[i][0][0]) < BLOW_S - 0.001:
+			continue  # (a whole blow's window read first)
 		var b: Dictionary = w.bodies[i]
 		if b.part == "whole" and b.kind in TrainWreck.BREAKS and not w.telescoped.has(i):
 			_sills(i, rb)
@@ -103,21 +105,96 @@ func _on_part(i: int, rb: RigidBody3D, m: float, p: Vector3, shapes: Array) -> V
 	var com := rb.global_transform * rb.center_of_mass
 	var r := p - com
 	var r0 := (first[3] as Basis) * (rb.global_basis.inverse() * r)
-	var v_now := rb.linear_velocity + rb.angular_velocity.cross(r)
+	var last: Array = mo[-1]
+	var v_now: Vector3 = (last[1] as Vector3) + (last[2] as Vector3).cross(r)
 	var v_was: Vector3 = (first[1] as Vector3) + (first[2] as Vector3).cross(r0)
 	var f := m * ((v_now - v_was) / span - Vector3.DOWN * 9.81)
 	if not shapes.is_empty():
-		f -= _impulse(i, shapes) / span
+		f -= _contact_force(i, rb, shapes)
 	return f
 
 
-func _impulse(i: int, shapes: Array) -> Vector3:
-	var j := Vector3.ZERO
-	for tk: Array in _hits.get(i, []):
-		for c: Array in tk[1]:
-			if c[0] in shapes:
-				j += c[2] as Vector3
-	return j
+## What the contacts on `shapes` push body i with over the blow, N (world).
+func _contact_force(i: int, rb: RigidBody3D, shapes: Array) -> Vector3:
+	var f := Vector3.ZERO
+	for c: Array in _forces(i, rb):
+		if c[0] in shapes:
+			f += c[2] as Vector3
+	return f
+
+
+## The contacts' forces on body i over the blow: [[shape owner, point (world), force (world)], ...].
+## (Jolt's own contact impulses read ~170 times a resting engine's weight here, so they aren't used.)
+## What all of them together put on it is its change of momentum less its weight, F = M (a - g), and
+## of its spin about its centre of mass, T = d(I w)/dt (Newton and Euler, over the blow). That is
+## shared among the points it touches as pushes along their normals, none pulling (a contact only
+## pushes), the least that give both: min |A p - [F; T]|^2 + e |p|^2, p >= 0, by projected gradient.
+## Only for a real blow (past twice its weight, or the turn it would give a metre off): resting, or
+## rolling and sliding, nothing it touches is struck.
+func _forces(i: int, rb: RigidBody3D) -> Array:
+	var cached: Array = _fit.get(i, [])
+	if not cached.is_empty() and float(cached[0]) == w.time:
+		return cached[1]
+	var out := []
+	var mo: Array = _motion[i]
+	var first: Array = mo[0]
+	var span := maxf(w.time - float(first[0]), 1.0 / Engine.physics_ticks_per_second)
+	# (the speeds read with the contacts, at the tick's start: the wreck's own tick sets some after)
+	var big := rb.mass * (((mo[-1][1] as Vector3) - (first[1] as Vector3)) / span - Vector3.DOWN * 9.81)
+	var inertia: Basis = mo[-1][4]
+	var spin := (inertia * (mo[-1][2] as Vector3) - inertia * (first[2] as Vector3)) / span
+	var weight := rb.mass * 9.81
+	if big.length() > 2.0 * weight or spin.length() > 2.0 * weight:
+		var com := rb.global_transform * rb.center_of_mass
+		# The points (one a shape a 10 cm cell over the blow's ticks), each normal into the body.
+		var seen := {}
+		var pts := []
+		for tk: Array in _hits.get(i, []):
+			for c: Array in tk[1]:
+				var key := [c[0], Vector3i(((c[1] as Vector3) * 10.0).round())]
+				if seen.has(key):
+					continue
+				seen[key] = true
+				var n := (c[2] as Vector3).normalized()
+				if n.dot(com - (c[1] as Vector3)) < 0.0:
+					n = -n
+				pts.append([c[0], c[1], n, ((c[1] as Vector3) - com).cross(n)])
+		var p := _pushes(pts, big, spin)
+		for k in pts.size():
+			out.append([pts[k][0], pts[k][1], (pts[k][2] as Vector3) * p[k]])
+	_fit[i] = [w.time, out]
+	return out
+
+
+## The pushes p_k >= 0 along normals n_k (with moments m_k = r_k x n_k) nearest to giving force F and
+## moment T: projected gradient on |sum p_k n_k - F|^2 + |sum p_k m_k - T|^2 + e |p|^2.
+static func _pushes(pts: Array, f: Vector3, t: Vector3) -> PackedFloat64Array:
+	var n := pts.size()
+	var p := PackedFloat64Array()
+	p.resize(n)
+	if n == 0:
+		return p
+	var lip := 0.0
+	for c: Array in pts:
+		lip += 1.0 + (c[3] as Vector3).length_squared()
+	var step := 1.0 / maxf(lip, 1.0e-6)
+	var eps := 1.0e-3 * lip / n
+	# A start that already carries F: shared evenly over the points it faces.
+	var face := 0.0
+	for c: Array in pts:
+		face += maxf((c[2] as Vector3).dot(f.normalized()), 0.0)
+	for k in n:
+		p[k] = maxf((pts[k][2] as Vector3).dot(f.normalized()), 0.0) / maxf(face, 1.0e-6) * f.length()
+	for it in 80:
+		var rf := -f
+		var rt := -t
+		for k in n:
+			rf += (pts[k][2] as Vector3) * p[k]
+			rt += (pts[k][3] as Vector3) * p[k]
+		for k in n:
+			var g := (pts[k][2] as Vector3).dot(rf) + (pts[k][3] as Vector3).dot(rt) + eps * p[k]
+			p[k] = maxf(p[k] - step * g, 0.0)
+	return p
 
 
 ## The speed a part at p had at the blow's start (it keeps its way when its fastening goes).
@@ -133,38 +210,37 @@ func _sills(i: int, rb: RigidBody3D) -> void:
 	var car: Dictionary = w.train.sim.cars[w.bodies[i].car]
 	var l: float = car.length
 	var mid: float = (car.trucks.x + car.trucks.y) * 0.5
-	var hits: Array = _hits.get(i, [])
-	var mo: Array = _motion[i]
-	var span := maxf(w.time - float(mo[0][0]), 1.0 / Engine.physics_ticks_per_second)
 	# The contacts' forces along the car (u from its front), up and across it, in its own frame.
 	var fu: Array[float] = []
 	var fy: Array[float] = []
 	var fx: Array[float] = []
 	var inv := rb.global_basis.inverse()
 	var xf_inv := rb.global_transform.affine_inverse()
-	for tk: Array in hits:
-		for c: Array in tk[1]:
-			var lp := xf_inv * (c[1] as Vector3)
-			var lj := inv * (c[2] as Vector3) / span
-			fu.append(clampf(lp.z + mid, 0.0, l))
-			fy.append(lj.y)
-			fx.append(lj.x)
+	for c: Array in _forces(i, rb):
+		var lp := xf_inv * (c[1] as Vector3)
+		var lj := inv * (c[2] as Vector3)
+		fu.append(clampf(lp.z + mid, 0.0, l))
+		fy.append(lj.y)
+		fx.append(lj.x)
 	if fu.is_empty():
 		return
 	var m := rb.mass
 	var z := 0.13 * 0.25 * 0.25 / 6.0 * 4.0
 	var hold_v := tuning.sill_mor_mpa * 1.0e6 * z
-	var hold_x := tuning.sill_mor_mpa * 1.0e6 * (0.25 * 0.13 * 0.13 / 6.0 * 4.0)
+	if car.kind in [&"coach", &"express", &"box"]:
+		hold_v += tuning.body_truss_knm * 1000.0  # (its sides a truss over the sills)
+	# Across, the side sills as a pair 2.4 m apart (the floor ties them).
+	var hold_x := tuning.sill_mor_mpa * 1.0e6 * 0.13 * 0.25 * (tuning.car_width - 0.13)
 	var worst := 0.0
 	var at := l * 0.5
-	for pass in 2:
-		var f: Array[float] = fy if pass == 0 else fx
+	for along_y in 2:
+		var f: Array[float] = fy if along_y == 0 else fx
 		var mm := _moments(fu, f, m, l)
 		for k in mm.size():
 			var u := l * (k + 1) / (mm.size() + 1)
 			var moment: float = mm[k]
 			var hold := hold_x
-			if pass == 0:
+			if along_y == 0:
 				# Sagging (its middle pushed down against its ends: the moment's sign up here) the truss
 				# rods under it take their share.
 				hold = hold_v + (tuning.truss_rods_kn * 1000.0 * 0.5 if moment > 0.0 else 0.0)
@@ -327,7 +403,7 @@ func _engine(i: int, rb: RigidBody3D) -> void:
 					shapes.append_array(more)
 					m += float(parts[o].m)
 					carried.append(o)
-			var crush := _impulse(i, _shapes_of(rb, "boiler")).length() / BLOW_S
+			var crush := _contact_force(i, rb, _shapes_of(rb, "boiler")).length()
 			if not split.has(i) and crush >= tuning.boiler_split_kn * 1000.0:
 				split[i] = true
 				rb.set_meta(&"boiler_split", true)
@@ -441,7 +517,7 @@ func _piece(i: int, rb: RigidBody3D, at: Transform3D, m: float, nm: String, part
 	nb.set_meta(&"surface", &"metal" if part != "cab" else &"wood")
 	nb.set_meta(&"wreck_part", part)
 	nb.contact_monitor = true
-	nb.max_contacts_reported = 8
+	nb.max_contacts_reported = 16
 	nb.linear_velocity = q.was[0]
 	nb.angular_velocity = q.was[1]
 	rb.mass = maxf(rb.mass - m, rb.mass * 0.3)

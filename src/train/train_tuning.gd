@@ -266,9 +266,14 @@ const coupler_air_pull_b := 390.0
 ## four 5 x 10 in sills (TrainModels' underframe) at the Wood Handbook's modulus of rupture for
 ## longleaf pine dry, 100 MPa (FPL-GTR-282, table 5-3a): 4 x 0.13 x 0.25^2 / 6 x 100 MPa = 540 kN m
 ## either way; sagging, two 1 3/8 in wrought-iron truss rods (~330 MPa, 2 x 335 kN) 0.5 m under them
-## add ~335. Across (on its side) the sills bend the flat way: 4 x 0.25 x 0.13^2 / 6 x 100 MPa = 280.
+## add ~335. A coach's, express car's or boxcar's sides are a truss too (posts, braces, the belt rail and
+## plate: an 1870s car body carried itself as two Howe trusses ~2 m deep), `body_truss_knm` more either
+## way: a 4 x 6 in pine chord each side top and bottom at ~40 MPa along the grain (the Wood Handbook's
+## crushing strength, ~50, less its joints) ~400 kN, 2 m apart, two sides. Across (on its side) the side
+## sills work as a pair 2.4 m apart, the floor tying them: 0.0325 m^2 x 100 MPa x 2.4 m ~ 7,800 kN m.
 @export var sill_mor_mpa := 100.0
 @export var truss_rods_kn := 670.0
+@export var body_truss_knm := 1600.0
 ## A truck is held to its car by the king bolt through the centre plates: a 1 1/2 in wrought-iron bolt
 ## (~1,140 mm^2), in shear at ~40,000 psi (276 MPa: a machinist's handbook's wrought iron in shear,
 ## five sixths of its ~48,000 psi tensile) 315 kN, pulled at the root of its thread (three quarters of
