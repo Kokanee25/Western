@@ -44,7 +44,6 @@ static func apply(camera: Camera3D, on: bool, block_k: float, steps: float) -> v
 	else:
 		var m := camera.get_node_or_null(^"DepthMosaic")
 		if m != null:
-			FreeLog.note(m, "depth_mosaic.gd:47")
 			m.queue_free()
 
 

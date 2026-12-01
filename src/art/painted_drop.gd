@@ -30,7 +30,6 @@ func painted() -> bool:
 
 func _build() -> void:
 	for c in get_children():
-		FreeLog.note(c, "painted_drop.gd:33")
 		c.free()
 	_cloth = MeshInstance3D.new()
 	_cloth.name = "Cloth"

@@ -946,8 +946,6 @@ func result() -> Dictionary:
 func reset() -> void:
 	for n: Node in _made:
 		if is_instance_valid(n):
-			FreeLog.note(n, "hideout.reset")
-			FreeLog.note(n, "no_justice_hideout.gd:950")
 			n.queue_free()
 	var p := player()
 	if p:

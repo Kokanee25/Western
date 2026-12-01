@@ -561,7 +561,6 @@ func hand_over() -> void:
 			folk.sheriff_scene = null
 	for n: Node in _made:
 		if is_instance_valid(n):
-			FreeLog.note(n, "sheriff_dies.gd:564")
 			n.queue_free()
 	queue_free()
 
@@ -578,6 +577,5 @@ func reset() -> void:
 			folk.sheriff_scene = null
 	for n: Node in _made:
 		if is_instance_valid(n):
-			FreeLog.note(n, "sheriff_dies.gd:580")
 			n.queue_free()
 	queue_free()

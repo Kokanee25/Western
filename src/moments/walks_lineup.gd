@@ -72,6 +72,5 @@ func result() -> Dictionary:
 func reset() -> void:
 	for m in men:
 		if is_instance_valid(m):
-			FreeLog.note(m, "walks_lineup.gd:75")
 			m.queue_free()
 	queue_free()

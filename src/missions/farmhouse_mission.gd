@@ -210,7 +210,6 @@ func begin(place_player := false) -> void:
 	var range_spawn := street.get_node_or_null(^"OutlawSpawn") as OutlawSpawner
 	# (Standing: a man you've already put down stays where he lies, #562.)
 	if range_spawn and range_spawn.outlaw and is_instance_valid(range_spawn.outlaw) and not range_spawn.outlaw.limp:
-		FreeLog.note(range_spawn.outlaw, "farmhouse_mission.gd:213")
 		range_spawn.outlaw.queue_free()
 	var riders := town.take_riders() if town else _valley_riders()
 	var ids: Array[StringName] = []
@@ -257,7 +256,6 @@ func begin(place_player := false) -> void:
 	_rovers_out(street, ids)
 	for left: HumanBody in riders.values():
 		if is_instance_valid(left) and not left.is_inside_tree():
-			FreeLog.note(left, "farmhouse_mission.gd:259")
 			left.free()
 	_hostage(street, town)
 	for b in brains:
@@ -467,7 +465,6 @@ func tuning_line(kind: String) -> String:
 ## The rancher (the town's, taken from in front of the livery) tied into the bedroom's chair.
 func _hostage(street: Node, town: TownLife) -> void:
 	if town != null and town.rancher != null and is_instance_valid(town.rancher):
-		FreeLog.note(town.rancher, "farmhouse_mission.gd:468")
 		town.rancher.queue_free()
 	var seat := Farmhouse.use_point("hostage")
 	var chair := Seating.free_chair_near(get_tree(), seat[0], 1.2)

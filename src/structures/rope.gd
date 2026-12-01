@@ -241,7 +241,6 @@ func part(y: float) -> void:
 func mend() -> void:
 	for n in _fallen:
 		if is_instance_valid(n):
-			FreeLog.note(n, "rope.gd:244")
 			n.queue_free()
 	_fallen.clear()
 	sections.clear()

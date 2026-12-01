@@ -664,7 +664,6 @@ static func _wheelset(t: TrainTuning) -> Node3D:
 			var src := mi.mesh as ArrayMesh
 			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, src.surface_get_arrays(0))
 			am.surface_set_material(am.get_surface_count() - 1, mi.material_override)
-		FreeLog.note(n, "train_models.gd:667")
 		n.free()
 		_wheelset_mesh = am
 	var mi := MeshInstance3D.new()

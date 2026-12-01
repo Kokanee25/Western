@@ -18,7 +18,6 @@ func build() -> void:
 	add_member("rail", &"beam", &"weathered_pine", Vector3(length + 0.1, 0.08, 0.12), Vector3(length * 0.5, 1.14, 0.0))
 	for c in cans:
 		if is_instance_valid(c):
-			FreeLog.note(c, "can_rail.gd:21")
 			c.free()
 	cans.clear()
 	for i in can_count:

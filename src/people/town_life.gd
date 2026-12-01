@@ -56,7 +56,6 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for man: HumanBody in _waiting.values():
 			if is_instance_valid(man) and not man.is_inside_tree():
-				FreeLog.note(man, "town_life.gd:59")
 				man.free()
 		_waiting.clear()
 

@@ -416,7 +416,6 @@ static func source(side: String) -> Dictionary:
 			cloth.append(m)
 	var skel := mi.get_node_or_null(mi.skeleton) as Skeleton3D if mi else null
 	if skel == null or mi.skin == null:
-		FreeLog.note(root, "held_hand.gd:419")
 		root.free()
 		return out
 	var model_rest := {}
@@ -459,7 +458,6 @@ static func source(side: String) -> Dictionary:
 	var cut := _cut(mi, skel, names, alias, to_hand, points)
 	out["points"] = points
 	if cut == null:
-		FreeLog.note(root, "held_hand.gd:461")
 		root.free()
 		return out
 	out["mesh"] = cut
@@ -474,7 +472,6 @@ static func source(side: String) -> Dictionary:
 						"material": _own_material(c, false, si)})
 				out["triangles"] = int(out.triangles) + cm.surface_get_array_index_len(0) / 3
 	out["parts"] = parts
-	FreeLog.note(root, "held_hand.gd:475")
 	root.free()
 	var skin := Skin.new()
 	for i in names.size():

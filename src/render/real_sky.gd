@@ -179,10 +179,8 @@ func _detach() -> void:
 	if is_instance_valid(_dc) and _dc.sun:
 		_dc.sun.shadow_opacity = _shadow_before
 	if is_instance_valid(_clouds):
-		FreeLog.note(_clouds, "real_sky.gd:182")
 		_clouds.queue_free()
 	if is_instance_valid(_far):
-		FreeLog.note(_far, "real_sky.gd:184")
 		_far.queue_free()
 	_clouds = null
 	_far = null

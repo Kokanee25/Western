@@ -992,7 +992,6 @@ func _draw_knife() -> void:
 
 func _put_knife_away() -> void:
 	if knife != null and is_instance_valid(knife):
-		FreeLog.note(knife, "no_justice_cabin.gd:995")
 		knife.queue_free()
 	knife = null
 	if joe and is_instance_valid(joe):
@@ -1210,13 +1209,11 @@ func result() -> Dictionary:
 func reset() -> void:
 	_put_knife_away()
 	if kett_brain and is_instance_valid(kett_brain):
-		FreeLog.note(kett_brain, "no_justice_cabin.gd:1212")
 		kett_brain.queue_free()
 	if hideout and is_instance_valid(hideout) and (_made.has(hideout) or opts.get("hideout") == hideout):
 		hideout.reset()
 	for n: Node in _made:
 		if is_instance_valid(n) and n != hideout:
-			FreeLog.note(n, "no_justice_cabin.gd:1217")
 			n.queue_free()
 	var p := player()
 	if p:

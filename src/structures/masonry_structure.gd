@@ -279,7 +279,6 @@ func _fling(m: StructureMember, v: Vector3, split: bool) -> void:
 		bodies.append(rb)
 	else:
 		for c in parts:
-			FreeLog.note(c, "masonry_structure.gd:282")
 			c.queue_free()
 		for side in 2:
 			var half := m.size

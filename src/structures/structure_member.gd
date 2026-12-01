@@ -321,9 +321,7 @@ func rest(free_nodes := false) -> void:
 		_rest_mesh = null
 		_rest_shape = null
 		pieces = _NO_PIECES
-		FreeLog.note(mi, "structure_member.gd:324")
 		mi.free()
-		FreeLog.note(cs, "structure_member.gd:325")
 		cs.free()
 
 
@@ -430,9 +428,7 @@ func _notification(what: int) -> void:
 	if fire_slot >= 0:
 		fire_core.release(fire_slot)  # nothing heats it now, nothing it heats
 	if _rest_mesh:
-		FreeLog.note(_rest_mesh, "structure_member.gd:431")
 		_rest_mesh.free()
-		FreeLog.note(_rest_shape, "structure_member.gd:432")
 		_rest_shape.free()
 
 
@@ -1000,5 +996,4 @@ func _throw_chips(direction: Vector3, seed: int) -> void:
 	while _chips.size() > t.max_chips:
 		var old: Variant = _chips.pop_front()
 		if is_instance_valid(old):
-			FreeLog.note((old as Node), "structure_member.gd:999")
 			(old as Node).queue_free()

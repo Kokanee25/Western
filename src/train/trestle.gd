@@ -779,7 +779,6 @@ func _spikes_to(rail_rb: RigidBody3D, id: StringName) -> void:
 		if sp.rail != id or sp.target == rail_rb or not is_instance_valid(sp.joint) or not is_instance_valid(sp.body):
 			continue
 		var at := (sp.joint as Node3D).global_position
-		FreeLog.note((sp.joint as Node), "trestle.gd:782")
 		(sp.joint as Node).queue_free()
 		var j := PinJoint3D.new()
 		j.name = "Spikes"
@@ -810,7 +809,6 @@ func _rail_spikes_broken(m: StructureMember) -> void:
 			go.append(k)
 			continue
 		if is_instance_valid(sp.joint):
-			FreeLog.note((sp.joint as Node), "trestle.gd:812")
 			(sp.joint as Node).queue_free()
 		var j := PinJoint3D.new()
 		j.name = "Spikes"
@@ -842,7 +840,6 @@ func _draw(list: Array[int]) -> void:
 	for k in range(list.size() - 1, -1, -1):
 		var sp: Dictionary = spikes[list[k]]
 		if is_instance_valid(sp.joint):
-			FreeLog.note((sp.joint as Node), "trestle.gd:843")
 			(sp.joint as Node).queue_free()
 		spikes.remove_at(list[k])
 		var rb := sp.body as RigidBody3D
@@ -1103,7 +1100,6 @@ func _let_go_of(id: StringName, anchors_only := false) -> void:
 		if p.b != id and (anchors_only or p.a != id):
 			continue
 		if is_instance_valid(p.joint):
-			FreeLog.note((p.joint as Node), "trestle.gd:1103")
 			(p.joint as Node).queue_free()
 		_pins.remove_at(k)
 		for h: Dictionary in hanging:
@@ -1616,7 +1612,6 @@ func _break_up(rb: RigidBody3D) -> void:
 			piece.linear_velocity = v + w.cross(piece.global_position - rb.global_position)
 			piece.angular_velocity = w
 	rubble.erase(rb)
-	FreeLog.note(rb, "trestle.gd:1615")
 	rb.queue_free()
 
 
@@ -1766,7 +1761,6 @@ func restore_dict(d: Dictionary) -> int:
 			var rb := rubble[k]
 			rubble.remove_at(k)
 			if is_instance_valid(rb):
-				FreeLog.note(rb, "trestle.gd:1764")
 				rb.queue_free()
 	_restoring = false
 	missed += _restore_pins(d.get("pins", []), prefix)

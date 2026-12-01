@@ -1395,7 +1395,6 @@ func _go_about(delta: float) -> void:
 				if _at_way_out():
 					left_town.emit()
 					Events.person_left.emit(body, &"rode_out")
-					FreeLog.note(body, "outlaw_brain.gd:1398")
 					body.queue_free()
 					agenda.clear()
 					return
@@ -1716,7 +1715,6 @@ func _on_hours_passed(hours: float, _why: StringName) -> void:
 		agenda.clear()
 		left_town.emit()
 		Events.person_left.emit(body, &"day_done")
-		FreeLog.note(body, "outlaw_brain.gd:1718")
 		body.queue_free()
 
 

@@ -70,7 +70,6 @@ static func maybe_start(main_node: Node) -> void:
 				if waited[0] < 2.0 or (near > 0.0 and player != null and player.global_position.distance_to(at) > near):
 					return
 				watch.stop()
-				FreeLog.note(watch, "moment.gd:73")
 				watch.queue_free()
 				Moment.start_named(n, street_node, street_node.get_node_or_null(^"TownLife") as TownLife))
 

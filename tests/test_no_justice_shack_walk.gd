@@ -13,17 +13,17 @@ var _seen: Array[String] = []
 
 
 func _ready() -> void:
-	FreeLog.ids = {&"joe": true}
 	Events.hours_passed.connect(_on_hours)
 	Events.person_left.connect(_on_left)
 	Events.deed.connect(_on_deed)
+	Events.body_hit.connect(_on_hit)
 
 
 func after_all() -> void:
-	FreeLog.ids = {}
 	Events.hours_passed.disconnect(_on_hours)
 	Events.person_left.disconnect(_on_left)
 	Events.deed.disconnect(_on_deed)
+	Events.body_hit.disconnect(_on_hit)
 
 
 func _log(what: String) -> void:
@@ -86,6 +86,22 @@ func _on_hours(hours: float, why: StringName) -> void:
 
 func _on_left(who: Node, why: StringName) -> void:
 	_log("person_left %s %s" % [who.name if is_instance_valid(who) else "?", why])
+
+
+## What hurt you, and the loose pieces by it (#1284: on CI you were out cold in run 2, and came round).
+func _on_hit(info: Dictionary) -> void:
+	if StringName(info.get("person_id", &"")) != &"player":
+		return
+	var at: Vector3 = info.get("position", Vector3.ZERO)
+	var p := _player()
+	var near := []
+	for n in get_tree().get_nodes_in_group(&"rubble"):
+		var rb := n as RigidBody3D
+		if rb != null and rb.global_position.distance_to(at) < 2.0:
+			near.append("%s %.1f kg v %s at %s" % [rb.get_meta(&"members", rb.name), rb.mass, rb.linear_velocity.snappedf(0.1), rb.global_position.snappedf(0.01)])
+	_log_now("you hit: %s %s %s J %s at %s (you at %s, conscious %s); pieces by it: %s" % [info.get("kind"), info.get("segment"),
+			info.get("joules"), info.get("harm"), at.snappedf(0.01), p.global_position.snappedf(0.01) if p else Vector3.ZERO,
+			p.wounds.physiology.is_conscious() if p and p.wounds else null, near])
 
 
 func _on_deed(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void:

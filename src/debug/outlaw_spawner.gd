@@ -23,11 +23,9 @@ func _process(_delta: float) -> void:
 
 func spawn() -> HumanBody:
 	if outlaw != null and is_instance_valid(outlaw):
-		FreeLog.note(outlaw, "outlaw_spawner.gd:26")
 		outlaw.queue_free()
 	for group in [&"dropped_guns", &"severed_parts"]:
 		for n in get_tree().get_nodes_in_group(group):
-			FreeLog.note(n, "outlaw_spawner.gd:29")
 			n.queue_free()
 	Blood.clear()
 	_count += 1

@@ -279,7 +279,6 @@ func to_dict() -> Dictionary:
 func from_dict(s: Dictionary) -> void:
 	for id: String in up:
 		if is_instance_valid(up[id]):
-			FreeLog.note((up[id] as Node), "drunk_notes.gd:282")
 			(up[id] as Node).queue_free()
 	up.clear()
 	up_day = {}

@@ -663,7 +663,6 @@ func _wrong_step(delta: float) -> void:
 			w["played"] = true
 			p.play(float(w.from))
 		if float(w["in"]) <= -float(w["for"]):
-			FreeLog.note(p, "band.gd:666")
 			p.queue_free()
 			_wrong.erase(w)
 

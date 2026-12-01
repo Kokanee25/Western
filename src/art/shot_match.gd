@@ -172,7 +172,6 @@ static func stage(street: Node3D, man: HumanBody = null) -> HumanBody:
 static func _chair_under(root: Node3D, man: HumanBody) -> void:
 	var old := root.get_node_or_null(^"HisChair")
 	if old:
-		FreeLog.note(old, "shot_match.gd:175")
 		old.free()
 	# Untyped and loaded by path: tools/screenshots.gd compiles this before the autoloads exist,
 	# and the prop kit's classes name them.
@@ -415,7 +414,6 @@ static func _clear_props(street: Node3D, t: Vector3) -> void:
 	for p in props.get_children():
 		var d := Vector2((p as Node3D).global_position.x - t.x, (p as Node3D).global_position.z - t.z).length()
 		if d < 2.4:
-			FreeLog.note(p, "shot_match.gd:417")
 			p.free()
 
 

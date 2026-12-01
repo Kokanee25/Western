@@ -255,7 +255,6 @@ func drop_calls(man: HumanBody) -> void:
 	for c: Dictionary in calls.duplicate():
 		if c.man == man:
 			if c.bag != null and is_instance_valid(c.bag):
-				FreeLog.note((c.bag as Node), "fetch_help.gd:258")
 				(c.bag as Node).queue_free()
 			calls.erase(c)
 
@@ -348,7 +347,6 @@ func _end_call(c: Dictionary) -> void:
 	calls.erase(c)
 	var man: HumanBody = c.man if is_instance_valid(c.man) else null
 	if c.bag != null and is_instance_valid(c.bag):
-		FreeLog.note((c.bag as Node), "fetch_help.gd:350")
 		(c.bag as Node).queue_free()
 	if man == null:
 		return

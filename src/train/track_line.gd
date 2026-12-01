@@ -226,7 +226,6 @@ func build() -> void:
 	if curve.point_count == 0:
 		lay_out()
 	for c in get_children():
-		FreeLog.note(c, "track_line.gd:229")
 		c.free()
 	var t := tuning if tuning else TrainTuning.new()
 	var n_drawn := int(ceil(length / CHUNK))

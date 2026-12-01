@@ -378,7 +378,6 @@ static func blender_meshes(root: Node3D, gun: String) -> bool:
 		# shadowing itself drew in stripes across its smooth tops.
 		target.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n += 1
-	FreeLog.note(inst, "gun_parts.gd:381")
 	inst.free()
 	return n > 0
 

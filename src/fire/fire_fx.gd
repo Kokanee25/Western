@@ -113,10 +113,8 @@ func _clear() -> void:
 		var p := e as GPUParticles3D
 		if p:
 			p.emitting = false
-			FreeLog.note(p.get_tree().create_timer(p.lifetime + 0.5).timeout.connect(p.queue_free) if p.is_inside_tree() else p, "fire_fx.gd:116")
 			p.get_tree().create_timer(p.lifetime + 0.5).timeout.connect(p.queue_free) if p.is_inside_tree() else p.queue_free()
 		else:
-			FreeLog.note(e, "fire_fx.gd:118")
 			e.queue_free()
 	_emitters.clear()
 	_on.clear()

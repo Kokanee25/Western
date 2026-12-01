@@ -118,7 +118,6 @@ static func splat(world: Node, at: Vector3, normal: Vector3, ml: float, velocity
 		var i := 0
 		while i < _splats.size() - 1 and _splats[i].has_meta(&"past"):
 			i += 1
-		FreeLog.note(_splats.pop_at(i), "blood.gd:121")
 		_splats.pop_at(i).queue_free()
 	var d := Decal.new()
 	d.name = "BloodSplat"
@@ -303,7 +302,6 @@ static func take(_world: Node, at: Vector3, radius: float, share: float) -> floa
 			d.set_meta(&"ml", ml - taken)
 			if ml - taken < 0.15:
 				_splats.erase(d)
-				FreeLog.note(d, "blood.gd:305")
 				d.queue_free()
 				continue
 			var keep := sqrt(clampf(1.0 - s, 0.0, 1.0))
@@ -312,7 +310,6 @@ static func take(_world: Node, at: Vector3, radius: float, share: float) -> floa
 			var keep := sqrt(clampf(1.0 - s, 0.0, 1.0))
 			d.size = Vector3(d.size.x * keep, d.size.y, d.size.z * keep)
 			if maxf(d.size.x, d.size.z) < 0.02:
-				FreeLog.note(d, "blood.gd:313")
 				d.queue_free()
 	return got
 
@@ -320,7 +317,6 @@ static func take(_world: Node, at: Vector3, radius: float, share: float) -> floa
 static func clear() -> void:
 	for d in _splats:
 		if is_instance_valid(d):
-			FreeLog.note(d, "blood.gd:320")
 			d.queue_free()
 	_splats.clear()
 

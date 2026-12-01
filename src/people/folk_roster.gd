@@ -675,8 +675,6 @@ func _gone(id: StringName, cut := false) -> void:
 		# (Out of his name first: brought again this frame, the new body takes it, not an @Node3D@ one
 		# the save would see as another man.)
 		man.name = String(man.name) + "_gone"
-		FreeLog.note(man, "roster._gone")
-		FreeLog.note(man, "folk_roster.gd:679")
 		man.queue_free()
 
 
@@ -742,7 +740,6 @@ static func _strip_brain(man: HumanBody) -> void:
 		var c := man.get_node_or_null(NodePath(n))
 		if c:
 			man.remove_child(c)
-			FreeLog.note(c, "folk_roster.gd:744")
 			c.free()
 
 
@@ -758,8 +755,6 @@ func release(id: StringName) -> void:
 	vf.people.erase(id)
 	vf.state[id] = &"out"
 	if man != null and is_instance_valid(man):
-		FreeLog.note(man, "roster.release")
-		FreeLog.note(man, "folk_roster.gd:760")
 		man.queue_free()
 
 
@@ -906,4 +901,3 @@ func report() -> Dictionary:
 		out[String(id)] = d
 	out["_day"] = {"day": vf.daybook.town_day(), "kind": String(vf.daybook.day_kind(vf.daybook.town_day())), "shows": vf.lights.report() if vf.lights else {}}
 	return out
-

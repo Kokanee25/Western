@@ -300,7 +300,6 @@ func _tidy_up() -> void:
 		budget.spend()
 		if item.size() == 1:
 			if is_instance_valid(item[0]):
-				FreeLog.note((item[0] as Node), "rubble_rest.gd:303")
 				(item[0] as Node).queue_free()  # an old chunk's mesh
 			continue
 		var node: Variant = item[0]
@@ -566,7 +565,6 @@ static func _erase_same(list: Array, item: Variant) -> void:
 func _drop_chunk(cell: Vector3i, ch: Dictionary) -> void:
 	for mi: Variant in (ch.meshes as Dictionary).values():
 		if is_instance_valid(mi):
-			FreeLog.note((mi as Node), "rubble_rest.gd:568")
 			(mi as Node).queue_free()
 	var list: Array = _chunks.get(cell, [])
 	_erase_same(list, ch)
@@ -594,7 +592,6 @@ func _after_gone(id: int) -> void:
 		return
 	for n: Array in e.nodes:
 		if is_instance_valid(n[0]) and not (n[0] as Node).is_inside_tree():
-			FreeLog.note((n[0] as Node), "rubble_rest.gd:595")
 			(n[0] as Node).free()
 
 
@@ -775,5 +772,4 @@ func _notification(what: int) -> void:
 	for e: Dictionary in _rest.values() + _leaving.values():
 		for n: Array in e.nodes:
 			if is_instance_valid(n[0]) and not (n[0] as Node).is_inside_tree():
-				FreeLog.note((n[0] as Node), "rubble_rest.gd:775")
 				(n[0] as Node).free()

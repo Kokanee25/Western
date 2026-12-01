@@ -445,7 +445,6 @@ func _free_block(b: Block, freed: Array) -> void:
 	_blocks.erase(Vector3i(b.level, b.at.x, b.at.y))
 	if b.level == 0:
 		freed.append(b.at)
-	FreeLog.note(b.mi, "valley_ground.gd:448")
 	b.mi.queue_free()
 
 

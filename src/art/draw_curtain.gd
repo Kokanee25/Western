@@ -94,7 +94,6 @@ func _process(delta: float) -> void:
 
 func _build() -> void:
 	for h in _halves:
-		FreeLog.note(h, "draw_curtain.gd:97")
 		h.free()
 	_halves.clear()
 	_pleats = maxi(3, roundi((width * 0.5 + overlap) / pleat))

@@ -251,7 +251,6 @@ func _choose(cam: Vector3) -> void:
 		var cell := float(s.d.cell)
 		var mid := Vector2((key.y + 0.5) * cell, (key.z + 0.5) * cell)
 		if mid.distance_to(Vector2(cam.x, cam.z)) > float(s.d.range) + cell * 0.71 + tuning.evict_m:
-			FreeLog.note((_cells[key] as Node3D), "valley_scatter.gd:254")
 			(_cells[key] as Node3D).queue_free()
 			_cells.erase(key)
 	_queue.sort_custom(func(a: Vector3i, b: Vector3i) -> bool:

@@ -428,7 +428,6 @@ func _draw_chunk(ck: Vector3i) -> void:
 	var d: Decal = _chunks.get(ck)
 	if not any:
 		if d != null and is_instance_valid(d):
-			FreeLog.note(d, "floor_marks.gd:431")
 			d.queue_free()
 		_chunks.erase(ck)
 		return

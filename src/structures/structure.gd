@@ -312,7 +312,6 @@ func rebuild() -> void:
 	_clear_batches()
 	_fire_look.clear()
 	for m in _order:
-		FreeLog.note(m, "structure.gd:315")
 		m.free()
 	members.clear()
 	_order.clear()
@@ -437,7 +436,6 @@ func remove_built(m: StructureMember) -> void:
 	_order.erase(m)
 	_panes_of = -1
 	_bounds_ok = false
-	FreeLog.note(m, "structure.gd:439")
 	m.free()
 
 
@@ -865,7 +863,6 @@ func _apply_batch(key: Array, list: Array, arrays: Array, fire: bool, inputs: Va
 	var old: MeshInstance3D = _batches.get(key)
 	if list.is_empty() or arrays.is_empty():
 		if old:
-			FreeLog.note(old, "structure.gd:866")
 			old.queue_free()
 		_batches.erase(key)
 		_batch_arrays.erase(key)
@@ -1495,7 +1492,6 @@ static func _shadow_mesh(arrays: Array) -> ArrayMesh:
 func _set_shadow_mesh(mesh: ArrayMesh) -> void:
 	if mesh == null:
 		if _shadow and is_instance_valid(_shadow):
-			FreeLog.note(_shadow, "structure.gd:1495")
 			_shadow.queue_free()
 		_shadow = null
 		return
@@ -1568,20 +1564,17 @@ func _clear_batches() -> void:
 	_batch_out = []
 	_shadow_wanted = false
 	if _shadow and is_instance_valid(_shadow):
-		FreeLog.note(_shadow, "structure.gd:1567")
 		_shadow.free()
 	_shadow = null
 	for key in _batches:
 		var mi: Node = _batches[key]
 		if is_instance_valid(mi):
-			FreeLog.note(mi, "structure.gd:1572")
 			mi.free()
 	_batches.clear()
 	_batch_inst.clear()
 	_inst_shadow.clear()
 	_inst_box.clear()
 	if _inst_shadow_node and is_instance_valid(_inst_shadow_node):
-		FreeLog.note(_inst_shadow_node, "structure.gd:1578")
 		_inst_shadow_node.free()
 	_inst_shadow_node = null
 	_batched.clear()
@@ -1682,7 +1675,6 @@ func _apply_instances(key: Array, list: Array) -> void:
 			n += 1
 	if n == 0:
 		if node:
-			FreeLog.note(node, "structure.gd:1678")
 			node.queue_free()
 		_batches.erase(key)
 		_inst_shadow.erase(key)
@@ -1729,7 +1721,6 @@ func _set_inst_shadow() -> void:
 		box = _inst_box[k] if box.size == Vector3.ZERO else box.merge(_inst_box[k])
 	if all.is_empty():
 		if _inst_shadow_node and is_instance_valid(_inst_shadow_node):
-			FreeLog.note(_inst_shadow_node, "structure.gd:1724")
 			_inst_shadow_node.queue_free()
 		_inst_shadow_node = null
 		return
@@ -2097,7 +2088,6 @@ func cut_member(m: StructureMember, t0: float, t1: float, push := Vector3.ZERO, 
 	m.set_meta(&"cut", Vector2(t0, t1))
 	for c in m.get_children():
 		if c is MeshInstance3D or c is CollisionShape3D:
-			FreeLog.note(c, "structure.gd:2091")
 			c.queue_free()
 	m.pieces = []
 	var ai := m.axis_index()
@@ -2239,7 +2229,6 @@ func _snap(m: StructureMember, t: float, push := Vector3.ZERO) -> void:
 	if length < 0.4 or absf(t) > length * 0.5 - 0.1:
 		if cs.disabled:
 			# A shattered pane: nothing solid to fall (a body with no shape falls through the ground).
-			FreeLog.note(mi, "structure.gd:2232")
 			mi.queue_free()
 			return
 		var rb := _new_rubble([m.member_id])
@@ -2282,9 +2271,7 @@ func _snap(m: StructureMember, t: float, push := Vector3.ZERO) -> void:
 			rb.angular_velocity = m.global_basis.x.cross(Vector3.UP) * (0.4 if side == 0 else -0.4) \
 					+ Vector3(kick.z, 0.0, -kick.x) * 1.5
 			rb.set_meta(&"start_v", rb.linear_velocity)
-		FreeLog.note(mi, "structure.gd:2274")
 		mi.queue_free()
-		FreeLog.note(cs, "structure.gd:2275")
 		cs.queue_free()
 		m.pieces = new_pieces
 		m.set_meta(&"snapped", true)
@@ -2356,7 +2343,6 @@ func _drop(ids: Array[StringName], at_most := 0) -> Array[StringName]:
 		if not has_solid_shape(rb):
 			# Only shattered glass or burnt-away members: no shape to land with (it'd fall for ever).
 			rubble.erase(rb)
-			FreeLog.note(rb, "structure.gd:2346")
 			rb.queue_free()
 			continue
 		rb.mass = maxf(mass, 0.3)
@@ -2560,7 +2546,6 @@ func _physics_step(delta: float) -> void:
 		# Gone through the ground somehow: a piece falling for ever costs the physics every frame.
 		push_warning("rubble %s fell through the ground at %s; removed" % [rb.get_meta(&"members", []), rb.global_position])
 		rubble.erase(rb)
-		FreeLog.note(rb, "structure.gd:2549")
 		rb.queue_free()
 
 
@@ -2767,7 +2752,6 @@ func _break_up(rb: RigidBody3D) -> void:
 		piece.linear_velocity = v + w.cross(piece.global_position - rb.global_position)
 		piece.angular_velocity = w
 	rubble.erase(rb)
-	FreeLog.note(rb, "structure.gd:2755")
 	rb.queue_free()
 
 
@@ -2977,7 +2961,6 @@ func from_dict(d: Dictionary) -> int:
 			var rb := rubble[k]
 			rubble.remove_at(k)
 			if is_instance_valid(rb):
-				FreeLog.note(rb, "structure.gd:2964")
 				rb.queue_free()
 	for id: String in fire:
 		var m := get_member(StringName(id))
@@ -3002,7 +2985,6 @@ func _lay_piece(m: StructureMember, along: float, t: Transform3D) -> RigidBody3D
 		mark_dirty(m.member_id)
 		for c in m.get_children():
 			if c is MeshInstance3D or c is CollisionShape3D:
-				FreeLog.note(c, "structure.gd:2988")
 				c.queue_free()
 		m.pieces = []
 		m.set_meta(&"snapped", true)

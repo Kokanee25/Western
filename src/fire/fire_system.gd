@@ -227,7 +227,6 @@ func move_small_fire(entry: Dictionary, at: Vector3) -> void:
 
 func end_small_fire(entry: Dictionary) -> void:
 	if is_instance_valid(entry.get("fx")):
-		FreeLog.note((entry.fx as Node), "fire_system.gd:230")
 		(entry.fx as Node).queue_free()
 	spills.erase(entry)
 
@@ -417,7 +416,6 @@ func _begin(dt: float) -> void:
 		sp.left -= dt
 		if sp.left <= 0.0:
 			if is_instance_valid(sp.fx):
-				FreeLog.note((sp.fx as Node), "fire_system.gd:419")
 				(sp.fx as Node).queue_free()
 			spills.erase(sp)
 			continue
@@ -662,7 +660,6 @@ func _consume(m: StructureMember) -> void:
 		(m.get_parent() as Structure).mark_dirty(m.member_id)
 	var fx: Variant = _fx.get(m)
 	if is_instance_valid(fx):
-		FreeLog.note((fx as Node), "fire_system.gd:663")
 		(fx as Node).queue_free()
 	_fx.erase(m)
 	for p: Array in m.pieces:
@@ -671,7 +668,6 @@ func _consume(m: StructureMember) -> void:
 			if is_instance_valid(o):
 				var n := o as Node
 				var body := n.get_parent()
-				FreeLog.note(n, "fire_system.gd:671")
 				n.queue_free()
 				# Rubble with nothing solid left goes too (it'd fall through the ground), whatever
 				# else hangs on it.
@@ -872,7 +868,6 @@ func _update_fx() -> void:
 		if not _flaming.has(m):
 			var fx: Variant = _fx[m]
 			if is_instance_valid(fx):
-				FreeLog.note((fx as FireFX), "fire_system.gd:871")
 				(fx as FireFX).queue_free()
 			_fx.erase(m)
 	_fx_keys = active.keys()

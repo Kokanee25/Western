@@ -31,7 +31,6 @@ func _ready() -> void:
 func build() -> void:
 	for c in get_children():
 		if c is CollisionShape3D or c is MeshInstance3D:
-			FreeLog.note(c, "rolling_log.gd:34")
 			c.queue_free()
 	collision_layer = Layers.WORLD
 	collision_mask = Layers.WORLD | Layers.DEBRIS | Layers.BODY_PARTS | Layers.PEOPLE

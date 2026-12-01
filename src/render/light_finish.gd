@@ -45,7 +45,6 @@ static func apply(tree: SceneTree) -> void:
 	var f := cam.get_node_or_null(^"LightFinish") as LightFinish
 	if not active():
 		if f:
-			FreeLog.note(f, "light_finish.gd:48")
 			f.queue_free()
 		return
 	if f == null:

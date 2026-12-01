@@ -101,6 +101,5 @@ func result() -> Dictionary:
 
 func reset() -> void:
 	if man != null and is_instance_valid(man):
-		FreeLog.note(man, "trough_scoop.gd:104")
 		man.queue_free()
 	queue_free()

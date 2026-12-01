@@ -700,7 +700,6 @@ func reset() -> void:
 				folk.release(id)
 	for n: Node in _made:
 		if is_instance_valid(n):
-			FreeLog.note(n, "no_justice_camp.gd:703")
 			n.queue_free()
 	var p := player()
 	if p:

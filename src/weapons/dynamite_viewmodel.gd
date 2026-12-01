@@ -528,7 +528,6 @@ func _show_bundle(n: int) -> void:
 	_shown_bundle = n
 	for c in stick_node.get_children():
 		stick_node.remove_child(c)
-		FreeLog.note(c, "dynamite_viewmodel.gd:531")
 		c.queue_free()
 	var parts := DynamiteStick.build_model(stick_node, 0.15, n)
 	_fuse = parts.fuse

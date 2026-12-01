@@ -420,7 +420,6 @@ func _batch_dress() -> void:
 				groups.get_or_add(layer.material_override, []).append([layer.mesh, m.transform * mi.transform * layer.transform])
 	for mat: Variant in _dress.keys():
 		if not groups.has(mat) and is_instance_valid(_dress[mat]):
-			FreeLog.note((_dress[mat] as Node), "kit_prop.gd:423")
 			(_dress[mat] as Node).queue_free()
 			_dress.erase(mat)
 	for mat: Variant in groups:

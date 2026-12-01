@@ -68,7 +68,6 @@ static func put_on(who: HumanBody, parent: Node, on_side := "l") -> GloveAct:
 	act.side = on_side
 	parent.add_child(act)
 	if not bool(act.wear_on(who).get("ok", false)):
-		FreeLog.note(act, "glove_act.gd:71")
 		act.queue_free()
 		return null
 	return act

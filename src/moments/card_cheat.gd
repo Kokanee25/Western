@@ -401,18 +401,14 @@ func result() -> Dictionary:
 func reset() -> void:
 	for m: Node in [cheater, victim]:
 		if m != null and is_instance_valid(m):
-			FreeLog.note(m, "card_cheat.gd:404")
 			m.queue_free()
 	if chair != null and is_instance_valid(chair):
 		for rb in chair.rubble:
 			if is_instance_valid(rb):
-				FreeLog.note(rb, "card_cheat.gd:408")
 				rb.queue_free()
-		FreeLog.note(chair, "card_cheat.gd:409")
 		chair.queue_free()
 	for rb: Node in get_tree().get_nodes_in_group(&"rubble"):
 		if rb is Node3D and (rb as Node3D).global_position.distance_to(chair_was.origin) < 3.0:
-			FreeLog.note(rb, "card_cheat.gd:412")
 			rb.queue_free()
 	if chair_parent != null and is_instance_valid(chair_parent):
 		# A whole chair where it stood, once the pieces are gone (put down the same tick, it

@@ -23,7 +23,6 @@ func _enter_tree() -> void:
 	var street := viewport.get_node_or_null(^"TestStreet")
 	if street:
 		viewport.remove_child(street)
-		FreeLog.note(street, "main.gd:26")
 		street.free()
 	var valley: Node = (load(VALLEY_SCENE) as PackedScene).instantiate()
 	viewport.add_child(valley)

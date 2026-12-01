@@ -302,7 +302,6 @@ func _cmd_screenshot(a: Array) -> Dictionary:
 func _cmd_camera(a: Array) -> Dictionary:
 	if a.size() == 1 and a[0] == "player":
 		if _free_camera:
-			FreeLog.note(_free_camera, "dev_bridge.gd:305")
 			_free_camera.queue_free()
 			_free_camera = null
 		player.camera.make_current()
@@ -1439,7 +1438,6 @@ func _load_labs() -> void:
 			_labs[folder] = "not loaded: %s isn't a BridgeLab" % path
 			push_warning("[bridge] " + _labs[folder])
 			if lab is Object and not lab is RefCounted:
-				FreeLog.note((lab as Object), "dev_bridge.gd:1441")
 				(lab as Object).free()
 			continue
 		lab.name = folder
