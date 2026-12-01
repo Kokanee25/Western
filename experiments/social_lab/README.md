@@ -106,5 +106,5 @@ card game after No Law's night (slice); #1428 the news and regard (a blank name 
 as a killing, small news retold daily, men indoors deaf to shots, Sarge heard through walls, fear falling when
 Harlan's shot hits); #1429 the law's verbs (an arrest unanswered, Sarge's answers run dry, verbs not in the
 game); #1430 what a load changes (the save check). The sample week and the line demand list went to Sean on
-SL_ASK. The story's acts all play in 19-20 of 20 seeds; no act early, nobody in two places, the dead never
+#1431. The story's acts all play in 19-20 of 20 seeds; no act early, nobody in two places, the dead never
 talk, walk or learn, no day kind against the facts, no unfilled slot.

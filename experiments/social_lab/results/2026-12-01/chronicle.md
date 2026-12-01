@@ -145,7 +145,7 @@ Harlan: 5:00 lot:wagonwright, 6:00 away, 9:00 lot:doctor, 12:00 lot:general_stor
 ## Day 7 (sunday)
 **Wrong:** 10.00 doctor has been told record 4 (rough) afresh on three days: small news fades overnight and its witness tells it again
 Harlan: 5:00 lot:undertaker, 8:00 lot:hardware, 9:00 hall:saloon, 12:00 away, 15:00 lot:jail, 17:00 lot:doctor, 18:00 away, 19:00 lot:hardware, 20:00 away, 23:00 hall:saloon, 1:00 lot:blacksmith, 2:00 lot:saloon, 4:00 lot:blacksmith.
-- 02.75 incident: incident, town_drunk; 0 saw it; THE NEWS HAS NOTHING OF IT
+- 02.75 incident: arrest, town_drunk; 0 saw it; THE NEWS HAS NOTHING OF IT
 - the news went round: drifter told barkeep (record 3); drifter told liveryman (record 2); drifter told liveryman (record 4); loudmouth told town_drunk (record 1); drifter told liveryman (record 3); drifter told loudmouth (record 3); townsman told doctor (record 3); townsman told town_drunk (record 2); loudmouth told town_drunk (record 4); loudmouth told town_drunk (record 3); drifter told saloon_girl (record 4); town_drunk told saloon_girl (record 3) and 7 more
 - 43 lines said in Harlan's hearing (hall:saloon 43).
   - 23.00 miner at hall:saloon to harlan: "He's gone. This morning." (sheriff.gone)
