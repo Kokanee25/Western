@@ -362,6 +362,12 @@ func _can_go_about() -> bool:
 	return false
 
 
+## Your black-out's hours don't send him off about a day of his own: he's with you, where he was (#1284:
+## the cabin's Joe went with his walking places, the act still on). Turned on you, he's gone (#1125, JoeLost).
+func _gone_after_hours() -> bool:
+	return turned
+
+
 ## Who he fights: the one pressing him hardest, the one on him first, never the man in your sights or
 ## the one you've just hit unless that man is on him.
 func _pick_fight(delta: float) -> void:

@@ -9,8 +9,22 @@
 #     CI's secret, #970; never written to disk), into build/studio_fetch/.
 # Without either it says so and exits 0: the game builds and runs without him (Studio men instead).
 #   tools/characters/fetch_private.sh [build] [--no-import]     # default sean_metahuman_s3
+#   tools/characters/fetch_private.sh --cast [--no-import]      # every build config/private_cast.json names
+#                                                              # (its `build` and its looks' own, #1404)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+if [ "${1:-}" = "--cast" ]; then
+    shift
+    for b in $(python3 -c "import json; c = json.load(open('config/private_cast.json')); print(' '.join(dict.fromkeys([c['build']] + [l['build'] for l in c.get('looks', []) if l.get('build')])))"); do
+        # A build not yet frozen in the Studio (Sean's word) is skipped: its looks wear the cast's `build`.
+        "$0" "$b" --no-import || echo "fetch_private: $b not laid in (not frozen in the Studio yet?)"
+    done
+    if [ "${1:-}" != "--no-import" ]; then
+        GODOT="${GODOT:-$(command -v godot || echo "$HOME/godot/godot")}"
+        "$GODOT" --headless --import > build/fetch_private_import.log 2>&1 || true
+    fi
+    exit 0
+fi
 BUILD=sean_metahuman_s3
 IMPORT=1
 for a in "$@"; do
@@ -23,7 +37,10 @@ done
 PY="${PY:-python3}"
 STUDIO="${STUDIO:-../saltcreek-characters}"
 NEED=(studio config/metahuman.yaml "frozen/$BUILD")
-if [ ! -f "$STUDIO/frozen/$BUILD/$BUILD.glb" ]; then
+# A frozen GLB over GitHub's 100 MB limit is in parts (<build>.glb.part0, .part1: the dressed townsman,
+# #1282); the Studio's lay step joins them.
+have() { [ -f "$1/frozen/$BUILD/$BUILD.glb" ] || [ -f "$1/frozen/$BUILD/$BUILD.glb.part0" ]; }
+if ! have "$STUDIO"; then
     if [ -z "${STUDIO_TOKEN:-}" ]; then
         echo "fetch_private: no Studio at $STUDIO and no STUDIO_TOKEN: $BUILD not fetched (the game falls back)"
         exit 0
@@ -37,7 +54,7 @@ if [ ! -f "$STUDIO/frozen/$BUILD/$BUILD.glb" ]; then
         https://github.com/Kokanee25/saltcreek-characters.git "$STUDIO"
     git -C "$STUDIO" sparse-checkout set --no-cone "${NEED[@]/#//}" >/dev/null
     git -C "$STUDIO" -c http.extraheader="AUTHORIZATION: basic $auth" checkout -q
-    [ -f "$STUDIO/frozen/$BUILD/$BUILD.glb" ] || { echo "fetch_private: the Studio has no frozen/$BUILD" >&2; exit 1; }
+    have "$STUDIO" || { echo "fetch_private: the Studio has no frozen/$BUILD" >&2; exit 1; }
 fi
 git check-ignore -q "assets/people/private/$BUILD.glb" \
     || { echo "assets/people/private/ isn't git-ignored: refusing (#692)" >&2; exit 1; }

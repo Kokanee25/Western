@@ -205,7 +205,13 @@ func test_a_stick_in_the_spec_saloon_doesnt_freeze_the_frame() -> void:
 	check(members > 4000, "the spec saloon (%d members)" % members)
 	check(direct >= 10, "the blast holes the floor (%d)" % direct)
 	check(ms < 400.0, "the frame the stick goes off on is bounded (%.0f ms; was 11,600)" % ms)
-	check(broken > direct, "and what the holes left unsupported comes down over the frames after (%d > %d)" % [broken, direct])
+	# The collapse comes over the frames after: by then the game's own settle finds nothing left to
+	# give. (Not "more broken than the blast broke": the stick's holes in the ground floor leave
+	# nothing unsupported, and what made it more was flung boards glancing off their own stubs,
+	# counted by all their energy until #1357.)
+	check(broken >= direct, "what the blast broke stays broken (%d of %d)" % [broken, direct])
+	var left: Array = saloon.settle()
+	check(left.is_empty(), "and over the frames after, the collapse is done: a settle finds nothing left to give (%d: %s)" % [left.size(), left.slice(0, 4)])
 	check(lab.fire.settles.idle(), "the settle is finished 5 s on")
 	lab.queue_free()
 	await physics_frames(2)
@@ -214,6 +220,17 @@ func test_a_stick_in_the_spec_saloon_doesnt_freeze_the_frame() -> void:
 ## The fire's load checks on a worker (more-cores step 8): its results come on a tick fixed by the
 ## count of members, so the spec saloon's stick comes down the same with the worker as without
 ## (`--analysis-worker=off`: the same work on the main thread, on the same ticks).
+## What the analysis decides, not where the rubble lands (#1214): a piece falling on a standing member
+## breaks it (Structure._on_rubble_hit), and which pieces hit which boards, and how hard, follows the
+## engine's body order, which the files run before this one change (shard 2 after the suite's earlier
+## files: two ground-floor boards broken on the main thread's run and not the worker's, both before the
+## settle finished). Here no impact is hard enough to break timber, on a copy of the saloon's tuning
+## (the rest the same); rubble breaking what it lands on is test_rubble's.
+static func _no_impact_breaks(s: Structure) -> void:
+	s.tuning = s.tuning.duplicate()
+	s.tuning.impact_toughness = INF
+
+
 static func _broken_ids(s: Structure) -> Array:
 	var out: Array = []
 	for m in s.get_members():
@@ -236,6 +253,7 @@ func test_the_worker_brings_it_down_the_same_as_the_main_thread() -> void:
 		add_child(lab)
 		await physics_frames(10)
 		var saloon: Structure = lab.building
+		_no_impact_breaks(saloon)
 		Blast.detonate(lab, Vector3(6.0, 0.8, 6.0), 0.15)
 		var settled_at := -1
 		var settled: Array = []  # what the analysis brought down, as it finished
@@ -280,6 +298,7 @@ func test_a_settle_queue_without_the_fire_slices_the_same_collapse() -> void:
 		add_child(lab)
 		await physics_frames(10)
 		var saloon: Structure = lab.building
+		_no_impact_breaks(saloon)
 		var q := SettleQueue.find(get_tree())
 		var t0 := Time.get_ticks_usec()
 		Blast.detonate(lab, Vector3(6.0, 0.8, 6.0), 0.15)

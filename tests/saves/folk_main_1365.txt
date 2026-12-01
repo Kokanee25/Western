@@ -1,0 +1,302 @@
+{
+"day": 3,
+"folk": {
+"book": {
+&"churchman": {
+"do": &"away",
+"in": &"ns@-61"
+},
+&"doctor": {
+"do": &"home",
+"in": &"doctor"
+},
+&"earl": {
+"do": &"away",
+"in": &"saloon_annex_back"
+},
+&"fiddler": {
+"do": &"sleep",
+"in": &"saloon"
+},
+&"miner": {
+"do": &"home",
+"in": &"hotel"
+},
+&"pianist": {
+"do": &"sleep",
+"in": &"saloon"
+},
+&"rancher": {
+"do": &"away",
+"in": &"back@0"
+},
+&"saloon_girl": {
+"do": &"sleep",
+"in": &"saloon"
+},
+&"smith": {
+"do": &"work",
+"in": &"blacksmith"
+},
+&"storekeeper": {
+"do": &"work",
+"in": &"general_store"
+},
+&"undertaker": {
+"do": &"work",
+"in": &"undertaker"
+}
+},
+"dead_out": {
+&"barkeep": {
+"day": 3,
+"seen": true,
+"since": 82.5
+}
+},
+"drunk": {
+"deeds": {},
+"jailed_until": -1.0,
+"noted": {},
+"said_ever": {}
+},
+"gone_for_good": {},
+"hands": 0,
+"here": Array[StringName]([&"barkeep", &"drifter", &"landlady", &"liveryman", &"loudmouth", &"store_wife", &"town_drunk", &"townsman"]),
+"kept": {
+&"doctor": {
+"body": {
+"apart": [],
+"at": Transform3D(-0.7071067, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071067, 46, 0.71776, -9.05),
+"garment_holes": {
+&"boots": [],
+&"long_johns": [{
+"at": Vector3(0.10935473, 0.04429677, -0.10807081),
+"segment": &"shin_l"
+}],
+&"shirt": [],
+&"trousers": [{
+"at": Vector3(0.10935473, 0.04429677, -0.10807081),
+"segment": &"shin_l"
+}],
+&"vest": []
+},
+"gun_at": null,
+"gun_dropped": false,
+"lie": {},
+"limp": false,
+"made": {
+"bandana_color": Color(0, 0, 0, 0),
+"body_model": &"doctor_s2_talking",
+"coat_color": Color(0.4, 0.33, 0.25, 0),
+"has_gun": false,
+"hat_color": Color(0, 0, 0, 0),
+"masked": false,
+"name": "Doctor",
+"rng_seed": 901,
+"shirt_color": Color(0.8, 0.8, 0.76, 1),
+"skin_tone": Color(0.72, 0.52, 0.4, 1),
+"total_mass": 80.0,
+"trousers_color": Color(0.3, 0.27, 0.23, 1),
+"use_paint": true,
+"vest_color": Color(0.18, 0.17, 0.17, 1)
+},
+"openings": {},
+"person_id": &"doctor",
+"physiology": {
+"adrenaline": 0.5920530970843193,
+"airway_blood": false,
+"alive": true,
+"bleeds": Array[Dictionary]([{
+"clot": 0.9867551618071989,
+"clots": true,
+&"hand": false,
+"id": 0,
+"kind": &"ooze",
+"lost": 0.7759336241200262,
+"pressure": false,
+"rate": 0.3907982781529427,
+"segment": &"shin_l",
+"source": &"flesh",
+"tourniquet": false
+}, {
+"clot": 0.9867551618071989,
+"clots": true,
+&"hand": false,
+"id": 1,
+"kind": &"artery",
+"lost": 5.956527964662812,
+"pressure": false,
+"rate": 3.0,
+"segment": &"shin_l",
+"source": &"tibial_artery_l",
+"tourniquet": false
+}]),
+"blind": [],
+"blood_in_eye": {},
+"blood_ml": 4993.26753841122,
+"brain_dead": false,
+"broken": [&"tibia_l", &"fibula_l"],
+"bruises": 0,
+"burns": 0.0,
+"cause_of_death": &"",
+"concussion": 0.0,
+"cut": [&"tibial_artery_l"],
+"eardrums": [],
+"gangrene_hours": 0.0,
+"gut_seconds": -1.0,
+"infections": {},
+"jaw_broken": false,
+"jaw_gone": false,
+"lost_fingers": [],
+"lost_parts": [],
+"lung_damage": {},
+"muscle_damage": {
+&"calf_l": 0.55
+},
+"neck_seconds": -1.0,
+"nose_bleed": 0.0,
+"oxygen": 0.9986525999387815,
+"pain": 1.1998159533808692,
+"scratches": 0,
+"severed": [],
+"spared": false,
+"spared_cause": &"",
+"spared_times": 0,
+"splinted": [],
+"torn": [],
+"wound_pain": 1.3839879810810092,
+"wounds": 1
+},
+"pose": &"prone",
+"prone": true,
+"wounds": [{
+&"age": 1.9999999999999978,
+"bleeds": [0, 1],
+"contact": false,
+"dir": Vector3(-0.68347377, -0.27685592, 0.6754365),
+"entry": Vector3(0.03932917, 0.015931398, -0.038868714),
+"exit": Vector3(-0.048981257, -0.01388365, 0.025380991),
+"exits": [Vector3(-0.048981257, -0.01388365, 0.025380991), Vector3(-0.025957443, -0.016537845, 0.048929304)],
+"flattened": true,
+"garments": [&"trousers", &"long_johns"],
+"hits": [{
+"effect": &"broken",
+"id": &"tibia_l"
+}, {
+"effect": &"torn",
+"id": &"calf_l"
+}, {
+"effect": &"broken",
+"id": &"fibula_l"
+}, {
+"effect": &"cut",
+"id": &"tibial_artery_l"
+}],
+"jets": [],
+"kind": &"bullet",
+"lodged": false,
+"radius": 0.0057,
+"segment": &"shin_l",
+"skipped": false,
+"split": true,
+&"stain_at": Vector3(0.03932917, 0.015931398, -0.038868714),
+&"stain_size": 0.041207551106541326,
+"stop": null
+}]
+},
+"model": &"doctor_s2_talking",
+"seed": 901,
+"since": 82.5,
+"up": false
+}
+},
+"kept_out": {},
+"laid": {
+&"barkeep": {
+"at": Vector3(23.088, 1.43595, -13.982958),
+"place": "saloon"
+}
+},
+"news": {
+"frame": 156,
+"hour_told": 82,
+"records": [{
+"at": Vector3(23.029999, 1.153536, -14.05),
+"day": 3,
+"first": &"",
+"frame": 26,
+"hour": 10.5,
+"id": 1,
+"last_frame": 26,
+"shots": 0,
+"story": false,
+"what": &"killing",
+"where": "the saloon",
+"who": &"",
+"whom": &"barkeep"
+}],
+"said": {},
+"versions": {
+&"drifter": {
+1: {
+"by": &"",
+"dead": true,
+"down": true,
+"first": &"",
+"frame": 26,
+"how": &"saw",
+"shots": 0,
+"where": "the saloon",
+"who": &"",
+"whom": &"barkeep",
+"wrong": ""
+}
+}
+}
+},
+"news_day": 3,
+"notes": {
+"after": {},
+"read": {},
+"up_day": {}
+},
+"overheard": {
+"heard_day": {}
+},
+"regard": {
+"deeds": {}
+},
+"state": {
+&"barkeep": &"dead",
+&"baron": &"out",
+&"churchman": &"out",
+&"cody": &"out",
+&"cowboy": &"out",
+&"doctor": &"out",
+&"drifter": &"in",
+&"dying_sheriff": &"out",
+&"earl": &"out",
+&"fiddler": &"out",
+&"foreman": &"out",
+&"landlady": &"in",
+&"liveryman": &"in",
+&"loudmouth": &"coming",
+&"miner": &"out",
+&"pianist": &"out",
+&"preacher": &"out",
+&"rancher": &"out",
+&"runner": &"out",
+&"saloon_girl": &"out",
+&"smith": &"out",
+&"store_wife": &"in",
+&"storekeeper": &"out",
+&"stranger": &"out",
+&"town_drunk": &"in",
+&"townsman": &"in",
+&"undertaker": &"out",
+&"wife": &"out"
+}
+},
+"hour": 10.5
+}

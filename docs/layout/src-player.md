@@ -1,0 +1,90 @@
+## src/player
+
+- `src/player/` — controller, visible body, tuning resource (`config/player_tuning.tres`),
+  `PlayerComposure` (flinch, rattled, winded; the guns read `sway_scale()`/`extra_spread()`).
+- `PlayerMotion` (`player_motion.gd`): how the body carries the eyes and the gun, stepped by the
+  Player each physics frame: steps (a footfall each: the footstep sound and noise, the head's low
+  and thud, the legs), lean into strafes, turns and pushes off, a landing's dip, the crouch's
+  spring, a winded heave; the gun's lag and step ride (`hand_turn` joins the sway, `hand_pos` the
+  pose: `WeaponViewmodel._body_pos()`). Momentum is `Player._momentum` (along the way: accel,
+  `run_build`, decel, `reverse_decel`; across it `turn_grip`). Presets `config/movement/light|middle|
+  heavy.tres` set only `PlayerTuning.MOVEMENT_GROUPS` (`take_movement`); F switches
+  (`Player.next_movement`, `movement_changed`); the game's tuning is middle. `tests/test_movement.gd`,
+  `experiments/movement_feel/` (measure, films).
+- The crawl (#737, Sean): hold crouch's toggle (C, B) `crawl_hold_s` to go down flat, a tap comes up
+  to a crouch, jump or run to stand, each only with room over you (`Player.can_stand(height)`):
+  `is_crawling` (is_crouching too), `force_crawl` (bridge `crawl [on|off]`), PlayerTuning `crawl_*`
+  (0.5 m capsule, eyes 0.36, 0.6 m/s); the visible body put away flat; `height_share()` squashes
+  the wounds' parts (a lying man's hits are still taken as a squashed upright one's). Crawling,
+  light loose pieces (rubble up to `wade_max_kg`, a chair's) are let through you and shoved aside
+  (`Player._wade`, `wade_push`; #834): they neither wedge you nor carry you about.
+- A blast on you (`PlayerWounds._feel`, #596 step 2; dials BlastTuning's "On you" group): by the
+  pressure at your ear (`blast_share`, a log scale), the world dulled (`muffle_hz`, the ears' low-pass
+  on Master), the whine (`ring_level`; raised by what that filter takes off at its pitch,
+  `lowpass_db`, as a stream can't skip its bus), the view shaken (`view_shake`, put on the camera with
+  the gun's kick in `WeaponViewmodel._animate_camera`: your aim stays), grit (`blast_grit.gdshader`,
+  a rect under the wounds' overlay, shown only while there's grit). Past the blast's reach,
+  `Blast.detonate` calls `feel_blast` out to `felt_reach_x`. Measured by the sound lab's
+  `dynamite_you_*` and `on_you.py`.
+- `PlayerSeat` (`player_seat.gd`, #766, No Law step 2; dials PlayerTuning `seat_*`): E by a free kit
+  chair (its seat within `seat_reach`, in `seat_view_deg` of your view; in the group `claims_use`, so
+  it isn't a shove) sits you in it: `KitProp.sit(player)` (80 kg: the player has no `total_mass`), eyes
+  to `seat_eye_height` (`PlayerMotion.seated`), the legs sat (`PlayerBody.seated`), the crouch's capsule.
+  Sat: the walk skipped (`step`), the view held within `seat_turn_deg` of the chair (`clamp_turn`, on
+  each look too), no gun (PlayerWounds sets `hands_busy`, `busy_why`: "you're sat at the table"). E
+  stands you a step clear (`_clear_spot`) unless `hold(reason, why, breaker)` (an act; E says `why`; its
+  `breaker(player)`, #1284, may say otherwise: a man, up and a step at him with a shove (`_go_at`); `true`,
+  up and free). The chair's
+  `went_loose` (kicked, broken, blown) drops you flat (the crawl) and still for `seat_fall_s`
+  (`dumped`); `Player.fell` exists only so a kit chair can listen for it. Bridge `sit [n|e|s|w]`,
+  `stand`; `read player`'s `seat`.
+- `PlayerCarry` (`player_carry.gd`, #1057; carried, not dragged, Sean 2026-11-18; dials PlayerTuning `carry_*`):
+  a tap of E (let go within `carry_tap_s`; held E is a scene's) by a man down (`is_down`: limp or prone, not
+  rising; his collar, `collar()`, within `carry_reach`, in `carry_view_deg` of your view) takes him up (`take`,
+  `dragged_by`, `HumanBody.carried`, a `carry` deed; prone, he goes limp): his abdomen kinematic over your right
+  shoulder (`shoulder_xform`: `carry_shoulder_up`/`_side`/`_fwd`, eased up over `carry_lift_s`), the rest of his
+  ragdoll hanging off it (head down your back, legs down your front, clear of the ground), his parts touching
+  only each other (mask RAGDOLL, collision exceptions with you). Carried he leaves no blood on the ground (no pool,
+  no smear: `carried`); his collar's and belly's blood on you (`blood_on_you`). A walk at `carry_speed`, no run,
+  jump or gun (PlayerWounds `busy_why`); a tap again lays him down 0.7 m in front of you (`ValleyFolk.move_body`;
+  at a door PlayerKnock has E), as do a hit, going down, a seat, a ladder, him up, or him past `carry_tear_m` for
+  `TEAR_S` (`let_go(man, why)`). Seats yield E to it (`PlayerSeat.chair_here`). `read player`'s `carry`.
+- `PlayerKnock` (`player_knock.gd`, #1057; `knock_reach`): E at a door (a `knock_doors` node's `door_near`:
+  ValleyFolk's `door_places`, homes and day `in`s) bangs on it: three `thump`s there, a `knock` deed, the owner's
+  `knock(place, by, at)` (ValleyFolk: `knocked(place, inside, by, at)`, the book's rows inside, `knocks`).
+  Nobody answers on his own yet: an act does (NoLawCarry). `read player`'s `knock`.
+- `PlayerCards` (`player_cards.gd`, #1294; dials config/card_game.json `hand`): your hand at a card table you're
+  dealt into: aim (RMB, LT) or looking down past `look_down_deg` (or your draw) lifts your five cards fanned in
+  the right hand (a HeldHand under the camera's `CardHold`, the held layer; the table's copy hidden: `CardGame.lift`).
+  Keys on your bet: jump call/check, crouch's toggle fold, fire raise by your amount, forward/back the amount; at
+  your draw left/right a card, jump mark it (it rides up, shaded), fire draw. `claims_fire` keeps a drink's sip off
+  fire then. `force_lift` (bridge `cards lift`).
+- `PlayerPurse` (`player_purse.gd`, #1292; `config/drink.json` `purse`, `chip_cents`): `player.purse.cents`, `pay`,
+  `take`, `money(c)` ("15 cents", "$3.40"), `say_paid`; saved (SaveGame player `purse`). CardGame buys your stake
+  with it on sitting (`_buy_in`, `stack.you` chips) and cashes it back on getting up (`_cash_out`). Bridge `purse [CENTS]`.
+- `PlayerDrink` (`player_drink.gd`, #1292; dials `config/drink.json`): E at a bar (group `bars`, BarService `at_bar`):
+  a tap a whiskey, held `hold_beer_s` a beer, `hold_bottle_s` the bottle; G there a round (PlayerWounds' shout).
+  A vessel served to you (meta `served_to`) in view within `reach`: E takes it into your left hand (`take`:
+  `GlassProp.take_up` under the camera's `DrinkHold` with a HeldHand, the held layer, body off); fire with no gun
+  out `sip` (raised over `raise_s`, a shot glass's shot in one, `swig_l` from a bottle; `drank`); E `set_down`
+  on a top ahead above your knees (`_surface_ahead`), else `drop` (`GlassProp.let_fall`: breaks by its own
+  rules); a gun drawn drops it; E held `throw_hold_s` (sat too: the chair's E then on a tap's release) `throw`s it
+  along your look at `throw_mps` (deed `throw` at `throw_target`; in the air it meets men's BODY_PARTS, not you,
+  and GlassProp makes the first man it strikes a `throw_at` deed, #1284). Seat and carry yield E to it (`claims_use`). The dial: `gut` -> `units` over
+  `absorb_h`, `burn_per_h` by the clock (held clock: `held_hour_s`; `hours_passed` burns it); `sway_scale`
+  (PlayerComposure), `settle_scale` (WeaponViewmodel's settle), `nerve_scale` (flinch and rattle, steadier round
+  one), past `body_from` the view drifts (`_body_sway`, add_look) and the walk weaves (`weave`, Player);
+  `drunk()`. No blur or tint. Saved (`drink`). Bridge `drink [bar|buy K|take|sip N|set|drop]`, `read player`'s `drink`.
+- `PlayerShove` (`player_shove.gd`, `ShoveTuning` in `config/shove.tres`; issue #479): the `shove`
+  action (E, the right stick's click): tapped a shove, held past `hold_for_kick` and let go a kick
+  (`leg()` poses `PlayerBody.kick_leg`, `view_pitch()` dips the view, the hands are two HeldHands
+  under the camera). On the hit tick a sphere is cast from the eyes (`_find`, reach from your
+  middle); `knock()` is the inelastic knock (the lab uses it too); men take `HumanBody.take_push`.
+  `pace()`/`slipped()` slow you after a kick or a slip on a stair. `landed` (and `last`) report each
+  one; the lab and tests set `wants`. Lab: the ragdoll lab's group O via `experiments/kick_shove/`
+  (`run.py` 20 seeds, `tally.py`, `fp_view.gd` first-person frames).
+
+Even steps (#643): `tests/test_walk_steps.gd` walks 30 steps down Main Street headless (each step's
+length to `user://walk_steps.csv`; none over 1.15x the median, no tick's travel over 1.15x). A
+hitch from the renderer isn't drawn headless: `tools/walk_frames.gd` walks it drawn, every frame
+timed (`--real`, `--sdfgi=on|off`, `--limit-ms=` for a real GPU) with the spikes' spacing in metres.

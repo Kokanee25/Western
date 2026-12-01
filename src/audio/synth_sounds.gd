@@ -24,7 +24,8 @@ const ALL := [&"gunshot", &"shotgun", &"dynamite", &"fuse", &"match", &"ringing"
 	&"fire_roar", &"step_boards_0", &"step_boards_1", &"step_boards_2", &"step_boards_3", &"step_dirt_0",
 	&"step_dirt_1", &"step_dirt_2", &"step_dirt_3", &"impact_wood", &"impact_dirt", &"impact_metal",
 	&"impact_stone", &"glance_wood", &"glance_dirt", &"glance_metal", &"glance_stone", &"thump", &"whoosh",
-	&"rifle", &"report_rifle", &"rolling_rifle", &"clock_tick"]
+	&"rifle", &"report_rifle", &"rolling_rifle", &"clock_tick", &"case_boards", &"case_dirt", &"body_fall_boards",
+	&"body_fall_dirt", &"gun_drop_boards", &"gun_drop_dirt", &"glass_crunch"]
 
 
 ## Make every sound on a worker thread, so none is made mid-game. A sound asked for before its turn
@@ -148,6 +149,10 @@ static func _make(id: StringName) -> AudioStreamWAV:
 		&"laugh_0", &"laugh_1", &"laugh_2": samples = _laugh(rng, int(String(id).right(1)))
 		&"cough": samples = _cough(rng)
 		&"glass_down": samples = _glass_down(rng)
+		&"case_boards", &"case_dirt": samples = _case_lands(rng, id == &"case_boards")
+		&"body_fall_boards", &"body_fall_dirt": samples = _body_falls(rng, id == &"body_fall_boards")
+		&"gun_drop_boards", &"gun_drop_dirt": samples = _gun_lands(rng, id == &"gun_drop_boards")
+		&"glass_crunch": samples = _glass_crunch(rng)
 		_: samples = _clicks(rng, [0.0], 2000.0, 0.3)
 	var rate := HI_RATE if id in HI else RATE
 	var wav := _to_wav(_no_sub_bass(samples, rate), rate)
@@ -681,6 +686,92 @@ static func _cough(rng: RandomNumberGenerator) -> PackedFloat32Array:
 		y[0] = a
 		out[i] = a
 	return _normalise(out, 0.45)
+
+
+## What you hear of other men (C6, #1375), synthesised stand-ins till there are recordings.
+## A spent .45 case landing: on `boards` the brass rings and skips (two smaller bounces) over the
+## plank's little knock; on dirt one dull tick, the ring choked.
+static func _case_lands(rng: RandomNumberGenerator, boards: bool) -> PackedFloat32Array:
+	var n := int(RATE * (0.45 if boards else 0.12))
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var hits: Array = [[0.0, 1.0], [0.11, 0.45], [0.19, 0.2]] if boards else [[0.0, 0.6]]
+	var ring := 0.05 if boards else 0.006
+	for h: Array in hits:
+		var s0 := int(float(h[0]) * RATE)
+		var f := rng.randf_range(0.97, 1.03)
+		for i in range(s0, n):
+			var t := float(i - s0) / RATE
+			var v := (sin(TAU * 4100.0 * f * t) * 0.5 + sin(TAU * 6700.0 * f * t) * 0.3 + sin(TAU * 9300.0 * f * t) * 0.15) * exp(-t / ring)
+			v += rng.randf_range(-1, 1) * exp(-t / 0.0008) * 0.6
+			if boards:
+				v += sin(TAU * 420.0 * t) * exp(-t / 0.008) * 0.35
+			out[i] += v * float(h[1])
+	return _normalise(out, 0.5)
+
+
+## A man going down: the heavy thud of his trunk (falling in pitch), his arms and head landing a
+## beat after, his clothes' scuff; on `boards` the floor booms hollow under him and the planks
+## rattle, on dirt it's duller and short.
+static func _body_falls(rng: RandomNumberGenerator, boards: bool) -> PackedFloat32Array:
+	var n := int(RATE * 0.7)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp := 0.0
+	for hit: Array in [[0.0, 1.0], [0.09, 0.45], [0.2, 0.3]]:
+		var s0 := int(float(hit[0]) * RATE)
+		for i in range(s0, n):
+			var t := float(i - s0) / RATE
+			lp += (rng.randf_range(-1, 1) - lp) * (0.12 if boards else 0.07)
+			var v := sin(TAU * lerpf(90.0, 50.0, minf(t / 0.1, 1.0)) * t) * exp(-t / (0.1 if boards else 0.07))
+			v += lp * exp(-t / 0.04) * 1.5
+			if boards:
+				for m: Array in [[115.0, 0.09, 0.6], [263.0, 0.05, 0.3], [505.0, 0.025, 0.2]]:
+					v += sin(TAU * float(m[0]) * t) * exp(-t / float(m[1])) * float(m[2])
+			out[i] += v * float(hit[1])
+	return _normalise(out, 0.85)
+
+
+## A revolver landing: the iron's clack and its short ring, the grips' knock, a bounce; on dirt the
+## clack is dulled and it stays where it lands.
+static func _gun_lands(rng: RandomNumberGenerator, boards: bool) -> PackedFloat32Array:
+	var n := int(RATE * 0.4)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var hits: Array = [[0.0, 1.0], [0.13, 0.4]] if boards else [[0.0, 0.8]]
+	var ring := 0.03 if boards else 0.008
+	for h: Array in hits:
+		var s0 := int(float(h[0]) * RATE)
+		for i in range(s0, n):
+			var t := float(i - s0) / RATE
+			var v := (sin(TAU * 1850.0 * t) * 0.5 + sin(TAU * 2950.0 * t) * 0.35 + sin(TAU * 4400.0 * t) * 0.2) * exp(-t / ring)
+			v += rng.randf_range(-1, 1) * exp(-t / 0.002) * 0.7
+			v += sin(TAU * (240.0 if boards else 120.0) * t) * exp(-t / 0.02) * 0.5
+			out[i] += v * float(h[1])
+	return _normalise(out, 0.7)
+
+
+## Glass underfoot: a boot's weight grinding shards, a scatter of tiny high snaps and grit.
+static func _glass_crunch(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	var n := int(RATE * 0.25)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var hp := 0.0
+	var prev := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var white := rng.randf_range(-1, 1)
+		hp = 0.7 * (hp + white - prev)
+		prev = white
+		out[i] = hp * smoothstep(0.0, 0.01, t) * exp(-t / 0.06) * 0.5
+	for k in 18:
+		var start := int(rng.randf_range(0.0, 0.15) * RATE)
+		var f := rng.randf_range(3500.0, 9500.0)
+		var level := rng.randf_range(0.15, 0.4)
+		for i in range(start, mini(n, start + int(RATE * 0.02))):
+			var t := float(i - start) / RATE
+			out[i] += sin(TAU * f * t) * exp(-t / 0.004) * level
+	return _normalise(out, 0.6)
 
 
 ## A glass set down on a bar: the knock of the wood and the glass's short ring.

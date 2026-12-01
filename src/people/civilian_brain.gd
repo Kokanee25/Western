@@ -34,6 +34,9 @@ const LINES := {
 			"Somebody tell me that's the end of it.", "My heart's going like a hammer.", "Who was it? Anybody see?",
 			"Well. That's my supper ruined.", "Damn fool, whoever it was."],
 	# The relief of a man who saw who fired (#1194: the rancher, 4 m off, asked "Who was it?").
+	# To the face of the man who fired, right there (#1213).
+	&"relief_you": ["You done? Lord.", "Put that thing away, mister. Please.", "What'd you go and do that for?",
+			"Easy. Easy, now. Nobody's hurt."],
 	&"relief_saw": ["Lord. Is he done?", "I'm too old for this.", "My heart's going like a hammer.",
 			"Damn fool, firing off like that.", "Somebody take that iron off him.", "Is it over?",
 			"Well. That's my supper ruined.", "Anybody hurt?"],
@@ -43,6 +46,9 @@ const LINES := {
 	&"fire": ["Fire! FIRE!", "Fire! Get out, get out!", "Lord, it's burning!", "Fire! Somebody get water!",
 			"It's going up! Clear out!"],
 	&"thanks": ["Obliged to you, mister. Truly.", "Thank God you came along.", "I owe you one, friend."],
+	&"damage": ["Hey! What the hell was that?", "That's somebody's property, mister.", "Easy, now. Who's paying for that?"],
+	&"damage_mine": ["My glass! You'll pay for that, mister.", "Hey! That's my window! What in God's name—",
+			"That's come all the way from St. Louis, that glass!", "You break it, you bought it. That's the rule here."],
 	&"gun_out": ["Whoa, now. Easy with that iron.", "Put that away, mister.", "Hey now. There's no call for that."],
 	&"chair": ["What the hell?!", "Who kicked my damn chair?", "Son of a...!"],
 	&"help": ["Somebody get the doc!", "Easy, friend. Easy. Lie still.", "He's hit! Get the doctor!"],
@@ -68,7 +74,17 @@ const CROWD_MS := 900
 const SAME_LINE_MS := 4000
 ## Kinds whose lines nobody repeats in the town for longer than SAME_LINE_MS (ms; #1184: the relief
 ## after a shot went round the room, the same two lines by four men each). All said: he keeps quiet.
-const SAME_LINE_LONG_MS := {&"relief": 300000, &"relief_saw": 300000, &"gawk_shot": 60000}
+const SAME_LINE_LONG_MS := {&"relief": 300000, &"relief_saw": 300000, &"relief_you": 300000, &"gawk_shot": 60000}
+## Something broken by a man (`damage`, #1213): seen within DAMAGE_SEEN, or heard within DAMAGE_HEARD, he
+## looks round.
+const DAMAGE_SEEN := 15.0
+const DAMAGE_HEARD := 10.0
+var _mine_frame := -1
+
+
+func _damage_say(frame: int) -> void:
+	if _mine_frame != frame and is_instance_valid(body):
+		say(&"damage")
 ## Seen drawing within this (m), a gun makes him uneasy (not on him: `aim_at` is that).
 const GUN_SEEN := 9.0
 
@@ -86,6 +102,9 @@ var mood := Mood.CALM
 var fear := 0.0
 ## His dials, each 0 to 1 (ValleyFolk.dials_of): nerve, nosy, duty; the middle if nobody set them.
 var dials := {"nerve": 0.5, "nosy": 0.5, "duty": 0.5}
+## A steady man's last remark on trouble, and how long till he'll pass another (s).
+var _steady_said := 0.0
+const STEADY_GAP := 20.0
 ## Held by a scene (SceneHold, #1050): it walks and turns him, not his day or his fright; his senses
 ## still take things in, and his own brain has him again from where he stands when it lets go.
 var held := false
@@ -171,6 +190,14 @@ static var _cower_at := -100000
 
 ## Seen kicking a man (PlayerShove's deeds), within this (m), it frightens him.
 const ASSAULTS := [&"kick", &"kick_down"]
+## A shove by Harlan seen (#1272, DESIGN §2 pillar 6): every man who saw it looks at him (`ROUGH_LOOK_S`);
+## the first `ROUGH_SPEAK` to come to it, by distance (`ROUGH_SAY_S` + `ROUGH_SAY_PER_M` a metre), say so
+## (TownBarks `react.shove`); the rest only look. Keyed by the deed's frame.
+const ROUGH_LOOK_S := 3.0
+const ROUGH_SPEAK := 2
+const ROUGH_SAY_S := 0.6
+const ROUGH_SAY_PER_M := 0.12
+static var _rough_spoke := {}
 const ASSAULT_SEEN := 15.0
 ## Fire within `FIRE_REACH` m of him sends him off to somewhere `FIRE_CLEAR` m from any; he goes
 ## back once his post has had none within `FIRE_CLEAR` for `FIRE_OVER` s. Looked for every
@@ -283,6 +310,12 @@ func say_line(text: String) -> void:
 
 
 ## May he say anything now (awake, able, not hushed by a scene)?
+## Nerves of steel (dial `steady`, #1312: Sarge): he never flees, cowers, ducks or hides, whatever's going on;
+## he carries on with what he was doing and may pass a remark on it. He's hurt like anyone.
+func steady() -> bool:
+	return float(dials.get("steady", 0.0)) > 0.0
+
+
 func may_speak() -> bool:
 	return body.physiology.is_conscious() and body.physiology.can_speak() and _hush <= 0.0
 
@@ -296,8 +329,33 @@ func hush(seconds: float) -> void:
 ## "...They gone?", once it's gone quiet (#607: not with shots still flying).
 func say_relief() -> void:
 	if not _still_over_me() and senses.last_sound([&"gunshot"], RELIEF_QUIET).is_empty():
-		var saw := reaction != null and reaction.who != null and is_instance_valid(reaction.who)
-		say(&"relief_saw" if saw else &"relief")
+		var by := saw_shooter()
+		if by != null and _to_his_face(by):
+			say(&"relief_you")
+		else:
+			say(&"relief_saw" if by != null else &"relief")
+
+
+## Who he saw fire in the trouble he's coming back from (#1213: men who watched the player fire said
+## "Damn fool, whoever it was"): his reaction's man, else the shooter his own news has him seeing
+## (TownNews: a version he saw, of the latest shots); null if he saw nobody.
+func saw_shooter() -> Node3D:
+	if reaction != null and reaction.who != null and is_instance_valid(reaction.who) \
+			and (reaction.who is Player or reaction.who is HumanBody):
+		return reaction.who
+	if news != null:
+		var who := news.saw_fire(body.person_id)
+		if who == TownNews.HARLAN:
+			return get_tree().get_first_node_in_group(&"player") as Node3D if is_inside_tree() else null
+		if who != &"" and news.folk != null:
+			return news.folk.folk_man(who)
+	return null
+
+
+## `who` near and in his sight: said to him, not of him.
+func _to_his_face(who: Node3D) -> bool:
+	return who is Player and who.global_position.distance_to(body.global_position) < FACE_M and senses != null and senses.sees(who)
+const FACE_M := 6.0
 
 
 func _on_deed(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void:
@@ -318,11 +376,18 @@ func _on_deed(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void
 	if actor is Player and troubled_by.has(target) and kind in [&"hit", &"kill"] and senses.sees(actor):
 		helped_by = actor
 	if not to_me:
-		if kind in ASSAULTS and actor is Node3D and senses.sees(actor) \
+		if kind == &"shove" and actor is Player and target is HumanBody and senses.sees(actor) \
+				and (actor as Node3D).global_position.distance_to(body.global_position) < ASSAULT_SEEN:
+			if SceneHold.answers_for(kind, target):
+				# A scene's own (#1284: you at Cody, No Law's night): its men answer it; he looks.
+				show_look((target as Node3D).global_position, actor as Node3D, 4.0)
+			else:
+				_saw_shove(actor as Node3D, target as HumanBody)
+		elif kind in ASSAULTS and actor is Node3D and senses.sees(actor) \
 				and (actor as Node3D).global_position.distance_to(body.global_position) < ASSAULT_SEEN:
 			# A man kicked in front of him: it's turned ugly.
 			fear += 0.1 if kind == &"kick" else 0.2
-			_flinch = 1.0
+			_flinch = 0.0 if steady() else 1.0
 		elif kind == &"draw" and actor is Node3D and actor != _gun_seen \
 				and (actor as Node3D).global_position.distance_to(body.global_position) < GUN_SEEN and senses.sees(actor):
 			# A gun out near him (the playtest's, #773: drawn 3 m from the table and nobody minded):
@@ -332,16 +397,27 @@ func _on_deed(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void
 			_gun_watch = 6.0
 			say(&"gun_out")
 			reaction.sense(&"gun", (actor as Node3D).global_position, actor as Node3D)
+		elif kind == &"damage" and actor is Node3D and _at.distance_to(body.global_position) < DAMAGE_SEEN \
+				and (senses.sees(actor) or _at.distance_to(body.global_position) < DAMAGE_HEARD):
+			# Something broken near him (#1213: the store's glass, and nobody turned): he looks at it and
+			# at who did it, and says so (its owner has his own say: `damaged_mine`).
+			fear += 0.05
+			show_look(_at, actor as Node3D, 4.0)
+			_damage_say.call_deferred(Engine.get_physics_frames())  # (after the owner's had his, if it's his)
 		elif kind == &"holster" and actor == _gun_seen:
 			_gun_watch = 0.0
 		return
-	if not loud and not senses.sees(actor) and senses.aware_of(actor) < 0.4:
+	var felt := kind in [&"shove", &"kick", &"kick_down"]  # (#1272: shoved from behind, he still knows it)
+	if not loud and not felt and not senses.sees(actor) and senses.aware_of(actor) < 0.4:
 		return  # done behind his back and he never knew
 	match kind:
 		&"shove", &"kick", &"kick_down":
 			fear += 0.25 if kind == &"shove" else 0.5
-			_flinch = 1.0
+			_flinch = 0.0 if steady() else 1.0
 			_troubled(actor)
+			if actor is Node3D:
+				show_look((actor as Node3D).global_position, actor as Node3D, ROUGH_LOOK_S)  # round to see who
+			_since_said = SAY_GAP  # (#1272: it was done to him: he speaks up, whatever he'd just said)
 			say(&"shoved")
 			_say_again = 4.0
 		&"aim_at":
@@ -449,6 +525,24 @@ func _against_player(man: Node) -> bool:
 	return e.cowed or e.grudge > 0.0 or e.stance >= Relations.Stance.WARY
 
 
+## He saw Harlan shove `man` (#1272): he looks, a little uneasy; the nearest few say so.
+func _saw_shove(harlan: Node3D, man: HumanBody) -> void:
+	fear += 0.05
+	show_look(harlan.global_position, harlan, ROUGH_LOOK_S)
+	var frame := Engine.get_physics_frames()
+	var after := ROUGH_SAY_S + ROUGH_SAY_PER_M * body.global_position.distance_to(man.global_position)
+	get_tree().create_timer(after, false, true).timeout.connect(func() -> void:
+		if not is_instance_valid(self) or not is_instance_valid(man) or not bark.is_valid() or not may_speak():
+			return
+		if int(_rough_spoke.get(frame, 0)) >= ROUGH_SPEAK:
+			return
+		var whom := news.name_of(man.person_id) if news != null else "him"
+		if bool(bark.call(self, "react.shove", {"slots": {"whom": whom, "Whom": whom.substr(0, 1).to_upper() + whom.substr(1)}})):
+			_rough_spoke[frame] = int(_rough_spoke.get(frame, 0)) + 1
+			if _rough_spoke.size() > 16:
+				_rough_spoke.erase(_rough_spoke.keys()[0]))
+
+
 func _troubled(who: Node) -> void:
 	if who is Player:
 		return
@@ -498,6 +592,9 @@ func _on_hat_shot(person: Node, _shooter: Node, _at: Vector3) -> void:
 	if person != body or not body.physiology.is_conscious():
 		return
 	say(&"hat")
+	if steady():
+		_steady_says("react.steady.hat")
+		return  # (his hat in the street and him still stood there)
 	_cower = maxf(_cower, 10.0)
 	fear += 0.5
 
@@ -509,7 +606,7 @@ func _on_hours_passed(hours: float, _why: StringName) -> void:
 	var p := body.physiology
 	if p.alive:
 		p.pass_time(hours * p.tuning.game_hour_seconds)
-	_wounds_seen = p.wounds
+	_wounds_seen = p.injuries()
 	_hurt_spent = hurt
 	_stop_bucket()
 	fear = 0.0
@@ -592,7 +689,7 @@ func _look_for_fire() -> void:
 		# not on him.
 		if fights_fire and mood == Mood.CALM and body.physiology.can_run():
 			var seen := _fire.fire_near(body.global_position, FIRE_SEEN)
-			if seen.count > 0 and _fire.fire_near(seen.at, 8.0).count <= PAST_SAVING:
+			if seen.count > 0 and _fire.fire_near(seen.at, 8.0).count <= PAST_SAVING and not steady():
 				mood = Mood.FLEEING
 				_fire_at = seen.at
 				_fire_out = 0.0
@@ -713,6 +810,9 @@ static func water_side(trough: Node3D, fire_at: Vector3) -> Vector3:
 
 ## Off, away from the fire at `from`, to the nearest place clear of any.
 func _flee(from: Vector3) -> void:
+	if steady():
+		_steady_says("react.steady.fire")
+		return  # he doesn't run from it (#1312); he can still burn
 	if mood != Mood.FLEEING:
 		_shout_in = _rng.randf_range(0.15, 1.6)  # a few men don't all shout in the same breath
 	mood = Mood.FLEEING
@@ -723,6 +823,14 @@ func _flee(from: Vector3) -> void:
 	reaction.drop()
 	_flinch = 0.0
 	_route = FireFlight.way_out(_fire, _places(), body, FIRE_CLEAR)
+
+
+## A steady man's remark on the trouble (`on`: react.steady.<shot|fire|blast|hat|down|brawl>), once in a while.
+func _steady_says(on: String, extra: Dictionary = {}) -> void:
+	if _steady_said > 0.0 or not bark.is_valid() or not may_speak():
+		return
+	if bool(bark.call(self, on, extra)):
+		_steady_said = STEADY_GAP
 
 
 func _places() -> Waypoints:
@@ -813,8 +921,9 @@ func _physics_step(delta: float) -> void:
 	if not p.alive:
 		mood = Mood.DEAD
 		return
-	if p.wounds > _wounds_seen:
-		_wounds_seen = p.wounds
+	# (A bruise, a fall off a kicked chair, isn't a wound he's hurt by: #1248.)
+	if p.injuries() > _wounds_seen:
+		_wounds_seen = p.injuries()
 		if p.is_conscious() and not held:
 			_on_hurt()
 	if body.limp:
@@ -833,6 +942,7 @@ func _physics_step(delta: float) -> void:
 	if held:
 		return  # the scene has him
 	_since_said += delta
+	_steady_said -= delta
 	_hush = maxf(_hush - delta, 0.0)
 	if body.stumbling > 0.0:
 		return  # going down: his last steps are his body's, not his
@@ -925,6 +1035,11 @@ func _physics_step(delta: float) -> void:
 				_home_detours += 1
 			elif _home_route.size() > 1:
 				_home_route.pop_front()
+				# On past that point only by a way he can walk straight from here; else a fresh route
+				# (#1341: caught under the store's raised walk, the loudmouth gave up its points one by
+				# one and walked straight at one out in the street, over a freight wagon's wheel and off).
+				if not Waypoints._walkable(World.space(body), body.global_position, _home_route[0], FireFlight.exclude(body)):
+					reroute()
 			elif returning:
 				returning = false
 			else:
@@ -1120,6 +1235,15 @@ func _bit_step(delta: float) -> void:
 			var at: Vector3 = bit.get("at", body.global_position)
 			body.reach_to("r", at + Vector3.UP * 0.07, Vector3.UP, kk)
 			_bit_lean(&"chest", Vector3(-8.0 * kk, 0, 0))
+		&"pour":
+			# The barkeep pours (#1292, BarService): his right hand to the bottle, over the glass with it
+			# (the pour), back. `bottle` where it stood, `at` the glass.
+			var at: Vector3 = bit.get("at", body.global_position)
+			var from: Vector3 = bit.get("bottle", at)
+			var over := smoothstep(0.7, 1.1, t)
+			var kk := smoothstep(0.1, 0.6, t) * (1.0 - smoothstep(span - 0.6, span - 0.1, t))
+			body.reach_to("r", from.lerp(at + Vector3.UP * 0.2, over) + Vector3.UP * 0.12, Vector3.UP, kk)
+			_bit_lean(&"chest", Vector3(-9.0 * kk, 0, 0))
 
 
 # --- Regard (townsfolk step 9): what he shows Harlan before anyone speaks ----------------------------
@@ -1153,6 +1277,18 @@ const SHOW_FOR := {&"nod": 1.6, &"look_away": 1.8, &"turn": 3.0, &"clear": 6.0, 
 ## The room's gone quiet and he looks round to see why (SaloonRoom's hush, townsfolk step 10): at
 ## `who` (or the point `at`) for `seconds`; on his feet he turns to it, his chore stopped; sat, his
 ## head and eyes only. Not his regard: nothing's kept of it.
+## His own place's glass or boards broken (ValleyFolk._on_damage, #1213): he turns to it and whoever did
+## it, and has his say, the owner's, not a bystander's.
+func damaged_mine(at: Vector3, who: Node3D) -> void:
+	if not body.physiology.is_conscious():
+		return
+	fear += 0.05
+	show_look(at, who, 5.0)
+	_since_said = SAY_GAP  # his own glass: he speaks up, whatever he was saying
+	say(&"damage_mine")
+	_mine_frame = Engine.get_physics_frames()
+
+
 func show_look(at: Vector3, who: Node3D = null, seconds := 4.0) -> void:
 	showing = {"what": &"look", "who": who, "at": at, "for": seconds, "t": 0.0, "aside": Vector3.INF}
 

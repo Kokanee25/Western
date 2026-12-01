@@ -17,6 +17,8 @@ const VALLEY_SCENE := "res://scenes/valley.tscn"
 func _enter_tree() -> void:
 	if Settings.world != &"valley":
 		return
+	if not NativeGuard.require(get_tree()):  # no plugin: one plain line and exit 1, not an out-of-memory first frame (#1328)
+		return
 	var viewport := get_node(^"GameViewport")
 	var street := viewport.get_node_or_null(^"TestStreet")
 	if street:
@@ -52,8 +54,8 @@ func _ready() -> void:
 	if town:
 		Moment.maybe_start(self)  # --moment=NAME: a showcase moment once the town's in (config/moments/)
 	SmokeTest.maybe_start(self)  # only with --smoke-test: 30 s of the street, then a verdict
-	var play := "res://experiments/gunfight_lab/play.gd"  # Y/X/Z: the three gunmen, played (if the lab's here)
-	if town and ResourceLoader.exists(play):
+	var play := "res://experiments/gunfight_lab/play.gd"  # Y/X/Z: the three gunmen, played (if the lab's here; the valley's saloon B, #1349)
+	if ResourceLoader.exists(play) and (town or Settings.world == &"valley"):
 		var node: Node = (load(play) as GDScript).new()
 		node.name = "GunfightPlay"
 		add_child(node)

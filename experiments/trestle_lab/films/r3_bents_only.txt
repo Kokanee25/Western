@@ -1,0 +1,6 @@
+# Trestle round 3 (#658): three bents blown at their feet only (no charge at the rails), no train,
+# from the deck: the rails don't end, they hang across the hole on their joints (a washout's track).
+trestle_lab
+train_caption Three bents blown at their feet only, no train: the rails hang across the hole.
+trestle_cam deck 604
+trestle_collapse how=stick posts=all sticks=4 bents=3 secs=7

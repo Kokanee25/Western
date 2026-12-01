@@ -137,6 +137,13 @@ extends Resource
 @export var rail_bend_share := 0.15
 ## The most a rail is bowed out at its middle, m. PROPOSED.
 @export var rail_bend_max := 0.25
+## A charge against a rail cuts it (#658): FM 5-250 (Explosives and Demolitions, 1992) cuts a rail
+## 5 in high or less with 1/2 lb of TNT placed against it (more for taller rails). A stick (0.2 kg)
+## is just short of it; a bundle cuts. kg of TNT, m from the charge's middle to the iron (a bundle
+## tied on: its radius and a hand), and the stretch the cut takes out, m. PROPOSED.
+@export var rail_cut_kg := 0.23
+@export var rail_cut_reach := 0.12
+@export var rail_cut_gap := 0.15
 ## A rail bowed less than this is passed over (the flanges ride it); more, it derails a train going
 ## faster than `bent_pass_speed` (m/s). PROPOSED.
 @export var bent_passable := 0.03
@@ -198,6 +205,105 @@ extends Resource
 ## coupler shears and both cars break into sections (Sean, #620). PROPOSED: the wrecks at 20-40 km/h
 ## fold 21-28 degrees at their worst coupler; a car on the 120 m bend folds ~5.
 @export var jackknife_deg := 20.0
+## Off a bridge (#1372, Sean's trial B on #1371): a coupler in the air lets go when the pull on it
+## passes this, kN; 0 keeps round 3's rule (A: it holds whatever it takes till the cars are down).
+## The figure for B: an 1880s link and pin parts at its pin, a 1 1/4 in wrought-iron pin in double
+## shear (2 x 1.23 in^2 x ~36,000 psi, three quarters of wrought iron's ~48,000 psi tensile:
+## Kirkaldy's and the U.S. Board's tests of the 1870s) ~88,000 lb, ~390 kN; the link's two legs of
+## the same bar break at ~118,000 lb. About 1.3 times a 31 t engine's weight: hung still it holds,
+## swung down from the rail end it doesn't. `coupler_air_pull_b` is that figure, for the lab.
+@export var coupler_air_pull := 0.0
+const coupler_air_pull_b := 390.0
+
+@export_group("The landing (#1383)")
+## Off a bridge, an iron car (the engine, the tender) coming down on the ground faster than
+## `dig_speed` (m/s, its closing speed at the point that strikes) digs in: the ground gives under it as
+## soil does, not as rock. The soil resists a blunt body pushed into it with its bearing pressure and
+## its inertia, F = (q + rho v^2 / 2) A (Poncelet's form for a body driven into earth), so it stops in
+## d = m / (rho A) ln(1 + rho v^2 / (2 q)), m its mass felt at that point: the crater (`Ground.take`, the
+## spoil thrown out as its lip) is dug that deep, and the force acts at the point as it goes in, turning
+## the car over its nose by how it struck. PROPOSED, from published figures:
+## q, the creek bed's ultimate bearing, kPa: NAVFAC DM-7.02's presumptive allowable bearing for
+## loose to medium sand and gravel, 2-3 tons/ft^2 (~200-300 kPa), at its usual safety factor of 3;
+@export var soil_bearing_kpa := 800.0
+## rho, the wet sand and gravel's density, kg/m^3 (the Wood Handbook's neighbour, any soils text: 1,800-2,100);
+@export var soil_density := 1900.0
+## A, the face that strikes, m^2: an 1870s 4-4-0's smokebox (~5 ft across) and pilot beam end on,
+## its cab's roof or a side as it rolls (all about the same);
+@export var dig_area := 2.0
+@export var dig_speed := 3.0
+## Down on the ground, a car's grip on it (its iron or its boards sliding on sand and gravel, not its
+## wheels rolling on ties: `wreck_friction`): Potyondy's (1961) soil-to-steel tests, 0.4-0.6 for sand.
+@export var ground_friction := 0.5
+## how many craters one car digs at most (its nose, then its cab or side as it folds or rolls over;
+## each is ~40-90 ms of the ground's and the people's sight's work in its frames: #1383).
+@export var dig_max := 2
+
+@export_group("The pile (#1395)")
+## Off a bridge, a car striking another end on (the closing speed at the point, along the striking
+## car's length, at its end) faster than `telescope_speed` (m/s) telescopes: its frame rides over the
+## other's end sill and goes into its body, as wooden cars did (Ashtabula 1876, Revere 1871: the cars
+## "telescoped", one driven a third of its length into the next). One of them must be a car of boards
+## (two iron ones don't). The two pass into one another against the crushing of the body that gives,
+## `telescope_crush_kn` (its posts, sides and seats shearing as the frame goes through: far under its
+## sills' crushing, ~6 MN for four 5 x 8 in pine sills at the Wood Handbook's 58 MPa), so it stops over
+## d = m v^2 / (2 F) (m the pair's reduced mass, the train behind pushing through its couplers on top),
+## and once stopped they're locked together, one crushed heap. Two coupled cars' coupler goes as it
+## starts (its drawbar driven back out of its pocket). PROPOSED: 300 kN takes a coach into a
+## standing engine from 10 m/s ~1.5 m on its own, a few metres with the train behind.
+@export var telescope_speed := 4.0
+@export var telescope_crush_kn := 300.0
+## A car telescopes at most this share of the shorter car's length into the other (its frame's end
+## comes up against the other's trucks and bolster), then they're locked as they are.
+@export var telescope_max := 0.6
+
+@export_group("What breaks (#1399)")
+## Off a bridge, each part of the wreck breaks from its own blow (TrainWreck's WreckBreaks): the force
+## on it, read as the contacts' impulses and its own inertia over `BLOW_S` (0.05 s: a wooden frame's
+## crush to a stop; Jolt stops a body in a tick, which no wreck did), past what holds it. PROPOSED, each
+## from a published strength:
+## A car of boards splits where its frame's bending passes its sills' and truss rods' moment, kN m:
+## four 5 x 10 in sills (TrainModels' underframe) at the Wood Handbook's modulus of rupture for
+## longleaf pine dry, 100 MPa (FPL-GTR-282, table 5-3a): 4 x 0.13 x 0.25^2 / 6 x 100 MPa = 540 kN m
+## either way; sagging, two 1 3/8 in wrought-iron truss rods (~330 MPa, 2 x 335 kN) 0.5 m under them
+## add ~335. A coach's, express car's or boxcar's sides are a truss too (posts, braces, the belt rail and
+## plate: an 1870s car body carried itself as two Howe trusses ~2 m deep), `body_truss_knm` more either
+## way: a 4 x 6 in pine chord each side top and bottom at ~40 MPa along the grain (the Wood Handbook's
+## crushing strength, ~50, less its joints) ~400 kN, 2 m apart, two sides. Across (on its side) the side
+## sills work as a pair 2.4 m apart, the floor tying them: 0.0325 m^2 x 100 MPa x 2.4 m ~ 7,800 kN m.
+@export var sill_mor_mpa := 100.0
+@export var truss_rods_kn := 670.0
+@export var body_truss_knm := 1600.0
+## A truck is held to its car by the king bolt through the centre plates: a 1 1/2 in wrought-iron bolt
+## (~1,140 mm^2), in shear at ~40,000 psi (276 MPa: a machinist's handbook's wrought iron in shear,
+## five sixths of its ~48,000 psi tensile) 315 kN, pulled at the root of its thread (three quarters of
+## it) at ~48,000 psi 280 kN; pushed into the car it bears on the plate. The truck's mass, kg (an 1870s
+## four-wheel truck: its frame ~800, two wheelsets ~750 each).
+@export var king_pin_shear_kn := 315.0
+@export var king_pin_pull_kn := 280.0
+@export var truck_mass := 2300.0
+## A wheel comes off its axle when the push along the axle passes its press fit: 1870s practice
+## pressed a 33 in cast-iron wheel on at 25-35 tons (~270 kN). A wheel's mass, kg (~550 lb).
+@export var wheel_press_kn := 270.0
+@export var wheel_mass := 250.0
+## The engine's parts, torn off when the force on them (a strike on them, or their own way) passes
+## their fastening, kN, and their mass, kg. The stack: its flange's bolts (eight 3/4 in at ~330 MPa,
+## half in tension on a ~0.25 m arm, ~95 kN m) against a blow ~1 m up its side, ~90 kN. The dome:
+## a ring of studs on a shorter arm, ~150. The cab (wood, bolted to the running boards): ~120.
+## The boiler, on its smokebox saddle (sixteen 1 in bolts to the cylinders, in shear at 276 MPa:
+## 2.2 MN) and its sliding firebox pads; ~11 t of the 31 with its water.
+@export var stack_hold_kn := 90.0
+@export var dome_hold_kn := 150.0
+@export var cab_hold_kn := 120.0
+@export var boiler_hold_kn := 2200.0
+@export var stack_mass := 400.0
+@export var dome_mass := 300.0
+@export var cab_mass := 900.0
+@export var boiler_mass := 11000.0
+## The boiler's shell splits when what crushes it passes its seam: 3/8 in plate at 45,000 psi (the
+## figure 49 CFR 230.24 takes for wrought iron of unknown strength), a riveted seam ~70% of the
+## plate, torn over ~1 m either side of the blow: 2 x 0.0095 x 310 MPa x 0.7 x 1 m ~ 4.1 MN.
+@export var boiler_split_kn := 4100.0
 
 @export_group("The repair crew (step 5)")
 ## The railroad's men come this many game hours after the line's damaged (the next day). PROPOSED.

@@ -15,8 +15,6 @@ extends Node3D
 ## or the coach heist lab's bridge `ch_cut` (experiments/coach_heist/).
 
 const START_ARG := "--mission=coach"
-## Enter after a try (CoachFight.retry): the valley starts it again on its next load.
-static var start_on_load := false
 const CUT := "coach_cut"
 const ROAD := "south_road"
 ## The coach's near plates' outer face from its middle (m), and the gap the log's face is hung off it.

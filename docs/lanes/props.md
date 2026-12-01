@@ -14,6 +14,11 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   judged blind in its room (`experiments/prop_lab/doctor/dress.gd`).
 
 ## Open
+- **The line shack's kit, L1 made and placed** (#1263; `tools/props/line_shack.py`, 11 members-only props, test
+  `tests/test_line_shack_props.gd`; `experiments/building_lab/line_shack/gen_spec.py` has no stand-ins or waiting list):
+  bunk_stacked, bunk, plank_bench, bedroll, saddle_rack, saddle (one inside, three on the rack), bridle, gun_belt, skillet,
+  tin_plate, tin_cans. Judge round 2 `docs/screenshots/judge/2026-11-26_line_shack_r2/`. The cabin test's player spot
+  (3.5, 2.4) is pushed by the single bunk's foot and the east bench: move them and his shot grazes the storeroom's king stud (README).
 - **The undertaker's props, U1** (#1181; `tools/props/undertaker.py`, 33 kit props, members only, no
   Blender; placed by `experiments/building_lab/undertaker/make_spec.py` batch U1; README `experiments/prop_lab/undertaker/`,
   test `tests/test_undertaker_props.gd`). 345 bodies (valley 50,152 of 65,536). Tests green (building 9, valley, card_game).
@@ -30,9 +35,6 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   goods still DIFFERENT: too big from the door's camera (the cluster at z 2.6 to 2.7), hams read as gourds, boots as slabs. Next G5:
   shrink or drop that near cluster, net and string on the hams, boots with an opening. The room's ceiling, posts, light are art's.
   Rodin sack and boots wait on Sean (#1175). `probe_shelves.gd` reports "BAD" for anything not on a board (hung, counter goods): read `moved`.
-- **Saloon B's S1, S2 and S3 are placed** (#950): its spec's `dressing`, written by `tools/props/saloon_b_dress.py`
-  (edit there, re-run; it also moves the bar to x 2.25 and the use points it touches). What was decided: README
-  "Saloon B, S1 to S3 placed". Kit files `tools/props/saloon.py`, `saloon_s2.py`, `saloon_s3.py`. **Judged by lamplight** (#987, `results/2026-11-15_saloon_b_placed/`): placement and lamps stand; kit faults in the README's "Judged by lamplight", for S4.
 - **Open from S3's critic:** the kit's `bentwood_chair` DIFFERENT (a black tubular bistro chair) and `strongbox`
   DIFFERENT (a steamer trunk), both seen by the owner's desk; CLOSE notes in the README (kegs and rack near-black
   at noon, the bed too clean, the desk grainless, the ledgers blank slabs). S2's CLOSE notes still open (the
@@ -46,23 +48,12 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   bottles CLOSE; spittoons DIFFERENT (the old drawn one reads as rocks: S4). **Steps 7-8 wait for #1032** (pictures and ads);
   the pronghorn is bought (up to $2, Sean #1042; no elk). No arm rail on the bar's top (Sean): the foot rail is the brass.
 - **Next:** S5's steps 7-8 once #1032's `assets/props/paintings/` is on main (PR #1041 landed 2026-11-23); then S4 (the chair and strongbox, the spittoon, the CLOSE notes).
-- **The doctor's office is furnished: D1, D2 and D3 merged** (#788 PR #802; #805 PR #817; #819). D3: his books
-  (`book_row_a/b/c`, `book_stack`), `bookcase`, `coat_pegs` (coat and hat hung), `chamber_pot`,
-  `folded_blankets`, and `doctors_bag` (Rodin, Sean's A on #823). All his wooden kits are now
-  `lib:furniture_oak/few` or `lib:furniture_painted_pine/few` (#825). No D4. Blind critic, two rounds
-  (`experiments/prop_lab/results/2026-11-12_doctor_d3/r2/critic.md`): peg rail SAME; books, hat, bag, pot,
-  blankets CLOSE; **coat and bookcase DIFFERENT** (the coat hangs stiff as on a hanger: code-built cloth
-  doesn't drape; the bookcase is a low open oak shelf where the panel shows a tall dark glazed case on a
-  cupboard base). Those two wait on Sean's pick (#871); don't
-  re-judge the rest. Since #844 they're in his spec's `dressing`, placed in play.
-  The Studio's branch `claude/studio-doctor-bag` (the bag's card, pictures, model, ledger at $64.89 of $66)
-  is unmerged: Sean's OK needed.
-- **In the game since #844:** a building's props are its spec's `dressing` (`{"batches": {"D1": [...]}}`),
-  placed by its build (`SpecBuilding._dressing` -> `PropDressing`); `dress.gd` only reads `building.dressed`.
-  D3 moved there too, the sick room rearranged so no cot blocks a door; the jail's (#811) and the store's the same way.
-  `Checks.people_fit` now checks each door's way in (0.45 m either side) and a use point's `prop`.
-- Parked until after the slice: the Concord-bodied coach (#787; `tools/props/coach.py`, the boxy
-  `baron_coach` stays), farmhouse props (#540).
+- **The booze, step 4 merged** (#1222; `docs/briefs/booze.md`, `tools/props/booze.py` brands/shapes/kits, `tools/blender/props/booze.py`
+  model + the one label sheet `pbr:booze_labels`): 50 bottled brands on 10 bottle kits (`variants`; a dressing entry's `variant`
+  names the brand, `booze.variant_of`), 5 stencilled casks. Placed: saloon B (back bar, bar, No Law's table, Riedl's kegs, a Burnt
+  Hollow barrel), the store's top grocery board, the doctor's three. **Not yet placed:** the hotel's F brands and the Railroad
+  Saloon's R and dumb ones (Lowry's barrel, Wiener's, Uranus...): place them when those buildings are dressed. Critic r2
+  (`results/2026-11-24_booze/r2/`): `glass:amber` reads opaque maroon under lamps; labels too alike (one layout, tone).
 
 ## Traps
 - `bpy`: `python3.11 -m venv ~/.venvs/bpy && ~/.venvs/bpy/bin/pip install bpy==5.0.1 pillow numpy` (pypi works); Vulkan:
@@ -93,7 +84,7 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   spot before the saloon has a tied horse in view; the S1 stand is on the road east (40, 0, -5.4).
 - A repeated member's mesh draw isn't renumbered: lay meshed members out one by one.
 - A sandbox under ~10 GB can't render the town or the valley (lavapipe is killed loading); no `cargo` crates
-  there either (the native plugin's 10 tests fail locally, CI builds it). Vulkan: `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json`.
+  there either (build the plugin with `tools/setup.sh`; without it the valley refuses to start). Vulkan: `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json`.
 - A hanging lamp's hook goes 1 cm under a joist: they're every 0.305 from z 0.157 (dance floor), 13.417 (upper
   hall), 15.297 (rooms), underside 3.635 over the ground floor; the ties' 7.31 (`joist_z` in saloon_b_dress.py).
 - The stand puts props in the wall's shadow at noon: everything reads blue-black there (both critics said so);

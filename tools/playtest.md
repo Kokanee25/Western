@@ -23,6 +23,11 @@ python3 tools/playtest.py shot NAME      # a screenshot saved for the report; pr
 python3 tools/playtest.py stop
 ```
 
+Real-GPU screenshots (what the player sees; these are drawn by a software renderer): put the
+commands of a moment worth showing in a file, with `screenshot $OUT/NAME.png` where you want a
+picture, and run `python3 tools/gpu_render.py film FILE --name=playtest-NAME` (a few minutes and
+cents; the pictures and a film come back in `requests/render/out/playtest-NAME/`).
+
 Screenshots for the report go in the folder `playtest.py start` prints
 (`docs/playtests/<date>/`). Open them (they're images) to see what a player would see. Take one
 whenever something is worth showing: good or bad.

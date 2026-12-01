@@ -11,7 +11,7 @@ const HELP := {
 	"trestle": "trestle -> the viaduct now: members by kind, bents, what's broken, its rubble, the train's loads' cost",
 	"trestle_cost": "trestle_cost [S] [train=KMH] -> over S s (default 10): ms a frame, the systems (Prof), nodes, draws; train=KMH: the train crossing at KMH from before the bridge",
 	"trestle_collapse": "trestle_collapse bent=mid|N bents=1 story=bottom|K posts=all|inner|outer|left|N how=stick|cut|none sticks=4 at=0.6 train=none|cross when=before|under wait=6 lead=0 kmh=30 run_up=250 riders=0 secs=10 out=PATH -> a charge on a bent's posts (with or without the train): what falls, the train, every frame against #492's gate",
-	"trestle_cam": "trestle_cam floor|rim [SIDE]|deck [S]|under|overlook -> a camera on the gorge's floor looking up at the middle, on the far rim SIDE m along the gorge (90), on the deck (S along), under the deck, or (the valley) at the trestle overlook",
+	"trestle_cam": "trestle_cam floor|rim [SIDE [HEIGHT]]|deck [S]|under|overlook|landing [S [SIDE]] -> a camera on the gorge's floor looking up at the middle, on the far rim SIDE m along the gorge (90) HEIGHT m over the rail (6), on the deck (S along), under the deck, or (the valley) at the trestle overlook",
 	"trestle_matrix": "trestle_matrix [out=PATH] [only=A,B] -> each cut of the matrix on a fresh viaduct (posts cut outright, no train), then the engine standing over it: holds empty? fails under the engine? what fell",
 	"trestle_where": "trestle_where BENT [STORY] [post|cap] -> a point on the viaduct (for look/shoot/plant): bent N's story K post foot, or its cap",
 }
@@ -292,7 +292,7 @@ func _cmd_trestle_cam(a: Array) -> Dictionary:
 			var half := (tr.to_s - tr.from_s) * 0.5
 			var side := float(a[1]) if a.size() > 1 else 90.0
 			eye = deck + f.basis.x * side + (-f.basis.z) * (half + 6.0)
-			eye.y = line.global_position.y + 6.0  # (on a rock at the edge, looking down across)
+			eye.y = line.global_position.y + (float(a[2]) if a.size() > 2 else 6.0)  # (on a rock at the edge, looking down across; or a rise HEIGHT m up)
 			if g == null:
 				# The valley's canyon (G3): on a rock 6 m over its ground there.
 				eye.y = ValleyTerrain.main().height(eye.x, eye.z) + 6.0
@@ -309,6 +309,19 @@ func _cmd_trestle_cam(a: Array) -> Dictionary:
 			var fs := line.global_transform * line.transform_at(s)
 			eye = fs.origin + Vector3.UP * 1.7 + fs.basis.x * 0.6
 			look = fs * Vector3(0.0, 1.0, -40.0)
+		"landing":
+			# On the floor SIDE m off the line (30), level with where the engine comes down (S along the
+			# line: the middle + 12 m, past the blown bents' start), 2 m up, looking at the bed there
+			# (#1383): the landing, close.
+			var ls := float(a[1]) if a.size() > 1 else mid + 12.0
+			var side := float(a[2]) if a.size() > 2 else 30.0
+			var fl := line.global_transform * line.transform_at(ls)
+			var floor_y := func(p: Vector3) -> float:
+				return line.global_position.y - float(g.depth) if g else ValleyTerrain.main().height(p.x, p.z)
+			look = fl.origin
+			look.y = floor_y.call(look) + 1.5
+			eye = fl.origin + fl.basis.x * side + fl.basis.z * 8.0
+			eye.y = floor_y.call(eye) + 2.0
 		"under":
 			eye = deck + Vector3.DOWN * 8.0 + f.basis.x * 14.0 + f.basis.z * 30.0
 			look = deck + Vector3.DOWN * 30.0
