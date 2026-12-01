@@ -1,0 +1,43 @@
+# Landing 3 (#1399): when the charges go. The proper job (three bents, both rails at the hole's ends) at 40 km/h
+# in the valley at noon, side-on from the far rim (45 m off), on the fixed code (#1422: cars jam not weld, part breaks only once landed), fired with the engine 60 m short, at the first
+# blown bent, 10 m past it, with the train's middle over it (37 m past) and with only the last cars short (60 m).
+@start --size=1280x720 --fps=60 --game-args=--world=valley
+trestle_lab
+train_caption Fired early: the engine 60 m short of the blown bents.
+trestle_cam rim 45
+trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=60 kmh=40 hour=12 run_up=80 secs=20 shots=$OUT/short60
+@stop
+@encode $OUT/short60 $OUT/short60.mp4 30
+@still $OUT/short60 120 $OUT/short60_4s.jpg
+@start --size=1280x720 --fps=60 --game-args=--world=valley
+trestle_lab
+train_caption Fired as the engine reaches the blown bents.
+trestle_cam rim 45
+trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=0 kmh=40 hour=12 run_up=80 secs=20 shots=$OUT/short0
+@stop
+@encode $OUT/short0 $OUT/short0.mp4 30
+@still $OUT/short0 120 $OUT/short0_4s.jpg
+@start --size=1280x720 --fps=60 --game-args=--world=valley
+trestle_lab
+train_caption Fired with the engine 10 m past the first blown bent, the tender over it.
+trestle_cam rim 45
+trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=-10 kmh=40 hour=12 run_up=80 secs=20 shots=$OUT/past10
+@stop
+@encode $OUT/past10 $OUT/past10.mp4 30
+@still $OUT/past10 120 $OUT/past10_4s.jpg
+@start --size=1280x720 --fps=60 --game-args=--world=valley
+trestle_lab
+train_caption Fired with the train halfway over: its middle over the blown bents.
+trestle_cam rim 45
+trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=-37 kmh=40 hour=12 run_up=80 secs=20 shots=$OUT/past37
+@stop
+@encode $OUT/past37 $OUT/past37.mp4 30
+@still $OUT/past37 120 $OUT/past37_4s.jpg
+@start --size=1280x720 --fps=60 --game-args=--world=valley
+trestle_lab
+train_caption Fired late: only the last cars short of the hole.
+trestle_cam rim 45
+trestle_collapse how=stick posts=all sticks=4 bents=3 rails=edges train=cross when=under lead=-60 kmh=40 hour=12 run_up=80 secs=20 shots=$OUT/past60
+@stop
+@encode $OUT/past60 $OUT/past60.mp4 30
+@still $OUT/past60 120 $OUT/past60_4s.jpg
