@@ -38,6 +38,8 @@ var _hits := {}
 ## Body index -> [[t, its transform, its inertia (world)], ...] over BLOW_S.
 var _motion := {}
 var _queue: Array[Dictionary] = []
+## Body index -> the time till which it isn't read: moved by hand (`moved_by_hand`).
+var _by_hand := {}
 ## Body index -> [the time, its contacts' forces then] (`_forces`, once a tick).
 var _fit := {}
 var _apart: Array[Array] = []
@@ -55,6 +57,10 @@ func _init(wreck: TrainWreck) -> void:
 ## Body i's contacts and motion this tick (read before the rest of the wreck's tick moves anything).
 func read(i: int, rb: RigidBody3D) -> void:
 	var t := w.time
+	if t < float(_by_hand.get(i, -1.0)):
+		_motion.erase(i)
+		_hits.erase(i)
+		return
 	var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
 	if st == null:
 		return
@@ -83,6 +89,14 @@ func read(i: int, rb: RigidBody3D) -> void:
 		m.pop_front()
 
 
+## Body i set somewhere by hand (a test, a load): its moves for the next few ticks aren't blows (the
+## physics takes a transform set by hand on its next step, after a history cleared at once).
+func moved_by_hand(i: int) -> void:
+	_by_hand[i] = w.time + BLOW_S
+	_motion.erase(i)
+	_hits.erase(i)
+
+
 ## Every body's checks, then one part torn (built) a tick.
 func tick() -> void:
 	for k in range(_apart.size() - 1, -1, -1):
@@ -98,8 +112,10 @@ func tick() -> void:
 				or w.time - float(_motion[i][0][0]) < BLOW_S - 0.001:
 			continue  # (a whole blow's window read first)
 		var b: Dictionary = w.bodies[i]
-		if b.part == "whole" and not (w.landed.has(i) or w.in_air(i)):
-			continue  # (on the deck still: the hand-off from the line's train is a jolt, not a blow)
+		if b.part == "whole" and not w.landed.has(i):
+			continue  # (on the deck, or on the way down: what breaks is the landing's. In the air the
+			# blows read are Jolt stopping it a tick on the bridge's timber before `_strike` gives the speed
+			# back, and the couplers held in the air (A): they tore trucks and boilers mid-fall, #1399.)
 		if b.part == "whole" and b.kind in TrainWreck.BREAKS and not w.telescoped.has(i):
 			_sills(i, rb)
 		if b.kind != &"engine" and String(b.part) in ["whole", "front", "back"]:

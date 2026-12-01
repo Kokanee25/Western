@@ -61,8 +61,8 @@ func _falling_engine(up: float, pitch: float, v: Vector3) -> TrainWreck:
 ## Bodies set by hand: what breaks (#1399) reads no blow from the move.
 func _moved_by_hand(w: TrainWreck) -> void:
 	if w.breaks:
-		w.breaks._motion.clear()
-		w.breaks._hits.clear()
+		for i in w.bodies.size():
+			w.breaks.moved_by_hand(i)
 
 
 func test_a_31_t_engine_at_14_m_s_goes_its_poncelet_depth() -> void:

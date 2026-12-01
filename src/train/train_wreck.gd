@@ -117,7 +117,10 @@ func start(what: Dictionary) -> void:
 	# placed every frame (Train._process), nor its solids every tick: the wreck took the drawn trucks over
 	# as last drawn, 300 m back (its own blows read them as thrown at 500 m/s).
 	view.place(1.0)
-	view.place_solids(true)
+	if train.far:
+		# (Only far: placed by hand every tick near, teleporting them again jolted the train going over the
+		# end, test_the_train_goes_over_the_end_coupled 1 in 6 short of its 6 m, main build #5934.)
+		view.place_solids(true)
 	for i in sim.cars.size():
 		var solid := view.solids[i]
 		var car: Dictionary = sim.cars[i]
@@ -259,6 +262,7 @@ func tick(delta: float) -> void:
 		_lay_lip(_lips.pop_front())
 	_couplers()
 	_crush(delta)
+	_unjam()
 	# (Each body's speed from the tick before, as it was before this tick's contacts, for the pile's
 	# reading of what two cars brought into each other: _v_last is overwritten body by body below.)
 	_v_tick = _v_last.duplicate()
@@ -296,7 +300,7 @@ func tick(delta: float) -> void:
 		var dv: Vector3 = rb.linear_velocity - (h[0][1] as Vector3)
 		var span := maxf(time - float(h[0][0]), delta)
 		var jolt := dv.length() / span / 9.81
-		if fell and not landed.has(i) and _y0.has(i) and rb.global_position.y < float(_y0[i]) - 1.0 and jolt > LAND_G:
+		if fell and not landed.has(i) and _y0.has(i) and rb.global_position.y < float(_y0[i]) - 1.0 and jolt > LAND_G and _near_bed(rb):
 			landed[i] = time
 			_on_the_ground(rb)
 			events.append({"t": time, "what": "landed", "car": int(bodies[i].car), "g": snappedf(jolt, 0.1)})
@@ -472,6 +476,20 @@ func _strike(i: int, rb: RigidBody3D, hit: StructureMember) -> void:
 		# against the member as if it were the ground.
 		var k := sqrt(maxf(1.0 - takes / maxf(whole, 1.0), 0.0))
 		_through(i, tr, hit, v * k, _w_last.get(i, rb.angular_velocity))
+
+
+## Down on the bed (#1399): within LAND_OVER_BED m of the ground under it, where a Ground reaches (else
+## anywhere: the lab's gorge). A jolt higher up is the bridge's timber struck on the way down: counted as
+## landed, the cars split at their couplers' jackknife in the air (Sean on #1399's GPU film: "all the cars are
+## breaking apart mid fall").
+func _near_bed(rb: RigidBody3D) -> bool:
+	var g := Ground.of(rb.get_tree())
+	if g == null or not _ground_has(g, rb.global_position):
+		return true
+	return rb.global_position.y - g.height_at(rb.global_position.x, rb.global_position.z) < LAND_OVER_BED
+
+
+const LAND_OVER_BED := 4.0
 
 
 ## The landing (#1383): an iron car off a bridge coming down on the ground digs in. The soil gives
@@ -768,6 +786,11 @@ var _heaps: Array[Dictionary] = []
 const TELESCOPE_END := 1.5  # (m from its end along it: the end sill and platform)
 const TELESCOPE_S := 2.0  # (the most a crush lasts, s)
 const TELESCOPE_IN := 0.1  # (m: less is a knock, and they part again)
+## (m: stopped less far into each other than this, they're jammed, not locked: they part again too. A car
+## coming down end first on one lying on the bed stopped 0.13 m in, was welded to it as it went on falling
+## and turning, and swung it about as one stiff body (Sean, #1399's GPU film). This far, its frame is past
+## the other's end sill (0.22 m) and well onto its platform (0.9 m), among its posts and seats. PROPOSED.)
+const TELESCOPE_LOCK := 0.5
 
 
 func _telescopes(i: int, rb: RigidBody3D) -> void:
@@ -866,6 +889,36 @@ func _telescoping(sc: Dictionary) -> void:
 
 ## A knock, not a telescoping: their contact on again (they're under `TELESCOPE_IN` into each other: the
 ## solver parts them gently).
+## Jammed pairs going their own ways: [a, b, since]. Their contact comes back once their boxes are
+## apart, or after 3 s whatever.
+var _jams: Array[Array] = []
+
+
+func _unjam() -> void:
+	for k in range(_jams.size() - 1, -1, -1):
+		var j: Array = _jams[k]
+		var ra := body(j[0])
+		var rbb := body(j[1])
+		if ra == null or rbb == null:
+			_jams.remove_at(k)
+			continue
+		var apart := not _box(ra).intersects(_box(rbb))
+		if apart or time - float(j[2]) > 3.0:
+			_part(int(j[0]), int(j[1]))
+			_jams.remove_at(k)
+
+
+static func _box(rb: RigidBody3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for c in rb.get_children():
+		if c is CollisionShape3D and (c as CollisionShape3D).shape:
+			var b := (c as CollisionShape3D).global_transform * (c as CollisionShape3D).shape.get_debug_mesh().get_aabb()
+			out = b if first else out.merge(b)
+			first = false
+	return out
+
+
 func _part(a: int, b: int) -> void:
 	for pair in [[a, b], [b, a]]:
 		var r := body(pair[0])
@@ -897,6 +950,14 @@ func _crush(delta: float) -> void:
 			_scoping.remove_at(k)
 			if not sc.deep:
 				_part(int(sc.a), int(sc.b))
+				continue
+			if float(sc.went) < TELESCOPE_LOCK:
+				# Jammed end to end, not locked: logged, the coupler gone (at TELESCOPE_IN); they go their
+				# own ways, passing through each other till they're clear (`_unjam`: their contact back on
+				# while 0.3 m into each other threw them apart).
+				_jams.append([int(sc.a), int(sc.b), time])
+				events.append({"t": time, "what": "jammed", "car": int(bodies[sc.a].car), "into": int(bodies[sc.b].car),
+					"m": snappedf(float(sc.went), 0.01), "v": sc.v})
 				continue
 			_lock(int(sc.a), int(sc.b))
 			events.append({"t": time, "what": "telescoped", "car": int(bodies[sc.a].car), "into": int(bodies[sc.b].car),
