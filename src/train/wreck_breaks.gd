@@ -19,16 +19,21 @@ extends RefCounted
 ## A part torn is a body of its own (its shapes and the model's triangles there), going as it went the
 ## blow before; one is built a tick (`_queue`), as the jackknife's sections are.
 
-const BLOW_S := 0.05
+const BLOW_S := 4.0 / 60.0
+## (its speeds from where it was: the first two samples' and the last two's, 0.05 s apart)
+## A body's middle going faster than this (m/s) between two ticks, or turning faster than 15 rad/s
+## (a falling car's centre comes down at ~22 m/s from the deck, ~30 with the train's way), was moved by hand (a test, a
+## load, Ground.rescue lifting it out of the earth), not by the wreck: its blow is read afresh.
+const MOVED_BY_HAND := 40.0
 ## (after a part's torn, it and what it came off pass through each other this long, s: it starts
 ## inside it)
 const APART_S := 0.3
 
 var w: TrainWreck
 var tuning: TrainTuning
-## Body index -> [[t, [[shape owner node, point (world), impulse (world)], ...]], ...] over BLOW_S.
+## Body index -> [[t, [[shape owner node, point (world), normal (world)], ...]], ...] over BLOW_S.
 var _hits := {}
-## Body index -> [[t, v, w, basis], ...] over BLOW_S.
+## Body index -> [[t, its transform, its inertia (world)], ...] over BLOW_S.
 var _motion := {}
 var _queue: Array[Dictionary] = []
 ## Body index -> [the time, its contacts' forces then] (`_forces`, once a tick).
@@ -63,7 +68,11 @@ func read(i: int, rb: RigidBody3D) -> void:
 	while h.size() > 1 and float(h[0][0]) < t - BLOW_S + 0.001:
 		h.pop_front()
 	var m: Array = _motion.get_or_add(i, [])
-	m.append([t, rb.linear_velocity, rb.angular_velocity, rb.global_basis, st.inverse_inertia_tensor.inverse()])
+	if not m.is_empty() and ((rb.global_transform.origin - (m[-1][1] as Transform3D).origin).length() > MOVED_BY_HAND * maxf(t - float(m[-1][0]), 1.0 / 60.0) \
+			or _spin_of(m[-1], [t, rb.global_transform]).length() > 15.0):
+		m.clear()
+		_hits.erase(i)
+	m.append([t, rb.global_transform, st.inverse_inertia_tensor.inverse()])
 	while m.size() > 1 and float(m[0][0]) < t - BLOW_S - 0.001:
 		m.pop_front()
 
@@ -79,7 +88,8 @@ func tick() -> void:
 			_apart.remove_at(k)
 	for i in w.bodies.size():
 		var rb := w.body(i)
-		if rb == null or rb.freeze or rb.sleeping or not _motion.has(i) or w.time - float(_motion[i][0][0]) < BLOW_S - 0.001:
+		if rb == null or rb.freeze or rb.sleeping or not _motion.has(i) or (_motion[i] as Array).size() < 5 \
+				or w.time - float(_motion[i][0][0]) < BLOW_S - 0.001:
 			continue  # (a whole blow's window read first)
 		var b: Dictionary = w.bodies[i]
 		if b.part == "whole" and not (w.landed.has(i) or w.in_air(i)):
@@ -99,18 +109,10 @@ func tick() -> void:
 
 
 ## The force over the blow on a part of body i: its mass m at its point p (world), the shapes it has
-## (their contacts' impulses), as what its body must put on it to take it along: m (a - g) - J / T.
+## (their contacts' share), as what its body must put on it to take it along: m (a - g) - F_contacts.
 func _on_part(i: int, rb: RigidBody3D, m: float, p: Vector3, shapes: Array) -> Vector3:
-	var mo: Array = _motion[i]
-	var first: Array = mo[0]
-	var span := maxf(w.time - float(first[0]), 1.0 / Engine.physics_ticks_per_second)
-	var com := rb.global_transform * rb.center_of_mass
-	var r := p - com
-	var r0 := (first[3] as Basis) * (rb.global_basis.inverse() * r)
-	var last: Array = mo[-1]
-	var v_now: Vector3 = (last[1] as Vector3) + (last[2] as Vector3).cross(r)
-	var v_was: Vector3 = (first[1] as Vector3) + (first[2] as Vector3).cross(r0)
-	var f := m * ((v_now - v_was) / span - Vector3.DOWN * 9.81)
+	var at := rb.global_transform.affine_inverse() * p
+	var f := m * (_point_acc(i, at) - Vector3.DOWN * 9.81)
 	if not shapes.is_empty():
 		f -= _contact_force(i, rb, shapes)
 	return f
@@ -139,12 +141,9 @@ func _forces(i: int, rb: RigidBody3D) -> Array:
 		return cached[1]
 	var out := []
 	var mo: Array = _motion[i]
-	var first: Array = mo[0]
-	var span := maxf(w.time - float(first[0]), 1.0 / Engine.physics_ticks_per_second)
-	# (the speeds read with the contacts, at the tick's start: the wreck's own tick sets some after)
-	var big := rb.mass * (((mo[-1][1] as Vector3) - (first[1] as Vector3)) / span - Vector3.DOWN * 9.81)
-	var inertia: Basis = mo[-1][4]
-	var spin := (inertia * (mo[-1][2] as Vector3) - inertia * (first[2] as Vector3)) / span
+	var big := rb.mass * (_point_acc(i, rb.center_of_mass) - Vector3.DOWN * 9.81)
+	var inertia: Basis = mo[-1][2]
+	var spin := inertia * (_spin_of(mo[-2], mo[-1]) - _spin_of(mo[0], mo[1])) / _mid_span(mo)
 	var weight := rb.mass * 9.81
 	if big.length() > 2.0 * weight or spin.length() > 2.0 * weight:
 		var com := rb.global_transform * rb.center_of_mass
@@ -201,9 +200,37 @@ static func _pushes(pts: Array, f: Vector3, t: Vector3) -> PackedFloat64Array:
 
 ## The speed a part at p had at the blow's start (it keeps its way when its fastening goes).
 func _was(i: int, rb: RigidBody3D, p: Vector3) -> Array:
-	var first: Array = (_motion[i] as Array)[0]
-	var r0 := (first[3] as Basis) * (rb.global_basis.inverse() * (p - rb.global_transform * rb.center_of_mass))
-	return [(first[1] as Vector3) + (first[2] as Vector3).cross(r0), first[2]]
+	var mo: Array = _motion[i]
+	var at := rb.global_transform.affine_inverse() * p
+	return [_point_v(mo[0], mo[1], at), _spin_of(mo[0], mo[1])]
+
+
+## How the bodies moved, from where they were tick by tick (their transforms), not the speeds Jolt
+## reports: a car hanging on its coupler at the deck's end read 500 m/s at its truck for a tick while it
+## turned at 1.6 rad/s (#1399's runs). A point `at` (the body's frame) between two samples:
+static func _point_v(a: Array, b: Array, at: Vector3) -> Vector3:
+	return ((b[1] as Transform3D) * at - (a[1] as Transform3D) * at) / maxf(float(b[0]) - float(a[0]), 1.0e-4)
+
+
+## Its change of speed over the blow: the first two samples' against the last two's.
+func _point_acc(i: int, at: Vector3) -> Vector3:
+	var mo: Array = _motion[i]
+	return (_point_v(mo[-2], mo[-1], at) - _point_v(mo[0], mo[1], at)) / _mid_span(mo)
+
+
+static func _mid_span(mo: Array) -> float:
+	return maxf((float(mo[-1][0]) + float(mo[-2][0])) * 0.5 - (float(mo[0][0]) + float(mo[1][0])) * 0.5, 1.0e-4)
+
+
+## Its spin between two samples, rad/s (world).
+static func _spin_of(a: Array, b: Array) -> Vector3:
+	var d := ((b[1] as Transform3D).basis.orthonormalized() * (a[1] as Transform3D).basis.orthonormalized().inverse()).get_rotation_quaternion()
+	var ang := d.get_angle()
+	if ang < 1.0e-6:
+		return Vector3.ZERO
+	if ang > PI:
+		ang -= TAU
+	return d.get_axis().normalized() * ang / maxf(float(b[0]) - float(a[0]), 1.0e-4)
 
 
 # --- The frame: a car of boards split at its sills' break -----------------------------------------

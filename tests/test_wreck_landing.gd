@@ -165,9 +165,11 @@ func test_a_knock_end_on_parts_again() -> void:
 	w._v_tick = {0: Vector3.ZERO, 6: Vector3(0.0, -5.0, 0.0)}
 	w._w_tick = {0: Vector3.ZERO, 6: Vector3.ZERO}
 	var e := w.body(0)
-	var c := w.body(w.bodies.size() - 1)
+	print("  set down 0.4 m: %s" % [w.events])
+	var ci := 6  # (the coach: what breaks may have added parts after it, #1399)
+	var c := w.body(ci)
 	c.freeze = false
-	w._telescope(w.bodies.size() - 1, 0, Vector3.DOWN, 5.0, e.global_position)
+	w._telescope(ci, 0, Vector3.DOWN, 5.0, e.global_position)
 	check(w.telescoped.has(0), "a crush started")
 	# Stopped against each other before it's gone a tenth of a metre.
 	c.linear_velocity = Vector3.ZERO
