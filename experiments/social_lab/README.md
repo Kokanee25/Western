@@ -98,6 +98,12 @@ in turn to name the one a load misses.
 `tests/test_social_lab.gd` runs two seeds for four days: no script error, and no failure but the known
 findings (its `KNOWN`, each an issue).
 
+## A long run is an emptying town (#1434)
+
+Incidents kill and nobody replaces the dead: by day 1000 the 19 of the roster are all dead, and
+so are the 50 with `--proposed`. Rules, coverage and saves want the long run; **anything per week (the demand list,
+hours together) wants the living town: `--days=28 --seeds=1-100`**. demand.md says how many were dead at the end.
+
 ## What the lab can't say yet
 
 - **Leads** in what's overheard: the script marks none (no exchange says where a man is or what's

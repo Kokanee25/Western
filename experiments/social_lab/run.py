@@ -384,7 +384,9 @@ def demand(runs, out, lines):
     for ex, cast in casts.items():
         have_ex[(",".join(sorted(cast)), ex_place[ex])] += 1
     for (cast, place), n in opp.items():
-        need = n / weeks
+        # The lab counts a chance per exchange an hour, so a cast with twelve written counted twelve an hour
+        # (#1434): the hours they're together is that over the exchanges written for them.
+        need = n / weeks / max(1, have_ex[(cast, place)])
         rows.append({"kind": "exchange", "who": cast, "where": place, "situation": "together, calm, at their place",
                      "need_week": round(need, 1), "have": have_ex[(cast, place)],
                      "short": round(max(0.0, need - have_ex[(cast, place)]), 1)})
@@ -497,6 +499,10 @@ def demand(runs, out, lines):
           "",
           "Shortfall by kind: " + ", ".join("%s %.0f" % kv for kv in by_kind.most_common()), "",
           "**Total: %.0f lines a play-week wanted, %d there, shortfall %.0f.**" % (total_need, total_have, total_short), "",
+          "The dead (#1434): on average %.0f of %d people were dead by a run's last day (incidents kill and nobody comes "
+          "to replace them), so a long run's week is an emptying town's and reads low. For the living town run many "
+          "seeds for a few weeks (`--days=28 --seeds=1-100`)." % (
+              sum(len(r["agg"]["deaths"]) for r in runs) / float(len(runs)), len(runs[0]["people"])), "",
           "Per person (pass, chat and their exchanges' share): " + ", ".join("%s %.0f" % kv for kv in per.most_common()), "",
           "| short | need/week | have | kind | who | where | situation |", "|---|---|---|---|---|---|---|"]
     for x in rows[:150]:
