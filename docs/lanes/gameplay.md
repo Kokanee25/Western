@@ -59,12 +59,13 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   Sarge in the valley (`town_drunk`), a jibe a meeting from 124 (TownBarks `you`/`sober`), answers (nod, shake, shove, a
   glass given, G walks him to the jail; nerves of steel, `steady`), the street's word, regard, news; eleven notes by data. Script OK #1150. Open: no privy in the valley (the picture's on the livery); no mud or water on Harlan (no tags).
 
-- **Combat** (audit plan C1-C9): C1 (#1349) the lab's `saloon_b` arena; C2 (#1374) its frame; **C3/C3b (#1443)**: the
-  Colt's dead trigger, a kept squeeze, the trigger read in the physics tick (press to shot one tick), no random cone
-  on your shot (`results/2026-12-02_cone_out`), comfort settings and the options screen (Esc). Next C4 (Sean plays).
-  Open (#633): the side-less `why_cant_hold`, a black-out warning, "bone broken" before told, the bridge's `look`
-  (own penetration sum, "Hitbox", moving men), the gang's lines (outlaw_brain). Traps: `--jobs=3` at most; frames
-  need `--wallclock`; llvmpipe crashes filming saloon B; the view's 0.9° climb stays at view kick off (it's aim).
+- **Combat** (audit plan C1-C9): C1 (#1349) the lab's `saloon_b` arena, C2 (#1374) its frame, C3/C3b (#1443) the
+  trigger, no cone, options (Esc). **C4 (#1457):** the blind playtest (`docs/playtests/2026-12-02-saloon-b-combat.md`,
+  won 1 of 8; its faults in #1459: one ball breaks a boardwalk, one hits four men); Sean's card waits (#1460).
+  C5-C8's order follows his two lowest. Bridge: `gf_play saloon_b seed=N at=door|table hour=night variant=D
+  fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
+  `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
+  frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
 - **Sixty people** (#1323; `docs/briefs/sixty-people.md`; step 1 is #1439): physics under budget at +56 since
   the doctor's towel fix; people 13-14 and else 7-8 (Sean's) at +56. `perf_bench --frame-parts` (the frame cut, untimed
   scripts), `--phys-probe` (the step by body kind, soft bodies). Trap: this workspace drifts ~1.4× day to day.
@@ -88,7 +89,6 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone first, then `--files=`. Left: #1332.
-- **Splits** (state and API stay on the node; new code in its helper, `vf.`/`bu.`): `valley_folk.gd` (#1365), `spec_building.gd` (#1379).
 
 - **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers hold in the air (A); iron cars dig in
   (`_soil`, pushes only going in); cars telescope then weld; parts break by their own blows (`WreckBreaks`: sills, king
