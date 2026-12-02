@@ -218,6 +218,10 @@
 "place": "saloon"
 }
 },
+"law": {
+"kept": {},
+"n": 0
+},
 "news": {
 "frame": 156,
 "hour_told": 82,

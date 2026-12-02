@@ -56,6 +56,8 @@ const LINES := {
 	&"search_far": ["Where'd he go?", "Come on out!"],
 	&"lost": ["...Gone.", "Damn it. Lost him."],
 	&"arrested": ["Alright, alright. Easy with that.", "You got me. Don't make 'em tight.", "Go on, then."],
+	# Let go (#1433, TownLaw): PROPOSED stand-ins, the writing waits for the cards (#1434).
+	&"let_go": ["Obliged, deputy.", "...That's it? Alright."],
 	&"tend": ["Damn, damn...", "Hold it together..."],
 	&"drink": ["Whiskey. Leave the bottle.", "Another.", "This the best you got?"],
 	&"fire": ["Place is going up!", "Fire! Let's git!", "Hell, she's burning!", "Out! Get out!"],
@@ -458,6 +460,8 @@ var _gang_check := 0.0
 var arrested_by: Node3D = null
 ## Arrested and told to come along (false: told to wait where he is).
 var follow := true
+## Let go (#1433, TownLaw.let_go): where he walks off to, free (INF: not let go).
+var _free_to := Vector3.INF
 ## Down on the ground with his legs gone, how soon he looks again for a gun coming at him.
 var _give_up_look := 0.0
 ## An unplaced shot: where he heard it, and how much longer he looks that way (s).
@@ -1116,6 +1120,8 @@ func _physics_step(delta: float) -> void:
 	if mood == Mood.SURRENDERED:
 		if arrested_by != null:
 			_go_along(delta)
+		elif _free_to != Vector3.INF:
+			_walk_off(delta)
 		else:
 			_make_way(delta)
 		return
@@ -3997,6 +4003,23 @@ func _make_way(delta: float) -> void:
 	body.walk_to(body.global_position + dir * 1.0, walk_speed * 0.7, delta)
 	body.face(pl.global_position + Vector3.UP * 1.4)
 	body.set_pose(&"hands_up")
+
+
+## Let go by the man who arrested him (#1433, TownLaw): his hands freed, a word, and he walks off to
+## `to`, done with it (he stays given up: no fight left in him).
+func let_go(to: Vector3) -> void:
+	arrested_by = null
+	follow = true
+	_free_to = to
+	say(&"let_go", "", true)
+
+
+func _walk_off(delta: float) -> void:
+	if body.prone or not body.physiology.can_stand():
+		return
+	body.set_pose(&"stand")
+	if body.walk_to(_free_to, walk_speed, delta):
+		_free_to = Vector3.INF
 
 
 ## Arrested: hands behind him; he keeps a few steps behind the man who took him, at a walk.

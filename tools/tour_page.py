@@ -1,17 +1,34 @@
 #!/usr/bin/env python3
 """The tour's page on GitHub Pages (/tour/): the latest build's tour video to watch on a phone,
-and the few before it. Run on a folder holding build-<N>.mp4 files; keeps the newest KEEP, copies
-the newest to latest.mp4 and writes index.html.
+and links to the few before it on the "tour" release. Only the newest film goes on Pages, as
+latest.mp4 (#1458: the site has to stay under GitHub's 1 GB; every film kept made it 2 GB).
 
-    python3 tools/tour_page.py site/tour [--settings="what the render left out"]
+    python3 tools/tour_page.py site/tour --repo=OWNER/NAME [--settings="what the render left out"]
+
+With --repo it lists the release's films (gh api) and downloads only the newest. Without it, it
+works on the build-<N>.mp4 files already in the folder (tests, a local run).
 """
 import html
+import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 
 KEEP = 8
+FILM = re.compile(r"build-(\d+)\.mp4")
+
+
+def release_films(repo):
+    """The tour release's films, [(build, name, asset id)], from the REST API (no download)."""
+    try:
+        out = subprocess.run(["gh", "api", f"repos/{repo}/releases/tags/tour", "--jq", "[.assets[] | [.name, .id]]"],
+                             check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError) as e:
+        print(f"::warning::tour page: the tour release couldn't be listed ({e}); no films")
+        return []
+    return [(int(m.group(1)), n, i) for n, i in json.loads(out) if (m := FILM.fullmatch(n))]
 
 
 def main(argv):
@@ -20,20 +37,30 @@ def main(argv):
         return 1
     folder = argv[0]
     settings = next((a.split("=", 1)[1] for a in argv[1:] if a.startswith("--settings=")), "")
+    repo = next((a.split("=", 1)[1] for a in argv[1:] if a.startswith("--repo=")), "")
     os.makedirs(folder, exist_ok=True)
-    videos = []
-    for f in os.listdir(folder):
-        m = re.fullmatch(r"build-(\d+)\.mp4", f)
-        if m:
-            videos.append((int(m.group(1)), f))
-    videos.sort(reverse=True)
-    for _, f in videos[KEEP:]:
-        os.remove(os.path.join(folder, f))
-    videos = videos[:KEEP]
+    local = [(int(m.group(1)), f, 0) for f in os.listdir(folder) if (m := FILM.fullmatch(f))]
+    films = {n: (n, f, i) for n, f, i in (release_films(repo) if repo else [])}
+    films.update({v[0]: v for v in local})
+    videos = sorted(films.values(), reverse=True)[:KEEP]
+    base = f"https://github.com/{repo}/releases/download/tour/" if repo else ""
+    if videos and repo and videos[0] not in local:
+        with open(os.path.join(folder, videos[0][1]), "wb") as out:
+            got = subprocess.run(["gh", "api", f"repos/{repo}/releases/assets/{videos[0][2]}",
+                                  "-H", "Accept: application/octet-stream"], stdout=out).returncode
+        if got != 0:
+            os.remove(os.path.join(folder, videos[0][1]))
+            print(f"::warning::tour page: {videos[0][1]} didn't download; no films")
+            videos = []
     if videos:
         shutil.copyfile(os.path.join(folder, videos[0][1]), os.path.join(folder, "latest.mp4"))
+    # On Pages only latest.mp4: the older films are links to the release. Locally they stay as files.
+    drop = [v[1] for v in local + videos[:1]] if repo else [v[1] for v in local if v not in videos]
+    for f in drop:
+        if os.path.exists(os.path.join(folder, f)):
+            os.remove(os.path.join(folder, f))
     rows = "\n".join(
-        f'<li><a href="{f}">Build {n}</a></li>' for n, f in videos[1:])
+        f'<li><a href="{base}{f}">Build {n}</a></li>' for n, f, _ in videos[1:])
     latest = (f'<video src="latest.mp4" controls playsinline preload="metadata"></video>'
               f'<p class="cap">Build {videos[0][0]}</p>') if videos else "<p>No tour yet.</p>"
     note = f'<p class="note">{html.escape(settings)}</p>' if settings else ""

@@ -146,8 +146,8 @@ jobs:
             exit 0
           fi
           tar -xf pages/artifact.tar -C site
-          gh release download tour --repo "${{ github.repository }}" -p 'build-*.mp4' -D site/tour --clobber
-          python3 tools/tour_page.py site/tour --settings="${TOUR_NOTE}"
+          rm -f site/tour/*.mp4
+          python3 tools/tour_page.py site/tour --repo="${{ github.repository }}" --settings="${TOUR_NOTE}"
           ls -la site/tour
           echo "deploy=true" >> "$GITHUB_OUTPUT"
 
@@ -155,6 +155,13 @@ jobs:
         if: steps.site.outputs.deploy == 'true'
         with:
           path: site
+
+      - name: Check the Pages size
+        if: steps.site.outputs.deploy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/pages_size.py site
 
       - name: Deploy to GitHub Pages
         if: steps.site.outputs.deploy == 'true'

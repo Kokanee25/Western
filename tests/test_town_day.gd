@@ -489,6 +489,11 @@ func test_an_arrested_man_goes_where_you_take_him() -> void:
 	_put_player(player.global_position + Vector3(10, 0, 0), -90.0)
 	await physics_frames(60 * 4)
 	check(kid.global_position.distance_to(stood) < 0.5, "and waits where he is")
+	# Let go (#1433, TownLaw.let_go): his hands freed, he walks off, nobody's prisoner.
+	var to := stood + Vector3(0, 0, 8)
+	b.let_go(to)
+	var off := await wait_until(func() -> bool: return kid.global_position.distance_to(stood) > 2.0, 60 * 6)
+	check(b.arrested_by == null and off, "let go, he walks off (%.1f m)" % kid.global_position.distance_to(stood))
 
 
 ## The gang at the bar; you, out of their reach, put one through Brody's thigh; eight seconds of

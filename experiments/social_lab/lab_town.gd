@@ -318,7 +318,9 @@ func place_all() -> void:
 		if b.has("leg") and folk.daybook._leg_step(id, p, b):
 			b = folk.block_now(p, hour)
 		var kept := String(folk.kept_out.get(id, ""))
-		if kept != "" and kept == ValleyFolk.block_key(b):
+		if folk.law != null and folk.law.kept.values().any(func(e: Dictionary) -> bool: return e.get("folk", false) and String(e.whom) == String(id)):
+			b = {"in": "jail", "do": "sit"}  # in the jail's cell till let go (TownLaw, #1433)
+		elif kept != "" and kept == ValleyFolk.block_key(b):
 			b = {"in": "jail", "do": "sleep"} if id == TownDrunk.ID and folk.drunk.jailed_until >= 0.0 else {"in": FolkRoster.home_of(p), "do": "home"}
 		elif kept != "":
 			folk.kept_out.erase(id)

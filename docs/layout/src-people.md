@@ -193,7 +193,15 @@
   a shooter (`held_shooter`), `LAW_GRAVE` 0.6: the town's overnight; rough records never make `news.yesterday`),
   `news.arrest[.shooter|.you|.nobody]`; regard `arrest_shooter`/`arrest_man` for who saw it, `arrested_him` for him;
   the `speak` nearest calm witnesses `react.arrest` (TownBarks `law`: shooter/man) via `_later`. A scene's man
-  (`SceneHold.answers_for`, an act's: Kett, Cody) is the scene's. Next: the jail, let go, the drunk tank, look away.
+  (`SceneHold.answers_for`, an act's: Kett, Cody) is the scene's. **The jail** (merge 2): a bound man told to come
+  (`_bound`, from the arrest) within `jail_in_m` of `jail_door()` (TownDrunk's too) goes in (`jailed`): a townsman
+  out of the world on the book (`_gone`, `kept_out` each block in `step`, the lab's `place_all` puts him `in:jail`),
+  any other man on spot `jail_cell` (the jail spec's `cell_1_bunk`), meta `kept` (PlayerWounds' G skips him), `follow`
+  off. `kept` (key -> since, why, whom, name, folk) saved in the folk's save (`law`); bodies in cells aren't. **Let go**:
+  G within `let_go_m` of `jail_cell_door` (ValleyFolk is a `shout_takers`) or E at a bound man (`claims_use`, acted on
+  in `step`): `OutlawBrain.let_go` (walks `walk_off_m` off; out of a cell he's put at the jail's door). News
+  `jailed`/`let_go` (a man out of the world holds it himself), regard `jailed`/`jailed_him`, `let_go_shooter`/`let_go_man`
+  /`let_go_him` (`TownRegard.done_to` when he's out of the world), `react.jailed`/`react.let_go`. Next: the drunk tank, look away.
   **Regard and the barks** (townsfolk step 9, #1152; `TownRegard` `src/people/town_regard.gd`, `TownBarks`
   `src/people/town_barks.gd`, `tests/test_town_barks.gd`, `_valley`, `tests/test_answers.gd`; bridge `read regard`): each man's trust, fear,
   liking, respect of Harlan worked out when asked from his own `view_of_harlan` and StoryState facts (data `regard`:
