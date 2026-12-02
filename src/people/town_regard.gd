@@ -155,13 +155,24 @@ func saw_harlan(kind: String, at: Vector3, harlan: Node3D, target: Node = null, 
 			var b := man.get_node_or_null(^"Brain") as CivilianBrain
 			if b == null or b.senses == null or harlan == null or not b.senses.sees(harlan):
 				continue
-		var mine: Dictionary = deeds.get(pid, {})
-		deeds[pid] = mine
-		var n := float(mine.get("_n_" + kind, 0.0)) + (_d("to_him", 2.0) if him else 1.0)
-		mine["_n_" + kind] = n
-		mine[kind] = _ladder(n)
+		_keep(pid, kind, him)
 		out.append(pid)
 	return out
+
+
+## `pid` keeps `kind` done to him though he isn't in the world (TownLaw, #1433: a townsman let go off
+## the jail's book, out of the world till the roster brings him).
+func done_to(pid: StringName, kind: String) -> void:
+	if folk != null and people().has(pid):
+		_keep(pid, kind, true)
+
+
+func _keep(pid: StringName, kind: String, him: bool) -> void:
+	var mine: Dictionary = deeds.get(pid, {})
+	deeds[pid] = mine
+	var n := float(mine.get("_n_" + kind, 0.0)) + (_d("to_him", 2.0) if him else 1.0)
+	mine["_n_" + kind] = n
+	mine[kind] = _ladder(n)
 
 
 func save_dict() -> Dictionary:

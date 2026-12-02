@@ -37,7 +37,7 @@ func save_dict() -> Dictionary:
 			"news": vf.news.save_dict() if vf.news else {}, "news_day": vf._news_day, "dead_out": dead,
 			"kept": vf.kept.duplicate(true), "regard": vf.regard.save_dict() if vf.regard else {},
 			"overheard": vf.overheard.save_dict() if vf.overheard else {},
-			"drunk": vf.drunk.to_dict() if vf.drunk else {}, "notes": vf.notes.to_dict() if vf.notes else {}}
+			"drunk": vf.drunk.to_dict() if vf.drunk else {}, "law": vf.law.to_dict() if vf.law else {}, "notes": vf.notes.to_dict() if vf.notes else {}}
 
 
 ## A save's town day put back on a fresh town, before its people's bodies are (`SaveGame.apply`):
@@ -57,6 +57,8 @@ func load_dict(d: Dictionary) -> void:
 		vf.overheard.load_dict(d.get("overheard", {}))
 	if vf.drunk:
 		vf.drunk.from_dict(d.get("drunk", {}))
+	if vf.law:
+		vf.law.from_dict(d.get("law", {}))  # the jail's book (#1433)
 	if vf.notes:
 		vf.notes.from_dict(d.get("notes", {}))
 	vf.kept = (d.get("kept", {}) as Dictionary).duplicate(true)

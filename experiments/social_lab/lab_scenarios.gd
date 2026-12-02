@@ -41,7 +41,8 @@ const VERBS := {
 	"look_away": {"via": "missing", "why": "no 'look the other way' verb"},
 	"detain": {"via": "missing", "why": "no detain short of the arrest of a man who's given up"},
 	"drunk_tank": {"via": "missing", "why": "no drunk tank: only Sarge walked to the jail door to sleep it off"},
-	"take_to_jail": {"via": "missing", "why": "an arrested man follows (hands bound) but there's no jail to put him in ('No jail yet')"},
+	"take_to_jail": {"via": "law", "verb": "jailed", "target": true},
+	"let_go": {"via": "law", "verb": "let_go", "where": "lot:jail"},
 }
 
 ## Incidents the town can have, and whether the game's news takes them in.
@@ -367,6 +368,19 @@ func verb(t: RefCounted, v: String) -> void:
 			_drain(t, said_before)
 		"arrest":
 			Events.person_arrested.emit(t._token(whom), t.harlan)
+		"law":
+			# The jail (#1433 merge 2, TownLaw): a man walked in at the jail's door; let go, the one kept
+			# (a townsman's before a shooter's: one dial a verb, `let_go_man`), else none to let go.
+			if String(spec.verb) == "jailed":
+				t.folk.law.jailed(t._token(whom), t.harlan)
+			else:
+				var keys: Array = t.folk.law.kept.keys()
+				if keys.is_empty():
+					rec.no_target = int(rec.no_target) + 1
+					return
+				keys.sort_custom(func(a: String, b: String) -> bool:
+					return t.folk.law.kept[a].why == "man" and t.folk.law.kept[b].why != "man")
+				t.folk.law.let_go(String(keys[0]), t.harlan)
 	t.folk.news._take_heard()
 	area = String(t.you.area)
 	for i in range(recs_before, t.folk.news.records.size()):

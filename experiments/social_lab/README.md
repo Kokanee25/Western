@@ -74,8 +74,10 @@ who are together where Harlan can hear and have no exchange written (kind `pair`
   to three verbs a day at any hour, to whoever's there: shove, kick, shoot to wound or kill, fire in the
   air, draw, aim, get drunk at the bar, buy a round, win a pot, have a bluff called, call a cheat (true or
   false), No Law's night verbs, nod or shake at Sarge's jibe, stand Sarge a drink, walk him to the jail,
-  let him go, arrest a man (answered by TownLaw since #1433). Verbs the game hasn't got are listed as missing, not invented: help, cheat at
-  the cards, ignore a crime, look the other way, detain, the drunk tank, take a man to jail.
+  let him go, arrest a man (answered by TownLaw since #1433), take a man to the jail and let a kept man go
+  (#1433 merge 2: TownLaw.jailed, let_go, Harlan at `lot:jail` for the let go). Verbs the game hasn't got
+  are listed as missing, not invented: help, cheat at the cards, ignore a crime, look the other way,
+  detain, the drunk tank.
 - **The missions**: each dawn every act the table has ready (Missions.ready) starts at its hours, its
   `sets` given values the game's own conditions test for (missions.json, valley_folk.json, the town's
   script, the moments). No Law's night has Cody shoot Earl at the cards (a story record).
