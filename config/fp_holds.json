@@ -1,5 +1,5 @@
 {
- "about": "Harlan's first-person hands (option 2, #914): MetaHuman Sean's hands cut at the wrist with a cuff and sleeve, fitted per gun. HeldHand.hold(key, painted) reads these where his hands are in (assets/people/private/harlan_fp.glb), else each viewmodel keeps its own constant. Fingers: degrees of grasp (the middle joint; HeldHand.GRASP couples the three). Thumbs: [[root x, y, z], bend 1, bend 2]. Places: design inches (the rifle) or metres and degrees under the camera ([at, rot]: the Colt's poses). aim_turn is [0, 0] (#1359): turned about the front sight ([6, 5] and [3, 3] from #1036, framing A, which Sean turned down in #1037), the rear notch sat 2.4 degrees off the eye's line and the gun pointed 6.5 degrees from where the shot went; aimed, the notch and blade are on the line.",
+ "about": "Harlan's first-person hands (option 2, #914): MetaHuman Sean's hands cut at the wrist with a cuff and sleeve, fitted per gun. HeldHand.hold(key, painted) reads these where his hands are in (assets/people/private/harlan_fp.glb), else each viewmodel keeps its own constant. Fingers: degrees of grasp (the middle joint; HeldHand.GRASP couples the three). Thumbs: [[root x, y, z], bend 1, bend 2]. Places: design inches (the rifle) or metres and degrees under the camera ([at, rot]: the Colt's poses). aim_turn is [0, 0] (#1359): turned about the front sight ([6, 5] and [3, 3] from #1036, framing A, which Sean turned down in #1037), the rear notch sat 2.4 degrees off the eye's line and the gun pointed 6.5 degrees from where the shot went; aimed, the notch and blade are on the line. The Colt's reload (#1455, from Sean's three reference reloads): the gun in the left hand (the right's grip mirrored, colt.l_hold an offset on it, colt.l_thumb by the cylinder and colt.l_thumb_turn turning it), the right hand at the gate (colt.r_load: [the pinch from the round's base in the gun's space, the wrist's line and the thumb's side as the eye sees them], colt.r_load_grip and colt.r_load_thumb the lab's fitted pinch), colt.loading the gun's place, the elbows out to each side. colt.hip (#1455): higher and nearer the middle, the whole gun, the fist and the cuff in view.",
  "colt.grip": {
   "middle": 75.0,
   "ring": 59.0,
@@ -85,14 +85,14 @@
  ],
  "colt.hip": [
   [
-   0.14,
-   -0.12,
-   -0.31
+   0.1,
+   -0.085,
+   -0.36
   ],
   [
-   0.0,
-   -10.0,
-   -35.0
+   2,
+   6,
+   -12
   ]
  ],
  "colt.aim_cant": -3.0,
@@ -129,51 +129,19 @@
  ],
  "colt.loading": [
   [
-   0.05,
-   -0.1,
-   -0.5
+   -0.05,
+   -0.075,
+   -0.35
   ],
   [
-   20.0,
-   -50.0,
-   20.0
+   25,
+   -35,
+   30
   ]
- ],
- "colt.l_load": [
-  [
-   0.004,
-   0.0,
-   0.002
-  ],
-  [
-   0.2,
-   -0.2,
-   1.0
-  ],
-  [
-   -1.0,
-   0.0,
-   0.0
-  ]
- ],
- "colt.l_load_grip": {
-  "index": 40.0,
-  "middle": 75.0,
-  "ring": 85.0,
-  "little": 88.0
- },
- "colt.l_load_thumb": [
-  [
-   -20.0,
-   40.0,
-   30.0
-  ],
-  25.0,
-  20.0
  ],
  "colt.l_elbow_load": [
-  0.0,
-  -0.45,
+  -0.25,
+  -0.4,
   0.0
  ],
  "win73.loading": [
@@ -192,5 +160,72 @@
   -0.35,
   -0.4,
   -0.1
+ ],
+ "colt.r_load": [
+  [
+   0.004,
+   0,
+   0.002
+  ],
+  [
+   1.0,
+   -0.1,
+   0.4
+  ],
+  [
+   0.0,
+   1.0,
+   -0.5
+  ]
+ ],
+ "colt.r_load_grip": {
+  "index": 52.0,
+  "middle": 75.0,
+  "ring": 85.0,
+  "little": 88.0
+ },
+ "colt.r_load_thumb": [
+  [
+   -15.0,
+   -30.0,
+   -15.0
+  ],
+  10.0,
+  10.0
+ ],
+ "colt.r_elbow_load": [
+  0.35,
+  -0.45,
+  0.0
+ ],
+ "colt.l_hold": [
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0
+  ]
+ ],
+ "colt.l_thumb": [
+  [
+   30.0,
+   40.0,
+   10.0
+  ],
+  20.0,
+  15.0
+ ],
+ "colt.l_thumb_turn": [
+  [
+   40.0,
+   30.0,
+   40.0
+  ],
+  35.0,
+  30.0
  ]
 }
