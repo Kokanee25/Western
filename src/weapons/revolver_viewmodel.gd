@@ -260,10 +260,18 @@ func _read_controls(delta: float) -> void:
 			reload_press()
 	if Input.is_action_just_pressed(&"cock"):
 		cock_press()
-	if Input.is_action_just_pressed(&"fire") and _action_ok(&"fire"):
-		pull_trigger()
 	if Settings.auto_cock and state.hammer == RevolverState.Hammer.DOWN and not state.gate_open and state.ready():
 		state.cock()
+
+
+## The trigger is read in the physics tick (#1443): the ball leaves in the tick the squeeze is read,
+## not a frame later (read in _process it waited for the next tick: two from a press, the lab found).
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if not _can_act() or hands_busy or arm_disabled or not drawn or _draw < 0.9:
+		return
+	if Input.is_action_just_pressed(&"fire") and _action_ok(&"fire"):
+		pull_trigger()
 
 
 func cock_press() -> void:
