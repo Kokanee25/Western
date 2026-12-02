@@ -298,6 +298,13 @@ func test_carried_to_the_doctors_door_by_day_the_doctor_answers() -> void:
 	p.rotation.y = atan2(-out.x, -out.z)  # facing out, at him
 	ValleyFolk.move_body(m.sheriff, lie)
 	await physics_frames(30)
+	# His collar (what E reaches for, carry_reach 1.4 m) lay 1.30 m from you head-away: 0.1 m spare,
+	# and a settling body's drift took it out of reach (main's run 5998). Slid in to 0.9 m.
+	var to_collar := PlayerCarry.collar(m.sheriff) - p.global_position
+	to_collar.y = 0.0
+	if to_collar.length() > 1.0:
+		ValleyFolk.move_body(m.sheriff, lie - to_collar.normalized() * (to_collar.length() - 0.9))
+		await physics_frames(30)
 	var took := shown.size()
 	Input.action_press(&"shove")
 	await physics_frames(1)
