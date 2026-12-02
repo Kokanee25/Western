@@ -319,10 +319,14 @@ func _advance(now: float) -> void:
 func _broken(r: Dictionary) -> String:
 	var men: Dictionary = r.men
 	var ids := men.keys()
+	# Every man first (#1427: a card player gone home and freed mid-exchange was cast below as the
+	# pair's other half before his own turn came to be checked).
+	for id: Variant in ids:
+		var o: Variant = men[id]
+		if o == null or not is_instance_valid(o) or not (o as Node).is_inside_tree() or folk.state.get(id) != &"in":
+			return "gone"
 	for i in ids.size():
 		var man: HumanBody = men[ids[i]]
-		if man == null or not is_instance_valid(man) or not man.is_inside_tree() or folk.state.get(ids[i]) != &"in":
-			return "gone"
 		var brain := man.get_node_or_null(^"Brain") as CivilianBrain
 		if brain == null or not brain.may_speak() or not TownNews._calm(brain):
 			return "calm"

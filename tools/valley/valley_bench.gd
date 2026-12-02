@@ -23,7 +23,8 @@ extends SceneTree
 ## `saloon_room`, in saloon B's bar room by its bar at nine at night (#1230; was the yard's set),
 ## looking at No Law's card table with the barkeep, the drinkers and two card players there (ValleyFolk;
 ## `--no-folk`, a game arg: the room empty, the before). `card_seat` (#766): sat in the card table's north chair, the
-## card game going (CardGame; Prof `card_game`). `murder_seat` (#773): sat there as No Law's murder
+## card game going (CardGame; Prof `card_game`); `--after-no-law` (#1427): the night after No Law's, the
+## miner and the loudmouth sat there with the drifter (Earl at the undertaker's). `murder_seat` (#773): sat there as No Law's murder
 ## plays (NoLawMurder: the stranger sat, Cody kicking Earl's chair out and drawing; Prof
 ## `valley_folk`, `people_*`). `ute_camp` (#859): No Justice's camp, Joe and the raid's damage
 ## (NoJusticeCamp `at_camp`; `--no-camp-act`: bare). `hideout` (#934): above the hideout's line shack, the
@@ -201,6 +202,13 @@ func _run() -> void:
 		var murder := String(s[0]) == "murder_seat"
 		var at_table := String(s[0]) == "card_seat" or murder
 		if (String(s[0]) == "saloon_room" or at_table) and clock:
+			if "--after-no-law" in OS.get_cmdline_user_args() and not murder:
+				# #1427: the night after No Law's (Earl at the undertaker's): the miner and the loudmouth
+				# sat at the cards with the drifter, the north chair yours.
+				StoryState.set_fact("nolaw.murder", "done", 1, 22.6)
+				StoryState.set_fact("nolaw.morning", true, 2, 5.0)
+				StoryState.set_fact("nolaw.earl", "undertaker", 2, 6.0)
+				clock.day = 2
 			clock.set_time(21.0)
 			if folk:
 				folk._look = 0.0

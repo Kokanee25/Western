@@ -279,7 +279,12 @@
   17-3 (the saloon), the miner 19-1.5 and the drifter 19.6-2 (the hotel), the rancher 19.3-1 (Back
   Street), Earl 19.5-2 (round by the corner door), the band's fiddler and piano player 19-1.5 (#799, `plays`: PlayChore at
   their spot); by day the townsman, the loudmouth and the undertaker on their
-  walks. `report()` (state, block, book, where, seated; `_day`: number, kind, the windows and smoke);
+  walks. **The regulars at the cards** (#1427; `tests/test_card_regulars.gd`): a block with an `if` (StoryState facts,
+  as the calendar's) counts only while it holds (`block_now`; else the block before runs on). Once Earl's at the
+  undertaker's (`nolaw.earl`), the miner walks from the bar to `card_s` at 20 (19 on payday) and the loudmouth to
+  Earl's `card_w` at 20.25 (not on his uneasy nights or Sundays: home); the drifter `card_e`, the north chair
+  Harlan's; the rancher stays at the bar (his sheet: no cards). CardGame `men`: the miner careful, the loudmouth
+  a bluffer. No Law's night keeps the south and north chairs for you and the stranger. `report()` (state, block, book, where, seated; `_day`: number, kind, the windows and smoke);
   Prof `valley_folk`; valley_bench spot `saloon_room`.
   A man with `act` (No Law's Cody and the stranger, #773) has no hours: prebuilt with the rest, the
   act `take`s him (no brain) and `release`s him. A dead man stays (state `dead`); `send_off(id)` walks

@@ -246,7 +246,10 @@ func _where_of(b: Dictionary) -> Dictionary:
 		return {"area": "hall:" + String(sp.hall), "at": name, "do": doing, "indoors": true, "away": false,
 				"pos": _lot_mid(String(sp.hall)) + _jitter(name)}
 	if sp.has("chair") or sp.has("behind") or sp.has("at_bar"):
-		var set_lot := String((folk.data.get("set", {}) as Dictionary).get("lot", "saloon"))
+		# The set's building (#1230: saloon B's bar room, its `hall`), not its old yard's `lot` (#1427: the
+		# card players were put in hall:saloon_annex, away from the bar and the table's verbs).
+		var set_d: Dictionary = folk.data.get("set", {})
+		var set_lot := String(set_d.get("hall", set_d.get("lot", "saloon")))
 		return {"area": "hall:" + set_lot, "at": name, "do": doing, "indoors": true, "away": false,
 				"pos": _lot_mid(set_lot) + _jitter(name)}
 	if sp.has("lot"):
