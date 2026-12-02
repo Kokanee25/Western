@@ -8,6 +8,6 @@ build on main, unless that build's video is already kept (#504; it ran after eve
 under xvfb and lavapipe (`--render=854x480 --light`: 3D at 854x480 scaled to 1280x720, no
 volumetric haze or SSAO; ~15 minutes of rendering on a 4-core runner), ffmpeg (from frame 3, CRF
 30, ~10 MB), the video kept on the `tour` release as `build-<N>.mp4`, and Pages redeployed with
-`/tour/` (the phone page: the latest and the seven before it). The build's own Pages deploy
-brings the kept videos along, so `/tour/` is never empty. Preview a moment of it here:
+`/tour/` (the phone page: the latest, and links to the seven before it on the `tour` release; only
+the latest film goes on Pages, #1458). The build's own Pages deploy brings it along, so `/tour/` is never empty. Preview a moment of it here:
 `... -s res://tools/tour.gd -- --render=854x480 --light --start=20 --frames=3`.
