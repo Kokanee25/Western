@@ -70,3 +70,11 @@
   on main's "Test and build" failing (`workflow_run`), one line (build, commit, failing jobs and step,
   link) to the newest open "Session log" issue (else #951), only when main's previous finished build wasn't
   red. Each tries itself as a dry run in a PR that changes it (the run's summary).
+- **The Pages size** (#1458): GitHub refuses a Pages upload over 1 GB; the web build reached 1.42 GB
+  unseen. `tools/pages_size.py` runs after each Pages upload (build.yml's export, tour.yml) and fails at
+  800 MB uploaded, listing the biggest files and the pack by source folder (`tools/pck_sizes.py
+  build/web/index-N.pck` does the same locally on `godot --headless --export-pack "Web" X.pck`). Kept
+  small by the Web preset alone (export_presets.cfg; desktop exports keep everything): no mobile
+  (ASTC/ETC2) texture copies, no lab output (`experiments/*/sheet|results|refs`), no material-lab
+  candidate sets (`assets/textures/mlab_*`), no scans the game never names (the art tools' catalogue
+  picks); only the latest tour film. To cut more: superseded men in `assets/people` (s1 beside s2...).

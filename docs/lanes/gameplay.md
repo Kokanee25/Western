@@ -101,6 +101,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Merging** (#1410, CLAUDE.md): auto-merge refused till Sean does #1424 (merge by hand on green).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
   (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack. Not in the valley: goldens, tour.
+- **Pages** (#1458): an upload over 800 MB fails `tools/pages_size.py`; the Web preset leaves out lab output, mlab
+  sets, unnamed scans and mobile textures (LAYOUT "CI"). Next cut if it creeps: superseded men in `assets/people`.
 
 ## Traps
 - A collapse that changes with test order follows the physics state: run it after churns
