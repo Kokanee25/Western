@@ -1,6 +1,6 @@
 extends SceneTree
 ## The social lab's entry (#1423): `godot --headless -s res://experiments/social_lab/lab_main.gd --
-## --seed=N --days=D --out=DIR [--save-check=DAY:STEP]`. Writes DIR/seed_N.json (run.py runs the seeds
+## --seed=N --days=D --out=DIR [--save-check=DAY:STEP] [--proposed=1]`. Writes DIR/seed_N.json (run.py runs the seeds
 ## and writes the reports). No valley scene: the town's minds only, on tokens (README.md).
 
 ## (Loaded at run time, not preloaded: the autoloads (Events) aren't there yet when this script compiles.)
@@ -43,6 +43,8 @@ func _go() -> void:
 	var days := int(args.get("days", "10"))
 	var out_dir := String(args.get("out", "build/social_lab"))
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	if String(args.get("proposed", "0")) == "1":
+		load("res://experiments/social_lab/lab_town.gd").set("proposed", true)
 	var res: Dictionary
 	if args.has("save-check"):
 		var p := String(args["save-check"]).split(":")

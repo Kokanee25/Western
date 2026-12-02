@@ -8,6 +8,7 @@ step, and what happened written in words.
 
 ```sh
 python3 experiments/social_lab/run.py --days=1000 --seeds=1-20          # ~3.5 min a seed; 20 seeds ~8 min on 4 cores
+python3 experiments/social_lab/run.py --days=1000 --seeds=1-20 --proposed   # with the people who have a card and no body yet (#1434)
 python3 experiments/social_lab/run.py --report-only --out=build/social_lab  # the reports again from the JSON
 python3 experiments/social_lab/run.py --save-check=3:40 --seeds=1-3     # saved day 3 at 15:00, loaded: the same after?
 godot --headless -s res://experiments/social_lab/lab_main.gd -- --seed=1 --days=30 --out=build/x   # one seed
@@ -53,6 +54,20 @@ order: his news, his set's line, a `pass` bark), the card table's deeds (ValleyF
 calls; its pot's place is the room's), and the undertaker coming on a man nobody saw die
 (`_dead_step` walks a body: the lab makes its `news.found` call at six the next morning).
 
+## The proposed people (`--proposed`, #1434)
+
+The roster has bodies for 19 day folk; docs/story/people.json has cards for 60. With `--proposed` every card
+with `day_blocks` and no day in config/valley_folk.json joins the run, from the card: its blocks (the roster's
+own format, the town's own spots), `dials`, `home_in`; women take the `townswoman` pool. They go into the run's
+copy of the roster only: the file is the people factory's (#1415). Places their days name that aren't lots yet
+(the depot, the Silver Spike, the church, the section house, the mine, the Baron's house) are people.json's
+`proposed_places`: a room they meet in, and one Harlan walks to if `public`. Caleb Rudd (`runner`) stays the
+story's act man and has no day. Nothing changes without the flag.
+
+**Ties** are data now (people.json `ties`): `tie(a, b)` gives a's tie to b (family, friend, enemy, owes, owed,
+works_for, employs), a like or dislike only where there's no tie. The demand list has a row for every tied pair
+who are together where Harlan can hear and have no exchange written (kind `pair`).
+
 ## The scenario generators (`lab_scenarios.gd`, seeded)
 
 - **Harlan** walks an hour at a time (away a fifth of the time, the saloon most evenings) and does none
@@ -83,6 +98,12 @@ in turn to name the one a load misses.
 `tests/test_social_lab.gd` runs two seeds for four days: no script error, and no failure but the known
 findings (its `KNOWN`, each an issue).
 
+## A long run is an emptying town (#1434)
+
+Incidents kill and nobody replaces the dead: by day 1000 the 19 of the roster are all dead, and
+so are the 50 with `--proposed`. Rules, coverage and saves want the long run; **anything per week (the demand list,
+hours together) wants the living town: `--days=28 --seeds=1-100`**. demand.md says how many were dead at the end.
+
 ## What the lab can't say yet
 
 - **Leads** in what's overheard: the script marks none (no exchange says where a man is or what's
@@ -91,7 +112,8 @@ findings (its `KNOWN`, each an issue).
 - **A townsman's funeral**: only the sheriff's exists (an act); `if_dies` lines in people.json aren't
   wired to anything, so "the dead don't attend their own funeral" and "the eulogy fires for the right
   people" are findings, not checks.
-- **Ties** beyond likes/dislikes: people.json has no family or debts as data.
+- **A day for the proposed people's Sundays and paydays** is only as good as the card's blocks: most have one
+  ordinary day.
 - **Seating**: who sits with whom is each man's day (his block's card chair), not a seating system.
 - **Harlan's own state**: the stand-in has no drink, wounds, gun or carry, so Sarge's jibes keyed to what he
   sees on Harlan (`you`: drunk, glass, hurt, bloody, carrying...) never come up here; they count as never said.

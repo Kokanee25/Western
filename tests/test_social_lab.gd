@@ -44,3 +44,35 @@ func test_the_tokens_are_the_games_classes() -> void:
 	var h: Player = tokens.Harlan.make()
 	check(h is Player, "the stand-in Harlan is a Player")
 	h.free()
+
+
+## #1434: ties are data (docs/story/people.json `ties`), read both ways.
+func test_ties_come_from_the_cards() -> void:
+	var run: GDScript = load("res://experiments/social_lab/lab_run.gd")
+	var t: RefCounted = run.make(1, self)
+	check(t.tie(&"storekeeper", &"store_wife") == "family", "the storekeeper's wife is family (%s)" % t.tie(&"storekeeper", &"store_wife"))
+	check(t.tie(&"loudmouth", &"barkeep") == "owes", "the loudmouth owes the barkeep (%s)" % t.tie(&"loudmouth", &"barkeep"))
+	check(t.tie(&"barkeep", &"loudmouth") == "owed", "and the barkeep is owed (%s)" % t.tie(&"barkeep", &"loudmouth"))
+	check(t.tie(&"runner", &"doctor") == "works_for", "the runner works for the doctor")
+	check(t.tie(&"cowboy", &"undertaker") == "stranger", "no tie is a stranger")
+	t.close()
+	await physics_frames(2)
+
+
+## #1434: with `proposed`, the people who have a card and no body run from their cards' day_blocks, in
+## this run's copy of the roster only; every block names a place the lab knows; the rules hold as before.
+func test_the_proposed_people_run_from_their_cards() -> void:
+	var town: GDScript = load("res://experiments/social_lab/lab_town.gd")
+	var run: GDScript = load("res://experiments/social_lab/lab_run.gd")
+	town.set("proposed", true)
+	var out: Dictionary = run.run(1, 2, self)
+	town.set("proposed", false)
+	await physics_frames(2)
+	check((out.people as Array).size() >= 45, "the proposed people joined (%d in the run)" % (out.people as Array).size())
+	check((out.people as Array).has(&"depot_agent") or (out.people as Array).has("depot_agent"), "the depot agent among them")
+	check(not (out.agg.oddities as Dictionary).has("no place"), "every block names a place the lab knows")
+	for rule: String in out.agg.checks:
+		check(KNOWN.has(rule), "with the proposed people, '%s' broke %d times" % [rule, out.agg.checks[rule]])
+	var roster: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/valley_folk.json"))
+	for p: Dictionary in roster.people:
+		check(String(p.id) != "depot_agent", "the roster file itself has no proposed man")
