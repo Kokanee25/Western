@@ -262,7 +262,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: read   # the Pages size check reads its uploaded artifact's size
     env:
       # Read access to the private Character Studio, for Harlan's hands (#914); empty skips them.
       STUDIO_TOKEN: ${{ secrets.STUDIO_TOKEN }}
@@ -410,19 +409,17 @@ jobs:
         run: python3 tools/tour_page.py build/web/tour --repo="${{ github.repository }}"
 
       - name: Upload web build for Pages
-        id: pages_upload
         uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
 
       # GitHub refuses a Pages upload over 1 GB (#1458: it reached 1.42 GB unseen); this fails at
-      # 800 MB with what's biggest, on PRs too, so it can't creep back silently.
+      # 900 MB on disk (~785 MB uploaded) with what's biggest, on PRs too, so it can't creep back silently.
       - name: Check the Pages size
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 tools/pages_size.py build/web --artifact="${{ steps.pages_upload.outputs.artifact_id }}" \
-            --repo="${{ github.repository }}"
+          python3 tools/pages_size.py build/web
 
   # Each export launched on its own platform for 30 s (src/debug/smoke_test.gd; any error fails it): a
   # plain start, the valley (G8, #1098), then the old town (-- --world=town: the gang, a stick, a fire, a shot). Linux twice: headless, and drawn under software

@@ -152,7 +152,6 @@ jobs:
           echo "deploy=true" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-pages-artifact@v3
-        id: pages_upload
         if: steps.site.outputs.deploy == 'true'
         with:
           path: site
@@ -162,8 +161,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 tools/pages_size.py site --artifact="${{ steps.pages_upload.outputs.artifact_id }}" \
-            --repo="${{ github.repository }}"
+          python3 tools/pages_size.py site
 
       - name: Deploy to GitHub Pages
         if: steps.site.outputs.deploy == 'true'
