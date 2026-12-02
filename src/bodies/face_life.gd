@@ -100,7 +100,9 @@ func _exit_tree() -> void:
 
 func tick(delta: float) -> void:
 	if auto and enabled:
+		var t := Prof.start()
 		step(delta)
+		Prof.stop(&"faces", t)  # (People: the faces' timer; untimed till #1323, it was in "else")
 
 
 ## Does he have a face to drive (a talking model's look shapes)?

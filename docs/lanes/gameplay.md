@@ -62,6 +62,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Combat** (audit plan C1-C9): C1 (#1349) the lab's `saloon_b` arena, baseline `results/2026-11-28_saloon_b/`; C2 (#1374)
   `results/2026-12-01_saloon_b_c2/`: the long frames are the people's base cost (#1323). Traps: `--jobs=3`
   at most; "unfair" counts glass as solid; llvmpipe crashes filming saloon B; frames need `--wallclock`.
+- **Sixty people** (#1323; `docs/briefs/sixty-people.md`; step 1 is #1439): physics under budget at +56 since
+  the doctor's towel fix; people 13-14 and else 7-8 (Sean's) at +56. `perf_bench --frame-parts` (the frame cut, untimed
+  scripts), `--phys-probe` (the step by body kind, soft bodies). Trap: this workspace drifts ~1.4× day to day.
 
 - The mission cards are `docs/missions/` (index `README.md`, order `BUILD_ORDER.md`); each card's first line says what the
   story bible (`docs/story/`) changed. Where they differ, the bible wins.
