@@ -17,7 +17,7 @@
   "men": {
     "_doc": "#1294: each man's nature (else `nature`) and his tell: `chips` his hand goes to his chips while he's strong; `stare` his eyes stay on you while he's bluffing. Earl talks and bluffs (and deals from the bottom: `cheat`); the drifter plays every hand like his last.",
     "earl": {"nature": "bluffer", "tell": "stare"},
-    "drifter": {"nature": "reckless", "tell": "chips"}
+    "drifter": {"nature": "reckless", "tell": "chips"}, "miner": {"nature": "careful", "tell": "chips", "_doc": "#1427: whiskey steady, never drunk, four pound in the letter home 'if the cards leave me be' (his sheet)."}, "loudmouth": {"nature": "bluffer", "tell": "stare", "_doc": "#1427: tells the players what they should have done (his sheet); talks a hand bigger than it is."}
   },
   "tells": {"chips_at": 1.5, "every_s": [2.5, 5.0], "chance": 0.7, "touch_s": 1.1, "_doc": "#1294: the chips tell: strong (r past `chips_at`), every `every_s` while another acts, `chance` of the time, a hand to his chips for `touch_s`."},
   "stack": {"men": 40, "you": 20},

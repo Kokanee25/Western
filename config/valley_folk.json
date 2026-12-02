@@ -61,6 +61,7 @@
     "room_bar_end": {"hall": "saloon", "local": [3.9, 0.95, 11.8], "faces": [3.2, 10.6], "_doc": "Step 10: the saloon woman by the bar's north end, late."},
     "card_w": {"chair": "w"},
     "card_e": {"chair": "e"},
+    "card_s": {"chair": "s", "_doc": "#1427: the miner's from the night after No Law's (the loudmouth takes Earl's `card_w`); the north chair stays free for Harlan (CardGame invite)."},
     "hotel_walk": {"lot": "hotel", "at": [4.0, -1.0], "faces": [9.0, -6.0]},
     "saloon_walk": {"lot": "saloon", "at": [3.0, -1.0], "faces": [3.0, -8.0]},
     "undertaker_walk": {"lot": "undertaker", "at": [5.0, -1.2], "faces": [5.0, -8.0], "tool": "bench"},
@@ -133,12 +134,14 @@
          {"from": 7.0, "in": "hotel", "do": "home"},
          {"from": 13.0, "do": "drink", "round": [{"in": "hotel", "do": "home", "stay": [120, 240]}, {"at": "bar_day_1", "do": "drink", "stay": [90, 200]}]},
          {"from": 18.0, "in": "hotel", "do": "supper"},
-         {"from": 19.0, "at": "bar_south", "do": "drink"}],
+         {"from": 19.0, "at": "bar_south", "do": "drink"},
+         {"from": 20.0, "at": "card_s", "do": "play", "if": {"nolaw.earl": "undertaker"}, "_if": "#1427: a drink at the bar, then the cards, once Earl's at the undertaker's (No Law's night keeps its chairs for Earl and the stranger)."}],
        "payday": [
          {"from": 3.0, "in": "hotel", "do": "sleep"},
          {"from": 8.0, "in": "hotel", "do": "breakfast"},
          {"from": 9.0, "in": "hotel", "do": "home"},
-         {"from": 18.0, "at": "bar_south", "do": "drink"}]},
+         {"from": 18.0, "at": "bar_south", "do": "drink"},
+         {"from": 19.0, "at": "card_s", "do": "play", "if": {"nolaw.earl": "undertaker"}, "_if": "#1427: paid, the money order put by, cards after (his sheet)."}]},
      "_doc": "A drinker at the bar, in from the hotel."},
     {"id": "rancher", "name": "Rancher", "model": "mexican_rancher_s1_talking", "seed": 763, "dials": {"nerve": 0.7, "nosy": 0.3, "duty": 0.5}, "shirt": [0.88, 0.82, 0.7], "vest": [0.45, 0.3, 0.2], "home": "back@0",
      "day": [
@@ -161,7 +164,7 @@
        {"from": 16.5, "do": "lean", "round": [{"at": "saloon_porch2", "do": "lean", "stay": [90, 200]}, {"at": "saloon_walk", "do": "stand", "stay": [40, 90]}, {"in": "hotel", "do": "home", "stay": [40, 90]}]},
        {"from": 18.0, "in": "hotel", "do": "supper"},
        {"from": 19.6, "at": "card_e", "do": "play"}],
-     "_doc": "Across the card table from Earl. The north and south chairs stay free (the seated player's, the next step)."},
+     "_doc": "Across the card table from Earl. From the night after No Law's (#1427) the miner sits south and the loudmouth in Earl's west chair; the north chair stays free for Harlan."},
     {"id": "fiddler", "name": "Fiddler", "model": "oldtimer_factory", "seed": 799, "dials": {"nerve": 0.4, "nosy": 0.5, "duty": 0.2}, "shirt": [0.72, 0.66, 0.52], "vest": [0.32, 0.22, 0.16], "home": "saloon", "plays": "fiddle",
      "day": {
        "ordinary": [
@@ -340,7 +343,8 @@
          {"from": 15.0, "do": "drink", "round": [{"at": "bar_day_4", "do": "drink", "stay": [90, 200]}, {"at": "saloon_walk", "do": "stand", "stay": [40, 90]}]},
          {"from": 17.0, "do": "lean", "round": [{"at": "saloon_porch2", "do": "lean", "stay": [60, 120]}, {"at": "hotel_walk", "do": "stand", "stay": [40, 80]}]},
          {"from": 18.0, "in": "saloon", "do": "supper"},
-         {"from": 19.0, "at": "bar_far", "do": "drink"}],
+         {"from": 19.0, "at": "bar_far", "do": "drink"},
+         {"from": 20.25, "at": "card_w", "do": "play", "if": {"nolaw.earl": "undertaker"}, "_if": "#1427: Earl's chair once Earl's buried, telling the table how to play it. Uneasy nights and Sundays he's home."}],
        "sunday": [
          {"from": 12.0, "do": "stand", "round": [{"at": "saloon_walk", "do": "stand", "stay": [90, 200]}, {"at": "store_bench2", "do": "sit", "stay": [60, 150]}, {"at": "livery_lean", "do": "lean", "stay": [40, 90]}]},
          {"from": 19.5, "in": "saloon", "do": "home"},

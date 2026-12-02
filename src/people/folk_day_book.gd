@@ -104,10 +104,17 @@ static func blocks_of(p: Dictionary, kind: StringName) -> Array:
 
 ## The block he's in at `h` (the town's kind of day now, unless `kind`): the last to start at or
 ## before it, else (before the first) the day's last, run round. With `key`: what makes it this one.
+## A block with an `if` (StoryState facts, as the calendar's) counts only while the story holds it,
+## else the block before it runs on (#1427: the regulars sit at the cards only once No Law's night
+## is over, its chairs Earl's and the stranger's till then).
 func block_now(p: Dictionary, h: float, kind := &"") -> Dictionary:
 	var bl := blocks_of(p, kind if kind != &"" else day_kind(town_day()))
 	if bl.is_empty():
 		return {}
+	if bl.any(func(b: Dictionary) -> bool: return b.has("if")):
+		bl = bl.filter(func(b: Dictionary) -> bool: return not b.has("if") or story_holds(b.get("if")))
+		if bl.is_empty():
+			return {}
 	var best: Dictionary = bl[bl.size() - 1]
 	for b: Dictionary in bl:
 		if float(b.from) <= h:

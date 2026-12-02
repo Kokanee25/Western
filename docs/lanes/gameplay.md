@@ -41,14 +41,15 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   lines PROPOSED). Next: the jail and let go, the drunk tank (Sarge's dry answers), look away, the lab's rerun, the bench.
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
   x 1000 days): rules, chronicle, encounters, coverage, the line demand list. `--proposed` (#1434) adds the people who
-  have a card and no body (people.json `day_blocks`); `tie()` reads `ties`. Findings #1426-#1430.
+  have a card and no body (people.json `day_blocks`); `tie()` reads `ties`.
 - **The town's cards** (#1434): docs/story/people.json has 60 people, each with `ties` (true both ways; the board's
   `--check` holds it); the 31 new wait on Sean's Person OK (#1438). The writing step (#1423 step 2) opens after it.
 - **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
   `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
   chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
   untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
-- **The real card game** (#1294; LAYOUT CardGame "The real game", PlayerCards): unjudged on a real screen. Open: no
+- **The real card game** (#1294; LAYOUT CardGame "The real game", PlayerCards): unjudged on a real screen. From No
+  Law's next night the miner and loudmouth sit with the drifter, north free for you (#1427, block `if`). Open: no
   cheating by you; no tells read.
 
 - **The drink** (#1292; LAYOUT "src/player" PlayerDrink, "src/people" the bar): a purse, the bar, a real glass (E held
