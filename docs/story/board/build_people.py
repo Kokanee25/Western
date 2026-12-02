@@ -20,7 +20,7 @@ SHORT = {'saloon.bar': "the saloon's bar", 'saloon.table': "the saloon's tables"
          'saloon.upstairs': 'over the saloon', 'store': 'the general store', 'street': 'the street', 'livery': 'the livery',
          'hotel': 'the hotel', 'church': 'the church', 'graveyard': 'the graveyard', 'doctor': "the doctor's",
          'smithy': 'the smithy', 'undertaker': "the undertaker's shop", 'print_shop': "the Clarion's office",
-         'jail': 'the jail', 'depot': 'the depot', 'out': 'out of town'}
+         'jail': 'the jail', 'depot': 'the depot', 'spike': 'the Silver Spike', 'out': 'out of town'}
 LOTS = {'general_store': 'store', 'hotel': 'hotel', 'livery': 'livery', 'blacksmith': 'smithy', 'undertaker': 'undertaker',
         'doctor': 'doctor'}
 DOING = {'sleep': 'asleep', 'away': 'away', 'home': 'at home', 'work': 'working', 'breakfast': 'at breakfast',
@@ -29,9 +29,12 @@ DOING = {'sleep': 'asleep', 'away': 'away', 'home': 'at home', 'work': 'working'
          'carry': 'carrying freight', 'errand': 'on an errand'}
 KINDS = {'ordinary': 'An ordinary day', 'sunday': 'Sunday', 'payday': 'A payday (every second Saturday)',
          'uneasy': 'The day after a killing or a shooting'}
+# A tie's kind and its other half on the other sheet (#1434).
+TIES = {'family': 'family', 'friend': 'friend', 'enemy': 'enemy', 'owes': 'owed', 'owed': 'owes',
+        'works_for': 'employs', 'employs': 'works_for'}
 GONE = ('sleep', 'away')          # not somewhere he can be met
 HASHED = ('kind', 'role', 'name', 'called', 'who', 'age', 'born', 'from', 'came', 'work', 'place', 'wants', 'secret',
-          'likes', 'dislikes', 'habit', 'talks', 'voice', 'body', 'clothes', 'lines', 'seen', 'day_proposed', 'fixed',
+          'likes', 'dislikes', 'ties', 'habit', 'talks', 'voice', 'body', 'clothes', 'lines', 'seen', 'day_proposed', 'fixed',
           'in_town', 'circle', 'home', 'if_dies', 'knows', 'trouble', 'harlan', 'jobs', 'looks', 'casting', 'owns', 'week',
           'loyalty')
 
@@ -184,6 +187,28 @@ def check(people, folk):
             for r in p.get(rel) or []:
                 if r['id'] not in P:
                     errs.append('%s: %s an unknown id %s' % (pid, rel, r['id']))
+        for t in p.get('ties') or []:
+            o = P.get(t['id'])
+            if o is None:
+                errs.append('%s: a tie to an unknown id %s' % (pid, t['id']))
+                continue
+            if t['kind'] not in TIES:
+                errs.append('%s: tie to %s has an unknown kind %s' % (pid, t['id'], t['kind']))
+            back = [x for x in o.get('ties') or [] if x['id'] == pid]
+            if len(back) != 1 or back[0]['kind'] != TIES.get(t['kind']):
+                errs.append('%s: tie %s to %s is not answered on the other sheet' % (pid, t['kind'], t['id']))
+            if t['kind'] == 'family' and not t.get('as'):
+                errs.append('%s: family tie to %s has no `as`' % (pid, t['id']))
+        if 'day_blocks' in p:
+            d = p['day_blocks']
+            for blocks in (d.values() if isinstance(d, dict) else [d]):
+                hs = [b['from'] for b in blocks]
+                if hs != sorted(hs):
+                    errs.append('%s: day_blocks out of order' % pid)
+                for b in blocks:
+                    for leg in b.get('round', [b]):
+                        if 'at' in leg and leg['at'] not in folk['spots']:
+                            errs.append('%s: day_blocks at an unknown spot %s' % (pid, leg['at']))
         for ln in p.get('lines') or []:
             if ln['id'] in seen:
                 errs.append('line id twice: ' + ln['id'])

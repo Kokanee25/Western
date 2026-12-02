@@ -140,7 +140,7 @@ bar, the store, the street: who's there and everything said there).
   `docs/scripts/town.json` with `who` (a person's id) and `place` shows on his page and the place's.
 - **Reading his notes:** ArtifactData, the URL above, `list` collection `notes`. Each is `{note, about, where, at}`; the id
   says what it's on: `p.<id>` (the whole person), `p.<id>.<field>` (name, called, age, from, came, work, place, wants,
-  secret, habit, voice, body, clothes, day), `p.<id>.likes.<other id>`, `p.<id>.talks.<n>`, `p.<id>.line.<line id>`,
+  secret, habit, voice, body, clothes, day), `p.<id>.likes.<other id>`, `p.<id>.ties.<other id>`, `p.<id>.talks.<n>`, `p.<id>.line.<line id>`,
   `a.<n>` (an assumption on the front page). They are his: never overwrite or delete one. Act on a note in `people.json`.
 - **Overheard exchanges** (#1293): the town script's `heard.*` scenes hold the talk between people (lines sharing an `ex`,
   in order). The build puts each exchange whole on every speaker's page under its place, and in the place's view
@@ -155,6 +155,12 @@ bar, the store, the street: who's there and everything said there).
   have none. The funeral lines and greetings were read blind once, all together (#1311). Two shared cards: `nobody_knew` (funeral lines for a
   stranger, a gang's rider, a known outlaw) and the homes list. Note ids: `p.<id>.<section>` or `p.<id>.<section>.<key>`
   (`knows.<n>`, `jobs.<n>`, `harlan.greet.<band>`), `p.<id>.grave.<line id>`, `n.<line id>` (the shared card).
+- **Ties and the rest of the town** (#1434, Sean on #1431: cards before lines): every sheet has `ties` (family, friend,
+  enemy, owes / owed, works_for / employs, each with its other half on the other sheet; the build's `--check` fails a
+  tie that isn't answered). `likes` / `dislikes` stay: what one feels, one-sided. 31 people were added to make 60, each
+  with `day_proposed`, and the same day as `day_blocks` (the roster's format) for the social lab's `--proposed` run
+  and the people factory (#1415); they have `circle`, `home`, `if_dies` and `loyalty` of the further sections, the
+  rest to come. `proposed_places`: where those days go that isn't a lot yet.
 - **Person OK:** collection `ok`, one document a person (`{ok, hash, at, name}`). It counts only while `hash` is the
   sheet's own (the build's hash of his fields and sample lines, not his day or the town script's lines), so any change to
   a sheet asks for his OK again, with nothing to remember to bump. Never write these.

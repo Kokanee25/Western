@@ -43,7 +43,7 @@ def run_seed(seed, days, out, extra=()):
            "--seed=%d" % seed, "--days=%d" % days, "--out=%s" % out] + list(extra)
     t0 = time.time()
     with open(log, "w") as f:
-        r = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, timeout=max(600, days * 3))
+        r = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, timeout=max(600, days * 12))
     return seed, r.returncode, time.time() - t0
 
 
@@ -353,6 +353,10 @@ VERB_ANSWERS = {
 }
 
 
+## Exchanges a week wanted of a tied pair who are together where Harlan can hear (one every other day).
+PAIR_CAP = 3.0
+
+
 def demand(runs, out, lines):
     days = sum(r["days"] for r in runs)
     weeks = days / 7.0
@@ -380,7 +384,9 @@ def demand(runs, out, lines):
     for ex, cast in casts.items():
         have_ex[(",".join(sorted(cast)), ex_place[ex])] += 1
     for (cast, place), n in opp.items():
-        need = n / weeks
+        # The lab counts a chance per exchange an hour, so a cast with twelve written counted twelve an hour
+        # (#1434): the hours they're together is that over the exchanges written for them.
+        need = n / weeks / max(1, have_ex[(cast, place)])
         rows.append({"kind": "exchange", "who": cast, "where": place, "situation": "together, calm, at their place",
                      "need_week": round(need, 1), "have": have_ex[(cast, place)],
                      "short": round(max(0.0, need - have_ex[(cast, place)]), 1)})
@@ -424,7 +430,41 @@ def demand(runs, out, lines):
         have = sum(l["words"] for kk, l in lines.items() if any(kk.startswith(p) for p in ids)) if tie in ("stranger", "none") and not ev.endswith(".story") else 0
         rows.append({"kind": "incident", "who": "a man who's its " + tie, "where": "", "situation": "%s, %s, %s" % (ev, how.replace("_", " "), when.replace("_", " ")),
                      "need_week": round(n / weeks, 2), "have": have, "short": round(max(0.0, n / weeks - have), 2)})
+    # 5. Tied pairs (#1434): two people with a tie on their cards (people.json `ties`) who are together where
+    #    Harlan could stand (a walk, the saloon's room, a public place) and have no exchange written for the two
+    #    of them. Up to PAIR_CAP a week: what they are to each other is what they'd talk about.
+    cards = json.load(open(PEOPLE))["people"]
+    tie_of = {}
+    for a, c in cards.items():
+        for t in c.get("ties", []):
+            tie_of[tuple(sorted((a, t["id"])))] = t["kind"] if a < t["id"] else tie_of.get(tuple(sorted((a, t["id"]))), t["kind"])
+    pair_h = collections.Counter()
+    pair_at = collections.defaultdict(collections.Counter)
+    for r in runs:
+        for k, n in r["agg"]["encounters"].items():
+            a, b, area = k.split("|", 2)
+            if area.split(":")[0] in ("lot", "hall", "at"):
+                pair_h[tuple(sorted((a, b)))] += n
+                pair_at[tuple(sorted((a, b)))][area] += n
+    written = collections.Counter()
+    for ex, cast in casts.items():
+        cl = sorted(cast)
+        for i, a in enumerate(cl):
+            for b in cl[i + 1:]:
+                written[(a, b)] += 1
+    for pr, n in pair_h.items():
+        if pr not in tie_of:
+            continue
+        need = min(PAIR_CAP, n / weeks)
+        if need < 0.05:
+            continue
+        rows.append({"kind": "pair", "who": "%s,%s" % pr, "where": pair_at[pr].most_common(1)[0][0],
+                     "situation": "tied (%s), together %.1f h a week where Harlan can hear" % (tie_of[pr], n / weeks),
+                     "need_week": round(need, 1), "have": written[pr], "short": round(max(0.0, need - written[pr]), 1)})
     rows.sort(key=lambda x: -x["short"])
+    by_kind = collections.Counter()
+    for x in rows:
+        by_kind[x["kind"]] += x["short"]
     total_need = sum(x["need_week"] for x in rows)
     total_have = sum(x["have"] for x in rows)
     total_short = sum(x["short"] for x in rows)
@@ -432,7 +472,7 @@ def demand(runs, out, lines):
     for x in rows:
         if x["kind"] in ("pass", "chat"):
             per[x["who"]] += x["short"]
-        elif x["kind"] == "exchange":
+        elif x["kind"] in ("exchange", "pair"):
             cast = x["who"].split(",")
             for c in cast:
                 per[c] += x["short"] / len(cast)
@@ -450,11 +490,19 @@ def demand(runs, out, lines):
           "- **verb**: a player doing each verb once a day, each use wanting its answers (the man, two who saw, the town's "
           "next-day mention) unheard that week. Have = the wordings of the lines that answer it. A verb the game hasn't got "
           "(arrest's answers, help, look away...) has none.",
-          "- **incident**: event x the man's tie to whom it happened (people.json likes = friend, dislikes = enemy; family "
-          "and debts aren't in the data) x how he knows (saw, heard it, told first-hand by a witness, told third-hand) x "
+          "- **incident**: event x the man's tie to whom it happened (people.json `ties`: family, friend, enemy, owes, owed, "
+          "works_for, employs; a like or dislike where there's no tie) x how he knows (saw, heard it, told first-hand by a witness, told third-hand) x "
           "when, each man's first knowing of it counted. Generic news lines (\"him\") count as had only for strangers.",
+          "- **pair** (#1434): two people with a tie on their cards (family, friend, enemy, a debt, work) who are together "
+          "where Harlan could stand, an hour = one exchange, at most %.0f a week a pair. Have = the exchanges written for "
+          "the two of them. People with no tie use the chat pools." % PAIR_CAP,
           "",
+          "Shortfall by kind: " + ", ".join("%s %.0f" % kv for kv in by_kind.most_common()), "",
           "**Total: %.0f lines a play-week wanted, %d there, shortfall %.0f.**" % (total_need, total_have, total_short), "",
+          "The dead (#1434): on average %.0f of %d people were dead by a run's last day (incidents kill and nobody comes "
+          "to replace them), so a long run's week is an emptying town's and reads low. For the living town run many "
+          "seeds for a few weeks (`--days=28 --seeds=1-100`)." % (
+              sum(len(r["agg"]["deaths"]) for r in runs) / float(len(runs)), len(runs[0]["people"])), "",
           "Per person (pass, chat and their exchanges' share): " + ", ".join("%s %.0f" % kv for kv in per.most_common()), "",
           "| short | need/week | have | kind | who | where | situation |", "|---|---|---|---|---|---|---|"]
     for x in rows[:150]:
@@ -480,6 +528,8 @@ def main():
             if (f.startswith("seed_") or f.startswith("save_seed_")) and (f.endswith(".json") or f.endswith(".log")):
                 os.remove(os.path.join(out, f))
         extra = ["--save-check=%s" % args["save-check"]] if "save-check" in args else []
+        if "proposed" in args:
+            extra.append("--proposed=1")
         t0 = time.time()
         with ThreadPoolExecutor(max_workers=jobs) as ex:
             res = list(ex.map(lambda s: run_seed(s, days, out, extra), seeds))
