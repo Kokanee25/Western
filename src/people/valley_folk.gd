@@ -161,7 +161,8 @@ var _news_day := -1
 ## town's script's lines picked by their `if`, with the brief's limits (data `barks`).
 var regard: TownRegard
 var barks: TownBarks
-## The town's side of the law's verbs (#1433, TownLaw): an arrest answered (news, regard, lines).
+## The town's side of the law's verbs (#1433, TownLaw): an arrest answered (news, regard, lines); the
+## jail (a man walked in and kept on its book) and let go.
 var law: TownLaw
 ## Men talking to each other in your hearing (#1293).
 var overheard: Overheard
@@ -213,6 +214,8 @@ func _ready() -> void:
 	add_to_group(&"valley_folk")
 	add_to_group(&"knock_doors")  # its places' doors (PlayerKnock)
 	add_to_group(&"timed_beats")  # what comes due while you ride (RideThere, #1120)
+	add_to_group(&"shout_takers")  # G at the jail's cell: let go (TownLaw, #1433)
+	add_to_group(&"claims_use")  # E at a man you've arrested: let go (TownLaw)
 	run_seed = int(Engine.get_meta(&"town_seed")) if Engine.has_meta(&"town_seed") else randi() % 1000000
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--town-seed="):
@@ -325,6 +328,8 @@ func _physics_process(delta: float) -> void:
 		Prof.stop(&"saloon_room", t)
 	if overheard:
 		overheard.flush(_ran)
+	if law:
+		law.step(delta)  # the jail (#1433): a bound man at its door goes in
 	# The drunk and his notes (#1312): on the physics frame, as their sight and rays ask.
 	if drunk or notes:
 		var dt := Prof.start()
@@ -671,6 +676,19 @@ func _can_come_out(id: StringName) -> bool:
 
 func _on_hours_passed(_hours: float, _why: StringName) -> void:
 	indoors._on_hours_passed(_hours, _why)
+
+
+# --- TownLaw's doors (the shout takers' and E's groups) ---------------------------------------------------
+
+func shout_words(p: Node) -> String:
+	return law.shout_words(p as Node3D) if law else ""
+
+func shouted(p: Node) -> void:
+	if law:
+		law.shouted(p as Node3D)
+
+func claims_use(p: Node) -> bool:
+	return law != null and law.claims_use(p as Player)
 
 
 # --- FolkSave (folk_save.gd): its calls, as they were ----------------------------------------------

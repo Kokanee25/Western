@@ -250,8 +250,9 @@ func night(verb: StringName, men: Array, at: Vector3) -> void:
 ## The law's verbs (#1433, TownLaw): Harlan did `verb` (`arrest`) to `man` at `at`; a record `law`, held
 ## by the man and each townsman who saw Harlan within `ROUGH_SEEN_M`. `info.grave`: the town holds him
 ## the shooter of a man (LAW_GRAVE: it spreads overnight). Bodiless men (the lab's tokens) the same.
+## Merge 2: `jailed`, `let_go` too; `man` null (a townsman kept out of the world) with `info.whom` his id.
 func law(verb: StringName, man: HumanBody, harlan: Node3D, at: Vector3, info: Dictionary = {}) -> Dictionary:
-	var whom := id_of(man)
+	var whom: StringName = StringName(info.get("whom", id_of(man)))
 	var r := _new_record(&"rough", at)
 	r["rough"] = true
 	r["law"] = verb
@@ -274,6 +275,16 @@ func law(verb: StringName, man: HumanBody, harlan: Node3D, at: Vector3, info: Di
 		v.whom = whom
 		if v.where == "":
 			v.where = _place(at)
+	if man == null and whom != &"" and versions.get(whom, {}).get(int(r.id), {}).is_empty():
+		# The man himself, out of the world (a townsman let go off the jail's book): he holds it.
+		var v := _version(whom, r, &"saw")
+		v.how = &"saw"
+		v["rough"] = true
+		v["law"] = verb
+		v["grave"] = r.grave
+		v.who = HARLAN
+		v.whom = whom
+		v.where = _place(at)
 	return r
 
 
@@ -1007,6 +1018,11 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 			return "%s sat at the table and watched Cody do it, %s." % [doer, at]
 		&"law":
 			var doer := _doer(v, to) if v.who != &"" else "Somebody"
+			match StringName(v.law):
+				&"jailed":
+					return "%s put %s in the jail, %s." % [doer, _whom(v), at]
+				&"let_go":
+					return "%s let %s go, %s." % [doer, _whom(v), at]
 			return "%s arrested %s, %s." % [doer, _whom(v), at]
 		&"rough":
 			if v.who != &"":

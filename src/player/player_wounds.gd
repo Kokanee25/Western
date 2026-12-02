@@ -852,8 +852,8 @@ func _given_up_in_reach() -> HumanBody:
 		if h == null or not h.physiology.is_conscious():
 			continue
 		var b := h.get_node_or_null(^"Brain") as OutlawBrain
-		if b == null or b.mood != OutlawBrain.Mood.SURRENDERED:
-			continue
+		if b == null or b.mood != OutlawBrain.Mood.SURRENDERED or h.has_meta(&"kept"):
+			continue  # (one in a cell: G there lets him go, TownLaw)
 		# Where he is: his chest (a man lying down has fallen away from where he stood).
 		var chest := h.parts.get(&"chest") as Node3D
 		var to := (chest.global_position if chest else h.global_position) - player.global_position

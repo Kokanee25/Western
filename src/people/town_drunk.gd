@@ -386,11 +386,9 @@ func _on_shouted(speaker: Node, _kind: StringName) -> void:
 	answer(&"lead")
 
 
-## Where you walk him: the jail's door (its place, else the walk in front of it).
+## Where you walk him: the jail's door (TownLaw's: its place, else the walk in front of it).
 func jail_door() -> Vector3:
-	if folk.places != null and folk.places.has(&"jail"):
-		return folk.places.at(&"jail")
-	return folk.spot_point(folk.spot("jail_walk"))[0]
+	return folk.law.jail_door()
 
 
 func _lead_step(m: HumanBody, p: Player, delta: float) -> void:

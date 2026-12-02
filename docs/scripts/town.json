@@ -203,7 +203,14 @@
    "brief": "Twenties, quick and tired; teases, sizes a man up by his purse (#1184).",
    "voice": null
   },
-  {"id": "town_drunk", "name": "The town drunk (Sarge)", "called": "Sarge; he calls Harlan Brevet", "bible": "docs/story/people.json town_drunk; VOICES.md (Rourke, His war)", "brief": "Late fifties, a broken Union first sergeant from central Illinois; hoarse and carrying, fast and loud drunk, short and exact sober; crude about the body, never about a woman, and every joke has him getting the worst of it too.", "voice": null}
+  {
+   "id": "town_drunk",
+   "name": "The town drunk (Sarge)",
+   "called": "Sarge; he calls Harlan Brevet",
+   "bible": "docs/story/people.json town_drunk; VOICES.md (Rourke, His war)",
+   "brief": "Late fifties, a broken Union first sergeant from central Illinois; hoarse and carrying, fast and loud drunk, short and exact sober; crude about the body, never about a woman, and every joke has him getting the worst of it too.",
+   "voice": null
+  }
  ],
  "scenes": [
   {
@@ -931,6 +938,134 @@
      "words": [
       {
        "text": "Somebody put {whom} under arrest, {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.jailed.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 2): the writing waits for the cards (#1434) and the lab's rerun. His version told to Harlan's face: Harlan put a man in the jail (TownLaw)",
+     "when": "law jailed; who Harlan; told to him",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You put {whom} in the cell, {at}. I saw you walk him in.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.jailed.shooter",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 2): the writing waits for the cards (#1434) and the lab's rerun. His version: Harlan put a man the town holds shot somebody in the jail",
+     "when": "law jailed; grave; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} has {whom} behind bars, {at}. Good riddance.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.jailed",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 2): the writing waits for the cards (#1434) and the lab's rerun. His version: Harlan put a man in the jail",
+     "when": "law jailed; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} walked {whom} into the jail, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{who} locked {whom} up, {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.jailed.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 2): the writing waits for the cards (#1434) and the lab's rerun. His version: a man put in the jail, who did it dropped in the telling",
+     "when": "law jailed; who empty",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody locked {whom} up, {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.let_go.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 2): the writing waits for the cards (#1434) and the lab's rerun. His version told to Harlan's face: Harlan let a man he'd arrested go",
+     "when": "law let_go; who Harlan; told to him",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You let {whom} walk, {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.let_go.shooter",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 2): the writing waits for the cards (#1434) and the lab's rerun. His version: Harlan let a man the town holds shot somebody go",
+     "when": "law let_go; grave; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} let {whom} go, {at}. Him that shot a man. Just let him walk.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.let_go",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 2): the writing waits for the cards (#1434) and the lab's rerun. His version: Harlan let a man he'd arrested go",
+     "when": "law let_go; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} let {whom} go, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{who} turned {whom} loose, {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.let_go.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 2): the writing waits for the cards (#1434) and the lab's rerun. His version: a man let go, who did it dropped in the telling",
+     "when": "law let_go; who empty",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody turned {whom} loose, {at}.",
        "status": "new"
       }
      ],
@@ -2153,6 +2288,96 @@
       },
       {
        "text": "Well, I'll be. {Whom}, in irons.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "react.jailed.shooter",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 2): the writing waits for the cards (#1434) and the lab's rerun. Saw Harlan put a man he holds shot somebody in the jail",
+     "when": "any",
+     "if": {
+      "on": "react.jailed",
+      "law": "shooter"
+     },
+     "condition": "",
+     "delivery": "Watches the door shut.",
+     "words": [
+      {
+       "text": "Lock it good, deputy.",
+       "status": "new"
+      },
+      {
+       "text": "That's where he belongs.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "react.jailed",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 2): the writing waits for the cards (#1434) and the lab's rerun. Saw Harlan put a man in the jail",
+     "when": "any",
+     "if": {
+      "on": "react.jailed"
+     },
+     "condition": "",
+     "delivery": "Watches from the walk.",
+     "words": [
+      {
+       "text": "In he goes.",
+       "status": "new"
+      },
+      {
+       "text": "{Whom}'s sleeping on the county's bunk tonight.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "react.let_go.shooter",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 2): the writing waits for the cards (#1434) and the lab's rerun. Saw Harlan let a man he holds shot somebody go",
+     "when": "any",
+     "if": {
+      "on": "react.let_go",
+      "law": "shooter"
+     },
+     "condition": "",
+     "delivery": "Can't believe it.",
+     "words": [
+      {
+       "text": "You're letting {whom} go? After what he done?",
+       "status": "new"
+      },
+      {
+       "text": "Well, that's a hell of a thing.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "react.let_go",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 2): the writing waits for the cards (#1434) and the lab's rerun. Saw Harlan let a man he'd arrested go",
+     "when": "any",
+     "if": {
+      "on": "react.let_go"
+     },
+     "condition": "",
+     "delivery": "Shrugs.",
+     "words": [
+      {
+       "text": "Turned him loose, then.",
+       "status": "new"
+      },
+      {
+       "text": "Guess {whom} learned his lesson.",
        "status": "new"
       }
      ],
