@@ -37,8 +37,6 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
   exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
   slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (~8 min,
-  20 seeds x 1000 days): rules, chronicle, encounters, coverage, the line demand list. Findings #1426-#1430; writing waits on the cards (#1434).
 - **The law's verbs** (#1433, `docs/briefs/law-verbs.md`; `TownLaw`): an arrest answered (news, regard, `react.arrest`;
   lines PROPOSED). Next: the jail and let go, the drunk tank (Sarge's dry answers), look away, the lab's rerun, the bench.
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
