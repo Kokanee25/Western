@@ -187,6 +187,13 @@
   with shots: `_record_near`/`_record_heard`/`_record_of` skip it), held by the man it was done to and each townsman who
   saw it (within `ROUGH_SEEN_M`); kind `rough`, size 0.2 (told on; only told, it fades overnight); not told nor said to
   your face for `ROUGH_TELL_S` (30 s, `_too_soon`); `news.rough[.you|.nobody]`, `{whom}` "me" from the man shoved.
+  **The law's verbs** (#1433, `docs/briefs/law-verbs.md`; `TownLaw` `src/people/town_law.gd`, `ValleyFolk.law`, data
+  `law`; `tests/test_town_law.gd`, on the social lab's tokens): **an arrest answered** (`Events.person_arrested` by
+  Harlan): `TownNews.law` (a `rough` record with `law` the verb, kind `law`, 0.35 told on; `grave`, the town holds him
+  a shooter (`held_shooter`), `LAW_GRAVE` 0.6: the town's overnight; rough records never make `news.yesterday`),
+  `news.arrest[.shooter|.you|.nobody]`; regard `arrest_shooter`/`arrest_man` for who saw it, `arrested_him` for him;
+  the `speak` nearest calm witnesses `react.arrest` (TownBarks `law`: shooter/man) via `_later`. A scene's man
+  (`SceneHold.answers_for`, an act's: Kett, Cody) is the scene's. Next: the jail, let go, the drunk tank, look away.
   **Regard and the barks** (townsfolk step 9, #1152; `TownRegard` `src/people/town_regard.gd`, `TownBarks`
   `src/people/town_barks.gd`, `tests/test_town_barks.gd`, `_valley`, `tests/test_answers.gd`; bridge `read regard`): each man's trust, fear,
   liking, respect of Harlan worked out when asked from his own `view_of_harlan` and StoryState facts (data `regard`:

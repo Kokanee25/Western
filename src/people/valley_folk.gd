@@ -161,6 +161,8 @@ var _news_day := -1
 ## town's script's lines picked by their `if`, with the brief's limits (data `barks`).
 var regard: TownRegard
 var barks: TownBarks
+## The town's side of the law's verbs (#1433, TownLaw): an arrest answered (news, regard, lines).
+var law: TownLaw
 ## Men talking to each other in your hearing (#1293).
 var overheard: Overheard
 ## The saloon at night as a room (townsfolk step 10, #1157): its mood, the bits, the hush.
@@ -222,6 +224,7 @@ func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	regard = TownRegard.new(self, data.get("regard", {}))
 	barks = TownBarks.new(data.get("barks", {}))
+	law = TownLaw.new(self, data.get("law", {}))
 	overheard = Overheard.new(self, data.get("overheard", {}))
 	# What stops an exchange (#1293): a shot, your shout, one of its men saying something else.
 	Events.shot_fired.connect(_heard_shot)

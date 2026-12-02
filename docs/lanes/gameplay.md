@@ -37,6 +37,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
   exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
   slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
+- **The law's verbs** (#1433, `docs/briefs/law-verbs.md`; `TownLaw`): an arrest answered (news, regard, `react.arrest`;
+  lines PROPOSED). Next: the jail and let go, the drunk tank (Sarge's dry answers), look away, the lab's rerun, the bench.
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
   x 1000 days): rules, chronicle, encounters, coverage, the line demand list. `--proposed` (#1434) adds the people who
   have a card and no body (people.json `day_blocks`); `tie()` reads `ties`. Findings #1426-#1430.
@@ -91,9 +93,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   process, each start shifted a few frames (#1248: a run here is deterministic; CI's shard order isn't).
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members toward N; CI draws differently (#1094);
   a kit chair's pieces keep exceptions to freed bodies. `--only=a,b,c` takes a list; `-- --no-buildings`.
-- **Merging** (#1410; LAYOUT "CI"): PRs set to auto-merge (on once Sean does #1424; refused till then: merge by hand);
-  `pr_current.yml` merges main into PRs whose only conflicts are union files, comments on real ones; `main_red.yml`
-  posts a red's first build to the session log. Open: auto-merge untried on a real PR until #1424.
+- **Merging** (#1410, CLAUDE.md): auto-merge refused till Sean does #1424 (merge by hand on green).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
   (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack. Not in the valley: goldens, tour.
 

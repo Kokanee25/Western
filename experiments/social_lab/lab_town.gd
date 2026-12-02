@@ -91,6 +91,7 @@ func _init(s: int, parent: Node) -> void:
 	folk.news._rng.seed = hash(["news", s])
 	folk.regard = TownRegard.new(folk, folk.data.get("regard", {}))
 	folk.barks = TownBarks.new(folk.data.get("barks", {}))
+	folk.law = TownLaw.new(folk, folk.data.get("law", {}))
 	folk.overheard = Overheard.new(folk, folk.data.get("overheard", {}))
 	harlan = Tokens.Harlan.make()
 	root.add_child(harlan)
@@ -111,10 +112,10 @@ func close() -> void:
 		return
 	_closed = true
 	for sig: Signal in [Events.noise, Events.deed, Events.person_died, Events.person_fell, Events.shot_fired,
-			Events.near_miss, Events.exploded, Events.shouted]:
+			Events.near_miss, Events.exploded, Events.shouted, Events.person_arrested]:
 		for c: Dictionary in sig.get_connections():
 			var o: Object = (c.callable as Callable).get_object()
-			if o == folk.news or o == folk.regard or o == folk.drunk:
+			if o == folk.news or o == folk.regard or o == folk.drunk or o == folk.law:
 				sig.disconnect(c.callable)
 	root.queue_free()
 	folk.free()

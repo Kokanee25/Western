@@ -29,7 +29,7 @@ news' turn `_news_turn`, talk sets `line_for`, `bark_ctx`, `bark_for`), FolkRost
 versions from `heard`/`saw_down`/`found`/`_rough`/`table`/`bar`/`night`, telling `_piece`/`_told`, the
 book's telling `_book_step`, `overnight`, `view_of_harlan`, `line_of`, `to_say`), TownRegard
 (`saw_harlan`, `opinions`, `band`), TownBarks (`pick`, `holds`, `specificity`), TownScript, Overheard
-(`tags_of`, `heard_day`), TownDrunk (`jibe`, `answer`, `_let_go`, `_in_jail`, `round_bought`),
+(`tags_of`, `heard_day`), TownDrunk (`jibe`, `answer`, `_let_go`, `_in_jail`, `round_bought`), TownLaw (#1433: an arrest's news, regard and lines),
 StoryState and Missions (`ready`, `acts`). The save check uses ValleyFolk.save_dict and each system's
 `load_dict` as FolkSave.load_dict calls them.
 
@@ -74,7 +74,7 @@ who are together where Harlan can hear and have no exchange written (kind `pair`
   to three verbs a day at any hour, to whoever's there: shove, kick, shoot to wound or kill, fire in the
   air, draw, aim, get drunk at the bar, buy a round, win a pot, have a bluff called, call a cheat (true or
   false), No Law's night verbs, nod or shake at Sarge's jibe, stand Sarge a drink, walk him to the jail,
-  let him go, arrest a man. Verbs the game hasn't got are listed as missing, not invented: help, cheat at
+  let him go, arrest a man (answered by TownLaw since #1433). Verbs the game hasn't got are listed as missing, not invented: help, cheat at
   the cards, ignore a crime, look the other way, detain, the drunk tank, take a man to jail.
 - **The missions**: each dawn every act the table has ready (Missions.ready) starts at its hours, its
   `sets` given values the game's own conditions test for (missions.json, valley_folk.json, the town's

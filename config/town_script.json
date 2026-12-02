@@ -869,6 +869,74 @@
      "takes": []
     },
     {
+     "id": "news.arrest.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433): the writing waits for the cards (#1434) and the lab's rerun. His version told to Harlan's face: Harlan arrested a man (TownLaw); {whom} is 'me' from the man himself",
+     "when": "law arrest; who Harlan; told to him",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You put the irons on {whom}, {at}. I saw it.",
+       "status": "new"
+      },
+      {
+       "text": "That was you took {whom} in, {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.arrest.shooter",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433): the writing waits for the cards (#1434) and the lab's rerun. His version: Harlan arrested a man the town holds shot somebody",
+     "when": "law arrest; grave; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} took {whom} in, {at}. About time somebody did.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.arrest",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433): the writing waits for the cards (#1434) and the lab's rerun. His version: Harlan arrested a man",
+     "when": "law arrest; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} arrested {whom}, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{who} put {whom} under arrest, {at}. Bound his hands and all.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.arrest.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433): the writing waits for the cards (#1434) and the lab's rerun. His version: a man arrested, who did it dropped in the telling",
+     "when": "law arrest; who empty",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody put {whom} under arrest, {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
      "id": "news.cards.won_pot.you",
      "speaker": "townsman",
      "trigger": "His version told to Harlan's face: Harlan took a pot at the card table (#1279)",
@@ -2040,6 +2108,51 @@
      "words": [
       {
        "text": "Not in my place. You want to push folks about, do it outside.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "react.arrest.shooter",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433): the writing waits for the cards (#1434) and the lab's rerun. Saw Harlan arrest a man he holds shot somebody",
+     "when": "any",
+     "if": {
+      "on": "react.arrest",
+      "law": "shooter"
+     },
+     "condition": "",
+     "delivery": "A step nearer, now it's safe.",
+     "words": [
+      {
+       "text": "Good. You hold onto {whom}, deputy.",
+       "status": "new"
+      },
+      {
+       "text": "That's the one. Don't you let him loose.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "react.arrest",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433): the writing waits for the cards (#1434) and the lab's rerun. Saw Harlan arrest a man",
+     "when": "any",
+     "if": {
+      "on": "react.arrest"
+     },
+     "condition": "",
+     "delivery": "Stops what he's doing to watch.",
+     "words": [
+      {
+       "text": "What's {whom} done?",
+       "status": "new"
+      },
+      {
+       "text": "Well, I'll be. {Whom}, in irons.",
        "status": "new"
       }
      ],

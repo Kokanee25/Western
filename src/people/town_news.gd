@@ -50,7 +50,7 @@ const LOOK_EVERY := 1.0
 ## Overnight, this big and more reaches everyone; less, and only told, it fades.
 const OVERNIGHT := 0.5
 ## The size of a version by what it holds.
-const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3}
+const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3, &"law": 0.35}
 ## The bar (#1292, BarService): a round Harlan stood the house, Harlan drunk, the deputy drinking on duty; a
 ## record of its own like the table's (`rough` true, never merged with shots, told after `ROUGH_TELL_S`),
 ## `bar` the verb. Held by the men the bar names and those who saw it.
@@ -70,6 +70,9 @@ const NIGHT_NEWS := [&"warned_earl", &"grabbed_cody", &"threw_at_cody", &"sat_st
 ## (their Senses, within `ROUGH_SEEN_M`); small news, told on and said to his face, faded overnight when
 ## only told. Never merged with shots (`_record_near`, `_record_heard`, `_record_of` skip it).
 const ROUGH := [&"shove", &"kick", &"kick_down"]
+## The law's verbs (#1433, TownLaw): a record `law` (the verb: `arrest`), told on; one the town holds `grave`
+## (the man arrested the shooter of a man) this big, so it reaches the whole town overnight.
+const LAW_GRAVE := 0.6
 const ROUGH_SEEN_M := 20.0
 ## Not told on, nor said to his face, till this long after (s): at once, every man who saw it told the man
 ## beside him in the same breath, with Harlan stood there (#1272's bench). The look and the word at it are
@@ -242,6 +245,48 @@ func night(verb: StringName, men: Array, at: Vector3) -> void:
 		v.who = HARLAN
 		if v.where == "":
 			v.where = _place(at)
+
+
+## The law's verbs (#1433, TownLaw): Harlan did `verb` (`arrest`) to `man` at `at`; a record `law`, held
+## by the man and each townsman who saw Harlan within `ROUGH_SEEN_M`. `info.grave`: the town holds him
+## the shooter of a man (LAW_GRAVE: it spreads overnight). Bodiless men (the lab's tokens) the same.
+func law(verb: StringName, man: HumanBody, harlan: Node3D, at: Vector3, info: Dictionary = {}) -> Dictionary:
+	var whom := id_of(man)
+	var r := _new_record(&"rough", at)
+	r["rough"] = true
+	r["law"] = verb
+	r["grave"] = bool(info.get("grave", false))
+	r.who = HARLAN
+	r.whom = whom
+	for b: CivilianBrain in brains:
+		if not is_instance_valid(b) or b.body == null or not b.body.physiology.is_conscious():
+			continue
+		var him := b.body == man
+		if not him and (harlan == null or b.body.global_position.distance_to(at) > ROUGH_SEEN_M or b.senses == null \
+				or not b.senses.sees(harlan)):
+			continue
+		var v := _version(b.body.person_id, r, &"saw")
+		v.how = &"saw"
+		v["rough"] = true
+		v["law"] = verb
+		v["grave"] = r.grave
+		v.who = HARLAN
+		v.whom = whom
+		if v.where == "":
+			v.where = _place(at)
+	return r
+
+
+## Does anybody in town hold `id` the man who shot somebody (a version with him firing and a man down)?
+func held_shooter(id: StringName) -> bool:
+	if id == &"":
+		return false
+	for pid: StringName in versions:
+		for rid: int in (versions[pid] as Dictionary):
+			var v := version_of(pid, rid)
+			if v.who == id and v.down and not v.get("rough", false):
+				return true
+	return false
 
 
 ## Harlan shoved or kicked `man`: one record (again within `SAME_S`, the same one), a version for him
@@ -480,13 +525,18 @@ static func kind_of(v: Dictionary) -> StringName:
 		return &"bar"
 	if v.get("night", &"") != &"":
 		return &"night"
+	if v.get("law", &"") != &"":
+		return &"law"
 	if v.get("rough", false):
 		return &"rough"
 	return &"shots" if int(v.shots) > 0 else &""
 
 
 static func size_of(v: Dictionary) -> float:
-	return float(SIZES.get(kind_of(v), 0.0))
+	var k := kind_of(v)
+	if k == &"law" and v.get("grave", false):
+		return LAW_GRAVE
+	return float(SIZES.get(k, 0.0))
 
 
 # --- Telling ----------------------------------------------------------------------------------------
@@ -728,7 +778,7 @@ func overnight() -> void:
 			for pid: StringName in everyone:
 				if version_of(pid, rid).is_empty():
 					_told(StringName(from[_rng.randi() % from.size()]), pid, rid)
-			if not r.story and best_s > biggest_s and int(r.day) >= _day() - 1:
+			if not r.story and not r.get("rough", false) and best_s > biggest_s and int(r.day) >= _day() - 1:
 				biggest_s = best_s
 				biggest = &"killing" if best_s >= 1.0 else &"shooting"
 		else:
@@ -866,6 +916,15 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 		# No Law's night (#1284): news.night.<verb>, ".you" to his face.
 		var base := "news.night." + String(v.night)
 		head = [base + ".you"] if v.who == HARLAN and to == HARLAN else [base]
+	elif k == &"law":
+		# The law's verbs (#1433): news.<verb>[.you|.nobody]; a shooter's (`grave`) news.<verb>.shooter first.
+		var base := "news." + String(v.law)
+		if v.who == HARLAN and to == HARLAN:
+			head = [base + ".you"]
+		elif v.who != &"":
+			head = [base + ".shooter", base] if v.get("grave", false) else [base]
+		else:
+			head = [base + ".nobody"]
 	elif k == &"rough":
 		# A shove (#1272): to his face, "you"; the man it was done to says "me".
 		head = ["news.rough.you"] if v.who == HARLAN and to == HARLAN else (["news.rough"] if v.who != &"" else ["news.rough.nobody"])
@@ -946,6 +1005,9 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 				&"threw_at_cody":
 					return "%s threw a glass at Cody, %s." % [doer, at]
 			return "%s sat at the table and watched Cody do it, %s." % [doer, at]
+		&"law":
+			var doer := _doer(v, to) if v.who != &"" else "Somebody"
+			return "%s arrested %s, %s." % [doer, _whom(v), at]
 		&"rough":
 			if v.who != &"":
 				return "%s shoved %s about, %s." % [_doer(v, to), _whom(v), at]
