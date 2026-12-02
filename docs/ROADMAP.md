@@ -178,18 +178,18 @@ the saloon, the store, the telegraph, the jail and the livery, and the street be
 
 Lanes: gameplay; characters for voices. **Gate D: the slice.**
 
-| # | Step | Done when | Who |
-|---|---|---|---|
-| 5.1 | **Money** | M4 step 5: a purse of coins, the barkeep's prices and tabs, "a round on me". | gameplay |
-| 5.2 | **Talking** | M4 steps 7 and 9 for the prologue: written lines for its cast, voiced (ElevenLabs, budget stated first); what you type or say read into a deed. | gameplay, characters (voices) |
-| 5.3 | **Witnesses and memory** | M4 step 8: who saw what, who heard about it, and it changes how they treat you. | gameplay |
-| 5.4 | **The jail and the doctor** (the doctor through the Treatment lab's part 2, `docs/briefs/labs.md`) | An arrested man stays jailed; the wounded are treated; you sleep in a bed and wake at the doctor's if you went down. | gameplay |
-| 5.5 | **Saving** | The outcome survives sleeping, quitting and loading. | gameplay |
-| 5.6 | **The sheriff opening** | M5: you find him on the road at dawn, treat him, his words follow his blood loss, the ball the doctor digs out is evidence. | gameplay, characters |
-| 5.7 | **A day for everyone** | The block's dozen people work, eat, drink and sleep on routines, and break off from them when something happens. | gameplay |
-| 5.8 | **The law answers** | The sheriff (or his deputy), the gang and the town respond to what they witnessed, the same day and the next. | gameplay |
-| 5.9 | **The next morning holds** | Three different playthroughs, each followed into the next day: what changed makes sense every time. | gameplay |
-| 5.10 | **Gate D** | The prologue and on into the next morning, 20–30 minutes, played blind by the playtest agent (report in `docs/playtests/`), then by Sean. | Sean |
+| # | Step | Done when | Who | Where it stands (#1442, 2026-12-02) |
+|---|---|---|---|---|
+| 5.1 | **Money** | M4 step 5: a purse of coins, the barkeep's prices and tabs, "a round on me". | gameplay | ✅ in part: the purse, the bar, the glass (#1292); tabs and "a round on me": can't tell |
+| 5.2 | **Talking** | M4 steps 7 and 9 for the prologue: written lines for its cast, voiced (ElevenLabs, budget stated first); what you type or say read into a deed. | gameplay, characters (voices) | lines written and in (#1056, #1060), Script OK 2026-11-29 (#1059); voices not started (#836, #846; scope #1444); typing into a deed: not on #953 |
+| 5.3 | **Witnesses and memory** | M4 step 8: who saw what, who heard about it, and it changes how they treat you. | gameplay | ✅ the day book, news, regard, reactions, every verb answered (#850's steps 2-10, #1272, #1284) |
+| 5.4 | **The jail and the doctor** (the doctor through the Treatment lab's part 2, `docs/briefs/labs.md`) | An arrested man stays jailed; the wounded are treated; you sleep in a bed and wake at the doctor's if you went down. | gameplay | the jail: #1433 (running); the doctor treating real wounds: after the slice (#1093) |
+| 5.5 | **Saving** | The outcome survives sleeping, quitting and loading. | gameplay | ✅ saving by sleeping (#1138, #1154); load tested whole (#1390) |
+| 5.6 | **The sheriff opening** | M5: you find him on the road at dawn, treat him, his words follow his blood loss, the ball the doctor digs out is evidence. | gameplay, characters | ✅ the sheriff on the road (#746, Sean played it #755) |
+| 5.7 | **A day for everyone** | The block's dozen people work, eat, drink and sleep on routines, and break off from them when something happens. | gameplay | ✅ townsfolk steps 2-10; the blind gate not passed, Sean plays it (#1208, #1213) |
+| 5.8 | **The law answers** | The sheriff (or his deputy), the gang and the town respond to what they witnessed, the same day and the next. | gameplay | #1433 (running), then the town happenings (#993) |
+| 5.9 | **The next morning holds** | Three different playthroughs, each followed into the next day: what changed makes sense every time. | gameplay | one test plays the slice whole across the sleep and a load (#1390); three played runs: #900 |
+| 5.10 | **Gate D** | The prologue and on into the next morning, 20–30 minutes, played blind by the playtest agent (report in `docs/playtests/`), then by Sean. | Sean | not yet: the list is #953 |
 
 ## Phase 6: The demo
 
@@ -211,6 +211,9 @@ All lanes, one at a time. **Gate F: the demo ships.**
 
 ## ▶ Now
 
+**Reviewed 2026-12-02 (#1442, `docs/reviews/2026-12-review.md`):** #953 is the true remaining list, in run order; the
+slice's open edges of scope are Sean's four picks on #1444.
+
 The missions' cards, map and judge (planning, 2026-11-09) are in `docs/missions/` (`README.md` is the index; the order is `BUILD_ORDER.md`). Where a card and the story bible (`docs/story/`) disagree, the bible wins.
 
 **The slice** (the list is #953; Sean, 2026-11-26: **no fixed date: it is done when its list is done**). Phases 0-3 are
@@ -218,20 +221,21 @@ behind us and the look went realistic (2026-11-04, `docs/briefs/red-dead.md`); w
 valley, the gate being D (DESIGN.md §12), played blind. Order (Sean, 2026-11-26): **the three missions and free roam
 first; the cloth solver and the dancer's act stay in the slice but go last.**
 
-- **Missions (gameplay):** the sheriff on the road, No Law (steps 1-5; its whole night played end to end, #876) and
-  No Justice (steps 1-4 built to its four endings, #966) are in; open: the scripts' OK (#1150), the first night, the
-  seams between them.
+- **Missions (gameplay):** the sheriff on the road, No Law (steps 1-5, the carry, the night that answers you) and No Justice
+  (steps 1-4, its scenes built out) are in, joined by the Missions table and played whole in one test (#1329, #1390); Script
+  OK on the three scripts (Sean, 2026-11-29). Open: combat C3 and C3b (#1443) then C4 (Sean plays the saloon B fight),
+  the first night's arrival and Loudmouth (#810), the scenes on SceneHold (#1069), the voices (#836, #846), Sean's taps on
+  No Justice's new lines (#1385) and the town's script (#1150).
 - **Free roam joins the slice** (Sean, 2026-11-26): one evening in town (~20 min) worth playing with no mission
-  running. Done when: things to do (cards #1294, the bar #1292, sitting and listening #1293, riding out to Harlan's
-  homestead and sleeping to save #1138); people answer every ordinary verb (#1272-#1284; the manners list #1274) and start
-  things with you (an invitation to sit, a drunk who wants a fight #1312, a request for the deputy's help); two or three
-  small town happenings (a dispute settled with a head shake, the drunk walked to the jail, a minor theft); nothing
-  obviously broken on a walk round town (Sean's F12 reports).
+  running. Built: cards, the bar, listening, the town drunk, ride there, saving by sleeping, every verb steps 1 and 3.
+  Open: the law's verbs (#1433, running), the manners list (#1274), cards every night (#1427), heard twice (#1426), the
+  small happenings (#993), people starting things with you (no issue), the town's 60 cards and their lines (#1434 after
+  #1438; size: #1444).
 - **Places (art, props):** doctor's, jail, general store, saloon B, the church, hotel, Railroad Saloon, line shack,
   undertaker's and Harlan's homestead are built or in progress (`docs/lanes/art.md`, `props.md`); the land's second pass
   and the floors' haze are open.
 - **People (characters):** the Studio's men, Harlan's hands and the Colt, the MetaHumans Sean supplies (`docs/lanes/characters.md`).
-- **Last:** the cloth solver (#973, `docs/briefs/garment-cloth.md`), the dancer's act, the Fable playthrough (#900), a
+- **Last:** the cloth on hands, flags and the curtain only (Sean on #1321; the glove's solver #973), the dancer's act, the Fable playthrough (#900), a
   fix week, then the friends-and-family build.
 - **Each night** the nightly (#924) runs; the day's first gameplay session reads it and fixes or files what's red.
 - Parked: the labs of 2026-10-22 (`docs/briefs/parked-labs-2026-10-22.md`); Phase 1's Gate A is Sean's word on the look, building by building.
