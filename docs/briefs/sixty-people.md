@@ -1,0 +1,84 @@
+# Sixty people in the frame (gameplay, #1323, 2026-12-01)
+
+**Goal:** 60 townsfolk in the valley inside the frame budget (CLAUDE.md "Frame budget": people 4.0, physics
+2.0, else 1.0 ms at Sean's 3.25 GHz core), by day on Main Street, at night in saloon B, and in the hard case,
+60 in one room (the Railroad Saloon). **Without faking what the player sees** (Sean, 2026-10-25). Sean's rule
+for this work (2026-11-27): *an unseen man may think less often; a body at rest may stop ticking until touched.*
+
+**References:** `docs/reviews/2026-11-slice-week3.md` findings 2 and 7; `docs/reviews/2026-11-valley-bench.md`;
+`docs/briefs/more-cores.md` (the pool, the bands); combat C2's saloon B baseline
+(`experiments/gunfight_lab/results/2026-12-01_saloon_b_c2/README.md`; #1323's comment of 2026-12-01).
+
+## What the first session found (#1323)
+
+Measured with `godot --headless --fixed-fps 60 -s res://tools/perf_bench.gd -- --world=valley --scene=day|night
+--townsfolk=N --no-ablate --seconds=10 --frame-parts`, the private cast on (the MetaHuman stand-ins), one game at
+a time. **This workspace ran ~1.4× slower than on 2026-11-27** (the people's +0 read 3.19 against 2.23): compare
+only rows measured the same day.
+
+- **Physics: one hand towel.** The physics step (now timed where it runs: `_step_gap`, the server on less off in
+  alternating blocks) was 3-3.7 ms here with nobody added and nothing awake. An empty world, or one with 50,000
+  static boxes, steps in 0.003 ms; the body count, the broadphase tree's shape, the statics, the train and the
+  rigid props were each ruled out (`--phys-probe`). It was the doctor's hand towel (`Building_doctor/Furnishings/
+  HandTowel0`, a Jolt soft body of 96 points at precision 10): hung over its rail with its collisions on from the
+  first tick, it settled against the washstand and the boards and never slept, solved against them every tick
+  (2-3 ms here; which way it settled varied by run, so the step read 1.2 or 3.3 from one load to the next).
+  **Fixed:** `ClothProp.hang_over` hangs it its first second touching nothing, then turns its collisions back on;
+  its resting shape is the same (the same 96 points), the step ~0.5 ms with nobody added. What's left of the
+  step grows with the men: **their ~17 standing hitboxes each (`AnimatableBody3D` parts) are moved every tick**
+  (~1,000 kinematic bodies at +56: ~2-3 ms of the step here), and the scene tree sends each move to Jolt
+  (the transform flush after the physics scripts, ~1.3 ms here at +25).
+- **Else.** Six timers were in no row and six were counted twice: `saloon_room`, `band`, `garment`,
+  `glove_handoff`, `hostage_brain`, `men_sounds` now go to people (`card_game` already did); `train_strike`,
+  `train_carry`, `train_bridge`, `train_lookout`, `train_rails` (inside `train`) and `sight_sync` (inside whoever
+  asks Sight first) are "inside". `FaceLife` (each man's face, run by PeopleTick outside his body's timer) was
+  untimed: now `faces` (people). What's left in "else" at +25 by day, here: the timed rest ~2.0 ms (RoomLight
+  0.7-1.1, the train 1.0 — a live train 100-175 m off, heard, not waste —, horses, sky, ground, lamps), untimed
+  physics scripts ~2 ms (482 KitProps and 447 GlassProps each run `_physics_process` a tick, mostly an early
+  return; TrackChunks, boardwalks), the process phase's untimed ~1.7 ms, the transform flush ~1.3 ms, the
+  frame's tail ~1.2 ms. `--frame-parts` prints the frame cut at four marks, the scripts that run each tick by
+  class, and what the untimed ones cost switched off (±0.5 ms noise a class).
+- **People** at +56 by day (raw ms here): `people_body` 8.5, `senses` 5.0 (`lines_senses` 1.6 of it), the
+  skeleton writes 2.9, the pool's prep 2.3 (6.5 summed on the workers), `civilian_brain` 1.4, `player` 0.7,
+  the bands 0.6. 42 of 64 men ticked a tick; 24 in full near you, 5.5 at a chore, 4.8 seen.
+
+## The steps (each a session, each its own issue; Opus medium unless said)
+
+Savings are at Sean's, on the day +56 scene, from today's numbers (×0.65); each session measures its own before
+and after on the same day, day and night at +25 and +56, and says what the player could notice.
+
+1. **Senses shared** (`senses.gd:247-275`, `:375-380`): one list of the people a tick, not one built per look;
+   a grid of where they are, so a man looks only at those within his reach; their lines batched through
+   `Sight.lines` (one call a tick). Expected: senses 3.3 → ~1.0. **The player:** nothing (the same men are
+   seen, by the same lines; a test holds a look's answer the same before and after).
+2. **Hitboxes moved only when they matter** (`human_body.gd` `_new_part`, the transform flush): a man's standing
+   parts follow his pose in Jolt only while something may ask (a gun drawn within range, a ball or a ray on
+   `BODY_PARTS` this tick, a hand or a cloth near): otherwise they're placed once he stops, or `Ballistics`
+   places the parts of the men along a shot's line before it casts. Expected: physics 2.9 → ≤1.0 at +56,
+   else −0.5. **The player:** nothing (every ball meets the pose drawn; a test fires through a walking man
+   with his parts left behind and must hit where he's drawn).
+3. **A tier by sight, not distance alone** (`people_tick.gd:195-216`): a man you can't see (through a wall,
+   behind you, in another building) ticks in the far band even when near; seen or heard by you, or woken
+   (`HumanBody.wake`: a noise, a deed), he ticks full. Expected: people_body and brains −25-35% at +56.
+   **The player:** nothing seen; a man out of sight answers a noise the next tick (`wake`), not later.
+4. **Bodies at rest stop ticking** (`human_body.gd:504`: a limp or dead man ticks for good): a dead or
+   knocked-out man lying still stops till touched (a hit, a hand, the ground under him gone); a man standing at
+   a chore that has his hands (`civilian_brain.gd:878`) may tick in his band while his hands' work is
+   unchanged. Expected: −0.5-1.5 at a fight's end, −0.3 at +56 calm. **The player:** nothing (a body moved,
+   shot or dragged wakes first).
+5. **More of the tick on the pool** (`docs/briefs/more-cores.md`): the skeleton writes and the senses' pure maths.
+   Expected: −1.5 on Sean's 16 cores (−0.5 on 4). **The player:** nothing.
+6. **Props that wait** (art's and the prop lab's files: their session; Sonnet): 929 kit and glass props run a
+   tick each to find nothing to do; each waits for its event (a blast near, a member under it broken, fire, a
+   hand) instead. A cloth on a rail sleeps (`ClothProp._carry_pins` moves its pins every tick even when the rail
+   is still, so Jolt can't let it sleep; `hang_over`'s first second without collisions is the stopgap).
+   Expected: else −1.0. **The player:** nothing.
+7. **The hard case: 60 in one room** (the Railroad Saloon, its README records 55 standing men at 9-10 ms): a
+   bench scene `--scene=rr_crowd` with 60 in the room, measured after 1-4; a crowd all "near" is where a tier
+   by sight (3) and the grid (1) earn least. Fix what it shows. **The player:** nothing.
+8. **Saloon B's fight with the room's ten** (C2's baseline, `results/2026-12-01_saloon_b_c2/`): C2's measure
+   again after 1-4 (`--wallclock`, `--jobs=1`), its long frames and people's share against the baseline.
+
+**Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
+and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there
+(the review's finding 7).

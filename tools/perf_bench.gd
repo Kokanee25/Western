@@ -41,6 +41,10 @@ extends SceneTree
 ## and half far (--band=near|far: all in one band). --bodies: the collision bodies (Jolt's
 ## max_bodies counts them) by what owns them. tools/valley/bench_runs.py runs the counts and scenes
 ## one game at a time and writes the table.
+## --frame-parts (#1323): the frame cut into physics scripts, the physics step, process scripts and the tail,
+## the scripts that run each tick or frame by class, and what the untimed ones cost (switched off in turn).
+## --phys-probe (#1323): the physics step by what's in it: each kind of body, the soft bodies, each kind
+## out of the space in turn (spoils the run for anything after it).
 
 var seconds := 30.0
 var quick := false
@@ -82,6 +86,11 @@ var extra_bodies := 0
 ## --scene=chaos (#1117): how long the timeline runs after the blast (game seconds).
 var chaos_seconds := 200.0
 var catch_up_guard := false
+## --phys-probe (#1323): after a valley scene's budget, the physics engine's share again with each kind of
+## body the men carry taken out of the physics in turn (their shapes disabled), and Jolt's monitors.
+var phys_probe := false
+## --frame-parts (#1323): the frame cut into physics scripts, step, process scripts and the tail.
+var frame_parts := false
 
 
 func _initialize() -> void:
@@ -138,6 +147,10 @@ func _initialize() -> void:
 		elif a.begins_with("--catch-up="):
 			# Physics ticks a frame may run to catch up (the bridge's 40, project.godot's 2).
 			Engine.max_physics_steps_per_frame = int(a.substr(11))
+		elif a == "--frame-parts":
+			frame_parts = true
+		elif a == "--phys-probe":
+			phys_probe = true
 		elif a == "--catch-up-guard":
 			# The bridge's limit (CatchUp): it follows what a tick costs.
 			catch_up_guard = true
@@ -459,6 +472,8 @@ func _run() -> void:
 		var entry := {"frames": m, "census": _census()}
 		if budget_report:
 			entry["budget"] = await _budget(m)
+		if phys_probe:
+			entry["phys_probe"] = await _phys_probe()
 		if ablate:
 			entry["systems"] = await _ablate(s, m)
 		report[s] = entry
@@ -556,16 +571,12 @@ func _set_off_dynamite_and_fires() -> void:
 			gun.pull_trigger()
 
 
-## The physics engine's share of the frame (not a script timer): the scene measured with the
-## physics server paused and running, 3 s each.
+## The physics engine's share of the frame (not a script timer): the physics server's step timed where it
+## runs, with the server running less paused, in alternating blocks (_step_gap; #1323: the old way, the
+## whole frame 3 s paused against 3 s running, read ±1 ms with 25 men in and its error went to "else").
 func _physics_engine_ms() -> float:
-	PhysicsServer3D.set_active(false)
-	await _frames(20)
-	var off: Dictionary = await _measure(180)
-	PhysicsServer3D.set_active(true)
-	await _frames(20)
-	var on: Dictionary = await _measure(180)
-	return maxf(on.avg_ms - off.avg_ms, 0.0)
+	var g: Dictionary = await _step_gap()
+	return maxf(g.step, 0.0)
 
 
 ## The scene's frame in the budget's parts, scaled to Sean's core (FrameBudget.clock_scale).
@@ -742,6 +753,26 @@ func _run_valley() -> void:
 			entry["bodies"] = _bodies_census()
 		if budget_report:
 			entry["budget"] = await _budget(m)
+		if frame_parts:
+			var pc := _processing_census()
+			entry["processing"] = pc
+			for k in ["physics", "process"]:
+				var d: Dictionary = pc[k]
+				var ks := d.keys()
+				ks.sort_custom(func(a, b): return d[a] > d[b])
+				var bits := []
+				for c in ks.slice(0, 25):
+					bits.append("%s %d" % [c, d[c]])
+				print("   %s scripts: %s" % [k, ", ".join(bits)])
+			entry["frame_parts"] = await _frame_parts()
+			var unt := {}
+			for cl in [[&"GlassProp"], [&"FaceLife"], [&"FaceGaze"], [&"TrackChunk"], [&"Boardwalk", &"HitchingRail"]]:
+				unt["+".join(cl)] = await _untimed_cost(cl)
+			entry["untimed"] = unt
+			print("   untimed scripts (ms a frame here, off vs on): %s" % JSON.stringify(unt))
+			print("   frame parts (ms a frame here): %s" % JSON.stringify(entry.frame_parts))
+		if phys_probe:
+			entry["phys_probe"] = await _phys_probe()
 		if ablate:
 			entry["systems"] = await _ablate(s, m)
 		report[s] = entry
@@ -765,6 +796,244 @@ func _run_valley() -> void:
 		var f := FileAccess.open(out_path, FileAccess.WRITE)
 		f.store_string(JSON.stringify(report, "  "))
 	quit()
+
+
+## The physics step timed where it runs (#1323): from the last physics script of a tick (a node run last)
+## to the first process script of the frame (a node run first). Headless at --fixed-fps 60 that gap holds
+## the physics server's step, the scene tree's flushes after its physics scripts and the navigation step.
+class GapEnd extends Node:
+	var t := 0
+	func _ready() -> void:
+		process_physics_priority = 1 << 30
+	func _physics_process(_d: float) -> void:
+		t = Time.get_ticks_usec()
+
+class GapStart extends Node:
+	var end: GapEnd
+	var sum := 0.0
+	var n := 0
+	func _ready() -> void:
+		process_priority = -(1 << 30)
+	func _process(_d: float) -> void:
+		if end.t > 0:
+			sum += Time.get_ticks_usec() - end.t
+			n += 1
+			end.t = 0
+
+
+## The frame cut at four marks (#1323: where "else" goes): the first and last process scripts and the
+## first and last physics scripts. Headless at --fixed-fps 60 a frame is one tick, then the process:
+## `physics` the physics scripts; `step` from the last of them to the first process script (the physics
+## server's step, the scene tree's flushes after its physics scripts, navigation); `process` the process
+## scripts; `tail` from the last process script to the next tick's first physics script (the scene tree's
+## flushes after the process, the rendering server's frame, the physics server's sync and its callbacks).
+class Mark extends Node:
+	var stamps: Dictionary
+	var key := &""
+	var physics := false
+	func _init(k: StringName, on_physics: bool, first: bool, d: Dictionary) -> void:
+		key = k
+		stamps = d
+		physics = on_physics
+		if physics:
+			process_physics_priority = -(1 << 30) if first else (1 << 30)
+		else:
+			process_priority = -(1 << 30) if first else (1 << 30)
+	func _ready() -> void:
+		# (Godot turns on each callback a script has as it enters the tree: one of them off here.)
+		set_process(not physics)
+		set_physics_process(physics)
+	func _physics_process(_d: float) -> void:
+		stamps[key] = Time.get_ticks_usec()
+		if stamps.has(&"log"):
+			stamps[&"log"].append("%s %d" % [key, stamps[key]])
+	func _process(_d: float) -> void:
+		stamps[key] = Time.get_ticks_usec()
+		if stamps.has(&"log"):
+			stamps[&"log"].append("%s %d" % [key, stamps[key]])
+
+class Splitter extends Node:
+	var st := {}
+	var sums := {&"physics": 0.0, &"step": 0.0, &"process": 0.0, &"tail": 0.0}
+	var n := 0
+	var _last_tail_start := 0
+	func _ready() -> void:
+		process_priority = (1 << 30) + 1  # after the last process mark
+		for m in [[&"pf", true, true], [&"pl", true, false], [&"rf", false, true], [&"rl", false, false]]:
+			add_sibling.call_deferred(Mark.new(m[0], m[1], m[2], st))
+	func _process(_d: float) -> void:
+		if st.has(&"pf") and st.has(&"pl") and st.has(&"rf") and st.has(&"rl") and _last_tail_start > 0:
+			sums[&"tail"] += st.pf - _last_tail_start
+			sums[&"physics"] += st.pl - st.pf
+			sums[&"step"] += st.rf - st.pl
+			sums[&"process"] += st.rl - st.rf
+			n += 1
+		_last_tail_start = st.get(&"rl", 0)
+
+
+## The frame in its four parts (ms a frame, over `frames`), with the whole frame they add to.
+func _frame_parts(frames := 300) -> Dictionary:
+	var sp := Splitter.new()
+	root.add_child(sp)
+	await _frames(5)
+	sp.st[&"log"] = []
+	await _frames(3)
+	print("   frame parts order: %s" % ", ".join(sp.st[&"log"]))
+	sp.st.erase(&"log")
+	sp.n = 0
+	for k in sp.sums:
+		sp.sums[k] = 0.0
+	await _frames(frames)
+	var out := {}
+	var total := 0.0
+	for k in sp.sums:
+		out[k] = sp.sums[k] / maxf(sp.n, 1) / 1000.0
+		total += out[k]
+	out["total"] = total
+	for c in root.get_children():
+		if c is Mark or c == sp:
+			c.queue_free()
+	return out
+
+
+## The step's gap (ms a frame) with the physics server running less paused, in alternating blocks of
+## 30 frames (the machine drifts and the men's work swings: one long block each way read ±1 ms).
+## Returns {on, off, step} (step = on - off: the server's own step, not clamped).
+func _step_gap(blocks := 6) -> Dictionary:
+	var e := GapEnd.new()
+	var st := GapStart.new()
+	st.end = e
+	root.add_child(e)
+	root.add_child(st)
+	var sums := {true: 0.0, false: 0.0}
+	var ns := {true: 0, false: 0}
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		PhysicsServer3D.set_active(on)
+		await _frames(5)
+		st.sum = 0.0
+		st.n = 0
+		await _frames(30)
+		sums[on] += st.sum
+		ns[on] += st.n
+	PhysicsServer3D.set_active(true)
+	e.queue_free()
+	st.queue_free()
+	var on_ms: float = sums[true] / maxf(ns[true], 1) / 1000.0
+	var off_ms: float = sums[false] / maxf(ns[false], 1) / 1000.0
+	return {"on": on_ms, "off": off_ms, "step": on_ms - off_ms}
+
+
+## Which scripts run each tick or frame, by class, and how many of each (#1323: what "else" is made of).
+func _processing_census() -> Dictionary:
+	var phys := {}
+	var proc := {}
+	for n in root.find_children("*", "", true, false):
+		var s: Script = n.get_script()
+		if s == null:
+			continue
+		var who := String(s.get_global_name()) if s.get_global_name() != &"" else s.resource_path.get_file()
+		if n.is_physics_processing():
+			phys[who] = int(phys.get(who, 0)) + 1
+		if n.is_processing():
+			proc[who] = int(proc.get(who, 0)) + 1
+	return {"physics": phys, "process": proc}
+
+
+## What an untimed kind of script costs a frame (#1323): its callbacks off and on in alternating blocks of
+## 30 frames, the whole frame's wall clock each way (ms here; on less off).
+func _untimed_cost(classes: Array, blocks := 6) -> Dictionary:
+	var nodes := []
+	for n in root.find_children("*", "", true, false):
+		var s: Script = n.get_script()
+		while s:
+			if classes.has(s.get_global_name()):
+				nodes.append([n, n.is_physics_processing(), n.is_processing()])
+				break
+			s = s.get_base_script()
+	var sums := {true: 0.0, false: 0.0}
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		for e in nodes:
+			if is_instance_valid(e[0]):
+				e[0].set_physics_process(e[1] and on)
+				e[0].set_process(e[2] and on)
+		await _frames(5)
+		var t := Time.get_ticks_usec()
+		await _frames(30)
+		sums[on] += (Time.get_ticks_usec() - t) / 30.0
+	for e in nodes:
+		if is_instance_valid(e[0]):
+			e[0].set_physics_process(e[1])
+			e[0].set_process(e[2])
+	return {"nodes": nodes.size(), "ms": (sums[true] - sums[false]) / blocks / 1000.0}
+
+
+## The physics engine's share with each kind of collision object out in turn (#1323), by its owner:
+## what in the tree makes the step cost what it does.
+func _phys_probe() -> Dictionary:
+	var kinds := {}
+	for n in root.find_children("*", "CollisionObject3D", true, false):
+		var co := n as CollisionObject3D
+		var k := _probe_kind(co)
+		if not kinds.has(k):
+			kinds[k] = []
+		(kinds[k] as Array).append(co)
+	var counts := {}
+	for k in kinds:
+		counts[k] = (kinds[k] as Array).size()
+	print("   phys_probe kinds: %s" % JSON.stringify(counts))
+	var out := {"counts": counts, "all": await _step_gap()}
+	print("   phys_probe all in: %s" % JSON.stringify(out.all))
+	# Soft bodies aren't collision objects: each listed, then the step without them (#1323: one hand towel
+	# hung wrong was 2-3 ms of it).
+	var softs: Array = root.find_children("*", "SoftBody3D", true, false)
+	for sb in softs:
+		print("   phys_probe soft body %s: %d points, mask %d, precision %d" % [String(sb.get_path()).right(90),
+				sb.get_point_count() if sb.has_method("get_point_count") else -1, sb.collision_mask, sb.simulation_precision])
+	if not softs.is_empty():
+		# (Out of the space a soft body's points go back to its mesh's rest: read only, the run's spoilt after.)
+		for sb in softs:
+			PhysicsServer3D.soft_body_set_space(sb.get_physics_rid(), RID())
+		await _frames(10)
+		out["without_soft_bodies"] = await _step_gap()
+		print("   phys_probe without the %d soft bodies: %s" % [softs.size(), JSON.stringify(out.without_soft_bodies)])
+		for sb in softs:
+			PhysicsServer3D.soft_body_set_space(sb.get_physics_rid(), sb.get_world_3d().space)
+	# Each kind that moves (or many of a kind) out of the space in turn, then back.
+	for k in kinds:
+		if String(k).begins_with("static:") or ((kinds[k] as Array).size() < 20 and not String(k).contains("HumanBody")):
+			continue
+		var gone := []
+		for co in kinds[k]:
+			if is_instance_valid(co) and co.is_inside_tree():
+				PhysicsServer3D.body_set_space(co.get_rid(), RID())
+				gone.append(co)
+		await _frames(10)
+		var g: Dictionary = await _step_gap()
+		out[k] = g
+		print("   phys_probe without %s (%d out of the space): %s" % [k, gone.size(), JSON.stringify(g)])
+		for co in gone:
+			if is_instance_valid(co) and co.is_inside_tree():
+				PhysicsServer3D.body_set_space(co.get_rid(), co.get_world_3d().space)
+		await _frames(10)
+	return out
+
+
+## A collision object's kind for the probe: its class, its name, and what owns it.
+func _probe_kind(co: CollisionObject3D) -> String:
+	var n: Node = co.get_parent()
+	var who := "none"
+	while n:
+		var s: Script = n.get_script()
+		if s:
+			who = String(s.get_global_name()) if s.get_global_name() != &"" else s.resource_path.get_file()
+			break
+		n = n.get_parent()
+	var cls := co.get_class()
+	if cls == "StaticBody3D":
+		return ("static:" if who != "HumanBody" else "") + "%s %s" % [cls, who]
+	return "%s %s/%s" % [cls, who, co.name.rstrip("0123456789@")]
 
 
 ## N static boxes (0.3 m, like a member's piece) at rest in a grid 300 m south of the town, each its

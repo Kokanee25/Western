@@ -62,7 +62,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if auto:
+		var t := Prof.start()
 		step(delta)
+		Prof.stop(&"faces", t)  # (People; FaceLife steps it itself, timed there)
 
 
 ## The shapes found on his head: false if he has no look shapes (not a talking model).
