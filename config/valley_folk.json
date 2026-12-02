@@ -401,6 +401,8 @@
     "_deeds": "What a man saw Harlan do himself (#1167: a shot, a shove, a won pot used to move nothing; #1272: one shove seen turns a man cold, so the room shows it as you pass). Each is what one seen adds; the man it was done to counts it as `to_him` seen; the nth of a kind adds `each_more`^(n-1). `fired`: each of his news versions (seen or told) with Harlan firing and nobody down. Seen: within `see_m` and his Senses see Harlan. PROPOSED numbers.",
     "see_m": 20.0, "to_him": 2.0, "each_more": 0.5,
     "deeds": {"mocked": {"respect": -0.02}, "took_it": {"liking": 0.05, "respect": 0.02}, "stood_sarge": {"liking": 0.06, "trust": 0.03}, "jailed_sarge": {"respect": 0.03, "trust": 0.05},
+      "_law": "#1433, the law's verbs (TownLaw): an arrest seen, of a man the town holds shot somebody (`arrest_shooter`: the deputy doing his job, respected and trusted, a little liked) or anyone else (`arrest_man`: respected a little); the man himself (`arrested_him`) likes him less and fears him more. PROPOSED numbers.",
+      "arrest_shooter": {"respect": 0.2, "trust": 0.15, "liking": 0.05}, "arrest_man": {"respect": 0.06, "trust": 0.03}, "arrested_him": {"liking": -0.35, "fear": 0.12},
       "_drunk": "#1312: Sarge's jibes heard (mocked), a nod at one (took_it), a drink stood him, walking him to the jail; the man it's done to counts it as `to_him` (him for the last three). PROPOSED numbers.",
       
       "fired": {"trust": -0.12, "fear": 0.15, "respect": -0.08},
@@ -532,6 +534,7 @@
       "look": {"base": 0.25, "per_m": 0.07, "nerve": 0.15}, "look_s": 4.0, "live_s": 3.0},
     "sounds": {"on": true, "laugh_db": -9.0, "cough_db": -12.0, "glass_db": -8.0}
   },
+  "law": {"_doc": "The law's verbs (TownLaw, #1433; docs/briefs/law-verbs.md): an arrest seen, the `speak` nearest calm witnesses say `react.arrest`, `say_s` + `say_per_m` a metre from it. PROPOSED numbers.", "speak": 2, "say_s": 1.5, "say_per_m": 0.15},
   "drunk": {"_doc": "The town drunk's jibes and answers (TownDrunk, #1312). Within `call_m` and in his sight, one jibe a meeting (a meeting over once you're `gone_m` off for `gone_s`; stood by him `again_s`, another); answered within `answer_s` and `answer_m`; heard by the townsfolk within `hear_m`, one of whom answers `heard_s` on. G at him within `lead_m` walks him to the jail (lost past `lead_lost_m`; in at `jail_in_m` of its door, kept till `jail_until_h`); a glass given him within `give_m`. Sober from waking till `sober_until_h`. Harlan's tags: `run_mps` running, a shot within `shot_near_m` near him, run within `fled_s` of it fled, a blast within `blast_m`. PROPOSED numbers.",
     "call_m": 7.0, "gone_m": 25.0, "gone_s": 45.0, "again_s": 240.0, "answer_s": 12.0, "answer_m": 5.0, "hear_m": 12.0, "heard_s": 2.5,
     "lead_m": 4.0, "lead_lost_m": 10.0, "jail_in_m": 2.5, "jail_until_h": 9.0, "give_m": 1.8, "sober_until_h": 10.0,

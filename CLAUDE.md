@@ -52,29 +52,21 @@ the history in `docs/status/`.
     the end, in date order).
 - **Each works on its own branch** (`claude/art-…`, `claude/characters-…` or `claude/gameplay-…`),
   never on `main`.
-- **Pull `main` before starting and again before merging** (`git fetch origin main && git merge
-  origin/main`), run all the tests, and **merge small and often**: one finished, tested piece
-  of work per merge, not a day's worth. **Don't pile on:** if main's "Test and build" is still
-  running, wait for it to finish before you merge (Sean, 2026-10-21: many labs at once). **Suspended from
-  2026-11-13 until Sean says otherwise:** merge as soon as your PR's own "Test and build" is green, after
-  merging main in; if main goes red after, the next session finds which merge did it and fixes it first. The
-  status logs merge by union (`.gitattributes`), so two sessions' entries both land.
-- **CI builds PRs, not branch pushes** (Sean, #504: Actions minutes): run the tests locally
-  before every push. A plain push to your branch builds nothing; opening the PR builds it, and
-  so does every push to it after. Need CI before the PR? Put `[build]` in the commit message.
-  Merge on the PR's own "Test and build" run (the `pull_request` one) being green. Tour, visual
-  checks and soak run once a night, only if main changed.
-- **A PR runs the tests its changes need; main runs them all** (Sean, #1234): a PR's run is a core set
-  plus what `config/test_map.json` maps from its files (the run's summary lists them;
-  `python3 tools/test_select.py --base=origin/main` shows it locally); merging main in after a green run
-  reruns what that push touched, plus the mission `canary` if main's code came in (docs: the core set). `[full]` in the last commit runs
-  everything. Merge on that run green; main's full run after the merge is the net: watch it and give
-  Sean its build number. A red main is fixed first by the next session (as now). A new folder or kind
-  of file runs everything until a rule maps it.
-- **After merging, confirm the build on `main` is green** (Actions → "Test and build" for that
-  commit) and give Sean the build number. A red main is fixed before anything else.
-  **Why main went red** (#1326): the fix's PR says in a line what broke it and why its PR was green
-  (replay the shard with `--files=`, `LEAK` lines, `--shuffle=N`); if no check would catch it, add one.
+- **Merging** (#1410): pull main first (`git fetch origin main && git merge origin/main`), run the tests
+  locally before every push, and merge small and often (one finished, tested piece a PR). CI builds PRs,
+  not branch pushes (#504; `[build]` in a commit builds a branch before its PR). Open the PR, then set it to
+  merge itself once its "Test and build" is green: `gh api -X PUT
+  repos/Kokanee25/Western/pulls/N/ccr/auto_merge -f merge_method=merge` (elsewhere `gh pr merge N --auto
+  --merge`; refused while auto-merge is off: then merge by hand on green). `pr_current.yml` merges main into
+  a PR whose only conflicts are union files (status, lanes, parts) and comments naming the files on a real
+  conflict: settle those and push.
+- **A PR runs the tests its changes need; main runs them all** (#1234): a core set plus what
+  `config/test_map.json` maps from its files (`python3 tools/test_select.py --base=origin/main` shows it);
+  after main is merged in, what that push touched plus the mission `canary`. `[full]` in the last commit
+  runs everything; a new folder or kind of file does too until a rule maps it.
+- **A red main is fixed first** (#1326): `main_red.yml` posts a red's first build to the session log, and
+  the next session fixes it before its own step. The fix's PR says in a line what broke it and why its PR
+  was green (replay the shard with `--files=`, `LEAK` lines, `--shuffle=N`); if no check would catch it, add one.
 - **Never edit the other session's files without saying so**: in the commit message and in your
   status entry (`docs/status/`), naming the file and why. If it's more than a line or two, ask Sean first.
 - **A brief per big job:** before anything larger than a day, write `docs/briefs/<name>.md` (goal,
@@ -220,9 +212,9 @@ paid on every turn of every session.
 - **One task per session.** Start a fresh session (or `/clear`) for each piece of work; hand off
   through the status file and your lane's file, not through a long-running session.
 - **Stop at the end of your step** (Sean, 2026-10-22: long sessions burn the usage). A step ends
-  when its merge is green, or when it can't go on without Sean (a `waiting on Sean` issue is
-  open). Then, and never later: write the status entry and your lane file's lines, and do no
-  more work. **If the work goes on in a new session, hand it over** (Sean, 2026-11-02): end your
+  when its PR has auto-merge set with the status entry and lane lines in it and the handover posted (no
+  waiting on CI or main's build: the alarm catches a red; Sean, 2026-12-01), or when it can't go on
+  without Sean (a `waiting on Sean` issue is open). Then do no more work. **If the work goes on in a new session, hand it over** (Sean, 2026-11-02): end your
   last message with **"Step done: <what>."**, one plain sentence for Sean saying what the next
   session will do and why (so he knows what he's starting), and then a **handover prompt** in one fenced block (its first line `#N: <short title>`, the issue it works, so the session's name in Sean's list starts with the number (Sean, 2026-11-13); its second line the model line below)
   that Sean pastes, unedited, into a fresh session. It stands alone (the fresh session has seen
