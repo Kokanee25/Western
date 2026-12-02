@@ -97,12 +97,11 @@ func _rear(w: WeaponViewmodel) -> Variant:
 	return null
 
 
-## The gun out and aimed, spread and misfires off, settled.
+## The gun out and aimed, misfires off, settled (no random spread since #1443).
 func _aimed(gname: String, steady: bool) -> WeaponViewmodel:
 	var w := _gun(gname)
 	w.needs_captured_mouse = false
 	w.tuning = w.tuning.duplicate()
-	w.tuning.set(&"spread_aim_degrees", 0.0)
 	w.tuning.set(&"misfire_chance", 0.0)
 	w.state.tuning = w.tuning
 	w.steady_hands = steady

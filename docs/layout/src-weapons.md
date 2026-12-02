@@ -4,6 +4,13 @@
   its wander is `Sway`, shared with the gang's `GunHand`),
   `RevolverViewmodel` + `RevolverState`/`ColtModel`, `ShotgunViewmodel` + `ShotgunState`/
   `ShotgunModel` (`config/shotgun.tres`). `Player.weapons`/`weapon`/`select_weapon()` switch them.
+  **No random cone on your shot** (#1443): the ball goes along your line of sight turned by the sway and
+  kick, nothing else; a hurt or flinching hold (`_wobble`) is the sway's shake (`PlayerTuning.wobble_shake`).
+  **The Colt's trigger** (#1443): a squeeze that can't drop the hammer is a dead trigger (`dead_trigger`,
+  `dead_pulls`, a small high click `Sound_dead_trigger`, the hand's start `DEAD_START`); one made within
+  `RevolverTuning.trigger_buffer` of the gun being ready is kept (`_kept_press`); a ready gun's ball leaves
+  the next physics tick. Holstered cocked, the hammer's let down. The comfort settings scale the camera's
+  kick and the drawn sway only; `comfort_held_back()` puts the held-back part on the shot's line.
   The gun lab (`experiments/gun_lab/`, its README) draws and measures them: first person, in each
   Studio man's hands, the handling numbers; its baseline's list of what's wrong is what it fixes from.
   The hands holding them are `HeldHand`s: Sean's skinned, painted arm cut from his Studio model

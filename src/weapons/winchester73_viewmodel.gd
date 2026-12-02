@@ -405,11 +405,6 @@ func _fire() -> void:
 	var origin: Vector3 = line[0]
 	var dir: Vector3 = line[1]
 	var exclude: Array[RID] = line[2]
-	# Not yet in the shoulder the barrel's still coming up to your eye: the shot goes as from the hip.
-	var spread := lerpf(tuning.spread_hip_degrees, tuning.spread_aim_degrees, shoulder if aiming else 0.0) + _wobble()
-	if _player:
-		spread += _player.get_horizontal_speed() * 0.5
-	dir = _cone(dir, deg_to_rad(spread))
 	var ballistics := _ballistics()
 	var bullet := ballistics.fire(origin, dir, tuning.muzzle_velocity, tuning.bullet_mass, tuning.bullet_diameter, exclude)
 	bullet.form = tuning.form_factor

@@ -62,16 +62,21 @@ static func spot_world(man: HumanBody, spot: Dictionary) -> Vector3:
 	return part.global_transform * (v3(spot.target) - man.anatomy.segment_center(seg))
 
 
+## An aimed hold's spread for the lab's sampled shots (degrees): the old random cone's figures, kept here
+## as a stand-in for the sway since the cone came off the player's shot (#1443).
+const AIM_SPREAD := {"revolver": 0.35, "shotgun": 0.3}
+
+
 ## The load and sights of a gun, from its tuning resource.
 static func gun(weapon: String) -> Dictionary:
 	if weapon == "shotgun":
 		var s: ShotgunTuning = load("res://config/shotgun.tres")
 		return {"weapon": weapon, "speed": s.muzzle_velocity, "mass": s.pellet_mass, "diameter": s.pellet_diameter,
-				"form": 0.0, "zero": s.zero_distance, "spread_aim": s.spread_aim_degrees, "pellets": s.pellets,
+				"form": 0.0, "zero": s.zero_distance, "spread_aim": AIM_SPREAD.shotgun, "pellets": s.pellets,
 				"pattern": s.pattern_degrees, "blast": s.blast_joules, "blast_reach": s.blast_reach}
 	var t: RevolverTuning = load("res://config/revolver.tres")
 	return {"weapon": "revolver", "speed": t.muzzle_velocity, "mass": t.bullet_mass, "diameter": t.bullet_diameter,
-			"form": t.form_factor, "zero": t.zero_distance, "spread_aim": t.spread_aim_degrees, "pellets": 1,
+			"form": t.form_factor, "zero": t.zero_distance, "spread_aim": AIM_SPREAD.revolver, "pellets": 1,
 			"pattern": 0.0, "blast": 300.0, "blast_reach": 1.5}
 
 
@@ -96,7 +101,7 @@ static func landing(ballistics: Ballistics, eye: Vector3, target: Vector3, g: Di
 	return eye + dir * dist - Vector3(0, float(fl.drop), 0)
 
 
-## A ray `half_angle` (radians) at most off `dir`, as WeaponViewmodel._cone throws a shot.
+## A ray `half_angle` (radians) at most off `dir`, as the player's shot was thrown before #1443.
 static func cone(dir: Vector3, half_angle: float, rng: RandomNumberGenerator) -> Vector3:
 	if half_angle <= 0.0:
 		return dir

@@ -9,6 +9,8 @@ const VALLEY_SCENE := "res://scenes/valley.tscn"
 
 @onready var game_viewport: SubViewport = $GameViewport
 @onready var screen: TextureRect = $Screen
+## The options screen (Esc; OptionsPanel, #1443).
+var options: OptionsPanel
 
 
 ## The world switch (Settings.world, docs/briefs/valley-plan.md §12 G1): main.tscn holds the old
@@ -64,6 +66,9 @@ func _ready() -> void:
 		var node: Node = (load(trains) as GDScript).new()
 		node.name = "TrainLabPlay"
 		add_child(node)
+	options = OptionsPanel.new()  # Esc: the options screen (the comfort settings, #1443)
+	options.name = "OptionsPanel"
+	add_child(options)
 	var panel := LookPanel.new()  # N: the live look panel
 	panel.name = "LookPanel"
 	add_child(panel)
@@ -127,7 +132,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed(&"release_mouse"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		# Esc: the mouse freed and the options screen (OptionsPanel); Esc again, back to the game.
+		# Not over a menu of its own that Esc shuts (Ride there's: it takes your input while open).
+		var player := get_tree().get_first_node_in_group(&"player") as Player
+		if options.is_open():
+			options.close()
+		elif player == null or player.input_enabled:
+			options.open()
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed(&"debug_resolution"):
 		Settings.cycle_internal_resolution()
 	elif event.is_action_pressed(&"debug_texel_size"):

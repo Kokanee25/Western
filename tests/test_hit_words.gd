@@ -54,14 +54,14 @@ func test_the_wound_that_matters_is_named() -> void:
 	var w := _words([_trace(&"forearm_r", [[&"radius_r", &"broken"]]), _trace(&"abdomen", [[&"small_intestine", &"torn"]])])
 	check(w.begins_with("Hit in the abdomen and the forearm."), "the gut first, then where it went in: %s" % w)
 	check(w.contains("You're gut-shot."), "gut-shot: %s" % w)
-	check(w.contains("Your forearm's broken."), "and the arm: %s" % w)
+	check(w.contains("Your right forearm's broken."), "and the arm, its side named (#633): %s" % w)
 
 
 func test_a_chest_shot_through_the_arm_says_both() -> void:
 	# Fight 3: told only of the chest, and then the gun went for "a broken upper arm".
 	var w := _words([_trace(&"upper_arm_r", [[&"humerus_r", &"broken"]]), _trace(&"chest", [[&"lung_r", &"torn"]])])
 	check(w.begins_with("Hit in the chest"), "the chest first: %s" % w)
-	check(w.contains("A lung's holed.") and w.contains("Your upper arm's broken."), "and the arm, as the gun's reason says it: %s" % w)
+	check(w.contains("A lung's holed.") and w.contains("Your right upper arm's broken."), "and the arm, as the gun's reason says it: %s" % w)
 	check(player.wounds.physiology.why_cant_hold("r").contains("upper arm"), "the reason the gun goes is the arm you were told of")
 
 
@@ -87,7 +87,7 @@ func test_the_bone_that_takes_your_gun_is_said() -> void:
 	# broken collarbone" never told of.
 	var w := _words([_trace(&"chest", [[&"clavicle_r", &"broken"], [&"subclavian_r", &"cut"], [&"lung_r", &"torn"]])])
 	check(player.wounds.physiology.why_cant_hold("r").contains("collarbone"), "the collarbone takes the gun")
-	check(w.contains("Your collarbone's broken."), "and you're told of it: %s" % w)
+	check(w.contains("Your right collarbone's broken."), "and you're told of it: %s" % w)
 
 
 func test_your_state_is_yours() -> void:

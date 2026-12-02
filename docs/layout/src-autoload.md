@@ -2,6 +2,10 @@
 
 - `src/autoload/` — `Events` (the event bus), `Settings` (user://settings.cfg), `Controls` (the input
   map, built in code: keyboard/mouse and controller).
+- **Comfort** (#1443, `Settings.COMFORT`, `set_comfort`, saved under `[comfort]`): `master_volume` (the
+  Master bus; the game's buses are by place, so guns and voices can't be turned apart), `view_kick`,
+  `view_bob`, `gun_sway`, 0..1. Never where the ball goes. The options screen is `OptionsPanel`
+  (`src/ui/`; Esc opens it, Main).
 - **Engine settings read at start** (`Settings.ENGINE_PATH`, `user://engine.cfg`): project.godot's
   `application/config/project_settings_override` points Godot at it, so its keys (Godot's own,
   `[section]` then `key=value`, as in project.godot) override the project's before any script

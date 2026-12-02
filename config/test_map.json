@@ -68,12 +68,12 @@
       "test_revolver.gd", "test_shotgun.gd", "test_winchester.gd", "test_gun_*", "test_muzzle_flash.gd",
       "test_ricochet.gd", "test_ballistics.gd", "test_body_impacts.gd", "test_bucket.gd", "test_mop*",
       "test_dynamite*", "test_held_*", "test_aimed_sights.gd", "test_feel.gd", "test_player.gd", "test_gunfight.gd", "test_standoff.gd",
-      "test_eased_edges.gd"
+      "test_eased_edges.gd", "test_colt_trigger.gd", "test_comfort.gd", "test_composure.gd", "test_drop.gd"
     ],
     "player": [
       "test_player.gd", "test_movement.gd", "test_composure.gd", "test_walk_steps.gd", "test_steps.gd",
       "test_stair_ramp.gd", "test_kick_shove.gd", "test_falls.gd", "test_outlaw_climb.gd", "test_feel.gd",
-      "test_gun_feel.gd", "test_ground.gd", "test_come_round.gd", "test_tone_fade.gd", "test_sleep.gd",
+      "test_gun_feel.gd", "test_comfort.gd", "test_colt_trigger.gd", "test_ground.gd", "test_come_round.gd", "test_tone_fade.gd", "test_sleep.gd",
       "test_aimed_sights.gd"
     ],
     "props": [

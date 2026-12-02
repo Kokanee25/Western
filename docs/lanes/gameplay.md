@@ -23,7 +23,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `nolaw.seen_from`, `sheriff.care`, `nolaw.accepted`, `nojustice.answer`; `nojustice.kett_saw_joe` with Joe's hat off
   at the knife). Left: `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`;
   parts 8-9 wait on Script OK, #1385).
-  Trap: `sheriff.care` "left him"/"left": test `begins_with("left")`; `nolaw.carried_earl` is "yes"/"no", not a bool.
+  Traps: `sheriff.care` test `begins_with("left")`; `nolaw.carried_earl` is "yes"/"no".
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
   `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
   Played whole (#979, `test_no_justice_whole.gd`). Open: the hideout fight's hard (C8); the jail and rides are cards;
@@ -56,18 +56,19 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   throws it, #1284), the dial; answers, news `bar`. Unjudged on screen. Open: only the valley's bar has a BarService.
 - **The town drunk** (#1312; LAYOUT "src/people" The town drunk; `TownDrunk`, `DrunkNotes`, `config/drunk_notes.json`):
   Sarge in the valley (`town_drunk`), a jibe a meeting from 124 (TownBarks `you`/`sober`), answers (nod, shake, shove, a
-  glass given, G walks him to the jail; nerves of steel, `steady`), the street's word, regard, news; eleven notes by data. Read blind twice; Sean's
-  script OK (#1150). Open: no privy in the valley (the picture's on the livery); no mud or water on Harlan (no tags).
+  glass given, G walks him to the jail; nerves of steel, `steady`), the street's word, regard, news; eleven notes by data. Script OK #1150. Open: no privy in the valley (the picture's on the livery); no mud or water on Harlan (no tags).
 
-- **Combat** (audit plan C1-C9): C1 (#1349) the lab's `saloon_b` arena, baseline `results/2026-11-28_saloon_b/`; C2 (#1374)
-  `results/2026-12-01_saloon_b_c2/`: the long frames are the people's base cost (#1323). Traps: `--jobs=3`
-  at most; "unfair" counts glass as solid; llvmpipe crashes filming saloon B; frames need `--wallclock`.
+- **Combat** (audit plan C1-C9): C1 (#1349) the lab's `saloon_b` arena; C2 (#1374) its frame; **C3/C3b (#1443)**: the
+  Colt's dead trigger, a kept squeeze, the trigger read in the physics tick (press to shot one tick), no random cone
+  on your shot (`results/2026-12-02_cone_out`), comfort settings and the options screen (Esc). Next C4 (Sean plays).
+  Open (#633): the side-less `why_cant_hold`, a black-out warning, "bone broken" before told, the bridge's `look`
+  (own penetration sum, "Hitbox", moving men), the gang's lines (outlaw_brain). Traps: `--jobs=3` at most; frames
+  need `--wallclock`; llvmpipe crashes filming saloon B; the view's 0.9° climb stays at view kick off (it's aim).
 - **Sixty people** (#1323; `docs/briefs/sixty-people.md`; step 1 is #1439): physics under budget at +56 since
   the doctor's towel fix; people 13-14 and else 7-8 (Sean's) at +56. `perf_bench --frame-parts` (the frame cut, untimed
   scripts), `--phys-probe` (the step by body kind, soft bodies). Trap: this workspace drifts ~1.4× day to day.
 
-- The mission cards are `docs/missions/` (index `README.md`, order `BUILD_ORDER.md`); each card's first line says what the
-  story bible (`docs/story/`) changed. Where they differ, the bible wins.
+- Mission cards: `docs/missions/` (`README.md`, `BUILD_ORDER.md`); where they differ from `docs/story/`, the bible wins.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`; LAYOUT "src/creatures"): E at a tied horse, a fade, the clock on, you at the place's
@@ -115,6 +116,5 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `.gd` copy under `build/` takes over its `class_name`: keep backups outside the project.
 - Tests at night in the valley turn the murder off (`-- --no-murder`); a drawn rifle on Main Street sets the
   gang off (use the rope range).
-- project.godot changes select all tests.
 - Bridge commands: LAYOUT "The dev bridge". `bridge.py start` is the old town (the gang, the store, the widow) unless
   `--game-args=--world=valley` or a story `--mission=`; clock held (`clock on`).

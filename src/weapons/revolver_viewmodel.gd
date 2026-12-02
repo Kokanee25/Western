@@ -27,6 +27,8 @@ const AIM_TURN := Vector2.ZERO
 ## arm out, so the sleeve drops steeply out of the view's bottom instead of running back into the lens.
 const AIM_ELBOW := Vector3(0.0, -0.35, -0.3)
 const HOLSTER_POS := Vector3(0.22, -0.55, -0.12)
+## The hand's small start at a dead trigger (m, camera space): down and back.
+const DEAD_START := Vector3(0.0, -0.004, 0.006)
 ## Up close to a wall (or a person) the gun comes back to the chest, muzzle up, instead of
 ## pushing through: a compressed high ready.
 const TUCK_POS := Vector3(0.15, -0.26, -0.14)
@@ -51,6 +53,14 @@ const ROUND_BACK := 0.03
 const PUSH_TIME := 0.18
 
 @export var tuning: RevolverTuning
+
+## A squeeze that couldn't drop the hammer (not cocked, the gate open): the trigger's dead under
+## the finger, a small click and the hand's small start (#1443). Counted for tests and the lab.
+signal dead_trigger
+var dead_pulls := 0
+## A squeeze kept (s left) till the gun's ready: it fires the moment it is (`tuning.trigger_buffer`).
+var _press_left := 0.0
+var _dead := 0.0
 
 var state: RevolverState
 
@@ -111,6 +121,11 @@ func _ready() -> void:
 	state.cocked.connect(func() -> void: _play(&"cock"); _thumb = 1.0)
 	state.fired.connect(_on_fired)
 	state.clicked.connect(func() -> void: _play(&"dry_fire"))
+	# The dead trigger: the hammer's own click, small and high (the finger against a locked trigger).
+	_add_sound(&"dry_fire", false, &"dead_trigger")
+	var dead_click := _sounds[&"dead_trigger"] as AudioStreamPlayer3D
+	dead_click.pitch_scale = 1.7
+	dead_click.volume_db = -16.0
 	state.misfired.connect(func() -> void: _play(&"dry_fire"))
 	state.gate_changed.connect(func(_open: bool) -> void: _play(&"gate"))
 	state.cylinder_turned.connect(func() -> void: if state.gate_open: _play(&"ratchet"))
@@ -197,9 +212,28 @@ func _warm_up() -> void:
 
 func _process(delta: float) -> void:
 	state.tick(delta)
+	_kept_press(delta)
 	if _can_act():
 		_read_controls(delta)
 	_animate(delta)
+
+
+## A squeeze kept from just before the gun was ready: it goes off as soon as the hammer's back and
+## the hand's free; if it isn't by the end of the buffer, the trigger was dead after all.
+func _kept_press(delta: float) -> void:
+	if _press_left <= 0.0:
+		return
+	if not drawn or hands_busy or arm_disabled or state.gate_open:
+		_press_left = 0.0
+		return
+	if state.ready() and state.hammer == RevolverState.Hammer.FULL_COCK:
+		_press_left = 0.0
+		_trigger = 1.0
+		state.pull_trigger()
+		return
+	_press_left -= delta
+	if _press_left <= 0.0:
+		_dead_pull()
 
 
 func _read_controls(delta: float) -> void:
@@ -226,10 +260,18 @@ func _read_controls(delta: float) -> void:
 			reload_press()
 	if Input.is_action_just_pressed(&"cock"):
 		cock_press()
-	if Input.is_action_just_pressed(&"fire") and _action_ok(&"fire"):
-		pull_trigger()
 	if Settings.auto_cock and state.hammer == RevolverState.Hammer.DOWN and not state.gate_open and state.ready():
 		state.cock()
+
+
+## The trigger is read in the physics tick (#1443): the ball leaves in the tick the squeeze is read,
+## not a frame later (read in _process it waited for the next tick: two from a press, the lab found).
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if not _can_act() or hands_busy or arm_disabled or not drawn or _draw < 0.9:
+		return
+	if Input.is_action_just_pressed(&"fire") and _action_ok(&"fire"):
+		pull_trigger()
 
 
 func cock_press() -> void:
@@ -259,9 +301,35 @@ func _why_not(action: StringName) -> String:
 	return ""
 
 
+## Squeeze the trigger. Cocked and ready, the shot leaves in the next physics tick (`_in_tick`);
+## nearly ready, the squeeze is kept (`_kept_press`); otherwise the trigger's dead (`_dead_pull`).
 func pull_trigger() -> RevolverState.Shot:
 	_trigger = 1.0
-	return state.pull_trigger()
+	var shot := state.pull_trigger()
+	if shot != RevolverState.Shot.NONE:
+		_press_left = 0.0
+	elif _ready_within(tuning.trigger_buffer):
+		_press_left = tuning.trigger_buffer
+	else:
+		_dead_pull()
+	return shot
+
+
+## Will a squeeze drop the hammer within `seconds`, with nothing more from you (the hammer at full
+## cock, or about to be by the auto-cock)?
+func _ready_within(seconds: float) -> bool:
+	if state.gate_open:
+		return false
+	if state.hammer == RevolverState.Hammer.FULL_COCK:
+		return state.busy <= seconds
+	return Settings.auto_cock and state.hammer == RevolverState.Hammer.DOWN and state.busy + tuning.cock_time <= seconds
+
+
+func _dead_pull() -> void:
+	dead_pulls += 1
+	_dead = 1.0
+	_play(&"dead_trigger")
+	dead_trigger.emit()
 
 
 func toggle_holster() -> void:
@@ -270,6 +338,10 @@ func toggle_holster() -> void:
 		state.line_up()
 		state.gate_open = false
 		state.hammer = RevolverState.Hammer.DOWN
+	elif not drawn and state.hammer == RevolverState.Hammer.FULL_COCK:
+		# Let down before it goes in the holster (#633: put away, it still read "hammer cocked").
+		state.hammer = RevolverState.Hammer.DOWN
+		_press_left = 0.0
 	if _player and _player.body:
 		_player.body.set_gun_holstered(not drawn)
 
@@ -294,10 +366,6 @@ func _fire() -> void:
 	var origin: Vector3 = line[0]
 	var dir: Vector3 = line[1]
 	var exclude: Array[RID] = line[2]
-	var spread := (tuning.spread_aim_degrees if aiming else tuning.spread_hip_degrees) + _wobble()
-	if _player:
-		spread += _player.get_horizontal_speed() * 0.5
-	dir = _cone(dir, deg_to_rad(spread))
 	var ballistics := _ballistics()
 	var bullet := ballistics.fire(origin, dir, tuning.muzzle_velocity, tuning.bullet_mass, tuning.bullet_diameter, exclude)
 	bullet.form = tuning.form_factor
@@ -342,7 +410,8 @@ func _animate(delta: float) -> void:
 	_pose_rot = _pose_rot.lerp(_poses[pose][1], k)
 	kick.step(delta)
 	flash.step(delta)
-	tuck = lerpf(tuck, _tuck_target, 1.0 - exp(-delta * (18.0 if _tuck_target > tuck else 9.0)))
+	tuck = lerpf(tuck, _tuck_target, 1.0 - exp(-delta * (tuning.tuck_in_rate if _tuck_target > tuck else tuning.tuck_out_rate)))
+	_dead = move_toward(_dead, 0.0, delta * 6.0)
 	_update_sway(delta)
 	_apply_pose(_draw)
 
@@ -401,8 +470,11 @@ func _hammer_angle(h: int) -> float:
 
 func _apply_pose(drawn_amount: float) -> void:
 	var t := smoothstep(0.0, 1.0, tuck)
+	# The dead trigger's start: the hand jerks a few millimetres down and back and settles (its place
+	# only, never its line: the ball goes by the sway and kick).
+	var start := sin(_dead * PI) * DEAD_START
 	var pos := HOLSTER_POS.lerp(_pose_pos.lerp(TUCK_POS, t), drawn_amount) + Vector3(0.0, kick.back * 0.2, kick.back) \
-			+ _body_pos() * drawn_amount
+			+ _body_pos() * drawn_amount + start * drawn_amount
 	var rot := _pose_rot.lerp(TUCK_ROT, t) + Vector3(kick.pitch, -kick.yaw, -kick.roll) * (1.0 - t) \
 			+ _sway_rotation() * (1.0 - t) * (0.0 if state.gate_open else 1.0)
 	_set_view(pos, rot)

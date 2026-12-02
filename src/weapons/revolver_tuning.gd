@@ -11,6 +11,14 @@ extends Resource
 @export var eject_time := 0.4
 @export var insert_time := 0.5
 @export var draw_time := 0.4
+## A squeeze made this long (s) before the gun's ready (the hammer still coming back) is kept and
+## goes off the moment it is, as the Winchester's (#1443); further off, it's a dead trigger. A little
+## over `cock_time`, so cock and squeeze pressed together fire as the hammer comes to full cock.
+@export var trigger_buffer := 0.25
+## Up close to a wall the gun tucks to the chest at this rate and comes back out at this one (1/s,
+## an exponential ease; PlayerTuning's `tuck_margin` and `tuck_range` say how close).
+@export var tuck_in_rate := 18.0
+@export var tuck_out_rate := 9.0
 
 @export_group("Ammunition")
 @export var cylinder_size := 6
@@ -34,9 +42,7 @@ extends Resource
 ## The range its fixed sights are regulated for (25 yards): the ball rises a little above your
 ## line of sight, crosses it here, and falls away below it beyond (hold high at long range).
 @export var zero_distance := 22.9
-## Accuracy: random cone half-angle in degrees.
-@export var spread_hip_degrees := 1.6
-@export var spread_aim_degrees := 0.35
+## No random cone on your shot (#1347 decision 3, #1443): a miss is the sway, the kick or you.
 
 @export_group("Feel")
 ## The kick (GunKick): how far the muzzle climbs from the hip (degrees), reached `kick_rise`

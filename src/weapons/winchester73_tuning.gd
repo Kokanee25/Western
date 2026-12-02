@@ -49,11 +49,8 @@ extends Resource
 ## little high on your line of sight, a few centimetres at 30-60 m (a rope is vertical: it doesn't
 ## matter there; a man's head does).
 @export var zero_distance := 91.4
-## Accuracy: random cone half-angle in degrees on top of the sway. A rifle's own group (about 3
-## minutes of angle across with iron sights and black powder: 0.025 degrees each way) shouldered;
-## from the hip the hands hold it nowhere near your line of sight.
-@export var spread_aim_degrees := 0.025
-@export var spread_hip_degrees := 2.6
+## No random cone on your shot (#1443): shouldered or from the hip, the ball goes where the barrel
+## points (its sway, its kick); from the hip the long gun's own sway (`sway_hip`) is the miss.
 ## How much it wanders against a revolver at arm's length (WeaponViewmodel.sway_factor): shouldered,
 ## cheek on the comb, the long sight radius steadies it; from the hip it's a long heavy gun held
 ## out by your hands alone (more than the coach gun's 0.75).

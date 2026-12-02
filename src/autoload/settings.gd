@@ -125,6 +125,17 @@ var touch_look_sensitivity := 0.25
 var invert_y := false
 ## Cock the hammer automatically after each shot (an assist; the real thing is off).
 var auto_cock := false
+## Comfort (C3b, #1443; Sean 2026-11-28): each 0 (off) to 1 (as the game means it). They change what
+## the camera and the drawn gun do, never where the ball goes (WeaponViewmodel keeps the shot's line).
+## `master_volume`: everything you hear (the Master bus: the game's buses are by place, not by kind,
+## so guns and voices have no buses of their own to turn apart). `view_kick`: the view's jolt at a
+## shot. `view_bob`: the head's bob, lean and dips as you move. `gun_sway`: the held gun's wander
+## as drawn (the ball still goes where the barrel truly points).
+const COMFORT := [&"master_volume", &"view_kick", &"view_bob", &"gun_sway"]
+var master_volume := 1.0
+var view_kick := 1.0
+var view_bob := 1.0
+var gun_sway := 1.0
 ## Pixel shading: banded colour levels and ordered dither on the final frame (F6).
 var pixel_shading := false
 ## Texture pixels per metre (F7); the chunky presets also turn off distance smoothing.
@@ -326,6 +337,9 @@ func reset_to_defaults() -> void:
 	stick_look_speed = 150.0
 	touch_look_sensitivity = 0.25
 	invert_y = false
+	for k: StringName in COMFORT:
+		set(k, 1.0)
+	_apply_volume()
 	pixel_shading = false
 	texels_per_meter = 32.0
 	reduced_gore = false
@@ -345,9 +359,10 @@ func reset_to_defaults() -> void:
 	changed.emit()
 
 
-func load_from_disk() -> void:
+## `path`: tests read a file of their own, never the player's.
+func load_from_disk(path := PATH) -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(PATH) != OK:
+	if cfg.load(path) != OK:
 		# No file (a first run, CI, the tools): the look the command line asked for still takes
 		# its shaders and textures (--blocks, --quantise-once and --probe-mosaic only set switches).
 		_apply_quantise()
@@ -361,6 +376,9 @@ func load_from_disk() -> void:
 	stick_look_speed = cfg.get_value("controls", "stick_look_speed", stick_look_speed)
 	touch_look_sensitivity = cfg.get_value("controls", "touch_look_sensitivity", touch_look_sensitivity)
 	invert_y = cfg.get_value("controls", "invert_y", invert_y)
+	for k: StringName in COMFORT:
+		set(k, clampf(float(cfg.get_value("comfort", String(k), get(k))), 0.0, 1.0))
+	_apply_volume()
 	pixel_shading = cfg.get_value("video", "pixel_shading", pixel_shading)
 	texels_per_meter = cfg.get_value("video", "texels_per_meter", texels_per_meter)
 	# Each step moves only what was the default then (2: 1280x720 and 64 texels; 3: 32 texels,
@@ -410,7 +428,7 @@ func load_from_disk() -> void:
 	changed.emit()
 
 
-func save_to_disk() -> void:
+func save_to_disk(path := PATH) -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("video", "internal_resolution", internal_resolution)
 	cfg.set_value("video", "look_version", LOOK_VERSION)
@@ -428,10 +446,12 @@ func save_to_disk() -> void:
 	cfg.set_value("controls", "stick_look_speed", stick_look_speed)
 	cfg.set_value("controls", "touch_look_sensitivity", touch_look_sensitivity)
 	cfg.set_value("controls", "invert_y", invert_y)
+	for k: StringName in COMFORT:
+		cfg.set_value("comfort", String(k), get(k))
 	cfg.set_value("content", "reduced_gore", reduced_gore)
 	cfg.set_value("performance", "people_threads", _people_threads_file)
 	cfg.set_value("performance", "people_bands", _people_bands_file)
-	cfg.save(PATH)
+	cfg.save(path)
 
 
 func set_internal_resolution(resolution: Vector2i) -> void:
@@ -632,6 +652,22 @@ func _apply_quantise() -> void:
 	PixelArt.real = real_look
 	PeopleBodies.smooth_paint = quantise_once
 	DepthMosaic.tuning = QUANTISE_TUNING.duplicate() if quantise_once else {}
+
+
+## Set one of the comfort dials (`COMFORT`), 0..1; saved.
+func set_comfort(key: StringName, value: float) -> void:
+	assert(key in COMFORT, "not a comfort setting: %s" % key)
+	set(key, clampf(value, 0.0, 1.0))
+	if key == &"master_volume":
+		_apply_volume()
+	_changed()
+
+
+## The master volume on the Master bus (0: muted).
+func _apply_volume() -> void:
+	var master := AudioServer.get_bus_index(&"Master")
+	AudioServer.set_bus_mute(master, master_volume <= 0.001)
+	AudioServer.set_bus_volume_db(master, linear_to_db(maxf(master_volume, 0.001)))
 
 
 func set_reduced_gore(on: bool) -> void:

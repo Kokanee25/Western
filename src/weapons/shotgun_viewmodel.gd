@@ -244,10 +244,6 @@ func _fire(barrel: int) -> void:
 	var origin: Vector3 = line[0]
 	var dir: Vector3 = line[1]
 	var exclude: Array[RID] = line[2]
-	var wobble := (tuning.spread_aim_degrees if aiming else tuning.spread_hip_degrees) + _wobble()
-	if _player:
-		wobble += _player.get_horizontal_speed() * 0.5
-	dir = _cone(dir, deg_to_rad(wobble))
 	var ballistics := _ballistics()
 	var pellets := ballistics.fire_charge(origin, dir, tuning.pellets, deg_to_rad(tuning.pattern_degrees),
 			tuning.muzzle_velocity, tuning.pellet_mass, tuning.pellet_diameter, exclude, _rng, tuning.blast_joules, tuning.blast_reach)

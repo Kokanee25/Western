@@ -165,6 +165,24 @@ const MOVEMENT_GROUPS := ["Body", "Speed (m/s)", "Steps", "Head bob", "Lean (deg
 @export var winded_build := 6.0
 @export var winded_recovery := 10.0
 
+@export_group("Hurt (the gun)")
+## A hurt man's hold (PlayerWounds sets the gun's `extra_spread`, degrees): this much for the pain he
+## feels (0..1), for shock (0..1) and for an unsteady gun arm (0..1 off steady).
+@export var wound_pain_wobble := 1.5
+@export var wound_shock_wobble := 3.0
+@export var wound_arm_wobble := 4.0
+## How much of that (and of a flinch, `flinch_spread`) reaches the barrel's fine shake, a fraction of
+## each degree. Since the random cone came off your shot (#1347 decision 3, #1443) this is all a hurt
+## or flinching hold does to where the ball goes: the shake you see is the shake you get.
+@export var wobble_shake := 0.6
+
+@export_group("Near a wall (the tuck)")
+## Up close to a wall (or a person) the gun comes back to the chest instead of pushing through:
+## the clearance kept between the muzzle and the wall, and over how much extra closeness it goes from
+## fully out to fully tucked (m). How fast it tucks and comes back out is each gun's (`tuck_in_rate`).
+@export var tuck_margin := 0.06
+@export var tuck_range := 0.22
+
 @export_group("Under fire")
 ## A ball past your ear (or into the wall by your head): the jolt to your view and the jerk of the
 ## gun (degrees), the extra spread while you flinch, and how long a flinch lasts (s).
