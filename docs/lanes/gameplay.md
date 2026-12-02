@@ -106,6 +106,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   (`test_collapse_steady`'s `_churn`), find the hit that differs (#1357).
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
 - A red only CI shows: replay its shard's earlier files from a temporary test that runs first in its shard (#1284).
+- A test that places you by a body: measure the margin to E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked on main (5998).
 - A `-s` script can't build a structure (autoloads); probe through a test or the bridge. A `-s` tool must
   `load()` GameQuit, not name it.
 - Never measure two games at once; compare alternately. `--deterministic` keeps the workers' merges off:
