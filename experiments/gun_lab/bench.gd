@@ -560,9 +560,9 @@ func handling() -> Dictionary:
 	var rt: RevolverTuning = load("res://config/revolver.tres")
 	var st: ShotgunTuning = load("res://config/shotgun.tres")
 	out["tuning"] = {"revolver": {"draw": rt.draw_time, "cock": rt.cock_time, "gate": rt.gate_time, "turn": rt.turn_time,
-			"eject": rt.eject_time, "insert": rt.insert_time, "spread_hip": rt.spread_hip_degrees, "spread_aim": rt.spread_aim_degrees},
+			"eject": rt.eject_time, "insert": rt.insert_time },
 			"shotgun": {"draw": st.draw_time, "cock": st.cock_time, "open": st.open_time, "close": st.close_time,
-			"extract": st.extract_time, "load": st.load_time, "spread_hip": st.spread_hip_degrees, "spread_aim": st.spread_aim_degrees}}
+			"extract": st.extract_time, "load": st.load_time}}
 	_write(out_dir.path_join("handling.json"), out)
 	return out
 

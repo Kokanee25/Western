@@ -156,6 +156,12 @@ def diagnostics(fs):
     }
 
 
+def _press_ticks(fs):
+    """Your squeeze to the ball leaving, in physics ticks, over every shot (fights from before #1443 have none)."""
+    t = [x for f in fs for x in f["you"].get("press_to_shot_ticks", [])]
+    return f"{fmt(med(t), 0)} / {max(t)}" if t else "-"
+
+
 def headline(fs):
     """The numbers a fix is judged on."""
     s = summary(fs)
@@ -197,6 +203,7 @@ def headline(fs):
             if a[1].startswith("behind cover") and b[1].startswith("leave his cover") and b[0] - a[0] < 0.5))),
         ("unfair: knew where you were with no line (all)", str(sum(len(f.get("unfair", [])) for f in fs))),
         ("shaken, rallied (a fight)", f"{fmt(s['situations_per_fight'].get('shaken', 0), 2)}, {fmt(s['situations_per_fight'].get('rallied', 0), 2)}"),
+        ("your press to shot, ticks: median / max (#1443)", _press_ticks(fs)),
         ("how it ended (top 3)", ", ".join(f"{k} {round(100 * v / len(fs))}%" for k, v in top)),
     ]
 

@@ -97,7 +97,11 @@ var _tended_at := -99.0
 var _route: Array = []  # careful: the way to his next cover, by the building's ways
 var _dbg := 0.0
 
-var stats := {"shots": 0, "cover_moves": 0, "reloads": 0, "stuck": 0, "drew_at": -1.0, "first_aimed_at": -1.0, "arm_out_at": -1.0, "look_outs": 0}
+var stats := {"shots": 0, "cover_moves": 0, "reloads": 0, "stuck": 0, "drew_at": -1.0, "first_aimed_at": -1.0, "arm_out_at": -1.0, "look_outs": 0,
+		"press_to_shot_ticks": []}
+## The physics tick of his last squeeze not yet answered by a shot (-1: none). Press to shot is
+## counted in ticks (#1443: one tick when the gun's ready).
+var _pressed_tick := -1
 
 
 func setup(p: Player, men: Array, how: String, seed_value: int, kind: String, aim_degrees := 1.0) -> void:
@@ -267,6 +271,9 @@ func clear(from: Vector3, to: Vector3, space: PhysicsDirectSpaceState3D = null) 
 func _on_shot(origin: Vector3, _dir: Vector3, shooter: Node) -> void:
 	if shooter == player:
 		_opened = true
+		if _pressed_tick >= 0:
+			(stats.press_to_shot_ticks as Array).append(Engine.get_physics_frames() - _pressed_tick)
+			_pressed_tick = -1
 	if not shooter in gang:
 		return
 	var k := _k(shooter)
@@ -475,6 +482,7 @@ func _aim(delta: float) -> void:
 		return
 	if _on_target >= _settle and off < tol and _taps.is_empty():
 		_tap(&"fire")
+		_pressed_tick = Engine.get_physics_frames()
 		_since_shot = 0.0
 		_shots_here += 1
 		stats.shots += 1

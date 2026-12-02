@@ -271,6 +271,20 @@ func test_gun_pulls_back_from_a_wall() -> void:
 	check(gun.tuck < 0.05, "gun back up away from the wall (%.2f)" % gun.tuck)
 
 
+## The tuck's clearance is data (PlayerTuning.tuck_margin, #1443): a metre off a wall the gun is out;
+## asked to keep 0.8 m clear, it tucks there.
+func test_tuck_clearance_is_data() -> void:
+	var wall := await _face_wall_inside_store(1.0)
+	if not check(not wall.is_empty(), "found a wall to face"):
+		return
+	await physics_frames(40)
+	check(gun.tuck < 0.05, "a metre off, the gun's out (%.2f)" % gun.tuck)
+	player.tuning = player.tuning.duplicate()
+	player.tuning.tuck_margin = 0.8
+	await physics_frames(40)
+	check(gun.tuck > 0.5, "kept 0.8 m clear, it tucks (%.2f)" % gun.tuck)
+
+
 func test_shot_against_a_wall_hits_that_wall() -> void:
 	var wall := await _face_wall_inside_store(0.36)
 	if not check(not wall.is_empty(), "found a wall to face"):

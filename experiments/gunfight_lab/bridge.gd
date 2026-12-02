@@ -497,7 +497,7 @@ func _cmd_gf_result(_a: Array) -> Dictionary:
 		if is_instance_valid(b):  # (mid-fight too: #607, men who'd gone down read "standing")
 			var man := (b as OutlawBrain).body
 			var now := "dead" if not man.physiology.alive else "surrendered" if (b as OutlawBrain).mood == OutlawBrain.Mood.SURRENDERED \
-					else "down" if (man.limp or man.prone) and m.outcome == "standing" else String(m.outcome)
+					else "down" if (man.limp or man.prone) and m.outcome in ["standing", "fled"] else String(m.outcome)
 			if now != m.outcome:
 				men[id] = "%s, then %s" % [m.outcome, now] if _played.done else now
 	var ph: Physiology = _played.player.wounds.physiology

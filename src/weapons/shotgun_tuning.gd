@@ -37,9 +37,7 @@ extends Resource
 ## 25 m (only a few pellets find a man), a hand or two across a room, one ragged hole at arm's
 ## length.
 @export var pattern_degrees := 0.85
-## Aim wobble added to the whole charge: shouldered, and from the hip.
-@export var spread_aim_degrees := 0.3
-@export var spread_hip_degrees := 2.2
+## No random wobble added to the whole charge (#1443): the charge goes where the barrels point.
 ## Up close the charge hasn't opened yet: the pellets arrive as one mass with the wad and the
 ## muzzle blast behind them and tear one big hole. Joules into the first thing it touches at
 ## contact, fading to nothing by `blast_reach` metres; split between the pellets.

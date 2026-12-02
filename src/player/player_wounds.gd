@@ -718,7 +718,8 @@ func hit_words(traces: Array, bleed_ids: Array) -> String:
 	var gun_why := physiology.why_cant_hold("r")
 	var disarms := ""
 	for f: Array in found:
-		if String(f[2]).begins_with("Your ") and String(f[2]).ends_with("'s broken.") and gun_why.contains(String(f[2]).trim_prefix("Your ").trim_suffix("'s broken.")):
+		var bone := String(f[2]).trim_prefix("Your ").trim_suffix("'s broken.").trim_prefix("right ").trim_prefix("left ")
+		if String(f[2]).begins_with("Your ") and String(f[2]).ends_with("'s broken.") and gun_why.contains(bone):
 			disarms = f[2]
 	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	var places: PackedStringArray = []
@@ -782,7 +783,9 @@ func _wound_words(h: Dictionary, seg: StringName) -> Array:
 				for k: String in BONE_WORDS:
 					if id.begins_with(k):
 						var w: String = BONE_WORDS[k]
-						return [6, "Your ribs are broken." if w == "ribs" else "Your %s's broken." % w]
+						# Which side (#633: "your forearm's broken" left you guessing if it was the gun hand).
+						var side := "right " if id.ends_with("_r") else ("left " if id.ends_with("_l") else "")
+						return [6, ("Your %sribs are broken." % side) if w == "ribs" else "Your %s%s's broken." % [side, w]]
 				return [6, "Something broke."]
 		&"finger":
 			return [4, "finger:" + id.get_slice("_", 0)]  # (all of a ball's fingers said as one: hit_words)
@@ -933,7 +936,9 @@ func _physics_step(delta: float) -> void:
 		# The shotgun and the rifle take both hands; the revolver only the right.
 		gun.arm_disabled = not p.can_hold("r") or ((gun is ShotgunViewmodel or gun is Winchester73Viewmodel) and not p.can_hold("l"))
 		var steadiness := p.arm_steadiness("r") if gun is RevolverViewmodel else minf(p.arm_steadiness("r"), p.arm_steadiness("l"))
-		gun.extra_spread = p.felt_pain() * 1.5 + p.shock() * 3.0 + (1.0 - steadiness) * 4.0
+		var t: PlayerTuning = player.tuning if player.tuning else PlayerTuning.new()
+		gun.extra_spread = p.felt_pain() * t.wound_pain_wobble + p.shock() * t.wound_shock_wobble \
+				+ (1.0 - steadiness) * t.wound_arm_wobble
 		gun.arm_why = "" if not gun.arm_disabled else p.why_cant_hold("r") if p.why_cant_hold("r") != "" else p.why_cant_hold("l")
 	_tell_gun()
 	if not p.is_conscious():

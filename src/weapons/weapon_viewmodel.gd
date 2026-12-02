@@ -8,11 +8,8 @@ extends Node3D
 ## more from the hip, winded or rattled (PlayerComposure), less crouched or once the sights have
 ## been held still a moment, and the shot goes where the barrel points, not where you look.
 
-## Up close to a wall (or a person) the gun comes back to the chest instead of pushing through.
-## Clearance kept between the muzzle and the wall, and over how much extra closeness the gun goes
-## from fully out to fully tucked (metres).
-const TUCK_MARGIN := 0.06
-const TUCK_RANGE := 0.22
+## Up close to a wall (or a person) the gun comes back to the chest instead of pushing through: its
+## clearance and range are PlayerTuning's (`tuck_margin`, `tuck_range`).
 ## What the gun can't pass through: the world and living people (not debris, not the player).
 const TUCK_MASK := Layers.WORLD | Layers.PEOPLE
 
@@ -181,15 +178,17 @@ func _find_player() -> Player:
 	return n as Player
 
 
-func _add_sound(id: StringName, loud := false) -> void:
+## A sound of this gun's, played by `_play(as_id)` (`as_id` defaults to `id`: the synth sound's name).
+func _add_sound(id: StringName, loud := false, as_id: StringName = &"") -> void:
+	var key := as_id if as_id != &"" else id
 	var p := AudioStreamPlayer3D.new()
-	p.name = "Sound_" + id
+	p.name = "Sound_" + key
 	p.stream = SynthSounds.get_sound(id)
 	p.unit_size = 25.0 if loud else 2.0
 	p.max_db = 6.0 if loud else 0.0
 	p.volume_db = 0.0 if loud else -6.0
 	add_child(p)
-	_sounds[id] = p
+	_sounds[key] = p
 
 
 func _play(id: StringName) -> void:
@@ -280,8 +279,10 @@ func _probe_wall() -> float:
 	var reach := muzzle_cam.length()
 	if reach < 0.01:
 		return 0.0
+	var tt := _tuning()
+	var margin := tt.tuck_margin
 	var from := cam.global_position
-	var to := cam.global_transform * (muzzle_cam * ((reach + TUCK_MARGIN) / reach))
+	var to := cam.global_transform * (muzzle_cam * ((reach + margin) / reach))
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = _probe_shape
 	q.transform = Transform3D(Basis.IDENTITY, from)
@@ -290,8 +291,8 @@ func _probe_wall() -> float:
 	if _player:
 		q.exclude = [_player.get_rid()]
 	var fractions := World.space(self).cast_motion(q)
-	var free := fractions[0] * (reach + TUCK_MARGIN)
-	return clampf((reach + TUCK_MARGIN - free) / TUCK_RANGE, 0.0, 1.0)
+	var free := fractions[0] * (reach + margin)
+	return clampf((reach + margin - free) / maxf(tt.tuck_range, 0.001), 0.0, 1.0)
 
 
 func _can_act() -> bool:
@@ -337,8 +338,10 @@ func _shot_line(muzzle: Vector3) -> Array:
 		if not blocked.is_empty():
 			origin = blocked.position + (cam.global_position - blocked.position).normalized() * 0.01
 		# Where the barrel's pointing: your line of sight, turned by the sway and by what's left of
-		# the last shot's kick (fire again before it's settled and it goes high).
-		var off := sway + Vector2(kick.yaw, kick.pitch)
+		# the last shot's kick (fire again before it's settled and it goes high). The line of sight
+		# is the camera's as the game means it: what the comfort settings held back of the view's
+		# kick and the head's lean is put back here, so they never move the ball (#1443).
+		var off := sway + Vector2(kick.yaw, kick.pitch) + comfort_held_back()
 		aim_dir = cam.global_transform.basis * (Basis.from_euler(Vector3(deg_to_rad(off.y), deg_to_rad(-off.x), 0.0)) * Vector3.FORWARD)
 		var cartridge := _load()
 		if not cartridge.is_empty():
@@ -373,9 +376,21 @@ func _load() -> Dictionary:
 	return {}
 
 
+## The player's dials (PlayerTuning), or the defaults with no player.
+func _tuning() -> PlayerTuning:
+	if _player and _player.tuning:
+		return _player.tuning
+	if _default_tuning == null:
+		_default_tuning = PlayerTuning.new()
+	return _default_tuning
+
+
+var _default_tuning: PlayerTuning
+
+
 ## Wander the barrel this frame (call from the gun's _process).
 func _update_sway(delta: float) -> void:
-	var t: PlayerTuning = _player.tuning if _player and _player.tuning else PlayerTuning.new()
+	var t := _tuning()
 	var moving := _player.get_horizontal_speed() if _player else 0.0
 	if aiming and moving < 0.5:
 		steady += delta
@@ -389,10 +404,10 @@ func _update_sway(delta: float) -> void:
 	if _player and _player.is_crouching:
 		amp *= t.crouch_sway
 	amp = (amp + moving * t.move_sway) * scale * sway_factor
-	# Breathing deeper and faster when winded; a fine shake that a hurt arm (extra_spread) and being
-	# rattled make worse.
+	# Breathing deeper and faster when winded; a fine shake that a hurt arm and a flinch (`_wobble`)
+	# and being rattled make worse. It's all a hurt hold does to the ball: no random cone (#1443).
 	var breath := t.breath * (1.0 + winded * 1.5) * (t.crouch_sway if _player and _player.is_crouching else 1.0)
-	var shake := (t.tremor + extra_spread * 0.12) * scale * shake_factor
+	var shake := (t.tremor + _wobble() * t.wobble_shake) * scale * shake_factor
 	var s := sway_model.step(delta, amp, breath, t.breath_rate, 1.0 + winded * 1.5, shake)
 	# The body carries the gun too: it lags your turns and rides your steps (PlayerMotion).
 	var body := _player.motion.hand_turn if _player else Vector2.ZERO
@@ -423,12 +438,24 @@ func _unsettle() -> void:
 	steady = 0.0
 
 
-## The sway as a turn of the gun (degrees, for rotation_degrees: x pitch up, y yaw left).
+## The sway as a turn of the gun as drawn (degrees, for rotation_degrees: x pitch up, y yaw left),
+## by the comfort setting `Settings.gun_sway` (the ball keeps the whole of `sway`).
 func _sway_rotation() -> Vector3:
-	return Vector3(sway.y, -sway.x, 0.0)
+	return Vector3(sway.y, -sway.x, 0.0) * Settings.gun_sway
 
 
-## Random spread on top of the sway (degrees): wounds (extra_spread) and a fresh flinch.
+## What the comfort settings keep off the camera that the shot's line still takes (degrees: x to the
+## right, y up): the view's kick at less than `Settings.view_kick`, and the head's lean (its pitch)
+## at less than `Settings.view_bob` (Player._update_head).
+func comfort_held_back() -> Vector2:
+	var held := Vector2(view_kick.yaw, view_kick.pitch) * (1.0 - Settings.view_kick)
+	if _player and _player.motion:
+		held.y += _player.motion.head_turn.x * (1.0 - Settings.view_bob)
+	return held
+
+
+## How unsteady the hold is beyond the calm sway (degrees): wounds (extra_spread) and a fresh flinch.
+## It goes into the barrel's shake (`wobble_shake`), never as a random cone on the ball.
 func _wobble() -> float:
 	return extra_spread + (_player.composure.extra_spread() if _player and _player.composure else 0.0)
 
@@ -441,14 +468,6 @@ func _ballistics() -> Ballistics:
 		var host: Node = _player.get_parent() if _player else get_tree().current_scene
 		host.add_child(b)
 	return b
-
-
-func _cone(dir: Vector3, half_angle: float) -> Vector3:
-	if half_angle <= 0.0:
-		return dir
-	var axis := dir.cross(Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT).normalized()
-	var off := dir.rotated(axis, _rng.randf() * half_angle)
-	return off.rotated(dir, _rng.randf() * TAU).normalized()
 
 
 ## The shot's shove, from the gun's tuning (RevolverTuning / ShotgunTuning share the names):
@@ -479,9 +498,12 @@ func _animate_camera(delta: float, aim_fov: float) -> void:
 	view_kick.step(delta)
 	# And a blast's shake on top (PlayerWounds.view_shake, #596 step 2: the view, not your aim).
 	var shook: Vector3 = _player.wounds.view_shake if _player and _player.wounds else Vector3.ZERO
-	cam.rotation.x = deg_to_rad(view_kick.pitch + shook.x)
-	cam.rotation.y = deg_to_rad(-view_kick.yaw + shook.y)
-	cam.position = _cam_base + Vector3(0.0, 0.0, view_kick.back)
+	# The view's kick by the comfort setting (0: the camera holds still; the shot's line keeps it,
+	# `comfort_held_back`).
+	var k := Settings.view_kick
+	cam.rotation.x = deg_to_rad(view_kick.pitch * k + shook.x)
+	cam.rotation.y = deg_to_rad(-view_kick.yaw * k + shook.y)
+	cam.position = _cam_base + Vector3(0.0, 0.0, view_kick.back * k)
 	# What doesn't come back: handed to your own pitch over a moment, not in one jump.
 	if _climb_left > 0.0 and _player:
 		var give := _climb_left * (1.0 - exp(-delta / CLIMB_TIME))

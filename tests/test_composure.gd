@@ -26,10 +26,8 @@ func before_each() -> void:
 	player.rotation = Vector3.ZERO
 	gun = player.revolver()
 	gun.needs_captured_mouse = false
-	# Spread off: what's left is the sway.
+	# No random spread (#1443): what's left is the sway.
 	gun.tuning = gun.tuning.duplicate()
-	gun.tuning.spread_aim_degrees = 0.0
-	gun.tuning.spread_hip_degrees = 0.0
 	# No misfires: the state's RNG is seeded by the node path's hash, and the test world's node
 	# names count up with everything created before it, so a shot could misfire in the suite and
 	# fire alone (2026-10-05: it did).
@@ -191,7 +189,13 @@ func test_a_ball_past_your_ear_makes_you_flinch() -> void:
 	check(c.flinch > 0.4, "you flinch (%s)" % c.describe())
 	var jolt := absf(rad_to_deg(player.rotation.y - yaw)) + absf(player.get_pitch_degrees() - pitch)
 	check(jolt > 0.2, "the view jolts (%.2f°)" % jolt)
-	check(gun.sway.length() > 0.5, "the gun jerks off line (%.2f°)" % gun.sway.length())
+	# Over the flinch's first quarter second: its shake (#1443: the flinch's spread is the barrel's
+	# shake now, not a cone) can cross the jerk at any one frame.
+	var off := gun.sway.length()
+	for i in 15:
+		await process_frames(1)
+		off = maxf(off, gun.sway.length())
+	check(off > 0.5, "the gun jerks off line (%.2f°)" % off)
 	check(gun._wobble() > 0.8, "and a shot now would go wide (%.2f° spread)" % gun._wobble())
 	await physics_frames(90)
 	check(c.flinch < 0.05, "a second later it's passed (%s)" % c.describe())
