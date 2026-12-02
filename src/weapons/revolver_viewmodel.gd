@@ -43,8 +43,8 @@ const VIEW_FOV := 54.0
 ## The left hand's place on the grip, off the right's mirrored ([metres, degrees], the gun's space).
 const L_HOLD := [Vector3.ZERO, Vector3.ZERO]
 ## Its thumb, lying up the frame's left by the cylinder, and laid over the cylinder as it turns it.
-const L_THUMB := [Vector3(30.0, 40.0, 10.0), 20.0, 15.0]
-const L_THUMB_TURN := [Vector3(40.0, 30.0, 40.0), 35.0, 30.0]
+const L_THUMB := [Vector3(15.0, 60.0, 15.0), 20.0, 20.0]
+const L_THUMB_TURN := [Vector3(15.0, 30.0, 0.0), 5.0, 5.0]
 ## Where it comes up from, and goes back to (the camera's space, from its place on the gun).
 const L_FROM := Vector3(-0.1, -0.22, 0.12)
 ## The right hand at the gate: where its pinch (between the thumb's and index's tips) holds the round,
@@ -465,7 +465,8 @@ func _animate(delta: float) -> void:
 	_draw = move_toward(_draw, 1.0 if drawn else 0.0, delta / tuning.draw_time)
 	visible = _draw > 0.02
 	var pose := Pose.LOADING if state.gate_open else (Pose.AIM if aiming else Pose.HIP)
-	var k := 1.0 - exp(-delta * 12.0)
+	# Handing the gun over (either way) it travels with the hands, not ahead of them.
+	var k := 1.0 - exp(-delta * (6.0 if _load_k > 0.0 and _load_k < 1.0 else 12.0))
 	_pose_pos = _pose_pos.lerp(_poses[pose][0], k)
 	_pose_rot = _pose_rot.lerp(_poses[pose][1], k)
 	kick.step(delta)
