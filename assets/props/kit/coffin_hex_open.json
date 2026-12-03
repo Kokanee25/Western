@@ -21,7 +21,7 @@
         0.011,
         0.0
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "draw": {
         "shape": "cut",
         "plane": "xz",
@@ -66,7 +66,7 @@
         0.222,
         -0.235
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         11.833645306160674,
@@ -86,7 +86,7 @@
         0.222,
         -0.19
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         -7.989326766396895,
@@ -106,7 +106,7 @@
         0.222,
         0.0
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         -90.0,
@@ -126,7 +126,7 @@
         0.222,
         0.19
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         -172.01067323360311,
@@ -146,7 +146,7 @@
         0.222,
         0.235
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         168.16635469383934,
@@ -166,7 +166,7 @@
         0.222,
         0.0
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         90.0,
@@ -178,16 +178,16 @@
       "kind": "trim",
       "size": [
         1.85,
-        0.02,
+        0.16,
         0.48
       ],
       "at": [
         0.0,
-        0.034,
+        0.102,
         0.0
       ],
       "wood": "canvas",
-      "look": "prop:canvas",
+      "look": "prop:ivory",
       "draw": {
         "shape": "cut",
         "plane": "xz",
@@ -217,23 +217,135 @@
             0.1476
           ]
         ]
-      }
+      },
+      "dress": [
+        {
+          "look": "prop:ivory",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.5042,
+                  0.05,
+                  0.03
+                ],
+                "at": [
+                  -0.6697,
+                  0.29,
+                  -0.2209
+                ],
+                "rot": [
+                  0.0,
+                  11.8336,
+                  0.0
+                ]
+              },
+              {
+                "size": [
+                  1.3526,
+                  0.05,
+                  0.03
+                ],
+                "at": [
+                  0.2467,
+                  0.29,
+                  -0.1786
+                ],
+                "rot": [
+                  0.0,
+                  -7.9893,
+                  0.0
+                ]
+              },
+              {
+                "size": [
+                  0.1692,
+                  0.05,
+                  0.03
+                ],
+                "at": [
+                  0.9165,
+                  0.29,
+                  0.0
+                ],
+                "rot": [
+                  0.0,
+                  -90.0,
+                  0.0
+                ]
+              },
+              {
+                "size": [
+                  1.3526,
+                  0.05,
+                  0.03
+                ],
+                "at": [
+                  0.2467,
+                  0.29,
+                  0.1786
+                ],
+                "rot": [
+                  0.0,
+                  -172.0107,
+                  0.0
+                ]
+              },
+              {
+                "size": [
+                  0.5042,
+                  0.05,
+                  0.03
+                ],
+                "at": [
+                  -0.6697,
+                  0.29,
+                  0.2209
+                ],
+                "rot": [
+                  0.0,
+                  168.1664,
+                  0.0
+                ]
+              },
+              {
+                "size": [
+                  0.3384,
+                  0.05,
+                  0.03
+                ],
+                "at": [
+                  -0.9165,
+                  0.29,
+                  0.0
+                ],
+                "rot": [
+                  0.0,
+                  90.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "pillow",
       "kind": "trim",
       "size": [
         0.34,
-        0.06,
+        0.08,
         0.3
       ],
       "at": [
         -0.695,
-        0.074,
+        0.222,
         0.0
       ],
       "wood": "straw",
-      "look": "prop:canvas"
+      "look": "prop:ivory"
     }
   ],
   "factory": "tools/props/undertaker.py"

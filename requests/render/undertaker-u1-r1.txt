@@ -1,0 +1,4 @@
+# #1190: the undertaker's rooms (U1's props, judged blind) and #871: the doctor's hall (the hat, no coat), real GPU.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=parlour,showroom,workroom,coffins,embalming,ice,yard
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/doctor/render_valley.gd -- --out=$OUT/doctor --views=hall
+@post 1190

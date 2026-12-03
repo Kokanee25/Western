@@ -48,7 +48,18 @@ harness on the stall's back wall. **The hearse is not placed** (below).
 The first placement of the safety coffin stood across the walk from the bulkhead to the stair's foot: the test
 (`test_a_man_walks_down_into_the_cellar_and_up_the_bulkhead`) caught it; it lies along the west wall now.
 
-## What stands in, and what's open (written without seeing them: no render of the whole batch was judged)
+## Judged (#1190, 2026-12-03): two blind rounds on the GPU runner, then Sean
+
+`experiments/prop_lab/results/2026-12-03_undertaker_u1/`: `sheet.jpg` (target, r1, r2 by room), `r1/critic.md`, `r2/critic.md`
+(renders by `tools/gpu_render.py run`, requests `requests/render/undertaker-u1-r1.txt` and `-r2`, $0.03 and $0.04).
+r1's fixes: coffins in oak (the library's walnut is parked, it drew black), the open coffin's raised ivory bed, ruffle
+and pillow, the bier's drape to near the floor, the zinc liner lifted (its tilt sank half into the top), the wreath 62 cm
+on a cream ground, `glass:ice`, the coffin store's lamp past the rack (at 1.8 the rack hid it), a `bench` view.
+r2 still: showroom coffins read as dressers on metal legs (the trestles' dark legs; the lid's brass plate reads as felt),
+the coffin store black, the lining and drape lost in the parlour's dark, the embalming room's shelves read empty, the ice
+bin low crates, most small props NOT SEEN from the building lab's room cameras. What's next is Sean's (the issue).
+
+## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
   each under lavapipe): the parlour shows the open toe-pincher on the bier, its drape and the hair wreath, the wreath

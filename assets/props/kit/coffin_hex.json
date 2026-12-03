@@ -21,7 +21,7 @@
         0.011,
         0.0
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "draw": {
         "shape": "cut",
         "plane": "xz",
@@ -66,7 +66,7 @@
         0.222,
         -0.235
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         11.833645306160674,
@@ -168,7 +168,7 @@
         0.222,
         -0.19
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         -7.989326766396895,
@@ -188,7 +188,7 @@
         0.222,
         0.0
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         -90.0,
@@ -208,7 +208,7 @@
         0.222,
         0.19
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         -172.01067323360311,
@@ -228,7 +228,7 @@
         0.222,
         0.235
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         168.16635469383934,
@@ -248,7 +248,7 @@
         0.222,
         0.0
       ],
-      "look": "lib:furniture_walnut/old",
+      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         90.0,
@@ -268,7 +268,7 @@
         0.435,
         0.0
       ],
-      "look": "lib:furniture_walnut/old/top",
+      "look": "lib:furniture_oak/old/top",
       "draw": {
         "shape": "cut",
         "plane": "xz",

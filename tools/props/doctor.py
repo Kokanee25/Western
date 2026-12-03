@@ -918,7 +918,7 @@ def peg_xs():
     return [-(p["length"] - 0.16) * 0.5 + step * k for k in range(p["pegs"])]
 
 
-def coat_pegs():
+def coat_pegs(with_coat=True):
     p = PEGS
     t = p["thick"]
     ms = [member("rail", "post", [p["length"], p["height"], t], [0, 0, t * 0.5], look=PINE)]
@@ -929,9 +929,10 @@ def coat_pegs():
                          wood="oak", look=look, draw=mesh("coat_pegs", "Peg%d" % k)))
     cw, ch, cd = p["coat"]["size"]
     cx = xs[p["coat"]["peg"]]
-    coat = member("coat", "trim", [cw, ch, cd], [cx, 0.012 - ch * 0.5, t + 0.03 + cd * 0.5], wood="canvas", look=look, draw=mesh("coat_pegs", "Coat"))
-    coat["dress"] = [{"look": look, "draw": mesh("coat_pegs", "CoatButtons")}]
-    ms.append(coat)
+    coat = None if not with_coat else member("coat", "trim", [cw, ch, cd], [cx, 0.012 - ch * 0.5, t + 0.03 + cd * 0.5], wood="canvas", look=look, draw=mesh("coat_pegs", "Coat"))
+    if coat:
+        coat["dress"] = [{"look": look, "draw": mesh("coat_pegs", "CoatButtons")}]
+        ms.append(coat)
     h = p["hat"]
     hx = xs[h["peg"]]
     hat = member("hat", "trim", [h["brim"] * 2, h["brim"] * 2, 0.11], [hx, -0.045, t + 0.03 + 0.055], wood="canvas", look=look, draw=mesh("coat_pegs", "Hat"))
@@ -951,6 +952,16 @@ def coat_pegs():
 # 23 cm across with a rolled rim and a loop handle, its lid with a knob, a cobalt line under the rim.
 # Its axis at the origin, the handle toward -x.
 CHAMBER = {"radius": 0.115, "height": 0.135, "foot": 0.066, "lid_h": 0.04, "knob": 0.03}
+
+
+def hat_pegs():
+    # Sean's C on #871: the doctor's hall keeps the rail and his hat, no coat (the drawn coat read wrong).
+    d = coat_pegs(with_coat=False)
+    d["id"] = "hat_pegs"
+    d["_doc"] = ("The doctor's hall pegs without the coat (Sean's C on #871): `coat_pegs`'s painted pine rail on two nails and its five turned "
+                 "pegs, his black felt hat seated on the fourth, the rest bare. Same model and look as `coat_pegs` (tools/blender/props/doctor_d3.py). "
+                 "Hung (KitProp `hangs`): it falls when its board goes; a peg shot off drops the hat; the hat burns. Written by tools/props/doctor.py.")
+    return d
 
 
 def chamber_pot():
@@ -978,7 +989,7 @@ def doctors_bag():
     ms = [member("body", "post", bs, bc, wood="hay", look=look, draw=mesh("doctors_bag", "body")),
           member("handle", "trim", hs, hc, wood="leather", look=look, draw=mesh("doctors_bag", "handle"))]
     return {
-        "_doc": "His bag (#819; Sean's A on #823; ref experiments/prop_lab/refs/doctor/bag_doctors_leather_1890_1930_wellcome.jpg): an 1880s physician's Gladstone bag, 40 cm long, dark brown cross-grained cowhide scuffed pale at its corners, a hinged brass frame with a lock plate, a strap and buckle near each end, a rolled leather handle. Made by Rodin from three realistic pictures (the Character Studio's prop-pictures and prop3d, card cards/props/doctors_bag.yaml; tools/blender/props/doctors_bag_rodin.py: cut to 5,000 triangles, its own painted texture, look model:doctors_bag). Two members: the body (a leather shell with his instruments in it, not solid: wood `hay` gives the box the bag's ~3 kg; it burns; a ball goes through) and the handle on it. Stands on the hall's floor under his coat. Its instruments aren't props yet: nothing comes out of it. Written by tools/props/doctor.py.",
+        "_doc": "His bag (#819; Sean's A on #823; ref experiments/prop_lab/refs/doctor/bag_doctors_leather_1890_1930_wellcome.jpg): an 1880s physician's Gladstone bag, 40 cm long, dark brown cross-grained cowhide scuffed pale at its corners, a hinged brass frame with a lock plate, a strap and buckle near each end, a rolled leather handle. Made by Rodin from three realistic pictures (the Character Studio's prop-pictures and prop3d, card cards/props/doctors_bag.yaml; tools/blender/props/doctors_bag_rodin.py: cut to 5,000 triangles, its own painted texture, look model:doctors_bag). Two members: the body (a leather shell with his instruments in it, not solid: wood `hay` gives the box the bag's ~3 kg; it burns; a ball goes through) and the handle on it. Stands on the hall's floor under his pegs. Its instruments aren't props yet: nothing comes out of it. Written by tools/props/doctor.py.",
         "id": "doctors_bag", "kind": "members", "fixture": True, "in_game": False, "wood": "leather", "look": look,
         "drawn_bounds": True, "splits_below": 0.3, "blow_wood_share": 0.5,
         "members": ms,
@@ -1013,7 +1024,7 @@ def folded_blanket():
     return _blankets("folded_blanket", 1, "A folded grey blanket")
 
 
-BATCH_D3 = [book_row_a, book_row_b, book_row_c, book_stack, bookcase, coat_pegs, chamber_pot, folded_blankets, folded_blanket, doctors_bag]
+BATCH_D3 = [book_row_a, book_row_b, book_row_c, book_stack, bookcase, coat_pegs, hat_pegs, chamber_pot, folded_blankets, folded_blanket, doctors_bag]
 
 
 BATCH_D2 = [medicine_bottle, medicine_bottle_round, poison_bottle, drug_jar, mortar, scales, roll_top_desk, dispensary_shelves,
