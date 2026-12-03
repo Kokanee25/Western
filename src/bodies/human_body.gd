@@ -291,6 +291,11 @@ var woken := false
 ## with no player or the bands off): his senses look at another calm man every
 ## `PeopleTickTuning.calm_look_every`th look (Senses; #881).
 var tick_calm := false
+## The tier by sight (PeopleTick; sixty-people step 3): the physics tick he was last seen by the
+## player, whether he was in the camera's view last tick, and his last line from the camera (clear).
+var seen_tick := -1000000
+var sight_view := false
+var sight_clear := false
 var parts := {}  ## segment -> the physics body carrying it (AnimatableBody3D, RigidBody3D when limp)
 ## Standing, his parts (and hat) out of the tree's moves, placed in the physics when something may meet
 ## them (PartsSync, #1471): when, and where his chest was.

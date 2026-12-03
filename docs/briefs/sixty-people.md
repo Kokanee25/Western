@@ -69,6 +69,17 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    behind you, in another building) ticks in the far band even when near; seen or heard by you, or woken
    (`HumanBody.wake`: a noise, a deed), he ticks full. Expected: people_body and brains −25-35% at +56.
    **The player:** nothing seen; a man out of sight answers a noise the next tick (`wake`), not later.
+   **Result (#1482, 2026-12-03):** `PeopleTick._sight` (tuning `by_sight`, `heard_m` 6, `sight_every` 3,
+   `seen_hold_s` 0.5, `sight_radius_m` 1, `shadow_max_m` 20): a calm man not woken, not near trouble, past
+   `heard_m` and not seen for 0.5 s ticks far. Seen: his chest (1 m round), or his shadow from the sun or moon,
+   in the camera's view, and a clear line on WORLD (glass passes) from the camera to his head or chest (the
+   shadow's middle or tip), drawn on entering the view and every 3rd tick after, all in one `Sight.lines`.
+   Aimed at, he's full through a wall too. `perf_bench --sight-ab` (on against off, alternating 30-frame blocks
+   in one game, ms a frame here): **day +56** people 20.7 → 13.6 (people_body 7.7 → 4.9, brains 1.11 → 0.79,
+   senses 4.7 → 2.6; men ticked a tick 44 → 26; 24 dropped unseen), frame −8.2; **night +56** people 19.3 →
+   13.9 (body −31%, brains −28%), frame −7.2; **day +25** people 10.4 → 7.8. The sight itself 0.12-0.22.
+   Not covered: a lamp's shadow (only the sun's and moon's are followed); a man heard past 6 m ticks far (his
+   steps land up to 1/15 s late through a wall).
 4. **Bodies at rest stop ticking** (`human_body.gd:504`: a limp or dead man ticks for good): a dead or
    knocked-out man lying still stops till touched (a hit, a hand, the ground under him gone); a man standing at
    a chore that has his hands (`civilian_brain.gd:878`) may tick in his band while his hands' work is
