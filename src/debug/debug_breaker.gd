@@ -26,6 +26,7 @@ func wound_looked_at(energy := 1500.0) -> Dictionary:
 	var cam := player.camera
 	var from := cam.global_position
 	var q := PhysicsRayQueryParameters3D.create(from, from - cam.global_transform.basis.z * 30.0, Layers.BULLETS)
+	PartsSync.along(q.from, q.to)
 	q.exclude = [player.get_rid()]
 	var hit := World.space(cam).intersect_ray(q)
 	if hit.is_empty() or not (hit.collider as Object).has_meta(&"human_body"):

@@ -260,6 +260,14 @@ func opinions(t: RefCounted, men: Array) -> Dictionary:
 	for id: Variant in men:
 		out[id] = t.folk.regard.opinions(StringName(String(id)))
 		out[id]["_view"] = String(t.folk.regard.view(StringName(String(id))))
+		# The deeds he keeps (TownRegard._keep's counts): one kept at a bound (trust -1, fear 1, a town that
+		# holds Harlan a killer) moves no number, but regard took it (#1433 merge 5: half the draws "unanswered").
+		var kept := 0.0
+		var mine: Dictionary = t.folk.regard.deeds.get(StringName(String(id)), {})
+		for k: String in mine:
+			if k.begins_with("_n_"):
+				kept += float(mine[k])
+		out[id]["_kept"] = kept
 	return out
 
 
@@ -271,6 +279,8 @@ func regard_moved(t: RefCounted, v: String, before: Dictionary, after: Dictionar
 		var a: Dictionary = before[id]
 		var b: Dictionary = after.get(id, a)
 		var view_moved: bool = a.get("_view", "") != b.get("_view", "")
+		if float(b.get("_kept", 0.0)) > float(a.get("_kept", 0.0)):
+			moved = true  # kept, held at a bound
 		for k: String in ["trust", "fear", "liking", "respect"]:
 			var dv := float(b[k]) - float(a[k])
 			if absf(dv) < 0.0001:
@@ -301,12 +311,20 @@ static func _dial_of(v: String) -> String:
 			return "jailed_sarge"
 		"nod":
 			return "took_it"
+		"shake":
+			return "shook_off"
+		"let_go_sarge":
+			return "let_go_sarge"
+		"drunk_tank":
+			return "jailed_drunk"
 		"arrest":
 			return "arrest_man"
 		"take_to_jail":
 			return "jailed"
 		"let_go":
 			return "let_go_man"
+		"look_away", "ignored_crime":
+			return "looked_away"
 	return v
 
 

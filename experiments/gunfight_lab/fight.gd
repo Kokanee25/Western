@@ -68,6 +68,9 @@ var _members := {}  # member_id -> [StructureMember]
 var _fire_max := 0
 var _fire_check := 0.0
 var _hit_frames := {}  # "shooter@frame" -> true (a charge's pellets count once)
+## #1459: each ball's people ("shooter@frame" -> {by, t, people: {who: hits}}), and the walks' members broken.
+var _balls := {}
+var _walk_broken := 0
 var _you := {}
 var _sit := {}
 var _first := {}
@@ -969,6 +972,7 @@ func _on_shot(_origin: Vector3, _dir: Vector3, shooter: Node) -> void:
 		var pr := [snappedf(t, 0.01)]
 		for from: Vector3 in [b.senses.eye(), (hb.parts[&"chest"] as Node3D).global_position, (hb.parts[&"upper_arm_r"] as Node3D).global_position if hb.parts.has(&"upper_arm_r") else b.senses.eye()]:
 			var q := PhysicsRayQueryParameters3D.create(from, _origin, Layers.BULLETS)
+			PartsSync.along(q.from, q.to)
 			q.exclude = ex
 			var h := World.space(hb).intersect_ray(q)
 			pr.append("" if h.is_empty() else ("%s:%s" % [(h.collider as StructureMember).kind, (h.collider as StructureMember).member_id] if h.collider is StructureMember else String((h.collider as Node).name)))
@@ -979,6 +983,7 @@ func _on_shot(_origin: Vector3, _dir: Vector3, shooter: Node) -> void:
 		var gm := hb.held_gun as RevolverModel
 		if gm != null and gm.muzzle != null:
 			var q2 := PhysicsRayQueryParameters3D.create(b.senses.eye(), gm.muzzle.global_position, Layers.BULLETS)
+			PartsSync.along(q2.from, q2.to)
 			q2.exclude = ex
 			var h2 := World.space(hb).intersect_ray(q2)
 			drawn = "" if h2.is_empty() else ("%s:%s" % [(h2.collider as StructureMember).kind, (h2.collider as StructureMember).member_id] if h2.collider is StructureMember else String((h2.collider as Node).name))
@@ -1013,6 +1018,8 @@ func _on_bullet_hit(info: Dictionary) -> void:
 	if person != null:
 		var victim: Node = (person as PlayerWounds).player if person is PlayerWounds else person
 		var key := "%s@%d" % [_who(shooter), Engine.get_physics_frames()]
+		var ball: Dictionary = _balls.get_or_add(key, {"by": _who(shooter), "t": snappedf(t, 0.01), "people": {}})
+		ball.people[_who(victim)] = int(ball.people.get(_who(victim), 0)) + 1
 		var first_of_charge := not _hit_frames.has(key)
 		_hit_frames[key] = true
 		if victim == player:
@@ -1215,6 +1222,8 @@ func _on_callout(speaker: Node, kind: StringName, _about: Node, _at: Vector3) ->
 
 
 func _on_member_broken(id: StringName) -> void:
+	if started and not done and String(id).contains("walk_"):
+		_walk_broken += 1
 	if not started or done or not _members.has(id):
 		return
 	var at := Vector3.INF
@@ -1352,7 +1361,9 @@ func _finish(why: String) -> void:
 		"first_hit_by": _first.get("hit_by", "none"), "first_hit_at": _first.get("hit_at", -1.0),
 		"you": you, "gang": {"shots": gang_shots, "hits_on_you": gang_hits}, "men": men, "situations": sit,
 		"longest_quiet_s": snappedf(quiet, 0.01), "longest_quiet_from": snappedf(quiet_from, 0.01),
-		"perf": _perf(), "timeline": _timeline, "track": _track})
+		"perf": _perf(), "timeline": _timeline, "track": _track, "walk_members_broken": _walk_broken,
+		"balls_through": _balls.values().filter(func(b: Dictionary) -> bool: return (b.people as Dictionary).size() >= 2),
+		"most_people_one_ball": _balls.values().reduce(func(a: int, b: Dictionary) -> int: return maxi(a, (b.people as Dictionary).size()), 0)})
 	if joe_brain != null:
 		record["joe"] = _joe_record()
 	Prof.on = false

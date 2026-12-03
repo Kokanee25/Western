@@ -155,6 +155,11 @@ func _people_json() -> Dictionary:
 func _token(id: StringName) -> HumanBody:
 	var man: HumanBody = tokens.get(id)
 	if man != null and is_instance_valid(man) and man.is_inside_tree():
+		# Back among the folk's people (#1433 merge 5): the roster's `_gone` (a jail, the drunk tank) takes him
+		# out, and the game's roster puts a man back when he's in the world again; without it Sarge, once jailed,
+		# was never `man()` again and every later answer to him did nothing.
+		if folk.people.get(id) != man:
+			folk.people[id] = man
 		return man
 	var p := folk._person(id)
 	man = Tokens.Body.new()
@@ -309,6 +314,8 @@ func in_area(area: String, with_you := true) -> Array[StringName]:
 
 ## Everyone to his block (the game's block_now, legs by the game's _leg_step), the book kept.
 func place_all() -> void:
+	if folk.law != null:
+		folk.law.sober_step()  # the drunk tank's men out at their sober hour (TownLaw.step's, #1433)
 	for id: StringName in day_folk:
 		if dead.has(id) or folk.gone_for_good.has(id):
 			loc[id] = {"area": "gone", "do": "dead", "indoors": true, "away": true, "pos": Vector3(0, -500, 0)}

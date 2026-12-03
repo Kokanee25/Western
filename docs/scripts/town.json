@@ -1348,6 +1348,78 @@
      ],
      "added": "2026-11-26 (#1292)",
      "takes": []
+    },
+    {
+     "id": "news.fight",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 4): the writing waits for the cards (#1434) and the lab's rerun. His version: one townsman went for another (TownNews.fight); the man it was done to says me, the man who did it I",
+     "when": "fight",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} went for {whom}, {at}. Fists and all.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} and {whom} had it out, {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.looked_away.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 4): the writing waits for the cards (#1434) and the lab's rerun. Told to Harlan's face: he stood by a townsmen's fight and did nothing (TownLaw)",
+     "when": "law looked_away; who Harlan; told to him",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You stood there and let {whom} take a beating, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{whom} got knocked about {at}, and you just watched.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.looked_away",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 4): the writing waits for the cards (#1434) and the lab's rerun. His version: the deputy stood by a townsmen's fight and did nothing (TownLaw)",
+     "when": "law looked_away",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} watched {whom} get knocked about, {at}, and never lifted a finger.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} looked the other way while {whom} took a beating, {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.looked_away.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 4): the writing waits for the cards (#1434) and the lab's rerun. His version, who dropped in the telling: the law stood by a fight",
+     "when": "law looked_away; who empty",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{whom} got a beating {at}, and the law stood by.",
+       "status": "new"
+      }
+     ],
+     "takes": []
     }
    ]
   },
@@ -2378,6 +2450,116 @@
       },
       {
        "text": "Guess {whom} learned his lesson.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "tank.lead",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 3): the writing waits for the cards (#1434) and the lab's rerun. Harlan's walking him to the jail to sleep it off (G at a man drunk, the badge on)",
+     "when": "any",
+     "if": {
+      "on": "tank.lead"
+     },
+     "condition": "",
+     "delivery": "Sways, comes along.",
+     "words": [
+      {
+       "text": "All right, all right. I can walk.",
+       "status": "new"
+      },
+      {
+       "text": "I only had the one, deputy. Or the six.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "tank.let_go",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 3): the writing waits for the cards (#1434) and the lab's rerun. Harlan stopped walking him to the jail",
+     "when": "any",
+     "if": {
+      "on": "tank.let_go"
+     },
+     "condition": "",
+     "delivery": "Steadies on a post.",
+     "words": [
+      {
+       "text": "Knew you'd see sense.",
+       "status": "new"
+      },
+      {
+       "text": "Obliged. I'll go easy.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "tank.jail",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 3): the writing waits for the cards (#1434) and the lab's rerun. At the jail's door: in he goes to sleep it off",
+     "when": "any",
+     "if": {
+      "on": "tank.jail"
+     },
+     "condition": "",
+     "delivery": "Ducks in, mumbling.",
+     "words": [
+      {
+       "text": "Wake me for breakfast.",
+       "status": "new"
+      },
+      {
+       "text": "County's bunk. Smells like Sarge.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "react.jailed_drunk",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 3): the writing waits for the cards (#1434) and the lab's rerun. Saw Harlan walk a drunk man to the jail to sleep it off",
+     "when": "any",
+     "if": {
+      "on": "react.jailed_drunk"
+     },
+     "condition": "",
+     "delivery": "Shakes his head, half a grin.",
+     "words": [
+      {
+       "text": "{Whom}'ll have a head on him come morning.",
+       "status": "new"
+      },
+      {
+       "text": "Better the bunk than the ditch.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "react.looked_away",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 4): the writing waits for the cards (#1434) and the lab's rerun. Saw the deputy stand by while a townsman was beaten, and do nothing",
+     "when": "any",
+     "if": {
+      "on": "react.looked_away"
+     },
+     "condition": "",
+     "delivery": "Low, not to Harlan's face.",
+     "words": [
+      {
+       "text": "Badge on his chest and he just stands there.",
+       "status": "new"
+      },
+      {
+       "text": "Some law. {Whom} could've been killed.",
        "status": "new"
       }
      ],
@@ -9834,6 +10016,44 @@
       }
      ],
      "added": "2026-11-27 (#1312)",
+     "takes": []
+    },
+    {
+     "id": "news.bar.jailed_drunk.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 3): the writing waits for the cards (#1434) and the lab's rerun. Told to Harlan's face: Harlan walked a drunk man to the jail",
+     "when": "",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You walked {whom} to the jail to sleep it off, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "Put {whom} in the jail to dry out, {at}, I heard.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.bar.jailed_drunk",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 3): the writing waits for the cards (#1434) and the lab's rerun. His version: Harlan walked a drunk man to the jail",
+     "when": "",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} walked {whom} to the jail to sleep it off, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{who} put {whom} in the jail, {at}. Drunk as a lord, he was.",
+       "status": "new"
+      }
+     ],
      "takes": []
     }
    ]

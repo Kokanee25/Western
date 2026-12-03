@@ -253,6 +253,43 @@ FINISHES = {
     # with the cloth's weave greyed over it.
     "cured_ham": {"kind": "coat", "color": (0.20, 0.075, 0.045), "under": (0.50, 0.34, 0.24), "rust": 0.0,
                   "rough": 0.62, "metal": 0.0, "wear": 0.4, "mottle": 0.45},
+    # --- The undertaker's, batch U2 (#1474) ---
+    # His coffin stock: pine stained and varnished to pass for walnut (the plain coffin of an 1880s Western
+    # undertaker: Habenstein and Lamers 1955; a stained softwood box, not the city's solid walnut). A warm mid
+    # brown, not the near-black #1190 r1 drew: the grain shows through, worn paler on the mouldings' edges.
+    "coffin_wood": {"kind": "coat", "color": (0.30, 0.15, 0.07), "under": (0.50, 0.32, 0.17), "rust": 0.0,
+                    "rough": 0.38, "metal": 0.0, "wear": 0.45, "grain": 0.45},
+    # Planed pine left bare (trestles, the rack, the bins: shop furniture): pale yellow-tan, its grain and
+    # knots plain, greyed with handling (#1190 r2: dark legs read as metal; these read as wood).
+    "pine_raw": {"kind": "coat", "color": (0.56, 0.42, 0.26), "under": (0.66, 0.54, 0.38), "rust": 0.0,
+                 "rough": 0.82, "metal": 0.0, "wear": 0.4, "grain": 0.5},
+    # The child's coffin's white lead paint over pine: a soft white, a little yellowed, chipped on the edges.
+    "white_paint": {"kind": "coat", "color": (0.80, 0.79, 0.74), "under": (0.50, 0.38, 0.24), "rust": 0.0,
+                    "rough": 0.5, "metal": 0.0, "wear": 0.4, "mottle": 0.25},
+    # The casket's black broadcloth covering (the cloth-covered casket of the 1880s catalogues): a dull black
+    # with a faint sheen and the nap's grey, so its shape still reads in a lamp's light.
+    "casket_cloth": {"kind": "coat", "color": (0.055, 0.052, 0.056), "under": (0.16, 0.15, 0.15), "rust": 0.0,
+                     "rough": 0.7, "metal": 0.0, "wear": 0.3, "mottle": 0.35},
+    # Silver plate on britannia metal (coffin handles and plates, "silver-plated coffin trimmings" of the
+    # trade catalogues): a cool white grey, tarnished dark in the hollows.
+    "silver": {"kind": "plate", "color": (0.70, 0.70, 0.68), "under": (0.56, 0.55, 0.52), "rust": 0.0,
+               "rough": 0.26, "metal": 0.8, "wear": 0.4, "tarnish": 0.6},
+    # The lining: white cotton sateen pleated (the "shirred" lining), a soft sheen, cream in the folds.
+    "satin": {"kind": "coat", "color": (0.86, 0.85, 0.80), "under": (0.74, 0.71, 0.62), "rust": 0.0,
+              "rough": 0.45, "metal": 0.0, "wear": 0.0, "mottle": 0.2},
+    # The bier's cloth: black wool crepe (mourning crepe, its crimped dull surface), a little grey in the nap.
+    "crepe": {"kind": "coat", "color": (0.050, 0.047, 0.050), "under": (0.14, 0.13, 0.13), "rust": 0.0,
+              "rough": 0.95, "metal": 0.0, "wear": 0.25, "mottle": 0.5, "craze": 0.4},
+    # Pond ice cut in winter: blue-white and glassy, milky where it froze fast, cracked through (bright lines).
+    # (#1474's first render: at 0.64-0.84 it drew sugar-white under a lamp; a deeper blue, bright only on its edges)
+    "ice": {"kind": "coat", "color": (0.36, 0.52, 0.64), "under": (0.80, 0.88, 0.93), "rust": 0.0,
+            "rough": 0.06, "metal": 0.0, "wear": 1.0, "mottle": 0.6, "craze": 0.45},
+    # The embalming table's tray: sheet zinc scrubbed pale and dull (the plain `zinc` mirrors the dark cellar and read black).
+    "zinc_scrubbed": {"kind": "plate", "color": (0.62, 0.64, 0.65), "under": (0.74, 0.75, 0.75), "rust": 0.0,
+                      "rough": 0.55, "metal": 0.3, "wear": 0.35, "mottle": 0.7},
+    # Sawdust packing (pine and fir from the mill, gone red-brown wet with meltwater).
+    "sawdust": {"kind": "coat", "color": (0.46, 0.24, 0.12), "under": (0.60, 0.40, 0.22), "rust": 0.0,
+                "rough": 0.97, "metal": 0.0, "wear": 0.6, "mottle": 0.8},
     # A lamp's chimney and a bottle are drawn by the game's glass, not baked: this is only their
     # place on the atlas (a dark neutral, if anything shows it).
     "glass": {"kind": "coat", "color": (0.20, 0.21, 0.20), "under": (0.20, 0.21, 0.20), "rust": 0.0,
@@ -350,6 +387,14 @@ def _node_tree(mat, look, img, mode):
     if kind in ("coat", "plate"):
         dark = tuple(c * 0.86 for c in look["color"])
         base = g.mix(tone, dark, look["color"])
+        if look.get("grain"):
+            # Wood's grain (#1474): noise stretched along the part's own X (its length: a board's, a coffin's wall),
+            # fine dark streaks and broader lighter flitches.
+            mp = g.N.new("ShaderNodeMapping")
+            mp.inputs["Scale"].default_value = (0.6, 26.0, 26.0)
+            g.L.new(obj, mp.inputs["Vector"])
+            streak = g.maprange(g.noise(mp.outputs["Vector"], 6.0, 4.0, 0.5, 2.5), 0.42, 0.62, 0.0, look["grain"])
+            base = g.mix(streak, base, tuple(c * 0.62 for c in look["color"]))
         if look.get("mottle"):
             m = g.maprange(g.noise(obj, 40.0, 5.0), 0.45, 0.7, 0.0, look["mottle"])
             base = g.mix(m, base, tuple(c * 0.78 for c in look["color"]))

@@ -48,7 +48,36 @@ harness on the stall's back wall. **The hearse is not placed** (below).
 The first placement of the safety coffin stood across the walk from the bulkhead to the stair's foot: the test
 (`test_a_man_walks_down_into_the_cellar_and_up_the_bulkhead`) caught it; it lies along the west wall now.
 
-## What stands in, and what's open (written without seeing them: no render of the whole batch was judged)
+## Judged (#1190, 2026-12-03): two blind rounds on the GPU runner, then Sean
+
+`experiments/prop_lab/results/2026-12-03_undertaker_u1/`: `sheet.jpg` (target, r1, r2 by room), `r1/critic.md`, `r2/critic.md`
+(renders by `tools/gpu_render.py run`, requests `requests/render/undertaker-u1-r1.txt` and `-r2`, $0.03 and $0.04).
+r1's fixes: coffins in oak (the library's walnut is parked, it drew black), the open coffin's raised ivory bed, ruffle
+and pillow, the bier's drape to near the floor, the zinc liner lifted (its tilt sank half into the top), the wreath 62 cm
+on a cream ground, `glass:ice`, the coffin store's lamp past the rack (at 1.8 the rack hid it), a `bench` view.
+r2 still: showroom coffins read as dressers on metal legs (the trestles' dark legs; the lid's brass plate reads as felt),
+the coffin store black, the lining and drape lost in the parlour's dark, the embalming room's shelves read empty, the ice
+bin low crates, most small props NOT SEEN from the building lab's room cameras. What's next is Sean's (the issue).
+
+## Baked, U2 (#1474, Sean's A on #1468)
+
+`tools/blender/props/undertaker.py` (bpy 5.0.1; ~1 min a model; `--only=coffins,trestles,bier,embalming,ice,cooler,rack,lantern`)
+bakes the six props that carry the rooms the gun way; each member draws its part (`pbr:<model>`), the members are U1's
+(physics, fire, breakage unchanged) but the ice bin's (walls 0.6, sawdust 30 cm deep, blocks 42 cm tall standing proud).
+- Coffins: the toe-pinchers and the child's in stained pine and white paint, the casket in black cloth (the 1880s
+  cloth-covered casket), each wall with a plinth and a moulding, a chamfered crown on the lid, silver-plated bar handles
+  and plate; the open one lined: a tufted bed (drawn 10 cm over its member so the lamp reaches it), shirred sides, a
+  ruffle over the rim and a frilled pillow. `safety_coffin` draws `coffin_rect`'s parts.
+- `trestles` (and `trestles_short`, the bier's): planed pine A-frames, a brace across each A. The bier's pall: black
+  crepe falling to the floor in folds all round.
+- `embalming_table`: a scrubbed zinc tray, rim 4.5 cm rolled, a degree to the iron drain at the foot; dark streaks.
+- `ice_bin`: planked walls, red-brown sawdust heaped round blue ice; `corpse_cooler`: a panelled case on turned legs,
+  zinc lining rolled over the rim; `coffin_rack`: planed pine, chamfered.
+- `iron_lantern`: a sheet-iron barn lantern, a hanging GlassProp (swings, falls with its girder, the globe breaks, the
+  oil spills), lit [0, 24] by the dressing's `light` and `lit` (PropDressing took only 17 to 4 before).
+Views facing the props in `render_valley.gd`: `showroom_coffins`, `rack`, `embalming_shelves`, `ice_bin`.
+
+## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
   each under lavapipe): the parlour shows the open toe-pincher on the bier, its drape and the hair wreath, the wreath

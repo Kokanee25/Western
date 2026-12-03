@@ -37,17 +37,17 @@ const VERBS := {
 	"arrest": {"via": "arrest", "target": true},
 	"helped": {"via": "missing", "why": "no general help verb (only No Law's carry of Earl, an act)"},
 	"cheated_at_cards": {"via": "missing", "why": "Harlan can't cheat at the cards (he can only call a cheat)"},
-	"ignored_crime": {"via": "missing", "why": "no crime the town expects the deputy to answer, nothing reads his not acting"},
-	"look_away": {"via": "missing", "why": "no 'look the other way' verb"},
+	"ignored_crime": {"via": "law", "verb": "ignored_crime"},
+	"look_away": {"via": "law", "verb": "looked_away"},
 	"detain": {"via": "missing", "why": "no detain short of the arrest of a man who's given up"},
-	"drunk_tank": {"via": "missing", "why": "no drunk tank: only Sarge walked to the jail door to sleep it off"},
+	"drunk_tank": {"via": "law", "verb": "jailed_drunk", "where": "hall:saloon"},
 	"take_to_jail": {"via": "law", "verb": "jailed", "target": true},
 	"let_go": {"via": "law", "verb": "let_go", "where": "lot:jail"},
 }
 
 ## Incidents the town can have, and whether the game's news takes them in.
 const INCIDENTS := ["shot", "killed", "died", "fight", "theft", "arrest", "fire", "train"]
-const NEWS_HAS := {"shot": true, "killed": true, "died": true, "fight": false, "theft": false, "arrest": false, "fire": false, "train": false}
+const NEWS_HAS := {"shot": true, "killed": true, "died": true, "fight": true, "theft": false, "arrest": false, "fire": false, "train": false}
 
 var plan: Array = []
 var played := {}
@@ -356,15 +356,15 @@ func verb(t: RefCounted, v: String) -> void:
 					rec.no_target = int(rec.no_target) + 1
 					return
 				d.led = true
-				d.answer(&"lead")
+				d.answer(&"lead", t.harlan)
 				d._in_jail(t._token(TownDrunk.ID), t.harlan)
 				t._token(TownDrunk.ID)
 			elif vb == "let_go":
 				d.led = true
-				d.answer(&"lead")
-				d._let_go()
+				d.answer(&"lead", t.harlan)
+				d._let_go(t.harlan)
 			else:
-				d.answer(StringName(vb))
+				d.answer(StringName(vb), t.harlan)
 			_drain(t, said_before)
 		"arrest":
 			Events.person_arrested.emit(t._token(whom), t.harlan)
@@ -373,6 +373,41 @@ func verb(t: RefCounted, v: String) -> void:
 			# (a townsman's before a shooter's: one dial a verb, `let_go_man`), else none to let go.
 			if String(spec.verb) == "jailed":
 				t.folk.law.jailed(t._token(whom), t.harlan)
+			elif String(spec.verb) == "jailed_drunk":
+				# The drunk tank (#1433 merge 3): a man past the line here walked in at the jail's door.
+				var drunk: HumanBody = null
+				for id: StringName in men:
+					if t.folk.law.drunk(t._token(id)):
+						drunk = t._token(id)
+						break
+				if drunk == null:
+					rec.no_target = int(rec.no_target) + 1
+					return
+				t.folk.law.tank(drunk, t.harlan)
+			elif String(spec.verb) in ["looked_away", "ignored_crime"]:
+				# Look the other way (#1433 merge 4): two townsmen here fight (TownNews.fight) with the deputy by;
+				# he watches it out (`look_away`) or walks off from it (`ignored_crime`), and his window runs out.
+				var fighters: Array[StringName] = men.duplicate()
+				fighters.erase(TownDrunk.ID)
+				if fighters.size() < 2 or not StoryState.has_fact("nolaw.deputy"):
+					rec.no_target = int(rec.no_target) + 1
+					return
+				var a: StringName = fighters[t.rng.randi() % fighters.size()]
+				fighters.erase(a)
+				var b: StringName = fighters[t.rng.randi() % fighters.size()]
+				var law: TownLaw = t.folk.law
+				Events.deed.emit(t._token(a), &"shove", t._token(b), t._token(b).position)
+				if not law.crime(t.folk.news.fight_of(a, b), t.harlan):
+					rec.no_target = int(rec.no_target) + 1
+					return
+				# He stands off from them (not between: that answers it), or walks off past `look_m`.
+				var mid: Vector3 = (t._token(a).position + t._token(b).position) * 0.5
+				var away: Vector3 = t.harlan.position - mid
+				away.y = 0.0
+				var off := float(law.d.get("look_m", 15.0)) + 1.0 if String(spec.verb) == "ignored_crime" else 3.0 * float(law.d.get("between_m", 2.0)) + 1.0
+				t.harlan.position = mid + (away.normalized() if away.length() > 0.1 else Vector3.FORWARD) * off
+				law.look_step(float(law.d.get("look_s", 20.0)) + 0.1)
+				t.harlan.position = at
 			else:
 				var keys: Array = t.folk.law.kept.keys()
 				if keys.is_empty():

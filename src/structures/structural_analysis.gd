@@ -22,6 +22,9 @@ const COMPRESSION_KINDS := [&"post", &"stud", &"cripple"]
 const BRACED_KINDS := [&"stud", &"cripple"]
 ## Supports closer than this along a member count as one.
 const SAME_SUPPORT := 0.03
+## Bearing points closer than this (m) are one bearing (a post's top, a beam's width: the widest
+## timber a member rests across here is 0.16 m): one support for tipping (#1459).
+const ONE_BEARING := 0.2
 
 var tuning: TimberTuning
 ## id -> newtons coming down through the member (its own weight and everything it carries)
@@ -556,7 +559,8 @@ func _bend(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Dicti
 	if not m.bending:
 		return
 	var capacity: float = m.b_capacity
-	var one_support := ts.size() == 1
+	# (Both edges of one post's top are one bearing: it holds a member as one support does.)
+	var one_support := ts.size() == 1 or ts[ts.size() - 1] - ts[0] <= ONE_BEARING
 	if one_support:
 		capacity = minf(capacity, tuning.joint_moment)
 	utilisation[m.member_id] = float(result.moment) / maxf(capacity, 0.01)
@@ -624,7 +628,15 @@ static func beam(length: float, w: float, points: Array, supports: Array[float])
 	var uplift := 0.0
 	for side in 2:
 		var pivot: float = s0 if side == 0 else s1
-		var back: float = supports[1] if side == 0 else supports[n - 2]
+		# The next support that holds it down: past the bearing it tips on (a 12 cm post's two edges
+		# are one bearing; levered over its own width a joist's overhang "lifted" it 30 times over,
+		# and every valley walk on posts came down at its first analysis, #1459).
+		var back := pivot
+		for k in range(1, n):
+			var tk: float = supports[k] if side == 0 else supports[n - 1 - k]
+			if absf(tk - pivot) > ONE_BEARING:
+				back = tk
+				break
 		var l := absf(back - pivot)
 		if l < 1e-6:
 			continue

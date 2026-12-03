@@ -1,5 +1,5 @@
 {
-  "_doc": "A coffin rack (#1181): four 8 cm posts, two tiers of side rails with two bearers across each, its tiers' tops at 0.34 and 1.04 m for coffins lying along it; raw pine. Under the cellar's 2.26 m. 12 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "A coffin rack (#1181, baked #1474): four 8 cm posts, two tiers of side rails with two bearers across each, its tiers' tops at 0.34 and 1.04 m for coffins lying along it; planed pine, chamfered. Under the cellar's 2.26 m. 12 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "coffin_rack",
   "kind": "members",
   "fixture": true,
@@ -21,7 +21,12 @@
         0.775,
         -0.35
       ],
-      "look": "wood:framing"
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Post00"
+      }
     },
     {
       "id": "post01",
@@ -36,7 +41,12 @@
         0.775,
         0.35
       ],
-      "look": "wood:framing"
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Post01"
+      }
     },
     {
       "id": "post10",
@@ -51,7 +61,12 @@
         0.775,
         -0.35
       ],
-      "look": "wood:framing"
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Post10"
+      }
     },
     {
       "id": "post11",
@@ -66,7 +81,12 @@
         0.775,
         0.35
       ],
-      "look": "wood:framing"
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Post11"
+      }
     },
     {
       "id": "rail0b",
@@ -81,7 +101,12 @@
         0.26,
         -0.35
       ],
-      "look": "wood:framing"
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Rail0b"
+      }
     },
     {
       "id": "rail0f",
@@ -96,7 +121,12 @@
         0.26,
         0.35
       ],
-      "look": "wood:framing"
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Rail0f"
+      }
     },
     {
       "id": "bearer00",
@@ -111,7 +141,12 @@
         0.32,
         0.0
       ],
-      "look": "wood:framing"
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Bearer00"
+      }
     },
     {
       "id": "bearer01",
@@ -126,7 +161,12 @@
         0.32,
         0.0
       ],
-      "look": "wood:framing"
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Bearer01"
+      }
     },
     {
       "id": "rail1b",
@@ -141,7 +181,12 @@
         0.96,
         -0.35
       ],
-      "look": "wood:framing"
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Rail1b"
+      }
     },
     {
       "id": "rail1f",
@@ -156,7 +201,12 @@
         0.96,
         0.35
       ],
-      "look": "wood:framing"
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Rail1f"
+      }
     },
     {
       "id": "bearer10",
@@ -171,7 +221,12 @@
         1.02,
         0.0
       ],
-      "look": "wood:framing"
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Bearer10"
+      }
     },
     {
       "id": "bearer11",
@@ -186,7 +241,12 @@
         1.02,
         0.0
       ],
-      "look": "wood:framing"
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Bearer11"
+      }
     }
   ],
   "factory": "tools/props/undertaker.py"

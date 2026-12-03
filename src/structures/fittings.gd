@@ -298,6 +298,8 @@ func drop(item: Dictionary) -> void:
 	rb.max_contacts_reported = 2
 	rb.continuous_cd = true
 	rb.add_to_group(&"fallen")
+	if big:
+		PartsSync.toucher(rb)  # (#1471)
 	get_parent().add_child(rb)
 	rb.global_transform = Transform3D(Basis(), box.get_center())
 	if node is StaticBody3D:

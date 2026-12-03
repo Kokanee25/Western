@@ -94,8 +94,10 @@ static func place(parent: Node3D, entries: Array, floor_y: float, structure_id :
 			var lamp := OilLamp.new()
 			lamp.name = "Light"
 			lamp.show_mesh = false
-			lamp.lit_from_hour = 17
-			lamp.lit_until_hour = 4
+			# `lit` [from, until] hours (#1474: the undertaker's cellar lantern burns day and night); the evening's by default.
+			var lit: Array = e.get("lit", [17, 4])
+			lamp.lit_from_hour = int(lit[0])
+			lamp.lit_until_hour = int(lit[1])
 			# (a reflector lamp throws more of its light one way: a little over the sconces' 1.1)
 			lamp.energy = float(e.get("energy", 1.6))
 			lamp.light_range = float(e.get("reach", 7.0))

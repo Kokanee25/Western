@@ -271,6 +271,7 @@ func _find(from: Vector3, dir: Vector3, reach: float) -> Dictionary:
 	q.motion = dir * length
 	q.collision_mask = Layers.WORLD | Layers.BODY_PARTS
 	q.exclude = [player.get_rid()]
+	PartsSync.along(from, from + dir * length, PartsSync.REACH + 0.12)
 	var frac := space.cast_motion(q)
 	if OS.has_environment("SHOVE_DEBUG"):
 		print("shove cast from %s dir %s len %.2f -> %s" % [from, dir, length, frac])

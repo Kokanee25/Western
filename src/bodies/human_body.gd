@@ -292,6 +292,11 @@ var woken := false
 ## `PeopleTickTuning.calm_look_every`th look (Senses; #881).
 var tick_calm := false
 var parts := {}  ## segment -> the physics body carrying it (AnimatableBody3D, RigidBody3D when limp)
+## Standing, his parts (and hat) out of the tree's moves, placed in the physics when something may meet
+## them (PartsSync, #1471): when, and where his chest was.
+var parts_parked := false
+var parts_placed_tick := -1
+var parts_placed_at := Transform3D()
 var pivots := {}  ## segment -> joint pivot (while standing)
 var visuals := {}  ## segment -> Node3D holding its meshes and decals
 var fingers := {}  ## finger id -> knuckle pivot
@@ -481,6 +486,7 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	PeopleTick.leave(self)
+	PartsSync.forget(self)
 
 
 ## One of his nodes with a tick of its own (`tick(delta)`), ticked after him by PeopleTick.
@@ -709,6 +715,7 @@ func _new_part(sid: StringName, pivot: Node3D, rest: Vector3, mass: float) -> An
 	part.set_meta(&"mass", mass)
 	pivot.add_child(part)
 	part.position = anatomy.segment_center(sid) - rest
+	PartsSync.adopt(self, part)
 	return part
 
 
@@ -742,6 +749,7 @@ func _build_hat_box() -> void:
 	hat_body.collision_mask = 0
 	hat_body.set_meta(&"hat_of", self)
 	(parts[&"head"] as Node3D).add_child(hat_body)
+	PartsSync.adopt(self, hat_body)
 	hat_body.position = box.get_center()
 	var brim := CollisionShape3D.new()
 	brim.name = "Brim"
@@ -1658,6 +1666,7 @@ func _physics_step(delta: float) -> void:
 	_moved_this_tick = false
 	if not limp:
 		_track_carry(delta)
+	PartsSync.step(self)
 	_draw_left = maxf(_draw_left - delta, 0.0)
 	if held_gun != null and not gun_holstered and not physiology.can_hold("r"):
 		drop_gun()
@@ -3963,7 +3972,19 @@ func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bu
 			g.holes.append({"segment": seg, "at": o - center})
 			holed.append(g.id)
 	energy = maxf(energy, 0.0)
-	var tr := anatomy.trace(seg, o, d, energy, bullet_radius, _rng)
+	# His skin where the line goes in and comes out, unless that's inside another of his parts (his
+	# segments overlap at the joints: a ball from his belly into his chest crosses no skin). #1459.
+	var skin_in := 0.0
+	var skin_out := 0.0
+	var span := anatomy.skin_span(seg, o, d)
+	if span.x < INF and projectile == &"":  # (a ball: a blast's splinter or gravel keeps its own tuning)
+		var toll := Anatomy.skin_joules(bullet_radius)
+		skin_in = 0.0 if _in_other_part(seg, xf * (o + d * maxf(span.x, 0.0) - center)) else toll
+		skin_out = 0.0 if _in_other_part(seg, xf * (o + d * span.y - center)) else toll
+	var tr := anatomy.trace(seg, o, d, energy, bullet_radius, _rng, 0, [], skin_in, skin_out)
+	if tr.get("spent", false):
+		# Too slow to break his skin: it bruises him and drops (a ball spent in the man before him).
+		return {"segment": &"", "exit": null, "energy_out": 0.0, "spent": true}
 	var bleeds := physiology.apply_trace(tr)
 	var wound := {"segment": seg, "entry": tr.entry - center,
 			"exit": (tr.exit - center) if tr.exit != null else null, "lodged": tr.exit == null,
@@ -4053,6 +4074,21 @@ func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bu
 	# A ball that skipped off a bone or split leaves on its own line.
 	var dir_out: Variant = (xf.basis * (tr.out_dir as Vector3)).normalized() if tr.has("out_dir") else null
 	return {"segment": seg, "exit": exit_world, "energy_out": tr.energy_out, "hits": tr.hits, "wound": wound, "dir_out": dir_out}
+
+
+## Is a world point inside one of his parts other than `seg` (as he's posed now)?
+func _in_other_part(seg: StringName, p: Vector3) -> bool:
+	for sid: StringName in parts:
+		if sid == seg or not is_instance_valid(parts[sid]):
+			continue
+		var local := (parts[sid] as Node3D).global_transform.affine_inverse() * p + anatomy.segment_center(sid)
+		for c: Array in anatomy.segments[sid].capsules:
+			var a: Vector3 = c[0]
+			var ab: Vector3 = (c[1] as Vector3) - a
+			var t := clampf((local - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+			if local.distance_to(a + ab * t) < float(c[2]) - 0.002:
+				return true
+	return false
 
 
 ## Does the hit itself put him down? A heavy ball dumping its energy in the trunk often does.
@@ -5115,6 +5151,8 @@ func drop_gun() -> void:
 func go_limp(push := Vector3.ZERO) -> void:
 	if limp:
 		return
+	if parts_parked:
+		PartsSync.unpark(self)  # (the hat goes with his head's rigid body: moved by the tree again)
 	limp = true
 	set_process(true)
 	rising = false

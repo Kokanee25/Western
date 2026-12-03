@@ -1,5 +1,5 @@
 {
-  "_doc": "The ice bin (#1181; ice cut in winter and kept in sawdust, the period note): a pine box 1.3 by 0.9 by 0.72, a bed of sawdust, blocks of ice 40 by 36 by 36 cm packed in it and a block on top; wet through the planks. The ice is members (they don't burn). 11 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "The ice bin (#1181, baked #1474; ice cut in winter and kept in sawdust, the period note): a planked pine box 1.3 by 0.9 by 0.64, red-brown sawdust 30 cm deep heaped round four blocks of pond ice 40 by 42 by 36 cm standing in it, their tops proud of the bin, a fifth block laid across two. The ice is members (they don't burn). 11 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "ice_bin",
   "kind": "members",
   "fixture": true,
@@ -28,140 +28,185 @@
       "kind": "furniture_frame",
       "size": [
         1.3,
-        0.72,
+        0.6,
         0.04
       ],
       "at": [
         0.0,
-        0.4,
+        0.34,
         -0.43
       ],
-      "look": "wood:framing"
+      "look": "pbr:ice_bin",
+      "draw": {
+        "shape": "mesh",
+        "model": "ice_bin",
+        "part": "WallB"
+      }
     },
     {
       "id": "wall_f",
       "kind": "furniture_frame",
       "size": [
         1.3,
-        0.72,
+        0.6,
         0.04
       ],
       "at": [
         0.0,
-        0.4,
+        0.34,
         0.43
       ],
-      "look": "wood:framing"
+      "look": "pbr:ice_bin",
+      "draw": {
+        "shape": "mesh",
+        "model": "ice_bin",
+        "part": "WallF"
+      }
     },
     {
       "id": "end_w",
       "kind": "furniture_frame",
       "size": [
         0.04,
-        0.72,
+        0.6,
         0.82
       ],
       "at": [
         -0.63,
-        0.4,
+        0.34,
         0.0
       ],
-      "look": "wood:framing"
+      "look": "pbr:ice_bin",
+      "draw": {
+        "shape": "mesh",
+        "model": "ice_bin",
+        "part": "EndW"
+      }
     },
     {
       "id": "end_e",
       "kind": "furniture_frame",
       "size": [
         0.04,
-        0.72,
+        0.6,
         0.82
       ],
       "at": [
         0.63,
-        0.4,
+        0.34,
         0.0
       ],
-      "look": "wood:framing"
+      "look": "pbr:ice_bin",
+      "draw": {
+        "shape": "mesh",
+        "model": "ice_bin",
+        "part": "EndE"
+      }
     },
     {
       "id": "sawdust",
       "kind": "furniture_top",
       "size": [
         1.18,
-        0.2,
+        0.3,
         0.78
       ],
       "at": [
         0.0,
-        0.14,
+        0.19,
         0.0
       ],
       "wood": "hay",
-      "look": "prop:straw"
+      "look": "pbr:ice_bin",
+      "draw": {
+        "shape": "mesh",
+        "model": "ice_bin",
+        "part": "Sawdust"
+      }
     },
     {
       "id": "block0",
       "kind": "trim",
       "size": [
         0.4,
-        0.36,
+        0.42,
         0.36
       ],
       "at": [
         -0.3,
-        0.42,
+        0.55,
         -0.2
       ],
       "wood": "stone",
-      "look": "glass:aqua"
+      "look": "pbr:ice_bin",
+      "draw": {
+        "shape": "mesh",
+        "model": "ice_bin",
+        "part": "Block0"
+      }
     },
     {
       "id": "block1",
       "kind": "trim",
       "size": [
         0.4,
-        0.36,
+        0.42,
         0.36
       ],
       "at": [
         0.15,
-        0.42,
+        0.55,
         -0.2
       ],
       "wood": "stone",
-      "look": "glass:aqua"
+      "look": "pbr:ice_bin",
+      "draw": {
+        "shape": "mesh",
+        "model": "ice_bin",
+        "part": "Block1"
+      }
     },
     {
       "id": "block2",
       "kind": "trim",
       "size": [
         0.4,
-        0.36,
+        0.42,
         0.36
       ],
       "at": [
         -0.3,
-        0.42,
+        0.55,
         0.2
       ],
       "wood": "stone",
-      "look": "glass:aqua"
+      "look": "pbr:ice_bin",
+      "draw": {
+        "shape": "mesh",
+        "model": "ice_bin",
+        "part": "Block2"
+      }
     },
     {
       "id": "block3",
       "kind": "trim",
       "size": [
         0.4,
-        0.36,
+        0.42,
         0.36
       ],
       "at": [
         0.15,
-        0.42,
+        0.55,
         0.2
       ],
       "wood": "stone",
-      "look": "glass:aqua"
+      "look": "pbr:ice_bin",
+      "draw": {
+        "shape": "mesh",
+        "model": "ice_bin",
+        "part": "Block3"
+      }
     },
     {
       "id": "chip",
@@ -173,11 +218,16 @@
       ],
       "at": [
         0.2,
-        0.7,
+        0.86,
         0.0
       ],
       "wood": "stone",
-      "look": "glass:aqua"
+      "look": "pbr:ice_bin",
+      "draw": {
+        "shape": "mesh",
+        "model": "ice_bin",
+        "part": "Chip"
+      }
     }
   ],
   "factory": "tools/props/undertaker.py"

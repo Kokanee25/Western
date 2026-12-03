@@ -129,6 +129,7 @@ func step(b: Bullet, delta: float) -> void:
 		guard += 1
 		var dir := b.velocity.normalized()
 		var to := b.position + dir * remaining
+		PartsSync.along(b.position, to)  # (the men near its line where they're drawn: #1471)
 		var q := PhysicsRayQueryParameters3D.create(b.position, to, Layers.BULLETS)
 		q.exclude = b.exclude
 		Prof.count(&"q_balls")
@@ -174,6 +175,9 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 		var res: Dictionary = person.call(&"take_bullet", collider as Node3D, hit.position, dir, e_before, b.diameter * 0.5, b.mass, travelled, b.blast_at(travelled), b.kind)
 		b.blast = 0.0
 		b.exclude.append((collider as CollisionObject3D).get_rid())
+		if res.get("spent", false):
+			b.alive = false  # (too slow to break his skin: it drops off him, no wound: #1459)
+			return 0.0
 		if res.segment == &"":
 			return remaining  # through the space round him without touching him
 		info.person = person

@@ -21,7 +21,7 @@
         0.225,
         -0.2
       ],
-      "look": "lib:furniture_walnut/old"
+      "look": "lib:furniture_oak/old"
     },
     {
       "id": "leg1",
@@ -36,7 +36,7 @@
         0.225,
         0.2
       ],
-      "look": "lib:furniture_walnut/old"
+      "look": "lib:furniture_oak/old"
     },
     {
       "id": "back_post0",
@@ -51,7 +51,7 @@
         0.525,
         -0.2
       ],
-      "look": "lib:furniture_walnut/old"
+      "look": "lib:furniture_oak/old"
     },
     {
       "id": "back_post1",
@@ -66,7 +66,7 @@
         0.525,
         0.2
       ],
-      "look": "lib:furniture_walnut/old"
+      "look": "lib:furniture_oak/old"
     },
     {
       "id": "seat",
@@ -81,7 +81,7 @@
         0.475,
         0.0
       ],
-      "look": "lib:furniture_walnut/old/top"
+      "look": "lib:furniture_oak/old/top"
     },
     {
       "id": "back_rail",
@@ -96,7 +96,7 @@
         0.92,
         0.0
       ],
-      "look": "lib:furniture_walnut/old/top"
+      "look": "lib:furniture_oak/old/top"
     },
     {
       "id": "drape",

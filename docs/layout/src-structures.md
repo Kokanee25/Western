@@ -32,7 +32,9 @@
   `building_stairs.gd` (`BuildingStairs`, `stairwork`: stairs, landings, balconies, gallery rails, a side ramp, ladders),
   `building_furnishing.gd` (`BuildingFurnishing`, `furnisher`: hung things and repair jobs, the chandelier, furniture, lamps, kit, dressing, the stage),
   `building_use_points.gd` (`BuildingUsePoints`, `usepoints`: use points, `traffic_ways`); each holds `bu`, the builder),
-  `Boardwalk`, `HitchingRail`, `WaterTrough`, `Well` and the windpump's tank (group
+  `Boardwalk` (#1459: stands as built, `test_valley_town`; joists butted over posts, a member grounded by
+  `ground_at` under it, its awning's posts to the ground, its ledger `held` meta: grounded, by the building;
+  `StructuralAnalysis.ONE_BEARING`: a post's two edges are one support for tipping), `HitchingRail`, `WaterTrough`, `Well` and the windpump's tank (group
   `water_source`, as the trough: a bucket fills there), `Windpump` (its wheel turns; drawn, not
   members), `Corral`. Wood `iron` (the bank's safe, the windpump's rod and pump): a ball stops on
   it and glances off as metal, it doesn't burn, it isn't carved. A structure draws its untouched members as one mesh
