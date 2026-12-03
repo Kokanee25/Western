@@ -201,7 +201,14 @@
   G within `let_go_m` of `jail_cell_door` (ValleyFolk is a `shout_takers`) or E at a bound man (`claims_use`, acted on
   in `step`): `OutlawBrain.let_go` (walks `walk_off_m` off; out of a cell he's put at the jail's door). News
   `jailed`/`let_go` (a man out of the world holds it himself), regard `jailed`/`jailed_him`, `let_go_shooter`/`let_go_man`
-  /`let_go_him` (`TownRegard.done_to` when he's out of the world), `react.jailed`/`react.let_go`. Next: the drunk tank, look away.
+  /`let_go_him` (`TownRegard.done_to` when he's out of the world), `react.jailed`/`react.let_go`. **The drunk tank**
+  (merge 3): `drunk(man)` (a townsman `drunk_after_h` into a `drink` block, not Sarge or an act's; meta `drunk` overrides);
+  G at him (`drunk_in_front`: the badge, no gun out, `faced` within `lead_m`) `lead`s him (`_led`, state `called`,
+  `walk_behind`; G again or `lead_lost_m` off: `stop_lead`); at the door `tank`: news `TownNews.bar(&"jailed_drunk", .., whom)`,
+  regard `jailed_drunk`/`jailed_drunk_him`, `tank.jail` and `react.jailed_drunk`; on `kept` (why `drunk`, `until`
+  `sober_until()`), `sleep_off`; `sober_step` (step's, the lab's place_all) frees him at the hour; let go frees him early.
+  Sarge stays TownDrunk's but uses `faced`, `walk_behind`, `sober_until`, `sleep_off`, `hearers`; his answers keep
+  regard and the day's first news with no line left (`ANSWER_DEEDS`, #1429). Next: look away.
   **Regard and the barks** (townsfolk step 9, #1152; `TownRegard` `src/people/town_regard.gd`, `TownBarks`
   `src/people/town_barks.gd`, `tests/test_town_barks.gd`, `_valley`, `tests/test_answers.gd`; bridge `read regard`): each man's trust, fear,
   liking, respect of Harlan worked out when asked from his own `view_of_harlan` and StoryState facts (data `regard`:

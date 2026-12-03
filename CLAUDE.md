@@ -362,6 +362,6 @@ keeping it under ~10 KB: where things stand, what's open, the traps. No history 
 - `docs/lanes/props.md`: the kit and factory (the line shack's L1, the undertaker's U1, the store's G1-G4, saloon B's S1-S3 and S5, the booze; next S5's steps 7-8, S4).
 - `docs/lanes/sound.md`: GameAudio, the fiddler (#799), voiced lines (#807).
 
-Latest status entries: `docs/status/2026-11-24_onward.md` (the end of the file; it holds the lanes' trimmed history of 2026-11-28). The full Current state as
+Latest status entries: `docs/status/2026-12-03_onward.md` (the end of the file; the lanes' trimmed history of 2026-11-28 is in `2026-11-24_onward.md`). The full Current state as
 it stood until 2026-11-11: `docs/status/current-state-2026-11-11.md` (only to trace history).
 DESIGN.md's backlog (§11) and the prompt library (`docs/prompts/`) are frozen until Sean names one.

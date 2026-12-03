@@ -301,6 +301,12 @@ static func _dial_of(v: String) -> String:
 			return "jailed_sarge"
 		"nod":
 			return "took_it"
+		"shake":
+			return "shook_off"
+		"let_go_sarge":
+			return "let_go_sarge"
+		"drunk_tank":
+			return "jailed_drunk"
 		"arrest":
 			return "arrest_man"
 		"take_to_jail":

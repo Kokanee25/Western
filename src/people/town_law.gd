@@ -23,6 +23,14 @@ extends RefCounted
 ## off. Each answered as the arrest is: the news (`jailed`, `let_go`), regard (`jailed`/`jailed_him`;
 ## `let_go_shooter` costs trust, `let_go_man` is liked, `let_go_him`), the witnesses' `react.jailed` and
 ## `react.let_go`. A scene's man is never walked in or let go here.
+## Merge 3, **the drunk tank** (TownDrunk's way for Sarge, made any man's): a townsman past the line (in a
+## drink block `drunk_after_h` or more, or a man with the meta `drunk`), G at him with the badge on and no gun
+## out walks him to the jail (`tank.lead`; G again, or `lead_lost_m` off, lets him be: `tank.let_go`). At its
+## door he goes in (`tank`) to sleep it off: on the book (`why` drunk, `until` the sober hour, `sober_until`),
+## out of the world till then, then back to his day; let go frees him early. Answered: the news (TownNews.bar
+## `jailed_drunk`), regard (`jailed_drunk`, his own `jailed_drunk_him`), his `tank.jail` and a hearer's
+## `react.jailed_drunk`. Sarge stays TownDrunk's (his own facts, news and regard): he uses the sober hour
+## (`sober_until`), the walk (`walk_behind`), G's aim (`faced`), the hearers and `sleep_off` from here.
 
 var folk: ValleyFolk
 var d: Dictionary = {}
@@ -36,6 +44,8 @@ var kept := {}
 var _cells := {}
 ## Men Harlan's arrested (to be walked to the jail): the bodies, checked each step.
 var _bound: Array[HumanBody] = []
+## Drunks Harlan's walking to the jail (#1433 merge 3): person_id -> seconds to his next step's order.
+var _led := {}
 var _n_men := 0
 
 
@@ -163,6 +173,8 @@ func step(_delta: float) -> void:
 		if b.follow and Vector2(m.global_position.x - door.x, m.global_position.z - door.z).length() < _n("jail_in_m", 2.5):
 			_bound.remove_at(i)
 			jailed(m, b.arrested_by)
+	_tank_step(_delta, p)
+	sober_step()
 	for k: String in kept:
 		var e: Dictionary = kept[k]
 		if not e.get("folk", false):
@@ -171,6 +183,17 @@ func step(_delta: float) -> void:
 		var blk := folk.block_now(pd, folk.hour())
 		if not blk.is_empty():
 			folk.kept_out[StringName(String(e.whom))] = ValleyFolk.block_key(blk)  # in the cell: his day waits
+
+
+## The drunks slept it off by now off the book: back to their day when the roster next looks (the lab's
+## place_all calls it too).
+func sober_step() -> void:
+	for k: String in kept.keys():
+		var e: Dictionary = kept[k]
+		if e.has("until") and folk._abs_hours() >= float(e.until):
+			kept.erase(k)
+			folk.kept_out.erase(StringName(String(e.whom)))
+			log.append(["sober", String(e.whom), false, [], 0, k])
 
 
 ## `man` put in the jail by `harlan`: the news, the regard, the lines; on the book; a townsman out of
@@ -279,13 +302,24 @@ func _answer(verb: StringName, deed: String, his: String, man: HumanBody, whom: 
 
 ## G at the cell: the words when there's a kept man by (else "": not this shout's).
 func shout_words(p: Node3D) -> String:
-	return "Go on. You're free to go." if _kept_by(p) != "" else ""
+	if _kept_by(p) != "":
+		return "Go on. You're free to go."
+	if not _led.is_empty():
+		return "Go on home, then. Easy."
+	return "Come on. You're sleeping this off in the jail." if drunk_in_front(p as Player) != null else ""
 
 
 func shouted(p: Node3D) -> void:
 	var k := _kept_by(p)
 	if k != "":
 		let_go(k, p)
+	elif not _led.is_empty():
+		for pid: StringName in _led.keys():
+			stop_lead(pid)
+	else:
+		var m := drunk_in_front(p as Player)
+		if m != null:
+			lead(m)
 
 
 ## The kept man let go from where Harlan stands: within `let_go_m` of the cell's door, the first kept.
@@ -319,6 +353,171 @@ func _player() -> Player:
 	return folk.get_tree().get_first_node_in_group(&"player") as Player if folk.is_inside_tree() else null
 
 
+# --- The drunk tank (merge 3) -----------------------------------------------------------------------------
+
+## Past the line: a townsman (not Sarge, TownDrunk's; not an act's) in the world, conscious, `drunk_after_h`
+## or more into a drink block; or any man with the meta `drunk` (true or false, as set).
+func drunk(man: HumanBody) -> bool:
+	if man == null or not is_instance_valid(man) or not man.physiology.is_conscious():
+		return false
+	if man.has_meta(&"drunk"):
+		return bool(man.get_meta(&"drunk"))
+	var pid := man.person_id
+	var pd := folk._person(pid) if pid != &"" else {}
+	if pid == TownDrunk.ID or pd.is_empty() or pd.has("act") or folk.state.get(pid) != &"in":
+		return false
+	var h := folk.hour()
+	var b := folk.block_now(pd, h)
+	return String(b.get("do", "")) == "drink" and ValleyFolk.since(h, float(b.get("from", h))) >= _n("drunk_after_h", 1.0)
+
+
+## `m` before Harlan's eyes: within `max_m` of his camera and `deg` of where he looks (G's aim, Sarge's too).
+static func faced(p: Player, m: Node3D, max_m: float, deg := 25.0) -> bool:
+	if p == null or m == null or p.camera == null:
+		return false
+	var to := m.global_position + Vector3.UP * 1.3 - p.camera.global_position
+	return to.length() <= max_m and rad_to_deg((-p.camera.global_basis.z).angle_to(to)) <= deg
+
+
+## The drunk G would walk to the jail: the badge on, no gun out, the nearest drunk townsman faced.
+func drunk_in_front(p: Player) -> HumanBody:
+	if p == null or not StoryState.has_fact("nolaw.deputy") or (p.drink != null and p.drink.gun_out()):
+		return null
+	var best: HumanBody = null
+	var best_d := INF
+	for pid: StringName in folk.people:
+		var m: HumanBody = folk.people[pid]
+		if m == null or not is_instance_valid(m) or _led.has(pid) or not drunk(m) or not faced(p, m, _n("lead_m", 4.0)):
+			continue
+		if SceneHold.answers_for(&"arrest", m) or (folk.news != null and folk.news._is_story(pid)):
+			continue
+		var dd := m.global_position.distance_to(p.global_position)
+		if dd < best_d:
+			best_d = dd
+			best = m
+	return best
+
+
+## Walk `m` to the jail: his day waits while he comes (as Sarge's), his word on it.
+func lead(m: HumanBody) -> void:
+	var pid := m.person_id
+	_led[pid] = 0.0
+	folk.state[pid] = &"called"
+	_his_line(m, "tank.lead")
+
+
+## Leave off walking him: back to his day, walking; his word on it.
+func stop_lead(pid: StringName) -> void:
+	if not _led.has(pid):
+		return
+	_led.erase(pid)
+	folk.state[pid] = &"in"
+	folk._due[pid] = true
+	var m := folk.folk_man(pid)
+	if m != null:
+		_his_line(m, "tank.let_go")
+
+
+func _tank_step(delta: float, p: Player) -> void:
+	for pid: StringName in _led.keys():
+		var m := folk.folk_man(pid)
+		if p == null or m == null or not m.physiology.is_conscious() or m.global_position.distance_to(p.global_position) > _n("lead_lost_m", 10.0):
+			stop_lead(pid)
+			continue
+		var door := jail_door()
+		if Vector2(m.global_position.x - door.x, m.global_position.z - door.z).length() < _n("jail_in_m", 2.5):
+			tank(m, p)
+			continue
+		_led[pid] = float(_led[pid]) - delta
+		if float(_led[pid]) > 0.0:
+			continue
+		_led[pid] = 0.5
+		walk_behind(m.get_node_or_null(^"Brain") as CivilianBrain, m, p, door)
+
+
+## A pace behind Harlan on his way to `door`; the last of it, the door itself (TownDrunk's walk, shared).
+static func walk_behind(b: CivilianBrain, m: HumanBody, p: Node3D, door: Vector3) -> void:
+	if b == null:
+		return
+	var back := m.global_position - p.global_position
+	back.y = 0.0
+	if back.length() < 0.01:
+		back = -p.global_basis.z
+	var to := p.global_position + back.normalized() * 1.2 if p.global_position.distance_to(door) > 3.0 else door
+	b.go_to(to, door + Vector3.UP * 1.5)
+
+
+## The sober hour from now: `until_h` (`sober_h`) the next morning; today's if it's still more than
+## `sober_late_h` before it (a drunk put in at 3 in the morning is out at 9).
+func sober_until(until_h := -1.0) -> float:
+	if until_h < 0.0:
+		until_h = _n("sober_h", 9.0)
+	var now := folk._abs_hours()
+	var day_start := floorf(now / 24.0) * 24.0
+	return day_start + until_h + (24.0 if fmod(now, 24.0) >= until_h - _n("sober_late_h", 3.0) else 0.0)
+
+
+## `pid` into the jail to sleep (out of the world, the book's `in` the jail).
+func sleep_off(pid: StringName) -> void:
+	folk.state[pid] = &"in"
+	folk._going_to[pid] = [&"jail", &"sleep"]
+	folk._gone(pid)
+
+
+## The townsfolk within `m` of `at` who'd hear it (in the world, conscious), but `skip`.
+func hearers(at: Vector3, skip: Array, m: float) -> Array:
+	var out: Array = []
+	for pid: StringName in folk.people:
+		var h: HumanBody = folk.people[pid]
+		if skip.has(pid) or h == null or not is_instance_valid(h) or not h.physiology.is_conscious():
+			continue
+		if folk.state.get(pid) != &"in" or h.global_position.distance_to(at) > m:
+			continue
+		out.append(h)
+	return out
+
+
+## His own line (`on`), if he's a word for it.
+func _his_line(m: HumanBody, on: String) -> void:
+	var b := m.get_node_or_null(^"Brain") as CivilianBrain
+	if folk.barks == null or (b != null and not b.may_speak()):
+		return
+	var l := folk.barks.pick(on, folk.bark_ctx(m.person_id, m), folk.town_day(), folk._ran)
+	if l.is_empty():
+		return
+	folk.say_soon(m, String(l[1]))
+	folk.heard.append([String(m.person_id), String(l[0]), String(l[1])])
+
+
+## `man` walked in at the jail's door drunk, by `harlan`: answered (the news `jailed_drunk`, regard, his
+## line and a hearer's), on the book till sober, out of the world. Bodiless men the same. The key, or "".
+func tank(man: HumanBody, harlan: Node3D) -> String:
+	if folk == null or man == null or not is_instance_valid(man):
+		return ""
+	var whom := man.person_id
+	_led.erase(whom)
+	if whom == &"" or folk._person(whom).is_empty() or SceneHold.answers_for(&"arrest", man) \
+			or (folk.news != null and folk.news._is_story(whom)):
+		return ""
+	var at := man.global_position
+	var hear := hearers(at, [whom], float(folk.drunk.d.get("hear_m", 12.0)) if folk.drunk != null else 12.0)
+	var saw: Array[StringName] = []
+	if folk.regard != null:
+		saw = folk.regard.saw_harlan("jailed_drunk", at, harlan, null, hear, false, man)
+		folk.regard.saw_harlan("jailed_drunk_him", at, harlan, man, [], true)
+	if folk.news != null:
+		folk.news.bar(&"jailed_drunk", hear + [man], at, whom)
+	_his_line(man, "tank.jail")
+	var said := _witnesses_say("react.jailed_drunk", saw, at, {}, whom)
+	log.append(["jailed_drunk", String(whom), false, saw.map(func(q: StringName) -> String: return String(q)), said])
+	var k := _key(man)
+	kept[k] = {"since": folk._abs_hours(), "why": "drunk", "whom": String(whom), "name": folk.news.name_of(whom) if folk.news != null else "",
+			"folk": true, "until": sober_until()}
+	sleep_off(whom)
+	log[-1].append(k)
+	return k
+
+
 func to_dict() -> Dictionary:
 	return {"kept": kept.duplicate(true), "n": _n_men}
 
@@ -328,8 +527,9 @@ func from_dict(s: Dictionary) -> void:
 	_n_men = int(s.get("n", 0))
 	_cells.clear()
 	_bound.clear()
+	_led.clear()
 
 
 ## For the bridge's `read law`.
 func report() -> Dictionary:
-	return {"log": log.slice(-20), "kept": kept.duplicate(true), "bound": _bound.size()}
+	return {"log": log.slice(-20), "kept": kept.duplicate(true), "bound": _bound.size(), "led": _led.keys()}
