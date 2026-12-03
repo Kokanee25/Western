@@ -1,5 +1,5 @@
 pod: 0s packages
-pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+pod: 41s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
 NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
@@ -49,18 +49,18 @@ libvulkan.so.1
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 ## cpu
-64
-model name	: AMD EPYC 7502 32-Core Processor
-pod: 11s presenting to a virtual screen (vkcube under xvfb)
+48
+model name	: AMD EPYC 7443 24-Core Processor
+pod: 42s presenting to a virtual screen (vkcube under xvfb)
 present: xvfb ok
-pod: 14s screen :42 up
-pod: 14s unpacking the game
+pod: 44s screen :42 up
+pod: 44s unpacking the game
 ## godot
 4.7.2.stable.official.ed1daf0bf
 ls: cannot access '.godot': No such file or directory
 ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
-pod: 21s the request
-> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --guns=revolver --light=both --only=idle,cocking,aimed,firing,handoff,ejecting,loading,turning  (41.9 s)
+pod: 52s the request
+> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --guns=revolver --light=both --only=idle,cocking,aimed,firing,handoff,ejecting,loading,turning  (37.5 s)
        [3] place (res://src/audio/game_audio.gd:227)
        [4] play (res://src/audio/game_audio.gd:208)
        [5] gunshot (res://src/audio/game_audio.gd:48)
@@ -70,20 +70,20 @@ pod: 21s the request
        [9] _run (res://experiments/viewmodel_rig/game_views.gd:89)
        [10] _frames (res://experiments/viewmodel_rig/game_views.gd:182)
 ERROR: a physics query outside the physics frame: res://src/audio/game_audio.gd:349 in slaps (game_a
-> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --film=/job/out/frames  (111.0 s)
+> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --film=/job/out/frames  (90.8 s)
 RESULT film 412 frames in /job/out/frames, the reload 4.4 s
-> @encode /job/out/frames /job/out/colt_after2.mp4 30  (4.1 s)
+> @encode /job/out/frames /job/out/colt_after2.mp4 30  (3.4 s)
 {"encoded": "/job/out/colt_after2.mp4", "ok": true, "error": ""}
-> @start --size=1280x720  (30.1 s)
-game up (pid 1142, port 8737)
-> gun_arms out=/job/out/street_day hour=16 guns=revolver  (86.6 s)
-{"cmd": "gun_arms out=/job/out/street_day hour=16 guns=revolver", "ok": true, "out": "/job/out/street_day", "shots": ["arms_revolver_idle.png", "arms_revolver_aimed.png", "arms_revolver_cocked.png", "arms_revolver_firing.png", "arms_revolver_reloading.png"], "t": 16.92}
+> @start --size=1280x720  (23.1 s)
+game up (pid 1093, port 8737)
+> gun_arms out=/job/out/street_day hour=16 guns=revolver  (81.0 s)
+{"cmd": "gun_arms out=/job/out/street_day hour=16 guns=revolver", "ok": true, "out": "/job/out/street_day", "shots": ["arms_revolver_idle.png", "arms_revolver_aimed.png", "arms_revolver_cocked.png", "arms_revolver_firing.png", "arms_revolver_reloading.png"], "t": 11.7}
 > goto saloon_porch  (0.1 s)
-{"at": [10.0, 0.77, -1.5], "cmd": "goto saloon_porch", "facing": 90.0, "ok": true, "t": 17.02}
+{"at": [10.0, 0.77, -1.5], "cmd": "goto saloon_porch", "facing": 90.0, "ok": true, "t": 11.8}
 > turn 180  (0.1 s)
-{"cmd": "turn 180", "facing": 270.0, "ok": true, "pitch": 0.7, "t": 17.1}
-> gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver  (17.7 s)
-{"cmd": "gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver", "ok": true, "out": "/job/out/porch_night", "shots": ["arms_revolver_idle.png", "arms_revolver_aimed.png", "arms_revolver_cocked.png", "arms_revolver_firing.png", "arms_revolver_reloading.png"], "t": 34.83}
-> @stop  (2.1 s)
-{"cmd": "quit", "ok": true, "t": 34.93}
-pod: 315s done (0)
+{"cmd": "turn 180", "facing": 270.0, "ok": true, "pitch": 0.7, "t": 11.87}
+> gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver  (9.2 s)
+{"cmd": "gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver", "ok": true, "out": "/job/out/porch_night", "shots": ["arms_revolver_idle.png", "arms_revolver_aimed.png", "arms_revolver_cocked.png", "arms_revolver_firing.png", "arms_revolver_reloading.png"], "t": 20.73}
+> @stop  (1.6 s)
+{"cmd": "quit", "ok": true, "t": 20.82}
+pod: 299s done (0)

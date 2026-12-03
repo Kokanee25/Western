@@ -1,8 +1,8 @@
 pod: 0s packages
-pod: 8s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+pod: 43s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
+NVIDIA RTX A5000, 550.144.03, 24564 MiB
 ## driver libraries
 libEGL_nvidia.so.0
 libGLESv1_CM_nvidia.so.1
@@ -11,56 +11,46 @@ libGLX_nvidia.so.0
 libnvidia-allocator.so.1
 libnvidia-cfg.so.1
 libnvidia-egl-gbm.so.1
-libnvidia-egl-wayland2.so.1
-libnvidia-egl-xcb.so.1
-libnvidia-egl-xlib.so.1
-libnvidia-eglcore.so.595.112.07
-libnvidia-encode.so
+libnvidia-eglcore.so.550.144.03
 libnvidia-encode.so.1
-libnvidia-glcore.so.595.112.07
-libnvidia-glsi.so.595.112.07
-libnvidia-glvkspirv.so.595.112.07
-libnvidia-gpucomp.so.595.112.07
+libnvidia-fbc.so.1
+libnvidia-glcore.so.550.144.03
+libnvidia-glsi.so.550.144.03
+libnvidia-glvkspirv.so.550.144.03
+libnvidia-gpucomp.so.550.144.03
 libnvidia-ml.so.1
-libnvidia-ngx.so.1
 libnvidia-nvvm.so.4
-libnvidia-nvvm70.so.4
 libnvidia-opencl.so.1
 libnvidia-opticalflow.so
 libnvidia-opticalflow.so.1
-libnvidia-pkcs11-openssl3.so.595.112.07
-libnvidia-present.so.595.112.07
+libnvidia-pkcs11-openssl3.so.550.144.03
+libnvidia-pkcs11.so.550.144.03
 libnvidia-ptxjitcompiler.so.1
-libnvidia-rtcore.so.595.112.07
-libnvidia-sandboxutils.so.1
-libnvidia-tileiras.so.595.112.07
-libnvidia-tls.so.595.112.07
-libnvidia-vksc-core.so.1
-libvdpau_nvidia.so
-libvdpau_nvidia.so.1
+libnvidia-rtcore.so.550.144.03
+libnvidia-tls.so.550.144.03
 libvulkan.so.1
 ## vulkaninfo
-	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX 2000 Ada Generation
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A5000
 	driverName         = NVIDIA
-	driverInfo         = 595.112.07
-	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverInfo         = 550.144.03
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A5000
 	driverName         = NVIDIA
-	driverInfo         = 595.112.07
+	driverInfo         = 550.144.03
 ## cpu
-48
-model name	: AMD EPYC 7443P 24-Core Processor
-pod: 9s presenting to a virtual screen (vkcube under xvfb)
+32
+model name	: AMD EPYC 7302 16-Core Processor
+pod: 44s presenting to a virtual screen (vkcube under xvfb)
 present: xvfb ok
-pod: 11s screen :42 up
-pod: 11s unpacking the game
+pod: 46s screen :42 up
+pod: 46s unpacking the game
 ## godot
 4.7.2.stable.official.ed1daf0bf
 ls: cannot access '.godot': No such file or directory
 ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
-pod: 18s the request
-> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --guns=revolver --light=both --only=idle,cocking,aimed,firing,handoff,ejecting,loading,turning  (36.9 s)
+pod: 54s the request
+> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --guns=revolver --light=both --only=idle,cocking,aimed,firing,handoff,ejecting,loading,turning  (68.8 s)
        [3] place (res://src/audio/game_audio.gd:227)
        [4] play (res://src/audio/game_audio.gd:208)
        [5] gunshot (res://src/audio/game_audio.gd:48)
@@ -70,20 +60,20 @@ pod: 18s the request
        [9] _run (res://experiments/viewmodel_rig/game_views.gd:89)
        [10] _frames (res://experiments/viewmodel_rig/game_views.gd:182)
 ERROR: a physics query outside the physics frame: res://src/audio/game_audio.gd:349 in slaps (game_a
-> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --film=/job/out/frames  (89.0 s)
+> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --film=/job/out/frames  (109.8 s)
 RESULT film 412 frames in /job/out/frames, the reload 4.4 s
-> @encode /job/out/frames /job/out/colt_after.mp4 30  (3.3 s)
+> @encode /job/out/frames /job/out/colt_after.mp4 30  (11.6 s)
 {"encoded": "/job/out/colt_after.mp4", "ok": true, "error": ""}
-> @start --size=1280x720  (22.1 s)
-game up (pid 1094, port 8737)
-> gun_arms out=/job/out/street_day hour=16 guns=revolver  (88.1 s)
-{"cmd": "gun_arms out=/job/out/street_day hour=16 guns=revolver", "ok": true, "out": "/job/out/street_day", "shots": ["arms_revolver_idle.png", "arms_revolver_aimed.png", "arms_revolver_cocked.png", "arms_revolver_firing.png", "arms_revolver_reloading.png"], "t": 13.2}
+> @start --size=1280x720  (33.1 s)
+game up (pid 1005, port 8737)
+> gun_arms out=/job/out/street_day hour=16 guns=revolver  (183.5 s)
+{"cmd": "gun_arms out=/job/out/street_day hour=16 guns=revolver", "ok": true, "out": "/job/out/street_day", "shots": ["arms_revolver_idle.png", "arms_revolver_aimed.png", "arms_revolver_cocked.png", "arms_revolver_firing.png", "arms_revolver_reloading.png"], "t": 24.37}
 > goto saloon_porch  (0.1 s)
-{"at": [10.0, 0.77, -1.5], "cmd": "goto saloon_porch", "facing": 90.0, "ok": true, "t": 13.28}
-> turn 180  (0.1 s)
-{"cmd": "turn 180", "facing": 270.0, "ok": true, "pitch": 0.7, "t": 13.35}
-> gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver  (10.7 s)
-{"cmd": "gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver", "ok": true, "out": "/job/out/porch_night", "shots": ["arms_revolver_idle.png", "arms_revolver_aimed.png", "arms_revolver_cocked.png", "arms_revolver_firing.png", "arms_revolver_reloading.png"], "t": 24.0}
-> @stop  (1.6 s)
-{"cmd": "quit", "ok": true, "t": 24.07}
-pod: 270s done (0)
+{"at": [10.0, 0.77, -1.5], "cmd": "goto saloon_porch", "facing": 90.0, "ok": true, "t": 24.52}
+> turn 180  (0.2 s)
+{"cmd": "turn 180", "facing": 270.0, "ok": true, "pitch": 0.7, "t": 24.63}
+> gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver  (17.9 s)
+{"cmd": "gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver", "ok": true, "out": "/job/out/porch_night", "shots": ["arms_revolver_idle.png", "arms_revolver_aimed.png", "arms_revolver_cocked.png", "arms_revolver_firing.png", "arms_revolver_reloading.png"], "t": 42.25}
+> @stop  (2.1 s)
+{"cmd": "quit", "ok": true, "t": 42.35}
+pod: 481s done (0)

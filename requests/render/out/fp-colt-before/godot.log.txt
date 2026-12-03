@@ -1,4 +1,4 @@
-: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+t: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
 ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
    at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
 ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
@@ -1393,17 +1393,17 @@ ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
    at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
 ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
    at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
-[quit] the shutdown reached the extensions 0.51 s after the scene tree went (watchdog stood down)
+[quit] the shutdown reached the extensions 0.67 s after the scene tree went (watchdog stood down)
 WARNING: 7 RIDs of type "Texture" were leaked.
    at: finalize (servers/rendering/rendering_device.cpp:8900)
 --------------------------------------------------------------------------------
 Done recording movie at path: /job/out/frames/f.png
-1488 frames at 30 FPS (movie length: 00:00:49:18), recorded in 00:02:49 (28% of real-time speed).
-CPU render time: 0.98 seconds (average: 0.66 ms/frame)
-GPU render time: 0.11 seconds (average: 0.08 ms/frame)
-Encoding time: 0.22 seconds (average: 0.14 ms/frame)
+1028 frames at 30 FPS (movie length: 00:00:34:08), recorded in 00:02:23 (23% of real-time speed).
+CPU render time: 0.75 seconds (average: 0.73 ms/frame)
+GPU render time: 0.08 seconds (average: 0.08 ms/frame)
+Encoding time: 0.18 seconds (average: 0.17 ms/frame)
 --------------------------------------------------------------------------------
-WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
 ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)

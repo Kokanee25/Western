@@ -1,0 +1,57 @@
+{"command": "Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 2000 Ada Generation", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "at: setup2 (main/main.cpp:3581)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ALSA lib confmisc.c:855:(parse_card) cannot find card '0'", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ALSA lib conf.c:5705:(snd_config_expand) Evaluate error: No such file or directory", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ERROR: Condition \"status < 0\" is true. Returning: ERR_CANT_OPEN", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "WARNING: All audio drivers failed, falling back to the dummy driver.", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "at: initialize (servers/audio/audio_server.cpp:258)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab answers: ans_snap, ans_pot, ans_close, ans_turn, ans_lose, ans_murder, ans_face, ans_watch", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab barkeep_rag: rag, rag_do", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab blast_freeze: bf_blast, bf_movers, bf_frames, bf_analyse, bf_batches, bf_shot", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab bodies_vanish: bv_watch, bv_report, bv_flee, bv_throw, bv_parts", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab body_lab: body_spawn, body_shoot, body_blast, body_treat, body_read, body_drag, body_blood, body_crawl, body_hands, body_haul, body_where, body_meshes, body_probe, body_marks", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab breakage_lab: breakage, breakage_list, breakage_aim, dig, ground", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab cloth_core: cc_set, cc_cam, cc_film, cc_clear, cc_dump, cc_cost", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab coach_heist: ch_build, ch_cut, ch_fight, ch_fight_run, ch_cut_go, ch_cut_read, ch_release, ch_read, ch_clear", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab farmhouse: farm_wall, farm_hole, farm_view, farm_start, farm_state, farm_free, farm_fail, farm_hide, farm_blast, farm_run", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab garment_handoff: gh_man, gh_dress, gh_cam, gh_film, gh_clear", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab gun_lab: gun_fp, gun_men, gun_grip, gun_framing, gun_arms, gun_handling", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab gunfight_lab: gf_fight, gf_lineup, gf_cover, gf_bodies, gf_coverwhy, gf_ways, gf_what, gf_play, gf_result, gf_aim, gf_hit, gf_minds, gf_trace, gf_watch, gf_postcam, gf_climbwhy, gf_climbcam, gf_map", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab hands_up: hu_man, hu_cam, hu_film", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab light_lab: rl_where, rl_cam, rl_lamps, rl_carry, rl_knock, rl_blast, rl_state, rl_record", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab light_pass: lp_lamps, lp_lamp_shadows, lp_casters", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab line_gestures: lg_on, lg_start, lg_stop", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab masonry_lab: masonry_lab, masonry_blast, masonry_cam, masonry, masonry_vis, masonry_debug", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab mopping: mop, mop_do", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab overheard: oh_start, oh_stop, oh_by, oh_where, oh_route", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab perception_lab: perception, perception_list, perception_probe, perception_known", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab plant_dynamite: plant_where", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab prop_lab: prop, props_clear, prop_open, props_of, prop_stand, prop_light, deer_variant", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab sight_lab: sight_census, sight_cover_at, sight_bench", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab skeleton: sk_man, sk_rig, sk_cam, sk_film, sk_cost", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab sound_lab: sound, sound_list, sound_find, sound_ray, sound_inventory", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab street_width: street_dress", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab train_lab: train_derail, train_save, train_load, train_repair, train_next, train_lab, train, throttle, brake, reverser, train_place, train_drive, train_cam, train_log, train_cost, train_record, train_route, train_goto, train_watch, train_slowmo, train_run, train_engineer, train_board, train_cross, train_jump_off, train_rider, train_crate, train_man, train_struck, train_hits, train_placed, train_events, train_models, train_lamps, train_passengers, train_where, train_whistle, train_bell, train_valve, train_sound, train_caption", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab trestle_lab: trestle_lab, trestle, trestle_cost, trestle_collapse, trestle_cam, trestle_matrix, trestle_where", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] lab valley: valley_train, valley_view, valley_sight, valley_climb, valley_walk", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[bridge] listening on 127.0.0.1:8737", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[real look] on", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[real sky] on", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[quit] the shutdown reached the extensions 0.43 s after the scene tree went (watchdog stood down)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "WARNING: 7 RIDs of type \"Texture\" were leaked.", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "at: finalize (servers/rendering/rendering_device.cpp:8900)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "at: cleanup (core/object/object.cpp:2536)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "at: ~PagedAllocator (./core/templates/paged_allocator.h:170)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
