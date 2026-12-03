@@ -66,9 +66,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323; `docs/briefs/sixty-people.md`; step 1 is #1439): physics under budget at +56 since
-  the doctor's towel fix; people 13-14 and else 7-8 (Sean's) at +56. `perf_bench --frame-parts` (the frame cut, untimed
-  scripts), `--phys-probe` (the step by body kind, soft bodies). Trap: this workspace drifts ~1.4× day to day.
+- **Sixty people** (#1323; `docs/briefs/sixty-people.md`; steps 1-2 done, #1439, #1471): hitboxes parked
+  (`PartsSync`: a new BODY_PARTS cast calls `along` first); physics 1.1-1.3 (Sean's) at +56, the step unexplained.
+  `perf_bench --frame-parts`, `--phys-probe` (noisy), `--parts-ab`. Trap: this workspace drifts ~1.4× day to day.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`; LAYOUT "src/creatures"): E at a tied horse, a fade, the clock on, you at the place's

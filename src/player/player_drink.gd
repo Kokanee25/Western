@@ -359,6 +359,7 @@ func throw() -> bool:
 		# In the air it can strike a man (debris passes through people: Layers), never you; GlassProp puts it
 		# back to debris at the first thing it meets.
 		v.body.collision_mask |= Layers.BODY_PARTS
+		PartsSync.toucher(v.body)
 		v.body.add_collision_exception_with(player)
 	last = &"thrown"
 	let_go.emit(v, true)
