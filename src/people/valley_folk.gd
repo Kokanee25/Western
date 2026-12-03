@@ -94,6 +94,19 @@ func _on_table_deed(verb: StringName, info: Dictionary) -> void:
 	var men: Array = info.get("men", [])
 	var accused: Node = info.get("accused") as Node
 	var at := cards._pot_at()
+	if verb in [&"cheat", &"refused"]:
+		return  # (#1483: a cheat nobody saw is nobody's; a seat refused is the refusal itself)
+	if verb == &"cheated":
+		# Your cheat seen (#1483): the men who saw it keep it as done to them (TownRegard `cheated`,
+		# `to_him`); called out loud, the table and the room who see you keep it as told (`cheated_told`).
+		if regard != null:
+			for m: Node in men:
+				regard.saw_harlan("cheated", at, harlan, m, [], true)
+			if bool(info.get("loud", false)):
+				regard.saw_harlan("cheated_told", at, harlan, null, info.get("table", []))
+		if news != null:
+			news.table(verb, info, at)
+		return
 	if regard != null:
 		var kind := "up_ahead" if verb == &"up" and bool(info.get("ahead", false)) else String(verb)
 		regard.saw_harlan(kind, at, harlan, null, men, false, accused)
@@ -101,6 +114,20 @@ func _on_table_deed(verb: StringName, info: Dictionary) -> void:
 			regard.saw_harlan("caught_him" if verb == &"cheat_true" else "accused_him", at, harlan, accused, [], true)
 	if news != null:
 		news.table(verb, info, at)
+
+
+## Of `ids` (the men sat at the cards), those who won't deal you in (#1483): each holds his own version of
+## catching you cheating (TownNews `cards` `cheated`) from within the card game's `you_cheat.refuse_days`.
+func refuses_you(ids: Array) -> Array:
+	var out := []
+	if news == null:
+		return out
+	var days := int((cards.data.get("you_cheat", {}) as Dictionary).get("refuse_days", 3)) if cards else 3
+	for id: Variant in ids:
+		var day := news.caught_cheating(StringName(String(id)))
+		if day >= 0 and town_day() - day <= days:
+			out.append(String(id))
+	return out
 
 
 ## The town drunk (TownDrunk, #1312) and his notes about town (DrunkNotes).
@@ -256,6 +283,10 @@ func _ready() -> void:
 			_your_hands += 1
 		)
 	cards.you_did.connect(_on_table_deed)
+	# Your cheat (#1483): how the town has you softens a man's answer; the men who caught you lately
+	# won't deal you in.
+	cards.regard = regard
+	cards.refuses = refuses_you
 	# The town drunk (#1312): his jibes and answers, and his notes about town.
 	if data.has("drunk") and not roster._person(TownDrunk.ID).is_empty():
 		drunk = TownDrunk.new(self, data.drunk)

@@ -36,7 +36,11 @@ VERBS = {
     "raise": (["sit s", "ans_turn any 400"], ["press fire"], r"\braise|rais|big bet|proud|bet like"),
     "bluff": (["sit s", "ans_turn weak 300"], ["press fire"], r"bluff|\bnothing\b|rais|big bet|lie|liar|bet like"),
     "lose_pot": (["sit s"], ["ans_lose 300"], r"\bpot\b|lost|losing|lose|cleaned|unlucky|took you"),
-    "cheat": (["sit s", "wait 20", "look earl"], ["press shout"], r"cheat|bottom|deal(ing|t)? (off|from)|sleeve|crook|accus|calling me|called earl"),
+    # Your own cheat (#1483): your deal, the key held, your last card off the bottom (`ans_cheat`); `cheat` the
+    # dials as they are (seen or not by the men's own eyes), `cheat_seen` made sure for whoever has your hands in view.
+    "cheat": (["sit s", "wait 20"], ["ans_cheat as_is 90"], r"cheat|bottom|top of the deck|off the top|sleeve|hands|pot goes back|seen (enough|his deal)"),
+    "cheat_seen": (["sit s", "wait 20"], ["ans_cheat sure 90"], r"cheat|bottom|top of the deck|off the top|sleeve|hands|pot goes back|seen (enough|his deal)"),
+    "call_cheat": (["sit s", "wait 20", "look earl"], ["press shout"], r"cheat|bottom|deal(ing|t)? (off|from)|sleeve|crook|accus|calling me|called earl"),
     "stand": (["sit s", "wait 30"], ["stand"], r"leav|quit|go(ing)? so soon|money|cash|up and|walk(ing)? off"),
     "watch": (["goto 18.6 1.2 -17.4 90", "ans_close earl 1.6"], ["wait 0.1"], r"sit|chair|deal you|join|play|watch(ing)?|seat"),
     "knock": (["walk saloonb_front_in", "turn 180"], ["press shove"], r"knock|door|bang"),
