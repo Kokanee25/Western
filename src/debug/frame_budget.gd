@@ -29,8 +29,8 @@ extends Resource
 ## own tick, #434). By prefix, and by name; `people_prep_sum` is the workers' summed time.
 @export var inside_prefixes: Array[String] = ["fire_", "smoke_", "blast_", "cut_", "settle_", "bu_", "analysis_", "rr_"]
 ## (#1323: the train's own steps are inside `train`; `sight_sync` inside whichever system asks Sight first
-## in a tick. Each was counted again in "else".)
-@export var inside: Array[StringName] = [&"lines_senses", &"civ_fire_look", &"people_prep_sum", &"card_say",
+## in a tick. Each was counted again in "else". #1439: `people_grid`, the shared list, inside the first look's `senses`.)
+@export var inside: Array[StringName] = [&"lines_senses", &"people_grid", &"civ_fire_look", &"people_prep_sum", &"card_say",
 		&"train_strike", &"train_carry", &"train_bridge", &"train_lookout", &"train_rails", &"sight_sync"]
 ## Memory (#1259, Sean 2026-11-25: "the buildings are taking too much memory"): what a building may cost a
 ## member, in KB of Godot's static memory (tools/member_memory.gd builds one alone and takes it apart;
