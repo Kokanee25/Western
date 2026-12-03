@@ -1328,13 +1328,13 @@
 			"at": [
 				2.0,
 				-1.52,
-				9.4
+				8.95
 			],
 			"look": [
 				2.0,
-				10.4
+				10.1
 			],
-			"_doc": "at the coffin racks"
+			"_doc": "at the coffin racks (#1487: the rack 1.4 deep, its front at 9.39)"
 		},
 		{
 			"id": "stair_foot",
@@ -2250,18 +2250,28 @@
 					"at": [
 						1.9,
 						-2.67,
-						10.4
+						10.09
 					],
 					"facing": 0,
 					"use": "a coffin rack along the cross wall"
 				},
 				{
 					"id": "rack_low",
+					"kit": "coffin_pine",
+					"at": [
+						1.9,
+						-2.33,
+						9.74
+					],
+					"facing": 0
+				},
+				{
+					"id": "rack_low_back",
 					"kit": "coffin_hex",
 					"at": [
 						1.9,
 						-2.33,
-						10.4
+						10.44
 					],
 					"facing": 0
 				},
@@ -2271,10 +2281,20 @@
 					"at": [
 						1.9,
 						-1.63,
-						10.4
+						9.74
 					],
 					"facing": 0,
-					"use": "his stock: a pine coffin made up, not yet stained (#1477: the target's pale coffins; the black casket read as a void)"
+					"use": "his stock: pine coffins made up, not yet stained (#1477: the target's pale coffins; the black casket read as a void)"
+				},
+				{
+					"id": "rack_high_back",
+					"kit": "coffin_pine",
+					"at": [
+						1.9,
+						-1.63,
+						10.44
+					],
+					"facing": 0
 				},
 				{
 					"id": "safety",

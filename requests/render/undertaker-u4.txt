@@ -1,0 +1,2 @@
+# #1487 U4: the critic's leftovers: ice under glass, the zinc cooler, the pale open coffin, the pump and shelf stocked, the rack two deep.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=parlour,showroom_coffins,lid,rack,coffins,embalming,embalming_shelves,ice,ice_bin
