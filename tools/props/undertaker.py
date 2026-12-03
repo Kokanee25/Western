@@ -454,7 +454,7 @@ def shroud_shelf():
 
 
 # --- Ice and the corpse cooler ---------------------------------------------------------------------
-ICE_H, ICE_SD = 0.46, 0.36  # (#1477: walls 0.6 high hid the sawdust, 0.3 deep, from the room: lower walls, more sawdust)
+ICE_H, ICE_SD = 0.40, 0.40  # (#1490: walls 0.40, the bin full: the sawdust at their rim) (#1477: walls 0.6 high hid the sawdust, 0.3 deep, from the room: lower walls, more sawdust)
 ICE_BLOCKS = [(-0.3, -0.2), (0.15, -0.2), (-0.3, 0.2), (0.15, 0.2)]   # each block's middle (x, z) in the bin
 ICE_YAW = [-2.67, 1.5, -0.45, -1.29]   # each block a little turned (degrees about y), the bake's and its shell's
 ICE_BLOCK = (0.40, 0.42, 0.36)
@@ -483,7 +483,7 @@ def ice_bin():
         ms.append(drawn(member("wall_" + n, "furniture_frame", [L, H, 0.04], [0, 0.04 + H * 0.5, s * (W * 0.5 - 0.02)]), "ice_bin", "Wall" + n.upper()))
     for s, n in ((-1, "w"), (1, "e")):
         ms.append(drawn(member("end_" + n, "furniture_frame", [0.04, H, W - 0.08], [s * (L * 0.5 - 0.02), 0.04 + H * 0.5, 0]), "ice_bin", "End" + n.upper()))
-    sd = SD - ICE_SINK  # (#1490) the member under the blocks; the baked surface 15 cm over their feet
+    sd = SD - ICE_SINK  # (#1490) the member under the blocks; the baked surface 15 cm over their feet (25 broke the thin member under 55 kg blocks)
     ms.append(drawn(member("sawdust", "furniture_top", [L - 0.12, sd, W - 0.12], [0, 0.04 + sd * 0.5, 0], wood="hay"), "ice_bin", "Sawdust"))
     top = 0.04 + sd
     bx, by, bz = ICE_BLOCK
@@ -495,7 +495,7 @@ def ice_bin():
     ch = drawn(_ice("chip", list(csize), [cx, top + by + csize[1] * 0.5, cz]), "ice_bin", "Chip")
     ch["dress"] = [ice_shell(csize, ch["at"], cyaw)]
     ms.append(ch)
-    return prop("ice_bin", "The ice bin (#1181, baked #1474; ice cut in winter and kept in sawdust, the period note): a planked pine box 1.3 by 0.9 by 0.64, red-brown sawdust 30 cm deep heaped round four blocks of pond ice 40 by 42 by 36 cm standing in it, sunk 15 cm in it (#1490), their tops proud of the bin, a fifth block laid across two. The ice is members (they don't burn). 10 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+    return prop("ice_bin", "The ice bin (#1181, baked #1474; ice cut in winter and kept in sawdust, the period note): a planked pine box 1.3 by 0.9 by 0.64, red-brown sawdust 30 cm deep heaped round four blocks of pond ice 40 by 42 by 36 cm standing in it, sunk 15 cm in a full bin (#1490), their tops proud of the bin, a fifth block laid across two. The ice is members (they don't burn). 10 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
                 ms, wood="weathered_pine")
 
 
@@ -533,7 +533,10 @@ RACK_D = 1.4   # (#1487: 0.78, one coffin a tier, read as "a ladder-like frame":
 # Each tier's bearers' foot (their rails' top). (#1490: at 1.0 the upper front rail, 22 cm over the lower coffins, was seen
 # across them from a standing eye, "a crossbar through the lower coffin": it now sits just over their lids, a lintel.)
 RACK_TIERS = (0.3, 0.9)
-RACK_BED = 0.04   # a bearer's depth: a coffin's foot is a tier + this
+RACK_BED = 0.04
+# (#1490: a front rail at 0.9 crossed the lower coffins' faces in the store's view) the upper tier's front rail sits
+# back at the middle, under where its two coffins meet, on a middle pair of posts: nothing in front between the tiers.
+RACK_MID_H = RACK_TIERS[1]   # a bearer's depth: a coffin's foot is a tier + this
 
 
 def coffin_rack():
@@ -544,12 +547,16 @@ def coffin_rack():
         for sz in (-1, 1):
             pid = "post%d%d" % (sx > 0, sz > 0)
             ms.append(drawn(member(pid, "post", [0.08, 1.55, 0.08], [sx * (L * 0.5 - 0.04), 0.775, sz * (D * 0.5 - 0.04)]), "coffin_rack", "P" + pid[1:]))
+    for sx in (-1, 1):  # (#1490) the middle posts, carrying the upper tier's set-back front rail
+        pid = "postm%d" % (sx > 0)
+        ms.append(drawn(member(pid, "post", [0.08, RACK_MID_H, 0.08], [sx * (L * 0.5 - 0.04), RACK_MID_H * 0.5, 0.0]), "coffin_rack", "Pm%d" % (sx > 0)))
     for j, y in enumerate(RACK_TIERS):
         for s, n in ((-1, "b"), (1, "f")):
-            ms.append(drawn(member("rail%d%s" % (j, n), "furniture_frame", [L - 0.16, 0.08, 0.05], [0, y - 0.04, s * (D * 0.5 - 0.04)]), "coffin_rack", "Rail%d%s" % (j, n)))
+            z = s * (D * 0.5 - 0.04) if (j == 0 or s < 0) else 0.0
+            ms.append(drawn(member("rail%d%s" % (j, n), "furniture_frame", [L - 0.16, 0.08, 0.05], [0, y - 0.04, z]), "coffin_rack", "Rail%d%s" % (j, n)))
         for k, x in enumerate((-0.7, 0.7)):
             ms.append(drawn(member("bearer%d%d" % (j, k), "furniture_top", [0.08, 0.04, D - 0.08], [x, y + 0.02, 0]), "coffin_rack", "Bearer%d%d" % (j, k)))
-    return prop("coffin_rack", "A coffin rack (#1181, baked #1474): four 8 cm posts, two tiers of side rails with two bearers across each, its tiers' tops at 0.34 and 0.94 m (#1490) for coffins lying along it, two side by side a tier (1.4 m deep, #1487); planed pine, chamfered. Under the cellar's 2.26 m. 16 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+    return prop("coffin_rack", "A coffin rack (#1181, baked #1474): four 8 cm posts, two tiers of side rails with two bearers across each, its tiers' tops at 0.34 and 0.94 m (#1490) for coffins lying along it, two side by side a tier (1.4 m deep, #1487); planed pine, chamfered. Under the cellar's 2.26 m. 18 physics bodies (#1490: the upper front rail set back on middle posts). Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
                 ms, wood="weathered_pine")
 
 

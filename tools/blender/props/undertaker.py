@@ -502,7 +502,7 @@ def ice():
             dx = max(0.0, abs(x - cx) - bx * 0.5)
             dz = max(0.0, abs(z - cz) - bz * 0.5)
             d = math.hypot(dx, dz)
-            y += 0.06 * math.exp(-d * d / 0.006)  # (#1490: less heap now the blocks are sunk 15 cm)
+            y += 0.08 * math.exp(-d * d / 0.006)  # (#1490: less heap now the blocks are sunk 15 cm in a full bin)
         y += 0.008 * math.sin(x * 61 + 0.7) * math.sin(z * 53 + 2.1) + 0.006 * math.sin(x * 97 - z * 83)
         wall = min(x + L * 0.5, L * 0.5 - x, z + W * 0.5, W * 0.5 - z)
         y += 0.06 * math.exp(-wall * wall / 0.003)
@@ -700,9 +700,12 @@ def rack():
     for sx in (-1, 1):
         for sz in (-1, 1):
             parts.append((box("Post%d%d" % (sx > 0, sz > 0), [0.08, 1.55, 0.08], (sx * (L * 0.5 - 0.04), 0.775, sz * (D * 0.5 - 0.04)), bevel=0.008), "pine_raw"))
-    for j, y in enumerate(N.RACK_TIERS):  # (#1490: the upper tier lowered to just over the lower coffins' lids)
+    for sx in (-1, 1):  # (#1490) the middle posts under the upper tier's set-back front rail (N.coffin_rack)
+        parts.append((box("Pm%d" % (sx > 0), [0.08, N.RACK_MID_H, 0.08], (sx * (L * 0.5 - 0.04), N.RACK_MID_H * 0.5, 0.0), bevel=0.008), "pine_raw"))
+    for j, y in enumerate(N.RACK_TIERS):  # (#1490: the upper tier lowered, its front rail set back to the middle)
         for s, n in ((-1, "b"), (1, "f")):
-            parts.append((box("Rail%d%s" % (j, n), [L - 0.16, 0.08, 0.05], (0, y - 0.04, s * (D * 0.5 - 0.04)), bevel=0.006), "pine_raw"))
+            z = s * (D * 0.5 - 0.04) if (j == 0 or s < 0) else 0.0
+            parts.append((box("Rail%d%s" % (j, n), [L - 0.16, 0.08, 0.05], (0, y - 0.04, z), bevel=0.006), "pine_raw"))
         for k, x in enumerate((-0.7, 0.7)):
             parts.append((box("Bearer%d%d" % (j, k), [0.08, 0.04, D - 0.08], (x, y + 0.02, 0), bevel=0.005), "pine_raw"))
     metal.export_baked("coffin_rack", parts, size=1024, recalc_normals=True)
