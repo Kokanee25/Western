@@ -68,8 +68,9 @@ VERBS = {
                ["press shout"], r"arrest|took him|taken|law|deputy|badge|stranger|hands"),
     "let_go": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge", "ans_outlaw 1.6", "press shout",
                 "wait 3"], ["press shove"], r"let (him|that|the)|go free|turned? (him )?loose|walk(ed)? off|let go"),
-    "jail": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge", "ans_outlaw 1.6", "press shout",
-              "wait 3"], ["walk saloonb_front_in", "walk jail", "wait 4", "ans_law"], r"jail|lock|cell|behind bars|put (him )?(away|in)"),
+    # The jail: the arrest made at its door (`goto jail`; the bridge's walk can't route out of saloon B to it).
+    "jail": (["goto jail", "turn 180", "ans_badge", "ans_outlaw 1.6"], ["press shout", "wait 4", "ans_law"],
+             r"jail|lock|cell|behind bars|put (him )?(away|in)"),
     "drunk_tank": (["goto 18.6 1.2 -17.4 90", "walk miner", "ans_badge", "ans_drunk miner", "ans_face miner"],
                    ["press shout", "wait 3", "walk saloonb_front_in", "walk jail", "wait 4", "ans_law"], r"jail|drunk|sleep it off|tank|cell|lock"),
     "look_away": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge"],

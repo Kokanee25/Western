@@ -488,6 +488,13 @@ func test_a_crime_answered_in_time() -> void:
 	check(law.crime(t.folk.news.fight_of(ab[0], ab[1]), t.harlan), "a window")
 	Events.shouted.emit(t.harlan, &"hey")
 	check(law.windows().is_empty(), "his shout answers it")
+	# G taken by TownLaw itself (a shout taker: the drunk tank's word, a drunk by) answers it first (#1433 merge 5:
+	# the bench's G at a fight led the drunk rancher off instead, and the fight ran out as looked away).
+	ab = _fight(men, 6.0)
+	law.crime(t.folk.news.fight_of(ab[0], ab[1]), t.harlan)
+	check(law.shout_words(t.harlan).begins_with("Break it up"), "his word is on the fight")
+	law.shouted(t.harlan)
+	check(law.windows().is_empty(), "G answers it")
 	# Stepping between them answers it.
 	var cd := _fight([men[2], men[3]], 6.0)
 	law.crime(t.folk.news.fight_of(cd[0], cd[1]), t.harlan)

@@ -332,6 +332,8 @@ func _answer(verb: StringName, deed: String, his: String, man: HumanBody, whom: 
 
 ## G at the cell: the words when there's a kept man by (else "": not this shout's).
 func shout_words(p: Node3D) -> String:
+	if _crime_near(p):
+		return "Break it up! That's enough."  # (#1433 merge 5: before the drunk tank's G, or a drunk by took it)
 	if _kept_by(p) != "":
 		return "Go on. You're free to go."
 	if not _led.is_empty():
@@ -341,7 +343,9 @@ func shout_words(p: Node3D) -> String:
 
 func shouted(p: Node3D) -> void:
 	var k := _kept_by(p)
-	if k != "":
+	if _crime_near(p):
+		answered(p)
+	elif k != "":
 		let_go(k, p)
 	elif not _led.is_empty():
 		for pid: StringName in _led.keys():
@@ -350,6 +354,16 @@ func shouted(p: Node3D) -> void:
 		var m := drunk_in_front(p as Player)
 		if m != null:
 			lead(m)
+
+
+## A crime's window open within `look_m` of Harlan: his G is his word on it, whoever else is by.
+func _crime_near(p: Node3D) -> bool:
+	if p == null:
+		return false
+	for w: Dictionary in _windows:
+		if p.global_position.distance_to(w.at as Vector3) <= _n("look_m", 15.0):
+			return true
+	return false
 
 
 ## The kept man let go from where Harlan stands: within `let_go_m` of the cell's door, the first kept.
