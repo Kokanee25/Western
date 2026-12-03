@@ -50,7 +50,7 @@ const LOOK_EVERY := 1.0
 ## Overnight, this big and more reaches everyone; less, and only told, it fades.
 const OVERNIGHT := 0.5
 ## The size of a version by what it holds.
-const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3, &"law": 0.35, &"fight": 0.2}
+const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"hole": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3, &"law": 0.35, &"fight": 0.2}
 ## The bar (#1292, BarService): a round Harlan stood the house, Harlan drunk, the deputy drinking on duty; a
 ## record of its own like the table's (`rough` true, never merged with shots, told after `ROUGH_TELL_S`),
 ## `bar` the verb. Held by the men the bar names and those who saw it.
@@ -84,6 +84,14 @@ const ROUGH_SEEN_M := 20.0
 ## beside him in the same breath, with Harlan stood there (#1272's bench). The look and the word at it are
 ## CivilianBrain's; the talk is for after.
 const ROUGH_TELL_S := 30.0
+## A hole Harlan shot in a wall (#1495, ShotHoles): a record of its own (`hole` true, `rough` true: never merged
+## with the shots, told after `ROUGH_TELL_S`), `holes` how many, `n` the wall's outward normal; again within
+## `SAME_S` and `HOLE_SAME_M`, the same record. Held by the men who saw him fire (`saw`) and those who later
+## see the hole (`found`: who, at whom and when unknown, till he makes them up, `guess`). Its wrong slots
+## when told: who fired, at whom, which night (`day`).
+const HOLE_SAME_M := 3.0
+## A hole's night not known (a found version's `day`): days are counted from 1, and a made-up night can fall before it.
+const NO_DAY := -999
 ## The player in the records.
 const HARLAN := &"harlan"
 
@@ -401,6 +409,114 @@ func _rough(harlan: Node3D, man: HumanBody, at: Vector3) -> void:
 			v.where = _place(at)
 
 
+## Harlan's ball in a wall at `at` (#1495, ShotHoles): the hole's record (`n` the wall's outward normal,
+## `whom` the man it was fired at, if any), and a `saw` version for each townsman who saw him fire, within
+## `ROUGH_SEEN_M` (his Senses: the shot's sound alone tells him nothing of where it went).
+func hole(harlan: Node3D, at: Vector3, n: Vector3, whom := &"", member := &"") -> Dictionary:
+	var r := {}
+	var now := Engine.get_physics_frames()
+	for i in range(records.size() - 1, -1, -1):
+		var x: Dictionary = records[i]
+		if x.get("hole", false) and (x.at as Vector3).distance_to(at) <= HOLE_SAME_M \
+				and float(now - int(x.last_frame)) / Engine.physics_ticks_per_second < SAME_S:
+			r = x
+			break
+	if r.is_empty():
+		r = _new_record(&"rough", at)
+		r["rough"] = true
+		r["hole"] = true
+		r["holes"] = 0
+		r["n"] = n
+		r["member"] = String(member)
+		r.who = HARLAN
+		r.whom = whom
+	r.holes = int(r.holes) + 1
+	r.last_frame = now
+	if r.whom == &"" and whom != &"":
+		r.whom = whom
+	for b: CivilianBrain in brains:
+		if not is_instance_valid(b) or b.body == null or not b.body.physiology.is_conscious() or harlan == null:
+			continue
+		if b.body.global_position.distance_to(harlan.global_position) > ROUGH_SEEN_M or b.senses == null or not b.senses.sees(harlan):
+			continue
+		var v := _version(b.body.person_id, r, &"saw")
+		v.how = &"saw"
+		v["hole"] = true
+		v["day"] = int(r.day)
+		v.who = HARLAN
+		v.whom = r.whom
+		v.shots = int(r.holes)
+		if v.where == "":
+			v.where = _place(at)
+	return r
+
+
+## `pid` sees the hole of record `rid` (#1495) and holds nothing of it yet: a `found` version, nothing in it
+## but the hole and where (who, at whom and which night are for him to make up, `guess`).
+func found_hole(pid: StringName, rid: int) -> Dictionary:
+	var r := record(rid)
+	if r.is_empty() or not r.get("hole", false) or not version_of(pid, rid).is_empty():
+		return {}
+	var v := _version(pid, r, &"found")
+	v["hole"] = true
+	v["day"] = NO_DAY
+	v.where = String(r.where)
+	return v
+
+
+## The holes' records (#1495).
+func holes() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for r: Dictionary in records:
+		if r.get("hole", false):
+			out.append(r)
+	return out
+
+
+## What `pid` hasn't of his hole's story he makes up (#1495: a regular telling it), by his seed and `rid`:
+## who (a man of `who_from`, never Harlan: he didn't see him), at whom (`whom_from`, or nobody) and which
+## night (`nights` back, never the right one). Kept: he tells the same tale again, and it's what he passes on.
+func guess(pid: StringName, rid: int, who_from: Array, whom_from: Array, nights := [2, 4]) -> Dictionary:
+	var v := version_of(pid, rid)
+	var r := record(rid)
+	if v.is_empty() or r.is_empty():
+		return v
+	var rng := RandomNumberGenerator.new()
+	rng.seed = TownScript.seed_of(String(pid), "hole:%d" % rid)
+	var made: Array[String] = []
+	if v.who == &"":
+		var can := who_from.filter(func(x: Variant) -> bool: return StringName(String(x)) != pid and StringName(String(x)) != HARLAN)
+		if not can.is_empty():
+			v.who = StringName(String(can[rng.randi() % can.size()]))
+			made.append("who")
+	if v.whom == &"" and not whom_from.is_empty():
+		var can := whom_from.filter(func(x: Variant) -> bool: return StringName(String(x)) != pid and StringName(String(x)) != v.who)
+		if not can.is_empty():
+			v.whom = StringName(String(can[rng.randi() % can.size()]))
+			made.append("whom")
+	if int(v.get("day", NO_DAY)) == NO_DAY:
+		v["day"] = int(r.day) - rng.randi_range(int(nights[0]), int(nights[1]))
+		made.append("day")
+	if not made.is_empty():
+		v.wrong = ",".join(made)
+	return v
+
+
+## Which night `day` was, said on town day `today` (#1495).
+static func night_of(day: int, today: int) -> String:
+	var n := today - day
+	if day == NO_DAY:
+		return "one night"
+	match n:
+		0:
+			return "tonight"
+		1:
+			return "last night"
+		2:
+			return "two nights back"
+	return "a few nights back" if n < 7 else "a while back"
+
+
 func _on_died(p: Node, _cause: StringName) -> void:
 	if not p is HumanBody:
 		return
@@ -609,6 +725,8 @@ static func kind_of(v: Dictionary) -> StringName:
 		return &"law"
 	if v.get("fight", false):
 		return &"fight"
+	if v.get("hole", false):
+		return &"hole"
 	if v.get("rough", false):
 		return &"rough"
 	return &"shots" if int(v.shots) > 0 else &""
@@ -647,6 +765,9 @@ func _told(teller: StringName, hearer: StringName, rid: int, how := &"told") -> 
 
 ## One slot dropped, or swapped for a likely wrong one.
 func _go_wrong(v: Dictionary) -> void:
+	if v.get("hole", false):
+		_hole_wrong(v)
+		return
 	var can: Array[String] = []
 	if v.first != &"" and v.whom != &"" and v.who != &"" and v.who != v.whom:
 		can.append("first")  # "Earl drew first, I heard" (or the other way about)
@@ -668,6 +789,28 @@ func _go_wrong(v: Dictionary) -> void:
 			v.who = &""
 		"where":
 			v.where = ""
+	v.wrong = slot
+
+
+## A hole's story told on (#1495): who fired swapped for another man of the town (or lost), at whom
+## likewise, or the night moved one or two back.
+func _hole_wrong(v: Dictionary) -> void:
+	var can: Array[String] = ["day"]
+	if v.who != &"":
+		can.append("who")
+	if v.whom != &"":
+		can.append("whom")
+	var slot: String = can[_rng.randi() % can.size()]
+	var others: Array[StringName] = _town()
+	match slot:
+		"who", "whom":
+			var was: StringName = v[slot]
+			var pick := &""
+			if not others.is_empty() and _rng.randf() < 0.7:
+				pick = others[_rng.randi() % others.size()]
+			v[slot] = pick if pick != was else &""
+		"day":
+			v["day"] = int(v.get("day", _day())) - (1 if _rng.randf() < 0.6 else 2)
 	v.wrong = slot
 
 
@@ -972,12 +1115,14 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 	var v := version_of(pid, rid)
 	if v.is_empty():
 		return ""
+	if v.get("hole", false) and folk != null and folk.holes != null:
+		folk.holes.fill(pid, rid)  # (a hole's story: what he didn't see he makes up as he tells it, #1495)
 	var here := _here(pid, rid)
 	var slots := {"who": "you" if v.who == HARLAN and to == HARLAN else name_of(v.who), "whom": "me" if v.whom == pid else _whom(v),
 			"where": v.where if v.where != "" else "the street", "shots": _count(int(v.shots)).to_lower(),
 			"teller": name_of(v.by) if v.by != &"" else "somebody",
 			"at": "right here" if here else "by " + (v.where if v.where != "" else "the street"),
-			"Who": _cap(name_of(v.who))}
+			"Who": _cap(name_of(v.who)), "when": night_of(int(v.get("day", NO_DAY)), _day())}
 	var parts: Array[String] = []
 	var k := kind_of(v)
 	var head: Array = []
@@ -1013,6 +1158,16 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 			slots.who = "I"
 			slots.Who = "I"
 		head = ["news.fight"]
+	elif k == &"hole":
+		# A hole in a wall (#1495): to his face, "you"; the wall's keeper's own ".mine"; whoever fired, else nobody.
+		var mine := String(record(rid).get("keeper", "")) == String(pid)
+		var base := "news.hole.mine" if mine else "news.hole"
+		if v.who == HARLAN and to == HARLAN:
+			head = [base + ".you", "news.hole.you"]
+		elif v.who != &"":
+			head = [base + ".who", "news.hole.who"] if v.whom == &"" else [base + ".whom", "news.hole.whom", "news.hole.who"]
+		else:
+			head = [base + ".nobody", "news.hole.nobody"]
 	elif k == &"rough":
 		# A shove (#1272): to his face, "you"; the man it was done to says "me".
 		head = ["news.rough.you"] if v.who == HARLAN and to == HARLAN else (["news.rough"] if v.who != &"" else ["news.rough.nobody"])
@@ -1031,7 +1186,7 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 		var how := "saw" if v.how == &"saw" else ("told" if v.how == &"told" else "heard")
 		parts.append(_worded(pid, rid, ["news.first." + how, "news.first.heard"], slots,
 				"%s drew first, %s." % [_cap(_whom(v)), "I saw it" if v.how == &"saw" else "I heard"]))
-	elif int(v.shots) > 1 and k != &"shots":
+	elif int(v.shots) > 1 and k != &"shots" and k != &"hole":
 		parts.append(_worded(pid, rid, ["news.count.told"] if v.how == &"told" else ["news.count"], slots,
 				_count(int(v.shots)) + ", " + ("I counted." if v.how != &"told" else "they say.")))
 	if v.how == &"told" and v.by != &"":
@@ -1109,6 +1264,13 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 			return "%s arrested %s, %s." % [doer, _whom(v), at]
 		&"fight":
 			return "%s went for %s, %s." % [_cap(name_of(v.who)), _whom(v), at]
+		&"hole":
+			var when := night_of(int(v.get("day", NO_DAY)), _day())
+			if v.who == &"":
+				return "Somebody put a ball in that wall, %s." % when
+			if v.whom != &"":
+				return "%s put that hole there, %s, shooting at %s." % [_doer(v, to), when, _whom(v)]
+			return "%s put that hole there, %s." % [_doer(v, to), when]
 		&"rough":
 			if v.who != &"":
 				return "%s shoved %s about, %s." % [_doer(v, to), _whom(v), at]

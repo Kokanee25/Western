@@ -1270,6 +1270,147 @@
      "takes": []
     },
     {
+     "id": "news.hole.you",
+     "speaker": "townsman",
+     "trigger": "His version told to Harlan's face, pointing at the hole: he saw Harlan put a ball in the saloon's wall, or was told so (#1495); {when} which night, {whom} the man it was fired at",
+     "when": "hole; who Harlan; told to him",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "That's yours, {when}. Barkeep ain't forgot it.",
+       "status": "new"
+      },
+      {
+       "text": "You put that there, {when}. I was stood right here.",
+       "status": "new"
+      },
+      {
+       "text": "See that? That's your doing, {when}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.hole.who",
+     "speaker": "townsman",
+     "trigger": "His version, pointing at the hole, told to the new man (#1495): who he holds fired it, often wrong (made up if he only found the hole, or slipped in the telling); {when} which night, may be wrong",
+     "when": "hole; who known; nobody shot at",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} put that there, {when}. Drunk as a lord.",
+       "status": "new"
+      },
+      {
+       "text": "See that hole? {Who}, {when}. Missed the lamp by a foot.",
+       "status": "new"
+      },
+      {
+       "text": "That's {who}'s, {when}. Fired at the ceiling and got the wall.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.hole.whom",
+     "speaker": "townsman",
+     "trigger": "His version, pointing at the hole (#1495): who fired and at whom, often wrong; {when} which night",
+     "when": "hole; who and whom known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} put that there, {when}. Shooting at {whom}, and missed him clean.",
+       "status": "new"
+      },
+      {
+       "text": "See that? {Who} took a shot at {whom}, {when}. Missed by a hand.",
+       "status": "new"
+      },
+      {
+       "text": "{Who}, {when}. Had words with {whom} and let fly.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.hole.nobody",
+     "speaker": "townsman",
+     "trigger": "His version, pointing at the hole: he knows nobody who did it (#1495)",
+     "when": "hole; who unknown",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody put a ball in that wall, {when}. Nobody's owning up.",
+       "status": "new"
+      },
+      {
+       "text": "See that hole? Nobody knows whose, {when}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.hole.mine.you",
+     "speaker": "townsman",
+     "trigger": "The keeper's own (the barkeep), to Harlan's face, at his wall: he holds Harlan did it (#1495)",
+     "when": "hole; keeper; who Harlan; told to him",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "That's my wall you put a ball in, {when}. I'll have two dollars for it.",
+       "status": "new"
+      },
+      {
+       "text": "You see that, mister? My wall, your iron, {when}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.hole.mine.who",
+     "speaker": "townsman",
+     "trigger": "The keeper's own, at his wall (#1495): who he holds did it, maybe wrong",
+     "when": "hole; keeper; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} shot my wall, {when}. Ain't paid for it neither.",
+       "status": "new"
+      },
+      {
+       "text": "That's {who}'s doing, {when}. My good wall.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.hole.mine.nobody",
+     "speaker": "townsman",
+     "trigger": "The keeper's own, at his wall, nobody known (#1495)",
+     "when": "hole; keeper; who unknown",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Some fool shot my wall, {when}. Find him and I'll stand you a drink.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
      "id": "news.bar.round.you",
      "speaker": "townsman",
      "trigger": "His version told to Harlan's face: Harlan stood the house a round (#1292)",

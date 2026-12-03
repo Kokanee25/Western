@@ -34,9 +34,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   (#1230: `set.hall`, `_bind_hall_set`, ways `saloonb_*`). Facts still say "yard" (`nolaw.seen_from`,
   `nolaw.earl_died`). Open: the room's sounds are synth stand-ins (#807); react.fight*, body_child, kett.meal
   untriggered; nobody carries the body. A spot's `hall` is its building for the barks (#1240).
-- **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
-  exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
-  slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
+- **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard): `heard.*` exchanges by distance and walls; 20
+  `story` ones wait on Sean's OK. Open: no Sunday at the church; unjudged on screen.
 - **The law's verbs** (#1433, `docs/briefs/law-verbs.md`, done; `TownLaw`): arrest, jail, let go, drunk tank and look
   away answered (lab 20 x 1000 and the bench); lines PROPOSED; unjudged on screen. No townsman starts a fight in the game
   yet (the lab's incident and the bench's `ans_fight` do). Next: Sean's call.
@@ -50,10 +49,12 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
   untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
 - **The real card game** (#1294; LAYOUT CardGame "The real game", "Your cheat", PlayerCards): unjudged on a real screen.
-  From No Law's next night the miner and loudmouth sit with the drifter (#1427). **Your cheat** (#1483, `TableCheat`):
-  R held through your deal (off the bottom) or your draw (a palm); seen only by eyes on your hands in the light;
-  answered look..gun by temper, stakes, regard; refused a seat `refuse_days`. Lines PROPOSED (#1150). Open: no tells read;
-  nobody draws over a hand (no townsman carries a gun at the table).
+  **Your cheat** (#1483, `TableCheat`): R held through your deal or draw; seen only by eyes on your hands in the light;
+  answered look..gun; refused a seat `refuse_days`. Open: no tells read; nobody draws over a hand.
+- **A hole you shot in the saloon** (#1495, `ShotHoles`; LAYOUT "src/people"): held by who saw you fire or sees the hole;
+  the next evening a regular points at it and tells it, made up or slipped (who, at whom, the night); the barkeep's
+  `holed_wall`. Lines PROPOSED (#1150). Open: only saloon B's room (no other building's walls); the regular's point is
+  unjudged on screen; #1274's rows left after #1484.
 
 - **The drink** (#1292; LAYOUT "src/player" PlayerDrink, "src/people" the bar): a purse, the bar, a real glass (E held
   throws it, #1284), the dial; answers, news `bar`. Unjudged on screen. Open: only the valley's bar has a BarService.
@@ -68,9 +69,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323; `docs/briefs/sixty-people.md`; steps 1-2 done, #1439, #1471): hitboxes parked
-  (`PartsSync`: a new BODY_PARTS cast calls `along` first); physics 1.1-1.3 (Sean's) at +56, the step unexplained.
-  `perf_bench --frame-parts`, `--phys-probe` (noisy), `--parts-ab`. Trap: this workspace drifts ~1.4× day to day.
+- **Sixty people** (#1323, steps 1-2 done): hitboxes parked (`PartsSync`); `perf_bench --frame-parts`, `--parts-ab`.
+  Trap: this workspace drifts ~1.4× day to day.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`; LAYOUT "src/creatures"): E at a tied horse, a fade, the clock on, you at the place's
@@ -90,12 +90,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone first, then `--files=`. Left: #1332.
 
-- **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers, cars dig in and telescope, parts break by
-  their own blows (`WreckBreaks`; `results/2026-12-01_landing3/`). Next: the timbers and the creek.
+- **The Bridge Is Out, stretch** (#1399 landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
 
-- **Balls into walks and men** (#1459, `tests/test_boardwalk_shot.gd`, `test_ball_through_men.gd`): every walk stands as
-  built (`test_valley_town`); a ball pays a man's skin in and out (`Anatomy.SKIN_J_PER_CM2`). Lab records
-  `walk_members_broken`, `most_people_one_ball`. Items 3-10 of #1459 open.
+- **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
 ## Open problems
 - **The valley's people tests** (#925): sample a people test's odds by running its scene many times in one

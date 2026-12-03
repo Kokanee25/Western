@@ -37,7 +37,8 @@ func save_dict() -> Dictionary:
 			"news": vf.news.save_dict() if vf.news else {}, "news_day": vf._news_day, "dead_out": dead,
 			"kept": vf.kept.duplicate(true), "regard": vf.regard.save_dict() if vf.regard else {},
 			"overheard": vf.overheard.save_dict() if vf.overheard else {},
-			"drunk": vf.drunk.to_dict() if vf.drunk else {}, "law": vf.law.to_dict() if vf.law else {}, "notes": vf.notes.to_dict() if vf.notes else {}}
+			"drunk": vf.drunk.to_dict() if vf.drunk else {}, "law": vf.law.to_dict() if vf.law else {}, "notes": vf.notes.to_dict() if vf.notes else {},
+			"holes": vf.holes.save_dict() if vf.holes else {}}
 
 
 ## A save's town day put back on a fresh town, before its people's bodies are (`SaveGame.apply`):
@@ -61,6 +62,8 @@ func load_dict(d: Dictionary) -> void:
 		vf.law.from_dict(d.get("law", {}))  # the jail's book (#1433)
 	if vf.notes:
 		vf.notes.from_dict(d.get("notes", {}))
+	if vf.holes:
+		vf.holes.load_dict(d.get("holes", {}))  # the holes told and held against you (#1495)
 	vf.kept = (d.get("kept", {}) as Dictionary).duplicate(true)
 	vf.dead_out.clear()
 	for id: StringName in d.get("dead_out", {}):

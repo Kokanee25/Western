@@ -369,6 +369,17 @@
   `cheated_told` (loud: the table and who sees you), TownNews `table` `cheated` (held by who saw it; loud, the room
   too; lines `news.cards.cheated[.you]`). `refuses` (ValleyFolk.refuses_you, TownNews.caught_cheating within
   `refuse_days`): sat with such a man you're not dealt in (`refuse`, `you_did` `refused`).
+- **`ShotHoles`** (`src/people/shot_holes.gd`, #1495, #1274's row 10; data `room.hole`; `tests/test_shot_hole.gd`,
+  `tests/test_shot_hole_news.gd`): a ball of yours in a wall of saloon B's room (Events.bullet_hit, its `shooter`
+  now on member hits) is a TownNews `hole` record (`hole`, `rough`; `holes` a count, `n` the normal, `whom` the man
+  nearest its line, `keeper`): `saw` versions for the men who see you fire. `room_step` (SaloonRoom.step, once a
+  second): a man in the room who sees the hole (`sees_hole`: `see_m`, `front`, one ray) holds it `found`
+  (TownNews.found_hole: nothing but the hole); the keeper holding you did it keeps TownRegard `holed_wall`; from the
+  next evening, you within `hear_m`, the nearest free holder tells it (`point` bit, CivilianBrain: eyes and a free
+  hand to the hole for `point_s`, then you), what he lacks made up (TownNews.guess: `guess_who`, `guess_whom`,
+  `nights` back), once a hole a night (`told`, saved). TownNews' wrong slots for a hole: who, whom, `day`
+  (`_hole_wrong`); lines `news.hole[.mine].you|who|whom|nobody` ({when}: `night_of`). The wall's hole is the
+  structure's own save. Lab verb `shot_the_wall`; bench `hole` (`ans_wall`, `ans_hole`).
 - **`CompanionBrain`** (`src/people/companion_brain.gd`, #843, No Justice step 1; data
   `config/companion_joe.json`; `tests/test_companion.gd`): Joe, the one full companion. An
   `OutlawBrain` (variant D and the trial's fixes, "D+") on your side: `follow_man(player)`;
