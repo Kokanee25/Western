@@ -174,6 +174,9 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 		var res: Dictionary = person.call(&"take_bullet", collider as Node3D, hit.position, dir, e_before, b.diameter * 0.5, b.mass, travelled, b.blast_at(travelled), b.kind)
 		b.blast = 0.0
 		b.exclude.append((collider as CollisionObject3D).get_rid())
+		if res.get("spent", false):
+			b.alive = false  # (too slow to break his skin: it drops off him, no wound: #1459)
+			return 0.0
 		if res.segment == &"":
 			return remaining  # through the space round him without touching him
 		info.person = person

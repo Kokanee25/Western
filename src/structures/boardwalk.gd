@@ -83,7 +83,27 @@ func build() -> void:
 		var clear := []
 		for f: Vector2 in steps + ramps:
 			clear.append(Vector2(f.x - f.y * 0.5, f.x + f.y * 0.5))
-		PorchRoof.build(self, "awning", length, awning_depth, awning, {"base": top, "post_every": awning_post_every, "clear": clear})
+		# Its posts go down through the planks to the ground (a plank can't carry a post: they were
+		# held up by nothing, and the first analysis after any hit took the awning down, #1459); its
+		# ledger is nailed to the building's front, another structure: held there.
+		var roof := PorchRoof.build(self, "awning", length, awning_depth, awning, {"base": top, "post_every": awning_post_every,
+				"clear": clear, "foot": func(x: float, z: float) -> float: return _under_y(x, z) - 0.1})
+		for m in roof:
+			if m.kind == &"ledger":
+				m.set_meta(&"held", true)
+
+
+## On the ground: a post or sleeper whose foot is at or below the ground under it (the valley's walks
+## stand on ground that rises and falls under them: a post on a slope was grounded only where its foot
+## was under the walk's own origin, #1459), a ramp's foot on the street, and a member held by the
+## building (the awning's ledger).
+func _place_in_stack(m: StructureMember, box: AABB) -> void:
+	super._place_in_stack(m, box)
+	if m.has_meta(&"held"):
+		m.grounded = true
+	elif not m.grounded and (StructureMember.tier_of(m.kind) <= 1 or m.has_meta(&"foot_on_ground")):
+		var c := box.get_center()
+		m.grounded = box.position.y <= _under_y(c.x, c.z) + GROUND_EPSILON
 
 
 func _under_y(x: float, z: float) -> float:
@@ -104,21 +124,30 @@ func _build_sleepers(start: float, finish: float, sleeper_top: float) -> void:
 		i += 1
 
 
-## Joists along the walk under its planks, each line on posts to the ground every POST_EVERY.
+## Joists along the walk under its planks, each line on posts to the ground every POST_EVERY or
+## less, each joist two bays long at most (SEGMENT) and butted to the next over a post, as a walk is
+## framed (a joint between posts left a joist's end on one post: it came down at the first
+## analysis, #1459).
 func _build_on_posts(start: float, finish: float, sleeper_top: float) -> void:
 	var i := 0
+	var n := maxi(1, ceili((finish - start - POST_W) / POST_EVERY))
+	var bays := maxi(1, floori((SEGMENT + 0.01) / ((finish - start - POST_W) / n)))
+	var xs: Array[float] = []
+	for k in n + 1:
+		xs.append(lerpf(start + POST_W * 0.5, finish - POST_W * 0.5, float(k) / n))
 	for z in [-walk_depth + 0.08, -walk_depth * 0.5, -0.1]:
-		var x := start
 		var seg := 0
-		while x < finish - 0.01:
-			var x1 := minf(x + SEGMENT, finish)
-			add_member("joist/%d_%d" % [i, seg], &"joist", &"framing", Vector3(x1 - x - 0.01, JOIST_D, SLEEPER_W),
+		var k0 := 0
+		while k0 < n:
+			var k1 := mini(k0 + bays, n)
+			var x := start if k0 == 0 else xs[k0] + 0.005
+			var x1 := finish if k1 == n else xs[k1] - 0.005
+			add_member("joist/%d_%d" % [i, seg], &"joist", &"framing", Vector3(x1 - x, JOIST_D, SLEEPER_W),
 					Vector3((x + x1) * 0.5, sleeper_top - JOIST_D * 0.5, z))
-			x = x1
+			k0 = k1
 			seg += 1
-		var n := maxi(1, ceili((finish - start - POST_W) / POST_EVERY))
 		for k in n + 1:
-			var px := lerpf(start + POST_W * 0.5, finish - POST_W * 0.5, float(k) / n)
+			var px := xs[k]
 			var foot := _under_y(px, z) - 0.1
 			var head := sleeper_top - JOIST_D
 			if head - foot < 0.05:
@@ -219,7 +248,8 @@ func _slope_member(id: String, a: Vector3, b: Vector3, width: float) -> void:
 		across = -across
 	var t := 0.08
 	var basis := Basis(across, up, dir).orthonormalized()
-	add_member(id, &"floor_board", &"floor", Vector3(width, t, along.length()), (a + b) * 0.5 - up * t * 0.5, basis)
+	var m := add_member(id, &"floor_board", &"floor", Vector3(width, t, along.length()), (a + b) * 0.5 - up * t * 0.5, basis)
+	m.set_meta(&"foot_on_ground", true)  # (its foot on the street or the ground: grounded there)
 
 
 ## The rail along the street edge, on the planks, in pieces round the flights and ramps.

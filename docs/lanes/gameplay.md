@@ -92,12 +92,15 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   (`_soil`, pushes only going in); cars telescope then weld; parts break by their own blows (`WreckBreaks`: sills, king
   bolts, wheels, stack/dome/cab/boiler; `results/2026-12-01_landing3/`). RubbleSleep skips wreck bodies. Next: the timbers and the creek.
 
+- **Balls into walks and men** (#1459, `tests/test_boardwalk_shot.gd`, `test_ball_through_men.gd`): every walk stands as
+  built (`test_valley_town`); a ball pays a man's skin in and out (`Anatomy.SKIN_J_PER_CM2`). Lab records
+  `walk_members_broken`, `most_people_one_ball`. Items 3-10 of #1459 open.
+
 ## Open problems
 - **The valley's people tests** (#925): sample a people test's odds by running its scene many times in one
   process, each start shifted a few frames (#1248: a run here is deterministic; CI's shard order isn't).
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members toward N; CI draws differently (#1094);
   a kit chair's pieces keep exceptions to freed bodies. `--only=a,b,c` takes a list; `-- --no-buildings`.
-- **Merging** (#1410, CLAUDE.md): auto-merge refused till Sean does #1424 (merge by hand on green).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
   (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack. Not in the valley: goldens, tour.
 - **Pages** (#1458): a site over 900 MB on disk (~785 uploaded) fails `tools/pages_size.py`; the Web preset leaves out lab output, mlab

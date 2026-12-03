@@ -248,7 +248,9 @@ func take_bullet(_collider: Node3D, pos: Vector3, dir: Vector3, energy: float, b
 	d.y /= squash
 	d = d.normalized()
 	o -= d * 0.6
-	var res := anatomy.trace_through(o, d, maxf(energy - CLOTHES_RESISTANCE, 0.0), bullet_radius, _rng)
+	var res := anatomy.trace_through(o, d, maxf(energy - CLOTHES_RESISTANCE, 0.0), bullet_radius, _rng, _projectile == &"")
+	if res.get("spent", false):
+		return {"segment": &"", "exit": null, "energy_out": 0.0, "spent": true}  # it can't break the skin: a bruise
 	if res.traces.is_empty():
 		return {"segment": &"", "exit": null, "energy_out": energy}
 	var hits: Array = []

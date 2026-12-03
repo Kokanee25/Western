@@ -289,8 +289,8 @@ func _on_ground_changed(area: Rect2) -> void:
 		return
 	var lost := false
 	for m: StructureMember in get_members():
-		if not m.grounded or m.broken:
-			continue
+		if not m.grounded or m.broken or m.has_meta(&"held"):
+			continue  # (held: by another structure, not the ground)
 		var box := m.world_aabb()
 		var foot := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
 		if not area.intersects(foot, true):
