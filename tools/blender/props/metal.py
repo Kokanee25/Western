@@ -262,7 +262,8 @@ FINISHES = {
                     "rough": 0.38, "metal": 0.0, "wear": 0.45, "grain": 0.45},
     # Planed pine left bare (trestles, the rack, the bins: shop furniture): pale yellow-tan, its grain and
     # knots plain, greyed with handling (#1190 r2: dark legs read as metal; these read as wood).
-    "pine_raw": {"kind": "coat", "color": (0.56, 0.42, 0.26), "under": (0.66, 0.54, 0.38), "rust": 0.0,
+    # (#1487: at 0.56/0.42/0.26 the rack's top coffin read olive under the lantern: paler, the target's new pine boxes.)
+    "pine_raw": {"kind": "coat", "color": (0.72, 0.58, 0.40), "under": (0.82, 0.71, 0.54), "rust": 0.0,
                  "rough": 0.82, "metal": 0.0, "wear": 0.4, "grain": 0.5},
     # The child's coffin's white lead paint over pine: a soft white, a little yellowed, chipped on the edges.
     "white_paint": {"kind": "coat", "color": (0.80, 0.79, 0.74), "under": (0.50, 0.38, 0.24), "rust": 0.0,
@@ -277,8 +278,9 @@ FINISHES = {
     "silver": {"kind": "plate", "color": (0.84, 0.84, 0.82), "under": (0.92, 0.92, 0.90), "rust": 0.0,
                "rough": 0.32, "metal": 0.35, "wear": 0.4, "tarnish": 0.3},
     # The lining: white cotton sateen pleated (the "shirred" lining), a soft sheen, cream in the folds.
-    "satin": {"kind": "coat", "color": (0.86, 0.85, 0.80), "under": (0.74, 0.71, 0.62), "rust": 0.0,
-              "rough": 0.45, "metal": 0.0, "wear": 0.0, "mottle": 0.2},
+    # (#1487: at 0.86 with cream folds the critic read it grey in the parlour's light: whiter, the folds hardly darker.)
+    "satin": {"kind": "coat", "color": (0.96, 0.95, 0.92), "under": (0.90, 0.88, 0.83), "rust": 0.0,
+              "rough": 0.45, "metal": 0.0, "wear": 0.0, "mottle": 0.08},
     # The bier's cloth: black wool crepe (mourning crepe, its crimped dull surface), a little grey in the nap.
     "crepe": {"kind": "coat", "color": (0.050, 0.047, 0.050), "under": (0.14, 0.13, 0.13), "rust": 0.0,
               "rough": 0.95, "metal": 0.0, "wear": 0.25, "mottle": 0.5, "craze": 0.4},
@@ -286,14 +288,17 @@ FINISHES = {
     # (#1474's first render: at 0.64-0.84 it drew sugar-white under a lamp; #1477: at 0.36/0.52/0.64, its cracks
     # dark, the critic read grey stone: a clear pale blue between, its cracks and edges bright, `craze_light`.)
     # (Its first try at 0.50/0.71/0.88 drew white boxes under the warm lamps: bluer, so it stays blue in amber light.)
-    "ice": {"kind": "coat", "color": (0.30, 0.56, 0.84), "under": (0.86, 0.95, 1.00), "rust": 0.0,
+    # (#1487: 0.30/0.56/0.84 read as opaque blue cubes: a paler, greyer core under a `glass:ice_shell` dress, the
+    # kit's bottle glass, a few mm proud: its edge thickens and catches the lamp, the way ice's faces do.)
+    "ice": {"kind": "coat", "color": (0.50, 0.64, 0.74), "under": (0.88, 0.94, 0.98), "rust": 0.0,
             "rough": 0.05, "metal": 0.0, "wear": 1.0, "mottle": 0.45, "craze": 0.6, "craze_light": True},
     # The embalming table's tray: sheet zinc scrubbed pale and dull (the plain `zinc` mirrors the dark cellar and read black).
     "zinc_scrubbed": {"kind": "plate", "color": (0.62, 0.64, 0.65), "under": (0.74, 0.75, 0.75), "rust": 0.0,
                       "rough": 0.55, "metal": 0.3, "wear": 0.35, "mottle": 0.7},
     # Sawdust packing (pine and fir from the mill, gone red-brown wet with meltwater).
-    "sawdust": {"kind": "coat", "color": (0.60, 0.29, 0.13), "under": (0.72, 0.46, 0.25), "rust": 0.0,
-                "rough": 0.97, "metal": 0.0, "wear": 0.6, "mottle": 0.8},
+    # (#1487: 0.60/0.29/0.13 read as orange sand: darker red-brown, a coarse mottle of chips and clots.)
+    "sawdust": {"kind": "coat", "color": (0.34, 0.19, 0.10), "under": (0.50, 0.34, 0.20), "rust": 0.0,
+                "rough": 0.97, "metal": 0.0, "wear": 0.6, "mottle": 1.0, "mottle_scale": 140.0, "flecks": 0.6},
     # Red India rubber tubing (an embalmer's pump's hoses, #1477): a dull brick red, a little sheen.
     "rubber_red": {"kind": "coat", "color": (0.50, 0.12, 0.08), "under": (0.62, 0.22, 0.14), "rust": 0.0,
                    "rough": 0.5, "metal": 0.0, "wear": 0.2, "mottle": 0.3},
@@ -406,8 +411,17 @@ def _node_tree(mat, look, img, mode):
             streak = g.maprange(g.noise(mp.outputs["Vector"], 6.0, 4.0, 0.5, 2.5), 0.42, 0.62, 0.0, look["grain"])
             base = g.mix(streak, base, tuple(c * 0.62 for c in look["color"]))
         if look.get("mottle"):
-            m = g.maprange(g.noise(obj, 40.0, 5.0), 0.45, 0.7, 0.0, look["mottle"])
+            m = g.maprange(g.noise(obj, look.get("mottle_scale", 40.0), 5.0), 0.45, 0.7, 0.0, look["mottle"])
             base = g.mix(m, base, tuple(c * 0.78 for c in look["color"]))
+        if look.get("flecks"):
+            # Coarse chips (#1487, the sawdust): a cell noise's cells, some lighter (fresh pine), some darker (soaked).
+            vf = g.N.new("ShaderNodeTexVoronoi")
+            vf.inputs["Scale"].default_value = 260.0
+            g.L.new(obj, vf.inputs["Vector"])
+            lit = g.maprange(vf.outputs["Color"], 0.72, 0.9, 0.0, look["flecks"])
+            base = g.mix(lit, base, look["under"])
+            drk = g.maprange(vf.outputs["Color"], 0.3, 0.12, 0.0, look["flecks"])
+            base = g.mix(drk, base, tuple(c * 0.55 for c in look["color"]))
         if look.get("tarnish"):
             base = g.mix(g.math("MULTIPLY", cav, look["tarnish"]), base, (0.22, 0.15, 0.07))
         if look.get("craze"):

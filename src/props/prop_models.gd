@@ -146,10 +146,13 @@ const TINTED_GLASS := {
 	# Ice (#1190: the undertaker's bin and cooler): cut pond ice, milky blue-white, near opaque
 	# (aqua's 0.26 left the blocks invisible in the bin).
 	"ice": Color(0.74, 0.84, 0.88, 0.72),
+	# Ice's glass over a baked block (#1487, the prop lab: the undertaker's ice read as opaque blue cubes): thin, its
+	# edge thickening and catching the lamp, the block's baked core seen through its faces.
+	"ice_shell": Color(0.82, 0.9, 0.96, 0.16),
 }
 ## How much each colour's outline thickens (clear flint glass hardly: round 1's balance case read as
 ## milky panes at the pale clear's 0.65).
-const TINTED_GLASS_EDGE := {"ice": 0.4, "clear": 0.3, "flint": 0.55, "pane": 0.12}
+const TINTED_GLASS_EDGE := {"ice": 0.4, "ice_shell": 0.55, "clear": 0.3, "flint": 0.55, "pane": 0.12}
 
 
 static func tinted_glass(name: String) -> ShaderMaterial:
@@ -159,7 +162,7 @@ static func tinted_glass(name: String) -> ShaderMaterial:
 		m.shader = preload("res://src/props/bottle_glass.gdshader")
 		m.set_shader_parameter(&"tint", TINTED_GLASS.get(name, TINTED_GLASS["clear"]))
 		m.set_shader_parameter(&"edge", TINTED_GLASS_EDGE.get(name, 0.65))
-		if name == "flint":
+		if name == "flint" or name == "ice_shell":
 			m.set_shader_parameter(&"sheen", 0.6)
 		elif name == "pane":
 			m.set_shader_parameter(&"sheen", 0.15)
