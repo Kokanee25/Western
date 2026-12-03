@@ -1,5 +1,5 @@
 {"command": "name, driver_version, memory.total [MiB]", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "NVIDIA RTX A5000, 595.112.07, 24564 MiB", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libEGL_nvidia.so.0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libGLESv1_CM_nvidia.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libGLESv2_nvidia.so.2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -36,15 +36,15 @@
 {"command": "libvdpau_nvidia.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libvulkan.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "apiVersion         = 4211017 (1.4.329)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "deviceName         = NVIDIA RTX 2000 Ada Generation", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "deviceName         = NVIDIA RTX A5000", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "driverName         = NVIDIA", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "driverInfo         = 595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "apiVersion         = 4211017 (1.4.329)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "deviceName         = NVIDIA RTX 2000 Ada Generation", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "deviceName         = NVIDIA RTX A5000", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "driverName         = NVIDIA", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "driverInfo         = 595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "48", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "model name\t: AMD EPYC 7443 24-Core Processor", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "96", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "model name\t: Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "present: xvfb ok", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "4.7.2.stable.official.ed1daf0bf", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "ls: cannot access '.godot': No such file or directory", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
