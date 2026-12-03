@@ -1,0 +1,96 @@
+extends TestCase
+## The Colt's reload in your hands (#1455, from Sean's reference reloads): the gate open, the gun is
+## in the left hand and the right is off the grip at the gate; it goes forward to the ejector rod for
+## each empty and its pinch carries each round in; shut, the right hand is back on the grip where it
+## was and the left is gone. The mechanism (RevolverState) and its times aren't this test's: the hands
+## only follow it. Run with the painted arms' holds and the MetaHuman's (CI has no private hands).
+
+var cam: Camera3D
+var vm: RevolverViewmodel
+
+
+func after_each() -> void:
+	HeldHand.metahuman_holds = false
+	HeldHand.use_private = not OS.get_cmdline_user_args().has("--painted-arms")
+	HeldHand.reset()
+	if cam:
+		cam.queue_free()
+		cam = null
+	await physics_frames(2)
+
+
+func _gun(metahuman: bool) -> void:
+	HeldHand.use_private = false
+	HeldHand.metahuman_holds = metahuman
+	HeldHand.reset()
+	cam = Camera3D.new()
+	add_child(cam)
+	# The spent cases' world (the viewmodel finds it by its group).
+	var b := Ballistics.new()
+	b.add_to_group(&"ballistics")
+	cam.add_child(b)
+	vm = RevolverViewmodel.new()
+	vm.needs_captured_mouse = false
+	vm.steady_hands = true
+	cam.add_child(vm)
+	vm.set_process(false)
+	vm.set_physics_process(false)
+	vm.selected = false
+	for i in vm.state.chambers.size():
+		vm.state.chambers[i] = RevolverState.Chamber.SPENT
+	_step(0.5)
+
+
+func _step(seconds: float) -> void:
+	for i in int(round(seconds * 60.0)):
+		vm._process(1.0 / 60.0)
+
+
+## The right hand's pinch (between its thumb's and index's tips), in the gun model's space.
+func _pinch_at() -> Vector3:
+	var p: Array = RevolverViewmodel._pinch(vm.hand.held)
+	return vm.model.global_transform.affine_inverse() * (vm.hand.held.global_transform * (p[0] as Vector3))
+
+
+func _reload_hands(metahuman: bool) -> void:
+	await _gun(metahuman)
+	var who := "MetaHuman holds" if metahuman else "painted holds"
+	var grip_at: Transform3D = vm.hand.held.transform
+	check(not vm.left_hand.visible, "%s: no left hand before the reload" % who)
+	vm.reload_press()   # the gate
+	_step(0.7)
+	check(vm.state.gate_open and vm.left_hand.visible, "%s: the gate open, the left hand has the gun" % who)
+	check(vm._left_pivot.position.length() < 0.001, "%s: the left hand is on the grip, not on its way" % who)
+	var gate: Vector3 = vm.model.gate_point.position
+	check(vm.hand.held.transform.origin.distance_to(grip_at.origin) > 0.03, "%s: the right hand is off the grip" % who)
+	check(_pinch_at().distance_to(gate) < 0.05, "%s: its pinch is at the gate (%.3f m)" % [who, _pinch_at().distance_to(gate)])
+	check(vm._round.visible, "%s: a round in its fingers" % who)
+	vm.reload_press()   # eject
+	_step(vm.tuning.eject_time * 0.45)
+	var rod: Node3D = vm.model.parts.get("Ejector")
+	var head: Vector3 = vm.model.global_transform.affine_inverse() * (rod.global_transform * RevolverViewmodel.ROD_HEAD)
+	check(_pinch_at().distance_to(head) < 0.02, "%s: ejecting, the hand is at the rod's head (%.3f m)" % [who, _pinch_at().distance_to(head)])
+	check(vm._ejector > 0.5, "%s: and the rod is pushed back (%.2f)" % [who, vm._ejector])
+	check(not vm._round.visible, "%s: no round in the fingers while the rod's worked" % who)
+	_step(vm.tuning.eject_time * 0.6)
+	check(vm._ejector < 0.01, "%s: the rod's home again" % who)
+	vm.reload_press()   # insert
+	_step(0.03)
+	check(vm._round.visible, "%s: the round is in the fingers as it goes in" % who)
+	_step(RevolverViewmodel.PUSH_TIME * 0.45)
+	check(vm._load_pivot.position.distance_to(gate) < 0.008, "%s: pushed, the round's base is at the gate" % who)
+	_step(0.6)
+	check_eq(vm.state.chambers.count(RevolverState.Chamber.LOADED), 1, "%s: one round in" % who)
+	vm.cock_press()     # shut
+	_step(1.0)
+	check(not vm.state.gate_open and not vm.left_hand.visible, "%s: shut, the left hand's gone" % who)
+	check(vm.hand.held.transform.is_equal_approx(grip_at), "%s: and the right hand's back on the grip where it was" % who)
+	check(not vm._round.visible, "%s: nothing left in the fingers" % who)
+
+
+func test_reload_hands_painted() -> void:
+	await _reload_hands(false)
+
+
+func test_reload_hands_metahuman_holds() -> void:
+	await _reload_hands(true)

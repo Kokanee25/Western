@@ -123,3 +123,4 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   gang off (use the rope range).
 - Bridge commands: LAYOUT "The dev bridge". `bridge.py start` is the old town (the gang, the store, the widow) unless
   `--game-args=--world=valley` or a story `--mission=`; clock held (`clock on`).
+- **The Colt in first person** (#1455): `docs/briefs/fp-view.md`; the lines are in `docs/lanes/characters.md`.
