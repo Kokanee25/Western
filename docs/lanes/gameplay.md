@@ -37,9 +37,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
   exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
   slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
-- **The law's verbs** (#1433, `docs/briefs/law-verbs.md`; `TownLaw`): an arrest, the jail and let go, the drunk tank
-  (a townsman in his drink hours walked in with G, kept till 09:00; Sarge's answers keep regard with no line) answered;
-  lines PROPOSED; unjudged on screen. Next: look away (merge 4), the lab's rerun and the bench (merge 5).
+- **The law's verbs** (#1433, `docs/briefs/law-verbs.md`, done; `TownLaw`): arrest, jail, let go, drunk tank and look
+  away answered (lab 20 x 1000 and the bench); lines PROPOSED; unjudged on screen. No townsman starts a fight in the game
+  yet (the lab's incident and the bench's `ans_fight` do). Next: Sean's call.
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
   x 1000 days): rules, chronicle, encounters, coverage, the line demand list. `--proposed` (#1434) adds the people who
   have a card and no body (people.json `day_blocks`); `tie()` reads `ties`.
