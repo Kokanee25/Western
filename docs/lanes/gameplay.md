@@ -34,28 +34,25 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
   exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
   slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
-- **The law's verbs** (#1433, `docs/briefs/law-verbs.md`; `TownLaw`): an arrest, the jail and let go, the drunk tank
-  (a townsman in his drink hours walked in with G, kept till 09:00; Sarge's answers keep regard with no line) answered;
-  lines PROPOSED; unjudged on screen. Next: look away (merge 4), the lab's rerun and the bench (merge 5).
-- **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): Earl's chair,
-  the empty chair, a chair knocked over, mud, a man's bar spot, a stare, a wreck, a won pot, a kindness; each sensed,
-  answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
-  (`test_manners_valley`). Bench "Step 5"; 82 lines PROPOSED (#1150). Open: no wet street or mop in saloon B (mud dormant).
-  Next: the card table (step 3, #1483).
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py`: rules,
-  chronicle, encounters, coverage, the line demand list; `--proposed` (#1434) adds the people with no body yet.
 - **The law's verbs** (#1433, `docs/briefs/law-verbs.md`, done; `TownLaw`): arrest, jail, let go, drunk tank and look
   away answered (lab 20 x 1000 and the bench); lines PROPOSED; unjudged on screen. No townsman starts a fight in the game
   yet (the lab's incident and the bench's `ans_fight` do). Next: Sean's call.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
-  x 1000 days): rules, chronicle, encounters, coverage, the line demand list. `--proposed` (#1434) adds the people who
-  have a card and no body (people.json `day_blocks`); `tie()` reads `ties`.
+- **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): Earl's chair,
+  the empty chair, a chair knocked over, mud, a man's bar spot, a stare, a wreck, a won pot, a kindness; each sensed,
+  answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
+  (`test_manners_valley`). Bench "Step 6"; 82 lines PROPOSED (#1150). Open: no wet street or mop in saloon B (mud dormant).
+  Next: the card table (step 3, #1483).
+- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py`: rules,
+  chronicle, encounters, coverage, the line demand list; `--proposed` (#1434) adds the people with no body yet.
 - **The town's cards** (#1434): docs/story/people.json has 60 people, each with `ties` (true both ways; the board's
   `--check` holds it); the 31 new wait on Sean's Person OK (#1438). The writing step (#1423 step 2) opens after it.
-- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`): a tag a line, a
-  gesture on its beat. Open: mission lines untagged; recorded gestures wait on Sean (#1333); unjudged in the game's look.
-- **The real card game** (#1294; LAYOUT CardGame "The real game", PlayerCards): unjudged on a real screen; from No
-  Law's next night the miner and loudmouth sit with the drifter (#1427). Open: no cheating by you; no tells read.
+- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
+  `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
+  chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
+  untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
+- **The real card game** (#1294; LAYOUT CardGame "The real game", PlayerCards): unjudged on a real screen. From No
+  Law's next night the miner and loudmouth sit with the drifter, north free for you (#1427, block `if`). Open: no
+  cheating by you; no tells read.
 
 - **The drink** (#1292; LAYOUT "src/player" PlayerDrink, "src/people" the bar): a purse, the bar, a real glass (E held
   throws it, #1284), the dial; answers, news `bar`. Unjudged on screen. Open: only the valley's bar has a BarService.
@@ -68,13 +65,6 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   won 1 of 8; its faults in #1459: one ball breaks a boardwalk, one hits four men); Sean's card waits (#1460).
   C5-C8's order follows his two lowest. Bridge: `gf_play saloon_b seed=N at=door|table hour=night variant=D fixes=all`
   with `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
-- **Sixty people** (#1323; `docs/briefs/sixty-people.md`; step 1 is #1439): physics under budget at +56 since
-  the doctor's towel fix; people 13-14 and else 7-8 (Sean's) at +56. `perf_bench --frame-parts` (the frame cut, untimed
-  scripts), `--phys-probe` (the step by body kind, soft bodies). Trap: this workspace drifts ~1.4× day to day.
-  C5-C8's order follows his two lowest. Bridge: `gf_play saloon_b seed=N at=door|table hour=night variant=D
-  fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
-  `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
-  frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
 - **Sixty people** (#1323; `docs/briefs/sixty-people.md`; steps 1-2 done, #1439, #1471): hitboxes parked
   (`PartsSync`: a new BODY_PARTS cast calls `along` first); physics 1.1-1.3 (Sean's) at +56, the step unexplained.
   `perf_bench --frame-parts`, `--phys-probe` (noisy), `--parts-ab`. Trap: this workspace drifts ~1.4× day to day.
