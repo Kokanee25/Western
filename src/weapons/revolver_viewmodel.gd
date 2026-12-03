@@ -455,10 +455,14 @@ func _on_ejected(_chamber_state: int) -> void:
 	_eject = 1.0
 	var at := model.gate_point.global_position
 	var push := model.global_transform.basis.x * 0.9 + Vector3(0, -0.4, 0)
-	var world := _ballistics().get_parent()
+	# The cases fall once the rod's pushed (eject_time's 55%). The timer outlives a gun freed before
+	# then (a test, a scene changed), so the world is held weakly: a lambda's captured node that's
+	# been freed is an error when it's called, before any is_instance_valid (#1464's shard 1 red).
+	var world: WeakRef = weakref(_ballistics().get_parent())
 	get_tree().create_timer(tuning.eject_time * 0.55).timeout.connect(func() -> void:
-		if is_instance_valid(world):
-			ImpactEffects.spent_case(world, at, push))
+		var w: Node = world.get_ref()
+		if w and is_instance_valid(w):
+			ImpactEffects.spent_case(w, at, push))
 
 
 func _animate(delta: float) -> void:
