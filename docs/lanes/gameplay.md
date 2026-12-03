@@ -86,7 +86,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   hand's chairs. Not yet: No Justice's camp and hideout, the sheriff's scenes, the funeral (#1050's handover).
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
-  alone first, then `--files=`. Left: #1332.
+  alone first, then `--files=`. Left: #1332. Collapse tests: debris clipping trim or glass is chaos, not checked (#1476).
 
 - **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers hold in the air (A); iron cars dig in
   (`_soil`, pushes only going in); cars telescope then weld; parts break by their own blows (`WreckBreaks`: sills, king

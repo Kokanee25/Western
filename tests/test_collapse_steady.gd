@@ -10,6 +10,11 @@ extends TestCase
 const Lab := preload("res://experiments/building_lab/lab.gd")
 const SPEC := "res://config/buildings/railroad_saloon.json"
 const CHURNS := [0, 10, 500, 5000]
+## Finish work that carries nothing: what the falling joists clip of it is the engine's chaos, not the
+## collapse spreading (#1476, Sean's A: run 6049's shard order had joist 001 pivot on the stair wall's
+## window header and swing its end into the sash's 32 mm rail at ~4 m/s, 38 J against its 22; other
+## runs only grazed it. That order failed the same with the code before #1473.)
+const FINISH := [&"trim", &"glass"]
 
 
 ## Bodies made and freed: what an earlier test leaves in the physics server's state.
@@ -30,7 +35,7 @@ func _churn(n: int) -> void:
 
 
 ## The sawn girder under a dancing crowd (test_building_railroad_saloon.gd's), and what came down:
-## the middle bay's joists and boards counted, every other member that broke by name. (Rubble
+## the middle bay's joists and boards counted, every other member that broke by name (but `FINISH`). (Rubble
 ## striking a standing member breaks nothing here: what lands where isn't the analysis.)
 func _saw() -> Dictionary:
 	Lab.spec_path = SPEC
@@ -64,6 +69,8 @@ func _saw() -> Dictionary:
 			out.joists += 1
 		elif id.begins_with("floor/dance_mid/board/"):
 			out.boards += 1
+		elif m.kind in FINISH:
+			continue
 		elif not id.begins_with("beam/spine/1") and not id.begins_with("floor/ground/"):
 			(out.outside as Array).append(id)
 	(out.outside as Array).sort()
