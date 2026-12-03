@@ -66,11 +66,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323; `docs/briefs/sixty-people.md`): step 1 (#1439) shared the senses (`PeopleGrid`, one batch a
-  look): senses 2.95 → 2.28 at Sean's, day +56, not the 1.0 hoped; what's left is ~1/3 rays (~4 us each, native), ~2/3
-  script a man looked at. `perf_bench --frame-parts`, `--phys-probe`. Trap: this workspace drifts ~1.4× day to day.
-- **Sixty people** (#1323; `docs/briefs/sixty-people.md`; steps 1-2 done, #1439, #1471): hitboxes parked
-  (`PartsSync`: a new BODY_PARTS cast calls `along` first); physics 1.1-1.3 (Sean's) at +56, the step unexplained.
+- **Sixty people** (#1323; `docs/briefs/sixty-people.md`): step 1 (#1439) shared the senses (`PeopleGrid`, one
+  batch a look): senses 2.95 → 2.28 at Sean's, day +56; left ~1/3 rays (native), ~2/3 script. Step 2 (#1471) parked
+  hitboxes (`PartsSync`: a new BODY_PARTS cast calls `along` first); physics 1.1-1.3 at +56, the step unexplained.
   `perf_bench --frame-parts`, `--phys-probe` (noisy), `--parts-ab`. Trap: this workspace drifts ~1.4× day to day.
 
 ## Systems the slice leans on
@@ -106,8 +104,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   a kit chair's pieces keep exceptions to freed bodies. `--only=a,b,c` takes a list; `-- --no-buildings`.
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
   (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack. Not in the valley: goldens, tour.
-- **Pages** (#1458): a site over 900 MB on disk (~785 uploaded) fails `tools/pages_size.py`; the Web preset leaves out lab output, mlab
-  sets, unnamed scans and mobile textures (LAYOUT "CI"). Next cut if it creeps: superseded men in `assets/people`.
+- **Pages** (#1458): over 900 MB fails `tools/pages_size.py` (LAYOUT "CI"); next cut: superseded men in `assets/people`.
 
 ## Traps
 - A collapse that changes with test order follows the physics state: run it after churns
@@ -123,5 +120,4 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `.gd` copy under `build/` takes over its `class_name`: keep backups outside the project.
 - Tests at night in the valley turn the murder off (`-- --no-murder`); a drawn rifle on Main Street sets the
   gang off (use the rope range).
-- Bridge commands: LAYOUT "The dev bridge". `bridge.py start` is the old town (the gang, the store, the widow) unless
-  `--game-args=--world=valley` or a story `--mission=`; clock held (`clock on`).
+- `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
