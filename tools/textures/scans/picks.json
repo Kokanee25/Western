@@ -200,6 +200,30 @@
    "id": "painted_plaster_wall",
    "source": "polyhaven",
    "why": "plaster, whitewashed (#857)"
+  },
+  {
+   "id": "stone_wall",
+   "source": "polyhaven",
+   "why": "the jail's rubble wall (#928): buff coursed rubble in lime, S1",
+   "height": true
+  },
+  {
+   "id": "old_stone_wall",
+   "source": "polyhaven",
+   "why": "rubble wall, variant (#928): against the repeat along the jail's front",
+   "height": true
+  },
+  {
+   "id": "white_rough_plaster",
+   "source": "polyhaven",
+   "why": "old lime plaster, whitewashed and flaking (#928): PL1",
+   "height": true
+  },
+  {
+   "id": "plaster_stone_wall_02",
+   "source": "polyhaven",
+   "why": "rubble half under lime plaster (#928): a spare for PL2",
+   "height": true
   }
  ]
 }
