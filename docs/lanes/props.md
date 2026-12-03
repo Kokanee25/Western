@@ -24,7 +24,7 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   (coffins, `coffin_pine`, trestles, pall, tray, ice bin, cooler, rack, pump, carboys' wicker, lantern); prop views in `render_valley.gd`.
   Critic U5 (`results/2026-12-03_undertaker_u5/`): child's SAME; fluids shelf (`glass:brown_bottle`), cooler (grey zinc), casket, lid,
   lantern, carboys, toe-pincher CLOSE; still DIFFERENT: the ice (opaque grey-blue), the tray (matte, "felt"), the rack's pine in the dim
-  store, the parlour coffin in shadow, the pump. **Waits on Sean: #1500** (accept, art's light, or one more round). Shared numbers in
+  store, the parlour coffin in shadow, the pump. Sean on #1500: the cellar's light stays, the props needn't match the painting (an AI target): accepted as they are. Shared numbers in
   kit and bake: `ICE_*` (`ICE_SINK`: the kit's sawdust member stops at the blocks' feet; thinner than ~0.25 it breaks), `RACK_D`,
   `RACK_TIERS`, `RACK_MID_H` (the camera's side is the rack's -z). A lathe draw is in the prop's space (`turned()`). **make_spec.py writes
   `config/buildings/undertaker.json`: edit the script, never the JSON.** The hearse is made, not placed (wants a level pad).
@@ -49,7 +49,7 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   `results/2026-11-17_saloon_b_walls/critic.md`: skull, dress rail, trunk SAME; clock, rifle, deer head, mirror, screen,
   bottles CLOSE; spittoons DIFFERENT (the old drawn one reads as rocks: S4). **Steps 7-8 wait for #1032** (pictures and ads);
   the pronghorn is bought (up to $2, Sean #1042; no elk). No arm rail on the bar's top (Sean): the foot rail is the brass.
-- **Next:** #1500 (Sean: the undertaker's ice and zinc); S5's steps 7-8 once #1032's `assets/props/paintings/` is on main (PR #1041 landed 2026-11-23); then S4 (the chair and strongbox, the spittoon, the CLOSE notes).
+- **Next:** S5's steps 7-8 once #1032's `assets/props/paintings/` is on main (PR #1041 landed 2026-11-23); then S4 (the chair and strongbox, the spittoon, the CLOSE notes).
 - **The booze, step 4 merged** (#1222; `docs/briefs/booze.md`, `tools/props/booze.py` brands/shapes/kits, `tools/blender/props/booze.py`
   model + the one label sheet `pbr:booze_labels`): 50 bottled brands on 10 bottle kits (`variants`; a dressing entry's `variant`
   names the brand, `booze.variant_of`), 5 stencilled casks. Placed: saloon B (back bar, bar, No Law's table, Riedl's kegs, a Burnt

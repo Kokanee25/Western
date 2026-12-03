@@ -132,7 +132,8 @@ Views facing the props in `render_valley.gd`: `showroom_coffins`, `rack`, `embal
 - **Fluids shelf:** 18 tall bottles in a new `glass:brown_bottle` two deep on two boards, four jars on the top: DIFFERENT to
   **CLOSE**. The pump's grip `turned_wood` (no flame); the pump itself read "a stub" this round (DIFFERENT, was CLOSE).
 - **Open coffin:** its finish wasn't touched: the parlour's lamp is on the wall behind it and the room reads dark (art's light).
-- Critic `results/2026-12-03_undertaker_u5/critic.md`, sheet `sheet.jpg`; GPU ~$0.12 (three runs).
+- Critic `results/2026-12-03_undertaker_u5/critic.md`, sheet `sheet.jpg`; GPU ~$0.12 (three runs). **Sean (#1500): the light
+  stays, and the props needn't match the painting (an AI target): accepted as they are.**
 
 ## What stands in, and what's open (written before the judging)
 
