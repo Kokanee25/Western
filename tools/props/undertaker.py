@@ -362,32 +362,40 @@ def embalming_pump():
     pump["dress"] = [baked("embalming_pump", p) for p in ("Caps", "Lever", "Grip", "Tubes")]
     ms.append(pump)
     jar = member("jar", "glass", [0.16, 0.26, 0.16], [0.14, 0.78, 0.0], look="glass:clear", wood="glass")
-    jar["draw"] = {"shape": "lathe", "profile": [[0.0, -0.13], [0.07, -0.13], [0.08, -0.08], [0.08, 0.08], [0.05, 0.12], [0.045, 0.13], [0.0, 0.13]], "segments": 12}
-    jar["dress"] = fluid(0.074, -0.125, 0.04, "cobalt") + label(0.082, -0.05, 0.03)
+    turned(jar, [[0.0, -0.13], [0.07, -0.13], [0.08, -0.08], [0.08, 0.08], [0.05, 0.12], [0.045, 0.13], [0.0, 0.13]], 12)
+    jar["dress"] = fluid(0.074, -0.125, 0.04, "cobalt", jar["at"]) + label(0.082, -0.05, 0.03, jar["at"])
     ms.append(jar)
     jar2 = member("bottle", "glass", [0.1, 0.22, 0.1], [0.2, 0.75, 0.16], look="glass:amber", wood="glass")
-    jar2["draw"] = {"shape": "lathe", "profile": [[0.0, -0.11], [0.045, -0.11], [0.05, 0.02], [0.02, 0.07], [0.02, 0.11], [0.0, 0.11]], "segments": 10}
+    turned(jar2, [[0.0, -0.11], [0.045, -0.11], [0.05, 0.02], [0.02, 0.07], [0.02, 0.11], [0.0, 0.11]], 10)
     ms.append(jar2)
     return prop("embalming_pump", "The embalmer's stand (#1181; arterial embalming by hand pump spread after the Civil War, Renouard 1878): a small pine table 0.64 high with a hand force-pump on it (an iron barrel, a lever handle, red rubber tubes), a glass jar of fluid and an amber bottle. The glass breaks as a member. 8 physics bodies. Written by tools/props/undertaker.py.",
                 ms, wood="weathered_pine")
 
 
-def fluid(r_, y0, y1, tint):
-    """A jar's fluid (#1477): a turned glass of `tint` inside it from y0 to y1 (its member's space): the colour that reads."""
-    return [lathe("glass:" + tint, [[0.0, y0], [r_, y0], [r_, y1], [0.0, y1]], seg=10)]
+def fluid(r_, y0, y1, tint, at):
+    """A jar's fluid (#1477): a turned glass of `tint` inside it from y0 to y1 over its middle `at` (the prop's space, as
+    every draw is: PropKit.draw_mesh): the colour that reads."""
+    return [lathe("glass:" + tint, [[0.0, y0], [r_, y0], [r_, y1], [0.0, y1]], at=at, seg=10)]
 
 
-def label(r_, y0, y1):
+def label(r_, y0, y1, at):
     """A paper label round a jar (#1477): a pale band that the cellar's lamp picks out."""
-    return [lathe(CLOTH, [[r_, y0], [r_ + 0.002, y0], [r_ + 0.002, y1], [r_, y1]], seg=10)]
+    return [lathe(CLOTH, [[r_, y0], [r_ + 0.002, y0], [r_ + 0.002, y1], [r_, y1]], at=at, seg=10)]
+
+
+def turned(m, profile, seg):
+    """`m` drawn as a lathe about its own middle (#1477: a lathe draw is placed in the prop's space, at its `at`; without
+    one U1's jars, carboys and bottles were drawn round the prop's origin, under the floor: the critic's empty shelves)."""
+    m["draw"] = {"shape": "lathe", "profile": profile, "segments": seg, "at": m["at"]}
+    return m
 
 
 def carboy():
     # #1477: its wicker basket baked (model `carboy`): the green glass alone read nothing in the cellar.
     base = drawn(member("cradle", "post", [0.36, 0.09, 0.36], [0, 0.045, 0], wood="weathered_pine"), "carboy", "Basket")
     c = member("carboy", "glass", [0.36, 0.5, 0.36], [0, 0.34, 0], look="glass:green", wood="glass")
-    c["draw"] = {"shape": "lathe", "profile": [[0.0, -0.25], [0.14, -0.25], [0.18, -0.12], [0.18, 0.08], [0.1, 0.2], [0.05, 0.22], [0.05, 0.25], [0.0, 0.25]], "segments": 12}
-    c["dress"] = [dress(RAW, [box([0.0, 0.26, 0.0], [0.06, 0.03, 0.06])])]  # its stopper
+    turned(c, [[0.0, -0.25], [0.14, -0.25], [0.18, -0.12], [0.18, 0.08], [0.1, 0.2], [0.05, 0.22], [0.05, 0.25], [0.0, 0.25]], 12)
+    c["dress"] = [dress(RAW, [box([0.0, 0.605, 0.0], [0.06, 0.03, 0.06])])]  # its stopper (the prop's space: on the neck, 0.59)
     return prop("carboy", "A carboy (#1181): a green glass demijohn of embalming fluid (arsenic or zinc chloride in the 1880s), 36 cm across, set in a wooden cradle with slat posts. Breaks as a member and the fluid is lost. 2 physics bodies. Written by tools/props/undertaker.py.",
                 [base, c], wood="weathered_pine")
 
@@ -410,9 +418,9 @@ def fluids_shelf():
         for k, y in enumerate(ys[1:3]):
             for i, (tint, x) in enumerate((("aqua", -0.3), ("amber", 0.0), ("clear", 0.28))):
                 j = member("jar%d_%d" % (k, i), "glass", [0.14, 0.26 if k else 0.2, 0.14], [x, y + 0.015 + (0.13 if k else 0.1), 0.0], look="glass:" + tint, wood="glass")
-                j["draw"] = {"shape": "lathe", "profile": [[0.0, -0.1], [0.06, -0.1], [0.07, -0.05], [0.07, 0.05], [0.04, 0.09], [0.04, 0.1], [0.0, 0.1]], "segments": 10}
+                turned(j, [[0.0, -0.1], [0.06, -0.1], [0.07, -0.05], [0.07, 0.05], [0.04, 0.09], [0.04, 0.1], [0.0, 0.1]], 10)
                 # #1477: the fluid in it and a paper label (the critic: "shelves of jars: empty")
-                j["dress"] = fluid(0.064, -0.095, 0.03 - 0.04 * ((k + i) % 2), ("amber", "green", "cobalt")[(i + k) % 3]) + label(0.072, -0.045, 0.025)
+                j["dress"] = fluid(0.064, -0.095, 0.03 - 0.04 * ((k + i) % 2), ("amber", "green", "cobalt")[(i + k) % 3], j["at"]) + label(0.072, -0.045, 0.025, j["at"])
                 ms.append(j)
         return ms
     return prop("fluids_shelf", "The embalmer's shelf (#1181): raw pine uprights and four boards, glass jars and bottles of fluids, aqua, amber and clear flint, on the middle two. 16 physics bodies; the jars break. Written by tools/props/undertaker.py.",
@@ -607,8 +615,8 @@ def hearse():
     ms.append(roof)
     for sx in (-1, 1):
         for sz in (-1, 1):
-            ms.append(member("plume%d%d" % (sx > 0, sz > 0), "trim", [0.14, 0.36, 0.14], [bx + sx * (L * 0.5), top + 0.45 + H + 0.06 + 0.18, sz * (W * 0.5 - 0.02)], look=BLACK_CLOTH, wood="canvas",
-                             draw={"shape": "lathe", "profile": [[0.0, -0.18], [0.04, -0.18], [0.05, -0.1], [0.02, -0.05], [0.07, 0.0], [0.08, 0.1], [0.03, 0.18], [0.0, 0.18]], "segments": 8}))
+            ms.append(turned(member("plume%d%d" % (sx > 0, sz > 0), "trim", [0.14, 0.36, 0.14], [bx + sx * (L * 0.5), top + 0.45 + H + 0.06 + 0.18, sz * (W * 0.5 - 0.02)], look=BLACK_CLOTH, wood="canvas"),
+                             [[0.0, -0.18], [0.04, -0.18], [0.05, -0.1], [0.02, -0.05], [0.07, 0.0], [0.08, 0.1], [0.03, 0.18], [0.0, 0.18]], 8))
     # The driver's box: a seat on two risers at the front with a dash before it.
     ms.append(member("seat", "trim", [0.45, 0.04, W - 0.1], [bx - L * 0.5 - 0.15, top + 0.52, 0], look=EBONY, wood="weathered_pine"))
     for s in (-1, 1):

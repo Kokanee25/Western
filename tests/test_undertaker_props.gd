@@ -94,3 +94,32 @@ func test_the_baked_props_draw_every_part_from_their_models() -> void:
 				var path := "res://assets/props/models/%s.glb" % dr.model
 				check(ResourceLoader.exists(path), "%s.%s: its model %s is there" % [id, m.id, dr.model])
 				check(PropKit.model_part(String(dr.model), String(dr.part)) != null, "%s.%s: %s has the part %s" % [id, m.id, dr.model, dr.part])
+
+
+func test_turned_members_are_drawn_where_they_stand() -> void:
+	# #1477: a lathe draw is placed in the prop's space at its `at`; without one, U1's jars, bottles and carboys were drawn
+	# round the prop's origin, under the floor (the critic's empty shelves). Each turned member's mesh sits on its member.
+	for id: StringName in STANDING + HUNG:
+		var def := PropKit.definition(id)
+		var draws := 0
+		for m: Dictionary in def.members:
+			if String(m.get("draw", {}).get("shape", "")) == "lathe":
+				draws += 1
+		if draws == 0:
+			continue
+		var p := PropKit.spawn(id)
+		world.add_child(p)
+		for m: StructureMember in p.get_members():
+			var mi := m.drawn_node() as MeshInstance3D
+			if mi == null or mi.mesh == null:
+				continue
+			var spec: Dictionary = {}
+			for d: Dictionary in def.members:
+				if "%s/%s" % [p.structure_id, d.id] == String(m.member_id):
+					spec = d
+			if String(spec.get("draw", {}).get("shape", "")) != "lathe" or spec.draw.has("rot"):
+				continue
+			var off := (mi.transform * mi.get_aabb()).get_center()
+			check(off.length() < m.size.length(), "%s.%s is drawn on its member (its mesh %.2f m off)" % [id, spec.id, off.length()])
+		p.queue_free()
+		await physics_frames(1)
