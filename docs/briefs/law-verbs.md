@@ -1,5 +1,8 @@
 # The law's verbs (#1433)
 
+**Done** (2026-12-03, merge 5): every verb answered in the social lab (20 seeds x 1000 days, the table in merge 5's
+PR) and on the answers bench (`experiments/answers/README.md`, "Step 5"). What's next for the law is Sean's call.
+
 Sean, 2026-12-01 (#1431, B; #1429): into the slice, before any lines are written: **an arrest that gets an
 answer** (news, regard, witnesses' lines), **the jail**, **the drunk tank** (Sarge sobering up fits), **let go**
 and **look the other way**. After the slice: help a man, cheat at cards, leads in exchanges, a townsman's funeral.
