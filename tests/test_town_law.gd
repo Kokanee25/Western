@@ -252,6 +252,21 @@ func test_a_scene_s_man_isn_t_jailed() -> void:
 	check(t.folk.law.kept.is_empty(), "nothing kept")
 
 
+func test_a_man_who_dies_in_the_cell_is_off_the_book() -> void:
+	var men := _town()
+	if men.is_empty():
+		check(false, "men about")
+		return
+	# #1433 merge 5: the lab's kept townsman died of illness and was let go twenty days on (told it, dead).
+	var whom: StringName = men[0]
+	var key: String = t.folk.law.jailed(t._token(whom), t.harlan)
+	check(t.folk.law.kept.has(key), "kept")
+	t.die(whom, &"illness")
+	check(not t.folk.law.kept.has(key), "a dead man is off the jail's book")
+	check(not t.folk.law.let_go(key, t.harlan), "and nobody lets him go")
+	check(_record(&"let_go").is_empty(), "no news of it")
+
+
 # --- The drunk tank (merge 3) ---------------------------------------------------------------------------
 
 ## The lab's town at `h` on day 2, Harlan in the saloon. A drunk townsman there (TownLaw.drunk), or null.

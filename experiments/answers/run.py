@@ -59,8 +59,26 @@ VERBS = {
     # The stranger's whiskey, set before you (the bar's held that night): taken up, thrown at Cody.
     "throw": (["sit s", "moment no_law_murder", "ans_murder at 120", "drink take", "ans_face cody"], ["press shove 0.9"],
               r"threw|throw|glass|bottle|let fly"),
+    # The law's verbs (#1433): the badge on (`ans_badge`), by the rancher at the bar. A stranger given up before
+    # you (`ans_outlaw`, spawned: the valley has no outlaw of its own on an evening) is G'd (the arrest), then
+    # E'd (let go), or walked to the jail's door behind you (jailed). A townsman past the drunk tank's line is G'd
+    # and walked there (the drunk tank). A townsmen's shove (`ans_fight`, by Events.deed: no townsman starts one
+    # yet) left 21 s (look_s 20: looked away) or shouted at (stopped).
+    "arrest": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge", "ans_outlaw 1.6"],
+               ["press shout"], r"arrest|took him|taken|law|deputy|badge|stranger|hands"),
+    "let_go": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge", "ans_outlaw 1.6", "press shout",
+                "wait 3"], ["press shove"], r"let (him|that|the)|go free|turned? (him )?loose|walk(ed)? off|let go"),
+    "jail": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge", "ans_outlaw 1.6", "press shout",
+              "wait 3"], ["walk jail", "wait 4", "ans_law"], r"jail|lock|cell|behind bars|put (him )?(away|in)"),
+    "drunk_tank": (["goto 18.6 1.2 -17.4 90", "walk miner", "ans_badge", "ans_drunk miner", "ans_face miner"],
+                   ["press shout", "wait 3", "walk jail", "wait 4", "ans_law"], r"jail|drunk|sleep it off|tank|cell|lock"),
+    "look_away": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge"],
+                  ["ans_fight loudmouth miner", "wait 21", "ans_law"], r"look(ed)? away|nothing|stood there|badge|deputy|law"),
+    "stop_fight": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge"],
+                   ["ans_fight loudmouth miner", "wait 2", "press shout", "wait 1", "ans_law"], r"fight|shov|badge|deputy|law"),
 }
 NIGHT = ("sit_still", "warn", "grab", "throw")
+LAW = ("arrest", "let_go", "jail", "drunk_tank", "look_away", "stop_fight")
 
 
 def bridge(*cmds, timeout=900):
@@ -79,7 +97,7 @@ def bridge(*cmds, timeout=900):
 
 # The bar's verbs (#1292) on an ordinary evening: the bench's day 1 is No Law's night, whose scene holds the
 # bar and its barkeep (SceneHold, ValleyFolk._story_on), so these start with the murder off.
-ORDINARY = ("buy", "drink", "round")
+ORDINARY = ("buy", "drink", "round") + LAW
 
 
 def start(verb=""):
@@ -126,7 +144,7 @@ def one(verb):
     events = next((x for x in lr if x.get("cmd") == "events 400"), {}).get("events", [])
     bridge("stop")
     saw = [p for p, m in before["men"].items() if m.get("sees")]
-    target = "rancher" if verb in ("shove", "crowd") else None
+    target = {"shove": "rancher", "crowd": "rancher", "drunk_tank": "miner", "look_away": "miner", "stop_fight": "miner"}.get(verb)
     if target and target not in saw:
         saw.append(target)
     saw += [p for p, m in before["men"].items() if m.get("table") and p not in saw]  # the table's verbs: to their faces

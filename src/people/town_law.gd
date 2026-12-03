@@ -63,6 +63,7 @@ func _init(f: ValleyFolk, dials: Dictionary = {}) -> void:
 	Events.person_arrested.connect(_on_arrested)
 	Events.deed.connect(_on_deed)
 	Events.shouted.connect(_on_shouted)
+	Events.person_died.connect(_on_died)
 
 
 func _n(k: String, dflt: float) -> float:
@@ -73,6 +74,24 @@ func _on_arrested(person: Node, by: Node) -> void:
 	if by is Player and person is HumanBody:
 		if arrested(person as HumanBody, by as Player) and not _bound.has(person):
 			_bound.append(person as HumanBody)
+
+
+## A man on the book (kept, bound, led) who died is off it: nobody lets a dead man go (#1433 merge 5: the lab's
+## kept townsman died of illness in the cell and was let go twenty days on, and so told of it).
+func _on_died(p: Node, _cause: StringName) -> void:
+	if not p is HumanBody:
+		return
+	var man := p as HumanBody
+	_bound.erase(man)
+	_led.erase(man.person_id)
+	for k: String in kept.keys():
+		var e: Dictionary = kept[k]
+		if _cells.get(k) == man or (man.person_id != &"" and String(e.whom) == String(man.person_id)):
+			kept.erase(k)
+			_cells.erase(k)
+			if e.get("folk", false):
+				folk.kept_out.erase(man.person_id)
+			log.append(["died_kept", String(man.person_id), false, [], 0, k])
 
 
 ## Harlan arrested `man`: the news, the regard and the witnesses' lines. False if it's a scene's.
