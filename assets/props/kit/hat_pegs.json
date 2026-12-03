@@ -1,0 +1,179 @@
+{
+  "_doc": "The doctor's hall pegs without the coat (Sean's C on #871): `coat_pegs`'s painted pine rail on two nails and its five turned pegs, his black felt hat seated on the fourth, the rest bare. Same model and look as `coat_pegs` (tools/blender/props/doctor_d3.py). Hung (KitProp `hangs`): it falls when its board goes; a peg shot off drops the hat; the hat burns. Written by tools/props/doctor.py.",
+  "id": "hat_pegs",
+  "kind": "members",
+  "fixture": true,
+  "in_game": false,
+  "wood": "weathered_pine",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        -0.43,
+        0.0,
+        0.004
+      ],
+      [
+        0.43,
+        0.0,
+        0.004
+      ]
+    ]
+  },
+  "members": [
+    {
+      "id": "rail",
+      "kind": "post",
+      "size": [
+        0.98,
+        0.115,
+        0.022
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.011
+      ],
+      "look": "lib:furniture_painted_pine/few"
+    },
+    {
+      "id": "peg0",
+      "kind": "furniture_frame",
+      "size": [
+        0.023,
+        0.023,
+        0.09
+      ],
+      "at": [
+        -0.41,
+        0.0,
+        0.067
+      ],
+      "wood": "oak",
+      "look": "pbr:coat_pegs",
+      "draw": {
+        "shape": "mesh",
+        "model": "coat_pegs",
+        "part": "Peg0"
+      }
+    },
+    {
+      "id": "peg1",
+      "kind": "furniture_frame",
+      "size": [
+        0.023,
+        0.023,
+        0.09
+      ],
+      "at": [
+        -0.205,
+        0.0,
+        0.067
+      ],
+      "wood": "oak",
+      "look": "pbr:coat_pegs",
+      "draw": {
+        "shape": "mesh",
+        "model": "coat_pegs",
+        "part": "Peg1"
+      }
+    },
+    {
+      "id": "peg2",
+      "kind": "furniture_frame",
+      "size": [
+        0.023,
+        0.023,
+        0.09
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.067
+      ],
+      "wood": "oak",
+      "look": "pbr:coat_pegs",
+      "draw": {
+        "shape": "mesh",
+        "model": "coat_pegs",
+        "part": "Peg2"
+      }
+    },
+    {
+      "id": "peg3",
+      "kind": "furniture_frame",
+      "size": [
+        0.023,
+        0.023,
+        0.09
+      ],
+      "at": [
+        0.205,
+        0.0,
+        0.067
+      ],
+      "wood": "oak",
+      "look": "pbr:coat_pegs",
+      "draw": {
+        "shape": "mesh",
+        "model": "coat_pegs",
+        "part": "Peg3"
+      }
+    },
+    {
+      "id": "peg4",
+      "kind": "furniture_frame",
+      "size": [
+        0.023,
+        0.023,
+        0.09
+      ],
+      "at": [
+        0.41,
+        0.0,
+        0.067
+      ],
+      "wood": "oak",
+      "look": "pbr:coat_pegs",
+      "draw": {
+        "shape": "mesh",
+        "model": "coat_pegs",
+        "part": "Peg4"
+      }
+    },
+    {
+      "id": "hat",
+      "kind": "trim",
+      "size": [
+        0.33,
+        0.33,
+        0.11
+      ],
+      "at": [
+        0.205,
+        -0.045,
+        0.107
+      ],
+      "wood": "canvas",
+      "look": "pbr:coat_pegs",
+      "draw": {
+        "shape": "mesh",
+        "model": "coat_pegs",
+        "part": "Hat"
+      },
+      "dress": [
+        {
+          "look": "pbr:coat_pegs",
+          "draw": {
+            "shape": "mesh",
+            "model": "coat_pegs",
+            "part": "HatBand"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/doctor.py"
+}

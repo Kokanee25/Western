@@ -21,6 +21,8 @@ const VIEWS := {
 	"showroom": [Vector3(3.6, 2.7, 5.05), Vector3(7.5, 2.0, 0.4), 72.0, 15.0, true],
 	"parlour": [Vector3(0.45, 2.75, 5.0), Vector3(2.6, 1.6, 0.6), 72.0, 19.0, true],
 	"workroom": [Vector3(9.3, 2.75, 7.0), Vector3(0.0, 2.2, 10.6), 72.0, 10.5, true],
+	# #1190: the workroom's props (bench, its rack, the planks) from the room's west end, the building lab's view looking away.
+	"bench": [Vector3(2.2, 2.7, 10.6), Vector3(8.2, 1.7, 6.3), 70.0, 10.5, true],
 	"stair": [Vector3(2.75, 2.8, 9.8), Vector3(6.2, -1.2, 9.8), 72.0, 12.0, true],
 	"coffins": [Vector3(9.1, 0.05, 8.0), Vector3(1.0, -0.9, 10.2), 74.0, 12.0, true],
 	"embalming": [Vector3(9.1, 0.05, 14.5), Vector3(4.0, -1.1, 11.8), 74.0, 12.0, true],
