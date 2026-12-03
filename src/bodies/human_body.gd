@@ -278,6 +278,7 @@ var _tickers_changed := true
 ## Those of them that say whether he may tick slowly, and whether he's in trouble (PeopleTick's bands).
 var _slow_says: Array[Node] = []
 var _trouble_says: Array[Node] = []
+var _rest_says: Array[Node] = []
 ## His tick band (PeopleTick, step 4b): 0 near (every tick), 1 middle, 2 far, by his distance with
 ## a margin each way; what he's owed of the ticks he was left out of (s), and this tick's delta
 ## (the tick's own and what he was owed). Woken (`wake`): he ticks next tick whatever his band.
@@ -499,6 +500,8 @@ func add_ticker(n: Node) -> void:
 			_slow_says.append(n)
 		if n.has_method(&"in_trouble"):
 			_trouble_says.append(n)
+		if n.has_method(&"can_rest"):
+			_rest_says.append(n)
 
 
 func remove_ticker(n: Node) -> void:
@@ -506,12 +509,70 @@ func remove_ticker(n: Node) -> void:
 	_tickers_changed = true
 	_slow_says.erase(n)
 	_trouble_says.erase(n)
+	_rest_says.erase(n)
 
 
 ## Something to react to (a noise he heard, a deed done to him): he ticks next tick, whatever his
 ## band (PeopleTick, step 4b).
 func wake() -> void:
 	woken = true
+	if resting:
+		end_rest()
+
+
+# --- At rest (sixty-people step 4, #1486) ------------------------------------------------------
+
+## Lying limp and still (`can_rest`): PeopleTick ticks him only every `PeopleTickTuning.rest_every`th
+## tick, with the time he was owed (he bleeds, dies, stiffens at the right rate), and his bones stop
+## following the ragdoll (it's asleep: they'd be put where they are). Anything that touches him ends
+## it there and then (`wake`: a ball, a push, a blast, fire, a hand on him) or by the next tick
+## (PeopleTick asks `can_rest` every tick: a piece of him woken in the physics, dragged, carried).
+var resting := false
+## Ticks in a row PeopleTick has found him able to rest (he rests past `rest_after`).
+var rest_still := 0
+
+
+## May he rest? Limp and lying still: not getting up, held, dragged or carried; nothing of his fall
+## still going (its tone, his brace, a throw, a landing, a dying hand, pieces apart or let through);
+## every piece of him asleep in the physics (Jolt's own sleep: nothing pushes him); not about to get
+## up of himself; and each of his nodes that says (`can_rest`) agrees.
+func can_rest() -> bool:
+	return rest_reason() == &""
+
+
+## Why he can't rest (the first of `can_rest`'s rules he fails; &"" when he can): for the bench's counts.
+func rest_reason() -> StringName:
+	if not limp:
+		return &"up"
+	if rising or carried or dragged_by != null or woken:
+		return &"held"
+	if _dying_on or _thrown_t >= 0.0 or _brace_t >= 0.0 or _fall_t >= 0.0 or not _fall_v.is_empty() \
+			or not _tone.is_empty():
+		return &"falling"
+	if not _apart.is_empty() or not _spared.is_empty():
+		return &"apart"
+	if rise_ok and physiology.alive and not keep_down:
+		return &"rising"  # an unhurt fall: he gets up in a moment
+	for rb: Variant in parts.values():
+		if rb is RigidBody3D and is_instance_valid(rb) and not (rb as RigidBody3D).sleeping:
+			return &"moving"
+	for n: Node in _rest_says:
+		if is_instance_valid(n) and not n.call(&"can_rest"):
+			return &"node"
+	return &""
+
+
+## PeopleTick: he's at rest from this tick.
+func begin_rest() -> void:
+	resting = true
+	set_process(false)  # his bones stay where the sleeping ragdoll has them
+
+
+## He's touched (or PeopleTick found him so): his bones follow the ragdoll again, this frame.
+func end_rest() -> void:
+	resting = false
+	if limp:
+		set_process(true)
 
 
 ## May PeopleTick tick him less often while he's far off (step 4b)? Only on his feet and going
@@ -1612,6 +1673,7 @@ func people_tick(delta: float) -> void:
 
 
 func _tick(delta: float) -> void:
+	own_ticks += 1
 	var t := Prof.start()
 	_physics_step(delta)
 	Prof.stop(&"people_body", t)
@@ -1685,7 +1747,7 @@ func _physics_step(delta: float) -> void:
 		if not _apart.is_empty():
 			_rejoin_apart()
 	if limp or prone:
-		_update_pool()  # down, limp or not, he bleeds into a pool under him
+		_update_pool(delta)  # down, limp or not, he bleeds into a pool under him
 	_cough(delta)
 	var conscious := physiology.is_conscious()
 	if _was_alive and not physiology.alive:
@@ -3792,15 +3854,19 @@ func _grab_step(delta: float) -> void:
 ## Where a deed has put his hands this tick (WipeBar: on the bar top, at his shoulder, round a
 ## glass): side -> {at, n, k, frame}. Laid by the same IK as a hand to a wound (`_arm_to`), after
 ## the pose and before the wound's (a hand going to a wound wins, from wherever this put it); a
-## reach nobody renewed since the last tick lets the arm go back to the pose.
+## reach nobody renewed since the last tick lets the arm go back to the pose. `frame` is his own
+## tick (`own_ticks`), not the engine's: ticking every 4th (a band), a chore renewing it each of his
+## ticks keeps his hand there (#1486).
 var _reach := {}
+## His ticks so far (his body's: one each `_tick`, whatever his band).
+var own_ticks := 0
 
 
 ## Put his hand on `side` at `at` (world: the middle of the palm), palm toward `-n` (a bar top's
 ## normal: palm down on it), `k` of the way from the pose (0..1; ease it). Call it every tick he's
 ## to keep it there. False if it's out of his reach (the arm goes as far as it can).
 func reach_to(side: String, at: Vector3, n := Vector3.UP, k := 1.0) -> bool:
-	_reach[side] = {"at": at, "n": n.normalized(), "k": clampf(k, 0.0, 1.0), "frame": Engine.get_physics_frames()}
+	_reach[side] = {"at": at, "n": n.normalized(), "k": clampf(k, 0.0, 1.0), "frame": own_ticks}
 	return can_reach(side, at)
 
 
@@ -3852,7 +3918,7 @@ func hand_busy(side: String) -> bool:
 	if limp or carried or _clip != null or pose in HANDS_POSES:
 		return true
 	var r: Variant = _reach.get(side)
-	if r != null and Engine.get_physics_frames() - int((r as Dictionary).frame) <= 2 and float((r as Dictionary).k) > 0.05:
+	if r != null and own_ticks - int((r as Dictionary).frame) <= 2 and float((r as Dictionary).k) > 0.05:
 		return true
 	if grab_side() == side or _dying.has(side):
 		return true
@@ -3862,7 +3928,7 @@ func hand_busy(side: String) -> bool:
 func _reach_step() -> void:
 	if _reach.is_empty():
 		return
-	var now := Engine.get_physics_frames()
+	var now := own_ticks
 	for side: String in _reach.keys():
 		var r: Dictionary = _reach[side]
 		if now - int(r.frame) > 1 or prone or not _hand_free(side):
@@ -3959,6 +4025,7 @@ func _arm_to(side: String, at: Vector3, n: Vector3, k: float, on_seg := &"", pol
 ## brings (joules; Ballistics works it out from the range, or it's a revolver's from `travelled`).
 ## Anything lighter than 6 g is a buckshot pellet.
 func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bullet_radius: float, mass := 0.0165, travelled := 99.0, blast := -1.0, projectile := &"") -> Dictionary:
+	wake()  # touched: ticks next tick, at rest or far off (#1486)
 	var seg: StringName = collider.get_meta(&"segment")
 	var xf := collider.global_transform
 	var center := anatomy.segment_center(seg)
@@ -4356,6 +4423,7 @@ var _burn_marks := 0
 
 
 func burn_marks(amount: float, from := Vector3.INF) -> void:
+	wake()  # touched: ticks next tick, at rest or far off (#1486)
 	if amount <= 0.0 or _burn_marks >= BURN_MARKS_MAX:
 		return
 	var n := clampi(int(ceil(amount * 3.0)), 1, BURN_MARKS_MAX - _burn_marks)
@@ -4480,6 +4548,7 @@ func catch_speed() -> float:
 
 
 func take_push(point: Vector3, dir: Vector3, momentum: float, joules := 0.0, by: Node = null) -> StringName:
+	wake()  # touched: ticks next tick, at rest or far off (#1486)
 	var flat := Vector3(dir.x, 0.0, dir.z)
 	dir = dir.normalized()
 	var seg := segment_at(point)
@@ -4893,7 +4962,8 @@ func mop_pool(share: float) -> void:
 	_pool.size = Vector3(r * 2.0, POOL_DEPTH, r * 2.0)
 
 
-func _update_pool() -> void:
+## `dt`: his tick's time (with what a band or rest left him owed; #1486).
+func _update_pool(dt: float) -> void:
 	if carried:
 		if _pool != null:
 			_pool = null  # left where he lay (top_level: it stays put); a new one where he's laid down
@@ -4904,7 +4974,7 @@ func _update_pool() -> void:
 	var rate := physiology.total_bleed_rate()
 	if rate <= 0.05 and _pool == null:
 		return
-	_pool_ml += rate * get_physics_process_delta_time() * (_day_cycle.time_scale if _day_cycle else time_scale)
+	_pool_ml += rate * dt * (_day_cycle.time_scale if _day_cycle else time_scale)
 	var chest: Node3D = parts[&"abdomen"]
 	if _pool == null:
 		_pool = Decal.new()
@@ -4920,7 +4990,7 @@ func _update_pool() -> void:
 	_pool.global_position = Vector3(at.x, _pool_floor(at) + POOL_DEPTH * 0.25, at.z)
 	_pool.global_rotation = Vector3.ZERO
 	_pool.size = Vector3(r * 2.0, POOL_DEPTH, r * 2.0)
-	_soak_in_pool(r, get_physics_process_delta_time())
+	_soak_in_pool(r, dt)
 
 
 ## The pool's box (m tall), laid on the floor under him (#669): it paints what lies within 15 cm
@@ -6011,6 +6081,7 @@ const LIMBS := [["hand", "forearm", "upper_arm"], ["foot", "shin", "thigh"]]
 ## off the side turned to it, less behind a wall), then ears, lungs and head, burns in the fireball, parts torn open, limbs torn off at
 ## the joint, and thrown down by the blast wind.
 func take_blast(at: Vector3, kg: float, _held := false) -> Dictionary:
+	wake()  # touched: ticks next tick, at rest or far off (#1486)
 	var bt := Blast.t()
 	var kpa := {}
 	var exclude: Array[RID] = []
@@ -6403,6 +6474,7 @@ func _distance_to_part(sid: StringName, point: Vector3) -> float:
 ## joint lets go, the stump opens and bleeds hard, and the limb goes on with `push` (m/s, over
 ## what the rest of him has: what tore it off gives it).
 func sever_limb(segment: StringName, push := Vector3.ZERO) -> void:
+	wake()  # touched: ticks next tick, at rest or far off (#1486)
 	if physiology.severed_segments.has(segment):
 		return
 	if not limp:
@@ -6528,6 +6600,7 @@ func _on_settings_changed() -> void:
 ## DESTROY_ENERGY the region is destroyed and the bone in it flies out along `dir` (world).
 ## `look` is the painted torn edge laid round it once it opens (`_gore_edge`), none for a stump's.
 func open_wound(segment: StringName, at: Vector3, energy: float, dir := Vector3.ZERO, look := &"gore_crater", soon := false) -> Dictionary:
+	wake()  # touched: ticks next tick, at rest or far off (#1486)
 	var list: Array = openings.get_or_add(segment, [])
 	var o: Dictionary = {}
 	for existing: Dictionary in list:

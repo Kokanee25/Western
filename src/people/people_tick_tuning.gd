@@ -37,3 +37,11 @@ extends Resource
 ## to a look (0.12 s) later. The player and anyone in or near trouble are looked at every look.
 ## The street's 25 townsfolk looking at each other were most of the senses' time (#881). 1: off.
 @export var calm_look_every := 2
+## A man at rest (`HumanBody.can_rest`: limp and lying still, every piece of him asleep in the
+## physics) ticks every this many physics ticks, with the time between (he bleeds and dies at the
+## right rate, #1486); touched (shot, pushed, a hand on him, the floor gone, a blast, fire), he ticks
+## the next tick and every tick till he's still again.
+@export var rest_every := 30
+## He rests only once he's been still this many ticks (his deform and the last of his fall's easing
+## settled; Jolt has already slept him for half a second).
+@export var rest_after := 30
