@@ -203,7 +203,7 @@
    "wall_scan": "stone_wall", "wall2_scan": "old_stone_wall", "wall2_share": 0.0, "hex_cell": 1.1, "hex_blend": 0.08, "mirror_share": 0.4,
    "joint_level": [0.22, 0.38], "wall_tint": [1.0, 0.95, 0.86], "wall_value_jitter": 0.06, "mortar_tint": 0.35,
    "quoin": [0.45, 0.3, 0.3],
-   "mortar_color": [0.66, 0.63, 0.57], "dressed_color": [0.62, 0.57, 0.49], "dressed_joint": 0.006,
+   "mortar_color": [0.66, 0.63, 0.57], "dressed_color": [0.68, 0.62, 0.52], "dressed_joint": 0.006,
    "limewash": 0.25, "limewash_color": [0.82, 0.8, 0.74], "damp_height": 0.45, "damp_tint": [0.62, 0.58, 0.54], "dirt_height": 0.28,
    "dirt_color": [0.5, 0.42, 0.33], "streaks": 0.6, "streak_color": [0.32, 0.3, 0.28], "roughness_stone": 0.86, "roughness_mortar": 0.95,
    "normal_strength": 1.0, "face_scan": "Rock030", "face_tile": 0.9

@@ -331,8 +331,10 @@ void fragment() {
 		if (has_plaster) { plaster(fp, sc, pn, pr, ph); }
 		vec3 ratio = sc / max(plaster_mean, vec3(0.05));
 		ratio = mix(vec3(dot(ratio, vec3(0.333))), ratio, plaster_scan_color);
-		ratio = mix(vec3(1.0), ratio, 0.75 + 0.5 * inside_age);
-		col = whitewash_color * clamp(ratio, vec3(0.45), vec3(1.15));
+		// The scan's flakes and stains, fewer and softer in a coat kept up: few years show a third of
+		// its contrast, old two thirds.
+		ratio = mix(vec3(1.0), ratio, 0.15 + 0.5 * inside_age);
+		col = whitewash_color * clamp(ratio, vec3(0.7), vec3(1.08));
 		// Where the wash is thin over the plaster's grey (a wide soft patch).
 		float thin = smoothstep(0.6, 0.9, nz(fp * 0.3 + 7.7)) * (0.2 + 0.6 * inside_age);
 		col = mix(col, col * plaster_color / max(whitewash_color, vec3(0.05)), thin * 0.4);
@@ -355,8 +357,8 @@ void fragment() {
 			vec2 fo = vec2(h11(sid * 7.0), h11(sid * 11.0));
 			vec2 uvf = (fp * vec2(1.0, -1.0)) / (face_tile * (quoin_here > 0.5 ? 1.0 : 1.6)) + fo;
 			vec3 sc = texture(face_albedo, uvf).rgb;
-			col *= mix(vec3(1.0), clamp(sc / max(face_mean, vec3(0.05)), 0.6, 1.4), 0.7);
-			nxy = (texture(face_normal, uvf).xy * 2.0 - 1.0) * (quoin_here > 0.5 ? 1.0 : 0.6) * normal_strength;
+			col *= mix(vec3(1.0), clamp(sc / max(face_mean, vec3(0.05)), 0.75, 1.25), 0.5);
+			nxy = (texture(face_normal, uvf).xy * 2.0 - 1.0) * (quoin_here > 0.5 ? 0.7 : 0.5) * normal_strength;
 		}
 		col *= mix(1.05, 0.88, age);
 		col = mix(col, col * vec3(0.66, 0.6, 0.54), smoothstep(0.58, 0.85, nz(fp * 0.5 + sid * 3.0)) * age * 0.5);
