@@ -1350,6 +1350,78 @@
      "takes": []
     },
     {
+     "id": "news.fight",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 4): the writing waits for the cards (#1434) and the lab's rerun. His version: one townsman went for another (TownNews.fight); the man it was done to says me, the man who did it I",
+     "when": "fight",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} went for {whom}, {at}. Fists and all.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} and {whom} had it out, {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.looked_away.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 4): the writing waits for the cards (#1434) and the lab's rerun. Told to Harlan's face: he stood by a townsmen's fight and did nothing (TownLaw)",
+     "when": "law looked_away; who Harlan; told to him",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You stood there and let {whom} take a beating, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{whom} got knocked about {at}, and you just watched.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.looked_away",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 4): the writing waits for the cards (#1434) and the lab's rerun. His version: the deputy stood by a townsmen's fight and did nothing (TownLaw)",
+     "when": "law looked_away",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} watched {whom} get knocked about, {at}, and never lifted a finger.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} looked the other way while {whom} took a beating, {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.looked_away.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 4): the writing waits for the cards (#1434) and the lab's rerun. His version, who dropped in the telling: the law stood by a fight",
+     "when": "law looked_away; who empty",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{whom} got a beating {at}, and the law stood by.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
      "id": "news.bar.earls_chair.you",
      "speaker": "townsman",
      "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His version told to Harlan's face (TownNews.bar, a manners row's news)",
@@ -2626,6 +2698,28 @@
       },
       {
        "text": "Better the bunk than the ditch.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "react.looked_away",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1433, merge 4): the writing waits for the cards (#1434) and the lab's rerun. Saw the deputy stand by while a townsman was beaten, and do nothing",
+     "when": "any",
+     "if": {
+      "on": "react.looked_away"
+     },
+     "condition": "",
+     "delivery": "Low, not to Harlan's face.",
+     "words": [
+      {
+       "text": "Badge on his chest and he just stands there.",
+       "status": "new"
+      },
+      {
+       "text": "Some law. {Whom} could've been killed.",
        "status": "new"
       }
      ],

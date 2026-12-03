@@ -1,0 +1,55 @@
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A5000, 595.112.07, 24564 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A5000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A5000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+96
+model name	: Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
+present: xvfb ok
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory

@@ -22,7 +22,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from doctor import KIT, OAK, OAK_TOP, PINE, PINE_TOP, ROOT, member, r  # noqa: E402
+from doctor import KIT, OAK, OAK_TOP, PINE, PINE_TOP, ROOT, member, mesh, r  # noqa: E402
 import wagons  # noqa: E402
 
 # Oak, not the library's walnut: FN3 is parked ("use oak until it passes") and drew the coffins near black (#1190 r1).
@@ -36,6 +36,17 @@ CLOTH = "prop:canvas"
 BLACK_CLOTH = "prop:hide_dark"
 EBONY = "prop:ebony"          # the hearse's black paint
 GLASS = "glass:clear"
+
+
+def baked(model, part):
+    """A member's draw from the batch U2 models (#1474, tools/blender/props/undertaker.py): its look and draw."""
+    return {"look": "pbr:" + model, "draw": mesh(model, part)}
+
+
+def drawn(m, model, part):
+    """`m` drawn by `model`'s `part` (its members, physics and fire unchanged)."""
+    m.update(baked(model, part))
+    return m
 
 
 def box(at, size, rot=None):
@@ -91,40 +102,30 @@ def _ring(outline):
     return [(outline[i], outline[(i + 1) % n]) for i in range(n)]
 
 
-def _coffin_members(outline, h, look, top_look, lid, handles, handle_n, tag):
+def _coffin_members(outline, h, look, top_look, lid, handles, handle_n, tag, model):
     xs = [p[0] for p in outline]
     zs = [p[1] for p in outline]
     L, W = max(xs) - min(xs), max(zs) - min(zs)
-    ms = [member("base", "post", [L, WALL, W], [0, WALL * 0.5, 0], look=look, draw=cut_xz(outline))]
+    ms = [drawn(member("base", "post", [L, WALL, W], [0, WALL * 0.5, 0]), model, "Base")]
     for i, (a, b) in enumerate(_ring(outline)):
         dx, dz = b[0] - a[0], b[1] - a[1]
         ln = math.hypot(dx, dz)
         yaw = -math.degrees(math.atan2(dz, dx))
         ms.append(member("wall%d" % i, "furniture_frame", [ln + WALL, h, WALL],
-                         [(a[0] + b[0]) * 0.5, WALL + h * 0.5, (a[1] + b[1]) * 0.5], look=look, rot=[0, yaw, 0]))
+                         [(a[0] + b[0]) * 0.5, WALL + h * 0.5, (a[1] + b[1]) * 0.5], rot=[0, yaw, 0]))
+        drawn(ms[-1], model, "Wall%d" % i)
     if lid:
-        top = member("lid", "furniture_top", [L + 0.04, 0.026, W + 0.04], [0, WALL + h + 0.013, 0], look=top_look,
-                     draw=cut_xz([(x + (0.02 if x > 0 else -0.02), z + (0.02 if z > 0 else -0.02)) for x, z in outline]))
-        d = []
-        if handles:
-            for s in (-1, 1):
-                for k in range(handle_n):
-                    x = (k - (handle_n - 1) * 0.5) * (L * 0.62 / max(1, handle_n - 1)) if handle_n > 1 else 0.0
-                    d.append(box([x, WALL + h * 0.5, s * (_side_z(outline, x) + 0.02)], [0.12, 0.02, 0.012]))
-        top["dress"] = [dress(BRASS, [box([0, WALL + h + 0.031, 0], [L * 0.55, 0.012, W * 0.55])]),
-                        dress(BRASS, [box([0.0, WALL + h + 0.04, 0.0], [0.18, 0.004, 0.07])])]  # the nameplate on the lid's moulding
+        top = drawn(member("lid", "furniture_top", [L + 0.04, 0.026, W + 0.04], [0, WALL + h + 0.013, 0]), model, "Lid")
+        top["dress"] = [baked(model, "Plate")]  # the name plate on the lid's crown
         ms.append(top)
-        if d:
-            ms[1]["dress"] = [dress(BRASS, d)]
+        if handles:
+            ms[1]["dress"] = [baked(model, "Handles")]  # the bar handles on the long sides (silver plate)
     else:
         # A padded bed raised in the box and the lining's ruffle round the rim (#1190 r1: the open coffin read as a black void).
         bed = 0.16
-        lining = member("lining", "trim", [L - 0.1, bed, W - 0.1], [0, WALL + bed * 0.5, 0], wood="canvas", look="prop:ivory",
-                        draw=cut_xz([(x * 0.93 + (0.0), z * 0.82) for x, z in outline]))
-        lining["dress"] = [dress("prop:ivory", [box([(a[0] + b[0]) * 0.47, h - bed * 0.5 - 0.03, (a[1] + b[1]) * 0.47], [math.hypot(b[0] - a[0], b[1] - a[1]) * 0.94, 0.05, 0.03],
-                                                     [0, -math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])), 0]) for a, b in _ring(outline)])]
-        ms.append(lining)
-        ms.append(member("pillow", "trim", [0.34, 0.08, min(W - 0.12, 0.3)], [min(xs) + 0.28, WALL + bed + 0.04, 0], wood="straw", look="prop:ivory"))
+        lining = drawn(member("lining", "trim", [L - 0.1, bed, W - 0.1], [0, WALL + bed * 0.5, 0], wood="canvas"), model, "Lining")
+        ms.append(lining)  # the tufted bed, the shirred sides and the ruffle over the rim (#1474: round 2 read an empty trough)
+        ms.append(drawn(member("pillow", "trim", [0.34, 0.08, min(W - 0.12, 0.3)], [min(xs) + 0.28, WALL + bed + 0.04, 0], wood="straw"), model, "Pillow"))
     return ms, L, W
 
 
@@ -139,34 +140,33 @@ def _side_z(outline, x):
 
 
 def coffin_hex():
-    ms, L, W = _coffin_members(HEX, HEX_H, WALNUT, WALNUT_TOP, True, True, 3, "hex")
+    ms, L, W = _coffin_members(HEX, HEX_H, WALNUT, WALNUT_TOP, True, True, 3, "hex", "coffin_hex")
     return prop("coffin_hex", "A six-sided \"toe-pincher\" coffin, closed (#1181; refs: Habenstein and Lamers 1955, the Bowers Museum's and the Smithsonian's): the plain walnut-stained coffin of an 1880s Western undertaker, %.2f m long, %.2f at the shoulders (head at -x), %.2f deep, a bottom, six walls on its edge and a lid with a moulded plate and a brass name plate, brass bar handles on each side. Wood from the material library (walnut, old). 8 physics bodies. Written by tools/props/undertaker.py." % (L, W, HEX_H),
                 ms, wood="walnut", splits_below=0.5)
 
 
 def coffin_hex_open():
-    ms, L, W = _coffin_members(HEX, HEX_H, WALNUT, WALNUT_TOP, False, False, 0, "hex_open")
+    ms, L, W = _coffin_members(HEX, HEX_H, WALNUT, WALNUT_TOP, False, False, 0, "hex_open", "coffin_hex_open")
     return prop("coffin_hex_open", "A toe-pincher coffin open for viewing (#1181): as `coffin_hex` with no lid (it stands beside on trestles: `coffin_lid`), a pleated white cotton lining and a pillow; for the parlour's bier. Nobody in it. 8 physics bodies. Written by tools/props/undertaker.py.",
                 ms, wood="walnut", splits_below=0.5)
 
 
 def coffin_lid():
     h = 0.026
-    top = member("lid", "post", [L := 1.99, h, 0.62], [0, h * 0.5, 0], look=WALNUT_TOP,
-                 draw=cut_xz([(x + (0.02 if x > 0 else -0.02), z + (0.02 if z > 0 else -0.02)) for x, z in HEX]))
-    top["dress"] = [dress(BRASS, [box([0, h + 0.006, 0], [L * 0.55, 0.012, 0.3])]), dress(BRASS, [box([0, h + 0.014, 0], [0.18, 0.004, 0.07])])]
+    top = drawn(member("lid", "post", [1.99, h, 0.62], [0, h * 0.5, 0]), "coffin_lid", "Lid")
+    top["dress"] = [baked("coffin_lid", "Plate")]
     return prop("coffin_lid", "The toe-pincher's lid (#1181), laid on its own on trestles beside the open coffin, face up: a six-sided board with its raised moulding and brass plate. 1 physics body. Written by tools/props/undertaker.py.",
                 [top], wood="walnut")
 
 
 def coffin_rect():
-    ms, L, W = _coffin_members(RECT, RECT_H, WALNUT, WALNUT_TOP, True, True, 3, "rect")
+    ms, L, W = _coffin_members(RECT, RECT_H, WALNUT, WALNUT_TOP, True, True, 3, "rect", "coffin_rect")
     return prop("coffin_rect", "A rectangular casket, closed (#1181; the new fashion of the 1880s, Habenstein and Lamers): walnut, %.2f m by %.2f, %.2f deep, a lid with a raised moulded panel and brass plate, three brass bar handles a side. 6 physics bodies. Written by tools/props/undertaker.py." % (L, W, RECT_H),
                 ms, wood="walnut", splits_below=0.5)
 
 
 def coffin_child():
-    ms, L, W = _coffin_members(CHILD, CHILD_H, PINE, PINE_TOP, True, True, 2, "child")
+    ms, L, W = _coffin_members(CHILD, CHILD_H, PINE, PINE_TOP, True, True, 2, "child", "coffin_child")
     return prop("coffin_child", "A child's coffin (#1181): white-painted pine, %.2f m long, a plain lid, two small brass handles a side; a child's was often white (the undertaker's own notes). 6 physics bodies. Written by tools/props/undertaker.py." % L,
                 ms, wood="weathered_pine", splits_below=0.5)
 
@@ -175,11 +175,12 @@ def coffin_child():
 TRESTLE_H = 0.56
 
 
-def _trestle(x, tag):
-    ms = [member("beam_" + tag, "furniture_top", [0.1, 0.07, 0.56], [x, TRESTLE_H - 0.035, 0], look=PINE)]
+def _trestle(x, tag, prefix=""):
+    # Planed pine A-frames baked (#1474: round 2 read the dark legs as metal): model `trestles`, a brace across each A.
+    ms = [drawn(member("beam_" + tag, "furniture_top", [0.1, 0.07, 0.56], [x, TRESTLE_H - 0.035, 0]), "trestles", "%sBeam_%s" % (prefix, tag))]
     for s, n in ((-1, "a"), (1, "b")):
-        ms.append(member("leg_%s%s" % (tag, n), "post", [0.07, TRESTLE_H, 0.05], [x, TRESTLE_H * 0.5 - 0.02, s * 0.2], look=PINE,
-                         rot=[-s * 14.0, 0, 0]))
+        ms.append(drawn(member("leg_%s%s" % (tag, n), "post", [0.07, TRESTLE_H, 0.05], [x, TRESTLE_H * 0.5 - 0.02, s * 0.2],
+                               rot=[-s * 14.0, 0, 0]), "trestles", "%sLeg_%s%s" % (prefix, tag, n)))
     return ms
 
 
@@ -190,7 +191,7 @@ def trestles():
 
 
 def trestles_short():
-    ms = _trestle(-0.35, "w") + _trestle(0.35, "e")
+    ms = _trestle(-0.35, "w", "S") + _trestle(0.35, "e", "S")
     return prop("trestles_short", "Two sawhorse trestles 0.7 m apart (#1181), for a child's coffin (1.05 m: it would fall between `trestles`' 1.4). 6 physics bodies. Written by tools/props/undertaker.py.", ms, wood="weathered_pine")
 
 
@@ -199,13 +200,10 @@ def bier():
     for k, z in enumerate((-0.2, 0.2)):
         ms.append(member("board%d" % k, "furniture_top", [2.1, 0.03, 0.38], [0, TRESTLE_H + 0.015, z], look=PINE_TOP))
     y = TRESTLE_H + 0.03
-    drape = member("drape", "trim", [2.3, 0.012, 0.86], [0, y + 0.006, 0], wood="canvas", look=BLACK_CLOTH)
-    drape["draw"] = {"shape": "boxes", "boxes": [box([0, 0, 0], [2.3, 0.012, 0.86])]
-                     + [box([0, -0.26, s * 0.43], [2.3, 0.52, 0.012]) for s in (-1, 1)]
-                     + [box([s * 1.15, -0.13, 0], [0.012, 0.26, 0.84]) for s in (-1, 1)]}
-    drape["dress"] = [dress(BRASS, [box([x, -0.52, s * 0.432], [0.03, 0.016, 0.012]) for s in (-1, 1) for x in (-0.9, -0.3, 0.3, 0.9)] + [box([s * 1.15, -0.27, z], [0.012, 0.016, 0.03]) for s in (-1, 1) for z in (-0.36, -0.12, 0.12, 0.36)])]  # a fringe's weights, at the hems
+    # The pall (#1474): black crepe over the boards, falling to the floor in folds all round (model `bier`).
+    drape = drawn(member("drape", "trim", [2.3, 0.012, 0.86], [0, y + 0.006, 0], wood="canvas"), "bier", "Drape")
     ms.append(drape)
-    return prop("bier", "The parlour's bier (#1181): two trestles carrying two boards, a black cloth over them hanging to a few centimetres off the floor either side and a quarter way down the ends, weighted at the hem (the period's bier cloth was a black or purple wool or crepe). The coffin is `coffin_hex_open`, set on top (y %.2f). 9 physics bodies. Written by tools/props/undertaker.py." % (TRESTLE_H + 0.03),
+    return prop("bier", "The parlour's bier (#1181): two trestles carrying two boards, a black crepe pall over them falling to the floor in folds all round, deeper at the corners (baked, tools/blender/props/undertaker.py) (the period's bier cloth was a black or purple wool or crepe). The coffin is `coffin_hex_open`, set on top (y %.2f). 9 physics bodies. Written by tools/props/undertaker.py." % (TRESTLE_H + 0.03),
                 ms, wood="weathered_pine")
 
 
@@ -284,20 +282,17 @@ def embalming_table():
     for s_, n in ((-1, "b"), (1, "f")):
         ms.append(member("stretcher_" + n, "furniture_frame", [L - 0.16, 0.05, 0.04], [0, 0.22, s_ * (W * 0.5 - 0.06)], look=PINE))
     top = member("top", "furniture_top", [L, 0.05, W], [0, H - 0.025, 0], look=PINE_TOP)
-    slope = -1.0  # degrees: the zinc dips to the drain at the foot (+x)
-    # the liner tilts 1 degree: centred 0.017 higher so its foot (+x) still clears the board (#1190 r1: half of it sank into the pine)
-    liner = [box([0, 0.045, 0], [L - 0.06, 0.006, W - 0.06], [0, 0, slope])]
-    rim = [box([0, 0.06, s * (W * 0.5 - 0.02)], [L - 0.04, 0.04, 0.014], [0, 0, slope]) for s in (-1, 1)] + \
-          [box([-L * 0.5 + 0.03, 0.075, 0], [0.014, 0.05, W - 0.04]), box([L * 0.5 - 0.03, 0.04, 0], [0.014, 0.03, W - 0.04])]
-    streaks = [box([-0.5 + 0.22 * k, 0.05, -0.2 + 0.13 * (k % 4)], [0.7, 0.002, 0.03 + 0.012 * (k % 3)], [0, 0, slope]) for k in range(7)]
-    top["dress"] = [dress(TIN, liner + rim),
-                    dress("prop:plate_iron", streaks[::2]),    # dark streaks where the fluids ran to the drain
-                    dress("prop:hide_pale", streaks[1::2]),    # pale bloom where it dried
-
-                    lathe(IRON, [[0.0, -0.04], [0.04, -0.04], [0.04, 0.0], [0.0, 0.0]], at=[L * 0.5 - 0.08, 0.034, 0], seg=8),  # the drain's rose
-                    dress(TIN, [box([L * 0.5 - 0.08, -0.17, 0.0], [0.045, 0.3, 0.045])])]  # the drain pipe down to the pail
+    # The zinc tray baked (#1474; model `embalming_table`): its floor sloped a degree to the drain at the foot (+x),
+    # a rim raised 4.5 cm with a rolled edge, the iron drain's rose and pipe. Its floor's top: 0.864 - x tan 1deg.
+    slope = -1.0
+    streaks = []
+    for k in range(4):
+        x = -0.55 + 0.32 * k
+        streaks.append(box([x, round(0.864 - x * math.tan(math.radians(1.0)) + 0.0015 - (H - 0.025), 4), -0.17 + 0.11 * k], [0.55, 0.002, 0.025 + 0.01 * (k % 2)], [0, 0, slope]))
+    top["dress"] = [baked("embalming_table", "Tray"), baked("embalming_table", "Drain"),
+                    dress("prop:plate_iron", streaks)]  # dark streaks where the fluids ran to the drain
     ms.append(top)
-    return prop("embalming_table", "The embalming table (#1181; the period note: 1880s tables were wood, porcelain is 1890s on): 1.9 m by 0.62, 0.84 high, planed pine boards, a top lined with sheet zinc and sloped a degree to a drain at the foot (+x), a zinc rim along the sides and head (the zinc dull, streaked dark and pale: it has been used),  a drain pipe down to where a pail stands (`zinc_pail`). Head at -x. 10 physics bodies. Written by tools/props/undertaker.py.",
+    return prop("embalming_table", "The embalming table (#1181; the period note: 1880s tables were wood, porcelain is 1890s on): 1.9 m by 0.62, 0.84 high, planed pine boards, a tray of sheet zinc on its top, sloped a degree to an iron drain at the foot (+x), its rim raised and rolled (the zinc dull, streaked dark: it has been used; baked, tools/blender/props/undertaker.py), a drain pipe down to where a pail stands (`zinc_pail`). Head at -x. 10 physics bodies. Written by tools/props/undertaker.py.",
                 ms, wood="weathered_pine", splits_below=0.4)
 
 
@@ -423,59 +418,63 @@ def _ice(id_, size, at, kind="trim"):
 
 
 def ice_bin():
-    L, W, H = 1.3, 0.9, 0.72
+    # #1474: blocks standing proud of red-brown sawdust in a lower bin (round 2 read low crates with holes); model `ice_bin`.
+    L, W, H = 1.3, 0.9, 0.6
+    SD = 0.30  # the sawdust's depth
     ms = [member("floor", "post", [L, 0.04, W], [0, 0.02, 0], look=RAW)]
     for s, n in ((-1, "b"), (1, "f")):
-        ms.append(member("wall_" + n, "furniture_frame", [L, H, 0.04], [0, 0.04 + H * 0.5, s * (W * 0.5 - 0.02)], look=RAW))
+        ms.append(drawn(member("wall_" + n, "furniture_frame", [L, H, 0.04], [0, 0.04 + H * 0.5, s * (W * 0.5 - 0.02)]), "ice_bin", "Wall" + n.upper()))
     for s, n in ((-1, "w"), (1, "e")):
-        ms.append(member("end_" + n, "furniture_frame", [0.04, H, W - 0.08], [s * (L * 0.5 - 0.02), 0.04 + H * 0.5, 0], look=RAW))
-    ms.append(member("sawdust", "furniture_top", [L - 0.12, 0.2, W - 0.12], [0, 0.04 + 0.1, 0], wood="hay", look="prop:straw"))
+        ms.append(drawn(member("end_" + n, "furniture_frame", [0.04, H, W - 0.08], [s * (L * 0.5 - 0.02), 0.04 + H * 0.5, 0]), "ice_bin", "End" + n.upper()))
+    ms.append(drawn(member("sawdust", "furniture_top", [L - 0.12, SD, W - 0.12], [0, 0.04 + SD * 0.5, 0], wood="hay"), "ice_bin", "Sawdust"))
+    top = 0.04 + SD
     for k, (x, z) in enumerate(((-0.3, -0.2), (0.15, -0.2), (-0.3, 0.2), (0.15, 0.2))):
-        ms.append(_ice("block%d" % k, [0.4, 0.36, 0.36], [x, 0.24 + 0.18, z], "trim"))
-    ms.append(_ice("chip", [0.4, 0.2, 0.3], [0.2, 0.24 + 0.36 + 0.1, 0.0]))
-    return prop("ice_bin", "The ice bin (#1181; ice cut in winter and kept in sawdust, the period note): a pine box 1.3 by 0.9 by 0.72, a bed of sawdust, blocks of ice 40 by 36 by 36 cm packed in it and a block on top; wet through the planks. The ice is members (they don't burn). 10 physics bodies. Written by tools/props/undertaker.py.",
+        ms.append(drawn(_ice("block%d" % k, [0.4, 0.42, 0.36], [x, top + 0.21, z], "trim"), "ice_bin", "Block%d" % k))
+    ms.append(drawn(_ice("chip", [0.4, 0.2, 0.3], [0.2, top + 0.42 + 0.1, 0.0]), "ice_bin", "Chip"))
+    return prop("ice_bin", "The ice bin (#1181, baked #1474; ice cut in winter and kept in sawdust, the period note): a planked pine box 1.3 by 0.9 by 0.64, red-brown sawdust 30 cm deep heaped round four blocks of pond ice 40 by 42 by 36 cm standing in it, their tops proud of the bin, a fifth block laid across two. The ice is members (they don't burn). 10 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
                 ms, wood="weathered_pine")
 
 
 def corpse_cooler():
+    # Baked (#1474; model `corpse_cooler`): a panelled case on turned legs, its zinc lining rolled over the rim (round 2: a dark board on one leg).
     L, W, H = 2.15, 0.66, 0.42
     y0 = 0.46
     ms = []
     for k, (sx, sz) in enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)]):
-        ms.append(member("leg%d" % k, "post", [0.07, y0, 0.07], [sx * (L * 0.5 - 0.06), y0 * 0.5, sz * (W * 0.5 - 0.06)], look=PINE))
+        ms.append(drawn(member("leg%d" % k, "post", [0.07, y0, 0.07], [sx * (L * 0.5 - 0.06), y0 * 0.5, sz * (W * 0.5 - 0.06)]), "corpse_cooler", "Leg%d" % k))
     ms.append(member("floor", "furniture_frame", [L, 0.04, W], [0, y0 + 0.02, 0], look=PINE))
     for s, n in ((-1, "b"), (1, "f")):
-        ms.append(member("wall_" + n, "furniture_top", [L, H, 0.03], [0, y0 + 0.04 + H * 0.5, s * (W * 0.5 - 0.015)], look=PINE, wood="weathered_pine"))
+        ms.append(drawn(member("wall_" + n, "furniture_top", [L, H, 0.03], [0, y0 + 0.04 + H * 0.5, s * (W * 0.5 - 0.015)], wood="weathered_pine"), "corpse_cooler", "Wall" + n.upper()))
     for s, n in ((-1, "w"), (1, "e")):
-        ms.append(member("end_" + n, "furniture_top", [0.03, H, W - 0.06], [s * (L * 0.5 - 0.015), y0 + 0.04 + H * 0.5, 0], look=PINE, wood="weathered_pine"))
-    pan = member("ice_pan", "trim", [0.8, 0.06, 0.5], [0.15, y0 + 0.04 + 0.03, 0], look=TIN, wood="iron")
-    pan["dress"] = [dress(TIN, [box([0, 0.03, s * 0.25], [0.8, 0.1, 0.012]) for s in (-1, 1)] + [box([s * 0.4, 0.03, 0], [0.012, 0.1, 0.5]) for s in (-1, 1)])]
-    ms.append(pan)
-    ms.append(_ice("ice1", [0.34, 0.18, 0.4], [-0.02, y0 + 0.04 + 0.06 + 0.09, 0.0]))
-    ms.append(_ice("ice2", [0.3, 0.16, 0.38], [0.34, y0 + 0.04 + 0.06 + 0.08, 0.0]))
-    ms[4]["dress"] = [dress(TIN, [box([L * 0.5 - 0.3, -y0 * 0.5, 0.0], [0.04, y0 - 0.1, 0.04])])]  # the drain pipe, down from the floor's board
-    return prop("corpse_cooler", "The corpse cooler (#1181; sold from the 1870s, the period note: a box with an ice pan over the chest): a pine case 2.15 m by 0.66 raised on four legs, lined with zinc (the sheet drawn as the pan and its rim), a tin pan on the chest and two blocks of ice in it, a drain at the foot (+x). Open, its lid off. 18 physics bodies. Written by tools/props/undertaker.py.",
+        ms.append(drawn(member("end_" + n, "furniture_top", [0.03, H, W - 0.06], [s * (L * 0.5 - 0.015), y0 + 0.04 + H * 0.5, 0], wood="weathered_pine"), "corpse_cooler", "End" + n.upper()))
+    ms.append(drawn(member("ice_pan", "trim", [0.8, 0.06, 0.5], [0.15, y0 + 0.04 + 0.03, 0], wood="iron"), "corpse_cooler", "Pan"))
+    ms.append(drawn(_ice("ice1", [0.34, 0.18, 0.4], [-0.02, y0 + 0.04 + 0.06 + 0.09, 0.0]), "corpse_cooler", "Ice1"))
+    ms.append(drawn(_ice("ice2", [0.3, 0.16, 0.38], [0.34, y0 + 0.04 + 0.06 + 0.08, 0.0]), "corpse_cooler", "Ice2"))
+    ms[4]["dress"] = [baked("corpse_cooler", "Lining")]  # the zinc lining, its cap over the walls' tops and the drain, on the floor board
+    return prop("corpse_cooler", "The corpse cooler (#1181, baked #1474; sold from the 1870s, the period note: a box with an ice pan over the chest): a panelled case of stained pine 2.15 m by 0.66 on four turned legs, lined with sheet zinc rolled over its rim, a zinc pan on the chest and two blocks of ice in it, a drain at the foot (+x). Open, its lid off. 18 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
                 ms, wood="weathered_pine")
 
 
 # --- Coffin racks, the safety coffin, the posing stand, the wreath ----------------------------------
 def coffin_rack():
+    # Baked (#1474; model `coffin_rack`): planed pine, chamfered.
     L, D = 2.3, 0.78
     ms = []
     for sx in (-1, 1):
         for sz in (-1, 1):
-            ms.append(member("post%d%d" % (sx > 0, sz > 0), "post", [0.08, 1.55, 0.08], [sx * (L * 0.5 - 0.04), 0.775, sz * (D * 0.5 - 0.04)], look=RAW))
+            pid = "post%d%d" % (sx > 0, sz > 0)
+            ms.append(drawn(member(pid, "post", [0.08, 1.55, 0.08], [sx * (L * 0.5 - 0.04), 0.775, sz * (D * 0.5 - 0.04)]), "coffin_rack", "P" + pid[1:]))
     for j, y in enumerate((0.3, 1.0)):
         for s, n in ((-1, "b"), (1, "f")):
-            ms.append(member("rail%d%s" % (j, n), "furniture_frame", [L - 0.16, 0.08, 0.05], [0, y - 0.04, s * (D * 0.5 - 0.04)], look=RAW))
+            ms.append(drawn(member("rail%d%s" % (j, n), "furniture_frame", [L - 0.16, 0.08, 0.05], [0, y - 0.04, s * (D * 0.5 - 0.04)]), "coffin_rack", "Rail%d%s" % (j, n)))
         for k, x in enumerate((-0.7, 0.7)):
-            ms.append(member("bearer%d%d" % (j, k), "furniture_top", [0.08, 0.04, D - 0.08], [x, y + 0.02, 0], look=RAW))
-    return prop("coffin_rack", "A coffin rack (#1181): four 8 cm posts, two tiers of side rails with two bearers across each, its tiers' tops at 0.34 and 1.04 m for coffins lying along it; raw pine. Under the cellar's 2.26 m. 16 physics bodies. Written by tools/props/undertaker.py.",
+            ms.append(drawn(member("bearer%d%d" % (j, k), "furniture_top", [0.08, 0.04, D - 0.08], [x, y + 0.02, 0]), "coffin_rack", "Bearer%d%d" % (j, k)))
+    return prop("coffin_rack", "A coffin rack (#1181, baked #1474): four 8 cm posts, two tiers of side rails with two bearers across each, its tiers' tops at 0.34 and 1.04 m for coffins lying along it; planed pine, chamfered. Under the cellar's 2.26 m. 16 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
                 ms, wood="weathered_pine")
 
 
 def safety_coffin():
-    ms, L, W = _coffin_members(RECT, RECT_H, WALNUT, WALNUT_TOP, True, True, 3, "safety")
+    ms, L, W = _coffin_members(RECT, RECT_H, WALNUT, WALNUT_TOP, True, True, 3, "safety", "coffin_rect")
     px = -1.2
     for s, n in ((-1, "a"), (1, "b")):
         ms.append(member("post_" + n, "post", [0.06, 1.3, 0.06], [px, 0.65, s * 0.38], look=RAW, wood="weathered_pine"))
@@ -529,14 +528,24 @@ def hair_wreath():
                 [frame, wreath, glass], wood="walnut", hangs={"nails": [[0.0, 0.2, 0.0]]}, drawn_bounds=True)
 
 
+LANTERN = {"drop": 0.52, "flame": 0.12}
+
+
 def iron_lantern():
-    ms = [member("hook", "post", [0.03, 0.12, 0.03], [0, 0.46, 0], look=IRON, wood="iron")]
-    ms.append(member("frame", "furniture_frame", [0.16, 0.3, 0.16], [0, 0.25, 0], look=IRON, wood="iron",
-                     draw={"shape": "boxes", "boxes": [box([sx * 0.07, 0, sz * 0.07], [0.012, 0.3, 0.012]) for sx in (-1, 1) for sz in (-1, 1)]
-                           + [box([0, 0.15, 0], [0.16, 0.012, 0.16]), box([0, -0.15, 0], [0.16, 0.012, 0.16]), box([0, 0.18, 0], [0.1, 0.05, 0.1])]}))
-    ms.append(member("pane", "glass", [0.13, 0.22, 0.13], [0, 0.25, 0], look="glass:amber", wood="glass"))
-    return prop("iron_lantern", "A cellar lantern (#1181): a sheet-iron frame with a pierced cap and a ring, a glass chimney lamp inside; hung by its ring on the joist's hook (`hangs`: its nail at the top). Hangs still: its swing isn't simulated. 3 physics bodies. Written by tools/props/undertaker.py.",
-                ms, wood="iron", hangs={"nails": [[0.0, 0.52, 0.0]]}, drawn_bounds=True)
+    # #1474: a hanging GlassProp, as the store's `hung_lantern` and saloon B's `hanging_lamp` (it swings, falls with its
+    # beam, its globe breaks, its oil spills), lit by an OilLamp at its flame (the dressing's `light`, `lit`).
+    d, f = LANTERN["drop"], LANTERN["flame"]
+    return {"_doc": "A cellar lantern (#1181, a hanging lamp since #1474): a sheet-iron barn lantern, a tin oil font in its base, a glass globe in four guard wires, a pierced cone cap and a wire bail up to the ring it hangs by on a hook under the girder. A prop that hangs by a hook (GlassProp, as the hanging lamp: it swings when pushed, falls whole if the beam it hangs from goes, its globe breaks and its oil spills and burns); its light is the dressing's (an OilLamp at its flame, 0.12 up). Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+            "id": "iron_lantern", "kind": "shatters", "fixture": True, "in_game": True, "replaces": "",
+            "model": "glb:iron_lantern", "looks": {"Frame": "pbr:iron_lantern", "Font": "pbr:iron_lantern", "Globe": "prop:chimney_glass@%.3f" % f},
+            "size": r([0.16, d, 0.16]), "mass": 1.6, "wall": 0.0015,
+            "hangs": {"hook": r([0.0, d, 0.0])},
+            "hit": {"at": r([0.0, 0.17, 0.0]), "size": r([0.15, 0.32, 0.15])},
+            "swing": {"pivot": r([0.0, d, 0.0]), "length": round(d * 0.7, 3), "damping": 0.35},
+            "light_height": f, "no_shadow": ["Frame", "Font"],
+            "glass": ["Globe"], "whole": [["Frame", "Font"]], "piece_mass": 1.2, "shards": 8,
+            "breaks_at": 1.5, "shatters_kpa": 15, "heat_seconds": 30, "cut_area": 0.03,
+            "contents": {"liquid": "lamp_oil", "litres": 0.3, "flammable": True, "colour": [0.85, 0.75, 0.45]}}
 
 
 # --- The box hearse and the stall -------------------------------------------------------------------

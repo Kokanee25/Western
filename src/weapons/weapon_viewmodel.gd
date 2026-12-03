@@ -332,6 +332,7 @@ func _shot_line(muzzle: Vector3) -> Array:
 	if _player:
 		exclude.append(_player.get_rid())
 	if cam:
+		PartsSync.along(cam.global_position, origin)
 		var q0 := PhysicsRayQueryParameters3D.create(cam.global_position, origin, Layers.BULLETS)
 		q0.exclude = exclude
 		var blocked := World.space(self).intersect_ray(q0)
@@ -348,6 +349,7 @@ func _shot_line(muzzle: Vector3) -> Array:
 			last_shot_origin = origin
 			return [origin, zeroed(origin, cam.global_position, aim_dir, cartridge), exclude]
 		aim_point = cam.global_position + aim_dir * 80.0
+		PartsSync.along(cam.global_position, aim_point)
 		var q := PhysicsRayQueryParameters3D.create(cam.global_position, aim_point, Layers.BULLETS)
 		q.exclude = exclude
 		var hit := World.space(self).intersect_ray(q)

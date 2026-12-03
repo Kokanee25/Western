@@ -413,6 +413,8 @@
       "let_go_shooter": {"trust": -0.15, "respect": -0.06}, "let_go_man": {"liking": 0.06, "trust": 0.02}, "let_go_him": {"liking": 0.12, "fear": -0.04},
       "_tank": "#1433 merge 3, the drunk tank: a drunk man walked to the jail to sleep it off, seen (`jailed_drunk`: respected and trusted a little); the man himself (`jailed_drunk_him`) likes him less. PROPOSED numbers.",
       "jailed_drunk": {"respect": 0.03, "trust": 0.03}, "jailed_drunk_him": {"liking": -0.06},
+      "_look": "#1433 merge 4, look the other way: the deputy stood by a townsmen's fight and did nothing (`looked_away`: respect and trust down; the man it was done to keeps it twice over, `to_him`). PROPOSED numbers.",
+      "looked_away": {"respect": -0.06, "trust": -0.05},
       "_drunk": "#1312: Sarge's jibes heard (mocked), a nod at one (took_it), a shake (shook_off, #1429), let go on the way to the jail (let_go_sarge, #1429), a drink stood him, walking him to the jail; the man it's done to counts it as `to_him` (him for the last three). PROPOSED numbers.",
       
       "fired": {"trust": -0.12, "fear": 0.15, "respect": -0.08},
@@ -545,7 +547,9 @@
     "sounds": {"on": true, "laugh_db": -9.0, "cough_db": -12.0, "glass_db": -8.0}
   },
   "law": {"_doc": "The law's verbs (TownLaw, #1433; docs/briefs/law-verbs.md): an arrest seen, the `speak` nearest calm witnesses say `react.arrest`, `say_s` + `say_per_m` a metre from it. Merge 2, the jail: a bound man told to come goes in within `jail_in_m` of the jail's door (spots `jail_cell`, his bunk, and `jail_cell_door`, in the jail's own space); G within `let_go_m` of the cell's door, or E at a bound man, lets him go: he walks `walk_off_m` away from you. Merge 3, the drunk tank: a townsman `drunk_after_h` into a drink block (or any man with the meta `drunk`), G at him within `lead_m` (the badge on, no gun out) walks him to the jail (lost past `lead_lost_m`); in, he sleeps it off till `sober_h` the next morning (today's, before `sober_h` less `sober_late_h`). PROPOSED numbers.", "speak": 2, "say_s": 1.5, "say_per_m": 0.15,
-    "jail_in_m": 2.5, "let_go_m": 3.0, "walk_off_m": 40.0, "drunk_after_h": 1.0, "lead_m": 4.0, "lead_lost_m": 10.0, "sober_h": 9.0, "sober_late_h": 3.0},
+    "jail_in_m": 2.5, "let_go_m": 3.0, "walk_off_m": 40.0, "drunk_after_h": 1.0, "lead_m": 4.0, "lead_lost_m": 10.0, "sober_h": 9.0, "sober_late_h": 3.0,
+    "_look": "Merge 4, look the other way: a townsmen's fight within `look_m` of the deputy (the badge on) is his to answer in `look_s` (arrest, G, his hands on either man, or within `between_m` of either); else he looked away. PROPOSED numbers.",
+    "look_m": 15.0, "look_s": 20.0, "between_m": 2.0},
   "drunk": {"_doc": "The town drunk's jibes and answers (TownDrunk, #1312). Within `call_m` and in his sight, one jibe a meeting (a meeting over once you're `gone_m` off for `gone_s`; stood by him `again_s`, another); answered within `answer_s` and `answer_m`; heard by the townsfolk within `hear_m`, one of whom answers `heard_s` on. G at him within `lead_m` walks him to the jail (lost past `lead_lost_m`; in at `jail_in_m` of its door, kept till `jail_until_h`); a glass given him within `give_m`. Sober from waking till `sober_until_h`. Harlan's tags: `run_mps` running, a shot within `shot_near_m` near him, run within `fled_s` of it fled, a blast within `blast_m`. PROPOSED numbers.",
     "call_m": 7.0, "gone_m": 25.0, "gone_s": 45.0, "again_s": 240.0, "answer_s": 12.0, "answer_m": 5.0, "hear_m": 12.0, "heard_s": 2.5,
     "lead_m": 4.0, "lead_lost_m": 10.0, "jail_in_m": 2.5, "jail_until_h": 9.0, "give_m": 1.8, "sober_until_h": 10.0,

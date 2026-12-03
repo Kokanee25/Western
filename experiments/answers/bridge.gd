@@ -13,6 +13,11 @@ const HELP := {
 	"ans_lose": "ans_lose MAX_S -> waits till a hand you played to the end is won by another man; answers the hand",
 	"ans_murder": "ans_murder in|at|over MAX_S -> waits (at most MAX_S game s) till No Law's murder has Cody in the room (in), at Earl's chair (at: his turn to the kick, the kick, the draw) or Earl shot (over); answers its state",
 	"ans_face": "ans_face PERSON -> your view on PERSON's chest (the valley folk's act men too: cody, stranger); sat, as far as the chair turns",
+	"ans_badge": "ans_badge -> the deputy's badge on (StoryState nolaw.deputy, as No Law's step gives it): the law's verbs (#1433)",
+	"ans_outlaw": "ans_outlaw D -> a stranger (an outlaw, spawned; id saddle_tramp) D m before you, facing you, given up (hands up, his gun dropped)",
+	"ans_drunk": "ans_drunk PERSON -> PERSON past the drunk tank's line (the meta `drunk`, as TownLaw.drunk reads it)",
+	"ans_fight": "ans_fight A B -> townsman A shoves townsman B (Events.deed, the game's door: no townsman starts a fight yet)",
+	"ans_law": "ans_law -> TownLaw's report: its log, the book (kept), bound, led, the crimes' windows",
 	"ans_watch": "ans_watch S -> S seconds watched: each man's first answer (said / reaction / look / flinch / mood) and when, the lines said",
 	"ans_spot": "ans_spot SPOT -> you stood at a valley spot (bar_north: the rancher's at the bar), facing as he would (#1274)",
 	"ans_knock_chair": "ans_knock_chair C [break] -> the card table's C chair (n e s w) kicked over by you (a damage deed and a blow); break: a leg broken first (#1274)",
@@ -307,3 +312,58 @@ func _cmd_ans_fact(a: Array) -> Dictionary:
 func _cmd_ans_manners(_a: Array) -> Dictionary:
 	var vf := _folk()
 	return vf.manners.report() if vf and vf.manners else {}
+
+
+# --- The law's verbs (#1433) ------------------------------------------------------------------------------
+
+func _cmd_ans_badge(_a: Array) -> Dictionary:
+	StoryState.set_fact("nolaw.deputy", true)
+	return {"deputy": StoryState.has_fact("nolaw.deputy")}
+
+
+func _cmd_ans_outlaw(a: Array) -> Dictionary:
+	var d := float(a[0]) if a.size() > 0 else 1.8
+	var fwd := -player.camera.global_basis.z
+	fwd.y = 0.0
+	var at := player.global_position + fwd.normalized() * d
+	var r: Dictionary = await bridge._cmd_spawn(["outlaw", str(at.x), str(at.y), str(at.z)])
+	var man := person(String(r.get("person", "")))
+	if man == null:
+		return {"ok": false, "error": "no outlaw spawned"}
+	# Named as the town would name a drifter it doesn't know (TownNews.name_of: "the saddle tramp"), not the
+	# bridge's `outlaw1` ("The outlaw1, in irons.").
+	man.person_id = &"saddle_tramp"
+	man.face(player.global_position)
+	var b := man.get_node(^"Brain") as OutlawBrain
+	b._surrender()
+	await physics_frames(3)
+	return {"person": String(man.person_id), "mood": String(OutlawBrain.Mood.keys()[b.mood]).to_lower(),
+			"d": snappedf(man.global_position.distance_to(player.global_position), 0.01)}
+
+
+func _cmd_ans_drunk(a: Array) -> Dictionary:
+	var man := _who(String(a[0])) if a.size() > 0 else null
+	if man == null:
+		return {"ok": false, "error": "ans_drunk PERSON"}
+	man.set_meta(&"drunk", true)
+	var vf := _folk()
+	return {"drunk": vf != null and vf.law != null and vf.law.drunk(man)}
+
+
+func _cmd_ans_fight(a: Array) -> Dictionary:
+	var m1 := _who(String(a[0])) if a.size() > 0 else null
+	var m2 := _who(String(a[1])) if a.size() > 1 else null
+	if m1 == null or m2 == null:
+		return {"ok": false, "error": "ans_fight A B"}
+	Events.deed.emit(m1, &"shove", m2, m2.global_position + Vector3.UP * 1.2)
+	await physics_frames(2)
+	var vf := _folk()
+	return {"windows": vf.law.windows() if vf != null and vf.law != null else [],
+			"d": snappedf(m2.global_position.distance_to(player.global_position), 0.01)}
+
+
+func _cmd_ans_law(_a: Array) -> Dictionary:
+	var vf := _folk()
+	if vf == null or vf.law == null:
+		return {"ok": false, "error": "no TownLaw"}
+	return vf.law.report()

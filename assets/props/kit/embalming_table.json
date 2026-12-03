@@ -1,5 +1,5 @@
 {
-  "_doc": "The embalming table (#1181; the period note: 1880s tables were wood, porcelain is 1890s on): 1.9 m by 0.62, 0.84 high, planed pine boards, a top lined with sheet zinc and sloped a degree to a drain at the foot (+x), a zinc rim along the sides and head (the zinc dull, streaked dark and pale: it has been used),  a drain pipe down to where a pail stands (`zinc_pail`). Head at -x. 9 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "The embalming table (#1181; the period note: 1880s tables were wood, porcelain is 1890s on): 1.9 m by 0.62, 0.84 high, planed pine boards, a tray of sheet zinc on its top, sloped a degree to an iron drain at the foot (+x), its rim raised and rolled (the zinc dull, streaked dark: it has been used; baked, tools/blender/props/undertaker.py), a drain pipe down to where a pail stands (`zinc_pail`). Head at -x. 9 physics bodies. Written by tools/props/undertaker.py.",
   "id": "embalming_table",
   "kind": "members",
   "fixture": true,
@@ -144,86 +144,19 @@
       "look": "lib:furniture_painted_pine/few/top",
       "dress": [
         {
-          "look": "prop:tin",
+          "look": "pbr:embalming_table",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  1.84,
-                  0.006,
-                  0.56
-                ],
-                "at": [
-                  0.0,
-                  0.045,
-                  0.0
-                ],
-                "rot": [
-                  0.0,
-                  0.0,
-                  -1.0
-                ]
-              },
-              {
-                "size": [
-                  1.86,
-                  0.04,
-                  0.014
-                ],
-                "at": [
-                  0.0,
-                  0.06,
-                  -0.29
-                ],
-                "rot": [
-                  0.0,
-                  0.0,
-                  -1.0
-                ]
-              },
-              {
-                "size": [
-                  1.86,
-                  0.04,
-                  0.014
-                ],
-                "at": [
-                  0.0,
-                  0.06,
-                  0.29
-                ],
-                "rot": [
-                  0.0,
-                  0.0,
-                  -1.0
-                ]
-              },
-              {
-                "size": [
-                  0.014,
-                  0.05,
-                  0.58
-                ],
-                "at": [
-                  -0.92,
-                  0.075,
-                  0.0
-                ]
-              },
-              {
-                "size": [
-                  0.014,
-                  0.03,
-                  0.58
-                ],
-                "at": [
-                  0.92,
-                  0.04,
-                  0.0
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "embalming_table",
+            "part": "Tray"
+          }
+        },
+        {
+          "look": "pbr:embalming_table",
+          "draw": {
+            "shape": "mesh",
+            "model": "embalming_table",
+            "part": "Drain"
           }
         },
         {
@@ -233,14 +166,14 @@
             "boxes": [
               {
                 "size": [
-                  0.7,
+                  0.55,
                   0.002,
-                  0.03
+                  0.025
                 ],
                 "at": [
-                  -0.5,
-                  0.05,
-                  -0.2
+                  -0.55,
+                  0.0601,
+                  -0.17
                 ],
                 "rot": [
                   0.0,
@@ -250,14 +183,14 @@
               },
               {
                 "size": [
-                  0.7,
+                  0.55,
                   0.002,
-                  0.054
+                  0.035
                 ],
                 "at": [
-                  -0.06,
-                  0.05,
-                  0.06
+                  -0.23,
+                  0.0545,
+                  -0.06
                 ],
                 "rot": [
                   0.0,
@@ -267,14 +200,14 @@
               },
               {
                 "size": [
-                  0.7,
+                  0.55,
                   0.002,
-                  0.042
+                  0.025
                 ],
                 "at": [
-                  0.38,
-                  0.05,
-                  -0.2
+                  0.09,
+                  0.0489,
+                  0.05
                 ],
                 "rot": [
                   0.0,
@@ -284,128 +217,19 @@
               },
               {
                 "size": [
-                  0.7,
+                  0.55,
                   0.002,
-                  0.03
+                  0.035
                 ],
                 "at": [
-                  0.82,
-                  0.05,
-                  0.06
+                  0.41,
+                  0.0433,
+                  0.16
                 ],
                 "rot": [
                   0.0,
                   0.0,
                   -1.0
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "look": "prop:hide_pale",
-          "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.7,
-                  0.002,
-                  0.042
-                ],
-                "at": [
-                  -0.28,
-                  0.05,
-                  -0.07
-                ],
-                "rot": [
-                  0.0,
-                  0.0,
-                  -1.0
-                ]
-              },
-              {
-                "size": [
-                  0.7,
-                  0.002,
-                  0.03
-                ],
-                "at": [
-                  0.16,
-                  0.05,
-                  0.19
-                ],
-                "rot": [
-                  0.0,
-                  0.0,
-                  -1.0
-                ]
-              },
-              {
-                "size": [
-                  0.7,
-                  0.002,
-                  0.054
-                ],
-                "at": [
-                  0.6,
-                  0.05,
-                  -0.07
-                ],
-                "rot": [
-                  0.0,
-                  0.0,
-                  -1.0
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "look": "prop:iron",
-          "draw": {
-            "shape": "lathe",
-            "profile": [
-              [
-                0.0,
-                -0.04
-              ],
-              [
-                0.04,
-                -0.04
-              ],
-              [
-                0.04,
-                0.0
-              ],
-              [
-                0.0,
-                0.0
-              ]
-            ],
-            "segments": 8,
-            "at": [
-              0.87,
-              0.034,
-              0.0
-            ]
-          }
-        },
-        {
-          "look": "prop:tin",
-          "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.045,
-                  0.3,
-                  0.045
-                ],
-                "at": [
-                  0.87,
-                  -0.17,
-                  0.0
                 ]
               }
             ]

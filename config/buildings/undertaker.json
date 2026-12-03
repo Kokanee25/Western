@@ -2312,11 +2312,19 @@
 					"kit": "iron_lantern",
 					"at": [
 						6.47,
-						-0.93,
+						-0.94,
 						7.95
 					],
 					"facing": 0,
-					"use": "the iron lantern on a hook in the east girder"
+					"light": 0.12,
+					"lit": [
+						0,
+						24
+					],
+					"energy": 0.9,
+					"reach": 5.5,
+					"shadows": false,
+					"use": "the iron lantern hung on a hook in the east girder, lit day and night (#1474: the coffin store was black)"
 				},
 				{
 					"id": "harness",

@@ -40,6 +40,7 @@ static func spray(world: Node3D, at: Vector3, direction: Vector3, pane_area: flo
 		d = _cone(d, deg_to_rad(38.0), rng)
 		d.y -= rng.randf_range(0.0, 0.25)
 		var q := PhysicsRayQueryParameters3D.create(at, at + d.normalized() * REACH * rng.randf_range(0.5, 1.0), Layers.BULLETS)
+		PartsSync.along(q.from, q.to)
 		q.exclude = exclude
 		var hit := space.intersect_ray(q)
 		if hit.is_empty() or not (hit.collider as Object).has_meta(&"human_body"):

@@ -156,6 +156,11 @@ func _people_json() -> Dictionary:
 func _token(id: StringName) -> HumanBody:
 	var man: HumanBody = tokens.get(id)
 	if man != null and is_instance_valid(man) and man.is_inside_tree():
+		# Back among the folk's people (#1433 merge 5): the roster's `_gone` (a jail, the drunk tank) takes him
+		# out, and the game's roster puts a man back when he's in the world again; without it Sarge, once jailed,
+		# was never `man()` again and every later answer to him did nothing.
+		if folk.people.get(id) != man:
+			folk.people[id] = man
 		return man
 	var p := folk._person(id)
 	man = Tokens.Body.new()

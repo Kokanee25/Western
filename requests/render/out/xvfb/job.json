@@ -1,0 +1,19 @@
+{
+ "ok": false,
+ "started": "2026-12-03T08:00:41+00:00",
+ "month_spend_before": 1.5707621835899772,
+ "balance_before": 8.1852356666,
+ "pod": "6bzhrzp0xsvigh",
+ "gpu": "NVIDIA RTX 2000 Ada Generation",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.24,
+ "data_center": "EUR-IS-1",
+ "ready_s": 12,
+ "error": "Command '['scp', '-P', '19067', '-i', '/tmp/tmpkpc05bxq/id', '-o', 'StrictHostKeyChecking=no', '-o', 'UserKnownHostsFile=/dev/null', '-o', 'ServerAliveInterval=30', '-o', 'ConnectTimeout=20', '-o', 'LogLevel=ERROR', 'build/bundle.tar.zst', 'root@157.157.221.29:/job/bundle.tar.zst']' returned non-zero exit status 1.",
+ "pod_minutes": 7.6,
+ "terminated": true,
+ "cost_estimate": 0.0304,
+ "month_spend_after": 1.6113930429128231,
+ "balance_after": 8.1647055703,
+ "wall_s": 459
+}

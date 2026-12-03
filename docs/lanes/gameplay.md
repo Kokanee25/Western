@@ -44,6 +44,12 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   Next: the card table (step 3, #1483).
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py`: rules,
   chronicle, encounters, coverage, the line demand list; `--proposed` (#1434) adds the people with no body yet.
+- **The law's verbs** (#1433, `docs/briefs/law-verbs.md`, done; `TownLaw`): arrest, jail, let go, drunk tank and look
+  away answered (lab 20 x 1000 and the bench); lines PROPOSED; unjudged on screen. No townsman starts a fight in the game
+  yet (the lab's incident and the bench's `ans_fight` do). Next: Sean's call.
+- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
+  x 1000 days): rules, chronicle, encounters, coverage, the line demand list. `--proposed` (#1434) adds the people who
+  have a card and no body (people.json `day_blocks`); `tie()` reads `ties`.
 - **The town's cards** (#1434): docs/story/people.json has 60 people, each with `ties` (true both ways; the board's
   `--check` holds it); the 31 new wait on Sean's Person OK (#1438). The writing step (#1423 step 2) opens after it.
 - **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`): a tag a line, a
@@ -65,6 +71,13 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Sixty people** (#1323; `docs/briefs/sixty-people.md`; step 1 is #1439): physics under budget at +56 since
   the doctor's towel fix; people 13-14 and else 7-8 (Sean's) at +56. `perf_bench --frame-parts` (the frame cut, untimed
   scripts), `--phys-probe` (the step by body kind, soft bodies). Trap: this workspace drifts ~1.4× day to day.
+  C5-C8's order follows his two lowest. Bridge: `gf_play saloon_b seed=N at=door|table hour=night variant=D
+  fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
+  `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
+  frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
+- **Sixty people** (#1323; `docs/briefs/sixty-people.md`; steps 1-2 done, #1439, #1471): hitboxes parked
+  (`PartsSync`: a new BODY_PARTS cast calls `along` first); physics 1.1-1.3 (Sean's) at +56, the step unexplained.
+  `perf_bench --frame-parts`, `--phys-probe` (noisy), `--parts-ab`. Trap: this workspace drifts ~1.4× day to day.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`; LAYOUT "src/creatures"): E at a tied horse, a fade, the clock on, you at the place's

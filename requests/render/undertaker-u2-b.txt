@@ -1,0 +1,2 @@
+# #1474 U2 round for the blind critic: round 2's rooms and the new prop views, the baked props and the lit lantern.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=parlour,showroom,showroom_coffins,bench,coffins,rack,embalming,embalming_shelves,ice,ice_bin

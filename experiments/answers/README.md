@@ -163,7 +163,30 @@ up out of his chair and Cody draws on him standing. From the south chair Cody's 
 now sets a whiskey before you (a stand-in for the barkeep bringing it). A man getting up from the held game no
 longer gets the table's "Had enough?". Not built: a chair to throw (no picking up props yet).
 
-## Step 5, the manners list (#1274): `results/after_manners/`
+## Step 5, the law's verbs (#1433): `results/after_law/`
+
+On an ordinary evening (`--no-murder`), the badge on (`ans_badge`), by the rancher at the bar. A stranger given up
+before you (`ans_outlaw`, spawned as `saddle_tramp`: the valley has no outlaw of its own on an evening) is G'd (the
+arrest), then E'd (let go). The jail is the arrest made at the jail's door (the bridge's `walk` can't route out of saloon
+B to it: "no way there", it stops at the door). A townsman past the drunk tank's line (`ans_drunk miner`) is G'd and led
+(the same walk stops at saloon B's door: led, not put in). A townsmen's shove (`ans_fight loudmouth miner`, by
+Events.deed: no townsman starts one yet) left 21 s (looked away) or G'd 2 s on (stopped). "Reacted" counts the card
+table's own talk too ("I'll knock."): the answers are quoted.
+
+| verb | in the room (10 m) | saw it | answered at once (the words) | regard moved | mentioned later |
+|---|---|---|---|---|---|
+| arrest | 11 | 5 | the barkeep: "Well, I'll be. The saddle tramp, in irons."; looks | 4 | yes: "The deputy arrested the saddle tramp, right here." (told on by the barkeep, Earl) |
+| let go | 11 | 6 | the tramp: "Obliged, deputy."; the barkeep: "Turned him loose, then." | 5 | yes: "You let the saddle tramp walk, right here." (the storekeeper, to your face) |
+| jail | 0 | - | nobody by the jail at 20:30; on the book (`kept`), news `jailed` | 0 | (news held, nobody to tell it that evening) |
+| drunk tank | 9 | 6 | the miner: "All right, all right. I can walk."; the rancher: "Lord, Sarge." | 10 | not met: led off, not put in (the walk) |
+| look away | 11 | 6 | the miner: "Hey—! There's no call for that."; at 20 s the barkeep: "Some law. The miner could've been killed." | 7 | yes: "The deputy watched me get knocked about, right here, and never lifted a finger." (the miner); "The deputy looked the other way while the miner took a beating." (Earl) |
+| stop fight | 11 | 6 | the miner's cry; the room's looks; G: "Break it up! That's enough." (`answered_crime`) | 0 | no (not news: answered) |
+
+What it found: G at a fight with a drunk by (the rancher, an hour into his drinking) led the drunk off and left the fight
+to run out as looked away; TownLaw's G now takes a crime near you first (`_crime_near`). The jail and the drunk tank in
+the town (put in, sleeping it off) are the social lab's and `test_town_law.gd`'s.
+
+## Step 6, the manners list (#1274): `results/after_manners/`
 
 The small deeds (TownManners, `config/manners.json`). New bench verbs: `earls_chair` (sat in his chair before he comes in,
 19:30), `empty_chair` (the same once Earl's buried, `ans_fact nolaw.earl undertaker`), `knock_chair` (a card-table chair kicked

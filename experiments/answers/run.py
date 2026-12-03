@@ -59,6 +59,24 @@ VERBS = {
     # The stranger's whiskey, set before you (the bar's held that night): taken up, thrown at Cody.
     "throw": (["sit s", "moment no_law_murder", "ans_murder at 120", "drink take", "ans_face cody"], ["press shove 0.9"],
               r"threw|throw|glass|bottle|let fly"),
+    # The law's verbs (#1433): the badge on (`ans_badge`), by the rancher at the bar. A stranger given up before
+    # you (`ans_outlaw`, spawned: the valley has no outlaw of its own on an evening) is G'd (the arrest), then
+    # E'd (let go), or walked to the jail's door behind you (jailed). A townsman past the drunk tank's line is G'd
+    # and walked there (the drunk tank). A townsmen's shove (`ans_fight`, by Events.deed: no townsman starts one
+    # yet) left 21 s (look_s 20: looked away) or shouted at (stopped).
+    "arrest": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge", "ans_outlaw 1.6"],
+               ["press shout"], r"arrest|took him|taken|law|deputy|badge|stranger|hands"),
+    "let_go": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge", "ans_outlaw 1.6", "press shout",
+                "wait 3"], ["press shove"], r"let (him|that|the)|go free|turned? (him )?loose|walk(ed)? off|let go"),
+    # The jail: the arrest made at its door (`goto jail`; the bridge's walk can't route out of saloon B to it).
+    "jail": (["goto jail", "turn 180", "ans_badge", "ans_outlaw 1.6"], ["press shout", "wait 4", "ans_law"],
+             r"jail|lock|cell|behind bars|put (him )?(away|in)"),
+    "drunk_tank": (["goto 18.6 1.2 -17.4 90", "walk miner", "ans_badge", "ans_drunk miner", "ans_face miner"],
+                   ["press shout", "wait 3", "walk saloonb_front_in", "walk jail", "wait 4", "ans_law"], r"jail|drunk|sleep it off|tank|cell|lock"),
+    "look_away": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge"],
+                  ["ans_fight loudmouth miner", "wait 21", "ans_law"], r"look(ed)? away|nothing|stood there|badge|deputy|law"),
+    "stop_fight": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge"],
+                   ["ans_fight loudmouth miner", "wait 2", "press shout", "wait 1", "ans_law"], r"fight|shov|badge|deputy|law"),
     # The manners list (#1274, TownManners): on an ordinary evening (no murder: its night holds the room).
     # Earl's chair sat in before he comes (19:30), the clock on to his hour; a table chair kicked over; the
     # rancher's spot at the bar stood in before he comes to it (19:18); a man stared at; a chair broken;
@@ -73,6 +91,8 @@ VERBS = {
                     r"chair|earl|dead men|leave it|that one"),
 }
 NIGHT = ("sit_still", "warn", "grab", "throw")
+LAW = ("arrest", "let_go", "jail", "drunk_tank", "look_away", "stop_fight")
+MANNERS = ("earls_chair", "knock_chair", "bar_spot", "stare", "wreck", "empty_chair")
 # Verbs before the room's hour (their own clock first), and how long each is watched (s).
 TIME = {"earls_chair": "time 19.3", "bar_spot": "time 19.18", "empty_chair": "time 19.62"}
 WATCH = {"crowd": 20, "watch": 20, "earls_chair": 60, "knock_chair": 40, "bar_spot": 90, "stare": 12, "wreck": 40, "empty_chair": 30}
@@ -94,7 +114,7 @@ def bridge(*cmds, timeout=900):
 
 # The bar's verbs (#1292) on an ordinary evening: the bench's day 1 is No Law's night, whose scene holds the
 # bar and its barkeep (SceneHold, ValleyFolk._story_on), so these start with the murder off.
-ORDINARY = ("buy", "drink", "round", "earls_chair", "knock_chair", "bar_spot", "stare", "wreck", "empty_chair")
+ORDINARY = ("buy", "drink", "round") + LAW + MANNERS
 
 
 def start(verb=""):
@@ -144,8 +164,8 @@ def one(verb):
     log["manners"] = next((x for x in lr if x.get("cmd") == "ans_manners"), {})
     bridge("stop")
     saw = [p for p, m in before["men"].items() if m.get("sees")]
-    target = {"shove": "rancher", "crowd": "rancher", "stare": "rancher", "bar_spot": "rancher", "earls_chair": "earl",
-              "empty_chair": "drifter"}.get(verb)
+    target = {"shove": "rancher", "crowd": "rancher", "drunk_tank": "miner", "look_away": "miner", "stop_fight": "miner",
+              "stare": "rancher", "bar_spot": "rancher", "earls_chair": "earl", "empty_chair": "drifter"}.get(verb)
     if target and target not in saw:
         saw.append(target)
     saw += [p for p, m in before["men"].items() if m.get("table") and p not in saw]  # the table's verbs: to their faces

@@ -156,6 +156,7 @@ func scan(world: World3D, a: float, b: float, cells: int, now: float, exclude: A
 		var s := (cell + 0.5) * CELL
 		var f := line.global_transform * line.transform_at(s)
 		q.transform = Transform3D(f.basis, f.origin + f.basis.y * (low + (high - low) * 0.5))
+		PartsSync.within(q.transform.origin, (_box.size.length()) * 0.5)
 		var hits := space.intersect_shape(q, 16)
 		var what := ""
 		var kg := 0.0

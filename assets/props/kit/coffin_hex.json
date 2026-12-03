@@ -21,36 +21,11 @@
         0.011,
         0.0
       ],
-      "look": "lib:furniture_oak/old",
+      "look": "pbr:coffin_hex",
       "draw": {
-        "shape": "cut",
-        "plane": "xz",
-        "outline": [
-          [
-            -0.975,
-            -0.18
-          ],
-          [
-            -0.45,
-            -0.29
-          ],
-          [
-            0.975,
-            -0.09
-          ],
-          [
-            0.975,
-            0.09
-          ],
-          [
-            -0.45,
-            0.29
-          ],
-          [
-            -0.975,
-            0.18
-          ]
-        ]
+        "shape": "mesh",
+        "model": "coffin_hex",
+        "part": "Base"
       }
     },
     {
@@ -66,91 +41,24 @@
         0.222,
         -0.235
       ],
-      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         11.833645306160674,
         0
       ],
+      "look": "pbr:coffin_hex",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_hex",
+        "part": "Wall0"
+      },
       "dress": [
         {
-          "look": "prop:brass",
+          "look": "pbr:coffin_hex",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.12,
-                  0.02,
-                  0.012
-                ],
-                "at": [
-                  -0.6045,
-                  0.222,
-                  -0.2776
-                ]
-              },
-              {
-                "size": [
-                  0.12,
-                  0.02,
-                  0.012
-                ],
-                "at": [
-                  0.0,
-                  0.222,
-                  -0.2468
-                ]
-              },
-              {
-                "size": [
-                  0.12,
-                  0.02,
-                  0.012
-                ],
-                "at": [
-                  0.6045,
-                  0.222,
-                  -0.162
-                ]
-              },
-              {
-                "size": [
-                  0.12,
-                  0.02,
-                  0.012
-                ],
-                "at": [
-                  -0.6045,
-                  0.222,
-                  0.2776
-                ]
-              },
-              {
-                "size": [
-                  0.12,
-                  0.02,
-                  0.012
-                ],
-                "at": [
-                  0.0,
-                  0.222,
-                  0.2468
-                ]
-              },
-              {
-                "size": [
-                  0.12,
-                  0.02,
-                  0.012
-                ],
-                "at": [
-                  0.6045,
-                  0.222,
-                  0.162
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "coffin_hex",
+            "part": "Handles"
           }
         }
       ]
@@ -168,12 +76,17 @@
         0.222,
         -0.19
       ],
-      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         -7.989326766396895,
         0
-      ]
+      ],
+      "look": "pbr:coffin_hex",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_hex",
+        "part": "Wall1"
+      }
     },
     {
       "id": "wall2",
@@ -188,12 +101,17 @@
         0.222,
         0.0
       ],
-      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         -90.0,
         0
-      ]
+      ],
+      "look": "pbr:coffin_hex",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_hex",
+        "part": "Wall2"
+      }
     },
     {
       "id": "wall3",
@@ -208,12 +126,17 @@
         0.222,
         0.19
       ],
-      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         -172.01067323360311,
         0
-      ]
+      ],
+      "look": "pbr:coffin_hex",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_hex",
+        "part": "Wall3"
+      }
     },
     {
       "id": "wall4",
@@ -228,12 +151,17 @@
         0.222,
         0.235
       ],
-      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         168.16635469383934,
         0
-      ]
+      ],
+      "look": "pbr:coffin_hex",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_hex",
+        "part": "Wall4"
+      }
     },
     {
       "id": "wall5",
@@ -248,12 +176,17 @@
         0.222,
         0.0
       ],
-      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         90.0,
         0
-      ]
+      ],
+      "look": "pbr:coffin_hex",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_hex",
+        "part": "Wall5"
+      }
     },
     {
       "id": "lid",
@@ -268,76 +201,19 @@
         0.435,
         0.0
       ],
-      "look": "lib:furniture_oak/old/top",
+      "look": "pbr:coffin_hex",
       "draw": {
-        "shape": "cut",
-        "plane": "xz",
-        "outline": [
-          [
-            -0.995,
-            -0.2
-          ],
-          [
-            -0.47,
-            -0.31
-          ],
-          [
-            0.995,
-            -0.11
-          ],
-          [
-            0.995,
-            0.11
-          ],
-          [
-            -0.47,
-            0.31
-          ],
-          [
-            -0.995,
-            0.2
-          ]
-        ]
+        "shape": "mesh",
+        "model": "coffin_hex",
+        "part": "Lid"
       },
       "dress": [
         {
-          "look": "prop:brass",
+          "look": "pbr:coffin_hex",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  1.0725,
-                  0.012,
-                  0.319
-                ],
-                "at": [
-                  0.0,
-                  0.453,
-                  0.0
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "look": "prop:brass",
-          "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.18,
-                  0.004,
-                  0.07
-                ],
-                "at": [
-                  0.0,
-                  0.462,
-                  0.0
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "coffin_hex",
+            "part": "Plate"
           }
         }
       ]
