@@ -1,0 +1,2 @@
+# #1477 U3 third render: the jars drawn where they stand, the embalming views re-aimed.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=embalming,embalming_shelves
