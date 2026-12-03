@@ -31,7 +31,11 @@ const VIEWS := {
 	# the coffin store's rack and lantern, the embalming room's table, shelves and pump, the ice bin and cooler.
 	"showroom_coffins": [Vector3(4.0, 2.75, 4.2), Vector3(6.4, 1.55, 1.7), 62.0, 15.0, true],
 	"rack": [Vector3(2.7, 0.05, 8.2), Vector3(1.9, -0.85, 10.4), 72.0, 12.0, true],
-	"embalming_shelves": [Vector3(6.6, 0.1, 14.3), Vector3(8.7, -0.75, 11.6), 68.0, 12.0, true],
+	# #1477: from beside the table's head, west into the corner: the shelf of fluids, the pump's stand and the carboys, the lamp
+	# on the right (from the room's far corner the west wall hid them, edge-on).
+	"embalming_shelves": [Vector3(5.3, 0.25, 12.1), Vector3(8.8, -0.85, 12.15), 68.0, 12.0, true],
+	# #1477: the workroom's coffin lid on its trestles under the yard window (`bench` looks away from it).
+	"lid": [Vector3(3.8, 2.75, 9.3), Vector3(1.0, 1.7, 7.6), 66.0, 10.5, true],
 	"ice_bin": [Vector3(2.9, 0.05, 11.6), Vector3(1.6, -0.95, 14.0), 70.0, 12.0, true],
 }
 

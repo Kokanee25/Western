@@ -4,7 +4,7 @@ extends TestCase
 ## nails; the lantern hangs by its hook and carries its light (#1474); the whole batch's bodies are counted (the
 ## valley is near Jolt's limit); the baked ones (#1474) find every part they draw.
 
-const STANDING := [&"coffin_hex", &"coffin_hex_open", &"coffin_lid", &"coffin_rect", &"coffin_child", &"trestles", &"trestles_short", &"bier",
+const STANDING := [&"coffin_hex", &"coffin_hex_open", &"coffin_lid", &"coffin_rect", &"coffin_child", &"coffin_pine", &"trestles", &"trestles_short", &"bier",
 		&"workbench", &"glue_pot", &"plank_stack", &"embalming_table", &"zinc_pail", &"cooling_board", &"sheeted_board",
 		&"embalming_pump", &"carboy", &"fluids_shelf", &"shroud_shelf", &"ice_bin", &"corpse_cooler", &"coffin_rack",
 		&"safety_coffin", &"posing_stand", &"posing_chair", &"hearse", &"sawdust_wet", &"sawdust_pale", &"rags", &"mop_pail"]
@@ -72,7 +72,11 @@ func test_the_lantern_hangs_by_its_hook_and_burns_its_light() -> void:
 	check(p is GlassProp, "it is made a GlassProp")
 	world.add_child(p)
 	await physics_frames(2)
-	check(p.find_child("Globe", true, false) != null, "its glass globe is drawn from its model")
+	var chimney := p.find_child("Chimney", true, false) as MeshInstance3D
+	check(chimney != null, "its glass globe is drawn from its model")
+	# #1477: GlassProp lights only a part named Chimney (the globe was "Globe" and never glowed): a lamp given to it
+	# takes this one as its chimney.
+	check(chimney != null and p._chimney_mesh() == chimney, "its globe is the chimney its lamp lights")
 	p.queue_free()
 
 

@@ -340,8 +340,8 @@ U1 = [
     {"id": "mop_pail", "kit": "mop_pail", "at": [6.9, CY, 13.3], "facing": 0, "use": "a mop in a bucket of pinkish water by the table"},
     {"id": "pail", "kit": "zinc_pail", "at": [7.6, CY, 14.42], "facing": 0},
     {"id": "pump", "kit": "embalming_pump", "at": [8.6, CY, 11.95], "facing": 0, "use": "the hand pump, its tubes and jars on a stand"},
-    {"id": "carboy_1", "kit": "carboy", "at": [9.05, CY, 12.8], "facing": 0, "use": "a carboy of fluid"},
-    {"id": "carboy_2", "kit": "carboy", "at": [9.05, CY, 13.4], "facing": 0},
+    {"id": "carboy_1", "kit": "carboy", "at": [9.0, CY, 12.5], "facing": 0, "use": "a carboy of fluid"},  # #1477: by the pump, in the lamp's reach (they were in the dark corner)
+    {"id": "carboy_2", "kit": "carboy", "at": [9.0, CY, 12.98], "facing": 0},
     {"id": "fluids", "kit": "fluids_shelf", "at": [8.6, CY, 11.32], "facing": 0, "use": "the embalmer's shelf: jars and bottles of fluids"},
     {"id": "shrouds", "kit": "shroud_shelf", "at": [6.3, CY, 14.55], "facing": 180, "use": "shrouds folded on a shelf"},
     {"id": "cooling_board", "kit": "sheeted_board", "at": [4.6, CY, 14.35], "facing": 0, "use": "the cooling board on its legs against the back wall, a body under a sheet"},
@@ -351,7 +351,7 @@ U1 = [
     # The cellar, coffin store: the rack with coffins on it, the safety coffin, the posing stand and its chair, the lantern.
     {"id": "rack", "kit": "coffin_rack", "at": [1.9, CY, 10.4], "facing": 0, "use": "a coffin rack along the cross wall"},
     {"id": "rack_low", "kit": "coffin_hex", "at": [1.9, r3(CY + 0.34), 10.4], "facing": 0},
-    {"id": "rack_high", "kit": "coffin_rect", "at": [1.9, r3(CY + 1.04), 10.4], "facing": 0},
+    {"id": "rack_high", "kit": "coffin_pine", "at": [1.9, r3(CY + 1.04), 10.4], "facing": 0, "use": "his stock: a pine coffin made up, not yet stained (#1477: the target's pale coffins; the black casket read as a void)"},
     {"id": "safety", "kit": "safety_coffin", "at": [8.85, CY, 8.7], "facing": 90, "use": "the safety coffin with its bell on a frame (a sample)"},
     {"id": "posing_stand", "kit": "posing_stand", "at": [7.75, CY, 10.7], "facing": 0, "use": "the photographer's posing stand by the stair"},
     {"id": "posing_chair", "kit": "posing_chair", "at": [8.35, CY, 10.7], "facing": 0},

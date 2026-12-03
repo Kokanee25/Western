@@ -2172,9 +2172,9 @@
 					"id": "carboy_1",
 					"kit": "carboy",
 					"at": [
-						9.05,
+						9.0,
 						-2.67,
-						12.8
+						12.5
 					],
 					"facing": 0,
 					"use": "a carboy of fluid"
@@ -2183,9 +2183,9 @@
 					"id": "carboy_2",
 					"kit": "carboy",
 					"at": [
-						9.05,
+						9.0,
 						-2.67,
-						13.4
+						12.98
 					],
 					"facing": 0
 				},
@@ -2267,13 +2267,14 @@
 				},
 				{
 					"id": "rack_high",
-					"kit": "coffin_rect",
+					"kit": "coffin_pine",
 					"at": [
 						1.9,
 						-1.63,
 						10.4
 					],
-					"facing": 0
+					"facing": 0,
+					"use": "his stock: a pine coffin made up, not yet stained (#1477: the target's pale coffins; the black casket read as a void)"
 				},
 				{
 					"id": "safety",
