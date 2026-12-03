@@ -25,13 +25,17 @@ const VIEWS := {
 	"bench": [Vector3(2.2, 2.7, 10.6), Vector3(8.2, 1.7, 6.3), 70.0, 10.5, true],
 	"stair": [Vector3(2.75, 2.8, 9.8), Vector3(6.2, -1.2, 9.8), 72.0, 12.0, true],
 	"coffins": [Vector3(9.1, 0.05, 8.0), Vector3(1.0, -0.9, 10.2), 74.0, 12.0, true],
-	"embalming": [Vector3(9.1, 0.05, 14.5), Vector3(4.0, -1.1, 11.8), 74.0, 12.0, true],
+	"embalming": [Vector3(8.7, 0.05, 14.6), Vector3(4.0, -1.1, 11.8), 74.0, 12.0, true],  # (x 8.7: #1477's fluids shelf stands at 9.1)
 	"ice": [Vector3(5.6, 0.05, 12.3), Vector3(1.0, -1.0, 13.6), 74.0, 12.0, true],
 	# #1474: views facing the props (the room views look past most of them): the showroom's coffins on their trestles,
 	# the coffin store's rack and lantern, the embalming room's table, shelves and pump, the ice bin and cooler.
 	"showroom_coffins": [Vector3(4.0, 2.75, 4.2), Vector3(6.4, 1.55, 1.7), 62.0, 15.0, true],
 	"rack": [Vector3(2.7, 0.05, 8.2), Vector3(1.9, -0.85, 10.4), 72.0, 12.0, true],
-	"embalming_shelves": [Vector3(6.6, 0.1, 14.3), Vector3(8.7, -0.75, 11.6), 68.0, 12.0, true],
+	# #1477: from the table's head, west past the girder's post: the pump's stand, the carboys and the shelf of fluids on the
+	# west wall (from the room's far corner the west wall hid them, edge-on).
+	"embalming_shelves": [Vector3(6.8, 0.25, 12.3), Vector3(9.0, -0.8, 13.1), 70.0, 12.0, true],
+	# #1477: the workroom's coffin lid on its trestles under the yard window (`bench` looks away from it).
+	"lid": [Vector3(3.8, 2.75, 9.3), Vector3(1.0, 1.7, 7.6), 66.0, 10.5, true],
 	"ice_bin": [Vector3(2.9, 0.05, 11.6), Vector3(1.6, -0.95, 14.0), 70.0, 12.0, true],
 }
 

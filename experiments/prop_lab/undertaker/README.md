@@ -77,6 +77,27 @@ bakes the six props that carry the rooms the gun way; each member draws its part
   oil spills), lit [0, 24] by the dressing's `light` and `lit` (PropDressing took only 17 to 4 before).
 Views facing the props in `render_valley.gd`: `showroom_coffins`, `rack`, `embalming_shelves`, `ice_bin`.
 
+## U3, the critic's faults (#1477)
+
+- **The lantern never glowed:** GlassProp lights only a model part named `Chimney*` (`_chimney_mesh`); its globe was `Globe`.
+  Renamed in the bake and the kit file; `test_undertaker_props` checks the lamp takes it.
+- **The jars were never drawn (U1's fault):** a member's `lathe` draw is placed in the prop's own space at its `at`
+  (`PropKit.draw_mesh`), not round its member; U1's jars, bottles and carboys had none and drew round each prop's origin,
+  under the floor. `turned()` gives them their member's `at`; `test_turned_members_are_drawn_where_they_stand` checks it. The
+  hearse's plumes had it too. Dress `box`/`lathe` draws are in the prop's space as well.
+- **The embalming corner:** the pump baked (`embalming_pump`: iron barrel, brass caps, lever, grip, red rubber tubes), the
+  carboys in baked wicker (`carboy`: Basket on the cradle member), every jar's fluid (`glass:` amber, green, cobalt) and a
+  paper label (`prop:canvas`) as dress lathes; the carboys by the pump (9.0, 12.5 / 12.98), the fluids shelf on the west wall
+  facing the table (9.1, 13.75, facing 270): on the cross wall beside the reflector lamp it sat in the lamp's shadow and the
+  views saw its end. `embalming_shelves` looks from the table's head into that corner.
+- **Ice:** `ice` bluer (0.30/0.56/0.84; 0.50/0.71/0.88 drew white boxes in the warm lamps), its cracks bright (`craze_light`);
+  the bin's walls 0.46 (`ICE_H`) and the sawdust 0.36 deep (`ICE_SD`), heaped higher: it shows over the walls.
+- **The cooler:** its lid hinged open off the back wall's top (a `trim` member on the `furniture_top` wall), zinc inside with
+  the glass face plate, strap hinges; zinc angles and a rim band on the case (`Bands`), the hasp on the front (`Hasp`).
+- **Coffins:** `coffin_wood` lifted to 0.50/0.30/0.15; `coffin_pine` (new: `coffin_hex`'s shape in `pine_raw`, no handles or
+  plate) on the rack's top tier for the black casket; the open coffin's bed drawn 7 cm under the rim (the parlour's wall lamp
+  reaches it); `silver` a third metal and paler (as a 0.8 mirror it read black). A `lid` view for the workroom's lid.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
