@@ -49,15 +49,17 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
   chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
   untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
-- **The real card game** (#1294; LAYOUT CardGame "The real game", PlayerCards): unjudged on a real screen. From No
-  Law's next night the miner and loudmouth sit with the drifter, north free for you (#1427, block `if`). Open: no
-  cheating by you; no tells read.
+- **The real card game** (#1294; LAYOUT CardGame "The real game", "Your cheat", PlayerCards): unjudged on a real screen.
+  From No Law's next night the miner and loudmouth sit with the drifter (#1427). **Your cheat** (#1483, `TableCheat`):
+  R held through your deal (off the bottom) or your draw (a palm); seen only by eyes on your hands in the light;
+  answered look..gun by temper, stakes, regard; refused a seat `refuse_days`. Lines PROPOSED (#1150). Open: no tells read;
+  nobody draws over a hand (no townsman carries a gun at the table).
 
 - **The drink** (#1292; LAYOUT "src/player" PlayerDrink, "src/people" the bar): a purse, the bar, a real glass (E held
   throws it, #1284), the dial; answers, news `bar`. Unjudged on screen. Open: only the valley's bar has a BarService.
 - **The town drunk** (#1312; LAYOUT "src/people" The town drunk; `TownDrunk`, `DrunkNotes`, `config/drunk_notes.json`):
-  Sarge in the valley (`town_drunk`), a jibe a meeting from 124 (TownBarks `you`/`sober`), answers (nod, shake, shove, a
-  glass given, G walks him to the jail; nerves of steel, `steady`), the street's word, regard, news; eleven notes by data. Script OK #1150. Open: no privy in the valley (the picture's on the livery); no mud or water on Harlan (no tags).
+  Sarge (`town_drunk`), jibes (TownBarks `you`/`sober`), answered (nod, shake, shove, a glass, G to the jail), regard,
+  news; notes by data. Script OK #1150. Open: no privy in the valley; no mud or water on Harlan.
 
 - **Combat** (audit plan C1-C9): C1 (#1349) the lab's `saloon_b` arena, C2 (#1374) its frame, C3/C3b (#1443) the
   trigger, no cone, options (Esc). **C4 (#1457):** the blind playtest (`docs/playtests/2026-12-02-saloon-b-combat.md`,
@@ -88,9 +90,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone first, then `--files=`. Left: #1332.
 
-- **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers hold in the air (A); iron cars dig in
-  (`_soil`, pushes only going in); cars telescope then weld; parts break by their own blows (`WreckBreaks`: sills, king
-  bolts, wheels, stack/dome/cab/boiler; `results/2026-12-01_landing3/`). RubbleSleep skips wreck bodies. Next: the timbers and the creek.
+- **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers, cars dig in and telescope, parts break by
+  their own blows (`WreckBreaks`; `results/2026-12-01_landing3/`). Next: the timbers and the creek.
 
 - **Balls into walks and men** (#1459, `tests/test_boardwalk_shot.gd`, `test_ball_through_men.gd`): every walk stands as
   built (`test_valley_town`); a ball pays a man's skin in and out (`Anatomy.SKIN_J_PER_CM2`). Lab records

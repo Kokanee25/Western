@@ -1224,6 +1224,52 @@
      "takes": []
     },
     {
+     "id": "news.cards.cheated.you",
+     "speaker": "townsman",
+     "trigger": "His version told to Harlan's face: he saw (or heard called) Harlan dealing off the bottom or palming a card (#1483); {whom} the man who caught him",
+     "when": "cards cheated; who Harlan; told to him",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Saw your deal, {at}. Off the bottom. Don't sit at my table.",
+       "status": "new"
+      },
+      {
+       "text": "I know what you done at cards, {at}. So does the table.",
+       "status": "new"
+      },
+      {
+       "text": "Off the bottom, {at}. I watched you do it, mister.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.cards.cheated",
+     "speaker": "townsman",
+     "trigger": "His version: Harlan caught cheating at cards (#1483); {whom} the man who caught him",
+     "when": "cards cheated; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} got caught dealing off the bottom, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{who} cheats at cards. {whom} caught him at it, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "Don't play cards with {who}. Deals off the bottom, {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
      "id": "news.bar.round.you",
      "speaker": "townsman",
      "trigger": "His version told to Harlan's face: Harlan stood the house a round (#1292)",

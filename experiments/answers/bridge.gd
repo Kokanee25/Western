@@ -18,6 +18,7 @@ const HELP := {
 	"ans_drunk": "ans_drunk PERSON -> PERSON past the drunk tank's line (the meta `drunk`, as TownLaw.drunk reads it)",
 	"ans_fight": "ans_fight A B -> townsman A shoves townsman B (Events.deed, the game's door: no townsman starts a fight yet)",
 	"ans_law": "ans_law -> TownLaw's report: its log, the book (kept), bound, led, the crimes' windows",
+	"ans_cheat": "ans_cheat [as_is|sure] MAX_S -> the next hand dealt by you, the cheat key held (#1483): your last card off the bottom; sure: every man who sees you and has your hands in view catches it (`notice` high, nothing hidden); answers who had a chance, who saw it and the answer",
 	"ans_watch": "ans_watch S -> S seconds watched: each man's first answer (said / reaction / look / flinch / mood) and when, the lines said",
 }
 
@@ -133,6 +134,32 @@ func _cmd_ans_pot(a: Array) -> Dictionary:
 		await physics_frames(1)
 	g.hand_done.disconnect(f)
 	return {"won": won[0], "after_s": snappedf(bridge._game_seconds() - game0, 0.1), "hands": g.hands}
+
+
+## Your deal, the cheat held (#1483): the dealer set to the man before you, a fresh hand, till your last card.
+func _cmd_ans_cheat(a: Array) -> Dictionary:
+	var g := get_tree().get_first_node_in_group(&"card_game") as CardGame
+	var p := get_tree().get_first_node_in_group(&"player") as Player
+	if g == null or p == null or not g._you_seated:
+		return {"ok": false, "error": "not sat at the card game"}
+	if a.size() > 0 and String(a[0]) == "sure":
+		var c: Dictionary = g.data.you_cheat
+		c.notice = 100.0
+		for f: String in c.forms:
+			c.forms[f].hide = 0.0
+	var order: Array = g.sat().map(func(x: Array) -> String: return CardGame.id_of(x[1]))
+	var at := order.find(CardGame.YOU)
+	g.dealer_id = String(order[(at - 1 + order.size()) % order.size()])
+	g.state = &"idle"
+	g._clear_table()
+	g._start_hand()
+	p.cards.force_cheat = true
+	var n0 := g.cheats_by_you
+	var game0 := bridge._game_seconds()
+	while g.cheats_by_you == n0 and bridge._game_seconds() - game0 < (float(a[1]) if a.size() > 1 else 60.0):
+		await physics_frames(1)
+	p.cards.force_cheat = false
+	return {"cheated": g.cheats_by_you > n0, "dealer": g.dealer_id, "cheat": g.report().last_cheat}
 
 
 ## A man by id: the bridge's, else the valley folk's (an act's man: Cody, the stranger).
