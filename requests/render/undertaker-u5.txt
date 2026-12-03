@@ -1,0 +1,2 @@
+# #1490 U5: the undertaker's finishes under the lamps: ice sunk and bluer, the zinc grey, the rack's upper tier lowered, brown bottles packed, the pump's grip dark.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=parlour,showroom_coffins,lid,rack,coffins,embalming,embalming_shelves,ice,ice_bin

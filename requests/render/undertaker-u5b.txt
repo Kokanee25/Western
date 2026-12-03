@@ -1,0 +1,2 @@
+# #1490 U5 r2: the ice bin full to its rim, the rack's upper front rail set back, the zinc grey, brown bottles packed.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=parlour,showroom_coffins,lid,rack,coffins,embalming,embalming_shelves,ice,ice_bin
