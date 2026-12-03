@@ -143,10 +143,13 @@ const TINTED_GLASS := {
 	# Bar glass (#879): heavy pressed flint, thick-walled, its outline catching the lamps (clear's
 	# thin outline vanished at night under lamplight and left the drinks floating).
 	"flint": Color(0.62, 0.66, 0.64, 0.12),
+	# Ice (#1190: the undertaker's bin and cooler): cut pond ice, milky blue-white, near opaque
+	# (aqua's 0.26 left the blocks invisible in the bin).
+	"ice": Color(0.74, 0.84, 0.88, 0.72),
 }
 ## How much each colour's outline thickens (clear flint glass hardly: round 1's balance case read as
 ## milky panes at the pale clear's 0.65).
-const TINTED_GLASS_EDGE := {"clear": 0.3, "flint": 0.55, "pane": 0.12}
+const TINTED_GLASS_EDGE := {"ice": 0.4, "clear": 0.3, "flint": 0.55, "pane": 0.12}
 
 
 static func tinted_glass(name: String) -> ShaderMaterial:

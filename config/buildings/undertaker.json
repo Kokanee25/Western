@@ -1479,7 +1479,7 @@
 				"wall": "cel_cross",
 				"side": "-",
 				"level": "cellar",
-				"at": 1.8,
+				"at": 3.6,
 				"height": 1.5,
 				"energy": 1.0,
 				"reach": 6.0,
@@ -1487,7 +1487,8 @@
 				"lit": [
 					0,
 					24
-				]
+				],
+				"_doc": "#1190: past the coffin rack's end (at 1.8 the rack, 1.55 m high, stood in front of it and the store was black)"
 			},
 			{
 				"room": "embalming",
@@ -2076,7 +2077,7 @@
 					"at": [
 						7.35,
 						-2.67,
-						12.05
+						12.5
 					],
 					"facing": 0,
 					"use": "soaked sawdust at the table's foot"
@@ -2087,7 +2088,7 @@
 					"at": [
 						7.85,
 						-2.67,
-						12.05
+						12.55
 					],
 					"facing": 30
 				},
@@ -2095,7 +2096,7 @@
 					"id": "sawdust_c",
 					"kit": "sawdust_wet",
 					"at": [
-						6.95,
+						7.1,
 						-2.67,
 						14.15
 					],

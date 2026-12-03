@@ -21,7 +21,7 @@
         0.013,
         0.0
       ],
-      "look": "lib:furniture_walnut/old/top",
+      "look": "lib:furniture_oak/old/top",
       "draw": {
         "shape": "cut",
         "plane": "xz",

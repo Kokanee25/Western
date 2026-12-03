@@ -600,7 +600,7 @@ func test_the_doctors_hall_pegs_hold_his_hat_and_no_coat() -> void:
 	p.free()
 	var hall: Dictionary = {}
 	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/buildings/doctor.json"))
-	for e in spec.dressing.D3:
+	for e in spec.dressing.batches.D3:
 		if e.get("id", "") == "pegs":
 			hall = e
 	check(hall.get("kit", "") == "hat_pegs", "the doctor's hall hangs the hat pegs")

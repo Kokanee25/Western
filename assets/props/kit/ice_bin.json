@@ -113,7 +113,7 @@
         -0.2
       ],
       "wood": "stone",
-      "look": "glass:aqua"
+      "look": "glass:ice"
     },
     {
       "id": "block1",
@@ -129,7 +129,7 @@
         -0.2
       ],
       "wood": "stone",
-      "look": "glass:aqua"
+      "look": "glass:ice"
     },
     {
       "id": "block2",
@@ -145,7 +145,7 @@
         0.2
       ],
       "wood": "stone",
-      "look": "glass:aqua"
+      "look": "glass:ice"
     },
     {
       "id": "block3",
@@ -161,7 +161,7 @@
         0.2
       ],
       "wood": "stone",
-      "look": "glass:aqua"
+      "look": "glass:ice"
     },
     {
       "id": "chip",
@@ -177,7 +177,7 @@
         0.0
       ],
       "wood": "stone",
-      "look": "glass:aqua"
+      "look": "glass:ice"
     }
   ],
   "factory": "tools/props/undertaker.py"
