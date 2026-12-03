@@ -118,6 +118,22 @@ Views facing the props in `render_valley.gd`: `showroom_coffins`, `rack`, `embal
   pine grey-brown in the store's dim light, a crossbar seen across the lower coffin (the upper tier's front rail).
 - Critic: `results/2026-12-03_undertaker_u4/critic.md` (one round); GPU $0.035.
 
+## U5, finishes under the lamps (#1490)
+
+- **Ice:** core 0.30/0.48/0.66 (worn faces 0.62/0.76/0.86, not near white), `glass:ice_shell` fainter (alpha 0.10, edge
+  0.35, sheen 0.3); the bin full to its 0.40 rim (`ICE_SD`), the blocks 15 cm into it (`ICE_SINK`: the kit's sawdust member
+  stops at their feet; 25 cm broke that thin member under 55 kg blocks). **Critic: still DIFFERENT** ("small opaque
+  grey-blue boxes"): to Sean (the cellar's warm light, or accept).
+- **Zinc** (`zinc_scrubbed` 0.42 grey, mottle 0.95): the cooler went DIFFERENT to **CLOSE** ("a sheet-metal chest"); the
+  tray now reads "matte grey felt with ink spots, not metal" (DIFFERENT): it wants sheen, not paleness. To Sean.
+- **Rack:** `RACK_TIERS` (0.3, 0.9) and the upper tier's room-side (-z) rail set back to the middle on two middle posts
+  (`RACK_MID_H`): the crossbar is gone. Still DIFFERENT: the pine grey-tan in the store's dim light (art's lamp), two
+  coffins seen.
+- **Fluids shelf:** 18 tall bottles in a new `glass:brown_bottle` two deep on two boards, four jars on the top: DIFFERENT to
+  **CLOSE**. The pump's grip `turned_wood` (no flame); the pump itself read "a stub" this round (DIFFERENT, was CLOSE).
+- **Open coffin:** its finish wasn't touched: the parlour's lamp is on the wall behind it and the room reads dark (art's light).
+- Critic `results/2026-12-03_undertaker_u5/critic.md`, sheet `sheet.jpg`; GPU ~$0.12 (three runs).
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
