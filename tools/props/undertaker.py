@@ -366,7 +366,7 @@ def embalming_pump():
     turned(jar, [[0.0, -0.16], [0.09, -0.16], [0.1, -0.11], [0.1, 0.1], [0.065, 0.145], [0.06, 0.16], [0.0, 0.16]], 14)
     jar["dress"] = fluid(0.094, -0.155, 0.06, "cobalt", jar["at"]) + label(0.102, -0.07, 0.03, jar["at"])
     ms.append(jar)
-    jar2 = member("bottle", "glass", [0.1, 0.22, 0.1], [0.2, 0.75, 0.16], look="glass:amber", wood="glass")
+    jar2 = member("bottle", "glass", [0.1, 0.22, 0.1], [0.2, 0.75, 0.16], look="glass:brown_bottle", wood="glass")
     turned(jar2, [[0.0, -0.11], [0.045, -0.11], [0.05, 0.02], [0.02, 0.07], [0.02, 0.11], [0.0, 0.11]], 10)
     ms.append(jar2)
     return prop("embalming_pump", "The embalmer's stand (#1181; arterial embalming by hand pump spread after the Civil War, Renouard 1878): a small pine table 0.64 high with a hand force-pump on it (an iron barrel, a lever handle, red rubber tubes), a glass jar of fluid and an amber bottle. The glass breaks as a member. 8 physics bodies. Written by tools/props/undertaker.py.",
@@ -415,27 +415,28 @@ def _shelf_unit(tag, contents):
 
 def fluids_shelf():
     def jars(ys, W, D):
-        # #1487 (the critic: "six squat jars on a big shelf; the panel's crowded tall brown bottles"): three boards
-        # stocked, each a row of tall amber bottles (the period's embalming fluids came in brown quarts) with a jar or two
-        # among them, staggered front and back.
+        # #1487 (the critic: "six squat jars on a big shelf; the panel's crowded tall brown bottles"): boards stocked with
+        # tall bottles (the period's embalming fluids came in brown quarts). #1490 (the critic: "3-4 short, squat bottles,
+        # red"): the lower two boards packed two rows deep with 34 cm bottles in `brown_bottle` (amber read red under the
+        # lamps), the top board a few jars of fluid, aqua and clear flint.
         ms = []
-        for k, y in enumerate(ys[1:4]):
-            for i, x in enumerate((-0.38, -0.24, -0.1, 0.04, 0.19, 0.34)):
-                z = 0.05 if i % 2 else -0.05
-                if (i + k) % 3 == 1:  # a jar: its fluid and a paper label
-                    h = 0.2
-                    j = member("jar%d_%d" % (k, i), "glass", [0.14, h, 0.14], [x, y + 0.015 + h * 0.5, z], look="glass:" + ("aqua", "clear")[(i + k) % 2], wood="glass")
-                    turned(j, [[0.0, -0.1], [0.06, -0.1], [0.07, -0.05], [0.07, 0.05], [0.04, 0.09], [0.04, 0.1], [0.0, 0.1]], 10)
-                    j["dress"] = fluid(0.064, -0.095, 0.03 - 0.04 * ((k + i) % 2), ("amber", "green", "cobalt")[(i + k) % 3], j["at"]) + label(0.072, -0.045, 0.025, j["at"])
-                else:  # a tall amber bottle, a paper label
-                    h = (0.3, 0.27, 0.24)[k] - 0.02 * (i % 2)
-                    j = member("bottle%d_%d" % (k, i), "glass", [0.1, h, 0.1], [x, y + 0.015 + h * 0.5, z], look="glass:amber", wood="glass")
-                    hh = h * 0.5
-                    turned(j, [[0.0, -hh], [0.045, -hh], [0.046, hh - 0.11], [0.03, hh - 0.07], [0.017, hh - 0.05], [0.017, hh - 0.005], [0.021, hh], [0.0, hh]], 10)
-                    j["dress"] = label(0.047, -hh + 0.04, -hh + 0.12, j["at"])
+        for k, y in enumerate(ys[1:3]):
+            for i, (x, z) in enumerate([(-0.36 + 0.18 * n, 0.07) for n in range(5)] + [(-0.27 + 0.18 * n, -0.07) for n in range(4)]):
+                h = 0.34 - 0.03 * ((i + k) % 3 == 2)
+                j = member("bottle%d_%d" % (k, i), "glass", [0.1, h, 0.1], [x, y + 0.015 + h * 0.5, z], look="glass:brown_bottle", wood="glass")
+                hh = h * 0.5
+                turned(j, [[0.0, -hh], [0.045, -hh], [0.046, hh - 0.12], [0.03, hh - 0.08], [0.017, hh - 0.06], [0.017, hh - 0.005], [0.021, hh], [0.0, hh]], 10)
+                if z > 0:  # the front row's paper labels
+                    j["dress"] = label(0.047, -hh + 0.05, -hh + 0.15, j["at"])
                 ms.append(j)
+        for i, x in enumerate((-0.3, -0.1, 0.1, 0.3)):
+            h = 0.2
+            j = member("jar2_%d" % i, "glass", [0.14, h, 0.14], [x, ys[3] + 0.015 + h * 0.5, 0.0], look="glass:" + ("aqua", "clear")[i % 2], wood="glass")
+            turned(j, [[0.0, -0.1], [0.06, -0.1], [0.07, -0.05], [0.07, 0.05], [0.04, 0.09], [0.04, 0.1], [0.0, 0.1]], 10)
+            j["dress"] = fluid(0.064, -0.095, 0.03 - 0.04 * (i % 2), ("brown_bottle", "green", "cobalt")[i % 3], j["at"]) + label(0.072, -0.045, 0.025, j["at"])
+            ms.append(j)
         return ms
-    return prop("fluids_shelf", "The embalmer's shelf (#1181; stocked #1487): raw pine uprights and four boards, the upper three crowded with tall amber bottles of fluid and a few glass jars, aqua and clear flint. 24 physics bodies; the glass breaks. Written by tools/props/undertaker.py.",
+    return prop("fluids_shelf", "The embalmer's shelf (#1181; stocked #1487, #1490): raw pine uprights and four boards, the middle two packed two rows deep with tall brown bottles of fluid (18), the top one four glass jars, aqua and clear flint. 28 physics bodies; the glass breaks. Written by tools/props/undertaker.py.",
                 _shelf_unit("fluids", jars), wood="weathered_pine")
 
 
@@ -453,12 +454,14 @@ def shroud_shelf():
 
 
 # --- Ice and the corpse cooler ---------------------------------------------------------------------
-ICE_H, ICE_SD = 0.46, 0.36  # (#1477: walls 0.6 high hid the sawdust, 0.3 deep, from the room: lower walls, more sawdust)
+ICE_H, ICE_SD = 0.40, 0.40  # (#1490: walls 0.40, the bin full: the sawdust at their rim) (#1477: walls 0.6 high hid the sawdust, 0.3 deep, from the room: lower walls, more sawdust)
 ICE_BLOCKS = [(-0.3, -0.2), (0.15, -0.2), (-0.3, 0.2), (0.15, 0.2)]   # each block's middle (x, z) in the bin
 ICE_YAW = [-2.67, 1.5, -0.45, -1.29]   # each block a little turned (degrees about y), the bake's and its shell's
 ICE_BLOCK = (0.40, 0.42, 0.36)
 ICE_CHIP = ((0.2, 0.0), (0.4, 0.2, 0.3), 6.0)   # the fifth block laid across two: middle, size, yaw
 ICE_SHELL = 0.006   # (#1487) the glass shell over each baked block stands this far proud of it
+ICE_SINK = 0.15     # (#1490: the critic's blocks sat on the sawdust) each block's foot this far under the baked sawdust's
+                    # level: the kit's sawdust member stops there (a block stands on it), the bake's surface stays at ICE_SD
 
 
 def ice_shell(size, at, yaw):
@@ -480,8 +483,9 @@ def ice_bin():
         ms.append(drawn(member("wall_" + n, "furniture_frame", [L, H, 0.04], [0, 0.04 + H * 0.5, s * (W * 0.5 - 0.02)]), "ice_bin", "Wall" + n.upper()))
     for s, n in ((-1, "w"), (1, "e")):
         ms.append(drawn(member("end_" + n, "furniture_frame", [0.04, H, W - 0.08], [s * (L * 0.5 - 0.02), 0.04 + H * 0.5, 0]), "ice_bin", "End" + n.upper()))
-    ms.append(drawn(member("sawdust", "furniture_top", [L - 0.12, SD, W - 0.12], [0, 0.04 + SD * 0.5, 0], wood="hay"), "ice_bin", "Sawdust"))
-    top = 0.04 + SD
+    sd = SD - ICE_SINK  # (#1490) the member under the blocks; the baked surface 15 cm over their feet (25 broke the thin member under 55 kg blocks)
+    ms.append(drawn(member("sawdust", "furniture_top", [L - 0.12, sd, W - 0.12], [0, 0.04 + sd * 0.5, 0], wood="hay"), "ice_bin", "Sawdust"))
+    top = 0.04 + sd
     bx, by, bz = ICE_BLOCK
     for k, (x, z) in enumerate(ICE_BLOCKS):
         b = drawn(_ice("block%d" % k, [bx, by, bz], [x, top + by * 0.5, z], "trim"), "ice_bin", "Block%d" % k)
@@ -491,7 +495,7 @@ def ice_bin():
     ch = drawn(_ice("chip", list(csize), [cx, top + by + csize[1] * 0.5, cz]), "ice_bin", "Chip")
     ch["dress"] = [ice_shell(csize, ch["at"], cyaw)]
     ms.append(ch)
-    return prop("ice_bin", "The ice bin (#1181, baked #1474; ice cut in winter and kept in sawdust, the period note): a planked pine box 1.3 by 0.9 by 0.64, red-brown sawdust 30 cm deep heaped round four blocks of pond ice 40 by 42 by 36 cm standing in it, their tops proud of the bin, a fifth block laid across two. The ice is members (they don't burn). 10 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+    return prop("ice_bin", "The ice bin (#1181, baked #1474; ice cut in winter and kept in sawdust, the period note): a planked pine box 1.3 by 0.9 by 0.64, red-brown sawdust 30 cm deep heaped round four blocks of pond ice 40 by 42 by 36 cm standing in it, sunk 15 cm in a full bin (#1490), their tops proud of the bin, a fifth block laid across two. The ice is members (they don't burn). 10 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
                 ms, wood="weathered_pine")
 
 
@@ -526,6 +530,13 @@ def corpse_cooler():
 
 # --- Coffin racks, the safety coffin, the posing stand, the wreath ----------------------------------
 RACK_D = 1.4   # (#1487: 0.78, one coffin a tier, read as "a ladder-like frame": two a tier, the target's packed shelving)
+# Each tier's bearers' foot (their rails' top). (#1490: at 1.0 the upper front rail, 22 cm over the lower coffins, was seen
+# across them from a standing eye, "a crossbar through the lower coffin": it now sits just over their lids, a lintel.)
+RACK_TIERS = (0.3, 0.9)
+RACK_BED = 0.04
+# (#1490: a front rail at 0.9 crossed the lower coffins' faces in the store's view) the upper tier's front rail sits
+# back at the middle, under where its two coffins meet, on a middle pair of posts: nothing in front between the tiers.
+RACK_MID_H = RACK_TIERS[1]   # a bearer's depth: a coffin's foot is a tier + this
 
 
 def coffin_rack():
@@ -536,12 +547,16 @@ def coffin_rack():
         for sz in (-1, 1):
             pid = "post%d%d" % (sx > 0, sz > 0)
             ms.append(drawn(member(pid, "post", [0.08, 1.55, 0.08], [sx * (L * 0.5 - 0.04), 0.775, sz * (D * 0.5 - 0.04)]), "coffin_rack", "P" + pid[1:]))
-    for j, y in enumerate((0.3, 1.0)):
+    for sx in (-1, 1):  # (#1490) the middle posts, carrying the upper tier's set-back front rail
+        pid = "postm%d" % (sx > 0)
+        ms.append(drawn(member(pid, "post", [0.08, RACK_MID_H, 0.08], [sx * (L * 0.5 - 0.04), RACK_MID_H * 0.5, 0.0]), "coffin_rack", "Pm%d" % (sx > 0)))
+    for j, y in enumerate(RACK_TIERS):
         for s, n in ((-1, "b"), (1, "f")):
-            ms.append(drawn(member("rail%d%s" % (j, n), "furniture_frame", [L - 0.16, 0.08, 0.05], [0, y - 0.04, s * (D * 0.5 - 0.04)]), "coffin_rack", "Rail%d%s" % (j, n)))
+            z = s * (D * 0.5 - 0.04) if (j == 0 or s > 0) else 0.0
+            ms.append(drawn(member("rail%d%s" % (j, n), "furniture_frame", [L - 0.16, 0.08, 0.05], [0, y - 0.04, z]), "coffin_rack", "Rail%d%s" % (j, n)))
         for k, x in enumerate((-0.7, 0.7)):
             ms.append(drawn(member("bearer%d%d" % (j, k), "furniture_top", [0.08, 0.04, D - 0.08], [x, y + 0.02, 0]), "coffin_rack", "Bearer%d%d" % (j, k)))
-    return prop("coffin_rack", "A coffin rack (#1181, baked #1474): four 8 cm posts, two tiers of side rails with two bearers across each, its tiers' tops at 0.34 and 1.04 m for coffins lying along it, two side by side a tier (1.4 m deep, #1487); planed pine, chamfered. Under the cellar's 2.26 m. 16 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+    return prop("coffin_rack", "A coffin rack (#1181, baked #1474): four 8 cm posts, two tiers of side rails with two bearers across each, its tiers' tops at 0.34 and 0.94 m (#1490) for coffins lying along it, two side by side a tier (1.4 m deep, #1487); planed pine, chamfered. Under the cellar's 2.26 m. 18 physics bodies (#1490: the upper front rail set back on middle posts). Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
                 ms, wood="weathered_pine")
 
 

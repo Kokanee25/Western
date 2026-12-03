@@ -269,7 +269,7 @@
         0.16
       ],
       "wood": "glass",
-      "look": "glass:amber",
+      "look": "glass:brown_bottle",
       "draw": {
         "shape": "lathe",
         "profile": [

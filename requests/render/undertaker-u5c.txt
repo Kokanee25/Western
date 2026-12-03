@@ -1,0 +1,2 @@
+# #1490 U5 r3: the rack only, its room-side upper rail set back.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=rack
