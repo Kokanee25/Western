@@ -26,7 +26,7 @@ const PERIPHERAL := 100.0
 const NOTICE_RATE := 3.0
 
 ## Knowledge per person: {seen (bool now), awareness 0..1, last_pos, last_time (s, game clock),
-## heard_pos, heard_time, turn and owed (the calm looks)}.
+## heard_pos, heard_time, counted (the calm looks)}.
 var known := {}
 ## Sounds he heard and couldn't put to anyone, newest last: {at (his guess), kind, time}. A shot in
 ## the next building doesn't come with a name (the perception lab's baseline, 2026-10-22: every
@@ -185,10 +185,8 @@ func since_seen(who: Node) -> float:
 func _entry(who: Node) -> Dictionary:
 	if not known.has(who):
 		known[who] = {"seen": false, "awareness": 0.0, "last_pos": Vector3.INF, "last_time": -INF,
-				"heard_pos": Vector3.INF, "heard_time": -INF,
-				# The calm looks (`_look`): which of them this is (each man on his own turn, so a
-				# look takes in half of them, not all and then none), and the time since the last.
-				"turn": (who as HumanBody).tick_index if who is HumanBody else 0, "owed": 0.0}
+				"heard_pos": Vector3.INF, "heard_time": -INF}
+		# (`counted`, the looks' summed time when this pair was last looked at, is set by `_look`.)
 	return known[who]
 
 
@@ -237,37 +235,115 @@ static func _calm_look_every() -> int:
 
 ## Look round: for everyone who could be seen, how plainly, and awareness building or fading.
 ## A calm man looks at another calm man only every `calm_look_every`th look (PeopleTick's tuning),
-## taking in the time between (`k.owed`): what one sees of the other builds as fast (#881).
+## taking in the time between (`k.counted`): what one sees of the other builds as fast (#881).
+##
+## Shared (#1439): the men looked at are this frame's list (`PeopleGrid`), only those within his
+## reach, and those he still has in mind (aware of, or seeing) wherever they are, so their
+## awareness fades and they're lost as before; a man out of reach he's never had in mind is left
+## alone (nothing about him would change). What each man shows (his points, his light, his pace)
+## is taken once a frame for every look; every line the look needs is asked of Sight in one batch
+## (a second only for a man not plainly seen by his plainest point), and the answers are what
+## `_visibility` gives one man at a time (tests/test_senses.gd holds it).
 func _look(dt: float) -> void:
 	var calm_every := _calm_look_every() if body.tick_calm else 1
 	var from := eye()
 	var fwd := facing()
 	var space := World.space(body)
 	var far := SightLight.tune().range_day + 2.0
-	for who: Node in _people():
-		var k := _entry(who)
-		if calm_every > 1 and who is HumanBody and (who as HumanBody).tick_calm:
-			k.turn = (int(k.turn) + 1) % calm_every
-			if k.turn != 0:
-				k.owed = float(k.owed) + dt
+	var day := _light()
+	_looks += 1
+	_dt_sum += dt
+	var idx := PeopleGrid.near(get_tree(), from, far)
+	# Each man looked at this time, a row each: him, his entry, the time taken in, his place in
+	# the list, and his points in `pts` (the first, -1 for none in view; how many).
+	var rows: Array[Node3D] = []
+	var entries: Array[Dictionary] = []
+	var pair_dts := PackedFloat64Array()
+	var at := PackedInt32Array()
+	var first := PackedInt32Array()
+	var count := PackedInt32Array()
+	var pts := PackedVector3Array()  # every point that could show a man, all men's together
+	var vs := PackedFloat64Array()  # how plainly each would, with a clear line
+	var owner_row := PackedInt32Array()  # whose (row)
+	var cone := PERIPHERAL + 25.0
+	# Those within his reach, then (only if some he has in mind weren't among them) those beyond.
+	var minded_in_reach := 0
+	var list := idx
+	for pass_no in 2:
+		if pass_no == 1:
+			if minded_in_reach >= _minded.size():
+				break
+			list = _minded_beyond(idx)
+		for i: int in list:
+			var who: Node3D = PeopleGrid.people[i]
+			if who == body or not is_instance_valid(who) or not who.is_inside_tree():
 				continue
-		var pair_dt := dt + float(k.owed)
-		k.owed = 0.0
+			var minded := _minded.has(who.get_instance_id())
+			if minded and pass_no == 0:
+				minded_in_reach += 1
+			# A calm man looks at another only on their turn (each pair its own: his look's count and
+			# the other's place in the tick), taking in the time since the last (below).
+			if calm_every > 1 and who is HumanBody and (who as HumanBody).tick_calm \
+					and (_looks + (who as HumanBody).tick_index) % calm_every != 0:
+				continue
+			PeopleGrid.shown(i, day)
+			var f := -1
+			var c := 0
+			# Out of reach, or plainly behind him (more than 3 m off, his head and pelvis are within
+			# ~15 deg of his chest, so none could be in view): nothing to look at.
+			var to := PeopleGrid.lit[i] - from
+			var d := to.length()
+			if d < far and (d < 3.0 or rad_to_deg(fwd.angle_to(to)) < cone):
+				var range_m := PeopleGrid.reach[i]
+				var p0 := PeopleGrid.point_at[i]
+				var any := false
+				f = pts.size()
+				for j in PeopleGrid.point_n[i]:
+					var p := PeopleGrid.points[p0 + j]
+					var v := _plainness(p - from, fwd, range_m)
+					any = any or v > 0.0
+					pts.append(p)
+					vs.append(v)
+					owner_row.append(rows.size())
+				c = pts.size() - f
+				if not any:
+					pts.resize(f)
+					vs.resize(f)
+					owner_row.resize(f)
+					f = -1
+					c = 0
+			if f < 0 and not minded:
+				continue  # out of view and out of mind: nothing about him would change
+			var k := _entry(who)
+			# The time taken in: since this pair's last look (every look's, summed), or for a man he
+			# wasn't minding, no more than the pair's turn (what it was owed was let go each turn).
+			var since := _dt_sum - float(k.get("counted", _dt_sum - dt))
+			var pair_dt := since if minded else minf(since, dt * calm_every)
+			k.counted = _dt_sum
+			rows.append(who)
+			entries.append(k)
+			pair_dts.append(pair_dt)
+			at.append(i)
+			first.append(f)
+			count.append(c)
+	var vis := _lines_for(rows, at, first, count, pts, vs, owner_row, from, space)
+	for r: int in rows.size():
+		var who := rows[r]
+		var k := entries[r]
+		var pair_dt := pair_dts[r]
 		var was := k.seen as bool
-		var vis := 0.0
-		# Out of reach, or plainly behind him (more than 3 m off, his head and pelvis are within
-		# ~15 deg of his chest, so none could be in view): nothing to look at.
-		var to := SightLight.lit_point(who as Node3D) - from
-		var d := to.length()
-		if d < far and (d < 3.0 or rad_to_deg(fwd.angle_to(to)) < PERIPHERAL + 25.0):
-			vis = _visibility(who as Node3D, from, fwd, range_to(who as Node3D), space)
-		if vis > 0.0:
-			k.awareness = minf(float(k.awareness) + vis * NOTICE_RATE * pair_dt, 1.0)
+		var v := vis[r]
+		if v > 0.0:
+			k.awareness = minf(float(k.awareness) + v * NOTICE_RATE * pair_dt, 1.0)
 		else:
 			k.awareness = maxf(float(k.awareness) - pair_dt * 0.05, 0.0)
-		k.seen = vis > 0.0 and k.awareness >= 1.0
+		k.seen = v > 0.0 and k.awareness >= 1.0
+		if k.seen or float(k.awareness) > 0.0:
+			_minded[who.get_instance_id()] = who
+		else:
+			_minded.erase(who.get_instance_id())
 		if k.seen:
-			k.last_pos = (who as Node3D).global_position
+			k.last_pos = who.global_position
 			k.last_time = _clock
 			if not was:
 				spotted.emit(who)
@@ -275,23 +351,187 @@ func _look(dt: float) -> void:
 			lost.emit(who)
 
 
+## The men he has in mind who aren't in `idx` (beyond his reach), by their place in this frame's
+## list, in its order; the gone let go of.
+func _minded_beyond(idx: PackedInt32Array) -> PackedInt32Array:
+	var looked := PackedByteArray()
+	looked.resize(PeopleGrid.people.size())
+	for i: int in idx:
+		looked[i] = 1
+	var out := PackedInt32Array()
+	for id: int in _minded.keys():
+		var who: Variant = _minded[id]
+		if not is_instance_valid(who):
+			_minded.erase(id)
+			continue
+		var i := PeopleGrid.index_of(who)
+		if i >= 0 and looked[i] == 0:
+			out.append(i)
+	out.sort()
+	return out
+
+
+## The men he has in mind (aware of, or seeing), looked at wherever they are: instance id -> him.
+## (By id, not keyed by the man: a Dictionary keyed by a freed object can walk round for ever.)
+var _minded := {}
+## His looks so far, and their times summed (a calm pair's turn, and the time it takes in).
+var _looks := 0
+var _dt_sum := 0.0
+## Kept only when asked (tests).
+var keep_looks := false
+## The last look's answers, a man at a time (tests): his instance id -> [how plainly, which of his
+## points (`points_on`), -1 none].
+var last_looks := {}
+
+
+## How plainly a point `to` (from his eye) would show a man, with a clear line: off to the side,
+## far for the light on him (`range_m`). 0 out of view.
+func _plainness(to: Vector3, fwd: Vector3, range_m: float) -> float:
+	var d := to.length()
+	if d > range_m or d < 0.01:
+		return 0.0
+	var ang := rad_to_deg(fwd.angle_to(to))
+	if ang > PERIPHERAL:
+		return 0.0
+	var cone := 1.0 if ang <= FOVEA else lerpf(0.35, 0.05, (ang - FOVEA) / (PERIPHERAL - FOVEA))
+	var dist := clampf(1.0 - d / range_m, 0.0, 1.0)
+	dist = dist * dist * 0.8 + 0.2 * float(d < range_m * 0.5)
+	return cone * dist
+
+
+## Every row's visibility (`_visibility`'s answer for each man), its lines asked together: each
+## man's plainest point first (one batch), then, for the men not plainly seen by it, their points
+## that could still show them better (one more). A point less plain than what's already seen could
+## never beat it, as in `_visibility`.
+func _lines_for(rows: Array[Node3D], at: PackedInt32Array, first: PackedInt32Array, count: PackedInt32Array,
+		pts: PackedVector3Array, vs: PackedFloat64Array, owner_row: PackedInt32Array, from: Vector3,
+		space: Object) -> PackedFloat64Array:
+	var n := rows.size()
+	var out := PackedFloat64Array()
+	out.resize(n)
+	var pick := PackedInt32Array()  # the point each row's best came from (-1 none)
+	pick.resize(n)
+	pick.fill(-1)
+	if keep_looks:
+		last_looks.clear()
+	var through := PackedFloat64Array()  # by point: -1 not asked, else 0 .. 1 (glass between)
+	through.resize(pts.size())
+	through.fill(-1.0)
+	for round_no in 2:
+		var ask := PackedInt32Array()
+		for r: int in n:
+			var f := first[r]
+			if f < 0:
+				continue
+			if round_no == 0:
+				var top := f
+				for j in range(f + 1, f + count[r]):
+					if vs[j] > vs[top]:
+						top = j
+				ask.append(top)
+			else:
+				# His others that could still beat what his plainest showed (none, if it was clear).
+				for j in range(f, f + count[r]):
+					if through[j] < 0.0 and vs[j] > out[r]:
+						ask.append(j)
+		if ask.is_empty():
+			break
+		_ask_lines(rows, ask, pts, owner_row, from, space, through)
+		for j: int in ask:
+			var r := owner_row[j]
+			var v := vs[j]
+			var th := through[j]
+			if th < 1.0:
+				v *= th * _glare(rows[r]) if th > 0.0 else 0.0
+			# (Ties go to the point he'd have looked along first, as `_visibility` takes them.)
+			if v > out[r] or (v == out[r] and v > 0.0 and pick[r] > j):
+				out[r] = v
+				pick[r] = j
+	for r: int in n:
+		var best := out[r]
+		if best > 0.0:
+			var i := at[r]
+			best *= 0.6 + minf(PeopleGrid.speed[i] / 3.0, 1.0) * 0.8
+			if PeopleGrid.low[i] != 0:
+				best *= 0.55
+			best = clampf(best, 0.0, 1.5)
+		out[r] = best
+		if keep_looks:
+			last_looks[rows[r].get_instance_id()] = [best, pick[r] - first[r] if pick[r] >= 0 else -1]
+	return out
+
+
+## Sight's answer along each asked point's line (`through`): 0 a wall, `glass_seen` a pane, 1
+## clear, as `Sight.see` gives it. One batch looks for the world and window glass together: a line
+## that meets neither short of him is clear; one that meets the world first, blocked; one that
+## meets a pane first is asked again of the world alone (a few). Lines to you are asked past your
+## own capsule (you're on the world's layer), one at a time.
+func _ask_lines(rows: Array[Node3D], ask: PackedInt32Array, pts: PackedVector3Array, owner_row: PackedInt32Array,
+		from: Vector3, space: Object, through: PackedFloat64Array) -> void:
+	const NEAR := 0.15
+	var batch := PackedInt32Array()
+	var tos := PackedVector3Array()
+	for j: int in ask:
+		var who := rows[owner_row[j]]
+		if who is CollisionObject3D:
+			through[j] = _see(from, pts[j], who, space as PhysicsDirectSpaceState3D)
+			continue
+		var len := from.distance_to(pts[j])
+		if len <= NEAR:
+			through[j] = 1.0
+			continue
+		batch.append(j)
+		tos.append(pts[j])
+	if batch.is_empty():
+		return
+	var glass := SightLight.tune().glass_seen
+	var froms := PackedVector3Array()
+	froms.resize(tos.size())
+	froms.fill(from)
+	Prof.count(&"q_senses", batch.size())
+	var t := Prof.start()
+	var hit := Sight.lines(space, froms, tos, Layers.WORLD | Layers.SIGHT_GLASS)
+	var kinds := Sight.kinds()
+	var panes := PackedInt32Array()  # into batch: a pane met first
+	for b in batch.size():
+		var upto := 1.0 - NEAR / from.distance_to(tos[b])
+		# Nothing met short of `NEAR` before him (as `Sight.clear` has it).
+		if hit[b] > upto * (1.0 + 1e-6) + 1e-9:
+			through[batch[b]] = 1.0
+		elif kinds[b] == Sight.KIND_GLASS:
+			panes.append(b)
+		else:
+			through[batch[b]] = 0.0
+	if not panes.is_empty():
+		var pf := PackedVector3Array()
+		var pt := PackedVector3Array()
+		for b: int in panes:
+			pf.append(from)
+			pt.append(tos[b])
+		Prof.count(&"q_senses", panes.size())
+		var w := Sight.lines(space, pf, pt, Layers.WORLD)
+		for c in panes.size():
+			var b := panes[c]
+			var upto := 1.0 - NEAR / from.distance_to(tos[b])
+			through[batch[b]] = glass if w[c] > upto * (1.0 + 1e-6) + 1e-9 else 0.0
+	Prof.stop(&"lines_senses", t)
+
+
+## Which of his points (`points_on`) the last `_visibility` saw him best by (-1 none).
+var _vis_pick := -1
+
+
 ## 0 (can't see him) .. 1 (plain as day, close, ahead of him). Needs a clear line to his head or
 ## chest; less for being off to the side, far (for the light on him: `range_m`), still, or down low.
 func _visibility(who: Node3D, from: Vector3, fwd: Vector3, range_m: float, space: PhysicsDirectSpaceState3D) -> float:
-	var targets := _points_on(who)
+	var targets := points_on(who)
 	var best := 0.0
-	for p: Vector3 in targets:
-		var to := p - from
-		var d := to.length()
-		if d > range_m or d < 0.01:
+	_vis_pick = -1
+	for pi in targets.size():
+		var p := targets[pi]
+		var v := _plainness(p - from, fwd, range_m)
+		if v <= 0.0:
 			continue
-		var ang := rad_to_deg(fwd.angle_to(to))
-		if ang > PERIPHERAL:
-			continue
-		var cone := 1.0 if ang <= FOVEA else lerpf(0.35, 0.05, (ang - FOVEA) / (PERIPHERAL - FOVEA))
-		var dist := clampf(1.0 - d / range_m, 0.0, 1.0)
-		dist = dist * dist * 0.8 + 0.2 * float(d < range_m * 0.5)
-		var v := cone * dist
 		# The line looked along only for a point that would show him better than one already seen.
 		if v <= best:
 			continue
@@ -301,17 +541,18 @@ func _visibility(who: Node3D, from: Vector3, fwd: Vector3, range_m: float, space
 			if v <= best:
 				continue
 		best = v
+		_vis_pick = pi
 	if best <= 0.0:
 		return 0.0
 	# Movement catches the eye; a man crouched or lying still is easy to miss.
-	var speed := _speed_of(who)
+	var speed := speed_of(who)
 	best *= 0.6 + minf(speed / 3.0, 1.0) * 0.8
-	if _low(who):
+	if is_low(who):
 		best *= 0.55
 	return clampf(best, 0.0, 1.5)
 
 
-func _points_on(who: Node3D) -> Array[Vector3]:
+static func points_on(who: Node3D) -> Array[Vector3]:
 	if who is Player:
 		var cam := (who as Player).camera
 		return [cam.global_position, who.global_position + Vector3.UP * (0.9 if (who as Player).is_crouching else 1.2)]
@@ -355,7 +596,7 @@ func _glare(who: Node3D) -> float:
 	return lerpf(tn.glass_glare_min, 1.0, (k - lo) / (1.0 - lo))
 
 
-func _speed_of(who: Node3D) -> float:
+static func speed_of(who: Node3D) -> float:
 	if who is CharacterBody3D:
 		return Vector2((who as CharacterBody3D).velocity.x, (who as CharacterBody3D).velocity.z).length()
 	if who is HumanBody:
@@ -363,21 +604,13 @@ func _speed_of(who: Node3D) -> float:
 	return 0.0
 
 
-func _low(who: Node3D) -> bool:
+static func is_low(who: Node3D) -> bool:
 	if who is Player:
 		return (who as Player).is_crouching
 	if who is HumanBody:
 		var h := who as HumanBody
 		return h.prone or h.limp or h.pose in [&"crouch", &"duck", &"lie", &"crouch_aim", &"tend"]
 	return false
-
-
-func _people() -> Array[Node]:
-	var out: Array[Node] = []
-	for n in get_tree().get_nodes_in_group(&"people") + get_tree().get_nodes_in_group(&"player"):
-		if n != body and n is Node3D and is_instance_valid(n):
-			out.append(n)
-	return out
 
 
 ## How much of a sound's reach gets through a wall: half, but a fuse's hiss (a planted stick,

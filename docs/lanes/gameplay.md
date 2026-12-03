@@ -11,7 +11,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   **Played whole (#1390):** `test_slice_whole.gd` (road to the sleep), `test_slice_whole_load.gd` (load, No Justice),
   steps in `tests/slice_whole.gd`; nightly smoke: every act's flag, `--missions`. Open: a hideout ridden off from
   comes back only on a load; `Missions.now` says `evening` on the camp's day till you meet Joe.
-- **The sheriff on the road** (#746, `--mission=sheriff`): waiting on Sean, #755; the carry's pose unjudged on screen.
+- **The sheriff on the road** (#746, `--mission=sheriff`): waiting on Sean, #755.
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Open: the doctor in the doorway can block the drag;
@@ -33,7 +33,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `SaloonRoom`). Step 11's gate (#1162) not passed blind; Sean plays it himself (#1208). **The evening is in saloon B**
   (#1230: `set.hall`, `_bind_hall_set`, ways `saloonb_*`). Facts still say "yard" (`nolaw.seen_from`,
   `nolaw.earl_died`). Open: the room's sounds are synth stand-ins (#807); react.fight*, body_child, kett.meal
-  untriggered; nobody carries the body. A spot's `hall` is its building for the barks (#1240).
+  untriggered; nobody carries the body.
 - **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
   exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
   slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
@@ -41,8 +41,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   away answered (lab 20 x 1000 and the bench); lines PROPOSED; unjudged on screen. No townsman starts a fight in the game
   yet (the lab's incident and the bench's `ans_fight` do). Next: Sean's call.
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
-  x 1000 days): rules, chronicle, encounters, coverage, the line demand list. `--proposed` (#1434) adds the people who
-  have a card and no body (people.json `day_blocks`); `tie()` reads `ties`.
+  x 1000 days); `--proposed` (#1434) adds the people with a card and no body.
 - **The town's cards** (#1434): docs/story/people.json has 60 people, each with `ties` (true both ways; the board's
   `--check` holds it); the 31 new wait on Sean's Person OK (#1438). The writing step (#1423 step 2) opens after it.
 - **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
@@ -70,6 +69,10 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   at rest tick every 30th (`can_rest`: what moves a body must `wake()` it). Physics 1.1-1.3 (Sean's) at +56, unexplained.
   Bench: `--frame-parts`, `--phys-probe` (noisy), `--parts-ab`, `--dead=N --rest-ab` (+56: `--ab-blocks=16`+).
   Trap: this workspace drifts ~1.4× day to day.
+- **Sixty people** (#1323; `docs/briefs/sixty-people.md`): step 1 (#1439) shared the senses (`PeopleGrid`, one
+  batch a look): senses 2.95 → 2.28 at Sean's, day +56; left ~1/3 rays (native), ~2/3 script. Step 2 (#1471) parked
+  hitboxes (`PartsSync`: a new BODY_PARTS cast calls `along` first); physics 1.1-1.3 at +56, the step unexplained.
+  `perf_bench --frame-parts`, `--phys-probe` (noisy), `--parts-ab`. Trap: this workspace drifts ~1.4× day to day.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`; LAYOUT "src/creatures"): E at a tied horse, a fade, the clock on, you at the place's
@@ -87,6 +90,11 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   hand's chairs. Not yet: No Justice's camp and hideout, the sheriff's scenes, the funeral (#1050's handover).
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`. **Leaks** (#1326, LAYOUT "tests") fail
   by name; dials back in `after_all()`. Shard-order red: the file alone first, then `--files=`.
+- **Scenes that hold their cast** (#1050, `SceneHold`): No Law's murder, the cabin, a card hand's chairs; not yet the
+  camp, hideout, sheriff's scenes, funeral.
+- **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
+- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
+  alone, then `--files=`. A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. Left: #1332.
 
 - **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers hold in the air (A); iron cars dig in
   (`_soil`, pushes only going in); cars telescope then weld; parts break by their own blows (`WreckBreaks`: sills, king
@@ -102,9 +110,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members toward N; CI draws differently (#1094);
   a kit chair's pieces keep exceptions to freed bodies. `--only=a,b,c` takes a list; `-- --no-buildings`.
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
-  (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack. Not in the valley: goldens, tour.
-- **Pages** (#1458): a site over 900 MB on disk (~785 uploaded) fails `tools/pages_size.py`; the Web preset leaves out lab output, mlab
-  sets, unnamed scans and mobile textures (LAYOUT "CI"). Next cut if it creeps: superseded men in `assets/people`.
+  (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
+- **Pages** (#1458): over 900 MB fails `tools/pages_size.py` (LAYOUT "CI"); next cut: superseded men in `assets/people`.
 
 ## Traps
 - A collapse that changes with test order follows the physics state: run it after churns
@@ -112,14 +119,12 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
 - A red only CI shows: replay its shard's earlier files from a temporary test that runs first in its shard (#1284).
 - A test that places you by a body: measure the margin to E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked on main (5998).
-- A `-s` script can't build a structure (autoloads); probe through a test or the bridge. A `-s` tool must
-  `load()` GameQuit, not name it.
+- A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.
 - Never measure two games at once; compare alternately. `--deterministic` keeps the workers' merges off:
   crashes in threaded paths need runs without it.
 - After merging main: `godot --headless --import` before the next run (a new class_name breaks every script). A
   `.gd` copy under `build/` takes over its `class_name`: keep backups outside the project.
 - Tests at night in the valley turn the murder off (`-- --no-murder`); a drawn rifle on Main Street sets the
   gang off (use the rope range).
-- Bridge commands: LAYOUT "The dev bridge". `bridge.py start` is the old town (the gang, the store, the widow) unless
-  `--game-args=--world=valley` or a story `--mission=`; clock held (`clock on`).
-- **The Colt in first person** (#1455): `docs/briefs/fp-view.md`; the lines are in `docs/lanes/characters.md`.
+- `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
+- **The Colt in first person** (#1455): `docs/briefs/fp-view.md`; lines in `docs/lanes/characters.md`.

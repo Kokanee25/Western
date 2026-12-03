@@ -51,6 +51,11 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    a grid of where they are, so a man looks only at those within his reach; their lines batched through
    `Sight.lines` (one call a tick). Expected: senses 3.3 → ~1.0. **The player:** nothing (the same men are
    seen, by the same lines; a test holds a look's answer the same before and after).
+   **Done (#1439):** `PeopleGrid`, one batch a look (WORLD|SIGHT_GLASS); raw here, before → after: day +56
+   4.33/4.75 → 3.62/3.38, night +56 3.12 → 2.41, day +25 1.66 → 1.34 (−20-25%, not −70%). A look is one batch,
+   not a tick's: a tick's would answer a frame late. Left: ~1/3 the rays (~4 us each in the plugin, ~230 a frame;
+   a look's ~45 split across workers was slower here), ~2/3 script per man looked at (most are minded, so
+   looked at). Goes with step 5 (the senses' maths on the pool, or native).
 2. **Hitboxes moved only when they matter** (`human_body.gd` `_new_part`, the transform flush): a man's standing
    parts follow his pose in Jolt only while something may ask (a gun drawn within range, a ball or a ray on
    `BODY_PARTS` this tick, a hand or a cloth near): otherwise they're placed once he stops, or `Ballistics`
