@@ -379,3 +379,87 @@ func test_a_far_man_bleeds_at_the_right_rate() -> void:
 		check_near(float(on[i][2]), float(off[i][2]), 0.02, "man %d: the same pain" % i)
 		slowed += 1 if not on[i][0] else 0
 	check(slowed >= 3, "most were standing far off, so slowed (%d)" % slowed)
+
+
+## The player for the tier by sight (#1482): where he stands, with a camera at his eyes.
+class StandIn:
+	extends Node3D
+	var camera: Camera3D
+
+
+func _player_looking(at: Vector3, toward: Vector3) -> StandIn:
+	var p := StandIn.new()
+	p.name = "PlayerWithEyes"
+	p.add_to_group(&"player")
+	world.add_child(p)
+	p.global_position = at
+	p.camera = Camera3D.new()
+	p.add_child(p.camera)
+	p.camera.position = Vector3(0, 1.6, 0)
+	p.camera.look_at(toward + Vector3(0, 1.6, 0))
+	return p
+
+
+func _wall(at: Vector3, size: Vector3) -> void:
+	var wall := StaticBody3D.new()
+	wall.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	wall.add_child(shape)
+	wall.position = at  # (placed before it's in: the sight's copy takes it where it is)
+	world.add_child(wall)
+
+
+## The tier by sight (sixty-people step 3): a calm man near you that you can't see (through a
+## wall, behind you) ticks in the far band; one you see ticks every tick; one right by you does
+## (you'd hear him); and a noise (a shot, a shout) wakes an unseen man into a full tick the next
+## tick, not at his next far one.
+func test_an_unseen_man_ticks_far_and_a_noise_wakes_him_the_next_tick() -> void:
+	_player_looking(Vector3.ZERO, Vector3(0, 0, -10))
+	var seen := _man("Seen", Vector3(-4, 0, -12), 71)
+	var walled := _man("Walled", Vector3(4, 0, -12), 72)
+	var behind := _man("Behind", Vector3(0, 0, 12), 73)
+	var close := _man("Close", Vector3(0, 0, 3), 74)  # behind you, within earshot
+	_wall(Vector3(4, 1.5, -8), Vector3(4, 3, 0.3))  # between you and him: a building's wall
+	var walkers := {}
+	for man in [seen, walled, behind, close]:
+		walkers[man] = _walker(man)
+	var senses := Senses.new()
+	walled.add_child(senses)
+	await physics_frames(30)  # the camera placed, the lines drawn, the hold run out
+	for man in walkers:
+		walkers[man].deltas.clear()
+	await physics_frames(20)
+	check_eq(walkers[seen].deltas.size(), 20, "a near man in view: every tick")
+	check_eq(walkers[close].deltas.size(), 20, "a man 3 m behind you: every tick (you'd hear him)")
+	check_eq(walkers[walled].deltas.size(), 5, "a near man behind a wall: every 4th, the far band's")
+	check_eq(walkers[behind].deltas.size(), 5, "a near man behind you: every 4th")
+	check_near(walkers[behind].deltas[1], 4.0 / Engine.physics_ticks_per_second, 1e-5, "with four ticks' time each")
+	# Off (the bench's A/B): by distance alone, the two are near again.
+	PeopleTick.by_sight = false
+	await physics_frames(2)
+	walkers[walled].deltas.clear()
+	await physics_frames(8)
+	PeopleTick.by_sight = true
+	check_eq(walkers[walled].deltas.size(), 8, "by distance alone: every tick")
+	await physics_frames(int(ceil(0.5 * Engine.physics_ticks_per_second)) + 4)
+	# A shot by you: he hears it through the wall and ticks the very next tick, whatever tick of
+	# his four it falls on (each of the four tried).
+	for k in 4:
+		await physics_frames(1)
+		var w: Walker = walkers[walled]
+		w.deltas.clear()
+		check_eq(walled.tick_band, 0, "near by distance")
+		Events.noise.emit(Vector3(0, 1.5, 0), 200.0, &"gunshot", null)
+		await physics_frames(1)
+		check_eq(w.deltas.size(), 1, "woken by the shot: he ticked the next tick (try %d)" % k)
+		await physics_frames(4)
+	# A shout from behind the wall's far side (someone else's): the same.
+	var w2: Walker = walkers[behind]
+	await physics_frames(2)
+	w2.deltas.clear()
+	behind.wake()  # what Senses does on hearing it; the man behind you has none here
+	await physics_frames(1)
+	check_eq(w2.deltas.size(), 1, "woken: the next tick")

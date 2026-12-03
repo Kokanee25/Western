@@ -94,6 +94,9 @@ var frame_parts := false
 ## --parts-ab (#1471): after a valley scene's budget, the frame with the men's standing hitboxes parked
 ## (PartsSync) against moved with them every tick, in alternating blocks.
 var parts_ab := false
+## --sight-ab (#1482): after a valley scene's budget, the people's tick with the tier by sight on
+## (PeopleTick.by_sight) against by distance alone, in alternating blocks.
+var sight_ab := false
 
 
 func _initialize() -> void:
@@ -156,6 +159,8 @@ func _initialize() -> void:
 			phys_probe = true
 		elif a == "--parts-ab":
 			parts_ab = true
+		elif a == "--sight-ab":
+			sight_ab = true
 		elif a == "--catch-up-guard":
 			# The bridge's limit (CatchUp): it follows what a tick costs.
 			catch_up_guard = true
@@ -780,6 +785,8 @@ func _run_valley() -> void:
 			entry["phys_probe"] = await _phys_probe()
 		if parts_ab:
 			entry["parts_ab"] = await _parts_ab()
+		if sight_ab:
+			entry["sight_ab"] = await _sight_ab()
 		if ablate:
 			entry["systems"] = await _ablate(s, m)
 		report[s] = entry
@@ -1000,6 +1007,55 @@ func _parts_ab(blocks := 8) -> Dictionary:
 	out["step_parked"] = await _step_gap()
 	ps.enabled = was
 	print("   parts a/b (ms a frame here): %s" % JSON.stringify(out))
+	return out
+
+
+## The tier by sight (#1482) on against off (by distance alone): the whole frame's wall clock, the
+## people row's timers, people_body and the brains, and how many men ticked a tick and were dropped to
+## far unseen, each way, in alternating blocks of 30 frames (ms a frame here).
+func _sight_ab(blocks := 10) -> Dictionary:
+	var pt: Variant = load("res://src/people/people_tick.gd")  # (not by name: it needs the autoloads)
+	var prof: Variant = load("res://src/debug/prof.gd")
+	var fb: Variant = load("res://config/frame_budget.tres")
+	var people: Array = fb.parts[&"people"]
+	var keys := {"people": people, "people_body": [&"people_body"], "brains": [&"civilian_brain", &"outlaw_brain"],
+			"senses": [&"senses"], "sight": [&"people_sight"]}
+	var was_on: bool = prof.on
+	var was: bool = pt.by_sight
+	prof.on = true
+	var sums := {true: {}, false: {}}
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		pt.by_sight = on
+		await _frames(10)
+		var before: Dictionary = (prof._sum as Dictionary).duplicate()
+		var t := Time.get_ticks_usec()
+		await _frames(30)
+		var wall := (Time.get_ticks_usec() - t) / 30.0
+		var after: Dictionary = prof._sum
+		var acc: Dictionary = sums[on]
+		acc["frame"] = float(acc.get("frame", 0.0)) + wall
+		for k in keys:
+			var us := 0.0
+			for sys in keys[k]:
+				us += float(after.get(sys, 0)) - float(before.get(sys, 0))
+			acc[k] = float(acc.get(k, 0.0)) + us / 30.0
+		for c in ["n_people_ticked", "n_unseen"]:
+			acc[c] = float(acc.get(c, 0.0)) + (float(after.get(c, 0)) - float(before.get(c, 0))) / 1000.0 / 30.0
+	pt.by_sight = was
+	prof.on = was_on
+	var out := {}
+	for on in [true, false]:
+		var side := {}
+		for k in sums[on]:
+			side[k] = snappedf(float(sums[on][k]) / blocks / (1.0 if String(k).begins_with("n_") else 1000.0), 0.001)
+		out["by_sight" if on else "by_distance"] = side
+	var saved := {}
+	for k in out.by_distance:
+		if not String(k).begins_with("n_"):
+			saved[k] = snappedf(float(out.by_distance[k]) - float(out.by_sight.get(k, 0.0)), 0.001)
+	out["saved"] = saved
+	print("   sight a/b (ms a frame here): %s" % JSON.stringify(out))
 	return out
 
 
