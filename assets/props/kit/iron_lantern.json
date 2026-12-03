@@ -9,7 +9,7 @@
   "looks": {
     "Frame": "pbr:iron_lantern",
     "Font": "pbr:iron_lantern",
-    "Globe": "prop:chimney_glass@0.120"
+    "Chimney": "prop:chimney_glass@0.120"
   },
   "size": [
     0.16,
@@ -52,7 +52,7 @@
     "Font"
   ],
   "glass": [
-    "Globe"
+    "Chimney"
   ],
   "whole": [
     [

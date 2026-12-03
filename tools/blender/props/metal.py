@@ -257,7 +257,8 @@ FINISHES = {
     # His coffin stock: pine stained and varnished to pass for walnut (the plain coffin of an 1880s Western
     # undertaker: Habenstein and Lamers 1955; a stained softwood box, not the city's solid walnut). A warm mid
     # brown, not the near-black #1190 r1 drew: the grain shows through, worn paler on the mouldings' edges.
-    "coffin_wood": {"kind": "coat", "color": (0.30, 0.15, 0.07), "under": (0.50, 0.32, 0.17), "rust": 0.0,
+    # (#1477: at 0.30/0.15/0.07 the critic read every coffin black under the lamps: a lighter stained pine.)
+    "coffin_wood": {"kind": "coat", "color": (0.50, 0.30, 0.15), "under": (0.66, 0.48, 0.30), "rust": 0.0,
                     "rough": 0.38, "metal": 0.0, "wear": 0.45, "grain": 0.45},
     # Planed pine left bare (trestles, the rack, the bins: shop furniture): pale yellow-tan, its grain and
     # knots plain, greyed with handling (#1190 r2: dark legs read as metal; these read as wood).
@@ -271,9 +272,10 @@ FINISHES = {
     "casket_cloth": {"kind": "coat", "color": (0.055, 0.052, 0.056), "under": (0.16, 0.15, 0.15), "rust": 0.0,
                      "rough": 0.7, "metal": 0.0, "wear": 0.3, "mottle": 0.35},
     # Silver plate on britannia metal (coffin handles and plates, "silver-plated coffin trimmings" of the
-    # trade catalogues): a cool white grey, tarnished dark in the hollows.
-    "silver": {"kind": "plate", "color": (0.70, 0.70, 0.68), "under": (0.56, 0.55, 0.52), "rust": 0.0,
-               "rough": 0.26, "metal": 0.8, "wear": 0.4, "tarnish": 0.6},
+    # trade catalogues): a cool white grey, tarnished dark in the hollows. (#1477: as a 0.8 mirror it reflected the
+    # dark cellar and read black on the black cloth: brighter, a third metal, so the lamp's light shows its colour.)
+    "silver": {"kind": "plate", "color": (0.84, 0.84, 0.82), "under": (0.92, 0.92, 0.90), "rust": 0.0,
+               "rough": 0.32, "metal": 0.35, "wear": 0.4, "tarnish": 0.3},
     # The lining: white cotton sateen pleated (the "shirred" lining), a soft sheen, cream in the folds.
     "satin": {"kind": "coat", "color": (0.86, 0.85, 0.80), "under": (0.74, 0.71, 0.62), "rust": 0.0,
               "rough": 0.45, "metal": 0.0, "wear": 0.0, "mottle": 0.2},
@@ -281,15 +283,23 @@ FINISHES = {
     "crepe": {"kind": "coat", "color": (0.050, 0.047, 0.050), "under": (0.14, 0.13, 0.13), "rust": 0.0,
               "rough": 0.95, "metal": 0.0, "wear": 0.25, "mottle": 0.5, "craze": 0.4},
     # Pond ice cut in winter: blue-white and glassy, milky where it froze fast, cracked through (bright lines).
-    # (#1474's first render: at 0.64-0.84 it drew sugar-white under a lamp; a deeper blue, bright only on its edges)
-    "ice": {"kind": "coat", "color": (0.36, 0.52, 0.64), "under": (0.80, 0.88, 0.93), "rust": 0.0,
-            "rough": 0.06, "metal": 0.0, "wear": 1.0, "mottle": 0.6, "craze": 0.45},
+    # (#1474's first render: at 0.64-0.84 it drew sugar-white under a lamp; #1477: at 0.36/0.52/0.64, its cracks
+    # dark, the critic read grey stone: a clear pale blue between, its cracks and edges bright, `craze_light`.)
+    # (Its first try at 0.50/0.71/0.88 drew white boxes under the warm lamps: bluer, so it stays blue in amber light.)
+    "ice": {"kind": "coat", "color": (0.30, 0.56, 0.84), "under": (0.86, 0.95, 1.00), "rust": 0.0,
+            "rough": 0.05, "metal": 0.0, "wear": 1.0, "mottle": 0.45, "craze": 0.6, "craze_light": True},
     # The embalming table's tray: sheet zinc scrubbed pale and dull (the plain `zinc` mirrors the dark cellar and read black).
     "zinc_scrubbed": {"kind": "plate", "color": (0.62, 0.64, 0.65), "under": (0.74, 0.75, 0.75), "rust": 0.0,
                       "rough": 0.55, "metal": 0.3, "wear": 0.35, "mottle": 0.7},
     # Sawdust packing (pine and fir from the mill, gone red-brown wet with meltwater).
-    "sawdust": {"kind": "coat", "color": (0.46, 0.24, 0.12), "under": (0.60, 0.40, 0.22), "rust": 0.0,
+    "sawdust": {"kind": "coat", "color": (0.60, 0.29, 0.13), "under": (0.72, 0.46, 0.25), "rust": 0.0,
                 "rough": 0.97, "metal": 0.0, "wear": 0.6, "mottle": 0.8},
+    # Red India rubber tubing (an embalmer's pump's hoses, #1477): a dull brick red, a little sheen.
+    "rubber_red": {"kind": "coat", "color": (0.50, 0.12, 0.08), "under": (0.62, 0.22, 0.14), "rust": 0.0,
+                   "rough": 0.5, "metal": 0.0, "wear": 0.2, "mottle": 0.3},
+    # Willow wicker round a carboy (#1477): pale straw-tan, its weave the rings' geometry, darker in the gaps.
+    "wicker": {"kind": "coat", "color": (0.66, 0.52, 0.32), "under": (0.76, 0.64, 0.44), "rust": 0.0,
+               "rough": 0.85, "metal": 0.0, "wear": 0.3, "mottle": 0.4},
     # A lamp's chimney and a bottle are drawn by the game's glass, not baked: this is only their
     # place on the atlas (a dark neutral, if anything shows it).
     "glass": {"kind": "coat", "color": (0.20, 0.21, 0.20), "under": (0.20, 0.21, 0.20), "rust": 0.0,
@@ -407,7 +417,8 @@ def _node_tree(mat, look, img, mode):
             vor.inputs["Scale"].default_value = 70.0
             g.L.new(obj, vor.inputs["Vector"])
             line = g.maprange(vor.outputs["Distance"], 0.03, 0.0, 0.0, look["craze"] * 0.35)
-            base = g.mix(line, base, tuple(c * 0.55 for c in look["color"]))
+            # (ice's cracks catch the light: bright lines, `craze_light`, #1477; crazed varnish and crepe dark ones)
+            base = g.mix(line, base, look["under"] if look.get("craze_light") else tuple(c * 0.55 for c in look["color"]))
         worn = g.mix(wear, base, look["under"])
         if look.get("rust"):
             spots = g.maprange(g.noise(obj, 260.0, 5.0, 0.6), 0.62, 0.78, 0.0, look["rust"])
