@@ -489,6 +489,7 @@ def ice():
     for s, n in ((-1, "W"), (1, "E")):
         parts.append((_planks("End" + n, [0.04, H, W - 0.08], (s * (L * 0.5 - 0.02), 0.04 + H * 0.5, 0), "z", 4, seed=len(parts) + 5), "pine_raw"))
     top = 0.04 + ICE["sawdust"]
+    foot = top - N.ICE_SINK  # (#1490) the blocks' feet, 15 cm under the sawdust's level: sunk in it, not sat on it
     bx, by, bz = ICE["block"]
 
     def dust(u, v):
@@ -501,7 +502,7 @@ def ice():
             dx = max(0.0, abs(x - cx) - bx * 0.5)
             dz = max(0.0, abs(z - cz) - bz * 0.5)
             d = math.hypot(dx, dz)
-            y += 0.13 * math.exp(-d * d / 0.006)
+            y += 0.08 * math.exp(-d * d / 0.006)  # (#1490: less heap now the blocks are sunk 15 cm in a full bin)
         y += 0.008 * math.sin(x * 61 + 0.7) * math.sin(z * 53 + 2.1) + 0.006 * math.sin(x * 97 - z * 83)
         wall = min(x + L * 0.5, L * 0.5 - x, z + W * 0.5, W * 0.5 - z)
         y += 0.06 * math.exp(-wall * wall / 0.003)
@@ -512,10 +513,10 @@ def ice():
     for k, (cx, cz) in enumerate(ICE["blocks"]):
         b = box("b", [bx, by, bz], (0, 0, 0), bevel=0.02)
         # (turned as N.ICE_YAW: the kit's glass shell over each is turned the same, #1487)
-        b = moved(b, N.ICE_YAW[k], (0, 1, 0), at=(cx, top + by * 0.5, cz), name="Block%d" % k)
+        b = moved(b, N.ICE_YAW[k], (0, 1, 0), at=(cx, foot + by * 0.5, cz), name="Block%d" % k)
         parts.append((b, "ice"))
     (cx, cz), (sx, sy, sz) = ICE["chip"]
-    ch = moved(box("c", [sx, sy, sz], (0, 0, 0), bevel=0.025), N.ICE_CHIP[2], (0, 1, 0), at=(cx, top + by + sy * 0.5, cz), name="Chip")
+    ch = moved(box("c", [sx, sy, sz], (0, 0, 0), bevel=0.025), N.ICE_CHIP[2], (0, 1, 0), at=(cx, foot + by + sy * 0.5, cz), name="Chip")
     parts.append((ch, "ice"))
     metal.export_baked("ice_bin", parts, size=1024, recalc_normals=True)
 
@@ -656,7 +657,7 @@ def pump():
           (0.3, 0.22, -0.1), (0.33, 0.08, -0.06), (0.4, 0.02, -0.02)]
     tubes = merged("Tubes", [tube("t1", t1, [0.012] * len(t1), 10), tube("t2", t2, [0.012] * len(t2), 10), tube("t3", t3, [0.012] * len(t3), 10),
                              lathe("nozzle", [(0.0, 0.0), (0.008, 0.0), (0.014, 0.05), (0.0, 0.05)], 8, at=(-0.12, 0.012, 0.37))], smooth=True)
-    metal.export_baked("embalming_pump", [(barrel, "cast_iron"), (caps, "brass"), (lever, "cast_iron"), (merged("Grip", [grip]), "pine_raw"),
+    metal.export_baked("embalming_pump", [(barrel, "cast_iron"), (caps, "brass"), (lever, "cast_iron"), (merged("Grip", [grip]), "turned_wood"),
                                           (tubes, "rubber_red")], size=512, recalc_normals=True)
 
 
@@ -699,9 +700,12 @@ def rack():
     for sx in (-1, 1):
         for sz in (-1, 1):
             parts.append((box("Post%d%d" % (sx > 0, sz > 0), [0.08, 1.55, 0.08], (sx * (L * 0.5 - 0.04), 0.775, sz * (D * 0.5 - 0.04)), bevel=0.008), "pine_raw"))
-    for j, y in enumerate((0.3, 1.0)):
+    for sx in (-1, 1):  # (#1490) the middle posts under the upper tier's set-back front rail (N.coffin_rack)
+        parts.append((box("Pm%d" % (sx > 0), [0.08, N.RACK_MID_H, 0.08], (sx * (L * 0.5 - 0.04), N.RACK_MID_H * 0.5, 0.0), bevel=0.008), "pine_raw"))
+    for j, y in enumerate(N.RACK_TIERS):  # (#1490: the upper tier lowered, its front rail set back to the middle)
         for s, n in ((-1, "b"), (1, "f")):
-            parts.append((box("Rail%d%s" % (j, n), [L - 0.16, 0.08, 0.05], (0, y - 0.04, s * (D * 0.5 - 0.04)), bevel=0.006), "pine_raw"))
+            z = s * (D * 0.5 - 0.04) if (j == 0 or s > 0) else 0.0
+            parts.append((box("Rail%d%s" % (j, n), [L - 0.16, 0.08, 0.05], (0, y - 0.04, z), bevel=0.006), "pine_raw"))
         for k, x in enumerate((-0.7, 0.7)):
             parts.append((box("Bearer%d%d" % (j, k), [0.08, 0.04, D - 0.08], (x, y + 0.02, 0), bevel=0.005), "pine_raw"))
     metal.export_baked("coffin_rack", parts, size=1024, recalc_normals=True)
