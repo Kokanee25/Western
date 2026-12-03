@@ -1,0 +1,10 @@
+# The Colt after the proof's first step (#1455): the stage, the game by day and lamplight, the film.
+@godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=$OUT/stage --guns=revolver --light=both --only=idle,cocking,aimed,firing,handoff,ejecting,loading,turning
+@godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=$OUT/stage --film=$OUT/frames
+@encode $OUT/frames $OUT/colt_after.mp4 30
+@start --size=1280x720
+gun_arms out=$OUT/street_day hour=16 guns=revolver
+goto saloon_porch
+turn 180
+gun_arms out=$OUT/porch_night hour=21.5 here guns=revolver
+@stop

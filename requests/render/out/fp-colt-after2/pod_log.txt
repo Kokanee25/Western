@@ -1,0 +1,89 @@
+pod: 0s packages
+pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+64
+model name	: AMD EPYC 7502 32-Core Processor
+pod: 11s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 14s screen :42 up
+pod: 14s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
+pod: 21s the request
+> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --guns=revolver --light=both --only=idle,cocking,aimed,firing,handoff,ejecting,loading,turning  (41.9 s)
+       [3] place (res://src/audio/game_audio.gd:227)
+       [4] play (res://src/audio/game_audio.gd:208)
+       [5] gunshot (res://src/audio/game_audio.gd:48)
+       [6] _fire (res://src/weapons/revolver_viewmodel.gd:440)
+       [7] _shoot (res://experiments/viewmodel_rig/game_views.gd:234)
+       [8] _pose (res://experiments/viewmodel_rig/game_views.gd:267)
+       [9] _run (res://experiments/viewmodel_rig/game_views.gd:89)
+       [10] _frames (res://experiments/viewmodel_rig/game_views.gd:182)
+ERROR: a physics query outside the physics frame: res://src/audio/game_audio.gd:349 in slaps (game_a
+> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --film=/job/out/frames  (111.0 s)
+RESULT film 412 frames in /job/out/frames, the reload 4.4 s
+> @encode /job/out/frames /job/out/colt_after2.mp4 30  (4.1 s)
+{"encoded": "/job/out/colt_after2.mp4", "ok": true, "error": ""}
+> @start --size=1280x720  (30.1 s)
+game up (pid 1142, port 8737)
+> gun_arms out=/job/out/street_day hour=16 guns=revolver  (86.6 s)
+{"cmd": "gun_arms out=/job/out/street_day hour=16 guns=revolver", "ok": true, "out": "/job/out/street_day", "shots": ["arms_revolver_idle.png", "arms_revolver_aimed.png", "arms_revolver_cocked.png", "arms_revolver_firing.png", "arms_revolver_reloading.png"], "t": 16.92}
+> goto saloon_porch  (0.1 s)
+{"at": [10.0, 0.77, -1.5], "cmd": "goto saloon_porch", "facing": 90.0, "ok": true, "t": 17.02}
+> turn 180  (0.1 s)
+{"cmd": "turn 180", "facing": 270.0, "ok": true, "pitch": 0.7, "t": 17.1}
+> gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver  (17.7 s)
+{"cmd": "gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver", "ok": true, "out": "/job/out/porch_night", "shots": ["arms_revolver_idle.png", "arms_revolver_aimed.png", "arms_revolver_cocked.png", "arms_revolver_firing.png", "arms_revolver_reloading.png"], "t": 34.83}
+> @stop  (2.1 s)
+{"cmd": "quit", "ok": true, "t": 34.93}
+pod: 315s done (0)

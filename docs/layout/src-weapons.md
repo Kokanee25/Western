@@ -49,7 +49,10 @@
   drops the world's puff, #1031). The steel in hand (#1031): the held albedo and ORM (`held_grade.py`,
   `--orm`), `GunParts.HELD_METALLIC`, and `WeaponViewmodel`'s glint (a small light by the eye on the held
   layer, its specular high). Aimed, each gun turns about its front sight (`colt.aim_turn`, `win73.aim_turn`);
-  the Colt's reload has a left hand (`RevolverViewmodel.left_hand`, a round at the gate, `colt.l_load*`).
+  the Colt's reload (#1455, brief `docs/briefs/fp-view.md`) hands the gun to the left hand
+  (`left_hand`, the right's grip mirrored; `colt.l_thumb`, `colt.l_thumb_turn`) while the right
+  (`HandModel.set_loading`) works the gate: to the ejector rod's head (`ROD_HEAD`) for each empty, each
+  round carried in by its pinch (`colt.r_load*`, `_pinch`); `tests/test_gun_reload_hands.gd`.
   The Colt's hip pose (`colt.hip`, turned to show its side), aimed cant (`colt.aim_cant`) and the
   rifle's (`win73.hip`, `win73.aim_cant`) are holds too.
   `GunKick` is the kick: a damped spring shoved by each shot (it rises over `kick_rise`, comes back,
