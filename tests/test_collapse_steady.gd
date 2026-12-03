@@ -30,7 +30,8 @@ func _churn(n: int) -> void:
 
 
 ## The sawn girder under a dancing crowd (test_building_railroad_saloon.gd's), and what came down:
-## the middle bay's joists and boards counted, every other member that broke by name.
+## the middle bay's joists and boards counted, every other member that broke by name. (Rubble
+## striking a standing member breaks nothing here: what lands where isn't the analysis.)
 func _saw() -> Dictionary:
 	Lab.spec_path = SPEC
 	var lab: Node3D = Lab.new()
@@ -39,6 +40,12 @@ func _saw() -> Dictionary:
 	await physics_frames(3)
 	var b = lab.building
 	var sid := String(b.structure_id) + "/"
+	# What the analysis brings down, not where its rubble lands: a joist falling on the stair's
+	# rail broke it after one churn (in CI's order after test_card_play, 2026-12-03) and grazed it
+	# after the others. Where a falling piece lands is the solver's to spread; struck members are
+	# left standing here (on a copy of the tuning: the building's own is shared).
+	b.tuning = b.tuning.duplicate()
+	b.tuning.impact_toughness = INF
 	for m: StructureMember in b.get_members():
 		if m.kind == &"floor_board" and String(m.member_id).contains("/floor/dance"):
 			m.extra_load += 3352.0 * m.size.x * m.size.z
