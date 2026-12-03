@@ -1,2 +1,1 @@
-# #1477 U3 round for the blind critic: the critic's five faults after the bake (the embalming corner, the ice, the cooler, the coffins, the lantern).
-@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=parlour,showroom_coffins,lid,coffins,rack,embalming,embalming_shelves,ice,ice_bin
+
