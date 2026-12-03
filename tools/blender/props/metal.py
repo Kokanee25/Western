@@ -285,8 +285,9 @@ FINISHES = {
     # Pond ice cut in winter: blue-white and glassy, milky where it froze fast, cracked through (bright lines).
     # (#1474's first render: at 0.64-0.84 it drew sugar-white under a lamp; #1477: at 0.36/0.52/0.64, its cracks
     # dark, the critic read grey stone: a clear pale blue between, its cracks and edges bright, `craze_light`.)
-    "ice": {"kind": "coat", "color": (0.50, 0.71, 0.88), "under": (0.90, 0.96, 1.00), "rust": 0.0,
-            "rough": 0.05, "metal": 0.0, "wear": 1.0, "mottle": 0.3, "craze": 0.6, "craze_light": True},
+    # (Its first try at 0.50/0.71/0.88 drew white boxes under the warm lamps: bluer, so it stays blue in amber light.)
+    "ice": {"kind": "coat", "color": (0.30, 0.56, 0.84), "under": (0.86, 0.95, 1.00), "rust": 0.0,
+            "rough": 0.05, "metal": 0.0, "wear": 1.0, "mottle": 0.45, "craze": 0.6, "craze_light": True},
     # The embalming table's tray: sheet zinc scrubbed pale and dull (the plain `zinc` mirrors the dark cellar and read black).
     "zinc_scrubbed": {"kind": "plate", "color": (0.62, 0.64, 0.65), "under": (0.74, 0.75, 0.75), "rust": 0.0,
                       "rough": 0.55, "metal": 0.3, "wear": 0.35, "mottle": 0.7},

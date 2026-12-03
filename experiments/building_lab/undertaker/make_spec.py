@@ -342,7 +342,7 @@ U1 = [
     {"id": "pump", "kit": "embalming_pump", "at": [8.6, CY, 11.95], "facing": 0, "use": "the hand pump, its tubes and jars on a stand"},
     {"id": "carboy_1", "kit": "carboy", "at": [9.0, CY, 12.5], "facing": 0, "use": "a carboy of fluid"},  # #1477: by the pump, in the lamp's reach (they were in the dark corner)
     {"id": "carboy_2", "kit": "carboy", "at": [9.0, CY, 12.98], "facing": 0},
-    {"id": "fluids", "kit": "fluids_shelf", "at": [8.6, CY, 11.32], "facing": 0, "use": "the embalmer's shelf: jars and bottles of fluids"},
+    {"id": "fluids", "kit": "fluids_shelf", "at": [9.1, CY, 13.75], "facing": 270, "use": "the embalmer's shelf: jars and bottles of fluids"},  # #1477: on the west wall facing the table (on the cross wall, beside the lamp, the room saw only its end)
     {"id": "shrouds", "kit": "shroud_shelf", "at": [6.3, CY, 14.55], "facing": 180, "use": "shrouds folded on a shelf"},
     {"id": "cooling_board", "kit": "sheeted_board", "at": [4.6, CY, 14.35], "facing": 0, "use": "the cooling board on its legs against the back wall, a body under a sheet"},
     # The cellar, ice room: the bin of blocks in sawdust and the corpse cooler.

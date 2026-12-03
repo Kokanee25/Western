@@ -2193,11 +2193,11 @@
 					"id": "fluids",
 					"kit": "fluids_shelf",
 					"at": [
-						8.6,
+						9.1,
 						-2.67,
-						11.32
+						13.75
 					],
-					"facing": 0,
+					"facing": 270,
 					"use": "the embalmer's shelf: jars and bottles of fluids"
 				},
 				{
