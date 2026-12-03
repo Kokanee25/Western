@@ -54,7 +54,7 @@ const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35,
 ## The bar (#1292, BarService): a round Harlan stood the house, Harlan drunk, the deputy drinking on duty; a
 ## record of its own like the table's (`rough` true, never merged with shots, told after `ROUGH_TELL_S`),
 ## `bar` the verb. Held by the men the bar names and those who saw it.
-const BAR_NEWS := [&"round", &"drunk", &"deputy", &"jibe", &"stood_sarge", &"jailed_sarge"]
+const BAR_NEWS := [&"round", &"drunk", &"deputy", &"jibe", &"stood_sarge", &"jailed_sarge", &"jailed_drunk"]
 ## The card table (#1279, CardGame.you_did by ValleyFolk): what's news of it, a record of its own like a
 ## shove's (`rough` true, so never merged with shots, and not told till `ROUGH_TELL_S` after), `cards` the
 ## verb: a pot Harlan took, his bluff shown up (small, `cards`), a cheat he called true or false (`cheat`:
@@ -204,13 +204,14 @@ func table(verb: StringName, info: Dictionary, at: Vector3) -> void:
 
 
 ## The bar's news (#1292): `men` hold it, and every man who sees Harlan within `ROUGH_SEEN_M`.
-func bar(verb: StringName, men: Array, at: Vector3) -> void:
+func bar(verb: StringName, men: Array, at: Vector3, whom := &"") -> void:
 	if not verb in BAR_NEWS:
 		return
 	var r := _new_record(&"rough", at)
 	r["rough"] = true
 	r["bar"] = verb
 	r.who = HARLAN
+	r.whom = whom  # (the drunk tank's man, #1433; else none)
 	var harlan: Node3D = null
 	if folk != null and folk.is_inside_tree():
 		harlan = folk.get_tree().get_first_node_in_group(&"player") as Node3D
@@ -224,6 +225,7 @@ func bar(verb: StringName, men: Array, at: Vector3) -> void:
 		v["rough"] = true
 		v["bar"] = verb
 		v.who = HARLAN
+		v.whom = whom
 		if v.where == "":
 			v.where = _place(at)
 
@@ -1005,6 +1007,8 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 					return "%s stood Sarge a drink, %s." % [_doer(v, to), at]
 				&"jailed_sarge":
 					return "%s walked Sarge to the jail to sleep it off, %s." % [_doer(v, to), at]
+				&"jailed_drunk":
+					return "%s walked %s to the jail to sleep it off, %s." % [_doer(v, to), _whom(v), at]
 			return "%s took a drink on duty, %s." % [_doer(v, to), at]
 		&"night":
 			var doer := _doer(v, to)

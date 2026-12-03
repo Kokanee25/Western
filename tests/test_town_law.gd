@@ -247,3 +247,123 @@ func test_a_scene_s_man_isn_t_jailed() -> void:
 	t.folk.news.story_men.append(men[0])
 	check(t.folk.law.jailed(t._token(men[0]), t.harlan) == "", "an act's man is the scene's (No Justice's own jail)")
 	check(t.folk.law.kept.is_empty(), "nothing kept")
+
+
+# --- The drunk tank (merge 3) ---------------------------------------------------------------------------
+
+## The lab's town at `h` on day 2, Harlan in the saloon. A drunk townsman there (TownLaw.drunk), or null.
+func _saloon_drunk(h: float) -> HumanBody:
+	t = Run.make(7, self)
+	t.set_clock(2, h)
+	t.place_all()
+	if t.areas.has("hall:saloon"):
+		t.you = (t.areas["hall:saloon"] as Dictionary).duplicate()
+		t.harlan.position = t.you.pos
+	for id: StringName in t.in_area("hall:saloon", false):
+		if t.folk.law.drunk(t._token(id)):
+			return t._token(id)
+	return null
+
+
+func _bar_record(verb: StringName) -> Dictionary:
+	for i in range(t.folk.news.records.size() - 1, -1, -1):
+		var r: Dictionary = t.folk.news.records[i]
+		if r.get("bar", &"") == verb:
+			return r
+	return {}
+
+
+func test_a_drunk_is_walked_in_and_sleeps_it_off() -> void:
+	var man := _saloon_drunk(21.5)
+	check(man != null, "a man drunk in the saloon at half nine (his drink hours)")
+	if man == null:
+		return
+	var whom := man.person_id
+	check(not t.folk.law.drunk(t._token(TownDrunk.ID)), "Sarge is TownDrunk's, not the tank's")
+	var men: Array[StringName] = t.in_area("hall:saloon", false)
+	men.erase(whom)
+	var before: Dictionary = t.folk.regard.opinions(men[0]) if not men.is_empty() else {}
+	var his := float(t.folk.regard.opinions(whom).liking)
+	var heard := (t.folk.heard as Array).size()
+	var key: String = t.folk.law.tank(man, t.harlan)
+	check(key == String(whom), "on the jail's book (%s)" % key)
+	var e: Dictionary = t.folk.law.kept.get(key, {})
+	check(e.get("why") == "drunk", "kept as a drunk: %s" % e)
+	var day_start := floorf(t.folk._abs_hours() / 24.0) * 24.0
+	check(is_equal_approx(float(e.get("until", -1.0)), day_start + 24.0 + 9.0), "till nine the next morning (%s)" % e.get("until"))
+	check(t.folk.state.get(whom) == &"out" and t.folk.book.rows.get(whom, {}).get("in") == &"jail", "out of the world, in the jail")
+	var r := _bar_record(&"jailed_drunk")
+	check(not r.is_empty() and r.whom == whom and r.who == TownNews.HARLAN, "the news: Harlan walked %s to the jail" % whom)
+	if not r.is_empty() and not men.is_empty():
+		var said: String = t.folk.news.line_of(men[0], int(r.id))
+		check(said != "" and not "  " in said and not "{" in said, "a man in the room tells it: %s" % said)
+	if not before.is_empty():
+		check(float(t.folk.regard.opinions(men[0]).respect) > float(before.respect), "respected a little for it")
+	check(float(t.folk.regard.opinions(whom).liking) < his, "he likes Harlan less")
+	var lines: Array = (t.folk.heard as Array).slice(heard)
+	check(lines.any(func(x: Array) -> bool: return String(x[1]).begins_with("tank.jail")), "his own word (%s)" % [lines])
+	check(lines.any(func(x: Array) -> bool: return String(x[1]).begins_with("react.jailed_drunk")), "a hearer's (%s)" % [lines])
+	# Sober at nine: back to his day.
+	t.set_clock(3, 8.5)
+	t.place_all()
+	check(t.folk.law.kept.has(key), "still sleeping at half eight")
+	t.set_clock(3, 9.25)
+	t.place_all()
+	check(not t.folk.law.kept.has(key), "slept it off by a quarter past nine")
+	check(String(t.loc[whom].area) != "in:jail", "and out of the jail (%s)" % t.loc[whom].area)
+
+
+func test_a_drunk_let_go_early_and_who_is_drunk() -> void:
+	var man := _saloon_drunk(21.5)
+	if man == null:
+		check(false, "a man drunk in the saloon")
+		return
+	var key: String = t.folk.law.tank(man, t.harlan)
+	check(t.folk.law.let_go(key, t.harlan), "let go before his hour")
+	check(t.folk.law.kept.is_empty() and not t.folk.kept_out.has(man.person_id), "off the book, his day his own")
+	# Who's past the line: not a man at his breakfast; the meta says so either way.
+	t.set_clock(3, 7.0)
+	t.place_all()
+	var any_drunk := false
+	for id: StringName in t.day_folk:
+		any_drunk = any_drunk or t.folk.law.drunk(t._token(id))
+	check(not any_drunk, "nobody drunk at seven in the morning")
+	var tok: HumanBody = t._token(t.day_folk[0])
+	tok.set_meta(&"drunk", true)
+	check(t.folk.law.drunk(tok), "the meta makes a man drunk")
+	tok.set_meta(&"drunk", false)
+	check(not t.folk.law.drunk(tok), "and sober")
+	# Saved and back, with its hour.
+	var k2: String = t.folk.law.tank(man, t.harlan)
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(t.folk.law.to_dict()))
+	t.folk.law.from_dict(saved)
+	check(t.folk.law.kept.has(k2) and t.folk.law.kept[k2].has("until"), "the sober hour comes back from a save")
+
+
+func test_sarge_s_answers_don_t_run_dry() -> void:
+	t = Run.make(7, self)
+	t.set_clock(2, 15.0)
+	t.place_all()
+	var d: TownDrunk = t.folk.drunk
+	var m := d.man()
+	if m == null:
+		check(false, "Sarge in the world at three")
+		return
+	t.harlan.position = m.global_position + Vector3(2.0, 0.0, 0.0)
+	var hear: Array = d._hearers(m, null)
+	# (Harlan as the player: the lab's tokens stand in for him.)
+	var news_before: int = t.folk.news.records.size()
+	var moved := 0
+	for i in 6:
+		var a: Dictionary = {}
+		for h: HumanBody in hear:
+			a[h.person_id] = t.folk.regard.opinions(h.person_id)
+		d.answer(&"nod", t.harlan)
+		for h: HumanBody in hear:
+			if float(t.folk.regard.opinions(h.person_id).respect) > float(a[h.person_id].respect):
+				moved += 1
+				break
+	if not hear.is_empty():
+		check(moved == 6, "every nod is kept by the street, the line or not (%d of 6)" % moved)
+		var news_n: int = t.folk.news.records.size() - news_before
+		check(news_n == 1, "the day's first carried in the news, once (%d)" % news_n)

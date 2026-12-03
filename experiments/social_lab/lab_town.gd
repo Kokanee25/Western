@@ -309,6 +309,8 @@ func in_area(area: String, with_you := true) -> Array[StringName]:
 
 ## Everyone to his block (the game's block_now, legs by the game's _leg_step), the book kept.
 func place_all() -> void:
+	if folk.law != null:
+		folk.law.sober_step()  # the drunk tank's men out at their sober hour (TownLaw.step's, #1433)
 	for id: StringName in day_folk:
 		if dead.has(id) or folk.gone_for_good.has(id):
 			loc[id] = {"area": "gone", "do": "dead", "indoors": true, "away": true, "pos": Vector3(0, -500, 0)}

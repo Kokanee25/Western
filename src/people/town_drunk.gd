@@ -26,6 +26,8 @@ extends RefCounted
 ##   day (TownNews.bar `jibe`: "Sarge had a go at the deputy again").
 
 const ID := &"town_drunk"
+## The regard deed each of Harlan's answers leaves with those who hear it (#1429: kept with no line left).
+const ANSWER_DEEDS := {&"nod": "took_it", &"shake": "shook_off", &"drink": "stood_sarge", &"let_go": "let_go_sarge"}
 
 var folk: ValleyFolk
 var d: Dictionary = {}
@@ -43,6 +45,8 @@ var _lead_t := 0.0
 ## Out of the world in the jail till this many hours (the folk's _abs_hours), -1 not.
 var jailed_until := -1.0
 var _news_day := -1
+## An answer's kind -> the town day its news went out (the day's first carried).
+var _answer_news := {}
 var _ran_t := -INF
 var _near_shot_t := -INF
 ## What he said and why: [on, line id, text, folk seconds].
@@ -293,29 +297,37 @@ func _say(m: HumanBody, l: Array, on: String) -> void:
 
 
 ## Harlan answered him (`kind`: nod, shake, shove, drink, lead, let_go, jail): his line for it, and the
-## street's.
-func answer(kind: StringName) -> bool:
+## street's. `by` Harlan (else the player in the tree: the lab's town passes its own).
+func answer(kind: StringName, by: Player = null) -> bool:
 	var m := man()
-	var p := _player()
+	var p := by if by != null else _player()
 	if m == null or folk == null or folk.barks == null:
 		return false
+	# The street keeps an answer whether he's a word left for it or not (#1429): regard, and the day's first
+	# of each in the news.
+	if kind == &"drink":
+		did(&"stood")
+	var deed := String(ANSWER_DEEDS.get(kind, ""))
+	if deed != "" and folk.regard != null and p != null:
+		folk.regard.saw_harlan(deed, m.global_position, p, m, _hearers(m, p))
+	if deed != "" and folk.news != null and int(_answer_news.get(kind, -1)) != folk.town_day():
+		_answer_news[kind] = folk.town_day()
+		var news := &"stood_sarge" if kind == &"drink" else &"jibe"
+		if news == &"stood_sarge" or _news_day != folk.town_day():
+			_news_day = folk.town_day()
+			folk.news.bar(news, _hearers(m, p) + [m], m.global_position)
+	last_jibe_s = -INF  # answered: the window's shut
 	var b := brain()
 	if b != null and not b.may_speak():
 		return false
 	var c := ctx(p)
 	var l: Array = []
 	if kind == &"drink":
-		did(&"stood")
 		l = folk.barks.pick("jibe.drink", c, folk.town_day(), folk._ran)
 		if l.is_empty():
 			l = folk.barks.pick("jibe.drink.again", c, folk.town_day(), folk._ran)
-		if folk.regard != null and p != null:
-			folk.regard.saw_harlan("stood_sarge", m.global_position, p, m, _hearers(m, p))
 	else:
 		l = folk.barks.pick("jibe." + String(kind), c, folk.town_day(), folk._ran)
-		if folk.regard != null and p != null and kind == &"nod":
-			folk.regard.saw_harlan("took_it", m.global_position, p, m, _hearers(m, p))
-	last_jibe_s = -INF  # answered: the window's shut
 	if l.is_empty():
 		return false
 	_say(m, l, "jibe." + String(kind))
@@ -326,15 +338,7 @@ func answer(kind: StringName) -> bool:
 
 ## The townsfolk within `hear_m` of him who can hear it (calm, conscious, not him).
 func _hearers(m: HumanBody, _p: Player) -> Array:
-	var out: Array = []
-	for pid: StringName in folk.people:
-		var h: HumanBody = folk.people[pid]
-		if pid == ID or h == null or not is_instance_valid(h) or not h.physiology.is_conscious():
-			continue
-		if folk.state.get(pid) != &"in" or h.global_position.distance_to(m.global_position) > _n("hear_m", 12.0):
-			continue
-		out.append(h)
-	return out
+	return folk.law.hearers(m.global_position, [ID], _n("hear_m", 12.0))
 
 
 ## The street heard a jibe: one man answers it by his band, those who heard keep it (regard), and the
@@ -377,8 +381,7 @@ func _on_shouted(speaker: Node, _kind: StringName) -> void:
 		return
 	if not StoryState.has_fact("nolaw.deputy") or (p.drink != null and p.drink.gun_out()):
 		return
-	var to := m.global_position + Vector3.UP * 1.3 - p.camera.global_position
-	if to.length() > _n("lead_m", 4.0) or rad_to_deg((-p.camera.global_basis.z).angle_to(to)) > 25.0:
+	if not TownLaw.faced(p, m, _n("lead_m", 4.0)):
 		return
 	led = true
 	_lead_t = 0.0
@@ -404,41 +407,27 @@ func _lead_step(m: HumanBody, p: Player, delta: float) -> void:
 	if _lead_t > 0.0:
 		return
 	_lead_t = 0.5
-	var b := brain()
-	if b == null:
-		return
-	var back := (m.global_position - p.global_position)
-	back.y = 0.0
-	if back.length() < 0.01:
-		back = -p.global_basis.z
-	# A pace behind you on your way; the last of it, the door itself.
-	var to := p.global_position + back.normalized() * 1.2 if p.global_position.distance_to(door) > 3.0 else door
-	b.go_to(to, door + Vector3.UP * 1.5)
+	TownLaw.walk_behind(brain(), m, p, door)  # a pace behind you on your way; the last of it, the door
 
 
-func _let_go() -> void:
+func _let_go(by: Player = null) -> void:
 	led = false
 	folk.state[ID] = &"in"
 	folk._due[ID] = true  # back to his day, walking
-	answer(&"let_go")
+	answer(&"let_go", by)
 
 
 func _in_jail(m: HumanBody, p: Player) -> void:
 	led = false
-	answer(&"jail")
+	answer(&"jail", p)
 	did(&"jailed_him")
 	if folk.regard != null:
 		folk.regard.saw_harlan("jailed_sarge", m.global_position, p, m, _hearers(m, p))
 	if folk.news != null:
 		folk.news.bar(&"jailed_sarge", _hearers(m, p) + [m], m.global_position)
-	# In at the jail's door to sleep it off till morning (`jail_until_h` the next day's hour).
-	var until_h := _n("jail_until_h", 9.0)
-	var now := folk._abs_hours()
-	var day_start := floorf(now / 24.0) * 24.0
-	jailed_until = day_start + until_h + (24.0 if fmod(now, 24.0) >= until_h - 3.0 else 0.0)
-	folk.state[ID] = &"in"
-	folk._going_to[ID] = [&"jail", &"sleep"]
-	folk._gone(ID)
+	# In at the jail's door to sleep it off till morning (`jail_until_h` the next day's hour; TownLaw's drunk tank).
+	jailed_until = folk.law.sober_until(_n("jail_until_h", 9.0))
+	folk.law.sleep_off(ID)
 
 
 ## Hand him the glass in your hand (PlayerDrink, E with a glass by him): true if he took it.

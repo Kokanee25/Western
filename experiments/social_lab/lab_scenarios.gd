@@ -40,7 +40,7 @@ const VERBS := {
 	"ignored_crime": {"via": "missing", "why": "no crime the town expects the deputy to answer, nothing reads his not acting"},
 	"look_away": {"via": "missing", "why": "no 'look the other way' verb"},
 	"detain": {"via": "missing", "why": "no detain short of the arrest of a man who's given up"},
-	"drunk_tank": {"via": "missing", "why": "no drunk tank: only Sarge walked to the jail door to sleep it off"},
+	"drunk_tank": {"via": "law", "verb": "jailed_drunk", "where": "hall:saloon"},
 	"take_to_jail": {"via": "law", "verb": "jailed", "target": true},
 	"let_go": {"via": "law", "verb": "let_go", "where": "lot:jail"},
 }
@@ -356,15 +356,15 @@ func verb(t: RefCounted, v: String) -> void:
 					rec.no_target = int(rec.no_target) + 1
 					return
 				d.led = true
-				d.answer(&"lead")
+				d.answer(&"lead", t.harlan)
 				d._in_jail(t._token(TownDrunk.ID), t.harlan)
 				t._token(TownDrunk.ID)
 			elif vb == "let_go":
 				d.led = true
-				d.answer(&"lead")
-				d._let_go()
+				d.answer(&"lead", t.harlan)
+				d._let_go(t.harlan)
 			else:
-				d.answer(StringName(vb))
+				d.answer(StringName(vb), t.harlan)
 			_drain(t, said_before)
 		"arrest":
 			Events.person_arrested.emit(t._token(whom), t.harlan)
@@ -373,6 +373,17 @@ func verb(t: RefCounted, v: String) -> void:
 			# (a townsman's before a shooter's: one dial a verb, `let_go_man`), else none to let go.
 			if String(spec.verb) == "jailed":
 				t.folk.law.jailed(t._token(whom), t.harlan)
+			elif String(spec.verb) == "jailed_drunk":
+				# The drunk tank (#1433 merge 3): a man past the line here walked in at the jail's door.
+				var drunk: HumanBody = null
+				for id: StringName in men:
+					if t.folk.law.drunk(t._token(id)):
+						drunk = t._token(id)
+						break
+				if drunk == null:
+					rec.no_target = int(rec.no_target) + 1
+					return
+				t.folk.law.tank(drunk, t.harlan)
 			else:
 				var keys: Array = t.folk.law.kept.keys()
 				if keys.is_empty():
