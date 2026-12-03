@@ -185,3 +185,22 @@ table's own talk too ("I'll knock."): the answers are quoted.
 What it found: G at a fight with a drunk by (the rancher, an hour into his drinking) led the drunk off and left the fight
 to run out as looked away; TownLaw's G now takes a crime near you first (`_crime_near`). The jail and the drunk tank in
 the town (put in, sleeping it off) are the social lab's and `test_town_law.gd`'s.
+
+## Step 7, your own cheat at cards (#1483): `results/after_cheat/`
+
+(Step 6 is the manners list, PR #1484.) Sat at the south chair; `ans_cheat` makes the next deal yours with the cheat
+key held, so your last card comes off the bottom. `cheat` runs the dials as data has them (each man sees it or doesn't
+by his own eyes, `last_cheat.chances`); `cheat_seen` makes it sure for whoever has your hands in view (`notice` high,
+nothing hidden; a man whose Senses don't see you still has no chance). The old `cheat` (G calling a cheat on Earl,
+Step 2) is now `call_cheat`. "Mentioned later" for `cheat` matched Earl's own deal line and Cody's No Law line, not
+the cheat: nobody holds it.
+
+| verb | chances (the table and the room) | saw it | answered at once (the words) | regard moved | mentioned later |
+|---|---|---|---|---|---|
+| cheat | earl 0.20, drifter 0.16, fiddler 0.03 (across the room), pianist 0 (doesn't see you) | 0 | the hand plays on ("Bet.", "Ain't my night.") | 0 | no (nobody holds it) |
+| cheat_seen | earl, drifter, fiddler 1.0; pianist 0 | 3 | the drifter (temper 0.85, rung `called`; the pot under `gun.pot`, so no gun): "Cheat! He dealt himself one off the bottom!", Earl backs him; the pot back, the hand stopped | 6 (the three, and the table and room on the shout) | yes: the drifter, "I don't sit with a man who deals off the bottom." (refused); the liveryman told on, "The new man got caught dealing off the bottom, right here."; "Don't play cards with the new man." |
+
+Step 2's table had nothing silent left (every verb answered at once; raise, call and fold are small, not news, by
+design), so no new words there. The ladder's other rungs (a word, the hand thrown in, the pot back, a hothead's hand on
+his gun) are `tests/test_card_you_cheat.gd`'s; the social lab's `cheated_at_cards` (20 seeds x 1000 days,
+`experiments/social_lab/results/2026-12-03-cheat/`): 47 seen, 47 answered; the rest seen by nobody or with nobody sat.

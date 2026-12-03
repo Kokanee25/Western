@@ -46,6 +46,9 @@ const WEIGHTS := {
 	&"kick_down": [INF, INF, 0.4],
 	# "You! Step out into the street!"
 	&"call_out": [0.35, 0.1, 0.0],
+	# Caught cheating him at cards (#1483, CardGame): not petty (no temper scaling), its own deed; a
+	# hand on his gun over it puts him at WARNING at once, his temper and the stakes have done the rest.
+	&"cheated": [0.65, 0.3, 0.05],
 }
 ## Deeds that stop counting for much once he's backed down to that man (he's letting it go).
 const COWED_BY := [&"aim_at", &"draw", &"shout", &"crowd", &"stare"]

@@ -256,3 +256,127 @@ func test_a_fuse_is_heard_only_close_and_on_its_side_of_the_wall() -> void:
 		check_eq(not hissed.is_empty(), c[2], "%s: %s" % [c[3], "heard" if not hissed.is_empty() else "not heard"])
 		s.queue_free()
 		await physics_frames(2)
+
+
+func _man_at(at: Vector3) -> HumanBody:
+	var h := HumanBody.new()
+	h.has_gun = false
+	world.add_child(h)
+	h.global_position = at
+	return h
+
+
+## The shared look (#1439): the men looked at come from this frame's list and grid, and every line
+## of a look is asked in one batch, yet each man's answer is the one he'd get looked at alone, along
+## the same line (`_visibility`, one line at a time as before): in the open, off to the side,
+## behind a wall, through a pane, behind his back and out of his reach.
+func test_a_shared_look_gives_the_same_answers() -> void:
+	man.tick_calm = false
+	var front := _man_at(Vector3(3, 0, 5))
+	var walled := _man_at(Vector3(-4, 0, 2))
+	_box(Vector3(-2, 1.5, -4), Vector3(1.5, 3, 0.2))
+	var glazed := _man_at(Vector3(5, 0, 4))
+	var pane := StructureMember.new()
+	pane.kind = &"glass"
+	pane.collision_layer = Layers.WORLD
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(1.6, 3, 0.006)
+	cs.shape = bs
+	pane.add_child(cs)
+	pane.position = Vector3(2.5, 1.5, -3)
+	world.add_child(pane)
+	var behind := _man_at(Vector3(0, 0, -20))
+	var side := _man_at(Vector3(8, 0, -8))
+	var far := _man_at(Vector3(0, 0, 70))
+	await physics_frames(3)
+	senses.known.clear()
+	senses._minded.clear()
+	senses.keep_looks = true
+	man.tick_calm = false  # (PeopleTick sets it each tick: every man looked at, not each in his turn)
+	senses._look(Senses.TICK)
+	var from := senses.eye()
+	var fwd := senses.facing()
+	var space := World.space(man)
+	var names := {player: "you", front: "front", walled: "walled", glazed: "glazed", behind: "behind",
+			side: "side", far: "far"}
+	for who: Node3D in names:
+		var ref := senses._visibility(who, from, fwd, senses.range_to(who), space)
+		var got: Array = senses.last_looks.get(who.get_instance_id(), [0.0, -1])
+		check(is_equal_approx(float(got[0]), ref), "%s: as plainly as alone (%.4f, alone %.4f)" % [names[who], got[0], ref])
+		check_eq(int(got[1]), senses._vis_pick, "%s: by the same line" % names[who])
+	var plain: Array = senses.last_looks[player.get_instance_id()]
+	check(float(plain[0]) > 0.0 and float(senses.last_looks[front.get_instance_id()][0]) > 0.0, "you and the man in front are in view")
+	check(float(senses.last_looks[side.get_instance_id()][0]) > 0.0, "the man off to his side is, dimly")
+	check(float(senses.last_looks[glazed.get_instance_id()][0]) > 0.0, "the man behind the pane is")
+	check_eq(float(senses.last_looks[walled.get_instance_id()][0]), 0.0, "the man behind the wall isn't")
+	check(not senses.known.has(behind), "nor the man behind his back (out of view and mind: left alone)")
+	check(not senses.known.has(far), "a man 80 m off, out of his reach, isn't looked at at all")
+
+
+## A man he has in mind keeps fading when he's out of reach (the grid leaves him out, the look
+## doesn't), and a man out of reach and mind is taken in where he is once he's near again.
+func test_a_man_out_of_reach_still_fades() -> void:
+	man.tick_calm = false
+	var other := _man_at(Vector3(0, 0, 80))
+	await physics_frames(3)
+	senses.known.clear()
+	senses._minded.clear()
+	var k := senses._entry(other)
+	k.awareness = 0.5
+	senses._minded[other.get_instance_id()] = other
+	man.tick_calm = false
+	senses._look(1.0)
+	check(is_equal_approx(float(k.awareness), 0.45), "his awareness fades out of reach (%.3f)" % k.awareness)
+	other.global_position = Vector3(0, 0, 0)
+	player.global_position = Vector3(3, 0, -3)
+	await physics_frames(2)
+	man.tick_calm = false
+	senses._look(1.0)
+	check(float(k.awareness) > 0.45, "near again, in plain view, it builds (%.3f)" % k.awareness)
+
+
+## The grid: everyone within the reach asked (and its slack), in the list's order, nobody beyond.
+func test_the_grid_finds_those_within_reach() -> void:
+	var men: Array[HumanBody] = []
+	for i in 12:
+		men.append(_man_at(Vector3(float(i) * 9.0 - 40.0, 0, float(i % 3) * 20.0 - 20.0)))
+	await physics_frames(2)
+	PeopleGrid.invalidate()
+	var at := Vector3(5, 1.6, 3)
+	var got := PeopleGrid.near(get_tree(), at, 25.0)
+	var want := PackedInt32Array()
+	for i in PeopleGrid.people.size():
+		var p := PeopleGrid.people[i].global_position
+		if Vector2(p.x - at.x, p.z - at.z).length() <= 25.0 + PeopleGrid.SLACK:
+			want.append(i)
+	check_eq(got, want, "the grid finds who's within 25 m, in order")
+	check(want.size() > 2 and want.size() < PeopleGrid.people.size(), "(some in reach, some not: %d of %d)" % [want.size(), PeopleGrid.people.size()])
+
+
+## Calm looks (#881), shared: a calm man takes in another calm man every other look (each pair on
+## its own turn), and when he does, the time since the last (what he sees builds as fast).
+func test_calm_men_look_at_each_other_in_turn() -> void:
+	var other := _man_at(Vector3(0, 0, 0))
+	player.global_position = Vector3(30, 0, -30)  # (out of the way)
+	await physics_frames(3)
+	senses.known.clear()
+	senses._minded.clear()
+	senses.keep_looks = true
+	var took: Array[bool] = []
+	for n in 4:
+		man.tick_calm = true
+		other.tick_calm = true
+		senses._look(0.1)
+		took.append(senses.last_looks.has(other.get_instance_id()))
+	check_eq(took.count(true), 2, "taken in on two looks of four (%s)" % [took])
+	check(took[0] != took[1] and took[1] != took[2], "every other look")
+	var calm_aware := senses.aware_of(other)
+	senses.known.clear()
+	senses._minded.clear()
+	for n in 4:
+		man.tick_calm = false
+		senses._look(0.1)
+	var awake_aware := senses.aware_of(other)
+	check(calm_aware > 0.0 and calm_aware >= awake_aware * 0.7,
+			"what he sees builds near as fast (calm %.3f, not %.3f)" % [calm_aware, awake_aware])

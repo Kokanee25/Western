@@ -35,6 +35,29 @@
     "_doc": "Earl deals himself from the bottom now and then (No Law: the card player Cody believes has been cheating): dealing, `odds` that one of his cards is swapped for one that pairs his best. Counted in the report (`cheated`).",
     "who": "earl", "odds": 0.3
   },
+  "you_cheat": {
+    "_doc": "#1483, your own cheat (CardGame `you_cheating`, TableCheat; PlayerCards: the reload key, R or X, held). The deal goes round to you too (`you_deal`); held through your deal, your last card comes off the bottom (form `bottom`); held as you draw, the first card you're dealt is one palmed (`palm`), each pairing your best. Each man at the table and anyone within `far_m` sees it only if his Senses see you, by TableCheat.chance: his eyes' angle to your hands (`look_full_deg` .. `look_none_deg`), the light on you (lux `lux_none` .. `lux_full`, log), how near (`near_m` .. `far_m`), his `eye` and `drink` (`his_drink` takes that much of his eye at 1), the form's `hide` (less `your_drink` at drunk), all times `notice`. The men who saw it answer by `answer` (TableCheat.score: `temper` x his temper, `nerve` x his brain's nerve, `stakes` x the pot over `stakes_pot`, less `warm` x his warmth to you, `again` x the times he's caught you) on the ladder `rungs` (look, word, his hand thrown in, the pot back, called out loud, a hand on his gun); the gun only for a temper past `gun.temper` with `gun.pot`+ in the pot, held `gun.hold_s`. His eyes stay on you `glare_s`. Refused a seat by the men who caught you, `refuse_days` days (ValleyFolk). PROPOSED numbers, to be felt in play.",
+    "you_deal": true,
+    "forms": {"bottom": {"hide": 0.72}, "palm": {"hide": 0.8}},
+    "notice": 1.6,
+    "look_full_deg": 25.0, "look_none_deg": 90.0,
+    "lux_none": 0.5, "lux_full": 25.0,
+    "near_m": 2.5, "far_m": 7.0,
+    "your_drink": 0.35, "his_drink": 0.6,
+    "man": {"eye": 0.5, "temper": 0.4, "drink": 0.1},
+    "men": {
+      "earl": {"eye": 0.75, "temper": 0.55, "drink": 0.3, "_doc": "a cheat knows the moves"},
+      "drifter": {"eye": 0.55, "temper": 0.85, "drink": 0.2, "_doc": "plays every hand like his last"},
+      "miner": {"eye": 0.6, "temper": 0.3, "drink": 0.1, "_doc": "whiskey steady, never drunk"},
+      "loudmouth": {"eye": 0.4, "temper": 0.6, "drink": 0.4, "_doc": "talks more than he watches"},
+      "barkeep": {"eye": 0.65, "temper": 0.2, "drink": 0.0}
+    },
+    "answer": {"temper": 0.5, "nerve": 0.25, "stakes": 0.3, "stakes_pot": 12, "warm": 0.3, "again": 0.25,
+      "rungs": [0.0, 0.15, 0.3, 0.42, 0.55, 0.75]},
+    "gun": {"temper": 0.75, "pot": 10, "hold_s": 4.0},
+    "glare_s": 6.0,
+    "refuse_days": 3
+  },
   "hand": {"_doc": "#1294: your cards in your hand (PlayerCards), in the camera's space (m): `down` out of sight, `up` held to read (lifted over `lift_s`, tipped back `tilt_deg`), fanned `fan_deg` a card, the hand `hand_at` from the fan's foot; lifted by aim or by looking down past `look_down_deg`.",
     "down": [0.08, -0.4, -0.3], "up": [0.03, -0.11, -0.27], "lift_s": 0.35, "tilt_deg": -22.0, "fan_deg": 15.0,
     "hand_at": [0.004, -0.045, -0.045], "look_down_deg": 42.0},
@@ -63,7 +86,9 @@
     "you_draw": "You draw {n}", "you_stand_pat": "You stand pat",
     "you_win": "You take the pot with {hand}",
     "broke": "You're cleaned out",
-    "you_raise": "You raise it to {n}", "no_raise": "You can't raise that"
+    "you_raise": "You raise it to {n}", "no_raise": "You can't raise that",
+    "your_deal": "Your deal. Hold R/X through it to deal yourself one off the bottom",
+    "refused": "They won't deal you in"
   },
   "needle_pot": 8, "_needle_pot": "#1279: a pot this big or more taken by you, and the next hand starts with a man needling you (lines `needle`).",
   "accuse_gap_s": 20.0, "_accuse_gap_s": "#1279: a cheat called (a shout sat at the table, CardGame.accuse) at most once in this long (s).",
@@ -113,6 +138,15 @@
     "you_up_ahead": ["Walking off with our money, then.", "Hit and run, is it?", "Quit while you're ahead. Smart. Ugly, but smart."],
     "invite": ["You going to stand there all night? Chair's free.", "Watching won't win you anything, mister. Sit.",
       "Sit down or move along, mister."],
+    "_doc_cheat": "#1483, your cheat seen (CardGame._answer_cheat, by the man who saw it, the hardest answer): `cheat_word` a word now; `cheat_throw` his hand thrown in; `cheat_pot` the pot taken back; `cheat_called` called a cheat out loud; `cheat_gun` a hothead's hand on his gun; `cheat_seen_too` a second man backing him; `refuse` as you sit with a man who caught you lately; `your_deal` your turn to deal. PROPOSED (#1150).",
+    "cheat_word": ["Deal them off the top.", "Top of the deck, mister. Where they live.", "I'd keep my hands where I could see 'em, I was you."],
+    "cheat_throw": ["I'm out. I don't play against a man's sleeve.", "Take it. I seen enough of that deal.", "Fold. And I know why."],
+    "cheat_pot": ["Hold it. That pot goes back. Every chip.", "Nobody takes that pot. Everybody gets his own back.", "That hand don't count. Pot goes back."],
+    "cheat_called": ["Cheat! He dealt himself one off the bottom!", "He's a cheat! Saw it plain!", "That card came off the bottom! Cheat!"],
+    "cheat_gun": ["Your hands. On the table. Now.", "You do that once more and they'll carry you out.", "Easy, now. Real easy. Hands flat."],
+    "cheat_seen_too": ["I saw it too.", "Saw it. Off the bottom, clean as you like.", "He's right, mister."],
+    "refuse": ["Not with him at the table. I seen his deal.", "Find another game, mister. Not this one.", "I don't sit with a man who deals off the bottom."],
+    "your_deal": ["Your deal, mister.", "Deck's yours.", "Your deal. Nice and slow."],
     "needle": ["Let's see you do that twice.", "That's our money in front of you, mister. We'll want it back.",
       "Lucky once. Deal him in."],
     "by": {
