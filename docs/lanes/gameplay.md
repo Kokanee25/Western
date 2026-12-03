@@ -66,9 +66,10 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323; `docs/briefs/sixty-people.md`; steps 1-2 done, #1439, #1471): hitboxes parked
-  (`PartsSync`: a new BODY_PARTS cast calls `along` first); physics 1.1-1.3 (Sean's) at +56, the step unexplained.
-  `perf_bench --frame-parts`, `--phys-probe` (noisy), `--parts-ab`. Trap: this workspace drifts ~1.4× day to day.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1, 2, 4 done): hitboxes parked (`PartsSync`); bodies
+  at rest tick every 30th (`can_rest`: what moves a body must `wake()` it). Physics 1.1-1.3 (Sean's) at +56, unexplained.
+  Bench: `--frame-parts`, `--phys-probe` (noisy), `--parts-ab`, `--dead=N --rest-ab` (+56: `--ab-blocks=16`+).
+  Trap: this workspace drifts ~1.4× day to day.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`; LAYOUT "src/creatures"): E at a tied horse, a fade, the clock on, you at the place's
@@ -84,9 +85,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): on No Law's murder, the cabin, a card
   hand's chairs. Not yet: No Justice's camp and hideout, the sheriff's scenes, the funeral (#1050's handover).
-- **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
-- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
-  alone first, then `--files=`. Left: #1332.
+- **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`. **Leaks** (#1326, LAYOUT "tests") fail
+  by name; dials back in `after_all()`. Shard-order red: the file alone first, then `--files=`.
 
 - **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers hold in the air (A); iron cars dig in
   (`_soil`, pushes only going in); cars telescope then weld; parts break by their own blows (`WreckBreaks`: sills, king

@@ -74,6 +74,16 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    a chore that has his hands (`civilian_brain.gd:878`) may tick in his band while his hands' work is
    unchanged. Expected: −0.5-1.5 at a fight's end, −0.3 at +56 calm. **The player:** nothing (a body moved,
    shot or dragged wakes first).
+   **Result (#1486, 2026-12-03):** `HumanBody.can_rest`, `PeopleTick` rest (LAYOUT "src/people"): a man limp
+   and still with every ragdoll piece asleep ticks every 30th tick with the time owed, his bones' `_process`
+   off; touched (ball, push, blast, fire, hand, the floor gone: `PeopleTick.disturbed`) he ticks the next tick.
+   `perf_bench --dead=10 --rest-ab --ab-blocks=16` by day, 10 shot dead and 30 s to settle (9 at rest; a
+   ragdoll on the valley's ground takes 6-30 s for Jolt to sleep it), ms here: people −1.73 at +25, −1.58 at
+   +56 (≈ −1.1 and −1.0 at Sean's), the frame −2.5 and −2.2; night +25 with 8 dead, people −0.97 (8 blocks).
+   A spot chore holding its reaches still now slows (a reach lapses by his own ticks): the men ticking full
+   for a chore went from ~3.4 a tick to 0.2 at +25 and +56; at +56 calm the frame's noise (±1 ms at 8
+   blocks) hides what it saves. Found: Jolt leaves a sleeping ragdoll in the air when its floor is freed
+   (now woken by `RubbleSleep.disturbed`).
 5. **More of the tick on the pool** (`docs/briefs/more-cores.md`): the skeleton writes and the senses' pure maths.
    Expected: −1.5 on Sean's 16 cores (−0.5 on 4). **The player:** nothing.
 6. **Props that wait** (art's and the prop lab's files: their session; Sonnet): 929 kit and glass props run a
