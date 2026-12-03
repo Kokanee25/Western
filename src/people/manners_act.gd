@@ -33,6 +33,13 @@ var _walked := 0.0
 var _stuck := 0.0
 var _side := 0
 var _goal_detour := Vector3.INF
+var _detour_t := 0.0
+var _route: Array[Vector3] = []
+var _route_to := Vector3.INF
+var _ways := false
+var _best_d := INF
+## How it ended (TownManners.ended, for the report and tests): done, gave up, trouble, down.
+var why := ""
 var _said := 0.0
 var _pieces: Array[RigidBody3D] = []
 var _layers := {}
@@ -91,9 +98,11 @@ func describe() -> String:
 func step(delta: float) -> bool:
 	t += delta
 	if not is_instance_valid(man) or not man.physiology.is_conscious() or man.limp or brain == null:
+		why = "down"
 		_end()
 		return false
 	if _trouble():
+		why = "trouble"
 		_end()
 		return false
 	var going := true
@@ -111,13 +120,16 @@ func step(delta: float) -> bool:
 		"set_drink":
 			going = _set_drink(delta)
 	if not going:
+		if why == "":
+			why = "gave up" if _walked > _n("walk_give_s", 25.0) else "done"
 		_end()
 	return going
 
 
 func _trouble() -> bool:
 	var room := manners.folk.room
-	if brain.fear > 0.3 or (room != null and room.since_trouble < 3.0):
+	# (The room's trouble: not his own shove's, `shoved`.)
+	if brain.fear > 0.3 or (room != null and room.since_trouble < 3.0 and not info.get("shoved", false)):
 		return true
 	return _chair != null and is_instance_valid(_chair) and not SceneHold.live.is_empty() and SceneHold.chair_held(_chair, man)
 
@@ -140,21 +152,71 @@ func _walk(delta: float, near := 0.15) -> int:
 	flat.y = 0.0
 	if flat.length() <= near:
 		return 1
+	# By the town's ways, as his walk home goes (FireFlight.route): a route for each new goal, its points walked
+	# in turn, the last the goal. Its straight line can be "clear" over a counter's top: no nearer in
+	# `stall_s` and he takes the ways (the named place nearest the goal, then the goal), then sidesteps.
+	if _route_to != _goal:
+		_route_to = _goal
+		_ways = false
+		_route = FireFlight.route(brain._places(), man, _goal) if brain._places() != null else [_goal] as Array[Vector3]
+		_best_d = INF
+	while _route.size() > 1 and Vector2(_route[0].x - was.x, _route[0].z - was.z).length() < 0.35:
+		_route.pop_front()
+		_best_d = INF
+	var to := _route[0] if not _route.is_empty() else _goal
 	man.set_pose(&"stand")
-	man.walk_to(_goal, brain.walk_speed, delta)
 	_walked += delta
-	_stuck = _stuck + delta if man.global_position.distance_to(was) < 0.15 * delta else 0.0
-	if _stuck > 1.0:
-		_stuck = 0.0
-		_side += 1
-		var side := Vector3(-flat.z, 0.0, flat.x).normalized() * (1.0 if _side % 2 == 1 else -1.0)
-		_goal_detour = was + side * 0.8
-	if _goal_detour != Vector3.INF:
-		if man.walk_to(_goal_detour, brain.walk_speed, delta):
-			_goal_detour = Vector3.INF
 	if _walked > _n("walk_give_s", 25.0):
 		return -1
+	if _goal_detour != Vector3.INF:
+		_detour_t += delta
+		if man.walk_to(_goal_detour, brain.walk_speed, delta) or _detour_t > _n("detour_s", 1.5):
+			_goal_detour = Vector3.INF
+			_best_d = INF
+		return 0
+	man.walk_to(to, brain.walk_speed, delta)
+	var d := Vector2(to.x - was.x, to.z - was.z).length()
+	if d < _best_d - 0.25:
+		_best_d = d
+		_stuck = 0.0
+	else:
+		_stuck += delta
+	if _stuck > _n("stall_s", 1.5):
+		_stuck = 0.0
+		_best_d = INF
+		if not _ways and _ways_route():
+			return 0
+		_side += 1
+		var fl := to - was
+		fl.y = 0.0
+		var side := Vector3(-fl.z, 0.0, fl.x).normalized() * (1.0 if _side % 2 == 1 else -1.0)
+		_goal_detour = was + side * 0.8
+		_detour_t = 0.0
 	return 0
+
+
+## The way by the town's named places: to the one nearest the goal on its floor, then the goal. False if none.
+func _ways_route() -> bool:
+	_ways = true
+	var pl := brain._places()
+	if pl == null:
+		return false
+	var best := &""
+	var best_d := 6.0
+	for n: StringName in pl.points:
+		var at: Vector3 = pl.points[n]
+		var dd := Vector2(at.x - _goal.x, at.z - _goal.z).length()
+		if absf(at.y - _goal.y) < 0.6 and dd < best_d:
+			best_d = dd
+			best = n
+	if best == &"":
+		return false
+	var via := pl.route(World.space(man), man.global_position, best, FireFlight.exclude(man))
+	if via.is_empty():
+		return false
+	via.append(_goal)
+	_route = via
+	return true
 
 
 func _first_goal() -> Vector3:
@@ -213,6 +275,9 @@ func _stand_over(delta: float) -> bool:
 		if w != 0 or _stuck > 0.5 and man.global_position.distance_to(_chair.global_position) < 1.4:
 			phase = &"over"  # (there, or as near as the table lets him)
 			_said = 0.0
+			if String(a.get("line", "")) != "":
+				_say(String(a.line))
+				manners.folk.heard.append([String(man.person_id), String(a.line), ""])
 		return true
 	_look_at(actor.global_position + Vector3.UP * 1.1)
 	man.set_pose(&"stand")
@@ -469,13 +534,20 @@ func _crowd(delta: float) -> bool:
 			man.reach_to("r", chest + man.global_basis.x * 0.15, -man.global_basis.z, k)
 			if t >= 0.35 and not info.get("shoved", false):
 				info["shoved"] = true
+				# Aside, out of his spot along the bar (straight away from him, you'd go into the counter).
 				var dir := actor.global_position - man.global_position
 				dir.y = 0.0
+				var to_bar: Vector3 = (info.get("faces", at) as Vector3) - at
+				to_bar.y = 0.0
+				if to_bar.length() > 0.05:
+					to_bar = to_bar.normalized()
+					var along := Vector3(-to_bar.z, 0.0, to_bar.x)
+					dir = along * (1.0 if dir.dot(along) >= 0.0 else -1.0) - to_bar * 0.3
 				dir = dir.normalized()
 				if actor is Player:
-					(actor as Player).pushed(dir * _n("shove_mps", 2.2))
+					(actor as Player).pushed(dir * _n("shove_mps", 3.0))
 				elif actor is HumanBody:
-					(actor as HumanBody).take_push(chest, dir, 80.0 * _n("shove_mps", 2.2), 0.0, man)
+					(actor as HumanBody).take_push(chest, dir, 80.0 * _n("shove_mps", 3.0), 0.0, man)
 				Events.deed.emit(man, &"shove", actor, man.global_position)
 				_say("manners.bar_spot.shove")
 			return t < 1.2

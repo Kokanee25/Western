@@ -460,11 +460,13 @@ func _physics_step(delta: float) -> void:
 		horizontal = horizontal.move_toward(target, tuning.air_accel * delta)
 	else:
 		horizontal = _momentum(horizontal, target, delta)
-	if push_v.length_squared() > 0.0001:
-		horizontal += Vector2(push_v.x, push_v.z)  # shoved (TownManners: out of a man's spot at the bar)
-		push_v = push_v.move_toward(Vector3.ZERO, tuning.push_settle * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
+	# Shoved (TownManners: out of a man's spot at the bar): moved by it this frame, not carried on in your own
+	# walk (fed into it, your momentum kept it and it ran away with you).
+	var shoved := Vector3(push_v.x, 0.0, push_v.z) if push_v.length_squared() > 0.0001 else Vector3.ZERO
+	push_v = push_v.move_toward(Vector3.ZERO, tuning.push_settle * delta)
+	velocity += shoved
 	if on_floor:
 		if wants_jump:
 			velocity.y = tuning.jump_velocity
@@ -480,6 +482,7 @@ func _physics_step(delta: float) -> void:
 		velocity = keep
 	else:
 		move_and_slide()
+	velocity -= shoved
 	if not on_floor and is_on_floor() and wounds:
 		wounds.take_fall(falling)  # a fall from height hurts (issue #759): nothing under ~1.5 m
 	_update_head(delta, falling)

@@ -36,6 +36,10 @@ var held := {}
 var log: Array = []
 ## The acts going (MannersAct).
 var acts: Array = []
+## Acts whose answer's line is said by the man once he's there (Earl standing over you), not as he sees it.
+const SAYS_ON_ARRIVAL := ["stand_over"]
+## The last acts ended, each "who kind phase t why".
+var ended: Array = []
 var _look := 0.0
 ## Incidents live now: "row|actor" -> {n: its number, since}; answered: "row|actor|minder|n" -> true.
 var _live := {}
@@ -162,6 +166,8 @@ func broke(row_id: String, actor: Node3D, at: Vector3, info: Dictionary = {}) ->
 		var b := _brain(man)
 		if b == null or b.held and not b.has_meta(&"manners"):
 			continue  # a scene has him
+		if folk.state.get(pid, &"in") in [&"coming", &"going"]:
+			continue  # (walking in or out: he minds it once he's here)
 		var done_to := bool(info.get("to_him", false)) and (String(info.get("owner", "")) == String(pid) or (info.get("table", []) as Array).has(String(pid)))
 		if not notices(man, actor, at, done_to):
 			continue
@@ -173,7 +179,9 @@ func broke(row_id: String, actor: Node3D, at: Vector3, info: Dictionary = {}) ->
 		var who := "owner" if String(info.get("owner", info.get("regular", ""))) == String(pid) else "other"
 		var a := answer_for(r, pid, actor, who, n)
 		var text := ""
-		if spoke < int(r.get("speak", 1)) and String(a.get("line", "")) != "":
+		if spoke < int(r.get("speak", 1)) and String(a.get("line", "")) != "" and String(a.get("act", "")) in SAYS_ON_ARRIVAL:
+			pass  # (his act says it, there: MannersAct)
+		elif spoke < int(r.get("speak", 1)) and String(a.get("line", "")) != "":
 			text = _say_later(man, String(a.line), actor, spoke)
 			if text != "":
 				spoke += 1
@@ -321,6 +329,9 @@ func step(delta: float) -> void:
 	for x: MannersAct in acts.duplicate():
 		if not x.step(delta):
 			acts.erase(x)
+			ended.append(x.describe() + " " + x.why)
+			if ended.size() > 20:
+				ended.pop_front()
 	_look -= delta
 	if _look > 0.0 or folk == null:
 		return
@@ -364,7 +375,8 @@ func _look_chairs() -> void:
 				var by := _who_did(at)
 				if by == null:
 					continue
-				var whole := chair.get_members().all(func(m: StructureMember) -> bool: return not m.broken)
+				# (Gone loose, every member's `broken`, dropped as rubble; snapped is a real break: Structure._snap.)
+				var whole := chair.get_members().all(func(m: StructureMember) -> bool: return not m.has_meta(&"snapped"))
 				var info := {"chair": chair, "regular": String(_regular(c)), "home": chair.get_meta(&"home", chair.global_transform),
 						"table": _table_men()}
 				broke("chair_knocked" if whole else "wreck", by, at, info)
@@ -465,13 +477,14 @@ func _look_spots(harlan: Player) -> void:
 			var spot := folk.roster.spot(sp)
 			if man == null or spot.is_empty() or String(folk.block_now(folk._person(owner), folk.daybook.hour()).get("at", "")) != sp:
 				continue
-			var at: Vector3 = folk.roster.spot_point(spot)[0]
+			var pf: Array = folk.roster.spot_point(spot)
+			var at: Vector3 = pf[0]
 			if man.global_position.distance_to(at) > 5.0 or man.global_position.distance_to(at) < 0.5:
 				continue
 			var in_it := _standing_at(at, man, harlan)
 			if in_it == null:
 				continue
-			broke(row_id, in_it, at, {"owner": String(owner), "spot": at})
+			broke(row_id, in_it, at, {"owner": String(owner), "spot": at, "faces": pf[1]})
 
 
 func _standing_at(at: Vector3, not_him: Node3D, harlan: Player) -> Node3D:
@@ -588,4 +601,4 @@ func from_dict(dd: Dictionary) -> void:
 
 func report() -> Dictionary:
 	return {"held": held.duplicate(true), "log": log.slice(-30), "acts": acts.map(func(x: MannersAct) -> String: return x.describe()),
-			"surcharge": surcharge()}
+			"surcharge": surcharge(), "ended": ended.duplicate()}

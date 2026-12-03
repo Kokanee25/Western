@@ -128,16 +128,17 @@ func test_a_knocked_chair_is_carried_back() -> void:
 	var p := _player()
 	p.global_position = chair.global_position + chair.global_basis.z.normalized() * 1.2
 	_face(p, chair.global_position)
-	await physics_frames(2)
+	await physics_frames(60)  # (the table's men see you there)
 	Events.deed.emit(p, &"damage", null, chair.global_position)
 	chair.go_loose(Vector3.ZERO, -chair.global_basis.z * 25.0, chair.global_position + Vector3.UP * 0.6)
 	await physics_frames(60)
 	var act_on := func() -> bool: return _m().acts.any(func(x: MannersAct) -> bool: return x.kind == "carry_back")
 	check(await _until(act_on, 6.0), "a man goes to put it back (%s)" % [_m().log.slice(-3)])
 	var back := func() -> bool: return not chair.loose
-	check(await _until(back, 60.0), "it stands again (%s)" % [_m().acts.map(func(x: MannersAct) -> String: return x.describe())])
+	check(await _until(back, 60.0), "it stands again (%s, ended %s)" % [_m().acts.map(func(x: MannersAct) -> String: return x.describe()), _m().ended])
 	check(chair.global_position.distance_to(home.origin) < 0.15, "where it stood (%.2f m off)" % chair.global_position.distance_to(home.origin))
 	check(chair.get_members().all(func(m: StructureMember) -> bool: return not m.broken), "a whole chair")
+	check(chair.rubble.all(func(r: RigidBody3D) -> bool: return not is_instance_valid(r) or r.is_queued_for_deletion()), "no pieces left on the floor")
 	check(_m().log.any(func(x: Array) -> bool: return x[0] == "chair_knocked" and x[1] == TownManners.HARLAN), "answered as yours")
 
 
@@ -158,7 +159,11 @@ func test_the_rancher_shoves_you_out_of_his_spot() -> void:
 	var r := _man(&"rancher")
 	check(r != null and r.global_position.distance_to(p.global_position) < 1.0, "close")
 	var shoved := func() -> bool: return Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length() > 0.3
-	check(await _until(shoved, 15.0), "shoved out of it")
+	check(await _until(shoved, 15.0), "shoved out of it (%s, ended %s, %.2f m off)" % [_m().acts.map(func(x: MannersAct) -> String: return x.describe()),
+			_m().ended, Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length()])
+	await physics_frames(60)
+	var off := Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length()
+	check(off < 1.5, "a step or two, not across the room (%.2f m)" % off)
 	check(_said_by(&"rancher", _words("manners.bar_spot.shove")) or _said_by(&"rancher", _words("manners.bar_spot")), "with a word")
 
 
@@ -190,16 +195,19 @@ func test_mud_tracked_in_is_wiped_and_dearer() -> void:
 	check(marks != null and not at.is_empty(), "the boards and the bar")
 	if marks == null or at.is_empty():
 		return
-	# In at the bar with muddy boots: dirt shed round where you stand.
-	p.global_position = (at[0] as Vector3) + Vector3(0.8, 0, 0.6)
+	# In at the bar with muddy boots, before him: dirt shed round where you stand.
+	p.global_position = at[0]
+	_face(p, at[1])
 	await physics_frames(2)
+	var fwd := -p.global_basis.z
+	fwd.y = 0.0
 	for i in 6:
-		marks.add_dirt(p.global_position + Vector3(0.3 * i - 0.8, 0, 0.2), 40.0, 0.8)
+		marks.add_dirt(p.global_position - fwd.normalized() * (0.4 + 0.25 * i), 40.0, 0.8)
 	await physics_frames(90)  # (the barkeep's eyes on you)
 	_m().broke("tracked", p, p.global_position, {})
 	var wiping := func() -> bool: return _m().acts.any(func(x: MannersAct) -> bool: return x.kind == "wipe" and x.phase == &"wipe")
 	var mess := marks.mess(p.global_position, 1.5)
-	check(await _until(wiping, 30.0), "the barkeep comes round and wipes your prints (%s)" % [_m().log.slice(-2)])
+	check(await _until(wiping, 30.0), "the barkeep comes round and wipes your prints (%s, ended %s)" % [_m().log.slice(-2), _m().ended])
 	check(await _until(func() -> bool: return float(marks.mess(p.global_position, 1.5).get("dirt", 0.0)) < float(mess.get("dirt", 0.0)) * 0.9, 20.0),
 			"less on the boards")
 	check(_m().surcharge() == 5, "your next drinks five cents dearer (%d)" % _m().surcharge())

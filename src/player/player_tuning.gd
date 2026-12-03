@@ -55,7 +55,7 @@ const MOVEMENT_GROUPS := ["Body", "Speed (m/s)", "Steps", "Head bob", "Lean (deg
 @export var wade_max_kg := 12.0
 @export var wade_push := 0.3
 ## Shoved by a man (#1274, Player.pushed): how fast the shove's speed on your walk settles (m/s a second).
-@export var push_settle := 4.0
+@export var push_settle := 6.0
 ## Crouching and standing are a spring: how quick (Hz) and how much it overshoots (damping: 1 =
 ## not at all, lower sinks past and comes back).
 @export var crouch_hz := 2.0
