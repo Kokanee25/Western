@@ -4,7 +4,7 @@ tools/props/undertaker.py from the same numbers (loaded here by path); only the 
 part of these models (`"draw": {"shape": "mesh", "model", "part"}`, look `pbr:<model>`), every part in its prop's
 own space (x along its length, y up, z its front, origin on the floor at its middle).
 
-    ~/.venvs/bpy/bin/python tools/blender/props/undertaker.py [--only=coffins,trestles,bier,embalming,ice,cooler,rack,lantern]
+    ~/.venvs/bpy/bin/python tools/blender/props/undertaker.py [--only=pump,carboy,coffins,trestles,bier,embalming,ice,cooler,rack,lantern]
 
 Models (assets/props/models/<id>.glb and its _albedo/_orm sheets; ~1 min each):
   coffin_hex, coffin_hex_open, coffin_lid, coffin_rect, coffin_child  Base, Wall0..n (plinth and moulding on each),
@@ -19,7 +19,8 @@ Models (assets/props/models/<id>.glb and its _albedo/_orm sheets; ~1 min each):
   corpse_cooler    Leg0..3 (turned), WallB, WallF, EndW, EndE (a panelled case), Lining (its zinc, rolled over the
                rim, the drain), Pan, Ice1, Ice2.
   coffin_rack  Post00.., Rail0b.., Bearer00.. (planed pine).
-  iron_lantern Frame (sheet iron: base, guards, cap, bail), Font (tin), Globe (glass: the game's, not baked).
+  iron_lantern Frame (sheet iron: base, guards, cap, bail), Font (tin), Chimney (its globe: the game's chimney glass, not baked;
+               named so GlassProp lights it, #1477).
 """
 import importlib.util
 import math
@@ -248,12 +249,17 @@ def coffin_parts(kind):
         outline, h, wood, trim, n = N.HEX, N.HEX_H, "coffin_wood", "silver", 3
     elif kind == "coffin_rect":
         outline, h, wood, trim, n = N.RECT, N.RECT_H, "casket_cloth", "silver", 3
+    elif kind == "coffin_pine":
+        outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", None, 0  # (#1477) the stock coffin, planed pine not yet stained
     else:
         outline, h, wood, trim, n = N.CHILD, N.CHILD_H, "white_paint", "silver", 2
     parts = [_base(outline, wood)] + _walls(outline, h, wood)
     if kind == "coffin_hex_open":
         parts += lining(outline, h)
         return parts
+    if trim is None:
+        lid, top = _lid(outline, WALL + h, wood, (0.86, 0.03, 0.74))
+        return parts + [lid]
     parts.append(_handles(outline, h, n, trim))
     crown = (0.84, 0.05, 0.66) if kind == "coffin_rect" else ((0.8, 0.03, 0.7) if kind == "coffin_child" else (0.86, 0.04, 0.72))
     lid, top = _lid(outline, WALL + h, wood, crown)
@@ -268,7 +274,9 @@ def lining(outline, h):
     """The open coffin's lining (#1474: round 2 read an empty trough): a tufted bed, the sides shirred (vertical
     pleats) from the bed to the rim and a pleated ruffle turned out over the rim; a pillow at the head."""
     bed = 0.16
-    y_bed = WALL + bed + 0.1  # drawn 10 cm over its member, so the lamp reaches it (#1474: a dark trough from the room)
+    # drawn over its member, 7 cm under the rim, so the parlour's wall lamp reaches it over the walls (#1474: a dark
+    # trough from the room at 0.16 deep; #1477: at 10 cm over its member the walls still shadowed it)
+    y_bed = WALL + h - 0.07
     inner = grow(outline, -(WALL * 0.5 + 0.004))
     o = np.asarray(inner, float)
     c = o.mean(axis=0)
@@ -329,7 +337,7 @@ def lining(outline, h):
 
 
 def coffins(only=None):
-    for kind in ("coffin_hex", "coffin_hex_open", "coffin_rect", "coffin_child"):
+    for kind in ("coffin_hex", "coffin_hex_open", "coffin_rect", "coffin_child", "coffin_pine"):
         if only and kind not in only:
             continue
         metal.export_baked(kind, coffin_parts(kind), size=1024, recalc_normals=True)
@@ -453,7 +461,7 @@ def embalming():
 
 
 # === The ice bin =================================================================================================
-ICE = {"L": 1.3, "W": 0.9, "H": 0.6, "sawdust": 0.30,
+ICE = {"L": 1.3, "W": 0.9, "H": N.ICE_H, "sawdust": N.ICE_SD,  # (#1477: walls 0.6 hid the sawdust 0.3 deep)
        "blocks": [(-0.3, -0.2), (0.15, -0.2), (-0.3, 0.2), (0.15, 0.2)], "block": (0.40, 0.42, 0.36),
        "chip": ((0.2, 0.0), (0.4, 0.2, 0.3))}
 
@@ -491,9 +499,9 @@ def ice():
             dx = max(0.0, abs(x - cx) - bx * 0.5)
             dz = max(0.0, abs(z - cz) - bz * 0.5)
             d = math.hypot(dx, dz)
-            y += 0.06 * math.exp(-d * d / 0.004)
+            y += 0.07 * math.exp(-d * d / 0.004)
         wall = min(x + L * 0.5, L * 0.5 - x, z + W * 0.5, W * 0.5 - z)
-        y += 0.05 * math.exp(-wall * wall / 0.003)
+        y += 0.06 * math.exp(-wall * wall / 0.003)
         return (x, y, z)
 
     parts.append((skin("Sawdust", dust, 34, 24, 0.03, smooth=True), "sawdust"))
@@ -563,7 +571,97 @@ def cooler():
     parts.append((merged("Pan", pan), "zinc"))
     parts.append((moved(box("i", [0.34, 0.18, 0.4], (0, 0, 0), bevel=0.018), 4.0, (0, 1, 0), at=(-0.02, py + 0.006 + 0.09, 0.0), name="Ice1"), "ice"))
     parts.append((moved(box("i", [0.3, 0.16, 0.38], (0, 0, 0), bevel=0.018), -5.0, (0, 1, 0), at=(0.34, py + 0.006 + 0.08, 0.0), name="Ice2"), "ice"))
+    # #1477 (the critic: "an open wooden trough"): its lid hinged open, standing up off the back wall's top (the back
+    # to the cellar's wall), panelled outside, zinc inside with a glass face plate at the head (the period coolers'
+    # window to see the face); two strap hinges, a hasp on the front; zinc angles on the corners and a band round the rim.
+    LH, LT = W, 0.03
+    zb = -(W * 0.5 - 0.015)  # the back wall's middle, under the lid
+    lid = [box("slab", [L, LH, LT], (0, yt + LH * 0.5, zb), bevel=0.004)]
+    for s_ in (-1, 1):  # (the outer face's frame: to the wall, -z; a moulded edge on both)
+        lid.append(box("rail", [L, 0.06, 0.012], (0, yt + LH * 0.5 + s_ * (LH * 0.5 - 0.03), zb - LT * 0.5 - 0.006)))
+        lid.append(box("stile", [0.06, LH, 0.012], (s_ * (L * 0.5 - 0.03), yt + LH * 0.5, zb - LT * 0.5 - 0.006)))
+    parts.append((merged("Lid", lid), "coffin_wood"))
+    zi = [box("sheet", [L - 0.08, LH - 0.08, 0.004], (0, yt + LH * 0.5, zb + LT * 0.5 + 0.002))]
+    wx, wy, ww, wh = -L * 0.5 + 0.42, yt + LH * 0.5 + 0.03, 0.36, 0.26  # the face plate at the head (-x)
+    for s_ in (-1, 1):
+        zi.append(box("wf", [ww + 0.04, 0.02, 0.012], (wx, wy + s_ * (wh * 0.5 + 0.01), zb + LT * 0.5 + 0.008)))
+        zi.append(box("wf", [0.02, wh + 0.04, 0.012], (wx + s_ * (ww * 0.5 + 0.01), wy, zb + LT * 0.5 + 0.008)))
+    for s_ in (-1, 1):  # the zinc angles down the case's corners and the band round its rim, outside
+        for t_ in (-1, 1):
+            cx_, cz_ = s_ * (L * 0.5 + 0.002), t_ * (W * 0.5 + 0.002)
+            zi.append(box("ang", [0.05, H, 0.004], (s_ * (L * 0.5 - 0.022), yb + H * 0.5, cz_)))
+            zi.append(box("ang", [0.004, H, 0.05], (cx_, yb + H * 0.5, t_ * (W * 0.5 - 0.022))))
+        zi.append(box("band", [L + 0.008, 0.05, 0.004], (0, yt - 0.025, s_ * (W * 0.5 + 0.002))))
+        zi.append(box("band", [0.004, 0.05, W + 0.008], (s_ * (L * 0.5 + 0.002), yt - 0.025, 0)))
+    parts.append((merged("LidZinc", zi[:5]), "zinc_scrubbed"))  # (the sheet and the face plate's frame: the lid's)
+    parts.append((merged("Bands", zi[5:]), "zinc_scrubbed"))     # (the angles and the rim's band: the case's)
+    parts.append((box("Window", [ww, wh, 0.004], (wx, wy, zb + LT * 0.5 + 0.005)), "glass"))
+    hw = []
+    for x in (-L * 0.3, L * 0.3):  # strap hinges over the joint: up the lid's inner face, a knuckle on the wall's top
+        hw.append(box("strap", [0.035, 0.22, 0.005], (x, yt + 0.12, zb + LT * 0.5 + 0.006)))
+        hw.append(tube("knuckle", [(x - 0.03, yt + 0.004, zb + LT * 0.5 + 0.004), (x + 0.03, yt + 0.004, zb + LT * 0.5 + 0.004)], [0.007, 0.007], 8))
+    parts.append((merged("Hinges", hw), "cast_iron"))
+    hw = [box("hasp", [0.04, 0.09, 0.006], (0, yt - 0.04, W * 0.5 + 0.006))]  # the hasp's staple on the front
+    hw.append(tube("staple", [(-0.012, yt - 0.06, W * 0.5 + 0.009), (-0.012, yt - 0.06, W * 0.5 + 0.022), (0.012, yt - 0.06, W * 0.5 + 0.022),
+                              (0.012, yt - 0.06, W * 0.5 + 0.009)], [0.004] * 4, 6))
+    parts.append((merged("Hasp", hw), "cast_iron"))
     metal.export_baked("corpse_cooler", parts, size=1024, recalc_normals=True)
+
+
+# === The embalmer's pump and the carboys (#1477: the critic saw an empty room; glass alone reads nothing there) ======
+def pump():
+    """The hand force-pump on its stand (members U1's: the stand's legs and top drawn by the kit): an iron barrel with
+    brass caps, its lever on a fulcrum, two red rubber tubes, one up into the fluid's jar, one over the stand's edge
+    hanging toward the table. Prop space: the stand's top at 0.65, the barrel at (-0.12, 0.8, 0.02)."""
+    bx, bz = -0.12, 0.02
+    barrel = lathe("Barrel", [(0.0, 0.65), (0.05, 0.65), (0.05, 0.665), (0.042, 0.67), (0.042, 0.93), (0.0, 0.93)], 14, at=(bx, 0, bz))
+    caps = merged("Caps", [lathe("c0", [(0.0, 0.65), (0.058, 0.65), (0.058, 0.672), (0.0, 0.672)], 14, at=(bx, 0, bz)),
+                           lathe("c1", [(0.0, 0.92), (0.05, 0.92), (0.05, 0.945), (0.02, 0.955), (0.012, 0.98), (0.0, 0.98)], 14, at=(bx, 0, bz)),
+                           lathe("c2", [(0.0, 0.7), (0.016, 0.7), (0.016, 0.74), (0.0, 0.74)], 8, at=(bx + 0.05, 0, bz)),
+                           lathe("c3", [(0.0, 0.88), (0.016, 0.88), (0.016, 0.92), (0.0, 0.92)], 8, at=(bx + 0.05, 0, bz))])
+    lever = merged("Lever", [box("post", [0.02, 0.12, 0.02], (bx - 0.06, 0.99, bz), bevel=0.003),
+                             tube("rod", [(bx, 0.98, bz), (bx, 1.03, bz)], [0.008, 0.008], 8),
+                             tube("arm", [(bx - 0.06, 1.05, bz), (bx, 1.04, bz), (bx + 0.12, 1.1, bz), (bx + 0.26, 1.18, bz)], [0.009] * 4, 8)])
+    grip = tube("Grip", [(bx + 0.22, 1.16, bz), (bx + 0.33, 1.22, bz)], [0.015, 0.015], 10)
+    t1 = [(bx + 0.06, 0.72, bz), (bx + 0.12, 0.7, bz + 0.06), (0.1, 0.67, 0.14), (0.2, 0.665, 0.2), (0.25, 0.64, 0.235), (0.27, 0.55, 0.25),
+          (0.26, 0.4, 0.26), (0.22, 0.27, 0.27)]
+    t2 = [(bx + 0.06, 0.9, bz), (bx + 0.12, 0.95, bz), (0.06, 0.97, 0.0), (0.13, 0.93, 0.0), (0.14, 0.84, 0.0)]
+    tubes = merged("Tubes", [tube("t1", t1, [0.008] * len(t1), 8), tube("t2", t2, [0.007] * len(t2), 8),
+                             lathe("nozzle", [(0.0, 0.25), (0.004, 0.25), (0.006, 0.27), (0.0, 0.27)], 6, at=(0.22, 0, 0.27))], smooth=True)
+    metal.export_baked("embalming_pump", [(barrel, "cast_iron"), (caps, "brass"), (lever, "cast_iron"), (merged("Grip", [grip]), "pine_raw"),
+                                          (tubes, "rubber_red")], size=512, recalc_normals=True)
+
+
+def carboy():
+    """The carboy's wicker basket (its cradle member's draw): willow rings woven up the glass to its shoulder, stakes
+    up through them, a plaited rim and two loop handles. Prop space: the glass's middle at y 0.34 (N.carboy)."""
+    prof = [(0.09, 0.14), (0.22, 0.18), (0.42, 0.18)]  # (y, the glass's radius) up to where the basket stops
+
+    def rad(y):
+        if y <= prof[0][0]:
+            return prof[0][1]
+        for (y0, r0), (y1, r1) in zip(prof, prof[1:]):
+            if y <= y1:
+                return r0 + (r1 - r0) * (y - y0) / (y1 - y0)
+        return prof[-1][1]
+
+    bits = [lathe("foot", [(0.0, 0.0), (0.16, 0.0), (0.17, 0.02), (0.16, 0.06), (0.15, 0.09), (0.0, 0.09)], 18)]
+    y = 0.07
+    k = 0
+    while y < 0.4:
+        r_ = rad(y) + 0.012 + (0.003 if k % 2 else 0.0)
+        bits.append(lathe("ring", [(r_ - 0.006, y - 0.008), (r_, y - 0.006), (r_ + 0.002, y), (r_, y + 0.006), (r_ - 0.006, y + 0.008)], 20))
+        y += 0.017
+        k += 1
+    for j in range(12):  # the stakes
+        a = 2 * math.pi * j / 12
+        pts = [(math.cos(a) * (rad(yy) + 0.019), yy, math.sin(a) * (rad(yy) + 0.019)) for yy in (0.03, 0.12, 0.22, 0.32, 0.41)]
+        bits.append(tube("stake", pts, [0.005] * len(pts), 5))
+    bits.append(lathe("rim", [(0.17, 0.4), (0.2, 0.405), (0.205, 0.42), (0.19, 0.435), (0.17, 0.43)], 20))
+    for s_ in (-1, 1):
+        loop = [(s_ * (0.19 + 0.045 * math.sin(t)), 0.415, 0.06 * math.cos(t)) for t in np.linspace(0, math.pi, 9)]
+        bits.append(tube("handle", loop, [0.009] * len(loop), 6))
+    metal.export_baked("carboy", [(merged("Basket", bits, smooth=True), "wicker")], size=512, recalc_normals=True)
 
 
 # === The coffin rack =============================================================================================
@@ -604,11 +702,11 @@ def lantern():
     fr.append(tube("hook", [(0.0, 0.49, 0.0), (0.0, 0.515, 0.0)], [0.004, 0.004], 6))
     frame = merged("Frame", fr)
     font = lathe("Font", [(0.0, 0.04), (0.055, 0.04), (0.058, 0.06), (0.04, 0.075), (0.012, 0.08), (0.012, 0.1), (0.006, 0.106), (0.0, 0.106)], 14)
-    globe = lathe("Globe", [(0.042, 0.075), (0.056, 0.1), (0.062, 0.14), (0.055, 0.185), (0.04, 0.215), (0.038, 0.222)], 16, caps=(False, False))
+    globe = lathe("Chimney", [(0.042, 0.075), (0.056, 0.1), (0.062, 0.14), (0.055, 0.185), (0.04, 0.215), (0.038, 0.222)], 16, caps=(False, False))
     metal.export_baked("iron_lantern", [(frame, "sheet_iron"), (font, "tin"), (globe, None)], size=512, recalc_normals=True)
 
 
-JOBS = {"coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern}
+JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern}
 
 
 def build():
