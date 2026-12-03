@@ -590,6 +590,22 @@ func test_the_coat_pegs_hang_on_their_nails_and_a_peg_gone_drops_the_coat() -> v
 	check(_m(p, "rail").drawn_node().mesh.has_meta(&"board_frame"), "the rail is a library board")
 
 
+func test_the_doctors_hall_pegs_hold_his_hat_and_no_coat() -> void:
+	# Sean's C on #871: the doctor's hall has only his hat on its peg.
+	var p := PropKit.spawn(&"hat_pegs")
+	var ids: Array = []
+	for m in PropKit.definition(&"hat_pegs").members:
+		ids.append(m.id)
+	check(not ids.has("coat") and ids.has("hat") and ids.has("peg3"), "the rail, its pegs and the hat, no coat %s" % [ids])
+	p.free()
+	var hall: Dictionary = {}
+	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/buildings/doctor.json"))
+	for e in spec.dressing.batches.D3:
+		if e.get("id", "") == "pegs":
+			hall = e
+	check(hall.get("kit", "") == "hat_pegs", "the doctor's hall hangs the hat pegs")
+
+
 func test_the_chamber_pot_stands_and_a_ball_breaks_it() -> void:
 	var pot := PropKit.make(&"chamber_pot") as GlassProp
 	pot.position = Vector3(0, 0, 0)

@@ -1,5 +1,5 @@
 {
-  "_doc": "The parlour's bier (#1181): two trestles carrying two boards, a black cloth over them hanging a hand's breadth short of the floor either side and a quarter way down the ends, weighted at the hem (the period's bier cloth was a black or purple wool or crepe). The coffin is `coffin_hex_open`, set on top (y 0.59). 9 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "The parlour's bier (#1181): two trestles carrying two boards, a black cloth over them hanging to a few centimetres off the floor either side and a quarter way down the ends, weighted at the hem (the period's bier cloth was a black or purple wool or crepe). The coffin is `coffin_hex_open`, set on top (y 0.59). 9 physics bodies. Written by tools/props/undertaker.py.",
   "id": "bier",
   "kind": "members",
   "fixture": true,
@@ -181,24 +181,24 @@
           {
             "size": [
               2.3,
-              0.4,
+              0.52,
               0.012
             ],
             "at": [
               0.0,
-              -0.2,
+              -0.26,
               -0.43
             ]
           },
           {
             "size": [
               2.3,
-              0.4,
+              0.52,
               0.012
             ],
             "at": [
               0.0,
-              -0.2,
+              -0.26,
               0.43
             ]
           },
@@ -234,6 +234,102 @@
           "draw": {
             "shape": "boxes",
             "boxes": [
+              {
+                "size": [
+                  0.03,
+                  0.016,
+                  0.012
+                ],
+                "at": [
+                  -0.9,
+                  -0.52,
+                  -0.432
+                ]
+              },
+              {
+                "size": [
+                  0.03,
+                  0.016,
+                  0.012
+                ],
+                "at": [
+                  -0.3,
+                  -0.52,
+                  -0.432
+                ]
+              },
+              {
+                "size": [
+                  0.03,
+                  0.016,
+                  0.012
+                ],
+                "at": [
+                  0.3,
+                  -0.52,
+                  -0.432
+                ]
+              },
+              {
+                "size": [
+                  0.03,
+                  0.016,
+                  0.012
+                ],
+                "at": [
+                  0.9,
+                  -0.52,
+                  -0.432
+                ]
+              },
+              {
+                "size": [
+                  0.03,
+                  0.016,
+                  0.012
+                ],
+                "at": [
+                  -0.9,
+                  -0.52,
+                  0.432
+                ]
+              },
+              {
+                "size": [
+                  0.03,
+                  0.016,
+                  0.012
+                ],
+                "at": [
+                  -0.3,
+                  -0.52,
+                  0.432
+                ]
+              },
+              {
+                "size": [
+                  0.03,
+                  0.016,
+                  0.012
+                ],
+                "at": [
+                  0.3,
+                  -0.52,
+                  0.432
+                ]
+              },
+              {
+                "size": [
+                  0.03,
+                  0.016,
+                  0.012
+                ],
+                "at": [
+                  0.9,
+                  -0.52,
+                  0.432
+                ]
+              },
               {
                 "size": [
                   0.012,
