@@ -445,7 +445,7 @@ static func _off_axis(p: Vector3, a: Vector3, b: Vector3) -> Vector3:
 ## segment after segment in the order the path enters them, until it stops or comes out.
 ## Returns {traces: [trace results], exit (Vector3 or null), energy_out}.
 func trace_through(origin: Vector3, dir: Vector3, energy: float, bullet_radius: float,
-		rng: RandomNumberGenerator) -> Dictionary:
+		rng: RandomNumberGenerator, skin := true) -> Dictionary:
 	dir = dir.normalized()
 	var entries: Array[Array] = []
 	for sid: StringName in segments:
@@ -464,8 +464,8 @@ func trace_through(origin: Vector3, dir: Vector3, energy: float, bullet_radius: 
 		var start: float = maxf(span.x, reached)
 		# Skin where it comes in from outside him, and where it leaves him (not where it goes on
 		# into another of his segments).
-		var skin_in := skin_joules(bullet_radius) if span.x > reached + 0.005 else 0.0
-		var skin_out := skin_joules(bullet_radius)
+		var skin_in := skin_joules(bullet_radius) if skin and span.x > reached + 0.005 else 0.0
+		var skin_out := skin_joules(bullet_radius) if skin else 0.0
 		for other in entries:
 			var o_span := skin_span(other[1], origin, dir)
 			if other[1] != sid and o_span.x <= span.y + 0.005 and o_span.y > span.y + 0.005:

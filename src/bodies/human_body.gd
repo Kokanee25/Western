@@ -3968,7 +3968,7 @@ func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bu
 	var skin_in := 0.0
 	var skin_out := 0.0
 	var span := anatomy.skin_span(seg, o, d)
-	if span.x < INF:
+	if span.x < INF and projectile == &"":  # (a ball: a blast's splinter or gravel keeps its own tuning)
 		var toll := Anatomy.skin_joules(bullet_radius)
 		skin_in = 0.0 if _in_other_part(seg, xf * (o + d * maxf(span.x, 0.0) - center)) else toll
 		skin_out = 0.0 if _in_other_part(seg, xf * (o + d * span.y - center)) else toll
