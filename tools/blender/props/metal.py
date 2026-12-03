@@ -290,11 +290,15 @@ FINISHES = {
     # (Its first try at 0.50/0.71/0.88 drew white boxes under the warm lamps: bluer, so it stays blue in amber light.)
     # (#1487: 0.30/0.56/0.84 read as opaque blue cubes: a paler, greyer core under a `glass:ice_shell` dress, the
     # kit's bottle glass, a few mm proud: its edge thickens and catches the lamp, the way ice's faces do.)
-    "ice": {"kind": "coat", "color": (0.50, 0.64, 0.74), "under": (0.88, 0.94, 0.98), "rust": 0.0,
+    # (#1490: that paler core under the shell read "white opaque cubes, sugar or plaster": bluer and darker again, the
+    # shell fainter, so the lamps' amber doesn't wash it white.)
+    "ice": {"kind": "coat", "color": (0.38, 0.55, 0.70), "under": (0.88, 0.94, 0.98), "rust": 0.0,
             "rough": 0.05, "metal": 0.0, "wear": 1.0, "mottle": 0.45, "craze": 0.6, "craze_light": True},
     # The embalming table's tray: sheet zinc scrubbed pale and dull (the plain `zinc` mirrors the dark cellar and read black).
-    "zinc_scrubbed": {"kind": "plate", "color": (0.62, 0.64, 0.65), "under": (0.74, 0.75, 0.75), "rust": 0.0,
-                      "rough": 0.55, "metal": 0.3, "wear": 0.35, "mottle": 0.7},
+    # (#1490: at 0.62 the tray and the cooler's case read cream-white "like paper" under the warm lamps: a mid grey,
+    # streakier, its scrubbed patches only a little paler.)
+    "zinc_scrubbed": {"kind": "plate", "color": (0.42, 0.44, 0.45), "under": (0.52, 0.53, 0.53), "rust": 0.0,
+                      "rough": 0.5, "metal": 0.35, "wear": 0.3, "mottle": 0.95},
     # Sawdust packing (pine and fir from the mill, gone red-brown wet with meltwater).
     # (#1487: 0.60/0.29/0.13 read as orange sand: darker red-brown, a coarse mottle of chips and clots.)
     "sawdust": {"kind": "coat", "color": (0.34, 0.19, 0.10), "under": (0.50, 0.34, 0.20), "rust": 0.0,

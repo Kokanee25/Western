@@ -1,5 +1,5 @@
 {
-  "_doc": "A coffin rack (#1181, baked #1474): four 8 cm posts, two tiers of side rails with two bearers across each, its tiers' tops at 0.34 and 1.04 m for coffins lying along it, two side by side a tier (1.4 m deep, #1487); planed pine, chamfered. Under the cellar's 2.26 m. 12 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "_doc": "A coffin rack (#1181, baked #1474): four 8 cm posts, two tiers of side rails with two bearers across each, its tiers' tops at 0.34 and 0.94 m (#1490) for coffins lying along it, two side by side a tier (1.4 m deep, #1487); planed pine, chamfered. Under the cellar's 2.26 m. 12 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "coffin_rack",
   "kind": "members",
   "fixture": true,
@@ -178,7 +178,7 @@
       ],
       "at": [
         0.0,
-        0.96,
+        0.86,
         -0.66
       ],
       "look": "pbr:coffin_rack",
@@ -198,7 +198,7 @@
       ],
       "at": [
         0.0,
-        0.96,
+        0.86,
         0.66
       ],
       "look": "pbr:coffin_rack",
@@ -218,7 +218,7 @@
       ],
       "at": [
         -0.7,
-        1.02,
+        0.92,
         0.0
       ],
       "look": "pbr:coffin_rack",
@@ -238,7 +238,7 @@
       ],
       "at": [
         0.7,
-        1.02,
+        0.92,
         0.0
       ],
       "look": "pbr:coffin_rack",

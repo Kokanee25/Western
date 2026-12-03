@@ -1,5 +1,5 @@
 {
-  "_doc": "The ice bin (#1181, baked #1474; ice cut in winter and kept in sawdust, the period note): a planked pine box 1.3 by 0.9 by 0.64, red-brown sawdust 30 cm deep heaped round four blocks of pond ice 40 by 42 by 36 cm standing in it, their tops proud of the bin, a fifth block laid across two. The ice is members (they don't burn). 11 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "_doc": "The ice bin (#1181, baked #1474; ice cut in winter and kept in sawdust, the period note): a planked pine box 1.3 by 0.9 by 0.64, red-brown sawdust 30 cm deep heaped round four blocks of pond ice 40 by 42 by 36 cm standing in it, sunk 15 cm in it (#1490), their tops proud of the bin, a fifth block laid across two. The ice is members (they don't burn). 11 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "ice_bin",
   "kind": "members",
   "fixture": true,
@@ -108,12 +108,12 @@
       "kind": "furniture_top",
       "size": [
         1.18,
-        0.36,
+        0.21,
         0.78
       ],
       "at": [
         0.0,
-        0.22,
+        0.145,
         0.0
       ],
       "wood": "hay",
@@ -134,7 +134,7 @@
       ],
       "at": [
         -0.3,
-        0.61,
+        0.46,
         -0.2
       ],
       "wood": "stone",
@@ -158,7 +158,7 @@
                 ],
                 "at": [
                   -0.3,
-                  0.61,
+                  0.46,
                   -0.2
                 ],
                 "rot": [
@@ -182,7 +182,7 @@
       ],
       "at": [
         0.15,
-        0.61,
+        0.46,
         -0.2
       ],
       "wood": "stone",
@@ -206,7 +206,7 @@
                 ],
                 "at": [
                   0.15,
-                  0.61,
+                  0.46,
                   -0.2
                 ],
                 "rot": [
@@ -230,7 +230,7 @@
       ],
       "at": [
         -0.3,
-        0.61,
+        0.46,
         0.2
       ],
       "wood": "stone",
@@ -254,7 +254,7 @@
                 ],
                 "at": [
                   -0.3,
-                  0.61,
+                  0.46,
                   0.2
                 ],
                 "rot": [
@@ -278,7 +278,7 @@
       ],
       "at": [
         0.15,
-        0.61,
+        0.46,
         0.2
       ],
       "wood": "stone",
@@ -302,7 +302,7 @@
                 ],
                 "at": [
                   0.15,
-                  0.61,
+                  0.46,
                   0.2
                 ],
                 "rot": [
@@ -326,7 +326,7 @@
       ],
       "at": [
         0.2,
-        0.92,
+        0.77,
         0.0
       ],
       "wood": "stone",
@@ -350,7 +350,7 @@
                 ],
                 "at": [
                   0.2,
-                  0.92,
+                  0.77,
                   0.0
                 ],
                 "rot": [
