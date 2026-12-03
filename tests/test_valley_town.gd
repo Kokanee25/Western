@@ -123,6 +123,21 @@ func test_a_boardwalk_along_every_building_s_front() -> void:
 
 ## The ways use the steps (#737): from one door to the next over a join, or down an end's flight
 ## into an alley or a lane and up the next, never straight off a walk's edge.
+func test_every_walk_stands_as_built() -> void:
+	# #1459: one ball brought down 45-70 members of a walk; the walks didn't stand by their own
+	# analysis, and a ball's hole only set the first analysis going. Settled untouched, none moves.
+	var walks: Array[Boardwalk] = []
+	for w: Dictionary in _town().walks:
+		walks.append(w.node as Boardwalk)
+	var side := valley.find_child("SideWalk_saloon", true, false) as Boardwalk
+	if side:
+		walks.append(side)
+	for bw in walks:
+		var a := StructuralAnalysis.new().analyse(bw)
+		check(a.overloaded().is_empty() and a.falling.is_empty(), "%s stands as built (over %s, falling %s)" % [bw.name,
+				a.overloaded().slice(0, 3), a.falling.slice(0, 3)])
+
+
 func test_the_ways_go_by_the_steps() -> void:
 	var places := valley.places()
 	var space := World.space(valley)

@@ -12,7 +12,9 @@ extends RefCounted
 ## `height` is the beam's underside over `base` (the posts' feet: the ground, or a walk's planks).
 ## A spec may set `base` (0), `post_every` (0: a post at each end only, else about this far apart)
 ## `x0` (0) and `clear` (Vector2(from, to) along x each: no post stands there, a door's flight;
-## one that would is moved just past the nearer end).
+## one that would is moved just past the nearer end) and `foot` (a Callable(x, z) -> y in the
+## structure's space: each post runs down to there instead of `base`, a walk's awning posts set in
+## the ground through its planks, which can't carry a post: #1459).
 
 const POST := 0.14
 const BOARD_T := 0.025
@@ -37,8 +39,10 @@ static func build(s: Structure, prefix: String, w: float, depth: float, height: 
 		for k in xs.size():
 			if xs[k] > c.x - POST and xs[k] < c.y + POST:
 				xs[k] = c.x - POST if xs[k] - c.x < c.y - xs[k] else c.y + POST
+	var foot: Callable = spec.get("foot", Callable())
 	for i in xs.size():
-		out.append(s.add_member("%s/post%d" % [prefix, i], &"post", &"framing", Vector3(POST, height, POST), Vector3(xs[i], base + height * 0.5, zb)))
+		var y0 := minf(float(foot.call(xs[i], zb)), base) if foot.is_valid() else base
+		out.append(s.add_member("%s/post%d" % [prefix, i], &"post", &"framing", Vector3(POST, beam_y0 - y0, POST), Vector3(xs[i], (y0 + beam_y0) * 0.5, zb)))
 	out.append(s.add_member("%s/beam" % prefix, &"beam", &"framing", Vector3(w + 0.2, beam_y1 - beam_y0, 0.16), Vector3(x0 + w * 0.5, (beam_y0 + beam_y1) * 0.5, zb)))
 	out.append(s.add_member("%s/ledger" % prefix, &"ledger", &"framing", Vector3(w, 0.15, 0.05), Vector3(x0 + w * 0.5, ledger_y1 - 0.075, -0.025)))
 	var a := atan2(ledger_y1 - beam_y1, -0.05 - zb)

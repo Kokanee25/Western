@@ -10,6 +10,17 @@ const PATH := "res://config/anatomy.json"
 const DEFAULT_FLESH_RESISTANCE := 13.0
 ## A path through that never goes deeper than this under the skin is a graze: a furrow, not a hole.
 const GRAZE_DEPTH := 0.018
+## The skin's toll on a ball, joules per cm² of its section, each time it goes through his skin (in,
+## and out): DiMaio and Copeland, "Minimal velocities necessary for perforation of skin by air gun
+## pellets and bullets" (J Forensic Sci 1982): a 113 gr .38 lead round nose perforated skin at
+## 58 m/s, 12.3 J on its 0.71 cm². Less and it bruises him and drops (#1459: spent balls at 12-40 J
+## were wounding a third and fourth man down a line).
+const SKIN_J_PER_CM2 := 17.4
+
+
+## What breaking his skin costs a ball of `bullet_radius` (m), going in or coming out.
+static func skin_joules(bullet_radius: float) -> float:
+	return SKIN_J_PER_CM2 * PI * pow(bullet_radius * 100.0, 2.0)
 
 static var _shared: Anatomy
 
@@ -256,7 +267,7 @@ const SKIP_KEEP := 0.8  ## of its energy a skipping ball keeps
 ## The result also has `flattened`, `split`, `skipped` (what happened to the ball), `out_dir` (the
 ## way it leaves, when that isn't `dir`) and `exits` (every hole out, a split ball's two).
 func trace(segment: StringName, origin: Vector3, dir: Vector3, energy: float, bullet_radius: float,
-		rng: RandomNumberGenerator, _depth := 0, _met: Array = []) -> Dictionary:
+		rng: RandomNumberGenerator, _depth := 0, _met: Array = [], skin_in := 0.0, skin_out := 0.0) -> Dictionary:
 	dir = dir.normalized()
 	var skin := skin_span(segment, origin, dir)
 	var t_in := 0.0
@@ -267,6 +278,16 @@ func trace(segment: StringName, origin: Vector3, dir: Vector3, energy: float, bu
 	var result := {"segment": segment, "entry": origin + dir * t_in, "exit": null, "stop": null,
 			"energy_in": energy, "energy_out": 0.0, "track_cm": 0.0, "hits": [], "radius": bullet_radius,
 			"exits": [], "flattened": false, "split": false, "skipped": false}
+	# The skin it goes in through (`skin_in` joules: skin_joules(), where it truly crosses his skin):
+	# with less than that the ball doesn't break it: a bruise, no wound (`spent`).
+	if _depth == 0 and skin_in > 0.0:
+		if energy <= skin_in:
+			result.spent = true
+			result.stop = result.entry
+			result.depth = 0.0
+			result.graze = false
+			return result
+		energy -= skin_in
 	# Everything the path crosses, in order.
 	var events: Array[Dictionary] = []
 	for st: Dictionary in by_segment.get(segment, []):
@@ -317,7 +338,7 @@ func trace(segment: StringName, origin: Vector3, dir: Vector3, energy: float, bu
 						_add_hit(result, st, &"chipped", at)
 						var bent := (dir - 2.0 * dir.dot(n) * n).normalized().lerp(dir, 0.5).normalized()
 						result.skipped = true
-						_go_on(result, segment, at + bent * 0.003, bent, e * SKIP_KEEP, bullet_radius, rng, _depth, t - t_in, _met + [st.id])
+						_go_on(result, segment, at + bent * 0.003, bent, e * SKIP_KEEP, bullet_radius, rng, _depth, t - t_in, _met + [st.id], skin_out)
 						return result
 				if e > strength:
 					# Broken through; what's inside the bone (the spinal cord) is next.
@@ -336,14 +357,14 @@ func trace(segment: StringName, origin: Vector3, dir: Vector3, energy: float, bu
 							var off := side.rotated(dir, turn)
 							var d1 := dir.rotated(off, SPLIT_SPREAD)
 							var d2 := dir.rotated(off, -SPLIT_SPREAD)
-							_go_on(result, segment, past, d1, e * 0.5, bullet_radius * 0.8, rng, _depth, t - t_in, _met + [st.id])
-							var second := trace(segment, past, d2, e * 0.5, bullet_radius * 0.8, rng, _depth + 1, _met + [st.id])
+							_go_on(result, segment, past, d1, e * 0.5, bullet_radius * 0.8, rng, _depth, t - t_in, _met + [st.id], skin_out)
+							var second := trace(segment, past, d2, e * 0.5, bullet_radius * 0.8, rng, _depth + 1, _met + [st.id], 0.0, skin_out)
 							for h: Dictionary in second.hits:
 								_add_hit(result, structure(h.id), h.effect, h.position)
 							result.exits.append_array(second.exits)
 							result.second = second
 						else:
-							_go_on(result, segment, past, dir, e, bullet_radius * BONE_FLATTEN, rng, _depth, t - t_in, _met + [st.id])
+							_go_on(result, segment, past, dir, e, bullet_radius * BONE_FLATTEN, rng, _depth, t - t_in, _met + [st.id], skin_out)
 						return result
 				else:
 					e = 0.0
@@ -362,10 +383,15 @@ func trace(segment: StringName, origin: Vector3, dir: Vector3, energy: float, bu
 				_add_hit(result, st, &"torn", at)
 	if not done:
 		var cost := (t_out - t) * per_m
-		if e > cost:
-			e -= cost
+		if e > cost + skin_out:
+			e -= cost + skin_out
 			t = t_out
 			result.exit = origin + dir * t_out
+		elif e > cost:
+			# Through him but for the skin on the far side, which it can't break: it stops under it
+			# (DiMaio: a ball is often found just under the exit skin).
+			e = 0.0
+			t = t_out
 		else:
 			t += e / per_m
 			e = 0.0
@@ -383,8 +409,8 @@ func trace(segment: StringName, origin: Vector3, dir: Vector3, energy: float, bu
 ## The rest of a ball's way from a bone on (after it flattened, skipped or split), folded into
 ## `result`: its hits, where it ends, what it keeps. `so_far` is the track before (m).
 func _go_on(result: Dictionary, segment: StringName, from: Vector3, dir: Vector3, e: float, radius: float,
-		rng: RandomNumberGenerator, depth: int, so_far: float, met: Array) -> void:
-	var rest := trace(segment, from, dir, e, radius, rng, depth + 1, met)
+		rng: RandomNumberGenerator, depth: int, so_far: float, met: Array, skin_out := 0.0) -> void:
+	var rest := trace(segment, from, dir, e, radius, rng, depth + 1, met, 0.0, skin_out)
 	for h: Dictionary in rest.hits:
 		_add_hit(result, structure(h.id), h.effect, h.position)
 	result.exit = rest.exit
@@ -419,7 +445,7 @@ static func _off_axis(p: Vector3, a: Vector3, b: Vector3) -> Vector3:
 ## segment after segment in the order the path enters them, until it stops or comes out.
 ## Returns {traces: [trace results], exit (Vector3 or null), energy_out}.
 func trace_through(origin: Vector3, dir: Vector3, energy: float, bullet_radius: float,
-		rng: RandomNumberGenerator) -> Dictionary:
+		rng: RandomNumberGenerator, skin := true) -> Dictionary:
 	dir = dir.normalized()
 	var entries: Array[Array] = []
 	for sid: StringName in segments:
@@ -436,7 +462,20 @@ func trace_through(origin: Vector3, dir: Vector3, energy: float, bullet_radius: 
 		if span.y <= reached:
 			continue  # already passed through (overlapping segments)
 		var start: float = maxf(span.x, reached)
-		var tr := trace(sid, origin + dir * (start - 0.001), dir, e, bullet_radius, rng)
+		# Skin where it comes in from outside him, and where it leaves him (not where it goes on
+		# into another of his segments).
+		var skin_in := skin_joules(bullet_radius) if skin and span.x > reached + 0.005 else 0.0
+		var skin_out := skin_joules(bullet_radius) if skin else 0.0
+		for other in entries:
+			var o_span := skin_span(other[1], origin, dir)
+			if other[1] != sid and o_span.x <= span.y + 0.005 and o_span.y > span.y + 0.005:
+				skin_out = 0.0
+		var tr := trace(sid, origin + dir * (start - 0.001), dir, e, bullet_radius, rng, 0, [], skin_in, skin_out)
+		if tr.get("spent", false):
+			out.spent = out.traces.is_empty()  # (spent on his first skin: no wound at all)
+			out.exit = null
+			e = 0.0
+			break
 		out.traces.append(tr)
 		e = tr.energy_out
 		if tr.exit == null:
