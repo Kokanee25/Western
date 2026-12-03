@@ -313,6 +313,8 @@ static func _dial_of(v: String) -> String:
 			return "jailed"
 		"let_go":
 			return "let_go_man"
+		"look_away", "ignored_crime":
+			return "looked_away"
 	return v
 
 

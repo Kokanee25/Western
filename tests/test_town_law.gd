@@ -7,6 +7,8 @@ extends TestCase
 ## - regard: those who saw it respect him more, the man arrested likes him less;
 ## - lines: the nearest witnesses say `react.arrest` (the shooter's line for a shooter);
 ## - a scene's arrest (an act's man) and one not by Harlan are left alone.
+## Merge 4: a townsmen's fight is news; the deputy by it with the badge on who leaves it `look_s` looked away
+## (the news, regard, a witness's line); a shout or stepping between answers it.
 
 const Run := preload("res://experiments/social_lab/lab_run.gd")
 
@@ -14,6 +16,7 @@ var t: RefCounted
 
 
 func after_each() -> void:
+	StoryState.clear("nolaw.deputy")  # (look away's tests wear the badge)
 	if t != null:
 		t.close()
 		t = null
@@ -367,3 +370,114 @@ func test_sarge_s_answers_don_t_run_dry() -> void:
 		check(moved == 6, "every nod is kept by the street, the line or not (%d of 6)" % moved)
 		var news_n: int = t.folk.news.records.size() - news_before
 		check(news_n == 1, "the day's first carried in the news, once (%d)" % news_n)
+
+
+# --- Look the other way (merge 4) ------------------------------------------------------------------------
+
+func _law_of(verb: StringName) -> Dictionary:
+	for i in range(t.folk.news.records.size() - 1, -1, -1):
+		var r: Dictionary = t.folk.news.records[i]
+		if r.get("law", &"") == verb:
+			return r
+	return {}
+
+
+## Two townsmen of `men` fight (a shoves b); Harlan stood `off` m from them. Returns [a, b].
+func _fight(men: Array[StringName], off: float) -> Array[StringName]:
+	var a: StringName = men[0]
+	var b: StringName = men[1]
+	var ta: HumanBody = t._token(a)
+	var tb: HumanBody = t._token(b)
+	var mid := (ta.position + tb.position) * 0.5
+	var away: Vector3 = t.harlan.position - mid
+	away.y = 0.0
+	t.harlan.position = mid + (away.normalized() if away.length() > 0.1 else Vector3.FORWARD) * off
+	Events.deed.emit(ta, &"shove", tb, tb.position)
+	return [a, b]
+
+
+func test_a_townsmen_s_fight_is_news() -> void:
+	var men := _town()
+	if men.size() < 3:
+		check(false, "men about (%d)" % men.size())
+		return
+	var ab := _fight(men, 6.0)
+	var r: Dictionary = t.folk.news.fight_of(ab[0], ab[1])
+	check(not r.is_empty() and r.who == ab[0] and r.whom == ab[1], "a record: %s went for %s (%s)" % [ab[0], ab[1], r])
+	if r.is_empty():
+		return
+	var n: int = t.folk.news.records.size()
+	Events.deed.emit(t._token(ab[1]), &"shove", t._token(ab[0]), t._token(ab[0]).position)
+	check(t.folk.news.records.size() == n, "a blow back is the same fight")
+	for id: StringName in ab:
+		check(not t.folk.news.version_of(id, int(r.id)).is_empty(), "%s holds it" % id)
+	var v: Dictionary = t.folk.news.version_of(ab[1], int(r.id))
+	check(TownNews.kind_of(v) == &"fight" and is_equal_approx(TownNews.size_of(v), 0.2), "small news (%s)" % TownNews.kind_of(v))
+	for id: StringName in [men[2], ab[1], ab[0]]:
+		var said: String = t.folk.news.line_of(id, int(r.id))
+		if said != "":
+			check(not "{" in said and not "  " in said, "%s tells it: %s" % [id, said])
+	check(not t.folk.news.is_fight(t.harlan, &"shove", t._token(ab[0])), "Harlan's shove isn't a fight")
+	check(t.folk.law.windows().is_empty(), "no badge, no window")
+
+
+func test_the_deputy_who_looks_away() -> void:
+	var men := _town()
+	if men.size() < 3:
+		check(false, "men about (%d)" % men.size())
+		return
+	StoryState.set_fact("nolaw.deputy", true)
+	var law: TownLaw = t.folk.law
+	var ab := _fight(men, 6.0)
+	var whom: StringName = ab[1]
+	var witness: StringName = men[2]
+	var before: Dictionary = t.folk.regard.opinions(witness)
+	var his: Dictionary = t.folk.regard.opinions(whom)
+	var heard := (t.folk.heard as Array).size()
+	check(law.crime(t.folk.news.fight_of(ab[0], ab[1]), t.harlan), "his window opens")
+	check(not law.crime(t.folk.news.fight_of(ab[0], ab[1]), t.harlan), "once a fight")
+	law.look_step(float(law.d.look_s) - 1.0)
+	check(_law_of(&"looked_away").is_empty() and law.windows().size() == 1, "not yet")
+	law.look_step(1.5)
+	check(law.windows().is_empty(), "the window ran out")
+	var r := _law_of(&"looked_away")
+	check(not r.is_empty() and r.who == TownNews.HARLAN and r.whom == whom, "the news: Harlan looked away from %s (%s)" % [whom, r])
+	if r.is_empty():
+		StoryState.clear("nolaw.deputy")
+		return
+	check(not t.folk.news.version_of(whom, int(r.id)).is_empty(), "the wronged man holds it")
+	var said: String = t.folk.news.line_of(whom, int(r.id))
+	check(said != "" and not "{" in said, "in words: %s" % said)
+	var after: Dictionary = t.folk.regard.opinions(whom)
+	check(float(after.respect) < float(his.respect) and float(after.trust) < float(his.trust), "the wronged man thinks less of him")
+	var w_after: Dictionary = t.folk.regard.opinions(witness)
+	check(float(w_after.respect) <= float(before.respect), "a man by respects him no more (%.3f -> %.3f)" % [before.respect, w_after.respect])
+	var lines: Array = (t.folk.heard as Array).slice(heard).filter(func(e: Array) -> bool: return String(e[1]).begins_with("react.looked_away"))
+	check(lines.size() <= 2 and not lines.any(func(e: Array) -> bool: return StringName(String(e[0])) == whom), "a witness or two says so, not the man himself (%d)" % lines.size())
+	StoryState.clear("nolaw.deputy")
+
+
+func test_a_crime_answered_in_time() -> void:
+	var men := _town()
+	if men.size() < 4:
+		check(false, "men about (%d)" % men.size())
+		return
+	var law: TownLaw = t.folk.law
+	var ab := _fight(men, 6.0)
+	check(not law.crime(t.folk.news.fight_of(ab[0], ab[1]), t.harlan), "no badge, not his to answer")
+	StoryState.set_fact("nolaw.deputy", true)
+	var far := _fight([men[2], men[3]], float(law.d.look_m) + 2.0)
+	check(not law.crime(t.folk.news.fight_of(far[0], far[1]), t.harlan), "too far off to be his")
+	# A shout answers it.
+	ab = _fight(men, 6.0)
+	check(law.crime(t.folk.news.fight_of(ab[0], ab[1]), t.harlan), "a window")
+	Events.shouted.emit(t.harlan, &"hey")
+	check(law.windows().is_empty(), "his shout answers it")
+	# Stepping between them answers it.
+	var cd := _fight([men[2], men[3]], 6.0)
+	law.crime(t.folk.news.fight_of(cd[0], cd[1]), t.harlan)
+	t.harlan.position = t._token(cd[1]).position + Vector3(1.0, 0.0, 0.0)
+	law.look_step(float(law.d.look_s) + 1.0)
+	check(law.windows().is_empty() and _law_of(&"looked_away").is_empty(), "stepped between them: answered, not looked away")
+	check(law.log.any(func(e: Array) -> bool: return e[0] == "answered_crime"), "logged as answered")
+	StoryState.clear("nolaw.deputy")
