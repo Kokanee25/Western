@@ -277,30 +277,37 @@ static func pose(skeleton: Skeleton3D, rig: Array[Bone], extra: Array, clip: Arr
 	for e in rig:
 		var mp := skeleton.get_bone_pose(e.parent) * e.parent_unrest
 		var mc := skeleton.get_bone_pose(e.child) * e.child_unrest
-		var rel := (mp.basis.inverse() * mc.basis).get_rotation_quaternion()
-		var turn: Quaternion
-		if not on:
-			skeleton.set_bone_pose(e.bone, (mc if e.kind == 1 else mp) * e.rest)
-			continue
-		if e.kind == 0:
-			var want: Vector2 = extra[e.side] if e.side < extra.size() else Vector2.ZERO
-			if delta <= 0.0:
-				e.lift = want
-			else:
-				e.lift = e.lift.lerp(want, clampf(delta * t.clav_blend, 0.0, 1.0))
-			turn = clavicle_turn(rel, e.hang, e.axis, e.lift, t)
-			var cw: float = float(clip_ws[e.side]) if e.side < clip_ws.size() else clip_w
-			if cw > 0.0 and e.side < clip.size() and clip[e.side] is Quaternion:
-				turn = turn.slerp(clip[e.side], clampf(cw, 0.0, 1.0))
+		skeleton.set_bone_pose(e.bone, bone_pose(e, mp, mc, extra, clip, clip_w, delta, t, clip_ws))
+
+
+## One deform bone's pose (and its clavicle's lift blended on: its own data) from the bones it moves
+## with and is driven by (`mp`, `mc`: their poses times their unrest). HumanBody's flat rig
+## (`_skel_rig_pose`, sixty-people step 5) has the same maths inline: change both.
+static func bone_pose(e: Bone, mp: Transform3D, mc: Transform3D, extra: Array, clip: Array, clip_w: float,
+		delta: float, t: SkeletonTuning, clip_ws: Array) -> Transform3D:
+	if not on:
+		return (mc if e.kind == 1 else mp) * e.rest
+	var rel := (mp.basis.inverse() * mc.basis).get_rotation_quaternion()
+	var turn: Quaternion
+	if e.kind == 0:
+		var want: Vector2 = extra[e.side] if e.side < extra.size() else Vector2.ZERO
+		if delta <= 0.0:
+			e.lift = want
 		else:
-			var tw := twist_of(rel, e.axis)
-			# The upper arm's twist bones keep its swing (they hang where the arm does) and take a share
-			# of its roll; the forearm's keep the forearm's own turn and take a share of the hand's roll.
-			turn = (rel * tw.inverse()) * Quaternion.IDENTITY.slerp(tw, e.share) if e.kind == 1 \
-					else Quaternion.IDENTITY.slerp(tw, e.share)
-		var b := Basis(turn)
-		var m := mp * Transform3D(b, e.pivot - b * e.pivot)
-		skeleton.set_bone_pose(e.bone, m * e.rest)
+			e.lift = e.lift.lerp(want, clampf(delta * t.clav_blend, 0.0, 1.0))
+		turn = clavicle_turn(rel, e.hang, e.axis, e.lift, t)
+		var cw: float = float(clip_ws[e.side]) if e.side < clip_ws.size() else clip_w
+		if cw > 0.0 and e.side < clip.size() and clip[e.side] is Quaternion:
+			turn = turn.slerp(clip[e.side], clampf(cw, 0.0, 1.0))
+	else:
+		var tw := twist_of(rel, e.axis)
+		# The upper arm's twist bones keep its swing (they hang where the arm does) and take a share
+		# of its roll; the forearm's keep the forearm's own turn and take a share of the hand's roll.
+		turn = (rel * tw.inverse()) * Quaternion.IDENTITY.slerp(tw, e.share) if e.kind == 1 \
+				else Quaternion.IDENTITY.slerp(tw, e.share)
+	var b := Basis(turn)
+	var m := mp * Transform3D(b, e.pivot - b * e.pivot)
+	return m * e.rest
 
 
 ## A turn's twist about an axis (the swing-twist split: q = swing * twist), the shorter way round.

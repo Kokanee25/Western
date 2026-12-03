@@ -107,6 +107,12 @@ var ab_blocks := 8
 ## --rest-ab (#1486): after a valley scene's budget, the frame and the people's row with the men at rest
 ## ticking now and then (PeopleTick.rest_on) against every tick, in alternating blocks.
 var rest_ab := false
+## --flat-ab (sixty-people step 5): after a valley scene's budget, the skeletons' deform rigs and shoulder
+## helpers worked out flat (HumanBody.flat_skeleton) and the looks' maths inline (Senses.flat_look) against
+## as before, in alternating blocks (--ab-blocks); --threads-ab, Settings.people_threads (the first halves
+## on the worker pool) against one thread.
+var flat_ab := false
+var threads_ab := false
 
 
 func _initialize() -> void:
@@ -173,6 +179,10 @@ func _initialize() -> void:
 			sight_ab = true
 		elif a == "--rest-ab":
 			rest_ab = true
+		elif a == "--flat-ab":
+			flat_ab = true
+		elif a == "--threads-ab":
+			threads_ab = true
 		elif a.begins_with("--dead="):
 			dead = int(a.substr(7))
 		elif a.begins_with("--ab-blocks="):
@@ -809,6 +819,10 @@ func _run_valley() -> void:
 			entry["sight_ab"] = await _sight_ab()
 		if rest_ab:
 			entry["rest_ab"] = await _rest_ab(ab_blocks)
+		if flat_ab:
+			entry["flat_ab"] = await _switch_ab(ab_blocks, "flat")
+		if threads_ab:
+			entry["threads_ab"] = await _switch_ab(ab_blocks, "threads")
 		if ablate:
 			entry["systems"] = await _ablate(s, m)
 		report[s] = entry
@@ -1140,6 +1154,54 @@ func _rest_ab(blocks := 8) -> Dictionary:
 	out["frame_saved"] = out.frame_every - out.frame_rest
 	out["people_saved"] = out.people_every - out.people_rest
 	print("   rest a/b (ms a frame here): %s" % JSON.stringify(out))
+	return out
+
+
+## A switch on against off (sixty-people step 5): `flat`, HumanBody.flat_skeleton (the deform rig and
+## shoulder helpers worked out flat) and Senses.flat_look (the look's maths inline); `threads`,
+## Settings.people_threads (the men's first halves on the worker pool). The whole frame's wall clock, the people's row and the timers they move (people_skeleton;
+## senses and its lines; people_prep, the first halves' wall time, and people_prep_sum, theirs summed),
+## each way, in alternating blocks of 30 frames (ms a frame here).
+func _switch_ab(blocks: int, which: String) -> Dictionary:
+	var hb: Variant = load("res://src/bodies/human_body.gd")  # (not by name: it needs the autoloads)
+	var se: Variant = load("res://src/people/senses.gd")
+	var settings: Node = root.get_node("/root/Settings")
+	var fb = load("res://config/frame_budget.tres")
+	var prof = load("res://src/debug/prof.gd")
+	var keys := [&"people_skeleton", &"senses", &"lines_senses", &"people_prep", &"people_prep_sum"]
+	var sums := {true: {}, false: {}}
+	var was_threads: bool = settings.people_threads
+	prof.on = true
+	prof.roll()
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		if which == "flat":
+			hb.flat_skeleton = on
+			se.flat_look = on
+		else:
+			settings.people_threads = on
+		await _frames(10)
+		var before := _people_us(prof, fb)
+		var was: Dictionary = (prof._sum as Dictionary).duplicate()
+		var t := Time.get_ticks_usec()
+		await _frames(30)
+		var acc: Dictionary = sums[on]
+		acc["frame"] = float(acc.get("frame", 0.0)) + (Time.get_ticks_usec() - t) / 30.0
+		acc["people"] = float(acc.get("people", 0.0)) + (_people_us(prof, fb) - before) / 30.0
+		for k in keys:
+			acc[k] = float(acc.get(k, 0.0)) + (float(prof._sum.get(k, 0)) - float(was.get(k, 0))) / 30.0
+	hb.flat_skeleton = true
+	se.flat_look = true
+	settings.people_threads = was_threads
+	prof.roll()
+	prof.on = false
+	var out := {"switch": which, "blocks": blocks, "on": {}, "off": {}, "saved": {}}
+	for on in [true, false]:
+		for k in sums[on]:
+			out["on" if on else "off"][k] = snappedf(float(sums[on][k]) / blocks / 1000.0, 0.001)
+	for k in out.off:
+		out.saved[k] = snappedf(float(out.off[k]) - float(out.on[k]), 0.001)
+	print("   %s a/b (ms a frame here): %s" % [which, JSON.stringify(out)])
 	return out
 
 

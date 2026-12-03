@@ -102,6 +102,25 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    (now woken by `RubbleSleep.disturbed`).
 5. **More of the tick on the pool** (`docs/briefs/more-cores.md`): the skeleton writes and the senses' pure maths.
    Expected: −1.5 on Sean's 16 cores (−0.5 on 4). **The player:** nothing.
+   **Result (#1493, 2026-12-03): GDScript maths doesn't scale on the pool; made flat instead.** Built as planned
+   first (each standing man's bones and each look left till after everyone's tick, their maths on the workers,
+   the bones set and the lines cast on the main thread after): the skeleton's maths took 1.16 ms here on one thread
+   and **3.2 on four**. A probe (16 jobs, 4 workers) found why: a script function called (0.2-0.8× one thread),
+   another object's field read (0.2×: both by name, a shared count bumped on every worker), a static array read
+   (0.3×: a copy) contend; locals, own members, constants and built-in maths scale (2-4×), a Transform3D or Basis
+   made less (1.8-2×: the engine's allocator for them has a lock). Written flat (the rig as packed members, no
+   call, no other object read) the maths halved on one thread (0.60) and still lost on four (0.74). The existing
+   pool phase pays the same toll: `--threads-ab` at day +56, the first halves 1.94 → 1.15 ms wall on 4 workers, but
+   their summed time 1.91 → 2.95. So the deferral was dropped (it reordered the tick for nothing) and the flat maths
+   kept inline: `HumanBody._skel_rig_pose` (the deform rig's and shoulder helpers' poses from the 17 as set, no
+   read-back) and the look's plainness inline over locals (`Senses._look`, two passes). `perf_bench --flat-ab`
+   (on against off, alternating 30-frame blocks in one game; ms a frame here): **day +56** people −0.28
+   (people_skeleton 1.52 → 1.31, senses −0.09), frame −0.40; **night +56** people −0.38 (skeleton −0.29, senses
+   −0.09), frame −0.75; day +25 skeleton −0.16, night +25 −0.21 (the skeleton alone, 8 blocks). ≈ −0.2 at Sean's
+   at +56, not −1.5. **Next:** the skeleton's maths and the look's native (`addons/saltcreek_native`, one call a
+   tick for every man, wide on `pool.rs`): Rust has none of these tolls; then the prepare phase's physiology and
+   pose maths the same way, or flat. **The player:** nothing (tests: the flat rig sets the bones the old one did
+   within 1e-4, the look gives `_visibility`'s answers, the workers' game is the same with the men's senses on).
 6. **Props that wait** (art's and the prop lab's files: their session; Sonnet): 929 kit and glass props run a
    tick each to find nothing to do; each waits for its event (a blast near, a member under it broken, fire, a
    hand) instead. A cloth on a rail sleeps (`ClothProp._carry_pins` moves its pins every tick even when the rail

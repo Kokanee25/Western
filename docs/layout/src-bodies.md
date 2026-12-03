@@ -105,7 +105,11 @@ as his clavicles) give him `Anatomy.for_model(model)` = the shared anatomy `fitt
 capsules and the structures in it go with it; `maps`, `fit_report`, `rest_point` for points given
 in the shared rest pose); everyone else keeps `Anatomy.shared()`. Such a man wears only what his
 model has (BodyMesh's lofts are the shared shape). Lab `experiments/skeleton/` (films, `sk_cost`);
-`tests/test_skeleton.gd`.
+`tests/test_skeleton.gd`. **Flat** (sixty-people step 5, #1493; `HumanBody.flat_skeleton`, the A/B
+`perf_bench --flat-ab`): `_update_skeleton` keeps the 17's poses as it sets them (`_skel_poses`) and
+`_skel_rig_pose` works out the deform rig's and the shoulder helpers' from them, the rig as his packed
+members (`_skel_rig`), the maths of `DeformRig.bone_pose` and `PeopleBodies.shoulder_pose` inline (change
+both; `test_people_tick`'s `test_the_flat_skeleton_is_the_same_skeleton` holds them within 1e-4).
 
 **HumanBody's tick** (more-cores step 2): standing, `_apply_pose` sets a pivot only when the pose
 turned it more than `POSE_EPS` (0.01°; `q_writes` counts the sets), `_track_carry` keeps the

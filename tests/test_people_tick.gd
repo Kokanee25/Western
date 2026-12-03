@@ -45,6 +45,7 @@ func after_each() -> void:
 	Settings.library_motion = true  # the game's (a test above may pin it off)
 	Settings.people_threads = Settings.PEOPLE_THREADS
 	Settings.people_bands = Settings.PEOPLE_BANDS
+	HumanBody.flat_skeleton = true
 	world.queue_free()
 	await physics_frames(2)
 
@@ -122,12 +123,22 @@ func test_a_switch_off_is_still_his_own() -> void:
 
 
 ## Six men, each with a wound that hurts but doesn't drop him (he favours it, his breath goes, his
-## blood runs), stepped on the workers and again on one thread: every number the same.
+## blood runs), stepped on the workers and again on one thread: every number the same. Each has his
+## senses, so they look at each other (sixty-people step 5): every bone of every skeleton standing
+## and what each makes of the others standing the same too.
 func _run(threads: bool) -> Array:
 	Settings.people_threads = threads
+	PeopleGrid.invalidate()
 	var men: Array[HumanBody] = []
+	var senses: Array[Senses] = []
 	for i in 6:
-		men.append(_man("M%d" % i, Vector3(i * 1.5, 0, 0), 31 + i))
+		var man := _man("M%d" % i, Vector3((i % 3) * 1.5, 0, 0 if i < 3 else -6.0), 31 + i)
+		man.rotation.y = 0.0 if i < 3 else PI  # the front row faces -Z, the back row +Z
+		var se := Senses.new()
+		se.name = "Senses"
+		man.add_child(se)
+		senses.append(se)
+		men.append(man)
 	await physics_frames(2)
 	var t: RevolverTuning = load("res://config/revolver.tres")
 	var joules := 0.5 * t.bullet_mass * t.muzzle_velocity * t.muzzle_velocity
@@ -145,8 +156,16 @@ func _run(threads: bool) -> Array:
 		var rots := []
 		for sid: StringName in man.pivots:
 			rots.append((man.pivots[sid] as Node3D).rotation_degrees)
+		var bones := []
+		if man.skeleton != null:
+			for b in man.skeleton.get_bone_count():
+				bones.append(man.skeleton.get_bone_pose(b))
+		var seen := []
+		for other in men:
+			var k: Dictionary = senses[men.find(man)].known.get(other, {})
+			seen.append([k.get("awareness", -1.0), k.get("seen", false), k.get("counted", -1.0)])
 		out.append([man.limp, man._pose_now.duplicate(true), man._flinch.duplicate(true), man._favour.duplicate(true),
-				man._breath, man.physiology.blood_ml, man.physiology.pain, man.physiology.oxygen, rots])
+				man._breath, man.physiology.blood_ml, man.physiology.pain, man.physiology.oxygen, rots, bones, seen])
 	for man in men:
 		man.queue_free()
 	await physics_frames(2)
@@ -157,10 +176,71 @@ func test_the_workers_are_the_same_game() -> void:
 	var on: Array = await _run(true)
 	var off: Array = await _run(false)
 	var standing := 0
+	var skinned := 0
+	var aware := 0
 	for i in on.size():
-		check_eq(var_to_str(on[i]), var_to_str(off[i]), "man %d: the same on the workers as on one thread" % i)
+		# (A man down is a ragdoll, and his fall isn't the same twice even on one thread: his bones, what
+		# he sees from where his head lies, and how plainly the others see him lying, aren't compared.)
+		var what := ["limp", "pose", "flinch", "favour", "breath", "blood", "pain", "oxygen", "joints", "bones", "seen"]
+		for j in what.size():
+			var a: Variant = on[i][j]
+			var b: Variant = off[i][j]
+			if (what[j] == "bones" or what[j] == "seen") and on[i][0]:
+				continue
+			if what[j] == "seen":
+				a = (a as Array).duplicate()
+				b = (b as Array).duplicate()
+				for o in range(on.size() - 1, -1, -1):
+					if on[o][0]:
+						a.remove_at(o)
+						b.remove_at(o)
+			check_eq(var_to_str(a), var_to_str(b), "man %d's %s: the same on the workers as on one thread" % [i, what[j]])
 		standing += 0 if on[i][0] else 1
+		skinned += 1 if (on[i][9] as Array).size() > 17 else 0
+		for k: Array in on[i][10]:
+			aware += 1 if float(k[0]) > 0.0 else 0
 	check(standing >= 4, "most still standing, so their pose was worked out ahead (%d)" % standing)
+	check(skinned >= 4, "their skeletons have the deform rig and helpers to work out (%d)" % skinned)
+	check(aware >= 6, "they looked at each other and took something in (%d pairs)" % aware)
+
+
+## Sixty-people step 5: a man's deform rig and shoulder helpers worked out flat (`_skel_rig_pose`)
+## are the bones `DeformRig.pose` and `PeopleBodies.pose_shoulders` set, every one of them, as his
+## arms go up, and the clavicles lift the same.
+func test_the_flat_skeleton_is_the_same_skeleton() -> void:
+	var man := _man("M0", Vector3.ZERO, 41)
+	await physics_frames(2)
+	man.set_pose(&"hands_up")
+	var dt := 1.0 / 60.0
+	for f in 20:
+		await physics_frames(1)
+		if f % 4 != 3:
+			continue
+		var lifts: Array[Vector2] = []
+		for e in man._deform:
+			lifts.append(e.lift)
+		HumanBody.flat_skeleton = true
+		man._update_skeleton(man._carry_new, dt)
+		var flat := []
+		for b in man.skeleton.get_bone_count():
+			flat.append(man.skeleton.get_bone_pose(b))
+		var lifted: Array[Vector2] = []
+		for k in man._deform.size():
+			lifted.append(man._deform[k].lift)
+			man._deform[k].lift = lifts[k]
+		HumanBody.flat_skeleton = false
+		man._update_skeleton(man._carry_new, dt)
+		HumanBody.flat_skeleton = true
+		var worst := 0.0
+		for b in man.skeleton.get_bone_count():
+			var w: Transform3D = man.skeleton.get_bone_pose(b)
+			var h: Transform3D = flat[b]
+			for c in 4:
+				worst = maxf(worst, ((w.basis[c] if c < 3 else w.origin) - (h.basis[c] if c < 3 else h.origin)).length())
+		check(worst < 1e-4, "frame %d: every bone as before (worst %f)" % [f, worst])
+		for k in man._deform.size():
+			check((man._deform[k].lift - lifted[k]).length() < 1e-5, "frame %d: clavicle %d lifted the same" % [f, k])
+	check(man._deform.size() == 10, "his skeleton has the deform rig (%d)" % man._deform.size())
 
 
 # --- The bands (step 4b) ----------------------------------------------------------------------

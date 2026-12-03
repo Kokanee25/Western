@@ -1247,18 +1247,199 @@ func _update_skeleton(placed := {}, dt := 0.0) -> void:
 	if skeleton == null:
 		return
 	var inv := skeleton.global_transform.affine_inverse()
+	var flat := flat_skeleton
+	if flat and _skel_poses.size() != skeleton.get_bone_count():
+		_skel_poses.resize(skeleton.get_bone_count())
 	for i in _bone_parts.size():
 		var sid := _bone_parts[i]
+		var pose: Transform3D
 		if placed.has(sid):
-			skeleton.set_bone_pose(i, inv * (placed[sid] as Transform3D))
-			continue
-		var part: Node3D = parts.get(sid)
-		if part != null and is_instance_valid(part) and part.is_inside_tree():
-			skeleton.set_bone_pose(i, inv * part.global_transform)
-	_pose_deform(dt)
-	PeopleBodies.pose_shoulders(skeleton, _shoulders)
+			pose = inv * (placed[sid] as Transform3D)
+		else:
+			var part: Node3D = parts.get(sid)
+			if part != null and is_instance_valid(part) and part.is_inside_tree():
+				pose = inv * part.global_transform
+			else:
+				if flat:
+					_skel_poses[i] = skeleton.get_bone_pose(i)  # not moved: the rig reads it as it is
+				continue
+		skeleton.set_bone_pose(i, pose)
+		if flat:
+			_skel_poses[i] = pose
+	if flat:
+		_skel_rig_pose(dt)
+	else:
+		_pose_deform(dt)
+		PeopleBodies.pose_shoulders(skeleton, _shoulders)
 	_pose_fingers()
 	_keep_in_cull_box(inv)
+
+
+# --- His deform rig and shoulder helpers, flat (sixty-people step 5) ---------------------------
+
+## The A/B switch (perf_bench `--flat-ab`): on, the deform rig's and shoulder helpers' poses are
+## worked out flat (`_skel_rig_pose`) from the 17 bones' poses as he just set them; off, as before
+## (`DeformRig.pose`, `PeopleBodies.pose_shoulders`: each bone's pose read back from the skeleton,
+## the maths through a script's functions). The same bones either way (tests/test_people_tick.gd).
+static var flat_skeleton := true
+## Bone index -> its pose this tick: the 17 as set, those of the rig worked out from them.
+var _skel_poses: Array[Transform3D] = []
+## The deform rig (DeformRig.Bone) and the shoulder helpers (PeopleBodies.ShoulderBone) as his own
+## packed arrays (`_skel_rig`, taken once and again if his rig changes), so the maths is a flat run
+## of his own members and locals, with no other object's fields read and no script function called.
+## (Flat, it's about half the time; it was written for the worker pool, where a script's calls and
+## other objects' fields take a shared name's count, and Transform3D and Basis values the engine's
+## shared allocator, on every worker at once: four workers ran it slower than one. docs/briefs/
+## sixty-people.md step 5.)
+var _skel_rig_n := -1
+var _dr_bone := PackedInt32Array()
+var _dr_kind := PackedInt32Array()
+var _dr_side := PackedInt32Array()
+var _dr_parent := PackedInt32Array()
+var _dr_child := PackedInt32Array()
+var _dr_pivot := PackedVector3Array()
+var _dr_axis := PackedVector3Array()
+var _dr_hang := PackedVector3Array()
+var _dr_share := PackedFloat32Array()
+var _dr_rest: Array[Transform3D] = []
+var _dr_punrest: Array[Transform3D] = []
+var _dr_cunrest: Array[Transform3D] = []
+var _sh_bone := PackedInt32Array()
+var _sh_chest := PackedInt32Array()
+var _sh_arm := PackedInt32Array()
+var _sh_pivot := PackedVector3Array()
+var _sh_share := PackedFloat32Array()
+var _sh_rest: Array[Transform3D] = []
+var _sh_cunrest: Array[Transform3D] = []
+var _sh_aunrest: Array[Transform3D] = []
+## A shoulder helper's chest bone that neither the 17 nor the rig sets (read from the skeleton).
+var _sh_read := PackedInt32Array()
+## The tuning's clavicle numbers, taken once a physics frame for everyone (SkeletonTuning:
+## clav_blend, clav_raise_from, clav_rise_per_deg, clav_drop_max, clav_rise_max,
+## clav_forward_per_reach, clav_back_per_deg, clav_back_max, clav_forward_max).
+static var _skel_tn := PackedFloat32Array()
+static var _skel_tn_frame := -1
+
+
+## The rig's numbers into his packed arrays.
+func _skel_rig() -> void:
+	_skel_rig_n = _deform.size() * 100 + _shoulders.size()
+	for arr: Variant in [_dr_bone, _dr_kind, _dr_side, _dr_parent, _dr_child, _dr_pivot, _dr_axis, _dr_hang,
+			_dr_share, _dr_rest, _dr_punrest, _dr_cunrest, _sh_bone, _sh_chest, _sh_arm, _sh_pivot,
+			_sh_share, _sh_rest, _sh_cunrest, _sh_aunrest, _sh_read]:
+		arr.clear()
+	for e in _deform:
+		_dr_bone.append(e.bone)
+		_dr_kind.append(e.kind)
+		_dr_side.append(e.side)
+		_dr_parent.append(e.parent)
+		_dr_child.append(e.child)
+		_dr_pivot.append(e.pivot)
+		_dr_axis.append(e.axis)
+		_dr_hang.append(e.hang)
+		_dr_share.append(e.share)
+		_dr_rest.append(e.rest)
+		_dr_punrest.append(e.parent_unrest)
+		_dr_cunrest.append(e.child_unrest)
+	for e in _shoulders:
+		_sh_bone.append(e.bone)
+		_sh_chest.append(e.chest)
+		_sh_arm.append(e.arm)
+		_sh_pivot.append(e.pivot)
+		_sh_share.append(e.share)
+		_sh_rest.append(e.rest)
+		_sh_cunrest.append(e.chest_unrest)
+		_sh_aunrest.append(e.arm_unrest)
+		if e.chest >= _bone_parts.size() and not _dr_bone.has(e.chest):
+			_sh_read.append(e.chest)
+
+
+## The deform rig's poses and the shoulder helpers', set, from the 17 in `_skel_poses`: the maths
+## of `DeformRig.bone_pose` (with `twist_of`, `clavicle_turn`) and `PeopleBodies.shoulder_pose`,
+## inline (change both). A clavicle's lift (the rig's one state) stays on his DeformRig.Bone.
+func _skel_rig_pose(dt: float) -> void:
+	if _skel_rig_n != _deform.size() * 100 + _shoulders.size():
+		_skel_rig()
+	var f := Engine.get_physics_frames()
+	if f != _skel_tn_frame or _skel_tn.is_empty():
+		_skel_tn_frame = f
+		var t := SkeletonTuning.shared()
+		_skel_tn = PackedFloat32Array([t.clav_blend, t.clav_raise_from, t.clav_rise_per_deg, t.clav_drop_max,
+				t.clav_rise_max, t.clav_forward_per_reach, t.clav_back_per_deg, t.clav_back_max, t.clav_forward_max])
+	var tn := _skel_tn
+	var on := DeformRig.on
+	var extra := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
+	var clip: Array[Quaternion] = [Quaternion.IDENTITY, Quaternion.IDENTITY]
+	var clip_w := PackedFloat32Array([0.0, 0.0])
+	if on and not _deform.is_empty():
+		var d := _deform_drive()
+		for k in 2:
+			extra[k] = d[0][k]
+			if d[1][k] is Quaternion:
+				clip[k] = d[1][k]
+				clip_w[k] = float(d[2][k])
+	for k in _dr_bone.size():
+		var mp := _skel_poses[_dr_parent[k]] * _dr_punrest[k]
+		var mc := _skel_poses[_dr_child[k]] * _dr_cunrest[k]
+		var kind := _dr_kind[k]
+		var pose_k: Transform3D
+		if not on:
+			pose_k = (mc if kind == 1 else mp) * _dr_rest[k]
+		else:
+			var rel := (mp.basis.inverse() * mc.basis).get_rotation_quaternion()
+			var turn: Quaternion
+			if kind == 0:
+				var side := _dr_side[k]
+				var e := _deform[k]
+				var want := extra[side] if side < 2 else Vector2.ZERO
+				var lift := want if dt <= 0.0 else e.lift.lerp(want, clampf(dt * tn[0], 0.0, 1.0))
+				e.lift = lift
+				# (`DeformRig.clavicle_turn`.)
+				var arm := rel * _dr_hang[k]
+				var raise := rad_to_deg(acos(clampf(-arm.y, -1.0, 1.0)))
+				var past := maxf(0.0, raise - tn[1])
+				var rise := clampf(past * tn[2] + lift.x, -tn[3], tn[4])
+				var fwd := clampf(-arm.z * tn[5] - past * tn[6] + lift.y, -tn[7], tn[8])
+				var axis := _dr_axis[k]
+				var up_axis := axis.cross(Vector3.UP).normalized()
+				var fwd_axis := axis.cross(Vector3.FORWARD).normalized()
+				turn = Quaternion(fwd_axis, deg_to_rad(fwd)) * Quaternion(up_axis, deg_to_rad(rise))
+				var cw := clip_w[side] if side < 2 else 0.0
+				if cw > 0.0:
+					turn = turn.slerp(clip[side], clampf(cw, 0.0, 1.0))
+			else:
+				# (`DeformRig.twist_of`.)
+				var axis := _dr_axis[k]
+				var v := Vector3(rel.x, rel.y, rel.z)
+				var p := axis * v.dot(axis)
+				var tw := Quaternion(p.x, p.y, p.z, rel.w)
+				if tw.length_squared() < 1e-12:
+					tw = Quaternion.IDENTITY
+				else:
+					tw = tw.normalized()
+					if tw.w < 0.0:
+						tw = -tw
+				var share := _dr_share[k]
+				turn = (rel * tw.inverse()) * Quaternion.IDENTITY.slerp(tw, share) if kind == 1 \
+						else Quaternion.IDENTITY.slerp(tw, share)
+			var b := Basis(turn)
+			var pivot := _dr_pivot[k]
+			pose_k = (mp * Transform3D(b, pivot - b * pivot)) * _dr_rest[k]
+		_skel_poses[_dr_bone[k]] = pose_k
+		skeleton.set_bone_pose(_dr_bone[k], pose_k)
+	for c in _sh_read:
+		_skel_poses[c] = skeleton.get_bone_pose(c)
+	for k in _sh_bone.size():
+		# (`PeopleBodies.shoulder_pose`.)
+		var mc := _skel_poses[_sh_chest[k]] * _sh_cunrest[k]
+		var rel := mc.affine_inverse() * (_skel_poses[_sh_arm[k]] * _sh_aunrest[k])
+		var share := _sh_share[k]
+		var b := Basis(Quaternion.IDENTITY.slerp(rel.basis.get_rotation_quaternion(), share))
+		var pivot := _sh_pivot[k]
+		var part := Transform3D(b, pivot + (rel * pivot - pivot) * share - b * pivot)
+		var pose_k := mc * part * _sh_rest[k]
+		_skel_poses[_sh_bone[k]] = pose_k
+		skeleton.set_bone_pose(_sh_bone[k], pose_k)
 
 
 ## His skin's culling box (each skin mesh's custom_aabb, in the skeleton's space, which is his
@@ -1327,6 +1508,13 @@ var skinned_fingers := false
 func _pose_deform(dt: float) -> void:
 	if _deform.is_empty():
 		return
+	var d := _deform_drive()
+	DeformRig.pose(skeleton, _deform, d[0], d[1], 0.0, dt, null, d[2])
+
+
+## What drives his clavicles this tick, [extra lift a side, a clip's turn a side, its weight a
+## side], from his pose and clips (his own data only: the skeleton's half on a worker reads it).
+func _deform_drive() -> Array:
 	var target: Dictionary = POSES.get(pose, {}) if not limp else {}
 	var extra := [Vector2.ZERO, Vector2.ZERO]
 	for k in 2:
@@ -1357,7 +1545,7 @@ func _pose_deform(dt: float) -> void:
 				# The played clip leads his arm without a channel: the drive takes it back as it comes on.
 				clip[k] = lq
 				ws[k] = lk * (1.0 - cw)
-	DeformRig.pose(skeleton, _deform, extra, clip, 0.0, dt, null, ws)
+	return [extra, clip, ws]
 
 
 ## One skinned finger bone: what it follows and the numbers its bend takes, worked out once (a
