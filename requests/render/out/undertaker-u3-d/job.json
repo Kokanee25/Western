@@ -1,0 +1,7 @@
+{
+ "ok": false,
+ "started": "2026-12-03T16:10:52+00:00",
+ "month_spend_before": 2.439091216234374,
+ "balance_before": 7.3345118165,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log"
+}

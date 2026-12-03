@@ -1,0 +1,203 @@
+{
+  "_doc": "A toe-pincher in planed pine, not yet stained (#1477; the stock an undertaker kept made up in his cellar, the target's pale coffins on their racks): as `coffin_hex`, 1.95 m long, no handles or plate till it's sold and finished. 8 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "coffin_pine",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.5,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "base",
+      "kind": "post",
+      "size": [
+        1.95,
+        0.022,
+        0.58
+      ],
+      "at": [
+        0.0,
+        0.011,
+        0.0
+      ],
+      "look": "pbr:coffin_pine",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_pine",
+        "part": "Base"
+      }
+    },
+    {
+      "id": "wall0",
+      "kind": "furniture_frame",
+      "size": [
+        0.5584,
+        0.4,
+        0.022
+      ],
+      "at": [
+        -0.7125,
+        0.222,
+        -0.235
+      ],
+      "rot": [
+        0,
+        11.833645306160674,
+        0
+      ],
+      "look": "pbr:coffin_pine",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_pine",
+        "part": "Wall0"
+      }
+    },
+    {
+      "id": "wall1",
+      "kind": "furniture_frame",
+      "size": [
+        1.461,
+        0.4,
+        0.022
+      ],
+      "at": [
+        0.2625,
+        0.222,
+        -0.19
+      ],
+      "rot": [
+        0,
+        -7.989326766396895,
+        0
+      ],
+      "look": "pbr:coffin_pine",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_pine",
+        "part": "Wall1"
+      }
+    },
+    {
+      "id": "wall2",
+      "kind": "furniture_frame",
+      "size": [
+        0.202,
+        0.4,
+        0.022
+      ],
+      "at": [
+        0.975,
+        0.222,
+        0.0
+      ],
+      "rot": [
+        0,
+        -90.0,
+        0
+      ],
+      "look": "pbr:coffin_pine",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_pine",
+        "part": "Wall2"
+      }
+    },
+    {
+      "id": "wall3",
+      "kind": "furniture_frame",
+      "size": [
+        1.461,
+        0.4,
+        0.022
+      ],
+      "at": [
+        0.2625,
+        0.222,
+        0.19
+      ],
+      "rot": [
+        0,
+        -172.01067323360311,
+        0
+      ],
+      "look": "pbr:coffin_pine",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_pine",
+        "part": "Wall3"
+      }
+    },
+    {
+      "id": "wall4",
+      "kind": "furniture_frame",
+      "size": [
+        0.5584,
+        0.4,
+        0.022
+      ],
+      "at": [
+        -0.7125,
+        0.222,
+        0.235
+      ],
+      "rot": [
+        0,
+        168.16635469383934,
+        0
+      ],
+      "look": "pbr:coffin_pine",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_pine",
+        "part": "Wall4"
+      }
+    },
+    {
+      "id": "wall5",
+      "kind": "furniture_frame",
+      "size": [
+        0.382,
+        0.4,
+        0.022
+      ],
+      "at": [
+        -0.975,
+        0.222,
+        0.0
+      ],
+      "rot": [
+        0,
+        90.0,
+        0
+      ],
+      "look": "pbr:coffin_pine",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_pine",
+        "part": "Wall5"
+      }
+    },
+    {
+      "id": "lid",
+      "kind": "furniture_top",
+      "size": [
+        1.99,
+        0.026,
+        0.62
+      ],
+      "at": [
+        0.0,
+        0.435,
+        0.0
+      ],
+      "look": "pbr:coffin_pine",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_pine",
+        "part": "Lid"
+      }
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

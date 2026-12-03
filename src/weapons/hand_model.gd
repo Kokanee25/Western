@@ -35,6 +35,12 @@ var fingers := {}  # name -> Array[Node3D] segments
 var _trigger := 0.0
 var _off := 0.0
 var _thumb_reach := 0.0
+## Off the grip, loading (`set_loading`): how far (0..1), and the pinch it goes to.
+var _load := 0.0
+var _load_grip := {}
+var _load_thumb: Array = []
+var _grip: Dictionary
+var _grip_at: Transform3D
 
 
 func _ready() -> void:
@@ -53,9 +59,10 @@ func _build() -> void:
 	# The arm bends at the elbow from your right shoulder (HeldHand.shoulder).
 	held.shoulder = ShotgunViewmodel.SHOULDER_R
 	held.elbow_pole = ShotgunViewmodel.ELBOW_POLE_R
-	var grip: Dictionary = HeldHand.hold("colt.grip", GRIP)
-	for f: String in grip:
-		held.grasp(f, grip[f])
+	_grip_at = held.transform
+	_grip = HeldHand.hold("colt.grip", GRIP)
+	for f: String in _grip:
+		held.grasp(f, _grip[f])
 	for f: String in held.fingers:
 		var bones: Array[Node3D] = []
 		bones.assign(held.fingers[f])
@@ -73,6 +80,9 @@ func set_trigger(amount: float, off := 0.0) -> void:
 	if held == null:
 		return
 	var on := lerpf(HeldHand.hold("colt.trigger_rest", TRIGGER_REST), HeldHand.hold("colt.trigger_pull", TRIGGER_PULL), amount)
+	# Loading, it leaves the frame for the pinch (`set_loading`).
+	on = lerpf(on, float(_load_grip.get("index", on)), _load)
+	off *= 1.0 - _load
 	if off <= 0.0:
 		held.grasp("index", on)
 		return
@@ -90,4 +100,30 @@ func set_thumb(amount: float) -> void:
 	if held:
 		var r: Array = HeldHand.hold("colt.thumb_rest", THUMB_REST)
 		var c: Array = HeldHand.hold("colt.thumb_cock", THUMB_COCK)
-		held.thumb_pose((r[0] as Vector3).lerp(c[0], amount), lerpf(r[1], c[1], amount), lerpf(r[2], c[2], amount))
+		var root := (r[0] as Vector3).lerp(c[0], amount)
+		var b1 := lerpf(r[1], c[1], amount)
+		var b2 := lerpf(r[2], c[2], amount)
+		if _load > 0.0 and _load_thumb.size() == 3:
+			root = root.lerp(_load_thumb[0], _load)
+			b1 = lerpf(b1, _load_thumb[1], _load)
+			b2 = lerpf(b2, _load_thumb[2], _load)
+		held.thumb_pose(root, b1, b2)
+
+
+## The hand off the grip, to load (#1455: the gun's in the left hand and this one works the gate, the
+## rod and the rounds). `k` 0 on the grip .. 1 at `at` (the hand's place in this node's space), its
+## fingers going from the grip to `grip` (HeldHand.grasp a finger) and `thumb` (a thumb pose): a
+## pinch. On the way it swings out to the gun's right, round the grip, not through it.
+func set_loading(k: float, at: Transform3D, grip: Dictionary, thumb: Array) -> void:
+	if k <= 0.0 and _load <= 0.0:
+		return
+	_load = k
+	_load_grip = grip
+	_load_thumb = thumb
+	var t := _grip_at.interpolate_with(at, k)
+	t.origin += Vector3(0.035, -0.01, 0.02) * sin(k * PI)
+	held.transform = t
+	for f: String in _grip:
+		held.grasp(f, lerpf(_grip[f], float(grip.get(f, _grip[f])), k))
+	set_trigger(_trigger, _off)
+	set_thumb(_thumb_reach)

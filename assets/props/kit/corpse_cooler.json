@@ -1,5 +1,5 @@
 {
-  "_doc": "The corpse cooler (#1181, baked #1474; sold from the 1870s, the period note: a box with an ice pan over the chest): a panelled case of stained pine 2.15 m by 0.66 on four turned legs, lined with sheet zinc rolled over its rim, a zinc pan on the chest and two blocks of ice in it, a drain at the foot (+x). Open, its lid off. 12 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "_doc": "The corpse cooler (#1181, baked #1474; sold from the 1870s, the period note: a box with an ice pan over the chest): a panelled case of stained pine 2.15 m by 0.66 on four turned legs, lined with sheet zinc rolled over its rim, a zinc pan on the chest and two blocks of ice in it, a drain at the foot (+x). Open, its lid off. 13 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "corpse_cooler",
   "kind": "members",
   "fixture": true,
@@ -132,7 +132,17 @@
         "shape": "mesh",
         "model": "corpse_cooler",
         "part": "WallB"
-      }
+      },
+      "dress": [
+        {
+          "look": "pbr:corpse_cooler",
+          "draw": {
+            "shape": "mesh",
+            "model": "corpse_cooler",
+            "part": "Bands"
+          }
+        }
+      ]
     },
     {
       "id": "wall_f",
@@ -153,7 +163,17 @@
         "shape": "mesh",
         "model": "corpse_cooler",
         "part": "WallF"
-      }
+      },
+      "dress": [
+        {
+          "look": "pbr:corpse_cooler",
+          "draw": {
+            "shape": "mesh",
+            "model": "corpse_cooler",
+            "part": "Hasp"
+          }
+        }
+      ]
     },
     {
       "id": "end_w",
@@ -259,6 +279,53 @@
         "model": "corpse_cooler",
         "part": "Ice2"
       }
+    },
+    {
+      "id": "lid",
+      "kind": "trim",
+      "size": [
+        2.15,
+        0.66,
+        0.03
+      ],
+      "at": [
+        0.0,
+        1.25,
+        -0.315
+      ],
+      "wood": "weathered_pine",
+      "look": "pbr:corpse_cooler",
+      "draw": {
+        "shape": "mesh",
+        "model": "corpse_cooler",
+        "part": "Lid"
+      },
+      "dress": [
+        {
+          "look": "pbr:corpse_cooler",
+          "draw": {
+            "shape": "mesh",
+            "model": "corpse_cooler",
+            "part": "LidZinc"
+          }
+        },
+        {
+          "look": "pbr:corpse_cooler",
+          "draw": {
+            "shape": "mesh",
+            "model": "corpse_cooler",
+            "part": "Window"
+          }
+        },
+        {
+          "look": "pbr:corpse_cooler",
+          "draw": {
+            "shape": "mesh",
+            "model": "corpse_cooler",
+            "part": "Hinges"
+          }
+        }
+      ]
     }
   ],
   "factory": "tools/props/undertaker.py"

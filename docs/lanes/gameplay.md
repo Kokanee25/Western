@@ -121,3 +121,6 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - Tests at night in the valley turn the murder off (`-- --no-murder`); a drawn rifle on Main Street sets the
   gang off (use the rope range).
 - `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
+- Bridge commands: LAYOUT "The dev bridge". `bridge.py start` is the old town (the gang, the store, the widow) unless
+  `--game-args=--world=valley` or a story `--mission=`; clock held (`clock on`).
+- **The Colt in first person** (#1455): `docs/briefs/fp-view.md`; the lines are in `docs/lanes/characters.md`.
