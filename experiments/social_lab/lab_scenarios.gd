@@ -36,7 +36,7 @@ const VERBS := {
 	"let_go_sarge": {"via": "drunk", "verb": "let_go"},
 	"arrest": {"via": "arrest", "target": true},
 	"helped": {"via": "missing", "why": "no general help verb (only No Law's carry of Earl, an act)"},
-	"cheated_at_cards": {"via": "missing", "why": "Harlan can't cheat at the cards (he can only call a cheat)"},
+	"cheated_at_cards": {"via": "table", "verb": "cheated", "where": "hall:saloon"},
 	"ignored_crime": {"via": "law", "verb": "ignored_crime"},
 	"look_away": {"via": "law", "verb": "looked_away"},
 	"detain": {"via": "missing", "why": "no detain short of the arrest of a man who's given up"},
@@ -269,6 +269,48 @@ func _target(t: RefCounted) -> StringName:
 	return here[t.rng.randi() % here.size()]
 
 
+## Harlan cheats at the cards (#1483): no bodies, so each man sat sees it by the game's own rules (TableCheat)
+## at a lit table across from him, his eyes on the deal; those who do answer by the game's ladder (a word,
+## the hand thrown in, the pot back, called out loud, a hand to his gun: its line said), and it goes in as
+## ValleyFolk._on_table_deed hands it on. Seen by nobody, nothing.
+func _cheated(t: RefCounted, seated: Array, at: Vector3) -> bool:
+	var data: Dictionary = CardGame.data_file()
+	var d: Dictionary = data.get("you_cheat", {})
+	var form := "bottom" if t.rng.randf() < 0.5 else "palm"
+	var pot: int = t.rng.randi_range(3, 14)
+	var noticed: Array = []
+	var best := -1
+	var top: HumanBody = null
+	for m: HumanBody in seated:
+		var row: Dictionary = (d.get("man", {}) as Dictionary).duplicate()
+		row.merge((d.get("men", {}) as Dictionary).get(String(m.person_id), {}), true)
+		var c := TableCheat.chance(d, form, t.rng.randf_range(5.0, 60.0), 20.0, 1.3, float(row.get("eye", 0.5)), float(row.get("drink", 0.0)), 0.0)
+		if t.rng.randf() >= c:
+			continue
+		noticed.append(m)
+		var temper := float(row.get("temper", 0.4))
+		var warmth := TownRegard.warmth(t.folk.regard.opinions(m.person_id))
+		var times := int(float((t.folk.regard.deeds.get(m.person_id, {}) as Dictionary).get("_n_cheated", 0.0)) / 2.0)
+		var r := TableCheat.rung(d, TableCheat.score(d, temper, 0.5, pot, warmth, times), temper, pot)
+		if r > best:
+			best = r
+			top = m
+	if top == null:
+		return false
+	var ans := TableCheat.ANSWERS[best]
+	var kind := {&"look": "", &"word": "cheat_word", &"throw_in": "cheat_throw", &"pot_back": "cheat_pot", &"called": "cheat_called", &"gun": "cheat_gun"}[ans] as String
+	var lines: Array = (data.get("lines", {}) as Dictionary).get(kind, [])
+	if not lines.is_empty():
+		t.said(top.person_id, "card." + kind, String(lines[t.rng.randi() % lines.size()]), "cards", HARLAN)
+	var loud := best >= TableCheat.ANSWERS.find(&"called")
+	for m: HumanBody in noticed:
+		t.folk.regard.saw_harlan("cheated", at, t.harlan, m, [], true)
+	if loud:
+		t.folk.regard.saw_harlan("cheated_told", at, t.harlan, null, seated)
+	t.folk.news.table(&"cheated", {"men": noticed, "by": top, "loud": loud, "table": seated}, at)
+	return true
+
+
 ## Harlan does `v` where he is (with whoever's there). Logged with its answers.
 func verb(t: RefCounted, v: String) -> void:
 	var spec: Dictionary = VERBS.get(v, {"via": "missing"})
@@ -337,12 +379,19 @@ func verb(t: RefCounted, v: String) -> void:
 			if seated.is_empty():
 				rec.no_target = int(rec.no_target) + 1
 				return
-			var accused: HumanBody = seated[t.rng.randi() % seated.size()] if String(vb).begins_with("cheat") else null
-			# As ValleyFolk._on_table_deed hands it on (its pot's place is the lab's room).
-			t.folk.regard.saw_harlan(String(vb), at, t.harlan, null, seated, false, accused)
-			if accused != null:
-				t.folk.regard.saw_harlan("caught_him" if vb == &"cheat_true" else "accused_him", at, t.harlan, accused, [], true)
-			t.folk.news.table(vb, {"men": seated, "accused": accused}, at)
+			if vb == &"cheated":
+				if not _cheated(t, seated, at):
+					# Seen by nobody (#1483): nothing to answer; counted apart, as a verb with nobody to do it to.
+					rec.unseen = int(rec.get("unseen", 0)) + 1
+					rec.no_target = int(rec.no_target) + 1
+					return
+			else:
+				var accused: HumanBody = seated[t.rng.randi() % seated.size()] if String(vb).begins_with("cheat") else null
+				# As ValleyFolk._on_table_deed hands it on (its pot's place is the lab's room).
+				t.folk.regard.saw_harlan(String(vb), at, t.harlan, null, seated, false, accused)
+				if accused != null:
+					t.folk.regard.saw_harlan("caught_him" if vb == &"cheat_true" else "accused_him", at, t.harlan, accused, [], true)
+				t.folk.news.table(vb, {"men": seated, "accused": accused}, at)
 		"night":
 			t.folk.news.night(StringName(v), bodies_in(t, area), at)
 		"drunk":
