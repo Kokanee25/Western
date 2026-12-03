@@ -704,7 +704,7 @@ def rack():
         parts.append((box("Pm%d" % (sx > 0), [0.08, N.RACK_MID_H, 0.08], (sx * (L * 0.5 - 0.04), N.RACK_MID_H * 0.5, 0.0), bevel=0.008), "pine_raw"))
     for j, y in enumerate(N.RACK_TIERS):  # (#1490: the upper tier lowered, its front rail set back to the middle)
         for s, n in ((-1, "b"), (1, "f")):
-            z = s * (D * 0.5 - 0.04) if (j == 0 or s < 0) else 0.0
+            z = s * (D * 0.5 - 0.04) if (j == 0 or s > 0) else 0.0
             parts.append((box("Rail%d%s" % (j, n), [L - 0.16, 0.08, 0.05], (0, y - 0.04, z), bevel=0.006), "pine_raw"))
         for k, x in enumerate((-0.7, 0.7)):
             parts.append((box("Bearer%d%d" % (j, k), [0.08, 0.04, D - 0.08], (x, y + 0.02, 0), bevel=0.005), "pine_raw"))

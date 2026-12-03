@@ -219,7 +219,7 @@
       "at": [
         0.0,
         0.86,
-        -0.66
+        0.0
       ],
       "look": "pbr:coffin_rack",
       "draw": {
@@ -239,7 +239,7 @@
       "at": [
         0.0,
         0.86,
-        0.0
+        0.66
       ],
       "look": "pbr:coffin_rack",
       "draw": {

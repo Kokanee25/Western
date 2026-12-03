@@ -552,7 +552,7 @@ def coffin_rack():
         ms.append(drawn(member(pid, "post", [0.08, RACK_MID_H, 0.08], [sx * (L * 0.5 - 0.04), RACK_MID_H * 0.5, 0.0]), "coffin_rack", "Pm%d" % (sx > 0)))
     for j, y in enumerate(RACK_TIERS):
         for s, n in ((-1, "b"), (1, "f")):
-            z = s * (D * 0.5 - 0.04) if (j == 0 or s < 0) else 0.0
+            z = s * (D * 0.5 - 0.04) if (j == 0 or s > 0) else 0.0
             ms.append(drawn(member("rail%d%s" % (j, n), "furniture_frame", [L - 0.16, 0.08, 0.05], [0, y - 0.04, z]), "coffin_rack", "Rail%d%s" % (j, n)))
         for k, x in enumerate((-0.7, 0.7)):
             ms.append(drawn(member("bearer%d%d" % (j, k), "furniture_top", [0.08, 0.04, D - 0.08], [x, y + 0.02, 0]), "coffin_rack", "Bearer%d%d" % (j, k)))
