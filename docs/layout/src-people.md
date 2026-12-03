@@ -28,7 +28,11 @@
   `near_trouble`, `woken`, `seen`, `aimed`); `perf_bench --folk=N` (`tools/folk_copies.gd`);
   `tools/people_after_blast.gd` (before and after a stick, `--spec`; `PeopleTick.time_by_why`).
 - `src/people/` — `Senses` (per person: sight cone + light + line of sight + movement/crouch;
-  hearing via `Events.noise`; `known[who]` last seen/heard), `SightLight` (the light a man is seen
+  hearing via `Events.noise`; `known[who]` last seen/heard; a look shared since #1439: `PeopleGrid`
+  gathers the people once a frame with a 32 m grid and what each shows (points, light, reach, pace),
+  a look takes in those within 64 m plus those he's aware of, skips a man out of view and mind, and
+  asks its lines in one `Sight.lines` batch on WORLD|SIGHT_GLASS, its answers `_visibility`'s,
+  `tests/test_senses.gd`), `SightLight` (the light a man is seen
   by, in lux: the sky's where it reaches him, open overhead or through a roofed spot's open sides,
   at least a shut room's 3 %; plus every lit `OilLamp` (group `oil_lamps`) with a clear line to his
   chest, falling off as the lamp is drawn; his reach goes with log(lux), 14 m at a night sky's
@@ -355,6 +359,20 @@
   No Law's night the same way (#1284): `TownNews.night` (`NIGHT_NEWS`, kind `night`, `news.night.<verb>[.you]`).
   It starts things: `invite` (you stood within `invite.m` `after_s`, a chair free), `needle` (the hand
   after a pot of `needle_pot`+). Bench: `experiments/answers/` (the table's verbs).
+  **Your cheat** (#1483; `TableCheat` `src/people/table_cheat.gd`, data `you_cheat`; `tests/test_table_cheat.gd`,
+  `tests/test_card_you_cheat.gd`): the deal goes round to you too (`you_deal`); reload (R, X) held (PlayerCards
+  `_table()`, `force_cheat`; bridge `cards cheat [off]`) through your deal deals your last card off the bottom, at
+  your draw palms one (`you_cheating`, `_pairing`: a card pairing your best). `_you_cheated(form)`: each man at the
+  table and anyone within `far_m` (`_onlookers`) sees it only if his Senses `sees` you, then `TableCheat.chance` (his
+  eyes' angle to your hands, `light_on` you, distance, his `eye`/`drink` row, the form's `hide`, your drink);
+  `last_cheat` (chances, noticed, rungs, answer). Seen, `_answer_cheat`: the hardest of `TableCheat.rung` (temper,
+  his brain's nerve, the pot, his TownRegard warmth, times caught) answers: look (`_glare`), `cheat_word`, his hand
+  thrown in, the pot back (`_pot_back`, each seat's `paid`), called out loud (Events.shouted `cheat`), a hothead's
+  hand to his hip (`gun`: `gun.temper` and `gun.pot`; Relations `cheated` when he has a ladder); a second man backs
+  him. `you_did` `cheat` (unseen: nothing) / `cheated` -> ValleyFolk: TownRegard `cheated` (each who saw, to him),
+  `cheated_told` (loud: the table and who sees you), TownNews `table` `cheated` (held by who saw it; loud, the room
+  too; lines `news.cards.cheated[.you]`). `refuses` (ValleyFolk.refuses_you, TownNews.caught_cheating within
+  `refuse_days`): sat with such a man you're not dealt in (`refuse`, `you_did` `refused`).
 - **`CompanionBrain`** (`src/people/companion_brain.gd`, #843, No Justice step 1; data
   `config/companion_joe.json`; `tests/test_companion.gd`): Joe, the one full companion. An
   `OutlawBrain` (variant D and the trial's fixes, "D+") on your side: `follow_man(player)`;

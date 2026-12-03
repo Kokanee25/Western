@@ -1,5 +1,5 @@
 {
-  "_doc": "A toe-pincher coffin open for viewing (#1181): as `coffin_hex` with no lid (it stands beside on trestles: `coffin_lid`), a pleated white cotton lining and a pillow; for the parlour's bier. Nobody in it. 9 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "A toe-pincher coffin open for viewing (#1181): as `coffin_hex` in planed pine (#1487: the target's pale box; stained it read near-black) with no lid (it stands beside on trestles: `coffin_lid`), a pleated white cotton lining and a pillow; for the parlour's bier. Nobody in it. 9 physics bodies. Written by tools/props/undertaker.py.",
   "id": "coffin_hex_open",
   "kind": "members",
   "fixture": true,

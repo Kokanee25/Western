@@ -143,7 +143,34 @@
         "shape": "mesh",
         "model": "ice_bin",
         "part": "Block0"
-      }
+      },
+      "dress": [
+        {
+          "look": "glass:ice_shell",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.412,
+                  0.432,
+                  0.372
+                ],
+                "at": [
+                  -0.3,
+                  0.61,
+                  -0.2
+                ],
+                "rot": [
+                  0.0,
+                  -2.67,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "block1",
@@ -164,7 +191,34 @@
         "shape": "mesh",
         "model": "ice_bin",
         "part": "Block1"
-      }
+      },
+      "dress": [
+        {
+          "look": "glass:ice_shell",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.412,
+                  0.432,
+                  0.372
+                ],
+                "at": [
+                  0.15,
+                  0.61,
+                  -0.2
+                ],
+                "rot": [
+                  0.0,
+                  1.5,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "block2",
@@ -185,7 +239,34 @@
         "shape": "mesh",
         "model": "ice_bin",
         "part": "Block2"
-      }
+      },
+      "dress": [
+        {
+          "look": "glass:ice_shell",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.412,
+                  0.432,
+                  0.372
+                ],
+                "at": [
+                  -0.3,
+                  0.61,
+                  0.2
+                ],
+                "rot": [
+                  0.0,
+                  -0.45,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "block3",
@@ -206,7 +287,34 @@
         "shape": "mesh",
         "model": "ice_bin",
         "part": "Block3"
-      }
+      },
+      "dress": [
+        {
+          "look": "glass:ice_shell",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.412,
+                  0.432,
+                  0.372
+                ],
+                "at": [
+                  0.15,
+                  0.61,
+                  0.2
+                ],
+                "rot": [
+                  0.0,
+                  -1.29,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "chip",
@@ -227,7 +335,34 @@
         "shape": "mesh",
         "model": "ice_bin",
         "part": "Chip"
-      }
+      },
+      "dress": [
+        {
+          "look": "glass:ice_shell",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.412,
+                  0.212,
+                  0.312
+                ],
+                "at": [
+                  0.2,
+                  0.92,
+                  0.0
+                ],
+                "rot": [
+                  0.0,
+                  6.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "factory": "tools/props/undertaker.py"
