@@ -1,37 +1,37 @@
-{"command": "@godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --guns=revolver --light=both", "reply": "       [3] place (res://src/audio/game_audio.gd:227)\n       [4] play (res://src/audio/game_audio.gd:208)\n       [5] gunshot (res://src/audio/game_audio.gd:48)\n       [6] _fire (res://src/weapons/revolver_viewmodel.gd:380)\n       [7] _shoot (res://experiments/viewmodel_rig/game_views.gd:176)\n       [8] _pose (res://experiments/viewmodel_rig/game_views.gd:209)\n       [9] _run (res://experiments/viewmodel_rig/game_views.gd:82)\n       [10] _frames (res://experiments/viewmodel_rig/game_views.gd:124)\nERROR: a physics query outside the physics frame: res://src/audio/game_audio.gd:349 in slaps (game_audio.gd:349 <- game_audio.gd:51 <- revolver_viewmodel.gd:380 <- game_views.gd:176)\n   at: push_error (core/variant/variant_utility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _outside (res://src/world/world.gd:52)\n       [1] space (res://src/world/world.gd:37)\n       [2] slaps (res://src/audio/game_audio.gd:349)\n       [3] gunshot (res://src/audio/game_audio.gd:51)\n       [4] _fire (res://src/weapons/revolver_viewmodel.gd:380)\n       [5] _shoot (res://experiments/viewmodel_rig/game_views.gd:176)\n       [6] _pose (res://experiments/viewmodel_rig/game_views.gd:209)\n       [7] _run (res://experiments/viewmodel_rig/game_views.gd:82)\n       [8] _frames (res://experiments/viewmodel_rig/game_views.gd:124)", "secs": 30.6}
-{"command": "@start --size=1280x720", "reply": "game up (pid 1010, port 8737)", "secs": 29.1}
-{"command": "gun_arms out=/job/out/street_day hour=16 guns=revolver", "reply": "{\"cmd\": \"gun_arms out=/job/out/street_day hour=16 guns=revolver\", \"ok\": true, \"out\": \"/job/out/street_day\", \"shots\": [\"arms_revolver_idle.png\", \"arms_revolver_aimed.png\", \"arms_revolver_cocked.png\", \"arms_revolver_firing.png\", \"arms_revolver_reloading.png\"], \"t\": 14.3}", "secs": 64.6}
-{"command": "goto saloon_porch", "reply": "{\"at\": [10.0, 0.77, -1.5], \"cmd\": \"goto saloon_porch\", \"facing\": 90.0, \"ok\": true, \"t\": 14.42}", "secs": 0.1}
-{"command": "turn 180", "reply": "{\"cmd\": \"turn 180\", \"facing\": 270.0, \"ok\": true, \"pitch\": 0.7, \"t\": 14.52}", "secs": 0.1}
-{"command": "gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver", "reply": "{\"cmd\": \"gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver\", \"ok\": true, \"out\": \"/job/out/porch_night\", \"shots\": [\"arms_revolver_idle.png\", \"arms_revolver_aimed.png\", \"arms_revolver_cocked.png\", \"arms_revolver_firing.png\", \"arms_revolver_reloading.png\"], \"t\": 30.88}", "secs": 16.4}
-{"command": "@stop", "reply": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 31.02}", "secs": 2.2}
-{"command": "@start --size=960x540 --fps=30 --movie=/job/out/frames/f.png", "reply": "game up (pid 1185, port 8737)", "secs": 29.1}
-{"command": "time 16", "reply": "{\"clock\": \"16:00\", \"cmd\": \"time 16\", \"ok\": true, \"t\": 0.1}", "secs": 23.2}
-{"command": "weapon revolver", "reply": "{\"cmd\": \"weapon revolver\", \"ok\": true, \"t\": 0.67, \"weapon\": \"revolver in hand, 5 loaded, 24 on the belt, hammer down\"}", "secs": 1.3}
-{"command": "wait 2", "reply": "{\"cmd\": \"wait 2\", \"ok\": true, \"t\": 2.73}", "secs": 5.1}
-{"command": "press cock 0.1", "reply": "{\"action\": \"cock\", \"cmd\": \"press cock 0.1\", \"ok\": true, \"t\": 3.05, \"weapon\": \"revolver in hand, 5 loaded, 24 on the belt, hammer cocked\"}", "secs": 0.8}
-{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 3.9}", "secs": 2.2}
-{"command": "press fire 0.1", "reply": "{\"action\": \"fire\", \"cmd\": \"press fire 0.1\", \"ok\": true, \"t\": 4.22, \"weapon\": \"revolver in hand, 4 loaded, 24 on the belt, hammer down\"}", "secs": 0.8}
-{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 5.47}", "secs": 3.2}
-{"command": "press cock 0.1", "reply": "{\"action\": \"cock\", \"cmd\": \"press cock 0.1\", \"ok\": true, \"t\": 5.78, \"weapon\": \"revolver in hand, 4 loaded, 24 on the belt, hammer cocked\"}", "secs": 0.9}
-{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 6.63}", "secs": 2.2}
-{"command": "press fire 0.1", "reply": "{\"action\": \"fire\", \"cmd\": \"press fire 0.1\", \"ok\": true, \"t\": 6.95, \"weapon\": \"revolver in hand, 3 loaded, 24 on the belt, hammer down\"}", "secs": 0.8}
-{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 8.2}", "secs": 3.1}
-{"command": "hold aim", "reply": "{\"cmd\": \"hold aim\", \"holding\": [\"aim\"], \"ok\": true, \"t\": 8.35}", "secs": 0.3}
-{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 9.4}", "secs": 2.6}
-{"command": "press cock 0.1", "reply": "{\"action\": \"cock\", \"cmd\": \"press cock 0.1\", \"ok\": true, \"t\": 9.72, \"weapon\": \"revolver in hand, aimed, 3 loaded, 24 on the belt, hammer cocked\"}", "secs": 0.7}
-{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 10.57}", "secs": 2.1}
-{"command": "press fire 0.1", "reply": "{\"action\": \"fire\", \"cmd\": \"press fire 0.1\", \"ok\": true, \"t\": 10.88, \"weapon\": \"revolver in hand, aimed, 2 loaded, 24 on the belt, hammer down\"}", "secs": 0.8}
-{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 12.13}", "secs": 3.1}
-{"command": "release aim", "reply": "{\"cmd\": \"release aim\", \"holding\": [], \"ok\": true, \"t\": 12.28}", "secs": 0.3}
-{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 13.13}", "secs": 2.1}
-{"command": "hold reload", "reply": "{\"cmd\": \"hold reload\", \"holding\": [\"reload\"], \"ok\": true, \"t\": 13.28}", "secs": 0.3}
-{"command": "wait 12", "reply": "{\"cmd\": \"wait 12\", \"ok\": true, \"t\": 25.33}", "secs": 29.9}
-{"command": "release reload", "reply": "{\"cmd\": \"release reload\", \"holding\": [], \"ok\": true, \"t\": 25.48}", "secs": 0.3}
-{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 27.03}", "secs": 3.8}
-{"command": "walk street_east", "reply": "{\"arrived\": false, \"at\": [24.0, 0.0, -9.0], \"cmd\": \"walk street_east\", \"knocked_out\": true, \"ok\": true, \"t\": 27.27}", "secs": 0.6}
-{"command": "wait 3", "reply": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 30.33}", "secs": 7.2}
-{"command": "walk saloon_porch run", "reply": "{\"arrived\": false, \"at\": [-23.8, 0.67, -0.44], \"carrying\": false, \"cmd\": \"walk saloon_porch run\", \"crouching\": true, \"facing\": 300.0, \"legs\": 9, \"ok\": true, \"slowed\": \"Your leg's broken: you can only hobble.\", \"t\": 46.4, \"walked_m\": 4.8}", "secs": 35.7}
-{"command": "wait 3", "reply": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 49.47}", "secs": 6.7}
-{"command": "@stop", "reply": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 49.57}", "secs": 2.2}
-{"command": "@encode /job/out/frames /job/out/film.mp4 30", "reply": "{\"encoded\": \"/job/out/film.mp4\", \"ok\": false, \"error\": \"[image2 @ 0x628bfa177440] Could find no file with path '/job/out/frames/%04d.png' and index in the range 0-4\\n/job/out/frames/%04d.png: No such file or directory\\n\"}", "secs": 0.1}
+{"command": "@godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --guns=revolver --light=both", "reply": "       [3] place (res://src/audio/game_audio.gd:227)\n       [4] play (res://src/audio/game_audio.gd:208)\n       [5] gunshot (res://src/audio/game_audio.gd:48)\n       [6] _fire (res://src/weapons/revolver_viewmodel.gd:440)\n       [7] _shoot (res://experiments/viewmodel_rig/game_views.gd:234)\n       [8] _pose (res://experiments/viewmodel_rig/game_views.gd:267)\n       [9] _run (res://experiments/viewmodel_rig/game_views.gd:89)\n       [10] _frames (res://experiments/viewmodel_rig/game_views.gd:182)\nERROR: a physics query outside the physics frame: res://src/audio/game_audio.gd:349 in slaps (game_audio.gd:349 <- game_audio.gd:51 <- revolver_viewmodel.gd:440 <- game_views.gd:234)\n   at: push_error (core/variant/variant_utility.cpp:1023)\n   GDScript backtrace (most recent call first):\n       [0] _outside (res://src/world/world.gd:52)\n       [1] space (res://src/world/world.gd:37)\n       [2] slaps (res://src/audio/game_audio.gd:349)\n       [3] gunshot (res://src/audio/game_audio.gd:51)\n       [4] _fire (res://src/weapons/revolver_viewmodel.gd:440)\n       [5] _shoot (res://experiments/viewmodel_rig/game_views.gd:234)\n       [6] _pose (res://experiments/viewmodel_rig/game_views.gd:267)\n       [7] _run (res://experiments/viewmodel_rig/game_views.gd:89)\n       [8] _frames (res://experiments/viewmodel_rig/game_views.gd:182)", "secs": 34.6}
+{"command": "@start --size=1280x720", "reply": "game up (pid 930, port 8737)", "secs": 23.1}
+{"command": "gun_arms out=/job/out/street_day hour=16 guns=revolver", "reply": "{\"cmd\": \"gun_arms out=/job/out/street_day hour=16 guns=revolver\", \"ok\": true, \"out\": \"/job/out/street_day\", \"shots\": [\"arms_revolver_idle.png\", \"arms_revolver_aimed.png\", \"arms_revolver_cocked.png\", \"arms_revolver_firing.png\", \"arms_revolver_reloading.png\"], \"t\": 14.87}", "secs": 104.4}
+{"command": "goto saloon_porch", "reply": "{\"at\": [10.0, 0.77, -1.5], \"cmd\": \"goto saloon_porch\", \"facing\": 90.0, \"ok\": true, \"t\": 14.95}", "secs": 0.1}
+{"command": "turn 180", "reply": "{\"cmd\": \"turn 180\", \"facing\": 270.0, \"ok\": true, \"pitch\": 0.7, \"t\": 15.02}", "secs": 0.1}
+{"command": "gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver", "reply": "{\"cmd\": \"gun_arms out=/job/out/porch_night hour=21.5 here guns=revolver\", \"ok\": true, \"out\": \"/job/out/porch_night\", \"shots\": [\"arms_revolver_idle.png\", \"arms_revolver_aimed.png\", \"arms_revolver_cocked.png\", \"arms_revolver_firing.png\", \"arms_revolver_reloading.png\"], \"t\": 25.98}", "secs": 11.0}
+{"command": "@stop", "reply": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 26.05}", "secs": 1.6}
+{"command": "@start --size=960x540 --fps=30 --movie=/job/out/frames/f.png", "reply": "game up (pid 1025, port 8737)", "secs": 23.1}
+{"command": "time 16", "reply": "{\"clock\": \"16:00\", \"cmd\": \"time 16\", \"ok\": true, \"t\": 0.1}", "secs": 19.5}
+{"command": "weapon revolver", "reply": "{\"cmd\": \"weapon revolver\", \"ok\": true, \"t\": 0.63, \"weapon\": \"revolver in hand, 5 loaded, 24 on the belt, hammer down\"}", "secs": 1.4}
+{"command": "wait 2", "reply": "{\"cmd\": \"wait 2\", \"ok\": true, \"t\": 2.7}", "secs": 4.6}
+{"command": "press cock 0.1", "reply": "{\"action\": \"cock\", \"cmd\": \"press cock 0.1\", \"ok\": true, \"t\": 3.02, \"weapon\": \"revolver in hand, 5 loaded, 24 on the belt, hammer cocked\"}", "secs": 0.7}
+{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 3.87}", "secs": 1.9}
+{"command": "press fire 0.1", "reply": "{\"action\": \"fire\", \"cmd\": \"press fire 0.1\", \"ok\": true, \"t\": 4.18, \"weapon\": \"revolver in hand, 4 loaded, 24 on the belt, hammer down\"}", "secs": 0.7}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 5.43}", "secs": 2.9}
+{"command": "press cock 0.1", "reply": "{\"action\": \"cock\", \"cmd\": \"press cock 0.1\", \"ok\": true, \"t\": 5.75, \"weapon\": \"revolver in hand, 4 loaded, 24 on the belt, hammer cocked\"}", "secs": 0.7}
+{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 6.6}", "secs": 1.8}
+{"command": "press fire 0.1", "reply": "{\"action\": \"fire\", \"cmd\": \"press fire 0.1\", \"ok\": true, \"t\": 6.92, \"weapon\": \"revolver in hand, 3 loaded, 24 on the belt, hammer down\"}", "secs": 0.7}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 8.17}", "secs": 2.7}
+{"command": "hold aim", "reply": "{\"cmd\": \"hold aim\", \"holding\": [\"aim\"], \"ok\": true, \"t\": 8.32}", "secs": 0.3}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 9.37}", "secs": 2.2}
+{"command": "press cock 0.1", "reply": "{\"action\": \"cock\", \"cmd\": \"press cock 0.1\", \"ok\": true, \"t\": 9.68, \"weapon\": \"revolver in hand, aimed, 3 loaded, 24 on the belt, hammer cocked\"}", "secs": 0.6}
+{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 10.53}", "secs": 1.8}
+{"command": "press fire 0.1", "reply": "{\"action\": \"fire\", \"cmd\": \"press fire 0.1\", \"ok\": true, \"t\": 10.85, \"weapon\": \"revolver in hand, aimed, 2 loaded, 24 on the belt, hammer down\"}", "secs": 0.7}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 12.1}", "secs": 2.6}
+{"command": "release aim", "reply": "{\"cmd\": \"release aim\", \"holding\": [], \"ok\": true, \"t\": 12.25}", "secs": 0.3}
+{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 13.1}", "secs": 1.9}
+{"command": "hold reload", "reply": "{\"cmd\": \"hold reload\", \"holding\": [\"reload\"], \"ok\": true, \"t\": 13.25}", "secs": 0.3}
+{"command": "wait 12", "reply": "{\"cmd\": \"wait 12\", \"ok\": true, \"t\": 25.3}", "secs": 24.2}
+{"command": "release reload", "reply": "{\"cmd\": \"release reload\", \"holding\": [], \"ok\": true, \"t\": 25.45}", "secs": 0.3}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 27.0}", "secs": 3.3}
+{"command": "walk street_east", "reply": "{\"arrived\": false, \"at\": [23.72, 0.0, -9.01], \"cmd\": \"walk street_east\", \"knocked_out\": true, \"ok\": true, \"t\": 27.8}", "secs": 1.7}
+{"command": "wait 3", "reply": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 30.87}", "secs": 6.3}
+{"command": "walk saloon_porch run", "reply": "{\"arrived\": false, \"at\": [23.72, 0.0, -9.01], \"cmd\": \"walk saloon_porch run\", \"knocked_out\": true, \"ok\": true, \"t\": 31.1}", "secs": 0.5}
+{"command": "wait 3", "reply": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 34.17}", "secs": 5.4}
+{"command": "@stop", "reply": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 34.27}", "secs": 1.7}
+{"command": "@encode /job/out/frames /job/out/film.mp4 30", "reply": "{\"encoded\": \"/job/out/film.mp4\", \"ok\": false, \"error\": \"[image2 @ 0x63e4723bd440] Could find no file with path '/job/out/frames/%04d.png' and index in the range 0-4\\n/job/out/frames/%04d.png: No such file or directory\\n\"}", "secs": 0.1}

@@ -1,6 +1,6 @@
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA RTX 2000 Ada Generation, 595.91.07, 16380 MiB
+NVIDIA RTX 4000 Ada Generation, 595.112.07, 20475 MiB
 ## driver libraries
 libEGL_nvidia.so.0
 libGLESv1_CM_nvidia.so.1
@@ -12,13 +12,13 @@ libnvidia-egl-gbm.so.1
 libnvidia-egl-wayland2.so.1
 libnvidia-egl-xcb.so.1
 libnvidia-egl-xlib.so.1
-libnvidia-eglcore.so.595.91.07
+libnvidia-eglcore.so.595.112.07
 libnvidia-encode.so
 libnvidia-encode.so.1
-libnvidia-glcore.so.595.91.07
-libnvidia-glsi.so.595.91.07
-libnvidia-glvkspirv.so.595.91.07
-libnvidia-gpucomp.so.595.91.07
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
 libnvidia-ml.so.1
 libnvidia-ngx.so.1
 libnvidia-nvvm.so.4
@@ -26,29 +26,29 @@ libnvidia-nvvm70.so.4
 libnvidia-opencl.so.1
 libnvidia-opticalflow.so
 libnvidia-opticalflow.so.1
-libnvidia-pkcs11-openssl3.so.595.91.07
-libnvidia-present.so.595.91.07
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
 libnvidia-ptxjitcompiler.so.1
-libnvidia-rtcore.so.595.91.07
+libnvidia-rtcore.so.595.112.07
 libnvidia-sandboxutils.so.1
-libnvidia-tileiras.so.595.91.07
-libnvidia-tls.so.595.91.07
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
 libnvidia-vksc-core.so.1
 libvdpau_nvidia.so
 libvdpau_nvidia.so.1
 libvulkan.so.1
 ## vulkaninfo
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX 2000 Ada Generation
+	deviceName         = NVIDIA RTX 4000 Ada Generation
 	driverName         = NVIDIA
-	driverInfo         = 595.91.07
+	driverInfo         = 595.112.07
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX 2000 Ada Generation
+	deviceName         = NVIDIA RTX 4000 Ada Generation
 	driverName         = NVIDIA
-	driverInfo         = 595.91.07
+	driverInfo         = 595.112.07
 ## cpu
-64
-model name	: AMD EPYC 9354 32-Core Processor
+48
+model name	: AMD EPYC 7352 24-Core Processor
 present: xvfb ok
 4.7.2.stable.official.ed1daf0bf
 ls: cannot access '.godot': No such file or directory
