@@ -212,7 +212,8 @@ func test_a_man_comes_back() -> void:
 	hurt.physiology.apply_tourniquet(&"thigh_r")
 	_ball(dead, &"chest")
 	_ball(dead, &"head")
-	await wait_until(func() -> bool: return not dead.physiology.alive, 600)
+	# (He goes limp the physics tick after he dies: wait for both.)
+	await wait_until(func() -> bool: return not dead.physiology.alive and dead.limp, 600)
 	check(not dead.physiology.alive, "one's dead")
 	await wait_until(func() -> bool: return (dead.parts[&"pelvis"] as RigidBody3D).sleeping, 1200)
 	var a := {"hurt": hurt.save_dict(), "dead": dead.save_dict()}
