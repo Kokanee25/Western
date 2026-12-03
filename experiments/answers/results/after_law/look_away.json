@@ -1,0 +1,1198 @@
+{
+ "verb": "look_away",
+ "setup": [
+  {
+   "at": [
+    18.6,
+    1.1,
+    -17.4
+   ],
+   "cmd": "goto 18.6 1.2 -17.4 90",
+   "facing": 90.0,
+   "ok": true,
+   "t": 26.97
+  },
+  {
+   "arrived": true,
+   "at": [
+    20.29,
+    1.1,
+    -17.43
+   ],
+   "carrying": false,
+   "cmd": "walk rancher",
+   "crouching": false,
+   "facing": 90.0,
+   "legs": 1,
+   "ok": true,
+   "slowed": "",
+   "t": 27.85,
+   "walked_m": 1.7
+  },
+  {
+   "clear_to": [
+    "head",
+    "neck",
+    "chest",
+    "abdomen",
+    "pelvis",
+    "upper_arm_r",
+    "upper_arm_l",
+    "thigh_r",
+    "thigh_l"
+   ],
+   "cmd": "look rancher chest",
+   "facing": 89.0,
+   "ok": true,
+   "pitch": -29.2,
+   "t": 27.9
+  },
+  {
+   "cmd": "ans_badge",
+   "deputy": true,
+   "ok": true,
+   "t": 27.92
+  }
+ ],
+ "act": [
+  {
+   "cmd": "ans_fight loudmouth miner",
+   "d": 2.26,
+   "ok": true,
+   "t": 28.1,
+   "windows": [
+    {
+     "left": 19.9666666666667,
+     "rid": 1,
+     "who": "loudmouth",
+     "whom": "miner"
+    }
+   ]
+  },
+  {
+   "cmd": "wait 21",
+   "ok": true,
+   "t": 49.12
+  },
+  {
+   "bound": 0,
+   "cmd": "ans_law",
+   "kept": {},
+   "led": [],
+   "log": [
+    [
+     "looked_away",
+     "miner",
+     false,
+     [
+      "barkeep",
+      "earl",
+      "fiddler",
+      "pianist",
+      "storekeeper",
+      "saloon_girl"
+     ],
+     1
+    ]
+   ],
+   "ok": true,
+   "t": 49.13,
+   "windows": []
+  }
+ ],
+ "before": {
+  "barks": 2,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 4.35,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   },
+   "drifter": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.49,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.1
+   },
+   "earl": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.17,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.1
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.91,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.53,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.27,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.26,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 9.93,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 0.58,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.74,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   },
+   "storekeeper": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.57,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 1.72,
+    "fear": 0.0,
+    "kind": "",
+    "liking": -0.15,
+    "mood": "calm",
+    "respect": -0.05,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   }
+  },
+  "ok": true,
+  "t": 27.98
+ },
+ "watch": {
+  "cmd": "ans_watch 3",
+  "first": {
+   "barkeep": {
+    "how": "said",
+    "s": 0.78,
+    "text": "Some law. The miner could've been killed."
+   },
+   "pianist": {
+    "how": "reaction:hush:act",
+    "s": 0.05
+   },
+   "miner": {
+    "how": "said",
+    "s": 0.12,
+    "text": "\"Hey\u2014! There's no call for that.\""
+   },
+   "drifter": {
+    "how": "said",
+    "s": 3.52,
+    "text": "\"I'll knock.\""
+   },
+   "earl": {
+    "how": "said",
+    "s": 12.92,
+    "text": "\"I'll see that.\""
+   }
+  },
+  "lines": [
+   [
+    "barkeep",
+    "Some law. The miner could've been killed.",
+    0.78
+   ]
+  ],
+  "ok": true,
+  "real_ms": 3062,
+  "t": 52.17
+ },
+ "after": {
+  "barks": 3,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 4.35,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.09,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.05
+   },
+   "drifter": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.49,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.1
+   },
+   "earl": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.17,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.09,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.05
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.91,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.09,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.05
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.53,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.27,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.26,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.06,
+    "sees": false,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.025
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.08,
+    "fear": 0.0,
+    "kind": "hush",
+    "liking": 0.0,
+    "mood": "cowering",
+    "respect": 0.09,
+    "sees": true,
+    "shown": "",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.05
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 0.58,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.15,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.74,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.09,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.05
+   },
+   "storekeeper": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.57,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.09,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.05
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 1.72,
+    "fear": 0.0,
+    "kind": "",
+    "liking": -0.15,
+    "mood": "calm",
+    "respect": -0.05,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.1
+   }
+  },
+  "ok": true,
+  "t": 52.22
+ },
+ "saw": [
+  "barkeep",
+  "earl",
+  "fiddler",
+  "saloon_girl",
+  "miner",
+  "drifter"
+ ],
+ "reacted": [
+  "barkeep",
+  "drifter",
+  "earl",
+  "miner"
+ ],
+ "moved": [
+  "barkeep",
+  "earl",
+  "fiddler",
+  "miner",
+  "pianist",
+  "saloon_girl",
+  "storekeeper"
+ ],
+ "later_lines": [
+  "pianist: \"Is he done, you reckon?\"",
+  "rancher: \"The loudmouth went for the miner, right here. Fists and all.\"",
+  "earl: \"The loudmouth and the miner had it out, right here.\"",
+  "miner: \"The loudmouth went for me, right here. Fists and all.\"",
+  "drifter: \"Ante.\"",
+  "fiddler: \"The loudmouth and the miner had it out, right here.\"",
+  "earl: \"Check.\"",
+  "drifter: \"Hell with it.\"",
+  "earl: \"Scared off, the lot of you.\"",
+  "storekeeper: \"The miner got knocked about right here, and you just watched.\"",
+  "miner: \"The deputy watched me get knocked about, right here, and never lifted a finger.\"",
+  "earl: \"The deputy looked the other way while the miner took a beating, right here.\"",
+  "storekeeper: \"The deputy watched the miner get knocked about, right here, and never lifted a finger.\"",
+  "saloon_girl: \"The deputy watched the miner get knocked about, right here, and never lifted a finger.\"",
+  "earl: \"My deal. Ante up, boys.\"",
+  "rancher: \"The miner got a beating right here, and the law stood by. I had it from the miner.\"",
+  "earl: \"Three, and quit smiling.\"",
+  "earl: \"Two pair, aces and kings. Now ain't that something.\"",
+  "drifter: \"Ante up. You know the price.\"",
+  "town_drunk: \"Well, look at this. A brevet! That's Army, farmer: all of the rank and none of the pay, and nobody bound to mind you. Salute me, Brevet, I outrank you sober.\"",
+  "rancher: \"Lord, Sarge.\"",
+  "drifter: \"A dollar.\"",
+  "earl: \"One card. That's all I ask.\"",
+  "earl: \"Bet.\"",
+  "earl: \"A pair of kings. Clean deck, boys. Clean as Sunday.\"",
+  "drifter: \"You're a lucky old man, Earl.\"",
+  "earl: \"Sit down or move along, mister.\"",
+  "earl: \"Five-card. Same as ever.\"",
+  "earl: \"Three.\"",
+  "storekeeper: \"Night, all.\"",
+  "drifter: \"A pair of fours. Read 'em.\"",
+  "miner: \"Mind the step.\"",
+  "miner: \"Look what the wind blew in.\"",
+  "drifter: \"Let's see if these are any kinder.\"",
+  "barkeep: \"The deputy looked the other way while the miner took a beating, right here.\"",
+  "miner: \"The deputy watched me get knocked about, right here, and never lifted a finger.\"",
+  "earl: \"The deputy looked the other way while the miner took a beating, right here.\"",
+  "fiddler: \"The deputy looked the other way while the miner took a beating, right here.\""
+ ],
+ "mentions": [
+  "miner: \"The deputy watched me get knocked about, right here, and never lifted a finger.\"",
+  "earl: \"The deputy looked the other way while the miner took a beating, right here.\"",
+  "storekeeper: \"The deputy watched the miner get knocked about, right here, and never lifted a finger.\"",
+  "saloon_girl: \"The deputy watched the miner get knocked about, right here, and never lifted a finger.\"",
+  "rancher: \"The miner got a beating right here, and the law stood by. I had it from the miner.\"",
+  "barkeep: \"The deputy looked the other way while the miner took a beating, right here.\"",
+  "miner: \"The deputy watched me get knocked about, right here, and never lifted a finger.\"",
+  "earl: \"The deputy looked the other way while the miner took a beating, right here.\"",
+  "fiddler: \"The deputy looked the other way while the miner took a beating, right here.\""
+ ],
+ "news": {
+  "harlan": "",
+  "records": [
+   {
+    "day": 1,
+    "first": "",
+    "hour": 20.5,
+    "id": 1,
+    "shots": 0,
+    "story": false,
+    "what": "rough",
+    "where": "the saloon",
+    "who": "loudmouth",
+    "whom": "miner"
+   },
+   {
+    "day": 1,
+    "first": "",
+    "hour": 20.5,
+    "id": 2,
+    "shots": 0,
+    "story": false,
+    "what": "rough",
+    "where": "the saloon",
+    "who": "harlan",
+    "whom": "miner"
+   },
+   {
+    "day": 1,
+    "first": "",
+    "hour": 20.5,
+    "id": 3,
+    "shots": 0,
+    "story": false,
+    "what": "rough",
+    "where": "the saloon",
+    "who": "harlan",
+    "whom": ""
+   }
+  ],
+  "talks": 1,
+  "versions": {
+   "barkeep": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "fight",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "loudmouth",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "law",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "3": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "drifter": {
+    "1": {
+     "by": "town_drunk",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "told",
+     "kind": "fight",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "loudmouth",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "3": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "earl": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "fight",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "loudmouth",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "law",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "3": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "fiddler": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "fight",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "loudmouth",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "law",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "3": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "landlady": {
+    "2": {
+     "by": "townsman",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "told",
+     "kind": "law",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "miner",
+     "wrong": ""
+    }
+   },
+   "liveryman": {
+    "1": {
+     "by": "town_drunk",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "told",
+     "kind": "fight",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "miner",
+     "wrong": "who"
+    },
+    "3": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "loudmouth": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "fight",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "loudmouth",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "3": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "miner": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "fight",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "loudmouth",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "law",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "3": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "pianist": {
+    "1": {
+     "by": "fiddler",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "told",
+     "kind": "fight",
+     "shots": 0,
+     "where": "",
+     "who": "loudmouth",
+     "whom": "miner",
+     "wrong": "where"
+    },
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "law",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "3": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "rancher": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "fight",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "loudmouth",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "3": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "saloon_girl": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "fight",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "loudmouth",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "law",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "3": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "store_wife": {
+    "2": {
+     "by": "storekeeper",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "told",
+     "kind": "law",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "miner",
+     "wrong": ""
+    }
+   },
+   "storekeeper": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "fight",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "loudmouth",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "law",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "3": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "town_drunk": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "fight",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "loudmouth",
+     "whom": "miner",
+     "wrong": ""
+    },
+    "3": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "townsman": {
+    "2": {
+     "by": "miner",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "told",
+     "kind": "law",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "miner",
+     "wrong": "who"
+    }
+   }
+  },
+  "yesterday": ""
+ },
+ "barks": [
+  [
+   "drifter",
+   "chat.drifter",
+   "I'll take any work going. Fences, horses, anything.",
+   "chat",
+   0.0
+  ],
+  [
+   "loudmouth",
+   "chat.reply.could",
+   "Might be, might be.",
+   "chat.reply",
+   0.0
+  ],
+  [
+   "barkeep",
+   "react.looked_away",
+   "Some law. The miner could've been killed.",
+   "react.looked_away",
+   48.0435494444445
+  ],
+  [
+   "pianist",
+   "react.back.saw",
+   "Is he done, you reckon?",
+   "react.back.saw",
+   57.2958333333334
+  ],
+  [
+   "town_drunk",
+   "drunk.brevet",
+   "Well, look at this. A brevet! That's Army, farmer: all of the rank and none of the pay, and nobody bound to mind you. Salute me, Brevet, I outrank you sober.",
+   "jibe.first",
+   114.390086888891
+  ],
+  [
+   "rancher",
+   "drunk.heard.wince",
+   "Lord, Sarge.",
+   "jibe.heard",
+   114.390086888891
+  ],
+  [
+   "storekeeper",
+   "room.leave",
+   "Night, all.",
+   "room.leave",
+   159.99696969697
+  ],
+  [
+   "miner",
+   "room.answer",
+   "Mind the step.",
+   "room.answer",
+   159.99696969697
+  ],
+  [
+   "miner",
+   "room.hail",
+   "Look what the wind blew in.",
+   "room.hail",
+   162.991847333333
+  ]
+ ]
+}

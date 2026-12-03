@@ -1,13 +1,14 @@
 extends TestCase
 ## The undertaker's props (#1181; tools/props/undertaker.py): each standing kit prop stands where it's put,
-## weighs something and is handed out by name; the hung ones (tool rack, wreath, lantern, harness) are
-## files with their nails; the whole batch's bodies are counted (the valley is near Jolt's limit).
+## weighs something and is handed out by name; the hung ones (tool rack, wreath, harness) are files with their
+## nails; the lantern hangs by its hook and carries its light (#1474); the whole batch's bodies are counted (the
+## valley is near Jolt's limit); the baked ones (#1474) find every part they draw.
 
 const STANDING := [&"coffin_hex", &"coffin_hex_open", &"coffin_lid", &"coffin_rect", &"coffin_child", &"trestles", &"trestles_short", &"bier",
 		&"workbench", &"glue_pot", &"plank_stack", &"embalming_table", &"zinc_pail", &"cooling_board", &"sheeted_board",
 		&"embalming_pump", &"carboy", &"fluids_shelf", &"shroud_shelf", &"ice_bin", &"corpse_cooler", &"coffin_rack",
 		&"safety_coffin", &"posing_stand", &"posing_chair", &"hearse", &"sawdust_wet", &"sawdust_pale", &"rags", &"mop_pail"]
-const HUNG := [&"tool_rack", &"hair_wreath", &"iron_lantern", &"harness_rack"]
+const HUNG := [&"tool_rack", &"hair_wreath", &"harness_rack"]
 var world: Node3D
 
 
@@ -61,3 +62,31 @@ func test_the_batch_is_few_bodies_and_every_look_is_known() -> void:
 					"iron", "plate_iron", "brass", "tin", "canvas", "leather", "hide_dark", "ebony", "straw", "burl", "ivory", "dark_wood", "mid_wood", "dung", "hide_pale", "hide"],
 					"%s.%s: look %s is one the kit knows" % [id, m.id, look])
 	check(bodies < 520, "the batch is %d members, under 520 (the valley's room)" % bodies)
+
+
+func test_the_lantern_hangs_by_its_hook_and_burns_its_light() -> void:
+	var def := PropKit.definition(&"iron_lantern")
+	check(def.get("kind") == "shatters" and def.has("hangs") and def.hangs.has("hook"), "the lantern hangs by a hook (a GlassProp)")
+	check(float(def.get("light_height", 0.0)) > 0.05, "it has a flame's height")
+	var p := PropKit.make(&"iron_lantern")
+	check(p is GlassProp, "it is made a GlassProp")
+	world.add_child(p)
+	await physics_frames(2)
+	check(p.find_child("Globe", true, false) != null, "its glass globe is drawn from its model")
+	p.queue_free()
+
+
+func test_the_baked_props_draw_every_part_from_their_models() -> void:
+	# #1474: a member's mesh draw names a part its model has (a missing one would draw nothing).
+	for id: StringName in STANDING:
+		var def := PropKit.definition(id)
+		for m: Dictionary in def.members:
+			var draws: Array = [m.get("draw", {})]
+			for d: Dictionary in m.get("dress", []):
+				draws.append(d.get("draw", {}))
+			for dr: Dictionary in draws:
+				if String(dr.get("shape", "")) != "mesh":
+					continue
+				var path := "res://assets/props/models/%s.glb" % dr.model
+				check(ResourceLoader.exists(path), "%s.%s: its model %s is there" % [id, m.id, dr.model])
+				check(PropKit.model_part(String(dr.model), String(dr.part)) != null, "%s.%s: %s has the part %s" % [id, m.id, dr.model, dr.part])

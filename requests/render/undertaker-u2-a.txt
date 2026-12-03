@@ -1,0 +1,2 @@
+# #1474 U2 check: the undertaker's baked props, the lantern lit, the new prop views beside round 2's rooms.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=parlour,showroom,showroom_coffins,coffins,rack,embalming,embalming_shelves,ice,ice_bin
