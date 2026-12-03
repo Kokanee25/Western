@@ -19,10 +19,13 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   bunk_stacked, bunk, plank_bench, bedroll, saddle_rack, saddle (one inside, three on the rack), bridle, gun_belt, skillet,
   tin_plate, tin_cans. Judge round 2 `docs/screenshots/judge/2026-11-26_line_shack_r2/`. The cabin test's player spot
   (3.5, 2.4) is pushed by the single bunk's foot and the east bench: move them and his shot grazes the storeroom's king stud (README).
-- **The undertaker's props, U1-U3** (#1181, #1474, #1477; `tools/props/undertaker.py` members, batch U1 of `experiments/building_lab/undertaker/make_spec.py`;
-  README `experiments/prop_lab/undertaker/` ("U3"), test `tests/test_undertaker_props.gd`). Baked in `tools/blender/props/undertaker.py`
-  (coffins, `coffin_pine`, trestles, pall, tray, ice bin, cooler with its lid, rack, pump, carboys' wicker, lantern); prop views in
-  `render_valley.gd` (`embalming_shelves`, `lid`, ...). Critic U3 (`results/2026-12-03_undertaker_u3/`): toe-pincher, child's, casket, lid, lantern, carboys, table CLOSE; still DIFFERENT: the ice opaque, the cooler wood (the target's zinc), the open coffin dark, the pump and shelf sparse, the rack. A lathe draw is in the prop's space (give it its member's `at`: `turned()`). **make_spec.py writes `config/buildings/undertaker.json`:
+- **The undertaker's props, U1-U4** (#1181, #1474, #1477, #1487; `tools/props/undertaker.py` members, batch U1 of `experiments/building_lab/undertaker/make_spec.py`;
+  README `experiments/prop_lab/undertaker/` ("U4"), test `tests/test_undertaker_props.gd`). Baked in `tools/blender/props/undertaker.py`
+  (coffins, `coffin_pine`, trestles, pall, tray, ice bin, cooler, rack, pump, carboys' wicker, lantern); prop views in `render_valley.gd`.
+  Critic U4 (`results/2026-12-03_undertaker_u4/`): toe-pincher SAME; pump, casket, lid, lantern, carboys, table CLOSE; still DIFFERENT:
+  the ice white (a `glass:ice_shell` over a pale core), zinc cream under the lamps (cooler, tray), the shelf's amber red and short, the
+  rack's pine dark, the open coffin in shadow. The ice's and rack's numbers are shared by kit and bake (`ICE_*`, `RACK_D`). A lathe draw
+  is in the prop's space (`turned()`). **make_spec.py writes `config/buildings/undertaker.json`:
   edit the script, never the JSON** (a JSON-only fix was undone once). The hearse is made, not placed (wants a level pad).
 - **The general store, G1 to G4 placed** (#1139, #1172, #1182, #1192; `tools/props/store_g1.py`, `store_g2.py` (numbers, kits, `STOCK` per
   board; its main also writes G3's), `store_g3.py` (the post office's `post_case` and mail, ledger, day-book, ink, cash; G4: the hung
@@ -45,8 +48,7 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   `results/2026-11-17_saloon_b_walls/critic.md`: skull, dress rail, trunk SAME; clock, rifle, deer head, mirror, screen,
   bottles CLOSE; spittoons DIFFERENT (the old drawn one reads as rocks: S4). **Steps 7-8 wait for #1032** (pictures and ads);
   the pronghorn is bought (up to $2, Sean #1042; no elk). No arm rail on the bar's top (Sean): the foot rail is the brass.
-- **The doctor's office is done (D3):** his hall hangs `hat_pegs` (hat only, Sean's C on #871);
-- **Next:** #1487 (U4: U3's critic leftovers); S5's steps 7-8 once #1032's `assets/props/paintings/` is on main (PR #1041 landed 2026-11-23); then S4 (the chair and strongbox, the spittoon, the CLOSE notes).
+- **Next:** #1490 (U5: the undertaker's finishes under the lamps); S5's steps 7-8 once #1032's `assets/props/paintings/` is on main (PR #1041 landed 2026-11-23); then S4 (the chair and strongbox, the spittoon, the CLOSE notes).
 - **The booze, step 4 merged** (#1222; `docs/briefs/booze.md`, `tools/props/booze.py` brands/shapes/kits, `tools/blender/props/booze.py`
   model + the one label sheet `pbr:booze_labels`): 50 bottled brands on 10 bottle kits (`variants`; a dressing entry's `variant`
   names the brand, `booze.variant_of`), 5 stencilled casks. Placed: saloon B (back bar, bar, No Law's table, Riedl's kegs, a Burnt

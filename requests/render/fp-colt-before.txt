@@ -1,0 +1,38 @@
+# The Colt in first person as Sean sees it (#1455): the baseline, before the proof.
+@godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=$OUT/stage --guns=revolver --light=both
+@start --size=1280x720
+gun_arms out=$OUT/street_day hour=16 guns=revolver
+goto saloon_porch
+turn 180
+gun_arms out=$OUT/porch_night hour=21.5 here guns=revolver
+@stop
+@start --size=960x540 --fps=30 --movie=$OUT/frames/f.png
+time 16
+weapon revolver
+wait 2
+press cock 0.1
+wait 0.8
+press fire 0.1
+wait 1.2
+press cock 0.1
+wait 0.8
+press fire 0.1
+wait 1.2
+hold aim
+wait 1
+press cock 0.1
+wait 0.8
+press fire 0.1
+wait 1.2
+release aim
+wait 0.8
+hold reload
+wait 12
+release reload
+wait 1.5
+walk street_east
+wait 3
+walk saloon_porch run
+wait 3
+@stop
+@encode $OUT/frames $OUT/film.mp4 30

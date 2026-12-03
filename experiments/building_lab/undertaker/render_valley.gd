@@ -30,7 +30,7 @@ const VIEWS := {
 	# #1474: views facing the props (the room views look past most of them): the showroom's coffins on their trestles,
 	# the coffin store's rack and lantern, the embalming room's table, shelves and pump, the ice bin and cooler.
 	"showroom_coffins": [Vector3(4.0, 2.75, 4.2), Vector3(6.4, 1.55, 1.7), 62.0, 15.0, true],
-	"rack": [Vector3(2.7, 0.05, 8.2), Vector3(1.9, -0.85, 10.4), 72.0, 12.0, true],
+	"rack": [Vector3(2.9, 0.05, 8.0), Vector3(1.9, -0.85, 10.1), 72.0, 12.0, true],
 	# #1477: from the table's head, west past the girder's post: the pump's stand, the carboys and the shelf of fluids on the
 	# west wall (from the room's far corner the west wall hid them, edge-on).
 	"embalming_shelves": [Vector3(6.8, 0.25, 12.3), Vector3(9.0, -0.8, 13.1), 70.0, 12.0, true],

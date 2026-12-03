@@ -30,6 +30,8 @@ on:
 
 env:
   GODOT_VERSION: "4.7.2"
+  # Read access to the private Character Studio, for Harlan's hands (#914); empty skips them.
+  STUDIO_TOKEN: ${{ secrets.STUDIO_TOKEN }}
 
 concurrency:
   group: gpu-render-${{ github.ref }}
@@ -86,6 +88,35 @@ jobs:
         with:
           target: x86_64-unknown-linux-gnu
           tests: "false"
+
+      # Harlan's first-person hands (#914, as build.yml's export job makes them; #1455): built from the
+      # private Character Studio into the git-ignored assets/people/private/, so the GPU's shots show the
+      # hands Sean's builds have, not CI's painted arms. Never committed (#692): the pack goes to the
+      # job's own pod, which is terminated, and only renders come back. Without the secret, painted arms.
+      - name: Check out the Studio's MetaHuman (for the hands)
+        if: steps.req.outputs.game == '1' && env.STUDIO_TOKEN != ''
+        uses: actions/checkout@v4
+        with:
+          repository: Kokanee25/saltcreek-characters
+          token: ${{ env.STUDIO_TOKEN }}
+          path: studio
+          sparse-checkout: |
+            frozen/sean_metahuman_s3
+      - name: Python for Blender (the hands)
+        if: steps.req.outputs.game == '1' && env.STUDIO_TOKEN != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build Harlan's first-person hands
+        if: steps.req.outputs.game == '1' && env.STUDIO_TOKEN != ''
+        run: |
+          pip install -q "bpy==5.0.1" numpy pillow pyyaml
+          mkdir -p assets/people/private
+          python tools/blender/fp_arms.py --src=studio/frozen/sean_metahuman_s3/sean_metahuman_s3.glb \
+              --out=assets/people/private > fp_hands.log 2>&1 || { tail -30 fp_hands.log; exit 1; }
+          tail -1 fp_hands.log
+          rm -rf studio fp_hands.log
+          test -s assets/people/private/harlan_fp.glb
 
       - name: Import and pack the game
         if: steps.req.outputs.game == '1'
