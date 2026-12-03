@@ -21,76 +21,19 @@
         0.013,
         0.0
       ],
-      "look": "lib:furniture_oak/old/top",
+      "look": "pbr:coffin_lid",
       "draw": {
-        "shape": "cut",
-        "plane": "xz",
-        "outline": [
-          [
-            -0.995,
-            -0.2
-          ],
-          [
-            -0.47,
-            -0.31
-          ],
-          [
-            0.995,
-            -0.11
-          ],
-          [
-            0.995,
-            0.11
-          ],
-          [
-            -0.47,
-            0.31
-          ],
-          [
-            -0.995,
-            0.2
-          ]
-        ]
+        "shape": "mesh",
+        "model": "coffin_lid",
+        "part": "Lid"
       },
       "dress": [
         {
-          "look": "prop:brass",
+          "look": "pbr:coffin_lid",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  1.0945,
-                  0.012,
-                  0.3
-                ],
-                "at": [
-                  0.0,
-                  0.032,
-                  0.0
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "look": "prop:brass",
-          "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.18,
-                  0.004,
-                  0.07
-                ],
-                "at": [
-                  0.0,
-                  0.04,
-                  0.0
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "coffin_lid",
+            "part": "Plate"
           }
         }
       ]

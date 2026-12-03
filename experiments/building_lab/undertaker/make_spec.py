@@ -305,7 +305,7 @@ U0 = [
     {"id": "chair", "kit": "chair", "at": [6.9, 0.0, 12.95], "facing": 0},
 ]
 TR = 0.56   # a trestle's top: what a coffin stands on
-LANTERN_Y = r3(CY + 2.26 - 0.52 - 0.0)   # hung on a hook in the east girder's underside (2.26 over the flags), its ring at its top
+LANTERN_Y = r3(CY + 2.26 - 0.01 - 0.52)   # hung by its ring on a hook 1 cm under the east girder's underside (2.26 over the flags; a GlassProp's hook, #1474)
 YARD = lambda x, z: r3(gy(x, z) - FLOOR)  # the yard's dirt, in the dressing's y (over the floor)
 U1 = [
     # The parlour: the bier with its black drape, the open coffin on it, the hair wreath on the wall.
@@ -331,8 +331,8 @@ U1 = [
     {"id": "embalming_table", "kit": "embalming_table", "at": [7.6, CY, 13.4], "facing": 270, "use": "the embalming table, its drain to the pail at the back"},
     # Used and grim (Sean's add-on): wet sawdust at the table's feet and under its drain, pale in the corners, rags by the
     # pail, a mop in pinkish water. Small and few: the building's history (#1187) lays the stains and splats round them.
-    {"id": "sawdust_a", "kit": "sawdust_wet", "at": [7.35, CY, 12.5], "facing": 0, "use": "soaked sawdust at the table's foot"},
-    {"id": "sawdust_b", "kit": "sawdust_wet", "at": [7.85, CY, 12.55], "facing": 30},
+    {"id": "sawdust_a", "kit": "sawdust_wet", "at": [7.35, CY, 12.05], "facing": 0, "use": "soaked sawdust at the table's foot"},  # 12.05: at 12.5 they stood under the table's legs (red main after #1469)
+    {"id": "sawdust_b", "kit": "sawdust_wet", "at": [7.85, CY, 12.05], "facing": 30},
     {"id": "sawdust_c", "kit": "sawdust_wet", "at": [7.1, CY, 14.15], "facing": 70, "use": "soaked sawdust under the drain's end"},
     {"id": "sawdust_d", "kit": "sawdust_pale", "at": [9.0, CY, 14.5], "facing": 10, "use": "sawdust swept into the corner"},
     {"id": "sawdust_e", "kit": "sawdust_pale", "at": [0.8, CY, 11.5], "facing": 80, "use": "sawdust swept into the ice room's corner"},
@@ -355,7 +355,8 @@ U1 = [
     {"id": "safety", "kit": "safety_coffin", "at": [8.85, CY, 8.7], "facing": 90, "use": "the safety coffin with its bell on a frame (a sample)"},
     {"id": "posing_stand", "kit": "posing_stand", "at": [7.75, CY, 10.7], "facing": 0, "use": "the photographer's posing stand by the stair"},
     {"id": "posing_chair", "kit": "posing_chair", "at": [8.35, CY, 10.7], "facing": 0},
-    {"id": "lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 7.95], "facing": 0, "use": "the iron lantern on a hook in the east girder"},
+    {"id": "lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 7.95], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.9, "reach": 5.5, "shadows": False,
+     "use": "the iron lantern hung on a hook in the east girder, lit day and night (#1474: the coffin store was black)"},
     # The hearse shed: the box hearse, the horse's harness in the stall.
     # The box hearse (`hearse`, made and standing on a flat floor) is NOT placed: the yard falls 3.4 cm a metre and a kit prop's
     # feet are looked for at one height (KitProp._find_footing), so its four wheels, 2.4 m by 1.45 m apart, can't all meet the
