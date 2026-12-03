@@ -60,7 +60,7 @@ const HELP := {
 	"continue": "continue -> the start's Continue (the save in slot1 loaded, as Enter on the card)",
 	"newgame": "newgame -> the start's card answered with a new game (Space): the old save is kept",
 	"saves": "saves [SLOT] -> the slot's head (day, hour, when written), the last load's report",
-	"cards": "cards [wait N | guests | lift on|off | call | fold | raise [N] | mark S.. | draw [S..] | turn [S]] -> the card game at the valley's table (CardGame): its state, the hand, who's in, stacks, wins; wait: till N more hands are done (up to 180 s); sat there (#1294): lift your cards to read, call or check, fold, raise by N, mark slots 0-4 to throw at your draw, draw (the marked, or the slots given); turn: wait up to S s (30) for your bet or your draw; guests: stand-ins of the roster's card players (no brains) sat in its free chairs, so a game deals by day (photographs: saloon B at night crashes lavapipe, #1260)",
+	"cards": "cards [wait N | guests | lift on|off | call | fold | raise [N] | mark S.. | draw [S..] | turn [S] | cheat [off]] -> the card game at the valley's table (CardGame): its state, the hand, who's in, stacks, wins; wait: till N more hands are done (up to 180 s); sat there (#1294): lift your cards to read, call or check, fold, raise by N, mark slots 0-4 to throw at your draw, draw (the marked, or the slots given); turn: wait up to S s (30) for your bet or your draw; cheat: the cheat key held (#1483: off the bottom on your deal, a palm at your draw) till `cheat off`; guests: stand-ins of the roster's card players (no brains) sat in its free chairs, so a game deals by day (photographs: saloon B at night crashes lavapipe, #1260)",
 	"joe": "joe [here|wait|come|state] -> Joe, the companion (#843): here brings him in beside you (none yet), wait/come is your word to him (G looking at him), state what he's doing (the default)",
 	"glove": "glove MAN [toss_to X Y Z] -> MAN (any man with a Skin_whole: a Studio man) takes off a long glove (#949, GloveAct): it's made from his skin and put on his left arm, drawn off by his right hand as real cloth and flicked away (toward X Y Z if given: not aimed, it lands where it lands); again while he's at it: its phase",
 	"nod": "nod -> nod your head (the view down, up, down: HeadGesture's yes)",
@@ -1145,6 +1145,12 @@ func _cmd_cards(a: Array) -> Dictionary:
 			if player.cards:
 				player.cards.force_lift = a.size() < 2 or a[1] != "off"
 			await _physics_frames(30)
+		"cheat":
+			# #1483: the cheat key held (your deal: off the bottom; your draw: a palm) till `cheat off`.
+			if player.cards:
+				player.cards.force_cheat = a.size() < 2 or a[1] != "off"
+			g.you_cheating = player.cards.force_cheat if player.cards else a.size() < 2 or a[1] != "off"
+			did = "cheat %s" % ("on" if g.you_cheating else "off")
 		"call":
 			did = g.you_call()
 		"fold":
