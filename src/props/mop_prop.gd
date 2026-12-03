@@ -108,6 +108,7 @@ func _build() -> void:
 	head.simulation_precision = int(definition.get("precision", 6))
 	head.collision_layer = 0
 	head.collision_mask = Layers.WORLD | Layers.BODY_PARTS | Layers.DEBRIS
+	PartsSync.toucher(head)  # (gameplay, #1471: men near the mop's head move their hitboxes every tick)
 	head.ray_pickable = false
 	_mat = StandardMaterial3D.new()
 	_mat.cull_mode = BaseMaterial3D.CULL_DISABLED

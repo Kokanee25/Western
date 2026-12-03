@@ -381,6 +381,7 @@ static func gather(world: Node3D, at: Vector3, kg: float) -> Array[Object]:
 	# the order the structures break in: it decides whose pieces fly on this tick and which the fire
 	# settles first. Walked in another order, the street's three sticks broke 919-1,043 members, main
 	# 947-952: #538, round 5. Kept.)
+	PartsSync.within(at, r_max)  # (the men in reach where they're drawn: #1471)
 	for f: Dictionary in _sphere(space, at, r_break, Layers.WORLD | Layers.DEBRIS | Layers.BODY_PARTS, skip):
 		add.call(f.collider)
 	for f: Dictionary in _sphere(space, at, r_max, Layers.DEBRIS | Layers.BODY_PARTS, skip):

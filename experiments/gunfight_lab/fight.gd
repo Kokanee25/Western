@@ -972,6 +972,7 @@ func _on_shot(_origin: Vector3, _dir: Vector3, shooter: Node) -> void:
 		var pr := [snappedf(t, 0.01)]
 		for from: Vector3 in [b.senses.eye(), (hb.parts[&"chest"] as Node3D).global_position, (hb.parts[&"upper_arm_r"] as Node3D).global_position if hb.parts.has(&"upper_arm_r") else b.senses.eye()]:
 			var q := PhysicsRayQueryParameters3D.create(from, _origin, Layers.BULLETS)
+			PartsSync.along(q.from, q.to)
 			q.exclude = ex
 			var h := World.space(hb).intersect_ray(q)
 			pr.append("" if h.is_empty() else ("%s:%s" % [(h.collider as StructureMember).kind, (h.collider as StructureMember).member_id] if h.collider is StructureMember else String((h.collider as Node).name)))
@@ -982,6 +983,7 @@ func _on_shot(_origin: Vector3, _dir: Vector3, shooter: Node) -> void:
 		var gm := hb.held_gun as RevolverModel
 		if gm != null and gm.muzzle != null:
 			var q2 := PhysicsRayQueryParameters3D.create(b.senses.eye(), gm.muzzle.global_position, Layers.BULLETS)
+			PartsSync.along(q2.from, q2.to)
 			q2.exclude = ex
 			var h2 := World.space(hb).intersect_ray(q2)
 			drawn = "" if h2.is_empty() else ("%s:%s" % [(h2.collider as StructureMember).kind, (h2.collider as StructureMember).member_id] if h2.collider is StructureMember else String((h2.collider as Node).name))

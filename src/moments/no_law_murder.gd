@@ -713,6 +713,7 @@ func _clear_to_head(origin: Vector3, head: Vector3, exclude: Array[RID], aimed: 
 	var head_part := aimed if aimed != null else cheater.parts[&"head"] as CollisionObject3D
 	var own: Array = cheater.parts.values()
 	for i in 24:
+		PartsSync.along(origin, head)
 		var q := PhysicsRayQueryParameters3D.create(origin, head, Layers.BULLETS)
 		q.exclude = exclude
 		var hit := space.intersect_ray(q)

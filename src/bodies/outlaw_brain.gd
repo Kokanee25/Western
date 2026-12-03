@@ -2721,6 +2721,7 @@ func _friend_in_the_way(point: Vector3, t: Node = null) -> bool:
 
 
 func _friend_on_line(from: Vector3, to: Vector3, t: Node = null) -> bool:
+	PartsSync.along(from, to)
 	var q := PhysicsRayQueryParameters3D.create(from, to, Layers.BODY_PARTS)
 	q.exclude = _exclude()
 	Prof.count(&"q_brain")
@@ -2783,6 +2784,7 @@ func shot_origin(muzzle: Vector3, exclude: Array[RID]) -> Vector3:
 	var ex := exclude.duplicate()
 	if body.hat_body != null:
 		ex.append(body.hat_body.get_rid())
+	PartsSync.along(eye, muzzle)
 	var q := PhysicsRayQueryParameters3D.create(eye, muzzle, Layers.BULLETS)
 	q.exclude = ex
 	Prof.count(&"q_brain")

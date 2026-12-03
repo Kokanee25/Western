@@ -159,6 +159,7 @@ static func sample(man: HumanBody, ballistics: Ballistics, eye: Vector3, spot: D
 					off = off.normalized() * 2.5
 				d = (aim + (side * off.x + up * off.y) * tan(deg_to_rad(g.pattern))).normalized()
 			var q := PhysicsRayQueryParameters3D.create(eye, eye + d * (dist + 2.0), Layers.BODY_PARTS)
+			PartsSync.along(q.from, q.to)
 			var hit := space.intersect_ray(q)
 			if hit.is_empty() or not (hit.collider as Object).has_meta(&"segment"):
 				continue

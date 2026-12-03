@@ -1838,6 +1838,7 @@ func _first_on(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, man
 	var ex: Array[RID] = [player.get_rid()]
 	for _i in 8:
 		var q := PhysicsRayQueryParameters3D.create(from, to + (to - from).normalized() * 0.3, Layers.BULLETS)
+		PartsSync.along(q.from, q.to)
 		q.exclude = ex
 		var hit := space.intersect_ray(q)
 		if hit.is_empty():
