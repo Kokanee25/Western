@@ -1,0 +1,21 @@
+{
+ "ok": false,
+ "started": "2026-12-02T22:06:09+00:00",
+ "month_spend_before": 1.2532755702268332,
+ "balance_before": 8.7467244369,
+ "pod": "q3ker3qij9tv81",
+ "gpu": "NVIDIA RTX 2000 Ada Generation",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.24,
+ "data_center": "EUR-IS-1",
+ "ready_s": 34,
+ "upload_s": 401,
+ "job_s": 353,
+ "exit": 1,
+ "pod_minutes": 13.27,
+ "terminated": true,
+ "cost_estimate": 0.0531,
+ "month_spend_after": 1.2532755702268332,
+ "balance_after": 8.7125336073,
+ "wall_s": 799
+}

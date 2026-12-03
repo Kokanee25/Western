@@ -14,6 +14,7 @@ extends SceneTree
 ## before the autoloads).
 
 const POSES := ["idle", "aimed", "cocking", "firing", "reloading"]
+## --only= also takes the Colt reload's moments: handoff, ejecting, loading, turning, closing.
 
 var out := "build/vmg"
 var guns := ["revolver", "winchester"]
@@ -59,12 +60,18 @@ func _run() -> void:
 			shot_at = float(a.substr(10))
 		elif a == "--close":
 			close = true
+		elif a.begins_with("--film="):
+			film = a.substr(7)
 		elif a.begins_with("--fov="):
 			fov = float(a.substr(6))
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = Vector2i(1280, 720)
 	_stage()
 	stage_nodes = world.get_children()
+	if film != "":
+		await _film()
+		quit()
+		return
 	var holds: Dictionary = load("res://src/weapons/held_hand.gd").call(&"holds")
 	var base := holds.duplicate(true)
 	for v: Dictionary in variants:
@@ -117,6 +124,57 @@ func _close(vm: Node3D, base: String) -> void:
 		root.get_texture().get_image().save_png("%s_%s.png" % [base, side])
 	cam.current = true
 	c.queue_free()
+
+
+## `--film=DIR` (#1455): the Colt through its handling on the stage, the game's own viewmodel run in
+## game seconds, a frame saved every other tick (DIR/f0000.png..., 30 a second; encode with ffmpeg or
+## the runner's `@encode DIR OUT.mp4 30`): at rest, cocked and fired twice from the hip, once aimed,
+## then the three empties reloaded (the hand-off, the rod, each round, the turns) and the gun at rest.
+var film := ""
+var _film_n := 0
+var _film_tick := 0
+
+
+func _film() -> void:
+	DirAccess.make_dir_recursive_absolute(film)
+	_light("day")
+	var vm := _gun("revolver")
+	await _frames(2)
+	var st: Object = vm.get(&"state")
+	await _roll(vm, 1.0)
+	for aimed: bool in [false, false, true]:
+		if aimed:
+			vm.set(&"aiming", true)
+			await _roll(vm, 0.8)
+		vm.call(&"cock_press")
+		await _roll(vm, 0.6)
+		vm.call(&"pull_trigger")
+		for f: Callable in vm.get(&"_due"):
+			f.call()
+		(vm.get(&"_due") as Array).clear()
+		await _roll(vm, 1.2)
+		vm.set(&"aiming", false)
+	await _roll(vm, 0.6)
+	vm.call(&"reload_press")
+	var t := 0.0
+	while st.get(&"gate_open") and t < 30.0:
+		await _roll(vm, 1.0 / 60.0)
+		t += 1.0 / 60.0
+		if st.call(&"ready") and st.get(&"gate_open"):
+			vm.call(&"reload_press")
+	await _roll(vm, 1.5)
+	print("RESULT film %d frames in %s, the reload %.1f s" % [_film_n, film, t])
+
+
+func _roll(vm: Node3D, seconds: float) -> void:
+	for i in maxi(int(round(seconds * 60.0)), 1):
+		_step(vm, 1.0 / 60.0)
+		_film_tick += 1
+		if _film_tick % 2 == 0:
+			await process_frame
+			await process_frame
+			root.get_texture().get_image().save_png(film.path_join("f%04d.png" % _film_n))
+			_film_n += 1
 
 
 func _frames(n: int) -> void:
@@ -216,6 +274,34 @@ func _pose(vm: Node3D, g: String, p: String) -> void:
 				st.set(&"gate_open", true)
 				_step(vm, 0.6)
 				vm.set(&"_ejector", 0.0)
+			# The reload's moments (#1455), the game's own reload run in game seconds from six spent:
+			# the hand-off, the rod pushed, a round going in, the left thumb turning the cylinder.
+			"handoff", "ejecting", "loading", "turning", "closing":
+				var ch: Array = st.get(&"chambers")
+				for i in ch.size():
+					ch[i] = 2
+				vm.call(&"reload_press")
+				if p == "handoff":
+					_step(vm, 0.2)
+					return
+				_step(vm, 0.6)
+				vm.call(&"reload_press")  # eject
+				if p == "ejecting":
+					_step(vm, 0.18)
+					return
+				_step(vm, 0.5)
+				vm.call(&"reload_press")  # insert
+				if p == "loading":
+					_step(vm, 0.03)
+					return
+				_step(vm, 0.6)
+				vm.call(&"reload_press")  # turn
+				if p == "turning":
+					_step(vm, 0.1)
+					return
+				_step(vm, 0.3)
+				vm.call(&"cock_press")  # shut
+				_step(vm, 0.2)
 	else:
 		match p:
 			"aimed":

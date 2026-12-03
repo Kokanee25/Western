@@ -1,0 +1,4 @@
+# The Colt's handling before the proof (#1455): a film on the plain stage and the reload's moments.
+@godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=$OUT/stage --guns=revolver --only=ejecting,loading,turning
+@godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=$OUT/stage --film=$OUT/frames
+@encode $OUT/frames $OUT/colt_before.mp4 30
