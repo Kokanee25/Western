@@ -252,7 +252,7 @@ spec["use_points"] = [
     {"id": "bed", "use": "sleep", "who": "undertaker", "prop": "bed", "at": [8.6, FLOOR, 14.55], "look": [8.6, 13.0]},
     {"id": "loft_store", "use": "stand", "who": "anyone", "at": [4.877, UPPER, 7.5], "look": [4.877, 3.0]},
     {"id": "loft_window", "use": "shoot", "who": "anyone", "at": [4.877, UPPER, 14.6], "look": [4.877, 30.0]},
-    {"id": "coffins", "use": "work", "who": "undertaker", "at": [2.0, C, 9.4], "look": [2.0, 10.4], "_doc": "at the coffin racks"},
+    {"id": "coffins", "use": "work", "who": "undertaker", "at": [2.0, C, 8.95], "look": [2.0, 10.1], "_doc": "at the coffin racks (#1487: the rack 1.4 deep, its front at 9.39)"},
     {"id": "stair_foot", "use": "stand", "who": "anyone", "at": [6.8, C, 9.8], "look": [5.0, 9.8]},
     {"id": "embalm", "use": "work", "who": "undertaker", "at": [7.6, C, 12.15], "look": [7.6, 13.2], "_doc": "at the embalming table"},
     {"id": "cool", "use": "work", "who": "undertaker", "at": [4.4, C, 13.55], "look": [4.4, 14.5]},
@@ -305,6 +305,7 @@ U0 = [
     {"id": "chair", "kit": "chair", "at": [6.9, 0.0, 12.95], "facing": 0},
 ]
 TR = 0.56   # a trestle's top: what a coffin stands on
+RACK_Z = r3(10.4 + 0.39 - 1.4 * 0.5)   # the coffin rack's middle: its back at 10.79 as the 0.78-deep one's (#1487)
 LANTERN_Y = r3(CY + 2.26 - 0.01 - 0.52)   # hung by its ring on a hook 1 cm under the east girder's underside (2.26 over the flags; a GlassProp's hook, #1474)
 YARD = lambda x, z: r3(gy(x, z) - FLOOR)  # the yard's dirt, in the dressing's y (over the floor)
 U1 = [
@@ -349,9 +350,13 @@ U1 = [
     {"id": "ice_bin", "kit": "ice_bin", "at": [2.25, CY, 14.3], "facing": 0, "use": "the ice bin, blocks packed in sawdust"},
     {"id": "cooler", "kit": "corpse_cooler", "at": [0.85, CY, 13.2], "facing": 90, "use": "the corpse cooler along the east wall"},
     # The cellar, coffin store: the rack with coffins on it, the safety coffin, the posing stand and its chair, the lantern.
-    {"id": "rack", "kit": "coffin_rack", "at": [1.9, CY, 10.4], "facing": 0, "use": "a coffin rack along the cross wall"},
-    {"id": "rack_low", "kit": "coffin_hex", "at": [1.9, r3(CY + 0.34), 10.4], "facing": 0},
-    {"id": "rack_high", "kit": "coffin_pine", "at": [1.9, r3(CY + 1.04), 10.4], "facing": 0, "use": "his stock: a pine coffin made up, not yet stained (#1477: the target's pale coffins; the black casket read as a void)"},
+    # #1487: the rack 1.4 deep (its back where the old one's was, 0.3 off the cross wall), two coffins a tier: the target's
+    # shelving packed with pine boxes (one, then two, read as "a ladder-like frame"); one stained among the pine stock.
+    {"id": "rack", "kit": "coffin_rack", "at": [1.9, CY, RACK_Z], "facing": 0, "use": "a coffin rack along the cross wall"},
+    {"id": "rack_low", "kit": "coffin_pine", "at": [1.9, r3(CY + 0.34), r3(RACK_Z - 0.35)], "facing": 0},
+    {"id": "rack_low_back", "kit": "coffin_hex", "at": [1.9, r3(CY + 0.34), r3(RACK_Z + 0.35)], "facing": 0},
+    {"id": "rack_high", "kit": "coffin_pine", "at": [1.9, r3(CY + 1.04), r3(RACK_Z - 0.35)], "facing": 0, "use": "his stock: pine coffins made up, not yet stained (#1477: the target's pale coffins; the black casket read as a void)"},
+    {"id": "rack_high_back", "kit": "coffin_pine", "at": [1.9, r3(CY + 1.04), r3(RACK_Z + 0.35)], "facing": 0},
     {"id": "safety", "kit": "safety_coffin", "at": [8.85, CY, 8.7], "facing": 90, "use": "the safety coffin with its bell on a frame (a sample)"},
     {"id": "posing_stand", "kit": "posing_stand", "at": [7.75, CY, 10.7], "facing": 0, "use": "the photographer's posing stand by the stair"},
     {"id": "posing_chair", "kit": "posing_chair", "at": [8.35, CY, 10.7], "facing": 0},

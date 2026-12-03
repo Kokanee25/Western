@@ -28,7 +28,11 @@
   `near_trouble`, `woken`, `seen`, `aimed`); `perf_bench --folk=N` (`tools/folk_copies.gd`);
   `tools/people_after_blast.gd` (before and after a stick, `--spec`; `PeopleTick.time_by_why`).
 - `src/people/` — `Senses` (per person: sight cone + light + line of sight + movement/crouch;
-  hearing via `Events.noise`; `known[who]` last seen/heard), `SightLight` (the light a man is seen
+  hearing via `Events.noise`; `known[who]` last seen/heard; a look shared since #1439: `PeopleGrid`
+  gathers the people once a frame with a 32 m grid and what each shows (points, light, reach, pace),
+  a look takes in those within 64 m plus those he's aware of, skips a man out of view and mind, and
+  asks its lines in one `Sight.lines` batch on WORLD|SIGHT_GLASS, its answers `_visibility`'s,
+  `tests/test_senses.gd`), `SightLight` (the light a man is seen
   by, in lux: the sky's where it reaches him, open overhead or through a roofed spot's open sides,
   at least a shut room's 3 %; plus every lit `OilLamp` (group `oil_lamps`) with a clear line to his
   chest, falling off as the lamp is drawn; his reach goes with log(lux), 14 m at a night sky's

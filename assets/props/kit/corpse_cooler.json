@@ -1,5 +1,5 @@
 {
-  "_doc": "The corpse cooler (#1181, baked #1474; sold from the 1870s, the period note: a box with an ice pan over the chest): a panelled case of stained pine 2.15 m by 0.66 on four turned legs, lined with sheet zinc rolled over its rim, a zinc pan on the chest and two blocks of ice in it, a drain at the foot (+x). Open, its lid off. 13 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "_doc": "The corpse cooler (#1181, baked #1474; sold from the 1870s, the period note: a box with an ice pan over the chest): a case clad in sheet zinc 2.15 m by 0.66 on a pine trestle stand (#1487: the target's grey zinc case), lined with sheet zinc rolled over its rim, a zinc pan on the chest and two blocks of ice in it, a drain at the foot (+x). Open, its lid off. 13 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "corpse_cooler",
   "kind": "members",
   "fixture": true,
@@ -257,7 +257,34 @@
         "shape": "mesh",
         "model": "corpse_cooler",
         "part": "Ice1"
-      }
+      },
+      "dress": [
+        {
+          "look": "glass:ice_shell",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.352,
+                  0.192,
+                  0.412
+                ],
+                "at": [
+                  -0.02,
+                  0.65,
+                  0.0
+                ],
+                "rot": [
+                  0.0,
+                  4.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "ice2",
@@ -278,7 +305,34 @@
         "shape": "mesh",
         "model": "corpse_cooler",
         "part": "Ice2"
-      }
+      },
+      "dress": [
+        {
+          "look": "glass:ice_shell",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.312,
+                  0.172,
+                  0.392
+                ],
+                "at": [
+                  0.34,
+                  0.64,
+                  0.0
+                ],
+                "rot": [
+                  0.0,
+                  -5.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "lid",

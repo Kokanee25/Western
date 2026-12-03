@@ -98,6 +98,26 @@ Views facing the props in `render_valley.gd`: `showroom_coffins`, `rack`, `embal
   plate) on the rack's top tier for the black casket; the open coffin's bed drawn 7 cm under the rim (the parlour's wall lamp
   reaches it); `silver` a third metal and paler (as a 0.8 mirror it read black). A `lid` view for the workroom's lid.
 
+## U4, U3's critic leftovers (#1487)
+
+- **Ice:** a paler core (0.50/0.64/0.74) under a `glass:ice_shell` dress (a new tint in `prop_models.gd`: alpha 0.16, edge
+  0.55, sheen 0.6), 6 mm proud of each block; the blocks' turns shared (`ICE_YAW`). Sawdust 0.34/0.19/0.10 with coarse
+  chips (`flecks`, `mottle_scale` in metal.py), heaped 13 cm up the blocks. **Critic: white opaque cubes** ("sugar or
+  plaster"), sitting on the sawdust, not sunk in it. Next: a bluer core again, the shell's sheen and edge lower, the blocks
+  sunk 15 cm (their members lower, the sawdust's top over their feet).
+- **Cooler:** the case in `zinc_scrubbed`, the angles plain zinc, square pine legs with stretchers, hinges at the lid's
+  ends, an oval plate in a zinc ring. Shape right; **reads cream-white** under the warm lamps (as the embalming table's
+  tray, the same look: "chalky white like paper"). Next: a darker, streakier zinc (~0.40 grey, more mottle) for both.
+- **Open coffin:** `pine_raw`, satin 0.96, flatter ruffle and tufts. **Still read dark** with a grey-tan lining: it sits
+  in the parlour's shadow side (the wall lamp behind it). Next: check its light in the parlour view before more finish.
+- **Pump:** 6 cm barrel, heavy lever, three 12 mm hoses, a gallon jar: **CLOSE** (was DIFFERENT); the grip's pale pine
+  glows like a flame (darken it); the jar unseen.
+- **Fluids shelf:** three boards of tall amber bottles (24 bodies). **Still DIFFERENT:** `glass:amber` reads red, the
+  bottles short and few from the view. Next: taller (0.34), a browner tint, more a board.
+- **Rack:** 1.4 deep, two coffins a tier (`RACK_Z`; the `coffins` use point moved to z 8.95). **Still DIFFERENT:** the
+  pine grey-brown in the store's dim light, a crossbar seen across the lower coffin (the upper tier's front rail).
+- Critic: `results/2026-12-03_undertaker_u4/critic.md` (one round); GPU $0.035.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
