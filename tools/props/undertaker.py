@@ -25,7 +25,8 @@ sys.path.insert(0, HERE)
 from doctor import KIT, OAK, OAK_TOP, PINE, PINE_TOP, ROOT, member, r  # noqa: E402
 import wagons  # noqa: E402
 
-WALNUT = "lib:furniture_walnut/old"
+# Oak, not the library's walnut: FN3 is parked ("use oak until it passes") and drew the coffins near black (#1190 r1).
+WALNUT = "lib:furniture_oak/old"
 WALNUT_TOP = WALNUT + "/top"
 RAW = "wood:framing"          # unplaned pine: the shop's stock and the cellar's boards
 IRON = "prop:iron"
@@ -116,9 +117,14 @@ def _coffin_members(outline, h, look, top_look, lid, handles, handle_n, tag):
         if d:
             ms[1]["dress"] = [dress(BRASS, d)]
     else:
-        ms.append(member("lining", "trim", [L - 0.1, 0.02, W - 0.1], [0, WALL + 0.012, 0], wood="canvas", look=CLOTH,
-                         draw=cut_xz([(x * 0.93 + (0.0), z * 0.82) for x, z in outline])))
-        ms.append(member("pillow", "trim", [0.34, 0.06, min(W - 0.12, 0.3)], [min(xs) + 0.28, WALL + 0.052, 0], wood="straw", look=CLOTH))
+        # A padded bed raised in the box and the lining's ruffle round the rim (#1190 r1: the open coffin read as a black void).
+        bed = 0.16
+        lining = member("lining", "trim", [L - 0.1, bed, W - 0.1], [0, WALL + bed * 0.5, 0], wood="canvas", look="prop:ivory",
+                        draw=cut_xz([(x * 0.93 + (0.0), z * 0.82) for x, z in outline]))
+        lining["dress"] = [dress("prop:ivory", [box([(a[0] + b[0]) * 0.47, h - bed * 0.5 - 0.03, (a[1] + b[1]) * 0.47], [math.hypot(b[0] - a[0], b[1] - a[1]) * 0.94, 0.05, 0.03],
+                                                     [0, -math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])), 0]) for a, b in _ring(outline)])]
+        ms.append(lining)
+        ms.append(member("pillow", "trim", [0.34, 0.08, min(W - 0.12, 0.3)], [min(xs) + 0.28, WALL + bed + 0.04, 0], wood="straw", look="prop:ivory"))
     return ms, L, W
 
 
@@ -195,11 +201,11 @@ def bier():
     y = TRESTLE_H + 0.03
     drape = member("drape", "trim", [2.3, 0.012, 0.86], [0, y + 0.006, 0], wood="canvas", look=BLACK_CLOTH)
     drape["draw"] = {"shape": "boxes", "boxes": [box([0, 0, 0], [2.3, 0.012, 0.86])]
-                     + [box([0, -0.2, s * 0.43], [2.3, 0.4, 0.012]) for s in (-1, 1)]
+                     + [box([0, -0.26, s * 0.43], [2.3, 0.52, 0.012]) for s in (-1, 1)]
                      + [box([s * 1.15, -0.13, 0], [0.012, 0.26, 0.84]) for s in (-1, 1)]}
-    drape["dress"] = [dress(BRASS, [box([s * 1.15, -0.27, z], [0.012, 0.016, 0.03]) for s in (-1, 1) for z in (-0.36, -0.12, 0.12, 0.36)])]  # a fringe's weights, at the hems
+    drape["dress"] = [dress(BRASS, [box([x, -0.52, s * 0.432], [0.03, 0.016, 0.012]) for s in (-1, 1) for x in (-0.9, -0.3, 0.3, 0.9)] + [box([s * 1.15, -0.27, z], [0.012, 0.016, 0.03]) for s in (-1, 1) for z in (-0.36, -0.12, 0.12, 0.36)])]  # a fringe's weights, at the hems
     ms.append(drape)
-    return prop("bier", "The parlour's bier (#1181): two trestles carrying two boards, a black cloth over them hanging a hand's breadth short of the floor either side and a quarter way down the ends, weighted at the hem (the period's bier cloth was a black or purple wool or crepe). The coffin is `coffin_hex_open`, set on top (y %.2f). 9 physics bodies. Written by tools/props/undertaker.py." % (TRESTLE_H + 0.03),
+    return prop("bier", "The parlour's bier (#1181): two trestles carrying two boards, a black cloth over them hanging to a few centimetres off the floor either side and a quarter way down the ends, weighted at the hem (the period's bier cloth was a black or purple wool or crepe). The coffin is `coffin_hex_open`, set on top (y %.2f). 9 physics bodies. Written by tools/props/undertaker.py." % (TRESTLE_H + 0.03),
                 ms, wood="weathered_pine")
 
 
@@ -279,15 +285,16 @@ def embalming_table():
         ms.append(member("stretcher_" + n, "furniture_frame", [L - 0.16, 0.05, 0.04], [0, 0.22, s_ * (W * 0.5 - 0.06)], look=PINE))
     top = member("top", "furniture_top", [L, 0.05, W], [0, H - 0.025, 0], look=PINE_TOP)
     slope = -1.0  # degrees: the zinc dips to the drain at the foot (+x)
-    liner = [box([0, 0.03, 0], [L - 0.06, 0.006, W - 0.06], [0, 0, slope])]
-    rim = [box([0, 0.045, s * (W * 0.5 - 0.02)], [L - 0.04, 0.03, 0.014], [0, 0, slope]) for s in (-1, 1)] + \
-          [box([-L * 0.5 + 0.03, 0.05, 0], [0.014, 0.04, W - 0.04]), box([L * 0.5 - 0.03, 0.035, 0], [0.014, 0.02, W - 0.04])]
-    streaks = [box([-0.5 + 0.22 * k, 0.037, -0.2 + 0.13 * (k % 4)], [0.7, 0.002, 0.03 + 0.012 * (k % 3)], [0, 0, slope]) for k in range(7)]
+    # the liner tilts 1 degree: centred 0.017 higher so its foot (+x) still clears the board (#1190 r1: half of it sank into the pine)
+    liner = [box([0, 0.045, 0], [L - 0.06, 0.006, W - 0.06], [0, 0, slope])]
+    rim = [box([0, 0.06, s * (W * 0.5 - 0.02)], [L - 0.04, 0.04, 0.014], [0, 0, slope]) for s in (-1, 1)] + \
+          [box([-L * 0.5 + 0.03, 0.075, 0], [0.014, 0.05, W - 0.04]), box([L * 0.5 - 0.03, 0.04, 0], [0.014, 0.03, W - 0.04])]
+    streaks = [box([-0.5 + 0.22 * k, 0.05, -0.2 + 0.13 * (k % 4)], [0.7, 0.002, 0.03 + 0.012 * (k % 3)], [0, 0, slope]) for k in range(7)]
     top["dress"] = [dress(TIN, liner + rim),
                     dress("prop:plate_iron", streaks[::2]),    # dark streaks where the fluids ran to the drain
                     dress("prop:hide_pale", streaks[1::2]),    # pale bloom where it dried
 
-                    lathe(IRON, [[0.0, -0.04], [0.04, -0.04], [0.04, 0.0], [0.0, 0.0]], at=[L * 0.5 - 0.08, 0.036, 0], seg=8),  # the drain's rose
+                    lathe(IRON, [[0.0, -0.04], [0.04, -0.04], [0.04, 0.0], [0.0, 0.0]], at=[L * 0.5 - 0.08, 0.034, 0], seg=8),  # the drain's rose
                     dress(TIN, [box([L * 0.5 - 0.08, -0.17, 0.0], [0.045, 0.3, 0.045])])]  # the drain pipe down to the pail
     ms.append(top)
     return prop("embalming_table", "The embalming table (#1181; the period note: 1880s tables were wood, porcelain is 1890s on): 1.9 m by 0.62, 0.84 high, planed pine boards, a top lined with sheet zinc and sloped a degree to a drain at the foot (+x), a zinc rim along the sides and head (the zinc dull, streaked dark and pale: it has been used),  a drain pipe down to where a pail stands (`zinc_pail`). Head at -x. 10 physics bodies. Written by tools/props/undertaker.py.",
@@ -412,7 +419,7 @@ def shroud_shelf():
 
 # --- Ice and the corpse cooler ---------------------------------------------------------------------
 def _ice(id_, size, at, kind="trim"):
-    return member(id_, kind, size, at, wood="stone", look="glass:aqua")
+    return member(id_, kind, size, at, wood="stone", look="glass:ice")
 
 
 def ice_bin():
@@ -508,15 +515,17 @@ def posing_chair():
 
 
 def hair_wreath():
-    W = 0.5
+    W = 0.62  # #1190 r1: at 0.5 a flat brown tile from the room
     frame = member("frame", "post", [W, W, 0.07], [0, 0, 0.035], look=WALNUT, wood="walnut")
     frame["draw"] = {"shape": "boxes", "boxes": [box([0, W * 0.5 - 0.03, 0], [W, 0.06, 0.07]), box([0, -W * 0.5 + 0.03, 0], [W, 0.06, 0.07]),
                                                   box([-W * 0.5 + 0.03, 0, 0], [0.06, W - 0.12, 0.07]), box([W * 0.5 - 0.03, 0, 0], [0.06, W - 0.12, 0.07])]}
-    wreath = member("wreath", "furniture_frame", [0.36, 0.36, 0.03], [0, 0, 0.04], wood="hay", look=BLACK_CLOTH)
-    wreath["draw"] = {"shape": "lathe", "profile": [[0.12, 0.0], [0.16, 0.015], [0.19, 0.0], [0.16, -0.015]], "segments": 18, "rot": [90, 0, 0]}
-    wreath["dress"] = [lathe("prop:burl", [[0.14, 0.008], [0.15, 0.02], [0.17, 0.008]], seg=10, rot=[90, 0, 0])]
-    glass = member("glass", "glass", [W - 0.1, W - 0.1, 0.006], [0, 0, 0.066], look=GLASS, wood="glass")
-    return prop("hair_wreath", "A hair wreath under glass (#1181; Victorian mourning work, a wreath of a family's hair woven over wire in loops and flowers, framed in a deep walnut shadow box; period-true): 50 cm square, a glass front. Hung on a nail. 3 physics bodies. Written by tools/props/undertaker.py.",
+    # The wreath on a cream silk ground (the boxes' usual), its hair a mid brown with a darker braid, so it reads in the frame.
+    frame["dress"] = [dress("prop:ivory", [box([0, 0, 0.012], [W - 0.1, W - 0.1, 0.006])])]
+    wreath = member("wreath", "furniture_frame", [0.44, 0.44, 0.04], [0, 0, 0.04], wood="hay", look="prop:hide")
+    wreath["draw"] = {"shape": "lathe", "profile": [[0.13, 0.0], [0.18, 0.02], [0.22, 0.0], [0.18, -0.02]], "segments": 20, "rot": [90, 0, 0]}
+    wreath["dress"] = [lathe("prop:burl", [[0.16, 0.012], [0.175, 0.026], [0.195, 0.012]], seg=12, rot=[90, 0, 0])]
+    glass = member("glass", "glass", [W - 0.1, W - 0.1, 0.006], [0, 0, 0.066], look="glass:flint", wood="glass")
+    return prop("hair_wreath", "A hair wreath under glass (#1181; Victorian mourning work, a wreath of a family's hair woven over wire in loops and flowers, framed in a deep walnut shadow box; period-true): 62 cm square, a cream silk ground, a glass front. Hung on a nail. 3 physics bodies. Written by tools/props/undertaker.py.",
                 [frame, wreath, glass], wood="walnut", hangs={"nails": [[0.0, 0.2, 0.0]]}, drawn_bounds=True)
 
 
