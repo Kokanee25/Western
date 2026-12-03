@@ -10,7 +10,7 @@
    "cmd": "goto 18.6 1.2 -17.4 90",
    "facing": 90.0,
    "ok": true,
-   "t": 26.92
+   "t": 26.95
   },
   {
    "arrived": true,
@@ -26,26 +26,26 @@
    "legs": 1,
    "ok": true,
    "slowed": "",
-   "t": 27.78,
+   "t": 27.83,
    "walked_m": 1.7
   },
   {
    "cmd": "weapon revolver",
    "ok": true,
-   "t": 28.32,
+   "t": 28.35,
    "weapon": "revolver in hand, 5 loaded, 24 on the belt, hammer down"
   },
   {
    "cmd": "wait 15",
    "ok": true,
-   "t": 43.33
+   "t": 43.37
   },
   {
    "cmd": "ans_wall",
    "d": 1.74,
    "member": "valley_saloon/post/01",
    "ok": true,
-   "t": 43.38
+   "t": 43.43
   }
  ],
  "act": [
@@ -54,14 +54,14 @@
    "cmd": "shoot 1",
    "fired": 1,
    "ok": true,
-   "t": 44.3,
+   "t": 44.38,
    "weapon": "revolver in hand, 4 loaded, 24 on the belt, hammer down"
   }
  ],
  "hole": {
-  "after_s": 11.2,
+  "after_s": 19.8,
   "barkeep": {
-   "_n_aim_at": 1672.0,
+   "_n_aim_at": 1678.0,
    "_n_draw": 1.0,
    "_n_holed_wall": 2.0,
    "aim_at": 2.0,
@@ -86,17 +86,17 @@
    },
    "drifter": {
     "how": "found",
-    "night": -2,
+    "night": -3,
     "who": "loudmouth",
     "whom": "barkeep",
-    "wrong": "day"
+    "wrong": "who,whom,day"
    },
    "earl": {
     "how": "saw",
     "night": 1,
     "who": "harlan",
-    "whom": "",
-    "wrong": ""
+    "whom": "fiddler",
+    "wrong": "whom"
    },
    "fiddler": {
     "how": "saw",
@@ -107,21 +107,21 @@
    },
    "liveryman": {
     "how": "found",
-    "night": -1,
+    "night": -999,
     "who": "",
     "whom": "",
     "wrong": ""
    },
    "loudmouth": {
     "how": "found",
-    "night": -1,
+    "night": -999,
     "who": "",
     "whom": "",
     "wrong": ""
    },
    "miner": {
     "how": "found",
-    "night": -1,
+    "night": -999,
     "who": "",
     "whom": "",
     "wrong": ""
@@ -130,8 +130,8 @@
     "how": "saw",
     "night": 1,
     "who": "harlan",
-    "whom": "earl",
-    "wrong": "whom"
+    "whom": "",
+    "wrong": ""
    },
    "rancher": {
     "how": "saw",
@@ -156,7 +156,7 @@
    }
   },
   "ok": true,
-  "t": 212.08,
+  "t": 188.13,
   "that_night": {
    "barkeep": {
     "how": "saw",
@@ -167,7 +167,7 @@
    },
    "drifter": {
     "how": "found",
-    "night": -1,
+    "night": -999,
     "who": "",
     "whom": "",
     "wrong": ""
@@ -188,21 +188,21 @@
    },
    "liveryman": {
     "how": "found",
-    "night": -1,
+    "night": -999,
     "who": "",
     "whom": "",
     "wrong": ""
    },
    "loudmouth": {
     "how": "found",
-    "night": -1,
+    "night": -999,
     "who": "",
     "whom": "",
     "wrong": ""
    },
    "miner": {
     "how": "found",
-    "night": -1,
+    "night": -999,
     "who": "",
     "whom": "",
     "wrong": ""
@@ -211,8 +211,8 @@
     "how": "saw",
     "night": 1,
     "who": "harlan",
-    "whom": "earl",
-    "wrong": "whom"
+    "whom": "",
+    "wrong": ""
    },
    "rancher": {
     "how": "saw",
@@ -241,18 +241,18 @@
     "by": "drifter",
     "day": 2,
     "how": "found",
-    "night": -2,
+    "night": -3,
     "rid": 2,
-    "text": "See that? The loudmouth took a shot at the barkeep, one night. Missed by a hand.",
+    "text": "See that? The loudmouth took a shot at the barkeep, a few nights back. Missed by a hand.",
     "who": "loudmouth",
     "whom": "barkeep",
-    "wrong": "day"
+    "wrong": "who,whom,day"
    }
   ],
   "why_not": ""
  },
  "before": {
-  "barks": 2,
+  "barks": 1,
   "cmd": "ans_snap",
   "men": {
    "barkeep": {
@@ -310,7 +310,7 @@
     "fear": 0.41,
     "kind": "gun",
     "liking": -0.2,
-    "mood": "shaken",
+    "mood": "calm",
     "respect": 0.0,
     "sees": true,
     "shown": "",
@@ -329,7 +329,7 @@
     "mood": "calm",
     "respect": 0.0,
     "sees": false,
-    "shown": "look_away",
+    "shown": "",
     "stage": "none",
     "state": "in",
     "table": false,
@@ -449,7 +449,7 @@
    }
   },
   "ok": true,
-  "t": 43.43
+  "t": 43.48
  },
  "watch": {
   "cmd": "ans_watch 3",
@@ -476,14 +476,12 @@
     "s": 0.05
    },
    "loudmouth": {
-    "how": "reaction:shot_seen:look",
-    "s": 0.05,
-    "also_said": "\"Get down! Everybody down!\""
+    "how": "reaction:shot:look",
+    "s": 0.05
    },
    "miner": {
     "how": "reaction:shot_seen:look",
-    "s": 0.05,
-    "also_said": "\"Don't shoot! I got a family!\""
+    "s": 0.05
    },
    "pianist": {
     "how": "reaction:shot_seen:act",
@@ -491,7 +489,8 @@
    },
    "rancher": {
     "how": "reaction:shot_seen:look",
-    "s": 0.05
+    "s": 0.05,
+    "also_said": "\"Get down! Everybody down!\""
    },
    "saloon_girl": {
     "how": "reaction:shot_seen:look",
@@ -524,33 +523,28 @@
     0.18
    ],
    [
-    "loudmouth",
+    "rancher",
     "Get down! Everybody down!",
-    0.55
+    0.57
    ],
    [
     "town_drunk",
     "Everybody running every which way. Same as Shiloh, only nobody's paid.",
-    0.93
-   ],
-   [
-    "miner",
-    "Don't shoot! I got a family!",
-    2.9
+    0.92
    ]
   ],
   "ok": true,
-  "real_ms": 3026,
-  "t": 47.32
+  "real_ms": 3199,
+  "t": 47.4
  },
  "after": {
-  "barks": 4,
+  "barks": 3,
   "cmd": "ans_snap",
   "men": {
    "barkeep": {
     "alive": true,
     "band": "afraid",
-    "d": 6.61,
+    "d": 6.63,
     "fear": 0.635,
     "kind": "shot_seen",
     "liking": -0.5,
@@ -567,9 +561,9 @@
     "alive": true,
     "band": "wary",
     "d": 8.34,
-    "fear": 0.18,
+    "fear": 0.0,
     "kind": "shot",
-    "liking": -0.1,
+    "liking": 0.0,
     "mood": "cowering",
     "respect": 0.0,
     "sees": true,
@@ -577,7 +571,7 @@
     "stage": "act",
     "state": "in",
     "table": false,
-    "trust": -0.2
+    "trust": 0.0
    },
    "earl": {
     "alive": true,
@@ -614,7 +608,23 @@
    "liveryman": {
     "alive": true,
     "band": "wary",
-    "d": 4.39,
+    "d": 4.5,
+    "fear": 0.36,
+    "kind": "shot",
+    "liking": -0.2,
+    "mood": "running",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": -0.4
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 4.55,
     "fear": 0.36,
     "kind": "shot",
     "liking": -0.2,
@@ -627,30 +637,14 @@
     "table": false,
     "trust": -0.4
    },
-   "loudmouth": {
+   "miner": {
     "alive": true,
     "band": "cold",
-    "d": 6.09,
+    "d": 8.77,
     "fear": 0.51,
     "kind": "shot_seen",
     "liking": -0.2,
     "mood": "running",
-    "respect": -0.08,
-    "sees": false,
-    "shown": "look_away",
-    "stage": "act",
-    "state": "in",
-    "table": false,
-    "trust": -0.52
-   },
-   "miner": {
-    "alive": true,
-    "band": "cold",
-    "d": 8.22,
-    "fear": 0.51,
-    "kind": "shot_seen",
-    "liking": -0.2,
-    "mood": "hands_up",
     "respect": -0.08,
     "sees": false,
     "shown": "look_away",
@@ -678,7 +672,7 @@
    "rancher": {
     "alive": true,
     "band": "afraid",
-    "d": 6.32,
+    "d": 6.34,
     "fear": 0.585,
     "kind": "shot_seen",
     "liking": -0.2,
@@ -694,7 +688,7 @@
    "saloon_girl": {
     "alive": true,
     "band": "afraid",
-    "d": 3.71,
+    "d": 3.82,
     "fear": 0.635,
     "kind": "shot_seen",
     "liking": -0.2,
@@ -741,7 +735,7 @@
    }
   },
   "ok": true,
-  "t": 47.37
+  "t": 47.47
  },
  "saw": [
   "barkeep",
@@ -765,10 +759,8 @@
  ],
  "moved": [
   "barkeep",
-  "drifter",
   "earl",
   "fiddler",
-  "loudmouth",
   "miner",
   "pianist",
   "rancher",
@@ -776,68 +768,66 @@
   "storekeeper"
  ],
  "later_lines": [
+  "miner: \"Don't shoot! I got a family!\"",
   "loudmouth: \"Please, mister...\"",
   "barkeep: \"Take it! Take whatever you want!\"",
   "miner: \"Don't shoot! I got a family!\"",
-  "saloon_girl: \"Please, mister...\"",
-  "barkeep: \"Take it! Take whatever you want!\"",
-  "saloon_girl: \"Don't shoot! I got a family!\"",
-  "miner: \"Take it! Take whatever you want!\"",
   "loudmouth: \"Please, mister...\"",
-  "rancher: \"Don't shoot! I got a family!\"",
-  "miner: \"Take it! Take whatever you want!\"",
-  "saloon_girl: \"Please, mister...\"",
-  "liveryman: \"Take it! Take whatever you want!\"",
-  "rancher: \"Don't shoot! I got a family!\"",
-  "saloon_girl: \"Please, mister...\"",
-  "pianist: \"Is he done, you reckon?\"",
   "barkeep: \"Take it! Take whatever you want!\"",
-  "saloon_girl: \"Take it! Take whatever you want!\"",
-  "rancher: \"Don't shoot! I got a family!\"",
+  "miner: \"Please, mister...\"",
+  "loudmouth: \"Don't shoot! I got a family!\"",
+  "barkeep: \"Take it! Take whatever you want!\"",
   "miner: \"Please, mister...\"",
   "loudmouth: \"Take it! Take whatever you want!\"",
-  "rancher: \"Please, mister...\"",
   "barkeep: \"Don't shoot! I got a family!\"",
-  "liveryman: \"Take it! Take whatever you want!\"",
-  "loudmouth: \"Don't shoot! I got a family!\"",
-  "barkeep: \"Please, mister...\"",
-  "loudmouth: \"Take it! Take whatever you want!\"",
-  "liveryman: \"Don't shoot! I got a family!\"",
-  "barkeep: \"Please, mister...\"",
-  "saloon_girl: \"Take it! Take whatever you want!\"",
-  "earl: \"I'm too old for this.\"",
-  "liveryman: \"Please, mister...\"",
-  "loudmouth: \"Don't shoot! I got a family!\"",
-  "barkeep: \"Take it! Take whatever you want!\"",
   "saloon_girl: \"Please, mister...\"",
+  "pianist: \"Is he done, you reckon?\"",
+  "loudmouth: \"Take it! Take whatever you want!\"",
+  "miner: \"Don't shoot! I got a family!\"",
+  "liveryman: \"Please, mister...\"",
+  "loudmouth: \"Take it! Take whatever you want!\"",
+  "miner: \"Don't shoot! I got a family!\"",
+  "liveryman: \"Please, mister...\"",
+  "rancher: \"Take it! Take whatever you want!\"",
+  "miner: \"Please, mister...\"",
+  "liveryman: \"Take it! Take whatever you want!\"",
+  "barkeep: \"Don't shoot! I got a family!\"",
+  "barkeep: \"Take it! Take whatever you want!\"",
+  "miner: \"Please, mister...\"",
+  "liveryman: \"Don't shoot! I got a family!\"",
+  "rancher: \"Take it! Take whatever you want!\"",
+  "miner: \"Please, mister...\"",
+  "barkeep: \"Don't shoot! I got a family!\"",
+  "earl: \"I'm too old for this.\"",
+  "loudmouth: \"Take it! Take whatever you want!\"",
+  "saloon_girl: \"Please, mister...\"",
+  "barkeep: \"Don't shoot! I got a family!\"",
+  "loudmouth: \"Please, mister...\"",
   "fiddler: \"Is it over?\"",
   "drifter: \"Is he gone?\"",
   "liveryman: \"Take it! Take whatever you want!\"",
-  "barkeep: \"Don't shoot! I got a family!\"",
-  "miner: \"Please, mister...\"",
-  "barkeep: \"Take it! Take whatever you want!\"",
+  "saloon_girl: \"Please, mister...\"",
   "drifter: \"Let's see if these are any kinder.\"",
+  "barkeep: \"Take it! Take whatever you want!\"",
+  "miner: \"Don't shoot! I got a family!\"",
   "storekeeper: \"Lord. Is he done?\"",
-  "rancher: \"Please, mister...\"",
-  "liveryman: \"Don't shoot! I got a family!\"",
-  "earl: \"Take it! Take whatever you want!\"",
-  "fiddler: \"Anybody hurt?\"",
-  "drifter: \"Lord. Lord, lord.\"",
-  "fiddler: \"Put that thing away, mister. Please.\"",
-  "pianist: \"You. Shooting right here, like a damn fool. One shot.\"",
-  "pianist: \"That's yours, tonight. Barkeep ain't forgot it.\"",
-  "pianist: \"Take it! Take whatever you want!\"",
-  "storekeeper: \"Don't shoot! I got a family!\"",
-  "town_drunk: \"Take it! Take whatever you want!\"",
+  "earl: \"You. Shooting right here, like a damn fool. One shot.\"",
+  "earl: \"Don't shoot! I got a family!\"",
+  "drifter: \"My heart's going like a hammer.\"",
+  "fiddler: \"Take it! Take whatever you want!\"",
+  "earl: \"Easy. Easy, now. Nobody's hurt.\"",
+  "fiddler: \"What'd you go and do that for?\"",
+  "rancher: \"Well. That's my supper ruined.\"",
   "barkeep: \"Somebody take that iron off him.\"",
-  "rancher: \"My heart's going like a hammer.\"",
-  "saloon_girl: \"Damn fool, firing off like that.\"",
-  "storekeeper: \"You done? Lord.\"",
-  "liveryman: \"Who was it? Anybody see?\"",
-  "miner: \"Well. That's my supper ruined.\""
+  "liveryman: \"Somebody tell me that's the end of it.\"",
+  "saloon_girl: \"Anybody hurt?\"",
+  "miner: \"Damn fool, firing off like that.\"",
+  "loudmouth: \"Damn fool, whoever it was.\"",
+  "earl: \"You put that there, last night. I was stood right here.\""
  ],
  "mentions": [
-  "fiddler: \"Put that thing away, mister. Please.\""
+  "earl: \"You put that there, last night. I was stood right here.\"",
+  "drifter (pointing): \"See that? The loudmouth took a shot at the barkeep, a few nights back. Missed by a hand.\""
  ],
  "news": {
   "harlan": "",
@@ -922,7 +912,7 @@
      "where": "the saloon",
      "who": "loudmouth",
      "whom": "barkeep",
-     "wrong": "day"
+     "wrong": "who,whom,day"
     }
    },
    "earl": {
@@ -949,8 +939,8 @@
      "shots": 2,
      "where": "the saloon",
      "who": "harlan",
-     "whom": "",
-     "wrong": ""
+     "whom": "fiddler",
+     "wrong": "whom"
     }
    },
    "fiddler": {
@@ -990,10 +980,10 @@
      "how": "told",
      "kind": "shots",
      "shots": 1,
-     "where": "the saloon",
+     "where": "",
      "who": "",
      "whom": "",
-     "wrong": ""
+     "wrong": "where"
     }
    },
    "liveryman": {
@@ -1029,12 +1019,12 @@
      "by": "",
      "dead": false,
      "down": false,
-     "first": "harlan",
-     "how": "saw",
+     "first": "",
+     "how": "heard",
      "kind": "shots",
      "shots": 1,
      "where": "the saloon",
-     "who": "harlan",
+     "who": "",
      "whom": "",
      "wrong": ""
     },
@@ -1104,8 +1094,8 @@
      "shots": 2,
      "where": "the saloon",
      "who": "harlan",
-     "whom": "earl",
-     "wrong": "whom"
+     "whom": "",
+     "wrong": ""
     }
    },
    "rancher": {
@@ -1242,46 +1232,39 @@
  },
  "barks": [
   [
-   "miner",
-   "room.toast",
-   "To the last one. And the next.",
-   "room.toast",
-   26.9909733333334
-  ],
-  [
    "barkeep",
    "react.gun",
    "Put that up or get out.",
    "react.gun",
-   29.6929713333334
+   29.6923660000001
   ],
   [
    "townsman",
    "react.shot_far",
    "Up the street. Was that up the street?",
    "react.shot_far",
-   44.2992424242423
+   44.3531446666666
   ],
   [
    "town_drunk",
    "drunk.steady.running",
    "Everybody running every which way. Same as Shiloh, only nobody's paid.",
    "react.steady.shot",
-   45.2121413333332
+   45.2991759999999
   ],
   [
    "pianist",
    "react.back.saw",
    "Is he done, you reckon?",
    "react.back.saw",
-   72.0076423333343
+   72.0951969090909
   ],
   [
    "drifter",
    "react.back",
    "Is he gone?",
    "react.back",
-   108.981287333336
+   109.062523555556
   ]
  ]
 }

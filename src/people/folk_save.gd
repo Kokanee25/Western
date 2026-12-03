@@ -32,13 +32,16 @@ func save_dict() -> Dictionary:
 	var dead := {}
 	for id: StringName in vf.dead_out:
 		dead[id] = {"since": vf.dead_out[id].since, "day": vf.dead_out[id].day, "seen": vf.dead_out[id].seen}
-	return {"state": vf.state.duplicate(), "here": here, "book": vf.book.rows.duplicate(true), "laid": lay,
+	var out := {"state": vf.state.duplicate(), "here": here, "book": vf.book.rows.duplicate(true), "laid": lay,
 			"gone_for_good": vf.gone_for_good.duplicate(), "kept_out": vf.kept_out.duplicate(), "hands": vf._your_hands,
 			"news": vf.news.save_dict() if vf.news else {}, "news_day": vf._news_day, "dead_out": dead,
 			"kept": vf.kept.duplicate(true), "regard": vf.regard.save_dict() if vf.regard else {},
 			"overheard": vf.overheard.save_dict() if vf.overheard else {},
-			"drunk": vf.drunk.to_dict() if vf.drunk else {}, "law": vf.law.to_dict() if vf.law else {}, "notes": vf.notes.to_dict() if vf.notes else {},
-			"holes": vf.holes.save_dict() if vf.holes else {}}
+			"drunk": vf.drunk.to_dict() if vf.drunk else {}, "law": vf.law.to_dict() if vf.law else {}, "notes": vf.notes.to_dict() if vf.notes else {}}
+	# The holes told and held against you (#1495), only once there are any (an older save's shape kept).
+	if vf.holes and not (vf.holes.told.is_empty() and vf.holes.charged.is_empty()):
+		out["holes"] = vf.holes.save_dict()
+	return out
 
 
 ## A save's town day put back on a fresh town, before its people's bodies are (`SaveGame.apply`):
