@@ -1,0 +1,18 @@
+{
+ "id": "white_rough_plaster",
+ "source": "polyhaven",
+ "licence": "CC0 1.0",
+ "page": "https://polyhaven.com/a/white_rough_plaster",
+ "metres": [
+  1.0,
+  1.0
+ ],
+ "maps": [
+  "albedo",
+  "height",
+  "normal",
+  "rough"
+ ],
+ "fetched": "2026-12-03",
+ "lossless": 2
+}
