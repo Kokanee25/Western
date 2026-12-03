@@ -58,3 +58,11 @@ extends Resource
 @export var sight_radius_m := 1.0
 ## A shadow is followed out to at most this far (m) from his feet (a low sun's are longer).
 @export var shadow_max_m := 20.0
+## A man at rest (`HumanBody.can_rest`: limp and lying still, every piece of him asleep in the
+## physics) ticks every this many physics ticks, with the time between (he bleeds and dies at the
+## right rate, #1486); touched (shot, pushed, a hand on him, the floor gone, a blast, fire), he ticks
+## the next tick and every tick till he's still again.
+@export var rest_every := 30
+## He rests only once he's been still this many ticks (his deform and the last of his fall's easing
+## settled; Jolt has already slept him for half a second).
+@export var rest_after := 30

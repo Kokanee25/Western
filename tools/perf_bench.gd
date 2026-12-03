@@ -97,6 +97,16 @@ var parts_ab := false
 ## --sight-ab (#1482): after a valley scene's budget, the people's tick with the tier by sight on
 ## (PeopleTick.by_sight) against by distance alone, in alternating blocks.
 var sight_ab := false
+## --dead=N (#1486): before a valley scene's measure, the N men nearest you shot dead and down where they
+## stand (a fight's end), and given --dead-wait=S (30) to lie still (a ragdoll on the valley's ground takes
+## 6-30 s to settle enough for Jolt to sleep it: at 6 s half of ten were at rest, at 30 s nine).
+var dead := 0
+var dead_wait := 30.0
+## --ab-blocks=N: each way's blocks in --rest-ab (8; at +56 the frame's noise wants 20 or more).
+var ab_blocks := 8
+## --rest-ab (#1486): after a valley scene's budget, the frame and the people's row with the men at rest
+## ticking now and then (PeopleTick.rest_on) against every tick, in alternating blocks.
+var rest_ab := false
 
 
 func _initialize() -> void:
@@ -161,6 +171,14 @@ func _initialize() -> void:
 			parts_ab = true
 		elif a == "--sight-ab":
 			sight_ab = true
+		elif a == "--rest-ab":
+			rest_ab = true
+		elif a.begins_with("--dead="):
+			dead = int(a.substr(7))
+		elif a.begins_with("--ab-blocks="):
+			ab_blocks = int(a.substr(12))
+		elif a.begins_with("--dead-wait="):
+			dead_wait = float(a.substr(12))
 		elif a == "--catch-up-guard":
 			# The bridge's limit (CatchUp): it follows what a tick costs.
 			catch_up_guard = true
@@ -749,6 +767,8 @@ func _run_valley() -> void:
 			await physics_frame  # (a blast asks the world: in the physics frame)
 			extra = _valley_blast()
 			await _frames(180)
+		if dead > 0 and s != "chaos":
+			extra["dead"] = await _kill_nearest(player, dead)
 		elif s == "chaos":
 			# Its own measure: the timeline through the spike. No budget or ablation after it.
 			extra = await _valley_chaos(player)
@@ -787,6 +807,8 @@ func _run_valley() -> void:
 			entry["parts_ab"] = await _parts_ab()
 		if sight_ab:
 			entry["sight_ab"] = await _sight_ab()
+		if rest_ab:
+			entry["rest_ab"] = await _rest_ab(ab_blocks)
 		if ablate:
 			entry["systems"] = await _ablate(s, m)
 		report[s] = entry
@@ -1057,6 +1079,78 @@ func _sight_ab(blocks := 10) -> Dictionary:
 	out["saved"] = saved
 	print("   sight a/b (ms a frame here): %s" % JSON.stringify(out))
 	return out
+
+
+## A fight's end (#1486): the `n` men nearest the player dead and down where they stand, then `dead_wait`
+## for them to lie still. How many went down, how many are at rest after it, and why the rest aren't.
+func _kill_nearest(player: Node3D, n: int) -> Dictionary:
+	var pt: Variant = load("res://src/people/people_tick.gd")  # (not by name: this compiles before the autoloads)
+	var men: Array = pt.people()
+	men.sort_custom(func(a, b): return a.global_position.distance_squared_to(player.global_position) \
+			< b.global_position.distance_squared_to(player.global_position))
+	var down := 0
+	await physics_frame
+	for man in men:
+		if down >= n:
+			break
+		if not is_instance_valid(man) or man.limp or not man.physiology.alive:
+			continue
+		man.physiology._die(&"bench")
+		man.go_limp()
+		down += 1
+	await _frames(int(dead_wait * 60.0))
+	var resting := 0
+	var why := {}
+	for man in pt.people():
+		if is_instance_valid(man) and man.resting:
+			resting += 1
+		elif is_instance_valid(man) and man.limp:
+			var r: StringName = man.rest_reason()
+			why[r] = int(why.get(r, 0)) + 1
+	print("   dead: %d down, %d at rest, not: %s" % [down, resting, JSON.stringify(why)])
+	return {"down": down, "resting": resting, "not": why}
+
+
+## The men at rest ticking now and then (PeopleTick.rest_on, #1486) against every tick as before: the whole
+## frame's wall clock and the people's row (Prof, the budget's parts) each way, in alternating blocks of 30
+## frames (ms here).
+func _rest_ab(blocks := 8) -> Dictionary:
+	var pt: Variant = load("res://src/people/people_tick.gd")
+	var fb = load("res://config/frame_budget.tres")
+	var frame := {true: 0.0, false: 0.0}
+	var people := {true: 0.0, false: 0.0}
+	var prof = load("res://src/debug/prof.gd")
+	prof.on = true
+	prof.roll()
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		pt.rest_on = on
+		await _frames(10)
+		var before := _people_us(prof, fb)
+		var t := Time.get_ticks_usec()
+		await _frames(30)
+		frame[on] += (Time.get_ticks_usec() - t) / 30.0
+		people[on] += (_people_us(prof, fb) - before) / 30.0
+	pt.rest_on = true
+	prof.roll()
+	prof.on = false
+	var k := 1000.0 * blocks
+	var out := {"frame_rest": frame[true] / k, "frame_every": frame[false] / k,
+			"people_rest": people[true] / k, "people_every": people[false] / k}
+	out["frame_saved"] = out.frame_every - out.frame_rest
+	out["people_saved"] = out.people_every - out.people_rest
+	print("   rest a/b (ms a frame here): %s" % JSON.stringify(out))
+	return out
+
+
+## The people's row's microseconds summed so far (Prof's running sums; a roll empties them, so read
+## within a block: the bench doesn't roll while it measures).
+func _people_us(prof, fb) -> float:
+	var us := 0.0
+	for k in prof._sum:
+		if fb.part_of(k) == &"people":
+			us += float(prof._sum[k])
+	return us
 
 
 ## The physics engine's share with each kind of collision object out in turn (#1323), by its owner:

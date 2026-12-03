@@ -1,0 +1,234 @@
+extends TestCase
+## Bodies at rest stop ticking (sixty-people step 4, #1486): a man lying limp and still ticks only
+## every `rest_every`th tick (PeopleTick), with the time he missed, and his bones stop following the
+## sleeping ragdoll; shot, dragged, carried, the floor under him gone, a blast near, he ticks the very
+## next tick and moves as before; a bleeding man at rest bleeds as he would ticking every tick.
+
+var world: Node3D
+var ticks: Array[String] = []
+
+
+## A node of a man's with a tick of its own, as his brain, face and senses have: it notes each tick.
+class Recorder:
+	extends Node
+	var out: Array[String]
+	var deltas: Array[float] = []
+
+	func _enter_tree() -> void:
+		(get_parent() as HumanBody).add_ticker(self)
+
+	func _exit_tree() -> void:
+		(get_parent() as HumanBody).remove_ticker(self)
+
+	func _ready() -> void:
+		set_physics_process(true)
+
+	func tick(delta: float) -> void:
+		out.append(get_parent().name)
+		deltas.append(delta)
+
+
+func before_each() -> void:
+	world = Node3D.new()
+	add_child(world)
+	var ground := StaticBody3D.new()
+	ground.name = "Ground"
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(300, 1, 300)
+	shape.shape = box
+	ground.add_child(shape)
+	ground.position.y = -0.5
+	world.add_child(ground)
+	ticks.clear()
+	# The player, for the bands (only where he stands: no camera).
+	var p := Node3D.new()
+	p.name = "PlayerStandIn"
+	p.add_to_group(&"player")
+	world.add_child(p)
+
+
+func after_each() -> void:
+	PeopleTick.rest_on = true
+	Settings.people_bands = Settings.PEOPLE_BANDS
+	world.queue_free()
+	await physics_frames(2)
+
+
+func _man(n: String, at: Vector3, seed_value: int) -> HumanBody:
+	var man := HumanBody.new()
+	man.name = n
+	man.rng_seed = seed_value
+	man.has_gun = false
+	world.add_child(man)
+	man.global_position = at
+	return man
+
+
+func _recorder(man: HumanBody) -> Recorder:
+	var r := Recorder.new()
+	r.name = "Recorder"
+	r.out = ticks
+	man.add_child(r)
+	return r
+
+
+## A man 5 m from the player, dead and down: back once he rests (false if he never did in 8 s).
+func _dead_at_rest(n := "Dead", at := Vector3(5, 0, 0), seed_value := 11) -> HumanBody:
+	var man := _man(n, at, seed_value)
+	await physics_frames(3)
+	man.physiology._die(&"test")
+	man.go_limp()
+	for i in 60 * 8:
+		await physics_frames(1)
+		if man.resting:
+			break
+	return man
+
+
+func _ticks_in(r: Recorder, frames: int) -> int:
+	var was := r.deltas.size()
+	await physics_frames(frames)
+	return r.deltas.size() - was
+
+
+func test_a_dead_man_lying_still_stops_ticking() -> void:
+	var man: HumanBody = await _dead_at_rest()
+	check(man.resting, "dead and still, he came to rest")
+	var r := _recorder(man)
+	await physics_frames(2)
+	check(man.resting, "at rest before he's touched")
+	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
+	var n: int = await _ticks_in(r, tn.rest_every * 4)
+	check(n >= 3 and n <= 5, "at rest he ticks every %dth tick (%d in %d)" % [tn.rest_every, n, tn.rest_every * 4])
+	check(not man.is_processing(), "his bones don't follow the sleeping ragdoll each frame")
+	var step := 1.0 / Engine.physics_ticks_per_second
+	check_near(r.deltas[-1], tn.rest_every * step, 1e-4, "each tick carries the time he missed")
+	# The switch off (the A/B): every tick again, as before.
+	PeopleTick.rest_on = false
+	await physics_frames(1)
+	n = await _ticks_in(r, 20)
+	check_eq(n, 20, "rest off: every tick")
+	check(man.is_processing(), "and his bones follow the ragdoll again")
+
+
+func test_shot_at_rest_he_ticks_the_next_tick_and_moves() -> void:
+	var man: HumanBody = await _dead_at_rest()
+	var r := _recorder(man)
+	await physics_frames(2)
+	check(man.resting, "at rest before he's touched")
+	var chest := man.parts[&"chest"] as RigidBody3D
+	var was := chest.global_position
+	var t: RevolverTuning = load("res://config/revolver.tres")
+	var joules := 0.5 * t.bullet_mass * t.muzzle_velocity * t.muzzle_velocity
+	var dir := Vector3(-1, -0.3, 0).normalized()
+	man.take_bullet(chest, chest.global_position - dir * 0.15, dir, joules, t.bullet_diameter * 0.5, t.bullet_mass, 5.0)
+	check(not man.resting, "shot: no longer at rest")
+	check(man.is_processing(), "his bones follow the ragdoll from this frame")
+	var n: int = await _ticks_in(r, 1)
+	check_eq(n, 1, "he ticked the next tick")
+	n = await _ticks_in(r, 10)
+	check_eq(n, 10, "and every tick while he moves")
+	check(chest.global_position.distance_to(was) > 0.002, "the ball moved him (%.4f m)" % chest.global_position.distance_to(was))
+
+
+func test_dragged_or_carried_at_rest_he_ticks_the_next_tick() -> void:
+	var man: HumanBody = await _dead_at_rest()
+	var r := _recorder(man)
+	await physics_frames(2)
+	check(man.resting, "at rest before he's touched")
+	man.dragged_by = world.get_node("PlayerStandIn")
+	var n: int = await _ticks_in(r, 1)
+	check_eq(n, 1, "a hand on him (dragged): he ticked the next tick")
+	check(not man.resting, "and isn't at rest")
+	n = await _ticks_in(r, 40)
+	check_eq(n, 40, "every tick while he's held")
+	man.dragged_by = null
+	var other: HumanBody = await _dead_at_rest("Other", Vector3(-5, 0, 0), 12)
+	var r2 := _recorder(other)
+	await physics_frames(2)
+	other.carried = true
+	n = await _ticks_in(r2, 1)
+	check_eq(n, 1, "carried: he ticked the next tick")
+
+
+func test_a_piece_of_him_woken_in_the_physics_wakes_him() -> void:
+	var man: HumanBody = await _dead_at_rest()
+	var r := _recorder(man)
+	await physics_frames(2)
+	check(man.resting, "at rest before he's touched")
+	# Something knocks his foot (a rolling barrel, a boot): the engine wakes it, and so he ticks.
+	(man.parts[&"foot_l"] as RigidBody3D).apply_central_impulse(Vector3(0, 2, 0))
+	await physics_frames(1)
+	var n: int = await _ticks_in(r, 1)
+	check_eq(n, 1, "a piece woken in the physics: he ticked the next tick")
+	check(not man.resting, "not at rest")
+
+
+func test_the_floor_gone_from_under_him_he_ticks_and_falls() -> void:
+	# A floor 2 m up, 4 m square, a dead man on it.
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "Floor"
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4, 0.1, 4)
+	shape.shape = box
+	floor_body.add_child(shape)
+	floor_body.position = Vector3(5, 1.95, 0)
+	world.add_child(floor_body)
+	await physics_frames(2)
+	var man: HumanBody = await _dead_at_rest("Upstairs", Vector3(5, 2.0, 0), 13)
+	check(man.resting, "at rest on the floor")
+	var r := _recorder(man)
+	await physics_frames(2)
+	check(man.resting, "at rest before he's touched")
+	var y := (man.parts[&"pelvis"] as Node3D).global_position.y
+	check(y > 1.9, "he lies on the floor (%.2f m)" % y)
+	# The floor gives way (as a structure's member breaking says so: RubbleSleep.disturbed).
+	floor_body.queue_free()
+	RubbleSleep.disturbed(world, Vector3(5, 2.0, 0), 2.5)
+	var n: int = await _ticks_in(r, 1)
+	check_eq(n, 1, "the floor gone: he ticked the next tick")
+	await physics_frames(60)
+	var fell := y - (man.parts[&"pelvis"] as Node3D).global_position.y
+	check(fell > 1.0, "and fell to the ground (%.2f m)" % fell)
+
+
+func test_a_blast_near_wakes_him() -> void:
+	var man: HumanBody = await _dead_at_rest()
+	var r := _recorder(man)
+	await physics_frames(2)
+	check(man.resting, "at rest before he's touched")
+	var chest := man.parts[&"chest"] as Node3D
+	var was := chest.global_position
+	man.take_blast(was + Vector3(1.5, 0.2, 0), 0.2)
+	var n: int = await _ticks_in(r, 1)
+	check_eq(n, 1, "a blast near: he ticked the next tick")
+	await physics_frames(10)
+	check(chest.global_position.distance_to(was) > 0.01, "and it moved him (%.3f m)" % chest.global_position.distance_to(was))
+
+
+## A man down and bleeding (a thigh's artery) near the player, with rest on and off: he bleeds the same.
+func _bleed_down(rest: bool) -> Array:
+	PeopleTick.rest_on = rest
+	var man := _man("Bleeder%s" % rest, Vector3(5, 0, 0), 21)
+	await physics_frames(3)
+	man.physiology._add_bleed(&"test", &"thigh_r", 6.0, &"spurt")
+	man.go_limp()
+	var start := man.physiology.blood_ml
+	await physics_frames(60 * 10)
+	var out := [start - man.physiology.blood_ml, man.physiology.alive, man.resting, man.physiology.total_bleed_rate()]
+	man.queue_free()
+	await physics_frames(2)
+	return out
+
+
+func test_a_bleeding_man_at_rest_bleeds_at_the_right_rate() -> void:
+	var on: Array = await _bleed_down(true)
+	var off: Array = await _bleed_down(false)
+	check(on[2], "with rest on he came to rest while he bled")
+	var lost := float(off[0])
+	check(lost > 50.0, "he lost blood (%.0f ml)" % lost)
+	check(absf(float(on[0]) - lost) <= maxf(3.0, 0.02 * lost),
+			"the same blood lost (%.1f ml against %.1f)" % [on[0], lost])
+	check_eq(on[1], off[1], "alive or dead the same")

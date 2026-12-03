@@ -148,6 +148,31 @@ func _tick_by_why(due: Array[HumanBody]) -> void:
 
 # --- The bands (more-cores step 4b) ------------------------------------------------------------
 
+## At rest (sixty-people step 4, #1486): a man lying limp and still (`HumanBody.can_rest`) ticks every
+## `PeopleTickTuning.rest_every`th tick, with the time he missed, till something touches him. The
+## A/B switch (perf_bench --rest-ab): off, he ticks in his band's way as before (every tick, down).
+static var rest_on := true
+
+
+## Something gave way at `at` (a member broken, a floor gone: RubbleSleep.disturbed): each man down
+## within `radius` of it may have lain on it, so his pieces wake in the physics and he ticks next tick
+## (Jolt leaves a sleeping ragdoll asleep when what it lay on is taken away: rest or no rest, he hung in
+## the air where the floor was).
+static func disturbed(at: Vector3, radius: float) -> void:
+	var r2 := (radius + 1.0) * (radius + 1.0)  # (his middle; he's a metre either way of it)
+	for man: HumanBody in _people:
+		if not is_instance_valid(man) or not man.limp:
+			continue
+		var pelvis := man.parts.get(&"pelvis") as Node3D
+		var lies := pelvis.global_position if pelvis != null and is_instance_valid(pelvis) else man.global_position
+		if lies.distance_squared_to(at) > r2:
+			continue
+		for rb: Variant in man.parts.values():
+			if rb is RigidBody3D and is_instance_valid(rb):
+				(rb as RigidBody3D).sleeping = false
+		man.wake()
+
+
 ## Physics ticks since the game started: a band's men tick when it and their index line up, so a
 ## band's ticks are spread over its men (not all of them on one tick in four).
 static var _ticks := 0
@@ -209,7 +234,7 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 	var heard2 := tn.heard_m * tn.heard_m
 	var hold := int(ceil(tn.seen_hold_s * Engine.physics_ticks_per_second))
 	var edges := [tn.near_m, tn.far_m]
-	var every := [1, tn.middle_every, tn.far_every]
+	var every := [1, tn.middle_every, tn.far_every, tn.rest_every]
 	for i in live.size():
 		var man := live[i]
 		var at := man.global_position
@@ -240,7 +265,17 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 			if Prof.on and run < 2:
 				Prof.count(&"n_unseen")
 			run = 2
-		if run > 0 and cam != null:
+		# At rest (#1486): limp and lying still, he ticks only now and then till something touches him.
+		var still := not calm[i] and man.limp and man.can_rest()
+		man.rest_still = man.rest_still + 1 if still else 0  # (counted with the switch off too: the A/B's blocks)
+		var rest := rest_on and still and man.rest_still > tn.rest_after
+		if rest:
+			if not man.resting:
+				man.begin_rest()
+			run = 3
+		elif man.resting:
+			man.end_rest()
+		if run > 0 and run < 3 and cam != null:
 			var chest := at + Vector3.UP * 1.3
 			var to := chest - cam_at
 			if aimed and to.length_squared() > 1e-6 and cam_fwd.dot(to.normalized()) > cone:
@@ -388,6 +423,9 @@ static func _shadow_step(tn: PeopleTickTuning) -> Vector3:
 ## route...), `n_full_woken`, `n_full_near_player`/`n_full_near_trouble` (inside the near band of
 ## the player or of someone in trouble), `n_full_aimed`/`n_full_seen` (the camera).
 func _count_why(man: HumanBody, run: int, calm: bool, band: int, near_hot: int, why: StringName) -> void:
+	if run == 3:
+		Prof.count(&"n_rest")
+		return
 	if run > 0:
 		Prof.count(&"n_slow")
 		return

@@ -27,6 +27,18 @@
   unslowed man isn't (`n_full_<reason>`: `HumanBody.slow_reason`/the brains', `near_player`,
   `near_trouble`, `woken`, `seen`, `aimed`); `perf_bench --folk=N` (`tools/folk_copies.gd`);
   `tools/people_after_blast.gd` (before and after a stick, `--spec`; `PeopleTick.time_by_why`).
+  **At rest** (sixty-people step 4, #1486; `rest_every` 30, `rest_after` 30): a man limp and lying still
+  (`HumanBody.can_rest`/`rest_reason`: not held, dragged or carried; no tone, brace, throw, landing or dying
+  hand going; nothing apart or let through; not about to get up; every ragdoll piece asleep in Jolt; each
+  node's `can_rest`) for 30 ticks rests (`resting`): every 30th tick with the time owed (he bleeds, dies and
+  pools at the right rate: `_update_pool(dt)` takes the tick's time), his `_process` off (the bones stay
+  where the sleeping ragdoll is). `wake()` ends it at once (`take_bullet`, `take_push`, `take_blast`,
+  `burn_marks`, `sever_limb`, `open_wound` call it); a piece woken in the physics or a hand on him ends it
+  the next tick; `RubbleSleep.disturbed` calls `PeopleTick.disturbed`, which wakes every limp man lying
+  near what gave way (Jolt leaves a sleeping ragdoll in the air when its floor goes). `PeopleTick.rest_on`
+  is the A/B switch (`perf_bench --dead=N [--dead-wait=S] --rest-ab [--ab-blocks=N]`); Prof `n_rest`.
+  A reach (`HumanBody.reach_to`) lapses by his own ticks (`own_ticks`), so a `SpotChore` whose reaches are
+  the same as last tick (`lets_slow`: arms folded, a hand on a rail) slows in his band.
 - `src/people/` — `Senses` (per person: sight cone + light + line of sight + movement/crouch;
   hearing via `Events.noise`; `known[who]` last seen/heard; a look shared since #1439: `PeopleGrid`
   gathers the people once a frame with a 32 m grid and what each shows (points, light, reach, pace),
