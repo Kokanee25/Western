@@ -99,7 +99,9 @@ static func _move_to(man: HumanBody) -> void:
 ##    the worker pool when `Settings.people_threads` is on, else here one after another: each man
 ##    writes only his own data, so the two are the same game;
 ## 3. each man's tick in order (`people_tick`): his tick applies the first half (the joints set,
-##    the rig, the skeleton, the signs), then his brain, face and senses.
+##    the rig, the skeleton, the signs), then his brain, face and senses;
+## 4. with the plugin, every standing man's deform rig posed at once (`HumanBody.rig_batch_run`): his
+##    tick only queued him.
 ## Phase 2's wall time (`people_prep`) and the sum of its men's (`people_prep_sum`) go to Prof.
 func _physics_process(delta: float) -> void:
 	if _node != self:
@@ -114,12 +116,17 @@ func _physics_process(delta: float) -> void:
 		if man.is_physics_processing() and man.can_process() and man.begin_prepare():
 			_batch.append(man)
 	_prep_phase()
+	HumanBody.rig_batch_open()
 	if time_by_why and Prof.on:
 		_tick_by_why(due)
 	else:
 		for man: HumanBody in due:
 			if is_instance_valid(man) and man.is_inside_tree():
 				man.people_tick(man.tick_dt)
+	# 4. every standing man's deform rig and shoulder helpers, posed in one native call (step 5b).
+	var tr := Prof.start()
+	HumanBody.rig_batch_run()
+	Prof.stop(&"people_skeleton", tr)
 	# What you hear of them (C6, #1375): their steps, guns and falls, this tick's.
 	var ts := Prof.start()
 	MenSounds.tick(men)

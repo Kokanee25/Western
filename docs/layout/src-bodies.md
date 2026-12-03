@@ -110,6 +110,14 @@ model has (BodyMesh's lofts are the shared shape). Lab `experiments/skeleton/` (
 `_skel_rig_pose` works out the deform rig's and the shoulder helpers' from them, the rig as his packed
 members (`_skel_rig`), the maths of `DeformRig.bone_pose` and `PeopleBodies.shoulder_pose` inline (change
 both; `test_people_tick`'s `test_the_flat_skeleton_is_the_same_skeleton` holds them within 1e-4).
+**Native** (step 5b, #1496; `HumanBody.native_rig`, `perf_bench --rig-ab`): with the plugin the rig is
+`RigCore`'s (rig.rs; `HumanBody.rig_core`, null without the plugin or with `--rig-core=script`, then the flat
+GDScript): each man's rig registered once (`_rig_register`, his packed members), his tick only queues him
+(`_skel_rig_native`: dt, the clavicles' drive) and PeopleTick's one call after everyone's tick
+(`rig_batch_run`) reads the bones the rigs hang from, does every man's maths and sets the 12 bones; outside
+the tick (limp, a test) he's posed there and then. A clavicle's lift lives in RigCore then (`lifts`).
+`test_the_native_rig_is_the_scripts_rig` holds it to the flat GDScript within 1e-4 (a plain man and a Studio
+man, now and batched). The maths across the pool (`wide_from`) loses: off.
 
 **HumanBody's tick** (more-cores step 2): standing, `_apply_pose` sets a pivot only when the pose
 turned it more than `POSE_EPS` (0.01°; `q_writes` counts the sets), `_track_carry` keeps the

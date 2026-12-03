@@ -121,6 +121,19 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    tick for every man, wide on `pool.rs`): Rust has none of these tolls; then the prepare phase's physiology and
    pose maths the same way, or flat. **The player:** nothing (tests: the flat rig sets the bones the old one did
    within 1e-4, the look gives `_visibility`'s answers, the workers' game is the same with the men's senses on).
+   **5b (#1496, 2026-12-03): the rig native.** `RigCore` (addons/saltcreek_native/src/rig.rs): each man's rig
+   registered once, his tick only queues him (dt, the clavicles' drive), and PeopleTick's one call after
+   everyone's tick reads the bones the rigs hang from, does the maths (Godot's Basis and Quaternion rules written
+   out in f64) and sets the 12 bones on the main thread; the flat GDScript stays without the plugin. `perf_bench
+   --rig-ab` (native against flat GDScript, one game each; ms a frame here): people_skeleton **day +25** 0.71 →
+   0.51, **night +25** 1.21 → 0.87, **day +56** 1.50 → 0.96 (people −0.73, frame −0.66), **night +56** 1.86 → 1.25
+   (people −0.56, frame −0.61); ≈ −0.35 to −0.4 at Sean's at +56. Wide on the pool (`--rig-wide-ab`, day +25)
+   lost +0.18: the maths is a few µs a man in Rust, the pool's hand-off more; so one thread. What's left of
+   people_skeleton is the engine's set_bone_pose and get_bone_pose, the 17's loop in GDScript (a Dictionary read
+   and a Transform3D made a bone), the fingers and the culling box. **The look's plainness stays GDScript:** a few
+   lines a point inside a loop of Dictionaries and lists (flat saved 0.09 ms at +56), so a native call a looking
+   man would save hundredths. **Next:** the 17's loop native too (RigCore reading each part's place), then the
+   prepare phase's physiology and pose maths.
 6. **Props that wait** (art's and the prop lab's files: their session; Sonnet): 929 kit and glass props run a
    tick each to find nothing to do; each waits for its event (a blast near, a member under it broken, fire, a
    hand) instead. A cloth on a rail sleeps (`ClothProp._carry_pins` moves its pins every tick even when the rail

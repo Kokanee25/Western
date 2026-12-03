@@ -208,6 +208,7 @@ func test_the_workers_are_the_same_game() -> void:
 ## are the bones `DeformRig.pose` and `PeopleBodies.pose_shoulders` set, every one of them, as his
 ## arms go up, and the clavicles lift the same.
 func test_the_flat_skeleton_is_the_same_skeleton() -> void:
+	HumanBody.native_rig = false  # (the flat GDScript against the old; the native rig's own test below)
 	var man := _man("M0", Vector3.ZERO, 41)
 	await physics_frames(2)
 	man.set_pose(&"hands_up")
@@ -241,6 +242,76 @@ func test_the_flat_skeleton_is_the_same_skeleton() -> void:
 		for k in man._deform.size():
 			check((man._deform[k].lift - lifted[k]).length() < 1e-5, "frame %d: clavicle %d lifted the same" % [f, k])
 	check(man._deform.size() == 10, "his skeleton has the deform rig (%d)" % man._deform.size())
+	HumanBody.native_rig = true
+
+
+## Step 5b (#1496): the plugin's RigCore poses the deform rig and shoulder helpers as the flat
+## GDScript does, bone for bone within 1e-4 and lift for lift, posed there and then and batched (his
+## tick queues him, PeopleTick's one call poses everyone). Without the plugin the flat GDScript is
+## the rig (the test above).
+func test_the_native_rig_is_the_scripts_rig() -> void:
+	if HumanBody.rig_core == null:
+		check(not ClassDB.class_exists(&"RigCore") or "--rig-core=script" in OS.get_cmdline_user_args(),
+				"no rig_core only without the plugin")
+		return
+	var plain := _man("M0", Vector3.ZERO, 41)
+	var studio := HumanBody.new()  # (a Studio man: his shoulder helpers too)
+	studio.name = "Doc"
+	studio.body_model = &"doctor_s2_talking"
+	studio.has_gun = false
+	world.add_child(studio)
+	studio.global_position = Vector3(3, 0, 0)
+	await physics_frames(2)
+	check(plain._deform.size() == 10, "his skeleton has the deform rig (%d)" % plain._deform.size())
+	check(studio._deform.size() == 10 and studio._shoulders.size() == 2,
+			"the doctor's has the deform rig and two shoulder helpers (%d, %d)" % [studio._deform.size(), studio._shoulders.size()])
+	for man: HumanBody in [plain, studio]:
+		await _native_rig_matches(man)
+
+
+func _native_rig_matches(man: HumanBody) -> void:
+	man.set_pose(&"hands_up")
+	var dt := 1.0 / 60.0
+	var core: Object = HumanBody.rig_core
+	var compared := 0
+	for f in 24:
+		await physics_frames(1)
+		if f % 4 != 3:
+			continue
+		var batched := f % 8 == 7
+		# The same lifts on both sides to start.
+		var lifts := PackedVector2Array()
+		for e in man._deform:
+			lifts.append(e.lift)
+		HumanBody.native_rig = true
+		man._update_skeleton(man._carry_new, dt)  # (registers him the first time)
+		core.set_lifts(man._rig_id, lifts)
+		if batched:
+			HumanBody.rig_batch_open()
+			man._update_skeleton(man._carry_new, dt)
+			HumanBody.rig_batch_run()
+		else:
+			man._update_skeleton(man._carry_new, dt)
+		var native := []
+		for b in man.skeleton.get_bone_count():
+			native.append(man.skeleton.get_bone_pose(b))
+		var nl: PackedVector2Array = core.lifts(man._rig_id)
+		for k in man._deform.size():
+			man._deform[k].lift = lifts[k]
+		HumanBody.native_rig = false
+		man._update_skeleton(man._carry_new, dt)
+		HumanBody.native_rig = true
+		var worst := 0.0
+		for b in man.skeleton.get_bone_count():
+			var w: Transform3D = man.skeleton.get_bone_pose(b)
+			var h: Transform3D = native[b]
+			for c in 4:
+				worst = maxf(worst, ((w.basis[c] if c < 3 else w.origin) - (h.basis[c] if c < 3 else h.origin)).length())
+		check(worst < 1e-4, "%s, frame %d (%s): every bone as the script's (worst %f)" % [man.name, f, "batched" if batched else "now", worst])
+		for k in man._deform.size():
+			check((man._deform[k].lift - nl[k]).length() < 1e-5, "%s, frame %d: clavicle %d lifted the same" % [man.name, f, k])
+		compared += 1
+	check(compared == 6, "%s: compared six times" % man.name)
 
 
 # --- The bands (step 4b) ----------------------------------------------------------------------

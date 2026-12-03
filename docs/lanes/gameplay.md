@@ -19,63 +19,46 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   **The night answers you (#1284; unarmed, Sean 2026-11-30):** G warns Earl, E gets you up (at Cody if in reach),
   a thrown glass, sat still: each answered, regard, news; bench `experiments/answers/` "Step 4". Open: no chair to
   throw; 17 new lines wait on #1150.
-- **The scripts' lines (#1060):** the OK'd scripts' words; callbacks gated on facts (`sheriff.shook`,
-  `nolaw.seen_from`, `sheriff.care`, `nolaw.accepted`, `nojustice.answer`; `nojustice.kett_saw_joe` with Joe's hat off
-  at the knife). Left: `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`;
-  parts 8-9 wait on Script OK, #1385).
+- **The scripts' lines (#1060):** the OK'd scripts' words, callbacks gated on facts. Left: `docs/scripts/CHANGES.md`
+  (scenes not built; parts 8-9 wait on Script OK, #1385).
   Traps: `sheriff.care` test `begins_with("left")`; `nolaw.carried_earl` is "yes"/"no".
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
   `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
   Played whole (#979, `test_no_justice_whole.gd`). Open: the hideout fight's hard (C8); the jail and rides are cards;
   no line when Kett's jailed. A limp man goes through the player (#1092: the carry lays him clear, `LAY_CLEAR_M`).
-- **Townsfolk** (#850; `docs/briefs/townsfolk.md`; LAYOUT "src/people"): steps 2-10 done (book, roster, spots,
-  `Reaction`, `FetchHelp`, `TownNews`, `TownScript` (Script OK waiting on Sean, #1150), `TownRegard`, `TownBarks`,
-  `SaloonRoom`). Step 11's gate (#1162) not passed blind; Sean plays it himself (#1208). **The evening is in saloon B**
-  (#1230: `set.hall`, `_bind_hall_set`, ways `saloonb_*`). Facts still say "yard" (`nolaw.seen_from`,
-  `nolaw.earl_died`). Open: the room's sounds are synth stand-ins (#807); react.fight*, body_child, kett.meal
-  untriggered; nobody carries the body.
-- **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
-  exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
-  slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
-- **The law's verbs** (#1433, `docs/briefs/law-verbs.md`, done; `TownLaw`): arrest, jail, let go, drunk tank and look
-  away answered (lab 20 x 1000 and the bench); lines PROPOSED; unjudged on screen. No townsman starts a fight in the game
-  yet (the lab's incident and the bench's `ans_fight` do). Next: Sean's call.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
-  x 1000 days); `--proposed` (#1434) adds the people with a card and no body.
-- **The town's cards** (#1434): docs/story/people.json has 60 people, each with `ties` (true both ways; the board's
-  `--check` holds it); the 31 new wait on Sean's Person OK (#1438). The writing step (#1423 step 2) opens after it.
-- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
-  `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
-  chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
-  untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
-- **The real card game** (#1294; LAYOUT CardGame "The real game", "Your cheat", PlayerCards): unjudged on a real screen.
-  From No Law's next night the miner and loudmouth sit with the drifter (#1427). **Your cheat** (#1483, `TableCheat`):
-  R held through your deal (off the bottom) or your draw (a palm); seen only by eyes on your hands in the light;
-  answered look..gun by temper, stakes, regard; refused a seat `refuse_days`. Lines PROPOSED (#1150). Open: no tells read;
-  nobody draws over a hand (no townsman carries a gun at the table).
+- **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) not passed blind, Sean
+  plays it (#1208); Script OK waits (#1150). The evening is in saloon B (#1230); facts still say "yard". Open: synth
+  room sounds (#807); react.fight*, body_child, kett.meal untriggered; nobody carries the body.
+- **Things to listen to** (#1293, #1325; `experiments/overheard/`): `heard.*` by distance and walls; 20 `story` ones
+  wait on Sean's OK. Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
+- **The law's verbs** (#1433, `TownLaw`, done): lines PROPOSED; unjudged on screen; no townsman starts a fight in the
+  game yet. Next: Sean's call.
+- **The social lab** (#1423; `experiments/social_lab/`): the town's minds on tokens; `run.py`, `--proposed` (#1434).
+  docs/story/people.json: 60 people with `ties`; the 31 new wait on Sean's Person OK (#1438), then #1423 step 2.
+- **Lines with the face and body** (#1316; LineGesture, `config/delivery.json`): a tag a line, face and gesture on the
+  beat. Open: mission lines untagged; recorded gestures wait on Sean (#1333); unjudged in the game's look.
+- **The real card game** (#1294, CardGame, PlayerCards; your cheat `TableCheat`, #1483): unjudged on a real screen;
+  lines PROPOSED (#1150). Open: no tells read; nobody draws over a hand (no gun at the table).
 
-- **The drink** (#1292; LAYOUT "src/player" PlayerDrink, "src/people" the bar): a purse, the bar, a real glass (E held
-  throws it, #1284), the dial; answers, news `bar`. Unjudged on screen. Open: only the valley's bar has a BarService.
-- **The town drunk** (#1312; LAYOUT "src/people" The town drunk; `TownDrunk`, `DrunkNotes`, `config/drunk_notes.json`):
-  Sarge (`town_drunk`), jibes (TownBarks `you`/`sober`), answered (nod, shake, shove, a glass, G to the jail), regard,
-  news; notes by data. Script OK #1150. Open: no privy in the valley; no mud or water on Harlan.
+- **The drink** (#1292, PlayerDrink): unjudged on screen; only the valley's bar has a BarService.
+- **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
 
-- **Combat** (audit plan C1-C9): C1 (#1349) the lab's `saloon_b` arena, C2 (#1374) its frame, C3/C3b (#1443) the
-  trigger, no cone, options (Esc). **C4 (#1457):** the blind playtest (`docs/playtests/2026-12-02-saloon-b-combat.md`,
-  won 1 of 8; its faults in #1459: one ball breaks a boardwalk, one hits four men); Sean's card waits (#1460).
+- **Combat** (audit plan C1-C9): C1-C3b done (arena `saloon_b`, frame, trigger, options). **C4 (#1457):** the blind
+  playtest (`docs/playtests/2026-12-02-saloon-b-combat.md`, won 1 of 8; faults in #1459); Sean's card waits (#1460).
   C5-C8's order follows his two lowest. Bridge: `gf_play saloon_b seed=N at=door|table hour=night variant=D
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-5 done): `PeopleGrid`, `PartsSync` (a BODY_PARTS
-  cast calls `along` first), `PeopleTick._sight`, rest (`can_rest`: what moves a body must `wake()` it), the rig and
-  the look flat. Bench: `--frame-parts`, `--phys-probe`, `--parts-ab`, `--sight-ab`, `--dead=N --rest-ab`,
-  `--flat-ab`, `--threads-ab` (+56: `--ab-blocks=16`+). **Trap (#1493): GDScript doesn't scale on the pool:** a
-  script call, another object's field, a static array read, a Transform3D or Basis made, each contends across
-  workers (4 ran the rig 2-3× slower than 1). Pool only flat code on locals, or native. The workspace drifts ~1.4×.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-5b done): `PeopleGrid`, `PartsSync` (a BODY_PARTS
+  cast calls `along` first), `PeopleTick._sight`, rest (`can_rest`: what moves a body must `wake()` it), the look flat,
+  the rig native (`RigCore`, one call a tick after everyone's; the flat GDScript without the plugin). Bench:
+  `--frame-parts`, `--phys-probe`, `--parts-ab`, `--sight-ab`, `--dead=N --rest-ab`, `--flat-ab`, `--threads-ab`,
+  `--rig-ab` (+56: `--ab-blocks=16`). **Traps:** GDScript doesn't scale on the pool (#1493: a script call, another
+  object's field, a static array read, a Transform3D made each contend); Rust maths of a few µs a man doesn't either
+  (the hand-off costs more). Next: the 17's loop native. The workspace drifts ~1.4×.
 
 ## Systems the slice leans on
-- **Ride there** (#1120, `RideThere`): E at a tied horse, a fade, you at the place's rail; bridge `ride [PLACE]`.
+- **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`.
 - **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`;
   E at a bed (group `beds`: spec `use: sleep` points) sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a
   plain start; `load_slot` reloads with it. A hurt man indoors stays hurt (`ValleyFolk.kept`, run on by the clock;
@@ -91,8 +74,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone, then `--files=`. A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. Left: #1332.
 
-- **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers, cars dig in and telescope, parts break by
-  their own blows (`WreckBreaks`; `results/2026-12-01_landing3/`). Next: the timbers and the creek.
+- **The Bridge Is Out, stretch** (#1383-#1399, landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
 
 - **Balls into walks and men** (#1459, `tests/test_boardwalk_shot.gd`, `test_ball_through_men.gd`): every walk stands as
   built (`test_valley_town`); a ball pays a man's skin in and out (`Anatomy.SKIN_J_PER_CM2`). Lab records

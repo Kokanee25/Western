@@ -113,6 +113,10 @@ var rest_ab := false
 ## on the worker pool) against one thread.
 var flat_ab := false
 var threads_ab := false
+## --rig-ab (step 5b, #1496): the deform rigs native (HumanBody.native_rig, the plugin's RigCore) against
+## the flat GDScript; --rig-wide-ab, RigCore's maths across the worker pool (wide_from 1) against one thread.
+var rig_ab := false
+var rig_wide_ab := false
 
 
 func _initialize() -> void:
@@ -181,6 +185,10 @@ func _initialize() -> void:
 			rest_ab = true
 		elif a == "--flat-ab":
 			flat_ab = true
+		elif a == "--rig-ab":
+			rig_ab = true
+		elif a == "--rig-wide-ab":
+			rig_wide_ab = true
 		elif a == "--threads-ab":
 			threads_ab = true
 		elif a.begins_with("--dead="):
@@ -821,6 +829,10 @@ func _run_valley() -> void:
 			entry["rest_ab"] = await _rest_ab(ab_blocks)
 		if flat_ab:
 			entry["flat_ab"] = await _switch_ab(ab_blocks, "flat")
+		if rig_ab:
+			entry["rig_ab"] = await _switch_ab(ab_blocks, "rig")
+		if rig_wide_ab:
+			entry["rig_wide_ab"] = await _switch_ab(ab_blocks, "rig_wide")
 		if threads_ab:
 			entry["threads_ab"] = await _switch_ab(ab_blocks, "threads")
 		if ablate:
@@ -1178,6 +1190,11 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 		if which == "flat":
 			hb.flat_skeleton = on
 			se.flat_look = on
+		elif which == "rig":
+			hb.native_rig = on
+		elif which == "rig_wide":
+			if hb.rig_core != null:
+				hb.rig_core.wide_from = 1 if on else 0
 		else:
 			settings.people_threads = on
 		await _frames(10)
@@ -1192,6 +1209,9 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 			acc[k] = float(acc.get(k, 0.0)) + (float(prof._sum.get(k, 0)) - float(was.get(k, 0))) / 30.0
 	hb.flat_skeleton = true
 	se.flat_look = true
+	hb.native_rig = true
+	if hb.rig_core != null:
+		hb.rig_core.wide_from = 0
 	settings.people_threads = was_threads
 	prof.roll()
 	prof.on = false

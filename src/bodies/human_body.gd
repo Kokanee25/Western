@@ -493,6 +493,9 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	PeopleTick.leave(self)
 	PartsSync.forget(self)
+	if _rig_id >= 0:
+		rig_core.remove(_rig_id)
+		_rig_id = -1
 
 
 ## One of his nodes with a tick of its own (`tick(delta)`), ticked after him by PeopleTick.
@@ -1247,7 +1250,8 @@ func _update_skeleton(placed := {}, dt := 0.0) -> void:
 	if skeleton == null:
 		return
 	var inv := skeleton.global_transform.affine_inverse()
-	var flat := flat_skeleton
+	var rig_native := flat_skeleton and native_rig and rig_core != null
+	var flat := flat_skeleton and not rig_native
 	if flat and _skel_poses.size() != skeleton.get_bone_count():
 		_skel_poses.resize(skeleton.get_bone_count())
 	for i in _bone_parts.size():
@@ -1266,7 +1270,9 @@ func _update_skeleton(placed := {}, dt := 0.0) -> void:
 		skeleton.set_bone_pose(i, pose)
 		if flat:
 			_skel_poses[i] = pose
-	if flat:
+	if rig_native:
+		_skel_rig_native(dt)
+	elif flat:
 		_skel_rig_pose(dt)
 	else:
 		_pose_deform(dt)
@@ -1354,19 +1360,117 @@ func _skel_rig() -> void:
 			_sh_read.append(e.chest)
 
 
-## The deform rig's poses and the shoulder helpers', set, from the 17 in `_skel_poses`: the maths
-## of `DeformRig.bone_pose` (with `twist_of`, `clavicle_turn`) and `PeopleBodies.shoulder_pose`,
-## inline (change both). A clavicle's lift (the rig's one state) stays on his DeformRig.Bone.
-func _skel_rig_pose(dt: float) -> void:
-	if _skel_rig_n != _deform.size() * 100 + _shoulders.size():
-		_skel_rig()
+## The clavicle numbers of the tuning, taken once a physics frame (`_skel_tn`).
+static func skel_tuning() -> PackedFloat32Array:
 	var f := Engine.get_physics_frames()
 	if f != _skel_tn_frame or _skel_tn.is_empty():
 		_skel_tn_frame = f
 		var t := SkeletonTuning.shared()
 		_skel_tn = PackedFloat32Array([t.clav_blend, t.clav_raise_from, t.clav_rise_per_deg, t.clav_drop_max,
 				t.clav_rise_max, t.clav_forward_per_reach, t.clav_back_per_deg, t.clav_back_max, t.clav_forward_max])
-	var tn := _skel_tn
+	return _skel_tn
+
+
+# --- His rig, native (sixty-people step 5b, #1496) ----------------------------------------------
+
+## The plugin's RigCore (rig.rs): every man's deform rig and shoulder helpers, the maths of
+## `_skel_rig_pose` in Rust. Without the plugin (the web build) or with `--rig-core=script`, null,
+## and the flat GDScript does it.
+static var rig_core: Object = ClassDB.instantiate(&"RigCore") \
+		if ClassDB.class_exists(&"RigCore") and not "--rig-core=script" in OS.get_cmdline_user_args() else null
+## The A/B switch (perf_bench `--rig-ab`): on, the rig native (with `flat_skeleton`); off, flat GDScript.
+static var native_rig := true
+## While PeopleTick runs everyone's tick (`rig_batch_open`), a standing man is only queued, and
+## PeopleTick poses every queued man's rig in one call after the last tick (`rig_batch_run`). Else
+## (limp, a test, a pose set outside the tick) his rig is posed there and then.
+static var _rig_batch := false
+## His id in rig_core (-1: not registered); his rig's `_skel_rig_n` when he was.
+var _rig_id := -1
+var _rig_n := -1
+
+
+static func rig_batch_open() -> void:
+	_rig_batch = rig_core != null
+
+
+## Every queued man's rig posed and set (PeopleTick, after everyone's tick).
+static func rig_batch_run() -> void:
+	_rig_batch = false
+	if rig_core != null:
+		rig_core.run(DeformRig.on, skel_tuning())
+
+
+## Him registered with rig_core (again when his rig has changed): his packed arrays.
+func _rig_register() -> void:
+	if _skel_rig_n != _deform.size() * 100 + _shoulders.size():
+		_skel_rig()
+	if _rig_id >= 0:
+		rig_core.remove(_rig_id)
+	var dr_i := PackedInt32Array()
+	var dr_f := PackedFloat32Array()
+	var lifts := PackedVector2Array()
+	for k in _dr_bone.size():
+		dr_i.append_array([_dr_bone[k], _dr_kind[k], _dr_side[k], _dr_parent[k], _dr_child[k]])
+		var p := _dr_pivot[k]
+		var a := _dr_axis[k]
+		var h := _dr_hang[k]
+		dr_f.append_array([p.x, p.y, p.z, a.x, a.y, a.z, h.x, h.y, h.z, _dr_share[k]])
+		for t: Transform3D in [_dr_rest[k], _dr_punrest[k], _dr_cunrest[k]]:
+			dr_f.append_array(_twelve(t))
+		lifts.append(_deform[k].lift)
+	var sh_i := PackedInt32Array()
+	var sh_f := PackedFloat32Array()
+	for k in _sh_bone.size():
+		sh_i.append_array([_sh_bone[k], _sh_chest[k], _sh_arm[k]])
+		var p := _sh_pivot[k]
+		sh_f.append_array([p.x, p.y, p.z, _sh_share[k]])
+		for t: Transform3D in [_sh_rest[k], _sh_cunrest[k], _sh_aunrest[k]]:
+			sh_f.append_array(_twelve(t))
+	_rig_id = rig_core.add(skeleton, dr_i, dr_f, sh_i, sh_f, lifts)
+	_rig_n = _skel_rig_n
+	if _rig_id < 0:
+		push_error("%s: rig_core refused his rig" % name)
+
+
+## A transform as rig.rs takes it: its basis' rows, then its origin.
+static func _twelve(t: Transform3D) -> PackedFloat32Array:
+	var b := t.basis
+	return PackedFloat32Array([b.x.x, b.y.x, b.z.x, b.x.y, b.y.y, b.z.y, b.x.z, b.y.z, b.z.z,
+			t.origin.x, t.origin.y, t.origin.z])
+
+
+## His rig's poses by rig_core: queued for PeopleTick's one call, or posed now (`_rig_batch`).
+func _skel_rig_native(dt: float) -> void:
+	if _rig_id < 0 or _rig_n != _deform.size() * 100 + _shoulders.size():
+		_rig_register()
+		if _rig_id < 0:
+			return
+	var drive := PackedFloat32Array()
+	if DeformRig.on and not _deform.is_empty():
+		var d := _deform_drive()
+		var ex: Array = d[0]
+		var cq: Array = d[1]
+		var cw: Array = d[2]
+		var q0: Quaternion = cq[0] if cq[0] is Quaternion else Quaternion.IDENTITY
+		var q1: Quaternion = cq[1] if cq[1] is Quaternion else Quaternion.IDENTITY
+		var w0 := float(cw[0]) if cq[0] is Quaternion else 0.0
+		var w1 := float(cw[1]) if cq[1] is Quaternion else 0.0
+		var e0: Vector2 = ex[0]
+		var e1: Vector2 = ex[1]
+		if e0 != Vector2.ZERO or e1 != Vector2.ZERO or w0 != 0.0 or w1 != 0.0:
+			drive = PackedFloat32Array([e0.x, e0.y, e1.x, e1.y, q0.x, q0.y, q0.z, q0.w, q1.x, q1.y, q1.z, q1.w, w0, w1])
+	rig_core.queue(_rig_id, dt, drive)
+	if not _rig_batch:
+		rig_core.run(DeformRig.on, skel_tuning())
+
+
+## The deform rig's poses and the shoulder helpers', set, from the 17 in `_skel_poses`: the maths
+## of `DeformRig.bone_pose` (with `twist_of`, `clavicle_turn`) and `PeopleBodies.shoulder_pose`,
+## inline (change both). A clavicle's lift (the rig's one state) stays on his DeformRig.Bone.
+func _skel_rig_pose(dt: float) -> void:
+	if _skel_rig_n != _deform.size() * 100 + _shoulders.size():
+		_skel_rig()
+	var tn := skel_tuning()
 	var on := DeformRig.on
 	var extra := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
 	var clip: Array[Quaternion] = [Quaternion.IDENTITY, Quaternion.IDENTITY]
