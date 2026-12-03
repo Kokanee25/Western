@@ -21,7 +21,12 @@
         0.525,
         0.0
       ],
-      "look": "lib:furniture_painted_pine/few"
+      "look": "pbr:trestles",
+      "draw": {
+        "shape": "mesh",
+        "model": "trestles",
+        "part": "Beam_w"
+      }
     },
     {
       "id": "leg_wa",
@@ -36,12 +41,17 @@
         0.26,
         -0.2
       ],
-      "look": "lib:furniture_painted_pine/few",
       "rot": [
         14.0,
         0,
         0
-      ]
+      ],
+      "look": "pbr:trestles",
+      "draw": {
+        "shape": "mesh",
+        "model": "trestles",
+        "part": "Leg_wa"
+      }
     },
     {
       "id": "leg_wb",
@@ -56,12 +66,17 @@
         0.26,
         0.2
       ],
-      "look": "lib:furniture_painted_pine/few",
       "rot": [
         -14.0,
         0,
         0
-      ]
+      ],
+      "look": "pbr:trestles",
+      "draw": {
+        "shape": "mesh",
+        "model": "trestles",
+        "part": "Leg_wb"
+      }
     },
     {
       "id": "beam_e",
@@ -76,7 +91,12 @@
         0.525,
         0.0
       ],
-      "look": "lib:furniture_painted_pine/few"
+      "look": "pbr:trestles",
+      "draw": {
+        "shape": "mesh",
+        "model": "trestles",
+        "part": "Beam_e"
+      }
     },
     {
       "id": "leg_ea",
@@ -91,12 +111,17 @@
         0.26,
         -0.2
       ],
-      "look": "lib:furniture_painted_pine/few",
       "rot": [
         14.0,
         0,
         0
-      ]
+      ],
+      "look": "pbr:trestles",
+      "draw": {
+        "shape": "mesh",
+        "model": "trestles",
+        "part": "Leg_ea"
+      }
     },
     {
       "id": "leg_eb",
@@ -111,12 +136,17 @@
         0.26,
         0.2
       ],
-      "look": "lib:furniture_painted_pine/few",
       "rot": [
         -14.0,
         0,
         0
-      ]
+      ],
+      "look": "pbr:trestles",
+      "draw": {
+        "shape": "mesh",
+        "model": "trestles",
+        "part": "Leg_eb"
+      }
     }
   ],
   "factory": "tools/props/undertaker.py"

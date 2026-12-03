@@ -305,7 +305,7 @@ U0 = [
     {"id": "chair", "kit": "chair", "at": [6.9, 0.0, 12.95], "facing": 0},
 ]
 TR = 0.56   # a trestle's top: what a coffin stands on
-LANTERN_Y = r3(CY + 2.26 - 0.52 - 0.0)   # hung on a hook in the east girder's underside (2.26 over the flags), its ring at its top
+LANTERN_Y = r3(CY + 2.26 - 0.01 - 0.52)   # hung by its ring on a hook 1 cm under the east girder's underside (2.26 over the flags; a GlassProp's hook, #1474)
 YARD = lambda x, z: r3(gy(x, z) - FLOOR)  # the yard's dirt, in the dressing's y (over the floor)
 U1 = [
     # The parlour: the bier with its black drape, the open coffin on it, the hair wreath on the wall.
@@ -355,7 +355,8 @@ U1 = [
     {"id": "safety", "kit": "safety_coffin", "at": [8.85, CY, 8.7], "facing": 90, "use": "the safety coffin with its bell on a frame (a sample)"},
     {"id": "posing_stand", "kit": "posing_stand", "at": [7.75, CY, 10.7], "facing": 0, "use": "the photographer's posing stand by the stair"},
     {"id": "posing_chair", "kit": "posing_chair", "at": [8.35, CY, 10.7], "facing": 0},
-    {"id": "lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 7.95], "facing": 0, "use": "the iron lantern on a hook in the east girder"},
+    {"id": "lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 7.95], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.9, "reach": 5.5, "shadows": False,
+     "use": "the iron lantern hung on a hook in the east girder, lit day and night (#1474: the coffin store was black)"},
     # The hearse shed: the box hearse, the horse's harness in the stall.
     # The box hearse (`hearse`, made and standing on a flat floor) is NOT placed: the yard falls 3.4 cm a metre and a kit prop's
     # feet are looked for at one height (KitProp._find_footing), so its four wheels, 2.4 m by 1.45 m apart, can't all meet the
