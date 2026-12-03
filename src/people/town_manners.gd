@@ -480,8 +480,9 @@ func _look_stare() -> void:
 		if man == null:
 			continue
 		if s >= _n("stare_s", 3.0) and not _stare_said.has(pid):
-			_stare_said[pid] = s
-			broke("stare", harlan, harlan.global_position, {"owner": pid})
+			# (Not seen yet, his back to you: tried again each look while the stare lasts, till he turns.)
+			if not broke("stare", harlan, harlan.global_position, {"owner": pid}).is_empty():
+				_stare_said[pid] = s
 		elif _stare_said.has(pid) and float(_stare_said[pid]) > 0.0 and s >= float(_stare_said[pid]) + _n("stare_turn_s", 3.0):
 			_stare_said[pid] = -1.0
 			var b := _brain(man)

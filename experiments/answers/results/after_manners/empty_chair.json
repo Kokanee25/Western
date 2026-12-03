@@ -1,0 +1,549 @@
+{
+ "verb": "empty_chair",
+ "setup": [
+  {
+   "cmd": "ans_fact nolaw.earl undertaker",
+   "fact": "nolaw.earl",
+   "ok": true,
+   "t": 26.92,
+   "value": "undertaker"
+  },
+  {
+   "cmd": "ans_fact nolaw.murder done",
+   "fact": "nolaw.murder",
+   "ok": true,
+   "t": 26.93,
+   "value": "done"
+  },
+  {
+   "by_chair": "ValleySaloonChair8",
+   "chair": "ValleySaloonChair9",
+   "cmd": "sit w",
+   "did": "sat",
+   "down_s": 0.0,
+   "held": [],
+   "last": "sat",
+   "ok": true,
+   "seated": true,
+   "t": 27.07
+  }
+ ],
+ "act": [
+  {
+   "cmd": "wait 1",
+   "ok": true,
+   "t": 28.18
+  }
+ ],
+ "manners": {
+  "acts": [],
+  "cmd": "ans_manners",
+  "ended": [
+   "drifter guard hand 6.0 done"
+  ],
+  "held": {
+   "drifter": {
+    "harlan": {
+     "empty_chair": {
+      "day": 1,
+      "n": 1,
+      "said": 2
+     }
+    }
+   }
+  },
+  "log": [
+   [
+    "empty_chair",
+    "harlan",
+    "drifter",
+    "manners.empty_chair",
+    "guard",
+    "Pick another chair, friend."
+   ],
+   [
+    "empty_chair",
+    "harlan",
+    "drifter",
+    "manners.empty_chair.later",
+    "later",
+    "Still sitting in dead men's chairs?"
+   ]
+  ],
+  "ok": true,
+  "surcharge": 0,
+  "t": 288.93
+ },
+ "before": {
+  "barks": 1,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 13.27,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "drifter": {
+    "alive": true,
+    "band": "wary",
+    "d": 1.74,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.06,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.0
+   },
+   "earl": {
+    "alive": true,
+    "band": "wary",
+    "d": 19.46,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 6.26,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.95,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 11.31,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.91,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.45,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.82,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 9.19,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.92,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   }
+  },
+  "ok": true,
+  "t": 27.12
+ },
+ "watch": {
+  "cmd": "ans_watch 30",
+  "first": {
+   "drifter": {
+    "how": "look:look_away",
+    "s": 0.05,
+    "also_said": "\"Pick another chair, friend.\""
+   },
+   "fiddler": {
+    "how": "look:look_away",
+    "s": 1.45
+   }
+  },
+  "lines": [
+   [
+    "drifter",
+    "Pick another chair, friend.",
+    0.52
+   ]
+  ],
+  "ok": true,
+  "real_ms": 30141,
+  "t": 58.2
+ },
+ "after": {
+  "barks": 1,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 13.27,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "drifter": {
+    "alive": true,
+    "band": "wary",
+    "d": 0.38,
+    "fear": 0.0,
+    "kind": "",
+    "liking": -0.09,
+    "mood": "calm",
+    "respect": -0.05,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 6.26,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.95,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 11.31,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.91,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.45,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 7.78,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 9.19,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.92,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   }
+  },
+  "ok": true,
+  "t": 58.25
+ },
+ "saw": [
+  "drifter"
+ ],
+ "reacted": [
+  "drifter"
+ ],
+ "moved": [
+  "drifter"
+ ],
+ "later_lines": [
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\"",
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\"",
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\"",
+  "miner: \"Cut 'em thin, deal 'em true.\"",
+  "storekeeper: \"Night, all.\"",
+  "barkeep: \"Night.\"",
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\"",
+  "miner: \"The new man sat in Earl's chair, right here, and Earl not cold. The drifter told me.\"",
+  "miner: \"Check.\"",
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\"",
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\"",
+  "drifter: \"Still sitting in dead men's chairs?\"",
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\""
+ ],
+ "mentions": [
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\"",
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\"",
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\"",
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\"",
+  "miner: \"The new man sat in Earl's chair, right here, and Earl not cold. The drifter told me.\"",
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\"",
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\"",
+  "drifter: \"Still sitting in dead men's chairs?\"",
+  "drifter: \"The new man took Earl's chair, right here. The drifter didn't like it.\""
+ ],
+ "news": {
+  "harlan": "",
+  "records": [
+   {
+    "day": 1,
+    "first": "",
+    "hour": 19.62,
+    "id": 1,
+    "shots": 0,
+    "story": false,
+    "what": "rough",
+    "where": "the saloon",
+    "who": "harlan",
+    "whom": ""
+   }
+  ],
+  "talks": 0,
+  "versions": {
+   "drifter": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "loudmouth": {},
+   "miner": {}
+  },
+  "yesterday": ""
+ },
+ "barks": [
+  [
+   "miner",
+   "room.hail",
+   "Look what the wind blew in.",
+   "room.hail",
+   10.99786
+  ],
+  [
+   "storekeeper",
+   "room.leave",
+   "Night, all.",
+   "room.leave",
+   178.997398666668
+  ],
+  [
+   "barkeep",
+   "room.answer",
+   "Night.",
+   "room.answer",
+   178.997398666668
+  ]
+ ]
+}

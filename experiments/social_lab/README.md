@@ -75,7 +75,10 @@ who are together where Harlan can hear and have no exchange written (kind `pair`
   air, draw, aim, get drunk at the bar, buy a round, win a pot, have a bluff called, call a cheat (true or
   false), No Law's night verbs, nod or shake at Sarge's jibe, stand Sarge a drink, walk him to the jail,
   let him go, arrest a man (answered by TownLaw since #1433), take a man to the jail and let a kept man go
-  (#1433 merge 2: TownLaw.jailed, let_go, Harlan at `lot:jail` for the let go). Verbs the game hasn't got
+  (#1433 merge 2: TownLaw.jailed, let_go, Harlan at `lot:jail` for the let go), and the manners list's (#1274,
+  TownManners.broke: Earl's chair, the empty chair, a chair knocked over, mud, a man's bar spot, a stare, broken
+  furniture, Earl carried: a kindness, remembered; a kindness owed already moves regard only, and a barkeep warm to the
+  top moves no more, so `carried_earl` reads low). Verbs the game hasn't got
   are listed as missing, not invented: help, cheat at the cards, ignore a crime, look the other way,
   detain, the drunk tank.
 - **The missions**: each dawn every act the table has ready (Missions.ready) starts at its hours, its

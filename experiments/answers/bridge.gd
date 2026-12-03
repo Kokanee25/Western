@@ -92,8 +92,8 @@ func _cmd_ans_watch(a: Array) -> Dictionary:
 		await physics_frames(3)
 		var at := snappedf(bridge._game_seconds() - game0, 0.01)
 		for pid: StringName in base:
-			if first.has(String(pid)):
-				continue
+			if first.has(String(pid)) or not is_instance_valid(men[pid]):
+				continue  # (gone out in a long watch: freed)
 			var b := (men[pid] as HumanBody).get_node_or_null(^"Brain") as CivilianBrain
 			if b == null or not is_instance_valid(b):
 				continue

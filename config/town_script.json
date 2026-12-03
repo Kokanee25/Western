@@ -1422,7 +1422,7 @@
        "status": "new"
       },
       {
-       "text": "{who} took Earl's chair, {at}. The drifter didn't like it.",
+       "text": "{who} took Earl's chair, {at}. Folks didn't care for it.",
        "status": "new"
       }
      ],
@@ -1502,7 +1502,7 @@
        "status": "new"
       },
       {
-       "text": "{who} smashed a chair, {at}. The barkeep's sore about it.",
+       "text": "{who} smashed a chair, {at}. Somebody's paying for that.",
        "status": "new"
       }
      ],

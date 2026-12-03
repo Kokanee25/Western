@@ -889,6 +889,8 @@ const PROPER := {&"earl": "Earl", &"cody": "Cody", &"doctor": "Doc"}
 
 
 func name_of(id: StringName) -> String:
+	if id == &"":
+		return "somebody"  # (a version whose `who` he's lost, _rough's "who": "The  sat in Earl's chair", #1274's bench)
 	if id == HARLAN:
 		return "the deputy" if StoryState.get_fact("nolaw.deputy", false) == true else "the new man"
 	if PROPER.has(id):

@@ -75,7 +75,7 @@ VERBS = {
 NIGHT = ("sit_still", "warn", "grab", "throw")
 # Verbs before the room's hour (their own clock first), and how long each is watched (s).
 TIME = {"earls_chair": "time 19.3", "bar_spot": "time 19.18", "empty_chair": "time 19.62"}
-WATCH = {"crowd": 20, "watch": 20, "earls_chair": 60, "knock_chair": 40, "bar_spot": 45, "wreck": 40, "empty_chair": 30}
+WATCH = {"crowd": 20, "watch": 20, "earls_chair": 60, "knock_chair": 40, "bar_spot": 90, "stare": 12, "wreck": 40, "empty_chair": 30}
 
 
 def bridge(*cmds, timeout=900):
@@ -119,6 +119,8 @@ def one(verb):
     r = bridge(*act, "ans_watch %d" % WATCH.get(verb, 3))
     log["act"] = r[:-1]
     watch = r[-1]
+    if "first" not in watch:
+        raise SystemExit("%s: the watch didn't run: %s" % (verb, json.dumps(r)[-600:]))
     after = bridge("ans_snap")[0]
     # Lines said in the verb's own frame (the man shoved crying out) come before ans_watch listens: take
     # them from the bridge's log, from the verb's start to the watch's end.

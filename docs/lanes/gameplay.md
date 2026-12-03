@@ -41,7 +41,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   the empty chair, a chair knocked over, mud, a man's bar spot, a stare, a wreck, a won pot, a kindness; each sensed,
   answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
   (`test_manners_valley`). Bench "Step 5"; 82 lines PROPOSED (#1150). Open: no wet street or mop in saloon B (mud dormant).
-  Next: the card table (step 3).
+  Next: the card table (step 3, #1483).
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py`: rules,
   chronicle, encounters, coverage, the line demand list; `--proposed` (#1434) adds the people with no body yet.
 - **The town's cards** (#1434): docs/story/people.json has 60 people, each with `ties` (true both ways; the board's
