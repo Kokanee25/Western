@@ -59,6 +59,24 @@ r2 still: showroom coffins read as dressers on metal legs (the trestles' dark le
 the coffin store black, the lining and drape lost in the parlour's dark, the embalming room's shelves read empty, the ice
 bin low crates, most small props NOT SEEN from the building lab's room cameras. What's next is Sean's (the issue).
 
+## Baked, U2 (#1474, Sean's A on #1468)
+
+`tools/blender/props/undertaker.py` (bpy 5.0.1; ~1 min a model; `--only=coffins,trestles,bier,embalming,ice,cooler,rack,lantern`)
+bakes the six props that carry the rooms the gun way; each member draws its part (`pbr:<model>`), the members are U1's
+(physics, fire, breakage unchanged) but the ice bin's (walls 0.6, sawdust 30 cm deep, blocks 42 cm tall standing proud).
+- Coffins: the toe-pinchers and the child's in stained pine and white paint, the casket in black cloth (the 1880s
+  cloth-covered casket), each wall with a plinth and a moulding, a chamfered crown on the lid, silver-plated bar handles
+  and plate; the open one lined: a tufted bed (drawn 10 cm over its member so the lamp reaches it), shirred sides, a
+  ruffle over the rim and a frilled pillow. `safety_coffin` draws `coffin_rect`'s parts.
+- `trestles` (and `trestles_short`, the bier's): planed pine A-frames, a brace across each A. The bier's pall: black
+  crepe falling to the floor in folds all round.
+- `embalming_table`: a scrubbed zinc tray, rim 4.5 cm rolled, a degree to the iron drain at the foot; dark streaks.
+- `ice_bin`: planked walls, red-brown sawdust heaped round blue ice; `corpse_cooler`: a panelled case on turned legs,
+  zinc lining rolled over the rim; `coffin_rack`: planed pine, chamfered.
+- `iron_lantern`: a sheet-iron barn lantern, a hanging GlassProp (swings, falls with its girder, the globe breaks, the
+  oil spills), lit [0, 24] by the dressing's `light` and `lit` (PropDressing took only 17 to 4 before).
+Views facing the props in `render_valley.gd`: `showroom_coffins`, `rack`, `embalming_shelves`, `ice_bin`.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min

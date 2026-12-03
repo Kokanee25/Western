@@ -21,28 +21,11 @@
         0.011,
         0.0
       ],
-      "look": "lib:furniture_oak/old",
+      "look": "pbr:coffin_rect",
       "draw": {
-        "shape": "cut",
-        "plane": "xz",
-        "outline": [
-          [
-            -1.0,
-            -0.28
-          ],
-          [
-            1.0,
-            -0.28
-          ],
-          [
-            1.0,
-            0.28
-          ],
-          [
-            -1.0,
-            0.28
-          ]
-        ]
+        "shape": "mesh",
+        "model": "coffin_rect",
+        "part": "Base"
       }
     },
     {
@@ -58,91 +41,24 @@
         0.242,
         -0.28
       ],
-      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         -0.0,
         0
       ],
+      "look": "pbr:coffin_rect",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rect",
+        "part": "Wall0"
+      },
       "dress": [
         {
-          "look": "prop:brass",
+          "look": "pbr:coffin_rect",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.12,
-                  0.02,
-                  0.012
-                ],
-                "at": [
-                  -0.62,
-                  0.242,
-                  -0.3
-                ]
-              },
-              {
-                "size": [
-                  0.12,
-                  0.02,
-                  0.012
-                ],
-                "at": [
-                  0.0,
-                  0.242,
-                  -0.3
-                ]
-              },
-              {
-                "size": [
-                  0.12,
-                  0.02,
-                  0.012
-                ],
-                "at": [
-                  0.62,
-                  0.242,
-                  -0.3
-                ]
-              },
-              {
-                "size": [
-                  0.12,
-                  0.02,
-                  0.012
-                ],
-                "at": [
-                  -0.62,
-                  0.242,
-                  0.3
-                ]
-              },
-              {
-                "size": [
-                  0.12,
-                  0.02,
-                  0.012
-                ],
-                "at": [
-                  0.0,
-                  0.242,
-                  0.3
-                ]
-              },
-              {
-                "size": [
-                  0.12,
-                  0.02,
-                  0.012
-                ],
-                "at": [
-                  0.62,
-                  0.242,
-                  0.3
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "coffin_rect",
+            "part": "Handles"
           }
         }
       ]
@@ -160,12 +76,17 @@
         0.242,
         0.0
       ],
-      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         -90.0,
         0
-      ]
+      ],
+      "look": "pbr:coffin_rect",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rect",
+        "part": "Wall1"
+      }
     },
     {
       "id": "wall2",
@@ -180,12 +101,17 @@
         0.242,
         0.28
       ],
-      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         -180.0,
         0
-      ]
+      ],
+      "look": "pbr:coffin_rect",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rect",
+        "part": "Wall2"
+      }
     },
     {
       "id": "wall3",
@@ -200,12 +126,17 @@
         0.242,
         0.0
       ],
-      "look": "lib:furniture_oak/old",
       "rot": [
         0,
         90.0,
         0
-      ]
+      ],
+      "look": "pbr:coffin_rect",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rect",
+        "part": "Wall3"
+      }
     },
     {
       "id": "lid",
@@ -220,68 +151,19 @@
         0.475,
         0.0
       ],
-      "look": "lib:furniture_oak/old/top",
+      "look": "pbr:coffin_rect",
       "draw": {
-        "shape": "cut",
-        "plane": "xz",
-        "outline": [
-          [
-            -1.02,
-            -0.3
-          ],
-          [
-            1.02,
-            -0.3
-          ],
-          [
-            1.02,
-            0.3
-          ],
-          [
-            -1.02,
-            0.3
-          ]
-        ]
+        "shape": "mesh",
+        "model": "coffin_rect",
+        "part": "Lid"
       },
       "dress": [
         {
-          "look": "prop:brass",
+          "look": "pbr:coffin_rect",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  1.1,
-                  0.012,
-                  0.308
-                ],
-                "at": [
-                  0.0,
-                  0.493,
-                  0.0
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "look": "prop:brass",
-          "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.18,
-                  0.004,
-                  0.07
-                ],
-                "at": [
-                  0.0,
-                  0.502,
-                  0.0
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "coffin_rect",
+            "part": "Plate"
           }
         },
         {
