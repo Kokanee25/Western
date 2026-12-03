@@ -359,6 +359,20 @@
   No Law's night the same way (#1284): `TownNews.night` (`NIGHT_NEWS`, kind `night`, `news.night.<verb>[.you]`).
   It starts things: `invite` (you stood within `invite.m` `after_s`, a chair free), `needle` (the hand
   after a pot of `needle_pot`+). Bench: `experiments/answers/` (the table's verbs).
+  **Your cheat** (#1483; `TableCheat` `src/people/table_cheat.gd`, data `you_cheat`; `tests/test_table_cheat.gd`,
+  `tests/test_card_you_cheat.gd`): the deal goes round to you too (`you_deal`); reload (R, X) held (PlayerCards
+  `_table()`, `force_cheat`; bridge `cards cheat [off]`) through your deal deals your last card off the bottom, at
+  your draw palms one (`you_cheating`, `_pairing`: a card pairing your best). `_you_cheated(form)`: each man at the
+  table and anyone within `far_m` (`_onlookers`) sees it only if his Senses `sees` you, then `TableCheat.chance` (his
+  eyes' angle to your hands, `light_on` you, distance, his `eye`/`drink` row, the form's `hide`, your drink);
+  `last_cheat` (chances, noticed, rungs, answer). Seen, `_answer_cheat`: the hardest of `TableCheat.rung` (temper,
+  his brain's nerve, the pot, his TownRegard warmth, times caught) answers: look (`_glare`), `cheat_word`, his hand
+  thrown in, the pot back (`_pot_back`, each seat's `paid`), called out loud (Events.shouted `cheat`), a hothead's
+  hand to his hip (`gun`: `gun.temper` and `gun.pot`; Relations `cheated` when he has a ladder); a second man backs
+  him. `you_did` `cheat` (unseen: nothing) / `cheated` -> ValleyFolk: TownRegard `cheated` (each who saw, to him),
+  `cheated_told` (loud: the table and who sees you), TownNews `table` `cheated` (held by who saw it; loud, the room
+  too; lines `news.cards.cheated[.you]`). `refuses` (ValleyFolk.refuses_you, TownNews.caught_cheating within
+  `refuse_days`): sat with such a man you're not dealt in (`refuse`, `you_did` `refused`).
 - **`CompanionBrain`** (`src/people/companion_brain.gd`, #843, No Justice step 1; data
   `config/companion_joe.json`; `tests/test_companion.gd`): Joe, the one full companion. An
   `OutlawBrain` (variant D and the trial's fixes, "D+") on your side: `follow_man(player)`;
@@ -421,7 +435,7 @@
   within `later_m`. Looked at every `look_s` from the folk's physics step (Prof `manners`). The decisions take
   no body: `broke(row, actor, at, info)` runs on the social lab's tokens (lab verbs `sat_earls_chair` …). Rows live:
   earls_chair (Earl alive), empty_chair (`nolaw.earl` undertaker: the drifter), chair_knocked, bar_spot (rancher,
-  miner), stare (Harlan's, `stare_s`), wreck, won_pot (the table's men, sore), kindness (a round, Earl carried).
+  miner), stare (Harlan's, `stare_s`, both in the saloon's room), wreck, won_pot (the table's men, sore), kindness (a round, Earl carried).
   `tracked` waits for a wet street (FloorMarks.mud_of; `street_wet` 0). Bench: `experiments/answers/` "Step 6".
   An act's walk (`MannersAct._walk`) takes FireFlight's route, and if no nearer in `stall_s` (a "clear" line over the
   counter's top) the town's ways by the named place nearest the goal, then sidesteps; `TownManners.ended` says how

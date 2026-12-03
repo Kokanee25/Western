@@ -16,7 +16,8 @@ const NAMES: Array[String] = ["trust", "fear", "liking", "respect"]
 ## nothing, since only killings and the story's facts counted). Deeds are Events.deed's with the
 ## player the actor, and the card table's (#1279, ValleyFolk on CardGame.you_did: `won_pot`, `lost_pot`,
 ## `bluff_called`, `raise`, `call`, `fold`, `sit`, `up`, `up_ahead`, `cheat_true`, `cheat_false`, and the
-## accused man's own `caught_him` / `accused_him`); each `deeds` dial is what one such deed seen
+## accused man's own `caught_him` / `accused_him`; #1483, Harlan's own cheat seen: `cheated` by the men who saw it,
+## `cheated_told` by the table and room when it's called out loud); each `deeds` dial is what one such deed seen
 ## adds, double (`to_him`) for the man it was done to; the nth of a kind adds `each_more`^(n-1) of
 ## it. And `fired`: each of his news versions with Harlan firing and nobody down (seen or told).
 ## What each band shows as Harlan passes.

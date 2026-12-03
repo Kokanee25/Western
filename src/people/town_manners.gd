@@ -459,8 +459,10 @@ func _on_deed(actor: Node, kind: StringName, target: Node, at: Vector3) -> void:
 			_damage.pop_front()
 	elif kind == &"stare" and actor is Player and target is HumanBody:
 		var pid := String((target as HumanBody).person_id)
-		if pid == String(BarService.BARKEEP) and folk.service != null and folk.service.at_bar(actor as Player):
-			return  # (at his bar, you look at him to be served)
+		if folk.room == null or not folk.room.inside((actor as Player).global_position) or not folk.room.inside((target as Node3D).global_position):
+			return  # (a room's manner: on the street, facing a man to talk to him is no stare; #1484's street run)
+		if pid == String(BarService.BARKEEP):
+			return  # (in his room, every man looks at him to be served: no stare; #1484's street run had him ask "You lost?" four times)
 		_stare[pid] = float(_stare.get(pid, 0.0)) + PlayerDeeds.EVERY
 
 

@@ -12,6 +12,8 @@ extends Node
 ## at your draw (the cards come up by themselves) left/right (A/D, the stick) picks a card, jump marks
 ## it to throw (it rides up out of the fan), fire draws. What they do is told in the table's prompts
 ## (PlayerWounds.say), not on a HUD.
+## The cheat (#1483): reload (R, X) held through your deal deals you your last card off the bottom; held
+## as you draw, one card you're dealt is palmed (CardGame `you_cheating`; who sees it, TableCheat).
 
 var player: Player
 var game: CardGame
@@ -53,6 +55,16 @@ func _game() -> CardGame:
 	return null
 
 
+## The game whose chair you're sat in, dealt in or not.
+func _table() -> CardGame:
+	if player == null or player.seat == null or not player.seat.seated() or not player.is_inside_tree():
+		return null
+	for n: Node in player.get_tree().get_nodes_in_group(&"card_game"):
+		if (n as CardGame).chairs.has(player.seat.chair):
+			return n as CardGame
+	return null
+
+
 ## Fire is the table's (a raise, a draw) on your turn: a drink in your hand doesn't take it.
 func claims_fire() -> bool:
 	return game != null and (game.your_turn() or game.you_drawing)
@@ -71,6 +83,8 @@ func wants_lift() -> bool:
 
 ## Held up by the bridge or a test.
 var force_lift := false
+## The cheat key held, by the bridge or a test (#1483).
+var force_cheat := false
 
 
 func _physics_process(delta: float) -> void:
@@ -78,6 +92,10 @@ func _physics_process(delta: float) -> void:
 	if _was != null and _was != game and is_instance_valid(_was):
 		_was.lift(false)
 	_was = game
+	# The cheat key (#1483) at the table you're sat at, dealt in or not yet (your own deal comes first).
+	var at := _table()
+	if at != null:
+		at.you_cheating = force_cheat or (player.input_enabled and Input.is_action_pressed(&"reload"))
 	var up := wants_lift()
 	_lift = move_toward(_lift, 1.0 if up else 0.0, delta / maxf(_n("lift_s", 0.35), 0.01))
 	if game:

@@ -61,8 +61,10 @@ const BAR_NEWS := [&"round", &"drunk", &"deputy", &"jibe", &"stood_sarge", &"jai
 ## The card table (#1279, CardGame.you_did by ValleyFolk): what's news of it, a record of its own like a
 ## shove's (`rough` true, so never merged with shots, and not told till `ROUGH_TELL_S` after), `cards` the
 ## verb: a pot Harlan took, his bluff shown up (small, `cards`), a cheat he called true or false (`cheat`:
-## `whom` the man called). Held by the table's men and those who saw it.
-const TABLE_NEWS := [&"won_pot", &"bluff_called", &"cheat_true", &"cheat_false"]
+## `whom` the man called). Held by the table's men and those who saw it. #1483, Harlan's own cheat seen
+## (`cheated`, kind `cheat`: `whom` the man who caught him): held only by the men who saw it, unless it
+## was called out loud (`loud`): then the table and whoever sees Harlan too.
+const TABLE_NEWS := [&"won_pot", &"bluff_called", &"cheat_true", &"cheat_false", &"cheated"]
 ## No Law's night (#1284, NoLawMurder._answered): what Harlan did while Cody came for Earl: warned him
 ## (`warned_earl`), went for Cody bare-handed (`grabbed_cody`), threw a glass at him (`threw_at_cody`), or
 ## sat still through it (`sat_still`). A record of its own like the bar's (`rough` true, never merged with
@@ -188,20 +190,24 @@ func _on_deed(actor: Node, kind: StringName, target: Node, at: Vector3) -> void:
 func table(verb: StringName, info: Dictionary, at: Vector3) -> void:
 	if not verb in TABLE_NEWS:
 		return
-	var accused := info.get("accused") as HumanBody
+	var accused := info.get("accused", info.get("by")) as HumanBody
 	var r := _new_record(&"rough", at)
 	r["rough"] = true
 	r["cards"] = verb
 	r.who = HARLAN
 	r.whom = id_of(accused) if accused != null else &""
 	var men: Array = info.get("men", [])
+	# Your cheat (#1483): only the men who saw it, unless it was called out loud for the table and the room.
+	var quiet := verb == &"cheated" and not bool(info.get("loud", false))
+	if verb == &"cheated" and not quiet:
+		men = men + info.get("table", [])
 	var harlan: Node3D = null
 	if folk != null and folk.is_inside_tree():
 		harlan = folk.get_tree().get_first_node_in_group(&"player") as Node3D
 	for b: CivilianBrain in brains:
 		if not is_instance_valid(b) or b.body == null or not b.body.physiology.is_conscious():
 			continue
-		if not men.has(b.body) and (harlan == null or b.body.global_position.distance_to(at) > ROUGH_SEEN_M \
+		if not men.has(b.body) and (quiet or harlan == null or b.body.global_position.distance_to(at) > ROUGH_SEEN_M \
 				or b.senses == null or not b.senses.sees(harlan)):
 			continue
 		var v := _version(b.body.person_id, r, &"saw")
@@ -1068,6 +1074,8 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 					return "%s tried a bluff at cards, %s, and got caught at it." % [doer, at]
 				&"cheat_true":
 					return "%s caught %s dealing off the bottom, %s." % [doer, _whom(v), at]
+				&"cheated":
+					return "%s got caught dealing off the bottom at cards, %s." % [doer, at]
 			return "%s called %s a cheat at cards, %s." % [doer, _whom(v), at]
 		&"bar":
 			match StringName(v.bar):
@@ -1218,6 +1226,17 @@ func _note(what: String, who: StringName, rid: int) -> void:
 	trail.append([Engine.get_physics_frames(), what, String(who), rid])
 	if trail.size() > 400:
 		trail.pop_front()
+
+
+## The town day `pid` last caught Harlan cheating at cards, or heard him called for it (#1483: his version
+## of a `cheated` record), -1 if never. Asked as Harlan sits at the cards (ValleyFolk.refuses_you).
+func caught_cheating(pid: StringName) -> int:
+	var mine: Dictionary = versions.get(pid, {})
+	var day := -1
+	for r: Dictionary in records:
+		if String(r.get("cards", "")) == "cheated" and (mine.has(r.id) or mine.has(str(r.id)) or mine.has(int(r.id))):
+			day = maxi(day, int(r.day))
+	return day
 
 
 ## For the bridge's `read news` and the tests: the records (the truth) and every version.

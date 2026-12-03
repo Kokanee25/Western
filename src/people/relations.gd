@@ -48,6 +48,9 @@ const WEIGHTS := {
 	&"call_out": [0.35, 0.1, 0.0],
 	# A broken manner (TownManners, #1274): his chair sat in, his spot taken, a stare. Petty, and capped.
 	&"rude": [0.3, 0.1, 0.0],
+	# Caught cheating him at cards (#1483, CardGame): not petty (no temper scaling), its own deed; a
+	# hand on his gun over it puts him at WARNING at once, his temper and the stakes have done the rest.
+	&"cheated": [0.65, 0.3, 0.05],
 }
 ## The most pressure rude deeds can bring a man to (#1274): wary at most, never a warning, whatever comes
 ## of them (nobody draws over a chair). Pressure from other deeds is his own.

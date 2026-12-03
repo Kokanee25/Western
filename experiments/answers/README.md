@@ -213,3 +213,22 @@ What it showed, and what was fixed after:
   his move (liking -0.12) shows only in the "after" snapshot (`bar_spot.json`).
 - Not on the bench: mud (the valley's street is never wet and saloon B has no mop: `tracked` waits for mud on the boots,
   FloorMarks.mud_of; its act and price are held by `test_manners_valley`), the kindness's drink (a day on: same test).
+
+## Step 7, your own cheat at cards (#1483): `results/after_cheat/`
+
+Sat at the south chair; `ans_cheat` makes the next deal yours with the cheat
+key held, so your last card comes off the bottom. `cheat` runs the dials as data has them (each man sees it or doesn't
+by his own eyes, `last_cheat.chances`); `cheat_seen` makes it sure for whoever has your hands in view (`notice` high,
+nothing hidden; a man whose Senses don't see you still has no chance). The old `cheat` (G calling a cheat on Earl,
+Step 2) is now `call_cheat`. "Mentioned later" for `cheat` matched Earl's own deal line and Cody's No Law line, not
+the cheat: nobody holds it.
+
+| verb | chances (the table and the room) | saw it | answered at once (the words) | regard moved | mentioned later |
+|---|---|---|---|---|---|
+| cheat | earl 0.20, drifter 0.16, fiddler 0.03 (across the room), pianist 0 (doesn't see you) | 0 | the hand plays on ("Bet.", "Ain't my night.") | 0 | no (nobody holds it) |
+| cheat_seen | earl, drifter, fiddler 1.0; pianist 0 | 3 | the drifter (temper 0.85, rung `called`; the pot under `gun.pot`, so no gun): "Cheat! He dealt himself one off the bottom!", Earl backs him; the pot back, the hand stopped | 6 (the three, and the table and room on the shout) | yes: the drifter, "I don't sit with a man who deals off the bottom." (refused); the liveryman told on, "The new man got caught dealing off the bottom, right here."; "Don't play cards with the new man." |
+
+Step 2's table had nothing silent left (every verb answered at once; raise, call and fold are small, not news, by
+design), so no new words there. The ladder's other rungs (a word, the hand thrown in, the pot back, a hothead's hand on
+his gun) are `tests/test_card_you_cheat.gd`'s; the social lab's `cheated_at_cards` (20 seeds x 1000 days,
+`experiments/social_lab/results/2026-12-03-cheat/`): 47 seen, 47 answered; the rest seen by nobody or with nobody sat.

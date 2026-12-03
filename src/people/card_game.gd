@@ -39,8 +39,29 @@ signal hand_done(winner: String, pot: int, hand: String)
 var between_talk := Callable()
 ## You did `verb` at the table (#1279): sit, up, call, fold, raise, won_pot, lost_pot, bluff_called,
 ## cheat_true, cheat_false. `info`: the table's men (`men`), and the verb's own (`pot`, `bluff`, `ahead`,
-## `accused`). ValleyFolk makes it regard and news.
+## `accused`). ValleyFolk makes it regard and news. #1483, your own cheat: `cheat` (nobody saw it: `men` empty)
+## and `cheated` (seen: `men` the men who saw it, `answer` the hardest answer (TableCheat.ANSWERS), `by` the
+## man who gave it, `loud` called out loud so the whole table (`table`) and the room know, `form`, `pot`).
 signal you_did(verb: StringName, info: Dictionary)
+
+## Your cheat (#1483; data `you_cheat`, rules TableCheat): held through your deal (the key, PlayerCards;
+## a test or the bridge sets it), your last card comes off the bottom; held as you draw, one card you're
+## dealt is swapped for one palmed that pairs your best. Seen only by a man whose eyes take it in.
+var you_cheating := false
+## How the town has you (ValleyFolk sets it; a bare table has none): a man's warmth softens his answer.
+var regard: TownRegard
+## Asked as you sit and as a hand starts (#1483, ValleyFolk): the ids of the men sat here who won't play
+## with you (they caught you cheating lately).
+var refuses := Callable()
+## Your cheats, and the last one: {form, hand, chances (id -> 0..1), noticed [ids], rungs (id -> rung),
+## answer, by}.
+var cheats_by_you := 0
+var last_cheat := {}
+## id -> times he's caught you (this game; the town keeps it through TownRegard and TownNews).
+var caught_you := {}
+var _you_cheat_hand := -1
+var _glare := {}  # id -> until (s): his eyes held on you (a hard look)
+var _refused := []  # the men refusing you as this hand started
 
 const DATA := "res://config/card_game.json"
 const YOU := "you"
@@ -425,7 +446,8 @@ func _watch_you() -> void:
 		_prompt(String(data.you.next_hand), 2.5)
 	if now and not _you_seated:
 		_buy_in()
-		_say(_a_man(), "greet", {}, true)  # (#1213: nobody greeted you at the table)
+		if not _refusing():  # (#1483: the men who caught you cheating say so instead)
+			_say(_a_man(), "greet", {}, true)  # (#1213: nobody greeted you at the table)
 		_came_with = int(stacks.get(YOU, (data.get("stack", {}) as Dictionary).get("you", 0)))
 		_watched = 0.0
 		you_did.emit(&"sit", {"men": _men()})
@@ -436,6 +458,7 @@ func _watch_you() -> void:
 			_say(_a_man(), "you_up_ahead" if ahead else "you_up", {}, true)
 			you_did.emit(&"up", {"men": _men(), "ahead": ahead})
 		_cash_out()
+		_refused = []
 	_you_seated = now
 
 
@@ -530,6 +553,8 @@ func _start_hand() -> void:
 			stacks[id] = int(stacks[id]) + int(data.stack.men)
 			coins[id] = maxi(int(coins[id]) - int((data.get("coins", {}) as Dictionary).get("rebuy", 2)), 0)
 			_say(x[1], "rebuy")
+		if id == YOU and _refusing():
+			continue
 		if id == YOU and not _bought:
 			_buy_in()
 		if id == YOU and int(stacks[id]) < ante:
@@ -544,8 +569,9 @@ func _start_hand() -> void:
 		state = &"idle"
 		_calm = 0.0
 		return
-	# The deal goes round the men (you're dealt to, you don't deal).
-	var men := seats.filter(func(s: Dictionary) -> bool: return s.id != YOU)
+	# The deal goes round the table: the men, and you too (#1483: your deal is where you can cheat;
+	# `you_cheat.you_deal`).
+	var men := seats.filter(func(s: Dictionary) -> bool: return s.id != YOU or bool(_cheat_d().get("you_deal", true)))
 	var at := -1
 	for i in men.size():
 		if men[i].id == dealer_id:
@@ -567,6 +593,9 @@ func _start_hand() -> void:
 		# A big pot of theirs in front of you (#1279): the hand starts with a word at it.
 		_needle = false
 		_say(_a_man(), "needle", {}, true)
+	elif dealer_id == YOU:
+		_prompt(String(data.you.get("your_deal", "Your deal")), 3.0)
+		_say(_next_man(), "your_deal", {}, true)
 	else:
 		_say(_seat(dealer_id).who, "shuffle", {}, true)
 	_reach_for(dealer_id, "r", _deck_at().origin, _t)
@@ -619,21 +648,36 @@ func _deal_step() -> void:
 	# card player Cody believes has been cheating).
 	var cheat: Dictionary = data.get("cheat", {})
 	if int(job[1]) == 4 and s.id == dealer_id and s.id == String(cheat.get("who", "")) and rng.randf() < float(cheat.get("odds", 0.0)):
-		var best := -1
-		for x: int in s.cards:
-			best = maxi(best, Poker.rank(x))
-		for i in deck.size():
-			if Poker.rank(deck[i]) == best:
-				deck.push_back(c)
-				c = deck[i]
-				deck.remove_at(i)
-				cheated += 1
-				_cheat_hand = hands
-				break
+		var to := _pairing(s.cards, c)
+		if to != c:
+			c = to
+			cheated += 1
+			_cheat_hand = hands
+	# Yours (#1483): the key held through your deal, your last card off the bottom.
+	var yours: bool = int(job[1]) == 4 and s.id == YOU and dealer_id == YOU and you_cheating
+	if yours:
+		c = _pairing(s.cards, c)
 	s.cards.append(c)
 	_add_card(c, _deck_at(), _card_at(s.chair, int(job[1])), false)
 	_reach_for(dealer_id, "r", _card_at(s.chair, int(job[1])).origin.lerp(_deck_at().origin, 0.5), _beat("deal_every_s") * 1.5)
 	_t = _beat("deal_every_s")
+	if yours:
+		_you_cheated("bottom")
+
+
+## A card from the deck (the bottom's, as a cheat deals it) that pairs the best of `cards`, put in
+## place of `c` (which goes back under); `c` itself if there's none.
+func _pairing(cards: Array, c: int) -> int:
+	var best := -1
+	for x: int in cards:
+		best = maxi(best, Poker.rank(x))
+	for i in deck.size():
+		if Poker.rank(deck[i]) == best:
+			var to := deck[i]
+			deck.push_back(c)
+			deck.remove_at(i)
+			return to
+	return c
 
 
 func _begin_round(n: int) -> void:
@@ -998,6 +1042,193 @@ func accuse(man: Variant) -> StringName:
 	return verb
 
 
+# --- Your cheat (#1483) ----------------------------------------------------------------------------
+
+func _cheat_d() -> Dictionary:
+	return data.get("you_cheat", {})
+
+
+func _player() -> Player:
+	return get_tree().get_first_node_in_group(&"player") as Player if is_inside_tree() else null
+
+
+## His row for the cheat (`you_cheat.men`, else `you_cheat.man`): eye, temper, drink.
+func cheat_row(id: String) -> Dictionary:
+	var d := _cheat_d()
+	var row: Dictionary = (d.get("man", {}) as Dictionary).duplicate()
+	row.merge((d.get("men", {}) as Dictionary).get(id, {}), true)
+	return row
+
+
+## The men sat here who won't play with you (`refuses`, ValleyFolk: they caught you lately); told once
+## a sitting, in their words.
+func _refusing() -> bool:
+	if not refuses.is_valid():
+		return false
+	var ids: Array = refuses.call(_men().map(func(m: Node3D) -> String: return id_of(m)))
+	if ids.is_empty():
+		_refused = []
+		return false
+	if _refused.is_empty():
+		_prompt(String(data.you.get("refused", "They won't deal you in")), 3.0)
+		var m: Variant = _seat_man(String(ids[0]))
+		_say(m, "refuse", {}, true)
+		you_did.emit(&"refused", {"men": ids.map(func(i: String) -> Variant: return _seat_man(i)).filter(func(x: Variant) -> bool: return x != null)})
+	_refused = ids
+	return true
+
+
+func _seat_man(id: String) -> Variant:
+	for m: Node3D in _men():
+		if id_of(m) == id:
+			return m
+	return null
+
+
+## Where your hands are at the table (the middle of your cards, a hand's height over them).
+func _your_hands() -> Vector3:
+	var s := _seat(YOU)
+	if s.is_empty():
+		var p := _player()
+		return p.global_position + Vector3.UP * 0.9 if p else centre()
+	return _card_at(s.chair, 2).origin + Vector3.UP * 0.12
+
+
+## Who might see your hands: the men at the table and anyone within `far_m` (each with his Senses).
+func _onlookers() -> Array:
+	var out: Array = _men()
+	if not is_inside_tree():
+		return out
+	var at := _your_hands()
+	var far := float(_cheat_d().get("far_m", 9.0))
+	for n: Node in get_tree().get_nodes_in_group(&"people"):
+		var m := n as HumanBody
+		if m == null or out.has(m) or not m.physiology.is_conscious() or m.global_position.distance_to(at) > far:
+			continue
+		out.append(m)
+	return out
+
+
+## You cheated (`form`: bottom, palm): each man who might see it does or doesn't, by his own eyes; the
+## ones who did answer it.
+func _you_cheated(form: String) -> void:
+	cheats_by_you += 1
+	_you_cheat_hand = hands
+	var d := _cheat_d()
+	var p := _player()
+	var at := _your_hands()
+	var your_drink := 0.0
+	if p != null and p.drink != null:
+		your_drink = p.drink.units / maxf(float(p.drink.d.get("drunk_at", 4.0)), 0.1)
+	var chances := {}
+	var noticed: Array = []
+	for m: Node3D in _onlookers():
+		var id := id_of(m)
+		var b := m.get_node_or_null(^"Brain")
+		var senses: Senses = b.get(&"senses") as Senses if b != null else null
+		if senses == null or p == null or not senses.sees(p):
+			chances[id] = 0.0
+			continue
+		var row := cheat_row(id)
+		var to := at - senses.eye()
+		var deg := rad_to_deg(senses.facing().angle_to(to))
+		var c := TableCheat.chance(d, form, deg, senses.light_on(p), to.length(), float(row.get("eye", 0.5)),
+				float(row.get("drink", 0.0)), your_drink)
+		chances[id] = c
+		if rng.randf() < c:
+			noticed.append(m)
+	last_cheat = {"form": form, "hand": hands, "chances": chances, "noticed": noticed.map(func(m: Node3D) -> String: return id_of(m)),
+			"rungs": {}, "answer": &"", "by": ""}
+	if noticed.is_empty():
+		you_did.emit(&"cheat", {"men": [], "form": form, "seen": false})
+		return
+	_answer_cheat(noticed, form)
+
+
+## The men who saw it answer by who they are (TableCheat.score, rung): the hardest answer is given, a
+## second man who saw it backs him.
+func _answer_cheat(noticed: Array, form: String) -> void:
+	var d := _cheat_d()
+	var top: HumanBody = null
+	var best := -1
+	var pot_was := pot
+	for m: Node3D in noticed:
+		var id := id_of(m)
+		var row := cheat_row(id)
+		var b := m.get_node_or_null(^"Brain")
+		var dials: Variant = b.get(&"dials") if b != null else null
+		var nerve := float((dials as Dictionary).get("nerve", 0.5)) if dials is Dictionary else 0.5
+		var warmth := 0.0
+		if regard != null and m is HumanBody:
+			warmth = TownRegard.warmth(regard.opinions((m as HumanBody).person_id))
+		var temper := float(row.get("temper", 0.4))
+		# Caught you before: what the town keeps of it (TownRegard, saved), else this table's count.
+		var before := int(caught_you.get(id, 0))
+		if regard != null and m is HumanBody:
+			before = maxi(before, ceili(float((regard.deeds.get((m as HumanBody).person_id, {}) as Dictionary).get("_n_cheated", 0.0)) / maxf(regard._d("to_him", 2.0), 1.0)))
+		var r := TableCheat.rung(d, TableCheat.score(d, temper, nerve, pot, warmth, before), temper, pot)
+		if _seat(id).is_empty() and r >= TableCheat.ANSWERS.find(&"throw_in"):
+			r = TableCheat.ANSWERS.find(&"called")  # not in the hand: he tells the table, out loud
+		last_cheat.rungs[id] = r
+		caught_you[id] = int(caught_you.get(id, 0)) + 1
+		_glare[id] = _clock + float(d.get("glare_s", 6.0))
+		if r > best and m is HumanBody:
+			best = r
+			top = m as HumanBody
+	if top == null:
+		return
+	var ans := TableCheat.ANSWERS[best]
+	last_cheat.answer = ans
+	last_cheat.by = id_of(top)
+	var playing := state not in [&"idle", &"stopped", &"between", &"showdown"]
+	match ans:
+		&"word":
+			_say(top, "cheat_word", {}, true)
+		&"throw_in":
+			_say(top, "cheat_throw", {}, true)
+			var s := _seat(id_of(top))
+			if playing and not s.is_empty() and s.in:
+				_fold(s, false)
+				if state == &"bet" and _turn >= 0 and _turn < seats.size() and seats[_turn] == s:
+					_next_turn()
+				elif _in_hand().size() <= 1 and state in [&"bet", &"draw"]:
+					_showdown()
+		&"pot_back", &"called", &"gun":
+			_say(top, "cheat_pot" if ans == &"pot_back" else ("cheat_gun" if ans == &"gun" else "cheat_called"), {}, true)
+			if ans != &"pot_back":
+				Events.shouted.emit(top, &"cheat")
+			if ans == &"gun":
+				# His hand to his hip and held there (a hothead's warning, not a draw: Relations' THREAT
+				# rung when he has a ladder of his own).
+				var g: Dictionary = d.get("gun", {})
+				_reach_for(id_of(top), "r", top.global_position + top.global_basis.x * -0.2 + Vector3.UP * 0.95, float(g.get("hold_s", 4.0)))
+				var rel: Variant = top.get_node_or_null(^"Brain").get(&"relations") if top.get_node_or_null(^"Brain") != null else null
+				if rel is Relations and _player() != null:
+					(rel as Relations).perceive(_player(), &"cheated", top)
+			if playing:
+				_pot_back()
+				interrupt(&"cheat")
+	# A second man who saw it backs him.
+	for m: Node3D in noticed:
+		if m != top and int(last_cheat.rungs.get(id_of(m), 0)) >= 1:
+			_say(m, "cheat_seen_too", {}, true)
+			break
+	you_did.emit(&"cheated", {"men": noticed, "form": form, "answer": ans, "by": top, "loud": best >= TableCheat.ANSWERS.find(&"called"),
+			"table": _men(), "pot": pot_was})
+
+
+## The pot back to whoever put it in this hand (a cheat's hand doesn't count).
+func _pot_back() -> void:
+	for s in seats:
+		var n := int(s.get("paid", 0))
+		if n > 0:
+			stacks[s.id] = int(stacks.get(s.id, 0)) + n
+			pot -= n
+			s.paid = 0
+	pot = maxi(pot, 0)
+	_dirty = true
+
+
 func _call(s: Dictionary) -> void:
 	_acted[s.id] = true
 	last_move[s.id] = "call" if _round_bet > int(s.put) else "check"
@@ -1027,6 +1258,7 @@ func _put(s: Dictionary, n: int) -> void:
 		return
 	stacks[s.id] = int(stacks[s.id]) - n
 	s.put = int(s.put) + n
+	s["paid"] = int(s.get("paid", 0)) + n
 	pot += n
 	for i in mini(n, 3):
 		_chip_flights.append({"from": _chips_at(s.chair) + Vector3.UP * CHIP_H * 2.0, "to": _pot_at(), "t": -0.08 * i, "colour": i % CHIP_COLOURS.size()})
@@ -1061,6 +1293,14 @@ func _draw_step() -> void:
 
 ## His cards in `out` (slots) thrown in face down, and as many dealt him.
 func _draw_for(s: Dictionary, out: Array[int]) -> void:
+	# Yours (#1483): the key held as you draw, the first card you're dealt is one palmed that pairs the
+	# best of what you kept.
+	var palm: bool = s.id == YOU and you_cheating and not out.is_empty()
+	var kept: Array = []
+	for k in 5:
+		if not out.has(k):
+			kept.append(s.cards[k])
+	var palmed := false
 	for k in out:
 		for card in _cards:
 			if card.get("owner", "") == s.id and card.get("slot", -1) == k:
@@ -1068,6 +1308,10 @@ func _draw_for(s: Dictionary, out: Array[int]) -> void:
 				card.owner = ""
 				_mucked += 1
 		var c: int = deck.pop_back()
+		if palm and not palmed and not kept.is_empty():
+			var to := _pairing(kept, c)
+			palmed = to != c
+			c = to
 		s.cards[k] = c
 		_add_card(c, _deck_at(), _card_at(s.chair, k, 1), false, 0.25 + 0.12 * out.find(k), s.id, k)
 	last_move[s.id] = "draw %d" % out.size()
@@ -1077,6 +1321,8 @@ func _draw_for(s: Dictionary, out: Array[int]) -> void:
 		_say(s.who, "draw_%d" % mini(out.size(), 3))
 	_reach_for(dealer_id, "r", _card_at(s.chair, 2).origin.lerp(_deck_at().origin, 0.5), _beat("draw_s") * 0.7)
 	_t = _beat("draw_s")
+	if palmed:
+		_you_cheated("palm")
 
 
 func _showdown() -> void:
@@ -1223,6 +1469,11 @@ func _act() -> void:
 			var you := _seat(YOU)
 			if s.in and _bluffing.has(s.id) and nature_of(s.id).tell == "stare" and not you.is_empty() and you.who is Player:
 				look = (you.who as Player).camera.global_position
+			# A hard look at the man he caught cheating (#1483).
+			if _clock < float(_glare.get(s.id, -INF)):
+				var p := _player()
+				if p != null:
+					look = p.camera.global_position
 			life.attend_to(look)
 		_tell(s)
 	for k: String in _reach.keys():
@@ -1437,4 +1688,15 @@ func report() -> Dictionary:
 			"pot": pot, "seats": ss, "wins": wins.duplicate(), "cheated": cheated, "you_in": you_in(),
 			"last_winner": last_winner, "last_hand": last_hand, "cards_on_table": _cards.size(), "held": holds.keys(),
 			"limit": limit(), "your_turn": your_turn(), "you_drawing": you_drawing, "you_marks": you_marks.duplicate(),
-			"you_amount": you_amount, "lifted": lifted, "tells_shown": tells_shown}
+			"you_amount": you_amount, "lifted": lifted, "tells_shown": tells_shown,
+			"you_cheating": you_cheating, "cheats_by_you": cheats_by_you, "last_cheat": _cheat_report(), "refused_by": _refused.duplicate()}
+
+
+func _cheat_report() -> Dictionary:
+	if last_cheat.is_empty():
+		return {}
+	var out := last_cheat.duplicate(true)
+	out.answer = String(out.answer)
+	for k: String in out.chances:
+		out.chances[k] = snappedf(float(out.chances[k]), 0.001)
+	return out
