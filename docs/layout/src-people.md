@@ -413,4 +413,8 @@
   earls_chair (Earl alive), empty_chair (`nolaw.earl` undertaker: the drifter), chair_knocked, bar_spot (rancher,
   miner), stare (Harlan's, `stare_s`), wreck, won_pot (the table's men, sore), kindness (a round, Earl carried).
   `tracked` waits for a wet street (FloorMarks.mud_of; `street_wet` 0). Bench: `experiments/answers/` "Step 5".
+  An act's walk (`MannersAct._walk`) takes FireFlight's route, and if no nearer in `stall_s` (a "clear" line over the
+  counter's top) the town's ways by the named place nearest the goal, then sidesteps; `TownManners.ended` says how
+  each act ended (done, gave up, trouble). Earl's line is said on arrival (`SAYS_ON_ARRIVAL`). The shove is
+  `Player.pushed` (a push for the move, not fed into your walk), aside along the bar (`faces`).
   Tests `test_manners.gd` (lab), `test_manners_valley.gd` (the acts).

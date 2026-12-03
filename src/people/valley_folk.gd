@@ -290,6 +290,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	# Men still waiting are nobody's children: they go with the valley.
 	if what == NOTIFICATION_PREDELETE:
+		if manners != null and Events.deed.is_connected(manners._on_deed):
+			Events.deed.disconnect(manners._on_deed)  # (#1274: the signal kept it, and its folk, alive)
 		for man: HumanBody in _waiting.values():
 			if is_instance_valid(man) and not man.is_inside_tree():
 				man.free()

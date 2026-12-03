@@ -8,10 +8,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's starting facts and the facts it sets;
   the valley asks it at a plain start (the road), each dawn and after a load (the camp at 10:30 the day after the
   funeral); flags and retries go through it; on in a plain windowed start (`--missions`; tests `Missions.forced`).
-  **Played whole (#1390):** `test_slice_whole.gd` (road to the sleep), `test_slice_whole_load.gd` (load, No Justice),
-  steps in `tests/slice_whole.gd`; nightly smoke: every act's flag, `--missions`. Open: a hideout ridden off from
-  comes back only on a load; `Missions.now` says `evening` on the camp's day till you meet Joe.
-- **The sheriff on the road** (#746, `--mission=sheriff`): waiting on Sean, #755; the carry's pose unjudged on screen.
+  **Played whole (#1390):** `test_slice_whole.gd`, `test_slice_whole_load.gd` (steps in `tests/slice_whole.gd`). Open: a
+  hideout ridden off from comes back only on a load; `Missions.now` says `evening` on the camp's day till you meet Joe.
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Open: the doctor in the doorway can block the drag;
@@ -28,9 +26,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
   Played whole (#979, `test_no_justice_whole.gd`). Open: the hideout fight's hard (C8); the jail and rides are cards;
   no line when Kett's jailed. A limp man goes through the player (#1092: the carry lays him clear, `LAY_CLEAR_M`).
-- **Townsfolk** (#850; `docs/briefs/townsfolk.md`; LAYOUT "src/people"): steps 2-10 done (book, roster, spots,
-  `Reaction`, `FetchHelp`, `TownNews`, `TownScript` (Script OK waiting on Sean, #1150), `TownRegard`, `TownBarks`,
-  `SaloonRoom`). Step 11's gate (#1162) not passed blind; Sean plays it himself (#1208). **The evening is in saloon B**
+- **Townsfolk** (#850; `docs/briefs/townsfolk.md`; LAYOUT "src/people"): steps 2-10 done; Script OK waits on Sean
+  (#1150); step 11's gate (#1162) not passed blind. **The evening is in saloon B**
   (#1230: `set.hall`, `_bind_hall_set`, ways `saloonb_*`). Facts still say "yard" (`nolaw.seen_from`,
   `nolaw.earl_died`). Open: the room's sounds are synth stand-ins (#807); react.fight*, body_child, kett.meal
   untriggered; nobody carries the body. A spot's `hall` is its building for the barks (#1240).
@@ -40,18 +37,19 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **The law's verbs** (#1433, `docs/briefs/law-verbs.md`; `TownLaw`): an arrest, the jail and let go, the drunk tank
   (a townsman in his drink hours walked in with G, kept till 09:00; Sarge's answers keep regard with no line) answered;
   lines PROPOSED; unjudged on screen. Next: look away (merge 4), the lab's rerun and the bench (merge 5).
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
-  x 1000 days): rules, chronicle, encounters, coverage, the line demand list. `--proposed` (#1434) adds the people who
-  have a card and no body (people.json `day_blocks`); `tie()` reads `ties`.
+- **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): Earl's chair,
+  the empty chair, a chair knocked over, mud, a man's bar spot, a stare, a wreck, a won pot, a kindness; each sensed,
+  answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
+  (`test_manners_valley`). Bench "Step 5"; 82 lines PROPOSED (#1150). Open: no wet street or mop in saloon B (mud dormant).
+  Next: the card table (step 3).
+- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py`: rules,
+  chronicle, encounters, coverage, the line demand list; `--proposed` (#1434) adds the people with no body yet.
 - **The town's cards** (#1434): docs/story/people.json has 60 people, each with `ties` (true both ways; the board's
   `--check` holds it); the 31 new wait on Sean's Person OK (#1438). The writing step (#1423 step 2) opens after it.
-- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
-  `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
-  chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
-  untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
-- **The real card game** (#1294; LAYOUT CardGame "The real game", PlayerCards): unjudged on a real screen. From No
-  Law's next night the miner and loudmouth sit with the drifter, north free for you (#1427, block `if`). Open: no
-  cheating by you; no tells read.
+- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`): a tag a line, a
+  gesture on its beat. Open: mission lines untagged; recorded gestures wait on Sean (#1333); unjudged in the game's look.
+- **The real card game** (#1294; LAYOUT CardGame "The real game", PlayerCards): unjudged on a real screen; from No
+  Law's next night the miner and loudmouth sit with the drifter (#1427). Open: no cheating by you; no tells read.
 
 - **The drink** (#1292; LAYOUT "src/player" PlayerDrink, "src/people" the bar): a purse, the bar, a real glass (E held
   throws it, #1284), the dial; answers, news `bar`. Unjudged on screen. Open: only the valley's bar has a BarService.
@@ -62,10 +60,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Combat** (audit plan C1-C9): C1 (#1349) the lab's `saloon_b` arena, C2 (#1374) its frame, C3/C3b (#1443) the
   trigger, no cone, options (Esc). **C4 (#1457):** the blind playtest (`docs/playtests/2026-12-02-saloon-b-combat.md`,
   won 1 of 8; its faults in #1459: one ball breaks a boardwalk, one hits four men); Sean's card waits (#1460).
-  C5-C8's order follows his two lowest. Bridge: `gf_play saloon_b seed=N at=door|table hour=night variant=D
-  fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
-  `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
-  frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
+  C5-C8's order follows his two lowest. Bridge: `gf_play saloon_b seed=N at=door|table hour=night variant=D fixes=all`
+  with `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
 - **Sixty people** (#1323; `docs/briefs/sixty-people.md`; step 1 is #1439): physics under budget at +56 since
   the doctor's towel fix; people 13-14 and else 7-8 (Sean's) at +56. `perf_bench --frame-parts` (the frame cut, untimed
   scripts), `--phys-probe` (the step by body kind, soft bodies). Trap: this workspace drifts ~1.4× day to day.
@@ -88,9 +84,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone first, then `--files=`. Left: #1332.
 
-- **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers hold in the air (A); iron cars dig in
-  (`_soil`, pushes only going in); cars telescope then weld; parts break by their own blows (`WreckBreaks`: sills, king
-  bolts, wheels, stack/dome/cab/boiler; `results/2026-12-01_landing3/`). RubbleSleep skips wreck bodies. Next: the timbers and the creek.
+- **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers, cars dig in and telescope, parts break by
+  their own blows (`WreckBreaks`). Next: the timbers and the creek.
 
 - **Balls into walks and men** (#1459, `tests/test_boardwalk_shot.gd`, `test_ball_through_men.gd`): every walk stands as
   built (`test_valley_town`); a ball pays a man's skin in and out (`Anatomy.SKIN_J_PER_CM2`). Lab records

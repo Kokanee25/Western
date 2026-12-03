@@ -191,6 +191,11 @@ func broke(row_id: String, actor: Node3D, at: Vector3, info: Dictionary = {}) ->
 			if not a.act in ["look", "turn"]:
 				_acted[ik] = true  # (one man's act an incident: one carries the chair back)
 			start_act(String(a.act), man, actor, r, a, info)
+		if String(a.get("act", "")) in SAYS_ON_ARRIVAL and text == "" and spoke < int(r.get("speak", 1)) \
+				and not acts.any(func(x: MannersAct) -> bool: return x.man == man):
+			text = _say_later(man, String(a.get("line", "")), actor, spoke)  # (no act to say it there: now)
+			if text != "":
+				spoke += 1
 		log.append([row_id, ak, String(pid), String(a.get("line", "")), String(a.get("act", "")), text])
 		out.append(pid)
 		men.append(man)
@@ -281,12 +286,12 @@ func start_act(kind: String, man: HumanBody, actor: Node3D, r: Dictionary, a: Di
 			return  # one at a time
 	if kind == "look":
 		var b := _brain(man)
-		if b != null and not b.held:
+		if b != null and not b.held and b.bit.is_empty():  # (not over a bit in hand: a glass taken up)
 			b.show_look(actor.global_position, actor, 4.0)
 		return
 	if kind == "turn":
 		var b := _brain(man)
-		if b != null and not b.held:
+		if b != null and not b.held and b.bit.is_empty():
 			b.show_regard(&"turn", actor)
 		return
 	var act := MannersAct.new(self, kind, man, actor, r, a, info)
@@ -356,6 +361,8 @@ func _look_chairs() -> void:
 			var owner := String(r.get("owner", ""))
 			if s == null or not is_instance_valid(s) or (s is HumanBody and String((s as HumanBody).person_id) == owner):
 				continue
+			if s is HumanBody and _booked_in(s as HumanBody, String(r.chair)):
+				continue  # his own day sits him there (#1427: the loudmouth in Earl's chair once Earl's buried)
 			broke(row_id, s as Node3D, chair.global_position, {"owner": owner, "chair": chair})
 		elif String(r.on) == "knocked":
 			for c: String in r.get("chairs", []):
@@ -380,6 +387,18 @@ func _look_chairs() -> void:
 				var info := {"chair": chair, "regular": String(_regular(c)), "home": chair.get_meta(&"home", chair.global_transform),
 						"table": _table_men()}
 				broke("chair_knocked" if whole else "wreck", by, at, info)
+
+
+## His day's block now has him in that card chair (its spot's `chair`).
+func _booked_in(man: HumanBody, chair: String) -> bool:
+	if folk == null or folk.daybook == null:
+		return false
+	var p := folk._person(man.person_id)
+	if p.is_empty():
+		return false
+	var at := String(folk.block_now(p, folk.daybook.hour()).get("at", ""))
+	var sp := folk.roster.spot(at) if at != "" and folk.roster != null else {}
+	return not sp.is_empty() and String(sp.get("chair", "")) == chair
 
 
 ## Where a loose chair's pieces lie (its biggest), else where it stood.
@@ -430,12 +449,18 @@ func _regular(c: String) -> StringName:
 
 
 func _on_deed(actor: Node, kind: StringName, target: Node, at: Vector3) -> void:
+	if not is_instance_valid(folk):
+		if Events.deed.is_connected(_on_deed):
+			Events.deed.disconnect(_on_deed)  # (its valley gone: a test's, freed)
+		return
 	if kind in [&"damage", &"kick", &"shove"] and actor is Node3D:
 		_damage.append([_ran(), actor, at])
 		if _damage.size() > 16:
 			_damage.pop_front()
 	elif kind == &"stare" and actor is Player and target is HumanBody:
 		var pid := String((target as HumanBody).person_id)
+		if pid == String(BarService.BARKEEP) and folk.service != null and folk.service.at_bar(actor as Player):
+			return  # (at his bar, you look at him to be served)
 		_stare[pid] = float(_stare.get(pid, 0.0)) + PlayerDeeds.EVERY
 
 
@@ -460,7 +485,7 @@ func _look_stare() -> void:
 		elif _stare_said.has(pid) and float(_stare_said[pid]) > 0.0 and s >= float(_stare_said[pid]) + _n("stare_turn_s", 3.0):
 			_stare_said[pid] = -1.0
 			var b := _brain(man)
-			if b != null and not b.held and b.senses != null and b.senses.sees(harlan):
+			if b != null and not b.held and b.bit.is_empty() and b.senses != null and b.senses.sees(harlan):
 				b.show_regard(&"turn", harlan)
 
 
@@ -570,15 +595,17 @@ func kindness(harlan: Node3D, why: String) -> void:
 	if r.is_empty() or harlan == null:
 		return
 	for pid: String in r.get("minds", []):
+		# Each kindness is kept (his regard), the drink one at a time: one owed already, no second.
+		if folk.regard != null and String(r.get("regard", "")) != "":
+			folk.regard.minded(StringName(pid), String(r.regard))
 		var e := holds(StringName(pid), HARLAN, "kindness")
 		if not e.is_empty() and not bool(e.get("given", false)):
-			continue  # one owed already
+			log.append(["kindness", HARLAN, pid, why, "", "owed already"])
+			continue
 		_keep(StringName(pid), HARLAN, "kindness")
 		var mine: Dictionary = held[pid][HARLAN]["kindness"]
 		mine["why"] = why
 		mine["given"] = false
-		if folk.regard != null and String(r.get("regard", "")) != "":
-			folk.regard.minded(StringName(pid), String(r.regard))
 		log.append(["kindness", HARLAN, pid, why, "", ""])
 
 
