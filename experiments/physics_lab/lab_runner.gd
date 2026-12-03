@@ -424,6 +424,7 @@ func _chair(at: Vector3) -> void:
 	rb.mass = 6.0
 	rb.collision_layer = Layers.WORLD
 	rb.collision_mask = Layers.WORLD | Layers.BODY_PARTS
+	PartsSync.toucher(rb)
 	_world.add_child(rb)
 	rb.global_position = at
 	_box(Vector3(0, 0.45, 0), Vector3(0.45, 0.04, 0.45), Color(0.4, 0.27, 0.17), Basis(), rb)

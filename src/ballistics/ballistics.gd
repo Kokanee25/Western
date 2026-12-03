@@ -129,6 +129,7 @@ func step(b: Bullet, delta: float) -> void:
 		guard += 1
 		var dir := b.velocity.normalized()
 		var to := b.position + dir * remaining
+		PartsSync.along(b.position, to)  # (the men near its line where they're drawn: #1471)
 		var q := PhysicsRayQueryParameters3D.create(b.position, to, Layers.BULLETS)
 		q.exclude = b.exclude
 		Prof.count(&"q_balls")

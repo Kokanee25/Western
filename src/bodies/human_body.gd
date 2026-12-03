@@ -292,6 +292,11 @@ var woken := false
 ## `PeopleTickTuning.calm_look_every`th look (Senses; #881).
 var tick_calm := false
 var parts := {}  ## segment -> the physics body carrying it (AnimatableBody3D, RigidBody3D when limp)
+## Standing, his parts (and hat) out of the tree's moves, placed in the physics when something may meet
+## them (PartsSync, #1471): when, and where his chest was.
+var parts_parked := false
+var parts_placed_tick := -1
+var parts_placed_at := Transform3D()
 var pivots := {}  ## segment -> joint pivot (while standing)
 var visuals := {}  ## segment -> Node3D holding its meshes and decals
 var fingers := {}  ## finger id -> knuckle pivot
@@ -481,6 +486,7 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	PeopleTick.leave(self)
+	PartsSync.forget(self)
 
 
 ## One of his nodes with a tick of its own (`tick(delta)`), ticked after him by PeopleTick.
@@ -709,6 +715,7 @@ func _new_part(sid: StringName, pivot: Node3D, rest: Vector3, mass: float) -> An
 	part.set_meta(&"mass", mass)
 	pivot.add_child(part)
 	part.position = anatomy.segment_center(sid) - rest
+	PartsSync.adopt(self, part)
 	return part
 
 
@@ -742,6 +749,7 @@ func _build_hat_box() -> void:
 	hat_body.collision_mask = 0
 	hat_body.set_meta(&"hat_of", self)
 	(parts[&"head"] as Node3D).add_child(hat_body)
+	PartsSync.adopt(self, hat_body)
 	hat_body.position = box.get_center()
 	var brim := CollisionShape3D.new()
 	brim.name = "Brim"
@@ -1658,6 +1666,7 @@ func _physics_step(delta: float) -> void:
 	_moved_this_tick = false
 	if not limp:
 		_track_carry(delta)
+	PartsSync.step(self)
 	_draw_left = maxf(_draw_left - delta, 0.0)
 	if held_gun != null and not gun_holstered and not physiology.can_hold("r"):
 		drop_gun()
@@ -5142,6 +5151,8 @@ func drop_gun() -> void:
 func go_limp(push := Vector3.ZERO) -> void:
 	if limp:
 		return
+	if parts_parked:
+		PartsSync.unpark(self)  # (the hat goes with his head's rigid body: moved by the tree again)
 	limp = true
 	set_process(true)
 	rising = false
