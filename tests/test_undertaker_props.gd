@@ -7,8 +7,9 @@ extends TestCase
 const STANDING := [&"coffin_hex", &"coffin_hex_open", &"coffin_lid", &"coffin_rect", &"coffin_child", &"coffin_pine", &"trestles", &"trestles_short", &"bier",
 		&"workbench", &"glue_pot", &"plank_stack", &"embalming_table", &"zinc_pail", &"cooling_board", &"sheeted_board",
 		&"embalming_pump", &"carboy", &"fluids_shelf", &"shroud_shelf", &"ice_bin", &"corpse_cooler", &"coffin_rack",
-		&"safety_coffin", &"posing_stand", &"posing_chair", &"hearse", &"sawdust_wet", &"sawdust_pale", &"rags", &"mop_pail"]
-const HUNG := [&"tool_rack", &"hair_wreath", &"harness_rack"]
+		&"safety_coffin", &"posing_stand", &"posing_chair", &"hearse", &"sawdust_wet", &"sawdust_pale", &"rags", &"mop_pail",
+		&"melt_sawdust", &"shavings", &"lids_leaning", &"flower_stand", &"mourning_card"]
+const HUNG := [&"tool_rack", &"hair_wreath", &"harness_rack", &"ice_tools", &"linen_shelf"]
 var world: Node3D
 
 
@@ -81,8 +82,8 @@ func test_the_lantern_hangs_by_its_hook_and_burns_its_light() -> void:
 
 
 func test_the_baked_props_draw_every_part_from_their_models() -> void:
-	# #1474: a member's mesh draw names a part its model has (a missing one would draw nothing).
-	for id: StringName in STANDING:
+	# #1474: a member's mesh draw names a part its model has (a missing one would draw nothing); the hung ones too (#1503).
+	for id: StringName in STANDING + HUNG:
 		var def := PropKit.definition(id)
 		for m: Dictionary in def.members:
 			var draws: Array = [m.get("draw", {})]
