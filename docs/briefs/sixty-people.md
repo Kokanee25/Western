@@ -62,6 +62,14 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    places the parts of the men along a shot's line before it casts. Expected: physics 2.9 → ≤1.0 at +56,
    else −0.5. **The player:** nothing (every ball meets the pose drawn; a test fires through a walking man
    with his parts left behind and must hit where he's drawn).
+   **Result (#1471, 2026-12-03):** `PartsSync` (LAYOUT "src/bodies"): standing parts parked, placed before every
+   cast on BODY_PARTS near a man and as he moves (0.15 m, 0.25 rad, 30 ticks), live near a toucher or the player.
+   `perf_bench --parts-ab` (parked against moved, alternating blocks in one game, ms here): the frame −1.35 and
+   −0.85 by day at +56, −0.1 and −0.9 at night, −1.4 by day at +25 (the transform flush); **the step itself
+   unchanged** (1.6-2.0 here at +56 either way). The parts were never most of the step today: the physics row
+   at +56 by day was already 1.07-1.34 at Sean's before (the towel's fix), and stays there, under its 2.0 but
+   not the 1.0 hoped. What's left grows with the men (+25: ~0.9, +56: ~1.8 here), not found: `--phys-probe`'s
+   kinds read 1.3-2.8 for the same thing (too noisy to name it).
 3. **A tier by sight, not distance alone** (`people_tick.gd:195-216`): a man you can't see (through a wall,
    behind you, in another building) ticks in the far band even when near; seen or heard by you, or woken
    (`HumanBody.wake`: a noise, a deed), he ticks full. Expected: people_body and brains −25-35% at +56.

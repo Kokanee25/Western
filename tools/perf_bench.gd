@@ -91,6 +91,9 @@ var catch_up_guard := false
 var phys_probe := false
 ## --frame-parts (#1323): the frame cut into physics scripts, step, process scripts and the tail.
 var frame_parts := false
+## --parts-ab (#1471): after a valley scene's budget, the frame with the men's standing hitboxes parked
+## (PartsSync) against moved with them every tick, in alternating blocks.
+var parts_ab := false
 
 
 func _initialize() -> void:
@@ -151,6 +154,8 @@ func _initialize() -> void:
 			frame_parts = true
 		elif a == "--phys-probe":
 			phys_probe = true
+		elif a == "--parts-ab":
+			parts_ab = true
 		elif a == "--catch-up-guard":
 			# The bridge's limit (CatchUp): it follows what a tick costs.
 			catch_up_guard = true
@@ -773,6 +778,8 @@ func _run_valley() -> void:
 			print("   frame parts (ms a frame here): %s" % JSON.stringify(entry.frame_parts))
 		if phys_probe:
 			entry["phys_probe"] = await _phys_probe()
+		if parts_ab:
+			entry["parts_ab"] = await _parts_ab()
 		if ablate:
 			entry["systems"] = await _ablate(s, m)
 		report[s] = entry
@@ -967,6 +974,33 @@ func _untimed_cost(classes: Array, blocks := 6) -> Dictionary:
 			e[0].set_physics_process(e[1])
 			e[0].set_process(e[2])
 	return {"nodes": nodes.size(), "ms": (sums[true] - sums[false]) / blocks / 1000.0}
+
+
+## The men's standing hitboxes parked (PartsSync, #1471) against moved with their pose every tick: the
+## whole frame's wall clock and the physics step's (`_step_gap`'s way: the server on less off) each way, in
+## alternating blocks of 30 frames (ms here).
+func _parts_ab(blocks := 8) -> Dictionary:
+	var ps: Variant = load("res://src/bodies/parts_sync.gd")  # (not by name: this script compiles before the autoloads)
+	var sums := {true: 0.0, false: 0.0}
+	var was: bool = ps.enabled
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		ps.enabled = on
+		await _frames(10)
+		var t := Time.get_ticks_usec()
+		await _frames(30)
+		sums[on] += (Time.get_ticks_usec() - t) / 30.0
+	ps.enabled = true
+	var out := {"parked": sums[true] / blocks / 1000.0, "moved": sums[false] / blocks / 1000.0}
+	out["saved"] = out.moved - out.parked
+	ps.enabled = false
+	out["step_moved"] = await _step_gap()
+	ps.enabled = true
+	await _frames(10)
+	out["step_parked"] = await _step_gap()
+	ps.enabled = was
+	print("   parts a/b (ms a frame here): %s" % JSON.stringify(out))
+	return out
 
 
 ## The physics engine's share with each kind of collision object out in turn (#1323), by its owner:

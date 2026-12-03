@@ -69,6 +69,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Sixty people** (#1323; `docs/briefs/sixty-people.md`): step 1 (#1439) shared the senses (`PeopleGrid`, one batch a
   look): senses 2.95 → 2.28 at Sean's, day +56, not the 1.0 hoped; what's left is ~1/3 rays (~4 us each, native), ~2/3
   script a man looked at. `perf_bench --frame-parts`, `--phys-probe`. Trap: this workspace drifts ~1.4× day to day.
+- **Sixty people** (#1323; `docs/briefs/sixty-people.md`; steps 1-2 done, #1439, #1471): hitboxes parked
+  (`PartsSync`: a new BODY_PARTS cast calls `along` first); physics 1.1-1.3 (Sean's) at +56, the step unexplained.
+  `perf_bench --frame-parts`, `--phys-probe` (noisy), `--parts-ab`. Trap: this workspace drifts ~1.4× day to day.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`; LAYOUT "src/creatures"): E at a tied horse, a fade, the clock on, you at the place's

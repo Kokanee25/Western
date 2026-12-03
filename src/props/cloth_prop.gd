@@ -114,6 +114,7 @@ func _build() -> void:
 	# Nothing finds it (no ball, no ray, no walker): it lies on the world and on people.
 	soft.collision_layer = 0
 	soft.collision_mask = Layers.WORLD | Layers.BODY_PARTS | Layers.DEBRIS
+	PartsSync.toucher(soft)  # (gameplay, #1471: men near a cloth move their hitboxes with them every tick)
 	soft.ray_pickable = false
 	soft.material_override = _material()
 	soft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON

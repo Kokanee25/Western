@@ -358,6 +358,7 @@ func _line_check(shooter_xz: Vector3) -> Dictionary:
 	var shooter := _floor_point(shooter_xz, 1.0) + Vector3.UP * 1.5
 	var space := World.space(_street)
 	var q := PhysicsRayQueryParameters3D.create(shooter, _aim + (_aim - shooter).normalized() * 0.05, Layers.BULLETS)
+	PartsSync.along(q.from, q.to)
 	var hit := space.intersect_ray(q)
 	var first := _describe(hit.collider) if not hit.is_empty() else "nothing"
 	var clear: bool = not hit.is_empty() and (hit.collider == _target or (_target_kind in ["prop", "kit"] and (_target as Node).is_ancestor_of(hit.collider as Node)))
@@ -554,6 +555,7 @@ func _blast_query(at: Vector3, kg: float) -> Dictionary:
 	q.shape = shape
 	q.transform = Transform3D(Basis.IDENTITY, at)
 	q.collision_mask = Layers.WORLD | Layers.DEBRIS | Layers.BODY_PARTS
+	PartsSync.within(at, shape.radius)
 	var looked := {}
 	for c: Object in Blast.gather(_street, at, kg):
 		looked[c.get_instance_id()] = true

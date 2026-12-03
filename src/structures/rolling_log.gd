@@ -34,6 +34,7 @@ func build() -> void:
 			c.queue_free()
 	collision_layer = Layers.WORLD
 	collision_mask = Layers.WORLD | Layers.DEBRIS | Layers.BODY_PARTS | Layers.PEOPLE
+	PartsSync.toucher(self, PartsSync.TOUCHER_REACH + length * 0.5)
 	var density := float(StructuralAnalysis.load_tuning().wood(wood).get("density", 740.0))
 	mass = PI * radius * radius * length * density
 	continuous_cd = true
