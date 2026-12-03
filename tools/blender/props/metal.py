@@ -281,8 +281,12 @@ FINISHES = {
     "crepe": {"kind": "coat", "color": (0.050, 0.047, 0.050), "under": (0.14, 0.13, 0.13), "rust": 0.0,
               "rough": 0.95, "metal": 0.0, "wear": 0.25, "mottle": 0.5, "craze": 0.4},
     # Pond ice cut in winter: blue-white and glassy, milky where it froze fast, cracked through (bright lines).
-    "ice": {"kind": "coat", "color": (0.64, 0.76, 0.84), "under": (0.86, 0.92, 0.95), "rust": 0.0,
-            "rough": 0.08, "metal": 0.0, "wear": 0.8, "mottle": 0.5, "craze": 0.3},
+    # (#1474's first render: at 0.64-0.84 it drew sugar-white under a lamp; a deeper blue, bright only on its edges)
+    "ice": {"kind": "coat", "color": (0.36, 0.52, 0.64), "under": (0.80, 0.88, 0.93), "rust": 0.0,
+            "rough": 0.06, "metal": 0.0, "wear": 1.0, "mottle": 0.6, "craze": 0.45},
+    # The embalming table's tray: sheet zinc scrubbed pale and dull (the plain `zinc` mirrors the dark cellar and read black).
+    "zinc_scrubbed": {"kind": "plate", "color": (0.62, 0.64, 0.65), "under": (0.74, 0.75, 0.75), "rust": 0.0,
+                      "rough": 0.55, "metal": 0.3, "wear": 0.35, "mottle": 0.7},
     # Sawdust packing (pine and fir from the mill, gone red-brown wet with meltwater).
     "sawdust": {"kind": "coat", "color": (0.46, 0.24, 0.12), "under": (0.60, 0.40, 0.22), "rust": 0.0,
                 "rough": 0.97, "metal": 0.0, "wear": 0.6, "mottle": 0.8},

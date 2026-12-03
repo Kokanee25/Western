@@ -268,7 +268,7 @@ def lining(outline, h):
     """The open coffin's lining (#1474: round 2 read an empty trough): a tufted bed, the sides shirred (vertical
     pleats) from the bed to the rim and a pleated ruffle turned out over the rim; a pillow at the head."""
     bed = 0.16
-    y_bed = WALL + bed
+    y_bed = WALL + bed + 0.1  # drawn 10 cm over its member, so the lamp reaches it (#1474: a dark trough from the room)
     inner = grow(outline, -(WALL * 0.5 + 0.004))
     o = np.asarray(inner, float)
     c = o.mean(axis=0)
@@ -449,7 +449,7 @@ def embalming():
     drain = merged("Drain", [lathe("rose", [(0.0, fy(dx) - 0.004), (0.038, fy(dx) - 0.004), (0.04, fy(dx) + 0.002), (0.03, fy(dx) + 0.004),
                                             (0.012, fy(dx) - 0.006), (0.0, fy(dx) - 0.006)], 16, at=(dx, 0, 0)),
                              tube("pipe", [(dx, H - 0.01, 0.0), (dx, 0.62, 0.0), (dx + 0.03, 0.54, 0.0), (dx + 0.03, 0.47, 0.0)], [0.018] * 4, 10)])
-    metal.export_baked("embalming_table", [(tray, "zinc"), (drain, "cast_iron")], size=1024, recalc_normals=True)
+    metal.export_baked("embalming_table", [(tray, "zinc_scrubbed"), (drain, "cast_iron")], size=1024, recalc_normals=True)
 
 
 # === The ice bin =================================================================================================
