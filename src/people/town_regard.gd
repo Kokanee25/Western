@@ -167,6 +167,13 @@ func done_to(pid: StringName, kind: String) -> void:
 		_keep(pid, kind, true)
 
 
+## `pid` minded `kind` of Harlan's (TownManners, #1274: a chair sat in, mud tracked in, a stare): he keeps it
+## as seen, whatever his Senses say now (TownManners asked them).
+func minded(pid: StringName, kind: String) -> void:
+	if folk != null and people().has(pid):
+		_keep(pid, kind, false)
+
+
 func _keep(pid: StringName, kind: String, him: bool) -> void:
 	var mine: Dictionary = deeds.get(pid, {})
 	deeds[pid] = mine

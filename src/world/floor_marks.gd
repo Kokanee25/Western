@@ -209,6 +209,11 @@ func boots_of(n: Node) -> float:
 	return float(_walkers.get(n, {}).get("boots", 0.0))
 
 
+## How much of it is wet mud (0..1; TownManners' `tracked`, #1274: mud, not the street's dust).
+func mud_of(n: Node) -> float:
+	return float(_walkers.get(n, {}).get("mud", 0.0))
+
+
 # --- Liquid ------------------------------------------------------------------------------------
 
 func _on_spilled(at: Vector3, liquid: StringName, litres: float, _source: Node) -> void:

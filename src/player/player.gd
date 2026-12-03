@@ -460,6 +460,9 @@ func _physics_step(delta: float) -> void:
 		horizontal = horizontal.move_toward(target, tuning.air_accel * delta)
 	else:
 		horizontal = _momentum(horizontal, target, delta)
+	if push_v.length_squared() > 0.0001:
+		horizontal += Vector2(push_v.x, push_v.z)  # shoved (TownManners: out of a man's spot at the bar)
+		push_v = push_v.move_toward(Vector3.ZERO, tuning.push_settle * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
 	if on_floor:
@@ -482,6 +485,15 @@ func _physics_step(delta: float) -> void:
 	_update_head(delta, falling)
 	Sight.moved(self)  # where he is now, for the lines asked after him this tick
 	_footsteps()
+
+
+## Shoved by a man (#1274, MannersAct `crowd`: out of his spot at the bar): `v` (m/s) on your walk,
+## settling at `tuning.push_settle` m/s a second; a stagger of a step or two.
+var push_v := Vector3.ZERO
+
+
+func pushed(v: Vector3) -> void:
+	push_v = Vector3(v.x, 0.0, v.z)
 
 
 ## Crawling among light loose pieces (rubble no heavier than `tuning.wade_max_kg`: a broken chair's,

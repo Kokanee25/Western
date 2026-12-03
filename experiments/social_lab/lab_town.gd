@@ -93,6 +93,7 @@ func _init(s: int, parent: Node) -> void:
 	folk.barks = TownBarks.new(folk.data.get("barks", {}))
 	folk.law = TownLaw.new(folk, folk.data.get("law", {}))
 	folk.overheard = Overheard.new(folk, folk.data.get("overheard", {}))
+	folk.manners = TownManners.new(folk, JSON.parse_string(FileAccess.get_file_as_string(ValleyFolk.MANNERS)))  # (#1274)
 	harlan = Tokens.Harlan.make()
 	root.add_child(harlan)
 	for p: Dictionary in folk.data.people:
@@ -115,7 +116,7 @@ func close() -> void:
 			Events.near_miss, Events.exploded, Events.shouted, Events.person_arrested]:
 		for c: Dictionary in sig.get_connections():
 			var o: Object = (c.callable as Callable).get_object()
-			if o == folk.news or o == folk.regard or o == folk.drunk or o == folk.law:
+			if o == folk.news or o == folk.regard or o == folk.drunk or o == folk.law or o == folk.manners:
 				sig.disconnect(c.callable)
 	root.queue_free()
 	folk.free()
@@ -429,6 +430,12 @@ func step_at(d: int, h: float) -> void:
 	t1 = _prof("tell", t1)
 	_talk_to_you()
 	_drunk_step()
+	# What a man holds against someone near him, a later day (TownManners.look_later, #1274).
+	var heard_n: int = folk.heard.size()
+	folk.manners.look_later(harlan if not you.get("away", false) else null)
+	for i in range(heard_n, folk.heard.size()):
+		var e: Array = folk.heard[i]
+		said(StringName(String(e[0])), String(e[1]), String(e[2]), "manners", HARLAN)
 	t1 = _prof("talk", t1)
 	_exchanges()
 	t1 = _prof("exchanges", t1)

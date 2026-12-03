@@ -14,6 +14,11 @@ const HELP := {
 	"ans_murder": "ans_murder in|at|over MAX_S -> waits (at most MAX_S game s) till No Law's murder has Cody in the room (in), at Earl's chair (at: his turn to the kick, the kick, the draw) or Earl shot (over); answers its state",
 	"ans_face": "ans_face PERSON -> your view on PERSON's chest (the valley folk's act men too: cody, stranger); sat, as far as the chair turns",
 	"ans_watch": "ans_watch S -> S seconds watched: each man's first answer (said / reaction / look / flinch / mood) and when, the lines said",
+	"ans_spot": "ans_spot SPOT -> you stood at a valley spot (bar_north: the rancher's at the bar), facing as he would (#1274)",
+	"ans_knock_chair": "ans_knock_chair C [break] -> the card table's C chair (n e s w) kicked over by you (a damage deed and a blow); break: a leg broken first (#1274)",
+	"ans_stare": "ans_stare PERSON -> your view on PERSON's face, close enough to be a stare (PlayerDeeds, #1274)",
+	"ans_fact": "ans_fact KEY VALUE -> a story fact set (#1274: nolaw.earl undertaker for Earl's empty chair)",
+	"ans_manners": "ans_manners -> TownManners' report: who holds what against whom, its log, the acts going (#1274)",
 }
 
 
@@ -236,3 +241,69 @@ func _cmd_ans_face(a: Array) -> Dictionary:
 	await physics_frames(2)
 	return {"d": snappedf(player.global_position.distance_to(man.global_position), 0.01),
 			"off_deg": snappedf(rad_to_deg((-player.camera.global_basis.z).angle_to(to)), 0.1)}
+
+
+# --- The manners list (#1274) ---------------------------------------------------------------------------------
+
+func _cmd_ans_spot(a: Array) -> Dictionary:
+	var vf := _folk()
+	var sp := vf.roster.spot(String(a[0]) if a.size() > 0 else "bar_north") if vf else {}
+	if sp.is_empty():
+		return {"ok": false, "error": "ans_spot SPOT"}
+	var pt: Array = vf.roster.spot_point(sp)
+	player.global_position = pt[0]
+	player.velocity = Vector3.ZERO
+	var to: Vector3 = (pt[1] as Vector3) - (pt[0] as Vector3)
+	player.rotation.y = atan2(-to.x, -to.z)
+	await physics_frames(2)
+	return {"at": player.global_position}
+
+
+func _cmd_ans_knock_chair(a: Array) -> Dictionary:
+	var vf := _folk()
+	var chair := vf.props.get("chair_" + (String(a[0]) if a.size() > 0 else "n")) as KitProp if vf else null
+	if chair == null or chair.loose:
+		return {"ok": false, "error": "ans_knock_chair C [break]: no standing chair"}
+	await physics_frames(int(60 * 1.2))  # (its home noted on a look first)
+	player.global_position = chair.global_position + chair.global_basis.z.normalized() * 1.1
+	player.velocity = Vector3.ZERO
+	var to := chair.global_position - player.global_position
+	player.rotation.y = atan2(-to.x, -to.z)
+	await physics_frames(2)
+	if a.size() > 1 and String(a[1]) == "break":
+		for m: StructureMember in chair.get_members():
+			if String(m.member_id).contains("leg"):
+				chair.break_member(m)
+				break
+	Events.deed.emit(player, &"damage", null, chair.global_position)
+	chair.go_loose(Vector3.ZERO, -chair.global_basis.z * 25.0, chair.global_position + Vector3.UP * 0.6)
+	await physics_frames(2)
+	return {"loose": chair.loose}
+
+
+func _cmd_ans_stare(a: Array) -> Dictionary:
+	var man := _who(String(a[0])) if a.size() > 0 else null
+	if man == null:
+		return {"ok": false, "error": "ans_stare PERSON"}
+	var head := (man.parts[&"head"] as Node3D).global_position if man.parts.has(&"head") else man.global_position + Vector3.UP * 1.6
+	var to := head - player.camera.global_position
+	var yaw := rad_to_deg(angle_difference(player.rotation.y, atan2(-to.x, -to.z)))
+	var pitch := rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length()))
+	var was := player.input_enabled
+	player.input_enabled = true
+	player.add_look(Vector2(-yaw, pitch - player.get_pitch_degrees()), false)
+	player.input_enabled = was
+	await physics_frames(2)
+	return {"off_deg": snappedf(rad_to_deg((-player.camera.global_basis.z).angle_to(head - player.camera.global_position)), 0.1)}
+
+
+func _cmd_ans_fact(a: Array) -> Dictionary:
+	if a.size() < 2:
+		return {"ok": false, "error": "ans_fact KEY VALUE"}
+	StoryState.set_fact(String(a[0]), String(a[1]))
+	return {"fact": String(a[0]), "value": String(a[1])}
+
+
+func _cmd_ans_manners(_a: Array) -> Dictionary:
+	var vf := _folk()
+	return vf.manners.report() if vf and vf.manners else {}

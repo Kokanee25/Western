@@ -1,0 +1,243 @@
+{
+ "_doc": "The manners list (#1274, DESIGN §2 pillar 6 'Everything you do gets an answer', for small deeds; TownManners, src/people/town_manners.gd). The everyday rules of 1882 as data. Each row: `on` the condition (sit: someone in `chair`'s seat who isn't its `owner`; knocked: a chair of the room's knocked over; tracked: boots shedding dirt on the room's boards; spot: someone in `spot` when its `owner` comes to it; stare: Harlan staring a man in the face `stare_s`; wreck: the room's furniture broken; kind: a round stood, Earl carried to Doc's; won_pot: a pot taken off the table's men, CardGame), `if` the story's facts (as the folk's blocks'), `minds` who minds it (`owner`, `regular` the chair's man tonight, `table` the card table's men, a person's id; else nobody), `speak` how many of them say so. `answers`: the first that fits each minder (`who`: owner | other; `hot`: his temper at `hot_at` or more, or under; `band`: his regard for Harlan; `n`: the time this actor's done it to him, at least): `line` (said now, TownScript, docs/scripts/town.json scene `manners`), `act` (what his body does soon: stand_over, carry_back, wipe, crowd, guard, turn, look), `price` (cents on Harlan's next drinks till `price_drinks` are bought), `owed` (cents added to the next drink, once: paid, `paid` regard). Every answer leaves `regard` (TownRegard's deeds dial, Harlan only), a `rude` deed (Events.deed: Relations' pressure from it is capped at Relations.RUDE_CAP, below a warning), `news` (TownNews.bar, Harlan only), and the minder's memory of it (`held`, saved) for `remember_days`: a later day, within `later_m`, he says the row's `later` line once a day to whoever did it (Harlan or a townsman). `temper` per man (else his `nerve`). PROPOSED numbers and lines (#1150).",
+ "look_s": 0.5,
+ "hot_at": 0.6,
+ "again_s": 90.0,
+ "later_m": 6.0,
+ "remember_days": 3,
+ "say_s": 0.8,
+ "stare_s": 3.0,
+ "stare_turn_s": 3.0,
+ "tracked_g": 3.0,
+ "price_drinks": 2,
+ "temper": {
+  "earl": 0.75,
+  "rancher": 0.7,
+  "loudmouth": 0.8,
+  "miner": 0.45,
+  "drifter": 0.55,
+  "barkeep": 0.4
+ },
+ "rows": [
+  {
+   "id": "earls_chair",
+   "on": "sit",
+   "chair": "w",
+   "owner": "earl",
+   "if": {
+    "!nolaw.murder": ""
+   },
+   "minds": [
+    "owner",
+    "barkeep"
+   ],
+   "speak": 2,
+   "regard": "manners_chair",
+   "news": true,
+   "answers": [
+    {
+     "who": "owner",
+     "line": "manners.earls_chair.over",
+     "act": "stand_over"
+    },
+    {
+     "who": "other",
+     "line": "manners.earls_chair.warn",
+     "act": "look"
+    }
+   ],
+   "later": "manners.earls_chair.later"
+  },
+  {
+   "id": "empty_chair",
+   "on": "sit",
+   "chair": "w",
+   "if": {
+    "nolaw.earl": "undertaker"
+   },
+   "minds": [
+    "drifter"
+   ],
+   "speak": 1,
+   "regard": "manners_empty",
+   "news": true,
+   "answers": [
+    {
+     "line": "manners.empty_chair",
+     "act": "guard"
+    }
+   ],
+   "later": "manners.empty_chair.later"
+  },
+  {
+   "id": "chair_knocked",
+   "on": "knocked",
+   "chairs": [
+    "n",
+    "e",
+    "s",
+    "w"
+   ],
+   "minds": [
+    "regular",
+    "table",
+    "barkeep"
+   ],
+   "speak": 1,
+   "regard": "manners_knocked",
+   "answers": [
+    {
+     "n": 2,
+     "line": "manners.chair_knocked.again",
+     "act": "carry_back"
+    },
+    {
+     "hot": true,
+     "line": "manners.chair_knocked.hot",
+     "act": "carry_back"
+    },
+    {
+     "line": "manners.chair_knocked",
+     "act": "carry_back"
+    }
+   ],
+   "later": "manners.chair_knocked.later"
+  },
+  {
+   "id": "tracked",
+   "on": "tracked",
+   "minds": [
+    "barkeep"
+   ],
+   "speak": 1,
+   "regard": "manners_tracked",
+   "news": true,
+   "answers": [
+    {
+     "band": [
+      "warm"
+     ],
+     "line": "manners.tracked.warm",
+     "act": "wipe"
+    },
+    {
+     "line": "manners.tracked",
+     "act": "wipe",
+     "price": 5
+    }
+   ],
+   "later": "manners.tracked.later"
+  },
+  {
+   "id": "bar_spot",
+   "on": "spot",
+   "spots": {
+    "bar_north": "rancher",
+    "bar_south": "miner"
+   },
+   "minds": [
+    "owner"
+   ],
+   "speak": 1,
+   "regard": "manners_spot",
+   "answers": [
+    {
+     "hot": true,
+     "line": "manners.bar_spot",
+     "act": "crowd",
+     "shove": true
+    },
+    {
+     "line": "manners.bar_spot.mild",
+     "act": "crowd"
+    }
+   ],
+   "later": "manners.bar_spot.later"
+  },
+  {
+   "id": "stare",
+   "on": "stare",
+   "minds": [
+    "owner"
+   ],
+   "speak": 1,
+   "regard": "manners_stare",
+   "answers": [
+    {
+     "hot": true,
+     "line": "manners.stare.hot",
+     "act": "turn"
+    },
+    {
+     "band": [
+      "warm"
+     ],
+     "line": "manners.stare.warm",
+     "act": "look"
+    },
+    {
+     "line": "manners.stare",
+     "act": "turn"
+    }
+   ],
+   "later": "manners.stare.later"
+  },
+  {
+   "id": "wreck",
+   "on": "wreck",
+   "minds": [
+    "barkeep"
+   ],
+   "speak": 1,
+   "regard": "manners_wreck",
+   "paid": "manners_paid",
+   "news": true,
+   "answers": [
+    {
+     "line": "manners.wreck",
+     "act": "carry_out",
+     "owed": 100
+    }
+   ],
+   "later": "manners.wreck.later"
+  },
+  {
+   "id": "won_pot",
+   "on": "won_pot",
+   "minds": [
+    "table"
+   ],
+   "speak": 0,
+   "regard": "",
+   "answers": [
+    {
+     "hot": true,
+     "line": "",
+     "act": "look"
+    },
+    {
+     "line": ""
+    }
+   ],
+   "later": "manners.won_pot.later"
+  },
+  {
+   "id": "kindness",
+   "on": "kind",
+   "minds": [
+    "barkeep"
+   ],
+   "speak": 1,
+   "regard": "manners_kind",
+   "kind": true,
+   "answers": [
+    {
+     "line": "",
+     "act": "set_drink"
+    }
+   ],
+   "later": "manners.kindness"
+  }
+ ],
+ "tracked_mud": 0.5
+}

@@ -54,6 +54,8 @@ const MOVEMENT_GROUPS := ["Body", "Speed (m/s)", "Steps", "Head bob", "Lean (deg
 ## crawl into it. (#834: a chair's seat lying on a downed man shoved his capsule half a metre.)
 @export var wade_max_kg := 12.0
 @export var wade_push := 0.3
+## Shoved by a man (#1274, Player.pushed): how fast the shove's speed on your walk settles (m/s a second).
+@export var push_settle := 4.0
 ## Crouching and standing are a spring: how quick (Hz) and how much it overshoots (damping: 1 =
 ## not at all, lower sinks past and comes back).
 @export var crouch_hz := 2.0
