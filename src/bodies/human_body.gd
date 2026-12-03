@@ -3963,7 +3963,19 @@ func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bu
 			g.holes.append({"segment": seg, "at": o - center})
 			holed.append(g.id)
 	energy = maxf(energy, 0.0)
-	var tr := anatomy.trace(seg, o, d, energy, bullet_radius, _rng)
+	# His skin where the line goes in and comes out, unless that's inside another of his parts (his
+	# segments overlap at the joints: a ball from his belly into his chest crosses no skin). #1459.
+	var skin_in := 0.0
+	var skin_out := 0.0
+	var span := anatomy.skin_span(seg, o, d)
+	if span.x < INF and projectile == &"":  # (a ball: a blast's splinter or gravel keeps its own tuning)
+		var toll := Anatomy.skin_joules(bullet_radius)
+		skin_in = 0.0 if _in_other_part(seg, xf * (o + d * maxf(span.x, 0.0) - center)) else toll
+		skin_out = 0.0 if _in_other_part(seg, xf * (o + d * span.y - center)) else toll
+	var tr := anatomy.trace(seg, o, d, energy, bullet_radius, _rng, 0, [], skin_in, skin_out)
+	if tr.get("spent", false):
+		# Too slow to break his skin: it bruises him and drops (a ball spent in the man before him).
+		return {"segment": &"", "exit": null, "energy_out": 0.0, "spent": true}
 	var bleeds := physiology.apply_trace(tr)
 	var wound := {"segment": seg, "entry": tr.entry - center,
 			"exit": (tr.exit - center) if tr.exit != null else null, "lodged": tr.exit == null,
@@ -4053,6 +4065,21 @@ func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bu
 	# A ball that skipped off a bone or split leaves on its own line.
 	var dir_out: Variant = (xf.basis * (tr.out_dir as Vector3)).normalized() if tr.has("out_dir") else null
 	return {"segment": seg, "exit": exit_world, "energy_out": tr.energy_out, "hits": tr.hits, "wound": wound, "dir_out": dir_out}
+
+
+## Is a world point inside one of his parts other than `seg` (as he's posed now)?
+func _in_other_part(seg: StringName, p: Vector3) -> bool:
+	for sid: StringName in parts:
+		if sid == seg or not is_instance_valid(parts[sid]):
+			continue
+		var local := (parts[sid] as Node3D).global_transform.affine_inverse() * p + anatomy.segment_center(sid)
+		for c: Array in anatomy.segments[sid].capsules:
+			var a: Vector3 = c[0]
+			var ab: Vector3 = (c[1] as Vector3) - a
+			var t := clampf((local - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+			if local.distance_to(a + ab * t) < float(c[2]) - 0.002:
+				return true
+	return false
 
 
 ## Does the hit itself put him down? A heavy ball dumping its energy in the trunk often does.
