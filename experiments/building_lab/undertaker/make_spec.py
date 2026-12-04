@@ -359,8 +359,8 @@ U1 = [
     {"id": "rack", "kit": "coffin_rack", "at": [1.9, CY, RACK_Z], "facing": 0, "use": "a coffin rack along the cross wall"},
     {"id": "rack_low", "kit": "coffin_pine", "at": [1.9, r3(CY + 0.34), r3(RACK_Z - 0.35)], "facing": 0},
     {"id": "rack_low_back", "kit": "coffin_hex", "at": [1.9, r3(CY + 0.34), r3(RACK_Z + 0.35)], "facing": 0},
-    {"id": "rack_high", "kit": "coffin_pine", "at": [1.9, r3(CY + 1.04), r3(RACK_Z - 0.35)], "facing": 0, "use": "his stock: pine coffins made up, not yet stained (#1477: the target's pale coffins; the black casket read as a void)"},
-    {"id": "rack_high_back", "kit": "coffin_pine", "at": [1.9, r3(CY + 1.04), r3(RACK_Z + 0.35)], "facing": 0},
+    {"id": "rack_high", "kit": "coffin_pine", "at": [1.9, r3(CY + 0.94), r3(RACK_Z - 0.35)], "facing": 0, "use": "his stock: pine coffins made up, not yet stained (#1477: the target's pale coffins; the black casket read as a void)"},
+    {"id": "rack_high_back", "kit": "coffin_pine", "at": [1.9, r3(CY + 0.94), r3(RACK_Z + 0.35)], "facing": 0},
     {"id": "safety", "kit": "safety_coffin", "at": [8.85, CY, 8.7], "facing": 90, "use": "the safety coffin with its bell on a frame (a sample)"},
     {"id": "posing_stand", "kit": "posing_stand", "at": [7.75, CY, 10.7], "facing": 0, "use": "the photographer's posing stand by the stair"},
     {"id": "posing_chair", "kit": "posing_chair", "at": [8.35, CY, 10.7], "facing": 0},
@@ -373,7 +373,47 @@ U1 = [
     # CellarDig) before this line can come back: {"id": "hearse", "kit": "hearse", "at": [-9.4, YARD(-9.4, 15.85), 15.85], "facing": 270}
     {"id": "harness", "kit": "harness_rack", "at": [-5.9, r3(YARD(-5.9, 17.55) + 1.5), 17.58], "facing": 180, "use": "the stall's harness"},
 ]
-spec["dressing"] = {"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness.", "batches": {"U0": U0, "U1": U1}}
+# U6 (#1503, Sean 2026-12-03: "let's get this out of indie"; the blind placement critic: "rooms hold one or two hero props
+# and little else"): every room dressed dense with things that have a use. The kit's own first (the doctor's instrument
+# tray and bottles, the store's tin pail, chairs, a table, planks, pails, a carboy), then U6's (tools/props/undertaker.py).
+RACK_TOP = r3(CY + 1.54)   # the rack's third tier (#1503): its bearers' top
+PUMP_TOP = r3(CY + 0.65)   # the pump's table top (`on` reaches only its own batch: the pump is U1's)
+STACK_Y = 0.448            # a closed toe-pincher's lid top: the next one stands on it
+U6 = [
+    # The parlour: chairs for the mourners along its inner wall, facing the bier; a side table with a mourning card at the
+    # coffin's head; a stand of dried flowers by the window.
+    {"id": "chair_1", "kit": "chair", "at": [2.85, 0.0, 1.85], "facing": 270, "use": "a mourner's chair facing the bier"},
+    {"id": "chair_2", "kit": "chair", "at": [2.85, 0.0, 2.55], "facing": 270},
+    {"id": "side_table", "kit": "table", "fit": [0.55, 0.72, 0.42], "at": [1.6, 0.0, 1.15], "facing": 0, "use": "a side table at the coffin's head"},
+    {"id": "card", "kit": "mourning_card", "on": "side_table", "at": [1.6, 0.0, 1.17], "facing": 0, "use": "the dead's mourning card on its easel"},
+    {"id": "flowers", "kit": "flower_stand", "at": [2.8, 0.0, 0.45], "facing": 0, "use": "a stand of dried flowers by the window"},
+    # The embalming room: the instruments and more bottles on the pump's table, the linen shelf over the cooling board,
+    # pails, a third carboy by the ice room's door.
+    {"id": "instruments", "kit": "instrument_tray", "at": [8.85, PUMP_TOP, 11.85], "facing": 0, "use": "the instruments laid out on a cloth by the pump"},
+    {"id": "pump_jar", "kit": "drug_jar", "at": [8.85, PUMP_TOP, 12.13], "facing": 0},
+    {"id": "pump_bottle", "kit": "medicine_bottle_round", "at": [8.42, PUMP_TOP, 12.13], "facing": 20},
+    {"id": "linen", "kit": "linen_shelf", "at": [4.6, r3(CY + 1.75), 14.77], "facing": 180, "use": "folded linen on a shelf over the cooling board"},
+    {"id": "pail_2", "kit": "tin_pail", "at": [5.75, CY, 14.1], "facing": 0},
+    {"id": "pail_3", "kit": "zinc_pail", "at": [3.6, CY, 13.85], "facing": 40},
+    {"id": "carboy_3", "kit": "carboy", "at": [3.7, CY, 13.35], "facing": 0},
+    # The ice room: the ice-house's tools on the back wall, wet sawdust and meltwater round the bin and the cooler.
+    {"id": "ice_tools", "kit": "ice_tools", "at": [1.03, r3(CY + 1.55), 14.77], "facing": 180, "use": "tongs, an ice saw, a shovel and a pick on pegs"},
+    {"id": "melt_a", "kit": "melt_sawdust", "at": [1.95, CY, 13.6], "facing": 10, "use": "wet sawdust and meltwater by the ice bin"},
+    {"id": "melt_b", "kit": "melt_sawdust", "at": [2.8, CY, 13.65], "facing": 200},
+    {"id": "melt_c", "kit": "melt_sawdust", "at": [1.35, CY, 11.85], "facing": 80, "use": "melt run from the cooler's drain"},
+    # The coffin store: the rack's third tier (two children's coffins and a pine one), a stack on the floor, lids leant
+    # on the front wall, boards along the cross wall, shavings.
+    {"id": "rack_top_a", "kit": "coffin_child", "at": [r3(1.9 - 0.55), RACK_TOP, r3(RACK_Z - 0.35)], "facing": 0, "use": "children's coffins on the rack's top tier"},
+    {"id": "rack_top_b", "kit": "coffin_child", "at": [r3(1.9 + 0.55), RACK_TOP, r3(RACK_Z - 0.35)], "facing": 180},
+    {"id": "rack_top_back", "kit": "coffin_pine", "at": [1.9, RACK_TOP, r3(RACK_Z + 0.35)], "facing": 0},
+    {"id": "stack_low", "kit": "coffin_pine", "at": [7.75, CY, 9.375], "facing": 90, "use": "coffins stacked on the floor, made ahead (off the store's walk at z 8.4 and x 6.9: the building test's route)"},
+    {"id": "stack_high", "kit": "coffin_hex", "at": [7.75, r3(CY + STACK_Y), 9.375], "facing": 270},
+    {"id": "lids", "kit": "lids_leaning", "at": [7.82, CY, r3(7.845 + 0.255)], "facing": 0, "use": "coffin lids leant on the wall"},
+    {"id": "planks_2", "kit": "plank_stack", "at": [6.4, CY, 10.85], "facing": 0, "use": "coffin boards along the cross wall"},
+    {"id": "shavings_a", "kit": "shavings", "at": [3.4, CY, 8.5], "facing": 15, "use": "shavings swept up by the coffins"},
+    {"id": "shavings_b", "kit": "shavings", "at": [2.3, CY, 8.12], "facing": 180}  # (clear of the bulkhead's foot at x 1.2: the valley test's man steps down onto the flags there),
+]
+spec["dressing"] = {"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store.", "batches": {"U0": U0, "U1": U1, "U6": U6}}
 
 # --- the building's past (#1187, Sean 2026-11-23: "more blood stained and gross down in the basement") ---
 # Fourteen years of embalming laid as old blood through the game's own Blood (dried splats: decals) and

@@ -1,0 +1,53 @@
+{
+  "_doc": "Coffin lids leant against the wall (#1503): three toe-pincher lids made ahead, two in planed pine and one stained, stood on their feet on a floor batten, staggered, faces to the room. One body, their bounds. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "lids_leaning",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "lids",
+      "kind": "post",
+      "size": [
+        1.15,
+        1.98,
+        0.5
+      ],
+      "at": [
+        0.0,
+        0.99,
+        0.0
+      ],
+      "wood": "weathered_pine",
+      "solid": 0.12,
+      "look": "pbr:lids_leaning",
+      "draw": {
+        "shape": "mesh",
+        "model": "lids_leaning",
+        "part": "Lids"
+      },
+      "dress": [
+        {
+          "look": "pbr:lids_leaning",
+          "draw": {
+            "shape": "mesh",
+            "model": "lids_leaning",
+            "part": "LidStained"
+          }
+        },
+        {
+          "look": "pbr:lids_leaning",
+          "draw": {
+            "shape": "mesh",
+            "model": "lids_leaning",
+            "part": "Batten"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}
