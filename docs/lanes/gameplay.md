@@ -39,6 +39,35 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   beat. Open: mission lines untagged; recorded gestures wait on Sean (#1333); unjudged in the game's look.
 - **The real card game** (#1294, CardGame, PlayerCards; your cheat `TableCheat`, #1483): unjudged on a real screen;
   lines PROPOSED (#1150). Open: no tells read; nobody draws over a hand (no gun at the table).
+- **Townsfolk** (#850; `docs/briefs/townsfolk.md`; LAYOUT "src/people"): steps 2-10 done; Script OK waits on Sean
+  (#1150); step 11's gate (#1162) not passed blind. **The evening is in saloon B**
+  (#1230: `set.hall`, `_bind_hall_set`, ways `saloonb_*`). Facts still say "yard" (`nolaw.seen_from`,
+  `nolaw.earl_died`). Open: the room's sounds are synth stand-ins (#807); react.fight*, body_child, kett.meal
+  untriggered; nobody carries the body.
+- **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
+  exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
+  slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
+- **The law's verbs** (#1433, `docs/briefs/law-verbs.md`, done; `TownLaw`): arrest, jail, let go, drunk tank and look
+  away answered (lab 20 x 1000 and the bench); lines PROPOSED; unjudged on screen. No townsman starts a fight in the game
+  yet (the lab's incident and the bench's `ans_fight` do). Next: Sean's call.
+- **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): Earl's chair,
+  the empty chair, a chair knocked over, mud, a man's bar spot, a stare, a wreck, a won pot, a kindness; each sensed,
+  answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
+  (`test_manners_valley`); the stare only in the saloon's room. Bench "Step 6"; 82 lines PROPOSED (#1150). Open: no wet
+  street or mop in saloon B (mud dormant); row 10 not built.
+- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
+  x 1000 days); `--proposed` (#1434) adds the people with a card and no body.
+- **The town's cards** (#1434): docs/story/people.json has 60 people, each with `ties` (true both ways; the board's
+  `--check` holds it); the 31 new wait on Sean's Person OK (#1438). The writing step (#1423 step 2) opens after it.
+- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
+  `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
+  chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
+  untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
+- **The real card game** (#1294; LAYOUT CardGame "The real game", "Your cheat", PlayerCards): unjudged on a real screen.
+  From No Law's next night the miner and loudmouth sit with the drifter (#1427). **Your cheat** (#1483, `TableCheat`):
+  R held through your deal (off the bottom) or your draw (a palm); seen only by eyes on your hands in the light;
+  answered look..gun by temper, stakes, regard; refused a seat `refuse_days`. Lines PROPOSED (#1150). Open: no tells read;
+  nobody draws over a hand (no townsman carries a gun at the table).
 
 - **The drink** (#1292, PlayerDrink): unjudged on screen; only the valley's bar has a BarService.
 - **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.

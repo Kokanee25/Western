@@ -122,7 +122,17 @@
         "shape": "mesh",
         "model": "ice_bin",
         "part": "Sawdust"
-      }
+      },
+      "dress": [
+        {
+          "look": "pbr:ice_bin",
+          "draw": {
+            "shape": "mesh",
+            "model": "ice_bin",
+            "part": "Frost"
+          }
+        }
+      ]
     },
     {
       "id": "block0",
