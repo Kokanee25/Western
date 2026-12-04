@@ -1,0 +1,52 @@
+{
+  "_doc": "Shavings in a drift (#1540): pine plane shavings swept or kicked into a heap 8 cm high against a wall or the legs of the work, 0.84 by 0.52 m, banked to its back; curls of every size piled loose, the long springs a jack plane takes off over its crest, strays round it on the boards. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "shavings_drift",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "hay",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "heap",
+      "kind": "post",
+      "size": [
+        0.504,
+        0.06,
+        0.234
+      ],
+      "at": [
+        0.0,
+        0.03,
+        -0.078
+      ],
+      "wood": "hay",
+      "look": "pbr:shavings_drift",
+      "draw": {
+        "shape": "mesh",
+        "model": "shavings_drift",
+        "part": "Curls"
+      },
+      "dress": [
+        {
+          "look": "pbr:shavings_drift",
+          "draw": {
+            "shape": "mesh",
+            "model": "shavings_drift",
+            "part": "Core"
+          }
+        },
+        {
+          "look": "pbr:shavings_drift",
+          "draw": {
+            "shape": "mesh",
+            "model": "shavings_drift",
+            "part": "Strays"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

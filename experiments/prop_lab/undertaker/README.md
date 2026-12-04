@@ -260,6 +260,51 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   the workroom ~40% (U9 35%, "spread thin, walls bare"); shavings DIFFERENT ("confetti", not drifts heaped under the work), the
   trestles and clamp jaws DIFFERENT ("near-white, grainless"), the melt DIFFERENT ("a stain"): to Sean, #1539. Next: #1540.
 
+## U11, the workroom crowded (#1540)
+
+- **Shavings in drifts:** `shavings_drift` (new, 1 body; `DRIFT` 0.84 by 0.52 m, 8.5 cm): ~230 curls of every size heaped over
+  a core (`shaving_deep`) banked to its back (-z), seven jack-plane springs (`_long_curl`, `_ribbon(drift=)`: 20-40 cm) over its
+  crest and down its front, 45 strays. Placed under the bench's front, between both pairs of trestles, against the alley wall
+  at the bench's end (U7's `shavings_f` gone) and in the back corner. The carpet's sizes varied, eight springs in it. Trap: a
+  skin's thickness stands ABOVE a grid whose normal points down: its skirt must sit ~1.4 cm under the boards (the drift's core
+  and the sawdust drew a pale flat sheet at -0.4 cm).
+- **The trestles:** baked 178/147/103 in `pine_raw` (pale) and the grain only ever ran along the part's X, so across the legs
+  and beam. `pine_worn` (their own: handled, dirty, linear 0.15/0.092/0.05, bakes 93/73/54) and a finish's `grain_axis` (x, y,
+  z; `pine_worn_y`, `_z`, `pine_raw_y`, `maple_y` ...). `maple` darker (linear 0.36/0.21/0.09): the handscrews, mallet and
+  plane; coffin_half, clamp_rack, bench_tools, tool_rack, coffin_carcass rebaked.
+- **The walls:** `saw_horse` (new, 2 bodies: a board ripped on a joiner's horse, the saw in its kerf, sawdust, a strip on
+  the floor) in the open floor by the alley wall (7.5, 8.55); a second `boards_leaning` on the alley wall (9.41, 9.8); `broom`
+  (new, 1 body) in the corner by the parlour's door (0.45, 5.75). Bodies +8 (batch `U11` in make_spec.py).
+- A `workroom_west` view in `render_valley.gd` (its camera at the carcass's side: the carcass fills its foreground; move it).
+- **Critic** (`results/2026-12-04_undertaker_u11/critic.md`, one round; GPU one run, ~$0.04): **shavings CLOSE** (U10
+  DIFFERENT), **trestles and clamps CLOSE** (U10 DIFFERENT), the saw horse CLOSE; the room ~40% ("spread thin"). New: the pine
+  boards and coffin shells read "straw" and "burlap" (`pine_fresh`/`pine_raw`'s streaky grain at room distance), the bench top
+  "bare, smooth, painted"; the broom barely reads.
+
+## U12, the pine reads as boards, the bench worked on (#1547)
+
+- **The grain along each board:** a finish's grain ran along the part's x (U11's `grain_axis` only for a whole part): a
+  part now carries its own wood coordinates (`common.grained(part, along)`, baked from a `gco` mesh attribute; `moved` and
+  `merged` carry it). The leant boards and lid templates grained along their length; each coffin wall (`_walls`) along its
+  own edge (the head, foot and slanted shoulders took it across: "burlap"). Every baker's other parts unchanged.
+- **Planed pine, not straw:** `pine_fresh`'s ~6 mm streaks hashed at room distance: coarser (`grain_fine` 11), fewer octaves
+  (`grain_detail`), a broader, softer figure (`grain_wide_across`); `pine_heart`, `pine_sap`, `pine_rough` its stock board to
+  board. `boards_leaning`: each board its own stock, lean and twist, overlapping (leant on the one behind, pushed clear of
+  its face: never through it) or a gap apart; parts Boards, Rough, Heart, Sap.
+- **The bench:** its top and shelf baked into `bench_tools` (`Top`: three oak planks, `bench_oak`: worked dark, glue
+  `stains`, `dents`, the front edge rubbed; `Shelf`: `pine_worn`); on the top a fore, smoothing and rabbet plane, four
+  chisels, a marking gauge, a pencil, a tin of nails (some spilt), 30 more curls heaped on the board and along the back
+  rail; on the shelf a tool tote with handles in it, a jointer, five offcuts, an oil can, curls. Dress only: no new bodies.
+- **The floor between:** `floor_litter` (new, 1 body: the board): a 2.2 m trail of shavings thinning to strays, the
+  wedge offcuts a toe-pincher's shoulders leave, short ends, nails, a coffin board dropped across it; placed bench to
+  carcass (6.3, 7.1) and carcass to the half-made coffin (3.3, 7.05), batch `U12`. Bodies +2.
+- The broom by the bench's west end on the front partition (5.72, 5.75); `workroom_west`'s camera at (3.6, 2.75, 6.2).
+
+- **Critic** (`results/2026-12-04_undertaker_u12/critic.md`, one round; GPU one run): **the leant boards SAME/CLOSE and the
+  coffin shells planed pine** (U11 "thatch", "burlap"); the bench's tools and shelf CLOSE (U11 bare); the room ~50% (U11 40%).
+  Still: the bench top "flat, unworn" at room light, the floor between stations bare, the litter "a straight strip", the
+  shavings "pasta" (one size), the carcass's open head reads "a crate", the saws flat cut-outs. Next: #1552.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
