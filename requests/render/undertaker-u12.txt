@@ -1,0 +1,2 @@
+# #1547 U12: the undertaker's workroom: the leant boards, lid templates and coffin shells baked with their grain along each board (planed pine, each board its own stock), the bench's top worked and stained, more tools on it and on its shelf, shavings and offcuts trailed on the floor between the works, the broom by the bench; workroom_west's camera moved.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=workroom,workroom_east,workroom_west,bench,bench_close,lid
