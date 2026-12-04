@@ -1,8 +1,8 @@
 pod: 0s packages
-pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+pod: 14s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA RTX A5000, 595.112.07, 24564 MiB
+NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
 ## driver libraries
 libEGL_nvidia.so.0
 libGLESv1_CM_nvidia.so.1
@@ -41,23 +41,23 @@ libvdpau_nvidia.so.1
 libvulkan.so.1
 ## vulkaninfo
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX A5000
+	deviceName         = NVIDIA RTX 2000 Ada Generation
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX A5000
+	deviceName         = NVIDIA RTX 2000 Ada Generation
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 ## cpu
-96
-model name	: Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
-pod: 11s presenting to a virtual screen (vkcube under xvfb)
+128
+model name	: AMD EPYC 7702 64-Core Processor
+pod: 15s presenting to a virtual screen (vkcube under xvfb)
 present: xvfb ok
-pod: 14s screen :42 up
-pod: 14s unpacking the game
+pod: 18s screen :42 up
+pod: 18s unpacking the game
 ## godot
 4.7.2.stable.official.ed1daf0bf
 ls: cannot access '.godot': No such file or directory
 ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
-pod: 26s the request
-pod: 26s done (0)
+pod: 32s the request
+pod: 32s done (0)
