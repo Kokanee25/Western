@@ -1,15 +1,15 @@
 {
   "_doc": "The people of Salt Creek (#1309, Sean 2026-11-27): one sheet a person, keyed by the roster's id (config/valley_folk.json's `id`: the game, the missions and the tests use those ids, so a name is a field here, never a new id). `aliases`: roster ids that are the same man as another entry. Each sheet: `kind` (townsfolk: this file's proposal, Sean's to OK on the People board; cast: a mission's character, only what the bible fixes, not renamed; sean: written by Sean, his facts fixed), `role`, `name` (null: roles only, C14 c), `called` (what the town calls him), `who` (one line), `age`, `born`, `from`, `came` (why he came), `work`, `place` (his place in town), `wants`, `secret` (one fear or secret), `likes` / `dislikes` ([{id, why}], ids of this file), `habit` (something the player can see), `talks` (how he talks: plain notes), `voice` (the casting brief), `body` and `clothes` (#1207: a shared body type, clothes by trade), `lines` (samples in his own voice: `id`, `place` (a tag of `places`, the same tag #1293's overheard talk and the game use), `to` (an id, or absent: anyone in earshot), `when` (only if it needs something to have happened), `words`, `src` (cast only: built / script / bible)), `seen` (cast with no day: where the story puts him), `day_proposed` (in words, only for a man not in valley_folk.json yet), `fixed` ({field: where it's fixed}: the bible's or Sean's; every other filled field is PROPOSED by #1309; a null field is open), `notes` (for the next writer). No line says Harlan's name (#1207), but the built ones. The board (docs/story/board/build_people.py, people_board.html) is built from this file and config/valley_folk.json; `python3 docs/story/board/build_people.py --check` checks ids, places and line ids. MORE (Sean, 2026-11-27, #1309's later comments), each its own folded section on the board: `in_town` (how long, how he came, what he's seen change, what he did before), `circle` ({friends, family}), `home` ({what, state: built | to be built (against config/valley.json), where}), `if_dies` ({grief, lines: [{id, by (a person's id), words}], bearers, after}), `knows` ([{what, from (when he has it), tells (whom), takes (trust, money or a threat)}]: nobody gives away one of VOICES.md's secrets before its beat), `trouble` (his nerve, nosy and duty dials in words), `harlan` ({starts, warms, cools, greets: {warm, wary, cold, afraid}}: TownRegard's four bands), `jobs` (small happenings he could bring the deputy), `looks` ({body, hair, beard, clothes, wear}), `casting` ({voice, accent, pace, say_name}), `owns` ({money, home, pockets, owes}), `week` ({sunday, payday, vices}), `loyalty` ({side, why}: where he stands with the Baron). A sheet without them is not written yet (`more_done` lists who has them). Top level `nobody_knew`: the shared card of funeral lines for a stranger, a gang's rider and a known outlaw. TIES (#1434, Sean on #1431): `ties` [{id, kind, as, why}] on every sheet: what stands between two people as a fact both would own to, kept true both ways (each tie has its other half on the other sheet). `kind`: family (with `as`: what the other is to him: wife, son, cousin), friend (`as` sweetheart where it is so), enemy, owes / owed (money or a debt of another kind; the `why` says what), works_for / employs. One tie a pair, the strongest (family, then work, then debt). `likes` / `dislikes` are KEPT beside them and are a different thing: what one person feels about another, one-sided, with his reason; a tie's `why` is taken from them where the two agree. The social lab reads `ties` first and a like or dislike only where there is no tie. Sheets added by #1434 (the rest of the town, to 60) also have `sex`, `dials` (nerve, nosy, duty), `home_in` and `day_blocks` (his `day_proposed` as blocks in config/valley_folk.json's own format, for the lab's --proposed run and the people factory, #1415; places that aren't lots yet are in the top-level `proposed_places`); of the further sections they have `circle`, `home`, `if_dies` and `loyalty` only. A cast sheet's `if_dies` names the shared card that serves (`card`: stranger, rider, outlaw) or says it is the story's.",
-  "status": "PROPOSED: every townsperson's name and sheet waits on Sean's Person OK on the People board (none given yet, 2026-12-01). 60 people: the 29 of #1309/#1311 (cast, townsfolk, Sean's Claude Bérubé) and 31 added by #1434 (the depot, the section house, the Silver Spike, the mine's boss and night man, the bank, the hotel's girl and cook, the wagon shop, the barber, the baker's and the butcher's households, hardware, the joiner, the assayer, the land agent, the undertaker's man, the two other women upstairs, the midwife, Gallegos's younger son, the Baron's housekeeper). #1434 also gave every sheet `ties` and made nine townsfolk's `wants` something to act on. The 31 were read blind once (DIALOGUE.md section 4) on 2026-12-01 and 78 lines re-worded: the grave lines had fallen into three patterns ('I never told him', the kindness nobody knew of, the preacher ending on himself), and the Dane and the Swabian, the Swede and the cook, were two voices between four. Not read a second time. The cast's sheets hold only what the bible fixes.",
+  "status": "PROPOSED: every townsperson's name and sheet waits on Sean's Person OK on the People board (none given yet, 2026-12-01). 60 people: the 29 of #1309/#1311 (cast, townsfolk, Sean's Claude Bérubé) and 31 added by #1434 (the depot, the section house, the Silver Spike, the mine's boss and night man, the bank, the hotel's girl and cook, the wagon shop, the barber, the baker's and the butcher's households, hardware, the joiner, the assayer, the land agent, the undertaker's man, the two other women upstairs, the midwife, Gallegos's younger son, the Baron's housekeeper). #1434 also gave every sheet `ties` and made nine townsfolk's `wants` something to act on. The 31 were read blind once (DIALOGUE.md section 4) on 2026-12-01 and 78 lines re-worded: the grave lines had fallen into three patterns ('I never told him', the kindness nobody knew of, the preacher ending on himself), and the Dane and the Swabian, the Swede and the cook, were two voices between four. Not read a second time. The cast's sheets hold only what the bible fixes. #1508 (2026-12-04): every sheet was checked against docs/story/CANON.md; Hester Rudd and the hotel's people were rewritten for the Baron's takeover of the hotel (Sean, 2026-12-03), and the other sheets changed only where a canon line contradicted them (the list is in #1508's PR and on #1438).",
   "assumed": [
     "The railroad reached Salt Creek in 1881: Claude Bérubé hauled his press in by freight wagon in 1880 (Sean, #1207), and the trains run in the missions. The teamster's and the livery man's sheets lean on it.",
     "The general store holds the valley's mail (most stores of the time did): the storekeeper's wife's sheet leans on it.",
     "The roster's miner is written so he could be Buried Alive's miner (VOICES.md: no name, C14 c, 'maybe Cornish'), but that is not decided; if he is, his name here is a proposal for that man too.",
     "The loudmouth could be 'the loudest man at the rope' (VOICES.md, Smaller voices); not decided, and nothing here depends on it.",
-    "The bank on Main Street (Whitlow's) holds the dance hall's note, the store building's, the livery's and Peck's lots; the hotel's is at a Denver bank. The older cards say 'the bank', 'the county bank' and 'the Denver bank' without saying which is which.",
-    "The hotel: config/buildings/hotel.json gives it a clerk, a cook, two chambermaids, a waitress and a boy, built in 1881; the cards have Cornelius Rudd build it in 'seventy-seven and Mrs. Rudd run it with Caleb. Here she has one cook (Lee Wing), one girl (Addie Pratt) and Mrs. Pugh for the wash, and the cards' date stands.",
+    "The bank on Main Street (Whitlow's) holds the dance hall's note, the store building's, the livery's and Peck's lots. The hotel has no note now: the Baron bought Cornelius Rudd's and called it in (Sean, 2026-12-03; CANON H2). The older cards say 'the bank', 'the county bank' and 'the Denver bank' without saying which is which (CANON U15).",
+    "The hotel (settled by Sean, 2026-12-03; CANON section 6): Cornelius Rudd built a plain mine hotel in 'seventy-seven and died in 'seventy-nine owing on it; the Baron bought the note, called it in, rebuilt the house as his showpiece (1881 on its front) and kept Mrs. Rudd on as landlady. Still assumed: config/buildings/hotel.json gives it a clerk, a cook, two chambermaids, a waitress and a boy; the cards have one cook (Lee Wing), one girl (Addie Pratt), Mrs. Pugh for the wash, and the Baron's own man at the desk, who has no card (CANON U4, U6). The mine's men still board in the back rooms (U7).",
     "No school: config/buildings/church.json has a schoolmarm leading the hymns and a school on weekdays, but Mrs. Hollis's card wants a school the town hasn't got, and three of the new cards lean on that. No schoolteacher is carded.",
-    "Payday Night's floor: Sean moved it to the Silver Spike (#1097); the older cards still put the dance hall in the saloon on Main Street. Lusk the joiner's secret (a floor built light) is written of the saloon's dance hall and would move with it."
+    "Payday Night's floor falls in the Silver Spike (Sean, #1097; CANON S4), and the cards now say so. The saloon on Main Street keeps its own dance hall and stage (CANON S2, S5)."
   ],
   "places": {
     "saloon.bar": "The saloon: at the bar",
@@ -2576,15 +2576,15 @@
       "role": "Hotel's landlady",
       "name": "Hester Rudd",
       "called": "Mrs. Rudd (Mrs. Cornelius Rudd, on paper)",
-      "who": "A widow who runs the hotel, feeds the mine's men, and knows who is behind with his board.",
+      "who": "A widow who keeps the Baron's hotel, which was her husband's: she runs it to the hour, feeds the mine's men at the back table, and says nothing of what the house is used for.",
       "age": 46,
       "born": 1836,
       "from": "Lockport, New York, where her mother kept boarders on the canal",
-      "came": "Her husband Cornelius built the hotel in 'seventy-seven to board the mine's men, and died of lung fever in its second winter. She kept it open the day of the burying.",
-      "work": "The hotel: the rug over the porch rail at six, three meals, the beds; an hour on the porch at dusk.",
+      "came": "Her husband Cornelius built a plain hotel in 'seventy-seven to board the mine's men, and died of lung fever in its second winter, owing on it. The Baron bought the note, called it in and took the house. He kept her on to run it, and she opened the dining room the day of the burying.",
+      "work": "The Baron's hotel, as its landlady on wages: the rug over the porch rail at six, three meals, the rooms, the keys he leaves her; an hour on the porch at dusk.",
       "place": "The hotel.",
-      "wants": "The note on the hotel paid, and her boy Caleb in a trade that isn't the mine.",
-      "secret": "Cornelius's boots still stand by the kitchen door, blacked, so a caller thinks there is a man in the house.",
+      "wants": "Caleb out of Salt Creek before the Baron finds a use for him: a student's place at a telegraph key, anywhere down the line.",
+      "secret": "She knows what the house is for. The week the Baron's carpenters left she found the passage behind the linen press on the upper floor, and the holes in it, one to a front room. She knows there is a girl behind the locked door at the end of the upper hall, and that a tray goes up twice a day. She has told nobody, because the Baron has her roof and has his eye on her boy.",
       "likes": [
         {
           "id": "miner",
@@ -2607,6 +2607,14 @@
         {
           "id": "store_wife",
           "why": "Has an opinion of the hotel's sheets."
+        },
+        {
+          "id": "baron",
+          "why": "Took Cornelius's house on a paper, and is civil to her in it."
+        },
+        {
+          "id": "stranger",
+          "why": "Asks after Caleb by name."
         }
       ],
       "ties": [
@@ -2660,6 +2668,11 @@
           "id": "townsman",
           "kind": "owed",
           "why": "Three weeks behind and a clean collar on."
+        },
+        {
+          "id": "baron",
+          "kind": "works_for",
+          "why": "He took the house for Cornelius's note and kept her to run it: forty dollars a month and her two rooms."
         }
       ],
       "habit": "Shakes the rug as if it owed her money. Counts heads at table before she sits.",
@@ -2686,7 +2699,7 @@
         {
           "id": "landlady.beds",
           "place": "hotel",
-          "words": "Twenty-six beds, and the mine sends me men who never slept in one."
+          "words": "Carpet in the front rooms now, and the mine's men in the back same as ever. I guess I know which pays on Saturday."
         },
         {
           "id": "landlady.organ",
@@ -2699,22 +2712,44 @@
           "place": "hotel",
           "to": "runner",
           "words": "Caleb. The doctor's wood box first. Then the slops."
+        },
+        {
+          "id": "landlady.house",
+          "place": "hotel",
+          "words": "My husband built the back of it. The front is another man's notion."
+        },
+        {
+          "id": "landlady.endroom",
+          "place": "hotel",
+          "when": "asked about the locked room upstairs",
+          "words": "That room's let. It's let by the month, and it is no business of mine. Nor yours, I guess."
+        },
+        {
+          "id": "landlady.tuttle",
+          "place": "hotel",
+          "to": "depot_agent",
+          "words": "Mr. Tuttle. Has the Company answered about the boy? Then write again. I'll pay the stamp."
         }
       ],
       "fixed": {
         "role": "townsfolk brief §2, roster 8",
-        "talks": "town.json's cast: 'a widow who runs the hotel; brisk, plain, has fed worse men than these. Never raises her voice'"
+        "talks": "town.json's cast: 'a widow who runs the hotel; brisk, plain, has fed worse men than these. Never raises her voice'",
+        "who": "CANON H1, H4 (Sean, 2026-11-23, #1146; 2026-12-03, #1508)",
+        "came": "CANON H2 (Sean, 2026-12-03, #1508)",
+        "work": "CANON H4: the landlady is the Baron's employee (Sean, #1146)",
+        "wants": "CANON H5 (Sean, 2026-12-03, #1508)",
+        "secret": "CANON H5 (Sean, 2026-12-03: the peepholes at least; the girl and the rifles 'maybe': how much she knows is U3, proposed here)"
       },
-      "notes": "Her town-script lines stand ('Your room's paid to Friday. After that, we'll see.' is to Mr. Peck's kind).",
-      "in_town": "Five years. She came out from Lockport with Cornelius and Caleb in 'seventy-seven when Cornelius took the hotel's contract, and buried him in its second winter, of lung fever, in 1879. She has seen the mine's men fill her beds twice over, the cars bring drummers who want sheets changed, and Mr. Peck. Before: her mother's boarding house on the canal at Lockport, from a girl.",
+      "notes": "Rewritten for #1508 (Sean, 2026-12-03): the Baron owns the hotel by a hostile takeover and keeps her on. Her town-script lines stand ('Your room's paid to Friday. After that, we'll see.' is to Mr. Peck's kind). Proposed here and not Sean's: the dates of the takeover (the note called in 1879, the house rebuilt by 1881, the year on its front), her wages, the linen press, that the Baron's own man keeps the desk, the upstairs key and the ledger (CANON U4), and how much she knows of the girl and the cellar (U3).",
+      "in_town": "Five years. She came out from Lockport with Cornelius and Caleb in 'seventy-seven, when he put up a plain two-storey house to board the mine's men, and buried him in its second winter, of lung fever, in 1879. The note he left came due that year in another man's hand: the Baron had bought it, and he called it. She has seen the house she scrubbed pulled about by St. Louis carpenters, a front put on it with 1881 over the door, carpet laid where the miners' boots went, and Army officers at Cornelius's table. Before: her mother's boarding house on the canal at Lockport, from a girl.",
       "circle": {
-        "friends": "Trembath on the porch of an evening, neither saying much. Vogel over her parlor organ, Sundays. The doctor, who pays Caleb and teaches him to wash. She leaves a plate on the back step for Sarge at half past six and has never mentioned it to a soul. She doesn't go to the Hollises' and they don't come to her.",
+        "friends": "Trembath on the porch of an evening, neither saying much. Vogel over her parlor organ, Sundays. The doctor, who pays Caleb and teaches him to wash. She leaves a plate on the back step for Sarge at half past six and has never mentioned it to a soul. She doesn't go to the Hollises' and they don't come to her. She is civil to the Baron and to his foreman, and tells neither of them anything they didn't ask.",
         "family": "Caleb, sixteen. Cornelius on the hill under an iron cross Stroud didn't make (it was before him). A married sister in Rochester."
       },
       "home": {
-        "what": "Her room off the hotel's kitchen, with Cornelius's boots by the door.",
+        "what": "Two rooms at the back of the hotel's upper floor, by the Baron's leave: Cornelius's photograph, the sewing machine, the account books she brings up at night. His boots still stand by the kitchen door, blacked, so a caller thinks there is a man in the house.",
         "state": "to be built",
-        "where": "the hotel's lot (not built yet)"
+        "where": "the hotel"
       },
       "if_dies": {
         "grief": "Caleb sits in the kitchen and won't eat. The mine's men find there's no breakfast and go to the saloon for it. The plate isn't on the back step at half past six.",
@@ -2741,7 +2776,7 @@
           }
         ],
         "bearers": "Trembath, Yount, Stroud (to the gate), Peck, Vogel, the doctor. Caleb walks behind and won't be given a corner.",
-        "after": "The hotel's note is called. Caleb goes to his aunt in Rochester or the doctor keeps him: the town takes sides on which. The mine's men are in the saloon's back room at night, and there are more fights."
+        "after": "The Baron has a new landlady up from Denver inside the month, and the town stops taking its Sunday dinner there. Caleb goes to his aunt in Rochester or the doctor keeps him: the town takes sides on which. The mine's men are put out of the back rooms and sleep over the Silver Spike, and there are more fights."
       },
       "knows": [
         {
@@ -2767,12 +2802,36 @@
           "from": "",
           "tells": "",
           "takes": ""
+        },
+        {
+          "what": "The passage behind the linen press on the upper floor, and its holes into the front rooms. She looked through one, once.",
+          "from": "always",
+          "tells": "nobody; the deputy, once Caleb is out of the Baron's reach",
+          "takes": "Trust, and Caleb safe down the line. A threat gets 'We're full.'"
+        },
+        {
+          "what": "The locked room at the end of the upper hall: a girl who came on the cars to be a maid, and a debt on the desk's book that grows by her board. Mrs. Rudd tells herself it is a debt like her own. PROPOSED how much she knows (CANON U3).",
+          "from": "always",
+          "tells": "nobody. She sends Addie up with the tray and doesn't ask what Addie hears.",
+          "takes": "Being asked by someone who means to get the girl out, and not to talk about it."
+        },
+        {
+          "what": "The cellar: long crates came down the bulkhead in the spring that weren't beer, and the wine room's key was taken off her ring the same week. She hasn't lifted a lid. PROPOSED (CANON U3).",
+          "from": "always",
+          "tells": "nobody",
+          "takes": "The same."
+        },
+        {
+          "what": "The way under the lane from the beer cellar: Cornelius dug it in 'seventy-eight to roll kegs across, she had it bricked up when he died, and the Baron's builders opened it. PROPOSED (CANON U1, U2).",
+          "from": "always",
+          "tells": "the deputy, if he asks why the cellar lamp leans",
+          "takes": "Asking her plainly."
         }
       ],
       "trouble": "Nerve 0.7, nosy 0.6, duty 0.7. At a shot she locks the front door, sends the guests into the kitchen, and tells Caleb to stay where he is, which he never does. She puts water on to boil before anyone asks for it. A brawl in her dining room, she takes the coffee pot to it. She doesn't run and she doesn't watch.",
       "harlan": {
-        "starts": "Wary: Caleb talks about him too much.",
-        "warms": "Sending Caleb home instead of along; paying for a meal; keeping the shooting off her porch.",
+        "starts": "Wary: Caleb talks about him too much, and a deputy in the house is a thing the Baron hears of by supper.",
+        "warms": "Sending Caleb home instead of along; paying for a meal; keeping the shooting off her porch; a word to Mr. Tuttle about the boy's place.",
         "cools": "Caleb taken into danger; a fight brought into the hotel; Peck put out on the street.",
         "greets": {
           "warm": "Deputy. There's a plate kept back. Kitchen.",
@@ -2800,19 +2859,19 @@
         "say_name": "HES-ter RUDD; 'Mrs. Rudd'"
       },
       "owns": {
-        "money": "The board money in a cash box in her room, sixty-odd dollars a week in and most of it out again.",
-        "home": "The hotel, on a note to the Denver bank; twenty-six beds; the parlor organ; Cornelius's boots.",
+        "money": "Her wages, forty dollars a month, and sixty-one dollars in a tea tin toward Caleb's fare and his first month down the line. The board money is the house's now, and goes to the desk.",
+        "home": "Nothing with a deed to it. Two rooms at the Baron's pleasure; the parlor organ, which was hers before the note; Cornelius's boots.",
         "pockets": "The keys, a pencil, a list.",
-        "owes": "The bank, the hotel's note, due each quarter. Hollis, for flour, paid every Saturday."
+        "owes": "The Baron, as he reckons it: the note ran past what the house fetched, and the balance stands in his book against her for as long as she suits. Hollis, for flour, paid every Saturday out of the house's money."
       },
       "week": {
         "sunday": "Breakfast at seven, dinner at one, no supper but cold. Vogel at the organ in the afternoon. Church once a month, when she can leave the kitchen.",
-        "payday": "Board collected from the mine's men at the door before they reach the saloon.",
+        "payday": "Board collected from the mine's men at the back door before they reach the saloon, and carried to the desk.",
         "vices": "None. A sherry at Christmas."
       },
       "loyalty": {
-        "side": "nobody's",
-        "why": "She takes any man's board who pays. The Baron's riders drink on her gallery and she charges them for the chairs. Against him, if she were shown why; she would want to be shown."
+        "side": "on his wages, and against him with her mouth shut",
+        "why": "He holds her roof and what is left of Cornelius's note, and he has asked twice what the boy means to do with himself. So she keeps his house and his counsel. Show her Caleb safe down the line and she would hand the deputy her keys."
       }
     },
     "churchman": {
@@ -3917,7 +3976,7 @@
       "age": 16,
       "born": 1866,
       "from": "Lockport, New York; in Salt Creek since he was eleven",
-      "came": "With his mother and father when the hotel was built.",
+      "came": "With his mother and father in 'seventy-seven, when his father built the hotel.",
       "work": "Errands, wood and water for the doctor at fifty cents a week; the hotel's slops.",
       "place": "The hotel; the doctor's back door; the depot when he can get away.",
       "wants": "To be a telegraph operator. Mr. Tuttle lets him hold the key, and has twice asked the Company to take him as a student at fifteen dollars a month.",
@@ -4033,18 +4092,18 @@
         "role": "valley_folk.json: the young man the doctor sends on day 2 (SheriffDies)"
       },
       "notes": "He has no day in valley_folk.json (an act man); the brief's runner (whoever fetches the doctor) is any townsman with duty.",
-      "in_town": "Five years: he came at eleven with his mother and father in 'seventy-seven, and helped carry his father up the hill at twelve. He's seen everything the town has, at a run: the cars come in, the depot and its key, the doctor's front room. Before: Lockport, where he remembers the canal and nothing else.",
+      "in_town": "Five years: he came at eleven with his mother and father in 'seventy-seven, and helped carry his father up the hill at twelve. He's seen everything the town has, at a run: the cars come in, the depot and its key, the doctor's front room, and his father's house given a new front for another man. Before: Lockport, where he remembers the canal and nothing else.",
       "circle": {
         "friends": "The doctor. Stroud, on the bellows. The depot agent, who lets him hold the key. The section gang's boys, at the water tower. Mapes calls him sonny and he'd like to fight him.",
         "family": "His mother. His father on the hill. An aunt in Rochester he's to be sent to if he doesn't find a trade."
       },
       "home": {
-        "what": "A cot in the room off the hotel's kitchen, next to his mother's.",
+        "what": "A cot in the boot room off the hotel's back hall; his mother's rooms are upstairs.",
         "state": "to be built",
         "where": "the hotel's lot (not built yet)"
       },
       "if_dies": {
-        "grief": "Mrs. Rudd closes the hotel for the first time. The doctor does his own errands and is late for them. The depot agent sends a message down the line that nobody asked him to send.",
+        "grief": "Mrs. Rudd shuts the dining room for a day, the first time, and nobody at the desk says a word about it. The doctor does his own errands and is late for them. The depot agent sends a message down the line that nobody asked him to send.",
         "lines": [
           {
             "id": "runner.grave.1",
@@ -4068,7 +4127,7 @@
           }
         ],
         "bearers": "Stroud, who comes through the gate for him, the doctor, Trembath, Yount, Colby, and the depot agent.",
-        "after": "The doctor has nobody to send. Mrs. Rudd sells the hotel by spring. Cornelius's boots go up the hill with her, or stay by the kitchen door for the next owner to find."
+        "after": "The doctor has nobody to send. Mrs. Rudd hands the Baron her keys by spring and goes to her sister in Rochester. Cornelius's boots go with her, or stay by the kitchen door for the next landlady to find."
       },
       "knows": [
         {
@@ -4094,6 +4153,12 @@
           "from": "",
           "tells": "",
           "takes": ""
+        },
+        {
+          "what": "PROPOSED: on the hotel's upper floor there is a door he was told is a linen press, and he has never once seen linen come out of it. He means to open it.",
+          "from": "always",
+          "tells": "the deputy, if the deputy has ever told him something first",
+          "takes": "Being asked like a man."
         }
       ],
       "trouble": "Nerve 0.5, nosy 0.9, duty 0.7. He runs for the doctor before anyone says so, and then runs back to see, and gets too close. At a fire he's on the bucket line, then up a ladder he shouldn't be on. He's never held a gun and would like to.",
@@ -4139,7 +4204,7 @@
       },
       "loyalty": {
         "side": "nobody's",
-        "why": "The Baron's riders give him a dime to hold a horse and he thinks their horses are the finest in the valley. He'd go over to anyone who gave him a gun."
+        "why": "The Baron's riders give him a dime to hold a horse and he thinks their horses are the finest in the valley. The foreman has told him there is a place at the ranch for a boy who can sit one, and he hasn't told his mother. He'd go over to anyone who gave him a gun."
       }
     },
     "cody": {
@@ -4523,8 +4588,8 @@
       "born": null,
       "from": "Eastern or British money; his accent is Sean's call",
       "came": null,
-      "work": "Cattle, and other men's water.",
-      "place": "A masonry town house on the rise west of town; a ranch to the south-east.",
+      "work": "Cattle, other men's water, and the hotel on Main Street.",
+      "place": "A masonry town house on the rise west of town; a ranch to the south-east; his own suite at the hotel he took.",
       "wants": "Every drop of water in the valley.",
       "secret": "The plan: make the town look in revolt, so the Army comes.",
       "likes": [],
@@ -4574,6 +4639,11 @@
           "id": "churchman",
           "kind": "owed",
           "why": "A roof, for which he is thanked by name on Sundays (proposed)."
+        },
+        {
+          "id": "landlady",
+          "kind": "employs",
+          "why": "He took the hotel for her husband's note and keeps her on as its landlady, because the town trusts her (Sean, 2026-12-03)."
         }
       ],
       "habit": "Remembers names. Offers to buy before he takes.",
@@ -4589,6 +4659,10 @@
         {
           "place": "graveyard",
           "when": "the funeral: his offer to the widow"
+        },
+        {
+          "place": "hotel",
+          "when": "his suppers: Rourke and the surgeon on Payday Night, the captain the next day"
         }
       ],
       "lines": [
@@ -4612,9 +4686,11 @@
         "who": "DESIGN.md; VOICES.md",
         "secret": "K10",
         "talks": "VOICES.md; WORDS.md",
-        "voice": "the scripts' cast"
+        "voice": "the scripts' cast",
+        "work": "CANON B9, H1: he owns the hotel (Sean, 2026-11-23, #1146; the takeover, 2026-12-03, #1508)",
+        "place": "config/valley.json (the town house, the ranch); CANON H6 (his suite at the hotel)"
       },
-      "notes": "A mission's character: nothing added. The townsfolk's sheets touch him only where the bible already has him: he buys, he hires, he subscribes.",
+      "notes": "A mission's character: nothing added but what Sean has settled (#1508: the hotel is his, CANON section 6). The townsfolk's sheets touch him only where the bible already has him: he buys, he hires, he subscribes.",
       "if_dies": {
         "grief": "Open: whether and when is the bible's. Nothing is written here.",
         "lines": [],
@@ -7717,7 +7793,7 @@
       "born": 1863,
       "from": "Boonville, Missouri; in Salt Creek since she was fifteen",
       "came": "With her father in 'seventy-eight, after her mother died. Mr. Hollis is her father's cousin and wrote that there was work for a wheelwright.",
-      "work": "The hotel: three meals carried, the beds made, slops; three dollars a week and her dinner. Her father's house before and after.",
+      "work": "The hotel: three meals carried, the beds made, slops; a tray twice a day to the locked door at the end of the upper hall, set down and knocked for. Three dollars a week and her dinner. Her father's house before and after.",
       "place": "The hotel's dining room and its back steps; her father's rooms behind the wagon shop.",
       "wants": "To be asked. And when she is, a house that doesn't smell of either boiled beef or hub grease.",
       "secret": "Doing Mr. Peck's room she read the letter from his wife at Norwich, which has lain unanswered since the spring. She has begun an answer to it herself, twice, and burned both.",
@@ -7801,13 +7877,19 @@
           "id": "hotel_girl.3",
           "place": "hotel",
           "words": "Beef. It was beef yesterday too, I'll not tell you different."
+        },
+        {
+          "id": "hotel_girl.4",
+          "place": "hotel",
+          "when": "asked about the locked room upstairs",
+          "words": "That's the end room. I set the tray down and I knock, I don't go in. You'd want to ask Mis' Rudd."
         }
       ],
       "fixed": {
         "called": "docs/scripts/town.json, chat.woman: 'The Pratt girl's walking out with the bank clerk'",
         "role": "config/buildings/hotel.json: the hotel has a waitress and chambermaids"
       },
-      "notes": "All proposed (#1434). The further sections (what they know, Harlan, jobs, looks, owns, week) are not written yet.",
+      "notes": "All proposed (#1434). The further sections (what they know, Harlan, jobs, looks, owns, week) are not written yet. #1508: she is not the young woman held upstairs (that woman came on the cars to the hotel's advertisement and is locked in; Addie is a local girl who goes home to her father at night). She is 'the maid who won't meet his eye' of Sean's note (CANON H9, U5).",
       "circle": {
         "friends": "Edwin Lathrop, on the back steps. Mrs. Rudd, who is training her to keep a house and says so. Mrs. Hollis, her cousin by marriage, who lends her patterns and advice in equal lengths.",
         "family": "Her father Jonas, the wagonwright. Her mother Sarah is buried at Boonville. Mr. Hollis is her father's first cousin."
@@ -7828,7 +7910,7 @@
           {
             "id": "hotel_girl.grave.2",
             "by": "landlady",
-            "words": "I'd have left her the hotel. I'd not told her so. She'd have been past bearing, and then where was I."
+            "words": "I'd have left her my keys. I'd not told her so. She'd have been past bearing, and then where was I."
           },
           {
             "id": "hotel_girl.grave.3",
@@ -7841,7 +7923,7 @@
       },
       "loyalty": {
         "side": "nobody's",
-        "why": "She knows what's in the boarders' rooms, the Baron's guests' included, and has never been asked."
+        "why": "She knows what's in the boarders' rooms, the Baron's guests' included, and has never been asked. She has heard a girl cough behind the end room's door. Ask her about that door and she looks at the floor."
       },
       "dials": {
         "nerve": 0.5,
@@ -8330,12 +8412,12 @@
       "role": "The hotel's cook",
       "name": "Lee Wing",
       "called": "'Charlie' by the boarders, which he doesn't answer to; 'Mr. Lee' by Mrs. Rudd",
-      "who": "The hotel's cook: a Cantonese railroad man who feeds twenty-six boarders three times a day from one range, and has spoken perhaps forty words to any of them.",
+      "who": "The hotel's cook: a Cantonese railroad man who feeds the Baron's dining room and the mine's men's back table three times a day from one range, and has spoken perhaps forty words to any of them.",
       "sex": "m",
       "age": 38,
       "born": 1844,
       "from": "Toishan, Kwangtung; came through San Francisco at seventeen",
-      "came": "Graded the Central Pacific over the Sierra, cooked for a survey crew on the narrow gauge, and was left behind at Salt Creek with a fever in 'seventy-nine. Cornelius Rudd took him on, and Mrs. Rudd kept him.",
+      "came": "Graded the Central Pacific over the Sierra, cooked for a survey crew on the narrow gauge, and was left behind at Salt Creek with a fever in 'seventy-nine. Cornelius Rudd took him on that winter, Mrs. Rudd kept him, and the Baron's man found no fault with the table.",
       "work": "The hotel's kitchen from four in the morning: bread, beef, pies, the boarders' dinner pails; thirty dollars a month and his room.",
       "place": "The hotel's kitchen; a lean-to off it with a door of its own.",
       "wants": "Eight hundred dollars, to go home a man of means and build his mother a house with a tile roof. He has five hundred and ninety, and counts it on Sundays.",
@@ -8343,7 +8425,7 @@
       "likes": [
         {
           "id": "landlady",
-          "why": "Pays on the first, in gold, and has never once come into the kitchen to tell him how."
+          "why": "Sees him paid on the first, in gold, and has never once come into the kitchen to tell him how."
         },
         {
           "id": "runner",
@@ -8372,7 +8454,7 @@
         {
           "id": "landlady",
           "kind": "works_for",
-          "why": "Pays on the first, in gold, and has never once come into the kitchen to tell him how."
+          "why": "Sees him paid on the first, in gold, and has never once come into the kitchen to tell him how."
         },
         {
           "id": "butcher",
@@ -8427,7 +8509,7 @@
         "where": "the hotel"
       },
       "if_dies": {
-        "grief": "There is no breakfast, and twenty-six men learn at one time what he was. Mrs. Rudd finds the false bottom in the flour bin, counts it, and writes to San Francisco.",
+        "grief": "There is no breakfast, and the dining room and the back table learn at one time what he was. Mrs. Rudd finds the false bottom in the flour bin, counts it, and writes to San Francisco.",
         "lines": [
           {
             "id": "hotel_cook.grave.1",
@@ -8450,7 +8532,7 @@
       },
       "loyalty": {
         "side": "nobody's",
-        "why": "He keeps out of every white man's quarrel. If a crowd comes for the survey crew's camp, he is the one man in town it could also come for."
+        "why": "He keeps out of every white man's quarrel. He is in the kitchen at four, by the back hall and the cellar stair, and has seen long crates carried down it that weren't for his pantry; nobody has asked him. If a crowd comes for the survey crew's camp, he is the one man in town it could also come for."
       },
       "dials": {
         "nerve": 0.6,
