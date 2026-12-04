@@ -219,7 +219,7 @@
    "id": "rubble_whitewash", "code": "PL2", "family": "plaster", "class": "plaster", "panel_class": "common", "approved": [], "inside": true,
    "name": "Bare rubble whitewashed: the jail's cell wing, the undertaker's cellar (#857 pick 1a; the scanned wall under the coat, #928)",
    "shader": "rubble_stone", "_doc": "The scanned rubble's stones and joints under the same whitewash as PL1 (its colours): the coat pooled in the joints, thin on the stones' high spots, the relief softened (wash_normal).",
-   "wash_normal": 0.85
+   "wash_normal": 0.6, "wash_hex_bias": 0.7, "wash_hex_blend": 0.22
   },
   {
    "id": "hewn_pine_log", "code": "R3", "family": "wood", "class": "rough", "approved": [],
