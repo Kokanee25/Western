@@ -121,10 +121,6 @@ var _bisect_from := 0  # --bisect-from=N: start the bisect at step N (a cut-off 
 ## 11.8, no upscaler 10.5, MSAA 4x 10.4, TAA 3.1): its crawl was the "burlap". Lab only; the game's
 ## own setting is Sean's call.
 var _aa_taa := false
-## --alone: only the panel being shot is drawn, not its neighbours (#1522: with a neighbour beside it
-## PL1's flakes came out in stair-stepped blocks on the GPU, the same blocks in every such run, and
-## clean in every run of one panel).
-var _alone := false
 const REVIEW_SHOTS := [["noon", "near"], ["golden", "far"]]
 const REVIEW_FINE := [["saloon", "near"], ["noon", "rail"]]
 
@@ -150,8 +146,6 @@ func _run() -> void:
 			_review = true
 		elif arg == "--aa=taa":
 			_aa_taa = true
-		elif arg == "--alone":
-			_alone = true
 		elif arg.begins_with("--bisect-only="):
 			_bisect_only = Array(arg.substr(14).split(","))
 		elif arg.begins_with("--bisect-from="):
@@ -665,7 +659,7 @@ func _panels(street: Node3D, viewport: SubViewport, clock, settings, families: S
 			var px: float = b[2]
 			# Only this panel and its neighbours drawn (a long row is many boards).
 			for o in built:
-				(o[1] as Node3D).visible = o[1] == p or (not _alone and absf(float(o[2]) - px) < PANEL_STEP * 1.5)
+				(o[1] as Node3D).visible = absf(float(o[2]) - px) < PANEL_STEP * 1.5 or o[1] == p
 			var name: String = spec["name"]
 			var pdir := "%s/%s" % [dir, name]
 			DirAccess.make_dir_recursive_absolute(pdir)

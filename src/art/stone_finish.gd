@@ -41,9 +41,6 @@ static func material(outside: Dictionary, age: float, inside_age := 0.6) -> Shad
 			_apply(m, MaterialLibrary.resolved(e))
 	m.set_shader_parameter(&"age", age)
 	m.set_shader_parameter(&"inside_age", inside_age)
-	for a in OS.get_cmdline_user_args():  # DIAG #1522, removed after the run
-		if a.begins_with("--stone-diag="):
-			m.set_shader_parameter(&"stone_diag", int(a.substr(13)))
 	var jl: Array = outside.get("joint_level", [0.22, 0.38])
 	m.set_shader_parameter(&"joint_level", Vector2(float(jl[0]), float(jl[1])))
 	var q: Array = outside.get("quoin", [0.45, 0.3, 0.3])
