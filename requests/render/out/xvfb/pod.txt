@@ -1,6 +1,6 @@
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
+NVIDIA RTX A5000, 595.112.07, 24564 MiB
 ## driver libraries
 libEGL_nvidia.so.0
 libGLESv1_CM_nvidia.so.1
@@ -39,16 +39,16 @@ libvdpau_nvidia.so.1
 libvulkan.so.1
 ## vulkaninfo
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX 2000 Ada Generation
+	deviceName         = NVIDIA RTX A5000
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX 2000 Ada Generation
+	deviceName         = NVIDIA RTX A5000
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 ## cpu
-64
-model name	: AMD EPYC 7502 32-Core Processor
+96
+model name	: Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
 present: xvfb ok
 4.7.2.stable.official.ed1daf0bf
 ls: cannot access '.godot': No such file or directory
