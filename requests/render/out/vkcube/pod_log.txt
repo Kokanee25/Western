@@ -1,5 +1,5 @@
 pod: 0s packages
-pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+pod: 26s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
 NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
@@ -49,17 +49,17 @@ libvulkan.so.1
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 ## cpu
-64
-model name	: AMD EPYC 7502 32-Core Processor
-pod: 12s presenting to a virtual screen (vkcube under xvfb)
+48
+model name	: AMD EPYC 7443 24-Core Processor
+pod: 27s presenting to a virtual screen (vkcube under xvfb)
 present: xvfb ok
-pod: 14s screen :42 up
-pod: 14s unpacking the game
+pod: 29s screen :42 up
+pod: 29s unpacking the game
 ## godot
 4.7.2.stable.official.ed1daf0bf
 ls: cannot access '.godot': No such file or directory
 ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
-pod: 22s the request
+pod: 37s the request
 > Selected GPU 0: NVIDIA RTX 2000 Ada Generation, type: 2  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-pod: 23s done (0)
+pod: 37s done (0)

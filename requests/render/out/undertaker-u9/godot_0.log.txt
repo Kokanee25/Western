@@ -7,12 +7,12 @@ Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 2000 Ada Genera
 lamps in the building: 9
 variant: {  }
 saved /job/out/undertaker/workroom.png (1226 draws)
-saved /job/out/undertaker/bench.png (10281 draws)
-saved /job/out/undertaker/ice.png (910 draws)
-saved /job/out/undertaker/lid.png (1146 draws)
-saved /job/out/undertaker/ice_bin.png (812 draws)
-saved /job/out/undertaker/workroom_east.png (1277 draws)
-saved /job/out/undertaker/bench_close.png (1826 draws)
+saved /job/out/undertaker/bench.png (10105 draws)
+saved /job/out/undertaker/ice.png (915 draws)
+saved /job/out/undertaker/lid.png (944 draws)
+saved /job/out/undertaker/ice_bin.png (814 draws)
+saved /job/out/undertaker/workroom_east.png (1225 draws)
+saved /job/out/undertaker/bench_close.png (1731 draws)
 WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
 Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
      at: setup2 (main/main.cpp:3581)
