@@ -54,3 +54,16 @@ dirt cut, the bone button darkened.
 Wrong: dark slits where the hand meets the cuff; a pale strip down the backstrap's edge; the hammer's
 checkering reads as a cross-hatched patch. Left alone: the gun's shape and parts, the palms by day, the
 sleeve's colour, the gun in the stage's first-person day view.
+
+## The motion (#1566, 2026-12-04): the hand-off, the gun up to the gate, eject up and load down, the cock
+
+Two blind rounds on the films' contact sheets (`colt_motion_before.mp4`, `colt_motion_after.mp4`; lavapipe,
+the stage, MetaHuman hands) against the review's reference notes and Sean's viewing notes.
+Round 1: the gun too small and far while loading, the turn to the gate a one-beat pop, no muzzle down to
+load. Fixed after it: the pose nearer (0.30 m), a slower turn both ways (`TURN_RATE`), eject +10 / load -14.
+Round 2 (top three): (1) the return still reads as a cut at the sheet's 4-frame steps (a full-rate look
+shows the right hand seated with the gun still rolled, then the left opening, then the turn back);
+(2) the right hand rises off the view's top right to push the rod (the rod's head is high with the muzzle
+up) and parks lower and further right than 15 cm; (3) seating, the back of the right hand covers the
+cylinder. Also: the left hand reads as a fist under the grip (Sean's kept hold, #1466), the cock's 3.5
+degree dip is barely visible from the hip, no nod seen at that sampling.

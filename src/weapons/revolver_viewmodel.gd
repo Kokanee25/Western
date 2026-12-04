@@ -17,7 +17,7 @@ enum Pose { HIP, AIM, LOADING }
 ## nods up to eject and down to load on top). Aimed is `_aim_pose()`.
 const POSES := {
 	Pose.HIP: [Vector3(0.12, -0.12, -0.38), Vector3(3.0, 3.0, -8.0)],
-	Pose.LOADING: [Vector3(-0.01, -0.06, -0.36), Vector3(48.0, -26.0, 40.0)],
+	Pose.LOADING: [Vector3(0.0, -0.07, -0.3), Vector3(48.0, -26.0, 40.0)],
 }
 ## How far ahead of the eye the rear sight sits, aimed (metres).
 const AIM_RELIEF := 0.55
@@ -115,10 +115,12 @@ const HANDOFF_OVERLAP := 0.08
 ## Shut, the gun stays turned to the gate till the right hand's on the grip and the left has opened
 ## and started away (Sean's viewing notes, #1566): it rolls back below this share of the hand-off.
 const RETURN_AT := 0.25
+## How fast the gun turns to the gate and back (the pose's approach, a second).
+const TURN_RATE := 5.0
 ## The gun's attitude while the rod works and while rounds go in (#1566, Sean's spec: the muzzle up to
 ## eject, down to load), in degrees of pitch on top of the loading pose ([eject, load]), and the
 ## blend's time between them (s). Hold keys colt.load_tip, colt.tip_time.
-const LOAD_TIP := Vector2(14.0, -8.0)
+const LOAD_TIP := Vector2(10.0, -14.0)
 const TIP_TIME := 0.18
 ## Each rod push and each round seated nods the gun, muzzle down (degrees at its peak: [rod, round]),
 ## on the hands' give. Hold key colt.load_nod.
@@ -234,6 +236,7 @@ var _holster_rot := HOLSTER_ROT
 ## The reload's attitude and the cock's wrist (#1566): the tip (degrees of pitch) and its target, the
 ## cock's [dip, roll] (degrees) on its spring, and their dials.
 var _tip := 0.0
+var _turning_back := 0.0
 var _cock_tilt := Vector2.ZERO
 var _cock_tilt_v := Vector2.ZERO
 var _cock_tilt_dial := COCK_TILT
@@ -721,8 +724,12 @@ func _animate(delta: float) -> void:
 	# Shut, it stays turned to the gate till the hands have changed over (RETURN_AT).
 	var pose := Pose.LOADING if state.gate_open or _load_k > RETURN_AT else (Pose.AIM if aiming else Pose.HIP)
 	# Handing the gun over (either way) it travels with the hands, not ahead of them.
-	var k := 1.0 - exp(-delta * (6.0 if (_load_k > 0.0 and _load_k < 1.0) or (state.gate_open and _load_k < 1.0) else 12.0))
+	# Turning to the gate and back (#1566) takes about half a second, not a beat (the blind critic).
+	var k := 1.0 - exp(-delta * (TURN_RATE if pose == Pose.LOADING or _load_k > 0.0 or _turning_back > 0.0 else 12.0))
+	_turning_back = maxf(_turning_back - delta, 0.0)
 	if pose != _last_pose:
+		if _last_pose == Pose.LOADING:
+			_turning_back = 0.4
 		if _last_pose >= 0:
 			# Capped (#1566): turning the gun up to the gate is a big change, and a push in proportion
 			# threw it past the pose in a frame.
