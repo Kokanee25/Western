@@ -33,12 +33,6 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   wait on Sean's OK. Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
 - **The law's verbs** (#1433, `TownLaw`, done): lines PROPOSED; unjudged on screen; no townsman starts a fight in the
   game yet. Next: Sean's call.
-- **The social lab** (#1423; `experiments/social_lab/`): the town's minds on tokens; `run.py`, `--proposed` (#1434).
-  docs/story/people.json: 60 people with `ties`; the 31 new wait on Sean's Person OK (#1438), then #1423 step 2.
-- **Lines with the face and body** (#1316; LineGesture, `config/delivery.json`): a tag a line, face and gesture on the
-  beat. Open: mission lines untagged; recorded gestures wait on Sean (#1333); unjudged in the game's look.
-- **The real card game** (#1294, CardGame, PlayerCards; your cheat `TableCheat`, #1483): unjudged on a real screen;
-  lines PROPOSED (#1150). Open: no tells read; nobody draws over a hand (no gun at the table).
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): Earl's chair,
   the empty chair, a chair knocked over, mud, a man's bar spot, a stare, a wreck, a won pot, a kindness; each sensed,
   answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
@@ -67,15 +61,12 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-5c done): `PeopleGrid`, `PartsSync` (a BODY_PARTS
-  cast calls `along` first), `PeopleTick._sight`, rest (`can_rest`: what moves a body must `wake()` it), the look flat,
-  the rig native (`RigCore`, one call a tick after everyone's; the flat GDScript without the plugin) and the 17 bones
-  (RigCore at his queue, from his parts' places). Bench: `--frame-parts`, `--phys-probe`, `--parts-ab`, `--sight-ab`,
-  `--dead=N --rest-ab`, `--flat-ab`, `--threads-ab`, `--rig-ab`, `--bones-ab` (+56: `--ab-blocks=16`). **Traps:**
-  GDScript doesn't scale on the pool (#1493); Rust maths of a few µs a man doesn't either (the hand-off costs more);
-  what's left of people_skeleton is the engine's (set_bone_pose and a global transform: ~0.5 µs a bone, either side of the
-  plugin) and gdext's `try_from_instance_id` (hold handles). Next: the prepare phase's physiology and pose maths. The
-  workspace drifts ~1.4×.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-5d done): `PeopleGrid`, `PartsSync`, `PeopleTick._sight`,
+  rest (`can_rest`: what moves a body must `wake()` it), the look flat, the rig and 17 bones native (`RigCore`; flat
+  GDScript without the plugin), a library man's joints by `_pose_writes_lib`. Bench `--*-ab` switches (+56:
+  `--ab-blocks=16`). **Traps:** GDScript doesn't scale on the pool; nor does Rust maths of a few µs a man; the engine's
+  sets (~0.5 µs each) are the floor from either side; physiology is 0.07 ms (5d's breakdown in the brief). Next: step 6
+  (art's). The workspace drifts ~1.4×.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`.
@@ -107,7 +98,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   a kit chair's pieces keep exceptions to freed bodies. `--only=a,b,c` takes a list; `-- --no-buildings`.
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
   (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
-- **Pages** (#1458): over 900 MB fails `tools/pages_size.py` (LAYOUT "CI"); next cut: superseded men in `assets/people`.
+- **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py` (LAYOUT "CI"); ~870 after #1519; next cut: superseded men (s1 beside s2).
 
 ## Traps
 - A collapse that changes with test order follows the physics state: run it after churns

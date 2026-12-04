@@ -146,6 +146,21 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    1.48 → 0.89, **night +56** 2.48 → 1.73 (the workspace ran ~1.3× slower than 5b's day). The people and frame
    columns are within the noise. **The player:** nothing (the same bones within 1e-4). **Next:** the prepare
    phase's physiology and pose maths; people_skeleton's floor is the engine's bone sets.
+   **5d (#1515, 2026-12-04): the prepare measured; the library men's writes flat.** Measured part by part
+   first (Prof laps, day +25, one thread, ms a frame here): **people_body 2.65** = the pose's writes 1.64
+   (the joints' loop 1.01, of which the engine's quaternion sets 0.40; the rig 0.28, reach 0.22),
+   `_track_carry` 0.30, the stand/walk checks 0.25, `PartsSync` 0.18, signs 0.10, the rest under 0.05 each;
+   **the prepare 1.11** = the pose's maths 1.01 (the library clip's `now` 0.36: choosing 0.07, sampling
+   0.12, arm swing 0.11; the joints' loop 0.43), favouring 0.02, **physiology 0.07** (nothing to move). The
+   men by day are on their library clips: about 13 a frame write ~200 joints. **Kept:** `_pose_writes_lib`
+   (`HumanBody.flat_pose`), a man wholly on his clip has his joints set without asking each what can't
+   apply (the clips' and wound's lists, a slerp at full weight). `--pose-ab` people_body: **day +25** 2.27 →
+   2.02, **night +25** 3.04 → 3.05 (the bar room's men sit on played clips: not this path), **day +56**
+   3.88 → 3.33, **night +56** 5.01 → 4.56 (16 blocks). **Tried and dropped:** the maths' joints the same
+   way (−0.02, noise) and the clip sampled straight into his frame (no gain; on the pool worse). **Not
+   native:** the sets are the floor from Rust too (5c), and the rest is a few µs a man spread over the
+   pose's dictionaries (its offsets, flinches, wounds, tracks): porting them is a rewrite of the pose, not
+   one call. **The player:** nothing (the same sets within 1e-5). **Next:** step 6 (art's).
 6. **Props that wait** (art's and the prop lab's files: their session; Sonnet): 929 kit and glass props run a
    tick each to find nothing to do; each waits for its event (a blast near, a member under it broken, fire, a
    hand) instead. A cloth on a rail sleeps (`ClothProp._carry_pins` moves its pins every tick even when the rail

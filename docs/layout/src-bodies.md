@@ -131,6 +131,9 @@ in `go_limp`), and his bones follow on his physics tick from those transforms; `
 only while he's limp (the ragdoll moves in the step). A Studio man's finger bones hang from the
 hand's bone in the skeleton (their pose and rest on their parent: read a bone's skin matrix as
 `get_bone_global_pose` × `get_bone_global_rest`⁻¹) and are set only when the finger bends.
+A man wholly on his library clip (no mocap, played clip, hit or wound's hold; most standing and
+walking men by day) has his joints set by `_pose_writes_lib` (step 5d, `HumanBody.flat_pose`); everyone
+else by `_pose_writes_joints`, the general loop. The same sets (test_people_tick); `perf_bench --pose-ab`.
 
 **Clips of motion** (`src/bodies/motion_clip.gd`, `MotionClip`; `assets/animations/<name>.json`,
 its README): each segment's turn a sample (quaternions), the root's travel and the hips' height in
