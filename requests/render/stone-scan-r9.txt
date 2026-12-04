@@ -1,0 +1,5 @@
+# #1522 judge round (r9): the inside coats' lattice and noise hashed by integers (bit-exact on any GPU: the sine hash gave one lattice point two values across a triangle edge, so the seams and blocks came and went with the build). PL1 and PL2 every age in one run (the setting that failed r4-r8); the jail's and undertaker's views.
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/mlab --panels=plaster --review
+@godot --path . --headless -s res://tools/shots_to_jpg.gd -- --dir=$OUT
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/jail/render_valley.gd -- --out=$OUT/jail --views=front,corner,office,corridor,cell
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=ice,ice_bin,embalming_shelves,rack

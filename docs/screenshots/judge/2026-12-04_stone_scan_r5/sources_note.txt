@@ -1,0 +1,1 @@
+Renders: requests/render/out/stone-scan-r9 (GPU, RTX A5000, every plaster panel and age in one run), JPEG -> PNG in build/mlab_r9.
