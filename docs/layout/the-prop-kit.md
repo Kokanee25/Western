@@ -38,7 +38,12 @@
   hidden, freed, rebuilt) has its stretch zeroed in place (`mesh_surface_update_vertex_region`)
   and its own batches shown; only materials that read the same in any mesh's space join
   (`PropBatch.joins`: the texel grid's UV and world mappings, weathering only where the mesh has no
-  CUSTOM0). Off in Compatibility and with `-- --no-prop-batch`. Meshes it draws are indexed
+  CUSTOM0). Off in Compatibility and with `-- --no-prop-batch`. **Props wait for their event** (#1535):
+  a KitProp or GlassProp footed and still (not seated, swinging on a hook, loose, held) stops its own tick
+  (`resting`); one shared poll a class (`_poll_resting`) gives each its quarter-second look (feet or nails,
+  its light, the flames), and whatever moves it wakes it first (`wake`: a break, blow, blast, shot, fire,
+  sit, hinge, the ground dug; GlassProp's `rouse` in `wake`, `take_up`, `put_down`). `rest_all` (on;
+  `--no-prop-rest`, `set_rest_all`) for the old way; `perf_bench --props-ab` measures it. Meshes it draws are indexed
   (a structure's batch keeps the first mesh's indices: a non-indexed one after an indexed draws
   nothing). The bench: `experiments/prop_lab/` (README).
 
