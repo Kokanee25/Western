@@ -563,6 +563,10 @@ func take_out() -> void:
 
 func _on_fired() -> void:
 	_since_shot = 0.0
+	# Hurried from the shot on, not from the next pace check (that waits for the gun to be ready, so a
+	# reload pressed just after it kept the calm pace from before the shot: test_gun_range, #1536's red).
+	if hurry_forced < 0:
+		state.pace = 1.0
 	_in_tick(_fire)
 
 
