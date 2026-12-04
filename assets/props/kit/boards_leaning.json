@@ -37,6 +37,22 @@
             "model": "boards_leaning",
             "part": "Rough"
           }
+        },
+        {
+          "look": "pbr:boards_leaning",
+          "draw": {
+            "shape": "mesh",
+            "model": "boards_leaning",
+            "part": "Heart"
+          }
+        },
+        {
+          "look": "pbr:boards_leaning",
+          "draw": {
+            "shape": "mesh",
+            "model": "boards_leaning",
+            "part": "Sap"
+          }
         }
       ]
     }

@@ -48,7 +48,9 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   (ten faults, ranked), plan `docs/briefs/fp-view.md` (six steps). Step 1 in: the reload by Sean's videos (the
   gun to the left hand, the right at the gate, rod and rounds: `RevolverViewmodel._animate_loading`,
   `HandModel.set_loading`, holds `colt.r_load*`, `colt.loading`; the left hand's cradle and the fingers by contact, #1466) and the gun at rest in view
-  (`colt.hip`). `game_views.gd --only=handoff,ejecting,loading,turning` and `--film=DIR`. The GPU runner builds
+  (`colt.hip`); step 2 done (#1546): the index straight on the rod (`ROD_INDEX`, `ROD_TURN`), the draw on an arc
+  (`draw_arc`, `DRAW_VIA`, `HOLSTER_ROT`). `game_views.gd --only=handoff,ejecting,loading,turning`, `--film=DIR`, `--walk=1.4`.
+  Trap: `gpu_render.py run FILE` with FILE at its own destination empties it (write it in `build/`). The GPU runner builds
   the private hands (`render.yml`). Traps: the videos never in the repo; the bridge's `walk` after shots in town
   gets you shot (film on the stage); a film's frames go in a folder named `frames`.
 - **Your own shot's smoke** (#1048): `GunSmoke.spawn(..., own=true)` from the three viewmodels waits out the

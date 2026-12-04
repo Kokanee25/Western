@@ -1,0 +1,2 @@
+# #1540 U11: the undertaker's workroom crowded: shavings in drifts under the work and against the walls, the trestles and handscrews in a worn dark finish (grain along their length), a board ripped on a saw horse, a second stack of boards, a broom; a new view of the alley wall.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=workroom,workroom_east,workroom_west,bench,bench_close,lid
