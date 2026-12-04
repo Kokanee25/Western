@@ -90,7 +90,7 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    each its quarter-second look). Ticking after: 1-3 of ~650 kit props, 29 of ~450 glass (hook-hung lamps
    swing, loose ones roll). `perf_bench --props-ab` (+25, alternating blocks of 30 frames in one game, ms a
    frame here): day 22.17 → 20.06 (−2.1), night 25.25 → 25.01 (−0.24) and 23.72 → 22.86 (−0.86) in a second
-   game; about −0.6 to −1.4 at Sean's. The cloth's pins (above) not done. Test `tests/test_props_wait.gd`.
+   game; about −0.6 to −1.4 at Sean's. A cloth's pins are moved only when what holds them has (`_carry_pins`), so on a still rail Jolt may let it sleep (not measured alone). Test `tests/test_props_wait.gd`.
 7. **The hard case: 60 in one room** (the Railroad Saloon, its README records 55 standing men at 9-10 ms): a
    bench scene `--scene=rr_crowd` with 60 in the room, measured after 1-4; a crowd all "near" is where a tier
    by sight (3) and the grid (1) earn least. Fix what it shows. **The player:** nothing.
