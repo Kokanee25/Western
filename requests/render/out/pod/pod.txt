@@ -48,7 +48,7 @@ libvulkan.so.1
 	driverInfo         = 595.112.07
 ## cpu
 128
-model name	: AMD EPYC 7702 64-Core Processor
+model name	: AMD EPYC 9354 32-Core Processor
 present: xvfb ok
 4.7.2.stable.official.ed1daf0bf
 ls: cannot access '.godot': No such file or directory

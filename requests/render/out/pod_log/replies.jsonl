@@ -1,351 +1,73 @@
 {"command": "pod: 0s packages", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "pod: 37s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "name, driver_version, memory.total [MiB]", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "NVIDIA GeForce RTX 3090, 580.126.09, 24576 MiB", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libEGL_nvidia.so.0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libGLESv1_CM_nvidia.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libGLESv2_nvidia.so.2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libGLX_nvidia.so.0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-allocator.so", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-allocator.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-cfg.so", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-cfg.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-egl-gbm.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-egl-wayland.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-eglcore.so.580.126.09", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-egl-wayland2.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-egl-xcb.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-egl-xlib.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-eglcore.so.595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-encode.so", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-encode.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-fbc.so", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-fbc.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-glcore.so.580.126.09", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-glsi.so.580.126.09", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-glvkspirv.so.580.126.09", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-gpucomp.so.580.126.09", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-ml.so", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-glcore.so.595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-glsi.so.595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-glvkspirv.so.595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-gpucomp.so.595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-ml.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-ngx.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-nvvm.so", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-nvvm.so.4", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-nvvm70.so.4", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-opencl.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-opticalflow.so", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-opticalflow.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-pkcs11-openssl3.so.580.126.09", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-pkcs11.so.580.126.09", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-present.so.580.126.09", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-ptxjitcompiler.so", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-pkcs11-openssl3.so.595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-present.so.595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-ptxjitcompiler.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-rtcore.so.580.126.09", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "libnvidia-tls.so.580.126.09", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-rtcore.so.595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-sandboxutils.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-tileiras.so.595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "libnvidia-tls.so.595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libnvidia-vksc-core.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libvdpau_nvidia.so", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libvdpau_nvidia.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "libvulkan.so.1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "apiVersion         = 4211000 (1.4.312)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "deviceName         = NVIDIA GeForce RTX 3090", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "apiVersion         = 4211017 (1.4.329)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "deviceName         = NVIDIA RTX 2000 Ada Generation", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "driverName         = NVIDIA", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "driverInfo         = 580.126.09", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "apiVersion         = 4211000 (1.4.312)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "deviceName         = NVIDIA GeForce RTX 3090", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "driverInfo         = 595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "apiVersion         = 4211017 (1.4.329)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "deviceName         = NVIDIA RTX 2000 Ada Generation", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "driverName         = NVIDIA", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "driverInfo         = 580.126.09", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "24", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "model name\t: AMD Ryzen 9 7900 12-Core Processor", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "pod: 38s presenting to a virtual screen (vkcube under xvfb)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "driverInfo         = 595.112.07", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "48", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "model name\t: AMD EPYC 7443 24-Core Processor", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "pod: 11s presenting to a virtual screen (vkcube under xvfb)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "present: xvfb ok", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "pod: 40s screen :42 up", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "pod: 40s unpacking the game", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "pod: 14s screen :42 up", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "pod: 14s unpacking the game", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "4.7.2.stable.official.ed1daf0bf", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "ls: cannot access '.godot': No such file or directory", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "pod: 43s the request", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> @start --size=1280x720 --fps=30 --movie=/job/out/frames_road/f.png --game-args=--world=valley,--mission=sheriff  (28.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "game up (pid 852, port 8737)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 3  (53.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 3.07}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/a01_homestead_dawn.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/a01_homestead_dawn.png\", \"ok\": true, \"path\": \"/job/out/a01_homestead_dawn.png\", \"size\": [1280, 720], \"t\": 3.15}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> goto 530.5 -5.3 131.5 0  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"at\": [530.5, -5.39, 131.5], \"cmd\": \"goto 530.5 -5.3 131.5 0\", \"facing\": 0.0, \"ok\": true, \"t\": 3.27}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look sheriff  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"clear_to\": [\"head\", \"neck\", \"chest\", \"abdomen\", \"pelvis\", \"upper_arm_r\", \"upper_arm_l\", \"thigh_r\", \"thigh_l\"], \"cmd\": \"look sheriff\", \"facing\": 351.0, \"ok\": true, \"pitch\": -15.6, \"t\": 3.35}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 5  (3.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 5\", \"ok\": true, \"t\": 8.4}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/a02_sheriff_on_the_road.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/a02_sheriff_on_the_road.png\", \"ok\": true, \"path\": \"/job/out/a02_sheriff_on_the_road.png\", \"size\": [1280, 720], \"t\": 8.48}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk sheriff  (1.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": true, \"at\": [530.1, -5.34, 126.66], \"carrying\": false, \"cmd\": \"walk sheriff\", \"crouching\": false, \"facing\": 355.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 10.63, \"walked_m\": 4.9}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 4  (2.8 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 4\", \"ok\": true, \"t\": 14.7}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/a03_sheriff_close.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/a03_sheriff_close.png\", \"ok\": true, \"path\": \"/job/out/a03_sheriff_close.png\", \"size\": [1280, 720], \"t\": 14.78}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> tend sheriff 5  (3.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"bleed_ml_s\": [2.36, 2.36], \"cmd\": \"tend sheriff 5\", \"held_s\": 5.0, \"ok\": true, \"part\": \"abdomen\", \"t\": 20.38, \"tended\": \"sheriff\"}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/a04_after_tending.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/a04_after_tending.png\", \"ok\": true, \"path\": \"/job/out/a04_after_tending.png\", \"size\": [1280, 720], \"t\": 20.45}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> nod  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"nod\", \"facing\": 325.0, \"ok\": true, \"pitch\": -71.7, \"t\": 21.13}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 3  (1.8 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 24.2}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk sheriffs_horse  (3.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": true, \"at\": [536.02, -5.24, 122.2], \"carrying\": false, \"cmd\": \"walk sheriffs_horse\", \"crouching\": true, \"facing\": 53.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 29.75, \"walked_m\": 7.4}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 2  (1.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 2\", \"ok\": true, \"t\": 31.8}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/a05_his_horse.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/a05_his_horse.png\", \"ok\": true, \"path\": \"/job/out/a05_his_horse.png\", \"size\": [1280, 720], \"t\": 31.88}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look sheriff  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"clear_to\": [\"head\", \"neck\", \"chest\", \"abdomen\", \"pelvis\", \"upper_arm_r\", \"upper_arm_l\", \"thigh_r\", \"thigh_l\"], \"cmd\": \"look sheriff\", \"facing\": 236.0, \"ok\": true, \"pitch\": -8.2, \"t\": 31.98}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> key E  (0.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"key E\", \"key\": \"E\", \"ok\": true, \"t\": 32.28}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 5  (5.7 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 5\", \"ok\": true, \"t\": 37.33}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/a06_at_the_doctors.png  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/a06_at_the_doctors.png\", \"ok\": true, \"path\": \"/job/out/a06_at_the_doctors.png\", \"size\": [1280, 720], \"t\": 37.42}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk doctor  (3.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": true, \"at\": [74.62, 0.73, -9.11], \"carrying\": false, \"cmd\": \"walk doctor\", \"crouching\": true, \"facing\": 0.0, \"legs\": 8, \"ok\": true, \"slowed\": \"\", \"t\": 41.02, \"walked_m\": 5.9}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 8  (8.9 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 8\", \"ok\": true, \"t\": 49.07}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/a07_doctor_takes_him.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/a07_doctor_takes_him.png\", \"ok\": true, \"path\": \"/job/out/a07_doctor_takes_him.png\", \"size\": [1280, 720], \"t\": 49.15}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 10  (8.7 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 10\", \"ok\": true, \"t\": 59.23}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> goto 74.6 0.7 -3 0  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"at\": [74.6, 0.7, -3.0], \"cmd\": \"goto 74.6 0.7 -3 0\", \"facing\": 0.0, \"ok\": true, \"t\": 59.33}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 2  (1.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 2\", \"ok\": true, \"t\": 61.4}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/a08_doctors_front_after.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/a08_doctors_front_after.png\", \"ok\": true, \"path\": \"/job/out/a08_doctors_front_after.png\", \"size\": [1280, 720], \"t\": 61.48}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> time 10.5  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"clock\": \"10:30\", \"cmd\": \"time 10.5\", \"ok\": true, \"t\": 61.6}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> goto main@40.2  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"at\": [40.2, -0.24, 0.0], \"cmd\": \"goto main@40.2\", \"facing\": 0.0, \"ok\": true, \"t\": 61.7}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look saloon  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"look saloon\", \"facing\": 287.0, \"ok\": true, \"pitch\": 3.1, \"t\": 61.78}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 2  (2.8 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 2\", \"ok\": true, \"t\": 63.83}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/a09_main_street_west.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/a09_main_street_west.png\", \"ok\": true, \"path\": \"/job/out/a09_main_street_west.png\", \"size\": [1280, 720], \"t\": 63.92}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look undertaker  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"look undertaker\", \"facing\": 82.0, \"ok\": true, \"pitch\": 1.1, \"t\": 64.02}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 1  (0.8 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 65.07}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/a10_main_street_east.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/a10_main_street_east.png\", \"ok\": true, \"path\": \"/job/out/a10_main_street_east.png\", \"size\": [1280, 720], \"t\": 65.15}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk general_store  (68.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": true, \"at\": [-45.5, 1.62, -9.11], \"carrying\": false, \"cmd\": \"walk general_store\", \"crouching\": true, \"facing\": 324.0, \"legs\": 16, \"ok\": true, \"slowed\": \"\", \"t\": 134.78, \"walked_m\": 86.2}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 3  (3.7 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 137.83}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/a11_store.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/a11_store.png\", \"ok\": true, \"path\": \"/job/out/a11_store.png\", \"size\": [1280, 720], \"t\": 137.92}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> @stop  (3.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 138.0}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> @encode /job/out/frames_road /job/out/a_road.mp4 30  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"encoded\": \"/job/out/a_road.mp4\", \"ok\": false, \"error\": \"[image2 @ 0x614fa32f5440] Could find no file with path '/job/out/frames_road/%04d.png' and index in the range 0-4\\n/job/out/frames_road/%04d.png: No such file or directory\\n\"}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> @start --size=1280x720 --fps=30 --movie=/job/out/frames_night/f.png --game-args=--world=valley,--mission=no_law  (25.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "game up (pid 956, port 8737)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 3  (25.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 3.07}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/b01_saloon_night.png  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/b01_saloon_night.png\", \"ok\": true, \"path\": \"/job/out/b01_saloon_night.png\", \"size\": [1280, 720], \"t\": 3.15}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> turn 120  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"turn 120\", \"facing\": 28.0, \"ok\": true, \"pitch\": 0.0, \"t\": 3.25}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 1  (1.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 4.3}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/b02_saloon_bar.png  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/b02_saloon_bar.png\", \"ok\": true, \"path\": \"/job/out/b02_saloon_bar.png\", \"size\": [1280, 720], \"t\": 4.38}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> sit s  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"by_chair\": \"\", \"chair\": \"ValleySaloonChair10\", \"cmd\": \"sit s\", \"did\": \"sat\", \"down_s\": 0.0, \"held\": [], \"last\": \"sat\", \"ok\": true, \"seated\": true, \"t\": 4.58}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 25  (28.8 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 25\", \"ok\": true, \"t\": 29.63}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/b03_at_the_table.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/b03_at_the_table.png\", \"ok\": true, \"path\": \"/job/out/b03_at_the_table.png\", \"size\": [1280, 720], \"t\": 29.72}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> cards lift on  (0.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cards_on_table\": 14, \"cheated\": 0, \"cheats_by_you\": 0, \"cmd\": \"cards lift on\", \"dealer\": \"you\", \"hands\": 1, \"held\": [], \"last_cheat\": {}, \"last_hand\": \"two pair, eights and fours\", \"last_winner\": \"earl\", \"lifted\": false, \"limit\": 4, \"ok\": true, \"pot\": 3, \"refused_by\": [], \"round\": 1, \"seats\": [{\"cards\": [\"5s\", \"7c\", \"8s\", \"Jc\", \"5c\"], \"coins\": 6, \"hand\": \"a pair of fives\", \"id\": \"drifter\", \"in\": true, \"last\": \"\", \"nature\": \"reckless\", \"odds\": -1.0, \"put\": 1, \"stack\": 35}, {\"cards\": [\"4c\", \"Jd\", \"10d\", \"Kh\"], \"coins\": 0, \"hand\": \"\", \"id\": \"you\", \"in\": true, \"last\": \"\", \"nature\": \"\", \"odds\": -", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 2  (2.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 2\", \"ok\": true, \"t\": 32.37}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/b04_my_cards.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/b04_my_cards.png\", \"ok\": true, \"path\": \"/job/out/b04_my_cards.png\", \"size\": [1280, 720], \"t\": 32.45}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> cards lift off  (0.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cards_on_table\": 15, \"cheated\": 0, \"cheats_by_you\": 0, \"cmd\": \"cards lift off\", \"dealer\": \"you\", \"hands\": 1, \"held\": [], \"last_cheat\": {}, \"last_hand\": \"two pair, eights and fours\", \"last_winner\": \"earl\", \"lifted\": false, \"limit\": 2, \"ok\": true, \"pot\": 3, \"refused_by\": [], \"round\": 0, \"seats\": [{\"cards\": [\"5s\", \"7c\", \"8s\", \"Jc\", \"5c\"], \"coins\": 6, \"hand\": \"a pair of fives\", \"id\": \"drifter\", \"in\": true, \"last\": \"\", \"nature\": \"reckless\", \"odds\": 0.33, \"put\": 0, \"stack\": 35}, {\"cards\": [\"4c\", \"Jd\", \"10d\", \"Kh\", \"10s\"], \"coins\": 0, \"hand\": \"a pair of tens\", \"id\": \"you\", \"in\": true, \"last\": \"\", \"", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> ans_murder in 300  (53.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"after_s\": 47.1, \"at\": \"in\", \"cmd\": \"ans_murder in 300\", \"cody_d\": 7.42, \"ok\": true, \"state\": \"come\", \"t\": 80.17}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 1  (1.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 81.23}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> ans_face cody  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"ans_face cody\", \"d\": 5.87, \"off_deg\": 34.4, \"ok\": true, \"t\": 81.33}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/b05_cody_comes_in.png  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/b05_cody_comes_in.png\", \"ok\": true, \"path\": \"/job/out/b05_cody_comes_in.png\", \"size\": [1280, 720], \"t\": 81.42}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> ans_murder at 60  (4.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"after_s\": 3.8, \"at\": \"at\", \"cmd\": \"ans_murder at 60\", \"cody_d\": 1.94, \"ok\": true, \"state\": \"turn\", \"t\": 85.33}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/b06_cody_at_earls_chair.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/b06_cody_at_earls_chair.png\", \"ok\": true, \"path\": \"/job/out/b06_cody_at_earls_chair.png\", \"size\": [1280, 720], \"t\": 85.42}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> ans_murder over 60  (11.8 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"after_s\": 10.8, \"at\": \"over\", \"cmd\": \"ans_murder over 60\", \"cody_d\": 2.69, \"ok\": true, \"state\": \"shot\", \"t\": 96.27}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/b07_the_shot.png  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/b07_the_shot.png\", \"ok\": true, \"path\": \"/job/out/b07_the_shot.png\", \"size\": [1280, 720], \"t\": 96.32}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 4  (4.7 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 4\", \"ok\": true, \"t\": 100.37}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/b08_after_the_shot.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/b08_after_the_shot.png\", \"ok\": true, \"path\": \"/job/out/b08_after_the_shot.png\", \"size\": [1280, 720], \"t\": 100.45}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 20  (25.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 20\", \"ok\": true, \"t\": 120.5}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> stand  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"at\": [11.34, 1.1, -15.93], \"by_chair\": \"\", \"chair\": \"\", \"cmd\": \"stand\", \"did\": \"stood\", \"down_s\": 0.0, \"held\": [], \"last\": \"stood\", \"ok\": true, \"seated\": false, \"t\": 120.65}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk earl  (5.7 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": true, \"at\": [9.56, 1.1, -19.07], \"carrying\": false, \"cmd\": \"walk earl\", \"crouching\": false, \"facing\": 341.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 124.43, \"walked_m\": 3.6}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 2  (2.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 2\", \"ok\": true, \"t\": 126.47}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look earl  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"clear_to\": [\"head\", \"neck\", \"chest\", \"abdomen\", \"pelvis\", \"upper_arm_r\", \"upper_arm_l\", \"thigh_r\", \"thigh_l\"], \"cmd\": \"look earl\", \"facing\": 16.0, \"ok\": true, \"pitch\": -67.8, \"t\": 126.52}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/b09_earl_down.png  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/b09_earl_down.png\", \"ok\": true, \"path\": \"/job/out/b09_earl_down.png\", \"size\": [1280, 720], \"t\": 126.58}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> key E  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"key E\", \"key\": \"E\", \"ok\": true, \"t\": 126.88}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 3  (3.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 129.93}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk saloon_steps  (9.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": false, \"at\": [8.05, 1.1, -19.35], \"carrying\": true, \"cmd\": \"walk saloon_steps\", \"crouching\": false, \"facing\": 194.0, \"legs\": 9, \"ok\": true, \"slowed\": \"\", \"t\": 142.13, \"walked_m\": 1.5}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 1  (0.9 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 143.2}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/b10_street_at_night_carrying.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/b10_street_at_night_carrying.png\", \"ok\": true, \"path\": \"/job/out/b10_street_at_night_carrying.png\", \"size\": [1280, 720], \"t\": 143.28}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk doctor  (9.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": false, \"at\": [8.05, 1.1, -19.25], \"carrying\": true, \"cmd\": \"walk doctor\", \"crouching\": false, \"facing\": 195.0, \"legs\": 31, \"ok\": true, \"slowed\": \"\", \"t\": 155.57, \"walked_m\": 0.1}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/b11_doctors_door_night.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/b11_doctors_door_night.png\", \"ok\": true, \"path\": \"/job/out/b11_doctors_door_night.png\", \"size\": [1280, 720], \"t\": 155.65}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> key E  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"key E\", \"key\": \"E\", \"ok\": true, \"t\": 155.98}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 10  (8.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 10\", \"ok\": true, \"t\": 166.03}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/b12_doctor_answers.png  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/b12_doctor_answers.png\", \"ok\": true, \"path\": \"/job/out/b12_doctor_answers.png\", \"size\": [1280, 720], \"t\": 166.12}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> @stop  (2.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 166.23}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> @encode /job/out/frames_night /job/out/b_night.mp4 30  (0.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"encoded\": \"/job/out/b_night.mp4\", \"ok\": false, \"error\": \"[image2 @ 0x57da45f61440] Could find no file with path '/job/out/frames_night/%04d.png' and index in the range 0-4\\n/job/out/frames_night/%04d.png: No such file or directory\\n\"}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> @start --size=1280x720 --fps=30 --movie=/job/out/frames_funeral/f.png --game-args=--world=valley,--mission=funeral  (28.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "game up (pid 1064, port 8737)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 4  (23.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 4\", \"ok\": true, \"t\": 4.07}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> read player  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"read player\", \"ok\": true, \"player\": {\"alive\": true, \"at\": [-64.0, 7.5, -131.0], \"blood_ml\": 5000, \"carry\": {\"blood_on_you\": 0.0, \"by_man\": \"\", \"carrying\": \"\", \"dragged_m\": 0.0, \"last\": \"\", \"why\": \"\"}, \"conscious\": true, \"crawling\": false, \"crouching\": false, \"drink\": {\"drunk\": false, \"gut\": 0.0, \"holding\": \"\", \"last\": \"\", \"litres\": 0.0, \"nerve\": 1.0, \"order\": {}, \"raise\": 0.0, \"settle\": 1.0, \"sips\": 0, \"sway\": 1.0, \"units\": 0.0}, \"facing\": 329.0, \"how\": \"Unhurt.\", \"knock\": {\"at_door\": \"\", \"count\": 0, \"heard\": [], \"last\": \"\"}, \"motion\": \"step 0.00  head 0.000 m  roll 0.00\\u00b0  tilt 0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/c01_funeral_start.png  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/c01_funeral_start.png\", \"ok\": true, \"path\": \"/job/out/c01_funeral_start.png\", \"size\": [1280, 720], \"t\": 4.22}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> goto vp_cemetery  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"at\": [-95.27, 10.55, -204.99], \"cmd\": \"goto vp_cemetery\", \"facing\": 329.0, \"ok\": true, \"t\": 4.33}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look preacher  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"clear_to\": [\"head\", \"neck\", \"chest\", \"abdomen\", \"pelvis\", \"upper_arm_r\", \"upper_arm_l\"], \"cmd\": \"look preacher\", \"facing\": 219.0, \"ok\": true, \"pitch\": -2.1, \"t\": 4.38}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 2  (2.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 2\", \"ok\": true, \"t\": 6.43}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/c02_graveside_from_off.png  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/c02_graveside_from_off.png\", \"ok\": true, \"path\": \"/job/out/c02_graveside_from_off.png\", \"size\": [1280, 720], \"t\": 6.52}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk preacher  (7.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": true, \"at\": [-101.26, 10.5, -197.38], \"carrying\": false, \"cmd\": \"walk preacher\", \"crouching\": false, \"facing\": 228.0, \"legs\": 2, \"ok\": true, \"slowed\": \"\", \"t\": 13.05, \"walked_m\": 9.7}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 25  (23.7 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 25\", \"ok\": true, \"t\": 38.1}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look preacher  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"clear_to\": [\"head\", \"neck\", \"chest\", \"abdomen\", \"pelvis\", \"upper_arm_r\", \"upper_arm_l\", \"thigh_r\", \"thigh_l\"], \"cmd\": \"look preacher\", \"facing\": 232.0, \"ok\": true, \"pitch\": -29.5, \"t\": 38.18}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/c03_the_service.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/c03_the_service.png\", \"ok\": true, \"path\": \"/job/out/c03_the_service.png\", \"size\": [1280, 720], \"t\": 38.25}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 30  (23.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 30\", \"ok\": true, \"t\": 68.33}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look baron  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"clear_to\": [\"head\", \"neck\", \"chest\", \"abdomen\", \"pelvis\", \"upper_arm_r\", \"upper_arm_l\", \"thigh_r\", \"thigh_l\"], \"cmd\": \"look baron\", \"facing\": 327.0, \"ok\": true, \"pitch\": -8.5, \"t\": 68.42}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/c04_the_baron.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/c04_the_baron.png\", \"ok\": true, \"path\": \"/job/out/c04_the_baron.png\", \"size\": [1280, 720], \"t\": 68.48}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 30  (28.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 30\", \"ok\": true, \"t\": 98.57}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look baron  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"clear_to\": [\"head\", \"neck\", \"chest\", \"abdomen\", \"pelvis\", \"upper_arm_r\", \"upper_arm_l\", \"thigh_r\", \"thigh_l\"], \"cmd\": \"look baron\", \"facing\": 327.0, \"ok\": true, \"pitch\": -9.7, \"t\": 98.65}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/c05_the_offer.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/c05_the_offer.png\", \"ok\": true, \"path\": \"/job/out/c05_the_offer.png\", \"size\": [1280, 720], \"t\": 98.72}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> events 20  (0.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"events 20\", \"events\": [{\"kind\": \"overheard\", \"t\": 0.0, \"text\": \"loudmouth: \\\"I'll tell you what this town needs. A second saloon.\\\" (clarity 0.00)\"}, {\"kind\": \"said\", \"t\": 7.6, \"text\": \"preacher: \\\"Man that is born of a woman hath but a short time to live, and is full of misery. He cometh up, and is cut down, like a flower.\\\"\"}, {\"kind\": \"said\", \"t\": 19.9, \"text\": \"preacher: \\\"We therefore commit his body to the ground; earth to earth, ashes to ashes, dust to dust.\\\"\"}, {\"kind\": \"said\", \"t\": 27.8, \"text\": \"preacher: \\\"Amen.\\\"\"}, {\"kind\": \"said\", \"t\": 30.8, \"text\": \"loudmouth: \\\"He fin", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> @stop  (2.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 98.87}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> @encode /job/out/frames_funeral /job/out/c_funeral.mp4 30  (0.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"encoded\": \"/job/out/c_funeral.mp4\", \"ok\": false, \"error\": \"[image2 @ 0x59941ee82440] Could find no file with path '/job/out/frames_funeral/%04d.png' and index in the range 0-4\\n/job/out/frames_funeral/%04d.png: No such file or directory\\n\"}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> @start --size=1280x720 --fps=30 --movie=/job/out/frames_cabin/f.png --game-args=--world=valley,--mission=no_justice_cabin  (25.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "game up (pid 1148, port 8737)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 4  (25.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 4\", \"ok\": true, \"t\": 4.07}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/d01_hideout_after_the_fight.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/d01_hideout_after_the_fight.png\", \"ok\": true, \"path\": \"/job/out/d01_hideout_after_the_fight.png\", \"size\": [1280, 720], \"t\": 4.15}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look joe  (0.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"clear_to\": [\"head\", \"neck\", \"chest\", \"abdomen\", \"pelvis\", \"upper_arm_r\", \"upper_arm_l\", \"thigh_r\", \"thigh_l\"], \"cmd\": \"look joe\", \"facing\": 58.0, \"ok\": true, \"pitch\": -10.3, \"t\": 4.25}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 1  (0.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 5.3}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/d02_joe.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/d02_joe.png\", \"ok\": true, \"path\": \"/job/out/d02_joe.png\", \"size\": [1280, 720], \"t\": 5.38}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk -443.5 2022  (2.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": true, \"at\": [-443.51, 86.16, 2022.12], \"carrying\": false, \"cmd\": \"walk -443.5 2022\", \"crouching\": false, \"facing\": 183.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 8.83, \"walked_m\": 8.6}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look -443.5 87.3 2024  (0.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"look -443.5 87.3 2024\", \"facing\": 180.0, \"ok\": true, \"pitch\": -14.8, \"t\": 8.92}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/d03_the_shack_door.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/d03_the_shack_door.png\", \"ok\": true, \"path\": \"/job/out/d03_the_shack_door.png\", \"size\": [1280, 720], \"t\": 8.98}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> kick  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"kick\", \"did\": \"you kicked hideout_shack/front/trim_162_31/jamb0: it broke\", \"ok\": true, \"t\": 9.2}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 3  (1.9 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 12.27}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> kick  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"kick\", \"did\": \"you kicked something loose: it moved\", \"ok\": true, \"t\": 12.47}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 3  (1.7 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 15.53}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> kick  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"kick\", \"did\": \"you kicked hideout_shack/front/siding/c05_0: it broke\", \"ok\": true, \"t\": 15.73}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 6  (3.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 6\", \"ok\": true, \"t\": 21.8}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk -443.0 2024.5  (4.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": false, \"at\": [-443.81, 86.0, 2022.15], \"carrying\": false, \"cmd\": \"walk -443.0 2024.5\", \"crouching\": false, \"facing\": 91.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 28.57, \"walked_m\": 0.2}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk -444 2027  (8.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": false, \"at\": [-443.82, 86.0, 2022.15], \"carrying\": false, \"cmd\": \"walk -444 2027\", \"crouching\": false, \"facing\": 182.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 41.88, \"walked_m\": 0.0}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look kett  (0.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"a_ball_goes_through\": [\"weathered_pine board at 0.3 m (a ball goes through its 2 cm)\"], \"clear_to\": [], \"cmd\": \"look kett\", \"facing\": 186.0, \"in_the_way\": \"@RigidBody3D@116057 at 0.3 m\", \"ok\": true, \"pitch\": 0.1, \"t\": 41.95}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/d04_kett_gives_up.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/d04_kett_gives_up.png\", \"ok\": true, \"path\": \"/job/out/d04_kett_gives_up.png\", \"size\": [1280, 720], \"t\": 42.02}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 22  (13.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 22\", \"ok\": true, \"t\": 64.1}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look joe  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"clear_to\": [], \"cmd\": \"look joe\", \"facing\": 182.0, \"in_the_way\": \"@RigidBody3D@116057 at 0.3 m\", \"ok\": true, \"pitch\": -0.8, \"t\": 64.18}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/d05_joe_and_the_knife.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/d05_joe_and_the_knife.png\", \"ok\": true, \"path\": \"/job/out/d05_joe_and_the_knife.png\", \"size\": [1280, 720], \"t\": 64.25}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 14  (8.6 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 14\", \"ok\": true, \"t\": 78.33}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look kett  (0.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"a_ball_goes_through\": [\"weathered_pine board at 0.3 m (a ball goes through its 2 cm)\"], \"clear_to\": [], \"cmd\": \"look kett\", \"facing\": 186.0, \"in_the_way\": \"@RigidBody3D@116057 at 0.3 m\", \"ok\": true, \"pitch\": 0.1, \"t\": 78.42}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/d06_are_you_going_to_stop_me.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/d06_are_you_going_to_stop_me.png\", \"ok\": true, \"path\": \"/job/out/d06_are_you_going_to_stop_me.png\", \"size\": [1280, 720], \"t\": 78.48}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> nod  (0.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"nod\", \"facing\": 186.0, \"ok\": true, \"pitch\": 0.1, \"t\": 79.17}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 8  (5.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 8\", \"ok\": true, \"t\": 87.23}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk kett  (5.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": false, \"at\": [-444.37, 86.0, 2022.15], \"carrying\": false, \"cmd\": \"walk kett\", \"crouching\": false, \"facing\": 250.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 95.68, \"walked_m\": 0.5}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look kett  (0.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"a_ball_goes_through\": [\"weathered_pine board at 0.3 m (a ball goes through its 2 cm)\"], \"clear_to\": [], \"cmd\": \"look kett\", \"facing\": 181.0, \"in_the_way\": \"canvas post at 2.3 m (stops a ball: 28 cm of it)\", \"ok\": true, \"pitch\": 0.1, \"t\": 95.75}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> key G  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"key G\", \"key\": \"G\", \"ok\": true, \"t\": 96.05}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 10  (6.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 10\", \"ok\": true, \"t\": 106.1}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/d07_back_in_town.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/d07_back_in_town.png\", \"ok\": true, \"path\": \"/job/out/d07_back_in_town.png\", \"size\": [1280, 720], \"t\": 106.18}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look kett  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"a_ball_goes_through\": [\"weathered_pine board at 0.3 m (a ball goes through its 2 cm)\"], \"clear_to\": [], \"cmd\": \"look kett\", \"facing\": 181.0, \"in_the_way\": \"canvas post at 2.3 m (stops a ball: 28 cm of it)\", \"ok\": true, \"pitch\": 0.1, \"t\": 106.28}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/d08_kett_bound.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/d08_kett_bound.png\", \"ok\": true, \"path\": \"/job/out/d08_kett_bound.png\", \"size\": [1280, 720], \"t\": 106.35}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> look joe  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"a_ball_goes_through\": [\"weathered_pine board at 0.4 m (a ball goes through its 3 cm)\", \"framing ledger at 0.4 m (a ball goes through its 2 cm)\"], \"clear_to\": [], \"cmd\": \"look joe\", \"facing\": 148.0, \"ok\": true, \"pitch\": 1.2, \"t\": 106.45}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/d09_joe_in_town.png  (0.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/d09_joe_in_town.png\", \"ok\": true, \"path\": \"/job/out/d09_joe_in_town.png\", \"size\": [1280, 720], \"t\": 106.52}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> walk jail  (770.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"arrived\": true, \"at\": [13.06, 0.27, 9.45], \"carrying\": false, \"cmd\": \"walk jail\", \"crouching\": false, \"facing\": 93.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 861.2, \"walked_m\": 2065.8}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> wait 4  (5.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"wait 4\", \"ok\": true, \"t\": 865.27}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> screenshot /job/out/d10_the_jail.png  (0.3 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"screenshot /job/out/d10_the_jail.png\", \"ok\": true, \"path\": \"/job/out/d10_the_jail.png\", \"size\": [1280, 720], \"t\": 865.35}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> events 20  (0.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"events 20\", \"events\": [{\"kind\": \"kick\", \"t\": 15.7, \"text\": \"you kicked hideout_shack/front/siding/c05_0: it broke\"}, {\"by\": {\"HideoutShack\": 1}, \"count\": 1, \"kind\": \"broke\", \"t\": 15.7, \"text\": \"HideoutShack: 1 member broke\"}, {\"kind\": \"screen\", \"t\": 15.7, \"text\": \"The door gives.\"}, {\"kind\": \"said\", \"t\": 15.7, \"text\": \"kett: \\\"I'm done! I ain't heeled! You're law, ain't you? Then take me in!\\\"\"}, {\"kind\": \"surrendered\", \"t\": 15.7, \"text\": \"kett gave up\"}, {\"kind\": \"said\", \"t\": 21.5, \"text\": \"kett: \\\"It weren't only me. Ask them. Ask any of them. Hell, they're dead, ain't they. It were", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> @stop  (3.2 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 865.53}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "> @encode /job/out/frames_cabin /job/out/d_cabin.mp4 30  (0.0 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "{\"encoded\": \"/job/out/d_cabin.mp4\", \"ok\": false, \"error\": \"[image2 @ 0x64e4e1dc4440] Could find no file with path '/job/out/frames_cabin/%04d.png' and index in the range 0-4\\n/job/out/frames_cabin/%04d.png: No such file or directory\\n\"}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "pod: 1520s done (1)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "pod: 22s the request", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --guns=revolver --light=day --only=idle,handoff,ejecting,loading,turning,closing  (28.1 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shot /job/out/stage/revolver_handoff_day.png", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shot /job/out/stage/revolver_ejecting_day.png", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shot /job/out/stage/revolver_loading_day.png", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shot /job/out/stage/revolver_turning_day.png", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shot /job/out/stage/revolver_closing_day.png", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "at: setup2 (main/main.cpp:3581)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ALSA lib confmisc.c:855:(parse_card) cannot find card '0'", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --film=/job/out/frames  (86.5 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "RESULT film 412 frames in /job/out/frames, the reload 4.4 s", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "> @encode /job/out/frames /job/out/colt_fingers_after.mp4 30  (3.4 s)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "{\"encoded\": \"/job/out/colt_fingers_after.mp4\", \"ok\": true, \"error\": \"\"}", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "pod: 140s done (0)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}

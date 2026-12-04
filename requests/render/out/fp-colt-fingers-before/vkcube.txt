@@ -1,1 +1,1 @@
-Selected GPU 0: NVIDIA GeForce RTX 4090, type: 2
+Selected GPU 0: NVIDIA RTX 2000 Ada Generation, type: 2
