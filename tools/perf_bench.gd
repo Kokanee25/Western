@@ -123,6 +123,9 @@ var bones_ab := false
 ## --pose-ab (step 5d, #1515): the joints of a man wholly on his library clip set by the plain path
 ## (HumanBody.flat_pose, `_pose_writes_lib`) against the general loop.
 var pose_ab := false
+## --props-ab (#1535): after a valley scene's budget, the frame with the kit and glass props resting (each
+## woken by its event, one shared look four times a second) against each ticking, in alternating blocks.
+var props_ab := false
 
 
 func _initialize() -> void:
@@ -207,6 +210,8 @@ func _initialize() -> void:
 			ab_blocks = int(a.substr(12))
 		elif a.begins_with("--dead-wait="):
 			dead_wait = float(a.substr(12))
+		elif a == "--props-ab":
+			props_ab = true
 		elif a == "--catch-up-guard":
 			# The bridge's limit (CatchUp): it follows what a tick costs.
 			catch_up_guard = true
@@ -849,6 +854,8 @@ func _run_valley() -> void:
 			entry["rig_wide_ab"] = await _switch_ab(ab_blocks, "rig_wide")
 		if threads_ab:
 			entry["threads_ab"] = await _switch_ab(ab_blocks, "threads")
+		if props_ab:
+			entry["props_ab"] = await _props_ab()
 		if ablate:
 			entry["systems"] = await _ablate(s, m)
 		report[s] = entry
@@ -1253,6 +1260,38 @@ func _people_us(prof, fb) -> float:
 		if fb.part_of(k) == &"people":
 			us += float(prof._sum[k])
 	return us
+
+
+## The kit and glass props resting (#1535: KitProp/GlassProp.rest_all) against each ticking: the whole
+## frame's wall clock and the physics scripts' share (`_frame_parts`' way is too coarse; the wall clock
+## of 30 frames) each way, in alternating blocks, and how many rested (ms here).
+func _props_ab(blocks := 8) -> Dictionary:
+	var kp: Variant = load("res://src/props/kit_prop.gd")  # (not by name: this script compiles before the autoloads)
+	var gp: Variant = load("res://src/props/glass_prop.gd")
+	var sums := {true: 0.0, false: 0.0}
+	var was := [kp.rest_all, gp.rest_all]
+	var resting := [0, 0]
+	var ticking := {}
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		kp.set_rest_all(on)
+		gp.set_rest_all(on)
+		await _frames(30)  # (a prop comes to rest at its next quarter-second look)
+		if on:
+			resting = [kp._resting.size(), gp._resting.size()]
+			ticking = _processing_census().physics
+		var t := Time.get_ticks_usec()
+		await _frames(30)
+		sums[on] += (Time.get_ticks_usec() - t) / 30.0
+	kp.set_rest_all(was[0])
+	gp.set_rest_all(was[1])
+	var out := {"resting": sums[true] / blocks / 1000.0, "ticking": sums[false] / blocks / 1000.0,
+			"kit_resting": resting[0], "glass_resting": resting[1],
+			"kit_ticking": int(ticking.get("KitProp", 0)),
+			"glass_ticking": int(ticking.get("GlassProp", 0)) + int(ticking.get("LooseProp", 0))}
+	out["saved"] = out.ticking - out.resting
+	print("   props a/b (ms a frame here): %s" % JSON.stringify(out))
+	return out
 
 
 ## The physics engine's share with each kind of collision object out in turn (#1323), by its owner:

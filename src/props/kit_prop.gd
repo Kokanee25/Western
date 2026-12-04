@@ -188,8 +188,10 @@ func _physics_step(delta: float) -> void:
 	# Hung: it holds while any nail's still in something (its board burnt through, shot out or
 	# carried off with the wall, the last nail lets go).
 	if hung():
-		if not _feet.keys().any(func(m: StructureMember) -> bool: return not m.broken and _has_footing(m)):
+		if not _nail_holds():
 			go_loose()
+		else:
+			_maybe_rest()
 		return
 	# A foot with nothing under it (its board gone, or over a boardwalk's edge or a gap between its
 	# boards as it was put down) isn't a foot: it stands if its weight's over the feet that are left.
@@ -215,7 +217,7 @@ func _physics_step(delta: float) -> void:
 # --- At rest (`rests`) ----------------------------------------------------------------------------
 
 func _maybe_rest() -> void:
-	if not rests or resting or loose or not _footed or seated != null or hung() or _balance_queued \
+	if not (rests or rest_all) or resting or loose or not _footed or seated != null or _balance_queued \
 			or not rubble.is_empty() or not _breaking.is_empty() or _rebuild_queued or _sound_cooldown > 0.0:
 		return
 	resting = true
@@ -259,7 +261,23 @@ static func _poll_resting() -> void:
 	Prof.stop(&"structures", t)
 
 
+## Hung: any nail still in something holds it.
+func _nail_holds() -> bool:
+	return _feet.keys().any(func(m: StructureMember) -> bool: return not m.broken and _has_footing(m))
+
+
+## Every kit prop at rest woken, the switch set (`rest_all`; the bench's A/B, #1535).
+static func set_rest_all(on: bool) -> void:
+	rest_all = on
+	if not on:
+		for p: KitProp in _resting.duplicate():
+			if is_instance_valid(p) and not p.rests:
+				p.wake()
+
+
 func _footing_changed() -> bool:
+	if hung():
+		return not _nail_holds()  # (its tick's own rule: it goes when no nail's left in anything)
 	var bare := PackedInt64Array()
 	for m: StructureMember in _feet:
 		if not m.broken and not _has_footing(m):
@@ -303,9 +321,8 @@ func from_dict(d: Dictionary) -> int:
 
 
 func _exit_tree() -> void:
-	if resting:
-		resting = false
-		_resting.erase(self)
+	# (Its tick back too: put back in a tree, moved or carried, it ticks and rests again from there.)
+	wake()
 
 
 # --- Joints: what each member is fixed to at either end -----------------------------------------
@@ -317,8 +334,12 @@ var _held_key: Array = []  # what it stood on, was and held when its balance las
 ## May rest (#1304; the valley's street dressing sets it): standing whole and still, with nothing to
 ## watch, it stops its own physics tick, and one shared look (`_poll_resting`) asks each resting
 ## prop's feet four times a second, as its own tick did; anything that touches it (a hit, a break, a
-## blast, a blow, fire, a man sitting, the ground dug) wakes it at once. Off by default.
+## blast, a blow, fire, a man sitting, the ground dug) wakes it at once. Hung on nails it rests too,
+## the look asking whether any nail's still in something. Every kit prop may rest (#1535, `rest_all`:
+## ~480 props in the valley's rooms each ticked a frame to find nothing to do); `--no-prop-rest`, or
+## `set_rest_all(false)`, leaves it to the props that set `rests` (the street's, as before).
 var rests := false
+static var rest_all := not "--no-prop-rest" in OS.get_cmdline_user_args()
 var resting := false
 static var _resting: Array[KitProp] = []
 static var _poll_at := 0

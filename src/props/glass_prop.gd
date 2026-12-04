@@ -268,6 +268,12 @@ func _physics_process(delta: float) -> void:
 	if _check_t > 0.0:
 		return
 	_check_t = CHECK_EVERY
+	_look()
+	_maybe_rest()
+
+
+## Its quarter-second look (its tick's, or the shared one's at rest): its light, its footing, the flames.
+func _look() -> void:
 	# Its light smashed some other way (a lamp's own rule): the glass is gone with it.
 	for lamp in _lamp_list:
 		if is_instance_valid(lamp) and bool(lamp.get(&"broken")):
@@ -277,6 +283,75 @@ func _physics_process(delta: float) -> void:
 		wake()
 		return
 	_heat(CHECK_EVERY)
+
+
+# --- At rest (#1535) -----------------------------------------------------------------------------
+
+## May rest: standing whole on what it found (not hung by a hook: a swing reads its joist every tick),
+## it stops its own tick, and one shared look (`_poll_resting`) gives each resting prop its quarter-second
+## look (`_look`: its light, its footing, the flames) as its tick did; whatever moves it (knocked, a
+## blast, a hand, its table going over) wakes it first (`wake`, `take_up`, `put_down`). ~450 glass props
+## in the valley's rooms each ticked a frame to find nothing to do. `--no-prop-rest` or
+## `set_rest_all(false)` for the old way (the bench's A/B).
+static var rest_all := not "--no-prop-rest" in OS.get_cmdline_user_args()
+var resting := false
+static var _resting: Array[GlassProp] = []
+static var _poll_at := 0
+static var _polling := false
+
+
+func _maybe_rest() -> void:
+	if not rest_all or resting or loose or broken or held or not _footed or _pivot != null \
+			or not is_inside_tree():
+		return
+	resting = true
+	set_physics_process(false)
+	_resting.append(self)
+	if not _polling:
+		_polling = true
+		get_tree().physics_frame.connect(_poll_resting)
+
+
+## Its tick back.
+func rouse() -> void:
+	if not resting:
+		return
+	resting = false
+	_resting.erase(self)
+	set_physics_process(true)
+
+
+static func set_rest_all(on: bool) -> void:
+	rest_all = on
+	if not on:
+		for p: GlassProp in _resting.duplicate():
+			if is_instance_valid(p):
+				p.rouse()
+
+
+## A fifteenth of the resting props a physics frame, each its look every quarter second (CHECK_EVERY).
+static func _poll_resting() -> void:
+	var n := _resting.size()
+	if n == 0:
+		return
+	var each := ceili(n / (CHECK_EVERY * Engine.physics_ticks_per_second))
+	for k in mini(each, n):
+		_poll_at = (_poll_at + 1) % _resting.size()
+		var p := _resting[_poll_at]
+		if not is_instance_valid(p) or not p.is_inside_tree():
+			_resting.remove_at(_poll_at)
+			if _resting.is_empty():
+				break
+			continue
+		p._look()
+		if p.loose or p.broken:
+			p.rouse()
+		if _resting.is_empty():
+			break
+
+
+func _exit_tree() -> void:
+	rouse()  # (put back in a tree, it ticks and rests again from there)
 
 
 # --- What it stands on ---------------------------------------------------------------------------
@@ -341,6 +416,7 @@ func _on_support_loose() -> void:
 func wake(velocity := Vector3.ZERO) -> void:
 	if loose or broken:
 		return
+	rouse()
 	loose = true
 	_swinging = false
 	StaticBatch.release_in(get_tree(), self)
@@ -722,6 +798,7 @@ func set_litres(l: float) -> void:
 func take_up(holder: Node3D, xf: Transform3D) -> void:
 	if broken or held:
 		return
+	rouse()
 	if is_inside_tree():
 		StaticBatch.release_in(get_tree(), self)
 	if loose:
@@ -768,6 +845,7 @@ func put_down(host: Node, xf: Transform3D) -> void:
 	_footed = false
 	_frames = 0
 	_under.clear()
+	rouse()
 
 
 ## Let go of in the air (dropped from a hand, `velocity` with it): it falls, and breaks if it lands hard.
