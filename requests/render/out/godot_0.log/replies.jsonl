@@ -3,14 +3,17 @@
 {"command": "Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 2000 Ada Generation", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[real look] on", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[real sky] on", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "lamps in the building: 8", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "lamps in the building: 9", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "variant: {  }", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "saved /job/out/undertaker/showroom.png (10647 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "saved /job/out/undertaker/parlour.png (1990 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "saved /job/out/undertaker/bench.png (11561 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "saved /job/out/undertaker/coffins.png (968 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "saved /job/out/undertaker/embalming.png (1393 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "saved /job/out/undertaker/ice.png (552 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "saved /job/out/undertaker/parlour.png (1833 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "saved /job/out/undertaker/coffins.png (1920 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "saved /job/out/undertaker/embalming.png (2358 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "saved /job/out/undertaker/ice.png (1178 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "saved /job/out/undertaker/showroom_coffins.png (8366 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "saved /job/out/undertaker/rack.png (1429 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "saved /job/out/undertaker/embalming_shelves.png (13275 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "saved /job/out/undertaker/lid.png (1623 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "saved /job/out/undertaker/ice_bin.png (853 draws)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: setup2 (main/main.cpp:3581)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -42,7 +45,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_buildings (res://src/world/valley_world.gd:425)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:103)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_saloon_dress_bed_4/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -59,7 +62,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_buildings (res://src/world/valley_world.gd:425)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:103)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_undertaker_dress_bed/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -76,7 +79,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_buildings (res://src/world/valley_world.gd:425)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:103)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_undertaker_dress_wreath/frame: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -93,7 +96,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_buildings (res://src/world/valley_world.gd:425)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:103)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_undertaker_dress_cooling_board/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -110,7 +113,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_buildings (res://src/world/valley_world.gd:425)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:103)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pew_E0/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -127,7 +130,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pew_E1/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -144,7 +147,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pew_E2/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -161,7 +164,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pew_E3/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -178,7 +181,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pew_E4/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -195,7 +198,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pew_E5/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -212,7 +215,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pew_W0/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -229,7 +232,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pew_W1/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -246,7 +249,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pew_W2/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -263,7 +266,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pew_W3/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -280,7 +283,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pew_W4/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -297,7 +300,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pew_W5/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -314,7 +317,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pulpit/front: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -331,7 +334,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pulpit/side_l: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -348,7 +351,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: valley_church_dress_pulpit/side_r: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -365,7 +368,7 @@
 {"command": "[10] _ready (res://src/structures/structure.gd:247)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[11] _make_church (res://src/world/valley_world.gd:455)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[12] _ready (res://src/world/valley_world.gd:104)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[13] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: PropKit: harlan_cabin_dress_bed/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its \"draw\" left out)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: push_warning (core/variant/variant_utility.cpp:1033)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "GDScript backtrace (most recent call first):", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
@@ -384,8 +387,8 @@
 {"command": "[12] _ready (res://src/structures/homestead.gd:44)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[13] _make_homesteads (res://src/world/valley_world.gd:486)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "[14] _ready (res://src/world/valley_world.gd:106)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "[15] _run (res://experiments/building_lab/undertaker/render_valley.gd:69)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "[15] _run (res://experiments/building_lab/undertaker/render_valley.gd:79)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "WARNING: 7 RIDs of type \"Texture\" were leaked.", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: finalize (servers/rendering/rendering_device.cpp:8900)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
-{"command": "WARNING: 213 ObjectDB instances were leaked at exit (run with `--verbose` for details).", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "WARNING: 214 ObjectDB instances were leaked at exit (run with `--verbose` for details).", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
 {"command": "at: cleanup (core/object/object.cpp:2536)", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
