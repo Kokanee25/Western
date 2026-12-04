@@ -278,6 +278,7 @@ var _tickers_changed := true
 ## Those of them that say whether he may tick slowly, and whether he's in trouble (PeopleTick's bands).
 var _slow_says: Array[Node] = []
 var _trouble_says: Array[Node] = []
+var _rest_says: Array[Node] = []
 ## His tick band (PeopleTick, step 4b): 0 near (every tick), 1 middle, 2 far, by his distance with
 ## a margin each way; what he's owed of the ticks he was left out of (s), and this tick's delta
 ## (the tick's own and what he was owed). Woken (`wake`): he ticks next tick whatever his band.
@@ -291,6 +292,11 @@ var woken := false
 ## with no player or the bands off): his senses look at another calm man every
 ## `PeopleTickTuning.calm_look_every`th look (Senses; #881).
 var tick_calm := false
+## The tier by sight (PeopleTick; sixty-people step 3): the physics tick he was last seen by the
+## player, whether he was in the camera's view last tick, and his last line from the camera (clear).
+var seen_tick := -1000000
+var sight_view := false
+var sight_clear := false
 var parts := {}  ## segment -> the physics body carrying it (AnimatableBody3D, RigidBody3D when limp)
 ## Standing, his parts (and hat) out of the tree's moves, placed in the physics when something may meet
 ## them (PartsSync, #1471): when, and where his chest was.
@@ -487,6 +493,9 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	PeopleTick.leave(self)
 	PartsSync.forget(self)
+	if _rig_id >= 0:
+		rig_core.remove(_rig_id)
+		_rig_id = -1
 
 
 ## One of his nodes with a tick of its own (`tick(delta)`), ticked after him by PeopleTick.
@@ -499,6 +508,8 @@ func add_ticker(n: Node) -> void:
 			_slow_says.append(n)
 		if n.has_method(&"in_trouble"):
 			_trouble_says.append(n)
+		if n.has_method(&"can_rest"):
+			_rest_says.append(n)
 
 
 func remove_ticker(n: Node) -> void:
@@ -506,12 +517,70 @@ func remove_ticker(n: Node) -> void:
 	_tickers_changed = true
 	_slow_says.erase(n)
 	_trouble_says.erase(n)
+	_rest_says.erase(n)
 
 
 ## Something to react to (a noise he heard, a deed done to him): he ticks next tick, whatever his
 ## band (PeopleTick, step 4b).
 func wake() -> void:
 	woken = true
+	if resting:
+		end_rest()
+
+
+# --- At rest (sixty-people step 4, #1486) ------------------------------------------------------
+
+## Lying limp and still (`can_rest`): PeopleTick ticks him only every `PeopleTickTuning.rest_every`th
+## tick, with the time he was owed (he bleeds, dies, stiffens at the right rate), and his bones stop
+## following the ragdoll (it's asleep: they'd be put where they are). Anything that touches him ends
+## it there and then (`wake`: a ball, a push, a blast, fire, a hand on him) or by the next tick
+## (PeopleTick asks `can_rest` every tick: a piece of him woken in the physics, dragged, carried).
+var resting := false
+## Ticks in a row PeopleTick has found him able to rest (he rests past `rest_after`).
+var rest_still := 0
+
+
+## May he rest? Limp and lying still: not getting up, held, dragged or carried; nothing of his fall
+## still going (its tone, his brace, a throw, a landing, a dying hand, pieces apart or let through);
+## every piece of him asleep in the physics (Jolt's own sleep: nothing pushes him); not about to get
+## up of himself; and each of his nodes that says (`can_rest`) agrees.
+func can_rest() -> bool:
+	return rest_reason() == &""
+
+
+## Why he can't rest (the first of `can_rest`'s rules he fails; &"" when he can): for the bench's counts.
+func rest_reason() -> StringName:
+	if not limp:
+		return &"up"
+	if rising or carried or dragged_by != null or woken:
+		return &"held"
+	if _dying_on or _thrown_t >= 0.0 or _brace_t >= 0.0 or _fall_t >= 0.0 or not _fall_v.is_empty() \
+			or not _tone.is_empty():
+		return &"falling"
+	if not _apart.is_empty() or not _spared.is_empty():
+		return &"apart"
+	if rise_ok and physiology.alive and not keep_down:
+		return &"rising"  # an unhurt fall: he gets up in a moment
+	for rb: Variant in parts.values():
+		if rb is RigidBody3D and is_instance_valid(rb) and not (rb as RigidBody3D).sleeping:
+			return &"moving"
+	for n: Node in _rest_says:
+		if is_instance_valid(n) and not n.call(&"can_rest"):
+			return &"node"
+	return &""
+
+
+## PeopleTick: he's at rest from this tick.
+func begin_rest() -> void:
+	resting = true
+	set_process(false)  # his bones stay where the sleeping ragdoll has them
+
+
+## He's touched (or PeopleTick found him so): his bones follow the ragdoll again, this frame.
+func end_rest() -> void:
+	resting = false
+	if limp:
+		set_process(true)
 
 
 ## May PeopleTick tick him less often while he's far off (step 4b)? Only on his feet and going
@@ -693,6 +762,7 @@ func _build() -> void:
 			shape.position = ((c[0] as Vector3) + (c[1] as Vector3)) * 0.5 - center
 			part.add_child(shape)
 		parts[sid] = part
+		_parts_made += 1
 		var vis := Node3D.new()
 		vis.name = "Visual"
 		part.add_child(vis)
@@ -1180,19 +1250,338 @@ func _cloth(what: String, colour: Color, style: StringName, cull_back := true) -
 func _update_skeleton(placed := {}, dt := 0.0) -> void:
 	if skeleton == null:
 		return
+	var rig_native := flat_skeleton and native_rig and rig_core != null
+	# Native (step 5c): his 17 bones set by rig_core from his parts' places at his queue (the same
+	# places as `placed`: _track_carry read them just now), then his rig. Else (no plugin, not
+	# registered) the 17 here, and his rig flat.
+	if rig_native and native_bones:
+		var pelvis := _skel_rig_native(dt, 2 if placed.is_empty() else 1)
+		if not is_nan(pelvis.x):
+			_pose_fingers()
+			if limp or is_inf(pelvis.x):
+				_keep_in_cull_box(skeleton.global_transform.affine_inverse())
+			else:
+				_keep_in_cull_box(Transform3D.IDENTITY, pelvis)
+			return
 	var inv := skeleton.global_transform.affine_inverse()
+	var flat := flat_skeleton
+	if flat and _skel_poses.size() != skeleton.get_bone_count():
+		_skel_poses.resize(skeleton.get_bone_count())
 	for i in _bone_parts.size():
 		var sid := _bone_parts[i]
+		var pose: Transform3D
 		if placed.has(sid):
-			skeleton.set_bone_pose(i, inv * (placed[sid] as Transform3D))
-			continue
-		var part: Node3D = parts.get(sid)
-		if part != null and is_instance_valid(part) and part.is_inside_tree():
-			skeleton.set_bone_pose(i, inv * part.global_transform)
-	_pose_deform(dt)
-	PeopleBodies.pose_shoulders(skeleton, _shoulders)
+			pose = inv * (placed[sid] as Transform3D)
+		else:
+			var part: Node3D = parts.get(sid)
+			if part != null and is_instance_valid(part) and part.is_inside_tree():
+				pose = inv * part.global_transform
+			else:
+				if flat:
+					_skel_poses[i] = skeleton.get_bone_pose(i)  # not moved: the rig reads it as it is
+				continue
+		skeleton.set_bone_pose(i, pose)
+		if flat:
+			_skel_poses[i] = pose
+	if rig_native and not native_bones and not is_nan(_skel_rig_native(dt, 0).x):
+		pass  # (the A/B's before: the 17 here, the rig native)
+	elif flat:
+		_skel_rig_pose(dt)
+	else:
+		_pose_deform(dt)
+		PeopleBodies.pose_shoulders(skeleton, _shoulders)
 	_pose_fingers()
 	_keep_in_cull_box(inv)
+
+
+# --- His deform rig and shoulder helpers, flat (sixty-people step 5) ---------------------------
+
+## The A/B switch (perf_bench `--flat-ab`): on, the deform rig's and shoulder helpers' poses are
+## worked out flat (`_skel_rig_pose`) from the 17 bones' poses as he just set them; off, as before
+## (`DeformRig.pose`, `PeopleBodies.pose_shoulders`: each bone's pose read back from the skeleton,
+## the maths through a script's functions). The same bones either way (tests/test_people_tick.gd).
+static var flat_skeleton := true
+## Bone index -> its pose this tick: the 17 as set, those of the rig worked out from them.
+var _skel_poses: Array[Transform3D] = []
+## The deform rig (DeformRig.Bone) and the shoulder helpers (PeopleBodies.ShoulderBone) as his own
+## packed arrays (`_skel_rig`, taken once and again if his rig changes), so the maths is a flat run
+## of his own members and locals, with no other object's fields read and no script function called.
+## (Flat, it's about half the time; it was written for the worker pool, where a script's calls and
+## other objects' fields take a shared name's count, and Transform3D and Basis values the engine's
+## shared allocator, on every worker at once: four workers ran it slower than one. docs/briefs/
+## sixty-people.md step 5.)
+var _skel_rig_n := -1
+var _dr_bone := PackedInt32Array()
+var _dr_kind := PackedInt32Array()
+var _dr_side := PackedInt32Array()
+var _dr_parent := PackedInt32Array()
+var _dr_child := PackedInt32Array()
+var _dr_pivot := PackedVector3Array()
+var _dr_axis := PackedVector3Array()
+var _dr_hang := PackedVector3Array()
+var _dr_share := PackedFloat32Array()
+var _dr_rest: Array[Transform3D] = []
+var _dr_punrest: Array[Transform3D] = []
+var _dr_cunrest: Array[Transform3D] = []
+var _sh_bone := PackedInt32Array()
+var _sh_chest := PackedInt32Array()
+var _sh_arm := PackedInt32Array()
+var _sh_pivot := PackedVector3Array()
+var _sh_share := PackedFloat32Array()
+var _sh_rest: Array[Transform3D] = []
+var _sh_cunrest: Array[Transform3D] = []
+var _sh_aunrest: Array[Transform3D] = []
+## A shoulder helper's chest bone that neither the 17 nor the rig sets (read from the skeleton).
+var _sh_read := PackedInt32Array()
+## The tuning's clavicle numbers, taken once a physics frame for everyone (SkeletonTuning:
+## clav_blend, clav_raise_from, clav_rise_per_deg, clav_drop_max, clav_rise_max,
+## clav_forward_per_reach, clav_back_per_deg, clav_back_max, clav_forward_max).
+static var _skel_tn := PackedFloat32Array()
+static var _skel_tn_frame := -1
+
+
+## The rig's numbers into his packed arrays.
+func _skel_rig() -> void:
+	_skel_rig_n = _deform.size() * 100 + _shoulders.size()
+	for arr: Variant in [_dr_bone, _dr_kind, _dr_side, _dr_parent, _dr_child, _dr_pivot, _dr_axis, _dr_hang,
+			_dr_share, _dr_rest, _dr_punrest, _dr_cunrest, _sh_bone, _sh_chest, _sh_arm, _sh_pivot,
+			_sh_share, _sh_rest, _sh_cunrest, _sh_aunrest, _sh_read]:
+		arr.clear()
+	for e in _deform:
+		_dr_bone.append(e.bone)
+		_dr_kind.append(e.kind)
+		_dr_side.append(e.side)
+		_dr_parent.append(e.parent)
+		_dr_child.append(e.child)
+		_dr_pivot.append(e.pivot)
+		_dr_axis.append(e.axis)
+		_dr_hang.append(e.hang)
+		_dr_share.append(e.share)
+		_dr_rest.append(e.rest)
+		_dr_punrest.append(e.parent_unrest)
+		_dr_cunrest.append(e.child_unrest)
+	for e in _shoulders:
+		_sh_bone.append(e.bone)
+		_sh_chest.append(e.chest)
+		_sh_arm.append(e.arm)
+		_sh_pivot.append(e.pivot)
+		_sh_share.append(e.share)
+		_sh_rest.append(e.rest)
+		_sh_cunrest.append(e.chest_unrest)
+		_sh_aunrest.append(e.arm_unrest)
+		if e.chest >= _bone_parts.size() and not _dr_bone.has(e.chest):
+			_sh_read.append(e.chest)
+
+
+## The clavicle numbers of the tuning, taken once a physics frame (`_skel_tn`).
+static func skel_tuning() -> PackedFloat32Array:
+	var f := Engine.get_physics_frames()
+	if f != _skel_tn_frame or _skel_tn.is_empty():
+		_skel_tn_frame = f
+		var t := SkeletonTuning.shared()
+		_skel_tn = PackedFloat32Array([t.clav_blend, t.clav_raise_from, t.clav_rise_per_deg, t.clav_drop_max,
+				t.clav_rise_max, t.clav_forward_per_reach, t.clav_back_per_deg, t.clav_back_max, t.clav_forward_max])
+	return _skel_tn
+
+
+# --- His rig, native (sixty-people step 5b, #1496) ----------------------------------------------
+
+## The plugin's RigCore (rig.rs): every man's deform rig and shoulder helpers, the maths of
+## `_skel_rig_pose` in Rust. Without the plugin (the web build) or with `--rig-core=script`, null,
+## and the flat GDScript does it.
+static var rig_core: Object = ClassDB.instantiate(&"RigCore") \
+		if ClassDB.class_exists(&"RigCore") and not "--rig-core=script" in OS.get_cmdline_user_args() else null
+## The A/B switch (perf_bench `--rig-ab`): on, the rig native (with `flat_skeleton`); off, flat GDScript.
+static var native_rig := true
+## The A/B switch (perf_bench `--bones-ab`, step 5c): on, his 17 bones set by rig_core too; off, by
+## the loop in `_update_skeleton` (the rig still native).
+static var native_bones := true
+## Step 5d (#1515): a man wholly on his library clip (most standing and walking men) has his joints set
+## by the plain path, `_pose_writes_lib`: the same sets as the general loop, which stays for everyone
+## else and for the A/B (`perf_bench --pose-ab`).
+static var flat_pose := true
+## While PeopleTick runs everyone's tick (`rig_batch_open`), a standing man is only queued, and
+## PeopleTick poses every queued man's rig in one call after the last tick (`rig_batch_run`). Else
+## (limp, a test, a pose set outside the tick) his rig is posed there and then.
+static var _rig_batch := false
+## His id in rig_core (-1: not registered); his rig's `_skel_rig_n` when he was; `_parts_made` when
+## his parts were given it (`set_parts`).
+var _rig_id := -1
+var _rig_n := -1
+var _rig_parts := -1
+## Counts each time his parts are made anew (built, limp, up again): rig_core is given them again.
+var _parts_made := 0
+
+
+static func rig_batch_open() -> void:
+	_rig_batch = rig_core != null
+
+
+## Every queued man's rig posed and set (PeopleTick, after everyone's tick).
+static func rig_batch_run() -> void:
+	_rig_batch = false
+	if rig_core != null:
+		rig_core.run(DeformRig.on, skel_tuning())
+
+
+## Him registered with rig_core (again when his rig has changed): his packed arrays.
+func _rig_register() -> void:
+	if _skel_rig_n != _deform.size() * 100 + _shoulders.size():
+		_skel_rig()
+	if _rig_id >= 0:
+		rig_core.remove(_rig_id)
+	var dr_i := PackedInt32Array()
+	var dr_f := PackedFloat32Array()
+	var lifts := PackedVector2Array()
+	for k in _dr_bone.size():
+		dr_i.append_array([_dr_bone[k], _dr_kind[k], _dr_side[k], _dr_parent[k], _dr_child[k]])
+		var p := _dr_pivot[k]
+		var a := _dr_axis[k]
+		var h := _dr_hang[k]
+		dr_f.append_array([p.x, p.y, p.z, a.x, a.y, a.z, h.x, h.y, h.z, _dr_share[k]])
+		for t: Transform3D in [_dr_rest[k], _dr_punrest[k], _dr_cunrest[k]]:
+			dr_f.append_array(_twelve(t))
+		lifts.append(_deform[k].lift)
+	var sh_i := PackedInt32Array()
+	var sh_f := PackedFloat32Array()
+	for k in _sh_bone.size():
+		sh_i.append_array([_sh_bone[k], _sh_chest[k], _sh_arm[k]])
+		var p := _sh_pivot[k]
+		sh_f.append_array([p.x, p.y, p.z, _sh_share[k]])
+		for t: Transform3D in [_sh_rest[k], _sh_cunrest[k], _sh_aunrest[k]]:
+			sh_f.append_array(_twelve(t))
+	_rig_id = rig_core.add(skeleton, dr_i, dr_f, sh_i, sh_f, lifts)
+	_rig_n = _skel_rig_n
+	_rig_parts = -1
+	if _rig_id < 0:
+		push_error("%s: rig_core refused his rig" % name)
+
+
+## A transform as rig.rs takes it: its basis' rows, then its origin.
+static func _twelve(t: Transform3D) -> PackedFloat32Array:
+	var b := t.basis
+	return PackedFloat32Array([b.x.x, b.y.x, b.z.x, b.x.y, b.y.y, b.z.y, b.x.z, b.y.z, b.z.z,
+			t.origin.x, t.origin.y, t.origin.z])
+
+
+## His 17 bones set by rig_core now (`bones`: RigCore.queue's 1, from his tick's places, or 2, only
+## parts in the tree) and his rig's poses queued for PeopleTick's one call, or posed now
+## (`_rig_batch`). His pelvis in the skeleton's space (RigCore.queue: +INF, work it out), or NaN if
+## rig_core hasn't him (nothing set: the script does it all).
+func _skel_rig_native(dt: float, bones: int) -> Vector3:
+	if _rig_id < 0 or _rig_n != _deform.size() * 100 + _shoulders.size():
+		_rig_register()
+		if _rig_id < 0:
+			return Vector3(NAN, NAN, NAN)
+	if _rig_parts != _parts_made:
+		var nodes := []
+		for sid in _bone_parts:
+			var part: Variant = parts.get(sid)
+			nodes.append(part if part is Node3D and is_instance_valid(part) else null)
+		rig_core.set_parts(_rig_id, nodes, _bone_parts.find(&"pelvis"))
+		_rig_parts = _parts_made
+	var drive := PackedFloat32Array()
+	if DeformRig.on and not _deform.is_empty():
+		var d := _deform_drive()
+		var ex: Array = d[0]
+		var cq: Array = d[1]
+		var cw: Array = d[2]
+		var q0: Quaternion = cq[0] if cq[0] is Quaternion else Quaternion.IDENTITY
+		var q1: Quaternion = cq[1] if cq[1] is Quaternion else Quaternion.IDENTITY
+		var w0 := float(cw[0]) if cq[0] is Quaternion else 0.0
+		var w1 := float(cw[1]) if cq[1] is Quaternion else 0.0
+		var e0: Vector2 = ex[0]
+		var e1: Vector2 = ex[1]
+		if e0 != Vector2.ZERO or e1 != Vector2.ZERO or w0 != 0.0 or w1 != 0.0:
+			drive = PackedFloat32Array([e0.x, e0.y, e1.x, e1.y, q0.x, q0.y, q0.z, q0.w, q1.x, q1.y, q1.z, q1.w, w0, w1])
+	var pelvis: Vector3 = rig_core.queue(_rig_id, dt, drive, bones)
+	if is_nan(pelvis.x):
+		return pelvis
+	if not _rig_batch:
+		rig_core.run(DeformRig.on, skel_tuning())
+	return pelvis
+
+
+## The deform rig's poses and the shoulder helpers', set, from the 17 in `_skel_poses`: the maths
+## of `DeformRig.bone_pose` (with `twist_of`, `clavicle_turn`) and `PeopleBodies.shoulder_pose`,
+## inline (change both). A clavicle's lift (the rig's one state) stays on his DeformRig.Bone.
+func _skel_rig_pose(dt: float) -> void:
+	if _skel_rig_n != _deform.size() * 100 + _shoulders.size():
+		_skel_rig()
+	var tn := skel_tuning()
+	var on := DeformRig.on
+	var extra := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
+	var clip: Array[Quaternion] = [Quaternion.IDENTITY, Quaternion.IDENTITY]
+	var clip_w := PackedFloat32Array([0.0, 0.0])
+	if on and not _deform.is_empty():
+		var d := _deform_drive()
+		for k in 2:
+			extra[k] = d[0][k]
+			if d[1][k] is Quaternion:
+				clip[k] = d[1][k]
+				clip_w[k] = float(d[2][k])
+	for k in _dr_bone.size():
+		var mp := _skel_poses[_dr_parent[k]] * _dr_punrest[k]
+		var mc := _skel_poses[_dr_child[k]] * _dr_cunrest[k]
+		var kind := _dr_kind[k]
+		var pose_k: Transform3D
+		if not on:
+			pose_k = (mc if kind == 1 else mp) * _dr_rest[k]
+		else:
+			var rel := (mp.basis.inverse() * mc.basis).get_rotation_quaternion()
+			var turn: Quaternion
+			if kind == 0:
+				var side := _dr_side[k]
+				var e := _deform[k]
+				var want := extra[side] if side < 2 else Vector2.ZERO
+				var lift := want if dt <= 0.0 else e.lift.lerp(want, clampf(dt * tn[0], 0.0, 1.0))
+				e.lift = lift
+				# (`DeformRig.clavicle_turn`.)
+				var arm := rel * _dr_hang[k]
+				var raise := rad_to_deg(acos(clampf(-arm.y, -1.0, 1.0)))
+				var past := maxf(0.0, raise - tn[1])
+				var rise := clampf(past * tn[2] + lift.x, -tn[3], tn[4])
+				var fwd := clampf(-arm.z * tn[5] - past * tn[6] + lift.y, -tn[7], tn[8])
+				var axis := _dr_axis[k]
+				var up_axis := axis.cross(Vector3.UP).normalized()
+				var fwd_axis := axis.cross(Vector3.FORWARD).normalized()
+				turn = Quaternion(fwd_axis, deg_to_rad(fwd)) * Quaternion(up_axis, deg_to_rad(rise))
+				var cw := clip_w[side] if side < 2 else 0.0
+				if cw > 0.0:
+					turn = turn.slerp(clip[side], clampf(cw, 0.0, 1.0))
+			else:
+				# (`DeformRig.twist_of`.)
+				var axis := _dr_axis[k]
+				var v := Vector3(rel.x, rel.y, rel.z)
+				var p := axis * v.dot(axis)
+				var tw := Quaternion(p.x, p.y, p.z, rel.w)
+				if tw.length_squared() < 1e-12:
+					tw = Quaternion.IDENTITY
+				else:
+					tw = tw.normalized()
+					if tw.w < 0.0:
+						tw = -tw
+				var share := _dr_share[k]
+				turn = (rel * tw.inverse()) * Quaternion.IDENTITY.slerp(tw, share) if kind == 1 \
+						else Quaternion.IDENTITY.slerp(tw, share)
+			var b := Basis(turn)
+			var pivot := _dr_pivot[k]
+			pose_k = (mp * Transform3D(b, pivot - b * pivot)) * _dr_rest[k]
+		_skel_poses[_dr_bone[k]] = pose_k
+		skeleton.set_bone_pose(_dr_bone[k], pose_k)
+	for c in _sh_read:
+		_skel_poses[c] = skeleton.get_bone_pose(c)
+	for k in _sh_bone.size():
+		# (`PeopleBodies.shoulder_pose`.)
+		var mc := _skel_poses[_sh_chest[k]] * _sh_cunrest[k]
+		var rel := mc.affine_inverse() * (_skel_poses[_sh_arm[k]] * _sh_aunrest[k])
+		var share := _sh_share[k]
+		var b := Basis(Quaternion.IDENTITY.slerp(rel.basis.get_rotation_quaternion(), share))
+		var pivot := _sh_pivot[k]
+		var part := Transform3D(b, pivot + (rel * pivot - pivot) * share - b * pivot)
+		var pose_k := mc * part * _sh_rest[k]
+		_skel_poses[_sh_bone[k]] = pose_k
+		skeleton.set_bone_pose(_sh_bone[k], pose_k)
 
 
 ## His skin's culling box (each skin mesh's custom_aabb, in the skeleton's space, which is his
@@ -1210,19 +1599,26 @@ var _cull_box := CULL_BOX
 
 ## Moves the box when a part is outside it: every part while he's limp (each frame), else his
 ## pelvis (each tick: a man got up away from where he fell, a crawl).
-func _keep_in_cull_box(inv: Transform3D) -> void:
+## `pelvis`: his pelvis in the skeleton's space when it's known (RigCore.queue's, standing), else
+## read from his parts with `inv`.
+func _keep_in_cull_box(inv: Transform3D, pelvis := Vector3.INF) -> void:
 	var inside := _cull_box.grow(-CULL_MARGIN)
 	var lo := Vector3.INF
 	var hi := -Vector3.INF
 	var out := false
-	for sid: StringName in (parts.keys() if limp else [&"pelvis"]):
-		var part: Node3D = parts.get(sid)
-		if part == null or not is_instance_valid(part) or not part.is_inside_tree():
-			continue
-		var p := inv * part.global_position
-		out = out or not inside.has_point(p)
-		lo = lo.min(p)
-		hi = hi.max(p)
+	if pelvis != Vector3.INF:
+		out = not inside.has_point(pelvis)
+		lo = pelvis
+		hi = pelvis
+	else:
+		for sid: StringName in (parts.keys() if limp else [&"pelvis"]):
+			var part: Node3D = parts.get(sid)
+			if part == null or not is_instance_valid(part) or not part.is_inside_tree():
+				continue
+			var p := inv * part.global_position
+			out = out or not inside.has_point(p)
+			lo = lo.min(p)
+			hi = hi.max(p)
 	if not out:
 		return
 	if not limp:
@@ -1261,6 +1657,17 @@ var skinned_fingers := false
 func _pose_deform(dt: float) -> void:
 	if _deform.is_empty():
 		return
+	var d := _deform_drive()
+	DeformRig.pose(skeleton, _deform, d[0], d[1], 0.0, dt, null, d[2])
+
+
+## What drives his clavicles this tick, [extra lift a side, a clip's turn a side, its weight a
+## side], from his pose and clips (his own data only: the skeleton's half on a worker reads it).
+## DeformRig.CLAVICLES' arms, in its order.
+const CLAVICLE_ARMS: Array[StringName] = [&"upper_arm_r", &"upper_arm_l"]
+
+
+func _deform_drive() -> Array:
 	var target: Dictionary = POSES.get(pose, {}) if not limp else {}
 	var extra := [Vector2.ZERO, Vector2.ZERO]
 	for k in 2:
@@ -1278,8 +1685,7 @@ func _pose_deform(dt: float) -> void:
 			var lq: Variant = _pose_lib.get(cid) if lw > 0.0 else null
 			var lk := 0.0
 			if lq != null:
-				var arm := StringName("upper_arm_" + String(cid).right(1))
-				lk = lw * float(_lib.clav_k.get(cid, 1.0)) * (1.0 - clampf(float(_injury_w.get(arm, 0.0)), 0.0, 1.0))
+				lk = lw * float(_lib.clav_k.get(cid, 1.0)) * (1.0 - clampf(float(_injury_w.get(CLAVICLE_ARMS[k], 0.0)), 0.0, 1.0))
 			if pq != null and lk > 0.0:
 				# Both: the library's under the played clip's, as the joints are layered.
 				clip[k] = (lq as Quaternion).slerp(pq, cw)
@@ -1291,7 +1697,7 @@ func _pose_deform(dt: float) -> void:
 				# The played clip leads his arm without a channel: the drive takes it back as it comes on.
 				clip[k] = lq
 				ws[k] = lk * (1.0 - cw)
-	DeformRig.pose(skeleton, _deform, extra, clip, 0.0, dt, null, ws)
+	return [extra, clip, ws]
 
 
 ## One skinned finger bone: what it follows and the numbers its bend takes, worked out once (a
@@ -1612,6 +2018,7 @@ func people_tick(delta: float) -> void:
 
 
 func _tick(delta: float) -> void:
+	own_ticks += 1
 	var t := Prof.start()
 	_physics_step(delta)
 	Prof.stop(&"people_body", t)
@@ -1685,7 +2092,7 @@ func _physics_step(delta: float) -> void:
 		if not _apart.is_empty():
 			_rejoin_apart()
 	if limp or prone:
-		_update_pool()  # down, limp or not, he bleeds into a pool under him
+		_update_pool(delta)  # down, limp or not, he bleeds into a pool under him
 	_cough(delta)
 	var conscious := physiology.is_conscious()
 	if _was_alive and not physiology.alive:
@@ -2148,6 +2555,7 @@ func _rebuild_rig() -> void:
 		for c in rb.get_children():
 			c.reparent(part, false)
 		parts[sid] = part
+		_parts_made += 1
 	for c in get_children():
 		if c is Joint3D:
 			c.queue_free()
@@ -2625,6 +3033,50 @@ func _pose_writes(delta: float, snap: bool) -> void:
 	# up or bound, clutching a wound, the pose has his arms and back).
 	var all_of_him := pose == &"stand"
 	var writes := 0
+	if flat_pose and lib_w >= 1.0 and _mocap_w <= 0.0 and _clip_w <= 0.0 and lib_hit.is_empty() and _injury_w.is_empty():
+		writes = _pose_writes_lib(lib)
+	else:
+		writes = _pose_writes_joints(clip, played, lib, lib_w, lib_hit, all_of_him)
+	Prof.count(&"q_writes", writes)
+	_pose_writes_after(delta, snap)
+
+
+## `_pose_writes`' joints for a man wholly on his library clip (step 5d, #1515): no mocap, played clip,
+## hit or wound's hold, so each joint the clip has is set to its turn (with what's on top of the pose on
+## top of it, in the same order) and the others to the pose's, set only if they moved, as ever. Asks
+## nothing per joint that can't apply (the clips' and the wound's lists, the slerp at full weight).
+func _pose_writes_lib(lib: Dictionary) -> int:
+	var leans := not pose_offsets.is_empty() or not gesture_offsets.is_empty() or not _stumble_lean.is_empty() \
+			or not _favour_lean.is_empty()
+	var writes := 0
+	var i := 0
+	for sid: StringName in pivots:
+		var rot := _rots[i]
+		i += 1
+		var pv := pivots[sid] as Node3D
+		var lq: Variant = lib.get(sid)
+		if lq != null:
+			_pose_set[sid] = _NOT_SET
+			var lx: Vector3 = (_flinch.get(sid, _NO_FLINCH) as Array)[0]
+			if leans:
+				lx = lx + pose_offsets.get(sid, Vector3.ZERO) + gesture_offsets.get(sid, Vector3.ZERO) \
+						+ _stumble_lean.get(sid, Vector3.ZERO) + _favour_lean.get(sid, Vector3.ZERO)
+			pv.quaternion = lq if lx == Vector3.ZERO else (lq as Quaternion) * Quaternion.from_euler(lx * (PI / 180.0))
+			writes += 1
+			continue
+		var was: Array = _pose_set.get(sid, _NOT_SET)
+		if was[0] != rot or was[1] != pv.transform:
+			pv.rotation_degrees = rot
+			writes += 1
+			_pose_set[sid] = [rot, pv.transform]
+	return writes
+
+
+## `_pose_writes`' joints in general: any layer (mocap, a played clip, the library's at part weight, a
+## hit) over the pose, joint by joint.
+func _pose_writes_joints(clip: Dictionary, played: Dictionary, lib: Dictionary, lib_w: float, lib_hit: Dictionary,
+		all_of_him: bool) -> int:
+	var writes := 0
 	var i := 0
 	for sid: StringName in pivots:
 		var rot := _rots[i]
@@ -2682,7 +3134,11 @@ func _pose_writes(delta: float, snap: bool) -> void:
 			if hp:
 				hp.quaternion = hp.quaternion * (lib_hit[sid] as Quaternion)
 				writes += 1
-	Prof.count(&"q_writes", writes)
+	return writes
+
+
+## The rest of `_pose_writes` after the joints: the rig, the hands and the tick's other pose work.
+func _pose_writes_after(delta: float, snap: bool) -> void:
 	_lib_switch()
 	_place_rig(delta, snap)
 	if _clip_w > 0.0:
@@ -3792,15 +4248,19 @@ func _grab_step(delta: float) -> void:
 ## Where a deed has put his hands this tick (WipeBar: on the bar top, at his shoulder, round a
 ## glass): side -> {at, n, k, frame}. Laid by the same IK as a hand to a wound (`_arm_to`), after
 ## the pose and before the wound's (a hand going to a wound wins, from wherever this put it); a
-## reach nobody renewed since the last tick lets the arm go back to the pose.
+## reach nobody renewed since the last tick lets the arm go back to the pose. `frame` is his own
+## tick (`own_ticks`), not the engine's: ticking every 4th (a band), a chore renewing it each of his
+## ticks keeps his hand there (#1486).
 var _reach := {}
+## His ticks so far (his body's: one each `_tick`, whatever his band).
+var own_ticks := 0
 
 
 ## Put his hand on `side` at `at` (world: the middle of the palm), palm toward `-n` (a bar top's
 ## normal: palm down on it), `k` of the way from the pose (0..1; ease it). Call it every tick he's
 ## to keep it there. False if it's out of his reach (the arm goes as far as it can).
 func reach_to(side: String, at: Vector3, n := Vector3.UP, k := 1.0) -> bool:
-	_reach[side] = {"at": at, "n": n.normalized(), "k": clampf(k, 0.0, 1.0), "frame": Engine.get_physics_frames()}
+	_reach[side] = {"at": at, "n": n.normalized(), "k": clampf(k, 0.0, 1.0), "frame": own_ticks}
 	return can_reach(side, at)
 
 
@@ -3852,7 +4312,7 @@ func hand_busy(side: String) -> bool:
 	if limp or carried or _clip != null or pose in HANDS_POSES:
 		return true
 	var r: Variant = _reach.get(side)
-	if r != null and Engine.get_physics_frames() - int((r as Dictionary).frame) <= 2 and float((r as Dictionary).k) > 0.05:
+	if r != null and own_ticks - int((r as Dictionary).frame) <= 2 and float((r as Dictionary).k) > 0.05:
 		return true
 	if grab_side() == side or _dying.has(side):
 		return true
@@ -3862,7 +4322,7 @@ func hand_busy(side: String) -> bool:
 func _reach_step() -> void:
 	if _reach.is_empty():
 		return
-	var now := Engine.get_physics_frames()
+	var now := own_ticks
 	for side: String in _reach.keys():
 		var r: Dictionary = _reach[side]
 		if now - int(r.frame) > 1 or prone or not _hand_free(side):
@@ -3959,6 +4419,7 @@ func _arm_to(side: String, at: Vector3, n: Vector3, k: float, on_seg := &"", pol
 ## brings (joules; Ballistics works it out from the range, or it's a revolver's from `travelled`).
 ## Anything lighter than 6 g is a buckshot pellet.
 func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bullet_radius: float, mass := 0.0165, travelled := 99.0, blast := -1.0, projectile := &"") -> Dictionary:
+	wake()  # touched: ticks next tick, at rest or far off (#1486)
 	var seg: StringName = collider.get_meta(&"segment")
 	var xf := collider.global_transform
 	var center := anatomy.segment_center(seg)
@@ -4356,6 +4817,7 @@ var _burn_marks := 0
 
 
 func burn_marks(amount: float, from := Vector3.INF) -> void:
+	wake()  # touched: ticks next tick, at rest or far off (#1486)
 	if amount <= 0.0 or _burn_marks >= BURN_MARKS_MAX:
 		return
 	var n := clampi(int(ceil(amount * 3.0)), 1, BURN_MARKS_MAX - _burn_marks)
@@ -4480,6 +4942,7 @@ func catch_speed() -> float:
 
 
 func take_push(point: Vector3, dir: Vector3, momentum: float, joules := 0.0, by: Node = null) -> StringName:
+	wake()  # touched: ticks next tick, at rest or far off (#1486)
 	var flat := Vector3(dir.x, 0.0, dir.z)
 	dir = dir.normalized()
 	var seg := segment_at(point)
@@ -4893,7 +5356,8 @@ func mop_pool(share: float) -> void:
 	_pool.size = Vector3(r * 2.0, POOL_DEPTH, r * 2.0)
 
 
-func _update_pool() -> void:
+## `dt`: his tick's time (with what a band or rest left him owed; #1486).
+func _update_pool(dt: float) -> void:
 	if carried:
 		if _pool != null:
 			_pool = null  # left where he lay (top_level: it stays put); a new one where he's laid down
@@ -4904,7 +5368,7 @@ func _update_pool() -> void:
 	var rate := physiology.total_bleed_rate()
 	if rate <= 0.05 and _pool == null:
 		return
-	_pool_ml += rate * get_physics_process_delta_time() * (_day_cycle.time_scale if _day_cycle else time_scale)
+	_pool_ml += rate * dt * (_day_cycle.time_scale if _day_cycle else time_scale)
 	var chest: Node3D = parts[&"abdomen"]
 	if _pool == null:
 		_pool = Decal.new()
@@ -4920,7 +5384,7 @@ func _update_pool() -> void:
 	_pool.global_position = Vector3(at.x, _pool_floor(at) + POOL_DEPTH * 0.25, at.z)
 	_pool.global_rotation = Vector3.ZERO
 	_pool.size = Vector3(r * 2.0, POOL_DEPTH, r * 2.0)
-	_soak_in_pool(r, get_physics_process_delta_time())
+	_soak_in_pool(r, dt)
 
 
 ## The pool's box (m tall), laid on the floor under him (#669): it paints what lies within 15 cm
@@ -5213,6 +5677,7 @@ func go_limp(push := Vector3.ZERO) -> void:
 			c.reparent(rb, true)
 		bodies[sid] = rb
 		parts[sid] = rb
+		_parts_made += 1
 	_scale_inertia(bodies)
 	_spare_ragdoll(bodies, rig)
 	_through_the_player(bodies)
@@ -6011,6 +6476,7 @@ const LIMBS := [["hand", "forearm", "upper_arm"], ["foot", "shin", "thigh"]]
 ## off the side turned to it, less behind a wall), then ears, lungs and head, burns in the fireball, parts torn open, limbs torn off at
 ## the joint, and thrown down by the blast wind.
 func take_blast(at: Vector3, kg: float, _held := false) -> Dictionary:
+	wake()  # touched: ticks next tick, at rest or far off (#1486)
 	var bt := Blast.t()
 	var kpa := {}
 	var exclude: Array[RID] = []
@@ -6403,6 +6869,7 @@ func _distance_to_part(sid: StringName, point: Vector3) -> float:
 ## joint lets go, the stump opens and bleeds hard, and the limb goes on with `push` (m/s, over
 ## what the rest of him has: what tore it off gives it).
 func sever_limb(segment: StringName, push := Vector3.ZERO) -> void:
+	wake()  # touched: ticks next tick, at rest or far off (#1486)
 	if physiology.severed_segments.has(segment):
 		return
 	if not limp:
@@ -6528,6 +6995,7 @@ func _on_settings_changed() -> void:
 ## DESTROY_ENERGY the region is destroyed and the bone in it flies out along `dir` (world).
 ## `look` is the painted torn edge laid round it once it opens (`_gore_edge`), none for a stump's.
 func open_wound(segment: StringName, at: Vector3, energy: float, dir := Vector3.ZERO, look := &"gore_crater", soon := false) -> Dictionary:
+	wake()  # touched: ticks next tick, at rest or far off (#1486)
 	var list: Array = openings.get_or_add(segment, [])
 	var o: Dictionary = {}
 	for existing: Dictionary in list:

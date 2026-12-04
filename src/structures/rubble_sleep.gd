@@ -97,6 +97,7 @@ static func for_node(n: Node) -> RubbleSleep:
 ## Something gave way at `at`: what's held still within `radius` is let go, and the rubble within
 ## `radius` + QUIET_M is left to Jolt for QUIET_S.
 static func disturbed(n: Node, at: Vector3, radius: float) -> void:
+	PeopleTick.disturbed(at, radius)  # a man lying still on what gave way (#1486)
 	var r := for_node(n)
 	if r == null:
 		return

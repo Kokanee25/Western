@@ -9,7 +9,9 @@
   `blast.rs` (`BlastCore`, `Blast.face_impulse`'s sum and `torn_stretch`'s search: "src/blast"),
   `crash_guard.rs` (`CrashGuard`: crash handlers, minidumps, the freeze watchdog: "Bug reports"),
   `cloth.rs` + `cloth_core.rs` (`ClothCore`, our own cloth: "src/bodies"),
-  `watchdog.rs` (`QuitWatchdog`, the quit's last layer).
+  `watchdog.rs` (`QuitWatchdog`, the quit's last layer), `rig.rs` (`RigCore`, every standing man's 17 bones
+  at his queue and his deform rig and shoulder helpers in one call a tick: "src/bodies", The fuller skeleton's
+  "Native"; hold nodes as `Gd` handles checked with `is_instance_valid`, not `try_from_instance_id` each tick).
 
 - **The sight service** (`src/people/sight.gd`, `Sight`; more-cores step 3): every body on the
   world and walk layers copied from the physics server into `SightWorld` (boxes, spheres,

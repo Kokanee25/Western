@@ -1,6 +1,6 @@
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
+NVIDIA RTX 4000 Ada Generation, 595.112.07, 20475 MiB
 ## driver libraries
 libEGL_nvidia.so.0
 libGLESv1_CM_nvidia.so.1
@@ -39,16 +39,16 @@ libvdpau_nvidia.so.1
 libvulkan.so.1
 ## vulkaninfo
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX 2000 Ada Generation
+	deviceName         = NVIDIA RTX 4000 Ada Generation
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX 2000 Ada Generation
+	deviceName         = NVIDIA RTX 4000 Ada Generation
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 ## cpu
-128
-model name	: AMD EPYC 9354 32-Core Processor
+48
+model name	: AMD EPYC 7352 24-Core Processor
 present: xvfb ok
 4.7.2.stable.official.ed1daf0bf
 ls: cannot access '.godot': No such file or directory

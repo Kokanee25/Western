@@ -74,13 +74,93 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    behind you, in another building) ticks in the far band even when near; seen or heard by you, or woken
    (`HumanBody.wake`: a noise, a deed), he ticks full. Expected: people_body and brains −25-35% at +56.
    **The player:** nothing seen; a man out of sight answers a noise the next tick (`wake`), not later.
+   **Result (#1482, 2026-12-03):** `PeopleTick._sight` (tuning `by_sight`, `heard_m` 6, `sight_every` 3,
+   `seen_hold_s` 0.5, `sight_radius_m` 1, `shadow_max_m` 20): a calm man not woken, not near trouble, past
+   `heard_m` and not seen for 0.5 s ticks far. Seen: his chest (1 m round), or his shadow from the sun or moon,
+   in the camera's view, and a clear line on WORLD (glass passes) from the camera to his head or chest (the
+   shadow's middle or tip), drawn on entering the view and every 3rd tick after, all in one `Sight.lines`.
+   Aimed at, he's full through a wall too. `perf_bench --sight-ab` (on against off, alternating 30-frame blocks
+   in one game, ms a frame here): **day +56** people 20.7 → 13.6 (people_body 7.7 → 4.9, brains 1.11 → 0.79,
+   senses 4.7 → 2.6; men ticked a tick 44 → 26; 24 dropped unseen), frame −8.2; **night +56** people 19.3 →
+   13.9 (body −31%, brains −28%), frame −7.2; **day +25** people 10.4 → 7.8. The sight itself 0.12-0.22.
+   Not covered: a lamp's shadow (only the sun's and moon's are followed); a man heard past 6 m ticks far (his
+   steps land up to 1/15 s late through a wall).
 4. **Bodies at rest stop ticking** (`human_body.gd:504`: a limp or dead man ticks for good): a dead or
    knocked-out man lying still stops till touched (a hit, a hand, the ground under him gone); a man standing at
    a chore that has his hands (`civilian_brain.gd:878`) may tick in his band while his hands' work is
    unchanged. Expected: −0.5-1.5 at a fight's end, −0.3 at +56 calm. **The player:** nothing (a body moved,
    shot or dragged wakes first).
+   **Result (#1486, 2026-12-03):** `HumanBody.can_rest`, `PeopleTick` rest (LAYOUT "src/people"): a man limp
+   and still with every ragdoll piece asleep ticks every 30th tick with the time owed, his bones' `_process`
+   off; touched (ball, push, blast, fire, hand, the floor gone: `PeopleTick.disturbed`) he ticks the next tick.
+   `perf_bench --dead=10 --rest-ab --ab-blocks=16` by day, 10 shot dead and 30 s to settle (9 at rest; a
+   ragdoll on the valley's ground takes 6-30 s for Jolt to sleep it), ms here: people −1.73 at +25, −1.58 at
+   +56 (≈ −1.1 and −1.0 at Sean's), the frame −2.5 and −2.2; night +25 with 8 dead, people −0.97 (8 blocks).
+   A spot chore holding its reaches still now slows (a reach lapses by his own ticks): the men ticking full
+   for a chore went from ~3.4 a tick to 0.2 at +25 and +56; at +56 calm the frame's noise (±1 ms at 8
+   blocks) hides what it saves. Found: Jolt leaves a sleeping ragdoll in the air when its floor is freed
+   (now woken by `RubbleSleep.disturbed`).
 5. **More of the tick on the pool** (`docs/briefs/more-cores.md`): the skeleton writes and the senses' pure maths.
    Expected: −1.5 on Sean's 16 cores (−0.5 on 4). **The player:** nothing.
+   **Result (#1493, 2026-12-03): GDScript maths doesn't scale on the pool; made flat instead.** Built as planned
+   first (each standing man's bones and each look left till after everyone's tick, their maths on the workers,
+   the bones set and the lines cast on the main thread after): the skeleton's maths took 1.16 ms here on one thread
+   and **3.2 on four**. A probe (16 jobs, 4 workers) found why: a script function called (0.2-0.8× one thread),
+   another object's field read (0.2×: both by name, a shared count bumped on every worker), a static array read
+   (0.3×: a copy) contend; locals, own members, constants and built-in maths scale (2-4×), a Transform3D or Basis
+   made less (1.8-2×: the engine's allocator for them has a lock). Written flat (the rig as packed members, no
+   call, no other object read) the maths halved on one thread (0.60) and still lost on four (0.74). The existing
+   pool phase pays the same toll: `--threads-ab` at day +56, the first halves 1.94 → 1.15 ms wall on 4 workers, but
+   their summed time 1.91 → 2.95. So the deferral was dropped (it reordered the tick for nothing) and the flat maths
+   kept inline: `HumanBody._skel_rig_pose` (the deform rig's and shoulder helpers' poses from the 17 as set, no
+   read-back) and the look's plainness inline over locals (`Senses._look`, two passes). `perf_bench --flat-ab`
+   (on against off, alternating 30-frame blocks in one game; ms a frame here): **day +56** people −0.28
+   (people_skeleton 1.52 → 1.31, senses −0.09), frame −0.40; **night +56** people −0.38 (skeleton −0.29, senses
+   −0.09), frame −0.75; day +25 skeleton −0.16, night +25 −0.21 (the skeleton alone, 8 blocks). ≈ −0.2 at Sean's
+   at +56, not −1.5. **Next:** the skeleton's maths and the look's native (`addons/saltcreek_native`, one call a
+   tick for every man, wide on `pool.rs`): Rust has none of these tolls; then the prepare phase's physiology and
+   pose maths the same way, or flat. **The player:** nothing (tests: the flat rig sets the bones the old one did
+   within 1e-4, the look gives `_visibility`'s answers, the workers' game is the same with the men's senses on).
+   **5b (#1496, 2026-12-03): the rig native.** `RigCore` (addons/saltcreek_native/src/rig.rs): each man's rig
+   registered once, his tick only queues him (dt, the clavicles' drive), and PeopleTick's one call after
+   everyone's tick reads the bones the rigs hang from, does the maths (Godot's Basis and Quaternion rules written
+   out in f64) and sets the 12 bones on the main thread; the flat GDScript stays without the plugin. `perf_bench
+   --rig-ab` (native against flat GDScript, one game each; ms a frame here): people_skeleton **day +25** 0.71 →
+   0.51, **night +25** 1.21 → 0.87, **day +56** 1.50 → 0.96 (people −0.73, frame −0.66), **night +56** 1.86 → 1.25
+   (people −0.56, frame −0.61); ≈ −0.35 to −0.4 at Sean's at +56. Wide on the pool (`--rig-wide-ab`, day +25)
+   lost +0.18: the maths is a few µs a man in Rust, the pool's hand-off more; so one thread. What's left of
+   people_skeleton is the engine's set_bone_pose and get_bone_pose, the 17's loop in GDScript (a Dictionary read
+   and a Transform3D made a bone), the fingers and the culling box. **The look's plainness stays GDScript:** a few
+   lines a point inside a loop of Dictionaries and lists (flat saved 0.09 ms at +56), so a native call a looking
+   man would save hundredths. **Next:** the 17's loop native too (RigCore reading each part's place), then the
+   prepare phase's physiology and pose maths.
+   **5c (#1505, 2026-12-04): the 17 native.** Measured first (Prof in the day +25 scene, ms a frame here):
+   people_skeleton 0.67 = his queue 0.39 (in Rust 0.23-0.28, the rest `_deform_drive`'s GDScript), the batch run
+   0.15, the culling box 0.05, the fingers 0.03. Inside the queue: the 17 reads 0.035, the 17 `set_bone_pose`s
+   0.065 (~0.5 µs a bone: the engine's, as costly from GDScript), and gdext's `try_from_instance_id` a node 0.08
+   (its class check). So the loop moved as is saved nothing (`--bones-ab` 0.62 → 0.64); what saved: his nodes held
+   as handles, the 17's poses kept for the run (no read-back), his pelvis handed back for the culling box (no
+   `inv` worked out standing), the drive's arm names constant. `--bones-ab` (the 17 in Rust against the GDScript
+   loop, the rig native both): people_skeleton **day +25** 0.60 → 0.55, **day +56** 1.21 → 1.02. `--rig-ab` (all
+   native against flat GDScript, one game each): **day +25** 1.03 → 0.65, **night +25** 1.50 → 1.04, **day +56**
+   1.48 → 0.89, **night +56** 2.48 → 1.73 (the workspace ran ~1.3× slower than 5b's day). The people and frame
+   columns are within the noise. **The player:** nothing (the same bones within 1e-4). **Next:** the prepare
+   phase's physiology and pose maths; people_skeleton's floor is the engine's bone sets.
+   **5d (#1515, 2026-12-04): the prepare measured; the library men's writes flat.** Measured part by part
+   first (Prof laps, day +25, one thread, ms a frame here): **people_body 2.65** = the pose's writes 1.64
+   (the joints' loop 1.01, of which the engine's quaternion sets 0.40; the rig 0.28, reach 0.22),
+   `_track_carry` 0.30, the stand/walk checks 0.25, `PartsSync` 0.18, signs 0.10, the rest under 0.05 each;
+   **the prepare 1.11** = the pose's maths 1.01 (the library clip's `now` 0.36: choosing 0.07, sampling
+   0.12, arm swing 0.11; the joints' loop 0.43), favouring 0.02, **physiology 0.07** (nothing to move). The
+   men by day are on their library clips: about 13 a frame write ~200 joints. **Kept:** `_pose_writes_lib`
+   (`HumanBody.flat_pose`), a man wholly on his clip has his joints set without asking each what can't
+   apply (the clips' and wound's lists, a slerp at full weight). `--pose-ab` people_body: **day +25** 2.27 →
+   2.02, **night +25** 3.04 → 3.05 (the bar room's men sit on played clips: not this path), **day +56**
+   3.88 → 3.33, **night +56** 5.01 → 4.56 (16 blocks). **Tried and dropped:** the maths' joints the same
+   way (−0.02, noise) and the clip sampled straight into his frame (no gain; on the pool worse). **Not
+   native:** the sets are the floor from Rust too (5c), and the rest is a few µs a man spread over the
+   pose's dictionaries (its offsets, flinches, wounds, tracks): porting them is a rewrite of the pose, not
+   one call. **The player:** nothing (the same sets within 1e-5). **Next:** step 6 (art's).
 6. **Props that wait** (art's and the prop lab's files: their session; Sonnet): 929 kit and glass props run a
    tick each to find nothing to do; each waits for its event (a blast near, a member under it broken, fire, a
    hand) instead. A cloth on a rail sleeps (`ClothProp._carry_pins` moves its pins every tick even when the rail
@@ -94,6 +174,24 @@ and after on the same day, day and night at +25 and +56, and says what the playe
 7. **The hard case: 60 in one room** (the Railroad Saloon, its README records 55 standing men at 9-10 ms): a
    bench scene `--scene=rr_crowd` with 60 in the room, measured after 1-4; a crowd all "near" is where a tier
    by sight (3) and the grid (1) earn least. Fix what it shows. **The player:** nothing.
+   **Measured (#1538, 2026-12-04):** `perf_bench --world=valley --scene=rr_crowd` puts the Silver Spike on its pad
+   (off its lot in the game, #1298) and 60 civilians in it, 45 in the dance hall and 15 below, you inside the
+   upstairs back door (`--townsfolk=N` for another count). With steps 4, 5, 5b-5d and 6 merged in from their open
+   PRs (#1492, #1497, #1504, #1516, #1534, #1537), at Sean's: **people 23.3, physics 1.83, structures 0.71, else 9.7**
+   (the frame 54.7 ms here, p99 93, max 103). On main alone (1-3): people 29.0, physics 2.06, else 11.7, 67.7 ms here.
+   50.8 of 60 tick full (9 below, unseen, go far; the band is heard). Laps, ms here: `people_body` 13.4 (the joints'
+   sets 5.3: ~930 a frame, ~5.6 µs each with what they move; `_place_rig` 1.7; `_track_carry` 1.8; `PartsSync`
+   0.7), the prepare 3.4 (9.8 summed on the workers), senses 5.5, skeleton 3.0, **player 2.8** (`move_and_slide`
+   2.0 standing still upstairs: 98 member boxes within 1.5 m; the same with one man in the room), brains 2.3,
+   faces 2.2, bands 1.4. Else: FaceLife off saves 6.9 here, most of it the heads its gaze turns (real motion).
+   **Fixed:** `Physiology.quick_checks`: `leg_ok`/`muscle_strength` of an unhurt man answer without building
+   names or a list (they were asked by every standing man's tick and his brain). `--checks-ab`, 16 blocks a way
+   in one game: `people_body` 10.69 → 10.29 (−0.4 here, ≈ −0.26 at Sean's); people and the frame within the room's
+   noise. Test `test_anatomy`'s `test_quick_checks_answer_as_before`. **It doesn't fit:** ~0.35 ms a full man at
+   Sean's, so 60 seen men are ~5× people's 4.0. What's left is a man's tick itself, all seen: the joints' sets and
+   what they move (step 5d's floor), the prepare, the senses. **Left:** the player's slide over a building's dense
+   members (~1.3 at Sean's indoors upstairs, every scene); a cap on how many men tick full near you (a design call:
+   ask Sean); FaceLife's cost outside its timer.
 8. **Saloon B's fight with the room's ten** (C2's baseline, `results/2026-12-01_saloon_b_c2/`): C2's measure
    again after 1-4 (`--wallclock`, `--jobs=1`), its long frames and people's share against the baseline.
 

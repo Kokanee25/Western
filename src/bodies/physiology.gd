@@ -671,6 +671,8 @@ func heart_rate() -> float:
 
 ## How much of one muscle group is still working on a side (1 = whole): "leg", "arm", "grip".
 func muscle_strength(group: String, side: String) -> float:
+	if quick_checks and muscle_damage.is_empty():
+		return 1.0  # (every muscle whole: the average below is 1 whatever the group)
 	var ids: Array = _muscles(group, side)
 	var total := 0.0
 	for id: StringName in ids:
@@ -765,7 +767,27 @@ func arms_paralysed() -> bool:
 	return cut.has(&"cord_cervical")
 
 
+## The checks below asked of an unhurt man without building a name or a list (#1538, the sixty-people
+## brief's step 7: `can_stand` was ~27 us a man a tick, every standing man's, for an answer that changes
+## only when he's hurt). The same answers; false: as before (perf_bench --checks-ab's "off").
+static var quick_checks := true
+const _LEG_BONES_R := [&"femur_r", &"tibia_r", &"patella_r", &"sciatic_r"]
+const _LEG_BONES_L := [&"femur_l", &"tibia_l", &"patella_l", &"sciatic_l"]
+
+
 func leg_ok(side: String) -> bool:
+	if quick_checks:
+		# Nothing cut, broken, torn or gone: his legs hold, splinted or not.
+		if cut.is_empty() and broken.is_empty() and muscle_damage.is_empty() and severed_segments.is_empty():
+			return true
+		var r := side == "r"
+		var held_q := splinted.has(side)
+		for part: StringName in (_LEG_BONES_R if r else _LEG_BONES_L):
+			if cut.has(part) or broken.has(part) and not held_q:
+				return false
+		if muscle_strength("leg", side) < 0.3 and not held_q:
+			return false
+		return not severed_segments.has(&"shin_r" if r else &"shin_l") and not severed_segments.has(&"foot_r" if r else &"foot_l")
 	# Splinted (bind_up), a broken bone or a torn muscle holds him up, limping; a cut nerve doesn't.
 	var held := splinted.has(side)
 	for part in [&"femur_", &"tibia_", &"patella_", &"sciatic_"]:
