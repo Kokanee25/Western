@@ -135,6 +135,29 @@ Views facing the props in `render_valley.gd`: `showroom_coffins`, `rack`, `embal
 - Critic `results/2026-12-03_undertaker_u5/critic.md`, sheet `sheet.jpg`; GPU ~$0.12 (three runs). **Sean (#1500): the light
   stays, and the props needn't match the painting (an AI target): accepted as they are.**
 
+## U6, the rooms dressed dense, the main props detailed (#1503)
+
+Sean: "let's get this out of indie"; U5's blind placement critic: "rooms hold one or two hero props and little else".
+Batch `U6` in `make_spec.py` (about 90 bodies; the kit's own props first), new kit props `BATCH_U6` in `tools/props/undertaker.py`.
+- **Parlour:** two `chair`s facing the bier on its inner wall, a small `table` at the coffin's head with a `mourning_card`
+  (black-bordered, on an easel), a `flower_stand` (turned pedestal, a black urn of dried everlastings and wheat) by the window.
+- **Embalming room:** the pump's table 0.9 by 0.5 (`PUMP_TABLE`), a **brass pitcher pump** 0.44 high (body, spout, cap, an
+  iron swan-neck handle) and the **red hose coiled** flat in loops beside it (`PUMP_COIL`), its end off the front edge; on the
+  table the doctor's `instrument_tray`, a `drug_jar` and a round bottle (explicit heights: `on` reaches only its own batch);
+  a `linen_shelf` over the cooling board (folded linen, one stained); a `tin_pail`, a second `zinc_pail`, a third `carboy`.
+- **Ice room:** `ice_tools` on the back wall (tongs, a one-man ice saw, a scoop shovel, an ice pick, baked); three
+  `melt_sawdust` (a dark wet heap in a glossy pool of meltwater, baked) round the bin and the cooler's drain.
+- **Coffin store:** the rack 2.1 high with a **third tier** (`RACK_TIERS` (0.3, 0.9, 1.5), `RACK_BEARERS`: the top's four
+  carry two white children's coffins end to end, a pine one behind); a floor stack (pine under a stained one) beside the
+  safety coffin; `lids_leaning` (three lids stood on their feet against the front wall, baked; one body, their bounds);
+  a second `plank_stack` on the cross wall; two `shavings` drifts (pine curls and offcuts, baked).
+- **Detail:** `zinc_scrubbed` metal 0.8, roughness 0.26 (a sheen, colour kept), the tray's dark streak dress gone and its
+  drain's rose wider with a dark hole; `coffin_wood` and `pine_raw` grain 0.85 (pine warmer, honey), the coffins' bar handles
+  longer and stouter; the ice's edges melted round (bevel 3.5 cm), rime (`frost`) on its tops, its cracks stronger.
+- **Traps met:** the building test's man walks the store along z 8.4 and x 6.9 (the stack and the lids moved off it);
+  the valley test's man steps down onto the flags at (1.2, bz): nothing on the floor there; a hung prop's nails must be
+  inside its member's box (the linen shelf's under its board hung on air and fell).
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min

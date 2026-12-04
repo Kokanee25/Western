@@ -54,7 +54,10 @@ const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35,
 ## The bar (#1292, BarService): a round Harlan stood the house, Harlan drunk, the deputy drinking on duty; a
 ## record of its own like the table's (`rough` true, never merged with shots, told after `ROUGH_TELL_S`),
 ## `bar` the verb. Held by the men the bar names and those who saw it.
-const BAR_NEWS := [&"round", &"drunk", &"deputy", &"jibe", &"stood_sarge", &"jailed_sarge", &"jailed_drunk"]
+## The manners list's (#1274, TownManners: a row's `news`): Earl's chair sat in, his empty chair, mud tracked
+## in, the room's furniture broken; held by the man who minded it and those who saw Harlan.
+const BAR_NEWS := [&"round", &"drunk", &"deputy", &"jibe", &"stood_sarge", &"jailed_sarge", &"jailed_drunk",
+		&"earls_chair", &"empty_chair", &"tracked", &"wreck"]
 ## The card table (#1279, CardGame.you_did by ValleyFolk): what's news of it, a record of its own like a
 ## shove's (`rough` true, so never merged with shots, and not told till `ROUGH_TELL_S` after), `cards` the
 ## verb: a pot Harlan took, his bluff shown up (small, `cards`), a cheat he called true or false (`cheat`:
@@ -955,6 +958,8 @@ const PROPER := {&"earl": "Earl", &"cody": "Cody", &"doctor": "Doc"}
 
 
 func name_of(id: StringName) -> String:
+	if id == &"":
+		return "somebody"  # (a version whose `who` he's lost, _rough's "who": "The  sat in Earl's chair", #1274's bench)
 	if id == HARLAN:
 		return "the deputy" if StoryState.get_fact("nolaw.deputy", false) == true else "the new man"
 	if PROPER.has(id):
@@ -1086,6 +1091,14 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 					return "%s walked Sarge to the jail to sleep it off, %s." % [_doer(v, to), at]
 				&"jailed_drunk":
 					return "%s walked %s to the jail to sleep it off, %s." % [_doer(v, to), _whom(v), at]
+				&"earls_chair":
+					return "%s sat himself in Earl's chair, %s." % [_doer(v, to), at]
+				&"empty_chair":
+					return "%s sat in Earl's chair, %s, and Earl not cold." % [_doer(v, to), at]
+				&"tracked":
+					return "%s tracked half the street in on his boots, %s." % [_doer(v, to), at]
+				&"wreck":
+					return "%s broke up the furniture, %s." % [_doer(v, to), at]
 			return "%s took a drink on duty, %s." % [_doer(v, to), at]
 		&"night":
 			var doer := _doer(v, to)
