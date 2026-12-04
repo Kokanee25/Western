@@ -529,7 +529,7 @@ func _pin(points: Array[int], to: Node3D) -> void:
 	_pins.clear()
 	for i in points:
 		soft.set_point_pinned(i, true)
-		_pins.append([i, to, inv * soft.get_point_transform(i)])
+		_pins.append([i, to, inv * soft.get_point_transform(i), Transform3D()])
 
 
 func _release_all() -> void:
@@ -538,12 +538,19 @@ func _release_all() -> void:
 	_pins.clear()
 
 
-## The pinned points carried to where their part of him is now.
+## The pinned points carried to where their part of him is now. Only when it has moved (#1535): a point
+## moved every tick, even to where it was, keeps Jolt from letting the cloth sleep (a towel on a still rail).
 func _carry_pins() -> void:
 	var rid := soft.get_physics_rid()
 	for p: Array in _pins:
 		if is_instance_valid(p[1]):
-			PhysicsServer3D.soft_body_move_point(rid, int(p[0]), (p[1] as Node3D).global_transform * (p[2] as Vector3))
+			var xf := (p[1] as Node3D).global_transform
+			if p.size() < 4:
+				p.append(Transform3D())  # (a pin made elsewhere: GarmentCloth's)
+			elif xf == p[3]:
+				continue
+			p[3] = xf
+			PhysicsServer3D.soft_body_move_point(rid, int(p[0]), xf * (p[2] as Vector3))
 
 
 func _nearest(at: Vector3, n: int) -> Array[int]:
