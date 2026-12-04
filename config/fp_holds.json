@@ -5,6 +5,11 @@
   "ring": 59.0,
   "little": 52.0
  },
+ "colt.grip_curl": {
+  "middle": [55.0, 92.0, 55.0, 0.0],
+  "ring": [50.0, 92.0, 55.0, 17.0],
+  "little": [48.0, 92.0, 55.0, 38.0]
+ },
  "colt.trigger_rest": 36.0,
  "colt.trigger_pull": 44.0,
  "colt.thumb_rest": [
