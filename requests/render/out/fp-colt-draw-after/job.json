@@ -1,21 +1,7 @@
 {
- "ok": true,
- "started": "2026-12-04T15:34:54+00:00",
- "month_spend_before": 6.551405124996563,
- "balance_before": 3.2152246159,
- "pod": "tsi5j4j7qfrfqb",
- "gpu": "NVIDIA GeForce RTX 3090",
- "cloud": "COMMUNITY",
- "rate_per_hour": 0.22,
- "data_center": null,
- "ready_s": 28,
- "upload_s": 475,
- "job_s": 130,
- "exit": 0,
- "pod_minutes": 10.7,
- "terminated": true,
- "cost_estimate": 0.0392,
- "month_spend_after": 6.559124305543264,
- "balance_after": 3.1386979196,
- "wall_s": 647
+ "ok": false,
+ "started": "2026-12-04T19:51:32+00:00",
+ "month_spend_before": 9.728966669184047,
+ "balance_before": 14.8452923559,
+ "error": "this month's pods have cost $9.73, at the $9 cap: ask Sean (#1411)"
 }
