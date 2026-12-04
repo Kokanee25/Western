@@ -1,0 +1,55 @@
+pod: 0s packages
+pod: 23s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 575.51.03, 24576 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.575.51.03
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.575.51.03
+libnvidia-glsi.so.575.51.03
+libnvidia-glvkspirv.so.575.51.03
+libnvidia-gpucomp.so.575.51.03
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.575.51.03
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.575.51.03
+libnvidia-tls.so.575.51.03
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4210991 (1.4.303)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 575.51.03
+	apiVersion         = 4210991 (1.4.303)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 575.51.03
+## cpu
+64
+model name	: AMD Ryzen Threadripper PRO 5975WX 32-Cores
+pod: 26s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 29s screen :42 up
+pod: 29s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
+pod: 36s the request
+> Full frames are in the run's artifact (gpu-render): frames  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+pod: 37s done (0)
