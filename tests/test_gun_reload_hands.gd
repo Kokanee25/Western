@@ -71,7 +71,8 @@ func _reload_hands(metahuman: bool) -> void:
 	_step(vm.tuning.eject_time * 0.45)
 	var rod: Node3D = vm.model.parts.get("Ejector")
 	var head: Vector3 = vm.model.global_transform.affine_inverse() * (rod.global_transform * RevolverViewmodel.ROD_HEAD)
-	check(_pinch_at().distance_to(head) < 0.02, "%s: ejecting, the hand is at the rod's head (%.3f m)" % [who, _pinch_at().distance_to(head)])
+	var tip: Vector3 = vm.model.global_transform.affine_inverse() * (vm.hand.held.global_transform * (RevolverViewmodel._pinch(vm.hand.held)[2] as Vector3))
+	check(tip.distance_to(head) < 0.02, "%s: ejecting, the index's pad is on the rod's head (%.3f m)" % [who, tip.distance_to(head)])
 	check(vm._ejector > 0.5, "%s: and the rod is pushed back (%.2f)" % [who, vm._ejector])
 	check(not vm._round.visible, "%s: no round in the fingers while the rod's worked" % who)
 	_step(vm.tuning.eject_time * 0.6)
@@ -115,3 +116,23 @@ func test_reload_two_paces() -> void:
 	_step(0.4)
 	vm.reload_press()   # insert
 	check(absf(vm.state.busy - vm.tuning.insert_time) < 0.02, "hurried, the round takes the tuned %.2f s (%.2f)" % [vm.tuning.insert_time, vm.state.busy])
+
+
+## The loading hands close onto the Colt's steel (#1466): its baked contact grid still matches the gun
+## (else run tools/bake_contact.gd), and the left hand's fingers rest on it, not in the air.
+func test_contact_grid_baked_and_touched() -> void:
+	var m := ColtModel.new()
+	m.held = true
+	add_child(m)
+	await physics_frames(1)
+	var fresh := ContactGrid.build(m, ["HeldRound", "LoadPivot"])
+	var baked := ContactGrid.load_baked(ContactGrid.baked_path("colt_saa"))
+	check(baked != null, "the Colt's contact grid is baked")
+	if baked:
+		check(fresh.packed() == baked.packed(), "the bake matches the gun (%d cells, baked %d): run tools/bake_contact.gd" % [fresh.size(), baked.size()])
+	m.queue_free()
+	await _gun(false)
+	var to_gun: Transform3D = vm.model.global_transform.affine_inverse()
+	var steel := ContactGrid.of(vm.model, "colt_saa")
+	for f: String in ["index", "middle", "ring", "little"]:
+		check(steel.touches(vm.left_hand.finger_skin(f, to_gun, 1)), "the left %s finger rests on the steel" % f)

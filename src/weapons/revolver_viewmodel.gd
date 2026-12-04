@@ -40,11 +40,19 @@ const VIEW_FOV := 54.0
 ## by the grip as the right did (its mirror), the thumb up by the cylinder to turn it; the right hand
 ## comes off the grip to the gate: it pushes the ejector rod, then thumbs each round in between its
 ## thumb and index finger. Shut, the gun goes back to the right hand.
-## The left hand's place on the grip, off the right's mirrored ([metres, degrees], the gun's space).
+## The left hand's place on the grip, off the right's mirrored ([metres, degrees], the gun's space):
+## where it takes the gun as the hand-off starts.
 const L_HOLD := [Vector3.ZERO, Vector3.ZERO]
-## Its thumb, lying up the frame's left by the cylinder, and laid over the cylinder as it turns it.
-const L_THUMB := [Vector3(15.0, 60.0, 15.0), 20.0, 20.0]
-const L_THUMB_TURN := [Vector3(15.0, 30.0, 0.0), 5.0, 5.0]
+## Loading, it cradles the frame (#1466, Sean's side-on clip of a real reload), not the grip: the gun
+## across its palm, the fingers round the frame's right under the gate and the trigger guard, the
+## thumb up the left by the hammer and the cylinder. [its index knuckle (the gun's space, m), the
+## fingers' line, the palm's facing]; its fingers and thumb then close until they touch the steel.
+const L_CRADLE := [Vector3(0.004, -0.055, -0.085), Vector3(1.0, 0.0, -0.15), Vector3(0.0, 1.0, 0.0)]
+## Its thumb's tip on the cylinder's left by the hammer (the gun's space, m), and further up as it
+## rolls the cylinder round (clockwise from behind: its left side goes up). The thumb's root is
+## turned to bring the tip there (HeldHand.reach_thumb), then its bends close until it touches.
+const L_THUMB_TIP := Vector3(-0.026, 0.024, -0.03)
+const L_THUMB_TURN_TIP := Vector3(-0.024, 0.04, -0.034)
 ## Where it comes up from, and goes back to (the camera's space, from its place on the gun).
 const L_FROM := Vector3(-0.1, -0.22, 0.12)
 ## The right hand at the gate: where its pinch (between the thumb's and index's tips) holds the round,
@@ -55,6 +63,12 @@ const L_FROM := Vector3(-0.1, -0.22, 0.12)
 const R_LOAD := [Vector3(0.004, 0.0, 0.002), Vector3(0.6, -0.7, 0.4), Vector3(0.7, 0.6, 0.0)]
 const R_LOAD_GRIP := {"index": 52.0, "middle": 75.0, "ring": 85.0, "little": 88.0}
 const R_LOAD_THUMB := [Vector3(-15.0, -30.0, -15.0), 10.0, 10.0]
+## Loading, its middle, ring and little fingers curl round spare rounds held in the palm (#1466): a
+## bundle `[offset, radius]` (m) from the middle finger's knuckle in the hand's space (towards the palm
+## -X, back towards the wrist +Z), each finger closed until it touches it.
+const R_SPARE := [Vector3(-0.022, -0.01, 0.024), 0.009]
+## The index finger's pad on the ejector rod's head: this far in front of it (m, the gun's -Z).
+const ROD_PAD := 0.007
 ## The cut-off forearms' ends while loading (HeldHand.elbow_drop, from each shoulder, camera space):
 ## out to each side, so the sleeves leave by the view's lower corners, not across the middle.
 const R_ELBOW_LOAD := Vector3(0.12, -0.45, 0.0)
@@ -72,6 +86,8 @@ const HANDOFF_TIME := 0.4
 ## Between touches the loading hand draws back along its wrist's line, clear of the gun, so the
 ## cylinder and the round just seated show (as the best do it: Red Dead Redemption 2's Cattleman).
 const PARK_BACK := 0.09
+## And out to the right (the camera's space, m), clear of the left hand's fingers under the frame.
+const PARK_SIDE := Vector3(0.06, 0.02, 0.0)
 const PARK_TIME := 0.16
 ## Cocking: the share of `cock_time` the thumb takes to reach the spur before the hammer moves, how
 ## long it stays on the cocked hammer, and how long it takes to come off.
@@ -129,9 +145,13 @@ var _r_load: Array = R_LOAD
 var _r_load_grip: Dictionary = R_LOAD_GRIP
 var _r_load_thumb: Array = R_LOAD_THUMB
 var _r_pinch := Vector3.ZERO
+## The hands' contact solve (`_build_loading_hand`), by hands and holds: done once a session.
+static var _solved := {}
+var _r_index_tip := Vector3.ZERO
+var _park_side := PARK_SIDE
 var _r_basis := Basis.IDENTITY
-var _l_thumb: Array = L_THUMB
-var _l_thumb_turn: Array = L_THUMB_TURN
+var _l_thumb: Array = []
+var _l_thumb_turn: Array = []
 var _r_elbow_load := R_ELBOW_LOAD
 
 var _hammer := 0.0
@@ -228,44 +248,121 @@ func _build_loading_hand() -> void:
 	GunParts.tube(_round, "Case", 0.0058, case_len, Vector3(0, 0, -case_len * 0.5), GunParts.brass(), 10).set_meta(&"own_paint", true)
 	GunParts.tube(_round, "Bullet", 0.0053, 0.012, Vector3(0, 0, -case_len - 0.005), GunParts.lead(), 10).set_meta(&"own_paint", true)
 	_round.visible = false
-	# The left hand where the right one holds the grip, mirrored (the gun's left to its right).
-	var r_at: Transform3D = hand.held.transform
-	var off: Array = HeldHand.hold("colt.l_hold", L_HOLD)
+	# The steel the fingers close onto: the gun's own mesh as small cubes (ContactGrid), built once.
+	var steel := ContactGrid.of(model, "colt_saa", ["HeldRound", "LoadPivot"])
+	var to_gun := model.global_transform.affine_inverse() if model.is_inside_tree() else Transform3D.IDENTITY
+	var on_steel := func(pts: PackedVector3Array) -> bool: return steel.touches(pts)
+	# The left hand cradling the frame (L_CRADLE): the gun across its palm.
+	var cradle: Array = HeldHand.hold("colt.l_cradle", L_CRADLE)
 	_left_pivot = Node3D.new()
 	_left_pivot.name = "LeftPivot"
 	add_child(_left_pivot)
 	left_hand = HeldHand.new(false)
 	left_hand.name = "LeftHand"
-	var e := r_at.basis.get_euler()
-	left_hand.position = Vector3(-r_at.origin.x, r_at.origin.y, r_at.origin.z) + (off[0] as Vector3)
-	left_hand.rotation = Vector3(e.x, -e.y, -e.z) + (off[1] as Vector3) * (PI / 180.0)
+	var z := -(cradle[1] as Vector3).normalized()
+	var x := (cradle[2] as Vector3) - z * (cradle[2] as Vector3).dot(z)
+	x = x.normalized()
+	left_hand.transform = model.transform * Transform3D(Basis(x, z.cross(x), z), cradle[0])
 	_left_pivot.add_child(left_hand)
 	left_hand.build()
 	left_hand.aim_forearm(Vector3(-HandModel.FOREARM.x, HandModel.FOREARM.y, HandModel.FOREARM.z))
 	left_hand.shoulder = ShotgunViewmodel.SHOULDER_L
 	left_hand.elbow_pole = ShotgunViewmodel.ELBOW_POLE_L
 	left_hand.elbow_drop = HeldHand.hold("colt.l_elbow_load", L_ELBOW_LOAD)
-	var grip: Dictionary = HeldHand.hold("colt.grip", HandModel.GRIP)
-	for f: String in grip:
-		left_hand.grasp(f, grip[f])
-	var o: Array = HeldHand.hold("colt.index_off", HandModel.INDEX_OFF)
-	left_hand.pose_finger("index", o[0], o[1], o[2])
-	_l_thumb = HeldHand.hold("colt.l_thumb", L_THUMB)
-	_l_thumb_turn = HeldHand.hold("colt.l_thumb_turn", L_THUMB_TURN)
+	_r_load = HeldHand.hold("colt.r_load", R_LOAD)
+	_r_load_grip = (HeldHand.hold("colt.r_load_grip", R_LOAD_GRIP) as Dictionary).duplicate()
+	_r_load_thumb = HeldHand.hold("colt.r_load_thumb", R_LOAD_THUMB)
+	_r_elbow_load = HeldHand.hold("colt.r_elbow_load", R_ELBOW_LOAD)
+	_park_side = HeldHand.hold("colt.r_park_side", PARK_SIDE)
+	var l_tip: Vector3 = HeldHand.hold("colt.l_thumb_tip", L_THUMB_TIP)
+	var l_turn_tip: Vector3 = HeldHand.hold("colt.l_thumb_turn_tip", L_THUMB_TURN_TIP)
+	# Solved once for these hands and holds (a tenth to a third of a second), then kept.
+	var key := var_to_str([HeldHand.metahuman() or HeldHand.metahuman_holds, HeldHand.use_private, cradle,
+			l_tip, l_turn_tip, _r_load_grip, _r_load_thumb, HeldHand.hold("colt.r_spare", R_SPARE)])
+	var solved: Dictionary = _solved.get(key, {})
+	if solved.is_empty():
+		# The thumb turned to bring its tip to the cylinder's left, then its bends closed until it
+		# touches; the turning thumb the same. It's left at rest for the fingers' closing.
+		solved["l_thumb_turn"] = _close_thumb(left_hand, left_hand.reach_thumb(l_turn_tip, to_gun, 15.0, 10.0), on_steel, to_gun)
+		solved["l_thumb"] = _close_thumb(left_hand, left_hand.reach_thumb(l_tip, to_gun, 15.0, 10.0), on_steel, to_gun)
+		var l_grip := {}
+		for f: String in ["index", "middle", "ring", "little"]:
+			l_grip[f] = left_hand.close_until(f, on_steel, to_gun, 0.0, 110.0)
+		solved["l_grip"] = l_grip
+		# The right hand's pinch and spare fingers, at the gate.
+		hand.set_loading(1.0, hand.held.transform, _r_load_grip, _r_load_thumb)
+		_close_loading_fingers()
+		solved["r_load_grip"] = _r_load_grip.duplicate()
+		_solved[key] = solved
+		if OS.get_cmdline_user_args().has("--fit-log"):
+			print("FIT ", solved)
+	_l_thumb = solved["l_thumb"]
+	_l_thumb_turn = solved["l_thumb_turn"]
+	for f: String in solved["l_grip"]:
+		left_hand.grasp(f, solved["l_grip"][f])
 	left_hand.thumb_pose(_l_thumb[0], _l_thumb[1], _l_thumb[2])
 	left_hand.visible = false
 	# The right hand's pinch: its fingers put as they'll be at the gate, measured, and put back.
-	_r_load = HeldHand.hold("colt.r_load", R_LOAD)
-	_r_load_grip = HeldHand.hold("colt.r_load_grip", R_LOAD_GRIP)
-	_r_load_thumb = HeldHand.hold("colt.r_load_thumb", R_LOAD_THUMB)
-	_r_elbow_load = HeldHand.hold("colt.r_elbow_load", R_ELBOW_LOAD)
+	_r_load_grip = (solved["r_load_grip"] as Dictionary).duplicate()
 	hand.set_loading(1.0, hand.held.transform, _r_load_grip, _r_load_thumb)
 	var pinch := _pinch(hand.held)
 	_r_pinch = pinch[0]
+	_r_index_tip = pinch[2]
 	# The hand turned so its wrist runs back along `_r_load[1]` and its pinch lies across the round as
 	# near as that leaves it, the thumb's tip to `_r_load[2]`'s side (both as the eye sees them).
 	_r_basis = _frame(_r_load[1], _r_load[2]) * _frame(Vector3.BACK, pinch[1]).inverse()
 	hand.set_loading(0.0, hand.held.transform, _r_load_grip, _r_load_thumb)
+
+
+## A thumb's pose with its bends closed until its skin touches (`touch`): its root kept.
+static func _close_thumb(h: HeldHand, pose: Array, touch: Callable, space: Transform3D) -> Array:
+	var root: Vector3 = pose[0]
+	var b2_share := float(pose[2]) / maxf(float(pose[1]), 1.0) if float(pose[1]) > 1.0 else 0.8
+	var bend := h.close_until("thumb", touch, space, float(pose[1]), 70.0,
+			func(a: float) -> void: h.thumb_pose(root, a, a * b2_share))
+	if bend >= 70.0:
+		# Never reached the steel: it stays as it reached.
+		h.thumb_pose(root, float(pose[1]), float(pose[2]))
+		return pose
+	return [root, bend, bend * b2_share]
+
+
+## The loading hand's fingers by contact (#1466): the index closed on the thumb until their tips'
+## skins are a case's width apart (the round between them), the other three round the spare rounds
+## in the palm (R_SPARE). Where a finger never gets there its hold stays.
+func _close_loading_fingers() -> void:
+	var h := hand.held
+	var to_hand := h.global_transform.affine_inverse()
+	var thumb_tip := PackedVector3Array()
+	for p in h.surface_points("finger_thumb_%s_2" % ("r" if h.right else "l"), 0.3):
+		thumb_tip.append(to_hand * p)
+	if not thumb_tip.is_empty():
+		var case_w := 0.0116
+		var near := func(pts: PackedVector3Array) -> bool:
+			for p in pts:
+				for q in thumb_tip:
+					if p.distance_squared_to(q) < case_w * case_w:
+						return true
+			return false
+		var got := h.close_until("index", near, to_hand, 10.0, 95.0)
+		if got < 95.0:
+			_r_load_grip["index"] = got
+		else:
+			h.grasp("index", float(_r_load_grip["index"]))
+	var spare: Array = HeldHand.hold("colt.r_spare", R_SPARE)
+	var mb: Array = h.fingers.get("middle", [])
+	if mb.is_empty():
+		return
+	var centre: Vector3 = to_hand * (mb[0] as Node3D).global_position + (spare[0] as Vector3)
+	var r := float(spare[1])
+	var round_touch := func(pts: PackedVector3Array) -> bool:
+		for p in pts:
+			if Vector2(p.x - centre.x, p.z - centre.z).length() < r:
+				return true
+		return false
+	for f: String in ["middle", "ring", "little"]:
+		var got := h.close_until(f, round_touch, to_hand, 20.0, 130.0)
+		_r_load_grip[f] = got
 
 
 ## A hand's pinch, in the hand's own space: where its thumb's and index's tips meet (their midpoint)
@@ -276,10 +373,10 @@ static func _pinch(h: HeldHand) -> Array:
 	for f: String in ["index", "thumb"]:
 		var bones: Array = h.fingers.get(f, [])
 		if bones.is_empty():
-			return [Vector3(0.0, 0.0, -0.09), Vector3.UP]
+			return [Vector3(0.0, 0.0, -0.09), Vector3.UP, Vector3(0.0, 0.0, -0.09)]
 		var b := bones[-1] as Node3D
 		tips.append(inv * (b.global_transform * (h.tip_dir(b) * float(h.lengths[f][-1]))))
-	return [(tips[0] + tips[1]) * 0.5, tips[1] - tips[0]]
+	return [(tips[0] + tips[1]) * 0.5, tips[1] - tips[0], tips[0]]
 
 
 ## A frame from two lines: X along `a`, Y towards `b`.
@@ -631,18 +728,20 @@ func _animate_loading(delta: float) -> void:
 	# The right hand: its pinch on the round's base at the gate, or on the rod's head.
 	var at_gate: Vector3 = model.transform * (_load_pivot.position + (_r_load[0] as Vector3))
 	var rod: Node3D = model.parts.get("Ejector")
+	var mb := transform.basis.orthonormalized().inverse() * _r_basis
 	var at_rod := at_gate
 	if rod and is_inside_tree():
-		at_rod = global_transform.affine_inverse() * (rod.global_transform * ROD_HEAD)
+		# The index's pad just in front of the rod's head (the pinch is put where that leaves it).
+		at_rod = global_transform.affine_inverse() * (rod.global_transform * ROD_HEAD) \
+				+ model.transform.basis * Vector3(0.0, 0.0, -ROD_PAD) - mb * (_r_index_tip - _r_pinch)
 	if _eject > 0.0 or not state.gate_open:
 		_park = move_toward(_park, 0.0, delta / PARK_TIME)
 	elif _push > 0.0:
 		_park = minf(_park, 1.0 - smoothstep(0.0, PUSH_FROM, ui))
 	else:
 		_park = move_toward(_park, 1.0, delta / PARK_TIME)
-	var back: Vector3 = transform.basis.orthonormalized().inverse() * ((_r_load[1] as Vector3).normalized() * PARK_BACK)
+	var back: Vector3 = transform.basis.orthonormalized().inverse() * ((_r_load[1] as Vector3).normalized() * PARK_BACK + _park_side)
 	var pinch_at := at_gate.lerp(at_rod, reach) + back * smoothstep(0.0, 1.0, _park)
-	var mb := transform.basis.orthonormalized().inverse() * _r_basis
 	hand.set_loading(off, Transform3D(mb, pinch_at - mb * _r_pinch), _r_load_grip, _r_load_thumb)
 	# A round in the fingers when there's one to load: not while the rod's worked (it's in the palm),
 	# nor once it's home in its chamber (till the hand's back for the next).
