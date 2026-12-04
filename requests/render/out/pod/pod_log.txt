@@ -1,5 +1,5 @@
 pod: 0s packages
-pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+pod: 18s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
 NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
@@ -49,17 +49,17 @@ libvulkan.so.1
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 ## cpu
-64
-model name	: AMD EPYC 7502 32-Core Processor
-pod: 12s presenting to a virtual screen (vkcube under xvfb)
+128
+model name	: AMD EPYC 7702 64-Core Processor
+pod: 18s presenting to a virtual screen (vkcube under xvfb)
 present: xvfb ok
-pod: 14s screen :42 up
-pod: 14s unpacking the game
+pod: 21s screen :42 up
+pod: 21s unpacking the game
 ## godot
 4.7.2.stable.official.ed1daf0bf
 ls: cannot access '.godot': No such file or directory
 ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
-pod: 23s the request
+pod: 38s the request
 > name, driver_version, memory.total [MiB]  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB  (0.0 s)
@@ -150,9 +150,9 @@ nothing listening on 8737 (python3 tools/bridge.py start)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > driverInfo         = 595.112.07  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> 48  (0.0 s)
+> 128  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> model name	: AMD EPYC 7443 24-Core Processor  (0.0 s)
+> model name	: AMD EPYC 7702 64-Core Processor  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > present: xvfb ok  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
@@ -162,4 +162,4 @@ nothing listening on 8737 (python3 tools/bridge.py start)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-pod: 25s done (0)
+pod: 41s done (0)
