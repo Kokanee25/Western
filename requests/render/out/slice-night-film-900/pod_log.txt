@@ -1,0 +1,87 @@
+pod: 0s packages
+pod: 40s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+48
+model name	: AMD EPYC 7352 24-Core Processor
+pod: 41s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 43s screen :42 up
+pod: 43s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
+pod: 56s the request
+> @start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley,--mission=no_law  (62.1 s)
+game up (pid 858, port 8737)
+> wait 2  (174.0 s)
+{"cmd": "wait 2", "ok": true, "t": 2.07}
+> sit s  (0.5 s)
+{"by_chair": "", "chair": "ValleySaloonChair10", "cmd": "sit s", "did": "sat", "down_s": 0.0, "held": [], "last": "sat", "ok": true, "seated": true, "t": 2.25}
+> wait 20  (47.5 s)
+{"cmd": "wait 20", "ok": true, "t": 22.3}
+> ans_murder in 300  (122.0 s)
+{"after_s": 53.5, "at": "in", "cmd": "ans_murder in 300", "cody_d": 7.42, "ok": true, "state": "come", "t": 75.9}
+> ans_face cody  (0.2 s)
+{"cmd": "ans_face cody", "d": 7.39, "off_deg": 37.1, "ok": true, "t": 76.0}
+> ans_murder at 60  (12.3 s)
+{"after_s": 5.0, "at": "at", "cmd": "ans_murder at 60", "cody_d": 1.94, "ok": true, "state": "turn", "t": 81.07}
+> ans_murder over 60  (26.4 s)
+{"after_s": 10.5, "at": "over", "cmd": "ans_murder over 60", "cody_d": 3.11, "ok": true, "state": "shot", "t": 91.6}
+> wait 12  (31.5 s)
+{"cmd": "wait 12", "ok": true, "t": 103.63}
+> @stop  (5.2 s)
+{"cmd": "quit", "ok": true, "t": 103.73}
+> @encode /job/out/frames /job/out/film.mp4 30  (0.1 s)
+{"encoded": "/job/out/film.mp4", "ok": false, "error": "[image2 @ 0x58623c270440] Could find no file with path '/job/out/frames/%04d.png' and index in the range 0-4\n/job/out/frames/%04d.png: No such file or directory\n"}
+> @still /job/out/frames 0 /job/out/film_first.jpg  (0.1 s)
+{"still": "/job/out/film_first.jpg", "ok": false}
+pod: 538s done (1)
