@@ -16,19 +16,20 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
 ## Open
 - **The line shack's kit, L1 placed** (#1263; `tools/props/line_shack.py`, test `tests/test_line_shack_props.gd`; judge
   `docs/screenshots/judge/2026-11-26_line_shack_r2/`). Trap: the cabin test's player spot (3.5, 2.4) (README).
-- **The undertaker's props, U1-U11** (#1181 ... #1520, #1540, next #1547; `tools/props/undertaker.py` (`BATCH_U6`, `U7`, `U10`, `U11`), batches
-  U1, U6, U7, U10, U11 of its `make_spec.py`; README `experiments/prop_lab/undertaker/` ("U11"), test `tests/test_undertaker_props.gd`). Baked in
-  `tools/blender/props/undertaker.py` (finishes in `metal.py`: **linear** colours, `grain_dark`, `grain_wide`, **`grain_axis`** x/y/z and the
-  `_y`/`_z` variants: a part's grain ran along its x only; `_ribbon(drift=)`, `_long_curl`, `_lobe`, `_fold`, `_saw`, `_plane`); views in
-  `render_valley.gd` (`bench_close`, `workroom_west`). Critic U11 `results/2026-12-04_undertaker_u11/`: shavings (`shavings_drift`), trestles
-  (`pine_worn`), saw horse, tool rack, carcass CLOSE; the leant boards and coffin shells read "straw", "burlap" (grain across the boards
-  on end), the bench bare; the workroom ~40%. Melt waits on Sean (#1539). Shared numbers: `ICE_*`, `RACK_*`, `PUMP_*`, `LIDS_*`, `BOARDS_*`,
-  `LINEN_*`, `PRICE_*`, `HANDLE_BOARD`, `CLAMP_RACK`, `TOOL_RACK`, `SHAVINGS_SPREAD`, `DRIFT`, `SAW_HORSE`, `RIP_BOARD`, `BROOM*`, `CARCASS_WALLS`,
-  `BENCH_TOOLS`, `HALF_WALLS`. **make_spec.py writes `config/buildings/undertaker.json`: edit the script, never the JSON;** run the whole
-  factory. Keep clear: the store's floor along z 8.4 and x 6.9 and (1.2, 8.6); the workroom's z 9.8 from x 1.5 to 3.2, the hatch (x 3.33-6.39,
-  z 9.35-10.25), the middle trestles (5.0, 7.75); `watch_street` (7.95, 0.75). The workroom's front partition's face is at z ~5.52. `on`
+- **The undertaker's props, U1-U12** (#1181 ... #1540, #1547, next #1552; `tools/props/undertaker.py` (`BATCH_U6`, `U7`, `U10`, `U11`, `U12`), batches
+  U1, U6, U7, U10, U11, U12 of its `make_spec.py`; README `experiments/prop_lab/undertaker/` ("U12"), test `tests/test_undertaker_props.gd`). Baked in
+  `tools/blender/props/undertaker.py` (finishes in `metal.py`: **linear** colours, `grain_dark`, `grain_wide`, `grain_fine`, `grain_axis`; a part's
+  own grain by **`common.grained(part, along)`** (before `moved`; `moved`/`merged` carry it); `pine_heart`, `pine_sap`, `pine_rough`, `bench_oak`
+  (`stains`, `dents`); `_ribbon(drift=)`, `_long_curl`, `_lobe`, `_fold`, `_saw`, `_plane`); views in `render_valley.gd` (`bench_close`,
+  `workroom_west`). Critic U12 `results/2026-12-04_undertaker_u12/`: leant boards SAME/CLOSE, coffin shells planed pine, bench tools and shelf
+  CLOSE; room ~50%: stations far apart, the carcass's open end "a crate", shavings "pasta", the bench top unworn at room light. Melt waits on
+  Sean (#1539). Shared numbers: `ICE_*`, `RACK_*`, `PUMP_*`, `LIDS_*`, `BOARDS_*`, `LINEN_*`, `PRICE_*`, `HANDLE_BOARD`, `CLAMP_RACK`, `TOOL_RACK`,
+  `SHAVINGS_SPREAD`, `DRIFT`, `SAW_HORSE`, `RIP_BOARD`, `BROOM*`, `CARCASS_WALLS`, `BENCH_TOOLS`, `BENCH_UNDER`, `HALF_WALLS`, `LITTER*`.
+  **make_spec.py writes `config/buildings/undertaker.json`: edit the script, never the JSON;** run the whole factory. Keep clear: the store's
+  floor along z 8.4 and x 6.9 and (1.2, 8.6); the workroom's z 9.8 from x 1.5 to 3.2, the hatch (x 3.33-6.39, z 9.35-10.25), the middle
+  trestles (5.0, 7.75), the nail keg (6.3, 5.8); `watch_street` (7.95, 0.75). The workroom's front partition's face is at z ~5.52. `on`
   takes a prop's highest member: explicit heights. Run `--only=card_game` after dressing. A skin's thickness stands above a down-facing grid:
-  a heap's skirt ~1.4 cm under the floor. The hearse waits for a level pad.
+  a heap's skirt ~1.4 cm under the floor. Things lying on a board in a bake: lift them onto it (`floor_litter`'s `y_at`). The hearse waits for a level pad.
 - **The general store, G1 to G4 placed** (#1139, #1172, #1182, #1192; `tools/props/store_g1.py`, `store_g2.py` (numbers, kits, `STOCK` per
   board; its main also writes G3's), `store_g3.py` (the post office's `post_case` and mail, ledger, day-book, ink, cash; G4: the hung
   `hung_pails`, `hung_ham`, `hung_lantern`, `hung_boots`, bar clusters 1 to 1.3 m wide), `tools/blender/props/store_g2.py`, `store_g3.py`
@@ -48,7 +49,7 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   `results/2026-11-17_saloon_b_walls/critic.md`: skull, dress rail, trunk SAME; clock, rifle, deer head, mirror, screen,
   bottles CLOSE; spittoons DIFFERENT (the old drawn one reads as rocks: S4). **Steps 7-8 wait for #1032** (pictures and ads);
   the pronghorn is bought (up to $2, Sean #1042; no elk). No arm rail on the bar's top (Sean): the foot rail is the brass.
-- **Next:** #1547 (U12, the workroom's pine reads as boards, the bench worked on); S5's steps 7-8 once #1032's `assets/props/paintings/` is on main; then S4 (the chair and strongbox, the spittoon, the CLOSE notes).
+- **Next:** #1552 (U13, the workroom one crowded corner, the bench top worn); S5's steps 7-8 once #1032's `assets/props/paintings/` is on main; then S4 (the chair and strongbox, the spittoon, the CLOSE notes).
 - **The booze, step 4 merged** (#1222; `docs/briefs/booze.md`, `tools/props/booze.py` brands/shapes/kits, `tools/blender/props/booze.py`
   model + the one label sheet `pbr:booze_labels`): 50 bottled brands on 10 bottle kits (`variants`; a dressing entry's `variant`
   names the brand, `booze.variant_of`), 5 stencilled casks. Placed: saloon B (back bar, bar, No Law's table, Riedl's kegs, a Burnt
