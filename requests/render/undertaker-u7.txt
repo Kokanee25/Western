@@ -1,0 +1,2 @@
+# #1506 U7: the undertaker's front rooms dressed dense (price board, trimmings, counter, linens; the coffin half made, clamps, boards) and U6's leftovers (pine stack, melt, linen, pail, lid).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=showroom_front,counter,showroom_coffins,workroom_east,bench,store_west,pump_close,embalming,ice,ice_bin

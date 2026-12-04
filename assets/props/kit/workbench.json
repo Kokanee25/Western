@@ -1,5 +1,5 @@
 {
-  "_doc": "The cabinetmaker-undertaker's bench (#1181; refs: Roubo's and the Peterborough Museum's joiner's benches, the 1880s Sears catalogue's): 2.4 m long, 0.7 deep, 0.86 high, four stout raw pine legs, aprons, a lower shelf, a top of oak 70 mm thick with its tool well along the back, a quick-screw vise (a jaw, screw and guide) at the left end, bench dogs, and on it a jack plane, a handsaw and a mallet (drawn on). 11 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "The cabinetmaker-undertaker's bench (#1181; refs: Roubo's and the Peterborough Museum's joiner's benches, the 1880s Sears catalogue's): 2.4 m long, 0.7 deep, 0.86 high, four stout raw pine legs, aprons, a lower shelf, a top of oak 70 mm thick with its tool well along the back, a quick-screw vise (a jaw, screw and guide) at the left end, bench dogs, and on it (baked, #1511) a coffin's side board being planed, a wooden jack plane on it and its shavings, a try square, a mallet, two chisels and offcuts. 11 physics bodies. Written by tools/props/undertaker.py.",
   "id": "workbench",
   "kind": "members",
   "fixture": true,
@@ -228,104 +228,59 @@
           }
         },
         {
-          "look": "wood:framing",
+          "look": "pbr:bench_tools",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.5,
-                  0.036,
-                  0.11
-                ],
-                "at": [
-                  0.0,
-                  0.056,
-                  0.0
-                ]
-              },
-              {
-                "size": [
-                  0.07,
-                  0.04,
-                  0.06
-                ],
-                "at": [
-                  0.04,
-                  0.085,
-                  0.0
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "Board"
           }
         },
         {
-          "look": "prop:iron",
+          "look": "pbr:bench_tools",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.4,
-                  0.002,
-                  0.07
-                ],
-                "at": [
-                  -0.1,
-                  0.07,
-                  0.19
-                ],
-                "rot": [
-                  0.0,
-                  0.0,
-                  0.0
-                ]
-              },
-              {
-                "size": [
-                  0.07,
-                  0.03,
-                  0.02
-                ],
-                "at": [
-                  0.12,
-                  0.071,
-                  0.2
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "Plane"
           }
         },
         {
-          "look": "wood:framing",
+          "look": "pbr:bench_tools",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.2,
-                  0.03,
-                  0.05
-                ],
-                "at": [
-                  0.5,
-                  0.05,
-                  0.14
-                ]
-              },
-              {
-                "size": [
-                  0.05,
-                  0.1,
-                  0.05
-                ],
-                "at": [
-                  0.6,
-                  0.07,
-                  0.14
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "Iron"
+          }
+        },
+        {
+          "look": "pbr:bench_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "Square"
+          }
+        },
+        {
+          "look": "pbr:bench_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "Mallet"
+          }
+        },
+        {
+          "look": "pbr:bench_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "Offcuts"
+          }
+        },
+        {
+          "look": "pbr:bench_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "Curls"
           }
         }
       ]

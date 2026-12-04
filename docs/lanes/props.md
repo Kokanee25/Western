@@ -14,22 +14,21 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   judged blind in its room (`experiments/prop_lab/doctor/dress.gd`).
 
 ## Open
-- **The line shack's kit, L1 made and placed** (#1263; `tools/props/line_shack.py`, 11 members-only props, test
-  `tests/test_line_shack_props.gd`; `experiments/building_lab/line_shack/gen_spec.py` has no stand-ins or waiting list):
-  bunk_stacked, bunk, plank_bench, bedroll, saddle_rack, saddle (one inside, three on the rack), bridle, gun_belt, skillet,
-  tin_plate, tin_cans. Judge round 2 `docs/screenshots/judge/2026-11-26_line_shack_r2/`. The cabin test's player spot
-  (3.5, 2.4) is pushed by the single bunk's foot and the east bench: move them and his shot grazes the storeroom's king stud (README).
-- **The undertaker's props, U1-U6** (#1181, #1474, #1477, #1487, #1490, #1503; `tools/props/undertaker.py` (U6's in `BATCH_U6`), batches U1 and U6
-  of its `make_spec.py`; README `experiments/prop_lab/undertaker/` ("U6"), test `tests/test_undertaker_props.gd`).
-  Baked in `tools/blender/props/undertaker.py` (coffins, trestles, pall, tray, ice bin, cooler, rack, pump, wicker, lantern; U6: ice_tools,
-  melt_sawdust, shavings, lids_leaning); prop views in `render_valley.gd`. Critics U6 (`results/2026-12-03_undertaker_u6/`): placement
-  "solo/small indie, top of that tier"; embalming and ice rooms read as working spaces, the pump "the best prop"; still DIFFERENT: the ice,
-  the rack (flimsy, dark), the tray (dark felt, a glare), the floor stack (mahogany), the melt ("doormats"), the linen (planks); the front
-  rooms bare; U6's lids, shavings, instruments in no view. Next #1506 (U7). Shared numbers in kit and bake: `ICE_*` (`ICE_SINK`), `RACK_*`
-  (`RACK_TIERS` three, `RACK_BEARERS`, `RACK_MID_H`: the camera's side is the rack's -z), `PUMP_*`, `LIDS_*`. A lathe draw is in the prop's
-  space (`turned()`). **make_spec.py writes `config/buildings/undertaker.json`: edit the script, never the JSON.** Keep the store's floor
-  clear along z 8.4 and x 6.9 and at (1.2, 8.6) (the building and valley tests' walks); `on` reaches only its own batch. The hearse waits
-  for a level pad.
+- **The line shack's kit, L1 placed** (#1263; `tools/props/line_shack.py`, test `tests/test_line_shack_props.gd`; judge
+  `docs/screenshots/judge/2026-11-26_line_shack_r2/`). Trap: the cabin test's player spot (3.5, 2.4) (README).
+- **The undertaker's props, U1-U8** (#1181 ... #1506, #1511, next #1517; `tools/props/undertaker.py` (`BATCH_U6`, `BATCH_U7`), batches U1, U6, U7
+  of its `make_spec.py`; README `experiments/prop_lab/undertaker/` ("U8"), test `tests/test_undertaker_props.gd`). Baked in
+  `tools/blender/props/undertaker.py` (finishes in `metal.py`; `_ribbon` the shavings, `_fold` the linens; `bench_tools` the bench's
+  top); views in `render_valley.gd`. U8: the ice clear glass round a milky core, the melt see-through (`glass:meltwater`, `damp`),
+  shavings ribbons, linens soft and sagging, the bench's tools, a coat, the store's counter. Critic U8 `results/2026-12-04_undertaker_u8/`:
+  coat, counter, linens CLOSE+; still DIFFERENT the ice ("soap in glass"), the melt's clods, the coffin half (grey: suspect
+  `coffin_pine`'s inside baked under its lid); the bench too far in its view. Shared numbers in kit and bake: `ICE_*` (`ICE_CORE`),
+  `RACK_*`, `PUMP_*`, `LIDS_*`, `LINEN_*`, `PRICE_*`, `HANDLE_BOARD`, `CLAMP_RACK`, `BENCH_TOOLS`. **make_spec.py writes
+  `config/buildings/undertaker.json`: edit the script, never the JSON.** Keep clear: the store's floor along z 8.4 and x 6.9 and
+  (1.2, 8.6); the workroom's z 9.8 from x 1.5 to 3.2 and the hatch; `watch_street` at the showroom window's middle (7.95, 0.75).
+  `on` reaches only its own batch, and takes a prop's highest member (the bench's vise): use explicit heights. The valley's
+  body count tips `test_card_game`'s broken-chair test by chance (#834's class): U7 passed only without its spittoon; run
+  `--only=card_game` after any change to the dressing. The hearse waits for a level pad.
 - **The general store, G1 to G4 placed** (#1139, #1172, #1182, #1192; `tools/props/store_g1.py`, `store_g2.py` (numbers, kits, `STOCK` per
   board; its main also writes G3's), `store_g3.py` (the post office's `post_case` and mail, ledger, day-book, ink, cash; G4: the hung
   `hung_pails`, `hung_ham`, `hung_lantern`, `hung_boots`, bar clusters 1 to 1.3 m wide), `tools/blender/props/store_g2.py`, `store_g3.py`
@@ -39,10 +38,8 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   goods still DIFFERENT: too big from the door's camera (the cluster at z 2.6 to 2.7), hams read as gourds, boots as slabs. Next G5:
   shrink or drop that near cluster, net and string on the hams, boots with an opening. The room's ceiling, posts, light are art's.
   Rodin sack and boots wait on Sean (#1175). `probe_shelves.gd` reports "BAD" for anything not on a board (hung, counter goods): read `moved`.
-- **Open from S3's critic:** the kit's `bentwood_chair` DIFFERENT (a black tubular bistro chair) and `strongbox`
-  DIFFERENT (a steamer trunk), both seen by the owner's desk; CLOSE notes in the README (kegs and rack near-black
-  at noon, the bed too clean, the desk grainless, the ledgers blank slabs). S2's CLOSE notes still open (the
-  wheel's dice, the fiddle's f-holes, the saw's teeth and grip, the scales' size, the faro's chips).
+- **Open from S3's critic (S4):** the kit's `bentwood_chair` (reads a black tubular bistro chair) and `strongbox` (a steamer
+  trunk) DIFFERENT; S2's and S3's CLOSE notes in `experiments/prop_lab/saloon/README.md`.
 - **Saloon B's S5, the walls (#1030), merged with steps 1-6:** batch `S5` in `saloon_b_dress.py`: the back bar's every
   bay stocked, the **wall clock** (`WallClock`, a part: DayCycle's time, pendulum, tick, stops when shot through its works;
   `tools/props/wall_clock.py`, `tools/blender/props/wall_clock.py`), trophies (deer heads, the steer skull), the **rifle on
@@ -51,7 +48,7 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   `results/2026-11-17_saloon_b_walls/critic.md`: skull, dress rail, trunk SAME; clock, rifle, deer head, mirror, screen,
   bottles CLOSE; spittoons DIFFERENT (the old drawn one reads as rocks: S4). **Steps 7-8 wait for #1032** (pictures and ads);
   the pronghorn is bought (up to $2, Sean #1042; no elk). No arm rail on the bar's top (Sean): the foot rail is the brass.
-- **Next:** #1506 (U7, the undertaker's front rooms); S5's steps 7-8 once #1032's `assets/props/paintings/` is on main; then S4 (the chair and strongbox, the spittoon, the CLOSE notes).
+- **Next:** #1517 (U9, the undertaker's last DIFFERENTs); S5's steps 7-8 once #1032's `assets/props/paintings/` is on main; then S4 (the chair and strongbox, the spittoon, the CLOSE notes).
 - **The booze, step 4 merged** (#1222; `docs/briefs/booze.md`, `tools/props/booze.py` brands/shapes/kits, `tools/blender/props/booze.py`
   model + the one label sheet `pbr:booze_labels`): 50 bottled brands on 10 bottle kits (`variants`; a dressing entry's `variant`
   names the brand, `booze.variant_of`), 5 stencilled casks. Placed: saloon B (back bar, bar, No Law's table, Riedl's kegs, a Burnt

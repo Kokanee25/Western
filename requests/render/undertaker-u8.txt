@@ -1,0 +1,2 @@
+# #1511 U8: the undertaker's props read right (the ice, the melt, shavings, linens, the half-made coffin, the bench's tools, the counter, a coat).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=workroom_east,bench,counter,showroom_front,store_west,embalming,ice,ice_bin

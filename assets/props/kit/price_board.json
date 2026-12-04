@@ -1,0 +1,66 @@
+{
+  "_doc": "The undertaker's price list (#1506; the trade's posted prices, Crane, Breed & Co.'s lists): a painted black board chalked with his prices (a pine coffin, stained, walnut with plate and handles, a rosewood casket, a child's, a shroud, ice and laying out, the hearse), on a pine easel of three legs by the door. 2 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "price_board",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "easel",
+      "kind": "post",
+      "size": [
+        0.66,
+        0.78,
+        0.5
+      ],
+      "at": [
+        0.0,
+        0.39,
+        -0.05
+      ],
+      "wood": "weathered_pine",
+      "solid": 0.06,
+      "look": "pbr:price_board",
+      "draw": {
+        "shape": "mesh",
+        "model": "price_board",
+        "part": "Easel"
+      }
+    },
+    {
+      "id": "board",
+      "kind": "post",
+      "size": [
+        0.62,
+        0.84,
+        0.03
+      ],
+      "at": [
+        0.0,
+        1.2,
+        0.04
+      ],
+      "wood": "weathered_pine",
+      "look": "pbr:price_board",
+      "draw": {
+        "shape": "mesh",
+        "model": "price_board",
+        "part": "Board"
+      },
+      "dress": [
+        {
+          "look": "pbr:price_board",
+          "draw": {
+            "shape": "mesh",
+            "model": "price_board",
+            "part": "Chalk"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

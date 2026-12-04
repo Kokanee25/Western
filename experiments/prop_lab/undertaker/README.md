@@ -158,6 +158,61 @@ Batch `U6` in `make_spec.py` (about 90 bodies; the kit's own props first), new k
   the valley test's man steps down onto the flags at (1.2, bz): nothing on the floor there; a hung prop's nails must be
   inside its member's box (the linen shelf's under its board hung on air and fell).
 
+## U7, the front rooms dressed dense, U6's leftovers (#1506)
+
+The U6 placement critic: "the back rooms read as working spaces; the front of the house is nearly empty". Batch `U7` in
+`make_spec.py` (~50 bodies; the kit's own first), new kit props `BATCH_U7` in `tools/props/undertaker.py`, all baked.
+- **Showroom:** the order counter under the office's window (the spec's own: "the order book on the counter"), the
+  ledger and ink on it, a chair for the bereaved, a spittoon; a `price_board` (an easel, the prices chalked in lines: a
+  pine coffin to the two-horse hearse) by the street doors; a `handle_board` (the trade catalogues' sample of trimmings:
+  bar and swing handles, plates, lid screws on black cloth in a walnut frame) on the parlour's wall over the casket; a
+  `linen_pile` (folded shrouds, a pleated satin lining sample) on a table by the alley window; sawdust by the workroom door.
+  The child's coffin moved to the window's alley end (its middle is the `watch_street` place).
+- **Workroom:** a `coffin_half` (a toe-pincher's bottom, head, foot and one side up, two handscrews on its side, a bar
+  clamp head to foot, shavings in it; drawn by `coffin_pine`'s parts) on the trestles under the yard window, where the lid
+  alone read "a bench"; the lid on the bench (explicit height 0.86: the vise's jaw stands over the top, so not `on`); a
+  `clamp_rack` (three maple handscrews, two bar clamps) on the front wall over a third `plank_stack`; shavings under the
+  bench and by the trestles, a nail keg, sawdust by the hatch, a pine coffin made up by the back wall, a tin pail by the stove.
+- **Leftovers:** the floor stack both `coffin_pine`; `melt_sawdust` mostly water (the heap 0.34 by 0.24, 1.8 cm; three
+  pools, `meltwater` wet-flag grey at roughness 0.015, not near-black); `linen_shelf`'s folds baked (`linen_white`, rounded
+  slabs, rolled front edges); `zinc_pail` baked in `galvanised` (metal 0.45, rough 0.42, a spangle mottle) with its bead,
+  ears and bail. New finishes in `metal.py`: `galvanised`, `linen_white`, `chalkboard`, `chalk`, `maple`.
+- **Views** (`render_valley.gd`): `store_west` (the stack, the lids, the safety coffin), `pump_close`, `showroom_front`,
+  `counter`, `workroom_east`.
+- **Traps met:** a board standing on an easel needs a member under it (the easel's member stops at the ledge, its legs
+  above drawn on it); `watch_street` at the showroom window's middle wants a man's room.
+
+## U8, the props read right (#1511)
+
+U7's critics: the trimmings board, chair, nail keg and pails SAME; the half-made coffin "a grey trough", shavings "chain on a
+tray", linens "stacked plates", the wet floor "decals", the ice still "opaque boxes", the workroom "almost no tools on the bench".
+- **Ice (the fifth try; U3-U7 all an opaque block, its blue and shell changed each round):** a different idea, not a sixth
+  colour. Pond ice is clear at its rim and milky at its heart: each block is now a clear glass block (`Shell0..3`,
+  `ShellChip`: baked geometry, edges melted round 4 cm, drawn by the kit in `glass:ice_shell`, alpha 0.3, edge 0.5) round a
+  smaller milky core (`Block0..3`, `Chip`: `ice_core`, `ICE_CORE` 6 cm in from the faces, rounder, set high so the clear rim
+  shows over the sawdust and the sawdust through it). U6's rime patches (white rectangles) read "stamped icons": gone.
+- **Wet floor:** the white dashes run in lines on bare floor as well as the pools: the floor's (its joints, or the history's
+  melt run, #1187), not the puddles' (art's floor). The pools are now see-through (`glass:meltwater`, `glass:damp` a wider rim
+  under each), so the floor shows through them darker and their sheen is the lamp's; the heap is loose clods.
+- **Shavings:** no sheet (the drift's `_heap` showed as a tray); 48 ribbons (`_ribbon`: 2.5-4 cm wide, 1.2 mm, loose spirals
+  opening to a tail, squashed), the `shaving` finish paler (0.93/0.82/0.62). The same ribbons in `coffin_half` and on the bench.
+- **Linens:** `_fold` a soft pillow (domed, lumpy, rounded sides) 5 cm thick (`LINEN_FOLD`), three stacks on the shelf, a
+  towel hung over its front; the pile two stacks of 3 and 2, a sheet sagging over the table's front edge, the satin bigger and
+  draped down a stack's front onto the table.
+- **The coffin half made:** backlit under the yard window (x 1.0) it drew grey: the trestles moved to x 1.9, into the window's
+  light (the `lid` work place to x 2.6); handscrews 0.36 long with 6 cm jaws and 14 mm screws, the bar clamp heavier.
+- **The workroom:** U1's plane, saw and mallet were `dress` boxes at y 0.05: a dress draw is in the prop's space, so they lay
+  on the floor under the bench. `bench_tools` baked on its top (`BENCH_TOOLS`: a coffin's side board, a wooden jack plane on
+  it, a try square, a beech mallet, two chisels, offcuts, shavings); the lid off the bench (it covered the top); the
+  undertaker's coat and hat on `coat_pegs` by the bench (6.05, 1.6, 5.52); the order counter `store_counter` (oak, drawers).
+- **Critic** (`results/2026-12-04_undertaker_u8/critic.md`, one round; GPU ~$0.07, two runs): coat SAME/CLOSE; counter
+  and linens DIFFERENT to CLOSE; still DIFFERENT the ice ("glass shells with a bar of soap inside"), the melt's clods
+  ("cutouts"), the coffin half ("a grey trough" even in the window's light: so not only the backlight. Its parts are
+  `coffin_pine`'s, baked with the lid on: the inside faces likely took the bake's occlusion dark; untested); the bench's tools
+  too small from the `bench` view (6 m) to read. The meltwater 0.4 alpha vanished on the dark floor (0.62, sheen 0.75 shows).
+- Bodies: +8 (the coat pegs), -1 (the lid). Views: workroom_east, bench, counter, showroom_front, store_west, embalming, ice,
+  ice_bin (`requests/render/out/undertaker-u8/`).
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
