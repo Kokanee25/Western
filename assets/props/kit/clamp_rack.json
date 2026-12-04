@@ -1,0 +1,83 @@
+{
+  "_doc": "The workroom's clamps (#1506; the joiner's handscrew and the iron bar clamp, Disston's and Sargent's lists of the 1880s): a pine board with six pegs on the wall over the boards, three maple handscrews hung by their screws and two iron bar clamps laid across. Hung on two nails. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "clamp_rack",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "board",
+      "kind": "post",
+      "size": [
+        1.3,
+        0.16,
+        0.03
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.015
+      ],
+      "wood": "weathered_pine",
+      "look": "pbr:clamp_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "clamp_rack",
+        "part": "Board"
+      },
+      "dress": [
+        {
+          "look": "pbr:clamp_rack",
+          "draw": {
+            "shape": "mesh",
+            "model": "clamp_rack",
+            "part": "Pegs"
+          }
+        },
+        {
+          "look": "pbr:clamp_rack",
+          "draw": {
+            "shape": "mesh",
+            "model": "clamp_rack",
+            "part": "Jaws"
+          }
+        },
+        {
+          "look": "pbr:clamp_rack",
+          "draw": {
+            "shape": "mesh",
+            "model": "clamp_rack",
+            "part": "Screws"
+          }
+        },
+        {
+          "look": "pbr:clamp_rack",
+          "draw": {
+            "shape": "mesh",
+            "model": "clamp_rack",
+            "part": "Bars"
+          }
+        }
+      ]
+    }
+  ],
+  "hangs": {
+    "nails": [
+      [
+        -0.55,
+        0.0,
+        0.004
+      ],
+      [
+        0.55,
+        0.0,
+        0.004
+      ]
+    ]
+  },
+  "drawn_bounds": true,
+  "factory": "tools/props/undertaker.py"
+}

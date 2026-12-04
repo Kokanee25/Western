@@ -135,6 +135,131 @@ Views facing the props in `render_valley.gd`: `showroom_coffins`, `rack`, `embal
 - Critic `results/2026-12-03_undertaker_u5/critic.md`, sheet `sheet.jpg`; GPU ~$0.12 (three runs). **Sean (#1500): the light
   stays, and the props needn't match the painting (an AI target): accepted as they are.**
 
+## U6, the rooms dressed dense, the main props detailed (#1503)
+
+Sean: "let's get this out of indie"; U5's blind placement critic: "rooms hold one or two hero props and little else".
+Batch `U6` in `make_spec.py` (about 90 bodies; the kit's own props first), new kit props `BATCH_U6` in `tools/props/undertaker.py`.
+- **Parlour:** two `chair`s facing the bier on its inner wall, a small `table` at the coffin's head with a `mourning_card`
+  (black-bordered, on an easel), a `flower_stand` (turned pedestal, a black urn of dried everlastings and wheat) by the window.
+- **Embalming room:** the pump's table 0.9 by 0.5 (`PUMP_TABLE`), a **brass pitcher pump** 0.44 high (body, spout, cap, an
+  iron swan-neck handle) and the **red hose coiled** flat in loops beside it (`PUMP_COIL`), its end off the front edge; on the
+  table the doctor's `instrument_tray`, a `drug_jar` and a round bottle (explicit heights: `on` reaches only its own batch);
+  a `linen_shelf` over the cooling board (folded linen, one stained); a `tin_pail`, a second `zinc_pail`, a third `carboy`.
+- **Ice room:** `ice_tools` on the back wall (tongs, a one-man ice saw, a scoop shovel, an ice pick, baked); three
+  `melt_sawdust` (a dark wet heap in a glossy pool of meltwater, baked) round the bin and the cooler's drain.
+- **Coffin store:** the rack 2.1 high with a **third tier** (`RACK_TIERS` (0.3, 0.9, 1.5), `RACK_BEARERS`: the top's four
+  carry two white children's coffins end to end, a pine one behind); a floor stack (pine under a stained one) beside the
+  safety coffin; `lids_leaning` (three lids stood on their feet against the front wall, baked; one body, their bounds);
+  a second `plank_stack` on the cross wall; two `shavings` drifts (pine curls and offcuts, baked).
+- **Detail:** `zinc_scrubbed` metal 0.8, roughness 0.26 (a sheen, colour kept), the tray's dark streak dress gone and its
+  drain's rose wider with a dark hole; `coffin_wood` and `pine_raw` grain 0.85 (pine warmer, honey), the coffins' bar handles
+  longer and stouter; the ice's edges melted round (bevel 3.5 cm), rime (`frost`) on its tops, its cracks stronger.
+- **Traps met:** the building test's man walks the store along z 8.4 and x 6.9 (the stack and the lids moved off it);
+  the valley test's man steps down onto the flags at (1.2, bz): nothing on the floor there; a hung prop's nails must be
+  inside its member's box (the linen shelf's under its board hung on air and fell).
+
+## U7, the front rooms dressed dense, U6's leftovers (#1506)
+
+The U6 placement critic: "the back rooms read as working spaces; the front of the house is nearly empty". Batch `U7` in
+`make_spec.py` (~50 bodies; the kit's own first), new kit props `BATCH_U7` in `tools/props/undertaker.py`, all baked.
+- **Showroom:** the order counter under the office's window (the spec's own: "the order book on the counter"), the
+  ledger and ink on it, a chair for the bereaved, a spittoon; a `price_board` (an easel, the prices chalked in lines: a
+  pine coffin to the two-horse hearse) by the street doors; a `handle_board` (the trade catalogues' sample of trimmings:
+  bar and swing handles, plates, lid screws on black cloth in a walnut frame) on the parlour's wall over the casket; a
+  `linen_pile` (folded shrouds, a pleated satin lining sample) on a table by the alley window; sawdust by the workroom door.
+  The child's coffin moved to the window's alley end (its middle is the `watch_street` place).
+- **Workroom:** a `coffin_half` (a toe-pincher's bottom, head, foot and one side up, two handscrews on its side, a bar
+  clamp head to foot, shavings in it; drawn by `coffin_pine`'s parts) on the trestles under the yard window, where the lid
+  alone read "a bench"; the lid on the bench (explicit height 0.86: the vise's jaw stands over the top, so not `on`); a
+  `clamp_rack` (three maple handscrews, two bar clamps) on the front wall over a third `plank_stack`; shavings under the
+  bench and by the trestles, a nail keg, sawdust by the hatch, a pine coffin made up by the back wall, a tin pail by the stove.
+- **Leftovers:** the floor stack both `coffin_pine`; `melt_sawdust` mostly water (the heap 0.34 by 0.24, 1.8 cm; three
+  pools, `meltwater` wet-flag grey at roughness 0.015, not near-black); `linen_shelf`'s folds baked (`linen_white`, rounded
+  slabs, rolled front edges); `zinc_pail` baked in `galvanised` (metal 0.45, rough 0.42, a spangle mottle) with its bead,
+  ears and bail. New finishes in `metal.py`: `galvanised`, `linen_white`, `chalkboard`, `chalk`, `maple`.
+- **Views** (`render_valley.gd`): `store_west` (the stack, the lids, the safety coffin), `pump_close`, `showroom_front`,
+  `counter`, `workroom_east`.
+- **Traps met:** a board standing on an easel needs a member under it (the easel's member stops at the ledge, its legs
+  above drawn on it); `watch_street` at the showroom window's middle wants a man's room.
+
+## U8, the props read right (#1511)
+
+U7's critics: the trimmings board, chair, nail keg and pails SAME; the half-made coffin "a grey trough", shavings "chain on a
+tray", linens "stacked plates", the wet floor "decals", the ice still "opaque boxes", the workroom "almost no tools on the bench".
+- **Ice (the fifth try; U3-U7 all an opaque block, its blue and shell changed each round):** a different idea, not a sixth
+  colour. Pond ice is clear at its rim and milky at its heart: each block is now a clear glass block (`Shell0..3`,
+  `ShellChip`: baked geometry, edges melted round 4 cm, drawn by the kit in `glass:ice_shell`, alpha 0.3, edge 0.5) round a
+  smaller milky core (`Block0..3`, `Chip`: `ice_core`, `ICE_CORE` 6 cm in from the faces, rounder, set high so the clear rim
+  shows over the sawdust and the sawdust through it). U6's rime patches (white rectangles) read "stamped icons": gone.
+- **Wet floor:** the white dashes run in lines on bare floor as well as the pools: the floor's (its joints, or the history's
+  melt run, #1187), not the puddles' (art's floor). The pools are now see-through (`glass:meltwater`, `glass:damp` a wider rim
+  under each), so the floor shows through them darker and their sheen is the lamp's; the heap is loose clods.
+- **Shavings:** no sheet (the drift's `_heap` showed as a tray); 48 ribbons (`_ribbon`: 2.5-4 cm wide, 1.2 mm, loose spirals
+  opening to a tail, squashed), the `shaving` finish paler (0.93/0.82/0.62). The same ribbons in `coffin_half` and on the bench.
+- **Linens:** `_fold` a soft pillow (domed, lumpy, rounded sides) 5 cm thick (`LINEN_FOLD`), three stacks on the shelf, a
+  towel hung over its front; the pile two stacks of 3 and 2, a sheet sagging over the table's front edge, the satin bigger and
+  draped down a stack's front onto the table.
+- **The coffin half made:** backlit under the yard window (x 1.0) it drew grey: the trestles moved to x 1.9, into the window's
+  light (the `lid` work place to x 2.6); handscrews 0.36 long with 6 cm jaws and 14 mm screws, the bar clamp heavier.
+- **The workroom:** U1's plane, saw and mallet were `dress` boxes at y 0.05: a dress draw is in the prop's space, so they lay
+  on the floor under the bench. `bench_tools` baked on its top (`BENCH_TOOLS`: a coffin's side board, a wooden jack plane on
+  it, a try square, a beech mallet, two chisels, offcuts, shavings); the lid off the bench (it covered the top); the
+  undertaker's coat and hat on `coat_pegs` by the bench (6.05, 1.6, 5.52); the order counter `store_counter` (oak, drawers).
+- **Critic** (`results/2026-12-04_undertaker_u8/critic.md`, one round; GPU ~$0.07, two runs): coat SAME/CLOSE; counter
+  and linens DIFFERENT to CLOSE; still DIFFERENT the ice ("glass shells with a bar of soap inside"), the melt's clods
+  ("cutouts"), the coffin half ("a grey trough" even in the window's light: so not only the backlight. Its parts are
+  `coffin_pine`'s, baked with the lid on: the inside faces likely took the bake's occlusion dark; untested); the bench's tools
+  too small from the `bench` view (6 m) to read. The meltwater 0.4 alpha vanished on the dark floor (0.62, sheen 0.75 shows).
+- Bodies: +8 (the coat pegs), -1 (the lid). Views: workroom_east, bench, counter, showroom_front, store_west, embalming, ice,
+  ice_bin (`requests/render/out/undertaker-u8/`).
+
+## U9, the last DIFFERENTs (#1517)
+
+- **The half-made coffin's grey was not the bake.** `coffin_pine`'s albedo and occlusion are pale on the inside faces
+  (occlusion 252/255 in its islands) and its walls' normals point in: the bake was clean. Facing 90 its one long side stood
+  between the yard window (x 0) and its inside, which took only the room's fill: turned to 270, its open side to the window.
+  It bakes its own box now (`coffin_half`: Base, Wall0, 1, 2, 5 in `pine_fresh`, paler than the stock's `pine_raw`); the
+  handscrews' `maple` paler (also the clamp rack's and the bench's mallet and plane).
+- **Ice, the sixth try, not a colour:** no opaque core. The core's shape is glass too (`Block0..3`, `Chip`, not baked),
+  `glass:ice_milk` (0.82/0.88/0.92, alpha 0.42) with a **negative edge** (-0.9: `bottle_glass.gdshader` thins it toward
+  its outline), so the cloud fades into the clear `ice_shell` instead of ending at a face.
+- **Melt:** one low soft heap (6 cm, its grid's skirt under the flags: `_heap(floor=)`; the old heap's flat skirt was a
+  plate round it) in `sawdust_melt` (the bin's red-brown, wetter) and four round clods.
+- **Bench:** a `bench_close` view in `render_valley.gd` (from 1.7 m in front of it).
+- **Workroom:** `boards_leaning` (new: six pine boards on end against a wall, one body) on the back wall (6.4, 11.67) and
+  the yard wall (0.36, 9.0); shavings `_e` by the trestles and `_f` at the bench's end; the tool rack full (chisels in a
+  strap, a drawknife, a hammer, auger bits, a gauge: drawn on). Bodies +4.
+- **Fixed:** `tools/props/undertaker.py` crashed at `corpse_cooler` since U8 (an old three-argument `ice_shell` call), so
+  every prop after it in the batch (U6's and U7's, `coffin_half`'s draw) was not rewritten: `ice_box_shell` now, the
+  cooler's file unchanged byte for byte.
+- **Critic** (`results/2026-12-04_undertaker_u9/critic.md`, one round; GPU one run): **the ice, the coffin half, the bench's
+  tools and the boards CLOSE**; the melt ("turtle-shaped pads"), the shavings ("paper scraps") and the drawn tool rack ("a dark
+  poster") DIFFERENT; the workroom ~35%: an empty middle (the target's bench stands in the floor with a carcass on it).
+
+## U10, the workroom busy (#1520)
+
+- **The room's middle:** a second working place, `mid_trestles` and `coffin_carcass` (new, 5 bodies) at (5.0, 7.75) along x:
+  a toe-pincher's bottom and both sides bent round the shoulders (`CARCASS_WALLS` 0, 1, 3, 4), no head or foot, a handscrew
+  pulling the foot ends in, a bar clamp across the shoulders, a panel saw across its head; a `carcass` work place at
+  (5.0, 7.05). Clear of the hatch, its walk, the `lid` and `bench` places (the walk test passes).
+- **Shavings:** a carpet, not a heap (`SHAVINGS_SPREAD` 1.6 by 1.1 m): 240 tighter, narrower ribbons lying flat, thickest
+  along a streak and thinning to strays; `shavings_g` round the trestles. The `shaving` finish was a near-white: the
+  finishes are **linear** colours (0.93/0.82/0.62 baked to a greyish 194/183/160): pine's honey now, its grain, darker edges.
+- **The tool rack baked** (`tool_rack`, `TOOL_RACK` a 2 m peg rail at 1.95): two lid templates, two panel saws (tapered
+  blades, closed handles), a brace, a drawknife, a hammer, a try square, seven chisels in a strap, a jack and a smoothing
+  plane on a shelf; no panel behind them.
+- **Melt:** one heap by the bin (`melt_b`, `melt_c` gone); three ragged slumped lobes (`_lobe`), no round clods (the
+  "turtle's legs"), 110 crumbs and fibres strewn into the water; the pool half as wide again; `meltwater` sheen 1.0.
+- **Pine** (`pine_raw`, `pine_fresh`): darker and more saturated (linear), the grain full, a broad figure (`grain_wide`)
+  that survives at 3-6 m. Rebaked: trestles, coffin_half, boards_leaning, bench_tools, clamp_rack (not the cellar's
+  coffins, rack or lids: they keep the old pine till rebaked).
+- Bodies +10 (trestles 6, carcass 5, shavings 1, melt -2).
+- **The tool rack was in the wall:** the front partition's face is at z ~5.52; U1's rack at 5.5 showed only its dress boxes
+  (4-7 cm proud). The baked rail and saws at z 0-0.03 drew nothing in the first GPU run: at 5.535 now.
+- **Critic** (`results/2026-12-04_undertaker_u10/critic.md`, one round; GPU two runs): **the tool rack and the carcass CLOSE**,
+  the workroom ~40% (U9 35%, "spread thin, walls bare"); shavings DIFFERENT ("confetti", not drifts heaped under the work), the
+  trestles and clamp jaws DIFFERENT ("near-white, grainless"), the melt DIFFERENT ("a stain"): to Sean, #1539. Next: #1540.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min

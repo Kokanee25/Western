@@ -50,9 +50,19 @@
   `--orm`), `GunParts.HELD_METALLIC`, and `WeaponViewmodel`'s glint (a small light by the eye on the held
   layer, its specular high). Aimed, each gun turns about its front sight (`colt.aim_turn`, `win73.aim_turn`);
   the Colt's reload (#1455, brief `docs/briefs/fp-view.md`) hands the gun to the left hand
-  (`left_hand`, the right's grip mirrored; `colt.l_thumb`, `colt.l_thumb_turn`) while the right
+  (`left_hand`, holding the grip and frame: `L_CRADLE`, its thumb turned to `L_THUMB_TIP`/`L_THUMB_TURN_TIP` by
+  `HeldHand.reach_thumb`, its fingers closed onto the steel by `HeldHand.close_until` then `wrap_tip` against
+  `ContactGrid`, the gun's mesh as 2 mm cubes baked to `assets/weapons/colt_saa_contact.bin` by
+  `tools/bake_contact.gd`; solved once a session, `_solved`) while the right
   (`HandModel.set_loading`) works the gate: to the ejector rod's head (`ROD_HEAD`) for each empty, each
-  round carried in by its pinch (`colt.r_load*`, `_pinch`); `tests/test_gun_reload_hands.gd`.
+  round carried in by its pinch (`colt.r_load*`, `_pinch`; the index closed to a case's width from the
+  thumb, the other three round spare rounds in the palm, `R_SPARE`; the index's pad on the rod,
+  `ROD_PAD`) over `insert_time` (`PUSH_FROM`, `PUSH_HOME`), the hand drawn back between touches
+  (`PARK_BACK`, `PARK_SIDE`); `tests/test_gun_reload_hands.gd`. Two paces
+  (`RevolverState.pace`): hurried (someone after you, `PlayerSleep.hostile_near`, or a shot in the last
+  `hurry_after_shot` s) the tuned times, else `calm_pace` times them (`hurry_forced`; the lab's `--calm`).
+  Cocking, the thumb rides the spur (`colt.thumb_spur`, `HandModel.set_thumb(amount, hammer_deg)`); the
+  hands' give is a spring over the pose, shown only (`_nudge`, `GIVE_*`).
   The Colt's hip pose (`colt.hip`, turned to show its side), aimed cant (`colt.aim_cant`) and the
   rifle's (`win73.hip`, `win73.aim_cant`) are holds too.
   `GunKick` is the kick: a damped spring shoved by each shot (it rises over `kick_rise`, comes back,

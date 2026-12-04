@@ -20,7 +20,8 @@ Poly Haven and ambientCG can't be reached from the workspace, so this runs on Gi
       --out=assets/textures/scans
       each pick's albedo, normal (OpenGL) and roughness maps, cut to the sizes the library draws
       (albedo 2048, normal 1024, roughness 512; JPEG) -> OUT/<id>/, with meta.json (source, page,
-      licence, metres a tile). Picks already there are skipped.
+      licence, metres a tile). Picks already there are skipped. A pick with "height": true also
+      takes its displacement map as height.jpg (1024, grey).
 
 Both sources are CC0 (polyhaven.com/license, ambientcg.com/license): redistributable, credited in
 CREDITS.md all the same. Standard library and Pillow only.
@@ -42,10 +43,10 @@ ACG_API = "https://ambientcg.com/api/v2/full_json"
 EARTHY = re.compile(r"ground|dirt|soil|gravel|mud|sand|pebble|rock|stone|grass|clay|desert|dry|earth|cliff|boulder|trail|road|path|scree|moss", re.I)
 NATURE = re.compile(r"rock|boulder|stone|tree|shrub|bush|grass|plant|branch|log|stump|nature|sage|cactus|weed|fern|pine|fir|trunk|root|dead", re.I)
 WOODY = re.compile(r"wood|plank|board|timber|siding|parquet|veneer|bark|walnut|oak|cherry|mahogany|pine|fir|barn", re.I)
-SIZES = {"albedo": 2048, "normal": 1024, "rough": 512}
+SIZES = {"albedo": 2048, "normal": 1024, "rough": 512, "height": 1024}
 # --hi (4K): for the lab's sharp close-ups only; too heavy for the repo, so the workflow pushes them
 # to a pool branch (Sean, 2026-11-09) and the lab reads them from a git-ignored folder.
-SIZES_HI = {"albedo": 4096, "normal": 2048, "rough": 1024}
+SIZES_HI = {"albedo": 4096, "normal": 2048, "rough": 1024, "height": 2048}
 
 
 def get(url: str, tries: int = 4) -> bytes:
@@ -309,12 +310,16 @@ def catalogue(out: str) -> None:
 LOSSLESS = 2
 
 
-def _cut(data: bytes, size: int, mode: str) -> bytes:
-    from PIL import Image
+def _cut(data: bytes, size: int, mode: str, stretch: bool = False) -> bytes:
+    from PIL import Image, ImageOps
     im = Image.open(io.BytesIO(data))
-    if im.mode in ("I;16", "I", "F"):
-        im = im.point(lambda v: v / 256.0).convert("L") if im.mode != "F" else im.convert("L")
+    if im.mode == "F":
+        im = im.convert("L")
+    elif im.mode.startswith("I"):
+        im = im.convert("I").point(lambda v: v * (1.0 / 256.0)).convert("L")
     im = im.convert(mode)
+    if stretch:  # a height map's range stretched to the full 0..255 (the shader reads it relative)
+        im = ImageOps.autocontrast(im, cutoff=0.2)
     if im.width > size:
         im = im.resize((size, round(im.height * size / im.width)), Image.LANCZOS)
     buf = io.BytesIO()
@@ -322,9 +327,12 @@ def _cut(data: bytes, size: int, mode: str) -> bytes:
     return buf.getvalue()
 
 
-def ph_maps(aid: str, hi: bool = False) -> dict:
+def ph_maps(aid: str, hi: bool = False, with_height: bool = False) -> dict:
     files = get_json(f"{PH_API}/files/{aid}")
     want = {"albedo": ["Diffuse", "diff", "Color"], "normal": ["nor_gl", "Normal"], "rough": ["Rough", "rough"]}
+    # A pick with "height": true also takes its displacement (the stone walls' joints, #928).
+    if with_height:
+        want["height"] = ["Displacement", "disp"]
     out = {}
     for role, keys in want.items():
         for k in keys:
@@ -340,7 +348,7 @@ def ph_maps(aid: str, hi: bool = False) -> dict:
     return out
 
 
-def acg_maps(aid: str, hi: bool = False) -> dict:
+def acg_maps(aid: str, hi: bool = False, with_height: bool = False) -> dict:
     res = "4K" if hi else "2K"
     try:
         z = zipfile.ZipFile(io.BytesIO(get(f"https://ambientcg.com/get?file={aid}_{res}-PNG.zip")))
@@ -355,6 +363,8 @@ def acg_maps(aid: str, hi: bool = False) -> dict:
             out["normal"] = z.read(n)
         elif low.endswith(("_roughness.png", "_roughness.jpg")):
             out["rough"] = z.read(n)
+        elif with_height and low.endswith(("_displacement.png", "_displacement.jpg")):
+            out["height"] = z.read(n)
     return out
 
 
@@ -371,14 +381,15 @@ def fetch(picks_path: str, out: str, hi: bool = False) -> None:
                 continue
         print("fetch", src, aid, flush=True)
         try:
-            maps = ph_maps(aid, hi) if src == "polyhaven" else acg_maps(aid, hi)
+            wh = bool(p.get("height"))
+            maps = ph_maps(aid, hi, wh) if src == "polyhaven" else acg_maps(aid, hi, wh)
         except Exception as e:  # noqa: BLE001: report and go on to the next pick
             print(f"  FAILED {aid}: {e}", flush=True)
             continue
         os.makedirs(d, exist_ok=True)
         for role, data in maps.items():
             with open(os.path.join(d, f"{role}.jpg"), "wb") as f:
-                f.write(_cut(data, sizes[role], "RGB" if role != "rough" else "L"))
+                f.write(_cut(data, sizes[role], "L" if role in ("rough", "height") else "RGB", role == "height"))
         meta = {
             "id": aid, "source": src, "licence": "CC0 1.0",
             "page": f"https://polyhaven.com/a/{aid}" if src == "polyhaven" else f"https://ambientcg.com/view?id={aid}",

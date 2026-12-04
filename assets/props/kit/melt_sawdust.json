@@ -1,0 +1,52 @@
+{
+  "_doc": "Wet sawdust and meltwater (#1503; #1511 the water see-through; #1517 a heap): sawdust shovelled out of the ice bin, dark with melt, slumped in ragged lobes (#1520), its crumbs strewn into a shallow pool of water standing round them on the flags, glossy, the flags darker through it, a damp rim round it. 1 physics body. Written by tools/props/undertaker.py.",
+  "id": "melt_sawdust",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "hay",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "heap",
+      "kind": "post",
+      "size": [
+        0.5,
+        0.05,
+        0.36
+      ],
+      "at": [
+        0.0,
+        0.025,
+        0.0
+      ],
+      "wood": "hay",
+      "look": "pbr:melt_sawdust",
+      "draw": {
+        "shape": "mesh",
+        "model": "melt_sawdust",
+        "part": "Heap"
+      },
+      "dress": [
+        {
+          "look": "glass:damp",
+          "draw": {
+            "shape": "mesh",
+            "model": "melt_sawdust",
+            "part": "Damp"
+          }
+        },
+        {
+          "look": "glass:meltwater",
+          "draw": {
+            "shape": "mesh",
+            "model": "melt_sawdust",
+            "part": "Water"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

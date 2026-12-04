@@ -153,11 +153,16 @@ pine, FN3 walnut) carry `furniture`: rubbed arrises, grease round pulls (role 2,
 `lib:<entry>/<age>/front`), dust on tops, duller varnish in patches; their scans mapped small.
 `panel_class` names the boards' class where `class` is the family. `--panels=floor` (SamplePanel's floor
 room: a painted wall, a doorway, a path) and `--panels=furniture` (a chest of drawers on the fir floor).
-**Stone and lime** (#860, #857 1a): family `stone` (S1 `rubble_stone`) and `plaster` (PL1 `plaster_whitewash`,
-PL2 `rubble_whitewash`) drawn by `src/render/rubble_stone.gdshader` (a procedural rubble height field in the
-building's space, the scans `face_scan`/`plaster_scan` under it; quoins at `corners`, `drips` streaks,
-inside `regions` by floor height and finish). `StoneFinish` (`src/art/stone_finish.gd`) makes the material,
-sets its space and gives each stone member a chamfered mesh (`piece_mesh`, `exposed`); `SpecBuilding._stone_finish`
-uses it only once the spec's `materials.stone.want` is approved (or `"trial": true`, lab only, never committed).
-`--panels=stone|plaster` (SamplePanel's `_stone_wall`). Not yet approved: two judge rounds failed on the
-screen-space bump's drawn outlines (`docs/screenshots/judge/2026-11-13_stone_r*`).
+**Stone and lime** (#860, #857 1a; from scans since #928): family `stone` (S1 `rubble_stone`) and `plaster` (PL1
+`plaster_whitewash`, PL2 `rubble_whitewash`) drawn by `src/render/rubble_stone.gdshader` in the building's space: the
+rubble a photo-scan of a wall (`wall_scan` stone_wall, `wall2_scan` old_stone_wall at `wall2_share`; albedo, normal,
+roughness and height, the fetch's `"height": true`), hex-tiled with a height blend (`hex_cell`, `hex_blend`,
+`mirror_share`) so a 30 m front shows no repeat and the cells' seams run through the mortar; `joint_level` the height
+under which it's mortar (limewash, PL2's wash pooled, the pointing toward `mortar_color`). PL1 the scanned
+white_rough_plaster toward the wash; dressed stone the rock scan (`face_scan`). No screen-space bump (the cause of the
+2026-11-13 rounds' outlines). Quoins at `corners`, `drips` streaks, inside `regions` by floor height and finish (the
+undertaker's cellar is one). `StoneFinish` (`src/art/stone_finish.gd`) makes the material (each scan's maps and its
+metres from meta.json), sets its space and gives each stone member a chamfered mesh (`piece_mesh`, `exposed`);
+`SpecBuilding._stone_finish` uses it only once the spec's `materials.stone.want` is approved (or `"trial": true`, lab
+only, never committed). `--panels=stone|plaster`. GPU review renders: `tools/shots_to_jpg.gd` after the lab keeps
+the runner from shrinking them.

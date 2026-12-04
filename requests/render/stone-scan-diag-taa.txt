@@ -1,0 +1,3 @@
+# #928 diagnostic (no judge): PL1 old under TAA and the 4K scans, as material_judge.py's docstring asks; does the GPU's 4 px block pattern in the flakes go with FSR2?
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/mlab --panels=plaster --review --entries=plaster_whitewash --ages=old,few --aa=taa
+@godot --path . --headless -s res://tools/shots_to_jpg.gd -- --dir=$OUT/mlab

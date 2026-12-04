@@ -1,0 +1,44 @@
+{
+  "_doc": "Shavings (#1503; #1511 wide ribbons, no sheet under them; #1520 a carpet): pine plane shavings spread thin over the boards where the planing is done, 1.6 by 1.1 m, thickest in the middle and thinning to strays, honey-coloured curls with their grain, and a few offcuts of coffin board. 1 physics body. Written by tools/props/undertaker.py.",
+  "id": "shavings",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "hay",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "heap",
+      "kind": "post",
+      "size": [
+        0.8,
+        0.03,
+        0.55
+      ],
+      "at": [
+        0.0,
+        0.015,
+        0.0
+      ],
+      "wood": "hay",
+      "look": "pbr:shavings",
+      "draw": {
+        "shape": "mesh",
+        "model": "shavings",
+        "part": "Curls"
+      },
+      "dress": [
+        {
+          "look": "pbr:shavings",
+          "draw": {
+            "shape": "mesh",
+            "model": "shavings",
+            "part": "Offcuts"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

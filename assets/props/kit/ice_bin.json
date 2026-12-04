@@ -1,5 +1,5 @@
 {
-  "_doc": "The ice bin (#1181, baked #1474; ice cut in winter and kept in sawdust, the period note): a planked pine box 1.3 by 0.9 by 0.64, red-brown sawdust 30 cm deep heaped round four blocks of pond ice 40 by 42 by 36 cm standing in it, sunk 15 cm in a full bin (#1490), their tops proud of the bin, a fifth block laid across two. The ice is members (they don't burn). 11 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "_doc": "The ice bin (#1181, baked #1474; ice cut in winter and kept in sawdust, the period note): a planked pine box 1.3 by 0.9 by 0.64, red-brown sawdust 30 cm deep heaped round four blocks of pond ice 40 by 42 by 36 cm standing in it, sunk 15 cm in a full bin (#1490), their tops proud of the bin, a fifth block laid across two. Each block clear glass at its rim, its edges melted round, milky at its heart (#1511). The ice is members (they don't burn). 11 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "ice_bin",
   "kind": "members",
   "fixture": true,
@@ -138,7 +138,7 @@
         -0.2
       ],
       "wood": "stone",
-      "look": "pbr:ice_bin",
+      "look": "glass:ice_milk",
       "draw": {
         "shape": "mesh",
         "model": "ice_bin",
@@ -148,26 +148,9 @@
         {
           "look": "glass:ice_shell",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.412,
-                  0.432,
-                  0.372
-                ],
-                "at": [
-                  -0.3,
-                  0.5,
-                  -0.2
-                ],
-                "rot": [
-                  0.0,
-                  -2.67,
-                  0.0
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "ice_bin",
+            "part": "Shell0"
           }
         }
       ]
@@ -186,7 +169,7 @@
         -0.2
       ],
       "wood": "stone",
-      "look": "pbr:ice_bin",
+      "look": "glass:ice_milk",
       "draw": {
         "shape": "mesh",
         "model": "ice_bin",
@@ -196,26 +179,9 @@
         {
           "look": "glass:ice_shell",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.412,
-                  0.432,
-                  0.372
-                ],
-                "at": [
-                  0.15,
-                  0.5,
-                  -0.2
-                ],
-                "rot": [
-                  0.0,
-                  1.5,
-                  0.0
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "ice_bin",
+            "part": "Shell1"
           }
         }
       ]
@@ -234,7 +200,7 @@
         0.2
       ],
       "wood": "stone",
-      "look": "pbr:ice_bin",
+      "look": "glass:ice_milk",
       "draw": {
         "shape": "mesh",
         "model": "ice_bin",
@@ -244,26 +210,9 @@
         {
           "look": "glass:ice_shell",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.412,
-                  0.432,
-                  0.372
-                ],
-                "at": [
-                  -0.3,
-                  0.5,
-                  0.2
-                ],
-                "rot": [
-                  0.0,
-                  -0.45,
-                  0.0
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "ice_bin",
+            "part": "Shell2"
           }
         }
       ]
@@ -282,7 +231,7 @@
         0.2
       ],
       "wood": "stone",
-      "look": "pbr:ice_bin",
+      "look": "glass:ice_milk",
       "draw": {
         "shape": "mesh",
         "model": "ice_bin",
@@ -292,26 +241,9 @@
         {
           "look": "glass:ice_shell",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.412,
-                  0.432,
-                  0.372
-                ],
-                "at": [
-                  0.15,
-                  0.5,
-                  0.2
-                ],
-                "rot": [
-                  0.0,
-                  -1.29,
-                  0.0
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "ice_bin",
+            "part": "Shell3"
           }
         }
       ]
@@ -330,7 +262,7 @@
         0.0
       ],
       "wood": "stone",
-      "look": "pbr:ice_bin",
+      "look": "glass:ice_milk",
       "draw": {
         "shape": "mesh",
         "model": "ice_bin",
@@ -340,26 +272,9 @@
         {
           "look": "glass:ice_shell",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.412,
-                  0.212,
-                  0.312
-                ],
-                "at": [
-                  0.2,
-                  0.81,
-                  0.0
-                ],
-                "rot": [
-                  0.0,
-                  6.0,
-                  0.0
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "ice_bin",
+            "part": "ShellChip"
           }
         }
       ]

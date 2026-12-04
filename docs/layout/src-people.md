@@ -434,3 +434,22 @@
   **Nerves of steel** (Sean): his dials `nerve` 1.0 and `steady` (`ValleyFolk.dials_of`): `CivilianBrain.steady()` gates
   every flight: Reaction `_decide` carries on (hurt, a walk to a door), no flinch, no cower at his cap shot off, no fire
   flight or bucket run; a dry word `react.steady.<shot|fire|blast|hat|down|brawl>` (`_steady_says`, one a `STEADY_GAP`).
+- **The manners list** (#1274; `TownManners` `src/people/town_manners.gd`, `MannersAct` `manners_act.gd`, `ValleyFolk.manners`;
+  data `config/manners.json`, its `_doc` the row's fields; lines scene `manners` of `docs/scripts/town.json`, PROPOSED):
+  small deeds answered (DESIGN §2 pillar 6). A row: the condition and its actor (anyone), who minds it (`owner`,
+  `regular`, `table`, a person), the answers by his temper (`temper`, else nerve; `hot_at`) and regard band, the n-th
+  time; each answer a line now, an act soon (`MannersAct`: stand_over, guard, carry_back, carry_out, wipe, crowd and
+  shove, set_drink), and later: TownRegard `minded` (deeds `manners_*` in valley_folk.json), Events.deed `rude`
+  (Relations caps it at `RUDE_CAP`, wary at most), TownNews.bar (BAR_NEWS: earls_chair, empty_chair, tracked, wreck),
+  BarService's `surcharge`/`paid` (dearer drinks, damage owed). `held` (saved, FolkSave `manners`): pid -> actor
+  ("harlan" or a pid) -> row -> {n, day, said}; `look_later` says the row's `later` line a later day, once a day,
+  within `later_m`. Looked at every `look_s` from the folk's physics step (Prof `manners`). The decisions take
+  no body: `broke(row, actor, at, info)` runs on the social lab's tokens (lab verbs `sat_earls_chair` …). Rows live:
+  earls_chair (Earl alive), empty_chair (`nolaw.earl` undertaker: the drifter), chair_knocked, bar_spot (rancher,
+  miner), stare (Harlan's, `stare_s`, both in the saloon's room), wreck, won_pot (the table's men, sore), kindness (a round, Earl carried).
+  `tracked` waits for a wet street (FloorMarks.mud_of; `street_wet` 0). Bench: `experiments/answers/` "Step 6".
+  An act's walk (`MannersAct._walk`) takes FireFlight's route, and if no nearer in `stall_s` (a "clear" line over the
+  counter's top) the town's ways by the named place nearest the goal, then sidesteps; `TownManners.ended` says how
+  each act ended (done, gave up, trouble). Earl's line is said on arrival (`SAYS_ON_ARRIVAL`). The shove is
+  `Player.pushed` (a push for the move, not fed into your walk), aside along the bar (`faces`).
+  Tests `test_manners.gd` (lab), `test_manners_valley.gd` (the acts).

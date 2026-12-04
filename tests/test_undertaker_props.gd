@@ -7,8 +7,10 @@ extends TestCase
 const STANDING := [&"coffin_hex", &"coffin_hex_open", &"coffin_lid", &"coffin_rect", &"coffin_child", &"coffin_pine", &"trestles", &"trestles_short", &"bier",
 		&"workbench", &"glue_pot", &"plank_stack", &"embalming_table", &"zinc_pail", &"cooling_board", &"sheeted_board",
 		&"embalming_pump", &"carboy", &"fluids_shelf", &"shroud_shelf", &"ice_bin", &"corpse_cooler", &"coffin_rack",
-		&"safety_coffin", &"posing_stand", &"posing_chair", &"hearse", &"sawdust_wet", &"sawdust_pale", &"rags", &"mop_pail"]
-const HUNG := [&"tool_rack", &"hair_wreath", &"harness_rack"]
+		&"safety_coffin", &"posing_stand", &"posing_chair", &"hearse", &"sawdust_wet", &"sawdust_pale", &"rags", &"mop_pail",
+		&"melt_sawdust", &"shavings", &"lids_leaning", &"flower_stand", &"mourning_card",
+		&"price_board", &"linen_pile", &"coffin_half", &"boards_leaning", &"coffin_carcass"]
+const HUNG := [&"tool_rack", &"hair_wreath", &"harness_rack", &"ice_tools", &"linen_shelf", &"handle_board", &"clamp_rack"]
 var world: Node3D
 
 
@@ -81,8 +83,8 @@ func test_the_lantern_hangs_by_its_hook_and_burns_its_light() -> void:
 
 
 func test_the_baked_props_draw_every_part_from_their_models() -> void:
-	# #1474: a member's mesh draw names a part its model has (a missing one would draw nothing).
-	for id: StringName in STANDING:
+	# #1474: a member's mesh draw names a part its model has (a missing one would draw nothing); the hung ones too (#1503).
+	for id: StringName in STANDING + HUNG:
 		var def := PropKit.definition(id)
 		for m: Dictionary in def.members:
 			var draws: Array = [m.get("draw", {})]
@@ -123,3 +125,46 @@ func test_turned_members_are_drawn_where_they_stand() -> void:
 			check(off.length() < m.size.length(), "%s.%s is drawn on its member (its mesh %.2f m off)" % [id, spec.id, off.length()])
 		p.queue_free()
 		await physics_frames(1)
+
+
+func test_the_ice_and_the_melt_are_see_through_and_the_bench_has_its_tools() -> void:
+	# #1511 (U8): four rounds of an opaque block read "opaque boxes": each block is clear glass (its edges melted round) round
+	# a milky core; the melt's water and its damp rim see-through (an opaque pool read "a decal"); the bench's tools baked
+	# on its top (U1's were dress boxes in the prop's space at y 0.05: on the floor under it).
+	var shells := 0
+	for m: Dictionary in PropKit.definition(&"ice_bin").members:
+		for d: Dictionary in m.get("dress", []):
+			if String(d.get("look", "")) == "glass:ice_shell" and String(d.get("draw", {}).get("shape", "")) == "mesh":
+				shells += 1
+	check(shells == 5, "each of the five blocks is a clear glass block round its core (%d)" % shells)
+	# #1517 (U9): the opaque core read "a bar of soap in glass": the core is glass too, milky, thinning at its outline.
+	var milky := 0
+	for m: Dictionary in PropKit.definition(&"ice_bin").members:
+		if String(m.get("look", "")) == "glass:ice_milk" and String(m.get("draw", {}).get("shape", "")) == "mesh":
+			milky += 1
+	check(milky == 5, "each block's heart is milky glass, not an opaque core (%d)" % milky)
+	check(PropModels.TINTED_GLASS_EDGE["ice_milk"] < 0.0, "the milky heart thins toward its outline, fading into the clear rim")
+	# #1517: the half-made coffin draws its own fresh-planed box (coffin_pine's is the stock's).
+	for m: Dictionary in PropKit.definition(&"coffin_half").members:
+		var mdl := String(m.get("draw", {}).get("model", ""))
+		check(mdl == "coffin_half", "the half-made coffin's %s is its own bake (%s)" % [m.get("id", "?"), mdl])
+		check(PropKit.model_part("coffin_half", String(m.get("draw", {}).get("part", ""))) != null, "its part %s is in the bake" % m.get("id", "?"))
+	var looks: Array = []
+	for d: Dictionary in PropKit.definition(&"melt_sawdust").members[0].get("dress", []):
+		looks.append(String(d.get("look", "")))
+	check("glass:meltwater" in looks and "glass:damp" in looks, "the melt's water and its damp rim are see-through (%s)" % [looks])
+	for part: String in ["Board", "Plane", "Square", "Mallet", "Offcuts"]:
+		var mesh := PropKit.model_part("bench_tools", part)
+		check(mesh != null and mesh.get_aabb().position.y > 0.85, "the bench's %s lies on its top (0.86), not under it" % part)
+	# #1520: the tool rack is baked tools on the wall boards, not boxes drawn on a dark board ("a dark poster").
+	var rack: Dictionary = PropKit.definition(&"tool_rack").members[0]
+	check(String(rack.get("draw", {}).get("model", "")) == "tool_rack", "the tool rack's rail is its bake")
+	for d: Dictionary in rack.get("dress", []):
+		check(String(d.get("draw", {}).get("shape", "")) == "mesh", "the rack's %s is baked, not a drawn box" % d.get("draw", {}).get("part", "?"))
+	var saws := PropKit.model_part("tool_rack", "Steel")
+	check(saws != null and saws.get_aabb().size.y > 0.5, "its saws hang down the wall (%.2f m)" % (saws.get_aabb().size.y if saws else 0.0))
+	# #1520: the carcass in the workroom's middle: its bottom and both sides, no head or foot yet, its own bake.
+	var carcass: Array = PropKit.definition(&"coffin_carcass").members
+	check(carcass.size() == 5, "the carcass is its bottom and four side boards (%d)" % carcass.size())
+	for m: Dictionary in carcass:
+		check(PropKit.model_part("coffin_carcass", String(m.get("draw", {}).get("part", ""))) != null, "the carcass's %s is in its bake" % m.get("id", "?"))

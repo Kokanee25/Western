@@ -258,13 +258,18 @@ FINISHES = {
     # undertaker: Habenstein and Lamers 1955; a stained softwood box, not the city's solid walnut). A warm mid
     # brown, not the near-black #1190 r1 drew: the grain shows through, worn paler on the mouldings' edges.
     # (#1477: at 0.30/0.15/0.07 the critic read every coffin black under the lamps: a lighter stained pine.)
+    # (#1503: U5's critic "a flat tan-khaki with little grain; the target's warm, shiny orange-honey": the grain twice as
+    # strong, the varnish glossier.)
     "coffin_wood": {"kind": "coat", "color": (0.50, 0.30, 0.15), "under": (0.66, 0.48, 0.30), "rust": 0.0,
-                    "rough": 0.38, "metal": 0.0, "wear": 0.45, "grain": 0.45},
+                    "rough": 0.28, "metal": 0.0, "wear": 0.45, "grain": 0.85},
     # Planed pine left bare (trestles, the rack, the bins: shop furniture): pale yellow-tan, its grain and
     # knots plain, greyed with handling (#1190 r2: dark legs read as metal; these read as wood).
     # (#1487: at 0.56/0.42/0.26 the rack's top coffin read olive under the lantern: paler, the target's new pine boxes.)
-    "pine_raw": {"kind": "coat", "color": (0.72, 0.58, 0.40), "under": (0.82, 0.71, 0.54), "rust": 0.0,
-                 "rough": 0.82, "metal": 0.0, "wear": 0.4, "grain": 0.5},
+    # (#1503: U5's critic read the rack's and the trestle coffin's pine "grey-beige, dull": warmer honey, its grain plain.)
+    # (#1520, U10: the trestles still "pale, plastic, no grain": a little darker and more saturated (these are linear: 0.74/0.55/0.31
+    # baked to a pale greyish 220/195/150), the grain full and a broad figure.)
+    "pine_raw": {"kind": "coat", "color": (0.60, 0.39, 0.18), "under": (0.76, 0.57, 0.34), "rust": 0.0,
+                 "rough": 0.7, "metal": 0.0, "wear": 0.4, "grain": 1.0, "grain_dark": 0.56, "grain_wide": 0.8},
     # The child's coffin's white lead paint over pine: a soft white, a little yellowed, chipped on the edges.
     "white_paint": {"kind": "coat", "color": (0.80, 0.79, 0.74), "under": (0.50, 0.38, 0.24), "rust": 0.0,
                     "rough": 0.5, "metal": 0.0, "wear": 0.4, "mottle": 0.25},
@@ -293,12 +298,58 @@ FINISHES = {
     # (#1490: that paler core under the shell read "white opaque cubes, sugar or plaster": bluer and darker again, its worn faces
     # (`under`) no longer near white, the shell fainter, so the lamps' amber doesn't wash it white.)
     "ice": {"kind": "coat", "color": (0.30, 0.48, 0.66), "under": (0.62, 0.76, 0.86), "rust": 0.0,
-            "rough": 0.05, "metal": 0.0, "wear": 1.0, "mottle": 0.45, "craze": 0.6, "craze_light": True},
+            "rough": 0.05, "metal": 0.0, "wear": 1.0, "mottle": 0.45, "craze": 0.9, "craze_light": True},
+    # (#1511, U8: four rounds of an opaque block, whatever its blue, read "opaque boxes": pond ice is clear at its rim and
+    # milky only at its heart, where the last water froze round its air. The block is now a clear glass block
+    # (`glass:ice_shell`, its edges melted round) round a smaller milky core, this: blue-white, bubbly, soft-edged, seen
+    # through the glass; the sawdust shows through the clear rim.)
+    "ice_core": {"kind": "coat", "color": (0.46, 0.60, 0.72), "under": (0.62, 0.74, 0.84), "rust": 0.0,
+                 "rough": 0.45, "metal": 0.0, "wear": 0.6, "mottle": 0.8, "mottle_scale": 70.0, "craze": 0.5, "craze_light": True},
+    # (#1503) Meltwater standing on the flags: dark and glassy, a little silt in it, so the lamps make it shine.
+    # (#1506: near black, the critic read the heaps "flat brown squares, doormats": wet flags' grey, nearly mirror-smooth, so
+    # the pool reads by its sheen and its lamp's highlight, not as a dark mat.)
+    "meltwater": {"kind": "coat", "color": (0.20, 0.21, 0.22), "under": (0.24, 0.24, 0.23), "rust": 0.0,
+                  "rough": 0.015, "metal": 0.0, "wear": 0.0, "mottle": 0.15},
+    # (#1506) Galvanised sheet (a pail's): zinc over iron, its spangle a coarse pale mottle, dull enough that the cellar's
+    # dark doesn't turn it black (the critic: "a dark bucket"; the target's bright galvanised).
+    "galvanised": {"kind": "plate", "color": (0.74, 0.75, 0.74), "under": (0.60, 0.60, 0.59), "rust": 0.0,
+                   "rough": 0.42, "metal": 0.45, "wear": 0.25, "mottle": 0.9, "mottle_scale": 90.0},
+    # (#1506) Bleached linen and muslin, folded (the critic read U6's canvas boxes as "planks"): whiter than `linen`.
+    "linen_white": {"kind": "coat", "color": (0.90, 0.89, 0.85), "under": (0.80, 0.78, 0.72), "rust": 0.0,
+                    "rough": 0.92, "metal": 0.0, "wear": 0.2, "mottle": 0.25},
+    # (#1506) A price board's black paint, rubbed grey where the chalk's been wiped; and the chalk.
+    "chalkboard": {"kind": "coat", "color": (0.07, 0.075, 0.07), "under": (0.20, 0.20, 0.19), "rust": 0.0,
+                   "rough": 0.85, "metal": 0.0, "wear": 0.5, "mottle": 0.7},
+    "chalk": {"kind": "coat", "color": (0.86, 0.86, 0.82), "under": (0.70, 0.70, 0.68), "rust": 0.0,
+              "rough": 0.95, "metal": 0.0, "wear": 0.3, "mottle": 0.8, "mottle_scale": 160.0},
+    # (#1506) Hard maple (a handscrew's jaws and screws): pale, oiled and handled dark at the ends.
+    # (#1517: U8's critic read the clamps "small grey stubs": paler, the honey of new maple.)
+    "maple": {"kind": "coat", "color": (0.82, 0.66, 0.42), "under": (0.58, 0.42, 0.26), "rust": 0.0,
+              "rough": 0.5, "metal": 0.0, "wear": 0.5, "grain": 0.5},
+    # (#1503) Sawdust shovelled out wet, dark with melt and soft-shiny.
+    "sawdust_wet": {"kind": "coat", "color": (0.20, 0.11, 0.06), "under": (0.34, 0.21, 0.12), "rust": 0.0,
+                    "rough": 0.6, "metal": 0.0, "wear": 0.6, "mottle": 1.0, "mottle_scale": 140.0, "flecks": 0.5},
+    # (#1517) Pine just planed (the half-made coffin): paler and creamier than `pine_raw`'s handled stock, nearer the shavings.
+    # (#1520, U10: "pale, almost plastic, no grain": a little darker and warmer, its grain full and broad.)
+    "pine_fresh": {"kind": "coat", "color": (0.68, 0.45, 0.21), "under": (0.82, 0.63, 0.38), "rust": 0.0,
+                   "rough": 0.7, "metal": 0.0, "wear": 0.3, "grain": 1.0, "grain_dark": 0.58, "grain_wide": 0.75},
+    # (#1517) The bin's sawdust shovelled out with the melt: its red-brown, darker and soft-shiny with water (not
+    # `sawdust_wet`'s near black, which read as flat brown cutouts on the flags).
+    # (#1520, U10: "turtle-shaped pads": darker, coarser, its chips plainer.)
+    "sawdust_melt": {"kind": "coat", "color": (0.21, 0.115, 0.06), "under": (0.42, 0.28, 0.16), "rust": 0.0,
+                     "rough": 0.5, "metal": 0.0, "wear": 0.6, "mottle": 1.0, "mottle_scale": 90.0, "flecks": 0.85},
+    # (#1503) Plane shavings: fresh pine curls, paler than the board, their grain along each curl.
+    # (#1511: thin dark helices read "chain": wide ribbons, paler, the near-white of fresh-planed pine.)
+    # (#1520, U10: near-white ribbons read "crumpled paper": pine's honey, the grain plain, its edges (wear) darker, not paler.)
+    "shaving": {"kind": "coat", "color": (0.74, 0.49, 0.23), "under": (0.46, 0.29, 0.12), "rust": 0.0,
+                "rough": 0.65, "metal": 0.0, "wear": 0.8, "grain": 0.9, "grain_dark": 0.66, "grain_wide": 0.5, "mottle": 0.3},
     # The embalming table's tray: sheet zinc scrubbed pale and dull (the plain `zinc` mirrors the dark cellar and read black).
     # (#1490: at 0.62 the tray and the cooler's case read cream-white "like paper" under the warm lamps: a mid grey,
     # streakier, its scrubbed patches only a little paler.)
+    # (#1503: U5's critic read the tray "matte felt": its colour kept, a metal's sheen: more metal, smoother, less blotched,
+    # so the lamp draws a highlight along it.)
     "zinc_scrubbed": {"kind": "plate", "color": (0.42, 0.44, 0.45), "under": (0.52, 0.53, 0.53), "rust": 0.0,
-                      "rough": 0.5, "metal": 0.35, "wear": 0.3, "mottle": 0.95},
+                      "rough": 0.26, "metal": 0.8, "wear": 0.3, "mottle": 0.55},
     # Sawdust packing (pine and fir from the mill, gone red-brown wet with meltwater).
     # (#1487: 0.60/0.29/0.13 read as orange sand: darker red-brown, a coarse mottle of chips and clots.)
     "sawdust": {"kind": "coat", "color": (0.34, 0.19, 0.10), "under": (0.50, 0.34, 0.20), "rust": 0.0,
@@ -413,7 +464,15 @@ def _node_tree(mat, look, img, mode):
             mp.inputs["Scale"].default_value = (0.6, 26.0, 26.0)
             g.L.new(obj, mp.inputs["Vector"])
             streak = g.maprange(g.noise(mp.outputs["Vector"], 6.0, 4.0, 0.5, 2.5), 0.42, 0.62, 0.0, look["grain"])
-            base = g.mix(streak, base, tuple(c * 0.62 for c in look["color"]))
+            base = g.mix(streak, base, tuple(c * look.get("grain_dark", 0.62) for c in look["color"]))
+            if look.get("grain_wide"):
+                # (#1520, U10: "pale, plastic, no grain" from 3-6 m: the fine streaks, ~6 mm, fall under a pixel there.)
+                # Broad figure too: the growth rings' latewood a finger wide, darker, long along the board.
+                mw = g.N.new("ShaderNodeMapping")
+                mw.inputs["Scale"].default_value = (0.35, 7.0, 7.0)
+                g.L.new(obj, mw.inputs["Vector"])
+                band = g.maprange(g.noise(mw.outputs["Vector"], 4.0, 3.0, 0.55, 3.0), 0.5, 0.66, 0.0, look["grain_wide"])
+                base = g.mix(band, base, tuple(c * 0.66 for c in look["color"]))
         if look.get("mottle"):
             m = g.maprange(g.noise(obj, look.get("mottle_scale", 40.0), 5.0), 0.45, 0.7, 0.0, look["mottle"])
             base = g.mix(m, base, tuple(c * 0.78 for c in look["color"]))

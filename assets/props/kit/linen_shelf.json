@@ -1,0 +1,120 @@
+{
+  "_doc": "A linen shelf (#1503; #1506 its folds baked): a pine board 1.2 m on two brackets on the embalming room's wall, folded sheets, towels and shrouds' muslin in three soft white stacks on it, a towel hung over its front (#1511), one stained at its edge. Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
+  "id": "linen_shelf",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "shelf",
+      "kind": "post",
+      "size": [
+        1.2,
+        0.03,
+        0.3
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.15
+      ],
+      "wood": "weathered_pine",
+      "look": "wood:framing",
+      "dress": [
+        {
+          "look": "pbr:linens",
+          "draw": {
+            "shape": "mesh",
+            "model": "linens",
+            "part": "Folds"
+          }
+        },
+        {
+          "look": "pbr:linens",
+          "draw": {
+            "shape": "mesh",
+            "model": "linens",
+            "part": "Stain"
+          }
+        },
+        {
+          "look": "wood:framing",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.03,
+                  0.22,
+                  0.03
+                ],
+                "at": [
+                  -0.45,
+                  -0.12,
+                  0.13
+                ]
+              },
+              {
+                "size": [
+                  0.03,
+                  0.22,
+                  0.03
+                ],
+                "at": [
+                  0.45,
+                  -0.12,
+                  0.13
+                ]
+              },
+              {
+                "from": [
+                  -0.45,
+                  -0.22,
+                  0.02
+                ],
+                "to": [
+                  -0.45,
+                  -0.02,
+                  0.26
+                ],
+                "thick": 0.025
+              },
+              {
+                "from": [
+                  0.45,
+                  -0.22,
+                  0.02
+                ],
+                "to": [
+                  0.45,
+                  -0.02,
+                  0.26
+                ],
+                "thick": 0.025
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "hangs": {
+    "nails": [
+      [
+        -0.45,
+        0.0,
+        0.004
+      ],
+      [
+        0.45,
+        0.0,
+        0.004
+      ]
+    ]
+  },
+  "drawn_bounds": true,
+  "factory": "tools/props/undertaker.py"
+}

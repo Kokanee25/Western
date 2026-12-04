@@ -1,0 +1,159 @@
+{
+  "_doc": "A coffin half made (#1506; the cabinetmaker-undertaker built each to order, Habenstein and Lamers): a toe-pincher in planed pine on the workroom's trestles, its bottom, head, foot and one side glued and nailed up, the other side not yet on; two handscrews on its corners, a bar clamp from head to foot, shavings in it. 1.95 m long. 5 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "coffin_half",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.5,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "base",
+      "kind": "post",
+      "size": [
+        1.95,
+        0.022,
+        0.58
+      ],
+      "at": [
+        0.0,
+        0.011,
+        0.0
+      ],
+      "look": "pbr:coffin_half",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_half",
+        "part": "Base"
+      },
+      "dress": [
+        {
+          "look": "pbr:coffin_half",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_half",
+            "part": "Clamps"
+          }
+        },
+        {
+          "look": "pbr:coffin_half",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_half",
+            "part": "Screws"
+          }
+        },
+        {
+          "look": "pbr:coffin_half",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_half",
+            "part": "Curls"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wall0",
+      "kind": "furniture_frame",
+      "size": [
+        0.5584,
+        0.4,
+        0.022
+      ],
+      "at": [
+        -0.7125,
+        0.222,
+        -0.235
+      ],
+      "rot": [
+        0,
+        11.833645306160674,
+        0
+      ],
+      "look": "pbr:coffin_half",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_half",
+        "part": "Wall0"
+      }
+    },
+    {
+      "id": "wall1",
+      "kind": "furniture_frame",
+      "size": [
+        1.461,
+        0.4,
+        0.022
+      ],
+      "at": [
+        0.2625,
+        0.222,
+        -0.19
+      ],
+      "rot": [
+        0,
+        -7.989326766396895,
+        0
+      ],
+      "look": "pbr:coffin_half",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_half",
+        "part": "Wall1"
+      }
+    },
+    {
+      "id": "wall2",
+      "kind": "furniture_frame",
+      "size": [
+        0.202,
+        0.4,
+        0.022
+      ],
+      "at": [
+        0.975,
+        0.222,
+        0.0
+      ],
+      "rot": [
+        0,
+        -90.0,
+        0
+      ],
+      "look": "pbr:coffin_half",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_half",
+        "part": "Wall2"
+      }
+    },
+    {
+      "id": "wall5",
+      "kind": "furniture_frame",
+      "size": [
+        0.382,
+        0.4,
+        0.022
+      ],
+      "at": [
+        -0.975,
+        0.222,
+        0.0
+      ],
+      "rot": [
+        0,
+        90.0,
+        0
+      ],
+      "look": "pbr:coffin_half",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_half",
+        "part": "Wall5"
+      }
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

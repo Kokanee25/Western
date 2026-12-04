@@ -1,0 +1,45 @@
+{
+  "_doc": "Linens for the laying out (#1506; #1511 fewer, thicker, soft folds, one sheet sagging over the table's edge, the satin draped down the stack's front): two stacks of folded white shrouds and sheets on the showroom's table and a pleated sample of lining satin with its ruffle laid over them, what the bereaved chose from. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "linen_pile",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "canvas",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "pile",
+      "kind": "post",
+      "size": [
+        0.62,
+        0.16,
+        0.4
+      ],
+      "at": [
+        0.0,
+        0.08,
+        0.0
+      ],
+      "wood": "canvas",
+      "solid": 0.7,
+      "look": "pbr:linens",
+      "draw": {
+        "shape": "mesh",
+        "model": "linens",
+        "part": "Pile"
+      },
+      "dress": [
+        {
+          "look": "pbr:linens",
+          "draw": {
+            "shape": "mesh",
+            "model": "linens",
+            "part": "Satin"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

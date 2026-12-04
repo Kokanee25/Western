@@ -37,6 +37,16 @@ const VIEWS := {
 	# #1477: the workroom's coffin lid on its trestles under the yard window (`bench` looks away from it).
 	"lid": [Vector3(3.8, 2.75, 9.3), Vector3(1.0, 1.7, 7.6), 66.0, 10.5, true],
 	"ice_bin": [Vector3(2.9, 0.05, 11.6), Vector3(1.6, -0.95, 14.0), 70.0, 12.0, true],
+	# #1506 U7: U6's coffin store west side (the floor stack, the leant lids, the safety coffin) and the pump's table close,
+	# in no view till now; the front rooms' new dressing: the price board and the trimmings board by the street doors, the
+	# order counter, its chair, the linens and the child's coffin by the window; the coffin half made, its clamps, the boards.
+	"store_west": [Vector3(4.4, 0.05, 8.1), Vector3(8.0, -1.05, 8.9), 70.0, 12.0, true],
+	"pump_close": [Vector3(7.45, 0.0, 12.85), Vector3(8.7, -0.85, 11.95), 56.0, 12.0, true],
+	"showroom_front": [Vector3(6.2, 2.75, 4.9), Vector3(3.7, 1.55, 1.3), 68.0, 15.0, true],
+	"counter": [Vector3(5.0, 2.65, 0.6), Vector3(8.7, 1.45, 2.3), 68.0, 15.0, true],
+	"workroom_east": [Vector3(4.3, 2.75, 9.0), Vector3(1.8, 1.55, 6.8), 74.0, 10.5, true],
+	# #1517 U9: the bench's top close (`bench` sees it from 6 m: its tools read "pale illegible lumps"), from the room in front.
+	"bench_close": [Vector3(7.5, 2.85, 7.55), Vector3(7.9, 1.95, 5.9), 58.0, 10.5, true],
 }
 
 var out_dir := "build/undertaker_renders"

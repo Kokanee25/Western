@@ -1,0 +1,552 @@
+{
+ "verb": "earls_chair",
+ "setup": [
+  {
+   "by_chair": "ValleySaloonChair8",
+   "chair": "ValleySaloonChair9",
+   "cmd": "sit w",
+   "did": "sat",
+   "down_s": 0.0,
+   "held": [],
+   "last": "sat",
+   "ok": true,
+   "seated": true,
+   "t": 26.98
+  }
+ ],
+ "act": [
+  {
+   "clock": "19:33",
+   "cmd": "time 19.55",
+   "ok": true,
+   "t": 27.12
+  }
+ ],
+ "manners": {
+  "acts": [],
+  "cmd": "ans_manners",
+  "ended": [
+   "earl stand_over over 120.0 done"
+  ],
+  "held": {
+   "barkeep": {
+    "harlan": {
+     "earls_chair": {
+      "day": 1,
+      "n": 1,
+      "said": 2
+     }
+    }
+   },
+   "earl": {
+    "harlan": {
+     "earls_chair": {
+      "day": 1,
+      "n": 1,
+      "said": 1
+     }
+    }
+   }
+  },
+  "log": [
+   [
+    "earls_chair",
+    "harlan",
+    "barkeep",
+    "manners.earls_chair.warn",
+    "look",
+    "I wouldn't. That one's Earl's."
+   ],
+   [
+    "earls_chair",
+    "harlan",
+    "earl",
+    "manners.earls_chair.over",
+    "stand_over",
+    ""
+   ],
+   [
+    "earls_chair",
+    "harlan",
+    "barkeep",
+    "manners.earls_chair.later",
+    "later",
+    "Found your own chair yet?"
+   ]
+  ],
+  "ok": true,
+  "surcharge": 0,
+  "t": 317.82
+ },
+ "before": {
+  "barks": 0,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 13.27,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.97,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 11.82,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 17.07,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.45,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.85,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 9.56,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   }
+  },
+  "ok": true,
+  "t": 27.03
+ },
+ "watch": {
+  "cmd": "ans_watch 60",
+  "first": {
+   "barkeep": {
+    "how": "look:look",
+    "s": 1.35,
+    "also_said": "\"I wouldn't. That one's Earl's.\""
+   },
+   "fiddler": {
+    "how": "look:look_away",
+    "s": 2.6
+   },
+   "miner": {
+    "how": "said",
+    "s": 46.18,
+    "text": "The new man sat in Earl's chair, right here. Earl stood over him like a hen. The barkeep told me."
+   },
+   "rancher": {
+    "how": "said",
+    "s": 53.3,
+    "text": "The  sat in Earl's chair, right here. Earl stood over him like a hen. The miner told me."
+   }
+  },
+  "lines": [
+   [
+    "barkeep",
+    "I wouldn't. That one's Earl's.",
+    2.12
+   ],
+   [
+    "miner",
+    "The new man sat in Earl's chair, right here. Earl stood over him like a hen. The barkeep told me.",
+    46.18
+   ],
+   [
+    "miner",
+    "Look what the wind blew in.",
+    47.15
+   ],
+   [
+    "rancher",
+    "The  sat in Earl's chair, right here. Earl stood over him like a hen. The miner told me.",
+    53.3
+   ]
+  ],
+  "ok": true,
+  "real_ms": 62022,
+  "t": 87.13
+ },
+ "after": {
+  "barks": 1,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 13.27,
+    "fear": 0.0,
+    "kind": "",
+    "liking": -0.15,
+    "mood": "calm",
+    "respect": -0.03,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "earl": {
+    "alive": true,
+    "band": "wary",
+    "d": 1.42,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.97,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.87,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 7.93,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.64,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.45,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.42,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 9.19,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "storekeeper": {
+    "alive": true,
+    "band": "wary",
+    "d": 7.82,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.62,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   }
+  },
+  "ok": true,
+  "t": 87.18
+ },
+ "saw": [
+  "earl"
+ ],
+ "reacted": [],
+ "moved": [
+  "barkeep"
+ ],
+ "later_lines": [
+  "rancher: \"Earl! Get in here.\"",
+  "liveryman: \"The  sat in Earl's chair, right here. Earl stood over him like a hen. That's what the rancher says, anyhow.\"",
+  "earl: \"You're in my chair.\"",
+  "liveryman: \"The  sat in Earl's chair, right here. Earl stood over him like a hen. That's what the rancher says, anyhow.\"",
+  "rancher: \"The  sat in Earl's chair, right here. Earl stood over him like a hen. The miner told me.\"",
+  "earl: \"Still my chair.\"",
+  "liveryman: \"The  sat in Earl's chair, right here. Earl stood over him like a hen. That's what the rancher says, anyhow.\"",
+  "earl: \"I can wait.\"",
+  "earl: \"I can wait.\"",
+  "earl: \"No hurry. I got all night.\"",
+  "earl: \"No hurry. I got all night.\"",
+  "earl: \"Still my chair.\"",
+  "earl: \"I can wait.\"",
+  "earl: \"I can wait.\"",
+  "storekeeper: \"Night, all.\"",
+  "barkeep: \"Night.\"",
+  "rancher: \"The  sat in Earl's chair, right here. Earl stood over him like a hen. The miner told me.\"",
+  "barkeep: \"The new man took Earl's chair, right here. Earl was fit to be tied.\"",
+  "barkeep: \"The new man took Earl's chair, right here. Earl was fit to be tied.\"",
+  "barkeep: \"The new man took Earl's chair, right here. Earl was fit to be tied.\"",
+  "barkeep: \"Found your own chair yet?\""
+ ],
+ "mentions": [
+  "liveryman: \"The  sat in Earl's chair, right here. Earl stood over him like a hen. That's what the rancher says, anyhow.\"",
+  "earl: \"You're in my chair.\"",
+  "liveryman: \"The  sat in Earl's chair, right here. Earl stood over him like a hen. That's what the rancher says, anyhow.\"",
+  "rancher: \"The  sat in Earl's chair, right here. Earl stood over him like a hen. The miner told me.\"",
+  "earl: \"Still my chair.\"",
+  "liveryman: \"The  sat in Earl's chair, right here. Earl stood over him like a hen. That's what the rancher says, anyhow.\"",
+  "earl: \"Still my chair.\"",
+  "rancher: \"The  sat in Earl's chair, right here. Earl stood over him like a hen. The miner told me.\"",
+  "barkeep: \"The new man took Earl's chair, right here. Earl was fit to be tied.\"",
+  "barkeep: \"The new man took Earl's chair, right here. Earl was fit to be tied.\"",
+  "barkeep: \"The new man took Earl's chair, right here. Earl was fit to be tied.\"",
+  "barkeep: \"Found your own chair yet?\""
+ ],
+ "news": {
+  "harlan": "",
+  "records": [
+   {
+    "day": 1,
+    "first": "",
+    "hour": 19.55,
+    "id": 1,
+    "shots": 0,
+    "story": false,
+    "what": "rough",
+    "where": "the saloon",
+    "who": "harlan",
+    "whom": ""
+   }
+  ],
+  "talks": 0,
+  "versions": {
+   "barkeep": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "fiddler": {},
+   "liveryman": {},
+   "loudmouth": {},
+   "miner": {},
+   "rancher": {},
+   "saloon_girl": {},
+   "storekeeper": {},
+   "town_drunk": {}
+  },
+  "yesterday": ""
+ },
+ "barks": [
+  [
+   "miner",
+   "room.hail",
+   "Look what the wind blew in.",
+   "room.hail",
+   73.9779913333332
+  ],
+  [
+   "rancher",
+   "room.hail_name",
+   "Earl! Get in here.",
+   "room.hail",
+   87.9941819999997
+  ],
+  [
+   "storekeeper",
+   "room.leave",
+   "Night, all.",
+   "room.leave",
+   207.966666666665
+  ],
+  [
+   "barkeep",
+   "room.answer",
+   "Night.",
+   "room.answer",
+   207.966666666665
+  ]
+ ]
+}

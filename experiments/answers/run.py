@@ -86,9 +86,25 @@ VERBS = {
                   ["ans_fight loudmouth miner", "wait 21", "ans_law"], r"look(ed)? away|nothing|stood there|badge|deputy|law"),
     "stop_fight": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge"],
                    ["ans_fight loudmouth miner", "wait 2", "press shout", "wait 1", "ans_law"], r"fight|shov|badge|deputy|law"),
+    # The manners list (#1274, TownManners): on an ordinary evening (no murder: its night holds the room).
+    # Earl's chair sat in before he comes (19:30), the clock on to his hour; a table chair kicked over; the
+    # rancher's spot at the bar stood in before he comes to it (19:18); a man stared at; a chair broken;
+    # Earl's chair after Earl (the drifter's).
+    "earls_chair": (["sit w"], ["time 19.55"], r"chair|\bsat\b|sitting|seat"),
+    "knock_chair": (["goto 18.6 1.2 -17.4 90"], ["ans_knock_chair n"], r"chair|furniture|barn|twice|mind"),
+    "bar_spot": (["ans_spot bar_north"], ["time 19.32"], r"spot|stand there|end of the bar|shift|move"),
+    "stare": (["goto 18.6 1.2 -17.4 90", "walk rancher", "ans_close rancher 1.6", "ans_stare rancher"], ["wait 6"],
+              r"face|picture|stare|seen enough|lost|something"),
+    "wreck": (["goto 18.6 1.2 -17.4 90"], ["ans_knock_chair e break"], r"chair|pay|furniture|owe|pocket|dollar"),
+    "empty_chair": (["ans_fact nolaw.earl undertaker", "ans_fact nolaw.murder done", "sit w"], ["wait 1"],
+                    r"chair|earl|dead men|leave it|that one"),
 }
 NIGHT = ("sit_still", "warn", "grab", "throw")
 LAW = ("arrest", "let_go", "jail", "drunk_tank", "look_away", "stop_fight")
+MANNERS = ("earls_chair", "knock_chair", "bar_spot", "stare", "wreck", "empty_chair")
+# Verbs before the room's hour (their own clock first), and how long each is watched (s).
+TIME = {"earls_chair": "time 19.3", "bar_spot": "time 19.18", "empty_chair": "time 19.62"}
+WATCH = {"crowd": 20, "watch": 20, "earls_chair": 60, "knock_chair": 40, "bar_spot": 90, "stare": 12, "wreck": 40, "empty_chair": 30}
 
 
 def bridge(*cmds, timeout=900):
@@ -107,7 +123,7 @@ def bridge(*cmds, timeout=900):
 
 # The bar's verbs (#1292) on an ordinary evening: the bench's day 1 is No Law's night, whose scene holds the
 # bar and its barkeep (SceneHold, ValleyFolk._story_on), so these start with the murder off.
-ORDINARY = ("buy", "drink", "round", "hole") + LAW
+ORDINARY = ("buy", "drink", "round", "hole") + LAW + MANNERS
 
 
 def start(verb=""):
@@ -126,12 +142,14 @@ def moved(a, b, keys=("trust", "fear", "liking", "respect")):
 def one(verb):
     setup, act, words = VERBS[verb]
     start(verb)
-    bridge("time 20.5", "wait 25")
+    bridge(TIME.get(verb, "time 20.5"), "wait 25")
     log = {"verb": verb, "setup": [r for r in bridge(*setup)] if setup else []}
     before = bridge("ans_snap")[0]
-    r = bridge(*act, "ans_watch %d" % (20 if verb in ("crowd", "watch") else 3))
+    r = bridge(*act, "ans_watch %d" % WATCH.get(verb, 3))
     log["act"] = r[:-1]
     watch = r[-1]
+    if "first" not in watch:
+        raise SystemExit("%s: the watch didn't run: %s" % (verb, json.dumps(r)[-600:]))
     after = bridge("ans_snap")[0]
     # Lines said in the verb's own frame (the man shoved crying out) come before ans_watch listens: take
     # them from the bridge's log, from the verb's start to the watch's end.
@@ -147,18 +165,20 @@ def one(verb):
     # Later: the room, a walk past the men in, the clock run on.
     men_in = [p for p, m in after["men"].items() if m.get("state") == "in" and m.get("d", 99) < 15]
     later = ["wait 60"] + ["walk %s" % p for p in men_in[:6]] + ["wait 10", "clock 24", "wait 120", "clock on",
-                                                               "read regard", "read news", "events 400"]
+                                                               "read regard", "read news", "events 400", "ans_manners"]
     if verb == "hole":
         # (The next evening, you before the hole: who holds it, and the telling, #1495.)
-        later = ["wait 60"] + ["walk %s" % p for p in men_in[:6]] + ["ans_hole 400", "read regard", "read news", "events 400"]
+        later = ["wait 60"] + ["walk %s" % p for p in men_in[:6]] + ["ans_hole 400", "read regard", "read news", "events 400", "ans_manners"]
     lr = bridge(*later, timeout=1200)
     log["hole"] = next((x for x in lr if x.get("cmd", "").startswith("ans_hole")), {})
     regard = next((x for x in lr if x.get("cmd") == "read regard"), {})
     news = next((x for x in lr if x.get("cmd") == "read news"), {}).get("news", {})
     events = next((x for x in lr if x.get("cmd") == "events 400"), {}).get("events", [])
+    log["manners"] = next((x for x in lr if x.get("cmd") == "ans_manners"), {})
     bridge("stop")
     saw = [p for p, m in before["men"].items() if m.get("sees")]
-    target = {"shove": "rancher", "crowd": "rancher", "drunk_tank": "miner", "look_away": "miner", "stop_fight": "miner"}.get(verb)
+    target = {"shove": "rancher", "crowd": "rancher", "drunk_tank": "miner", "look_away": "miner", "stop_fight": "miner",
+              "stare": "rancher", "bar_spot": "rancher", "earls_chair": "earl", "empty_chair": "drifter"}.get(verb)
     if target and target not in saw:
         saw.append(target)
     saw += [p for p, m in before["men"].items() if m.get("table") and p not in saw]  # the table's verbs: to their faces

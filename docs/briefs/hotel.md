@@ -10,6 +10,12 @@ section, the balcony; `hotel/draw_plans.py` draws them from one set of numbers).
 
 ## 1. What it is, in a paragraph
 
+**Who built and owns it changed after this was written** (Sean, 2026-11-23 and 2026-12-03; `docs/story/CANON.md` section 6): the
+Baron owns it by a hostile takeover. The landlady's husband built a plain mine hotel in 1877 and died in 1879 owing on
+it; the Baron bought the note, called it in, rebuilt the house as this showpiece (the 1881 on its front) and kept her on
+as his landlady. Where the lines below say she owns it, or that her husband built it in 1881 or dug the drift then, the
+canon wins (the drift's story is its U1 and U2).
+
 The Salt Creek Hotel, built in 1881 by the landlady's late husband on the best lot on Main Street's north
 side (lot 10, 25.2 x 20 m; the saloon lane west, a lane and the doctor's east, Back Street 30 m behind).
 It is the town's pride and the Baron's dining room: where the railroad's men, the mine's men, drummers

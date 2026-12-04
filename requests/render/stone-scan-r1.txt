@@ -1,0 +1,6 @@
+# #928 round 1: the stone and lime from scans: the material lab's review panels (S1, PL1, PL2 at every age), the jail's views, the undertaker's cellar, the goldens.
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/mlab --panels=stone,plaster --review
+@godot --path . --headless -s res://tools/shots_to_jpg.gd -- --dir=$OUT/mlab
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/jail/render_valley.gd -- --out=$OUT/jail --views=front,corner,rear,office,corridor,cell
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=ice,ice_bin,embalming_shelves,rack
+@golden $OUT/golden

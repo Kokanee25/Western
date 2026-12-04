@@ -85,6 +85,7 @@ static func restore(t: RefCounted, snap: Dictionary, extras: Array) -> void:
 	f.regard.load_dict(d.get("regard", {}))
 	f.overheard.load_dict(d.get("overheard", {}))
 	f.drunk.from_dict(d.get("drunk", {}))
+	f.manners.from_dict(d.get("manners", {}))  # (#1274)
 	f.kept = (d.get("kept", {}) as Dictionary).duplicate(true)
 	for id: Variant in d.state:
 		f.state[id] = d.state[id]

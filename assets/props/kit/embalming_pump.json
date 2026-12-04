@@ -1,5 +1,5 @@
 {
-  "_doc": "The embalmer's stand (#1181; arterial embalming by hand pump spread after the Civil War, Renouard 1878): a small pine table 0.64 high with a hand force-pump on it (an iron barrel, a lever handle, red rubber tubes), a glass jar of fluid and an amber bottle. The glass breaks as a member. 8 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "The embalmer's table (#1181; arterial embalming by hand pump spread after the Civil War, Renouard 1878; #1503 the target's tall brass pitcher pump): a pine table 0.9 by 0.5, 0.65 high, a brass force-pump standing 0.44 on it (a pitcher pump's body on its flange, a spout, an iron handle on its fulcrum), a red rubber hose coiled flat beside it, a glass gallon jar of fluid and a brown bottle; the instrument tray and the doctor's bottles are placed on it. The glass breaks as a member. 8 physics bodies. Written by tools/props/undertaker.py.",
   "id": "embalming_pump",
   "kind": "members",
   "fixture": true,
@@ -12,14 +12,14 @@
       "id": "leg0",
       "kind": "post",
       "size": [
-        0.045,
+        0.05,
         0.62,
-        0.045
+        0.05
       ],
       "at": [
-        -0.22,
+        -0.41,
         0.31,
-        -0.17
+        -0.21
       ],
       "look": "wood:framing"
     },
@@ -27,14 +27,14 @@
       "id": "leg1",
       "kind": "post",
       "size": [
-        0.045,
+        0.05,
         0.62,
-        0.045
+        0.05
       ],
       "at": [
-        0.22,
+        0.41,
         0.31,
-        -0.17
+        -0.21
       ],
       "look": "wood:framing"
     },
@@ -42,14 +42,14 @@
       "id": "leg2",
       "kind": "post",
       "size": [
-        0.045,
+        0.05,
         0.62,
-        0.045
+        0.05
       ],
       "at": [
-        -0.22,
+        -0.41,
         0.31,
-        0.17
+        0.21
       ],
       "look": "wood:framing"
     },
@@ -57,14 +57,14 @@
       "id": "leg3",
       "kind": "post",
       "size": [
-        0.045,
+        0.05,
         0.62,
-        0.045
+        0.05
       ],
       "at": [
-        0.22,
+        0.41,
         0.31,
-        0.17
+        0.21
       ],
       "look": "wood:framing"
     },
@@ -72,29 +72,39 @@
       "id": "top",
       "kind": "furniture_top",
       "size": [
-        0.56,
+        0.9,
         0.03,
-        0.44
+        0.5
       ],
       "at": [
         0.0,
         0.635,
         0.0
       ],
-      "look": "lib:furniture_painted_pine/few/top"
+      "look": "lib:furniture_painted_pine/few/top",
+      "dress": [
+        {
+          "look": "pbr:embalming_pump",
+          "draw": {
+            "shape": "mesh",
+            "model": "embalming_pump",
+            "part": "Tubes"
+          }
+        }
+      ]
     },
     {
       "id": "pump",
       "kind": "trim",
       "size": [
-        0.14,
-        0.3,
-        0.14
+        0.17,
+        0.44,
+        0.17
       ],
       "at": [
-        -0.12,
-        0.8,
-        0.02
+        -0.3,
+        0.87,
+        0.0
       ],
       "wood": "iron",
       "look": "pbr:embalming_pump",
@@ -127,14 +137,6 @@
             "model": "embalming_pump",
             "part": "Grip"
           }
-        },
-        {
-          "look": "pbr:embalming_pump",
-          "draw": {
-            "shape": "mesh",
-            "model": "embalming_pump",
-            "part": "Tubes"
-          }
         }
       ]
     },
@@ -147,9 +149,9 @@
         0.2
       ],
       "at": [
-        0.14,
+        -0.06,
         0.81,
-        0.0
+        -0.13
       ],
       "wood": "glass",
       "look": "glass:clear",
@@ -187,9 +189,9 @@
         ],
         "segments": 14,
         "at": [
-          0.14,
+          -0.06,
           0.81,
-          0.0
+          -0.13
         ]
       },
       "dress": [
@@ -217,9 +219,9 @@
             ],
             "segments": 10,
             "at": [
-              0.14,
+              -0.06,
               0.81,
-              0.0
+              -0.13
             ]
           }
         },
@@ -247,9 +249,9 @@
             ],
             "segments": 10,
             "at": [
-              0.14,
+              -0.06,
               0.81,
-              0.0
+              -0.13
             ]
           }
         }
@@ -264,9 +266,9 @@
         0.1
       ],
       "at": [
-        0.2,
-        0.75,
-        0.16
+        0.38,
+        0.76,
+        0.17
       ],
       "wood": "glass",
       "look": "glass:brown_bottle",
@@ -300,9 +302,9 @@
         ],
         "segments": 10,
         "at": [
-          0.2,
-          0.75,
-          0.16
+          0.38,
+          0.76,
+          0.17
         ]
       }
     }
