@@ -43,16 +43,18 @@ const VIEW_FOV := 54.0
 ## The left hand's place on the grip, off the right's mirrored ([metres, degrees], the gun's space):
 ## where it takes the gun as the hand-off starts.
 const L_HOLD := [Vector3.ZERO, Vector3.ZERO]
-## Loading, it cradles the frame (#1466, Sean's side-on clip of a real reload), not the grip: the gun
-## across its palm, the fingers round the frame's right under the gate and the trigger guard, the
-## thumb up the left by the hammer and the cylinder. [its index knuckle (the gun's space, m), the
-## fingers' line, the palm's facing]; its fingers and thumb then close until they touch the steel.
-const L_CRADLE := [Vector3(0.004, -0.055, -0.085), Vector3(1.0, 0.0, -0.15), Vector3(0.0, 1.0, 0.0)]
-## Its thumb's tip on the cylinder's left by the hammer (the gun's space, m), and further up as it
+## Loading, it holds the gun by the grip and frame (#1466, Sean's reload videos), not the right's grip
+## mirrored nor cradled under the frame (the blind critic: "a hand laid on the gun, not holding it"):
+## the palm on the grip's left panel, the fingers round its front onto the right panel, low and clear
+## of the gate, the thumb up the left by the hammer and the cylinder. [its index knuckle (the gun's
+## space, m), the fingers' line, the palm's facing]; its fingers close until they touch the steel,
+## then curl at the tips till those touch too (HeldHand.close_until, wrap_tip).
+const L_CRADLE := [Vector3(-0.03, -0.018, 0.005), Vector3(0.2, -0.3, -1.0), Vector3(1.0, 0.2, 0.0)]
+## Its thumb's tip on the cylinder's top left by the hammer (the gun's space, m), and further forward as it
 ## rolls the cylinder round (clockwise from behind: its left side goes up). The thumb's root is
 ## turned to bring the tip there (HeldHand.reach_thumb), then its bends close until it touches.
-const L_THUMB_TIP := Vector3(-0.026, 0.024, -0.03)
-const L_THUMB_TURN_TIP := Vector3(-0.024, 0.04, -0.034)
+const L_THUMB_TIP := Vector3(-0.016, 0.05, -0.03)
+const L_THUMB_TURN_TIP := Vector3(-0.02, 0.052, -0.04)
 ## Where it comes up from, and goes back to (the camera's space, from its place on the gun).
 const L_FROM := Vector3(-0.1, -0.22, 0.12)
 ## The right hand at the gate: where its pinch (between the thumb's and index's tips) holds the round,
@@ -287,7 +289,8 @@ func _build_loading_hand() -> void:
 		solved["l_thumb"] = _close_thumb(left_hand, left_hand.reach_thumb(l_tip, to_gun, 15.0, 10.0), on_steel, to_gun)
 		var l_grip := {}
 		for f: String in ["index", "middle", "ring", "little"]:
-			l_grip[f] = left_hand.close_until(f, on_steel, to_gun, 0.0, 110.0)
+			var got := left_hand.close_until(f, on_steel, to_gun, 0.0, 110.0)
+			l_grip[f] = [got, left_hand.wrap_tip(f, on_steel, to_gun, got)]
 		solved["l_grip"] = l_grip
 		# The right hand's pinch and spare fingers, at the gate.
 		hand.set_loading(1.0, hand.held.transform, _r_load_grip, _r_load_thumb)
@@ -298,8 +301,11 @@ func _build_loading_hand() -> void:
 			print("FIT ", solved)
 	_l_thumb = solved["l_thumb"]
 	_l_thumb_turn = solved["l_thumb_turn"]
+	var g: Array = HeldHand.GRASP
 	for f: String in solved["l_grip"]:
-		left_hand.grasp(f, solved["l_grip"][f])
+		var b: float = solved["l_grip"][f][0]
+		var e: float = solved["l_grip"][f][1]
+		left_hand.curl(f, [b * float(g[0]), b * float(g[1]) + e, b * float(g[2]) + e])
 	left_hand.thumb_pose(_l_thumb[0], _l_thumb[1], _l_thumb[2])
 	left_hand.visible = false
 	# The right hand's pinch: its fingers put as they'll be at the gate, measured, and put back.

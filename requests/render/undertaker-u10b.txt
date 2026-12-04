@@ -1,0 +1,2 @@
+# #1520 U10 (second run: the tool rack out of the wall): the undertaker's workroom busy (a carcass on trestles in its middle, shavings spread as a carpet, the tool rack baked on the wall boards), the melt one heap with wider water, the pine darker with grain.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=workroom,workroom_east,bench,bench_close,lid,ice_bin,ice

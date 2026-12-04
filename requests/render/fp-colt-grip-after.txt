@@ -1,0 +1,4 @@
+# The Colt's reload after #1466: the left hand on the grip and frame: the stage by day, the film.
+@godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=$OUT/stage --guns=revolver --light=day --only=idle,handoff,ejecting,loading,turning,closing
+@godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=$OUT/stage --film=$OUT/frames
+@encode $OUT/frames $OUT/colt_grip_after.mp4 30
