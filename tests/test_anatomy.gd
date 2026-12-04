@@ -247,3 +247,39 @@ func test_everything_is_inside_its_segment() -> void:
 			if not inside:
 				outside.append("%s %s" % [st.id, p])
 	check(outside.is_empty(), "structures sticking out of their hitbox: %s" % ", ".join(outside))
+
+
+## #1538: the quick stand and muscle checks (Physiology.quick_checks) give the old answers, unhurt and
+## through each kind of leg wound, splinted or not.
+func test_quick_checks_answer_as_before() -> void:
+	var cases := [
+		func(_p: Physiology) -> void: pass,
+		func(p: Physiology) -> void: p.broken[&"femur_r"] = true,
+		func(p: Physiology) -> void:
+			p.broken[&"tibia_l"] = true
+			p.splinted["l"] = true,
+		func(p: Physiology) -> void: p.cut[&"sciatic_l"] = true,
+		func(p: Physiology) -> void: p.cut[&"radial_nerve_r"] = true,
+		func(p: Physiology) -> void: p.muscle_damage[p._muscles("leg", "r")[0]] = 1.0,
+		func(p: Physiology) -> void:
+			for id: StringName in p._muscles("leg", "l"):
+				p.muscle_damage[id] = 0.9,
+		func(p: Physiology) -> void: p.muscle_damage[p._muscles("arm", "r")[0]] = 0.0,
+		func(p: Physiology) -> void: p.severed_segments[&"foot_l"] = true,
+		func(p: Physiology) -> void: p.severed_segments[&"shin_r"] = true,
+	]
+	var was := Physiology.quick_checks
+	var unhurt_ok := true
+	for i in cases.size():
+		var p := Physiology.new()
+		(cases[i] as Callable).call(p)
+		var got := {}
+		for quick in [false, true]:
+			Physiology.quick_checks = quick
+			got[quick] = [p.leg_ok("r"), p.leg_ok("l"), p.can_stand(), p.can_run(),
+					p.muscle_strength("leg", "r"), p.muscle_strength("leg", "l"), p.muscle_strength("grip", "r")]
+		check_eq(got[true], got[false], "case %d: the same answers quick as before" % i)
+		if i == 0:
+			unhurt_ok = got[true][2]
+	Physiology.quick_checks = was
+	check(unhurt_ok, "an unhurt man stands")

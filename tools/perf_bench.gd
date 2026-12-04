@@ -37,6 +37,8 @@ extends SceneTree
 ## after the valley's load; `chaos` (#1117, only by --scene=chaos, here or in the town): the gunfight,
 ## three sticks in the saloon, the store alight 15 s on (the town only: the valley has no fire), a line
 ## a second for --chaos-seconds=200 (the chaos playtest's slowdown, docs/reviews/2026-11-chaos-bench.md), (`load`: the bake, the scene, and the scene by part, ValleyWorld.load_ms).
+## `rr_crowd` (#1538, only by --scene=rr_crowd): the hard case, the Railroad Saloon on its pad at night with 60
+## civilians in it (--townsfolk=N for another count), you inside the upstairs back door (`_rr_crowd`).
 ## --townsfolk=N: N more townsfolk on Main Street (tools/valley/valley_townsfolk.gd), half near you
 ## and half far (--band=near|far: all in one band). --bodies: the collision bodies (Jolt's
 ## max_bodies counts them) by what owns them. tools/valley/bench_runs.py runs the counts and scenes
@@ -94,6 +96,38 @@ var frame_parts := false
 ## --parts-ab (#1471): after a valley scene's budget, the frame with the men's standing hitboxes parked
 ## (PartsSync) against moved with them every tick, in alternating blocks.
 var parts_ab := false
+## --sight-ab (#1482): after a valley scene's budget, the people's tick with the tier by sight on
+## (PeopleTick.by_sight) against by distance alone, in alternating blocks.
+var sight_ab := false
+## --dead=N (#1486): before a valley scene's measure, the N men nearest you shot dead and down where they
+## stand (a fight's end), and given --dead-wait=S (30) to lie still (a ragdoll on the valley's ground takes
+## 6-30 s to settle enough for Jolt to sleep it: at 6 s half of ten were at rest, at 30 s nine).
+var dead := 0
+var dead_wait := 30.0
+## --ab-blocks=N: each way's blocks in --rest-ab (8; at +56 the frame's noise wants 20 or more).
+var ab_blocks := 8
+## --rest-ab (#1486): after a valley scene's budget, the frame and the people's row with the men at rest
+## ticking now and then (PeopleTick.rest_on) against every tick, in alternating blocks.
+var rest_ab := false
+## --flat-ab (sixty-people step 5): after a valley scene's budget, the skeletons' deform rigs and shoulder
+## helpers worked out flat (HumanBody.flat_skeleton) and the looks' maths inline (Senses.flat_look) against
+## as before, in alternating blocks (--ab-blocks); --threads-ab, Settings.people_threads (the first halves
+## on the worker pool) against one thread.
+var flat_ab := false
+var threads_ab := false
+## --rig-ab (step 5b, #1496): the deform rigs native (HumanBody.native_rig, the plugin's RigCore) against
+## the flat GDScript; --rig-wide-ab, RigCore's maths across the worker pool (wide_from 1) against one thread.
+var rig_ab := false
+var rig_wide_ab := false
+## --bones-ab (step 5c, #1505): the 17 bones set by RigCore (HumanBody.native_bones) against the loop in
+## GDScript, the rig native both ways.
+var bones_ab := false
+## --pose-ab (step 5d, #1515): the joints of a man wholly on his library clip set by the plain path
+## (HumanBody.flat_pose, `_pose_writes_lib`) against the general loop.
+var pose_ab := false
+## --checks-ab (#1538, the 60 in one room): an unhurt man's stand and muscle checks the quick way
+## (Physiology.quick_checks) against building their names each time.
+var checks_ab := false
 ## --props-ab (#1535): after a valley scene's budget, the frame with the kit and glass props resting (each
 ## woken by its event, one shared look four times a second) against each ticking, in alternating blocks.
 var props_ab := false
@@ -159,6 +193,30 @@ func _initialize() -> void:
 			phys_probe = true
 		elif a == "--parts-ab":
 			parts_ab = true
+		elif a == "--sight-ab":
+			sight_ab = true
+		elif a == "--rest-ab":
+			rest_ab = true
+		elif a == "--flat-ab":
+			flat_ab = true
+		elif a == "--rig-ab":
+			rig_ab = true
+		elif a == "--pose-ab":
+			pose_ab = true
+		elif a == "--checks-ab":
+			checks_ab = true
+		elif a == "--bones-ab":
+			bones_ab = true
+		elif a == "--rig-wide-ab":
+			rig_wide_ab = true
+		elif a == "--threads-ab":
+			threads_ab = true
+		elif a.begins_with("--dead="):
+			dead = int(a.substr(7))
+		elif a.begins_with("--ab-blocks="):
+			ab_blocks = int(a.substr(12))
+		elif a.begins_with("--dead-wait="):
+			dead_wait = float(a.substr(12))
 		elif a == "--props-ab":
 			props_ab = true
 		elif a == "--catch-up-guard":
@@ -715,14 +773,14 @@ func _run_valley() -> void:
 	if only == "load":
 		scenes = []
 	for s: String in scenes:
-		var night := s == "night"
+		var night := s == "night" or s == "rr_crowd"
 		var at: Vector3 = NIGHT_AT if night else (ROAD_AT if s == "road" else DAY_AT)
 		_stand(player, at, NIGHT_HEADING if night else (ROAD_HEADING if s == "road" else DAY_HEADING))
 		if clock:
 			clock.set_time(21.0 if night else 14.0)
 		if folk:
 			folk._look = 0.0  # (the folk read the clock now, not in half a second)
-		if night and folk and folk.room_place() != &"":
+		if s == "night" and folk and folk.room_place() != &"":
 			# In saloon B's bar room by its bar, looking at the card table (#1230: the night moved in).
 			var ra: Vector3 = folk.places.at(folk.room_place())
 			player.global_position = ra + Vector3.UP * 0.1
@@ -731,7 +789,11 @@ func _run_valley() -> void:
 		await _frames(60)
 		var made: Array = []
 		var lay_ms := 0.0
-		if townsfolk > 0:
+		if s == "rr_crowd":
+			var tl := Time.get_ticks_usec()
+			made = await _rr_crowd(player, townsfolk if townsfolk > 0 else RR_CROWD)
+			lay_ms = (Time.get_ticks_usec() - tl) / 1000.0
+		elif townsfolk > 0:
 			await physics_frame
 			var vt = load("res://tools/valley/valley_townsfolk.gd")
 			vt.models = folk_models
@@ -749,6 +811,8 @@ func _run_valley() -> void:
 			await physics_frame  # (a blast asks the world: in the physics frame)
 			extra = _valley_blast()
 			await _frames(180)
+		if dead > 0 and s != "chaos":
+			extra["dead"] = await _kill_nearest(player, dead)
 		elif s == "chaos":
 			# Its own measure: the timeline through the spike. No budget or ablation after it.
 			extra = await _valley_chaos(player)
@@ -785,6 +849,24 @@ func _run_valley() -> void:
 			entry["phys_probe"] = await _phys_probe()
 		if parts_ab:
 			entry["parts_ab"] = await _parts_ab()
+		if sight_ab:
+			entry["sight_ab"] = await _sight_ab()
+		if rest_ab:
+			entry["rest_ab"] = await _rest_ab(ab_blocks)
+		if flat_ab:
+			entry["flat_ab"] = await _switch_ab(ab_blocks, "flat")
+		if rig_ab:
+			entry["rig_ab"] = await _switch_ab(ab_blocks, "rig")
+		if bones_ab:
+			entry["bones_ab"] = await _switch_ab(ab_blocks, "bones")
+		if pose_ab:
+			entry["pose_ab"] = await _switch_ab(ab_blocks, "pose")
+		if checks_ab:
+			entry["checks_ab"] = await _switch_ab(ab_blocks, "checks")
+		if rig_wide_ab:
+			entry["rig_wide_ab"] = await _switch_ab(ab_blocks, "rig_wide")
+		if threads_ab:
+			entry["threads_ab"] = await _switch_ab(ab_blocks, "threads")
 		if props_ab:
 			entry["props_ab"] = await _props_ab()
 		if ablate:
@@ -1010,6 +1092,193 @@ func _parts_ab(blocks := 8) -> Dictionary:
 	return out
 
 
+## The tier by sight (#1482) on against off (by distance alone): the whole frame's wall clock, the
+## people row's timers, people_body and the brains, and how many men ticked a tick and were dropped to
+## far unseen, each way, in alternating blocks of 30 frames (ms a frame here).
+func _sight_ab(blocks := 10) -> Dictionary:
+	var pt: Variant = load("res://src/people/people_tick.gd")  # (not by name: it needs the autoloads)
+	var prof: Variant = load("res://src/debug/prof.gd")
+	var fb: Variant = load("res://config/frame_budget.tres")
+	var people: Array = fb.parts[&"people"]
+	var keys := {"people": people, "people_body": [&"people_body"], "brains": [&"civilian_brain", &"outlaw_brain"],
+			"senses": [&"senses"], "sight": [&"people_sight"]}
+	var was_on: bool = prof.on
+	var was: bool = pt.by_sight
+	prof.on = true
+	var sums := {true: {}, false: {}}
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		pt.by_sight = on
+		await _frames(10)
+		var before: Dictionary = (prof._sum as Dictionary).duplicate()
+		var t := Time.get_ticks_usec()
+		await _frames(30)
+		var wall := (Time.get_ticks_usec() - t) / 30.0
+		var after: Dictionary = prof._sum
+		var acc: Dictionary = sums[on]
+		acc["frame"] = float(acc.get("frame", 0.0)) + wall
+		for k in keys:
+			var us := 0.0
+			for sys in keys[k]:
+				us += float(after.get(sys, 0)) - float(before.get(sys, 0))
+			acc[k] = float(acc.get(k, 0.0)) + us / 30.0
+		for c in ["n_people_ticked", "n_unseen"]:
+			acc[c] = float(acc.get(c, 0.0)) + (float(after.get(c, 0)) - float(before.get(c, 0))) / 1000.0 / 30.0
+	pt.by_sight = was
+	prof.on = was_on
+	var out := {}
+	for on in [true, false]:
+		var side := {}
+		for k in sums[on]:
+			side[k] = snappedf(float(sums[on][k]) / blocks / (1.0 if String(k).begins_with("n_") else 1000.0), 0.001)
+		out["by_sight" if on else "by_distance"] = side
+	var saved := {}
+	for k in out.by_distance:
+		if not String(k).begins_with("n_"):
+			saved[k] = snappedf(float(out.by_distance[k]) - float(out.by_sight.get(k, 0.0)), 0.001)
+	out["saved"] = saved
+	print("   sight a/b (ms a frame here): %s" % JSON.stringify(out))
+	return out
+
+
+## A fight's end (#1486): the `n` men nearest the player dead and down where they stand, then `dead_wait`
+## for them to lie still. How many went down, how many are at rest after it, and why the rest aren't.
+func _kill_nearest(player: Node3D, n: int) -> Dictionary:
+	var pt: Variant = load("res://src/people/people_tick.gd")  # (not by name: this compiles before the autoloads)
+	var men: Array = pt.people()
+	men.sort_custom(func(a, b): return a.global_position.distance_squared_to(player.global_position) \
+			< b.global_position.distance_squared_to(player.global_position))
+	var down := 0
+	await physics_frame
+	for man in men:
+		if down >= n:
+			break
+		if not is_instance_valid(man) or man.limp or not man.physiology.alive:
+			continue
+		man.physiology._die(&"bench")
+		man.go_limp()
+		down += 1
+	await _frames(int(dead_wait * 60.0))
+	var resting := 0
+	var why := {}
+	for man in pt.people():
+		if is_instance_valid(man) and man.resting:
+			resting += 1
+		elif is_instance_valid(man) and man.limp:
+			var r: StringName = man.rest_reason()
+			why[r] = int(why.get(r, 0)) + 1
+	print("   dead: %d down, %d at rest, not: %s" % [down, resting, JSON.stringify(why)])
+	return {"down": down, "resting": resting, "not": why}
+
+
+## The men at rest ticking now and then (PeopleTick.rest_on, #1486) against every tick as before: the whole
+## frame's wall clock and the people's row (Prof, the budget's parts) each way, in alternating blocks of 30
+## frames (ms here).
+func _rest_ab(blocks := 8) -> Dictionary:
+	var pt: Variant = load("res://src/people/people_tick.gd")
+	var fb = load("res://config/frame_budget.tres")
+	var frame := {true: 0.0, false: 0.0}
+	var people := {true: 0.0, false: 0.0}
+	var prof = load("res://src/debug/prof.gd")
+	prof.on = true
+	prof.roll()
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		pt.rest_on = on
+		await _frames(10)
+		var before := _people_us(prof, fb)
+		var t := Time.get_ticks_usec()
+		await _frames(30)
+		frame[on] += (Time.get_ticks_usec() - t) / 30.0
+		people[on] += (_people_us(prof, fb) - before) / 30.0
+	pt.rest_on = true
+	prof.roll()
+	prof.on = false
+	var k := 1000.0 * blocks
+	var out := {"frame_rest": frame[true] / k, "frame_every": frame[false] / k,
+			"people_rest": people[true] / k, "people_every": people[false] / k}
+	out["frame_saved"] = out.frame_every - out.frame_rest
+	out["people_saved"] = out.people_every - out.people_rest
+	print("   rest a/b (ms a frame here): %s" % JSON.stringify(out))
+	return out
+
+
+## A switch on against off (sixty-people step 5): `flat`, HumanBody.flat_skeleton (the deform rig and
+## shoulder helpers worked out flat) and Senses.flat_look (the look's maths inline); `threads`,
+## Settings.people_threads (the men's first halves on the worker pool). The whole frame's wall clock, the people's row and the timers they move (people_skeleton;
+## senses and its lines; people_prep, the first halves' wall time, and people_prep_sum, theirs summed),
+## each way, in alternating blocks of 30 frames (ms a frame here).
+func _switch_ab(blocks: int, which: String) -> Dictionary:
+	var hb: Variant = load("res://src/bodies/human_body.gd")  # (not by name: it needs the autoloads)
+	var se: Variant = load("res://src/people/senses.gd")
+	var ph: Variant = load("res://src/bodies/physiology.gd")
+	var settings: Node = root.get_node("/root/Settings")
+	var fb = load("res://config/frame_budget.tres")
+	var prof = load("res://src/debug/prof.gd")
+	var keys := [&"people_body", &"people_skeleton", &"senses", &"lines_senses", &"people_prep", &"people_prep_sum"]
+	var sums := {true: {}, false: {}}
+	var was_threads: bool = settings.people_threads
+	prof.on = true
+	prof.roll()
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		if which == "flat":
+			hb.flat_skeleton = on
+			se.flat_look = on
+		elif which == "rig":
+			hb.native_rig = on
+		elif which == "bones":
+			hb.native_bones = on
+		elif which == "pose":
+			hb.flat_pose = on
+		elif which == "checks":
+			ph.quick_checks = on
+		elif which == "rig_wide":
+			if hb.rig_core != null:
+				hb.rig_core.wide_from = 1 if on else 0
+		else:
+			settings.people_threads = on
+		await _frames(10)
+		var before := _people_us(prof, fb)
+		var was: Dictionary = (prof._sum as Dictionary).duplicate()
+		var t := Time.get_ticks_usec()
+		await _frames(30)
+		var acc: Dictionary = sums[on]
+		acc["frame"] = float(acc.get("frame", 0.0)) + (Time.get_ticks_usec() - t) / 30.0
+		acc["people"] = float(acc.get("people", 0.0)) + (_people_us(prof, fb) - before) / 30.0
+		for k in keys:
+			acc[k] = float(acc.get(k, 0.0)) + (float(prof._sum.get(k, 0)) - float(was.get(k, 0))) / 30.0
+	hb.flat_skeleton = true
+	se.flat_look = true
+	hb.native_rig = true
+	hb.native_bones = true
+	hb.flat_pose = true
+	ph.quick_checks = true
+	if hb.rig_core != null:
+		hb.rig_core.wide_from = 0
+	settings.people_threads = was_threads
+	prof.roll()
+	prof.on = false
+	var out := {"switch": which, "blocks": blocks, "on": {}, "off": {}, "saved": {}}
+	for on in [true, false]:
+		for k in sums[on]:
+			out["on" if on else "off"][k] = snappedf(float(sums[on][k]) / blocks / 1000.0, 0.001)
+	for k in out.off:
+		out.saved[k] = snappedf(float(out.off[k]) - float(out.on[k]), 0.001)
+	print("   %s a/b (ms a frame here): %s" % [which, JSON.stringify(out)])
+	return out
+
+
+## The people's row's microseconds summed so far (Prof's running sums; a roll empties them, so read
+## within a block: the bench doesn't roll while it measures).
+func _people_us(prof, fb) -> float:
+	var us := 0.0
+	for k in prof._sum:
+		if fb.part_of(k) == &"people":
+			us += float(prof._sum[k])
+	return us
+
+
 ## The kit and glass props resting (#1535: KitProp/GlassProp.rest_all) against each ticking: the whole
 ## frame's wall clock and the physics scripts' share (`_frame_parts`' way is too coarse; the wall clock
 ## of 30 frames) each way, in alternating blocks, and how many rested (ms here).
@@ -1135,6 +1404,93 @@ func _stand(player: Node3D, at: Vector3, heading: float) -> void:
 	player.global_position = at
 	player.velocity = Vector3.ZERO
 	player.rotation = Vector3(0.0, -deg_to_rad(heading), 0.0)
+
+
+## The hard case (#1538, the sixty-people brief's step 7): the Railroad Saloon (the Silver Spike, off its lot in
+## the game till #1298) put on its pad, and `n` townsfolk in it: three in four upstairs in the dance hall (the
+## band's and the reel's places, then dancers and men on the benches round them, never two within 0.55 m),
+## the rest below at the bar's places and standing between the tables. You stand inside the upstairs back
+## door looking down the hall: a crowd that is all near and mostly seen, where the grid and the tier by sight
+## save least. Every man a civilian's mind at his place, facing the room's middle.
+const RR_SPEC := "res://config/buildings/railroad_saloon.json"
+const RR_CROWD := 60
+
+
+func _rr_crowd(player: Node3D, n: int) -> Array:
+	var b: Node3D = street.get_node_or_null(^"Building_railroad_saloon")
+	if b == null:
+		b = load("res://src/structures/spec_building.gd").new()
+		var sp: Dictionary = b.load_spec(RR_SPEC)
+		b.set(&"spec_path", RR_SPEC)
+		b.set(&"structure_id", &"valley_railroad_saloon")
+		b.name = "Building_railroad_saloon"
+		var at: Array = (sp.lot as Dictionary).at
+		b.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(sp.lot.get("facing", 0.0)))),
+				Vector3(float(at[0]), float(at[1]), float(at[2])))
+		street.add_child(b)
+		await _frames(30)
+		if b.has_method(&"settle"):
+			b.settle()
+		await _frames(30)
+	var spec: Dictionary = b.get(&"spec")
+	var w := float(spec.lot.width)
+	var d := float(spec.lot.depth)
+	var g_top := float(spec.levels.ground.top)
+	var u_top := float(spec.levels.upper.top)
+	var me := Vector3(5.3, u_top, d - 0.8)  # inside the upstairs back door
+	var mid := Vector3(w * 0.5, u_top, d * 0.5)
+	player.global_position = b.global_transform * me + Vector3.UP * 0.05
+	player.velocity = Vector3.ZERO
+	var look: Vector3 = b.global_transform * mid - player.global_position
+	player.rotation = Vector3(0.0, atan2(-look.x, -look.z), 0.0)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 1538
+	var up_n := (n * 3 + 3) / 4
+	var up: Array = []
+	var down: Array = []
+	for u: Dictionary in spec.use_points:
+		var p := Vector3(float(u.at[0]), float(u.at[1]), float(u.at[2]))
+		if p.y > u_top - 0.05:
+			if up.size() < up_n:
+				up.append(Vector3(p.x, u_top, p.z))
+		elif down.size() < n - up_n:
+			down.append(Vector3(p.x, g_top, p.z))
+	var clear := func(list: Array, p: Vector3, gap: float) -> bool:
+		if Vector2(p.x - me.x, p.z - me.z).length() < 1.0 and absf(p.y - me.y) < 0.1:
+			return false
+		for q: Vector3 in list:
+			if Vector2(p.x - q.x, p.z - q.z).length() < gap:
+				return false
+		return true
+	var tries := 0
+	while up.size() < up_n and tries < 8000:
+		tries += 1
+		var p := Vector3(dice.randf_range(0.5, w - 0.5), u_top, dice.randf_range(0.6, d - 0.7))
+		if p.x < 3.1 and p.z > d - 1.5:
+			continue  # the piano's corner
+		if clear.call(up, p, 0.55):
+			up.append(p)
+	tries = 0
+	while down.size() < n - up_n and tries < 8000:
+		tries += 1
+		var p := Vector3(dice.randf_range(2.6, w - 0.6), g_top, dice.randf_range(0.8, d - 0.8))
+		var ok: bool = clear.call(down, p, 0.7)
+		for f: Dictionary in spec.furniture:
+			ok = ok and Vector2(p.x - float(f.at[0]), p.z - float(f.at[1])).length() > 0.9
+		if ok:
+			down.append(p)
+	var vt = load("res://tools/valley/valley_townsfolk.gd")
+	vt.models = folk_models
+	vt.dress = folk_dress
+	var places = street.get("folk").places if street.get("folk") else null
+	var made := []
+	await physics_frame
+	for p: Vector3 in up + down:
+		var post: Vector3 = b.global_transform * p
+		var faces: Vector3 = b.global_transform * Vector3(mid.x, p.y + 1.5, mid.z)
+		made.append(vt.make(street, made.size(), post, faces, true, places))
+	print("rr_crowd: %d upstairs, %d below in the Railroad Saloon (asked %d)" % [up.size(), down.size(), n])
+	return made
 
 
 ## Everyone in the world by band (PeopleTick's: within 25 m every tick, past 60 m every 4th), and how

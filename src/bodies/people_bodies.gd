@@ -269,11 +269,17 @@ static func add_shoulders(skeleton: Skeleton3D, skin: Skin, data: Dictionary, bo
 ## skeleton's space).
 static func pose_shoulders(skeleton: Skeleton3D, rig: Array[ShoulderBone]) -> void:
 	for e in rig:
-		var mc := skeleton.get_bone_pose(e.chest) * e.chest_unrest
-		var rel := mc.affine_inverse() * (skeleton.get_bone_pose(e.arm) * e.arm_unrest)
-		var b := Basis(Quaternion.IDENTITY.slerp(rel.basis.get_rotation_quaternion(), e.share))
-		var part := Transform3D(b, e.pivot + (rel * e.pivot - e.pivot) * e.share - b * e.pivot)
-		skeleton.set_bone_pose(e.bone, mc * part * e.rest)
+		skeleton.set_bone_pose(e.bone, shoulder_pose(e, skeleton.get_bone_pose(e.chest), skeleton.get_bone_pose(e.arm)))
+
+
+## One helper's pose from his chest's (or clavicle's) pose and his upper arm's. HumanBody's flat rig
+## (`_skel_rig_pose`, sixty-people step 5) has the same maths inline: change both.
+static func shoulder_pose(e: ShoulderBone, chest_pose: Transform3D, arm_pose: Transform3D) -> Transform3D:
+	var mc := chest_pose * e.chest_unrest
+	var rel := mc.affine_inverse() * (arm_pose * e.arm_unrest)
+	var b := Basis(Quaternion.IDENTITY.slerp(rel.basis.get_rotation_quaternion(), e.share))
+	var part := Transform3D(b, e.pivot + (rel * e.pivot - e.pivot) * e.share - b * e.pivot)
+	return mc * part * e.rest
 
 
 ## Whose texture a shape wears: his own, or (a copy made by tools/faces/talking_face.py, whose

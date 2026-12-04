@@ -99,7 +99,9 @@ static func _move_to(man: HumanBody) -> void:
 ##    the worker pool when `Settings.people_threads` is on, else here one after another: each man
 ##    writes only his own data, so the two are the same game;
 ## 3. each man's tick in order (`people_tick`): his tick applies the first half (the joints set,
-##    the rig, the skeleton, the signs), then his brain, face and senses.
+##    the rig, the skeleton, the signs), then his brain, face and senses;
+## 4. with the plugin, every standing man's deform rig posed at once (`HumanBody.rig_batch_run`): his
+##    tick only queued him.
 ## Phase 2's wall time (`people_prep`) and the sum of its men's (`people_prep_sum`) go to Prof.
 func _physics_process(delta: float) -> void:
 	if _node != self:
@@ -114,12 +116,17 @@ func _physics_process(delta: float) -> void:
 		if man.is_physics_processing() and man.can_process() and man.begin_prepare():
 			_batch.append(man)
 	_prep_phase()
+	HumanBody.rig_batch_open()
 	if time_by_why and Prof.on:
 		_tick_by_why(due)
 	else:
 		for man: HumanBody in due:
 			if is_instance_valid(man) and man.is_inside_tree():
 				man.people_tick(man.tick_dt)
+	# 4. every standing man's deform rig and shoulder helpers, posed in one native call (step 5b).
+	var tr := Prof.start()
+	HumanBody.rig_batch_run()
+	Prof.stop(&"people_skeleton", tr)
 	# What you hear of them (C6, #1375): their steps, guns and falls, this tick's.
 	var ts := Prof.start()
 	MenSounds.tick(men)
@@ -147,6 +154,31 @@ func _tick_by_why(due: Array[HumanBody]) -> void:
 
 
 # --- The bands (more-cores step 4b) ------------------------------------------------------------
+
+## At rest (sixty-people step 4, #1486): a man lying limp and still (`HumanBody.can_rest`) ticks every
+## `PeopleTickTuning.rest_every`th tick, with the time he missed, till something touches him. The
+## A/B switch (perf_bench --rest-ab): off, he ticks in his band's way as before (every tick, down).
+static var rest_on := true
+
+
+## Something gave way at `at` (a member broken, a floor gone: RubbleSleep.disturbed): each man down
+## within `radius` of it may have lain on it, so his pieces wake in the physics and he ticks next tick
+## (Jolt leaves a sleeping ragdoll asleep when what it lay on is taken away: rest or no rest, he hung in
+## the air where the floor was).
+static func disturbed(at: Vector3, radius: float) -> void:
+	var r2 := (radius + 1.0) * (radius + 1.0)  # (his middle; he's a metre either way of it)
+	for man: HumanBody in _people:
+		if not is_instance_valid(man) or not man.limp:
+			continue
+		var pelvis := man.parts.get(&"pelvis") as Node3D
+		var lies := pelvis.global_position if pelvis != null and is_instance_valid(pelvis) else man.global_position
+		if lies.distance_squared_to(at) > r2:
+			continue
+		for rb: Variant in man.parts.values():
+			if rb is RigidBody3D and is_instance_valid(rb):
+				(rb as RigidBody3D).sleeping = false
+		man.wake()
+
 
 ## Physics ticks since the game started: a band's men tick when it and their index line up, so a
 ## band's ticks are spread over its men (not all of them on one tick in four).
@@ -189,15 +221,27 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 		calm.append(c)
 		if not c and man.in_trouble():
 			hot.append(man.global_position)  # near trouble is near (a man at a chore or a corpse isn't trouble)
-	var cam := (player as Player).camera if player is Player else null
+	var cam := player.get(&"camera") as Camera3D  # the player's (a lab's stand-in may carry one)
 	if cam != null and not cam.is_inside_tree():
 		cam = null
 	var cam_at := cam.global_position if cam else Vector3.ZERO
 	var cam_fwd := -cam.global_basis.z if cam else Vector3.ZERO
 	var cone := cos(deg_to_rad(tn.aim_cone_deg))
 	var aimed := cam != null and (not tn.aim_needs_sights or _aiming(player))
+	var sighted := by_sight and tn.by_sight and cam != null
+	var view := cam  # the camera drawn: the player's, or the bridge's free one or the tour's in its place
+	if cam != null:
+		var drawn := cam.get_viewport().get_camera_3d()
+		if drawn != null and drawn != cam and drawn.is_inside_tree():
+			view = drawn
+	if sighted:
+		var ts := Prof.start()
+		_sight(live, calm, player, view, tn)
+		Prof.stop(&"people_sight", ts)
+	var heard2 := tn.heard_m * tn.heard_m
+	var hold := int(ceil(tn.seen_hold_s * Engine.physics_ticks_per_second))
 	var edges := [tn.near_m, tn.far_m]
-	var every := [1, tn.middle_every, tn.far_every]
+	var every := [1, tn.middle_every, tn.far_every, tn.rest_every]
 	for i in live.size():
 		var man := live[i]
 		var at := man.global_position
@@ -220,13 +264,31 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 		man.tick_band = b
 		var run := b if calm[i] and not man.woken else 0
 		var why := &""
-		if run > 0 and cam != null:
+		# Out of your sight (sixty-people step 3): far, however near, unless you'd hear him, he's
+		# near trouble or he was seen a moment ago (`seen_hold_s`); woken, he's full next tick.
+		var unseen := sighted and run < 2 and calm[i] and not man.woken and near_hot == 0 \
+				and trouble2 > near2 and d2 > heard2 and _ticks - man.seen_tick > hold
+		if unseen:
+			if Prof.on and run < 2:
+				Prof.count(&"n_unseen")
+			run = 2
+		# At rest (#1486): limp and lying still, he ticks only now and then till something touches him.
+		var still := not calm[i] and man.limp and man.can_rest()
+		man.rest_still = man.rest_still + 1 if still else 0  # (counted with the switch off too: the A/B's blocks)
+		var rest := rest_on and still and man.rest_still > tn.rest_after
+		if rest:
+			if not man.resting:
+				man.begin_rest()
+			run = 3
+		elif man.resting:
+			man.end_rest()
+		if run > 0 and run < 3 and cam != null:
 			var chest := at + Vector3.UP * 1.3
 			var to := chest - cam_at
 			if aimed and to.length_squared() > 1e-6 and cam_fwd.dot(to.normalized()) > cone:
-				run = 0  # where the gun points
+				run = 0  # where the gun points (through a wall too: a ball goes through boards)
 				why = &"n_full_aimed"
-			elif tn.seen_nearer and (run < 2 or tn.seen_nearer_far) and cam.is_position_in_frustum(chest):
+			elif not unseen and tn.seen_nearer and (run < 2 or tn.seen_nearer_far) and view.is_position_in_frustum(chest):
 				run -= 1
 				why = &"n_full_seen"
 		if Prof.on:
@@ -248,11 +310,129 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 	return due
 
 
+## The A/B switch for the tier by sight (perf_bench `--sight-ab` alternates it; the game's is the
+## tuning's `by_sight`, and both must be on).
+static var by_sight := true
+## The lines drawn this tick (reused).
+static var _from := PackedVector3Array()
+static var _to := PackedVector3Array()
+static var _asked: Array[HumanBody] = []
+
+
+## Who the player sees this tick (each man's `seen_tick`): a calm man within the far edge whose
+## chest, head or shadow is in the camera's view, with a clear line from the camera to one of them.
+## The view is tested every tick (6 planes a point); the lines only for a man just come into view
+## and every `sight_every`th tick for one in it, all in one batch (`Sight.lines`). The rest (in
+## trouble, woken, down) are taken as seen: they tick by their distance anyway, and when one calms
+## down he's held seen `seen_hold_s` before he may drop to far.
+func _sight(live: Array[HumanBody], calm: Array[bool], player: Node3D, cam: Camera3D, tn: PeopleTickTuning) -> void:
+	var planes := cam.get_frustum()
+	var cam_at := cam.global_position
+	var me := player.global_position
+	var reach := tn.far_m + tn.margin_m
+	var reach2 := reach * reach
+	var r := tn.sight_radius_m
+	var every := maxi(tn.sight_every, 1)
+	var shade := _shadow_step(tn)  # a man's shadow, per metre of height (ZERO: none)
+	_from.clear()
+	_to.clear()
+	_asked.clear()
+	for i in live.size():
+		var man := live[i]
+		if not calm[i] or man.woken:
+			man.seen_tick = _ticks
+			man.sight_view = false
+			continue
+		var at := man.global_position
+		if at.distance_squared_to(me) > reach2:
+			man.sight_view = false
+			continue
+		var chest := at + Vector3.UP * 1.3
+		var shadow := at + shade * 0.9  # the middle of his shadow, on the ground
+		var tip := at + shade * 1.8
+		var head_in := _in_view(planes, chest, r)
+		var shadow_in := shade != Vector3.ZERO and (_in_view(planes, shadow, r) or _in_view(planes, tip, r))
+		if not head_in and not shadow_in:
+			man.sight_view = false
+			man.sight_clear = false
+			continue
+		if man.sight_view and (_ticks + man.tick_index) % every != 0:
+			if man.sight_clear:
+				man.seen_tick = _ticks
+			continue
+		man.sight_view = true
+		_asked.append(man)
+		# Two lines: his head and his chest (in view) or his shadow's middle and tip; a clear one
+		# of the two is him seen.
+		if head_in:
+			_from.append(cam_at)
+			_to.append(at + Vector3.UP * 1.65)
+			_from.append(cam_at)
+			_to.append(chest)
+		else:
+			_from.append(cam_at)
+			_to.append(shadow + Vector3.UP * 0.1)
+			_from.append(cam_at)
+			_to.append(tip + Vector3.UP * 0.1)
+	if _asked.is_empty():
+		return
+	var exclude: Array[RID] = []
+	if player is CollisionObject3D:
+		exclude.append((player as CollisionObject3D).get_rid())
+	var got := Sight.lines(cam, _from, _to, Layers.WORLD, exclude)
+	for k in _asked.size():
+		var man := _asked[k]
+		var clear := false
+		for j in 2:
+			var n := 2 * k + j
+			var length := _from[n].distance_to(_to[n])
+			if length < 0.3 or got[n] * length >= length - 0.25:
+				clear = true
+				break
+		man.sight_clear = clear
+		if clear:
+			man.seen_tick = _ticks
+
+
+## Is the sphere at `p` of radius `r` inside the camera's view (its planes point out of it)?
+static func _in_view(planes: Array[Plane], p: Vector3, r: float) -> bool:
+	for pl in planes:
+		if pl.distance_to(p) > r:
+			return false
+	return true
+
+
+## Where a man's shadow falls, per metre of his height, from the sun or the moon casting shadows
+## (the day cycle's), at most `shadow_max_m` long for a man; ZERO with neither up.
+static func _shadow_step(tn: PeopleTickTuning) -> Vector3:
+	if _node == null or not is_instance_valid(_node) or not _node.is_inside_tree():
+		return Vector3.ZERO
+	var dc := _node.get_tree().get_first_node_in_group(&"day_cycle")
+	if dc == null:
+		return Vector3.ZERO
+	for l in [dc.get(&"sun"), dc.get(&"moon")]:
+		var light := l as DirectionalLight3D
+		if light == null or not light.is_visible_in_tree() or not light.shadow_enabled or light.light_energy <= 0.01:
+			continue
+		var d := -light.global_basis.z  # the way its light goes
+		if d.y > -0.05:
+			continue
+		var step := Vector3(d.x, 0.0, d.z) / -d.y
+		var most := tn.shadow_max_m / 1.8
+		if step.length() > most:
+			step = step.normalized() * most
+		return step
+	return Vector3.ZERO
+
+
 ## Each man's band in the counts (#495): `n_slow` (a band slower than every tick), else why he
 ## ticks every tick: `n_full_<reason>` (his `HumanBody.slow_reason`: down, stumbling, fleeing, fear,
 ## route...), `n_full_woken`, `n_full_near_player`/`n_full_near_trouble` (inside the near band of
 ## the player or of someone in trouble), `n_full_aimed`/`n_full_seen` (the camera).
 func _count_why(man: HumanBody, run: int, calm: bool, band: int, near_hot: int, why: StringName) -> void:
+	if run == 3:
+		Prof.count(&"n_rest")
+		return
 	if run > 0:
 		Prof.count(&"n_slow")
 		return

@@ -225,6 +225,9 @@ func range_to(who: Node3D) -> float:
 
 
 static var _tick_tuning: PeopleTickTuning
+## The A/B switch for the look's maths inline (perf_bench `--flat-ab`, with HumanBody.flat_skeleton):
+## off, `_plainness` is called a point. The same answers either way.
+static var flat_look := true
 
 
 static func _calm_look_every() -> int:
@@ -254,18 +257,12 @@ func _look(dt: float) -> void:
 	_looks += 1
 	_dt_sum += dt
 	var idx := PeopleGrid.near(get_tree(), from, far)
-	# Each man looked at this time, a row each: him, his entry, the time taken in, his place in
-	# the list, and his points in `pts` (the first, -1 for none in view; how many).
-	var rows: Array[Node3D] = []
-	var entries: Array[Dictionary] = []
-	var pair_dts := PackedFloat64Array()
-	var at := PackedInt32Array()
-	var first := PackedInt32Array()
-	var count := PackedInt32Array()
-	var pts := PackedVector3Array()  # every point that could show a man, all men's together
-	var vs := PackedFloat64Array()  # how plainly each would, with a clear line
-	var owner_row := PackedInt32Array()  # whose (row)
-	var cone := PERIPHERAL + 25.0
+	# Who he'll look at, in order (their places in this frame's list, and whether each is in his
+	# mind), each one's points taken (`PeopleGrid.shown`); then the maths over them, flat, reading
+	# the grid's arrays through locals (sixty-people step 5: a static array read is a copy a read,
+	# and `_plainness` called a point was a third of the look's own time).
+	var cand := PackedInt32Array()
+	var cand_minded := PackedByteArray()
 	# Those within his reach, then (only if some he has in mind weren't among them) those beyond.
 	var minded_in_reach := 0
 	var list := idx
@@ -287,45 +284,81 @@ func _look(dt: float) -> void:
 					and (_looks + (who as HumanBody).tick_index) % calm_every != 0:
 				continue
 			PeopleGrid.shown(i, day)
-			var f := -1
-			var c := 0
-			# Out of reach, or plainly behind him (more than 3 m off, his head and pelvis are within
-			# ~15 deg of his chest, so none could be in view): nothing to look at.
-			var to := PeopleGrid.lit[i] - from
-			var d := to.length()
-			if d < far and (d < 3.0 or rad_to_deg(fwd.angle_to(to)) < cone):
-				var range_m := PeopleGrid.reach[i]
-				var p0 := PeopleGrid.point_at[i]
-				var any := false
-				f = pts.size()
-				for j in PeopleGrid.point_n[i]:
-					var p := PeopleGrid.points[p0 + j]
-					var v := _plainness(p - from, fwd, range_m)
-					any = any or v > 0.0
-					pts.append(p)
-					vs.append(v)
-					owner_row.append(rows.size())
-				c = pts.size() - f
-				if not any:
-					pts.resize(f)
-					vs.resize(f)
-					owner_row.resize(f)
-					f = -1
-					c = 0
-			if f < 0 and not minded:
-				continue  # out of view and out of mind: nothing about him would change
-			var k := _entry(who)
-			# The time taken in: since this pair's last look (every look's, summed), or for a man he
-			# wasn't minding, no more than the pair's turn (what it was owed was let go each turn).
-			var since := _dt_sum - float(k.get("counted", _dt_sum - dt))
-			var pair_dt := since if minded else minf(since, dt * calm_every)
-			k.counted = _dt_sum
-			rows.append(who)
-			entries.append(k)
-			pair_dts.append(pair_dt)
-			at.append(i)
-			first.append(f)
-			count.append(c)
+			cand.append(i)
+			cand_minded.append(1 if minded else 0)
+	var people := PeopleGrid.people
+	var lit := PeopleGrid.lit
+	var reach := PeopleGrid.reach
+	var point_at := PeopleGrid.point_at
+	var point_n := PeopleGrid.point_n
+	var points := PeopleGrid.points
+	# Each man looked at this time, a row each: him, his entry, the time taken in, his place in
+	# the list, and his points in `pts` (the first, -1 for none in view; how many).
+	var rows: Array[Node3D] = []
+	var entries: Array[Dictionary] = []
+	var pair_dts := PackedFloat64Array()
+	var at := PackedInt32Array()
+	var first := PackedInt32Array()
+	var count := PackedInt32Array()
+	var pts := PackedVector3Array()  # every point that could show a man, all men's together
+	var vs := PackedFloat64Array()  # how plainly each would, with a clear line
+	var owner_row := PackedInt32Array()  # whose (row)
+	var cone := PERIPHERAL + 25.0
+	for c in cand.size():
+		var i := cand[c]
+		var minded := cand_minded[c] != 0
+		var f := -1
+		var n := 0
+		# Out of reach, or plainly behind him (more than 3 m off, his head and pelvis are within
+		# ~15 deg of his chest, so none could be in view): nothing to look at.
+		var to := lit[i] - from
+		var d := to.length()
+		if d < far and (d < 3.0 or rad_to_deg(fwd.angle_to(to)) < cone):
+			var range_m := reach[i]
+			var p0 := point_at[i]
+			var any := false
+			f = pts.size()
+			for j in point_n[i]:
+				var p := points[p0 + j]
+				# (`_plainness(p - from, fwd, range_m)`, inline; off, the A/B's "before".)
+				var pt := p - from
+				var pd := pt.length()
+				var v := 0.0
+				if not flat_look:
+					v = _plainness(pt, fwd, range_m)
+				elif pd <= range_m and pd >= 0.01:
+					var ang := rad_to_deg(fwd.angle_to(pt))
+					if ang <= PERIPHERAL:
+						var cv := 1.0 if ang <= FOVEA else lerpf(0.35, 0.05, (ang - FOVEA) / (PERIPHERAL - FOVEA))
+						var dist := clampf(1.0 - pd / range_m, 0.0, 1.0)
+						dist = dist * dist * 0.8 + 0.2 * float(pd < range_m * 0.5)
+						v = cv * dist
+				any = any or v > 0.0
+				pts.append(p)
+				vs.append(v)
+				owner_row.append(rows.size())
+			n = pts.size() - f
+			if not any:
+				pts.resize(f)
+				vs.resize(f)
+				owner_row.resize(f)
+				f = -1
+				n = 0
+		if f < 0 and not minded:
+			continue  # out of view and out of mind: nothing about him would change
+		var who := people[i]
+		var k := _entry(who)
+		# The time taken in: since this pair's last look (every look's, summed), or for a man he
+		# wasn't minding, no more than the pair's turn (what it was owed was let go each turn).
+		var since := _dt_sum - float(k.get("counted", _dt_sum - dt))
+		var pair_dt := since if minded else minf(since, dt * calm_every)
+		k.counted = _dt_sum
+		rows.append(who)
+		entries.append(k)
+		pair_dts.append(pair_dt)
+		at.append(i)
+		first.append(f)
+		count.append(n)
 	var vis := _lines_for(rows, at, first, count, pts, vs, owner_row, from, space)
 	for r: int in rows.size():
 		var who := rows[r]

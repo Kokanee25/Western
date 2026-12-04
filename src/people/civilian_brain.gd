@@ -981,6 +981,12 @@ func _physics_step(delta: float) -> void:
 		_chore(delta, false)
 		body.set_pose(&"hands_up" if _flinch > 0.5 else &"stand")
 		return
+	if mood == Mood.HANDS_UP and not showing.is_empty():
+		# No gun on him any more and turned to look at someone (a look stands him up): his hands are
+		# down, so he's out of it now, not when the look ends (#1482: a look at the Kid's line kept
+		# the storekeeper "hands up" 3 s after Lyle had gone).
+		mood = Mood.SHAKEN
+		say_relief()
 	if _show_step(delta) and not _seated():
 		_chore(delta, false)
 		return  # (sat down, he shows it with his head only and stays in his chair: his chore goes on)
