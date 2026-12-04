@@ -232,3 +232,23 @@ Step 2's table had nothing silent left (every verb answered at once; raise, call
 design), so no new words there. The ladder's other rungs (a word, the hand thrown in, the pot back, a hothead's hand on
 his gun) are `tests/test_card_you_cheat.gd`'s; the social lab's `cheated_at_cards` (20 seeds x 1000 days,
 `experiments/social_lab/results/2026-12-03-cheat/`): 47 seen, 47 answered; the rest seen by nobody or with nobody sat.
+
+## Step 8, a bullet hole you put in the saloon (#1495): `results/after_hole/`
+
+On an ordinary evening (`--no-murder`: No Law's night still to come holds the room for its script, and nothing is told
+in it), by the rancher at the bar, the revolver out, `ans_wall` turns you to the room's nearest wall 2.4 m up (over
+the heads), `shoot 1`. Later, `ans_hole 400`: the next evening at 20:00, you 2.5 m before the hole, watched till a man
+points at it and tells it. "Saw it" here is the shot (Senses); who holds the hole that night and how is in `hole.json`
+(`that_night`).
+
+| verb | in the room (10 m) | saw it | reacted in 3 s | regard moved | held that night | the next evening (mentioned later) |
+|---|---|---|---|---|---|---|
+| hole | 10 | 8 | 8 (barkeep, drifter, earl, pianist, saloon_girl, storekeeper look; fiddler, rancher said) | 8 | 7 hold it as seen fired (barkeep, earl, fiddler, pianist, rancher, saloon_girl, storekeeper), 4 found it after (drifter, liveryman, loudmouth, miner) | the drifter (found), pointing: "See that? The loudmouth took a shot at the barkeep, a few nights back. Missed by a hand." (who, whom and the night made up); Earl (saw it), to your face: "You put that there, last night. I was stood right here."; the barkeep keeps `holed_wall` |
+
+What it found (the first run): a man who only found the hole told it in the street talk without making anything up
+("Nobody knows whose"), and a hole's version came out with "Two shots. I counted them." (one ball made two holes). Both
+fixed: a hole's blanks are filled wherever it's told (`TownNews.line_of` -> `ShotHoles.fill`), no count for a hole. A
+night made up before day 1 read as unknown ("one night"): `TownNews.NO_DAY` now. The social lab's `shot_the_wall`
+(4 seeds x 1000 days, `experiments/social_lab/results/2026-12-03-hole/`): 134 done, all answered (the shot is news on its
+own), the hole held by someone in 38; the keeper's grudge where he saw it.
+

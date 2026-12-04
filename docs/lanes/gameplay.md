@@ -47,10 +47,12 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
   untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
 - **The real card game** (#1294; LAYOUT CardGame "The real game", "Your cheat", PlayerCards): unjudged on a real screen.
-  From No Law's next night the miner and loudmouth sit with the drifter (#1427). **Your cheat** (#1483, `TableCheat`):
-  R held through your deal (off the bottom) or your draw (a palm); seen only by eyes on your hands in the light;
-  answered look..gun by temper, stakes, regard; refused a seat `refuse_days`. Lines PROPOSED (#1150). Open: no tells read;
-  nobody draws over a hand (no townsman carries a gun at the table).
+  **Your cheat** (#1483, `TableCheat`): R held through your deal or draw; seen only by eyes on your hands in the light;
+  answered look..gun; refused a seat `refuse_days`. Open: no tells read; nobody draws over a hand.
+- **A hole you shot in the saloon** (#1495, `ShotHoles`; LAYOUT "src/people"): held by who saw you fire or sees the hole;
+  the next evening a regular points at it and tells it, made up or slipped (who, at whom, the night); the barkeep's
+  `holed_wall`. Lines PROPOSED (#1150). Open: only saloon B's room (no other building's walls); the regular's point is
+  unjudged on screen; #1274's rows left after #1484.
 
 - **The drink** (#1292, PlayerDrink): unjudged on screen; only the valley's bar has a BarService.
 - **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
@@ -84,11 +86,10 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone, then `--files=`. A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. A conflicted one: `pr_current.yml` too (#1550). Left: #1332.
 
+- **The Bridge Is Out, stretch** (#1399 landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
 - **The Bridge Is Out, stretch** (#1383-#1399, landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
 
-- **Balls into walks and men** (#1459, `tests/test_boardwalk_shot.gd`, `test_ball_through_men.gd`): every walk stands as
-  built (`test_valley_town`); a ball pays a man's skin in and out (`Anatomy.SKIN_J_PER_CM2`). Lab records
-  `walk_members_broken`, `most_people_one_ball`. Items 3-10 of #1459 open.
+- **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
 ## Open problems
 - **The valley's people tests** (#925): sample a people test's odds by running its scene many times in one

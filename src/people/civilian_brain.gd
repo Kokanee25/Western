@@ -1192,7 +1192,9 @@ func _bit_step(delta: float) -> void:
 		return
 	var k := clampf(t / 0.3, 0.0, 1.0) * clampf((span - t) / 0.4, 0.0, 1.0)
 	var lk: Variant = bit.get("look")
-	if lk != null and is_instance_valid(lk):
+	if bit.has("point") and t < float(bit.get("point_s", 1.8)):
+		_attend(bit.point)  # (#1495: his eyes on the hole first, then on the man he's telling)
+	elif lk != null and is_instance_valid(lk):
 		_attend((lk as Node3D).global_position + Vector3.UP * 1.55)
 	if bit.has("say") and not bit.get("said", false) and t >= float(bit.get("say_at", 0.0)):
 		bit["said"] = true
@@ -1236,6 +1238,16 @@ func _bit_step(delta: float) -> void:
 			_head_tip(Vector3(4.0 * k, 0, 0))
 		&"nod":
 			_head_tip(Vector3(-10.0 * sin(clampf((t - 0.2) / 0.8, 0.0, 1.0) * PI), 0, 0))
+		&"point":
+			# A hole in the wall (#1495, ShotHoles): his hand out at it, arm's length toward it, while he looks;
+			# the hand that's free (his glass in the other).
+			var side := "l" if body.hand_busy("r") and not body.hand_busy("l") else "r"
+			var sh := body.global_transform * Vector3(0.18 if side == "r" else -0.18, 1.42, 0.0)
+			var to: Vector3 = (bit.point as Vector3) - sh
+			var kk := smoothstep(0.15, 0.6, t) * (1.0 - smoothstep(float(bit.get("point_s", 1.8)) + 0.2, float(bit.get("point_s", 1.8)) + 0.8, t))
+			var ahead := Vector2(fwd.x, fwd.z).normalized().dot(Vector2(to.x, to.z).normalized()) > -0.1
+			if to.length() > 0.1 and ahead and not body.hand_busy(side):
+				body.reach_to(side, sh + to.normalized() * 0.58, body.global_basis.x if side == "r" else -body.global_basis.x, kk)
 		&"glass":
 			var kk := smoothstep(0.4, 1.2, t) * (1.0 - smoothstep(1.6, 2.4, t))
 			var at: Vector3 = bit.get("at", body.global_position)

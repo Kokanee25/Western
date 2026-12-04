@@ -37,6 +37,7 @@ const VERBS := {
 	"arrest": {"via": "arrest", "target": true},
 	"helped": {"via": "missing", "why": "no general help verb (only No Law's carry of Earl, an act)"},
 	"cheated_at_cards": {"via": "table", "verb": "cheated", "where": "hall:saloon"},
+	"shot_the_wall": {"via": "hole", "where": "hall:saloon"},
 	"ignored_crime": {"via": "law", "verb": "ignored_crime"},
 	"look_away": {"via": "law", "verb": "looked_away"},
 	"detain": {"via": "missing", "why": "no detain short of the arrest of a man who's given up"},
@@ -404,6 +405,22 @@ func verb(t: RefCounted, v: String) -> void:
 				if vb == &"won_pot":
 					# (ValleyFolk._on_table_deed's third call, #1274: the men you took it off, sore a later day.)
 					t.folk.manners.broke("won_pot", t.harlan, at, {"table": seated.map(func(m: HumanBody) -> String: return String(m.person_id)), "to_him": true})
+		"hole":
+			# A ball in the saloon's wall (#1495): the shot as any (`shoot_air`), and the hole's news, held by the
+			# men whose stand-in Senses saw him fire (TownNews.hole); the keeper, holding it his, keeps it against
+			# him (ShotHoles._charge: the lab has no room to see the hole in later). Seen by nobody: no target.
+			shoot(t, HARLAN, &"", false, 1)
+			var hole_r: Dictionary = t.folk.news.hole(t.harlan, at + Vector3(0.0, 2.2, 3.0), Vector3.BACK)
+			hole_r["keeper"] = "barkeep"
+			var held := false
+			for pid: StringName in t.folk.news.versions:
+				if not t.folk.news.version_of(pid, int(hole_r.id)).is_empty():
+					held = true
+			if not held:
+				rec.unseen = int(rec.get("unseen", 0)) + 1
+			var kv: Dictionary = t.folk.news.version_of(&"barkeep", int(hole_r.id))
+			if not kv.is_empty() and kv.who == HARLAN and men.has(&"barkeep"):
+				t.folk.regard.saw_harlan("holed_wall", at, t.harlan, t._token(&"barkeep"), [], true)
 		"night":
 			t.folk.news.night(StringName(v), bodies_in(t, area), at)
 		"drunk":

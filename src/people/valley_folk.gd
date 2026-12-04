@@ -202,6 +202,8 @@ var manners: TownManners
 var overheard: Overheard
 ## The saloon at night as a room (townsfolk step 10, #1157): its mood, the bits, the hush.
 var room: SaloonRoom
+## The holes you shoot in the saloon's walls, and the room's answer (#1495).
+var holes: ShotHoles
 ## The barkeep's side of a drink (#1292): saloon B's bar, its barkeep at his counter.
 var service: BarService
 ## The dead taken away (#1051): id -> {since (absolute clock hours), seen (anyone saw him down),
@@ -269,6 +271,7 @@ func _ready() -> void:
 	Events.shouted.connect(_heard_shout)
 	Events.spoke.connect(_heard_spoke)
 	room = SaloonRoom.new(self, data.get("room", {}))
+	holes = ShotHoles.new(self, (data.get("room", {}) as Dictionary).get("hole", {}))
 	# The run's own town (fault 4): the news' slips and the room's bits by it (0: as they always were).
 	news._rng.seed = 1051 + run_seed
 	room.rng.seed = 1157 + run_seed
