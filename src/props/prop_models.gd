@@ -155,15 +155,15 @@ const TINTED_GLASS := {
 	"ice_shell": Color(0.52, 0.72, 0.82, 0.3),
 	# Meltwater on the floor (#1511: an opaque grey pool read "a decal", a near-black one "a doormat"): dark see-through
 	# water over the flags, so they show through darker, its edge-on sheen the lamp's; `damp` the wet rim round it.
-	"meltwater": Color(0.03, 0.035, 0.04, 0.4),
-	"damp": Color(0.02, 0.018, 0.015, 0.3),
+	"meltwater": Color(0.03, 0.035, 0.04, 0.62),  # (0.4 vanished on the dark floor, U8's first render)
+	"damp": Color(0.02, 0.018, 0.015, 0.45),
 	# Brown bottle glass (#1490, the undertaker's fluids: the quarts embalming fluid came in): amber's iron-and-sulphur
 	# brown, darker and less red than `amber` (which read red under the cellar's warm lamps; the booze keeps amber).
 	"brown_bottle": Color(0.24, 0.15, 0.08, 0.84),
 }
 ## How much each colour's outline thickens (clear flint glass hardly: round 1's balance case read as
 ## milky panes at the pale clear's 0.65).
-const TINTED_GLASS_EDGE := {"ice": 0.4, "ice_shell": 0.5, "meltwater": 0.3, "damp": 0.05, "clear": 0.3, "flint": 0.55, "pane": 0.12}
+const TINTED_GLASS_EDGE := {"ice": 0.4, "ice_shell": 0.5, "meltwater": 0.5, "damp": 0.05, "clear": 0.3, "flint": 0.55, "pane": 0.12}
 
 
 static func tinted_glass(name: String) -> ShaderMaterial:
@@ -178,7 +178,7 @@ static func tinted_glass(name: String) -> ShaderMaterial:
 		elif name == "ice_shell":
 			m.set_shader_parameter(&"sheen", 0.3)  # (#1490: 0.6 whitened every face under the lamps)
 		elif name == "meltwater":
-			m.set_shader_parameter(&"sheen", 0.45)  # (#1511) water seen low catches the room's light
+			m.set_shader_parameter(&"sheen", 0.75)  # (#1511) water seen low catches the room's light
 		elif name == "damp":
 			m.set_shader_parameter(&"sheen", 0.0)
 		elif name == "pane":
