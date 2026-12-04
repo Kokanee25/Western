@@ -1,5 +1,5 @@
 {
-  "_doc": "A linen shelf (#1503; #1506 its folds baked): a pine board 1.2 m on two brackets on the embalming room's wall, folded sheets, towels and shrouds' muslin in four soft white stacks on it, one stained at its edge. Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
+  "_doc": "A linen shelf (#1503; #1506 its folds baked): a pine board 1.2 m on two brackets on the embalming room's wall, folded sheets, towels and shrouds' muslin in three soft white stacks on it, a towel hung over its front (#1511), one stained at its edge. Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
   "id": "linen_shelf",
   "kind": "members",
   "fixture": true,

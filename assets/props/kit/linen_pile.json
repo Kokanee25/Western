@@ -1,5 +1,5 @@
 {
-  "_doc": "Linens for the laying out (#1506): two stacks of folded white shrouds and sheets on the showroom's table and a pleated sample of lining satin with its ruffle laid over them, what the bereaved chose from. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "_doc": "Linens for the laying out (#1506; #1511 fewer, thicker, soft folds, one sheet sagging over the table's edge, the satin draped down the stack's front): two stacks of folded white shrouds and sheets on the showroom's table and a pleated sample of lining satin with its ruffle laid over them, what the bereaved chose from. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "linen_pile",
   "kind": "members",
   "fixture": true,

@@ -125,3 +125,22 @@ func test_turned_members_are_drawn_where_they_stand() -> void:
 			check(off.length() < m.size.length(), "%s.%s is drawn on its member (its mesh %.2f m off)" % [id, spec.id, off.length()])
 		p.queue_free()
 		await physics_frames(1)
+
+
+func test_the_ice_and_the_melt_are_see_through_and_the_bench_has_its_tools() -> void:
+	# #1511 (U8): four rounds of an opaque block read "opaque boxes": each block is clear glass (its edges melted round) round
+	# a milky core; the melt's water and its damp rim see-through (an opaque pool read "a decal"); the bench's tools baked
+	# on its top (U1's were dress boxes in the prop's space at y 0.05: on the floor under it).
+	var shells := 0
+	for m: Dictionary in PropKit.definition(&"ice_bin").members:
+		for d: Dictionary in m.get("dress", []):
+			if String(d.get("look", "")) == "glass:ice_shell" and String(d.get("draw", {}).get("shape", "")) == "mesh":
+				shells += 1
+	check(shells == 5, "each of the five blocks is a clear glass block round its core (%d)" % shells)
+	var looks: Array = []
+	for d: Dictionary in PropKit.definition(&"melt_sawdust").members[0].get("dress", []):
+		looks.append(String(d.get("look", "")))
+	check("glass:meltwater" in looks and "glass:damp" in looks, "the melt's water and its damp rim are see-through (%s)" % [looks])
+	for part: String in ["Board", "Plane", "Square", "Mallet", "Offcuts"]:
+		var mesh := PropKit.model_part("bench_tools", part)
+		check(mesh != null and mesh.get_aabb().position.y > 0.85, "the bench's %s lies on its top (0.86), not under it" % part)

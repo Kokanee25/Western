@@ -1226,12 +1226,12 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				2.0,
+				2.6,
 				1.15,
 				7.6
 			],
 			"look": [
-				1.0,
+				1.9,
 				7.6
 			]
 		},
@@ -2009,22 +2009,11 @@
 					"id": "lid_trestles",
 					"kit": "trestles",
 					"at": [
-						1.0,
+						1.9,
 						0.0,
 						7.6
 					],
 					"facing": 90
-				},
-				{
-					"id": "lid",
-					"kit": "coffin_lid",
-					"at": [
-						7.95,
-						0.86,
-						5.92
-					],
-					"facing": 0,
-					"use": "a coffin lid on the bench, being planed"
 				},
 				{
 					"id": "planks",
@@ -2634,7 +2623,7 @@
 			"U7": [
 				{
 					"id": "order_counter",
-					"kit": "counter",
+					"kit": "store_counter",
 					"fit": [
 						1.4,
 						0.99,
@@ -2746,7 +2735,7 @@
 					"id": "coffin_half",
 					"kit": "coffin_half",
 					"at": [
-						1.0,
+						1.9,
 						0.56,
 						7.6
 					],
@@ -2790,11 +2779,11 @@
 					"id": "shavings_d",
 					"kit": "shavings",
 					"at": [
-						1.95,
+						1.05,
 						0.0,
-						8.0
+						7.5
 					],
-					"facing": 200,
+					"facing": 95,
 					"use": "shavings by the coffin on the trestles"
 				},
 				{
@@ -2838,6 +2827,17 @@
 						11.45
 					],
 					"facing": 0
+				},
+				{
+					"id": "coat",
+					"kit": "coat_pegs",
+					"at": [
+						6.05,
+						1.6,
+						5.52
+					],
+					"facing": 0,
+					"use": "his coat and hat on pegs"
 				}
 			]
 		}
