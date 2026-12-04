@@ -260,6 +260,27 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   the workroom ~40% (U9 35%, "spread thin, walls bare"); shavings DIFFERENT ("confetti", not drifts heaped under the work), the
   trestles and clamp jaws DIFFERENT ("near-white, grainless"), the melt DIFFERENT ("a stain"): to Sean, #1539. Next: #1540.
 
+## U11, the workroom crowded (#1540)
+
+- **Shavings in drifts:** `shavings_drift` (new, 1 body; `DRIFT` 0.84 by 0.52 m, 8.5 cm): ~230 curls of every size heaped over
+  a core (`shaving_deep`) banked to its back (-z), seven jack-plane springs (`_long_curl`, `_ribbon(drift=)`: 20-40 cm) over its
+  crest and down its front, 45 strays. Placed under the bench's front, between both pairs of trestles, against the alley wall
+  at the bench's end (U7's `shavings_f` gone) and in the back corner. The carpet's sizes varied, eight springs in it. Trap: a
+  skin's thickness stands ABOVE a grid whose normal points down: its skirt must sit ~1.4 cm under the boards (the drift's core
+  and the sawdust drew a pale flat sheet at -0.4 cm).
+- **The trestles:** baked 178/147/103 in `pine_raw` (pale) and the grain only ever ran along the part's X, so across the legs
+  and beam. `pine_worn` (their own: handled, dirty, linear 0.15/0.092/0.05, bakes 93/73/54) and a finish's `grain_axis` (x, y,
+  z; `pine_worn_y`, `_z`, `pine_raw_y`, `maple_y` ...). `maple` darker (linear 0.36/0.21/0.09): the handscrews, mallet and
+  plane; coffin_half, clamp_rack, bench_tools, tool_rack, coffin_carcass rebaked.
+- **The walls:** `saw_horse` (new, 2 bodies: a board ripped on a joiner's horse, the saw in its kerf, sawdust, a strip on
+  the floor) in the open floor by the alley wall (7.5, 8.55); a second `boards_leaning` on the alley wall (9.41, 9.8); `broom`
+  (new, 1 body) in the corner by the parlour's door (0.45, 5.75). Bodies +8 (batch `U11` in make_spec.py).
+- A `workroom_west` view in `render_valley.gd` (its camera at the carcass's side: the carcass fills its foreground; move it).
+- **Critic** (`results/2026-12-04_undertaker_u11/critic.md`, one round; GPU one run, ~$0.04): **shavings CLOSE** (U10
+  DIFFERENT), **trestles and clamps CLOSE** (U10 DIFFERENT), the saw horse CLOSE; the room ~40% ("spread thin"). New: the pine
+  boards and coffin shells read "straw" and "burlap" (`pine_fresh`/`pine_raw`'s streaky grain at room distance), the bench top
+  "bare, smooth, painted"; the broom barely reads.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
