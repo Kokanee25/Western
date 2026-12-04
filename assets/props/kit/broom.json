@@ -1,0 +1,61 @@
+{
+  "_doc": "A broom leant on the wall (#1540; the factory broom of the 1880s): broomcorn sewn flat in rows of twine, a wire wrap at its neck, on a turned handle, its foot worn on the slant. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "broom",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "broom",
+      "kind": "post",
+      "size": [
+        0.32,
+        1.44,
+        0.4
+      ],
+      "at": [
+        0.0,
+        0.72,
+        0.0
+      ],
+      "wood": "weathered_pine",
+      "solid": 0.04,
+      "look": "pbr:broom",
+      "draw": {
+        "shape": "mesh",
+        "model": "broom",
+        "part": "Straws"
+      },
+      "dress": [
+        {
+          "look": "pbr:broom",
+          "draw": {
+            "shape": "mesh",
+            "model": "broom",
+            "part": "Twine"
+          }
+        },
+        {
+          "look": "pbr:broom",
+          "draw": {
+            "shape": "mesh",
+            "model": "broom",
+            "part": "Wire"
+          }
+        },
+        {
+          "look": "pbr:broom",
+          "draw": {
+            "shape": "mesh",
+            "model": "broom",
+            "part": "Handle"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

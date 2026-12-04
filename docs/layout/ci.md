@@ -77,4 +77,5 @@
   small by the Web preset alone (export_presets.cfg; desktop exports keep everything): no mobile
   (ASTC/ETC2) texture copies, no lab output (`experiments/*/sheet|results|refs`), no material-lab
   candidate sets (`assets/textures/mlab_*`), no scans the game never names (the art tools' catalogue
-  picks); only the latest tour film. To cut more: superseded men in `assets/people` (s1 beside s2...).
+  picks), no gun lab, review sheets or lab baselines, no men no config or script names (bold_cowboy's
+  layered/body/whole/rodin trials, stranger2, stranger_layered; #1515's fix, 924 → ~870 MB); only the latest tour film. To cut more: superseded men in `assets/people` (s1 beside s2...).

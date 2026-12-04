@@ -60,6 +60,8 @@ func _run() -> void:
 			fog = true
 		elif a.begins_with("--shot-at="):
 			shot_at = float(a.substr(10))
+		elif a.begins_with("--walk="):
+			walk = float(a.substr(7))
 		elif a == "--calm":
 			calm = true
 		elif a == "--close":
@@ -135,6 +137,13 @@ func _close(vm: Node3D, base: String) -> void:
 ## the runner's `@encode DIR OUT.mp4 30`): at rest, cocked and fired twice from the hip, once aimed,
 ## then the three empties reloaded (the hand-off, the rod, each round, the turns) and the gun at rest.
 var film := ""
+## `--walk=M/S` (#1546): the film walked at this speed straight down the stage (a row of posts each
+## side to pass), the head and the gun moved as the player's are: a stand-in Player (never in the tree)
+## whose PlayerMotion is stepped with the gun, the camera riding its steps and lean at full view bob.
+## The film then starts holstered and draws (the draw's arc) before the shots.
+var walk := 0.0
+var _walker: Node
+var _head: Node3D
 var _film_n := 0
 var _film_tick := 0
 
@@ -146,6 +155,29 @@ func _film() -> void:
 	await _frames(2)
 	var st: Object = vm.get(&"state")
 	vm.set(&"hurry_forced", 0 if calm else 1)
+	if walk > 0.0:
+		_walker = load("res://src/player/player.gd").new()
+		_walker.set(&"tuning", load("res://config/player_tuning.tres"))
+		_walker.set(&"input_enabled", false)
+		vm.set(&"_player", _walker)
+		vm.set(&"steady_hands", false)
+		# The stage's own posts stand in the walk's way: the walk has its own.
+		for n in stage_nodes:
+			if n is MeshInstance3D and (n as MeshInstance3D).mesh is BoxMesh:
+				n.visible = false
+		for side: float in [-1.0, 1.0]:
+			for i in 40:
+				var post := MeshInstance3D.new()
+				var bm := BoxMesh.new()
+				bm.size = Vector3(0.18, 1.4, 0.18)
+				post.mesh = bm
+				post.position = Vector3(side * 2.2, 0.7, -2.0 - i * 2.0)
+				world.add_child(post)
+		# Holstered, a step on, then the draw.
+		vm.set(&"drawn", false)
+		vm.set(&"_draw", 0.0)
+		await _roll(vm, 0.8)
+		vm.set(&"drawn", true)
 	await _roll(vm, 1.0)
 	for aimed: bool in [false, false, true]:
 		if aimed:
@@ -169,17 +201,36 @@ func _film() -> void:
 			vm.call(&"reload_press")
 	await _roll(vm, 1.5)
 	print("RESULT film %d frames in %s, the reload %.1f s" % [_film_n, film, t])
+	if _walker:
+		_walker.free()
 
 
 func _roll(vm: Node3D, seconds: float) -> void:
 	for i in maxi(int(round(seconds * 60.0)), 1):
+		if _walker:
+			_walk_step(vm, 1.0 / 60.0)
 		_step(vm, 1.0 / 60.0)
+		if _walker:
+			var m: Object = _walker.get(&"motion")
+			var hp: Vector3 = m.get(&"head_pos")
+			var ht: Vector3 = m.get(&"head_turn")
+			_head.position = Vector3(hp.x, 1.62 + hp.y, _head.position.z)
+			cam.rotation += Vector3(deg_to_rad(ht.x), 0.0, deg_to_rad(ht.z))
 		_film_tick += 1
 		if _film_tick % 2 == 0:
 			await process_frame
 			await process_frame
 			root.get_texture().get_image().save_png(film.path_join("f%04d.png" % _film_n))
 			_film_n += 1
+
+
+## The stand-in player a frame on: walking forward at `walk`, his PlayerMotion stepped as
+## Player._update_head steps it.
+func _walk_step(vm: Node3D, dt: float) -> void:
+	var v := Vector3(0.0, 0.0, -walk)
+	_walker.set(&"velocity", v)
+	_walker.get(&"motion").call(&"step", _walker.get(&"tuning"), dt, v, true, false, vm.get(&"aiming"), 0.0, 0.0)
+	_head.position.z -= walk * dt
 
 
 func _frames(n: int) -> void:
@@ -398,6 +449,7 @@ func _stage() -> void:
 	var head := Node3D.new()
 	head.position = Vector3(0, 1.62, 0)
 	world.add_child(head)
+	_head = head
 	cam = Camera3D.new()
 	cam.near = 0.05
 	cam.far = 400.0
