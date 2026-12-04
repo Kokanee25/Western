@@ -232,6 +232,9 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
 - **Fixed:** `tools/props/undertaker.py` crashed at `corpse_cooler` since U8 (an old three-argument `ice_shell` call), so
   every prop after it in the batch (U6's and U7's, `coffin_half`'s draw) was not rewritten: `ice_box_shell` now, the
   cooler's file unchanged byte for byte.
+- **Critic** (`results/2026-12-04_undertaker_u9/critic.md`, one round; GPU one run): **the ice, the coffin half, the bench's
+  tools and the boards CLOSE**; the melt ("turtle-shaped pads"), the shavings ("paper scraps") and the drawn tool rack ("a dark
+  poster") DIFFERENT; the workroom ~35%: an empty middle (the target's bench stands in the floor with a carcass on it).
 
 ## What stands in, and what's open (written before the judging)
 
