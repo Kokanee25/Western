@@ -1,0 +1,10 @@
+{
+  "_doc": "The GPU runner's budget (#1565; tools/gpu/runpod_job.py reads main's copy). Sean changes month_cap_usd. A job is refused when the month's billed pods, plus a worst case for each pod still running and for the job itself (max_rate_per_hour x its minutes), would pass the cap. At warn_at of the cap the runner posts to the session log and opens one 'waiting on Sean' issue.",
+  "month_cap_usd": 30.0,
+  "warn_at": 0.75,
+  "max_rate_per_hour": 0.30,
+  "max_requests_per_run": 4,
+  "gpus": ["NVIDIA RTX A4000", "NVIDIA RTX A4500", "NVIDIA RTX A5000", "NVIDIA RTX 2000 Ada Generation",
+           "NVIDIA RTX 4000 Ada Generation", "NVIDIA GeForce RTX 3090"],
+  "clouds": ["COMMUNITY", "SECURE"]
+}
