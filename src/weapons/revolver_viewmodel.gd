@@ -14,7 +14,7 @@ enum Pose { HIP, AIM, LOADING }
 ## with its line into the screen's centre; turned up to the gate to load. Aimed is `_aim_pose()`.
 const POSES := {
 	Pose.HIP: [Vector3(0.12, -0.12, -0.38), Vector3(3.0, 3.0, -8.0)],
-	Pose.LOADING: [Vector3(-0.05, -0.075, -0.35), Vector3(25.0, -35.0, 30.0)],
+	Pose.LOADING: [Vector3(-0.04, -0.05, -0.36), Vector3(25.0, -35.0, 30.0)],
 }
 ## How far ahead of the eye the rear sight sits, aimed (metres).
 const AIM_RELIEF := 0.55
@@ -52,7 +52,7 @@ const L_FROM := Vector3(-0.1, -0.22, 0.12)
 ## the thumb's tip is on, the index's opposite it (both in the camera's space: from the right, the
 ## thumb on top, so the palm's to the eye and the round shows between the fingers). The pinch itself is the lab's fit: the thumb's pose
 ## that brings its tip nearest the index's, a case's width apart.
-const R_LOAD := [Vector3(0.004, 0.0, 0.002), Vector3(1.0, -0.1, 0.4), Vector3(0.0, 1.0, -0.5)]
+const R_LOAD := [Vector3(0.004, 0.0, 0.002), Vector3(0.6, -0.7, 0.4), Vector3(0.7, 0.6, 0.0)]
 const R_LOAD_GRIP := {"index": 52.0, "middle": 75.0, "ring": 85.0, "little": 88.0}
 const R_LOAD_THUMB := [Vector3(-15.0, -30.0, -15.0), 10.0, 10.0]
 ## The cut-off forearms' ends while loading (HeldHand.elbow_drop, from each shoulder, camera space):
@@ -66,6 +66,25 @@ const PUSH_TIME := 0.18
 const ROD_HEAD := Vector3(0.006, -0.006, -0.07)
 ## The hand-off's time each way (s): the left hand on by its first half, the right off by its second.
 const HANDOFF_TIME := 0.4
+## Cocking: the share of `cock_time` the thumb takes to reach the spur before the hammer moves, how
+## long it stays on the cocked hammer, and how long it takes to come off.
+const COCK_REACH := 0.3
+const COCK_HOLD := 0.04
+const COCK_RELEASE := 0.16
+## The give's spring (radians a second, damping ratio) and its nudges: [degrees a second (pitch up,
+## yaw left, roll), metres a second]. Aimed, they're cut to `GIVE_AIMED` so the sights stay close.
+const GIVE_RATE := 15.0
+const GIVE_DAMP := 0.42
+const GIVE_AIMED := 0.35
+const GIVE_POSE := 3.5        # of the pose's change, a second, when the pose changes
+const COCK_ROLL := Vector3(55.0, 10.0, -70.0)
+const COCK_DIP := Vector3(0.0, -0.1, 0.06)
+const CLICK_ROLL := Vector3(-22.0, 0.0, 18.0)
+const INSERT_ROLL := Vector3(-18.0, 0.0, 12.0)
+const INSERT_DIP := Vector3(0.0, -0.06, -0.12)
+const EJECT_ROLL := Vector3(26.0, 0.0, -10.0)
+const EJECT_DIP := Vector3(0.0, -0.03, 0.14)
+const TURN_ROLL := Vector3(0.0, 0.0, -24.0)
 
 @export var tuning: RevolverTuning
 
@@ -107,6 +126,17 @@ var _cyl := 0.0
 var _gate := 0.0
 var _trigger := 0.0
 var _thumb := 0.0
+## Seconds since the thumb went for the hammer (-1: it's off it). The thumb reaches the spur over
+## the cock's first `COCK_REACH`, the hammer comes back under it over the rest, then it lets go.
+var _cock_t := -1.0
+## The hands' give (#1455's weight): a spring laid over the pose, shown only (the ball's line is the
+## sway's and the kick's). Changing pose, cocking and each of the reload's touches nudge it; it
+## overshoots a little and settles. Degrees and metres, and their speeds.
+var _give_rot := Vector3.ZERO
+var _give_rot_v := Vector3.ZERO
+var _give_pos := Vector3.ZERO
+var _give_pos_v := Vector3.ZERO
+var _last_pose := -1
 var _ejector := 0.0
 var _reload_held := 0.0
 var _finger_off := 1.0
@@ -146,7 +176,10 @@ func _ready() -> void:
 	_setup_common()
 	for id in [&"gunshot", &"cock", &"dry_fire", &"ratchet", &"gate", &"insert", &"eject"]:
 		_add_sound(id, id == &"gunshot")
-	state.cocked.connect(func() -> void: _play(&"cock"); _thumb = 1.0)
+	state.cocked.connect(func() -> void:
+		_play(&"cock")
+		_cock_t = 0.0
+		_nudge(COCK_ROLL, COCK_DIP))
 	state.fired.connect(_on_fired)
 	state.clicked.connect(func() -> void: _play(&"dry_fire"))
 	# The dead trigger: the hammer's own click, small and high (the finger against a locked trigger).
@@ -159,9 +192,13 @@ func _ready() -> void:
 	state.cylinder_turned.connect(func() -> void:
 		if state.gate_open:
 			_play(&"ratchet")
-			_flick = 1.0)
+			_flick = 1.0
+			_nudge(TURN_ROLL, Vector3.ZERO))
 	state.ejected.connect(_on_ejected)
-	state.inserted.connect(func() -> void: _play(&"insert"); _push = 1.0)
+	state.inserted.connect(func() -> void:
+		_play(&"insert")
+		_push = 1.0
+		_nudge(INSERT_ROLL, INSERT_DIP))
 	_apply_pose(1.0)
 	_muzzle_local = model.transform * model.to_local(model.muzzle.global_position) if model.is_inside_tree() else Vector3(0, 0.02, -0.3)
 	_warm_up.call_deferred()
@@ -453,6 +490,7 @@ func _load() -> Dictionary:
 func _on_ejected(_chamber_state: int) -> void:
 	_play(&"eject")
 	_eject = 1.0
+	_nudge(EJECT_ROLL, EJECT_DIP)
 	var at := model.gate_point.global_position
 	var push := model.global_transform.basis.x * 0.9 + Vector3(0, -0.4, 0)
 	# The cases fall once the rod's pushed (eject_time's 55%). The timer outlives a gun freed before
@@ -471,6 +509,11 @@ func _animate(delta: float) -> void:
 	var pose := Pose.LOADING if state.gate_open else (Pose.AIM if aiming else Pose.HIP)
 	# Handing the gun over (either way) it travels with the hands, not ahead of them.
 	var k := 1.0 - exp(-delta * (6.0 if _load_k > 0.0 and _load_k < 1.0 else 12.0))
+	if pose != _last_pose:
+		if _last_pose >= 0:
+			_nudge(((_poses[pose][1] as Vector3) - _pose_rot) * GIVE_POSE, ((_poses[pose][0] as Vector3) - _pose_pos) * GIVE_POSE)
+		_last_pose = pose
+	_step_give(delta)
 	_pose_pos = _pose_pos.lerp(_poses[pose][0], k)
 	_pose_rot = _pose_rot.lerp(_poses[pose][1], k)
 	kick.step(delta)
@@ -481,7 +524,20 @@ func _animate(delta: float) -> void:
 	_apply_pose(_draw)
 
 	var hammer_target: float = _hammer_angle(state.hammer)
-	_hammer = hammer_target if hammer_target < _hammer else move_toward(_hammer, hammer_target, delta * model.notch("full") / maxf(tuning.cock_time, 0.01))
+	var cock_time := maxf(tuning.cock_time, 0.01)
+	if _cock_t >= 0.0:
+		_cock_t += delta
+	if hammer_target < _hammer:
+		_hammer = hammer_target
+		_cock_t = -1.0   # it fell: the thumb's off it
+	elif _cock_t >= 0.0 and hammer_target > _hammer:
+		# Thumbed back: it waits for the thumb, then comes with it, home by `cock_time` as before.
+		var was := _hammer
+		_hammer = maxf(_hammer, hammer_target * smoothstep(COCK_REACH * cock_time, cock_time, _cock_t))
+		if _hammer >= hammer_target and was < hammer_target:
+			_nudge(CLICK_ROLL, Vector3.ZERO)
+	else:
+		_hammer = move_toward(_hammer, hammer_target, delta * model.notch("full") / cock_time)
 	_trigger = move_toward(_trigger, 0.0, delta * 5.0)
 	model.hammer(_hammer, _trigger)
 	# Chamber k under the hammer is the cylinder turned -60k; with the gate open, the chamber worked
@@ -497,8 +553,13 @@ func _animate(delta: float) -> void:
 	_aim_k = move_toward(_aim_k, 1.0 if pose == Pose.AIM else 0.0, delta * 6.0)
 	hand.held.elbow_drop = HeldHand.FP_ELBOW_DROP.lerp(_aim_elbow, smoothstep(0.0, 1.0, _aim_k)) \
 			.lerp(_r_elbow_load, smoothstep(0.0, 1.0, _load_k))
-	_thumb = move_toward(_thumb, 0.0, delta * 3.5)
-	hand.set_thumb(_thumb)
+	if _cock_t >= 0.0 and _cock_t < cock_time + COCK_HOLD:
+		_thumb = move_toward(_thumb, 1.0, delta / (COCK_REACH * cock_time))
+	else:
+		_thumb = move_toward(_thumb, 0.0, delta / COCK_RELEASE)
+		if _thumb <= 0.0:
+			_cock_t = -1.0
+	hand.set_thumb(smoothstep(0.0, 1.0, _thumb), _hammer)
 	_animate_loading(delta)
 	model.ejector(_ejector)
 	# The round being pushed in is the one in the fingers till it's home: its chamber shows empty.
@@ -559,6 +620,23 @@ func _animate_loading(delta: float) -> void:
 	_round.visible = off > 0.9 and reach < 0.05 and (_push > 0.35 or (_push <= 0.0 and any))
 
 
+## A push on the hands' give: `rot` degrees a second (pitch up, yaw left, roll), `pos` metres a second.
+func _nudge(rot: Vector3, pos: Vector3) -> void:
+	var s := GIVE_AIMED if aiming else 1.0
+	_give_rot_v += rot * s
+	_give_pos_v += pos * s
+
+
+func _step_give(delta: float) -> void:
+	var n := maxi(int(ceil(delta * 120.0)), 1)
+	var dt := delta / n
+	for i in n:
+		_give_rot_v += (-GIVE_RATE * GIVE_RATE * _give_rot - 2.0 * GIVE_DAMP * GIVE_RATE * _give_rot_v) * dt
+		_give_rot += _give_rot_v * dt
+		_give_pos_v += (-GIVE_RATE * GIVE_RATE * _give_pos - 2.0 * GIVE_DAMP * GIVE_RATE * _give_pos_v) * dt
+		_give_pos += _give_pos_v * dt
+
+
 func _hammer_angle(h: int) -> float:
 	match h:
 		RevolverState.Hammer.HALF_COCK:
@@ -574,7 +652,7 @@ func _apply_pose(drawn_amount: float) -> void:
 	# only, never its line: the ball goes by the sway and kick).
 	var start := sin(_dead * PI) * DEAD_START
 	var pos := HOLSTER_POS.lerp(_pose_pos.lerp(TUCK_POS, t), drawn_amount) + Vector3(0.0, kick.back * 0.2, kick.back) \
-			+ _body_pos() * drawn_amount + start * drawn_amount
+			+ _body_pos() * drawn_amount + (start + _give_pos) * drawn_amount
 	var rot := _pose_rot.lerp(TUCK_ROT, t) + Vector3(kick.pitch, -kick.yaw, -kick.roll) * (1.0 - t) \
-			+ _sway_rotation() * (1.0 - t) * (0.0 if state.gate_open else 1.0)
+			+ _sway_rotation() * (1.0 - t) * (0.0 if state.gate_open else 1.0) + _give_rot * (1.0 - t)
 	_set_view(pos, rot)

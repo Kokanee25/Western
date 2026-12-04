@@ -27,6 +27,9 @@ var sun: DirectionalLight3D
 var env: Environment
 var lamp: OmniLight3D
 var close := false
+## --reload-pace=N: the film's reload N times slower a chamber (the rod, the round, the turn), to
+## show Sean a pace beside the game's.
+var reload_pace := 1.0
 ## --world-layer: the gun's meshes on the world's layer, not VIS_HELD (a test of the held layer's light).
 var world_layer := false
 ## --variants=FILE: a JSON list of {"name": .., "set": {hold key: value}} (config/fp_holds.json's
@@ -58,6 +61,8 @@ func _run() -> void:
 			fog = true
 		elif a.begins_with("--shot-at="):
 			shot_at = float(a.substr(10))
+		elif a.begins_with("--reload-pace="):
+			reload_pace = float(a.substr(14))
 		elif a == "--close":
 			close = true
 		elif a.begins_with("--film="):
@@ -141,6 +146,12 @@ func _film() -> void:
 	var vm := _gun("revolver")
 	await _frames(2)
 	var st: Object = vm.get(&"state")
+	if reload_pace != 1.0:
+		var tu: Resource = (vm.get(&"tuning") as Resource).duplicate()
+		for k: StringName in [&"eject_time", &"insert_time", &"turn_time"]:
+			tu.set(k, float(tu.get(k)) * reload_pace)
+		vm.set(&"tuning", tu)
+		st.set(&"tuning", tu)
 	await _roll(vm, 1.0)
 	for aimed: bool in [false, false, true]:
 		if aimed:
