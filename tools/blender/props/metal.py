@@ -321,11 +321,19 @@ FINISHES = {
     "chalk": {"kind": "coat", "color": (0.86, 0.86, 0.82), "under": (0.70, 0.70, 0.68), "rust": 0.0,
               "rough": 0.95, "metal": 0.0, "wear": 0.3, "mottle": 0.8, "mottle_scale": 160.0},
     # (#1506) Hard maple (a handscrew's jaws and screws): pale, oiled and handled dark at the ends.
-    "maple": {"kind": "coat", "color": (0.70, 0.55, 0.36), "under": (0.50, 0.36, 0.22), "rust": 0.0,
+    # (#1517: U8's critic read the clamps "small grey stubs": paler, the honey of new maple.)
+    "maple": {"kind": "coat", "color": (0.82, 0.66, 0.42), "under": (0.58, 0.42, 0.26), "rust": 0.0,
               "rough": 0.5, "metal": 0.0, "wear": 0.5, "grain": 0.5},
     # (#1503) Sawdust shovelled out wet, dark with melt and soft-shiny.
     "sawdust_wet": {"kind": "coat", "color": (0.20, 0.11, 0.06), "under": (0.34, 0.21, 0.12), "rust": 0.0,
                     "rough": 0.6, "metal": 0.0, "wear": 0.6, "mottle": 1.0, "mottle_scale": 140.0, "flecks": 0.5},
+    # (#1517) Pine just planed (the half-made coffin): paler and creamier than `pine_raw`'s handled stock, nearer the shavings.
+    "pine_fresh": {"kind": "coat", "color": (0.86, 0.71, 0.47), "under": (0.92, 0.82, 0.62), "rust": 0.0,
+                   "rough": 0.7, "metal": 0.0, "wear": 0.3, "grain": 0.8},
+    # (#1517) The bin's sawdust shovelled out with the melt: its red-brown, darker and soft-shiny with water (not
+    # `sawdust_wet`'s near black, which read as flat brown cutouts on the flags).
+    "sawdust_melt": {"kind": "coat", "color": (0.27, 0.15, 0.08), "under": (0.40, 0.26, 0.15), "rust": 0.0,
+                     "rough": 0.55, "metal": 0.0, "wear": 0.5, "mottle": 1.0, "mottle_scale": 140.0, "flecks": 0.5},
     # (#1503) Plane shavings: fresh pine curls, paler than the board, their grain along each curl.
     # (#1511: thin dark helices read "chain": wide ribbons, paler, the near-white of fresh-planed pine.)
     "shaving": {"kind": "coat", "color": (0.93, 0.82, 0.62), "under": (0.97, 0.90, 0.74), "rust": 0.0,

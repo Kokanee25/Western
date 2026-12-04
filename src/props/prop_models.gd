@@ -153,6 +153,9 @@ const TINTED_GLASS := {
 	# (#1511, U8: a faint shell over an opaque core read "opaque boxes" four rounds running: the block is the glass now,
 	# clear blue-green, its edges melted round, a smaller milky core in it, the sawdust seen through its rim.)
 	"ice_shell": Color(0.52, 0.72, 0.82, 0.3),
+	# (#1517, U9: an opaque milky core in it read "a bar of soap in glass": the heart is glass too, half clear and milky,
+	# thinning toward its outline (a negative edge) so the cloud fades into the clear rim instead of ending at a hard face.)
+	"ice_milk": Color(0.82, 0.88, 0.92, 0.42),
 	# Meltwater on the floor (#1511: an opaque grey pool read "a decal", a near-black one "a doormat"): dark see-through
 	# water over the flags, so they show through darker, its edge-on sheen the lamp's; `damp` the wet rim round it.
 	"meltwater": Color(0.03, 0.035, 0.04, 0.62),  # (0.4 vanished on the dark floor, U8's first render)
@@ -163,7 +166,7 @@ const TINTED_GLASS := {
 }
 ## How much each colour's outline thickens (clear flint glass hardly: round 1's balance case read as
 ## milky panes at the pale clear's 0.65).
-const TINTED_GLASS_EDGE := {"ice": 0.4, "ice_shell": 0.5, "meltwater": 0.5, "damp": 0.05, "clear": 0.3, "flint": 0.55, "pane": 0.12}
+const TINTED_GLASS_EDGE := {"ice": 0.4, "ice_shell": 0.5, "ice_milk": -0.9, "meltwater": 0.5, "damp": 0.05, "clear": 0.3, "flint": 0.55, "pane": 0.12}
 
 
 static func tinted_glass(name: String) -> ShaderMaterial:
@@ -179,7 +182,7 @@ static func tinted_glass(name: String) -> ShaderMaterial:
 			m.set_shader_parameter(&"sheen", 0.3)  # (#1490: 0.6 whitened every face under the lamps)
 		elif name == "meltwater":
 			m.set_shader_parameter(&"sheen", 0.75)  # (#1511) water seen low catches the room's light
-		elif name == "damp":
+		elif name == "damp" or name == "ice_milk":
 			m.set_shader_parameter(&"sheen", 0.0)
 		elif name == "pane":
 			m.set_shader_parameter(&"sheen", 0.15)

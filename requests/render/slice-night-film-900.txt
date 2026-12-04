@@ -1,0 +1,13 @@
+# A film of build/play/night_film.txt on the GPU
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley,--mission=no_law
+wait 2
+sit s
+wait 20
+ans_murder in 300
+ans_face cody
+ans_murder at 60
+ans_murder over 60
+wait 12
+@stop
+@encode $OUT/frames $OUT/film.mp4 30
+@still $OUT/frames 0 $OUT/film_first.jpg

@@ -7,7 +7,7 @@ render_mode blend_mix, cull_disabled, depth_draw_never;
 
 // Its colour (albedo) and how much light it stops facing you (alpha).
 uniform vec4 tint : source_color = vec4(0.62, 0.8, 0.76, 0.28);
-// How much its outline darkens and thickens with colour.
+// How much its outline darkens and thickens with colour (negative: thins toward its outline, a soft cloud, #1517's ice_milk).
 uniform float edge = 0.65;
 // How much its outline catches the room's light (glass seen edge-on mirrors what's beside it: a
 // bottle's bright rim and highlight line; the rooms have no reflection probe of their own yet, so

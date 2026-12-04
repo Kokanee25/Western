@@ -16,7 +16,8 @@ Models (assets/props/models/<id>.glb and its _albedo/_orm sheets; ~1 min each):
   bier         Drape: the black crepe pall over the boards, falling to the floor in folds all round.
   embalming_table  Tray (sheet zinc, raised rolled rim, sloped a degree to the foot), Drain (the iron rose and pipe).
   ice_bin      WallB, WallF, EndW, EndE (planked), Sawdust (red-brown, heaped round the blocks), Block0..3, Chip (the ice's
-               milky cores), Shell0..3, ShellChip (the clear blocks round them, not baked: `glass:ice_shell`, #1511).
+               milky cores, not baked: `glass:ice_milk`, #1517), Shell0..3, ShellChip (the clear blocks round them, not baked:
+               `glass:ice_shell`, #1511).
   corpse_cooler    Leg0..3 (square pine, stretchers: a trestle stand), WallB, WallF, EndW, EndE (the case clad in zinc), Lining (its zinc, rolled over the
                rim, the drain), Pan, Ice1, Ice2.
   coffin_rack  Post00.., Rail0b.., Bearer00.. (planed pine).
@@ -523,13 +524,15 @@ def ice():
         sh = box("s", [bx + 2 * N.ICE_SHELL, by + 2 * N.ICE_SHELL, bz + 2 * N.ICE_SHELL], (0, 0, 0), smooth=True, bevel=0.04)
         shells.append((moved(sh, N.ICE_YAW[k], (0, 1, 0), at=at, name="Shell%d" % k), None))
         core = box("b", [bx - 2 * ci, by - 2 * ci, bz - 2 * ci], (0.01 * (k % 2), 0.02, -0.01 * (k % 2)), smooth=True, bevel=0.07)
-        parts.append((moved(core, N.ICE_YAW[k] + 7.0 * (k - 1.5), (0, 1, 0), at=at, name="Block%d" % k), "ice_core"))
+        shells.append((moved(core, N.ICE_YAW[k] + 7.0 * (k - 1.5), (0, 1, 0), at=at, name="Block%d" % k), None))
     (cx, cz), (sx, sy, sz) = ICE["chip"]
     at = (cx, foot + by + sy * 0.5, cz)
     shells.append((moved(box("s", [sx + 2 * N.ICE_SHELL, sy + 2 * N.ICE_SHELL, sz + 2 * N.ICE_SHELL], (0, 0, 0), smooth=True, bevel=0.035),
                          N.ICE_CHIP[2], (0, 1, 0), at=at, name="ShellChip"), None))
     ch = moved(box("c", [sx - 2 * ci, sy - 0.08, sz - 2 * ci], (0, 0.01, 0), smooth=True, bevel=0.035), N.ICE_CHIP[2] - 5.0, (0, 1, 0), at=at, name="Chip")
-    parts.append((ch, "ice_core"))
+    # (#1517, U9: the opaque milky core read "a bar of soap in glass": the core is glass too, not baked: the kit draws it in
+    # `glass:ice_milk`, a half-clear white with no edge of its own, so the cloud fades out into the clear rim.)
+    shells.append((ch, None))
     parts += shells
     metal.export_baked("ice_bin", parts, size=1024, recalc_normals=True)
 
@@ -815,7 +818,7 @@ def ice_tools():
                                      (merged("Pick", [spike, loop]), "saw_steel")], size=1024, recalc_normals=True)
 
 
-def _heap(name, rx, rz, h, seed, edge=0.002, lump=0.006):
+def _heap(name, rx, rz, h, seed, edge=0.002, lump=0.006, floor=0.0015):
     rng = random.Random(seed)
     ph = [rng.uniform(0, 6.28) for _ in range(6)]
 
@@ -824,7 +827,7 @@ def _heap(name, rx, rz, h, seed, edge=0.002, lump=0.006):
         d = (x / rx) ** 2 + (z / rz) ** 2
         y = edge + h * max(0.0, 1.0 - d) ** 0.8
         y += lump * max(0.0, 1.0 - d) * (math.sin(x * 41 + ph[0]) * math.sin(z * 37 + ph[1]) + 0.6 * math.sin(x * 93 + z * 71 + ph[2]))
-        return (x, max(0.0015, y), z)
+        return (x, max(floor, y), z)
     return skin(name, f, 36, 28, 0.006, smooth=True)
 
 
@@ -844,18 +847,20 @@ def melt_sawdust():
     damp rim round the pool (both plain: the kit draws them see-through, `glass:meltwater` and `glass:damp`)."""
     # (#1506: "doormats"; #1511: an opaque grey pool "a decal", "flat grey planes": the water see-through, so the flags
     # show through darker and its sheen is the lamp's, a darker damp rim round it, the heap broken into clods.)
+    # (#1517, U9: nine flat clods on a 1.6 cm heap read "flat brown cutouts with pebbles": one low soft heap shovelled out,
+    # 6 cm, the bin's sawdust wetter (`sawdust_melt`), and four round clods fallen off its side.)
     rng = random.Random(3)
-    clods = [_heap("h", 0.12, 0.09, 0.016, 3, lump=0.005)]
-    for k in range(9):
-        a, d = rng.uniform(0, 6.28), rng.uniform(0.06, 0.2)
-        r_ = rng.uniform(0.022, 0.045)
-        clods.append(blob("c", (math.cos(a) * d, r_ * 0.35, math.sin(a) * d * 0.8), (r_, r_ * 0.55, r_ * rng.uniform(0.7, 1.1)), rings=4, sides=7,
-                          squash_bottom=0.002, noise=0.25, seed=k))
+    clods = [_heap("h", 0.2, 0.15, 0.06, 3, edge=-0.006, lump=0.008, floor=-0.01)]  # (its grid's skirt under the flags: no plate)
+    for k in range(4):
+        a, d = rng.uniform(0, 6.28), rng.uniform(0.2, 0.27)
+        r_ = rng.uniform(0.03, 0.045)
+        clods.append(blob("c", (math.cos(a) * d, r_ * 0.5, math.sin(a) * d * 0.8), (r_, r_ * 0.75, r_ * rng.uniform(0.85, 1.1)), rings=6, sides=10,
+                          squash_bottom=0.003, noise=0.12, seed=k))
     water = merged("Water", [_puddle("w", 0.46, 0.33, 5, y=0.0016), _puddle("r", 0.28, 0.15, 8, at=(0.48, 0.2), y=0.0015),
                              _puddle("s", 0.15, 0.09, 9, at=(-0.45, -0.21), y=0.0014)])
     damp = merged("Damp", [_puddle("dw", 0.56, 0.42, 5, y=0.0009), _puddle("dr", 0.36, 0.22, 8, at=(0.5, 0.2), y=0.0008),
                            _puddle("ds", 0.22, 0.15, 9, at=(-0.46, -0.21), y=0.0007)])
-    metal.export_baked("melt_sawdust", [(merged("Heap", clods), "sawdust_wet"), (water, None), (damp, None)], size=512, recalc_normals=True)
+    metal.export_baked("melt_sawdust", [(merged("Heap", clods), "sawdust_melt"), (water, None), (damp, None)], size=512, recalc_normals=True)
 
 
 def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None):
@@ -915,6 +920,27 @@ def lids_leaning():
     batten = box("Batten", [W - 0.1, 0.045, 0.06], (0, 0.0225, D * 0.5 - 0.035), bevel=0.004)
     metal.export_baked("lids_leaning", [(merged("Lids", out["pine"]), "pine_raw"), (merged("LidStained", out["stained"]), "coffin_wood"), (batten, "pine_raw")],
                        size=1024, recalc_normals=True)
+
+
+def boards_leaning():
+    """Coffin boards stood on end against the wall (N.boards_leaning, #1517): six pine boards, 22 mm, of differing widths
+    and lengths, each leant N.BOARDS_LEAN back to the wall (-z), the later ones on the earlier, staggered along it."""
+    W, Hb, D = N.BOARDS_BOX
+    rng = random.Random(1517)
+    planed, rough = [], []
+    x = -W * 0.5
+    for k in range(6):
+        w = rng.uniform(0.18, 0.3)
+        L = rng.uniform(1.7, 2.05)
+        cx = min(W * 0.5 - w * 0.5 - 0.01, x + w * 0.5)
+        b = box("b", [w, L, 0.022], (0, L * 0.5, 0), bevel=0.003)
+        b = moved(b, rng.uniform(-1.5, 1.5), (0, 0, 1))       # not quite square to the floor
+        b = moved(b, -(N.BOARDS_LEAN + rng.uniform(-2, 2)), (1, 0, 0))  # its top back to the wall
+        v = np.asarray(b.verts)
+        b = moved(b, 0.0, (0, 1, 0), at=(cx - v[:, 0].mean(), 0.002 - v[:, 1].min(), -D * 0.5 + 0.004 + 0.024 * (k % 3) - v[:, 2].min()))
+        (planed if k % 3 != 1 else rough).append(b)
+        x += w * rng.uniform(0.55, 0.85)   # overlapping, the next leant on this one
+    metal.export_baked("boards_leaning", [(merged("Boards", planed), "pine_fresh"), (merged("Rough", rough), "pine_raw")], size=1024, recalc_normals=True)
 
 
 # === U7 (#1506) ==================================================================================================
@@ -1126,7 +1152,7 @@ def _handscrew(at, yaw, roll=0.0, open_=0.05, L=0.3, jaw=0.042, screw=0.009):
 
 
 def coffin_half():
-    """The half-made coffin's clamps and shavings (N.coffin_half; its bottom and walls are `coffin_pine`'s parts): two
+    """The half-made coffin (N.coffin_half): its bottom and the walls glued up (Base, Wall0, 1, 2, 5; #1517 its own), two
     handscrews over the -z side's top edge, a bar clamp from the head to the foot over the open box, curls inside."""
     top = WALL + N.HEX_H
     jaws, screws = [], []
@@ -1146,7 +1172,12 @@ def coffin_half():
     # (#1511: 26 thin helices read "chain": eight wide pale ribbons, flat, lying on its bottom)
     rng = random.Random(41)
     curls = [_ribbon(rng, (rng.uniform(-0.6, 0.5), WALL + 0.001, rng.uniform(-0.1, 0.1)), flat=0.45) for _ in range(8)]
-    metal.export_baked("coffin_half", [(merged("Clamps", jaws + screws), "maple"), (merged("Screws", bar), "cast_iron"), (merged("Curls", curls), "shaving")],
+    # (#1517, U9: U8's "dark grey trough" was not the bake (coffin_pine's albedo and occlusion are pale on its inside faces,
+    # checked): its one side stood between the yard window and its inside, lit only by the room's fill. It is turned to the
+    # window now (make_spec.py), and baked its own bottom and walls in fresh-planed pine, paler than the stock coffin's,
+    # a box just made; the kit draws its members from here.)
+    box_ = [_base(N.HEX, "pine_fresh")] + [w for i, w in enumerate(_walls(N.HEX, N.HEX_H, "pine_fresh")) if i in N.HALF_WALLS]
+    metal.export_baked("coffin_half", box_ + [(merged("Clamps", jaws + screws), "maple"), (merged("Screws", bar), "cast_iron"), (merged("Curls", curls), "shaving")],
                        size=1024, recalc_normals=True)
 
 
@@ -1211,7 +1242,7 @@ def bench_tools():
 JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern,
         "ice_tools": ice_tools, "melt_sawdust": melt_sawdust, "shavings": shavings, "lids_leaning": lids_leaning,
         "zinc_pail": zinc_pail, "linens": linens, "price_board": price_board, "handle_board": handle_board, "coffin_half": coffin_half, "clamp_rack": clamp_rack,
-        "bench_tools": bench_tools}
+        "bench_tools": bench_tools, "boards_leaning": boards_leaning}
 
 
 def build():
