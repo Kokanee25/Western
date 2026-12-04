@@ -120,6 +120,9 @@ var rig_wide_ab := false
 ## --bones-ab (step 5c, #1505): the 17 bones set by RigCore (HumanBody.native_bones) against the loop in
 ## GDScript, the rig native both ways.
 var bones_ab := false
+## --pose-ab (step 5d, #1515): the joints of a man wholly on his library clip set by the plain path
+## (HumanBody.flat_pose, `_pose_writes_lib`) against the general loop.
+var pose_ab := false
 
 
 func _initialize() -> void:
@@ -190,6 +193,8 @@ func _initialize() -> void:
 			flat_ab = true
 		elif a == "--rig-ab":
 			rig_ab = true
+		elif a == "--pose-ab":
+			pose_ab = true
 		elif a == "--bones-ab":
 			bones_ab = true
 		elif a == "--rig-wide-ab":
@@ -838,6 +843,8 @@ func _run_valley() -> void:
 			entry["rig_ab"] = await _switch_ab(ab_blocks, "rig")
 		if bones_ab:
 			entry["bones_ab"] = await _switch_ab(ab_blocks, "bones")
+		if pose_ab:
+			entry["pose_ab"] = await _switch_ab(ab_blocks, "pose")
 		if rig_wide_ab:
 			entry["rig_wide_ab"] = await _switch_ab(ab_blocks, "rig_wide")
 		if threads_ab:
@@ -1187,7 +1194,7 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	var settings: Node = root.get_node("/root/Settings")
 	var fb = load("res://config/frame_budget.tres")
 	var prof = load("res://src/debug/prof.gd")
-	var keys := [&"people_skeleton", &"senses", &"lines_senses", &"people_prep", &"people_prep_sum"]
+	var keys := [&"people_body", &"people_skeleton", &"senses", &"lines_senses", &"people_prep", &"people_prep_sum"]
 	var sums := {true: {}, false: {}}
 	var was_threads: bool = settings.people_threads
 	prof.on = true
@@ -1201,6 +1208,8 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 			hb.native_rig = on
 		elif which == "bones":
 			hb.native_bones = on
+		elif which == "pose":
+			hb.flat_pose = on
 		elif which == "rig_wide":
 			if hb.rig_core != null:
 				hb.rig_core.wide_from = 1 if on else 0
@@ -1220,6 +1229,7 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	se.flat_look = true
 	hb.native_rig = true
 	hb.native_bones = true
+	hb.flat_pose = true
 	if hb.rig_core != null:
 		hb.rig_core.wide_from = 0
 	settings.people_threads = was_threads

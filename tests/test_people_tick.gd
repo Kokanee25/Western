@@ -46,6 +46,7 @@ func after_each() -> void:
 	Settings.people_threads = Settings.PEOPLE_THREADS
 	Settings.people_bands = Settings.PEOPLE_BANDS
 	HumanBody.flat_skeleton = true
+	HumanBody.flat_pose = true
 	world.queue_free()
 	await physics_frames(2)
 
@@ -643,3 +644,89 @@ func test_an_unseen_man_ticks_far_and_a_noise_wakes_him_the_next_tick() -> void:
 	behind.wake()  # what Senses does on hearing it; the man behind you has none here
 	await physics_frames(1)
 	check_eq(w2.deltas.size(), 1, "woken: the next tick")
+
+
+## A man's own tick that walks him to and fro (as a brain would), for the plain writes below.
+class Pacer:
+	extends Node
+	var to := Vector3(6, 0, 0)
+
+	func _enter_tree() -> void:
+		(get_parent() as HumanBody).add_ticker(self)
+
+	func _exit_tree() -> void:
+		(get_parent() as HumanBody).remove_ticker(self)
+
+	func _ready() -> void:
+		set_physics_process(true)
+
+	func tick(delta: float) -> void:
+		var man := get_parent() as HumanBody
+		if man.walk_to(to, 1.3, delta):
+			to = Vector3(-to.x, 0, 0)
+
+
+## Step 5d (#1515): a man wholly on his library clip has his joints set by the plain path
+## (`_pose_writes_lib`) as the general loop (`_pose_writes_joints`) sets them, every joint within 1e-5,
+## from the same start: standing on his idle, flinched, leaning, and walking; a plain man and a Studio
+## man; with the first halves on the pool and on one thread. And the plain path is what runs.
+func test_the_plain_pose_writes_are_the_loops() -> void:
+	Settings.library_motion = true
+	var plain := _man("M0", Vector3.ZERO, 41)
+	var studio := HumanBody.new()
+	studio.name = "Doc"
+	studio.body_model = &"doctor_s2_talking"
+	studio.has_gun = false
+	world.add_child(studio)
+	studio.global_position = Vector3(3, 0, 3)
+	var walker := _man("W", Vector3(0, 0, -4), 43)
+	var pacer := Pacer.new()
+	walker.add_child(pacer)
+	await physics_frames(30)  # (the library layer comes on over 0.2 s)
+	for threads in [true, false]:
+		Settings.people_threads = threads
+		for man: HumanBody in [plain, studio, walker]:
+			check(man._lib != null and man._lib.w >= 1.0, "%s: wholly on his clip (%s)" % [man.name, man._lib.w if man._lib else -1.0])
+			check(not man._pose_lib.is_empty(), "%s: the clip has joints of him" % man.name)
+			await _plain_writes_match(man, "%s, threads %s" % [man.name, threads])
+		# A flinch on the plain man and a lean on the doctor: what's on top of the clip, both ways.
+		plain._flinch_from(&"chest", plain.global_position + Vector3(0, 1.3, -0.3), Vector3(0, 0, 1), 0.4)
+		studio.pose_offsets = {&"chest": Vector3(6, 0, 3), &"head": Vector3(-4, 8, 0)}
+		await physics_frames(2)
+		await _plain_writes_match(plain, "flinched, threads %s" % threads)
+		await _plain_writes_match(studio, "leaning, threads %s" % threads)
+		studio.pose_offsets = {}
+	check(walker.gait == &"walk" and walker.move_speed > 0.5, "the walker walked (%s %.2f)" % [walker.gait, walker.move_speed])
+
+
+## His joints set from the same start (the pivots' transforms and the last-set record) by each path,
+## at four ticks; the same writes and every pivot's transform within 1e-5.
+func _plain_writes_match(man: HumanBody, what: String) -> void:
+	for f in 4:
+		await physics_frames(1)
+		var start := {}
+		for sid: StringName in man.pivots:
+			start[sid] = (man.pivots[sid] as Node3D).transform
+		var set_before := man._pose_set.duplicate()
+		var lib := man._pose_lib
+		var lib_w: float = man._lib.w
+		if f == 0:
+			check(HumanBody.flat_pose and lib_w >= 1.0 and man._mocap_w <= 0.0 and man._clip_w <= 0.0 and man._pose_lib_hit.is_empty()
+					and man._injury_w.is_empty(), "%s: the plain path is his in the game" % what)
+		var w_plain := man._pose_writes_lib(lib)
+		var plain_t := {}
+		for sid: StringName in man.pivots:
+			plain_t[sid] = (man.pivots[sid] as Node3D).transform
+			(man.pivots[sid] as Node3D).transform = start[sid]
+		var set_plain := man._pose_set.duplicate()
+		man._pose_set = set_before
+		var w_loop := man._pose_writes_joints(man._pose_clip, man._pose_played, lib, lib_w, man._pose_lib_hit, man.pose == &"stand")
+		check_eq(w_plain, w_loop, "%s, tick %d: the same writes" % [what, f])
+		var worst := 0.0
+		for sid: StringName in man.pivots:
+			var a: Transform3D = plain_t[sid]
+			var b: Transform3D = (man.pivots[sid] as Node3D).transform
+			for c in 4:
+				worst = maxf(worst, ((a.basis[c] if c < 3 else a.origin) - (b.basis[c] if c < 3 else b.origin)).length())
+		check(worst < 1e-5, "%s, tick %d: every joint as the loop sets it (worst %f)" % [what, f, worst])
+		check_eq(set_plain.size(), man._pose_set.size(), "%s, tick %d: the same joints recorded as set" % [what, f])

@@ -1396,6 +1396,10 @@ static var native_rig := true
 ## The A/B switch (perf_bench `--bones-ab`, step 5c): on, his 17 bones set by rig_core too; off, by
 ## the loop in `_update_skeleton` (the rig still native).
 static var native_bones := true
+## Step 5d (#1515): a man wholly on his library clip (most standing and walking men) has his joints set
+## by the plain path, `_pose_writes_lib`: the same sets as the general loop, which stays for everyone
+## else and for the A/B (`perf_bench --pose-ab`).
+static var flat_pose := true
 ## While PeopleTick runs everyone's tick (`rig_batch_open`), a standing man is only queued, and
 ## PeopleTick poses every queued man's rig in one call after the last tick (`rig_batch_run`). Else
 ## (limp, a test, a pose set outside the tick) his rig is posed there and then.
@@ -3029,6 +3033,50 @@ func _pose_writes(delta: float, snap: bool) -> void:
 	# up or bound, clutching a wound, the pose has his arms and back).
 	var all_of_him := pose == &"stand"
 	var writes := 0
+	if flat_pose and lib_w >= 1.0 and _mocap_w <= 0.0 and _clip_w <= 0.0 and lib_hit.is_empty() and _injury_w.is_empty():
+		writes = _pose_writes_lib(lib)
+	else:
+		writes = _pose_writes_joints(clip, played, lib, lib_w, lib_hit, all_of_him)
+	Prof.count(&"q_writes", writes)
+	_pose_writes_after(delta, snap)
+
+
+## `_pose_writes`' joints for a man wholly on his library clip (step 5d, #1515): no mocap, played clip,
+## hit or wound's hold, so each joint the clip has is set to its turn (with what's on top of the pose on
+## top of it, in the same order) and the others to the pose's, set only if they moved, as ever. Asks
+## nothing per joint that can't apply (the clips' and the wound's lists, the slerp at full weight).
+func _pose_writes_lib(lib: Dictionary) -> int:
+	var leans := not pose_offsets.is_empty() or not gesture_offsets.is_empty() or not _stumble_lean.is_empty() \
+			or not _favour_lean.is_empty()
+	var writes := 0
+	var i := 0
+	for sid: StringName in pivots:
+		var rot := _rots[i]
+		i += 1
+		var pv := pivots[sid] as Node3D
+		var lq: Variant = lib.get(sid)
+		if lq != null:
+			_pose_set[sid] = _NOT_SET
+			var lx: Vector3 = (_flinch.get(sid, _NO_FLINCH) as Array)[0]
+			if leans:
+				lx = lx + pose_offsets.get(sid, Vector3.ZERO) + gesture_offsets.get(sid, Vector3.ZERO) \
+						+ _stumble_lean.get(sid, Vector3.ZERO) + _favour_lean.get(sid, Vector3.ZERO)
+			pv.quaternion = lq if lx == Vector3.ZERO else (lq as Quaternion) * Quaternion.from_euler(lx * (PI / 180.0))
+			writes += 1
+			continue
+		var was: Array = _pose_set.get(sid, _NOT_SET)
+		if was[0] != rot or was[1] != pv.transform:
+			pv.rotation_degrees = rot
+			writes += 1
+			_pose_set[sid] = [rot, pv.transform]
+	return writes
+
+
+## `_pose_writes`' joints in general: any layer (mocap, a played clip, the library's at part weight, a
+## hit) over the pose, joint by joint.
+func _pose_writes_joints(clip: Dictionary, played: Dictionary, lib: Dictionary, lib_w: float, lib_hit: Dictionary,
+		all_of_him: bool) -> int:
+	var writes := 0
 	var i := 0
 	for sid: StringName in pivots:
 		var rot := _rots[i]
@@ -3086,7 +3134,11 @@ func _pose_writes(delta: float, snap: bool) -> void:
 			if hp:
 				hp.quaternion = hp.quaternion * (lib_hit[sid] as Quaternion)
 				writes += 1
-	Prof.count(&"q_writes", writes)
+	return writes
+
+
+## The rest of `_pose_writes` after the joints: the rig, the hands and the tick's other pose work.
+func _pose_writes_after(delta: float, snap: bool) -> void:
 	_lib_switch()
 	_place_rig(delta, snap)
 	if _clip_w > 0.0:
