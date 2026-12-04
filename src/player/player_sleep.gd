@@ -131,6 +131,11 @@ func why_not() -> String:
 	return ""
 
 
+## `_hostile_near`, for the rest of the player (the Colt's hurried reload).
+func hostile_near() -> String:
+	return _hostile_near()
+
+
 ## Who'd shoot you, on his feet within DANGER_M ("" if nobody): an outlaw not down or given up, Joe turned.
 func _hostile_near() -> String:
 	for n: Node in player.get_tree().get_nodes_in_group(&"people"):

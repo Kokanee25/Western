@@ -1,5 +1,5 @@
 {
-  "_doc": "His tool rack (#1181; #1517 full): a pine board with pegs hung on the workroom's wall, two panel saws, a jointer and a smoothing plane, a try square, a row of chisels in a strap, a drawknife, a claw hammer, auger bits and a marking gauge (drawn on). Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
+  "_doc": "His tools on the wall (#1181; #1520 baked, tools/blender/props/undertaker.py): a pine peg rail over the bench and, hung on its pegs straight on the wall boards, two coffin-lid templates, two panel saws, a brace, a drawknife, a claw hammer, a try square, a row of firmer chisels in a leather strap, and a jack and a smoothing plane on a shelf over its end (Disston's, Sargent's and Greenlee's lists of the 1880s). Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
   "id": "tool_rack",
   "kind": "members",
   "fixture": true,
@@ -9,526 +9,72 @@
   "blow_wood_share": 0.5,
   "members": [
     {
-      "id": "board",
+      "id": "rail",
       "kind": "post",
       "size": [
-        1.3,
-        0.55,
-        0.03
+        2.0,
+        0.09,
+        0.025
       ],
       "at": [
         0.0,
         0.0,
-        0.015
+        0.0125
       ],
       "wood": "weathered_pine",
-      "look": "lib:furniture_painted_pine/few",
+      "look": "pbr:tool_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "tool_rack",
+        "part": "Rail"
+      },
       "dress": [
         {
-          "look": "prop:iron",
+          "look": "pbr:tool_rack",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.06,
-                  0.34,
-                  0.004
-                ],
-                "at": [
-                  -0.5,
-                  -0.02,
-                  0.05
-                ],
-                "rot": [
-                  0.0,
-                  0.0,
-                  0.0
-                ]
-              },
-              {
-                "size": [
-                  0.09,
-                  0.1,
-                  0.03
-                ],
-                "at": [
-                  -0.5,
-                  0.19,
-                  0.055
-                ]
-              },
-              {
-                "size": [
-                  0.06,
-                  0.34,
-                  0.004
-                ],
-                "at": [
-                  -0.3,
-                  -0.02,
-                  0.05
-                ],
-                "rot": [
-                  0.0,
-                  0.0,
-                  0.0
-                ]
-              },
-              {
-                "size": [
-                  0.09,
-                  0.1,
-                  0.03
-                ],
-                "at": [
-                  -0.3,
-                  0.19,
-                  0.055
-                ]
-              },
-              {
-                "size": [
-                  0.22,
-                  0.012,
-                  0.012
-                ],
-                "at": [
-                  0.0,
-                  -0.05,
-                  0.05
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "tool_rack",
+            "part": "Pegs"
           }
         },
         {
-          "look": "wood:framing",
+          "look": "pbr:tool_rack",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.07,
-                  0.06,
-                  0.4
-                ],
-                "at": [
-                  0.28,
-                  -0.04,
-                  0.06
-                ],
-                "rot": [
-                  0.0,
-                  0.0,
-                  0.0
-                ]
-              },
-              {
-                "size": [
-                  0.07,
-                  0.06,
-                  0.3
-                ],
-                "at": [
-                  0.46,
-                  -0.04,
-                  0.06
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "tool_rack",
+            "part": "Shelf"
           }
         },
         {
-          "look": "wood:framing",
+          "look": "pbr:tool_rack",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.025,
-                  0.02,
-                  0.025
-                ],
-                "at": [
-                  -0.5,
-                  0.2,
-                  0.04
-                ]
-              },
-              {
-                "size": [
-                  0.025,
-                  0.02,
-                  0.025
-                ],
-                "at": [
-                  -0.3,
-                  0.2,
-                  0.04
-                ]
-              },
-              {
-                "size": [
-                  0.025,
-                  0.02,
-                  0.025
-                ],
-                "at": [
-                  0.28,
-                  0.2,
-                  0.04
-                ]
-              },
-              {
-                "size": [
-                  0.025,
-                  0.02,
-                  0.025
-                ],
-                "at": [
-                  0.46,
-                  0.2,
-                  0.04
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "tool_rack",
+            "part": "Templates"
           }
         },
         {
-          "look": "prop:iron",
+          "look": "pbr:tool_rack",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.02,
-                  0.3,
-                  0.012
-                ],
-                "at": [
-                  0.6,
-                  0.0,
-                  0.05
-                ]
-              },
-              {
-                "size": [
-                  0.14,
-                  0.012,
-                  0.012
-                ],
-                "at": [
-                  0.6,
-                  0.15,
-                  0.05
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "tool_rack",
+            "part": "Wood"
           }
         },
         {
-          "look": "wood:framing",
+          "look": "pbr:tool_rack",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.026,
-                  0.09,
-                  0.026
-                ],
-                "at": [
-                  -0.16,
-                  0.13,
-                  0.045
-                ]
-              },
-              {
-                "size": [
-                  0.026,
-                  0.09,
-                  0.026
-                ],
-                "at": [
-                  -0.11,
-                  0.13,
-                  0.045
-                ]
-              },
-              {
-                "size": [
-                  0.026,
-                  0.09,
-                  0.026
-                ],
-                "at": [
-                  -0.06,
-                  0.13,
-                  0.045
-                ]
-              },
-              {
-                "size": [
-                  0.026,
-                  0.09,
-                  0.026
-                ],
-                "at": [
-                  -0.01,
-                  0.13,
-                  0.045
-                ]
-              },
-              {
-                "size": [
-                  0.026,
-                  0.09,
-                  0.026
-                ],
-                "at": [
-                  0.04,
-                  0.13,
-                  0.045
-                ]
-              },
-              {
-                "size": [
-                  0.026,
-                  0.09,
-                  0.026
-                ],
-                "at": [
-                  0.09,
-                  0.13,
-                  0.045
-                ]
-              },
-              {
-                "size": [
-                  0.04,
-                  0.03,
-                  0.03
-                ],
-                "at": [
-                  0.0,
-                  -0.2,
-                  0.05
-                ]
-              },
-              {
-                "size": [
-                  0.04,
-                  0.03,
-                  0.03
-                ],
-                "at": [
-                  0.38,
-                  -0.2,
-                  0.05
-                ]
-              },
-              {
-                "size": [
-                  0.025,
-                  0.24,
-                  0.025
-                ],
-                "at": [
-                  -0.21,
-                  -0.12,
-                  0.05
-                ]
-              },
-              {
-                "size": [
-                  0.16,
-                  0.025,
-                  0.02
-                ],
-                "at": [
-                  0.55,
-                  -0.2,
-                  0.05
-                ]
-              },
-              {
-                "size": [
-                  0.025,
-                  0.025,
-                  0.06
-                ],
-                "at": [
-                  0.6,
-                  -0.2,
-                  0.07
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "tool_rack",
+            "part": "Steel"
           }
         },
         {
-          "look": "prop:iron",
+          "look": "pbr:tool_rack",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.016,
-                  0.1,
-                  0.004
-                ],
-                "at": [
-                  -0.16,
-                  0.05,
-                  0.04
-                ]
-              },
-              {
-                "size": [
-                  0.016,
-                  0.1,
-                  0.004
-                ],
-                "at": [
-                  -0.11,
-                  0.05,
-                  0.04
-                ]
-              },
-              {
-                "size": [
-                  0.016,
-                  0.1,
-                  0.004
-                ],
-                "at": [
-                  -0.06,
-                  0.05,
-                  0.04
-                ]
-              },
-              {
-                "size": [
-                  0.016,
-                  0.1,
-                  0.004
-                ],
-                "at": [
-                  -0.01,
-                  0.05,
-                  0.04
-                ]
-              },
-              {
-                "size": [
-                  0.016,
-                  0.1,
-                  0.004
-                ],
-                "at": [
-                  0.04,
-                  0.05,
-                  0.04
-                ]
-              },
-              {
-                "size": [
-                  0.016,
-                  0.1,
-                  0.004
-                ],
-                "at": [
-                  0.09,
-                  0.05,
-                  0.04
-                ]
-              },
-              {
-                "size": [
-                  0.3,
-                  0.03,
-                  0.008
-                ],
-                "at": [
-                  -0.04,
-                  0.1,
-                  0.05
-                ]
-              },
-              {
-                "size": [
-                  0.36,
-                  0.03,
-                  0.006
-                ],
-                "at": [
-                  0.19,
-                  -0.2,
-                  0.05
-                ]
-              },
-              {
-                "size": [
-                  0.1,
-                  0.03,
-                  0.03
-                ],
-                "at": [
-                  -0.21,
-                  0.0,
-                  0.05
-                ]
-              },
-              {
-                "size": [
-                  0.008,
-                  0.16,
-                  0.008
-                ],
-                "at": [
-                  0.12,
-                  -0.06,
-                  0.045
-                ]
-              },
-              {
-                "size": [
-                  0.008,
-                  0.16,
-                  0.008
-                ],
-                "at": [
-                  0.15,
-                  -0.06,
-                  0.045
-                ]
-              },
-              {
-                "size": [
-                  0.008,
-                  0.16,
-                  0.008
-                ],
-                "at": [
-                  0.18,
-                  -0.06,
-                  0.045
-                ]
-              },
-              {
-                "size": [
-                  0.008,
-                  0.16,
-                  0.008
-                ],
-                "at": [
-                  0.21,
-                  -0.06,
-                  0.045
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "tool_rack",
+            "part": "Strap"
           }
         }
       ]
@@ -537,12 +83,12 @@
   "hangs": {
     "nails": [
       [
-        -0.55,
+        -0.8,
         0.0,
         0.004
       ],
       [
-        0.55,
+        0.8,
         0.0,
         0.004
       ]

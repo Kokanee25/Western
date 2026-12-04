@@ -27,6 +27,8 @@ var sun: DirectionalLight3D
 var env: Environment
 var lamp: OmniLight3D
 var close := false
+## --calm: the film's reload at the calm pace (nobody after you), not the hurried one.
+var calm := false
 ## --world-layer: the gun's meshes on the world's layer, not VIS_HELD (a test of the held layer's light).
 var world_layer := false
 ## --variants=FILE: a JSON list of {"name": .., "set": {hold key: value}} (config/fp_holds.json's
@@ -58,6 +60,8 @@ func _run() -> void:
 			fog = true
 		elif a.begins_with("--shot-at="):
 			shot_at = float(a.substr(10))
+		elif a == "--calm":
+			calm = true
 		elif a == "--close":
 			close = true
 		elif a.begins_with("--film="):
@@ -141,6 +145,7 @@ func _film() -> void:
 	var vm := _gun("revolver")
 	await _frames(2)
 	var st: Object = vm.get(&"state")
+	vm.set(&"hurry_forced", 0 if calm else 1)
 	await _roll(vm, 1.0)
 	for aimed: bool in [false, false, true]:
 		if aimed:

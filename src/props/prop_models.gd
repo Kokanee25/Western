@@ -181,7 +181,7 @@ static func tinted_glass(name: String) -> ShaderMaterial:
 		elif name == "ice_shell":
 			m.set_shader_parameter(&"sheen", 0.3)  # (#1490: 0.6 whitened every face under the lamps)
 		elif name == "meltwater":
-			m.set_shader_parameter(&"sheen", 0.75)  # (#1511) water seen low catches the room's light
+			m.set_shader_parameter(&"sheen", 1.0)  # (#1511) water seen low catches the room's light (#1520: 0.75 read dull)
 		elif name == "damp" or name == "ice_milk":
 			m.set_shader_parameter(&"sheen", 0.0)
 		elif name == "pane":

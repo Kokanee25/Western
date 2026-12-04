@@ -266,8 +266,16 @@ FINISHES = {
     # knots plain, greyed with handling (#1190 r2: dark legs read as metal; these read as wood).
     # (#1487: at 0.56/0.42/0.26 the rack's top coffin read olive under the lantern: paler, the target's new pine boxes.)
     # (#1503: U5's critic read the rack's and the trestle coffin's pine "grey-beige, dull": warmer honey, its grain plain.)
-    "pine_raw": {"kind": "coat", "color": (0.74, 0.55, 0.31), "under": (0.84, 0.69, 0.47), "rust": 0.0,
-                 "rough": 0.7, "metal": 0.0, "wear": 0.4, "grain": 0.85},
+    # (#1520, U10: the trestles still "pale, plastic, no grain": a little darker and more saturated (these are linear: 0.74/0.55/0.31
+    # baked to a pale greyish 220/195/150), the grain full and a broad figure.)
+    "pine_raw": {"kind": "coat", "color": (0.60, 0.39, 0.18), "under": (0.76, 0.57, 0.34), "rust": 0.0,
+                 "rough": 0.7, "metal": 0.0, "wear": 0.4, "grain": 1.0, "grain_dark": 0.56, "grain_wide": 0.8},
+    # (#1540, U11: the trestles still "near-white, grainless" after U10's darker `pine_raw`, baked 178/147/103: the target's
+    # are dark and worn. Shop furniture handled for years: pine gone grey-brown with dirt and glue, the grain open and dark,
+    # its edges rubbed paler. Its own finish (`pine_raw` is the stock's); `_y` and `_z` run its grain up and along z.)
+    "pine_worn": {"kind": "coat", "color": (0.15, 0.092, 0.050), "under": (0.30, 0.20, 0.11), "rust": 0.0,
+                  "rough": 0.75, "metal": 0.0, "wear": 0.55, "grain": 1.0, "grain_dark": 0.5, "grain_wide": 1.0,
+                  "mottle": 0.7, "mottle_scale": 24.0},
     # The child's coffin's white lead paint over pine: a soft white, a little yellowed, chipped on the edges.
     "white_paint": {"kind": "coat", "color": (0.80, 0.79, 0.74), "under": (0.50, 0.38, 0.24), "rust": 0.0,
                     "rough": 0.5, "metal": 0.0, "wear": 0.4, "mottle": 0.25},
@@ -322,22 +330,58 @@ FINISHES = {
               "rough": 0.95, "metal": 0.0, "wear": 0.3, "mottle": 0.8, "mottle_scale": 160.0},
     # (#1506) Hard maple (a handscrew's jaws and screws): pale, oiled and handled dark at the ends.
     # (#1517: U8's critic read the clamps "small grey stubs": paler, the honey of new maple.)
-    "maple": {"kind": "coat", "color": (0.82, 0.66, 0.42), "under": (0.58, 0.42, 0.26), "rust": 0.0,
-              "rough": 0.5, "metal": 0.0, "wear": 0.5, "grain": 0.5},
+    # (#1540, U10's critic: the jaws "white plastic tabs" by the yard window: these are linear, 0.82 baked to ~233. A
+    # handscrew is years old, oiled and handled to a mid brown, darkest at its ends (wear), its grain plain.)
+    "maple": {"kind": "coat", "color": (0.36, 0.21, 0.09), "under": (0.17, 0.10, 0.045), "rust": 0.0,
+              "rough": 0.5, "metal": 0.0, "wear": 0.7, "grain": 0.8, "grain_dark": 0.62},
     # (#1503) Sawdust shovelled out wet, dark with melt and soft-shiny.
     "sawdust_wet": {"kind": "coat", "color": (0.20, 0.11, 0.06), "under": (0.34, 0.21, 0.12), "rust": 0.0,
                     "rough": 0.6, "metal": 0.0, "wear": 0.6, "mottle": 1.0, "mottle_scale": 140.0, "flecks": 0.5},
     # (#1517) Pine just planed (the half-made coffin): paler and creamier than `pine_raw`'s handled stock, nearer the shavings.
-    "pine_fresh": {"kind": "coat", "color": (0.86, 0.71, 0.47), "under": (0.92, 0.82, 0.62), "rust": 0.0,
-                   "rough": 0.7, "metal": 0.0, "wear": 0.3, "grain": 0.8},
+    # (#1520, U10: "pale, almost plastic, no grain": a little darker and warmer, its grain full and broad.)
+    # (#1547, U11's critic: the leant boards and coffin shells read "straw/thatch", "burlap/wicker": the fine streaks (~6 mm)
+    # hash at room distance and the figure ran across boards stood on end (`common.grained` now). Planed pine reads by a
+    # soft broad figure a few cm wide, long along the board, the fine grain faint: coarser, softer, fewer octaves.)
+    "pine_fresh": {"kind": "coat", "color": (0.68, 0.45, 0.21), "under": (0.82, 0.63, 0.38), "rust": 0.0,
+                   "rough": 0.7, "metal": 0.0, "wear": 0.3, "grain": 0.6, "grain_dark": 0.72, "grain_fine": 11.0,
+                   "grain_detail": 2.0, "grain_wide": 0.65, "grain_wide_across": 2.6},
+    # (#1547) The same stock board to board: one a shade redder and darker (heartwood), one paler (sapwood).
+    "pine_heart": {"kind": "coat", "color": (0.56, 0.33, 0.14), "under": (0.74, 0.52, 0.30), "rust": 0.0,
+                   "rough": 0.7, "metal": 0.0, "wear": 0.3, "grain": 0.6, "grain_dark": 0.7, "grain_fine": 11.0,
+                   "grain_detail": 2.0, "grain_wide": 0.7, "grain_wide_across": 2.2},
+    "pine_sap": {"kind": "coat", "color": (0.76, 0.55, 0.29), "under": (0.86, 0.69, 0.45), "rust": 0.0,
+                 "rough": 0.7, "metal": 0.0, "wear": 0.3, "grain": 0.5, "grain_dark": 0.75, "grain_fine": 12.0,
+                 "grain_detail": 2.0, "grain_wide": 0.55, "grain_wide_across": 3.0},
+    # (#1547) Rough-sawn stock (not yet planed): greyer, duller, a coarse open figure.
+    "pine_rough": {"kind": "coat", "color": (0.40, 0.27, 0.14), "under": (0.55, 0.42, 0.27), "rust": 0.0,
+                   "rough": 0.9, "metal": 0.0, "wear": 0.4, "grain": 0.6, "grain_dark": 0.68, "grain_fine": 9.0,
+                   "grain_detail": 2.0, "grain_wide": 0.7, "grain_wide_across": 2.4, "mottle": 0.4, "mottle_scale": 9.0},
+    # (#1547, U11's critic: the bench "nearly bare, a smooth flat-brown painted top": the target's is oak worked for years,
+    # dark with grime and glue, its front edge rubbed pale, dented and cut. Stains: broad dark blots (`stains`); the
+    # knocks and cuts: a cell noise's small dark pits (`dents`).)
+    "bench_oak": {"kind": "coat", "color": (0.21, 0.13, 0.06), "under": (0.50, 0.36, 0.20), "rust": 0.0,
+                  "rough": 0.6, "metal": 0.0, "wear": 0.9, "grain": 0.8, "grain_dark": 0.6, "grain_fine": 14.0,
+                  "grain_detail": 2.0, "grain_wide": 0.6, "grain_wide_across": 3.5, "mottle": 0.6, "mottle_scale": 5.0,
+                  "stains": 0.9, "dents": 0.8},
     # (#1517) The bin's sawdust shovelled out with the melt: its red-brown, darker and soft-shiny with water (not
     # `sawdust_wet`'s near black, which read as flat brown cutouts on the flags).
-    "sawdust_melt": {"kind": "coat", "color": (0.27, 0.15, 0.08), "under": (0.40, 0.26, 0.15), "rust": 0.0,
-                     "rough": 0.55, "metal": 0.0, "wear": 0.5, "mottle": 1.0, "mottle_scale": 140.0, "flecks": 0.5},
+    # (#1520, U10: "turtle-shaped pads": darker, coarser, its chips plainer.)
+    "sawdust_melt": {"kind": "coat", "color": (0.21, 0.115, 0.06), "under": (0.42, 0.28, 0.16), "rust": 0.0,
+                     "rough": 0.5, "metal": 0.0, "wear": 0.6, "mottle": 1.0, "mottle_scale": 90.0, "flecks": 0.85},
     # (#1503) Plane shavings: fresh pine curls, paler than the board, their grain along each curl.
     # (#1511: thin dark helices read "chain": wide ribbons, paler, the near-white of fresh-planed pine.)
-    "shaving": {"kind": "coat", "color": (0.93, 0.82, 0.62), "under": (0.97, 0.90, 0.74), "rust": 0.0,
-                "rough": 0.65, "metal": 0.0, "wear": 0.3, "grain": 0.3, "mottle": 0.25},
+    # (#1520, U10: near-white ribbons read "crumpled paper": pine's honey, the grain plain, its edges (wear) darker, not paler.)
+    # (#1540) A drift's hollows, between the curls: the same pine in its own shade.
+    "shaving_deep": {"kind": "coat", "color": (0.42, 0.26, 0.11), "under": (0.30, 0.18, 0.07), "rust": 0.0,
+                     "rough": 0.7, "metal": 0.0, "wear": 0.3, "grain": 0.6, "mottle": 0.6, "mottle_scale": 120.0},
+    # (#1540) Dry sawdust under a rip cut: fresh pine's, fine, a little paler than the board.
+    "sawdust_dry": {"kind": "coat", "color": (0.62, 0.41, 0.19), "under": (0.74, 0.55, 0.32), "rust": 0.0,
+                    "rough": 0.9, "metal": 0.0, "wear": 0.3, "mottle": 0.8, "mottle_scale": 150.0, "flecks": 0.6},
+    # (#1540) Broomcorn: the sewn broom's straws, straw-gold gone grey-brown at the worn foot.
+    "broomcorn": {"kind": "coat", "color": (0.50, 0.38, 0.15), "under": (0.24, 0.18, 0.09), "rust": 0.0,
+                  "rough": 0.8, "metal": 0.0, "wear": 0.6, "grain": 0.9, "grain_dark": 0.55, "grain_axis": "y"},
+    "shaving": {"kind": "coat", "color": (0.74, 0.49, 0.23), "under": (0.46, 0.29, 0.12), "rust": 0.0,
+                "rough": 0.65, "metal": 0.0, "wear": 0.8, "grain": 0.9, "grain_dark": 0.66, "grain_wide": 0.5, "mottle": 0.3},
     # The embalming table's tray: sheet zinc scrubbed pale and dull (the plain `zinc` mirrors the dark cellar and read black).
     # (#1490: at 0.62 the tray and the cooler's case read cream-white "like paper" under the warm lamps: a mid grey,
     # streakier, its scrubbed patches only a little paler.)
@@ -360,6 +404,10 @@ FINISHES = {
     "glass": {"kind": "coat", "color": (0.20, 0.21, 0.20), "under": (0.20, 0.21, 0.20), "rust": 0.0,
               "rough": 0.05, "metal": 0.0, "wear": 0.0},
 }
+# (#1540) Wood whose grain runs up (a leg: `_y`) or along z (a beam across: `_z`), from its finish along x.
+for _w in ("pine_worn", "pine_raw", "maple", "pine_fresh", "pine_heart", "pine_sap", "pine_rough"):
+    FINISHES[_w + "_y"] = dict(FINISHES[_w], grain_axis="y")
+    FINISHES[_w + "_z"] = dict(FINISHES[_w], grain_axis="z")
 
 
 class G:
@@ -455,14 +503,46 @@ def _node_tree(mat, look, img, mode):
         if look.get("grain"):
             # Wood's grain (#1474): noise stretched along the part's own X (its length: a board's, a coffin's wall),
             # fine dark streaks and broader lighter flitches.
+            # (#1540, U11: the grain ran along the part's X only, so a trestle's legs (up) and beam (along z) took it across:
+            # "grainless". `grain_axis` names the game axis the wood runs along: x, y (up: Blender's Z) or z (Blender's -Y).)
+            ax = {"x": 0, "z": 1, "y": 2}[look.get("grain_axis", "x")]
+            # (#1547: a part's own wood coordinates, `common.grained`, where it has them: a board on end, a slanted side.)
+            gnode = g.N.new("ShaderNodeAttribute")
+            gnode.attribute_name = "gco"
+            wood = gnode.outputs["Vector"]
+
+            def along(long_, short):
+                return tuple(long_ if i == ax else short for i in range(3))
+            # (#1547, U11's critic: planed boards read "straw", "burlap": the fine streaks, ~6 mm, fall to a hash at room
+            # distance. `grain_fine` (across, per metre over 6) and `grain_wide_across` set the board's figure coarser.)
             mp = g.N.new("ShaderNodeMapping")
-            mp.inputs["Scale"].default_value = (0.6, 26.0, 26.0)
-            g.L.new(obj, mp.inputs["Vector"])
-            streak = g.maprange(g.noise(mp.outputs["Vector"], 6.0, 4.0, 0.5, 2.5), 0.42, 0.62, 0.0, look["grain"])
-            base = g.mix(streak, base, tuple(c * 0.62 for c in look["color"]))
+            mp.inputs["Scale"].default_value = along(0.6, look.get("grain_fine", 26.0))
+            g.L.new(wood, mp.inputs["Vector"])
+            streak = g.maprange(g.noise(mp.outputs["Vector"], 6.0, look.get("grain_detail", 4.0), 0.5, 2.5), 0.42, 0.62, 0.0, look["grain"])
+            base = g.mix(streak, base, tuple(c * look.get("grain_dark", 0.62) for c in look["color"]))
+            if look.get("grain_wide"):
+                # (#1520, U10: "pale, plastic, no grain" from 3-6 m: the fine streaks, ~6 mm, fall under a pixel there.)
+                # Broad figure too: the growth rings' latewood a finger wide, darker, long along the board.
+                mw = g.N.new("ShaderNodeMapping")
+                mw.inputs["Scale"].default_value = along(0.35, look.get("grain_wide_across", 7.0))
+                g.L.new(wood, mw.inputs["Vector"])
+                band = g.maprange(g.noise(mw.outputs["Vector"], 4.0, 3.0, 0.55, 3.0), 0.5, 0.66, 0.0, look["grain_wide"])
+                base = g.mix(band, base, tuple(c * 0.66 for c in look["color"]))
         if look.get("mottle"):
             m = g.maprange(g.noise(obj, look.get("mottle_scale", 40.0), 5.0), 0.45, 0.7, 0.0, look["mottle"])
             base = g.mix(m, base, tuple(c * 0.78 for c in look["color"]))
+        if look.get("stains"):
+            # (#1547) Glue and grime blots: a low noise's peaks, near black.
+            st = g.maprange(g.noise(obj, 3.2, 3.0, 0.6, 0.6), 0.56, 0.68, 0.0, look["stains"])
+            base = g.mix(st, base, (0.05, 0.03, 0.015))
+        if look.get("dents"):
+            # (#1547) Knocks and cuts: small cells' middles darker, scattered (not every cell).
+            vd = g.N.new("ShaderNodeTexVoronoi")
+            vd.inputs["Scale"].default_value = 55.0
+            g.L.new(obj, vd.inputs["Vector"])
+            pick = g.maprange(vd.outputs["Color"], 0.78, 0.8)
+            pit = g.math("MULTIPLY", g.maprange(vd.outputs["Distance"], 0.18, 0.08, 0.0, look["dents"]), pick, True)
+            base = g.mix(pit, base, tuple(c * 0.35 for c in look["color"]))
         if look.get("flecks"):
             # Coarse chips (#1487, the sawdust): a cell noise's cells, some lighter (fresh pine), some darker (soaked).
             vf = g.N.new("ShaderNodeTexVoronoi")
@@ -567,6 +647,10 @@ def export_baked(prop_id, parts, size=1024, recalc_normals=False):
             bm.free()
         for poly in mesh.polygons:
             poly.use_smooth = part.smooth
+        # (#1547) The wood's own coordinates (`common.grained`), Blender's axes; the vertices' places where none.
+        gco = mesh.attributes.new("gco", "FLOAT_VECTOR", "POINT")
+        for k, (x, y, z) in enumerate(part.gco or part.verts):
+            gco.data[k].vector = (x, -z, y)
         obj = bpy.data.objects.new(part.name, mesh)
         scene.collection.objects.link(obj)
         if finish not in mats:
