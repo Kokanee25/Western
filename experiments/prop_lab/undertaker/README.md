@@ -236,6 +236,30 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   tools and the boards CLOSE**; the melt ("turtle-shaped pads"), the shavings ("paper scraps") and the drawn tool rack ("a dark
   poster") DIFFERENT; the workroom ~35%: an empty middle (the target's bench stands in the floor with a carcass on it).
 
+## U10, the workroom busy (#1520)
+
+- **The room's middle:** a second working place, `mid_trestles` and `coffin_carcass` (new, 5 bodies) at (5.0, 7.75) along x:
+  a toe-pincher's bottom and both sides bent round the shoulders (`CARCASS_WALLS` 0, 1, 3, 4), no head or foot, a handscrew
+  pulling the foot ends in, a bar clamp across the shoulders, a panel saw across its head; a `carcass` work place at
+  (5.0, 7.05). Clear of the hatch, its walk, the `lid` and `bench` places (the walk test passes).
+- **Shavings:** a carpet, not a heap (`SHAVINGS_SPREAD` 1.6 by 1.1 m): 240 tighter, narrower ribbons lying flat, thickest
+  along a streak and thinning to strays; `shavings_g` round the trestles. The `shaving` finish was a near-white: the
+  finishes are **linear** colours (0.93/0.82/0.62 baked to a greyish 194/183/160): pine's honey now, its grain, darker edges.
+- **The tool rack baked** (`tool_rack`, `TOOL_RACK` a 2 m peg rail at 1.95): two lid templates, two panel saws (tapered
+  blades, closed handles), a brace, a drawknife, a hammer, a try square, seven chisels in a strap, a jack and a smoothing
+  plane on a shelf; no panel behind them.
+- **Melt:** one heap by the bin (`melt_b`, `melt_c` gone); three ragged slumped lobes (`_lobe`), no round clods (the
+  "turtle's legs"), 110 crumbs and fibres strewn into the water; the pool half as wide again; `meltwater` sheen 1.0.
+- **Pine** (`pine_raw`, `pine_fresh`): darker and more saturated (linear), the grain full, a broad figure (`grain_wide`)
+  that survives at 3-6 m. Rebaked: trestles, coffin_half, boards_leaning, bench_tools, clamp_rack (not the cellar's
+  coffins, rack or lids: they keep the old pine till rebaked).
+- Bodies +10 (trestles 6, carcass 5, shavings 1, melt -2).
+- **The tool rack was in the wall:** the front partition's face is at z ~5.52; U1's rack at 5.5 showed only its dress boxes
+  (4-7 cm proud). The baked rail and saws at z 0-0.03 drew nothing in the first GPU run: at 5.535 now.
+- **Critic** (`results/2026-12-04_undertaker_u10/critic.md`, one round; GPU two runs): **the tool rack and the carcass CLOSE**,
+  the workroom ~40% (U9 35%, "spread thin, walls bare"); shavings DIFFERENT ("confetti", not drifts heaped under the work), the
+  trestles and clamp jaws DIFFERENT ("near-white, grainless"), the melt DIFFERENT ("a stain"): to Sean, #1539. Next: #1540.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
