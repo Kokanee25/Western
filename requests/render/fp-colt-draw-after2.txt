@@ -1,0 +1,4 @@
+# The Colt after #1546, round 2: the draw eased out, walking at the game's walk (2.8 m/s).
+@godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=$OUT/stage --guns=revolver --light=day --only=idle,handoff,ejecting,loading,turning,closing --close
+@godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=$OUT/stage --film=$OUT/frames --walk=2.8
+@encode $OUT/frames $OUT/colt_walk_after.mp4 30

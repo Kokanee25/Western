@@ -1,8 +1,8 @@
 pod: 0s packages
-pod: 12s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA GeForce RTX 4090, 595.112.07, 24564 MiB
+NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
 ## driver libraries
 libEGL_nvidia.so.0
 libGLESv1_CM_nvidia.so.1
@@ -41,26 +41,26 @@ libvdpau_nvidia.so.1
 libvulkan.so.1
 ## vulkaninfo
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA GeForce RTX 4090
+	deviceName         = NVIDIA RTX 2000 Ada Generation
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA GeForce RTX 4090
+	deviceName         = NVIDIA RTX 2000 Ada Generation
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 ## cpu
-128
-model name	: AMD EPYC 7452 32-Core Processor
+48
+model name	: AMD EPYC 7352 24-Core Processor
 pod: 12s presenting to a virtual screen (vkcube under xvfb)
 present: xvfb ok
-pod: 15s screen :42 up
-pod: 15s unpacking the game
+pod: 14s screen :42 up
+pod: 14s unpacking the game
 ## godot
 4.7.2.stable.official.ed1daf0bf
 ls: cannot access '.godot': No such file or directory
 ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
-pod: 29s the request
-> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --guns=revolver --light=day --only=idle,handoff,ejecting,loading,turning,closing  (33.4 s)
+pod: 27s the request
+> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --guns=revolver --light=day --only=idle,handoff,ejecting,loading,turning,closing  (40.4 s)
 shot /job/out/stage/revolver_handoff_day.png
 shot /job/out/stage/revolver_ejecting_day.png
 shot /job/out/stage/revolver_loading_day.png
@@ -71,8 +71,8 @@ Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this w
      at: setup2 (main/main.cpp:3581)
 ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
 ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_
-> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --film=/job/out/frames  (104.7 s)
+> @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --film=/job/out/frames  (114.5 s)
 RESULT film 412 frames in /job/out/frames, the reload 4.4 s
-> @encode /job/out/frames /job/out/colt_fingers_before.mp4 30  (3.3 s)
+> @encode /job/out/frames /job/out/colt_fingers_before.mp4 30  (8.4 s)
 {"encoded": "/job/out/colt_fingers_before.mp4", "ok": true, "error": ""}
-pod: 170s done (0)
+pod: 190s done (0)

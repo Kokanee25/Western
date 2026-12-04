@@ -1844,7 +1844,7 @@
 		}
 	},
 	"dressing": {
-		"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom. U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked.",
+		"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom. U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board.",
 		"batches": {
 			"U0": [
 				{
@@ -2881,17 +2881,6 @@
 					],
 					"facing": 35,
 					"use": "shavings planed off by the trestles"
-				},
-				{
-					"id": "shavings_f",
-					"kit": "shavings",
-					"at": [
-						8.75,
-						0.0,
-						6.75
-					],
-					"facing": 170,
-					"use": "shavings swept to the bench's end"
 				}
 			],
 			"U10": [
@@ -2923,10 +2912,124 @@
 					"at": [
 						5.2,
 						0.0,
-						7.6
+						7.1
 					],
 					"facing": 8,
 					"use": "shavings round the trestles"
+				}
+			],
+			"U11": [
+				{
+					"id": "drift_bench",
+					"kit": "shavings_drift",
+					"at": [
+						8.4,
+						0.0,
+						6.38
+					],
+					"facing": 0,
+					"use": "shavings kicked under the bench"
+				},
+				{
+					"id": "drift_mid",
+					"kit": "shavings_drift",
+					"at": [
+						5.0,
+						0.0,
+						7.75
+					],
+					"facing": 180,
+					"use": "shavings under the carcass, between its trestles"
+				},
+				{
+					"id": "drift_half",
+					"kit": "shavings_drift",
+					"at": [
+						1.9,
+						0.0,
+						7.6
+					],
+					"facing": 90,
+					"use": "shavings under the coffin half made, between its trestles"
+				},
+				{
+					"id": "drift_wall",
+					"kit": "shavings_drift",
+					"at": [
+						9.42,
+						0.0,
+						6.9
+					],
+					"facing": 270,
+					"use": "shavings swept against the wall at the bench's end"
+				},
+				{
+					"id": "drift_corner",
+					"kit": "shavings_drift",
+					"at": [
+						3.95,
+						0.0,
+						11.62
+					],
+					"facing": 180,
+					"use": "shavings swept into the corner by the back door"
+				},
+				{
+					"id": "saw_horse",
+					"kit": "saw_horse",
+					"at": [
+						7.5,
+						0.0,
+						8.55
+					],
+					"facing": 15,
+					"use": "a coffin board being ripped on the saw horse"
+				},
+				{
+					"id": "boards_alley",
+					"kit": "boards_leaning",
+					"at": [
+						9.41,
+						0.0,
+						9.8
+					],
+					"facing": 270,
+					"use": "coffin boards leant on the alley wall"
+				},
+				{
+					"id": "broom",
+					"kit": "broom",
+					"at": [
+						5.72,
+						0.0,
+						5.75
+					],
+					"facing": 0,
+					"use": "his broom by the bench"
+				}
+			],
+			"U12": [
+				{
+					"id": "litter_bench",
+					"kit": "floor_litter",
+					"at": [
+						6.3,
+						0.0,
+						7.1
+					],
+					"facing": 0,
+					"use": "shavings and offcuts trailed from the bench to the carcass"
+				},
+				{
+					"id": "litter_half",
+					"kit": "floor_litter",
+					"at": [
+						3.3,
+						0.0,
+						7.05
+					],
+					"facing": 180,
+					"use": "shavings and offcuts trailed from the carcass to the coffin half made"
 				}
 			]
 		}
