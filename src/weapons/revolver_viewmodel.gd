@@ -120,6 +120,11 @@ var _push := 0.0
 var _eject := 0.0
 var _flick := 0.0
 var _park := 0.0
+## The reload's pace: hurried (a fight) or calm. -1 the game decides (`_hurried`); 0 and 1 hold it
+## calm or hurried (the lab, a test).
+var hurry_forced := -1
+var _since_shot := 1000.0
+var _pace_check := 0.0
 var _r_load: Array = R_LOAD
 var _r_load_grip: Dictionary = R_LOAD_GRIP
 var _r_load_thumb: Array = R_LOAD_THUMB
@@ -460,6 +465,7 @@ func take_out() -> void:
 
 
 func _on_fired() -> void:
+	_since_shot = 0.0
 	_in_tick(_fire)
 
 
@@ -502,7 +508,7 @@ func _on_ejected(_chamber_state: int) -> void:
 	# then (a test, a scene changed), so the world is held weakly: a lambda's captured node that's
 	# been freed is an error when it's called, before any is_instance_valid (#1464's shard 1 red).
 	var world: WeakRef = weakref(_ballistics().get_parent())
-	get_tree().create_timer(tuning.eject_time * 0.55).timeout.connect(func() -> void:
+	get_tree().create_timer(tuning.eject_time * state.pace * 0.55).timeout.connect(func() -> void:
 		var w: Node = world.get_ref()
 		if w and is_instance_valid(w):
 			ImpactEffects.spent_case(w, at, push))
@@ -584,17 +590,23 @@ func _animate(delta: float) -> void:
 ## pinch carries the round into the chamber. Each turn: the left thumb rolls the cylinder a click.
 ## Shut, the right hand takes the grip again and the left drops away.
 func _animate_loading(delta: float) -> void:
+	# The pace, set between a chamber's steps so one step keeps the pace it began at.
+	_since_shot += delta
+	_pace_check -= delta
+	if _pace_check <= 0.0 and state.ready():
+		_pace_check = 0.3
+		state.pace = 1.0 if _hurried() else maxf(tuning.calm_pace, 1.0)
 	_load_k = move_toward(_load_k, 1.0 if state.gate_open else 0.0, delta / HANDOFF_TIME)
 	# A round going in, over `insert_time`: the hand comes to the gate with it (the first
 	# `PUSH_FROM`), pushes it home (to `PUSH_HOME`: the click, the gun's give), and stays a moment.
 	var was := 1.0 - _push
-	_push = move_toward(_push, 0.0, delta / maxf(tuning.insert_time, 0.01))
+	_push = move_toward(_push, 0.0, delta / maxf(tuning.insert_time * state.pace, 0.01))
 	var ui := 1.0 - _push
 	if was < PUSH_HOME and ui >= PUSH_HOME and was > 0.0:
 		_play(&"insert")
 		_nudge(INSERT_ROLL, INSERT_DIP)
-	_eject = move_toward(_eject, 0.0, delta / maxf(tuning.eject_time, 0.01))
-	_flick = move_toward(_flick, 0.0, delta / maxf(tuning.turn_time * 1.5, 0.01))
+	_eject = move_toward(_eject, 0.0, delta / maxf(tuning.eject_time * state.pace, 0.01))
+	_flick = move_toward(_flick, 0.0, delta / maxf(tuning.turn_time * state.pace * 1.5, 0.01))
 	var shown := _load_k > 0.01
 	left_hand.visible = shown
 	left_hand.set_process(shown)
@@ -639,6 +651,17 @@ func _animate_loading(delta: float) -> void:
 	_round.visible = off > 0.9 and reach < 0.05 and (_push > 1.0 - PUSH_HOME or (_push <= 0.0 and any))
 	# Drawn back, the round goes with the fingers.
 	_round.position = model.transform.basis.inverse() * (back * smoothstep(0.0, 1.0, _park))
+
+
+## Is the reload hurried? Someone's after you (the player's own check, as for sleeping), or you
+## fired in the last `hurry_after_shot` seconds. With no player (a test, a lab) it's hurried: the
+## tuned times.
+func _hurried() -> bool:
+	if hurry_forced >= 0:
+		return hurry_forced == 1
+	if _player == null or _player.sleep == null:
+		return true
+	return _since_shot < tuning.hurry_after_shot or _player.sleep.hostile_near() != ""
 
 
 ## A push on the hands' give: `rot` degrees a second (pitch up, yaw left, roll), `pos` metres a second.

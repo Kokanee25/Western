@@ -52,7 +52,12 @@
   the Colt's reload (#1455, brief `docs/briefs/fp-view.md`) hands the gun to the left hand
   (`left_hand`, the right's grip mirrored; `colt.l_thumb`, `colt.l_thumb_turn`) while the right
   (`HandModel.set_loading`) works the gate: to the ejector rod's head (`ROD_HEAD`) for each empty, each
-  round carried in by its pinch (`colt.r_load*`, `_pinch`); `tests/test_gun_reload_hands.gd`.
+  round carried in by its pinch (`colt.r_load*`, `_pinch`) over `insert_time` (`PUSH_FROM`, `PUSH_HOME`),
+  the hand drawn back between touches (`PARK_BACK`); `tests/test_gun_reload_hands.gd`. Two paces
+  (`RevolverState.pace`): hurried (someone after you, `PlayerSleep.hostile_near`, or a shot in the last
+  `hurry_after_shot` s) the tuned times, else `calm_pace` times them (`hurry_forced`; the lab's `--calm`).
+  Cocking, the thumb rides the spur (`colt.thumb_spur`, `HandModel.set_thumb(amount, hammer_deg)`); the
+  hands' give is a spring over the pose, shown only (`_nudge`, `GIVE_*`).
   The Colt's hip pose (`colt.hip`, turned to show its side), aimed cant (`colt.aim_cant`) and the
   rifle's (`win73.hip`, `win73.aim_cant`) are holds too.
   `GunKick` is the kick: a damped spring shoved by each shot (it rises over `kick_rise`, comes back,
