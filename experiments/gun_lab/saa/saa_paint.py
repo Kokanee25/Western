@@ -466,17 +466,17 @@ def worn_tree(mat, kind, img, mode):
         tone = g.noise(pos, 30.0, 3.0)
         if kind == "blued":
             base = g.mix(g.math("ADD", g.math("MULTIPLY", lines, 0.5), g.math("MULTIPLY", tone, 0.5)),
-                         (0.070, 0.075, 0.095), (0.125, 0.130, 0.155))
+                         (0.034, 0.038, 0.052), (0.066, 0.070, 0.088))
             # the bluing gone thin and brown (plum) in clouds
-            base = g.mix(g.math("MULTIPLY", S(g.noise(pos, 48.0, 4.0, 0.6, 1.2), 0.42, 0.72), 0.75), base, (0.150, 0.125, 0.110))
-            wear = mx(g.math("MULTIPLY", edge, 0.90), g.math("MULTIPLY", rub, 0.55), g.math("MULTIPLY", muzzle, 0.70),
+            base = g.mix(g.math("MULTIPLY", S(g.noise(pos, 48.0, 4.0, 0.6, 1.2), 0.42, 0.72), 0.75), base, (0.085, 0.070, 0.062))
+            wear = mx(g.math("MULTIPLY", edge, 0.90), g.math("MULTIPLY", rub, 0.42), g.math("MULTIPLY", muzzle, 0.70),
                       g.math("MULTIPLY", muzzle_ring, 0.95), g.math("MULTIPLY", turn_line, 0.90),
-                      g.math("MULTIPLY", cyl_front, 0.75), g.math("MULTIPLY", strap, 0.50), g.math("MULTIPLY", scr, 0.55))
+                      g.math("MULTIPLY", cyl_front, 0.75), g.math("MULTIPLY", strap, 0.30), g.math("MULTIPLY", scr, 0.50))
         else:
             base = g.mix(tone, (0.050, 0.065, 0.130), (0.100, 0.100, 0.120))
             wear = mx(g.math("MULTIPLY", edge, 0.8), g.math("MULTIPLY", scr, 0.5))
         # thin bluing goes grey-brown before it goes bright: bare steel only where the rub is hardest
-        col = g.ramp(wear, [(0.0, (0.0, 0.0, 0.0)), (0.40, (0.115, 0.100, 0.090)), (0.72, (0.21, 0.20, 0.19)), (1.0, (0.40, 0.39, 0.37))])
+        col = g.ramp(wear, [(0.0, (0.0, 0.0, 0.0)), (0.40, (0.090, 0.080, 0.074)), (0.72, (0.20, 0.19, 0.18)), (1.0, (0.40, 0.39, 0.37))])
         col = g.mix(S(wear, 0.0, 0.40), base, col)
         rough = g.math("ADD", g.maprange(wear, 0.0, 1.0, 0.56, 0.38), rough_var)
         metal = g.maprange(wear, 0.2, 0.8, 0.68, 1.0)

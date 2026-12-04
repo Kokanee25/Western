@@ -609,7 +609,7 @@ def paint_skin(hands, arm, fr, debug=""):
     crease = _smooth(curv * deep, 0.05, 0.22)
     crease = np.maximum.reduce([crease, np.roll(crease, 1, 0) * 0.6, np.roll(crease, -1, 0) * 0.6, np.roll(crease, 1, 1) * 0.6, np.roll(crease, -1, 1) * 0.6])
     g_b = grid(out_base, 3)
-    g_b = g_b * (1.0 - 0.32 * crease[..., None]) + 0.32 * crease[..., None] * np.array([0.22, 0.16, 0.12])
+    g_b = g_b * (1.0 - 0.13 * crease[..., None]) + 0.13 * crease[..., None] * np.array([0.22, 0.16, 0.12])
     g_r = grid(rm, 3)
     g_r[..., 1] = np.clip(grid(out_rough, 1)[..., 0] + 0.15 * crease, 0, 1)
     g_h = grid(height, 1)[..., 0]
@@ -973,7 +973,7 @@ def main():
     trim_armature(arm)
     wool = cloth_material("wool_coat", a.cloth, "wool")
     linen = cloth_material("linen_shirt", a.cloth, "linen")
-    horn = plain_material("button_bone", (0.62, 0.56, 0.45), 0.45)
+    horn = plain_material("button_bone", (0.36, 0.32, 0.25), 0.55)
     info = {"src": os.path.basename(a.src), "keep_up_m": KEEP_UP, "kept_vertices": counts, "sides": {}}
     rng = np.random.default_rng(GRIME_SEED)
     made = []
@@ -993,7 +993,8 @@ def main():
             fitted.append(rounder((q[0], q[1], q[2], q[3], np.maximum(q[4], 0.96 * widest)), 0.25))
         sc = fitted
         cuff_out = np.maximum.reduce([q[4] for q in sc]) + CUFF_CLEAR
-        cuff_lip = [(0.012, -0.0016), (0.0015, -0.0016), (-0.0005, -0.0008)]
+        # the band's edge turned in and down to the skin: no looking into a shell (#1557, the critic)
+        cuff_lip = [(0.016, -0.0085), (0.008, -0.0075), (0.003, -0.0045), (0.0012, -0.0022), (-0.0005, -0.0008)]
         made.append(tube(f"fp_cuff_{s}", fr, s, hc, sc, CUFF_CLEAR, cuff_folds(seam), linen, f"forearm_{s}", segs=64,
                          grime=grime_cuff(rng), lip=cuff_lip, marks=cuff_marks(seam), fold_scale=0.0012))
         mid = len(hc) // 2

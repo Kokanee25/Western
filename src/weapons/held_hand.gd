@@ -454,6 +454,8 @@ const SKIN_TINT := Color(0.97, 0.96, 0.95)
 const SKIN_SCATTER := 0.05
 ## The shirt's cuff's cloth multiplied by this (unbleached and a week worn, not white).
 const CUFF_TINT := Color(0.74, 0.70, 0.62)
+## The coat's wool lifted (#1557, the critic: a black slab in the street's shade; the weave was lost).
+const COAT_TINT := Color(1.46, 1.44, 1.41)   # x2.3 in linear light
 ## The cuff's and sleeve's shader (the weave, the grime in the vertex colours, the sway).
 const CLOTH_SHADER := "res://src/bodies/shaders/held_cloth.gdshader"
 ## Where a cut-off forearm (option 2's hands) runs back to: this far from the shoulder in the camera's
@@ -782,7 +784,7 @@ static func _own_material(mi: MeshInstance3D, skin: bool, surf := 0) -> Material
 		cloth.set_shader_parameter(&"normal_tex", std.normal_texture)
 		cloth.set_shader_parameter(&"orm_tex", std.roughness_texture)
 		cloth.set_shader_parameter(&"normal_strength", 1.4)
-		cloth.set_shader_parameter(&"tint", CUFF_TINT if String(mi.name).to_lower().begins_with("fp_cuffs") else Color.WHITE)
+		cloth.set_shader_parameter(&"tint", CUFF_TINT if String(mi.name).to_lower().begins_with("fp_cuffs") else COAT_TINT)
 		return cloth
 	else:
 		std.uv1_scale = Vector3.ONE

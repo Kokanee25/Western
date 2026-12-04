@@ -51,6 +51,13 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   (`colt.hip`). `game_views.gd --only=handoff,ejecting,loading,turning` and `--film=DIR`. The GPU runner builds
   the private hands (`render.yml`). Traps: the videos never in the repo; the bridge's `walk` after shots in town
   gets you shot (film on the stage); a film's frames go in a folder named `frames`.
+- **The look in your hands** (#1557, brief steps 3 and 4): `fp_arms.py` fits the cuff and sleeve to the wrist's
+  outline (folds, hem, buttons; vertex colour = grime, alpha = sway), keeps the hands whole (~10k triangles
+  each) and paints the skin on a re-laid atlas (`paint_skin`; `--debug=DIR` writes private PNGs). In the game:
+  `held_cloth.gdshader` + `SleeveSway` (dials), `HeldHand.SKIN_SCATTER`, the worn Colt (`saa_paint.py --worn`,
+  `ColtModel.HELD_WORN`), `WeaponViewmodel`'s quiet fill. Traps: reimport after every bake; lavapipe needs
+  `mesa-vulkan-drivers`; the held meshes cast no shadow on each other (the sun's map is too coarse), so the
+  contact shade is SSAO and the gun's baked occlusion; the plain stage's blue sky greys the walnut.
 - **Your own shot's smoke** (#1048): `GunSmoke.spawn(..., own=true)` from the three viewmodels waits out the
   flash (`SmokeTuning.own_*`: 0.07 s, then all puffs at once, 25 cm out, dirty white). The 50 ms cream blob is
   gone. Judge r2 (`2026-11-18_own_smoke_r2`): the flash is a small spark (MuzzleFlash, art's), night smoke by
