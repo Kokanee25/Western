@@ -329,8 +329,10 @@ U1 = [
     {"id": "display_3_coffin", "kit": "coffin_child", "at": [9.05, TR, 0.7], "facing": 0, "use": "a child's coffin, white, by the window"},
     # The workroom: the bench, its tools on the wall, a lid on trestles, planks, the glue pot on the stove.
     {"id": "bench", "kit": "workbench", "at": [7.8, 0.0, 5.92], "facing": 0, "use": "his long bench with its vise, against the workroom's front wall"},
-    # (#1520: baked, a 2 m peg rail, its saws and templates hanging 0.85 under it: up to 1.95, clear of the bench's top)
-    {"id": "tool_rack", "kit": "tool_rack", "at": [7.8, 1.95, 5.5], "facing": 0, "use": "his saws, planes and square on the wall over the bench"},
+    # (#1520: baked, a 2 m peg rail, its saws and templates hanging 0.85 under it: up to 1.95, clear of the bench's top;
+    # its back on the partition's boards at 5.535 (at 5.5, U1's, the rail and saws were inside the wall: only its
+    # drawn boxes, 4-7 cm proud, had showed))
+    {"id": "tool_rack", "kit": "tool_rack", "at": [7.8, 1.95, 5.535], "facing": 0, "use": "his saws, planes and square on the wall over the bench"},
     # (#1511: x 1.0, under the yard window, backlit: the coffin half made on them read "a dark grey trough": 1.9, into the
     # window's light, clear of the hatch's walk at z 9.8.)
     {"id": "lid_trestles", "kit": "trestles", "at": [1.9, 0.0, 7.6], "facing": 90},
