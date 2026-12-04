@@ -462,6 +462,11 @@ func _physics_step(delta: float) -> void:
 		horizontal = _momentum(horizontal, target, delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
+	# Shoved (TownManners: out of a man's spot at the bar): moved by it this frame, not carried on in your own
+	# walk (fed into it, your momentum kept it and it ran away with you).
+	var shoved := Vector3(push_v.x, 0.0, push_v.z) if push_v.length_squared() > 0.0001 else Vector3.ZERO
+	push_v = push_v.move_toward(Vector3.ZERO, tuning.push_settle * delta)
+	velocity += shoved
 	if on_floor:
 		if wants_jump:
 			velocity.y = tuning.jump_velocity
@@ -477,11 +482,21 @@ func _physics_step(delta: float) -> void:
 		velocity = keep
 	else:
 		move_and_slide()
+	velocity -= shoved
 	if not on_floor and is_on_floor() and wounds:
 		wounds.take_fall(falling)  # a fall from height hurts (issue #759): nothing under ~1.5 m
 	_update_head(delta, falling)
 	Sight.moved(self)  # where he is now, for the lines asked after him this tick
 	_footsteps()
+
+
+## Shoved by a man (#1274, MannersAct `crowd`: out of his spot at the bar): `v` (m/s) on your walk,
+## settling at `tuning.push_settle` m/s a second; a stagger of a step or two.
+var push_v := Vector3.ZERO
+
+
+func pushed(v: Vector3) -> void:
+	push_v = Vector3(v.x, 0.0, v.z)
 
 
 ## Crawling among light loose pieces (rubble no heavier than `tuning.wade_max_kg`: a broken chair's,

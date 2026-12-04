@@ -1466,6 +1466,166 @@
       }
      ],
      "takes": []
+    },
+    {
+     "id": "news.bar.earls_chair.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His version told to Harlan's face (TownNews.bar, a manners row's news)",
+     "when": "bar earls_chair; who Harlan; told to him",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You sat in Earl's chair, {at}. Bold.",
+       "status": "new"
+      },
+      {
+       "text": "You took Earl's chair, {at}. He told everybody.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "news.bar.earls_chair",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His version (TownNews.bar, a manners row's news)",
+     "when": "bar earls_chair; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} sat in Earl's chair, {at}. Earl stood over him like a hen.",
+       "status": "new"
+      },
+      {
+       "text": "{who} took Earl's chair, {at}. Earl was fit to be tied.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "news.bar.empty_chair.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His version told to Harlan's face (TownNews.bar, a manners row's news)",
+     "when": "bar empty_chair; who Harlan; told to him",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You sat in Earl's chair, {at}, and him not cold.",
+       "status": "new"
+      },
+      {
+       "text": "You took Earl's chair, {at}. Some didn't care for it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "news.bar.empty_chair",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His version (TownNews.bar, a manners row's news)",
+     "when": "bar empty_chair; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} sat in Earl's chair, {at}, and Earl not cold.",
+       "status": "new"
+      },
+      {
+       "text": "{who} took Earl's chair, {at}. Folks didn't care for it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "news.bar.tracked.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His version told to Harlan's face (TownNews.bar, a manners row's news)",
+     "when": "bar tracked; who Harlan; told to him",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You tracked the street in, {at}. He was mopping all night.",
+       "status": "new"
+      },
+      {
+       "text": "You brought half the street in on your boots, {at}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "news.bar.tracked",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His version (TownNews.bar, a manners row's news)",
+     "when": "bar tracked; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} tracked mud all over the floor, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{who} walked half the street in on his boots, {at}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "news.bar.wreck.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His version told to Harlan's face (TownNews.bar, a manners row's news)",
+     "when": "bar wreck; who Harlan; told to him",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You broke up the furniture, {at}. Paid for it yet?",
+       "status": "new"
+      },
+      {
+       "text": "You smashed a chair, {at}. He's still sore.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "news.bar.wreck",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His version (TownNews.bar, a manners row's news)",
+     "when": "bar wreck; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{who} broke up the furniture, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{who} smashed a chair, {at}. Somebody's paying for that.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
     }
    ]
   },
@@ -21774,6 +21934,592 @@
       }
      ],
      "added": "2026-11-27 (#1293)",
+     "takes": []
+    }
+   ]
+  },
+  {
+   "id": "manners",
+   "title": "The manners list",
+   "when": "any",
+   "built": "",
+   "reads": "TownManners (src/people/town_manners.gd, #1274; config/manners.json): a row's answer `line` now, its act's lines (MannersAct: manners.earls_chair.wait, manners.bar_spot.shove), its `later` line a later day to whoever did it, the kindness with the drink, the price at the bar (BarService). Said to whoever broke the row, Harlan or a townsman: no line names Harlan. Every wording PROPOSED (#1150).",
+   "setting": "Saloon B's bar room, an ordinary evening.",
+   "lines": [
+    {
+     "id": "manners.earls_chair.warn",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Someone sat in Earl's chair at the card table (Earl alive): the barkeep warns him",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not unfriendly. A dip of the head at the chair.",
+     "words": [
+      {
+       "text": "That's Earl's chair, mister. I'd find another.",
+       "status": "new"
+      },
+      {
+       "text": "Earl sits there. Just so you know.",
+       "status": "new"
+      },
+      {
+       "text": "I wouldn't. That one's Earl's.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.earls_chair.over",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Earl comes to his chair and finds someone in it: he stands over him",
+     "when": "any",
+     "condition": "",
+     "delivery": "Earl, mild, not moving.",
+     "words": [
+      {
+       "text": "You're in my chair.",
+       "status": "new"
+      },
+      {
+       "text": "That's my chair you're warming.",
+       "status": "new"
+      },
+      {
+       "text": "Evening. You're sat in my chair.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.earls_chair.wait",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Earl still standing over the man in his chair, a while on",
+     "when": "any",
+     "condition": "",
+     "delivery": "Patient as a fence post.",
+     "words": [
+      {
+       "text": "I can wait.",
+       "status": "new"
+      },
+      {
+       "text": "No hurry. I got all night.",
+       "status": "new"
+      },
+      {
+       "text": "Still my chair.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.earls_chair.later",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Earl, a later day, to the man who sat in his chair",
+     "when": "any",
+     "condition": "",
+     "delivery": "Dry.",
+     "words": [
+      {
+       "text": "Found your own chair yet?",
+       "status": "new"
+      },
+      {
+       "text": "Brought your own chair tonight?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.empty_chair",
+     "speaker": "drifter",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Earl dead: someone sits in Earl's chair; the drifter, a hand on its back",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet. Not a request.",
+     "words": [
+      {
+       "text": "Not that one.",
+       "status": "new"
+      },
+      {
+       "text": "That was Earl's. Leave it be a while.",
+       "status": "new"
+      },
+      {
+       "text": "Pick another chair, friend.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.empty_chair.later",
+     "speaker": "drifter",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. The drifter, a later night, to the man who sat in Earl's chair",
+     "when": "any",
+     "condition": "",
+     "delivery": "Cool.",
+     "words": [
+      {
+       "text": "Still sitting in dead men's chairs?",
+       "status": "new"
+      },
+      {
+       "text": "Earl's chair suit you?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.chair_knocked",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His chair knocked over: he goes to set it back where it was",
+     "when": "any",
+     "condition": "",
+     "delivery": "Under his breath, already bending to it.",
+     "words": [
+      {
+       "text": "Mind the furniture.",
+       "status": "new"
+      },
+      {
+       "text": "Somebody raised in a barn.",
+       "status": "new"
+      },
+      {
+       "text": "That goes there.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.chair_knocked.hot",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His chair knocked over, a hothead: he sets it back, saying so",
+     "when": "any",
+     "condition": "",
+     "delivery": "Sharp.",
+     "words": [
+      {
+       "text": "You knock it down, you pick it up. Or I will.",
+       "status": "new"
+      },
+      {
+       "text": "Watch where you're going, damn it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.chair_knocked.again",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His chair knocked over by the same man a second time",
+     "when": "any",
+     "condition": "",
+     "delivery": "Flat.",
+     "words": [
+      {
+       "text": "That's twice.",
+       "status": "new"
+      },
+      {
+       "text": "Twice now. I'm counting.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.chair_knocked.later",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. A later day, to the man who knocked his chair over",
+     "when": "any",
+     "condition": "",
+     "delivery": "Pointed.",
+     "words": [
+      {
+       "text": "Mind the chairs tonight.",
+       "status": "new"
+      },
+      {
+       "text": "Chairs are for sitting in, friend.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.tracked",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Mud tracked in on the boards: the barkeep, who mopped them",
+     "when": "any",
+     "condition": "",
+     "delivery": "Looking at the floor, then at the boots.",
+     "words": [
+      {
+       "text": "There's a scraper by the door, you know.",
+       "status": "new"
+      },
+      {
+       "text": "I just mopped that.",
+       "status": "new"
+      },
+      {
+       "text": "Half the street on them boots.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.tracked.warm",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Mud tracked in by a man he likes",
+     "when": "any",
+     "condition": "",
+     "delivery": "A sigh, not a reproach.",
+     "words": [
+      {
+       "text": "Boots, friend. Boots.",
+       "status": "new"
+      },
+      {
+       "text": "Mind the floor. I'll get it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.tracked.later",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. A later day, to the man who tracked mud in",
+     "when": "any",
+     "condition": "",
+     "delivery": "Wry.",
+     "words": [
+      {
+       "text": "Wipe them boots this time?",
+       "status": "new"
+      },
+      {
+       "text": "Scraper's still by the door.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.bar_spot",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His spot at the bar taken when he comes to it: a hothead crowds in",
+     "when": "any",
+     "condition": "",
+     "delivery": "Close enough to smell.",
+     "words": [
+      {
+       "text": "You're in my spot.",
+       "status": "new"
+      },
+      {
+       "text": "That's my end of the bar.",
+       "status": "new"
+      },
+      {
+       "text": "I stand there.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.bar_spot.mild",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His spot at the bar taken: a mild man",
+     "when": "any",
+     "condition": "",
+     "delivery": "Put out, not saying it all.",
+     "words": [
+      {
+       "text": "Usually stand there myself.",
+       "status": "new"
+      },
+      {
+       "text": "Huh. That's where I stand.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.bar_spot.shove",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Still in his spot after he's crowded him: a shove",
+     "when": "any",
+     "condition": "",
+     "delivery": "Hands flat on the chest.",
+     "words": [
+      {
+       "text": "Shift.",
+       "status": "new"
+      },
+      {
+       "text": "Move along.",
+       "status": "new"
+      },
+      {
+       "text": "Go on.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.bar_spot.later",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. A later day, to the man who took his spot at the bar",
+     "when": "any",
+     "condition": "",
+     "delivery": "Watching his corner of the bar.",
+     "words": [
+      {
+       "text": "My spot's still mine.",
+       "status": "new"
+      },
+      {
+       "text": "Stand somewhere else tonight.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.stare",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Stared at a while to his face",
+     "when": "any",
+     "condition": "",
+     "delivery": "Uneasy.",
+     "words": [
+      {
+       "text": "Something on my face?",
+       "status": "new"
+      },
+      {
+       "text": "Help you with something?",
+       "status": "new"
+      },
+      {
+       "text": "You lost?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.stare.hot",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Stared at a while, a hothead",
+     "when": "any",
+     "condition": "",
+     "delivery": "Hard.",
+     "words": [
+      {
+       "text": "Want to paint my likeness, mister?",
+       "status": "new"
+      },
+      {
+       "text": "Something you want to say?",
+       "status": "new"
+      },
+      {
+       "text": "You got a problem, say it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.stare.warm",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Stared at a while by a man he likes",
+     "when": "any",
+     "condition": "",
+     "delivery": "Amused.",
+     "words": [
+      {
+       "text": "Do I owe you money?",
+       "status": "new"
+      },
+      {
+       "text": "What? Have I got something in my teeth?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.stare.later",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. A later day, to the man who stared at him",
+     "when": "any",
+     "condition": "",
+     "delivery": "Short.",
+     "words": [
+      {
+       "text": "Seen enough of me yet?",
+       "status": "new"
+      },
+      {
+       "text": "You again.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.wreck",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His furniture broken in a fight: the barkeep",
+     "when": "any",
+     "condition": "",
+     "delivery": "Grim, counting.",
+     "words": [
+      {
+       "text": "That's coming out of somebody's pocket.",
+       "status": "new"
+      },
+      {
+       "text": "That chair cost me a dollar.",
+       "status": "new"
+      },
+      {
+       "text": "Who's paying for that?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.wreck.later",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. A later day, to the man who broke his furniture, unpaid",
+     "when": "any",
+     "condition": "",
+     "delivery": "Cold.",
+     "words": [
+      {
+       "text": "You owe me for a chair.",
+       "status": "new"
+      },
+      {
+       "text": "There's a chair on my porch with your name on it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.kindness",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. A later day: a drink set down unasked for the man who stood a round, or carried Earl to Doc's",
+     "when": "any",
+     "condition": "",
+     "delivery": "Setting it down without being asked.",
+     "words": [
+      {
+       "text": "On the house. For the other night.",
+       "status": "new"
+      },
+      {
+       "text": "That one's on me.",
+       "status": "new"
+      },
+      {
+       "text": "Drink up. You've paid for it already.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.price",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Said with the drink: dearer to the man who tracked mud in, or owes for damage",
+     "when": "any",
+     "condition": "",
+     "delivery": "Taking the coin with a look.",
+     "words": [
+      {
+       "text": "And a little extra for the floor.",
+       "status": "new"
+      },
+      {
+       "text": "Plus what you owe me.",
+       "status": "new"
+      },
+      {
+       "text": "Price went up. Floors don't mop themselves.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.won_pot.later",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. A later day, a man Harlan took a pot off at cards: sore about it",
+     "when": "any",
+     "condition": "",
+     "delivery": "Sour, half a joke.",
+     "words": [
+      {
+       "text": "Luck like yours don't last.",
+       "status": "new"
+      },
+      {
+       "text": "Lucky hands, the other night. Lucky.",
+       "status": "new"
+      },
+      {
+       "text": "Don't think you can play. Think you got lucky.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
      "takes": []
     }
    ]
