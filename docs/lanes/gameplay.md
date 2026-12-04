@@ -19,26 +19,20 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   **The night answers you (#1284; unarmed, Sean 2026-11-30):** G warns Earl, E gets you up (at Cody if in reach),
   a thrown glass, sat still: each answered, regard, news; bench `experiments/answers/` "Step 4". Open: no chair to
   throw; 17 new lines wait on #1150.
-- **The scripts' lines (#1060):** the OK'd scripts' words; callbacks gated on facts (`sheriff.shook`,
-  `nolaw.seen_from`, `sheriff.care`, `nolaw.accepted`, `nojustice.answer`; `nojustice.kett_saw_joe` with Joe's hat off
-  at the knife). Left: `docs/scripts/CHANGES.md` (scenes not built, `nolaw.carried_earl`, `told_stranger`;
-  parts 8-9 wait on Script OK, #1385).
+- **The scripts' lines (#1060):** the OK'd scripts' words, callbacks gated on facts. Left: `docs/scripts/CHANGES.md`
+  (scenes not built; parts 8-9 wait on Script OK, #1385).
   Traps: `sheriff.care` test `begins_with("left")`; `nolaw.carried_earl` is "yes"/"no".
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
   `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
   Played whole (#979, `test_no_justice_whole.gd`). Open: the hideout fight's hard (C8); the jail and rides are cards;
   no line when Kett's jailed. A limp man goes through the player (#1092: the carry lays him clear, `LAY_CLEAR_M`).
-- **Townsfolk** (#850; `docs/briefs/townsfolk.md`; LAYOUT "src/people"): steps 2-10 done; Script OK waits on Sean
-  (#1150); step 11's gate (#1162) not passed blind. **The evening is in saloon B**
-  (#1230: `set.hall`, `_bind_hall_set`, ways `saloonb_*`). Facts still say "yard" (`nolaw.seen_from`,
-  `nolaw.earl_died`). Open: the room's sounds are synth stand-ins (#807); react.fight*, body_child, kett.meal
-  untriggered; nobody carries the body.
-- **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
-  exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
-  slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
-- **The law's verbs** (#1433, `docs/briefs/law-verbs.md`, done; `TownLaw`): arrest, jail, let go, drunk tank and look
-  away answered (lab 20 x 1000 and the bench); lines PROPOSED; unjudged on screen. No townsman starts a fight in the game
-  yet (the lab's incident and the bench's `ans_fight` do). Next: Sean's call.
+- **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) not passed blind, Sean
+  plays it (#1208); Script OK waits (#1150). The evening is in saloon B (#1230); facts still say "yard". Open: synth
+  room sounds (#807); react.fight*, body_child, kett.meal untriggered; nobody carries the body.
+- **Things to listen to** (#1293, #1325; `experiments/overheard/`): `heard.*` by distance and walls; 20 `story` ones
+  wait on Sean's OK. Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
+- **The law's verbs** (#1433, `TownLaw`, done): lines PROPOSED; unjudged on screen; no townsman starts a fight in the
+  game yet. Next: Sean's call.
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): Earl's chair,
   the empty chair, a chair knocked over, mud, a man's bar spot, a stare, a wreck, a won pot, a kindness; each sensed,
   answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
@@ -58,27 +52,23 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   answered look..gun by temper, stakes, regard; refused a seat `refuse_days`. Lines PROPOSED (#1150). Open: no tells read;
   nobody draws over a hand (no townsman carries a gun at the table).
 
-- **The drink** (#1292; LAYOUT "src/player" PlayerDrink, "src/people" the bar): a purse, the bar, a real glass (E held
-  throws it, #1284), the dial; answers, news `bar`. Unjudged on screen. Open: only the valley's bar has a BarService.
-- **The town drunk** (#1312; LAYOUT "src/people" The town drunk; `TownDrunk`, `DrunkNotes`, `config/drunk_notes.json`):
-  Sarge (`town_drunk`), jibes (TownBarks `you`/`sober`), answered (nod, shake, shove, a glass, G to the jail), regard,
-  news; notes by data. Script OK #1150. Open: no privy in the valley; no mud or water on Harlan.
+- **The drink** (#1292, PlayerDrink): unjudged on screen; only the valley's bar has a BarService.
+- **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
 
-- **Combat** (audit plan C1-C9): C1 (#1349) the lab's `saloon_b` arena, C2 (#1374) its frame, C3/C3b (#1443) the
-  trigger, no cone, options (Esc). **C4 (#1457):** the blind playtest (`docs/playtests/2026-12-02-saloon-b-combat.md`,
-  won 1 of 8; its faults in #1459: one ball breaks a boardwalk, one hits four men); Sean's card waits (#1460).
+- **Combat** (audit plan C1-C9): C1-C3b done (arena `saloon_b`, frame, trigger, options). **C4 (#1457):** the blind
+  playtest (`docs/playtests/2026-12-02-saloon-b-combat.md`, won 1 of 8; faults in #1459); Sean's card waits (#1460).
   C5-C8's order follows his two lowest. Bridge: `gf_play saloon_b seed=N at=door|table hour=night variant=D
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323; `docs/briefs/sixty-people.md`): step 1 (#1439) shared the senses (`PeopleGrid`, one
-  batch a look): senses 2.95 → 2.28 at Sean's, day +56; left ~1/3 rays (native), ~2/3 script. Step 2 (#1471) parked
-  hitboxes (`PartsSync`: a new BODY_PARTS cast calls `along` first); physics 1.1-1.3 at +56, the step unexplained.
-  `perf_bench --frame-parts`, `--phys-probe` (noisy), `--parts-ab`. Trap: this workspace drifts ~1.4× day to day.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-7 done, 4-6 in open PRs): `PeopleGrid`, `PartsSync`,
+  `PeopleTick._sight`, rest (what moves a body must `wake()` it), the rig and 17 bones native (`RigCore`), props that
+  wait, `Physiology.quick_checks`. Bench `--*-ab` switches (+56: `--ab-blocks=16`); `--scene=rr_crowd` (60 in the
+  Railroad Saloon: people ~23 at Sean's, doesn't fit). **Traps:** GDScript doesn't scale on the pool; the engine's
+  sets are the floor; a lap that wraps a call in a lambda inflates it (measure by A/B). Next: step 8 (#1542). Drift ~1.4×.
 
 ## Systems the slice leans on
-- **Ride there** (#1120, `RideThere`; LAYOUT "src/creatures"): E at a tied horse, a fade, the clock on, you at the place's
-  rail; bridge `ride [PLACE]`; saved where he's tied (#1154). Open: unjudged on screen.
+- **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`.
 - **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`;
   E at a bed (group `beds`: spec `use: sleep` points) sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a
   plain start; `load_slot` reloads with it. A hurt man indoors stays hurt (`ValleyFolk.kept`, run on by the clock;
@@ -88,14 +78,13 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.
-- **Scenes that hold their cast** (#1050, `SceneHold`): No Law's murder, the cabin, a card hand's chairs; not yet the
-  camp, hideout, sheriff's scenes, funeral.
-- **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
+- **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): No Law's murder, the cabin, a card hand's
+  chairs. Not yet: No Justice's camp and hideout, the sheriff's scenes, the funeral (#1050's handover).
+- **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone, then `--files=`. A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. A conflicted one: `pr_current.yml` too (#1550). Left: #1332.
 
-- **The Bridge Is Out, stretch** (#1383, #1395, #1399 landings 1-3): couplers, cars dig in and telescope, parts break by
-  their own blows (`WreckBreaks`; `results/2026-12-01_landing3/`). Next: the timbers and the creek.
+- **The Bridge Is Out, stretch** (#1383-#1399, landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
 
 - **Balls into walks and men** (#1459, `tests/test_boardwalk_shot.gd`, `test_ball_through_men.gd`): every walk stands as
   built (`test_valley_town`); a ball pays a man's skin in and out (`Anatomy.SKIN_J_PER_CM2`). Lab records
@@ -108,7 +97,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   a kit chair's pieces keep exceptions to freed bodies. `--only=a,b,c` takes a list; `-- --no-buildings`.
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
   (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
-- **Pages** (#1458): over 900 MB fails `tools/pages_size.py` (LAYOUT "CI"); next cut: superseded men in `assets/people`.
+- **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py` (LAYOUT "CI"); ~870 after #1519; next cut: superseded men (s1 beside s2).
 
 ## Traps
 - A collapse that changes with test order follows the physics state: run it after churns
