@@ -297,18 +297,39 @@ FINISHES = {
     # (`under`) no longer near white, the shell fainter, so the lamps' amber doesn't wash it white.)
     "ice": {"kind": "coat", "color": (0.30, 0.48, 0.66), "under": (0.62, 0.76, 0.86), "rust": 0.0,
             "rough": 0.05, "metal": 0.0, "wear": 1.0, "mottle": 0.45, "craze": 0.9, "craze_light": True},
-    # (#1503) Rime on the ice's tops: frost, white and dry, granular (the critic: "no clarity or frost").
-    "frost": {"kind": "coat", "color": (0.80, 0.86, 0.90), "under": (0.62, 0.72, 0.80), "rust": 0.0,
-              "rough": 0.9, "metal": 0.0, "wear": 0.3, "mottle": 0.8, "mottle_scale": 160.0},
+    # (#1511, U8: four rounds of an opaque block, whatever its blue, read "opaque boxes": pond ice is clear at its rim and
+    # milky only at its heart, where the last water froze round its air. The block is now a clear glass block
+    # (`glass:ice_shell`, its edges melted round) round a smaller milky core, this: blue-white, bubbly, soft-edged, seen
+    # through the glass; the sawdust shows through the clear rim.)
+    "ice_core": {"kind": "coat", "color": (0.46, 0.60, 0.72), "under": (0.62, 0.74, 0.84), "rust": 0.0,
+                 "rough": 0.45, "metal": 0.0, "wear": 0.6, "mottle": 0.8, "mottle_scale": 70.0, "craze": 0.5, "craze_light": True},
     # (#1503) Meltwater standing on the flags: dark and glassy, a little silt in it, so the lamps make it shine.
-    "meltwater": {"kind": "coat", "color": (0.05, 0.055, 0.06), "under": (0.10, 0.09, 0.08), "rust": 0.0,
-                  "rough": 0.03, "metal": 0.0, "wear": 0.0, "mottle": 0.3},
+    # (#1506: near black, the critic read the heaps "flat brown squares, doormats": wet flags' grey, nearly mirror-smooth, so
+    # the pool reads by its sheen and its lamp's highlight, not as a dark mat.)
+    "meltwater": {"kind": "coat", "color": (0.20, 0.21, 0.22), "under": (0.24, 0.24, 0.23), "rust": 0.0,
+                  "rough": 0.015, "metal": 0.0, "wear": 0.0, "mottle": 0.15},
+    # (#1506) Galvanised sheet (a pail's): zinc over iron, its spangle a coarse pale mottle, dull enough that the cellar's
+    # dark doesn't turn it black (the critic: "a dark bucket"; the target's bright galvanised).
+    "galvanised": {"kind": "plate", "color": (0.74, 0.75, 0.74), "under": (0.60, 0.60, 0.59), "rust": 0.0,
+                   "rough": 0.42, "metal": 0.45, "wear": 0.25, "mottle": 0.9, "mottle_scale": 90.0},
+    # (#1506) Bleached linen and muslin, folded (the critic read U6's canvas boxes as "planks"): whiter than `linen`.
+    "linen_white": {"kind": "coat", "color": (0.90, 0.89, 0.85), "under": (0.80, 0.78, 0.72), "rust": 0.0,
+                    "rough": 0.92, "metal": 0.0, "wear": 0.2, "mottle": 0.25},
+    # (#1506) A price board's black paint, rubbed grey where the chalk's been wiped; and the chalk.
+    "chalkboard": {"kind": "coat", "color": (0.07, 0.075, 0.07), "under": (0.20, 0.20, 0.19), "rust": 0.0,
+                   "rough": 0.85, "metal": 0.0, "wear": 0.5, "mottle": 0.7},
+    "chalk": {"kind": "coat", "color": (0.86, 0.86, 0.82), "under": (0.70, 0.70, 0.68), "rust": 0.0,
+              "rough": 0.95, "metal": 0.0, "wear": 0.3, "mottle": 0.8, "mottle_scale": 160.0},
+    # (#1506) Hard maple (a handscrew's jaws and screws): pale, oiled and handled dark at the ends.
+    "maple": {"kind": "coat", "color": (0.70, 0.55, 0.36), "under": (0.50, 0.36, 0.22), "rust": 0.0,
+              "rough": 0.5, "metal": 0.0, "wear": 0.5, "grain": 0.5},
     # (#1503) Sawdust shovelled out wet, dark with melt and soft-shiny.
     "sawdust_wet": {"kind": "coat", "color": (0.20, 0.11, 0.06), "under": (0.34, 0.21, 0.12), "rust": 0.0,
                     "rough": 0.6, "metal": 0.0, "wear": 0.6, "mottle": 1.0, "mottle_scale": 140.0, "flecks": 0.5},
     # (#1503) Plane shavings: fresh pine curls, paler than the board, their grain along each curl.
-    "shaving": {"kind": "coat", "color": (0.86, 0.70, 0.46), "under": (0.92, 0.80, 0.60), "rust": 0.0,
-                "rough": 0.6, "metal": 0.0, "wear": 0.3, "grain": 0.5, "mottle": 0.4},
+    # (#1511: thin dark helices read "chain": wide ribbons, paler, the near-white of fresh-planed pine.)
+    "shaving": {"kind": "coat", "color": (0.93, 0.82, 0.62), "under": (0.97, 0.90, 0.74), "rust": 0.0,
+                "rough": 0.65, "metal": 0.0, "wear": 0.3, "grain": 0.3, "mottle": 0.25},
     # The embalming table's tray: sheet zinc scrubbed pale and dull (the plain `zinc` mirrors the dark cellar and read black).
     # (#1490: at 0.62 the tray and the cooler's case read cream-white "like paper" under the warm lamps: a mid grey,
     # streakier, its scrubbed patches only a little paler.)

@@ -44,6 +44,19 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
   (`test_manners_valley`); the stare only in the saloon's room. Bench "Step 6"; 82 lines PROPOSED (#1150). Open: no wet
   street or mop in saloon B (mud dormant); row 10 not built.
+- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
+  x 1000 days); `--proposed` (#1434) adds the people with a card and no body.
+- **The town's cards** (#1434, #1508): docs/story/people.json has 60 people with `ties` (the board's `--check` holds
+  them), all checked against `docs/story/CANON.md` (the settled facts; read it first). Waits on Sean's Person OK (#1438).
+- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
+  `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
+  chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
+  untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
+- **The real card game** (#1294; LAYOUT CardGame "The real game", "Your cheat", PlayerCards): unjudged on a real screen.
+  From No Law's next night the miner and loudmouth sit with the drifter (#1427). **Your cheat** (#1483, `TableCheat`):
+  R held through your deal (off the bottom) or your draw (a palm); seen only by eyes on your hands in the light;
+  answered look..gun by temper, stakes, regard; refused a seat `refuse_days`. Lines PROPOSED (#1150). Open: no tells read;
+  nobody draws over a hand (no townsman carries a gun at the table).
 
 - **The drink** (#1292, PlayerDrink): unjudged on screen; only the valley's bar has a BarService.
 - **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.

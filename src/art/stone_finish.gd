@@ -1,12 +1,13 @@
 class_name StoneFinish
 extends RefCounted
 ## A stone building's walls drawn in the material library's stone and lime (#860, #857; the shader
-## `rubble_stone.gdshader`; entries `rubble_stone`, `plaster_whitewash`, `rubble_whitewash`). The
+## `rubble_stone.gdshader`; entries `rubble_stone`, `plaster_whitewash`, `rubble_whitewash`; drawn from
+## photo-scans of a rubble wall and old lime plaster since #928). The
 ## builder's stone pieces stay the members they are (destruction, the support graph and the tests
 ## untouched); only how they draw changes:
 ##
-## - **One material a building**, the rubble laid in the building's own space (`to_local`), so the
-##   pieces batch together as before and the joints run across their seams.
+## - **One material a building**, the scanned wall laid in the building's own space (`to_local`), so
+##   the pieces batch together as before and the scan's joints run across their seams.
 ## - **Each piece its own mesh** (`piece_mesh`): its box with the arrises that show knocked off
 ##   (`exposed`: a face no other stone piece covers; an edge between two such faces is chamfered a
 ##   few cm), so a corner, a parapet's top or a reveal isn't ruled. COLOR carries its seed (r) and
@@ -18,10 +19,11 @@ extends RefCounted
 const SHADER := preload("res://src/render/rubble_stone.gdshader")
 
 ## Library fields the shader takes by the same name (floats), and colours.
-const DIALS := ["size_jitter", "joint", "joint_depth", "stone_relief", "bed_wander", "arris_round", "tone_spread",
-		"dressed_joint", "limewash", "roughness_stone", "roughness_mortar", "normal_strength", "damp_height",
-		"dirt_height", "streaks", "soot", "face_tile", "plaster_tile"]
-const COLOURS := ["tone_a", "tone_b", "tone_c", "tone_d", "mortar_color", "dressed_color", "limewash_color",
+const DIALS := ["dressed_joint", "limewash", "roughness_stone", "roughness_mortar", "normal_strength", "damp_height",
+		"dirt_height", "streaks", "soot", "face_tile", "plaster_tile", "wall_tile", "wall2_tile", "wall2_share",
+		"hex_cell", "hex_blend", "mirror_share", "mortar_tint", "wall_value_jitter", "plaster_scan_color",
+		"plaster_normal_strength", "wash_normal"]
+const COLOURS := ["mortar_color", "dressed_color", "limewash_color", "wall_tint",
 		"damp_tint", "dirt_color", "streak_color", "whitewash_color", "plaster_color", "grime_color"]
 const FINISH_KIND := {"plaster_whitewash": 1, "rubble_whitewash": 2}
 
@@ -39,8 +41,8 @@ static func material(outside: Dictionary, age: float, inside_age := 0.6) -> Shad
 			_apply(m, MaterialLibrary.resolved(e))
 	m.set_shader_parameter(&"age", age)
 	m.set_shader_parameter(&"inside_age", inside_age)
-	var sz: Array = outside.get("stone", [0.35, 0.22])
-	m.set_shader_parameter(&"stone_size", Vector2(float(sz[0]), float(sz[1])))
+	var jl: Array = outside.get("joint_level", [0.22, 0.38])
+	m.set_shader_parameter(&"joint_level", Vector2(float(jl[0]), float(jl[1])))
 	var q: Array = outside.get("quoin", [0.45, 0.3, 0.3])
 	m.set_shader_parameter(&"quoin", Vector3(float(q[0]), float(q[1]), float(q[2])))
 	return m
@@ -54,7 +56,10 @@ static func _apply(m: ShaderMaterial, e: Dictionary) -> void:
 		if e.has(c):
 			var a: Array = e[c]
 			m.set_shader_parameter(c, Color(a[0], a[1], a[2]))
-	for slot in [["face", "face_scan"], ["plaster", "plaster_scan"]]:
+	# The scans (#928): the rubble wall (a, b), the dressed stone's face, the inside plaster; each its
+	# albedo and, where it has them, its normal, roughness and height maps; its tile in metres from the
+	# entry (`<slot>_tile`) or its meta.json.
+	for slot in [["face", "face_scan"], ["plaster", "plaster_scan"], ["wall", "wall_scan"], ["wall2", "wall2_scan"]]:
 		var sid := String(e.get(slot[1], ""))
 		if sid == "":
 			continue
@@ -64,6 +69,22 @@ static func _apply(m: ShaderMaterial, e: Dictionary) -> void:
 		m.set_shader_parameter("has_" + slot[0], true)
 		m.set_shader_parameter(slot[0] + "_albedo", load(dir + "albedo.jpg"))
 		m.set_shader_parameter(slot[0] + "_mean", scan_mean(dir))
+		for map in [["normal", "normal"], ["rough", "rough"], ["height", "height"]]:
+			if ResourceLoader.exists(dir + map[1] + ".jpg"):
+				m.set_shader_parameter(slot[0] + "_" + map[0], load(dir + map[1] + ".jpg"))
+		if not e.has(slot[0] + "_tile"):
+			var metres := scan_metres(dir)
+			if metres > 0.0:
+				m.set_shader_parameter(slot[0] + "_tile", metres)
+
+
+## A scan's width in metres from its meta.json (0 if it doesn't say).
+static func scan_metres(dir: String) -> float:
+	var f := FileAccess.open(dir + "meta.json", FileAccess.READ)
+	if f == null:
+		return 0.0
+	var mt = (JSON.parse_string(f.get_as_text()) as Dictionary).get("metres", null)
+	return float(mt[0]) if mt is Array and (mt as Array).size() > 0 else 0.0
 
 
 ## The building's space: `to_local` (world -> building), its ground plane [a, b, c] (y = a + b x + c z),

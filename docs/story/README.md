@@ -4,8 +4,13 @@ Written 2026-11-11 for #809, before any lines are scripted, so that foreshadowin
 Docs only: no game code, no paid calls. The mission cards it points at (`docs/missions/`, index `README.md`, order `BUILD_ORDER.md`) were
 written 2026-11-09; each has a line at the top saying what this bible changed. Where they differ, the bible wins.
 
+**Read [`CANON.md`](CANON.md) first** (#1508, 2026-12-04): every settled fact in one list, each with its source, and
+under it what is unsettled and what is only proposed. A card, a script or a mission that disagrees with a line of it is
+wrong; when Sean decides something, its line goes in there in the same PR.
+
 | File | What it is |
 |---|---|
+| [`CANON.md`](CANON.md) | **Everything settled, in one list** (#1508): the world, the rules of the writing, Harlan, the people, the Baron, the hotel, the saloons, the law, Joe and the Utes, the railroad, the valley, the missions' facts; then "Unsettled" (Sean's to pick) and "Proposed". Read it before writing or checking anything |
 | [`MISSIONS.md`](MISSIONS.md) | **Every mission idea in one place** (2026-11-17): the whole game on one screen, a block per mission (what Harlan walks in with, the beats, the choices), what cuts across missions, Sean's newest decisions, six new proposals. The full record, with Sean's own words on each mission, is in [`missions/`](missions/). Start here for anything about a mission |
 | [`OUTLINE.md`](OUTLINE.md) | The whole story in play order, a page an act: what's fixed, what's open, what unlocks what, what each mission reveals, every ending |
 | [`SETUPS.md`](SETUPS.md) | 49 setups, and (part E) the callbacks: what the town remembers of what the player did; and where each pays off; 13 listed as missing an end, 3 of them since closed by Sean's picks |
@@ -164,6 +169,7 @@ bar, the store, the street: who's there and everything said there).
 - **Person OK:** collection `ok`, one document a person (`{ok, hash, at, name}`). It counts only while `hash` is the
   sheet's own (the build's hash of his fields and sample lines, not his day or the town script's lines), so any change to
   a sheet asks for his OK again, with nothing to remember to bump. Never write these.
+- **Every sheet is checked against [`CANON.md`](CANON.md)** (#1508): a fact on a card that a canon line contradicts is fixed on the card, in its own voice, and the change listed in the PR.
 - **Updating the page** after `people.json` or the days change: `python3 docs/story/board/build_people.py --check`, then
   `python3 docs/story/board/build_people.py /tmp/people_board.json`, then publish `docs/story/board/people_board.html`
   with `url` (read it first) and `files` `{"people_board.json": "/tmp/people_board.json"}`; `capabilities` carries forward
