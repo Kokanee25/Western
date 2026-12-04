@@ -1,0 +1,459 @@
+{
+ "verb": "bar_spot",
+ "setup": [
+  {
+   "at": "(20.87, 1.103731, -17.45)",
+   "cmd": "ans_spot bar_north",
+   "ok": true,
+   "t": 26.95
+  }
+ ],
+ "act": [
+  {
+   "clock": "19:19",
+   "cmd": "time 19.32",
+   "ok": true,
+   "t": 27.05
+  }
+ ],
+ "manners": {
+  "acts": [],
+  "cmd": "ans_manners",
+  "ended": [
+   "rancher crowd shove 0.6 done"
+  ],
+  "held": {
+   "rancher": {
+    "harlan": {
+     "bar_spot": {
+      "day": 1,
+      "n": 1,
+      "said": 1
+     }
+    }
+   }
+  },
+  "log": [
+   [
+    "bar_spot",
+    "harlan",
+    "rancher",
+    "manners.bar_spot",
+    "crowd",
+    "I stand there."
+   ]
+  ],
+  "ok": true,
+  "surcharge": 0,
+  "t": 334.92
+ },
+ "before": {
+  "barks": 0,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 4.03,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 9.23,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 20.53,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 9.71,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.43,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 9.15,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "coming",
+    "table": false,
+    "trust": 0.0
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 1.45,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "townsman": {
+    "alive": true,
+    "band": "wary",
+    "d": 26.5,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   }
+  },
+  "ok": true,
+  "t": 26.97
+ },
+ "watch": {
+  "cmd": "ans_watch 90",
+  "first": {
+   "barkeep": {
+    "how": "look:look_away",
+    "s": 0.95
+   },
+   "fiddler": {
+    "how": "look:look",
+    "s": 82.05
+   },
+   "liveryman": {
+    "how": "look:look_away",
+    "s": 19.35
+   },
+   "miner": {
+    "how": "look:look_away",
+    "s": 31.85,
+    "also_said": "\"Look what the wind blew in.\""
+   },
+   "pianist": {
+    "how": "reaction:hush:start",
+    "s": 82.1
+   },
+   "rancher": {
+    "how": "said",
+    "s": 73.47,
+    "text": "I stand there."
+   },
+   "town_drunk": {
+    "how": "look:look_away",
+    "s": 2.55
+   }
+  },
+  "lines": [
+   [
+    "miner",
+    "Look what the wind blew in.",
+    73.18
+   ],
+   [
+    "rancher",
+    "I stand there.",
+    73.47
+   ],
+   [
+    "rancher",
+    "Go on.",
+    81.1
+   ]
+  ],
+  "ok": true,
+  "real_ms": 90547,
+  "t": 117.1
+ },
+ "after": {
+  "barks": 1,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.57,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 9.47,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.05,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.66,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 1.2,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.77,
+    "fear": 0.0,
+    "kind": "hush",
+    "liking": 0.0,
+    "mood": "cowering",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 0.78,
+    "fear": 0.0,
+    "kind": "",
+    "liking": -0.12,
+    "mood": "calm",
+    "respect": -0.03,
+    "sees": false,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 4.55,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.17,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "townsman": {
+    "alive": true,
+    "band": "wary",
+    "d": 27.2,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   }
+  },
+  "ok": true,
+  "t": 117.17
+ },
+ "saw": [
+  "rancher"
+ ],
+ "reacted": [
+  "rancher"
+ ],
+ "moved": [],
+ "later_lines": [
+  "rancher: \"Help you, mister?\"",
+  "pianist: \"Is he done, you reckon?\"",
+  "liveryman: \"Night, all.\""
+ ],
+ "mentions": [],
+ "news": {
+  "harlan": "",
+  "records": [],
+  "talks": 0,
+  "versions": {},
+  "yesterday": ""
+ },
+ "barks": [
+  [
+   "miner",
+   "room.hail",
+   "Look what the wind blew in.",
+   "room.hail",
+   99.9865636666686
+  ],
+  [
+   "rancher",
+   "heard.you.wary",
+   "Help you, mister?",
+   "heard.you",
+   131.449152333336
+  ],
+  [
+   "pianist",
+   "react.back.saw",
+   "Is he done, you reckon?",
+   "react.back.saw",
+   137.31372127273
+  ],
+  [
+   "liveryman",
+   "room.leave",
+   "Night, all.",
+   "room.leave",
+   227.984139666668
+  ]
+ ]
+}

@@ -19,15 +19,17 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   bunk_stacked, bunk, plank_bench, bedroll, saddle_rack, saddle (one inside, three on the rack), bridle, gun_belt, skillet,
   tin_plate, tin_cans. Judge round 2 `docs/screenshots/judge/2026-11-26_line_shack_r2/`. The cabin test's player spot
   (3.5, 2.4) is pushed by the single bunk's foot and the east bench: move them and his shot grazes the storeroom's king stud (README).
-- **The undertaker's props, U1-U5** (#1181, #1474, #1477, #1487, #1490; `tools/props/undertaker.py` members, batch U1 of `experiments/building_lab/undertaker/make_spec.py`;
-  README `experiments/prop_lab/undertaker/` ("U5"), test `tests/test_undertaker_props.gd`). Baked in `tools/blender/props/undertaker.py`
-  (coffins, `coffin_pine`, trestles, pall, tray, ice bin, cooler, rack, pump, carboys' wicker, lantern); prop views in `render_valley.gd`.
-  Critic U5 (`results/2026-12-03_undertaker_u5/`): child's SAME; fluids shelf (`glass:brown_bottle`), cooler (grey zinc), casket, lid,
-  lantern, carboys, toe-pincher CLOSE; still DIFFERENT: the ice (opaque grey-blue), the tray (matte, "felt"), the rack's pine in the dim
-  store, the parlour coffin in shadow, the pump. Sean on #1500: the cellar's light stays, the props needn't match the painting (an AI target): accepted as they are. Shared numbers in
-  kit and bake: `ICE_*` (`ICE_SINK`: the kit's sawdust member stops at the blocks' feet; thinner than ~0.25 it breaks), `RACK_D`,
-  `RACK_TIERS`, `RACK_MID_H` (the camera's side is the rack's -z). A lathe draw is in the prop's space (`turned()`). **make_spec.py writes
-  `config/buildings/undertaker.json`: edit the script, never the JSON.** The hearse is made, not placed (wants a level pad).
+- **The undertaker's props, U1-U6** (#1181, #1474, #1477, #1487, #1490, #1503; `tools/props/undertaker.py` (U6's in `BATCH_U6`), batches U1 and U6
+  of its `make_spec.py`; README `experiments/prop_lab/undertaker/` ("U6"), test `tests/test_undertaker_props.gd`).
+  Baked in `tools/blender/props/undertaker.py` (coffins, trestles, pall, tray, ice bin, cooler, rack, pump, wicker, lantern; U6: ice_tools,
+  melt_sawdust, shavings, lids_leaning); prop views in `render_valley.gd`. Critics U6 (`results/2026-12-03_undertaker_u6/`): placement
+  "solo/small indie, top of that tier"; embalming and ice rooms read as working spaces, the pump "the best prop"; still DIFFERENT: the ice,
+  the rack (flimsy, dark), the tray (dark felt, a glare), the floor stack (mahogany), the melt ("doormats"), the linen (planks); the front
+  rooms bare; U6's lids, shavings, instruments in no view. Next #1506 (U7). Shared numbers in kit and bake: `ICE_*` (`ICE_SINK`), `RACK_*`
+  (`RACK_TIERS` three, `RACK_BEARERS`, `RACK_MID_H`: the camera's side is the rack's -z), `PUMP_*`, `LIDS_*`. A lathe draw is in the prop's
+  space (`turned()`). **make_spec.py writes `config/buildings/undertaker.json`: edit the script, never the JSON.** Keep the store's floor
+  clear along z 8.4 and x 6.9 and at (1.2, 8.6) (the building and valley tests' walks); `on` reaches only its own batch. The hearse waits
+  for a level pad.
 - **The general store, G1 to G4 placed** (#1139, #1172, #1182, #1192; `tools/props/store_g1.py`, `store_g2.py` (numbers, kits, `STOCK` per
   board; its main also writes G3's), `store_g3.py` (the post office's `post_case` and mail, ledger, day-book, ink, cash; G4: the hung
   `hung_pails`, `hung_ham`, `hung_lantern`, `hung_boots`, bar clusters 1 to 1.3 m wide), `tools/blender/props/store_g2.py`, `store_g3.py`
@@ -49,7 +51,7 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   `results/2026-11-17_saloon_b_walls/critic.md`: skull, dress rail, trunk SAME; clock, rifle, deer head, mirror, screen,
   bottles CLOSE; spittoons DIFFERENT (the old drawn one reads as rocks: S4). **Steps 7-8 wait for #1032** (pictures and ads);
   the pronghorn is bought (up to $2, Sean #1042; no elk). No arm rail on the bar's top (Sean): the foot rail is the brass.
-- **Next:** S5's steps 7-8 once #1032's `assets/props/paintings/` is on main (PR #1041 landed 2026-11-23); then S4 (the chair and strongbox, the spittoon, the CLOSE notes).
+- **Next:** #1506 (U7, the undertaker's front rooms); S5's steps 7-8 once #1032's `assets/props/paintings/` is on main; then S4 (the chair and strongbox, the spittoon, the CLOSE notes).
 - **The booze, step 4 merged** (#1222; `docs/briefs/booze.md`, `tools/props/booze.py` brands/shapes/kits, `tools/blender/props/booze.py`
   model + the one label sheet `pbr:booze_labels`): 50 bottled brands on 10 bottle kits (`variants`; a dressing entry's `variant`
   names the brand, `booze.variant_of`), 5 stencilled casks. Placed: saloon B (back bar, bar, No Law's table, Riedl's kegs, a Burnt
