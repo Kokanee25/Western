@@ -78,7 +78,7 @@ uniform float wash_normal = 0.6;               // the rubble's relief left under
 // stones' heights more than by nearness, and wider (judge round 2, 2026-12-04: a straight crease).
 uniform float wash_hex_bias = 0.7;             // nearness's weight against height (S1: 1.6)
 uniform float wash_hex_blend = 0.22;
-uniform int stone_diag = 0;   // DIAG #1522, removed after the run: 1 no flakes, 2 fixed edge softness, 3 texture() in plaster()
+uniform int stone_diag = 0;   // DIAG #1522, removed after the run: 1 no flakes, 2 fixed edge softness, 3 texture() in plaster(), 4 the old plaster blend (rounds 3-4)
 // The quoins: corners in the building's x, z (convex corners of its footprint), their stones' long
 // and short faces and course height.
 uniform int corner_count = 0;
@@ -301,9 +301,11 @@ void plaster(vec2 q, out vec3 col, out vec2 nxy, out float rgh, out float hgt) {
 	// the higher coat over the lower.
 	// Out of the window at the far edge (see wall(): the fade in the score, not the weight).
 	vec3 hb = bw + hh * 0.6 * smoothstep(0.0, 0.5, bw) - 0.52 * (1.0 - smoothstep(0.0, 0.3, bw));
+	if (stone_diag == 4) { hb = bw + hh * 0.6; }
 	float top = max(hb.x, max(hb.y, hb.z));
 	vec3 w = max(hb - top + 0.5, vec3(0.0));
 	w *= w;
+	if (stone_diag == 4) { w *= smoothstep(0.0, 0.25, bw); }
 	w /= max(w.x + w.y + w.z, 1e-5);
 	for (int i = 0; i < 3; i++) {
 		col += cc[i] * w[i];
