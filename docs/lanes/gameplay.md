@@ -61,12 +61,11 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-5d done): `PeopleGrid`, `PartsSync`, `PeopleTick._sight`,
-  rest (`can_rest`: what moves a body must `wake()` it), the look flat, the rig and 17 bones native (`RigCore`; flat
-  GDScript without the plugin), a library man's joints by `_pose_writes_lib`. Bench `--*-ab` switches (+56:
-  `--ab-blocks=16`). **Traps:** GDScript doesn't scale on the pool; nor does Rust maths of a few µs a man; the engine's
-  sets (~0.5 µs each) are the floor from either side; physiology is 0.07 ms (5d's breakdown in the brief). Next: step 6
-  (art's). The workspace drifts ~1.4×.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-7 done, 4-6 in open PRs): `PeopleGrid`, `PartsSync`,
+  `PeopleTick._sight`, rest (what moves a body must `wake()` it), the rig and 17 bones native (`RigCore`), props that
+  wait, `Physiology.quick_checks`. Bench `--*-ab` switches (+56: `--ab-blocks=16`); `--scene=rr_crowd` (60 in the
+  Railroad Saloon: people ~23 at Sean's, doesn't fit). **Traps:** GDScript doesn't scale on the pool; the engine's
+  sets are the floor; a lap that wraps a call in a lambda inflates it (measure by A/B). Next: step 8. Drift ~1.4×.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`.

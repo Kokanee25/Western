@@ -174,6 +174,24 @@ and after on the same day, day and night at +25 and +56, and says what the playe
 7. **The hard case: 60 in one room** (the Railroad Saloon, its README records 55 standing men at 9-10 ms): a
    bench scene `--scene=rr_crowd` with 60 in the room, measured after 1-4; a crowd all "near" is where a tier
    by sight (3) and the grid (1) earn least. Fix what it shows. **The player:** nothing.
+   **Measured (#1538, 2026-12-04):** `perf_bench --world=valley --scene=rr_crowd` puts the Silver Spike on its pad
+   (off its lot in the game, #1298) and 60 civilians in it, 45 in the dance hall and 15 below, you inside the
+   upstairs back door (`--townsfolk=N` for another count). With steps 4, 5, 5b-5d and 6 merged in from their open
+   PRs (#1492, #1497, #1504, #1516, #1534, #1537), at Sean's: **people 23.3, physics 1.83, structures 0.71, else 9.7**
+   (the frame 54.7 ms here, p99 93, max 103). On main alone (1-3): people 29.0, physics 2.06, else 11.7, 67.7 ms here.
+   50.8 of 60 tick full (9 below, unseen, go far; the band is heard). Laps, ms here: `people_body` 13.4 (the joints'
+   sets 5.3: ~930 a frame, ~5.6 µs each with what they move; `_place_rig` 1.7; `_track_carry` 1.8; `PartsSync`
+   0.7), the prepare 3.4 (9.8 summed on the workers), senses 5.5, skeleton 3.0, **player 2.8** (`move_and_slide`
+   2.0 standing still upstairs: 98 member boxes within 1.5 m; the same with one man in the room), brains 2.3,
+   faces 2.2, bands 1.4. Else: FaceLife off saves 6.9 here, most of it the heads its gaze turns (real motion).
+   **Fixed:** `Physiology.quick_checks`: `leg_ok`/`muscle_strength` of an unhurt man answer without building
+   names or a list (they were asked by every standing man's tick and his brain). `--checks-ab`, 16 blocks a way
+   in one game: `people_body` 10.69 → 10.29 (−0.4 here, ≈ −0.26 at Sean's); people and the frame within the room's
+   noise. Test `test_anatomy`'s `test_quick_checks_answer_as_before`. **It doesn't fit:** ~0.35 ms a full man at
+   Sean's, so 60 seen men are ~5× people's 4.0. What's left is a man's tick itself, all seen: the joints' sets and
+   what they move (step 5d's floor), the prepare, the senses. **Left:** the player's slide over a building's dense
+   members (~1.3 at Sean's indoors upstairs, every scene); a cap on how many men tick full near you (a design call:
+   ask Sean); FaceLife's cost outside its timer.
 8. **Saloon B's fight with the room's ten** (C2's baseline, `results/2026-12-01_saloon_b_c2/`): C2's measure
    again after 1-4 (`--wallclock`, `--jobs=1`), its long frames and people's share against the baseline.
 

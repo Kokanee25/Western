@@ -37,6 +37,8 @@ extends SceneTree
 ## after the valley's load; `chaos` (#1117, only by --scene=chaos, here or in the town): the gunfight,
 ## three sticks in the saloon, the store alight 15 s on (the town only: the valley has no fire), a line
 ## a second for --chaos-seconds=200 (the chaos playtest's slowdown, docs/reviews/2026-11-chaos-bench.md), (`load`: the bake, the scene, and the scene by part, ValleyWorld.load_ms).
+## `rr_crowd` (#1538, only by --scene=rr_crowd): the hard case, the Railroad Saloon on its pad at night with 60
+## civilians in it (--townsfolk=N for another count), you inside the upstairs back door (`_rr_crowd`).
 ## --townsfolk=N: N more townsfolk on Main Street (tools/valley/valley_townsfolk.gd), half near you
 ## and half far (--band=near|far: all in one band). --bodies: the collision bodies (Jolt's
 ## max_bodies counts them) by what owns them. tools/valley/bench_runs.py runs the counts and scenes
@@ -123,6 +125,9 @@ var bones_ab := false
 ## --pose-ab (step 5d, #1515): the joints of a man wholly on his library clip set by the plain path
 ## (HumanBody.flat_pose, `_pose_writes_lib`) against the general loop.
 var pose_ab := false
+## --checks-ab (#1538, the 60 in one room): an unhurt man's stand and muscle checks the quick way
+## (Physiology.quick_checks) against building their names each time.
+var checks_ab := false
 ## --props-ab (#1535): after a valley scene's budget, the frame with the kit and glass props resting (each
 ## woken by its event, one shared look four times a second) against each ticking, in alternating blocks.
 var props_ab := false
@@ -198,6 +203,8 @@ func _initialize() -> void:
 			rig_ab = true
 		elif a == "--pose-ab":
 			pose_ab = true
+		elif a == "--checks-ab":
+			checks_ab = true
 		elif a == "--bones-ab":
 			bones_ab = true
 		elif a == "--rig-wide-ab":
@@ -766,14 +773,14 @@ func _run_valley() -> void:
 	if only == "load":
 		scenes = []
 	for s: String in scenes:
-		var night := s == "night"
+		var night := s == "night" or s == "rr_crowd"
 		var at: Vector3 = NIGHT_AT if night else (ROAD_AT if s == "road" else DAY_AT)
 		_stand(player, at, NIGHT_HEADING if night else (ROAD_HEADING if s == "road" else DAY_HEADING))
 		if clock:
 			clock.set_time(21.0 if night else 14.0)
 		if folk:
 			folk._look = 0.0  # (the folk read the clock now, not in half a second)
-		if night and folk and folk.room_place() != &"":
+		if s == "night" and folk and folk.room_place() != &"":
 			# In saloon B's bar room by its bar, looking at the card table (#1230: the night moved in).
 			var ra: Vector3 = folk.places.at(folk.room_place())
 			player.global_position = ra + Vector3.UP * 0.1
@@ -782,7 +789,11 @@ func _run_valley() -> void:
 		await _frames(60)
 		var made: Array = []
 		var lay_ms := 0.0
-		if townsfolk > 0:
+		if s == "rr_crowd":
+			var tl := Time.get_ticks_usec()
+			made = await _rr_crowd(player, townsfolk if townsfolk > 0 else RR_CROWD)
+			lay_ms = (Time.get_ticks_usec() - tl) / 1000.0
+		elif townsfolk > 0:
 			await physics_frame
 			var vt = load("res://tools/valley/valley_townsfolk.gd")
 			vt.models = folk_models
@@ -850,6 +861,8 @@ func _run_valley() -> void:
 			entry["bones_ab"] = await _switch_ab(ab_blocks, "bones")
 		if pose_ab:
 			entry["pose_ab"] = await _switch_ab(ab_blocks, "pose")
+		if checks_ab:
+			entry["checks_ab"] = await _switch_ab(ab_blocks, "checks")
 		if rig_wide_ab:
 			entry["rig_wide_ab"] = await _switch_ab(ab_blocks, "rig_wide")
 		if threads_ab:
@@ -1198,6 +1211,7 @@ func _rest_ab(blocks := 8) -> Dictionary:
 func _switch_ab(blocks: int, which: String) -> Dictionary:
 	var hb: Variant = load("res://src/bodies/human_body.gd")  # (not by name: it needs the autoloads)
 	var se: Variant = load("res://src/people/senses.gd")
+	var ph: Variant = load("res://src/bodies/physiology.gd")
 	var settings: Node = root.get_node("/root/Settings")
 	var fb = load("res://config/frame_budget.tres")
 	var prof = load("res://src/debug/prof.gd")
@@ -1217,6 +1231,8 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 			hb.native_bones = on
 		elif which == "pose":
 			hb.flat_pose = on
+		elif which == "checks":
+			ph.quick_checks = on
 		elif which == "rig_wide":
 			if hb.rig_core != null:
 				hb.rig_core.wide_from = 1 if on else 0
@@ -1237,6 +1253,7 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	hb.native_rig = true
 	hb.native_bones = true
 	hb.flat_pose = true
+	ph.quick_checks = true
 	if hb.rig_core != null:
 		hb.rig_core.wide_from = 0
 	settings.people_threads = was_threads
@@ -1387,6 +1404,93 @@ func _stand(player: Node3D, at: Vector3, heading: float) -> void:
 	player.global_position = at
 	player.velocity = Vector3.ZERO
 	player.rotation = Vector3(0.0, -deg_to_rad(heading), 0.0)
+
+
+## The hard case (#1538, the sixty-people brief's step 7): the Railroad Saloon (the Silver Spike, off its lot in
+## the game till #1298) put on its pad, and `n` townsfolk in it: three in four upstairs in the dance hall (the
+## band's and the reel's places, then dancers and men on the benches round them, never two within 0.55 m),
+## the rest below at the bar's places and standing between the tables. You stand inside the upstairs back
+## door looking down the hall: a crowd that is all near and mostly seen, where the grid and the tier by sight
+## save least. Every man a civilian's mind at his place, facing the room's middle.
+const RR_SPEC := "res://config/buildings/railroad_saloon.json"
+const RR_CROWD := 60
+
+
+func _rr_crowd(player: Node3D, n: int) -> Array:
+	var b: Node3D = street.get_node_or_null(^"Building_railroad_saloon")
+	if b == null:
+		b = load("res://src/structures/spec_building.gd").new()
+		var sp: Dictionary = b.load_spec(RR_SPEC)
+		b.set(&"spec_path", RR_SPEC)
+		b.set(&"structure_id", &"valley_railroad_saloon")
+		b.name = "Building_railroad_saloon"
+		var at: Array = (sp.lot as Dictionary).at
+		b.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(sp.lot.get("facing", 0.0)))),
+				Vector3(float(at[0]), float(at[1]), float(at[2])))
+		street.add_child(b)
+		await _frames(30)
+		if b.has_method(&"settle"):
+			b.settle()
+		await _frames(30)
+	var spec: Dictionary = b.get(&"spec")
+	var w := float(spec.lot.width)
+	var d := float(spec.lot.depth)
+	var g_top := float(spec.levels.ground.top)
+	var u_top := float(spec.levels.upper.top)
+	var me := Vector3(5.3, u_top, d - 0.8)  # inside the upstairs back door
+	var mid := Vector3(w * 0.5, u_top, d * 0.5)
+	player.global_position = b.global_transform * me + Vector3.UP * 0.05
+	player.velocity = Vector3.ZERO
+	var look: Vector3 = b.global_transform * mid - player.global_position
+	player.rotation = Vector3(0.0, atan2(-look.x, -look.z), 0.0)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 1538
+	var up_n := (n * 3 + 3) / 4
+	var up: Array = []
+	var down: Array = []
+	for u: Dictionary in spec.use_points:
+		var p := Vector3(float(u.at[0]), float(u.at[1]), float(u.at[2]))
+		if p.y > u_top - 0.05:
+			if up.size() < up_n:
+				up.append(Vector3(p.x, u_top, p.z))
+		elif down.size() < n - up_n:
+			down.append(Vector3(p.x, g_top, p.z))
+	var clear := func(list: Array, p: Vector3, gap: float) -> bool:
+		if Vector2(p.x - me.x, p.z - me.z).length() < 1.0 and absf(p.y - me.y) < 0.1:
+			return false
+		for q: Vector3 in list:
+			if Vector2(p.x - q.x, p.z - q.z).length() < gap:
+				return false
+		return true
+	var tries := 0
+	while up.size() < up_n and tries < 8000:
+		tries += 1
+		var p := Vector3(dice.randf_range(0.5, w - 0.5), u_top, dice.randf_range(0.6, d - 0.7))
+		if p.x < 3.1 and p.z > d - 1.5:
+			continue  # the piano's corner
+		if clear.call(up, p, 0.55):
+			up.append(p)
+	tries = 0
+	while down.size() < n - up_n and tries < 8000:
+		tries += 1
+		var p := Vector3(dice.randf_range(2.6, w - 0.6), g_top, dice.randf_range(0.8, d - 0.8))
+		var ok: bool = clear.call(down, p, 0.7)
+		for f: Dictionary in spec.furniture:
+			ok = ok and Vector2(p.x - float(f.at[0]), p.z - float(f.at[1])).length() > 0.9
+		if ok:
+			down.append(p)
+	var vt = load("res://tools/valley/valley_townsfolk.gd")
+	vt.models = folk_models
+	vt.dress = folk_dress
+	var places = street.get("folk").places if street.get("folk") else null
+	var made := []
+	await physics_frame
+	for p: Vector3 in up + down:
+		var post: Vector3 = b.global_transform * p
+		var faces: Vector3 = b.global_transform * Vector3(mid.x, p.y + 1.5, mid.z)
+		made.append(vt.make(street, made.size(), post, faces, true, places))
+	print("rr_crowd: %d upstairs, %d below in the Railroad Saloon (asked %d)" % [up.size(), down.size(), n])
+	return made
 
 
 ## Everyone in the world by band (PeopleTick's: within 25 m every tick, past 60 m every 4th), and how
