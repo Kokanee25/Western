@@ -21,10 +21,10 @@
         0.011,
         0.0
       ],
-      "look": "pbr:coffin_pine",
+      "look": "pbr:coffin_half",
       "draw": {
         "shape": "mesh",
-        "model": "coffin_pine",
+        "model": "coffin_half",
         "part": "Base"
       },
       "dress": [
@@ -72,10 +72,10 @@
         11.833645306160674,
         0
       ],
-      "look": "pbr:coffin_pine",
+      "look": "pbr:coffin_half",
       "draw": {
         "shape": "mesh",
-        "model": "coffin_pine",
+        "model": "coffin_half",
         "part": "Wall0"
       }
     },
@@ -97,10 +97,10 @@
         -7.989326766396895,
         0
       ],
-      "look": "pbr:coffin_pine",
+      "look": "pbr:coffin_half",
       "draw": {
         "shape": "mesh",
-        "model": "coffin_pine",
+        "model": "coffin_half",
         "part": "Wall1"
       }
     },
@@ -122,10 +122,10 @@
         -90.0,
         0
       ],
-      "look": "pbr:coffin_pine",
+      "look": "pbr:coffin_half",
       "draw": {
         "shape": "mesh",
-        "model": "coffin_pine",
+        "model": "coffin_half",
         "part": "Wall2"
       }
     },
@@ -147,10 +147,10 @@
         90.0,
         0
       ],
-      "look": "pbr:coffin_pine",
+      "look": "pbr:coffin_half",
       "draw": {
         "shape": "mesh",
-        "model": "coffin_pine",
+        "model": "coffin_half",
         "part": "Wall5"
       }
     }

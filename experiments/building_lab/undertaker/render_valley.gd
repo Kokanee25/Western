@@ -45,6 +45,8 @@ const VIEWS := {
 	"showroom_front": [Vector3(6.2, 2.75, 4.9), Vector3(3.7, 1.55, 1.3), 68.0, 15.0, true],
 	"counter": [Vector3(5.0, 2.65, 0.6), Vector3(8.7, 1.45, 2.3), 68.0, 15.0, true],
 	"workroom_east": [Vector3(4.3, 2.75, 9.0), Vector3(1.8, 1.55, 6.8), 74.0, 10.5, true],
+	# #1517 U9: the bench's top close (`bench` sees it from 6 m: its tools read "pale illegible lumps"), from the room in front.
+	"bench_close": [Vector3(7.5, 2.85, 7.55), Vector3(7.9, 1.95, 5.9), 58.0, 10.5, true],
 }
 
 var out_dir := "build/undertaker_renders"
