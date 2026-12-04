@@ -1,0 +1,3 @@
+# #1522 r8: every plaster panel and age with a long settle (240 frames, not 40): in every multi-age run (r4-r7) PL1's blocks and PL2's lattice seam came back, in every one-age run both were gone, the same code and card. Does a shot taken before the pipelines finish compiling draw the old look?
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/mlab --panels=plaster --review --settle=240
+@godot --path . --headless -s res://tools/shots_to_jpg.gd -- --dir=$OUT

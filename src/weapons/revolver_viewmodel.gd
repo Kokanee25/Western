@@ -27,6 +27,14 @@ const AIM_TURN := Vector2.ZERO
 ## arm out, so the sleeve drops steeply out of the view's bottom instead of running back into the lens.
 const AIM_ELBOW := Vector3(0.0, -0.35, -0.3)
 const HOLSTER_POS := Vector3(0.22, -0.55, -0.12)
+## The draw on an arc (#1546), not a straight line: the gun comes up out of the holster muzzle down,
+## near the body (through `DRAW_VIA`, the arc's bend: a quadratic curve's control point, camera
+## space, m), and only over the draw's second half swings its muzzle up from `HOLSTER_ROT` (degrees:
+## pitch down, a little canted) and pushes out to its pose. Hold keys colt.draw_via, colt.holster_rot.
+const DRAW_VIA := Vector3(0.2, -0.3, -0.22)
+const HOLSTER_ROT := Vector3(-60.0, 8.0, -15.0)
+## The muzzle comes up between these shares of the draw.
+const DRAW_TURN := Vector2(0.1, 0.8)
 ## The hand's small start at a dead trigger (m, camera space): down and back.
 const DEAD_START := Vector3(0.0, -0.004, 0.006)
 ## Up close to a wall (or a person) the gun comes back to the chest, muzzle up, instead of
@@ -71,6 +79,12 @@ const R_LOAD_THUMB := [Vector3(-15.0, -30.0, -15.0), 10.0, 10.0]
 const R_SPARE := [Vector3(-0.022, -0.01, 0.024), 0.009]
 ## The index finger's pad on the ejector rod's head: this far in front of it (m, the gun's -Z).
 const ROD_PAD := 0.007
+## Pushing the rod (#1546) the index straightens to this bend (degrees, its knuckle; the joints after
+## follow HeldHand.GRASP) so its tip shows on the rod's head, not tucked under the curl; and the hand
+## turns this much about that tip ([pitch, yaw, roll] degrees, the viewmodel's space) to lay the finger along the
+## rod. Hold keys colt.r_rod_index, colt.r_rod_turn.
+const ROD_INDEX := 15.0
+const ROD_TURN := Vector3(0.0, 30.0, 0.0)
 ## The cut-off forearms' ends while loading (HeldHand.elbow_drop, from each shoulder, camera space):
 ## out to each side, so the sleeves leave by the view's lower corners, not across the middle.
 const R_ELBOW_LOAD := Vector3(0.12, -0.45, 0.0)
@@ -150,6 +164,9 @@ var _r_pinch := Vector3.ZERO
 ## The hands' contact solve (`_build_loading_hand`), by hands and holds: done once a session.
 static var _solved := {}
 var _r_index_tip := Vector3.ZERO
+var _r_rod_tip := Vector3.ZERO
+var _rod_index := ROD_INDEX
+var _rod_turn := Basis.IDENTITY
 var _park_side := PARK_SIDE
 var _r_basis := Basis.IDENTITY
 var _l_thumb: Array = []
@@ -180,6 +197,8 @@ var _aim_elbow := AIM_ELBOW
 ## The poses for the hands you have: `POSES`, or Harlan's first-person hands' own (HeldHand.hold:
 ## `colt.hip`, `colt.aim`, `colt.loading` in config/fp_holds.json).
 var _poses := POSES
+var _draw_via := DRAW_VIA
+var _holster_rot := HOLSTER_ROT
 
 
 ## The flash at the muzzle as you see it (#1019).
@@ -206,6 +225,8 @@ func _ready() -> void:
 	_poses = {Pose.HIP: HeldHand.hold("colt.hip", POSES[Pose.HIP]), Pose.AIM: _aim_pose(),
 			Pose.LOADING: HeldHand.hold("colt.loading", POSES[Pose.LOADING])}
 	_aim_elbow = HeldHand.hold("colt.elbow_aim", AIM_ELBOW)
+	_draw_via = HeldHand.hold("colt.draw_via", DRAW_VIA)
+	_holster_rot = HeldHand.hold("colt.holster_rot", HOLSTER_ROT)
 	_pose_pos = _poses[Pose.HIP][0]
 	_pose_rot = _poses[Pose.HIP][1]
 	_setup_common()
@@ -314,6 +335,14 @@ func _build_loading_hand() -> void:
 	var pinch := _pinch(hand.held)
 	_r_pinch = pinch[0]
 	_r_index_tip = pinch[2]
+	# The index straightened for the rod, and its tip measured there.
+	_rod_index = HeldHand.hold("colt.r_rod_index", ROD_INDEX)
+	var rt: Vector3 = HeldHand.hold("colt.r_rod_turn", ROD_TURN)
+	_rod_turn = Basis.from_euler(rt * (PI / 180.0))
+	var rod_grip := _r_load_grip.duplicate()
+	rod_grip["index"] = _rod_index
+	hand.set_loading(1.0, hand.held.transform, rod_grip, _r_load_thumb)
+	_r_rod_tip = _pinch(hand.held)[2]
 	# The hand turned so its wrist runs back along `_r_load[1]` and its pinch lies across the round as
 	# near as that leaves it, the thumb's tip to `_r_load[2]`'s side (both as the eye sees them).
 	_r_basis = _frame(_r_load[1], _r_load[2]) * _frame(Vector3.BACK, pinch[1]).inverse()
@@ -743,7 +772,7 @@ func _animate_loading(delta: float) -> void:
 	if rod and is_inside_tree():
 		# The index's pad just in front of the rod's head (the pinch is put where that leaves it).
 		at_rod = global_transform.affine_inverse() * (rod.global_transform * ROD_HEAD) \
-				+ model.transform.basis * Vector3(0.0, 0.0, -ROD_PAD) - mb * (_r_index_tip - _r_pinch)
+				+ model.transform.basis * Vector3(0.0, 0.0, -ROD_PAD) - _rod_turn * mb * (_r_rod_tip - _r_pinch)
 	if _eject > 0.0 or not state.gate_open:
 		_park = move_toward(_park, 0.0, delta / PARK_TIME)
 	elif _push > 0.0:
@@ -752,7 +781,14 @@ func _animate_loading(delta: float) -> void:
 		_park = move_toward(_park, 1.0, delta / PARK_TIME)
 	var back: Vector3 = transform.basis.orthonormalized().inverse() * ((_r_load[1] as Vector3).normalized() * PARK_BACK + _park_side)
 	var pinch_at := at_gate.lerp(at_rod, reach) + back * smoothstep(0.0, 1.0, _park)
-	hand.set_loading(off, Transform3D(mb, pinch_at - mb * _r_pinch), _r_load_grip, _r_load_thumb)
+	# On the rod the index straightens and the hand turns about its tip (ROD_INDEX, ROD_TURN).
+	var grip := _r_load_grip
+	var hb := mb
+	if reach > 0.0:
+		grip = _r_load_grip.duplicate()
+		grip["index"] = lerpf(float(_r_load_grip["index"]), _rod_index, reach)
+		hb = Basis.IDENTITY.slerp(_rod_turn, reach) * mb
+	hand.set_loading(off, Transform3D(hb, pinch_at - hb * _r_pinch), grip, _r_load_thumb)
 	# A round in the fingers when there's one to load: not while the rod's worked (it's in the palm),
 	# nor once it's home in its chamber (till the hand's back for the next).
 	var any := state.belt > 0 and (state.chambers.has(RevolverState.Chamber.SPENT) \
@@ -804,8 +840,19 @@ func _apply_pose(drawn_amount: float) -> void:
 	# The dead trigger's start: the hand jerks a few millimetres down and back and settles (its place
 	# only, never its line: the ball goes by the sway and kick).
 	var start := sin(_dead * PI) * DEAD_START
-	var pos := HOLSTER_POS.lerp(_pose_pos.lerp(TUCK_POS, t), drawn_amount) + Vector3(0.0, kick.back * 0.2, kick.back) \
-			+ _body_pos() * drawn_amount + (start + _give_pos) * drawn_amount
-	var rot := _pose_rot.lerp(TUCK_ROT, t) + Vector3(kick.pitch, -kick.yaw, -kick.roll) * (1.0 - t) \
+	var pos := draw_arc(HOLSTER_POS, _draw_via, _pose_pos.lerp(TUCK_POS, t), drawn_amount) \
+			+ Vector3(0.0, kick.back * 0.2, kick.back) + _body_pos() * drawn_amount + (start + _give_pos) * drawn_amount
+	var held := _pose_rot.lerp(TUCK_ROT, t)
+	var rot := _holster_rot.lerp(held, smoothstep(DRAW_TURN.x, DRAW_TURN.y, drawn_amount)) \
+			+ Vector3(kick.pitch, -kick.yaw, -kick.roll) * (1.0 - t) \
 			+ _sway_rotation() * (1.0 - t) * (0.0 if state.gate_open else 1.0) + _give_rot * (1.0 - t)
 	_set_view(pos, rot)
+
+
+## Where the drawn gun is, `d` of the way out (0 holstered .. 1 drawn): on a quadratic curve from the
+## holster through `via` to its pose (#1546): up first, out second; quick out of the leather and slowing
+## into the pose (an ease out), so the part you see isn't a pop (the blind critic, round 1).
+static func draw_arc(from: Vector3, via: Vector3, to: Vector3, d: float) -> Vector3:
+	var e := 1.0 - clampf(d, 0.0, 1.0)
+	var s := 1.0 - e * e * e
+	return from * ((1.0 - s) * (1.0 - s)) + via * (2.0 * (1.0 - s) * s) + to * (s * s)

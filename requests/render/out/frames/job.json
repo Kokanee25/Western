@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "started": "2026-12-04T19:09:12+00:00",
+ "month_spend_before": 8.701256132630988,
+ "balance_before": 15.0635167743,
+ "pod": "dzjqdlk2nu1dqf",
+ "gpu": "NVIDIA RTX 4000 Ada Generation",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.28,
+ "data_center": "EU-RO-1",
+ "ready_s": 33,
+ "upload_s": 273,
+ "job_s": 29,
+ "exit": 0,
+ "pod_minutes": 5.67,
+ "terminated": true,
+ "cost_estimate": 0.0264,
+ "month_spend_after": 8.7828676506806,
+ "balance_after": 14.933552904,
+ "wall_s": 344
+}

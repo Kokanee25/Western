@@ -1,8 +1,8 @@
 pod: 0s packages
-pod: 23s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+pod: 10s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA GeForce RTX 4090, 595.112.07, 24564 MiB
+NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
 ## driver libraries
 libEGL_nvidia.so.0
 libGLESv1_CM_nvidia.so.1
@@ -41,28 +41,28 @@ libvdpau_nvidia.so.1
 libvulkan.so.1
 ## vulkaninfo
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA GeForce RTX 4090
+	deviceName         = NVIDIA RTX 2000 Ada Generation
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA GeForce RTX 4090
+	deviceName         = NVIDIA RTX 2000 Ada Generation
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 ## cpu
 128
-model name	: AMD EPYC 75F3 32-Core Processor
-pod: 24s presenting to a virtual screen (vkcube under xvfb)
+model name	: AMD EPYC 9354 32-Core Processor
+pod: 11s presenting to a virtual screen (vkcube under xvfb)
 present: xvfb ok
-pod: 26s screen :42 up
-pod: 26s unpacking the game
+pod: 13s screen :42 up
+pod: 13s unpacking the game
 ## godot
 4.7.2.stable.official.ed1daf0bf
 ls: cannot access '.godot': No such file or directory
 ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
-pod: 32s the request
+pod: 23s the request
 > pod: 0s packages  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> pod: 41s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)  (0.0 s)
+> pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > name, driver_version, memory.total [MiB]  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
@@ -154,17 +154,17 @@ nothing listening on 8737 (python3 tools/bridge.py start)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > driverInfo         = 595.112.07  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> 128  (0.0 s)
+> 48  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> model name	: AMD EPYC 7702 64-Core Processor  (0.0 s)
+> model name	: AMD EPYC 7443 24-Core Processor  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> pod: 42s presenting to a virtual screen (vkcube under xvfb)  (0.0 s)
+> pod: 11s presenting to a virtual screen (vkcube under xvfb)  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > present: xvfb ok  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> pod: 44s screen :42 up  (0.0 s)
+> pod: 14s screen :42 up  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> pod: 44s unpacking the game  (0.0 s)
+> pod: 14s unpacking the game  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > 4.7.2.stable.official.ed1daf0bf  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
@@ -172,30 +172,38 @@ nothing listening on 8737 (python3 tools/bridge.py start)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> pod: 65s the request  (0.0 s)
+> pod: 22s the request  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> > @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=/job/out/undertaker --views=workroom_east,bench_close,bench,workroom,lid,ice_bin,ice  (223.5 s)  (0.0 s)
+> > @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --guns=revolver --light=day --only=idle,handoff,ejecting,loading,turning,closing  (28.1 s)  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> [0] dress_member (res://src/props/prop_kit.gd:371)  (0.0 s)
+> shot /job/out/stage/revolver_handoff_day.png  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> [1] build (res://src/props/kit_prop.gd:136)  (0.0 s)
+> shot /job/out/stage/revolver_ejecting_day.png  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> [2] rebuild (res://src/structures/structure.gd:321)  (0.0 s)
+> shot /job/out/stage/revolver_loading_day.png  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> [3] rebuild (res://src/props/kit_prop.gd:490)  (0.0 s)
+> shot /job/out/stage/revolver_turning_day.png  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> [4] _ready (res://src/structures/structure.gd:247)  (0.0 s)
+> shot /job/out/stage/revolver_closing_day.png  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> [5] _ready (res://src/props/kit_prop.gd:77)  (0.0 s)
+> WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> [6] place (res://src/props/prop_dressing.gd:89)  (0.0 s)
+> Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> [7] _dressing (res://src/structures/building_furnishing.gd:404)  (0.0 s)
+> at: setup2 (main/main.cpp:3581)  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> [8] build (res://src/structures/spec_building.gd:257)  (0.0 s)
+> ALSA lib confmisc.c:855:(parse_card) cannot find card '0'  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> [9] rebuild (res://src/structures/structure.gd:321)  (0.0 s)
+> ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> pod: 289s done (0)  (0.0 s)
+> > @godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=/job/out/stage --film=/job/out/frames  (86.5 s)  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-pod: 34s done (0)
+> RESULT film 412 frames in /job/out/frames, the reload 4.4 s  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> > @encode /job/out/frames /job/out/colt_fingers_after.mp4 30  (3.4 s)  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> {"encoded": "/job/out/colt_fingers_after.mp4", "ok": true, "error": ""}  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> pod: 140s done (0)  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+pod: 25s done (0)
