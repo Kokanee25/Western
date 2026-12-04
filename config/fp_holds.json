@@ -1,5 +1,5 @@
 {
- "about": "Harlan's first-person hands (option 2, #914): MetaHuman Sean's hands cut at the wrist with a cuff and sleeve, fitted per gun. HeldHand.hold(key, painted) reads these where his hands are in (assets/people/private/harlan_fp.glb), else each viewmodel keeps its own constant. Fingers: degrees of grasp (the middle joint; HeldHand.GRASP couples the three). Thumbs: [[root x, y, z], bend 1, bend 2]. Places: design inches (the rifle) or metres and degrees under the camera ([at, rot]: the Colt's poses). aim_turn is [0, 0] (#1359): turned about the front sight ([6, 5] and [3, 3] from #1036, framing A, which Sean turned down in #1037), the rear notch sat 2.4 degrees off the eye's line and the gun pointed 6.5 degrees from where the shot went; aimed, the notch and blade are on the line. The Colt's reload (#1455, from Sean's three reference reloads): the gun in the left hand (the right's grip mirrored, colt.l_hold an offset on it, colt.l_thumb by the cylinder and colt.l_thumb_turn turning it), the right hand at the gate (colt.r_load: [the pinch from the round's base in the gun's space, the wrist's line and the thumb's side as the eye sees them], colt.r_load_grip and colt.r_load_thumb the lab's fitted pinch), colt.loading the gun's place, the elbows out to each side. colt.hip (#1455): higher and nearer the middle, the whole gun, the fist and the cuff in view.",
+ "about": "Harlan's first-person hands (option 2, #914): MetaHuman Sean's hands cut at the wrist with a cuff and sleeve, fitted per gun. HeldHand.hold(key, painted) reads these where his hands are in (assets/people/private/harlan_fp.glb), else each viewmodel keeps its own constant. Fingers: degrees of grasp (the middle joint; HeldHand.GRASP couples the three). Thumbs: [[root x, y, z], bend 1, bend 2]. Places: design inches (the rifle) or metres and degrees under the camera ([at, rot]: the Colt's poses). aim_turn is [0, 0] (#1359): turned about the front sight ([6, 5] and [3, 3] from #1036, framing A, which Sean turned down in #1037), the rear notch sat 2.4 degrees off the eye's line and the gun pointed 6.5 degrees from where the shot went; aimed, the notch and blade are on the line. The Colt's reload (#1455, from Sean's three reference reloads): the gun in the left hand, which cradles the frame (#1466: RevolverViewmodel.L_CRADLE, its fingers and thumb closed onto the steel by contact, ContactGrid), the right hand at the gate (colt.r_load: [the pinch from the round's base in the gun's space, the wrist's line and the thumb's side as the eye sees them], colt.r_load_grip and colt.r_load_thumb the lab's fitted pinch), colt.loading the gun's place, the elbows out to each side. colt.hip (#1455): higher and nearer the middle, the whole gun, the fist and the cuff in view.",
  "colt.grip": {
   "middle": 75.0,
   "ring": 59.0,
@@ -24,6 +24,58 @@
   ],
   45.0,
   40.0
+ ],
+ "colt.thumb_spur": [
+  [
+   0.0,
+   [
+    20.0,
+    64.5,
+    0.0
+   ],
+   10.0,
+   9.5
+  ],
+  [
+   6.0,
+   [
+    23.0,
+    57.8,
+    5.5
+   ],
+   14.3,
+   40.5
+  ],
+  [
+   12.0,
+   [
+    25.8,
+    51.0,
+    5.5
+   ],
+   12.3,
+   69.3
+  ],
+  [
+   18.0,
+   [
+    29.5,
+    31.0,
+    5.5
+   ],
+   32.3,
+   70.0
+  ],
+  [
+   24.0,
+   [
+    29.0,
+    19.3,
+    5.5
+   ],
+   48.5,
+   70.0
+  ]
  ],
  "win73.l_hand_ful": [
   8.2,
@@ -129,9 +181,9 @@
  ],
  "colt.loading": [
   [
+   -0.04,
    -0.05,
-   -0.075,
-   -0.35
+   -0.36
   ],
   [
    25,
@@ -168,14 +220,14 @@
    0.002
   ],
   [
-   1.0,
-   -0.1,
+   0.6,
+   -0.7,
    0.4
   ],
   [
-   0.0,
-   1.0,
-   -0.5
+   0.7,
+   0.6,
+   0.0
   ]
  ],
  "colt.r_load_grip": {
@@ -197,35 +249,5 @@
   0.35,
   -0.45,
   0.0
- ],
- "colt.l_hold": [
-  [
-   0,
-   0,
-   0
-  ],
-  [
-   0,
-   0,
-   0
-  ]
- ],
- "colt.l_thumb": [
-  [
-   15.0,
-   60.0,
-   15.0
-  ],
-  20.0,
-  20.0
- ],
- "colt.l_thumb_turn": [
-  [
-   15.0,
-   30.0,
-   0.0
-  ],
-  5.0,
-  5.0
  ]
 }
