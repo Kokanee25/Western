@@ -50,8 +50,8 @@
   `--orm`), `GunParts.HELD_METALLIC`, and `WeaponViewmodel`'s glint (a small light by the eye on the held
   layer, its specular high). Aimed, each gun turns about its front sight (`colt.aim_turn`, `win73.aim_turn`);
   the Colt's reload (#1455, brief `docs/briefs/fp-view.md`) hands the gun to the left hand
-  (`left_hand`, cradling the frame: `L_CRADLE`, its thumb turned to `L_THUMB_TIP`/`L_THUMB_TURN_TIP` by
-  `HeldHand.reach_thumb`, its fingers closed onto the steel by `HeldHand.close_until` against
+  (`left_hand`, holding the grip and frame: `L_CRADLE`, its thumb turned to `L_THUMB_TIP`/`L_THUMB_TURN_TIP` by
+  `HeldHand.reach_thumb`, its fingers closed onto the steel by `HeldHand.close_until` then `wrap_tip` against
   `ContactGrid`, the gun's mesh as 2 mm cubes baked to `assets/weapons/colt_saa_contact.bin` by
   `tools/bake_contact.gd`; solved once a session, `_solved`) while the right
   (`HandModel.set_loading`) works the gate: to the ejector rod's head (`ROD_HEAD`) for each empty, each
