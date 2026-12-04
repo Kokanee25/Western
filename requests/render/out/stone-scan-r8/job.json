@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "started": "2026-12-04T15:55:57+00:00",
+ "month_spend_before": 6.596750298679581,
+ "balance_before": 3.0786206363,
+ "pod": "gd1e9agtb8hc0l",
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.89,
+ "data_center": "US-IL-1",
+ "ready_s": 541,
+ "upload_s": 79,
+ "job_s": 1973,
+ "exit": 0,
+ "pod_minutes": 43.27,
+ "terminated": true,
+ "cost_estimate": 0.6418,
+ "month_spend_after": 6.822885856051471,
+ "balance_after": 2.0100023873,
+ "wall_s": 2603
+}
