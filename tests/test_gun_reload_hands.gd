@@ -63,7 +63,9 @@ func _reload_hands(metahuman: bool) -> void:
 	check(vm._left_pivot.position.length() < 0.001, "%s: the left hand is on the grip, not on its way" % who)
 	var gate: Vector3 = vm.model.gate_point.position
 	check(vm.hand.held.transform.origin.distance_to(grip_at.origin) > 0.03, "%s: the right hand is off the grip" % who)
-	check(_pinch_at().distance_to(gate) < 0.05, "%s: its pinch is at the gate (%.3f m)" % [who, _pinch_at().distance_to(gate)])
+	# Between touches it waits drawn back from the gate, clear of the gun.
+	var away := _pinch_at().distance_to(gate)
+	check(away > 0.05 and away < RevolverViewmodel.PARK_BACK + 0.05, "%s: its pinch waits by the gate, drawn back (%.3f m)" % [who, away])
 	check(vm._round.visible, "%s: a round in its fingers" % who)
 	vm.reload_press()   # eject
 	_step(vm.tuning.eject_time * 0.45)
@@ -77,7 +79,8 @@ func _reload_hands(metahuman: bool) -> void:
 	vm.reload_press()   # insert
 	_step(0.03)
 	check(vm._round.visible, "%s: the round is in the fingers as it goes in" % who)
-	_step(RevolverViewmodel.PUSH_TIME * 0.45)
+	_step(vm.tuning.insert_time * (RevolverViewmodel.PUSH_HOME - 0.04) - 0.03)
+	check(_pinch_at().distance_to(gate) < 0.05, "%s: pushing, its pinch is at the gate (%.3f m)" % [who, _pinch_at().distance_to(gate)])
 	check(vm._load_pivot.position.distance_to(gate) < 0.008, "%s: pushed, the round's base is at the gate" % who)
 	_step(0.6)
 	check_eq(vm.state.chambers.count(RevolverState.Chamber.LOADED), 1, "%s: one round in" % who)

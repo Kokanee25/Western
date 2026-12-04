@@ -61,11 +61,18 @@ const R_ELBOW_LOAD := Vector3(0.12, -0.45, 0.0)
 const L_ELBOW_LOAD := Vector3(-0.12, -0.45, 0.0)
 ## How far behind the gate the round's base sits before it's pushed in (m), and the push's time (s).
 const ROUND_BACK := 0.03
-const PUSH_TIME := 0.18
+## A round's going in, as shares of `insert_time`: the hand at the gate with it by `PUSH_FROM`,
+## the round home by `PUSH_HOME`.
+const PUSH_FROM := 0.3
+const PUSH_HOME := 0.7
 ## The ejector rod's head (the thumb piece under the barrel), from the rod's rear tip (the gun's space, m).
 const ROD_HEAD := Vector3(0.006, -0.006, -0.07)
 ## The hand-off's time each way (s): the left hand on by its first half, the right off by its second.
 const HANDOFF_TIME := 0.4
+## Between touches the loading hand draws back along its wrist's line, clear of the gun, so the
+## cylinder and the round just seated show (as the best do it: Red Dead Redemption 2's Cattleman).
+const PARK_BACK := 0.09
+const PARK_TIME := 0.16
 ## Cocking: the share of `cock_time` the thumb takes to reach the spur before the hammer moves, how
 ## long it stays on the cocked hammer, and how long it takes to come off.
 const COCK_REACH := 0.3
@@ -112,6 +119,7 @@ var _push := 0.0
 ## The ejector's stroke (1 just started .. 0 done) and the left thumb's turn of the cylinder.
 var _eject := 0.0
 var _flick := 0.0
+var _park := 0.0
 var _r_load: Array = R_LOAD
 var _r_load_grip: Dictionary = R_LOAD_GRIP
 var _r_load_thumb: Array = R_LOAD_THUMB
@@ -195,10 +203,7 @@ func _ready() -> void:
 			_flick = 1.0
 			_nudge(TURN_ROLL, Vector3.ZERO))
 	state.ejected.connect(_on_ejected)
-	state.inserted.connect(func() -> void:
-		_play(&"insert")
-		_push = 1.0
-		_nudge(INSERT_ROLL, INSERT_DIP))
+	state.inserted.connect(func() -> void: _push = 1.0)
 	_apply_pose(1.0)
 	_muzzle_local = model.transform * model.to_local(model.muzzle.global_position) if model.is_inside_tree() else Vector3(0, 0.02, -0.3)
 	_warm_up.call_deferred()
@@ -563,7 +568,7 @@ func _animate(delta: float) -> void:
 	_animate_loading(delta)
 	model.ejector(_ejector)
 	# The round being pushed in is the one in the fingers till it's home: its chamber shows empty.
-	if _push > 0.35 and state.gate_open:
+	if _push > 1.0 - PUSH_HOME and state.gate_open:
 		var shown := state.chambers.duplicate()
 		shown[state.under_hammer] = RevolverState.Chamber.EMPTY
 		model.show_chambers(shown)
@@ -580,7 +585,14 @@ func _animate(delta: float) -> void:
 ## Shut, the right hand takes the grip again and the left drops away.
 func _animate_loading(delta: float) -> void:
 	_load_k = move_toward(_load_k, 1.0 if state.gate_open else 0.0, delta / HANDOFF_TIME)
-	_push = move_toward(_push, 0.0, delta / PUSH_TIME)
+	# A round going in, over `insert_time`: the hand comes to the gate with it (the first
+	# `PUSH_FROM`), pushes it home (to `PUSH_HOME`: the click, the gun's give), and stays a moment.
+	var was := 1.0 - _push
+	_push = move_toward(_push, 0.0, delta / maxf(tuning.insert_time, 0.01))
+	var ui := 1.0 - _push
+	if was < PUSH_HOME and ui >= PUSH_HOME and was > 0.0:
+		_play(&"insert")
+		_nudge(INSERT_ROLL, INSERT_DIP)
 	_eject = move_toward(_eject, 0.0, delta / maxf(tuning.eject_time, 0.01))
 	_flick = move_toward(_flick, 0.0, delta / maxf(tuning.turn_time * 1.5, 0.01))
 	var shown := _load_k > 0.01
@@ -602,7 +614,7 @@ func _animate_loading(delta: float) -> void:
 	var reach := smoothstep(0.0, 0.3, u) * (1.0 - smoothstep(0.7, 1.0, u))
 	_ejector = smoothstep(0.25, 0.55, u) * (1.0 - smoothstep(0.6, 0.8, u))
 	# The push carries hand and round forward into the gate.
-	var push := sin(_push * PI) if _push > 0.0 else 0.0
+	var push := smoothstep(PUSH_FROM, PUSH_HOME, ui) if _push > 0.0 else 0.0
 	_load_pivot.position = model.gate_point.position + Vector3(0.0, 0.0, ROUND_BACK * (1.0 - push))
 	# The right hand: its pinch on the round's base at the gate, or on the rod's head.
 	var at_gate: Vector3 = model.transform * (_load_pivot.position + (_r_load[0] as Vector3))
@@ -610,14 +622,23 @@ func _animate_loading(delta: float) -> void:
 	var at_rod := at_gate
 	if rod and is_inside_tree():
 		at_rod = global_transform.affine_inverse() * (rod.global_transform * ROD_HEAD)
-	var pinch_at := at_gate.lerp(at_rod, reach)
+	if _eject > 0.0 or not state.gate_open:
+		_park = move_toward(_park, 0.0, delta / PARK_TIME)
+	elif _push > 0.0:
+		_park = minf(_park, 1.0 - smoothstep(0.0, PUSH_FROM, ui))
+	else:
+		_park = move_toward(_park, 1.0, delta / PARK_TIME)
+	var back: Vector3 = transform.basis.orthonormalized().inverse() * ((_r_load[1] as Vector3).normalized() * PARK_BACK)
+	var pinch_at := at_gate.lerp(at_rod, reach) + back * smoothstep(0.0, 1.0, _park)
 	var mb := transform.basis.orthonormalized().inverse() * _r_basis
 	hand.set_loading(off, Transform3D(mb, pinch_at - mb * _r_pinch), _r_load_grip, _r_load_thumb)
 	# A round in the fingers when there's one to load: not while the rod's worked (it's in the palm),
 	# nor once it's home in its chamber (till the hand's back for the next).
 	var any := state.belt > 0 and (state.chambers.has(RevolverState.Chamber.SPENT) \
 			or state.chambers.has(RevolverState.Chamber.EMPTY) or state.chambers.has(RevolverState.Chamber.DUD))
-	_round.visible = off > 0.9 and reach < 0.05 and (_push > 0.35 or (_push <= 0.0 and any))
+	_round.visible = off > 0.9 and reach < 0.05 and (_push > 1.0 - PUSH_HOME or (_push <= 0.0 and any))
+	# Drawn back, the round goes with the fingers.
+	_round.position = model.transform.basis.inverse() * (back * smoothstep(0.0, 1.0, _park))
 
 
 ## A push on the hands' give: `rot` degrees a second (pitch up, yaw left, roll), `pos` metres a second.
