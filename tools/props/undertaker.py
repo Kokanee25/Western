@@ -300,13 +300,11 @@ def embalming_table():
 
 
 def zinc_pail():
-    p = member("pail", "post", [0.28, 0.26, 0.28], [0, 0.13, 0], look=TIN, wood="iron")
-    p["draw"] = {"shape": "lathe", "profile": [[0.0, 0.0], [0.11, 0.0], [0.14, 0.26], [0.125, 0.26], [0.0, 0.01]], "segments": 12}
-    p["dress"] = [lathe(IRON, [[0.145, 0.25], [0.145, 0.265], [0.13, 0.265], [0.13, 0.25]], seg=12),
-                  lathe("prop:hide_dark", [[0.0, 0.03], [0.1, 0.035], [0.128, 0.2], [0.13, 0.215], [0.12, 0.215], [0.0, 0.07]], seg=12),  # stained inside: a dark tide-line and a brown skin at the bottom
-                  lathe("prop:hide_pale", [[0.0, 0.075], [0.105, 0.075], [0.105, 0.08], [0.0, 0.08]], seg=12),  # the pinkish dregs
-                  dress(IRON, [stick([-0.14, 0.26, 0], [0.0, 0.36, 0], 0.01), stick([0.0, 0.36, 0], [0.14, 0.26, 0], 0.01)])]
-    return prop("zinc_pail", "A zinc pail (#1181) under the embalming table's drain, a bail over its rim, stained brown inside with a tide-line and a pinkish dregs at the bottom (Sean's add-on). 1 physics body. Written by tools/props/undertaker.py.",
+    # (#1506: the kit's lathe in `prop:tin` read "a dark bucket" in the cellar: baked in bright galvanised sheet, its
+    # spangle, rolled rim, wire bail and ears, the stain inside kept.)
+    p = drawn(member("pail", "post", [0.28, 0.26, 0.28], [0, 0.13, 0], wood="iron"), "zinc_pail", "Pail")
+    p["dress"] = [baked("zinc_pail", part) for part in ("Bail", "Stain", "Dregs")]
+    return prop("zinc_pail", "A galvanised pail (#1181; #1506 baked bright) under the embalming table's drain: sheet zinc with its spangle, a rolled rim, a wire bail on ears, stained brown inside with a tide-line and a pinkish dregs at the bottom (Sean's add-on). 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
                 [p], wood="iron")
 
 
@@ -783,19 +781,19 @@ def lids_leaning():
                 [m], wood="weathered_pine")
 
 
+LINEN_W = 1.2   # the linen shelf's board
+LINEN_STACKS = ((-0.42, 4, 0.3), (-0.08, 3, 0.32), (0.26, 5, 0.28), (0.5, 2, 0.16))   # each stack's middle x, folds, width
+LINEN_FOLD = 0.028   # a folded sheet's thickness on the shelf
+
+
 def linen_shelf():
     # A plain wall shelf on two brackets over the cooling board, folded linen and toweling on it (the target's high shelf).
-    W = 1.2
-    sh = member("shelf", "post", [W, 0.03, 0.3], [0, 0, 0.15], look=RAW, wood="weathered_pine")
-    folds = []
-    for k, (x, n, w) in enumerate(((-0.42, 4, 0.3), (-0.08, 3, 0.32), (0.26, 5, 0.28), (0.5, 2, 0.16))):
-        for j in range(n):
-            folds.append(box([x + 0.006 * ((j * 7 + k) % 3 - 1), 0.015 + 0.028 * j + 0.014, 0.15 + 0.004 * (j % 2)], [w - 0.01 * (j % 2), 0.026, 0.24], [0, 2.0 * ((j + k) % 3 - 1), 0]))
-    sh["dress"] = [dress(CLOTH, folds),
-                   dress("prop:hide_pale", [box([0.26, 0.015 + 0.028 * 2 + 0.014, 0.271], [0.27, 0.027, 0.003])]),  # one fold's edge stained
+    # (#1506: boxes in `prop:canvas` read "planks": the folds baked soft and white, rounded at their folded edges.)
+    sh = member("shelf", "post", [LINEN_W, 0.03, 0.3], [0, 0, 0.15], look=RAW, wood="weathered_pine")
+    sh["dress"] = [baked("linens", "Folds"), baked("linens", "Stain"),
                    dress(RAW, [box([s * 0.45, -0.12, 0.13], [0.03, 0.22, 0.03]) for s in (-1, 1)] +
                          [stick([s * 0.45, -0.22, 0.02], [s * 0.45, -0.02, 0.26], 0.025) for s in (-1, 1)])]  # its brackets
-    return prop("linen_shelf", "A linen shelf (#1503; the target's high shelf of folded linen): a pine board 1.2 m on two brackets on the embalming room's wall, folded sheets, towels and shrouds' muslin in four stacks on it, one stained at its edge. Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
+    return prop("linen_shelf", "A linen shelf (#1503; #1506 its folds baked): a pine board 1.2 m on two brackets on the embalming room's wall, folded sheets, towels and shrouds' muslin in four soft white stacks on it, one stained at its edge. Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
                 [sh], wood="weathered_pine", hangs={"nails": [[-0.45, 0.0, 0.004], [0.45, 0.0, 0.004]]}, drawn_bounds=True)
 
 
@@ -838,6 +836,83 @@ def mourning_card():
                 [c], wood="weathered_pine")
 
 
+# --- U7 (#1506): the front rooms dressed dense ------------------------------------------------------
+# The blind placement critic (U6): "the back rooms read as working spaces; the front of the house is nearly empty:
+# spreading the back rooms' density to the front is the cheapest big win", and its list: a price board, linens, a sample
+# board of handles and plates, sawdust; in the workroom planks, shavings, clamps, a half-built coffin on the bench. The
+# kit's own first (counter, table, chair, ledger, ink, nail keg, plank stack, shavings, the store's tin pail); these four
+# are new. Refs: the trade's catalogues (Crane, Breed & Co., Cincinnati, 1870s-80s: "coffin trimmings", handles, plates,
+# screws and the price lists undertakers posted); Habenstein and Lamers (1955) on the cabinetmaker-undertaker's shop.
+PRICE_BOARD = (0.62, 0.84, 0.03)   # the price list's board: width, height, thickness; its foot this far up the easel
+PRICE_FOOT = 0.78
+PRICE_LINES = (("head", 0.46), ("Pine coffin", 0.22), ("Stained coffin", 0.24), ("Walnut, plate and handles", 0.38),
+               ("Rosewood casket", 0.3), ("Child's, white", 0.26), ("Shroud", 0.16), ("Ice and laying out", 0.34),
+               ("Hearse, one horse", 0.32), ("Hearse, two", 0.24))   # each line's text width (m) on the board (the chalk's)
+
+
+def price_board():
+    # Baked (model `price_board`): an easel of three pine legs, a black board on its pegs, the prices chalked on it.
+    W, H, T = PRICE_BOARD
+    # The easel's member is its legs up to the ledge (the board stands on its top); the legs over it are drawn on it.
+    legs = drawn(member("easel", "post", [0.66, PRICE_FOOT, 0.5], [0, PRICE_FOOT * 0.5, -0.05], wood="weathered_pine", solid=0.06), "price_board", "Easel")
+    board = drawn(member("board", "post", [W, H, T], [0, PRICE_FOOT + H * 0.5, 0.04], wood="weathered_pine"), "price_board", "Board")
+    board["dress"] = [baked("price_board", "Chalk")]
+    return prop("price_board", "The undertaker's price list (#1506; the trade's posted prices, Crane, Breed & Co.'s lists): a painted black board chalked with his prices (a pine coffin, stained, walnut with plate and handles, a rosewood casket, a child's, a shroud, ice and laying out, the hearse), on a pine easel of three legs by the door. 2 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+                [legs, board], wood="weathered_pine")
+
+
+HANDLE_BOARD = (0.92, 0.62, 0.025)   # the sample board: width, height, thickness (hung by its top edge's nails)
+
+
+def handle_board():
+    # Baked (model `handle_board`): a moulded frame round a black cloth panel, the trimmings screwed to it in rows: bar
+    # handles and swing handles in silver plate and brass, name plates (oblong, oval, a shield), lid screws and escutcheons.
+    W, H, T = HANDLE_BOARD
+    b = drawn(member("board", "post", [W, H, T], [0, -H * 0.5, T * 0.5], wood="walnut"), "handle_board", "Frame")
+    b["dress"] = [baked("handle_board", p) for p in ("Panel", "Silver", "Brass", "Screws")]
+    return prop("handle_board", "A sample board of coffin trimmings (#1506; Crane, Breed & Co.'s and the Cincinnati Coffin Co.'s catalogues of the 1870s-80s): a walnut frame round a black cloth panel with the handles (bar and swing, silver plate and brass), the name plates (oblong, oval, a shield) and the lid screws a buyer chose from, screwed on in rows. Hung on two nails. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+                [b], wood="walnut", hangs={"nails": [[-0.4, -0.03, 0.004], [0.4, -0.03, 0.004]]}, drawn_bounds=True)
+
+
+def linen_pile():
+    # Baked (model `linens`): on the showroom's table, folded shrouds and sheets in two stacks, a pleated sample of lining
+    # satin and a ruffle laid over them: what the bereaved chose the laying out from.
+    m = drawn(member("pile", "post", [0.62, 0.16, 0.4], [0, 0.08, 0], wood="canvas", solid=0.7), "linens", "Pile")
+    m["dress"] = [baked("linens", "Satin")]
+    return prop("linen_pile", "Linens for the laying out (#1506): two stacks of folded white shrouds and sheets on the showroom's table and a pleated sample of lining satin with its ruffle laid over them, what the bereaved chose from. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+                [m], wood="canvas")
+
+
+HALF_WALLS = (0, 1, 2, 5)   # the walls glued up so far (the outline's: 0, 1 the -z side, 2 the foot, 5 the head); the +z side open
+
+
+def coffin_half():
+    # A toe-pincher on its trestles half made, in planed pine: its bottom, the head, the foot and one side glued and nailed
+    # up, the other side's boards not yet on (open to the room); two handscrews hold the corners while the glue sets, a
+    # bar clamp across from head to foot, shavings in the box. Drawn by U2's `coffin_pine` parts, its clamps baked.
+    ms, L, W = _coffin_members(HEX, HEX_H, PINE, PINE_TOP, True, False, 0, "half", "coffin_pine")
+    keep = [ms[0]] + [ms[1 + i] for i in HALF_WALLS]
+    keep[0]["dress"] = [baked("coffin_half", p) for p in ("Clamps", "Screws", "Curls")]
+    return prop("coffin_half", "A coffin half made (#1506; the cabinetmaker-undertaker built each to order, Habenstein and Lamers): a toe-pincher in planed pine on the workroom's trestles, its bottom, head, foot and one side glued and nailed up, the other side not yet on; two handscrews on its corners, a bar clamp from head to foot, shavings in it. %.2f m long. 5 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % L,
+                keep, wood="weathered_pine", splits_below=0.5)
+
+
+CLAMP_RACK = (1.3, 0.16, 0.03)   # the rack's board: length, height, thickness (its nails at its middle's height)
+
+
+def clamp_rack():
+    # Baked (model `clamp_rack`): a pine board on the workroom's wall with six pegs, three wooden handscrews hung by their
+    # screws and two iron bar clamps across two pegs each (a coffin is glued up in clamps: the trade's).
+    L, H, T = CLAMP_RACK
+    b = drawn(member("board", "post", [L, H, T], [0, 0, T * 0.5], wood="weathered_pine"), "clamp_rack", "Board")
+    b["dress"] = [baked("clamp_rack", p) for p in ("Pegs", "Jaws", "Screws", "Bars")]
+    return prop("clamp_rack", "The workroom's clamps (#1506; the joiner's handscrew and the iron bar clamp, Disston's and Sargent's lists of the 1880s): a pine board with six pegs on the wall over the boards, three maple handscrews hung by their screws and two iron bar clamps laid across. Hung on two nails. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+                [b], wood="weathered_pine", hangs={"nails": [[-0.55, 0.0, 0.004], [0.55, 0.0, 0.004]]}, drawn_bounds=True)
+
+
+BATCH_U7 = [price_board, handle_board, linen_pile, coffin_half, clamp_rack]
+
+
 BATCH_U6 = [ice_tools, melt_sawdust, shavings, lids_leaning, linen_shelf, flower_stand, mourning_card]
 
 
@@ -852,7 +927,7 @@ def main():
     for a in sys.argv[1:]:
         if a.startswith("--only="):
             only = a.split("=", 1)[1].split(",")
-    for make in BATCH_U1 + BATCH_U6:
+    for make in BATCH_U1 + BATCH_U6 + BATCH_U7:
         if only and make.__name__ not in only:
             continue
         d = make()

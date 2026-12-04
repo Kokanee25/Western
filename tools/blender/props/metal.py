@@ -301,8 +301,25 @@ FINISHES = {
     "frost": {"kind": "coat", "color": (0.80, 0.86, 0.90), "under": (0.62, 0.72, 0.80), "rust": 0.0,
               "rough": 0.9, "metal": 0.0, "wear": 0.3, "mottle": 0.8, "mottle_scale": 160.0},
     # (#1503) Meltwater standing on the flags: dark and glassy, a little silt in it, so the lamps make it shine.
-    "meltwater": {"kind": "coat", "color": (0.05, 0.055, 0.06), "under": (0.10, 0.09, 0.08), "rust": 0.0,
-                  "rough": 0.03, "metal": 0.0, "wear": 0.0, "mottle": 0.3},
+    # (#1506: near black, the critic read the heaps "flat brown squares, doormats": wet flags' grey, nearly mirror-smooth, so
+    # the pool reads by its sheen and its lamp's highlight, not as a dark mat.)
+    "meltwater": {"kind": "coat", "color": (0.20, 0.21, 0.22), "under": (0.24, 0.24, 0.23), "rust": 0.0,
+                  "rough": 0.015, "metal": 0.0, "wear": 0.0, "mottle": 0.15},
+    # (#1506) Galvanised sheet (a pail's): zinc over iron, its spangle a coarse pale mottle, dull enough that the cellar's
+    # dark doesn't turn it black (the critic: "a dark bucket"; the target's bright galvanised).
+    "galvanised": {"kind": "plate", "color": (0.74, 0.75, 0.74), "under": (0.60, 0.60, 0.59), "rust": 0.0,
+                   "rough": 0.42, "metal": 0.45, "wear": 0.25, "mottle": 0.9, "mottle_scale": 90.0},
+    # (#1506) Bleached linen and muslin, folded (the critic read U6's canvas boxes as "planks"): whiter than `linen`.
+    "linen_white": {"kind": "coat", "color": (0.90, 0.89, 0.85), "under": (0.80, 0.78, 0.72), "rust": 0.0,
+                    "rough": 0.92, "metal": 0.0, "wear": 0.2, "mottle": 0.25},
+    # (#1506) A price board's black paint, rubbed grey where the chalk's been wiped; and the chalk.
+    "chalkboard": {"kind": "coat", "color": (0.07, 0.075, 0.07), "under": (0.20, 0.20, 0.19), "rust": 0.0,
+                   "rough": 0.85, "metal": 0.0, "wear": 0.5, "mottle": 0.7},
+    "chalk": {"kind": "coat", "color": (0.86, 0.86, 0.82), "under": (0.70, 0.70, 0.68), "rust": 0.0,
+              "rough": 0.95, "metal": 0.0, "wear": 0.3, "mottle": 0.8, "mottle_scale": 160.0},
+    # (#1506) Hard maple (a handscrew's jaws and screws): pale, oiled and handled dark at the ends.
+    "maple": {"kind": "coat", "color": (0.70, 0.55, 0.36), "under": (0.50, 0.36, 0.22), "rust": 0.0,
+              "rough": 0.5, "metal": 0.0, "wear": 0.5, "grain": 0.5},
     # (#1503) Sawdust shovelled out wet, dark with melt and soft-shiny.
     "sawdust_wet": {"kind": "coat", "color": (0.20, 0.11, 0.06), "under": (0.34, 0.21, 0.12), "rust": 0.0,
                     "rough": 0.6, "metal": 0.0, "wear": 0.6, "mottle": 1.0, "mottle_scale": 140.0, "flecks": 0.5},

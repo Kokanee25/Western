@@ -158,6 +158,30 @@ Batch `U6` in `make_spec.py` (about 90 bodies; the kit's own props first), new k
   the valley test's man steps down onto the flags at (1.2, bz): nothing on the floor there; a hung prop's nails must be
   inside its member's box (the linen shelf's under its board hung on air and fell).
 
+## U7, the front rooms dressed dense, U6's leftovers (#1506)
+
+The U6 placement critic: "the back rooms read as working spaces; the front of the house is nearly empty". Batch `U7` in
+`make_spec.py` (~50 bodies; the kit's own first), new kit props `BATCH_U7` in `tools/props/undertaker.py`, all baked.
+- **Showroom:** the order counter under the office's window (the spec's own: "the order book on the counter"), the
+  ledger and ink on it, a chair for the bereaved, a spittoon; a `price_board` (an easel, the prices chalked in lines: a
+  pine coffin to the two-horse hearse) by the street doors; a `handle_board` (the trade catalogues' sample of trimmings:
+  bar and swing handles, plates, lid screws on black cloth in a walnut frame) on the parlour's wall over the casket; a
+  `linen_pile` (folded shrouds, a pleated satin lining sample) on a table by the alley window; sawdust by the workroom door.
+  The child's coffin moved to the window's alley end (its middle is the `watch_street` place).
+- **Workroom:** a `coffin_half` (a toe-pincher's bottom, head, foot and one side up, two handscrews on its side, a bar
+  clamp head to foot, shavings in it; drawn by `coffin_pine`'s parts) on the trestles under the yard window, where the lid
+  alone read "a bench"; the lid on the bench (explicit height 0.86: the vise's jaw stands over the top, so not `on`); a
+  `clamp_rack` (three maple handscrews, two bar clamps) on the front wall over a third `plank_stack`; shavings under the
+  bench and by the trestles, a nail keg, sawdust by the hatch, a pine coffin made up by the back wall, a tin pail by the stove.
+- **Leftovers:** the floor stack both `coffin_pine`; `melt_sawdust` mostly water (the heap 0.34 by 0.24, 1.8 cm; three
+  pools, `meltwater` wet-flag grey at roughness 0.015, not near-black); `linen_shelf`'s folds baked (`linen_white`, rounded
+  slabs, rolled front edges); `zinc_pail` baked in `galvanised` (metal 0.45, rough 0.42, a spangle mottle) with its bead,
+  ears and bail. New finishes in `metal.py`: `galvanised`, `linen_white`, `chalkboard`, `chalk`, `maple`.
+- **Views** (`render_valley.gd`): `store_west` (the stack, the lids, the safety coffin), `pump_close`, `showroom_front`,
+  `counter`, `workroom_east`.
+- **Traps met:** a board standing on an easel needs a member under it (the easel's member stops at the ledge, its legs
+  above drawn on it); `watch_street` at the showroom window's middle wants a man's room.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
