@@ -46,14 +46,19 @@ const WEIGHTS := {
 	&"kick_down": [INF, INF, 0.4],
 	# "You! Step out into the street!"
 	&"call_out": [0.35, 0.1, 0.0],
+	# A broken manner (TownManners, #1274): his chair sat in, his spot taken, a stare. Petty, and capped.
+	&"rude": [0.3, 0.1, 0.0],
 	# Caught cheating him at cards (#1483, CardGame): not petty (no temper scaling), its own deed; a
 	# hand on his gun over it puts him at WARNING at once, his temper and the stakes have done the rest.
 	&"cheated": [0.65, 0.3, 0.05],
 }
+## The most pressure rude deeds can bring a man to (#1274): wary at most, never a warning, whatever comes
+## of them (nobody draws over a chair). Pressure from other deeds is his own.
+const RUDE_CAP := 0.45
 ## Deeds that stop counting for much once he's backed down to that man (he's letting it go).
 const COWED_BY := [&"aim_at", &"draw", &"shout", &"crowd", &"stare"]
 ## Deeds that are small only a hothead minds (scaled by temper); the rest move anyone.
-const PETTY := [&"crowd", &"stare", &"draw"]
+const PETTY := [&"crowd", &"stare", &"draw", &"rude"]
 
 var me: Node
 ## 0 cool (a professional) .. 1 hothead.
@@ -122,6 +127,9 @@ func perceive(actor: Node, kind: StringName, target: Node, dt := 1.0) -> void:
 		e.fear += 0.3
 		e.stance = Stance.FIGHT
 		e.climb = CLIMB_EVERY
+		return
+	if kind == &"rude":
+		e.pressure = maxf(e.pressure, minf(e.pressure + weight, RUDE_CAP))
 		return
 	e.pressure = maxf(e.pressure + weight, 0.0)
 	if kind in [&"shoot_at", &"hit", &"kill"]:

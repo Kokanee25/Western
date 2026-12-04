@@ -43,6 +43,7 @@ extends Node3D
 ## they wait out of town (`borrow`, `give_back`).
 
 const DATA := "res://config/valley_folk.json"
+const MANNERS := "res://config/manners.json"
 ## `-- --no-folk`: the valley without them (the bench's before).
 static var folk_default := not "--no-folk" in OS.get_cmdline_user_args()
 ## The band in the yard (#799; `-- --no-band`: not).
@@ -114,6 +115,10 @@ func _on_table_deed(verb: StringName, info: Dictionary) -> void:
 			regard.saw_harlan("caught_him" if verb == &"cheat_true" else "accused_him", at, harlan, accused, [], true)
 	if news != null:
 		news.table(verb, info, at)
+	if manners != null and verb == &"won_pot" and harlan != null:
+		# The men you took the pot off (#1274): sore about it, a later day.
+		var losers: Array = men.filter(func(m: Variant) -> bool: return m is HumanBody and m != harlan)
+		manners.broke("won_pot", harlan, at, {"table": losers.map(func(m: HumanBody) -> String: return String(m.person_id)), "to_him": true})
 
 
 ## Of `ids` (the men sat at the cards), those who won't deal you in (#1483): each holds his own version of
@@ -191,6 +196,8 @@ var barks: TownBarks
 ## The town's side of the law's verbs (#1433, TownLaw): an arrest answered (news, regard, lines); the
 ## jail (a man walked in and kept on its book) and let go.
 var law: TownLaw
+## The manners list (#1274, TownManners; config/manners.json): small deeds answered by who minds them.
+var manners: TownManners
 ## Men talking to each other in your hearing (#1293).
 var overheard: Overheard
 ## The saloon at night as a room (townsfolk step 10, #1157): its mood, the bits, the hush.
@@ -255,6 +262,7 @@ func _ready() -> void:
 	regard = TownRegard.new(self, data.get("regard", {}))
 	barks = TownBarks.new(data.get("barks", {}))
 	law = TownLaw.new(self, data.get("law", {}))
+	manners = TownManners.new(self, JSON.parse_string(FileAccess.get_file_as_string(MANNERS)))
 	overheard = Overheard.new(self, data.get("overheard", {}))
 	# What stops an exchange (#1293): a shot, your shout, one of its men saying something else.
 	Events.shot_fired.connect(_heard_shot)
@@ -313,6 +321,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	# Men still waiting are nobody's children: they go with the valley.
 	if what == NOTIFICATION_PREDELETE:
+		if manners != null and Events.deed.is_connected(manners._on_deed):
+			Events.deed.disconnect(manners._on_deed)  # (#1274: the signal kept it, and its folk, alive)
 		for man: HumanBody in _waiting.values():
 			if is_instance_valid(man) and not man.is_inside_tree():
 				man.free()
@@ -357,6 +367,10 @@ func _physics_process(delta: float) -> void:
 		if service:
 			service.step(delta)
 		Prof.stop(&"saloon_room", t)
+	if manners:
+		var tm := Prof.start()
+		manners.step(delta)
+		Prof.stop(&"manners", tm)
 	if overheard:
 		overheard.flush(_ran)
 	if law:

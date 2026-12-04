@@ -222,6 +222,9 @@
 "kept": {},
 "n": 0
 },
+"manners": {
+"held": {}
+},
 "news": {
 "frame": 156,
 "hour_told": 82,

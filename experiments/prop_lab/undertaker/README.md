@@ -118,6 +118,46 @@ Views facing the props in `render_valley.gd`: `showroom_coffins`, `rack`, `embal
   pine grey-brown in the store's dim light, a crossbar seen across the lower coffin (the upper tier's front rail).
 - Critic: `results/2026-12-03_undertaker_u4/critic.md` (one round); GPU $0.035.
 
+## U5, finishes under the lamps (#1490)
+
+- **Ice:** core 0.30/0.48/0.66 (worn faces 0.62/0.76/0.86, not near white), `glass:ice_shell` fainter (alpha 0.10, edge
+  0.35, sheen 0.3); the bin full to its 0.40 rim (`ICE_SD`), the blocks 15 cm into it (`ICE_SINK`: the kit's sawdust member
+  stops at their feet; 25 cm broke that thin member under 55 kg blocks). **Critic: still DIFFERENT** ("small opaque
+  grey-blue boxes"): to Sean (the cellar's warm light, or accept).
+- **Zinc** (`zinc_scrubbed` 0.42 grey, mottle 0.95): the cooler went DIFFERENT to **CLOSE** ("a sheet-metal chest"); the
+  tray now reads "matte grey felt with ink spots, not metal" (DIFFERENT): it wants sheen, not paleness. To Sean.
+- **Rack:** `RACK_TIERS` (0.3, 0.9) and the upper tier's room-side (-z) rail set back to the middle on two middle posts
+  (`RACK_MID_H`): the crossbar is gone. Still DIFFERENT: the pine grey-tan in the store's dim light (art's lamp), two
+  coffins seen.
+- **Fluids shelf:** 18 tall bottles in a new `glass:brown_bottle` two deep on two boards, four jars on the top: DIFFERENT to
+  **CLOSE**. The pump's grip `turned_wood` (no flame); the pump itself read "a stub" this round (DIFFERENT, was CLOSE).
+- **Open coffin:** its finish wasn't touched: the parlour's lamp is on the wall behind it and the room reads dark (art's light).
+- Critic `results/2026-12-03_undertaker_u5/critic.md`, sheet `sheet.jpg`; GPU ~$0.12 (three runs). **Sean (#1500): the light
+  stays, and the props needn't match the painting (an AI target): accepted as they are.**
+
+## U6, the rooms dressed dense, the main props detailed (#1503)
+
+Sean: "let's get this out of indie"; U5's blind placement critic: "rooms hold one or two hero props and little else".
+Batch `U6` in `make_spec.py` (about 90 bodies; the kit's own props first), new kit props `BATCH_U6` in `tools/props/undertaker.py`.
+- **Parlour:** two `chair`s facing the bier on its inner wall, a small `table` at the coffin's head with a `mourning_card`
+  (black-bordered, on an easel), a `flower_stand` (turned pedestal, a black urn of dried everlastings and wheat) by the window.
+- **Embalming room:** the pump's table 0.9 by 0.5 (`PUMP_TABLE`), a **brass pitcher pump** 0.44 high (body, spout, cap, an
+  iron swan-neck handle) and the **red hose coiled** flat in loops beside it (`PUMP_COIL`), its end off the front edge; on the
+  table the doctor's `instrument_tray`, a `drug_jar` and a round bottle (explicit heights: `on` reaches only its own batch);
+  a `linen_shelf` over the cooling board (folded linen, one stained); a `tin_pail`, a second `zinc_pail`, a third `carboy`.
+- **Ice room:** `ice_tools` on the back wall (tongs, a one-man ice saw, a scoop shovel, an ice pick, baked); three
+  `melt_sawdust` (a dark wet heap in a glossy pool of meltwater, baked) round the bin and the cooler's drain.
+- **Coffin store:** the rack 2.1 high with a **third tier** (`RACK_TIERS` (0.3, 0.9, 1.5), `RACK_BEARERS`: the top's four
+  carry two white children's coffins end to end, a pine one behind); a floor stack (pine under a stained one) beside the
+  safety coffin; `lids_leaning` (three lids stood on their feet against the front wall, baked; one body, their bounds);
+  a second `plank_stack` on the cross wall; two `shavings` drifts (pine curls and offcuts, baked).
+- **Detail:** `zinc_scrubbed` metal 0.8, roughness 0.26 (a sheen, colour kept), the tray's dark streak dress gone and its
+  drain's rose wider with a dark hole; `coffin_wood` and `pine_raw` grain 0.85 (pine warmer, honey), the coffins' bar handles
+  longer and stouter; the ice's edges melted round (bevel 3.5 cm), rime (`frost`) on its tops, its cracks stronger.
+- **Traps met:** the building test's man walks the store along z 8.4 and x 6.9 (the stack and the lids moved off it);
+  the valley test's man steps down onto the flags at (1.2, bz): nothing on the floor there; a hung prop's nails must be
+  inside its member's box (the linen shelf's under its board hung on air and fell).
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
