@@ -1,7 +1,21 @@
 {
- "ok": false,
- "started": "2026-12-04T19:51:46+00:00",
- "month_spend_before": 9.728966669184047,
- "balance_before": 14.8452923559,
- "error": "this month's pods have cost $9.73, at the $9 cap: ask Sean (#1411)"
+ "ok": true,
+ "started": "2026-12-04T15:58:08+00:00",
+ "month_spend_before": 6.596750298679581,
+ "balance_before": 3.0786206363,
+ "pod": "yl1sm0occuto1k",
+ "gpu": "NVIDIA RTX 2000 Ada Generation",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.24,
+ "data_center": "EUR-IS-1",
+ "ready_s": 11,
+ "upload_s": 435,
+ "job_s": 41,
+ "exit": 0,
+ "pod_minutes": 8.21,
+ "terminated": true,
+ "cost_estimate": 0.0328,
+ "month_spend_after": 6.645393348492689,
+ "balance_after": 2.8362460381,
+ "wall_s": 496
 }
