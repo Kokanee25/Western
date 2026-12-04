@@ -11,8 +11,14 @@
 //! the rig hangs from off his skeleton, does every man's maths (across the worker pool past
 //! `wide_from` men) and sets the rig's bones, on the main thread. A clavicle's lift (the rig's one
 //! state) lives here.
+//!
+//! His 17 bones too (step 5c, #1505): his parts are registered (`set_parts`, a node a bone) and his
+//! `queue` sets each bone from its part's place there and then, as `HumanBody._update_skeleton`'s loop
+//! did (the part's global transform into the skeleton's space): at his tick, where `_track_carry` has
+//! just read the same places (nothing moves his parts between), so the same transforms. The poses are
+//! kept for `run`, which reads only what they don't cover.
 
-use godot::classes::Skeleton3D;
+use godot::classes::{Node3D, Skeleton3D};
 use godot::prelude::*;
 use std::collections::HashMap;
 use std::sync::mpsc::channel;
@@ -432,10 +438,25 @@ pub fn pose(rig: &Rig, poses: &mut [T], lift: &mut [(f64, f64)], dt: f64, on: bo
 
 // --- Godot's handle ----------------------------------------------------------------------------
 
+/// His nodes are held as handles and only checked alive each tick (`is_instance_valid`):
+/// `try_from_instance_id` a node, with its class check, cost more than reading and setting the 17
+/// together (0.08 of 0.23 ms a frame, day +25).
 struct Man {
-    skeleton: InstanceId,
+    skeleton: Gd<Skeleton3D>,
     rig: Arc<Rig>,
     lift: Vec<(f64, f64)>,
+    /// Bone index -> the part it follows (`set_parts`; none: a bone not set from a part).
+    parts: Vec<Option<Gd<Node3D>>>,
+    /// His pelvis' bone (-1: none): `queue` gives back where it is, for his culling box.
+    pelvis: i64,
+}
+
+/// A queued man: his tick's dt and drive, and the bones `queue` set (bone, pose).
+struct Queued {
+    id: i64,
+    dt: f64,
+    drive: Drive,
+    set: Vec<(usize, T)>,
 }
 
 /// One queued man's work, as it goes to a worker and back.
@@ -458,7 +479,7 @@ pub struct RigCore {
     base: Base<RefCounted>,
     men: HashMap<i64, Man>,
     next: i64,
-    queued: Vec<(i64, f64, Drive)>,
+    queued: Vec<Queued>,
     /// From how many queued men `run` spreads the maths across the worker pool (0: never).
     #[var]
     wide_from: i64,
@@ -538,14 +559,14 @@ impl RigCore {
         }
         let id = self.next;
         self.next += 1;
-        self.men.insert(id, Man { skeleton: skeleton.instance_id(), rig: Arc::new(Rig::new(dr, sh, bones)), lift });
+        self.men.insert(id, Man { skeleton, rig: Arc::new(Rig::new(dr, sh, bones)), lift, parts: Vec::new(), pelvis: -1 });
         id
     }
 
     #[func]
     fn remove(&mut self, id: i64) {
         self.men.remove(&id);
-        self.queued.retain(|q| q.0 != id);
+        self.queued.retain(|q| q.id != id);
     }
 
     #[func]
@@ -574,12 +595,58 @@ impl RigCore {
         }
     }
 
-    /// Him for the next `run`: his tick's dt and drive (14 floats, `Drive::from`; empty for none).
+    /// The parts his bones follow (`HumanBody._bone_parts`' nodes, bone i the i-th; null for none),
+    /// and his pelvis' bone. Again whenever his parts are made anew (limp, up again).
     #[func]
-    fn queue(&mut self, id: i64, dt: f64, drive: PackedFloat32Array) {
-        if self.men.contains_key(&id) {
-            self.queued.push((id, dt, Drive::from(drive.as_slice())));
+    fn set_parts(&mut self, id: i64, parts: VarArray, pelvis: i64) {
+        if let Some(m) = self.men.get_mut(&id) {
+            m.pelvis = pelvis;
+            m.parts = parts
+                .iter_shared()
+                .map(|v| v.try_to::<Gd<Node3D>>().ok())
+                .collect();
         }
+    }
+
+    /// Him for the next `run`: his tick's dt and drive (14 floats, `Drive::from`; empty for none).
+    /// `bones` (step 5c): 0, his 17 left as they are; 1, each set now from its part's global
+    /// transform, a part out of the tree included (his tick: `_track_carry`'s places, the same
+    /// read); 2, only parts in the tree (limp, a test). A freed part's bone keeps its pose. The
+    /// skeleton's own transform is read now. Gives back his pelvis in the skeleton's space (its
+    /// bone's origin: `_keep_in_cull_box`'s point) when it was set from a part in the tree; else
+    /// +INF (the script works it out); NaN if he isn't registered (nothing set or queued).
+    #[func]
+    fn queue(&mut self, id: i64, dt: f64, drive: PackedFloat32Array, bones: i64) -> Vector3 {
+        let none = Vector3::new(real::NAN, real::NAN, real::NAN);
+        let mut pelvis = Vector3::new(real::INFINITY, real::INFINITY, real::INFINITY);
+        let Some(m) = self.men.get(&id) else { return none };
+        let mut set = Vec::new();
+        if bones != 0 && !m.parts.is_empty() {
+            if !m.skeleton.is_instance_valid() {
+                return none;
+            }
+            let mut sk = m.skeleton.clone();
+            let inv = sk.get_global_transform().affine_inverse();
+            let n = (sk.get_bone_count().max(0) as usize).min(m.parts.len());
+            set.reserve(n);
+            for (i, part) in m.parts.iter().enumerate().take(n) {
+                let Some(part) = part else { continue };
+                if !part.is_instance_valid() {
+                    continue;
+                }
+                if bones == 2 && !part.is_inside_tree() {
+                    continue;
+                }
+                let pose = inv * part.get_global_transform();
+                sk.set_bone_pose(i as i32, pose);
+                if i as i64 == m.pelvis && (bones == 2 || part.is_inside_tree()) {
+                    pelvis = pose.origin;
+                }
+                set.push((i, T::from_godot(&pose)));
+            }
+        }
+        self.queued.push(Queued { id, dt, drive: Drive::from(drive.as_slice()), set });
+        pelvis
     }
 
     /// Every queued man's rig posed and set: `on` DeformRig.on, `tuning` the 9 clavicle numbers.
@@ -599,15 +666,27 @@ impl RigCore {
         // Read what the rigs hang from (main thread).
         let mut jobs: Vec<Job> = Vec::with_capacity(queued.len());
         let mut skels: HashMap<i64, Gd<Skeleton3D>> = HashMap::with_capacity(queued.len());
-        for (id, dt, drive) in queued {
+        for Queued { id, dt, drive, set } in queued {
             let Some(m) = self.men.get(&id) else { continue };
-            let Ok(sk) = Gd::<Skeleton3D>::try_from_instance_id(m.skeleton) else { continue };
+            if !m.skeleton.is_instance_valid() {
+                continue;
+            }
+            let sk = m.skeleton.clone();
             if sk.get_bone_count().max(0) as usize != m.rig.bones {
                 continue;
             }
             let mut poses = vec![IDENT; m.rig.bones];
+            let mut have = vec![false; m.rig.bones];
+            for (b, p) in set {
+                if b < m.rig.bones {
+                    poses[b] = p;
+                    have[b] = true;
+                }
+            }
             for &b in &m.rig.reads {
-                poses[b] = T::from_godot(&sk.get_bone_pose(b as i32));
+                if !have[b] {
+                    poses[b] = T::from_godot(&sk.get_bone_pose(b as i32));
+                }
             }
             skels.insert(id, sk);
             let n = m.rig.dr.len() + m.rig.sh.len();

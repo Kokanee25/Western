@@ -762,6 +762,7 @@ func _build() -> void:
 			shape.position = ((c[0] as Vector3) + (c[1] as Vector3)) * 0.5 - center
 			part.add_child(shape)
 		parts[sid] = part
+		_parts_made += 1
 		var vis := Node3D.new()
 		vis.name = "Visual"
 		part.add_child(vis)
@@ -1249,9 +1250,21 @@ func _cloth(what: String, colour: Color, style: StringName, cull_back := true) -
 func _update_skeleton(placed := {}, dt := 0.0) -> void:
 	if skeleton == null:
 		return
-	var inv := skeleton.global_transform.affine_inverse()
 	var rig_native := flat_skeleton and native_rig and rig_core != null
-	var flat := flat_skeleton and not rig_native
+	# Native (step 5c): his 17 bones set by rig_core from his parts' places at his queue (the same
+	# places as `placed`: _track_carry read them just now), then his rig. Else (no plugin, not
+	# registered) the 17 here, and his rig flat.
+	if rig_native and native_bones:
+		var pelvis := _skel_rig_native(dt, 2 if placed.is_empty() else 1)
+		if not is_nan(pelvis.x):
+			_pose_fingers()
+			if limp or is_inf(pelvis.x):
+				_keep_in_cull_box(skeleton.global_transform.affine_inverse())
+			else:
+				_keep_in_cull_box(Transform3D.IDENTITY, pelvis)
+			return
+	var inv := skeleton.global_transform.affine_inverse()
+	var flat := flat_skeleton
 	if flat and _skel_poses.size() != skeleton.get_bone_count():
 		_skel_poses.resize(skeleton.get_bone_count())
 	for i in _bone_parts.size():
@@ -1270,8 +1283,8 @@ func _update_skeleton(placed := {}, dt := 0.0) -> void:
 		skeleton.set_bone_pose(i, pose)
 		if flat:
 			_skel_poses[i] = pose
-	if rig_native:
-		_skel_rig_native(dt)
+	if rig_native and not native_bones and not is_nan(_skel_rig_native(dt, 0).x):
+		pass  # (the A/B's before: the 17 here, the rig native)
 	elif flat:
 		_skel_rig_pose(dt)
 	else:
@@ -1380,13 +1393,20 @@ static var rig_core: Object = ClassDB.instantiate(&"RigCore") \
 		if ClassDB.class_exists(&"RigCore") and not "--rig-core=script" in OS.get_cmdline_user_args() else null
 ## The A/B switch (perf_bench `--rig-ab`): on, the rig native (with `flat_skeleton`); off, flat GDScript.
 static var native_rig := true
+## The A/B switch (perf_bench `--bones-ab`, step 5c): on, his 17 bones set by rig_core too; off, by
+## the loop in `_update_skeleton` (the rig still native).
+static var native_bones := true
 ## While PeopleTick runs everyone's tick (`rig_batch_open`), a standing man is only queued, and
 ## PeopleTick poses every queued man's rig in one call after the last tick (`rig_batch_run`). Else
 ## (limp, a test, a pose set outside the tick) his rig is posed there and then.
 static var _rig_batch := false
-## His id in rig_core (-1: not registered); his rig's `_skel_rig_n` when he was.
+## His id in rig_core (-1: not registered); his rig's `_skel_rig_n` when he was; `_parts_made` when
+## his parts were given it (`set_parts`).
 var _rig_id := -1
 var _rig_n := -1
+var _rig_parts := -1
+## Counts each time his parts are made anew (built, limp, up again): rig_core is given them again.
+var _parts_made := 0
 
 
 static func rig_batch_open() -> void:
@@ -1428,6 +1448,7 @@ func _rig_register() -> void:
 			sh_f.append_array(_twelve(t))
 	_rig_id = rig_core.add(skeleton, dr_i, dr_f, sh_i, sh_f, lifts)
 	_rig_n = _skel_rig_n
+	_rig_parts = -1
 	if _rig_id < 0:
 		push_error("%s: rig_core refused his rig" % name)
 
@@ -1439,12 +1460,22 @@ static func _twelve(t: Transform3D) -> PackedFloat32Array:
 			t.origin.x, t.origin.y, t.origin.z])
 
 
-## His rig's poses by rig_core: queued for PeopleTick's one call, or posed now (`_rig_batch`).
-func _skel_rig_native(dt: float) -> void:
+## His 17 bones set by rig_core now (`bones`: RigCore.queue's 1, from his tick's places, or 2, only
+## parts in the tree) and his rig's poses queued for PeopleTick's one call, or posed now
+## (`_rig_batch`). His pelvis in the skeleton's space (RigCore.queue: +INF, work it out), or NaN if
+## rig_core hasn't him (nothing set: the script does it all).
+func _skel_rig_native(dt: float, bones: int) -> Vector3:
 	if _rig_id < 0 or _rig_n != _deform.size() * 100 + _shoulders.size():
 		_rig_register()
 		if _rig_id < 0:
-			return
+			return Vector3(NAN, NAN, NAN)
+	if _rig_parts != _parts_made:
+		var nodes := []
+		for sid in _bone_parts:
+			var part: Variant = parts.get(sid)
+			nodes.append(part if part is Node3D and is_instance_valid(part) else null)
+		rig_core.set_parts(_rig_id, nodes, _bone_parts.find(&"pelvis"))
+		_rig_parts = _parts_made
 	var drive := PackedFloat32Array()
 	if DeformRig.on and not _deform.is_empty():
 		var d := _deform_drive()
@@ -1459,9 +1490,12 @@ func _skel_rig_native(dt: float) -> void:
 		var e1: Vector2 = ex[1]
 		if e0 != Vector2.ZERO or e1 != Vector2.ZERO or w0 != 0.0 or w1 != 0.0:
 			drive = PackedFloat32Array([e0.x, e0.y, e1.x, e1.y, q0.x, q0.y, q0.z, q0.w, q1.x, q1.y, q1.z, q1.w, w0, w1])
-	rig_core.queue(_rig_id, dt, drive)
+	var pelvis: Vector3 = rig_core.queue(_rig_id, dt, drive, bones)
+	if is_nan(pelvis.x):
+		return pelvis
 	if not _rig_batch:
 		rig_core.run(DeformRig.on, skel_tuning())
+	return pelvis
 
 
 ## The deform rig's poses and the shoulder helpers', set, from the 17 in `_skel_poses`: the maths
@@ -1561,19 +1595,26 @@ var _cull_box := CULL_BOX
 
 ## Moves the box when a part is outside it: every part while he's limp (each frame), else his
 ## pelvis (each tick: a man got up away from where he fell, a crawl).
-func _keep_in_cull_box(inv: Transform3D) -> void:
+## `pelvis`: his pelvis in the skeleton's space when it's known (RigCore.queue's, standing), else
+## read from his parts with `inv`.
+func _keep_in_cull_box(inv: Transform3D, pelvis := Vector3.INF) -> void:
 	var inside := _cull_box.grow(-CULL_MARGIN)
 	var lo := Vector3.INF
 	var hi := -Vector3.INF
 	var out := false
-	for sid: StringName in (parts.keys() if limp else [&"pelvis"]):
-		var part: Node3D = parts.get(sid)
-		if part == null or not is_instance_valid(part) or not part.is_inside_tree():
-			continue
-		var p := inv * part.global_position
-		out = out or not inside.has_point(p)
-		lo = lo.min(p)
-		hi = hi.max(p)
+	if pelvis != Vector3.INF:
+		out = not inside.has_point(pelvis)
+		lo = pelvis
+		hi = pelvis
+	else:
+		for sid: StringName in (parts.keys() if limp else [&"pelvis"]):
+			var part: Node3D = parts.get(sid)
+			if part == null or not is_instance_valid(part) or not part.is_inside_tree():
+				continue
+			var p := inv * part.global_position
+			out = out or not inside.has_point(p)
+			lo = lo.min(p)
+			hi = hi.max(p)
 	if not out:
 		return
 	if not limp:
@@ -1618,6 +1659,10 @@ func _pose_deform(dt: float) -> void:
 
 ## What drives his clavicles this tick, [extra lift a side, a clip's turn a side, its weight a
 ## side], from his pose and clips (his own data only: the skeleton's half on a worker reads it).
+## DeformRig.CLAVICLES' arms, in its order.
+const CLAVICLE_ARMS: Array[StringName] = [&"upper_arm_r", &"upper_arm_l"]
+
+
 func _deform_drive() -> Array:
 	var target: Dictionary = POSES.get(pose, {}) if not limp else {}
 	var extra := [Vector2.ZERO, Vector2.ZERO]
@@ -1636,8 +1681,7 @@ func _deform_drive() -> Array:
 			var lq: Variant = _pose_lib.get(cid) if lw > 0.0 else null
 			var lk := 0.0
 			if lq != null:
-				var arm := StringName("upper_arm_" + String(cid).right(1))
-				lk = lw * float(_lib.clav_k.get(cid, 1.0)) * (1.0 - clampf(float(_injury_w.get(arm, 0.0)), 0.0, 1.0))
+				lk = lw * float(_lib.clav_k.get(cid, 1.0)) * (1.0 - clampf(float(_injury_w.get(CLAVICLE_ARMS[k], 0.0)), 0.0, 1.0))
 			if pq != null and lk > 0.0:
 				# Both: the library's under the played clip's, as the joints are layered.
 				clip[k] = (lq as Quaternion).slerp(pq, cw)
@@ -2507,6 +2551,7 @@ func _rebuild_rig() -> void:
 		for c in rb.get_children():
 			c.reparent(part, false)
 		parts[sid] = part
+		_parts_made += 1
 	for c in get_children():
 		if c is Joint3D:
 			c.queue_free()
@@ -5580,6 +5625,7 @@ func go_limp(push := Vector3.ZERO) -> void:
 			c.reparent(rb, true)
 		bodies[sid] = rb
 		parts[sid] = rb
+		_parts_made += 1
 	_scale_inertia(bodies)
 	_spare_ragdoll(bodies, rig)
 	_through_the_player(bodies)

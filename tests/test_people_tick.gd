@@ -269,29 +269,39 @@ func test_the_native_rig_is_the_scripts_rig() -> void:
 		await _native_rig_matches(man)
 
 
+## Each fourth frame his bones by rig_core and by the flat script, from the same start (his 17 scrambled
+## first, so each side must set them itself: step 5c's native 17): now and batched, from his tick's
+## places (`_carry_new`) and from the parts in the tree (`{}`, as limp); the last time with his left
+## hand out of the tree (its bone keeps its pose either way).
 func _native_rig_matches(man: HumanBody) -> void:
 	man.set_pose(&"hands_up")
 	var dt := 1.0 / 60.0
 	var core: Object = HumanBody.rig_core
 	var compared := 0
+	var hand: Node3D = man.parts[&"hand_l"]
+	var hand_parent: Node = hand.get_parent()
 	for f in 24:
 		await physics_frames(1)
 		if f % 4 != 3:
 			continue
 		var batched := f % 8 == 7
+		var placed: Dictionary = man._carry_new if f < 16 else {}
+		if f == 23:
+			hand_parent.remove_child(hand)
 		# The same lifts on both sides to start.
 		var lifts := PackedVector2Array()
 		for e in man._deform:
 			lifts.append(e.lift)
 		HumanBody.native_rig = true
-		man._update_skeleton(man._carry_new, dt)  # (registers him the first time)
+		man._update_skeleton(placed, dt)  # (registers him the first time)
 		core.set_lifts(man._rig_id, lifts)
+		_scramble_17(man)
 		if batched:
 			HumanBody.rig_batch_open()
-			man._update_skeleton(man._carry_new, dt)
+			man._update_skeleton(placed, dt)
 			HumanBody.rig_batch_run()
 		else:
-			man._update_skeleton(man._carry_new, dt)
+			man._update_skeleton(placed, dt)
 		var native := []
 		for b in man.skeleton.get_bone_count():
 			native.append(man.skeleton.get_bone_pose(b))
@@ -299,8 +309,14 @@ func _native_rig_matches(man: HumanBody) -> void:
 		for k in man._deform.size():
 			man._deform[k].lift = lifts[k]
 		HumanBody.native_rig = false
-		man._update_skeleton(man._carry_new, dt)
+		_scramble_17(man)
+		man._update_skeleton(placed, dt)
 		HumanBody.native_rig = true
+		if f == 23:
+			hand_parent.add_child(hand)
+			var hb := man._bone_parts.find(&"hand_l")
+			check(man.skeleton.get_bone_pose(hb).is_equal_approx(_SCRAMBLED),
+					"%s: a part out of the tree leaves its bone as it was" % man.name)
 		var worst := 0.0
 		for b in man.skeleton.get_bone_count():
 			var w: Transform3D = man.skeleton.get_bone_pose(b)
@@ -310,8 +326,21 @@ func _native_rig_matches(man: HumanBody) -> void:
 		check(worst < 1e-4, "%s, frame %d (%s): every bone as the script's (worst %f)" % [man.name, f, "batched" if batched else "now", worst])
 		for k in man._deform.size():
 			check((man._deform[k].lift - nl[k]).length() < 1e-5, "%s, frame %d: clavicle %d lifted the same" % [man.name, f, k])
+		# The culling box's point: his pelvis in the skeleton's space, as the script reads it.
+		var pv: Vector3 = man._skel_rig_native(dt, 1)
+		var want := man.skeleton.global_transform.affine_inverse() * (man.parts[&"pelvis"] as Node3D).global_position
+		check(pv.distance_to(want) < 1e-5, "%s, frame %d: his pelvis for the culling box (%s, %s)" % [man.name, f, pv, want])
 		compared += 1
 	check(compared == 6, "%s: compared six times" % man.name)
+
+
+var _SCRAMBLED := Transform3D(Basis(Vector3(0.3, 0.9, 0.1).normalized(), 0.7), Vector3(0.2, -0.4, 0.9))
+
+
+## His 17 bones set to one wrong pose.
+func _scramble_17(man: HumanBody) -> void:
+	for i in man._bone_parts.size():
+		man.skeleton.set_bone_pose(i, _SCRAMBLED)
 
 
 # --- The bands (step 4b) ----------------------------------------------------------------------

@@ -117,6 +117,9 @@ var threads_ab := false
 ## the flat GDScript; --rig-wide-ab, RigCore's maths across the worker pool (wide_from 1) against one thread.
 var rig_ab := false
 var rig_wide_ab := false
+## --bones-ab (step 5c, #1505): the 17 bones set by RigCore (HumanBody.native_bones) against the loop in
+## GDScript, the rig native both ways.
+var bones_ab := false
 
 
 func _initialize() -> void:
@@ -187,6 +190,8 @@ func _initialize() -> void:
 			flat_ab = true
 		elif a == "--rig-ab":
 			rig_ab = true
+		elif a == "--bones-ab":
+			bones_ab = true
 		elif a == "--rig-wide-ab":
 			rig_wide_ab = true
 		elif a == "--threads-ab":
@@ -831,6 +836,8 @@ func _run_valley() -> void:
 			entry["flat_ab"] = await _switch_ab(ab_blocks, "flat")
 		if rig_ab:
 			entry["rig_ab"] = await _switch_ab(ab_blocks, "rig")
+		if bones_ab:
+			entry["bones_ab"] = await _switch_ab(ab_blocks, "bones")
 		if rig_wide_ab:
 			entry["rig_wide_ab"] = await _switch_ab(ab_blocks, "rig_wide")
 		if threads_ab:
@@ -1192,6 +1199,8 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 			se.flat_look = on
 		elif which == "rig":
 			hb.native_rig = on
+		elif which == "bones":
+			hb.native_bones = on
 		elif which == "rig_wide":
 			if hb.rig_core != null:
 				hb.rig_core.wide_from = 1 if on else 0
@@ -1210,6 +1219,7 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	hb.flat_skeleton = true
 	se.flat_look = true
 	hb.native_rig = true
+	hb.native_bones = true
 	if hb.rig_core != null:
 		hb.rig_core.wide_from = 0
 	settings.people_threads = was_threads
