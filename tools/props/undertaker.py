@@ -252,8 +252,20 @@ def tool_rack():
         dress(RAW, [box([0.28, -0.04, 0.06], [0.07, 0.06, 0.4], [0, 0, 0]), box([0.46, -0.04, 0.06], [0.07, 0.06, 0.3])]),  # a jointer plane and a smoothing plane
         dress(RAW, [box([x, 0.2, 0.04], [0.025, 0.02, 0.025]) for x in (-0.5, -0.3, 0.28, 0.46)]),  # the pegs
         dress(IRON, [box([0.6, 0.0, 0.05], [0.02, 0.3, 0.012]), box([0.6, 0.15, 0.05], [0.14, 0.012, 0.012])]),  # a try square
+        # (#1517, U8's critic: the workroom "one bench, one trough and a coat": the rack full, a cabinetmaker's kit (Sargent's
+        # and Greenlee's lists of the 1880s): a row of firmer chisels in a strap, a drawknife across the foot, a claw hammer,
+        # a brace's bits, a marking gauge.)
+        dress(RAW, [box([x, 0.13, 0.045], [0.026, 0.09, 0.026]) for x in (-0.16, -0.11, -0.06, -0.01, 0.04, 0.09)] +  # chisels' handles
+              [box([0.0, -0.2, 0.05], [0.04, 0.03, 0.03]), box([0.38, -0.2, 0.05], [0.04, 0.03, 0.03])] +  # the drawknife's two handles
+              [box([-0.21, -0.12, 0.05], [0.025, 0.24, 0.025])] +  # the hammer's handle
+              [box([0.55, -0.2, 0.05], [0.16, 0.025, 0.02]), box([0.6, -0.2, 0.07], [0.025, 0.025, 0.06])]),  # a marking gauge
+        dress(IRON, [box([x, 0.05, 0.04], [0.016, 0.1, 0.004]) for x in (-0.16, -0.11, -0.06, -0.01, 0.04, 0.09)] +  # their blades
+              [box([-0.04, 0.1, 0.05], [0.3, 0.03, 0.008])] +  # the strap
+              [box([0.19, -0.2, 0.05], [0.36, 0.03, 0.006])] +  # the drawknife's blade
+              [box([-0.21, 0.0, 0.05], [0.1, 0.03, 0.03])] +  # the hammer's head
+              [box([x, -0.06, 0.045], [0.008, 0.16, 0.008]) for x in (0.12, 0.15, 0.18, 0.21)]),  # auger bits on a nail
     ]
-    return prop("tool_rack", "His tool rack (#1181): a pine board with pegs hung on the workroom's wall, two panel saws, a jointer and a smoothing plane, a try square (drawn on). Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
+    return prop("tool_rack", "His tool rack (#1181; #1517 full): a pine board with pegs hung on the workroom's wall, two panel saws, a jointer and a smoothing plane, a try square, a row of chisels in a strap, a drawknife, a claw hammer, auger bits and a marking gauge (drawn on). Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
                 [back], wood="weathered_pine", hangs={"nails": [[-0.55, 0.0, 0.004], [0.55, 0.0, 0.004]]}, drawn_bounds=True)
 
 
@@ -481,6 +493,19 @@ def ice_shell(part):
     return {"look": "glass:ice_shell", "draw": mesh("ice_bin", part)}
 
 
+def ice_box_shell(size, at, yaw):
+    """The cooler's ice's glass (#1487): a box ICE_SHELL proud of the baked block all round, drawn in `glass:ice_shell`.
+    (#1517: U8 renamed the bin's `ice_shell` to take a baked part and this call broke the factory's run from the cooler on.)"""
+    return {"look": "glass:ice_shell", "draw": {"shape": "boxes", "boxes": [box(at, [v + 2 * ICE_SHELL for v in size], [0.0, yaw, 0.0])]}}
+
+
+def ice_milk(m, part):
+    """A block's milky heart (#1517, U9: an opaque baked core read "a bar of soap in glass"): the baked core's shape drawn in
+    `glass:ice_milk`, half clear, no edge of its own, so it clouds the clear block's middle and fades into its rim."""
+    m.update({"look": "glass:ice_milk", "draw": mesh("ice_bin", part)})
+    return m
+
+
 def _ice(id_, size, at, kind="trim"):
     return member(id_, kind, size, at, wood="stone", look="glass:ice")
 
@@ -500,11 +525,11 @@ def ice_bin():
     top = 0.04 + sd
     bx, by, bz = ICE_BLOCK
     for k, (x, z) in enumerate(ICE_BLOCKS):
-        b = drawn(_ice("block%d" % k, [bx, by, bz], [x, top + by * 0.5, z], "trim"), "ice_bin", "Block%d" % k)
+        b = ice_milk(_ice("block%d" % k, [bx, by, bz], [x, top + by * 0.5, z], "trim"), "Block%d" % k)
         b["dress"] = [ice_shell("Shell%d" % k)]
         ms.append(b)
     (cx, cz), csize, cyaw = ICE_CHIP
-    ch = drawn(_ice("chip", list(csize), [cx, top + by + csize[1] * 0.5, cz]), "ice_bin", "Chip")
+    ch = ice_milk(_ice("chip", list(csize), [cx, top + by + csize[1] * 0.5, cz]), "Chip")
     ch["dress"] = [ice_shell("ShellChip")]
     ms.append(ch)
     return prop("ice_bin", "The ice bin (#1181, baked #1474; ice cut in winter and kept in sawdust, the period note): a planked pine box 1.3 by 0.9 by 0.64, red-brown sawdust 30 cm deep heaped round four blocks of pond ice 40 by 42 by 36 cm standing in it, sunk 15 cm in a full bin (#1490), their tops proud of the bin, a fifth block laid across two. Each block clear glass at its rim, its edges melted round, milky at its heart (#1511). The ice is members (they don't burn). 10 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
@@ -526,7 +551,7 @@ def corpse_cooler():
     ms.append(drawn(member("ice_pan", "trim", [0.8, 0.06, 0.5], [0.15, y0 + 0.04 + 0.03, 0], wood="iron"), "corpse_cooler", "Pan"))
     for name, size, x, yaw in (("ice1", [0.34, 0.18, 0.4], -0.02, 4.0), ("ice2", [0.3, 0.16, 0.38], 0.34, -5.0)):
         ice = drawn(_ice(name, size, [x, y0 + 0.04 + 0.06 + size[1] * 0.5, 0.0]), "corpse_cooler", name.capitalize())
-        ice["dress"] = [ice_shell(size, ice["at"], yaw)]  # (#1487: glass over the baked ice, as the bin's)
+        ice["dress"] = [ice_box_shell(size, ice["at"], yaw)]  # (#1487: glass over the baked ice)
         ms.append(ice)
     ms[4]["dress"] = [baked("corpse_cooler", "Lining")]  # the zinc lining, its cap over the walls' tops and the drain, on the floor board
     # #1477 (the critic: "an open wooden trough"): the lid hinged open, standing on the back wall's top (to the cellar's wall),
@@ -759,9 +784,10 @@ def melt_sawdust():
     # Baked (model `melt_sawdust`): a low heap of sawdust gone dark with melt, and the water standing round it on the flags.
     # (#1511: an opaque pool read "a decal" (grey) or "a doormat" (near black): the water and its damp rim see-through,
     # `glass:meltwater` and `glass:damp`, so the flags show through them darker; the heap in loose clods.)
-    m = drawn(member("heap", "post", [0.6, 0.04, 0.45], [0, 0.02, 0], wood="hay"), "melt_sawdust", "Heap")
+    # (#1517, U9: the clods read "flat brown cutouts with pebbles": one low soft heap, 6 cm, four round clods off its side.)
+    m = drawn(member("heap", "post", [0.56, 0.06, 0.44], [0, 0.03, 0], wood="hay"), "melt_sawdust", "Heap")
     m["dress"] = [{"look": "glass:damp", "draw": mesh("melt_sawdust", "Damp")}, {"look": "glass:meltwater", "draw": mesh("melt_sawdust", "Water")}]
-    return prop("melt_sawdust", "Wet sawdust and meltwater (#1503; #1511 the water see-through): loose clods of sawdust shovelled out of the ice bin, dark with melt, and a shallow pool of water standing round them on the flags, glossy, the flags darker through it, a damp rim round it. 1 physics body. Written by tools/props/undertaker.py.",
+    return prop("melt_sawdust", "Wet sawdust and meltwater (#1503; #1511 the water see-through; #1517 a heap): a low soft heap of sawdust shovelled out of the ice bin, dark with melt, a few clods off its side, and a shallow pool of water standing round them on the flags, glossy, the flags darker through it, a damp rim round it. 1 physics body. Written by tools/props/undertaker.py.",
                 [m], wood="hay")
 
 
@@ -783,6 +809,20 @@ def lids_leaning():
     m = drawn(member("lids", "post", list(LIDS_BOX), [0, LIDS_BOX[1] * 0.5, 0], wood="weathered_pine", solid=0.12), "lids_leaning", "Lids")
     m["dress"] = [baked("lids_leaning", p) for p in ("LidStained", "Batten")]
     return prop("lids_leaning", "Coffin lids leant against the wall (#1503): three toe-pincher lids made ahead, two in planed pine and one stained, stood on their feet on a floor batten, staggered, faces to the room. One body, their bounds. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+                [m], wood="weathered_pine")
+
+
+BOARDS_BOX = (1.0, 2.0, 0.46)   # (#1517) the leant boards' bounds (their tops at -z: the wall); the bake stands them inside it
+BOARDS_LEAN = 10.0              # degrees off upright
+
+
+def boards_leaning():
+    # Baked (model `boards_leaning`): coffin boards stood on end and leant on the wall (#1517: the target painting's
+    # workroom has boards against every wall; U8's critic: "one bench, one trough and a coat"). One member, their bounds.
+    W, H, D = BOARDS_BOX
+    m = drawn(member("boards", "post", [W, H, D], [0, H * 0.5, 0], wood="weathered_pine", solid=0.1), "boards_leaning", "Boards")
+    m["dress"] = [baked("boards_leaning", "Rough")]
+    return prop("boards_leaning", "Coffin boards leant against the wall (#1517): six planed and rough pine boards 1.7 to 2.05 m long, 7/8 in, 18 to 30 cm wide, stood on end and leant on the wall, staggered, the cabinetmaker's stock for the next coffins. One body, their bounds. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
                 [m], wood="weathered_pine")
 
 
@@ -894,8 +934,8 @@ HALF_WALLS = (0, 1, 2, 5)   # the walls glued up so far (the outline's: 0, 1 the
 def coffin_half():
     # A toe-pincher on its trestles half made, in planed pine: its bottom, the head, the foot and one side glued and nailed
     # up, the other side's boards not yet on (open to the room); two handscrews hold the corners while the glue sets, a
-    # bar clamp across from head to foot, shavings in the box. Drawn by U2's `coffin_pine` parts, its clamps baked.
-    ms, L, W = _coffin_members(HEX, HEX_H, PINE, PINE_TOP, True, False, 0, "half", "coffin_pine")
+    # bar clamp across from head to foot, shavings in the box. Its box and clamps baked (`coffin_half`, #1517: its own fresh-planed pine).
+    ms, L, W = _coffin_members(HEX, HEX_H, PINE, PINE_TOP, True, False, 0, "half", "coffin_half")  # (#1517: its own bake, fresh pine)
     keep = [ms[0]] + [ms[1 + i] for i in HALF_WALLS]
     keep[0]["dress"] = [baked("coffin_half", p) for p in ("Clamps", "Screws", "Curls")]
     return prop("coffin_half", "A coffin half made (#1506; the cabinetmaker-undertaker built each to order, Habenstein and Lamers): a toe-pincher in planed pine on the workroom's trestles, its bottom, head, foot and one side glued and nailed up, the other side not yet on; two handscrews on its corners, a bar clamp from head to foot, shavings in it. %.2f m long. 5 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % L,
@@ -915,7 +955,7 @@ def clamp_rack():
                 [b], wood="weathered_pine", hangs={"nails": [[-0.55, 0.0, 0.004], [0.55, 0.0, 0.004]]}, drawn_bounds=True)
 
 
-BATCH_U7 = [price_board, handle_board, linen_pile, coffin_half, clamp_rack]
+BATCH_U7 = [price_board, handle_board, linen_pile, coffin_half, clamp_rack, boards_leaning]
 
 
 BATCH_U6 = [ice_tools, melt_sawdust, shavings, lids_leaning, linen_shelf, flower_stand, mourning_card]

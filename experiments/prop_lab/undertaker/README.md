@@ -213,6 +213,29 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
 - Bodies: +8 (the coat pegs), -1 (the lid). Views: workroom_east, bench, counter, showroom_front, store_west, embalming, ice,
   ice_bin (`requests/render/out/undertaker-u8/`).
 
+## U9, the last DIFFERENTs (#1517)
+
+- **The half-made coffin's grey was not the bake.** `coffin_pine`'s albedo and occlusion are pale on the inside faces
+  (occlusion 252/255 in its islands) and its walls' normals point in: the bake was clean. Facing 90 its one long side stood
+  between the yard window (x 0) and its inside, which took only the room's fill: turned to 270, its open side to the window.
+  It bakes its own box now (`coffin_half`: Base, Wall0, 1, 2, 5 in `pine_fresh`, paler than the stock's `pine_raw`); the
+  handscrews' `maple` paler (also the clamp rack's and the bench's mallet and plane).
+- **Ice, the sixth try, not a colour:** no opaque core. The core's shape is glass too (`Block0..3`, `Chip`, not baked),
+  `glass:ice_milk` (0.82/0.88/0.92, alpha 0.42) with a **negative edge** (-0.9: `bottle_glass.gdshader` thins it toward
+  its outline), so the cloud fades into the clear `ice_shell` instead of ending at a face.
+- **Melt:** one low soft heap (6 cm, its grid's skirt under the flags: `_heap(floor=)`; the old heap's flat skirt was a
+  plate round it) in `sawdust_melt` (the bin's red-brown, wetter) and four round clods.
+- **Bench:** a `bench_close` view in `render_valley.gd` (from 1.7 m in front of it).
+- **Workroom:** `boards_leaning` (new: six pine boards on end against a wall, one body) on the back wall (6.4, 11.67) and
+  the yard wall (0.36, 9.0); shavings `_e` by the trestles and `_f` at the bench's end; the tool rack full (chisels in a
+  strap, a drawknife, a hammer, auger bits, a gauge: drawn on). Bodies +4.
+- **Fixed:** `tools/props/undertaker.py` crashed at `corpse_cooler` since U8 (an old three-argument `ice_shell` call), so
+  every prop after it in the batch (U6's and U7's, `coffin_half`'s draw) was not rewritten: `ice_box_shell` now, the
+  cooler's file unchanged byte for byte.
+- **Critic** (`results/2026-12-04_undertaker_u9/critic.md`, one round; GPU one run): **the ice, the coffin half, the bench's
+  tools and the boards CLOSE**; the melt ("turtle-shaped pads"), the shavings ("paper scraps") and the drawn tool rack ("a dark
+  poster") DIFFERENT; the workroom ~35%: an empty middle (the target's bench stands in the floor with a carcass on it).
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min

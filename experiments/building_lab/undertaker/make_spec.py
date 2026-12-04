@@ -442,7 +442,9 @@ U7 = [
     # The workroom: a coffin half made on the trestles under the yard window, shavings round it; clamps on the front wall over
     # a second stack of boards; shavings under the bench, a nail keg at its end; sawdust trodden up from the hatch; a finished
     # pine coffin on the floor by the back wall; a pail of water by the stove for the glue.
-    {"id": "coffin_half", "kit": "coffin_half", "at": [1.9, TR, 7.6], "facing": 90, "use": "a coffin half made, glued up in its clamps"},
+    # (#1517: facing 90 its one long side stood between the yard window and its inside, lit by the fill alone, "a dark grey
+    # trough": its open side to the window now, the light falling in on its bottom and far side.)
+    {"id": "coffin_half", "kit": "coffin_half", "at": [1.9, TR, 7.6], "facing": 270, "use": "a coffin half made, glued up in its clamps"},
     {"id": "clamps", "kit": "clamp_rack", "at": [3.3, 1.45, 5.52], "facing": 0, "use": "his clamps on the wall"},
     {"id": "planks_3", "kit": "plank_stack", "at": [3.3, 0.0, 5.75], "facing": 0, "use": "coffin boards against the front wall"},
     {"id": "shavings_c", "kit": "shavings", "at": [7.4, 0.0, 6.75], "facing": 10, "use": "shavings under the bench"},
@@ -453,6 +455,13 @@ U7 = [
     {"id": "glue_water", "kit": "tin_pail", "at": [7.9, 0.0, 11.45], "facing": 0},
     # (#1511, the placement critic: "a coat on a peg") his black frock coat and hat on pegs by the bench, off the door's swing.
     {"id": "coat", "kit": "coat_pegs", "at": [6.05, 1.6, 5.52], "facing": 0, "use": "his coat and hat on pegs"},
+    # (#1517, U8's critic: "one bench, one trough and a coat"; the painting's boards against every wall, shavings drifted
+    # about the floor): coffin boards leant on the back wall (west of its door, clear of the hatch at z 10.25) and on the
+    # yard wall between its window and the hatch's walk; two more drifts of shavings by the trestles and the bench's end.
+    {"id": "boards_back", "kit": "boards_leaning", "at": [6.4, 0.0, 11.67], "facing": 180, "use": "coffin boards leant on the back wall"},
+    {"id": "boards_yard", "kit": "boards_leaning", "at": [0.36, 0.0, 9.0], "facing": 90, "use": "coffin boards leant on the yard wall"},
+    {"id": "shavings_e", "kit": "shavings", "at": [2.55, 0.0, 6.55], "facing": 35, "use": "shavings planed off by the trestles"},
+    {"id": "shavings_f", "kit": "shavings", "at": [8.9, 0.0, 6.75], "facing": 170, "use": "shavings swept to the bench's end"},
 ]
 spec["dressing"] = {"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom.", "batches": {"U0": U0, "U1": U1, "U6": U6, "U7": U7}}
 
