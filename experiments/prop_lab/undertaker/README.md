@@ -182,6 +182,32 @@ The U6 placement critic: "the back rooms read as working spaces; the front of th
 - **Traps met:** a board standing on an easel needs a member under it (the easel's member stops at the ledge, its legs
   above drawn on it); `watch_street` at the showroom window's middle wants a man's room.
 
+## U8, the props read right (#1511)
+
+U7's critics: the trimmings board, chair, nail keg and pails SAME; the half-made coffin "a grey trough", shavings "chain on a
+tray", linens "stacked plates", the wet floor "decals", the ice still "opaque boxes", the workroom "almost no tools on the bench".
+- **Ice (the fifth try; U3-U7 all an opaque block, its blue and shell changed each round):** a different idea, not a sixth
+  colour. Pond ice is clear at its rim and milky at its heart: each block is now a clear glass block (`Shell0..3`,
+  `ShellChip`: baked geometry, edges melted round 4 cm, drawn by the kit in `glass:ice_shell`, alpha 0.3, edge 0.5) round a
+  smaller milky core (`Block0..3`, `Chip`: `ice_core`, `ICE_CORE` 6 cm in from the faces, rounder, set high so the clear rim
+  shows over the sawdust and the sawdust through it). U6's rime patches (white rectangles) read "stamped icons": gone.
+- **Wet floor:** the white dashes run in lines on bare floor as well as the pools: the floor's (its joints, or the history's
+  melt run, #1187), not the puddles' (art's floor). The pools are now see-through (`glass:meltwater`, `glass:damp` a wider rim
+  under each), so the floor shows through them darker and their sheen is the lamp's; the heap is loose clods.
+- **Shavings:** no sheet (the drift's `_heap` showed as a tray); 48 ribbons (`_ribbon`: 2.5-4 cm wide, 1.2 mm, loose spirals
+  opening to a tail, squashed), the `shaving` finish paler (0.93/0.82/0.62). The same ribbons in `coffin_half` and on the bench.
+- **Linens:** `_fold` a soft pillow (domed, lumpy, rounded sides) 5 cm thick (`LINEN_FOLD`), three stacks on the shelf, a
+  towel hung over its front; the pile two stacks of 3 and 2, a sheet sagging over the table's front edge, the satin bigger and
+  draped down a stack's front onto the table.
+- **The coffin half made:** backlit under the yard window (x 1.0) it drew grey: the trestles moved to x 1.9, into the window's
+  light (the `lid` work place to x 2.6); handscrews 0.36 long with 6 cm jaws and 14 mm screws, the bar clamp heavier.
+- **The workroom:** U1's plane, saw and mallet were `dress` boxes at y 0.05: a dress draw is in the prop's space, so they lay
+  on the floor under the bench. `bench_tools` baked on its top (`BENCH_TOOLS`: a coffin's side board, a wooden jack plane on
+  it, a try square, a beech mallet, two chisels, offcuts, shavings); the lid off the bench (it covered the top); the
+  undertaker's coat and hat on `coat_pegs` by the bench (6.05, 1.6, 5.52); the order counter `store_counter` (oak, drawers).
+- Bodies: +8 (the coat pegs), -1 (the lid). Views: workroom_east, bench, counter, showroom_front, store_west, embalming, ice,
+  ice_bin (`requests/render/out/undertaker-u8/`).
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
