@@ -300,6 +300,11 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   carcass (6.3, 7.1) and carcass to the half-made coffin (3.3, 7.05), batch `U12`. Bodies +2.
 - The broom by the bench's west end on the front partition (5.72, 5.75); `workroom_west`'s camera at (3.6, 2.75, 6.2).
 
+- **Critic** (`results/2026-12-04_undertaker_u12/critic.md`, one round; GPU one run): **the leant boards SAME/CLOSE and the
+  coffin shells planed pine** (U11 "thatch", "burlap"); the bench's tools and shelf CLOSE (U11 bare); the room ~50% (U11 40%).
+  Still: the bench top "flat, unworn" at room light, the floor between stations bare, the litter "a straight strip", the
+  shavings "pasta" (one size), the carcass's open head reads "a crate", the saws flat cut-outs. Next: #1552.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
