@@ -117,7 +117,12 @@ GDScript): each man's rig registered once (`_rig_register`, his packed members),
 (`rig_batch_run`) reads the bones the rigs hang from, does every man's maths and sets the 12 bones; outside
 the tick (limp, a test) he's posed there and then. A clavicle's lift lives in RigCore then (`lifts`).
 `test_the_native_rig_is_the_scripts_rig` holds it to the flat GDScript within 1e-4 (a plain man and a Studio
-man, now and batched). The maths across the pool (`wide_from`) loses: off.
+man, now and batched; his 17 scrambled first, from `_carry_new` and from `{}`, a hand out of the tree). The maths
+across the pool (`wide_from`) loses: off. **His 17 too** (step 5c, #1505; `HumanBody.native_bones`, `perf_bench
+--bones-ab`): RigCore holds his parts (`set_parts`, again when `_parts_made` changes: built, limp, up) and his
+`queue` sets each bone from its part's global transform there and then (bones 1: his tick, the places
+`_track_carry` just read; 2: only parts in the tree, limp), keeps them for the run and gives back his pelvis for
+`_keep_in_cull_box`; a freed part's bone keeps its pose. NaN back: not registered, the script does it all.
 
 **HumanBody's tick** (more-cores step 2): standing, `_apply_pose` sets a pivot only when the pose
 turned it more than `POSE_EPS` (0.01°; `q_writes` counts the sets), `_track_carry` keeps the

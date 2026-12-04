@@ -134,6 +134,18 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    lines a point inside a loop of Dictionaries and lists (flat saved 0.09 ms at +56), so a native call a looking
    man would save hundredths. **Next:** the 17's loop native too (RigCore reading each part's place), then the
    prepare phase's physiology and pose maths.
+   **5c (#1505, 2026-12-04): the 17 native.** Measured first (Prof in the day +25 scene, ms a frame here):
+   people_skeleton 0.67 = his queue 0.39 (in Rust 0.23-0.28, the rest `_deform_drive`'s GDScript), the batch run
+   0.15, the culling box 0.05, the fingers 0.03. Inside the queue: the 17 reads 0.035, the 17 `set_bone_pose`s
+   0.065 (~0.5 µs a bone: the engine's, as costly from GDScript), and gdext's `try_from_instance_id` a node 0.08
+   (its class check). So the loop moved as is saved nothing (`--bones-ab` 0.62 → 0.64); what saved: his nodes held
+   as handles, the 17's poses kept for the run (no read-back), his pelvis handed back for the culling box (no
+   `inv` worked out standing), the drive's arm names constant. `--bones-ab` (the 17 in Rust against the GDScript
+   loop, the rig native both): people_skeleton **day +25** 0.60 → 0.55, **day +56** 1.21 → 1.02. `--rig-ab` (all
+   native against flat GDScript, one game each): **day +25** 1.03 → 0.65, **night +25** 1.50 → 1.04, **day +56**
+   1.48 → 0.89, **night +56** 2.48 → 1.73 (the workspace ran ~1.3× slower than 5b's day). The people and frame
+   columns are within the noise. **The player:** nothing (the same bones within 1e-4). **Next:** the prepare
+   phase's physiology and pose maths; people_skeleton's floor is the engine's bone sets.
 6. **Props that wait** (art's and the prop lab's files: their session; Sonnet): 929 kit and glass props run a
    tick each to find nothing to do; each waits for its event (a blast near, a member under it broken, fire, a
    hand) instead. A cloth on a rail sleeps (`ClothProp._carry_pins` moves its pins every tick even when the rail

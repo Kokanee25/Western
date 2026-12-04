@@ -39,35 +39,11 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   beat. Open: mission lines untagged; recorded gestures wait on Sean (#1333); unjudged in the game's look.
 - **The real card game** (#1294, CardGame, PlayerCards; your cheat `TableCheat`, #1483): unjudged on a real screen;
   lines PROPOSED (#1150). Open: no tells read; nobody draws over a hand (no gun at the table).
-- **Townsfolk** (#850; `docs/briefs/townsfolk.md`; LAYOUT "src/people"): steps 2-10 done; Script OK waits on Sean
-  (#1150); step 11's gate (#1162) not passed blind. **The evening is in saloon B**
-  (#1230: `set.hall`, `_bind_hall_set`, ways `saloonb_*`). Facts still say "yard" (`nolaw.seen_from`,
-  `nolaw.earl_died`). Open: the room's sounds are synth stand-ins (#807); react.fight*, body_child, kett.meal
-  untriggered; nobody carries the body.
-- **Things to listen to** (#1293, #1325; LAYOUT "src/people" Overheard; `experiments/overheard/`): the script's `heard.*`
-  exchanges by distance and walls, the company gathered by day. 20 `story` ones wait on Sean's OK; more lines after the
-  slice (#1338 C). Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
-- **The law's verbs** (#1433, `docs/briefs/law-verbs.md`, done; `TownLaw`): arrest, jail, let go, drunk tank and look
-  away answered (lab 20 x 1000 and the bench); lines PROPOSED; unjudged on screen. No townsman starts a fight in the game
-  yet (the lab's incident and the bench's `ans_fight` do). Next: Sean's call.
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): Earl's chair,
   the empty chair, a chair knocked over, mud, a man's bar spot, a stare, a wreck, a won pot, a kindness; each sensed,
   answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
   (`test_manners_valley`); the stare only in the saloon's room. Bench "Step 6"; 82 lines PROPOSED (#1150). Open: no wet
   street or mop in saloon B (mud dormant); row 10 not built.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
-  x 1000 days); `--proposed` (#1434) adds the people with a card and no body.
-- **The town's cards** (#1434): docs/story/people.json has 60 people, each with `ties` (true both ways; the board's
-  `--check` holds it); the 31 new wait on Sean's Person OK (#1438). The writing step (#1423 step 2) opens after it.
-- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
-  `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
-  chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
-  untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
-- **The real card game** (#1294; LAYOUT CardGame "The real game", "Your cheat", PlayerCards): unjudged on a real screen.
-  From No Law's next night the miner and loudmouth sit with the drifter (#1427). **Your cheat** (#1483, `TableCheat`):
-  R held through your deal (off the bottom) or your draw (a palm); seen only by eyes on your hands in the light;
-  answered look..gun by temper, stakes, regard; refused a seat `refuse_days`. Lines PROPOSED (#1150). Open: no tells read;
-  nobody draws over a hand (no townsman carries a gun at the table).
 
 - **The drink** (#1292, PlayerDrink): unjudged on screen; only the valley's bar has a BarService.
 - **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
@@ -78,13 +54,15 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-5b done): `PeopleGrid`, `PartsSync` (a BODY_PARTS
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-5c done): `PeopleGrid`, `PartsSync` (a BODY_PARTS
   cast calls `along` first), `PeopleTick._sight`, rest (`can_rest`: what moves a body must `wake()` it), the look flat,
-  the rig native (`RigCore`, one call a tick after everyone's; the flat GDScript without the plugin). Bench:
-  `--frame-parts`, `--phys-probe`, `--parts-ab`, `--sight-ab`, `--dead=N --rest-ab`, `--flat-ab`, `--threads-ab`,
-  `--rig-ab` (+56: `--ab-blocks=16`). **Traps:** GDScript doesn't scale on the pool (#1493: a script call, another
-  object's field, a static array read, a Transform3D made each contend); Rust maths of a few µs a man doesn't either
-  (the hand-off costs more). Next: the 17's loop native. The workspace drifts ~1.4×.
+  the rig native (`RigCore`, one call a tick after everyone's; the flat GDScript without the plugin) and the 17 bones
+  (RigCore at his queue, from his parts' places). Bench: `--frame-parts`, `--phys-probe`, `--parts-ab`, `--sight-ab`,
+  `--dead=N --rest-ab`, `--flat-ab`, `--threads-ab`, `--rig-ab`, `--bones-ab` (+56: `--ab-blocks=16`). **Traps:**
+  GDScript doesn't scale on the pool (#1493); Rust maths of a few µs a man doesn't either (the hand-off costs more);
+  what's left of people_skeleton is the engine's (set_bone_pose and a global transform: ~0.5 µs a bone, either side of the
+  plugin) and gdext's `try_from_instance_id` (hold handles). Next: the prepare phase's physiology and pose maths. The
+  workspace drifts ~1.4×.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`.
