@@ -201,9 +201,9 @@
    "name": "Coursed rubble in lime from a scanned wall (#928): local stone in lime joints, dressed quoins, lintels, sills and coping (#860)",
    "shader": "rubble_stone", "_doc": "Drawn by rubble_stone.gdshader over the builder's stone pieces (StoneFinish), in the building's space: the rubble a photo-scan of a real wall (Poly Haven's stone_wall, 2 m; old_stone_wall some cells of the lattice), hex-tiled with a height blend against the repeat; dressed stone the rock scan. joint_level: the scan's height under which it's mortar, over which stone. Age: damp, dirt and streaks deepen, the mortar greys.",
    "wall_scan": "stone_wall", "wall2_scan": "old_stone_wall", "wall2_share": 0.0, "hex_cell": 1.1, "hex_blend": 0.08, "mirror_share": 0.4,
-   "joint_level": [0.22, 0.38], "wall_tint": [1.0, 0.95, 0.86], "wall_value_jitter": 0.06, "mortar_tint": 0.35,
+   "joint_level": [0.28, 0.44], "wall_tint": [1.0, 0.95, 0.86], "wall_value_jitter": 0.06, "mortar_tint": 0.6,
    "quoin": [0.45, 0.3, 0.3],
-   "mortar_color": [0.66, 0.63, 0.57], "dressed_color": [0.68, 0.62, 0.52], "dressed_joint": 0.006,
+   "mortar_color": [0.66, 0.63, 0.57], "dressed_color": [0.68, 0.62, 0.52], "dressed_joint": 0.01,
    "limewash": 0.25, "limewash_color": [0.82, 0.8, 0.74], "damp_height": 0.45, "damp_tint": [0.62, 0.58, 0.54], "dirt_height": 0.28,
    "dirt_color": [0.5, 0.42, 0.33], "streaks": 0.6, "streak_color": [0.32, 0.3, 0.28], "roughness_stone": 0.86, "roughness_mortar": 0.95,
    "normal_strength": 1.0, "face_scan": "Rock030", "face_tile": 0.9
@@ -219,7 +219,7 @@
    "id": "rubble_whitewash", "code": "PL2", "family": "plaster", "class": "plaster", "panel_class": "common", "approved": [], "inside": true,
    "name": "Bare rubble whitewashed: the jail's cell wing, the undertaker's cellar (#857 pick 1a; the scanned wall under the coat, #928)",
    "shader": "rubble_stone", "_doc": "The scanned rubble's stones and joints under the same whitewash as PL1 (its colours): the coat pooled in the joints, thin on the stones' high spots, the relief softened (wash_normal).",
-   "wash_normal": 0.6
+   "wash_normal": 0.85
   },
   {
    "id": "hewn_pine_log", "code": "R3", "family": "wood", "class": "rough", "approved": [],

@@ -328,17 +328,33 @@ void fragment() {
 		vec2 pn = vec2(0.0);
 		float pr = 0.92;
 		float ph = 0.5;
-		if (has_plaster) { plaster(fp, sc, pn, pr, ph); }
+		// Each age its own stretch of the scan (the coat lost its wash in other places by then).
+		if (has_plaster) { plaster(fp + vec2(floor(inside_age * 2.0 + 0.5) * 17.3, 5.1), sc, pn, pr, ph); }
 		vec3 ratio = sc / max(plaster_mean, vec3(0.05));
 		ratio = mix(vec3(dot(ratio, vec3(0.333))), ratio, plaster_scan_color);
-		// The scan's flakes and stains, fewer and softer in a coat kept up: few years show a third of
-		// its contrast, old two thirds.
-		ratio = mix(vec3(1.0), ratio, 0.15 + 0.5 * inside_age);
-		col = whitewash_color * clamp(ratio, vec3(0.7), vec3(1.08));
+		// Where the wash goes, by use (judge round 1, 2026-12-04: not an even camouflage): low, where
+		// damp rises and boots and buckets knock; at the band where men lean and hands go; and a few
+		// wide patches where a leak or a knock loosened it. Elsewhere the coat holds, the scan's flakes
+		// faint. More of it with the years.
+		float hf = p.y - region_at[int(reg.y)].x;
+		float low = 1.0 - smoothstep(0.15 + 0.35 * nz(vec2(u * 0.4, 1.7)), 0.85, hf);
+		float lean = smoothstep(grime_band.x - 0.1, grime_band.x + 0.05, hf) * (1.0 - smoothstep(grime_band.y - 0.05, grime_band.y + 0.15, hf))
+				* smoothstep(0.45, 0.7, nz(vec2(u * 0.3, 4.4)));
+		float patch = smoothstep(0.62, 0.78, nz(fp * 0.18 + 2.3));
+		float worn = clamp(max(max(low, lean * 0.8), patch), 0.0, 1.0) * smoothstep(0.0, 0.5, inside_age + 0.15);
+		float gain = mix(0.12, 0.45 + 0.45 * inside_age, worn);
+		vec3 r = mix(vec3(1.0), ratio, gain);
+		col = whitewash_color * clamp(r, vec3(0.6), vec3(1.08));
+		// Under a lost flake the bare lime plaster, greyer and warmer than the wash, its edge a hair
+		// darker where the film lifted and caught dirt.
+		float lost = smoothstep(0.93, 0.8, dot(ratio, vec3(0.333))) * worn * smoothstep(0.1, 0.4, inside_age);
+		col = mix(col, plaster_color * (0.92 + 0.08 * nz(fp * 3.0)), lost * 0.75);
+		float lip = smoothstep(0.97, 0.93, dot(ratio, vec3(0.333))) * (1.0 - smoothstep(0.88, 0.8, dot(ratio, vec3(0.333)))) * worn;
+		col *= 1.0 - 0.12 * lip;
 		// Where the wash is thin over the plaster's grey (a wide soft patch).
 		float thin = smoothstep(0.6, 0.9, nz(fp * 0.3 + 7.7)) * (0.2 + 0.6 * inside_age);
-		col = mix(col, col * plaster_color / max(whitewash_color, vec3(0.05)), thin * 0.4);
-		nxy = pn * plaster_normal_strength;
+		col = mix(col, col * plaster_color / max(whitewash_color, vec3(0.05)), thin * 0.3);
+		nxy = pn * plaster_normal_strength * mix(0.6, 1.0, worn);
 		rough = clamp(pr + 0.05, 0.8, 1.0);
 		h = ph;
 	} else if (dressed) {
@@ -358,7 +374,7 @@ void fragment() {
 			vec2 uvf = (fp * vec2(1.0, -1.0)) / (face_tile * (quoin_here > 0.5 ? 1.0 : 1.6)) + fo;
 			vec3 sc = texture(face_albedo, uvf).rgb;
 			col *= mix(vec3(1.0), clamp(sc / max(face_mean, vec3(0.05)), 0.75, 1.25), 0.5);
-			nxy = (texture(face_normal, uvf).xy * 2.0 - 1.0) * (quoin_here > 0.5 ? 0.7 : 0.5) * normal_strength;
+			nxy = (texture(face_normal, uvf).xy * 2.0 - 1.0) * (quoin_here > 0.5 ? 1.0 : 0.5) * normal_strength;
 		}
 		col *= mix(1.05, 0.88, age);
 		col = mix(col, col * vec3(0.66, 0.6, 0.54), smoothstep(0.58, 0.85, nz(fp * 0.5 + sid * 3.0)) * age * 0.5);
@@ -374,34 +390,39 @@ void fragment() {
 		vec2 wn = vec2(0.0);
 		float wr = roughness_stone;
 		float wh = 0.6;
-		if (has_wall) { wall(fp, sc, wn, wr, wh); }
+		// Inside (PL2) another stretch of the wall than outside, so a building's two faces differ.
+		if (has_wall) { wall(fp + (finish > 1.5 ? vec2(23.7, 9.1) : vec2(0.0)), sc, wn, wr, wh); }
 		in_mortar = 1.0 - smoothstep(joint_level.x, joint_level.y, wh);
 		col = sc * wall_tint;
 		// The pointing toward the library's lime (keeping the scan's own shading in it); greyer, darker
 		// with age.
 		vec3 mc = mortar_color * clamp(dot(sc, vec3(0.333)) / max(dot(wall_mean, vec3(0.333)), 0.05), 0.5, 1.3);
-		mc = mix(mc * 1.04, mc * vec3(0.78, 0.76, 0.72), age);
+		// New pointing pale and fresh, old greyed and dirty (judge round 1: the ages must differ).
+		mc = mix(mc * 1.15, mc * vec3(0.74, 0.72, 0.68), age);
 		col = mix(col, mix(col, mc, mortar_tint), in_mortar);
 		// Age: new stone fresh, a little paler; old, a grey-brown patina, a dark crust in patches.
-		col *= mix(1.06, 0.94, age);
-		col = mix(col, vec3(dot(col, vec3(0.3, 0.4, 0.3))) * vec3(1.0, 0.96, 0.9), 0.15 * age);
-		float crust = smoothstep(0.55, 0.8, nz(fp * 0.45 + 2.0) + 0.15 * nz(fp * 3.0)) * age * (1.0 - in_mortar);
-		col = mix(col, col * vec3(0.72, 0.64, 0.56), crust * 0.35);
+		col *= mix(1.1, 0.9, age);
+		col = mix(col, vec3(dot(col, vec3(0.3, 0.4, 0.3))) * vec3(1.0, 0.96, 0.9), 0.25 * age);
+		float crust = smoothstep(0.5, 0.78, nz(fp * 0.45 + 2.0) + 0.15 * nz(fp * 3.0)) * age * (1.0 - in_mortar);
+		col = mix(col, col * vec3(0.66, 0.58, 0.5), crust * 0.55);
 		// The joints a little in their own shade (the scan's albedo has none), deeper the older.
-		occl = mix(0.72 - 0.1 * age, 1.0, smoothstep(joint_level.x * 0.5, joint_level.y, wh));
+		occl = mix(0.78 - 0.2 * age, 1.0, smoothstep(joint_level.x * 0.5, joint_level.y, wh));
 		rough = clamp(mix(wr, roughness_mortar, in_mortar * 0.6) + (roughness_stone - 0.86), 0.05, 1.0);
 		nxy = wn * normal_strength;
 		h = wh;
 	}
 	if (finish > 1.5) {
-		// --- Bare rubble whitewashed: the coat over stone and joint alike, thick and pooled in the
-		// joints, thinner on the stones' high spots (their tone just through); coats soften the relief.
-		float hi = (1.0 - in_mortar) * smoothstep(joint_level.y, 0.9, h);
-		float thin = hi * 0.4 + 0.15 * smoothstep(0.6, 0.9, nz(fp * 0.5 + 2.0)) * inside_age;
-		vec3 wash = whitewash_color * (0.95 + 0.08 * nz(fp * 2.0)) * mix(0.9, 1.0, smoothstep(0.0, joint_level.y, h));
-		col = mix(wash, col, clamp(thin, 0.0, 0.6));
+		// --- Bare rubble whitewashed: coats of wash brushed over stone and joint alike, pooled and
+		// thick in the joints and hollows, thinnest on the stones' high spots (their tone just through);
+		// with the years it flakes off the stone faces in patches, the stone showing. The coats soften
+		// the relief but the joints keep their shade.
+		float hi = (1.0 - in_mortar) * smoothstep(joint_level.y, 0.95, h);
+		float flake = (1.0 - in_mortar) * smoothstep(0.66, 0.8, nz(fp * 0.6 + 6.1) + 0.1 * nz(fp * 4.0)) * smoothstep(0.3, 1.0, inside_age);
+		float thin = clamp(hi * 0.25 + flake * 0.7, 0.0, 0.75);
+		vec3 wash = whitewash_color * (0.95 + 0.06 * nz(fp * 2.0)) * mix(0.86, 1.0, smoothstep(0.0, joint_level.y, h));
+		col = mix(wash, col * 0.95, thin);
 		nxy *= wash_normal;
-		occl = mix(occl, 1.0, 0.5);
+		occl = mix(occl, 1.0, 0.35);
 		rough = 0.93;
 	} else if (finish < 0.5 && !dressed) {
 		// Outside: the old lime wash left in the joints and the stones' hollows.
