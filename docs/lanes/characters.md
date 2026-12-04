@@ -47,7 +47,7 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 - **The Colt to top tier** (#1455; the Colt only, Sean 2026-12-02): review `docs/reviews/2026-12-fp-view.md`
   (ten faults, ranked), plan `docs/briefs/fp-view.md` (six steps). Step 1 in: the reload by Sean's videos (the
   gun to the left hand, the right at the gate, rod and rounds: `RevolverViewmodel._animate_loading`,
-  `HandModel.set_loading`, holds `colt.r_load*`, `colt.l_thumb*`, `colt.loading`) and the gun at rest in view
+  `HandModel.set_loading`, holds `colt.r_load*`, `colt.loading`; the left hand's cradle and the fingers by contact, #1466) and the gun at rest in view
   (`colt.hip`). `game_views.gd --only=handoff,ejecting,loading,turning` and `--film=DIR`. The GPU runner builds
   the private hands (`render.yml`). Traps: the videos never in the repo; the bridge's `walk` after shots in town
   gets you shot (film on the stage); a film's frames go in a folder named `frames`.

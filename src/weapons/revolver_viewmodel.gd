@@ -14,7 +14,7 @@ enum Pose { HIP, AIM, LOADING }
 ## with its line into the screen's centre; turned up to the gate to load. Aimed is `_aim_pose()`.
 const POSES := {
 	Pose.HIP: [Vector3(0.12, -0.12, -0.38), Vector3(3.0, 3.0, -8.0)],
-	Pose.LOADING: [Vector3(-0.05, -0.075, -0.35), Vector3(25.0, -35.0, 30.0)],
+	Pose.LOADING: [Vector3(-0.04, -0.05, -0.36), Vector3(25.0, -35.0, 30.0)],
 }
 ## How far ahead of the eye the rear sight sits, aimed (metres).
 const AIM_RELIEF := 0.55
@@ -40,11 +40,21 @@ const VIEW_FOV := 54.0
 ## by the grip as the right did (its mirror), the thumb up by the cylinder to turn it; the right hand
 ## comes off the grip to the gate: it pushes the ejector rod, then thumbs each round in between its
 ## thumb and index finger. Shut, the gun goes back to the right hand.
-## The left hand's place on the grip, off the right's mirrored ([metres, degrees], the gun's space).
+## The left hand's place on the grip, off the right's mirrored ([metres, degrees], the gun's space):
+## where it takes the gun as the hand-off starts.
 const L_HOLD := [Vector3.ZERO, Vector3.ZERO]
-## Its thumb, lying up the frame's left by the cylinder, and laid over the cylinder as it turns it.
-const L_THUMB := [Vector3(15.0, 60.0, 15.0), 20.0, 20.0]
-const L_THUMB_TURN := [Vector3(15.0, 30.0, 0.0), 5.0, 5.0]
+## Loading, it holds the gun by the grip and frame (#1466, Sean's reload videos), not the right's grip
+## mirrored nor cradled under the frame (the blind critic: "a hand laid on the gun, not holding it"):
+## the palm on the grip's left panel, the fingers round its front onto the right panel, low and clear
+## of the gate, the thumb up the left by the hammer and the cylinder. [its index knuckle (the gun's
+## space, m), the fingers' line, the palm's facing]; its fingers close until they touch the steel,
+## then curl at the tips till those touch too (HeldHand.close_until, wrap_tip).
+const L_CRADLE := [Vector3(-0.03, -0.018, 0.005), Vector3(0.2, -0.3, -1.0), Vector3(1.0, 0.2, 0.0)]
+## Its thumb's tip on the cylinder's top left by the hammer (the gun's space, m), and further forward as it
+## rolls the cylinder round (clockwise from behind: its left side goes up). The thumb's root is
+## turned to bring the tip there (HeldHand.reach_thumb), then its bends close until it touches.
+const L_THUMB_TIP := Vector3(-0.016, 0.05, -0.03)
+const L_THUMB_TURN_TIP := Vector3(-0.02, 0.052, -0.04)
 ## Where it comes up from, and goes back to (the camera's space, from its place on the gun).
 const L_FROM := Vector3(-0.1, -0.22, 0.12)
 ## The right hand at the gate: where its pinch (between the thumb's and index's tips) holds the round,
@@ -52,20 +62,54 @@ const L_FROM := Vector3(-0.1, -0.22, 0.12)
 ## the thumb's tip is on, the index's opposite it (both in the camera's space: from the right, the
 ## thumb on top, so the palm's to the eye and the round shows between the fingers). The pinch itself is the lab's fit: the thumb's pose
 ## that brings its tip nearest the index's, a case's width apart.
-const R_LOAD := [Vector3(0.004, 0.0, 0.002), Vector3(1.0, -0.1, 0.4), Vector3(0.0, 1.0, -0.5)]
+const R_LOAD := [Vector3(0.004, 0.0, 0.002), Vector3(0.6, -0.7, 0.4), Vector3(0.7, 0.6, 0.0)]
 const R_LOAD_GRIP := {"index": 52.0, "middle": 75.0, "ring": 85.0, "little": 88.0}
 const R_LOAD_THUMB := [Vector3(-15.0, -30.0, -15.0), 10.0, 10.0]
+## Loading, its middle, ring and little fingers curl round spare rounds held in the palm (#1466): a
+## bundle `[offset, radius]` (m) from the middle finger's knuckle in the hand's space (towards the palm
+## -X, back towards the wrist +Z), each finger closed until it touches it.
+const R_SPARE := [Vector3(-0.022, -0.01, 0.024), 0.009]
+## The index finger's pad on the ejector rod's head: this far in front of it (m, the gun's -Z).
+const ROD_PAD := 0.007
 ## The cut-off forearms' ends while loading (HeldHand.elbow_drop, from each shoulder, camera space):
 ## out to each side, so the sleeves leave by the view's lower corners, not across the middle.
 const R_ELBOW_LOAD := Vector3(0.12, -0.45, 0.0)
 const L_ELBOW_LOAD := Vector3(-0.12, -0.45, 0.0)
 ## How far behind the gate the round's base sits before it's pushed in (m), and the push's time (s).
 const ROUND_BACK := 0.03
-const PUSH_TIME := 0.18
+## A round's going in, as shares of `insert_time`: the hand at the gate with it by `PUSH_FROM`,
+## the round home by `PUSH_HOME`.
+const PUSH_FROM := 0.3
+const PUSH_HOME := 0.7
 ## The ejector rod's head (the thumb piece under the barrel), from the rod's rear tip (the gun's space, m).
 const ROD_HEAD := Vector3(0.006, -0.006, -0.07)
 ## The hand-off's time each way (s): the left hand on by its first half, the right off by its second.
 const HANDOFF_TIME := 0.4
+## Between touches the loading hand draws back along its wrist's line, clear of the gun, so the
+## cylinder and the round just seated show (as the best do it: Red Dead Redemption 2's Cattleman).
+const PARK_BACK := 0.09
+## And out to the right (the camera's space, m), clear of the left hand's fingers under the frame.
+const PARK_SIDE := Vector3(0.06, 0.02, 0.0)
+const PARK_TIME := 0.16
+## Cocking: the share of `cock_time` the thumb takes to reach the spur before the hammer moves, how
+## long it stays on the cocked hammer, and how long it takes to come off.
+const COCK_REACH := 0.3
+const COCK_HOLD := 0.04
+const COCK_RELEASE := 0.16
+## The give's spring (radians a second, damping ratio) and its nudges: [degrees a second (pitch up,
+## yaw left, roll), metres a second]. Aimed, they're cut to `GIVE_AIMED` so the sights stay close.
+const GIVE_RATE := 15.0
+const GIVE_DAMP := 0.42
+const GIVE_AIMED := 0.35
+const GIVE_POSE := 3.5        # of the pose's change, a second, when the pose changes
+const COCK_ROLL := Vector3(55.0, 10.0, -70.0)
+const COCK_DIP := Vector3(0.0, -0.1, 0.06)
+const CLICK_ROLL := Vector3(-22.0, 0.0, 18.0)
+const INSERT_ROLL := Vector3(-18.0, 0.0, 12.0)
+const INSERT_DIP := Vector3(0.0, -0.06, -0.12)
+const EJECT_ROLL := Vector3(26.0, 0.0, -10.0)
+const EJECT_DIP := Vector3(0.0, -0.03, 0.14)
+const TURN_ROLL := Vector3(0.0, 0.0, -24.0)
 
 @export var tuning: RevolverTuning
 
@@ -93,13 +137,23 @@ var _push := 0.0
 ## The ejector's stroke (1 just started .. 0 done) and the left thumb's turn of the cylinder.
 var _eject := 0.0
 var _flick := 0.0
+var _park := 0.0
+## The reload's pace: hurried (a fight) or calm. -1 the game decides (`_hurried`); 0 and 1 hold it
+## calm or hurried (the lab, a test).
+var hurry_forced := -1
+var _since_shot := 1000.0
+var _pace_check := 0.0
 var _r_load: Array = R_LOAD
 var _r_load_grip: Dictionary = R_LOAD_GRIP
 var _r_load_thumb: Array = R_LOAD_THUMB
 var _r_pinch := Vector3.ZERO
+## The hands' contact solve (`_build_loading_hand`), by hands and holds: done once a session.
+static var _solved := {}
+var _r_index_tip := Vector3.ZERO
+var _park_side := PARK_SIDE
 var _r_basis := Basis.IDENTITY
-var _l_thumb: Array = L_THUMB
-var _l_thumb_turn: Array = L_THUMB_TURN
+var _l_thumb: Array = []
+var _l_thumb_turn: Array = []
 var _r_elbow_load := R_ELBOW_LOAD
 
 var _hammer := 0.0
@@ -107,6 +161,17 @@ var _cyl := 0.0
 var _gate := 0.0
 var _trigger := 0.0
 var _thumb := 0.0
+## Seconds since the thumb went for the hammer (-1: it's off it). The thumb reaches the spur over
+## the cock's first `COCK_REACH`, the hammer comes back under it over the rest, then it lets go.
+var _cock_t := -1.0
+## The hands' give (#1455's weight): a spring laid over the pose, shown only (the ball's line is the
+## sway's and the kick's). Changing pose, cocking and each of the reload's touches nudge it; it
+## overshoots a little and settles. Degrees and metres, and their speeds.
+var _give_rot := Vector3.ZERO
+var _give_rot_v := Vector3.ZERO
+var _give_pos := Vector3.ZERO
+var _give_pos_v := Vector3.ZERO
+var _last_pose := -1
 var _ejector := 0.0
 var _reload_held := 0.0
 var _finger_off := 1.0
@@ -146,7 +211,10 @@ func _ready() -> void:
 	_setup_common()
 	for id in [&"gunshot", &"cock", &"dry_fire", &"ratchet", &"gate", &"insert", &"eject"]:
 		_add_sound(id, id == &"gunshot")
-	state.cocked.connect(func() -> void: _play(&"cock"); _thumb = 1.0)
+	state.cocked.connect(func() -> void:
+		_play(&"cock")
+		_cock_t = 0.0
+		_nudge(COCK_ROLL, COCK_DIP))
 	state.fired.connect(_on_fired)
 	state.clicked.connect(func() -> void: _play(&"dry_fire"))
 	# The dead trigger: the hammer's own click, small and high (the finger against a locked trigger).
@@ -159,9 +227,10 @@ func _ready() -> void:
 	state.cylinder_turned.connect(func() -> void:
 		if state.gate_open:
 			_play(&"ratchet")
-			_flick = 1.0)
+			_flick = 1.0
+			_nudge(TURN_ROLL, Vector3.ZERO))
 	state.ejected.connect(_on_ejected)
-	state.inserted.connect(func() -> void: _play(&"insert"); _push = 1.0)
+	state.inserted.connect(func() -> void: _push = 1.0)
 	_apply_pose(1.0)
 	_muzzle_local = model.transform * model.to_local(model.muzzle.global_position) if model.is_inside_tree() else Vector3(0, 0.02, -0.3)
 	_warm_up.call_deferred()
@@ -181,44 +250,125 @@ func _build_loading_hand() -> void:
 	GunParts.tube(_round, "Case", 0.0058, case_len, Vector3(0, 0, -case_len * 0.5), GunParts.brass(), 10).set_meta(&"own_paint", true)
 	GunParts.tube(_round, "Bullet", 0.0053, 0.012, Vector3(0, 0, -case_len - 0.005), GunParts.lead(), 10).set_meta(&"own_paint", true)
 	_round.visible = false
-	# The left hand where the right one holds the grip, mirrored (the gun's left to its right).
-	var r_at: Transform3D = hand.held.transform
-	var off: Array = HeldHand.hold("colt.l_hold", L_HOLD)
+	# The steel the fingers close onto: the gun's own mesh as small cubes (ContactGrid), built once.
+	var steel := ContactGrid.of(model, "colt_saa", ["HeldRound", "LoadPivot"])
+	var to_gun := model.global_transform.affine_inverse() if model.is_inside_tree() else Transform3D.IDENTITY
+	var on_steel := func(pts: PackedVector3Array) -> bool: return steel.touches(pts)
+	# The left hand cradling the frame (L_CRADLE): the gun across its palm.
+	var cradle: Array = HeldHand.hold("colt.l_cradle", L_CRADLE)
 	_left_pivot = Node3D.new()
 	_left_pivot.name = "LeftPivot"
 	add_child(_left_pivot)
 	left_hand = HeldHand.new(false)
 	left_hand.name = "LeftHand"
-	var e := r_at.basis.get_euler()
-	left_hand.position = Vector3(-r_at.origin.x, r_at.origin.y, r_at.origin.z) + (off[0] as Vector3)
-	left_hand.rotation = Vector3(e.x, -e.y, -e.z) + (off[1] as Vector3) * (PI / 180.0)
+	var z := -(cradle[1] as Vector3).normalized()
+	var x := (cradle[2] as Vector3) - z * (cradle[2] as Vector3).dot(z)
+	x = x.normalized()
+	left_hand.transform = model.transform * Transform3D(Basis(x, z.cross(x), z), cradle[0])
 	_left_pivot.add_child(left_hand)
 	left_hand.build()
 	left_hand.aim_forearm(Vector3(-HandModel.FOREARM.x, HandModel.FOREARM.y, HandModel.FOREARM.z))
 	left_hand.shoulder = ShotgunViewmodel.SHOULDER_L
 	left_hand.elbow_pole = ShotgunViewmodel.ELBOW_POLE_L
 	left_hand.elbow_drop = HeldHand.hold("colt.l_elbow_load", L_ELBOW_LOAD)
-	var grip: Dictionary = HeldHand.hold("colt.grip", HandModel.GRIP)
-	for f: String in grip:
-		left_hand.grasp(f, grip[f])
-	var o: Array = HeldHand.hold("colt.index_off", HandModel.INDEX_OFF)
-	left_hand.pose_finger("index", o[0], o[1], o[2])
-	_l_thumb = HeldHand.hold("colt.l_thumb", L_THUMB)
-	_l_thumb_turn = HeldHand.hold("colt.l_thumb_turn", L_THUMB_TURN)
+	_r_load = HeldHand.hold("colt.r_load", R_LOAD)
+	_r_load_grip = (HeldHand.hold("colt.r_load_grip", R_LOAD_GRIP) as Dictionary).duplicate()
+	_r_load_thumb = HeldHand.hold("colt.r_load_thumb", R_LOAD_THUMB)
+	_r_elbow_load = HeldHand.hold("colt.r_elbow_load", R_ELBOW_LOAD)
+	_park_side = HeldHand.hold("colt.r_park_side", PARK_SIDE)
+	var l_tip: Vector3 = HeldHand.hold("colt.l_thumb_tip", L_THUMB_TIP)
+	var l_turn_tip: Vector3 = HeldHand.hold("colt.l_thumb_turn_tip", L_THUMB_TURN_TIP)
+	# Solved once for these hands and holds (a tenth to a third of a second), then kept.
+	var key := var_to_str([HeldHand.metahuman() or HeldHand.metahuman_holds, HeldHand.use_private, cradle,
+			l_tip, l_turn_tip, _r_load_grip, _r_load_thumb, HeldHand.hold("colt.r_spare", R_SPARE)])
+	var solved: Dictionary = _solved.get(key, {})
+	if solved.is_empty():
+		# The thumb turned to bring its tip to the cylinder's left, then its bends closed until it
+		# touches; the turning thumb the same. It's left at rest for the fingers' closing.
+		solved["l_thumb_turn"] = _close_thumb(left_hand, left_hand.reach_thumb(l_turn_tip, to_gun, 15.0, 10.0), on_steel, to_gun)
+		solved["l_thumb"] = _close_thumb(left_hand, left_hand.reach_thumb(l_tip, to_gun, 15.0, 10.0), on_steel, to_gun)
+		var l_grip := {}
+		for f: String in ["index", "middle", "ring", "little"]:
+			var got := left_hand.close_until(f, on_steel, to_gun, 0.0, 110.0)
+			l_grip[f] = [got, left_hand.wrap_tip(f, on_steel, to_gun, got)]
+		solved["l_grip"] = l_grip
+		# The right hand's pinch and spare fingers, at the gate.
+		hand.set_loading(1.0, hand.held.transform, _r_load_grip, _r_load_thumb)
+		_close_loading_fingers()
+		solved["r_load_grip"] = _r_load_grip.duplicate()
+		_solved[key] = solved
+		if OS.get_cmdline_user_args().has("--fit-log"):
+			print("FIT ", solved)
+	_l_thumb = solved["l_thumb"]
+	_l_thumb_turn = solved["l_thumb_turn"]
+	var g: Array = HeldHand.GRASP
+	for f: String in solved["l_grip"]:
+		var b: float = solved["l_grip"][f][0]
+		var e: float = solved["l_grip"][f][1]
+		left_hand.curl(f, [b * float(g[0]), b * float(g[1]) + e, b * float(g[2]) + e])
 	left_hand.thumb_pose(_l_thumb[0], _l_thumb[1], _l_thumb[2])
 	left_hand.visible = false
 	# The right hand's pinch: its fingers put as they'll be at the gate, measured, and put back.
-	_r_load = HeldHand.hold("colt.r_load", R_LOAD)
-	_r_load_grip = HeldHand.hold("colt.r_load_grip", R_LOAD_GRIP)
-	_r_load_thumb = HeldHand.hold("colt.r_load_thumb", R_LOAD_THUMB)
-	_r_elbow_load = HeldHand.hold("colt.r_elbow_load", R_ELBOW_LOAD)
+	_r_load_grip = (solved["r_load_grip"] as Dictionary).duplicate()
 	hand.set_loading(1.0, hand.held.transform, _r_load_grip, _r_load_thumb)
 	var pinch := _pinch(hand.held)
 	_r_pinch = pinch[0]
+	_r_index_tip = pinch[2]
 	# The hand turned so its wrist runs back along `_r_load[1]` and its pinch lies across the round as
 	# near as that leaves it, the thumb's tip to `_r_load[2]`'s side (both as the eye sees them).
 	_r_basis = _frame(_r_load[1], _r_load[2]) * _frame(Vector3.BACK, pinch[1]).inverse()
 	hand.set_loading(0.0, hand.held.transform, _r_load_grip, _r_load_thumb)
+
+
+## A thumb's pose with its bends closed until its skin touches (`touch`): its root kept.
+static func _close_thumb(h: HeldHand, pose: Array, touch: Callable, space: Transform3D) -> Array:
+	var root: Vector3 = pose[0]
+	var b2_share := float(pose[2]) / maxf(float(pose[1]), 1.0) if float(pose[1]) > 1.0 else 0.8
+	var bend := h.close_until("thumb", touch, space, float(pose[1]), 70.0,
+			func(a: float) -> void: h.thumb_pose(root, a, a * b2_share))
+	if bend >= 70.0:
+		# Never reached the steel: it stays as it reached.
+		h.thumb_pose(root, float(pose[1]), float(pose[2]))
+		return pose
+	return [root, bend, bend * b2_share]
+
+
+## The loading hand's fingers by contact (#1466): the index closed on the thumb until their tips'
+## skins are a case's width apart (the round between them), the other three round the spare rounds
+## in the palm (R_SPARE). Where a finger never gets there its hold stays.
+func _close_loading_fingers() -> void:
+	var h := hand.held
+	var to_hand := h.global_transform.affine_inverse()
+	var thumb_tip := PackedVector3Array()
+	for p in h.surface_points("finger_thumb_%s_2" % ("r" if h.right else "l"), 0.3):
+		thumb_tip.append(to_hand * p)
+	if not thumb_tip.is_empty():
+		var case_w := 0.0116
+		var near := func(pts: PackedVector3Array) -> bool:
+			for p in pts:
+				for q in thumb_tip:
+					if p.distance_squared_to(q) < case_w * case_w:
+						return true
+			return false
+		var got := h.close_until("index", near, to_hand, 10.0, 95.0)
+		if got < 95.0:
+			_r_load_grip["index"] = got
+		else:
+			h.grasp("index", float(_r_load_grip["index"]))
+	var spare: Array = HeldHand.hold("colt.r_spare", R_SPARE)
+	var mb: Array = h.fingers.get("middle", [])
+	if mb.is_empty():
+		return
+	var centre: Vector3 = to_hand * (mb[0] as Node3D).global_position + (spare[0] as Vector3)
+	var r := float(spare[1])
+	var round_touch := func(pts: PackedVector3Array) -> bool:
+		for p in pts:
+			if Vector2(p.x - centre.x, p.z - centre.z).length() < r:
+				return true
+		return false
+	for f: String in ["middle", "ring", "little"]:
+		var got := h.close_until(f, round_touch, to_hand, 20.0, 130.0)
+		_r_load_grip[f] = got
 
 
 ## A hand's pinch, in the hand's own space: where its thumb's and index's tips meet (their midpoint)
@@ -229,10 +379,10 @@ static func _pinch(h: HeldHand) -> Array:
 	for f: String in ["index", "thumb"]:
 		var bones: Array = h.fingers.get(f, [])
 		if bones.is_empty():
-			return [Vector3(0.0, 0.0, -0.09), Vector3.UP]
+			return [Vector3(0.0, 0.0, -0.09), Vector3.UP, Vector3(0.0, 0.0, -0.09)]
 		var b := bones[-1] as Node3D
 		tips.append(inv * (b.global_transform * (h.tip_dir(b) * float(h.lengths[f][-1]))))
-	return [(tips[0] + tips[1]) * 0.5, tips[1] - tips[0]]
+	return [(tips[0] + tips[1]) * 0.5, tips[1] - tips[0], tips[0]]
 
 
 ## A frame from two lines: X along `a`, Y towards `b`.
@@ -418,6 +568,11 @@ func take_out() -> void:
 
 
 func _on_fired() -> void:
+	_since_shot = 0.0
+	# Hurried from the shot on, not from the next pace check (that waits for the gun to be ready, so a
+	# reload pressed just after it kept the calm pace from before the shot: test_gun_range, #1536's red).
+	if hurry_forced < 0:
+		state.pace = 1.0
 	_in_tick(_fire)
 
 
@@ -453,13 +608,14 @@ func _load() -> Dictionary:
 func _on_ejected(_chamber_state: int) -> void:
 	_play(&"eject")
 	_eject = 1.0
+	_nudge(EJECT_ROLL, EJECT_DIP)
 	var at := model.gate_point.global_position
 	var push := model.global_transform.basis.x * 0.9 + Vector3(0, -0.4, 0)
 	# The cases fall once the rod's pushed (eject_time's 55%). The timer outlives a gun freed before
 	# then (a test, a scene changed), so the world is held weakly: a lambda's captured node that's
 	# been freed is an error when it's called, before any is_instance_valid (#1464's shard 1 red).
 	var world: WeakRef = weakref(_ballistics().get_parent())
-	get_tree().create_timer(tuning.eject_time * 0.55).timeout.connect(func() -> void:
+	get_tree().create_timer(tuning.eject_time * state.pace * 0.55).timeout.connect(func() -> void:
 		var w: Node = world.get_ref()
 		if w and is_instance_valid(w):
 			ImpactEffects.spent_case(w, at, push))
@@ -471,6 +627,11 @@ func _animate(delta: float) -> void:
 	var pose := Pose.LOADING if state.gate_open else (Pose.AIM if aiming else Pose.HIP)
 	# Handing the gun over (either way) it travels with the hands, not ahead of them.
 	var k := 1.0 - exp(-delta * (6.0 if _load_k > 0.0 and _load_k < 1.0 else 12.0))
+	if pose != _last_pose:
+		if _last_pose >= 0:
+			_nudge(((_poses[pose][1] as Vector3) - _pose_rot) * GIVE_POSE, ((_poses[pose][0] as Vector3) - _pose_pos) * GIVE_POSE)
+		_last_pose = pose
+	_step_give(delta)
 	_pose_pos = _pose_pos.lerp(_poses[pose][0], k)
 	_pose_rot = _pose_rot.lerp(_poses[pose][1], k)
 	kick.step(delta)
@@ -481,7 +642,20 @@ func _animate(delta: float) -> void:
 	_apply_pose(_draw)
 
 	var hammer_target: float = _hammer_angle(state.hammer)
-	_hammer = hammer_target if hammer_target < _hammer else move_toward(_hammer, hammer_target, delta * model.notch("full") / maxf(tuning.cock_time, 0.01))
+	var cock_time := maxf(tuning.cock_time, 0.01)
+	if _cock_t >= 0.0:
+		_cock_t += delta
+	if hammer_target < _hammer:
+		_hammer = hammer_target
+		_cock_t = -1.0   # it fell: the thumb's off it
+	elif _cock_t >= 0.0 and hammer_target > _hammer:
+		# Thumbed back: it waits for the thumb, then comes with it, home by `cock_time` as before.
+		var was := _hammer
+		_hammer = maxf(_hammer, hammer_target * smoothstep(COCK_REACH * cock_time, cock_time, _cock_t))
+		if _hammer >= hammer_target and was < hammer_target:
+			_nudge(CLICK_ROLL, Vector3.ZERO)
+	else:
+		_hammer = move_toward(_hammer, hammer_target, delta * model.notch("full") / cock_time)
 	_trigger = move_toward(_trigger, 0.0, delta * 5.0)
 	model.hammer(_hammer, _trigger)
 	# Chamber k under the hammer is the cylinder turned -60k; with the gate open, the chamber worked
@@ -497,12 +671,17 @@ func _animate(delta: float) -> void:
 	_aim_k = move_toward(_aim_k, 1.0 if pose == Pose.AIM else 0.0, delta * 6.0)
 	hand.held.elbow_drop = HeldHand.FP_ELBOW_DROP.lerp(_aim_elbow, smoothstep(0.0, 1.0, _aim_k)) \
 			.lerp(_r_elbow_load, smoothstep(0.0, 1.0, _load_k))
-	_thumb = move_toward(_thumb, 0.0, delta * 3.5)
-	hand.set_thumb(_thumb)
+	if _cock_t >= 0.0 and _cock_t < cock_time + COCK_HOLD:
+		_thumb = move_toward(_thumb, 1.0, delta / (COCK_REACH * cock_time))
+	else:
+		_thumb = move_toward(_thumb, 0.0, delta / COCK_RELEASE)
+		if _thumb <= 0.0:
+			_cock_t = -1.0
+	hand.set_thumb(smoothstep(0.0, 1.0, _thumb), _hammer)
 	_animate_loading(delta)
 	model.ejector(_ejector)
 	# The round being pushed in is the one in the fingers till it's home: its chamber shows empty.
-	if _push > 0.35 and state.gate_open:
+	if _push > 1.0 - PUSH_HOME and state.gate_open:
 		var shown := state.chambers.duplicate()
 		shown[state.under_hammer] = RevolverState.Chamber.EMPTY
 		model.show_chambers(shown)
@@ -518,10 +697,23 @@ func _animate(delta: float) -> void:
 ## pinch carries the round into the chamber. Each turn: the left thumb rolls the cylinder a click.
 ## Shut, the right hand takes the grip again and the left drops away.
 func _animate_loading(delta: float) -> void:
+	# The pace, set between a chamber's steps so one step keeps the pace it began at.
+	_since_shot += delta
+	_pace_check -= delta
+	if _pace_check <= 0.0 and state.ready():
+		_pace_check = 0.3
+		state.pace = 1.0 if _hurried() else maxf(tuning.calm_pace, 1.0)
 	_load_k = move_toward(_load_k, 1.0 if state.gate_open else 0.0, delta / HANDOFF_TIME)
-	_push = move_toward(_push, 0.0, delta / PUSH_TIME)
-	_eject = move_toward(_eject, 0.0, delta / maxf(tuning.eject_time, 0.01))
-	_flick = move_toward(_flick, 0.0, delta / maxf(tuning.turn_time * 1.5, 0.01))
+	# A round going in, over `insert_time`: the hand comes to the gate with it (the first
+	# `PUSH_FROM`), pushes it home (to `PUSH_HOME`: the click, the gun's give), and stays a moment.
+	var was := 1.0 - _push
+	_push = move_toward(_push, 0.0, delta / maxf(tuning.insert_time * state.pace, 0.01))
+	var ui := 1.0 - _push
+	if was < PUSH_HOME and ui >= PUSH_HOME and was > 0.0:
+		_play(&"insert")
+		_nudge(INSERT_ROLL, INSERT_DIP)
+	_eject = move_toward(_eject, 0.0, delta / maxf(tuning.eject_time * state.pace, 0.01))
+	_flick = move_toward(_flick, 0.0, delta / maxf(tuning.turn_time * state.pace * 1.5, 0.01))
 	var shown := _load_k > 0.01
 	left_hand.visible = shown
 	left_hand.set_process(shown)
@@ -541,22 +733,61 @@ func _animate_loading(delta: float) -> void:
 	var reach := smoothstep(0.0, 0.3, u) * (1.0 - smoothstep(0.7, 1.0, u))
 	_ejector = smoothstep(0.25, 0.55, u) * (1.0 - smoothstep(0.6, 0.8, u))
 	# The push carries hand and round forward into the gate.
-	var push := sin(_push * PI) if _push > 0.0 else 0.0
+	var push := smoothstep(PUSH_FROM, PUSH_HOME, ui) if _push > 0.0 else 0.0
 	_load_pivot.position = model.gate_point.position + Vector3(0.0, 0.0, ROUND_BACK * (1.0 - push))
 	# The right hand: its pinch on the round's base at the gate, or on the rod's head.
 	var at_gate: Vector3 = model.transform * (_load_pivot.position + (_r_load[0] as Vector3))
 	var rod: Node3D = model.parts.get("Ejector")
+	var mb := transform.basis.orthonormalized().inverse() * _r_basis
 	var at_rod := at_gate
 	if rod and is_inside_tree():
-		at_rod = global_transform.affine_inverse() * (rod.global_transform * ROD_HEAD)
-	var pinch_at := at_gate.lerp(at_rod, reach)
-	var mb := transform.basis.orthonormalized().inverse() * _r_basis
+		# The index's pad just in front of the rod's head (the pinch is put where that leaves it).
+		at_rod = global_transform.affine_inverse() * (rod.global_transform * ROD_HEAD) \
+				+ model.transform.basis * Vector3(0.0, 0.0, -ROD_PAD) - mb * (_r_index_tip - _r_pinch)
+	if _eject > 0.0 or not state.gate_open:
+		_park = move_toward(_park, 0.0, delta / PARK_TIME)
+	elif _push > 0.0:
+		_park = minf(_park, 1.0 - smoothstep(0.0, PUSH_FROM, ui))
+	else:
+		_park = move_toward(_park, 1.0, delta / PARK_TIME)
+	var back: Vector3 = transform.basis.orthonormalized().inverse() * ((_r_load[1] as Vector3).normalized() * PARK_BACK + _park_side)
+	var pinch_at := at_gate.lerp(at_rod, reach) + back * smoothstep(0.0, 1.0, _park)
 	hand.set_loading(off, Transform3D(mb, pinch_at - mb * _r_pinch), _r_load_grip, _r_load_thumb)
 	# A round in the fingers when there's one to load: not while the rod's worked (it's in the palm),
 	# nor once it's home in its chamber (till the hand's back for the next).
 	var any := state.belt > 0 and (state.chambers.has(RevolverState.Chamber.SPENT) \
 			or state.chambers.has(RevolverState.Chamber.EMPTY) or state.chambers.has(RevolverState.Chamber.DUD))
-	_round.visible = off > 0.9 and reach < 0.05 and (_push > 0.35 or (_push <= 0.0 and any))
+	_round.visible = off > 0.9 and reach < 0.05 and (_push > 1.0 - PUSH_HOME or (_push <= 0.0 and any))
+	# Drawn back, the round goes with the fingers.
+	_round.position = model.transform.basis.inverse() * (back * smoothstep(0.0, 1.0, _park))
+
+
+## Is the reload hurried? Someone's after you (the player's own check, as for sleeping), or you
+## fired in the last `hurry_after_shot` seconds. With no player (a test, a lab) it's hurried: the
+## tuned times.
+func _hurried() -> bool:
+	if hurry_forced >= 0:
+		return hurry_forced == 1
+	if _player == null or _player.sleep == null:
+		return true
+	return _since_shot < tuning.hurry_after_shot or _player.sleep.hostile_near() != ""
+
+
+## A push on the hands' give: `rot` degrees a second (pitch up, yaw left, roll), `pos` metres a second.
+func _nudge(rot: Vector3, pos: Vector3) -> void:
+	var s := GIVE_AIMED if aiming else 1.0
+	_give_rot_v += rot * s
+	_give_pos_v += pos * s
+
+
+func _step_give(delta: float) -> void:
+	var n := maxi(int(ceil(delta * 120.0)), 1)
+	var dt := delta / n
+	for i in n:
+		_give_rot_v += (-GIVE_RATE * GIVE_RATE * _give_rot - 2.0 * GIVE_DAMP * GIVE_RATE * _give_rot_v) * dt
+		_give_rot += _give_rot_v * dt
+		_give_pos_v += (-GIVE_RATE * GIVE_RATE * _give_pos - 2.0 * GIVE_DAMP * GIVE_RATE * _give_pos_v) * dt
+		_give_pos += _give_pos_v * dt
 
 
 func _hammer_angle(h: int) -> float:
@@ -574,7 +805,7 @@ func _apply_pose(drawn_amount: float) -> void:
 	# only, never its line: the ball goes by the sway and kick).
 	var start := sin(_dead * PI) * DEAD_START
 	var pos := HOLSTER_POS.lerp(_pose_pos.lerp(TUCK_POS, t), drawn_amount) + Vector3(0.0, kick.back * 0.2, kick.back) \
-			+ _body_pos() * drawn_amount + start * drawn_amount
+			+ _body_pos() * drawn_amount + (start + _give_pos) * drawn_amount
 	var rot := _pose_rot.lerp(TUCK_ROT, t) + Vector3(kick.pitch, -kick.yaw, -kick.roll) * (1.0 - t) \
-			+ _sway_rotation() * (1.0 - t) * (0.0 if state.gate_open else 1.0)
+			+ _sway_rotation() * (1.0 - t) * (0.0 if state.gate_open else 1.0) + _give_rot * (1.0 - t)
 	_set_view(pos, rot)
