@@ -11,6 +11,11 @@ extends Resource
 @export var eject_time := 0.4
 @export var insert_time := 0.5
 @export var draw_time := 0.4
+## Two paces to a reload (Sean, 2026-12-04): hurried, the times above; with nobody after you and no
+## shot of yours in the last `hurry_after_shot` seconds, each chamber's work (the rod, the round,
+## the turn) takes `calm_pace` times as long.
+@export var calm_pace := 2.0
+@export var hurry_after_shot := 8.0
 ## A squeeze made this long (s) before the gun's ready (the hammer still coming back) is kept and
 ## goes off the moment it is, as the Winchester's (#1443); further off, it's a dead trigger. A little
 ## over `cock_time`, so cock and squeeze pressed together fire as the hammer comes to full cock.
