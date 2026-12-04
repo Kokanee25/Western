@@ -198,16 +198,16 @@ const BONE_RADIUS := 0.008
 const CLOSE_STEP := 1.5
 
 
-func finger_skin(finger: String, space: Transform3D, step := 2) -> PackedVector3Array:
+func finger_skin(finger: String, space: Transform3D, step := 2, from_bone := 0) -> PackedVector3Array:
 	var side := "r" if right else "l"
 	var out := PackedVector3Array()
 	var bones: Array = fingers.get(finger, [])
 	_pose()
-	for k in bones.size():
-		out.append_array(space * surface_points("finger_%s_%s_%d" % [finger, side, k], FIT_FROM if k == 0 else 0.0, true, step))
+	for k in range(from_bone, bones.size()):
+		out.append_array(space * surface_points("finger_%s_%s_%d" % [finger, side, k], FIT_FROM if k == from_bone else 0.0, true, step))
 	if out.is_empty():
 		var palm := Vector3(1.0 if not right else -1.0, 0.0, 0.0)
-		for k in bones.size():
+		for k in range(from_bone, bones.size()):
 			var b := bones[k] as Node3D
 			var d: Vector3 = _tip_dir.get(b, Vector3.DOWN) * float(lengths[finger][k])
 			for s: float in ([0.5, 1.0] if k == 0 else [0.25, 0.5, 0.75, 1.0]):
@@ -219,7 +219,9 @@ func finger_skin(finger: String, space: Transform3D, step := 2) -> PackedVector3
 ## Close `finger` from `lo` (the middle joint's bend, its joints coupled as `grasp`) until `touch`
 ## (given the finger's skin, as `finger_skin` gives it in `space`) first says it touches; it stays
 ## there. Returns the bend (`hi` where it never touches). `pose`, if given, poses the finger for a
-## bend instead of `grasp` (a thumb's bends with its root kept).
+## bend instead of `grasp` (a thumb's bends with its root kept). A finger whose base already rests on
+## the thing at `lo` (a hand on a grip: its first bone lies along the wood) is judged by its bones past
+## that one, so it still closes round it instead of staying straight.
 func close_until(finger: String, touch: Callable, space: Transform3D, lo := 0.0, hi := 120.0,
 		pose := Callable()) -> float:
 	var put := func(a: float) -> void:
@@ -227,11 +229,15 @@ func close_until(finger: String, touch: Callable, space: Transform3D, lo := 0.0,
 			pose.call(a)
 		else:
 			grasp(finger, a)
+	var from_bone := 0
+	put.call(lo)
+	while from_bone < 2 and touch.call(finger_skin(finger, space, 3, from_bone)):
+		from_bone += 1
 	var a := lo
 	var prev := lo
 	while a <= hi:
 		put.call(a)
-		if touch.call(finger_skin(finger, space, 3)):
+		if touch.call(finger_skin(finger, space, 3, from_bone)):
 			break
 		prev = a
 		a += CLOSE_STEP
@@ -245,12 +251,26 @@ func close_until(finger: String, touch: Callable, space: Transform3D, lo := 0.0,
 	for i in 4:
 		var mid := (t_lo + t_hi) * 0.5
 		put.call(mid)
-		if touch.call(finger_skin(finger, space, 3)):
+		if touch.call(finger_skin(finger, space, 3, from_bone)):
 			t_hi = mid
 		else:
 			t_lo = mid
 	put.call(t_hi)
 	return t_hi
+
+
+## After `close_until`: the knuckle kept where it touched (`base`, the grasp's bend), its two outer
+## joints bent on, together, until the fingertip's own skin touches too (a finger wrapping a narrow grip
+## curls round it at the tip; it doesn't stop with the tip in the air). Returns the extra degrees.
+func wrap_tip(finger: String, touch: Callable, space: Transform3D, base: float, most := 60.0) -> float:
+	var e := 0.0
+	while e <= most:
+		curl(finger, [base * GRASP[0], base * GRASP[1] + e, base * GRASP[2] + e])
+		if touch.call(finger_skin(finger, space, 2, 2)):
+			return e
+		e += CLOSE_STEP * 2.0
+	curl(finger, [base * GRASP[0], base * GRASP[1], base * GRASP[2]])
+	return 0.0
 
 
 ## A finger's tip (its last bone's end) in `space`.
