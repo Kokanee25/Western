@@ -1,0 +1,5 @@
+# #928 judge round 3: PL1 wear from a smooth float noise (no texel steps), the plaster lattice blended wide; PL2 the lattice by height under the wash, joints filled, ages: the material lab review panels, the jail, the undertaker cellar.
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/mlab --panels=plaster --review
+@godot --path . --headless -s res://tools/shots_to_jpg.gd -- --dir=$OUT/mlab
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/jail/render_valley.gd -- --out=$OUT/jail --views=front,corner,office,corridor,cell
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=ice,ice_bin,embalming_shelves,rack
