@@ -447,7 +447,23 @@
 	"inside_finish": {
 		"_doc": "#826 (Sean's pick 3 on #821): the inside boards drawn at the width their paint was judged at ('judged': painted_pale_tg's 9 cm beaded boards, three to a 27 cm member, SpecBuilding.strips_mesh; the ceiling's too), and a plain 8 in skirting at the foot of every boarded wall (its top rounded), stopped at the door casings; skirting, casings and the windows' sashes and linings in the trim's finish (surfaces /skirt, /casing, /window_).",
 		"boards": "judged",
-		"skirting": 0.2
+		"skirting": 0.2,
+		"regions": [
+			{
+				"id": "cellar",
+				"rect": [
+					0.46,
+					7.855,
+					9.294,
+					14.78
+				],
+				"y": [
+					-1.52,
+					0.743
+				],
+				"finish": "rubble_whitewash"
+			}
+		]
 	},
 	"walls": [
 		{
@@ -1805,11 +1821,11 @@
 		"chimney": "stone",
 		"stone": {
 			"want": {
-				"entry": "rubble_whitewash",
+				"entry": "rubble_stone",
 				"age": "few"
 			},
 			"inside_age": "few",
-			"_why": "the cellar's walls lime-washed rubble (the sheet's)"
+			"_why": "the foundation's rubble outside (S1); the cellar's walls lime-washed rubble inside (the sheet's; inside_finish.regions 'cellar', PL2: #928)"
 		}
 	},
 	"dressing": {

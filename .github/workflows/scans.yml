@@ -11,7 +11,7 @@ name: Scans fetch
 
 on:
   push:
-    branches: ["claude/art-material-library*", "claude/salt-creek-material-panels*", "claude/art-valley-ground*", "claude/salt-creek-art-lane-891*"]
+    branches: ["claude/art-stone-scan*", "claude/art-material-library*", "claude/salt-creek-material-panels*", "claude/art-valley-ground*", "claude/salt-creek-art-lane-891*"]
     paths: ["tools/textures/scans/**", ".github/workflows/scans.yml"]
   workflow_dispatch:
 
