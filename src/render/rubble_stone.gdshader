@@ -78,6 +78,7 @@ uniform float wash_normal = 0.6;               // the rubble's relief left under
 // stones' heights more than by nearness, and wider (judge round 2, 2026-12-04: a straight crease).
 uniform float wash_hex_bias = 0.7;             // nearness's weight against height (S1: 1.6)
 uniform float wash_hex_blend = 0.22;
+uniform int stone_diag = 0;   // DIAG #1522, removed after the run: 1 no flakes, 2 fixed edge softness, 3 texture() in plaster()
 // The quoins: corners in the building's x, z (convex corners of its footprint), their stones' long
 // and short faces and course height.
 uniform int corner_count = 0;
@@ -177,7 +178,7 @@ float fbm(vec2 p) {
 }
 // A threshold with its edge a pixel or two wide wherever it falls (no hard staircase at any distance).
 float edge_step(float t, float x, float soft) {
-	float e = max(fwidth(x) * 1.5, soft);
+	float e = stone_diag == 2 ? soft : max(fwidth(x) * 1.5, soft);
 	return smoothstep(t - e, t + e, x);
 }
 
@@ -240,14 +241,20 @@ void wall(vec2 q, float bias, float blend, bool fade, out vec3 col, out vec2 nxy
 	wall_at(q, dqx, dqy, v2, c2, n2, r2, h2);
 	// Height blend: a corner's weight is its nearness raised by its height; the highest wins, so a
 	// cell's edge runs round its stones through the mortar, not across a stone.
-	vec3 hb = pow(bw, vec3(1.5)) * bias + vec3(h0, h1, h2);
+	vec3 hh = vec3(h0, h1, h2);
+	// A corner leaves at its triangle's far edge (bw 0), where the next triangle swaps it for another
+	// lattice point, so its weight must reach nothing there. Fading the weight after the window did not
+	// (rounds 2-4, 2026-12-04: diagonal and level creases under the wash): when the leaving corner was
+	// the only one inside the window, the normalisation below gave it weight 1 right up to the edge.
+	// So the fade goes into the score, before the max: at bw 0 the corner drops below every other's
+	// score by more than the window and the others take over continuously: its height counts for less
+	// toward the edge and it loses the window's width there (another corner always scores >= 0, so it is
+	// out at bw 0 whatever the dials). Under the wash only: S1, approved, keeps its blend.
+	if (fade) { hh *= smoothstep(0.0, 0.5, bw); }
+	vec3 hb = pow(bw, vec3(1.5)) * bias + hh;
+	if (fade) { hb -= (blend + 0.02) * (1.0 - smoothstep(0.0, 0.3, bw)); }
 	float top = max(hb.x, max(hb.y, hb.z));
 	vec3 w = max(hb - top + blend, vec3(0.0));
-	// A corner's weight fades to nothing at its triangle's far edge, where the next triangle swaps it
-	// for another lattice point: without it the blend jumped along the lattice's straight lines (judge
-	// rounds 2 and 3, 2026-12-04: diagonal and level creases under the wash). Under the wash only: S1,
-	// approved, keeps its blend.
-	if (fade) { w *= smoothstep(0.0, 0.2, bw); }
 	w /= max(w.x + w.y + w.z, 1e-5);
 	col = c0 * w.x + c1 * w.y + c2 * w.z;
 	nxy = n0 * w.x + n1 * w.y + n2 * w.z;
@@ -283,6 +290,7 @@ void plaster(vec2 q, out vec3 col, out vec2 nxy, out float rgh, out float hgt) {
 	for (int i = 0; i < 3; i++) {
 		vec2 uv = q * vec2(1.0, -1.0) / plaster_tile + vec2(h21(v[i] + 3.3), h21(v[i] + 7.7));
 		cc[i] = textureGrad(plaster_albedo, uv, dqx * vec2(1.0, -1.0), dqy * vec2(1.0, -1.0)).rgb;
+		if (stone_diag == 3) { cc[i] = texture(plaster_albedo, uv).rgb; }
 		nn[i] = textureGrad(plaster_normal, uv, dqx * vec2(1.0, -1.0), dqy * vec2(1.0, -1.0)).xy * 2.0 - 1.0;
 		rr[i] = vec2(textureGrad(plaster_rough, uv, dqx * vec2(1.0, -1.0), dqy * vec2(1.0, -1.0)).r,
 				textureGrad(plaster_height, uv, dqx * vec2(1.0, -1.0), dqy * vec2(1.0, -1.0)).r);
@@ -291,11 +299,11 @@ void plaster(vec2 q, out vec3 col, out vec2 nxy, out float rgh, out float hgt) {
 	// Wide and led by the coat's height (judge round 2: a straight triangular seam and a step at 5 m
 	// where the blend was narrow and nearness ruled): the cells melt into each other over half a cell,
 	// the higher coat over the lower.
-	vec3 hb = bw + hh * 0.6;
+	// Out of the window at the far edge (see wall(): the fade in the score, not the weight).
+	vec3 hb = bw + hh * 0.6 * smoothstep(0.0, 0.5, bw) - 0.52 * (1.0 - smoothstep(0.0, 0.3, bw));
 	float top = max(hb.x, max(hb.y, hb.z));
 	vec3 w = max(hb - top + 0.5, vec3(0.0));
 	w *= w;
-	w *= smoothstep(0.0, 0.25, bw);   // to nothing at the far edge (see wall())
 	w /= max(w.x + w.y + w.z, 1e-5);
 	for (int i = 0; i < 3; i++) {
 		col += cc[i] * w[i];
@@ -406,8 +414,10 @@ void fragment() {
 		// patches), their edges a pixel or two soft wherever they fall.
 		float lum = dot(ratio, vec3(0.333));
 		float lost = (1.0 - edge_step(0.865, lum, 0.03)) * worn * smoothstep(0.1, 0.4, inside_age);
+		if (stone_diag == 1) { lost = 0.0; }
 		col = mix(col, plaster_color * (0.92 + 0.08 * nz(fp * 3.0)), lost * 0.75);
 		float lip = edge_step(0.86, lum, 0.03) * (1.0 - edge_step(0.95, lum, 0.03)) * worn;
+		if (stone_diag == 1) { lip = 0.0; }
 		col *= 1.0 - 0.12 * lip;
 		// Where the wash is thin over the plaster's grey (a wide soft patch).
 		float thin = smoothstep(0.6, 0.9, fbm(fp * 0.3 + 7.7)) * (0.2 + 0.6 * inside_age);
