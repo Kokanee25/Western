@@ -608,7 +608,9 @@ impl Scene {
     /// ones dropped. Returns the map from old prim index to new (u32::MAX for dropped).
     pub fn rebuild(&mut self, moving: impl Fn(&Prim) -> bool) -> Vec<u32> {
         let mut remap = vec![u32::MAX; self.prims.len()];
-        let mut prims = Vec::with_capacity(self.prims.len() - self.dead.min(self.prims.len()));
+        // Room to grow (#1542): sized exactly, the next prim added copied all of them (12 ms here).
+        let live = self.prims.len() - self.dead.min(self.prims.len());
+        let mut prims = Vec::with_capacity(live + live / 4 + 64);
         for (i, p) in self.prims.drain(..).enumerate() {
             if p.alive {
                 remap[i] = prims.len() as u32;

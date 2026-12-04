@@ -8,16 +8,15 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's starting facts and the facts it sets;
   the valley asks it at a plain start (the road), each dawn and after a load (the camp at 10:30 the day after the
   funeral); flags and retries go through it; on in a plain windowed start (`--missions`; tests `Missions.forced`).
-  **Played whole (#1390):** `test_slice_whole.gd` (road to the sleep), `test_slice_whole_load.gd` (load, No Justice),
-  steps in `tests/slice_whole.gd`; nightly smoke: every act's flag, `--missions`. Open: a hideout ridden off from
+  **Played whole (#1390):** `test_slice_whole.gd`, `test_slice_whole_load.gd` (steps in `tests/slice_whole.gd`). Open: a hideout ridden off from
   comes back only on a load; `Missions.now` says `evening` on the camp's day till you meet Joe.
 - **The sheriff on the road** (#746, `--mission=sheriff`): waiting on Sean, #755.
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Open: the doctor in the doorway can block the drag;
   Earl laid on the floor, not "on the table"; carry.street, morning.coat and the undertaker's lines unwired.
-  **The night answers you (#1284; unarmed, Sean 2026-11-30):** G warns Earl, E gets you up (at Cody if in reach),
-  a thrown glass, sat still: each answered, regard, news; bench `experiments/answers/` "Step 4". Open: no chair to
+  **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still: each answered
+  (`experiments/answers/`). Open: no chair to
   throw; 17 new lines wait on #1150.
 - **The scripts' lines (#1060):** the OK'd scripts' words, callbacks gated on facts. Left: `docs/scripts/CHANGES.md`
   (scenes not built; parts 8-9 wait on Script OK, #1385).
@@ -38,13 +37,11 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
   (`test_manners_valley`); the stare only in the saloon's room. Bench "Step 6"; 82 lines PROPOSED (#1150). Open: no wet
   street or mop in saloon B (mud dormant); row 10 not built.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
-  x 1000 days); `--proposed` (#1434) adds the people with a card and no body.
+- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens; `--proposed` (#1434).
 - **The town's cards** (#1434, #1508): docs/story/people.json has 60 people with `ties` (the board's `--check` holds
   them), all checked against `docs/story/CANON.md` (the settled facts; read it first). Waits on Sean's Person OK (#1438).
-- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`; `test_line_gesture`;
-  `experiments/line_gestures/`): a tag a line (town.json `tag`, `*` beat), his face and a gesture on the beat over his
-  chore (`gesture_offsets`, `hand_busy`), listeners answer, Sarge steady. Open: mission lines (`config/moments/`)
+- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`): a tag a line
+  (town.json `tag`, `*` beat), a face and gesture on the beat over his chore. Open: mission lines (`config/moments/`)
   untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
 - **The real card game** (#1294; LAYOUT CardGame "The real game", "Your cheat", PlayerCards): unjudged on a real screen.
   From No Law's next night the miner and loudmouth sit with the drifter (#1427). **Your cheat** (#1483, `TableCheat`):
@@ -61,11 +58,13 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-7 done, 4-6 in open PRs): `PeopleGrid`, `PartsSync`,
-  `PeopleTick._sight`, rest (what moves a body must `wake()` it), the rig and 17 bones native (`RigCore`), props that
-  wait, `Physiology.quick_checks`. Bench `--*-ab` switches (+56: `--ab-blocks=16`); `--scene=rr_crowd` (60 in the
-  Railroad Saloon: people ~23 at Sean's, doesn't fit). **Traps:** GDScript doesn't scale on the pool; the engine's
-  sets are the floor; a lap that wraps a call in a lambda inflates it (measure by A/B). Next: step 8 (#1542). Drift ~1.4×.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-8 done, 4-5d and 7 in #1543): `PeopleGrid`,
+  `PartsSync`, `PeopleTick._sight`, rest (what moves a body must `wake()` it), `RigCore`, props that wait,
+  `Physiology.quick_checks`, Sight's tree built on its own thread. Bench `--*-ab` switches (+56: `--ab-blocks=16`);
+  `--scene=rr_crowd` (60 in one room: people ~23 at Sean's). Saloon B's fight: `results/2026-12-04_saloon_b_step8/`
+  (6 of 12 fights with no frame over 28 at Sean's; the gang's brains' spikes left). **Traps:** GDScript doesn't
+  scale on the pool; the engine's sets are the floor; never time a call by wrapping it in a lambda; fights drift
+  ~1.4× a day: alternate builds fight by fight (a worktree of the old commit needs its own `tools/setup.sh`).
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`.

@@ -5,13 +5,13 @@
 //! worker threads; the answer is the same whichever thread gives it.
 
 use crate::pool;
-use crate::sight_geo::{Geo, Hit, Prim, Scene, TriMesh};
+use crate::sight_geo::{Aabb, Bvh, Geo, Hit, Prim, Scene, TriMesh};
 use glam::{Affine3A, Vec3, Vec3A};
 use godot::classes::physics_server_3d::{BodyMode, BodyState, ShapeType};
 use godot::classes::PhysicsServer3D;
 use godot::prelude::*;
 use std::collections::HashMap;
-use std::sync::mpsc::channel;
+use std::sync::mpsc::{channel, Receiver, TryRecvError};
 use std::sync::Arc;
 
 /// A batch longer than this is split across the worker threads.
@@ -34,6 +34,18 @@ struct Body {
     kind: i32,
 }
 
+/// A tree being built on its own thread (sixty-people step 8, #1542: built on the spot, the
+/// valley's ~122,000 prims stopped the frame 38-64 ms here, six times a saloon B fight). Until it's
+/// in, the old tree and the prims beside it answer, as they did before the build began: the same
+/// answers, a few more prims tested one by one for a frame or two.
+struct Build {
+    rx: Receiver<Bvh>,
+    /// The prims to keep beside the new tree (the movers, and what changed again: as `tidy` chose).
+    keep: Vec<u32>,
+    /// Where `loose` stood when the boxes were taken: what's beside it after that stays beside.
+    loose_from: usize,
+}
+
 #[derive(GodotClass)]
 #[class(base = RefCounted, init)]
 pub struct SightWorld {
@@ -48,6 +60,10 @@ pub struct SightWorld {
     beside_prims: usize,
     unsupported: i64,
     rebuilds: i64,
+    building: Option<Build>,
+    /// Build the tree on its own thread (false: on the spot, as a `--deterministic` run wants it).
+    #[init(val = true)]
+    background: bool,
     last: Vec<Hit>,
     #[init(val = Hit::NONE)]
     one: Hit,
@@ -193,13 +209,25 @@ impl SightWorld {
 
     /// The tree again, if enough has changed beside it: what's new, what's gone, what changed
     /// once (a body changed again since the last build stays beside: the horse on his bones).
+    /// With `background`, built on its own thread from the prims' boxes as they are now and put in
+    /// at a later question (`swap_in`); a quarter dead is dropped on the spot (it renumbers the prims).
     fn tidy(&mut self) {
+        if let Some(b) = &self.building {
+            match b.rx.try_recv() {
+                Ok(bvh) => {
+                    let b = self.building.take().unwrap();
+                    self.swap_in(bvh, b);
+                }
+                Err(TryRecvError::Empty) => return,
+                Err(TryRecvError::Disconnected) => self.building = None,
+            }
+        }
         let n = self.scene.prims.len();
-        if self.loose_fixed <= LOOSE_MAX && self.beside_prims <= LOOSE_MAX && self.scene.dead * 4 <= n.max(16) {
+        let compact = self.scene.dead * 4 > n.max(16);
+        if !compact && self.loose_fixed <= LOOSE_MAX && self.beside_prims <= LOOSE_MAX {
             return;
         }
         let mut keep_beside = std::collections::HashSet::new();
-        self.beside_prims = 0;
         for (id, b) in self.bodies.iter_mut() {
             if b.moving {
                 keep_beside.insert(*id);
@@ -210,16 +238,58 @@ impl SightWorld {
                 b.beside = false;
             }
         }
-        let remap = Arc::make_mut(&mut self.scene).rebuild(|p| keep_beside.contains(&p.id));
-        for b in self.bodies.values_mut() {
-            for i in b.prims.iter_mut() {
-                *i = remap[*i as usize];
+        if compact || !self.background {
+            let remap = Arc::make_mut(&mut self.scene).rebuild(|p| keep_beside.contains(&p.id));
+            for b in self.bodies.values_mut() {
+                for i in b.prims.iter_mut() {
+                    *i = remap[*i as usize];
+                }
             }
-            if b.beside && !b.moving {
-                self.beside_prims += b.prims.len();
+            self.rebuilds += 1;
+        } else {
+            let scene = &self.scene;
+            let mut fixed = Vec::with_capacity(n);
+            let mut keep = Vec::new();
+            for (i, p) in scene.prims.iter().enumerate() {
+                if !p.alive {
+                    continue;
+                }
+                if keep_beside.contains(&p.id) {
+                    keep.push(i as u32);
+                } else {
+                    fixed.push(i as u32);
+                }
+            }
+            let boxes: Vec<Aabb> = scene.prims.iter().map(|p| p.aabb).collect();
+            let (tx, rx) = channel();
+            let spawned = std::thread::Builder::new().name("sight_tree".into()).spawn(move || {
+                let _ = tx.send(Bvh::build(&boxes, fixed));
+            });
+            let b = Build { rx, keep, loose_from: scene.loose.len() };
+            if spawned.is_ok() {
+                self.building = Some(b);
+            } else {
+                // No thread to be had: on the spot after all.
+                let boxes: Vec<Aabb> = self.scene.prims.iter().map(|p| p.aabb).collect();
+                let fixed: Vec<u32> = (0..n as u32).filter(|&i| self.scene.prims[i as usize].alive && !b.keep.contains(&i)).collect();
+                self.swap_in(Bvh::build(&boxes, fixed), b);
             }
         }
+        self.beside_prims = self.bodies.values().filter(|b| b.beside && !b.moving).map(|b| b.prims.len()).sum();
         self.loose_fixed = 0;
+    }
+
+    /// The tree built on its own thread put in: beside it what was to be kept, and whatever went
+    /// beside the old one since its boxes were taken (changed, new or moving since).
+    fn swap_in(&mut self, bvh: Bvh, b: Build) {
+        let scene = Arc::make_mut(&mut self.scene);
+        let mut loose = b.keep;
+        loose.extend_from_slice(&scene.loose[b.loose_from.min(scene.loose.len())..]);
+        loose.retain(|&i| scene.prims[i as usize].alive);
+        loose.sort_unstable();
+        loose.dedup();
+        scene.loose = loose;
+        scene.bvh = Arc::new(bvh);
         self.rebuilds += 1;
     }
 
@@ -262,6 +332,13 @@ impl SightWorld {
     #[func]
     fn set_space(&mut self, space: Rid) {
         self.space = space;
+    }
+
+    /// The tree built on its own thread (the game) or on the spot (`--deterministic`: the labs'
+    /// fights and the tests answer the same, tick for tick).
+    #[func]
+    fn set_background(&mut self, on: bool) {
+        self.background = on;
     }
 
     /// Take (or take again) these bodies by their RIDs' ids, reading their shapes, layer, mode and
@@ -514,6 +591,7 @@ impl SightWorld {
         d.set(&"loose".to_variant(), &(self.scene.loose.len() as i64).to_variant());
         d.set(&"dead".to_variant(), &(self.scene.dead as i64).to_variant());
         d.set(&"rebuilds".to_variant(), &self.rebuilds.to_variant());
+        d.set(&"building".to_variant(), &self.building.is_some().to_variant());
         d.set(&"unsupported".to_variant(), &self.unsupported.to_variant());
         d.set(&"threads".to_variant(), &(pool::threads() as i64 + 1).to_variant());
         d

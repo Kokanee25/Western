@@ -194,6 +194,22 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    ask Sean); FaceLife's cost outside its timer.
 8. **Saloon B's fight with the room's ten** (C2's baseline, `results/2026-12-01_saloon_b_c2/`): C2's measure
    again after 1-4 (`--wallclock`, `--jobs=1`), its long frames and people's share against the baseline.
+   **Measured and fixed (#1542, 2026-12-04;** `results/2026-12-04_saloon_b_step8/`**):** the 12 fights (seeds 1-4,
+   three styles) on C2's commit and on main with step 7's #1543 (steps 4-7) merged in, alternating fight by fight. Ms here
+   / at Sean's, C2 → steps 1-7: people (the lab's list) 9.10 → 8.22 / 5.92 → 5.34, physics 1.80 → 1.34, structures 1.42
+   → 0.92, the frame 21.0 → 18.5 (p95 32.2 → 27.9), the worst frame of a fight 65.5 → 52.0 (median), the first-shot
+   hitch 40.5 → 31.7, frames over 28 ms here 235 → 119 a fight, over 43 ms 15.2 → 11.6 (fights with none 0 → 2 of 12).
+   The fight's men are near or in trouble, so the tier by sight and the rest earn little here; the long frames were
+   spikes. **The biggest: Sight's tree.** `SightWorld` rebuilt its tree over the valley's ~122,000 prims on the spot
+   once 256 sat beside it: 38-64 ms here, ~6 a fight, charged to whoever asked next (`sight_sync`, the senses, the
+   tier's sight, the gang's cover); and the rebuild sized its list exactly, so the next body taken copied it all (12
+   ms). **Fixed:** the tree is built on a thread of its own from the prims' boxes; the old tree and what's beside it
+   answer till it's in (the same answers); on the spot under `--deterministic` or when a quarter is dead; the list
+   keeps room. `perf_bench --scene=night --sight-tree-ab` (300 of saloon B's members moved 1 mm a block, 10 blocks a
+   way in one game): the block's worst frame **76.4 → 19.9 ms** here, its frame 13.2 → 10.5. The fights again with it
+   (run after, the machine ~25% faster by the calm second): over 43 ms here 0.8 a fight, **6 of 12 with none**; the
+   long frames left are the gang's brains (`outlaw_brain`, 10-113 ms single frames). Test `test_sight_world`'s
+   `test_a_tree_built_on_its_thread_agrees_while_building_and_after`. **The player:** nothing (the same lines seen).
 
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there
