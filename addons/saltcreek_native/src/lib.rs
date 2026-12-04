@@ -13,6 +13,7 @@
 //! Crash and freeze reports (issue #624): `CrashGuard` (crash_guard.rs).
 //! Our own cloth (docs/briefs/garment-cloth.md, #973): `ClothCore` (cloth_core.rs over cloth.rs).
 //! The support graph's broadphase (#1239): `BoxPairs` (box_pairs.rs).
+//! The skeleton's rig (sixty-people step 5b, #1496): `RigCore` (rig.rs).
 
 use godot::classes::Node;
 use godot::prelude::*;
@@ -29,6 +30,7 @@ pub mod fire;
 pub mod member;
 pub mod mesh;
 pub mod pool;
+pub mod rig;
 pub mod sight;
 pub mod sight_geo;
 pub mod smoke;

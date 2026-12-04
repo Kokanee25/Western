@@ -1,8 +1,8 @@
 pod: 0s packages
-pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+pod: 23s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
+NVIDIA GeForce RTX 4090, 595.112.07, 24564 MiB
 ## driver libraries
 libEGL_nvidia.so.0
 libGLESv1_CM_nvidia.so.1
@@ -41,28 +41,28 @@ libvdpau_nvidia.so.1
 libvulkan.so.1
 ## vulkaninfo
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX 2000 Ada Generation
+	deviceName         = NVIDIA GeForce RTX 4090
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 	apiVersion         = 4211017 (1.4.329)
-	deviceName         = NVIDIA RTX 2000 Ada Generation
+	deviceName         = NVIDIA GeForce RTX 4090
 	driverName         = NVIDIA
 	driverInfo         = 595.112.07
 ## cpu
-64
-model name	: AMD EPYC 7502 32-Core Processor
-pod: 11s presenting to a virtual screen (vkcube under xvfb)
+128
+model name	: AMD EPYC 75F3 32-Core Processor
+pod: 24s presenting to a virtual screen (vkcube under xvfb)
 present: xvfb ok
-pod: 14s screen :42 up
-pod: 14s unpacking the game
+pod: 26s screen :42 up
+pod: 26s unpacking the game
 ## godot
 4.7.2.stable.official.ed1daf0bf
 ls: cannot access '.godot': No such file or directory
 ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
-pod: 22s the request
-> pod: 1s packages  (0.0 s)
+pod: 32s the request
+> pod: 0s packages  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> pod: 9s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)  (0.0 s)
+> pod: 41s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > name, driver_version, memory.total [MiB]  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
@@ -154,17 +154,17 @@ nothing listening on 8737 (python3 tools/bridge.py start)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > driverInfo         = 595.112.07  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> 48  (0.0 s)
+> 128  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> model name	: AMD EPYC 7443 24-Core Processor  (0.0 s)
+> model name	: AMD EPYC 7702 64-Core Processor  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> pod: 10s presenting to a virtual screen (vkcube under xvfb)  (0.0 s)
+> pod: 42s presenting to a virtual screen (vkcube under xvfb)  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > present: xvfb ok  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> pod: 12s screen :42 up  (0.0 s)
+> pod: 44s screen :42 up  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> pod: 12s unpacking the game  (0.0 s)
+> pod: 44s unpacking the game  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > 4.7.2.stable.official.ed1daf0bf  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
@@ -172,9 +172,9 @@ nothing listening on 8737 (python3 tools/bridge.py start)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> pod: 20s the request  (0.0 s)
+> pod: 65s the request  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> > @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=/job/out/undertaker --views=parlour,showroom,bench,coffins,embalming,ice  (189.9 s)  (0.0 s)
+> > @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=/job/out/undertaker --views=workroom_east,bench_close,bench,workroom,lid,ice_bin,ice  (223.5 s)  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > [0] dress_member (res://src/props/prop_kit.gd:371)  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
@@ -196,6 +196,6 @@ nothing listening on 8737 (python3 tools/bridge.py start)
 nothing listening on 8737 (python3 tools/bridge.py start)
 > [9] rebuild (res://src/structures/structure.gd:321)  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-> pod: 210s done (0)  (0.0 s)
+> pod: 289s done (0)  (0.0 s)
 nothing listening on 8737 (python3 tools/bridge.py start)
-pod: 25s done (0)
+pod: 34s done (0)

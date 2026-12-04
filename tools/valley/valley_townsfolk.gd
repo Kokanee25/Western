@@ -85,29 +85,36 @@ static func lay(world: Node3D, n: int, at: Vector3, band := "mix", around := Vec
 				break
 			post.x += GAP * (1.0 if post.x >= at.x else -1.0)
 			faces.x = post.x if absf(faces.z) < 0.01 else faces.x
-		var man := HumanBody.new()
-		man.name = "Townsman%d" % i
-		man.person_id = StringName("townsman_%d" % i)
-		man.rng_seed = 9100 + i
-		man.has_gun = false
-		var pool: Array = far_models if not near and not far_models.is_empty() else (models if not models.is_empty() else MODELS)
-		man.body_model = StringName(pool[i % pool.size()])
-		man.hat_color = HATS[i % HATS.size()] if dress else Color(0, 0, 0, 0)
-		man.bandana_color = Color(0, 0, 0, 0)
-		var brain := CivilianBrain.new()
-		brain.name = "Brain"
-		brain.post = post
-		brain.faces = faces
-		if places != null:
-			brain.places = places
-		man.add_child(brain)
-		man.move_child(brain, 0)
-		man.enter(world, post, HumanBody.yaw_toward(post, faces))
-		man.set_meta(&"bench_band", &"near" if near else &"far")
-		if dress:
-			for key: String in man.skin_meshes:
-				var mat = (man.skin_meshes[key] as MeshInstance3D).material_override
-				if key.begins_with("vest/") and mat is ShaderMaterial:
-					(mat as ShaderMaterial).set_shader_parameter(&"tint", VESTS[(i / HATS.size() + i) % VESTS.size()])
-		made.append(man)
+		made.append(make(world, i, post, faces, near, places))
 	return made
+
+
+## One townsman (a Studio man with a civilian's mind) standing at `post`, facing `faces`: the model turned
+## over by `i`, the far band's if not `near` (perf_bench's rr_crowd lays its own posts with this, #1538).
+static func make(world: Node3D, i: int, post: Vector3, faces: Vector3, near := true, places = null) -> Node3D:
+	var man := HumanBody.new()
+	man.name = "Townsman%d" % i
+	man.person_id = StringName("townsman_%d" % i)
+	man.rng_seed = 9100 + i
+	man.has_gun = false
+	var pool: Array = far_models if not near and not far_models.is_empty() else (models if not models.is_empty() else MODELS)
+	man.body_model = StringName(pool[i % pool.size()])
+	man.hat_color = HATS[i % HATS.size()] if dress else Color(0, 0, 0, 0)
+	man.bandana_color = Color(0, 0, 0, 0)
+	var brain := CivilianBrain.new()
+	brain.name = "Brain"
+	brain.post = post
+	brain.faces = faces
+	if places != null:
+		brain.places = places
+	man.add_child(brain)
+	man.move_child(brain, 0)
+	man.enter(world, post, HumanBody.yaw_toward(post, faces))
+	man.set_meta(&"bench_band", &"near" if near else &"far")
+	if dress:
+		for key: String in man.skin_meshes:
+			var mat = (man.skin_meshes[key] as MeshInstance3D).material_override
+			if key.begins_with("vest/") and mat is ShaderMaterial:
+				(mat as ShaderMaterial).set_shader_parameter(&"tint", VESTS[(i / HATS.size() + i) % VESTS.size()])
+	return man
+

@@ -135,10 +135,28 @@ func busy() -> bool:
 	return _on or (sit != null and sit.busy())
 
 
-## His hands at nothing that needs them every tick: he may tick slowly far from you (PeopleTick's
-## bands). A reach lapses unless renewed each tick, so while his hands are on something he can't.
+## His hands at nothing that needs them every tick, or held where they were the tick before (arms
+## folded, a hand on the rail): he may tick slowly far from you (PeopleTick's bands; a reach lapses
+## unless renewed each of his own ticks, and he renews it each one). While they move he can't (#1486).
 func lets_slow() -> bool:
-	return not _hands
+	return not _hands or _reaches_still()
+
+
+## This tick's reaches the same as the tick before's: each [side, at, n, k] (world).
+var _reach_now: Array = []
+var _reach_was: Array = []
+
+
+func _reaches_still() -> bool:
+	if _reach_now.size() != _reach_was.size() or _reach_now.is_empty():
+		return false
+	for i in _reach_now.size():
+		var a: Array = _reach_now[i]
+		var b: Array = _reach_was[i]
+		if a[0] != b[0] or not (a[1] as Vector3).is_equal_approx(b[1]) or not (a[2] as Vector3).is_equal_approx(b[2]) \
+				or not is_equal_approx(float(a[3]), float(b[3])):
+			return false
+	return true
 
 
 ## The plan of his doings from now for `seconds`, as [name, span] (the same seed gives the same):
@@ -189,6 +207,10 @@ func step_chore(delta: float, free: bool) -> bool:
 		_on = true
 		_start()
 	_hands = false
+	var was := _reach_was
+	_reach_was = _reach_now
+	_reach_now = was
+	_reach_now.clear()
 	_t += delta
 	_left -= delta
 	if _left <= 0.0 and _may_break():
@@ -736,6 +758,7 @@ func _hand_w(side: String, at: Vector3, n: Vector3, k := 1.0, ease_in := 0.0) ->
 		return
 	man.reach_to(side, at, n, k)
 	_hands = true
+	_reach_now.append([side, at, n, k])
 
 
 func _two_hands(l: Vector3, r: Vector3, n: Vector3, k := 1.0, ease_in := 0.0) -> void:
