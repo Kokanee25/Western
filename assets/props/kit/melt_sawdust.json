@@ -1,5 +1,5 @@
 {
-  "_doc": "Wet sawdust and meltwater (#1503; #1511 the water see-through): loose clods of sawdust shovelled out of the ice bin, dark with melt, and a shallow pool of water standing round them on the flags, glossy, the flags darker through it, a damp rim round it. 1 physics body. Written by tools/props/undertaker.py.",
+  "_doc": "Wet sawdust and meltwater (#1503; #1511 the water see-through; #1517 a heap): a low soft heap of sawdust shovelled out of the ice bin, dark with melt, a few clods off its side, and a shallow pool of water standing round them on the flags, glossy, the flags darker through it, a damp rim round it. 1 physics body. Written by tools/props/undertaker.py.",
   "id": "melt_sawdust",
   "kind": "members",
   "fixture": true,
@@ -12,13 +12,13 @@
       "id": "heap",
       "kind": "post",
       "size": [
-        0.6,
-        0.04,
-        0.45
+        0.56,
+        0.06,
+        0.44
       ],
       "at": [
         0.0,
-        0.02,
+        0.03,
         0.0
       ],
       "wood": "hay",
