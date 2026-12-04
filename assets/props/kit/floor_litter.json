@@ -1,0 +1,65 @@
+{
+  "_doc": "The workroom's floor between two works (#1547): a trail of pine shavings 2.2 m long carried and kicked from one to the next, thick in its middle and thinning to strays, a coffin board dropped across it, the long wedge offcuts a toe-pincher's tapered sides leave, short ends and a few nails. 1 physics body (the board). Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "floor_litter",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "board",
+      "kind": "furniture_top",
+      "size": [
+        1.25,
+        0.022,
+        0.22
+      ],
+      "at": [
+        0.12,
+        0.011,
+        0.18
+      ],
+      "wood": "weathered_pine",
+      "rot": [
+        0,
+        7.0,
+        0
+      ],
+      "look": "pbr:floor_litter",
+      "draw": {
+        "shape": "mesh",
+        "model": "floor_litter",
+        "part": "Board"
+      },
+      "dress": [
+        {
+          "look": "pbr:floor_litter",
+          "draw": {
+            "shape": "mesh",
+            "model": "floor_litter",
+            "part": "Curls"
+          }
+        },
+        {
+          "look": "pbr:floor_litter",
+          "draw": {
+            "shape": "mesh",
+            "model": "floor_litter",
+            "part": "Offcuts"
+          }
+        },
+        {
+          "look": "pbr:floor_litter",
+          "draw": {
+            "shape": "mesh",
+            "model": "floor_litter",
+            "part": "Nails"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

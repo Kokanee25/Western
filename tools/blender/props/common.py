@@ -29,15 +29,39 @@ class Part:
         self.smooth = smooth
         self.verts = []
         self.faces = []
+        # (#1547) Where each vertex lies in the wood (`grained`): a finish's grain and figure follow these, not the
+        # vertex's place, so a board stood on end or a coffin's slanted side keeps its grain along its length. None:
+        # the vertices' own places (every part before #1547).
+        self.gco = None
 
-    def add(self, verts, faces):
+    def add(self, verts, faces, gco=None):
         base = len(self.verts)
-        self.verts.extend([tuple(float(c) for c in v) for v in verts])
+        if gco is not None and self.gco is None:
+            self.gco = list(self.verts)
+        new = [tuple(float(c) for c in v) for v in verts]
+        self.verts.extend(new)
+        if self.gco is not None:
+            self.gco.extend(new if gco is None else [tuple(float(c) for c in v) for v in gco])
         self.faces.extend([[base + i for i in f] for f in faces])
         return self
 
     def merge(self, other):
-        return self.add(other.verts, other.faces)
+        return self.add(other.verts, other.faces, other.gco)
+
+
+def grained(part, along=(1.0, 0.0, 0.0)):
+    """`part` with its wood's coordinates frozen where it stands now, turned so `along` (its grain, game space) lies
+    on x: a finish's grain (along x) then runs along `along` and travels with the part when it is `moved` (#1547: the
+    boards stood on end and the coffins' slanted sides took their grain across)."""
+    d = np.asarray(along, float)
+    d /= np.linalg.norm(d)
+    up = np.array([0.0, 1.0, 0.0]) if abs(d[1]) < 0.9 else np.array([0.0, 0.0, 1.0])
+    b = np.cross(d, up)
+    b /= np.linalg.norm(b)
+    c = np.cross(b, d)
+    m = np.array([d, c, b])   # rows: along -> x, then two across
+    part.gco = [tuple(m @ np.asarray(v, float)) for v in (part.gco or part.verts)]
+    return part
 
 
 # --- Shapes ------------------------------------------------------------------------------------------
@@ -230,7 +254,7 @@ def moved(part, angle_deg=0.0, axis=(0, 0, 1), at=(0, 0, 0), name=None):
                   [y * x * (1 - c) + z * s_, c + y * y * (1 - c), y * z * (1 - c) - x * s_],
                   [z * x * (1 - c) - y * s_, z * y * (1 - c) + x * s_, c + z * z * (1 - c)]])
     out = Part(name or part.name, part.smooth)
-    return out.add([m @ np.asarray(v) + np.asarray(at, float) for v in part.verts], part.faces)
+    return out.add([m @ np.asarray(v) + np.asarray(at, float) for v in part.verts], part.faces, part.gco)  # its grain goes with it
 
 
 def straws(name, rng, count, area, y, length=(0.08, 0.2), thick=0.004, lift=0.05):
