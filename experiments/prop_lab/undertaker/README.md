@@ -254,6 +254,11 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   that survives at 3-6 m. Rebaked: trestles, coffin_half, boards_leaning, bench_tools, clamp_rack (not the cellar's
   coffins, rack or lids: they keep the old pine till rebaked).
 - Bodies +10 (trestles 6, carcass 5, shavings 1, melt -2).
+- **The tool rack was in the wall:** the front partition's face is at z ~5.52; U1's rack at 5.5 showed only its dress boxes
+  (4-7 cm proud). The baked rail and saws at z 0-0.03 drew nothing in the first GPU run: at 5.535 now.
+- **Critic** (`results/2026-12-04_undertaker_u10/critic.md`, one round; GPU two runs): **the tool rack and the carcass CLOSE**,
+  the workroom ~40% (U9 35%, "spread thin, walls bare"); shavings DIFFERENT ("confetti", not drifts heaped under the work), the
+  trestles and clamp jaws DIFFERENT ("near-white, grainless"), the melt DIFFERENT ("a stain"): to Sean, #1539. Next: #1540.
 
 ## What stands in, and what's open (written before the judging)
 
