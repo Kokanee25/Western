@@ -22,6 +22,9 @@ signal ejected(chamber_state: int)
 signal inserted
 
 var tuning: RevolverTuning
+## How unhurried the hands are: a chamber's work (the rod, the round, the turn) takes this many
+## times its tuned time (1 in a fight, the tuning's `calm_pace` with nobody after you).
+var pace := 1.0
 var chambers: Array[int] = []
 var under_hammer := 0
 var hammer := Hammer.DOWN
@@ -130,7 +133,7 @@ func turn_cylinder() -> bool:
 	if not ready() or not gate_open:
 		return false
 	under_hammer = (under_hammer + 1) % chambers.size()
-	busy = tuning.turn_time
+	busy = tuning.turn_time * pace
 	cylinder_turned.emit()
 	return true
 
@@ -142,7 +145,7 @@ func eject() -> bool:
 	if c != Chamber.SPENT and c != Chamber.DUD:
 		return false
 	chambers[under_hammer] = Chamber.EMPTY
-	busy = tuning.eject_time
+	busy = tuning.eject_time * pace
 	ejected.emit(c)
 	return true
 
@@ -152,7 +155,7 @@ func insert() -> bool:
 		return false
 	chambers[under_hammer] = Chamber.LOADED
 	belt -= 1
-	busy = tuning.insert_time
+	busy = tuning.insert_time * pace
 	inserted.emit()
 	return true
 
