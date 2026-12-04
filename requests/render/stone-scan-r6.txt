@@ -1,0 +1,6 @@
+# #1522 judge round 5: the lattices fade a leaving corner in the score (PL2's straight seams gone on the 3090 diag); PL1 and PL2 every age. ctl: PL1 old with the old plaster blend (--stone-diag=4), to tell the blend from the card for PL1's blocks. The jail's and undertaker's views for the critic.
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/mlab --panels=plaster --review
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/ctl --panels=plaster --review --entries=plaster_whitewash --ages=old,few --stone-diag=4
+@godot --path . --headless -s res://tools/shots_to_jpg.gd -- --dir=$OUT
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/jail/render_valley.gd -- --out=$OUT/jail --views=front,corner,office,corridor,cell
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=ice,ice_bin,embalming_shelves,rack
