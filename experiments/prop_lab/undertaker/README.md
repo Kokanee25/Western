@@ -205,6 +205,11 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   on the floor under the bench. `bench_tools` baked on its top (`BENCH_TOOLS`: a coffin's side board, a wooden jack plane on
   it, a try square, a beech mallet, two chisels, offcuts, shavings); the lid off the bench (it covered the top); the
   undertaker's coat and hat on `coat_pegs` by the bench (6.05, 1.6, 5.52); the order counter `store_counter` (oak, drawers).
+- **Critic** (`results/2026-12-04_undertaker_u8/critic.md`, one round; GPU ~$0.07, two runs): coat SAME/CLOSE; counter
+  and linens DIFFERENT to CLOSE; still DIFFERENT the ice ("glass shells with a bar of soap inside"), the melt's clods
+  ("cutouts"), the coffin half ("a grey trough" even in the window's light: so not only the backlight. Its parts are
+  `coffin_pine`'s, baked with the lid on: the inside faces likely took the bake's occlusion dark; untested); the bench's tools
+  too small from the `bench` view (6 m) to read. The meltwater 0.4 alpha vanished on the dark floor (0.62, sheen 0.75 shows).
 - Bodies: +8 (the coat pegs), -1 (the lid). Views: workroom_east, bench, counter, showroom_front, store_west, embalming, ice,
   ice_bin (`requests/render/out/undertaker-u8/`).
 
