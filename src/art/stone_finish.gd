@@ -22,7 +22,7 @@ const SHADER := preload("res://src/render/rubble_stone.gdshader")
 const DIALS := ["dressed_joint", "limewash", "roughness_stone", "roughness_mortar", "normal_strength", "damp_height",
 		"dirt_height", "streaks", "soot", "face_tile", "plaster_tile", "wall_tile", "wall2_tile", "wall2_share",
 		"hex_cell", "hex_blend", "mirror_share", "mortar_tint", "wall_value_jitter", "plaster_scan_color",
-		"plaster_normal_strength", "wash_normal"]
+		"plaster_normal_strength", "wash_normal", "wash_hex_bias", "wash_hex_blend"]
 const COLOURS := ["mortar_color", "dressed_color", "limewash_color", "wall_tint",
 		"damp_tint", "dirt_color", "streak_color", "whitewash_color", "plaster_color", "grime_color"]
 const FINISH_KIND := {"plaster_whitewash": 1, "rubble_whitewash": 2}
