@@ -31,10 +31,10 @@ const HOLSTER_POS := Vector3(0.22, -0.55, -0.12)
 ## near the body (through `DRAW_VIA`, the arc's bend: a quadratic curve's control point, camera
 ## space, m), and only over the draw's second half swings its muzzle up from `HOLSTER_ROT` (degrees:
 ## pitch down, a little canted) and pushes out to its pose. Hold keys colt.draw_via, colt.holster_rot.
-const DRAW_VIA := Vector3(0.21, -0.24, -0.08)
-const HOLSTER_ROT := Vector3(-75.0, 8.0, -15.0)
+const DRAW_VIA := Vector3(0.2, -0.3, -0.22)
+const HOLSTER_ROT := Vector3(-60.0, 8.0, -15.0)
 ## The muzzle comes up between these shares of the draw.
-const DRAW_TURN := Vector2(0.3, 0.9)
+const DRAW_TURN := Vector2(0.1, 0.8)
 ## The hand's small start at a dead trigger (m, camera space): down and back.
 const DEAD_START := Vector3(0.0, -0.004, 0.006)
 ## Up close to a wall (or a person) the gun comes back to the chest, muzzle up, instead of
@@ -850,7 +850,9 @@ func _apply_pose(drawn_amount: float) -> void:
 
 
 ## Where the drawn gun is, `d` of the way out (0 holstered .. 1 drawn): on a quadratic curve from the
-## holster through `via` to its pose, eased at both ends (#1546). Up first, out second.
+## holster through `via` to its pose (#1546): up first, out second; quick out of the leather and slowing
+## into the pose (an ease out), so the part you see isn't a pop (the blind critic, round 1).
 static func draw_arc(from: Vector3, via: Vector3, to: Vector3, d: float) -> Vector3:
-	var s := smoothstep(0.0, 1.0, clampf(d, 0.0, 1.0))
+	var e := 1.0 - clampf(d, 0.0, 1.0)
+	var s := 1.0 - e * e * e
 	return from * ((1.0 - s) * (1.0 - s)) + via * (2.0 * (1.0 - s) * s) + to * (s * s)
