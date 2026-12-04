@@ -1,0 +1,36 @@
+{
+  "family": "stone",
+  "man": "bold_cowboy_s0",
+  "panels": [
+    {
+      "age": "new",
+      "boards": 11,
+      "entry": "rubble_stone",
+      "man_height": 1.79,
+      "name": "rubble_stone_new",
+      "rail_height": 0.95,
+      "triangles": 1054,
+      "wall_height": 2.0
+    },
+    {
+      "age": "few",
+      "boards": 11,
+      "entry": "rubble_stone",
+      "man_height": 1.79,
+      "name": "rubble_stone_few",
+      "rail_height": 0.95,
+      "triangles": 1054,
+      "wall_height": 2.0
+    },
+    {
+      "age": "old",
+      "boards": 11,
+      "entry": "rubble_stone",
+      "man_height": 1.79,
+      "name": "rubble_stone_old",
+      "rail_height": 0.95,
+      "triangles": 1054,
+      "wall_height": 2.0
+    }
+  ]
+}

@@ -165,6 +165,10 @@ spec["inside_finish"] = {
     "_doc": DOC["inside_finish"]["_doc"],
     "boards": "judged",
     "skirting": 0.2,
+    # #928: the cellar's rubble walls whitewashed inside (the library's rubble_whitewash, PL2), from its
+    # flags to the foundation's top; outside, the foundation the plain rubble (rubble_stone, S1).
+    "regions": [{"id": "cellar", "rect": [r3(T + 0.01), r3(CEL_Z0 + T / 2 + 0.01), r3(W - T - 0.01), r3(D - T - 0.01)],
+                 "y": [FLAGS_TOP, FOUND_TOP], "finish": "rubble_whitewash"}],
 }
 
 # --- walls ------------------------------------------------------------------------------------------
@@ -293,7 +297,7 @@ mt["surfaces"][mt["surfaces"].index(["yard/door_", "trim"]) + 1:mt["surfaces"].i
 extra = [["cel_cross/", "rough"], ["cel_ice/", "rough"], ["floor/attic/board", "floor"], ["bulkhead/", "rough"], ["side_ramp/", "rough"], ["hearse_shed/", "rough"], ["cellar/", "rough"]]
 # (the yard's and cellar's own first: their doors' leaves would else take "/door_"'s pale inside paint)
 mt["surfaces"] = [e for e in extra if e[0] not in ("floor/attic/board",)] + mt["surfaces"] + [["floor/attic/board", "floor"]]
-mt["stone"] = {"want": {"entry": "rubble_whitewash", "age": "few"}, "inside_age": "few", "_why": "the cellar's walls lime-washed rubble (the sheet's)"}
+mt["stone"] = {"want": {"entry": "rubble_stone", "age": "few"}, "inside_age": "few", "_why": "the foundation's rubble outside (S1); the cellar's walls lime-washed rubble inside (the sheet's; inside_finish.regions 'cellar', PL2: #928)"}
 CY = r3(CELLAR_FLOOR + 0.08 - FLOOR)  # the cellar's flags, over the ground floor
 # U0: what the kit already had, kept (his desk, bed, stove, table and chair, the mourners' bench); everything of the trade's own is U1, the prop lab's batch (tools/props/undertaker.py, #1181).
 U0 = [
