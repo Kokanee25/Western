@@ -35,7 +35,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "props"))
 
 import metal  # noqa: E402
-from common import Part, box, lathe, moved, tube  # noqa: E402
+from common import Part, box, lathe, moved, slab, tube  # noqa: E402
 
 _num = importlib.util.spec_from_file_location("undertaker_numbers", os.path.join(HERE, "..", "..", "props", "undertaker.py"))
 N = importlib.util.module_from_spec(_num)
@@ -218,11 +218,11 @@ def _handles(outline, h, n, finish, name="Handles"):
         for k in range(n):
             x = (k - (n - 1) * 0.5) * (L * 0.62 / max(1, n - 1)) if n > 1 else 0.0
             z = s * (N._side_z(outline, x) + WALL * 0.5)
-            hw = min(0.075, L * 0.06)
+            hw = min(0.095, L * 0.075)  # (#1503: U5's critic "the handles are tiny": a longer, stouter bar, bigger lugs)
             for dx in (-hw, hw):
-                hs.append(box("lug", [0.026, 0.05, 0.016], (x + dx, y + 0.01, z + s * 0.008), bevel=0.004))
-                hs.append(tube("arm", [(x + dx, y, z + s * 0.014), (x + dx, y - 0.012, z + s * 0.04)], [0.006, 0.006], 6))
-            hs.append(tube("bar", [(x - hw - 0.01, y - 0.014, z + s * 0.042), (x + hw + 0.01, y - 0.014, z + s * 0.042)], [0.008, 0.008], 8))
+                hs.append(box("lug", [0.034, 0.064, 0.02], (x + dx, y + 0.012, z + s * 0.01), bevel=0.005))
+                hs.append(tube("arm", [(x + dx, y, z + s * 0.018), (x + dx, y - 0.016, z + s * 0.052)], [0.008, 0.008], 6))
+            hs.append(tube("bar", [(x - hw - 0.014, y - 0.02, z + s * 0.055), (x + hw + 0.014, y - 0.02, z + s * 0.055)], [0.011, 0.011], 10))
     return (merged(name, hs), finish)
 
 
@@ -457,8 +457,9 @@ def embalming():
         rims.append(box("seam", [0.012, 0.004, z1 - z0 - 0.01], (xs, fy(xs) + 0.001, 0.0)))
     tray = merged("Tray", [floor] + rims)
     dx = L * 0.5 - 0.08
-    drain = merged("Drain", [lathe("rose", [(0.0, fy(dx) - 0.004), (0.038, fy(dx) - 0.004), (0.04, fy(dx) + 0.002), (0.03, fy(dx) + 0.004),
-                                            (0.012, fy(dx) - 0.006), (0.0, fy(dx) - 0.006)], 16, at=(dx, 0, 0)),
+    # (#1503: U5's critic saw "no drain hole": a wider iron rose, its dish sunk to a dark hole)
+    drain = merged("Drain", [lathe("rose", [(0.0, fy(dx) - 0.004), (0.055, fy(dx) - 0.004), (0.058, fy(dx) + 0.003), (0.046, fy(dx) + 0.005),
+                                            (0.022, fy(dx) - 0.012), (0.0, fy(dx) - 0.014)], 20, at=(dx, 0, 0)),
                              tube("pipe", [(dx, H - 0.01, 0.0), (dx, 0.62, 0.0), (dx + 0.03, 0.54, 0.0), (dx + 0.03, 0.47, 0.0)], [0.018] * 4, 10)])
     metal.export_baked("embalming_table", [(tray, "zinc_scrubbed"), (drain, "cast_iron")], size=1024, recalc_normals=True)
 
@@ -510,14 +511,21 @@ def ice():
 
     parts.append((skin("Sawdust", dust, 60, 42, 0.03, smooth=True), "sawdust"))
     # (a mound of it on the floor by the bin's front, spilt shovelling)
+    frost = []
     for k, (cx, cz) in enumerate(ICE["blocks"]):
-        b = box("b", [bx, by, bz], (0, 0, 0), bevel=0.02)
+        # (#1503: "smooth boxes, no frost, no melt": the edges melted round, rime on the top in patches)
+        b = box("b", [bx, by, bz], (0, 0, 0), bevel=0.035)
+        for j in range(3):
+            fx, fz = (j - 1) * bx * 0.22 + 0.02 * ((k + j) % 2), 0.05 * ((k * 3 + j) % 3 - 1)
+            f = box("f", [bx * (0.42 - 0.08 * j), 0.004, bz * (0.5 - 0.1 * ((j + k) % 2))], (fx, by * 0.5 + 0.0015, fz), bevel=0.0015)
+            frost.append(moved(f, N.ICE_YAW[k], (0, 1, 0), at=(cx, foot + by * 0.5, cz)))
         # (turned as N.ICE_YAW: the kit's glass shell over each is turned the same, #1487)
         b = moved(b, N.ICE_YAW[k], (0, 1, 0), at=(cx, foot + by * 0.5, cz), name="Block%d" % k)
         parts.append((b, "ice"))
     (cx, cz), (sx, sy, sz) = ICE["chip"]
     ch = moved(box("c", [sx, sy, sz], (0, 0, 0), bevel=0.025), N.ICE_CHIP[2], (0, 1, 0), at=(cx, foot + by + sy * 0.5, cz), name="Chip")
     parts.append((ch, "ice"))
+    parts.append((merged("Frost", frost), "frost"))
     metal.export_baked("ice_bin", parts, size=1024, recalc_normals=True)
 
 
@@ -630,35 +638,55 @@ def cooler():
 
 # === The embalmer's pump and the carboys (#1477: the critic saw an empty room; glass alone reads nothing there) ======
 def pump():
-    """The hand force-pump on its stand (members U1's: the stand's legs and top drawn by the kit): an iron barrel with
-    brass caps, its lever on a fulcrum, red rubber tubes, one up into the fluid's jar, two over the stand's edges
-    hanging toward the table and the floor. Prop space: the stand's top at 0.65, the barrel at (-0.12, 0.8, 0.02).
-    (#1487: a 4 cm barrel and thin tubes read as "a brass candle": a stouter barrel, a heavy lever, thick hoses.)"""
-    bx, bz = -0.12, 0.02
-    R = 0.06
-    barrel = lathe("Barrel", [(0.0, 0.65), (R + 0.01, 0.65), (R + 0.01, 0.665), (R, 0.67), (R, 0.93), (0.0, 0.93)], 16, at=(bx, 0, bz))
-    caps = merged("Caps", [lathe("c0", [(0.0, 0.65), (R + 0.018, 0.65), (R + 0.018, 0.675), (0.0, 0.675)], 16, at=(bx, 0, bz)),
-                           lathe("c1", [(0.0, 0.915), (R + 0.01, 0.915), (R + 0.01, 0.945), (0.03, 0.958), (0.016, 0.985), (0.0, 0.985)], 16, at=(bx, 0, bz)),
-                           lathe("band", [(R - 0.002, 0.79), (R + 0.006, 0.792), (R + 0.006, 0.81), (R - 0.002, 0.812)], 16, at=(bx, 0, bz)),
-                           lathe("c2", [(0.0, 0.7), (0.02, 0.7), (0.02, 0.745), (0.0, 0.745)], 8, at=(bx + R + 0.01, 0, bz)),
-                           lathe("c3", [(0.0, 0.875), (0.02, 0.875), (0.02, 0.92), (0.0, 0.92)], 8, at=(bx + R + 0.01, 0, bz))])
-    lever = merged("Lever", [box("post", [0.03, 0.14, 0.03], (bx - 0.08, 1.0, bz), bevel=0.004),
-                             tube("rod", [(bx, 0.98, bz), (bx, 1.04, bz)], [0.012, 0.012], 8),
-                             tube("arm", [(bx - 0.08, 1.07, bz), (bx, 1.055, bz), (bx + 0.13, 1.12, bz), (bx + 0.28, 1.21, bz)], [0.015] * 4, 8)])
-    grip = tube("Grip", [(bx + 0.24, 1.185, bz), (bx + 0.37, 1.26, bz)], [0.022, 0.022], 10)
-    ox = bx + R + 0.03
-    # the delivery hose: out of the lower port, across the stand's top and off its front edge, hanging to the floor
-    t1 = [(ox, 0.72, bz), (ox + 0.06, 0.69, bz + 0.07), (0.04, 0.668, 0.16), (0.12, 0.668, 0.21), (0.17, 0.66, 0.235), (0.19, 0.6, 0.25),
-          (0.19, 0.45, 0.26), (0.17, 0.3, 0.27), (0.13, 0.16, 0.28), (0.08, 0.06, 0.3), (0.0, 0.02, 0.33), (-0.1, 0.015, 0.36)]
-    # the suction hose: out of the upper port, up and over into the jar's mouth
-    t2 = [(ox, 0.9, bz), (ox + 0.05, 0.96, bz), (0.07, 1.02, 0.0), (0.13, 1.0, 0.0), (0.14, 0.94, 0.0), (0.14, 0.86, 0.0)]
-    # the drainage hose: from the lower port's tee off the stand's side (+x), looped to the floor
-    t3 = [(ox, 0.71, bz - 0.02), (0.05, 0.672, -0.06), (0.2, 0.668, -0.1), (0.27, 0.66, -0.11), (0.3, 0.58, -0.12), (0.31, 0.4, -0.12),
-          (0.3, 0.22, -0.1), (0.33, 0.08, -0.06), (0.4, 0.02, -0.02)]
-    tubes = merged("Tubes", [tube("t1", t1, [0.012] * len(t1), 10), tube("t2", t2, [0.012] * len(t2), 10), tube("t3", t3, [0.012] * len(t3), 10),
-                             lathe("nozzle", [(0.0, 0.0), (0.008, 0.0), (0.014, 0.05), (0.0, 0.05)], 8, at=(-0.12, 0.012, 0.37))], smooth=True)
-    metal.export_baked("embalming_pump", [(barrel, "cast_iron"), (caps, "brass"), (lever, "cast_iron"), (merged("Grip", [grip]), "turned_wood"),
-                                          (tubes, "rubber_red")], size=512, recalc_normals=True)
+    """The embalmer's force-pump on its table (#1503: U5's read "a short dull cylinder with a red tube dangling", the
+    target's a tall brass pitcher pump with a curved handle and a red hose coiled in loops): a brass body on a flange,
+    a spout, a cap, an iron handle on a fulcrum over it, a wooden grip; the red hose coiled flat on the table beside it,
+    out of the pump's lower port, its end over the table's front edge to the floor; the suction hose from the upper port
+    into the jar. Prop space: the table's top at N.PUMP_TABLE[2], the pump at N.PUMP_AT (members U1's)."""
+    T = N.PUMP_TABLE[2]
+    bx, bz = N.PUMP_AT
+    R, H = N.PUMP_R, N.PUMP_H
+    body = lathe("Barrel", [(0.0, T), (R + 0.004, T), (R + 0.004, T + 0.03), (R - 0.006, T + 0.05), (R - 0.008, T + 0.2), (R - 0.004, T + 0.28),
+                            (R + 0.004, T + 0.33), (R + 0.004, T + 0.36), (0.0, T + 0.36)], 20, at=(bx, 0, bz))
+    spout = tube("spout", [(bx, T + 0.31, bz + R - 0.02), (bx, T + 0.315, bz + R + 0.04), (bx, T + 0.30, bz + R + 0.09), (bx, T + 0.27, bz + R + 0.12)],
+                 [0.024, 0.022, 0.018, 0.016], 12)
+    caps = merged("Caps", [lathe("flange", [(0.0, T), (R + 0.035, T), (R + 0.035, T + 0.012), (R + 0.012, T + 0.022), (R + 0.006, T + 0.04), (0.0, T + 0.04)], 20, at=(bx, 0, bz)),
+                           lathe("band", [(R - 0.006, T + 0.15), (R + 0.004, T + 0.153), (R + 0.004, T + 0.175), (R - 0.006, T + 0.178)], 20, at=(bx, 0, bz)),
+                           lathe("cap", [(0.0, T + 0.355), (R + 0.012, T + 0.355), (R + 0.012, T + 0.375), (R - 0.01, T + 0.39), (0.03, T + 0.41), (0.014, T + 0.44), (0.0, T + 0.44)], 20, at=(bx, 0, bz)),
+                           spout,
+                           lathe("lp", [(0.0, 0.0), (0.02, 0.0), (0.02, 0.04), (0.0, 0.04)], 10, at=(bx + R, T + 0.06, bz + 0.02)),
+                           lathe("up", [(0.0, 0.0), (0.018, 0.0), (0.018, 0.035), (0.0, 0.035)], 10, at=(bx + R - 0.004, T + 0.24, bz - 0.03))])
+    # the handle: a fulcrum lug on the cap's back (-x), the iron handle curving up and back over it, out past the
+    # table's end (the pitcher pump's swan-neck), the link down to the plunger
+    lever = merged("Lever", [box("lug", [0.03, 0.09, 0.04], (bx - 0.05, T + 0.46, bz), bevel=0.005),
+                             tube("rod", [(bx, T + 0.42, bz), (bx + 0.005, T + 0.5, bz)], [0.009, 0.009], 8),
+                             tube("arm", [(bx + 0.03, T + 0.5, bz), (bx - 0.05, T + 0.5, bz), (bx - 0.13, T + 0.54, bz), (bx - 0.2, T + 0.6, bz),
+                                          (bx - 0.26, T + 0.62, bz), (bx - 0.31, T + 0.6, bz)], [0.014, 0.015, 0.015, 0.014, 0.013, 0.013], 10)])
+    grip = tube("Grip", [(bx - 0.29, T + 0.607, bz), (bx - 0.36, T + 0.56, bz), (bx - 0.4, T + 0.5, bz)], [0.019, 0.021, 0.019], 10)
+    # the hose coiled flat (three loops), its outer end to the lower port, its inner end up over the loops and off the front
+    cx, cz, ro = N.PUMP_COIL
+    y = T + 0.0125
+    coil = []
+    turns = 2.6
+    n = 70
+    for i in range(n + 1):
+        t = i / n
+        a = math.pi + 2 * math.pi * turns * t  # starts at -x (toward the pump)
+        rr = ro - 0.026 * turns * t
+        coil.append((cx + math.cos(a) * rr, y + 0.0008 * math.sin(i * 1.7), cz + math.sin(a) * rr))
+    ex, _, ez = coil[-1]
+    inner = [(ex, y, ez), (ex + 0.015, y + 0.03, ez + 0.03), (cx + 0.02, y + 0.04, cz + ro + 0.02), (cx + 0.04, y + 0.02, N.PUMP_TABLE[1] * 0.5 + 0.02),
+             (cx + 0.05, T - 0.04, N.PUMP_TABLE[1] * 0.5 + 0.04), (cx + 0.06, T - 0.25, N.PUMP_TABLE[1] * 0.5 + 0.05),
+             (cx + 0.04, T - 0.45, N.PUMP_TABLE[1] * 0.5 + 0.07), (cx + 0.0, 0.05, N.PUMP_TABLE[1] * 0.5 + 0.12), (cx - 0.08, 0.015, N.PUMP_TABLE[1] * 0.5 + 0.18)]
+    sx0, _, sz0 = coil[0]
+    outer = [(bx + R + 0.02, T + 0.08, bz + 0.02), (bx + R + 0.06, T + 0.05, bz + 0.04), (sx0 - 0.03, y + 0.01, sz0 - 0.03), (sx0, y, sz0)]
+    jx, jz = N.PUMP_JAR
+    suction = [(bx + R + 0.015, T + 0.258, bz - 0.03), (bx + R + 0.05, T + 0.33, bz - 0.06), (jx - 0.05, T + 0.38, jz), (jx, T + 0.36, jz), (jx, T + 0.25, jz)]
+    hoses = [tube("coil", coil, [0.0115] * len(coil), 10), tube("inner", inner, [0.0115] * len(inner), 10), tube("outer", outer, [0.0115] * len(outer), 10),
+             tube("suction", suction, [0.01] * len(suction), 10),
+             lathe("nozzle", [(0.0, 0.0), (0.008, 0.0), (0.014, 0.06), (0.0, 0.06)], 8, at=(cx - 0.12, 0.012, N.PUMP_TABLE[1] * 0.5 + 0.2), axis="z")]
+    metal.export_baked("embalming_pump", [(merged("Barrel", [body]), "brass_old"), (caps, "brass"), (lever, "cast_iron"), (merged("Grip", [grip]), "turned_wood"),
+                                          (merged("Tubes", hoses, smooth=True), "rubber_red")], size=1024, recalc_normals=True)
 
 
 def carboy():
@@ -699,14 +727,14 @@ def rack():
     parts = []
     for sx in (-1, 1):
         for sz in (-1, 1):
-            parts.append((box("Post%d%d" % (sx > 0, sz > 0), [0.08, 1.55, 0.08], (sx * (L * 0.5 - 0.04), 0.775, sz * (D * 0.5 - 0.04)), bevel=0.008), "pine_raw"))
+            parts.append((box("Post%d%d" % (sx > 0, sz > 0), [0.08, N.RACK_H, 0.08], (sx * (L * 0.5 - 0.04), N.RACK_H * 0.5, sz * (D * 0.5 - 0.04)), bevel=0.008), "pine_raw"))
     for sx in (-1, 1):  # (#1490) the middle posts under the upper tier's set-back front rail (N.coffin_rack)
         parts.append((box("Pm%d" % (sx > 0), [0.08, N.RACK_MID_H, 0.08], (sx * (L * 0.5 - 0.04), N.RACK_MID_H * 0.5, 0.0), bevel=0.008), "pine_raw"))
     for j, y in enumerate(N.RACK_TIERS):  # (#1490: the upper tier lowered, its front rail set back to the middle)
         for s, n in ((-1, "b"), (1, "f")):
             z = s * (D * 0.5 - 0.04) if (j == 0 or s > 0) else 0.0
             parts.append((box("Rail%d%s" % (j, n), [L - 0.16, 0.08, 0.05], (0, y - 0.04, z), bevel=0.006), "pine_raw"))
-        for k, x in enumerate((-0.7, 0.7)):
+        for k, x in enumerate(N.RACK_BEARERS[j]):  # (#1503: a third tier, four bearers)
             parts.append((box("Bearer%d%d" % (j, k), [0.08, 0.04, D - 0.08], (x, y + 0.02, 0), bevel=0.005), "pine_raw"))
     metal.export_baked("coffin_rack", parts, size=1024, recalc_normals=True)
 
@@ -738,7 +766,126 @@ def lantern():
     metal.export_baked("iron_lantern", [(frame, "sheet_iron"), (font, "tin"), (globe, None)], size=512, recalc_normals=True)
 
 
-JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern}
+# === U6 (#1503): the rooms dressed dense ===========================================================================
+def ice_tools():
+    """The ice room's tool board (N.ice_tools): a pine board, four pegs, ice tongs, a one-man ice saw, a scoop shovel
+    and an ice pick hung from them. Prop space: the board's middle at the origin, its back on the wall (z 0), front +z."""
+    board = box("Board", [1.1, 0.24, 0.03], (0, 0, 0.015), bevel=0.004)
+    xs = (-0.4, -0.12, 0.17, 0.42)
+    pegs = merged("Pegs", [tube("peg", [(x, 0.04, 0.03), (x, 0.05, 0.1)], [0.012, 0.012], 8) for x in xs])
+    zt = 0.085
+    # tongs: two iron bars crossed at a rivet, their bows up over the peg, their jaws curving out and in to points
+    x0 = xs[0]
+    jaw = lambda s_: [(x0 - s_ * 0.05, 0.05, zt), (x0 - s_ * 0.06, 0.0, zt), (x0 - s_ * 0.03, -0.09, zt), (x0, -0.15, zt + 0.004 * s_),
+                      (x0 + s_ * 0.06, -0.24, zt), (x0 + s_ * 0.11, -0.36, zt), (x0 + s_ * 0.1, -0.47, zt), (x0 + s_ * 0.05, -0.55, zt), (x0 + s_ * 0.015, -0.57, zt - 0.02)]
+    tongs = merged("Tongs", [tube("j", jaw(s_), [0.01] * 9, 8) for s_ in (-1, 1)] +
+                   [tube("bow", [(x0 - 0.05, 0.05, zt), (x0, 0.075, zt), (x0 + 0.05, 0.05, zt)], [0.008] * 3, 6),
+                    lathe("rivet", [(0.0, 0.0), (0.014, 0.0), (0.014, 0.02), (0.0, 0.02)], 10, at=(x0, -0.15, zt - 0.01), axis="z")])
+    # the ice saw: a long tapered blade with its teeth down one edge, a T handle over the peg
+    x1 = xs[1]
+    blade = [(x1 - 0.055, 0.0), (x1 + 0.055, 0.0), (x1 + 0.04, -0.98), (x1 - 0.005, -1.02), (x1 - 0.03, -0.98)]
+    teeth = []
+    for k in range(40):
+        yk = -0.03 - 0.0235 * k
+        w = 0.055 - 0.025 * (k / 40.0)
+        teeth.append(box("t", [0.012, 0.016, 0.002], (x1 - w - 0.004, yk, zt), bevel=0.0))
+    saw = merged("Saw", [moved(slab("b", blade, -0.0012, 0.0012), 0.0, (0, 0, 1), at=(0, 0, zt))] + teeth)
+    grip = merged("SawGrip", [tube("t", [(x1 - 0.17, 0.11, zt), (x1 + 0.17, 0.11, zt)], [0.02, 0.02], 10), box("s", [0.05, 0.11, 0.03], (x1, 0.05, zt), bevel=0.006)])
+    # the scoop shovel: a D grip hung on the peg, an ash shaft, a sheet-iron scoop turned up at its sides
+    x2 = xs[2]
+    shaft = tube("sh", [(x2, 0.02, zt), (x2, -0.62, zt)], [0.017, 0.017], 10)
+    dgrip = tube("d", [(x2 - 0.06, 0.12, zt), (x2, 0.135, zt), (x2 + 0.06, 0.12, zt), (x2 + 0.05, 0.04, zt), (x2, 0.02, zt), (x2 - 0.05, 0.04, zt), (x2 - 0.06, 0.12, zt)], [0.011] * 7, 8)
+    scoop = []
+    for k in range(9):
+        u = (k - 4) / 4.0
+        scoop.append(box("s", [0.034, 0.34, 0.003], (x2 + u * 0.13, -0.8, zt + 0.045 * u * u), bevel=0.0))
+    scoop.append(box("n", [0.05, 0.1, 0.03], (x2, -0.63, zt + 0.005), bevel=0.006))
+    # the ice pick: an awl's steel spike in a turned handle, hung by a leather loop
+    x3 = xs[3]
+    spike = lathe("p", [(0.0, -0.42), (0.004, -0.4), (0.006, -0.22), (0.009, -0.2), (0.0, -0.2)], 8, at=(x3, 0, zt))
+    handle = lathe("h", [(0.0, -0.2), (0.016, -0.2), (0.02, -0.12), (0.018, -0.06), (0.0, -0.05)], 10, at=(x3, 0, zt))
+    loop = tube("l", [(x3, -0.05, zt), (x3 - 0.02, 0.0, zt), (x3, 0.06, zt), (x3 + 0.02, 0.0, zt), (x3, -0.05, zt)], [0.004] * 5, 6)
+    metal.export_baked("ice_tools", [(board, "pine_raw"), (pegs, "pine_raw"), (tongs, "cast_iron"), (saw, "saw_steel"), (grip, "turned_wood"),
+                                     (merged("Shovel", scoop), "sheet_iron"), (merged("Handles", [shaft, dgrip, handle]), "turned_wood"),
+                                     (merged("Pick", [spike, loop]), "saw_steel")], size=1024, recalc_normals=True)
+
+
+def _heap(name, rx, rz, h, seed, edge=0.002, lump=0.006):
+    rng = random.Random(seed)
+    ph = [rng.uniform(0, 6.28) for _ in range(6)]
+
+    def f(u, v):
+        x, z = (u - 0.5) * 2 * rx, (v - 0.5) * 2 * rz
+        d = (x / rx) ** 2 + (z / rz) ** 2
+        y = edge + h * max(0.0, 1.0 - d) ** 0.8
+        y += lump * max(0.0, 1.0 - d) * (math.sin(x * 41 + ph[0]) * math.sin(z * 37 + ph[1]) + 0.6 * math.sin(x * 93 + z * 71 + ph[2]))
+        return (x, max(0.0015, y), z)
+    return skin(name, f, 36, 28, 0.006, smooth=True)
+
+
+def _puddle(name, rx, rz, seed, at=(0.0, 0.0), y=0.0025):
+    rng = random.Random(seed)
+    ph = [rng.uniform(0, 6.28) for _ in range(4)]
+    pts = []
+    for k in range(40):
+        a = 2 * math.pi * k / 40
+        rr = 1.0 + 0.18 * math.sin(3 * a + ph[0]) + 0.1 * math.sin(5 * a + ph[1]) + 0.06 * math.sin(9 * a + ph[2])
+        pts.append((at[0] + math.cos(a) * rx * rr, -(at[1] + math.sin(a) * rz * rr)))
+    return moved(slab(name, pts, 0.0, 0.003), -90.0, (1, 0, 0), at=(0, y - 0.003, 0))
+
+
+def melt_sawdust():
+    """Wet sawdust and meltwater (N.melt_sawdust): a heap 0.6 by 0.45, dark, and a pool round it and running off one way."""
+    heap = _heap("Heap", 0.28, 0.2, 0.035, 3)
+    water = merged("Water", [_puddle("w", 0.42, 0.3, 5), _puddle("r", 0.2, 0.12, 8, at=(0.42, 0.18), y=0.002)])
+    metal.export_baked("melt_sawdust", [(heap, "sawdust_wet"), (water, "meltwater")], size=512, recalc_normals=True)
+
+
+def shavings():
+    """Plane shavings (N.shavings): a low drift and curls of pine on it (thin helices), a few offcuts of coffin board."""
+    rng = random.Random(11)
+    bits = [_heap("drift", 0.33, 0.23, 0.03, 13, lump=0.004)]
+    for k in range(70):
+        a = rng.uniform(0, 2 * math.pi)
+        d = rng.uniform(0, 1) ** 0.7
+        x0, z0 = math.cos(a) * 0.3 * d, math.sin(a) * 0.21 * d
+        y0 = 0.004 + 0.03 * (1 - d * d) + rng.uniform(0.0, 0.012)
+        rc = rng.uniform(0.012, 0.028)
+        turns = rng.uniform(0.8, 1.8)
+        yaw = rng.uniform(0, math.pi)
+        pts = []
+        for i in range(13):
+            t = i / 12.0 * turns * 2 * math.pi
+            lx = (i / 12.0 - 0.5) * rc * 2.2
+            pts.append((lx, math.sin(t) * rc, math.cos(t) * rc))
+        c = tube("c", pts, [(0.0025, 0.009)] * len(pts), 5)
+        bits.append(moved(c, math.degrees(yaw), (0, 1, 0), at=(x0, y0 + rc, z0)))
+    offcuts = [moved(box("o", [rng.uniform(0.12, 0.3), 0.022, rng.uniform(0.06, 0.14)], (0, 0, 0), bevel=0.003), rng.uniform(0, 180), (0, 1, 0),
+                     at=(rng.uniform(-0.25, 0.25), 0.012 + 0.02 * k, rng.uniform(-0.15, 0.15))) for k in range(4)]
+    metal.export_baked("shavings", [(merged("Curls", bits), "shaving"), (merged("Offcuts", offcuts), "pine_raw")], size=1024, recalc_normals=True)
+
+
+def lids_leaning():
+    """Three toe-pincher lids stood on their feet against the wall (N.lids_leaning): each lid is U2's `coffin_lid`
+    stood up (its foot, +x, down; its crown to the room, +z) and leant N.LIDS_LEAN back to the wall (-z) on a batten."""
+    W, Hb, D = N.LIDS_BOX
+    out = {"pine": [], "stained": []}
+    for k, (x, zf, kind) in enumerate(((-0.24, -D * 0.5 + 0.05, "pine"), (0.02, -D * 0.5 + 0.14, "stained"), (0.26, -D * 0.5 + 0.23, "pine"))):
+        lid, top = _lid(N.HEX, 0.0, None)
+        p = lid[0]
+        p = moved(p, -90.0, (0, 0, 1))          # its foot (+x) down, its crown to +x
+        p = moved(p, -90.0, (0, 1, 0))          # its crown to the room (+z)
+        p = moved(p, -N.LIDS_LEAN, (1, 0, 0))   # its head back to the wall
+        v = np.asarray(p.verts)
+        p = moved(p, 0.0, (0, 1, 0), at=(x - v[:, 0].mean(), 0.006 - v[:, 1].min(), zf - v[v[:, 1] < v[:, 1].min() + 0.05][:, 2].min()))
+        out[kind].append(p)
+    batten = box("Batten", [W - 0.1, 0.045, 0.06], (0, 0.0225, D * 0.5 - 0.035), bevel=0.004)
+    metal.export_baked("lids_leaning", [(merged("Lids", out["pine"]), "pine_raw"), (merged("LidStained", out["stained"]), "coffin_wood"), (batten, "pine_raw")],
+                       size=1024, recalc_normals=True)
+
+
+JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern,
+        "ice_tools": ice_tools, "melt_sawdust": melt_sawdust, "shavings": shavings, "lids_leaning": lids_leaning}
 
 
 def build():

@@ -1,5 +1,5 @@
 {
-  "_doc": "A coffin rack (#1181, baked #1474): four 8 cm posts, two tiers of side rails with two bearers across each, its tiers' tops at 0.34 and 0.94 m (#1490) for coffins lying along it, two side by side a tier (1.4 m deep, #1487); planed pine, chamfered. Under the cellar's 2.26 m. 14 physics bodies (#1490: the upper front rail set back on middle posts). Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "_doc": "A coffin rack (#1181, baked #1474): four 8 cm posts 2.1 m high, three tiers of side rails with bearers across each, its tiers' tops at 0.34, 0.94 and 1.54 m (#1490, #1503) for coffins lying along it, two side by side a tier (1.4 m deep, #1487), the top tier's four bearers carrying children's coffins end to end; planed pine, chamfered. Under the cellar's 2.41 m. 20 physics bodies (#1490: the upper front rails set back on middle posts). Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "coffin_rack",
   "kind": "members",
   "fixture": true,
@@ -13,12 +13,12 @@
       "kind": "post",
       "size": [
         0.08,
-        1.55,
+        2.1,
         0.08
       ],
       "at": [
         -1.11,
-        0.775,
+        1.05,
         -0.66
       ],
       "look": "pbr:coffin_rack",
@@ -33,12 +33,12 @@
       "kind": "post",
       "size": [
         0.08,
-        1.55,
+        2.1,
         0.08
       ],
       "at": [
         -1.11,
-        0.775,
+        1.05,
         0.66
       ],
       "look": "pbr:coffin_rack",
@@ -53,12 +53,12 @@
       "kind": "post",
       "size": [
         0.08,
-        1.55,
+        2.1,
         0.08
       ],
       "at": [
         1.11,
-        0.775,
+        1.05,
         -0.66
       ],
       "look": "pbr:coffin_rack",
@@ -73,12 +73,12 @@
       "kind": "post",
       "size": [
         0.08,
-        1.55,
+        2.1,
         0.08
       ],
       "at": [
         1.11,
-        0.775,
+        1.05,
         0.66
       ],
       "look": "pbr:coffin_rack",
@@ -93,12 +93,12 @@
       "kind": "post",
       "size": [
         0.08,
-        0.9,
+        1.5,
         0.08
       ],
       "at": [
         -1.11,
-        0.45,
+        0.75,
         0.0
       ],
       "look": "pbr:coffin_rack",
@@ -113,12 +113,12 @@
       "kind": "post",
       "size": [
         0.08,
-        0.9,
+        1.5,
         0.08
       ],
       "at": [
         1.11,
-        0.45,
+        0.75,
         0.0
       ],
       "look": "pbr:coffin_rack",
@@ -286,6 +286,126 @@
         "shape": "mesh",
         "model": "coffin_rack",
         "part": "Bearer11"
+      }
+    },
+    {
+      "id": "rail2b",
+      "kind": "furniture_frame",
+      "size": [
+        2.14,
+        0.08,
+        0.05
+      ],
+      "at": [
+        0.0,
+        1.46,
+        0.0
+      ],
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Rail2b"
+      }
+    },
+    {
+      "id": "rail2f",
+      "kind": "furniture_frame",
+      "size": [
+        2.14,
+        0.08,
+        0.05
+      ],
+      "at": [
+        0.0,
+        1.46,
+        0.66
+      ],
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Rail2f"
+      }
+    },
+    {
+      "id": "bearer20",
+      "kind": "furniture_top",
+      "size": [
+        0.08,
+        0.04,
+        1.32
+      ],
+      "at": [
+        -0.95,
+        1.52,
+        0.0
+      ],
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Bearer20"
+      }
+    },
+    {
+      "id": "bearer21",
+      "kind": "furniture_top",
+      "size": [
+        0.08,
+        0.04,
+        1.32
+      ],
+      "at": [
+        -0.15,
+        1.52,
+        0.0
+      ],
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Bearer21"
+      }
+    },
+    {
+      "id": "bearer22",
+      "kind": "furniture_top",
+      "size": [
+        0.08,
+        0.04,
+        1.32
+      ],
+      "at": [
+        0.15,
+        1.52,
+        0.0
+      ],
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Bearer22"
+      }
+    },
+    {
+      "id": "bearer23",
+      "kind": "furniture_top",
+      "size": [
+        0.08,
+        0.04,
+        1.32
+      ],
+      "at": [
+        0.95,
+        1.52,
+        0.0
+      ],
+      "look": "pbr:coffin_rack",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rack",
+        "part": "Bearer23"
       }
     }
   ],
