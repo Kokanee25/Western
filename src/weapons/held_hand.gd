@@ -188,6 +188,135 @@ func pose_finger(finger: String, root_deg: Vector3, bend1: float, bend2: float) 
 	(t[2] as Node3D).rotation = Vector3(0.0, 0.0, deg_to_rad(bend2 - float(_rest_curl.get(t[2], 0.0))) * sx)
 
 
+## Fingers closed onto what they hold, not set at angles (#1466): the finger's skin (past `FIT_FROM`
+## of its first bone, whose knuckle already rests on the thing) in `space`'s frame; where the hand has
+## no skin (no model), points along its bones, `BONE_RADIUS` out towards the palm.
+const FIT_FROM := 0.4
+const BONE_RADIUS := 0.008
+## Closing: from `lo`, `CLOSE_STEP` degrees at a time (small enough that no skin crosses a thin part
+## between steps), then halved four times inside the step where it first touched.
+const CLOSE_STEP := 1.5
+
+
+func finger_skin(finger: String, space: Transform3D, step := 2, from_bone := 0) -> PackedVector3Array:
+	var side := "r" if right else "l"
+	var out := PackedVector3Array()
+	var bones: Array = fingers.get(finger, [])
+	_pose()
+	for k in range(from_bone, bones.size()):
+		out.append_array(space * surface_points("finger_%s_%s_%d" % [finger, side, k], FIT_FROM if k == from_bone else 0.0, true, step))
+	if out.is_empty():
+		var palm := Vector3(1.0 if not right else -1.0, 0.0, 0.0)
+		for k in range(from_bone, bones.size()):
+			var b := bones[k] as Node3D
+			var d: Vector3 = _tip_dir.get(b, Vector3.DOWN) * float(lengths[finger][k])
+			for s: float in ([0.5, 1.0] if k == 0 else [0.25, 0.5, 0.75, 1.0]):
+				var g := b.global_transform * (d * s)
+				out.append(space * (g + global_transform.basis * palm.normalized() * BONE_RADIUS))
+	return out
+
+
+## Close `finger` from `lo` (the middle joint's bend, its joints coupled as `grasp`) until `touch`
+## (given the finger's skin, as `finger_skin` gives it in `space`) first says it touches; it stays
+## there. Returns the bend (`hi` where it never touches). `pose`, if given, poses the finger for a
+## bend instead of `grasp` (a thumb's bends with its root kept). A finger whose base already rests on
+## the thing at `lo` (a hand on a grip: its first bone lies along the wood) is judged by its bones past
+## that one, so it still closes round it instead of staying straight.
+func close_until(finger: String, touch: Callable, space: Transform3D, lo := 0.0, hi := 120.0,
+		pose := Callable()) -> float:
+	var put := func(a: float) -> void:
+		if pose.is_valid():
+			pose.call(a)
+		else:
+			grasp(finger, a)
+	var from_bone := 0
+	put.call(lo)
+	while from_bone < 2 and touch.call(finger_skin(finger, space, 3, from_bone)):
+		from_bone += 1
+	var a := lo
+	var prev := lo
+	while a <= hi:
+		put.call(a)
+		if touch.call(finger_skin(finger, space, 3, from_bone)):
+			break
+		prev = a
+		a += CLOSE_STEP
+	if a > hi:
+		put.call(hi)
+		return hi
+	if a == lo:
+		return lo
+	var t_lo := prev
+	var t_hi := a
+	for i in 4:
+		var mid := (t_lo + t_hi) * 0.5
+		put.call(mid)
+		if touch.call(finger_skin(finger, space, 3, from_bone)):
+			t_hi = mid
+		else:
+			t_lo = mid
+	put.call(t_hi)
+	return t_hi
+
+
+## After `close_until`: the knuckle kept where it touched (`base`, the grasp's bend), its two outer
+## joints bent on, together, until the fingertip's own skin touches too (a finger wrapping a narrow grip
+## curls round it at the tip; it doesn't stop with the tip in the air). Returns the extra degrees.
+func wrap_tip(finger: String, touch: Callable, space: Transform3D, base: float, most := 60.0) -> float:
+	var e := 0.0
+	while e <= most:
+		curl(finger, [base * GRASP[0], base * GRASP[1] + e, base * GRASP[2] + e])
+		if touch.call(finger_skin(finger, space, 2, 2)):
+			return e
+		e += CLOSE_STEP * 2.0
+	curl(finger, [base * GRASP[0], base * GRASP[1], base * GRASP[2]])
+	return 0.0
+
+
+## A finger's tip (its last bone's end) in `space`.
+func tip_in(finger: String, space: Transform3D) -> Vector3:
+	var bones: Array = fingers.get(finger, [])
+	if bones.is_empty():
+		return Vector3.ZERO
+	var b := bones[-1] as Node3D
+	return space * (b.global_transform * (tip_dir(b) * float(lengths[finger][-1])))
+
+
+## The thumb's root turn that brings its tip nearest `target` (in `space`), its bends `bend1` and
+## `bend2`: a coarse search over the root's turns (`THUMB_SEARCH` degrees), then a finer one round
+## the best. Returns the pose ([root, bend1, bend2]) and leaves the thumb in it.
+const THUMB_SEARCH := [-60.0, 90.0, 15.0]
+
+
+func reach_thumb(target: Vector3, space: Transform3D, bend1: float, bend2: float) -> Array:
+	var best := Vector3.ZERO
+	var best_d := INF
+	var lo: float = THUMB_SEARCH[0]
+	var hi: float = THUMB_SEARCH[1]
+	var step: float = THUMB_SEARCH[2]
+	for pass_i in 2:
+		var centre := best
+		var xs: Array = []
+		var a := lo
+		while a <= hi + 0.001:
+			xs.append(a)
+			a += step
+		for x: float in xs:
+			for y: float in xs:
+				for z: float in xs:
+					var r := Vector3(x, y, z) + (centre if pass_i == 1 else Vector3.ZERO)
+					thumb_pose(r, bend1, bend2)
+					var d := tip_in("thumb", space).distance_to(target)
+					if d < best_d:
+						best_d = d
+						best = r
+		lo = -step * 0.5
+		hi = step * 0.5
+		step = step / 4.0
+	thumb_pose(best, bend1, bend2)
+	return [best, bend1, bend2]
+
+
 ## A bone's direction in its own space, from its joint towards the next (its pivot's).
 func tip_dir(pivot: Node3D) -> Vector3:
 	return _tip_dir.get(pivot, Vector3.DOWN)
@@ -208,8 +337,9 @@ func bone_points() -> PackedVector3Array:
 
 ## The skin a bone carries, posed as it is now, in global space (each point by its strongest bone);
 ## of a finger bone only what lies past `from_share` of its length from its joint.
-func surface_points(bone: String, from_share := 0.0) -> PackedVector3Array:
-	_pose()
+func surface_points(bone: String, from_share := 0.0, posed := false, step := 1) -> PackedVector3Array:
+	if not posed:
+		_pose()
 	var out := PackedVector3Array()
 	var pts: PackedVector3Array = (_src.get("points", {}) as Dictionary).get(bone, PackedVector3Array())
 	var i := _skeleton.find_bone(bone) if _skeleton else -1
@@ -224,7 +354,8 @@ func surface_points(bone: String, from_share := 0.0) -> PackedVector3Array:
 		var bits := bone.split("_")
 		from = float(lengths[bits[1]][int(bits[3])]) * from_share
 	var inv := rest.affine_inverse()
-	for p in pts:
+	for j in range(0, pts.size(), step):
+		var p := pts[j]
 		if from <= 0.0 or (inv * p).dot(dir) >= from:
 			out.append(xf * p)
 	return out

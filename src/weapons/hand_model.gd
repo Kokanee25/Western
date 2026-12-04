@@ -23,6 +23,12 @@ const TRIGGER_PULL := 38.0
 ## the cylinder, and on top of the hammer's spur to cock it (`views.gd --fit`, clear of the steel).
 const THUMB_REST := [Vector3(-24.0, -36.0, 24.0), 45.0, 40.0]
 const THUMB_COCK := [Vector3(48.0, 36.0, 60.0), 45.0, 40.0]
+## The thumb on the spur as the hammer goes back: [the hammer's degrees, a thumb pose] a row. The
+## painted hands keep one pose; Harlan's are fitted to the spur (config/fp_holds.json).
+const THUMB_SPUR := [
+	[0.0, Vector3(48.0, 36.0, 60.0), 45.0, 40.0], [6.0, Vector3(48.0, 36.0, 60.0), 45.0, 40.0],
+	[12.0, Vector3(48.0, 36.0, 60.0), 45.0, 40.0], [18.0, Vector3(48.0, 36.0, 60.0), 45.0, 40.0],
+	[24.0, Vector3(48.0, 36.0, 60.0), 45.0, 40.0]]
 ## The trigger finger off the trigger, laid straight along the frame's right side above the guard
 ## (its root's turn, then its two bends, as the thumb's): where it sits until you aim or fire.
 const INDEX_OFF := [Vector3(0.0, 0.0, 0.0), 0.0, 0.0]
@@ -35,6 +41,7 @@ var fingers := {}  # name -> Array[Node3D] segments
 var _trigger := 0.0
 var _off := 0.0
 var _thumb_reach := 0.0
+var _thumb_hammer := 0.0
 ## Off the grip, loading (`set_loading`): how far (0..1), and the pinch it goes to.
 var _load := 0.0
 var _load_grip := {}
@@ -94,12 +101,16 @@ func set_trigger(amount: float, off := 0.0) -> void:
 			lerpf(on * float(g[1]), float(o[1]), off), lerpf(on * float(g[2]), float(o[2]), off))
 
 
-## 0 = thumb resting on the frame, 1 = thumb on the hammer spur, pulling.
-func set_thumb(amount: float) -> void:
+## 0 = thumb resting on the frame, 1 = its pad on the hammer's spur, wherever the hammer is
+## (`hammer_deg` back from rest): the thumb rides the spur down as it cocks (`colt.thumb_spur`,
+## fitted to the spur at five angles).
+func set_thumb(amount: float, hammer_deg := -1.0) -> void:
 	_thumb_reach = amount
+	if hammer_deg >= 0.0:
+		_thumb_hammer = hammer_deg
 	if held:
 		var r: Array = HeldHand.hold("colt.thumb_rest", THUMB_REST)
-		var c: Array = HeldHand.hold("colt.thumb_cock", THUMB_COCK)
+		var c: Array = _on_spur(_thumb_hammer)
 		var root := (r[0] as Vector3).lerp(c[0], amount)
 		var b1 := lerpf(r[1], c[1], amount)
 		var b2 := lerpf(r[2], c[2], amount)
@@ -108,6 +119,20 @@ func set_thumb(amount: float) -> void:
 			b1 = lerpf(b1, _load_thumb[1], _load)
 			b2 = lerpf(b2, _load_thumb[2], _load)
 		held.thumb_pose(root, b1, b2)
+
+
+## The thumb's pose with its pad on the spur, the hammer `deg` back: between the fitted rows.
+func _on_spur(deg: float) -> Array:
+	var rows: Array = HeldHand.hold("colt.thumb_spur", THUMB_SPUR)
+	if rows.is_empty():
+		return HeldHand.hold("colt.thumb_cock", THUMB_COCK)
+	for i in range(1, rows.size()):
+		var a: Array = rows[i - 1]
+		var b: Array = rows[i]
+		if deg <= float(b[0]) or i == rows.size() - 1:
+			var k := clampf(inverse_lerp(float(a[0]), float(b[0]), deg), 0.0, 1.0)
+			return [(a[1] as Vector3).lerp(b[1], k), lerpf(a[2], b[2], k), lerpf(a[3], b[3], k)]
+	return [rows[0][1], rows[0][2], rows[0][3]]
 
 
 ## The hand off the grip, to load (#1455: the gun's in the left hand and this one works the gate, the
