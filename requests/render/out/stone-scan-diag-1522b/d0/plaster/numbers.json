@@ -1,0 +1,26 @@
+{
+  "family": "plaster",
+  "man": "bold_cowboy_s0",
+  "panels": [
+    {
+      "age": "old",
+      "boards": 28,
+      "entry": "plaster_whitewash",
+      "man_height": 1.79,
+      "name": "plaster_whitewash_old",
+      "rail_height": 0.95,
+      "triangles": 10612,
+      "wall_height": 2.0
+    },
+    {
+      "age": "old",
+      "boards": 29,
+      "entry": "rubble_whitewash",
+      "man_height": 1.79,
+      "name": "rubble_whitewash_old",
+      "rail_height": 0.95,
+      "triangles": 10702,
+      "wall_height": 2.0
+    }
+  ]
+}

@@ -150,6 +150,23 @@ void vertex() {
 float h11(float n) { return fract(sin(n * 127.1 + 0.31) * 43758.5453); }
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + 0.17) * 43758.5453); }
 float nz(vec2 p) { return texture(big_noise, p).r; }
+// A lattice point's value from its integer coordinates, bit-exact wherever it's worked out (#1522). The
+// sine hash above is so sensitive that a GPU compiler folding `(base + 1.0) * 0.731 + 4.1` one way in
+// one triangle's branch and another way in the next gave the same lattice point two values: its take
+// of the scan changed across the edge (the inside coats' straight seams on the GPU, never on lavapipe,
+// and different from build to build). Integer mixing in the spirit of PCG2D (Jarzynski and Olano,
+// "Hash Functions for GPU Rendering", JCGT 2020). The inside coats use it; S1, approved, keeps h21.
+float hi(vec2 cell, uint salt) {
+	uvec2 v = uvec2(ivec2(floor(cell + 0.5))) + uvec2(salt * 0x9E3779B9u, salt * 0x85EBCA6Bu);
+	v = v * 1664525u + 1013904223u;
+	v.x += v.y * 1664525u;
+	v.y += v.x * 1664525u;
+	v = v ^ (v >> uvec2(16u));
+	v.x += v.y * 1664525u;
+	v.y += v.x * 1664525u;
+	v = v ^ (v >> uvec2(16u));
+	return float(v.x >> 8u) / 16777216.0;
+}
 // A smooth noise worked out in float, for the wear masks inside: big_noise is 8-bit, and magnified to
 // a metre or two its flat steps came out as stair-stepped squares once a mask's threshold was sharp
 // (judge round 2, 2026-12-04). Value noise with a quintic fade (no texels), four octaves, each turned a
@@ -158,10 +175,10 @@ float vn(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	vec2 w = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-	float a = h21(i);
-	float b = h21(i + vec2(1.0, 0.0));
-	float c = h21(i + vec2(0.0, 1.0));
-	float d = h21(i + vec2(1.0, 1.0));
+	float a = hi(i, 1u);
+	float b = hi(i + vec2(1.0, 0.0), 1u);
+	float c = hi(i + vec2(0.0, 1.0), 1u);
+	float d = hi(i + vec2(1.0, 1.0), 1u);
 	return mix(mix(a, b, w.x), mix(c, d, w.x), w.y);
 }
 float fbm(vec2 p) {
@@ -184,13 +201,13 @@ float edge_step(float t, float x, float soft) {
 // One lattice point's take of the wall: the scan (a or b) at the point's own offset, maybe mirrored.
 // q the face's plane (m, v up), dq its screen derivatives. Out: colour (scaled to scan a's mean),
 // the normal's xy in the face's tangent space, roughness, height.
-void wall_at(vec2 q, vec2 dqx, vec2 dqy, vec2 vtx, out vec3 c, out vec2 nxy, out float r, out float h) {
-	float s = h21(vtx * 0.731 + 4.1);
-	bool b = has_wall2 && h21(vtx + 17.3) < wall2_share;
-	bool mir = h21(vtx * 1.37 + 9.2) < mirror_share;
+void wall_at(vec2 q, vec2 dqx, vec2 dqy, vec2 vtx, bool exact, out vec3 c, out vec2 nxy, out float r, out float h) {
+	float s = exact ? hi(vtx, 2u) : h21(vtx * 0.731 + 4.1);
+	bool b = has_wall2 && (exact ? hi(vtx, 3u) : h21(vtx + 17.3)) < wall2_share;
+	bool mir = (exact ? hi(vtx, 4u) : h21(vtx * 1.37 + 9.2)) < mirror_share;
 	float tile = b ? wall2_tile : wall_tile;
 	vec2 m = vec2(mir ? -1.0 : 1.0, -1.0) / tile;   // image up = world up
-	vec2 uv = q * m + vec2(h21(vtx + 3.3), h21(vtx + 7.7));
+	vec2 uv = q * m + (exact ? vec2(hi(vtx, 5u), hi(vtx, 6u)) : vec2(h21(vtx + 3.3), h21(vtx + 7.7)));
 	vec2 gx = dqx * m;
 	vec2 gy = dqy * m;
 	vec3 nn;
@@ -235,19 +252,25 @@ void wall(vec2 q, float bias, float blend, bool fade, out vec3 col, out vec2 nxy
 	vec2 n0; vec2 n1; vec2 n2;
 	float r0; float r1; float r2;
 	float h0; float h1; float h2;
-	wall_at(q, dqx, dqy, v0, c0, n0, r0, h0);
-	wall_at(q, dqx, dqy, v1, c1, n1, r1, h1);
-	wall_at(q, dqx, dqy, v2, c2, n2, r2, h2);
+	wall_at(q, dqx, dqy, v0, fade, c0, n0, r0, h0);
+	wall_at(q, dqx, dqy, v1, fade, c1, n1, r1, h1);
+	wall_at(q, dqx, dqy, v2, fade, c2, n2, r2, h2);
 	// Height blend: a corner's weight is its nearness raised by its height; the highest wins, so a
 	// cell's edge runs round its stones through the mortar, not across a stone.
-	vec3 hb = pow(bw, vec3(1.5)) * bias + vec3(h0, h1, h2);
+	vec3 hh = vec3(h0, h1, h2);
+	// A corner leaves at its triangle's far edge (bw 0), where the next triangle swaps it for another
+	// lattice point, so its weight must reach nothing there. Fading the weight after the window did not
+	// (rounds 2-4, 2026-12-04: diagonal and level creases under the wash): when the leaving corner was
+	// the only one inside the window, the normalisation below gave it weight 1 right up to the edge.
+	// So the fade goes into the score, before the max: at bw 0 the corner drops below every other's
+	// score by more than the window and the others take over continuously: its height counts for less
+	// toward the edge and it loses the window's width there (another corner always scores >= 0, so it is
+	// out at bw 0 whatever the dials). Under the wash only: S1, approved, keeps its blend.
+	if (fade) { hh *= smoothstep(0.0, 0.5, bw); }
+	vec3 hb = pow(bw, vec3(1.5)) * bias + hh;
+	if (fade) { hb -= (blend + 0.02) * (1.0 - smoothstep(0.0, 0.3, bw)); }
 	float top = max(hb.x, max(hb.y, hb.z));
 	vec3 w = max(hb - top + blend, vec3(0.0));
-	// A corner's weight fades to nothing at its triangle's far edge, where the next triangle swaps it
-	// for another lattice point: without it the blend jumped along the lattice's straight lines (judge
-	// rounds 2 and 3, 2026-12-04: diagonal and level creases under the wash). Under the wash only: S1,
-	// approved, keeps its blend.
-	if (fade) { w *= smoothstep(0.0, 0.2, bw); }
 	w /= max(w.x + w.y + w.z, 1e-5);
 	col = c0 * w.x + c1 * w.y + c2 * w.z;
 	nxy = n0 * w.x + n1 * w.y + n2 * w.z;
@@ -281,7 +304,7 @@ void plaster(vec2 q, out vec3 col, out vec2 nxy, out float rgh, out float hgt) {
 	vec2 nn[3];
 	vec2 rr[3];
 	for (int i = 0; i < 3; i++) {
-		vec2 uv = q * vec2(1.0, -1.0) / plaster_tile + vec2(h21(v[i] + 3.3), h21(v[i] + 7.7));
+		vec2 uv = q * vec2(1.0, -1.0) / plaster_tile + vec2(hi(v[i], 7u), hi(v[i], 8u));
 		cc[i] = textureGrad(plaster_albedo, uv, dqx * vec2(1.0, -1.0), dqy * vec2(1.0, -1.0)).rgb;
 		nn[i] = textureGrad(plaster_normal, uv, dqx * vec2(1.0, -1.0), dqy * vec2(1.0, -1.0)).xy * 2.0 - 1.0;
 		rr[i] = vec2(textureGrad(plaster_rough, uv, dqx * vec2(1.0, -1.0), dqy * vec2(1.0, -1.0)).r,
@@ -291,11 +314,11 @@ void plaster(vec2 q, out vec3 col, out vec2 nxy, out float rgh, out float hgt) {
 	// Wide and led by the coat's height (judge round 2: a straight triangular seam and a step at 5 m
 	// where the blend was narrow and nearness ruled): the cells melt into each other over half a cell,
 	// the higher coat over the lower.
-	vec3 hb = bw + hh * 0.6;
+	// Out of the window at the far edge (see wall(): the fade in the score, not the weight).
+	vec3 hb = bw + hh * 0.6 * smoothstep(0.0, 0.5, bw) - 0.52 * (1.0 - smoothstep(0.0, 0.3, bw));
 	float top = max(hb.x, max(hb.y, hb.z));
 	vec3 w = max(hb - top + 0.5, vec3(0.0));
 	w *= w;
-	w *= smoothstep(0.0, 0.25, bw);   // to nothing at the far edge (see wall())
 	w /= max(w.x + w.y + w.z, 1e-5);
 	for (int i = 0; i < 3; i++) {
 		col += cc[i] * w[i];
@@ -552,8 +575,8 @@ void fragment() {
 		band *= (0.35 + 0.65 * smoothstep(0.3, 0.75, fbm(pp * vec2(0.5, 1.1) + 9.0))) * (0.3 + 0.9 * inside_age);
 		// Hands: smudges at shoulder height, more with the years.
 		vec2 hc = floor(pp / vec2(0.35, 0.3));
-		vec2 hl = pp - (hc + 0.5) * vec2(0.35, 0.3) - (vec2(h21(hc), h21(hc + 3.0)) - 0.5) * 0.15;
-		float hand = (h21(hc + 9.0) < 0.25 * inside_age ? 1.0 : 0.0) * (1.0 - smoothstep(0.03, 0.07, length(hl * vec2(1.0, 0.8)) + 0.02 * nz(pp * 9.0)));
+		vec2 hl = pp - (hc + 0.5) * vec2(0.35, 0.3) - (vec2(hi(hc, 9u), hi(hc, 10u)) - 0.5) * 0.15;
+		float hand = (hi(hc, 11u) < 0.25 * inside_age ? 1.0 : 0.0) * (1.0 - smoothstep(0.03, 0.07, length(hl * vec2(1.0, 0.8)) + 0.02 * nz(pp * 9.0)));
 		hand *= smoothstep(grime_band.x - 0.1, grime_band.x + 0.1, hf) * (1.0 - smoothstep(grime_band.y - 0.1, grime_band.y + 0.1, hf));
 		band = max(band, hand * 0.8);
 		float scuff = (1.0 - smoothstep(0.05, 0.3 + 0.1 * fbm(fp * 2.0 + 3.0), hf)) * (0.5 + 0.5 * nz(pp * 4.0)) * (0.3 + 0.7 * inside_age);

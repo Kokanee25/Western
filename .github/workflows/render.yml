@@ -45,6 +45,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,7 +57,16 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             reqs="${{ github.event.inputs.request }}"
           else
-            reqs=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'requests/render/*.txt' | tr '\n' ' ')
+            # (Only requests/render/<name>.txt: git's pathspec * matches / too, and out/<name>/pod.txt etc.
+            # had been run as requests named "pod", "vkcube", "godot.log", #1550.)
+            reqs=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'requests/render/*.txt' | grep -E '^requests/render/[^/]+\.txt$' | tr '\n' ' ')
+            if git rev-parse -q --verify HEAD^2 >/dev/null; then
+              # A merge (main merged in, #1550): only a request the merge itself changed, not main's
+              # own (each already rendered on its branch; re-rendering them here paid for a pod and
+              # left the PR's head with no build).
+              theirs=$(git diff --name-only HEAD^2 HEAD -- 'requests/render/*.txt')
+              reqs=$(for r in $reqs; do echo "$theirs" | grep -qxF "$r" && echo "$r"; done | tr '\n' ' ')
+            fi
           fi
           echo "requests=$reqs" >> "$GITHUB_OUTPUT"
           # A request that's only "@probe" needs no game: the pod's GPU and Vulkan, no build.
@@ -185,7 +195,17 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -q -m "GPU render: the results (run ${{ github.run_number }})"
             git pull -q --rebase origin "${GITHUB_REF_NAME}" || true
-            git push -q || true
+            before=$(git rev-parse HEAD~1)
+            if git push -q; then
+              # This token's push starts no workflow, so an open PR's head would have no build and its
+              # auto-merge would wait for ever (#1550, PR #1519): start its "Test and build" by hand,
+              # since= the head before (the PR's own test selection), as pr_current.yml does.
+              pr=$(gh api "repos/${{ github.repository }}/pulls?head=${{ github.repository_owner }}:${GITHUB_REF_NAME}&state=open" --jq '.[0].number // empty' || true)
+              if [ -n "$pr" ]; then
+                gh api -X POST "repos/${{ github.repository }}/actions/workflows/build.yml/dispatches" \
+                  -f ref="${GITHUB_REF_NAME}" -f "inputs[since]=$before" || true
+              fi
+            fi
           fi
           sha=$(git rev-parse HEAD)
           for d in build/gpu/*/; do

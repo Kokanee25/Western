@@ -8,7 +8,9 @@ lines, as `.gitattributes`' merge=union does. Then the merge is pushed to the PR
 "Test and build" is started by hand with `since=` the old head, so it picks the tests as a push to
 the PR would (a push made with the workflow's own token starts no workflow). A real conflict (any
 other file) is left alone: the PR gets one comment naming the files, and again only when the set of
-files changes. PRs that merge cleanly are left as they are (no CI minutes spent on them).
+files changes; when the PR has auto-merge set it would sit stranded, so its issue gets the same comment
+and the session log one line (#1550, as tools/pr_red.py does for a red build). PRs that merge cleanly
+are left as they are (no CI minutes spent on them).
 
   python3 tools/pr_current.py --dry-run            # what it would do, nothing pushed or posted
   python3 tools/pr_current.py --pr=1234 --dry-run  # one PR
@@ -22,6 +24,9 @@ import re
 import subprocess
 import sys
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pr_red  # noqa: E402 (its issue_of and session_log; the workflow copies it beside this one)
 
 # Files whose conflicts are settled by keeping both sides (keep in step with .gitattributes).
 UNION = ["docs/status/*.md", "docs/lanes/*.md", "docs/PARTS.md", "docs/parts/*.md"]
@@ -153,6 +158,12 @@ def conflict_comment(files):
             "---\n_Posted by `pr_current.yml` (#1410)._"), key
 
 
+def stranded_line(n, files, issue):
+    """One line for the session log: a PR with auto-merge set that conflicts with main (#1550)."""
+    return (f"PR #{n} conflicts with main (auto-merge set, it won't land)" + (f", issue #{issue}" if issue else "")
+            + ": " + ", ".join(f"`{f}`" for f in sorted(files)) + ". Merge main in, settle them, push.")
+
+
 def handle(pr, dry, log):
     n, ref, head = pr["number"], pr["head"]["ref"], pr["head"]["sha"]
     ok, pr = mergeable(n)
@@ -165,9 +176,19 @@ def handle(pr, dry, log):
         body, key = conflict_comment(files)
         if last_mark(n) == key:
             return log(n, ref, f"real conflict in {key}; already said")
+        stranded = pr.get("auto_merge") is not None
+        issue = pr_red.issue_of(pr) if stranded else None
         if not dry:
             gh(f"repos/{repo()}/issues/{n}/comments", method="POST", fields={"body": body})
-        return log(n, ref, f"real conflict in {key}; " + ("would comment" if dry else "commented"))
+            if issue:
+                gh(f"repos/{repo()}/issues/{issue}/comments", method="POST",
+                   fields={"body": f"PR #{n} has auto-merge set, so it won't land till this is settled. "
+                           + body.split("\n", 1)[1]})
+            if stranded:
+                gh(f"repos/{repo()}/issues/{pr_red.session_log()}/comments", method="POST",
+                   fields={"body": stranded_line(n, files, issue)})
+        told = "PR" + (f", #{issue}" if issue else "") + (" and the session log" if stranded else "")
+        return log(n, ref, f"real conflict in {key}; " + (f"would tell {told}" if dry else f"told {told}"))
     what = "merged main in" + (f" (kept both sides of {', '.join(files)})" if files else "")
     if dry:
         return log(n, ref, what + "; dry run, not pushed")
@@ -192,6 +213,8 @@ def self_test():
     assert not all_union([]) and not all_union(["docs/PARTS.md", "DESIGN.md"])
     body, key = conflict_comment(["b.gd", "a.gd"])
     assert key == "a.gd,b.gd" and body.split(MARK, 1)[1].split("-->", 1)[0].strip() == key
+    line = stranded_line(12, ["b.gd", "a.gd"], 34)
+    assert line.startswith("PR #12 conflicts") and "issue #34" in line and line.index("a.gd") < line.index("b.gd")
     attrs = open(os.path.join(os.path.dirname(__file__), "..", ".gitattributes")).read()
     for p in UNION:
         assert f"{p} merge=union" in attrs, f".gitattributes lacks {p} merge=union"

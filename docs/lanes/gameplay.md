@@ -94,7 +94,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   camp, hideout, sheriff's scenes, funeral.
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
-  alone, then `--files=`. A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. Left: #1332.
+  alone, then `--files=`. A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. A conflicted one: `pr_current.yml` too (#1550). Left: #1332.
 
 - **The Bridge Is Out, stretch** (#1399 landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
 

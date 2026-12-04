@@ -216,7 +216,7 @@ paid on every turn of every session.
   waiting on CI or main's build: the alarm catches a red; Sean, 2026-12-01), or when it can't go on
   without Sean (a `waiting on Sean` issue is open). Then do no more work. **If the work goes on in a new session, hand it over** (Sean, 2026-11-02): end your
   last message with **"Step done: <what>."**, one plain sentence for Sean saying what the next
-  session will do and why (so he knows what he's starting), and then a **handover prompt** in one fenced block (its first line `#N: <short title>`, the issue it works, so the session's name in Sean's list starts with the number (Sean, 2026-11-13); its second line the model line below)
+  session will do and why (so he knows what he's starting), and then a **handover prompt** in one fenced block (its first line `#N: <short title>`, the issue it works, so the session's name in Sean's list starts with the number (Sean, 2026-11-13); its second line the model line below; its third line, Sean 2026-12-04 (#1550): "START ONLY IF PR #N (the step before) is merged; if it isn't, land it first: merge main in, fix its red, push, and wait for it to merge." A session that finds its predecessor unmerged lands it and doesn't build on its branch)
   that Sean pastes, unedited, into a fresh session. It stands alone (the fresh session has seen
   nothing of this one): the lane and the issue it works (#N, read it and its comments first), the
   branch to start (from `main`), the goal and what done looks like, what this session found and
