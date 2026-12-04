@@ -371,9 +371,11 @@ func test_the_valley_saved_and_loaded_matches() -> void:
 	var load_ms := (Time.get_ticks_usec() - u) / 1000.0
 	check(load_ms < 1500.0, "putting it back takes under a second and a half (%.0f ms)" % load_ms)
 	check((report.missed as Array).is_empty(), "everything in it finds its place (%s)" % [report.missed])
+	var since := Engine.get_physics_frames()
 	await physics_frames(1)
 	await physics_frames(2)
 	var b := SaveGame.capture(get_tree())
+	var frames := Engine.get_physics_frames() - since
 	_same(a.story, b.story, "the story")
 	_same(a.clock, b.clock, "the clock", 1e-3)
 	check(StoryState.checkpoint == a.story.checkpoint, "the checkpoint")
@@ -392,7 +394,19 @@ func test_the_valley_saved_and_loaded_matches() -> void:
 		var pb: Dictionary = b.people[id]
 		# (A living man's on his feet and about his day: a step in three frames. The dead lie as they lay.)
 		# His mood isn't kept (he wakes to his day), so nor is a cower.
-		_same(pa, pb, "%s" % id, 0.12 if not pa.physiology.alive else 0.5, ["mind", "pose"] if pa.physiology.alive else ["mind"], 0.2)
+		# A living man bleeds on in the frames since the load (#1550: unseen, store_wife ticked every
+		# 30th tick, then every tick once loaded: 3 frames at 5 ml/s is 0.26 ml): his blood is held to
+		# what he'd lose in them, the rest to the tolerances as before.
+		var bled := 0.0
+		var live_man: HumanBody = valley.folk.folk_man(id)
+		if pa.physiology.alive and live_man != null:
+			bled = live_man.physiology.total_bleed_rate() * (frames + 1) / float(Engine.physics_ticks_per_second)
+		var skip: Array = ["mind", "pose"] if pa.physiology.alive else ["mind"]
+		if bled > 0.0:
+			skip += ["blood_ml", "lost"]
+			var drop := float(pa.physiology.blood_ml) - float(pb.physiology.blood_ml)
+			check(drop > -0.2 and drop < bled + 0.2, "%s bled no more than %.2f ml since the load (%.2f)" % [id, bled, drop])
+		_same(pa, pb, "%s" % id, 0.12 if not pa.physiology.alive else 0.5, skip, 0.2)
 		_same(pa.mind.get("relations", {}), pb.mind.get("relations", {}), "%s's opinions" % id)
 	check_eq(b.structures.keys().size(), a.structures.keys().size(), "the same structures are changed")
 	for id: String in a.structures:
