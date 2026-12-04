@@ -232,7 +232,7 @@
           }
         ],
         "bearers": "Trembath, Mapes, Yount, Stroud, Hollis, Burdett.",
-        "after": "The saloon stays shut until somebody buys it at the sale, and the Railroad Saloon has the town's trade. (Payday Night needs him alive: this is for after it.)"
+        "after": "The saloon stays shut until somebody buys it at the sale, and the Silver Spike has the town's trade."
       },
       "knows": [
         {
@@ -242,7 +242,7 @@
           "takes": "Money. Trust buys nothing here, and a threat gets the cheap half. (The bible's; whether he knows the stranger for the Baron's foreman is the script's: K11.)"
         },
         {
-          "what": "The sawn floor: nothing. It is his own floor.",
+          "what": "The sawn floor: nothing. It is the Silver Spike's floor, not his.",
           "from": "",
           "tells": "",
           "takes": ""
@@ -403,7 +403,7 @@
         "talks": "no_law.json's cast: 'a hard-rock man, slow and heavy, a little Cornish' (proposed there)"
       },
       "notes": "His one script line stands: 'He were cheating, my son, a dollar at a time, same as ever he did.' (no_law.json). 'He were' there is the script's wording (proposed there); the blind reader says Cornish runs 'they was', 'I be': to look at when that script is next read.",
-      "in_town": "Three years. He walked up alone from the end of the stage road in the spring of 'seventy-nine with his drills on his back, when the mine was one adit and a tent. He has seen it go to three shifts and a whistle, the hotel fill with its men, the cars come in 'eighty-one and bring cheaper men with them, and the Baron's fence posts go round water the mine's mules used to drink at. Before: tin at St Just from fourteen, copper on the Keweenaw, gold at Central City.",
+      "in_town": "Three years. He walked up alone from the end of the stage road in the spring of 'seventy-nine with his drills on his back, when the mine was two adits and one shift. He has seen it go to three shifts and a whistle, Rudd's plain hotel get a carpet and a new owner, the cars come in 'eighty-one and bring cheaper men with them, and the Baron's fence posts go round water the mine's mules used to drink at. Before: tin at St Just from fourteen, copper on the Keweenaw, gold at Central City.",
       "circle": {
         "friends": "The south end of the bar with whoever is there; cards at Earl's table on a Friday, knowing what Earl is. He takes his drill steel down to Stroud himself, for the talk. Sits on the hotel's porch with Mrs. Rudd of an evening, neither saying much. Chapel-bred: he goes up to Hadley's church at Christmas and Easter and sings bass.",
         "family": "His wife Loveday and their girl Tamsin in St Just; Tamsin is seventeen now, and he last saw her at six. A brother, Petherick, killed in the Keweenaw copper."
@@ -650,7 +650,7 @@
           }
         ],
         "bearers": "His two sons, his brother and his herders. From town, Yount and Bérubé ride out.",
-        "after": "Teófilo has the place. Eusebio leaves for the railroad within the year. The Baron's man rides out inside a month with a figure for the south water, and nobody is left who remembers the valley before the fences."
+        "after": "Teófilo has the place. Eusebio leaves for the railroad within the year. The Baron's man rides out inside a month with a figure for the south water, and nobody in town is left who remembers the valley before the fences."
       },
       "knows": [
         {
@@ -729,7 +729,7 @@
       "from": null,
       "came": null,
       "work": "Cards, at the saloon's table from half past seven.",
-      "place": "The west chair of the card table; in from Back Street. After night one, the undertaker's.",
+      "place": "The west chair of the card table; in from Back Street. After night one, the doctor's front room, under a sheet; then the undertaker's.",
       "wants": null,
       "secret": "He cheats, a dollar at a time, and the table knows it.",
       "likes": [],
@@ -759,7 +759,7 @@
           "when": "every night until night one"
         },
         {
-          "place": "undertaker",
+          "place": "doctor",
           "when": "the morning after"
         }
       ],
@@ -1159,9 +1159,9 @@
           "takes": "Trust: sit down and ask for a tune first. He is deaf on the right side since the war, and has heard less of the room's talk than men suppose."
         },
         {
-          "what": "The sawn floor: on Payday afternoon he is on the dance hall's stage, tuning. If anyone felt that floor give before the night, it was him.",
+          "what": "The sawn floor: nothing, while the band plays the saloon's own stage that night: the floor that goes is the Silver Spike's. (If Sean puts the band over the Spike, CANON U10, he is up on that floor on Payday afternoon, tuning, and if anyone felt it give before the night, it was him.)",
           "from": "Payday afternoon",
-          "tells": "the barkeep, who wouldn't listen; the deputy",
+          "tells": "the Spike's keeper, who wouldn't listen; the deputy",
           "takes": "Only if the story wants a trace beforehand (SETUPS.md S23): PROPOSED."
         }
       ],
@@ -1203,7 +1203,7 @@
       },
       "week": {
         "sunday": "Sleeps, and sits in the sun. He doesn't play on a Sunday: Sarah's rule.",
-        "payday": "The dance hall's stage with the band, till the floor quits.",
+        "payday": "The dance hall's stage with the band, till the dancing quits.",
         "vices": "Whiskey, a little and all day. Chewing tobacco."
       },
       "loyalty": {
@@ -1356,7 +1356,7 @@
           "takes": "Trust."
         },
         {
-          "what": "The sawn floor: on Payday night he is at the stage's upright, and would feel a floor through the pedals.",
+          "what": "The sawn floor: nothing, while the band plays the saloon's own stage that night: the floor that goes is the Silver Spike's. (If Sean puts the band over the Spike, CANON U10, he is at its upright and would feel a floor through the pedals.)",
           "from": "Payday night",
           "tells": "",
           "takes": "Only if the story wants a trace (S23): PROPOSED."
@@ -1400,7 +1400,7 @@
       },
       "week": {
         "sunday": "He walks up Church Lane as far as the gate and hears the hymn from outside; then the hotel's organ. His best day.",
-        "payday": "The stage's upright till the floor quits. Three dollars, and he hates it.",
+        "payday": "The stage's upright till one. Three dollars, and he hates it.",
         "vices": "None now. Faro was the vice, in Leadville. Peppermints."
       },
       "loyalty": {
@@ -1530,7 +1530,7 @@
         "where": "the doctor's (doctor)"
       },
       "if_dies": {
-        "grief": "There's no doctor for two days' ride. The county has no coroner. Caleb sits on the dispensary's step. Mrs. Rudd sets his place at noon and takes it up again.",
+        "grief": "There's no doctor till a new man comes by the cars, a day or two on, and until then the barber does what he can. The county has no coroner. Caleb sits on the dispensary's step. Mrs. Rudd sets his place at noon and takes it up again.",
         "lines": [
           {
             "id": "doctor.grave.1",
@@ -1554,7 +1554,7 @@
           }
         ],
         "bearers": "Colby's hired man, Trembath, Yount, Hollis, Bérubé, Caleb; Stroud to the gate.",
-        "after": "Nobody signs the certificates: Colby writes 'cause unknown' for the first time. Until the county names a man, the deputy holds the badge on nobody's word now. The next man shot is carried to Pueblo in a wagon and dies on the road."
+        "after": "Nobody signs the certificates: Colby writes 'cause unknown' for the first time. Until the county names a man, the deputy holds the badge on nobody's word now. The next man shot is carried to the barber's chair. A day or two after, a new doctor steps down from the cars, a stranger, and the town tells him what became of the last one."
       },
       "knows": [
         {
@@ -3909,7 +3909,7 @@
           "takes": "Nothing."
         },
         {
-          "what": "After the floor: shown the girder, he can say at once it was a saw's kerf, a fine-toothed handsaw, new, and not a break: he framed the room's floor. K8 reaches the town at B12 only if someone shows them the cut; he is the one who'd say what it is.",
+          "what": "After the floor: shown the girder, he can say at once it was a saw's kerf, a fine-toothed handsaw, new, and not a break: he has framed floors for forty years and knows a cut from a break. K8 reaches the town at B12 only if someone shows them the cut; he is the one who'd say what it is.",
           "from": "after Payday Night, if he is taken to the girder",
           "tells": "the deputy, and anyone standing there",
           "takes": "Being taken to it. He won't go into the rubble on his own."
@@ -4212,7 +4212,7 @@
       "role": "The Baron's hired gun (Kett's crew)",
       "name": "Cody",
       "called": "Cody",
-      "who": "The man who kills Earl in front of the saloon on night one, and later the one witness who can tie the Baron to it.",
+      "who": "The man who kills Earl in front of the whole saloon on night one, and later the one witness who can tie the Baron to it.",
       "age": null,
       "born": null,
       "from": "Texas (the script's brief: 'a Texas cowhand gone bad')",
@@ -4304,7 +4304,7 @@
       "role": "The stranger at the table, who is the Baron's foreman",
       "name": null,
       "called": "nobody says; he calls you 'friend'",
-      "who": "The Baron's new foreman: he shot the sheriff from the saddle, and on night one he sits down at Harlan's table to learn what the sheriff said.",
+      "who": "The Baron's new foreman: he shot the sheriff from the saddle, and on night one he asks Harlan to sit at his table and buys the drink, to learn what the sheriff said.",
       "age": 50,
       "born": null,
       "from": null,
@@ -4827,7 +4827,7 @@
       },
       "notes": "Not in valley_folk.json (the acts place him). Listed because the townsfolk's sheets name him. Only the rancher's liking is proposed.",
       "if_dies": {
-        "grief": "Open: whether and when is the bible's. Nothing is written here.",
+        "grief": "He can die in one place only, on the rope, and then he is dead for good (Sean, 2026-11-04 and 2026-11-11): his grave and his people remain at the camp, and the later missions run without him. The lines are the story's; nothing is written here.",
         "lines": [],
         "bearers": null,
         "after": null
@@ -7190,7 +7190,7 @@
       "fixed": {
         "role": "config/valley.json: the bank (brick, a vault, a teller's cage), east of the jail"
       },
-      "notes": "All proposed (#1434). The older cards name three banks (the bank in town, the county bank, a Denver bank): his holds the dance hall's note, the store building's, the livery's and Peck's lots; the hotel's is at Denver.",
+      "notes": "All proposed (#1434). The older cards name three banks (the bank in town, the county bank, a Denver bank): his holds the dance hall's note, the store building's, the livery's and Peck's lots. The hotel has no note now: the Baron bought it, called it in and took the hotel (CANON H2).",
       "circle": {
         "friends": "Hollis, across a counter, each respecting the other's book. Hadley's church on Sundays in the second bench, with Cordelia. He walks home to his dinner at noon and back, by his watch.",
         "family": "His wife Cordelia. A son, Horace, reading law at Albany on what the bank pays."
@@ -7352,7 +7352,7 @@
       "came": "With Horace in 'eighty, by the cars to Pueblo and a wagon after, with a walnut sideboard that lost a foot on the road.",
       "work": "Her house; the church's Ladies' Aid, of which she is president and Mrs. Hollis is everything else.",
       "place": "The house on the south row; the store's dry-goods counter; the second bench in church.",
-      "wants": "A bell in the church tower by Easter. She has thirty-seven dollars subscribed and has written to a foundry at Troy for the price of one.",
+      "wants": "A reed organ in the church by Easter. She has thirty-seven dollars subscribed and has written to a maker at Brattleboro for the price of one.",
       "secret": "She knows the bank has changed hands, for she reads Horace's letters when he is asleep. She has decided that if he sends the list she will not ask him about it, and has not decided what she will think of him.",
       "likes": [
         {
@@ -7410,12 +7410,12 @@
           "id": "banker_wife.1",
           "place": "store",
           "to": "store_wife",
-          "words": "I wonder if you would put me down for two dollars, Mrs. Hollis. For the bell. You'll have the list by you, I expect."
+          "words": "I wonder if you would put me down for two dollars, Mrs. Hollis. For the organ. You'll have the list by you, I expect."
         },
         {
           "id": "banker_wife.2",
           "place": "church",
-          "words": "At home the church had a bell. One knew when to come."
+          "words": "At home the church had an organ. One knew the tune."
         },
         {
           "id": "banker_wife.3",
@@ -7440,7 +7440,7 @@
           {
             "id": "banker_wife.grave.1",
             "by": "churchman",
-            "words": "Sister Whitlow meant that tower to have a bell in it by Easter. She had the foundry's letter, and thirty-seven dollars got out of this town, which is more than I have managed in five years."
+            "words": "Sister Whitlow meant this church to have an organ in it by Easter. She had the maker's letter, and thirty-seven dollars got out of this town, which is more than I have managed in five years."
           },
           {
             "id": "banker_wife.grave.2",
@@ -7454,7 +7454,7 @@
           }
         ],
         "bearers": "Hollis, Kern, Dunham, Lathrop, Petersen, the doctor.",
-        "after": "The bell is bought with the thirty-seven dollars and what Horace adds, and has her name cast on it. Mrs. Hollis rings it."
+        "after": "The organ is bought with the thirty-seven dollars and what Horace adds, and has her name on a brass plate. Mrs. Hollis plays it."
       },
       "loyalty": {
         "side": "against him, if she were asked",
@@ -7686,7 +7686,7 @@
       },
       "loyalty": {
         "side": "against him, with a list in a drawer",
-        "why": "He knows what the list is for and whose notes are on it: Mrs. Rudd's isn't, Hollis's is."
+        "why": "He knows what the list is for and whose notes are on it: Hollis's is. Mrs. Rudd's was the first the Baron ever bought, before there was a list."
       },
       "dials": {
         "nerve": 0.4,
@@ -8618,7 +8618,7 @@
       "dislikes": [
         {
           "id": "hotel_cook",
-          "why": "Bakes the hotel's bread himself, twenty-six men's worth that used to be bought."
+          "why": "Bakes the hotel's bread himself, twenty men's worth that used to be bought."
         },
         {
           "id": "loudmouth",

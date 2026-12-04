@@ -207,7 +207,7 @@ ute-dress, valley-plan, church, town), `docs/missions/` (STORY, DECISIONS), `doc
 - V1. The mine is silver, in the western foothills; bulk ore goes out by the carload. `#552, 2026-11-04`
 - V2. Main Street runs east to west and the sun sets straight down it; homes are south toward the creek, on Creek Street. `valley-plan §2, §3 (Sean, 2026-11-08)`
 - V3. Main Street, north side from the west: lumber yard, carpenter, hardware, store, bakery, butcher, saloon, hotel, doctor, barber, undertaker. South side: assay office, blacksmith, wagonwright, livery, the jail, the brick bank and land office. `valley-plan §3 (Sean's yes, 2026-11-08)`
-- V4. The church (white frame, bell tower and spire) and the cemetery are on higher ground to the north-west. `church.md (Sean, 2026-11-22)`
+- V4. The church (white frame, a bell tower and spire, a real bell that rings) and the cemetery are on higher ground to the north-west. `church.md (Sean, 2026-11-22); config/buildings/church.json`
 - V5. The widow's homestead is in the east; her ditch at the canyon mouth waters the only bottomland there. `valley-plan §6`
 - V6. Kett's hideout is a line shack in a box canyon under the southern rimrock. `#700, 2026-11-08; #1091, 2026-11-25`
 - V7. Most of the valley is empty land with small fights scattered over it that don't depend on the story. "The town remembers, the land doesn't." `#463, 2026-10-28`
@@ -270,6 +270,8 @@ Not picked here. Each says what the cards do meanwhile.
 - U22. **What the Baron's papers are.** What's in the sheriff's boot (Dig Him Up).
 - U23. **The Baron himself:** his name, where he's from, his accent.
 - U24. **"Salt Creek"** is still a working title. The hotel's name board carries it.
+- U26. **Payday's day.** The mine's pay comes on Thursday's train and Payday Night is that night (T8, M17); the town's roster has payday every second Saturday (`config/valley_folk.json`), and the banker's card counts it out on a Friday.
+- U27. **Who says "Harlan".** No spoken line says his name (R11); VOICES has the widow call him "Mr. Harlan, always" and the doctor "Harlan" in private, and the built sheriff and Caleb say it.
 - U25. **TOWN.md and DESIGN §5, §9** are from October: thirty days, the railroad coming, a land agent "Vale" with forged deeds, a trial and a gallows, a Chinese family's laundry and eating house, the player's "best spring". Sections 1 to 12 above replace them where they differ; the docs themselves aren't corrected.
 
 ## Proposed, waiting on his word (not canon; never build on one)
