@@ -1,0 +1,656 @@
+{
+ "verb": "knock_chair",
+ "setup": [
+  {
+   "at": [
+    18.6,
+    1.1,
+    -17.4
+   ],
+   "cmd": "goto 18.6 1.2 -17.4 90",
+   "facing": 90.0,
+   "ok": true,
+   "t": 26.9
+  }
+ ],
+ "act": [
+  {
+   "cmd": "ans_knock_chair n",
+   "loose": true,
+   "ok": true,
+   "t": 28.27
+  }
+ ],
+ "manners": {
+  "acts": [],
+  "cmd": "ans_manners",
+  "ended": [
+   "earl carry_back down 0.8 done"
+  ],
+  "held": {
+   "barkeep": {
+    "harlan": {
+     "chair_knocked": {
+      "day": 1,
+      "n": 1,
+      "said": 1
+     }
+    }
+   },
+   "earl": {
+    "harlan": {
+     "chair_knocked": {
+      "day": 1,
+      "n": 1,
+      "said": 1
+     }
+    }
+   }
+  },
+  "log": [
+   [
+    "chair_knocked",
+    "harlan",
+    "earl",
+    "manners.chair_knocked.hot",
+    "carry_back",
+    "You knock it down, you pick it up. Or I will."
+   ],
+   [
+    "chair_knocked",
+    "harlan",
+    "barkeep",
+    "manners.chair_knocked",
+    "carry_back",
+    ""
+   ]
+  ],
+  "ok": true,
+  "surcharge": 0,
+  "t": 268.07
+ },
+ "before": {
+  "barks": 1,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.55,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "drifter": {
+    "alive": true,
+    "band": "wary",
+    "d": 6.8,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.0
+   },
+   "earl": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.48,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.0
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 7.63,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.06,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.96,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.13,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.52,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.27,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.35,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "storekeeper": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.75,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.81,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   }
+  },
+  "ok": true,
+  "t": 26.95
+ },
+ "watch": {
+  "cmd": "ans_watch 40",
+  "first": {
+   "barkeep": {
+    "how": "look:look",
+    "s": 0.05,
+    "also_said": "\"Easy, now. Who's paying for that?\""
+   },
+   "drifter": {
+    "how": "look:look",
+    "s": 0.05,
+    "also_said": "\"Three, and quit smiling.\""
+   },
+   "earl": {
+    "how": "look:look",
+    "s": 0.05,
+    "also_said": "\"Check.\""
+   },
+   "fiddler": {
+    "how": "look:look",
+    "s": 0.05
+   },
+   "liveryman": {
+    "how": "look:look",
+    "s": 0.05
+   },
+   "loudmouth": {
+    "how": "said",
+    "s": 10.4,
+    "text": "Ain't no sheriff tonight, boys!"
+   },
+   "pianist": {
+    "how": "look:look",
+    "s": 0.05
+   },
+   "saloon_girl": {
+    "how": "look:look",
+    "s": 0.05
+   },
+   "storekeeper": {
+    "how": "look:look",
+    "s": 0.05
+   }
+  },
+  "lines": [
+   [
+    "earl",
+    "You knock it down, you pick it up. Or I will.",
+    0.95
+   ],
+   [
+    "loudmouth",
+    "Ain't no sheriff tonight, boys!",
+    10.4
+   ],
+   [
+    "drifter",
+    "Five-card draw. Ante up.",
+    25.17
+   ],
+   [
+    "drifter",
+    "Sit down or move along, mister.",
+    31.18
+   ],
+   [
+    "earl",
+    "A dollar.",
+    32.27
+   ],
+   [
+    "drifter",
+    "Three, and quit smiling.",
+    36.0
+   ],
+   [
+    "earl",
+    "Check.",
+    38.32
+   ]
+  ],
+  "ok": true,
+  "real_ms": 40003,
+  "t": 68.28
+ },
+ "after": {
+  "barks": 2,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 12.43,
+    "fear": 0.0,
+    "kind": "",
+    "liking": -0.25,
+    "mood": "calm",
+    "respect": -0.05,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": -0.12
+   },
+   "drifter": {
+    "alive": true,
+    "band": "wary",
+    "d": 1.02,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.0
+   },
+   "earl": {
+    "alive": true,
+    "band": "wary",
+    "d": 0.84,
+    "fear": 0.0,
+    "kind": "",
+    "liking": -0.25,
+    "mood": "calm",
+    "respect": -0.05,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": -0.12
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 6.02,
+    "fear": 0.0,
+    "kind": "",
+    "liking": -0.15,
+    "mood": "calm",
+    "respect": -0.05,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": -0.12
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.18,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.56,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.07,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.39,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 9.93,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.48,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "storekeeper": {
+    "alive": true,
+    "band": "wary",
+    "d": 7.55,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.12,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "townsman": {
+    "alive": true,
+    "band": "wary",
+    "d": 19.2,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "going",
+    "table": false,
+    "trust": 0.0
+   },
+   "undertaker": {
+    "alive": true,
+    "band": "wary",
+    "d": 23.94,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "going",
+    "table": false,
+    "trust": 0.0
+   }
+  },
+  "ok": true,
+  "t": 68.32
+ },
+ "saw": [
+  "drifter",
+  "earl"
+ ],
+ "reacted": [
+  "drifter",
+  "earl"
+ ],
+ "moved": [
+  "barkeep",
+  "earl",
+  "fiddler"
+ ],
+ "later_lines": [
+  "drifter: \"I'll knock.\"",
+  "earl: \"A pair of kings. Lady's been kind tonight.\"",
+  "earl: \"My deal. Ante up, boys.\"",
+  "drifter: \"Three.\"",
+  "earl: \"A pair of jacks. Clean deck, boys. Clean as Sunday.\"",
+  "drifter: \"Every damn hand.\"",
+  "drifter: \"Let's see if these are any kinder.\"",
+  "earl: \"Three. And make 'em good.\"",
+  "earl: \"Bet.\"",
+  "drifter: \"See you.\"",
+  "earl: \"Two pair, tens and fives. Now ain't that something.\"",
+  "earl: \"These cards have been against me since Christmas.\"",
+  "earl: \"That's me. Night.\"",
+  "barkeep: \"Night.\""
+ ],
+ "mentions": [],
+ "news": {
+  "harlan": "",
+  "records": [],
+  "talks": 0,
+  "versions": {},
+  "yesterday": ""
+ },
+ "barks": [
+  [
+   "miner",
+   "room.toast",
+   "To the last one. And the next.",
+   "room.toast",
+   18.9684616666667
+  ],
+  [
+   "loudmouth",
+   "room.bold",
+   "Ain't no sheriff tonight, boys!",
+   "room.toast",
+   37.9985723333334
+  ],
+  [
+   "earl",
+   "room.leave",
+   "That's me. Night.",
+   "room.leave",
+   141.997222222224
+  ],
+  [
+   "barkeep",
+   "room.answer",
+   "Night.",
+   "room.answer",
+   141.997222222224
+  ]
+ ]
+}
