@@ -65,7 +65,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   `PeopleTick._sight`, rest (what moves a body must `wake()` it), the rig and 17 bones native (`RigCore`), props that
   wait, `Physiology.quick_checks`. Bench `--*-ab` switches (+56: `--ab-blocks=16`); `--scene=rr_crowd` (60 in the
   Railroad Saloon: people ~23 at Sean's, doesn't fit). **Traps:** GDScript doesn't scale on the pool; the engine's
-  sets are the floor; a lap that wraps a call in a lambda inflates it (measure by A/B). Next: step 8. Drift ~1.4×.
+  sets are the floor; a lap that wraps a call in a lambda inflates it (measure by A/B). Next: step 8 (#1542). Drift ~1.4×.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`.
