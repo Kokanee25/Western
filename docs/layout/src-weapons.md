@@ -53,7 +53,7 @@
   normal map; `ColtModel.HELD_WORN` through `GunParts.held_albedo(root, swaps, worn)`); the fill and glint are
   whispers (`FILL_ENERGY`, `GLINT_ENERGY`) so the scene lights the gun; the sleeve's cloth is
   `held_cloth.gdshader`, its loose end swung by `SleeveSway` (a spring on the arm's movement: `amount`,
-  `stiffness`, `damping`, `follow`, `limit`, `hang`); skin `HeldHand.SKIN_SCATTER`, `SKIN_TINT`. Aimed, each gun turns about its front sight (`colt.aim_turn`, `win73.aim_turn`);
+  `stiffness`, `damping`, `follow`, `limit`, `hang`); skin `HeldHand.SKIN_SCATTER`, `SKIN_TINT`. The right hand's middle, ring and little fingers on the grip are `colt.grip_curl` (each [knuckle, middle, last, sideways]; `HandModel._grasp_grip`). Aimed, each gun turns about its front sight (`colt.aim_turn`, `win73.aim_turn`);
   the Colt's reload (#1455, brief `docs/briefs/fp-view.md`) hands the gun to the left hand
   (`left_hand`, holding the grip and frame: `L_CRADLE`, its thumb turned to `L_THUMB_TIP`/`L_THUMB_TURN_TIP` by
   `HeldHand.reach_thumb`, its fingers closed onto the steel by `HeldHand.close_until` then `wrap_tip` against

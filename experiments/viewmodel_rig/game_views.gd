@@ -121,10 +121,12 @@ func _close(vm: Node3D, base: String) -> void:
 	c.near = 0.01
 	c.fov = 40.0
 	world.add_child(c)
-	for side: String in ["right", "left", "top"]:
-		var off: Vector3 = {"right": Vector3(0.3, 0.02, 0.05), "left": Vector3(-0.3, 0.02, 0.05), "top": Vector3(0.05, 0.3, 0.06)}[side]
+	# "grip" (#1557): the fingers round the grip, from the gun's left, below and behind.
+	for side: String in ["right", "left", "top", "grip"]:
+		var off: Vector3 = {"right": Vector3(0.3, 0.02, 0.05), "left": Vector3(-0.3, 0.02, 0.05), "top": Vector3(0.05, 0.3, 0.06),
+				"grip": Vector3(-0.2, -0.1, 0.16)}[side]
 		c.global_position = gt * off
-		c.look_at(at, gt.basis.y if side != "top" else -gt.basis.z)
+		c.look_at(at if side != "grip" else gt * Vector3(0.0, -0.05, 0.04), gt.basis.y if side != "top" else -gt.basis.z)
 		c.current = true
 		await _frames(3)
 		root.get_texture().get_image().save_png("%s_%s.png" % [base, side])

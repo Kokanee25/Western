@@ -59,7 +59,8 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   `held_cloth.gdshader` + `SleeveSway` (dials), `HeldHand.SKIN_SCATTER`, the worn Colt (`saa_paint.py --worn`,
   `ColtModel.HELD_WORN`), `WeaponViewmodel`'s quiet fill. Traps: reimport after every bake; lavapipe needs
   `mesa-vulkan-drivers`; the held meshes cast no shadow on each other (the sun's map is too coarse), so the
-  contact shade is SSAO and the gun's baked occlusion; the plain stage's blue sky greys the walnut.
+  contact shade is SSAO and the gun's baked occlusion; the plain stage's blue sky greys the walnut. The right
+  hand's three grip fingers are data (`colt.grip_curl`: bends and a sideways turn); `--close` has a `_grip` camera.
 - **Your own shot's smoke** (#1048): `GunSmoke.spawn(..., own=true)` from the three viewmodels waits out the
   flash (`SmokeTuning.own_*`: 0.07 s, then all puffs at once, 25 cm out, dirty white). The 50 ms cream blob is
   gone. Judge r2 (`2026-11-18_own_smoke_r2`): the flash is a small spark (MuzzleFlash, art's), night smoke by

@@ -57,3 +57,16 @@ func test_the_sleeve_lags_the_arm_and_settles() -> void:
 		off = s.step(Vector3(2.0, 0.0, 0.0), dt)
 	check(off.length() < 1e-5, "the dial at 0: a stiff sleeve")
 	s.free()
+
+
+## The three fingers on the grip (Sean, #1557): each has its own bends and a sideways turn that closes
+## it against the one above; the lower the finger, the more it turns.
+func test_the_grip_s_three_fingers_close_together() -> void:
+	var c: Dictionary = HeldHand.holds().get("colt.grip_curl", {})
+	for f: String in ["middle", "ring", "little"]:
+		check(c.has(f) and (c[f] as Array).size() == 4, "%s: knuckle, middle, last, sideways" % f)
+		if c.has(f):
+			check(float(c[f][1]) >= 80.0, "%s wraps onto the far panel (%.0f at its middle joint)" % [f, float(c[f][1])])
+	if c.size() == 3:
+		check(float(c["little"][3]) > float(c["ring"][3]) and float(c["ring"][3]) > float(c["middle"][3]),
+				"squeezed together: the lower fingers turned up most")

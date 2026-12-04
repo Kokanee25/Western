@@ -480,6 +480,13 @@ def worn_tree(mat, kind, img, mode):
         col = g.mix(S(wear, 0.0, 0.40), base, col)
         rough = g.math("ADD", g.maprange(wear, 0.0, 1.0, 0.56, 0.38), rough_var)
         metal = g.maprange(wear, 0.2, 0.8, 0.68, 1.0)
+        if kind == "blued":
+            # The grip's straps (Sean, #1557: "always a shine on the handle"): years of a sweating palm have
+            # turned them a dull brown-grey; no bright edges, no gloss.
+            hz = mul(S(u, -0.70, -1.10), S(f, -0.20, -0.60))
+            col = g.mix(g.math("MULTIPLY", hz, 0.80), col, (0.058, 0.048, 0.041))
+            rough = g.math("ADD", rough, g.math("MULTIPLY", hz, 0.36))
+            metal = g.math("SUBTRACT", metal, g.math("MULTIPLY", hz, 0.45))
     elif kind in ("case", "checker"):
         grey = g.mix(g.noise(pos, 45.0, 3.0), (0.080, 0.078, 0.075), (0.130, 0.124, 0.115))
         brown = S(g.noise(pos, 110.0, 5.0, 0.6, 2.2), 0.46, 0.72)
@@ -523,7 +530,7 @@ def worn_tree(mat, kind, img, mode):
         dent = S(g.noise(pos, 150.0, 2.0), 0.79, 0.84)
         col = g.mix(g.math("MULTIPLY", pores, 0.55), col, (0.040, 0.028, 0.020))       # dirt in the pores
         col = g.mix(g.math("MULTIPLY", dent, 0.55), col, (0.055, 0.040, 0.030))
-        rough = g.math("ADD", g.math("ADD", g.maprange(palm, 0.0, 1.0, 0.62, 0.40), g.math("MULTIPLY", pores, 0.30)), rough_var)
+        rough = g.math("ADD", g.math("ADD", g.maprange(palm, 0.0, 1.0, 0.86, 0.72), g.math("MULTIPLY", pores, 0.30)), rough_var)
         metal = 0.0
         height = g.math("ADD", g.math("MULTIPLY", pores, 0.22), g.math("ADD", g.math("MULTIPLY", dent, 0.6), g.math("MULTIPLY", scr, 0.2)))
         pit = g.math("MULTIPLY", pit, 0.0)
