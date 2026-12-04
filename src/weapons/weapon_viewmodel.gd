@@ -100,7 +100,11 @@ func _setup_common() -> void:
 ## A soft warm light on what's in your hands only (the painter's fill: the street painting lights the
 ## revolver's side even with the sun behind it, where the scene's light alone left it black). It
 ## follows the daylight so a gun in the dark stays dark.
-const FILL_ENERGY := 0.55
+## #1557: it was 0.55, a flat warm light with no shadow that sat on the hand and gun whatever the
+## scene did, which is much of why they read as pasted on (and why a hand glowed in a lamplit room).
+## The scene's own lights, shadows and sky light the held layer now (it is an ordinary layer to them);
+## this is only the little a man's own shirt front and the ground bounce back at what he holds.
+const FILL_ENERGY := 0.10
 var _fill: OmniLight3D
 ## The glint (#1031): a small light by your eye, on the held layer, that lights the steel's sheen and
 ## little else (its diffuse low, its specular high). Blued steel takes almost no diffuse light, so a
@@ -108,15 +112,17 @@ var _fill: OmniLight3D
 ## eyes see a soft highlight roll over the cylinder and the receiver as the gun turns. Where it sits
 ## from the eye (camera space) and its strength, following the daylight as the fill does.
 const GLINT_AT := Vector3(0.12, 0.1, 0.0)
-const GLINT_ENERGY := 0.15
-const GLINT_SPECULAR := 6.0
+## #1557: energy 0.15 and specular 6 drew a glossy rim on every edge of the steel. The worn gun's own
+## surfaces take light now (its patina is no mirror), so the glint is a faint one.
+const GLINT_ENERGY := 0.05
+const GLINT_SPECULAR := 2.0
 var _glint: OmniLight3D
 
 
 func _add_fill() -> void:
 	_fill = OmniLight3D.new()
 	_fill.name = "HeldFill"
-	_fill.light_color = Color(1.0, 0.84, 0.66)
+	_fill.light_color = Color(1.0, 0.9, 0.8)
 	_fill.light_energy = FILL_ENERGY
 	_fill.omni_range = 1.6
 	_fill.omni_attenuation = 1.0

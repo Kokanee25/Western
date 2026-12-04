@@ -350,6 +350,10 @@ func _stage() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# The valley's own ambient occlusion (scenes/valley.tscn), so fingers on steel shade here as there (#1557).
+	env.ssao_enabled = true
+	env.ssao_radius = 0.8
+	env.ssao_intensity = 1.6
 	if fog:
 		env.volumetric_fog_enabled = true
 		env.volumetric_fog_density = 0.006

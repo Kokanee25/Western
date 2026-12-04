@@ -32,6 +32,10 @@ var hammer_deg := 0.0
 var held := false
 const HELD_ALBEDO := {"res://assets/weapons/colt_saa_saa_albedo.jpg": "res://assets/weapons/colt_saa_held_albedo.jpg",
 		"res://assets/weapons/colt_saa_saa_orm.jpg": "res://assets/weapons/colt_saa_held_orm.jpg"}
+## The gun in your hand is a working one (#1557): the held maps are the worn bake
+## (`experiments/gun_lab/saa/saa_paint.py --worn=assets/weapons`), their metal as baked, with its
+## normal map and occlusion; the showroom maps in the glb are the lab's.
+const HELD_WORN := {"normal": "res://assets/weapons/colt_saa_held_normal.jpg", "metallic": 1.0, "ao": true}
 
 var _gun: Node3D
 var _cases: Array[Node3D] = []
@@ -66,7 +70,7 @@ func _build() -> void:
 	spur = _gun.find_child("HammerSpur", true, false) as Node3D
 	_join_static()
 	if held:
-		GunParts.held_albedo(_gun, HELD_ALBEDO)
+		GunParts.held_albedo(_gun, HELD_ALBEDO, HELD_WORN)
 	hammer(0.0)
 
 
