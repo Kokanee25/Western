@@ -1,0 +1,148 @@
+# #900: the slice's key moments on a real GPU, for the whole-slice playtest report
+# (docs/playtests/2026-12-03-slice-whole.md). Four short films with stills: the sheriff on the road and the
+# town by day; No Law's night in the saloon and the carry; the funeral; the cabin, Kett and the jail.
+@start --size=1280x720 --fps=30 --movie=$OUT/frames_road/f.png --game-args=--world=valley,--mission=sheriff
+wait 3
+screenshot $OUT/a01_homestead_dawn.png
+goto 530.5 -5.3 131.5 0
+look sheriff
+wait 5
+screenshot $OUT/a02_sheriff_on_the_road.png
+walk sheriff
+wait 4
+screenshot $OUT/a03_sheriff_close.png
+tend sheriff 5
+screenshot $OUT/a04_after_tending.png
+nod
+wait 3
+walk sheriffs_horse
+wait 2
+screenshot $OUT/a05_his_horse.png
+look sheriff
+key E
+wait 5
+screenshot $OUT/a06_at_the_doctors.png
+walk doctor
+wait 8
+screenshot $OUT/a07_doctor_takes_him.png
+wait 10
+goto 74.6 0.7 -3 0
+wait 2
+screenshot $OUT/a08_doctors_front_after.png
+time 10.5
+goto main@40.2
+look saloon
+wait 2
+screenshot $OUT/a09_main_street_west.png
+look undertaker
+wait 1
+screenshot $OUT/a10_main_street_east.png
+walk general_store
+wait 3
+screenshot $OUT/a11_store.png
+@stop
+@encode $OUT/frames_road $OUT/a_road.mp4 30
+@start --size=1280x720 --fps=30 --movie=$OUT/frames_night/f.png --game-args=--world=valley,--mission=no_law
+wait 3
+screenshot $OUT/b01_saloon_night.png
+turn 120
+wait 1
+screenshot $OUT/b02_saloon_bar.png
+sit s
+wait 25
+screenshot $OUT/b03_at_the_table.png
+cards lift on
+wait 2
+screenshot $OUT/b04_my_cards.png
+cards lift off
+ans_murder in 300
+wait 1
+ans_face cody
+screenshot $OUT/b05_cody_comes_in.png
+ans_murder at 60
+screenshot $OUT/b06_cody_at_earls_chair.png
+ans_murder over 60
+screenshot $OUT/b07_the_shot.png
+wait 4
+screenshot $OUT/b08_after_the_shot.png
+wait 20
+stand
+walk earl
+wait 2
+look earl
+screenshot $OUT/b09_earl_down.png
+key E
+wait 3
+walk saloon_steps
+wait 1
+screenshot $OUT/b10_street_at_night_carrying.png
+walk doctor
+screenshot $OUT/b11_doctors_door_night.png
+key E
+wait 10
+screenshot $OUT/b12_doctor_answers.png
+@stop
+@encode $OUT/frames_night $OUT/b_night.mp4 30
+@start --size=1280x720 --fps=30 --movie=$OUT/frames_funeral/f.png --game-args=--world=valley,--mission=funeral
+wait 4
+read player
+screenshot $OUT/c01_funeral_start.png
+goto vp_cemetery
+look preacher
+wait 2
+screenshot $OUT/c02_graveside_from_off.png
+walk preacher
+wait 25
+look preacher
+screenshot $OUT/c03_the_service.png
+wait 30
+look baron
+screenshot $OUT/c04_the_baron.png
+wait 30
+look baron
+screenshot $OUT/c05_the_offer.png
+events 20
+@stop
+@encode $OUT/frames_funeral $OUT/c_funeral.mp4 30
+@start --size=1280x720 --fps=30 --movie=$OUT/frames_cabin/f.png --game-args=--world=valley,--mission=no_justice_cabin
+wait 4
+screenshot $OUT/d01_hideout_after_the_fight.png
+look joe
+wait 1
+screenshot $OUT/d02_joe.png
+walk -443.5 2022
+look -443.5 87.3 2024
+screenshot $OUT/d03_the_shack_door.png
+kick
+wait 3
+kick
+wait 3
+kick
+wait 6
+walk -443.0 2024.5
+walk -444 2027
+look kett
+screenshot $OUT/d04_kett_gives_up.png
+wait 22
+look joe
+screenshot $OUT/d05_joe_and_the_knife.png
+wait 14
+look kett
+screenshot $OUT/d06_are_you_going_to_stop_me.png
+nod
+wait 8
+walk kett
+look kett
+key G
+wait 10
+screenshot $OUT/d07_back_in_town.png
+look kett
+screenshot $OUT/d08_kett_bound.png
+look joe
+screenshot $OUT/d09_joe_in_town.png
+walk jail
+wait 4
+screenshot $OUT/d10_the_jail.png
+events 20
+@stop
+@encode $OUT/frames_cabin $OUT/d_cabin.mp4 30

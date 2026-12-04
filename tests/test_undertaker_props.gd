@@ -9,7 +9,7 @@ const STANDING := [&"coffin_hex", &"coffin_hex_open", &"coffin_lid", &"coffin_re
 		&"embalming_pump", &"carboy", &"fluids_shelf", &"shroud_shelf", &"ice_bin", &"corpse_cooler", &"coffin_rack",
 		&"safety_coffin", &"posing_stand", &"posing_chair", &"hearse", &"sawdust_wet", &"sawdust_pale", &"rags", &"mop_pail",
 		&"melt_sawdust", &"shavings", &"lids_leaning", &"flower_stand", &"mourning_card",
-		&"price_board", &"linen_pile", &"coffin_half"]
+		&"price_board", &"linen_pile", &"coffin_half", &"boards_leaning"]
 const HUNG := [&"tool_rack", &"hair_wreath", &"harness_rack", &"ice_tools", &"linen_shelf", &"handle_board", &"clamp_rack"]
 var world: Node3D
 
@@ -137,6 +137,18 @@ func test_the_ice_and_the_melt_are_see_through_and_the_bench_has_its_tools() -> 
 			if String(d.get("look", "")) == "glass:ice_shell" and String(d.get("draw", {}).get("shape", "")) == "mesh":
 				shells += 1
 	check(shells == 5, "each of the five blocks is a clear glass block round its core (%d)" % shells)
+	# #1517 (U9): the opaque core read "a bar of soap in glass": the core is glass too, milky, thinning at its outline.
+	var milky := 0
+	for m: Dictionary in PropKit.definition(&"ice_bin").members:
+		if String(m.get("look", "")) == "glass:ice_milk" and String(m.get("draw", {}).get("shape", "")) == "mesh":
+			milky += 1
+	check(milky == 5, "each block's heart is milky glass, not an opaque core (%d)" % milky)
+	check(PropModels.TINTED_GLASS_EDGE["ice_milk"] < 0.0, "the milky heart thins toward its outline, fading into the clear rim")
+	# #1517: the half-made coffin draws its own fresh-planed box (coffin_pine's is the stock's).
+	for m: Dictionary in PropKit.definition(&"coffin_half").members:
+		var mdl := String(m.get("draw", {}).get("model", ""))
+		check(mdl == "coffin_half", "the half-made coffin's %s is its own bake (%s)" % [m.get("id", "?"), mdl])
+		check(PropKit.model_part("coffin_half", String(m.get("draw", {}).get("part", ""))) != null, "its part %s is in the bake" % m.get("id", "?"))
 	var looks: Array = []
 	for d: Dictionary in PropKit.definition(&"melt_sawdust").members[0].get("dress", []):
 		looks.append(String(d.get("look", "")))
