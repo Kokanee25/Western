@@ -69,8 +69,10 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   one under it (CONTACT_EPSILON). The valley has no StaticBatch (glass props draw part by part).
 - A hung cloth needs `hang_over` (a bar slips between points).
 - A use point on furniture (a bed, a table, a chair) names it (`prop`), or the fit check fails it.
+- **Props wait for their event** (#1535): kit and glass props at rest don't tick (`resting`; one shared poll a class).
+  What newly moves a prop calls its `wake()` (GlassProp `rouse()`), or waits for the poll's quarter-second look (or for ever).
 - Glass props cost at rest: the doctor's ~270 dressed props add ~0.3 ms a frame at Sean's (physics carrying ~390
-  resting bodies; their own ticks ~0.06), ~1.7 us a prop here: a whole town dressed so would be ms. Their fixed
+  resting bodies). Their fixed
   parts draw through the dressing's `StaticBatch` (Forward+ only; this workspace needs `mesa-vulkan-drivers`
   or the bridge falls back to OpenGL, where neither batch runs and draws read ~2x).
 - `model_paint` refuses a StandardMaterial3D; Rodin props need mipmapped paints.
