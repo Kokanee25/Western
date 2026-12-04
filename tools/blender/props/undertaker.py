@@ -15,7 +15,8 @@ Models (assets/props/models/<id>.glb and its _albedo/_orm sheets; ~1 min each):
                `trestles_short`): planed pine A-frames, a brace across each pair of legs.
   bier         Drape: the black crepe pall over the boards, falling to the floor in folds all round.
   embalming_table  Tray (sheet zinc, raised rolled rim, sloped a degree to the foot), Drain (the iron rose and pipe).
-  ice_bin      WallB, WallF, EndW, EndE (planked), Sawdust (red-brown, heaped round the blocks), Block0..3, Chip (ice).
+  ice_bin      WallB, WallF, EndW, EndE (planked), Sawdust (red-brown, heaped round the blocks), Block0..3, Chip (the ice's
+               milky cores), Shell0..3, ShellChip (the clear blocks round them, not baked: `glass:ice_shell`, #1511).
   corpse_cooler    Leg0..3 (square pine, stretchers: a trestle stand), WallB, WallF, EndW, EndE (the case clad in zinc), Lining (its zinc, rolled over the
                rim, the drain), Pan, Ice1, Ice2.
   coffin_rack  Post00.., Rail0b.., Bearer00.. (planed pine).
@@ -35,7 +36,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "props"))
 
 import metal  # noqa: E402
-from common import Part, box, lathe, moved, slab, tube  # noqa: E402
+from common import Part, blob, box, lathe, moved, slab, tube  # noqa: E402
 
 _num = importlib.util.spec_from_file_location("undertaker_numbers", os.path.join(HERE, "..", "..", "props", "undertaker.py"))
 N = importlib.util.module_from_spec(_num)
@@ -511,21 +512,25 @@ def ice():
 
     parts.append((skin("Sawdust", dust, 60, 42, 0.03, smooth=True), "sawdust"))
     # (a mound of it on the floor by the bin's front, spilt shovelling)
-    frost = []
+    # (#1511, U8: an opaque block read "opaque boxes" in U3 to U7 whatever its blue; #1503's rime patches "stamped icons".
+    # Pond ice is clear at its rim and milky at its heart: each block a clear Shell (not baked: the kit draws it in
+    # `glass:ice_shell`), its edges melted round, round a milky Block core N.ICE_CORE in from its faces, rounder, set a
+    # little high so the clear rim shows over the sawdust and the sawdust through it.)
+    ci = N.ICE_CORE
+    shells = []
     for k, (cx, cz) in enumerate(ICE["blocks"]):
-        # (#1503: "smooth boxes, no frost, no melt": the edges melted round, rime on the top in patches)
-        b = box("b", [bx, by, bz], (0, 0, 0), bevel=0.035)
-        for j in range(3):
-            fx, fz = (j - 1) * bx * 0.22 + 0.02 * ((k + j) % 2), 0.05 * ((k * 3 + j) % 3 - 1)
-            f = box("f", [bx * (0.42 - 0.08 * j), 0.004, bz * (0.5 - 0.1 * ((j + k) % 2))], (fx, by * 0.5 + 0.0015, fz), bevel=0.0015)
-            frost.append(moved(f, N.ICE_YAW[k], (0, 1, 0), at=(cx, foot + by * 0.5, cz)))
-        # (turned as N.ICE_YAW: the kit's glass shell over each is turned the same, #1487)
-        b = moved(b, N.ICE_YAW[k], (0, 1, 0), at=(cx, foot + by * 0.5, cz), name="Block%d" % k)
-        parts.append((b, "ice"))
+        at = (cx, foot + by * 0.5, cz)
+        sh = box("s", [bx + 2 * N.ICE_SHELL, by + 2 * N.ICE_SHELL, bz + 2 * N.ICE_SHELL], (0, 0, 0), smooth=True, bevel=0.04)
+        shells.append((moved(sh, N.ICE_YAW[k], (0, 1, 0), at=at, name="Shell%d" % k), None))
+        core = box("b", [bx - 2 * ci, by - 2 * ci, bz - 2 * ci], (0.01 * (k % 2), 0.02, -0.01 * (k % 2)), smooth=True, bevel=0.07)
+        parts.append((moved(core, N.ICE_YAW[k] + 7.0 * (k - 1.5), (0, 1, 0), at=at, name="Block%d" % k), "ice_core"))
     (cx, cz), (sx, sy, sz) = ICE["chip"]
-    ch = moved(box("c", [sx, sy, sz], (0, 0, 0), bevel=0.025), N.ICE_CHIP[2], (0, 1, 0), at=(cx, foot + by + sy * 0.5, cz), name="Chip")
-    parts.append((ch, "ice"))
-    parts.append((merged("Frost", frost), "frost"))
+    at = (cx, foot + by + sy * 0.5, cz)
+    shells.append((moved(box("s", [sx + 2 * N.ICE_SHELL, sy + 2 * N.ICE_SHELL, sz + 2 * N.ICE_SHELL], (0, 0, 0), smooth=True, bevel=0.035),
+                         N.ICE_CHIP[2], (0, 1, 0), at=at, name="ShellChip"), None))
+    ch = moved(box("c", [sx - 2 * ci, sy - 0.08, sz - 2 * ci], (0, 0.01, 0), smooth=True, bevel=0.035), N.ICE_CHIP[2] - 5.0, (0, 1, 0), at=at, name="Chip")
+    parts.append((ch, "ice_core"))
+    parts += shells
     metal.export_baked("ice_bin", parts, size=1024, recalc_normals=True)
 
 
@@ -835,31 +840,59 @@ def _puddle(name, rx, rz, seed, at=(0.0, 0.0), y=0.0025):
 
 
 def melt_sawdust():
-    """Wet sawdust and meltwater (N.melt_sawdust): a heap 0.6 by 0.45, dark, and a pool round it and running off one way."""
-    heap = _heap("Heap", 0.28, 0.2, 0.035, 3)
-    water = merged("Water", [_puddle("w", 0.42, 0.3, 5), _puddle("r", 0.2, 0.12, 8, at=(0.42, 0.18), y=0.002)])
-    metal.export_baked("melt_sawdust", [(heap, "sawdust_wet"), (water, "meltwater")], size=512, recalc_normals=True)
+    """Wet sawdust and meltwater (N.melt_sawdust): loose clods of dark sawdust, a pool round them running off one way and a
+    damp rim round the pool (both plain: the kit draws them see-through, `glass:meltwater` and `glass:damp`)."""
+    # (#1506: "doormats"; #1511: an opaque grey pool "a decal", "flat grey planes": the water see-through, so the flags
+    # show through darker and its sheen is the lamp's, a darker damp rim round it, the heap broken into clods.)
+    rng = random.Random(3)
+    clods = [_heap("h", 0.12, 0.09, 0.016, 3, lump=0.005)]
+    for k in range(9):
+        a, d = rng.uniform(0, 6.28), rng.uniform(0.06, 0.2)
+        r_ = rng.uniform(0.022, 0.045)
+        clods.append(blob("c", (math.cos(a) * d, r_ * 0.35, math.sin(a) * d * 0.8), (r_, r_ * 0.55, r_ * rng.uniform(0.7, 1.1)), rings=4, sides=7,
+                          squash_bottom=0.002, noise=0.25, seed=k))
+    water = merged("Water", [_puddle("w", 0.46, 0.33, 5, y=0.0016), _puddle("r", 0.28, 0.15, 8, at=(0.48, 0.2), y=0.0015),
+                             _puddle("s", 0.15, 0.09, 9, at=(-0.45, -0.21), y=0.0014)])
+    damp = merged("Damp", [_puddle("dw", 0.56, 0.42, 5, y=0.0009), _puddle("dr", 0.36, 0.22, 8, at=(0.5, 0.2), y=0.0008),
+                           _puddle("ds", 0.22, 0.15, 9, at=(-0.46, -0.21), y=0.0007)])
+    metal.export_baked("melt_sawdust", [(merged("Heap", clods), "sawdust_wet"), (water, None), (damp, None)], size=512, recalc_normals=True)
+
+
+def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None):
+    """A plane shaving (#1511: thin helices read "chain"): a ribbon `w` wide (along its curl's axis, x) and 1.2 mm thick,
+    curled `turns` times round that axis from radius r0, opening as it unrolls, squashed `flat` (lying, trodden); its
+    lowest point at `at`'s height."""
+    w = w if w is not None else rng.uniform(0.025, 0.042)
+    r0 = r0 if r0 is not None else rng.uniform(0.014, 0.028)
+    turns = turns if turns is not None else rng.uniform(1.1, 2.1)
+    T = turns * 2 * math.pi
+    drift = rng.uniform(0.003, 0.009)   # each turn steps along the axis: a loose spiral, not a ring
+    ph = rng.uniform(0, 6.28)
+
+    def f(u, v):
+        t = u * T + ph
+        r_ = r0 * (1.0 + 1.3 * u * u)   # unrolling to a long tail
+        s_ = (v - 0.5) * w * (0.7 + 0.3 * math.sin(u * math.pi))
+        return (s_ + drift * u * T, r_ * math.sin(t) * flat, r_ * math.cos(t))
+    p = skin("r", f, max(8, int(turns * 14)), 2, 0.0012)
+    p = moved(p, tilt if tilt is not None else rng.uniform(-25, 25), (0, 0, 1))
+    p = moved(p, yaw if yaw is not None else rng.uniform(0, 360), (0, 1, 0))
+    v = np.asarray(p.verts)
+    return moved(p, 0.0, (0, 1, 0), at=(at[0] - v[:, 0].mean(), at[1] - v[:, 1].min(), at[2] - v[:, 2].mean()))
 
 
 def shavings():
-    """Plane shavings (N.shavings): a low drift and curls of pine on it (thin helices), a few offcuts of coffin board."""
+    """Plane shavings (N.shavings): a loose drift of pine ribbons, heaped in its middle, a few offcuts of coffin board."""
+    # (#1511: "chain on a tray": the drift's flat sheet showed and the curls were thin dark helices: no sheet, wide pale
+    # ribbons, piled.)
     rng = random.Random(11)
-    bits = [_heap("drift", 0.33, 0.23, 0.03, 13, lump=0.004)]
-    for k in range(70):
+    bits = []
+    for k in range(48):
         a = rng.uniform(0, 2 * math.pi)
-        d = rng.uniform(0, 1) ** 0.7
-        x0, z0 = math.cos(a) * 0.3 * d, math.sin(a) * 0.21 * d
-        y0 = 0.004 + 0.03 * (1 - d * d) + rng.uniform(0.0, 0.012)
-        rc = rng.uniform(0.012, 0.028)
-        turns = rng.uniform(0.8, 1.8)
-        yaw = rng.uniform(0, math.pi)
-        pts = []
-        for i in range(13):
-            t = i / 12.0 * turns * 2 * math.pi
-            lx = (i / 12.0 - 0.5) * rc * 2.2
-            pts.append((lx, math.sin(t) * rc, math.cos(t) * rc))
-        c = tube("c", pts, [(0.0025, 0.009)] * len(pts), 5)
-        bits.append(moved(c, math.degrees(yaw), (0, 1, 0), at=(x0, y0 + rc, z0)))
+        d = rng.uniform(0, 1) ** 0.6
+        x0, z0 = math.cos(a) * 0.29 * d, math.sin(a) * 0.2 * d
+        y0 = 0.035 * (1 - d * d) * rng.uniform(0.3, 1.0)
+        bits.append(_ribbon(rng, (x0, y0, z0), flat=rng.uniform(0.45, 0.8)))
     offcuts = [moved(box("o", [rng.uniform(0.12, 0.3), 0.022, rng.uniform(0.06, 0.14)], (0, 0, 0), bevel=0.003), rng.uniform(0, 180), (0, 1, 0),
                      at=(rng.uniform(-0.25, 0.25), 0.012 + 0.02 * k, rng.uniform(-0.15, 0.15))) for k in range(4)]
     metal.export_baked("shavings", [(merged("Curls", bits), "shaving"), (merged("Offcuts", offcuts), "pine_raw")], size=1024, recalc_normals=True)
@@ -884,8 +917,301 @@ def lids_leaning():
                        size=1024, recalc_normals=True)
 
 
+# === U7 (#1506) ==================================================================================================
+def zinc_pail():
+    """The galvanised pail (N.zinc_pail): its body turned (outside up, the rolled rim, inside down), a bead pressed round
+    it, two ears and a wire bail; the stain inside (a tide-line and a brown skin) and the pinkish dregs."""
+    def inner(y):
+        return 0.098 + (0.124 - 0.098) * (y - 0.012) / (0.255 - 0.012)
+    body = lathe("b", [(0.0, 0.0), (0.11, 0.0), (0.14, 0.26), (0.132, 0.262), (0.124, 0.255), (0.098, 0.012), (0.0, 0.012)], 28, caps=(False, False))
+    rim = tube("r", [(math.cos(a) * 0.139, 0.259, math.sin(a) * 0.139) for a in np.linspace(0, 2 * math.pi, 29)], 0.0055, 6)
+    bead = tube("d", [(math.cos(a) * 0.1235, 0.09, math.sin(a) * 0.1235) for a in np.linspace(0, 2 * math.pi, 29)], 0.003, 5)
+    ears = [box("e%d" % s_, [0.008, 0.04, 0.03], (s_ * 0.142, 0.225, 0.0), bevel=0.002) for s_ in (-1, 1)]
+    bail = tube("Bail", [(-0.146, 0.232, 0.0), (-0.12, 0.31, 0.0), (-0.06, 0.355, 0.0), (0.0, 0.365, 0.0), (0.06, 0.355, 0.0), (0.12, 0.31, 0.0), (0.146, 0.232, 0.0)], 0.0035, 6)
+    stain = lathe("Stain", [(inner(0.2) - 0.0015, 0.2), (inner(0.035) - 0.0015, 0.035), (0.0, 0.03)], 28, caps=(False, False))
+    stain = merged("Stain", [stain, tube("t", [(math.cos(a) * (inner(0.2) - 0.0018), 0.2, math.sin(a) * (inner(0.2) - 0.0018)) for a in np.linspace(0, 2 * math.pi, 29)], 0.004, 5)])
+    dregs = lathe("Dregs", [(0.0, 0.07), (inner(0.075) - 0.002, 0.07), (inner(0.075) - 0.002, 0.075), (0.0, 0.075)], 28)
+    metal.export_baked("zinc_pail", [(merged("Pail", [body, rim, bead] + ears), "galvanised"), (bail, "steel"), (stain, "sawdust_wet"), (dregs, "tincture")],
+                       size=512, recalc_normals=True)
+
+
+def _fold(name, w, t, d, at, yaw=0.0, seed=0, sag=None):
+    """A folded sheet (#1511: U7's slabs read "stacked plates"): a soft pillow `t` thick, its top domed and lumpy, its sides
+    rounded down, its folded front edge (+z) the roundest; `sag` (a drop, m) lets its front run on over an edge at
+    z = d/2 and hang down that far (a sheet half off the pile)."""
+    rng = random.Random(seed)
+    ph = [rng.uniform(0, 6.28) for _ in range(4)]
+    hang = sag or 0.0
+    run = d + hang
+
+    def f(u, v):
+        x = (u - 0.5) * w
+        zz = -d * 0.5 + v * run
+        y = t
+        if zz > d * 0.5:   # over the edge: falling, a little out
+            k = zz - d * 0.5
+            y, zz = t - k, d * 0.5 + 0.012 + 0.02 * math.sin(k / max(hang, 1e-3) * 1.6)
+            x *= 1.0 + 0.05 * (k / max(hang, 1e-3))
+        else:
+            ex = min(u, 1 - u) * w
+            ez = (zz + d * 0.5)
+            ez2 = d * 0.5 - zz if not hang else 1.0
+            round_ = min(1.0, ex / (t * 1.2)) * min(1.0, ez / (t * 1.2)) * min(1.0, ez2 / (t * 1.6))
+            y = t * (0.25 + 0.75 * math.sqrt(max(0.0, round_)))
+            y += t * 0.12 * math.sin(u * 9 + ph[0]) * math.sin(v * 7 + ph[1]) + t * 0.08 * math.sin(u * 23 + v * 17 + ph[2])
+        return (x, y, zz)
+    p = skin(name, f, 18, 14 if hang else 10, t * 0.7)
+    return moved(p, yaw, (0, 1, 0), at=at)
+
+
+def linens():
+    """The linens (N.linen_shelf's Folds and Stain, on its board; N.linen_pile's Pile and Satin, on a table): folded
+    sheets, towels and muslin as thick soft folds, white, a towel hung over the shelf's front, a sheet on the pile sagging
+    over the table's edge; a sample of pleated lining satin draped down the front of a stack."""
+    rng = random.Random(21)
+    folds, stain = [], []
+    T = N.LINEN_FOLD
+    for k, (x, n, w) in enumerate(N.LINEN_STACKS):
+        y = 0.015
+        for j in range(n):
+            t = T * rng.uniform(0.8, 1.25)
+            folds.append(_fold("f", w - 0.02 * (j % 2), t, 0.24, (x + rng.uniform(-0.015, 0.015), y, 0.15 + rng.uniform(-0.01, 0.01)), rng.uniform(-5, 5),
+                               seed=k * 10 + j, sag=(0.16 if (k == 1 and j == n - 1) else None)))
+            if k == 2 and j == 1:
+                stain.append(box("s", [w * 0.5, t * 0.4, 0.004], (x + 0.03, y + t * 0.5, 0.15 + 0.12 + 0.001), bevel=0.001))
+            y += t * 0.92
+    # The pile: two stacks on the table (its top y 0, its front edge z +0.275), fewer and thicker; one sheet sagging over.
+    pile = []
+    tops = []
+    for k, (x, n, w, d) in enumerate(((-0.15, 3, 0.32, 0.36), (0.17, 2, 0.3, 0.34))):
+        y = 0.0
+        for j in range(n):
+            t = rng.uniform(0.045, 0.06)
+            sag = 0.2 if (k == 1 and j == n - 1) else None
+            zc = 0.275 - d * 0.5 if sag else rng.uniform(-0.01, 0.01)
+            pile.append(_fold("p", w - 0.015 * (j % 2), t, d, (x + rng.uniform(-0.012, 0.012), y, zc), 0.0 if sag else rng.uniform(-5, 5), seed=50 + k * 10 + j, sag=sag))
+            y += t * 0.92
+        tops.append(y)
+    # The satin sample: a pleated length of lining laid over the left stack's top and draped down its front onto the table.
+    top = tops[0]
+    x0, d0 = -0.15, 0.36
+
+    def drape(u, v):
+        x = x0 + (u - 0.5) * 0.36
+        s_ = v * 0.62   # along its run: over the top from the back, down the front, out on the table
+        if s_ < d0 * 0.75:
+            z, y = -d0 * 0.3 + s_, top + 0.004
+        elif s_ < d0 * 0.75 + top:
+            k = s_ - d0 * 0.75
+            z, y = -d0 * 0.3 + d0 * 0.75 + 0.012 + 0.012 * math.sin(k / max(top, 1e-3) * 3.1), top + 0.004 - k
+        else:
+            k = s_ - d0 * 0.75 - top
+            z, y = -d0 * 0.3 + d0 * 0.75 + 0.02 + k, 0.004
+        y += 0.007 * math.sin(u * 2 * math.pi * 8)   # its pleats
+        return (x, max(0.003, y), z)
+    satin = skin("Satin", drape, 64, 24, 0.003)
+    zf = -d0 * 0.3 + 0.62 - top + 0.02
+    ruffle = tube("u", [(x0 + (i / 30 - 0.5) * 0.38, 0.012 + 0.005 * math.sin(i * 1.7), min(0.27, zf) + 0.008 * math.sin(i * 2.3)) for i in range(31)], [(0.014, 0.007)] * 31, 6)
+    metal.export_baked("linens", [(merged("Folds", folds), "linen_white"), (merged("Stain", stain), "sawdust_wet"),
+                                  (merged("Pile", pile), "linen_white"), (merged("Satin", [satin, ruffle]), "satin")], size=1024, recalc_normals=True)
+
+
+def price_board():
+    """The price list on its easel (N.price_board): three pine legs and a ledge, a black board leant on them in a pine
+    frame, the prices chalked in lines (each a run of words, dot leaders, a price), a heading underlined."""
+    W, H, T = N.PRICE_BOARD
+    foot = N.PRICE_FOOT
+    lean = math.degrees(math.atan2(0.1, 1.62))
+    legs = [tube("l", [(s_ * 0.3, 0.0, 0.06), (s_ * 0.1, 1.62, -0.04)], 0.018, 6) for s_ in (-1, 1)]
+    legs.append(tube("b", [(0.0, 0.0, -0.3), (0.0, 1.55, -0.03)], 0.016, 6))
+    legs.append(box("g", [0.66, 0.03, 0.07], (0.0, foot - 0.015, 0.035), bevel=0.004))
+    legs.append(box("p", [0.5, 0.025, 0.02], (0.0, 1.5, -0.03), bevel=0.003))
+
+    def tilt(p):
+        return moved(p, lean, (1, 0, 0), at=(0, 0, 0))
+    board = box("Board", [W - 0.04, H - 0.04, T * 0.6], (0, foot + H * 0.5, 0.04), bevel=0.002)
+    frame = merged("Frame", [box("t", [W, 0.03, T], (0, foot + H - 0.015, 0.04), bevel=0.003), box("b", [W, 0.03, T], (0, foot + 0.015, 0.04), bevel=0.003),
+                             box("l", [0.03, H, T], (-W * 0.5 + 0.015, foot + H * 0.5, 0.04), bevel=0.003), box("r", [0.03, H, T], (W * 0.5 - 0.015, foot + H * 0.5, 0.04), bevel=0.003)])
+    rng = random.Random(31)
+    chalk = []
+    zf = 0.04 + T * 0.3 + 0.0015
+    y = foot + H - 0.09
+    for k, (text, tw) in enumerate(N.PRICE_LINES):
+        if text == "head":
+            x = -tw * 0.5
+            for w_ in (0.12, 0.2, 0.1):
+                chalk.append(box("h", [w_, 0.03, 0.002], (x + w_ * 0.5, y, zf)))
+                x += w_ + 0.03
+            chalk.append(box("u", [tw, 0.005, 0.002], (0, y - 0.03, zf)))
+            y -= 0.085
+            continue
+        x = -W * 0.5 + 0.06
+        end = x + tw * 0.75
+        while x < end:
+            w_ = min(rng.uniform(0.03, 0.09), end - x)
+            chalk.append(box("w", [w_, 0.016, 0.002], (x + w_ * 0.5, y, zf)))
+            x += w_ + 0.018
+        while x < W * 0.5 - 0.17:
+            chalk.append(box("d", [0.005, 0.005, 0.002], (x, y - 0.006, zf)))
+            x += 0.02
+        for j, w_ in enumerate((0.012, 0.03, 0.006, 0.025)):
+            chalk.append(box("n", [w_, 0.02 if j != 2 else 0.005, 0.002], (W * 0.5 - 0.14 + 0.035 * j, y if j != 2 else y - 0.007, zf)))
+        y -= 0.063
+    metal.export_baked("price_board", [(merged("Easel", legs), "pine_raw"), (tilt(board), "chalkboard"), (tilt(frame), "pine_raw"), (tilt(merged("Chalk", chalk)), "chalk")],
+                       size=1024, recalc_normals=True)
+
+
+def handle_board():
+    """The sample board of coffin trimmings (N.handle_board): a walnut frame round a black cloth panel; on it, in rows,
+    silver-plated bar handles on their lugs and name plates (oblong, oval, a shield), brass swing handles on backplates
+    and an oval plate, and lid screws with domed heads in a row."""
+    W, H, T = N.HANDLE_BOARD
+    zf = T + 0.003
+    frame = merged("Frame", [box("t", [W, 0.05, T + 0.006], (0, -0.025, (T + 0.006) * 0.5), bevel=0.006), box("b", [W, 0.05, T + 0.006], (0, -H + 0.025, (T + 0.006) * 0.5), bevel=0.006),
+                             box("l", [0.05, H, T + 0.006], (-W * 0.5 + 0.025, -H * 0.5, (T + 0.006) * 0.5), bevel=0.006), box("r", [0.05, H, T + 0.006], (W * 0.5 - 0.025, -H * 0.5, (T + 0.006) * 0.5), bevel=0.006)])
+    panel = box("Panel", [W - 0.09, H - 0.09, 0.006], (0, -H * 0.5, T), bevel=0.001)
+    silver, brass, screws = [], [], []
+    for k, x in enumerate((-0.28, 0.0, 0.28)):   # row 1: bar handles on lugs
+        y = -0.13
+        L = (0.22, 0.26, 0.18)[k]
+        silver.append(tube("bar", [(x - L * 0.5, y, zf + 0.03), (x + L * 0.5, y, zf + 0.03)], 0.008 + 0.002 * k, 10))
+        for s_ in (-1, 1):
+            silver.append(lathe("lug", [(0.0, 0.0), (0.018, 0.0), (0.012, 0.012), (0.008, 0.03), (0.0, 0.032)], 10, at=(x + s_ * (L * 0.5 - 0.02), y, zf), axis="z"))
+    for k, x in enumerate((-0.28, 0.0, 0.28)):   # row 2: swing handles hung from backplates
+        y = -0.28
+        mat = brass if k != 1 else silver
+        mat.append(box("bp", [0.1, 0.05, 0.004], (x, y + 0.02, zf + 0.002), bevel=0.0015))
+        mat.append(tube("sw", [(x - 0.05, y + 0.02, zf + 0.008), (x - 0.045, y - 0.04, zf + 0.014), (x, y - 0.055, zf + 0.016), (x + 0.045, y - 0.04, zf + 0.014), (x + 0.05, y + 0.02, zf + 0.008)], 0.0055, 8))
+    plates = [("oblong", -0.28, 0.16, 0.06), ("oval", 0.0, 0.14, 0.08), ("shield", 0.28, 0.1, 0.12)]   # row 3: name plates
+    for k, (kind, x, w, h) in enumerate(plates):
+        y = -0.43
+        if kind == "oblong":
+            p = box("pl", [w, h, 0.003], (x, y, zf + 0.0015), bevel=0.001)
+        else:
+            pts = []
+            for i in range(24):
+                a = 2 * math.pi * i / 24
+                if kind == "oval":
+                    pts.append((x + math.cos(a) * w * 0.5, y + math.sin(a) * h * 0.5))
+                else:
+                    sy = math.sin(a)
+                    pts.append((x + math.cos(a) * w * 0.5 * (1.0 if sy > 0 else 1.0 + sy * 0.6), y + sy * h * 0.5))
+            p = slab("pl", pts, zf, zf + 0.003, bevel=0.001)
+        (silver if k != 1 else brass).append(p)
+    for i in range(9):   # row 4: lid screws, domed heads
+        screws.append(lathe("sc", [(0.0, 0.0), (0.011, 0.0), (0.011, 0.002), (0.007, 0.007), (0.0, 0.008)], 10, at=(-0.32 + 0.08 * i, -0.54, zf - 0.002), axis="z"))
+    metal.export_baked("handle_board", [(frame, "coffin_wood"), (panel, "casket_cloth"), (merged("Silver", silver), "silver"), (merged("Brass", brass), "brass"),
+                                        (merged("Screws", screws), "nickel")], size=1024, recalc_normals=True)
+
+
+def _handscrew(at, yaw, roll=0.0, open_=0.05, L=0.3, jaw=0.042, screw=0.009):
+    """A handscrew: two maple jaws `open_` apart (their inner faces), two screws through them; jaws along -y from `at`
+    (its top), set apart along x; turned `roll` about z then `yaw` about y, then moved to `at`."""
+    g = open_ * 0.5 + jaw * 0.5
+    jaws = [box("j", [jaw, L, jaw], (s_ * g, -L * 0.5, 0.0), bevel=0.006) for s_ in (-1, 1)]
+    scr = []
+    for yy, out in ((-0.06, 0.09), (-L * 0.62, 0.11)):
+        k_ = screw / 0.009
+        scr.append(tube("s", [(-g - jaw * 0.5 - out, yy, 0.0), (g + jaw * 0.5 + 0.02, yy, 0.0)], screw, 8))
+        scr.append(lathe("h", [(0.0, 0.0), (0.014 * k_, 0.01), (0.016 * k_, 0.05 * k_), (0.012 * k_, 0.07 * k_), (0.0, 0.075 * k_)], 8,
+                         at=(-g - jaw * 0.5 - out - 0.075 * k_, yy, 0.0), axis="x"))
+    j = merged("Jaws", jaws)
+    s_ = merged("Screws", scr)
+    out = []
+    for p in (j, s_):
+        if roll:
+            p = moved(p, roll, (0, 0, 1))
+        out.append(moved(p, yaw, (0, 1, 0), at=at))
+    return out
+
+
+def coffin_half():
+    """The half-made coffin's clamps and shavings (N.coffin_half; its bottom and walls are `coffin_pine`'s parts): two
+    handscrews over the -z side's top edge, a bar clamp from the head to the foot over the open box, curls inside."""
+    top = WALL + N.HEX_H
+    jaws, screws = [], []
+    a, b = N.HEX[1], N.HEX[2]
+    yaw = -math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    for x in (-0.25, 0.55):
+        z = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])
+        # (#1511: "clamps unread" at 0.24 long, 4.2 cm jaws: a big cabinetmaker's handscrew, 14 in, 6 cm jaws)
+        j, s_ = _handscrew((x, top + 0.12, z), yaw + 90.0, open_=WALL + 0.004, L=0.36, jaw=0.06, screw=0.014)
+        jaws.append(j)
+        screws.append(s_)
+    xs = [p[0] for p in N.HEX]
+    x0, x1 = min(xs) - 0.03, max(xs) + 0.03
+    bar = [box("bar", [x1 - x0 + 0.08, 0.045, 0.014], (0.0, top + 0.04, 0.0), bevel=0.003),
+           box("hj", [0.045, 0.16, 0.06], (x0, top - 0.02, 0.0), bevel=0.006), box("fj", [0.045, 0.14, 0.06], (x1, top - 0.01, 0.0), bevel=0.006),
+           tube("sc", [(x1 - 0.08, top - 0.02, 0.0), (x1 + 0.14, top - 0.02, 0.0)], 0.011, 8), box("hd", [0.025, 0.022, 0.16], (x1 + 0.14, top - 0.02, 0.0), bevel=0.004)]
+    # (#1511: 26 thin helices read "chain": eight wide pale ribbons, flat, lying on its bottom)
+    rng = random.Random(41)
+    curls = [_ribbon(rng, (rng.uniform(-0.6, 0.5), WALL + 0.001, rng.uniform(-0.1, 0.1)), flat=0.45) for _ in range(8)]
+    metal.export_baked("coffin_half", [(merged("Clamps", jaws + screws), "maple"), (merged("Screws", bar), "cast_iron"), (merged("Curls", curls), "shaving")],
+                       size=1024, recalc_normals=True)
+
+
+def clamp_rack():
+    """The workroom's clamps on the wall (N.clamp_rack): a pine board and six pegs, three handscrews hung by their top
+    screws on the first three (a peg between their jaws), two iron bar clamps laid across the last three."""
+    L, H, T = N.CLAMP_RACK
+    board = box("Board", [L, H, T], (0, 0, T * 0.5), bevel=0.004)
+    px = [-0.55, -0.33, -0.11, 0.11, 0.33, 0.55]
+    pegs = [lathe("p", [(0.0, 0.0), (0.012, 0.0), (0.011, 0.1), (0.015, 0.105), (0.0, 0.11)], 8, at=(x, 0.0, T), axis="z") for x in px]
+    jaws, screws = [], []
+    for k, x in enumerate(px[:3]):
+        j, s_ = _handscrew((x, 0.08, T + 0.05), 0.0, open_=0.03 + 0.02 * k, L=(0.3, 0.26, 0.34)[k])
+        jaws.append(j)
+        screws.append(s_)
+    bars = []
+    for k, (y, z) in enumerate(((0.024, T + 0.04), (0.024, T + 0.075))):
+        xa, xb = 0.06 - 0.04 * k, 0.66 - 0.02 * k
+        bars += [box("b", [xb - xa, 0.03, 0.009], ((xa + xb) * 0.5, y, z), bevel=0.002),
+                 box("h", [0.03, 0.13, 0.035], (xa + 0.015, y - 0.05, z), bevel=0.004), box("s", [0.03, 0.1, 0.035], (xb - 0.12, y - 0.04, z), bevel=0.004)]
+    metal.export_baked("clamp_rack", [(board, "pine_raw"), (merged("Pegs", pegs), "turned_wood"), (merged("Jaws", jaws), "maple"),
+                                      (merged("Screws", screws), "maple"), (merged("Bars", bars), "cast_iron")], size=1024, recalc_normals=True)
+
+
+def bench_tools():
+    """What's on the workbench's top (N.workbench, BENCH_TOOLS; its top at 0.86, front +z, the vise at -x): a coffin's side
+    board being planed with a wooden jack plane on it and its shavings, a try square, a beech mallet, two firmer chisels and
+    offcuts. Refs: the 1880s joiners' lists (Sargent, Disston, Greenlee); the trade's planes were wooden till the 1890s."""
+    # (#1511, the placement critic: "the workroom has almost no tools on the bench": U1's were dress boxes on the floor.)
+    H = 0.86
+    rng = random.Random(61)
+    board = moved(box("b", [1.3, 0.022, 0.3], (0, 0, 0), bevel=0.003), 3.0, (0, 1, 0), at=(0.05, H + 0.011, 0.04), name="Board")
+    bt = H + 0.022
+    # A jack plane: a beech stock 15 in, a tote behind, a horn-less front, its iron and wedge in the throat.
+    stock = box("s", [0.38, 0.06, 0.065], (0, 0.03, 0), bevel=0.006)
+    tote = merged("t", [box("t1", [0.03, 0.09, 0.024], (0.1, 0.1, 0), bevel=0.008), box("t2", [0.07, 0.022, 0.024], (0.085, 0.14, 0), bevel=0.008)])
+    wedge = box("w", [0.028, 0.06, 0.03], (-0.01, 0.085, 0), bevel=0.004)
+    plane_at, plane_yaw = (0.38, bt, 0.06), 12.0
+    plane = moved(merged("Plane", [stock, tote, wedge]), plane_yaw, (0, 1, 0), at=plane_at)
+    iron = [moved(box("i", [0.012, 0.07, 0.05], (-0.035, 0.08, 0), bevel=0.001), plane_yaw, (0, 1, 0), at=plane_at)]
+    # A try square (rosewood stock, steel blade), lying flat; two firmer chisels.
+    sq_at = (0.86, H, 0.18)
+    stock_sq = moved(box("q", [0.03, 0.018, 0.2], (0, 0.009, 0), bevel=0.002), -20.0, (0, 1, 0), at=sq_at)
+    iron.append(moved(box("bl", [0.3, 0.002, 0.04], (0.165, 0.004, -0.08), bevel=0.0), -20.0, (0, 1, 0), at=sq_at))
+    handles = []
+    for k, (x, z, yaw) in enumerate(((-0.42, 0.24, 80.0), (-0.32, 0.26, 95.0))):
+        iron.append(moved(box("c", [0.16, 0.006, 0.022], (-0.08, 0.012, 0), bevel=0.001), yaw, (0, 1, 0), at=(x, H, z)))
+        handles.append(moved(lathe("h", [(0.0, 0.0), (0.012, 0.004), (0.014, 0.05), (0.016, 0.1), (0.012, 0.115), (0.0, 0.12)], 8, axis="x"), yaw, (0, 1, 0),
+                             at=(x, H + 0.016, z)))
+    # A beech mallet on its side, the handle toward the room.
+    head = box("m", [0.15, 0.085, 0.1], (0, 0.05, 0), bevel=0.008)
+    shaft = tube("sh", [(0.0, 0.045, 0.05), (0.0, 0.03, 0.32)], 0.014, 8)
+    mallet = merged("Mallet", [moved(merged("m", [head, shaft]), -25.0, (0, 1, 0), at=(-0.68, H, 0.0))] + handles)
+    offcuts = [moved(box("o", [rng.uniform(0.14, 0.32), 0.022, rng.uniform(0.07, 0.16)], (0, 0, 0), bevel=0.003), rng.uniform(0, 180), (0, 1, 0),
+                     at=(0.92 + rng.uniform(-0.12, 0.12), H + 0.011 + 0.022 * k, -0.16 + rng.uniform(-0.05, 0.05))) for k in range(3)]
+    curls = [_ribbon(rng, (0.1 + rng.uniform(-0.25, 0.45), bt, 0.04 + rng.uniform(-0.12, 0.12)), flat=0.55) for _ in range(10)]
+    curls += [_ribbon(rng, (0.62 + rng.uniform(-0.1, 0.25), H, 0.25 + rng.uniform(-0.06, 0.06)), flat=0.5) for _ in range(5)]
+    metal.export_baked("bench_tools", [(board, "pine_raw"), (plane, "maple"), (merged("Iron", iron), "steel"), (merged("Square", [stock_sq]), "coffin_wood"),
+                                       (mallet, "maple"), (merged("Offcuts", offcuts), "pine_raw"), (merged("Curls", curls), "shaving")], size=1024, recalc_normals=True)
+
+
 JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern,
-        "ice_tools": ice_tools, "melt_sawdust": melt_sawdust, "shavings": shavings, "lids_leaning": lids_leaning}
+        "ice_tools": ice_tools, "melt_sawdust": melt_sawdust, "shavings": shavings, "lids_leaning": lids_leaning,
+        "zinc_pail": zinc_pail, "linens": linens, "price_board": price_board, "handle_board": handle_board, "coffin_half": coffin_half, "clamp_rack": clamp_rack,
+        "bench_tools": bench_tools}
 
 
 def build():

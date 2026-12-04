@@ -1,0 +1,83 @@
+{
+  "_doc": "A sample board of coffin trimmings (#1506; Crane, Breed & Co.'s and the Cincinnati Coffin Co.'s catalogues of the 1870s-80s): a walnut frame round a black cloth panel with the handles (bar and swing, silver plate and brass), the name plates (oblong, oval, a shield) and the lid screws a buyer chose from, screwed on in rows. Hung on two nails. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "handle_board",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "walnut",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "board",
+      "kind": "post",
+      "size": [
+        0.92,
+        0.62,
+        0.025
+      ],
+      "at": [
+        0.0,
+        -0.31,
+        0.0125
+      ],
+      "wood": "walnut",
+      "look": "pbr:handle_board",
+      "draw": {
+        "shape": "mesh",
+        "model": "handle_board",
+        "part": "Frame"
+      },
+      "dress": [
+        {
+          "look": "pbr:handle_board",
+          "draw": {
+            "shape": "mesh",
+            "model": "handle_board",
+            "part": "Panel"
+          }
+        },
+        {
+          "look": "pbr:handle_board",
+          "draw": {
+            "shape": "mesh",
+            "model": "handle_board",
+            "part": "Silver"
+          }
+        },
+        {
+          "look": "pbr:handle_board",
+          "draw": {
+            "shape": "mesh",
+            "model": "handle_board",
+            "part": "Brass"
+          }
+        },
+        {
+          "look": "pbr:handle_board",
+          "draw": {
+            "shape": "mesh",
+            "model": "handle_board",
+            "part": "Screws"
+          }
+        }
+      ]
+    }
+  ],
+  "hangs": {
+    "nails": [
+      [
+        -0.4,
+        -0.03,
+        0.004
+      ],
+      [
+        0.4,
+        -0.03,
+        0.004
+      ]
+    ]
+  },
+  "drawn_bounds": true,
+  "factory": "tools/props/undertaker.py"
+}
