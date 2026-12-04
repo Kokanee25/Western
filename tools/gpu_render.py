@@ -17,8 +17,13 @@ nothing else is pushed), waits, and pulls the results into requests/render/out/<
   every one: [--name=N] [--post=ISSUE_OR_PR] [--no-wait] [--timeout=MIN]
 
 The runner's own (render.yml): `collect SRC DST` (shrinks the results for the commit), `post DST ...`
-(the comment). Each run's cost is in its job.json and the comment; the runner refuses once the
-month's pods pass $9 (tools/gpu/runpod_job.py MONTH_CAP).
+(the comment). Each run's cost is in its job.json, the comment and the ledger (`tools/gpu/ledger.py
+show`); the runner refuses a job that could pass the month's cap (config/gpu_budget.json, #1565).
+
+When (CLAUDE.md, #1565): software rendering by default (free). The GPU only for films, the final
+judged round of a look (the sheet that goes to Sean), and shots software can't draw properly (night
+interiors, lamplight, the sky, materials and lighting work). Working rounds stay on software; put
+each GPU job's cost in the session's status entry.
 """
 import argparse
 import datetime as dt
@@ -49,6 +54,9 @@ def request_text(a, extra):
         args = ["--fresh"] + extra
         return [f"# Views on the GPU: {a.arg}", f"@shots $OUT/shots --only={a.arg} " + " ".join(args)] + post
     if a.what == "golden":
+        if not a.only and "--all" not in extra:
+            raise SystemExit("golden: name the views (--only=a,b); every view only with --all (#1565: render what's asked)")
+        extra = [e for e in extra if e != "--all"]
         only = [f"--only={a.only}"] if a.only else []
         return ["# golden_check --render on the GPU", "@golden $OUT/golden " + " ".join(only + extra)] + post
     if a.what == "bench":
@@ -74,6 +82,8 @@ def send(a, extra):
     if not branch.startswith("claude/"):
         sys.exit(f"on {branch}: the runner only takes requests pushed to a claude/ branch")
     name = a.name or f"{dt.datetime.now():%Y%m%d-%H%M%S}-{a.what}"
+    print("a paid GPU job: only films, a look's final judged round, or what software can't draw "
+          "(night interiors, lamplight, sky, materials); its cost goes in your status entry (#1565)")
     os.makedirs(REQ_DIR, exist_ok=True)
     open(os.path.join(ROOT, "requests", ".gdignore"), "w").close()
     path = os.path.join(REQ_DIR, name + ".txt")
@@ -177,11 +187,19 @@ def post(dst, request, sha, run_url, branch):
     name = os.path.basename(dst.rstrip("/"))
     raw = f"https://raw.githubusercontent.com/{REPO}/{sha}/{dst}"
     blob = f"https://github.com/{REPO}/blob/{sha}/{dst}"
+    if job.get("refused"):
+        md = [f"**GPU render `{name}`: REFUSED**, no pod started: {job['refused']}. [The run]({run_url})."]
+        body = "\n".join(md)
+        print(body)
+        if target:
+            subprocess.run(["gh", "api", "-X", "POST", f"repos/{REPO}/issues/{target}/comments", "-f",
+                            "body=" + body + FOOTER], capture_output=True)
+        return
     md = [f"**GPU render `{name}`**: {'done' if job.get('ok') else 'FAILED'} on {job.get('gpu', '?')} "
           f"({job.get('cloud', '')}), pod {job.get('pod_minutes', '?')} min, "
           f"cost ${job.get('cost_billed') or job.get('cost_estimate', '?')}; this month's pods "
-          f"${job.get('month_spend_after', '?')} (cap $9); pod terminated: {job.get('terminated')}. "
-          f"[The run]({run_url}), [the results]({blob})."]
+          f"${job.get('month_spend_after', '?')} (cap ${job.get('month_cap', '?')}); pod terminated: "
+          f"{job.get('terminated')}. [The run]({run_url}), [the results]({blob})."]
     if job.get("error"):
         md.append(f"\nError: {job['error']}")
     pod = os.path.join(dst, "pod.txt")

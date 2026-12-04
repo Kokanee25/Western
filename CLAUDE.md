@@ -243,6 +243,9 @@ paid on every turn of every session.
   - **Opus, high:** only after a medium session got stuck on the same thing.
   - **Fable:** whole-story or whole-codebase work, or a fault two sessions couldn't fix; never
     render-heavy loops.
+- **GPU only where it matters** (Sean, 2026-12-04, #1565): render on software (free) by default; `tools/gpu_render.py`
+  only for films, a look's final judged round (the sheet for Sean), and what software can't draw (night interiors,
+  lamplight, the sky, materials and lighting). Each GPU job's cost goes in your status entry. Cap: `config/gpu_budget.json`.
 - **Waiting isn't free:** while a render or run takes minutes, wait in one long blocking command (a
   generous timeout, or a loop that sleeps until the file appears), not by checking every minute. Each check
   resends the whole context, and after a long gap the cache has lapsed and it's paid in full.
