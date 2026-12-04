@@ -209,14 +209,14 @@
    "normal_strength": 1.0, "face_scan": "Rock030", "face_tile": 0.9
   },
   {
-   "id": "plaster_whitewash", "code": "PL1", "family": "plaster", "class": "plaster", "panel_class": "common", "approved": ["new"], "inside": true,
+   "id": "plaster_whitewash", "code": "PL1", "family": "plaster", "class": "plaster", "panel_class": "common", "approved": ["new", "few", "old"], "inside": true,
    "name": "Lime plaster on the stone, whitewashed: a county office's walls inside (#857 pick 1a; a scanned coat, #928)",
    "shader": "rubble_stone", "_doc": "A stone face that looks into an inside region (spec inside_finish.regions, finish plaster_whitewash) draws this: Poly Haven's white_rough_plaster (1 m; its waves, cracks and flakes) toward the library's wash, the wash thin over the plaster's grey in patches, a grimy band where men lean, scuffs at the foot, soot under the ceiling.",
    "whitewash_color": [0.92, 0.91, 0.87], "plaster_color": [0.74, 0.72, 0.67], "grime_color": [0.5, 0.45, 0.38], "soot": 0.25,
    "plaster_scan": "white_rough_plaster", "plaster_scan_color": 0.6, "plaster_normal_strength": 0.7
   },
   {
-   "id": "rubble_whitewash", "code": "PL2", "family": "plaster", "class": "plaster", "panel_class": "common", "approved": [], "inside": true,
+   "id": "rubble_whitewash", "code": "PL2", "family": "plaster", "class": "plaster", "panel_class": "common", "approved": ["new", "few"], "inside": true,
    "name": "Bare rubble whitewashed: the jail's cell wing, the undertaker's cellar (#857 pick 1a; the scanned wall under the coat, #928)",
    "shader": "rubble_stone", "_doc": "The scanned rubble's stones and joints under the same whitewash as PL1 (its colours): the coat pooled in the joints, thin on the stones' high spots, the relief softened (wash_normal).",
    "wash_normal": 0.6, "wash_hex_bias": 0.7, "wash_hex_blend": 0.22

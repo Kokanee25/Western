@@ -159,7 +159,9 @@ rubble a photo-scan of a wall (`wall_scan` stone_wall, `wall2_scan` old_stone_wa
 roughness and height, the fetch's `"height": true`), hex-tiled with a height blend (`hex_cell`, `hex_blend`,
 `mirror_share`) so a 30 m front shows no repeat and the cells' seams run through the mortar; `joint_level` the height
 under which it's mortar (limewash, PL2's wash pooled, the pointing toward `mortar_color`). PL1 the scanned
-white_rough_plaster toward the wash; dressed stone the rock scan (`face_scan`). No screen-space bump (the cause of the
+white_rough_plaster toward the wash; dressed stone the rock scan (`face_scan`). Inside (PL1, PL2) a lattice corner fades out in the blend's score, not its weight,
+and the lattice and wear noise are hashed by integers (`hi()`): the sine hash `h21` gave one lattice point two values
+on the GPU across a triangle edge (straight seams, blocky flakes, changing build to build; #1522). S1 keeps `h21`. No screen-space bump (the cause of the
 2026-11-13 rounds' outlines). Quoins at `corners`, `drips` streaks, inside `regions` by floor height and finish (the
 undertaker's cellar is one). `StoneFinish` (`src/art/stone_finish.gd`) makes the material (each scan's maps and its
 metres from meta.json), sets its space and gives each stone member a chamfered mesh (`piece_mesh`, `exposed`);
