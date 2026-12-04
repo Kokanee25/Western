@@ -57,7 +57,9 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             reqs="${{ github.event.inputs.request }}"
           else
-            reqs=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'requests/render/*.txt' | tr '\n' ' ')
+            # (Only requests/render/<name>.txt: git's pathspec * matches / too, and out/<name>/pod.txt etc.
+            # had been run as requests named "pod", "vkcube", "godot.log", #1550.)
+            reqs=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'requests/render/*.txt' | grep -E '^requests/render/[^/]+\.txt$' | tr '\n' ' ')
             if git rev-parse -q --verify HEAD^2 >/dev/null; then
               # A merge (main merged in, #1550): only a request the merge itself changed, not main's
               # own (each already rendered on its branch; re-rendering them here paid for a pod and
