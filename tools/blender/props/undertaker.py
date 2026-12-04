@@ -354,8 +354,10 @@ def coffins(only=None):
 
 # === Trestles ====================================================================================================
 def _trestle(x, tag, prefix):
+    # (#1540, U11: "near-white, grainless" in planed `pine_raw`, its grain across the legs and beam: shop furniture's own
+    # worn, dirty pine, the grain up the legs and along the beam.)
     H = N.TRESTLE_H
-    parts = [(box("%sBeam_%s" % (prefix, tag), [0.1, 0.07, 0.56], (x, H - 0.035, 0), bevel=0.006), "pine_raw")]
+    parts = [(box("%sBeam_%s" % (prefix, tag), [0.1, 0.07, 0.56], (x, H - 0.035, 0), bevel=0.006), "pine_worn_z")]
     for s, n in ((-1, "a"), (1, "b")):
         leg = box("l", [0.07, H, 0.05], (0, 0, 0), bevel=0.005)
         leg = moved(leg, -s * 14.0, (1, 0, 0), at=(x, H * 0.5 - 0.02, s * 0.2), name="%sLeg_%s%s" % (prefix, tag, n))
@@ -366,7 +368,7 @@ def _trestle(x, tag, prefix):
             zl = 0.2 + (y - (H * 0.5 - 0.02)) * math.tan(math.radians(14.0))
             bits.append(box("brace", [0.022, 0.08, 2 * zl + 0.06], (x + 0.046, y, 0.0), bevel=0.003))
             bits.append(box("brace", [0.022, 0.08, 2 * zl + 0.06], (x - 0.046, y, 0.0), bevel=0.003))
-        parts.append((merged("%sLeg_%s%s" % (prefix, tag, n), bits), "pine_raw"))
+        parts.append((merged("%sLeg_%s%s" % (prefix, tag, n), bits), "pine_worn_y"))
     return parts
 
 
@@ -892,7 +894,7 @@ def melt_sawdust():
     metal.export_baked("melt_sawdust", [(merged("Heap", heap + crumbs), "sawdust_melt"), (water, None), (damp, None)], size=1024, recalc_normals=True)
 
 
-def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None, seg=14):
+def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None, seg=14, drift=None):
     """A plane shaving (#1511: thin helices read "chain"): a ribbon `w` wide (along its curl's axis, x) and 1.2 mm thick,
     curled `turns` times round that axis from radius r0, opening as it unrolls, squashed `flat` (lying, trodden); its
     lowest point at `at`'s height."""
@@ -900,7 +902,8 @@ def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None,
     r0 = r0 if r0 is not None else rng.uniform(0.014, 0.028)
     turns = turns if turns is not None else rng.uniform(1.1, 2.1)
     T = turns * 2 * math.pi
-    drift = rng.uniform(0.003, 0.009)   # each turn steps along the axis: a loose spiral, not a ring
+    # each turn steps along the axis: a loose spiral, not a ring (#1540: `drift` given, a jack plane's long spring of a shaving)
+    drift = drift if drift is not None else rng.uniform(0.003, 0.009)
     ph = rng.uniform(0, 6.28)
 
     def f(u, v):
@@ -924,9 +927,13 @@ def shavings():
     # floor. 170 ribbons spread over 1.6 by 1.1 m, lying flatter, longer and looser (a plane's long shavings, not balls),
     # thickest along a patch, thinning to strays; tighter curls, narrower (a jack plane's), 240 of them; pine's honey with its
     # grain and darker edges (`shaving`), not white.)
+    # (#1540, U11: "flat, evenly sized flecks like confetti": the sizes varied, a few long jack-plane springs among them,
+    # the heaps are `shavings_drift`'s.)
     rng = random.Random(11)
     SX, SZ = N.SHAVINGS_SPREAD
     bits = []
+    for k in range(8):
+        bits.append(_long_curl(rng, (rng.gauss(0, 0.25) * SX, 0.0, rng.gauss(0, 0.25) * SZ), lying=True))
     for k in range(240):
         # thick along an off-centre streak (where he stood), thinning out
         u = rng.gauss(0.0, 0.42)
@@ -935,7 +942,8 @@ def shavings():
         core = math.exp(-(u * u + v * v) * 3.0)
         y0 = 0.012 * core * rng.uniform(0.0, 1.0)
         long_ = rng.random() < 0.45
-        bits.append(_ribbon(rng, (x0, y0, z0), w=rng.uniform(0.014, 0.034), r0=rng.uniform(0.008, 0.02),
+        k_ = rng.choice((0.55, 0.8, 1.0, 1.0, 1.35, 1.8))   # a size: chips to big curls
+        bits.append(_ribbon(rng, (x0, y0, z0), w=rng.uniform(0.014, 0.034) * k_, r0=rng.uniform(0.008, 0.02) * k_,
                             turns=rng.uniform(0.8, 1.4) if long_ else rng.uniform(1.4, 2.4), flat=rng.uniform(0.3, 0.55), tilt=rng.uniform(-12, 12), seg=10))
     offcuts = [moved(box("o", [rng.uniform(0.12, 0.34), 0.022, rng.uniform(0.05, 0.14)], (0, 0, 0), bevel=0.003), rng.uniform(0, 180), (0, 1, 0),
                      at=(rng.uniform(-0.5, 0.5) * SX, 0.012, rng.uniform(-0.4, 0.4) * SZ)) for k in range(4)]
@@ -1398,10 +1406,150 @@ def coffin_carcass():
                                                 (merged("Curls", curls), "shaving")], size=1024, recalc_normals=True)
 
 
+# === U11 (#1540) ==================================================================================================
+def _long_curl(rng, at, lying=False):
+    """A jack plane's long shaving (#1540): a ribbon 3-4.5 cm wide sprung into a loose spiral 20-40 cm long, lying."""
+    return _ribbon(rng, at, w=rng.uniform(0.026, 0.044), r0=rng.uniform(0.012, 0.02), turns=rng.uniform(2.6, 4.2),
+                   drift=rng.uniform(0.010, 0.016), flat=rng.uniform(0.55, 0.75) if lying else rng.uniform(0.75, 0.95),
+                   tilt=rng.uniform(-15, 15), seg=9)
+
+
+def _drift_y(x, z, ph):
+    """The drift's surface over the floor at (x, z) (N.DRIFT): heaped against its back (-z: the wall, the legs it was
+    swept to), its crest a third of the way back, falling steep behind and long to the front, its outline ragged."""
+    rx, rz, h = N.DRIFT
+    zc = z + 0.35 * rz
+    sz = rz * (1.35 if zc > 0 else 0.65)
+    a_ = math.atan2(zc / sz, x / rx)
+    rad = 1.0 + 0.2 * (0.5 * math.sin(3 * a_ + ph[3]) + 0.3 * math.sin(5 * a_ + ph[4]) + 0.2 * math.sin(11 * a_ + ph[5]))
+    d = math.hypot(x / rx, zc / sz) / rad
+    y = h * max(0.0, 1.0 - d * d) ** 0.9
+    y *= 1.0 + 0.25 * math.sin(x * 9.0 + ph[0]) * math.sin(z * 11.0 + ph[1])   # lumps of a hand's size
+    return y, d
+
+
+def shavings_drift():
+    """Plane shavings swept into a drift (N.shavings_drift, N.DRIFT; #1540, U10's critic: "the target's curled shavings
+    piled in drifts under the bench and against the legs"): a heap 7-9 cm high banked against its back (-z), curls of every
+    size piled loose over a core of trodden ones (`shaving_deep`, their shade), long jack-plane springs over its crest and
+    trailing off it, strays round it on the boards."""
+    rng = random.Random(1540)
+    ph = [rng.uniform(0, 6.28) for _ in range(6)]
+    rx, rz, h = N.DRIFT
+
+    def core(u, v):
+        x, z = (u - 0.5) * 2.5 * rx, (v - 0.5) * 2.5 * rz
+        y, d = _drift_y(x, z, ph)
+        return (x, max(-0.014, y - 0.012), z)   # (its skin's thickness stands above it: the skirt well under the boards)
+    heap = skin("Core", core, 44, 30, 0.006, smooth=True)
+    curls = []
+    n = 0
+    while n < 230:
+        x, z = rng.uniform(-1.15, 1.15) * rx, rng.uniform(-1.15, 1.15) * rz
+        y, d = _drift_y(x, z, ph)
+        if d > 1.05 or rng.random() > 0.35 + 0.65 * y / h:
+            continue
+        n += 1
+        k_ = rng.choice((0.6, 0.8, 1.0, 1.0, 1.25, 1.6, 2.0))
+        curls.append(_ribbon(rng, (x, max(0.0, y - rng.uniform(0.006, 0.02)), z), w=rng.uniform(0.016, 0.03) * k_,
+                             r0=rng.uniform(0.009, 0.016) * k_, turns=rng.uniform(1.1, 2.4), flat=rng.uniform(0.6, 0.95),
+                             tilt=rng.uniform(-60, 60), seg=9))
+    for k in range(7):   # springs over the crest, a few trailing down its front onto the boards
+        x = rng.uniform(-0.8, 0.8) * rx
+        z = rng.uniform(-0.6, 0.2) * rz if k < 4 else rng.uniform(0.7, 1.2) * rz
+        y, d = _drift_y(x, z, ph)
+        curls.append(_long_curl(rng, (x, max(0.0, y - 0.008), z), lying=k >= 4))
+    strays = []
+    for k in range(45):
+        a_ = rng.uniform(0, 6.28)
+        rr = rng.uniform(1.05, 1.8)
+        x, z = math.cos(a_) * rr * rx, math.sin(a_) * rr * rz
+        if z < -rz:   # nothing behind it: the wall
+            z = -z
+        k_ = rng.choice((0.6, 0.8, 1.0, 1.3))
+        strays.append(_ribbon(rng, (x, 0.0, z), w=rng.uniform(0.016, 0.03) * k_, r0=rng.uniform(0.009, 0.016) * k_,
+                              turns=rng.uniform(1.0, 2.0), flat=rng.uniform(0.35, 0.6), tilt=rng.uniform(-12, 12), seg=8))
+    metal.export_baked("shavings_drift", [(heap, "shaving_deep"), (merged("Curls", curls), "shaving"), (merged("Strays", strays), "shaving")],
+                       size=1024, recalc_normals=True)
+
+
+def saw_horse():
+    """A saw horse with a coffin board on it being ripped (N.saw_horse, N.SAW_HORSE, N.RIP_BOARD; #1540, U10's critic: "walls
+    bare, the floor between props clean"): a joiner's horse (a beam on four legs splayed both ways, gussets nailed over
+    their heads, a stretcher between each pair), a pine board laid along it overhanging both ends, a rip kerf run in from
+    its +x end and the rip saw standing in it, handle up; the sawdust under the kerf, the strip already ripped off on the
+    floor."""
+    L, H, Wd = N.SAW_HORSE
+    bL, bW, bT = N.RIP_BOARD
+    beam = box("Beam", [L, 0.09, 0.1], (0.0, H - 0.045, 0.0), bevel=0.006)
+    legs = []
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            lg = box("l", [0.06, H + 0.04, 0.045], (0, 0, 0), bevel=0.004)
+            lg = moved(lg, -sz * 14.0, (1, 0, 0))         # splayed out across the beam (its foot out, its head in)
+            lg = moved(lg, sx * 8.0, (0, 0, 1))           # and out along it
+            v = np.asarray(lg.verts)
+            legs.append(moved(lg, 0.0, (0, 1, 0), at=(sx * (L * 0.5 - 0.12) - v[:, 0].mean() + sx * 0.04, -v[:, 1].min(),
+                                                         sz * Wd * 0.25 - v[:, 2].mean())))
+        legs.append(box("g", [0.16, 0.12, 0.018], (sx * (L * 0.5 - 0.1), H - 0.11, 0.08), bevel=0.003))   # gussets
+        legs.append(box("g", [0.16, 0.12, 0.018], (sx * (L * 0.5 - 0.1), H - 0.11, -0.08), bevel=0.003))
+        legs.append(box("s", [0.022, 0.07, Wd * 0.7], (sx * (L * 0.5 - 0.06), 0.2, 0.0), bevel=0.003))     # stretchers
+    # the board: along the beam, a kerf 1.5 mm wide run 0.5 m in from its +x end, a third of its width from its front
+    kz = bW * 0.5 - 0.07   # a 7 cm strip off its +z edge (clear of the beam's side)
+    kx0 = bL * 0.5 - 0.5
+    y0 = H
+    main = box("b", [bL - 0.0, bT, bW - (bW * 0.5 - kz) - 0.001], (0.0, y0 + bT * 0.5, (kz - 0.001 - bW * 0.5) * 0.5), bevel=0.002)
+    tail = box("t", [kx0 + bL * 0.5, bT, bW * 0.5 - kz - 0.001], (-(bL * 0.5) + (kx0 + bL * 0.5) * 0.5, y0 + bT * 0.5, (kz + 0.001 + bW * 0.5) * 0.5), bevel=0.002)
+    split = box("s", [bL * 0.5 - kx0, bT, bW * 0.5 - kz - 0.001], (kx0 + (bL * 0.5 - kx0) * 0.5, y0 + bT * 0.5 + 0.002, (kz + 0.002 + bW * 0.5) * 0.5), bevel=0.002)
+    board = merged("Board", [main, tail, split])
+    # the saw in the kerf, its teeth down at 50 degrees, handle up and toward +x (the sawyer's side)
+    # (_saw hangs it from its handle at y 0, the blade down, teeth on +x: turned -50 about z its teeth face down and its
+    # toe runs down to -x under the board; the blade's point 40% down its length at the kerf's end on the board's top)
+    sl = 0.66
+    bl, hd = _saw("Saw", 0.0, 0.0, length=sl, heel=0.13, toe=0.055, z=-0.0006)
+    a_ = math.radians(-50.0)
+    py = -0.05 - 0.4 * sl
+    px_, py_ = -py * math.sin(a_), py * math.cos(a_)
+    saw = [moved(p_, -50.0, (0, 0, 1), at=(kx0 + 0.02 - px_, y0 + bT - py_, kz)) for p_ in (bl, hd)]
+    dust = _lobe("Dust", 0.16, 0.12, 0.022, 7, at=(kx0 + 0.1, kz + 0.02))
+    strip = moved(box("Strip", [1.05, bT, 0.06], (0, bT * 0.5, 0), bevel=0.002), 12.0, (0, 1, 0), at=(-0.1, 0.0, Wd * 0.5 + 0.12))
+    metal.export_baked("saw_horse", [(beam, "pine_worn"), (merged("Legs", legs), "pine_worn_y"), (board, "pine_fresh"),
+                                     (merged("Blade", [saw[0]]), "saw_steel"), (merged("Grip", [saw[1]]), "maple"),
+                                     (dust, "sawdust_dry"), (strip, "pine_fresh")], size=1024, recalc_normals=True)
+
+
+def broom():
+    """A sewn broom leant on the wall (N.broom, N.BROOM; #1540): the 1880s factory broom (broomcorn sewn flat in five
+    rows of twine, a wire wrap at its neck, on a turned handle), its foot out from the wall, the handle's top against it
+    (-z); its foot worn on the slant."""
+    Lh, lean = N.BROOM
+    rng = random.Random(1542)
+    straws = []
+    for k in range(70):
+        s_ = (k / 69.0 - 0.5)
+        top_x, foot_x = s_ * 0.07, s_ * 0.30 + rng.uniform(-0.006, 0.006)
+        zf = rng.uniform(-0.03, 0.03)
+        foot_y = 0.012 * (1 + s_)  # worn on the slant
+        straws.append(tube("st", [(top_x, 0.43, zf * 0.4), (top_x * 0.6 + foot_x * 0.4, 0.26, zf * 0.8), (foot_x, foot_y, zf)], 0.0032, 5))
+    twine = [box("tw", [0.08 + 0.23 * (0.43 - y_) / 0.43, 0.008, 0.05], (0.0, y_, 0.0), bevel=0.003) for y_ in (0.2, 0.25, 0.3, 0.35)]
+    wire = [lathe("w", [(0.0, 0.0), (0.03, 0.0), (0.03, 0.05), (0.0, 0.05)], 12, at=(0.0, 0.41, 0.0))]
+    handle = [tube("h", [(0.0, 0.43, 0.0), (0.0, 0.43 + Lh, 0.0)], 0.0135, 10)]
+    out = []
+    for name, ps, fin in (("Straws", straws, "broomcorn"), ("Twine", twine, "hemp"), ("Wire", wire, "sheet_iron"), ("Handle", handle, "maple_y")):
+        p_ = merged(name, ps)
+        p_ = moved(p_, -lean, (1, 0, 0))   # its top back to the wall (-z)
+        out.append((p_, fin))
+    allv = np.concatenate([np.asarray(p_.verts) for p_, _ in out])
+    dz = -N.BROOM_BOX[2] * 0.5 + 0.01 - allv[:, 2].min()
+    out = [(moved(p_, 0.0, (0, 1, 0), at=(0.0, -allv[:, 1].min(), dz)), f) for p_, f in out]
+    metal.export_baked("broom", out, size=512, recalc_normals=True)
+
+
 JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern,
         "ice_tools": ice_tools, "melt_sawdust": melt_sawdust, "shavings": shavings, "lids_leaning": lids_leaning,
         "zinc_pail": zinc_pail, "linens": linens, "price_board": price_board, "handle_board": handle_board, "coffin_half": coffin_half, "clamp_rack": clamp_rack,
-        "bench_tools": bench_tools, "boards_leaning": boards_leaning, "tool_rack": tool_rack, "coffin_carcass": coffin_carcass}
+        "bench_tools": bench_tools, "boards_leaning": boards_leaning, "tool_rack": tool_rack, "coffin_carcass": coffin_carcass,
+        "shavings_drift": shavings_drift, "saw_horse": saw_horse, "broom": broom}
 
 
 def build():

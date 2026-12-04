@@ -47,6 +47,9 @@ const VIEWS := {
 	"workroom_east": [Vector3(4.3, 2.75, 9.0), Vector3(1.8, 1.55, 6.8), 74.0, 10.5, true],
 	# #1517 U9: the bench's top close (`bench` sees it from 6 m: its tools read "pale illegible lumps"), from the room in front.
 	"bench_close": [Vector3(7.5, 2.85, 7.55), Vector3(7.9, 1.95, 5.9), 58.0, 10.5, true],
+	# #1540 U11: the workroom's alley wall and the open floor by it (the saw horse, the planks, the second boards, a drift at
+	# the bench's end), in no view till now: from the carcass's side, west.
+	"workroom_west": [Vector3(4.2, 2.75, 7.0), Vector3(9.4, 1.55, 9.0), 70.0, 10.5, true],
 }
 
 var out_dir := "build/undertaker_renders"

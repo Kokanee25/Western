@@ -962,6 +962,52 @@ def coffin_carcass():
                 keep, wood="weathered_pine", splits_below=0.5)
 
 
+# --- U11 (#1540, U10's critic: shavings "confetti", not "curled shavings piled in drifts under the bench and against the
+# legs"; the workroom's "walls bare between props, the floor between them clean") ---------------------------------------
+DRIFT = (0.42, 0.26, 0.085)   # a drift's half-length (x), half-depth (z), its crest's height; banked to its back (-z)
+
+
+def shavings_drift():
+    # Baked (model `shavings_drift`): plane shavings swept into a heap against a wall or the legs of what's being made.
+    rx, rz, h = DRIFT
+    m = drawn(member("heap", "post", [1.2 * rx, 0.06, 0.9 * rz], [0, 0.03, -0.3 * rz], wood="hay"), "shavings_drift", "Curls")
+    m["dress"] = [baked("shavings_drift", p) for p in ("Core", "Strays")]
+    return prop("shavings_drift", "Shavings in a drift (#1540): pine plane shavings swept or kicked into a heap 8 cm high against a wall or the legs of the work, %.2f by %.2f m, banked to its back; curls of every size piled loose, the long springs a jack plane takes off over its crest, strays round it on the boards. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % (2 * rx, 2 * rz),
+                [m], wood="hay")
+
+
+SAW_HORSE = (0.9, 0.6, 0.5)      # the horse's beam (x), its height, its feet's spread across (z)
+RIP_BOARD = (1.8, 0.28, 0.022)   # the board on it: length (along the beam), width, thickness
+
+
+def saw_horse():
+    # Baked (model `saw_horse`): a joiner's saw horse, a coffin board being ripped on it, the saw standing in the kerf.
+    L, H, Wd = SAW_HORSE
+    bL, bW, bT = RIP_BOARD
+    horse = drawn(member("horse", "post", [L + 0.1, H, Wd], [0, H * 0.5, 0], wood="weathered_pine", solid=0.12), "saw_horse", "Legs")
+    horse["dress"] = [baked("saw_horse", p) for p in ("Beam", "Dust", "Strip")]
+    board = drawn(member("board", "furniture_top", [bL, bT, bW], [0, H + bT * 0.5, 0], wood="weathered_pine"), "saw_horse", "Board")
+    board["dress"] = [baked("saw_horse", p) for p in ("Blade", "Grip")]
+    return prop("saw_horse", "A saw horse with a board being ripped (#1540; the joiner's horse of the period's manuals): a pine beam on four legs splayed both ways, a coffin board laid along it, a rip kerf run half a metre in from its end and the rip saw standing in it, the sawdust under the cut, the strip ripped off before on the floor. 2 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+                [horse, board], wood="weathered_pine")
+
+
+BROOM = (1.05, 14.0)              # the handle's length over the head, the lean off upright (degrees)
+BROOM_BOX = (0.32, 1.44, 0.4)     # its bounds, the handle's top at its back (-z: the wall)
+
+
+def broom():
+    # Baked (model `broom`): a sewn broom leant on the wall.
+    W, H, D = BROOM_BOX
+    m = drawn(member("broom", "post", [W, H, D], [0, H * 0.5, 0], wood="weathered_pine", solid=0.04), "broom", "Straws")
+    m["dress"] = [baked("broom", p) for p in ("Twine", "Wire", "Handle")]
+    return prop("broom", "A broom leant on the wall (#1540; the factory broom of the 1880s): broomcorn sewn flat in rows of twine, a wire wrap at its neck, on a turned handle, its foot worn on the slant. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+                [m], wood="weathered_pine")
+
+
+BATCH_U11 = [shavings_drift, saw_horse, broom]
+
+
 BATCH_U10 = [coffin_carcass]
 
 
@@ -982,7 +1028,7 @@ def main():
     for a in sys.argv[1:]:
         if a.startswith("--only="):
             only = a.split("=", 1)[1].split(",")
-    for make in BATCH_U1 + BATCH_U6 + BATCH_U7 + BATCH_U10:
+    for make in BATCH_U1 + BATCH_U6 + BATCH_U7 + BATCH_U10 + BATCH_U11:
         if only and make.__name__ not in only:
             continue
         d = make()
