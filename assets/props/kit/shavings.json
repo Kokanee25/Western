@@ -1,0 +1,44 @@
+{
+  "_doc": "Shavings (#1503): a drift of pine plane shavings, pale curls, and a few offcuts of coffin board swept against the wall where the coffins are made up. 1 physics body. Written by tools/props/undertaker.py.",
+  "id": "shavings",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "hay",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "heap",
+      "kind": "post",
+      "size": [
+        0.7,
+        0.06,
+        0.5
+      ],
+      "at": [
+        0.0,
+        0.03,
+        0.0
+      ],
+      "wood": "hay",
+      "look": "pbr:shavings",
+      "draw": {
+        "shape": "mesh",
+        "model": "shavings",
+        "part": "Curls"
+      },
+      "dress": [
+        {
+          "look": "pbr:shavings",
+          "draw": {
+            "shape": "mesh",
+            "model": "shavings",
+            "part": "Offcuts"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

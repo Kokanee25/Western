@@ -1,0 +1,107 @@
+{
+  "_doc": "The ice room's tools (#1503; refs: the Gifford Wood and W. T. Wood ice tools catalogues of the 1870s-80s): a pine board on pegs with an iron pair of ice tongs, a one-man ice saw (a 1 m blade under a T handle), a scoop shovel for the sawdust and an ice pick hung from it, drawn on (baked, tools/blender/props/undertaker.py). Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
+  "id": "ice_tools",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "board",
+      "kind": "post",
+      "size": [
+        1.1,
+        0.24,
+        0.03
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.015
+      ],
+      "wood": "weathered_pine",
+      "look": "pbr:ice_tools",
+      "draw": {
+        "shape": "mesh",
+        "model": "ice_tools",
+        "part": "Board"
+      },
+      "dress": [
+        {
+          "look": "pbr:ice_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "ice_tools",
+            "part": "Pegs"
+          }
+        },
+        {
+          "look": "pbr:ice_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "ice_tools",
+            "part": "Tongs"
+          }
+        },
+        {
+          "look": "pbr:ice_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "ice_tools",
+            "part": "Saw"
+          }
+        },
+        {
+          "look": "pbr:ice_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "ice_tools",
+            "part": "SawGrip"
+          }
+        },
+        {
+          "look": "pbr:ice_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "ice_tools",
+            "part": "Shovel"
+          }
+        },
+        {
+          "look": "pbr:ice_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "ice_tools",
+            "part": "Handles"
+          }
+        },
+        {
+          "look": "pbr:ice_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "ice_tools",
+            "part": "Pick"
+          }
+        }
+      ]
+    }
+  ],
+  "hangs": {
+    "nails": [
+      [
+        -0.45,
+        0.0,
+        0.004
+      ],
+      [
+        0.45,
+        0.0,
+        0.004
+      ]
+    ]
+  },
+  "drawn_bounds": true,
+  "factory": "tools/props/undertaker.py"
+}

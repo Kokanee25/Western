@@ -166,6 +166,9 @@ func order(p: Player, kind: StringName) -> Dictionary:
 		var dk: Dictionary = drinks.get("whiskey" if kind == &"round" else String(kind), {})
 		var men := _room_men()
 		var cents := int(dk.get("cents", 0)) if kind != &"round" else int(d.get("round_cents", 10)) * (men.size() + 1)
+		# What he holds against you (TownManners, #1274): dearer drinks for mud on his floor, the damage owed.
+		var extra := folk.manners.surcharge() if folk.manners != null and kind != &"round" and not dk.is_empty() else 0
+		cents += extra
 		out.cents = cents
 		if dk.is_empty():
 			out.why = "unknown"
@@ -178,6 +181,14 @@ func order(p: Player, kind: StringName) -> Dictionary:
 			out.line = _say(man, "bar.round" if kind == &"round" else "bar.serve." + ("whiskey" if kind == &"round" else String(kind)), p)
 			_start_pour(p, &"whiskey" if kind == &"round" else kind)
 			_answers_to_order(p, kind, men)
+			if extra > 0:
+				out["extra"] = extra
+				folk.manners.paid()
+				var said := _say(man, "manners.price", p)
+				if said != "":
+					out.line = said
+			if kind == &"round" and folk.manners != null:
+				folk.manners.kindness(p, "round")
 	if out.why != "" and out.why in ["away", "held", "busy", "unknown"] and p.wounds:
 		p.wounds.say({"away": "Nobody's serving", "held": "He's busy", "busy": "He's pouring", "unknown": "He doesn't have that"}[out.why], 1.5)
 	out["t"] = snappedf(_clock, 0.01)

@@ -43,6 +43,15 @@ const VERBS := {
 	"drunk_tank": {"via": "law", "verb": "jailed_drunk", "where": "hall:saloon"},
 	"take_to_jail": {"via": "law", "verb": "jailed", "target": true},
 	"let_go": {"via": "law", "verb": "let_go", "where": "lot:jail"},
+	# The manners list (#1274, TownManners): each row broken by Harlan in the saloon's room.
+	"sat_earls_chair": {"via": "manners", "row": "earls_chair", "where": "hall:saloon"},
+	"sat_empty_chair": {"via": "manners", "row": "empty_chair", "where": "hall:saloon"},
+	"knocked_chair": {"via": "manners", "row": "chair_knocked", "where": "hall:saloon"},
+	"tracked_mud": {"via": "manners", "row": "tracked", "where": "hall:saloon"},
+	"took_bar_spot": {"via": "manners", "row": "bar_spot", "where": "hall:saloon"},
+	"stared": {"via": "manners", "row": "stare", "target": true},
+	"broke_furniture": {"via": "manners", "row": "wreck", "where": "hall:saloon"},
+	"carried_earl": {"via": "manners", "row": "kindness", "where": "hall:saloon"},
 }
 
 ## Incidents the town can have, and whether the game's news takes them in.
@@ -392,6 +401,9 @@ func verb(t: RefCounted, v: String) -> void:
 				if accused != null:
 					t.folk.regard.saw_harlan("caught_him" if vb == &"cheat_true" else "accused_him", at, t.harlan, accused, [], true)
 				t.folk.news.table(vb, {"men": seated, "accused": accused}, at)
+				if vb == &"won_pot":
+					# (ValleyFolk._on_table_deed's third call, #1274: the men you took it off, sore a later day.)
+					t.folk.manners.broke("won_pot", t.harlan, at, {"table": seated.map(func(m: HumanBody) -> String: return String(m.person_id)), "to_him": true})
 		"night":
 			t.folk.news.night(StringName(v), bodies_in(t, area), at)
 		"drunk":
@@ -417,6 +429,27 @@ func verb(t: RefCounted, v: String) -> void:
 			_drain(t, said_before)
 		"arrest":
 			Events.person_arrested.emit(t._token(whom), t.harlan)
+		"manners":
+			# (#1274) As TownManners' looks hand it on: the row, Harlan the one who did it, the man it's about.
+			var row := String(spec.row)
+			var info := {}
+			match row:
+				"earls_chair":
+					info = {"owner": "earl"}
+				"bar_spot":
+					info = {"owner": "rancher" if t.rng.randf() < 0.5 else "miner", "spot": at}
+				"stare":
+					info = {"owner": String(whom)}
+				"chair_knocked":
+					for id: StringName in men:
+						if t.folk.spot(t.loc[id].get("at", "")).has("chair"):
+							info = {"regular": String(id)}
+							break
+			if row == "kindness":
+				t.folk.manners.kindness(t.harlan, "carried_earl")
+			elif t.folk.manners.broke(row, t.harlan, at, info).is_empty():
+				rec.no_target = int(rec.no_target) + 1  # (nobody who minds it there to see it)
+				return
 		"law":
 			# The jail (#1433 merge 2, TownLaw): a man walked in at the jail's door; let go, the one kept
 			# (a townsman's before a shooter's: one dial a verb, `let_go_man`), else none to let go.

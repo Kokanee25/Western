@@ -1,0 +1,972 @@
+{
+ "verb": "wreck",
+ "setup": [
+  {
+   "at": [
+    18.6,
+    1.1,
+    -17.4
+   ],
+   "cmd": "goto 18.6 1.2 -17.4 90",
+   "facing": 90.0,
+   "ok": true,
+   "t": 26.95
+  }
+ ],
+ "act": [
+  {
+   "cmd": "ans_knock_chair e break",
+   "loose": true,
+   "ok": true,
+   "t": 28.33
+  }
+ ],
+ "manners": {
+  "acts": [],
+  "cmd": "ans_manners",
+  "ended": [
+   "barkeep carry_out down 0.8 done"
+  ],
+  "held": {
+   "barkeep": {
+    "harlan": {
+     "wreck": {
+      "day": 1,
+      "n": 1,
+      "owed": 100,
+      "said": 2
+     }
+    }
+   },
+   "fiddler": {
+    "harlan": {
+     "stare": {
+      "day": 1,
+      "n": 1,
+      "said": 2
+     }
+    }
+   }
+  },
+  "log": [
+   [
+    "wreck",
+    "harlan",
+    "barkeep",
+    "manners.wreck",
+    "carry_out",
+    "That's coming out of somebody's pocket."
+   ],
+   [
+    "stare",
+    "harlan",
+    "fiddler",
+    "manners.stare",
+    "turn",
+    "Something on my face?"
+   ],
+   [
+    "wreck",
+    "harlan",
+    "barkeep",
+    "manners.wreck.later",
+    "later",
+    "There's a chair on my porch with your name on it."
+   ],
+   [
+    "stare",
+    "harlan",
+    "fiddler",
+    "manners.stare.later",
+    "later",
+    "Seen enough of me yet?"
+   ]
+  ],
+  "ok": true,
+  "surcharge": 100,
+  "t": 299.15
+ },
+ "before": {
+  "barks": 0,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.55,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "drifter": {
+    "alive": true,
+    "band": "wary",
+    "d": 6.8,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.0
+   },
+   "earl": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.48,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.0
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 7.63,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "liveryman": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.06,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.96,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.13,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.52,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.27,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 3.35,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "storekeeper": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.75,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 2.81,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   }
+  },
+  "ok": true,
+  "t": 27.0
+ },
+ "watch": {
+  "cmd": "ans_watch 40",
+  "first": {
+   "barkeep": {
+    "how": "reaction:down:start",
+    "s": 0.05,
+    "also_said": "\"Somebody fetch Doc!\""
+   },
+   "drifter": {
+    "how": "look:look",
+    "s": 0.05,
+    "also_said": "\"Three, and quit smiling.\""
+   },
+   "earl": {
+    "how": "look:look",
+    "s": 0.05,
+    "also_said": "\"Check.\""
+   },
+   "fiddler": {
+    "how": "reaction:down:start",
+    "s": 0.05,
+    "also_said": "\"The new man smashed a chair, right here. The barkeep's sore about it.\""
+   },
+   "liveryman": {
+    "how": "reaction:down:start",
+    "s": 0.05,
+    "also_said": "\"Doc, come quick! A man's hurt by the saloon. He's breathing.\""
+   },
+   "loudmouth": {
+    "how": "look:look",
+    "s": 0.05
+   },
+   "miner": {
+    "how": "look:look",
+    "s": 0.05,
+    "also_said": "\"Hey! What the hell was that?\""
+   },
+   "pianist": {
+    "how": "look:look",
+    "s": 0.05
+   },
+   "rancher": {
+    "how": "look:look",
+    "s": 0.05,
+    "also_said": "\"That's somebody's property, mister.\""
+   },
+   "saloon_girl": {
+    "how": "reaction:down:start",
+    "s": 0.05
+   },
+   "storekeeper": {
+    "how": "look:look",
+    "s": 0.05
+   },
+   "town_drunk": {
+    "how": "look:look",
+    "s": 0.05,
+    "also_said": "\"There's a man down by the saloon.\""
+   }
+  },
+  "lines": [
+   [
+    "barkeep",
+    "That's coming out of somebody's pocket.",
+    0.88
+   ],
+   [
+    "liveryman",
+    "I'll go. Don't move him.",
+    1.95
+   ],
+   [
+    "town_drunk",
+    "There's a man down by the saloon.",
+    2.42
+   ],
+   [
+    "drifter",
+    "Son of a...!",
+    12.32
+   ],
+   [
+    "drifter",
+    "Five-card draw. Ante up.",
+    24.95
+   ],
+   [
+    "earl",
+    "You broke up the furniture, right here. Paid for it yet?",
+    30.17
+   ],
+   [
+    "earl",
+    "The new man smashed a chair, right here. The barkeep's sore about it.",
+    30.63
+   ],
+   [
+    "fiddler",
+    "The new man smashed a chair, right here. The barkeep's sore about it.",
+    30.63
+   ],
+   [
+    "drifter",
+    "Sit down or move along, mister.",
+    30.97
+   ],
+   [
+    "liveryman",
+    "Doc, come quick! A man's hurt by the saloon. He's breathing.",
+    31.98
+   ],
+   [
+    "barkeep",
+    "Somebody fetch Doc!",
+    32.02
+   ],
+   [
+    "earl",
+    "A dollar.",
+    32.05
+   ],
+   [
+    "drifter",
+    "Three, and quit smiling.",
+    35.78
+   ],
+   [
+    "earl",
+    "Check.",
+    38.1
+   ]
+  ],
+  "ok": true,
+  "real_ms": 40226,
+  "t": 68.42
+ },
+ "after": {
+  "barks": 1,
+  "cmd": "ans_snap",
+  "men": {
+   "barkeep": {
+    "alive": true,
+    "band": "cold",
+    "d": 1.7,
+    "fear": 0.0,
+    "kind": "down",
+    "liking": -0.45,
+    "mood": "watching",
+    "respect": -0.05,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": -0.42
+   },
+   "drifter": {
+    "alive": true,
+    "band": "wary",
+    "d": 0.93,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": 0.0
+   },
+   "earl": {
+    "alive": true,
+    "band": "wary",
+    "d": 0.63,
+    "fear": 0.0,
+    "kind": "",
+    "liking": -0.15,
+    "mood": "calm",
+    "respect": -0.05,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": true,
+    "trust": -0.12
+   },
+   "fiddler": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.83,
+    "fear": 0.0,
+    "kind": "down",
+    "liking": -0.15,
+    "mood": "calm",
+    "respect": -0.05,
+    "sees": true,
+    "shown": "look_away",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": -0.12
+   },
+   "loudmouth": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.68,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "miner": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.36,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "pianist": {
+    "alive": true,
+    "band": "wary",
+    "d": 5.12,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "rancher": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.15,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "saloon_girl": {
+    "alive": true,
+    "band": "wary",
+    "d": 8.34,
+    "fear": 0.0,
+    "kind": "down",
+    "liking": 0.0,
+    "mood": "watching",
+    "respect": 0.0,
+    "sees": true,
+    "shown": "",
+    "stage": "act",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "storekeeper": {
+    "alive": true,
+    "band": "wary",
+    "d": 7.65,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   },
+   "town_drunk": {
+    "alive": true,
+    "band": "wary",
+    "d": 10.3,
+    "fear": 0.0,
+    "kind": "",
+    "liking": 0.0,
+    "mood": "calm",
+    "respect": 0.0,
+    "sees": false,
+    "shown": "",
+    "stage": "none",
+    "state": "in",
+    "table": false,
+    "trust": 0.0
+   }
+  },
+  "ok": true,
+  "t": 68.48
+ },
+ "saw": [
+  "drifter",
+  "earl"
+ ],
+ "reacted": [
+  "drifter",
+  "earl"
+ ],
+ "moved": [
+  "barkeep",
+  "earl",
+  "fiddler"
+ ],
+ "later_lines": [
+  "drifter: \"I'll knock.\"",
+  "earl: \"A pair of kings. Lady's been kind tonight.\"",
+  "earl: \"Deal's mine. Watch my hands, if you like.\"",
+  "drifter: \"Bet.\"",
+  "earl: \"Two pair, tens and threes. Don't look at me like that.\"",
+  "earl: \"You want something? We was talking.\"",
+  "earl: \"The new man smashed a chair, right here. The barkeep's sore about it.\"",
+  "drifter: \"Let's see if these are any kinder.\"",
+  "doctor: \"There's a man down by the saloon. The livery man told me.\"",
+  "miner: \"The new man broke up the furniture, right here. That's what the barkeep says, anyhow.\"",
+  "earl: \"A man went down by the street. I never saw what took him. That's what Doc says, anyhow.\"",
+  "earl: \"A man went down by the street. I never saw what took him. That's what Doc says, anyhow.\"",
+  "drifter: \"Don't mind if I do.\"",
+  "drifter: \"A pair of threes. I'll take that.\"",
+  "rancher: \"Somebody broke up the furniture, right here. I had it from the miner.\"",
+  "earl: \"Five-card. Same as ever.\"",
+  "town_drunk: \"Somebody broke up the furniture, right here. I had it from the rancher.\"",
+  "drifter: \"I'll see that.\"",
+  "fiddler: \"Something on my face?\"",
+  "drifter: \"See you.\"",
+  "earl: \"Three twos. Clean deck, boys. Clean as Sunday.\"",
+  "drifter: \"The new man smashed a chair, right here. The barkeep's sore about it. That's what Earl says, anyhow.\"",
+  "rancher: \"Somebody broke up the furniture, right here. I had it from the miner.\"",
+  "drifter: \"Another, then.\"",
+  "liveryman: \"Somebody broke up the furniture, right here. The rancher told me.\"",
+  "storekeeper: \"Night, all.\"",
+  "barkeep: \"Night.\"",
+  "earl: \"One card. That's all I ask.\"",
+  "drifter: \"Three.\"",
+  "rancher: \"To the last one. And the next.\"",
+  "earl: \"A full house, jacks over fours. Now ain't that something.\"",
+  "drifter: \"Funny how it goes, Earl.\"",
+  "earl: \"My deal. Ante up, boys.\"",
+  "miner: \"There's a man down by the saloon.\"",
+  "barkeep: \"A man went down by the saloon. I never saw what took him.\"",
+  "miner: \"There's a man down by the saloon.\"",
+  "earl: \"The new man smashed a chair, right here. The barkeep's sore about it.\"",
+  "loudmouth: \"There's a man down by the saloon.\"",
+  "barkeep: \"There's a chair on my porch with your name on it.\"",
+  "fiddler: \"A man went down by the saloon. I never saw what took him.\"",
+  "fiddler: \"The new man smashed a chair, right here. The barkeep's sore about it.\"",
+  "fiddler: \"Seen enough of me yet?\"",
+  "fiddler: \"The new man smashed a chair, right here. The barkeep's sore about it.\"",
+  "miner: \"There's a man down by the saloon.\""
+ ],
+ "mentions": [
+  "earl: \"The new man smashed a chair, right here. The barkeep's sore about it.\"",
+  "miner: \"The new man broke up the furniture, right here. That's what the barkeep says, anyhow.\"",
+  "rancher: \"Somebody broke up the furniture, right here. I had it from the miner.\"",
+  "town_drunk: \"Somebody broke up the furniture, right here. I had it from the rancher.\"",
+  "drifter: \"The new man smashed a chair, right here. The barkeep's sore about it. That's what Earl says, anyhow.\"",
+  "rancher: \"Somebody broke up the furniture, right here. I had it from the miner.\"",
+  "liveryman: \"Somebody broke up the furniture, right here. The rancher told me.\"",
+  "earl: \"The new man smashed a chair, right here. The barkeep's sore about it.\"",
+  "barkeep: \"There's a chair on my porch with your name on it.\"",
+  "fiddler: \"The new man smashed a chair, right here. The barkeep's sore about it.\"",
+  "fiddler: \"The new man smashed a chair, right here. The barkeep's sore about it.\""
+ ],
+ "news": {
+  "harlan": "",
+  "records": [
+   {
+    "day": 1,
+    "first": "",
+    "hour": 20.5,
+    "id": 1,
+    "shots": 0,
+    "story": false,
+    "what": "down",
+    "where": "the saloon",
+    "who": "",
+    "whom": "drifter"
+   },
+   {
+    "day": 1,
+    "first": "",
+    "hour": 20.5,
+    "id": 2,
+    "shots": 0,
+    "story": false,
+    "what": "rough",
+    "where": "the saloon",
+    "who": "harlan",
+    "whom": ""
+   }
+  ],
+  "talks": 1,
+  "versions": {
+   "barkeep": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "down",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "drifter",
+     "wrong": ""
+    },
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "doctor": {},
+   "drifter": {},
+   "earl": {
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "fiddler": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "down",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "drifter",
+     "wrong": ""
+    },
+    "2": {
+     "by": "",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "saw",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "liveryman": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "down",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "drifter",
+     "wrong": ""
+    }
+   },
+   "loudmouth": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "down",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "drifter",
+     "wrong": ""
+    },
+    "2": {
+     "by": "fiddler",
+     "dead": false,
+     "down": false,
+     "first": "",
+     "how": "told",
+     "kind": "bar",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "harlan",
+     "whom": "",
+     "wrong": ""
+    }
+   },
+   "miner": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "down",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "drifter",
+     "wrong": ""
+    }
+   },
+   "pianist": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "down",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "drifter",
+     "wrong": ""
+    }
+   },
+   "rancher": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "down",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "drifter",
+     "wrong": ""
+    }
+   },
+   "saloon_girl": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "down",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "drifter",
+     "wrong": ""
+    }
+   },
+   "store_wife": {
+    "1": {
+     "by": "storekeeper",
+     "dead": false,
+     "down": true,
+     "first": "",
+     "how": "told",
+     "kind": "down",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "drifter",
+     "wrong": ""
+    }
+   },
+   "storekeeper": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "down",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "drifter",
+     "wrong": ""
+    }
+   },
+   "town_drunk": {
+    "1": {
+     "by": "",
+     "dead": false,
+     "down": true,
+     "first": "",
+     "how": "saw",
+     "kind": "down",
+     "shots": 0,
+     "where": "the saloon",
+     "who": "",
+     "whom": "drifter",
+     "wrong": ""
+    }
+   }
+  },
+  "yesterday": ""
+ },
+ "barks": [
+  [
+   "barkeep",
+   "react.doc",
+   "Somebody fetch Doc!",
+   "react.doc",
+   60.3666666666661
+  ],
+  [
+   "earl",
+   "heard.you.wary",
+   "You want something? We was talking.",
+   "heard.you",
+   104.688888888889
+  ],
+  [
+   "storekeeper",
+   "room.leave",
+   "Night, all.",
+   "room.leave",
+   184.995715666658
+  ],
+  [
+   "barkeep",
+   "room.answer",
+   "Night.",
+   "room.answer",
+   184.995715666658
+  ],
+  [
+   "rancher",
+   "room.toast",
+   "To the last one. And the next.",
+   "room.toast",
+   189.983333333324
+  ]
+ ]
+}

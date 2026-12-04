@@ -186,9 +186,37 @@ What it found: G at a fight with a drunk by (the rancher, an hour into his drink
 to run out as looked away; TownLaw's G now takes a crime near you first (`_crime_near`). The jail and the drunk tank in
 the town (put in, sleeping it off) are the social lab's and `test_town_law.gd`'s.
 
+## Step 6, the manners list (#1274): `results/after_manners/`
+
+The small deeds (TownManners, `config/manners.json`). New bench verbs: `earls_chair` (sat in his chair before he comes in,
+19:30), `empty_chair` (the same once Earl's buried, `ans_fact nolaw.earl undertaker`), `knock_chair` (a card-table chair kicked
+over, `ans_knock_chair n`), `wreck` (one broken, `ans_knock_chair e break`), `bar_spot` (the rancher's end of the bar, before
+he comes to it, `ans_spot bar_north`), `stare` (`ans_stare rancher`, 12 s); `ans_manners` logs TownManners' report after each.
+Run on the branch before three fixes it found (below); stare and bar_spot again with longer watches (12 s, 90 s).
+
+| verb | in the room (10 m) | saw it | answered (the words) | regard moved | mentioned later |
+|---|---|---|---|---|---|
+| earls_chair | 3 | 1 | the barkeep at 1.4 s: "I wouldn't. That one's Earl's."; Earl, come in and stood over you: "You're in my chair." | 1 | yes: the liveryman told it on (the rancher's version), with Earl's line |
+| empty_chair | 5 | 1 | the drifter at once: "Pick another chair, friend." (he stands behind it) | 1 | yes: the drifter told it on |
+| knock_chair | 12 | 2 | the barkeep: "Easy, now. Who's paying for that?"; the table's looks; the drifter carries it back | 3 | no (it's petty: no news) |
+| wreck | 12 | 2 | the table's looks, the barkeep's word; the room took the break for a man down ("Somebody fetch Doc!": not this step's) | 3 | yes: "The new man smashed a chair, right here." (Earl, the miner) |
+| bar_spot | 5 | 1 (the rancher, coming to it) | the rancher: "I stand there.", crowds you, shoves you 0.7 m aside | the rancher (liking -0.12, respect -0.03) | no |
+| stare | 12 | 4 | the rancher: "Help you, mister?" (CivilianBrain's own answer to a stare) | 0 | no (the "yes" is card talk) |
+| win_pot | 9 | 2 | Earl and the drifter (No Law's night: the bench runs it without `--no-murder`) | 9 | news records 2; the loser's later line is a day on (test_manners) |
+
+What it showed, and what was fixed after:
+- **"The  sat in Earl's chair"**: a told-on version whose `who` was garbled (TownNews' one wrong slot in three) printed an empty
+  name; now "somebody" (`TownNews.name_of`). The drifter told his own chair's story as "The drifter didn't like it": reworded.
+- **The stare** was tried once, at 3 s: the rancher had his back to you then, so it never fired. Now it's tried each look while
+  the stare lasts, till he sees you (`_look_stare`).
+- **Regard moved** counts only men in the room before the verb (`ans_snap` before): the rancher came to his spot after it, so
+  his move (liking -0.12) shows only in the "after" snapshot (`bar_spot.json`).
+- Not on the bench: mud (the valley's street is never wet and saloon B has no mop: `tracked` waits for mud on the boots,
+  FloorMarks.mud_of; its act and price are held by `test_manners_valley`), the kindness's drink (a day on: same test).
+
 ## Step 7, your own cheat at cards (#1483): `results/after_cheat/`
 
-(Step 6 is the manners list, PR #1484.) Sat at the south chair; `ans_cheat` makes the next deal yours with the cheat
+Sat at the south chair; `ans_cheat` makes the next deal yours with the cheat
 key held, so your last card comes off the bottom. `cheat` runs the dials as data has them (each man sees it or doesn't
 by his own eyes, `last_cheat.chances`); `cheat_seen` makes it sure for whoever has your hands in view (`notice` high,
 nothing hidden; a man whose Senses don't see you still has no chance). The old `cheat` (G calling a cheat on Earl,
