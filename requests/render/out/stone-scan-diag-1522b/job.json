@@ -1,0 +1,22 @@
+{
+ "ok": true,
+ "started": "2026-12-04T12:12:43+00:00",
+ "month_spend_before": 5.27983560874145,
+ "balance_before": 4.4306980765,
+ "pod": "kreme3k5s8m9il",
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.22,
+ "data_center": null,
+ "ready_s": 27,
+ "upload_s": 2884,
+ "job_s": 690,
+ "exit": 0,
+ "pod_minutes": 60.18,
+ "terminated": true,
+ "cost_estimate": 0.2207,
+ "cost_billed": 0.007311563240364194,
+ "month_spend_after": 5.617717490055838,
+ "balance_after": 3.7441194606,
+ "wall_s": 3617
+}

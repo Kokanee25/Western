@@ -1,0 +1,7 @@
+# #1522 diagnostic (no judge): PL1 old's GPU block pattern bisected. d0 as is (with the lattice's score fade); d1 no flakes (lost 0); d2 edge_step at a fixed softness (no fwidth); d3 the plaster albedo by texture() not textureGrad; ss the real look's screen-space effects varied (SSIL/SSAO off, SSIL full). PL2 old with the lattice fix at d0.
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/d0 --panels=plaster --review --entries=plaster_whitewash,rubble_whitewash --ages=old
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/d1 --panels=plaster --review --entries=plaster_whitewash --ages=old --stone-diag=1
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/d2 --panels=plaster --review --entries=plaster_whitewash --ages=old --stone-diag=2
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/d3 --panels=plaster --review --entries=plaster_whitewash --ages=old --stone-diag=3
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/ss --panels=probe --probe-ss --entries=plaster_whitewash --ages=old
+@godot --path . --headless -s res://tools/shots_to_jpg.gd -- --dir=$OUT
