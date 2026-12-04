@@ -1,0 +1,2 @@
+# #1517 U9: the undertaker's last DIFFERENTs (the ice's milky glass heart, the melt's heap, the half-made coffin turned to the window and its own pale pine, the bench close, boards leant on the workroom's walls, the rack full).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=workroom_east,bench_close,bench,workroom,lid,ice_bin,ice

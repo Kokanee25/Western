@@ -138,7 +138,7 @@
         -0.2
       ],
       "wood": "stone",
-      "look": "pbr:ice_bin",
+      "look": "glass:ice_milk",
       "draw": {
         "shape": "mesh",
         "model": "ice_bin",
@@ -169,7 +169,7 @@
         -0.2
       ],
       "wood": "stone",
-      "look": "pbr:ice_bin",
+      "look": "glass:ice_milk",
       "draw": {
         "shape": "mesh",
         "model": "ice_bin",
@@ -200,7 +200,7 @@
         0.2
       ],
       "wood": "stone",
-      "look": "pbr:ice_bin",
+      "look": "glass:ice_milk",
       "draw": {
         "shape": "mesh",
         "model": "ice_bin",
@@ -231,7 +231,7 @@
         0.2
       ],
       "wood": "stone",
-      "look": "pbr:ice_bin",
+      "look": "glass:ice_milk",
       "draw": {
         "shape": "mesh",
         "model": "ice_bin",
@@ -262,7 +262,7 @@
         0.0
       ],
       "wood": "stone",
-      "look": "pbr:ice_bin",
+      "look": "glass:ice_milk",
       "draw": {
         "shape": "mesh",
         "model": "ice_bin",

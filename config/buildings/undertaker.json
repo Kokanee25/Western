@@ -2755,7 +2755,7 @@
 						0.56,
 						7.6
 					],
-					"facing": 90,
+					"facing": 270,
 					"use": "a coffin half made, glued up in its clamps"
 				},
 				{
@@ -2854,6 +2854,50 @@
 					],
 					"facing": 0,
 					"use": "his coat and hat on pegs"
+				},
+				{
+					"id": "boards_back",
+					"kit": "boards_leaning",
+					"at": [
+						6.4,
+						0.0,
+						11.67
+					],
+					"facing": 180,
+					"use": "coffin boards leant on the back wall"
+				},
+				{
+					"id": "boards_yard",
+					"kit": "boards_leaning",
+					"at": [
+						0.36,
+						0.0,
+						9.0
+					],
+					"facing": 90,
+					"use": "coffin boards leant on the yard wall"
+				},
+				{
+					"id": "shavings_e",
+					"kit": "shavings",
+					"at": [
+						2.55,
+						0.0,
+						6.55
+					],
+					"facing": 35,
+					"use": "shavings planed off by the trestles"
+				},
+				{
+					"id": "shavings_f",
+					"kit": "shavings",
+					"at": [
+						8.9,
+						0.0,
+						6.75
+					],
+					"facing": 170,
+					"use": "shavings swept to the bench's end"
 				}
 			]
 		}
