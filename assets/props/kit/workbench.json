@@ -1,5 +1,5 @@
 {
-  "_doc": "The cabinetmaker-undertaker's bench (#1181; refs: Roubo's and the Peterborough Museum's joiner's benches, the 1880s Sears catalogue's): 2.4 m long, 0.7 deep, 0.86 high, four stout raw pine legs, aprons, a lower shelf, a top of oak 70 mm thick with its tool well along the back, a quick-screw vise (a jaw, screw and guide) at the left end, bench dogs, and on it (baked, #1511) a coffin's side board being planed, a wooden jack plane on it and its shavings, a try square, a mallet, two chisels and offcuts. 11 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "The cabinetmaker-undertaker's bench (#1181; refs: Roubo's and the Peterborough Museum's joiner's benches, the 1880s Sears catalogue's): 2.4 m long, 0.7 deep, 0.86 high, four stout raw pine legs, aprons, a lower shelf, a top of three oak planks 70 mm thick (baked, #1547: worked dark, dented, glue-stained) with its tool well along the back, a quick-screw vise (a jaw, screw and guide) at the left end, bench dogs, and on it (baked, #1511, #1547) a coffin's side board being planed, a wooden jack plane on it and its shavings heaped, a fore plane, a smoothing plane and a rabbet, a try square, a mallet, four chisels, a marking gauge, a pencil, a tin of coffin nails and offcuts; on the shelf under it a tool tote, a jointer plane, offcuts and an oil can. 11 physics bodies. Written by tools/props/undertaker.py.",
   "id": "workbench",
   "kind": "members",
   "fixture": true,
@@ -141,7 +141,12 @@
         0.825,
         0.0
       ],
-      "look": "lib:furniture_oak/few/top",
+      "look": "pbr:bench_tools",
+      "draw": {
+        "shape": "mesh",
+        "model": "bench_tools",
+        "part": "Top"
+      },
       "dress": [
         {
           "look": "wood:framing",
@@ -282,6 +287,38 @@
             "model": "bench_tools",
             "part": "Curls"
           }
+        },
+        {
+          "look": "pbr:bench_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "Planes"
+          }
+        },
+        {
+          "look": "pbr:bench_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "Handles"
+          }
+        },
+        {
+          "look": "pbr:bench_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "Tin"
+          }
+        },
+        {
+          "look": "pbr:bench_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "Nails"
+          }
         }
       ]
     },
@@ -314,7 +351,38 @@
         0.17,
         0.0
       ],
-      "look": "wood:framing"
+      "look": "pbr:bench_tools",
+      "draw": {
+        "shape": "mesh",
+        "model": "bench_tools",
+        "part": "Shelf"
+      },
+      "dress": [
+        {
+          "look": "pbr:bench_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "Tote"
+          }
+        },
+        {
+          "look": "pbr:bench_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "UnderOffcuts"
+          }
+        },
+        {
+          "look": "pbr:bench_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "UnderCurls"
+          }
+        }
+      ]
     }
   ],
   "factory": "tools/props/undertaker.py"

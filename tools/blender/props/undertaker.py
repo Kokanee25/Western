@@ -37,7 +37,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "props"))
 
 import metal  # noqa: E402
-from common import Part, blob, box, lathe, moved, slab, tube  # noqa: E402
+from common import Part, blob, box, grained, lathe, moved, slab, tube  # noqa: E402
 
 _num = importlib.util.spec_from_file_location("undertaker_numbers", os.path.join(HERE, "..", "..", "props", "undertaker.py"))
 N = importlib.util.module_from_spec(_num)
@@ -206,7 +206,8 @@ def _walls(outline, h, finish, plinth=True):
             w.append(along("p", a, b, 0.055, 0.07, WALL * 0.5, WALL * 0.5 + 0.006, WALL * 0.5 + 0.006, c))
         w.append(along("m", a, b, WALL + h - 0.04, WALL + h - 0.012, WALL * 0.5, WALL * 0.5 + 0.008, WALL * 0.5 + 0.008, c))
         w.append(along("m", a, b, WALL + h - 0.012, WALL + h, WALL * 0.5, WALL * 0.5 + 0.014, WALL * 0.5 + 0.014, c))
-        parts.append((merged("Wall%d" % i, w), finish))
+        # (#1547: the grain along each wall's own edge, not the coffin's x: the head, foot and slanted shoulders took it across.)
+        parts.append((grained(merged("Wall%d" % i, w), (b[0] - a[0], 0.0, b[1] - a[1])), finish))
     return parts
 
 
@@ -974,20 +975,44 @@ def boards_leaning():
     and lengths, each leant N.BOARDS_LEAN back to the wall (-z), the later ones on the earlier, staggered along it."""
     W, Hb, D = N.BOARDS_BOX
     rng = random.Random(1517)
-    planed, rough = [], []
+    # (#1547, U11's critic: "a sheet of thatch, one flat cut-out with a stepped top, straw grain": the grain ran across
+    # them (along x; `grained` along each board's length now), all one tone, all one lean in one plane. Each board its
+    # own stock (heart, sap, planed, rough), lean and twist, a gap or an overlap to the next, their edges eased so they
+    # catch the light.)
+    tones = {"Boards": [], "Heart": [], "Sap": [], "Rough": []}
+    order = ("Boards", "Rough", "Heart", "Sap", "Boards", "Heart")
     x = -W * 0.5
+    layer, lean, right = 0, N.BOARDS_LEAN, -W
     for k in range(6):
         w = rng.uniform(0.18, 0.3)
         L = rng.uniform(1.7, 2.05)
         cx = min(W * 0.5 - w * 0.5 - 0.01, x + w * 0.5)
-        b = box("b", [w, L, 0.022], (0, L * 0.5, 0), bevel=0.003)
-        b = moved(b, rng.uniform(-1.5, 1.5), (0, 0, 1))       # not quite square to the floor
-        b = moved(b, -(N.BOARDS_LEAN + rng.uniform(-2, 2)), (1, 0, 0))  # its top back to the wall
-        v = np.asarray(b.verts)
-        b = moved(b, 0.0, (0, 1, 0), at=(cx - v[:, 0].mean(), 0.002 - v[:, 1].min(), -D * 0.5 + 0.004 + 0.024 * (k % 3) - v[:, 2].min()))
-        (planed if k % 3 != 1 else rough).append(b)
-        x += w * rng.uniform(0.55, 0.85)   # overlapping, the next leant on this one
-    metal.export_baked("boards_leaning", [(merged("Boards", planed), "pine_fresh"), (merged("Rough", rough), "pine_raw")], size=1024, recalc_normals=True)
+        over = k > 0 and cx - w * 0.5 < right - 0.002   # (pushed back inside the box at the end: over the last too)
+        right = cx + w * 0.5
+        # A board over the last leans on it: a layer out, a little more upright (never through it); one past a gap
+        # stands back on the wall at its own lean.
+        if over:
+            layer, lean = layer + 1, lean - rng.uniform(0.6, 1.6)
+        else:
+            layer, lean = 0, N.BOARDS_LEAN + rng.uniform(-2.0, 3.0)
+        b = grained(box("b", [w, L, 0.022], (0, L * 0.5, 0), bevel=0.005), (0.0, 1.0, 0.0))
+        b.add([(0.0, L * 0.5, 0.011), (0.0, L * 0.5, 1.011)], [])   # its front face's middle and normal (a probe, no faces)
+        b = moved(b, rng.uniform(-2.0, 2.0), (0, 0, 1))       # not quite square to the floor
+        b = moved(b, rng.uniform(-1.2, 1.2), (0, 1, 0))       # nor square to the wall
+        b = moved(b, -lean, (1, 0, 0))  # its top back to the wall
+        v = np.asarray(b.verts[:-2])
+        b = moved(b, 0.0, (0, 1, 0), at=(cx - v[:, 0].mean(), 0.002 - v[:, 1].min(), -D * 0.5 + 0.004 + 0.03 * layer - v[:, 2].min()))
+        if over:
+            # never through the board it leans on: out along z till every corner is in front of that one's face
+            v = np.asarray(b.verts[:-2])
+            dz = max(0.0, max(float(np.dot(face - p_, nrm)) for p_ in v) + 0.002) / max(0.2, nrm[2])
+            b = moved(b, 0.0, (0, 1, 0), at=(0.0, 0.0, dz))
+        face, nrm = np.asarray(b.verts[-2]), np.asarray(b.verts[-1]) - np.asarray(b.verts[-2])
+        b.verts, b.gco = b.verts[:-2], b.gco[:-2]
+        tones[order[k]].append(b)
+        x += w * (rng.uniform(0.6, 0.8) if k in (0, 2, 3) else rng.uniform(1.04, 1.12))   # overlapping the next, or a gap to it
+    metal.export_baked("boards_leaning", [(merged(n, bs), f) for n, f in (("Boards", "pine_fresh"), ("Rough", "pine_rough"), ("Heart", "pine_heart"), ("Sap", "pine_sap"))
+                                          for bs in [tones[n]]], size=1024, recalc_normals=True)
 
 
 # === U7 (#1506) ==================================================================================================
@@ -1282,8 +1307,62 @@ def bench_tools():
                      at=(0.92 + rng.uniform(-0.12, 0.12), H + 0.011 + 0.022 * k, -0.16 + rng.uniform(-0.05, 0.05))) for k in range(3)]
     curls = [_ribbon(rng, (0.1 + rng.uniform(-0.25, 0.45), bt, 0.04 + rng.uniform(-0.12, 0.12)), flat=0.55) for _ in range(10)]
     curls += [_ribbon(rng, (0.62 + rng.uniform(-0.1, 0.25), H, 0.25 + rng.uniform(-0.06, 0.06)), flat=0.5) for _ in range(5)]
-    metal.export_baked("bench_tools", [(board, "pine_raw"), (plane, "maple"), (merged("Iron", iron), "steel"), (merged("Square", [stock_sq]), "coffin_wood"),
-                                       (mallet, "maple"), (merged("Offcuts", offcuts), "pine_raw"), (merged("Curls", curls), "shaving")], size=1024, recalc_normals=True)
+    # (#1547, U11's critic: "nearly bare, a smooth flat-brown painted top"; the target's bench is crowded: three or four
+    # planes, chisels, a can, offcuts, curls heaped. A fore plane at the back, a smoothing plane and a rabbet, two more
+    # chisels, a marking gauge, a pencil, a can of coffin nails, curls heaped where the plane has been going.)
+    planes, wood2, tin, nails = [], [], [], []
+    for at, kw, yaw in (((-0.3, H, -0.2), dict(L=0.56, H=0.07, W=0.07), 4.0), ((0.66, H, 0.26), dict(L=0.2, H=0.06, W=0.06, tote=False), -32.0),
+                        ((-0.62, H, -0.17), dict(L=0.24, H=0.085, W=0.03, tote=False), 70.0)):
+        st, ir = _plane((0.0, 0.0, 0.0), **kw)
+        planes.append(moved(st, yaw, (0, 1, 0), at=at))
+        iron.append(moved(ir, yaw, (0, 1, 0), at=at))
+    for x, z, yaw in ((-0.12, 0.29, 100.0), (-0.02, 0.3, 84.0)):
+        iron.append(moved(box("c", [0.15, 0.006, 0.016], (-0.075, 0.012, 0), bevel=0.001), yaw, (0, 1, 0), at=(x, H, z)))
+        wood2.append(moved(lathe("h", [(0.0, 0.0), (0.011, 0.004), (0.013, 0.05), (0.015, 0.1), (0.011, 0.112), (0.0, 0.117)], 8, axis="x"), yaw, (0, 1, 0),
+                           at=(x, H + 0.015, z)))
+    # a marking gauge (a beech stem through its fence) and a carpenter's flat pencil
+    wood2.append(moved(merged("g", [box("gs", [0.22, 0.02, 0.02], (0.0, 0.01, 0.0), bevel=0.002), box("gf", [0.03, 0.06, 0.07], (0.05, 0.03, 0.0), bevel=0.004)]),
+                       -12.0, (0, 1, 0), at=(0.22, H, 0.28)))
+    wood2.append(moved(box("pn", [0.17, 0.008, 0.012], (0, 0.004, 0), bevel=0.001), 35.0, (0, 1, 0), at=(0.98, H, 0.24)))
+    # a tin of coffin nails, open, the nails heaped in it and a few spilt
+    can_at = (1.02, H, 0.02)
+    tin.append(lathe("can", [(0.0, 0.002), (0.05, 0.0), (0.052, 0.002), (0.052, 0.11), (0.048, 0.112), (0.046, 0.11), (0.046, 0.008), (0.0, 0.008)], 18, at=can_at))
+    nails.append(blob("nh", (can_at[0], H + 0.09, can_at[2]), (0.044, 0.02, 0.044), noise=0.3, seed=3))
+    for k in range(9):
+        a = rng.uniform(0, 360)
+        nails.append(moved(box("n", [0.05, 0.004, 0.004], (0, 0.002, 0)), a, (0, 1, 0), at=(can_at[0] - 0.08 + rng.uniform(-0.06, 0.04), H, can_at[2] + rng.uniform(-0.08, 0.1))))
+    # curls heaped where the jack plane has been working the board, and drifted against the back rail
+    for _ in range(22):
+        x = rng.uniform(-0.45, 0.75)
+        curls.append(_ribbon(rng, (x, bt + rng.uniform(0.0, 0.03), 0.04 + rng.uniform(-0.15, 0.15)), flat=rng.uniform(0.3, 0.7)))
+    for _ in range(10):
+        curls.append(_ribbon(rng, (rng.uniform(-0.9, 1.0), H + rng.uniform(0.0, 0.02), -0.25 + rng.uniform(-0.04, 0.05)), flat=0.5))
+    # The top (#1547): three oak planks 70 mm thick, their joints open a hair, the finish worked and dirty (`bench_oak`).
+    W_ = 0.7
+    top = [box("tb", [2.4, 0.07, w - 0.003], (0.0, H - 0.035, z), bevel=0.006) for z, w in ((-0.235, 0.23), (0.0, 0.24), (0.235, 0.23))]
+    # The lower shelf (the member's 2.1 by 0.52, its top at 0.1825): four pine boards, and on it a tool tote, a jointer
+    # plane, a pile of offcuts, a can, a few curls fallen through.
+    S = 0.17 + 0.0125
+    shelf = [box("sb", [2.1, 0.025, 0.128], (0.0, 0.17, -0.195 + 0.13 * k), bevel=0.003) for k in range(4)]
+    tote = [box("tf", [0.6, 0.14, 0.014], (-0.6, S + 0.07, -0.1), bevel=0.002), box("tk", [0.6, 0.14, 0.014], (-0.6, S + 0.07, 0.1), bevel=0.002),
+            box("tbt", [0.6, 0.014, 0.21], (-0.6, S + 0.007, 0.0), bevel=0.002), box("te", [0.014, 0.26, 0.21], (-0.9, S + 0.13, 0.0), bevel=0.002),
+            box("te", [0.014, 0.26, 0.21], (-0.3, S + 0.13, 0.0), bevel=0.002), tube("th", [(-0.9, S + 0.24, 0.0), (-0.3, S + 0.24, 0.0)], 0.014, 8)]
+    for k in range(4):   # chisel and gouge handles stood in it, a saw's handle up its back
+        wood2.append(lathe("th", [(0.0, 0.0), (0.012, 0.0), (0.014, 0.08), (0.0, 0.1)], 8, at=(-0.75 + 0.06 * k, S + 0.1, -0.05 + 0.03 * (k % 2))))
+    wood2.append(box("sh", [0.11, 0.12, 0.024], (-0.45, S + 0.17, -0.05), bevel=0.01))
+    jp, ji = _plane((0.25, S, -0.12), L=0.62, H=0.07, W=0.07)
+    planes.append(jp)
+    iron.append(ji)
+    under_off = [moved(box("o", [rng.uniform(0.35, 0.7), 0.022, rng.uniform(0.08, 0.16)], (0, 0, 0), bevel=0.003), rng.uniform(-8, 8), (0, 1, 0),
+                       at=(0.62 + rng.uniform(-0.05, 0.05), S + 0.011 + 0.022 * k, 0.1 + rng.uniform(-0.04, 0.04))) for k in range(5)]
+    oilcan = [lathe("oc", [(0.0, 0.0), (0.05, 0.0), (0.05, 0.08), (0.02, 0.11), (0.006, 0.17), (0.0, 0.17)], 14, at=(0.0, S, 0.12))]
+    under_curls = [_ribbon(rng, (rng.uniform(-0.2, 0.9), S, rng.uniform(-0.2, 0.2)), flat=0.4) for _ in range(9)]
+    metal.export_baked("bench_tools", [(board, "pine_fresh"), (plane, "maple"), (merged("Iron", iron), "steel"), (merged("Square", [stock_sq]), "coffin_wood"),
+                                       (mallet, "maple"), (merged("Offcuts", offcuts), "pine_raw"), (merged("Curls", curls), "shaving"),
+                                       (merged("Planes", planes), "maple"), (merged("Handles", wood2), "maple"), (merged("Tin", tin), "tin"),
+                                       (merged("Nails", nails + oilcan), "japanned"), (merged("Top", top), "bench_oak"), (merged("Shelf", shelf), "pine_worn"),
+                                       (merged("Tote", tote), "pine_worn"), (merged("UnderOffcuts", under_off), "pine_rough"),
+                                       (merged("UnderCurls", under_curls), "shaving")], size=1024, recalc_normals=True)
 
 
 # === U10 (#1520) ==================================================================================================
@@ -1337,7 +1416,7 @@ def tool_rack():
         hx = [(-0.975, -0.18), (-0.45, -0.29), (0.975, -0.09), (0.975, 0.09), (-0.45, 0.29), (-0.975, 0.18)]
         sx, sz = ln / 1.95, w / 0.58
         outline = [(cx + zz * sz, 0.07 - (xx + 0.975) * sx) for xx, zz in hx]
-        lids.append(slab("l", outline, T + 0.002, T + 0.009))
+        lids.append(grained(slab("l", outline, T + 0.002, T + 0.009), (0.0, 1.0, 0.0)))   # (#1547) its grain down its length
         peg(cx, 0.0, 0.05)
     # Two panel saws, a rip and a crosscut.
     for k, cx in enumerate((-0.32, -0.1)):
@@ -1545,11 +1624,51 @@ def broom():
     metal.export_baked("broom", out, size=512, recalc_normals=True)
 
 
+# === U12 (#1547) ==================================================================================================
+def floor_litter():
+    """What lies on the workroom's floor between the stations (N.floor_litter, N.LITTER; #1547, U11's critic: "spread thin,
+    the floor between them clean"): a trail of shavings carried and kicked from one work to the next, thickest at its
+    middle and thinning to strays at its ends, a coffin board dropped across it, the wedge offcuts a toe-pincher's
+    tapered sides leave, short ends and a few nails. Along x, its middle at 0."""
+    L, Wd = N.LITTER
+    rng = random.Random(1547)
+    curls, offcuts, nails = [], [], []
+    bL, bW = N.LITTER_BOARD
+    board = grained(box("b", [bL, 0.022, bW], (0, 0, 0), bevel=0.004))
+    board = moved(board, 7.0, (0, 1, 0), at=(0.12, 0.011, Wd * 0.36), name="Board")
+
+    def y_at(x, z):   # on the dropped board where it lies (else in it: dark squares in the first bake), else the floor
+        return 0.022 if abs(x - 0.12) < bL * 0.5 + 0.2 and abs(z - Wd * 0.36) < bW * 0.5 + 0.2 else 0.0
+    for _ in range(120):
+        t = rng.uniform(-1.0, 1.0)
+        if rng.random() < abs(t) ** 1.5 * 0.7:     # thinner toward its ends
+            continue
+        x = t * L * 0.5
+        z = 0.08 * math.sin(t * 2.4 + 0.6) + rng.gauss(0.0, Wd * (0.16 + 0.18 * abs(t)))
+        curls.append(_ribbon(rng, (x, y_at(x, z), z), flat=rng.uniform(0.25, 0.55)))
+    for _ in range(6):
+        curls.append(_long_curl(rng, (rng.uniform(-0.5, 0.5) * L, 0.0, rng.gauss(0.0, 0.08)), lying=True))
+    for k in range(5):   # the shoulders' tapered offcuts: long thin wedges of the side boards
+        ln, wa = rng.uniform(0.3, 0.55), rng.uniform(0.04, 0.08)
+        wedge = grained(slab("w", [(0.0, 0.0), (ln, 0.0), (ln, wa), (0.0, 0.006)], -0.011, 0.011))
+        wedge = moved(wedge, 90.0, (1, 0, 0))
+        x, z = rng.uniform(-0.45, 0.45) * L, rng.gauss(-0.1, 0.1)
+        offcuts.append(moved(wedge, rng.uniform(0, 360), (0, 1, 0), at=(x, 0.011 + y_at(x, z), z)))
+    for k in range(4):   # short ends cut off the boards
+        x, z = rng.uniform(-0.45, 0.45) * L, rng.gauss(-0.08, 0.12)
+        offcuts.append(moved(grained(box("o", [rng.uniform(0.08, 0.24), 0.022, rng.uniform(0.15, 0.28)], (0, 0, 0), bevel=0.003)), rng.uniform(0, 180), (0, 1, 0),
+                             at=(x, 0.011 + y_at(x, z), z)))
+    for k in range(10):
+        nails.append(moved(box("n", [0.05, 0.004, 0.004], (0, 0.002, 0)), rng.uniform(0, 360), (0, 1, 0), at=(rng.uniform(-0.4, 0.4) * L, 0.0, rng.gauss(0.0, 0.12))))
+    metal.export_baked("floor_litter", [(board, "pine_heart"), (merged("Curls", curls), "shaving"), (merged("Offcuts", offcuts), "pine_fresh"),
+                                        (merged("Nails", nails), "cast_iron")], size=1024, recalc_normals=True)
+
+
 JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern,
         "ice_tools": ice_tools, "melt_sawdust": melt_sawdust, "shavings": shavings, "lids_leaning": lids_leaning,
         "zinc_pail": zinc_pail, "linens": linens, "price_board": price_board, "handle_board": handle_board, "coffin_half": coffin_half, "clamp_rack": clamp_rack,
         "bench_tools": bench_tools, "boards_leaning": boards_leaning, "tool_rack": tool_rack, "coffin_carcass": coffin_carcass,
-        "shavings_drift": shavings_drift, "saw_horse": saw_horse, "broom": broom}
+        "shavings_drift": shavings_drift, "saw_horse": saw_horse, "broom": broom, "floor_litter": floor_litter}
 
 
 def build():
