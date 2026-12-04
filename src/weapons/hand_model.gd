@@ -42,6 +42,9 @@ var _trigger := 0.0
 var _off := 0.0
 var _thumb_reach := 0.0
 var _thumb_hammer := 0.0
+## Off the grip to load and back, the hand's path bows this far (m, the gun's space, at its middle):
+## out from the gun's right side, up and back (#1566, Sean's spec: it never goes through the frame).
+const LOAD_ARC := Vector3(0.03, 0.015, 0.045)
 ## Off the grip, loading (`set_loading`): how far (0..1), and the pinch it goes to.
 var _load := 0.0
 var _load_grip := {}
@@ -158,7 +161,7 @@ func _grasp_grip(f: String, k: float, to: float) -> void:
 ## The hand off the grip, to load (#1455: the gun's in the left hand and this one works the gate, the
 ## rod and the rounds). `k` 0 on the grip .. 1 at `at` (the hand's place in this node's space), its
 ## fingers going from the grip to `grip` (HeldHand.grasp a finger) and `thumb` (a thumb pose): a
-## pinch. On the way it swings out to the gun's right, round the grip, not through it.
+## pinch. On the way it swings out to the gun's right, up and back (LOAD_ARC), not through the frame.
 func set_loading(k: float, at: Transform3D, grip: Dictionary, thumb: Array) -> void:
 	if k <= 0.0 and _load <= 0.0:
 		return
@@ -166,7 +169,7 @@ func set_loading(k: float, at: Transform3D, grip: Dictionary, thumb: Array) -> v
 	_load_grip = grip
 	_load_thumb = thumb
 	var t := _grip_at.interpolate_with(at, k)
-	t.origin += Vector3(0.035, -0.01, 0.02) * sin(k * PI)
+	t.origin += LOAD_ARC * sin(k * PI)
 	held.transform = t
 	for f: String in _grip:
 		_grasp_grip(f, k, float(grip.get(f, _grip[f])))
