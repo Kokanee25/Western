@@ -40,9 +40,10 @@ session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (
 - **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged: R3 `hewn_pine_log`, R4 `fieldstone_rubble` (unapproved: no yardstick for the materials judge), pines and grass by ValleyScatter's `place` rule, the spring on posts. Left: golden light, thinner pines, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec (861 members); Joe reaches Kett 10/10. Not built: patches, shutter, guys. Kit: #1263.
 - **The undertaker's** (#1174, `undertaker/` README): built, on its lot, its cellar dug (`CellarDig`) and walked. Props in (U1, #1181). **Grim** (#1187): old blood by its `past` (`PastStains`: Blood splats, FloorMarks stains), a smoky lamp, CellarHaze; embalming good indie. Damp waits on Sean (#1197); the black trim wants `painted_black_trim`.
-- **Stone and lime, not approved** (#928): S1 `rubble_stone`, PL1, PL2 (`rubble_stone.gdshader`, `stone_finish.gd`; LAYOUT
-  "Stone and lime") failed two judge rounds (an outline round every stone from `real_bump`). Drawn only once approved; never
-  `"trial": true` committed.
+- **Stone and lime from scans** (#928; LAYOUT "Stone and lime"): S1 approved new/few/old (judge `2026-12-04_stone_scan_r*`),
+  drawn in the jail, the doctor's chimneys, the undertaker (its cellar a PL2 region). PL1, PL2 draw with it, NOT approved:
+  round 2's tile tells (PL1's wear mask steps at 1 m; PL2's diagonal lattice seam, dark joints at 5 m). Trap: judge on the
+  GPU runner, `tools/shots_to_jpg.gd` after the lab (the runner shrinks PNGs to 960).
 - **The valley's ground and scatter** (#891, #962; LAYOUT "src/world/town_layout.gd"): scanned ground from a map baked from
   valley.json (re-bake `tools/textures/valley_ground_map.gd` when it changes), ruts, bunch grass, sage, pines, cottonwoods. Cheap
   judge `2026-11-15_valley_land2_r2_cheap`: roads good indie, streets cheap. Left: bonsai-pad clumps, pale far ground. **Trap

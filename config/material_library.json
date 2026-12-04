@@ -197,7 +197,7 @@
    "grime": 0.0, "sun_fade": 0.0, "streaks": 0.0, "joint_dirt": 0.3, "value_jitter": 0.06, "hue_jitter": 0.03, "normal_strength": 0.7
   },
   {
-   "id": "rubble_stone", "code": "S1", "family": "stone", "class": "stone", "panel_class": "common", "approved": ["few"],
+   "id": "rubble_stone", "code": "S1", "family": "stone", "class": "stone", "panel_class": "common", "approved": ["new", "few", "old"],
    "name": "Coursed rubble in lime from a scanned wall (#928): local stone in lime joints, dressed quoins, lintels, sills and coping (#860)",
    "shader": "rubble_stone", "_doc": "Drawn by rubble_stone.gdshader over the builder's stone pieces (StoneFinish), in the building's space: the rubble a photo-scan of a real wall (Poly Haven's stone_wall, 2 m; old_stone_wall some cells of the lattice), hex-tiled with a height blend against the repeat; dressed stone the rock scan. joint_level: the scan's height under which it's mortar, over which stone. Age: damp, dirt and streaks deepen, the mortar greys.",
    "wall_scan": "stone_wall", "wall2_scan": "old_stone_wall", "wall2_share": 0.0, "hex_cell": 1.1, "hex_blend": 0.08, "mirror_share": 0.4,
