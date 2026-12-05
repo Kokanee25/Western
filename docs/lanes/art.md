@@ -1,7 +1,7 @@
 # Art lane: current state
 
-Branch `claude/art-…`. Files: see CLAUDE.md "How we work". Replace your lines here at the end of a
-session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (a test fails the build over it). History: `docs/status/`.
+Branch `claude/art-…`; files in CLAUDE.md "How we work". Replace your lines at the end of a session; no
+history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 12).
 
 ## Where the look stands
 - **Realistic, toward Red Dead** (Sean 2026-11-04; DESIGN.md §4, `docs/briefs/red-dead.md`). The real
@@ -13,12 +13,9 @@ session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (
   `painted_oxblood_batten` (few, old). Buildings take finishes by name. Floors and furniture (#825):
   `floor_fir_worn` FL1 (all ages; feet's wear from the building's traffic map), `furniture_oak` FN1 (all),
   `furniture_painted_pine` FN2 (new, few); `furniture_walnut` FN3 parked (top clouds, no walnut figure).
-- **Our own sky** (#918, under the real look; LAYOUT "src/render" "The real sky"): `RealSky` swaps a
-  physically based sky in (scattering, sun and moon light, moon phase by date with day 1 full, stars
-  and the Milky Way), lights the world from it (sun colour and energy, ambient, fog), draws one sheet of
-  drifting cloud (`coverage`; `RealSky.set_coverage` for weather) and in the valley the far land (the
-  bake past 800 m and the ranges to 45 km, over the sky only). Dials `config/looks/real_sky.json`.
-  Weather (#947) is after the slice.
+- **Our own sky** (#918, under the real look; LAYOUT "src/render" "The real sky"): `RealSky`, physically based (sun,
+  moon by date with day 1 full, stars), lights the world from it, one sheet of cloud (`RealSky.set_coverage`), the far land.
+  Dials `config/looks/real_sky.json`. Weather (#947) is after the slice.
 - **Saloon B's gallery view over budget:** render CPU 5.9 ms at Sean's (lavapipe) since step 2's look (was 3.8-4.0).
 - **Goldens stale on main:** the nightly fails 69 of 84 views (porch_dusk, street_night, the outlaws...), not
   from one change; re-approving them needs each view's diff looked at, not a blanket approve.
@@ -32,7 +29,7 @@ session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (
   `RECIPE.md`); **the jail done** (#811, steps 1-6; `experiments/building_lab/jail/` README, on its valley lot).
   **The jail's stone and form** (#860, PR #927): the stepped parapet with corner piers, the cell wing a metre lower,
   the 7 ft yard wall, proud sills, lintels and coping, the walk stopping at the building. **The general store (#858): steps 1-3 done**
-  (`experiments/building_lab/store/` README: bodies 38,185 of 65,536; render CPU 1.5-2.4 ms (cellar 5.4, over); its cellar dug in the valley (#1266); the rear's gabled wing is Sean's call). **Lit** (#1053): a `Storefront` (show windows, recessed entry; PARTS.md), RoomLight's cap 12 m², RealLook `exposure_indoor` 1.7, a pale beaded ceiling; back wall card 0.110 -> 0.193. **Hollis's** (#1074): pale posts and beams, A. P. HOLLIS gilded on the show windows (`Storefront.gilt`), kit goods in the windows (real stock #1076); the dark brackets are Sean's call;
+  (`experiments/building_lab/store/` README: bodies 38,185 of 65,536; render CPU 1.5-2.4 ms (cellar 5.4, over); its cellar dug in the valley (#1266); the rear's gabled wing is Sean's call). **Lit** (#1053): a `Storefront` (PARTS.md), RealLook `exposure_indoor` 1.7, a pale beaded ceiling. **Hollis's** (#1074): pale posts and beams, A. P. HOLLIS gilded on the show windows (`Storefront.gilt`), kit goods in the windows (real stock #1076); the dark brackets are Sean's call;
   saloon B is Fable's (#848: step 1 done, below).
 - **The church** (#1203, `church/` README r7): open truss nave. Open: #1217 (ceiling), #1202 q2 (pews). Render: swap + lavapipe.
 - **The hotel** (#1220, #1226, #1247; `hotel/` README, `make_spec.py`): layout A and the kitchen wing built in the lab (15.7k members, test cap 16k); P7-P9 approved (judged without the yardstick); two judge rounds used (`results/2026-11-25_r2`: stair hall good indie, the rest cheap indie). Not on its lot till #1227. Next: P7's far hue, the dressing (prop lab), plaster #1225.
@@ -51,11 +48,12 @@ session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (
   (#1266):** a scan's `.import` must keep `mipmaps/generate=true` or the ground swims (the other scans, plaster, rock, wood, have none).
 - **Saloon B, the corner saloon** (#772, #848, #884, the stage #902, step 3 #886): `experiments/building_lab/saloon_b/` README,
   `tests/test_building_saloon_b.gd`. 7,775 members; valley bodies near Jolt's 32,768 (the jail and store need the guard raised or
-  members put to rest). Judged good indie (bar room) / cheap indie (corner, the stage: empty hall, bare proscenium). Open with Sean:
-  the roof. Wants: a dressed-timber entry, a matt floor; the cellar in the valley (#695: its trap and stair go into undug ground; its
+  members put to rest). Judged good indie (bar room) / cheap indie (corner, stage). Open with Sean: the roof. Wants: a dressed-timber entry, a matt floor; the cellar in the valley (#695: its trap and stair go into undug ground; its
   dig moves the card set's ground). Doors swing clear (`Checks.door_swings`, `test_building_doors.gd`, #1266). Traps: RECIPE "A
   two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short (restore from git).
-- **Floors and furniture, still open:** FL1's path a milky haze, FN1 laminate-looking (no pores, ray fleck): #964 (slice, week 3).
+- **The two shared systems** (#953, Sean 2026-12-05; briefs merged by #1579): `docs/briefs/bounce-light.md` (RoomLight grown into
+  each room's bounce: it's off by default and skips cellar lamps today; B1 the cellar #1574 first) and `material-layers.md` (one
+  wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
 
 ## Traps
 - The sky: Godot keeps a 24-bit depth where the card has it (no tricks behind the far plane); the scene's
@@ -75,7 +73,6 @@ session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (
   The valley under lavapipe OOMs a 15 GB box alone: draw a building in the street's desert (`line_shack/render_lab.gd`).
 - Moving the clock re-blends the look (a bridge `set` before `time` is lost); wait ~5 s after a clock jump
   before a screenshot. Try dials with `screenshots.gd --variants=` (one load).
-- `pgrep -f`/`pkill -f` match their own command; `pkill -x godot` stops every render.
 - A per-board hashed value must be a flat varying (the weave). Check a scan's grain with the test, not by eye.
 - A data texture with alpha needs `process/fix_alpha_border=false`. After a local import the Studio men's
   `.import` stubs fill in: keep them out of commits but filled locally, or the men draw white.

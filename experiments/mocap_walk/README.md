@@ -12,8 +12,8 @@ It's off unless switched on: `HumanBody.mocap_gait`, or the lab's `--mocap`.
 
     experiments/mocap_walk/fetch.sh                      # the BVH files into build/cmu/ (not in git)
     godot --headless -s res://experiments/mocap_walk/rig_rest.gd | grep '^RIG ' | cut -c5- > experiments/mocap_walk/rig_rest.json
-    python3 experiments/mocap_walk/retarget.py build/cmu/35_01.bvh --gait=walk --out=experiments/mocap_walk/clips/walk.json
-    python3 experiments/mocap_walk/retarget.py build/cmu/35_17.bvh --gait=run --out=experiments/mocap_walk/clips/run.json
+    python3 experiments/mocap_walk/retarget.py build/cmu/35_01.bvh --gait=walk --out=assets/animations/cmu_gait/walk.json
+    python3 experiments/mocap_walk/retarget.py build/cmu/35_17.bvh --gait=run --out=assets/animations/cmu_gait/run.json
     python3 experiments/physics_lab/run.py --scenario=J_run_head_front --render --follow --mocap --out=build/physics_lab/mc
 
 How a segment is retargeted (`retarget.py`):

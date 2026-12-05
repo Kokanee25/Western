@@ -26,6 +26,10 @@ concurrency:
   group: visual
   cancel-in-progress: true
 
+# Least by default (#1583): each job that writes says so itself.
+permissions:
+  contents: read
+
 jobs:
   # Whether main has changed since the last visual checks that ran to the end (a minute, no checkout):
   # an unchanged main is skipped (#504). By hand it always runs.

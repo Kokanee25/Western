@@ -142,7 +142,7 @@ impl Volume {
             }
         }
         if spall_cells > 0 && !candidates.is_empty() {
-            candidates.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap().then_with(|| a.1.to_array().cmp(&b.1.to_array())));
+            candidates.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.to_array().cmp(&b.1.to_array())));
             for (_, p) in candidates.into_iter().take(spall_cells) {
                 if self.solid(p) {
                     self.set(p, 0);
@@ -345,6 +345,17 @@ mod tests {
             island_max: 24,
             max_chunks: 6,
         }
+    }
+
+    #[test]
+    fn a_nan_in_the_spall_sorts_and_doesnt_panic() {
+        // A NaN ragged or flare (a bad tuning) made the spall's order NaN: the sort panicked (#1585).
+        let mut v = board();
+        let mut c = shot(30e-6);
+        c.ragged = f32::NAN;
+        c.flare = f32::NAN;
+        let r = v.carve(&c);
+        assert!(r.removed > 0);
     }
 
     #[test]

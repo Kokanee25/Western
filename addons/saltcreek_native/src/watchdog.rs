@@ -15,6 +15,7 @@
 //! MainLoop stage goes down only just before the Scene level, too late to start it).
 
 use godot::prelude::*;
+use crate::sync::{lock, wait_timeout};
 use std::sync::{Condvar, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
@@ -76,7 +77,7 @@ impl QuitWatchdog {
     /// (once; later calls are ignored). Call it just before `SceneTree.quit(code)`.
     #[func]
     fn arm(seconds: f64, code: i32) {
-        let mut state = STATE.lock().unwrap();
+        let mut state = lock(&STATE);
         if state.thread.is_some() || state.down {
             return;
         }
@@ -85,7 +86,7 @@ impl QuitWatchdog {
         state.thread = std::thread::Builder::new()
             .name("saltcreek-quit-watchdog".into())
             .spawn(move || {
-                let mut state = STATE.lock().unwrap();
+                let mut state = lock(&STATE);
                 while !state.down {
                     let now = Instant::now();
                     let until = state.deadline.unwrap_or(now);
@@ -97,7 +98,7 @@ impl QuitWatchdog {
                         eprintln!("[quit] still shutting down {}: ending the process (exit {}), issue #435", what, code);
                         end_now(code);
                     }
-                    state = WAKE.wait_timeout(state, until - now).unwrap().0;
+                    state = wait_timeout(&WAKE, state, until - now).0;
                 }
             })
             .ok();
@@ -106,7 +107,7 @@ impl QuitWatchdog {
     /// Whether a quit armed it (for the tests).
     #[func]
     fn armed() -> bool {
-        STATE.lock().unwrap().thread.is_some()
+        lock(&STATE).thread.is_some()
     }
 
     /// The shutdown has begun (the scene tree's root leaving it): the count starts.
@@ -117,7 +118,7 @@ impl QuitWatchdog {
 }
 
 fn start_count() {
-    let mut state = STATE.lock().unwrap();
+    let mut state = lock(&STATE);
     let now = Instant::now();
     state.cleanup_from = Some(now);
     if state.thread.is_some() {
@@ -130,7 +131,7 @@ fn start_count() {
 /// The quit got past the cleanup that can hang: stop the watchdog and wait for its thread to end.
 pub fn stand_down() {
     let (handle, took) = {
-        let mut state = STATE.lock().unwrap();
+        let mut state = lock(&STATE);
         state.down = true;
         (state.thread.take(), state.cleanup_from.map(|t| t.elapsed().as_secs_f64()))
     };

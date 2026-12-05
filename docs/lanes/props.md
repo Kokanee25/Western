@@ -2,8 +2,7 @@
 
 Branch `claude/prop-lab-…` or `claude/props-…`; brief `docs/briefs/prop-lab.md`. May edit art's `src/props/`
 and `assets/props/` (say so in each commit); members, fire or blast code go to gameplay. Replace your lines
-here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-11:
-`docs/status/current-state-2026-11-11.md` "Prop lab".
+at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test fails the build over 12).
 
 ## How props are made
 - Every prop is in `docs/PARTS.md` "Props". The kit: `assets/props/kit/`, `PropKit`/`KitProp`/`GlassProp`/
@@ -58,25 +57,22 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   (`results/2026-11-24_booze/r2/`): `glass:amber` reads opaque maroon under lamps; labels too alike (one layout, tone).
 
 ## Traps
-- `bpy`: `python3.11 -m venv ~/.venvs/bpy && ~/.venvs/bpy/bin/pip install bpy==5.0.1 pillow numpy` (pypi works); Vulkan:
-  `apt-get install mesa-vulkan-drivers`, `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json`; a room view ~5 min.
+- `bpy`: `python3.11 -m venv ~/.venvs/bpy && ~/.venvs/bpy/bin/pip install bpy==5.0.1 pillow numpy`; Vulkan:
+  `mesa-vulkan-drivers`; a room view ~5 min.
 - A kit prop's going parts (WallClock's hands) are walked by the building lab's `Checks.destructible`: they're listed there.
-- A lavapipe view ~10-15 min; never two renders (or a render and the suite) at once; Blender bakes share the CPU.
-- The valley render needs ~14 GB: on a 15 GB box add 8 GB swap (`fallocate`, `mkswap`, `swapon`) or it is OOM-killed.
+- A lavapipe view ~10-15 min; never two renders (or a render and the suite) at once. The valley render needs ~14 GB:
+  on a 15 GB box add 8 GB swap (`fallocate`, `mkswap`, `swapon`).
 - A fitted fixture is fitted to its members' own box: fit it smaller (G1's shelving, cornice and rail proud) and
   PropKit.fit squashes it, its boards no longer at the numbers its goods were placed by. `on` names its own batch only.
 - New baked pngs import uncompressed without mipmaps headless: set their .import as the doctor's (mode 2, mipmaps).
-- `gpu_render.py run FILE --name=N` writes `requests/render/N.txt`: a FILE at that path is emptied first (the pod runs a probe). Keep FILE elsewhere.
-- A same-kind member thinner than 12 mm isn't "on" the
-  one under it (CONTACT_EPSILON). The valley has no StaticBatch (glass props draw part by part).
+- `gpu_render.py run FILE`: keep FILE out of `requests/render/` (that path is emptied first).
+- A same-kind member thinner than 12 mm isn't "on" the one under it (CONTACT_EPSILON). The valley has no StaticBatch.
 - A hung cloth needs `hang_over` (a bar slips between points).
 - A use point on furniture (a bed, a table, a chair) names it (`prop`), or the fit check fails it.
 - **Props wait for their event** (#1535): kit and glass props at rest don't tick (`resting`; one shared poll a class).
   What newly moves a prop calls its `wake()` (GlassProp `rouse()`), or waits for the poll's quarter-second look (or for ever).
-- Glass props cost at rest: the doctor's ~270 dressed props add ~0.3 ms a frame at Sean's (physics carrying ~390
-  resting bodies). Their fixed
-  parts draw through the dressing's `StaticBatch` (Forward+ only; this workspace needs `mesa-vulkan-drivers`
-  or the bridge falls back to OpenGL, where neither batch runs and draws read ~2x).
+- Glass props cost at rest: the doctor's ~270 add ~0.3 ms a frame at Sean's. Their fixed parts draw through the
+  dressing's `StaticBatch` (Forward+ only: without `mesa-vulkan-drivers` the bridge is OpenGL and draws read ~2x).
 - `model_paint` refuses a StandardMaterial3D; Rodin props need mipmapped paints.
 - Every kit member is a physics body standing: put small things on a prop as its `dress`, give hollow
   members `"solid"` (the share that's material) or their weight is the box's.
@@ -85,11 +81,10 @@ here at the end of a session; no history. Keep under ~10 KB. History to 2026-11-
   are level and whose middles are over what it stands on (KitProp._set_down's ray is under each foot's middle).
 - The lab bridge's `prop_light HEIGHT` takes the kit's `light_height` (the flame); the lamp goes 0.16 under it,
   as the game places it. A chimney whose flame isn't the table lamp's: `prop:chimney_glass@<y>`.
-- The dev bridge already has `stand` (the player): the lab's stand is `prop_stand`. The old factory sheet's
-  spot before the saloon has a tied horse in view; the S1 stand is on the road east (40, 0, -5.4).
+- The dev bridge's `stand` is the player's: the lab's is `prop_stand`; the S1 stand is on the road east (40, 0, -5.4).
 - A repeated member's mesh draw isn't renumbered: lay meshed members out one by one.
-- A sandbox under ~10 GB can't render the town or the valley (lavapipe is killed loading); no `cargo` crates
-  there either (build the plugin with `tools/setup.sh`; without it the valley refuses to start). Vulkan: `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json`.
+- A sandbox under ~10 GB can't render the town or the valley; build the plugin with `tools/setup.sh` (the valley
+  refuses to start without it). Vulkan: `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json`.
 - A hanging lamp's hook goes 1 cm under a joist: they're every 0.305 from z 0.157 (dance floor), 13.417 (upper
   hall), 15.297 (rooms), underside 3.635 over the ground floor; the ties' 7.31 (`joist_z` in saloon_b_dress.py).
 - The stand puts props in the wall's shadow at noon: everything reads blue-black there (both critics said so);

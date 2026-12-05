@@ -3,7 +3,7 @@
 
     python3 tools/gpu/runpod_job.py run --bundle=B.tar.zst --request=REQ --out=DIR [--max-minutes=40]
     python3 tools/gpu/runpod_job.py sweep          # terminate any of our pods left running (> 90 min old)
-    python3 tools/gpu/runpod_job.py spend [--json=F]   # this month's pod spend, the balance, the cap
+    python3 tools/gpu/runpod_job.py spend [--json=F]   # this month's pod spend and the cap
     python3 tools/gpu/runpod_job.py --self-test    # the cap's sums, offline
 
 The budget is config/gpu_budget.json (main's copy, --budget=; #1565): the month's cap (Sean's one
@@ -18,7 +18,9 @@ and checks it's gone (GET answers 404 or TERMINATED), and writes DIR/job.json: t
 its rate, the minutes it ran and what it cost.
 
 The pod holds no secrets: it gets only a public key made for this job (the private half stays on
-the runner). RUNPOD_API_KEY is read from the environment (a repo secret) and never printed.
+the runner). RUNPOD_API_KEY is read from the environment (a repo secret) and never printed. Nothing
+this writes or prints holds the account's balance or the pod's SSH address (`scrub`, #1583): the
+repository and its Actions logs are public. The balance is only checked (a job is refused below $0.50).
 Runpod's REST API v2: https://docs.runpod.io/api-reference-v2/overview (create, get, terminate a
 pod; billing). Stdlib only.
 """
@@ -77,8 +79,17 @@ def refusal(billed, running, budget, minutes):
     return None
 
 
+ENDPOINT = re.compile(r"\b(?!127\.0\.0\.1\b|0\.0\.0\.0\b)\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b"
+                      r"|\broot@[^\s:'\"]+|\b[\w.-]+\.(?:proxy\.)?runpod\.(?:net|io)\b(?<!api\.runpod\.io)")
+
+
+def scrub(text):
+    """The text without a pod's address (an IP, root@host, a Runpod proxy host): for anything public."""
+    return ENDPOINT.sub("<pod>", str(text))
+
+
 def log(*a):
-    print(*a, flush=True)
+    print(*(scrub(x) for x in a), flush=True)
 
 
 def api(method, path, body=None, ok404=False):
@@ -284,10 +295,9 @@ def run(args):
     total, balance = spend()
     running = len([p for p in ours() if p.get("desiredStatus", p.get("status")) not in ("TERMINATED", "EXITED")])
     job["month_spend_before"] = total
-    job["balance_before"] = balance
     job["month_cap"] = float(BUDGET["month_cap_usd"])
     log(f"this month's pods so far: ${total if total is not None else '?'} of the ${BUDGET['month_cap_usd']} cap "
-        f"({running} of ours running); balance ${balance if balance is not None else '?'}")
+        f"({running} of ours running)")
     why = refusal(total, running, BUDGET, args.max_minutes)
     if why:
         job["error"] = job["refused"] = why
@@ -295,7 +305,7 @@ def run(args):
         log(why)
         return 2
     if balance is not None and balance < 0.5:
-        job["error"] = f"the Runpod balance is ${balance:.2f}: Sean adds credit (Billing in the Runpod console)"
+        job["error"] = "the Runpod balance is under $0.50: Sean adds credit (Billing in the Runpod console)"
         json.dump(job, open(os.path.join(args.out, "job.json"), "w"), indent=1)
         log(job["error"])
         return 2
@@ -346,7 +356,7 @@ def run(args):
         job["ok"] = rc == 0
         job["exit"] = rc
     except Exception as e:   # noqa: BLE001 - the pod is terminated below whatever went wrong
-        job.setdefault("error", str(e))
+        job.setdefault("error", scrub(e))
         log("error:", e)
     finally:
         gone = terminate(pod_id)
@@ -361,9 +371,8 @@ def run(args):
             amt = ((b.get("metadata") or {}).get("totals") or {}).get("totalAmount")
             if amt:
                 job["cost_billed"] = amt
-        total2, bal2 = spend()
+        total2, _ = spend()
         job["month_spend_after"] = total2
-        job["balance_after"] = bal2
         job["wall_s"] = round(time.time() - t_start)
         json.dump(job, open(os.path.join(args.out, "job.json"), "w"), indent=1)
     if not job["terminated"]:
@@ -383,6 +392,9 @@ def self_test():
     for bad in ("requests/render/out/x/godot_0.log.txt", "requests/render/out/x/pod.txt"):
         assert not re.fullmatch(r"requests/render/[^/]+\.txt", bad)
     assert re.fullmatch(r"requests/render/[^/]+\.txt", "requests/render/fp-look.txt")
+    leak = "scp ['root@213.173.110.22:/job/x'] -p 22131 at 213.173.110.22:22131 x.proxy.runpod.net; bridge 127.0.0.1:8737"
+    clean = scrub(leak)
+    assert "213." not in clean and "root@" not in clean and "proxy.runpod" not in clean and "127.0.0.1:8737" in clean, clean
     real = load_budget(None)
     assert real["month_cap_usd"] > 0 and 0 < real["warn_at"] < 1 and real["gpus"]
     log("self-test ok")
@@ -410,7 +422,7 @@ def main():
         return 0
     if a.what == "spend":
         t, b = spend()
-        d = {"month_spend": t, "balance": b, "cap": float(BUDGET["month_cap_usd"]),
+        d = {"month_spend": t, "cap": float(BUDGET["month_cap_usd"]),
              "warn_at": float(BUDGET["warn_at"]), "month": month_start().strftime("%Y-%m"), "pods": [
             {k: p.get(k) for k in ("id", "name", "status", "createdAt")} for p in ours()]}
         log(json.dumps(d))

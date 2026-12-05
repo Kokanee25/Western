@@ -3,7 +3,8 @@
 - `addons/saltcreek_native/` — the native plugin (Rust, gdext 0.5.5, `api-4-7`; `cargo build
   --release` there, copy `target/release/libsaltcreek_native.so` into its `bin/`; `cargo test
   --release` for its own tests): `volume.rs` (Pixel-factory's brick volume, cells per axis),
-  `carve.rs`, `mesh.rs` (greedy, two surfaces + collision), `pool.rs` (worker threads),
+  `carve.rs`, `mesh.rs` (greedy, two surfaces + collision), `pool.rs` (worker threads: `submit`, `each` for
+  borrowed work, a job's panic caught, joined at unload), `sync.rs` (`lock`: a poisoned lock recovered, #1585),
   `member.rs` (`VoxelMember`), `lib.rs` (`NativeBench`), `sight.rs` + `sight_geo.rs`
   (`SightWorld`, the sight service: below), `fire.rs` (`FireCore`, the fire's member tick: "src/fire"),
   `blast.rs` (`BlastCore`, `Blast.face_impulse`'s sum and `torn_stretch`'s search: "src/blast"),

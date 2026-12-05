@@ -221,3 +221,102 @@ func test_a_killing_wound_puts_him_down_till_its_over() -> void:
 	var up := await wait_until(func() -> bool: return p.is_conscious() and not joe.limp, 60 * 25)
 	check(up, "he comes to and gets up after it (conscious %s, limp %s)" % [p.is_conscious(), joe.limp])
 	check(p.alive, "alive")
+
+
+## Your shot, as the revolver fires it: the shot heard (Events.shot_fired: who was it at) and its ball.
+func _fire(from: Vector3, to: Vector3) -> void:
+	Events.shot_fired.emit(from, (to - from).normalized(), player)
+	await _shoot(from, to, player)
+
+
+## #1524 (the hideout): you fire at the men shooting at the two of you and Joe, beside your line, takes
+## your strays (by him and in him). Never grounds to turn: a word, and he ducks.
+func test_your_strays_in_a_shared_fight_never_turn_him() -> void:
+	var kett := _outlaw(Vector3(0, 0, -30))
+	var kb := kett.get_node(^"Brain") as OutlawBrain
+	await _draw()
+	await physics_frames(30)
+	kb.turn_on(player)
+	await wait_until(func() -> bool: return brain.target == kett, 60 * 6)
+	check(brain.in_a_shared_fight(), "a fight the two of you share")
+	var said: Array[String] = []
+	var hear := func(who: Node, text: String) -> void:
+		if who == joe:
+			said.append(text)
+	Events.spoke.connect(hear)
+	var eye := Vector3(0, 1.5, 0)
+	for i in 6:
+		# Your shot at Kett (its line by him), its ball by Joe (or, every third, in him).
+		var chest := (kett.parts[&"chest"] as Node3D).global_position
+		Events.shot_fired.emit(eye, (chest + Vector3(0.5, 0, 0) - eye).normalized(), player)
+		if i % 3 == 2:
+			Events.bullet_hit.emit({"person": joe, "shooter": player, "kind": &"graze"})
+		else:
+			Events.near_miss.emit(joe, player, 0.8, joe.global_position + Vector3.UP * 1.3, 250.0, false)
+		await physics_frames(40)
+	# And near misses with no shot heard at all (a ball you fired, read late): in the fight, still a word.
+	for i in 3:
+		Events.near_miss.emit(joe, player, 1.0, joe.global_position + Vector3.UP * 1.3, 250.0, false)
+		await physics_frames(40)
+	Events.spoke.disconnect(hear)
+	check(not brain.turned, "your strays by and in him, fired at Kett: he never turns (%s)" % brain.describe())
+	check(not said.has("Then I stop you."), "nor says so (%s)" % [said])
+	check(said.any(func(l: String) -> bool: return l in brain.data.lines.watch or l in brain.data.lines.your_shot), "a word (%s)" % [said])
+	check(brain.relations.stance(player) != Relations.Stance.FIGHT, "your fight isn't his to settle with you")
+
+
+## ... but two balls in him on purpose (nobody else on the line) and he turns, in a fight or not.
+func test_two_balls_in_him_on_purpose_turn_him() -> void:
+	await _draw()
+	joe.global_position = Vector3(0, 0, -6)
+	await physics_frames(10)
+	var eye := Vector3(0, 1.5, 0)
+	for i in 2:
+		var chest := (joe.parts[&"chest"] as Node3D).global_position
+		player.look_at(chest)
+		Events.shot_fired.emit(eye, (chest - eye).normalized(), player)
+		Events.bullet_hit.emit({"person": joe, "shooter": player, "kind": &"bullet"})
+		await physics_frames(20)
+	check(brain.turned, "twice in him at him: he turns (%s)" % brain.describe())
+	check_eq(brain.target, player, "his fight's with you")
+
+
+## ... in a fight too: your gun turned off Kett onto Joe, twice in him.
+func test_two_balls_in_him_on_purpose_in_a_fight_turn_him() -> void:
+	var kett := _outlaw(Vector3(0, 0, -30))
+	var kb := kett.get_node(^"Brain") as OutlawBrain
+	await _draw()
+	await physics_frames(30)
+	kb.turn_on(player)
+	await wait_until(func() -> bool: return brain.target == kett, 60 * 6)
+	joe.global_position = Vector3(8, 0, -4)
+	await physics_frames(10)
+	var eye := Vector3(0, 1.5, 0)
+	for i in 2:
+		var chest := (joe.parts[&"chest"] as Node3D).global_position
+		Events.shot_fired.emit(eye, (chest - eye).normalized(), player)
+		Events.bullet_hit.emit({"person": joe, "shooter": player, "kind": &"bullet"})
+		await physics_frames(20)
+	check(brain.turned, "twice in him at him, mid-fight: he turns (%s)" % brain.describe())
+
+
+## And once you're down he puts no more into you (#1524: three more after you'd blacked out).
+func test_no_fire_into_you_down() -> void:
+	await _draw()
+	brain._turn_on_you()
+	await physics_frames(30)
+	check(brain.turned, "turned")
+	player.wounds.stays_down = true  # (no coming round in the 6 s: the blackout's 4 s)
+	player.wounds.physiology.blood_ml = 2800.0  # out cold, blood short (as test_chaos_faults puts you down)
+	await physics_frames(5)
+	check(not player.wounds.physiology.is_conscious(), "you're out")
+	check(not brain._can_shoot_at(player), "he won't fire into a man who's down")
+	var shots := [0]
+	var count := func(_o: Vector3, _d: Vector3, who: Node) -> void:
+		if who == joe:
+			shots[0] += 1
+	Events.shot_fired.connect(count)
+	await physics_frames(60 * 6)
+	Events.shot_fired.disconnect(count)
+	check_eq(shots[0], 0, "no shots from Joe in 6 s with you down")
+	check(brain.target != player, "and he's done with you (%s)" % brain.describe())

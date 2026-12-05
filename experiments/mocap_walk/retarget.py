@@ -4,7 +4,7 @@
 strike, plus the stride's length at our leg length. Quaternions, not Euler angles: a knee or elbow
 read as Euler flips between frames (-88/163/-163) and blends through a spin.
 
-  python3 experiments/mocap_walk/retarget.py CLIP.bvh --gait=walk --out=experiments/mocap_walk/clips/walk.json
+  python3 experiments/mocap_walk/retarget.py CLIP.bvh --gait=walk --out=assets/animations/cmu_gait/walk.json
 
 The data: the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; "free for use in research
 and commercial projects worldwide"), in B. Hahne's 2010 BVH conversion (fetch.sh). The method:
