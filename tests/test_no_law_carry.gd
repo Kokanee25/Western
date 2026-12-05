@@ -114,6 +114,7 @@ func _walk(way: Array[Vector3], max_s: float) -> bool:
 	var frames := int(max_s * 60.0)
 	print("      walk: time_scale %.2f move_factor %.2f burden %.2f shove %.2f carry %.2f crouching %s winded %.2f" % [Engine.time_scale, p.move_factor, p.burden, p.shove.pace() if p.shove else 1.0, p.carry.pace(), p.is_crouching, p.composure.winded if p.composure else 0.0])
 	var stuck := 0
+	var dodges := 0  # (each one the other side and wider: #1568)
 	var last := p.global_position
 	_trail.clear()
 	for i in frames:
@@ -146,7 +147,7 @@ func _walk(way: Array[Vector3], max_s: float) -> bool:
 		if i % 60 == 59:
 			stuck = stuck + 1 if p.global_position.distance_to(last) < 0.2 else 0
 			last = p.global_position
-			if stuck == 2:
+			if stuck == 2 or (stuck == 1 and _trail.size() < 40):
 				var cols := []
 				for k in p.get_slide_collision_count():
 					var col := p.get_slide_collision(k).get_collider() as Node
@@ -161,9 +162,13 @@ func _walk(way: Array[Vector3], max_s: float) -> bool:
 				Input.action_press(&"move_back")
 				await physics_frames(20)
 				Input.action_release(&"move_back")
-				var right := posmod(stuck, 2) == 1
+				dodges += 1
+				# Right, left, wider right, wider left...: by `stuck` it was always right (the step round
+				# moves you, so `stuck` is back to 0 and never 2), and CI's walk went round the same three
+				# points every 30 s for 200 s with Earl on your shoulder (#1568).
+				var right := dodges % 2 == 1
 				Input.action_press(&"move_right" if right else &"move_left")
-				await physics_frames(50)
+				await physics_frames(mini(50 * ((dodges + 1) / 2), 150))
 				Input.action_release(&"move_right" if right else &"move_left")
 			if stuck >= 10:
 				break

@@ -291,11 +291,10 @@ func test_four_men_at_the_table_within_the_budget() -> void:
 	Prof.on = true
 	# The same four sat, the game held still: the people's part without the play.
 	g.interrupt(&"bench", true)
-	_people_at = Prof._sum.duplicate()
-	_people_frames = 0
+	_people_start(fb)
 	for i in 300:
-		_people_frames += 1
 		await physics_frames(1)
+		_people_tick(fb)
 	var still := _people_ms(fb)
 	g.let_go(&"bench")
 	g.resume()
@@ -306,11 +305,10 @@ func test_four_men_at_the_table_within_the_budget() -> void:
 	var frames := 600
 	var each: Array[float] = []
 	var was := int(Prof._sum.get(&"card_game", 0)) - int(Prof._sum.get(&"card_say", 0))
-	_people_at = Prof._sum.duplicate()
-	_people_frames = 0
+	_people_start(fb)
 	for i in frames:
-		_people_frames += 1
 		await physics_frames(1)
+		_people_tick(fb)
 		var now := int(Prof._sum.get(&"card_game", 0)) - int(Prof._sum.get(&"card_say", 0))
 		worst = maxf(worst, float(now - was) / 1000.0)
 		each.append(float(now - was) / 1000.0)
@@ -331,16 +329,43 @@ func test_four_men_at_the_table_within_the_budget() -> void:
 		m.queue_free()
 
 
-var _people_at := {}
+var _people_at := 0
 var _people_frames := 0
+var _people_seconds: Array[float] = []
 
 
-## The people's part a frame since `_people_at` (Sean's core): its timers summed (FrameBudget.parts).
-func _people_ms(fb: FrameBudget) -> float:
+func _people_us(fb: FrameBudget) -> int:
 	var us := 0
 	for k: StringName in fb.parts.people:
-		us += int(Prof._sum.get(k, 0)) - int(_people_at.get(k, 0))
-	return float(us) / 1000.0 / maxf(_people_frames, 1) * fb.clock_scale
+		us += int(Prof._sum.get(k, 0))
+	return us
+
+
+func _people_start(fb: FrameBudget) -> void:
+	_people_at = _people_us(fb)
+	_people_frames = 0
+	_people_seconds.clear()
+
+
+## Each frame: a second's mean kept every 60 frames.
+func _people_tick(fb: FrameBudget) -> void:
+	_people_frames += 1
+	if _people_frames % 60 == 0:
+		var now := _people_us(fb)
+		_people_seconds.append(float(now - _people_at) / 1000.0 / 60.0)
+		_people_at = now
+
+
+## The people's part a frame since `_people_start` (Sean's core): its timers summed
+## (FrameBudget.parts), the median of its seconds. The mean of the whole run was a shared runner's:
+## a second or two of the machine's own on CI added 0.3 ms to one side of the difference and failed
+## it (0.53-0.82 ms over the 0.5, #1568); the median second keeps the work and drops those.
+func _people_ms(fb: FrameBudget) -> float:
+	if _people_seconds.is_empty():
+		return 0.0
+	var each := _people_seconds.duplicate()
+	each.sort()
+	return each[each.size() / 2] * fb.clock_scale
 
 
 func after_all() -> void:

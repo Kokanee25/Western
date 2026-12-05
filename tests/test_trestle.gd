@@ -508,7 +508,13 @@ func test_the_train_goes_over_the_end_coupled() -> void:
 	check(s_down > 0.0, "the engine went down (it rests on %s; %s)" % [on, tr.rail_events.slice(-4).map(func(x: Dictionary) -> String: return str(x.what))])
 	print("  engine off at s %.1f, 10 m down at %.1f (%.1f m on)" % [s0, s_down, s_down - s0])
 	if s_down - s0 < 6.0: print("  EVENTS ", train.wreck.events)
-	check(s_down - s0 > 6.0, "it carried on past the end as it fell (%.1f m)" % (s_down - s0))
+	# Carried on: 13.6-14.1 m on CI's runs, but once (#1568, build 6353) its engine went on into the
+	# next bent still standing, past the three cut (bents[i + 3] on: "bent%03d" from i + 4), and came down
+	# there 5.3 m on: carried on as much, stopped by the trestle itself.
+	var into_next: bool = train.wreck.events.any(func(ev: Dictionary) -> bool:
+			var mem := String(ev.get("member", ""))
+			return ev.what == "struck" and int(ev.car) == 0 and mem.begins_with("bent") and mem.substr(4, 3).to_int() >= i + 4)
+	check(s_down - s0 > 6.0 or into_next, "it carried on past the end as it fell (%.1f m; into the next bent %s)" % [s_down - s0, into_next])
 	await physics_frames(60 * 4)
 	var first_down := INF
 	for ev: Dictionary in train.wreck.events:

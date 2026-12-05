@@ -383,7 +383,19 @@ func test_you_walk_in_through_the_door_standing() -> void:
 	up.action = &"move_forward"
 	up.pressed = false
 	Input.parse_input_event(up)
-	check(inside, "in, standing (%s)" % [m.shack.global_transform.affine_inverse() * p.global_position])
+	var held := []
+	if not inside:
+		# What holds you (#1568: CI stopped you 0.34 m short of the door line twice, where no local
+		# run did): what the capsule touched, and the door's broken pieces where they lie.
+		for k in p.get_slide_collision_count():
+			var col := p.get_slide_collision(k)
+			var n := col.get_collider() as Node
+			held.append("%s at %s" % [str(n.get_path()) if n else "?", m.shack.global_transform.affine_inverse() * col.get_position()])
+		for n: Node in m.shack.find_children("*", "StructureMember", true, false):
+			var sm := n as StructureMember
+			if String(sm.member_id).begins_with("door"):
+				held.append("%s at %s" % [sm.member_id, m.shack.global_transform.affine_inverse() * sm.global_position])
+	check(inside, "in, standing (%s; held by %s)" % [m.shack.global_transform.affine_inverse() * p.global_position, held])
 	check(not p.is_crouching, "not crouched")
 
 
