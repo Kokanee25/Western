@@ -497,8 +497,8 @@ static func stats(world: Object) -> Dictionary:
 ## The world's reload (GameReset.clear_world; review #1582 item 2, #1584): every SightWorld let go
 ## (each held a copy of every body of a world the reload throws away: a reload kept them all, and
 ## the teardown told each of them, a call a body, of every body leaving). Until this frame ends no
-## world is taken again (a question asked by the old scene before the reload's deferred swap would
-## take the whole old tree into a new one and keep it): they're answered by Jolt meanwhile.
+## world is taken again in the physics step (the old scene's men, asking before the reload's deferred
+## swap, would take the whole old tree into a new one and keep it): Jolt answers them meanwhile.
 static func clear_world() -> void:
 	reset()
 	_closed_frame = Engine.get_process_frames()
@@ -510,8 +510,10 @@ static var _closed_frame := -1
 static var _removes := 0
 
 
+## (Only in the physics step, where the game's questions come and Jolt may answer: a question from
+## outside it, Jolt can't take, so the world is started as before.)
 static func _closing() -> bool:
-	return Engine.get_process_frames() == _closed_frame
+	return Engine.get_process_frames() == _closed_frame and Engine.is_in_physics_frame()
 
 
 ## Forget every world (a test's fresh scene; the next question takes the tree again).
