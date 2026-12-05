@@ -10,6 +10,9 @@
 		"line_width": 0.9,
 		"line_reach": 45.0,
 		"line_grace": 0.35,
+		"line_width_fight": 1.8,
+		"line_reach_fight": 70.0,
+		"_line_fight": "#1524: in a fight his line is wider than you_near_m (at 0.9 m he stood beside your line at the hideout and your strays went by him) and reaches past the men at 40-50 m.",
 		"line_step": 1.8,
 		"yours_aim_deg": 7.0,
 		"yours_after_hit": 3.0,
@@ -32,6 +35,9 @@
 		"duck_s": 2.0,
 		"you_turn_after": 3,
 		"you_window_s": 20.0,
+		"you_hit_weight": 1.5,
+		"your_shot_s": 1.5,
+		"_you_1524": "#1524: only balls you fire AT him count: one whose line went by a man in the fight is a stray (a word, 'watch', and he ducks), and so is a near miss while you fight side by side. A ball in him counts you_hit_weight, one by him 1: twice in him on purpose and he turns.",
 		"seconds_between_shots": 1.6
 	},
 	"lines": {
@@ -63,7 +69,8 @@
 		"turn": [
 			"Then I stop you."
 		],
-		"your_shot": ["Harlan. That was me.", "Careful. I am on your side."]
+		"your_shot": ["Harlan. That was me.", "Careful. I am on your side."],
+		"watch": ["Watch it. I am here.", "Careful. I am beside you."]
 	},
 	"brain_lines": {
 		"_doc": "The gang brain's own moments, said Joe's way; a moment not listed here he lets pass in silence.",

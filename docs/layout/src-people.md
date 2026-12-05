@@ -405,7 +405,12 @@
   `ALLY_REACH` 60 m, and Joe's shots add to that man's pressure on him (`DRAW_EYE`). Never gives up
   or runs (`_go_to_ground`). Leaves you your man (`yours`: one you hit in the last 3 s, or hurt and in
   your sights); in your sights he'd rather another. Out of your line of fire (`line_offset`: within
-  0.9 m of it for 0.35 s, he steps 1.8 m aside). Calm, he walks behind you and to one side
+  0.9 m of it for 0.35 s, he steps 1.8 m aside; in a fight `line_width_fight` 1.8 m, `line_reach_fight` 70 m).
+  **Your balls at him** (#1116, #1524): he turns (`turned`, "Then I stop you.") on `you_turn_after` 3 inside 20 s,
+  a ball in him counting `you_hit_weight` 1.5, one by him (`you_near_m`) 1; but only balls fired AT him: a shot
+  whose line went by a man in the fight (`_line_by_a_foe`, on `Events.shot_fired`) is a stray, and so is any near
+  miss in a shared fight (`in_a_shared_fight`): a word (`watch`, `your_shot`) and out of your line, never counted.
+  Turned or not, he never fires into a man who's down (`_can_shoot_at` checks `_done_with`). Calm, he walks behind you and to one side
   (`follow_spot`; the town's ways when stuck) or waits (`told`: G with him in your view,
   `PlayerWounds`). He calls what he sees (a man to your side or behind, one loading, going round,
   down, quit; his own hits and yours; `lines` in the data, subtitled), and the gang brain's own words
