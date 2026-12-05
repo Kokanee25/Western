@@ -134,7 +134,8 @@ static func _mind(man: HumanBody) -> Dictionary:
 
 static func _player(p: Player) -> Dictionary:
 	var out := {"at": p.global_transform, "pitch": p.get_pitch_degrees(), "movement": p.movement,
-			"lacks": p.lacks.duplicate(), "weapon": _kind_of(p, p.weapon), "guns": {}}
+			"lacks": p.lacks.duplicate(), "weapon": _kind_of(p, p.weapon),
+			"drawn": p.weapon != null and p.weapon.drawn, "guns": {}}
 	for kind: StringName in Player.KIND_NODES:
 		var w := p.camera.get_node_or_null(Player.KIND_NODES[kind])
 		if w == null:
@@ -195,10 +196,15 @@ static func _apply_section(tree: SceneTree, world: Node3D, section: String, sd: 
 		"clock":
 			var clock := _clock(tree)
 			if clock and not (sd as Dictionary).is_empty():
-				clock.day = int(sd.day)
-				clock.set_time_scale(float(sd.scale))
-				clock.set_held(bool(sd.held))
-				clock.set_time(float(sd.hour))
+				# (.get throughout: a part of an older or cut-short save is put back as far as it goes,
+				# never an error; #1584)
+				clock.day = int(sd.get("day", clock.day))
+				if sd.has("scale"):
+					clock.set_time_scale(float(sd.scale))
+				if sd.has("held"):
+					clock.set_held(bool(sd.held))
+				if sd.has("hour"):
+					clock.set_time(float(sd.hour))
 		"structures":
 			var by_id := {}
 			for s: Structure in _structures(tree):
@@ -254,7 +260,8 @@ static func _apply_people(tree: SceneTree, world: Node3D, sd: Dictionary, missed
 	for id: StringName in sd:
 		var pd: Dictionary = sd[id]
 		var man: HumanBody = by_id.get(id)
-		if man == null and not bool(pd.physiology.alive) and world != null:
+		var alive := bool((pd.get("physiology", {}) as Dictionary).get("alive", true))
+		if man == null and not alive and world != null:
 			# A dead man nobody makes again (a mission's outlaw): made of what the save kept of him.
 			man = HumanBody.made_from(pd)
 			world.add_child(man)
@@ -272,7 +279,7 @@ static func _apply_people(tree: SceneTree, world: Node3D, sd: Dictionary, missed
 		return player if key == "player" else by_id.get(StringName(key))
 	for id: StringName in sd:
 		var man: HumanBody = by_id.get(id)
-		var mind: Dictionary = sd[id].get("mind", {})
+		var mind: Dictionary = (sd[id] as Dictionary).get("mind", {})
 		var brain := man.get_node_or_null(^"Brain") if man else null
 		if brain == null or mind.is_empty():
 			continue
@@ -294,25 +301,31 @@ static func apply_laid(tree: SceneTree, d: Dictionary) -> void:
 
 
 static func _apply_player(p: Player, sd: Dictionary) -> void:
-	p.global_transform = sd.at
+	if sd.get("at") is Transform3D:
+		p.global_transform = sd.at
 	p.velocity = Vector3.ZERO
-	var was := p.input_enabled
-	p.input_enabled = true
-	p.add_look(Vector2(0.0, float(sd.pitch) - p.get_pitch_degrees()), false)
-	p.input_enabled = was
-	if p.movement != sd.movement:
+	if sd.has("pitch"):
+		var was := p.input_enabled
+		p.input_enabled = true
+		p.add_look(Vector2(0.0, float(sd.pitch) - p.get_pitch_degrees()), false)
+		p.input_enabled = was
+	if sd.has("movement") and p.movement != sd.movement:
 		p.set_movement(sd.movement)
-	for kind: StringName in Player.KIND_NODES:
-		if sd.lacks.has(kind) and not p.lacks.has(kind):
-			p.lack(kind)
-		elif p.lacks.has(kind) and not sd.lacks.has(kind):
-			p.give(kind)
+	if sd.get("lacks") is Dictionary:
+		var lacks: Dictionary = sd.lacks
+		for kind: StringName in Player.KIND_NODES:
+			if lacks.has(kind) and not p.lacks.has(kind):
+				p.lack(kind)
+			elif p.lacks.has(kind) and not lacks.has(kind):
+				p.give(kind)
 	# (The rifle shares the Colt's belt: the Colt's is put back after it, so it's the one kept.)
+	var guns: Dictionary = sd.get("guns", {})
 	for kind: StringName in [&"shotgun", &"rifle", &"revolver"]:
 		var w := p.camera.get_node_or_null(Player.KIND_NODES[kind])
 		var st: Variant = w.get(&"state") if w else null
-		if st is Object and sd.guns.has(kind):
-			(st as Object).call(&"from_dict", sd.guns[kind])
+		if st is Object and guns.has(kind):
+			(st as Object).call(&"from_dict", guns[kind])
+	_apply_weapon(p, StringName(sd.get("weapon", &"")), bool(sd.get("drawn", false)))
 	if p.dynamite() and sd.has("sticks"):
 		p.dynamite().sticks = int(sd.sticks)
 		p.dynamite().bundles = int(sd.bundles)
@@ -326,6 +339,25 @@ static func _apply_player(p: Player, sd: Dictionary) -> void:
 		p.purse.load_dict(sd.purse)
 	if p.drink and sd.has("drink"):
 		p.drink.load_dict(sd.drink)
+
+
+## The gun in your hands as saved (review #1582 item 4, #1584: it was saved and never put back, so
+## a save made with the Colt out loaded with it in its holster): the one saved made yours, and
+## brought out if it was out. A save from before "drawn" was kept has it in hand, put away.
+static func _apply_weapon(p: Player, kind: StringName, drawn: bool) -> void:
+	var w := p.camera.get_node_or_null(Player.KIND_NODES.get(kind, ^"")) as WeaponViewmodel if kind != &"" else null
+	if w == null or not p.carries(w):
+		return
+	if drawn:
+		p.select_weapon(w)  # (the one in hand put away, this one out: as its key does)
+		return
+	if p.weapon == w:
+		return
+	if p.weapon:
+		p.weapon.put_away()
+		p.weapon.selected = false
+	p.weapon = w
+	w.selected = true
 
 
 # --- The file ----------------------------------------------------------------------------------
@@ -365,13 +397,28 @@ static func write(d: Dictionary, slot := "slot1") -> Error:
 		last_error = "couldn't write %s (%d)" % [tmp, err]
 		DirAccess.remove_absolute(tmp)
 		return err
+	# The swap, each step checked (#1584, review #1582 item 4: a file held open elsewhere, Windows'
+	# lock, made a step fail without a word). The old save stays the save until the new one's in.
 	if FileAccess.file_exists(path):
 		if FileAccess.file_exists(path + ".bak"):
-			DirAccess.remove_absolute(path + ".bak")
-		DirAccess.rename_absolute(path, path + ".bak")
+			err = DirAccess.remove_absolute(path + ".bak")
+			if err != OK:
+				# (the old .bak can't go: keep it, and the save, and the new one isn't put in)
+				last_error = "couldn't clear %s.bak (%d): the save's as it was" % [path, err]
+				DirAccess.remove_absolute(tmp)
+				return err
+		err = DirAccess.rename_absolute(path, path + ".bak")
+		if err != OK:
+			last_error = "couldn't move %s aside (%d): the save's as it was" % [path, err]
+			DirAccess.remove_absolute(tmp)
+			return err
 	err = DirAccess.rename_absolute(tmp, path)
 	if err != OK:
 		last_error = "couldn't put %s in place (%d)" % [path, err]
+		# (the old save back where it was, if it was moved: no moment without one)
+		if FileAccess.file_exists(path + ".bak") and not FileAccess.file_exists(path):
+			DirAccess.rename_absolute(path + ".bak", path)
+		DirAccess.remove_absolute(tmp)
 	return err
 
 
@@ -421,8 +468,9 @@ static func _read_file(path: String) -> Dictionary:
 	if packed.size() != int(h.get("check", -1)):
 		last_error = "%s is cut short" % path
 		return {}
-	var raw := packed.decompress(int(h.size), FileAccess.COMPRESSION_ZSTD)
-	var v: Variant = bytes_to_var(raw) if raw.size() == int(h.size) else null
+	var size := int(h.get("size", -1))
+	var raw := packed.decompress(size, FileAccess.COMPRESSION_ZSTD) if size > 0 else PackedByteArray()
+	var v: Variant = bytes_to_var(raw) if size > 0 and raw.size() == size else null
 	if not (v is Dictionary):
 		last_error = "%s is spoilt" % path
 		return {}
