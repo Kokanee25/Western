@@ -53,10 +53,13 @@ const ROOF_REACH := 30.0
 ## outdoors and under a roof. `exposure_indoor` (#1053, Sean's pick A on #1052): inside a building by
 ## day the eye adapts, so the exposure eases from `exposure` toward it over `indoor_ease` seconds,
 ## blended by daylight (night unchanged); the street keeps `exposure` (x1.05, Sean 2026-11-08).
+## `ssao_light_indoor` (#1502): inside a building the ambient occlusion darkens the lamps' and windows'
+## light too, not only the fill (the environment's `ssao_light_affect`, real_dials.json's 0 outside): a
+## cellar's fill is low, so with the AO on the fill alone its props met the floor with no contact shadow.
 static var dials := {
 	"exposure": 1.05, "relief": 0.004, "groove": 0.003, "specular": 0.35,
 	"sdfgi_outdoor": 1.0, "sdfgi_indoor": 0.0, "hung_energy": 1.0, "hung_reach": 1.0,
-	"exposure_indoor": 1.7, "indoor_ease": 1.0,
+	"exposure_indoor": 1.7, "indoor_ease": 1.0, "ssao_light_indoor": 0.4,
 }
 ## The hung lamps' meshes that cast a shadow under the real look (the tin shade over the flame).
 const HUNG_CASTERS := [&"Shade", &"ShadeUnder"]
@@ -80,6 +83,8 @@ var _indoors := false
 var _adapted := 0.0
 var _checked_at := Vector3.INF
 var _sdfgi := 1.0
+## real_dials.json's values as last applied (the outdoor AO share, `_ease_ssao`).
+var _dial_values := {}
 var _pending: Array[Node] = []
 var _room_state := -1
 ## The hung lamps made shaded: lamp -> the light energy this last wrote.
@@ -144,6 +149,7 @@ func _process(delta: float) -> void:
 				_filters(n, true)
 	_ease_sdfgi(delta)
 	_ease_exposure(delta)
+	_ease_ssao()
 	_retake_probes()
 	_hung_lamps()
 
@@ -303,6 +309,7 @@ func _environment(on: bool) -> void:
 	var tree := get_tree()
 	var preset := LookPreset.load_file(DIALS_PATH)
 	var values: Dictionary = preset.get("values", {})
+	_dial_values = values
 	if on:
 		for a: String in values:
 			if not _before.has(a):
@@ -335,6 +342,18 @@ func _ease_sdfgi(delta: float) -> void:
 	_sdfgi = want if _sdfgi < 0.0 else move_toward(_sdfgi, want, delta * 2.0)
 	if not is_equal_approx(env.sdfgi_energy, _sdfgi):
 		env.sdfgi_energy = _sdfgi
+
+
+## The AO's share of the direct light: `ssao_light_indoor` inside a building, real_dials.json's own outside,
+## following the eye's adapting (`_adapted`, the same ease), by day and by night.
+func _ease_ssao() -> void:
+	var env := LookPreset.environment(get_tree())
+	if env == null or not env.ssao_enabled:
+		return
+	var out := float(_dial_values.get("env.ssao_light_affect", 0.0))
+	var want := lerpf(out, float(dials.ssao_light_indoor), _adapted)
+	if not is_equal_approx(env.ssao_light_affect, want):
+		env.ssao_light_affect = want
 
 
 ## The interior probes taken again when the room's light changes (and when the look comes on).
