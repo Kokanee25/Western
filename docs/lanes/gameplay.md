@@ -23,7 +23,8 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   Traps: `sheriff.care` test `begins_with("left")`; `nolaw.carried_earl` is "yes"/"no".
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
   `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
-  Played whole (#979, `test_no_justice_whole.gd`). Open: the hideout fight's hard (C8); the jail and rides are cards;
+  Played whole (#979, `test_no_justice_whole.gd`). Joe turns only on balls fired at him (#1524: a stray in a fight is a
+  word, his line 1.8 m wide then; never fires into a man down). Open: the hideout fight's hard (C8); the jail and rides are cards;
   no line when Kett's jailed. A limp man goes through the player (#1092: the carry lays him clear, `LAY_CLEAR_M`).
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) not passed blind, Sean
   plays it (#1208); Script OK waits (#1150). The evening is in saloon B (#1230); facts still say "yard". Open: synth

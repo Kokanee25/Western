@@ -336,3 +336,84 @@ func test_joes_word_on_the_trail_knows_the_road() -> void:
 	StoryState.set_fact("sheriff.care", "left him")
 	check_eq(m.ride_line(), "ride_left", "you left him on the road")
 	m.free()
+
+
+## Your view on `at`, as the bridge's `look` turns it (yaw on you, pitch on your head).
+func _face(at: Vector3) -> void:
+	var p := _player()
+	var to := at - p.camera.global_position
+	p.rotation.y = atan2(-to.x, -to.z)
+	var was := p.input_enabled
+	p.input_enabled = true
+	p.add_look(Vector2(0.0, rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length())) - p.get_pitch_degrees()))
+	p.input_enabled = was
+
+
+## #1524 (the whole-slice playtest): Joe along, you 40 m off their fire firing at the men for 30 s, aimed
+## as loosely as a player through the bridge (seeded); Joe up near your line. He never fires at you and
+## never turns: your balls at them are never an offence to him.
+func test_joe_never_turns_on_you_for_firing_at_them() -> void:
+	var m := await _start({"arrive": true})
+	if m == null:
+		return
+	await physics_frames(10)
+	var p := _player()
+	_put(m.spot([-40.0, -4.0]))
+	m.joe.global_position = m.spot([-30.0, -2.5], 0.05)  # ahead of you, by your line to them
+	p.select_weapon(p.revolver())
+	await wait_until(func() -> bool: return p.revolver().drawn, 120)
+	await physics_frames(20)
+	var at_you := [0]
+	var watch_deed := func(actor: Node, kind: StringName, whom: Node, _at: Vector3) -> void:
+		if actor == m.joe and whom == p and kind in [&"shoot_at", &"hit"]:
+			at_you[0] += 1
+	Events.deed.connect(watch_deed)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1524
+	var fired := 0
+	for i in 25:  # one every 1.2 s: 30 s
+		var alive := m.crew.filter(func(g: Dictionary) -> bool:
+			return is_instance_valid(g.man) and (g.man as HumanBody).physiology.is_conscious())
+		if alive.is_empty() or not p.wounds.physiology.is_conscious():
+			await physics_frames(72)
+			continue
+		var man := alive[rng.randi() % alive.size()].man as HumanBody
+		var chest := (man.parts[&"chest"] as Node3D).global_position
+		_face(chest)
+		await physics_frames(6)
+		var eye := p.camera.global_position
+		var aim := (-p.camera.global_basis.z).rotated(Vector3.UP, deg_to_rad(rng.randf_range(-2.5, 2.5)))
+		await _shoot(eye, eye + aim * 60.0, p)
+		fired += 1
+		await physics_frames(72 - 12)
+	Events.deed.disconnect(watch_deed)
+	check(fired >= 10, "you fired at them (%d shots)" % fired)
+	check(not m.joe_brain.turned, "Joe never turns on you (%s)" % m.joe_brain.describe())
+	check_eq(at_you[0], 0, "never a shot from Joe at you")
+	check(not _lines_of("joe").has("Then I stop you."), "nor says so (%s)" % [_lines_of("joe")])
+
+
+## Shot down by Joe turned (#1524's playtest): the card says one thing, Joe lost (not "ride back out
+## with Joe"), and Enter is its.
+func test_down_to_joe_turned_the_card_says_joe_lost() -> void:
+	var m := await _start({"arrive": true})
+	if m == null:
+		return
+	await physics_frames(10)
+	await _open_fire(m)
+	var p := _player()
+	var shown: Array = []
+	p.wounds.shown.connect(func(text: String) -> void: shown.append(text))
+	m.joe_brain._turn_on_you()
+	p.set_meta(&"last_hit_by", m.joe)
+	p.wounds.physiology._die(&"heart")
+	var down := await wait_until(func() -> bool: return m.done, 60 * 3)
+	check(down and m.state == &"you_down", "the act's lost (%s)" % m.result())
+	var up := await wait_until(func() -> bool: return p.wounds.physiology.is_conscious(), 60 * 10)
+	check(up, "you come round")
+	var lost := m.get_node_or_null(^"JoeLost") as JoeLost
+	var told := await wait_until(func() -> bool: return lost != null and lost.over, 60 * 3)
+	check(told, "Joe lost, told")
+	check_eq(StoryState.get_fact("nojustice.ending"), "joe_lost", "the story has it")
+	await physics_frames(60 * 20)
+	check(not shown.any(func(s: String) -> bool: return s.contains(String(m.data.prompts.retry))), "and not the hideout's retry with Joe (%s)" % [shown])

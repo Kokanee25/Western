@@ -866,6 +866,14 @@ func _down_step() -> void:
 	var p := player()
 	if p == null or p.wounds == null or not p.wounds.physiology.is_conscious():
 		return
+	# Joe turned on you (#1524's playtest: "Joe shot you down, and he's long gone." over "ride back out
+	# with Joe"): one card, JoeLost's, and its Enter.
+	var lost := get_node_or_null(^"JoeLost") as JoeLost
+	if lost != null and lost.over:
+		return
+	if lost != null and (lost.turned or (joe_brain != null and is_instance_valid(joe_brain) and joe_brain.turned)):
+		lost._end(joe != null and is_instance_valid(joe) and not joe.physiology.alive)
+		return
 	if not _spoken.has("retry") and t - _down_t > float(data.get("retry_after_s", 16.0)):
 		_spoken["retry"] = t
 		var text := String(_prompts().get("retry", ""))

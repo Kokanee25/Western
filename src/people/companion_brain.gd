@@ -68,6 +68,13 @@ var costume := false
 ## Held by a scene or not (a held man isn't deaf to a gun).
 var turned := false
 var _from_you: Array[float] = []
+## How much each of your balls counts toward `you_turn_after` (#1524: a near miss 1, a ball in him
+## `you_hit_weight`), in step with `_from_you`.
+var _from_you_w: Array[float] = []
+## Your last shot (#1524, the hideout: Joe turned on you for balls you fired at Kett's men): when, and
+## whether its line went by a man in the fight (then a ball of it in or by Joe is a stray, not one at him).
+var _your_shot_t := -INF
+var _your_shot_at_them := false
 var _duck_t := 0.0
 
 
@@ -100,6 +107,7 @@ func _ready() -> void:
 	Events.person_died.connect(func(who: Node, _c: StringName) -> void: _enemy_out(who, &"down"))
 	Events.person_surrendered.connect(func(who: Node) -> void: _enemy_out(who, &"quit"))
 	Events.bullet_hit.connect(_on_any_hit)
+	Events.shot_fired.connect(_on_shot_fired)
 
 
 ## Follow this man and fight for him.
@@ -372,6 +380,14 @@ func _gone_after_hours() -> bool:
 ## the one you've just hit unless that man is on him.
 func _pick_fight(delta: float) -> void:
 	if turned and leader != null and is_instance_valid(leader):
+		if _done_with(leader):
+			# You're down (#1524: he put three more into you after you'd blacked out): it's done.
+			if target == leader:
+				target = null
+			if mood != Mood.CALM:
+				_set_mood(Mood.CALM)
+				tactic = Tactic.OPEN
+			return
 		if target != leader:
 			_start_fight(leader)
 		return
@@ -422,6 +438,8 @@ const DRAW_EYE_MAX := 4.0
 
 
 func _can_shoot_at(t: Node3D) -> bool:
+	if _done_with(t):
+		return false  # (#1524: never into a man who's down, you least of all)
 	if yours(t) and not _on_me(t):
 		stats.held_fire += 1
 		return false
@@ -487,18 +505,78 @@ func _on_near_miss(person: Node, shooter: Node, distance: float, at: Vector3, sp
 		_your_ball(false)
 
 
-## Your ball in him (`hit`) or close by him: down out of it, and a word; keep on and he answers.
-func _your_ball(hit: bool) -> void:
-	if not body.physiology.is_conscious():
+## Your shot (#1524): note whether it went at a man in the fight, so a ball of it by Joe is read as
+## the stray it is.
+func _on_shot_fired(origin: Vector3, dir: Vector3, shooter: Node) -> void:
+	if shooter != leader or leader == null or not is_inside_tree():
 		return
+	_your_shot_t = _now
+	_your_shot_at_them = _line_by_a_foe(origin, dir)
+
+
+## Did a shot from `origin` along `dir` go by a man in the fight (one fighting you or Joe, or one
+## you're fighting): within the deed's "shot at" distance of him, as DeedWatch reads it?
+func _line_by_a_foe(origin: Vector3, dir: Vector3) -> bool:
+	var d := dir.normalized()
+	for n: Node in get_tree().get_nodes_in_group(&"people"):
+		if n == body or not _enemy_kind(n) or not (n as HumanBody).physiology.is_conscious():
+			continue
+		var b := Crew.brain_of(n)
+		if b == null or b is CompanionBrain:
+			continue
+		var fighting := b.mood in [Mood.FIGHTING, Mood.RELOADING] or b.target == leader or b.target == body \
+				or relations.stance(n) == Relations.Stance.FIGHT
+		if not fighting:
+			continue
+		var at := (n as Node3D).global_position + Vector3.UP * 1.2
+		var along := (at - origin).dot(d)
+		if along < 0.0 or along > DeedWatch.SHOT_RANGE:
+			continue
+		# (DeedWatch's 2.2 m, or ~3.5 degrees off him at range: your aim at 45 m is that loose)
+		if (origin + d * along).distance_to(at) < maxf(DeedWatch.SHOT_AT_WITHIN, along * 0.06):
+			return true
+	return false
+
+
+## A fight he's in with you: the men about are fighting, or he is.
+func in_a_shared_fight() -> bool:
+	return _fight_on or mood in [Mood.FIGHTING, Mood.RELOADING]
+
+
+## Was your ball (in him or by him) one you fired at him: not one fired at a man in the fight, and
+## not a near miss while the two of you are fighting side by side (#1524)?
+func _at_him(hit: bool) -> bool:
+	if _now - _your_shot_t < float(tune.get("your_shot_s", 1.5)) and _your_shot_at_them:
+		return false  # fired at one of them: a stray
+	return hit or not in_a_shared_fight()
+
+
+## Your ball in him (`hit`) or close by him: down out of it, and a word; keep on and he answers.
+## Only the balls you fire at him count toward that (#1524): a stray in a shared fight gets a word
+## ("Watch it.") and he ducks, never turns. A ball in him counts `you_hit_weight` (twice on purpose
+## turns him); one by him 1.
+func _your_ball(hit: bool) -> void:
+	if not body.physiology.is_conscious() or turned:
+		return
+	if not _at_him(hit):
+		# (No ducking where he stands: that held him in your line, ball after ball, at the hideout.
+		# Out of it, now, by the widest margin.)
+		_call(&"your_shot" if hit else &"watch", self, 4.0)
+		_decide("stray", "your ball %s him, fired at %s" % ["in" if hit else "by", "one of them" if _your_shot_at_them else "the fight"])
+		if in_your_line():
+			_line_t = maxf(_line_t, float(tune.line_grace))
+		return
+	_duck_t = float(tune.get("duck_s", 2.0))
 	_from_you.append(_now)
+	_from_you_w.append(float(tune.get("you_hit_weight", 1.5)) if hit else 1.0)
 	var window := float(tune.get("you_window_s", 20.0))
 	while not _from_you.is_empty() and _now - _from_you[0] > window:
 		_from_you.pop_front()
-	_duck_t = float(tune.get("duck_s", 2.0))
-	if turned:
-		return
-	if _from_you.size() >= int(tune.get("you_turn_after", 3)):
+		_from_you_w.pop_front()
+	var weight := 0.0
+	for w in _from_you_w:
+		weight += w
+	if weight >= float(tune.get("you_turn_after", 3)) - 0.001:
 		_turn_on_you()
 	else:
 		_say_line(&"your_shot" if hit else &"stop", _from_you.size() == 1)
@@ -630,9 +708,19 @@ func _spot_in_your_line(at: Vector3) -> bool:
 	var fwd := -cam.global_transform.basis.z
 	var v := at + Vector3.UP * 1.2 - cam.global_position
 	var along := v.dot(fwd)
-	if along < 0.5 or along > float(tune.line_reach):
+	if along < 0.5 or along > _line_reach():
 		return false
-	return (v - fwd * along).length() < float(tune.line_width) * 1.5
+	return (v - fwd * along).length() < _line_width() * 1.5
+
+
+## How wide and far your line of fire is to him: wider and longer in a fight (#1524: at 0.9 m he
+## stood by your line at the hideout and your strays went by him at 1-1.5 m, `you_near_m`).
+func _line_width() -> float:
+	return float(tune.get("line_width_fight", tune.line_width)) if in_a_shared_fight() else float(tune.line_width)
+
+
+func _line_reach() -> float:
+	return float(tune.get("line_reach_fight", tune.line_reach)) if in_a_shared_fight() else float(tune.line_reach)
 
 ## How far off your line of fire his chest is, signed (+ your right), or INF if he isn't in front of
 ## your gun (or it's away).
@@ -644,19 +732,19 @@ func line_offset() -> float:
 	var fwd := -cam.global_transform.basis.z
 	var v := (body.parts[&"chest"] as Node3D).global_position - cam.global_position
 	var along := v.dot(fwd)
-	if along < 0.5 or along > float(tune.line_reach):
+	if along < 0.5 or along > _line_reach():
 		return INF
 	var off := v - fwd * along
 	var right := cam.global_transform.basis.x
 	var lateral := off.length()
-	if lateral > float(tune.line_width) * 2.0:
+	if lateral > _line_width() * 2.0:
 		return INF
 	return lateral * (1.0 if off.dot(right) >= 0.0 else -1.0)
 
 
 func in_your_line() -> bool:
 	var o := line_offset()
-	return o != INF and absf(o) < float(tune.line_width)
+	return o != INF and absf(o) < _line_width()
 
 
 func _watch_line(delta: float) -> void:
@@ -688,7 +776,9 @@ func _watch_line(delta: float) -> void:
 				# where your gun never points.
 				_line_to = p.global_position + right.normalized() * side * 2.0 + p.global_transform.basis.z * 0.5
 			else:
-				_line_to = body.global_position + right.normalized() * side * float(tune.line_step)
+				# (clear of the line by a margin, however wide it is now)
+				var step := maxf(float(tune.line_step), _line_width() - absf(o) + 0.8)
+				_line_to = body.global_position + right.normalized() * side * step
 			_line_step = 1.5 if _line_fails == 0 else 4.0
 			stats.line_steps += 1
 			_decide("out of your line", "in front of your gun %.1f s" % _line_t)
