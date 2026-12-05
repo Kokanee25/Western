@@ -1,3 +1,0 @@
-Selected GPU 0: NVIDIA RTX A4000, type: 2
-vkcube: ./cube/cube.c:1212: demo_prepare_buffers: Assertion `!err' failed.
-Aborted (core dumped)
