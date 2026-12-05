@@ -20,7 +20,9 @@ func jump_to_next() -> void:
 	var m: Marker3D = markers[_index]
 	if m.has_meta(&"builds") and not m.has_meta(&"built"):
 		m.set_meta(&"built", true)
-		load(String(m.get_meta(&"builds"))).build(get_parent())
+		var builds := String(m.get_meta(&"builds"))
+		if ResourceLoader.exists(builds):  # a lab's script: not in the exported game (experiments/ is excluded, #1586)
+			load(builds).build(get_parent())
 	player.global_position = m.global_position
 	player.velocity = Vector3.ZERO
 	player.rotation = Vector3(0.0, m.global_rotation.y, 0.0)
