@@ -1,4 +1,4 @@
-# #1502: the cellar lit (lavapipe, 960x540; the GPU runner refused: the month's pods at $10.15 of the $9 cap)
+# #1502: the cellar lit (lavapipe 960x540; then the GPU, `requests/render/out/undertaker-cellar-light-2/`, sheet_gpu.jpg, $0.05: the same picture)
 
 renders/ the nine views and `ice_bin_night`, sheet.jpg, critic.md (the one blind round).
 
