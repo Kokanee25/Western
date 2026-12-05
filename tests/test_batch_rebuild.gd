@@ -123,8 +123,19 @@ func test_the_rebuild_keeps_to_its_frame() -> void:
 		s._rebuild_dirty_batches()
 	check(Structure._batch_frame == frame, "counted against this frame")
 	var ms := Structure._batch_frame_us / 1000.0
-	print("    main thread this frame: %.1f ms over %d structures (budget %.1f)" % [ms, stores.size(), Structure.BATCH_FRAME_MS])
-	check(ms < Structure.BATCH_FRAME_MS + 3.0, "within the frame's budget, give or take the last piece (%.1f ms)" % ms)
+	var units := Structure._batch_frame_units
+	var piece := 0
+	for s in stores:
+		for key: Array in s._batch_members:
+			piece = maxi(piece, (s._batch_members[key] as Array).size())
+	print("    main thread this frame: %.1f ms, %d members over %d structures (budget %.1f ms; %d members under World.deterministic)" % [
+			ms, units, stores.size(), Structure.BATCH_FRAME_MS, Structure.BATCH_FRAME_MEMBERS])
+	if World.deterministic:
+		# The tests run deterministic (run_tests.gd), where the budget is the members counted, not the
+		# wall clock: the ms were the runner's speed (3-14 ms on CI's shared cores for the same work, #1568).
+		check(units <= Structure.BATCH_FRAME_MEMBERS + piece, "within the frame's budget, give or take the last piece (%d members, the biggest piece %d)" % [units, piece])
+	else:
+		check(ms < Structure.BATCH_FRAME_MS + 3.0, "within the frame's budget, give or take the last piece (%.1f ms)" % ms)
 	var left := 0
 	for s in stores:
 		left += s._batch_dirty.size()

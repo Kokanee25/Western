@@ -224,6 +224,7 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 	elif collider is StructureMember:
 		var member := collider as StructureMember
 		info.member_id = member.member_id
+		info.shooter = b.shooter  # (whose ball's in the wall: ShotHoles, #1495)
 		if member.kind != &"glass" and _ricochet(b, hit, surface_of(member, hit.normal), info):
 			member.add_hole(hit.position, null, b.diameter * 0.5)  # a gouge where it glanced
 			return remaining * b.velocity.length() / maxf(sqrt(2.0 * e_before / maxf(b.mass, 1e-6)), 1e-3)

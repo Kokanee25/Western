@@ -135,7 +135,7 @@ func build() -> void:
 	walls.clear()
 	# What the last build made that isn't a member (Structure.rebuild frees only those).
 	for c in get_children():
-		if c == _furnish or String(c.name).begins_with("Ramp_") or c.name in [&"InteriorAmbient", &"RoomHaze", &"CellarHaze", &"PastStains"]:
+		if c == _furnish or String(c.name).begins_with("Ramp_") or c.name in [&"InteriorAmbient", &"RoomHaze", &"CellarHaze", &"CellarAmbient", &"CellarSeal", &"PastStains"]:
 			c.free()
 	_furnish = Node3D.new()
 	_furnish.name = "Furnishings"
@@ -314,7 +314,40 @@ func _add_interior_ambient() -> void:
 		return
 	probe.size = Vector3(width, probe.size.y, depth)
 	var cel: Dictionary = spec.get("cellar", {})
-	if cel.get("dig", false):
+	var cellar_probe: ReflectionProbe = null
+	if cel.get("dig", false) and light.has("cellar_fill"):
+		# A cellar with its own fill (#1502): no window lights it, so the house's day fill (the windows' share
+		# of the rooms upstairs) lit its rooms flat by day and its lamps lit nothing. Its own probe from its
+		# floor to the middle of the floor's boards over it, one level day and night (its lamps and their
+		# bounces do the rest); the house's from there up. The two meet, never overlap: a point in both takes
+		# their mean, and the boards' faces would.
+		var mid := float(_lv.ground) - float(_fr.floor_board.thick) * 0.5
+		var hi := probe.position.y + probe.size.y * 0.5
+		probe.size.y = hi - mid
+		probe.position.y = (hi + mid) * 0.5
+		var r: Array = cel.rect
+		var lo := float(_lv.cellar)
+		var cf: Dictionary = light.cellar_fill
+		cellar_probe = ReflectionProbe.new()
+		cellar_probe.name = "CellarAmbient"
+		cellar_probe.size = Vector3(float(r[2]) - float(r[0]), mid - lo, float(r[3]) - float(r[1]))
+		cellar_probe.position = Vector3((float(r[0]) + float(r[2])) * 0.5, (mid + lo) * 0.5, (float(r[1]) + float(r[3])) * 0.5)
+		cellar_probe.interior = true
+		cellar_probe.box_projection = true
+		cellar_probe.intensity = probe.intensity
+		cellar_probe.blend_distance = 0.05
+		cellar_probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+		var cc: Array = cf.get("colour", [1.0, 0.82, 0.62])
+		cellar_probe.ambient_color = Color(cc[0], cc[1], cc[2])
+		cellar_probe.ambient_color_energy = float(cf.energy)
+		cellar_probe.update_mode = ReflectionProbe.UPDATE_ONCE
+		# DayCycle sets an interior probe's level from these (one level: the cellar knows no day).
+		cellar_probe.set_meta(&"night_ambient", float(cf.energy))
+		cellar_probe.set_meta(&"day_ambient", float(cf.energy))
+		cellar_probe.add_to_group(&"interior_ambient")
+		add_child(cellar_probe)
+		_cellar_seal(mid)
+	elif cel.get("dig", false):
 		# A cellar a man walks in (#1174): the fill reaches down to its floor (below the building's 0 the
 		# sky's ambient lit its stone blue, and the box's edge drew a dark band across it at that height).
 		var lo := float(_lv.cellar)
@@ -353,6 +386,52 @@ func _add_interior_ambient() -> void:
 		var c: Array = light.fill
 		set_meta(&"room_fill", Color(c[0], c[1], c[2]))
 		probe.ambient_color = Color(c[0], c[1], c[2])
+
+
+## The floor over a cellar made light-tight (#1502): the noon sun through the windows came down the 4 mm
+## joints between the floor's boards and drew dashed streaks on the cellar's flags (the ice room's; gone by
+## night: build/diag's noon and 1 am renders). A shadow-only sheet in the middle of the boards over the
+## cellar, its floor's openings (the hatch) cut out of it: the boards' top lit from above and their
+## underside by the cellar's lamps, as before, nothing through the joints. Not drawn, no collision.
+## (A hole broken in the floor over the cellar stays dark under it: the sheet isn't a member.)
+func _cellar_seal(y: float) -> void:
+	var r: Array = (spec.cellar as Dictionary).rect
+	var holes: Array[Rect2] = []
+	for f: Dictionary in spec.floors:
+		if String(f.get("level", "")) != "ground":
+			continue
+		for o: Dictionary in f.get("openings", []):
+			if o.has("rect"):
+				var h: Array = o.rect
+				holes.append(Rect2(float(h[0]), float(h[1]), float(h[2]) - float(h[0]), float(h[3]) - float(h[1])))
+	var xs := [float(r[0]), float(r[2])]
+	var zs := [float(r[1]), float(r[3])]
+	for h in holes:
+		xs.append_array([clampf(h.position.x, xs[0], xs[1]), clampf(h.end.x, xs[0], xs[1])])
+		zs.append_array([clampf(h.position.y, zs[0], zs[1]), clampf(h.end.y, zs[0], zs[1])])
+	xs.sort()
+	zs.sort()
+	var seal := Node3D.new()
+	seal.name = "CellarSeal"
+	add_child(seal)
+	for i in xs.size() - 1:
+		for k in zs.size() - 1:
+			var cell := Rect2(xs[i], zs[k], xs[i + 1] - xs[i], zs[k + 1] - zs[k])
+			if cell.size.x < 0.001 or cell.size.y < 0.001:
+				continue
+			var open := false
+			for h in holes:
+				if h.encloses(cell):
+					open = true
+			if open:
+				continue
+			var mi := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(cell.size.x, 0.004, cell.size.y)
+			mi.mesh = box
+			mi.position = Vector3(cell.get_center().x, y, cell.get_center().y)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			seal.add_child(mi)
 
 
 ## Every outer door and window, for RoomLight (its soft sky or moon light just inside each): {wall
@@ -714,17 +793,39 @@ func _cellar() -> void:
 	var x_hi := float(r[2]) - (t if float(r[2]) > width - 0.01 else t * 0.5)
 	var z_lo := float(r[1]) + (t if float(r[1]) < 0.01 else t * 0.5)
 	var z_hi := float(r[3]) - (t if float(r[3]) > depth - 0.01 else t * 0.5)
-	var x := x_lo
 	var i := 0
-	while x < x_hi - 0.05:
-		var x1 := minf(x + flag, x_hi)
+	if c.get("courses", false):
+		# Laid in courses (#1502: a 1 m grid read as tiles): each course its own depth, its flags their own
+		# lengths, the joints broken course to course; tight joints (the jail's 6 mm), seeded by the building.
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(String(structure_id) + "/cellar/flags")
 		var z := z_lo
 		while z < z_hi - 0.05:
-			var z1 := minf(z + flag, z_hi)
-			add_member("cellar/flag/%02d" % i, &"sill", &"stone", Vector3(x1 - x - 0.01, 0.08, z1 - z - 0.01), Vector3((x + x1) * 0.5, floor + 0.04, (z + z1) * 0.5))
-			i += 1
+			var z1 := minf(z + flag * rng.randf_range(0.55, 0.9), z_hi)
+			if z_hi - z1 < flag * 0.3:
+				z1 = z_hi
+			var x := x_lo + 0.0
+			var first := true
+			while x < x_hi - 0.05:
+				var x1 := minf(x + flag * (rng.randf_range(0.3, 0.75) if first else rng.randf_range(0.6, 1.2)), x_hi)
+				first = false
+				if x_hi - x1 < flag * 0.3:
+					x1 = x_hi
+				add_member("cellar/flag/%02d" % i, &"sill", &"stone", Vector3(x1 - x - 0.006, 0.08, z1 - z - 0.006), Vector3((x + x1) * 0.5, floor + 0.04, (z + z1) * 0.5))
+				i += 1
+				x = x1
 			z = z1
-		x = x1
+	else:
+		var x := x_lo
+		while x < x_hi - 0.05:
+			var x1 := minf(x + flag, x_hi)
+			var z := z_lo
+			while z < z_hi - 0.05:
+				var z1 := minf(z + flag, z_hi)
+				add_member("cellar/flag/%02d" % i, &"sill", &"stone", Vector3(x1 - x - 0.01, 0.08, z1 - z - 0.01), Vector3((x + x1) * 0.5, floor + 0.04, (z + z1) * 0.5))
+				i += 1
+				z = z1
+			x = x1
 	# Its posts under the girders.
 	var g: Array = _fr.girder.section
 	var top := float(_fr.foundation.top)
@@ -3535,7 +3636,10 @@ func _stone_finish() -> void:
 		var rng := hash(m.member_id)
 		var seed := float(rng % 100000) / 100000.0
 		var c := (0.012 + 0.008 * seed) if dressed else (0.02 + 0.025 * seed)
-		if id.contains("/flag_") or id.contains("/fill_") or id.begins_with("pier/"):
+		# (A cellar's flags too, #1502: `cellar/flag/NN` missed the match, took a rubble arris up to 4.5 cm
+		# and their joints drew as hard dark grooves across the floor. Not dressed: dressed, the rubble
+		# flags drew smooth and pale as tiles.)
+		if id.contains("/flag_") or id.begins_with("cellar/flag/") or id.contains("/fill_") or id.begins_with("pier/"):
 			c = 0.008
 		var mi := m.drawn_node()
 		mi.mesh = StoneFinish.piece_mesh(m.size, faces[i] if m.transform.basis.is_equal_approx(Basis()) else 0, c, seed, dressed)

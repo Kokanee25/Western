@@ -3,9 +3,12 @@ name: Stranded-PR alarm
 # (#1470's session, 2026-12-03): auto-merge (#1410) waits for a green "Test and build", so a PR whose
 # build went red sat unseen. When a PR's "Test and build" fails and the PR has auto-merge set,
 # tools/pr_red.py comments on the PR and its issue naming the failing jobs and tests, and posts one
-# line to the session log. Once per head commit. workflow_run runs main's copy of this file and
-# script with main's token, never the PR's code. A change to the script or this file is tried as a
-# dry run in its own PR on the newest such red (nothing posted; the run's summary says what it would).
+# line to the session log. Once per head commit. The builds watched: a PR's own (pull_request) and
+# the ones started by hand on a claude/ branch (workflow_dispatch: pr_current.yml after merging main
+# in, render.yml after committing results, a session's `since=`), which a PR's auto-merge waits on
+# too (#1583). workflow_run runs main's copy of this file and script with main's token, never the
+# PR's code. A change to the script or this file is tried as a dry run in its own PR, in a job whose
+# token can only read (#1583: PR code never runs with a write token); nothing posted.
 
 on:
   workflow_run:
@@ -14,11 +17,16 @@ on:
   pull_request:
     paths: [".github/workflows/pr_red.yml", "tools/pr_red.py"]
 
+permissions: {}
+
 jobs:
   alarm:
     if: >-
-      github.event_name == 'pull_request'
-      || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'pull_request')
+      github.event_name == 'workflow_run'
+      && github.event.workflow_run.conclusion == 'failure'
+      && (github.event.workflow_run.event == 'pull_request'
+          || (github.event.workflow_run.event == 'workflow_dispatch'
+              && startsWith(github.event.workflow_run.head_branch, 'claude/')))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -29,16 +37,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.sha || github.event.repository.default_branch }}
+          ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: tools
+          persist-credentials: false
       - name: Self-test
         run: python3 tools/pr_red.py --self-test
       - name: Tell the PR, its issue and the session log
         env:
           GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
-          if [ "${{ github.event_name }}" = pull_request ]; then
-            python3 tools/pr_red.py --latest --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            python3 tools/pr_red.py --run=${{ github.event.workflow_run.id }} | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
+          set -o pipefail
+          python3 tools/pr_red.py --run="$RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  dry-run:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+          persist-credentials: false
+      - name: Self-test
+        run: python3 tools/pr_red.py --self-test
+      - name: What it would post (the newest such red)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          python3 tools/pr_red.py --latest --dry-run | tee -a "$GITHUB_STEP_SUMMARY"

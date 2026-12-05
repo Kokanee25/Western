@@ -44,10 +44,12 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   (town.json `tag`, `*` beat), a face and gesture on the beat over his chore. Open: mission lines (`config/moments/`)
   untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
 - **The real card game** (#1294; LAYOUT CardGame "The real game", "Your cheat", PlayerCards): unjudged on a real screen.
-  From No Law's next night the miner and loudmouth sit with the drifter (#1427). **Your cheat** (#1483, `TableCheat`):
-  R held through your deal (off the bottom) or your draw (a palm); seen only by eyes on your hands in the light;
-  answered look..gun by temper, stakes, regard; refused a seat `refuse_days`. Lines PROPOSED (#1150). Open: no tells read;
-  nobody draws over a hand (no townsman carries a gun at the table).
+  **Your cheat** (#1483, `TableCheat`): R held through your deal or draw; seen only by eyes on your hands in the light;
+  answered look..gun; refused a seat `refuse_days`. Open: no tells read; nobody draws over a hand.
+- **A hole you shot in the saloon** (#1495, `ShotHoles`; LAYOUT "src/people"): held by who saw you fire or sees the hole;
+  the next evening a regular points at it and tells it, made up or slipped (who, at whom, the night); the barkeep's
+  `holed_wall`. Lines PROPOSED (#1150). Open: only saloon B's room (no other building's walls); the regular's point is
+  unjudged on screen; #1274's rows left after #1484.
 
 - **The drink** (#1292, PlayerDrink): unjudged on screen; only the valley's bar has a BarService.
 - **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
@@ -85,9 +87,7 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 
 - **The Bridge Is Out, stretch** (#1383-#1399, landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
 
-- **Balls into walks and men** (#1459, `tests/test_boardwalk_shot.gd`, `test_ball_through_men.gd`): every walk stands as
-  built (`test_valley_town`); a ball pays a man's skin in and out (`Anatomy.SKIN_J_PER_CM2`). Lab records
-  `walk_members_broken`, `most_people_one_ball`. Items 3-10 of #1459 open.
+- **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
 ## Open problems
 - **The valley's people tests** (#925): sample a people test's odds by running its scene many times in one
@@ -97,13 +97,15 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
   (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
 - **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py` (LAYOUT "CI"); ~870 after #1519; next cut: superseded men (s1 beside s2).
+- **CI security** (#1583, LAYOUT "CI"): GPU results on `gpu-renders`; PR dry-runs read-only. Left: #1582 item 9's minutes.
 
 ## Traps
-- A collapse that changes with test order follows the physics state: run it after churns
-  (`test_collapse_steady`'s `_churn`), find the hit that differs (#1357).
+- A collapse that changes with test order: run it after `test_collapse_steady`'s `_churn` (#1357).
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
-- A red only CI shows: replay its shard's earlier files from a temporary test that runs first in its shard (#1284).
+- A red only CI shows: replay its shard's earlier files (#1284). Two CI fails alike to the digit while local passes: look for a loop in the test's own walker or a wall-clock check (#1568).
 - A test that places you by a body: measure the margin to E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked on main (5998).
+- Native plugin (#1585): lock with `sync::lock` (recovers poison), never `.lock().unwrap()`; `sort_by` floats with
+  `total_cmp`; borrowed work across threads is `pool::each`, never threads spawned per call.
 - A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.
 - Never measure two games at once; compare alternately. `--deterministic` keeps the workers' merges off:
   crashes in threaded paths need runs without it.
@@ -113,3 +115,5 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   gang off (use the rope range).
 - `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
 - **The Colt in first person** (#1455): `docs/briefs/fp-view.md`; lines in `docs/lanes/characters.md`.
+  Motion (#1566, calls #1570) and reload hands (#1572): dials in `RevolverViewmodel` (`LOAD_TIP`, `CASE_W`, `ROD_INDEX` 30,
+  `L_WRAP_MIN`, `BOW_OPENING`) and `HandModel.FINGERS_LEAD`; pads by `HeldHand.pad_in`; the left index's wrap waits on Sean (#1570).

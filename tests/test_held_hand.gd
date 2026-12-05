@@ -68,7 +68,7 @@ func test_the_metahuman_hands_are_cut_with_their_sleeves() -> void:
 	for side in ["r", "l"]:
 		var s := HeldHand.source(side)
 		check((s.parts as Array).size() >= 3, "%s: skin, cuff and sleeve (%d parts)" % [side, (s.parts as Array).size()])
-		check(int(s.triangles) > 3000 and int(s.triangles) < 12000, "%s: his hand cut down, the cloth on it (%d triangles)" % [side, int(s.triangles)])
+		check(int(s.triangles) > 3000 and int(s.triangles) < 26000, "%s: his hand whole since #1557 (no faceted knuckles), the folded cloth on it (%d triangles)" % [side, int(s.triangles)])
 		check(not (s.rests as Dictionary).has("upper_arm_" + side), "%s: cut below the elbow (option 2)" % side)
 		check(float((s.rest_curl as Dictionary)["finger_middle_%s_1" % side]) > 5.0, "%s: his rest hand half closed" % side)
 	var h := HeldHand.new(true)

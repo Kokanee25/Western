@@ -123,6 +123,8 @@ func build() -> void:
 			mi.custom_aabb = AABB(Vector3(-0.6, -0.6, -0.6), Vector3(1.2, 1.2, 1.2))
 			_skeleton.add_child(mi)
 			mi.skeleton = NodePath("..")
+			if part.get("sways", false):
+				SleeveSway.attach(mi)
 			if mesh == null:
 				mesh = mi
 	_pose()
@@ -261,16 +263,18 @@ func close_until(finger: String, touch: Callable, space: Transform3D, lo := 0.0,
 
 ## After `close_until`: the knuckle kept where it touched (`base`, the grasp's bend), its two outer
 ## joints bent on, together, until the fingertip's own skin touches too (a finger wrapping a narrow grip
-## curls round it at the tip; it doesn't stop with the tip in the air). Returns the extra degrees.
-func wrap_tip(finger: String, touch: Callable, space: Transform3D, base: float, most := 60.0) -> float:
-	var e := 0.0
+## curls round it at the tip; it doesn't stop with the tip in the air). Returns the extra degrees: from
+## `least` (bent that far before a touch counts), `least` where it never touches.
+func wrap_tip(finger: String, touch: Callable, space: Transform3D, base: float, most := 60.0, least := 0.0) -> float:
+	var e := least
+	most = maxf(most, least + 30.0)
 	while e <= most:
 		curl(finger, [base * GRASP[0], base * GRASP[1] + e, base * GRASP[2] + e])
 		if touch.call(finger_skin(finger, space, 2, 2)):
 			return e
 		e += CLOSE_STEP * 2.0
-	curl(finger, [base * GRASP[0], base * GRASP[1], base * GRASP[2]])
-	return 0.0
+	curl(finger, [base * GRASP[0], base * GRASP[1] + least, base * GRASP[2] + least])
+	return least
 
 
 ## A finger's tip (its last bone's end) in `space`.
@@ -282,13 +286,55 @@ func tip_in(finger: String, space: Transform3D) -> Vector3:
 	return space * (b.global_transform * (tip_dir(b) * float(lengths[finger][-1])))
 
 
+## A finger's pad (#1572): the skin on the palm side of its last bone, midway along `PAD_AT` of the way
+## out from its joint (a little back from the tip), where it presses on what it holds; in `space`. Without skin (the
+## painted hands) a point on the bone's line, `BONE_RADIUS` out towards the palm.
+const PAD_AT := Vector2(0.45, 0.85)
+
+
+func pad_in(finger: String, space: Transform3D) -> Vector3:
+	var bones: Array = fingers.get(finger, [])
+	if bones.is_empty():
+		return Vector3.ZERO
+	var b := bones[-1] as Node3D
+	var d := tip_dir(b)
+	var length := float(lengths[finger][-1])
+	var axis := b.global_transform * (d * length * (PAD_AT.x + PAD_AT.y) * 0.5)
+	var palm := pad_facing(finger, Transform3D.IDENTITY)
+	var side := "r" if right else "l"
+	_pose()
+	# Out from the bone's line to the skin's furthest reach towards the palm (along the band): a fixed spot
+	# on a flat pad, not whichever skin point happens to stand out most.
+	var out := -INF
+	var inv := b.global_transform.affine_inverse()
+	for p in surface_points("finger_%s_%s_%d" % [finger, side, bones.size() - 1], 0.0, true):
+		var along := (inv * p).dot(d) / maxf(length, 0.001)
+		if along >= PAD_AT.x and along <= PAD_AT.y:
+			out = maxf(out, (p - axis).dot(palm))
+	var best := axis + palm * (out if out > -INF else BONE_RADIUS)
+	return space * best
+
+
+## The way a finger's pad faces (in `space`): where its last bone's end goes as the finger curls (the
+## bone's turn about its own Z, towards the palm).
+func pad_facing(finger: String, space: Transform3D) -> Vector3:
+	var bones: Array = fingers.get(finger, [])
+	if bones.is_empty():
+		return Vector3.ZERO
+	var b := bones[-1] as Node3D
+	var sx := -1.0 if right else 1.0
+	return (space.basis * (b.global_transform.basis * (Vector3.BACK.cross(tip_dir(b)) * sx))).normalized()
+
+
 ## The thumb's root turn that brings its tip nearest `target` (in `space`), its bends `bend1` and
 ## `bend2`: a coarse search over the root's turns (`THUMB_SEARCH` degrees), then a finer one round
-## the best. Returns the pose ([root, bend1, bend2]) and leaves the thumb in it.
+## the best. Returns the pose ([root, bend1, bend2]) and leaves the thumb in it. `at`, if given, says
+## which point of the thumb to bring there (in `space`) instead of its tip: its pad, say.
 const THUMB_SEARCH := [-60.0, 90.0, 15.0]
 
 
-func reach_thumb(target: Vector3, space: Transform3D, bend1: float, bend2: float) -> Array:
+func reach_thumb(target: Vector3, space: Transform3D, bend1: float, bend2: float,
+		at := Callable()) -> Array:
 	var best := Vector3.ZERO
 	var best_d := INF
 	var lo: float = THUMB_SEARCH[0]
@@ -306,7 +352,7 @@ func reach_thumb(target: Vector3, space: Transform3D, bend1: float, bend2: float
 				for z: float in xs:
 					var r := Vector3(x, y, z) + (centre if pass_i == 1 else Vector3.ZERO)
 					thumb_pose(r, bend1, bend2)
-					var d := tip_in("thumb", space).distance_to(target)
+					var d := (tip_in("thumb", space) if not at.is_valid() else at.call() as Vector3).distance_to(target)
 					if d < best_d:
 						best_d = d
 						best = r
@@ -444,10 +490,18 @@ func _arm_to_shoulder(inv: Transform3D, side: String, rests: Dictionary, w: Vect
 const PRIVATE_ARMS := "res://assets/people/private/harlan_fp.glb"
 ## The upper arm's length where the hands are cut below the elbow (m, shoulder to elbow: a man's).
 const UPPER_ARM := 0.3
-## His skin's albedo multiplied by this (less red: a weathered hand, not a pink one).
-const SKIN_TINT := Color(0.9, 0.86, 0.84)
-## The shirt's cuff's linen multiplied by this (unbleached and a day worn, not white).
-const CUFF_TINT := Color(0.7, 0.66, 0.58)
+## His skin's albedo multiplied by this. The weathering is painted into his hands' own texture now
+## (#1557, `tools/blender/fp_arms.py` paint_skin: sun, the tan line, veins, dirt), so this is nearly white.
+const SKIN_TINT := Color(0.97, 0.96, 0.95)
+## How much light scatters under his skin (#1557: at 0.15 the hand took a lamp's whole colour and
+## glowed orange in a lit room; a working hand is thick-skinned and dull).
+const SKIN_SCATTER := 0.05
+## The shirt's cuff's cloth multiplied by this (unbleached and a week worn, not white).
+const CUFF_TINT := Color(0.74, 0.70, 0.62)
+## The coat's wool lifted (#1557, the critic: a black slab in the street's shade; the weave was lost).
+const COAT_TINT := Color(1.46, 1.44, 1.41)   # x2.3 in linear light
+## The cuff's and sleeve's shader (the weave, the grime in the vertex colours, the sway).
+const CLOTH_SHADER := "res://src/bodies/shaders/held_cloth.gdshader"
 ## Where a cut-off forearm (option 2's hands) runs back to: this far from the shoulder in the camera's
 ## space (down and a little back), so the sleeve leaves the view's bottom edge (#914).
 const FP_ELBOW_DROP := Vector3(0.0, -0.45, 0.1)
@@ -600,7 +654,7 @@ static func source(side: String) -> Dictionary:
 			var cm := _cut(c, skel, names, alias, to_hand, {}, si)
 			if cm:
 				parts.append({"name": String(c.name).to_pascal_case() + ("" if si == 0 else str(si)), "mesh": cm,
-						"material": _own_material(c, false, si)})
+						"material": _own_material(c, false, si), "sways": String(c.name).to_lower().begins_with("fp_sleeves")})
 				out["triangles"] = int(out.triangles) + cm.surface_get_array_index_len(0) / 3
 	out["parts"] = parts
 	root.free()
@@ -761,9 +815,21 @@ static func _own_material(mi: MeshInstance3D, skin: bool, surf := 0) -> Material
 		# (the cheap judge, #914), so a little less red, and his skin a little drier.
 		std.albedo_color = SKIN_TINT
 		std.roughness = maxf(std.roughness, 0.6)
+		std.metallic_specular = 0.35
 		std.subsurf_scatter_enabled = true
-		std.subsurf_scatter_strength = 0.15
+		std.subsurf_scatter_strength = SKIN_SCATTER
 		std.subsurf_scatter_skin_mode = true
+	elif std.albedo_texture != null and std.normal_texture != null and ResourceLoader.exists(CLOTH_SHADER):
+		# Cloth: the weave in its own shader (no gloss, the folds' shading and grime from the vertex
+		# colours, the sway). The buttons (no texture) stay as they are.
+		var cloth := ShaderMaterial.new()
+		cloth.shader = load(CLOTH_SHADER) as Shader
+		cloth.set_shader_parameter(&"albedo_tex", std.albedo_texture)
+		cloth.set_shader_parameter(&"normal_tex", std.normal_texture)
+		cloth.set_shader_parameter(&"orm_tex", std.roughness_texture)
+		cloth.set_shader_parameter(&"normal_strength", 1.4)
+		cloth.set_shader_parameter(&"tint", CUFF_TINT if String(mi.name).to_lower().begins_with("fp_cuffs") else COAT_TINT)
+		return cloth
 	else:
 		std.uv1_scale = Vector3.ONE
 		# The grime in the vertex colours multiplies the weave (dust, sweat at the cuff's edge).

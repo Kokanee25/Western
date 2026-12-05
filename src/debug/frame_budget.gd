@@ -45,6 +45,44 @@ extends Resource
 ## This workspace's core against Sean's (2.1 / 3.25 GHz): the bench scales its wall-clock numbers
 ## by this before comparing them with the budgets.
 @export var clock_scale := 0.65
+## The probe's time (`probe_us`) on this workspace's core, where `clock_scale` holds (#1580: 1,111-1,163 us
+## over fifteen calls, 2026-12-05).
+@export var probe_ref_us := 1120.0
+
+static var _machine := 0.0
+
+
+## `clock_scale` for the machine this runs on (#1580, Sean's A: CI's shared runners are slower than
+## this workspace, and four men playing cards came out 0.62 ms over a 0.5 ms budget there, 0.3 here):
+## the probe timed here against `probe_ref_us`, so a slower machine's milliseconds count for less.
+## Timed once a run (static). Use it where a test holds wall-clock ms to a budget.
+func machine_scale() -> float:
+	if _machine <= 0.0:
+		var here := probe_us()
+		_machine = clock_scale * (probe_ref_us / here if probe_ref_us > 0.0 and here > 0.0 else 1.0)
+		_machine = clampf(_machine, clock_scale * 0.4, clock_scale * 1.5)
+		print("FrameBudget: this machine's probe %.0f us (this workspace's %.0f): scale %.3f" % [here, probe_ref_us, _machine])
+	return _machine
+
+
+## A fixed piece of script work like a brain's tick (vectors, a dictionary, an array), its best time
+## of `runs` short runs (a hundred: ~0.1 s) in microseconds: the least the machine needs for it, a busy runner's stalls left out.
+static func probe_us(runs := 100) -> float:
+	var best := INF
+	for run in runs:
+		var t0 := Time.get_ticks_usec()
+		var d := {}
+		var a: Array[Vector3] = []
+		var v := Vector3(0.3, 1.0, -0.7)
+		for i in 4000:
+			v = (v.cross(Vector3.UP) + Vector3(i % 7, 0.5, -1.0)).normalized() * 1.0001
+			d[i % 97] = v.length_squared() + float(d.get((i * 31) % 97, 0.0))
+			if i % 4 == 0:
+				a.append(v)
+		if a.size() != 1000 or d.size() != 97:
+			push_error("FrameBudget: the probe went wrong")
+		best = minf(best, float(Time.get_ticks_usec() - t0))
+	return best
 
 
 ## Which part a Prof system belongs to (&"" for a count, not a time: `q_*` lines, `n_*`; and for

@@ -416,7 +416,10 @@ const HELD_METALLIC := 0.8
 const HELD_ROUGHNESS := 1.5
 
 
-static func held_albedo(root: Node, swaps: Dictionary) -> void:
+## `worn` (#1557, the Colt): the held maps are a worn gun's own bake (`saa_paint.py --worn`), so its
+## metal is taken as baked (`metallic` 1), its normal map is laid on (`normal`: scratches, pits, the
+## wood's pores) and the ORM's red is its occlusion (`ao`: the hollows stay dark in any light).
+static func held_albedo(root: Node, swaps: Dictionary, worn := {}) -> void:
 	var made := {}
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		if mi.mesh == null:
@@ -431,11 +434,22 @@ static func held_albedo(root: Node, swaps: Dictionary) -> void:
 			if not made.has(mat):
 				var copy := mat.duplicate() as StandardMaterial3D
 				copy.albedo_texture = load(swaps[path]) as Texture2D
-				copy.metallic *= HELD_METALLIC
+				copy.metallic *= float(worn.get("metallic", HELD_METALLIC))
 				# The ORM's three maps too, where a held ORM is given (`held_grade.py --orm`).
 				for slot: StringName in [&"roughness_texture", &"metallic_texture", &"ao_texture"]:
 					var tex := copy.get(slot) as Texture2D
 					if tex and swaps.has(tex.resource_path):
 						copy.set(slot, load(swaps[tex.resource_path]))
+				if worn.has("normal") and ResourceLoader.exists(worn.normal):
+					copy.normal_enabled = true
+					copy.normal_texture = load(worn.normal) as Texture2D
+					copy.normal_scale = float(worn.get("normal_scale", 1.0))
+				if worn.get("ao", false) and copy.roughness_texture:
+					copy.ao_enabled = true
+					copy.ao_texture = copy.roughness_texture
+					copy.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+					copy.ao_light_affect = float(worn.get("ao_light", 0.35))
+				if worn.has("specular"):
+					copy.metallic_specular = float(worn.specular)
 				made[mat] = copy
 			mi.set_surface_override_material(s, made[mat])

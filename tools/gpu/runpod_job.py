@@ -3,16 +3,24 @@
 
     python3 tools/gpu/runpod_job.py run --bundle=B.tar.zst --request=REQ --out=DIR [--max-minutes=40]
     python3 tools/gpu/runpod_job.py sweep          # terminate any of our pods left running (> 90 min old)
-    python3 tools/gpu/runpod_job.py spend          # this month's pod spend and the balance
+    python3 tools/gpu/runpod_job.py spend [--json=F]   # this month's pod spend and the cap
+    python3 tools/gpu/runpod_job.py --self-test    # the cap's sums, offline
 
-`run`: checks this month's spend is under the cap (MONTH_CAP), makes a pod with a GPU from GPUS
-(the first with capacity), waits for its SSH, copies the bundle (the game, imported, with its
+The budget is config/gpu_budget.json (main's copy, --budget=; #1565): the month's cap (Sean's one
+setting), the dearest hourly rate a pod may cost, the cards to try. `run` refuses a job when the
+month's billed pods, plus a worst case for every pod of ours still running and for this job (the
+max rate for its --max-minutes), would pass the cap: billing lags by minutes and runs on other
+branches go at once, so "under the cap now" alone let jobs through (Dec 2026: $10.15 against $9).
+If billing can't be read it refuses too. Then it makes a pod with a GPU from the budget's cards
+(the cheapest with capacity, never above the max rate), waits for its SSH, copies the bundle (the game, imported, with its
 native plugin and Godot) over, runs tools/gpu/pod_job.sh on it, copies DIR back, terminates the pod
 and checks it's gone (GET answers 404 or TERMINATED), and writes DIR/job.json: the pod, the GPU,
 its rate, the minutes it ran and what it cost.
 
 The pod holds no secrets: it gets only a public key made for this job (the private half stays on
-the runner). RUNPOD_API_KEY is read from the environment (a repo secret) and never printed.
+the runner). RUNPOD_API_KEY is read from the environment (a repo secret) and never printed. Nothing
+this writes or prints holds the account's balance or the pod's SSH address (`scrub`, #1583): the
+repository and its Actions logs are public. The balance is only checked (a job is refused below $0.50).
 Runpod's REST API v2: https://docs.runpod.io/api-reference-v2/overview (create, get, terminate a
 pod; billing). Stdlib only.
 """
@@ -20,6 +28,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -31,16 +40,56 @@ import urllib.request
 API = "https://api.runpod.io/v2"
 NAME = "saltcreek-render"
 IMAGE = "runpod/base:1.0.2-ubuntu2204"   # Runpod's own: starts sshd from PUBLIC_KEY
-# Smallest cards that run Vulkan well first; the RTX 2000 Ada is the Shadow's (Sean's) card.
-GPUS = ["NVIDIA RTX 2000 Ada Generation", "NVIDIA RTX A4000", "NVIDIA RTX 4000 Ada Generation",
-        "NVIDIA RTX A5000", "NVIDIA GeForce RTX 3090", "NVIDIA RTX A4500", "NVIDIA GeForce RTX 4090"]
-CLOUDS = ["SECURE", "COMMUNITY"]
-MONTH_CAP = 9.0          # USD: refuse a job once the month's pods have cost this (Sean: ask before $10)
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BUDGET_FILE = os.path.join(ROOT, "config", "gpu_budget.json")
 STALE_MIN = 90           # a pod of ours older than this is a leftover: sweep terminates it
+BUDGET = {}              # config/gpu_budget.json, loaded in main()
+
+
+def load_budget(path=None):
+    """The budget: main's copy when the workflow fetched it (--budget=), else this checkout's."""
+    for p in (path, BUDGET_FILE):
+        if p and os.path.exists(p) and os.path.getsize(p) > 0:
+            b = json.load(open(p))
+            b["_from"] = p
+            return b
+    sys.exit("no config/gpu_budget.json: nothing started")
+
+
+def reserve(budget, minutes):
+    """The most one job of `minutes` can cost: the dearest rate a pod may have, for all of them."""
+    return float(budget["max_rate_per_hour"]) * minutes / 60.0
+
+
+def committed(billed, running, budget, minutes):
+    """What the month will have cost if every running pod of ours and this job run their full time."""
+    return billed + (running + 1) * reserve(budget, minutes)
+
+
+def refusal(billed, running, budget, minutes):
+    """None when the job may start, else why not (a clear line for the log, job.json and the comment)."""
+    cap = float(budget["month_cap_usd"])
+    if billed is None:
+        return "Runpod's billing couldn't be read, so the month's spend is unknown: no pod started (try again later)"
+    total = committed(billed, running, budget, minutes)
+    if total > cap:
+        return (f"the GPU's monthly cap: this month's pods have cost ${billed:.2f}; with {running} still running and "
+                f"this job's worst case (${reserve(budget, minutes):.2f} each) that could reach ${total:.2f}, past the "
+                f"${cap:.2f} cap (config/gpu_budget.json, Sean's setting). Render on software, or ask Sean (#1565)")
+    return None
+
+
+ENDPOINT = re.compile(r"\b(?!127\.0\.0\.1\b|0\.0\.0\.0\b)\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b"
+                      r"|\broot@[^\s:'\"]+|\b[\w.-]+\.(?:proxy\.)?runpod\.(?:net|io)\b(?<!api\.runpod\.io)")
+
+
+def scrub(text):
+    """The text without a pod's address (an IP, root@host, a Runpod proxy host): for anything public."""
+    return ENDPOINT.sub("<pod>", str(text))
 
 
 def log(*a):
-    print(*a, flush=True)
+    print(*(scrub(x) for x in a), flush=True)
 
 
 def api(method, path, body=None, ok404=False):
@@ -134,23 +183,28 @@ def sweep():
 
 
 def catalog_order():
-    """GPUS, those with capacity now first (by price); the rest after, in case the catalog is wrong."""
+    """The budget's cards, those with capacity now first (by price, none above the max rate); the rest
+    after, in case the catalog is wrong (create() still drops a pod dearer than the max rate)."""
+    gpus, clouds = BUDGET["gpus"], BUDGET["clouds"]
     code, b = api("GET", "/catalog/gpus?include=AVAILABILITY&product=POD&cloud=ALL")
     if code != 200:
-        return [(g, c) for g in GPUS for c in CLOUDS]
+        return [(g, c) for g in gpus for c in clouds]
+    cap_rate = float(BUDGET["max_rate_per_hour"])
     have = {}
     for g in (b or {}).get("gpus", []):
-        if g.get("id") in GPUS:
+        if g.get("id") in gpus:
             have[g["id"]] = g
     good, rest = [], []
-    for g in GPUS:
-        for c in CLOUDS:
+    for g in gpus:
+        for c in clouds:
             info = have.get(g, {})
             price = (info.get("price") or {}).get(c.lower())
             avail = str(info.get("availability") or "").upper()
             item = (g, c)
+            if price and float(price) > cap_rate:
+                continue   # dearer than the budget allows here: never tried
             if info and info.get(c.lower()) and price and avail not in ("", "NONE", "UNAVAILABLE"):
-                good.append((price, GPUS.index(g), item))
+                good.append((price, gpus.index(g), item))
             else:
                 rest.append(item)
     return [i for _, _, i in sorted(good)] + rest
@@ -164,7 +218,12 @@ def create(pubkey, run_name):
                         "NVIDIA_VISIBLE_DEVICES": "all"}}
         code, p = api("POST", "/pods", body)
         if code == 201 and p and p.get("id"):
-            log(f"pod {p['id']}: {gpu}, {cloud}, ${p.get('cost')}/h")
+            rate = float(p.get("costPerHr") or p.get("cost") or 0)
+            if rate > float(BUDGET["max_rate_per_hour"]):   # the catalog's price was stale: don't keep it
+                log(f"pod {p['id']}: {gpu}, {cloud} at ${rate}/h, over the budget's "
+                    f"${BUDGET['max_rate_per_hour']}/h: terminated:", terminate(p["id"]))
+                continue
+            log(f"pod {p['id']}: {gpu}, {cloud}, ${rate}/h")
             return p
         if code == 202 and p:   # queued: we never ask to queue, but cancel it if it happens
             api("DELETE", "/queued-pods/" + str(p.get("id")), ok404=True)
@@ -224,20 +283,29 @@ def run(args):
         json.dump(job, open(os.path.join(args.out, "job.json"), "w"), indent=1)
         log(job["error"])
         return 2
-    total, balance = spend()
-    job["month_spend_before"] = total
-    job["balance_before"] = balance
-    log(f"this month's pods so far: ${total if total is not None else '?'}; balance ${balance if balance is not None else '?'}")
-    swept = sweep()
-    if swept:
-        job["swept"] = swept
-    if total is not None and total >= MONTH_CAP:
-        job["error"] = f"this month's pods have cost ${total:.2f}, at the ${MONTH_CAP:.0f} cap: ask Sean (#1411)"
+    if args.request and not re.fullmatch(r"requests/render/[^/]+\.txt", os.path.relpath(args.request, ROOT)
+                                         if os.path.isabs(args.request) else args.request):
+        job["error"] = f"{args.request} isn't a request (only requests/render/<name>.txt are): no pod started"
         json.dump(job, open(os.path.join(args.out, "job.json"), "w"), indent=1)
         log(job["error"])
         return 2
+    swept = sweep()
+    if swept:
+        job["swept"] = swept
+    total, balance = spend()
+    running = len([p for p in ours() if p.get("desiredStatus", p.get("status")) not in ("TERMINATED", "EXITED")])
+    job["month_spend_before"] = total
+    job["month_cap"] = float(BUDGET["month_cap_usd"])
+    log(f"this month's pods so far: ${total if total is not None else '?'} of the ${BUDGET['month_cap_usd']} cap "
+        f"({running} of ours running)")
+    why = refusal(total, running, BUDGET, args.max_minutes)
+    if why:
+        job["error"] = job["refused"] = why
+        json.dump(job, open(os.path.join(args.out, "job.json"), "w"), indent=1)
+        log(why)
+        return 2
     if balance is not None and balance < 0.5:
-        job["error"] = f"the Runpod balance is ${balance:.2f}: Sean adds credit (Billing in the Runpod console)"
+        job["error"] = "the Runpod balance is under $0.50: Sean adds credit (Billing in the Runpod console)"
         json.dump(job, open(os.path.join(args.out, "job.json"), "w"), indent=1)
         log(job["error"])
         return 2
@@ -252,7 +320,7 @@ def run(args):
         return 3
     pod_id = pod["id"]
     job.update({"pod": pod_id, "gpu": (pod.get("gpu") or {}).get("id"), "cloud": pod.get("cloud"),
-                "rate_per_hour": pod.get("cost"), "data_center": pod.get("dataCenterId")})
+                "rate_per_hour": pod.get("costPerHr") or pod.get("cost"), "data_center": pod.get("dataCenterId")})
     open(os.path.join(args.out, "pod_id"), "w").write(pod_id)   # for the workflow's always() terminate
     t_pod = time.time()
     rc = 1
@@ -263,7 +331,7 @@ def run(args):
             raise RuntimeError(job["error"])
         if p:
             job["data_center"] = p.get("dataCenterId") or job.get("data_center")
-            job["rate_per_hour"] = p.get("cost") or job.get("rate_per_hour")
+            job["rate_per_hour"] = p.get("costPerHr") or p.get("cost") or job.get("rate_per_hour")
         job["ready_s"] = round(time.time() - t_pod)
         pod_ = Pod(host, port, key)
         for _ in range(24):   # sshd comes up a little after RUNNING
@@ -288,7 +356,7 @@ def run(args):
         job["ok"] = rc == 0
         job["exit"] = rc
     except Exception as e:   # noqa: BLE001 - the pod is terminated below whatever went wrong
-        job.setdefault("error", str(e))
+        job.setdefault("error", scrub(e))
         log("error:", e)
     finally:
         gone = terminate(pod_id)
@@ -303,9 +371,8 @@ def run(args):
             amt = ((b.get("metadata") or {}).get("totals") or {}).get("totalAmount")
             if amt:
                 job["cost_billed"] = amt
-        total2, bal2 = spend()
+        total2, _ = spend()
         job["month_spend_after"] = total2
-        job["balance_after"] = bal2
         job["wall_s"] = round(time.time() - t_start)
         json.dump(job, open(os.path.join(args.out, "job.json"), "w"), indent=1)
     if not job["terminated"]:
@@ -313,9 +380,33 @@ def run(args):
     return 0 if job["ok"] else 1
 
 
+def self_test():
+    b = {"month_cap_usd": 30.0, "max_rate_per_hour": 0.30}
+    assert abs(reserve(b, 60) - 0.30) < 1e-9
+    assert refusal(10.0, 0, b, 60) is None
+    assert refusal(29.71, 0, b, 60) is not None          # 29.71 + 0.30 > 30
+    assert refusal(29.2, 2, b, 60) is not None           # two running: 29.2 + 3 x 0.30 = 30.1
+    assert refusal(28.0, 2, b, 60) is None
+    assert refusal(None, 0, b, 60) is not None           # billing unknown: refuse
+    assert refusal(9.73, 0, {"month_cap_usd": 9.0, "max_rate_per_hour": 0.3}, 60) is not None
+    for bad in ("requests/render/out/x/godot_0.log.txt", "requests/render/out/x/pod.txt"):
+        assert not re.fullmatch(r"requests/render/[^/]+\.txt", bad)
+    assert re.fullmatch(r"requests/render/[^/]+\.txt", "requests/render/fp-look.txt")
+    leak = "scp ['root@213.173.110.22:/job/x'] -p 22131 at 213.173.110.22:22131 x.proxy.runpod.net; bridge 127.0.0.1:8737"
+    clean = scrub(leak)
+    assert "213." not in clean and "root@" not in clean and "proxy.runpod" not in clean and "127.0.0.1:8737" in clean, clean
+    real = load_budget(None)
+    assert real["month_cap_usd"] > 0 and 0 < real["warn_at"] < 1 and real["gpus"]
+    log("self-test ok")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["run", "sweep", "spend", "terminate"])
+    ap.add_argument("what", nargs="?", choices=["run", "sweep", "spend", "terminate"])
+    ap.add_argument("--budget", help="the budget file (the workflow passes main's copy)")
+    ap.add_argument("--json", help="spend: also write the figures here")
+    ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--bundle")
     ap.add_argument("--request")
     ap.add_argument("--out", default="build/gpu_out")
@@ -323,13 +414,20 @@ def main():
     ap.add_argument("--pod")
     ap.add_argument("--max-minutes", type=int, default=40)
     a = ap.parse_args()
+    BUDGET.update(load_budget(a.budget))
+    if a.self_test:
+        return self_test()
     if a.what == "sweep":
         log("swept", sweep())
         return 0
     if a.what == "spend":
         t, b = spend()
-        log(json.dumps({"month_spend": t, "balance": b, "cap": MONTH_CAP, "pods": [
-            {k: p.get(k) for k in ("id", "name", "status", "createdAt")} for p in ours()]}))
+        d = {"month_spend": t, "cap": float(BUDGET["month_cap_usd"]),
+             "warn_at": float(BUDGET["warn_at"]), "month": month_start().strftime("%Y-%m"), "pods": [
+            {k: p.get(k) for k in ("id", "name", "status", "createdAt")} for p in ours()]}
+        log(json.dumps(d))
+        if a.json:
+            json.dump(d, open(a.json, "w"), indent=1)
         return 0
     if a.what == "terminate":
         ok = terminate(a.pod)

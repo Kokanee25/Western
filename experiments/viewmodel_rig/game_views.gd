@@ -112,7 +112,7 @@ func _run() -> void:
 	quit()
 
 
-## Close looks at the hand on the gun: from its right, its left and from above, 30 cm off.
+## Close looks at the hand on the gun: from its right, its left and from above, 30 cm off; and at\n## the right hand's pinch, 15 cm off.
 func _close(vm: Node3D, base: String) -> void:
 	var model: Node3D = vm.get(&"model")
 	var gt := model.global_transform.orthonormalized()
@@ -121,10 +121,23 @@ func _close(vm: Node3D, base: String) -> void:
 	c.near = 0.01
 	c.fov = 40.0
 	world.add_child(c)
-	for side: String in ["right", "left", "top"]:
-		var off: Vector3 = {"right": Vector3(0.3, 0.02, 0.05), "left": Vector3(-0.3, 0.02, 0.05), "top": Vector3(0.05, 0.3, 0.06)}[side]
+	# "grip" (#1557): the fingers round the grip, from the gun's left, below and behind.
+	# "under" (#1572): the guard and the left hand's wrap round its front, from below and to the right.
+	for side: String in ["right", "left", "top", "grip", "under"]:
+		var off: Vector3 = {"right": Vector3(0.3, 0.02, 0.05), "left": Vector3(-0.3, 0.02, 0.05), "top": Vector3(0.05, 0.3, 0.06),
+				"grip": Vector3(-0.2, -0.1, 0.16), "under": Vector3(0.12, -0.2, -0.08)}[side]
 		c.global_position = gt * off
-		c.look_at(at, gt.basis.y if side != "top" else -gt.basis.z)
+		c.look_at(at if side != "grip" else gt * Vector3(0.0, -0.05, 0.04), gt.basis.y if side != "top" else -gt.basis.z)
+		c.current = true
+		await _frames(3)
+		root.get_texture().get_image().save_png("%s_%s.png" % [base, side])
+	# "pinch", "pinch_front" (#1572): the right hand's pinch close, from below its palm and from in front.
+	var held: Node3D = (vm.get(&"hand") as Node).get(&"held")
+	var pinch: Vector3 = held.global_transform * (vm.get(&"_r_pinch") as Vector3)
+	for side: String in ["pinch", "pinch_front"]:
+		var off: Vector3 = {"pinch": Vector3(0.1, -0.1, -0.04), "pinch_front": Vector3(0.0, -0.02, -0.15)}[side]
+		c.global_position = pinch + gt.basis * off
+		c.look_at(pinch, gt.basis.y)
 		c.current = true
 		await _frames(3)
 		root.get_texture().get_image().save_png("%s_%s.png" % [base, side])
@@ -401,6 +414,10 @@ func _stage() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# The valley's own ambient occlusion (scenes/valley.tscn), so fingers on steel shade here as there (#1557).
+	env.ssao_enabled = true
+	env.ssao_radius = 0.8
+	env.ssao_intensity = 1.6
 	if fog:
 		env.volumetric_fog_enabled = true
 		env.volumetric_fog_density = 0.006

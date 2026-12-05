@@ -211,27 +211,25 @@ paid on every turn of every session.
   lines (finished work, old traps) if you're over. `tests/test_docs_size.gd` fails the build at 32 KB and 12 KB.
 - **One task per session.** Start a fresh session (or `/clear`) for each piece of work; hand off
   through the status file and your lane's file, not through a long-running session.
-- **Stop at the end of your step** (Sean, 2026-10-22: long sessions burn the usage). A step ends
-  when its PR has auto-merge set with the status entry and lane lines in it and the handover posted (no
-  waiting on CI or main's build: the alarm catches a red; Sean, 2026-12-01), or when it can't go on
-  without Sean (a `waiting on Sean` issue is open). Then do no more work. **If the work goes on in a new session, hand it over** (Sean, 2026-11-02): end your
+- **Stop at the end of your step** (Sean, 2026-10-22). A step's work
+  ends when its PR has auto-merge set with the status entry and lane lines in it, or when it can't go on
+  without Sean (a `waiting on Sean` issue is open). Then do no more work. **The handover waits for the merge** (Sean,
+  2026-12-04, #1550): stay subscribed to the PR (`subscribe_pr_activity`) and end the message with one line, **"PR #N is
+  set to merge. I'll give you the next prompt when it has landed, or fix it if it fails or conflicts."** The PR's events
+  wake the session: merged, confirm main's build, post the handover on the next step's issue and give Sean the prompt;
+  red or conflicting (the alarms' comments), fix it on the same branch and push. **If the work goes on in a new session, hand it over** (Sean, 2026-11-02): end your
   last message with **"Step done: <what>."**, one plain sentence for Sean saying what the next
-  session will do and why (so he knows what he's starting), and then a **handover prompt** in one fenced block (its first line `#N: <short title>`, the issue it works, so the session's name in Sean's list starts with the number (Sean, 2026-11-13); its second line the model line below; its third line, Sean 2026-12-04 (#1550): "START ONLY IF PR #N (the step before) is merged; if it isn't, land it first: merge main in, fix its red, push, and wait for it to merge." A session that finds its predecessor unmerged lands it and doesn't build on its branch)
-  that Sean pastes, unedited, into a fresh session. It stands alone (the fresh session has seen
-  nothing of this one): the lane and the issue it works (#N, read it and its comments first), the
+  session will do and why, and then a **handover prompt** in one fenced block (its first line `#N: <short title>`, the issue it works (Sean, 2026-11-13); its second line the model line below; its third line (#1550) "START ONLY IF PR #N (the step before) is merged; if it isn't, land it first: merge main in, fix its red, push, and wait for it to merge.", a backstop: a session finding its predecessor unmerged lands it, never builds on it)
+  that Sean pastes, unedited, into a fresh session. It stands alone: the lane and the issue it works (#N, read it and its comments first), the
   branch to start (from `main`), the goal and what done looks like, what this session found and
   where (files, results, the dead ends), the traps, how it's measured, and when to stop. **A new
-  step gets a new issue** (Sean, 2026-11-02): the next step's issue is never the one this session
-  worked. Open it, titled by what the next session will do, with the plain sentence and the
+  step gets a new issue** (Sean, 2026-11-02), never the one this session worked: open it, titled by what the next session will do, with the plain sentence and the
   handover prompt as its body, and close the finished issue with a line pointing at it. (A step
   that only continues unfinished work on an open issue posts the handover there as a comment,
-  headed "Handover for the next session".) Pointing at an issue alone isn't a handover. If
-  nothing goes on (or it waits on Sean's answer), say so instead.
-  **Keep the issues few** (Sean, 2026-10-31:
-  too many to keep track of): never open an issue that only points at another issue; one open
+  headed "Handover for the next session".) If nothing goes on (or it waits on Sean), say so.
+  **Keep the issues few** (Sean, 2026-10-31): never open an issue that only points at another issue; one open
   issue a step (the next step's, holding its handover), plus one for a decision only Sean can
-  make (`waiting on Sean`); close each issue the moment it's done or answered. Don't start the
-  next step in the same session, even if it looks small.
+  make (`waiting on Sean`); close each issue the moment it's done or answered. Never start the next step in the same session.
 - **The cheapest model that will do it** (Sean, 2026-11-11): every handover prompt and `next session`
   issue starts with one line, `Model: <Sonnet|Opus|Fable> 5.5, effort <low|medium|high>: <why>`, and the
   lane file to read. Pick by the work, not the lane:
@@ -243,6 +241,9 @@ paid on every turn of every session.
   - **Opus, high:** only after a medium session got stuck on the same thing.
   - **Fable:** whole-story or whole-codebase work, or a fault two sessions couldn't fix; never
     render-heavy loops.
+- **GPU only where it matters** (Sean, 2026-12-04, #1565): render on software (free) by default; `tools/gpu_render.py`
+  only for films, a look's final judged round (the sheet for Sean), and what software can't draw (night interiors,
+  lamplight, the sky, materials and lighting). Each GPU job's cost goes in your status entry. Cap: `config/gpu_budget.json`.
 - **Waiting isn't free:** while a render or run takes minutes, wait in one long blocking command (a
   generous timeout, or a loop that sleeps until the file appears), not by checking every minute. Each check
   resends the whole context, and after a long gap the cache has lapsed and it's paid in full.

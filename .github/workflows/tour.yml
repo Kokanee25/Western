@@ -23,6 +23,10 @@ concurrency:
   group: tour
   cancel-in-progress: false
 
+# Least by default (#1583): each job that writes says so itself.
+permissions:
+  contents: read
+
 jobs:
   # The latest green build on main, and whether its tour is already kept (a minute, no checkout).
   pick:
@@ -123,7 +127,7 @@ jobs:
           ls -la build/tour/*.mp4
 
       - name: Keep it on the tour release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65  # v2.6.2 (#1583: pinned)
         with:
           tag_name: tour
           name: Tour videos

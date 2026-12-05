@@ -18,6 +18,10 @@ concurrency:
   group: lab-film-${{ github.ref }}
   cancel-in-progress: true
 
+# Least by default (#1583): each job that writes says so itself.
+permissions:
+  contents: read
+
 jobs:
   film:
     runs-on: ubuntu-latest
