@@ -177,7 +177,7 @@ impl VoxelMember {
         let out = Arc::clone(&slot);
         pool::submit(move || {
             let m = mesh(&snapshot);
-            *out.lock().unwrap() = Some(m);
+            *crate::sync::lock(&out) = Some(m);
         });
         self.job = Some(slot);
         self.dirty = false;
@@ -188,7 +188,7 @@ impl VoxelMember {
     #[func]
     fn poll(&mut self) -> bool {
         if let Some(job) = &self.job {
-            let done = job.lock().unwrap().take();
+            let done = crate::sync::lock(job).take();
             if let Some(m) = done {
                 self.job = None;
                 self.ready = Some(m);
