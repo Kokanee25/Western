@@ -265,6 +265,8 @@
 			]
 		],
 		"flag": 1.0,
+		"courses": true,
+		"_courses": "#1502: the flags laid in courses of their own depths, each flag its own length, the joints broken (a 1 m grid read as tiles)",
 		"dig": true,
 		"_dig": "NEW (CellarDig): in the valley the ground under it and the bulkhead's areaway is dug to its floor (Ground's dug tiles), the cut's edge inside the walls' stone",
 		"stair": {
@@ -1447,11 +1449,10 @@
 			{
 				"room": "parlour",
 				"kit": "reflector_lamp",
-				"wall": "parlour_w",
-				"side": "-",
+				"wall": "yard",
 				"level": "ground",
-				"at": 2.6,
-				"height": 1.5,
+				"at": 4.2,
+				"height": 1.75,
 				"energy": 0.9,
 				"reach": 5.0,
 				"shadows": true,
@@ -1459,7 +1460,7 @@
 					16,
 					6
 				],
-				"_doc": "the one lamp kept lit by the dead all night"
+				"_doc": "the one lamp kept lit by the dead all night; #1502: on the yard wall past the coffin's foot, the mourners' side, over it (on the parlour's inner wall at 2.6 it stood behind the open coffin from the room, and the coffin's side and inside were black)"
 			},
 			{
 				"room": "workroom",
@@ -1549,10 +1550,12 @@
 				"height": 1.5,
 				"energy": 0.7,
 				"reach": 4.0,
+				"shadows": true,
 				"lit": [
 					0,
 					24
-				]
+				],
+				"_doc": "#1502: shadowed: unshadowed its bin and cooler stood on the floor with no shadow under them"
 			}
 		]
 	},
@@ -1565,6 +1568,15 @@
 		],
 		"window_day": 9.0,
 		"day_fill": 0.14,
+		"cellar_fill": {
+			"energy": 0.035,
+			"colour": [
+				1.0,
+				0.82,
+				0.62
+			],
+			"_doc": "#1502: the cellar's own fill (SpecBuilding's CellarAmbient probe), one level day and night: no window lights it, and the house's day fill (0.14) lit its rooms flat by noon, its lamps lighting nothing. Low, so each lamp lights its room; whitewash (#928) will bounce more"
+		},
 		"cellar_haze": {
 			"density": 0.05,
 			"albedo": [
@@ -2364,7 +2376,8 @@
 					],
 					"energy": 0.9,
 					"reach": 5.5,
-					"shadows": false,
+					"shadows": true,
+					"_shadows": "#1502: shadowed, the coffins and the rack throw theirs across the flags (unshadowed it lit through them: the store flat)",
 					"use": "the iron lantern hung on a hook in the east girder, lit day and night (#1474: the coffin store was black)"
 				},
 				{

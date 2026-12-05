@@ -1,0 +1,7 @@
+{
+ "ok": false,
+ "started": "2026-12-04T20:30:49+00:00",
+ "month_spend_before": 10.15470764681686,
+ "balance_before": 14.8452923559,
+ "error": "this month's pods have cost $10.15, at the $9 cap: ask Sean (#1411)"
+}

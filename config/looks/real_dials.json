@@ -5,6 +5,7 @@
   "env.tonemap_mode": 4,
   "env.tonemap_agx_contrast": 1.5,
   "env.ssao_enabled": true,
+  "env.ssao_light_affect": 0.0,
   "env.ssil_enabled": true,
   "env.ssil_radius": 3.0,
   "env.ssil_intensity": 0.6,
