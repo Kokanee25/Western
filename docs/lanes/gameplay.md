@@ -101,10 +101,9 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
 - **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py` (LAYOUT "CI"); ~870 after #1519; next cut: superseded men (s1 beside s2).
 
 ## Traps
-- A collapse that changes with test order follows the physics state: run it after churns
-  (`test_collapse_steady`'s `_churn`), find the hit that differs (#1357).
+- A collapse that changes with test order: run it after `test_collapse_steady`'s `_churn` (#1357).
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
-- A red only CI shows: replay its shard's earlier files from a temporary test that runs first in its shard (#1284).
+- A red only CI shows: replay its shard's earlier files (#1284). Two CI fails alike to the digit while local passes: look for a loop in the test's own walker or a wall-clock check (#1568).
 - A test that places you by a body: measure the margin to E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked on main (5998).
 - A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.
 - Never measure two games at once; compare alternately. `--deterministic` keeps the workers' merges off:

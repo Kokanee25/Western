@@ -315,12 +315,25 @@ func test_four_men_at_the_table_within_the_budget() -> void:
 		total += float(now - was) / 1000.0
 		was = now
 	var people := _people_ms(fb)
+	# Held still again after: the town's own part rises through the evening (its folk coming in at 21:00,
+	# 7 to 12 ms a frame over these 15 s on this core, playing or not), so the still part before the
+	# play alone made the play look dear (#1568: 0.53-0.82 ms over on CI). The two still parts'
+	# mean brackets it.
+	var still_before := still
+	g.interrupt(&"bench", true)
+	_people_start(fb)
+	for i in 300:
+		await physics_frames(1)
+		_people_tick(fb)
+	still = (still_before + _people_ms(fb)) * 0.5
+	g.let_go(&"bench")
+	g.resume()
 	Prof.on = false
 	var per := total / frames * fb.clock_scale
 	each.sort()
 	var p99 := each[int(frames * 0.99)] * fb.clock_scale
-	print("    card_game with four men: %.3f ms a frame, 99th %.3f, worst %.3f ms (Sean's core), hands %d; people %.2f ms playing, %.2f held still (this workspace's core, scaled by clock_scale)" % [
-			per, p99, worst * fb.clock_scale, g.hands, people, still])
+	print("    card_game with four men: %.3f ms a frame, 99th %.3f, worst %.3f ms (Sean's core), hands %d; people %.2f ms playing, %.2f held still (the mean of before, %.2f, and after; this workspace's core, scaled by clock_scale)" % [
+			per, p99, worst * fb.clock_scale, g.hands, people, still, still_before])
 	check(per <= 0.25, "the game a frame within a sixteenth of the people's 4 ms (%.3f ms)" % per)
 	# (One frame in a hundred may be the machine's: a wall clock on a shared core.)
 	check(p99 <= 1.0, "the game's frames under 1 ms, its odds spread out (99th %.3f ms, worst %.3f)" % [p99, worst * fb.clock_scale])
@@ -365,6 +378,10 @@ func _people_ms(fb: FrameBudget) -> float:
 		return 0.0
 	var each := _people_seconds.duplicate()
 	each.sort()
+	var mean := 0.0
+	for x: float in each:
+		mean += x / each.size()
+	print("      the people's seconds (ms a frame, this core): %s; mean %.2f" % [each.map(func(x: float) -> String: return "%.2f" % x), mean])
 	return each[each.size() / 2] * fb.clock_scale
 
 
