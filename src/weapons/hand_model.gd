@@ -42,11 +42,15 @@ var _trigger := 0.0
 var _off := 0.0
 var _thumb_reach := 0.0
 var _thumb_hammer := 0.0
+## Off the grip to load and back, the hand's path bows this far (m, the gun's space, at its middle):
+## out from the gun's right side, up and back (#1566, Sean's spec: it never goes through the frame).
+const LOAD_ARC := Vector3(0.03, 0.015, 0.045)
 ## Off the grip, loading (`set_loading`): how far (0..1), and the pinch it goes to.
 var _load := 0.0
 var _load_grip := {}
 var _load_thumb: Array = []
 var _grip: Dictionary
+var _grip_curl := {}
 var _grip_at: Transform3D
 
 
@@ -68,8 +72,9 @@ func _build() -> void:
 	held.elbow_pole = ShotgunViewmodel.ELBOW_POLE_R
 	_grip_at = held.transform
 	_grip = HeldHand.hold("colt.grip", GRIP)
+	_grip_curl = HeldHand.holds().get("colt.grip_curl", {}) if (HeldHand.metahuman() or HeldHand.metahuman_holds) else {}
 	for f: String in _grip:
-		held.grasp(f, _grip[f])
+		_grasp_grip(f, 0.0, _grip[f])
 	for f: String in held.fingers:
 		var bones: Array[Node3D] = []
 		bones.assign(held.fingers[f])
@@ -135,10 +140,28 @@ func _on_spur(deg: float) -> Array:
 	return [rows[0][1], rows[0][2], rows[0][3]]
 
 
+## A grip finger `k` of the way from its hold on the grip to `to` (a grasp's bend, loading). On the
+## grip (#1557, Sean: "on the grip and squeezed together"), where `colt.grip_curl` names the finger,
+## its three bends are set one by one (the outer joints bent on so the tip lies on the far panel, as a
+## hand round a narrow grip closes) and its knuckle is turned sideways towards the finger above
+## (degrees, towards the thumb positive), closing the gaps: [knuckle, middle, last, sideways].
+func _grasp_grip(f: String, k: float, to: float) -> void:
+	var g: Array = HeldHand.GRASP
+	var c: Array = _grip_curl.get(f, [])
+	if c.size() < 4:
+		held.grasp(f, lerpf(float(_grip[f]), to, k))
+		return
+	held.curl(f, [lerpf(float(c[0]), to * float(g[0]), k), lerpf(float(c[1]), to * float(g[1]), k),
+			lerpf(float(c[2]), to * float(g[2]), k)])
+	var bones: Array = held.fingers.get(f, [])
+	if not bones.is_empty():
+		(bones[0] as Node3D).rotation.x = deg_to_rad(float(c[3]) * (1.0 - k))
+
+
 ## The hand off the grip, to load (#1455: the gun's in the left hand and this one works the gate, the
 ## rod and the rounds). `k` 0 on the grip .. 1 at `at` (the hand's place in this node's space), its
 ## fingers going from the grip to `grip` (HeldHand.grasp a finger) and `thumb` (a thumb pose): a
-## pinch. On the way it swings out to the gun's right, round the grip, not through it.
+## pinch. On the way it swings out to the gun's right, up and back (LOAD_ARC), not through the frame.
 func set_loading(k: float, at: Transform3D, grip: Dictionary, thumb: Array) -> void:
 	if k <= 0.0 and _load <= 0.0:
 		return
@@ -146,9 +169,9 @@ func set_loading(k: float, at: Transform3D, grip: Dictionary, thumb: Array) -> v
 	_load_grip = grip
 	_load_thumb = thumb
 	var t := _grip_at.interpolate_with(at, k)
-	t.origin += Vector3(0.035, -0.01, 0.02) * sin(k * PI)
+	t.origin += LOAD_ARC * sin(k * PI)
 	held.transform = t
 	for f: String in _grip:
-		held.grasp(f, lerpf(_grip[f], float(grip.get(f, _grip[f])), k))
+		_grasp_grip(f, k, float(grip.get(f, _grip[f])))
 	set_trigger(_trigger, _off)
 	set_thumb(_thumb_reach)

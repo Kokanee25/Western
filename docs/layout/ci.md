@@ -49,11 +49,26 @@
   SSH with a key made for the job (the pod holds no secrets), runs `pod_job.sh` (NVIDIA Vulkan on Xvfb), copies
   back, terminates the pod and checks it's gone; results committed to `requests/render/out/<name>/` (JPEGs 960
   wide, films, `replies.jsonl` with each command's seconds, `job.json` with minutes and cost), full PNGs in the
-  run's artifact, a comment on `@post`'s issue (else the branch's PR). Refuses once the month's pods cost $9
-  (`MONTH_CAP`). Locked down: push to this repo's `claude/` branches or by hand only, never `pull_request`, so
+  run's artifact, a comment on `@post`'s issue (else the branch's PR). Locked down: push to this repo's `claude/` branches or by hand only, never `pull_request`, so
   forks can't reach `RUNPOD_API_KEY`. A run: ~10 min building and packing (3.3 GB), ~1-2 min upload, then the job.
   Trap: a request whose text didn't change doesn't run (the push's diff picks them); `xvfb-run -a` takes :99, so the
   job's own screen is :42.
+  **When** (Sean, 2026-12-04, #1565): software rendering (free) by default; the GPU only for (a) films, (b) the final
+  judged round of a look (the sheet that goes to Sean), (c) shots software can't draw properly: night interiors,
+  lamplight, the sky, materials and lighting work. Working rounds stay on software. Each GPU job's cost goes in the
+  session's status entry. `golden` needs `--only=` (or `--all`).
+  **The budget** (`config/gpu_budget.json`, main's copy read by every run): `month_cap_usd` ($30, Sean's one setting);
+  a job is refused (`job.json` `refused`, said in the comment) when Runpod's billed month plus a worst case for each
+  running pod of ours and for itself (`max_rate_per_hour` x its minutes, $0.30) would pass it, or when billing can't
+  be read. Why the old $9 cap let ~$1.15 past it (Dec 4): it only asked "billed < cap now", and billing lags minutes
+  while runs on other branches go at once; and stale branches' render.yml took `out/<name>/*.txt` logs as requests,
+  9-15 pods a push (96 pods that day, $5.01). Now at most `max_requests_per_run` (4) a run, only
+  `requests/render/<name>.txt`, only the budget's cards under the max rate (cheapest with capacity first: A4000,
+  A4500, A5000, 2000 Ada, 4000 Ada, 3090 community; the 4090 at $0.89/h is gone). At `warn_at` (75%): one line to
+  the session log and one `waiting on Sean` issue "GPU spend <month>" (updated, not repeated).
+  **The ledger:** `ledger.csv` on the orphan branch `gpu-ledger`, a row a job (when, run, branch, request, `@post`
+  issue, GPU, rate, minutes, cost, refused); `python3 tools/gpu/ledger.py show [--month=YYYY-MM]` sums it by branch
+  and issue. A typical job: ~7 min of pod, $0.03 (Dec 4's median); its worst case was the 4090's $0.73, now $0.30.
 - **Auto-merge, keeping PRs current, the red-main alarm** (#1410). A session sets its PR to merge itself
   on green (`gh api -X PUT repos/Kokanee25/Western/pulls/N/ccr/auto_merge -f merge_method=merge`); main's
   protection requires `test (1/8)`..`test (8/8)` and both `native (...)` legs, not `select` (a plain push's

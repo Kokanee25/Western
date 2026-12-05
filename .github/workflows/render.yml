@@ -11,8 +11,11 @@ name: GPU render
 # and checks it's gone. Results: requests/render/out/<name>/ committed back to the branch (JPEGs
 # 960 wide, the films, replies.jsonl with each command's seconds, job.json with the pod's minutes
 # and cost), the full PNGs as the run's artifact, and a comment on the issue or PR the request
-# names (`@post N`). It refuses to start a pod once the month's pods have cost $9 (Sean: ask
-# before $10).
+# names (`@post N`). The budget is main's config/gpu_budget.json (#1565): a job is refused when the
+# month's billed pods plus a worst case for every running pod and for itself would pass the cap
+# ($30, Sean's setting), cards dearer than its max rate are never used, and a run takes at most
+# max_requests_per_run requests. Every job's row goes to ledger.csv on the gpu-ledger branch
+# (tools/gpu/ledger.py); at 75% of the cap, one line to the session log and one waiting-on-Sean issue.
 #
 # Locked down: it runs only for pushes to this repository's claude/ branches and by hand (both
 # need write access); never for pull requests, so a fork can't reach RUNPOD_API_KEY. The push it
@@ -45,6 +48,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,7 +60,16 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             reqs="${{ github.event.inputs.request }}"
           else
-            reqs=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'requests/render/*.txt' | tr '\n' ' ')
+            # (Only requests/render/<name>.txt: git's pathspec * matches / too, and out/<name>/pod.txt etc.
+            # had been run as requests named "pod", "vkcube", "godot.log", #1550.)
+            reqs=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'requests/render/*.txt' | grep -E '^requests/render/[^/]+\.txt$' | tr '\n' ' ')
+            if git rev-parse -q --verify HEAD^2 >/dev/null; then
+              # A merge (main merged in, #1550): only a request the merge itself changed, not main's
+              # own (each already rendered on its branch; re-rendering them here paid for a pod and
+              # left the PR's head with no build).
+              theirs=$(git diff --name-only HEAD^2 HEAD -- 'requests/render/*.txt')
+              reqs=$(for r in $reqs; do echo "$theirs" | grep -qxF "$r" && echo "$r"; done | tr '\n' ' ')
+            fi
           fi
           echo "requests=$reqs" >> "$GITHUB_OUTPUT"
           # A request that's only "@probe" needs no game: the pod's GPU and Vulkan, no build.
@@ -134,20 +147,40 @@ jobs:
       - name: Pictures' tools
         run: pip install -q pillow
 
+      - name: The budget (main's)
+        run: |
+          # main's config/gpu_budget.json, so Sean's cap holds for every branch (else this branch's copy).
+          mkdir -p build
+          git fetch -q --depth=1 origin main && git show FETCH_HEAD:config/gpu_budget.json > build/gpu_budget.json \
+            || cp config/gpu_budget.json build/gpu_budget.json
+          python3 tools/gpu/runpod_job.py --self-test --budget=build/gpu_budget.json
+          python3 tools/gpu/ledger.py --self-test
+          python3 -c "import json; b=json.load(open('build/gpu_budget.json')); print('cap', b['month_cap_usd'], 'max rate', b['max_rate_per_hour'], 'requests a run', b['max_requests_per_run'])"
+
       - name: Render on a GPU pod
         id: gpu
         env:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
         run: |
-          status=0
+          status=0; n=0
+          most=$(python3 -c "import json; print(json.load(open('build/gpu_budget.json'))['max_requests_per_run'])")
           for req in ${{ steps.req.outputs.requests }}; do
             [ -f "$req" ] || continue
+            echo "$req" | grep -qE '^requests/render/[^/]+\.txt$' || { echo "not a request: $req"; continue; }
             name=$(basename "$req" .txt)
+            n=$((n + 1))
+            if [ "$n" -gt "$most" ]; then
+              # Too many in one push (#1565: a stale branch once sent 15): refused, said in the comment.
+              mkdir -p "build/gpu/$name"
+              printf '{"ok": false, "refused": "more than %s requests in one run (config/gpu_budget.json): push it again on its own"}\n' \
+                "$most" > "build/gpu/$name/job.json"
+              echo "refused (over $most a run): $req"; status=1; continue
+            fi
             echo "::group::$req"
             bundle=""; mins=20
             if [ -f build/bundle.tar.zst ]; then bundle="--bundle=build/bundle.tar.zst"; mins=60; fi
-            python3 tools/gpu/runpod_job.py run $bundle --request="$req" --out="build/gpu/$name" \
-              --name="$name-${{ github.run_number }}" --max-minutes=$mins || status=1
+            python3 tools/gpu/runpod_job.py run $bundle --budget=build/gpu_budget.json --request="$req" \
+              --out="build/gpu/$name" --name="$name-${{ github.run_number }}" --max-minutes=$mins || status=1
             echo "::endgroup::"
           done
           exit $status
@@ -158,9 +191,9 @@ jobs:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
         run: |
           for f in build/gpu/*/pod_id; do
-            [ -f "$f" ] && python3 tools/gpu/runpod_job.py terminate --pod="$(cat "$f")"
+            [ -f "$f" ] && python3 tools/gpu/runpod_job.py terminate --budget=build/gpu_budget.json --pod="$(cat "$f")"
           done
-          python3 tools/gpu/runpod_job.py spend || true
+          python3 tools/gpu/runpod_job.py spend --budget=build/gpu_budget.json --json=build/gpu_spend.json || true
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -185,9 +218,23 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -q -m "GPU render: the results (run ${{ github.run_number }})"
             git pull -q --rebase origin "${GITHUB_REF_NAME}" || true
-            git push -q || true
+            before=$(git rev-parse HEAD~1)
+            if git push -q; then
+              # This token's push starts no workflow, so an open PR's head would have no build and its
+              # auto-merge would wait for ever (#1550, PR #1519): start its "Test and build" by hand,
+              # since= the head before (the PR's own test selection), as pr_current.yml does.
+              pr=$(gh api "repos/${{ github.repository }}/pulls?head=${{ github.repository_owner }}:${GITHUB_REF_NAME}&state=open" --jq '.[0].number // empty' || true)
+              if [ -n "$pr" ]; then
+                gh api -X POST "repos/${{ github.repository }}/actions/workflows/build.yml/dispatches" \
+                  -f ref="${GITHUB_REF_NAME}" -f "inputs[since]=$before" || true
+              fi
+            fi
           fi
           sha=$(git rev-parse HEAD)
+          # The ledger (gpu-ledger branch, one row a job) and the 75% warning (#1565).
+          python3 tools/gpu/ledger.py append build/gpu/*/ --branch="${GITHUB_REF_NAME}" \
+            --run="${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY" || true
+          python3 tools/gpu/ledger.py warn --spend=build/gpu_spend.json --run="${{ github.run_number }}" || true
           for d in build/gpu/*/; do
             [ -d "$d" ] || continue
             name=$(basename "$d")

@@ -340,14 +340,18 @@ static func _gather(n: Node, out: Array) -> void:
 		_gather(c, out)
 
 
+## A body come in is taken at the first question of the next physics frame, not this one's: one
+## placed as it comes in (`add_child`, then its `global_transform`) reaches the server only at the
+## frame's transform flush, and taken before it he'd stand at the origin in the copy for good (#1482:
+## the old town's water tower, taken where it was made, hid the Kid from the store's door).
 static func _on_added(n: Node) -> void:
 	if n is CollisionObject3D:
 		if not n is Area3D:
-			_now.append(n)
+			_next.append([n, Engine.get_physics_frames()])
 	elif n is CollisionShape3D:
 		var p := n.get_parent()
 		if p is CollisionObject3D:
-			_now.append(p)
+			_next.append([p, Engine.get_physics_frames()])
 
 
 static func _on_removed(n: Node) -> void:

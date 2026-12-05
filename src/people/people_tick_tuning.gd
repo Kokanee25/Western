@@ -37,3 +37,32 @@ extends Resource
 ## to a look (0.12 s) later. The player and anyone in or near trouble are looked at every look.
 ## The street's 25 townsfolk looking at each other were most of the senses' time (#881). 1: off.
 @export var calm_look_every := 2
+## The tier by sight (docs/briefs/sixty-people.md step 3; #1482): a calm man the player can't see
+## (behind him, through a wall, in another building) ticks in the far band however near he is,
+## unless he's within `heard_m`, near someone in trouble, aimed at or woken (`HumanBody.wake`: a
+## noise, a deed), who all tick as their distance says. Seen means in the camera's view (or his
+## shadow is) and a line from the camera to his head, chest or shadow is clear of the world (glass
+## lets it through). Off: the bands by distance alone.
+@export var by_sight := true
+## Within this far (m) of the player a man ticks by distance seen or not: you'd hear him, and he's
+## near enough to touch you.
+@export var heard_m := 6.0
+## A man in view has his line drawn again every this many ticks (spread over the men by their
+## index); one coming into view has it drawn that tick.
+@export var sight_every := 3
+## Seen, he stays seen this long (s) after his last clear line or his leaving the view: a man
+## stepping in and out of a doorway, or the player glancing away, doesn't flicker between bands.
+@export var seen_hold_s := 0.5
+## How far (m) round his chest (and his shadow's points) the view is taken to reach him: an arm,
+## a hat brim or his shadow's edge in view is him in view.
+@export var sight_radius_m := 1.0
+## A shadow is followed out to at most this far (m) from his feet (a low sun's are longer).
+@export var shadow_max_m := 20.0
+## A man at rest (`HumanBody.can_rest`: limp and lying still, every piece of him asleep in the
+## physics) ticks every this many physics ticks, with the time between (he bleeds and dies at the
+## right rate, #1486); touched (shot, pushed, a hand on him, the floor gone, a blast, fire), he ticks
+## the next tick and every tick till he's still again.
+@export var rest_every := 30
+## He rests only once he's been still this many ticks (his deform and the last of his fall's easing
+## settled; Jolt has already slept him for half a second).
+@export var rest_after := 30

@@ -1,0 +1,8 @@
+# The first-person look before #1557: the Colt at rest, aimed and mid-reload on the stage, in the street by day and in the saloon by lamplight.
+@godot --path . --rendering-driver vulkan --resolution 1280x720 -s res://experiments/viewmodel_rig/game_views.gd -- --out=$OUT/stage --guns=revolver --light=both --only=idle,aimed,loading,ejecting --close
+@start --size=1280x720
+gun_arms out=$OUT/street_day hour=16 guns=revolver
+goto saloon_floor
+turn 90
+gun_arms out=$OUT/saloon_night hour=21.5 here guns=revolver
+@stop

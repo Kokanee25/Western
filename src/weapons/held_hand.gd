@@ -123,6 +123,8 @@ func build() -> void:
 			mi.custom_aabb = AABB(Vector3(-0.6, -0.6, -0.6), Vector3(1.2, 1.2, 1.2))
 			_skeleton.add_child(mi)
 			mi.skeleton = NodePath("..")
+			if part.get("sways", false):
+				SleeveSway.attach(mi)
 			if mesh == null:
 				mesh = mi
 	_pose()
@@ -444,10 +446,18 @@ func _arm_to_shoulder(inv: Transform3D, side: String, rests: Dictionary, w: Vect
 const PRIVATE_ARMS := "res://assets/people/private/harlan_fp.glb"
 ## The upper arm's length where the hands are cut below the elbow (m, shoulder to elbow: a man's).
 const UPPER_ARM := 0.3
-## His skin's albedo multiplied by this (less red: a weathered hand, not a pink one).
-const SKIN_TINT := Color(0.9, 0.86, 0.84)
-## The shirt's cuff's linen multiplied by this (unbleached and a day worn, not white).
-const CUFF_TINT := Color(0.7, 0.66, 0.58)
+## His skin's albedo multiplied by this. The weathering is painted into his hands' own texture now
+## (#1557, `tools/blender/fp_arms.py` paint_skin: sun, the tan line, veins, dirt), so this is nearly white.
+const SKIN_TINT := Color(0.97, 0.96, 0.95)
+## How much light scatters under his skin (#1557: at 0.15 the hand took a lamp's whole colour and
+## glowed orange in a lit room; a working hand is thick-skinned and dull).
+const SKIN_SCATTER := 0.05
+## The shirt's cuff's cloth multiplied by this (unbleached and a week worn, not white).
+const CUFF_TINT := Color(0.74, 0.70, 0.62)
+## The coat's wool lifted (#1557, the critic: a black slab in the street's shade; the weave was lost).
+const COAT_TINT := Color(1.46, 1.44, 1.41)   # x2.3 in linear light
+## The cuff's and sleeve's shader (the weave, the grime in the vertex colours, the sway).
+const CLOTH_SHADER := "res://src/bodies/shaders/held_cloth.gdshader"
 ## Where a cut-off forearm (option 2's hands) runs back to: this far from the shoulder in the camera's
 ## space (down and a little back), so the sleeve leaves the view's bottom edge (#914).
 const FP_ELBOW_DROP := Vector3(0.0, -0.45, 0.1)
@@ -600,7 +610,7 @@ static func source(side: String) -> Dictionary:
 			var cm := _cut(c, skel, names, alias, to_hand, {}, si)
 			if cm:
 				parts.append({"name": String(c.name).to_pascal_case() + ("" if si == 0 else str(si)), "mesh": cm,
-						"material": _own_material(c, false, si)})
+						"material": _own_material(c, false, si), "sways": String(c.name).to_lower().begins_with("fp_sleeves")})
 				out["triangles"] = int(out.triangles) + cm.surface_get_array_index_len(0) / 3
 	out["parts"] = parts
 	root.free()
@@ -761,9 +771,21 @@ static func _own_material(mi: MeshInstance3D, skin: bool, surf := 0) -> Material
 		# (the cheap judge, #914), so a little less red, and his skin a little drier.
 		std.albedo_color = SKIN_TINT
 		std.roughness = maxf(std.roughness, 0.6)
+		std.metallic_specular = 0.35
 		std.subsurf_scatter_enabled = true
-		std.subsurf_scatter_strength = 0.15
+		std.subsurf_scatter_strength = SKIN_SCATTER
 		std.subsurf_scatter_skin_mode = true
+	elif std.albedo_texture != null and std.normal_texture != null and ResourceLoader.exists(CLOTH_SHADER):
+		# Cloth: the weave in its own shader (no gloss, the folds' shading and grime from the vertex
+		# colours, the sway). The buttons (no texture) stay as they are.
+		var cloth := ShaderMaterial.new()
+		cloth.shader = load(CLOTH_SHADER) as Shader
+		cloth.set_shader_parameter(&"albedo_tex", std.albedo_texture)
+		cloth.set_shader_parameter(&"normal_tex", std.normal_texture)
+		cloth.set_shader_parameter(&"orm_tex", std.roughness_texture)
+		cloth.set_shader_parameter(&"normal_strength", 1.4)
+		cloth.set_shader_parameter(&"tint", CUFF_TINT if String(mi.name).to_lower().begins_with("fp_cuffs") else COAT_TINT)
+		return cloth
 	else:
 		std.uv1_scale = Vector3.ONE
 		# The grime in the vertex colours multiplies the weave (dust, sweat at the cuff's edge).

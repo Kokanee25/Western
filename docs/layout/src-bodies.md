@@ -105,7 +105,24 @@ as his clavicles) give him `Anatomy.for_model(model)` = the shared anatomy `fitt
 capsules and the structures in it go with it; `maps`, `fit_report`, `rest_point` for points given
 in the shared rest pose); everyone else keeps `Anatomy.shared()`. Such a man wears only what his
 model has (BodyMesh's lofts are the shared shape). Lab `experiments/skeleton/` (films, `sk_cost`);
-`tests/test_skeleton.gd`.
+`tests/test_skeleton.gd`. **Flat** (sixty-people step 5, #1493; `HumanBody.flat_skeleton`, the A/B
+`perf_bench --flat-ab`): `_update_skeleton` keeps the 17's poses as it sets them (`_skel_poses`) and
+`_skel_rig_pose` works out the deform rig's and the shoulder helpers' from them, the rig as his packed
+members (`_skel_rig`), the maths of `DeformRig.bone_pose` and `PeopleBodies.shoulder_pose` inline (change
+both; `test_people_tick`'s `test_the_flat_skeleton_is_the_same_skeleton` holds them within 1e-4).
+**Native** (step 5b, #1496; `HumanBody.native_rig`, `perf_bench --rig-ab`): with the plugin the rig is
+`RigCore`'s (rig.rs; `HumanBody.rig_core`, null without the plugin or with `--rig-core=script`, then the flat
+GDScript): each man's rig registered once (`_rig_register`, his packed members), his tick only queues him
+(`_skel_rig_native`: dt, the clavicles' drive) and PeopleTick's one call after everyone's tick
+(`rig_batch_run`) reads the bones the rigs hang from, does every man's maths and sets the 12 bones; outside
+the tick (limp, a test) he's posed there and then. A clavicle's lift lives in RigCore then (`lifts`).
+`test_the_native_rig_is_the_scripts_rig` holds it to the flat GDScript within 1e-4 (a plain man and a Studio
+man, now and batched; his 17 scrambled first, from `_carry_new` and from `{}`, a hand out of the tree). The maths
+across the pool (`wide_from`) loses: off. **His 17 too** (step 5c, #1505; `HumanBody.native_bones`, `perf_bench
+--bones-ab`): RigCore holds his parts (`set_parts`, again when `_parts_made` changes: built, limp, up) and his
+`queue` sets each bone from its part's global transform there and then (bones 1: his tick, the places
+`_track_carry` just read; 2: only parts in the tree, limp), keeps them for the run and gives back his pelvis for
+`_keep_in_cull_box`; a freed part's bone keeps its pose. NaN back: not registered, the script does it all.
 
 **HumanBody's tick** (more-cores step 2): standing, `_apply_pose` sets a pivot only when the pose
 turned it more than `POSE_EPS` (0.01°; `q_writes` counts the sets), `_track_carry` keeps the
@@ -114,6 +131,9 @@ in `go_limp`), and his bones follow on his physics tick from those transforms; `
 only while he's limp (the ragdoll moves in the step). A Studio man's finger bones hang from the
 hand's bone in the skeleton (their pose and rest on their parent: read a bone's skin matrix as
 `get_bone_global_pose` × `get_bone_global_rest`⁻¹) and are set only when the finger bends.
+A man wholly on his library clip (no mocap, played clip, hit or wound's hold; most standing and
+walking men by day) has his joints set by `_pose_writes_lib` (step 5d, `HumanBody.flat_pose`); everyone
+else by `_pose_writes_joints`, the general loop. The same sets (test_people_tick); `perf_bench --pose-ab`.
 
 **Clips of motion** (`src/bodies/motion_clip.gd`, `MotionClip`; `assets/animations/<name>.json`,
 its README): each segment's turn a sample (quaternions), the root's travel and the hips' height in

@@ -27,6 +27,18 @@
   unslowed man isn't (`n_full_<reason>`: `HumanBody.slow_reason`/the brains', `near_player`,
   `near_trouble`, `woken`, `seen`, `aimed`); `perf_bench --folk=N` (`tools/folk_copies.gd`);
   `tools/people_after_blast.gd` (before and after a stick, `--spec`; `PeopleTick.time_by_why`).
+  **At rest** (sixty-people step 4, #1486; `rest_every` 30, `rest_after` 30): a man limp and lying still
+  (`HumanBody.can_rest`/`rest_reason`: not held, dragged or carried; no tone, brace, throw, landing or dying
+  hand going; nothing apart or let through; not about to get up; every ragdoll piece asleep in Jolt; each
+  node's `can_rest`) for 30 ticks rests (`resting`): every 30th tick with the time owed (he bleeds, dies and
+  pools at the right rate: `_update_pool(dt)` takes the tick's time), his `_process` off (the bones stay
+  where the sleeping ragdoll is). `wake()` ends it at once (`take_bullet`, `take_push`, `take_blast`,
+  `burn_marks`, `sever_limb`, `open_wound` call it); a piece woken in the physics or a hand on him ends it
+  the next tick; `RubbleSleep.disturbed` calls `PeopleTick.disturbed`, which wakes every limp man lying
+  near what gave way (Jolt leaves a sleeping ragdoll in the air when its floor goes). `PeopleTick.rest_on`
+  is the A/B switch (`perf_bench --dead=N [--dead-wait=S] --rest-ab [--ab-blocks=N]`); Prof `n_rest`.
+  A reach (`HumanBody.reach_to`) lapses by his own ticks (`own_ticks`), so a `SpotChore` whose reaches are
+  the same as last tick (`lets_slow`: arms folded, a hand on a rail) slows in his band.
 - `src/people/` — `Senses` (per person: sight cone + light + line of sight + movement/crouch;
   hearing via `Events.noise`; `known[who]` last seen/heard; a look shared since #1439: `PeopleGrid`
   gathers the people once a frame with a 32 m grid and what each shows (points, light, reach, pace),
@@ -373,6 +385,17 @@
   `cheated_told` (loud: the table and who sees you), TownNews `table` `cheated` (held by who saw it; loud, the room
   too; lines `news.cards.cheated[.you]`). `refuses` (ValleyFolk.refuses_you, TownNews.caught_cheating within
   `refuse_days`): sat with such a man you're not dealt in (`refuse`, `you_did` `refused`).
+- **`ShotHoles`** (`src/people/shot_holes.gd`, #1495, #1274's row 10; data `room.hole`; `tests/test_shot_hole.gd`,
+  `tests/test_shot_hole_news.gd`): a ball of yours in a wall of saloon B's room (Events.bullet_hit, its `shooter`
+  now on member hits) is a TownNews `hole` record (`hole`, `rough`; `holes` a count, `n` the normal, `whom` the man
+  nearest its line, `keeper`): `saw` versions for the men who see you fire. `room_step` (SaloonRoom.step, once a
+  second): a man in the room who sees the hole (`sees_hole`: `see_m`, `front`, one ray) holds it `found`
+  (TownNews.found_hole: nothing but the hole); the keeper holding you did it keeps TownRegard `holed_wall`; from the
+  next evening, you within `hear_m`, the nearest free holder tells it (`point` bit, CivilianBrain: eyes and a free
+  hand to the hole for `point_s`, then you), what he lacks made up (TownNews.guess: `guess_who`, `guess_whom`,
+  `nights` back), once a hole a night (`told`, saved). TownNews' wrong slots for a hole: who, whom, `day`
+  (`_hole_wrong`); lines `news.hole[.mine].you|who|whom|nobody` ({when}: `night_of`). The wall's hole is the
+  structure's own save. Lab verb `shot_the_wall`; bench `hole` (`ans_wall`, `ans_hole`).
 - **`CompanionBrain`** (`src/people/companion_brain.gd`, #843, No Justice step 1; data
   `config/companion_joe.json`; `tests/test_companion.gd`): Joe, the one full companion. An
   `OutlawBrain` (variant D and the trial's fixes, "D+") on your side: `follow_man(player)`;

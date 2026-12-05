@@ -435,6 +435,8 @@
       "_cheat": "#1483, Harlan's own cheat at cards seen (CardGame._answer_cheat): the man who saw it keeps `cheated` as done to him (`to_him`), distrusted most; called out loud, the table and the room who see Harlan keep `cheated_told`. PROPOSED numbers.",
       "cheated": {"trust": -0.3, "liking": -0.15, "respect": -0.15},
       "cheated_told": {"trust": -0.2, "liking": -0.08, "respect": -0.08},
+      "_hole": "#1495, a hole Harlan shot in the saloon's wall (ShotHoles): its keeper, once he holds Harlan as the man who did it (saw it, or was told so), keeps it as done to him. PROPOSED numbers.",
+      "holed_wall": {"liking": -0.2, "trust": -0.1},
       "lost_pot": {"liking": 0.06},
       "bluff_called": {"respect": -0.08, "liking": 0.08},
       "raise": {"respect": 0.04},
@@ -547,7 +549,12 @@
     "glass": {"m": 2.3, "wait_s": 2.0},
     "trouble": {"deeds": ["draw", "aim_at", "shove", "kick", "kick_down", "punch", "hit", "kill", "warn", "throw"], "margin_m": 3.0, "shot_m": 15.0,
       "look": {"base": 0.25, "per_m": 0.07, "nerve": 0.15}, "look_s": 4.0, "live_s": 3.0},
-    "sounds": {"on": true, "laugh_db": -9.0, "cough_db": -12.0, "glass_db": -8.0}
+    "sounds": {"on": true, "laugh_db": -9.0, "cough_db": -12.0, "glass_db": -8.0},
+    "hole": {"_doc": "#1495, a hole you shot in the room's walls (ShotHoles, src/people/shot_holes.gd): a ball of yours in a wall member within `margin_m` of the room is a TownNews record (`hole`), fired at the nearest man within `whom_m` of its line; `keeper` whose wall it is (TownRegard `holed_wall` once he holds you did it). Held by the men who saw you fire, and by any man in the room who sees the hole (within `see_m`, `front` of his facing, one ray). From the next day's `from_hour` to `to_hour`, you in the room within `hear_m` of it, no trouble for `calm_s`: the nearest free man holding it within `tell_m` of it points at it (`point_s`) and tells it (`for_s`, his line `say_at`), once a hole a night; what he doesn't know he makes up: who of `guess_who`, at whom of `guess_whom`, `nights` back. PROPOSED numbers and names.",
+      "keeper": "barkeep", "margin_m": 0.6, "whom_m": 1.2, "see_m": 7.0, "front": 0.2,
+      "from_hour": 17.0, "to_hour": 3.0, "hear_m": 7.0, "tell_m": 9.0, "calm_s": 60.0,
+      "for_s": 4.5, "point_s": 1.8, "say_at": 0.5,
+      "guess_who": ["cody", "drifter", "cowboy", "loudmouth", "miner"], "guess_whom": ["earl", "barkeep", "fiddler"], "nights": [2, 4]}
   },
   "law": {"_doc": "The law's verbs (TownLaw, #1433; docs/briefs/law-verbs.md): an arrest seen, the `speak` nearest calm witnesses say `react.arrest`, `say_s` + `say_per_m` a metre from it. Merge 2, the jail: a bound man told to come goes in within `jail_in_m` of the jail's door (spots `jail_cell`, his bunk, and `jail_cell_door`, in the jail's own space); G within `let_go_m` of the cell's door, or E at a bound man, lets him go: he walks `walk_off_m` away from you. Merge 3, the drunk tank: a townsman `drunk_after_h` into a drink block (or any man with the meta `drunk`), G at him within `lead_m` (the badge on, no gun out) walks him to the jail (lost past `lead_lost_m`); in, he sleeps it off till `sober_h` the next morning (today's, before `sober_h` less `sober_late_h`). PROPOSED numbers.", "speak": 2, "say_s": 1.5, "say_per_m": 0.15,
     "jail_in_m": 2.5, "let_go_m": 3.0, "walk_off_m": 40.0, "drunk_after_h": 1.0, "lead_m": 4.0, "lead_lost_m": 10.0, "sober_h": 9.0, "sober_late_h": 3.0,
