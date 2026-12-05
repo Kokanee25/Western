@@ -1,6 +1,20 @@
 * text=auto eol=lf
-*.png binary
-*.jpg binary
+# Binary kinds (#1587, Sean chose A 2026-12-05): never normalised, diffed or merged as text.
+*.png binary -diff
+*.jpg binary -diff
+*.jpeg binary -diff
+*.exr binary -diff
+*.glb binary -diff
+*.fbx binary -diff
+*.blend binary -diff
+*.mp4 binary -diff
+*.webm binary -diff
+*.wav binary -diff
+*.ogg binary -diff
+*.mp3 binary -diff
+*.bin binary -diff
+*.npz binary -diff
+*.res binary -diff
 # Every session appends to the status log; keep both sides' entries instead of conflicting.
 docs/status/*.md merge=union
 # The lanes' notes and the parts index too (#1410: tools/pr_current.py keeps PRs current by the same rule).
@@ -8,4 +22,3 @@ docs/lanes/*.md merge=union
 docs/PARTS.md merge=union
 docs/parts/*.md merge=union
 *.gz binary
-*.ogg binary

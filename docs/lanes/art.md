@@ -1,7 +1,7 @@
 # Art lane: current state
 
-Branch `claude/art-…`. Files: see CLAUDE.md "How we work". Replace your lines here at the end of a
-session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (a test fails the build over it). History: `docs/status/`.
+Branch `claude/art-…`; files in CLAUDE.md "How we work". Replace your lines at the end of a session; no
+history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 12).
 
 ## Where the look stands
 - **Realistic, toward Red Dead** (Sean 2026-11-04; DESIGN.md §4, `docs/briefs/red-dead.md`). The real
@@ -75,7 +75,6 @@ session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (
   The valley under lavapipe OOMs a 15 GB box alone: draw a building in the street's desert (`line_shack/render_lab.gd`).
 - Moving the clock re-blends the look (a bridge `set` before `time` is lost); wait ~5 s after a clock jump
   before a screenshot. Try dials with `screenshots.gd --variants=` (one load).
-- `pgrep -f`/`pkill -f` match their own command; `pkill -x godot` stops every render.
 - A per-board hashed value must be a flat varying (the weave). Check a scan's grain with the test, not by eye.
 - A data texture with alpha needs `process/fix_alpha_border=false`. After a local import the Studio men's
   `.import` stubs fill in: keep them out of commits but filled locally, or the men draw white.

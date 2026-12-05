@@ -13,17 +13,39 @@ const VALLEY_SCENE := "res://scenes/valley.tscn"
 var options: OptionsPanel
 
 
-## The world switch (Settings.world, docs/briefs/valley-plan.md §12 G1): main.tscn holds the old
-## town's street; for the valley it's taken out and freed before it enters the tree (nothing of it
-## builds), and the valley's scene goes in its place. The two never load together.
+## The world switch (Settings.world, docs/briefs/valley-plan.md §12 G1): main.tscn holds neither
+## world. The old town's street goes in as the scene is instantiated (so a tool that instantiates
+## main.tscn finds GameViewport/TestStreet before it's in the tree); the valley's scene goes in as
+## it enters the tree. The two never load together, and a valley start never loads the street
+## (#1586: it once came in with main.tscn and was freed).
+const STREET_SCENE := "res://scenes/test_street.tscn"
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCENE_INSTANTIATED and Settings.world != &"valley":
+		_add_street()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		GameQuit.quit(get_tree())
+
+
+func _add_street() -> void:
+	var viewport := get_node(^"GameViewport")
+	var street: Node = (load(STREET_SCENE) as PackedScene).instantiate()
+	street.name = "TestStreet"
+	viewport.add_child(street)
+	viewport.move_child(street, 0)
+
+
 func _enter_tree() -> void:
+	var viewport := get_node(^"GameViewport")
+	var street := viewport.get_node_or_null(^"TestStreet")
 	if Settings.world != &"valley":
+		if street == null:  # the world was switched to the town after instantiating
+			_add_street()
 		return
 	if not NativeGuard.require(get_tree()):  # no plugin: one plain line and exit 1, not an out-of-memory first frame (#1328)
 		return
-	var viewport := get_node(^"GameViewport")
-	var street := viewport.get_node_or_null(^"TestStreet")
-	if street:
+	if street:  # instantiated for the town, then switched to the valley
 		viewport.remove_child(street)
 		street.free()
 	var valley: Node = (load(VALLEY_SCENE) as PackedScene).instantiate()
@@ -159,11 +181,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		Settings.set_probe_mosaic(not Settings.probe_mosaic)
 	elif event.is_action_pressed(&"reset_game"):
 		GameReset.reset(get_tree())
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		GameQuit.quit(get_tree())
 
 
 func _exit_tree() -> void:
