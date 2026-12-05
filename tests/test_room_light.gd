@@ -273,6 +273,29 @@ func test_the_pure_parts() -> void:
 	b.free()
 
 
+func test_a_spec_rooms_bounce_stops_at_its_partitions_and_takes_its_surfaces_albedo() -> void:
+	# B1 (#1574): a partition at x 3 (out +x) in front of a spot 1 m off it.
+	var walls := [[0, 3.0, 1.0]]
+	check_eq(RoomLight.clipped_reach(Vector3(2, 0, 0), Vector3(-1, 0, 0), 78.0, walls), INF, "facing away, nothing to stop it")
+	check_near(RoomLight.clipped_reach(Vector3(2, 0, 0), Vector3(1, 0, 0), 78.0, walls), 1.0, 0.001, "facing it, it stops at it")
+	check_near(RoomLight.clipped_reach(Vector3(2, 0, 0), Vector3(0, 1, 0), 78.0, walls), 1.0 / cos(deg_to_rad(12.0)), 0.001, "along it, its cone's edge stops")
+	var pool := RoomLight.Pool.new()
+	pool.box = AABB(Vector3(0, 0, 0), Vector3(3, 2.5, 4))
+	pool.walls = walls
+	check_near(RoomLight.nudged(Vector3(2.9, 0.1, 1), Vector3.UP, pool).x, 3.0 - RoomLight.NUDGE, 0.001, "a floor's bounce by it moved into the room")
+	check_near(RoomLight.nudged(Vector3(2.9, 1.0, 1), Vector3(-1, 0, 0), pool).x, 2.9, 0.001, "a bounce off the partition itself stays")
+	# The albedo a surface is drawn in: a plain material's colour, the rubble's stone by its tint.
+	var sm := StandardMaterial3D.new()
+	sm.albedo_color = Color(0.5, 0.5, 0.5)
+	check_near((RoomLight.material_albedo(sm) as Color).r, Color(0.5, 0.5, 0.5).srgb_to_linear().r, 0.001, "a plain material's")
+	var rubble := ShaderMaterial.new()
+	rubble.shader = load("res://src/render/rubble_stone.gdshader")
+	rubble.set_shader_parameter(&"wall_mean", Vector3(0.3, 0.25, 0.2))
+	rubble.set_shader_parameter(&"wall_tint", Color(1, 1, 1))
+	var c: Color = RoomLight.material_albedo(rubble)
+	check_near(c.g, 0.25, 0.001, "the rubble's stone at its scan's mean")
+
+
 func test_a_building_and_its_lamps_freed_under_it_are_dropped_quietly() -> void:
 	var parts: Array = await _room()
 	var b: FalseFrontBuilding = parts[0]

@@ -281,6 +281,7 @@ spec["lamps"] = {
 spec["light"] = copy.deepcopy(DOC["light"])
 spec["light"].update({"window_day": 9.0, "day_fill": 0.14})
 spec["light"]["cellar_fill"] = {"energy": 0.035, "colour": [1.0, 0.82, 0.62], "_doc": "#1502: the cellar's own fill (SpecBuilding's CellarAmbient probe), one level day and night: no window lights it, and the house's day fill (0.14) lit its rooms flat by noon, its lamps lighting nothing. Low, so each lamp lights its room; whitewash (#928) will bounce more"}
+spec["light"]["bounce"] = {"rays": 10, "rooms": True, "cap": 10, "tint": 0.5, "_doc": "#1574 (docs/briefs/bounce-light.md B1): RoomLight's bounce by room: each of the rooms (the cellar's too) keeps its own bounces, at most `cap`, its partitions stopping their reach; a lamp casts `rays` (eight round, up and down) and each hit gives back at the albedo its surface is drawn in, `tint` of its colour (warm off wood, grey off stone). The cellar's dark corners lit by what its lamps light, cellar_fill held"}
 spec["light"]["cellar_haze"] = {"density": 0.05, "albedo": [0.62, 0.6, 0.55], "_doc": "#1187: the cellar's close air, damp and the lamps' smoke (a FogVolume over its rooms, flags to joists: CellarHaze); RoomLight's gunsmoke still thickens the house's RoomHaze"}
 
 # --- the yard: the hearse shed (NEW: outbuildings kind `shed`) -------------------------------------

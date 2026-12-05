@@ -319,3 +319,52 @@ func test_the_cellar_is_stained_by_its_years_of_embalming() -> void:
 			left += 1
 	check(left == kept, "the cellar's old blood outlasts Blood's cap (%d of %d)" % [left, kept])
 	Blood.clear()
+
+
+func test_its_rooms_bounce_their_own_lamps_light_and_none_through_a_partition() -> void:
+	# #1574 (docs/briefs/bounce-light.md B1): the spec's `light.bounce` gives each room its own bounces; the
+	# cellar's lamps bounce in their own rooms (the lantern and the store's lamp in the coffin store), ten rays
+	# each, and no bounce in one room reaches past its partitions into the next (shadowless, it would light
+	# the next room through the boards).
+	var b: FalseFrontBuilding = lab.building
+	var was_real := Settings.real_look
+	Settings.real_look = false
+	Settings.room_light = true
+	var rl := RoomLight.new()
+	add_child(rl)
+	for i in 240:
+		await physics_frames(1)
+		if i > 30 and not rl.busy():
+			break
+	var inv := b.global_transform.affine_inverse()
+	var lamps := 0
+	for l: RoomLight.Lamp in rl._lamps.values():
+		var at := inv * l.pos
+		if at.y < 1.0 and l.shines:
+			lamps += 1
+			check(l.pool in [&"coffin_store", &"embalming", &"ice_room"], "a cellar lamp in a cellar room (%s at %s)" % [l.pool, at])
+			check(l.hits.size() >= 8, "its ring of rays lands (%d)" % l.hits.size())
+	check(lamps >= 4, "the cellar's four lamps found (%d)" % lamps)
+	var pools: Dictionary = (rl._rooms[b] as RoomLight.Room).pools
+	for id: StringName in [&"coffin_store", &"embalming", &"ice_room"]:
+		check(pools.has(id) and not rl.bounces_in(b, id).is_empty(), "%s has its own bounces" % id)
+	check(rl.bounces_in(b, &"coffin_store").size() >= 5, "the coffin store lit round, not only by the wall behind its lamps (%d)" % rl.bounces_in(b, &"coffin_store").size())
+	# Every coffin store bounce: nothing in the rooms behind the cross wall inside its cone and reach.
+	var behind: Array[AABB] = [(pools[&"embalming"] as RoomLight.Pool).box, (pools[&"ice_room"] as RoomLight.Pool).box]
+	var leaks := 0
+	for s in rl.bounces_in(b, &"coffin_store"):
+		var p := inv * s.global_position
+		var n := (inv.basis * -s.global_transform.basis.z).normalized()
+		for box in behind:
+			for ix in 9:
+				for iy in 5:
+					for iz in 7:
+						var q := box.position + box.size * Vector3(ix / 8.0, iy / 4.0, iz / 6.0)
+						var d := p.distance_to(q)
+						if d < s.spot_range and rad_to_deg(n.angle_to(q - p)) < s.spot_angle:
+							leaks += 1
+	check_eq(leaks, 0, "no coffin store bounce reaches the rooms behind its cross wall")
+	Settings.room_light = false
+	Settings.real_look = was_real
+	await process_frames(2)
+	rl.queue_free()
