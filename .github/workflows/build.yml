@@ -266,9 +266,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      # Read access to the private Character Studio, for Harlan's hands (#914); empty skips them.
-      STUDIO_TOKEN: ${{ secrets.STUDIO_TOKEN }}
     outputs:
       tag: ${{ steps.package.outputs.tag }}
       name: ${{ steps.package.outputs.name }}
@@ -325,13 +322,20 @@ jobs:
       # dressed by tools/blender/fp_arms.py from the private Character Studio's frozen model, into
       # the git-ignored assets/people/private/ for the Windows and Linux exports only; never
       # committed (#692). Needs the STUDIO_TOKEN secret (read access to the Studio); without it
-      # (or on a fork's PR) the builds keep the painted arms, as before.
+      # (or on a fork's PR) the builds keep the painted arms, as before. The secret only in the
+      # checkout that uses it (#1583).
+      - name: Is there a Studio token
+        id: studio
+        env:
+          HAS: ${{ secrets.STUDIO_TOKEN != '' }}
+        run: echo "has=$HAS" >> "$GITHUB_OUTPUT"
       - name: Check out the Studio's MetaHuman (for the hands)
-        if: env.STUDIO_TOKEN != ''
+        if: steps.studio.outputs.has == 'true'
         uses: actions/checkout@v4
         with:
           repository: Kokanee25/saltcreek-characters
-          token: ${{ env.STUDIO_TOKEN }}
+          token: ${{ secrets.STUDIO_TOKEN }}
+          persist-credentials: false
           path: studio
           # (studio/ and config/: the Studio's own lay step for the MetaHuman townsfolk, #933)
           sparse-checkout: |
@@ -339,14 +343,14 @@ jobs:
             studio
             config
       - name: Python for Blender (the hands)
-        if: env.STUDIO_TOKEN != ''
+        if: steps.studio.outputs.has == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: .github/workflows/build.yml
       - name: Build Harlan's first-person hands
-        if: env.STUDIO_TOKEN != ''
+        if: steps.studio.outputs.has == 'true'
         run: |
           pip install -q "bpy==5.0.1" numpy pillow pyyaml
           mkdir -p assets/people/private
