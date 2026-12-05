@@ -1,0 +1,2 @@
+when,run,branch,request,issue,gpu,cloud,rate_per_hour,pod_minutes,cost,ok,refused
+2026-12-05T00:28:16+00:00,100,claude/undertakers-cellar-lighting-ygj8rf,undertaker-cellar-light-2.txt,,RTX A4000,SECURE,0.25,12.89,0.0537,True,
