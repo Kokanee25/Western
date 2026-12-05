@@ -42,6 +42,12 @@ var _wait_t := 0.0
 var _hold_s := 0.0
 var _gave := false
 var _followed := false
+## On his way in (#1525): how long he's waited for you, when he last called you through, how long
+## he's made no headway, how long you've been by the cot before him.
+var _lead_wait := 0.0
+var _called_t := -INF
+var _stuck_t := 0.0
+var _cot_t := 0.0
 ## From the oath on, a nod or shake counts before its prompt (`_early`, taken when the wait starts).
 var _early_from := false
 var _early := ""
@@ -231,6 +237,12 @@ func _physics_process(delta: float) -> void:
 	var p := player()
 	if p == null:
 		return
+	if state in [&"send", &"go"] and _at_cot(p):
+		# In by yourself before he'd a word with you at his door: he comes in after you (#1525).
+		_set_lead()
+		_go(&"lead")
+		state_t = float(data.get("lead_after_s", 2.5)) + 1.0
+		_followed = true
 	match state:
 		&"send":
 			_send_step(p)
@@ -241,9 +253,7 @@ func _physics_process(delta: float) -> void:
 				_say(doctor, first)
 				_door_q = door_lines()
 				_door_t = t + _gap(first)
-				for ab: Array in data.get("lead", []):
-					_lead.append(_local(ab))
-				_lead.append(_local(data.get("doctor_spot", [3.3, 10.9])))
+				_set_lead()
 				_go(&"lead")
 		&"lead":
 			_door_step()
@@ -309,32 +319,81 @@ func _runner_step(delta: float) -> void:
 	runner.walk_to(door, 1.3, delta)
 
 
-## The doctor ahead of you to the sick room; the room's beats once you're by the cot.
+## The doctor ahead of you to the sick room, at your pace (#1525): he goes on while you're with him
+## (within `follow_m`, or ahead of him on the way) and otherwise stops where he is, in the way, turns
+## to you and calls you through (`this_way`, once `call_s` on, again no sooner than `call_again_s`);
+## a doctor who makes no headway for `stuck_s` (a body across the hall) steps on to his next point,
+## never across the house. You by the cot however you came (led, ahead of him, by the surgery's side
+## door): he comes in at a brisker walk and the room's beats start once he's at his place (or
+## `room_wait_s` on).
 func _lead_step(p: Player, delta: float) -> void:
-	if state_t > float(data.get("lead_after_s", 2.5)):
-		if state_t < float(data.get("lead_timeout_s", 40.0)):
-			while not _lead.is_empty() and _flat(doctor.global_position, _lead[0]) < 0.3:
-				_lead.pop_front()
-			if not _lead.is_empty():
-				doctor.set_pose(&"stand")
-				doctor.walk_to(_lead[0], float(data.get("doctor_walk", 1.1)), delta)
-		elif not _lead.is_empty():
-			doctor.global_position = _lead[_lead.size() - 1]  # stuck on his way: he's there
-			_lead.clear()
-		if _lead.is_empty():
+	var at_cot := _at_cot(p)
+	var started := state_t > float(data.get("lead_after_s", 2.5))
+	while not _lead.is_empty() and _flat(doctor.global_position, _lead[0]) < 0.3:
+		_lead.pop_front()
+		_stuck_t = 0.0
+	if started and not _lead.is_empty():
+		if at_cot or _with_him(p):
+			_lead_wait = 0.0
+			var was := doctor.global_position
 			doctor.set_pose(&"stand")
-			doctor.face(sheriff.global_position + Vector3.UP * 0.6 if sheriff else cot.global_position)
-		if state_t > float(data.get("lead_after_s", 2.5)) + 0.5 and not _followed:
-			_followed = true
-			prompt(String((data.get("prompts", {}) as Dictionary).get("follow", "")), 3.0)
-	if _flat(p.global_position, cot.global_position) < float(data.get("bed_m", 3.2)) and absf(p.global_position.y - cot.global_position.y) < 1.5:
-		if not _lead.is_empty():
-			doctor.global_position = _lead[_lead.size() - 1]
-			_lead.clear()
-		_beats = _beat_list()
-		_beat = 0
-		_next_t = t + 0.8
-		_go(&"room")
+			doctor.walk_to(_lead[0], float(data.get("doctor_walk", 1.1)) * (1.5 if at_cot else 1.0), delta)
+			_stuck_t = _stuck_t + delta if _flat(was, doctor.global_position) < 0.2 * delta else 0.0
+			if _stuck_t > float(data.get("stuck_s", 4.0)):
+				doctor.global_position = _lead[0]  # over what's in his way, to his next point
+				_stuck_t = 0.0
+				_note("the doctor stepped past what held him")
+		else:
+			_lead_wait += delta
+			doctor.set_pose(&"stand")
+			doctor.face(p.global_position + Vector3.UP * 1.5)
+			if _lead_wait > float(data.get("call_s", 3.0)) and t - _called_t > float(data.get("call_again_s", 20.0)) \
+					and _flat(p.global_position, doctor.global_position) < float(data.get("call_m", 14.0)):
+				_called_t = t
+				_say(doctor, line("this_way", care))
+				prompt(String((data.get("prompts", {}) as Dictionary).get("follow", "")), 3.0)
+	if _lead.is_empty():
+		doctor.set_pose(&"stand")
+		doctor.face(sheriff.global_position + Vector3.UP * 0.6 if sheriff else cot.global_position)
+	if started and state_t > float(data.get("lead_after_s", 2.5)) + 0.5 and not _followed:
+		_followed = true
+		prompt(String((data.get("prompts", {}) as Dictionary).get("follow", "")), 3.0)
+	if not at_cot:
+		_cot_t = 0.0
+		return
+	_cot_t += delta
+	if not _lead.is_empty() and _cot_t < float(data.get("room_wait_s", 15.0)):
+		return
+	if not _lead.is_empty():
+		doctor.global_position = _lead[_lead.size() - 1]
+		_lead.clear()
+	_beats = _beat_list()
+	_beat = 0
+	_next_t = t + 0.8
+	_go(&"room")
+
+
+## You by the cot, in the sick room (its floor, not the yard under its window).
+func _at_cot(p: Player) -> bool:
+	return _flat(p.global_position, cot.global_position) < float(data.get("bed_m", 3.2)) \
+			and absf(p.global_position.y - cot.global_position.y) < 1.5
+
+
+## You're with him on his way in: close behind, or past him (nearer his place than he is).
+func _with_him(p: Player) -> bool:
+	if _flat(p.global_position, doctor.global_position) < float(data.get("follow_m", 4.0)):
+		return true
+	var spot := _lead[_lead.size() - 1]
+	return absf(p.global_position.y - doctor.global_position.y) < 1.5 \
+			and _flat(p.global_position, spot) < _flat(doctor.global_position, spot)
+
+
+## His way in from his door, to his place by the cot's foot (the data's `lead`, then `doctor_spot`).
+func _set_lead() -> void:
+	_lead.clear()
+	for ab: Array in data.get("lead", []):
+		_lead.append(_local(ab))
+	_lead.append(_local(data.get("doctor_spot", [3.3, 10.9])))
 
 
 ## What's said at the door after the doctor's first words, by what you did (docs/scripts/
