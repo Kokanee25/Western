@@ -47,10 +47,16 @@
   `@post N`), pushes it and waits; the runner builds and packs the game, `runpod_job.py` makes a Runpod pod for the
   job alone (first with capacity of RTX 2000 Ada, Sean's Shadow card, A4000, ..., ~$0.25/h), copies the game over
   SSH with a key made for the job (the pod holds no secrets), runs `pod_job.sh` (NVIDIA Vulkan on Xvfb), copies
-  back, terminates the pod and checks it's gone; results committed to `requests/render/out/<name>/` (JPEGs 960
-  wide, films, `replies.jsonl` with each command's seconds, `job.json` with minutes and cost), full PNGs in the
-  run's artifact, a comment on `@post`'s issue (else the branch's PR). Locked down: push to this repo's `claude/` branches or by hand only, never `pull_request`, so
-  forks can't reach `RUNPOD_API_KEY`. A run: ~10 min building and packing (3.3 GB), ~1-2 min upload, then the job.
+  back, terminates the pod and checks it's gone; results published to `<name>/` on the orphan branch `gpu-renders`
+  (JPEGs 960 wide, films, `replies.jsonl` with each command's seconds, logs, `job.json` with minutes and cost),
+  never to the `claude/` branch or main (#1583: 220 MB had reached main, `job.json` with the account's balance and
+  logs with the pods' SSH addresses); `wait` copies them into the git-ignored `requests/render/out/<name>/`. Full
+  PNGs in the run's artifact (a session can't download artifacts: their host is blocked), a comment on `@post`'s
+  issue (else the branch's PR). Public, so `job.json` keeps costs and timings only (`PUBLIC_JOB`) and every log
+  and error goes through `runpod_job.scrub` (IPs, `root@host`, Runpod proxy hosts); nothing prints the balance.
+  Locked down: push to this repo's `claude/` branches or by hand only, never `pull_request`, so
+  forks can't reach `RUNPOD_API_KEY`; request names only `requests/render/[A-Za-z0-9._-]+.txt`, read from a file
+  line by line, never pasted into a script; `STUDIO_TOKEN` only in the Studio checkout (#1583). A run: ~10 min building and packing (3.3 GB), ~1-2 min upload, then the job.
   Trap: a request whose text didn't change doesn't run (the push's diff picks them); `xvfb-run -a` takes :99, so the
   job's own screen is :42.
   **When** (Sean, 2026-12-04, #1565): software rendering (free) by default; the GPU only for (a) films, (b) the final
@@ -84,7 +90,15 @@
   locally needs `git fetch --shallow-since=...` of main and the branches). `main_red.yml` + `tools/main_red.py`:
   on main's "Test and build" failing (`workflow_run`), one line (build, commit, failing jobs and step,
   link) to the newest open "Session log" issue (else #951), only when main's previous finished build wasn't
-  red. Each tries itself as a dry run in a PR that changes it (the run's summary).
+  red. Each tries itself as a dry run in a PR that changes it (the run's summary), in its own `dry-run` job with
+  a read-only token: a PR's code never runs with a write token (#1583); the live jobs check out main.
+  `pr_red.yml` + `tools/pr_red.py` (the stranded-PR alarm) watch a PR's own builds and those started by hand on a
+  `claude/` branch (`workflow_dispatch`: pr_current's `since=` builds; `watched()`, #1583).
+- **Workflow security** (#1582, #1583): every workflow sets top-level `permissions:` (none, or the least) and each
+  job asks for what it needs; `workflow_dispatch` inputs, file names and step outputs reach scripts through `env:`,
+  never `${{ }}` inside `run:`; tokens never in a URL (`gh auth setup-git`); third-party actions pinned by SHA
+  (`dtolnay/rust-toolchain`, `Swatinem/rust-cache`, `softprops/action-gh-release`; bump the SHA and its comment
+  together); `set -o pipefail` (or `shell: bash`) where a `| tee` would hide a failure.
 - **The Pages size** (#1458): GitHub refuses a Pages upload over 1 GB; the web build reached 1.42 GB
   unseen. `tools/pages_size.py` runs after each Pages upload (build.yml's export, tour.yml) and fails over
   900 MB on disk (~785 MB uploaded; build 6005: 861 MB on disk, 750 uploaded), listing the biggest files and the pack by source folder (`tools/pck_sizes.py

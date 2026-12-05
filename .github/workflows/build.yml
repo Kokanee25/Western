@@ -41,6 +41,10 @@ concurrency:
     github.ref == 'refs/heads/main' && github.sha || 'branch') }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# Least by default (#1583): each job that writes says so itself.
+permissions:
+  contents: read
+
 jobs:
   # Which tests this run needs (#1234; Sean, 2026-11-24: sessions waited 50-80 min a PR run, and again
   # each time main moved under them). Main and by hand: everything. A pull
@@ -524,7 +528,7 @@ jobs:
           path: dist
 
       - name: Create release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65  # v2.6.2 (#1583: pinned)
         with:
           tag_name: ${{ needs.export.outputs.tag }}
           name: ${{ needs.export.outputs.name }}
