@@ -67,3 +67,16 @@ shows the right hand seated with the gun still rolled, then the left opening, th
 up) and parks lower and further right than 15 cm; (3) seating, the back of the right hand covers the
 cylinder. Also: the left hand reads as a fist under the grip (Sean's kept hold, #1466), the cock's 3.5
 degree dip is barely visible from the hip, no nod seen at that sampling.
+
+
+## The reload hands (#1572)
+
+Two blind rounds on `reload_hands_before_after.jpg` and the films' contact sheets (`colt_motion_after.mp4`
+before, `colt_hands_after.mp4` after), with Sean's four notes as the reference. Round 1: the pinch held but
+its rim sank into the index (fixed: the hand rolled so the round lies across the index); the rod a push, not
+a point; the left fingers looped round, not splayed; the regrip read unchanged (wrong: its still is at the
+shut, where the after's fingers are already on the wood; round 2 saw it in the film frames). Round 2: the
+regrip yes (fingers closed by the time the hand's back, the left lets go after); the pinch partly (it still
+reads as tips from the eye); the rod partly (the two rounds disagreed on its bend, 50-60 and 10-15; the bone
+is at 30); a left fingertip inside the guard's bow (measured: 58 skin points; fixed: no left finger in the
+opening, `BOW_OPENING`, so the index lies straight along the bow; its wrap is Sean's call).

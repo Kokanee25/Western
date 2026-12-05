@@ -263,16 +263,18 @@ func close_until(finger: String, touch: Callable, space: Transform3D, lo := 0.0,
 
 ## After `close_until`: the knuckle kept where it touched (`base`, the grasp's bend), its two outer
 ## joints bent on, together, until the fingertip's own skin touches too (a finger wrapping a narrow grip
-## curls round it at the tip; it doesn't stop with the tip in the air). Returns the extra degrees.
-func wrap_tip(finger: String, touch: Callable, space: Transform3D, base: float, most := 60.0) -> float:
-	var e := 0.0
+## curls round it at the tip; it doesn't stop with the tip in the air). Returns the extra degrees: from
+## `least` (bent that far before a touch counts), `least` where it never touches.
+func wrap_tip(finger: String, touch: Callable, space: Transform3D, base: float, most := 60.0, least := 0.0) -> float:
+	var e := least
+	most = maxf(most, least + 30.0)
 	while e <= most:
 		curl(finger, [base * GRASP[0], base * GRASP[1] + e, base * GRASP[2] + e])
 		if touch.call(finger_skin(finger, space, 2, 2)):
 			return e
 		e += CLOSE_STEP * 2.0
-	curl(finger, [base * GRASP[0], base * GRASP[1], base * GRASP[2]])
-	return 0.0
+	curl(finger, [base * GRASP[0], base * GRASP[1] + least, base * GRASP[2] + least])
+	return least
 
 
 ## A finger's tip (its last bone's end) in `space`.
@@ -284,13 +286,55 @@ func tip_in(finger: String, space: Transform3D) -> Vector3:
 	return space * (b.global_transform * (tip_dir(b) * float(lengths[finger][-1])))
 
 
+## A finger's pad (#1572): the skin on the palm side of its last bone, midway along `PAD_AT` of the way
+## out from its joint (a little back from the tip), where it presses on what it holds; in `space`. Without skin (the
+## painted hands) a point on the bone's line, `BONE_RADIUS` out towards the palm.
+const PAD_AT := Vector2(0.45, 0.85)
+
+
+func pad_in(finger: String, space: Transform3D) -> Vector3:
+	var bones: Array = fingers.get(finger, [])
+	if bones.is_empty():
+		return Vector3.ZERO
+	var b := bones[-1] as Node3D
+	var d := tip_dir(b)
+	var length := float(lengths[finger][-1])
+	var axis := b.global_transform * (d * length * (PAD_AT.x + PAD_AT.y) * 0.5)
+	var palm := pad_facing(finger, Transform3D.IDENTITY)
+	var side := "r" if right else "l"
+	_pose()
+	# Out from the bone's line to the skin's furthest reach towards the palm (along the band): a fixed spot
+	# on a flat pad, not whichever skin point happens to stand out most.
+	var out := -INF
+	var inv := b.global_transform.affine_inverse()
+	for p in surface_points("finger_%s_%s_%d" % [finger, side, bones.size() - 1], 0.0, true):
+		var along := (inv * p).dot(d) / maxf(length, 0.001)
+		if along >= PAD_AT.x and along <= PAD_AT.y:
+			out = maxf(out, (p - axis).dot(palm))
+	var best := axis + palm * (out if out > -INF else BONE_RADIUS)
+	return space * best
+
+
+## The way a finger's pad faces (in `space`): where its last bone's end goes as the finger curls (the
+## bone's turn about its own Z, towards the palm).
+func pad_facing(finger: String, space: Transform3D) -> Vector3:
+	var bones: Array = fingers.get(finger, [])
+	if bones.is_empty():
+		return Vector3.ZERO
+	var b := bones[-1] as Node3D
+	var sx := -1.0 if right else 1.0
+	return (space.basis * (b.global_transform.basis * (Vector3.BACK.cross(tip_dir(b)) * sx))).normalized()
+
+
 ## The thumb's root turn that brings its tip nearest `target` (in `space`), its bends `bend1` and
 ## `bend2`: a coarse search over the root's turns (`THUMB_SEARCH` degrees), then a finer one round
-## the best. Returns the pose ([root, bend1, bend2]) and leaves the thumb in it.
+## the best. Returns the pose ([root, bend1, bend2]) and leaves the thumb in it. `at`, if given, says
+## which point of the thumb to bring there (in `space`) instead of its tip: its pad, say.
 const THUMB_SEARCH := [-60.0, 90.0, 15.0]
 
 
-func reach_thumb(target: Vector3, space: Transform3D, bend1: float, bend2: float) -> Array:
+func reach_thumb(target: Vector3, space: Transform3D, bend1: float, bend2: float,
+		at := Callable()) -> Array:
 	var best := Vector3.ZERO
 	var best_d := INF
 	var lo: float = THUMB_SEARCH[0]
@@ -308,7 +352,7 @@ func reach_thumb(target: Vector3, space: Transform3D, bend1: float, bend2: float
 				for z: float in xs:
 					var r := Vector3(x, y, z) + (centre if pass_i == 1 else Vector3.ZERO)
 					thumb_pose(r, bend1, bend2)
-					var d := tip_in("thumb", space).distance_to(target)
+					var d := (tip_in("thumb", space) if not at.is_valid() else at.call() as Vector3).distance_to(target)
 					if d < best_d:
 						best_d = d
 						best = r
