@@ -41,6 +41,11 @@ VERBS = {
     "cheat": (["sit s", "wait 20"], ["ans_cheat as_is 90"], r"cheat|bottom|top of the deck|off the top|sleeve|hands|pot goes back|seen (enough|his deal)"),
     "cheat_seen": (["sit s", "wait 20"], ["ans_cheat sure 90"], r"cheat|bottom|top of the deck|off the top|sleeve|hands|pot goes back|seen (enough|his deal)"),
     "call_cheat": (["sit s", "wait 20", "look earl"], ["press shout"], r"cheat|bottom|deal(ing|t)? (off|from)|sleeve|crook|accus|calling me|called earl"),
+    # A hole you put in saloon B's wall (#1495): stood by the rancher at the bar, the revolver out, faced to the
+    # room's nearest wall over the heads (`ans_wall`), one shot; then the next evening, you before the hole
+    # (`ans_hole`): a regular points at it and tells it.
+    "hole": (["goto 18.6 1.2 -17.4 90", "walk rancher", "weapon revolver", "wait 15", "ans_wall"], ["shoot 1"],
+             r"\bhole\b|wall|put (that|a ball)|\bball\b"),
     "stand": (["sit s", "wait 30"], ["stand"], r"leav|quit|go(ing)? so soon|money|cash|up and|walk(ing)? off"),
     "watch": (["goto 18.6 1.2 -17.4 90", "ans_close earl 1.6"], ["wait 0.1"], r"sit|chair|deal you|join|play|watch(ing)?|seat"),
     "knock": (["walk saloonb_front_in", "turn 180"], ["press shove"], r"knock|door|bang"),
@@ -118,7 +123,7 @@ def bridge(*cmds, timeout=900):
 
 # The bar's verbs (#1292) on an ordinary evening: the bench's day 1 is No Law's night, whose scene holds the
 # bar and its barkeep (SceneHold, ValleyFolk._story_on), so these start with the murder off.
-ORDINARY = ("buy", "drink", "round") + LAW + MANNERS
+ORDINARY = ("buy", "drink", "round", "hole") + LAW + MANNERS
 
 
 def start(verb=""):
@@ -161,7 +166,11 @@ def one(verb):
     men_in = [p for p, m in after["men"].items() if m.get("state") == "in" and m.get("d", 99) < 15]
     later = ["wait 60"] + ["walk %s" % p for p in men_in[:6]] + ["wait 10", "clock 24", "wait 120", "clock on",
                                                                "read regard", "read news", "events 400", "ans_manners"]
+    if verb == "hole":
+        # (The next evening, you before the hole: who holds it, and the telling, #1495.)
+        later = ["wait 60"] + ["walk %s" % p for p in men_in[:6]] + ["ans_hole 400", "read regard", "read news", "events 400", "ans_manners"]
     lr = bridge(*later, timeout=1200)
+    log["hole"] = next((x for x in lr if x.get("cmd", "").startswith("ans_hole")), {})
     regard = next((x for x in lr if x.get("cmd") == "read regard"), {})
     news = next((x for x in lr if x.get("cmd") == "read news"), {}).get("news", {})
     events = next((x for x in lr if x.get("cmd") == "events 400"), {}).get("events", [])
@@ -178,6 +187,9 @@ def one(verb):
     rx = re.compile(words, re.I)
     later_lines = [e for e in events if e.get("kind") == "said" and e.get("t", 0) > t_after]
     mentions = [e["text"] for e in later_lines if rx.search(e["text"].split(":", 1)[-1])]
+    if verb == "hole":
+        # (The next evening's telling, pointing at it, #1495: ans_hole's own.)
+        mentions += ['%s (pointing): "%s"' % (x["by"], x["text"]) for x in log.get("hole", {}).get("told", [])]
     told = [r for r in news.get("records", []) if r.get("told", 0)] if isinstance(news.get("records"), list) else []
     log.update({"before": before, "watch": watch, "after": after, "saw": saw, "reacted": reacted, "moved": moved_,
                 "later_lines": [e["text"] for e in later_lines], "mentions": mentions, "news": news,

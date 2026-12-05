@@ -22,6 +22,10 @@ on:
 env:
   GODOT_VERSION: "4.7.2"
 
+# Least by default (#1583): each job that writes says so itself.
+permissions:
+  contents: read
+
 jobs:
   # Whether main has changed since the last soak that ran to the end (a minute, no checkout):
   # an unchanged main is skipped (#504). By hand it always runs.
@@ -88,8 +92,11 @@ jobs:
         run: command -v gdb || (sudo apt-get update -q && sudo apt-get install -y -q gdb)
 
       - name: Soak
+        env:
+          MINUTES: ${{ github.event.inputs.minutes }}
         run: |
-          minutes="${{ github.event.inputs.minutes }}"
+          minutes="$MINUTES"
+          case "$minutes" in ""|*[!0-9.]*) minutes="" ;; esac   # a number, else the default
           mkdir -p build/soak
           ~/godot/godot --headless --fixed-fps 60 -s res://tools/soak.gd -- --minutes="${minutes:-240}" --out=build/soak --world=${{ matrix.world }} > build/soak/soak.log 2>&1 &
           pid=$!

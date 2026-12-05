@@ -17,7 +17,7 @@ the history in `docs/status/`.
 
 ## How we work
 
-- **Sessions follow `docs/ROADMAP.md`:** at most two at a time (up to four in Phases 2 and 3, Sean 2026-10-21), each on its lane's current step; the phase says which lanes are active (the three lanes, since 2026-10-05):
+- **Sessions follow `docs/ROADMAP.md`:** at most two at a time (up to four in Phases 2 and 3, Sean 2026-10-21), each on its lane's current step; the phase says which lanes are active (lane files in `docs/lanes/`):
   - **Art:** shaders, textures and how things are lit and drawn (people included: how skin and
     cloth take light); the world's look, dressing, props; the judge, the critic and the golden
     images. Its files: `src/render/`, `src/bodies/shaders/`, every `*.gdshader`/`*.gdshaderinc`,
@@ -94,19 +94,18 @@ the history in `docs/status/`.
   papers, talks and docs are fine; say where they came from in a comment. Anything used under a
   licence (code, sounds, fonts, models) is credited in `CREDITS.md`, and nothing whose licence
   forbids redistribution goes in this repo while it's public.
-- **Frame budget:** every system has a budget in milliseconds (table below, filled in by the
-  gameplay session's performance benchmark); the frame must fit 60 fps on one 3.25 GHz core with
+- **Frame budget:** every system has a budget in milliseconds (below); the frame must fit 60 fps on one 3.25 GHz core with
   headroom. A merge that pushes a system over its budget isn't done until it's back under.
   **Performance never fakes the game** (Sean, 2026-10-25): cut waste, go native or wide, spread work over frames
   or simplify what's unseen; never fake what the player sees or does (canned debris, men who stop sensing). If a
   fix would, ask Sean.
 - **Art merges get a blind critic:** after every art merge, a fresh sub-agent that hasn't seen the
-  work or its reasoning gets only the concept paintings and the new renders, and lists the five
+  work or its reasoning gets only the references and the new renders, and lists the five
   biggest differences a viewer would notice, with crops. Saved as
   `docs/screenshots/judge/<round>/critic.md`; its top three go in the status entry.
 - **Golden images:** every fixed screenshot view has an approved render; a change beyond a small
   tolerance fails the check. Approving a new look updates the golden image in the same merge.
-- **Playtests before Sean:** once the dev bridge exists, a build with new gameplay is played first
+- **Playtests before Sean:** a build with new gameplay is played first
   by a playtest agent that hasn't read the code (`tools/playtest.md`), and its report
   (`docs/playtests/<date>.md`) goes with the build.
 - **Refactor and adversarial review:** every few weeks a Fable session restructures what has grown
@@ -117,36 +116,20 @@ the history in `docs/status/`.
 
 ### Frame budget (ms at 60 fps on one 3.25 GHz core)
 
-Budgets live in `config/frame_budget.tres` (`FrameBudget`); `tools/perf_bench.gd` prints every
-scene against them (its `budget` line). Measured 2026-10-04 on this workspace's 2.1 GHz core and
-scaled by 0.65 to Sean's (`clock_scale`): **calm** = the street with everyone in; **fire** = two
-sticks and three buildings alight; **wall** = a shotgun charge into the store's front every half
-second. Render CPU from a rendered run under lavapipe (counts the CPU side only; Sean's F3 gives
-his own).
-
-| System (Prof timers summed) | Budget | Calm | Fire | Wall |
-|---|---|---|---|---|
-| People (people_body, people_skeleton, senses, brains, player, town_life, blood) | 4.0 | 1.8 | 2.2 | 2.1 |
-| Physics (the engine: server paused vs running) | 2.0 | 1.1 | 0.3* | 1.5 |
-| Structures (structures, voxels, ballistics) | 1.0 | 0.0 | 0.1 | 0.4 |
-| Fire and effects (fire, incl. burning buildings' settle; smoke; dynamite) | 2.0 | 0.1 | **2.4** | 0.6 |
-| Render CPU (draw calls) | 4.0 | 2.9 | – | 6.1–6.4 |
-| Everything else (day cycle, lamps, engine, untimed) | 1.0 | 0.1 | **1.5** | 0.2 |
-| **Total** | **≤ 14** | **6.0** | 6.6 + render | 4.7 + 6.4 |
-| **Memory** (#1259, #1262, #1270) | ≤ 15 KB a member; valley ≤ 4,096 MB peak | hotel 18.6 KB | valley + hotel 3,470 MB (2026-11-26 workspace; main 3,681) | suite holds ≤ 20 KB |
-
-\* noisy: pausing the server also stops the rubble falling. These columns are the old town's (2026-10);
-the valley's numbers are `docs/reviews/2026-11-valley-bench.md` (after the people cuts: 24 townsfolk fit).
+Budgets live in `config/frame_budget.tres` (`FrameBudget`); `tools/perf_bench.gd` prints every scene
+against them (its `budget` line). People 4.0, physics 2.0, structures 1.0, fire and effects 2.0, render CPU 4.0,
+everything else 1.0: **≤ 14 ms**. Memory (#1259, #1262, #1270): ≤ 15 KB a member; the valley ≤ 4,096 MB peak.
+The valley's measured numbers: `docs/reviews/2026-11-valley-bench.md` (24 townsfolk fit).
 
 ## Tech decisions
 
 - **Engine: Godot 4** (latest stable 4.x). Chosen because every script, scene and resource is plain
   text Claude can read and edit, it's free and open source, exports to Windows/Mac/Linux (Steam later),
   and runs headless for automated tests.
-- **Language: GDScript** by default. Use C# only for a measured performance hotspot, and ask first.
+- **Language: GDScript** by default; Rust in the native plugin (`addons/saltcreek_native/`) only for a
+  measured performance hotspot, and ask first.
 - **Target: PC / big screen**, keyboard + mouse and controller. First person only.
-- **Look:** the 3D scene renders into a SubViewport (1280×720 by default, F2 changes it) scaled to the
-  window with nearest-neighbour filtering; the chunky pixels are the textures' squares.
+- **Look:** the realistic look (`RealLook`, #641); the 3D scene renders into a SubViewport scaled to the window.
 - **AI characters:** called through a small relay server that holds the API key (OpenRouter, so the
   model can be switched). **The key never goes in this repo or in the game build.** The AI is only
   called for conversation, asynchronously — never inside the frame loop. It only *reads* what the player
@@ -177,11 +160,11 @@ the valley's numbers are `docs/reviews/2026-11-valley-bench.md` (after the peopl
 
 ## Testing
 
-- Unit/system tests run headless (`godot --headless` with a test runner such as GUT or gdUnit4).
+- Unit/system tests run headless (`godot --headless`, our runner `tests/run_tests.gd`).
   Every system gets tests for its rules (a femoral hit bleeds out in N minutes untreated; a beam with no
   load path collapses; fire spreads to dry siding but not stone).
-- Visual checks: render screenshots from fixed camera views and compare them against the concept art
-  in `docs/concept/`. When real-GPU rendering isn't available, say so rather than guessing.
+- Visual checks: render screenshots from fixed camera views and compare them against their golden images.
+  When real-GPU rendering isn't available, say so rather than guessing.
 - Sean reviews on PC. Tell him exactly what to try in each build.
 
 ## Build plan
@@ -194,7 +177,7 @@ first steps, the labs, the realistic look) is history in `docs/status/`. The sli
 
 ## Working lean
 
-Context is the budget: three sessions share one weekly limit, and everything this file loads is
+Context is the budget: the sessions share one weekly limit, and everything this file loads is
 paid on every turn of every session.
 
 - **Claim your issue first** (Sean, 2026-11-13: two sessions started on one issue): before anything else,
@@ -211,27 +194,25 @@ paid on every turn of every session.
   lines (finished work, old traps) if you're over. `tests/test_docs_size.gd` fails the build at 32 KB and 12 KB.
 - **One task per session.** Start a fresh session (or `/clear`) for each piece of work; hand off
   through the status file and your lane's file, not through a long-running session.
-- **Stop at the end of your step** (Sean, 2026-10-22: long sessions burn the usage). A step ends
-  when its PR has auto-merge set with the status entry and lane lines in it and the handover posted (no
-  waiting on CI or main's build: the alarm catches a red; Sean, 2026-12-01), or when it can't go on
-  without Sean (a `waiting on Sean` issue is open). Then do no more work. **If the work goes on in a new session, hand it over** (Sean, 2026-11-02): end your
+- **Stop at the end of your step** (Sean, 2026-10-22). A step's work
+  ends when its PR has auto-merge set with the status entry and lane lines in it, or when it can't go on
+  without Sean (a `waiting on Sean` issue is open). Then do no more work. **The handover waits for the merge** (Sean,
+  2026-12-04, #1550): stay subscribed to the PR (`subscribe_pr_activity`) and end the message with one line, **"PR #N is
+  set to merge. I'll give you the next prompt when it has landed, or fix it if it fails or conflicts."** The PR's events
+  wake the session: merged, confirm main's build, post the handover on the next step's issue and give Sean the prompt;
+  red or conflicting (the alarms' comments), fix it on the same branch and push. **If the work goes on in a new session, hand it over** (Sean, 2026-11-02): end your
   last message with **"Step done: <what>."**, one plain sentence for Sean saying what the next
-  session will do and why (so he knows what he's starting), and then a **handover prompt** in one fenced block (its first line `#N: <short title>`, the issue it works, so the session's name in Sean's list starts with the number (Sean, 2026-11-13); its second line the model line below; its third line, Sean 2026-12-04 (#1550): "START ONLY IF PR #N (the step before) is merged; if it isn't, land it first: merge main in, fix its red, push, and wait for it to merge." A session that finds its predecessor unmerged lands it and doesn't build on its branch)
-  that Sean pastes, unedited, into a fresh session. It stands alone (the fresh session has seen
-  nothing of this one): the lane and the issue it works (#N, read it and its comments first), the
+  session will do and why, and then a **handover prompt** in one fenced block (its first line `#N: <short title>`, the issue it works (Sean, 2026-11-13); its second line the model line below; its third line (#1550) "START ONLY IF PR #N (the step before) is merged; if it isn't, land it first: merge main in, fix its red, push, and wait for it to merge.", a backstop: a session finding its predecessor unmerged lands it, never builds on it)
+  that Sean pastes, unedited, into a fresh session. It stands alone: the lane and the issue it works (#N, read it and its comments first), the
   branch to start (from `main`), the goal and what done looks like, what this session found and
   where (files, results, the dead ends), the traps, how it's measured, and when to stop. **A new
-  step gets a new issue** (Sean, 2026-11-02): the next step's issue is never the one this session
-  worked. Open it, titled by what the next session will do, with the plain sentence and the
+  step gets a new issue** (Sean, 2026-11-02), never the one this session worked: open it, titled by what the next session will do, with the plain sentence and the
   handover prompt as its body, and close the finished issue with a line pointing at it. (A step
   that only continues unfinished work on an open issue posts the handover there as a comment,
-  headed "Handover for the next session".) Pointing at an issue alone isn't a handover. If
-  nothing goes on (or it waits on Sean's answer), say so instead.
-  **Keep the issues few** (Sean, 2026-10-31:
-  too many to keep track of): never open an issue that only points at another issue; one open
+  headed "Handover for the next session".) If nothing goes on (or it waits on Sean), say so.
+  **Keep the issues few** (Sean, 2026-10-31): never open an issue that only points at another issue; one open
   issue a step (the next step's, holding its handover), plus one for a decision only Sean can
-  make (`waiting on Sean`); close each issue the moment it's done or answered. Don't start the
-  next step in the same session, even if it looks small.
+  make (`waiting on Sean`); close each issue the moment it's done or answered. Never start the next step in the same session.
 - **The cheapest model that will do it** (Sean, 2026-11-11): every handover prompt and `next session`
   issue starts with one line, `Model: <Sonnet|Opus|Fable> 5.5, effort <low|medium|high>: <why>`, and the
   lane file to read. Pick by the work, not the lane:
@@ -243,6 +224,9 @@ paid on every turn of every session.
   - **Opus, high:** only after a medium session got stuck on the same thing.
   - **Fable:** whole-story or whole-codebase work, or a fault two sessions couldn't fix; never
     render-heavy loops.
+- **GPU only where it matters** (Sean, 2026-12-04, #1565): render on software (free) by default; `tools/gpu_render.py`
+  only for films, a look's final judged round (the sheet for Sean), and what software can't draw (night interiors,
+  lamplight, the sky, materials and lighting). Each GPU job's cost goes in your status entry. Cap: `config/gpu_budget.json`.
 - **Waiting isn't free:** while a render or run takes minutes, wait in one long blocking command (a
   generous timeout, or a loop that sleeps until the file appears), not by checking every minute. Each check
   resends the whole context, and after a long gap the cache has lapsed and it's paid in full.
@@ -257,8 +241,8 @@ paid on every turn of every session.
   newest passes ~80 KB, named by its period), and replace your own lines in your lane's file
   (`docs/lanes/`; don't append; don't touch other lanes' files; keep it under ~10 KB). Detailed
   write-ups go in the PR description, a brief, or the status entry, never into CLAUDE.md or a lane file.
-- **Layout changes** go in the system's file in `docs/layout/` (index: `docs/LAYOUT.md`), kept short; this file only
-  gets a new index line when a subsystem is new.
+- **Layout changes** go in the system's file in `docs/layout/` (index: `docs/LAYOUT.md`), kept short; a new subsystem
+  gets its line in that index (and its name in this file's "Where things are").
 - **Images are expensive:** downscale a render before viewing it (~800 px wide), view crops
   rather than full frames, compare a few images a session, not dozens; let the judge and the
   blind critic (sub-agents) look at the many.
@@ -296,59 +280,16 @@ python3 tools/visual_checks.py --from=DIR [--twin=DIR2] --probe=PDIR # blank, mi
 `docs/layout/the-dev-bridge.md`): drive the running game from a session or a script, debug builds
 only (`-- --dev-bridge`, 127.0.0.1:8737, one command a line, one JSON line back).
 `python3 tools/bridge.py start [--size=960x540] [--headless] [--fps=N]` runs the game under xvfb;
-`stop` quits it; `run FILE` does both round a file of commands; `help` lists them. Example:
+`stop` quits it; `run FILE` does both round a file of commands; `help` lists them
+(e.g. `python3 tools/bridge.py "time 17.6" "goto street_east" "screenshot /tmp/a.png"`).
 
-```sh
-python3 tools/bridge.py start --size=960x540
-python3 tools/bridge.py "time 17.6" "goto street_east" "look saloon_porch" "screenshot /tmp/a.png" \
-    "gang" "wait 20" "fight" "weapon revolver" "look brody" "shoot 2" "wait 3" "events 20" "read people"
-python3 tools/bridge.py stop
-```
+### Where things are
 
-### Where things are (each a file in `docs/layout/`, listed in `docs/LAYOUT.md`; `grep -l` the heading, read the one you need)
-
-- **The dev bridge** — every bridge command, facing and places.
-- **The playtest** — the fresh sub-agent that plays a build (`tools/playtest.md`).
-- **The tour video** — `tools/tour.gd`, `tour.yml`, the `/tour/` page.
-- **Bug reports** — F12 `.saltbug` recordings and `tools/replay.gd`; crash and freeze reports (the black box, `CrashGuard`, `tools/crash_report.py`).
-- **The soak** — `tools/soak.gd`, the nightly hours-long run and what fails it.
-- **Feel ranges** — `config/feel_ranges.json`, `tests/feel.gd`, numbers held to Sean's ranges.
-- **The smoke test** — `--smoke-test` on every export, the CI jobs around it.
-- **The visual checks in CI** — `visual.yml`: goldens, twins, the probe, nightly.
-- **src/autoload** — Events, Settings, Controls.
-- **src/render (the per-texel look)** — tiles, texel grid, min square, quantise, mosaic, haze,
-  sun rays, the look presets, the judge; the look panel (N) has its own section.
-- **src/main (the pixel pipeline)** — the SubViewport and its scaling.
-- **src/player** — controller, visible body, composure.
-- **src/world** — DayCycle, sky, ground, lamps.
-- **src/world/town_layout.gd + config/town.json** — Main Street as data, places, views.
-- **src/structures** — members, the support graph, breakage, voxels, carving, holes.
-- **src/fire** — FireSystem, FireFX (sheets, tongues), smoke, settle, buckets.
-- **src/bodies** — Anatomy, HumanBody, ragdoll, wounds, skin shaders, BodyMesh.
-- **src/people** — Senses, brains, deeds, opinions, the gang, town life, the bucket line.
-- **src/creatures (the horse)** — `Horse`, built by `tools/blender/horse.py`: tack, idle, collision, tied reins; "Ride there" (`RideThere`).
-- **src/train (the train)** — the 1D train, the track from a curve, cars on trucks (the train lab).
-- **src/missions (the farmhouse)** — the farmhouse out east (its spec, its places), the hills.
-- **src/save (the save)** — `SaveGame`: what a save holds, the file, each system's `to_dict`/`from_dict`.
-- **src/moments** — showcase moments from data (the card cheat), the bridge's `moment`; clips of
-  motion (`MotionClip`, `play_clip`) are under src/bodies.
-- **src/audio** — SynthSounds, GameAudio (sound placed: delay, air, rooms, walls, slaps).
-- **src/weapons** — viewmodels, revolver, shotgun, dynamite, the bucket.
-- **src/blast** — overpressure, breaking, the player's wounds.
-- **src/art/shot_match.gd** — the saloon painting's shot and its fits.
-- **src/art/street_match.gd** — the street painting's shot, the judge's scores.
-- **The texture factory (tools/textures)** — materials.json, paint, reduce, flames, backdrop.
-- **src/props/prop_models.gd** — props modelled in code, prop views.
-- **The prop kit (src/props/prop_kit.gd, kit_prop.gd)** — props as data, built of members; the bench.
-- **src/art/saloon_dressing.gd** — the saloon's walls, bar, dressing.
-- **src/art/sign_art.gd and the backdrop** — lettering, the painted backdrop, FacadeArt.
-- **Characters by image-to-3D (tools/characters)** — the People workflow, Tripo/Rodin, head
-  repaints, stylise, the fit, the character judge.
-- **Training the image model on our style (tools/style)** — the LoRA and its runs.
-- **tools/blender (the people pipeline)** — MakeHuman, garments, fit_tripo, voxelise.
-- **addons/saltcreek_native (the native plugin)** — Rust, gdext, voxel members.
-- **tests** — the runner, how a test is written.
-- **CI** — build.yml, releases, Pages, notes from `docs/BUILD_NOTES.md`.
+`docs/LAYOUT.md` indexes a file a system in `docs/layout/`: the dev bridge, the playtest, the tour video, bug reports
+and crash reports, the soak, feel ranges, the smoke test, the visual checks in CI, each `src/` folder (autoload,
+render and the look panel, main, player, world and town layout, structures, fire, bodies, people, creatures, train,
+missions, save, moments, audio, weapons, blast, art, props and the prop kit), the texture factory, characters, the
+style LoRA, tools/blender, the native plugin, tests and CI. `grep -l` the heading, read the one you need.
 
 ## Current state (each lane keeps its own file)
 

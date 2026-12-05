@@ -50,3 +50,6 @@ __pycache__/
 # Private people (#889): MetaHumans the Character Studio lays in (its tools/metahuman_to_game.sh).
 # Never committed: MetaHuman files stay out of this public repo (#692, the licence).
 /assets/people/private/
+
+# The GPU runner's results, copied from the gpu-renders branch by tools/gpu_render.py wait (#1583).
+/requests/render/out/

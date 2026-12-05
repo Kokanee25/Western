@@ -1,7 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
-[ext_resource type="PackedScene" path="res://scenes/test_street.tscn" id="2_street"]
 [ext_resource type="Script" path="res://src/ui/touch_controls.gd" id="3_touch"]
 [ext_resource type="Script" path="res://src/debug/debug_overlay.gd" id="4_debug"]
 
@@ -17,8 +16,6 @@ positional_shadow_atlas_size = 4096
 positional_shadow_atlas_quad_0 = 3
 positional_shadow_atlas_quad_1 = 3
 positional_shadow_atlas_quad_3 = 3
-
-[node name="TestStreet" parent="GameViewport" instance=ExtResource("2_street")]
 
 [node name="Screen" type="TextureRect" parent="."]
 texture_filter = 1

@@ -197,6 +197,8 @@ func step(delta: float) -> void:
 	if p == null or p.global_position.distance_to(centre()) > _n("live_m", 80.0):
 		return
 	_events(p, dt)
+	if folk.holes != null:
+		folk.holes.room_step(self, p)  # a hole you shot in its walls: who sees it, who tells it (#1495)
 	_next_bit -= dt
 	if _next_bit <= 0.0:
 		_next_bit = gap(mood)

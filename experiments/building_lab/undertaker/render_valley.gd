@@ -37,6 +37,9 @@ const VIEWS := {
 	# #1477: the workroom's coffin lid on its trestles under the yard window (`bench` looks away from it).
 	"lid": [Vector3(3.8, 2.75, 9.3), Vector3(1.0, 1.7, 7.6), 66.0, 10.5, true],
 	"ice_bin": [Vector3(2.9, 0.05, 11.6), Vector3(1.6, -0.95, 14.0), 70.0, 12.0, true],
+	# #1502: the ice bin at 1 am (the cellar's lamps only, no sun): the noon view's streaks on its flags were the sun's
+	# through the floor's board joints over it (gone at night), before the floor over the cellar was sealed.
+	"ice_bin_night": [Vector3(2.9, 0.05, 11.6), Vector3(1.6, -0.95, 14.0), 70.0, 1.0, true],
 	# #1506 U7: U6's coffin store west side (the floor stack, the leant lids, the safety coffin) and the pump's table close,
 	# in no view till now; the front rooms' new dressing: the price board and the trimmings board by the street doors, the
 	# order counter, its chair, the linens and the child's coffin by the window; the coffin half made, its clamps, the boards.

@@ -385,6 +385,17 @@
   `cheated_told` (loud: the table and who sees you), TownNews `table` `cheated` (held by who saw it; loud, the room
   too; lines `news.cards.cheated[.you]`). `refuses` (ValleyFolk.refuses_you, TownNews.caught_cheating within
   `refuse_days`): sat with such a man you're not dealt in (`refuse`, `you_did` `refused`).
+- **`ShotHoles`** (`src/people/shot_holes.gd`, #1495, #1274's row 10; data `room.hole`; `tests/test_shot_hole.gd`,
+  `tests/test_shot_hole_news.gd`): a ball of yours in a wall of saloon B's room (Events.bullet_hit, its `shooter`
+  now on member hits) is a TownNews `hole` record (`hole`, `rough`; `holes` a count, `n` the normal, `whom` the man
+  nearest its line, `keeper`): `saw` versions for the men who see you fire. `room_step` (SaloonRoom.step, once a
+  second): a man in the room who sees the hole (`sees_hole`: `see_m`, `front`, one ray) holds it `found`
+  (TownNews.found_hole: nothing but the hole); the keeper holding you did it keeps TownRegard `holed_wall`; from the
+  next evening, you within `hear_m`, the nearest free holder tells it (`point` bit, CivilianBrain: eyes and a free
+  hand to the hole for `point_s`, then you), what he lacks made up (TownNews.guess: `guess_who`, `guess_whom`,
+  `nights` back), once a hole a night (`told`, saved). TownNews' wrong slots for a hole: who, whom, `day`
+  (`_hole_wrong`); lines `news.hole[.mine].you|who|whom|nobody` ({when}: `night_of`). The wall's hole is the
+  structure's own save. Lab verb `shot_the_wall`; bench `hole` (`ans_wall`, `ans_hole`).
 - **`CompanionBrain`** (`src/people/companion_brain.gd`, #843, No Justice step 1; data
   `config/companion_joe.json`; `tests/test_companion.gd`): Joe, the one full companion. An
   `OutlawBrain` (variant D and the trial's fixes, "D+") on your side: `follow_man(player)`;
@@ -394,7 +405,12 @@
   `ALLY_REACH` 60 m, and Joe's shots add to that man's pressure on him (`DRAW_EYE`). Never gives up
   or runs (`_go_to_ground`). Leaves you your man (`yours`: one you hit in the last 3 s, or hurt and in
   your sights); in your sights he'd rather another. Out of your line of fire (`line_offset`: within
-  0.9 m of it for 0.35 s, he steps 1.8 m aside). Calm, he walks behind you and to one side
+  0.9 m of it for 0.35 s, he steps 1.8 m aside; in a fight `line_width_fight` 1.8 m, `line_reach_fight` 70 m).
+  **Your balls at him** (#1116, #1524): he turns (`turned`, "Then I stop you.") on `you_turn_after` 3 inside 20 s,
+  a ball in him counting `you_hit_weight` 1.5, one by him (`you_near_m`) 1; but only balls fired AT him: a shot
+  whose line went by a man in the fight (`_line_by_a_foe`, on `Events.shot_fired`) is a stray, and so is any near
+  miss in a shared fight (`in_a_shared_fight`): a word (`watch`, `your_shot`) and out of your line, never counted.
+  Turned or not, he never fires into a man who's down (`_can_shoot_at` checks `_done_with`). Calm, he walks behind you and to one side
   (`follow_spot`; the town's ways when stuck) or waits (`told`: G with him in your view,
   `PlayerWounds`). He calls what he sees (a man to your side or behind, one loading, going round,
   down, quit; his own hits and yours; `lines` in the data, subtitled), and the gang brain's own words

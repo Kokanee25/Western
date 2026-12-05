@@ -1,7 +1,7 @@
 # Art lane: current state
 
-Branch `claude/art-…`. Files: see CLAUDE.md "How we work". Replace your lines here at the end of a
-session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (a test fails the build over it). History: `docs/status/`.
+Branch `claude/art-…`; files in CLAUDE.md "How we work". Replace your lines at the end of a session; no
+history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 12).
 
 ## Where the look stands
 - **Realistic, toward Red Dead** (Sean 2026-11-04; DESIGN.md §4, `docs/briefs/red-dead.md`). The real
@@ -39,7 +39,7 @@ session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (
 - **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README, `make_spec.py`, `crowd_bench.gd`): built, on its lot (a town extra), tested; sawn, the middle bay falls on the bar. Crowd bench: no deaths, ~20 of 40 go down; the men are over the people budget (~2.5x) and the fall's worst frame is over 100 ms (gameplay's for Payday). Not dressed: #1222's casks and bottles.
 - **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged: R3 `hewn_pine_log`, R4 `fieldstone_rubble` (unapproved: no yardstick for the materials judge), pines and grass by ValleyScatter's `place` rule, the spring on posts. Left: golden light, thinner pines, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec (861 members); Joe reaches Kett 10/10. Not built: patches, shutter, guys. Kit: #1263.
-- **The undertaker's** (#1174, `undertaker/` README): built, on its lot, its cellar dug (`CellarDig`) and walked. Props in (U1, #1181). **Grim** (#1187): old blood by its `past` (`PastStains`: Blood splats, FloorMarks stains), a smoky lamp, CellarHaze; embalming good indie. Damp waits on Sean (#1197); the black trim wants `painted_black_trim`.
+- **The undertaker's** (#1174, `undertaker/` README): built, on its lot, cellar dug (`CellarDig`), props in (U1). Grim (#1187): `PastStains`, a smoky lamp, CellarHaze. Damp waits on Sean (#1197); trim wants `painted_black_trim`. **Cellar lit** (#1502, `results/2026-12-04_cellar_light/`): `CellarAmbient` (`light.cellar_fill`), `CellarSeal` (sun through the boards' joints), flags in `courses`, RealLook `ssao_light_indoor`. Left: the coffin store dark, the floor's own stone (#928).
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1 approved new/few/old, PL1 new/few/old, PL2 new/few
   (judge `2026-12-04_stone_scan_r5`); drawn in the jail, the doctor's chimneys, the undertaker (its cellar a PL2 region). PL2 old
   fails check 3: a dotted halftone where the wash meets bare stone, and a straight cut edge to the bared patch (after slice). Traps:
@@ -65,8 +65,9 @@ session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (
   tilts it to -Z; valley.json's north is -Z): the stars turn round a southern pole to match. Poly
   Haven is blocked here (no photo skies for the judges).
 - **The GPU runner** (#1411, docs/layout/ci.md): `tools/gpu_render.py shots|golden|film|bench|run` sends a job to a
-  Runpod pod (real NVIDIA Vulkan; the sky and the lamps lavapipe loses). ~15-25 min a round trip (the build and
-  upload dominate), a few cents; the month's cap is $9. Use it for judges', critics' and Sean's pictures.
+  Runpod pod (real NVIDIA Vulkan). ~15-25 min a round trip, ~$0.03 a job. Only films, a look's final judged round,
+  and night, lamplight, sky, materials (#1565); working rounds on software. Cap $30/month: `config/gpu_budget.json`;
+  who spent what: `python3 tools/gpu/ledger.py show`.
 - One lavapipe render at a time (~10-13 GB each; two OOM; the store's views need swap on a 15 GB box). On an 8 GB box: swap (`fallocate -l 6G`, `mkswap`, `swapon`) or the valley is killed; nothing else heavy beside it. A real-look view ~10 min; a full golden render
   ~2.5 h (batches of 24-25 with `--only=`); a material lab shot ~1 min after ~1.5 min of load.
 - Start with `--game-args=--real`: switching the real look on at runtime crashes lavapipe. Needs
@@ -74,7 +75,6 @@ session (no history: that goes in `docs/status/` and the PR). Keep under 10 KB (
   The valley under lavapipe OOMs a 15 GB box alone: draw a building in the street's desert (`line_shack/render_lab.gd`).
 - Moving the clock re-blends the look (a bridge `set` before `time` is lost); wait ~5 s after a clock jump
   before a screenshot. Try dials with `screenshots.gd --variants=` (one load).
-- `pgrep -f`/`pkill -f` match their own command; `pkill -x godot` stops every render.
 - A per-board hashed value must be a flat varying (the weave). Check a scan's grain with the test, not by eye.
 - A data texture with alpha needs `process/fix_alpha_border=false`. After a local import the Studio men's
   `.import` stubs fill in: keep them out of commits but filled locally, or the men draw white.

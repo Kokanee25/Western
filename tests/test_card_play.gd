@@ -288,14 +288,14 @@ func test_four_men_at_the_table_within_the_budget() -> void:
 	check(ok, "four men in a hand (%s; chairs %s)" % [g.report(), g.chairs.map(func(c: KitProp) -> String: return str(c.seated.name) if c.seated else "-")])
 	g.speed = 1.0
 	var fb: FrameBudget = load("res://config/frame_budget.tres")
+	fb.machine_scale()  # (its probe now, outside the windows timed)
 	Prof.on = true
 	# The same four sat, the game held still: the people's part without the play.
 	g.interrupt(&"bench", true)
-	_people_at = Prof._sum.duplicate()
-	_people_frames = 0
-	for i in 300:
-		_people_frames += 1
+	_people_start(fb)
+	for i in 900:  # (15 s: a shared machine's seconds swing a millisecond either way, #1580)
 		await physics_frames(1)
+		_people_tick(fb)
 	var still := _people_ms(fb)
 	g.let_go(&"bench")
 	g.resume()
@@ -303,44 +303,88 @@ func test_four_men_at_the_table_within_the_budget() -> void:
 	check(ok, "dealt again, four in")
 	var worst := 0.0
 	var total := 0.0
-	var frames := 600
+	var frames := 1800
 	var each: Array[float] = []
 	var was := int(Prof._sum.get(&"card_game", 0)) - int(Prof._sum.get(&"card_say", 0))
-	_people_at = Prof._sum.duplicate()
-	_people_frames = 0
+	_people_start(fb)
 	for i in frames:
-		_people_frames += 1
 		await physics_frames(1)
+		_people_tick(fb)
 		var now := int(Prof._sum.get(&"card_game", 0)) - int(Prof._sum.get(&"card_say", 0))
 		worst = maxf(worst, float(now - was) / 1000.0)
 		each.append(float(now - was) / 1000.0)
 		total += float(now - was) / 1000.0
 		was = now
 	var people := _people_ms(fb)
+	# Held still again after: the town's own part rises through the evening (its folk coming in at 21:00,
+	# 7 to 12 ms a frame over these 15 s on this core, playing or not), so the still part before the
+	# play alone made the play look dear (#1568: 0.53-0.82 ms over on CI). The two still parts'
+	# mean brackets it.
+	var still_before := still
+	g.interrupt(&"bench", true)
+	_people_start(fb)
+	for i in 900:  # (15 s: a shared machine's seconds swing a millisecond either way, #1580)
+		await physics_frames(1)
+		_people_tick(fb)
+	still = (still_before + _people_ms(fb)) * 0.5
+	g.let_go(&"bench")
+	g.resume()
 	Prof.on = false
-	var per := total / frames * fb.clock_scale
+	var per := total / frames * fb.machine_scale()
 	each.sort()
-	var p99 := each[int(frames * 0.99)] * fb.clock_scale
-	print("    card_game with four men: %.3f ms a frame, 99th %.3f, worst %.3f ms (Sean's core), hands %d; people %.2f ms playing, %.2f held still (this workspace's core, scaled by clock_scale)" % [
-			per, p99, worst * fb.clock_scale, g.hands, people, still])
+	var p99 := each[int(frames * 0.99)] * fb.machine_scale()
+	print("    card_game with four men: %.3f ms a frame, 99th %.3f, worst %.3f ms (Sean's core), hands %d; people %.2f ms playing, %.2f held still (the mean of before, %.2f, and after; Sean's core: this machine's ms by FrameBudget.machine_scale, #1580)" % [
+			per, p99, worst * fb.machine_scale(), g.hands, people, still, still_before])
 	check(per <= 0.25, "the game a frame within a sixteenth of the people's 4 ms (%.3f ms)" % per)
 	# (One frame in a hundred may be the machine's: a wall clock on a shared core.)
-	check(p99 <= 1.0, "the game's frames under 1 ms, its odds spread out (99th %.3f ms, worst %.3f)" % [p99, worst * fb.clock_scale])
+	check(p99 <= 1.0, "the game's frames under 1 ms, its odds spread out (99th %.3f ms, worst %.3f)" % [p99, worst * fb.machine_scale()])
 	check(people - still <= 0.5, "four men playing add at most 0.5 ms to the people's part (%.2f -> %.2f)" % [still, people])
 	for m in men:
 		m.queue_free()
 
 
-var _people_at := {}
+var _people_at := 0
 var _people_frames := 0
+var _people_seconds: Array[float] = []
 
 
-## The people's part a frame since `_people_at` (Sean's core): its timers summed (FrameBudget.parts).
-func _people_ms(fb: FrameBudget) -> float:
+func _people_us(fb: FrameBudget) -> int:
 	var us := 0
 	for k: StringName in fb.parts.people:
-		us += int(Prof._sum.get(k, 0)) - int(_people_at.get(k, 0))
-	return float(us) / 1000.0 / maxf(_people_frames, 1) * fb.clock_scale
+		us += int(Prof._sum.get(k, 0))
+	return us
+
+
+func _people_start(fb: FrameBudget) -> void:
+	_people_at = _people_us(fb)
+	_people_frames = 0
+	_people_seconds.clear()
+
+
+## Each frame: a second's mean kept every 60 frames.
+func _people_tick(fb: FrameBudget) -> void:
+	_people_frames += 1
+	if _people_frames % 60 == 0:
+		var now := _people_us(fb)
+		# (by the machine's own speed against this workspace's: #1580)
+		_people_seconds.append(float(now - _people_at) / 1000.0 / 60.0 * fb.machine_scale())
+		_people_at = now
+
+
+## The people's part a frame since `_people_start` (Sean's core): its timers summed
+## (FrameBudget.parts), the median of its seconds, each by this machine's speed (`machine_scale`,
+## #1580, Sean's A). The mean of a short run was a shared runner's: its seconds swing a millisecond
+## either way, and 0.53-0.82 ms over the 0.5 failed CI (#1568); 15 s still and 30 s playing settle it.
+func _people_ms(_fb: FrameBudget) -> float:
+	if _people_seconds.is_empty():
+		return 0.0
+	var each := _people_seconds.duplicate()
+	each.sort()
+	var mean := 0.0
+	for x: float in each:
+		mean += x / each.size()
+	print("      the people's %d seconds (ms a frame, Sean's core): least %.2f, median %.2f, most %.2f, mean %.2f" % [each.size(), each[0], each[each.size() / 2], each[-1], mean])
+	return each[each.size() / 2]
 
 
 func after_all() -> void:

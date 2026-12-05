@@ -8,15 +8,20 @@ name: GPU render
 # This runner builds the game (native plugin, import) and packs it; tools/gpu/runpod_job.py makes
 # a Runpod GPU pod for the job alone, copies the game over SSH (a key made for the job; the pod
 # holds no secrets), runs tools/gpu/pod_job.sh there, copies the results back, terminates the pod
-# and checks it's gone. Results: requests/render/out/<name>/ committed back to the branch (JPEGs
-# 960 wide, the films, replies.jsonl with each command's seconds, job.json with the pod's minutes
-# and cost), the full PNGs as the run's artifact, and a comment on the issue or PR the request
-# names (`@post N`). It refuses to start a pod once the month's pods have cost $9 (Sean: ask
-# before $10).
+# and checks it's gone. Results (#1583): <name>/ on the orphan branch gpu-renders (JPEGs 960 wide,
+# the films, replies.jsonl with each command's seconds, the logs scrubbed of pod addresses, job.json
+# with the pod's minutes and cost: never the account's balance), never committed to the claude/
+# branch or main; the full PNGs as the run's artifact; and a comment on the issue or PR the request
+# names (`@post N`). A session reads them with `tools/gpu_render.py wait NAME`. The budget is main's config/gpu_budget.json (#1565): a job is refused when the
+# month's billed pods plus a worst case for every running pod and for itself would pass the cap
+# ($30, Sean's setting), cards dearer than its max rate are never used, and a run takes at most
+# max_requests_per_run requests. Every job's row goes to ledger.csv on the gpu-ledger branch
+# (tools/gpu/ledger.py); at 75% of the cap, one line to the session log and one waiting-on-Sean issue.
 #
 # Locked down: it runs only for pushes to this repository's claude/ branches and by hand (both
-# need write access); never for pull requests, so a fork can't reach RUNPOD_API_KEY. The push it
-# makes builds nothing (GITHUB_TOKEN pushes start no workflows).
+# need write access); never for pull requests, so a fork can't reach RUNPOD_API_KEY. A request's name
+# is only requests/render/<letters, digits, . _ ->.txt, passed through env and files, never pasted
+# into a script (#1583); each secret is given only to the step that needs it.
 
 on:
   push:
@@ -28,10 +33,10 @@ on:
         description: "A request's path (requests/render/<name>.txt)"
         required: true
 
+permissions: {}
+
 env:
   GODOT_VERSION: "4.7.2"
-  # Read access to the private Character Studio, for Harlan's hands (#914); empty skips them.
-  STUDIO_TOKEN: ${{ secrets.STUDIO_TOKEN }}
 
 concurrency:
   group: gpu-render-${{ github.ref }}
@@ -42,10 +47,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
-      contents: write
-      issues: write
-      pull-requests: write
-      actions: write
+      contents: write        # the gpu-renders and gpu-ledger branches
+      issues: write          # the comment, the 75% warning
+      pull-requests: write   # the comment on a PR
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,27 +57,39 @@ jobs:
 
       - name: Which requests
         id: req
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_REQUEST: ${{ github.event.inputs.request }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            reqs="${{ github.event.inputs.request }}"
+          # build/requests.txt: one request a line, each only requests/render/<name>.txt with a plain name
+          # (#1583: a file name is data, never pasted into a script; git's pathspec * matches / too, and
+          # out/<name>/pod.txt etc. had been run as requests, #1550).
+          ok='^requests/render/[A-Za-z0-9_-][A-Za-z0-9._-]*\.txt$'
+          mkdir -p build
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            printf '%s\n' "$INPUT_REQUEST" > build/changed.txt
           else
-            # (Only requests/render/<name>.txt: git's pathspec * matches / too, and out/<name>/pod.txt etc.
-            # had been run as requests named "pod", "vkcube", "godot.log", #1550.)
-            reqs=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'requests/render/*.txt' | grep -E '^requests/render/[^/]+\.txt$' | tr '\n' ' ')
+            git -c core.quotepath=off diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'requests/render/*.txt' > build/changed.txt
             if git rev-parse -q --verify HEAD^2 >/dev/null; then
               # A merge (main merged in, #1550): only a request the merge itself changed, not main's
-              # own (each already rendered on its branch; re-rendering them here paid for a pod and
-              # left the PR's head with no build).
-              theirs=$(git diff --name-only HEAD^2 HEAD -- 'requests/render/*.txt')
-              reqs=$(for r in $reqs; do echo "$theirs" | grep -qxF "$r" && echo "$r"; done | tr '\n' ' ')
+              # own (each already rendered on its branch; re-rendering them here paid for a pod).
+              git -c core.quotepath=off diff --name-only HEAD^2 HEAD -- 'requests/render/*.txt' > build/theirs.txt
+              grep -xFf build/theirs.txt build/changed.txt > build/both.txt || true
+              mv build/both.txt build/changed.txt
             fi
           fi
-          echo "requests=$reqs" >> "$GITHUB_OUTPUT"
+          grep -E "$ok" build/changed.txt | sort -u > build/requests.txt || true
+          grep -vE "$ok" build/changed.txt | sed 's/^/not a request (ignored): /' || true
           # A request that's only "@probe" needs no game: the pod's GPU and Vulkan, no build.
-          game=0
-          for r in $reqs; do grep -qvE '^\s*(#|@probe|@post|$)' "$r" && game=1; done
+          game=0; n=0
+          while IFS= read -r r; do
+            [ -f "$r" ] || continue
+            n=$((n + 1))
+            if grep -qvE '^\s*(#|@probe|@post|$)' "$r"; then game=1; fi
+          done < build/requests.txt
           echo "game=$game" >> "$GITHUB_OUTPUT"
-          echo "requests: $reqs (game: $game)"
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+          echo "requests ($n, game: $game):"; cat build/requests.txt
 
       - name: Cache Godot
         if: steps.req.outputs.game == '1'
@@ -103,22 +119,29 @@ jobs:
       # private Character Studio into the git-ignored assets/people/private/, so the GPU's shots show the
       # hands Sean's builds have, not CI's painted arms. Never committed (#692): the pack goes to the
       # job's own pod, which is terminated, and only renders come back. Without the secret, painted arms.
+      # STUDIO_TOKEN (read access to the private Studio) only in the checkout that uses it (#1583).
+      - name: Is there a Studio token
+        id: studio
+        env:
+          HAS: ${{ secrets.STUDIO_TOKEN != '' }}
+        run: echo "has=$HAS" >> "$GITHUB_OUTPUT"
       - name: Check out the Studio's MetaHuman (for the hands)
-        if: steps.req.outputs.game == '1' && env.STUDIO_TOKEN != ''
+        if: steps.req.outputs.game == '1' && steps.studio.outputs.has == 'true'
         uses: actions/checkout@v4
         with:
           repository: Kokanee25/saltcreek-characters
-          token: ${{ env.STUDIO_TOKEN }}
+          token: ${{ secrets.STUDIO_TOKEN }}
+          persist-credentials: false
           path: studio
           sparse-checkout: |
             frozen/sean_metahuman_s3
       - name: Python for Blender (the hands)
-        if: steps.req.outputs.game == '1' && env.STUDIO_TOKEN != ''
+        if: steps.req.outputs.game == '1' && steps.studio.outputs.has == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Build Harlan's first-person hands
-        if: steps.req.outputs.game == '1' && env.STUDIO_TOKEN != ''
+        if: steps.req.outputs.game == '1' && steps.studio.outputs.has == 'true'
         run: |
           pip install -q "bpy==5.0.1" numpy pillow pyyaml
           mkdir -p assets/people/private
@@ -144,22 +167,44 @@ jobs:
       - name: Pictures' tools
         run: pip install -q pillow
 
+      - name: The budget (main's)
+        run: |
+          # main's config/gpu_budget.json, so Sean's cap holds for every branch (else this branch's copy).
+          mkdir -p build
+          git fetch -q --depth=1 origin main && git show FETCH_HEAD:config/gpu_budget.json > build/gpu_budget.json \
+            || cp config/gpu_budget.json build/gpu_budget.json
+          python3 tools/gpu/runpod_job.py --self-test --budget=build/gpu_budget.json
+          python3 tools/gpu/ledger.py --self-test
+          python3 -c "import json; b=json.load(open('build/gpu_budget.json')); print('cap', b['month_cap_usd'], 'max rate', b['max_rate_per_hour'], 'requests a run', b['max_requests_per_run'])"
+
       - name: Render on a GPU pod
         id: gpu
         env:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
-          status=0
-          for req in ${{ steps.req.outputs.requests }}; do
+          status=0; n=0
+          most=$(python3 -c "import json; print(json.load(open('build/gpu_budget.json'))['max_requests_per_run'])")
+          # Read on fd 3: ssh in the loop reads stdin and would eat the list.
+          while IFS= read -r req <&3; do
             [ -f "$req" ] || continue
+            echo "$req" | grep -qE '^requests/render/[A-Za-z0-9_-][A-Za-z0-9._-]*\.txt$' || { echo "not a request: $req"; continue; }
             name=$(basename "$req" .txt)
+            n=$((n + 1))
+            if [ "$n" -gt "$most" ]; then
+              # Too many in one push (#1565: a stale branch once sent 15): refused, said in the comment.
+              mkdir -p "build/gpu/$name"
+              printf '{"ok": false, "refused": "more than %s requests in one run (config/gpu_budget.json): push it again on its own"}\n' \
+                "$most" > "build/gpu/$name/job.json"
+              echo "refused (over $most a run): $req"; status=1; continue
+            fi
             echo "::group::$req"
             bundle=""; mins=20
             if [ -f build/bundle.tar.zst ]; then bundle="--bundle=build/bundle.tar.zst"; mins=60; fi
-            python3 tools/gpu/runpod_job.py run $bundle --request="$req" --out="build/gpu/$name" \
-              --name="$name-${{ github.run_number }}" --max-minutes=$mins || status=1
+            python3 tools/gpu/runpod_job.py run $bundle --budget=build/gpu_budget.json --request="$req" \
+              --out="build/gpu/$name" --name="$name-$RUN_NUMBER" --max-minutes=$mins || status=1
             echo "::endgroup::"
-          done
+          done 3< build/requests.txt
           exit $status
 
       - name: Make sure no pod is left
@@ -168,9 +213,10 @@ jobs:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
         run: |
           for f in build/gpu/*/pod_id; do
-            [ -f "$f" ] && python3 tools/gpu/runpod_job.py terminate --pod="$(cat "$f")"
+            [ -f "$f" ] && python3 tools/gpu/runpod_job.py terminate --budget=build/gpu_budget.json --pod="$(cat "$f")"
           done
-          python3 tools/gpu/runpod_job.py spend || true
+          # (This month's spend for the 75% warning; no balance, #1583.)
+          python3 tools/gpu/runpod_job.py spend --budget=build/gpu_budget.json --json=build/gpu_spend.json || true
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -179,39 +225,31 @@ jobs:
           path: build/gpu
           retention-days: 14
 
-      - name: Commit the results back and post them
+      - name: Publish the results and post them
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          set -o pipefail
+          # Onto the orphan branch gpu-renders, never this branch or main (#1583): no commit here, so a
+          # PR's head and its build are untouched (the hand-started build of #1550 is no longer needed).
+          mkdir -p build/pub
           for d in build/gpu/*/; do
             [ -d "$d" ] || continue
             name=$(basename "$d")
-            python3 tools/gpu_render.py collect "$d" "requests/render/out/$name"
+            python3 tools/gpu_render.py collect "$d" "build/pub/$name" --run="$RUN_NUMBER" --run-url="$RUN_URL" \
+              --branch="$GITHUB_REF_NAME" --request="requests/render/$name.txt" --sha="$GITHUB_SHA"
           done
-          git add requests/render/out 2>/dev/null || true
-          if ! git diff --cached --quiet; then
-            git commit -q -m "GPU render: the results (run ${{ github.run_number }})"
-            git pull -q --rebase origin "${GITHUB_REF_NAME}" || true
-            before=$(git rev-parse HEAD~1)
-            if git push -q; then
-              # This token's push starts no workflow, so an open PR's head would have no build and its
-              # auto-merge would wait for ever (#1550, PR #1519): start its "Test and build" by hand,
-              # since= the head before (the PR's own test selection), as pr_current.yml does.
-              pr=$(gh api "repos/${{ github.repository }}/pulls?head=${{ github.repository_owner }}:${GITHUB_REF_NAME}&state=open" --jq '.[0].number // empty' || true)
-              if [ -n "$pr" ]; then
-                gh api -X POST "repos/${{ github.repository }}/actions/workflows/build.yml/dispatches" \
-                  -f ref="${GITHUB_REF_NAME}" -f "inputs[since]=$before" || true
-              fi
-            fi
-          fi
-          sha=$(git rev-parse HEAD)
-          for d in build/gpu/*/; do
+          sha=$(python3 tools/gpu_render.py publish build/pub | tail -1) || { echo "::warning::results not published"; sha=""; }
+          # The ledger (gpu-ledger branch, one row a job: costs only) and the 75% warning (#1565).
+          python3 tools/gpu/ledger.py append build/gpu/*/ --branch="$GITHUB_REF_NAME" \
+            --run="$RUN_NUMBER" >> "$GITHUB_STEP_SUMMARY" || echo "::warning::the ledger row wasn't written"
+          python3 tools/gpu/ledger.py warn --spend=build/gpu_spend.json --run="$RUN_NUMBER" || echo "::warning::the 75% check failed"
+          for d in build/pub/*/; do
             [ -d "$d" ] || continue
             name=$(basename "$d")
-            python3 tools/gpu_render.py post "requests/render/out/$name" --request="requests/render/$name.txt" \
-              --sha="$sha" --run-url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-              --branch="${GITHUB_REF_NAME}" >> "$GITHUB_STEP_SUMMARY" || true
+            python3 tools/gpu_render.py post "$d" --request="requests/render/$name.txt" --sha="$sha" \
+              --run-url="$RUN_URL" --branch="$GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY" || echo "::warning::$name not posted"
           done

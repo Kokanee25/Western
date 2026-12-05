@@ -413,17 +413,26 @@ func test_an_armed_townsman_leaves_cody_be_while_its_held() -> void:
 	ob.temper = 1.0
 	ob.nerve = 99.0
 	guard.add_child(ob)
-	var at := f.cards.centre() + Vector3(-3.0, 0.0, 1.5)
-	at.y = f.ground(at.x, at.z) + 0.05
+	# Across the hall from the table, 6.2 m (inside the hold's 7 m): at 3 m he stood where Cody's
+	# shot down into Earl passes (1.85 m off its line, DeedWatch's 2.2 m: "shot at"), and a man a
+	# cast man shoots at may answer him (#1568, main 6407: he shot Cody). Cody fires down at a man
+	# on the floor from over him: its line meets the floor within ~3 m.
+	var at := f.hall_point("saloon", [14.5, 0.95, 13.3])
+	at.y = f.floor_under(at.x, at.z, at.y + 0.3) + 0.05
 	valley.add_child(guard)
 	guard.global_position = at
+	print("    the guard %s, %.1f m from the table" % [at, Vector2(at.x - f.cards.centre().x, at.z - f.cards.centre().z).length()])
 	await physics_frames(5)
 	var m := f.start_murder() as NoLawMurder
 	check(m != null and m.scene_hold != null and m.scene_hold.on, "started, held (%s)" % (m.scene_hold.report() if m and m.scene_hold else {}))
 	var on_cody := []
+	var seen := []
 	var watch := func(actor: Node, kind: StringName, target: Node, _w: Vector3) -> void:
 		if m.victim != null and target == m.victim and actor != m.victim and kind in [&"shoot_at", &"hit", &"kill"]:
 			on_cody.append([String(actor.name), String(kind)])
+		# (what set him on: #1568's was Cody's shot at Earl read as "at" the guard)
+		if (actor == m.victim and target == guard) or (actor == guard and seen.size() < 8):
+			seen.append([String(actor.name), String(kind), String(target.name) if target else "", "%.2f" % m.t, "held %s" % (m.scene_hold.on if m.scene_hold else false)])
 	Events.deed.connect(watch)
 	var cody_in := await wait_until(func() -> bool: return m.victim != null, 60 * 90)
 	check(cody_in, "Cody comes in (%s)" % m.result())
@@ -433,7 +442,7 @@ func test_an_armed_townsman_leaves_cody_be_while_its_held() -> void:
 	Events.deed.disconnect(watch)
 	var r := m.result()
 	check(over and r.end == "done", "it plays out (%s)" % r)
-	check(on_cody.is_empty(), "nobody shot at or hit Cody (%s)" % [on_cody])
+	check(on_cody.is_empty(), "nobody shot at or hit Cody (%s; the guard's and Cody's on him: %s)" % [on_cody, seen])
 	check(r.broken == "", "nothing of yours broke it")
 	check(StoryState.get_fact("nolaw.murder") == "done" and not m.cheater.wounds.is_empty(), "Earl murdered (%s)" % StoryState.get_fact("nolaw.murder"))
 	guard.queue_free()

@@ -19,6 +19,8 @@ const HELP := {
 	"ans_fight": "ans_fight A B -> townsman A shoves townsman B (Events.deed, the game's door: no townsman starts a fight yet)",
 	"ans_law": "ans_law -> TownLaw's report: its log, the book (kept), bound, led, the crimes' windows",
 	"ans_cheat": "ans_cheat [as_is|sure] MAX_S -> the next hand dealt by you, the cheat key held (#1483): your last card off the bottom; sure: every man who sees you and has your hands in view catches it (`notice` high, nothing hidden); answers who had a chance, who saw it and the answer",
+	"ans_wall": "ans_wall -> you face the nearest wall of saloon B's bar room, 2.4 m up (over the heads): `shoot 1` puts a hole in it (#1495)",
+	"ans_hole": "ans_hole MAX_S -> the next evening (20:00, a day on), you 2.5 m before the latest hole you shot; watches MAX_S game s for a man to point at it and tell it (ShotHoles.log); answers who holds it and how, and the tellings",
 	"ans_watch": "ans_watch S -> S seconds watched: each man's first answer (said / reaction / look / flinch / mood) and when, the lines said",
 	"ans_spot": "ans_spot SPOT -> you stood at a valley spot (bar_north: the rancher's at the bar), facing as he would (#1274)",
 	"ans_knock_chair": "ans_knock_chair C [break] -> the card table's C chair (n e s w) kicked over by you (a damage deed and a blow); break: a leg broken first (#1274)",
@@ -273,6 +275,76 @@ func _cmd_ans_face(a: Array) -> Dictionary:
 	await physics_frames(2)
 	return {"d": snappedf(player.global_position.distance_to(man.global_position), 0.01),
 			"off_deg": snappedf(rad_to_deg((-player.camera.global_basis.z).angle_to(to)), 0.1)}
+
+
+# --- A hole in the wall (#1495) -------------------------------------------------------------------------------
+
+func _cmd_ans_wall(_a: Array) -> Dictionary:
+	var vf := _folk()
+	var room := vf.room if vf != null else null
+	if room == null:
+		return {"ok": false, "error": "no room"}
+	var eye := player.camera.global_position
+	var space := player.get_world_3d().direct_space_state
+	var best := {}
+	for i in 16:
+		var ang := TAU * float(i) / 16.0
+		var aim := Vector3(eye.x, player.global_position.y + 2.4, eye.z) + Vector3(cos(ang), 0.0, sin(ang)) * 14.0
+		var q := PhysicsRayQueryParameters3D.create(eye, aim)
+		q.exclude = [player.get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or not hit.collider is StructureMember or (hit.collider as StructureMember).kind == &"glass" \
+				or not room.inside(hit.position, 0.6):
+			continue
+		var d := eye.distance_to(hit.position)
+		if best.is_empty() or d < float(best.d):
+			best = {"d": d, "at": hit.position, "member": String((hit.collider as StructureMember).member_id)}
+	if best.is_empty():
+		return {"ok": false, "error": "no wall in sight"}
+	var to: Vector3 = (best.at as Vector3) - eye
+	var yaw := rad_to_deg(angle_difference(player.rotation.y, atan2(-to.x, -to.z)))
+	var pitch := rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length()))
+	var was := player.input_enabled
+	player.input_enabled = true
+	player.add_look(Vector2(-yaw, pitch - player.get_pitch_degrees()), false)
+	player.input_enabled = was
+	await physics_frames(2)
+	return {"d": snappedf(float(best.d), 0.01), "member": best.member}
+
+
+func _cmd_ans_hole(a: Array) -> Dictionary:
+	var vf := _folk()
+	if vf == null or vf.holes == null or vf.news.holes().is_empty():
+		return {"ok": false, "error": "no hole"}
+	var r: Dictionary = vf.news.holes()[-1]
+	var rid := int(r.id)
+	var held := func() -> Dictionary:
+		var out := {}
+		for pid: Variant in vf.news.versions:
+			var v := vf.news.version_of(StringName(String(pid)), rid)
+			if not v.is_empty():
+				out[String(pid)] = {"how": String(v.how), "who": String(v.who), "whom": String(v.whom),
+						"night": int(v.get("day", TownNews.NO_DAY)), "wrong": String(v.wrong)}
+		return out
+	var that_night: Dictionary = held.call()
+	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	if clock == null:
+		clock = get_tree().root.find_child("DayCycle", true, false) as DayCycle
+	clock.day += 1
+	clock.set_time(20.0)
+	await physics_frames(60)
+	var n: Vector3 = r.n
+	n.y = 0.0
+	player.global_position = Vector3((r.at as Vector3).x, player.global_position.y, (r.at as Vector3).z) + n.normalized() * 2.5
+	player.velocity = Vector3.ZERO
+	var from: int = vf.holes.log.size()
+	var game0 := bridge._game_seconds()
+	while vf.holes.log.size() == from and bridge._game_seconds() - game0 < (float(a[0]) if a.size() > 0 else 300.0):
+		await physics_frames(10)
+	return {"hole": {"day": int(r.day), "where": String(r.where), "whom": String(r.whom), "keeper": String(r.get("keeper", ""))},
+			"that_night": that_night, "next_evening": held.call(), "told": vf.holes.log.slice(from),
+			"after_s": snappedf(bridge._game_seconds() - game0, 0.1), "day": clock.day, "why_not": vf.holes.why,
+			"barkeep": vf.regard.deeds.get(&"barkeep", {}) if vf.regard else {}}
 
 
 # --- The manners list (#1274) ---------------------------------------------------------------------------------

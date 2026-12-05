@@ -1,0 +1,35 @@
+name: Prune dead branches
+
+# #1587 (Sean's A, 2026-12-05): delete the claude/* branches fully merged into main or whose PR is
+# closed; never one with an open PR or pushed in the last 7 days (tools/prune_branches.py). By hand
+# only (Actions, "Prune dead branches", Run workflow): a dry run unless "apply" is ticked. Sessions
+# can't delete branches themselves (their proxy refuses), so this runs with the repo's own token.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Delete them (unticked, it only lists them)
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+      - name: Prune
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPLY: ${{ inputs.apply == true }}
+        run: python3 tools/prune_branches.py $([ "$APPLY" = true ] && echo --apply)

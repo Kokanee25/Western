@@ -9,6 +9,10 @@ on:
 concurrency:
   group: building-sheet-${{ github.ref }}
   cancel-in-progress: false
+# Least by default (#1583): each job that writes says so itself.
+permissions:
+  contents: read
+
 jobs:
   paint:
     runs-on: ubuntu-latest

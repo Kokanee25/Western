@@ -1,0 +1,2 @@
+# #1502: the undertaker's cellar lit: its own fill, the floor over it sealed from the sun, the flags in courses, contact shadows (AO on the direct light indoors), the parlour's lamp moved, the ice room's and the lantern's shadows.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=parlour,showroom_coffins,lid,rack,coffins,embalming,embalming_shelves,ice,ice_bin,ice_bin_night --cpu

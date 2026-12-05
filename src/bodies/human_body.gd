@@ -3197,7 +3197,7 @@ func _mocap_now(delta: float) -> Dictionary:
 static func _mocap_clip(g: StringName) -> Dictionary:
 	if not _mocap_clips.has(g):
 		var clip := {}
-		var path := "res://experiments/mocap_walk/clips/%s.json" % g
+		var path := "res://assets/animations/cmu_gait/%s.json" % g
 		if FileAccess.file_exists(path):
 			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 			var frames := []

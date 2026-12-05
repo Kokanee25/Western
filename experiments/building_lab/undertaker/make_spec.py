@@ -116,6 +116,8 @@ spec["cellar"] = {
     "rect": [0.0, CEL_Z0, W, D],
     "posts": [[3.25, 9.2], [6.47, 9.2], [6.47, 13.0]],
     "flag": 1.0,
+    "courses": True,
+    "_courses": "#1502: the flags laid in courses of their own depths, each flag its own length, the joints broken (a 1 m grid read as tiles)",
     "dig": True,
     "_dig": "NEW (CellarDig): in the valley the ground under it and the bulkhead's areaway is dug to its floor (Ground's dug tiles), the cut's edge inside the walls' stone",
     "stair": {"head": [HATCH[0], 9.4], "dir": "-x", "width": 0.8, "risers": 13, "going": 0.21},
@@ -267,17 +269,18 @@ spec["lamps"] = {
     "_doc": "kit lamps hung on the walls, a room each (#824), lit by the clock; in the cellar a lamp each room on its plank walls (the sheet's hanging iron lantern waits for the props, #1174's next step): those a player stands in cast shadows",
     "kit": [
         {"room": "showroom", "kit": "reflector_lamp", "wall": "alley", "level": "ground", "at": 3.6, "height": 1.55, "energy": 1.3, "reach": 7.0, "shadows": True, "lit": [17, 22]},
-        {"room": "parlour", "kit": "reflector_lamp", "wall": "parlour_w", "side": "-", "level": "ground", "at": 2.6, "height": 1.5, "energy": 0.9, "reach": 5.0, "shadows": True, "lit": [16, 6], "_doc": "the one lamp kept lit by the dead all night"},
+        {"room": "parlour", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 4.2, "height": 1.75, "energy": 0.9, "reach": 5.0, "shadows": True, "lit": [16, 6], "_doc": "the one lamp kept lit by the dead all night; #1502: on the yard wall past the coffin's foot, the mourners' side, over it (on the parlour's inner wall at 2.6 it stood behind the open coffin from the room, and the coffin's side and inside were black)"},
         {"room": "workroom", "kit": "reflector_lamp", "wall": "alley", "level": "ground", "at": 6.3, "height": 1.6, "energy": 1.4, "reach": 8.0, "shadows": True, "lit": [17, 21]},
         {"room": "workroom", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 8.5, "height": 1.6, "energy": 1.0, "reach": 6.0, "lit": [17, 21]},
         {"room": "back_room", "kit": "reflector_lamp", "wall": "work_b", "side": "+", "level": "ground", "at": 7.6, "height": 1.5, "energy": 0.9, "lit": [19, 23]},
         {"room": "coffin_store", "kit": "reflector_lamp", "wall": "cel_cross", "side": "-", "level": "cellar", "at": 3.6, "height": 1.5, "energy": 1.0, "reach": 6.0, "shadows": True, "lit": [0, 24], "_doc": "#1190: past the coffin rack's end (at 1.8 the rack, 1.55 m high, stood in front of it and the store was black)"},
         {"room": "embalming", "kit": "reflector_lamp", "wall": "cel_cross", "side": "+", "level": "cellar", "at": 6.3, "height": 1.2, "energy": 0.95, "reach": 5.5, "shadows": True, "lit": [0, 24], "smoky": 0.7, "_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it"},
-        {"room": "ice_room", "kit": "reflector_lamp", "wall": "cel_ice", "side": "-", "level": "cellar", "at": 2.6, "height": 1.5, "energy": 0.7, "reach": 4.0, "lit": [0, 24]},
+        {"room": "ice_room", "kit": "reflector_lamp", "wall": "cel_ice", "side": "-", "level": "cellar", "at": 2.6, "height": 1.5, "energy": 0.7, "reach": 4.0, "shadows": True, "lit": [0, 24], "_doc": "#1502: shadowed: unshadowed its bin and cooler stood on the floor with no shadow under them"},
     ],
 }
 spec["light"] = copy.deepcopy(DOC["light"])
 spec["light"].update({"window_day": 9.0, "day_fill": 0.14})
+spec["light"]["cellar_fill"] = {"energy": 0.035, "colour": [1.0, 0.82, 0.62], "_doc": "#1502: the cellar's own fill (SpecBuilding's CellarAmbient probe), one level day and night: no window lights it, and the house's day fill (0.14) lit its rooms flat by noon, its lamps lighting nothing. Low, so each lamp lights its room; whitewash (#928) will bounce more"}
 spec["light"]["cellar_haze"] = {"density": 0.05, "albedo": [0.62, 0.6, 0.55], "_doc": "#1187: the cellar's close air, damp and the lamps' smoke (a FogVolume over its rooms, flags to joists: CellarHaze); RoomLight's gunsmoke still thickens the house's RoomHaze"}
 
 # --- the yard: the hearse shed (NEW: outbuildings kind `shed`) -------------------------------------
@@ -375,7 +378,7 @@ U1 = [
     {"id": "safety", "kit": "safety_coffin", "at": [8.85, CY, 8.7], "facing": 90, "use": "the safety coffin with its bell on a frame (a sample)"},
     {"id": "posing_stand", "kit": "posing_stand", "at": [7.75, CY, 10.7], "facing": 0, "use": "the photographer's posing stand by the stair"},
     {"id": "posing_chair", "kit": "posing_chair", "at": [8.35, CY, 10.7], "facing": 0},
-    {"id": "lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 7.95], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.9, "reach": 5.5, "shadows": False,
+    {"id": "lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 7.95], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.9, "reach": 5.5, "shadows": True, "_shadows": "#1502: shadowed, the coffins and the rack throw theirs across the flags (unshadowed it lit through them: the store flat)",
      "use": "the iron lantern hung on a hook in the east girder, lit day and night (#1474: the coffin store was black)"},
     # The hearse shed: the box hearse, the horse's harness in the stall.
     # The box hearse (`hearse`, made and standing on a flat floor) is NOT placed: the yard falls 3.4 cm a metre and a kit prop's
