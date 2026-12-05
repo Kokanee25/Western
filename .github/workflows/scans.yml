@@ -18,6 +18,11 @@ on:
 permissions:
   contents: write
 
+# bash -eo pipefail (an explicit shell: bash): a fetch that fails isn't hidden by its `| tee` (#1583).
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: scans-${{ github.ref }}
   cancel-in-progress: false

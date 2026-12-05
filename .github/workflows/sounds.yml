@@ -26,7 +26,9 @@ jobs:
       - name: Fetch
         env:
           FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
-        run: python3 tools/sounds/fetch.py --out=build/sounds 2>&1 | tee build-sounds.log
+        run: |
+          set -o pipefail   # tee would hide the fetch's failure
+          python3 tools/sounds/fetch.py --out=build/sounds 2>&1 | tee build-sounds.log
       - name: Seal the pool
         if: always()
         run: |
@@ -39,9 +41,13 @@ jobs:
           fi
       - name: Commit to the pool branch
         if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           cd build/push
           git init -q -b pool
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git add -A && git commit -qm "Sounds fetched by run ${{ github.run_number }} [skip ci]"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pool:claude/gameplay-dynamite-sound-pool
+          # The token through gh's credential helper (GH_TOKEN), never in a URL or a log (#1583).
+          gh auth setup-git
+          git push -qf "https://github.com/${GITHUB_REPOSITORY}.git" pool:claude/gameplay-dynamite-sound-pool

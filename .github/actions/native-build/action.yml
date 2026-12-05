@@ -13,10 +13,11 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: dtolnay/rust-toolchain@stable
+    - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable, 2026-12-05 (#1583: pinned)
       with:
+        toolchain: stable   # (at a SHA the action can't take it from the ref's name)
         targets: ${{ inputs.target == 'universal-apple-darwin' && 'aarch64-apple-darwin,x86_64-apple-darwin' || inputs.target }}
-    - uses: Swatinem/rust-cache@v2
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3 (#1583: pinned)
       with:
         workspaces: addons/saltcreek_native
         key: ${{ inputs.target }}

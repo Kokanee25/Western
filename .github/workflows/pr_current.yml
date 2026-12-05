@@ -9,7 +9,8 @@ name: Keep PRs current
 # are left alone (no minutes spent). pull_request_target, not pull_request: a conflicted PR gets no
 # pull_request runs; it runs main's copy of this file and script, never the PR's code (the PR's
 # branch is only merged as data, and only from this repo). A change to the script or this file is
-# tried as a dry run in its own PR (nothing pushed or posted; the run's summary says what it would do).
+# tried as a dry run in its own PR (nothing pushed or posted; the run's summary says what it would do),
+# in its own job whose token can only read (#1583: the PR's code never runs with a write token).
 
 on:
   push:
@@ -28,15 +29,19 @@ on:
         type: boolean
         default: false
 
+permissions: {}
+
 concurrency:
   group: pr-current-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
   cancel-in-progress: false
 
 jobs:
   current:
+    # main's code only (the checkout below is main), so the write token never runs a PR's.
     if: >-
-      github.event_name != 'pull_request_target'
-      || (github.event.pull_request.head.repo.full_name == github.repository
+      github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'pull_request_target'
+          && github.event.pull_request.head.repo.full_name == github.repository
           && startsWith(github.event.pull_request.head.ref, 'claude/'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -48,8 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Always main's script (a pull_request dry run: the PR's, to try it).
-          ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
+          ref: main
           fetch-depth: 0
       - name: Self-test
         run: python3 tools/pr_current.py --self-test
@@ -57,9 +61,34 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number || inputs.pr }}
-          DRY: ${{ github.event_name == 'pull_request' || inputs.dry_run == true }}
+          DRY: ${{ inputs.dry_run == true }}
         run: |
           # The script runs from a copy: it checks other branches out under itself.
           cp tools/pr_current.py tools/pr_red.py "$RUNNER_TEMP/"
-          if [ "${{ github.event_name }}" = pull_request ]; then PR=""; fi
+          case "$PR" in ""|*[!0-9]*) PR="" ;; esac   # a number or every PR
           python3 "$RUNNER_TEMP/pr_current.py" ${PR:+--pr=$PR} $([ "$DRY" = true ] && echo --dry-run)
+
+  dry-run:
+    # A change to the script or this file, tried in its own PR: the PR's code, a read-only token,
+    # nothing pushed or posted (the run's summary says what it would do).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Self-test
+        run: python3 tools/pr_current.py --self-test
+      - name: What it would do
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp tools/pr_current.py tools/pr_red.py "$RUNNER_TEMP/"
+          python3 "$RUNNER_TEMP/pr_current.py" --dry-run

@@ -63,6 +63,10 @@ env:
   GODOT_VERSION: "4.7.2"
   BPY_VERSION: "5.0.1"
 
+# Least by default (#1583): each job that writes says so itself.
+permissions:
+  contents: read
+
 jobs:
   style-test:
     if: ${{ inputs.style == 'photo' }}
@@ -648,9 +652,11 @@ jobs:
 
       - name: Make people
         if: inputs.paint_views == ''
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
-          if [ -n "${{ inputs.only }}" ]; then
-            python tools/blender/make_people.py --only="${{ inputs.only }}"
+          if [ -n "$ONLY" ]; then
+            python tools/blender/make_people.py --only="$ONLY"
           else
             python tools/blender/make_people.py
           fi
@@ -662,18 +668,22 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           FACE_MODEL: ${{ vars.FACE_MODEL }}
+          ONLY: ${{ inputs.only }}
+          REPAINT: ${{ inputs.repaint }}
         run: |
-          args=""
-          if [ -n "${{ inputs.only }}" ]; then args="--only=${{ inputs.only }}"; fi
-          if [ "${{ inputs.repaint }}" = "true" ]; then args="$args --repaint"; fi
-          python tools/faces/paint_face.py $args
+          args=()
+          if [ -n "$ONLY" ]; then args+=("--only=$ONLY"); fi
+          if [ "$REPAINT" = "true" ]; then args+=(--repaint); fi
+          python tools/faces/paint_face.py "${args[@]}"
 
       - name: Make people again (with the faces)
         if: inputs.paint_views == ''
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
           if ls assets/people/*_face_portrait.png >/dev/null 2>&1; then
-            if [ -n "${{ inputs.only }}" ]; then
-              python tools/blender/make_people.py --only="${{ inputs.only }}"
+            if [ -n "$ONLY" ]; then
+              python tools/blender/make_people.py --only="$ONLY"
             else
               python tools/blender/make_people.py
             fi
@@ -683,9 +693,11 @@ jobs:
       # assets/people/tripo/<id>.glb (tools/blender/fit_tripo.py), the head's repaint and all.
       - name: Fit the Tripo men
         if: inputs.paint_views == ''
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
-          if [ -n "${{ inputs.only }}" ]; then
-            python tools/blender/fit_tripo.py --only="${{ inputs.only }}"
+          if [ -n "$ONLY" ]; then
+            python tools/blender/fit_tripo.py --only="$ONLY"
           else
             python tools/blender/fit_tripo.py
           fi

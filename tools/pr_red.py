@@ -2,7 +2,8 @@
 """The stranded-PR alarm (#1470's session; .github/workflows/pr_red.yml).
 
 Auto-merge (#1410) merges a PR only once its "Test and build" is green, so a red one sits with
-nobody watching. When a PR's "Test and build" ends in failure and the PR has auto-merge set, this
+nobody watching. Watched: a PR's own builds and those started by hand on its claude/ branch (pr_current,
+render.yml; `watched`, #1583). When a PR's "Test and build" ends in failure and the PR has auto-merge set, this
 comments on the PR and on its issue (the first #N in its title, else its body, that is an issue and
 not a PR) naming the failing jobs and the tests that failed in them (the `FAIL` lines of each job's
 log), and posts one line to the session log (the newest open "Session log..." issue, else #951).
@@ -139,10 +140,19 @@ def said_already(number, sha):
     return any(marker(sha) in (c.get("body") or "") for c in comments)
 
 
+def watched(run):
+    """A build a PR's auto-merge waits on: the PR's own (pull_request), or one started by hand on a claude/
+    branch (workflow_dispatch: pr_current.py after merging main in, render.yml after its results, #1583)."""
+    return run.get("event") == "pull_request" or (
+        run.get("event") == "workflow_dispatch" and str(run.get("head_branch") or "").startswith("claude/"))
+
+
 def latest_run():
-    runs = gh(f"repos/{repo()}/actions/workflows/build.yml/runs?event=pull_request&status=completed&per_page=50")
-    for r in runs["workflow_runs"]:
-        if r["conclusion"] != "failure":
+    runs = []
+    for ev in ("pull_request", "workflow_dispatch"):
+        runs += gh(f"repos/{repo()}/actions/workflows/build.yml/runs?event={ev}&status=completed&per_page=50")["workflow_runs"]
+    for r in sorted(runs, key=lambda r: r.get("created_at") or "", reverse=True):
+        if r["conclusion"] != "failure" or not watched(r):
             continue
         for n in prs_of(r):
             pr = gh(f"repos/{repo()}/pulls/{n}")
@@ -167,6 +177,10 @@ def self_test():
     assert log_line(pr, run, jobs).startswith("PR #12 red (auto-merge set): build 7 (abcdef1) failed in test (6/8)")
     c = pr_comment(pr, run, jobs)
     assert c.startswith(marker("abcdef1234")) and "  - `test_docs_size::" in c and "- **export**" in c
+    assert watched({"event": "pull_request", "head_branch": "x"})
+    assert watched({"event": "workflow_dispatch", "head_branch": "claude/gameplay-x"})
+    assert not watched({"event": "workflow_dispatch", "head_branch": "main"})
+    assert not watched({"event": "push", "head_branch": "claude/x"})
     print("pr_red self-test: ok")
 
 
@@ -181,6 +195,8 @@ def main():
         return print("no failed PR build with auto-merge set among the last 50")
     if run["conclusion"] != "failure":
         return print(f"build {run['run_number']}: {run['conclusion']}; nothing posted")
+    if not watched(run):
+        return print(f"build {run['run_number']}: a {run.get('event')} run on {run.get('head_branch')}; not a PR's, nothing posted")
     jobs = None
     for n in prs_of(run):
         pr = gh(f"repos/{repo()}/pulls/{n}")

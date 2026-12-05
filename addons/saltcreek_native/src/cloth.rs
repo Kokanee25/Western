@@ -1294,35 +1294,19 @@ impl Cloth {
             }
             part
         };
-        let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(1, 4);
-        // (Chunks of 32 vertices taken in turn: his hand's vertices are all in a few ranges.)
+        // (Chunks of 32 vertices taken in turn: his hand's vertices are all in a few ranges.) Shared
+        // with the plugin's workers as they come free (pool::each; threads spawned for each call
+        // cost more than the listing on a small sheet, #1585).
         const CHUNK: usize = 32;
         let chunks = nv.div_ceil(CHUNK);
-        let parts: Vec<Part> = if threads < 2 || nv < 256 {
+        let parts: Vec<Part> = if nv < 256 {
             vec![work(0, nv)]
         } else {
-            let next = std::sync::atomic::AtomicUsize::new(0);
-            let mut done: Vec<(usize, Part)> = std::thread::scope(|sc| {
-                let hs: Vec<_> = (0..threads)
-                    .map(|_| {
-                        let (w, next) = (&work, &next);
-                        sc.spawn(move || {
-                            let mut mine = Vec::new();
-                            loop {
-                                let c = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                                if c >= chunks {
-                                    break;
-                                }
-                                mine.push((c, w(c * CHUNK, ((c + 1) * CHUNK).min(nv))));
-                            }
-                            mine
-                        })
-                    })
-                    .collect();
-                hs.into_iter().flat_map(|h| h.join().expect("cloth list thread")).collect()
+            let slots: Vec<std::sync::Mutex<Option<Part>>> = (0..chunks).map(|_| std::sync::Mutex::new(None)).collect();
+            crate::pool::each(chunks, 3, &|c| {
+                *crate::sync::lock(&slots[c]) = Some(work(c * CHUNK, ((c + 1) * CHUNK).min(nv)));
             });
-            done.sort_by_key(|d| d.0);
-            done.into_iter().map(|d| d.1).collect()
+            slots.into_iter().map(|m| m.into_inner().unwrap_or_else(|e| e.into_inner()).expect("cloth list chunk")).collect()
         };
         for part in parts {
             for &(k, v) in &part.inside {

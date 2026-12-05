@@ -720,6 +720,9 @@ impl RigCore {
                     let _ = tx.send((ci + 1, c));
                 });
             }
+            // (Only the jobs hold a sender now: one that panics drops its own and the count below
+            // ends short, rather than waiting on ours forever, #1585.)
+            drop(tx);
             let mut mine = mine;
             for j in mine.iter_mut() {
                 pose(&j.rig, &mut j.poses, &mut j.lift, j.dt, on, &j.drive, &tn, &mut j.out);
