@@ -4,10 +4,6 @@ Branch `claude/gameplay-…`. Everything that isn't art, characters or props. Re
 session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 12).
 
 ## The slice's missions (LAYOUT "src/missions", "src/moments")
-- **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's starting facts and the facts it sets;
-  the valley asks it at a plain start (the road), each dawn and after a load (the camp at 10:30 the day after the
-  funeral); flags and retries go through it; on in a plain windowed start (`--missions`; tests `Missions.forced`).
-  **Played whole (#1390):** `test_slice_whole.gd`, `test_slice_whole_load.gd` (steps in `tests/slice_whole.gd`). Open: a hideout ridden off from
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's facts in and out, asked at a plain
   start, each dawn and after a load (`--missions`; tests `Missions.forced`). Played whole (#1390): `test_slice_whole*.gd`. Open: a hideout ridden off from
   comes back only on a load; `Missions.now` says `evening` on the camp's day till you meet Joe.
@@ -16,9 +12,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Open: the doctor in the doorway can block the drag;
   Earl laid on the floor, not "on the table"; carry.street, morning.coat and the undertaker's lines unwired.
-  **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still: each answered
-  (`experiments/answers/`). Open: no chair to
-  throw; 17 new lines wait on #1150.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
 - **The scripts' lines (#1060):** the OK'd scripts' words, callbacks gated on facts. Left: `docs/scripts/CHANGES.md`
   (scenes not built; parts 8-9 wait on Script OK, #1385).
@@ -34,17 +27,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   wait on Sean's OK. Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
 - **The law's verbs** (#1433, `TownLaw`, done): lines PROPOSED; unjudged on screen; no townsman starts a fight in the
   game yet. Next: Sean's call.
-- **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): Earl's chair,
-  the empty chair, a chair knocked over, mud, a man's bar spot, a stare, a wreck, a won pot, a kindness; each sensed,
-  answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
-  (`test_manners_valley`); the stare only in the saloon's room. Bench "Step 6"; 82 lines PROPOSED (#1150). Open: no wet
-  street or mop in saloon B (mud dormant); row 10 not built.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens; `--proposed` (#1434).
-- **The town's cards** (#1434, #1508): docs/story/people.json has 60 people with `ties` (the board's `--check` holds
-  them), all checked against `docs/story/CANON.md` (the settled facts; read it first). Waits on Sean's Person OK (#1438).
-- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`): a tag a line
-  (town.json `tag`, `*` beat), a face and gesture on the beat over his chore. Open: mission lines (`config/moments/`)
-  untagged; recorded gestures wait on Sean (#1333); MetaHuman shapes (#692); unjudged in the game's look.
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
   answered by temper or regard (`rude` capped at wary), saved. Open: mud dormant in saloon B; row 10 not built.
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
@@ -65,16 +47,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-8 done, 4-5d and 7 in #1543): `PeopleGrid`,
-  `PartsSync`, `PeopleTick._sight`, rest (what moves a body must `wake()` it), `RigCore`, props that wait,
-  `Physiology.quick_checks`, Sight's tree built on its own thread. Bench `--*-ab` switches (+56: `--ab-blocks=16`);
-  `--scene=rr_crowd` (60 in one room: people ~23 at Sean's). Saloon B's fight: `results/2026-12-04_saloon_b_step8/`
-  (6 of 12 fights with no frame over 28 at Sean's; the gang's brains' spikes left). **Traps:** GDScript doesn't
-  scale on the pool; the engine's sets are the floor; never time a call by wrapping it in a lambda; fights drift
-  ~1.4× a day: alternate builds fight by fight (a worktree of the old commit needs its own `tools/setup.sh`).
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-7 done): what moves a body must `wake()` it; the rig
-  native (`RigCore`). Bench `--*-ab` switches; `--scene=rr_crowd` (60 don't fit yet). **Traps:** GDScript doesn't scale on the pool; the engine's
-  sets are the floor; a lap that wraps a call in a lambda inflates it (measure by A/B). Next: step 8 (#1542). Drift ~1.4×.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-8 done): what moves a body must `wake()` it; the rig
+  native (`RigCore`); Sight's tree built on its own thread. Bench `--*-ab` switches; `--scene=rr_crowd` (60 don't fit
+  yet). **Traps:** GDScript doesn't scale on the pool; the engine's
+  sets are the floor; a lap that wraps a call in a lambda inflates it (measure by A/B). Next: #1554. Drift ~1.4×.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`.
