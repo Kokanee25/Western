@@ -249,6 +249,7 @@ func _by(man: HumanBody) -> void:
 func _walk(way: Array[Vector3], max_s: float) -> bool:
 	var p := _player()
 	var stuck := 0
+	var dodges := 0  # (each one the other side and wider: #1568)
 	var last := p.global_position
 	for i in int(max_s * 60.0):
 		while not way.is_empty() and Vector2(p.global_position.x - way[0].x, p.global_position.z - way[0].z).length() < 0.6:
@@ -268,9 +269,13 @@ func _walk(way: Array[Vector3], max_s: float) -> bool:
 				Input.action_press(&"move_back")
 				await physics_frames(20)
 				Input.action_release(&"move_back")
-				var right := posmod(stuck, 2) == 1
+				dodges += 1
+				# Right, left, wider right, wider left...: by `stuck` it was always right (the step round
+				# moves you, so `stuck` is back to 0 and never 2), and CI's walk went round the same three
+				# points every 30 s for 200 s with Earl on your shoulder (#1568).
+				var right := dodges % 2 == 1
 				Input.action_press(&"move_right" if right else &"move_left")
-				await physics_frames(50)
+				await physics_frames(mini(50 * ((dodges + 1) / 2), 150))
 				Input.action_release(&"move_right" if right else &"move_left")
 			if stuck >= 10:
 				stalls.append(["carry", p.global_position])

@@ -113,3 +113,16 @@ func test_a_burning_street_stays_playable() -> void:
 	check(fire.burning_members().size() > 50, "burning hard (%d members)" % fire.burning_members().size())
 	check(_avg(t) <= FIRE_FRAME_MS, "burning: %.1f ms a frame (budget %.0f)" % [_avg(t), FIRE_FRAME_MS])
 	check(worst <= FIRE_WORST_MS, "burning: worst frame %.0f ms (budget %.0f)" % [worst, FIRE_WORST_MS])
+
+
+## The budget's scale for the machine it runs on (#1580): the probe's time is steady and the scale
+## follows it (a machine twice as slow, half the scale), held between its bounds.
+func test_the_budget_scales_to_the_machine() -> void:
+	var fb: FrameBudget = load("res://config/frame_budget.tres")
+	var a := FrameBudget.probe_us()
+	var b := FrameBudget.probe_us()
+	check(a > 0.0 and b > 0.0, "the probe takes time (%.0f, %.0f us)" % [a, b])
+	check(maxf(a, b) / minf(a, b) < 1.5, "its best of a hundred is steady (%.0f, %.0f us)" % [a, b])
+	var s := fb.machine_scale()
+	check(s >= fb.clock_scale * 0.4 and s <= fb.clock_scale * 1.5, "the scale in its bounds (%.3f)" % s)
+	print("    the probe %.0f us here (the workspace's %.0f): scale %.3f against clock_scale %.2f" % [minf(a, b), fb.probe_ref_us, s, fb.clock_scale])
