@@ -47,6 +47,11 @@ var _thumb_hammer := 0.0
 const LOAD_ARC := Vector3(0.03, 0.015, 0.045)
 ## Off the grip, loading (`set_loading`): how far (0..1), and the pinch it goes to.
 var _load := 0.0
+## The fingers lead the hand (#1572, Sean): coming back they're closed on the grip by `FINGERS_LEAD` of
+## the travel, seated on the wood before the left lets go; going out they're in the pinch by then.
+## `_fingers` is their own share (0 on the grip .. 1 the pinch).
+const FINGERS_LEAD := 0.6
+var _fingers := 0.0
 var _load_grip := {}
 var _load_thumb: Array = []
 var _grip: Dictionary
@@ -93,8 +98,8 @@ func set_trigger(amount: float, off := 0.0) -> void:
 		return
 	var on := lerpf(HeldHand.hold("colt.trigger_rest", TRIGGER_REST), HeldHand.hold("colt.trigger_pull", TRIGGER_PULL), amount)
 	# Loading, it leaves the frame for the pinch (`set_loading`).
-	on = lerpf(on, float(_load_grip.get("index", on)), _load)
-	off *= 1.0 - _load
+	on = lerpf(on, float(_load_grip.get("index", on)), _fingers)
+	off *= 1.0 - _fingers
 	if off <= 0.0:
 		held.grasp("index", on)
 		return
@@ -119,10 +124,10 @@ func set_thumb(amount: float, hammer_deg := -1.0) -> void:
 		var root := (r[0] as Vector3).lerp(c[0], amount)
 		var b1 := lerpf(r[1], c[1], amount)
 		var b2 := lerpf(r[2], c[2], amount)
-		if _load > 0.0 and _load_thumb.size() == 3:
-			root = root.lerp(_load_thumb[0], _load)
-			b1 = lerpf(b1, _load_thumb[1], _load)
-			b2 = lerpf(b2, _load_thumb[2], _load)
+		if _fingers > 0.0 and _load_thumb.size() == 3:
+			root = root.lerp(_load_thumb[0], _fingers)
+			b1 = lerpf(b1, _load_thumb[1], _fingers)
+			b2 = lerpf(b2, _load_thumb[2], _fingers)
 		held.thumb_pose(root, b1, b2)
 
 
@@ -165,6 +170,7 @@ func _grasp_grip(f: String, k: float, to: float) -> void:
 func set_loading(k: float, at: Transform3D, grip: Dictionary, thumb: Array) -> void:
 	if k <= 0.0 and _load <= 0.0:
 		return
+	_fingers = fingers_share(k, _load, _fingers)
 	_load = k
 	_load_grip = grip
 	_load_thumb = thumb
@@ -172,6 +178,19 @@ func set_loading(k: float, at: Transform3D, grip: Dictionary, thumb: Array) -> v
 	t.origin += LOAD_ARC * sin(k * PI)
 	held.transform = t
 	for f: String in _grip:
-		_grasp_grip(f, k, float(grip.get(f, _grip[f])))
+		_grasp_grip(f, _fingers, float(grip.get(f, _grip[f])))
 	set_trigger(_trigger, _off)
 	set_thumb(_thumb_reach)
+
+
+## The fingers' share at `k` of the hand's travel (0 on the grip .. 1 at the gate), from `was` (the
+## travel before) and `share` (theirs before): ahead of the hand whichever way it goes, done by
+## `FINGERS_LEAD` of the travel; turning back midway they hold till the hand's way catches them up.
+static func fingers_share(k: float, was: float, share: float) -> float:
+	var ahead := smoothstep(0.0, FINGERS_LEAD, k)            # going out: the pinch by 60%
+	var behind := smoothstep(1.0 - FINGERS_LEAD, 1.0, k)     # coming back: the grip by 60%
+	if k > was:
+		share = maxf(share, ahead)
+	elif k < was:
+		share = minf(share, behind)
+	return clampf(share, behind, ahead)
