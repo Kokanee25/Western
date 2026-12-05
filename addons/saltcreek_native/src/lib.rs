@@ -19,6 +19,7 @@ use godot::classes::Node;
 use godot::prelude::*;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
+use sync::lock;
 
 pub mod blast;
 pub mod box_pairs;
@@ -34,6 +35,7 @@ pub mod rig;
 pub mod sight;
 pub mod sight_geo;
 pub mod smoke;
+pub mod sync;
 pub mod volume;
 pub mod voxel;
 pub mod watchdog;
@@ -46,6 +48,8 @@ unsafe impl ExtensionLibrary for SaltCreekNative {
         // Past the cleanup that can hang (issue #435): the quit's watchdog stands down before the
         // library unloads.
         if stage == InitStage::Scene {
+            // The workers joined first, while the quit's watchdog still guards a job that hangs.
+            pool::shutdown();
             watchdog::stand_down();
             crash_guard::stand_down();  // (its thread ends before the library goes, #624)
         }
@@ -76,6 +80,15 @@ impl INode for NativeBench {
     }
 }
 
+/// A bench freed mid-job waits for its thread (#1585): none is left running past its node.
+impl Drop for NativeBench {
+    fn drop(&mut self) {
+        if let Some(w) = self.worker.take() {
+            let _ = w.join();
+        }
+    }
+}
+
 #[godot_api]
 impl NativeBench {
     /// The plugin's version, so F3 and the tests can show it loaded.
@@ -99,7 +112,7 @@ impl NativeBench {
             return false;
         }
         let slot = Arc::clone(&self.result);
-        *slot.lock().unwrap() = None;
+        *lock(&slot) = None;
         self.worker = Some(std::thread::spawn(move || {
             let t0 = std::time::Instant::now();
             let mut vol = voxel::Volume::sphere(radius, per_m);
@@ -108,7 +121,7 @@ impl NativeBench {
             }
             let (positions, normals, colours) = vol.mesh_faces();
             let job = MeshJob { positions, normals, colours, voxels: vol.solid, millis: t0.elapsed().as_secs_f32() * 1000.0 };
-            *slot.lock().unwrap() = Some(job);
+            *lock(&slot) = Some(job);
         }));
         true
     }
@@ -122,7 +135,7 @@ impl NativeBench {
                 let _ = w.join();
             }
         }
-        self.worker.is_none() && self.result.lock().unwrap().is_some()
+        self.worker.is_none() && lock(&self.result).is_some()
     }
 
     /// Block until the job is done (for tests and tools, not the frame loop).
@@ -137,7 +150,7 @@ impl NativeBench {
     /// empty array if nothing has finished.
     #[func]
     fn mesh_arrays(&self) -> VarArray {
-        let guard = self.result.lock().unwrap();
+        let guard = lock(&self.result);
         let mut out = VarArray::new();
         if let Some(job) = guard.as_ref() {
             let pos: PackedVector3Array = job.positions.iter().map(|p| Vector3::new(p[0], p[1], p[2])).collect();
@@ -153,12 +166,12 @@ impl NativeBench {
     /// Solid voxels in the finished job, 0 if none.
     #[func]
     fn voxels(&self) -> i64 {
-        self.result.lock().unwrap().as_ref().map(|j| j.voxels as i64).unwrap_or(0)
+        lock(&self.result).as_ref().map(|j| j.voxels as i64).unwrap_or(0)
     }
 
     /// Milliseconds the worker took.
     #[func]
     fn millis(&self) -> f32 {
-        self.result.lock().unwrap().as_ref().map(|j| j.millis).unwrap_or(0.0)
+        lock(&self.result).as_ref().map(|j| j.millis).unwrap_or(0.0)
     }
 }

@@ -12,6 +12,7 @@
 
 use crate::fire::FireCore;
 use crate::pool;
+use crate::sync::lock;
 use godot::prelude::*;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -432,24 +433,24 @@ impl SmokeGrid {
     /// A box of nx × ny × nz cells, `cell` metres a side, with no smoke and nothing solid.
     #[func]
     fn setup(&mut self, nx: i64, ny: i64, nz: i64, cell: f32) {
-        let mut g = self.g.lock().unwrap();
+        let mut g = lock(&self.g);
         let t = g.t;
         *g = Grid::new(nx.max(1) as usize, ny.max(1) as usize, nz.max(1) as usize, cell.max(0.01));
         g.t = t;
-        *self.latest.lock().unwrap() = vec![0; g.len()];
+        *lock(&self.latest) = vec![0; g.len()];
     }
 
     /// One byte a cell (non-zero = a member there), in cell order.
     #[func]
     fn set_solid(&mut self, solid: PackedByteArray) {
-        self.g.lock().unwrap().set_solid(solid.as_slice());
+        lock(&self.g).set_solid(solid.as_slice());
     }
 
     /// Tuning by name: cap, rise, rise_hot, mix, ceiling_spread, jet, mix_up, fade, fade_open, cool,
     /// draw_gamma.
     #[func]
     fn tune(&mut self, name: GString, value: f32) -> bool {
-        let mut g = self.g.lock().unwrap();
+        let mut g = lock(&self.g);
         let t = &mut g.t;
         match name.to_string().as_str() {
             "cap" => t.cap = value,
@@ -540,11 +541,11 @@ impl SmokeGrid {
     /// them), here and now.
     #[func]
     fn step(&mut self, dt: f32, wind_x: f32, wind_z: f32) {
-        let mut g = self.g.lock().unwrap();
+        let mut g = lock(&self.g);
         g.sources.append(&mut self.pending);
         g.step(dt, wind_x, wind_z);
         let gamma = g.t.draw_gamma;
-        *self.latest.lock().unwrap() = g.bytes(gamma);
+        *lock(&self.latest) = g.bytes(gamma);
         self.steps.fetch_add(1, Ordering::SeqCst);
     }
 
@@ -558,16 +559,23 @@ impl SmokeGrid {
         let sources = std::mem::take(&mut self.pending);
         let (g, busy, latest, steps) = (self.g.clone(), self.busy.clone(), self.latest.clone(), self.steps.clone());
         pool::submit(move || {
+            // Not busy again even if the step panics (the pool catches it): the smoke goes on.
+            struct Idle(Arc<AtomicBool>);
+            impl Drop for Idle {
+                fn drop(&mut self) {
+                    self.0.store(false, Ordering::SeqCst);
+                }
+            }
+            let _idle = Idle(busy);
             {
-                let mut g = g.lock().unwrap();
+                let mut g = lock(&g);
                 g.sources = sources;
                 g.step(dt, wind_x, wind_z);
                 let gamma = g.t.draw_gamma;
                 let b = g.bytes(gamma);
-                *latest.lock().unwrap() = b;
+                *lock(&latest) = b;
             }
             steps.fetch_add(1, Ordering::SeqCst);
-            busy.store(false, Ordering::SeqCst);
         });
         true
     }
@@ -584,7 +592,7 @@ impl SmokeGrid {
 
     #[func]
     fn density(&self, x: i64, y: i64, z: i64) -> f32 {
-        let g = self.g.lock().unwrap();
+        let g = lock(&self.g);
         if x < 0 || y < 0 || z < 0 || x as usize >= g.nx || y as usize >= g.ny || z as usize >= g.nz {
             return 0.0;
         }
@@ -593,20 +601,20 @@ impl SmokeGrid {
 
     #[func]
     fn total(&self) -> f32 {
-        self.g.lock().unwrap().total()
+        lock(&self.g).total()
     }
 
     /// The smoke as one byte a cell (0..255 of a full cell, each share raised to `1 / gamma`), in
     /// cell order: slice z is the bytes from nx*ny*z, rows of x from the bottom (y 0) up.
     #[func]
     fn bytes(&self, gamma: f32) -> PackedByteArray {
-        PackedByteArray::from(self.g.lock().unwrap().bytes(gamma).as_slice())
+        PackedByteArray::from(lock(&self.g).bytes(gamma).as_slice())
     }
 
     /// The bytes after the newest finished step (no waiting on a running one).
     #[func]
     fn latest_bytes(&self) -> PackedByteArray {
-        PackedByteArray::from(self.latest.lock().unwrap().as_slice())
+        PackedByteArray::from(lock(&self.latest).as_slice())
     }
 }
 
