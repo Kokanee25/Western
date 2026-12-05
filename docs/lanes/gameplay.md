@@ -114,4 +114,5 @@ structures, blast, the valley, performance, CI. Replace your lines here at the e
   gang off (use the rope range).
 - `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
 - **The Colt in first person** (#1455): `docs/briefs/fp-view.md`; lines in `docs/lanes/characters.md`.
-  Its motion (#1566; calls #1570): dials `HANDOFF_OVERLAP`, `LOAD_TIP`, `COCK_TILT`... in `RevolverViewmodel` + `colt.loading` (fp_holds).
+  Motion (#1566, calls #1570) and reload hands (#1572): dials in `RevolverViewmodel` (`LOAD_TIP`, `CASE_W`, `ROD_INDEX` 30,
+  `L_WRAP_MIN`, `BOW_OPENING`) and `HandModel.FINGERS_LEAD`; pads by `HeldHand.pad_in`; the left index's wrap waits on Sean (#1570).
