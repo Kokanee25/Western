@@ -310,6 +310,8 @@ static func _world_of(world: Object) -> _World:
 	return w
 
 
+## The A/B switch for the tree built on its own thread (`perf_bench --sight-tree-ab`; tests).
+static var background := true
 static var _fast_id := 0
 static var _fast_w: _World
 
@@ -319,6 +321,9 @@ static func _start(world: Node, w3d: World3D) -> _World:
 	w.native = ClassDB.instantiate(&"SightWorld")
 	w.space = w3d.space
 	w.native.set_space(w3d.space)
+	# Its tree rebuilt on a thread of its own as the game plays (#1542: 38-64 ms on the spot in the
+	# valley); on the spot under --deterministic, so a lab's fight or a test goes the same each run.
+	w.native.set_background(not World.deterministic and background)
 	_worlds[w3d.space.get_id()] = w
 	_by_state[w3d.direct_space_state.get_instance_id()] = w
 	var tree := world.get_tree()

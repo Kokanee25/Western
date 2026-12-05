@@ -87,12 +87,36 @@ func _dead_at_rest(n := "Dead", at := Vector3(5, 0, 0), seed_value := 11) -> Hum
 
 
 ## Two ticks on and still at rest; or, if a piece of him woke as he settled (Jolt's sleep, now and then
-## in CI: #1550), at rest again within 4 s. What's tested is what touches him after.
+## in CI: #1550, and #1553's red once, never locally in 30 runs and a replay of its shard), at rest again
+## within 8 s. What's tested is what touches him after. What kept him from rest is noted for `_why`.
 func _settled(man: HumanBody) -> void:
+	_woke.clear()
 	await physics_frames(2)
 	if not man.resting:
-		await wait_until(func() -> bool: return man.resting, 240)
+		await wait_until(func() -> bool:
+			_note_woke(man)
+			return man.resting, 480)
 		await physics_frames(2)
+
+
+## Each reason (and, for "moving", each piece awake) that kept him from rest while `_settled` waited.
+var _woke := {}
+
+
+func _note_woke(man: HumanBody) -> void:
+	var why := String(man.rest_reason())
+	if why == "moving":
+		for k: StringName in man.parts:
+			var rb := man.parts[k] as RigidBody3D
+			if rb != null and not rb.sleeping:
+				_woke[String(k)] = int(_woke.get(String(k), 0)) + 1
+	elif why != "":
+		_woke[why] = int(_woke.get(why, 0)) + 1
+
+
+## The check's message: why he isn't at rest now, his still ticks, and what woke him as he settled.
+func _why(man: HumanBody) -> String:
+	return "%s, still %d, woke: %s" % [man.rest_reason(), man.rest_still, _woke]
 
 
 func _ticks_in(r: Recorder, frames: int) -> int:
@@ -106,7 +130,7 @@ func test_a_dead_man_lying_still_stops_ticking() -> void:
 	check(man.resting, "dead and still, he came to rest")
 	var r := _recorder(man)
 	await _settled(man)
-	check(man.resting, "at rest before he's touched (%s, still %d)" % [man.rest_reason(), man.rest_still])
+	check(man.resting, "at rest before he's touched (%s)" % _why(man))
 	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
 	var n: int = await _ticks_in(r, tn.rest_every * 4)
 	check(n >= 3 and n <= 5, "at rest he ticks every %dth tick (%d in %d)" % [tn.rest_every, n, tn.rest_every * 4])
@@ -125,7 +149,7 @@ func test_shot_at_rest_he_ticks_the_next_tick_and_moves() -> void:
 	var man: HumanBody = await _dead_at_rest()
 	var r := _recorder(man)
 	await _settled(man)
-	check(man.resting, "at rest before he's touched (%s, still %d)" % [man.rest_reason(), man.rest_still])
+	check(man.resting, "at rest before he's touched (%s)" % _why(man))
 	var chest := man.parts[&"chest"] as RigidBody3D
 	var was := chest.global_position
 	var t: RevolverTuning = load("res://config/revolver.tres")
@@ -145,7 +169,7 @@ func test_dragged_or_carried_at_rest_he_ticks_the_next_tick() -> void:
 	var man: HumanBody = await _dead_at_rest()
 	var r := _recorder(man)
 	await _settled(man)
-	check(man.resting, "at rest before he's touched (%s, still %d)" % [man.rest_reason(), man.rest_still])
+	check(man.resting, "at rest before he's touched (%s)" % _why(man))
 	man.dragged_by = world.get_node("PlayerStandIn")
 	var n: int = await _ticks_in(r, 1)
 	check_eq(n, 1, "a hand on him (dragged): he ticked the next tick")
@@ -165,7 +189,7 @@ func test_a_piece_of_him_woken_in_the_physics_wakes_him() -> void:
 	var man: HumanBody = await _dead_at_rest()
 	var r := _recorder(man)
 	await _settled(man)
-	check(man.resting, "at rest before he's touched (%s, still %d)" % [man.rest_reason(), man.rest_still])
+	check(man.resting, "at rest before he's touched (%s)" % _why(man))
 	# Something knocks his foot (a rolling barrel, a boot): the engine wakes it, and so he ticks.
 	(man.parts[&"foot_l"] as RigidBody3D).apply_central_impulse(Vector3(0, 2, 0))
 	await physics_frames(1)
@@ -188,10 +212,10 @@ func test_the_floor_gone_from_under_him_he_ticks_and_falls() -> void:
 	await physics_frames(2)
 	var man: HumanBody = await _dead_at_rest("Upstairs", Vector3(5, 2.0, 0), 13)
 	await _settled(man)
-	check(man.resting, "at rest on the floor (%s, still %d)" % [man.rest_reason(), man.rest_still])
+	check(man.resting, "at rest on the floor (%s)" % _why(man))
 	var r := _recorder(man)
 	await _settled(man)
-	check(man.resting, "at rest before he's touched (%s, still %d)" % [man.rest_reason(), man.rest_still])
+	check(man.resting, "at rest before he's touched (%s)" % _why(man))
 	var y := (man.parts[&"pelvis"] as Node3D).global_position.y
 	check(y > 1.9, "he lies on the floor (%.2f m)" % y)
 	# The floor gives way (as a structure's member breaking says so: RubbleSleep.disturbed).
@@ -208,7 +232,7 @@ func test_a_blast_near_wakes_him() -> void:
 	var man: HumanBody = await _dead_at_rest()
 	var r := _recorder(man)
 	await _settled(man)
-	check(man.resting, "at rest before he's touched (%s, still %d)" % [man.rest_reason(), man.rest_still])
+	check(man.resting, "at rest before he's touched (%s)" % _why(man))
 	var chest := man.parts[&"chest"] as Node3D
 	var was := chest.global_position
 	man.take_blast(was + Vector3(1.5, 0.2, 0), 0.2)
