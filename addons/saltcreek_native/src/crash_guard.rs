@@ -28,6 +28,7 @@
 use godot::prelude::*;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU32, AtomicU64, Ordering};
+use crate::sync::lock;
 use std::sync::{Mutex, OnceLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
@@ -80,6 +81,25 @@ const PHASES: [&str; 5] = [
 
 fn ms() -> u64 {
     START.get_or_init(Instant::now).elapsed().as_millis() as u64
+}
+
+/// The longest file name a note gets (Linux's NAME_MAX; Windows's own limit is the same).
+const NAME_MAX: usize = 255;
+
+/// How much of a note's file name fits in `room` units of a path buffer (and NAME_MAX), cut at a
+/// whole character: `widths` each character's width in units (UTF-8 bytes or UTF-16 units).
+/// Returns (units, characters, whether it was cut). No allocation: the crash handlers use it.
+fn fit_name(widths: impl Iterator<Item = usize>, room: usize) -> (usize, usize, bool) {
+    let room = room.min(NAME_MAX);
+    let (mut units, mut chars) = (0, 0);
+    for w in widths {
+        if units + w > room {
+            return (units, chars, true);
+        }
+        units += w;
+        chars += 1;
+    }
+    (units, chars, false)
 }
 
 /// A fixed buffer to write a note into with no allocation (the crash handlers).
@@ -183,24 +203,30 @@ mod sys {
         }
     }
 
-    /// Write `b` to DIR/name, from a signal handler (open, write, close only).
-    unsafe fn write_file(name: &str, b: &[u8], append: bool) {
+    /// Write `b` to DIR/name, from a signal handler (open, write, close only). A name too long for
+    /// the path is cut (returns true); an empty one (or cut to nothing) writes nothing.
+    unsafe fn write_file(name: &str, b: &[u8], append: bool) -> bool {
         let mut path = [0u8; PATH_MAX + 32];
-        let n = DIR_LEN;
+        let n = DIR_LEN.min(PATH_MAX - 1);
         if n == 0 {
-            return;
+            return false;
         }
         std::ptr::copy_nonoverlapping(&raw const DIR_BYTES as *const u8, path.as_mut_ptr(), n);
         path[n] = b'/';
-        let nb = name.as_bytes();
-        path[n + 1..n + 1 + nb.len()].copy_from_slice(nb);
-        path[n + 1 + nb.len()] = 0;
+        // The room left after the folder, its '/' and the closing 0.
+        let (units, _, cut) = fit_name(name.chars().map(char::len_utf8), path.len() - n - 2);
+        if units == 0 {
+            return cut;
+        }
+        path[n + 1..n + 1 + units].copy_from_slice(&name.as_bytes()[..units]);
+        path[n + 1 + units] = 0;
         let flags = libc::O_WRONLY | libc::O_CREAT | if append { libc::O_APPEND } else { libc::O_TRUNC };
         let fd = libc::open(path.as_ptr() as *const libc::c_char, flags, 0o644);
         if fd >= 0 {
             libc::write(fd, b.as_ptr() as *const libc::c_void, b.len());
             libc::close(fd);
         }
+        cut
     }
 
     extern "C" fn handler(sig: i32, info: *mut libc::siginfo_t, ctx: *mut libc::c_void) {
@@ -230,7 +256,9 @@ mod sys {
             let i = SIGNALS.iter().position(|&s| s == sig).unwrap_or(0);
             libc::sigaction(sig, OLD[i].as_ptr(), std::ptr::null_mut());
             let old = &*OLD[i].as_ptr();
-            if old.sa_sigaction == libc::SIG_DFL || old.sa_sigaction == libc::SIG_IGN || (*info).si_code <= 0 {
+            // (No info: taken as sent.)
+            let sent = info.is_null() || (*info).si_code <= 0;
+            if old.sa_sigaction == libc::SIG_DFL || old.sa_sigaction == libc::SIG_IGN || sent {
                 // A sent signal isn't raised again by returning: raise it (blocked till we return).
                 libc::raise(sig);
             } else if old.sa_flags & libc::SA_SIGINFO != 0 {
@@ -262,7 +290,7 @@ mod sys {
         }
     }
 
-    pub fn write_note(name: &str, text: &str, append: bool) {
+    pub fn write_note(name: &str, text: &str, append: bool) -> bool {
         // SAFETY: open/write/close on the folder set at install.
         unsafe { write_file(name, text.as_bytes(), append) }
     }
@@ -375,8 +403,8 @@ mod sys {
         EXCEPTION_POINTERS, MINIDUMP_EXCEPTION_INFORMATION,
     };
     use windows_sys::Win32::System::Threading::{
-        CreateEventW, GetCurrentProcess, GetCurrentProcessId, GetCurrentThreadId, OpenThread, ResumeThread, SetEvent,
-        SuspendThread, TerminateProcess, WaitForSingleObject, THREAD_GET_CONTEXT, THREAD_SET_CONTEXT,
+        CreateEventW, GetCurrentProcess, GetCurrentProcessId, GetCurrentThreadId, OpenThread, ResetEvent, ResumeThread, SetEvent,
+        Sleep, SuspendThread, TerminateProcess, WaitForSingleObject, THREAD_GET_CONTEXT, THREAD_SET_CONTEXT,
         THREAD_SUSPEND_RESUME,
     };
 
@@ -386,47 +414,85 @@ mod sys {
     static DONE_EVENT: AtomicPtr<core::ffi::c_void> = AtomicPtr::new(std::ptr::null_mut());
     static CRASH_PTRS: AtomicPtr<EXCEPTION_POINTERS> = AtomicPtr::new(std::ptr::null_mut());
     static CRASH_TID: AtomicU32 = AtomicU32::new(0);
+    /// Held by the one thread writing a crash's note and asking for its dump (and by disarm()).
+    static WRITING: AtomicBool = AtomicBool::new(false);
+
+    /// The writer's turn, let go when dropped.
+    struct Writer;
+
+    impl Writer {
+        /// Waits up to `ms` for the turn (no allocation, no lock: a fault's handler).
+        fn take(ms: u32) -> Option<Writer> {
+            let mut waited = 0;
+            while WRITING.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
+                if waited >= ms {
+                    return None;
+                }
+                // SAFETY: a plain system call.
+                unsafe { Sleep(1) };
+                waited += 1;
+            }
+            Some(Writer)
+        }
+    }
+
+    impl Drop for Writer {
+        fn drop(&mut self) {
+            WRITING.store(false, Ordering::SeqCst);
+        }
+    }
 
     pub fn tid() -> u64 {
         // SAFETY: a plain system call.
         unsafe { GetCurrentThreadId() as u64 }
     }
 
-    unsafe fn open(name: &str, append: bool) -> HANDLE {
+    /// DIR\\name opened; a name too long for the path is cut (`cut` set); an empty one isn't opened.
+    unsafe fn open(name: &str, append: bool, cut: &mut bool) -> HANDLE {
         let mut path = [0u16; PATH_MAX + 32];
-        let n = DIR_WIDE_LEN;
+        let n = DIR_WIDE_LEN.min(PATH_MAX - 1);
         if n == 0 {
             return INVALID_HANDLE_VALUE;
         }
         std::ptr::copy_nonoverlapping(&raw const DIR_WIDE as *const u16, path.as_mut_ptr(), n);
         path[n] = b'\\' as u16;
+        let (units, chars, was_cut) = fit_name(name.chars().map(char::len_utf16), path.len() - n - 2);
+        *cut = was_cut;
+        if units == 0 {
+            return INVALID_HANDLE_VALUE;
+        }
         let mut k = n + 1;
-        for c in name.encode_utf16() {
-            path[k] = c;
-            k += 1;
+        for c in name.chars().take(chars) {
+            let mut two = [0u16; 2];
+            for &u in c.encode_utf16(&mut two).iter() {
+                path[k] = u;
+                k += 1;
+            }
         }
         path[k] = 0;
         let (access, disp) = if append { (FILE_APPEND_DATA, OPEN_ALWAYS) } else { (GENERIC_WRITE, CREATE_ALWAYS) };
         CreateFileW(path.as_ptr(), access, FILE_SHARE_READ, std::ptr::null(), disp, FILE_ATTRIBUTE_NORMAL, std::ptr::null_mut())
     }
 
-    unsafe fn write_file(name: &str, b: &[u8], append: bool) {
-        let h = open(name, append);
+    unsafe fn write_file(name: &str, b: &[u8], append: bool) -> bool {
+        let mut cut = false;
+        let h = open(name, append, &mut cut);
         if h != INVALID_HANDLE_VALUE {
             let mut done = 0u32;
             WriteFile(h, b.as_ptr(), b.len() as u32, &mut done, std::ptr::null_mut());
             CloseHandle(h);
         }
+        cut
     }
 
-    pub fn write_note(name: &str, text: &str, append: bool) {
+    pub fn write_note(name: &str, text: &str, append: bool) -> bool {
         // SAFETY: CreateFileW/WriteFile on the folder set at install.
         unsafe { write_file(name, text.as_bytes(), append) }
     }
 
     /// A minidump of the whole process (every thread's stack) to DIR/name.
     unsafe fn dump(name: &str, tid: u32, ptrs: *mut EXCEPTION_POINTERS) -> bool {
-        let h = open(name, false);
+        let h = open(name, false, &mut false);
         if h == INVALID_HANDLE_VALUE {
             return false;
         }
@@ -473,7 +539,16 @@ mod sys {
         // driver may take one and carry on: so up to three are noted, each over the one before
         // (the last before the process dies is the crash), and the watchdog isn't stopped by one.
         static NOTED: AtomicU32 = AtomicU32::new(0);
-        if !ON.load(Ordering::Relaxed) || NOTED.fetch_add(1, Ordering::SeqCst) >= 3 {
+        if !ON.load(Ordering::Relaxed) || NOTED.load(Ordering::SeqCst) >= 3 {
+            return CONTINUE_SEARCH;
+        }
+        // One writer at a time (#1585): two threads faulting together would each write crash.txt
+        // and CRASH_PTRS / CRASH_TID over the other's while the watchdog reads them. The second
+        // waits its turn (the first may wait up to 30 s on its dump).
+        let Some(_writer) = Writer::take(31_000) else {
+            return CONTINUE_SEARCH;
+        };
+        if NOTED.fetch_add(1, Ordering::SeqCst) >= 3 {
             return CONTINUE_SEARCH;
         }
         let t = GetCurrentThreadId();
@@ -495,6 +570,8 @@ mod sys {
         if !ev.is_null() && !done.is_null() {
             CRASH_PTRS.store(ptrs, Ordering::SeqCst);
             CRASH_TID.store(t, Ordering::SeqCst);
+            // (A dump that outlasted the last writer's wait set DONE late: not this one's.)
+            ResetEvent(done);
             SetEvent(ev);
             WaitForSingleObject(done, 30000);
         } else {
@@ -525,6 +602,19 @@ mod sys {
             // SAFETY: the handle AddVectoredExceptionHandler gave.
             unsafe {
                 RemoveVectoredExceptionHandler(h);
+            }
+        }
+        // The events closed (#1585), once no handler is mid-crash with them (the writer's turn,
+        // briefly: past it a handler still inside is left its events, not closed under it).
+        if let Some(_w) = Writer::take(2_000) {
+            for e in [&CRASH_EVENT, &DONE_EVENT] {
+                let ev = e.swap(std::ptr::null_mut(), Ordering::SeqCst);
+                if !ev.is_null() {
+                    // SAFETY: the handle CreateEventW gave in arm(), taken out of use above.
+                    unsafe {
+                        CloseHandle(ev);
+                    }
+                }
             }
         }
     }
@@ -618,9 +708,9 @@ mod sys {
     }
     pub fn arm() {}
     pub fn disarm() {}
-    pub fn write_note(name: &str, text: &str, append: bool) {
+    pub fn write_note(name: &str, text: &str, append: bool) -> bool {
         use std::io::Write;
-        if let Some(d) = SHARED.lock().ok().and_then(|s| s.dir.clone()) {
+        if let Some(d) = Some(lock(&SHARED)).and_then(|s| s.dir.clone()) {
             let mut o = fs::OpenOptions::new();
             o.create(true);
             if append {
@@ -632,6 +722,7 @@ mod sys {
                 let _ = f.write_all(text.as_bytes());
             }
         }
+        false
     }
     pub fn freeze_detail() -> String {
         String::new()
@@ -660,7 +751,7 @@ fn watch() {
             continue;
         }
         {
-            let s = SHARED.lock().unwrap();
+            let s = lock(&SHARED);
             if s.stop {
                 return;
             }
@@ -705,7 +796,7 @@ fn watch() {
 
 fn report_freeze(since: u64, loading: bool) {
     let (info, what) = {
-        let s = SHARED.lock().unwrap();
+        let s = lock(&SHARED);
         (s.info.clone(), s.load_what.clone())
     };
     let mut t = format!(
@@ -741,6 +832,11 @@ fn end_freeze(since: u64) -> ! {
     std::thread::sleep(Duration::from_secs(10));
     sys::write_note("freeze.txt", "the crash didn't end it in 10 s: ended outright\n", true);
     sys::end_now(124)
+}
+
+/// Whether a report folder fits the handlers' buffers with room for a name.
+fn dir_fits(dir: &str) -> bool {
+    !dir.is_empty() && dir.len() < PATH_MAX - 64 && dir.encode_utf16().count() < PATH_MAX - 64
 }
 
 fn set_dir(dir: &str) {
@@ -794,6 +890,12 @@ impl CrashGuard {
     /// Again with another folder: the reports go there (the tests).
     #[func]
     fn install(dir: GString, info: GString) -> bool {
+        // The handlers build paths in fixed buffers: a folder that wouldn't fit is refused, not cut
+        // (a cut one is another folder).
+        if !dir_fits(&dir.to_string()) {
+            godot_warn!("CrashGuard.install: the report folder's path is too long ({} bytes): no crash reports", dir.to_string().len());
+            return false;
+        }
         START.get_or_init(Instant::now);
         ON.store(false, Ordering::SeqCst);
         set_dir(&dir.to_string());
@@ -803,7 +905,7 @@ impl CrashGuard {
         RECOVERED.store(false, Ordering::SeqCst);
         ENDING.store(false, Ordering::SeqCst);
         {
-            let mut s = SHARED.lock().unwrap();
+            let mut s = lock(&SHARED);
             s.dir = Some(PathBuf::from(dir.to_string()));
             s.info = info.to_string();
             s.stop = false;
@@ -863,7 +965,7 @@ impl CrashGuard {
     fn loading(on: bool, what: GString) {
         if on {
             if LOADING.fetch_add(1, Ordering::SeqCst) == 0 {
-                SHARED.lock().unwrap().load_what = what.to_string();
+                lock(&SHARED).load_what = what.to_string();
             }
             PHASE.store(4, Ordering::Relaxed);
         } else {
@@ -893,7 +995,10 @@ impl CrashGuard {
     /// Write a note into the report folder (the game's black box can't from a crash).
     #[func]
     fn note(name: GString, text: GString, append: bool) {
-        sys::write_note(&name.to_string(), &text.to_string(), append);
+        let name = name.to_string();
+        if sys::write_note(&name, &text.to_string(), append) {
+            godot_warn!("CrashGuard.note: the name '{}' is too long for the report folder: written cut short (#1585)", name);
+        }
     }
 
     /// Crash on purpose, for trying the reports (`--crash-at`): `how` segv (a bad write on this
@@ -923,7 +1028,7 @@ fn bad_write() {
 
 fn stop_thread() {
     let handle = {
-        let mut s = SHARED.lock().unwrap();
+        let mut s = lock(&SHARED);
         s.stop = true;
         s.thread.take()
     };
@@ -948,5 +1053,52 @@ mod tests {
         let mut b = Buf::new();
         b.s("a ").u(0).s(" ").u(1234567).s(" ").x(0xdeadbeef).s(" ").x(0);
         assert_eq!(std::str::from_utf8(b.bytes()).unwrap(), "a 0 1234567 0xdeadbeef 0x0");
+    }
+
+    #[test]
+    fn a_name_is_cut_to_the_room_at_a_whole_character() {
+        let w = |s: &str| fit_name(s.chars().map(char::len_utf8), 6);
+        assert_eq!(w("abc"), (3, 3, false));
+        assert_eq!(w("abcdefgh"), (6, 6, true));
+        // 'é' is two bytes: not split.
+        assert_eq!(w("abcdeé"), (5, 5, true));
+        let u = |s: &str| fit_name(s.chars().map(char::len_utf16), 3);
+        // A character outside the BMP is two UTF-16 units: not split either.
+        assert_eq!(u("ab\u{1F40E}"), (2, 2, true));
+        // Never past NAME_MAX, whatever the room.
+        let long = "n".repeat(4000);
+        assert_eq!(fit_name(long.chars().map(char::len_utf8), 100_000), (NAME_MAX, NAME_MAX, true));
+    }
+
+    #[test]
+    fn the_folder_must_fit_the_buffers() {
+        assert!(dir_fits("/tmp/reports"));
+        assert!(!dir_fits(""));
+        assert!(!dir_fits(&"d".repeat(PATH_MAX)));
+    }
+
+    /// An over-long name (from GDScript's `note`) used to index past the path buffer: a panic
+    /// inside the crash logging (#1585). Now it's written under the name cut short.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_over_long_name_is_written_cut_short() {
+        let dir = std::env::temp_dir().join(format!("crash_guard_test_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        // A long folder too: what's left for the name is less than the name.
+        let deep = dir.join("d".repeat(200)).join("e".repeat(200)).join("f".repeat(200)).join("g".repeat(200));
+        std::fs::create_dir_all(&deep).unwrap();
+        let d = deep.to_str().unwrap().to_string();
+        assert!(dir_fits(&d));
+        set_dir(&d);
+        let name = "n".repeat(600);
+        assert!(sys::write_note(&name, "hello", false), "the cut is reported");
+        let room = PATH_MAX + 32 - d.len() - 2;
+        let written = deep.join("n".repeat(room.min(NAME_MAX)));
+        assert_eq!(std::fs::read_to_string(&written).unwrap(), "hello");
+        // A short name isn't cut.
+        assert!(!sys::write_note("ok.txt", "x", false));
+        assert_eq!(std::fs::read_to_string(deep.join("ok.txt")).unwrap(), "x");
+        set_dir("");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -61,7 +61,7 @@ impl Face {
                 }
             }
         }
-        ts.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        ts.sort_by(|a, b| a.total_cmp(b));
         let n = ts.len();
         let mut total = 0.0;
         for i in 0..n {
@@ -151,5 +151,21 @@ impl BlastCore {
             hi = last_over(near, minf(near + reach, half));
         }
         PackedFloat64Array::from(&[lo, hi][..])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_nan_from_the_script_sorts_and_doesnt_panic() {
+        // A NaN in (a member at a bad place, a charge at a NaN point) used to panic the sort, inside
+        // a call from GDScript (#1585): now it's summed like any other number.
+        let f = Face { length: 2.0, width: 0.15, t0: f64::NAN, perp: 0.5, out: 0.3, w3: 0.6, strong: 0.5 };
+        let _ = f.sum(f64::INFINITY, None);
+        let _ = f.sum(0.4, Some(f64::NAN));
+        let g = Face { length: 2.0, width: 0.15, t0: 0.2, perp: 0.5, out: 0.3, w3: 0.6, strong: 0.5 };
+        assert!(g.sum(f64::INFINITY, None).is_finite());
     }
 }
