@@ -391,3 +391,29 @@ func test_joe_never_turns_on_you_for_firing_at_them() -> void:
 	check(not m.joe_brain.turned, "Joe never turns on you (%s)" % m.joe_brain.describe())
 	check_eq(at_you[0], 0, "never a shot from Joe at you")
 	check(not _lines_of("joe").has("Then I stop you."), "nor says so (%s)" % [_lines_of("joe")])
+
+
+## Shot down by Joe turned (#1524's playtest): the card says one thing, Joe lost (not "ride back out
+## with Joe"), and Enter is its.
+func test_down_to_joe_turned_the_card_says_joe_lost() -> void:
+	var m := await _start({"arrive": true})
+	if m == null:
+		return
+	await physics_frames(10)
+	await _open_fire(m)
+	var p := _player()
+	var shown: Array = []
+	p.wounds.shown.connect(func(text: String) -> void: shown.append(text))
+	m.joe_brain._turn_on_you()
+	p.set_meta(&"last_hit_by", m.joe)
+	p.wounds.physiology._die(&"heart")
+	var down := await wait_until(func() -> bool: return m.done, 60 * 3)
+	check(down and m.state == &"you_down", "the act's lost (%s)" % m.result())
+	var up := await wait_until(func() -> bool: return p.wounds.physiology.is_conscious(), 60 * 10)
+	check(up, "you come round")
+	var lost := m.get_node_or_null(^"JoeLost") as JoeLost
+	var told := await wait_until(func() -> bool: return lost != null and lost.over, 60 * 3)
+	check(told, "Joe lost, told")
+	check_eq(StoryState.get_fact("nojustice.ending"), "joe_lost", "the story has it")
+	await physics_frames(60 * 20)
+	check(not shown.any(func(s: String) -> bool: return s.contains(String(m.data.prompts.retry))), "and not the hideout's retry with Joe (%s)" % [shown])
