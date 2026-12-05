@@ -12,6 +12,7 @@ const EXCEPTIONS := {
 	&"lamp_hitbox": "an OilLamp's hitbox (a ball smashes the lamp) - gameplay, src/world/oil_lamp.gd",
 	&"ground": "the ground (here boxes round the cellar's pit) - gameplay, the town's ground",
 	&"static_batch": "the dressing's glass props' fixed parts drawn together (StaticBatch; a prop shot or falling is handed back) - #844, src/world/static_batch.gd",
+	&"shadow_only": "a shadow and nothing drawn or hit: the sheet in the boards over a cellar that keeps the sun out of it (SpecBuilding._cellar_seal, #1502) - art, src/structures/spec_building.gd",
 }
 ## Not things (they neither collide nor draw a surface): allowed, counted.
 const NOT_THINGS := "a stage's cloths (DrawCurtain, PaintedDrop: fittings, counted as `cloths`), the lamps' lights (OilLamp), the room's light probe and haze (FalseFrontBuilding._add_interior_ambient), use points (Marker3D), the dust in the air under a floor (FloorDust), a clock's hands and pendulum (WallClock)"
@@ -96,6 +97,10 @@ static func _sort(n: Node, building: Structure, out: Dictionary) -> void:
 			return
 		if n.get_parent() is Structure and _internal(n):
 			allowed[&"batch"] = int(allowed.get(&"batch", 0)) + 1
+			return
+		if (n as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and not n is CollisionObject3D:
+			# Not drawn, nothing to hit: a shadow only (SpecBuilding's CellarSeal over a cellar, #1502).
+			allowed[&"shadow_only"] = int(allowed.get(&"shadow_only", 0)) + 1
 			return
 		(out.bad as Array).append("%s: a %s drawn that isn't a member's, a fitting's or a batch" % [n.get_path(), n.get_class()])
 		return
