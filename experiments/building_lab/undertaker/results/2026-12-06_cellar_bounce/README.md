@@ -1,4 +1,4 @@
-# #1574 B1: the cellar bounced by room (lavapipe 960x540; the GPU sheet: `requests/render/undertaker-cellar-bounce.txt`)
+# #1574 B1: the cellar bounced by room (lavapipe 960x540; the GPU, `requests/render/undertaker-cellar-bounce.txt` on `gpu-renders`, sheet_gpu.jpg, $0.06 with a first run that sent no game)
 
 renders/ the six cellar views after; sheet.jpg main (2026-12-04's light) beside them; dark_corners.md the brief's measure
 (`tools/dark_corners.py`); critic.md the one blind round.
