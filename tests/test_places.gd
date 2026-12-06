@@ -250,6 +250,81 @@ func test_a_spread_cover_search_finds_the_same_spot() -> void:
 
 ## Each place's ways back are kept between routes (#1374): a place added or linked after is in the
 ## next route's search, as if nothing had been kept.
+## The gang's searches share one budget a tick (#1554: three men starting together each spent his own
+## 4 ms in one frame): three searches stepped in turn spend about one STEP_ASKS a round between
+## them, not one each, and each finds the spot he finds alone; one search stepped again and again
+## (a test ticking one man) keeps his own budget each step.
+func test_searches_under_way_share_one_budget_a_tick() -> void:
+	var street: Node3D = load("res://scenes/test_street.tscn").instantiate()
+	add_child(street)
+	await physics_frames(5)
+	for n in get_tree().get_nodes_in_group(&"people"):
+		n.queue_free()
+	await physics_frames(2)
+	var w := Waypoints.test_street()
+	var space := street.get_world_3d().direct_space_state
+	var ex: Array[RID] = [(street.get_node(^"Player") as Player).get_rid()]
+	var eye := Vector3(10.0, 1.6, -3.0)
+	var froms: Array[Vector3] = []
+	for x in [-24, -18, -12]:
+		var top := Vector3(x, 6.0, -8.0)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 8.0, Layers.STAND, ex))
+		if not hit.is_empty():
+			froms.append(hit.position)
+	check(froms.size() == 3, "three men on the ground (%d)" % froms.size())
+	var was_det := World.deterministic
+	var was_shared := Cover.shared_budget
+	World.deterministic = true
+	var made := func() -> Array:
+		var out := []
+		for i in froms.size():
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 1554 + i
+			var s := Cover.search(street, froms[i], eye, ex, rng, Vector3.INF, 11.0, 3.0, w)
+			s._ctx["by_way"] = true
+			out.append(s)
+		return out
+	# Alone: each stepped till it's done.
+	var alone := []
+	for s: Cover.Search in made.call():
+		var steps := 0
+		while not s.step_shared(40) and steps < 5000:
+			steps += 1
+		alone.append(s.result)
+	# Together, a step each a round, shared and (for the yardstick) not.
+	var per_round := {}
+	for shared: bool in [true, false]:
+		Cover.shared_budget = shared
+		var ss: Array = made.call()
+		var done := [false, false, false]
+		var asks: Array[int] = []
+		var rounds := 0
+		while done.has(false) and rounds < 5000:
+			rounds += 1
+			var a0 := Cover.asked + Waypoints.asked
+			var all_three := not done.has(true)
+			for i in ss.size():
+				if not done[i]:
+					done[i] = (ss[i] as Cover.Search).step_shared(40)
+			if all_three:
+				asks.append(Cover.asked + Waypoints.asked - a0)
+		var total := 0
+		for a in asks:
+			total += a
+		per_round[shared] = float(total) / maxf(asks.size(), 1)
+		if shared:
+			for i in ss.size():
+				var a: Dictionary = alone[i]
+				var b: Dictionary = (ss[i] as Cover.Search).result
+				check(a.is_empty() == b.is_empty() and (a.is_empty() or (a.at == b.at and a.route == b.route)),
+						"man %d finds the spot he finds alone" % i)
+	World.deterministic = was_det
+	Cover.shared_budget = was_shared
+	check(per_round[false] > Cover.STEP_ASKS * 2.0, "unshared, the three spend a budget each a round (%.0f)" % per_round[false])
+	check(per_round[true] < Cover.STEP_ASKS * 1.5, "shared, about one budget a round between them (%.0f)" % per_round[true])
+	street.queue_free()
+
+
 func test_the_kept_ways_follow_a_new_place_or_link() -> void:
 	var w := Waypoints.new()
 	w.add(&"a", Vector3(0, 0, 0))
