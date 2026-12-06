@@ -16,7 +16,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Our own sky** (#918, under the real look; LAYOUT "src/render" "The real sky"): `RealSky`, physically based (sun,
   moon by date with day 1 full, stars), lights the world from it, one sheet of cloud (`RealSky.set_coverage`), the far land.
   Dials `config/looks/real_sky.json`. Weather (#947) is after the slice.
-- **Saloon B's gallery view over budget:** render CPU 5.9 ms at Sean's (lavapipe) since step 2's look (was 3.8-4.0).
+- **Over budget:** saloon B's gallery 5.9 ms render CPU at Sean's (lavapipe); the undertaker's embalming_shelves 9.6-11.8 (GPU).
 - **Goldens stale on main:** the nightly fails 69 of 84 views (porch_dusk, street_night, the outlaws...), not
   from one change; re-approving them needs each view's diff looked at, not a blanket approve.
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
@@ -32,7 +32,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (`experiments/building_lab/store/` README: bodies 38,185 of 65,536; render CPU 1.5-2.4 ms (cellar 5.4, over); its cellar dug in the valley (#1266); the rear's gabled wing is Sean's call). **Lit** (#1053): a `Storefront` (PARTS.md), RealLook `exposure_indoor` 1.7, a pale beaded ceiling. **Hollis's** (#1074): pale posts and beams, A. P. HOLLIS gilded on the show windows (`Storefront.gilt`), kit goods in the windows (real stock #1076); the dark brackets are Sean's call;
   saloon B is Fable's (#848: step 1 done, below).
 - **The church** (#1203, `church/` README r7): open truss nave. Open: #1217 (ceiling), #1202 q2 (pews). Render: swap + lavapipe.
-- **The hotel** (#1220, #1226, #1247; `hotel/` README, `make_spec.py`): layout A and the kitchen wing built in the lab (15.7k members, test cap 16k); P7-P9 approved (judged without the yardstick); two judge rounds used (`results/2026-11-25_r2`: stair hall good indie, the rest cheap indie). Not on its lot till #1227. Next: P7's far hue, the dressing (prop lab), plaster #1225.
+- **The hotel** (#1220, #1226, #1247; `hotel/` README, `make_spec.py`): layout A and the kitchen wing built in the lab (15.7k members, cap 16k); P7-P9 approved; `results/2026-11-25_r2`: stair hall good indie, the rest cheap. Not on its lot till #1227. Next: P7's far hue, the dressing (prop lab), plaster #1225.
 - **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README, `make_spec.py`, `crowd_bench.gd`): built, on its lot (a town extra), tested; sawn, the middle bay falls on the bar. Crowd bench: no deaths, ~20 of 40 go down; the men are over the people budget (~2.5x) and the fall's worst frame is over 100 ms (gameplay's for Payday). Not dressed: #1222's casks and bottles.
 - **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged: R3 `hewn_pine_log`, R4 `fieldstone_rubble` (unapproved: no yardstick), pines and grass by ValleyScatter's `place` rule, the spring on posts. Left: golden light, thinner pines, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec (861 members); Joe reaches Kett 10/10. Not built: patches, shutter, guys. Kit: #1263.
@@ -52,8 +52,10 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   dig moves the card set's ground). Doors swing clear (`Checks.door_swings`, `test_building_doors.gd`, #1266). Traps: RECIPE "A
   two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short (restore from git).
 - **The two shared systems** (#953, Sean 2026-12-05; briefs merged by #1579): `docs/briefs/bounce-light.md` (RoomLight grown into
-  each room's bounce. B1 (#1574): spec `light.bounce` pools by room (the undertaker's cellar), 10 rays, drawn albedo, partitions
-  clip; left dark: walls facing away from the lamps. Next B2, each room's fill) and `material-layers.md` (one
+  each room's bounce. B1 (#1574): `light.bounce` pools by room (the undertaker's cellar), 10 rays, drawn albedo, partitions clip.
+  B2 (#1611): `bounce.fill` (undertaker, doctor, store, saloon B): each probe's fill from its lamps' flux, albedo, enclosure,
+  `fill_gain` 4 (1 the physics: the grade ate it); one fill a probe, not a room (the saloon's walls even at night). Next B3, breaks
+  and fire. Trap: the valley under lavapipe needs >16 GB (OOM here): judge interiors on the GPU runner) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
 
 ## Traps

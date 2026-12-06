@@ -244,6 +244,11 @@ func apply_visuals() -> void:
 			night *= float(probe.get_meta(&"room_light_scale", 1.0))  # RoomLight's room fill (art; 1 off)
 			# A building's own day fill (art's, #829: a spec's `light.day_fill`, its rooms lit by their windows)
 			var day_fill: float = probe.get_meta(&"day_ambient", config.interior_ambient_day)
+			if probe.has_meta(&"room_fill_night"):
+				# RoomLight's fill from the room's own light (art's, docs/briefs/bounce-light.md B2): its lamps by
+				# night, and its windows too by day, never under the building's floors.
+				night = probe.get_meta(&"room_fill_night")
+				day_fill = probe.get_meta(&"room_fill_day")
 			(probe as ReflectionProbe).ambient_color_energy = lerpf(night, day_fill, daylight)
 		var sky_mat: ShaderMaterial = env.sky.sky_material as ShaderMaterial if env.sky else null
 		if sky_mat:

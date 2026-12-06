@@ -1,0 +1,6 @@
+# #1611 B2 round 2: the fill from the room's own light at fill_gain 2 and 4 (round 1, b2-room-fill: before and gain 1).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=coffins,embalming_shelves --variants=g2:room.bounce_fill=1,room.fill_gain=2;g4:room.fill_gain=4
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,bar --variants=g2:room.bounce_fill=1,room.fill_gain=2;g4:room.fill_gain=4
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/doctor/light_views.gd -- --out=$OUT/doctor --views=dispensary,night --variants=g2:room.bounce_fill=1,room.fill_gain=2;g4:room.fill_gain=4
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/store --views=shop,shop_night --variants=g2:room.bounce_fill=1,room.fill_gain=2;g4:room.fill_gain=4
+@post 1611
