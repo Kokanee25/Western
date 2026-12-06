@@ -438,3 +438,130 @@ func test_the_fill_falls_with_the_rooms_open_share_and_rises_with_its_light() ->
 	check(RoomLight._zone_of(r, Vector3(3, -1.2, 3)) == cellar, "a cellar lamp in the cellar's fill")
 	check(RoomLight._zone_of(r, Vector3(3, 2.0, 3)) == house, "a lamp upstairs in the house's")
 	check(RoomLight._zone_of(r, Vector3(3, 9.0, 3)) == house, "out of both, the nearest")
+
+
+# --- the fill follows breaks and fire (#1629, docs/briefs/bounce-light.md B3) ---------------------------
+
+func _house_zone(rl: RoomLight, b: FalseFrontBuilding) -> RoomLight.Zone:
+	for z: RoomLight.Zone in (rl._rooms[b] as RoomLight.Room).zones:
+		if z.probe.name == &"InteriorAmbient":
+			return z
+	return null
+
+
+func test_a_wall_blown_out_drops_the_fill_by_its_open_share_within_a_second() -> void:
+	var parts: Array = await _undertaker()
+	var b: FalseFrontBuilding = parts[1]
+	var rl: RoomLight = parts[2]
+	var z := _house_zone(rl, b)
+	check(z != null, "the house's zone")
+	if z == null:
+		await _tidy([parts[0], rl])
+		return
+	var night: float = z.night
+	var enclosed: float = z.enclosure
+	var floor_ := z.night_base * RoomLight.tune().fill_floor
+	check(night > floor_ * 1.5, "lit, the house's fill is its lamps' (%.4f, floor %.4f)" % [night, floor_])
+	# Every member in the house's left wall, ground to plate, blown out into the lot.
+	var broke: Array[StructureMember] = []
+	for m in b.get_members():
+		var found := RoomLight.wall_patch(b, m.transform * AABB(-m.size * 0.5, m.size))
+		if found.get("wall", &"") == &"left" and (found.rect as Rect2).position.y > z.box.position.y - 0.3 \
+				and (found.rect as Rect2).end.y < z.box.end.y + 0.3 and not m.broken:
+			broke.append(m)
+	check(broke.size() >= 10, "the left wall's boards and studs (%d)" % broke.size())
+	var pushes: Array[Vector3] = []
+	for m in broke:
+		pushes.append(Vector3.LEFT * 6.0)
+	b.break_members(broke, pushes)
+	# Within a second (from the break) the fill has followed; the pieces cleared as a charge throws them.
+	for i in 60:
+		await physics_frames(1)
+		_clear_rubble(broke)
+		await process_frames(1)
+	var open := 1.0 - z.enclosure / enclosed
+	check(open > 0.1, "the wall's open share counted (%.2f of its walls; enclosure %.2f -> %.2f)" % [open, enclosed, z.enclosure])
+	check(z.night < night * (1.0 - open) * 1.02 + 0.0001, "the fill fell by at least its open share: %.4f -> %.4f (x%.2f, open %.2f)" % [night, z.night, z.night / night, open])
+	await _tidy([parts[0], rl])
+
+
+## The broken members' pieces gone (thrown clear).
+func _clear_rubble(broke: Array[StructureMember]) -> void:
+	for m in broke:
+		for p: Array in m.pieces:
+			for o: Variant in p:
+				if is_instance_valid(o) and (o as Node).get_parent() is RigidBody3D and not (o as Node).get_parent().is_queued_for_deletion():
+					(o as Node).get_parent().queue_free()
+
+
+func test_a_charred_wall_gives_back_less_than_sound() -> void:
+	var wood := Color(0.32, 0.22, 0.14)
+	check(RoomLight.charred_albedo(wood, 0.0) == wood, "sound: its own")
+	check(RoomLight.charred_albedo(wood, 0.4).get_luminance() < wood.get_luminance(), "scorched: darker")
+	check(RoomLight.charred_albedo(wood, 1.0).get_luminance() < 0.05, "charred through: char's black (%.3f)" % RoomLight.charred_albedo(wood, 1.0).get_luminance())
+	var parts: Array = await _undertaker()
+	var b: FalseFrontBuilding = parts[1]
+	var rl: RoomLight = parts[2]
+	# A lamp's brightest bounce off a member of the building: that member charred through.
+	var best: Dictionary = {}
+	var lamp: RoomLight.Lamp = null
+	for l: RoomLight.Lamp in rl._lamps.values():
+		if l.room != b or not l.shines:
+			continue
+		for h: Dictionary in l.hits:
+			if h.get("member") is StructureMember and (best.is_empty() or float(h.gain) > float(best.gain)):
+				best = h
+				lamp = l
+	check(not best.is_empty(), "a lamp's bounce off a wall or floor")
+	if best.is_empty():
+		await _tidy([parts[0], rl])
+		return
+	var sound := float(best.gain)
+	var rho := lamp.rho
+	var m: StructureMember = best.member
+	(m.get_parent() as Structure).show_fire(m, 1.0, 0.0)
+	await _settle(rl)
+	check(float(best.gain) < sound * 0.4, "its bounce at char's albedo: %.4f -> %.4f" % [sound, float(best.gain)])
+	check(lamp.rho < rho, "the lamp's albedo darker (%.3f -> %.3f)" % [rho, lamp.rho])
+	await _tidy([parts[0], rl])
+
+
+func test_a_fire_in_the_room_counts_in_its_light() -> void:
+	check(RoomLight.box_flux(Vector3(3, 2, 3), AABB(Vector3.ZERO, Vector3(6, 4, 6)), 8.0, 1.4) > 0.0, "a fire in a room lights its surfaces")
+	check(RoomLight.box_flux(Vector3(3, 2, 3), AABB(Vector3.ZERO, Vector3(6, 4, 6)), 8.0, 1.4) > RoomLight.box_flux(Vector3(0, 2, 3), AABB(Vector3.ZERO, Vector3(6, 4, 6)), 8.0, 1.4), "against a wall, less on the room")
+	var parts: Array = await _undertaker()
+	var b: FalseFrontBuilding = parts[1]
+	var rl: RoomLight = parts[2]
+	var z := _house_zone(rl, b)
+	var fire := FireSystem.find(get_tree())
+	check(z != null and fire != null, "the house's zone and the lab's fire")
+	if z == null or fire == null:
+		await _tidy([parts[0], rl])
+		return
+	for key: Variant in rl._lamps.keys():
+		if is_instance_valid(key):
+			(key as OilLamp).set_lit(false)
+	await _settle(rl)
+	var dark: float = z.night
+	check_near(z.fire_flux, 0.0, 0.0001, "no fire, none of its light")
+	# The floor in the middle of the house alight: its dozen boards nearest the middle.
+	var mid := z.box.get_center()
+	var boards: Array = []
+	for m in b.get_members():
+		if m.kind == &"floor_board" and absf(m.position.y - z.box.position.y) < 0.6:
+			boards.append(m)
+	boards.sort_custom(func(p: StructureMember, q: StructureMember) -> bool: return p.position.distance_to(mid) < q.position.distance_to(mid))
+	check(boards.size() >= 12, "the house's floor boards (%d)" % boards.size())
+	if boards.size() >= 12:
+		for m: StructureMember in boards.slice(0, 12):
+			fire.ignite(m)
+		for i in 120:
+			await physics_frames(1)
+			await process_frames(1)
+			if z.fire_flux > 0.0:
+				break
+		await _settle(rl)
+		check(z.fire_flux > 0.0, "the fire's light counted (%.2f)" % z.fire_flux)
+		check(fire.lights().size() > 0, "the fire's own lights, no new one")
+		check(z.night > dark, "its lamps out, the room lit by its fire: %.4f -> %.4f" % [dark, z.night])
+	await _tidy([parts[0], rl])

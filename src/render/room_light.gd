@@ -21,6 +21,10 @@ extends Node
 ##   `room_light_scale`). A spec whose `light.bounce.fill` asks (B2, #1611) has each probe's fill from the
 ##   light actually in it instead: its lamps' light on its surfaces (and its windows' by day) x its mean
 ##   albedo over (1 - it), over its surface, x its enclosure; the building's constants are only its floors.
+##   It follows breaks and fire (B3, #1629): a member broken or burnt away re-casts the lamps that saw it
+##   and its hole opens the room (its enclosure); a charred member gives back at char's albedo (the
+##   char overlay's black, `charred_albedo`); the fire's own lights (FireSystem's) in the room count in
+##   its light like its lamps.
 ## - **Openings.** The front door and windows (as MoonWindows has them), or every outer door and
 ##   window of a building that names its own (`light_openings`: a spec building's, #824), and every hole a break
 ##   makes in a wall let the sky in: a soft spot just inside, sized to the opening, moonlight by
@@ -86,6 +90,10 @@ class Lamp:
 	## d^2: a ray that leaves the room or its range puts nothing), and their mean albedo (linear; B2's fill).
 	var flux := 0.0
 	var rho := 0.0
+	## Every ray's surface for the flux (B3: re-weighed as it chars): [[collider, weight, sound albedo], ...]
+	var seen: Array = []
+	## What its rays hit (collider -> true): a break there re-casts it (B3).
+	var touches := {}
 	var dirty := true
 
 
@@ -116,6 +124,8 @@ class Zone:
 	## surface (m2), the enclosure.
 	var lamp_flux := 0.0
 	var window_flux := 0.0
+	## Of lamp_flux, the fire's (B3: its burning members' light, FireSystem's own lights in the zone).
+	var fire_flux := 0.0
 	var rho := 0.0
 	var area := 0.0
 	var enclosure := 1.0
@@ -230,9 +240,12 @@ func _physics_process(delta: float) -> void:
 			if p.wait <= 0.0:
 				r.pending.erase(p)
 				_begin_probe(r, p.wall, p.rect)
-				if p.get("again", false):
-					# Once more when the rubble's down (a board still leaning in the hole hides it).
-					r.pending.append({"wall": p.wall, "rect": p.rect, "wait": tune().hole_settle, "again": false})
+				# Again soon (what a blast broke still going), then once more when the rubble's down (a board
+				# still leaning in the hole hides it).
+				var again := int(p.get("again", 0))
+				if again > 0:
+					var wait := tune().hole_recheck if again > 1 else tune().hole_settle
+					r.pending.append({"wall": p.wall, "rect": p.rect, "wait": wait, "again": again - 1})
 		if r.daylight:
 			_daylight_step(r)
 		while rays > 0 and not r.probing.is_empty():
@@ -372,6 +385,7 @@ func _refresh() -> void:
 			_merge_due(l.room, l.pool)
 			_lamps.erase(lamp)
 	_shares()
+	_char_step()
 	for b: FalseFrontBuilding in _live_rooms():
 		_zone_fills(_rooms[b])
 
@@ -475,6 +489,8 @@ func _lamps_ready(r: Room, pool: Pool) -> bool:
 func _cast(lamp: OilLamp, l: Lamp) -> void:
 	l.dirty = false
 	l.hits.clear()
+	l.seen.clear()
+	l.touches.clear()
 	var b := l.room
 	if b == null or not is_instance_valid(b):
 		return
@@ -533,20 +549,51 @@ func _cast(lamp: OilLamp, l: Lamp) -> void:
 ## four walls): 4 pi x their mean of the engine's falloff x d^2 (a ray that left the room put nothing in it),
 ## and the mean albedo (linear) of what they hit.
 func _flux(l: Lamp, from: Vector3, seen: Array, drawn: bool) -> void:
-	var w := 0.0
-	var rho := 0.0
 	for hit: Dictionary in seen:
 		if hit.is_empty():
+			continue
+		l.touches[hit.collider] = true
+		# A ray out through a hole or a blown-out wall lands outside: it put nothing in the room (B3).
+		if is_instance_valid(l.room) and not _holds(l.room, hit.position):
 			continue
 		# The engine's falloff x d^2: what the lamp puts on a patch of the sphere at that distance (its
 		# d^-attenuation falls slower than the inverse square, so a far wall takes more than a near one).
 		var d := from.distance_to(hit.position)
 		var win := omni_falloff(d, l.range_, l.falloff) * d * d
 		var albedo := drawn_albedo(hit.collider, hit.normal) if drawn else surface_colour(hit.collider)
-		w += win
-		rho += win * albedo.get_luminance()
-	l.flux = 4.0 * PI * w / maxf(float(seen.size()), 1.0)
+		l.seen.append([hit.collider, win, albedo])
+	l.flux = 0.0
+	if not seen.is_empty():
+		var w := 0.0
+		for s: Array in l.seen:
+			w += float(s[1])
+		l.flux = 4.0 * PI * w / float(seen.size())
+	_weigh(l)
+
+
+## A lamp's mean albedo (linear) from what its rays hit, each at its char now (B3).
+func _weigh(l: Lamp) -> void:
+	var w := 0.0
+	var rho := 0.0
+	for s: Array in l.seen:
+		var a := charred_albedo(s[2], char_of(s[0])) if is_instance_valid(s[0]) else (s[2] as Color)
+		w += float(s[1])
+		rho += float(s[1]) * a.get_luminance()
 	l.rho = rho / w if w > 0.0 else 0.0
+
+
+## Is `at` (world) in the building: its walls' box, a little past them, floor to ridge, or a spec room below.
+func _holds(b: FalseFrontBuilding, at: Vector3) -> bool:
+	var local := b.global_transform.affine_inverse() * at
+	var ridge := b.wall_height + b.width * 0.5 * tan(deg_to_rad(b.roof_pitch_degrees)) + 0.5
+	var pad := 0.4
+	if local.x > -pad and local.x < b.width + pad and local.z > -pad and local.z < b.depth + pad and local.y > -0.8 and local.y < ridge:
+		return true
+	if _rooms.has(b):
+		for pool: Pool in (_rooms[b] as Room).pools.values():
+			if pool.id != &"" and pool.box.grow(pad).has_point(local):
+				return true
+	return false
 
 
 static func _ray(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3, reach: float, exclude: Array[RID]) -> Dictionary:
@@ -571,8 +618,13 @@ func _bounce(lamp: OilLamp, l: Lamp, from: Vector3, hit: Dictionary, share := PA
 	# A ray stands for a sixth of the lamp's light (4 pi / 6 sr): what falls on that patch, as
 	# a diffuse surface gives it back (over pi), the same near or far (a far patch is bigger and
 	# dimmer) but inside the lamp's range (the engine's window).
-	return {"pos": hit.position, "normal": hit.normal, "colour": colour,
-			"gain": tn.bounce_gain * lightness * share * omni_window(d, l.range_)}
+	l.touches[hit.collider] = true
+	var per := tn.bounce_gain * share * omni_window(d, l.range_)
+	var burnt := char_of(hit.collider)
+	if burnt > 0.0:
+		lightness = charred_albedo(albedo, burnt).linear_to_srgb().get_luminance()
+	return {"pos": hit.position, "normal": hit.normal, "colour": colour, "gain": per * lightness,
+			"member": hit.collider, "sound": albedo, "per": per, "char": burnt}
 
 
 ## The window the engine puts on an omni light's reach: (1 - (d/range)^4)^2.
@@ -586,6 +638,80 @@ static func omni_falloff(d: float, reach: float, attenuation: float) -> float:
 	var nd := pow(d / maxf(reach, 0.001), 4.0)
 	var w := maxf(1.0 - nd, 0.0)
 	return w * w * pow(maxf(d, 0.0001), -attenuation)
+
+
+## How charred a surface is now (B3): its member's char as its structure draws it (FireSystem's
+## `show_fire`, 0 sound to 1 charred through); 0 for anything else.
+static func char_of(collider: Object) -> float:
+	var m := collider as StructureMember
+	if m == null or not is_instance_valid(m):
+		return 0.0
+	var s := m.get_parent() as Structure
+	return s.fire_look(m).x if s else 0.0
+
+
+## The mean albedo (linear) of a surface `sound` charred `amount` as the char overlay draws it
+## (src/fire/char.gdshaderinc's char_look: a square chars once the amount passes its lead, brown, then
+## dark brown, then black, over the sound wood), averaged over the squares' leads (spread evenly).
+const CHAR_BROWN := Color(0.22, 0.12, 0.06)
+const CHAR_BLACK := Color(0.04, 0.032, 0.03)
+const CHAR_STEPS := 32
+static func charred_albedo(sound: Color, amount: float) -> Color:
+	if amount <= 0.0:
+		return sound
+	var sum := Color(0, 0, 0, 0)
+	for i in CHAR_STEPS:
+		var lead := (float(i) + 0.5) / float(CHAR_STEPS)
+		var depth := clampf((amount * 1.3 - (1.0 - lead)) * 3.0, 0.0, 1.0)
+		if depth <= 0.001:
+			sum += sound
+		elif depth < 0.34:
+			sum += CHAR_BROWN
+		elif depth < 0.67:
+			sum += CHAR_BROWN.lerp(CHAR_BLACK, 0.6)
+		else:
+			sum += CHAR_BLACK
+	var c := sum / float(CHAR_STEPS)
+	return Color(c.r, c.g, c.b)
+
+
+## Each lamp's bounces and albedo as what they light chars (B3, a refresh): a bounce off a member whose
+## char moved gives back at its new albedo, and its pool merges again.
+func _char_step() -> void:
+	# Only while the fire's at work (its members hot or burning: char only moves then), and only the lamps
+	# of the buildings it's in (the valley's hundreds of lamps every refresh were ~1.5 ms).
+	var fs := FireSystem.find(get_tree()) if is_inside_tree() else null
+	if fs == null or fs.active.is_empty():
+		return
+	var at := {}
+	for m: Variant in fs.active:
+		if is_instance_valid(m):
+			at[(m as Node).get_parent()] = true
+	for key: Variant in _lamps.keys():
+		var l: Lamp = _lamps[key]
+		if not l.shines or l.dirty or not at.has(l.room):
+			continue
+		var moved := false
+		for h: Dictionary in l.hits:
+			if not h.has("member") or not is_instance_valid(h.member):
+				continue
+			var burnt := char_of(h.member)
+			if absf(burnt - float(h.char)) < 0.02:
+				continue
+			moved = true
+			h.char = burnt
+			var albedo: Color = charred_albedo(h.sound, burnt)
+			h.gain = float(h.per) * albedo.linear_to_srgb().get_luminance()
+		var weigh := moved
+		if not weigh:
+			for sn: Array in l.seen:
+				if is_instance_valid(sn[0]) and (sn[0] as Object) is StructureMember and char_of(sn[0]) > 0.0:
+					weigh = true
+					break
+		if weigh:
+			_weigh(l)
+		if moved:
+			_merge_due(l.room, l.pool)
 
 
 ## A surface's colour: its wood's texture averaged (a member's look or wood), else the default.
@@ -950,6 +1076,7 @@ func _zone_fills(r: Room) -> void:
 	for z: Zone in r.zones:
 		z.lamp_flux = 0.0
 		z.window_flux = 0.0
+		z.fire_flux = 0.0
 		z.rho = 0.0
 		z.enclosure = 1.0
 	for l: Lamp in _lamps.values():
@@ -959,6 +1086,19 @@ func _zone_fills(r: Room) -> void:
 		var f := l.energy * l.flux
 		z.lamp_flux += f
 		z.rho += f * l.rho
+	# The fire's own light (B3): each of FireSystem's lights in a zone, on its box's surfaces, at the
+	# albedo its lamps found (charring as it burns), else the default's.
+	var fs := FireSystem.find(get_tree()) if is_inside_tree() else null
+	if fs:
+		for fl: OmniLight3D in fs.lights():
+			if not is_instance_valid(fl) or not fl.visible:
+				continue
+			var local := to_local * fl.global_position
+			for z: Zone in r.zones:
+				if z.box.grow(0.5).has_point(local):
+					var f := float(fl.get_meta(&"energy", fl.light_energy)) * box_flux(local, z.box, fl.omni_range, fl.omni_attenuation)
+					z.fire_flux += f
+					break
 	var open := {}
 	for o: Dictionary in r.openings:
 		var rect: Rect2 = o.rect
@@ -975,6 +1115,7 @@ func _zone_fills(r: Room) -> void:
 		var s := z.box.size
 		z.area = 2.0 * (s.x * s.y + s.y * s.z + s.x * s.z)
 		z.rho = z.rho / z.lamp_flux if z.lamp_flux > 0.0 else tn.default_albedo.get_luminance()
+		z.lamp_flux += z.fire_flux
 		var walls := 2.0 * (s.x + s.z) * s.y
 		z.enclosure = clampf(1.0 - float(open.get(z, 0.0)) / maxf(walls, 0.01), 0.0, 1.0)
 		var lamps := fill_level(z.lamp_flux * float(fill.get("gain", tn.fill_gain)), z.rho, z.area, z.enclosure)
@@ -987,6 +1128,18 @@ func _zone_fills(r: Room) -> void:
 			z.probe.set_meta(&"room_fill_night", z.night)
 		if not is_equal_approx(float(z.probe.get_meta(&"room_fill_day", -1.0)), z.day):
 			z.probe.set_meta(&"room_fill_day", z.day)
+
+
+## What a light at `at` puts on the surfaces of `box` (both in the building's space), per unit of its energy
+## (B3, the fire's): its six rays along the axes to the box's sides, as a lamp's flux (4 pi x their mean of
+## the engine's falloff x d^2), without casting them; a light at a wall puts little on it.
+static func box_flux(at: Vector3, box: AABB, reach: float, attenuation: float) -> float:
+	var p := at.clamp(box.position, box.end)
+	var w := 0.0
+	for axis in 3:
+		for d: float in [p[axis] - box.position[axis], box.end[axis] - p[axis]]:
+			w += omni_falloff(d, reach, attenuation) * d * d
+	return 4.0 * PI * w / 6.0
 
 
 ## A room's fill (probe energy) from the light put on its surfaces (`flux`), their mean albedo `rho`, its
@@ -1290,17 +1443,27 @@ func _on_member_broken(id: StringName) -> void:
 		var m := b.get_member(id)
 		if m == null:
 			return
+		# The lamps that saw it look again (B3): their light now goes on past it, or out of the room.
+		for l: Lamp in _lamps.values():
+			if l.room == b and l.shines and l.touches.has(m):
+				l.dirty = true
+				_merge_due(b, l.pool)
 		var found := wall_patch(b, m.transform * AABB(-m.size * 0.5, m.size))
 		if found.is_empty():
 			return
 		var r: Room = _rooms[b]
 		# One patch for every break that touches it (a stud, then the boards either side).
+		# A wall breaking over many frames (a blast, a collapse) keeps the first break's wait (B3, #1629: each
+		# break put it back to hole_delay, and a blown-out wall wasn't probed for seconds); what breaks after
+		# its probe began is probed with the hole it found.
 		var rect: Rect2 = found.rect
+		var wait := tune().hole_delay
 		for p: Dictionary in r.pending.duplicate():
 			if p.wall == found.wall and (p.rect as Rect2).grow(0.2).intersects(rect):
 				rect = rect.merge(p.rect)
+				wait = minf(wait, float(p.wait))
 				r.pending.erase(p)
-		r.pending.append({"wall": found.wall, "rect": rect, "wait": tune().hole_delay, "again": true})
+		r.pending.append({"wall": found.wall, "rect": rect, "wait": wait, "again": 2})
 		return
 
 
@@ -1309,8 +1472,8 @@ static func wall_patch(b: FalseFrontBuilding, box: AABB) -> Dictionary:
 	var c := box.get_center()
 	var near := 0.25
 	var thin := 0.3
-	if box.size.y < 0.15:
-		return {}  # lying down (a floor board, a plate): not a wall's
+	if box.size.y < 0.15 and box.size.y <= minf(box.size.x, box.size.z):
+		return {}  # lying down (a floor board, a plate): not a wall's (a siding board, 0.1 tall, stands in it: #1629)
 	if box.size.z < thin and absf(c.z) < near and c.x > 0.0 and c.x < b.width:
 		return {"wall": &"front", "rect": Rect2(box.position.x, box.position.y, box.size.x, box.size.y)}
 	if box.size.z < thin and absf(c.z - b.depth) < near and c.x > 0.0 and c.x < b.width:
@@ -1396,6 +1559,7 @@ func _end_probe(r: Room, p: Dictionary) -> void:
 			r.openings.erase(h)
 	var o := _add_opening(r, p.wall, box, &"hole")
 	o["area"] = area  # what it lets in is its open area's, not its bounding box's
+	_zone_fills(r)  # the room's fill opened now, not at the next refresh (B3)
 
 
 # --- haze ----------------------------------------------------------------------------------------
