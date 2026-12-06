@@ -145,6 +145,8 @@ class Room:
 	var pending: Array = []
 	## Being probed: {wall, rect, cell, cells: PackedVector2Array, open: PackedVector2Array, next}
 	var probing: Array = []
+	## Its members broken since the last physics tick (B3): the lamps that saw one re-cast, once a tick.
+	var broke := {}
 	var haze_extra := 0.0
 	var haze_base := -1.0
 	var haze_written := -1.0
@@ -223,6 +225,7 @@ func _physics_process(delta: float) -> void:
 	if not active:
 		return
 	var t := Prof.start()
+	_recast_broken()
 	var budget := tune().lamps_per_tick
 	for key: Variant in _lamps.keys():
 		if budget <= 0:
@@ -1443,11 +1446,8 @@ func _on_member_broken(id: StringName) -> void:
 		var m := b.get_member(id)
 		if m == null:
 			return
-		# The lamps that saw it look again (B3): their light now goes on past it, or out of the room.
-		for l: Lamp in _lamps.values():
-			if l.room == b and l.shines and l.touches.has(m):
-				l.dirty = true
-				_merge_due(b, l.pool)
+		# The lamps that saw it look again (B3), on the next physics tick: _recast_broken.
+		(_rooms[b] as Room).broke[m] = true
 		var found := wall_patch(b, m.transform * AABB(-m.size * 0.5, m.size))
 		if found.is_empty():
 			return
@@ -1465,6 +1465,24 @@ func _on_member_broken(id: StringName) -> void:
 				r.pending.erase(p)
 		r.pending.append({"wall": found.wall, "rect": rect, "wait": wait, "again": 2})
 		return
+
+
+## The lamps whose rays touched a member broken since the last tick look again (B3): their light now goes on
+## past it, or out of the room. Once a tick for a building's breaks (a blast breaks hundreds: each break
+## walking every lamp in the valley was a 17 ms frame).
+func _recast_broken() -> void:
+	for r: Room in _rooms.values():
+		if r.broke.is_empty():
+			continue
+		for l: Lamp in _lamps.values():
+			if l.room != r.building or not l.shines or l.dirty:
+				continue
+			for c: Variant in l.touches:
+				if r.broke.has(c):
+					l.dirty = true
+					_merge_due(r.building, l.pool)
+					break
+		r.broke.clear()
 
 
 ## Which wall a member's box (building space) is in, and its patch of it (along, up); empty if none.
