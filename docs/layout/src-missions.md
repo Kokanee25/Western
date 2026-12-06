@@ -146,7 +146,8 @@
   walked through the doorway by waypoints (walk_to finds no doors); the knife a stand-in in his hand. The answer:
   `HeadGesture` plain (nod/shake) and loose (`loose`: "Is that a yes?"), or doing (between, gun on either: a nod;
   walked out, silence: a shake). Revenge: `take_knife` stabs and a neck slash till he's down. Murder: your
-  `hit` deed on him after he gave up. Arrest: a card to town, Kett bound behind you to the jail's door (the cells
+  `hit` deed on him after he gave up, whatever was answered first (state `shot`; the ending after Joe's line, dead, out cold
+  or standing: #1531); a ball past him (`shoot_at`, his hat) is a warning (`warned`: no thanks, his cry). Arrest: a card to town, Kett bound behind you to the jail's door (the cells
   a card). Facts nojustice.ending (arrest / revenge / murder / outside), answer, joe_trust, camp_trust, joe_saw,
   bodies, jail.
 - **No Justice whole** (#979; `tests/test_no_justice_whole.gd`): `-- --world=valley --mission=no_justice` to each

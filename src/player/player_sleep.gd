@@ -177,7 +177,9 @@ func _physics_process(delta: float) -> void:
 	var here := bed_here()
 	if here != _near:
 		_near = here
-		if here != null and player.wounds and player.input_enabled and _told_ago > TOLD_GAP:
+		# Offered only when you could (#1531: the cabin's bed said so all through the standoff; E there
+		# still says why not).
+		if here != null and player.wounds and player.input_enabled and _told_ago > TOLD_GAP and why_not() == "":
 			_told_ago = 0.0
 			player.wounds.say("E: sleep till morning (saves the game)", 2.0)
 	if here != null and pressed:
