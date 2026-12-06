@@ -16,7 +16,7 @@ extends SceneTree
 const HOUR := 21.5
 ## The store room (x 0.1-6.05, z 13.46-21.85 in the building's space, the floor at 0.95): from its front
 ## corner by the door, facing the back wall and the side wall's corner.
-const CAMERA := Vector3(5.6, 2.45, 14.1)
+const CAMERA := Vector3(4.7, 2.45, 14.0)
 const LOOK := Vector3(3.2, 1.9, 21.9)
 ## When (s): the shots, the charge, the fire.
 const SHOTS := [3.0, 3.6, 4.2]
@@ -90,6 +90,14 @@ func _run() -> void:
 	cam.look_at(b.to_global(LOOK), Vector3.UP)
 	for i in 90:
 		await physics_frame
+	# The missions table starts the sheriff's road at dawn once the valley's up (on the GPU pod after the
+	# set_time above): the hour put back, held, and the captions hidden.
+	for n in vp.find_children("*", "CanvasLayer", true, false):
+		n.visible = false
+	if clock:
+		clock.set_time(HOUR)
+	for i in 60:
+		await process_frame
 	var Prof = load("res://src/debug/prof.gd")
 	Prof.set(&"on", true)
 	var rl = get_first_node_in_group(&"room_light")
@@ -118,6 +126,9 @@ func _run() -> void:
 	var was := Time.get_ticks_usec()
 	var rl_was := int(Prof.get(&"_sum").get(&"room_light", 0))
 	for f in n:
+		if clock and absf(clock.get(&"time_of_day") - HOUR) > 0.1:
+			clock.set_time(HOUR)
+			print("RESULT the clock put back at frame %d" % f)
 		var t := f / 30.0
 		var ev := ""
 		if not shots.is_empty() and t >= float(shots[0]):
