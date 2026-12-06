@@ -46,8 +46,10 @@ extends Resource
 @export var bounce_fill := 1.0
 ## The fill from the light in the room: what its lamps put on its surfaces (their rays' flux) x the
 ## room's mean albedo over (1 - it) (the sum of every bounce after the first, Sillion & Puech's
-## "ambient term"), over the room's surface, x its enclosure (1 - its open share). 1 is the physics.
-@export var fill_gain := 1.0
+## "ambient term"), over the room's surface, x its enclosure (1 - its open share). 1 is the physics; 4 is
+## art's (#1611 on the GPU: at 1 and 2 the real look's grade still swallowed the fill, the cellar's walls
+## facing away from its lamps black; at 4 they show their stone, darker than the pools, and nothing reads flat).
+@export var fill_gain := 4.0
 ## The same for the sky through its windows by day (their spots' light at full daylight, over the spots'
 ## cones): 2, for the sun's patches and the sky that comes in wider than the spots (the doctor's noon fill
 ## 0.13 at 2 against the 0.1 it was approved at, the undertaker's 0.14 against 0.14).
