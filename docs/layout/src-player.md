@@ -40,7 +40,8 @@
   `stand`; `read player`'s `seat`.
 - `PlayerCarry` (`player_carry.gd`, #1057; carried, not dragged, Sean 2026-11-18; dials PlayerTuning `carry_*`):
   a tap of E (let go within `carry_tap_s`; held E is a scene's) by a man down (`is_down`: limp or prone, not
-  rising; his collar, `collar()`, within `carry_reach`, in `carry_view_deg` of your view) takes him up (`take`,
+  rising; his collar, `collar()`, within `carry_reach`, in `carry_view_deg` of your view; at a knock door only with
+  the crosshair within `AIM_DEG` of a part of him, else E's the door's and PlayerKnock bangs, #1525) takes him up (`take`,
   `dragged_by`, `HumanBody.carried`, a `carry` deed; prone, he goes limp): his abdomen kinematic over your right
   shoulder (`shoulder_xform`: `carry_shoulder_up`/`_side`/`_fwd`, eased up over `carry_lift_s`), the rest of his
   ragdoll hanging off it (head down your back, legs down your front, clear of the ground), his parts touching

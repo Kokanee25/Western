@@ -362,8 +362,10 @@ func _lead_step(p: Player, delta: float) -> void:
 		_cot_t = 0.0
 		return
 	_cot_t += delta
-	if not _lead.is_empty() and _cot_t < float(data.get("room_wait_s", 15.0)):
-		return
+	if _lead.size() == 1 and _flat(doctor.global_position, _lead[0]) < 1.0:
+		_lead.clear()  # by his place (you may be stood on it)
+	if not _lead.is_empty() and _cot_t < float(data.get("room_wait_s", 15.0)) and _sees(p, doctor):
+		return  # he comes in where you can see him; out of your sight he's at his place
 	if not _lead.is_empty():
 		doctor.global_position = _lead[_lead.size() - 1]
 		_lead.clear()
@@ -377,6 +379,25 @@ func _lead_step(p: Player, delta: float) -> void:
 func _at_cot(p: Player) -> bool:
 	return _flat(p.global_position, cot.global_position) < float(data.get("bed_m", 3.2)) \
 			and absf(p.global_position.y - cot.global_position.y) < 1.5
+
+
+## Him in your sight: nothing solid on the line from your eyes to his head.
+func _sees(p: Player, man: HumanBody) -> bool:
+	if man == null or not is_instance_valid(man) or p.camera == null:
+		return false
+	var from := p.camera.global_position
+	var to := man.global_position + Vector3.UP * 1.55
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = [p.get_rid()]
+	var hit := p.get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return true
+	var n := hit.collider as Node
+	while n != null:
+		if n == man:
+			return true
+		n = n.get_parent()
+	return from.distance_to(hit.position) > from.distance_to(to) - 0.4
 
 
 ## You're with him on his way in: close behind, or past him (nearer his place than he is).

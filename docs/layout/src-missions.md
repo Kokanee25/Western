@@ -86,7 +86,8 @@
 - **The sheriff's last day** (#796, No Law beat 5; `src/missions/sheriff_dies.gd`, `SheriffDies`, an `Act`; data
   `config/moments/sheriff_dies.json`; `tests/test_sheriff_dies.gd`): ValleyFolk's act men (`act: sheriff_dies`:
   runner, dying_sheriff, doc, wife). The runner finds you in town, the doctor at his door (lines by
-  `sheriff.care`) leads you by the data's `lead` (the doctor's building's own [x, z]) to the sick room; the
+  `sheriff.care`) leads you by the data's `lead` (the doctor's building's own [x, z]) to the sick room at your pace (#1525: he waits in
+  the way and calls you through, `this_way`; past a body by `stuck_s`; you by the cot however you came, he comes in after you); the
   sheriff `on_back` (HumanBody's pose: rig face up, his head to his +z; he doesn't go prone or limp in it) on an
   iron cot at the building's `cot_1` (the room's own cot if the props lane has put one, else one made), his
   wife in a chair at `bedside`. Beats by care (clear / fading voice), `hold` (E, poor or left) and the

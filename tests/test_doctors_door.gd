@@ -156,7 +156,7 @@ func test_bodies_on_the_front_room_floor() -> void:
 	check(walked, "walked in over them (stopped at %s)" % [p.global_position])
 	var in_room := await wait_until(func() -> bool: return m.state == &"room", 60 * 20)
 	check(in_room, "the room's scene starts (%s)" % m.result())
-	check(m.doctor.global_position.distance_to(m._local(m.data.doctor_spot)) < 0.6, "the doctor at his place by the cot")
+	check(m.doctor.global_position.distance_to(m._local(m.data.doctor_spot)) < 1.0, "the doctor at his place by the cot")
 	check(is_instance_valid(earl) and is_instance_valid(road), "the bodies stay where they lay")
 
 
@@ -182,7 +182,7 @@ func test_the_doctor_waits_for_a_late_harlan() -> void:
 	check(walked, "walked in after him (stopped at %s)" % [p.global_position])
 	var in_room := await wait_until(func() -> bool: return m.state == &"room", 60 * 20)
 	check(in_room, "the room's scene starts (%s)" % m.result())
-	check(m.doctor.global_position.distance_to(spot) < 0.6, "the doctor at his place by the cot")
+	check(m.doctor.global_position.distance_to(spot) < 1.0, "the doctor at his place by the cot")
 
 
 func test_a_clean_run_goes_straight_in() -> void:
