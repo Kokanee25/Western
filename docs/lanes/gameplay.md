@@ -48,11 +48,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
 - **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-9 done): what moves a body must `wake()` it. Next:
   way-finding whole in a tick. Traps: GDScript doesn't scale on the pool; lap by renamed wrappers; A/B fight by fight.
-- **Combat** (audit plan C1-C9): C1-C4 done (C4's playtest `docs/playtests/2026-12-02-saloon-b-combat.md`, faults
-  #1459); Sean's card waits (#1460). Bridge: `gf_play saloon_b seed=N ...` with `--game-args=--world=valley`. Open
-  (#633). Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-9 done): what moves a body must `wake()` it. Saloon B
-  8/12 clean (gate 9); next: way-finding whole in a tick. **Traps:** GDScript doesn't scale on the pool; A/B fight by fight.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`. Who follows you rides with you, or it waits for him (#1530).
