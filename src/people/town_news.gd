@@ -132,8 +132,8 @@ func _init(f: ValleyFolk = null) -> void:
 
 
 
-func _on_person_fell(p: Node, _conscious: bool) -> void:
-	_on_fell(p)
+func _on_person_fell(p: Node, conscious: bool) -> void:
+	_on_fell(p, conscious)
 
 ## A man brought into the world: his brain hands in what he senses.
 func join(brain: CivilianBrain) -> void:
@@ -549,14 +549,14 @@ func _on_died(p: Node, _cause: StringName) -> void:
 	r.what = &"killing"
 
 
-func _on_fell(p: Node) -> void:
+func _on_fell(p: Node, conscious := false) -> void:
 	if not p is HumanBody:
 		return
 	var whom := id_of(p)
 	if not _record_of(whom).is_empty():
 		return
-	if not_down(p as HumanBody):
-		return
+	if conscious and (p as HumanBody).physiology.alive:
+		return  # (fallen awake: not a man down, #1529; see `not_down`)
 	var r := _record_near((p as Node3D).global_position, SAME_S)
 	if r.is_empty():
 		r = _new_record(&"down", (p as Node3D).global_position)
@@ -586,9 +586,9 @@ func grim_near(at: Vector3) -> bool:
 
 
 ## A fall that isn't "a man down" (#1529: Earl kicked out of his chair before the shot, and three men said
-## "A man went down. I never saw what took him."): a man awake and alive on the floor, nothing done to him
-## that's news (no ball, no blow of a record's), has fallen or been knocked over, not gone down. He's a man
-## down once he's out or dead (his `person_died`, or a record a shot or blow makes).
+## "A man went down. I never saw what took him."): a man who fell awake (`person_fell`'s `conscious`) or is
+## seen awake on the floor, nothing done to him that's news (no ball, no blow of a record's), has fallen or
+## been knocked over, not gone down. He's a man down once he's out or dead, or a shot or blow makes a record.
 static func not_down(man: HumanBody) -> bool:
 	return man != null and is_instance_valid(man) and man.physiology.alive and man.physiology.is_conscious()
 
@@ -676,9 +676,9 @@ func saw_down(brain: CivilianBrain, man: HumanBody) -> void:
 	var whom := id_of(man)
 	var r := _record_of(whom)
 	if r.is_empty():
-		_on_fell(man)
+		_on_fell(man, not_down(man))
 		r = _record_of(whom)
-	if r.is_empty() or (r.what == &"down" and not_down(man)):
+	if r.is_empty():
 		return
 	var v := _version(brain.body.person_id, r, &"saw")
 	v.how = &"saw"
