@@ -2229,7 +2229,7 @@ static func climb_tuning() -> ClimbTuning:
 
 ## A few more candidate spots this tick; when the hunt's done, go if it found somewhere.
 func _step_search() -> void:
-	if _search == null or not _search.step(40):
+	if _search == null or not _search.step_shared(40):
 		return
 	var spot := _search.result
 	_search = null

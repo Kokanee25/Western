@@ -102,6 +102,42 @@ class Search:
 		return true
 
 
+	## A step of a search that shares one budget a tick with every other search under way (#1554):
+	## `step` with what the round has left of STEP_MS / STEP_ASKS, the time and queries it spent
+	## added to the round's. In saloon B's fight the gang's three men began their searches together
+	## and each spent his own 4 ms in one frame (8-13 ms); now the three share 4, so each finds his
+	## spot a few ticks later. A round ends when the physics frame turns or a search
+	## that has already stepped in it steps again (each man steps once a tick; a test ticking one
+	## man in a loop keeps his own budget). At least one piece goes each step, as with `step`.
+	func step_shared(per_tick := 120) -> bool:
+		if not Cover.shared_budget:
+			return step(per_tick)
+		var id := get_instance_id()
+		var f := Engine.get_physics_frames()
+		if f != Cover._round_frame or Cover._round_stepped.has(id):
+			Cover._round_frame = f
+			Cover._round_stepped.clear()
+			Cover._round_us = 0
+			Cover._round_asks = 0
+		Cover._round_stepped[id] = true
+		var t0 := Time.get_ticks_usec()
+		var a0 := Cover.asked + Waypoints.asked
+		var b := WorkBudget.new(maxf(Cover.STEP_MS - Cover._round_us / 1000.0, 0.0), maxi(Cover.STEP_ASKS - Cover._round_asks, 0))
+		var done := step(per_tick, b)
+		Cover._round_us += Time.get_ticks_usec() - t0
+		Cover._round_asks += Cover.asked + Waypoints.asked - a0
+		return done
+
+
+## Whether the men's searches share one budget a tick (`Search.step_shared`); off only for the
+## lab's A/B (GF_COVER_SHARED=0).
+static var shared_budget := true
+static var _round_frame := -1
+static var _round_stepped := {}
+static var _round_us := 0
+static var _round_asks := 0
+
+
 ## What a step may spend: ms of the wall clock in the game, or (World.deterministic) this many
 ## queries (rays and sweeps, `asked` and Waypoints.asked), about what the ms buy here (#1123).
 ## At least one spot's worth goes each step, whatever it costs.
