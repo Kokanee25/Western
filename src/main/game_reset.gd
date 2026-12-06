@@ -75,6 +75,7 @@ static func clear_world() -> void:
 	PropKit._made.clear()
 	SceneHold.live.clear()  # (a scene's hold goes with its scene; none carried over a reload)
 	PropLibrary._made.clear()
+	Sight.clear_world()  # (each reload's world a new SightWorld: #1584)
 	SightLight._lamps.clear()
 	SightLight._lamps_frame = -1
 	SightLight._cache.clear()
@@ -83,3 +84,14 @@ static func clear_world() -> void:
 	GunSmoke._clouds.clear()
 	StructureMember._chips.clear()
 	GlassProp._shards.clear()
+	# What men and props keep between them, by line, frame or building (review #1582 item 12, #1584):
+	# a line said before the reset isn't still too fresh to say after it, no freed prop or building
+	# is kept listening.
+	KitProp._by_structure.clear()
+	Structure._now_breaking.clear()
+	CivilianBrain._said_at.clear()
+	CivilianBrain._rough_spoke.clear()
+	CivilianBrain._cower_at = -100000
+	Reaction._claimed.clear()
+	Reaction._claimed_low = 0
+	Delivery._said.clear()

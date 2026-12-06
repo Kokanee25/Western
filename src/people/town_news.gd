@@ -126,8 +126,14 @@ func _init(f: ValleyFolk = null) -> void:
 	Events.noise.connect(_on_noise)
 	Events.deed.connect(_on_deed)
 	Events.person_died.connect(_on_died)
-	Events.person_fell.connect(func(p: Node, _c: bool) -> void: _on_fell(p))
+	# (a method, not a lambda: a lambda on a RefCounted holds it, and Events kept every reload's news
+	# alive and hearing; #1584)
+	Events.person_fell.connect(_on_person_fell)
 
+
+
+func _on_person_fell(p: Node, _conscious: bool) -> void:
+	_on_fell(p)
 
 ## A man brought into the world: his brain hands in what he senses.
 func join(brain: CivilianBrain) -> void:
