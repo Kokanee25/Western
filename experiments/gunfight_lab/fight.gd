@@ -415,6 +415,8 @@ func setup() -> String:
 		RouteBench.run(wp, World.space(player), from_at, [], OS.get_environment("GF_ROUTE_BENCH"))
 		get_tree().quit()
 		return ""
+	# The A/B of the gang's shared cover budget (#1554): GF_COVER_SHARED=0 gives each man his own.
+	Cover.shared_budget = OS.get_environment("GF_COVER_SHARED") != "0"
 	if OS.get_environment("GF_PROBE") == "1":
 		_probe = true
 		_note("probe", "subtree probes: %d" % SubtreeProbe.install(get_tree().root))
