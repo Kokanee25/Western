@@ -1,12 +1,13 @@
 name: Keep PRs current
 
-# #1410 (Sean, 2026-12-01): when main moves, or a PR opens, each open claude/ PR that no longer merges
-# gets main merged in when its only conflicts are in union-merged files (the status logs, the lanes'
-# notes, the parts index: tools/pr_current.py's UNION, .gitattributes), pushed, and its "Test and
-# build" started by hand (since= the old head, so the PR's own test selection; a push made with this
-# token starts no "Test and build" of its own, only one held for approval, which the script cancels,
-# #1592). A real conflict gets one comment naming the files; with auto-merge set, on its issue too and
-# one line in the session log (#1550). PRs that still merge are left alone (no minutes spent).
+# #1410 (Sean, 2026-12-01): when main moves, each open claude/ PR that no longer merges and whose only
+# conflicts are in union-merged files (the status logs, the lanes' notes, the parts index:
+# tools/pr_current.py's UNION, .gitattributes) gets main merged in and pushed with the repo secret
+# PR_BOT_TOKEN, so its "Test and build" runs as for any push. Without that secret its session is asked to
+# merge main in itself (#1592: a push made with the workflow's own token gets the PR's build held for a
+# person's approval, and a held build keeps auto-merge from firing). A real conflict gets one comment
+# naming the files; with auto-merge set, on its issue too and one line in the session log (#1550). PRs
+# that still merge are left alone (no minutes spent).
 # A PR that opens already conflicted is found by the half-hourly schedule (#1592): GitHub blocks
 # pull_request_target on public repos by default since 2026-12-02 (every such run ended in
 # startup_failure), and a conflicted PR gets no pull_request runs. Every live run is main's copy of
@@ -47,20 +48,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: write
+      # Reads only: the push is PR_BOT_TOKEN's, and the PR's build starts from that push (#1592).
+      contents: read
       pull-requests: write
       issues: write
-      actions: write
     steps:
+      # PR_BOT_TOKEN (#1592) is used only here, on main's code, to push the merge (fine-grained, this repo,
+      # contents read and write); the API calls keep the workflow's own token.
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+          token: ${{ secrets.PR_BOT_TOKEN || github.token }}
       - name: Self-test
         run: python3 tools/pr_current.py --self-test
       - name: Keep them current
         env:
           GH_TOKEN: ${{ github.token }}
+          PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN != '' }}
           PR: ${{ inputs.pr }}
           DRY: ${{ inputs.dry_run == true }}
         run: |

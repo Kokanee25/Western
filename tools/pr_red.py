@@ -87,8 +87,8 @@ def stranded_text(pr, why, held_runs):
     if why == "held":
         urls = ", ".join(r["html_url"] for r in held_runs)
         what = (f"its \"Test and build\" on {sha[:7]} is held for approval (`action_required`: {urls}), "
-                "and a held run blocks auto-merge. Push a commit of your own (an empty one won't do: CLAUDE.md), "
-                "or approve the run on the PR page")
+                "and a held run keeps auto-merge from firing. Merge main in and push from the PR's session "
+                "(its push gets a normal build), or Sean approves the run on the PR page")
     else:
         what = (f"its required checks on {sha[:7]} passed over {GRACE_MIN} min ago and it hasn't merged. "
                 "Look at the PR's merge box for what's blocking it")
