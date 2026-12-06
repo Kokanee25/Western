@@ -1,0 +1,6 @@
+# #1611 B2: each room's fill from its own light. Before (room.bounce_fill=0, the constant fills) and after, in one load a building: saloon B's bar room, the doctor's, the store, the undertaker's cellar, by day and night.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=coffins,embalming_shelves,rack --variants=before:room.bounce_fill=0;after:room.bounce_fill=1 --cpu
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=door,bar_room_night,bar --variants=before:room.bounce_fill=0;after:room.bounce_fill=1
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/doctor/light_views.gd -- --out=$OUT/doctor --views=dispensary,desk,night --variants=before:room.bounce_fill=0;after:room.bounce_fill=1
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/store --views=shop,counter,shop_night --variants=before:room.bounce_fill=0;after:room.bounce_fill=1 --cpu
+@post 1611
