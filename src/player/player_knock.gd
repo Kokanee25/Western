@@ -58,7 +58,7 @@ func door_here(any := false) -> Dictionary:
 
 
 func claims_use(p: Player) -> bool:
-	return p == player and not door_here(true).is_empty()
+	return p == player and not door_here(true).is_empty() and not _man_over()
 
 
 func _physics_process(delta: float) -> void:
@@ -82,10 +82,16 @@ func _physics_process(delta: float) -> void:
 			player.wounds.say("E: bang on the door", 1.5)
 		if place != &"":
 			_said_at[place] = now
-	if pressed:
+	if pressed and not _man_over():
 		var any := d if not d.is_empty() else door_here(true)
 		if not any.is_empty():
 			bang(any)
+
+
+## A man down by the door that your view's on, not carried yet: E takes him up, not a bang
+## (PlayerCarry.man_here weighs the two, #1525).
+func _man_over() -> bool:
+	return player.carry != null and not player.carry.carrying() and player.carry.man_here() != null
 
 
 ## Bang on the door `d` (door_here's): the blows, the deed, the inside told. Who heard it.

@@ -106,7 +106,30 @@ func man_here() -> HumanBody:
 			continue
 		best = m
 		best_d = d
+	if best != null and _door_over(best):
+		return null
 	return best
+
+
+## At a door (PlayerKnock's, worth banging on or not) with a man down by it, E is the man's only
+## when your crosshair's on him (#1525: Earl laid just inside the doctor's door took the E meant for a
+## knock): within AIM_DEG of one of his parts; otherwise it's the door's.
+func _door_over(m: HumanBody) -> bool:
+	if player.knock == null or player.camera == null:
+		return false
+	if player.knock.door_here(true).is_empty():
+		return false
+	var eye := player.camera.global_position
+	var view := -player.camera.global_basis.z
+	for n: Variant in m.parts.values():
+		var to := (n as Node3D).global_position - eye
+		if to.length() > 0.01 and rad_to_deg(view.angle_to(to)) < AIM_DEG:
+			return false
+	return true
+
+
+## How near the crosshair a part of him must be for E to be his at a door (degrees).
+const AIM_DEG := 20.0
 
 
 ## Down: on the floor (the ragdoll, or lying posed), not getting up, not a man standing.

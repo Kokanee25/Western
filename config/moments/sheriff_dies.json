@@ -18,7 +18,13 @@
   "hear_m": 7.0,
   "doctor_walk": 1.1,
   "lead_after_s": 2.5,
-  "lead_timeout_s": 40.0,
+  "_lead": "#1525: he leads at your pace: on while you're within follow_m of him (or past him on his way), else he waits in the way, turns to you and calls you through (this_way) after call_s, again after call_again_s, if you're within call_m; no headway for stuck_s (a body across the hall) and he steps on to his next point. You by the cot first: he comes in after you, the room's beats once he's at his place or room_wait_s on.",
+  "follow_m": 4.0,
+  "call_s": 3.0,
+  "call_again_s": 20.0,
+  "call_m": 14.0,
+  "stuck_s": 4.0,
+  "room_wait_s": 15.0,
   "answer_s": 25.0,
   "hold_s": 2.0,
   "hold_wait_s": 12.0,
@@ -28,6 +34,7 @@
   "lines": {
     "sent_for": {"any": ["Harlan! Doc's asking for you. Says the sheriff's sinking."]},
     "body": {"any": ["He was dead when you knocked. I'd not have you think it was the door."]},
+    "this_way": {"_doc": "#1525: he's stopped on his way in and turned back for you", "good": ["This way, Harlan. He's in the back."], "poor": ["Harlan. Back here, and be quick about it."], "left": ["This way. He's in the back room."]},
     "door": {
       "good": ["He's asking for you. He's clear this morning."],
       "poor": ["He's asking for you. He comes and goes. Be quick."],
