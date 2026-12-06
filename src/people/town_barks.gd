@@ -23,7 +23,8 @@ extends RefCounted
 ##   `man` anyone else), a value or a list.
 ## The rules: the most specific line that fits wins (`specificity`, his own pool's one more; then a
 ## line of his own pool before a shared one); a person says a given line once a day; nobody says a line another said in
-## the last `same_line_s`; the speaker must hold the news (view, whom, who_you are his own
+## the last `same_line_s`; nobody hears the same words twice in a town day (`heard`, #1426: the wording
+## gives way to the next, else the line to another); the speaker must hold the news (view, whom, who_you are his own
 ## version's). One bark per group as Harlan passes is ValleyFolk's (`blocked`, `block`), by place.
 ## The wording by the speaker's seed (TownScript.pick).
 
@@ -49,6 +50,13 @@ var block_t: Array[float] = []
 var block_by: Array = []
 ## What was said: [pid, line id, text, on, when].
 var log: Array = []
+## What each man has heard today, Harlan included (#1426, the hearer's side: nobody hears the same words
+## twice in a town day): {"day": the town day, "by": {pid: {key: true}}}; a key is a line's id and words
+## (`key_of`: another wording of it is other words) or a news record's (`news_key`). A new day forgets.
+var heard := {"day": -1, "by": {}}
+## Who'd hear `pid` speak now: (pid: String) -> Array of ids, Harlan's `harlan` (the folk's
+## FolkDayBook.hearers_of; a lab's stand-in world its own). Unset, or ctx `hearers` given, that wins.
+var hearers_of := Callable()
 
 
 func _init(dials: Dictionary = {}) -> void:
@@ -208,19 +216,108 @@ func allowed(pid: String, id: String, day: int, now: float) -> bool:
 
 
 ## The line for `on` that fits `ctx` and the limits allow, said: [id, text] (the wording by his seed,
-## `slots` filled), or [] if none. Counts it as said.
+## the next one on if a hearer's heard that today, `slots` filled), or [] if none. Counts it as said,
+## and as heard by those who'd hear him (ctx `hearers`, else `hearers_of`).
 func pick(on: String, ctx: Dictionary, day: int, now: float, slots: Dictionary = {}) -> Array:
 	var pid := String(ctx.get("pid", ""))
+	var who: Array = ctx["hearers"] if ctx.has("hearers") else hearers(pid)
 	for id: String in fitting(on, ctx):
 		if not allowed(pid, id, day, now):
 			continue
-		var text := TownScript.pick([id], TownScript.seed_of(pid, id), slots)
+		var text := words_for(id, TownScript.seed_of(pid, id), who, day, slots)
 		if text == "":
 			continue
 		mark(pid, id, day, now)
+		hear(who, key_of(id, text), day)
 		log.append([pid, id, text, on, now])
 		return [id, text]
 	return []
+
+
+# --- The hearer's side (#1426) ---------------------------------------------------------------------
+
+## A line said straight from the script, not picked (a manners line, the barkeep's order): its words by
+## `seed` none of those who'd hear `pid` has heard today (`words_for`), counted as heard by them; "" if
+## they've heard them all, unless `must` (a word said every time it's so: the order taken), then the
+## seed's own.
+func words_said(pid: String, id: String, seed: int, day: int, slots: Dictionary = {}, must := false) -> String:
+	var who := hearers(pid)
+	var text := words_for(id, seed, who, day, slots)
+	if text == "" and must:
+		text = TownScript.pick([id], seed, slots)
+	if text != "":
+		hear(who, key_of(id, text), day)
+	return text
+
+
+## The key of a line's words: its id and its text (two wordings of one line are other words).
+static func key_of(id: String, text: String) -> String:
+	return "%s#%d" % [id, text.hash()]
+
+
+static func news_key(rid: int) -> String:
+	return "news:%d" % rid
+
+
+## May the news `rid`, worded `text`, be told in `who`'s hearing: none has heard the item today, nor
+## those words of another (two records' news can read the same: "Two shots, by the saloon.").
+func news_fresh(who: Array, rid: int, text: String, day: int) -> bool:
+	return not any_heard(who, news_key(rid), day) and (text == "" or not any_heard(who, key_of("news", text), day))
+
+
+func hear_news(who: Array, rid: int, text: String, day: int) -> void:
+	hear(who, news_key(rid), day)
+	if text != "":
+		hear(who, key_of("news", text), day)
+
+
+## Those who'd hear `pid` speak now (`hearers_of`), him left out.
+func hearers(pid: String) -> Array:
+	if not hearers_of.is_valid():
+		return []
+	var out: Array = []
+	for h: Variant in hearers_of.call(pid):
+		if String(h) != pid:
+			out.append(String(h))
+	return out
+
+
+func _today(day: int) -> Dictionary:
+	if int(heard.day) != day:
+		heard = {"day": day, "by": {}}
+	return heard.by
+
+
+## Has any of `who` heard `key` today?
+func any_heard(who: Array, key: String, day: int) -> bool:
+	var by := _today(day)
+	for h: Variant in who:
+		if (by.get(String(h), {}) as Dictionary).has(key):
+			return true
+	return false
+
+
+## `who` have heard `key` today.
+func hear(who: Array, key: String, day: int) -> void:
+	var by := _today(day)
+	for h: Variant in who:
+		var k := String(h)
+		if not by.has(k):
+			by[k] = {}
+		by[k][key] = true
+
+
+## `id`'s words by `seed` (TownScript.pick, `slots` and `facts` as its) that none of `who` has heard today:
+## the seed's wording, else the next on round its wordings; "" if they've heard them all.
+func words_for(id: String, seed: int, who: Array, day: int, slots: Dictionary = {}, facts: Array = []) -> String:
+	var n := maxi(1, TownScript.words(id).size())
+	for k in n:
+		var text := TownScript.pick([id], seed + k, slots, facts)
+		if text == "":
+			return ""
+		if who.is_empty() or not any_heard(who, key_of(id, text), day):
+			return text
+	return ""
 
 
 ## Count `id` as said by `pid` (a line said another way still keeps the limits).
@@ -287,9 +384,11 @@ func clear_far(harlan: Vector3, now := -1.0) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"said": said.duplicate(true), "said_ever": said_ever.duplicate(true)}
+	return {"said": said.duplicate(true), "said_ever": said_ever.duplicate(true), "heard": heard.duplicate(true)}
 
 
 func from_dict(d: Dictionary) -> void:
 	said = (d.get("said", {}) as Dictionary).duplicate(true)
 	said_ever = (d.get("said_ever", {}) as Dictionary).duplicate(true)
+	var h: Dictionary = d.get("heard", {})
+	heard = {"day": int(h.get("day", -1)), "by": (h.get("by", {}) as Dictionary).duplicate(true)}
