@@ -7,7 +7,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's facts in and out, asked at a plain
   start, each dawn and after a load (`--missions`; tests `Missions.forced`). Played whole (#1390): `test_slice_whole*.gd`. Open: a hideout ridden off from
   comes back only on a load; `Missions.now` says `evening` on the camp's day till you meet Joe.
-- **The sheriff on the road** (#746, `--mission=sheriff`): waiting on Sean, #755.
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
@@ -60,17 +59,24 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   E at a bed (group `beds`: spec `use: sleep` points) sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a
   plain start; `load_slot` reloads with it. A hurt man indoors stays hurt (`ValleyFolk.kept`, run on by the clock;
   can't stand: laid up; dead in there: `died_indoors`). A kit prop's contents are kept (`contents`: level, let go;
+  a barrel knocked over whole loads shut, #1315). The gun in hand loads back (#1584). Open: the doctor doesn't tend a
+  laid-up man; Harlan's bed once #1126's spec has a `sleep` point.
   a barrel knocked over whole loads shut, #1315). The gun in hand loads back (#1584). Open: the doctor doesn't tend a laid-up man; the brief's
   "Not yet"; Harlan's bed once #1126's spec has a `sleep` point.
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.
-- **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): No Law's murder, the cabin, a card hand's
-  chairs. Not yet: No Justice's camp and hideout, the sheriff's scenes, the funeral (#1050's handover).
+- **Scenes that hold their cast** (#1050, #1069, `SceneHold`; LAYOUT "src/people"): No Law's murder, the cabin, a card
+  hand's chairs, the camp, the road's doctor's, the deathbed. Not the hideout or the funeral (why: LAYOUT).
+- **One cast between the acts** (#1526, `test_cast_holds.gd`): the road's sheriff is got in before "The doctor takes
+  him in" and handed to the town as `dying_sheriff`; Earl (by morning) and the dead sheriff to the undertaker's out of
+  your view; the funeral gathers from 08:00 on foot. Open: the dead aren't in the undertaker's (out of the world); a
+  save between days 1 and 2 loads the folk's own sheriff (same man, shaped by care); the doctor doesn't tend him.
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone, then `--files=`. A new static holding nodes or world state is cleared in
   `GameReset.clear_world` (#1584). A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. A conflicted one: `pr_current.yml` too (#1550). Left: #1332.
+
 - **The Bridge Is Out, stretch** (#1383-#1399, landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
@@ -89,7 +95,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 ## Traps
 - A collapse that changes with test order: run it after `test_collapse_steady`'s `_churn` (#1357).
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
-- A red only CI shows: replay its shard's earlier files (#1284); fails alike to the digit: the test's own walker loops, or a wall clock (#1568).
+- A red only CI shows: replay its shard's earlier files (#1284) on one worker thread, as CI (#1595; `--repeat=N`); fails alike
+  to the digit: the test's own walker loops, or a wall clock (#1568).
 - A test that places you by a body: measure the margin to E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked on main (5998).
 - Native plugin (#1585): lock with `sync::lock` (recovers poison), never `.lock().unwrap()`; `sort_by` floats with
   `total_cmp`; borrowed work across threads is `pool::each`, never threads spawned per call.

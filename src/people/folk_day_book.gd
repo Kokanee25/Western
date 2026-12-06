@@ -647,12 +647,11 @@ func _morning_step(h: float) -> void:
 		_story("nolaw.morning", true)
 	if vf.state.get(&"earl") == &"dead" and not vf.gone_for_good.has(&"earl"):
 		var earl := vf.roster.folk_man(&"earl")
-		# Laid out in the doctor's front room (#1057): there under his sheet till the sheriff's scene is
-		# over (you pass him on the way in), then the undertaker's.
-		var kept: bool = vf.laid.has(&"earl") and StoryState.get_fact("nolaw.sheriff") != "dead"
-		# Not off your shoulder (PlayerCarry, #1081): carried or dragged, he's with whoever has him,
-		# seen or not (over your shoulder he's beside you, out of your view).
-		kept = kept or (earl != null and earl.dragged_by != null)
+		# Laid out in the doctor's front room (#1057) he goes to the undertaker's overnight too (#1526: he
+		# lay by the door on day 2 when the facts had him at the undertaker's): the doctor's word about
+		# him is said at his door (SheriffDies.door_lines). Not off your shoulder (PlayerCarry, #1081):
+		# carried or dragged, he's with whoever has him, seen or not.
+		var kept: bool = earl != null and earl.dragged_by != null
 		if not kept and (earl == null or not _you_see(_body_at(earl), float(md.get("unseen_m", 30.0)))):
 			to_undertaker(&"earl")
 	if (vf.sheriff_scene == null or not is_instance_valid(vf.sheriff_scene)) and not StoryState.has_fact("nolaw.sheriff") \
@@ -730,12 +729,16 @@ func _funeral_step(h: float) -> void:
 	var due := died + int(fd.get("days_after", 1))
 	var day := vf._clock.day if vf._clock and is_instance_valid(vf._clock) else 1
 	var hours: Array = fd.get("hours", [10.0, 11.5])
-	if day < due or (day == due and h < float(hours[0])):
+	# The mourners set out `gather_h` before the service (#1526: they walk up, they don't pop in at 10:00).
+	var from := float(hours[0]) - float(fd.get("gather_h", 0.0))
+	if day < due or (day == due and h < from):
 		var when := "today" if day == due else ("tomorrow" if day == due - 1 else "later")
 		if StoryState.get_fact("nolaw.funeral_due") != when:
 			_story("nolaw.funeral_due", when)
-	elif day == due and in_hours(h, hours):
-		start_funeral()
+	elif day == due and in_hours(h, [from, float(hours[1])]):
+		if StoryState.get_fact("nolaw.funeral_due") != "today":
+			_story("nolaw.funeral_due", "today")
+		start_funeral({"wait_hour": h < float(hours[0])})
 	else:
 		start_funeral({"over": true})
 

@@ -375,8 +375,8 @@ func test_a_bang_on_the_doctors_door_is_heard_by_the_doctor() -> void:
 
 
 ## The night whole: Cody's ball leaves Earl breathing; the barkeep sends you; you drag him to the
-## doctor's, bang, the doctor opens and says it; Earl laid in the front room; in the morning he's
-## there when you go in to the sheriff, and the doctor says his word by him.
+## doctor's, bang, the doctor opens and says it; Earl laid in the front room; by morning he's at the
+## undertaker's (#1526), and the doctor says his word about him at his door.
 func test_the_night_earl_carried_to_the_doctors_and_there_in_the_morning() -> void:
 	ValleyFolk.murder_auto = true
 	await _at(21.0)
@@ -472,25 +472,27 @@ func test_the_night_earl_carried_to_the_doctors_and_there_in_the_morning() -> vo
 	check_eq(StoryState.get_fact("nolaw.earl"), "doctor's", "nolaw.earl")
 	check(f.laid.has(&"earl"), "laid out under a sheet")
 	check(c.in_front_room(ValleyFolk._body_at(earl)), "in the front room")
-	# The morning: still there; the sheriff's scene; the doctor's word by him; then the undertaker's.
+	# The morning (#1526): he went to the undertaker's overnight; the sheriff's scene; the doctor's word
+	# about him at his door, not by a body that isn't there.
 	StoryState.set_fact("nolaw.murder", "done")
 	p.global_position = c.door_point() + Vector3(-14.0, 0.0, -5.0)
 	p.global_position.y = f.ground(p.global_position.x, p.global_position.z) + 0.1
+	p.rotation.y = atan2(1.0, 0.0)  # facing west, away
 	await _at(7.0)
 	await _at(7.6)
 	check(StoryState.has_fact("nolaw.morning"), "the morning")
-	check(f.folk_man(&"earl") == earl and f.laid.has(&"earl"), "Earl's body still in the front room (%s)" % f.state.get(&"earl"))
+	check(f.folk_man(&"earl") == null and not f.laid.has(&"earl") and f.gone_for_good.has(&"earl"), "Earl's at the undertaker's by morning (%s)" % f.state.get(&"earl"))
+	check_eq(StoryState.get_fact("nolaw.earl"), "undertaker", "nolaw.earl")
 	var sd := await wait_until(func() -> bool: return f.sheriff_scene != null, 60 * 10)
 	check(sd, "the sheriff's scene starts")
 	if not sd:
 		return
 	var s := f.sheriff_scene as SheriffDies
-	# In at the doctor's door, past Earl, behind the doctor.
-	p.global_position = c.door_point() + Vector3.UP * 0.05
-	await physics_frames(10)
-	await _walk([c._local([4.71, 0.6]), c._local([4.62, 2.0])], 15.0)
-	var word := await wait_until(func() -> bool: return said.any(func(x: Array) -> bool: return x[1].begins_with("He was dead when you knocked")), 60 * 10)
-	check(word, "the doctor's word by the body (%s)" % [s.timeline])
+	# To the doctor at his door.
+	p.global_position = c.door_point() + Vector3(-2.0, 0.05, -2.0)
+	p.rotation.y = atan2(-1.0, 0.0)
+	var word := await wait_until(func() -> bool: return said.any(func(x: Array) -> bool: return x[1].begins_with("He was dead when you knocked")), 60 * 20)
+	check(word, "the doctor's word about him at the door (%s)" % [s.timeline])
 
 
 ## #1248 (the blind playtest, 2026-11-25): you didn't carry Earl, he bled out on the floor, and two

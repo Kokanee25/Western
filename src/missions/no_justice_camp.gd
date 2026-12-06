@@ -43,6 +43,8 @@ var _waiting := false
 ## they would (the doctor takes cover; the cowboy, armed, answers); Joe takes it in his own way
 ## (CompanionBrain: ducks, "Stop", and fires back if you keep on). The talk waits till it's quiet.
 var hold: SceneHold
+## The camp's hold (#1069), after the office's.
+var camp_hold: SceneHold
 var broken_at := -INF
 var _quiet_from := -INF
 var _walk: Array[Vector3] = []
@@ -440,7 +442,25 @@ func _at_camp_start() -> void:
 	_beat = 0
 	_next_t = t + 1.0
 	fact("nojustice.camp", "came")
+	_hold_camp()
 	_go(&"camp")
+
+
+## The camp held as a scene (SceneHold, #1069): Joe its cast, walked by the scene to the survivors and
+## back; its zone the camp and the ground out to them. Your shot or your gun drawn lets him go (his own
+## man: CompanionBrain minds it); the camp's beats wait till it's been quiet `quiet_s`, then it has
+## him again. Nobody else's armed here (keep_armed off: #1050's cabin fault), nobody to make way.
+func _hold_camp() -> void:
+	if camp_hold != null and is_instance_valid(camp_hold) and camp_hold.on:
+		return
+	var cd: Dictionary = data.get("camp", {})
+	camp_hold = SceneHold.claim(self, {"label": &"no_justice_camp", "cast": [joe],
+			"centre": _camp_point(0.0, float(cd.get("survivors_on_m", 22.0)) * 0.5),
+			"radius": float(cd.get("hold_m", 26.0)), "breaks": [&"shot", &"draw"], "make_way": false, "keep_armed": false})
+	camp_hold.broken.connect(func(why: StringName) -> void:
+		broken_at = t
+		_quiet_from = t
+		_note("the camp broken (%s): Joe's his own man till it's quiet" % why))
 
 
 ## The raid's damage: kit props tipped and charred about the camp, and real balls put through some.
@@ -497,6 +517,10 @@ func _shoot_holes() -> void:
 
 
 func _camp_step(p: Player, delta: float) -> void:
+	if camp_hold != null and is_instance_valid(camp_hold) and not camp_hold.on and camp_hold.why != &"done":
+		if _shaken() or joe_brain.turned:
+			return
+		_hold_camp()  # quiet again: the scene has him again
 	if not _walk.is_empty():
 		_walk_joe(_joe_walk(), delta)
 	_look_at_joe(p, delta)
@@ -553,6 +577,8 @@ func _do(what: String) -> void:
 			if not StoryState.has_fact("nojustice.knew_the_way"):
 				fact("nojustice.knew_the_way", StoryState.get_fact("nolaw.followed", false) == true)
 			prompt(String(_prompts().get("trail", "")), 6.0)
+			if camp_hold != null and is_instance_valid(camp_hold):
+				camp_hold.release()
 			joe_brain.held = false  # with you again
 			_finish(&"done")
 			_next_act()

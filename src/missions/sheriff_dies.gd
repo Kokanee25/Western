@@ -26,6 +26,8 @@ var sheriff: HumanBody
 var doctor: HumanBody
 var wife: HumanBody
 var runner: HumanBody
+## The road's own sheriff (handed in on day 1), not one taken for the scene (#1526).
+var from_road := false
 var cot: KitProp
 var chair: KitProp
 var answer := ""
@@ -48,6 +50,16 @@ var _lead_wait := 0.0
 var _called_t := -INF
 var _stuck_t := 0.0
 var _cot_t := 0.0
+## The scene's hold on its cast (SceneHold, #1069): the doctor, the wife, the runner.
+var hold: SceneHold
+## Broken (your shot or hand on them): when; the room's beats stop and he goes on his gut's clock.
+var _broken_t := -1.0
+## After his death (#1526): seconds since; the body gone to the undertaker's; the wife and the doctor
+## gone home (out of your sight).
+var _after_t := 0.0
+var body_gone := false
+var _wife_gone := false
+var _doctor_gone := false
 ## From the oath on, a nod or shake counts before its prompt (`_early`, taken when the wait starts).
 var _early_from := false
 var _early := ""
@@ -78,6 +90,7 @@ func begin() -> void:
 	fact("nolaw.sheriff", "dying")
 	_make_room()
 	_make_men()
+	_claim_hold()
 	add_to_group(&"claims_use")
 	_go(&"send")
 
@@ -137,22 +150,12 @@ func _set_up_morning() -> void:
 
 ## The cot (the room's own if it has one, else one put there) and the chair by it.
 func _make_room() -> void:
-	var cp := _use_point(String(data.get("cot", "cot_1")))
+	var made: Array[Node] = []
+	cot = room_cot(building, street, data, made)
+	for n: Node in made:
+		if n.name == "SheriffsCot" and not n.has_meta(&"road"):
+			_made.append(n)  # (one the road's hand-in put there is the room's now: left be)
 	var bp := _use_point(String(data.get("bedside", "bedside")))
-	var basis := building.global_basis
-	var cot_at := cp.global_position if cp else _local([0.6, 9.8])
-	for s: Node in get_tree().get_nodes_in_group(&"structures"):
-		var kp := s as KitProp
-		if kp and kp.definition.get("id", "") == "iron_cot" and kp.global_position.distance_to(cot_at) < 1.2:
-			cot = kp
-			break
-	if cot == null:
-		cot = PropKit.make(&"iron_cot")
-		cot.name = "SheriffsCot"
-		# The cot's head at its -z; the building's +z runs back: its head toward the room's front.
-		cot.transform = Transform3D(basis, Vector3(cot_at.x, cot_at.y - 0.02, cot_at.z))
-		street.add_child(cot)
-		_made.append(cot)
 	var chair_at := bp.global_position if bp else _local([2.0, 10.5])
 	# The room's own chair by the bed if it has one (#844: the doctor's dressing puts his bentwood at
 	# the bedside point), as the cot.
@@ -172,12 +175,37 @@ func _make_room() -> void:
 		_made.append(chair)
 
 
-## The tick's top and the cot's length (its own space): where he lies.
-func _cot_bed() -> Array:
+## The sick room's cot in the doctor's `building` (#1526: the road's hand-in lays the sheriff on it on
+## day 1, this scene finds him there on day 2): the room's own iron cot at the data's `cot` point if
+## the props lane has put one, else one made there (appended to `made`), a child of `street`.
+static func room_cot(building: Node3D, street: Node3D, d: Dictionary, made: Array[Node] = []) -> KitProp:
+	var cp := building.find_child(String(d.get("cot", "cot_1")), true, false) as Node3D
+	var cot_at := cp.global_position if cp else building.global_transform * Vector3(0.6, 0.95, 9.8)
+	for s: Node in building.get_tree().get_nodes_in_group(&"structures"):
+		var kp := s as KitProp
+		if kp and is_instance_valid(kp) and not kp.is_queued_for_deletion() and kp.definition.get("id", "") == "iron_cot" \
+				and kp.global_position.distance_to(cot_at) < 1.2:
+			return kp
+	var cot := PropKit.make(&"iron_cot")
+	cot.name = "SheriffsCot"
+	# The cot's head at its -z; the building's +z runs back: its head toward the room's front.
+	cot.transform = Transform3D(building.global_basis, Vector3(cot_at.x, cot_at.y - 0.02, cot_at.z))
+	street.add_child(cot)
+	made.append(cot)
+	return cot
+
+
+## A man laid on his back on `cot` (HumanBody's `on_back`), his feet at its foot (+z), his head on
+## the pillow (-z).
+static func lay_on(man: HumanBody, cot: KitProp) -> void:
 	var b := PropKit.bounds(cot.definition)
 	var seat: Dictionary = cot.definition.get("seat", {})
 	var top := float((seat.get("at", [0, 0.55, 0]) as Array)[1])
-	return [top, b.position.z, b.end.z]
+	var foot := cot.global_transform * Vector3(0.0, top, b.end.z - 0.12)
+	var head := cot.global_transform * Vector3(0.0, top, b.position.z)
+	# Facing his head's way the rig lies head toward his +z: turn him to face his feet.
+	man.global_transform = Transform3D(Basis(Vector3.UP, atan2(-(foot - head).x, -(foot - head).z)), foot)
+	man.set_pose(&"on_back")
 
 
 func _make_men() -> void:
@@ -188,27 +216,32 @@ func _make_men() -> void:
 	if wife:
 		wife.global_position = Seating.spot(chair)
 		Seating.sit_step(wife, chair, 0.0)
-	# The sheriff on his back, his feet at the cot's foot (+z), his head on the pillow (-z).
-	var bed := _cot_bed()
-	var foot := cot.global_transform * Vector3(0.0, float(bed[0]), float(bed[2]) - 0.12)
-	var head := cot.global_transform * Vector3(0.0, float(bed[0]), float(bed[1]))
-	sheriff = folk.take(&"dying_sheriff", foot, head)
+	# One sheriff (#1526): the road's man, handed in to the town on day 1 (SheriffOnRoad._hand_in) and
+	# on this cot since, is this scene's; only with no road (its own start, a load) is he taken.
+	sheriff = folk.folk_man(&"dying_sheriff")
+	from_road = sheriff != null and folk.state.get(&"dying_sheriff") == &"act" and sheriff.physiology.alive
+	if not from_road:
+		sheriff = folk.take(&"dying_sheriff", cot.global_position, cot.global_position + cot.global_basis.z)
 	if sheriff:
-		# Facing his head's way the rig lies head toward his +z: turn him to face his feet.
-		sheriff.global_transform = Transform3D(Basis(Vector3.UP, atan2(-(foot - head).x, -(foot - head).z)), foot)
-		sheriff.set_pose(&"on_back")
+		lay_on(sheriff, cot)
 		_shape_body()
 	for m: HumanBody in [doctor, wife, sheriff]:
 		if m == null:
 			_note("a man's missing")
-	_note("set: the cot, the wife, the doctor at his door; care %s" % care)
+	_note("set: the cot, the wife, the doctor at his door; care %s%s" % [care, " (the road's sheriff)" if from_road else ""])
 
 
 ## His body: the road's wound (not bleeding now, the doctor's work), what he'd lost by care, the
 ## gut's clock held till he goes.
 func _shape_body() -> void:
-	var road: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/the_sheriff.json"))
 	var phys := sheriff.physiology
+	if from_road:
+		# His own body from the road (what he lost there, its wound): the doctor's work holds it.
+		phys.bleeds.clear()
+		phys.gut_seconds = -1.0
+		sheriff.set_pose(&"on_back")
+		return
+	var road: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/the_sheriff.json"))
 	SheriffOnRoad.shape_wound(phys, (road as Dictionary).get("wound", {}) if road is Dictionary else {})
 	var w: Dictionary = data.get("wound", {})
 	phys.bleeds.clear()
@@ -228,6 +261,10 @@ func _physics_process(delta: float) -> void:
 	card_step(delta)
 	if done:
 		_runner_step(delta)
+		_after_step(delta)
+		return
+	if _broken_t >= 0.0:
+		_broken_step()
 		return
 	for m: HumanBody in [doctor, wife, sheriff, runner]:
 		if m != null and is_instance_valid(m):
@@ -286,6 +323,8 @@ func _send_step(p: Player) -> void:
 		if runner == null:
 			_go(&"go")
 			return
+		if hold != null and hold.on:
+			hold.add_cast(runner)
 		state_t = 0.0
 		_note("the runner comes for you")
 	var d := _flat(runner.global_position, p.global_position)
@@ -427,6 +466,13 @@ func door_lines() -> Array:
 		q.append(["doctor", "door_table", "any"])
 	if care == GOOD:
 		q.append(["sheriff", "heard", "clear"])
+	# Earl, carried here and dead at the door or in the front room, went to the undertaker's overnight
+	# (#1526): the doctor's word about him at the door, not by a body that isn't there.
+	if not _earl_said and String(StoryState.get_fact("nolaw.carried_earl", "")) == "yes" \
+			and String(StoryState.get_fact("nolaw.earl_died", "")) in ["door", "front_room"] \
+			and folk != null and not folk.laid.has(&"earl"):
+		_earl_said = true
+		q.push_front(["doctor", "body", "any"])
 	return q
 
 
@@ -622,6 +668,9 @@ func result() -> Dictionary:
 		r["sheriff"] = {"alive": sheriff.physiology.alive, "conscious": sheriff.physiology.is_conscious(),
 				"loss": snappedf(sheriff.physiology.blood_loss(), 0.001), "pose": String(sheriff.pose), "limp": sheriff.limp,
 				"at": [snappedf(sheriff.global_position.x, 0.01), snappedf(sheriff.global_position.y, 0.01), snappedf(sheriff.global_position.z, 0.01)]}
+	r["from_road"] = from_road
+	r["body_gone"] = body_gone
+	r["hold"] = hold.report() if hold != null and is_instance_valid(hold) else {}
 	r["story"] = StoryState.to_dict().facts
 	r["timeline"] = timeline.slice(-14)
 	return r
@@ -643,6 +692,83 @@ func hand_over() -> void:
 		if is_instance_valid(n):
 			n.queue_free()
 	queue_free()
+
+
+# --- The hold (SceneHold, #1069) ---------------------------------------------------------------
+
+## Its quiet zone the doctor's house (centred in it, not on its origin: #1050's cabin fault), its cast
+## brainless and walked by the scene. Your ball or your hand on them breaks it (`breaks` shot, hit): a
+## gun drawn or you by the cot are the scene's own (the oath's asked with you armed; you hold him).
+func _claim_hold() -> void:
+	# (Not the dying man: on his back on the cot he's nowhere to go, and no brain to give him.)
+	var cast: Array = []
+	for m: HumanBody in [doctor, wife]:
+		if m != null:
+			cast.append(m)
+	hold = SceneHold.claim(self, {"label": &"sheriff_dies", "cast": cast,
+			"centre": _local(data.get("hold_at", [3.5, 6.0])), "radius": float(data.get("hold_m", 9.0)),
+			"breaks": [&"shot", &"hit"]})
+	hold.broken.connect(_on_hold_broken)
+
+
+## Broken: the wife and the doctor are their own (they take fright as townsfolk do); his words end,
+## and he goes on his gut's clock (`broken_die_s`), the oath unanswered.
+func _on_hold_broken(why: StringName) -> void:
+	_broken_t = t
+	_wait = &""
+	fact("nolaw.sheriff_broken", String(why))
+	_note("the sick room broken (%s): the wife and the doctor their own" % why)
+
+
+func _broken_step() -> void:
+	if t - _broken_t < float(data.get("broken_die_s", 45.0)) * _pace():
+		return
+	if StoryState.get_fact("nolaw.sheriff") != "dead":
+		_do("die")
+	_do("end")
+
+
+## After he's died (#1526: on day 4 he was still in the bed, his wife beside him): she sits with him
+## (`after_min_s`), then, out of your sight, his body's taken to the undertaker's (the box, the grave
+## tomorrow) and she goes home; the doctor goes back to his day as soon as you can't see him go.
+func _after_step(delta: float) -> void:
+	if folk == null or not is_instance_valid(folk) or StoryState.get_fact("nolaw.sheriff") != "dead":
+		return
+	_after_t += delta
+	var seen_m := float(data.get("after_seen_m", 25.0))
+	if not _doctor_gone and _gone_unseen(doctor, &"doctor", seen_m):
+		_doctor_gone = true
+		doctor = null
+	if _after_t < float(data.get("after_min_s", 60.0)) * _pace():
+		return
+	if not body_gone and sheriff and is_instance_valid(sheriff) and not folk._you_see(ValleyFolk._body_at(sheriff), seen_m):
+		body_gone = true
+		sheriff = null
+		folk.to_undertaker(&"dying_sheriff")
+		fact("nolaw.sheriff_body", "undertaker")
+		_note("his body to the undertaker's")
+	if body_gone and not _wife_gone:
+		if wife and is_instance_valid(wife) and chair and is_instance_valid(chair) and chair.seated == wife \
+				and not folk._you_see(wife.global_position, seen_m):
+			Seating.stand_up(wife, chair)
+		if _gone_unseen(wife, &"wife", seen_m):
+			_wife_gone = true
+			wife = null
+	if body_gone and _wife_gone and _doctor_gone and hold != null and hold.on:
+		hold.release()
+
+
+## An act's man out of the world back to the folk (a day man to his day), once you can't see him.
+func _gone_unseen(man: HumanBody, id: StringName, seen_m: float) -> bool:
+	if man == null or not is_instance_valid(man) or folk.state.get(id) != &"act":
+		return true
+	if folk._you_see(man.global_position, seen_m):
+		return false
+	if hold != null and man in hold.cast:
+		hold.let_out(man)
+	folk.give_back(id)
+	_note("%s home" % id)
+	return true
 
 
 ## Take back its men and props (the bridge, the tests).
