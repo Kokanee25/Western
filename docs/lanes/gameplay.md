@@ -33,7 +33,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
   x 1000 days); `--proposed` (#1434) adds the people with a card and no body. Heard twice (#1426, done): the hearer
   remembers (`TownBarks.heard`); left: `verb_unanswered` carried_earl (kindness says nothing), `sensed_unseen` ~160.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens; `run.py`, `--proposed`.
 - **The town's cards** (#1434, #1508): docs/story/people.json, 60 people with `ties`, checked against
   `docs/story/CANON.md`. Waits on Sean's Person OK (#1438).
 - **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`): a tag a line, a
@@ -48,11 +47,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
 - **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-9 done): what moves a body must `wake()` it. Next:
   way-finding whole in a tick. Traps: GDScript doesn't scale on the pool; lap by renamed wrappers; A/B fight by fight.
-- **Combat** (audit plan C1-C9): C1-C4 done (C4's playtest `docs/playtests/2026-12-02-saloon-b-combat.md`, faults
-  #1459); Sean's card waits (#1460). Bridge: `gf_play saloon_b seed=N ...` with `--game-args=--world=valley`. Open
-  (#633). Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-9 done): what moves a body must `wake()` it. Saloon B
-  8/12 clean (gate 9); next: way-finding in a tick. **Traps:** GDScript doesn't scale on the pool; A/B fight by fight.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`. Who follows you rides with you, or it waits for him (#1530).
@@ -78,13 +72,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
 ## Open problems
-- **The valley's people tests** (#925): sample a people test's odds by running its scene many times in one
-  process, each start shifted a few frames (#1248: a run here is deterministic; CI's shard order isn't).
-  Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members toward N; CI draws differently (#1094);
-  a kit chair's pieces keep exceptions to freed bodies. `--only=a,b,c` takes a list; `-- --no-buildings`.
+- **The valley's people tests** (#925): sample a test's odds by its scene run many times, starts shifted (#1248).
+  Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
   (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
-- **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py` (LAYOUT "CI"); ~870 after #1519; next cut: superseded men (s1 beside s2).
+- **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py`; ~870; next cut: superseded men.
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule; pushes only with `PR_BOT_TOKEN`, else
   asks the session to merge main in; pr_red sweeps held/green-unmerged PRs.
 - **Exports** (#1586): `experiments/` excluded; a lab's hook in the game checks `ResourceLoader.exists`.
@@ -102,7 +94,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
 - A red only CI shows: replay its shard's earlier files (#1284) on one worker thread, as CI (#1595; `--repeat=N`); fails alike
   to the digit: the test's own walker loops, or a wall clock (#1568).
-- A test that places you by a body: measure the margin to E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked on main (5998).
+- A test placing you by a body: mind E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked.
 - Native plugin (#1585): lock with `sync::lock` (recovers poison), never `.lock().unwrap()`; `sort_by` floats with
   `total_cmp`; borrowed work across threads is `pool::each`, never threads spawned per call.
 - A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.
