@@ -21,8 +21,16 @@ extends Node
 ## The horse: yours, made at the hitch nearest where you start; any tied horse (a mission's too)
 ## offers the list, and wherever you rode from, yours is the one stood at the rail you arrive at.
 ## The dev bridge's `ride PLACE` does the same from a horse (`ride` alone lists what's offered).
+##
+## Who's with you rides with you (#1530: Joe left a kilometre back on the camp's trail): a companion
+## following you (CompanionBrain, its `leader` you, not told to wait nor held by a scene) within
+## `with_m` is put down beside you at the rail; one following but further off, the ride waits for
+## ("Not without Joe: he's not up with you yet.").
 
 signal rode(from: StringName, to: StringName, seconds: float)
+## At the black, you (and whoever rides with you) just put down at `to`'s rail: an act whose way this
+## was starts here, under the fade (#1530: the hideout from the camp's trail).
+signal arrived(to: StringName)
 
 const CONFIG := "res://config/ride_there.json"
 
@@ -300,6 +308,9 @@ func refusal() -> String:
 	var foe := hostile_near()
 	if foe != "":
 		return "Not with %s after you." % foe
+	var behind := companions(p, false)
+	if not behind.is_empty():
+		return String(data.get("wait_line", "Not without %s: he's not up with you yet.")) % _name_of(behind[0])
 	for n: Node in get_tree().get_nodes_in_group(&"moment"):
 		if n is Act and not (n as Act).done and n.is_inside_tree():
 			var why := (n as Act).ride_refusal()
@@ -311,6 +322,27 @@ func refusal() -> String:
 			if why != "":
 				return why
 	return ""
+
+
+## The men following you (CompanionBrain with you its leader, not waiting, not held, standing): with
+## `near` those within `with_m` (they ride with you), else those further off (the ride waits for them).
+func companions(p: Player, near := true) -> Array[HumanBody]:
+	var out: Array[HumanBody] = []
+	var reach := float(data.get("with_m", 30.0))
+	for n: Node in get_tree().get_nodes_in_group(&"people"):
+		var m := n as HumanBody
+		if m == null or not m.is_inside_tree() or not m.physiology.is_conscious():
+			continue
+		var b := m.get_node_or_null(^"Brain") as CompanionBrain
+		if b == null or b.leader != p or b.held or b.turned or b.wait_at != Vector3.INF:
+			continue
+		if (_flat(m.global_position, p.global_position) <= reach) == near:
+			out.append(m)
+	return out
+
+
+static func _name_of(m: HumanBody) -> String:
+	return String(m.person_id).capitalize()
 
 
 ## Who's hostile to you and knows where you are, within `hostile_m` ("" : nobody): "a man" or his
@@ -413,6 +445,7 @@ func ride(id: StringName) -> String:
 	_going = {"to": id, "from": horse_at if _from_horse == horse else &"", "metres": snappedf(r.metres, 1.0),
 			"seconds": snappedf(r.seconds, 1.0), "from_clock": c.get_clock_text() if c else "",
 			"beats": beats, "refused": ""}
+	_going["with"] = companions(p)
 	if _from_horse == null:
 		_from_horse = horse_here()
 	state = &"out"
@@ -444,6 +477,17 @@ func _arrive() -> void:
 	p.velocity = Vector3.ZERO
 	var look: Vector3 = s.look
 	p.rotation.y = atan2(-(look.x - at.x), -(look.z - at.z))
+	# Who rode with you, down beside you (a step back and to the side, each his own).
+	var side := 1.0
+	for m: Variant in _going.get("with", []):
+		if not is_instance_valid(m) or not (m as HumanBody).is_inside_tree():
+			continue
+		var man := m as HumanBody
+		var back := p.global_transform.basis.z
+		var right := Vector3.UP.cross(back).normalized()
+		man.global_position = p.clear_spot_near(p.global_position + back * 2.0 + right * 1.6 * side, 2.5)
+		man.rotation.y = p.rotation.y
+		side = -side
 	# Your own wounds ran on (bleeding a little, you're down that much more).
 	if p.wounds and p.wounds.physiology and p.wounds.physiology.alive:
 		p.wounds.physiology.pass_time(float(_going.seconds))
@@ -451,6 +495,7 @@ func _arrive() -> void:
 	StoryState.set_fact("known.%s" % id, true, c.day if c else 1, c.time_of_day if c else -1.0)
 	_going["to_clock"] = c.get_clock_text() if c else ""
 	_card.text = "You ride to %s." % s.name
+	arrived.emit(id)
 
 
 func _done() -> void:
@@ -471,6 +516,8 @@ func _done() -> void:
 	last["to"] = String(id)
 	last["from"] = String(last.get("from", ""))
 	last["beats"] = (_going.get("beats", []) as Array).map(func(b: Dictionary) -> String: return String(b.get("what", "")))
+	last["with"] = (_going.get("with", []) as Array).filter(func(m: Variant) -> bool: return is_instance_valid(m)) \
+			.map(func(m: Variant) -> String: return String((m as HumanBody).person_id))
 	rides += 1
 	rode.emit(StringName(last.from), id, float(_going.seconds))
 

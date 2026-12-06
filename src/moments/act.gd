@@ -121,10 +121,14 @@ func card_up() -> bool:
 
 ## Why you can't ride off ("Ride there", #1120: RideThere asks every running act): "" lets you go
 ## (the data's `"ride": "ok"`); else the data's `ride_no`, or a line that this isn't done with.
+## (An act's `ride` may be its own card's numbers, a dictionary: #1530's playtest, `String(...)` of it
+## threw at the camp each time the list was asked.)
 func ride_refusal() -> String:
-	if String(data.get("ride", "")) == "ok":
+	var ok: Variant = data.get("ride", "")
+	if (ok is String or ok is StringName) and String(ok) == "ok":
 		return ""
-	return String(data.get("ride_no", "Not now: there's something here to see through."))
+	var no: Variant = data.get("ride_no", "")
+	return String(no) if (no is String or no is StringName) and String(no) != "" else "Not now: there's something here to see through."
 
 
 ## The card's own clock (call each tick).
