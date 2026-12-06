@@ -28,12 +28,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   wait on Sean's OK. Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
 - **The law's verbs** (#1433, `TownLaw`, done): lines PROPOSED; unjudged on screen; no townsman starts a fight in the
   game yet. Next: Sean's call.
-- **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): Earl's chair,
-  the empty chair, a chair knocked over, mud, a man's bar spot, a stare, a wreck, a won pot, a kindness; each sensed,
-  answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
-  (`test_manners_valley`); the stare only in the saloon's room. Bench "Step 6"; 82 lines PROPOSED (#1150). Open: no wet
-  street or mop in saloon B (mud dormant); row 10 not built.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens; `--proposed` (#1434).
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
   answered by temper or regard (`rude` capped at wary), saved. Open: mud dormant in saloon B; row 10 not built.
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
