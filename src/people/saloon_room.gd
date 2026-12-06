@@ -495,6 +495,8 @@ func _sound(id: StringName, man: HumanBody, bit: String, at := Vector3.INF) -> A
 
 func _due(e: Dictionary) -> void:
 	var id: StringName = e.id
+	if e.has("who") and not is_instance_valid(e.who):
+		e.who = null  # the man looked at gone out of the world since (#1527: the murder's let go at dawn)
 	match e.what:
 		&"bit":
 			if ins.has(id) and can_do(id) and since_trouble > 1.0:

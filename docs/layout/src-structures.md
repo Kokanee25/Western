@@ -28,7 +28,8 @@
   a common-rafter roof (`frame.rafters`) is tied by a loft's ceiling joists, or with `frame.trusses`
   by queen-post trusses on the plates with purlins under the commons and the room open to them, #1203;
   #1379 split its code, the state and the public calls staying on the builder: `building_openings.gd`
-  (`BuildingOpenings`, `doorways`: a wall's openings, door leaves, the corner entrance, the line shack's barred and latched doors),
+  (`BuildingOpenings`, `doorways`: a wall's openings, door leaves, the corner entrance (its leaves laid back by the inside
+  wall, `CORNER_OPEN` 160 degrees, #1528; `Checks.door_swings` sweeps to a leaf's `open_deg`), the line shack's barred and latched doors),
   `building_stairs.gd` (`BuildingStairs`, `stairwork`: stairs, landings, balconies, gallery rails, a side ramp, ladders),
   `building_furnishing.gd` (`BuildingFurnishing`, `furnisher`: hung things and repair jobs, the chandelier, furniture, lamps, kit, dressing, the stage),
   `building_use_points.gd` (`BuildingUsePoints`, `usepoints`: use points, `traffic_ways`); each holds `bu`, the builder),

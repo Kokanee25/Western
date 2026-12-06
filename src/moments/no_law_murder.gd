@@ -66,6 +66,8 @@ var _shot_t := -1.0
 var _out_t := -1.0
 var _barkeep_t := -1.0
 var _barkeep_more := false
+## The night's over and what it held let go (#1527: `night_over`).
+var _night_let_go := false
 var _sent := {}
 var _let_go := false
 var _hushed := false
@@ -457,8 +459,14 @@ func _walk_way(man: HumanBody, way: Array[Vector3], speed: float, delta: float) 
 
 func _physics_process(delta: float) -> void:
 	if done:
-		# Over (the facts set): Cody and the stranger still walking off till they're gone.
+		# Over (the facts set): Cody and the stranger still walking off till they're gone; the night's
+		# over at dawn (#1527): what's still held let go.
 		t += delta
+		if not _night_let_go and folk != null and is_instance_valid(folk):
+			var no: Array = data.get("night_over", [5.0, 18.0])
+			if TownBarks.in_hours(folk.hour(), float(no[0]), float(no[1])):
+				night_over()
+				return
 		_say_step()
 		_stranger_step(delta)
 		_cody_walks(delta)
@@ -1126,6 +1134,40 @@ func result() -> Dictionary:
 	if cheater != null and is_instance_valid(cheater):
 		r["earl"] = cheater.physiology.describe()
 	return r
+
+
+## The night's over (#1527: dawn, or the hours passed by sleep or a wait; ValleyFolk on hours_passed):
+## what the murder still held lets go by the system, as only a load did: the table (its `cody` hold:
+## the next evening's men deal a new hand), the scene's hold (the barkeep's his own), and Cody and the
+## stranger if they're still on the act (gone on their way; a dead one lies as the town's dead), so
+## the town's no longer in a story's scene (`_story_on`: the barkeep's "He's busy" all the next night).
+func night_over() -> void:
+	if not done or _night_let_go:
+		return
+	_night_let_go = true
+	_release_you()
+	if game:
+		game.let_go(&"cody")
+	if scene_hold and scene_hold.on:
+		scene_hold.release(&"night_over")
+	if _hushed:
+		_hush(0.0)
+	if folk != null and is_instance_valid(folk):
+		for id: StringName in [StringName(_cody.get("id", "cody")), StringName(_str.get("id", "stranger"))]:
+			if folk.state.get(id) != &"act":
+				continue
+			var man := folk.folk_man(id)
+			if man != null and (not man.physiology.alive or man.limp):
+				folk.state[id] = &"dead"  # he lies where he fell (the undertaker's, as any dead man)
+				continue
+			folk.release(id)
+			if man == victim:
+				victim = null
+			elif man == stranger:
+				stranger = null
+				_str_state = &"gone"
+	_cody_going = -1.0
+	_note("the night's over: let go")
 
 
 ## Take back what it put in the world (its men), and let everyone go; Earl, if dead, stays dead.

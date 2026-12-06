@@ -1047,7 +1047,9 @@ func _chat_step() -> void:
 
 ## A story's scene is on (No Law's murder, the funeral, any act holding a man): the town's small talk
 ## keeps out of it (#1184: the barkeep's "You drinking, or holding my bar up?" before his lines in No Law's night).
-func _story_on() -> bool:
+## `in_room` (the bar, #1527): only an act whose man is in the saloon's room counts (day 2's deathbed at the
+## doctor's, waiting on you, held the barkeep all evening).
+func _story_on(in_room := false) -> bool:
 	for m: Moment in [vf.murder, vf.funeral]:
 		if m != null and is_instance_valid(m) and not m.done:
 			return true
@@ -1055,7 +1057,14 @@ func _story_on() -> bool:
 	if ValleyFolk.murder_auto and not vf._murder_data.is_empty() and not StoryState.has_fact("nolaw.murder") \
 			and in_hours(hour(), [float(vf._murder_data.get("earliest", 20.0)) - 1.5, float(vf._murder_data.get("until", 2.0))]):
 		return true
-	return vf.state.values().has(&"act")
+	if not in_room or vf.room == null:
+		return vf.state.values().has(&"act")
+	for id: StringName in vf.state:
+		if vf.state[id] == &"act":
+			var man := vf.roster.folk_man(id)
+			if man != null and vf.room.inside(man.global_position):
+				return true
+	return false
 
 
 ## In the saloon's room at night (19:00 to 03:00): its talk is the room's (SaloonRoom's bits, `room.*`
