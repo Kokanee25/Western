@@ -94,6 +94,8 @@ RECT = [(-1.0, -0.28), (1.0, -0.28), (1.0, 0.28), (-1.0, 0.28)]
 RECT_H = 0.44
 CHILD = [(-0.52, -0.16), (0.52, -0.16), (0.52, 0.16), (-0.52, 0.16)]
 CHILD_H = 0.26
+CHILD_HEX = [(round(x * 0.56, 4), round(z * 0.6, 4)) for x, z in HEX]   # (#1552) a child's toe-pincher: 1.09 m, 0.35 at the shoulders
+CHILD_HEX_H = 0.26
 WALL = 0.022
 
 
@@ -222,12 +224,13 @@ BENCH_UNDER = ("Tote", "UnderOffcuts", "UnderCurls")   # (#1547) on its lower sh
 def workbench():
     L, W, H = 2.4, 0.7, 0.86
     ms = []
+    # (#1552, U12's critic: the legs and aprons in art's `wood:framing` read "bark": baked, pine handled dark (`pine_worn`).)
     for i, (sx, sz) in enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)]):
-        ms.append(member("leg%d" % i, "post", [0.1, H - 0.07, 0.1], [sx * (L * 0.5 - 0.15), (H - 0.07) * 0.5, sz * (W * 0.5 - 0.1)], look=RAW))
+        ms.append(drawn(member("leg%d" % i, "post", [0.1, H - 0.07, 0.1], [sx * (L * 0.5 - 0.15), (H - 0.07) * 0.5, sz * (W * 0.5 - 0.1)]), "bench_tools", "Leg%d" % i))
     for s, n in ((-1, "b"), (1, "f")):
-        ms.append(member("apron_%s" % n, "furniture_frame", [L - 0.4, 0.14, 0.04], [0, H - 0.07 - 0.1, s * (W * 0.5 - 0.1)], look=RAW))
+        ms.append(drawn(member("apron_%s" % n, "furniture_frame", [L - 0.4, 0.14, 0.04], [0, H - 0.07 - 0.1, s * (W * 0.5 - 0.1)]), "bench_tools", "Apron_" + n))
     for s, n in ((-1, "w"), (1, "e")):
-        ms.append(member("end_%s" % n, "furniture_frame", [0.04, 0.14, W - 0.2], [s * (L * 0.5 - 0.15), H - 0.07 - 0.1, 0], look=RAW))
+        ms.append(drawn(member("end_%s" % n, "furniture_frame", [0.04, 0.14, W - 0.2], [s * (L * 0.5 - 0.15), H - 0.07 - 0.1, 0]), "bench_tools", "End_" + n))
     # (#1547, U11's critic: "a smooth flat-brown painted top": baked, three oak planks worked dirty, dented, glue-stained.)
     top = drawn(member("top", "furniture_top", [L, 0.07, W], [0, H - 0.035, 0], look=OAK_TOP), "bench_tools", "Top")
     top["dress"] = [
@@ -243,7 +246,7 @@ def workbench():
     shelf = drawn(member("shelf", "furniture_top", [L - 0.3, 0.025, W - 0.18], [0, 0.17, 0], look=RAW), "bench_tools", "Shelf")
     shelf["dress"] = [baked("bench_tools", p) for p in BENCH_UNDER]
     ms.append(shelf)
-    return prop("workbench", "The cabinetmaker-undertaker's bench (#1181; refs: Roubo's and the Peterborough Museum's joiner's benches, the 1880s Sears catalogue's): 2.4 m long, 0.7 deep, 0.86 high, four stout raw pine legs, aprons, a lower shelf, a top of three oak planks 70 mm thick (baked, #1547: worked dark, dented, glue-stained) with its tool well along the back, a quick-screw vise (a jaw, screw and guide) at the left end, bench dogs, and on it (baked, #1511, #1547) a coffin's side board being planed, a wooden jack plane on it and its shavings heaped, a fore plane, a smoothing plane and a rabbet, a try square, a mallet, four chisels, a marking gauge, a pencil, a tin of coffin nails and offcuts; on the shelf under it a tool tote, a jointer plane, offcuts and an oil can. 12 physics bodies. Written by tools/props/undertaker.py.",
+    return prop("workbench", "The cabinetmaker-undertaker's bench (#1181; refs: Roubo's and the Peterborough Museum's joiner's benches, the 1880s Sears catalogue's): 2.4 m long, 0.7 deep, 0.86 high, four stout pine legs, aprons and ends handled dark (baked, #1552), a lower shelf, a top of three oak planks 70 mm thick (baked, #1547: worked dark, dented, glue-stained; #1552: dished where it's planed, kerfed along its front, worn paler there) with its tool well along the back, a quick-screw vise (a jaw, screw and guide) at the left end, bench dogs, and on it (baked, #1511, #1547) a coffin's side board being planed, a wooden jack plane on it and its shavings heaped, a fore plane, a smoothing plane and a rabbet, a try square, a mallet, four chisels, a marking gauge, a pencil, a tin of coffin nails and offcuts; on the shelf under it a tool tote, a jointer plane, offcuts and an oil can. 12 physics bodies. Written by tools/props/undertaker.py.",
                 ms, wood="oak", splits_below=0.4)
 
 
@@ -255,7 +258,7 @@ def tool_rack():
     # (model `tool_rack`), a pine peg rail and the tools hung straight on the wall boards, no panel behind them.)
     L, H, T = TOOL_RACK
     rail = drawn(member("rail", "post", [L, H, T], [0, 0, T * 0.5], wood="weathered_pine"), "tool_rack", "Rail")
-    rail["dress"] = [baked("tool_rack", p) for p in ("Pegs", "Shelf", "Templates", "Wood", "Steel", "Strap")]
+    rail["dress"] = [baked("tool_rack", p) for p in ("Pegs", "Shelf", "Templates", "Wood", "Steel", "Strap", "Nuts")]
     return prop("tool_rack", "His tools on the wall (#1181; #1520 baked, tools/blender/props/undertaker.py): a pine peg rail over the bench and, hung on its pegs straight on the wall boards, two coffin-lid templates, two panel saws, a brace, a drawknife, a claw hammer, a try square, a row of firmer chisels in a leather strap, and a jack and a smoothing plane on a shelf over its end (Disston's, Sargent's and Greenlee's lists of the 1880s). Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
                 [rail], wood="weathered_pine", hangs={"nails": [[-0.8, 0.0, 0.004], [0.8, 0.0, 0.004]]}, drawn_bounds=True)
 
@@ -790,7 +793,7 @@ def shavings():
     # Baked (model `shavings`): plane shavings (curls of pine) spread thin over the floor, a few offcuts. (#1520: a carpet
     # 1.6 by 1.1 m, not a heap: its one member the thick middle, the strays drawn round it.)
     m = drawn(member("heap", "post", [0.8, 0.03, 0.55], [0, 0.015, 0], wood="hay"), "shavings", "Curls")
-    m["dress"] = [baked("shavings", "Offcuts")]
+    m["dress"] = [baked("shavings", "Offcuts"), baked("shavings", "Fine")]   # (#1552) and the fine layer: chips, a pale dust
     return prop("shavings", "Shavings (#1503; #1511 wide ribbons, no sheet under them; #1520 a carpet): pine plane shavings spread thin over the boards where the planing is done, 1.6 by 1.1 m, thickest in the middle and thinning to strays, honey-coloured curls with their grain, and a few offcuts of coffin board. 1 physics body. Written by tools/props/undertaker.py.",
                 [m], wood="hay")
 
@@ -951,7 +954,7 @@ def clamp_rack():
                 [b], wood="weathered_pine", hangs={"nails": [[-0.55, 0.0, 0.004], [0.55, 0.0, 0.004]]}, drawn_bounds=True)
 
 
-CARCASS_WALLS = (0, 1, 3, 4)   # (#1520) the carcass's walls: both sides with their shoulders; no head (5) or foot (2) yet
+CARCASS_WALLS = (0, 1, 3, 4, 5)   # (#1520) the carcass's walls: both sides with their shoulders; (#1552) its head (5) on, no foot (2) yet
 
 
 def coffin_carcass():
@@ -959,10 +962,11 @@ def coffin_carcass():
     # on it.) A toe-pincher's carcass on trestles in the room's middle, a stage before `coffin_half`: its bottom and the two
     # sides bent round the shoulders (kerfed), no head or foot yet; a handscrew pulling the sides' foot ends in, a bar
     # clamp across the shoulders, a panel saw across the head, shavings in it. Baked (`coffin_carcass`).
+    # (#1552, U12's critic: its open head read "a crate frame" from the room: the head board is on, the foot still off.)
     ms, L, W = _coffin_members(HEX, HEX_H, PINE, PINE_TOP, True, False, 0, "carcass", "coffin_carcass")
     keep = [ms[0]] + [ms[1 + i] for i in CARCASS_WALLS]
-    keep[0]["dress"] = [baked("coffin_carcass", p) for p in ("Clamps", "Iron", "Blade", "SawGrip", "Curls")]
-    return prop("coffin_carcass", "A coffin's carcass being fitted (#1520; the cabinetmaker-undertaker's toe-pincher, Habenstein and Lamers): its pine bottom and the two sides kerfed and bent round the shoulders, no head or foot yet; a handscrew pulls the sides' foot ends in, a bar clamp holds the shoulders, a panel saw laid across its head, shavings in it. %.2f m long. 5 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % L,
+    keep[0]["dress"] = [baked("coffin_carcass", p) for p in ("Clamps", "Iron", "Blade", "SawGrip", "Nuts", "Curls")]
+    return prop("coffin_carcass", "A coffin's carcass being fitted (#1520; the cabinetmaker-undertaker's toe-pincher, Habenstein and Lamers): its pine bottom and the two sides kerfed and bent round the shoulders, its head board on (#1552), no foot yet; a handscrew pulls the sides' foot ends in, a bar clamp holds the shoulders, a panel saw laid across its head, shavings in it. %.2f m long. 5 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % L,
                 keep, wood="weathered_pine", splits_below=0.5)
 
 
@@ -975,7 +979,7 @@ def shavings_drift():
     # Baked (model `shavings_drift`): plane shavings swept into a heap against a wall or the legs of what's being made.
     rx, rz, h = DRIFT
     m = drawn(member("heap", "post", [1.2 * rx, 0.06, 0.9 * rz], [0, 0.03, -0.3 * rz], wood="hay"), "shavings_drift", "Curls")
-    m["dress"] = [baked("shavings_drift", p) for p in ("Core", "Strays")]
+    m["dress"] = [baked("shavings_drift", p) for p in ("Core", "Strays", "Fine")]
     return prop("shavings_drift", "Shavings in a drift (#1540): pine plane shavings swept or kicked into a heap 8 cm high against a wall or the legs of the work, %.2f by %.2f m, banked to its back; curls of every size piled loose, the long springs a jack plane takes off over its crest, strays round it on the boards. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % (2 * rx, 2 * rz),
                 [m], wood="hay")
 
@@ -991,7 +995,7 @@ def saw_horse():
     horse = drawn(member("horse", "post", [L + 0.1, H, Wd], [0, H * 0.5, 0], wood="weathered_pine", solid=0.12), "saw_horse", "Legs")
     horse["dress"] = [baked("saw_horse", p) for p in ("Beam", "Dust", "Strip")]
     board = drawn(member("board", "furniture_top", [bL, bT, bW], [0, H + bT * 0.5, 0], wood="weathered_pine"), "saw_horse", "Board")
-    board["dress"] = [baked("saw_horse", p) for p in ("Blade", "Grip")]
+    board["dress"] = [baked("saw_horse", p) for p in ("Blade", "Grip", "Nuts")]
     return prop("saw_horse", "A saw horse with a board being ripped (#1540; the joiner's horse of the period's manuals): a pine beam on four legs splayed both ways, a coffin board laid along it, a rip kerf run half a metre in from its end and the rip saw standing in it, the sawdust under the cut, the strip ripped off before on the floor. 2 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
                 [horse, board], wood="weathered_pine")
 
@@ -1018,9 +1022,28 @@ def floor_litter():
     L, Wd = LITTER
     bL, bW = LITTER_BOARD
     m = drawn(member("board", "furniture_top", [bL, 0.022, bW], [0.12, 0.011, Wd * 0.36], rot=[0, 7.0, 0], wood="weathered_pine"), "floor_litter", "Board")
-    m["dress"] = [baked("floor_litter", p) for p in ("Curls", "Offcuts", "Nails")]
+    m["dress"] = [baked("floor_litter", p) for p in ("Curls", "Offcuts", "Ends", "Nails", "Fine")]
     return prop("floor_litter", "The workroom's floor between two works (#1547): a trail of pine shavings %.1f m long carried and kicked from one to the next, thick in its middle and thinning to strays, a coffin board dropped across it, the long wedge offcuts a toe-pincher's tapered sides leave, short ends and a few nails. 1 physics body (the board). Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % L,
                 [m], wood="weathered_pine")
+
+
+BENCH_SHELL = (0.64, -0.04, 3.0)   # (#1552) the child's coffin on the bench: its middle (x, z) on the bench's top, its yaw (the bake's)
+
+
+def coffin_bench():
+    # (#1552, Sean's A on U12: "a coffin or its parts ON the bench, as in the target") baked (model `coffin_bench`): a
+    # child's toe-pincher glued up on the bench. One body (the bench's work, not a coffin to lift: its walls are its draw).
+    xs = [p[0] for p in CHILD_HEX]
+    zs = [p[1] for p in CHILD_HEX]
+    L, W = max(xs) - min(xs), max(zs) - min(zs)
+    m = drawn(member("shell", "post", [L, WALL + CHILD_HEX_H, W], [0, (WALL + CHILD_HEX_H) * 0.5, 0], wood="weathered_pine", solid=0.2),
+              "coffin_bench", "Base")
+    m["dress"] = [baked("coffin_bench", p) for p in ["Wall%d" % i for i in range(len(CHILD_HEX))] + ["Clamps", "Curls"]]
+    return prop("coffin_bench", "A child's coffin glued up on the bench (#1552; the cabinetmaker-undertaker made each to order, Habenstein and Lamers): a toe-pincher %.2f m long in planed pine, its bottom and all six walls on, no lid yet, a handscrew on its head's corner, shavings in it. Placed on the workbench's top (0.86) at its east end. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % L,
+                [m], wood="weathered_pine", splits_below=0.5)
+
+
+BATCH_U13 = [coffin_bench]
 
 
 BATCH_U12 = [floor_litter]
@@ -1049,7 +1072,7 @@ def main():
     for a in sys.argv[1:]:
         if a.startswith("--only="):
             only = a.split("=", 1)[1].split(",")
-    for make in BATCH_U1 + BATCH_U6 + BATCH_U7 + BATCH_U10 + BATCH_U11 + BATCH_U12:
+    for make in BATCH_U1 + BATCH_U6 + BATCH_U7 + BATCH_U10 + BATCH_U11 + BATCH_U12 + BATCH_U13:
         if only and make.__name__ not in only:
             continue
         d = make()

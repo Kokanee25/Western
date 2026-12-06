@@ -1258,15 +1258,15 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				5.0,
+				7.3,
 				1.15,
-				7.05
+				8.4
 			],
 			"look": [
-				5.0,
-				7.75
+				7.3,
+				7.65
 			],
-			"_doc": "fitting the carcass on the middle trestles (#1520)"
+			"_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side)"
 		},
 		{
 			"id": "side_door",
@@ -1868,7 +1868,7 @@
 		}
 	},
 	"dressing": {
-		"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom. U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board.",
+		"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom. U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board. U13 (#1552): the work pulled together round the bench, the carcass and the saw horse in front of and behind it, a child's coffin on the bench.",
 		"batches": {
 			"U0": [
 				{
@@ -2913,31 +2913,31 @@
 					"id": "mid_trestles",
 					"kit": "trestles",
 					"at": [
-						5.0,
+						7.3,
 						0.0,
-						7.75
+						7.65
 					],
 					"facing": 0,
-					"use": "trestles in the room's middle"
+					"use": "trestles in front of the bench"
 				},
 				{
 					"id": "carcass",
 					"kit": "coffin_carcass",
 					"at": [
-						5.0,
+						7.3,
 						0.56,
-						7.75
+						7.65
 					],
 					"facing": 0,
-					"use": "a coffin's carcass being fitted, its sides bent round"
+					"use": "a coffin's carcass being fitted, its sides bent round, its head on"
 				},
 				{
 					"id": "shavings_g",
 					"kit": "shavings",
 					"at": [
-						5.2,
+						6.35,
 						0.0,
-						7.1
+						7.0
 					],
 					"facing": 8,
 					"use": "shavings round the trestles"
@@ -2959,9 +2959,9 @@
 					"id": "drift_mid",
 					"kit": "shavings_drift",
 					"at": [
-						5.0,
+						7.3,
 						0.0,
-						7.75
+						7.65
 					],
 					"facing": 180,
 					"use": "shavings under the carcass, between its trestles"
@@ -3003,11 +3003,11 @@
 					"id": "saw_horse",
 					"kit": "saw_horse",
 					"at": [
-						7.5,
+						7.7,
 						0.0,
-						8.55
+						9.15
 					],
-					"facing": 15,
+					"facing": 8,
 					"use": "a coffin board being ripped on the saw horse"
 				},
 				{
@@ -3038,23 +3038,36 @@
 					"id": "litter_bench",
 					"kit": "floor_litter",
 					"at": [
-						6.3,
+						5.35,
 						0.0,
-						7.1
+						7.45
 					],
-					"facing": 0,
-					"use": "shavings and offcuts trailed from the bench to the carcass"
+					"facing": 5,
+					"use": "shavings and offcuts trailed from the carcass across the room"
 				},
 				{
 					"id": "litter_half",
 					"kit": "floor_litter",
 					"at": [
-						3.3,
+						3.2,
 						0.0,
-						7.05
+						7.25
 					],
-					"facing": 180,
-					"use": "shavings and offcuts trailed from the carcass to the coffin half made"
+					"facing": 175,
+					"use": "shavings and offcuts trailed on to the coffin half made"
+				}
+			],
+			"U13": [
+				{
+					"id": "coffin_bench",
+					"kit": "coffin_bench",
+					"at": [
+						8.44,
+						0.86,
+						5.88
+					],
+					"facing": 0,
+					"use": "a child's coffin glued up on the bench"
 				}
 			]
 		}
