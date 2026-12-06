@@ -41,7 +41,7 @@ const LOWER_D := -0.078
 const ARCH_W := 0.06
 const FILL_STEP := 0.07
 
-static var _pane_mat: ShaderMaterial
+static var _pane_mats := {}  # Vector3i (half size, 0.1 mm) -> its ShaderMaterial (#1260)
 
 
 ## Build the window in `o` (the opening in the wall's own frame: x along it, y up) of `wall` (a
@@ -277,12 +277,18 @@ static func dress_pane(p: StructureMember) -> void:
 	if mi == null:
 		return
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.material_override = pane_material()
-	mi.set_instance_shader_parameter(&"half_size", p.size * 0.5)
+	mi.material_override = pane_material(p.size * 0.5)
 
 
-static func pane_material() -> ShaderMaterial:
-	if _pane_mat == null:
-		_pane_mat = ShaderMaterial.new()
-		_pane_mat.shader = load("res://src/structures/window_glass.gdshader")
-	return _pane_mat
+## The glass of a pane `half` its box's half size: one material a size (to a tenth of a millimetre),
+## shared by every pane that size (the town's windows come in a few dozen sizes; an instance
+## uniform a pane overflowed the shader buffer at night, #1260).
+static func pane_material(half := Vector3(0.3, 0.4, 0.002)) -> ShaderMaterial:
+	var k := Vector3i((half * 10000.0).round())
+	if not _pane_mats.has(k):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://src/structures/window_glass.gdshader")
+		m.set_shader_parameter(&"half_size", half)
+		m.resource_name = "pane %s" % k
+		_pane_mats[k] = m
+	return _pane_mats[k]
