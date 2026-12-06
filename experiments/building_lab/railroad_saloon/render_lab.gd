@@ -92,6 +92,8 @@ func _run() -> void:
 		for i in 40:
 			await process_frame
 		await create_timer(5.0).timeout
+		# The lamps' bounces cast (RoomLight: a few a tick, the valley's in one queue, #1615).
+		await load("res://src/render/room_light.gd").settle(self)
 		for i in 8:
 			await process_frame
 		var path := "%s/%s.png" % [out_dir, v]

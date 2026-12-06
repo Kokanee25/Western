@@ -280,6 +280,7 @@ func _ready() -> void:
 	if town:
 		town.add_ways(places)
 	roster._add_set_places()
+	_keep_region()
 	build_ms["places"] = (Time.get_ticks_usec() - u) / 1000.0
 	u = Time.get_ticks_usec()
 	roster._build_set()
@@ -749,3 +750,43 @@ func load_dict(d: Dictionary) -> void:
 
 func load_laid(d: Dictionary) -> void:
 	saver.load_laid(d)
+
+
+## A render's region (#1615, ValleyRegion; never in the game): only the men whose day takes them
+## somewhere in it (his home, a door his day goes in at, a spot he stands or sits at); the rest aren't
+## made. A spot in saloon B's set (a chair, the bar) is the set's hall's.
+func _keep_region() -> void:
+	if not ValleyRegion.on:
+		return
+	var kept: Array = []
+	var left: PackedStringArray = []
+	for p: Dictionary in data.people:
+		if _in_region(p):
+			kept.append(p)
+		else:
+			left.append(String(p.id))
+	data.people = kept
+	print("ValleyFolk: %d men in the region, %d left out (%s)" % [kept.size(), left.size(), ", ".join(left)])
+
+
+func _in_region(p: Dictionary) -> bool:
+	var doors: Array = [FolkRoster.home_of(p)]
+	var spots: Array = [p.post] if p.has("post") else []
+	var d: Variant = p.get("day", [])
+	for bl: Variant in ((d as Dictionary).values() if d is Dictionary else [d]):
+		for b: Dictionary in bl:
+			for leg: Dictionary in (b.get("round", [b]) as Array):
+				if leg.has("in"):
+					doors.append(StringName(String(leg.in)))
+				if leg.has("at"):
+					spots.append(roster.spot(leg.at))
+	for place: StringName in doors:
+		if place != &"" and places.has(place) and ValleyRegion.has3(places.at(place), 10.0):
+			return true
+	var set_hall := String((data.get("set", {}) as Dictionary).get("hall", ""))
+	for sp: Dictionary in spots:
+		var lot := String(sp.get("hall", sp.get("lot", set_hall)))
+		var at: Variant = ValleyRegion.where(lot, layout)
+		if at != null and ValleyRegion.has(at, 15.0):
+			return true
+	return false

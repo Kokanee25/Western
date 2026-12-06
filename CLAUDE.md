@@ -286,7 +286,7 @@ only (`-- --dev-bridge`, 127.0.0.1:8737, one command a line, one JSON line back)
 ### Where things are
 
 `docs/LAYOUT.md` indexes a file a system in `docs/layout/`: the dev bridge, the playtest, the tour video, bug reports
-and crash reports, the soak, feel ranges, the smoke test, the visual checks in CI, each `src/` folder (autoload,
+and crash reports, the soak, feel ranges, the smoke test, the visual checks in CI, the render tools (a valley render's region), each `src/` folder (autoload,
 render and the look panel, main, player, world and town layout, structures, fire, bodies, people, creatures, train,
 missions, save, moments, audio, weapons, blast, art, props and the prop kit), the texture factory, characters, the
 style LoRA, tools/blender, the native plugin, tests and CI. `grep -l` the heading, read the one you need.
