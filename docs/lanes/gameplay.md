@@ -7,7 +7,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's facts in and out, asked at a plain
   start, each dawn and after a load (`--missions`; tests `Missions.forced`). Played whole (#1390): `test_slice_whole*.gd`. Open: a hideout ridden off from
   comes back only on a load; `Missions.now` says `evening` on the camp's day till you meet Joe.
-- **The sheriff on the road** (#746, `--mission=sheriff`): waiting on Sean, #755.
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
@@ -77,7 +76,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   alone, then `--files=`. A new static holding nodes or world state is cleared in
   `GameReset.clear_world` (#1584). A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. A conflicted one: `pr_current.yml` too (#1550). Left: #1332.
 
-  alone, then `--files=`. A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. A conflicted one: `pr_current.yml` too (#1550). Left: #1332.
 - **The Bridge Is Out, stretch** (#1383-#1399, landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
@@ -96,8 +94,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 ## Traps
 - A collapse that changes with test order: run it after `test_collapse_steady`'s `_churn` (#1357).
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
-- A red only CI shows: replay its shard's earlier files (#1284) on one worker thread as CI (an override.cfg, #1595; `--repeat=N` for odds). Two CI fails alike to the digit while local passes: look for a loop in the test's own walker or a wall-clock check (#1568).
-- A red only CI shows: replay its shard's earlier files (#1284); fails alike to the digit: the test's own walker loops, or a wall clock (#1568).
+- A red only CI shows: replay its shard's earlier files (#1284) on one worker thread, as CI (#1595; `--repeat=N`); fails alike
+  to the digit: the test's own walker loops, or a wall clock (#1568).
 - A test that places you by a body: measure the margin to E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked on main (5998).
 - Native plugin (#1585): lock with `sync::lock` (recovers poison), never `.lock().unwrap()`; `sort_by` floats with
   `total_cmp`; borrowed work across threads is `pool::each`, never threads spawned per call.
