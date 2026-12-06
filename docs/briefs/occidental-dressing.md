@@ -56,9 +56,12 @@ one bench, the walks beyond their benches, the windows (no curtains, no letterin
   ~31,400 with saloon B in). Every batch counts what it adds; small things go on as a prop's `dress` (drawn, no
   body) or as one GlassProp each; a batch that would pass the guard stops and says so. Members added to `bar` or
   the chairs tip the card-game chair tests (#834): add props as their own kits.
+  Sean, 2026-12-06: the body cap has been raised, and #1617 (after the slice) makes a prop one body until
+  something touches it (the back bar's bottles, shelves of goods first). Count all the same.
 - **Instances and draws.** At night the drawn valley overflowed the shader instance-variable buffer and crashed
-  lavapipe facing the barkeep (#1260); the gallery view's render CPU is already 5.9 ms (art lane). Every batch
-  reports the bar room's draws and the instance count in its PR, and prefers `StaticBatch`ed fixed parts.
+  lavapipe facing the barkeep. #1260 fixes it before O1 (Sean, 2026-12-06), with a test that fails a batch past
+  80% of the buffer; the gallery view's render CPU is already 5.9 ms (art lane). Every batch reports the bar
+  room's draws and the instance count in its PR, and prefers `StaticBatch`ed fixed parts.
 
 ## 2. Room by room
 
@@ -264,7 +267,7 @@ medium for prop batches by the recipe; Opus 5.5 medium where it says.
 
 | # | What | P | Lane, model | Waits on |
 | --- | --- | --- | --- | --- |
-| **O1** | **The opening critic and the bar's own props.** Render the bar room on main (bar_night, bar_day, back_bar_night, aisle_night, well_night) and run the blind **placement critic** against the undertaker's benchmark (#953's opening list of fixes). Then: the spittoon redone and placed along the rail (~10); towel hooks and towels on the bar front; the work board's grate and the slat mat fixed; the back bar's glasses in rows and pyramids (dress); the bottles checked for scale and mix. Round 2 on the bar. | A | prop, Sonnet medium | nothing |
+| **O1** | **The opening critic and the bar's own props** (after #1260). Render the bar room on main (bar_night, bar_day, back_bar_night, aisle_night, well_night) and run the blind **placement critic** against the undertaker's benchmark (#953's opening list of fixes). Then: the spittoon redone and placed along the rail (~10); towel hooks and towels on the bar front; the work board's grate and the slat mat fixed; the back bar's glasses in rows and pyramids (dress); the bottles checked for scale and mix. Round 2 on the bar. | A | prop, Sonnet medium | #1260 |
 | **O2** | **The bar room full.** Two more card tables and chairs set lived-in; No Law's table set for the night (`earl_chair` id with gameplay); the free lunch; the piano's top and the trio's chairs; the stove's woodbox, scuttle, kettle; hats on pegs; the sawdust (FloorMarks with gameplay); the Free Press (§6). | A | prop (+ gameplay's ids), Sonnet medium | O1 |
 | **O3** | **The bar room's light and wear (art).** The back bar's mirror reading as glass (#432's goal) under B2; the lamps doubled in it; saloon B's `use` numbers (§3) into the spec; M2's walls and M3's floor judged in the bar room and gaming room. | A | art, Opus medium | B2 (#1611), M2 (#1556), M3 (#964) |
 | **O4** | **The arrival: the porch and windows at night.** Half-curtains on the windows; the gilt lettering on the corner door and windows; boot scrapers; spittoons on the walk; the street dressing checked at the corner (rails, trough). Judged from Main Street at 21:45 walking in (#810's view). | A | prop and art, Sonnet medium | O1's spittoon |
@@ -315,7 +318,7 @@ Sean's Script OK (#1150; #1385 is No Justice's), never as new recorded text.
 | #364 (light pass round 3; parked) | closed as covered: the real look, B2 and M2 replace it; the seated man's hat isn't dressing |
 | #874 (variety acts on the stage; idea) | kept, after the slice: its props are in **O9** |
 | #1459 (the saloon's combat faults) | kept, gameplay's: structures and shots, not dressing; dressing adds nothing to the walks that breaks with them |
-| #1260 (instance buffer overflow at night) | kept, art's, after the slice; **every batch reports the count**, and if a batch would push saloon B over, #1260 comes first |
+| #1260 (instance buffer overflow at night) | kept, in the slice (Sean, 2026-12-06): it runs **before O1**, cutting the per-object shader settings so saloon B at night renders and turns, with a test that fails past 80% of the buffer; every batch then stays under it |
 | #972 (Payday's crowd bench) | kept, gameplay's, after the slice: **O9**. Note: CANON S4 moved the floor's fall to the Silver Spike, but `saloon_b.json` still carries `sabotage` and #972 benches saloon B's dance hall; U10 (where the band plays) is open: Sean's |
 | #810 (the first time in the saloon) | kept, the slice: the arrival's dressing is **O4**, the trio's place **O2**, the sound gameplay's and the sound lane's |
 
