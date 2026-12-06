@@ -317,6 +317,7 @@ func _ready() -> void:
 	add_child(lights)
 	lights.build(daybook.buildings())
 	Events.hours_passed.connect(_on_hours_passed)
+	Events.hour_changed.connect(_on_hour)
 	Events.deed.connect(_on_damage)
 	_prebuild.call_deferred()
 
@@ -724,6 +725,18 @@ func _can_come_out(id: StringName) -> bool:
 
 func _on_hours_passed(_hours: float, _why: StringName) -> void:
 	indoors._on_hours_passed(_hours, _why)
+	# Slept or waited past No Law's murder (#1527): its night's over, what it held let go.
+	if murder is NoLawMurder and is_instance_valid(murder) and murder.done:
+		(murder as NoLawMurder).night_over()
+
+
+## The clock on an hour (its own pace, a sleep's or a jump's): No Law's murder done and its night over
+## by its `night_over` hours (#1527: dawn on), what it held let go.
+func _on_hour(h: int) -> void:
+	if murder is NoLawMurder and is_instance_valid(murder) and murder.done:
+		var no: Array = _murder_data.get("night_over", [5.0, 18.0])
+		if TownBarks.in_hours(float(h), float(no[0]), float(no[1])):
+			(murder as NoLawMurder).night_over()
 
 
 # --- TownLaw's doors (the shout takers' and E's groups) ---------------------------------------------------
