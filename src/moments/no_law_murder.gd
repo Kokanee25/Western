@@ -717,19 +717,28 @@ func _clear_to_head(origin: Vector3, head: Vector3, exclude: Array[RID], aimed: 
 		return
 	var head_part := aimed if aimed != null else cheater.parts[&"head"] as CollisionObject3D
 	var own: Array = cheater.parts.values()
+	# The whole line to the aim point, through the aimed part too (#1529's CI red: Earl lying with his chest
+	# toward the gun, the ray met the chest's face first and stopped there, and the ball went into a chair leg
+	# lying over him, short of the aim point but past the chest's face): the aimed part is passed for the
+	# look only (`seen`), never left out of the ball's way.
+	var seen: Array[RID] = exclude.duplicate()
 	for i in 24:
 		PartsSync.along(origin, head)
 		var q := PhysicsRayQueryParameters3D.create(origin, head, Layers.BULLETS)
-		q.exclude = exclude
+		q.exclude = seen
 		var hit := space.intersect_ray(q)
-		if hit.is_empty() or hit.collider == head_part:
+		if hit.is_empty():
 			return
+		if hit.collider == head_part:
+			seen.append((head_part as CollisionObject3D).get_rid())
+			continue
 		var c := hit.collider as CollisionObject3D
 		if c == null or not (c is RigidBody3D or own.has(c)):
 			# (something standing: a loose piece at rest is still a RigidBody3D, frozen). Noted: the shot is
 			# what it is, and a test that finds Earl unhurt says what stood in the way.
 			_note("the ball's line to Earl: %s in the way" % (String(hit.collider.get_path()) if hit.collider is Node else "?"))
 			return
+		seen.append(c.get_rid())
 		exclude.append(c.get_rid())
 
 
