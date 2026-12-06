@@ -285,6 +285,14 @@ func test_a_chair_leg_over_his_face_doesnt_save_him() -> void:
 	leg.add_child(shape)
 	valley.add_child(leg)
 	var gun := m.victim.held_gun as RevolverModel
+	# Where the ball went (#1529's CI red: Earl unhurt with the line to him clear).
+	var hits: Array = []
+	var on_hit := func(info: Dictionary) -> void:
+		var c: Variant = info.get("collider")
+		hits.append("%s%s at %s (%s)" % [String((c as Node).name) if c is Node else "?",
+				(" " + String(info.member_id)) if String(info.get("member_id", "")) != "" else "",
+				str((info.position as Vector3).snapped(Vector3.ONE * 0.01)), "through" if info.get("penetrated", false) else "stopped"])
+	Events.bullet_hit.connect(on_hit)
 	var across := 0
 	while m.shots == 0 and not m.done and across < 60 * 10:
 		var head := m._aim_point()
@@ -295,8 +303,10 @@ func test_a_chair_leg_over_his_face_doesnt_save_him() -> void:
 		await physics_frames(1)
 	check(m.shots > 0, "he fires (%s)" % m.result())
 	await physics_frames(10)
-	check(not m.cheater.wounds.is_empty(), "the ball's in Earl, the leg in the way or not (%s; shots %d; %s)" % [m.cheater.physiology.describe(), m.shots,
-			m.events.slice(-8).map(func(e: Array) -> String: return String(e[1]))])
+	Events.bullet_hit.disconnect(on_hit)
+	check(not m.cheater.wounds.is_empty(), "the ball's in Earl, the leg in the way or not (%s; shots %d; %s; the ball: %s; aim %s, Earl's %s at %s)" % [m.cheater.physiology.describe(), m.shots,
+			m.events.slice(-8).map(func(e: Array) -> String: return String(e[1])), hits, str(m._aim_point().snapped(Vector3.ONE * 0.01)),
+			m._aim_part().name, str((m._aim_part() as Node3D).global_position.snapped(Vector3.ONE * 0.01))])
 	check(m.shots == 1, "the first shot (%d)" % m.shots)
 	leg.queue_free()
 
