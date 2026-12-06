@@ -214,7 +214,10 @@ func _room_men() -> Array:
 func _say(man: HumanBody, id: String, _p: Node3D) -> String:
 	if man == null:
 		return ""
-	var text := TownScript.pick([id], TownScript.seed_of(String(man.person_id), "%s:%d" % [id, _orders]), {})
+	var seed := TownScript.seed_of(String(man.person_id), "%s:%d" % [id, _orders])
+	# Another wording if those by have heard this one today (#1426); said all the same if they've heard them all.
+	var text := folk.barks.words_said(String(man.person_id), id, seed, folk.town_day(), {}, true) if folk != null and folk.barks != null \
+			else TownScript.pick([id], seed, {})
 	if text == "":
 		return ""
 	var b := man.get_node_or_null(^"Brain") as CivilianBrain
