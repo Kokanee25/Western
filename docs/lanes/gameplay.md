@@ -78,8 +78,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone, then `--files=`. A new static holding nodes or world state is cleared in
   `GameReset.clear_world` (#1584). A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. A conflicted one: `pr_current.yml` too (#1550). Left: #1332.
-
-  alone, then `--files=`. A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. A conflicted one: `pr_current.yml` too (#1550). Left: #1332.
 - **The Bridge Is Out, stretch** (#1383-#1399, landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
@@ -91,14 +89,13 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
   (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
 - **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py` (LAYOUT "CI"); ~870 after #1519; next cut: superseded men (s1 beside s2).
-- **CI security** (#1583, LAYOUT "CI"): GPU results on `gpu-renders`; PR dry-runs read-only. Left: #1582 item 9's minutes.
+- **CI security** (#1583, LAYOUT "CI"): GPU results on `gpu-renders`; PR dry-runs read-only. Left: #1582 item 9's minutes. PR bot (#1592): pr_current on a schedule (pull_request_target blocked), pushes only with `PR_BOT_TOKEN` (a GITHUB_TOKEN push's build is held and blocks auto-merge), else asks the session; pr_red sweeps held/green-unmerged PRs.
 - **Exports** (#1586): desktop presets exclude `experiments/` whole (Linux 1.41 GB -> 0.92 GB); a lab's hook in the
   game checks `ResourceLoader.exists`. main.tscn has no street: `main.gd` adds `TestStreet` on instantiation (town only).
 
 ## Traps
 - A collapse that changes with test order: run it after `test_collapse_steady`'s `_churn` (#1357).
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
-- A red only CI shows: replay its shard's earlier files (#1284) on one worker thread as CI (an override.cfg, #1595; `--repeat=N` for odds). Two CI fails alike to the digit while local passes: look for a loop in the test's own walker or a wall-clock check (#1568).
 - A red only CI shows: replay its shard's earlier files (#1284); fails alike to the digit: the test's own walker loops, or a wall clock (#1568).
 - A test that places you by a body: measure the margin to E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked on main (5998).
 - Native plugin (#1585): lock with `sync::lock` (recovers poison), never `.lock().unwrap()`; `sort_by` floats with

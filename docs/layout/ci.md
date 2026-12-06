@@ -79,21 +79,29 @@
   on green (`gh api -X PUT repos/Kokanee25/Western/pulls/N/ccr/auto_merge -f merge_method=merge`); main's
   protection requires `test (1/8)`..`test (8/8)` and both `native (...)` legs, not `select` (a plain push's
   run reports it "skipped", which counts as passing), not up to date (#1424: Sean's two settings).
-  `pr_current.yml` + `tools/pr_current.py`: on a push to main and a PR's opening (`pull_request_target`, main's
-  copy, same-repo `claude/` only), each PR GitHub says won't merge gets main merged in when only `UNION`
-  files conflict (status, lanes, PARTS, parts; kept in step with `.gitattributes`, checked by `--self-test`),
-  pushed, and `build.yml` dispatched with `since=` the old head (a GITHUB_TOKEN push starts no workflow;
-  with `since` the dispatch picks tests as a PR push would, without it everything). A real conflict: one
+  `pr_current.yml` + `tools/pr_current.py`: on a push to main and every half hour (`schedule`, for a PR that
+  opens conflicted; #1592: GitHub blocks `pull_request_target` on public repos since 2026-12-02, every run a
+  `startup_failure`), main's copy, same-repo `claude/` only, each PR GitHub says won't merge whose only
+  conflicts are `UNION` files (status, lanes, PARTS, parts; kept in step with `.gitattributes`, checked by
+  `--self-test`) gets main merged in and pushed with the secret `PR_BOT_TOKEN`, so the PR's build runs as for
+  any push. Without that secret it comments (`<!-- pr-current: union@HEAD -->`; with auto-merge, the issue
+  and session log too) asking the session to merge main in: a push made with GITHUB_TOKEN gets the PR's
+  `pull_request` run held at `action_required`, and since about 2026-12-05 a held run keeps auto-merge from firing
+  even with the required checks green on a dispatched run (#1599, #1602; deleting the held run doesn't free it).
+  A real conflict: one
   comment naming the files (`<!-- pr-current: files -->`, again only when they change). PRs that merge are
   left alone; PRs untouched 14 days skipped. Traps: a merge that brings in a workflow change can't be pushed
-  by GITHUB_TOKEN (it comments "push refused"); a shallow clone fails as "unrelated histories" (`--dry-run`
+  without the token's Workflows permission (it comments "push refused"); a shallow clone fails as "unrelated histories" (`--dry-run`
   locally needs `git fetch --shallow-since=...` of main and the branches). `main_red.yml` + `tools/main_red.py`:
   on main's "Test and build" failing (`workflow_run`), one line (build, commit, failing jobs and step,
   link) to the newest open "Session log" issue (else #951), only when main's previous finished build wasn't
   red. Each tries itself as a dry run in a PR that changes it (the run's summary), in its own `dry-run` job with
   a read-only token: a PR's code never runs with a write token (#1583); the live jobs check out main.
   `pr_red.yml` + `tools/pr_red.py` (the stranded-PR alarm) watch a PR's own builds and those started by hand on a
-  `claude/` branch (`workflow_dispatch`: pr_current's `since=` builds; `watched()`, #1583).
+  `claude/` branch (`workflow_dispatch`: a session's `since=` builds; `watched()`, #1583), and every half hour
+  sweep (`--sweep`, #1592) the PRs with auto-merge set: a build held at `action_required`, or required checks
+  (`REQUIRED`, mirrors main's protection, which the token can't read) green 30+ min without merging, gets the
+  same comments, once per head commit and reason.
 - **Workflow security** (#1582, #1583): every workflow sets top-level `permissions:` (none, or the least) and each
   job asks for what it needs; `workflow_dispatch` inputs, file names and step outputs reach scripts through `env:`,
   never `${{ }}` inside `run:`; tokens never in a URL (`gh auth setup-git`); third-party actions pinned by SHA
