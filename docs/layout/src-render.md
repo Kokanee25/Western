@@ -278,3 +278,11 @@ that leaves the room puts nothing) and `rho` (the mean albedo hit); a zone's fil
 windows' sky spots too (x `fill_window_gain`). Never under `fill_floor` / `fill_day_floor` x the building's own
 constants (`night_ambient`, `day_ambient`, `cellar_fill`). Written as the probe's metas `room_fill_night` /
 `room_fill_day` (DayCycle prefers them) and to the probe while the clock is held. `bounce_fill` 0 is the before.
+
+**Instance uniforms** (`InstanceUniforms`, #1260): every instance whose material declares an `instance uniform` holds 16
+slots of the global shader buffer, set or not, seen or not. Forward+ on Vulkan gives 65,536 slots; the Compatibility
+renderer (OpenGL, and the fallback when Vulkan is missing, as on a bare cloud box) keeps it in a uniform block capped at
+64 KB, 4,096 slots: 255 instances. Per-member variation goes in a shared material (`SashWindow.pane_material(half)` a pane
+size, `PropModels.chimney_lit` a lamp's lit twin), vertex colour or MultiMesh custom data; only the shaders listed in
+`tests/test_instance_uniforms.gd` may declare one (fire, smoke, a held sleeve, a card in play), and saloon B must stay under
+80 %. perf_bench's census has `iu_instances`, `iu_slots`, `iu_by`.
