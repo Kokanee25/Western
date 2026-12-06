@@ -520,6 +520,10 @@ func test_the_train_goes_over_the_end_coupled() -> void:
 	for ev: Dictionary in train.wreck.events:
 		if ev.what == "landed":
 			first_down = minf(first_down, float(ev.t))
+	# A coupler crushed by telescoping is no coupler letting go (Sean, #1597, A): with the engine and car 1
+	# hanging over the edge from car 2, caught on the deck's broken end, the car behind ran into car 2 and
+	# telescoped ~1 s before the hanging cars were down (3 in 100 in-process repeats, #1595). Every coupler
+	# of the cars going over held; couplers pulled apart (in the air, a jackknife) still count.
 	for ev: Dictionary in train.wreck.events:
-		if ev.what == "coupler torn":
+		if ev.what == "coupler torn" and ev.why != "telescoped":
 			check(float(ev.t) >= first_down, "no coupler let go before the first car was down (%s at %.2f s, first down %.2f)" % [ev.why, float(ev.t), first_down])
