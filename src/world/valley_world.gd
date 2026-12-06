@@ -292,7 +292,14 @@ func _load_pending() -> void:
 		push_warning("the save's load missed: %s" % [report.missed])
 	if folk:
 		folk._look = 0.0
-	if Missions.on():
+	# A retry put back as a load (GameReset.retry with the world kept, #1530): its act again, on the
+	# world as it was (`world_kept`: not the set-up's own hour); else what the save's story brings.
+	var again := Missions.take_again()
+	if again != &"":
+		var o := Missions.opts_of(Missions.act(again).get("retry", {}))
+		o["world_kept"] = true
+		start_act(again, o, "retry")
+	elif Missions.on():
 		ask_missions(&"load")
 	for i in 3:
 		await get_tree().physics_frame

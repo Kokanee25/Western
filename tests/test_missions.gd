@@ -131,7 +131,7 @@ func test_each_act_starts_from_its_facts_and_not_before() -> void:
 	StoryState.set_fact("nojustice.trail", "hideout", 4, 12.0)
 	var h := Missions.due(&"load", 4)
 	check_eq(_ids(h), ["no_justice_hideout"], "a load on the trail: the hideout again")
-	check(h.size() == 1 and (h[0] as Dictionary).now and (h[0] as Dictionary).opts == {"set_up": true, "arrive": true}, "at once, as its retry")
+	check(h.size() == 1 and (h[0] as Dictionary).now and (h[0] as Dictionary).opts == {"set_up": true, "arrive": true, "world_kept": true}, "at once, as its retry, on the save's world")
 	check(Missions.due(&"dawn", 5).is_empty(), "but dawn doesn't drag you there")
 	StoryState.set_fact("nojustice.hideout", "left", 4, 12.5)
 	check_eq(_ids(Missions.due(&"load", 4)), ["no_justice_hideout"], "rode off from it: it waits")
