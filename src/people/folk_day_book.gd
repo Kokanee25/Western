@@ -723,12 +723,14 @@ func _funeral_step(h: float) -> void:
 	var fd := vf._funeral_data
 	if fd.is_empty() or not ValleyFolk.murder_auto or StoryState.has_fact("nolaw.funeral") or StoryState.get_fact("nolaw.sheriff") != "dead":
 		return
-	if vf.funeral != null and is_instance_valid(vf.funeral):
-		return
 	var died := int((StoryState.when.get("nolaw.sheriff", [1, 0.0]) as Array)[0])
 	var due := died + int(fd.get("days_after", 1))
 	var day := vf._clock.day if vf._clock and is_instance_valid(vf._clock) else 1
 	var hours: Array = fd.get("hours", [10.0, 11.5])
+	if day == due and h < float(hours[1]):
+		_funeral_cue(h)
+	if vf.funeral != null and is_instance_valid(vf.funeral):
+		return
 	# The mourners set out `gather_h` before the service (#1526: they walk up, they don't pop in at 10:00).
 	var from := float(hours[0]) - float(fd.get("gather_h", 0.0))
 	if day < due or (day == due and h < from):
@@ -741,6 +743,18 @@ func _funeral_step(h: float) -> void:
 		start_funeral({"wait_hour": h < float(hours[0])})
 	else:
 		start_funeral({"over": true})
+
+
+## The funeral's hour told on its day (#1630; Cues `funeral`: the playtest missed its window, nobody
+## said): from `from_h`, once, a runner's call in town or the word come out to you away from it.
+func _funeral_cue(h: float) -> void:
+	if Cues.told("funeral") or h < float(Cues.data("funeral").get("from_h", 7.5)):
+		return
+	var p := vf.get_tree().get_first_node_in_group(&"player") as Player if vf.is_inside_tree() else null
+	if p == null:
+		return
+	var town := Vector2(p.global_position.x, p.global_position.z).length() < float(Cues.data("funeral").get("town_m", 220.0))
+	Cues.tell(p, "funeral", "in_town" if town else "away", vf._clock)
 
 
 ## The funeral now (the clock, or `-- --mission=funeral`; the bridge's `moment funeral` starts its own).
