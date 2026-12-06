@@ -38,6 +38,11 @@ const THROWN_TILT := 35.0
 const SETTLE_S := 0.15
 ## A wreck body this far under its line has gone through the ground (the deepest gorge is ~70 m).
 const LOST_BELOW := 150.0
+## Beyond its length a car reaches this much (m) across and up from its middle line, for what's
+## held still in its way (RubbleSleep.clear_way: a car's half width, ~1.5, and up to its roof).
+const CLEAR_SIDE := 3.0
+
+
 ## Body i as a RigidBody3D, or null once it's gone (a car broken into sections).
 func body(i: int) -> RigidBody3D:
 	var o: Variant = bodies[i].body
@@ -286,6 +291,8 @@ func tick(delta: float) -> void:
 			continue
 		if breaks:
 			breaks.read(i, rb)
+		var ends := _ends(i)
+		RubbleSleep.clear_way(rb, maxf(absf(ends.x), absf(ends.y)) + CLEAR_SIDE)  # (#1595: what's held in its way)
 		_plough(rb)
 		if fell:
 			_strikes(i, rb)
