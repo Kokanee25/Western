@@ -39,7 +39,7 @@ var only: PackedStringArray = []
 var size := Vector2i(1280, 720)
 var cpu := false
 ## --variants=NAME:dial=v,dial=v;NAME2:...: each view once a variant (the doctor's light_views.gd dials:
-## day_fill, window_day), saved as <view>_<NAME>.png: the light trials (#1035).
+## day_fill, window_day, room.<RoomLightTuning dial>), saved as <view>_<NAME>.png: the light trials (#1035).
 var variants: Array = []
 
 
@@ -158,6 +158,9 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 			probe.set_meta(&"day_ambient", float(dials[k]))
 		elif k == "window_day":
 			building.set_meta(&"room_window_gain", float(dials[k]))
+		elif k.begins_with("room."):
+			# RoomLight's dials (#1611: `room.bounce_fill=0` the before; RoomLight can't be named here).
+			load("res://config/room_light.tres").set(StringName(k.substr(5)), float(dials[k]))
 		else:
 			push_error("unknown dial " + k)
 	print("variant: %s" % [dials])
