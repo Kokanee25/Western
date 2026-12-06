@@ -20,7 +20,7 @@ DESIGN.md's index and §11's period notes; `docs/lanes/props.md`, `docs/lanes/ar
 materials); `tools/props/saloon_b_dress.py`'s batches; `docs/briefs/saloon-design.md` §"The props B needs" and §6;
 `docs/briefs/bounce-light.md`, `docs/briefs/material-layers.md`, `docs/briefs/lived-in.md`; the undertaker's
 README and its last critics (`experiments/prop_lab/results/2026-12-04_undertaker_u12/critic.md`,
-`experiments/building_lab/undertaker/results/2026-12-06_cellar_bounce/`); the eleven issues in §6.
+`experiments/building_lab/undertaker/results/2026-12-06_cellar_bounce/`); the eleven issues in §7.
 
 ---
 
@@ -62,7 +62,7 @@ one bench, the walks beyond their benches, the windows (no curtains, no letterin
 
 ## 2. Room by room
 
-Columns: **Why** (a period reference, numbered in §7, or the story); **Part** (what exists in `docs/PARTS.md`: use
+Columns: **Why** (a period reference, numbered in §8, or the story); **Part** (what exists in `docs/PARTS.md`: use
 or extend, never a second one; *new* where nothing does); **Who** (prop = the prop lab, art, sound, gameplay,
 chars = characters); **P** the priority: **A** the friends-and-family build needs it, **B** the slice's polish,
 **C** after the slice. **O1-O9** are the batches in §5.
@@ -256,7 +256,7 @@ see. So every sound in the room has a prop at its place:
 
 Each batch: software renders (`experiments/prop_lab/saloon/place_views.gd`, one view per command, ~6-9 min) beside
 the undertaker's benchmark (`experiments/building_lab/undertaker/results/2026-12-06_cellar_bounce/sheet.jpg` and U12's
-renders) and the period references (§7, links only); the blind critic (a fresh sub-agent, `tools/critic.py`), **two
+renders) and the period references (§8, links only); the blind critic (a fresh sub-agent, `tools/critic.py`), **two
 rounds at most, then merge what passed or ask Sean**; bodies, draws and the instance count in the PR; the tests
 (`test_building_saloon_b`, `--only=card_game`, `test_valley_folk`); a status entry. One GPU sheet of the bar room at
 night and by day closes the building's week (#953), its cost in the status entry. The model line: Sonnet 5.5
@@ -265,14 +265,14 @@ medium for prop batches by the recipe; Opus 5.5 medium where it says.
 | # | What | P | Lane, model | Waits on |
 | --- | --- | --- | --- | --- |
 | **O1** | **The opening critic and the bar's own props.** Render the bar room on main (bar_night, bar_day, back_bar_night, aisle_night, well_night) and run the blind **placement critic** against the undertaker's benchmark (#953's opening list of fixes). Then: the spittoon redone and placed along the rail (~10); towel hooks and towels on the bar front; the work board's grate and the slat mat fixed; the back bar's glasses in rows and pyramids (dress); the bottles checked for scale and mix. Round 2 on the bar. | A | prop, Sonnet medium | nothing |
-| **O2** | **The bar room full.** Two more card tables and chairs set lived-in; No Law's table set for the night (`earl_chair` id with gameplay); the free lunch; the piano's top and the trio's chairs; the stove's woodbox, scuttle, kettle; hats on pegs; the sawdust (FloorMarks with gameplay). | A | prop (+ gameplay's ids), Sonnet medium | O1 |
+| **O2** | **The bar room full.** Two more card tables and chairs set lived-in; No Law's table set for the night (`earl_chair` id with gameplay); the free lunch; the piano's top and the trio's chairs; the stove's woodbox, scuttle, kettle; hats on pegs; the sawdust (FloorMarks with gameplay); the Free Press (§6). | A | prop (+ gameplay's ids), Sonnet medium | O1 |
 | **O3** | **The bar room's light and wear (art).** The back bar's mirror reading as glass (#432's goal) under B2; the lamps doubled in it; saloon B's `use` numbers (§3) into the spec; M2's walls and M3's floor judged in the bar room and gaming room. | A | art, Opus medium | B2 (#1611), M2 (#1556), M3 (#964) |
 | **O4** | **The arrival: the porch and windows at night.** Half-curtains on the windows; the gilt lettering on the corner door and windows; boot scrapers; spittoons on the walk; the street dressing checked at the corner (rails, trough). Judged from Main Street at 21:45 walking in (#810's view). | A | prop and art, Sonnet medium | O1's spittoon |
-| **O5** | **The walls' pictures and paper** (#1030 steps 7-8): the paintings and ads Sean picks (#1032), "Custer's Last Fight", the licence, the calendar, the chalk board and the tab slate; the rifle, deer head and clock's CLOSE notes. | B | prop, Sonnet medium | #1032 (Sean picks) |
-| **O6** | **The gaming room and the back of house.** Faro in play, the wheel's dice, a poker table; the kitchen, the store room's cases, the kegs' CLOSE notes, ice, mop and broom, the cellar's lantern; the yard (privy, woodpile, empties). | B | prop (+ art's privy spec), Sonnet medium | O2 |
-| **O7** | **Upstairs.** The stage's piano, the water bucket, the dance sign and ticket box, the banjo; the office's strongbox redone, ledgers, the grate built (art's spec); rooms 4-5's sets, beds used; the stair hall. | B | prop, Sonnet medium | O2 |
+| **O5** | **The walls' pictures and paper** (#1030 steps 7-8): the paintings and ads Sean picks (#1032), "Custer's Last Fight", the licence, the calendar, the chalk board and the tab slate, the Winnipeg deeds (§6); the rifle, deer head and clock's CLOSE notes. | B | prop, Sonnet medium | #1032 (Sean picks) |
+| **O6** | **The gaming room and the back of house.** Faro in play, the wheel's dice, a poker table; the kitchen, the store room's cases, the kegs' CLOSE notes, ice, mop and broom, the cellar's lantern; the yard (privy, woodpile, empties); the Drewry crate (§6). | B | prop (+ art's privy spec), Sonnet medium | O2 |
+| **O7** | **Upstairs.** The stage's piano, the water bucket, the dance sign and ticket box, the banjo; the office's strongbox redone, ledgers, the grate built (art's spec); rooms 4-5's sets, beds used; the stair hall; the trade blanket (§6). | B | prop, Sonnet medium | O2 |
 | **O8** | **The week's close.** The GPU sheet (bar room night and day, gaming room, the arrival) beside the undertaker's; the critic's tier; Sean's approval. | A | art, Sonnet medium | O1-O4 (B batches may follow it) |
-| **O9** | **After the slice.** The footlights (#941), bunting, the painted drop, a chuck-a-luck cage, a billiard table if a room allows, a safe, the balcony's chairs, the dressing room's notes, the stage acts' props (#874), Payday's crowd (#972). | C | prop | the slice |
+| **O9** | **After the slice.** The footlights (#941), bunting, the painted drop, a chuck-a-luck cage, a billiard table if a room allows, a safe, the balcony's chairs, the dressing room's notes, the stage acts' props (#874), Payday's crowd (#972), the Red River cart wheel (§6). | C | prop | the slice |
 
 **What Sean must pick, and when:**
 - **The paintings and ads** (#1032, a session with him, one picture at a time): before O5. Not before O1.
@@ -282,7 +282,28 @@ medium for prop batches by the recipe; Opus 5.5 medium where it says.
   the slice.
 - No pick is needed before O1, so no `waiting on Sean` issue is opened with this brief.
 
-## 6. The open issues, and what each becomes
+## 6. Winnipeg nods (Sean, 2026-12-06)
+
+A handful of period-correct nods to Winnipeg, where Sean serves. Each is checked against a source (linked) and
+placed where an 1882 Colorado saloon could believably have it: Winnipeg was joined to St. Paul by rail from
+December 1878 (the Pembina Branch, [w1]) and by Red River steamboats since 1859 [w2], and from St. Paul a man or
+a crate reached Colorado by rail. The canon already has one Winnipeg man in town: **Claude Bérubé** came "to Winnipeg
+with the Manitoba boom" before freighting his press here in 1880 (CANON P16), so the nods have a reason to be
+here. **Nothing names a real private person; Louis Riel is left out.** Lines go to the town's script list for
+Sean's Script OK (#1150; #1385 is No Justice's), never as new recorded text.
+
+| Nod | Checked | Where, and why it's believable | Part | Who | P | Batch |
+| --- | --- | --- | --- | --- | --- | --- |
+| A crate stencilled **E. L. DREWRY, REDWOOD BREWERY, WINNIPEG** | Drewry came to Winnipeg in 1877 to run the Redwood Brewery and owned it within four years [w3, w4] | the store room or the yard's empties, **reused**: a traveller's goods came in it (his beer reaching Colorado isn't shown by any source, so no Drewry bottles behind the bar) | `crate` (a stencil on its face: the booze's cask stencil way) | prop | B | O6 |
+| A torn, folded **Manitoba Free Press** | founded by W. F. Luxton and J. A. Kenny, first regular issue 30 Nov 1872, daily from 1874 [w5, w6] | on a chair by the stove or the reading shelf, among Denver papers: a regular's or Bérubé's, months old | *new* `newspaper` (drawn dress; masthead text from data, the same kit as the Clarion's if one is made) | prop | B | O2 |
+| **Winnipeg town-lot deeds** pinned up as a joke over the bar's end | the boom ran from mid-1881 and stopped suddenly in the spring of 1882; about one speculator in twenty made money [w7, w8] | a framed or nailed paper, beside the licence: the barkeep's joke on a customer who paid him in them | `framed_painting` (paper inside, as #1032's ads) | prop | B | O5 |
+| A **striped wool trade blanket**, no maker's mark | wool blankets were the fur trade's main good; striped "point" blankets from about 1780 [w9] | on a let room's bed or the drifter's bedroll | `folded_blanket` / the bed's Blanket (a stripe in its paint) | prop | C | O7 |
+| A **Red River cart wheel** out back | the cart's wheels were all wood (elm hub, ash or oak rim, dished spokes), no iron; they squealed [w10, w11] | leant on the yard's fence among the empties: brought down from the north on a cart and left. **Not as a chandelier:** the wagon-wheel chandelier is a later rustic look and the bar room's lamps are hung (§4) | *new* `cart_wheel` (`wagon_wheel` extended: no iron tyre, dished) | prop | C | O9 |
+| **The drifter** who lost his shirt in the boom: "Bought a corner lot at Portage and Main. Corner of nothing and mud." | Portage and Main was the crossing of two cart trails, its streets famous for mud in the 1870s [w12, w7] | a bark in the bar room; the drifter (CANON P18) or a nameless man. His card is a proposal (people.json): Sean's Person OK | - | gameplay (script) | B | script list |
+| **A retired Winnipeg constable**, drinking quietly | Winnipeg's police from February 1874 (a chief constable and two constables at first) [w13] | a nameless regular at the bar's end, a nod not a cameo: a line or two only if spoken to ("Kept the peace in Winnipeg, once. Mostly kept it from drowning in the mud.") | - | gameplay (script) | C | script list |
+| **Talk of the CPR pushing west** | 1882's season laid over 418 miles of the CPR's main line across the prairie, 5,000 men out of Brandon [w14, w15] | overheard at the tables (things overheard): "They say the Canadian road laid four hundred mile this year." | - | gameplay (script) | B | script list |
+
+## 7. The open issues, and what each becomes
 
 | Issue | Becomes |
 | --- | --- |
@@ -298,12 +319,28 @@ medium for prop batches by the recipe; Opus 5.5 medium where it says.
 | #972 (Payday's crowd bench) | kept, gameplay's, after the slice: **O9**. Note: CANON S4 moved the floor's fall to the Silver Spike, but `saloon_b.json` still carries `sabotage` and #972 benches saloon B's dance hall; U10 (where the band plays) is open: Sean's |
 | #810 (the first time in the saloon) | kept, the slice: the arrival's dressing is **O4**, the trio's place **O2**, the sound gameplay's and the sound lane's |
 
-## 7. Period references (links only; no images in the repo)
+## 8. Period references (links only; no images in the repo)
 
 The research of 2026-11-09/10 (`docs/briefs/saloon-references.md`, `saloon-design.md` §5-§6, its credited period
 pictures) stands; these add to it for the dressing.
 
 REFS_PLACEHOLDER
+
+**Winnipeg (§6):**
+- [w1] [Manitoba History: Commemorating the First Railway in Western Canada](https://mhs.mb.ca/docs/mb_history/58/firstrailway.shtml): the Pembina Branch's last spike, 3 Dec 1878; St. Paul to Winnipeg (St. Boniface) by rail.
+- [w2] [MNopedia: Red River Steamboats](https://www.mnhs.org/mnopedia/search/index/thing/red-river-steamboats): steamboats linked St. Paul and Winnipeg from 1859.
+- [w3] [Memorable Manitobans: Edward Lancaster Drewry](https://mhs.mb.ca/docs/people/drewry_el.shtml): in Winnipeg from May 1877, the Redwood Brewery.
+- [w4] [Manitoba Heritage Council plaque](https://www.gov.mb.ca/chc/hrb/plaques/plaq0301.html): came in 1877 to run the Redwood Brewery, owned it within four years.
+- [w5] [MHS: Manitoba Free Press](https://mhs.mb.ca/docs/business/freepress.shtml) and [w6] [The Canadian Encyclopedia: Winnipeg Free Press](https://www.thecanadianencyclopedia.ca/en/article/winnipeg-free-press): Luxton and Kenny, 1872, a weekly, daily from 1874.
+- [w7] [Manitoba History: The Great Winnipeg Boom](https://mhs.mb.ca/docs/mb_history/53/greatwinnipegboom.shtml): the boom and its sudden stop in the spring of 1882.
+- [w8] [After the real estate bubble burst (Winnipeg Real Estate News)](https://www.winnipegregionalrealestatenews.com/publications/real-estate-news/444): June 1881 to mid-April 1882; few made money.
+- [w9] [The Canadian Encyclopedia: Hudson's Bay point blanket](https://thecanadianencyclopedia.ca/en/article/hudson-s-bay-point-blanket): blankets as the trade's main good, points from about 1780 (the nod is a generic striped blanket, no brand).
+- [w10] [MHS: The Red River Carts](https://www.mhs.mb.ca/docs/pageant/14/redrivercarts.shtml) and [w11] [The Canadian Encyclopedia: Red River cart](https://thecanadianencyclopedia.ca/en/article/red-river-cart): wood and hide, no iron, the squeal.
+- [w12] [Heritage Winnipeg: Portage and Main](https://heritagewinnipeg.com/blogs/portage-and-main/): the crossing of two cart paths; the streets' mud.
+- [w13] [Winnipeg Police Service: History of the WPS](https://www.winnipeg.ca/police/about-us/museum/history-wps): the force from February 1874.
+- [w14] [MHS: A Short History of Brandon Railways](https://www.mhs.mb.ca/docs/features/brandonrailways/index.shtml): Brandon the CPR's construction headquarters in 1882.
+- [w15] [Building Through The Prairies](https://canadaehx.com/2021/09/23/building-through-the-prairies): 5,000 men and 1,700 teams west from Brandon in 1882.
+- Checked and **kept out**: Drewry beer sold in Colorado (no source), a wagon-wheel chandelier (a later look), Riel (Sean: leave out).
 
 ## How it's judged overall
 
