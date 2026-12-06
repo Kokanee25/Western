@@ -63,7 +63,8 @@ def start(args):
     if _opt(args, "headless"):
         cmd += ["--headless"]
     else:
-        # --driver=opengl3: saloon B at night crashes lavapipe's Vulkan (#1260); GL draws it.
+        # Without a Vulkan ICD (VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json) Godot falls back to OpenGL on llvmpipe,
+        # which crashes turning in saloon B at night (#1634); lavapipe draws it since #1260 (the valley ~14 GB).
         cmd = ["xvfb-run", "-a", "-s", "-screen 0 %sx24" % size] + cmd + ["--rendering-driver", _opt(args, "driver", "vulkan")]
         if _opt(args, "driver") == "opengl3":
             cmd += ["--rendering-method", "gl_compatibility"]

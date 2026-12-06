@@ -56,7 +56,12 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   albedo, enclosure, `fill_gain` 4; one fill a probe, not a room. B3 (#1629): breaks re-cast the lamps that saw them, holes probed
   at 0.4 and 0.7 s, `charred_albedo`, FireSystem's lights in the fill; film `saloon_b/break_film.gd` (the missions table sets dawn:
   it holds the hour). Next B4, on for good. Trap: the valley under lavapipe needs >16 GB: interiors on the GPU runner) and `material-layers.md` (one
+  each room's bounce. B1 (#1574) and B2 (#1611, `bounce.fill`, `fill_gain` 4)
+  merged; details in their PRs. Next B3, breaks and fire. Trap: the valley under lavapipe needs >16 GB (OOM here): judge interiors on the GPU runner) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
+
+- **Instance uniforms** (#1260; LAYOUT "src/render"): 16 slots an instance, 4,096 under OpenGL; saloon B at night 112
+  (6 cards). Only the shaders in `test_instance_uniforms.gd` may declare one; a room past 80 % fails. GL crash: #1634.
 
 ## Traps
 - The sky: Godot keeps a 24-bit depth where the card has it (no tricks behind the far plane); the scene's

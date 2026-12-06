@@ -25,6 +25,7 @@ const LABEL_TEXELS := 512.0
 
 static var _materials := {}
 static var _meshes := {}
+static var _chimney_twins := {}  # chimney material -> its twin with `glow` the other way (#1260)
 
 
 ## The model for a prop, or null if there's no builder for it.
@@ -192,7 +193,7 @@ static func tinted_glass(name: String) -> ShaderMaterial:
 
 
 ## A lamp's glass chimney (src/props/chimney_glass.gdshader): glowing amber from the flame when its
-## lamp is lit (the instance parameter `glow`, set by OilLamp), faint clear glass when it isn't.
+## lamp is lit (its lit twin, `chimney_lit`, worn by OilLamp), faint clear glass when it isn't.
 static func chimney_glass() -> ShaderMaterial:
 	if not _materials.has("chimney"):
 		var m := ShaderMaterial.new()
@@ -211,6 +212,24 @@ static func chimney_glass_at(flame_y: float) -> ShaderMaterial:
 		m.resource_name = key
 		_materials[key] = m
 	return _materials[key]
+
+
+## A chimney material lit (`glow` 1) or not: `m` itself if it already is, else its twin, one twin a
+## material (a lamp's lit chimney shares one material with every lit chimney like it, instead of an
+## instance uniform each: #1260).
+static func chimney_lit(m: ShaderMaterial, on: bool) -> ShaderMaterial:
+	if m == null:
+		return null
+	var g: Variant = m.get_shader_parameter(&"glow")
+	if (g != null and float(g) > 0.5) == on:
+		return m
+	if not _chimney_twins.has(m):
+		var t := m.duplicate() as ShaderMaterial
+		t.set_shader_parameter(&"glow", 1.0 if on else 0.0)
+		t.resource_name = m.resource_name + (" lit" if on else " unlit")
+		_chimney_twins[m] = t
+		_chimney_twins[t] = m
+	return _chimney_twins[m]
 
 
 ## The lamp's dark old brass (the painting's lamp foot is near-black bronze with lit edges).

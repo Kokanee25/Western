@@ -284,3 +284,11 @@ Char: every refresh `_char_step` re-weighs each lamp's hits at `charred_albedo` 
 the member's `Structure.fire_look`), its bounce's gain and `rho` too, and merges its pool again if one moved. Fire:
 `FireSystem.lights()` in a zone's box add `box_flux` (its six axis rays to the box's sides, no casting) x their steady
 `energy` meta to its light (`Zone.fire_flux`). Film and frame times: `experiments/building_lab/saloon_b/break_film.gd`.
+
+**Instance uniforms** (`InstanceUniforms`, #1260): every instance whose material declares an `instance uniform` holds 16
+slots of the global shader buffer, set or not, seen or not. Forward+ on Vulkan gives 65,536 slots; the Compatibility
+renderer (OpenGL, and the fallback when Vulkan is missing, as on a bare cloud box) keeps it in a uniform block capped at
+64 KB, 4,096 slots: 255 instances. Per-member variation goes in a shared material (`SashWindow.pane_material(half)` a pane
+size, `PropModels.chimney_lit` a lamp's lit twin), vertex colour or MultiMesh custom data; only the shaders listed in
+`tests/test_instance_uniforms.gd` may declare one (fire, smoke, a held sleeve, a card in play), and saloon B must stay under
+80 %. perf_bench's census has `iu_instances`, `iu_slots`, `iu_by`.
