@@ -41,6 +41,9 @@ var barkeep: HumanBody
 ## You were held in your seat (sat at the table as Cody came up).
 var you_held := false
 var seen_from := ""
+## Sat at the table at some moment from Cody's coming in (#1529: up out of your chair to lay hands on him,
+## E twice, and the night had you watching it from the yard).
+var _sat_for_it := false
 var shots := 0
 ## Why it ended (&"done", &"cody_down", &"stalled_..."): the after beats play out either way.
 var end_reason := &""
@@ -471,6 +474,8 @@ func _physics_process(delta: float) -> void:
 		_answer_step(delta)
 		return
 	card_step(delta)
+	if played and not _sat_for_it and _you_at_table():
+		_sat_for_it = true
 	if scene_hold and scene_hold.on and victim != null and state in [&"come", &"turn", &"kick", &"after_kick", &"draw", &"approach"]:
 		scene_hold.set_marks([_target] if _target != Vector3.ZERO else [])  # Cody's next mark kept clear
 	if _stopped and not _warned and state != &"after" and t - _accuse_t > float(_cody.get("warn_after_s", 1.8)):
@@ -742,6 +747,10 @@ func _seen_from() -> String:
 	var seen: Dictionary = data.get("seen", {})
 	var at := (cheater.parts[&"head"] as Node3D).global_position
 	var d := p.global_position.distance_to(at)
+	# Up out of your chair at the table once Cody came in (to lay hands on him, to step between): you were
+	# at the table for it, while you stay by it (`seen.table_m`, 8 m: the bar room).
+	if _sat_for_it and d < float(seen.get("table_m", 8.0)):
+		return "table"
 	var to := at - p.global_position
 	to.y = 0.0
 	var fwd := p.get_forward()

@@ -1112,6 +1112,8 @@ func bark_ctx(id: StringName, man: HumanBody) -> Dictionary:
 			"view": String(vf.regard.view(id)) if vf.regard else "", "opinion": o, "hour": hour(),
 			"day_kind": String(day_kind(town_day())), "spot": String(b.get("do", "")), "at": at,
 			"shaken": brain != null and brain.reaction != null and brain.reaction.shaken(),
+			# A man shot or killed near him a little while since (#1529): no idle talk (TownBarks `grim`).
+			"grim": man != null and vf.news != null and vf.news.grim_near(man.global_position),
 			"indoors": hall != "" or b.has("in") or (vf.room != null and man != null and vf.room.inside(man.global_position))}
 
 

@@ -135,6 +135,9 @@ func test_the_murder_with_you_sat_at_the_table() -> void:
 	check(_lines_of("stranger").any(func(l: String) -> bool: return l.begins_with("Don't move")), "the stranger tells you not to move (%s)" % [_lines_of("stranger")])
 	var shot := await wait_until(func() -> bool: return m.shots > 0, 60 * 20)
 	check(shot, "Cody shoots (%s)" % m.result())
+	# Kicked out of his chair, Earl isn't "a man down" before the shot (#1529: three men said so).
+	var down := said.filter(func(s: Array) -> bool: return "man down by" in String(s[2]) or "went down by" in String(s[2]))
+	check(down.is_empty(), "nobody calls a man down before the shot (%s)" % [down])
 	var r := m.result()
 	check(r.chair_loose and r.earl_fell, "Earl's chair kicked out from under him (%s)" % r)
 	# #1248 (the blind playtest, 2026-11-25): the card table went over with Earl's chair, and in saloon B
@@ -673,6 +676,8 @@ func _answered_and_played_on(m: NoLawMurder) -> void:
 	check(over and m.end_reason == &"done", "it plays out (%s)" % m.result())
 	check(p.wounds.physiology.alive and p.wounds.physiology.injuries() == 0, "Cody didn't turn his gun loose on you (%s)" % p.wounds.physiology.describe())
 	check(StoryState.get_fact("nolaw.went_for_cody") == true, "nolaw.went_for_cody")
+	# Up out of your chair to lay hands on him, you were at the table for it (#1529: "yard").
+	check_eq(StoryState.get_fact("nolaw.seen_from"), "table", "seen from the table, on your feet")
 
 
 ## The stranger's whiskey set before you (#1284: the bar's held that night), taken up from your chair and

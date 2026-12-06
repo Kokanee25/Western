@@ -50,6 +50,9 @@ const LINES := {
 	&"damage_mine": ["My glass! You'll pay for that, mister.", "Hey! That's my window! What in God's name—",
 			"That's come all the way from St. Louis, that glass!", "You break it, you bought it. That's the rule here."],
 	&"gun_out": ["Whoa, now. Easy with that iron.", "Put that away, mister.", "Hey now. There's no call for that."],
+	# A gun still on him as it goes quiet (#1529: "...They gone?" with Harlan's revolver at two metres): a
+	# covered man's words, the ones he has already (gun_out's, relief_you's, beg's).
+	&"covered": ["Whoa, now. Easy with that iron.", "Put that thing away, mister. Please.", "Please, mister..."],
 	&"chair": ["What the hell?!", "Who kicked my damn chair?", "Son of a...!"],
 	&"help": ["Somebody get the doc!", "Easy, friend. Easy. Lie still.", "He's hit! Get the doctor!"],
 	&"gawk": ["Lord. Is he dead?", "What in the hell was that?", "Stand back, give him air."],
@@ -328,12 +331,27 @@ func hush(seconds: float) -> void:
 
 ## "...They gone?", once it's gone quiet (#607: not with shots still flying).
 func say_relief() -> void:
+	if _gun_on_me():
+		say(&"covered")
+		return
 	if not _still_over_me() and senses.last_sound([&"gunshot"], RELIEF_QUIET).is_empty():
 		var by := saw_shooter()
 		if by != null and _to_his_face(by):
 			say(&"relief_you")
 		else:
 			say(&"relief_saw" if by != null else &"relief")
+
+
+## A gun on him still (#1529): one aimed at him this moment (`aim_at`), or Harlan's out in his hand within
+## `FACE_M` and in his sight.
+func _gun_on_me() -> bool:
+	if _aimed > 0.0:
+		return true
+	var p := get_tree().get_first_node_in_group(&"player") as Player if is_inside_tree() else null
+	if p == null or senses == null or p.global_position.distance_to(body.global_position) >= FACE_M:
+		return false
+	var w := p.weapon
+	return w != null and w.armed and w.selected and w.drawn and senses.sees(p)
 
 
 ## Who he saw fire in the trouble he's coming back from (#1213: men who watched the player fire said

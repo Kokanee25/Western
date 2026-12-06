@@ -500,8 +500,33 @@ func place_name(at: Vector3) -> String:
 			best_d = d
 			best = id
 	if best == "":
-		return "the street"
+		return road_name(at)
 	return PLACE_NAMES.get(best, "the " + best.replace("_", " "))
+
+
+## Out of town (#1529: the sheriff shot on the East Road went round as "in the street"): the valley's road
+## within `ROAD_M` of `at`, by its name on the map (its note in brackets left off), else "the street".
+const ROAD_M := 25.0
+
+
+func road_name(at: Vector3) -> String:
+	var lay: ValleyLayout = folk.layout if folk != null and folk.layout != null else ValleyLayout.main()
+	if lay == null:
+		return "the street"
+	var p := Vector2(at.x, at.z)
+	var best := ""
+	var best_d := ROAD_M
+	for r: Dictionary in lay.roads():
+		var line := ValleyLayout.xz_line(r.get("line"))
+		for i in line.size() - 1:
+			var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, line[i], line[i + 1]))
+			if d < best_d:
+				best_d = d
+				best = String(r.get("name", ""))
+	if best == "":
+		return "the street"
+	var cut := best.find(" (")
+	return best.substr(0, cut) if cut >= 0 else best
 
 
 var _pick_n := 0

@@ -1365,9 +1365,11 @@ func _showdown() -> void:
 				if o.id != YOU:
 					_say(o.who, "you_win" if shown else "you_win_quiet", {}, true)
 					break
-			if won >= int(data.get("needle_pot", 8)):
+			var big := won >= int(data.get("needle_pot", 8))
+			if big:
 				_needle = true
-			you_did.emit(&"won_pot", {"men": _men(), "pot": won, "shown": shown})
+			# `cleaned`: a pot big enough to say it cleaned the table out (#1529: not of a pot of two chips).
+			you_did.emit(&"won_pot", {"men": _men(), "pot": won, "shown": shown, "cleaned": big})
 		elif you_lost:
 			# You played it to the end and lost (#1279): your raise on nothing shown up is a bluff called,
 			# not an ordinary loss.
