@@ -6,7 +6,6 @@ extends TestCase
 
 ## Rules the game breaks today (the lab's findings): counted in the report, not failed here.
 const KNOWN := {
-	"heard_twice": "#1426: the same words heard again in a town day (same_line_s is real seconds)",
 	"slot_blank": "#1428: a told version without who fills {who} with nothing (\"The  sang out\")",
 	"sensed_unseen": "#1428: Sarge's jibe kept by men through a wall",
 	"regard_wrong_way": "#1428: fear falls when Harlan's shot hits",

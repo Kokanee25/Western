@@ -1433,10 +1433,17 @@ func _say(who: Variant, kind: String, fill := {}, always := false) -> void:
 		var common: Array = (data.get("lines", {}) as Dictionary).get(kind, [])
 		pick = pick + common.filter(func(l: Variant) -> bool: return not pick.has(l))
 		fresh = pick.filter(func(l: Variant) -> bool: return _clock - float(_line_at.get(String(l), -INF)) >= gap)
+	# Nor words one who'd hear him has heard today (#1426: the town's barks' hearers, in the valley).
+	var vf := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk if is_inside_tree() else null
+	var who_hears: Array = vf.barks.hearers(String(id)) if vf != null and vf.barks != null else []
+	if not who_hears.is_empty():
+		fresh = fresh.filter(func(l: Variant) -> bool: return not vf.barks.any_heard(who_hears, TownBarks.key_of("card." + kind, String(l)), vf.town_day()))
 	if fresh.is_empty():
 		return
 	var text := String(fresh[rng.randi() % fresh.size()])
 	_line_at[text] = _clock
+	if not who_hears.is_empty():
+		vf.barks.hear(who_hears, TownBarks.key_of("card." + kind, text), vf.town_day())
 	for k: String in fill:
 		text = text.replace("{%s}" % k, String(fill[k]))
 	_said[id] = _clock

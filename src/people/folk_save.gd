@@ -38,7 +38,8 @@ func save_dict() -> Dictionary:
 			"kept": vf.kept.duplicate(true), "regard": vf.regard.save_dict() if vf.regard else {},
 			"overheard": vf.overheard.save_dict() if vf.overheard else {},
 			"drunk": vf.drunk.to_dict() if vf.drunk else {}, "law": vf.law.to_dict() if vf.law else {},
-			"manners": vf.manners.to_dict() if vf.manners else {}, "notes": vf.notes.to_dict() if vf.notes else {}}
+			"manners": vf.manners.to_dict() if vf.manners else {}, "notes": vf.notes.to_dict() if vf.notes else {},
+			"barks": vf.barks.to_dict() if vf.barks else {}}
 	# The holes told and held against you (#1495), only once there are any (an older save's shape kept).
 	if vf.holes and not (vf.holes.told.is_empty() and vf.holes.charged.is_empty()):
 		out["holes"] = vf.holes.save_dict()
@@ -60,6 +61,8 @@ func load_dict(d: Dictionary) -> void:
 		vf.regard.load_dict(d.get("regard", {}))
 	if vf.overheard:
 		vf.overheard.load_dict(d.get("overheard", {}))
+	if vf.barks:  # an older save without it: nothing said or heard yet
+		vf.barks.from_dict(d.get("barks", {}))  # who's said and heard what today (#1426); before the drunk's own said_ever
 	if vf.drunk:
 		vf.drunk.from_dict(d.get("drunk", {}))
 	if vf.law:

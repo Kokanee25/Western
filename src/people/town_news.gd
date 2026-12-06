@@ -42,6 +42,9 @@ const HEARD_S := 5.0
 ## Telling: this near (m), it takes this long (s), one chance in this of a slot gone wrong.
 const TALK_M := 3.0
 const TALK_S := Vector2(6.0, 10.0)
+## A teller tells one item, then this long before he begins another (s; #1426: the miner recited four
+## items in sixteen seconds).
+const TELL_GAP_S := 45.0
 const WRONG := 1.0 / 3.0
 ## A man lying where he fell is found by a townsman this near who sees him (m).
 const FOUND_M := 25.0
@@ -108,6 +111,8 @@ var records: Array[Dictionary] = []
 var versions := {}
 ## The talks under way: {a (teller brain), b (hearer brain), rec, t}.
 var talks: Array[Dictionary] = []
+## pid -> when he last began telling an item (`_now`).
+var _began := {}
 ## What happened, in order (the tests', the bridge's): [frame, what, who, record id].
 var trail: Array = []
 ## The town's brains (joined as they're brought).
@@ -928,10 +933,10 @@ func step(delta: float) -> void:
 				continue
 			var ida := a.body.person_id
 			var idb := b.body.person_id
-			var rid := _piece(ida, idb)
+			var rid := _piece(ida, idb) if paced(ida) else 0
 			var teller := a
 			var hearer := b
-			if rid == 0:
+			if rid == 0 and paced(idb):
 				rid = _piece(idb, ida)
 				teller = b
 				hearer = a
@@ -966,11 +971,21 @@ func _start_talk(a: CivilianBrain, b: CivilianBrain, rid: int) -> void:
 	a.body.face(b.body.global_position + Vector3.UP * 1.5)
 	b.body.face(a.body.global_position + Vector3.UP * 1.5)
 	_note("talk", a.body.person_id, rid)
+	began_telling(a.body.person_id)
 	var r := record(rid)
 	if not r.story:
 		var you := _player()
+		# Out loud in your hearing, unless one who'd hear it has today (#1426: the same sentence from six
+		# mouths in a minute): then it's told low, the news passed all the same.
+		var who: Array = folk.barks.hearers(String(a.body.person_id)) if folk != null and folk.barks != null else []
+		if not who.has(String(b.body.person_id)):
+			who.append(String(b.body.person_id))
 		if you != null and you.global_position.distance_to(a.body.global_position) < 12.0:
 			var text := line_of(a.body.person_id, rid, b.body.person_id)
+			if folk != null and folk.barks != null:
+				if not folk.barks.news_fresh(who, rid, text, _day()):
+					return
+				folk.barks.hear_news(who, rid, text, _day())
 			if folk != null:
 				folk.say_soon(a.body, text)  # (the folk step in _process: said on the physics frame)
 			else:
@@ -1405,6 +1420,20 @@ func _too_soon(rid: int) -> bool:
 
 func said(pid: StringName, rid: int) -> void:
 	_said["%s:%d" % [pid, rid]] = true
+
+
+## May `pid` begin telling an item now (`TELL_GAP_S` since he last began one)?
+func paced(pid: StringName) -> bool:
+	return _now() - float(_began.get(pid, -INF)) >= TELL_GAP_S
+
+
+func began_telling(pid: StringName) -> void:
+	_began[pid] = _now()
+
+
+## The folk's seconds (the lab sets them), else the physics frames'.
+func _now() -> float:
+	return folk._ran if folk != null else float(Engine.get_physics_frames()) / Engine.physics_ticks_per_second
 
 
 # --- Helpers ----------------------------------------------------------------------------------------

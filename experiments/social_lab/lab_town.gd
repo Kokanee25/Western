@@ -91,6 +91,7 @@ func _init(s: int, parent: Node) -> void:
 	folk.news._rng.seed = hash(["news", s])
 	folk.regard = TownRegard.new(folk, folk.data.get("regard", {}))
 	folk.barks = TownBarks.new(folk.data.get("barks", {}))
+	folk.barks.hearers_of = _hearers_of  # who'd hear a man speak: everyone awake in his place (said's hearers)
 	folk.law = TownLaw.new(folk, folk.data.get("law", {}))
 	folk.overheard = Overheard.new(folk, folk.data.get("overheard", {}))
 	folk.manners = TownManners.new(folk, JSON.parse_string(FileAccess.get_file_as_string(ValleyFolk.MANNERS)))  # (#1274)
@@ -531,16 +532,17 @@ func _tell() -> void:
 			var b := ids[j]
 			if busy.has(b) or String(loc[a].area) != String(loc[b].area):
 				continue
-			var rid := folk.news._piece(a, b)
+			var rid := folk.news._piece(a, b) if folk.news.paced(a) else 0
 			var teller := a
 			var hearer := b
-			if rid == 0:
+			if rid == 0 and folk.news.paced(b):
 				rid = folk.news._piece(b, a)
 				teller = b
 				hearer = a
 			if rid == 0:
 				continue
 			if folk.news._told(teller, hearer, rid):
+				folk.news.began_telling(teller)  # (TownNews._start_talk's: one item, then a gap)
 				busy[a] = true
 				busy[b] = true
 				today.told.append([hour, String(teller), String(hearer), rid, String(loc[a].area)])
@@ -548,6 +550,18 @@ func _tell() -> void:
 
 
 # --- What's said in Harlan's hearing -------------------------------------------------------------
+
+## Who'd hear `pid` speak now (TownBarks.hearers_of, the game's FolkDayBook.hearers_of): everyone awake in
+## his place, Harlan too if he's there.
+func _hearers_of(pid: String) -> Array:
+	var sp := StringName(pid)
+	var area := String(you.get("area", "")) if sp == HARLAN else String((loc.get(sp, {}) as Dictionary).get("area", ""))
+	var out: Array = []
+	for h: StringName in in_area(area):
+		if h != sp:
+			out.append(String(h))
+	return out
+
 
 ## A line said: who said it, its id, to whom, where; heard by everyone awake there (and Harlan).
 func said(speaker: StringName, line_id: String, text: String, on: String, to: StringName = &"") -> void:
@@ -628,16 +642,26 @@ func _speak_to_you(id: StringName) -> bool:
 	if not TownNews._calm(brain_of(id)):
 		return false
 	var rid := folk.news.to_say(id)
+	# (FolkDayBook._talk_step's: not if one who'd hear it has today, nor straight after another item.)
+	var who := folk.barks.hearers(String(id))
+	var told := folk.news.line_of(id, rid, HARLAN) if rid != 0 and folk.news.paced(id) else ""
+	if told == "" or not folk.barks.news_fresh(who, rid, told, day):
+		rid = 0
 	if rid != 0:
-		var text := folk.news.line_of(id, rid, HARLAN)
+		var text := told
 		folk.news.said(id, rid)
+		folk.news.began_telling(id)
+		folk.barks.hear_news(who, rid, text, day)
 		if text != "":
 			said(id, "news.%s" % String(TownNews.kind_of(folk.news.version_of(id, rid))), text, "news", HARLAN)
 			return true
 	var p := folk._person(id)
 	if p.has("says"):
 		var l := folk.line_for(String(p.says))
+		if not l.is_empty() and folk.barks.any_heard(who, TownBarks.key_of(String(l[0]), String(l[1])), day):
+			l = []
 		if not l.is_empty():
+			folk.barks.hear(who, TownBarks.key_of(String(l[0]), String(l[1])), day)
 			folk._said_n[l[0]] = int(folk._said_n.get(l[0], 0)) + 1
 			said(id, String(l[0]), String(l[1]), "talk", HARLAN)
 			return true

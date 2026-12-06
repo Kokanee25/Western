@@ -272,3 +272,38 @@ func test_an_ordinary_day_has_talk_for_every_man() -> void:
 	check(not TownBarks.fitting("knock", _ctx("s", {"pools": pools.storekeeper, "at": ["store"]})).is_empty(), "a knock's answer at the store, wary")
 	for w: String in TownScript.words("day.store_last"):
 		check(not w.contains("others before you"), "no 'others before you' with nobody there (%s)" % w)
+
+
+## #1426: nobody hears the same words twice in a town day. Thirty men chatting in Harlan's hearing one
+## day: never one line in the same words twice to him (the wording gives way to the next, else the line
+## to another); the next day he may hear them again. Seeded: the wordings are by the speakers' ids.
+func test_nobody_hears_a_chat_line_twice_in_a_day() -> void:
+	var b := TownBarks.new({"same_line_s": 0.0})
+	var heard := {}
+	var said := 0
+	for i in 30:
+		var l := b.pick("chat", _ctx("man%d" % i, {"hearers": ["harlan"]}), 4, 100.0 * i)
+		if l.is_empty():
+			continue
+		said += 1
+		var k := TownBarks.key_of(String(l[0]), String(l[1]))
+		check(not heard.has(k), "harlan heard %s twice (from man%d and %s)" % [l, i, heard.get(k, "")])
+		heard[k] = "man%d" % i
+		check(b.any_heard(["harlan"], k, 4), "counted as heard")
+		check(not b.any_heard(["other"], k, 4), "only by who heard it")
+	check(said >= 3, "the chat still talks (%d lines)" % said)
+	var first := b.pick("chat", _ctx("man0", {"hearers": ["harlan"]}), 5, 9000.0)
+	check(not first.is_empty(), "a new day: talk again (%s)" % [first])
+	var saved := TownBarks.new()
+	saved.from_dict(b.to_dict())
+	check(saved.any_heard(["harlan"], TownBarks.key_of(String(first[0]), String(first[1])), 5), "what's heard is saved with the folk")
+	# One wording heard: the next one on (a line with more than one).
+	for id: String in TownScript.meta():
+		if TownScript.words(id).size() < 2:
+			continue
+		var c := TownBarks.new()
+		var w0 := c.words_for(id, 7, ["harlan"], 1)
+		c.hear(["harlan"], TownBarks.key_of(id, w0), 1)
+		var w1 := c.words_for(id, 7, ["harlan"], 1)
+		check(w1 != "" and w1 != w0, "%s: the next wording once he's heard '%s' (%s)" % [id, w0, w1])
+		break
