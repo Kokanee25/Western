@@ -328,10 +328,14 @@ func hurt_by_door(place: StringName, by: Node) -> HumanBody:
 
 
 ## Taken in already (#1526: the road's sheriff on the sick room's cot, day 2's knock took him in again):
-## on `taken_in`, or an act's man (the act has him).
+## on `taken_in`, or an act's man already past the doctor's door (an act's hurt man outside it, as a
+## seized miner by the door, is still the doctor's to take in).
 func _in_already(m: HumanBody) -> bool:
 	var id := String(m.person_id) if m.person_id != &"" else String(m.name)
-	return vf.taken_in.has(id) or (m.person_id != &"" and vf.state.get(m.person_id) == &"act" and vf.people.get(m.person_id) == m)
+	if vf.taken_in.has(id):
+		return true
+	return m.person_id != &"" and vf.state.get(m.person_id) == &"act" and vf.people.get(m.person_id) == m \
+		and vf.past_door(&"doctor", FolkDayBook._body_at(m))
 
 
 ## Alive and hurt: bleeding, blood lost, out cold or a wound on him.
