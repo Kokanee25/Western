@@ -923,14 +923,15 @@ func _end(final_care: String) -> void:
 
 # --- The cues (#1630; Cues, config/cues.json) -------------------------------------------------------
 
-## His horse is how he goes to town: told once, as you come near it with him found, or take him up.
+## His horse is how he goes to town: told once, as you come near it once you've said yes (a nod, or your
+## hand on his wound), or take him up.
 func _horse_cue(p: Player, dist: float) -> void:
 	if Cues.told("horse") or not found or horse == null or not is_instance_valid(horse):
 		return
 	var have := _have_him(p)
 	if have:
 		Cues.tell(p, "horse", "carried", clock())
-	elif _flat(p.global_position, horse.global_position) < float(Cues.data("horse").get("near_m", 6.0)) and dist < 15.0:
+	elif answer == "nod" and _flat(p.global_position, horse.global_position) < float(Cues.data("horse").get("near_m", 6.0)) and dist < 15.0:
 		Cues.tell(p, "horse", "text", clock())
 
 
