@@ -46,7 +46,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   **Your cheat** (#1483, `TableCheat`): R held through your deal or draw; seen only by eyes on your hands in the light;
   answered look..gun; refused a seat `refuse_days`. Open: no tells read; nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): a regular tells it the next evening. Open: only saloon B's room.
-- **The drink** (#1292, PlayerDrink): unjudged on screen; only the valley's bar has a BarService.
+- **The drink** (#1292, PlayerDrink): unjudged on screen; only the valley's bar has a BarService. Its kept refs may be freed under it: read them loose (`_alive`, #1532).
 - **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
 - **Combat** (audit plan C1-C9): C1-C3b done (arena `saloon_b`, frame, trigger, options). **C4 (#1457):** the blind
   playtest (`docs/playtests/2026-12-02-saloon-b-combat.md`, won 1 of 8; faults in #1459); Sean's card waits (#1460).
