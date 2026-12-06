@@ -30,6 +30,9 @@ func after_each() -> void:
 
 
 func _wipe() -> void:
+	if DirAccess.dir_exists_absolute(SaveGame.path_of(SLOT) + ".bak"):
+		DirAccess.remove_absolute(SaveGame.path_of(SLOT) + ".bak/held")
+		DirAccess.remove_absolute(SaveGame.path_of(SLOT) + ".bak")
 	for ext: String in ["", ".bak", ".tmp"]:
 		if FileAccess.file_exists(SaveGame.path_of(SLOT) + ext):
 			DirAccess.remove_absolute(SaveGame.path_of(SLOT) + ext)
@@ -459,6 +462,101 @@ func test_a_town_day_saved_before_the_split_loads() -> void:
 	# (Where his sheet lies is his body's: the people section, not in this file, has it.)
 	_same(was, now, "the town's day", 1e-3, ["frame", "last_frame", "body", "laid"])
 	check_eq(String(now.laid.barkeep.place), String(was.laid.barkeep.place), "laid out where he was")
+
+
+## A player on a floor of his own (no valley: what the gun in hand needs is only him).
+func _lone_player() -> Player:
+	if holder == null or not is_instance_valid(holder):
+		holder = Node3D.new()
+		add_child(holder)
+		var ground := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(40, 1, 40)
+		cs.shape = bs
+		ground.add_child(cs)
+		ground.position = Vector3(0, -0.5, 0)
+		holder.add_child(ground)
+	var p: Player = load("res://scenes/player.tscn").instantiate()
+	holder.add_child(p)
+	p.global_position = Vector3.ZERO
+	await physics_frames(3)
+	return p
+
+
+## The gun in your hands comes back (#1584, review #1582 item 4: "weapon" was saved and never read):
+## the Colt drawn loads drawn; the shotgun chosen and slung loads chosen and slung.
+func test_the_gun_in_your_hands_comes_back() -> void:
+	var a := await _lone_player()
+	a.select_weapon(a.revolver())
+	for i in 120:
+		if a.weapon == a.revolver() and a.revolver().is_ready_in_hand():
+			break
+		await physics_frames(1)
+	check(a.revolver().drawn, "(the Colt drawn to save)")
+	var sd := SaveGame._player(a)
+	check_eq(StringName(sd.weapon), &"revolver", "the Colt's saved as the gun in hand")
+	check(bool(sd.drawn), "and drawn")
+	a.queue_free()
+	await physics_frames(2)
+	var b := await _lone_player()
+	check(not b.revolver().drawn, "(a fresh start has it holstered)")
+	SaveGame._apply_player(b, sd)
+	await physics_frames(30)
+	check(b.weapon == b.revolver() and b.revolver().drawn, "loaded, the Colt's out")
+	# The shotgun chosen, then put away.
+	b.select_weapon(b.shotgun())
+	for i in 120:
+		if b.weapon == b.shotgun() and b.shotgun().drawn:
+			break
+		await physics_frames(1)
+	b.shotgun().put_away()
+	await physics_frames(2)
+	var sd2 := SaveGame._player(b)
+	check_eq(StringName(sd2.weapon), &"shotgun", "the shotgun saved as the gun in hand")
+	check(not bool(sd2.drawn), "put away")
+	b.queue_free()
+	await physics_frames(2)
+	var c := await _lone_player()
+	SaveGame._apply_player(c, sd2)
+	await physics_frames(10)
+	check(c.weapon == c.shotgun(), "loaded, the shotgun's the one in hand")
+	check(not c.shotgun().drawn and not c.revolver().drawn, "and nothing's out")
+
+
+## A save with parts missing (an older build's, one cut short in the making) puts back what it has and
+## no more, without an error: the clock with only its hour, a player with only his place, a man with
+## no physiology kept (#1584).
+func test_an_older_save_without_new_fields_loads() -> void:
+	var p := await _lone_player()
+	var at := Transform3D(Basis(), Vector3(3, 0, 2))
+	var r := SaveGame.apply(get_tree(), {"version": SaveGame.VERSION, "clock": {"hour": 9.0},
+			"player": {"at": at}, "people": {&"nobody": {"mind": {}}}})
+	check(p.global_position.distance_to(at.origin) < 0.01, "the player where saved")
+	check(not p.revolver().drawn, "no gun saved, none drawn")
+	check((r.missed as Array).has("person nobody"), "the man it couldn't place is listed (%s)" % [r.missed])
+	SaveGame._apply_player(p, {"weapon": &"revolver"})
+	await physics_frames(5)
+	check(p.weapon == p.revolver() and not p.revolver().drawn, "a gun saved without \"drawn\": in hand, put away")
+
+
+## The swap keeps the old save when a step of it can't be done (#1584: Windows' lock on a file made
+## rename fail without a word): a .bak that can't be cleared leaves the save as it was.
+func test_a_failed_swap_keeps_the_old_save() -> void:
+	check_eq(SaveGame.write({"version": SaveGame.VERSION, "n": 1}, SLOT), OK, "the first save")
+	check_eq(SaveGame.write({"version": SaveGame.VERSION, "n": 2}, SLOT), OK, "the second (the first its .bak)")
+	var bak := SaveGame.path_of(SLOT) + ".bak"
+	DirAccess.remove_absolute(bak)
+	# (a .bak that can't be removed: a folder with something in it)
+	DirAccess.make_dir_absolute(bak)
+	FileAccess.open(bak + "/held", FileAccess.WRITE).store_string("x")
+	var err := SaveGame.write({"version": SaveGame.VERSION, "n": 3}, SLOT)
+	check(err != OK, "the write says it failed (%d)" % err)
+	check(SaveGame.last_error != "", "and why (%s)" % SaveGame.last_error)
+	check_eq(int(SaveGame.read(SLOT).get("n", -1)), 2, "the save is the one before, whole")
+	check(not FileAccess.file_exists(SaveGame.path_of(SLOT) + ".tmp"), "no temp file left")
+	DirAccess.remove_absolute(bak + "/held")
+	DirAccess.remove_absolute(bak)
 
 
 func after_all() -> void:

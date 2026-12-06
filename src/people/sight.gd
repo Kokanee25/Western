@@ -277,6 +277,8 @@ static func _world_of(world: Object) -> _World:
 				return null
 			w = _worlds.get(w3d.space.get_id())
 			if w == null:
+				if _closing():
+					return null
 				w = _start(tree.root, w3d)
 	else:
 		var node := world as Node
@@ -285,6 +287,8 @@ static func _world_of(world: Object) -> _World:
 			return null
 		w = _worlds.get(w3d.space.get_id())
 		if w == null:
+			if _closing():
+				return null
 			w = _start(node, w3d)
 	var frame := Engine.get_physics_frames()
 	# Keeping it up to date: `sight_sync` in the lab's perf.
@@ -360,11 +364,15 @@ static func _on_added(n: Node) -> void:
 
 
 static func _on_removed(n: Node) -> void:
+	# (no world held: a reload's teardown, after `clear_world`, costs a check a node, no call out)
+	if _worlds.is_empty():
+		return
 	if n is CollisionObject3D:
 		var id := (n as CollisionObject3D).get_rid().get_id()
 		for w: _World in _worlds.values():
 			w.grounds.erase(id)
 			if w.bodies.erase(id):
+				_removes += 1
 				w.native.remove_bodies(PackedInt64Array([id]))
 	elif n is CollisionShape3D:
 		var p := n.get_parent()
@@ -489,6 +497,28 @@ static func _kind_of(n: Node) -> int:
 static func stats(world: Object) -> Dictionary:
 	var w: _World = _world_of(world) if enabled else null
 	return w.native.stats() if w else {}
+
+
+## The world's reload (GameReset.clear_world; review #1582 item 2, #1584): every SightWorld let go
+## (each held a copy of every body of a world the reload throws away: a reload kept them all, and
+## the teardown told each of them, a call a body, of every body leaving). Until this frame ends no
+## world is taken again in the physics step (the old scene's men, asking before the reload's deferred
+## swap, would take the whole old tree into a new one and keep it): Jolt answers them meanwhile.
+static func clear_world() -> void:
+	reset()
+	_closed_frame = Engine.get_process_frames()
+
+
+## The frame a `clear_world` came in: no world is started in it.
+static var _closed_frame := -1
+## Calls to the plugin's `remove_bodies` made by bodies leaving the tree (the tests count them).
+static var _removes := 0
+
+
+## (Only in the physics step, where the game's questions come and Jolt may answer: a question from
+## outside it, Jolt can't take, so the world is started as before.)
+static func _closing() -> bool:
+	return Engine.get_process_frames() == _closed_frame and Engine.is_in_physics_frame()
 
 
 ## Forget every world (a test's fresh scene; the next question takes the tree again).
