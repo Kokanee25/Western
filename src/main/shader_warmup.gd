@@ -385,7 +385,7 @@ func _members() -> void:
 		i += 1
 
 
-## What under `root` is drawn, as the renderer's pipelines tell it apart: the kind of node, each
+## What under `root` is drawn (visible), as the renderer's pipelines tell it apart: the kind of node, each
 ## surface's material (its shader file, or a built-in material's main switches), the overlay's, and
 ## the mesh's vertex layout. The stutter lab compares an event's new keys with `drawn`.
 static func draw_keys(root: Node) -> Dictionary:
@@ -397,7 +397,7 @@ static func draw_keys(root: Node) -> Dictionary:
 		var n: Node = stack.pop_back()
 		for c in n.get_children(true):
 			stack.append(c)
-		if not n is GeometryInstance3D:
+		if not n is GeometryInstance3D or not (n as GeometryInstance3D).is_visible_in_tree():
 			continue
 		var g := n as GeometryInstance3D
 		var over := mat_key(g.material_overlay)
