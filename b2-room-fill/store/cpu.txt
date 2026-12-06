@@ -1,0 +1,6 @@
+shop: render CPU median 6.46 ms here, 4.20 at Sean's (x0.65); 3516 draws
+counter: render CPU median 6.83 ms here, 4.44 at Sean's (x0.65); 3728 draws
+shop_night: render CPU median 7.17 ms here, 4.66 at Sean's (x0.65); 1506 draws
+shop: render CPU median 6.91 ms here, 4.49 at Sean's (x0.65); 3520 draws
+counter: render CPU median 8.47 ms here, 5.50 at Sean's (x0.65); 3714 draws
+shop_night: render CPU median 5.97 ms here, 3.88 at Sean's (x0.65); 1507 draws

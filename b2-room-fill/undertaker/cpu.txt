@@ -1,0 +1,6 @@
+coffins: render CPU median 4.44 ms here, 2.88 at Sean's (x0.65); 1156 draws
+rack: render CPU median 4.16 ms here, 2.71 at Sean's (x0.65); 1058 draws
+embalming_shelves: render CPU median 18.11 ms here, 11.77 at Sean's (x0.65); 9014 draws
+coffins: render CPU median 3.47 ms here, 2.26 at Sean's (x0.65); 931 draws
+rack: render CPU median 3.07 ms here, 1.99 at Sean's (x0.65); 890 draws
+embalming_shelves: render CPU median 14.76 ms here, 9.59 at Sean's (x0.65); 9420 draws
