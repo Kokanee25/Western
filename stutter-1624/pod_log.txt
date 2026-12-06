@@ -1,0 +1,241 @@
+pod: 0s packages
+pod: 26s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX 4000 Ada Generation, 595.112.07, 20475 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 4000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 4000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+40
+model name	: AMD EPYC-Rome Processor
+pod: 27s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 31s screen :42 up
+pod: 31s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
+pod: 70s the request
+> @godot --headless -s res://experiments/stutter_lab/clear_cache.gd  (10.3 s)
+RESULT caches cleared
+> @start --size=1280x720 --game-args=--no-warmup  (72.3 s)
+game up (pid 898, port 8737)
+> wait 2  (234.6 s)
+{"cmd": "wait 2", "ok": true, "t": 3.35}
+> st_start  (0.3 s)
+{"cmd": "st_start", "counters": {"canvas": 3, "draw": 0, "mesh": 53, "special": 138, "surface": 335}, "ok": true, "t": 3.42}
+> st_mark draw  (0.3 s)
+{"cmd": "st_mark draw", "mark": "draw", "ok": true, "t": 3.48}
+> weapon revolver  (4.8 s)
+{"cmd": "weapon revolver", "ok": true, "t": 4.05, "weapon": "revolver in hand, 5 loaded, 24 on the belt, hammer down"}
+> wait 2  (11.7 s)
+{"cmd": "wait 2", "ok": true, "t": 6.12}
+> st_mark shot_wall  (0.4 s)
+{"cmd": "st_mark shot_wall", "mark": "shot_wall", "ok": true, "t": 6.18}
+> look store_front  (0.4 s)
+{"cmd": "look store_front", "facing": 266.0, "ok": true, "pitch": -0.3, "t": 6.27}
+> shoot 1  (7.3 s)
+{"clicked": 0, "cmd": "shoot 1", "fired": 1, "ok": true, "t": 7.23, "weapon": "revolver in hand, 4 loaded, 24 on the belt, hammer down"}
+> wait 2  (10.6 s)
+{"cmd": "wait 2", "ok": true, "t": 9.28}
+> st_mark glass  (0.3 s)
+{"cmd": "st_mark glass", "mark": "glass", "ok": true, "t": 9.35}
+> look saloon_window  (0.3 s)
+{"cmd": "look saloon_window", "facing": 236.0, "ok": true, "pitch": 1.8, "t": 9.43}
+> shoot 1  (4.8 s)
+{"clicked": 0, "cmd": "shoot 1", "fired": 1, "ok": true, "t": 10.4, "weapon": "revolver in hand, 3 loaded, 24 on the belt, hammer down"}
+> wait 2  (8.4 s)
+{"cmd": "wait 2", "ok": true, "t": 12.45}
+> st_mark shot_man  (0.3 s)
+{"cmd": "st_mark shot_man", "mark": "shot_man", "ok": true, "t": 12.52}
+> look blacksmith chest  (0.3 s)
+{"clear_to": ["head", "neck", "chest", "abdomen", "pelvis", "upper_arm_r", "upper_arm_l", "thigh_r", "thigh_l"], "cmd": "look blacksmith chest", "facing": 296.0, "ok": true, "pitch": -3.0, "t": 12.6}
+> shoot 1  (5.2 s)
+{"clicked": 0, "cmd": "shoot 1", "fired": 1, "ok": true, "t": 13.57, "weapon": "revolver in hand, 2 loaded, 24 on the belt, hammer down"}
+> wait 3  (14.7 s)
+{"cmd": "wait 3", "ok": true, "t": 16.62}
+> st_mark fire  (0.3 s)
+{"cmd": "st_mark fire", "mark": "fire", "ok": true, "t": 16.68}
+> look store_front  (0.3 s)
+{"cmd": "look store_front", "facing": 266.0, "ok": true, "pitch": -0.3, "t": 16.77}
+> ignite  (0.3 s)
+{"cmd": "ignite", "member": "hotel/right/siding/c05_0", "ok": true, "t": 16.82}
+> wait 8  (46.8 s)
+{"cmd": "wait 8", "ok": true, "t": 24.88}
+> st_mark blast  (0.3 s)
+{"cmd": "st_mark blast", "mark": "blast", "ok": true, "t": 24.95}
+> dynamite 18 0.3 -4 0.5  (0.3 s)
+{"cmd": "dynamite 18 0.3 -4 0.5", "fuse": 0.5, "kg": 0.2, "ok": true, "sticks": 1, "t": 25.02}
+> look 18 0.3 -4  (0.4 s)
+{"cmd": "look 18 0.3 -4", "facing": 230.0, "ok": true, "pitch": -9.7, "t": 25.1}
+> wait 6  (37.7 s)
+{"cmd": "wait 6", "ok": true, "t": 31.15}
+> st_stop 16.7  (0.4 s)
+{"by_mark": {"blast": {"compiles": {"special": 12, "surface": 10}, "frames": 188, "over": 188, "slow_with_compiles": 4, "worst_ms": 2859.4}, "draw": {"compiles": {"special": 44}, "frames": 81, "over": 81, "slow_with_compiles": 5, "worst_ms": 467.5}, "fire": {"compiles": {"special": 11, "surface": 31}, "frames": 248, "over": 248, "slow_with_compiles": 2, "worst_ms": 5390.9}, "glass": {"compiles": {"special": 1}, "frames": 95, "over": 95, "slow_with_compiles": 1, "worst_ms": 237.5}, "shot_man": {"compiles": {"surface": 5}, "frames": 125, "over": 125, "slow_with_compiles": 1, "worst_ms": 253.6}, 
+> st_warmup  (0.5 s)
+{"caches": {"user://shader_cache": {"bytes": 27955764, "files": 196}, "user://vulkan": {"bytes": 63221660, "files": 1}}, "cmd": "st_warmup", "gpu": "NVIDIA RTX 4000 Ada Generation", "ok": true, "t": 31.28, "warmup": {}}
+> @stop  (4.1 s)
+{"cmd": "quit", "ok": true, "t": 31.38}
+> @godot --headless -s res://experiments/stutter_lab/clear_cache.gd  (9.9 s)
+RESULT caches cleared
+> @start --size=1280x720  (62.2 s)
+game up (pid 1065, port 8737)
+> wait 2  (207.6 s)
+{"cmd": "wait 2", "ok": true, "t": 3.35}
+> st_start  (0.3 s)
+{"cmd": "st_start", "counters": {"canvas": 4, "draw": 0, "mesh": 53, "special": 284, "surface": 554}, "ok": true, "t": 3.42}
+> st_mark draw  (0.3 s)
+{"cmd": "st_mark draw", "mark": "draw", "ok": true, "t": 3.48}
+> weapon revolver  (2.9 s)
+{"cmd": "weapon revolver", "ok": true, "t": 4.05, "weapon": "revolver in hand, 5 loaded, 24 on the belt, hammer down"}
+> wait 2  (10.0 s)
+{"cmd": "wait 2", "ok": true, "t": 6.12}
+> st_mark shot_wall  (0.4 s)
+{"cmd": "st_mark shot_wall", "mark": "shot_wall", "ok": true, "t": 6.18}
+> look store_front  (0.4 s)
+{"cmd": "look store_front", "facing": 266.0, "ok": true, "pitch": -0.3, "t": 6.27}
+> shoot 1  (5.0 s)
+{"clicked": 0, "cmd": "shoot 1", "fired": 1, "ok": true, "t": 7.23, "weapon": "revolver in hand, 4 loaded, 24 on the belt, hammer down"}
+> wait 2  (10.2 s)
+{"cmd": "wait 2", "ok": true, "t": 9.28}
+> st_mark glass  (0.4 s)
+{"cmd": "st_mark glass", "mark": "glass", "ok": true, "t": 9.35}
+> look saloon_window  (0.4 s)
+{"cmd": "look saloon_window", "facing": 236.0, "ok": true, "pitch": 1.8, "t": 9.43}
+> shoot 1  (5.0 s)
+{"clicked": 0, "cmd": "shoot 1", "fired": 1, "ok": true, "t": 10.4, "weapon": "revolver in hand, 3 loaded, 24 on the belt, hammer down"}
+> wait 2  (9.6 s)
+{"cmd": "wait 2", "ok": true, "t": 12.45}
+> st_mark shot_man  (0.3 s)
+{"cmd": "st_mark shot_man", "mark": "shot_man", "ok": true, "t": 12.52}
+> look blacksmith chest  (0.4 s)
+{"clear_to": ["head", "neck", "chest", "abdomen", "pelvis", "upper_arm_r", "upper_arm_l", "thigh_r", "thigh_l"], "cmd": "look blacksmith chest", "facing": 296.0, "ok": true, "pitch": -3.0, "t": 12.6}
+> shoot 1  (5.1 s)
+{"clicked": 0, "cmd": "shoot 1", "fired": 1, "ok": true, "t": 13.57, "weapon": "revolver in hand, 2 loaded, 24 on the belt, hammer down"}
+> wait 3  (14.4 s)
+{"cmd": "wait 3", "ok": true, "t": 16.62}
+> st_mark fire  (0.4 s)
+{"cmd": "st_mark fire", "mark": "fire", "ok": true, "t": 16.68}
+> look store_front  (0.4 s)
+{"cmd": "look store_front", "facing": 266.0, "ok": true, "pitch": -0.3, "t": 16.77}
+> ignite  (0.3 s)
+{"cmd": "ignite", "member": "hotel/right/siding/c05_0", "ok": true, "t": 16.82}
+> wait 8  (37.0 s)
+{"cmd": "wait 8", "ok": true, "t": 24.88}
+> st_mark blast  (0.4 s)
+{"cmd": "st_mark blast", "mark": "blast", "ok": true, "t": 24.95}
+> dynamite 18 0.3 -4 0.5  (0.3 s)
+{"cmd": "dynamite 18 0.3 -4 0.5", "fuse": 0.5, "kg": 0.2, "ok": true, "sticks": 1, "t": 25.02}
+> look 18 0.3 -4  (0.3 s)
+{"cmd": "look 18 0.3 -4", "facing": 230.0, "ok": true, "pitch": -9.7, "t": 25.1}
+> wait 6  (33.6 s)
+{"cmd": "wait 6", "ok": true, "t": 31.15}
+> st_stop 16.7  (0.2 s)
+{"by_mark": {"blast": {"compiles": {"special": 10, "surface": 10}, "frames": 187, "over": 187, "slow_with_compiles": 4, "worst_ms": 428.6}, "draw": {"compiles": {"special": 44}, "frames": 81, "over": 81, "slow_with_compiles": 5, "worst_ms": 271.5}, "fire": {"compiles": {"special": 8, "surface": 11}, "frames": 248, "over": 248, "slow_with_compiles": 2, "worst_ms": 441.0}, "glass": {"compiles": {"special": 1}, "frames": 95, "over": 95, "slow_with_compiles": 1, "worst_ms": 246.6}, "shot_man": {"compiles": {"surface": 5}, "frames": 125, "over": 125, "slow_with_compiles": 1, "worst_ms": 259.7}, "sh
+> st_warmup  (0.5 s)
+{"caches": {"user://shader_cache": {"bytes": 38428272, "files": 234}, "user://vulkan": {"bytes": 81865333, "files": 1}}, "cmd": "st_warmup", "gpu": "NVIDIA RTX 4000 Ada Generation", "ok": true, "t": 31.25, "warmup": {"compiles": 841, "frames": 8, "items": 54, "ms": 174594}}
+> @stop  (3.9 s)
+{"cmd": "quit", "ok": true, "t": 31.35}
+> @start --size=1280x720  (49.2 s)
+game up (pid 1184, port 8737)
+> wait 2  (48.6 s)
+{"cmd": "wait 2", "ok": true, "t": 3.35}
+> st_start  (0.3 s)
+{"cmd": "st_start", "counters": {"canvas": 4, "draw": 0, "mesh": 53, "special": 284, "surface": 554}, "ok": true, "t": 3.42}
+> st_mark draw  (0.2 s)
+{"cmd": "st_mark draw", "mark": "draw", "ok": true, "t": 3.48}
+> weapon revolver  (2.6 s)
+{"cmd": "weapon revolver", "ok": true, "t": 4.05, "weapon": "revolver in hand, 5 loaded, 24 on the belt, hammer down"}
+> wait 2  (10.5 s)
+{"cmd": "wait 2", "ok": true, "t": 6.12}
+> st_mark shot_wall  (0.3 s)
+{"cmd": "st_mark shot_wall", "mark": "shot_wall", "ok": true, "t": 6.18}
+> look store_front  (0.3 s)
+{"cmd": "look store_front", "facing": 266.0, "ok": true, "pitch": -0.3, "t": 6.27}
+> shoot 1  (4.9 s)
+{"clicked": 0, "cmd": "shoot 1", "fired": 1, "ok": true, "t": 7.23, "weapon": "revolver in hand, 4 loaded, 24 on the belt, hammer down"}
+> wait 2  (10.6 s)
+{"cmd": "wait 2", "ok": true, "t": 9.28}
+> st_mark glass  (0.2 s)
+{"cmd": "st_mark glass", "mark": "glass", "ok": true, "t": 9.32}
+> look saloon_window  (0.4 s)
+{"cmd": "look saloon_window", "facing": 236.0, "ok": true, "pitch": 1.8, "t": 9.4}
+> shoot 1  (4.8 s)
+{"clicked": 0, "cmd": "shoot 1", "fired": 1, "ok": true, "t": 10.37, "weapon": "revolver in hand, 3 loaded, 24 on the belt, hammer down"}
+> wait 2  (9.9 s)
+{"cmd": "wait 2", "ok": true, "t": 12.42}
+> st_mark shot_man  (0.3 s)
+{"cmd": "st_mark shot_man", "mark": "shot_man", "ok": true, "t": 12.48}
+> look blacksmith chest  (0.3 s)
+{"clear_to": ["head", "neck", "chest", "abdomen", "pelvis", "upper_arm_r", "upper_arm_l", "thigh_r", "thigh_l"], "cmd": "look blacksmith chest", "facing": 296.0, "ok": true, "pitch": -3.0, "t": 12.57}
+> shoot 1  (4.8 s)
+{"clicked": 0, "cmd": "shoot 1", "fired": 1, "ok": true, "t": 13.53, "weapon": "revolver in hand, 2 loaded, 24 on the belt, hammer down"}
+> wait 3  (14.6 s)
+{"cmd": "wait 3", "ok": true, "t": 16.58}
+> st_mark fire  (0.2 s)
+{"cmd": "st_mark fire", "mark": "fire", "ok": true, "t": 16.62}
+> look store_front  (0.4 s)
+{"cmd": "look store_front", "facing": 266.0, "ok": true, "pitch": -0.3, "t": 16.7}
+> ignite  (0.4 s)
+{"cmd": "ignite", "member": "hotel/right/siding/c05_0", "ok": true, "t": 16.75}
+> wait 8  (39.5 s)
+{"cmd": "wait 8", "ok": true, "t": 24.78}
+> st_mark blast  (0.3 s)
+{"cmd": "st_mark blast", "mark": "blast", "ok": true, "t": 24.85}
+> dynamite 18 0.3 -4 0.5  (0.2 s)
+{"cmd": "dynamite 18 0.3 -4 0.5", "fuse": 0.5, "kg": 0.2, "ok": true, "sticks": 1, "t": 24.92}
+> look 18 0.3 -4  (0.3 s)
+{"cmd": "look 18 0.3 -4", "facing": 230.0, "ok": true, "pitch": -9.7, "t": 25.0}
+> wait 6  (34.9 s)
+{"cmd": "wait 6", "ok": true, "t": 31.05}
+> st_stop 16.7  (0.4 s)
+{"by_mark": {"blast": {"compiles": {"special": 10, "surface": 10}, "frames": 188, "over": 188, "slow_with_compiles": 5, "worst_ms": 317.2}, "draw": {"compiles": {"special": 44}, "frames": 81, "over": 81, "slow_with_compiles": 5, "worst_ms": 223.9}, "fire": {"compiles": {"special": 8, "surface": 11}, "frames": 247, "over": 247, "slow_with_compiles": 2, "worst_ms": 439.3}, "glass": {"compiles": {"special": 1}, "frames": 95, "over": 95, "slow_with_compiles": 1, "worst_ms": 215.6}, "shot_man": {"compiles": {"surface": 5}, "frames": 124, "over": 124, "slow_with_compiles": 1, "worst_ms": 222.8}, "sh
+> st_warmup  (0.6 s)
+{"caches": {"user://shader_cache": {"bytes": 39690036, "files": 239}, "user://vulkan": {"bytes": 81865333, "files": 1}}, "cmd": "st_warmup", "gpu": "NVIDIA RTX 4000 Ada Generation", "ok": true, "t": 31.18, "warmup": {"compiles": 841, "frames": 8, "items": 54, "ms": 16668}}
+> @stop  (3.6 s)
+{"cmd": "quit", "ok": true, "t": 31.28}
+pod: 1214s done (0)
