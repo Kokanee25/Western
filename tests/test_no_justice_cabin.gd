@@ -302,7 +302,7 @@ func test_shot_with_his_hands_up_after_an_answer_is_the_murder() -> void:
 	_put(mid, m.joe.global_position + Vector3.UP * 1.5)
 	await wait_until(func() -> bool: return m.answer != "", 60 * 3)
 	check_eq(m.answer, "between", "answered first by stepping between (%s)" % m.result())
-	_put(m.kett.global_position + (m._local([3.5, 2.4]) - m.kett.global_position).normalized() * 1.8, m.kett.global_position + Vector3.UP * 1.3)
+	_put(_clear_of_joe(m, m._local([3.5, 2.4]) - m.kett.global_position, 1.8), m.kett.global_position + Vector3.UP * 1.3)
 	await physics_frames(3)
 	var chest := (m.kett.parts[&"chest"] as Node3D).global_position
 	await _fire_at(chest)
@@ -547,3 +547,27 @@ func test_you_move_at_his_bargain_and_he_saw_joes_face() -> void:
 	p.wounds._arrest(m.kett)
 	await wait_until(func() -> bool: return m.ending != "", 60 * 20)
 	check_eq(StoryState.get_fact("nojustice.kett_saw_joe"), true, "the hat off and Kett alive: he saw Joe (%s)" % m.result())
+
+
+## A spot `r` from Kett, in the shack, whose line to his chest Joe isn't in. Main's red 6502: Joe, having
+## stepped between, stood 0.6 m from you on the line from the fixed spot and took the ball (in that shard's
+## order only); where he ends up after the answer is his walk's, not this test's.
+func _clear_of_joe(m: NoJusticeCabin, dir: Vector3, r: float) -> Vector3:
+	dir.y = 0.0
+	dir = dir.normalized()
+	var chest := (m.kett.parts[&"chest"] as Node3D).global_position
+	var best := m.kett.global_position + dir * r
+	var best_d := -1.0
+	for deg: float in [0.0, 25.0, -25.0, 50.0, -50.0, 75.0, -75.0, 100.0, -100.0]:
+		var at := m.kett.global_position + dir.rotated(Vector3.UP, deg_to_rad(deg)) * r
+		if not m.hideout.in_shack(at):
+			continue
+		var eye := at + Vector3.UP * 1.5
+		var joe := m.joe.global_position + Vector3.UP * 1.2
+		var d := joe.distance_to(Geometry3D.get_closest_point_to_segment(joe, eye, chest))
+		if d > 0.8:
+			return at
+		if d > best_d:
+			best_d = d
+			best = at
+	return best
