@@ -1254,6 +1254,10 @@ func _cmd_moment_result(a: Array) -> Dictionary:
 				_moment = m as Moment
 	if _moment == null or not is_instance_valid(_moment):
 		return {"ok": false, "error": "no moment running (moment NAME)"}
+	# An act over that started the next (`next_act`: the camp's hideout, the hideout's cabin): that one now
+	# (#1530's playtest: moment_result still read the camp with the hideout on).
+	while _moment.done and _moment.get(&"next_act") is Moment and is_instance_valid(_moment.get(&"next_act")):
+		_moment = _moment.get(&"next_act") as Moment
 	if a.size() > 0 and a[0] == "wait":
 		var limit := float(a[1]) if a.size() > 1 else 40.0
 		var ticks := 0
