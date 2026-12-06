@@ -61,8 +61,8 @@ func load_dict(d: Dictionary) -> void:
 		vf.regard.load_dict(d.get("regard", {}))
 	if vf.overheard:
 		vf.overheard.load_dict(d.get("overheard", {}))
-	if vf.barks and d.has("barks"):
-		vf.barks.from_dict(d.barks)  # who's said and heard what today (#1426); before the drunk's own said_ever
+	if vf.barks:  # an older save without it: nothing said or heard yet
+		vf.barks.from_dict(d.get("barks", {}))  # who's said and heard what today (#1426); before the drunk's own said_ever
 	if vf.drunk:
 		vf.drunk.from_dict(d.get("drunk", {}))
 	if vf.law:
