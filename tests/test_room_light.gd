@@ -332,14 +332,18 @@ func test_a_cellar_lamp_bounces_in_its_own_room() -> void:
 	var b: FalseFrontBuilding = parts[1]
 	var rl: RoomLight = parts[2]
 	var inv := b.global_transform.affine_inverse()
+	var pools: Dictionary = (rl._rooms[b] as RoomLight.Room).pools
 	var lamps := 0
 	for l: RoomLight.Lamp in rl._lamps.values():
 		var at := inv * l.pos
+		if at.y > 1.0:
+			check(l.pool == &"" and l.hits.size() <= 3, "an upstairs lamp as before (%s, %d rays)" % [l.pool, l.hits.size()])
 		if at.y < 1.0 and l.shines:
 			lamps += 1
 			check(l.pool in [&"coffin_store", &"embalming", &"ice_room"], "a cellar lamp in a cellar room (%s at %s)" % [l.pool, at])
 			check(l.hits.size() >= 8, "its ring of rays lands (%d)" % l.hits.size())
 	check(lamps >= 4, "the cellar's four lamps found (%d)" % lamps)
+	check(not pools.has(&"showroom"), "upstairs the building's own pool, as before (the spec's levels: the cellar)")
 	for id: StringName in [&"coffin_store", &"embalming", &"ice_room"]:
 		check(not rl.bounces_in(b, id).is_empty(), "%s has its own bounces" % id)
 		for s in rl.bounces_in(b, id):
@@ -356,7 +360,7 @@ func test_a_rooms_bounces_light_none_of_the_next() -> void:
 	var pools: Dictionary = (rl._rooms[b] as RoomLight.Room).pools
 	# Every room's bounces against a grid of points in every other room on its side of a partition.
 	var pairs := [[&"coffin_store", [&"embalming", &"ice_room"]], [&"embalming", [&"coffin_store", &"ice_room"]],
-			[&"ice_room", [&"coffin_store", &"embalming"]], [&"showroom", [&"parlour", &"workroom"]], [&"workroom", [&"showroom", &"back_room"]]]
+			[&"ice_room", [&"coffin_store", &"embalming"]]]
 	for pair: Array in pairs:
 		var leaks := 0
 		for s in rl.bounces_in(b, pair[0]):

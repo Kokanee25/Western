@@ -265,7 +265,7 @@ door and window instead (each with its wall's frame); its meta `room_fill` is it
 `room_window_gain` scales its daylight in them (its opening spots then have no specular). Under the
 real look RoomLight is on whatever `Settings.room_light` says.
 **Rooms** (#1574, `docs/briefs/bounce-light.md` B1): a spec whose `light.bounce` names it (the
-undertaker's) has a `Pool` of bounces a spec room (box from its rect and level, below the floor too),
+undertaker's; `levels` its cellar only) has a `Pool` of bounces a spec room (box from its rect and level, below the floor too),
 a lamp in the room it hangs in; `rays` a lamp (eight round, up, down), each hit at `drawn_albedo` (the
 member's library material: a scan's `mean_linear` by its tint and paint, the rubble's `wall_mean`),
 `tint` its colour bleed, `cap` spots a room; a spot's reach stops at its room's partitions

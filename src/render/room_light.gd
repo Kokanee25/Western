@@ -399,9 +399,13 @@ func _spec_pools(r: Room) -> void:
 	var b := r.building
 	var ridge := b.wall_height + b.width * 0.5 * tan(deg_to_rad(b.roof_pitch_degrees)) + 2.0
 	var rooms: Array = (spec as Dictionary).get("rooms", [])
+	# `levels`: the levels whose rooms pool their bounces (all when it's not given); the rest stay the
+	# building's own, three rays a lamp, as before (B1 the cellar's only: more spots upstairs cost the
+	# showroom's render CPU, already over budget).
+	var levels: Array = r.bounce.get("levels", ["cellar", "ground", "upper"])
 	for room: Dictionary in rooms:
 		var level := String(room.get("level", "ground"))
-		if not tops.has(level):
+		if not tops.has(level) or not levels.has(level):
 			continue
 		var y0: float = tops[level]
 		var y1 := ridge
@@ -458,7 +462,7 @@ func _cast(lamp: OilLamp, l: Lamp) -> void:
 		holder = holder.get_parent() if holder else null
 	var axes := b.global_transform.basis
 	var ups: Array[Vector3] = [Vector3.DOWN, Vector3.UP]
-	var rays := int((_rooms[b] as Room).bounce.get("rays", 3)) if _rooms.has(b) else 3
+	var rays := int((_rooms[b] as Room).bounce.get("rays", 3)) if _rooms.has(b) and l.pool != &"" else 3
 	if rays > 3:
 		# B1: a ring (rays - 2 round, in the building's axes) and up and down, each a 1/rays share of the
 		# lamp's light: its far walls and what stands round it give light back, not only the wall behind it.
@@ -503,7 +507,7 @@ func _bounce(lamp: OilLamp, l: Lamp, from: Vector3, hit: Dictionary, share := PA
 	# Its colour bleed: the tuning's (none: the painted look's), or the building's own (B1: warm off wood, grey off stone).
 	var tint := tn.tint
 	if is_instance_valid(l.room) and _rooms.has(l.room):
-		tint = float((_rooms[l.room] as Room).bounce.get("tint", tint))
+		tint = float((_rooms[l.room] as Room).bounce.get("tint", tint)) if l.pool != &"" else tint
 	var colour := Color.WHITE.lerp(Color(hue.r, hue.g, hue.b), tint) * lamp._light.light_color
 	# A ray stands for a sixth of the lamp's light (4 pi / 6 sr): what falls on that patch, as
 	# a diffuse surface gives it back (over pi), the same near or far (a far patch is bigger and
