@@ -255,3 +255,48 @@ func test_shots_nobody_hit_who_fired_if_he_saw() -> void:
 	var heard := news.line_of(&"p3", int(r2.id), &"p2")
 	check(heard.to_lower().contains("shooting") or heard.to_lower().contains("somebody"), "heard only: shooting (%s)" % heard)
 	check_eq(String(news.saw_fire(&"p3")), "", "heard, not seen")
+
+
+## #1426: one item from two tellers. The teller and the man he told hold one version; Harlan has heard it
+## from the first: the second's words (or the same record) aren't news to him today, nor another record
+## worded the same. The next day they may be.
+func test_a_news_item_from_two_tellers_is_heard_once() -> void:
+	var barks := TownBarks.new()
+	var a := _man("teller", 41, Vector3(0.0, 0.0, 0.0), Vector3(2.0, 1.5, 0.0))
+	await physics_frames(5)
+	var rid := _seen(&"teller", &"shooting", &"gunman", &"", &"gunman", 2, false)
+	check(news._told(&"teller", &"other", rid), "told on")
+	var one := news.line_of(&"teller", rid, TownNews.HARLAN)
+	check(one != "" and barks.news_fresh(["harlan"], rid, one, 3), "the first telling is news (%s)" % one)
+	barks.hear_news(["harlan", "barkeep"], rid, one, 3)
+	var two := news.line_of(&"other", rid, TownNews.HARLAN)
+	check(not barks.news_fresh(["harlan"], rid, two, 3), "the second teller's (%s) isn't" % two)
+	check(not barks.news_fresh(["pianist", "barkeep"], rid, two, 3), "nor to a man stood by the first time")
+	check(barks.news_fresh(["pianist"], rid, two, 3), "a man who didn't hear it may")
+	var rid2 := _seen(&"teller", &"shooting", &"gunman", &"", &"gunman", 2, false)
+	var same := news.line_of(&"teller", rid2, TownNews.HARLAN)
+	check(rid2 != rid, "another record")
+	if same == one:
+		check(not barks.news_fresh(["harlan"], rid2, same, 3), "another record in the same words isn't news")
+	check(barks.news_fresh(["harlan"], rid, two, 4), "the next day it may be")
+	a.body.queue_free()
+
+
+## #1426: a teller tells one item, then a gap (the miner recited four items in sixteen seconds): holding
+## three, by a man who has none, he tells one and begins no other within `TELL_GAP_S`.
+func test_a_teller_tells_one_item_then_a_gap() -> void:
+	var a := _man("teller", 51, Vector3(0.0, 0.0, 0.0), Vector3(2.0, 1.5, 0.0))
+	var b := _man("hearer", 52, Vector3(2.0, 0.0, 0.0), Vector3(0.0, 1.5, 0.0))
+	await physics_frames(10)
+	var rids := [_seen(&"teller", &"killing", &"gunman", &"victim", &"gunman", 2, true),
+			_seen(&"teller", &"shooting", &"rider", &"", &"rider", 3, false),
+			_seen(&"teller", &"killing", &"miner", &"drifter", &"miner", 1, true)]
+	var got := await wait_until(func() -> bool: return rids.any(func(r: int) -> bool: return not news.version_of(&"hearer", r).is_empty()), 60 * 14)
+	check(got, "he tells one (%s)" % [news.report()])
+	check(not news.paced(&"teller"), "then he waits")
+	await physics_frames(60 * 20)
+	var n := rids.filter(func(r: int) -> bool: return not news.version_of(&"hearer", r).is_empty()).size()
+	check_eq(n, 1, "one item in thirty seconds, not three")
+	check_eq(news.trail.filter(func(l: Array) -> bool: return l[1] == "talk").size(), 1, "one talk begun")
+	a.body.queue_free()
+	b.body.queue_free()

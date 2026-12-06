@@ -535,7 +535,7 @@ static func export_members(b: Structure, path: String) -> int:
 ## Every door leaf swings clear (#1266, Sean's walk: saloon B's leaves crossed in a doorway, some
 ## wouldn't open): each leaf the builder hung (its `hinge`, `shut`, `latch`, `leaf_w`, `leaf_h`,
 ## `leaf_y0` metas, SpecBuilding._leaf and the corner's pair) swept from nearly shut (15 degrees) to
-## where it stands open, a thin box at every 15 degrees, short of its hinge's jamb and its latch's
+## where it stands open (90, or its `open_deg`), a thin box at every 15 degrees, short of its hinge's jamb and its latch's
 ## edge, meets nothing (no member, no furniture, no other leaf); and no leaf stands in another door's
 ## way through. `leaves` lists each leaf, which way it swings and what it met.
 static func door_swings(b: Structure) -> Dictionary:
@@ -556,7 +556,8 @@ static func door_swings(b: Structure) -> Dictionary:
 		var h := float(m.get_meta(&"leaf_h"))
 		var y0 := float(m.get_meta(&"leaf_y0"))
 		var met := {}
-		for step in range(1, 7):
+		# To where it stands (90 degrees, or its `open_deg`: the corner's laid back by the wall, #1528).
+		for step in range(1, int(float(m.get_meta(&"open_deg", 90.0)) / 15.0) + 1):
 			var phi := deg_to_rad(15.0 * step)
 			var u := (shut * cos(phi) + latch * sin(phi)).normalized()
 			var box := BoxShape3D.new()

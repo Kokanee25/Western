@@ -83,7 +83,7 @@
   down with his legs gone gives himself up to a man he's against within `GIVE_UP_HEARD` 4 m (or 8
   seen). The shout key in arm's reach (3 m) of a man who's given up arrests him
   (`PlayerWounds._arrest`, `OutlawBrain.arrest`, `Events.person_arrested`): `hands_bound`, he
-  follows a few steps behind; shouted again, he waits (again, follows). No jail yet.
+  follows a few steps behind, in your steps (`_trail`, #1528: straight at you he walked into a wall from inside); shouted again, he waits (again, follows).
   **Chores** (`CivilianBrain.chores`, one at a time: the busy one, `chore`, asked every tick with
   whether he's free: calm, fear < 0.05, no one to thank; not free, or a hand on a wound of his, it
   stops; idle, each asked in turn; far from his post he walks home by the places): the barkeep's `WipeBar`
@@ -247,6 +247,12 @@
   the same limits; from `near_m`), else a `pass` bark (from `bark_m`). `_chat_step` (#1184, data `chat`): two calm
   day men by each other in your hearing: a `chat` line, a `chat.reply` a beat on (`_later`; none if the first's gone). A `talk` with nobody near
   waits looking about (`SpotChore.alone_s`); a round moves on after `chat.alone_s` (#1230).
+  **Heard twice** (#1426): the hearer remembers. `TownBarks.heard` (saved with the folk) holds, per hearer, the keys he
+  heard this town day (`key_of(id, text)`; news `news:<rid>` and its words); hearers are `hearers_of` (the folk's
+  `FolkDayBook.hearers_of`: Harlan and calm men in within `hear_m`, 12 m). `pick`/`words_for` take the next wording
+  nobody near has heard, else nothing; script-said lines go through `words_said` (`must` for a word said every time:
+  the bar's round); CardGame._say the same. News: `news_fresh`/`hear_news`; a teller tells one item then waits
+  `TownNews.TELL_GAP_S` (45 s real, `paced`/`began_telling`). The lab's `heard_twice` checks it (0 over 20x1000 days).
   **Things to listen to** (#1293; `Overheard`, `src/people/overheard.gd`, data `overheard`; `tests/test_overheard.gd`):
   two or three men by each other hold an exchange of the town's script (scenes `heard.*`: lines sharing an `ex`, each
   `who` to `to` with a `delivery`, cast by person, tagged with a people.json `place`; `TownScript.exchanges()`). It

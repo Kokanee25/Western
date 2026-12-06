@@ -49,7 +49,7 @@ match, as its own `load_dict` shifts them).
 one place for telling (TownNews.step pairs bodies within 3 m), choosing an exchange to hear
 (Overheard.fitting needs bodies stood at posts and the player: the lab asks the same rules, each
 exchange's cast free at spots of its place by `tags_of`, the opener's `if` by `TownBarks.holds`, not
-heard today by `heard_day`, in fitting's order), the speaker when Harlan comes by (ValleyFolk._talk_step's
+heard today by `heard_day`, in fitting's order), who hears a line (everyone awake in the speaker's place: TownBarks' `hearers_of`; the game's is 12 m), the speaker when Harlan comes by (ValleyFolk._talk_step's
 order: his news, his set's line, a `pass` bark), the card table's deeds (ValleyFolk._on_table_deed's two
 calls; its pot's place is the room's), and the undertaker coming on a man nobody saw die
 (`_dead_step` walks a body: the lab makes its `news.found` call at six the next morning).

@@ -942,18 +942,30 @@ func _talk_step() -> void:
 		if rid != 0 and vf._ran - float(vf._news_to_you.get(rid, -INF)) < float(talk.get("news_again_s", 600.0)):
 			rid = 0  # another's just told you it (gate 3 run 4: nine men told you one shot ten times)
 		var day := town_day()
+		# Who'd hear him (#1426: nobody hears the same words twice in a town day): his news, if none of
+		# them has heard it today and he's not just told an item (one, then a gap: the miner's four in 16 s).
+		var who: Array = vf.barks.hearers(String(id)) if vf.barks else []
+		var told := vf.news.line_of(id, rid, TownNews.HARLAN) if rid != 0 and vf.news.paced(id) else ""
+		if told == "" or (vf.barks and not vf.barks.news_fresh(who, rid, told, day)):
+			rid = 0
 		if rid != 0:
-			l = ["news.%d" % rid, vf.news.line_of(id, rid, TownNews.HARLAN)]
+			l = ["news.%d" % rid, told]
 			vf.news.said(id, rid)
+			vf.news.began_telling(id)
 			vf._news_to_you[rid] = vf._ran
+			if vf.barks:
+				vf.barks.hear_news(who, rid, told, day)
 		elif pd.has("says") and not (vf.barks and vf.barks.blocked(man.global_position, vf._ran, man)):
 			# (One at you a group, his set's lines too, #1325: the townsman sat by the storekeeper's wife, she said
 			# good day and he said the weather 2.6 s after.)
 			l = line_for(String(pd.says))
 			if not l.is_empty() and vf.barks and not vf.barks.allowed(String(id), String(l[0]), day, vf._ran):
 				l = []  # said today, or another's said it within the minute
+			if not l.is_empty() and vf.barks and vf.barks.any_heard(who, TownBarks.key_of(String(l[0]), String(l[1])), day):
+				l = []  # one who'd hear it has, today
 			if not l.is_empty() and vf.barks:
 				vf.barks.mark(String(id), String(l[0]), day, vf._ran)
+				vf.barks.hear(who, TownBarks.key_of(String(l[0]), String(l[1])), day)
 		if l.is_empty() and vf.barks and calm and pd.has("day") and not vf.barks.blocked(man.global_position, vf._ran) and not _story_on() and not _room_night(man):
 			l = vf.barks.pick("pass", bark_ctx(id, man), day, vf._ran)
 		if l.is_empty() or String(l[1]) == "":
@@ -1047,7 +1059,9 @@ func _chat_step() -> void:
 
 ## A story's scene is on (No Law's murder, the funeral, any act holding a man): the town's small talk
 ## keeps out of it (#1184: the barkeep's "You drinking, or holding my bar up?" before his lines in No Law's night).
-func _story_on() -> bool:
+## `in_room` (the bar, #1527): only an act whose man is in the saloon's room counts (day 2's deathbed at the
+## doctor's, waiting on you, held the barkeep all evening).
+func _story_on(in_room := false) -> bool:
 	for m: Moment in [vf.murder, vf.funeral]:
 		if m != null and is_instance_valid(m) and not m.done:
 			return true
@@ -1055,7 +1069,14 @@ func _story_on() -> bool:
 	if ValleyFolk.murder_auto and not vf._murder_data.is_empty() and not StoryState.has_fact("nolaw.murder") \
 			and in_hours(hour(), [float(vf._murder_data.get("earliest", 20.0)) - 1.5, float(vf._murder_data.get("until", 2.0))]):
 		return true
-	return vf.state.values().has(&"act")
+	if not in_room or vf.room == null:
+		return vf.state.values().has(&"act")
+	for id: StringName in vf.state:
+		if vf.state[id] == &"act":
+			var man := vf.roster.folk_man(id)
+			if man != null and vf.room.inside(man.global_position):
+				return true
+	return false
 
 
 ## In the saloon's room at night (19:00 to 03:00): its talk is the room's (SaloonRoom's bits, `room.*`
@@ -1091,6 +1112,27 @@ func _later_step() -> void:
 func pools_of(id: StringName) -> Array:
 	var pools: Dictionary = (vf.data.get("barks", {}) as Dictionary).get("pools", {})
 	return pools.get(String(id), pools.get("_default", ["townsman"]))
+
+
+## Who'd hear `pid` speak now (TownBarks.hearers_of, #1426): the folk in town and awake within the barks'
+## `hear_m` of him, and Harlan (`harlan`) if he is. [] for one not in town.
+func hearers_of(pid: String) -> Array:
+	var man := vf.roster.folk_man(StringName(pid))
+	if man == null or not man.is_inside_tree():
+		return []
+	var reach := float((vf.data.get("barks", {}) as Dictionary).get("hear_m", 12.0))
+	var at := man.global_position
+	var out: Array = []
+	var p := vf.get_tree().get_first_node_in_group(&"player") as Node3D
+	if p != null and p.global_position.distance_to(at) <= reach:
+		out.append(String(TownNews.HARLAN))
+	for id: StringName in vf.people:
+		var m: HumanBody = vf.people[id]
+		if m == null or m == man or not is_instance_valid(m) or not m.is_inside_tree() or vf.state.get(id) != &"in":
+			continue
+		if m.physiology.is_conscious() and m.global_position.distance_to(at) <= reach:
+			out.append(String(id))
+	return out
 
 
 ## What the picker asks of him (TownBarks.fitting's ctx), now.
