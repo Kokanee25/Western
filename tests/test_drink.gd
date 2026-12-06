@@ -274,6 +274,43 @@ func test_a_round_for_the_house_the_deputy_and_a_beer() -> void:
 	check(String((bar.log.filter(func(e: Dictionary) -> bool: return e.get("what", "") == "poured"))[-1].bottle) == "tap", "from his tap")
 
 
+## #1532: a glass of his freed under him (the room's glass on the house cleared at the day's turn,
+## SaloonRoom._clear_glass; given to the drunk; a scene's clearing) was a script error in _collect every
+## tick for the rest of the game, and never dropped; freed mid-pour, the pour never ended ("busy" for good).
+## The runner fails a test on any script error, so this test is the guard.
+func test_a_glass_of_his_freed_under_him_is_dropped() -> void:
+	await _valley()
+	var p := _player()
+	var bar := _bar()
+	check(await _at_bar(), "at the bar")
+	var room := valley.folk.room
+	# The room's glass on the house, then the day turns and the room clears it under the bar.
+	var at: Vector3 = bar.spot_before(p)
+	room.glass = bar.give_glass(at, p)
+	check(room.glass != null and bar.served.has(room.glass), "the glass on the house is his (%s)" % bar.report())
+	var gone: WeakRef = weakref(room.glass)
+	room._glass_day = -99
+	room._clear_glass()
+	await physics_frames(10)
+	check(gone.get_ref() == null, "the room cleared it")
+	check(bar.served.is_empty(), "the freed glass dropped from what he's served (%s)" % bar.report())
+	check(bar._empty_for.is_empty(), "and from his empties")
+	# Freed mid-pour: the pour still ends, and he serves again.
+	var o := p.drink.order(&"whiskey")
+	check(o.ok, "a whiskey ordered (%s)" % o)
+	var g: GlassProp = bar._pour.get("glass")
+	check(g != null, "a glass set out for the pour")
+	if g != null:
+		g.free()
+	await wait_until(func() -> bool: return not bar.report().pouring, 60 * 6)
+	check(not bar.report().pouring, "the pour ended though its glass is gone (%s)" % bar.report())
+	await physics_frames(10)
+	check(bar.served.is_empty(), "nothing freed left in served (%s)" % bar.report())
+	o = p.drink.order(&"whiskey")
+	check(o.ok, "he serves again, not busy for good (%s)" % o)
+	await _wait_pour()
+
+
 func test_dropped_it_breaks_and_a_gun_drawn_drops_it() -> void:
 	await _valley()
 	var p := _player()
