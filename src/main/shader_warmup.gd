@@ -106,6 +106,16 @@ func _run(camera: Camera3D) -> void:
 	if is_instance_valid(_screen):
 		shown = _screen.visible
 		_screen.visible = false  # (the viewport draws on: it updates always)
+	var card := CanvasLayer.new()  # a word on the black: a first start's compiles can take minutes
+	card.layer = 100
+	var word := Label.new()
+	word.text = "Loading…"
+	word.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	card.add_child(word)
+	if is_instance_valid(_screen):
+		_screen.get_parent().add_child(card)  # (in the window, beside the hidden screen)
+	else:
+		add_child(card)
 	global_transform = Transform3D(camera.global_basis, camera.global_position - camera.global_basis.z * AHEAD)
 	build(get_parent() as Node3D, camera)
 	var frames := 0
@@ -129,6 +139,7 @@ func _run(camera: Camera3D) -> void:
 		_canvas.queue_free()
 	if is_instance_valid(_screen):
 		_screen.visible = shown
+	card.queue_free()
 	last = {"frames": frames, "ms": roundi((Time.get_ticks_usec() - t0) / 1000.0), "items": _made.size(),
 			"compiles": seen - before}
 	print("[warm-up] %d things drawn behind the load card over %d frames, %d ms, %d pipelines compiled" % [
