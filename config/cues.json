@@ -1,0 +1,35 @@
+{
+  "_doc": "The slice's cues (#1630; the whole-slice playtest of 2026-12-03, 'The five to fix' row 5): each moment a first-time player got lost at gets one line, once a game (Cues.tell: the StoryState fact `cue.<id>` marks it told, so a save keeps it; a retry's checkpoint puts it back as it stood). Shown as a prompt (PlayerWounds.say), or said by a townsman where one is by (`by`), never over the world. `seconds`: how long it shows.",
+  "status": "PROPOSED (#1630): every line here is this session's, not in an OK'd script; the hours and distances too. Sean's word on the words when he plays it.",
+  "cues": {
+    "funeral": {
+      "_doc": "The sheriff's funeral (Funeral, FolkDayBook._funeral_step): on its day from `from_h` (before the mourners set out, config/moments/funeral.json gather_h) till its hours are over, once. In town (within `town_m` of Main Street's middle) a runner's call, else the word going round.",
+      "from_h": 7.5, "town_m": 220.0, "seconds": 9.0,
+      "in_town": "A boy runs down the street calling it: \"Burying the sheriff at ten! Up the hill past the church!\"",
+      "away": "Word comes out from town: they bury the sheriff at ten this morning, up the hill past the church."
+    },
+    "evening": {
+      "_doc": "Day 1, the sheriff's scene over (SheriffOnRoad): once its end card's down, a word sending you to the saloon tonight: the doctor's if he's within `doctor_m` of you, else a prompt. No Law's table sits from the evening; the murder's at 22:00.",
+      "doctor_m": 14.0, "seconds": 8.0, "after_s": 1.0,
+      "doctor": "Go on and get yourself a drink. You've earned it. There's cards at the Salt Creek most nights, on the corner, if you've a mind.",
+      "alone": "The day's your own. Come evening, there's a card game at the Salt Creek, on the corner of Main Street."
+    },
+    "law": {
+      "_doc": "G, the law's word (PlayerWounds' G, TownLaw): the first time it would do something, a man who's given up within arrest reach before you (`arrest`) or a drunk G would walk to the jail (`drunk`). Looked for `every_s`.",
+      "every_s": 0.25, "seconds": 5.0,
+      "arrest": "He's given up. G: bind him and take him in.",
+      "drunk": "He's drunk. G: walk him to the jail to sleep it off."
+    },
+    "kick": {
+      "_doc": "The line shack's barred door (NoJusticeCabin): the first time you press E within `door_m` of it before a kick has landed.",
+      "door_m": 1.8, "seconds": 5.0,
+      "text": "It's barred inside. Kick it: hold E, then let go."
+    },
+    "horse": {
+      "_doc": "The sheriff's horse (SheriffOnRoad): the first time you come within `near_m` of his horse with him found, or take him up, before he's taken in. E at the horse (him over your shoulder or down by you) puts him across the saddle.",
+      "near_m": 6.0, "seconds": 6.0,
+      "text": "His horse. E by it: put him across the saddle and lead him into town.",
+      "carried": "Get him to his horse: E by it puts him across the saddle."
+    }
+  }
+}

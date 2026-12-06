@@ -185,6 +185,7 @@ func _horse() -> Horse:
 	at = _on_ground(Vector2(at.x, at.z))
 	var h := Horse.new()
 	h.name = "SheriffsHorse"
+	h.set_meta(&"not_to_ride", true)  # (#1630: E at him is the scene's, not RideThere's "E: ride somewhere")
 	street.add_child(h)
 	_stand_horse(h, at, -along)
 	return h
@@ -271,6 +272,7 @@ func _physics_process(delta: float) -> void:
 	card_step(delta)
 	_retry_step(delta)
 	if done:
+		_evening_cue()
 		return
 	match state:
 		&"wounding":
@@ -350,6 +352,7 @@ func _road_step(delta: float) -> void:
 	_press_step(p, delta, band)
 	if taken:
 		return
+	_horse_cue(p, dist)
 	# Walked off: from found_m out past leave_m.
 	if found and dist > float(dd.get("leave_m", 45.0)):
 		_say(line("walked_off", band))
@@ -432,7 +435,9 @@ func _press_step(p: Player, delta: float, band: String) -> void:
 			_note("packed and bound")
 			_say(line("packed", band))
 			prompt("Packed and bound. E by his horse to take him in", 4.0)
-	if e and not pressing and not have and _by_horse(p):
+	# By his horse with him down or over your shoulder (#1630: the playtest carried him to it and E there
+	# let him down; it was lifting him again by the horse that did it): E puts him across the saddle.
+	if e and not pressing and (not have or _e_down <= tap_s) and _by_horse(p):
 		_take_him_in()
 	elif e and not pressing and not have and _flat(p.global_position, _sheriff_at()) < 5.0 and t - _closer_t > 2.0 \
 			and (p.carry == null or p.carry.near_man() != sheriff):
@@ -905,6 +910,8 @@ func _record() -> void:
 
 func _end(final_care: String) -> void:
 	_end_t = t
+	if horse != null and is_instance_valid(horse) and horse.has_meta(&"not_to_ride"):
+		horse.remove_meta(&"not_to_ride")  # (the scene's over: a horse like any)
 	if final_care == LEFT and is_instance_valid(sheriff):
 		sheriff.queue_free()  # carried off by the freighter
 		sheriff = null
@@ -912,6 +919,41 @@ func _end(final_care: String) -> void:
 		card(String((data.get("cards", {}) as Dictionary).get("end_left", "left him")), 5.0 * pace)
 	_day_clock()
 	_finish(&"done")
+
+
+# --- The cues (#1630; Cues, config/cues.json) -------------------------------------------------------
+
+## His horse is how he goes to town: told once, as you come near it with him found, or take him up.
+func _horse_cue(p: Player, dist: float) -> void:
+	if Cues.told("horse") or not found or horse == null or not is_instance_valid(horse):
+		return
+	var have := _have_him(p)
+	if have:
+		Cues.tell(p, "horse", "carried", clock())
+	elif _flat(p.global_position, horse.global_position) < float(Cues.data("horse").get("near_m", 6.0)) and dist < 15.0:
+		Cues.tell(p, "horse", "text", clock())
+
+
+## Day 1 over: a word sending you to the saloon tonight (the playtest's 25 minutes with nothing to do),
+## once the end card's down: the doctor's if he's by you, else a prompt.
+func _evening_cue() -> void:
+	if Cues.told("evening") or card_up() or t - _end_t < float(Cues.data("evening").get("after_s", 1.0)) * pace:
+		return
+	var p := player()
+	if p == null or StoryState.has_fact("nolaw.murder"):
+		return
+	var d := Cues.data("evening")
+	var near := float(d.get("doctor_m", 14.0))
+	# (Seen, not through the wall of his house: there his word's muffled, and the prompt says it.)
+	if not left_him and doctor != null and is_instance_valid(doctor) and doctor.is_inside_tree() and doctor.physiology.can_speak() \
+			and valley != null and valley.folk != null and valley.folk._you_see(doctor.global_position, near) \
+			and not valley.folk.past_door(StringName(String(data.get("doctor_lot", "doctor"))), doctor.global_position):
+		var words := String(d.get("doctor", ""))
+		Cues.mark("evening", words, clock())
+		speak(doctor, words)
+		_note("doctor: " + words)
+	else:
+		Cues.tell(p, "evening", "alone", clock())
 
 
 ## Enter afterwards (or held 1.5 s any time): start again from dawn.
