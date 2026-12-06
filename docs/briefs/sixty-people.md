@@ -211,6 +211,19 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    long frames left are the gang's brains (`outlaw_brain`, 10-113 ms single frames). Test `test_sight_world`'s
    `test_a_tree_built_on_its_thread_agrees_while_building_and_after`. **The player:** nothing (the same lines seen).
 
+9. **The gang's brain spikes in saloon B's fight** (#1554). **Measured and fixed (2026-12-06;**
+   `results/2026-12-06_saloon_b_step9/`**):** Prof laps (renamed wrappers, not lambdas) round the brain's ways, Cover's
+   pieces and Waypoints' routes named 23 of the gang's 32 long frames `_step_search`: each man's cover search step
+   is bounded to 4 ms, but the three began together and each spent his own 4 in one frame (8-12.5 ms here).
+   **Fixed:** `Cover.Search.step_shared`, every search under way shares STEP_MS / STEP_ASKS a tick (a round ends when
+   the physics frame turns or a search steps twice; one piece a man a tick at least). A/B in the lab, the 12 fights
+   alternating on and off fight by fight: fights with no frame over 43 ms here **8 of 12 against 4**, frames over 28
+   ms 8.0 a fight against 30.2, the gang's brains' worst frame 9.7 against 12.5 (median). **The player:** a man's run
+   for cover starts a few ticks later when the three start at once. Test `test_places`'
+   `test_searches_under_way_share_one_budget_a_tick`. **Left:** the town's way-finding asked whole in one tick: a
+   climb's `routes_from` (14-22 ms), townsfolk fleeing by `fire_route`'s `route_to_point` (10-12 ms, most fights),
+   the hunt's `route_to_point` (18); `people_prep` 69-104 ms once in two fights (not found); the gate needs 9 of 12.
+
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there
 (the review's finding 7).

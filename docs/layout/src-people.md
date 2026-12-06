@@ -434,7 +434,21 @@
   `broken(why)`, a brainless actor gets one (armed: OutlawBrain, provoked by your shot; else CivilianBrain).
   Users: NoLawMurder (`scene_hold`, the stranger then Cody, Earl's and his chairs, Cody's next mark;
   broken: `end` broken, `nolaw.hold_broken`), NoJusticeCabin (Joe, no breaks: its answers are yours),
-  CardGame (`seat_hold`: a hand's chairs). `tests/test_scene_hold.gd`.
+  CardGame (`seat_hold`: a hand's chairs), and since #1069: NoJusticeCamp (`hold` the office; `camp_hold`
+  Joe at the camp, breaks shot/draw, re-held once quiet `quiet_s`), SheriffOnRoad (`hold` at the doctor's:
+  the sheriff where he lies its mark, breaks shot/hit: no more words, got in once quiet), SheriffDies
+  (`hold` the doctor, the wife, the runner, centred in the house; breaks shot/hit: he dies on
+  `broken_die_s`, `nolaw.sheriff_broken`). Not: NoJusticeHideout (Joe walks with you, the crew's fight is
+  OutlawBrain.hold's), the Funeral (its mourners walk by their own CivilianBrains: held, they'd stop; its
+  shot rule, `break_m`, is wider than a hold's). `tests/test_scene_hold.gd`, `tests/test_cast_holds.gd`.
+- **One cast between the acts** (#1526; `tests/test_cast_holds.gd`): the road's sheriff is got inside
+  before "The doctor takes him in" (SheriffOnRoad `take_in`: carried past the door by you, or the doctor
+  out of your view, else under the end card), then handed in (`_hand_in`): the town's act man
+  `dying_sheriff` (same model and seed) takes his body's state onto the sick room's cot
+  (`SheriffDies.room_cot`, `lay_on`), his bleeding stopped and gut held; the town's doctor (not a stand-in)
+  `call_over`ed back to his day. SheriffDies uses him (`from_road`). FolkIndoors `hurt_by_door` skips a man
+  taken in or an act's (day 2's knock never takes him in again). After he dies SheriffDies' `_after_step`:
+  the doctor home, then (`after_min_s`) his body `to_undertaker` and the wife home, each out of your view.
 
 - **The town drunk** (#1312; `TownDrunk` `src/people/town_drunk.gd`, `ValleyFolk.drunk`; dials `config/valley_folk.json`
   `drunk`; his card `docs/story/people.json` `town_drunk`, Sarge; the roster's `town_drunk`, `jibes: true` keeps him off the
