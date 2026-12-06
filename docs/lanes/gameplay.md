@@ -47,7 +47,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   (#633). Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
 - **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-9 done): what moves a body must `wake()` it. Saloon B
   8/12 clean (gate 9); next: way-finding whole in a tick. **Traps:** GDScript doesn't scale on the pool; A/B fight by fight.
-  8/12 clean (gate 9); next: way-finding in a tick. **Traps:** GDScript doesn't scale on the pool; A/B fight by fight.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`. Who follows you rides with you, or it waits for him (#1530).
@@ -73,17 +72,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
 ## Open problems
-- **The valley's people tests** (#925): sample a people test's odds by running its scene many times in one
-  process, each start shifted a few frames (#1248: a run here is deterministic; CI's shard order isn't).
-  Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members toward N; CI draws differently (#1094);
-  a kit chair's pieces keep exceptions to freed bodies. `--only=a,b,c` takes a list; `-- --no-buildings`.
-- **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
-  (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
-- **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py` (LAYOUT "CI"); ~870 after #1519; next cut: superseded men (s1 beside s2).
-- **CI security** (#1583, LAYOUT "CI"): GPU results on `gpu-renders`; PR dry-runs read-only. PR bot (#1592): pr_current
-  on a schedule, pushes only with `PR_BOT_TOKEN`, else asks the session; pr_red sweeps held/green-unmerged PRs.
-- **Exports** (#1586): desktop presets exclude `experiments/` whole (Linux 1.41 GB -> 0.92 GB); a lab's hook in the
-  game checks `ResourceLoader.exists`. main.tscn has no street: `main.gd` adds `TestStreet` on instantiation (town only).
 - **The valley's people tests** (#925): sample a test's odds by many starts each shifted a few frames (#1248).
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members toward N; CI draws differently (#1094). `--only=a,b,c` takes a list; `-- --no-buildings`.
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled; red opens `nightly red`. Trap: a
