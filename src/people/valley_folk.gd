@@ -263,6 +263,7 @@ func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	regard = TownRegard.new(self, data.get("regard", {}))
 	barks = TownBarks.new(data.get("barks", {}))
+	barks.hearers_of = daybook.hearers_of  # who'd hear a man speak (#1426: nobody hears the same words twice a day)
 	law = TownLaw.new(self, data.get("law", {}))
 	manners = TownManners.new(self, JSON.parse_string(FileAccess.get_file_as_string(MANNERS)))
 	overheard = Overheard.new(self, data.get("overheard", {}))

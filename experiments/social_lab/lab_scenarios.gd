@@ -375,9 +375,17 @@ func verb(t: RefCounted, v: String) -> void:
 			var vb := StringName(String(spec.get("verb", v)))
 			t.folk.news.bar(vb, bodies_in(t, area), at)
 			t.folk.regard.saw_harlan(String(vb), at, t.harlan, null, bodies_in(t, area))
-			var l := TownScript.pick(["bar." + String(vb)], TownScript.seed_of("barkeep", v + str(t.steps)))
-			if l != "" and men.has(&"barkeep"):
-				t.said(&"barkeep", "bar." + String(vb), l, "bar", HARLAN)
+			# The barkeep's word as BarService says it: the drunk's by the picker (room_line), the round's
+			# every time, in words those by haven't heard today if he has any (#1426).
+			if men.has(&"barkeep"):
+				var l := ""
+				if vb == &"drunk":
+					var p: Array = t.folk.barks.pick("bar.drunk", t.folk.bark_ctx(&"barkeep", t.tokens[&"barkeep"]), t.day, t.folk._ran)
+					l = String(p[1]) if not p.is_empty() else ""
+				else:
+					l = String(t.folk.barks.words_said("barkeep", "bar." + String(vb), TownScript.seed_of("barkeep", v + str(t.steps)), t.day, {}, true))
+				if l != "":
+					t.said(&"barkeep", "bar." + String(vb), l, "bar", HARLAN)
 			if vb == &"round":
 				t.folk.drunk.round_bought(bodies_in(t, area))
 		"table":
