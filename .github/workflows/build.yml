@@ -210,6 +210,10 @@ jobs:
       - name: Run tests
         if: env.ACTIVE == 'true'
         run: |
+          # One worker thread (#1595): Jolt reports contacts in its threads' order, so a wreck read
+          # through them went differently run to run (the trestle's train 3.4 to 14.5 m on); on one
+          # it repeats, at no cost in time (the tests wait on the main thread). tests/run_tests.gd.
+          printf '[threading]\nworker_pool/max_threads=1\n' > override.cfg
           ~/godot/godot --headless --fixed-fps 60 -s res://tests/run_tests.gd -- \
               --shard=${{ matrix.shard }}/${TEST_SHARDS} ${TEST_FILES:+--files=$TEST_FILES}
 

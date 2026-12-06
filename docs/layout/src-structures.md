@@ -176,7 +176,10 @@
   its pile, which aren't looked at). Held pieces are kept by 1 m cell (`_held_within`). Let go
   (unfrozen, awake): `RubbleRest.let_go` (ball, blast, shove), `RubbleRest.touch`, a break near
   it (`disturbed`), rubble landing on it (`_on_rubble_hit`), Ground's dig; one let go so lets go
-  what's held lying on it (`_lying_on`, a shape query, three deep). Putting whole piles to
+  what's held lying on it (`_lying_on`, a shape query, three deep), and its still spell begins again
+  (#1595). A heavy body at speed lets go what's held in its way before it touches (`clear_way`:
+  TrainWreck's cars, faster than `WAY_SPEED`, within `WAY_TICKS`): held is static, and a let-go on
+  the contact report came a tick late (the trestle's engine stopped dead on a held guard timber). Putting whole piles to
   sleep from here doesn't hold (the contact monitor's 4 contacts a body don't show Jolt's
   islands), nor damping the restless one to a stop; freezing one wakes the sleeping pile it
   touches once. `counts` for the lab (`bf_blast`'s `rubble_sleep`).
