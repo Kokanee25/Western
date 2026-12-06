@@ -89,3 +89,10 @@ Even steps (#643): `tests/test_walk_steps.gd` walks 30 steps down Main Street he
 length to `user://walk_steps.csv`; none over 1.15x the median, no tick's travel over 1.15x). A
 hitch from the renderer isn't drawn headless: `tools/walk_frames.gd` walks it drawn, every frame
 timed (`--real`, `--sdfgi=on|off`, `--limit-ms=` for a real GPU) with the spikes' spacing in metres.
+
+`cues.gd` (`Cues`, #1630; `config/cues.json`, PROPOSED lines): the slice's cues, each once a game (the StoryState fact
+`cue.<id>`; `Cues.tell` a prompt, `Cues.mark` when a man says it): `funeral` (FolkDayBook._funeral_cue, from
+`from_h` on its day), `evening` (SheriffOnRoad, after day 1's end card: the doctor's word if seen, else a prompt),
+`law` (PlayerWounds._law_cue: a given-up man in reach or a drunk G would lead), `kick` (NoJusticeCabin: E at the
+barred door before a kick), `horse` (SheriffOnRoad: near his horse, or him taken up; E at the horse with him carried
+takes him in; the horse has the meta `not_to_ride` till the scene ends, so RideThere leaves him be).
