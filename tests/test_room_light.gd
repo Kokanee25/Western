@@ -518,7 +518,11 @@ func test_a_charred_wall_gives_back_less_than_sound() -> void:
 		return
 	var sound := float(best.gain)
 	var rho := lamp.rho
+	# Charred through, as the fire chars it (its char only moves while the fire's at work on it).
 	var m: StructureMember = best.member
+	var fire := FireSystem.find(get_tree())
+	m.char_depth = maxf(m.size.x, maxf(m.size.y, m.size.z))
+	fire.ignite(m)
 	(m.get_parent() as Structure).show_fire(m, 1.0, 0.0)
 	await _settle(rl)
 	check(float(best.gain) < sound * 0.4, "its bounce at char's albedo: %.4f -> %.4f" % [sound, float(best.gain)])
