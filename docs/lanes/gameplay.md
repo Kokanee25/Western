@@ -53,10 +53,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-8 done): what moves a body must `wake()` it; the rig
-  native (`RigCore`); Sight's tree built on its own thread. Bench `--*-ab` switches; `--scene=rr_crowd` (60 don't fit
-  yet). **Traps:** GDScript doesn't scale on the pool; the engine's
-  sets are the floor; a lap that wraps a call in a lambda inflates it (measure by A/B). Next: #1554. Drift ~1.4×.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-9 done): what moves a body must `wake()` it; the rig
+  native; Sight's tree threaded; cover searches share a budget (`step_shared`). Saloon B 8/12 clean (gate 9); next:
+  way-finding whole in a tick (climb, hunt, `fire_route`). **Traps:** GDScript doesn't scale on the pool; bone sets are
+  the floor; lap by renamed wrappers, not lambdas; A/B fight by fight. Drift ~1.4×.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`.
