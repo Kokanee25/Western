@@ -28,4 +28,5 @@ look 18 0.3 -4
 wait 6
 st_stop 16.7
 st_warmup
+st_new
 @stop

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The stutter lab's table (#1624): each run's st_stop and st_warmup from a replies.jsonl.
+"""The stutter lab's table (#1624): each run's st_stop, st_warmup and st_new from a replies.jsonl.
 
     python3 experiments/stutter_lab/summary.py out/replies.jsonl [--over=25]
 
@@ -24,11 +24,14 @@ for line in open(sys.argv[1]):
         print("\n%s" % cmd)
     if cmd.startswith("st_stop"):
         run += 1
-        print("  %-10s %6s %8s %8s %8s  %s" % ("step", "frames", "worst", ">%gms" % over, "w/comp", "pipelines compiled"))
-        slow = d.get("slow", [])
+        print("  %-10s %6s %7s %8s %10s %10s  %s" % ("step", "frames", "median", "worst", "w/ compile", "w/o", "pipelines compiled"))
         for name, m in d.get("by_mark", {}).items():
-            n_over = sum(1 for f in slow if f["mark"] == name and f["ms"] > over)
-            n_comp = sum(1 for f in slow if f["mark"] == name and f["ms"] > over and f["compiles"])
-            print("  %-10s %6d %8.1f %8d %8d  %s" % (name, m["frames"], m["worst_ms"], n_over, n_comp, m["compiles"] or "none"))
+            print("  %-10s %6d %7.1f %8.1f %10.1f %10.1f  %s" % (name, m["frames"], m.get("median_ms", 0), m["worst_ms"],
+                  m.get("worst_compiling_ms", 0), m.get("worst_plain_ms", 0), m["compiles"] or "none"))
     if cmd.startswith("st_warmup"):
         print("  warm-up: %s; caches %s; %s" % (d.get("warmup"), d.get("caches"), d.get("gpu")))
+    if cmd.startswith("st_new"):
+        for mark, keys in d.get("new", {}).items():
+            print("  new in %s:" % mark)
+            for k in keys:
+                print("    %s" % k)

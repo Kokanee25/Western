@@ -7,6 +7,7 @@ const HELP := {
 	"st_start": "st_start -> record every frame from now (its wall ms and the pipeline compiles in it)",
 	"st_mark": "st_mark NAME -> name what's done next (each slow frame says the last mark)",
 	"st_stop": "st_stop [MS] -> stop; the frames over MS (16.7) and the compiles, by mark",
+	"st_new": "st_new -> what each step drew that the warm-up and the world at st_start hadn't (ShaderWarmup.draw_keys)",
 	"st_warmup": "st_warmup -> the load's warm-up (ShaderWarmup.last: frames, ms, things, compiles); the cache files",
 }
 
@@ -25,6 +26,8 @@ var _mark := "start"
 var _mark_at := 0
 var _frames: Array = []
 var _prev := {}
+var _seen := {}
+var _new := {}  # mark -> [keys first drawn in it]
 
 
 func _counters() -> Dictionary:
@@ -55,23 +58,49 @@ func _cmd_st_start(_a: Array) -> Dictionary:
 	_last_us = Time.get_ticks_usec()
 	_mark = "start"
 	_mark_at = Engine.get_process_frames()
+	_seen = ShaderWarmup.drawn.duplicate()
+	_seen.merge(ShaderWarmup.draw_keys(street))
+	_new.clear()
 	_on = true
 	return {"counters": _prev}
 
 
+func _take_new() -> void:
+	var now := ShaderWarmup.draw_keys(street)
+	var fresh: Array = []
+	for k in now:
+		if not _seen.has(k):
+			fresh.append(k)
+			_seen[k] = true
+	if not fresh.is_empty():
+		_new[_mark] = (_new.get(_mark, []) as Array) + fresh
+
+
+func _cmd_st_new(_a: Array) -> Dictionary:
+	return {"new": _new}
+
+
 func _cmd_st_mark(a: Array) -> Dictionary:
+	_take_new()
 	_mark = String(a[0]) if a.size() > 0 else "mark"
 	_mark_at = Engine.get_process_frames()
 	return {"mark": _mark}
 
 
 func _cmd_st_stop(a: Array) -> Dictionary:
+	_take_new()
 	_on = false
 	var over := float(a[0]) if a.size() > 0 else 1000.0 / 60.0
 	var by_mark := {}
 	var slow: Array = []
 	for f: Dictionary in _frames:
-		var m: Dictionary = by_mark.get(f.mark, {"frames": 0, "over": 0, "worst_ms": 0.0, "compiles": {}, "slow_with_compiles": 0})
+		var m: Dictionary = by_mark.get(f.mark, {"frames": 0, "over": 0, "worst_ms": 0.0, "compiles": {}, "slow_with_compiles": 0,
+				"worst_compiling_ms": 0.0, "worst_plain_ms": 0.0, "ms": []})
+		(m.ms as Array).append(f.ms)
+		if (f.compiles as Dictionary).is_empty():
+			m.worst_plain_ms = maxf(m.worst_plain_ms, snappedf(f.ms, 0.1))
+		else:
+			m.worst_compiling_ms = maxf(m.worst_compiling_ms, snappedf(f.ms, 0.1))
 		m.frames += 1
 		m.worst_ms = maxf(m.worst_ms, snappedf(f.ms, 0.1))
 		for k: String in f.compiles:
@@ -82,6 +111,11 @@ func _cmd_st_stop(a: Array) -> Dictionary:
 				m.slow_with_compiles += 1
 			slow.append({"ms": snappedf(f.ms, 0.1), "mark": f.mark, "after": f.after, "compiles": f.compiles})
 		by_mark[f.mark] = m
+	for k: String in by_mark:
+		var ms: Array = by_mark[k].ms
+		ms.sort()
+		by_mark[k].median_ms = snappedf(ms[ms.size() / 2], 0.1)
+		by_mark[k].erase("ms")
 	return {"frames": _frames.size(), "over_ms": over, "by_mark": by_mark, "slow": slow.slice(0, 60), "counters": _counters()}
 
 

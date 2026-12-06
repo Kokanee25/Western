@@ -67,6 +67,8 @@ const AHEAD := 2.0
 
 ## The last warm-up's numbers: frames, ms, items, compiles.
 static var last := {}
+## What was drawn by the end of the last warm-up (the world and the warm-up's things): `draw_keys`.
+static var drawn := {}
 
 var _screen: CanvasItem
 var _canvas: CanvasLayer
@@ -126,6 +128,7 @@ func _run(camera: Camera3D) -> void:
 		_screen.visible = shown
 	last = {"frames": frames, "ms": roundi((Time.get_ticks_usec() - t0) / 1000.0), "items": _made.size(),
 			"compiles": seen - before}
+	drawn = draw_keys(get_parent())
 	print("[warm-up] %d things drawn behind the load card over %d frames, %d ms, %d pipelines compiled" % [
 			last.items, last.frames, last.ms, last.compiles])
 	queue_free()
@@ -355,3 +358,56 @@ func _members() -> void:
 		mi.position = _spot(i) - aabb.get_center() * mi.scale.x
 		_keep(mi)
 		i += 1
+
+
+## What under `root` is drawn, as the renderer's pipelines tell it apart: the kind of node, each
+## surface's material (its shader file, or a built-in material's main switches), the overlay's, and
+## the mesh's vertex layout. The stutter lab compares an event's new keys with `drawn`.
+static func draw_keys(root: Node) -> Dictionary:
+	var out := {}
+	if root == null:
+		return out
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children(true):
+			stack.append(c)
+		if not n is GeometryInstance3D:
+			continue
+		var g := n as GeometryInstance3D
+		var over := mat_key(g.material_overlay)
+		var mesh: Mesh = null
+		var pm := ""
+		if g is MeshInstance3D:
+			mesh = (g as MeshInstance3D).mesh
+		elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh:
+			mesh = (g as MultiMeshInstance3D).multimesh.mesh
+		elif g is GPUParticles3D:
+			mesh = (g as GPUParticles3D).draw_pass_1
+			pm = mat_key((g as GPUParticles3D).process_material)
+		if mesh == null:
+			out["%s|%s|%s" % [g.get_class(), mat_key(g.material_override), over]] = true
+			continue
+		for i in mesh.get_surface_count():
+			var m: Material = g.material_override
+			if m == null and g is MeshInstance3D:
+				m = (g as MeshInstance3D).get_active_material(i)
+			elif m == null:
+				m = mesh.surface_get_material(i)
+			var fmt: int = mesh.surface_get_format(i) if mesh is ArrayMesh else -1
+			out["%s|%s|%s|%s|%s|%d" % [g.get_class(), mesh.get_class() if fmt < 0 else "fmt", mat_key(m), over, pm, fmt]] = true
+	return out
+
+
+## A material as its shader tells it apart.
+static func mat_key(m: Material) -> String:
+	if m == null:
+		return "-"
+	if m is ShaderMaterial:
+		var sh := (m as ShaderMaterial).shader
+		return "shader:%s" % (sh.resource_path.get_file() if sh and sh.resource_path != "" else "inline")
+	if m is BaseMaterial3D:
+		var b := m as BaseMaterial3D
+		return "std:t%d s%d b%d v%d tr%d e%d tex%d" % [b.transparency, b.shading_mode, b.billboard_mode,
+				int(b.vertex_color_use_as_albedo), int(b.use_particle_trails), int(b.emission_enabled), int(b.albedo_texture != null)]
+	return m.get_class()
