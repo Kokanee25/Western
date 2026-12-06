@@ -71,8 +71,8 @@ chars = characters); **P** the priority: **A** the friends-and-family build need
 
 | Item | Why | Part | Who | P | Batch |
 | --- | --- | --- | --- | --- | --- |
-| The windows lit from inside with half-curtains on brass rods (lower sash), so the street sees heads and lamplight, not the whole room | #810: the first sight of the saloon full, at night; café curtains were the period's window dressing [r12, r14] | *new* `window_curtain` (a ClothProp hung on a rod, `hang_over`) | prop | A | O4 |
-| THE NEW OCCIDENTAL in gilt on the corner door's glass and the windows, WINES LIQUORS CIGARS / BILLIARDS-style lines | lettered glass was how a saloon spoke to the street [r13] | `Storefront.gilt` (extend to the corner door's leaves) | art | A | O4 |
+| The windows lit from inside with half-curtains on brass rods (lower sash), so the street sees heads and lamplight, not the whole room | #810: the first sight of the saloon full, at night; café curtains were the period's window dressing [not yet sourced: O4 checks a period photograph first, or drops them] | *new* `window_curtain` (a ClothProp hung on a rod, `hang_over`) | prop | A | O4 |
+| THE NEW OCCIDENTAL in gilt on the corner door's glass and the windows, WINES LIQUORS CIGARS / BILLIARDS-style lines | lettered glass was how a saloon spoke to the street [saloon-design §6: Telluride c. 1900; r12] | `Storefront.gilt` (extend to the corner door's leaves) | art | A | O4 |
 | Spittoons on the walk, two | period [r6]; the walk's men spit | `spittoon` (redone in O1) | prop | B | O4 |
 | The walk's benches | done (S2) | `wall_bench` | - | - | - |
 | A boot scraper by each door, the walk's boards worn and muddy at the doors | the street's mud comes in (FloorMarks) | *new* `boot_scraper` (iron, 2 members) | prop | B | O4 |
@@ -113,7 +113,7 @@ chars = characters); **P** the priority: **A** the friends-and-family build need
 | --- | --- | --- | --- | --- | --- |
 | Lamps on the back bar either side, doubled in the mirror | [saloon-design §6] | `oil_lamp` (the spec's `on_bar` lamps are on the bar: check they read in the mirror) | art | A | O3 |
 | Glasses stacked in pyramids and rows on the back bar's counter, upside down on a towel | the period's display [r1, r2] | `shot_glass`, `schooner` as `dress` rows | prop | A | O1 |
-| A cigar case (glass-fronted) at the bar's end | [r1, r13] | `showcase` (the store's, extend smaller) | prop | B | O5 |
+| A cigar case (glass-fronted) at the bar's end | [r1, r2] | `showcase` (the store's, extend smaller) | prop | B | O5 |
 | A bung starter and a beer pump handle at the work board; the ice box's lid | the beer came up from the cellar [saloon-design §6] | `work_board` (extend: the handles); *new* `bung_starter` | prop | B | O6 |
 | Bitters and a bitters bottle with a dasher by the till | cocktails of the period took bitters | `bitters_bottle` (booze) | prop | B | O1 |
 
@@ -324,7 +324,24 @@ Sean's Script OK (#1150; #1385 is No Justice's), never as new recorded text.
 The research of 2026-11-09/10 (`docs/briefs/saloon-references.md`, `saloon-design.md` §5-§6, its credited period
 pictures) stands; these add to it for the dressing.
 
-REFS_PLACEHOLDER
+Checked 2026-12-06 (each URL opened through its record; the Denver Public Library, History Colorado, HathiTrust
+and Project MUSE weren't reachable from the session, so none of theirs is listed). Dates are the item's own: a later
+one is for layout or practice, not fixtures.
+
+- [r1] Bars and back bars: [a saloon interior, four men behind the bar (LOC, undated, Connecticut)](https://www.loc.gov/pictures/item/2002718308/); [the Crystal Palace, Tombstone, "original bar" (FSA 1938; building c. 1878)](https://www.loc.gov/pictures/item/2017770579/); [Delmonico wine and beer saloon and billiard hall, Terre Haute (1874)](https://www.loc.gov/pictures/item/2022654668/): the mid grade.
+- [r2] [The Grecian Bend, South Pass City (HABS WY)](https://www.loc.gov/pictures/item/wy0080/): bar, back bar, stove (an 1889 building); [the Crystal Saloon, Virginia City (HABS NV, 1940)](https://www.loc.gov/pictures/item/nv0080/).
+- [r3] [Harry Johnson, *New and Improved Bartender's Manual* (New York, 1882)](https://archive.org/details/harryjohnsonsnew00john): the bar's tools and towels in the very year; [Jerry Thomas, *Bar-Tenders' Guide* (1862)](https://archive.org/details/bartendersguide01thom); [A. V. Newton, *The Saloon Keeper's Companion* (1875)](https://archive.org/details/saloonkeeperscom00newt_0).
+- [r4] [Faro (Wikipedia)](https://en.wikipedia.org/wiki/Faro_(card_game)): the layout, the case-keeper, gaffed boxes, the tiger in the window; [Peck & Snyder's games price list (1873)](https://archive.org/details/pecksnydersencyc00peck): chips, dice, cards as sold.
+- [r5] [A surviving faro table, the Bird Cage, Tombstone (FSA 1940)](https://www.loc.gov/pictures/item/2017786403/); [dealing faro, Las Vegas (1940)](https://www.loc.gov/pictures/item/2017779951/): layout, box and case-keeper in use (late; practice only).
+- [r6] [Spittoon (Wikipedia)](https://en.wikipedia.org/wiki/Spittoon): standard saloon furniture in the late 1800s (no count per saloon found; saloon-design §6's spacing is read off photographs).
+- [r7] [The Bird Cage Theatre (HABS AZ)](https://www.loc.gov/pictures/item/az0021/), its [proscenium and painted curtain](https://www.loc.gov/pictures/item/az0021.sheet.00003a/) (opened Dec 1881); [Leadville, a dance-house on State Street (Leslie's, May 1879)](https://www.loc.gov/pictures/item/2021650796/); [Virginia City's hurdy-gurdy girls (Harper's, 1865)](https://www.loc.gov/pictures/item/2007675444/).
+- [r8] [Free lunch (Wikipedia)](https://en.wikipedia.org/wiki/Free_lunch): with a drink bought, common from about 1870; [T. L. Hiles, *The Ice Crop* (1893)](https://archive.org/details/icecrophowtohar00hilegoog) and [Ice trade (Wikipedia)](https://en.wikipedia.org/wiki/Ice_trade): natural ice in sawdust, by rail.
+- [r9] Back of house and inventories: [Elliott West, *The Saloon on the Rocky Mountain Mining Frontier* (1979)](https://archive.org/details/saloononrockymou0000west) (borrow-only; not read this session: the licence, the safe and the privy want a line from it before O5-O7 build them); [an itemised bar-fixtures auction, Bath (1883)](https://archive.org/details/frick-31072001946583): counter, show case, eight-day clock (an English pub); [B. A. Stevens, *Billiard and Bar Supplies, Saloon Fittings* (1894)](https://archive.org/details/CatalogueOfBilliardAndBarSuppliesSaloonFittingsFurnitureAndGeneral); [a hardware dealer's bar fixtures, lamps, mirrors and coal oil (Carson City, 1879)](https://www.loc.gov/resource/sn86076999/1879-07-23/ed-1/?sp=2); [saloon fixtures hauled by wagon to a new town (Custer, 1885)](https://www.loc.gov/resource/sn97065762/1885-05-30/ed-1/?sp=4).
+- [r10] Brewery prints: [Schlitz lager (c. 1878)](https://www.loc.gov/pictures/item/2018694613/), [F. Heim & Bro. lager (c. 1880)](https://www.loc.gov/pictures/item/2005694433/), [Gambrinus by a keg (1884)](https://www.loc.gov/pictures/item/2018694429/); breweries backing saloons from the early 1880s ([Western saloon, Wikipedia](https://en.wikipedia.org/wiki/Western_saloon)).
+- [r11] Whiskey labels: [Old Crow (c. 1870)](https://www.loc.gov/pictures/item/99403793/), [Bininger's Old Kentucky Bourbon (c. 1860)](https://www.loc.gov/pictures/item/99403779/): the tone of saloon art.
+- [r12] [Leadville, a billiard saloon's sawdust floor slept on at two bits a night (Leslie's, June 1879)](https://www.loc.gov/pictures/item/2021650804/); billiards: [H. W. Collender, *Standard American Billiard Tables* (1876)](https://archive.org/details/standardamerican00hwco).
+
+**Facts the batches use:** sawdust floors (r12); no cash register (Ritty 1879, rare by 1882: [Cash register](https://en.wikipedia.org/wiki/Cash_register)); **no "Brunswick-Balke-Collender" nameplate** on anything (the name begins in 1884: [Brunswick Corporation](https://en.wikipedia.org/wiki/Brunswick_Corporation)); fixtures bought from Western hardware stores and moved town to town, so a used, repaired back bar is right (r9); beer often at room temperature off the racks, ice where the town had it (r8); a tiger picture in a window for faro (r4: a B item for O4 if Sean likes it); "Custer's Last Fight" as Anheuser-Busch printed it is 1896: on the wall by Sean's word (CANON S11, W7: a few years past 1882 is fine).
 
 **Winnipeg (§6):**
 - [w1] [Manitoba History: Commemorating the First Railway in Western Canada](https://mhs.mb.ca/docs/mb_history/58/firstrailway.shtml): the Pembina Branch's last spike, 3 Dec 1878; St. Paul to Winnipeg (St. Boniface) by rail.
