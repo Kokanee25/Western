@@ -83,6 +83,8 @@
   presses it (not while you carry him); carried to the doctor's and E at his door (`ValleyFolk.knocked`, him
   within 4.5 m of it): in by the book, `door_wait` through the door, then ValleyFolk's doctor `call_out` to
   him, `carried_in`, the same lines and `end_carried`; out by the book, `doctor_out` says where he is.
+  #1526: the town's doctor either way (`_call_doctor`); after his words `take_in` (data `take_in`) till he's
+  inside, then `_hand_in` to the town's `dying_sheriff` (LAYOUT "src/people", One cast between the acts).
 - **The sheriff's last day** (#796, No Law beat 5; `src/missions/sheriff_dies.gd`, `SheriffDies`, an `Act`; data
   `config/moments/sheriff_dies.json`; `tests/test_sheriff_dies.gd`): ValleyFolk's act men (`act: sheriff_dies`:
   runner, dying_sheriff, doc, wife). The runner finds you in town, the doctor at his door (lines by
@@ -94,6 +96,8 @@
   `answer` (HeadGesture; none = shake), the badge, the revolver (`Player.give`), death by his gut's clock
   (Physiology). Facts nolaw.sheriff, accepted, deputy, revolver, acting, held_him, death.sheriff.
   `-- --world=valley --mission=sheriff_dies [--care=..]` or `moment sheriff_dies set_up=1 care=..`.
+  #1526: Earl went to the undertaker's overnight, so the doctor's `body` line is said at the door
+  (`door_lines`); after the death, `_after_step` (the body to the undertaker's, `nolaw.sheriff_body`).
 - **The funeral** (#868, No Law beat 6; `src/missions/funeral.gd`, `Funeral`, an `Act`; data
   `config/moments/funeral.json`; `tests/test_funeral.gd`): started by `ValleyFolk._funeral_step` the day after
   nolaw.sheriff = dead (`days_after`, `hours`; before it nolaw.funeral_due = tomorrow / today, which the
@@ -109,6 +113,9 @@
   nolaw.funeral_broken (a shot within `break_m`). The box, the hole, the earth and the headboards are plain
   blocks (`_block`: stand-ins). Church Lane's points go into the folk's places (`funeral_lane_N`).
   `-- --world=valley --mission=funeral` or `moment funeral set_up=1 [pace=0.3]`; the bench's `funeral` spot.
+  #1526: it starts `gather_h` (2) before its hour; a man taken or borrowed comes out at his own door and
+  walks up (at his spot only if you can't see it: `_spot_seen`); `_arrive_step` puts one still on his way
+  at his spot while neither is in your view; the service waits for its hour and for the `stays` men.
 - **No Justice's doctor's and camp** (#859, step 2 of #843's plan; `src/missions/no_justice_camp.gd`,
   `NoJusticeCamp`, an `Act`; data `config/moments/no_justice_camp.json`, lines from `docs/scripts/no_justice.json`;
   `tests/test_no_justice_camp.gd`): Joe (`CompanionBrain.make_joe`, `held`: the scene walks him while it's quiet),

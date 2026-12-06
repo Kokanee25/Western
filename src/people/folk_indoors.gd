@@ -317,7 +317,7 @@ func hurt_by_door(place: StringName, by: Node) -> HumanBody:
 	var best_d := ValleyFolk.DOOR_BODY_M
 	for n: Node in vf.get_tree().get_nodes_in_group(&"people"):
 		var m := n as HumanBody
-		if m == null or m == by or not _hurt(m):
+		if m == null or m == by or not _hurt(m) or _in_already(m):
 			continue
 		var at := FolkDayBook._body_at(m)
 		var d := Vector2(at.x - door_at.x, at.z - door_at.z).length()
@@ -325,6 +325,13 @@ func hurt_by_door(place: StringName, by: Node) -> HumanBody:
 			best_d = d
 			best = m
 	return best
+
+
+## Taken in already (#1526: the road's sheriff on the sick room's cot, day 2's knock took him in again):
+## on `taken_in`, or an act's man (the act has him).
+func _in_already(m: HumanBody) -> bool:
+	var id := String(m.person_id) if m.person_id != &"" else String(m.name)
+	return vf.taken_in.has(id) or (m.person_id != &"" and vf.state.get(m.person_id) == &"act" and vf.people.get(m.person_id) == m)
 
 
 ## Alive and hurt: bleeding, blood lost, out cold or a wound on him.

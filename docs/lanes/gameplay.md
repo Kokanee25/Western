@@ -34,10 +34,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   (`test_manners_valley`); the stare only in the saloon's room. Bench "Step 6"; 82 lines PROPOSED (#1150). Open: no wet
   street or mop in saloon B (mud dormant); row 10 not built.
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens; `--proposed` (#1434).
-- **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
-  answered by temper or regard (`rude` capped at wary), saved. Open: mud dormant in saloon B; row 10 not built.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
-  x 1000 days); `--proposed` (#1434) adds the people with a card and no body.
 - **The town's cards** (#1434, #1508): docs/story/people.json has 60 people with `ties` (the board's `--check` holds
   them), all checked against `docs/story/CANON.md` (the settled facts; read it first). Waits on Sean's Person OK (#1438).
 - **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`): a tag a line, a
@@ -65,15 +61,17 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   E at a bed (group `beds`: spec `use: sleep` points) sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a
   plain start; `load_slot` reloads with it. A hurt man indoors stays hurt (`ValleyFolk.kept`, run on by the clock;
   can't stand: laid up; dead in there: `died_indoors`). A kit prop's contents are kept (`contents`: level, let go;
-  a barrel knocked over whole loads shut, #1315). The gun in hand loads back (#1584). Open: the doctor doesn't tend a laid-up man; the brief's
-  "Not yet"; Harlan's bed once #1126's spec has a `sleep` point.
-  plain start. A hurt man indoors stays hurt (`ValleyFolk.kept`); a kit prop's `contents` kept. Open: the doctor
-  doesn't tend a laid-up man; Harlan's bed waits on a `sleep` point.
+  a barrel knocked over whole loads shut, #1315). The gun in hand loads back (#1584). Open: the doctor doesn't tend a
+  laid-up man; Harlan's bed once #1126's spec has a `sleep` point.
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.
-- **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): No Law's murder, the cabin, a card hand's
-  chairs. Not yet: No Justice's camp and hideout, the sheriff's scenes, the funeral (#1050's handover).
+- **Scenes that hold their cast** (#1050, #1069, `SceneHold`; LAYOUT "src/people"): No Law's murder, the cabin, a card
+  hand's chairs, the camp, the road's doctor's, the deathbed. Not the hideout or the funeral (why: LAYOUT).
+- **One cast between the acts** (#1526, `test_cast_holds.gd`): the road's sheriff is got in before "The doctor takes
+  him in" and handed to the town as `dying_sheriff`; Earl (by morning) and the dead sheriff to the undertaker's out of
+  your view; the funeral gathers from 08:00 on foot. Open: the dead aren't in the undertaker's (out of the world); a
+  save between days 1 and 2 loads the folk's own sheriff (same man, shaped by care); the doctor doesn't tend him.
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone, then `--files=`. A new static holding nodes or world state is cleared in
