@@ -1689,6 +1689,7 @@
   }
  ],
  "light": {
+  "bounce": {"rooms": false, "fill": true, "_doc": "B2 (docs/briefs/bounce-light.md, #1611): RoomLight's fill from the room's own light: each probe's ambient from its lamps' light on its surfaces (and its windows' by day), its albedo and enclosure, the fills above its floors (RoomLightTuning `fill_*`); `rooms` false: its lamps bounce as before"},
   "_doc": "NEW (#824): the room's light. `fill` the indoor fill's colour (RoomLight's `room_fill`): near neutral and low, so the windows (RoomLight's soft sky through every outer door and window, `light_openings`) and the lamps give the rooms their shape, not one tint; the fill's box reaches the outer walls' inside boards (spec_building.gd _add_interior_ambient). `window_day` scales RoomLight's daylight through the windows for this building (round 1 at 1: the dispensary under its high window read dull and flat; 7 since #829, with the fill low). `day_fill` (#829) the fill's level by day (DayCycle's 0.45 else: one even level, the rooms flat): low, so the windows (aimed across each room at its floor, falling off) and the sun's patches (a light off each) give the rooms their shape by day.",
   "fill": [
    0.62,
