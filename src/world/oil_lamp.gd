@@ -90,7 +90,9 @@ func set_lit(on: bool) -> void:
 	lit = on
 	_light.visible = on
 	if _chimney:
-		_chimney.set_instance_shader_parameter(&"glow", 1.0 if on else 0.0)
+		# Its material's lit or unlit twin (one material a kind, not an instance uniform: #1260).
+		if _chimney.material_override is ShaderMaterial:
+			_chimney.material_override = PropModels.chimney_lit(_chimney.material_override as ShaderMaterial, on)
 	_flame_material.emission_enabled = on
 	_flame_material.albedo_color = Color(1.0, 0.75, 0.4, 0.8) if on else Color(0.5, 0.55, 0.55, 0.4)
 

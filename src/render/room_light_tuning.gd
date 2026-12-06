@@ -80,7 +80,10 @@ extends Resource
 @export var hole_rays_per_tick := 48
 ## Wait this long after a break before probing (the pieces fly clear).
 @export var hole_delay := 0.4
-## And once more this long after that, with the rubble down.
+## Looked at again this long after the first (B3, #1629: a blown-out wall's boards were still in it at
+## 0.4 s and gone by 1, and the fill waited for the look at 2.5 s), and once more `hole_settle` after that,
+## with the rubble down.
+@export var hole_recheck := 0.3
 @export var hole_settle := 2.5
 
 @export_group("Daylight (a spec building's rooms, #829)")
