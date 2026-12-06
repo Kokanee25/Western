@@ -75,12 +75,29 @@ static func fitting(on: String, ctx: Dictionary) -> Array:
 			continue
 		if not holds(c, ctx):
 			continue
+		if bool(ctx.get("grim", false)) and idle(on, c):
+			continue  # (a man shot near him a little while since: no "dead town" talk over the body, #1529)
 		# His own pool's lines (a man with a trade's: the smith's, not the town's) count one more
 		# (#1184: the town's shared "Morning." and weather came from three men in ten minutes, over their own).
 		var own := 1 if pool_at == 0 and pools.size() > 1 else 0
 		found.append([-(specificity(c) + own), pool_at, id])
 	found.sort()
 	return found.map(func(x: Array) -> String: return String(x[2]))
+
+
+## The talk a death nearby hushes (#1529, ctx `grim`): a passing or chatting line whose `if` asks nothing
+## of the news, the story or his nerves (`IDLE_ON`; none of `NEWS_KEYS`).
+const IDLE_ON := ["pass", "chat", "chat.reply"]
+const NEWS_KEYS := ["view", "whom", "who_you", "fact", "shaken", "law"]
+
+
+static func idle(on: String, c: Dictionary) -> bool:
+	if not on in IDLE_ON:
+		return false
+	for k: String in NEWS_KEYS:
+		if c.has(k):
+			return false
+	return true
 
 
 ## How specific a line's `if` is, not counting `on`: what he holds himself of the news counts

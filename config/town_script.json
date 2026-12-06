@@ -1,5 +1,5 @@
 {
- "_doc": "The town's script (townsfolk step 8, #1144; docs/briefs/townsfolk.md §5 'What they say'). The same shape as no_law.json (docs/scripts/README.md): `cast` the pools (townsfolk share pools by type, DESIGN §9; cast ids shared with no_law.json keep one voice), `scenes` with `lines` (id, speaker, trigger, when, condition, delivery, words, takes). Lines may hold slots in braces ({who}, {whom}, {where}, {shots}, {teller}); a scene's `reads` says which code reads it. The `runner` and `news` scenes are read by the game now (TownScript, src/people/town_script.gd; a wording `built` is what the game said before this file, kept); the rest wait for step 9's line picker. Every wording is PROPOSED and nothing is voiced until Sean taps Script OK. No line here says Harlan's name. No Law's town, morning and funeral lines stay in no_law.json and aren't repeated.",
+ "_doc": "The town's script (townsfolk step 8, #1144; docs/briefs/townsfolk.md §5 'What they say'). The same shape as no_law.json (docs/scripts/README.md): `cast` the pools (townsfolk share pools by type, DESIGN §9; cast ids shared with no_law.json keep one voice), `scenes` with `lines` (id, speaker, trigger, when, condition, delivery, words, takes). Lines may hold slots in braces ({who}, {whom}, {where}, {shots}, {teller}); a scene's `reads` says which code reads it. The `runner` and `news` scenes are read by the game now (TownScript, src/people/town_script.gd; a wording `built` is what the game said before this file, kept); the rest wait for step 9's line picker. Every wording is PROPOSED and nothing is voiced until Sean taps Script OK. No line here says Harlan's name. No Law's town, morning and funeral lines stay in no_law.json and aren't repeated. A wording may carry `need` (#1529): facts the teller's version must hold for him to say it that way (TownScript.pick's `facts`, e.g. \"cleaned\", \"off_earl\"); {Who}/{Whom} are the slots as a sentence's subject (\"I\" from the man himself).",
  "id": "town",
  "title": "The town",
  "mission": "none: the town between and after the missions (townsfolk #850, step 8)",
@@ -1074,7 +1074,7 @@
     {
      "id": "news.cards.won_pot.you",
      "speaker": "townsman",
-     "trigger": "His version told to Harlan's face: Harlan took a pot at the card table (#1279)",
+     "trigger": "His version told to Harlan's face: Harlan took a pot at the card table (#1279); a wording's `need` (#1529): \"off_me\" the teller sat at the table and lost it, \"cleaned\" a pot big enough",
      "when": "cards won_pot; who Harlan; told to him",
      "condition": "",
      "delivery": "Half sore, half admiring.",
@@ -1083,11 +1083,17 @@
      "words": [
       {
        "text": "You took that pot off us, {at}. Don't make a habit of it.",
-       "status": "new"
+       "status": "new",
+       "need": [
+        "off_me"
+       ]
       },
       {
        "text": "Saw you clean up at cards, {at}. Lucky hand.",
-       "status": "new"
+       "status": "new",
+       "need": [
+        "cleaned"
+       ]
       }
      ],
      "takes": []
@@ -1095,18 +1101,24 @@
     {
      "id": "news.cards.won_pot",
      "speaker": "townsman",
-     "trigger": "His version: Harlan took a pot at the card table (#1279)",
+     "trigger": "His version: Harlan took a pot at the card table (#1279); a wording's `need` (#1529): \"cleaned\" a pot big enough to clean the table out, \"off_earl\" Earl sat at the table and lost it",
      "when": "cards won_pot; who known",
      "condition": "",
      "delivery": "",
      "words": [
       {
        "text": "{who} took a pot at cards, {at}. Cleaned the table out.",
-       "status": "new"
+       "status": "new",
+       "need": [
+        "cleaned"
+       ]
       },
       {
        "text": "{who} won a pot off Earl, {at}. Earl didn't care for it.",
-       "status": "new"
+       "status": "new",
+       "need": [
+        "off_earl"
+       ]
       }
      ],
      "takes": []
@@ -1249,7 +1261,7 @@
     {
      "id": "news.cards.cheated",
      "speaker": "townsman",
-     "trigger": "His version: Harlan caught cheating at cards (#1483); {whom} the man who caught him",
+     "trigger": "His version: Harlan caught cheating at cards (#1483); {whom} the man who caught him; {Whom} the catcher as a sentence's subject (\"I\" from the man himself, #1529)",
      "when": "cards cheated; who known",
      "condition": "",
      "delivery": "",
@@ -1259,7 +1271,7 @@
        "status": "new"
       },
       {
-       "text": "{who} cheats at cards. {whom} caught him at it, {at}.",
+       "text": "{who} cheats at cards. {Whom} caught him at it, {at}.",
        "status": "new"
       },
       {

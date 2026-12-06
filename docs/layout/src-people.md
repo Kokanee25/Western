@@ -195,7 +195,8 @@
   (`line_of`). **The words are the town's script's** (#1144, `TownScript`, `src/people/town_script.gd`): `docs/scripts/town.json`
   copied to `config/town_script.json` (docs/ is hidden from Godot; `tests/test_town_script.gd` holds them equal: edit the
   script, then `cp` it); `pick(ids, seed, slots)` the first id with words, a wording by the speaker's seed, slots
-  {who} {whom} {where} {shots} {teller}; `line_of` a head line (`news.<kind>[.you|.nobody]`) and tails, FetchHelp's
+  {who} {whom} {where} {shots} {teller} ({Whom} the subject, "I" from the man himself); a wording's `need` (#1529) the
+  version's facts it says (`pick`'s `facts`, `TownNews.facts_of`: `cleaned`, `off_<id>`, `off_me`); `line_of` a head line (`news.<kind>[.you|.nobody]`) and tails, FetchHelp's
   `run_doc`/`run_law`/`runner[_dead|_you][.shot]`; the built strings only a fallback. **The dead taken away** (`ValleyFolk._dead_step`, data `dead`): a day man dead,
   seen (`known_down`) within 0.75 clock h, else from 06:00 next morning, the undertaker called out to him, the
   body to the undertaker's once you're off it (`to_undertaker`, `death.<id>`); Earl keeps No Law's way. Bridge `read news`.
@@ -240,7 +241,9 @@
   the head through `FaceGaze.nod`). The barks: town.json lines with an `if` (`on` pass / react.* / undertaker;
   keys in TownBarks' head), `fitting` most specific first (`specificity`), `pick` with the limits (once a day a
   person, `once: ever`, no line another said within `same_line_s`), one at you a group (`blocked`/`block`/
-  `clear_far`; again after `group_again_s` if you stay, #1184). `_talk_step`: his news, else No Law's set (wins;
+  `clear_far`; again after `group_again_s` if you stay, #1184). Ctx `grim` (#1529, `TownNews.grim_near`: a man shot
+  within 40 m in 600 s) drops the idle `pass`/`chat` lines (`TownBarks.idle`: no news key in the `if`). A man awake on
+  the floor isn't a man down (`TownNews.not_down`); the news names a road out of town (`FetchHelp.road_name`). `_talk_step`: his news, else No Law's set (wins;
   the same limits; from `near_m`), else a `pass` bark (from `bark_m`). `_chat_step` (#1184, data `chat`): two calm
   day men by each other in your hearing: a `chat` line, a `chat.reply` a beat on (`_later`; none if the first's gone). A `talk` with nobody near
   waits looking about (`SpotChore.alone_s`); a round moves on after `chat.alone_s` (#1230).

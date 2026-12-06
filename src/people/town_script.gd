@@ -17,6 +17,10 @@ static var _lines: Dictionary = {}
 ## written (the mark in); `_lines` holds them clean, as said.
 static var _tags: Dictionary = {}
 static var _marked: Dictionary = {}
+## #1529: a wording may carry `need` (facts of the teller's version it says, e.g. "cleaned", "off_earl");
+## line id -> [[need] a wording], only for lines where a wording has one. `pick` skips a wording whose
+## need isn't all in its `facts` (the deputy "won a pot off Earl" only off Earl, while Earl lived to lose it).
+static var _needs: Dictionary = {}
 static var _meta: Dictionary = {}
 static var _exchanges: Dictionary = {}
 static var _loaded := false
@@ -31,6 +35,7 @@ static func lines() -> Dictionary:
 		_exchanges = {}
 		_tags = {}
 		_marked = {}
+		_needs = {}
 		var f := FileAccess.open(PATH, FileAccess.READ)
 		if f != null:
 			var d: Variant = JSON.parse_string(f.get_as_text())
@@ -39,10 +44,14 @@ static func lines() -> Dictionary:
 					for l: Dictionary in s.get("lines", []):
 						var ws: Array[String] = []
 						var marked := []
+						var needs := []
 						for w: Dictionary in l.get("words", []):
 							var tx := String(w.get("text", ""))
 							marked.append(tx)
 							ws.append(tx.replace("*", ""))
+							needs.append(w.get("need", []))
+						if needs.any(func(n: Array) -> bool: return not n.is_empty()):
+							_needs[String(l.id)] = needs
 						_lines[String(l.id)] = ws
 						if l.has("tag") or ws != Array(marked):
 							_tags[String(l.id)] = [Delivery.tag_named(String(l.get("tag", "calm"))), float(l.get("strength", 1.0))]
@@ -88,18 +97,36 @@ static func words(id: String) -> Array:
 
 ## The first of `ids` that has words, one wording by `seed`, its slots filled from `slots`; "" if none.
 ## A tagged line is remembered as said (Delivery.remember: its tag and beat, for LineGesture).
-static func pick(ids: Array, seed: int, slots: Dictionary = {}) -> String:
+## `facts`: what the teller's version holds; a wording whose `need` isn't all in it is passed over (#1529).
+static func pick(ids: Array, seed: int, slots: Dictionary = {}, facts: Array = []) -> String:
 	for id: String in ids:
 		var ws := words(id)
 		if ws.is_empty():
 			continue
 		var i := posmod(seed, ws.size())
+		if _needs.has(id):
+			var can := fitting_words(id, facts)
+			if can.is_empty():
+				continue
+			i = can[posmod(seed, can.size())]
 		if not _tags.has(id):
 			return fill(String(ws[i]), slots)
 		var t: Array = _tags[id]
 		var m: Array = _marked.get(id, ws)
 		return Delivery.remember(fill(String(m[i]), slots), t[0], float(t[1]))
 	return ""
+
+
+## The indices of `id`'s wordings whose `need` is all in `facts` (every one, for a line with no needs).
+static func fitting_words(id: String, facts: Array) -> Array:
+	var ws := words(id)
+	var needs: Array = _needs.get(id, [])
+	var out := []
+	for i in ws.size():
+		var n: Array = needs[i] if i < needs.size() else []
+		if n.all(func(x: Variant) -> bool: return facts.has(String(x))):
+			out.append(i)
+	return out
 
 
 ## A line's tag and strength ([tag, strength]; calm if it has none).

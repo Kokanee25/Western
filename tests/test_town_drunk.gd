@@ -285,8 +285,12 @@ func test_walked_to_the_jail() -> void:
 		return
 	await _before_him(2.5)
 	var n := said.size()
+	# G's words at him are the law's, not the challenge (#1529), and nobody armed is faced to answer one.
+	check_eq(folk.shout_words(_player()), "Come on. You're sleeping this off in the jail.", "G's words at him")
+	check(_player().wounds._armed_faced() == null, "no armed man faced: no 'Step out here and face me!'")
 	Events.shouted.emit(_player(), &"call_out")
 	await physics_frames(3)
+	check_eq(folk.shout_words(_player()), "Go on home, then. Easy.", "G again would let him be")
 	check(folk.drunk.led and folk.state.get(TownDrunk.ID) == &"called", "G at him: he comes along (%s)" % folk.state.get(TownDrunk.ID))
 	check(not _drunk_said(n).is_empty(), "and says so")
 	# At the jail's door: in he goes, out of the world till morning.

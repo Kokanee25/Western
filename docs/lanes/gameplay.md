@@ -24,16 +24,15 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   cards; Joe has no scripted word at the jail (Kett's jail.kett only). A limp man goes through the player (#1092: the carry lays him clear, `LAY_CLEAR_M`).
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
-- **Things to listen to** (#1293, #1325; `experiments/overheard/`): `heard.*` by distance and walls; 20 `story` ones
-  wait on Sean's OK. Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
+- **Things to listen to** (#1293, #1325; `experiments/overheard/`): 20 `story` ones wait on Sean's OK.
 - **The law's verbs** (#1433, `TownLaw`, done): lines PROPOSED; unjudged on screen; no townsman starts a fight in the
   game yet. Next: Sean's call.
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
   answered by temper or regard (`rude` capped at wary), saved. Open: mud dormant in saloon B; row 10 not built.
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
   x 1000 days); `--proposed` (#1434) adds the people with a card and no body.
-- **The town's cards** (#1434, #1508): docs/story/people.json has 60 people with `ties` (the board's `--check` holds
-  them), all checked against `docs/story/CANON.md` (the settled facts; read it first). Waits on Sean's Person OK (#1438).
+- **The town's cards** (#1434, #1508): docs/story/people.json, 60 people with `ties`, checked against
+  `docs/story/CANON.md`. Waits on Sean's Person OK (#1438).
 - **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`): a tag a line, a
   gesture on the beat. Open: mission lines untagged; recorded gestures wait on Sean (#1333).
 - **The real card game** (#1294; LAYOUT CardGame "The real game", "Your cheat", PlayerCards): unjudged on a real screen.
@@ -42,12 +41,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): a regular tells it the next evening. Open: only saloon B's room.
 - **The drink** (#1292, PlayerDrink): unjudged on screen; only the valley's bar has a BarService. Its kept refs may be freed under it: read them loose (`_alive`, #1532).
 - **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
-- **Combat** (audit plan C1-C9): C1-C3b done (arena `saloon_b`, frame, trigger, options). **C4 (#1457):** the blind
-  playtest (`docs/playtests/2026-12-02-saloon-b-combat.md`, won 1 of 8; faults in #1459); Sean's card waits (#1460).
-  C5-C8's order follows his two lowest. Bridge: `gf_play saloon_b seed=N at=door|table hour=night variant=D
-  fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
-  `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
-  frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
+- **Combat** (audit plan C1-C9): C1-C4 done (C4's playtest `docs/playtests/2026-12-02-saloon-b-combat.md`, faults
+  #1459); Sean's card waits (#1460). Bridge: `gf_play saloon_b seed=N ...` with `--game-args=--world=valley`. Open
+  (#633). Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
 - **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-9 done): what moves a body must `wake()` it; the rig
   native; Sight's tree threaded; cover searches share a budget (`step_shared`). Saloon B 8/12 clean (gate 9); next:
   way-finding whole in a tick (climb, hunt, `fire_route`). **Traps:** GDScript doesn't scale on the pool; bone sets are
@@ -61,8 +57,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   can't stand: laid up; dead in there: `died_indoors`). A kit prop's contents are kept (`contents`: level, let go;
   a barrel knocked over whole loads shut, #1315). The gun in hand loads back (#1584). Open: the doctor doesn't tend a
   laid-up man; Harlan's bed once #1126's spec has a `sleep` point.
-  a barrel knocked over whole loads shut, #1315). The gun in hand loads back (#1584). Open: the doctor doesn't tend a laid-up man; the brief's
-  "Not yet"; Harlan's bed once #1126's spec has a `sleep` point.
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.
@@ -76,8 +70,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone, then `--files=`. A new static holding nodes or world state is cleared in
   `GameReset.clear_world` (#1584). A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. A conflicted one: `pr_current.yml` too (#1550). Left: #1332.
-
 - **The Bridge Is Out, stretch** (#1383-#1399, landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
+- **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
+  `TownNews.not_down`, ctx `grim`, `FetchHelp.road_name`, `covered`. Missing: a plain pot wording (#1385).
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
 ## Open problems

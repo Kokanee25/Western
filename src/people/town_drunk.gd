@@ -370,23 +370,37 @@ func _heard(m: HumanBody, p: Player, deed: String) -> void:
 # --- Walking him to the jail ----------------------------------------------------------------------------
 
 func _on_shouted(speaker: Node, _kind: StringName) -> void:
-	var p := speaker as Player
+	take_shout(speaker as Player)
+
+
+## What G would do with him now (#1529: G leading him said "You! Step out here and face me!" on screen):
+## &"let_go" (he's led), &"lead" (the badge on, no gun out, him faced), else &"".
+func shout_for(p: Player) -> StringName:
 	if p == null or not live():
-		return
+		return &""
 	var m := man()
 	if m == null or folk.state.get(ID) not in [&"in", &"called"]:
-		return
+		return &""
 	if led:
-		_let_go()
-		return
+		return &"let_go"
 	if not StoryState.has_fact("nolaw.deputy") or (p.drink != null and p.drink.gun_out()):
-		return
-	if not TownLaw.faced(p, m, _n("lead_m", 4.0)):
-		return
+		return &""
+	return &"lead" if TownLaw.faced(p, m, _n("lead_m", 4.0)) else &""
+
+
+## G at him (TownLaw's shout, or Events.shouted): walk him to the jail, or leave off. True if it was his.
+func take_shout(p: Player) -> bool:
+	var what := shout_for(p)
+	if what == &"let_go":
+		_let_go()
+		return true
+	if what != &"lead":
+		return false
 	led = true
 	_lead_t = 0.0
 	folk.state[ID] = &"called"  # his day waits while you walk him
 	answer(&"lead")
+	return true
 
 
 ## Where you walk him: the jail's door (TownLaw's: its place, else the walk in front of it).

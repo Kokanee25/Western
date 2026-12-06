@@ -132,8 +132,8 @@ func _init(f: ValleyFolk = null) -> void:
 
 
 
-func _on_person_fell(p: Node, _conscious: bool) -> void:
-	_on_fell(p)
+func _on_person_fell(p: Node, conscious: bool) -> void:
+	_on_fell(p, conscious)
 
 ## A man brought into the world: his brain hands in what he senses.
 func join(brain: CivilianBrain) -> void:
@@ -211,6 +211,12 @@ func table(verb: StringName, info: Dictionary, at: Vector3) -> void:
 	r.who = HARLAN
 	r.whom = id_of(accused) if accused != null else &""
 	var men: Array = info.get("men", [])
+	if verb == &"won_pot":
+		# The pot's own facts (#1529): whom it came off (the men sat at it, alive to lose it) and whether
+		# it cleaned the table out; the wording a teller picks must fit them (TownScript `need`).
+		r["off"] = men.filter(func(m: Variant) -> bool: return m is HumanBody and is_instance_valid(m)) \
+				.map(func(m: HumanBody) -> String: return String(m.person_id))
+		r["cleaned"] = bool(info.get("cleaned", false))
 	# Your cheat (#1483): only the men who saw it, unless it was called out loud for the table and the room.
 	var quiet := verb == &"cheated" and not bool(info.get("loud", false))
 	if verb == &"cheated" and not quiet:
@@ -229,6 +235,9 @@ func table(verb: StringName, info: Dictionary, at: Vector3) -> void:
 		v["cards"] = verb
 		v.who = HARLAN
 		v.whom = r.whom
+		if r.has("off"):
+			v["off"] = r.off
+			v["cleaned"] = r.cleaned
 		if v.where == "":
 			v.where = _place(at)
 
@@ -540,12 +549,14 @@ func _on_died(p: Node, _cause: StringName) -> void:
 	r.what = &"killing"
 
 
-func _on_fell(p: Node) -> void:
+func _on_fell(p: Node, conscious := false) -> void:
 	if not p is HumanBody:
 		return
 	var whom := id_of(p)
 	if not _record_of(whom).is_empty():
 		return
+	if conscious and (p as HumanBody).physiology.alive:
+		return  # (fallen awake: not a man down, #1529; see `not_down`)
 	var r := _record_near((p as Node3D).global_position, SAME_S)
 	if r.is_empty():
 		r = _new_record(&"down", (p as Node3D).global_position)
@@ -554,6 +565,32 @@ func _on_fell(p: Node) -> void:
 		r.body = p
 		if r.what == &"shots":
 			r.what = &"shooting"
+
+
+## The room after a death (#1529: "This town's dead as a doornail till payday." a minute after Earl was
+## shot, him being carried out): a man shot or killed within `GRIM_M` of `at` in the last `GRIM_S` (the
+## game's seconds). TownBarks holds the idle talk while it's so (ctx `grim`).
+const GRIM_S := 600.0
+const GRIM_M := 40.0
+
+
+func grim_near(at: Vector3) -> bool:
+	var now := Engine.get_physics_frames()
+	for i in range(records.size() - 1, -1, -1):
+		var r: Dictionary = records[i]
+		if float(now - int(r.frame)) / Engine.physics_ticks_per_second > GRIM_S:
+			break  # (records are in the order they happened)
+		if r.what in [&"killing", &"shooting"] and r.whom != &"" and (r.at as Vector3).distance_to(at) <= GRIM_M:
+			return true
+	return false
+
+
+## A fall that isn't "a man down" (#1529: Earl kicked out of his chair before the shot, and three men said
+## "A man went down. I never saw what took him."): a man who fell awake (`person_fell`'s `conscious`) or is
+## seen awake on the floor, nothing done to him that's news (no ball, no blow of a record's), has fallen or
+## been knocked over, not gone down. He's a man down once he's out or dead, or a shot or blow makes a record.
+static func not_down(man: HumanBody) -> bool:
+	return man != null and is_instance_valid(man) and man.physiology.alive and man.physiology.is_conscious()
 
 
 func _new_record(what: StringName, at: Vector3) -> Dictionary:
@@ -639,7 +676,7 @@ func saw_down(brain: CivilianBrain, man: HumanBody) -> void:
 	var whom := id_of(man)
 	var r := _record_of(whom)
 	if r.is_empty():
-		_on_fell(man)
+		_on_fell(man, not_down(man))
 		r = _record_of(whom)
 	if r.is_empty():
 		return
@@ -1130,6 +1167,7 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 		folk.holes.fill(pid, rid)  # (a hole's story: what he didn't see he makes up as he tells it, #1495)
 	var here := _here(pid, rid)
 	var slots := {"who": "you" if v.who == HARLAN and to == HARLAN else name_of(v.who), "whom": "me" if v.whom == pid else _whom(v),
+			"Whom": "I" if v.whom == pid else _cap(_whom(v)),
 			"where": v.where if v.where != "" else "the street", "shots": _count(int(v.shots)).to_lower(),
 			"teller": name_of(v.by) if v.by != &"" else "somebody",
 			"at": "right here" if here else "by " + (v.where if v.where != "" else "the street"),
@@ -1192,7 +1230,7 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 		else:
 			head = ["news.shots.here"] if here else ["news.shots"]
 	if not head.is_empty():
-		parts.append(_worded(pid, rid, head, slots, _built_head(v, to, here)))
+		parts.append(_worded(pid, rid, head, slots, _built_head(v, to, here), facts_of(v, pid)))
 	if v.first != &"" and v.first == v.whom and v.who != &"":
 		var how := "saw" if v.how == &"saw" else ("told" if v.how == &"told" else "heard")
 		parts.append(_worded(pid, rid, ["news.first." + how, "news.first.heard"], slots,
@@ -1205,10 +1243,23 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 	return " ".join(parts)
 
 
-## One part of his line: the script's wording by his seed, else `built`.
-func _worded(pid: StringName, rid: int, ids: Array, slots: Dictionary, built: String) -> String:
-	var t := TownScript.pick(ids, TownScript.seed_of(String(pid), "%d:%s" % [rid, ids[0]]), slots)
+## One part of his line: the script's wording by his seed (of those his version's `facts` fit), else `built`.
+func _worded(pid: StringName, rid: int, ids: Array, slots: Dictionary, built: String, facts: Array = []) -> String:
+	var t := TownScript.pick(ids, TownScript.seed_of(String(pid), "%d:%s" % [rid, ids[0]]), slots, facts)
 	return t if t != "" else built
+
+
+## What a version holds that a wording may need (#1529; the script's `need`): a pot's "cleaned" (it
+## cleaned the table out), "off_<id>" each man it came off, and "off_me" if one was the teller `pid`.
+static func facts_of(v: Dictionary, pid := &"") -> Array:
+	var out := []
+	if bool(v.get("cleaned", false)):
+		out.append("cleaned")
+	for id: Variant in v.get("off", []):
+		out.append("off_" + String(id))
+		if pid != &"" and String(id) == String(pid):
+			out.append("off_me")
+	return out
 
 
 ## The built head line (no script).

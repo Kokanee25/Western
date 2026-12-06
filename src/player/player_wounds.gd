@@ -909,10 +909,16 @@ func _physics_step(delta: float) -> void:
 		elif w != null and w.armed and w.selected and w.drawn:
 			say("\"Drop it! Hands where I can see 'em!\"", 2.5)
 			Events.shouted.emit(player, &"drop_it")
-		else:
-			# Gun in its holster: calling the man you're facing out.
+		elif _armed_faced() != null:
+			# Gun in its holster: calling the armed man you're facing out.
 			say("\"You! Step out here and face me!\"", 2.5)
 			Events.shouted.emit(player, &"call_out")
+		else:
+			# Nobody armed in front of you (#1529: the challenge went to unarmed townsmen, who never
+			# answer it): the badge's word (hands where he can see them), else a plain hail.
+			var law := StoryState.has_fact("nolaw.deputy")
+			say("\"Hands where I can see 'em!\"" if law else "\"Hey! You there!\"", 2.0)
+			Events.shouted.emit(player, &"law" if law else &"hey")
 	_tend(delta)
 	_update_ears(delta)
 	physiology.step(delta * scale)
@@ -1265,11 +1271,31 @@ func _shout_taker() -> Node:
 	return null
 
 
+## The armed man you face that G would call out (PlayerDeeds' `call_out`: within 30 m, 20 degrees, a gun
+## on him, awake), or null.
+func _armed_faced() -> HumanBody:
+	var cam := player.camera
+	if cam == null:
+		return null
+	var fwd := -cam.global_transform.basis.z
+	var best: HumanBody = null
+	var best_ang := 20.0
+	for n: Node in get_tree().get_nodes_in_group(&"people"):
+		var h := n as HumanBody
+		if h == null or h.held_gun == null or not h.physiology.is_conscious() or h.global_position.distance_to(player.global_position) >= 30.0:
+			continue
+		var ang := rad_to_deg(fwd.angle_to(h.global_position + Vector3.UP * 1.2 - cam.global_position))
+		if ang < best_ang:
+			best = h
+			best_ang = ang
+	return best
+
+
 func _at_cards() -> bool:
 	if player.seat == null or not player.seat.seated():
 		return false
 	var g := get_tree().get_first_node_in_group(&"card_game") as CardGame
-	return g != null and g.chairs.has(player.seat.chair)
+	return g != null and g.chairs.has(player.seat.chair) and g.can_accuse()
 
 
 ## Where you were last hurt and by what, in one plain line from the wound record (#1095: the card

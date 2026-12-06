@@ -338,6 +338,12 @@ func shout_words(p: Node3D) -> String:
 		return "Go on. You're free to go."
 	if not _led.is_empty():
 		return "Go on home, then. Easy."
+	# The town drunk (TownDrunk, #1529): G walking him or leaving off is the law's word, not a challenge.
+	var sarge := folk.drunk.shout_for(p as Player) if folk != null and folk.drunk != null else &""
+	if sarge == &"let_go":
+		return "Go on home, then. Easy."
+	if sarge == &"lead":
+		return "Come on. You're sleeping this off in the jail."
 	return "Come on. You're sleeping this off in the jail." if drunk_in_front(p as Player) != null else ""
 
 
@@ -350,6 +356,8 @@ func shouted(p: Node3D) -> void:
 	elif not _led.is_empty():
 		for pid: StringName in _led.keys():
 			stop_lead(pid)
+	elif folk != null and folk.drunk != null and folk.drunk.take_shout(p as Player):
+		pass
 	else:
 		var m := drunk_in_front(p as Player)
 		if m != null:
