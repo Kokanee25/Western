@@ -106,6 +106,17 @@ func _ready() -> void:
 	add_child(real)
 	if not DisplayServer.is_touchscreen_available() and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_warm_shaders.call_deferred()
+
+
+## No stutter (#1624): every shader and effect drawn once behind a black screen before play, so the
+## first shot, fire or blast compiles nothing (ShaderWarmup). Only the game itself (the main scene
+## run), not a tool that instantiates main.tscn; `-- --no-warmup` skips it (to measure without).
+func _warm_shaders() -> void:
+	if get_tree().current_scene != self or "--no-warmup" in OS.get_cmdline_user_args():
+		return
+	var world := game_viewport.get_child(0) as Node3D if game_viewport.get_child_count() > 0 else null
+	ShaderWarmup.begin(world, game_viewport.get_camera_3d(), screen)
 
 
 func _apply_settings() -> void:

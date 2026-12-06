@@ -226,6 +226,14 @@ func _festering(p: Physiology) -> void:
 
 ## A few flies over him: black specks wandering over the body.
 func _swarm(world: Node3D) -> GPUParticles3D:
+	var flies := swarm_particles()
+	world.add_child(flies)
+	flies.global_position = (body.parts[&"chest"] as Node3D).global_position + Vector3.UP * 0.25
+	return flies
+
+
+## The flies, not yet anywhere (ShaderWarmup draws them at load too, #1624).
+static func swarm_particles() -> GPUParticles3D:
 	var flies := GPUParticles3D.new()
 	flies.name = "Flies"
 	flies.amount = 10
@@ -250,8 +258,6 @@ func _swarm(world: Node3D) -> GPUParticles3D:
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	speck.material = m
 	flies.draw_pass_1 = speck
-	world.add_child(flies)
-	flies.global_position = (body.parts[&"chest"] as Node3D).global_position + Vector3.UP * 0.25
 	return flies
 
 
