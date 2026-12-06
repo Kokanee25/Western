@@ -285,9 +285,13 @@ func test_the_reflector_lamp_hangs_on_its_nail_and_its_chimney_glows_when_lit() 
 	light.set_lit(true)
 	var chimney := lamp._chimney_mesh()
 	check(chimney != null, "its model has its glass chimney")
-	check(chimney != null and float(chimney.get_instance_shader_parameter(&"glow")) == 1.0, "lit, its chimney glows")
+	# Its glow is its material's (the lit twin, #1260), not an instance parameter.
+	var glow := func() -> float:
+		var g: Variant = (chimney.material_override as ShaderMaterial).get_shader_parameter(&"glow")
+		return 0.0 if g == null else float(g)
+	check(chimney != null and glow.call() == 1.0, "lit, its chimney glows")
 	light.set_lit(false)
-	check(chimney != null and float(chimney.get_instance_shader_parameter(&"glow")) == 0.0, "out, it doesn't")
+	check(chimney != null and glow.call() == 0.0, "out, it doesn't")
 
 
 func test_the_hand_towel_wipes_up_blood_and_reddens() -> void:
