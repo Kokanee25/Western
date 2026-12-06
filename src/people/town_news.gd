@@ -1230,7 +1230,7 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 		else:
 			head = ["news.shots.here"] if here else ["news.shots"]
 	if not head.is_empty():
-		parts.append(_worded(pid, rid, head, slots, _built_head(v, to, here), facts_of(v)))
+		parts.append(_worded(pid, rid, head, slots, _built_head(v, to, here), facts_of(v, pid)))
 	if v.first != &"" and v.first == v.whom and v.who != &"":
 		var how := "saw" if v.how == &"saw" else ("told" if v.how == &"told" else "heard")
 		parts.append(_worded(pid, rid, ["news.first." + how, "news.first.heard"], slots,
@@ -1250,13 +1250,15 @@ func _worded(pid: StringName, rid: int, ids: Array, slots: Dictionary, built: St
 
 
 ## What a version holds that a wording may need (#1529; the script's `need`): a pot's "cleaned" (it
-## cleaned the table out) and "off_<id>" each man it came off.
-static func facts_of(v: Dictionary) -> Array:
+## cleaned the table out), "off_<id>" each man it came off, and "off_me" if one was the teller `pid`.
+static func facts_of(v: Dictionary, pid := &"") -> Array:
 	var out := []
 	if bool(v.get("cleaned", false)):
 		out.append("cleaned")
 	for id: Variant in v.get("off", []):
 		out.append("off_" + String(id))
+		if pid != &"" and String(id) == String(pid):
+			out.append("off_me")
 	return out
 
 

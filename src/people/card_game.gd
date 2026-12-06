@@ -1012,12 +1012,28 @@ func _on_shouted(speaker: Node, kind: StringName) -> void:
 		var cam := (speaker as Player).camera
 		var best: Node3D = null
 		var best_ang := 40.0
-		for m: Node3D in _men():
+		var awake := _awake_men()
+		for m: Node3D in awake:
 			var ang := rad_to_deg((-cam.global_basis.z).angle_to(m.global_position + Vector3.UP * 1.1 - cam.global_position))
 			if ang < best_ang:
 				best = m
 				best_ang = ang
-		accuse(best if best != null else _seat(String((data.get("cheat", {}) as Dictionary).get("who", ""))).get("who"))
+		if best == null:
+			# Nobody faced: the table's cheat, if he's sat at it and awake (#1529: Earl, shot and down by his
+			# kicked-out chair, answered "Cheat? Me?").
+			var cheat: Variant = _seat(String((data.get("cheat", {}) as Dictionary).get("who", ""))).get("who")
+			best = cheat if awake.has(cheat) else null
+		accuse(best)
+
+
+## The men sat at the table with you and awake (who can be called a cheat and answer it).
+func _awake_men() -> Array:
+	return _men().filter(func(m: Node3D) -> bool: return m is HumanBody and (m as HumanBody).physiology.is_conscious())
+
+
+## Is there a man at the table to call a cheat (PlayerWounds' G sat at the cards)?
+func can_accuse() -> bool:
+	return not _awake_men().is_empty()
 
 
 ## You call `man` a cheat (#1279). True when he's the table's cheat and dealt himself from the bottom

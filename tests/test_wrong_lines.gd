@@ -83,6 +83,13 @@ func test_a_pot_names_whom_it_came_off() -> void:
 	for pid: StringName in [&"drifter", &"saloon_girl"]:
 		var line := news.line_of(pid, int(r.id), &"barkeep")
 		check(line != "" and not "Earl" in line and not "Cleaned" in line, "%s's telling names no Earl and no cleaned table (%s)" % [pid, line])
+	# To his face, from a man who wasn't at it, of a small pot: neither "off us" nor "clean up" (the drifter,
+	# by the bar, said "Saw you clean up at cards" of a pot of four).
+	for seed_value in 12:
+		var to_him := TownScript.pick(["news.cards.won_pot.you"], seed_value, {"at": "right here"}, [])
+		check(to_him == "", "no '.you' wording fits a small pot he had no part in (%s)" % to_him)
+	check("off us" in TownScript.pick(["news.cards.won_pot.you"], 0, {"at": "right here"}, ["off_me"]), "'off us' from a man it came off")
+	check(TownNews.facts_of({"off": ["drifter"]}, &"drifter").has("off_me"), "off_me for the man himself")
 	# With Earl sat at it and a big pot: the wordings may say so.
 	var earl_man := _man("earl", Vector3(-1.5, 0, 0))
 	await physics_frames(2)

@@ -1295,7 +1295,7 @@ func _at_cards() -> bool:
 	if player.seat == null or not player.seat.seated():
 		return false
 	var g := get_tree().get_first_node_in_group(&"card_game") as CardGame
-	return g != null and g.chairs.has(player.seat.chair)
+	return g != null and g.chairs.has(player.seat.chair) and g.can_accuse()
 
 
 ## Where you were last hurt and by what, in one plain line from the wound record (#1095: the card

@@ -1074,7 +1074,7 @@
     {
      "id": "news.cards.won_pot.you",
      "speaker": "townsman",
-     "trigger": "His version told to Harlan's face: Harlan took a pot at the card table (#1279)",
+     "trigger": "His version told to Harlan's face: Harlan took a pot at the card table (#1279); a wording's `need` (#1529): \"off_me\" the teller sat at the table and lost it, \"cleaned\" a pot big enough",
      "when": "cards won_pot; who Harlan; told to him",
      "condition": "",
      "delivery": "Half sore, half admiring.",
@@ -1083,11 +1083,17 @@
      "words": [
       {
        "text": "You took that pot off us, {at}. Don't make a habit of it.",
-       "status": "new"
+       "status": "new",
+       "need": [
+        "off_me"
+       ]
       },
       {
        "text": "Saw you clean up at cards, {at}. Lucky hand.",
-       "status": "new"
+       "status": "new",
+       "need": [
+        "cleaned"
+       ]
       }
      ],
      "takes": []

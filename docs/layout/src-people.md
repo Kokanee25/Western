@@ -196,7 +196,7 @@
   copied to `config/town_script.json` (docs/ is hidden from Godot; `tests/test_town_script.gd` holds them equal: edit the
   script, then `cp` it); `pick(ids, seed, slots)` the first id with words, a wording by the speaker's seed, slots
   {who} {whom} {where} {shots} {teller} ({Whom} the subject, "I" from the man himself); a wording's `need` (#1529) the
-  version's facts it says (`pick`'s `facts`, `TownNews.facts_of`: `cleaned`, `off_<id>`); `line_of` a head line (`news.<kind>[.you|.nobody]`) and tails, FetchHelp's
+  version's facts it says (`pick`'s `facts`, `TownNews.facts_of`: `cleaned`, `off_<id>`, `off_me`); `line_of` a head line (`news.<kind>[.you|.nobody]`) and tails, FetchHelp's
   `run_doc`/`run_law`/`runner[_dead|_you][.shot]`; the built strings only a fallback. **The dead taken away** (`ValleyFolk._dead_step`, data `dead`): a day man dead,
   seen (`known_down`) within 0.75 clock h, else from 06:00 next morning, the undertaker called out to him, the
   body to the undertaker's once you're off it (`to_undertaker`, `death.<id>`); Earl keeps No Law's way. Bridge `read news`.

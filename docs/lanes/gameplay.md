@@ -69,7 +69,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `GameReset.clear_world` (#1584). A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. A conflicted one: `pr_current.yml` too (#1550). Left: #1332.
 - **The Bridge Is Out, stretch** (#1383-#1399, landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
 - **Lines by their facts** (#1529, `tests/test_wrong_lines.gd`): a script wording may `need` facts of the teller's
-  version (`TownScript.pick`'s `facts`, `TownNews.facts_of`: a pot's `cleaned`, `off_<id>`); `{Whom}` the subject
+  version (`TownScript.pick`'s `facts`, `TownNews.facts_of`: a pot's `cleaned`, `off_<id>`, `off_me`); `{Whom}` the subject
   ("I"). A man awake on the floor isn't news (`TownNews.not_down`); ctx `grim` (`grim_near`, 600 s / 40 m) holds idle
   barks; `FetchHelp.road_name` out of town; a covered man's `covered` lines. Missing: a plain pot wording (#1385).
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
