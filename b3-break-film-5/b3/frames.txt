@@ -1,0 +1,31 @@
+RESULT median frame 153.34 ms; 160 frames over 1.25x, 0 of them by RoomLight; RoomLight median 1.365 ms, worst 16.951 ms
+  frame 240: 374.61 ms (x2.44), RoomLight 1.273 ms (blast)
+  frame 241: 230.67 ms (x1.50), RoomLight 1.460 ms
+  frame 242: 253.54 ms (x1.65), RoomLight 1.258 ms
+  frame 243: 227.39 ms (x1.48), RoomLight 1.371 ms
+  frame 244: 268.53 ms (x1.75), RoomLight 1.304 ms
+  frame 245: 279.89 ms (x1.83), RoomLight 2.265 ms
+  frame 246: 557.50 ms (x3.64), RoomLight 1.667 ms
+  frame 247: 1252.60 ms (x8.17), RoomLight 4.806 ms
+  frame 248: 446.93 ms (x2.91), RoomLight 1.370 ms
+  frame 249: 362.92 ms (x2.37), RoomLight 1.606 ms
+  frame 250: 354.65 ms (x2.31), RoomLight 4.815 ms
+  frame 251: 458.13 ms (x2.99), RoomLight 5.025 ms
+  frame 252: 376.00 ms (x2.45), RoomLight 8.155 ms
+  frame 253: 304.71 ms (x1.99), RoomLight 2.207 ms
+  frame 254: 377.44 ms (x2.46), RoomLight 1.435 ms
+  frame 255: 520.80 ms (x3.40), RoomLight 1.367 ms
+  frame 256: 363.49 ms (x2.37), RoomLight 1.254 ms
+  frame 257: 465.40 ms (x3.04), RoomLight 1.861 ms
+  frame 258: 460.18 ms (x3.00), RoomLight 4.920 ms
+  frame 259: 533.95 ms (x3.48), RoomLight 3.257 ms
+  frame 260: 480.93 ms (x3.14), RoomLight 5.040 ms
+  frame 261: 487.07 ms (x3.18), RoomLight 8.229 ms
+  frame 262: 420.11 ms (x2.74), RoomLight 5.825 ms
+  frame 263: 905.04 ms (x5.90), RoomLight 1.700 ms
+  frame 264: 829.83 ms (x5.41), RoomLight 6.425 ms
+  frame 265: 478.80 ms (x3.12), RoomLight 2.296 ms
+  frame 266: 1617.07 ms (x10.55), RoomLight 2.933 ms
+  frame 267: 396.92 ms (x2.59), RoomLight 1.421 ms
+  frame 268: 484.75 ms (x3.16), RoomLight 1.395 ms
+  frame 269: 507.97 ms (x3.31), RoomLight 1.362 ms
