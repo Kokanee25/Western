@@ -126,6 +126,11 @@ func test_the_night_after_the_murder_the_bar_pours_and_the_table_deals() -> void
 	check(await _at_bar(), "at the bar (%s)" % f.service.report())
 	var o := p.drink.order(&"whiskey")
 	check(o.ok, "the barkeep pours (%s)" % o)
+	# An act across town (day 2's deathbed at the doctor's, unplayed) doesn't hold the bar; one in the room would.
+	var was: StringName = f.state.get(&"doctor", &"out")
+	f.state[&"doctor"] = &"act"
+	check(f._story_on() and not f._story_on(true), "the doctor's act out of the room isn't the bar's")
+	f.state[&"doctor"] = was
 	var r: Dictionary = f.cards.report()
 	check(r.held.is_empty(), "the table not held by the murder (%s)" % r)
 	# The evening's men sit down to it and deal a new hand, a chair free for you.

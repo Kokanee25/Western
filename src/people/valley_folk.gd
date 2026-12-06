@@ -666,8 +666,8 @@ func _talk_step() -> void:
 func _chat_step() -> void:
 	daybook._chat_step()
 
-func _story_on() -> bool:
-	return daybook._story_on()
+func _story_on(in_room := false) -> bool:
+	return daybook._story_on(in_room)
 
 func bark_ctx(id: StringName, man: HumanBody) -> Dictionary:
 	return daybook.bark_ctx(id, man)
