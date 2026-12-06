@@ -271,6 +271,10 @@ jobs:
 
       - name: Run tests (shuffled)
         run: |
+          # One worker thread (#1595): Jolt reports contacts in its threads' order, so a wreck read
+          # through them went differently run to run (the trestle's train 3.4 to 14.5 m on); on one
+          # it repeats, at no cost in time (the tests wait on the main thread). tests/run_tests.gd.
+          printf '[threading]\nworker_pool/max_threads=1\n' > override.cfg
           echo "Shard ${{ matrix.shard }}/8 shuffled by seed ${{ github.run_number }}: rerun with" \
             "--shard=${{ matrix.shard }}/8 --shuffle=${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
           ~/godot/godot --headless --fixed-fps 60 -s res://tests/run_tests.gd -- \
