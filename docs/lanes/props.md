@@ -38,8 +38,6 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   goods still DIFFERENT: too big from the door's camera (the cluster at z 2.6 to 2.7), hams read as gourds, boots as slabs. Next G5:
   shrink or drop that near cluster, net and string on the hams, boots with an opening. The room's ceiling, posts, light are art's.
   Rodin sack and boots wait on Sean (#1175). `probe_shelves.gd` reports "BAD" for anything not on a board (hung, counter goods): read `moved`.
-- **Open from S3's critic (S4):** the kit's `bentwood_chair` (reads a black tubular bistro chair) and `strongbox` (a steamer
-  trunk) DIFFERENT; S2's and S3's CLOSE notes in `experiments/prop_lab/saloon/README.md`.
 - **Saloon B's S5, the walls (#1030), merged with steps 1-6:** batch `S5` in `saloon_b_dress.py`: the back bar's every
   bay stocked, the **wall clock** (`WallClock`, a part: DayCycle's time, pendulum, tick, stops when shot through its works;
   `tools/props/wall_clock.py`, `tools/blender/props/wall_clock.py`), trophies (deer heads, the steer skull), the **rifle on
@@ -48,7 +46,9 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   `results/2026-11-17_saloon_b_walls/critic.md`: skull, dress rail, trunk SAME; clock, rifle, deer head, mirror, screen,
   bottles CLOSE; spittoons DIFFERENT (the old drawn one reads as rocks: S4). **Steps 7-8 wait for #1032** (pictures and ads);
   the pronghorn is bought (up to $2, Sean #1042; no elk). No arm rail on the bar's top (Sean): the foot rail is the brass.
-- **Next:** #1552 (U13, the workroom one crowded corner, the bench top worn); S5's steps 7-8 once #1032's `assets/props/paintings/` is on main; then S4 (the chair and strongbox, the spittoon, the CLOSE notes).
+- **Saloon B, the New Occidental, is dressed by `docs/briefs/occidental-dressing.md`** (#1612): batches O1-O9 in order (O1 the opening
+  critic and the bar's own props; S4's notes folded into O1, O6, O7; S5's steps 7-8 are O5, after #1032).
+- **Next:** #1552 (U13); O1 (its issue holds the handover).
 - **The booze, step 4 merged** (#1222; `docs/briefs/booze.md`, `tools/props/booze.py` brands/shapes/kits, `tools/blender/props/booze.py`
   model + the one label sheet `pbr:booze_labels`): 50 bottled brands on 10 bottle kits (`variants`; a dressing entry's `variant`
   names the brand, `booze.variant_of`), 5 stencilled casks. Placed: saloon B (back bar, bar, No Law's table, Riedl's kegs, a Burnt
