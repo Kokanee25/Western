@@ -40,7 +40,9 @@ of your sight; the drifter and the miner `send_off`. StoryState `nolaw.murder` (
 done; over before he came in, `played` false: nothing written, and ValleyFolk tries again a minute on),
 `nolaw.seen_from` (table, yard, heard, away), `nolaw.witnessed`, `nolaw.earl`. Cody (#796: not the red shirt;
 the role `cody`, the blacksmith's model) shouts his accusation as he's taken in off the street; the stranger's
-warning `warn_after_s` after it.
+warning `warn_after_s` after it. **The night's over** (#1527, `night_over`; ValleyFolk on an hour in `night_over`, 05-18,
+or any `hours_passed`): the table's `cody` hold, the scene hold and Cody or the stranger still on the act (an `act`
+anywhere is `_story_on`: the barkeep's "held") let go, as only a load did.
 **Your answers that night** (#1284; Harlan unarmed; data `answers`; `did`): the hold breaks only on your shot or a
 drawn gun (`breaks`); your hands on Cody and a glass at him are the scene's own (`answers`: `SceneHold.answers_for`
 keeps TownRegard, TownNews' rough handling and a townsman's shove word off them). G (group `shout_takers`:

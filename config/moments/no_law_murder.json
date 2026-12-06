@@ -5,6 +5,8 @@
   "hour": 22.0,
   "until": 2.0,
   "earliest": 20.0,
+  "night_over": [5.0, 18.0],
+  "_night_over": "#1527: from these hours (dawn to the next evening), or once hours pass by sleep or a wait, the night's over: the table's hold, the scene's hold and its men still on the act let go (NoLawMurder.night_over), as a load did.",
   "after_hands": 1,
   "cheater": "earl",
   "chair": "w",

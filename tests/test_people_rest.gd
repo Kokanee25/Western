@@ -127,10 +127,11 @@ func _ticks_in(r: Recorder, frames: int) -> int:
 
 func test_a_dead_man_lying_still_stops_ticking() -> void:
 	var man: HumanBody = await _dead_at_rest()
-	check(man.resting, "dead and still, he came to rest")
 	var r := _recorder(man)
+	# Dead and still he comes to rest: by `_dead_at_rest`'s 8 s, or (a piece woken by Jolt's sleep as he
+	# settled, CI-only: #1553's case, red here on PR #1620's shard 4, its replay green) by `_settled`'s 8 more.
 	await _settled(man)
-	check(man.resting, "at rest before he's touched (%s)" % _why(man))
+	check(man.resting, "dead and still, he came to rest (%s)" % _why(man))
 	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
 	var n: int = await _ticks_in(r, tn.rest_every * 4)
 	check(n >= 3 and n <= 5, "at rest he ticks every %dth tick (%d in %d)" % [tn.rest_every, n, tn.rest_every * 4])
