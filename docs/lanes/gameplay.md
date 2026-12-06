@@ -19,8 +19,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
   `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
   Played whole (#979, `test_no_justice_whole.gd`). Joe turns only on balls fired at him (#1524: a stray in a fight is a
-  word, his line 1.8 m wide then; never fires into a man down). Open: the hideout fight's hard (C8); the jail and rides are cards;
-  no line when Kett's jailed. A limp man goes through the player (#1092: the carry lays him clear, `LAY_CLEAR_M`).
+  word, his line 1.8 m wide then; never fires into a man down). The murder is any ball in Kett after he gave up, whatever
+  was answered (#1531: lands after Joe's line, alive or dead). Open: the hideout fight's hard (C8); the jail and rides are
+  cards; Joe has no scripted word at the jail (Kett's jail.kett only). A limp man goes through the player (#1092: the carry lays him clear, `LAY_CLEAR_M`).
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **Things to listen to** (#1293, #1325; `experiments/overheard/`): `heard.*` by distance and walls; 20 `story` ones
@@ -33,6 +34,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   (`test_manners_valley`); the stare only in the saloon's room. Bench "Step 6"; 82 lines PROPOSED (#1150). Open: no wet
   street or mop in saloon B (mud dormant); row 10 not built.
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens; `--proposed` (#1434).
+- **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
+  answered by temper or regard (`rude` capped at wary), saved. Open: mud dormant in saloon B; row 10 not built.
+- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
+  x 1000 days); `--proposed` (#1434) adds the people with a card and no body.
 - **The town's cards** (#1434, #1508): docs/story/people.json has 60 people with `ties` (the board's `--check` holds
   them), all checked against `docs/story/CANON.md` (the settled facts; read it first). Waits on Sean's Person OK (#1438).
 - **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`): a tag a line, a
@@ -62,6 +67,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   can't stand: laid up; dead in there: `died_indoors`). A kit prop's contents are kept (`contents`: level, let go;
   a barrel knocked over whole loads shut, #1315). The gun in hand loads back (#1584). Open: the doctor doesn't tend a
   laid-up man; Harlan's bed once #1126's spec has a `sleep` point.
+  a barrel knocked over whole loads shut, #1315). The gun in hand loads back (#1584). Open: the doctor doesn't tend a laid-up man; the brief's
+  "Not yet"; Harlan's bed once #1126's spec has a `sleep` point.
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.

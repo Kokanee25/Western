@@ -60,7 +60,8 @@
     "murder": {"any": ["He had his hands up."]},
     "mine": {"any": ["That was mine to take."]},
     "back_kett": {"any": ["They'll not keep me, Deputy. You know that, don't you?", "Fine country. Be a shame to leave it.", "Who learned you to tie a man like this? The Army?", "I've rode in worse company. Not a deal worse."]},
-    "back_joe_kett": {"any": ["I can gag him."]}
+    "back_joe_kett": {"any": ["I can gag him."]},
+    "jail_kett": {"_doc": "no_justice.json jail.kett, as the cell door shuts (#1531: the arrest stopped on the card; Joe has no line here in the script)", "any": ["Couple of days, Deputy. That's all this is."]}
   },
   "trust": {
     "_doc": "PROPOSED words for what each ending leaves (Joe's trust in you; the camp's in what was done for them).",
