@@ -8,6 +8,10 @@ const SpecBuilding := preload("res://src/structures/spec_building.gd")
 
 ## The building it works for: the builder, which holds the state.
 var bu: SpecBuilding
+## The corner's glazed leaves stand this far open (degrees from shut, #1528): laid back by the inside
+## wall, not across the room. Hung this far in from the studs' face (a jamb's casing), clear of the boards.
+const CORNER_OPEN := 160.0
+const CORNER_JAMB := 0.045
 
 
 func _init(building: SpecBuilding) -> void:
@@ -173,15 +177,22 @@ func _corner_entrance() -> void:
 	if tr > 0.0:
 		_diag(c, "corner/transom_bar", &"trim", trim, d0, d1, foot + dh, foot + dh + 0.05, -FalseFrontBuilding.STUD_D, FalseFrontBuilding.BOARD_T)
 		_diag(c, "corner/transom_glass", &"glass", &"glass", d0 + 0.01, d1 - 0.01, foot + dh + 0.05, head - 0.005, -0.055, -0.045)
-	# The two leaves, each glazed over a panel, standing open into the room at their jambs.
+	# The two leaves, each glazed over a panel, swung open into the room and laid back against the
+	# inside wall beside their jambs (#1528: stood at right angles they were fins in the room, and a
+	# man walking out from the bar's side, a prisoner led or the drunk, was caught in the pocket
+	# behind one). `door.open` (degrees from shut, default CORNER_OPEN) where they stand; hung on the
+	# jamb's face, clear of the inside boarding.
 	var along: Vector3 = c.along
 	var inward: Vector3 = -(c.out as Vector3)
 	var lw := dw * 0.5 - 0.02
 	var lh := dh - 0.02
-	var lb := Basis(inward, Vector3.UP, inward.cross(Vector3.UP))
+	var open := deg_to_rad(float((bu.spec.corner.door as Dictionary).get("open", CORNER_OPEN)))
 	for side in 2:
-		var hinge: Vector3 = (c.origin as Vector3) + along * (d0 + 0.025 if side == 0 else d1 - 0.025) + inward * FalseFrontBuilding.STUD_D
-		var mid := hinge + inward * (lw * 0.5 + 0.02)
+		var shut := along * (1.0 if side == 0 else -1.0)
+		var u := (shut * cos(open) + inward * sin(open)).normalized()
+		var lb := Basis(u, Vector3.UP, u.cross(Vector3.UP))
+		var hinge: Vector3 = (c.origin as Vector3) + along * (d0 + 0.025 if side == 0 else d1 - 0.025) + inward * (FalseFrontBuilding.STUD_D + CORNER_JAMB)
+		var mid := hinge + u * (lw * 0.5 + 0.02)
 		var pre := "corner/leaf%d" % side
 		var st := 0.11
 		var panel := 0.95
@@ -189,13 +200,14 @@ func _corner_entrance() -> void:
 		if pm:
 			# Its swing (#1266): the hinge's line, the way it lies shut, the way it opens, its height.
 			pm.set_meta(&"hinge", hinge)
-			pm.set_meta(&"shut", along * (1.0 if side == 0 else -1.0))
+			pm.set_meta(&"shut", shut)
 			pm.set_meta(&"latch", inward)
+			pm.set_meta(&"open_deg", rad_to_deg(open))
 			pm.set_meta(&"leaf_h", lh)
 			pm.set_meta(&"leaf_y0", foot + 0.01)
 			pm.set_meta(&"leaf_w", lw + 0.02)
 		for e in 2:
-			var off := inward * ((lw - st) * 0.5) * (-1.0 if e == 0 else 1.0)
+			var off := u * ((lw - st) * 0.5) * (-1.0 if e == 0 else 1.0)
 			bu.add_member("%s/stile%d" % [pre, e], &"trim", trim, Vector3(st, lh - panel - st, 0.045), mid + off + Vector3.UP * (foot + 0.01 + panel + (lh - panel - st) * 0.5), lb)
 		bu.add_member(pre + "/rail", &"trim", trim, Vector3(lw, st, 0.045), mid + Vector3.UP * (foot + 0.01 + lh - st * 0.5), lb)
 		bu.add_member(pre + "/glass", &"glass", &"glass", Vector3(lw - st * 2.0, lh - panel - st, 0.008), mid + Vector3.UP * (foot + 0.01 + panel + (lh - panel - st) * 0.5), lb)

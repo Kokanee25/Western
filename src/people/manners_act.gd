@@ -257,7 +257,11 @@ func _look_at(p: Vector3) -> void:
 func _say(id: String) -> void:
 	if not brain.may_speak():
 		return
-	var text := TownScript.pick([id], TownScript.seed_of(String(man.person_id), "%s:%d" % [id, int(t)]), {})
+	var seed := TownScript.seed_of(String(man.person_id), "%s:%d" % [id, int(t)])
+	var text := TownScript.pick([id], seed, {})
+	var barks: TownBarks = manners.folk.barks if manners.folk != null else null
+	if barks != null:  # nobody hears the same words twice in a town day (#1426)
+		text = barks.words_said(String(man.person_id), id, seed, manners.folk.town_day())
 	if text != "":
 		brain.say_line(text)
 		manners.folk.heard.append([String(man.person_id), id, text])
