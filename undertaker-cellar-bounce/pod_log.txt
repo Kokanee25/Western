@@ -1,5 +1,5 @@
 pod: 0s packages
-pod: 13s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+pod: 15s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
 NVIDIA RTX A4000, 595.112.07, 15352 MiB
@@ -51,8 +51,25 @@ libvulkan.so.1
 ## cpu
 80
 model name	: Intel(R) Xeon(R) Gold 6133 CPU @ 2.50GHz
-pod: 13s presenting to a virtual screen (vkcube under xvfb)
+pod: 16s presenting to a virtual screen (vkcube under xvfb)
 present: xvfb ok
-pod: 16s screen :42 up
-pod: 16s no bundle: a probe only
-pod: 16s done (0)
+pod: 18s screen :42 up
+pod: 18s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
+pod: 28s the request
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=/job/out/undertaker --views=rack,coffins,embalming,embalming_shelves,ice,ice_bin  (370.7 s)
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] build (res://src/structures/spec_building.gd:257)
+         [9] rebuild (res://src/structures/structure.gd:321)
+    
+pod: 399s done (0)

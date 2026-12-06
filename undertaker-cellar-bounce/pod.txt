@@ -50,3 +50,6 @@ libvulkan.so.1
 80
 model name	: Intel(R) Xeon(R) Gold 6133 CPU @ 2.50GHz
 present: xvfb ok
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
