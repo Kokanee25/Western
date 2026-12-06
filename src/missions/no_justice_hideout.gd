@@ -82,12 +82,53 @@ func begin() -> void:
 	joe_brain.costume = true
 	joe_brain.held = false
 	_trail_from = p.global_position
+	var rt := street.get_tree().get_first_node_in_group(&"ride_there") as RideThere if street else null
+	if rt != null:
+		rt.arrived.connect(_on_rode)
 	if opts.get("arrive", false):
 		_build_set()
 		_arrive()
+		if GameReset.retry_world_for != moment_name:  # (a retry's own load keeps the world it came from)
+			_keep_for_retry()
 		return
 	prompt(String(_prompts().get("trail", "")), 6.0)
 	_go(&"trail")
+
+
+## On the trail the list's yours ("Ride there", #1530): Joe rides with you (RideThere's companions; it
+## waits for him if he's behind), and the hideout's the place to go. After it, the act's own refusal.
+func ride_refusal() -> String:
+	if state == &"trail" and not done:
+		return ""
+	return super.ride_refusal()
+
+
+## Ridden from the trail (#1530's playtest: you came in alone and no hideout started): to the hideout,
+## the act goes on as the walk's card does, in on the slope with Joe, the ride's time already passed;
+## anywhere else, the trail starts again from where you are.
+func _on_rode(to: StringName) -> void:
+	if state != &"trail" or done:
+		return
+	var p := player()
+	if p == null:
+		return
+	if to != StringName(data.get("place", "hideout")):
+		_trail_from = p.global_position
+		_note("rode to %s: the trail from there" % to)
+		return
+	var rt := street.get_tree().get_first_node_in_group(&"ride_there") as RideThere if street else null
+	ride_s = float(rt._going.get("seconds", 0.0)) if rt else 0.0
+	_note("rode to the hideout: %.0f s" % ride_s)
+	_build_set()
+	_arrive()
+	_keep_for_retry()
+
+
+## The world as you come in (under the card's or the ride's black), for the retry (GameReset.retry):
+## the day, the hour and the town as they are, not a new game's (#1530's playtest: day 1 after Enter).
+func _keep_for_retry() -> void:
+	if street and street.is_inside_tree():
+		GameReset.keep_for_retry(street.get_tree(), moment_name)
 
 
 func _go(s: StringName) -> void:
@@ -100,8 +141,9 @@ func _go(s: StringName) -> void:
 ## dead, you his deputy with his revolver; Joe met at the doctor's, the camp seen, the trail read),
 ## you and Joe at the camp where he read it, early afternoon.
 func _set_up() -> void:
+	# Not the hour where the world was put back (a retry's or a load's clock is the world's: #1530).
 	var c := clock()
-	if c:
+	if c and not opts.get("world_kept", false):
 		c.set_time(float(opts.get("hour", 11.9)))
 	var before := {"nolaw.murder": "done", "nolaw.sheriff": "dead", "nolaw.deputy": true, "nolaw.revolver": "given",
 			"nojustice.met": "nod", "nojustice.camp": "came", "nojustice.costume": true, "nojustice.trail": "hideout",
@@ -584,6 +626,7 @@ func _ride() -> void:
 	if p:
 		p.input_enabled = false
 	_build_set()
+	_keep_for_retry()
 	_go(&"ride")
 
 

@@ -10,7 +10,11 @@
   start (`Missions.on`: off headless, under the bridge, on `--mission=`/`--moment=`/the smoke test;
   `--missions` / `--no-missions`; tests set `Missions.forced`). `--mission=<flag>` starts an act set up
   (`flag_opts`, `flag_args`); a flag not in the table quits with an error. Retries: `Missions.again(id)`
-  before GameReset.retry (the hideout, JoeLost, the coach). `tests/test_missions.gd`.
+  before GameReset.retry (the hideout, JoeLost, the coach). An act that keeps its world for the retry
+  (`GameReset.keep_for_retry(tree, act)`: a save's capture under a black, its story the checkpoint, the act's
+  own living men left out; the hideout, #1530) is retried as that world's load (`prepare_retry`: day, hour,
+  town, you as you came in), its act started by `_load_pending` with `world_kept` (as a load's chain acts are:
+  no set-up hour). `tests/test_missions.gd`, `tests/test_no_justice_joins.gd`.
 - `src/missions/farmhouse.gd` — **the farmhouse** (issue #520): `Farmhouse`, a node in the street
   (`scenes/test_street.tscn`) at `config/town.json`'s `Farmhouse` (out east on its knoll in the
   hills, facing the road; its y the ground under its low corner, held to `TownLayout.footing` by
@@ -133,7 +137,8 @@
   `NoJusticeHideout`, an `Act`; data `config/moments/no_justice_hideout.json`, lines from the script's ride and
   fight; `tests/test_no_justice_hideout.gd`): started by the camp's end (`NoJusticeCamp.next_act`, Joe handed on;
   `no_next` stops it), `-- --world=valley --mission=no_justice_hideout [--arrive]` or `moment no_justice_hideout
-  set_up=1 [arrive=1]`. Trail (walk on with Joe) -> the ride's card (to the top of `mesa_back_trail`, then down it)
+  set_up=1 [arrive=1]`. Trail (walk on with Joe) -> the ride's card (to the top of `mesa_back_trail`, then down it),
+  or "Ride there" to `hideout` (the trail's list is open; Joe rides with you: `RideThere.arrived`, #1530)
   -> on the slope west of `hideout`, Joe's close/warn, the count and ask at `watch`. The set in the place's frame
   ([east, south] off its `at`): the shack (`FalseFrontBuilding` as a gable shack; `shut_door(barred)`: the open
   leaf out, a shut leaf and a bar in), a fire (a light), kit props (a `call` names the crew's spotted line by it),
