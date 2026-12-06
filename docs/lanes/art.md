@@ -34,9 +34,9 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **The church** (#1203, `church/` README r7): open truss nave. Open: #1217 (ceiling), #1202 q2 (pews). Render: swap + lavapipe.
 - **The hotel** (#1220, #1226, #1247; `hotel/` README, `make_spec.py`): layout A and the kitchen wing built in the lab (15.7k members, test cap 16k); P7-P9 approved (judged without the yardstick); two judge rounds used (`results/2026-11-25_r2`: stair hall good indie, the rest cheap indie). Not on its lot till #1227. Next: P7's far hue, the dressing (prop lab), plaster #1225.
 - **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README, `make_spec.py`, `crowd_bench.gd`): built, on its lot (a town extra), tested; sawn, the middle bay falls on the bar. Crowd bench: no deaths, ~20 of 40 go down; the men are over the people budget (~2.5x) and the fall's worst frame is over 100 ms (gameplay's for Payday). Not dressed: #1222's casks and bottles.
-- **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged: R3 `hewn_pine_log`, R4 `fieldstone_rubble` (unapproved: no yardstick for the materials judge), pines and grass by ValleyScatter's `place` rule, the spring on posts. Left: golden light, thinner pines, chimney courses, yard props.
+- **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged: R3 `hewn_pine_log`, R4 `fieldstone_rubble` (unapproved: no yardstick), pines and grass by ValleyScatter's `place` rule, the spring on posts. Left: golden light, thinner pines, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec (861 members); Joe reaches Kett 10/10. Not built: patches, shutter, guys. Kit: #1263.
-- **The undertaker's** (#1174, `undertaker/` README): built, on its lot, cellar dug (`CellarDig`), props in (U1). Grim (#1187): `PastStains`, a smoky lamp, CellarHaze. Damp waits on Sean (#1197); trim wants `painted_black_trim`. **Cellar lit** (#1502, `results/2026-12-04_cellar_light/`): `CellarAmbient` (`light.cellar_fill`), `CellarSeal` (sun through the boards' joints), flags in `courses`, RealLook `ssao_light_indoor`. Left: the coffin store dark, the floor's own stone (#928).
+- **The undertaker's** (#1174, `undertaker/` README): built, cellar dug (`CellarDig`), props in. Grim (#1187): `PastStains`, CellarHaze. Damp: Sean (#1197); trim wants `painted_black_trim`. **Cellar lit** (#1502): `CellarAmbient` (`light.cellar_fill`), `CellarSeal`, flags in `courses`, RealLook `ssao_light_indoor`. Bounced by room (B1). Left: the floor's own stone (#928).
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1 approved new/few/old, PL1 new/few/old, PL2 new/few
   (judge `2026-12-04_stone_scan_r5`); drawn in the jail, the doctor's chimneys, the undertaker (its cellar a PL2 region). PL2 old
   fails check 3: a dotted halftone where the wash meets bare stone, and a straight cut edge to the bared patch (after slice). Traps:
@@ -52,7 +52,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   dig moves the card set's ground). Doors swing clear (`Checks.door_swings`, `test_building_doors.gd`, #1266). Traps: RECIPE "A
   two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short (restore from git).
 - **The two shared systems** (#953, Sean 2026-12-05; briefs merged by #1579): `docs/briefs/bounce-light.md` (RoomLight grown into
-  each room's bounce: it's off by default and skips cellar lamps today; B1 the cellar #1574 first) and `material-layers.md` (one
+  each room's bounce. B1 (#1574): spec `light.bounce` pools by room (the undertaker's cellar), 10 rays, drawn albedo, partitions
+  clip; left dark: walls facing away from the lamps. Next B2, each room's fill) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
 
 ## Traps
