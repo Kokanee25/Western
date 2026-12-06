@@ -11,6 +11,14 @@ extends SceneTree
 ## `--shuffle=SEED` (#1326) runs the files (after any shard's split) in an order shuffled by SEED
 ## (`--shuffle=random` picks one and prints it), so a test that only passes after another shows up by
 ## name; main's nightly runs it. Rerun the same order with the seed it printed.
+## `--repeat=N` (#1595) runs each chosen test N times over in this one process (a flake's odds).
+## The physics repeats run to run only on one worker thread (#1595): Jolt steps the same with its
+## pool at any size, but reports each body's contacts (and which it keeps past
+## max_contacts_reported) in the order its threads found them, so a wreck read through them goes
+## differently run to run. CI's test jobs run so (an override.cfg, .github/workflows/build.yml);
+## the runner's first line says which you have. To replay CI here, write the same file first:
+##   printf '[threading]\nworker_pool/max_threads=1\n' > override.cfg   (and remove it after:
+## the game you start from this folder would have it too).
 ## After every file the runner checks what it left behind (tests/leak_check.gd, #1326): nodes in the
 ## tree, physics bodies, autoload signals, class statics, the engine's dials, tweens. A file that
 ## leaks fails, naming what, and what it left is taken away before the next file. Files in
@@ -164,11 +172,14 @@ func _run() -> void:
 	var chosen := ""
 	var shuffle := ""
 	var leak_check := true
+	var repeat := 1
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--only="):
 			only = arg.substr(7)
 		elif arg.begins_with("--shuffle="):
 			shuffle = arg.substr(10)
+		elif arg.begins_with("--repeat="):
+			repeat = maxi(int(arg.substr(9)), 1)
 		elif arg == "--leaks=off":
 			leak_check = false
 		elif arg.begins_with("--files="):
@@ -186,6 +197,9 @@ func _run() -> void:
 				var v: Variant = settings.get(prop.name)
 				_settings_at_start[prop.name] = v.duplicate(true) if v is Array or v is Dictionary else v
 
+	var threads := int(ProjectSettings.get_setting("threading/worker_pool/max_threads", -1))
+	print("worker threads: %s" % ("1, as CI: the physics repeats run to run" if threads == 1 else
+			"%s (CI runs 1: here a wreck can go differently run to run; tests/run_tests.gd's head says how to match it)" % ("the machine's" if threads < 1 else str(threads))))
 	var files := Array(DirAccess.get_files_at("res://tests")).filter(
 			func(f: String) -> bool: return f.begins_with("test_") and f.ends_with(".gd") and f != "test_case.gd")
 	files.sort()
@@ -239,8 +253,15 @@ func _run() -> void:
 		var case: TestCase = script.new()
 		case.name = file.get_basename()
 		root.add_child(case)
+		var runs: Array[String] = []
 		for method in methods:
+			for r in repeat:
+				runs.append(method)
+		for k in runs.size():
+			var method := runs[k]
 			case.current_test = "%s::%s" % [file.get_basename(), method]
+			if repeat > 1:
+				case.current_test += " (run %d of %d)" % [k % repeat + 1, repeat]
 			case.failures.clear()
 			await case.before_each()
 			await case.call(method)

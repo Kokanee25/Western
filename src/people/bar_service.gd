@@ -290,13 +290,15 @@ func _poured() -> void:
 		return
 	_pour.done = true
 	var dk: Dictionary = (d.get("drinks", {}) as Dictionary).get(String(_pour.kind), {})
-	var bottle: GlassProp = _pour.bottle
-	var glass: GlassProp = _pour.glass
-	var p: Player = _pour.p
+	# Read loose first: any of them may have been freed under the pour (#1532: a freed instance put in a
+	# typed var is a script error, and the pour would never end, so he'd be "pouring" for good).
+	var bottle := _alive(_pour.bottle) as GlassProp
+	var glass := _alive(_pour.glass) as GlassProp
+	var p := _alive(_pour.p) as Player
 	if bool(dk.get("whole", false)):
 		var at: Vector3 = _pour.at
 		var xf := Transform3D(Basis(Vector3.UP, p.rotation.y if p else 0.0), at + Vector3.UP * 0.003)
-		if bottle != null and is_instance_valid(bottle) and not bottle.broken:
+		if bottle != null and not bottle.broken:
 			bottle.take_up(folk, Transform3D(Basis.IDENTITY, at))
 			bottle.put_down(folk, xf)
 		else:
@@ -305,13 +307,13 @@ func _poured() -> void:
 			folk.add_child(bottle)
 			bottle.global_transform = xf
 		_serve(bottle, p)
-	elif glass != null and is_instance_valid(glass) and not glass.broken:
+	elif glass != null and not glass.broken:
 		var l := float(dk.get("pour_l", glass.full_litres()))
 		glass.set_litres(l)
-		if bottle != null and is_instance_valid(bottle) and not bottle.broken:
+		if bottle != null and not bottle.broken:
 			bottle.set_litres(bottle.litres_in() - l)
 	log.append({"t": snappedf(_clock, 0.01), "what": "poured", "kind": String(_pour.kind),
-			"bottle": String(bottle.kit_id) if bottle != null and is_instance_valid(bottle) else ("tap" if bool(dk.get("from_tap", false)) else "")})
+			"bottle": String(bottle.kit_id) if bottle != null else ("tap" if bool(dk.get("from_tap", false)) else "")})
 	_pour = {}
 
 
@@ -332,10 +334,21 @@ func step(delta: float) -> void:
 	_alone_step(p, delta)
 
 
+## `v` if it's a live object, else null: what was kept (a glass, a bottle, you) may be freed under it, and a
+## freed instance can't even be put in a typed var without a script error (#1532).
+static func _alive(v: Variant) -> Object:
+	return v if typeof(v) == TYPE_OBJECT and is_instance_valid(v) else null
+
+
 func _collect(delta: float) -> void:
+	for k: Variant in _empty_for.keys():
+		if _alive(k) == null:
+			_empty_for.erase(k)
 	for i in range(served.size() - 1, -1, -1):
-		var g: GlassProp = served[i]
-		if g == null or not is_instance_valid(g):
+		# Loose first (#1532): a glass of his freed under him (given to the drunk, PlayerDrink.give_away; a
+		# scene's clearing) was a script error here every tick, for good, and never dropped.
+		var g := _alive(served[i]) as GlassProp
+		if g == null:
 			served.remove_at(i)
 			continue
 		if g.broken:
@@ -358,8 +371,9 @@ func _collect(delta: float) -> void:
 		return
 
 
-func _take_away(g: GlassProp) -> void:
-	if is_instance_valid(g) and not g.held and not g.broken:
+func _take_away(v: Variant) -> void:
+	var g := _alive(v) as GlassProp
+	if g != null and not g.held and not g.broken:
 		g.queue_free()
 
 

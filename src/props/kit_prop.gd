@@ -514,6 +514,14 @@ func rebuild() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSFORM_CHANGED or what == NOTIFICATION_VISIBILITY_CHANGED:
 		_leave_batch()
+	elif what == NOTIFICATION_PREDELETE:
+		# (out of the listeners' list when freed, not when it leaves the tree: carried, it comes back
+		# without a second `_ready`; #1584, review #1582 item 12)
+		var mine: Variant = _by_structure.get(structure_id)
+		if mine != null:
+			(mine as Array).erase(self)
+			if (mine as Array).is_empty():
+				_by_structure.erase(structure_id)
 
 
 # --- What it stands on ---------------------------------------------------------------------------

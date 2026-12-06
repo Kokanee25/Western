@@ -28,5 +28,7 @@
   Cover's lines, `Senses._clear`, `SightLight`'s lamp and sky lines and `OutlawBrain._clear` ask
   it; room to stand, ways on foot, balls, feet and hearing stay on Jolt. Without the plugin (web)
   or with `--jolt-sight` every question goes to Jolt through the same face. `sight_sync` in the
-  lab's perf is its upkeep. Its lab: `experiments/sight_lab/` (census, bench); the gate test
+  lab's perf is its upkeep. Its tree is rebuilt (over 256 prims beside it) on a thread of its own
+  (#1542: on the spot it was 38-64 ms in the valley), the old tree and what's beside answering till
+  it's in; on the spot under `--deterministic`, or when a quarter is dead (that renumbers the prims). Its lab: `experiments/sight_lab/` (census, bench); the gate test
   `tests/test_sight_world.gd`.

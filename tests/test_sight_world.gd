@@ -252,3 +252,47 @@ func test_shot_up_only_carved_holes_differ() -> void:
 		print("    " + _describe(lines, d))
 	check(carved > 5, "the balls carve holes (%d members)" % carved)
 	check_eq(other.size(), 0, "every line Sight and Jolt disagree on meets a carved member")
+
+
+## #1542: the tree rebuilt on its own thread (as the game plays) answers as Jolt does while it's
+## building (the old tree and what changed beside it) and once it's in. Three hundred members
+## moved by script, each told to Sight, so the next question starts a build.
+func test_a_tree_built_on_its_thread_agrees_while_building_and_after() -> void:
+	if not check(Sight.enabled, "the native plugin is here (SightWorld)"):
+		return
+	var lines := _lines()
+	await get_tree().physics_frame
+	var native: Object = Sight._world_of(lab).native
+	native.set_background(true)
+	var before := int(Sight.stats(lab).rebuilds)
+	var members := (lab.building as Structure).get_members()
+	var moved := 0
+	for m in members:
+		if moved >= 300:
+			break
+		if m.kind == &"glass":
+			continue
+		m.global_position += Vector3(0.0, 0.07, 0.03)
+		Sight.changed(m, true)
+		moved += 1
+	await physics_frames(2)
+	# The first question starts the build; the lab's ~6,000 shapes take well under a millisecond, so
+	# the old tree answers some of these lines and the new one the rest (in the valley, a few frames').
+	Sight.lines(lab, PackedVector3Array([Vector3.ZERO]), PackedVector3Array([Vector3.UP]), Layers.WORLD)
+	var building: bool = Sight.stats(lab).building
+	var off := _compare(lines)
+	var other := off.filter(func(d: Array) -> bool: return not d[3])
+	print("  %d members moved; building at the first line: %s; %d disagree, %d along a face" % [moved, building, off.size(), off.size() - other.size()])
+	check_eq(other.size(), 0, "as it builds, Sight and Jolt agree (edge ties aside)")
+	for i in 120:
+		if not Sight.stats(lab).building:
+			break
+		Sight.lines(lab, PackedVector3Array([Vector3.ZERO]), PackedVector3Array([Vector3.UP]), Layers.WORLD)
+		await get_tree().physics_frame
+	var stats := Sight.stats(lab)
+	check(not stats.building and int(stats.rebuilds) > before, "the new tree is put in (%d rebuilds, was %d)" % [stats.rebuilds, before])
+	check(int(stats.loose) < 300, "and what moved is in it, not beside it (%d beside)" % stats.loose)
+	off = _compare(lines)
+	other = off.filter(func(d: Array) -> bool: return not d[3])
+	print("  after: %d disagree, %d along a face" % [off.size(), off.size() - other.size()])
+	check_eq(other.size(), 0, "with the new tree in, Sight and Jolt agree (edge ties aside)")

@@ -131,6 +131,11 @@ var checks_ab := false
 ## --props-ab (#1535): after a valley scene's budget, the frame with the kit and glass props resting (each
 ## woken by its event, one shared look four times a second) against each ticking, in alternating blocks.
 var props_ab := false
+## --sight-tree-ab (#1542, saloon B's fight): Sight's tree rebuilt on its own thread (`Sight.background`)
+## against on the spot, in alternating blocks (--ab-blocks); each block moves 300 members of the building
+## nearest you 1 mm (up, then back down the next) so that the next question rebuilds the tree, as a fight's
+## broken and carved members do, and keeps the block's frame and its worst frame.
+var sight_tree_ab := false
 
 
 func _initialize() -> void:
@@ -203,6 +208,8 @@ func _initialize() -> void:
 			rig_ab = true
 		elif a == "--pose-ab":
 			pose_ab = true
+		elif a == "--sight-tree-ab":
+			sight_tree_ab = true
 		elif a == "--checks-ab":
 			checks_ab = true
 		elif a == "--bones-ab":
@@ -869,6 +876,8 @@ func _run_valley() -> void:
 			entry["threads_ab"] = await _switch_ab(ab_blocks, "threads")
 		if props_ab:
 			entry["props_ab"] = await _props_ab()
+		if sight_tree_ab:
+			entry["sight_tree_ab"] = await _sight_tree_ab(ab_blocks, street.get_node(^"Player"))
 		if ablate:
 			entry["systems"] = await _ablate(s, m)
 		report[s] = entry
@@ -1266,6 +1275,56 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	for k in out.off:
 		out.saved[k] = snappedf(float(out.off[k]) - float(out.on[k]), 0.001)
 	print("   %s a/b (ms a frame here): %s" % [which, JSON.stringify(out)])
+	return out
+
+
+## --sight-tree-ab: see its flag. The worst frame of a block is the rebuild's when it's on the spot.
+func _sight_tree_ab(blocks: int, player: Node3D) -> Dictionary:
+	var sight: Variant = load("res://src/people/sight.gd")
+	var near: Node = null
+	var nd := INF
+	for st in root.get_tree().get_nodes_in_group(&"structures"):
+		var d: float = (st as Node3D).global_position.distance_to(player.global_position)
+		if d < nd and st.member_count() > 600:
+			nd = d
+			near = st
+	var members: Array = []
+	for m in near.get_members():
+		if m.kind != &"glass" and not m.broken:
+			members.append(m)
+		if members.size() >= 300:
+			break
+	var w = sight._world_of(player)
+	var sums := {true: {}, false: {}}
+	var worst := {true: [], false: []}
+	var up := 1.0
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		w.native.set_background(on)
+		await _frames(10)
+		for m in members:
+			m.global_position.y += 0.001 * up
+			sight.changed(m, true)
+		up = -up
+		var t := Time.get_ticks_usec()
+		var top := 0
+		for i in 30:
+			var f0 := Time.get_ticks_usec()
+			await _frames(1)
+			top = maxi(top, Time.get_ticks_usec() - f0)
+		var acc: Dictionary = sums[on]
+		acc["frame"] = float(acc.get("frame", 0.0)) + (Time.get_ticks_usec() - t) / 30.0
+		acc["worst"] = float(acc.get("worst", 0.0)) + top
+		(worst[on] as Array).append(snappedf(top / 1000.0, 0.1))
+	w.native.set_background(bool(sight.background))
+	var out := {"switch": "sight_tree", "building": String(near.name), "members": members.size(), "blocks": blocks,
+		"on": {}, "off": {}, "saved": {}, "worst_on": worst[true], "worst_off": worst[false], "stats": w.native.stats()}
+	for on in [true, false]:
+		for k in sums[on]:
+			out["on" if on else "off"][k] = snappedf(float(sums[on][k]) / blocks / 1000.0, 0.001)
+	for k in out.off:
+		out.saved[k] = snappedf(float(out.off[k]) - float(out.on[k]), 0.001)
+	print("   sight_tree a/b (ms a frame here; worst: the block's worst frame): %s" % JSON.stringify(out))
 	return out
 
 

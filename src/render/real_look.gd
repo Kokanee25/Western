@@ -89,6 +89,20 @@ var _pending: Array[Node] = []
 var _room_state := -1
 ## The hung lamps made shaded: lamp -> the light energy this last wrote.
 var _hung := {}
+## What the frame asks after, found once and kept while it's in the tree (#1584, review #1582 item 3:
+## a find_child down the whole tree twice a frame, the clock's group twice, the lamps' group once):
+## looked for again only when gone (a reload, the valley built in the street's place), at most once
+## every `FIND_AGAIN` frames.
+var _we: WorldEnvironment
+var _clock: DayCycle
+var _found_at := -1000
+const FIND_AGAIN := 30
+## The hung lamps are looked for in their group when an OilLamp comes into the tree (its light is
+## made in its _ready: looked for the frame after), when the look comes on, and every `LAMPS_AGAIN`
+## frames besides; between, the ones held are walked.
+var _lamps_dirty := true
+var _lamps_at := -1000
+const LAMPS_AGAIN := 60
 
 
 func _ready() -> void:
@@ -147,6 +161,7 @@ func _process(delta: float) -> void:
 		for n in batch:
 			if is_instance_valid(n):
 				_filters(n, true)
+	_find()
 	_ease_sdfgi(delta)
 	_ease_exposure(delta)
 	_ease_ssao()
@@ -196,8 +211,7 @@ func _ease_exposure(delta: float) -> void:
 		return
 	var ease := maxf(float(dials.indoor_ease), 0.01)
 	_adapted = move_toward(_adapted, 1.0 if _indoors else 0.0, delta / ease)
-	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
-	var day := clock.get_daylight() if clock else 0.0
+	var day := _clock.get_daylight() if _clock else 0.0
 	var base := float(dials.exposure)
 	var want := lerpf(base, maxf(base, float(dials.exposure_indoor)), _adapted * clampf(day, 0.0, 1.0))
 	if not is_equal_approx(_attributes.exposure_multiplier, want):
@@ -230,6 +244,7 @@ func _set_applied(on: bool) -> void:
 	elif not on and tree.node_added.is_connected(_added):
 		tree.node_added.disconnect(_added)
 		_pending.clear()
+	_find_soon()
 	_sdfgi = -1.0  # snap to where the camera is, not ease from the last value
 	_room_state = -1  # the interior probes taken again in the light they're in now
 	if not on:
@@ -334,8 +349,41 @@ func _environment(on: bool) -> void:
 		_attributes = null
 
 
+## The environment and the clock, kept (`_we`, `_clock`); looked for only once one's gone or missing.
+func _find() -> void:
+	var we_ok := _we != null and is_instance_valid(_we) and _we.is_inside_tree()
+	var clock_ok := _clock != null and is_instance_valid(_clock) and _clock.is_inside_tree()
+	if we_ok and clock_ok:
+		return
+	if not we_ok:
+		_we = null
+	if not clock_ok:
+		_clock = null
+	var f := Engine.get_process_frames()
+	if f - _found_at < FIND_AGAIN:
+		return
+	_found_at = f
+	var tree := get_tree()
+	if _we == null:
+		_we = tree.root.find_child("WorldEnvironment", true, false) as WorldEnvironment
+	if _clock == null:
+		_clock = tree.get_first_node_in_group(&"day_cycle") as DayCycle
+
+
+## Look for them again at the next frame (the look switched, the scene changed under it).
+func _find_soon() -> void:
+	_we = null
+	_clock = null
+	_found_at = -1000
+	_lamps_dirty = true
+
+
+func _env() -> Environment:
+	return _we.environment if _we else null
+
+
 func _ease_sdfgi(delta: float) -> void:
-	var env := LookPreset.environment(get_tree())
+	var env := _env()
 	if env == null or not env.sdfgi_enabled:
 		return
 	var want: float = dials.sdfgi_indoor if _under_roof else dials.sdfgi_outdoor
@@ -347,7 +395,7 @@ func _ease_sdfgi(delta: float) -> void:
 ## The AO's share of the direct light: `ssao_light_indoor` inside a building, real_dials.json's own outside,
 ## following the eye's adapting (`_adapted`, the same ease), by day and by night.
 func _ease_ssao() -> void:
-	var env := LookPreset.environment(get_tree())
+	var env := _env()
 	if env == null or not env.ssao_enabled:
 		return
 	var out := float(_dial_values.get("env.ssao_light_affect", 0.0))
@@ -358,10 +406,9 @@ func _ease_ssao() -> void:
 
 ## The interior probes taken again when the room's light changes (and when the look comes on).
 func _retake_probes() -> void:
-	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
-	if clock == null:
+	if _clock == null:
 		return
-	var s := RoomReflections.state(clock.get_hour())
+	var s := RoomReflections.state(_clock.get_hour())
 	if s == _room_state:
 		return
 	_room_state = s
@@ -386,36 +433,58 @@ func _retake(p: ReflectionProbe) -> void:
 ## The hung lamps shaded (shadows from their tin shade) and their light multiplied, every frame
 ## after OilLamp's flicker. New lamps are found in the `oil_lamps` group.
 func _hung_lamps() -> void:
+	var f := Engine.get_process_frames()
+	if _lamps_dirty or f - _lamps_at >= LAMPS_AGAIN:
+		_lamps_dirty = false
+		_lamps_at = f
+		_shade_new_lamps()
+	if _hung.is_empty():
+		return
 	var cam := _camera()
+	var gone := false
+	for lamp: Variant in _hung:
+		if not is_instance_valid(lamp):
+			gone = true
+			continue
+		if (lamp as OilLamp)._light == null or not (lamp as OilLamp).is_inside_tree():
+			continue
+		_hung_lamp(lamp as OilLamp, cam)
+	if gone:
+		for lamp: Variant in _hung.keys():
+			if not is_instance_valid(lamp):
+				_hung.erase(lamp)
+
+
+## Hung lamps in the group not held yet: their shades made to cast, their light's shadow noted.
+func _shade_new_lamps() -> void:
 	for n in get_tree().get_nodes_in_group(&"oil_lamps"):
 		var lamp := n as OilLamp
-		if lamp == null or lamp.get_meta(&"lamp_group", &"") != &"hung" or lamp._light == null:
+		if lamp == null or _hung.has(lamp) or lamp.get_meta(&"lamp_group", &"") != &"hung" or lamp._light == null:
 			continue
-		var light := lamp._light
-		if not _hung.has(lamp):
-			_hung[lamp] = -1.0
-			light.set_meta(&"real_shadow_before", light.shadow_enabled)
-			var root := lamp.get_parent()
-			for c: StringName in HUNG_CASTERS:
-				var mi := root.get_node_or_null(NodePath(String(c))) as MeshInstance3D if root else null
-				if mi:
-					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		var near := cam != null and cam.global_position.distance_to(light.global_position) < HUNG_SHADOW_REACH
-		if light.shadow_enabled != near:
-			light.shadow_enabled = near
-		var reach := lamp.light_range * float(dials.hung_reach)
-		if light.omni_range != reach:  # (on change only: a range write redraws its shadow, review B4)
-			light.omni_range = reach
-		# OilLamp sets energy x flicker (not every frame under the render thread): what it set is
-		# read back only when it isn't what this wrote last.
-		var e := light.light_energy
-		if e != float(_hung[lamp]) and lamp.energy > 0.0:
-			var w := e * float(dials.hung_energy)
-			light.light_energy = w
-			_hung[lamp] = w
-	for lamp: Variant in _hung.keys():
-		if not is_instance_valid(lamp):
-			_hung.erase(lamp)
+		_hung[lamp] = -1.0
+		lamp._light.set_meta(&"real_shadow_before", lamp._light.shadow_enabled)
+		var root := lamp.get_parent()
+		for c: StringName in HUNG_CASTERS:
+			var mi := root.get_node_or_null(NodePath(String(c))) as MeshInstance3D if root else null
+			if mi:
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+func _hung_lamp(lamp: OilLamp, cam: Camera3D) -> void:
+	var light := lamp._light
+	var near := cam != null and cam.global_position.distance_to(light.global_position) < HUNG_SHADOW_REACH
+	if light.shadow_enabled != near:
+		light.shadow_enabled = near
+	var reach := lamp.light_range * float(dials.hung_reach)
+	if light.omni_range != reach:  # (on change only: a range write redraws its shadow, review B4)
+		light.omni_range = reach
+	# OilLamp sets energy x flicker (not every frame under the render thread): what it set is
+	# read back only when it isn't what this wrote last.
+	var e := light.light_energy
+	if e != float(_hung[lamp]) and lamp.energy > 0.0:
+		var w := e * float(dials.hung_energy)
+		light.light_energy = w
+		_hung[lamp] = w
 
 
 func _unshade_hung() -> void:
@@ -516,5 +585,9 @@ static func _fix_material(m: Material, on: bool) -> void:
 
 
 func _added(n: Node) -> void:
+	if n is OilLamp:
+		_lamps_dirty = true  # (its light is made in its _ready: the next frame finds it)
+	elif n is WorldEnvironment or n is DayCycle:
+		_find_soon()
 	if n is GeometryInstance3D:
 		_pending.append(n)
