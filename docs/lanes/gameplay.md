@@ -7,7 +7,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's facts in and out, asked at a plain
   start, each dawn and after a load (`--missions`; tests `Missions.forced`). Played whole (#1390): `test_slice_whole*.gd`. Open: a hideout ridden off from
   comes back only on a load; `Missions.now` says `evening` on the camp's day till you meet Joe.
-- **The sheriff on the road** (#746, `--mission=sheriff`): waiting on Sean, #755.
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
@@ -20,20 +19,15 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
   `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
   Played whole (#979, `test_no_justice_whole.gd`). Joe turns only on balls fired at him (#1524: a stray in a fight is a
-  word, his line 1.8 m wide then; never fires into a man down). Open: the hideout fight's hard (C8); the jail and rides are cards;
-  no line when Kett's jailed. A limp man goes through the player (#1092: the carry lays him clear, `LAY_CLEAR_M`).
+  word, his line 1.8 m wide then; never fires into a man down). The murder is any ball in Kett after he gave up, whatever
+  was answered (#1531: lands after Joe's line, alive or dead). Open: the hideout fight's hard (C8); the jail and rides are
+  cards; Joe has no scripted word at the jail (Kett's jail.kett only). A limp man goes through the player (#1092: the carry lays him clear, `LAY_CLEAR_M`).
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **Things to listen to** (#1293, #1325; `experiments/overheard/`): `heard.*` by distance and walls; 20 `story` ones
   wait on Sean's OK. Open: no Sunday at the church; the editor and Caleb have no day; unjudged on screen.
 - **The law's verbs** (#1433, `TownLaw`, done): lines PROPOSED; unjudged on screen; no townsman starts a fight in the
   game yet. Next: Sean's call.
-- **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): Earl's chair,
-  the empty chair, a chair knocked over, mud, a man's bar spot, a stare, a wreck, a won pot, a kindness; each sensed,
-  answered by temper or regard (petty: Relations `rude` capped at wary), remembered (save), an act walked and done
-  (`test_manners_valley`); the stare only in the saloon's room. Bench "Step 6"; 82 lines PROPOSED (#1150). Open: no wet
-  street or mop in saloon B (mud dormant); row 10 not built.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens; `--proposed` (#1434).
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
   answered by temper or regard (`rude` capped at wary), saved. Open: mud dormant in saloon B; row 10 not built.
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
@@ -54,10 +48,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   fixes=all[+pain_fight+floor_fight+odds+flinch]` with `--game-args=--world=valley`. Open (#633): side-less
   `why_cant_hold`, black-out warning, "bone broken" early, the bridge's `look`, the gang's lines. Traps: `--jobs=3`;
   frames need `--wallclock`; llvmpipe crashes drawing saloon B; the 0.9° climb stays at view kick off (it's aim).
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-8 done): what moves a body must `wake()` it; the rig
-  native (`RigCore`); Sight's tree built on its own thread. Bench `--*-ab` switches; `--scene=rr_crowd` (60 don't fit
-  yet). **Traps:** GDScript doesn't scale on the pool; the engine's
-  sets are the floor; a lap that wraps a call in a lambda inflates it (measure by A/B). Next: #1554. Drift ~1.4×.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-9 done): what moves a body must `wake()` it; the rig
+  native; Sight's tree threaded; cover searches share a budget (`step_shared`). Saloon B 8/12 clean (gate 9); next:
+  way-finding whole in a tick (climb, hunt, `fire_route`). **Traps:** GDScript doesn't scale on the pool; bone sets are
+  the floor; lap by renamed wrappers, not lambdas; A/B fight by fight. Drift ~1.4×.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`.
@@ -65,21 +59,24 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   E at a bed (group `beds`: spec `use: sleep` points) sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a
   plain start; `load_slot` reloads with it. A hurt man indoors stays hurt (`ValleyFolk.kept`, run on by the clock;
   can't stand: laid up; dead in there: `died_indoors`). A kit prop's contents are kept (`contents`: level, let go;
+  a barrel knocked over whole loads shut, #1315). The gun in hand loads back (#1584). Open: the doctor doesn't tend a
+  laid-up man; Harlan's bed once #1126's spec has a `sleep` point.
   a barrel knocked over whole loads shut, #1315). The gun in hand loads back (#1584). Open: the doctor doesn't tend a laid-up man; the brief's
   "Not yet"; Harlan's bed once #1126's spec has a `sleep` point.
-  plain start. A hurt man indoors stays hurt (`ValleyFolk.kept`); a kit prop's `contents` kept. Open: the doctor
-  doesn't tend a laid-up man; Harlan's bed waits on a `sleep` point.
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.
-- **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): No Law's murder, the cabin, a card hand's
-  chairs. Not yet: No Justice's camp and hideout, the sheriff's scenes, the funeral (#1050's handover).
+- **Scenes that hold their cast** (#1050, #1069, `SceneHold`; LAYOUT "src/people"): No Law's murder, the cabin, a card
+  hand's chairs, the camp, the road's doctor's, the deathbed. Not the hideout or the funeral (why: LAYOUT).
+- **One cast between the acts** (#1526, `test_cast_holds.gd`): the road's sheriff is got in before "The doctor takes
+  him in" and handed to the town as `dying_sheriff`; Earl (by morning) and the dead sheriff to the undertaker's out of
+  your view; the funeral gathers from 08:00 on foot. Open: the dead aren't in the undertaker's (out of the world); a
+  save between days 1 and 2 loads the folk's own sheriff (same man, shaped by care); the doctor doesn't tend him.
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. Shard-order red: the file
   alone, then `--files=`. A new static holding nodes or world state is cleared in
   `GameReset.clear_world` (#1584). A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. A conflicted one: `pr_current.yml` too (#1550). Left: #1332.
 
-  alone, then `--files=`. A red PR with auto-merge set: `pr_red.yml` tells the PR, its issue and the log. A conflicted one: `pr_current.yml` too (#1550). Left: #1332.
 - **The Bridge Is Out, stretch** (#1383-#1399, landings 1-3, `WreckBreaks`). Next: the timbers and the creek.
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
@@ -91,15 +88,15 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
   (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
 - **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py` (LAYOUT "CI"); ~870 after #1519; next cut: superseded men (s1 beside s2).
-- **CI security** (#1583, LAYOUT "CI"): GPU results on `gpu-renders`; PR dry-runs read-only. Left: #1582 item 9's minutes.
+- **CI security** (#1583, LAYOUT "CI"): GPU results on `gpu-renders`; PR dry-runs read-only. Left: #1582 item 9's minutes. PR bot (#1592): pr_current on a schedule (pull_request_target blocked), pushes only with `PR_BOT_TOKEN` (a GITHUB_TOKEN push's build is held and blocks auto-merge), else asks the session; pr_red sweeps held/green-unmerged PRs.
 - **Exports** (#1586): desktop presets exclude `experiments/` whole (Linux 1.41 GB -> 0.92 GB); a lab's hook in the
   game checks `ResourceLoader.exists`. main.tscn has no street: `main.gd` adds `TestStreet` on instantiation (town only).
 
 ## Traps
 - A collapse that changes with test order: run it after `test_collapse_steady`'s `_churn` (#1357).
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
-- A red only CI shows: replay its shard's earlier files (#1284) on one worker thread as CI (an override.cfg, #1595; `--repeat=N` for odds). Two CI fails alike to the digit while local passes: look for a loop in the test's own walker or a wall-clock check (#1568).
-- A red only CI shows: replay its shard's earlier files (#1284); fails alike to the digit: the test's own walker loops, or a wall clock (#1568).
+- A red only CI shows: replay its shard's earlier files (#1284) on one worker thread, as CI (#1595; `--repeat=N`); fails alike
+  to the digit: the test's own walker loops, or a wall clock (#1568).
 - A test that places you by a body: measure the margin to E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked on main (5998).
 - Native plugin (#1585): lock with `sync::lock` (recovers poison), never `.lock().unwrap()`; `sort_by` floats with
   `total_cmp`; borrowed work across threads is `pool::each`, never threads spawned per call.

@@ -462,6 +462,8 @@ var arrested_by: Node3D = null
 var follow := true
 ## Let go (#1433, TownLaw.let_go): where he walks off to, free (INF: not let go).
 var _free_to := Vector3.INF
+## A ball in him since he gave up (`_hurt_given_up`).
+var _hit_given_up := false
 ## Down on the ground with his legs gone, how soon he looks again for a gun coming at him.
 var _give_up_look := 0.0
 ## An unplaced shot: where he heard it, and how much longer he looks that way (s).
@@ -821,6 +823,7 @@ func _on_hit(info: Dictionary) -> void:
 	_react = minf(_react, 0.15)
 	_sure = true
 	if mood == Mood.SURRENDERED:
+		_hit_given_up = true
 		say(&"shot_while_surrendered")
 		return
 	if info.get("shooter") != null:
@@ -1120,6 +1123,8 @@ func _physics_step(delta: float) -> void:
 	if mood == Mood.SURRENDERED:
 		if arrested_by != null:
 			_go_along(delta)
+		elif _hurt_given_up():
+			pass  # (his hands down to it: HumanBody's hand to the wound)
 		elif _free_to != Vector3.INF:
 			_walk_off(delta)
 		else:
@@ -2224,7 +2229,7 @@ static func climb_tuning() -> ClimbTuning:
 
 ## A few more candidate spots this tick; when the hunt's done, go if it found somewhere.
 func _step_search() -> void:
-	if _search == null or not _search.step(40):
+	if _search == null or not _search.step_shared(40):
 		return
 	var spot := _search.result
 	_search = null
@@ -4005,6 +4010,19 @@ func _make_way(delta: float) -> void:
 	body.walk_to(body.global_position + dir * 1.0, walk_speed * 0.7, delta)
 	body.face(pl.global_position + Vector3.UP * 1.4)
 	body.set_pose(&"hands_up")
+
+
+## Shot after he gave up (#1531: Kett stood a hundred seconds with his hands up and two balls in
+## him): while it bleeds or hurts as a man holds a wound for (HumanBody's GRAB_HOLD_*), his hands
+## come down and he stands to it, a hand on the hole, as any man hit and still up; no hands up.
+func _hurt_given_up() -> bool:
+	if not _hit_given_up or body.prone or body.limp or body.rising or not body.physiology.can_stand():
+		return false
+	var p := body.physiology
+	if p.total_bleed_rate() < HumanBody.GRAB_HOLD_BLEED and p.felt_pain() < HumanBody.GRAB_HOLD_PAIN:
+		return false
+	body.set_pose(&"stand")
+	return true
 
 
 ## Let go by the man who arrested him (#1433, TownLaw): his hands freed, a word, and he walks off to

@@ -50,6 +50,10 @@ var _walk: Array = []  # [id, to, give up at]
 var _foreman_look := 0.0
 var _stay_t := 0.0
 var _called := false
+## A mourner not to be had when it began (indoors on his book): noted once, tried again while they gather.
+var _no_show := {}
+## When the service's hour came (state_t), for `gather_s`.
+var _gather_t := 0.0
 
 
 func begin() -> void:
@@ -253,6 +257,8 @@ func _gather() -> void:
 	var look := grave + Vector3.UP * 0.3
 	for m: Dictionary in data.get("mourners", []):
 		var id := StringName(m.id)
+		if men.has(id):
+			continue  # (#1526: tried again while they gather, for a man indoors on his book when it began)
 		var at := spot(m.spot, 0.05)
 		var kind := String(m.get("how", "take"))
 		var man: HumanBody = null
@@ -278,20 +284,31 @@ func _gather() -> void:
 				if not _called:
 					_called = true
 					_say(man, line("its_time"), 8.0)
-			else:
-				man.global_position = at
+			elif not _spot_seen(at):
+				man.global_position = at  # (#1526: only where you see neither him go nor him come)
 		else:
+			# Into the world at his own door and up the lane on foot (#1526: nine mourners popped in at the
+			# grave at 10:00); at his spot only when you can't see it.
+			var from := at if not _spot_seen(at) else _door_of(id, at)
 			man = folk.folk_man(id)
 			if man == null:
-				man = folk.take(id, at, look) if kind == "take" else folk.borrow(id, at, look)
+				man = folk.take(id, from, look) if kind == "take" else folk.borrow(id, from, look)
 			elif folk.state.get(id) == &"act":
-				man.global_position = at  # the last scene's (his wife, the doctor): here now
+				# The last scene's (his wife, the doctor), still in the world: he walks up from there,
+				# or he's here now if you'd see neither.
+				if not _spot_seen(at) and not folk._you_see(man.global_position, 80.0):
+					man.global_position = at
 			elif kind == "take":
+				var was := man.global_position
 				man = folk.take(id, at, look)  # a day man in town (the doctor, #1095): off his day for it
+				if man != null and (_spot_seen(at) or folk._you_see(was, 80.0)):
+					man.global_position = was  # (#1526: he walks up from where he was)
 			else:
 				continue  # in town on his own hours: left be
 			if man == null:
-				_note("no %s" % id)
+				if not _no_show.has(id):
+					_no_show[id] = true
+					_note("no %s" % id)
 				continue
 			man.set_pose(&"stand")
 			brain = man.get_node_or_null(^"Brain") as CivilianBrain
@@ -310,6 +327,68 @@ func _gather() -> void:
 		if m.get("stays", false):
 			_stays[id] = true
 	_note("gathered: %d" % men.size())
+
+
+## Where a man comes out to walk up (#1526): his home's door (an act's man, his `from`), else his spot.
+func _door_of(id: StringName, at: Vector3) -> Vector3:
+	var p := folk._person(id)
+	var place := FolkRoster.home_of(p)
+	if p.is_empty() or place == &"" or not folk.places.has(place):
+		return at
+	return folk.door(place, p)
+
+
+## Could you see this spot by the grave: near enough (`seen_m`) with the hill not between, or in front
+## of you within it.
+func _spot_seen(at: Vector3) -> bool:
+	var p := player()
+	if p == null:
+		return false
+	var d := _flat(p.global_position, at)
+	return d < float(data.get("seen_m", 90.0)) and (_in_sight(p.global_position) or folk._you_see(at, float(data.get("seen_m", 90.0))))
+
+
+## While they gather (#1526): a man still on his way, out of your view and his spot out of it too, is
+## at his spot (nobody sees him arrive); else he walks on.
+func _arrive_step() -> void:
+	for id: StringName in men:
+		var m := man(id)
+		if m == null or not m.is_inside_tree() or how.get(id) == "day" and folk.state.get(id) != &"act":
+			continue
+		var at := spot(_spot_xz(id), 0.05)
+		if _flat(m.global_position, at) < float(data.get("placed_m", 25.0)):
+			continue
+		if folk._you_see(m.global_position, 120.0) or _spot_seen(at):
+			continue
+		m.global_position = at
+		var br := m.get_node_or_null(^"Brain") as CivilianBrain
+		if br:
+			br.go_to(at, grave + Vector3.UP * 0.3)
+
+
+## The ones who stay by the grave (`stays`: the widow, the doctor, the preacher) at their places.
+func _stayers_there() -> bool:
+	for id: StringName in _stays:
+		var m := man(id)
+		if m != null and _flat(m.global_position, spot(_spot_xz(id))) > 2.0:
+			return false
+	return true
+
+
+func _spot_xz(id: StringName) -> Array:
+	for m: Dictionary in data.get("mourners", []):
+		if StringName(m.id) == id:
+			return m.spot
+	return [0.0, 0.0]
+
+
+## The service's hour (`hours`' first) come on the clock: gathered men wait for it (#1526: they set out
+## `gather_h` before it).
+func _hour_come() -> bool:
+	if not opts.get("wait_hour", false):
+		return true  # (started at its hour, or by hand)
+	var hs: Array = data.get("hours", [10.0, 11.5])
+	return folk.hour() >= float(hs[0]) - 0.001
 
 
 ## His hat off at the grave (hidden: there's no hat in the hand yet), and on again as he goes.
@@ -382,8 +461,18 @@ func _physics_process(delta: float) -> void:
 	_foreman_step(delta)
 	match state:
 		&"gather":
+			if fmod(state_t, 2.0) < get_physics_process_delta_time() and state_t > 1.0:
+				_gather()  # (who wasn't out when it began: his day brings him out, or the clock)
+			_arrive_step()
+			if not _hour_come():
+				_gather_t = state_t
+				return
 			var near := _flat(p.global_position, grave) < float(data.get("start_m", 16.0))
-			if state_t > float(data.get("gather_min_s", 6.0)) * _pace() and (near or state_t > float(data.get("gather_s", 150.0)) * _pace()):
+			var waited := state_t - _gather_t
+			# (Not without the widow, the preacher and the doctor at the grave, #1526: walking up, they're
+			# waited for, `gather_s` at most.)
+			var ready := waited > float(data.get("gather_s", 150.0)) * _pace() or _stayers_there()
+			if state_t > float(data.get("gather_min_s", 6.0)) * _pace() and ready and (near or waited > float(data.get("gather_s", 150.0)) * _pace()):
 				_beats = [["say", "prayer"], ["do", "lower"], ["say", "commit"], ["do", "lowered"], ["say", "amen"], ["say", "town_1"], ["say", "town_2"], ["walk", "baron"],
 						["say", "offer"], ["say", "refuse"], ["say", "baron_pardon"], ["do", "tally"], ["do", "baron_out"], ["say", "baron_you"],
 						["say", "baron_spring"], ["say", "foreman"], ["do", "baron_gone"], ["say", "you_came"], ["do", "to_grave"], ["do", "end"]]

@@ -656,6 +656,8 @@ const THROUGH_WALLS := {&"fuse": 0.0}
 func _on_noise(at: Vector3, loudness: float, kind: StringName, source: Node) -> void:
 	if body == null or not is_instance_valid(body) or source == body or not body.physiology.is_conscious():
 		return
+	if not body.is_inside_tree():
+		return  # out of the world, waiting with the folk (#1526: the funeral's doctor given back kept a Senses added late)
 	var from := eye()
 	var d := from.distance_to(at)
 	if d > loudness:

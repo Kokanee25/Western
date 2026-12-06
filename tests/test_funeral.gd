@@ -90,12 +90,15 @@ func test_attended() -> void:
 	check_eq(StoryState.get_fact("nolaw.funeral_due"), "tomorrow", "the day before")
 	check_eq(String(f.line_for("townsman")[0]), "funeral.announce", "the townsman says when (%s)" % [f.line_for("townsman")])
 	check(f.funeral == null, "not yet")
+	# (Down in town, your back to the hill, as they set out: #1526, nobody's put at the grave in your view.)
+	_put(f.lot_point("hotel", 4.0, -12.0), f.lot_point("hotel", 4.0, -40.0))
 	await _at(2, 9.0)
 	check_eq(StoryState.get_fact("nolaw.funeral_due"), "today", "that morning")
-	# You're up at the grave at its hour.
+	# You're up at the grave at its hour (the barkeep, at his bar from ten, gathered then: you in town).
 	var g := _grave()
+	await _at(2, 10.1, 60 * 3)
 	_put(g + Vector3(0.0, 0.0, 4.0), g)
-	await _at(2, 10.1)
+	await physics_frames(10)
 	var m := f.funeral as Funeral
 	check(m != null and m.state == &"gather", "the funeral starts by the clock (%s)" % (m.result() if m else {}))
 	if m == null:
@@ -161,6 +164,7 @@ func test_missed_and_from_a_distance() -> void:
 	await _valley()
 	var f := valley.folk
 	_sheriff_dead()
+	f._funeral_data["gather_h"] = 0.0  # (started by hand below, not by the folk's clock as they set out: #1526)
 	# In town at its hour, by the townsman: he says it's time and walks off up the hill.
 	await _at(2, 9.5, 70)
 	var tm := f.folk_man(&"townsman")

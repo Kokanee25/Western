@@ -286,6 +286,8 @@ func _physics_process(delta: float) -> void:
 			_knocked_step()
 		&"doctor":
 			_doctor_step()
+		&"take_in":
+			_take_in_step(delta)
 		&"left":
 			if not card_up():
 				_end(LEFT)
@@ -483,6 +485,9 @@ func _take_him_in() -> void:
 	_forward_clock(trip_s)
 	if is_instance_valid(sheriff):
 		_wounds_seen = sheriff.wounds.duplicate(true)
+		var you := player()
+		if you and you.carry and you.carry.carrying(sheriff):
+			you.carry.drop()  # (#1526: not a freed man left over your shoulder at the doctor's)
 		sheriff.queue_free()
 	sheriff = null
 	var p := player()
@@ -526,7 +531,7 @@ func _at_doctor() -> void:
 	sheriff.physiology.from_dict(phys.to_dict())
 	phys = sheriff.physiology
 	var d := band_of(phys)
-	doctor = _man(data.doctor, front + to_lot * 1.4 + Vector3(0.6, 0, 0), front)
+	doctor = _call_doctor(_sheriff_at(), front + to_lot * 1.4 + Vector3(0.6, 0, 0))
 	var p := player()
 	if p:
 		var at := front - to_lot * 1.8 + Vector3(-0.5, 0, 0)
@@ -542,11 +547,24 @@ func _at_doctor() -> void:
 	_doc_band = d
 	_doc_t = t
 	state = &"doctor"
+	_claim_hold()
 
 
 var _doc_band := ""
 var _doc_t := 0.0
 var _doc_said := 0
+## The doctor a stand-in (no town), not the town's.
+var _doc_stand_in := false
+## The hold at the doctor's (SceneHold, #1069), and whether you broke it.
+var hold: SceneHold
+var _hold_broken := false
+## Getting him in (#1526): seconds at it, seconds he's been out of your view; who got him in (you,
+## doctor); handed to the town (its dying_sheriff now); the cot it put in the sick room, if any.
+var _in_t := 0.0
+var _unseen_t := 0.0
+var taken_in_by := &""
+var handed_in := false
+var _made_cot: Node
 
 
 func _doctor_step() -> void:
@@ -560,6 +578,9 @@ func _doctor_step() -> void:
 			phys.treated.emit(&"pressure", &"abdomen")
 		sheriff.go_limp()
 		_doc_said = 1
+	elif _hold_broken and _doc_said in [1, 2, 3]:
+		_doc_said = 3
+		_doc_t = t - 12.0 * pace - 0.01  # (no more words: on to getting him in)
 	elif _doc_said == 1 and dt > 1.5 and (not carried_in or dt > 8.0 or doctor == null or not is_instance_valid(doctor) \
 			or _flat(doctor.global_position, _sheriff_at()) < 1.8):
 		_doc_said = 2
@@ -572,9 +593,138 @@ func _doctor_step() -> void:
 		speak(doctor, line("doctor_after", care))
 	elif _doc_said == 3 and dt > 12.0:
 		_doc_said = 4
-		var end := "end_carried" if carried_in else "end"
-		card(String((data.get("cards", {}) as Dictionary).get(end, "%s")).replace("%s", care), 6.0 * pace)
-		_end(care)
+		_in_t = 0.0
+		_unseen_t = 0.0
+		state = &"take_in"
+		_note("-> take_in")
+		var ti: Dictionary = data.get("take_in", {})
+		prompt(String(ti.get("prompt", "")), float(ti.get("prompt_s", 6.0)))
+
+
+## The scene's hold at the doctor's (SceneHold, #1069): the sheriff where he lies is its mark (the
+## town walks round him, not through him), its zone round him. The doctor's not its cast: he comes by his
+## own brain (called out of his day) and minds a shot as any townsman. Your shot or hand there breaks
+## it: no more words, and he's got in once it's quiet and out of your view.
+func _claim_hold() -> void:
+	if hold != null and hold.on:
+		return
+	var at := _sheriff_at()
+	hold = SceneHold.claim(self, {"label": &"the_sheriff", "centre": at, "marks": [at],
+			"radius": float(data.get("hold_m", 6.0)), "breaks": [&"shot", &"hit"]})
+	hold.broken.connect(func(why: StringName) -> void:
+		_hold_broken = true
+		_note("the doctor's street broken (%s)" % why))
+
+
+func _release_hold() -> void:
+	if hold != null and is_instance_valid(hold):
+		hold.release()
+
+
+## The town's doctor called out of his day to the sheriff at `to` (#1526: one doctor, the town's, not a
+## stand-in who stands in the street for days); a stand-in at `stand_in` only with no town.
+func _call_doctor(to: Vector3, stand_in: Vector3) -> HumanBody:
+	var doc_id := StringName(String((data.get("doctor", {}) as Dictionary).get("folk_id", "doctor")))
+	var doc := valley.folk.call_out(doc_id) if valley and valley.folk else null
+	if doc == null:
+		_doc_stand_in = true
+		return _man(data.doctor, stand_in, to)
+	_doc_stand_in = false
+	var brain := doc.get_node_or_null(^"Brain") as CivilianBrain
+	if brain:
+		if brain.reaction:
+			brain.reaction.forget()
+		brain.chores = []
+		brain.chore = null
+		var from := doc.global_position - to
+		from.y = 0.0
+		brain.go_to(to + (from.normalized() if from.length() > 0.1 else Vector3.BACK) * 1.1, to)
+	return doc
+
+
+# --- Taken in (#1526) --------------------------------------------------------------------------------
+
+## His words said, the doctor has him to get inside: "The doctor takes him in" only once he's in. You
+## help (E takes him up: carried past the doctor's door and let go, he's in), or the doctor gets him
+## in himself: never in your sight (`unseen_s` with him out of your view within `seen_m`), else after
+## `help_s` under the end card. The sheriff in, he's the town's (`_hand_in`).
+func _take_in_step(delta: float) -> void:
+	var ti: Dictionary = data.get("take_in", {})
+	var p := player()
+	_in_t += delta
+	if p and p.carry and p.carry.carrying(sheriff):
+		return  # (yours to get in)
+	var at := _sheriff_at()
+	var folk := valley.folk if valley else null
+	var place := StringName(String(data.get("doctor_lot", "doctor")))
+	if folk and folk.past_door(place, at):
+		_taken_inside(&"you")
+		return
+	var seen := folk != null and folk._you_see(at, float(ti.get("seen_m", 40.0)))
+	_unseen_t = 0.0 if seen else _unseen_t + delta
+	if _unseen_t >= float(ti.get("unseen_s", 1.5)) or _in_t >= float(ti.get("help_s", 40.0)) * pace:
+		_taken_inside(&"doctor")
+
+
+## He's in: the end card, and the road's man handed to the town.
+func _taken_inside(by: StringName) -> void:
+	taken_in_by = by
+	_note("taken in (%s)" % by)
+	var end := "end_carried" if carried_in else "end"
+	card(String((data.get("cards", {}) as Dictionary).get(end, "%s")).replace("%s", care), 6.0 * pace)
+	_hand_in()
+	_release_hold()
+	_end(care)
+
+
+## One sheriff (#1526): the road's man becomes the town's dying sheriff (ValleyFolk's act man
+## `dying_sheriff`, the same model and seed), laid on the sick room's cot with his own body (what he
+## lost, his wound; the bleeding stopped and his gut's clock held: the doctor's work, as SheriffDies
+## holds it), so day 2's scene finds him there. Done under the end card or out of your sight. The
+## doctor goes back to his day (in at his door: his work). With no town, he stays as he lies.
+func _hand_in() -> void:
+	var folk := valley.folk if valley else null
+	var bs: Variant = street.get(&"buildings") if street else null
+	var building: Node3D = (bs as Dictionary).get(String(data.get("doctor_lot", "doctor"))) if bs is Dictionary else null
+	if folk == null or building == null or sheriff == null or not is_instance_valid(sheriff):
+		return
+	var sd: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/sheriff_dies.json"))
+	var made: Array[Node] = []
+	var cot := SheriffDies.room_cot(building, street, sd if sd is Dictionary else {}, made)
+	for n: Node in made:
+		n.set_meta(&"road", true)
+		_made_cot = n
+	var man := folk.take(&"dying_sheriff", cot.global_position, cot.global_position + cot.global_basis.z)
+	if man == null:
+		_note("no dying_sheriff to hand him to")
+		return
+	man.physiology.from_dict(phys.to_dict())
+	for w: Dictionary in sheriff.wounds:
+		man.wounds.append(w)
+		man._paint_wound(w)
+	man.physiology.bleeds.clear()
+	man.physiology.gut_seconds = -1.0
+	SheriffDies.lay_on(man, cot)
+	folk.taken_in[String(man.person_id)] = {"at": man.global_position, "t": Time.get_ticks_msec()}
+	var p := player()
+	if p and p.carry and p.carry.carrying(sheriff):
+		p.carry.drop(&"laid")
+	sheriff.queue_free()
+	sheriff = man
+	phys = man.physiology
+	handed_in = true
+	_let_doctor_go()
+
+
+## The doctor back to his day (the town's: `call_over`), or the stand-in out of the world.
+func _let_doctor_go() -> void:
+	if doctor == null or not is_instance_valid(doctor):
+		return
+	if _doc_stand_in:
+		doctor.queue_free()
+	elif valley and valley.folk:
+		valley.folk.call_over(StringName(String((data.get("doctor", {}) as Dictionary).get("folk_id", "doctor"))))
+	doctor = null
 
 
 ## A lot's middle on Main Street's ground, just off its front.
@@ -714,21 +864,7 @@ func _doctor_out() -> void:
 		trip_m = p.carry.dragged_m
 		p.carry.drop()
 	var to := _sheriff_at()
-	var doc_id := StringName(String((data.get("doctor", {}) as Dictionary).get("folk_id", "doctor")))
-	doctor = valley.folk.call_out(doc_id) if valley and valley.folk else null
-	if doctor != null:
-		var brain := doctor.get_node_or_null(^"Brain") as CivilianBrain
-		if brain:
-			if brain.reaction:
-				brain.reaction.forget()
-			brain.chores = []
-			brain.chore = null
-			var from := doctor.global_position - to
-			from.y = 0.0
-			brain.go_to(to + (from.normalized() if from.length() > 0.1 else Vector3.BACK) * 1.1, to)
-	else:
-		var door := _doctor_front()
-		doctor = _man(data.doctor, door, to)
+	doctor = _call_doctor(to, _doctor_front())
 	loss_at_doctor = phys.blood_loss()
 	care = care_for(true, packed, loss_at_doctor, float((data.get("care", {}) as Dictionary).get("good_max_loss", 0.3)))
 	_record()
@@ -737,6 +873,7 @@ func _doctor_out() -> void:
 	_doc_t = t
 	_doc_said = 1  # (his body is the one you carried: nothing to lay down again)
 	state = &"doctor"
+	_claim_hold()
 
 
 # --- Leaving him -------------------------------------------------------------------------------------
@@ -814,6 +951,8 @@ func result() -> Dictionary:
 	r["taken"] = taken
 	r["knocks"] = knocks
 	r["carried_in"] = carried_in
+	r["taken_in_by"] = String(taken_in_by)
+	r["handed_in"] = handed_in
 	r["left"] = left_him
 	r["blood_loss"] = snappedf(phys.blood_loss(), 0.001) if phys else -1.0
 	r["band"] = band_of(phys) if phys else ""
@@ -839,7 +978,11 @@ func result() -> Dictionary:
 func reset() -> void:
 	if valley and is_instance_valid(valley) and valley.folk and valley.folk.knocked.is_connected(_on_knocked):
 		valley.folk.knocked.disconnect(_on_knocked)
-	for n in [sheriff, doctor, horse]:
+	if handed_in and valley and is_instance_valid(valley) and valley.folk and valley.folk.state.get(&"dying_sheriff") == &"act":
+		valley.folk.release(&"dying_sheriff")
+		sheriff = null
+	_let_doctor_go()
+	for n in [sheriff, horse, _made_cot]:
 		if is_instance_valid(n):
 			(n as Node).queue_free()
 	var p := player()

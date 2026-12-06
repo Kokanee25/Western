@@ -196,7 +196,7 @@ func test_help_him_well() -> void:
 	check_eq(m.care, "good", "care good (lost %.3f)" % m.loss_at_doctor)
 	check_eq(StoryState.get_fact("sheriff.care"), "good", "the story knows")
 	check_eq(StoryState.get_fact("sheriff.shook"), false, "never shook your head at him (#1060)")
-	check(m.doctor != null and is_instance_valid(m.doctor), "the doctor's there")
+	_one_sheriff(m, "help him well")
 	var walk_in := m.clock().time_of_day - float(_data().hour)
 	check(walk_in > 0.5 and walk_in < 2.0, "about an hour on the clock, not the morning (#1082: %.2f h)" % walk_in)
 	check_eq(m.clock().time_scale, 1.0, "the day's rate again once it's over")
@@ -324,10 +324,12 @@ func test_carried_to_the_doctors_door_by_day_the_doctor_answers() -> void:
 	check(m.knocks >= 1, "E at the door bangs on it (%s)" % p.knock.report())
 	check(m.state in [&"knocked", &"doctor"] or m.done, "the knock's the beat (%s)" % m.state)
 	check(shown.any(func(x: String) -> bool: return x.begins_with("Doctor, inside")), "a voice through the door (%s)" % [shown])
+	var out_to_him := await wait_until(func() -> bool: return m.state == &"doctor" or m.done, 60 * 30)
+	check(out_to_him and m.doctor != null and is_instance_valid(m.doctor) and m.doctor == valley.folk.folk_man(&"doctor"), "the town's doctor, out of his door")
 	var over := await wait_until(func() -> bool: return m.done, 60 * 30)
 	check(over, "the doctor comes out and takes him (%s; %s)" % [m.state, m.timeline.slice(-6)])
 	check(m.carried_in and m.taken, "taken in, carried")
-	check(m.doctor != null and is_instance_valid(m.doctor) and m.doctor == valley.folk.folk_man(&"doctor"), "the town's doctor, out of his door")
+	_one_sheriff(m, "carried")
 	check(not p.carry.carrying(), "you've let go of him")
 	check_eq(m.care, "poor", "unpacked: care poor (lost %.3f)" % m.loss_at_doctor)
 	check_eq(StoryState.get_fact("sheriff.care"), "poor", "the story knows")
@@ -452,3 +454,23 @@ func test_a_restart_starts_it_from_the_story_as_it_began() -> void:
 	check(StoryState.has_fact("earlier.thing"), "the earlier fact kept")
 	check(not StoryState.has_fact("during.try"), "the try's fact gone")
 	check(not StoryState.has_fact("sheriff.care"), "no care yet")
+
+
+## Over, the road's sheriff is inside (#1526): the town's dying sheriff is his body, on the sick room's
+## cot (past the doctor's door), not in the street; the doctor's back to his day (not stood over him).
+func _one_sheriff(m: SheriffOnRoad, how: String) -> void:
+	var f := valley.folk
+	check(m.handed_in, "%s: handed in to the town (%s)" % [how, m.timeline.slice(-5)])
+	var man := f.folk_man(&"dying_sheriff")
+	check(man != null and man == m.sheriff, "%s: the town's dying sheriff is the road's man" % how)
+	if man == null:
+		return
+	check(f.past_door(&"doctor", ValleyFolk._body_at(man)), "%s: inside the doctor's (%s)" % [how, ValleyFolk._body_at(man)])
+	check_near(man.physiology.blood_loss(), m.loss_at_doctor, 0.03, "%s: his own body (what he lost on the road)" % how)
+	check(man.physiology.alive and man.physiology.bleeds.is_empty(), "%s: alive, the bleeding stopped" % how)
+	check(f.state.get(&"doctor") != &"called", "%s: the doctor's back to his day (%s)" % [how, f.state.get(&"doctor")])
+	var shown := 0
+	for x: Array in m.timeline:
+		if String(x[1]).begins_with("taken in ("):
+			shown += 1
+	check_eq(shown, 1, "%s: taken in once" % how)

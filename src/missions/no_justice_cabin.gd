@@ -37,6 +37,11 @@ var kicked_j := 0.0
 var kicked := 0.0  # sound standing kicks' worth (kick_share)
 var kicks := 0
 var shot_him := false  # your ball in him after he gave up
+## A shot at him (a ball past his head, his hat off) since he gave up: a warning, never thanked
+## ("Bless you" is for Joe's yield, not your gun: #1531).
+var warned := false
+var _warned_t := -INF
+var _shot_t := -1.0
 var joe_saw := false
 var stabs := 0
 var state_t := 0.0
@@ -211,6 +216,7 @@ func _physics_process(delta: float) -> void:
 	if answer == "" and state in [&"barred", &"down", &"in", &"knife"]:
 		_aid_step(p, delta)
 	_store_step(p)
+	_warning_step()
 	match state:
 		&"barred":
 			_barred_step(p)
@@ -221,6 +227,8 @@ func _physics_process(delta: float) -> void:
 			_scene_step(p, delta)
 		&"stop":
 			_stop_step(p, delta)
+		&"shot":
+			_shot_step(p)
 		&"revenge":
 			_revenge_step(p, delta)
 		&"ride":
@@ -557,7 +565,10 @@ func _stop_step(p: Player, delta: float) -> void:
 		_walk(joe, _local(data.get("joe_back", [2.9, 0.8])), float(data.get("joe_walk", 1.1)), delta)
 	_kett_cornered(p, delta)
 	if not _spoken.has("thanks") and t >= _next_t:
-		_say_once(kett, "thanks")
+		if warned:
+			_spoken["thanks"] = t  # (shot at: no blessing for it, he's only frightened)
+		else:
+			_say_once(kett, "thanks")
 		_next_t = t + _gap(line_preview("thanks"))
 		if kett_brain == null or kett_brain.arrested_by != p:
 			prompt(String(_prompts().get("take", "")), 8.0)
@@ -576,7 +587,8 @@ func _give_up_kett() -> void:
 	b.nerve = 0.1
 	b.temper = 0.1
 	for k: StringName in OutlawBrain.LINES:
-		b.own_lines[k] = []
+		if k != &"shot_while_surrendered":  # (shot or shot at, he cries out as any given-up man: #1531)
+			b.own_lines[k] = []
 	if hideout.folk:
 		b.places = hideout.folk.places
 	kett.add_child(b)
@@ -1002,16 +1014,51 @@ func _put_knife_away() -> void:
 
 ## A ball in him: yours, after he gave up, is the murder (Joe's line if he saw it). (Ballistics' hit
 ## deed carries the shooter; the body's hit signal doesn't.)
+## Whatever was answered before (walking in between them, a nod, a shake and the knife out), a ball
+## in him with his hands up is the murder: the scene stops for it (`_shot_step`). A shot that only
+## goes past him (his hat) is a warning (`warned`).
 func _on_deed(actor: Node, kind: StringName, deed_target: Node, _at: Vector3) -> void:
-	if done or not _surrendered or ending != "" or kind != &"hit" or deed_target != kett or actor != player():
+	if done or not _surrendered or ending != "" or deed_target != kett or actor != player():
+		return
+	if kind == &"shoot_at":
+		if not shot_him:
+			warned = true
+			_warned_t = t
+		return
+	if kind != &"hit" or shot_him:
 		return
 	shot_him = true
+	_shot_t = t
 	joe_saw = joe.physiology.is_conscious() and _flat(joe.global_position, kett.global_position) < 12.0
-	_note("you shot the man who'd given up (Joe %s)" % ("saw" if joe_saw else "didn't see"))
+	_note("you shot the man who'd given up (Joe %s; answer was %s)" % ["saw" if joe_saw else "didn't see", answer if answer != "" else "none yet"])
+	_put_knife_away()
+	if joe.is_inside_tree() and not joe.limp:
+		joe.set_pose(&"stand")
 	if joe_saw and not _spoken.has("murder"):
-		_put_knife_away()
 		joe.face(player().camera.global_position)
 		_say_once(joe, "murder")
+	_go(&"shot")
+
+
+## Shot with his hands up: his body takes it as any man's (falls or stands to it, cries out: his
+## OutlawBrain, given up); Joe's line, then the murder's ending, whether Kett's dead, dying, out
+## cold or still on his feet (#1531: it waited for a death that didn't come, and the act kept him
+## cornered with his hands up the while).
+func _shot_step(p: Player) -> void:
+	if joe_saw and joe.physiology.is_conscious():
+		joe.face(p.camera.global_position)
+	var wait := _gap(line_preview("murder")) if joe_saw else float(data.get("gap_min_s", 2.2)) * _pace()
+	if t - _shot_t >= wait:
+		_end(MURDER)
+
+
+## Shot at and not hit (a ball past him, his hat off): he cries out, frightened, once a shot.
+func _warning_step() -> void:
+	if _warned_t < 0.0 or shot_him or t - _warned_t < 0.4:
+		return
+	_warned_t = -INF
+	if kett_brain != null and is_instance_valid(kett_brain) and kett.physiology.is_conscious():
+		kett_brain.say(&"shot_while_surrendered", "", true)
 
 
 ## Kett dead: the murder if your ball's in him since he gave up, Joe's revenge if it's his knife,
@@ -1020,7 +1067,7 @@ func _kett_died() -> bool:
 	if ending != "" or kett.physiology.alive:
 		return false
 	var by: Variant = kett.get_meta(&"last_hit_by") if kett.has_meta(&"last_hit_by") else null
-	if shot_him and by == player():
+	if shot_him and (by == player() or state == &"shot"):
 		_end(MURDER)
 	elif state == &"revenge" or by == joe:
 		_put_knife_away()
@@ -1140,6 +1187,7 @@ func _jail_step(p: Player) -> void:
 		card(String((data.get("cards", {}) as Dictionary).get("jailed", "You lock Kett in a cell.")), 4.0 * _pace())
 		fact("nojustice.jail", "in")
 		prompt(String(_prompts().get("jailed", "")), 8.0)
+		_say_once(kett, "jail_kett")  # (the script's jail.kett; Joe has no word here in it)
 		kett.visible = false  # (in his cell: the stand-in)
 		kett.global_position = _jail_local([8.9, 16.0]) + Vector3.UP * 0.7
 		_go(&"after")
