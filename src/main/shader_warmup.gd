@@ -114,11 +114,14 @@ func _run(camera: Camera3D) -> void:
 	while frames < MAX_FRAMES:
 		await get_tree().process_frame
 		frames += 1
+		if frames == 1:
+			drawn = draw_keys(get_parent())  # (some of the game's effects free themselves soon)
 		var now := _counters()
 		quiet = quiet + 1 if now == seen else 0
 		seen = now
 		if frames >= MIN_FRAMES and quiet >= QUIET:
 			break
+	drawn.merge(draw_keys(get_parent()))
 	for n in _made:
 		if is_instance_valid(n):
 			n.queue_free()
@@ -128,7 +131,6 @@ func _run(camera: Camera3D) -> void:
 		_screen.visible = shown
 	last = {"frames": frames, "ms": roundi((Time.get_ticks_usec() - t0) / 1000.0), "items": _made.size(),
 			"compiles": seen - before}
-	drawn = draw_keys(get_parent())
 	print("[warm-up] %d things drawn behind the load card over %d frames, %d ms, %d pipelines compiled" % [
 			last.items, last.frames, last.ms, last.compiles])
 	queue_free()
@@ -181,6 +183,13 @@ func _shaders() -> void:
 		match shader.get_mode():
 			Shader.MODE_SPATIAL:
 				_box(mat, i)
+				var q := MeshInstance3D.new()  # (a quad: one face, culled the other way)
+				q.mesh = QuadMesh.new()
+				(q.mesh as QuadMesh).size = Vector2.ONE * 0.08
+				q.material_override = mat
+				add_child(q)
+				q.position = _spot(i) + Vector3(0.04, 0.04, 0.05)
+				_keep(q)
 			Shader.MODE_CANVAS_ITEM:
 				if _canvas == null:
 					_canvas = CanvasLayer.new()
@@ -318,11 +327,13 @@ func _last_child(world: Node, make: Callable) -> Node:
 func _members() -> void:
 	var member: StructureMember = null
 	var batch_mesh: Mesh = null
+	var batch_mat: Material = null
 	for s in get_tree().get_nodes_in_group(&"structures"):
 		if batch_mesh == null:
 			for c in (s as Node).get_children(true):
 				if c is MeshInstance3D and c.name.begins_with("Batch") and (c as MeshInstance3D).mesh:
 					batch_mesh = (c as MeshInstance3D).mesh
+					batch_mat = (c as MeshInstance3D).material_override
 					break
 		if member == null:
 			for m in (s as Node).find_children("*", "StructureMember", true, false):
@@ -340,12 +351,26 @@ func _members() -> void:
 		draws.append([mesh, PixelArt.hole_material(own), false])
 		draws.append([mesh, member._fresh_material(), false])
 		draws.append([mesh, Structure.char_material(Vector2(0.5, 0.5)), true])
-	if batch_mesh:
+	if batch_mesh and batch_mesh is ArrayMesh:
+		# A batch with a burning member in it is built with each vertex's place in CUSTOM2
+		# (Structure's batches): its own vertex layout, its own material and the char over it.
+		var arrays := (batch_mesh as ArrayMesh).surface_get_arrays(0)
+		var n := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var places := PackedFloat32Array()
+		places.resize(n)
+		arrays[Mesh.ARRAY_CUSTOM2] = places
+		var fire_batch := ArrayMesh.new()
+		fire_batch.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {},
+				Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
 		var batch_char := ShaderMaterial.new()
 		batch_char.shader = Structure.CHAR_BATCH
-		draws.append([batch_mesh, batch_char, true])
+		batch_char.set_shader_parameter(&"texels_per_meter", PixelArt.texels_per_meter)
+		draws.append([fire_batch, batch_mat if batch_mat else member.drawn_material() if member else null, false])
+		draws.append([fire_batch, batch_char, true])
 	var i := 70
 	for d: Array in draws:
+		if d[1] == null:
+			continue
 		var mi := MeshInstance3D.new()
 		mi.mesh = d[0]
 		if d[2]:
