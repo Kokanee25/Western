@@ -20,14 +20,13 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   (scenes not built; parts 8-9 wait on Script OK, #1385).
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
   `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
-  Played whole (#979, `test_no_justice_whole.gd`). Joe turns only on balls fired at him (#1524: a stray in a fight is a
-  word, his line 1.8 m wide then; never fires into a man down). The murder is any ball in Kett after he gave up, whatever
-  was answered (#1531). Joins (#1530): "Ride there" from the trail takes Joe and starts the hideout; its retry is the
-  world kept as you came in (`GameReset.keep_for_retry`; other acts' retries still start a fresh valley); Joe paced by
-  your distance. Open: the hideout fight's hard (C8); Joe has no scripted word at the jail. A limp man goes through the player (#1092: the carry lays him clear, `LAY_CLEAR_M`).
+  Played whole (#979, `test_no_justice_whole.gd`). Joe turns only on balls fired at him (#1524). The murder is any
+  ball in Kett after he gave up (#1531). The hideout's retry keeps the world as you came in (#1530,
+  `GameReset.keep_for_retry`). Open: the hideout fight's hard (C8); Joe has no scripted word at the jail.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **Things to listen to** (#1293): 20 `story` ones wait on Sean's OK.
+- **The slice's cues** (#1630, `Cues`, `config/cues.json`, PROPOSED): five, once a game (LAYOUT src/player). Unjudged.
 - **The law's verbs** (#1433, `TownLaw`, done): lines PROPOSED; unjudged on screen; no townsman starts a fight in the
   game yet. Next: Sean's call.
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
