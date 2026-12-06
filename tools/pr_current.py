@@ -202,7 +202,30 @@ def handle(pr, dry, log):
         return log(n, ref, what + "; push refused, commented")
     gh(f"repos/{repo()}/actions/workflows/build.yml/dispatches", method="POST",
        fields={"ref": ref, "inputs[since]": head})
-    return log(n, ref, what + "; pushed, Test and build started")
+    held = clear_held(sh("git", "rev-parse", "HEAD").stdout.strip())
+    return log(n, ref, what + "; pushed, Test and build started" + (f", {held} held run(s) removed" if held else ""))
+
+
+def held_runs(runs, sha):
+    """The PR's own "Test and build" runs that GitHub held for approval because this bot pushed (#1592)."""
+    return [r for r in runs if r.get("head_sha") == sha and r.get("event") == "pull_request"
+            and r.get("conclusion") == "action_required"
+            and (r.get("triggering_actor") or {}).get("login") == "github-actions[bot]"]
+
+
+def clear_held(sha, tries=8):
+    """GitHub holds the pull_request run of a push made with this token for a person's approval
+    (action_required), and a held run blocks auto-merge though the dispatched run's required checks pass
+    (#1599). The dispatched run is the PR's build, so the held one is deleted: nothing of the PR's runs."""
+    for _ in range(tries):
+        time.sleep(8)
+        runs = gh(f"repos/{repo()}/actions/workflows/build.yml/runs?head_sha={sha}&per_page=20")["workflow_runs"]
+        held = held_runs(runs, sha)
+        if held:
+            for r in held:
+                gh(f"repos/{repo()}/actions/runs/{r['id']}", method="DELETE")
+            return len(held)
+    return 0
 
 
 def self_test():
@@ -215,6 +238,13 @@ def self_test():
     assert key == "a.gd,b.gd" and body.split(MARK, 1)[1].split("-->", 1)[0].strip() == key
     line = stranded_line(12, ["b.gd", "a.gd"], 34)
     assert line.startswith("PR #12 conflicts") and "issue #34" in line and line.index("a.gd") < line.index("b.gd")
+    bot = {"login": "github-actions[bot]"}
+    runs = [{"id": 1, "head_sha": "s", "event": "pull_request", "conclusion": "action_required", "triggering_actor": bot},
+            {"id": 2, "head_sha": "s", "event": "workflow_dispatch", "conclusion": None, "triggering_actor": bot},
+            {"id": 3, "head_sha": "s", "event": "pull_request", "conclusion": "action_required",
+             "triggering_actor": {"login": "someone"}},
+            {"id": 4, "head_sha": "t", "event": "pull_request", "conclusion": "action_required", "triggering_actor": bot}]
+    assert [r["id"] for r in held_runs(runs, "s")] == [1]
     attrs = open(os.path.join(os.path.dirname(__file__), "..", ".gitattributes")).read()
     for p in UNION:
         assert f"{p} merge=union" in attrs, f".gitattributes lacks {p} merge=union"

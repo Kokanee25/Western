@@ -9,11 +9,16 @@ name: Stranded-PR alarm
 # too (#1583). workflow_run runs main's copy of this file and script with main's token, never the
 # PR's code. A change to the script or this file is tried as a dry run in its own PR, in a job whose
 # token can only read (#1583: PR code never runs with a write token); nothing posted.
+# The sweep (#1592), every half hour: a PR with auto-merge set whose build is held for approval
+# (action_required), or whose required checks have been green 30+ min without it merging, is stranded
+# too: the same comments, once per head commit and reason (tools/pr_red.py --sweep).
 
 on:
   workflow_run:
     workflows: ["Test and build"]
     types: [completed]
+  schedule:
+    - cron: "7,37 * * * *"
   pull_request:
     paths: [".github/workflows/pr_red.yml", "tools/pr_red.py"]
 
@@ -50,6 +55,31 @@ jobs:
           set -o pipefail
           python3 tools/pr_red.py --run="$RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
 
+  sweep:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: tools
+          persist-credentials: false
+      - name: Self-test
+        run: python3 tools/pr_red.py --self-test
+      - name: Held or green-and-unmerged PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          python3 tools/pr_red.py --sweep | tee -a "$GITHUB_STEP_SUMMARY"
+
   dry-run:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -57,6 +87,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      checks: read
       issues: read
       pull-requests: read
     steps:
@@ -72,3 +103,4 @@ jobs:
         run: |
           set -o pipefail
           python3 tools/pr_red.py --latest --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/pr_red.py --sweep --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
