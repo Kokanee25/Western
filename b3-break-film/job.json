@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-06T20:58:05+00:00",
+ "month_spend_before": 10.60734406521533,
+ "month_cap": 30.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "112",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/47698867793",
+ "branch": "claude/art-room-light-breaks-fire-knjtu6",
+ "request": "requests/render/b3-break-film.txt",
+ "sha": "d067a9d466f52f2e691706f69ebc074500aa75d2",
+ "published": "2026-12-06T20:58:12+00:00"
+}
