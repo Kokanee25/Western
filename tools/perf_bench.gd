@@ -394,6 +394,11 @@ func _census() -> Dictionary:
 			var g: String = (n.get_script() as Script).get_global_name()
 			if g in ["StructureMember", "HumanBody", "Structure", "FireFX", "GunSmoke", "BloodJet"]:
 				count.call(g)
+	# The shader instance-variable buffer (#1260): every instance in the world, hidden ones too.
+	var iu = InstanceUniforms.census(street.get_tree().root)
+	c["iu_instances"] = iu.instances
+	c["iu_slots"] = iu.slots
+	c["iu_by"] = iu.by
 	if census_by:
 		c["by"] = by
 		var rest := street.get_node_or_null(^"RubbleRest")

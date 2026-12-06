@@ -3,10 +3,11 @@ shader_type spatial;
 // (WoodMaterials.glass: 0.55, 0.65, 0.60 at 28 %), with the dust two dry years leave on a town
 // window: gathered in the corners and along the bottom where the rail stops it, a thin film over
 // the rest, mottled. Each pane is its own member and mesh (a box); `half_size` is its box's half
-// size, set per pane, so the dust is measured in metres from its own edges.
+// size, so the dust is measured in metres from its own edges: a material a pane size
+// (SashWindow.pane_material), not an instance uniform (each took 16 slots of a 4,096 buffer, #1260).
 render_mode blend_mix, depth_draw_opaque, cull_back;
 
-instance uniform vec3 half_size = vec3(0.3, 0.4, 0.002);
+uniform vec3 half_size = vec3(0.3, 0.4, 0.002);
 uniform vec3 tint : source_color = vec3(0.55, 0.65, 0.60);
 uniform float clear_alpha = 0.22;
 uniform vec3 dust : source_color = vec3(0.60, 0.55, 0.46);

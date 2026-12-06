@@ -164,7 +164,7 @@ func test_the_footlight_stands_its_chimney_glows_and_a_ball_breaks_it() -> void:
 	check(float(lamp.definition.get("light_height", 0.0)) > 0.05, "its flame's height for its light")
 	light.set_lit(true)
 	var chimney := lamp._chimney_mesh()
-	check(chimney != null and float(chimney.get_instance_shader_parameter(&"glow")) == 1.0, "lit, its chimney glows")
+	check(chimney != null and float((chimney.material_override as ShaderMaterial).get_shader_parameter(&"glow")) == 1.0, "lit, its chimney glows (its material's lit twin, #1260)")
 	var ballistics := Ballistics.new()
 	world.add_child(ballistics)
 	var r: RevolverTuning = load("res://config/revolver.tres")
