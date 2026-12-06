@@ -194,6 +194,7 @@ func test_the_nod_and_the_arrest_to_the_jail() -> void:
 	var jailed := await wait_until(func() -> bool: return StoryState.has_fact("nojustice.jail"), 60 * 20)
 	check(jailed, "Kett walked to the jail and locked up (%s)" % m.result())
 	check(_lines_of("kett").has("They'll not keep me, Deputy. You know that, don't you?"), "his needling on the way (%s)" % [_lines_of("kett")])
+	check(_lines_of("kett").has("Couple of days, Deputy. That's all this is."), "a word as the cell shuts (%s)" % [_lines_of("kett")])
 	var over := await wait_until(func() -> bool: return m.done, 60 * 6)
 	check(over, "it ends (%s)" % m.result())
 
@@ -274,6 +275,130 @@ func test_shooting_the_man_who_gave_up() -> void:
 	check_eq(StoryState.get_fact("nojustice.ending"), "murder", "nojustice.ending")
 	check_eq(StoryState.get_fact("nojustice.joe_saw"), true, "Joe saw it")
 	check_eq(StoryState.get_fact("nojustice.joe_trust"), "broken", "Joe's trust")
+
+
+## Your ball from where you stand at `at` (the bridge's `shoot`: the shot heard, the ball flown).
+func _fire_at(at: Vector3) -> Ballistics.Bullet:
+	var p := _player()
+	var bal := get_tree().get_first_node_in_group(&"ballistics") as Ballistics
+	var tu: RevolverTuning = load("res://config/revolver.tres")
+	var from := p.camera.global_position
+	Events.shot_fired.emit(from, (at - from).normalized(), p)
+	var b := bal.fire(from, (at - from).normalized(), tu.muzzle_velocity, tu.bullet_mass, tu.bullet_diameter, [p.get_rid()])
+	b.shooter = p
+	await wait_until(func() -> bool: return not b.alive, 60)
+	await physics_frames(3)
+	return b
+
+
+## The playtest's hang (#1531): walking in between them answered first; two balls in his chest with
+## his hands up; he stood on, hands up, and no ending came while he lived. Now: he takes them as a man
+## does (his hands come down to it, he cries out), Joe's line, and the murder lands, him alive or not.
+func test_shot_with_his_hands_up_after_an_answer_is_the_murder() -> void:
+	var m := await _start()
+	if m == null or not await _to_the_ask(m):
+		return
+	var mid := m.joe.global_position.lerp(m.kett.global_position, 0.5)
+	_put(mid, m.joe.global_position + Vector3.UP * 1.5)
+	await wait_until(func() -> bool: return m.answer != "", 60 * 3)
+	check_eq(m.answer, "between", "answered first by stepping between (%s)" % m.result())
+	_put(m.kett.global_position + (m._local([3.5, 2.4]) - m.kett.global_position).normalized() * 1.8, m.kett.global_position + Vector3.UP * 1.3)
+	await physics_frames(3)
+	var chest := (m.kett.parts[&"chest"] as Node3D).global_position
+	await _fire_at(chest)
+	check(m.shot_him, "your ball in him (%s)" % m.result())
+	check_eq(m.state, &"shot", "the scene stops for it")
+	check(_lines_of("joe").has("He had his hands up."), "Joe's line (%s)" % [_lines_of("joe")])
+	var cried := await wait_until(func() -> bool: return _lines_of("kett").any(func(l: String) -> bool: return l in OutlawBrain.LINES[&"shot_while_surrendered"] or l.begins_with("Hhh") or l.begins_with("Nnn")), 60 * 2)
+	check(cried or not m.kett.physiology.is_conscious(), "he cries out (%s)" % [_lines_of("kett")])
+	var over := await wait_until(func() -> bool: return m.ending != "", 60 * 8)
+	check(over, "the ending lands without waiting on his death (%s; %s)" % [m.result(), m.kett.physiology.describe()])
+	check_eq(StoryState.get_fact("nojustice.ending"), "murder", "nojustice.ending")
+	check_eq(StoryState.get_fact("nojustice.answer"), "between", "the first answer kept")
+	check_eq(StoryState.get_fact("nojustice.joe_trust"), "broken", "Joe's trust")
+	if m.kett.physiology.alive and m.kett.physiology.is_conscious() and not m.kett.limp and not m.kett.prone:
+		check(m.kett.pose != &"hands_up", "on his feet, his hands down to the wound, not still up (%s)" % m.kett.pose)
+	check(not _lines_of("kett").has("Bless you, Deputy. Bless you. I always did say a town wants law. I'll come quiet as a lamb."), "no blessing for a ball")
+	var done := await wait_until(func() -> bool: return m.done, 60 * 20)
+	check(done, "the act ends (%s)" % m.result())
+
+
+## Shot, then out cold where he lies: the murder, him alive.
+func test_shot_then_out_cold_is_the_murder() -> void:
+	var m := await _start()
+	if m == null or not await _to_the_ask(m):
+		return
+	var p := _player()
+	_put(m.kett.global_position + (p.global_position - m.kett.global_position).normalized() * 1.8, m.kett.global_position + Vector3.UP * 1.3)
+	await physics_frames(3)
+	await _fire_at((m.kett.parts[&"abdomen"] as Node3D).global_position)
+	check(m.shot_him, "your ball in him (%s)" % m.result())
+	m.kett.go_limp()  # (out cold from it)
+	m.kett.physiology.concussion = 600.0  # (seconds senseless)
+	var over := await wait_until(func() -> bool: return m.ending != "", 60 * 8)
+	check(over, "an ending (%s)" % m.result())
+	check_eq(StoryState.get_fact("nojustice.ending"), "murder", "nojustice.ending")
+	check(m.kett.physiology.alive, "alive yet: it didn't wait for his death")
+	var done := await wait_until(func() -> bool: return m.done, 60 * 20)
+	check(done, "the act ends (%s)" % m.result())
+
+
+## A shot past him (his hat, the playtest's) is a warning: he's frightened, not grateful; no murder;
+## you can still take him.
+func test_a_shot_past_him_is_a_warning_not_thanked() -> void:
+	var m := await _start()
+	if m == null or not await _to_the_ask(m):
+		return
+	var mid := m.joe.global_position.lerp(m.kett.global_position, 0.5)
+	_put(mid, m.joe.global_position + Vector3.UP * 1.5)
+	await wait_until(func() -> bool: return m.answer != "", 60 * 3)
+	var p := _player()
+	var head := (m.kett.parts[&"head"] as Node3D).global_position
+	_put(m.kett.global_position + (mid - m.kett.global_position).normalized() * 2.0, head)
+	await physics_frames(3)
+	await _fire_at(head + Vector3.UP * 0.35)
+	check(m.warned, "a shot at him (%s)" % m.result())
+	check(not m.shot_him, "not in him")
+	await physics_frames(60 * 6)
+	check(not _lines_of("kett").has("Bless you, Deputy. Bless you. I always did say a town wants law. I'll come quiet as a lamb."), "no blessing for your gun (%s)" % [_lines_of("kett")])
+	check(_lines_of("kett").any(func(l: String) -> bool: return l in OutlawBrain.LINES[&"shot_while_surrendered"]), "frightened (%s)" % [_lines_of("kett")])
+	check_eq(m.ending, "", "no ending for a warning")
+	p.wounds._arrest(m.kett)
+	var rode := await wait_until(func() -> bool: return m.ending == "arrest", 60 * 4)
+	check(rode, "taken in all the same (%s)" % m.result())
+
+
+## The shack's bed isn't offered while the scene's on (the playtest: "E: sleep till morning" at the
+## door all through the standoff).
+func test_no_sleep_offered_in_the_standoff() -> void:
+	var m := await _start()
+	if m == null:
+		return
+	await _kick_in(m)
+	_put(m._local([2.1, 1.3]), m.kett.global_position)
+	await wait_until(func() -> bool: return m.state != &"barred", 60 * 3)
+	var p := _player()
+	var bed: Node3D = null
+	for n: Node in get_tree().get_nodes_in_group(&"beds"):
+		if m.hideout.in_shack((n as Node3D).global_position):
+			bed = n
+	check(bed != null, "the shack has its bed")
+	if bed == null:
+		return
+	var shown: Array[String] = []
+	var on_shown := func(text: String) -> void: shown.append(text)
+	p.wounds.shown.connect(on_shown)
+	var off := bed.global_basis.z
+	off.y = 0.0
+	p.global_position = p.clear_spot_near(bed.global_position + off.normalized() * 1.0 - Vector3.UP * 0.5, 1.5)
+	var to := bed.global_position - p.global_position
+	p.rotation.y = atan2(-to.x, -to.z)
+	p.sleep._told_ago = INF
+	await physics_frames(30)
+	p.wounds.shown.disconnect(on_shown)
+	check(p.sleep.bed_here() == bed, "at the bed (%s)" % p.sleep.bed_here())
+	check(not shown.has("E: sleep till morning (saves the game)"), "not offered (%s)" % [shown])
+	check(p.sleep.why_not() != "", "and E there says why not")
 
 
 func test_dead_in_the_fight_is_outside() -> void:
