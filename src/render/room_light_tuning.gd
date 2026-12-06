@@ -41,6 +41,25 @@ extends Resource
 @export var ambient_colour := Color(0.95, 0.6, 0.32)
 ## The fill follows the room's lamps: put half out and the night fill halves.
 @export var ambient_follows_lamps := true
+## The fill from the room's own light (docs/briefs/bounce-light.md B2; a building whose spec's
+## `light.bounce.fill` asks): 1 on, 0 the constant fills above (the lab's before).
+@export var bounce_fill := 1.0
+## The fill from the light in the room: what its lamps put on its surfaces (their rays' flux) x the
+## room's mean albedo over (1 - it) (the sum of every bounce after the first, Sillion & Puech's
+## "ambient term"), over the room's surface, x its enclosure (1 - its open share). 1 is the physics; 4 is
+## art's (#1611 on the GPU: at 1 and 2 the real look's grade still swallowed the fill, the cellar's walls
+## facing away from its lamps black; at 4 they show their stone, darker than the pools, and nothing reads flat).
+@export var fill_gain := 4.0
+## The same for the sky through its windows by day (their spots' light at full daylight, over the spots'
+## cones): 2, for the sun's patches and the sky that comes in wider than the spots (the doctor's noon fill
+## 0.13 at 2 against the 0.1 it was approved at, the undertaker's 0.14 against 0.14).
+@export var fill_window_gain := 2.0
+## The least fill, over the building's own night / day constants (`night_ambient`, `day_ambient`,
+## a cellar's `cellar_fill`): a room with every lamp out is dark but never black.
+@export var fill_floor := 0.15
+@export var fill_day_floor := 0.5
+## The most a room's mean albedo counts for (the sum's 1 / (1 - it) runs away near 1).
+@export var fill_albedo_max := 0.7
 
 @export_group("Openings")
 ## Sky through an opening by day: its energy for a metre square at full daylight, and colour.
