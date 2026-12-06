@@ -46,6 +46,13 @@ const RESTLESS := 0.01
 ## after a bundle on Main Street ~2,100 still pieces lay awake round a dead man's ragdoll and the
 ## bone chips by him for 6 s to the end of the run, ~35 ms of the physics' step a frame).
 const QUIET_AWAKE_S := 0.5
+## `clear_way`: a body faster than this (m/s, at its fastest point) clears what's held in its way ...
+const WAY_SPEED := 2.0
+## ... where it will be within this many ticks ...
+const WAY_TICKS := 3
+## ... reaching this much (m) further for the held pieces' own size (a panel's guard timber is 4.8 m:
+## its middle can be this far from the end in the way).
+const WAY_PIECE := 2.5
 ## Pieces held lie in cells this big (m), so what's held near a spot is found without a walk of all.
 const CELL := 1.0
 ## Nothing gave way within this (m, plus the wake's own radius) of it for this long (s).
@@ -109,6 +116,29 @@ static func disturbed(n: Node, at: Vector3, radius: float) -> void:
 	r._disturbed[key] = [at, reach, _time()]
 	for b: RigidBody3D in r._held_within(at, radius):
 		r._release(b, "let go: gave way near")
+
+
+## A heavy body coming at speed (a wreck's car, a part torn off it): what's held still where it
+## will be within WAY_TICKS ticks is let go now, before it touches. Held is static, so Jolt meets it
+## as it meets the ground, and the let-go on its contact report (`let_go`, TrainWreck._strikes) came
+## a tick late (#1595): the engine off the trestle's end met a guard timber held on the deck at
+## 8.6 m/s and stopped dead in that tick (268 kN s), then dropped beside the bent it had just left
+## (3.4 m on, not ~13). A 40 t engine goes through a loose timber. Slower than WAY_SPEED at every
+## point of it, it's left to the report. `reach`: the farthest of it from its origin (m; by default
+## its boxes', as for a piece of rubble).
+static func clear_way(rb: RigidBody3D, reach := -1.0) -> void:
+	var r := for_node(rb)
+	if r == null or r._frozen.is_empty():
+		return
+	if reach < 0.0:
+		reach = _reach(rb)
+	var speed := rb.linear_velocity.length() + rb.angular_velocity.length() * reach
+	if speed < WAY_SPEED:
+		return
+	var way := reach + speed * WAY_TICKS / float(Engine.physics_ticks_per_second) + WAY_PIECE
+	for b: RigidBody3D in r._held_within(rb.global_position, way):
+		if b.has_meta(&"held_still"):  # (not let go already, with one before it it lay on)
+			r._release(b, "let go: moved", 3, "let go: in the way")
 
 
 ## A piece a save had held still, held again where it's laid back (Trestle.restore_dict, #1372: a
@@ -251,6 +281,11 @@ func _release(rb: RigidBody3D, why: String, depth := 3, counted := "") -> void:
 			_cells.erase(key)
 	rb.remove_meta(&"held_cell")
 	rb.remove_meta(&"held_still")
+	# Its still spell begins again: the look under way held it again on the spell it had when it was
+	# held, on the tick it was let go (#1595: a guard timber let go in front of the trestle's engine was
+	# static again the tick after, and stopped it dead).
+	_still.erase(rb)
+	_seen.erase(rb)
 	if rb.collision_layer == 0 or rb.is_queued_for_deletion():
 		return  # (gone meanwhile: a glass prop smashed holds its own body frozen, out of the world)
 	rb.freeze = false

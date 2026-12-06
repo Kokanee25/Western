@@ -98,6 +98,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 ## Traps
 - A collapse that changes with test order: run it after `test_collapse_steady`'s `_churn` (#1357).
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
+- A red only CI shows: replay its shard's earlier files (#1284) on one worker thread as CI (an override.cfg, #1595; `--repeat=N` for odds). Two CI fails alike to the digit while local passes: look for a loop in the test's own walker or a wall-clock check (#1568).
 - A red only CI shows: replay its shard's earlier files (#1284); fails alike to the digit: the test's own walker loops, or a wall clock (#1568).
 - A test that places you by a body: measure the margin to E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked on main (5998).
 - Native plugin (#1585): lock with `sync::lock` (recovers poison), never `.lock().unwrap()`; `sort_by` floats with

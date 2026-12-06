@@ -26,3 +26,10 @@
 - `--shuffle=SEED` (or `random`) runs the files in a seeded order after the shard's split; the nightly
   (`nightly.yml` "shuffled tests") runs all eight shards shuffled by its run number. Replay a red
   shard's order exactly with `--files=` (its files up to the red one, in order).
+- **One worker thread** (#1595): CI's test jobs (build.yml, nightly.yml) write an `override.cfg` with
+  `worker_pool/max_threads=1` first. Jolt steps the same on any pool, but reports contacts (and which it
+  keeps past `max_contacts_reported`) in its threads' order, so a wreck read through them varied run
+  to run; on one thread a shard repeats exactly, at no cost in time. The runner's first line says which
+  you have; replay CI with the same file (run_tests.gd's head), and remove it after. In one process a
+  test's repeats still differ (what earlier tests left in Jolt): `--repeat=N` runs each chosen test N
+  times over, for a flake's odds.
