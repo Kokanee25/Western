@@ -83,7 +83,7 @@
   down with his legs gone gives himself up to a man he's against within `GIVE_UP_HEARD` 4 m (or 8
   seen). The shout key in arm's reach (3 m) of a man who's given up arrests him
   (`PlayerWounds._arrest`, `OutlawBrain.arrest`, `Events.person_arrested`): `hands_bound`, he
-  follows a few steps behind; shouted again, he waits (again, follows). No jail yet.
+  follows a few steps behind, in your steps (`_trail`, #1528: straight at you he walked into a wall from inside); shouted again, he waits (again, follows).
   **Chores** (`CivilianBrain.chores`, one at a time: the busy one, `chore`, asked every tick with
   whether he's free: calm, fear < 0.05, no one to thank; not free, or a hand on a wound of his, it
   stops; idle, each asked in turn; far from his post he walks home by the places): the barkeep's `WipeBar`

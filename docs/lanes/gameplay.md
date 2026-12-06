@@ -13,6 +13,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   under the crosshair; the doctor leads at your pace. Open: Earl laid on the floor, not "on the table"; carry.street,
   morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
+  **The night after (#1527, #1528; `test_saloon_night_after.gd`):** `NoLawMurder.night_over` at dawn or a sleep lets the
+  table, the scene and its men go (an `act` left anywhere is `_story_on`); saloon B's corner leaves lie back by the wall;
+  a bound man follows your trail (`OutlawBrain._trail`).
 - **The scripts' lines (#1060):** the OK'd scripts' words, callbacks gated on facts. Left: `docs/scripts/CHANGES.md`
   (scenes not built; parts 8-9 wait on Script OK, #1385).
   Traps: `sheriff.care` test `begins_with("left")`; `nolaw.carried_earl` is "yes"/"no".
@@ -35,11 +38,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   remembers (`TownBarks.heard`); left: `verb_unanswered` carried_earl (kindness says nothing), `sensed_unseen` ~160.
 - **The town's cards** (#1434, #1508): docs/story/people.json, 60 people with `ties`, checked against
   `docs/story/CANON.md`. Waits on Sean's Person OK (#1438).
-- **Lines with the face and body** (#1316; LAYOUT "src/bodies" LineGesture; `config/delivery.json`): a tag a line, a
-  gesture on the beat. Open: mission lines untagged; recorded gestures wait on Sean (#1333).
-- **The real card game** (#1294; LAYOUT CardGame "The real game", "Your cheat", PlayerCards): unjudged on a real screen.
-  **Your cheat** (#1483, `TableCheat`): R held through your deal or draw; seen only by eyes on your hands in the light;
-  answered look..gun; refused a seat `refuse_days`. Open: no tells read; nobody draws over a hand.
+- **Lines with the face and body** (#1316, LineGesture): mission lines untagged; recorded gestures wait on Sean (#1333).
+- **The real card game** (#1294, #1483 `TableCheat`; LAYOUT CardGame): unjudged on a real screen. Open: no tells read;
+  nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): a regular tells it the next evening. Open: only saloon B's room.
 - **The drink** (#1292, PlayerDrink): unjudged; only the valley's bar serves. Read its kept refs loose (`_alive`, #1532).
 - **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
@@ -47,6 +48,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
 - **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-9 done): what moves a body must `wake()` it. Next:
   way-finding whole in a tick. Traps: GDScript doesn't scale on the pool; lap by renamed wrappers; A/B fight by fight.
+- **Combat** (audit plan C1-C9): C1-C4 done (C4's playtest `docs/playtests/2026-12-02-saloon-b-combat.md`, faults
+  #1459); Sean's card waits (#1460). Bridge: `gf_play saloon_b seed=N ...` with `--game-args=--world=valley`. Open
+  (#633). Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-9 done): what moves a body must `wake()` it. Saloon B
+  8/12 clean (gate 9); next: way-finding whole in a tick. **Traps:** GDScript doesn't scale on the pool; A/B fight by fight.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`. Who follows you rides with you, or it waits for him (#1530).

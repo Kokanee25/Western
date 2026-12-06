@@ -151,7 +151,7 @@ func order(p: Player, kind: StringName) -> Dictionary:
 	var b := _brain()
 	if not at_bar(p):
 		out.why = "away"
-	elif b.held or folk._story_on():
+	elif b.held or folk._story_on(true):
 		out.why = "held"  # a story's scene has him (No Law's night: SceneHold)
 	elif not _pour.is_empty():
 		out.why = "busy"
