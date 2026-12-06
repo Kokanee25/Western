@@ -834,14 +834,27 @@ func _social(delta: float) -> void:
 	var d := _flat(body.global_position, leader.global_position)
 	var spot := follow_spot()
 	if d > float(tune.follow_far) or (_way.size() > 0 and d > float(tune.follow_near)):
-		var speed := run_speed if d > float(tune.run_beyond) else walk_speed * 1.25
-		_go(spot, speed, delta)
+		_go(spot, follow_speed(d), delta)
 	else:
 		_way.clear()
 		_stuck_t = 0.0
 		body.set_pose(&"stand")
 		var look := leader.global_position - leader.global_transform.basis.z * 10.0
 		body.face(look + Vector3.UP * 1.5)
+
+
+## His pace after you, by how far off you are and how fast you're going (#1530's playtest: 110 m behind
+## after a 470 m run, his walk 1.75 m/s to your 2.8, his run 3.8 to your 6): your own pace and a
+## little more for each metre past `follow_far`, at least his walk (or his run past `run_beyond`),
+## at most `pace_max` (a man's hard run, kept up as long as you keep yours).
+func follow_speed(d: float) -> float:
+	var yours := 0.0
+	if leader is CharacterBody3D:
+		var v := (leader as CharacterBody3D).velocity
+		yours = Vector2(v.x, v.z).length()
+	var least := run_speed if d > float(tune.run_beyond) else walk_speed * 1.25
+	var want := yours + float(tune.get("pace_gain", 0.3)) * maxf(d - float(tune.follow_far), 0.0)
+	return clampf(want, least, maxf(float(tune.get("pace_max", 6.6)), least))
 
 
 ## Where he walks: behind you and to his side of you.

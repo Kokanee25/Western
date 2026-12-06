@@ -23,6 +23,7 @@ const IGNORED_STATICS := {
 	"Cover.asked": true, "Waypoints.asked": true, "Prof.frame_number": true,  # (counts of what was asked)
 	"Ground.lifted": true, "Ground.rescued": true, "Structure.runaways": true,
 	"ContinueCard.done": true,  # (once a run: every valley built headless sets it)
+	"GameReset.retry_world_for": true,  # (the act whose world is kept for its retry: an act sets it, clear_statics clears it, #1530)
 }
 
 ## Nodes a system makes on the root the first time it's needed when there's no current scene (in the

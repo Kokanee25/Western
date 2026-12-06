@@ -174,7 +174,9 @@ static func due(when: StringName, day: int) -> Array:
 				if by == "table" and not a.get("at_start", false):
 					out.append({"id": StringName(a.id), "opts": {}, "now": false})
 				elif by == "chain":
-					out.append({"id": StringName(a.id), "opts": opts_of(a.get("load", {})), "now": true})
+					var o := opts_of(a.get("load", {}))
+					o["world_kept"] = true  # (the save's clock and world, not a set-up's: #1530)
+					out.append({"id": StringName(a.id), "opts": o, "now": true})
 	return out
 
 

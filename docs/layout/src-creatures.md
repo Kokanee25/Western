@@ -21,8 +21,10 @@
   `winding` at valley.json's `horse_trot`, + `extra_s`), `Events.hours_passed(h, &"rode")`, you and
   your horse at the rail (`stand`, facing the place). `refusal()`: carried/dragged man, bleeding over
   `bleed_ml_s`, `hostile_near` (an OutlawBrain against you that knows you, or within `close_m`), a
-  running Act's `ride_refusal()` (data `ride_no`, or `"ride": "ok"`), the group `ride_check`
-  (FarmhouseMission while ON); `beats_on_way` asks the group `timed_beats` (`ValleyFolk.beats_due`:
+  running Act's `ride_refusal()` (data `ride_no`, or `"ride": "ok"`; a `ride` dictionary is an act's own
+  card, not a yes), the group `ride_check` (FarmhouseMission while ON), a companion following you further
+  than `with_m` (`companions(p, false)`: "Not without Joe"; #1530). Those within it ride with you (put down
+  beside you; `last.with`). `arrived(to)` at the black: an act whose way it was starts there (the hideout); `beats_on_way` asks the group `timed_beats` (`ValleyFolk.beats_due`:
   the murder, the sheriff's day, the funeral; "on" = it happens by its own clock after you arrive,
   its `say` on arrival; "no" refuses). Places `horse_<id>` for `goto`; the bridge's `ride [PLACE]`.
 - `tools/blender/horse.py --shape=GLB` (the game's horse since 2026-10-24): Rodin's model from the
