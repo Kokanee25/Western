@@ -295,7 +295,8 @@ func test_a_chair_leg_over_his_face_doesnt_save_him() -> void:
 		await physics_frames(1)
 	check(m.shots > 0, "he fires (%s)" % m.result())
 	await physics_frames(10)
-	check(not m.cheater.wounds.is_empty(), "the ball's in Earl, the leg in the way or not (%s; shots %d)" % [m.cheater.physiology.describe(), m.shots])
+	check(not m.cheater.wounds.is_empty(), "the ball's in Earl, the leg in the way or not (%s; shots %d; %s)" % [m.cheater.physiology.describe(), m.shots,
+			m.events.slice(-8).map(func(e: Array) -> String: return String(e[1]))])
 	check(m.shots == 1, "the first shot (%d)" % m.shots)
 	leg.queue_free()
 

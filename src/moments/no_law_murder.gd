@@ -726,7 +726,10 @@ func _clear_to_head(origin: Vector3, head: Vector3, exclude: Array[RID], aimed: 
 			return
 		var c := hit.collider as CollisionObject3D
 		if c == null or not (c is RigidBody3D or own.has(c)):
-			return  # (something standing: a loose piece at rest is still a RigidBody3D, frozen)
+			# (something standing: a loose piece at rest is still a RigidBody3D, frozen). Noted: the shot is
+			# what it is, and a test that finds Earl unhurt says what stood in the way.
+			_note("the ball's line to Earl: %s in the way" % (String(hit.collider.get_path()) if hit.collider is Node else "?"))
+			return
 		exclude.append(c.get_rid())
 
 
