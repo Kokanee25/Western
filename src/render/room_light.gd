@@ -36,6 +36,14 @@ extends Node
 ##   fired and every blast inside, and clears over a minute or two: gunsmoke hanging in the
 ##   lamps' pools (GunSmoke's own clouds are the first seconds).
 ##
+## - **Rooms of a spec building** (docs/briefs/bounce-light.md B1, #1574; a spec whose `light.bounce`
+##   names it, the undertaker's first). Each of the spec's rooms (its cellar's too, partitions on its
+##   flags) keeps its own bounces, and a lamp belongs to the room it hangs in, below the floor too. A
+##   lamp casts a ring of rays (`bounce.rays`: eight round, up and down), so its far walls and the
+##   coffins' sides give light back, not only the wall behind it; each hit at the albedo its surface is
+##   drawn in (the library scan's mean, its tint or paint; the rubble's stone), and a spot's reach
+##   stops at its room's partitions (shadowless, it would light the next room through the boards).
+##
 ## Off, it takes everything it made away and puts back what it changed: the old look exactly.
 
 const TUNING := "res://config/room_light.tres"
@@ -68,17 +76,31 @@ class Lamp:
 	var range_ := 0.0
 	var falloff := 0.0
 	var room: FalseFrontBuilding
+	## Its room's pool in the building (a spec room's id; &"" the building's own).
+	var pool := &""
 	## [{pos, normal, gain (per unit of the lamp's light energy), colour}]
 	var hits: Array = []
 	var dirty := true
 
 
-class Room:
-	var building: FalseFrontBuilding
+## One room's bounces: the building's own (id &""), or a spec room's (B1).
+class Pool:
+	var id := &""
 	var spots: Array[SpotLight3D] = []
 	## Per spot: [[lamp, gain], ...]
 	var feeds: Array = []
 	var merge_due := true
+	## A spec room's box in the building's space, and its partitions: [axis (0 x, 2 z), at, out (+1/-1)].
+	var box := AABB()
+	var walls: Array = []
+
+
+class Room:
+	var building: FalseFrontBuilding
+	## Its pools of bounces: id -> Pool (&"" always; a spec room's each when the spec asks, B1).
+	var pools := {}
+	## The spec's `light.bounce` ({} the old way: three rays, one pool, the palette's albedo).
+	var bounce := {}
 	## The openings: {wall, rect (along, up), kind (door/window/hole), spot}
 	var openings: Array = []
 	## Walls waiting to be probed for holes: {wall, rect, wait}
@@ -147,8 +169,9 @@ func _process(delta: float) -> void:
 	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
 	for b: FalseFrontBuilding in _live_rooms():
 		var r: Room = _rooms[b]
-		if r.merge_due and _lamps_ready(r):
-			_merge(r)
+		for pool: Pool in r.pools.values():
+			if pool.merge_due and _lamps_ready(r, pool):
+				_merge(r, pool)
 		_flicker(r)
 		_fill(r)
 		_openings_light(r, clock)
@@ -206,8 +229,9 @@ func _stop() -> void:
 	for r: Room in _rooms.values():
 		if not is_instance_valid(r.building):
 			continue
-		for s in r.spots:
-			s.queue_free()
+		for pool: Pool in r.pools.values():
+			for s in pool.spots:
+				s.queue_free()
 		for o: Dictionary in r.openings:
 			if is_instance_valid(o.spot):
 				(o.spot as Node).queue_free()
@@ -250,6 +274,8 @@ func _room_for(b: FalseFrontBuilding) -> Room:
 		r.probe.ambient_color = fill_colour(b)
 	r.haze = b.get_node_or_null(^"RoomHaze") as FogVolume
 	r.daylight = b.has_meta(&"room_window_gain")
+	r.pools[&""] = Pool.new()
+	_spec_pools(r)
 	_rooms[b] = r
 	# A building that knows its own openings (a spec building's every outer door and window, #824)
 	# gives them; else the door and, if it has them, the front windows (MoonWindows').
@@ -296,7 +322,10 @@ func _refresh() -> void:
 				or not is_equal_approx(light.omni_attenuation, l.falloff) or not is_equal_approx(lamp.energy, l.energy)
 		if moved or changed:
 			var was: Variant = l.room if is_instance_valid(l.room) else null
+			var was_pool := l.pool
 			l.room = _building_at(pos) if moved else l.room
+			if moved:
+				l.pool = _pool_at(l.room, pos)
 			l.pos = pos
 			l.shines = shines
 			l.energy = lamp.energy
@@ -305,14 +334,12 @@ func _refresh() -> void:
 			l.dirty = shines and l.room != null
 			if not l.dirty:
 				l.hits.clear()
-			for b in [was, l.room]:
-				if b != null and _rooms.has(b):
-					(_rooms[b] as Room).merge_due = true
+			_merge_due(was, was_pool)
+			_merge_due(l.room, l.pool)
 	for lamp in _lamps.keys():
 		if not seen.has(lamp):
 			var l: Lamp = _lamps[lamp]
-			if l.room and _rooms.has(l.room):
-				(_rooms[l.room] as Room).merge_due = true
+			_merge_due(l.room, l.pool)
 			_lamps.erase(lamp)
 	_shares()
 
@@ -324,12 +351,90 @@ func _building_at(at: Vector3) -> FalseFrontBuilding:
 		var ridge := b.wall_height + b.width * 0.5 * tan(deg_to_rad(b.roof_pitch_degrees))
 		if local.x > 0.0 and local.x < b.width and local.z > 0.0 and local.z < b.depth and local.y > -0.5 and local.y < ridge:
 			return b
+		# A spec room under the floor (B1: a cellar's lamps hang below the building's 0, its flags at -1.5).
+		var r: Room = _rooms[b]
+		for pool: Pool in r.pools.values():
+			if pool.id != &"" and pool.box.has_point(local):
+				return b
 	return null
 
 
-func _lamps_ready(r: Room) -> bool:
+## The pool (a spec room's id, else the building's own) that holds `at`.
+func _pool_at(b: FalseFrontBuilding, at: Vector3) -> StringName:
+	if b == null or not _rooms.has(b):
+		return &""
+	var local := b.global_transform.affine_inverse() * at
+	for pool: Pool in (_rooms[b] as Room).pools.values():
+		if pool.id != &"" and pool.box.has_point(local):
+			return pool.id
+	return &""
+
+
+func _merge_due(b: Variant, id: StringName) -> void:
+	if b == null or not is_instance_valid(b) or not _rooms.has(b):
+		return
+	var r: Room = _rooms[b]
+	var pool: Pool = r.pools.get(id, r.pools[&""])
+	pool.merge_due = true
+
+
+## A spec building's rooms as pools (B1: when its spec's `light.bounce` asks): each room's box from its
+## rect and its level's floor to the next's, and the sides it shares with a room beside it on its level
+## (a partition, within 0.35 m), where its bounces' reach stops.
+func _spec_pools(r: Room) -> void:
+	var spec: Variant = r.building.get(&"spec")
+	if not spec is Dictionary:
+		return
+	var light: Dictionary = (spec as Dictionary).get("light", {})
+	if not light.get("bounce") is Dictionary:
+		return
+	r.bounce = light.bounce
+	if not bool(r.bounce.get("rooms", true)):
+		return
+	var lv: Dictionary = (spec as Dictionary).get("levels", {})
+	var tops := {}
+	for k: String in ["cellar", "ground", "upper"]:
+		if lv.get(k) is Dictionary and (lv[k] as Dictionary).has("top"):
+			tops[k] = float(lv[k].top)
+	var b := r.building
+	var ridge := b.wall_height + b.width * 0.5 * tan(deg_to_rad(b.roof_pitch_degrees)) + 2.0
+	var rooms: Array = (spec as Dictionary).get("rooms", [])
+	# `levels`: the levels whose rooms pool their bounces (all when it's not given); the rest stay the
+	# building's own, three rays a lamp, as before (B1 the cellar's only: more spots upstairs cost the
+	# showroom's render CPU, already over budget).
+	var levels: Array = r.bounce.get("levels", ["cellar", "ground", "upper"])
+	for room: Dictionary in rooms:
+		var level := String(room.get("level", "ground"))
+		if not tops.has(level) or not levels.has(level):
+			continue
+		var y0: float = tops[level]
+		var y1 := ridge
+		for k: String in ["cellar", "ground", "upper"]:
+			if tops.has(k) and float(tops[k]) > y0 + 0.5 and float(tops[k]) < y1:
+				y1 = tops[k]
+		var rc: Array = room.rect
+		var pool := Pool.new()
+		pool.id = StringName(room.id)
+		pool.box = AABB(Vector3(float(rc[0]), y0 - 0.2, float(rc[1])), Vector3(float(rc[2]) - float(rc[0]), y1 - y0, float(rc[3]) - float(rc[1])))
+		for other: Dictionary in rooms:
+			if other == room or String(other.get("level", "ground")) != level:
+				continue
+			var oc: Array = other.rect
+			# [axis, this side, out, the other's facing side, along lo, hi, the other's along lo, hi]
+			for side: Array in [[0, rc[0], -1.0, oc[2], rc[1], rc[3], oc[1], oc[3]], [0, rc[2], 1.0, oc[0], rc[1], rc[3], oc[1], oc[3]],
+					[2, rc[1], -1.0, oc[3], rc[0], rc[2], oc[0], oc[2]], [2, rc[3], 1.0, oc[1], rc[0], rc[2], oc[0], oc[2]]]:
+				var gap := (float(side[3]) - float(side[1])) * float(side[2])
+				var overlap := minf(float(side[5]), float(side[7])) - maxf(float(side[4]), float(side[6]))
+				if gap > -0.05 and gap < 0.35 and overlap > 0.3:
+					var wall := [int(side[0]), float(side[1]), float(side[2])]
+					if not pool.walls.has(wall):
+						pool.walls.append(wall)
+		r.pools[pool.id] = pool
+
+
+func _lamps_ready(r: Room, pool: Pool) -> bool:
 	for l: Lamp in _lamps.values():
-		if l.room == r.building and l.dirty:
+		if l.room == r.building and l.pool == pool.id and l.dirty:
 			return false
 	return true
 
@@ -357,6 +462,21 @@ func _cast(lamp: OilLamp, l: Lamp) -> void:
 		holder = holder.get_parent() if holder else null
 	var axes := b.global_transform.basis
 	var ups: Array[Vector3] = [Vector3.DOWN, Vector3.UP]
+	var rays := int((_rooms[b] as Room).bounce.get("rays", 3)) if _rooms.has(b) and l.pool != &"" else 3
+	if rays > 3:
+		# B1: a ring (rays - 2 round, in the building's axes) and up and down, each a 1/rays share of the
+		# lamp's light: its far walls and what stands round it give light back, not only the wall behind it.
+		var share := 4.0 / float(rays)
+		var dirs: Array[Vector3] = ups.duplicate()
+		var n := rays - 2
+		for k in n:
+			var a := TAU * float(k) / float(n)
+			dirs.append((axes.x.normalized() * cos(a) + axes.z.normalized() * sin(a)).normalized())
+		for dir in dirs:
+			var hit := _ray(space, from, dir, reach, exclude)
+			if not hit.is_empty():
+				l.hits.append(_bounce(lamp, l, from, hit, share, true))
+		return
 	for dir in ups:
 		var hit := _ray(space, from, dir, reach, exclude)
 		if not hit.is_empty():
@@ -377,19 +497,23 @@ static func _ray(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3, 
 
 
 ## What one ray's surface gives back, per unit of its lamp's light energy.
-func _bounce(lamp: OilLamp, l: Lamp, from: Vector3, hit: Dictionary) -> Dictionary:
+func _bounce(lamp: OilLamp, l: Lamp, from: Vector3, hit: Dictionary, share := PATCH_SHARE, drawn := false) -> Dictionary:
 	var tn := tune()
 	var d := from.distance_to(hit.position)
-	var albedo := surface_colour(hit.collider)
+	var albedo := drawn_albedo(hit.collider, hit.normal) if drawn else surface_colour(hit.collider)
 	# How much it gives back: its lightness as it looks (sRGB), the painted look's, not linear's.
 	var lightness := albedo.linear_to_srgb().get_luminance()
 	var hue := albedo / maxf(maxf(albedo.r, albedo.g), maxf(albedo.b, 0.001))
-	var colour := Color.WHITE.lerp(Color(hue.r, hue.g, hue.b), tn.tint) * lamp._light.light_color
+	# Its colour bleed: the tuning's (none: the painted look's), or the building's own (B1: warm off wood, grey off stone).
+	var tint := tn.tint
+	if is_instance_valid(l.room) and _rooms.has(l.room):
+		tint = float((_rooms[l.room] as Room).bounce.get("tint", tint)) if l.pool != &"" else tint
+	var colour := Color.WHITE.lerp(Color(hue.r, hue.g, hue.b), tint) * lamp._light.light_color
 	# A ray stands for a sixth of the lamp's light (4 pi / 6 sr): what falls on that patch, as
 	# a diffuse surface gives it back (over pi), the same near or far (a far patch is bigger and
 	# dimmer) but inside the lamp's range (the engine's window).
 	return {"pos": hit.position, "normal": hit.normal, "colour": colour,
-			"gain": tn.bounce_gain * lightness * PATCH_SHARE * omni_window(d, l.range_)}
+			"gain": tn.bounce_gain * lightness * share * omni_window(d, l.range_)}
 
 
 ## The window the engine puts on an omni light's reach: (1 - (d/range)^4)^2.
@@ -430,15 +554,121 @@ static func surface_colour(collider: Object) -> Color:
 	return c
 
 
+## A surface's colour as it's drawn (B1, linear): its member's (or prop's) material, the library's mean
+## for it (a scan's `mean_linear` by its tint at its age, or its paint; the rubble's stone, a flag's face
+## from above), cached by material; else the palette's (surface_colour).
+static func drawn_albedo(collider: Object, normal: Vector3) -> Color:
+	var mi: MeshInstance3D = null
+	if collider is StructureMember:
+		mi = (collider as StructureMember).drawn_node()
+	elif collider is Node:
+		for c in (collider as Node).get_children():
+			if c is MeshInstance3D:
+				mi = c
+				break
+	var m: Material = null
+	if mi:
+		m = mi.material_override
+		if m == null and mi.mesh and mi.mesh.get_surface_count() > 0:
+			m = mi.get_active_material(0)
+	if m == null:
+		return surface_colour(collider)
+	var up := normal.y > 0.7
+	var key := "%d/%s" % [m.get_instance_id(), up]
+	if _albedo.has(key):
+		return _albedo[key]
+	var c: Variant = material_albedo(m, up)
+	var out: Color = c if c is Color else surface_colour(collider)
+	_albedo[key] = out
+	return out
+
+
+## A material's mean albedo (linear), or null when it can't be told.
+static func material_albedo(m: Material, up := false) -> Variant:
+	if m is StandardMaterial3D:
+		var sm := m as StandardMaterial3D
+		var c := sm.albedo_color.srgb_to_linear()
+		if sm.albedo_texture:
+			c *= _texture_mean(sm.albedo_texture)
+		return c
+	if not m is ShaderMaterial:
+		return null
+	var s := m as ShaderMaterial
+	var wm: Variant = s.get_shader_parameter(&"wall_mean")
+	if wm is Vector3:
+		# The rubble's (rubble_stone.gdshader): its stone's mean, a flag's dressed face from above.
+		var mean: Vector3 = wm
+		var fm: Variant = s.get_shader_parameter(&"face_mean")
+		if up and bool(s.get_shader_parameter(&"has_face")) and fm is Vector3:
+			mean = fm
+		var tint: Variant = s.get_shader_parameter(&"wall_tint")
+		var t := (tint as Color).srgb_to_linear() if tint is Color else Color.WHITE
+		return Color(mean.x * t.r, mean.y * t.g, mean.z * t.b)
+	var tex: Variant = s.get_shader_parameter(&"albedo_a")
+	if tex is Texture2D and (tex as Texture2D).resource_path != "":
+		# A library wood (scan_wood.gdshader): the scan's mean by its tint at its age, under its paint.
+		var dir := (tex as Texture2D).resource_path.get_base_dir()
+		var mean: Variant = _scan_mean(dir)
+		if mean == null:
+			mean = _texture_mean(tex as Texture2D)
+		var age := float(s.get_shader_parameter(&"age")) if s.get_shader_parameter(&"age") != null else 0.0
+		var tn := _param_colour(s, &"tint_new")
+		var tm := _param_colour(s, &"tint_mid")
+		var to := _param_colour(s, &"tint_old")
+		var tint := tn.lerp(tm, clampf(age * 2.0, 0.0, 1.0)) if age < 0.5 else tm.lerp(to, clampf(age * 2.0 - 1.0, 0.0, 1.0))
+		var c: Color = (mean as Color) * tint
+		var paint: Variant = s.get_shader_parameter(&"paint")
+		if paint != null and float(paint) > 0.0:
+			c = c.lerp(_param_colour(s, &"paint_color"), clampf(float(paint), 0.0, 1.0))
+		return c
+	return null
+
+
+static func _param_colour(s: ShaderMaterial, name: StringName) -> Color:
+	var v: Variant = s.get_shader_parameter(name)
+	if v is Color:
+		return (v as Color).srgb_to_linear()
+	if v is Vector3:
+		return Color((v as Vector3).x, (v as Vector3).y, (v as Vector3).z).srgb_to_linear()
+	return Color.WHITE
+
+
+## A scan's own mean (its meta.json `mean_linear`), or null.
+static func _scan_mean(dir: String) -> Variant:
+	var f := FileAccess.open(dir + "/meta.json", FileAccess.READ)
+	if f == null:
+		return null
+	var meta: Variant = JSON.parse_string(f.get_as_text())
+	if meta is Dictionary and (meta as Dictionary).get("mean_linear") is Array and (meta.mean_linear as Array).size() == 3:
+		var a: Array = meta.mean_linear
+		return Color(float(a[0]), float(a[1]), float(a[2]))
+	return null
+
+
+static func _texture_mean(tex: Texture2D) -> Color:
+	var img: Image = tex.get_image() if tex else null
+	if img == null or img.is_empty():
+		return Color(0.5, 0.5, 0.5)
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.resize(4, 4, Image.INTERPOLATE_BILINEAR)
+	var sum := Color(0, 0, 0, 0)
+	for y in 4:
+		for x in 4:
+			sum += img.get_pixel(x, y).srgb_to_linear()
+	return Color(sum.r / 16.0, sum.g / 16.0, sum.b / 16.0)
+
+
 ## The room's bounces merged into its spots: near ones facing the same way are one light, the
 ## strongest max_bounces_per_room kept.
-func _merge(r: Room) -> void:
-	r.merge_due = false
+func _merge(r: Room, pool: Pool) -> void:
+	pool.merge_due = false
 	var tn := tune()
 	var clusters: Array = []  # {pos, normal, weight, colour, feeds}
 	for key: Variant in _lamps.keys():
 		var l: Lamp = _lamps[key]
-		if l.room != r.building or not l.shines or not is_instance_valid(key):
+		if l.room != r.building or l.pool != pool.id or not l.shines or not is_instance_valid(key):
 			continue
 		var lamp := key as OilLamp
 		for h: Dictionary in l.hits:
@@ -461,21 +691,35 @@ func _merge(r: Room) -> void:
 				(into.feeds as Array).append([lamp, h.gain])
 	clusters.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.weight > b.weight)
 	clusters = clusters.filter(func(c: Dictionary) -> bool: return c.weight >= tn.min_bounce_energy)
-	clusters.resize(mini(clusters.size(), tn.max_bounces_per_room))
-	while r.spots.size() > clusters.size():
-		r.spots.pop_back().queue_free()
-	while r.spots.size() < clusters.size():
+	var to_local := r.building.global_transform.affine_inverse()
+	if not pool.walls.is_empty():
+		# A spec room's (B1): a floor's or ceiling's bounce by a partition sits a little into the room (the
+		# lit patch lies this side of the boards), and each spot's reach stops at the partitions; one whose
+		# cone would cross one within REACH_LEAST is dropped (it lit nothing), its place in the cap to the next.
+		var kept: Array = []
+		for c: Dictionary in clusters:
+			var ln := (to_local.basis * (c.normal as Vector3)).normalized()
+			var lp := nudged(to_local * ((c.pos as Vector3) + (c.normal as Vector3) * tn.bounce_offset), ln, pool)
+			c.local = lp
+			c.reach = clipped_reach(lp, ln, tn.bounce_spread, pool.walls)
+			if c.reach >= REACH_LEAST:
+				kept.append(c)
+		clusters = kept
+	clusters.resize(mini(clusters.size(), int(r.bounce.get("cap", tn.max_bounces_per_room)) if pool.id != &"" else tn.max_bounces_per_room))
+	while pool.spots.size() > clusters.size():
+		pool.spots.pop_back().queue_free()
+	while pool.spots.size() < clusters.size():
 		var s := SpotLight3D.new()
-		s.name = "Bounce%d" % r.spots.size()
+		s.name = "Bounce%s%d" % ["" if pool.id == &"" else String(pool.id).to_pascal_case(), pool.spots.size()]
 		s.shadow_enabled = false
 		s.light_specular = 0.0
 		s.add_to_group(&"room_light_bounce")
 		r.building.add_child(s)
-		r.spots.append(s)
-	r.feeds.clear()
+		pool.spots.append(s)
+	pool.feeds.clear()
 	for i in clusters.size():
 		var c: Dictionary = clusters[i]
-		var s := r.spots[i]
+		var s := pool.spots[i]
 		var n: Vector3 = c.normal
 		var up := Vector3.UP if absf(n.y) < 0.9 else Vector3.FORWARD
 		s.global_transform = Transform3D(Basis.looking_at(n, up), (c.pos as Vector3) + n * tn.bounce_offset)
@@ -483,12 +727,52 @@ func _merge(r: Room) -> void:
 		s.light_color = col
 		s.spot_angle = tn.bounce_spread
 		s.spot_range = maxf(tn.bounce_reach_min, tn.bounce_reach * _reach_of(c.feeds))
+		if c.has("local"):
+			s.global_position = r.building.global_transform * (c.local as Vector3)
+			s.spot_range = minf(s.spot_range, float(c.reach))
 		s.spot_attenuation = tn.bounce_attenuation
 		s.spot_angle_attenuation = tn.bounce_angle_attenuation
 		s.light_volumetric_fog_energy = tn.bounce_haze
 		s.light_energy = 0.0
-		r.feeds.append(c.feeds)
-	_flicker(r, true)
+		pool.feeds.append(c.feeds)
+	_flicker_pool(pool, true)
+
+
+## A spot facing along a partition (a floor's, a ceiling's) moved at least NUDGE off it, into its room
+## (never past the room's middle).
+const NUDGE := 1.2
+## The least reach a spec room's bounce keeps after its partitions stop it (m).
+const REACH_LEAST := 1.0
+static func nudged(at: Vector3, n: Vector3, pool: Pool) -> Vector3:
+	for w: Array in pool.walls:
+		var axis := int(w[0])
+		if absf(n[axis]) >= 0.5:
+			continue
+		var out := float(w[2])
+		var want := minf(NUDGE, pool.box.size[axis] * 0.5)
+		if (float(w[1]) - at[axis]) * out < want:
+			at[axis] = float(w[1]) - out * want
+	return at
+
+
+## How far a shadowless spot at `at` facing `n` (half angle `spread` degrees, the building's space) may
+## reach before its cone crosses one of its room's partitions (B1): for a wall `h` in front whose
+## outward normal is `theta` from the spot's axis, the nearest point past it in the cone is
+## h / cos(max(0, theta - spread)); none if theta - spread >= 90 (the wall is behind the cone).
+static func clipped_reach(at: Vector3, n: Vector3, spread: float, walls: Array) -> float:
+	var reach := INF
+	for w: Array in walls:
+		var axis := int(w[0])
+		var out := float(w[2])
+		var h := maxf((float(w[1]) - at[axis]) * out, 0.05)
+		var u := Vector3.ZERO
+		u[axis] = out
+		var theta := rad_to_deg(acos(clampf(n.dot(u), -1.0, 1.0)))
+		var off := theta - spread
+		if off >= 90.0:
+			continue
+		reach = minf(reach, h / cos(deg_to_rad(maxf(off, 0.0))))
+	return reach
 
 
 func _reach_of(feeds: Array) -> float:
@@ -502,15 +786,20 @@ func _reach_of(feeds: Array) -> float:
 ## Each spot's energy from its lamps' light now (their flicker; a lamp gone out gives none till
 ## the next refresh merges it away).
 func _flicker(r: Room, force := false) -> void:
-	for i in r.spots.size():
+	for pool: Pool in r.pools.values():
+		_flicker_pool(pool, force)
+
+
+func _flicker_pool(pool: Pool, force := false) -> void:
+	for i in pool.spots.size():
 		var e := 0.0
-		for f: Array in r.feeds[i]:
+		for f: Array in pool.feeds[i]:
 			if not is_instance_valid(f[0]):
 				continue  # freed (a staged scene rebuilt): gone at the next refresh
 			var lamp := f[0] as OilLamp
 			if lamp._light and lamp._light.visible and not lamp.broken:
 				e += float(f[1]) * lamp._light.light_energy
-		var s := r.spots[i]
+		var s := pool.spots[i]
 		if force or absf(s.light_energy - e) > 0.005 * maxf(e, 0.01):
 			s.light_energy = e
 		if s.visible != (e > 0.0):
@@ -953,7 +1242,18 @@ func _haze(r: Room, delta: float) -> void:
 # --- for the tests and the lab -------------------------------------------------------------------
 
 func bounces_of(b: FalseFrontBuilding) -> Array[SpotLight3D]:
-	return (_rooms[b] as Room).spots if _rooms.has(b) else ([] as Array[SpotLight3D])
+	var out: Array[SpotLight3D] = []
+	if _rooms.has(b):
+		for pool: Pool in (_rooms[b] as Room).pools.values():
+			out.append_array(pool.spots)
+	return out
+
+
+## One spec room's bounces (B1), or the building's own (&"").
+func bounces_in(b: FalseFrontBuilding, room: StringName) -> Array[SpotLight3D]:
+	if not _rooms.has(b) or not (_rooms[b] as Room).pools.has(room):
+		return [] as Array[SpotLight3D]
+	return ((_rooms[b] as Room).pools[room] as Pool).spots
 
 
 func openings_of(b: FalseFrontBuilding) -> Array:
@@ -969,8 +1269,11 @@ func busy() -> bool:
 		if l.dirty:
 			return true
 	for r: Room in _rooms.values():
-		if r.merge_due or not r.pending.is_empty() or not r.probing.is_empty():
+		if not r.pending.is_empty() or not r.probing.is_empty():
 			return true
+		for pool: Pool in r.pools.values():
+			if pool.merge_due:
+				return true
 	return false
 
 
