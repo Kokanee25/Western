@@ -22,7 +22,7 @@ const VIEWS := {
 	"parlour": [Vector3(0.45, 2.75, 5.0), Vector3(2.6, 1.6, 0.6), 72.0, 19.0, true],
 	"workroom": [Vector3(9.3, 2.75, 7.0), Vector3(0.0, 2.2, 10.6), 72.0, 10.5, true],
 	# #1190: the workroom's props (bench, its rack, the planks) from the room's west end, the building lab's view looking away.
-	"bench": [Vector3(3.0, 2.7, 10.6), Vector3(8.2, 1.7, 6.3), 70.0, 10.5, true],  # (#1646: x 2.2 is the lumber room now: from the strip by the stair)
+	"bench": [Vector3(3.0, 2.7, 10.6), Vector3(7.9, 1.7, 6.85), 70.0, 10.5, true],  # (#1646: x 2.2 is the lumber room now: from the strip by the stair)
 	"stair": [Vector3(2.75, 2.8, 9.8), Vector3(6.2, -1.2, 9.8), 72.0, 12.0, true],
 	"coffins": [Vector3(9.1, 0.05, 8.0), Vector3(1.0, -0.9, 10.2), 74.0, 12.0, true],
 	"embalming": [Vector3(8.7, 0.05, 14.6), Vector3(4.0, -1.1, 11.8), 74.0, 12.0, true],  # (x 8.7: #1477's fluids shelf stands at 9.1)
@@ -53,13 +53,13 @@ const VIEWS := {
 	# bench corner, the bench standing out from the wall (the floor behind it), the carcass, the boards on the alley wall
 	# (software checks: from the coffin half's side the half filled the frame; from the front wall's west corner the
 	# showroom door's leaf did).
-	"workroom_east": [Vector3(5.0, 3.0, 6.3), Vector3(9.0, 1.55, 7.1), 70.0, 10.5, true],
+	"workroom_east": [Vector3(5.0, 3.0, 6.3), Vector3(9.0, 1.55, 7.4), 70.0, 10.5, true],
 	# #1517 U9: the bench's top close (`bench` sees it from 6 m: its tools read "pale illegible lumps"), from the room in front.
 	# (#1652: aimed higher, 1.95 -> 2.3: U13's critic saw the wall saws' blades with "no handles in frame")
-	"bench_close": [Vector3(7.5, 2.85, 7.55), Vector3(7.9, 2.3, 5.9), 58.0, 10.5, true],
+	"bench_close": [Vector3(7.6, 2.95, 8.0), Vector3(7.8, 2.1, 5.9), 58.0, 10.5, true],  # (#1692: the bench 0.6 m out: back to 0.8 m off its front edge)
 	# #1540 U11: the workroom's alley wall and the open floor by it (the saw horse, the planks, the second boards, a drift at
 	# the bench's end), in no view till now: from the carcass's side, west.
-	"workroom_west": [Vector3(3.6, 2.75, 6.2), Vector3(9.4, 1.55, 9.0), 70.0, 10.5, true],
+	"workroom_west": [Vector3(3.6, 2.75, 6.2), Vector3(9.4, 1.55, 9.4), 70.0, 10.5, true],
 }
 
 var out_dir := "build/undertaker_renders"
