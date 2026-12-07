@@ -11,6 +11,9 @@ extends SceneTree
 ## `--shuffle=SEED` (#1326) runs the files (after any shard's split) in an order shuffled by SEED
 ## (`--shuffle=random` picks one and prints it), so a test that only passes after another shows up by
 ## name; main's nightly runs it. Rerun the same order with the seed it printed.
+## `--order=test_a.gd,test_b.gd` (#1412) runs exactly those files in that order (a CI shard's, replayed:
+## tools/run_shard.py). `--list` prints the files a run would take (after --files, --shard, --shuffle) as
+## one `files: a,b,c` line and quits. Every run prints that line first, so a CI log says its order.
 ## `--repeat=N` (#1595) runs each chosen test N times over in this one process (a flake's odds).
 ## The physics repeats run to run only on one worker thread (#1595): Jolt steps the same with its
 ## pool at any size, but reports each body's contacts (and which it keeps past
@@ -117,6 +120,19 @@ static func pick_files(files: Array, chosen: String) -> Array:
 	return files.filter(func(f: String) -> bool: return want.has(f))
 
 
+## The files `--order=` names (whole names, commas between), in its order: a CI shard's own, replayed.
+## A name that isn't a test file is an error, as with `--files=`.
+static func order_files(files: Array, given: String) -> Array:
+	var out := []
+	for name: String in given.split(",", false):
+		var f := name.strip_edges()
+		if not files.has(f):
+			push_error("--order: no test file %s" % f)
+		elif not out.has(f):
+			out.append(f)
+	return out
+
+
 ## `files` in an order shuffled by `seed_n` (the same seed, the same order, on any machine).
 static func shuffled(files: Array, seed_n: int) -> Array:
 	var out := files.duplicate()
@@ -173,6 +189,8 @@ func _run() -> void:
 	var shuffle := ""
 	var leak_check := true
 	var repeat := 1
+	var order := ""
+	var list_only := false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--only="):
 			only = arg.substr(7)
@@ -184,6 +202,10 @@ func _run() -> void:
 			leak_check = false
 		elif arg.begins_with("--files="):
 			chosen = arg.substr(8)
+		elif arg.begins_with("--order="):
+			order = arg.substr(8)
+		elif arg == "--list":
+			list_only = true
 		elif arg.begins_with("--shard="):
 			shard = arg.substr(8)
 	var settings := root.get_node_or_null(^"Settings")
@@ -203,9 +225,16 @@ func _run() -> void:
 	var files := Array(DirAccess.get_files_at("res://tests")).filter(
 			func(f: String) -> bool: return f.begins_with("test_") and f.ends_with(".gd") and f != "test_case.gd")
 	files.sort()
-	if chosen != "":
+	var failed: PackedStringArray = []
+	_catcher.take()
+	if order != "":
+		files = order_files(files, order)
+	elif chosen != "":
 		files = pick_files(files, chosen)
 		print("files: %d chosen (--files)" % files.size())
+	# (a --files or --order name that isn't a test file fails the run: #1582 item 8)
+	for e in _catcher.take():
+		failed.append("run: %s" % e)
 	if shard != "":
 		var parts := shard.split("/")
 		var k := int(parts[0]) if parts.size() == 2 else 0
@@ -224,14 +253,17 @@ func _run() -> void:
 		var seed_n := randi() % 1000000 if shuffle == "random" else int(shuffle)
 		files = shuffled(files, seed_n)
 		print("order: shuffled by seed %d (rerun it: --shuffle=%d)" % [seed_n, seed_n])
+	print("files: %s" % ",".join(files))
+	if list_only:
+		OS.remove_logger(_catcher)
+		quit(1 if failed.size() > 0 else 0)
+		return
 	var leaks: RefCounted = (load("res://tests/leak_check.gd") as GDScript).new() if leak_check else null
 	var known := load_known_leaks()
 	var leaked_files: PackedStringArray = []
 	var ran_files := 0
 	var passed := 0
-	var failed: PackedStringArray = []
 	var started := Time.get_ticks_msec()
-	_catcher.take()
 	for file in files:
 		var file_started := Time.get_ticks_msec()
 		_fresh_start()
@@ -276,14 +308,21 @@ func _run() -> void:
 					failed.append(f)
 					print("  FAIL %s" % f)
 		await case.after_all()
-		for e in _catcher.take():
-			failed.append("%s: script error after its tests: %s" % [file, e])
 		case.queue_free()
 		await process_frame
+		# (what the file's teardown logged is its own, not the next file's: #1582 item 8)
+		for e in _catcher.take():
+			failed.append("%s: script error after its tests: %s" % [file, e])
 		if leaks:
 			# (no frames of its own: what the file queue_freed went at the frame's end, and every later file
 			# starts on the frame it always did; a file sensitive to that is #1326's next red)
+			# (compared as the next file will find it, its fresh start made: what GameReset clears and the
+			# settings the runner puts back aren't this file's leaks, #1412)
+			_fresh_start()
 			var left: PackedStringArray = leaks.call(&"leaks", root)
+			var orphans: int = leaks.call(&"orphans")
+			if orphans > 0:
+				print("  orphans %s: %d nodes made and neither in the tree nor freed" % [file, orphans])
 			leaks.call(&"free_system_nodes", root)
 			if not left.is_empty():
 				leaked_files.append(file)
@@ -295,6 +334,8 @@ func _run() -> void:
 				leaks.call(&"free_leaks", root)
 			elif known.has(file):
 				print("  clean %s: listed in config/test_leaks.json but left nothing behind (take it off)" % file)
+			for e in _catcher.take():
+				failed.append("%s: script error as it was cleared away: %s" % [file, e])
 		# Read by tools/test_times.py to refresh config/test_times.json (#1015).
 		print("  time %s %.1fs" % [file, (Time.get_ticks_msec() - file_started) / 1000.0])
 
@@ -308,6 +349,7 @@ func _run() -> void:
 	for f in failed:
 		print("  - %s" % f)
 	await _quit_as_the_game_does()
+	OS.remove_logger(_catcher)
 	quit(1 if failed.size() > 0 else 0)
 
 

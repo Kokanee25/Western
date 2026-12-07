@@ -47,6 +47,17 @@ static func invalidate() -> void:
 	_frame = -1
 
 
+## Nothing kept from the world that's gone (GameReset.clear_world, #1412): a look on a new world's first
+## frame gathered afresh, not handed the last world's men, freed.
+static func clear() -> void:
+	_frame = -1
+	_tree = null
+	people.clear()
+	_pos.clear()
+	_index.clear()
+	_cells.clear()
+
+
 ## The people this frame (gathered at the first ask of the frame).
 static func refresh(tree: SceneTree) -> void:
 	var f := Engine.get_physics_frames()

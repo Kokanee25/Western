@@ -276,8 +276,9 @@ jobs:
           # it repeats, at no cost in time (the tests wait on the main thread). tests/run_tests.gd.
           printf '[threading]\nworker_pool/max_threads=1\n' > override.cfg
           echo "Shard ${{ matrix.shard }}/8 shuffled by seed ${{ github.run_number }}: rerun with" \
-            "--shard=${{ matrix.shard }}/8 --shuffle=${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
-          ~/godot/godot --headless --fixed-fps 60 -s res://tests/run_tests.gd -- \
+            "python3 tools/run_shard.py --shard=${{ matrix.shard }}/8 --shuffle=${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
+          # (the valley's tests each in their own process, as build.yml's: #1412, tools/run_shard.py)
+          python3 tools/run_shard.py --godot="$HOME/godot/godot" \
               --shard=${{ matrix.shard }}/8 --shuffle=${{ github.run_number }}
 
   # A red night says so where Sean looks (#863: the soak was red two weeks and blocked nothing):
