@@ -45,6 +45,46 @@ animation hands over to the active ragdoll.
   and steered by whoever plays them; a clip's turning is in its pelvis, the node never turns with it.
   First used 2026-10-24 for the card cheat (`config/moments/card_cheat.json`).
 
+## Cleaning takes (the mocap week and after; #1413)
+
+**Sean:** put the day's takes (Rokoko Vision or Move One FBX, as exported) in `assets/mocap/raw/<date>/`,
+e.g. `assets/mocap/raw/2026-12-14/`, named by the shot list (`knock_door_01.fbx`). Commit them on a
+branch (or drop them in the Studio if they're big; nothing paid or licensed goes in this public repo).
+That's all: a session does the rest.
+
+**A session:** one command (needs the game's `tools/setup.sh` and the Studio's for Blender's bpy venv):
+
+```sh
+tools/mocap/clean_takes.sh assets/mocap/raw/2026-12-14            # every take: retarget, clean, report
+tools/mocap/film.sh build/mocap/2026-12-14 [--only=knock_door_01]  # before | after on the game's men, mp4
+```
+
+1. **Retarget** (Blender, `tools/mocap/retarget_takes.py`): each take onto our 17 segments as captured
+   (`tools/blender/retarget_motion.py`'s bone matching; Rokoko's, Move's, Mixamo's, CMU's, SMPL's and
+   Uthana's skeletons are read by name), the still ends trimmed → `build/mocap/<date>/raw/<take>.json`.
+2. **Clean** (headless Godot, `tools/mocap/mocap_clean.gd`, on the game's own rig, so what it fixes is
+   what the game plays): jitter off by a speed-adaptive filter (a still hand smoothed hard, a draw or a
+   blow keeps its speed); the feet's contacts found; a **physics filter** (a "flight" too flat for a body
+   in the air becomes a step; a stood man whose centre of mass stays outside his feet longer than a
+   stumble is moved back over them; seated takes skip it); then the **feet locked** (a standing foot's
+   heel or toe held where it went down, its heading held, its sole on the floor; the hips lowered where
+   the leg can't reach) → `assets/animations/mocap/<date>/<take>.json`, which `HumanBody.play_clip`
+   plays as `mocap/<date>/<take>`.
+3. **Report**: one line a take (slide, under the floor, jitter, snap, off balance; before → after) and
+   `build/mocap/<date>/report.json`. It exits 1 if a take still slides over 5 cm or sinks over 1 cm:
+   look at that take's film.
+
+**A take's own notes** (`notes.json` beside the takes, optional): `{"knock_door_01": {"balance": false}}`
+when he leans on something (a wall, the bar: his hands hold him, so the balance filter mustn't); also
+`"seated": true`, `"cut": [from_s, to_s]` (keep part of a long take), `"trim": 0` (keep its still ends),
+`"take": "file.fbx"` (several clips cut from one file), `"rest": "file"` (a file of the same character
+for a source without its rest pose), `"strike": "foot_r", "event": "strike:auto"` (a kick's mark),
+`"credit"`, `"skip": true`, and `"dials": {...}` to change any of `config/mocap_clean.json` for that take.
+
+Dials: `config/mocap_clean.json`. Test: `tests/test_mocap_clean.gd` (a seeded clip with sliding, sunk,
+shaking feet and a fast arm swing comes out locked, on the floor, smooth and as fast). Then pick the
+best take of each move as before (`assets/animations/README.md`) and name it into the game.
+
 ## Shot list
 
 ### Batch 1 — M2, bodies and gunfights (~10)
