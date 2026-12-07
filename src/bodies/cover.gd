@@ -79,11 +79,26 @@ class Search:
 	var _ctx := {}
 	var _i := 0
 	var _pick: Pick = null  # the chunk under way
+	## A climb search's ways up (`climb_search`): his ways to the town's places asked a place a piece
+	## (Waypoints.routes_from in its parts, as Pick's WAYS: whole, 14-22 ms of one tick in saloon B's
+	## fight; #1604), then the spots up there listed from them, before any spot is tried.
+	var _climb_ways := false
+	var _asks: Array[StringName] = []
+	var _ask_i := 0
+	var _starts: Array[StringName] = []
 
 	## `budget`: this step's (a fresh STEP_MS / STEP_ASKS one if null).
 	func step(per_tick := 120, budget: WorkBudget = null) -> bool:
 		if budget == null:
 			budget = WorkBudget.new(Cover.STEP_MS, Cover.STEP_ASKS)
+		while _climb_ways:
+			var a0 := Cover.asked + Waypoints.asked
+			_climb_piece()
+			budget.spend(Cover.asked + Waypoints.asked - a0)
+			if not _climb_ways and _cands.is_empty():
+				return true  # nowhere up there he can get to (`no_up`)
+			if budget.over():
+				return false
 		while true:
 			if _pick == null:
 				var chunk := _cands.slice(_i, _i + per_tick)
@@ -127,6 +142,28 @@ class Search:
 		Cover._round_us += Time.get_ticks_usec() - t0
 		Cover._round_asks += Cover.asked + Waypoints.asked - a0
 		return done
+
+	## A climb search's ways, one place asked (`start_ok`); after the last, the ways on and the spots.
+	func _climb_piece() -> void:
+		if _ask_i < _asks.size():
+			var n := _asks[_ask_i]
+			_ask_i += 1
+			if _places.start_ok(_space, _from, n, _exclude):
+				_starts.append(n)
+			return
+		_ctx.routes = _places.routes_on(_from, _starts)
+		_climb_ways = false
+		_asks = []
+		Cover._climb_spots(self)
+
+	## A climb search's ways asked to the end now (`has_up`'s answer at once).
+	func climb_ways_now() -> void:
+		while _climb_ways:
+			_climb_piece()
+
+	## A climb search that found no floor above he can get to (once its ways are asked).
+	func no_up() -> bool:
+		return not _climb_ways and _cands.is_empty()
 
 
 ## Whether the men's searches share one budget a tick (`Search.step_shared`); off only for the
@@ -353,8 +390,20 @@ static func climb_search(world: Node3D, from: Vector3, threat_eye: Vector3, thre
 	s._ctx.threat_feet = threat_feet
 	s._ctx.screen = tune.screen
 	s._ctx.screen_above = threat_feet.y + tune.rise
-	var routes := places.routes_from(s._space, from, exclude)
-	s._ctx.routes = routes
+	# His ways to the town's places, asked a place a piece as the search steps (`_climb_piece`: the
+	# same ways as Waypoints.routes_from), then the spots (`_climb_spots`).
+	s._asks = places.routes_asks(from)
+	s._climb_ways = true
+	return s
+
+
+## A climb search's spots, from its ways (`climb_search`).
+static func _climb_spots(s: Search) -> void:
+	var places := s._places
+	var from := s._from
+	var tune: ClimbTuning = s._ctx.climb
+	var threat_feet: Vector3 = s._ctx.threat_feet
+	var routes: Dictionary = s._ctx.routes
 	var floor_y := maxf(from.y, threat_feet.y) + tune.rise
 	var up := {}
 	for n: StringName in routes:
@@ -381,11 +430,12 @@ static func climb_search(world: Node3D, from: Vector3, threat_eye: Vector3, thre
 				for k: float in tune.across:
 					s._cands.append(q + side * k)
 	s._cands = _dedupe(s._cands)
-	return s
 
 
-## Is the floor above anywhere he can get to? (A climb search with no spots to try.)
+## Is the floor above anywhere he can get to? (A climb search with no spots to try; its ways asked
+## now if they aren't yet: a brain that can wait steps them and asks `no_up` when it's done.)
 static func has_up(s: Search) -> bool:
+	s.climb_ways_now()
 	return not s._cands.is_empty()
 
 
