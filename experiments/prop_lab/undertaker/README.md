@@ -332,6 +332,26 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   boards, coffin half and saw horse far from the bench corner, the litter "a path", the bench top unworn at room light (M3). The
   fine layer's `sawdust_dry` drew white: re-baked in `shaving_deep`; its 4 mm dust lobes still drew pale blue-white in either finish (`undertaker-u13b`): left out (`_fine(keep_dust=)`), the chips kept; not re-judged.
 
+## U14, the corner closed up, the saws steel (#1652)
+
+- **The wall saws:** their blades a part of their own (`Blades` in `tool_rack`) in a new finish `saw_hung` (metal.py: grey steel
+  at metal 0.35, rough 0.5, freckled): in `steel` (metal 0.8) they mirrored the dark wall boards, "pure black silhouettes".
+  The rack down 1.95 -> 1.85 and `bench_close` aimed at 2.3 (was 1.95), so the handles and their brass nuts are in its frame.
+- **Pulled to the bench:** `boards_alley` from the alley wall's z 9.8 to beside the bench's east end (9.41, 7.17), between
+  the wall lamp (z 6.3) and the window (from 7.75); `drift_wall` into the corner at the bench's end (z 6.1); the clamp rack
+  from beyond the showroom's door (3.45) to the wall over the bench's west end (6.1, 1.8), beside the tool rack, over the
+  broom. The coffin half stays at (3.9, 7.6): toward the bench it meets the showroom door's walk (x 4.9) and the carcass's
+  trestles (from 6.33), and its `lid` place, drift and litter go with it. Bodies unchanged.
+- **The litter** (`floor_litter`, both): its shavings heaped at its two ends against the works it joins (clumps weighted
+  1.5 and 1.1 there, piled up to 1.4 cm), its middle three light clumps and 12 strays (30); offcuts 2 wedges and 2 ends
+  (5 and 4), both in the end heaps; nails 5 (10).
+- **The bar clamps** (`coffin_carcass`'s `Iron`, `clamp_rack`'s `Bars`): `iron_grey` (a dull grey mill-scaled iron) for
+  `cast_iron`'s black; the carcass's bar deeper (50 by 20 mm), its screw threaded (a ring each 4 mm) through a boss, a
+  tommy bar through its end.
+- **For art's M3** (#1631) the U13 list stands (grime darkest at the back and in the tool well, oil and handling sheen along
+  the front edge, glue runs down the apron under the vise, a paler scrubbed patch where the planing's done, cut marks across
+  the grain); add: a dark ring where the glue pot and the oil can stand, and the top's front edge rounded over by wear.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
