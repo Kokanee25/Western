@@ -1,6 +1,7 @@
 {
 	"_doc": "The undertaker and cabinetmaker's (#1141, Sean's brief; #1174 steps 2-6; the building lab's fifth). Format 1 (../../experiments/building_lab/FORMAT.md) with what a cellar of rooms needs (each marked NEW, built in step 3). Target sheet: experiments/building_lab/undertaker/sheet/ (Sean OK 2026-11-23, #1173); Sean's answers on #1171: white clapboard, near-black trim; a 32 x 50 ft one-storey false-front shop with a low loft on the lot's WEST half, the yard east with a wagon gate and the hearse shed at its back; the cellar under the back half by a steep stair through a hatch in the workroom and by bulkhead doors in the yard against the east wall. Sizes from this spec only, never off the pictures (README's list of where the sheet strays). Written by make_spec.py. SPACE: on its north-side lot the building faces south (facing 180), so its x runs from its EAST corner (the yard's) westward, its z back (north) from the front wall's outer stud face; the side walls are named by what they face, 'yard' (east) and 'alley' (west).",
 	"format": 1,
+	"use": {"years": 20, "clean": 0.25, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): twenty years of sawdust and lime in the workroom; the front rooms dusted for the mourners."},
 	"id": "undertaker",
 	"identity": {
 		"owner": "the town's undertaker and cabinetmaker, a quiet careful man who came up from Denver with a wagon of tools in 1880; he makes the town's furniture and its coffins, and buries its dead",

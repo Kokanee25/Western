@@ -686,6 +686,9 @@ spec["sources"] = [
     "Mine timbering (the drift): three-piece sets of a cap and two legs on a sill, lagged (Peele, Mining Engineers' Handbook's 1918 summary of 1870s-80s practice; Colorado's 'drift sets' 4-5 ft apart)",
 ]
 
+# How dusty its rooms are (#1576, SunShafts.dust_of).
+spec["use"] = {"years": 1, "clean": 0.85, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): a year old and kept: swept and dusted every morning."}
+
 out = ROOT / "config/buildings/hotel.json"
 out.write_text(json.dumps(spec, indent="\t") + "\n")
 print("wrote", out, len(out.read_text()), "bytes")

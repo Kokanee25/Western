@@ -223,6 +223,9 @@ mat["surfaces"] = surf
 s["materials"] = mat
 s["sources"] = d["sources"]
 
+# How dusty its rooms are (#1576, SunShafts.dust_of).
+s["use"] = {"years": 6, "clean": 0.6, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): swept for Sunday."}
+
 out = os.path.join(ROOT, "config", "buildings", "church.json")
 json.dump(s, open(out, "w"), indent=1)
 print("wrote", out, os.path.getsize(out), "bytes")

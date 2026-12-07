@@ -23,19 +23,18 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (`critic.py cheap`, `--refs=<Studio>/references`) for whole views. Judges vary about a grade run to run.
 
 ## Open
-- **Main Street dressed** (#1304): `ValleyStreetDressing` (`config/valley_street.json`); width on #1307. Traps: spots' ways to the steps' head; wagons stand on 4 of 5 feet.
+- **Main Street dressed** (#1304): `ValleyStreetDressing` (`config/valley_street.json`); width on #1307.
 - **Buildings in mission order** (#765): doctor's office done, in his paints (`experiments/building_lab/doctor/`,
   `RECIPE.md`); **the jail done** (#811, steps 1-6; `experiments/building_lab/jail/` README, on its valley lot).
-  **The jail's stone and form** (#860, PR #927): the stepped parapet with corner piers, the cell wing a metre lower,
-  the 7 ft yard wall, proud sills, lintels and coping, the walk stopping at the building. **The general store (#858): steps 1-3 done**
+  **The general store (#858): steps 1-3 done**
   (`experiments/building_lab/store/` README: bodies 38,185 of 65,536; render CPU 1.5-2.4 ms (cellar 5.4, over); its cellar dug in the valley (#1266); the rear's gabled wing is Sean's call). **Lit** (#1053): a `Storefront` (PARTS.md), RealLook `exposure_indoor` 1.7, a pale beaded ceiling. **Hollis's** (#1074): pale posts and beams, A. P. HOLLIS gilded on the show windows (`Storefront.gilt`), kit goods in the windows (real stock #1076); the dark brackets are Sean's call;
   saloon B is Fable's (#848: step 1 done, below).
-- **The church** (#1203, `church/` README r7): open truss nave. Open: #1217 (ceiling), #1202 q2 (pews). Render: swap + lavapipe.
+- **The church** (#1203, `church/` README r7): open truss nave. Open: #1217 (ceiling), #1202 q2 (pews).
 - **The hotel** (#1220, #1226, #1247; `hotel/` README, `make_spec.py`): layout A and the kitchen wing built in the lab (15.7k members, cap 16k); P7-P9 approved; `results/2026-11-25_r2`: stair hall good indie, the rest cheap. Not on its lot till #1227. Next: P7's far hue, the dressing (prop lab), plaster #1225.
-- **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README, `make_spec.py`, `crowd_bench.gd`): built, on its lot (a town extra), tested; sawn, the middle bay falls on the bar. Crowd bench: no deaths, ~20 of 40 go down; the men are over the people budget (~2.5x) and the fall's worst frame is over 100 ms (gameplay's for Payday). Not dressed: #1222's casks and bottles.
-- **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged: R3 `hewn_pine_log`, R4 `fieldstone_rubble` (unapproved: no yardstick), pines and grass by ValleyScatter's `place` rule, the spring on posts. Left: golden light, thinner pines, chimney courses, yard props.
-- **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec (861 members); Joe reaches Kett 10/10. Not built: patches, shutter, guys. Kit: #1263.
-- **The undertaker's** (#1174, `undertaker/` README): built, cellar dug (`CellarDig`), props in. Grim (#1187): `PastStains`, CellarHaze. Damp: Sean (#1197); trim wants `painted_black_trim`. **Cellar lit** (#1502): `CellarAmbient` (`light.cellar_fill`), `CellarSeal`, flags in `courses`, RealLook `ssao_light_indoor`. Bounced by room (B1). Left: the floor's own stone (#928). **Lumber room** (#1646): a board partition at x 2.6 (`work_lumber`, rough, an arch on the stair walk z 9.8; not 3.25: the stair's head is x 3.33); workroom ~44 m², the side door and yard window in the lumber room. No workroom goldens exist.
+- **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README): built, on its lot, tested; its crowd is over the people budget (~2.5x) and the fall's worst frame over 100 ms (gameplay's). Not dressed: #1222.
+- **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged (R3, R4 unapproved). Left: golden light, thinner pines, chimney courses, yard props.
+- **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec. Not built: patches, shutter, guys.
+- **The undertaker's** (#1174, `undertaker/` README): built, cellar dug (`CellarDig`), props in. Grim (#1187): `PastStains`, CellarHaze. Damp: Sean (#1197); trim wants `painted_black_trim`. **Cellar lit** (#1502): `CellarAmbient` (`light.cellar_fill`), `CellarSeal`, flags in `courses`, RealLook `ssao_light_indoor`. Bounced by room (B1). Left: the floor's own stone (#928).
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1 approved new/few/old, PL1 new/few/old, PL2 new/few
   (judge `2026-12-04_stone_scan_r5`); drawn in the jail, the doctor's chimneys, the undertaker (its cellar a PL2 region). PL2 old
   fails check 3: a dotted halftone where the wash meets bare stone, and a straight cut edge to the bared patch (after slice). Traps:
@@ -51,16 +50,16 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   dig moves the card set's ground). Doors swing clear (`Checks.door_swings`, `test_building_doors.gd`, #1266). Traps: RECIPE "A
   two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short (restore from git).
 - **The two shared systems** (#953, Sean 2026-12-05; briefs merged by #1579): `docs/briefs/bounce-light.md` (RoomLight grown into
-  each room's bounce. B1 (#1574): `light.bounce` pools by room (the undertaker's cellar), 10 rays, drawn albedo, partitions clip.
-  B2 (#1611): `bounce.fill` (undertaker, doctor, store, saloon B): each probe's fill from its lamps' flux, albedo, enclosure,
-  `fill_gain` 4 (1 the physics: the grade ate it); one fill a probe, not a room (the saloon's walls even at night). Next B3, breaks
-  and fire. Renders: the labs' valley renders build only a region, #1615, ~9.6-11.6 GB) and `material-layers.md` (one
   each room's bounce. B1 (#1574) pools by room, drawn albedo. B2 (#1611) `bounce.fill`: each probe's fill from its lamps' flux,
   albedo, enclosure, `fill_gain` 4; one fill a probe, not a room. B3 (#1629): breaks re-cast the lamps that saw them, holes probed
   at 0.4 and 0.7 s, `charred_albedo`, FireSystem's lights in the fill; film `saloon_b/break_film.gd` (the missions table sets dawn:
   it holds the hour). Next B4, on for good. Trap: the valley under lavapipe needs >16 GB: interiors on the GPU runner) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
 
+- **Sun shafts and dust** (#1576; LAYOUT "src/render" "Sun shafts"): `SunShafts` beams through every building's doors,
+  windows, holes and board gaps, motes in them; dust from the spec's `use` until #1631's wear context takes it. Sean's
+  call on #1664 (keep, warmer and tighter, or stronger). Traps: judge on the GPU runner (lavapipe shows them faint);
+  bright kept rooms (the store) barely show them; `--sun-dust-parts=debug3` shows where the depth hides a box.
 - **Building sizes** (#1640, `docs/reviews/2026-12-building-sizes.md`): saloon B's bar room 53 x 44 ft at 18-20 m² a person at
   its peak; recommended: 12 ft narrower + regulars, the undertaker's workroom split, the jail office partitioned, the store
   filled. Sean's picks (#1641): 1B 2B 3B 4A; issues #1644-#1650. The undertaker's (#1646) done.

@@ -165,6 +165,11 @@ var library_motion := true
 ## has looked; not saved. For one run `-- --room-light=on|off`; the look address
 ## `settings.room_light` (the screenshots' --variants, the bridge's `set`).
 var room_light := false
+## Dust in the sunlight indoors (SunShafts, art, #1576): shafts through the windows and board gaps,
+## motes in them. `full`, `low` (fewer motes and steps) or `off`; saved. For one run
+## `-- --sun-dust=full|low|off`; the look address `settings.sun_dust`.
+const SUN_DUST: Array[StringName] = [&"full", &"low", &"off"]
+var sun_dust := &"full"
 ## Which world the game loads (docs/briefs/valley-plan.md §12, G1): `valley`, the new town
 ## (config/valley.json, scenes/valley.tscn; ValleyLayout), or `town`, the old Main Street
 ## (scenes/test_street.tscn). Only one is ever loaded: main.tscn swaps its street for the valley
@@ -234,6 +239,8 @@ func _ready() -> void:
 			library_motion = a.substr(17) == "on"
 		elif a.begins_with("--room-light="):
 			room_light = a.substr(13) == "on"
+		elif a.begins_with("--sun-dust="):
+			set_sun_dust(StringName(a.substr(11)), false)
 		elif a.begins_with("--physics-thread="):
 			set_physics_thread(a.substr(17) == "on")
 		elif a.begins_with("--render-thread="):
@@ -415,6 +422,7 @@ func load_from_disk(path := PATH) -> void:
 		quantise_once = cfg.get_value("video", "quantise_once", quantise_once)
 		surface_blocks = cfg.get_value("video", "surface_blocks", surface_blocks)
 	real_look = bool(cfg.get_value("video", "real_look", real_look))
+	set_sun_dust(StringName(cfg.get_value("video", "sun_dust", String(sun_dust))), false)
 	# 7: the real look the default (#641): saved off while the painted look was the default.
 	if look_version < 7:
 		real_look = true
@@ -442,6 +450,7 @@ func save_to_disk(path := PATH) -> void:
 	cfg.set_value("video", "quantise_once", quantise_once)
 	cfg.set_value("video", "surface_blocks", surface_blocks)
 	cfg.set_value("video", "real_look", real_look)
+	cfg.set_value("video", "sun_dust", String(sun_dust))
 	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("controls", "stick_look_speed", stick_look_speed)
 	cfg.set_value("controls", "touch_look_sensitivity", touch_look_sensitivity)
@@ -500,6 +509,13 @@ func set_real_look(on: bool) -> void:
 ## RoomLight on or off (it follows on its next frame). Not saved.
 func set_room_light(on: bool) -> void:
 	room_light = on
+
+
+## Dust in the sunlight indoors: full, low or off (SunShafts follows on its next frame).
+func set_sun_dust(level: StringName, save := true) -> void:
+	sun_dust = level if level in SUN_DUST else &"full"
+	if save:
+		_changed()
 
 
 ## The simulated fire's flipbooks on or off (FireFX.flipbooks; burning members change over as

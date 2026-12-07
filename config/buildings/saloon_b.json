@@ -1,6 +1,7 @@
 {
 	"_doc": "Saloon B, the corner saloon (The New Occidental; #772, Sean's answers of 2026-11-10 in docs/briefs/saloon-design.md; step 1 of #848: the spec and the frame). Format: experiments/building_lab/FORMAT.md. Sizes come from this file, never off the pictures (saloon_b/sheet, saloon_b/concept.json are the target). Metres in the building's own space. It stands on a NORTH-side lot facing south (facing 180), so x runs from its EAST corner (the yard, x 0) to the North-South Street (x 16.46), z back from Main Street's front wall, y up from the ground at the walk's street edge. Walls are named by what they face: front (Main Street), side (the North-South Street), yard (east), back. 54 x 72 ft, two storeys: 13 ft floor to floor below (the fall over the gallery's rail, #759), 11 ft above.",
 	"format": 1,
+	"use": {"years": 8, "clean": 0.35, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): swept each morning; the street's dust and the smoke back by noon."},
 	"id": "saloon_b",
 	"identity": {
 		"owner": "The New Occidental's owner, who built the whole corner in 1881 and meant to stay",

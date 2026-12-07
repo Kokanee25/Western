@@ -1,0 +1,146 @@
+// The sun through an opening, in the room's dusty air (#1576; SunShafts builds the mesh).
+// Each shaft is an oblique box: the lit part of an opening (a window's, a board gap's, a hole's)
+// pushed along the sun's direction into the room. Its vertices carry the map from world space into
+// the box's own unit cube (CUSTOM0-2: three rows) and its size (CUSTOM3: strength, |u|, |v|, |length|).
+// Per pixel the view ray's run inside the box is worked out analytically (a slab test in the unit
+// cube: the map is affine, so the ray's parameter is the same in both), cut short by the scene's
+// depth, and the dust along it is summed in a few steps: soft at the shaft's edges (the sun's own
+// penumbra widening with distance), in slow clumps, scattered forward (Henyey and Greenstein 1941).
+// Only the exit fragment draws (the entry face discards), whichever way the faces wind, so a pixel
+// counts its shaft once, and the camera inside one still sees it.
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, depth_test_disabled, cull_disabled, fog_disabled, shadows_disabled;
+
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
+// The sun's light (colour x energy, linear) and the way it travels.
+uniform vec3 sun_light = vec3(0.0);
+uniform vec3 sun_dir = vec3(0.0, -1.0, 0.0);
+// The building's dust (0-1) x the tuning's gain.
+uniform float gain = 0.0;
+uniform float phase_g = 0.55;
+uniform float phase_share = 0.7;
+uniform float edge_soft = 0.012;
+uniform float penumbra = 0.0093;
+uniform float fade_in = 0.12;
+// Light lost a metre along the shaft (ln 2 / half length).
+uniform float extinction = 0.08;
+uniform float clump_scale = 0.55;
+uniform float clump = 0.55;
+// Steps along the ray (at most MAX_STEPS). A float: a loop bound by an int uniform crashed llvmpipe
+// (lavapipe, #1576), so the loop's bound is a constant and it breaks early.
+uniform float steps = 8.0;
+const int MAX_STEPS = 12;
+
+varying flat vec4 row0;
+varying flat vec4 row1;
+varying flat vec4 row2;
+varying flat vec4 info;
+
+void vertex() {
+	row0 = CUSTOM0;
+	row1 = CUSTOM1;
+	row2 = CUSTOM2;
+	info = CUSTOM3;
+}
+
+// An integer hash (no sine: a sine hash on a lattice differs across GPUs, the stone's trap).
+float hash31(vec3 p) {
+	uvec3 q = uvec3(ivec3(floor(p)) + ivec3(4096));
+	uint h = q.x * 1597334677u ^ q.y * 3812015801u ^ q.z * 2741598923u;
+	h = (h ^ (h >> 16u)) * 2246822519u;
+	h ^= h >> 13u;
+	return float(h & 0xffffu) / 65535.0;
+}
+
+float value_noise(vec3 p) {
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = mix(hash31(i), hash31(i + vec3(1, 0, 0)), f.x);
+	float b = mix(hash31(i + vec3(0, 1, 0)), hash31(i + vec3(1, 1, 0)), f.x);
+	float c = mix(hash31(i + vec3(0, 0, 1)), hash31(i + vec3(1, 0, 1)), f.x);
+	float d = mix(hash31(i + vec3(0, 1, 1)), hash31(i + vec3(1, 1, 1)), f.x);
+	return mix(mix(a, b, f.y), mix(c, d, f.y), f.z);
+}
+
+float edge(float x, float s) {
+	return smoothstep(0.0, s, x) * smoothstep(0.0, s, 1.0 - x);
+}
+
+// A trial's flat colour over every box (`-- --sun-dust-parts=debug`): where the shafts are.
+uniform float debug = 0.0;
+
+void fragment() {
+	if (debug > 0.0 && debug < 1.5) {
+		ALBEDO = vec3(debug, 0.0, debug);
+	} else {
+		// The camera and this fragment from the view matrix and VERTEX (the same frame the depth is in).
+		vec3 cam = INV_VIEW_MATRIX[3].xyz;
+		vec3 d = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz - cam;
+		vec3 uo = vec3(dot(row0.xyz, cam) + row0.w, dot(row1.xyz, cam) + row1.w, dot(row2.xyz, cam) + row2.w);
+		vec3 ud = vec3(dot(row0.xyz, d), dot(row1.xyz, d), dot(row2.xyz, d));
+		vec3 safe = mix(vec3(1e-6), vec3(-1e-6), lessThan(ud, vec3(0.0)));
+		vec3 inv = 1.0 / mix(ud, safe, lessThan(abs(ud), vec3(1e-6)));
+		vec3 t0 = -uo * inv;
+		vec3 t1 = (vec3(1.0) - uo) * inv;
+		vec3 tmin = min(t0, t1);
+		vec3 tmax = max(t0, t1);
+		float s_enter = max(max(tmin.x, tmin.y), tmin.z);
+		float s_exit = min(min(tmax.x, tmax.y), tmax.z);
+		// The entry face (this fragment is where the ray goes in): the exit face draws it.
+		if (abs(s_enter - 1.0) < abs(s_exit - 1.0)) {
+			discard;
+		}
+		float s_in = max(s_enter, 0.0);
+		float depth = textureLod(depth_tex, SCREEN_UV, 0.0).r;
+	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		vec4 vp = INV_PROJECTION_MATRIX * vec4(vec3(SCREEN_UV, depth) * 2.0 - 1.0, 1.0);
+	#else
+		vec4 vp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
+	#endif
+		vp.xyz /= vp.w;
+		float s_scene = length(vp.xyz) / max(length(VERTEX), 1e-4);
+		float s_out = min(s_exit, s_scene);
+		if (debug > 2.5) {
+			ALBEDO = vec3(s_scene <= s_in ? 1.0 : 0.0, (s_exit - s_in) * length(d) * 0.5, clamp(s_scene * 0.25, 0.0, 1.0));
+		} else if (s_out <= s_in) {
+			discard;
+		}
+		float dist = length(d);
+		float run = (s_out - s_in) * dist;
+		// A step's jitter (interleaved gradient noise; the anti-aliasing averages it).
+		float jit = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+		float acc = 0.0;
+		float len = max(info.w, 0.01);
+		float n_steps = clamp(floor(steps), 1.0, float(MAX_STEPS));
+		for (int i = 0; i < MAX_STEPS; i++) {
+			if (float(i) >= n_steps) {
+				break;
+			}
+			float s = mix(s_in, s_out, (float(i) + jit) / n_steps);
+			vec3 u = uo + ud * s;
+			float along = clamp(u.z, 0.0, 1.0) * len;
+			float spread = edge_soft + penumbra * along;
+			float lit = edge(u.x, min(spread / max(info.y, 1e-3), 0.5)) * edge(u.y, min(spread / max(info.z, 1e-3), 0.5));
+			lit *= smoothstep(0.0, fade_in, along) * exp(-extinction * along);
+			// The far end fades (a shaft cast long stops on what it meets, the depth does the rest).
+			lit *= 1.0 - smoothstep(0.92, 1.0, u.z);
+			vec3 p = cam + d * s;
+			float n = value_noise(p / clump_scale + vec3(0.0, TIME * 0.015, TIME * 0.01));
+			lit *= mix(1.0, n * 1.6, clump);
+			acc += lit;
+		}
+		acc *= run / n_steps;
+		// Scattered toward the eye: the angle between the sun's way and the way back to the camera.
+		float c = dot(sun_dir, -d / max(dist, 1e-4));
+		float g = phase_g;
+		float hg = (1.0 - g * g) / pow(max(1.0 + g * g - 2.0 * g * c, 1e-4), 1.5);
+		float phase = mix(1.0, hg, phase_share);
+		if (debug < 2.5) {
+			ALBEDO = sun_light * (gain * info.x * phase * acc);
+		}
+		if (debug > 1.5 && debug < 2.5) {
+			ALBEDO = vec3(0.25, clamp(run, 0.0, 1.0) * 0.5, clamp(acc, 0.0, 1.0) * 0.5);
+		}
+	}
+}

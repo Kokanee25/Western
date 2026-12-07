@@ -1,6 +1,7 @@
 {
  "_doc": "The hideout's line shack (#1091, Sean 2026-11-25): Kett's cabin in No Justice. Written by experiments/building_lab/line_shack/gen_spec.py (never by hand); its plan and the walk are that folder's README.",
  "format": 1,
+ "use": {"years": 25, "clean": 0.0, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): never swept: rough men a season at a time."},
  "id": "line_shack",
  "identity": {
   "owner": "nobody's now: an old cow-camp line shack of a range outfit that went under; Kett's crew (five men) hole up in it between jobs",

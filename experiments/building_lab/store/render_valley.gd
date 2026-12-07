@@ -11,6 +11,8 @@ extends SceneTree
 ##
 ## --cpu: each view's render CPU too (RenderingServer's measure, x0.65 for Sean's core as perf_bench
 ## scales) over 30 frames, printed and written to cpu.txt.
+## --film=DIR [--film-secs=S]: the first view's frames for S seconds (default 12; run with --fixed-fps 30),
+## a shot fired in the room halfway to stir its dust (#1576: the motes' film); encode DIR's frame_*.png.
 ## ~10 min a view under lavapipe (start it with the real look: the default); never two runs at once.
 
 ## name -> [camera, look at (the building's space: x along the front from its EAST corner (west is +x),
@@ -36,8 +38,12 @@ const VIEWS := {
 
 var out_dir := "build/store_renders"
 var only: PackedStringArray = []
+## --hour=H: every view at that hour instead of its own (#1576: the sun through the windows at two times).
+var hour := -1.0
 var size := Vector2i(1280, 720)
 var cpu := false
+var film := ""
+var film_secs := 12.0
 ## --variants=NAME:dial=v,dial=v;NAME2:...: each view once a variant (the doctor's light_views.gd dials:
 ## day_fill, window_day, room.<RoomLightTuning dial>), saved as <view>_<NAME>.png: the light trials (#1035).
 var variants: Array = []
@@ -47,6 +53,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out_dir = a.substr(6)
+		elif a.begins_with("--hour="):
+			hour = float(a.substr(7))
 		elif a.begins_with("--views="):
 			only = a.substr(8).split(",")
 		elif a.begins_with("--size="):
@@ -60,6 +68,10 @@ func _initialize() -> void:
 					var e := d.split("=")
 					dials[e[0]] = float(e[1])
 				variants.append([kv[0], dials])
+		elif a.begins_with("--film="):
+			film = a.substr(7)
+		elif a.begins_with("--film-secs="):
+			film_secs = float(a.substr(12))
 		elif a == "--cpu":
 			cpu = true
 	_run.call_deferred()
@@ -130,7 +142,7 @@ func _run() -> void:
 			for m in leaves:
 				m.visible = not bool(view[4])
 			if clock:
-				clock.set_time(float(view[3]))
+				clock.set_time(hour if hour >= 0.0 else float(view[3]))
 			cam.global_position = building.to_global(view[0])
 			cam.look_at(building.to_global(view[1]), Vector3.UP)
 			cam.fov = float(view[2])
@@ -145,19 +157,39 @@ func _run() -> void:
 			var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 			if cpu:
 				var ms: Array[float] = []
+				var gpu: Array[float] = []  # (#1576: the GPU's time too)
 				for i in 30:
 					await process_frame
 					ms.append(RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) + RenderingServer.get_frame_setup_time_cpu())
+					gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vp_rid))
 				ms.sort()
-				var line := "%s: render CPU median %.2f ms here, %.2f at Sean's (x0.65); %d draws" % [v, ms[15], ms[15] * 0.65, draws]
+				gpu.sort()
+				var line := "%s%s: render CPU median %.2f ms here, %.2f at Sean's (x0.65); GPU %.2f ms; %d draws" % [v, "" if var_[0] == "" else " " + String(var_[0]), ms[15], ms[15] * 0.65, gpu[15], draws]
 				print(line)
 				cpu_lines.append(line)
+			if film != "":
+				await _film(cam)
+				quit()
+				return
 			var path := "%s/%s%s.png" % [out_dir, v, "" if var_[0] == "" else "_" + String(var_[0])]
 			vp.get_texture().get_image().save_png(path)
 			print("saved %s (%d draws)" % [path, draws])
 	if cpu:
 		FileAccess.open(out_dir + "/cpu.txt", FileAccess.WRITE).store_string("\n".join(cpu_lines) + "\n")
 	quit()
+
+
+## The view's frames, a shot fired from the camera's side of the room halfway (the dust stirs).
+func _film(cam: Camera3D) -> void:
+	DirAccess.make_dir_recursive_absolute(film)
+	var vp := cam.get_viewport()
+	var n := int(film_secs * 30.0)
+	for i in n:
+		if i == n / 2:
+			root.get_node(^"Events").shot_fired.emit(cam.global_position + cam.global_basis.x * 0.6, -cam.global_basis.z, null)
+		await process_frame
+		vp.get_texture().get_image().save_png("%s/frame_%04d.png" % [film, i])
+	print("filmed %d frames to %s" % [n, film])
 
 
 func _apply(building: Node3D, dials: Dictionary) -> void:
@@ -167,6 +199,9 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 			probe.set_meta(&"day_ambient", float(dials[k]))
 		elif k == "window_day":
 			building.set_meta(&"room_window_gain", float(dials[k]))
+		elif k == "sun_dust":
+			# (#1576: 0 full, 1 low, 2 off; SunShafts redoes itself on the change.)
+			root.get_node(^"Settings").set_sun_dust([&"full", &"low", &"off"][int(dials[k])], false)
 		elif k.begins_with("room."):
 			# RoomLight's dials (#1611: `room.bounce_fill=0` the before; RoomLight can't be named here).
 			load("res://config/room_light.tres").set(StringName(k.substr(5)), float(dials[k]))
