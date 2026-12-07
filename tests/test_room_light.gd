@@ -88,6 +88,28 @@ func test_on_by_default_under_the_real_look_and_never_under_the_painted() -> voi
 	await _tidy(parts)
 
 
+func test_a_building_built_after_it_started_is_taken_on() -> void:
+	# B4: a lab's building, a mission's, a region built later: found from the tree, its lamps bounce.
+	var rl := RoomLight.new()
+	add_child(rl)
+	Settings.room_light = true
+	await process_frames(3)
+	check(RoomLight.active, "on before the building")
+	var b := FalseFrontBuilding.new()
+	b.structure_id = &"late_store"
+	b.furnished = false
+	b.porch = false
+	add_child(b)
+	var lamp := OilLamp.new()
+	lamp.casts_shadows = false
+	b.add_child(lamp)
+	lamp.position = Vector3(3.0, 1.9, 4.5)
+	await _settle(rl)
+	check(rl._rooms.has(b), "the late building has its room")
+	check(not rl.bounces_of(b).is_empty(), "its lamp bounces")
+	await _tidy([b, rl])
+
+
 func test_a_spec_building_that_names_no_bounce_fills_from_its_own_light() -> void:
 	# B4: the jail's spec has `light` and no `light.bounce`: RoomLight.SPEC_BOUNCE, its probe a zone.
 	var Lab: GDScript = load("res://experiments/building_lab/lab.gd")

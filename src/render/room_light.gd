@@ -70,6 +70,9 @@ static var active := false
 var _rooms := {}
 ## Every lamp seen: lamp -> Lamp.
 var _lamps := {}
+## Buildings added to the tree since it started (a lab's, a mission's, a region built later: B4, #1638),
+## taken on at the next refresh, once they've built their probe.
+var _arrived: Array[FalseFrontBuilding] = []
 var _since := 0.0
 ## Mean colour of each wood's texture (look or wood -> Color).
 static var _albedo := {}
@@ -266,10 +269,41 @@ func _start() -> void:
 	for s in get_tree().get_nodes_in_group(&"structures"):
 		if s is FalseFrontBuilding:
 			_room_for(s as FalseFrontBuilding)
+	if not get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.connect(_on_node_added)
+
+
+func _on_node_added(n: Node) -> void:
+	if n is FalseFrontBuilding:
+		_arrived.append(n as FalseFrontBuilding)
+
+
+## The buildings added since it started, taken on (on a refresh); the lamps no room held looked at again.
+func _take_arrived() -> void:
+	if _arrived.is_empty():
+		return
+	var took := false
+	var waiting: Array[FalseFrontBuilding] = []
+	for b: FalseFrontBuilding in _arrived:
+		if not is_instance_valid(b) or not b.is_inside_tree() or _rooms.has(b):
+			continue
+		if not b.is_node_ready():
+			waiting.append(b)
+			continue
+		_room_for(b)
+		took = true
+	_arrived = waiting
+	if took:
+		for l: Lamp in _lamps.values():
+			if l.room == null:
+				l.pos = Vector3.INF
 
 
 func _stop() -> void:
 	active = false
+	_arrived.clear()
+	if get_tree() and get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.disconnect(_on_node_added)
 	for r: Room in _rooms.values():
 		if not is_instance_valid(r.building):
 			continue
@@ -350,6 +384,7 @@ static func fill_colour(b: Node) -> Color:
 
 ## Every lamp looked at: new ones, moved ones, lit or put out, their light's reach changed.
 func _refresh() -> void:
+	_take_arrived()
 	var seen := {}
 	for n in get_tree().get_nodes_in_group(&"oil_lamps"):
 		var lamp := n as OilLamp
