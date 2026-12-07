@@ -1,0 +1,74 @@
+extends SceneTree
+## The mocap cleanup on a folder of retargeted clips (#1413; docs/MOCAP.md "Cleaning takes"): each
+## `<name>.json` in --in cleaned by tools/mocap/mocap_clean.gd and written to --out under the same
+## name, with a report of each clip's faults before and after.
+##   godot --headless -s res://tools/mocap/clean_clips.gd -- --in=DIR --out=DIR [--report=FILE]
+##       [--notes=FILE] [--only=a,b]
+## --notes: a take's own options (notes.json beside the takes): {"<name>": {"balance": false,
+## "seated": true, "jitter": false, "feet": false, "dials": {...config/mocap_clean.json's groups}}}.
+## Exit 1 when a clip couldn't be read or comes out with its feet still sliding or under the floor.
+
+const MocapClean := preload("res://tools/mocap/mocap_clean.gd")
+
+
+func _initialize() -> void:
+	var src := ""
+	var dst := ""
+	var report_path := ""
+	var notes := {}
+	var only := []
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--in="):
+			src = a.substr(5)
+		elif a.begins_with("--out="):
+			dst = a.substr(6)
+		elif a.begins_with("--report="):
+			report_path = a.substr(9)
+		elif a.begins_with("--notes="):
+			var p := a.substr(8)
+			if FileAccess.file_exists(p):
+				var nd: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+				notes = nd if nd is Dictionary else {}
+		elif a.begins_with("--only="):
+			only = Array(a.substr(7).split(","))
+	if src == "" or dst == "":
+		printerr("clean_clips: --in=DIR --out=DIR")
+		quit(1)
+		return
+	DirAccess.make_dir_recursive_absolute(dst)
+	var files := Array(DirAccess.get_files_at(src)).filter(func(f: String) -> bool: return f.ends_with(".json") and not f in ["report.json", "notes.json"])
+	files.sort()
+	var report := {}
+	var bad := 0
+	for f: String in files:
+		var name := f.get_basename()
+		if not only.is_empty() and not name in only:
+			continue
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(src.path_join(f)))
+		if not d is Dictionary or not (d as Dictionary).has("frames"):
+			printerr("clean_clips: can't read %s" % f)
+			bad += 1
+			continue
+		var opts: Dictionary = notes.get(name, {})
+		var mc = MocapClean.new(opts.get("dials", {}))
+		var res: Dictionary = mc.clean(d, opts)
+		var out: Dictionary = res.clip
+		out["cleaned"] = {"by": "tools/mocap/mocap_clean.gd", "done": res.report.get("done", {})}
+		var fo := FileAccess.open(dst.path_join(f), FileAccess.WRITE)
+		fo.store_string(JSON.stringify(out, "", false))
+		fo.close()
+		report[name] = res.report
+		var b: Dictionary = res.report.get("before", {})
+		var af: Dictionary = res.report.get("after", {})
+		print("%s: slide %.3f -> %.3f m, under floor %.3f -> %.3f m, jitter %.0f -> %.0f, snap %.1f -> %.1f rad/s, off balance %d -> %d frames" % [
+			name, b.get("slide_m", 0.0), af.get("slide_m", 0.0), b.get("under_floor_m", 0.0), af.get("under_floor_m", 0.0),
+			b.get("jitter", 0.0), af.get("jitter", 0.0), b.get("snap_rad_s", 0.0), af.get("snap_rad_s", 0.0),
+			b.get("off_balance_frames", 0), af.get("off_balance_frames", 0)])
+		if af.get("slide_m", 0.0) > 0.05 or af.get("under_floor_m", 0.0) > 0.01:
+			bad += 1
+	if report_path != "":
+		DirAccess.make_dir_recursive_absolute(report_path.get_base_dir())
+		var fr := FileAccess.open(report_path, FileAccess.WRITE)
+		fr.store_string(JSON.stringify(report, " ", true))
+		fr.close()
+	quit(1 if bad > 0 else 0)

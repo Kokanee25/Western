@@ -28,7 +28,7 @@ class_name LookPreset
 ## - `grade.<dial>`: the colour grade (LightGrade: split tone, orange pull, saturation, contrast)
 ## - `finish.<dial>`: vignette, grain, heat shimmer (LightFinish)
 ## - `room.<dial>`: RoomLight's dials (RoomLightTuning: the lamps' bounce, the room's fill, the
-##   openings, the haze; art, #608), every lamp looked at again; `settings.room_light` turns it on
+##   openings, the haze; art, #608), every lamp looked at again; `settings.room_light` on or off (on by default)
 ## - `real.<dial>`: the real look's own dials (RealLook.dials: exposure, relief, groove, specular,
 ##   sdfgi_outdoor, sdfgi_indoor); `settings.real_look` turns it on (docs/briefs/red-dead.md R0)
 ## - `view.<prop>`: the game viewport's own (msaa_3d, use_taa, scaling_3d_mode, scaling_3d_scale...)

@@ -1,6 +1,6 @@
 extends TestCase
 ## Wear and dents by use (#901, Sean 2026-11-13: "wear and dents to the wood ... in the saloon and
-## basically everywhere"). The library shader draws them (scan_wood.gdshader, wood_use.gdshaderinc)
+## basically everywhere"). The library shader draws them (scan_wood.gdshader, wear_layers.gdshaderinc)
 ## from each board's use role (CUSTOM2.w) and its building's `materials.wear`; these check the data
 ## reaches the boards: the roles, the latch side, the building's use.
 

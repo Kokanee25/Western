@@ -240,10 +240,11 @@ static func traffic_image(size: Vector2, ways: Array, rooms: Array, px := 0.1, w
 
 ## Sets a scan_wood material's traffic map: `img` over the plane whose (0, 0) is `origin` in the world,
 ## its x along `ax` and its z along `az` (unit vectors in the world), `size` metres, for the floor at
-## world height `y` (other levels over the same plane keep a patchy wear only).
-static func set_traffic(m: ShaderMaterial, img: Image, origin: Vector3, ax: Vector3, az: Vector3, size: Vector2, y: float) -> void:
+## world height `y` (other levels over the same plane keep a patchy wear only). `tex`: `img` made a texture
+## already (a building's wear context shares one plan map among its materials, #1631).
+static func set_traffic(m: ShaderMaterial, img: Image, origin: Vector3, ax: Vector3, az: Vector3, size: Vector2, y: float, tex: Texture2D = null) -> void:
 	m.set_shader_parameter(&"has_traffic_map", true)
-	m.set_shader_parameter(&"traffic_map", ImageTexture.create_from_image(img))
+	m.set_shader_parameter(&"traffic_map", tex if tex != null else ImageTexture.create_from_image(img))
 	m.set_shader_parameter(&"traffic_origin", origin)
 	m.set_shader_parameter(&"traffic_u", ax.normalized() / maxf(size.x, 0.01))
 	m.set_shader_parameter(&"traffic_v", az.normalized() / maxf(size.y, 0.01))

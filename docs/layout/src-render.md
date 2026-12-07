@@ -204,7 +204,7 @@ not saved). Under lavapipe FSR2 anti-aliases almost nothing (a 1 m old board's p
 while `Settings.real_look` is on, LightLooks lays the file's `night_values` over the game's night
 and its `day_values` over the game's day (light_game.json's stay the painted look's; switching the
 look re-picks the light at once, `LightLooks._on_settings`), and RoomLight is on whatever
-`Settings.room_light` says (its bounce carries the lamps' pools). The saloon at night: light pass
+`Settings.room_light` says (on by default; its bounce carries the lamps' pools). The saloon at night: light pass
 round 3's warm wash taken back (the room's fill, the wall lamps' reach and falloff, the grade's
 blacks and its cool shadow tint), RoomLight's bounce up and its moonlight down, the room's fill
 neutral, the lamps' haze in a thin room haze.
@@ -249,8 +249,8 @@ before it is wiped.
 
 **Indoor light that knows the building** (issue #608 part 1, `RoomLight`, `src/render/room_light.gd`;
 dials `config/room_light.tres` `RoomLightTuning`, look addresses `room.<dial>`; lab
-`experiments/light_lab/`). **Off** (`Settings.room_light`; `-- --room-light=on`, `settings.room_light`);
-main adds the node. On: each lit `OilLamp` in a `FalseFrontBuilding` casts three rays (down, up, the
+`experiments/light_lab/`). **On for good under the real look** (B4, #1638: `Settings.room_light` true;
+`-- --room-light=off` or `settings.room_light` false is the before; the painted look never has it); main adds the node. On: each lit `OilLamp` in a `FalseFrontBuilding` casts three rays (down, up, the
 nearest wall) and a shadowless spot under 90 degrees faces into the room from each surface (the
 patch's share of the lamp x its wood's sRGB lightness x `bounce_gain`, tinted by the wood's texture
 averaged once), merged and capped per room, following the flicker; lamps looked at every 0.2 s
@@ -258,12 +258,13 @@ averaged once), merged and capped per room, following the flicker; lamps looked 
 share of its lamps lit (DayCycle multiplies the probe's `room_light_scale` meta). Openings: the door
 and front windows and holes found from `Events.member_broken` (`RoomLight.wall_patch`, then a ray
 grid through that patch, again after `hole_settle`) each a spot of moon or sky (MoonWindows stands
-down while it's on). `Events.shot_fired`/`exploded` inside thicken `RoomHaze` (`haze_*`). Off takes
+down while it's on). `Events.shot_fired`/`exploded` inside thicken `RoomHaze` (`haze_*`; only a building with `room_haze` has one: the old
+saloon's, no spec building). Off takes
 it all away and puts the probe and haze back.
 A building that has `light_openings()` (a spec building with `light`, #824) gives every outer
 door and window instead (each with its wall's frame); its meta `room_fill` is its fill colour and
 `room_window_gain` scales its daylight in them (its opening spots then have no specular). Under the
-real look RoomLight is on whatever `Settings.room_light` says.
+real look RoomLight follows `Settings.room_light` (on by default).
 **Rooms** (#1574, `docs/briefs/bounce-light.md` B1): a spec whose `light.bounce` names it (the
 undertaker's; `levels` its cellar only) has a `Pool` of bounces a spec room (box from its rect and level, below the floor too),
 a lamp in the room it hangs in; `rays` a lamp (eight round, up, down), each hit at `drawn_albedo` (the
@@ -271,7 +272,9 @@ member's library material: a scan's `mean_linear` by its tint and paint, the rub
 `tint` its colour bleed, `cap` spots a room; a spot's reach stops at its room's partitions
 (`clipped_reach`; a floor's bounce `nudged` off them, under `REACH_LEAST` dropped). Other buildings as before.
 **Fills from the room's own light** (#1611, B2): a spec whose `light.bounce.fill` is set (the undertaker's, the
-doctor's, the store's, saloon B's; `rooms` false keeps the old bounces) has a `Zone` a probe (InteriorAmbient, a
+doctor's, the store's, saloon B's; `rooms` false keeps the old bounces), and since B4 every spec with `light` that names no
+`bounce` (`RoomLight.SPEC_BOUNCE`: fill, no rooms; `"bounce": false` keeps its constants: the jail, church, hotel, line shack,
+Harlan's cabin and barn), has a `Zone` a probe (InteriorAmbient, a
 cellar's CellarAmbient). Each lamp's rays give its `flux` (4 pi x the mean of the engine's falloff x d^2; a ray
 that leaves the room puts nothing) and `rho` (the mean albedo hit); a zone's fill is `fill_level`: flux x rho /
 (1 - rho) / its box's surface x its enclosure (1 - its openings' share of its walls), x `fill_gain`; by day its
@@ -297,9 +300,20 @@ cells merge into oblique boxes along the sun (`shaft_mesh`: one ArrayMesh, each 
 floor draws nothing), Henyey-Greenstein forward, soft edges, slow clumps, additive. Motes: one GPUParticles3D a
 building emitting only from points inside the boxes, lit by the shadowed sun alone (`dust_mote.gdshader`, no
 ambient: they show only in a shaft). Dust a building (`dust_of`): its spec's `use.years` / `dust_full_years` and
-`use.clean` (until #1631's wear context gives it). Footsteps, walkers, crashes, shots and blasts inside stir it
+`use.clean`, read from the building's wear context (`WearContext.dust`). Footsteps, walkers, crashes, shots and blasts inside stir it
 (`stir_*`, easing by `stir_half_life`). `-- --sun-dust-parts=shafts|motes|debug|debug2|debug3` for trials (debug3:
 red where the depth hides the box). Labs take `--hour=H`.
+
+**Material layers' wear context** (#1631 M1, `docs/briefs/material-layers.md`; `WearContext`, `src/render/wear_context.gd`;
+`tests/test_wear_context.gd`): one a spec building, made in `SpecBuilding._library_finishes` (its `wear_context`) and set on
+its library material copies (`apply`): age (BuildingAge, else `use.years`) and `use` {years, clean, traffic, smoking, damp,
+lean}, `dust`; the plan map (the traffic map grown to RGBA8, one texture shared: R feet, G by a wall, B damp inside outer
+doors and under ground-floor windows); up to 8 sources (stoves from the dressing, OilLamps; smoky ones and stoves 1, lamps
+within 0.6 m merged) and 16 openings (`light_openings`). **`wear_layers.gdshaderinc`**, scan_wood's one include for wear:
+the use pass (`wl_use_pass`/`wl_use_draw`, wood_use.gdshaderinc folded in), the floor's traffic (`wl_traffic`,
+`wl_traffic_draw`), paint's peel drive and street dust (`wl_paint_drive`, `wl_paint_dust`), moved unchanged; layers 4-7
+come in M2-M4. **Debug view:** `wear_debug` N (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust,
+8 bands, 9 use) as light over a dark grey: bridge `wear_debug N`, any run `-- --wear-debug=N`.
 
 **Instance uniforms** (`InstanceUniforms`, #1260): every instance whose material declares an `instance uniform` holds 16
 slots of the global shader buffer, set or not, seen or not. Forward+ on Vulkan gives 65,536 slots; the Compatibility

@@ -1,0 +1,6 @@
+# #1413: the mocap cleanup, before and after: the four mission stand-ins (tests/mocap/) as captured beside cleaned
+@godot --headless --path . -s res://tools/mocap/clean_clips.gd -- --in=tests/mocap --out=$OUT/clean --notes=tests/mocap/notes.json
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/mocap/film.gd -- --raw=tests/mocap --clean=$OUT/clean --out=$OUT/film --size=1280x720
+@encode $OUT/film/frames $OUT/before_after.mp4 30
+@still $OUT/film/frames 300 $OUT/still_carry.jpg
+@post 1683

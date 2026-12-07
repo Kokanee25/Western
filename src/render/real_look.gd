@@ -22,7 +22,7 @@ extends Node
 ## - exposure by a camera-attributes multiplier (DayCycle keeps setting the tonemap's own), lower by
 ##   day than at night (real.exposure, blended by LightLooks);
 ## - SDFGI, when the look panel turns it on, outdoors only: a ray up from the camera four times a second, its energy eased to
-##   `sdfgi_indoor` under a roof (the saloon's indoor light is RoomLight's) and `sdfgi_outdoor` out;
+##   `sdfgi_indoor` under a roof (0: indoors the light is RoomLight's, on for good since B4, #1638) and `sdfgi_outdoor` out;
 ## - StandardMaterial3Ds' and decals' nearest filtering made linear (and back), including what's
 ##   added while it's on;
 ## - every building's interior probe (`interior_ambient`) taken again when the room's light changes
