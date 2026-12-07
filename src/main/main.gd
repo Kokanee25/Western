@@ -101,6 +101,9 @@ func _ready() -> void:
 	var room := RoomLight.new()  # indoor light that knows the building (Settings.room_light; off)
 	room.name = "RoomLight"
 	add_child(room)
+	var shafts := SunShafts.new()  # dust in the sunlight indoors (#1576; with RoomLight, Settings.sun_dust)
+	shafts.name = "SunShafts"
+	add_child(shafts)
 	var real := RealLook.new()  # the real look (Settings.real_look, docs/briefs/red-dead.md R0; off)
 	real.name = "RealLook"
 	add_child(real)

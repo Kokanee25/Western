@@ -18,6 +18,10 @@ const VIEWS := {
 	"back": [Vector3(-5.5, 1.7, 11.5), Vector3(2.0, 1.4, 4.5), 55.0, 15.5],
 	"inside": [Vector3(2.7, 1.9, 0.35), Vector3(1.0, 1.0, 5.6), 74.0, 11.0],
 	"inside_door": [Vector3(1.3, 1.9, 4.6), Vector3(2.6, 1.1, 0.0), 74.0, 11.0],
+	# #1576: the sun through the front door in the room's dust, side on and toward the camera (forward
+	# scattering): the morning's from the west side, the afternoon's from the east.
+	"shaft_am": [Vector3(0.5, 1.5, 2.8), Vector3(2.2, 0.7, 0.6), 70.0, 9.0],
+	"shaft_pm": [Vector3(3.6, 1.5, 2.8), Vector3(1.9, 0.7, 0.6), 70.0, 16.0],
 }
 
 var out_dir := "build/line_shack_renders"

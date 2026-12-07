@@ -57,6 +57,8 @@ const VIEWS := {
 
 var out_dir := "build/saloon_b_frame"
 var only: PackedStringArray = []
+## --hour=H: every view at that hour instead of its own (#1576: the sun through the windows at two times).
+var hour := -1.0
 var size := Vector2i(1280, 720)
 var cpu := false
 var variants: Array = []  # [[name, {dial: value}]]
@@ -66,6 +68,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out_dir = a.substr(6)
+		elif a.begins_with("--hour="):
+			hour = float(a.substr(7))
 		elif a.begins_with("--views="):
 			only = a.substr(8).split(",")
 		elif a.begins_with("--size="):
@@ -144,7 +148,7 @@ func _run() -> void:
 				continue
 			var view: Array = VIEWS[v]
 			if clock:
-				clock.set_time(float(view[3]))
+				clock.set_time(hour if hour >= 0.0 else float(view[3]))
 			cam.global_position = building.to_global(view[0])
 			cam.look_at(building.to_global(view[1]), Vector3.UP)
 			cam.fov = float(view[2])
@@ -160,11 +164,14 @@ func _run() -> void:
 			var draws: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 			if cpu:
 				var ms: Array[float] = []
+				var gpu: Array[float] = []  # (#1576: the GPU's time too)
 				for i in 20:
 					await process_frame
 					ms.append(RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) + RenderingServer.get_frame_setup_time_cpu())
+					gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vp_rid))
 				ms.sort()
-				var line := "%s: render CPU median %.2f ms here, %.2f at Sean's (x0.65); %d draws" % [v, ms[10], ms[10] * 0.65, draws]
+				gpu.sort()
+				var line := "%s%s: render CPU median %.2f ms here, %.2f at Sean's (x0.65); GPU %.2f ms; %d draws" % [v, "" if var_[0] == "" else " " + String(var_[0]), ms[10], ms[10] * 0.65, gpu[10], draws]
 				print(line)
 				lines.append(line)
 				continue
@@ -187,6 +194,9 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 			probe.set_meta(&"day_ambient", v)
 		elif k == "window_day":
 			building.set_meta(&"room_window_gain", v)
+		elif k == "sun_dust":
+			# (#1576: 0 full, 1 low, 2 off; SunShafts redoes itself on the change.)
+			root.get_node(^"Settings").set_sun_dust([&"full", &"low", &"off"][int(dials[k])], false)
 		elif k.begins_with("room."):
 			# (RoomLight can't be named here: an -s script compiles it before the autoloads.)
 			load("res://config/room_light.tres").set(StringName(k.substr(5)), v)

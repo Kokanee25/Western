@@ -1,0 +1,87 @@
+class_name SunShaftTuning
+extends Resource
+## SunShafts' dials (#1576: the sun through a room's openings and board gaps, and the dust in it).
+## config/sun_shafts.tres.
+
+@export_group("Shafts")
+## The shaft's light per metre of air it crosses, per unit of the sun's energy, at full dust.
+@export var shaft_gain := 0.14
+## Henyey-Greenstein's g for the dust (forward scattering: a shaft is brightest looking toward the
+## sun; 0 even all round).
+@export var phase_g := 0.5
+## The phase's share (0 every way the same, 1 the whole phase): a shaft seen side on still shows.
+@export var phase_share := 0.7
+## The shaft's edge (metres) where it enters, and how much wider it softens a metre on (the sun's
+## half degree: 0.0093 m a metre).
+@export var edge_soft := 0.012
+@export var penumbra := 0.0093
+## It fades in over this much of its length (metres) from the wall, and dims along it by the room's
+## dust (half its light gone in `half_length` metres at full dust).
+@export var fade_in := 0.12
+@export var half_length := 9.0
+## The dust hangs in clumps (metres across) this much (0 even).
+@export var clump_scale := 0.55
+@export var clump := 0.55
+## Samples along each pixel's ray inside a shaft (full; low takes `low_steps`).
+@export var steps := 8
+@export var low_steps := 4
+
+@export_group("Apertures")
+## The grid each opening is cast in (metres): a cell is lit if the sun reaches it.
+@export var cell := 0.12
+## A slit (a board gap) is cast in cells this tall.
+@export var slit_cell := 0.3
+## The most cells one opening is cast in.
+@export var max_cells := 120
+## Board gaps between these widths (metres) let light in (narrower: shut; wider: a missing board).
+@export var gap_min := 0.004
+@export var gap_max := 0.3
+## A shaft runs at most this far into the room (metres) past where its ray met something.
+@export var max_length := 14.0
+@export var overrun := 0.25
+## The sun moves this far (degrees) before the shafts are cast again.
+@export var recast_degrees := 0.5
+## Rays a physics tick for all the casting.
+@export var rays_per_tick := 240
+## Only buildings this near the camera (metres) are cast and drawn.
+@export var near := 45.0
+
+@export_group("Dust")
+## The least dust in any room, and the most (dustiness 0 and 1).
+@export var dust_floor := 0.2
+## What a building's dust is with no age known (the spec gives none).
+@export var dust_unknown_age := 0.5
+## Years at which a room is as dusty as it gets (a spec's `use.years`).
+@export var dust_full_years := 25.0
+
+@export_group("Motes")
+## Motes a cubic metre of shaft at full dust (low: x `low_motes`).
+@export var motes_per_m3 := 140.0
+@export var low_motes := 0.35
+@export var max_motes := 4000
+@export var min_motes := 24
+## A mote's size (metres) and how long it lives (seconds); it drifts this fast (m/s).
+@export var mote_size := 0.0035
+@export var mote_size_spread := 0.6
+@export var mote_life := 14.0
+@export var mote_drift := 0.012
+## It settles this fast (m/s2: dust barely falls).
+@export var mote_fall := 0.0015
+## Its light: the sun's (shadowed: only in a shaft) x this; a lamp's x `mote_lamp`.
+@export var mote_gain := 0.6
+@export var mote_lamp := 0.15
+## A mote is never drawn smaller than this many pixels (its light spread over what it covers).
+@export var mote_min_px := 1.4
+
+@export_group("Stirring")
+## What stirs the room (added to its stir, 0-1, which eases away by half in `stir_half_life` s).
+@export var stir_footstep := 0.08
+@export var stir_walker := 0.05
+@export var stir_crash := 0.5
+@export var stir_shot := 0.6
+@export var stir_blast_kg := 2.0
+@export var stir_half_life := 5.0
+## The turbulence at rest and fully stirred, and the share of the motes up (more raised).
+@export var turbulence_rest := 0.03
+@export var turbulence_stirred := 0.45
+@export var motes_rest := 0.7

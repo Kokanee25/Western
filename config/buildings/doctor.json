@@ -1,6 +1,7 @@
 {
  "_doc": "The doctor's office and dispensary (#765, the first practice building; the building lab's step 2). Format 1 (../FORMAT.md) with what a one-storey gable-fronted building needs (each marked NEW, built in step 3). Target sheet: sheet/sheet.jpg (Sean approved 2026-11-10, gable front, white with green trim, the surgery lit from the east); sizes from this spec only, never off the pictures. SPACE: on its lot the building faces south (facing 180), so the builder's x runs from its EAST corner (the side yard's) westward, and its z back (north) from the front wall's outer stud face; the side walls are named by what they face, 'yard' (east) and 'lane' (west), not by the format's compass, which would read backwards here.",
  "format": 1,
+ "use": {"years": 18, "clean": 0.7, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): a careful bachelor's office, kept clean."},
  "id": "doctor",
  "identity": {
   "owner": "Doc, the town's physician and surgeon, a bachelor who came west with the railroad surveys and stayed",

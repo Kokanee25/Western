@@ -1,6 +1,7 @@
 {
  "_doc": "The general store and grocer (#858; the building lab's step 2). Format 1 (../FORMAT.md). valley.json town.north 'general_store' (x -54.3..-37.4, 55 x 56 ft): a two-storey false front on queen-post trusses over a goods cellar, the shop across the ground floor, a storeroom behind it, the stock loft over the shop and the family's rooms over the storeroom. Frame from saloon B's (#848), rules from the doctor's (#824-#826). Written by experiments/building_lab/store/gen_spec.py.",
  "format": 1,
+ "use": {"years": 15, "clean": 0.35, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): swept daily, but flour, feed and the freight's dust in every corner and the back room."},
  "id": "store",
  "identity": {
   "owner": "the storekeeper, a merchant who freighted his stock in from the railhead, with his wife and two children",
