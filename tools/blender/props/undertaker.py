@@ -929,7 +929,8 @@ def _chip(rng, at, flat=None):
 
 
 def _fine(name, rng, n, spot, dust=(), y_at=None):
-    """A sawdust-fine layer (#1552): `n` chips where `spot(rng)` puts them (x, z), and low pale dust lobes `dust`
+    """A sawdust-fine layer (#1552): `n` chips where `spot(rng)` puts them (x, z), and low dust lobes `dust` (baked in
+    `shaving_deep`: in `sawdust_dry` the first GPU round drew them white patches and the chips white flecks)
     ((rx, rz, at), ...) under them: the fine stuff that lies between the curls on a worked floor."""
     bits = []
     for _ in range(n):
@@ -972,7 +973,7 @@ def shavings():
     # (#1552, U12's critic: "pasta, all one size"): the fine layer between them, chips and a pale dust, thickest at the patch.
     fine = _fine("Fine", rng, 300, lambda r_: (max(-0.5, min(0.5, r_.gauss(0, 0.22))) * SX, max(-0.5, min(0.5, r_.gauss(0, 0.22))) * SZ),
                  dust=((0.32, 0.2, (0.05, 0.02)), (0.2, 0.14, (-0.38, -0.12)), (0.16, 0.12, (0.42, 0.15))))
-    metal.export_baked("shavings", [(merged("Curls", bits), "shaving"), (merged("Offcuts", offcuts), "pine_rough"), (fine, "sawdust_dry")],
+    metal.export_baked("shavings", [(merged("Curls", bits), "shaving"), (merged("Offcuts", offcuts), "pine_rough"), (fine, "shaving_deep")],
                        size=1024, recalc_normals=True)
 
 
@@ -1666,7 +1667,7 @@ def shavings_drift():
     fine = _fine("Fine", rng, 220, spot, dust=((0.36, 0.13, (0.0, 0.34)), (0.18, 0.1, (-0.3, 0.42))),
                  y_at=lambda x, z: max(0.0, _drift_y(x, z, ph)[0] - 0.004))
     metal.export_baked("shavings_drift", [(heap, "shaving_deep"), (merged("Curls", curls), "shaving"), (merged("Strays", strays), "shaving"),
-                                          (fine, "sawdust_dry")], size=1024, recalc_normals=True)
+                                          (fine, "shaving_deep")], size=1024, recalc_normals=True)
 
 
 def saw_horse():
@@ -1804,7 +1805,7 @@ def floor_litter():
         t = rng.uniform(-0.8, 0.8)
         nails.append(moved(box("n", [0.05, 0.004, 0.004], (0, 0.002, 0)), rng.uniform(0, 360), (0, 1, 0), at=(t * L * 0.5, 0.0, path(t) + rng.gauss(0.0, 0.12))))
     metal.export_baked("floor_litter", [(board, "pine_heart"), (merged("Curls", curls), "shaving"), (merged("Offcuts", offcuts), "pine_heart"),
-                                        (merged("Ends", ends), "pine_rough"), (merged("Nails", nails), "cast_iron"), (fine, "sawdust_dry")],
+                                        (merged("Ends", ends), "pine_rough"), (merged("Nails", nails), "cast_iron"), (fine, "shaving_deep")],
                        size=1024, recalc_normals=True)
 
 
