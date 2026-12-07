@@ -10,9 +10,9 @@ var was_real := false
 
 
 func before_each() -> void:
-	# Its own switch tested over the painted look: the real look (the default since #641) turns it on.
+	# Its own switch, under the real look (B4, #1638: on there by default; the painted look never has it).
 	was_real = Settings.real_look
-	Settings.real_look = false
+	Settings.real_look = true
 	Settings.room_light = false
 	RoomLight.active = false
 
@@ -63,12 +63,81 @@ func test_off_it_changes_nothing() -> void:
 	var probe := b.get_node(^"InteriorAmbient") as ReflectionProbe
 	var colour := probe.ambient_color
 	await process_frames(5)
-	check(not RoomLight.active, "off by default")
+	check(not RoomLight.active, "switched off")
 	check(b.get_tree().get_nodes_in_group(&"room_light_bounce").is_empty(), "no bounce lights")
 	check(b.get_tree().get_nodes_in_group(&"room_light_opening").is_empty(), "no opening lights")
 	check(not probe.has_meta(&"room_light_scale"), "the fill left alone")
 	check_eq(probe.ambient_color, colour, "its colour too")
 	await _tidy(parts)
+
+
+func test_on_by_default_under_the_real_look_and_never_under_the_painted() -> void:
+	# B4 (#1638): Settings' own default is on; the painted look keeps its own light.
+	var fresh: Node = load("res://src/autoload/settings.gd").new()
+	check(bool(fresh.get(&"room_light")), "the setting's default: on")
+	fresh.free()
+	var parts: Array = await _room()
+	Settings.room_light = true
+	await process_frames(3)
+	check(RoomLight.active, "on under the real look")
+	Settings.real_look = false
+	await process_frames(3)
+	check(not RoomLight.active, "the painted look: off, whatever the switch")
+	check(parts[0].get_tree().get_nodes_in_group(&"room_light_bounce").filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).is_empty(), "its bounces gone")
+	Settings.real_look = true
+	await _tidy(parts)
+
+
+func test_a_building_built_after_it_started_is_taken_on() -> void:
+	# B4: a lab's building, a mission's, a region built later: found from the tree, its lamps bounce.
+	var rl := RoomLight.new()
+	add_child(rl)
+	Settings.room_light = true
+	await process_frames(3)
+	check(RoomLight.active, "on before the building")
+	var b := FalseFrontBuilding.new()
+	b.structure_id = &"late_store"
+	b.furnished = false
+	b.porch = false
+	add_child(b)
+	var lamp := OilLamp.new()
+	lamp.casts_shadows = false
+	b.add_child(lamp)
+	lamp.position = Vector3(3.0, 1.9, 4.5)
+	await _settle(rl)
+	check(rl._rooms.has(b), "the late building has its room")
+	check(not rl.bounces_of(b).is_empty(), "its lamp bounces")
+	await _tidy([b, rl])
+
+
+func test_a_spec_building_that_names_no_bounce_fills_from_its_own_light() -> void:
+	# B4: the jail's spec has `light` and no `light.bounce`: RoomLight.SPEC_BOUNCE, its probe a zone.
+	var Lab: GDScript = load("res://experiments/building_lab/lab.gd")
+	Lab.set(&"spec_path", "res://config/buildings/jail.json")
+	var lab: Node3D = Lab.new()
+	add_child(lab)
+	Lab.set(&"spec_path", "")
+	await physics_frames(3)
+	var rl := RoomLight.new()
+	add_child(rl)
+	Settings.room_light = true
+	await _settle(rl)
+	var b: FalseFrontBuilding = lab.get(&"building")
+	check(not (b.get(&"spec").light as Dictionary).has("bounce"), "the jail names no bounce")
+	var r: RoomLight.Room = rl._rooms[b]
+	check_eq(r.zones.size(), 1, "its house's probe a zone")
+	check(r.pools.size() == 1, "its lamps bounce as before, one pool (rooms only where a spec asks)")
+	var probe := b.get_node(^"InteriorAmbient") as ReflectionProbe
+	var base := float(probe.get_meta(&"night_ambient"))
+	check(float(probe.get_meta(&"room_fill_night", -1.0)) > base, "its lamps lit, more than its old constant: %.3f > %.3f" % [float(probe.get_meta(&"room_fill_night", -1.0)), base])
+	# `"bounce": false`: its constants kept.
+	(b.get(&"spec").light as Dictionary)["bounce"] = false
+	var r2 := RoomLight.Room.new()
+	r2.building = b
+	rl._spec_pools(r2)
+	check(r2.bounce.is_empty(), "bounce false: no fill of its own")
+	(b.get(&"spec").light as Dictionary).erase("bounce")
+	await _tidy([lab, rl])
 
 
 func test_a_lamps_bounce_lands_where_its_light_does_and_follows_it() -> void:
