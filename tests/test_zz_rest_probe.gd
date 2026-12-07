@@ -58,3 +58,41 @@ func test_probe() -> void:
 			worst = maxi(worst, f)
 	print("PROBE n=%d never=%d worst=%d" % [n, never, worst])
 	check(true, "")
+
+
+## Replay CI's state (STATE_FILE: the STATE line's dictionary) on a fresh ragdoll.
+func test_replay() -> void:
+	var path := OS.get_environment("STATE_FILE")
+	if path == "":
+		return
+	var st: Dictionary = str_to_var(FileAccess.get_file_as_string(path))
+	var man := HumanBody.new()
+	man.name = "Dead"
+	man.rng_seed = 11
+	man.has_gun = false
+	world.add_child(man)
+	man.global_position = Vector3(5, 0, 0)
+	await physics_frames(3)
+	man.physiology._die(&"test")
+	man.go_limp()
+	await physics_frames(int(OS.get_environment("PRE")) if OS.get_environment("PRE") != "" else 480)
+	for k: String in st:
+		var rb := man.parts[StringName(k)] as RigidBody3D
+		var a: Array = st[k]
+		PhysicsServer3D.body_set_state(rb.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, a[0])
+		PhysicsServer3D.body_set_state(rb.get_rid(), PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY, a[1])
+		PhysicsServer3D.body_set_state(rb.get_rid(), PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, a[2])
+	print("REPLAY reason at load: %s" % man.rest_reason())
+	var limit := int(OS.get_environment("FRAMES")) if OS.get_environment("FRAMES") != "" else 1440
+	for i in limit:
+		await physics_frames(1)
+		if i % 120 == 0:
+			var out := []
+			for k: StringName in man.parts:
+				var rb := man.parts[k] as RigidBody3D
+				out.append("%s v=%.4f w=%.4f p=(%.3f,%.3f,%.3f)" % [k, rb.linear_velocity.length(), rb.angular_velocity.length(), rb.global_position.x, rb.global_position.y, rb.global_position.z])
+			print("REPLAY f=%d %s\n  %s" % [i, man.rest_reason(), "\n  ".join(out)])
+		if man.resting:
+			print("REPLAY rested at %d" % i)
+			return
+	print("REPLAY never rested in %d" % limit)
