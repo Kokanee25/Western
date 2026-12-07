@@ -1,0 +1,4 @@
+shop off: render CPU median 9.00 ms here, 5.85 at Sean's (x0.65); GPU 17.73 ms; 3528 draws
+counter off: render CPU median 9.92 ms here, 6.45 at Sean's (x0.65); GPU 19.57 ms; 3785 draws
+shop full: render CPU median 10.05 ms here, 6.54 at Sean's (x0.65); GPU 21.60 ms; 3533 draws
+counter full: render CPU median 8.74 ms here, 5.68 at Sean's (x0.65); GPU 18.93 ms; 3808 draws
