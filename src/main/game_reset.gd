@@ -98,6 +98,7 @@ static func clear_statics() -> void:
 	clear_world()
 	StoryState.wipe()
 	Missions.again_on_load = &""  # (a new game retries nothing)
+	SaveGame.last_load = {}  # (a new game loaded nothing: #1412)
 	retry_world = {}
 	retry_world_for = &""
 
@@ -112,6 +113,7 @@ static func clear_for_retry() -> void:
 static func clear_world() -> void:
 	PropKit._made.clear()
 	SceneHold.live.clear()  # (a scene's hold goes with its scene; none carried over a reload)
+	PeopleGrid.clear()  # (the last world's men, freed, not handed to a look on the next one's first frame: #1412)
 	PropLibrary._made.clear()
 	Sight.clear_world()  # (each reload's world a new SightWorld: #1584)
 	SightLight._lamps.clear()

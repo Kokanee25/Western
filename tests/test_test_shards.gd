@@ -178,3 +178,20 @@ func test_shuffled_order_is_seeded() -> void:
 	var sa := a.duplicate()
 	sa.sort()
 	check(sa == files, "every file once")
+
+
+func test_an_array_or_dictionary_left_changed_is_named_and_put_back() -> void:
+	await _fresh()
+	SaveGame.pending["slot"] = "x"  # (as a test that loaded a save and didn't let the valley take it, #1412)
+	var left: PackedStringArray = await _leaks()
+	check(_has(left, "static SaveGame.pending"), "the dictionary's named (%s)" % [left])
+	lc.call(&"free_leaks", get_tree().root, self)
+	check(SaveGame.pending.is_empty(), "and put back as it was (%s)" % [SaveGame.pending])
+	SaveGame.pending = {}
+
+
+func test_order_keeps_the_order_given() -> void:
+	await _fresh()
+	var files := _all_files()
+	var picked: Array = Runner.order_files(files, "test_test_shards.gd,test_test_map.gd,test_test_shards.gd")
+	check(picked == ["test_test_shards.gd", "test_test_map.gd"], "the given order, each once (%s)" % [picked])

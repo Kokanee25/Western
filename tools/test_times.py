@@ -93,7 +93,7 @@ def main():
     ap.add_argument("logs", nargs="+")
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--check", action="store_true", help="print the shards, write nothing")
-    ap.add_argument("--shards", type=int, default=6)
+    ap.add_argument("--shards", type=int, default=8)
     a = ap.parse_args()
 
     times = {}

@@ -8,11 +8,15 @@ extends RefCounted
 ##   - signals: connections to the autoloads' signals left pointing at nothing live (a lambda left on
 ##     Events.noise by a freed test);
 ##   - statics: every class's public plain `static var`, the dials tests set (a bool, a number, a
-##     string: ValleyFolk.murder_auto, FireSystem.in_play, Lab.spec_path ...);
+##     string: ValleyFolk.murder_auto, FireSystem.in_play, Lab.spec_path, World.deterministic ...);
+##     and every public static array or dictionary by its contents (#1412: Missions.forced, StoryState's
+##     facts, PeopleGrid.people (the folk's roster), SceneHold.live, SaveGame.pending, RealLook.dials ...).
+##     Every class with one is loaded before the first file (#1582 item 8: a class first loaded inside
+##     a file had no picture to compare with, so what that file set in it went on to the next);
 ##   - the engine: its time scale, physics rate and metas, the mouse mode;
 ##   - tweens still running.
-## Settings are compared too (`settings_changed`); the runner puts them back before every file, so a
-## setting left changed is named but not a leak. Timers made by SceneTree.create_timer can't be listed
+## The runner compares once the next file's fresh start has run (#1412: GameReset.clear_statics and the
+## settings put back), so only what the next file would inherit is named. Timers made by SceneTree.create_timer can't be listed
 ## (the engine keeps them to itself): a Timer node is a node and is caught as one.
 ## `free_leaks` takes away what's in the tree and puts the statics and the engine back, so the next
 ## file starts as the last one did, whether or not this one failed.
@@ -24,6 +28,8 @@ const IGNORED_STATICS := {
 	"Ground.lifted": true, "Ground.rescued": true, "Structure.runaways": true,
 	"ContinueCard.done": true,  # (once a run: every valley built headless sets it)
 	"GameReset.retry_world_for": true,  # (the act whose world is kept for its retry: an act sets it, clear_statics clears it, #1530)
+	# Arrays and dictionaries that are a system's record of what it did, not a dial (#1412):
+	"Prof.per_frame": true, "Prof.frame_ms": true, "Prof.frame_top_names": true,
 }
 
 ## Nodes a system makes on the root the first time it's needed when there's no current scene (in the
@@ -68,6 +74,9 @@ func _init() -> void:
 				names.append(n)
 		if not names.is_empty():
 			statics[String(c.class)] = [path, names]
+	# Loaded now, before any file (#1582 item 8): its statics have a value to compare with from the first.
+	for cls: String in statics:
+		load(statics[cls][0])
 
 
 ## A value worth comparing: a dial (bool, number, string, vector, colour). Objects (a tuning loaded on
@@ -78,6 +87,14 @@ static func _plain(v: Variant) -> Variant:
 		TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_STRING_NAME, TYPE_VECTOR2, TYPE_VECTOR2I, \
 				TYPE_VECTOR3, TYPE_VECTOR3I, TYPE_COLOR, TYPE_NODE_PATH:
 			return v
+	return null
+
+
+## An array's or dictionary's contents as one comparable value (#1412).
+static func _contents(v: Variant) -> Variant:
+	match typeof(v):
+		TYPE_ARRAY, TYPE_DICTIONARY:
+			return [v.size(), v.hash()]
 	return null
 
 
@@ -93,9 +110,20 @@ func _statics() -> Dictionary:
 		for n: String in statics[cls][1]:
 			var v: Variant = s.get(n)
 			var p: Variant = _plain(v)
+			if p == null:
+				p = _contents(v)
 			if p != null:
 				out["%s.%s" % [cls, n]] = p
+			elif v == null:
+				out["%s.%s" % [cls, n]] = null  # (Missions.forced: unset, or a mission)
+			if v is Array or v is Dictionary:
+				_kept["%s.%s" % [cls, n]] = v
 	return out
+
+
+## The arrays and dictionaries as they were before the file (copies), to put back (#1412).
+var _kept := {}
+var _copies := {}
 
 
 ## Connections to the autoloads' signals that point at nothing live: a lambda whose test is gone, a
@@ -161,14 +189,20 @@ func take(root: Window) -> void:
 		kids[c.get_instance_id()] = _count(c) if _is_autoload(c) else 0
 	for k: String in _followers:
 		_followers[k] = _static_now(k)
+	_kept.clear()
 	_before = {
 		"kids": kids,
 		"physics": physics_count(root),
 		"signals": _signals(root),
 		"statics": _statics(),
 		"engine": _engine(root),
+		"orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
 		"tweens": root.get_tree().get_processed_tweens().size(),
 	}
+	_copies.clear()
+	for k: String in _kept:
+		_copies[k] = _kept[k].duplicate(true)
+	_kept.clear()
 
 
 ## What's different now (`case` is the file's own node, on its way out): one line each, empty if
@@ -201,7 +235,10 @@ func leaks(root: Window, case: Node = null) -> PackedStringArray:
 	var st0: Dictionary = _before.statics
 	for k: String in st:
 		if st0.has(k) and st0[k] != st[k]:
-			out.append("static %s: %s -> %s" % [k, _show(st0.get(k)), _show(st[k])])
+			if _copies.has(k):
+				out.append("static %s: changed (%d entries -> %d)" % [k, st0[k][0], st[k][0] if st[k] is Array else 0])
+			else:
+				out.append("static %s: %s -> %s" % [k, _show(st0.get(k)), _show(st[k])])
 	var en := _engine(root)
 	var en0: Dictionary = _before.engine
 	for k: String in en:
@@ -214,6 +251,12 @@ func leaks(root: Window, case: Node = null) -> PackedStringArray:
 	if tw > 0:
 		out.append("tweens: %d still running" % tw)
 	return out
+
+
+## Nodes made and never put in the tree nor freed since the picture (printed, not failed: a cache may
+## keep one on purpose).
+func orphans() -> int:
+	return int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - int(_before.get("orphans", 0))
 
 
 static func _kind(n: Node) -> String:
@@ -241,7 +284,8 @@ func free_leaks(root: Window, case: Node = null) -> void:
 	for k: String in st:
 		if st0.has(k) and st0[k] != st[k]:
 			var parts := k.split(".")
-			(load(statics[parts[0]][0]) as GDScript).set(parts[1], st0[k])
+			var was: Variant = _copies[k].duplicate(true) if _copies.has(k) else st0[k]
+			(load(statics[parts[0]][0]) as GDScript).set(parts[1], was)
 	var en0: Dictionary = _before.engine
 	Engine.time_scale = en0["Engine.time_scale"]
 	Engine.physics_ticks_per_second = en0["Engine.physics_ticks_per_second"]

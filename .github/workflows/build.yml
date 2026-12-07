@@ -213,8 +213,11 @@ jobs:
           # One worker thread (#1595): Jolt reports contacts in its threads' order, so a wreck read
           # through them went differently run to run (the trestle's train 3.4 to 14.5 m on); on one
           # it repeats, at no cost in time (the tests wait on the main thread). tests/run_tests.gd.
+          # The valley's tests each in a Godot process of their own, the other files together between
+          # them, in the shard's order (#1412: tools/run_shard.py; it replays a shard with
+          # --replay-shard=K --run=<this run's id>).
           printf '[threading]\nworker_pool/max_threads=1\n' > override.cfg
-          ~/godot/godot --headless --fixed-fps 60 -s res://tests/run_tests.gd -- \
+          python3 tools/run_shard.py --godot="$HOME/godot/godot" \
               --shard=${{ matrix.shard }}/${TEST_SHARDS} ${TEST_FILES:+--files=$TEST_FILES}
 
       - name: The feel numbers
