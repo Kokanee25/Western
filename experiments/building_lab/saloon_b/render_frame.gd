@@ -164,6 +164,7 @@ func _run() -> void:
 			var view: Array = VIEWS[v]
 			if clock:
 				clock.set_time(hour if hour >= 0.0 else float(view[3]))
+			_set_look()
 			cam.global_position = building.to_global(view[0])
 			cam.look_at(building.to_global(view[1]), Vector3.UP)
 			cam.fov = float(view[2])
@@ -213,7 +214,22 @@ func _run() -> void:
 
 
 ## A variant's dials (the doctor's light_views.gd): the spec's `light` numbers and RoomLight's.
+const LOOK_GROUPS := ["env", "real", "skylight", "sun", "grade", "finish", "view"]
+var _look_dials := {}
+
+
+func _set_look() -> void:
+	var lp: Variant = load("res://src/debug/look_preset.gd")
+	for k: String in _look_dials:
+		if not lp.set_value(self, k, _look_dials[k]):
+			push_error("look address not here: " + k)
+
+
 func _apply(building: Node3D, dials: Dictionary) -> void:
+	# (a variant's look dials back to the game's first: LookPreset.reset puts back what it set)
+	if not _look_dials.is_empty():
+		load("res://src/debug/look_preset.gd").reset(self)
+		_look_dials.clear()
 	if dials.is_empty():
 		return
 	var probe := building.get_node_or_null(^"InteriorAmbient") as ReflectionProbe
@@ -229,8 +245,12 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		elif k.begins_with("room."):
 			# (RoomLight can't be named here: an -s script compiles it before the autoloads.)
 			load("res://config/room_light.tres").set(StringName(k.substr(5)), v)
+		elif k.get_slice(".", 0) in LOOK_GROUPS:
+			# (#1639) any look address (LookPreset's), set again after each view's clock: LightLooks re-blends.
+			_look_dials[k] = v
 		else:
 			push_error("unknown dial " + k)
+	_set_look()
 	print("variant: %s" % [dials])
 	var rl := root.get_tree().get_first_node_in_group(&"room_light")
 	if rl:
