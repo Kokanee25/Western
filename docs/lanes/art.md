@@ -17,14 +17,13 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   moon by date with day 1 full, stars), lights the world from it, one sheet of cloud (`RealSky.set_coverage`), the far land.
   Dials `config/looks/real_sky.json`. Weather (#947) is after the slice.
 - **Over budget:** saloon B's gallery 5.9 ms render CPU at Sean's (lavapipe); the undertaker's embalming_shelves 9.6-11.8 (GPU).
-- **Goldens stale on main:** the nightly fails 69 of 84 views (porch_dusk, street_night, the outlaws...), not
-  from one change; re-approving them needs each view's diff looked at, not a blanket approve.
+- **Goldens stale on main:** the nightly fails 69 of 84 views; re-approve view by view, never in a blanket.
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
   `docs/concept/judge/MATERIAL.md`): a swatch passes at "game" or better with no tile tell. Cheap judge
   (`critic.py cheap`, `--refs=<Studio>/references`) for whole views. Judges vary about a grade run to run.
 
 ## Open
-- **Main Street dressed** (#1304, PR #1306): `ValleyStreetDressing` from `config/valley_street.json`, kept off the ways, folk spots, slots; its props rest (`KitProp.rests`). Sheets `experiments/street_width/dressed/`; Sean's call on width (A kept or B) on #1307. Traps: spots' ways to the steps' head, not the door; wagons stand on 4 of 5 feet.
+- **Main Street dressed** (#1304): `ValleyStreetDressing` (`config/valley_street.json`); width on #1307. Traps: spots' ways to the steps' head; wagons stand on 4 of 5 feet.
 - **Buildings in mission order** (#765): doctor's office done, in his paints (`experiments/building_lab/doctor/`,
   `RECIPE.md`); **the jail done** (#811, steps 1-6; `experiments/building_lab/jail/` README, on its valley lot).
   **The jail's stone and form** (#860, PR #927): the stepped parapet with corner piers, the cell wing a metre lower,
@@ -56,10 +55,11 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   albedo, enclosure, `fill_gain` 4; one fill a probe, not a room. B3 (#1629): breaks re-cast the lamps that saw them, holes probed
   at 0.4 and 0.7 s, `charred_albedo`, FireSystem's lights in the fill; film `saloon_b/break_film.gd` (the missions table sets dawn:
   it holds the hour). Next B4, on for good. Trap: the valley under lavapipe needs >16 GB: interiors on the GPU runner) and `material-layers.md` (one
-  each room's bounce. B1 (#1574) and B2 (#1611, `bounce.fill`, `fill_gain` 4)
-  merged; details in their PRs. Next B3, breaks and fire. Trap: the valley under lavapipe needs >16 GB (OOM here): judge interiors on the GPU runner) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
 
+- **Building sizes** (#1640, `docs/reviews/2026-12-building-sizes.md`): saloon B's bar room 53 x 44 ft at 18-20 m² a person at
+  its peak; recommended: 12 ft narrower + regulars, the undertaker's workroom split, the jail office partitioned, the store
+  filled. No spec changes till Sean picks on the `waiting on Sean` issue; then saloon B first (before O1, #1614).
 - **Instance uniforms** (#1260; LAYOUT "src/render"): 16 slots an instance, 4,096 under OpenGL; saloon B at night 112
   (6 cards). Only the shaders in `test_instance_uniforms.gd` may declare one; a room past 80 % fails. GL crash: #1634.
 
