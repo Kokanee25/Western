@@ -136,6 +136,14 @@ var props_ab := false
 ## nearest you 1 mm (up, then back down the next) so that the next question rebuilds the tree, as a fight's
 ## broken and carved members do, and keeps the block's frame and its worst frame.
 var sight_tree_ab := false
+## --cap-ab (#1670, sixty-people step 12): the cap on men ticking full near you (PeopleTick.cap_on,
+## `PeopleTickTuning.full_cap`) against no cap, in alternating blocks (--ab-blocks): people, the frame
+## and its p99 and max each way, and how many ticked full and how many the cap dropped a band.
+var cap_ab := false
+## --strip=DIR (#1670, with --render under xvfb): before the measure, you turn slowly across the room
+## (70 degrees in 3 s, at the game's 60 ticks a second however slow the drawing), every frame saved to
+## DIR/f_NNN.png, and each man's tick every in DIR/ticks.json (1: full; 2: the cap's middle band).
+var strip_dir := ""
 
 
 func _initialize() -> void:
@@ -210,6 +218,10 @@ func _initialize() -> void:
 			pose_ab = true
 		elif a == "--sight-tree-ab":
 			sight_tree_ab = true
+		elif a.begins_with("--strip="):
+			strip_dir = a.substr(8)
+		elif a == "--cap-ab":
+			cap_ab = true
 		elif a == "--checks-ab":
 			checks_ab = true
 		elif a == "--bones-ab":
@@ -816,6 +828,8 @@ func _run_valley() -> void:
 					band, Vector3(NIGHT_AT.x, 0.0, NIGHT_AT.z) if night else Vector3.INF)
 			lay_ms = (Time.get_ticks_usec() - tl) / 1000.0
 		await _frames(120)
+		if strip_dir != "":
+			await _strip(player, made)
 		var extra := {}
 		if s == "gunfight":
 			extra = await _gunfight(player)
@@ -873,6 +887,8 @@ func _run_valley() -> void:
 			entry["bones_ab"] = await _switch_ab(ab_blocks, "bones")
 		if pose_ab:
 			entry["pose_ab"] = await _switch_ab(ab_blocks, "pose")
+		if cap_ab:
+			entry["cap_ab"] = await _cap_ab(ab_blocks)
 		if checks_ab:
 			entry["checks_ab"] = await _switch_ab(ab_blocks, "checks")
 		if rig_wide_ab:
@@ -1280,6 +1296,71 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	for k in out.off:
 		out.saved[k] = snappedf(float(out.off[k]) - float(out.on[k]), 0.001)
 	print("   %s a/b (ms a frame here): %s" % [which, JSON.stringify(out)])
+	return out
+
+
+## --strip: see its flag.
+func _strip(player: Node3D, men: Array) -> void:
+	DirAccess.make_dir_recursive_absolute(strip_dir)
+	var y0 := player.rotation.y
+	var ticks := []
+	var n := 180
+	for f in n:
+		player.rotation.y = y0 + deg_to_rad(lerpf(35.0, -35.0, float(f) / float(n - 1)))
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_viewport().get_texture().get_image().save_png("%s/f_%03d.png" % [strip_dir, f])
+		var row := []
+		for man in men:
+			row.append(int(man.tick_every) if is_instance_valid(man) else 0)
+		ticks.append(row)
+	var fh := FileAccess.open(strip_dir + "/ticks.json", FileAccess.WRITE)
+	fh.store_string(JSON.stringify(ticks))
+	player.rotation.y = y0
+	print("strip: %d frames to %s" % [n, strip_dir])
+
+
+## --cap-ab: see its flag. Each frame's wall clock kept for the p99 and the max.
+func _cap_ab(blocks: int) -> Dictionary:
+	var pt: Variant = load("res://src/people/people_tick.gd")  # (not by name: it needs the autoloads)
+	var prof: Variant = load("res://src/debug/prof.gd")
+	var fb: Variant = load("res://config/frame_budget.tres")
+	var was_on: bool = prof.on
+	prof.on = true
+	var sums := {true: {}, false: {}}
+	var frames := {true: [], false: []}
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		pt.cap_on = on
+		await _frames(10)
+		var before: Dictionary = (prof._sum as Dictionary).duplicate()
+		var people0 := _people_us(prof, fb)
+		var t := Time.get_ticks_usec()
+		var t_last := t
+		for f in 30:
+			await _frames(1)
+			var now := Time.get_ticks_usec()
+			(frames[on] as Array).append((now - t_last) / 1000.0)
+			t_last = now
+		var acc: Dictionary = sums[on]
+		acc["frame"] = float(acc.get("frame", 0.0)) + (t_last - t) / 30.0
+		acc["people"] = float(acc.get("people", 0.0)) + (_people_us(prof, fb) - people0) / 30.0
+		var after: Dictionary = prof._sum
+		for c in ["n_people_ticked", "n_people_owed", "n_capped", "n_unseen", "n_full_near_player", "n_full_seen", "n_full_woken", "n_full_chore", "n_full_clip"]:
+			acc[c] = float(acc.get(c, 0.0)) + (float(after.get(c, 0)) - float(before.get(c, 0))) / 1000.0 / 30.0
+	pt.cap_on = true
+	prof.on = was_on
+	var out := {"blocks": blocks}
+	for on in [true, false]:
+		var side := {}
+		for k in sums[on]:
+			side[k] = snappedf(float(sums[on][k]) / blocks / (1.0 if String(k).begins_with("n_") else 1000.0), 0.01)
+		var fs: Array = frames[on]
+		fs.sort()
+		side["p99"] = snappedf(float(fs[mini(fs.size() - 1, int(fs.size() * 0.99))]), 0.1)
+		side["max"] = snappedf(float(fs[-1]), 0.1)
+		out["cap" if on else "no_cap"] = side
+	print("   cap a/b (ms a frame here): %s" % JSON.stringify(out))
 	return out
 
 
