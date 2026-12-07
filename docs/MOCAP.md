@@ -8,6 +8,7 @@ animation hands over to the active ragdoll.
 
 - **Move One** (Move AI) — iPhone app, single-camera markerless capture.
 - **Rokoko Vision** — browser-based: upload a phone video, download the animation (free tier).
+- **GEM-X** (NVIDIA, open) — phone video to motion on the Studio's CPU runner, free; see "Video to motion".
 - Faces (later): the iPhone's Face ID camera with a face-capture app for talking characters.
 - Prices and features change; check the current ones.
 
@@ -66,12 +67,19 @@ tools/mocap/film.sh build/mocap/2026-12-14 [--only=knock_door_01]  # before | af
    what the game plays): jitter off by a speed-adaptive filter (a still hand smoothed hard, a draw or a
    blow keeps its speed); the feet's contacts found; a **physics filter** (a "flight" too flat for a body
    in the air becomes a step; a stood man whose centre of mass stays outside his feet longer than a
-   stumble is moved back over them; seated takes skip it); then the **feet locked** (a standing foot's
-   heel or toe held where it went down, its heading held, its sole on the floor; the hips lowered where
-   the leg can't reach) → `assets/animations/mocap/<date>/<take>.json`, which `HumanBody.play_clip`
+   stumble is moved back over them, never further than the standing legs can follow; seated takes skip
+   it); then the **feet locked** (the whole take first settled onto the floor by its standing soles'
+   median height; a standing foot's heel or toe held where it went down, its heading held, its sole on
+   the floor; the hips lowered where the leg can't reach). **The knees** (Sean, #1683: never a leg worse
+   than its capture): the knee keeps the capture's own direction where it's bent, and a nearly straight
+   one points over the foot; holding a lock may bend a knee at most 20 degrees past the capture (the
+   `knee` dials): past that the hips rise a little, and only then the foot slides. It cleans for the
+   man the game's people are (the MetaHuman townsman's own proportions when he's laid in,
+   `tools/characters/fetch_private.sh`; `--model=shared` for the shared anatomy) → `assets/animations/mocap/<date>/<take>.json`, which `HumanBody.play_clip`
    plays as `mocap/<date>/<take>`.
 3. **Report**: one line a take (slide, under the floor, jitter, snap, off balance; before → after) and
-   `build/mocap/<date>/report.json`. It exits 1 if a take still slides over 5 cm or sinks over 1 cm:
+   `build/mocap/<date>/report.json` (also each take's knees: `knee_extra_bend_deg`, `knee_turned_deg`,
+   `knee_let_slide_m`, `floor_raised_m`). It exits 1 if a take still slides over 5 cm or sinks over 1 cm:
    look at that take's film.
 
 **A take's own notes** (`notes.json` beside the takes, optional): `{"knock_door_01": {"balance": false}}`
@@ -84,6 +92,91 @@ for a source without its rest pose), `"strike": "foot_r", "event": "strike:auto"
 Dials: `config/mocap_clean.json`. Test: `tests/test_mocap_clean.gd` (a seeded clip with sliding, sunk,
 shaking feet and a fast arm swing comes out locked, on the floor, smooth and as fast). Then pick the
 best take of each move as before (`assets/animations/README.md`) and name it into the game.
+
+## Video to motion: the open models (#1684)
+
+Measured 2026-12-07; the comparison and Sean's pick of route are on #1684's `waiting on Sean` issue.
+
+**Licences** (code, weights and body model each; SMPL and anything trained only for research is out):
+
+| model | verdict |
+|---|---|
+| **NVIDIA GEM-X** | **usable**: code Apache-2.0, weights NVIDIA Open Model License (outputs ours, commercial use allowed), body model SOMA-X Apache-2.0. Its default person detector is trained on HumanArt (non-commercial data), so we run Megvii's COCO YOLOX-S (Apache-2.0) instead |
+| GVHMR, WHAM, TRAM, PromptHMR, 4DHumans, VideoPose3D, MotionBERT | out: SMPL or non-commercial code or weights |
+| NVIDIA GENMO | out: NVIDIA non-commercial licence |
+| Apple CoMotion | out: research-only weights |
+| Meta SAM 3D Body | single images only (no motion over time) |
+| MediaPipe Pose | Apache, but its 3D is not world-grounded (no root path, no floor) |
+| Rokoko Vision (free tier) | a service: its export terms weren't readable from here; Sean's account decides |
+
+**GEM-X, how it runs:** the Studio's `tools/video_motion/run_gem.py`, on GitHub's CPU runners
+(`.github/workflows/video_motion.yml`: put `<name>.mp4` in the Studio's `motions/video/in/` on a
+`claude/studio-*` branch; it commits `motions/video/out/<name>/raw.bvh` and `post.bvh` back). It needs no
+key and no GPU, and costs nothing beyond the private repo's Actions minutes. It is slow, though: 25–45 minutes a
+clip of 4–9 s (most of it the 2D keypoint pass), four clips at once. The BVH is SOMA's skeleton, which
+`retarget_motion.py` reads as its "soma" rig, and `clean_takes.sh` takes it like any take. Sean's
+videos stay in the Studio (private).
+
+**How it's measured:** `tools/mocap/actor_video.gd` films one of the game's men playing a known
+clip as a phone on a tripod would; GEM-X's take of that video is compared with the clip itself
+(`tools/mocap/compare_takes.py`: each segment's turn error, again with a steady per-rig offset
+taken out, the heading, the root path and the hip height). A rendered man is not Sean in his yard,
+so the numbers rank models; they don't promise his takes.
+
+**GEM-X's results** (2026-12-07; its `post.bvh`, our clean pass on the MetaHuman's proportions; the film
+and `gemx_compare.json` are in the Studio's `motions/video/films/`):
+
+| take | turn error, mean / p90, each joint's steady offset out | arms / legs / spine | heading off | root path off | standing feet slide, cleaned |
+|---|---|---|---|---|---|
+| carry | 12.5° / 25.6° | 17° / 9° / 11° | 5° | 0.24 m | 1.16 → 0.02 m |
+| deal (seated) | 7.3° / 16.9° | 13° / 3° / 6° | 16° | 0.12 m | 0.37 → 0 m |
+| kick | 9.2° / 17.5° | 13° / 9° / 6° | 14° | 0.24 m | 0.87 → 0.01 m |
+| knock (stand-in) | 8.7° / 24.4° | 18° / 3° / 4° | 53° | 0.11 m | 0.56 → 1.7 m: its hips drift off planted feet, which the lock can't hold |
+
+Without the steady offset taken out every take is 24-29° off. Part of that offset repeats from take
+to take (the left upper arm's twist ~45-55° in three of four, the neck ~25°: SOMA's rest against the game's, a one-off calibration
+before the week); part doesn't (the head's pitch, the forearm's twist: the model's own steady error).
+So the true error lies between 24-29° and the table's, nearer the table's once the rig is calibrated.
+The fingers aren't measured (the game's hands are procedural).
+
+**FreeMoCap (2–3 phones):** not measured. It needs the phones' videos synchronised and a printed
+ChArUco board filmed for calibration each session. Its software is AGPL (its outputs are ours) and
+its default tracker is MediaPipe: 33 landmarks as positions, no joint twist and no hands or feet worth
+having, so it would still need fitting to a skeleton. It would beat one phone on depth (a lunge
+toward the camera, a turn), but at the cost of a rig of tripods, a board and a sync clap for every
+take. For a week of 60+ takes in a yard, one phone plus GEM-X (or Rokoko) is the simpler route.
+Revisit only if the one-phone takes fail on depth.
+
+## The crowd's library list (#1684; not imported yet)
+
+The townsfolk's everyday motion from the **CMU database** (credited in `CREDITS.md`: "free for use in research and
+commercial projects"; B. Hahne's BVH, fetched by `tools/blender/fetch_library.sh`;
+index `cmu-mocap-index-text.txt` in github.com/una-dinosauria/cmu-mocap). Each goes through `clean_takes.sh` like
+Sean's (`"cut"` in notes.json for a long take; `"balance": false` where he leans on something; `"seated": true`).
+Where Kimodo is to make the same move (#1653: crowd variety, dances, the musicians), the two are judged side by side.
+
+| Use | Takes (CMU id: what it is) |
+|---|---|
+| Standing, waiting | 141_20 waiting; 40_10, 40_11 wait for bus; 56_07 yawn, stretch (cut); 141_13, 143_30 stretch and yawn |
+| Sitting (chair, bench) | 114_05 sitting in chair; 113_15, 143_18 sit down and get up; 86_09 sit, look around, stand; 13_04 stool, chin in hand; 14_30 ankle on knee, hand on chin; 13_05 fidget |
+| Bar stool | 13_01-03, 14_27-28, 15_10 sit on a high stool, stand up; 141_17 sit on stool |
+| Drinking | 80_28 drinking and smoking; 79_33 chug a beer; 80_29 chugging; 80_40 from a bottle; 62_12 hard day's drink; 79_41 sipping coffee |
+| Leaning on the bar | 22_18, 23_18 stare down, leaning with hands on a high stool (the bar's height; `"balance": false`) |
+| Talking | 18_08, 19_08 explain with hand gestures (both sides of one talk); 18_10-11, 19_10-11 quarrel; 80_48 arguing; 80_14 teaching; 22_21 pounds the stool, points |
+| Reactions (#1622) | 79_70, 80_44, 13_14-16 laughing; 79_73 scared; 79_74 upset; 79_71 sad; 79_68 cold, 80_41-42 freezing; 111_25, 141_21 shrug; 13_27 point; 111_37, 141_16 wave |
+| Walk styles | 91_10 slow; 91_13 sad; 91_14 depressed; 91_21 achy; 91_24 hurt leg; 91_26 hurt stomach; 91_18 careful, looking around; 142_07 elderly man; 142_14 rushed; 91_33 macho; 77_19-24 limping (91_09 drunk and 82_09 confident are in) |
+| Chores | 79_01, 80_71 chopping wood; 79_04, 80_05 digging; 79_55, 80_61, 143_28 sweeping; 86_12 drag, sweep, dustpan; 80_50 cleaning a window; 80_22 putting on a hat; 80_15 putting on a coat; 80_06 paying; 79_16 buying; 79_12, 80_24 eating |
+| Music (body only, #1618) | 79_17, 80_36 violin (the fiddler's stance and sway); 79_19, 80_70 piano; 79_18, 80_13 drums |
+| Getting up (after the ragdoll) | 114_02, 114_11 up from lying down; 77_16-18 lying down, getting up, careful ready pose |
+
+Two-man takes in CMU (18/19, 22/23: both people of one scene) are the library's answer for some couples' moves
+(a hand on a shoulder, a drink passed, pulling a man up: 22_01-02). Dances: CMU has nothing of the period (93's
+Charleston is 1920s): the jig, reel and stage act are Kimodo's (Studio `motions/kimodo_crowd/plan.yaml`) or Sean's.
+
+**Other libraries checked and refused for a commercial game:** LAFAN1 (Ubisoft, CC BY-NC-ND), the Bandai Namco
+motion sets (CC BY-NC), AMASS, HumanML3D and anything on SMPL (non-commercial), Mixamo (no redistributing the files
+in a public repo). Quaternius' and KayKit's CC0 packs are allowed but cartoon (gone since #539). 100STYLE (walk
+styles) is said to be CC BY 4.0: confirm its licence before taking any.
 
 ## Shot list
 

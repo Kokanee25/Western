@@ -3,7 +3,9 @@ extends SceneTree
 ## `<name>.json` in --in cleaned by tools/mocap/mocap_clean.gd and written to --out under the same
 ## name, with a report of each clip's faults before and after.
 ##   godot --headless -s res://tools/mocap/clean_clips.gd -- --in=DIR --out=DIR [--report=FILE]
-##       [--notes=FILE] [--only=a,b]
+##       [--notes=FILE] [--only=a,b] [--model=private/<build>_lod1|shared]
+## --model: the man it's cleaned for (his fitted anatomy); default the private cast's when it's laid in
+## (the MetaHuman townsman every man is in debug builds), else the shared anatomy.
 ## --notes: a take's own options (notes.json beside the takes): {"<name>": {"balance": false,
 ## "seated": true, "jitter": false, "feet": false, "dials": {...config/mocap_clean.json's groups}}}.
 ## Exit 1 when a clip couldn't be read or comes out with its feet still sliding or under the floor.
@@ -17,6 +19,7 @@ func _initialize() -> void:
 	var report_path := ""
 	var notes := {}
 	var only := []
+	var model := default_model()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--in="):
 			src = a.substr(5)
@@ -31,6 +34,9 @@ func _initialize() -> void:
 				notes = nd if nd is Dictionary else {}
 		elif a.begins_with("--only="):
 			only = Array(a.substr(7).split(","))
+		elif a.begins_with("--model="):
+			model = a.substr(8) if a.substr(8) != "shared" else ""
+	print("cleaning for %s" % (model if model != "" else "the shared anatomy"))
 	if src == "" or dst == "":
 		printerr("clean_clips: --in=DIR --out=DIR")
 		quit(1)
@@ -50,7 +56,7 @@ func _initialize() -> void:
 			bad += 1
 			continue
 		var opts: Dictionary = notes.get(name, {})
-		var mc = MocapClean.new(opts.get("dials", {}))
+		var mc = MocapClean.new(opts.get("dials", {}), StringName(model))
 		var res: Dictionary = mc.clean(d, opts)
 		var out: Dictionary = res.clip
 		out["cleaned"] = {"by": "tools/mocap/mocap_clean.gd", "done": res.report.get("done", {})}
@@ -72,3 +78,13 @@ func _initialize() -> void:
 		fr.store_string(JSON.stringify(report, " ", true))
 		fr.close()
 	quit(1 if bad > 0 else 0)
+
+
+## The man the game's people are played by (#1683): the private cast's build at its near level when
+## it's laid in (config/private_cast.json; debug and local builds), else the shared anatomy ("").
+static func default_model() -> String:
+	var c: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/private_cast.json"))
+	if not c is Dictionary or not c.get("on", false):
+		return ""
+	var m := "private/%s_%s" % [c.get("build", ""), c.get("near", "lod1")]
+	return m if FileAccess.file_exists("res://assets/people/%s.json" % m) else ""

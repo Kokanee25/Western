@@ -40,9 +40,14 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   (Blender retarget as captured, then `mocap_clean.gd` on the game's rig: jitter, contacts, flights, balance, feet
   by IK) -> `assets/animations/mocap/<date>/`; `film.sh build/mocap/<date>` films before|after and measures the
   game's own feet. Stand-ins for the four mission clips in `tests/mocap/` (no phone takes of Sean's exist yet).
-  Sean's verdict: #1683. Traps: the game eases a clip's first 0.2 s of travel (feet ~10-15 cm off the clean
-  pass's on walking clips; constant, not slide); seated takes skip balance (hips < 0.72 legs); a take leaning
-  on a wall or bar needs `"balance": false` in notes.json.
+  Knees (#1683, closed): a pole keeps a standing knee over its foot; a lock bends it at most 10° (cap 20°)
+  past captured, then the foot slides level instead (`knee` dials); the take is raised to the floor first;
+  cleaned per man (`--model`, default the private cast's MetaHuman). Traps: the game poses the feet 2-17 cm off
+  the clean pass's (carry slides 0.14 m in the game against 0.001 cleaned: the game's play of the clip, next
+  step); seated takes skip balance (hips < 0.72 legs); a take leaning on a wall or bar needs `"balance": false`.
+- **Video to motion** (#1684; MOCAP.md "Video to motion"): GEM-X (Apache/NVIDIA Open Model, SOMA) runs free on
+  the Studio's CPU runner (`video_motion.yml`, 25-45 min a clip); `actor_video.gd` films a known clip and
+  `compare_takes.py` measures a model's take against it. The crowd's CMU list is in MOCAP.md, not imported.
 - **First-person hands, option 2: in the game** (#914). `HeldHand` cuts MetaHuman Sean's hands, cuff and coat
   sleeve from `assets/people/private/harlan_fp.glb` (git-ignored; `tools/characters/fetch_fp_hands.sh` builds it
   from the Studio's frozen `sean_metahuman_s3`); else the painted arms. Holds and poses: `config/fp_holds.json`.
@@ -83,11 +88,10 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 - The run's planting foot drifts (foot IK).
 - **Joe's people's clothes** (#1096): brief `docs/briefs/ute-dress.md` (plain, no beads etc.); waiting on Sean's OK of
   the garment list and the letter, and on the western bundle's upload to match garments.
-- **Kimodo** (#1087, NVIDIA text-to-motion; waiting on Sean): outputs may ship (Open Model License). Its text
-  encoder is Meta's gated Llama-3-8B (Sean's HF access + an `HF_TOKEN` secret); a GPU (~17 GB, or <3 GB with the
-  encoder on a ~20 GB-RAM CPU). Chain proven at $0 on NVIDIA's demo output: `kimodo_convert --bvh_standard_tpose`
-  (the default rest bends the knees and wrecks the clavicles) → `retarget_motion.py` (`RIGS["soma"]`). The four
-  clips' prompts: the Studio's `motions/kimodo_trial/plan.yaml`.
+- **Kimodo** (#1087, #1684; waiting on Sean): only crowd variety, solo dances, the musicians' bodies and the corner
+  arm-run (not falls, the horse, two men). Blocked on Sean's HF Llama-3 access + `HF_TOKEN`, and `RUNPOD_API_KEY`,
+  in the Studio's secrets (~$0.50-0.80). Prompts and chain: the Studio's
+  `motions/kimodo_crowd/plan.yaml`.
 - **The garment handoff** (#895, a lab): `experiments/garment_handoff/`, a worn skinned glove becoming cloth
   as it's drawn off (the core for #874's acts, coats hung up, a torn-shirt bandage). Into the game is
   gameplay's, on Sean's word (README: the part, a native skin shape).
