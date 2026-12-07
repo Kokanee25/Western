@@ -1280,13 +1280,13 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				7.628,
+				7.378,
 				1.15,
-				7.022
+				7.602
 			],
 			"look": [
-				7.47,
-				6.003
+				7.22,
+				6.583
 			],
 			"tool": "bench",
 			"_doc": "planing at the long bench, out in the workroom (#1675: off the front wall; west of the middle, clear of the carcass's east trestle)"
@@ -1312,13 +1312,13 @@
 			"at": [
 				7.3,
 				1.15,
-				8.4
+				9.1
 			],
 			"look": [
 				7.3,
-				7.65
+				8.35
 			],
-			"_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side)"
+			"_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side; #1692: with them 0.7 m back)"
 		},
 		{
 			"id": "side_door",
@@ -2114,9 +2114,9 @@
 					"id": "bench",
 					"kit": "workbench",
 					"at": [
-						7.8,
+						7.55,
 						0.0,
-						6.27
+						6.85
 					],
 					"facing": 6.0,
 					"use": "his long bench with its vise, standing out in the workroom (#1675; it stood against the front wall at z 5.92)"
@@ -2875,9 +2875,9 @@
 					"id": "shavings_c",
 					"kit": "shavings",
 					"at": [
-						7.452,
+						7.202,
 						0.0,
-						6.789
+						7.369
 					],
 					"facing": 16.0,
 					"use": "shavings under the bench (#1675: moved with it)"
@@ -3030,7 +3030,7 @@
 					"at": [
 						7.3,
 						0.0,
-						7.65
+						8.35
 					],
 					"facing": 0,
 					"use": "trestles in front of the bench"
@@ -3041,7 +3041,7 @@
 					"at": [
 						7.3,
 						0.56,
-						7.65
+						8.35
 					],
 					"facing": 0,
 					"use": "a coffin's carcass being fitted, its sides bent round, its head on"
@@ -3050,9 +3050,9 @@
 					"id": "shavings_g",
 					"kit": "shavings",
 					"at": [
-						6.35,
+						6.0,
 						0.0,
-						7.0
+						7.75
 					],
 					"facing": 8,
 					"use": "shavings round the trestles"
@@ -3063,9 +3063,9 @@
 					"id": "drift_bench",
 					"kit": "shavings_drift",
 					"at": [
-						8.445,
+						8.195,
 						0.0,
-						6.665
+						7.245
 					],
 					"facing": 6.0,
 					"use": "shavings kicked under the bench (#1675: moved with it)"
@@ -3074,12 +3074,12 @@
 					"id": "drift_mid",
 					"kit": "shavings_drift",
 					"at": [
-						7.3,
+						8.6,
 						0.0,
-						7.65
+						8.35
 					],
-					"facing": 180,
-					"use": "shavings under the carcass, between its trestles"
+					"facing": 90,
+					"use": "shavings swept against the carcass's trestles"
 				},
 				{
 					"id": "drift_half",
@@ -3118,9 +3118,9 @@
 					"id": "saw_horse",
 					"kit": "saw_horse",
 					"at": [
-						7.7,
+						7.9,
 						0.0,
-						9.15
+						10.35
 					],
 					"facing": 8,
 					"use": "a coffin board being ripped on the saw horse"
@@ -3177,9 +3177,9 @@
 					"id": "coffin_bench",
 					"kit": "coffin_bench",
 					"at": [
-						8.432,
+						8.182,
 						0.86,
-						6.163
+						6.743
 					],
 					"facing": 6.0,
 					"use": "a child's coffin glued up on the bench"

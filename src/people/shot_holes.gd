@@ -13,8 +13,8 @@ extends RefCounted
 ##   known but the hole. Looked for once a second with the room (SaloonRoom.step), only by men who lack it.
 ## - **Answered by who he is**: the keeper, once he holds Harlan as the man who did it (saw it, or told so),
 ##   keeps it against him (TownRegard `holed_wall`, done to him). From the next evening (`from_hour`, a day
-##   after the hole's), with Harlan in the room within `hear_m`, a regular who holds it and is free (SaloonRoom
-##   .can_do) points at it and tells it (`point` bit: his eyes and his hand to the hole, then to Harlan): what he
+##   after the hole's), with Harlan in the room, a regular within `hear_m` of him who holds it and is free
+##   (SaloonRoom.can_do), the hole within `tell_m` of him (across the room: #1679), points at it and tells it (`point` bit: his eyes and his hand to the hole, then to Harlan): what he
 ##   didn't see he makes up (TownNews.guess: who of `guess_who`, at whom of `guess_whom`, `nights` back), and
 ##   what he was told may have gone wrong on the way (TownNews' wrong slots). One telling a hole a night; a man
 ##   who knows it was Harlan is picked last (he'd say it to his face: the ".you" line), the keeper's own ".mine".
@@ -144,8 +144,7 @@ func _tell(room: SaloonRoom, r: Dictionary, p: Node3D) -> void:
 		why = "not the evening"
 	if why == "" and room.since_trouble < _n("calm_s", 60.0):
 		why = "trouble lately"
-	if why == "" and (r.at as Vector3).distance_to(p.global_position) > _n("hear_m", 7.0):
-		why = "you far from it"
+	# (Not "you by it": the room's men point across it. #1679: stood at the bar 14 m off, nobody told it.)
 	if why != "":
 		return
 	var teller := _teller(room, r, p)

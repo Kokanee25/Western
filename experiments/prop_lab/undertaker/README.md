@@ -387,6 +387,26 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   Software checks of the two views on the way (`workroom_east` twice moved, see above). `test_save_game`'s restore timing failed once
   (1558 ms of 1500) under the full set, passed alone.
 
+## U16, the curls' black, the saws, the bench out in the room (#1692)
+
+- **The dark flakes were the bake's, not back faces** (the curls' normals all agree with their winding): `shavings` packed
+  ~35k curl triangles into a 512 atlas with a margin an island, so most islands were smaller than a texel, Cycles baked
+  nothing there and they read the atlas's black (62% of the curl vertices sampled albedo 0, occlusion 0 in the ORM). And
+  a 0.6 mm curl is all "edge" to the bake's 2.5 mm bevel (worn to the darker `under`), its inside a 1-2 cm hollow to the
+  12 mm AO (grimed toward near-black). Fixed: `export_baked(fill=True)` spreads the baked texels into the empty ones
+  (nearest first; albedo and ORM) for every prop that carries curls and the tool rack; `shavings`, `shavings_drift` and
+  `floor_litter` at 1024; a finish's `grime` dial scales the hollow dark (`shaving` 0.15, `shaving_deep` 0.4); `shaving`
+  paler blond (0.74, 0.50, 0.22), edge wear 0.2, its `under` near its colour, the grain faint; `shaving_deep` paler. The
+  floor curls narrower (1-2.4 cm). After: 0.1% of the curl vertices under 0.25, the median 0.65.
+- **The saws:** the tooth band 16 mm (was 9) in `saw_teeth` near-white at metal 0.2; `saw_hung` a paler grey at metal
+  0.25 (at 0.45 it still mirrored the dark boards and the cold light: "slate-blue").
+- **The bench out in the room** (Sean's A on #1690): `BENCH_AT` (7.55, 6.85), its back 0.85-1.1 m off the front partition
+  with a walk behind it, its east end at x 8.74 (the alley boards from 8.95); the carcass, its trestles and `drift_mid`
+  0.7 m back toward the hatch (`CARCASS_AT` (7.3, 8.35); the loft post at (6.47, 8.87) clear by ~0.13), the `carcass`
+  place behind them at (7.3, 9.1), the saw horse back to (7.9, 10.35) to make that room, `shavings_g` to (6.0, 7.75)
+  between the bench's west end and the carcass's head. Views re-aimed: `bench`, `bench_close` (back to 8.0),
+  `workroom_east`, `workroom_west`.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min

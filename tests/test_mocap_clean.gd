@@ -84,6 +84,40 @@ func test_weightless_step_mended() -> void:
 	check(res.report.after.under_floor_m < 0.003, "no foot under the floor")
 
 
+## A take sunk into the floor as a whole (#1683: the carry's soles 3-5 cm under, so the lock bent
+## its knees to lift them): moved up by its sink first, the straight knees kept straight.
+func test_sunk_take_raised_not_folded() -> void:
+	var mc = MocapClean.new()
+	var d := _clip(mc, 40)
+	for i in 40:
+		d.hip_height[i] = float(d.hip_height[i]) - 0.04 / mc.leg
+	var res: Dictionary = mc.clean(d, {"jitter": false})
+	check_near(res.report.done.floor_raised_m, 0.04, 0.01, "raised by its sink")
+	check(res.report.done.knee_extra_bend_deg < 12.0, "the knees not folded to lift the soles (%.1f deg)" % res.report.done.knee_extra_bend_deg)
+	check(res.report.after.under_floor_m < 0.003, "no foot under the floor")
+
+
+## The fault Sean saw (#1683): a straight captured leg whose foot the lock moves a little (up and
+## back) was read as bent backward and the knee folded back and in. The knee goes forward, over the
+## foot, and bends no more than the cap past the capture; what's short, the foot gives.
+func test_knee_forward_and_capped() -> void:
+	var mc = MocapClean.new()
+	var d := _clip(mc, 30)
+	var c: Dictionary = mc.read(d)
+	for lift in [0.02, 0.06, 0.15]:
+		var q: Dictionary = (c.frames[0] as Dictionary).duplicate()
+		var pose: Dictionary = mc.fk(q, c.root[0], c.hips[0])
+		var A: Vector3 = pose.P[&"foot_l"]
+		var fwd: Vector3 = mc.foot_forward(pose.G[&"foot_l"], &"foot_l")
+		var r: Array = mc.reach(q, pose, &"l", A + Vector3(0.0, lift, 0.0) - fwd * 0.05)
+		var p2: Dictionary = mc.fk(q, c.root[0], c.hips[0])
+		var H: Vector3 = p2.P[&"thigh_l"]
+		var K: Vector3 = p2.P[&"shin_l"]
+		var A2: Vector3 = p2.P[&"foot_l"]
+		check(MocapClean._knee_way(H, K, A2).dot(fwd) > 0.5, "lifted %.2f m: the knee forward over the foot" % lift)
+		check(float(r[2]) <= mc.dial("knee", "max_extra_bend_cap_deg") + 0.5, "lifted %.2f m: bent at most the cap past the capture (%.1f deg)" % [lift, r[2]])
+
+
 ## A hop whose hips rise as a body thrown up does: kept in the air.
 func test_real_hop_kept() -> void:
 	var mc = MocapClean.new()
@@ -122,7 +156,13 @@ func test_real_takes() -> void:
 		var mc = MocapClean.new()
 		var res: Dictionary = mc.clean(d, notes.get(nm, {}))
 		var a: Dictionary = res.report.after
-		check(a.slide_m < 0.01, "%s: the standing feet hold (%.3f m of slide, %.3f before)" % [nm, a.slide_m, res.report.before.slide_m])
+		# The feet hold, except where holding one would fold the knee (#1683): then a little slide.
+		var let: float = res.report.done.knee_let_slide_m
+		check(a.slide_m < 0.01 or (let > 0.0 and a.slide_m < 0.4 * float(res.report.before.slide_m)),
+			"%s: the standing feet hold (%.3f m of slide, %.3f before)" % [nm, a.slide_m, res.report.before.slide_m])
+		check(float(res.report.done.knee_extra_bend_deg) <= mc.dial("knee", "max_extra_bend_cap_deg") + 0.5,
+			"%s: no knee bent more than the cap past its capture (%.1f deg)" % [nm, res.report.done.knee_extra_bend_deg])
+		check(float(res.report.done.knee_turned_deg) <= 15.0, "%s: the standing knees keep the capture's way (%.1f deg)" % [nm, res.report.done.knee_turned_deg])
 		check(a.under_floor_m < 0.003, "%s: no sole under the floor (%.3f m)" % [nm, a.under_floor_m])
 		if fast[nm] != &"":
 			var before := _peak(mc.read(d), fast[nm])

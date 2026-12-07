@@ -43,7 +43,11 @@ LUMBER_X = 2.6
 # angled): out of the front partition's face (5.52) by 0.28 m at its east end and 0.53 at its west, turned 6 degrees, the
 # tool rack left on the wall behind it. Clear of the nail keg (6.3, 5.8; the bench's west end from x 6.57), the carcass's
 # trestles (from z 7.31) and the boards on the alley wall (from z 6.67 at x 8.95; its east end at z 6.49).
-BENCH_AT, BENCH_FACING = (7.8, 6.27), 6.0
+# (#1692, Sean's A on #1690: "out in the room, like the painting": its back ~1 m off the partition (0.85 at its east end,
+# 1.1 at its west), a walk behind it; its east end at x 8.74, clear of the alley boards (from 8.95); the carcass and its
+# trestles 0.7 m back toward the hatch to make room in front of it.)
+BENCH_AT, BENCH_FACING = (7.55, 6.85), 6.0
+CARCASS_AT = (7.3, 8.35)   # (#1692: was z 7.65) the carcass on its trestles, the `carcass` place on their far side
 
 
 def by_bench(dx, dz):
@@ -276,7 +280,7 @@ spec["use_points"] = [
     {"id": "view", "use": "stand", "who": "anyone", "at": [2.5, FLOOR, 3.3], "look": [1.6, 3.0], "_doc": "beside the bier"},
     {"id": "bench", "use": "work", "who": "undertaker", "at": [by_bench(-0.25, 0.73)[0], FLOOR, by_bench(-0.25, 0.73)[1]], "look": by_bench(-0.3, -0.3), "tool": "bench", "_doc": "planing at the long bench, out in the workroom (#1675: off the front wall; west of the middle, clear of the carcass's east trestle)"},
     {"id": "lid", "use": "work", "who": "undertaker", "at": [3.2, FLOOR, 7.6], "look": [3.9, 7.6]},  # (#1511: the trestles moved to x 1.9; #1646: to 3.9, out of the lumber room)
-    {"id": "carcass", "use": "work", "who": "undertaker", "at": [7.3, FLOOR, 8.4], "look": [7.3, 7.65], "_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side)"},
+    {"id": "carcass", "use": "work", "who": "undertaker", "at": [CARCASS_AT[0], FLOOR, CARCASS_AT[1] + 0.75], "look": [CARCASS_AT[0], CARCASS_AT[1]], "_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side; #1692: with them 0.7 m back)"},
     {"id": "side_door", "use": "watch", "who": "anyone", "at": [1.0, FLOOR, 9.6], "look": [-6.0, 10.9]},
     {"id": "eat", "use": "eat", "who": "undertaker", "prop": "chair", "at": [6.9, FLOOR, 12.95], "look": [6.9, 13.8]},
     {"id": "stove", "use": "work", "who": "undertaker", "at": [5.6, FLOOR, 13.85], "look": [5.6, 15.1]},
@@ -512,11 +516,11 @@ U7 = [
 U10 = [
     # (#1552, U12's critic: "stations metres apart across bare floor"; Sean's A: pulled together round the bench, the target's
     # one crowded corner: the trestles and the carcass a metre in front of the bench, the bench's place between them.)
-    {"id": "mid_trestles", "kit": "trestles", "at": [7.3, 0.0, 7.65], "facing": 0, "use": "trestles in front of the bench"},
-    {"id": "carcass", "kit": "coffin_carcass", "at": [7.3, TR, 7.65], "facing": 0, "use": "a coffin's carcass being fitted, its sides bent round, its head on"},
+    {"id": "mid_trestles", "kit": "trestles", "at": [CARCASS_AT[0], 0.0, CARCASS_AT[1]], "facing": 0, "use": "trestles in front of the bench"},
+    {"id": "carcass", "kit": "coffin_carcass", "at": [CARCASS_AT[0], TR, CARCASS_AT[1]], "facing": 0, "use": "a coffin's carcass being fitted, its sides bent round, its head on"},
     # (#1540: at z 7.6 its body lay under the carcass, where U11's drift is: by the `carcass` place now; #1552: between the
     # bench's west end and the carcass's head)
-    {"id": "shavings_g", "kit": "shavings", "at": [6.35, 0.0, 7.0], "facing": 8, "use": "shavings round the trestles"},
+    {"id": "shavings_g", "kit": "shavings", "at": [6.0, 0.0, 7.75], "facing": 8, "use": "shavings round the trestles"},
 ]
 # U11 (#1540, U10's critic: the workroom ~40%, "the right cast spread thin, walls bare between props, the floor between them
 # clean"; the shavings "confetti", the target's "piled in drifts under the bench and against the legs"): shavings in drifts
@@ -528,13 +532,16 @@ U10 = [
 # x 4.47-5.33). Bodies +8.
 U11 = [
     {"id": "drift_bench", "kit": "shavings_drift", "at": [by_bench(0.6, 0.46)[0], 0.0, by_bench(0.6, 0.46)[1]], "facing": BENCH_FACING, "use": "shavings kicked under the bench (#1675: moved with it)"},
-    {"id": "drift_mid", "kit": "shavings_drift", "at": [7.3, 0.0, 7.65], "facing": 180, "use": "shavings under the carcass, between its trestles"},
+    # (#1692: under the carcass it lay in its shadow and read "bark chips": banked against the trestles' east legs, in the light)
+    {"id": "drift_mid", "kit": "shavings_drift", "at": [r3(CARCASS_AT[0] + 1.3), 0.0, CARCASS_AT[1]], "facing": 90, "use": "shavings swept against the carcass's trestles"},
     {"id": "drift_half", "kit": "shavings_drift", "at": [3.9, 0.0, 7.6], "facing": 90, "use": "shavings under the coffin half made, between its trestles"},
     # (#1652: to the corner at the bench's east end (it ends at x 9.0), the boards beside it now)
     {"id": "drift_wall", "kit": "shavings_drift", "at": [9.42, 0.0, 6.1], "facing": 270, "use": "shavings swept against the wall at the bench's end"},
     {"id": "drift_corner", "kit": "shavings_drift", "at": [3.95, 0.0, 11.62], "facing": 180, "use": "shavings swept into the corner by the back door"},
     # (#1552: behind the carcass, its board off the plank stack by the alley wall; clear of the hatch's x 6.39 and the `carcass` place)
-    {"id": "saw_horse", "kit": "saw_horse", "at": [7.7, 0.0, 9.15], "facing": 8, "use": "a coffin board being ripped on the saw horse"},
+    # (#1692: back to z 10.35 with the carcass moved toward the hatch: the `carcass` place (7.3, 9.1) is where it stood;
+    # its board x 7.0-8.8, clear of the hatch (x 6.39), the stove (z 11.0) and the pail)
+    {"id": "saw_horse", "kit": "saw_horse", "at": [7.9, 0.0, 10.35], "facing": 8, "use": "a coffin board being ripped on the saw horse"},
     # (#1652, U13's critic: "the boards far from the bench"; the target's lean beside it: from z 9.8 to the alley wall at the
     # bench's east end, between the lamp (z 6.3) and the window (from 7.75), clear of the carcass (to x 8.27))
     {"id": "boards_alley", "kit": "boards_leaning", "at": [9.41, 0.0, 7.17], "facing": 270, "use": "coffin boards leant on the alley wall by the bench's end"},

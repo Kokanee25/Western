@@ -402,7 +402,7 @@
   "_doctor_room": "#1095: where the doctor has a hurt man laid in his front room when he answers his door to him (FetchHelp.at_door, ValleyFolk.take_in): the doctor's building's own space [x, floor y, z] (config/moments/no_law_carry.json's laid spot, a step back).",
   "dead": {"_doc": "The dead taken away (#1051; ValleyFolk._dead_step): a townsman killed in town and seen down (anyone holds it in TownNews), the undertaker comes for him within `seen_h` clock hours; unseen, from `morning_h` the next morning. He walks out to him (at most `walk_at_most_s`), and the body goes once you're `unseen_m` off it or it's out of your view. No Law's Earl keeps his own (`morning`).", "seen_h": 0.75, "morning_h": 6.0, "undertaker": "undertaker", "walk_at_most_s": 240.0, "unseen_m": 30.0},
   "regard": {
-    "_doc": "How the town treats Harlan (townsfolk step 9, #1152; TownRegard; docs/briefs/townsfolk.md §5): each man's trust, fear, liking, respect (DESIGN §9) from 0, nudged by his own news (`view`: his TownNews view of Harlan; `fear_each_more` for each further man he has Harlan shooting) and the story's facts (`facts`: `if` StoryState as `talk`'s, `all` everyone, `who` one man's, `split` the town halves by each man's seed). Band: fear at `afraid_at` afraid; else trust, liking, respect averaged: `warm_at` warm, `cold_at` cold, between wary. What he shows within `show_m` (looked every `look_s`), again once you're `show_clear_m` further off. PROPOSED numbers, to be felt in play.",
+    "_doc": "How the town treats Harlan (townsfolk step 9, #1152; TownRegard; docs/briefs/townsfolk.md §5): each man's trust, fear, liking, respect (DESIGN §9) from 0, nudged by his own news (`view`: his TownNews view of Harlan; `fear_each_more` for each further man he has Harlan shooting) and the story's facts (`facts`: `if` StoryState as `talk`'s, `all` everyone, `who` one man's, `split` the town halves by each man's seed). Band: fear at `afraid_at` afraid; else trust, liking, respect averaged: `warm_at` warm, `cold_at` cold, between wary. What he shows within `show_m` (looked every `look_s`), again once you're `show_clear_m` further off, his band or the day changes, or (cold, afraid) every `again_s` you stay by him (#1679). PROPOSED numbers, to be felt in play.",
     "warm_at": 0.2, "cold_at": -0.2, "afraid_at": 0.55, "fear_each_more": 0.12,
     "_deeds": "What a man saw Harlan do himself (#1167: a shot, a shove, a won pot used to move nothing; #1272: one shove seen turns a man cold, so the room shows it as you pass). Each is what one seen adds; the man it was done to counts it as `to_him` seen; the nth of a kind adds `each_more`^(n-1). `fired`: each of his news versions (seen or told) with Harlan firing and nobody down. Seen: within `see_m` and his Senses see Harlan. PROPOSED numbers.",
     "see_m": 20.0, "to_him": 2.0, "each_more": 0.5,
@@ -456,7 +456,7 @@
       "deputy_drinking": {"respect": -0.15, "trust": -0.1},
       "drunk": {"respect": -0.15, "trust": -0.1, "liking": -0.03}
     },
-    "show_m": 7.0, "show_clear_m": 5.0, "look_s": 0.25,
+    "show_m": 7.0, "show_clear_m": 5.0, "again_s": 30.0, "look_s": 0.25,
     "view": {
       "stopped_a_killer": {"trust": 0.25, "liking": 0.15, "respect": 0.45, "fear": 0.15},
       "shot_a_man": {"trust": -0.45, "liking": -0.35, "respect": -0.1, "fear": 0.35}
@@ -550,9 +550,9 @@
     "trouble": {"deeds": ["draw", "aim_at", "shove", "kick", "kick_down", "punch", "hit", "kill", "warn", "throw"], "margin_m": 3.0, "shot_m": 15.0,
       "look": {"base": 0.25, "per_m": 0.07, "nerve": 0.15}, "look_s": 4.0, "live_s": 3.0},
     "sounds": {"on": true, "laugh_db": -9.0, "cough_db": -12.0, "glass_db": -8.0},
-    "hole": {"_doc": "#1495, a hole you shot in the room's walls (ShotHoles, src/people/shot_holes.gd): a ball of yours in a wall member within `margin_m` of the room is a TownNews record (`hole`), fired at the nearest man within `whom_m` of its line; `keeper` whose wall it is (TownRegard `holed_wall` once he holds you did it). Held by the men who saw you fire, and by any man in the room who sees the hole (within `see_m`, `front` of his facing, one ray). From the next day's `from_hour` to `to_hour`, you in the room within `hear_m` of it, no trouble for `calm_s`: the nearest free man holding it within `tell_m` of it points at it (`point_s`) and tells it (`for_s`, his line `say_at`), once a hole a night; what he doesn't know he makes up: who of `guess_who`, at whom of `guess_whom`, `nights` back. PROPOSED numbers and names.",
+    "hole": {"_doc": "#1495, a hole you shot in the room's walls (ShotHoles, src/people/shot_holes.gd): a ball of yours in a wall member within `margin_m` of the room is a TownNews record (`hole`), fired at the nearest man within `whom_m` of its line; `keeper` whose wall it is (TownRegard `holed_wall` once he holds you did it). Held by the men who saw you fire, and by any man in the room who sees the hole (within `see_m`, `front` of his facing, one ray). From the next day's `from_hour` to `to_hour`, you in the room, no trouble for `calm_s`: the nearest free man holding it within `hear_m` of you and `tell_m` of it (across the room, #1679) points at it (`point_s`) and tells it (`for_s`, his line `say_at`), once a hole a night; what he doesn't know he makes up: who of `guess_who`, at whom of `guess_whom`, `nights` back. PROPOSED numbers and names.",
       "keeper": "barkeep", "margin_m": 0.6, "whom_m": 1.2, "see_m": 7.0, "front": 0.2,
-      "from_hour": 17.0, "to_hour": 3.0, "hear_m": 7.0, "tell_m": 9.0, "calm_s": 60.0,
+      "from_hour": 17.0, "to_hour": 3.0, "hear_m": 7.0, "tell_m": 16.0, "calm_s": 60.0,
       "for_s": 4.5, "point_s": 1.8, "say_at": 0.5,
       "guess_who": ["cody", "drifter", "cowboy", "loudmouth", "miner"], "guess_whom": ["earl", "barkeep", "fiddler"], "nights": [2, 4]}
   },

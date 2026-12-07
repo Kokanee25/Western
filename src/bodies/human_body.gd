@@ -285,6 +285,10 @@ var _rest_says: Array[Node] = []
 var tick_band := 0
 ## How often he ticks now (1 every tick, 2, 4: his band, nearer if seen; Senses looks as often).
 var tick_every := 1
+## His frame of the two or four while the cap has him at every 2nd, or he ticks every 4th (capped, far
+## or out of sight; sixty-people step 13, #1694): given when he joins that tier (the frame with the
+## fewest men due) and kept while he stays; -1 the rest of the time (he ticks on his `tick_index`).
+var tick_phase := -1
 var tick_owed := 0.0
 var tick_dt := 0.0
 var woken := false
@@ -568,6 +572,51 @@ func rest_reason() -> StringName:
 		if is_instance_valid(n) and not n.call(&"can_rest"):
 			return &"node"
 	return &""
+
+
+## Lying, he's still when no piece of him strays more than STILL_MOVE (its turn counted at STILL_REACH
+## from its middle) over STILL_SPAN: his ragdoll is put to sleep then (`_lie_still`). Jolt's own test
+## (every piece of the island within 1.5 cm for 0.5 s at once) missed a slumped man whose pieces crept
+## ~2 cm a second, jittering, for over 16 s (#1676: CI's numbers); at rest he'd lie where he was.
+const STILL_MOVE := 0.03
+const STILL_REACH := 0.15
+const STILL_SPAN := 1.0
+var _still_from := {}  ## segment -> its Transform3D when the still window began
+var _still_for := 0.0
+
+
+func _lie_still(delta: float) -> void:
+	if rest_reason() != &"moving":
+		_still_from.clear()
+		return
+	var moved := _still_from.is_empty()
+	if not moved:
+		for sid: StringName in _still_from:
+			var rb := parts.get(sid) as RigidBody3D
+			if rb == null or not is_instance_valid(rb):
+				continue
+			var was: Transform3D = _still_from[sid]
+			var now := rb.global_transform
+			var turn := (was.basis.get_rotation_quaternion().inverse() * now.basis.get_rotation_quaternion()).get_angle()
+			if now.origin.distance_to(was.origin) + minf(turn, TAU - turn) * STILL_REACH > STILL_MOVE:
+				moved = true
+				break
+	if moved:
+		_still_from.clear()
+		for sid: StringName in parts:
+			var rb := parts[sid] as RigidBody3D
+			if rb != null and is_instance_valid(rb):
+				_still_from[sid] = rb.global_transform
+		_still_for = 0.0
+		return
+	_still_for += delta
+	if _still_for < STILL_SPAN:
+		return
+	for sid: StringName in parts:
+		var rb := parts[sid] as RigidBody3D
+		if rb != null and is_instance_valid(rb):
+			rb.sleeping = true
+	_still_from.clear()
 
 
 ## PeopleTick: he's at rest from this tick.
@@ -2087,6 +2136,7 @@ func _physics_step(delta: float) -> void:
 		_unspare(delta)
 		_step_tone(delta)
 		_step_dying(delta)
+		_lie_still(delta)
 		if _impacts:
 			_impacts.step(delta)
 		if not _apart.is_empty():

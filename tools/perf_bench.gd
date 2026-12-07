@@ -140,6 +140,12 @@ var sight_tree_ab := false
 ## `PeopleTickTuning.full_cap`) against no cap, in alternating blocks (--ab-blocks): people, the frame
 ## and its p99 and max each way, and how many ticked full and how many the cap dropped a band.
 var cap_ab := false
+## --cap-far-ab (#1694, sixty-people step 13): past the cap, the men you'd notice least every 4th tick
+## (PeopleTick.cap_far_on) against step 12's cap (all every 2nd), in alternating blocks: as --cap-ab's,
+## plus how many tick at 1, 2 and 4 and, for each frame of the four, the men ticked and people ms (the
+## stagger's spread). --no-stagger: the 4th-frame men on their index (PeopleTick.cap_stagger off).
+var cap_far_ab := false
+var no_stagger := false
 ## --strip=DIR (#1670, with --render under xvfb): before the measure, you turn slowly across the room
 ## (8 degrees in 24 frames, at the game's 60 ticks a second however slow the drawing; nothing is drawn
 ## before them: software takes ~40 s a frame of the valley), every frame saved to DIR/f_NN.png, and each
@@ -224,6 +230,10 @@ func _initialize() -> void:
 			RenderingServer.render_loop_enabled = false  # (drawn only in the strip)
 		elif a == "--cap-ab":
 			cap_ab = true
+		elif a == "--cap-far-ab":
+			cap_far_ab = true
+		elif a == "--no-stagger":
+			no_stagger = true
 		elif a == "--checks-ab":
 			checks_ab = true
 		elif a == "--bones-ab":
@@ -891,6 +901,8 @@ func _run_valley() -> void:
 			entry["pose_ab"] = await _switch_ab(ab_blocks, "pose")
 		if cap_ab:
 			entry["cap_ab"] = await _cap_ab(ab_blocks)
+		if cap_far_ab:
+			entry["cap_far_ab"] = await _cap_ab(ab_blocks, "cap_far_on")
 		if checks_ab:
 			entry["checks_ab"] = await _switch_ab(ab_blocks, "checks")
 		if rig_wide_ab:
@@ -1326,37 +1338,54 @@ func _strip(player: Node3D, men: Array) -> void:
 	print("strip: %d frames to %s" % [n, strip_dir])
 
 
-## --cap-ab: see its flag. Each frame's wall clock kept for the p99 and the max.
-func _cap_ab(blocks: int) -> Dictionary:
+## --cap-ab, --cap-far-ab: see their flags (`which`: the PeopleTick switch alternated). Each frame's wall
+## clock kept for the p99 and the max; each frame's people ms and men ticked by the frame of the four.
+func _cap_ab(blocks: int, which := "cap_on") -> Dictionary:
 	var pt: Variant = load("res://src/people/people_tick.gd")  # (not by name: it needs the autoloads)
 	var prof: Variant = load("res://src/debug/prof.gd")
 	var fb: Variant = load("res://config/frame_budget.tres")
 	var was_on: bool = prof.on
 	prof.on = true
+	pt.cap_stagger = not no_stagger
 	var sums := {true: {}, false: {}}
 	var frames := {true: [], false: []}
+	var slots := {true: [[], [], [], []], false: [[], [], [], []]}  # (people ms, men ticked) a frame
+	var counts := ["n_people_ticked", "n_people_owed", "n_capped", "n_capped_far", "n_unseen", "n_full_near_player", "n_full_seen",
+			"n_full_woken", "n_full_chore", "n_full_clip", "n_due4_0", "n_due4_1", "n_due4_2", "n_due4_3"]
 	for b in blocks * 2:
 		var on := b % 2 == 0
-		pt.cap_on = on
+		if which == "cap_on":
+			pt.cap_on = on
+		else:
+			pt.cap_far_on = on
 		await _frames(10)
 		var before: Dictionary = (prof._sum as Dictionary).duplicate()
 		var people0 := _people_us(prof, fb)
 		var t := Time.get_ticks_usec()
 		var t_last := t
 		for f in 30:
+			var p_us := _people_us(prof, fb)
+			var n0 := float((prof._sum as Dictionary).get("n_people_ticked", 0))
+			var tick: int = pt._ticks
 			await _frames(1)
 			var now := Time.get_ticks_usec()
 			(frames[on] as Array).append((now - t_last) / 1000.0)
 			t_last = now
+			if pt._ticks == tick + 1:  # (one tick this frame: its slot)
+				(slots[on][pt._ticks % 4] as Array).append(Vector2((_people_us(prof, fb) - p_us) / 1000.0,
+						(float((prof._sum as Dictionary).get("n_people_ticked", 0)) - n0) / 1000.0))
 		var acc: Dictionary = sums[on]
 		acc["frame"] = float(acc.get("frame", 0.0)) + (t_last - t) / 30.0
 		acc["people"] = float(acc.get("people", 0.0)) + (_people_us(prof, fb) - people0) / 30.0
 		var after: Dictionary = prof._sum
-		for c in ["n_people_ticked", "n_people_owed", "n_capped", "n_unseen", "n_full_near_player", "n_full_seen", "n_full_woken", "n_full_chore", "n_full_clip"]:
+		for c in counts:
 			acc[c] = float(acc.get(c, 0.0)) + (float(after.get(c, 0)) - float(before.get(c, 0))) / 1000.0 / 30.0
 	pt.cap_on = true
+	pt.cap_far_on = true
+	pt.cap_stagger = true
 	prof.on = was_on
-	var out := {"blocks": blocks}
+	var names := ["no_cap", "cap"] if which == "cap_on" else ["every_2nd", "every_4th"]
+	var out := {"blocks": blocks, "stagger": not no_stagger}
 	for on in [true, false]:
 		var side := {}
 		for k in sums[on]:
@@ -1365,8 +1394,17 @@ func _cap_ab(blocks: int) -> Dictionary:
 		fs.sort()
 		side["p99"] = snappedf(float(fs[mini(fs.size() - 1, int(fs.size() * 0.99))]), 0.1)
 		side["max"] = snappedf(float(fs[-1]), 0.1)
-		out["cap" if on else "no_cap"] = side
-	print("   cap a/b (ms a frame here): %s" % JSON.stringify(out))
+		var spread := []
+		for sl in 4:
+			var xs: Array = slots[on][sl]
+			var m := Vector2.ZERO
+			for v: Vector2 in xs:
+				m += v
+			m /= maxf(xs.size(), 1)
+			spread.append({"people": snappedf(m.x, 0.01), "ticked": snappedf(m.y, 0.1), "frames": xs.size()})
+		side["by_frame"] = spread
+		out[names[1] if on else names[0]] = side
+	print("   %s a/b (ms a frame here): %s" % [which, JSON.stringify(out)])
 	return out
 
 

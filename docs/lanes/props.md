@@ -20,10 +20,11 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   `tools/blender/props/undertaker.py` (finishes in `metal.py`: **linear** colours, `grain_*`; a part's own grain by **`common.grained(part, along)`**
   (before `moved`; `moved`/`merged` carry it); `bench_oak` (`stains`, `dents`, `front_wear`, `glue`); `_ribbon(t=0.6 mm)`, `_chip`, `_fine` (chips over
   a dust), `_long_curl`, `_lobe(res=)`, `_fold`, `_saw(nuts=)`, `_plane`, `_bench_plank`).
-  U13-U14: the carcass a metre in front of the bench, a child's coffin on it, the wall saws `saw_hung`, the boards and clamp rack
-  by the bench. U15: the bench off the wall (`BENCH_AT`, `BENCH_FACING`, `by_bench` in make_spec.py: what's on and under it
-  goes with it), `lid` and `workroom_east` re-aimed off #1646's partition, the floor props' fine chips dropped, `shaving`
-  blond, the saws' `Teeth` (`saw_teeth`). Critic U15 `results/2026-12-07_undertaker_u15/` (40%; shavings "dark flakes", back faces?). Bench further out: #1690 (Sean). #1646 (art): the coffin half at x 3.9; the lumber room's rack and boards. Melt waits on Sean (#1539). Shared numbers: the upper-case names in `tools/props/undertaker.py`.
+  U13-U15: the carcass, a child's coffin on the bench, `saw_hung`, the views off #1646's partition. U16 (#1692): the bench out in the room
+  (Sean's A on #1690: `BENCH_AT` (7.55, 6.85), `by_bench` carries what's on and under it; `CARCASS_AT` (7.3, 8.35), the `carcass` place behind
+  it, the saw horse at (7.9, 10.35)); the curls' "dark flakes" were the bake's empty texels: **`export_baked(fill=True)`** for any prop of
+  thousands of tiny parts (islands under a texel bake nothing and read black, occlusion 0), a finish's `grime` dial; saws grey, a 16 mm
+  tooth band. Critic U16 `results/2026-12-07_undertaker_u16/`. #1646 (art): the coffin half at x 3.9; the lumber room. Melt waits on Sean (#1539). Shared numbers: the upper-case names in `tools/props/undertaker.py`.
   **make_spec.py writes `config/buildings/undertaker.json`: edit the script, never the JSON;** run the whole factory. Keep clear: the store's
   floor along z 8.4 and x 6.9 and (1.2, 8.6); the workroom's z 9.8 from x 1.5 to 3.2, the hatch (x 3.33-6.39, z 9.35-10.25), the `carcass`
   place (7.3, 8.4) between the carcass and the saw horse (7.7, 9.15), the nail keg (6.3, 5.8); `watch_street` (7.95, 0.75). The workroom's front
@@ -49,7 +50,7 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   the pronghorn is bought (up to $2, Sean #1042; no elk). No arm rail on the bar's top (Sean): the foot rail is the brass.
 - **Saloon B, the New Occidental, is dressed by `docs/briefs/occidental-dressing.md`** (#1612): batches O1-O9 in order (O1 the opening
   critic and the bar's own props; S4's notes folded into O1, O6, O7; S5's steps 7-8 are O5, after #1032).
-- **Next:** U16 (its issue holds the handover); O1 (its issue holds the handover).
+- **Next:** U17 (its issue holds the handover); O1 (its issue holds the handover).
 - **The booze, step 4 merged** (#1222; `docs/briefs/booze.md`, `tools/props/booze.py` brands/shapes/kits, `tools/blender/props/booze.py`
   model + the one label sheet `pbr:booze_labels`): 50 bottled brands on 10 bottle kits (`variants`; a dressing entry's `variant`
   names the brand, `booze.variant_of`), 5 stencilled casks. Placed: saloon B (back bar, bar, No Law's table, Riedl's kegs, a Burnt
