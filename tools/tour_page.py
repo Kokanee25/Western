@@ -3,7 +3,10 @@
 and links to the few before it on the "tour" release. Only the newest film goes on Pages, as
 latest.mp4 (#1458: the site has to stay under GitHub's 1 GB; every film kept made it 2 GB).
 
-    python3 tools/tour_page.py site/tour --repo=OWNER/NAME [--settings="what the render left out"]
+    python3 tools/tour_page.py site/tour --repo=OWNER/NAME [--settings="what the render left out"] [--root]
+
+With --root it also writes the site's root index.html (the folder above): links to the tour and to the
+latest Release, since Pages holds only this page (#1658: no web build).
 
 With --repo it lists the release's films (gh api) and downloads only the newest. Without it, it
 works on the build-<N>.mp4 files already in the folder (tests, a local run).
@@ -82,13 +85,38 @@ ul {{ padding-left: 20px; }}
 {note}
 <h2 style="font-size:17px">Earlier builds</h2>
 <ul>{rows or "<li>none yet</li>"}</ul>
-<p><a href="../">Play in the browser</a></p>
+<p><a href="../">Salt Creek</a></p>
 </body></html>
 """
     with open(os.path.join(folder, "index.html"), "w") as f:
         f.write(page)
+    if "--root" in argv[1:]:
+        write_root(os.path.dirname(os.path.abspath(folder)), repo)
     print(f"tour page: {len(videos)} videos")
     return 0
+
+
+def write_root(site, repo):
+    """The site's front page: the tour, and the latest Release to download (#1658)."""
+    release = f"https://github.com/{repo}/releases/latest" if repo else "#"
+    page = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salt Creek</title>
+<style>
+body {{ margin: 0; padding: 16px; background: #15100c; color: #ead9bf; font: 18px/1.5 Georgia, serif; }}
+h1 {{ font-size: 24px; margin: 0 0 12px; }}
+a {{ color: #e8b56a; }}
+</style></head><body>
+<h1>Salt Creek</h1>
+<ul>
+<li><a href="tour/">The tour</a>: the latest build's camera tour, to watch on a phone.</li>
+<li><a href="{html.escape(release)}">The latest build</a>: Windows and Linux downloads.</li>
+</ul>
+</body></html>
+"""
+    with open(os.path.join(site, "index.html"), "w") as f:
+        f.write(page)
 
 
 if __name__ == "__main__":

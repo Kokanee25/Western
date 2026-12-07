@@ -256,7 +256,7 @@ paid on every turn of every session.
 
 ## Commands and layout
 
-Godot **4.7.2** (pinned in `.github/workflows/build.yml`; bump both together). **Without the native plugin** the valley, `perf_bench` and the bench tools stop with "native plugin not built: run tools/setup.sh" and exit 1 (`NativeGuard`; `--no-native` or the web build keeps the slow fallback).
+Godot **4.7.2** (pinned in `.github/workflows/build.yml`; bump both together). **Without the native plugin** the valley, `perf_bench` and the bench tools stop with "native plugin not built: run tools/setup.sh" and exit 1 (`NativeGuard`; `--no-native` keeps the slow fallback; no web build since #1658).
 **The nightly** (Sean, 2026-11-28): the day's first gameplay session reads #924 (the nightly) and fixes or files what's red before its own step.
 
 

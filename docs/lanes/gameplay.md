@@ -76,7 +76,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
   (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
-- **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py`; ~870; next cut: superseded men.
+- **Pages** (#1658): no web build; Pages is tour.yml's alone (root index + `/tour/`). Web preset kept, unused.
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule; pushes only with `PR_BOT_TOKEN`, else
   asks the session to merge main in; pr_red sweeps held/green-unmerged PRs.
 - **Exports** (#1586): `experiments/` excluded; a lab's hook in the game checks `ResourceLoader.exists`.
@@ -84,7 +84,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members toward N; CI draws differently (#1094). `--only=a,b,c` takes a list; `-- --no-buildings`.
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled; red opens `nightly red`. Trap: a
   `.gdignore` drops its folder from the pack.
-- **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py`; ~870; next cut: superseded men.
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule, pushes only with `PR_BOT_TOKEN`
   (else asks the session); pr_red sweeps held/green-unmerged PRs. A run left at "action_required": push an empty commit.
 - **Exports** (#1586): presets exclude `experiments/`; a lab's hook checks `ResourceLoader.exists`.
