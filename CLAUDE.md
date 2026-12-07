@@ -256,7 +256,7 @@ paid on every turn of every session.
 
 ## Commands and layout
 
-Godot **4.7.2** (pinned in `.github/workflows/build.yml`; bump both together). **Without the native plugin** the valley, `perf_bench` and the bench tools stop with "native plugin not built: run tools/setup.sh" and exit 1 (`NativeGuard`; `--no-native` or the web build keeps the slow fallback).
+Godot **4.7.2** (pinned in `.github/workflows/build.yml`; bump both together). **Without the native plugin** the valley, `perf_bench` and the bench tools stop with "native plugin not built: run tools/setup.sh" and exit 1 (`NativeGuard`; `--no-native` keeps the slow fallback; no web build since #1658).
 **The nightly** (Sean, 2026-11-28): the day's first gameplay session reads #924 (the nightly) and fixes or files what's red before its own step.
 
 
@@ -286,7 +286,7 @@ only (`-- --dev-bridge`, 127.0.0.1:8737, one command a line, one JSON line back)
 ### Where things are
 
 `docs/LAYOUT.md` indexes a file a system in `docs/layout/`: the dev bridge, the playtest, the tour video, bug reports
-and crash reports, the soak, feel ranges, the smoke test, the visual checks in CI, each `src/` folder (autoload,
+and crash reports, the soak, feel ranges, the smoke test, the visual checks in CI, the render tools (a valley render's region), each `src/` folder (autoload,
 render and the look panel, main, player, world and town layout, structures, fire, bodies, people, creatures, train,
 missions, save, moments, audio, weapons, blast, art, props and the prop kit), the texture factory, characters, the
 style LoRA, tools/blender, the native plugin, tests and CI. `grep -l` the heading, read the one you need.

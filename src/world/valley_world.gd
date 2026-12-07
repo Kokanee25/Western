@@ -82,16 +82,17 @@ func _ready() -> void:
 	var u := Time.get_ticks_usec()
 	if layout == null:
 		layout = ValleyLayout.main()
+	ValleyRegion.from_args()  # a render's region (#1615): off unless asked
 	_make_ground()
 	u = _took(&"ground", u)
 	_make_scatter()
 	u = _took(&"scatter", u)
-	if railway_default:
+	if railway_default and _railway_in_region():
 		railway = ValleyRailway.new()
 		railway.layout = layout
 		add_child(railway)
 		u = _took(&"railway", u)
-	if farmhouse_default:
+	if farmhouse_default and ValleyRegion.has(layout.place_at("widow_homestead"), 60.0):
 		_make_farmhouse()
 		u = _took(&"farmhouse", u)
 	if markers_default:
@@ -474,6 +475,9 @@ func _make_buildings() -> void:
 			b.set(&"structure_id", StringName("valley_" + String(l.id)))
 			b.name = "Building_" + String(l.id)
 			var at: Array = (sp.lot as Dictionary).at
+			if not _spec_in_region(sp):
+				b.free()  # (outside a render's region, #1615)
+				continue
 			var floor_top := float(sp.levels.ground.top)
 			var y: float = tops.get(String(l.id), float(at[1]) + floor_top) - floor_top
 			b.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(sp.lot.get("facing", 0.0)))), Vector3(float(at[0]), y, float(at[2])))
@@ -487,12 +491,40 @@ func _make_buildings() -> void:
 				_side_walk(String(l.id), b, sw, floor_top)
 
 
+## Does a spec building stand in a render's region (#1615)? By its middle and half its diagonal
+## (its lot's `at` is its front corner: x along the front, z back from it, turned by `facing`).
+static func _spec_in_region(sp: Dictionary) -> bool:
+	if not ValleyRegion.on:
+		return true
+	var m := ValleyRegion.spec_middle(sp)
+	return ValleyRegion.has(Vector2(m.x, m.y), m.z)
+
+
+## Does the main line pass through a render's region (#1615)? Laid out (not built) and its points asked.
+func _railway_in_region() -> bool:
+	if not ValleyRegion.on:
+		return true
+	var tl := ValleyRailway.make_line(layout, load("res://config/train.tres"), ValleyTerrain.main())
+	tl.lay_out()
+	var near := false
+	var n := tl.curve.get_baked_points().size()
+	for p: Vector3 in tl.curve.get_baked_points():
+		if ValleyRegion.has3(tl.transform * p, 5.0):
+			near = true
+			break
+	tl.free()
+	print("ValleyRegion: the railway %s (%d points asked)" % ["built" if near else "left out", n])
+	return near
+
+
 ## The church on its rise north-west of town (#1142): the building lab's builder on valley.json's `church`
 ## place (its `building.spec`), set where the spec's lot says, facing the lane, on the pad the bake dug.
 func _make_church() -> void:
 	if markers == null or markers.town == null or not buildings_default:
 		return
 	var place := layout.place("church")
+	if not ValleyRegion.has(layout.place_at("church"), 30.0):
+		return
 	var path := String((place.get("building", {}) as Dictionary).get("spec", ""))
 	if path == "":
 		return
@@ -515,9 +547,12 @@ func _make_church() -> void:
 func _make_cemetery() -> void:
 	if markers == null or markers.town == null or not buildings_default:
 		return
+	var yard_at := Cemetery.world_at(Cemetery.load_config())
+	if not ValleyRegion.has3(yard_at, 40.0):
+		return
 	var yard := Cemetery.new()
 	yard.name = "Cemetery"
-	yard.position = Cemetery.world_at(Cemetery.load_config())
+	yard.position = yard_at
 	add_child(yard)
 ## Every place with a `site` (#1126, Harlan's homestead: Homestead) built on its pad: the node at the
 ## pad's north-west corner, at the pad's level, the slope off it from the valley's ground.
@@ -532,6 +567,8 @@ func _make_homesteads() -> void:
 			continue
 		var pad: Dictionary = p.get("pad", {})
 		var at := ValleyLayout.xz(p.at)
+		if not ValleyRegion.has(at, 60.0):
+			continue
 		var h := Homestead.new()
 		h.name = "Homestead_" + String(p.id)
 		h.site_path = String(p.site)

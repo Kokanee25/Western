@@ -35,7 +35,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README, `make_spec.py`, `crowd_bench.gd`): built, on its lot (a town extra), tested; sawn, the middle bay falls on the bar. Crowd bench: no deaths, ~20 of 40 go down; the men are over the people budget (~2.5x) and the fall's worst frame is over 100 ms (gameplay's for Payday). Not dressed: #1222's casks and bottles.
 - **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged: R3 `hewn_pine_log`, R4 `fieldstone_rubble` (unapproved: no yardstick), pines and grass by ValleyScatter's `place` rule, the spring on posts. Left: golden light, thinner pines, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec (861 members); Joe reaches Kett 10/10. Not built: patches, shutter, guys. Kit: #1263.
-- **The undertaker's** (#1174, `undertaker/` README): built, cellar dug (`CellarDig`), props in. Grim (#1187): `PastStains`, CellarHaze. Damp: Sean (#1197); trim wants `painted_black_trim`. **Cellar lit** (#1502): `CellarAmbient` (`light.cellar_fill`), `CellarSeal`, flags in `courses`, RealLook `ssao_light_indoor`. Bounced by room (B1). Left: the floor's own stone (#928).
+- **The undertaker's** (#1174, `undertaker/` README): built, cellar dug (`CellarDig`), props in. Grim (#1187): `PastStains`, CellarHaze. Damp: Sean (#1197); trim wants `painted_black_trim`. **Cellar lit** (#1502): `CellarAmbient` (`light.cellar_fill`), `CellarSeal`, flags in `courses`, RealLook `ssao_light_indoor`. Bounced by room (B1). Left: the floor's own stone (#928). **Lumber room** (#1646): a board partition at x 2.6 (`work_lumber`, rough, an arch on the stair walk z 9.8; not 3.25: the stair's head is x 3.33); workroom ~44 m², the side door and yard window in the lumber room. No workroom goldens exist.
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1 approved new/few/old, PL1 new/few/old, PL2 new/few
   (judge `2026-12-04_stone_scan_r5`); drawn in the jail, the doctor's chimneys, the undertaker (its cellar a PL2 region). PL2 old
   fails check 3: a dotted halftone where the wash meets bare stone, and a straight cut edge to the bared patch (after slice). Traps:
@@ -51,6 +51,10 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   dig moves the card set's ground). Doors swing clear (`Checks.door_swings`, `test_building_doors.gd`, #1266). Traps: RECIPE "A
   two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short (restore from git).
 - **The two shared systems** (#953, Sean 2026-12-05; briefs merged by #1579): `docs/briefs/bounce-light.md` (RoomLight grown into
+  each room's bounce. B1 (#1574): `light.bounce` pools by room (the undertaker's cellar), 10 rays, drawn albedo, partitions clip.
+  B2 (#1611): `bounce.fill` (undertaker, doctor, store, saloon B): each probe's fill from its lamps' flux, albedo, enclosure,
+  `fill_gain` 4 (1 the physics: the grade ate it); one fill a probe, not a room (the saloon's walls even at night). Next B3, breaks
+  and fire. Renders: the labs' valley renders build only a region, #1615, ~9.6-11.6 GB) and `material-layers.md` (one
   each room's bounce. B1 (#1574) pools by room, drawn albedo. B2 (#1611) `bounce.fill`: each probe's fill from its lamps' flux,
   albedo, enclosure, `fill_gain` 4; one fill a probe, not a room. B3 (#1629): breaks re-cast the lamps that saw them, holes probed
   at 0.4 and 0.7 s, `charred_albedo`, FireSystem's lights in the fill; film `saloon_b/break_film.gd` (the missions table sets dawn:
@@ -59,7 +63,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 
 - **Building sizes** (#1640, `docs/reviews/2026-12-building-sizes.md`): saloon B's bar room 53 x 44 ft at 18-20 m² a person at
   its peak; recommended: 12 ft narrower + regulars, the undertaker's workroom split, the jail office partitioned, the store
-  filled. No spec changes till Sean picks on the `waiting on Sean` issue; then saloon B first (before O1, #1614).
+  filled. Sean's picks (#1641): 1B 2B 3B 4A; issues #1644-#1650. The undertaker's (#1646) done.
 - **Instance uniforms** (#1260; LAYOUT "src/render"): 16 slots an instance, 4,096 under OpenGL; saloon B at night 112
   (6 cards). Only the shaders in `test_instance_uniforms.gd` may declare one; a room past 80 % fails. GL crash: #1634.
 
@@ -74,11 +78,10 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   Runpod pod (real NVIDIA Vulkan). ~15-25 min a round trip, ~$0.03 a job. Only films, a look's final judged round,
   and night, lamplight, sky, materials (#1565); working rounds on software. Cap $30/month: `config/gpu_budget.json`;
   who spent what: `python3 tools/gpu/ledger.py show`.
-- One lavapipe render at a time (~10-13 GB each; two OOM; the store's views need swap on a 15 GB box). On an 8 GB box: swap (`fallocate -l 6G`, `mkswap`, `swapon`) or the valley is killed; nothing else heavy beside it. A real-look view ~10 min; a full golden render
+- One lavapipe render at a time. The whole valley peaks ~14.5-14.8 GB; the labs' renders build a region by default (#1615, `--region=<place>[,r]`, `all` for the whole; layout "the render tools"): ~9.6 GB a cellar, ~11.6 saloon B's bar room, ~10.9 a street front. Nothing else heavy beside it. A real-look view ~10 min; a full golden render
   ~2.5 h (batches of 24-25 with `--only=`); a material lab shot ~1 min after ~1.5 min of load.
 - Start with `--game-args=--real`: switching the real look on at runtime crashes lavapipe. Needs
   `mesa-vulkan-drivers` (or `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json`), or Vulkan falls back to OpenGL.
-  The valley under lavapipe OOMs a 15 GB box alone: draw a building in the street's desert (`line_shack/render_lab.gd`).
 - Moving the clock re-blends the look (a bridge `set` before `time` is lost); wait ~5 s after a clock jump
   before a screenshot. Try dials with `screenshots.gd --variants=` (one load).
 - A per-board hashed value must be a flat varying (the weave). Check a scan's grain with the test, not by eye.
