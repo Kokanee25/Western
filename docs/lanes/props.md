@@ -23,7 +23,7 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   U13-U14: the carcass a metre in front of the bench, a child's coffin on it, the wall saws `saw_hung`, the boards and clamp rack
   by the bench. U15: the bench off the wall (`BENCH_AT`, `BENCH_FACING`, `by_bench` in make_spec.py: what's on and under it
   goes with it), `lid` and `workroom_east` re-aimed off #1646's partition, the floor props' fine chips dropped, `shaving`
-  blond, the saws' `Teeth` (`saw_teeth`). Critic U15 `results/2026-12-07_undertaker_u15/`. #1646 (art): the coffin half at x 3.9; the lumber room's rack and boards. Melt waits on Sean (#1539). Shared numbers: the upper-case names in `tools/props/undertaker.py`.
+  blond, the saws' `Teeth` (`saw_teeth`). Critic U15 `results/2026-12-07_undertaker_u15/` (40%; shavings "dark flakes", back faces?). Bench further out: #1690 (Sean). #1646 (art): the coffin half at x 3.9; the lumber room's rack and boards. Melt waits on Sean (#1539). Shared numbers: the upper-case names in `tools/props/undertaker.py`.
   **make_spec.py writes `config/buildings/undertaker.json`: edit the script, never the JSON;** run the whole factory. Keep clear: the store's
   floor along z 8.4 and x 6.9 and (1.2, 8.6); the workroom's z 9.8 from x 1.5 to 3.2, the hatch (x 3.33-6.39, z 9.35-10.25), the `carcass`
   place (7.3, 8.4) between the carcass and the saw horse (7.7, 9.15), the nail keg (6.3, 5.8); `watch_street` (7.95, 0.75). The workroom's front

@@ -379,6 +379,13 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   (metal 0.45, rough 0.42).
 - **Not the props':** the room's light ("dim grey-green, cold blue highlights") and the floor ("dark reddish varnished") are
   art's; the bench top's wear is art's M3 (#1631, the list in "U13" and "U14").
+- **Critic** (`results/2026-12-07_undertaker_u15/critic.md`, one round; GPU ~$0.023): the room 40%; the two views fixed (no dark wall).
+  Shavings CLOSE -> DIFFERENT: warm now but "chunky flakes in tan, brown and near-black, cornflakes": the near-black are likely the
+  single-sided curls' back faces (U16: two-sided ribbons, or a thickness, and thinner, paler curls). The bench still reads "against the
+  wall" at 0.3-0.5 m: further out needs the carcass moved (Sean's A on U12 put it a metre in front): asked on a `waiting on Sean` issue.
+  The saws still "toothless, matte": the 9 mm tooth strip doesn't show at room light (U16: a wider bright edge, or a lamp's glint).
+  Software checks of the two views on the way (`workroom_east` twice moved, see above). `test_save_game`'s restore timing failed once
+  (1558 ms of 1500) under the full set, passed alone.
 
 ## What stands in, and what's open (written before the judging)
 
