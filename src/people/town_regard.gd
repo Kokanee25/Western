@@ -275,8 +275,8 @@ func step(delta: float, harlan: Node3D) -> void:
 		if not _due(pid, bd, day):
 			continue
 		var b := man.get_node_or_null(^"Brain") as CivilianBrain
-		if b == null or not b.can_show():
-			continue
+		if b == null or not b.can_show() or not b.bit.is_empty():
+			continue  # (a man at a bit, telling the hole, says it first: #1679)
 		if b.senses != null and not b.senses.sees(harlan):
 			continue
 		shown[pid] = {"band": bd, "day": day, "t": _t}
