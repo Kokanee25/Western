@@ -1,0 +1,33 @@
+pod: 0s packages
+pod: 9s no libGLX_nvidia: the driver's graphics libraries weren't mounted
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 580.178.04, 20470 MiB
+## driver libraries
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-pkcs11-openssl3.so.580.178.04
+libnvidia-pkcs11.so.580.178.04
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libvulkan.so.1
+## vulkaninfo
+## cpu
+32
+model name	: AMD Ryzen Threadripper PRO 5955WX 16-Cores
+pod: 9s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb FAILED (Please look at the Getting Started guide for additional information.  )
+pod: 11s screen :42 up
+pod: 11s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
+pod: 16s the request
