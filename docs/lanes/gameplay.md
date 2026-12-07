@@ -44,10 +44,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Bridge `gf_play saloon_b seed=N` with
   `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-11 done): a way that can wait is a `Waypoints.WayAsk`
-  stepped by `step_shared`. The nightly's `saloon_b` leg holds the fight (`experiments/gunfight_lab/gate.py`: the game's
-  part of a frame under 43 ms x the calm second's scale, 9 of 12; `legs=saloon_b` runs it alone on a branch). Open:
-  the gang's brain spike in hold s2 (#1672). Traps: lap by renamed wrappers; A/B fight by fight; a run moves ~3 fights.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-12 done): a way that can wait is a `Waypoints.WayAsk`
+  stepped by `step_shared`. The nightly's `saloon_b` leg holds the fight (`gate.py`; `legs=saloon_b` alone on a
+  branch). The cap (`full_cap` 12, `PeopleTick._cap`; `perf_bench --cap-ab`, `--strip=DIR`; the lab's `--cap=off`):
+  the Silver Spike's 60 still ~14 ms people at Sean's; the next cut is Sean's (#1687). Open: hold s2's brain spike (#1672).
+  Traps: a run moves ~3 fights; rr_crowd's A/B wants `--seconds=10` (the crowd leaves).
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`. Who follows you rides with you, or it waits for him (#1530).

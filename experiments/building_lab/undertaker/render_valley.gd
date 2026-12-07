@@ -35,7 +35,9 @@ const VIEWS := {
 	# west wall (from the room's far corner the west wall hid them, edge-on).
 	"embalming_shelves": [Vector3(6.8, 0.25, 12.3), Vector3(9.0, -0.8, 13.1), 70.0, 12.0, true],
 	# #1477: the workroom's coffin lid on its trestles under the yard window (`bench` looks away from it).
-	"lid": [Vector3(3.8, 2.75, 9.3), Vector3(1.0, 1.7, 7.6), 66.0, 10.5, true],
+	# #1675: U14's critic saw "only a dark wall" (#1646's lumber partition at x 2.6): from inside the showroom's door, down
+	# onto the coffin half made (3.9, 7.6) with the partition's doorway and the hatch beyond.
+	"lid": [Vector3(5.6, 2.8, 6.1), Vector3(3.7, 1.55, 8.1), 62.0, 10.5, true],
 	"ice_bin": [Vector3(2.9, 0.05, 11.6), Vector3(1.6, -0.95, 14.0), 70.0, 12.0, true],
 	# #1502: the ice bin at 1 am (the cellar's lamps only, no sun): the noon view's streaks on its flags were the sun's
 	# through the floor's board joints over it (gone at night), before the floor over the cellar was sealed.
@@ -47,7 +49,11 @@ const VIEWS := {
 	"pump_close": [Vector3(7.45, 0.0, 12.85), Vector3(8.7, -0.85, 11.95), 56.0, 12.0, true],
 	"showroom_front": [Vector3(6.2, 2.75, 4.9), Vector3(3.7, 1.55, 1.3), 68.0, 15.0, true],
 	"counter": [Vector3(5.0, 2.65, 0.6), Vector3(8.7, 1.45, 2.3), 68.0, 15.0, true],
-	"workroom_east": [Vector3(4.3, 2.75, 9.0), Vector3(1.8, 1.55, 6.8), 74.0, 10.5, true],
+	# #1675: it looked west into #1646's partition ("only a dark wall"): from just inside the showroom's door east to the
+	# bench corner, the bench standing out from the wall (the floor behind it), the carcass, the boards on the alley wall
+	# (software checks: from the coffin half's side the half filled the frame; from the front wall's west corner the
+	# showroom door's leaf did).
+	"workroom_east": [Vector3(5.0, 3.0, 6.3), Vector3(9.0, 1.55, 7.1), 70.0, 10.5, true],
 	# #1517 U9: the bench's top close (`bench` sees it from 6 m: its tools read "pale illegible lumps"), from the room in front.
 	# (#1652: aimed higher, 1.95 -> 2.3: U13's critic saw the wall saws' blades with "no handles in frame")
 	"bench_close": [Vector3(7.5, 2.85, 7.55), Vector3(7.9, 2.3, 5.9), 58.0, 10.5, true],
