@@ -1,0 +1,41 @@
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 570.133.20, 20470 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.570.133.20
+libnvidia-glcore.so.570.133.20
+libnvidia-glsi.so.570.133.20
+libnvidia-glvkspirv.so.570.133.20
+libnvidia-gpucomp.so.570.133.20
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-pkcs11-openssl3.so.570.133.20
+libnvidia-pkcs11.so.570.133.20
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.570.133.20
+libnvidia-tls.so.570.133.20
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4210991 (1.4.303)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 570.133.20
+	apiVersion         = 4210991 (1.4.303)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 570.133.20
+## cpu
+14
+model name	: Intel(R) Core(TM) Ultra 5 245K
+present: xvfb ok
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
