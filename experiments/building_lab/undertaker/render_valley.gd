@@ -49,7 +49,8 @@ const VIEWS := {
 	"counter": [Vector3(5.0, 2.65, 0.6), Vector3(8.7, 1.45, 2.3), 68.0, 15.0, true],
 	"workroom_east": [Vector3(4.3, 2.75, 9.0), Vector3(1.8, 1.55, 6.8), 74.0, 10.5, true],
 	# #1517 U9: the bench's top close (`bench` sees it from 6 m: its tools read "pale illegible lumps"), from the room in front.
-	"bench_close": [Vector3(7.5, 2.85, 7.55), Vector3(7.9, 1.95, 5.9), 58.0, 10.5, true],
+	# (#1652: aimed higher, 1.95 -> 2.3: U13's critic saw the wall saws' blades with "no handles in frame")
+	"bench_close": [Vector3(7.5, 2.85, 7.55), Vector3(7.9, 2.3, 5.9), 58.0, 10.5, true],
 	# #1540 U11: the workroom's alley wall and the open floor by it (the saw horse, the planks, the second boards, a drift at
 	# the bench's end), in no view till now: from the carcass's side, west.
 	"workroom_west": [Vector3(3.6, 2.75, 6.2), Vector3(9.4, 1.55, 9.0), 70.0, 10.5, true],

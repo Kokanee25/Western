@@ -25,15 +25,15 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `GameReset.keep_for_retry`). Open: the hideout fight's hard (C8); Joe has no scripted word at the jail.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
-- **Things to listen to** (#1293): 20 `story` ones wait on Sean's OK.
 - **The slice's cues** (#1630, `Cues`, `config/cues.json`, PROPOSED): five, once a game (LAYOUT src/player). Unjudged.
 - **The law's verbs** (#1433, `TownLaw`, done): lines PROPOSED; unjudged on screen; no townsman starts a fight in the
   game yet. Next: Sean's call.
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
   answered by temper or regard (`rude` capped at wary), saved. Open: mud dormant in saloon B; row 10 not built.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
-  x 1000 days); `--proposed` (#1434) adds the people with a card and no body. Heard twice (#1426, done): the hearer
-  remembers (`TownBarks.heard`); left: `verb_unanswered` carried_earl (kindness says nothing), `sensed_unseen` ~160.
+  Played blind (#1499, docs/playtests/2026-12-07-saloon-small-answers.md): the same evening answers well; the next
+  evening shows nothing (#1679, next); misfit answers #1677; no card seat or cheat call #1678.
+- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py`, `--proposed`.
+  Heard twice (#1426): `TownBarks.heard`; left: `verb_unanswered` carried_earl, `sensed_unseen` ~160.
 - **The town's cards** (#1434, #1508): docs/story/people.json, 60 people with `ties`, checked against
   `docs/story/CANON.md`. Waits on Sean's Person OK (#1438).
 - **Lines with the face and body** (#1316, LineGesture): mission lines untagged; recorded gestures wait on Sean (#1333).
@@ -44,8 +44,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Bridge `gf_play saloon_b seed=N` with
   `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-10 done, saloon B's gate met 10 of 12): a way that
-  can wait is a `Waypoints.WayAsk` stepped by `step_shared`. Traps: lap by renamed wrappers; A/B fight by fight.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-11 done): a way that can wait is a `Waypoints.WayAsk`
+  stepped by `step_shared`. The nightly's `saloon_b` leg holds the fight (`experiments/gunfight_lab/gate.py`: the game's
+  part of a frame under 43 ms x the calm second's scale, 9 of 12; `legs=saloon_b` runs it alone on a branch). Open:
+  the gang's brain spike in hold s2 (#1672). Traps: lap by renamed wrappers; A/B fight by fight; a run moves ~3 fights.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`. Who follows you rides with you, or it waits for him (#1530).
@@ -74,20 +76,13 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
 ## Open problems
-- **The valley's people tests** (#925): sample a test's odds by its scene run many times, starts shifted (#1248).
-  Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
-- **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
-  (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
-- **Pages** (#1658): no web build; Pages is tour.yml's alone (root index + `/tour/`). Web preset kept, unused.
-- **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule; pushes only with `PR_BOT_TOKEN`, else
-  asks the session to merge main in; pr_red sweeps held/green-unmerged PRs.
-- **Exports** (#1586): `experiments/` excluded; a lab's hook in the game checks `ResourceLoader.exists`.
+- **Pages** (#1658): no web build; Pages is tour.yml's alone. Web preset kept, unused.
 - **The valley's people tests** (#925): sample a test's odds by many starts each shifted a few frames (#1248).
-  Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members toward N; CI draws differently (#1094). `--only=a,b,c` takes a list; `-- --no-buildings`.
-- **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled; red opens `nightly red`. Trap: a
-  `.gdignore` drops its folder from the pack.
+  Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
+- **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667); red opens
+  `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule, pushes only with `PR_BOT_TOKEN`
-  (else asks the session); pr_red sweeps held/green-unmerged PRs. A run left at "action_required": push an empty commit.
+  (else asks the session); pr_red sweeps held/green-unmerged PRs.
 - **Exports** (#1586): presets exclude `experiments/`; a lab's hook checks `ResourceLoader.exists`.
 
 ## Traps

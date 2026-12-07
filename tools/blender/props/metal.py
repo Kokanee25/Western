@@ -215,6 +215,15 @@ FINISHES = {
     # rust (a tool kept in a damp shed), bright only along its teeth and where it's wiped.
     "saw_steel": {"kind": "plate", "color": (0.26, 0.26, 0.27), "under": (0.55, 0.55, 0.56), "rust": 0.8,
                   "rough": 0.62, "metal": 0.5, "wear": 0.35, "mottle": 0.8},
+    # (#1652, U13's critic: the wall saws in `steel` "pure black silhouettes": a bright plate at metal 0.8 mirrors the
+    # dark wall boards it hangs on.) A hung saw's blade: grey steel dulled with handling and a light oil bloom, rough
+    # enough to take the room's light as a grey of its own, freckled brown, bright along its teeth.
+    "saw_hung": {"kind": "plate", "color": (0.44, 0.44, 0.45), "under": (0.66, 0.66, 0.67), "rust": 0.55,
+                 "rough": 0.5, "metal": 0.35, "wear": 0.4, "mottle": 0.6},
+    # (#1652: the bar clamps in `cast_iron` read "thin black rails") a bar clamp's wrought bar and its jaws: dull grey
+    # mill-scaled iron, rubbed brighter on its edges and the screw, rust in its hollows.
+    "iron_grey": {"kind": "plate", "color": (0.24, 0.235, 0.23), "under": (0.46, 0.45, 0.44), "rust": 0.5,
+                  "rough": 0.62, "metal": 0.4, "wear": 0.5, "mottle": 0.6},
     # Apple wood (the saw's handle): warm brown under an old varnish, worn pale and greasy where the hand goes.
     "apple_wood": {"kind": "coat", "color": (0.20, 0.10, 0.045), "under": (0.38, 0.24, 0.12), "rust": 0.0,
                    "rough": 0.55, "metal": 0.0, "wear": 0.5, "mottle": 0.4},

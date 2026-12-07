@@ -27,3 +27,11 @@ and fails. `--hang-at=S` hangs it on purpose to try that. (A GDScript watchdog t
 went silent with the game: a GDScript thread runs through the engine, its calls, prints and the
 script language's locks, so a main thread stuck in the engine can hold it too. The game's own
 watchdog since #624 is native, `CrashGuard`, and touches only the system; "Bug reports".)
+
+**Saloon B's fight gate** (#1667, the nightly's `saloon_b` job; sixty people's "a nightly bench leg holds it"): the
+12 fights (`experiments/gunfight_lab/run.py --scenarios=saloon_b ... --seeds=1-4 --jobs=1 --wallclock`, ~21 min on
+a runner), then `experiments/gunfight_lab/gate.py build/saloon_b`: red under 9 of 12 fights with no frame over
+43 ms (28 at Sean's) x the machine's scale (the fights' median `people_calm_ms` / 3.85, `gate.json`), judged on the
+game's part of a frame (`perf.worst[].parts`; the rest is the runner stalling). Its own concurrency group; by hand
+with `legs=saloon_b` it runs alone on the branch dispatched (the other legs skip). The summary: a row a fight, its
+worst frame and heaviest system; the log has the worst frames as JSON (`--dump`) since the artifact host may be shut.

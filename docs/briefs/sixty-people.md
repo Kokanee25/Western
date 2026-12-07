@@ -235,6 +235,17 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    `test_outlaw_climb`'s stepped two. **Left:** `civilian_brain` 41 ms once (a way not spread: chores, MannersAct, the
    fire's `way_out`), `people_body` 41 ms once (not found), `ballistics` in 7 of the frames over 28 ms.
 
+11. **A nightly leg that holds saloon B's fight** (#1667). **Done (2026-12-07):** nightly.yml's `saloon_b` job runs the
+   12 fights (`--wallclock`, `--jobs=1`, ~20 min on a runner, its own concurrency group) and
+   `experiments/gunfight_lab/gate.py`: red under 9 of 12 fights with no frame over 43 ms x the machine's scale (the
+   fights' median `people_calm_ms` / 3.85, `gate.json`; 28 ms at Sean's). **Judged on the game's part of a frame**
+   (`perf.worst[].parts`: our ticks, the engine's step, its idle work): the first runner (EPYC 7763, scale 1.05) had
+   70-88 ms frames whose heaviest timer was 2-5 ms, the machine stalling. Five runs of one build (main 0256af90), fights
+   passing by the game's part (by the whole frame): the workspace, a slower box today (scale 1.79, 1.63): **8 (5), 10
+   (8)**; GitHub (Xeon 6975P, 0.85, 0.94): **10 (9), 10 (10)**; the first runner 5 by the frame (its parts unlogged). A run moves ~3 fights.
+   **Every run:** hold s2's `outlaw_brain` 59-220 ms (#1672). Not seen over the gate: step 10's `civilian_brain` way,
+   its `people_body`. By hand on a branch: dispatch with `legs=saloon_b`.
+
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there
 (the review's finding 7).
