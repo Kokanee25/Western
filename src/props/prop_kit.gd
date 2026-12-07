@@ -389,7 +389,7 @@ static var _lib_mats := {}
 ## where it's varnished); 2 `front`, a drawer's front (hands round its pulls, under a furniture entry);
 ## 3 `door` a door's leaf; 4 `tread`; 5 `walk`; 6 `kick` (boots' scuffs: a bar's foot); 7 `bar` a bar's
 ## top (its front rubbed, burns, rings, initials); 8 `seat` a chair's seat; 9 `grip` (polished by hands:
-## a chair's crest); else 0. (wood_use.gdshaderinc has what each draws.)
+## a chair's crest); else 0. (wear_layers.gdshaderinc has what each draws.)
 const LIB_ROLES := {"top": 1.0, "front": 2.0, "door": 3.0, "tread": 4.0, "walk": 5.0, "kick": 6.0,
 		"bar": 7.0, "seat": 8.0, "grip": 9.0}
 ## Furniture's use and knocks (#901) where a prop's library wood doesn't set its own: kit props share

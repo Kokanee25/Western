@@ -141,7 +141,7 @@ a file); the X-ray's and plan's images go in a `.gdignore`d folder (Godot import
   `materials.wear` says how hard the place is used and knocked about: `use` (a saloon 1.0, the jail
   0.65, the doctor's careful office 0.45) and `dings` (dents, gouges, crushed arrises: 0.9, 0.75,
   0.4); without it a middling 0.5 each (`SpecBuilding.WEAR_DEFAULT`). Its library wood draws them
-  (`scan_wood.gdshader`'s use pass, `src/render/wood_use.gdshaderinc`), every mark from the board's
+  (`scan_wood.gdshader`'s use pass, `src/render/wear_layers.gdshaderinc`), every mark from the board's
   own seed, growing with the finish's age.
 - **The members say how they're used** (meta `use_role`, set where the member is made): a door's leaf
   (3; its latch edge, away from the hinge, turned to the board's +Y: grease at the push, boots at its

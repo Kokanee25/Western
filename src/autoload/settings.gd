@@ -161,10 +161,11 @@ var _people_bands_file := PEOPLE_BANDS
 ## run, `-- --library-motion=on|off`, or the dev bridge's `library on|off`.
 var library_motion := true
 ## Indoor light that knows the building (RoomLight, art, #608 part 1): the lamps' bounce, each
-## room's own fill, sky through openings and holes, haze that holds the gunsmoke. Off until Sean
-## has looked; not saved. For one run `-- --room-light=on|off`; the look address
-## `settings.room_light` (the screenshots' --variants, the bridge's `set`).
-var room_light := false
+## room's own fill, sky through openings and holes, haze that holds the gunsmoke. On for good under
+## the real look (docs/briefs/bounce-light.md B4, #1638); off is the before. The painted look never
+## has it. Not saved. For one run `-- --room-light=on|off`; the look address `settings.room_light`
+## (the screenshots' --variants, the bridge's `set`).
+var room_light := true
 ## Dust in the sunlight indoors (SunShafts, art, #1576): shafts through the windows and board gaps,
 ## motes in them. `full`, `low` (fewer motes and steps) or `off`; saved. For one run
 ## `-- --sun-dust=full|low|off`; the look address `settings.sun_dust`.

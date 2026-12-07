@@ -1,0 +1,5 @@
+a office_night build/b4/jail_after/office_night.png
+b nave_lit build/b4/church_after/nave_lit.png
+c nave build/b4/church_after/nave.png
+d lobby build/b4/hotel_after/lobby.png
+e inside build/b4/shack_after/inside.png

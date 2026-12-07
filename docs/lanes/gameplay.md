@@ -30,9 +30,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   game yet. Next: Sean's call.
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
   answered by temper or regard (`rude` capped at wary), saved. Open: mud dormant in saloon B; row 10 not built.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py` (20 seeds
-  x 1000 days); `--proposed` (#1434) adds the people with a card and no body. Heard twice (#1426, done): the hearer
-  remembers (`TownBarks.heard`); left: `verb_unanswered` carried_earl (kindness says nothing), `sensed_unseen` ~160.
+  Played blind (#1499, docs/playtests/2026-12-07-saloon-small-answers.md): the same evening answers well; the next
+  evening shows nothing (#1679, next); misfit answers #1677; no card seat or cheat call #1678.
+- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py`, `--proposed`.
+  Heard twice (#1426): `TownBarks.heard`; left: `verb_unanswered` carried_earl, `sensed_unseen` ~160.
 - **The town's cards** (#1434, #1508): docs/story/people.json, 60 people with `ties`, checked against
   `docs/story/CANON.md`. Waits on Sean's Person OK (#1438).
 - **Lines with the face and body** (#1316, LineGesture): mission lines untagged; recorded gestures wait on Sean (#1333).
