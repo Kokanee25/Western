@@ -215,8 +215,23 @@ func _build_walks() -> void:
 		bw.ground_at = func(lx: float, lz: float) -> float:
 			var p := xf * Vector3(lx, 0.0, lz)
 			return ground(p.x, p.z) - y
-		add_child(bw)
 		w.node = bw
+		var mid := Vector2((float(w.x0) + float(w.x1)) * 0.5, sgn * (front - walk_depth * 0.5))
+		if ValleyRegion.has(mid, bw.length * 0.5):
+			add_child(bw)
+		else:
+			_unbuilt.append(bw)  # (outside a render's region, #1615: its shape still answers, not built)
+
+
+## A render's region's walks left unbuilt (#1615): kept for their shapes (surface, end_way), freed with the town.
+var _unbuilt: Array[Boardwalk] = []
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for bw: Boardwalk in _unbuilt:
+			if is_instance_valid(bw):
+				bw.free()
 
 
 ## The walk under a map point, or {}.

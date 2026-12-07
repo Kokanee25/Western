@@ -101,6 +101,13 @@ func _run() -> void:
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
 	settings.set_world(&"valley")
+	# Only this building's part of the valley is built (#1615, ValleyRegion: its lot and the next door
+	# by 30 m when every view is inside, 60 m else; `--region=all` for the whole valley).
+	var cams := []
+	for v: String in VIEWS:
+		if only.is_empty() or only.has(v):
+			cams.append(VIEWS[v][0])
+	load("res://src/world/valley_region.gd").for_render("saloon", cams)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -167,6 +174,8 @@ func _run() -> void:
 			for i in 14:
 				await process_frame
 			await create_timer(5.0).timeout
+			# The lamps' bounces cast (RoomLight: a few a tick, the valley's in one queue, #1615).
+			await load("res://src/render/room_light.gd").settle(self)
 			for i in 4:
 				await process_frame
 			var draws: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
@@ -196,6 +205,7 @@ func _run() -> void:
 				return
 			var path := "%s/%s%s.png" % [out_dir, v, suffix]
 			vp.get_texture().get_image().save_png(path)
+			print(load("res://src/world/valley_region.gd").memory_line(v))
 			print("saved %s (%d draws)" % [path, draws])
 	if cpu:
 		FileAccess.open(out_dir + "/cpu.txt", FileAccess.WRITE).store_string("\n".join(lines) + "\n")

@@ -1,0 +1,101 @@
+{
+  "_doc": "A child's coffin glued up on the bench (#1552; the cabinetmaker-undertaker made each to order, Habenstein and Lamers): a toe-pincher 1.09 m long in planed pine, its bottom and all six walls on, no lid yet, a handscrew on its head's corner, shavings in it. Placed on the workbench's top (0.86) at its east end. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "coffin_bench",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.5,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "shell",
+      "kind": "post",
+      "size": [
+        1.092,
+        0.282,
+        0.348
+      ],
+      "at": [
+        0.0,
+        0.141,
+        0.0
+      ],
+      "wood": "weathered_pine",
+      "solid": 0.2,
+      "look": "pbr:coffin_bench",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_bench",
+        "part": "Base"
+      },
+      "dress": [
+        {
+          "look": "pbr:coffin_bench",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_bench",
+            "part": "Wall0"
+          }
+        },
+        {
+          "look": "pbr:coffin_bench",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_bench",
+            "part": "Wall1"
+          }
+        },
+        {
+          "look": "pbr:coffin_bench",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_bench",
+            "part": "Wall2"
+          }
+        },
+        {
+          "look": "pbr:coffin_bench",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_bench",
+            "part": "Wall3"
+          }
+        },
+        {
+          "look": "pbr:coffin_bench",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_bench",
+            "part": "Wall4"
+          }
+        },
+        {
+          "look": "pbr:coffin_bench",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_bench",
+            "part": "Wall5"
+          }
+        },
+        {
+          "look": "pbr:coffin_bench",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_bench",
+            "part": "Clamps"
+          }
+        },
+        {
+          "look": "pbr:coffin_bench",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_bench",
+            "part": "Curls"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

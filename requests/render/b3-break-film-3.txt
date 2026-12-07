@@ -1,0 +1,8 @@
+# #1629 (bounce-light B3): saloon B's store room at night, its back wall shot through (3-4.2 s), blown out (8 s),
+# then burning (12.5 s); every frame timed (frames.csv: wall time, RoomLight's, the house's fill).
+@godot --path . --rendering-driver vulkan --fixed-fps 30 -s res://experiments/building_lab/saloon_b/break_film.gd -- --out=$OUT/b3 --frames=/tmp/b3_frames --secs=20 --size=1280x720
+@encode /tmp/b3_frames $OUT/b3/b3_break_film.mp4 30
+@still /tmp/b3_frames 75 $OUT/b3/1_before.jpg
+@still /tmp/b3_frames 140 $OUT/b3/2_shot.jpg
+@still /tmp/b3_frames 285 $OUT/b3/3_blown.jpg
+@still /tmp/b3_frames 590 $OUT/b3/4_burning.jpg
