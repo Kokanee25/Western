@@ -1275,16 +1275,16 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				7.8,
+				7.628,
 				1.15,
-				6.65
+				7.022
 			],
 			"look": [
-				7.8,
-				5.6
+				7.47,
+				6.003
 			],
 			"tool": "bench",
-			"_doc": "planing at the long bench against the workroom's front wall"
+			"_doc": "planing at the long bench, out in the workroom (#1675: off the front wall; west of the middle, clear of the carcass's east trestle)"
 		},
 		{
 			"id": "lid",
@@ -2111,10 +2111,10 @@
 					"at": [
 						7.8,
 						0.0,
-						5.92
+						6.27
 					],
-					"facing": 0,
-					"use": "his long bench with its vise, against the workroom's front wall"
+					"facing": 6.0,
+					"use": "his long bench with its vise, standing out in the workroom (#1675; it stood against the front wall at z 5.92)"
 				},
 				{
 					"id": "tool_rack",
@@ -2870,12 +2870,12 @@
 					"id": "shavings_c",
 					"kit": "shavings",
 					"at": [
-						7.4,
+						7.452,
 						0.0,
-						6.75
+						6.789
 					],
-					"facing": 10,
-					"use": "shavings under the bench"
+					"facing": 16.0,
+					"use": "shavings under the bench (#1675: moved with it)"
 				},
 				{
 					"id": "shavings_d",
@@ -3058,12 +3058,12 @@
 					"id": "drift_bench",
 					"kit": "shavings_drift",
 					"at": [
-						8.4,
+						8.445,
 						0.0,
-						6.38
+						6.665
 					],
-					"facing": 0,
-					"use": "shavings kicked under the bench"
+					"facing": 6.0,
+					"use": "shavings kicked under the bench (#1675: moved with it)"
 				},
 				{
 					"id": "drift_mid",
@@ -3172,11 +3172,11 @@
 					"id": "coffin_bench",
 					"kit": "coffin_bench",
 					"at": [
-						8.44,
+						8.432,
 						0.86,
-						5.88
+						6.163
 					],
-					"facing": 0,
+					"facing": 6.0,
 					"use": "a child's coffin glued up on the bench"
 				}
 			]
