@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-07T20:37:06+00:00",
+ "month_spend_before": 11.651058523556458,
+ "month_cap": 30.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "144",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/47907437331",
+ "branch": "claude/art-daylight-look-mfsf2h",
+ "request": "requests/render/daylight-final.txt",
+ "sha": "da5828e91f4c624261210260f90a61eefd312e9c",
+ "published": "2026-12-07T20:37:13+00:00"
+}
