@@ -1306,9 +1306,12 @@ func _strip(player: Node3D, men: Array) -> void:
 	DirAccess.make_dir_recursive_absolute(strip_dir)
 	RenderingServer.render_loop_enabled = true
 	var y0 := player.rotation.y
+	var at := player.global_position  # (held there: the strip turns the view, it doesn't walk; GPU run 1 fell)
 	var ticks := []
 	var n := 24
 	for f in n:
+		player.global_position = at
+		player.set(&"velocity", Vector3.ZERO)
 		player.rotation.y = y0 + deg_to_rad(lerpf(4.0, -4.0, float(f) / float(n - 1)))
 		await process_frame
 		await RenderingServer.frame_post_draw
