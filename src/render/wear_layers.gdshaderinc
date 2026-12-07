@@ -411,13 +411,13 @@ void wl_use_draw(inout vec3 col, inout float rough, inout float wear, float urub
 
 // --- The debug view's masks (wear_debug > 0 only; none of this runs otherwise) ---------------------------------
 
-// The plan map at a point: (feet, by a wall, damp), 0 outside it or off its floor's level.
+// The plan map at a point: (feet, by a wall, damp), 0 outside it or off its floor's level (under it: the joists).
 vec3 wl_plan(vec3 world) {
 	if (!has_traffic_map) {
 		return vec3(0.0);
 	}
 	vec2 tq = vec2(dot(world - traffic_origin, traffic_u), dot(world - traffic_origin, traffic_v));
-	bool inside = all(greaterThanEqual(tq, vec2(0.0))) && all(lessThanEqual(tq, vec2(1.0))) && abs(world.y - traffic_y) < 0.6;
+	bool inside = all(greaterThanEqual(tq, vec2(0.0))) && all(lessThanEqual(tq, vec2(1.0))) && world.y - traffic_y > -0.03 && world.y - traffic_y < 0.6;
 	return inside ? texture(traffic_map, tq).rgb : vec3(0.0);
 }
 
