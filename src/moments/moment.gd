@@ -84,6 +84,13 @@ func result() -> Dictionary:
 	return {"moment": String(moment_name), "state": String(state), "t": snappedf(t, 0.01), "done": done}
 
 
+## Done, and started again by the Missions table as you came back near it (#1621, ValleyWorld's
+## `near`): the options its next run takes from this one (the hideout's Joe, if he's with you), taken
+## out of what `reset` takes back. Called just before `reset`.
+func hand_on() -> Dictionary:
+	return {}
+
+
 ## Take back what it put in the world (its people, its props), so it can run again.
 func reset() -> void:
 	queue_free()

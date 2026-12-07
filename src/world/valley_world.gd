@@ -59,6 +59,8 @@ const DAWN_HOUR := 6
 var missions_due: Array = []
 const MISSIONS_POLL_S := 0.5
 var _missions_t := 0.0
+## A `near` act's start asked for and not begun yet (start_act waits a few frames): not asked twice.
+var _near_starting := false
 ## What the table started, in order ([day, hour, id, why]): the tests and the bridge read it.
 var missions_started: Array = []
 ## The coach heist in the coach cut (#794: CoachCut, `-- --mission=coach`).
@@ -126,6 +128,9 @@ func _ready() -> void:
 		ride.town = markers.town
 		add_child(ride)
 		ride.add_places(markers.places)
+		ride.arrived.connect(func(_to: StringName) -> void:
+			if Missions.on():
+				near_step(&"rode"))
 		u = _took(&"ride", u)
 		# Main Street dressed (#1304, art's: config/valley_street.json), clear of the ways just laid.
 		if markers.town and ValleyStreetDressing.dress_default:
@@ -208,12 +213,14 @@ func _on_hour(hour: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if missions_due.is_empty():
-		return
 	_missions_t += delta
 	if _missions_t < MISSIONS_POLL_S:
 		return
 	_missions_t = 0.0
+	if missions_due.is_empty():
+		if not _near_acts.is_empty() and Missions.on() and (ride == null or ride.state == &"idle"):
+			near_step(&"walked")
+		return
 	if mission_running():
 		return
 	var clock := get_node_or_null(^"DayCycle") as DayCycle
@@ -228,6 +235,46 @@ func _physics_process(delta: float) -> void:
 			missions_due.erase(d)
 			start_act(d.id, d.opts, "hour")
 			return
+
+
+## The table's acts with a `near` place (#1621; read once: only these are asked as you move).
+var _near_acts: Array = Missions.acts().filter(func(a: Dictionary) -> bool: return a.has("near"))
+
+
+## Come back near a `chain` act's place with its facts standing (Missions.near_due; `how` &"walked",
+## twice a second, or &"rode", RideThere.arrived): the act left done there is taken back (its
+## `hand_on`: Joe, if he's with you), and the act starts again from its set, as after a load (#1621).
+## The crew as they were posted: what they did while you were gone isn't simulated.
+func near_step(how: StringName) -> bool:
+	var p := get_node_or_null(^"Player") as Player
+	if p == null or _near_starting or mission_running():
+		return false
+	var clock := get_node_or_null(^"DayCycle") as DayCycle
+	var d := Missions.near_due(Vector2(p.global_position.x, p.global_position.z), clock.day if clock else 1, how)
+	if d.is_empty():
+		return false
+	var o: Dictionary = d.opts
+	o.merge(_take_back(StringName(Missions.act(d.id).get("moment", ""))), true)
+	_near_starting = true
+	start_act(d.id, o, "near_" + String(how))
+	return true
+
+
+## The done runs of `moment` still in the world (their sets, their men): what goes on (`hand_on`),
+## the rest taken back. Your input as it was (a ride's black holds it off).
+func _take_back(moment: StringName) -> Dictionary:
+	var out := {}
+	var p := get_node_or_null(^"Player") as Player
+	for n: Node in get_tree().get_nodes_in_group(&"moment"):
+		var m := n as Moment
+		if m == null or m.moment_name != moment or not m.done or m.is_queued_for_deletion():
+			continue
+		out.merge(m.hand_on(), true)
+		var was := p.input_enabled if p else true
+		m.reset()
+		if p:
+			p.input_enabled = was
+	return out
 
 
 ## A scene in play (a Moment not done): the table starts nothing over it.
@@ -262,6 +309,7 @@ func _start_act(a: Dictionary, opts: Dictionary) -> void:
 			Moment.start_named(StringName(a.moment), self, null, opts)
 		_:
 			call(how, opts)
+	_near_starting = false
 
 
 ## The save SaveGame.load_slot left (#1148), put on this fresh valley once its folk are built (the

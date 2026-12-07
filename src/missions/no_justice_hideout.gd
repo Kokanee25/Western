@@ -87,8 +87,12 @@ func begin() -> void:
 		rt.arrived.connect(_on_rode)
 	if opts.get("arrive", false):
 		_build_set()
-		_arrive()
-		if GameReset.retry_world_for != moment_name:  # (a retry's own load keeps the world it came from)
+		# Walked back in after you'd left it (#1621, `stay`): you and Joe where you are, not on the slope.
+		_arrive(not opts.get("stay", false))
+		if opts.has("back"):
+			_note("back (%s): the set again, as after a load" % opts.back)
+		# (A retry's own load keeps the world it came from; back after leaving, the world as you came back.)
+		if GameReset.retry_world_for != moment_name or opts.has("back"):
 			_keep_for_retry()
 		return
 	prompt(String(_prompts().get("trail", "")), 6.0)
@@ -630,17 +634,19 @@ func _ride() -> void:
 	_go(&"ride")
 
 
-## In on the slope west of the shack, above it, the way off the mesa.
-func _arrive() -> void:
+## In on the slope west of the shack, above it, the way off the mesa (`move` false: walked back in, you
+## and Joe stay where you are).
+func _arrive(move := true) -> void:
 	var p := player()
-	var at := spot(data.get("arrive", [-96.0, -34.0]), 0.1)
-	p.global_position = at
-	p.velocity = Vector3.ZERO
-	var w := spot(data.get("watch", [-58.0, -14.0]))
-	p.rotation.y = atan2(-(w.x - at.x), -(w.z - at.z))
-	var jat := spot(data.get("joe_arrive", [-97.5, -36.0]), 0.05)
-	joe.global_position = jat
-	joe.rotation.y = HumanBody.yaw_toward(jat, w)
+	if move:
+		var at := spot(data.get("arrive", [-96.0, -34.0]), 0.1)
+		p.global_position = at
+		p.velocity = Vector3.ZERO
+		var w := spot(data.get("watch", [-58.0, -14.0]))
+		p.rotation.y = atan2(-(w.x - at.x), -(w.z - at.z))
+		var jat := spot(data.get("joe_arrive", [-97.5, -36.0]), 0.05)
+		joe.global_position = jat
+		joe.rotation.y = HumanBody.yaw_toward(jat, w)
 	joe_brain.held = false
 	fact("nojustice.hideout", "came")
 	_go(&"approach")
@@ -991,6 +997,24 @@ func result() -> Dictionary:
 	r["story"] = StoryState.to_dict().facts
 	r["timeline"] = timeline.slice(-16)
 	return r
+
+
+## Left, then come back near (#1621, the Missions table's `near`): Joe goes on into the act started
+## again if he's with you (up, on his feet, within `joe_with_m`, not turned); else he's taken back with
+## the set and that act makes him beside you, as a load does (never two Joes).
+func hand_on() -> Dictionary:
+	var p := player()
+	if joe == null or not is_instance_valid(joe):
+		return {}
+	var with_you := p != null and joe.physiology.is_conscious() and not joe.limp \
+			and joe_brain != null and is_instance_valid(joe_brain) and not joe_brain.turned \
+			and _flat(joe.global_position, p.global_position) < float(data.get("joe_with_m", 30.0))
+	if not with_you:
+		if not _made.has(joe):
+			_made.append(joe)
+		return {}
+	_made.erase(joe)
+	return {"joe": joe}
 
 
 ## Take back its men and props (the bridge, the tests).
