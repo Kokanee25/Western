@@ -311,16 +311,26 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 		woke[i] = 1 if man.woken else 0
 		man.tick_calm = calm[i] and not man.woken and trouble2 > near2
 		man.woken = false
+	var capped := PackedByteArray()  # (1: the cap dropped him; 2: to every 4th)
+	capped.resize(live.size())
 	if cap_on and tn.full_cap > 0:
-		_cap(live, calm, runs, whys, dists, near_trouble, woke, view, tn)  # (its time is in `people_bands`)
+		_cap(live, calm, runs, whys, dists, near_trouble, woke, view, tn, capped)  # (its time is in `people_bands`)
+	if Prof.on and tn.far_every == 4:
+		_count_phases(live, every, runs)
 	for i in live.size():
 		var man := live[i]
 		var run := runs[i]
 		if Prof.on:
 			_count_why(man, run, calm[i], woke[i] == 1, man.tick_band, hots[i], whys[i])
 		var n: int = every[run]
+		var own := cap_stagger and (capped[i] > 0 or n == tn.far_every)
+		if not own or n != man.tick_every:
+			man.tick_phase = -1
+		if own and man.tick_phase < 0:
+			man.tick_phase = _fewest_phase(live, every, runs, capped, n, tn.far_every)
 		man.tick_every = n
-		if n <= 1 or (_ticks + man.tick_index) % n == 0:
+		var phase := man.tick_index if man.tick_phase < 0 else man.tick_phase
+		if n <= 1 or (_ticks + phase) % n == 0:
 			man.tick_dt = man.tick_owed + delta
 			man.tick_owed = 0.0
 			due.append(man)
@@ -339,6 +349,13 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 ## at the middle band's rate, as a man 25 m off does. Under the cap nothing changes. The A/B switch
 ## (perf_bench `--cap-ab`).
 static var cap_on := true
+## Step 13's switches (#1694; perf_bench `--cap-far-ab`): past the cap, the men you'd notice least every
+## 4th tick (off: every capped man every 2nd, step 12's); and every capped man, and every man at every
+## 4th (far or out of sight), on a frame of his own (`HumanBody.tick_phase`: Sean's stagger, so every frame
+## costs the same; off: on his index, as before).
+static var cap_far_on := true
+static var cap_stagger := true
+const _DUE4: Array[StringName] = [&"n_due4_0", &"n_due4_1", &"n_due4_2", &"n_due4_3"]
 
 
 ## Of the men who'd tick full (`runs` 0), the ones that must are kept and counted first: those who can't
@@ -349,7 +366,7 @@ static var cap_on := true
 ## `cap_margin_m` nearer, so two men at one distance don't swap every tick. Past the cap, one tier down.
 func _cap(live: Array[HumanBody], calm: Array[bool], runs: PackedInt32Array, whys: Array[StringName],
 		dists: PackedFloat32Array, near_trouble: PackedByteArray, woke: PackedByteArray, view: Camera3D,
-		tn: PeopleTickTuning) -> void:
+		tn: PeopleTickTuning, capped: PackedByteArray) -> void:
 	var must := 0
 	var keys: Array[Vector2] = []  # (score, index)
 	for i in live.size():
@@ -376,12 +393,58 @@ func _cap(live: Array[HumanBody], calm: Array[bool], runs: PackedInt32Array, why
 		var d := dists[i] - (tn.cap_margin_m if man.tick_every == 1 else 0.0)
 		keys[k].x = rank * 100000.0 + maxf(d, 0.0)
 	keys.sort()  # (by score, then index: the same order every run)
+	# Past the cap (step 13): the first `cap_middle` of those you'd notice (ranks 0-2) every 2nd, ranked
+	# again with the margin going to whoever ticked every 2nd last tick; the rest, and everyone out of
+	# view (rank 3), every 4th.
+	var dropped: Array[Vector2] = []
 	for k in range(maxi(room, 0), keys.size()):
 		var i := int(keys[k].y)
 		runs[i] = 1
 		whys[i] = &""
+		capped[i] = 1
+		var rank := floori(keys[k].x / 100000.0)
+		var d := dists[i] - (tn.cap_margin_m if live[i].tick_every <= tn.middle_every else 0.0)
+		dropped.append(Vector2(rank * 100000.0 + maxf(d, 0.0), i))
+	if cap_far_on:
+		dropped.sort()
+		for k in dropped.size():
+			if k >= tn.cap_middle or dropped[k].x >= 300000.0:
+				var i := int(dropped[k].y)
+				runs[i] = 2
+				capped[i] = 2
 	if Prof.on:
-		Prof.count(&"n_capped", keys.size() - maxi(room, 0))
+		Prof.count(&"n_capped", dropped.size())
+		Prof.count(&"n_capped_far", capped.count(2))
+
+
+## The frame of the `n` (2 or 4) with the fewest men due every `n`th this tick (those already on one:
+## their own, or their index's for the middle band's men the cap didn't drop), the lowest on a tie.
+func _fewest_phase(live: Array[HumanBody], every: Array, runs: PackedInt32Array, capped: PackedByteArray,
+		n: int, far_every: int) -> int:
+	var due := PackedInt32Array()
+	due.resize(n)
+	for i in live.size():
+		if every[runs[i]] != n:
+			continue
+		var man := live[i]
+		if man.tick_phase >= 0 and man.tick_every == n or capped[i] == 0 and n != far_every:
+			due[(_ticks + (man.tick_index if man.tick_phase < 0 else man.tick_phase)) % n] += 1
+	var best := 0
+	for f in n:
+		if due[f] < due[best]:
+			best = f
+	return (best - _ticks % n + n) % n
+
+
+## Prof's count of the 4th-frame men by the frame of the four they're due on (`n_due4_<s>`: due when the
+## tick count mod 4 is s), the stagger's spread (perf_bench --cap-far-ab).
+func _count_phases(live: Array[HumanBody], every: Array, runs: PackedInt32Array) -> void:
+	for i in live.size():
+		if every[runs[i]] != 4:
+			continue
+		var man := live[i]
+		var p := man.tick_index if man.tick_phase < 0 else man.tick_phase
+		Prof.count(_DUE4[(4 - p % 4) % 4])
 
 
 ## Hurt: wounded or bleeding (a hurt man is someone you'd watch).
