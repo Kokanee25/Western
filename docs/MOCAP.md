@@ -123,7 +123,21 @@ clip as a phone on a tripod would; GEM-X's take of that video is compared with t
 taken out, the heading, the root path and the hip height). A rendered man is not Sean in his yard,
 so the numbers rank models; they don't promise his takes.
 
-RESULTS_TABLE
+**GEM-X's results** (2026-12-07; its `post.bvh`, our clean pass on the MetaHuman's proportions; the film
+and `gemx_compare.json` are in the Studio's `motions/video/films/`):
+
+| take | turn error, mean / p90, each joint's steady offset out | arms / legs / spine | heading off | root path off | standing feet slide, cleaned |
+|---|---|---|---|---|---|
+| carry | 12.5° / 25.6° | 17° / 9° / 11° | 5° | 0.24 m | 1.16 → 0.02 m |
+| deal (seated) | 7.3° / 16.9° | 13° / 3° / 6° | 16° | 0.12 m | 0.37 → 0 m |
+| kick | 9.2° / 17.5° | 13° / 9° / 6° | 14° | 0.24 m | 0.87 → 0.01 m |
+| knock (stand-in) | 8.7° / 24.4° | 18° / 3° / 4° | 53° | 0.11 m | 0.56 → 1.7 m: its hips drift off planted feet, which the lock can't hold |
+
+Without the steady offset taken out every take is 24-29° off. Part of that offset repeats from take
+to take (the left upper arm's twist ~45-55° in three of four, the neck ~25°: SOMA's rest against the game's, a one-off calibration
+before the week); part doesn't (the head's pitch, the forearm's twist: the model's own steady error).
+So the true error lies between 24-29° and the table's, nearer the table's once the rig is calibrated.
+The fingers aren't measured (the game's hands are procedural).
 
 **FreeMoCap (2–3 phones):** not measured. It needs the phones' videos synchronised and a printed
 ChArUco board filmed for calibration each session. Its software is AGPL (its outputs are ours) and
