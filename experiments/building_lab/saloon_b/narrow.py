@@ -357,12 +357,38 @@ def valley():
         ('"rect": [19.18, 7.92, 24.06, 21.95]', '"rect": [15.52, 7.92, 20.4, 21.95]'),
         ('{"id": "saloon_annex", "name": "Saloon yard and annex (the picture draws the saloon about 27 m long)", "x0": 24.0,',
          '{"id": "saloon_annex", "name": "Saloon yard and annex (the picture draws the saloon about 27 m long)", "x0": 20.34,'),
+        # The balcony's viewpoint: 4 m in from its east end, as it was (x 20 is now its end).
+        ('"id": "vp_saloon_balcony", "name": "The saloon\'s upstairs balcony", "at": [20, -8.9]',
+         '"id": "vp_saloon_balcony", "name": "The saloon\'s upstairs balcony", "at": [16.3, -8.9]'),
     ]:
         if text.count(a) != 1:
             sys.exit("narrow.py: valley.json has no %r" % a[:60])
         text = text.replace(a, b)
     json.loads(text)
     open(VALLEY, "w").write(text)
+    # Then re-bake the ground (it hashes valley.json): python3 tools/valley/valley_plan.py --bake
+    # The yard's passage mouth on Main Street moved with its middle (29.2 -> 27.4): No Law's way out.
+    edit_text("config/moments/no_law_murder.json", [('"main@29.2"', '"main@27.4"')])
+    # Main Street's dressing (art's): the saloon's trough and kegs off the shorter walk's ways, and the
+    # yard's things kept where they stood (its x0 moved 3.66 m west).
+    edit_text("config/valley_street.json", [
+        ('"trough": 2.4,\n        "along": 14.8,', '"trough": 2.4,\n        "along": 11.14,'),
+        ('"kit": "beer_keg",\n        "along": 9.0,\n        "out": -1.9,', '"kit": "beer_keg",\n        "along": 9.0,\n        "out": -2.05,'),
+        ('"kit": "beer_keg",\n        "along": 9.23,\n        "out": -1.9,', '"kit": "beer_keg",\n        "along": 9.23,\n        "out": -2.05,'),
+        ('"kit": "whiskey_barrel",\n        "along": 1.0,', '"kit": "whiskey_barrel",\n        "along": 4.66,'),
+        ('"kit": "beer_keg",\n        "along": 1.3,', '"kit": "beer_keg",\n        "along": 4.96,'),
+        ('"wagon": "buckboard",\n        "along": 9.7,', '"wagon": "buckboard",\n        "along": 13.36,'),
+    ])
+
+
+def edit_text(path, pairs):
+    text = open(path).read()
+    for a, b in pairs:
+        if text.count(a) != 1:
+            sys.exit("narrow.py: %s has no single %r" % (path, a[:60]))
+        text = text.replace(a, b)
+    json.loads(text)
+    open(path, "w").write(text)
 
 
 # --- the folk's places in its space (gameplay's files, data only) ----------------------------------------
