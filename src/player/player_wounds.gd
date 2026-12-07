@@ -866,6 +866,30 @@ func _given_up_in_reach() -> HumanBody:
 	return best
 
 
+## G, the law's word, shown the first time it would do something (#1630, Cues `law`): a man who's given
+## up in reach before you, or a drunk G would walk to the jail (TownLaw, TownDrunk). Once a game.
+var _law_cue_t := 0.0
+
+
+func _law_cue(delta: float) -> void:
+	if Cues.told("law") or not player.input_enabled:
+		return
+	_law_cue_t -= delta
+	if _law_cue_t > 0.0:
+		return
+	_law_cue_t = float(Cues.data("law").get("every_s", 0.25))
+	if _given_up_in_reach() != null:
+		Cues.tell(player, "law", "arrest", _day_cycle as DayCycle)
+		return
+	for n: Node in get_tree().get_nodes_in_group(&"shout_takers"):
+		var vf := n as ValleyFolk
+		if vf == null or vf.law == null:
+			continue
+		if (vf.drunk != null and vf.drunk.shout_for(player) == &"lead") or vf.law.drunk_in_front(player) != null:
+			Cues.tell(player, "law", "drunk", _day_cycle as DayCycle)
+			return
+
+
 func _arrest(h: HumanBody) -> void:
 	var b := h.get_node(^"Brain") as OutlawBrain
 	var again := b.arrested_by == player
@@ -919,6 +943,7 @@ func _physics_step(delta: float) -> void:
 			var law := StoryState.has_fact("nolaw.deputy")
 			say("\"Hands where I can see 'em!\"" if law else "\"Hey! You there!\"", 2.0)
 			Events.shouted.emit(player, &"law" if law else &"hey")
+	_law_cue(delta)
 	_tend(delta)
 	_update_ears(delta)
 	physiology.step(delta * scale)

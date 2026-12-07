@@ -230,8 +230,8 @@ func horse_here(reach := -1.0, facing := true) -> Horse:
 	var best_d := INF
 	for n: Node in get_tree().get_nodes_in_group(&"horses"):
 		var h := n as Horse
-		if h == null or not h.tied or not h.is_inside_tree():
-			continue
+		if h == null or not h.tied or not h.is_inside_tree() or h.has_meta(&"not_to_ride"):
+			continue  # (#1630: a scene's horse, the sheriff's on the road: E at him is the scene's)
 		# His barrel's near side, not his middle: he's 2.4 m long.
 		var to := h.global_position - p.global_position
 		to.y = 0.0

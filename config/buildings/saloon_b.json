@@ -3065,6 +3065,7 @@
 		]
 	},
 	"light": {
+		"bounce": {"rooms": false, "fill": true, "_doc": "B2 (docs/briefs/bounce-light.md, #1611): RoomLight's fill from the room's own light: each probe's ambient from its lamps' light on its surfaces (and its windows' by day), its albedo and enclosure, the fills above its floors (RoomLightTuning `fill_*`); `rooms` false: its lamps bounce as before"},
 		"_doc": "#824/#829's rules, tuned for a room 54 ft wide and 13 ft high (#867): the doctor's 0.1 and 7 left the bar room's far half near black (results/2026-11-13_look/light_a_b.jpg); the windows still light it, the fill only lifts the far walls.",
 		"fill": [
 			0.62,

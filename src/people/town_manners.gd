@@ -272,7 +272,10 @@ func _later_effects(r: Dictionary, a: Dictionary, pid: StringName, man: HumanBod
 
 ## A line said `say_s` on (and a beat more for a second man), to `actor`; the text ("" if none).
 func _say_later(man: HumanBody, id: String, actor: Node3D, nth: int, slots: Dictionary = {}) -> String:
-	var text := TownScript.pick([id], TownScript.seed_of(String(man.person_id), "%s:%d" % [id, _day()]), slots)
+	var seed := TownScript.seed_of(String(man.person_id), "%s:%d" % [id, _day()])
+	var text := TownScript.pick([id], seed, slots)
+	if folk.barks != null:  # nobody hears the same words twice in a town day (#1426): the next wording, else none
+		text = folk.barks.words_said(String(man.person_id), id, seed, folk.town_day(), slots)
 	if text == "":
 		return ""
 	folk._later.append([_ran() + _n("say_s", 0.8) + 1.2 * nth, man, text])

@@ -376,3 +376,65 @@ func test_a_rooms_bounces_light_none_of_the_next() -> void:
 								leaks += 1
 		check_eq(leaks, 0, "no %s bounce reaches the rooms beside it" % pair[0])
 	await _tidy([parts[0], rl])
+
+
+# --- each room's fill from its own light (#1611, docs/briefs/bounce-light.md B2) --------------------------
+
+## The cellar's zone (its CellarAmbient) and its lamps, with only `lit` of them burning: its fill by night.
+func _cellar_fill(rl: RoomLight, b: FalseFrontBuilding, lit: int) -> float:
+	var inv := b.global_transform.affine_inverse()
+	var lamps: Array = []
+	for key: Variant in rl._lamps.keys():
+		if is_instance_valid(key) and (rl._lamps[key] as RoomLight.Lamp).room == b and (inv * (key as OilLamp).light_position()).y < 1.0:
+			lamps.append(key)
+	lamps.sort_custom(func(a: OilLamp, c: OilLamp) -> bool: return a.get_instance_id() < c.get_instance_id())
+	for i in lamps.size():
+		(lamps[i] as OilLamp).set_lit(i < lit)
+	await _settle(rl)
+	var probe := b.get_node(^"CellarAmbient") as ReflectionProbe
+	return float(probe.get_meta(&"room_fill_night", -1.0))
+
+
+func test_a_rooms_fill_comes_from_its_own_lamps() -> void:
+	var parts: Array = await _undertaker()
+	var b: FalseFrontBuilding = parts[1]
+	var rl: RoomLight = parts[2]
+	var r: RoomLight.Room = rl._rooms[b]
+	check_eq(r.zones.size(), 2, "the house's fill and the cellar's, each a zone")
+	var probe := b.get_node(^"CellarAmbient") as ReflectionProbe
+	var floor_ := float(probe.get_meta(&"night_ambient")) * RoomLight.tune().fill_floor
+	var all := await _cellar_fill(rl, b, 99)
+	var two := await _cellar_fill(rl, b, 2)
+	var one := await _cellar_fill(rl, b, 1)
+	var none := await _cellar_fill(rl, b, 0)
+	check(all > two and two > one and one > none, "more lamps, more fill: all %.4f, two %.4f, one %.4f, none %.4f" % [all, two, one, none])
+	check_near(none, floor_, 0.0001, "its lamps out, the room dark: its floor only")
+	check(all > float(probe.get_meta(&"night_ambient")), "its lamps lit, more than the old constant (its walls facing away no longer crushed)")
+	# The probe follows (the labs hold DayCycle's clock: RoomLight writes it).
+	await process_frames(2)
+	check_near(probe.ambient_color_energy, none, 0.0005, "the probe at its fill")
+	# Off (the lab's before): the constant fill back.
+	RoomLight.tune().bounce_fill = 0.0
+	await _settle(rl)
+	check(not probe.has_meta(&"room_fill_night"), "bounce_fill 0: the constant fill")
+	RoomLight.tune().bounce_fill = 1.0
+	await _tidy([parts[0], rl])
+
+
+func test_the_fill_falls_with_the_rooms_open_share_and_rises_with_its_light() -> void:
+	var f := RoomLight.fill_level(60.0, 0.25, 200.0, 1.0)
+	check_near(f, 60.0 * (0.25 / 0.75) / 200.0, 0.00001, "the bounces after the first, spread over the room")
+	check_near(RoomLight.fill_level(60.0, 0.25, 200.0, 0.5), f * 0.5, 0.00001, "half its walls open, half the fill")
+	check_near(RoomLight.fill_level(120.0, 0.25, 200.0, 1.0), f * 2.0, 0.00001, "two lamps' light, twice the fill")
+	check(RoomLight.fill_level(60.0, 0.5, 200.0, 1.0) > f, "paler walls give more back")
+	check(RoomLight.fill_level(60.0, 0.25, 400.0, 1.0) < f, "a bigger room, less")
+	check(is_finite(RoomLight.fill_level(60.0, 1.0, 200.0, 1.0)), "an albedo of 1 doesn't run away")
+	var r := RoomLight.Room.new()
+	var house := RoomLight.Zone.new()
+	house.box = AABB(Vector3(0, 0, 0), Vector3(6, 4, 6))
+	var cellar := RoomLight.Zone.new()
+	cellar.box = AABB(Vector3(0, -2.5, 0), Vector3(6, 2.5, 6))
+	r.zones = [house, cellar]
+	check(RoomLight._zone_of(r, Vector3(3, -1.2, 3)) == cellar, "a cellar lamp in the cellar's fill")
+	check(RoomLight._zone_of(r, Vector3(3, 2.0, 3)) == house, "a lamp upstairs in the house's")
+	check(RoomLight._zone_of(r, Vector3(3, 9.0, 3)) == house, "out of both, the nearest")

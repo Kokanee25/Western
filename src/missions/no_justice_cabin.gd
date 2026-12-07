@@ -256,6 +256,10 @@ func _physics_process(delta: float) -> void:
 func _barred_step(p: Player) -> void:
 	if not _spoken.has("barred") and _flat(p.global_position, hideout._shack_door(0.0)) < float(data.get("barred_m", 7.0)):
 		_say_once(kett, "barred")
+	# E at it before a kick's landed (#1630: the playtest never found that it wants a kick): told once.
+	if kicks == 0 and not Cues.told("kick") and p.input_enabled and Input.is_action_just_pressed(&"shove") \
+			and _flat(p.global_position, hideout._shack_door(0.0)) < float(Cues.data("kick").get("door_m", 1.8)):
+		Cues.tell(p, "kick", "text", clock())
 	var in_by_door := door_open() and _flat(p.global_position, hideout._shack_door(-0.3)) < float(data.get("in_m", 1.0))
 	if hideout.in_shack(p.global_position) or in_by_door:
 		if forced_by == "":

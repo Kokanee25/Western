@@ -18,7 +18,9 @@ extends Node
 ## - **Each room's own fill.** The building's interior probe (FalseFrontBuilding.InteriorAmbient)
 ##   at night goes dark amber and down to ambient_scale of what it was (the bounces do the rest of
 ##   its work), scaled again by the share of the room's lamps still lit (DayCycle reads the meta
-##   `room_light_scale`).
+##   `room_light_scale`). A spec whose `light.bounce.fill` asks (B2, #1611) has each probe's fill from the
+##   light actually in it instead: its lamps' light on its surfaces (and its windows' by day) x its mean
+##   albedo over (1 - it), over its surface, x its enclosure; the building's constants are only its floors.
 ## - **Openings.** The front door and windows (as MoonWindows has them), or every outer door and
 ##   window of a building that names its own (`light_openings`: a spec building's, #824), and every hole a break
 ##   makes in a wall let the sky in: a soft spot just inside, sized to the opening, moonlight by
@@ -78,8 +80,12 @@ class Lamp:
 	var room: FalseFrontBuilding
 	## Its room's pool in the building (a spec room's id; &"" the building's own).
 	var pool := &""
-	## [{pos, normal, gain (per unit of the lamp's light energy), colour}]
+	## [{pos, normal, gain (per unit of the lamp's light energy), colour, rho}]
 	var hits: Array = []
+	## What its light puts on the room's surfaces, per unit of its energy (4 pi x the rays' mean falloff x
+	## d^2: a ray that leaves the room or its range puts nothing), and their mean albedo (linear; B2's fill).
+	var flux := 0.0
+	var rho := 0.0
 	var dirty := true
 
 
@@ -95,8 +101,30 @@ class Pool:
 	var walls: Array = []
 
 
+## A probe's fill from the light in it (B2): the house's (InteriorAmbient), a cellar's (CellarAmbient).
+class Zone:
+	var probe: ReflectionProbe
+	## The probe's box in the building's space.
+	var box := AABB()
+	## The building's own constants (its probe's `night_ambient`, `day_ambient`; -1 the DayCycle's), the floors' base.
+	var night_base := -1.0
+	var day_base := -1.0
+	## The fill now (absolute probe energy), by night (its lamps) and by full day (its windows too).
+	var night := -1.0
+	var day := -1.0
+	## What went into it (the lab and the tests): the lamps' flux, the windows', the mean albedo, the
+	## surface (m2), the enclosure.
+	var lamp_flux := 0.0
+	var window_flux := 0.0
+	var rho := 0.0
+	var area := 0.0
+	var enclosure := 1.0
+
+
 class Room:
 	var building: FalseFrontBuilding
+	## Its fills from its own light (B2: a spec's `light.bounce.fill`), else empty: the constant fill.
+	var zones: Array[Zone] = []
 	## Its pools of bounces: id -> Pool (&"" always; a spec room's each when the spec asks, B1).
 	var pools := {}
 	## The spec's `light.bounce` ({} the old way: three rays, one pool, the palette's albedo).
@@ -173,7 +201,7 @@ func _process(delta: float) -> void:
 			if pool.merge_due and _lamps_ready(r, pool):
 				_merge(r, pool)
 		_flicker(r)
-		_fill(r)
+		_fill(r, clock)
 		_openings_light(r, clock)
 		if r.daylight:
 			_sun_light(r, clock)
@@ -240,6 +268,7 @@ func _stop() -> void:
 		if is_instance_valid(r.probe):
 			r.probe.remove_meta(&"room_light_scale")
 			r.probe.ambient_color = r.colour_was
+		_zones_off(r)
 		if is_instance_valid(r.haze) and r.haze_base >= 0.0 and r.haze.material is FogMaterial:
 			# Put back what it was, unless something else set it since.
 			var fm := r.haze.material as FogMaterial
@@ -276,6 +305,7 @@ func _room_for(b: FalseFrontBuilding) -> Room:
 	r.daylight = b.has_meta(&"room_window_gain")
 	r.pools[&""] = Pool.new()
 	_spec_pools(r)
+	_fill_zones(r)
 	_rooms[b] = r
 	# A building that knows its own openings (a spec building's every outer door and window, #824)
 	# gives them; else the door and, if it has them, the front windows (MoonWindows').
@@ -342,6 +372,8 @@ func _refresh() -> void:
 			_merge_due(l.room, l.pool)
 			_lamps.erase(lamp)
 	_shares()
+	for b: FalseFrontBuilding in _live_rooms():
+		_zone_fills(_rooms[b])
 
 
 ## The building whose room holds `at` (inside its walls, floor to ridge), or null.
@@ -472,22 +504,49 @@ func _cast(lamp: OilLamp, l: Lamp) -> void:
 		for k in n:
 			var a := TAU * float(k) / float(n)
 			dirs.append((axes.x.normalized() * cos(a) + axes.z.normalized() * sin(a)).normalized())
+		var seen: Array = []
 		for dir in dirs:
 			var hit := _ray(space, from, dir, reach, exclude)
+			seen.append(hit)
 			if not hit.is_empty():
 				l.hits.append(_bounce(lamp, l, from, hit, share, true))
+		_flux(l, from, seen, true)
 		return
+	var seen: Array = []
 	for dir in ups:
 		var hit := _ray(space, from, dir, reach, exclude)
+		seen.append(hit)
 		if not hit.is_empty():
 			l.hits.append(_bounce(lamp, l, from, hit))
 	var wall := {}
 	for dir: Vector3 in [axes.x, -axes.x, axes.z, -axes.z]:
 		var hit := _ray(space, from, dir.normalized(), reach, exclude)
+		seen.append(hit)
 		if not hit.is_empty() and (wall.is_empty() or from.distance_to(hit.position) < from.distance_to(wall.position)):
 			wall = hit
 	if not wall.is_empty():
 		l.hits.append(_bounce(lamp, l, from, wall))
+	_flux(l, from, seen, false)
+
+
+## A lamp's light on its room's surfaces (B2), from every ray it cast (the old way's six: up, down and the
+## four walls): 4 pi x their mean of the engine's falloff x d^2 (a ray that left the room put nothing in it),
+## and the mean albedo (linear) of what they hit.
+func _flux(l: Lamp, from: Vector3, seen: Array, drawn: bool) -> void:
+	var w := 0.0
+	var rho := 0.0
+	for hit: Dictionary in seen:
+		if hit.is_empty():
+			continue
+		# The engine's falloff x d^2: what the lamp puts on a patch of the sphere at that distance (its
+		# d^-attenuation falls slower than the inverse square, so a far wall takes more than a near one).
+		var d := from.distance_to(hit.position)
+		var win := omni_falloff(d, l.range_, l.falloff) * d * d
+		var albedo := drawn_albedo(hit.collider, hit.normal) if drawn else surface_colour(hit.collider)
+		w += win
+		rho += win * albedo.get_luminance()
+	l.flux = 4.0 * PI * w / maxf(float(seen.size()), 1.0)
+	l.rho = rho / w if w > 0.0 else 0.0
 
 
 static func _ray(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3, reach: float, exclude: Array[RID]) -> Dictionary:
@@ -824,15 +883,142 @@ func _shares() -> void:
 		(_rooms[b] as Room).share = float(lit.get(b, 0.0)) / a if a > 0.0 else 1.0
 
 
-func _fill(r: Room) -> void:
+func _fill(r: Room, clock: DayCycle = null) -> void:
 	if not is_instance_valid(r.probe):
 		return
+	if _zones_on(r):
+		_zones_light(r, clock)
 	var scale := tune().ambient_scale * (r.share if tune().ambient_follows_lamps else 1.0)
 	if not is_equal_approx(float(r.probe.get_meta(&"room_light_scale", -1.0)), scale):
 		r.probe.set_meta(&"room_light_scale", scale)
 	var c := fill_colour(r.building)
 	if r.probe.ambient_color != c:
 		r.probe.ambient_color = c
+
+
+## A building's fills from its own light (B2, a spec whose `light.bounce.fill` asks): its probes, each a zone.
+func _fill_zones(r: Room) -> void:
+	var fill: Variant = r.bounce.get("fill", false)
+	if not (fill is Dictionary or (fill is bool and fill)):
+		return
+	for name: String in ["InteriorAmbient", "CellarAmbient"]:
+		var probe := r.building.get_node_or_null(NodePath(name)) as ReflectionProbe
+		if probe == null:
+			continue
+		var z := Zone.new()
+		z.probe = probe
+		z.box = AABB(probe.position - probe.size * 0.5, probe.size)
+		z.night_base = float(probe.get_meta(&"night_ambient", -1.0))
+		z.day_base = float(probe.get_meta(&"day_ambient", -1.0))
+		r.zones.append(z)
+
+
+func _zones_on(r: Room) -> bool:
+	return not r.zones.is_empty() and tune().bounce_fill > 0.5
+
+
+## The zone that holds `local` (the building's space): the one whose box does, else the nearest in height.
+static func _zone_of(r: Room, local: Vector3) -> Zone:
+	var best: Zone = null
+	var gap := INF
+	for z: Zone in r.zones:
+		if z.box.grow(0.3).has_point(local):
+			return z
+		var d := absf(local.y - z.box.get_center().y)
+		if d < gap:
+			gap = d
+			best = z
+	return best
+
+
+## Each zone's fill from the light in it now (on a refresh): its lamps' flux on its surfaces, and by day its
+## windows' too, x the mean albedo over (1 - it), over its surface, x its enclosure; never under its floors.
+## Written to its probe's metas `room_fill_night` / `room_fill_day` (DayCycle's, and _zones_light's).
+func _zone_fills(r: Room) -> void:
+	if not _zones_on(r):
+		if not r.zones.is_empty() and is_instance_valid(r.zones[0].probe) and r.zones[0].probe.has_meta(&"room_fill_night"):
+			_zones_off(r)
+		return
+	var tn := tune()
+	var b := r.building
+	var fill: Dictionary = r.bounce.fill if r.bounce.get("fill") is Dictionary else {}
+	var to_local := b.global_transform.affine_inverse()
+	var cfg: DayCycleConfig = null
+	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle if is_inside_tree() else null
+	if clock:
+		cfg = clock.config
+	for z: Zone in r.zones:
+		z.lamp_flux = 0.0
+		z.window_flux = 0.0
+		z.rho = 0.0
+		z.enclosure = 1.0
+	for l: Lamp in _lamps.values():
+		if l.room != b or not l.shines or l.flux <= 0.0:
+			continue
+		var z := _zone_of(r, to_local * l.pos)
+		var f := l.energy * l.flux
+		z.lamp_flux += f
+		z.rho += f * l.rho
+	var open := {}
+	for o: Dictionary in r.openings:
+		var rect: Rect2 = o.rect
+		var mid: Vector3 = r.zones[0].box.get_center()
+		var z := _zone_of(r, Vector3(mid.x, rect.get_center().y, mid.z))
+		var area := float(o.get("area", rect.get_area()))
+		open[z] = float(open.get(z, 0.0)) + area
+		# The sky through it at full daylight: its spot's energy (as _openings_light gives it) over its cone.
+		var size := clampf(sqrt(area / WINDOW_AREA), 0.15, sqrt(tn.opening_max_area / WINDOW_AREA))
+		var e := tn.opening_day_energy * float(b.get_meta(&"room_window_gain", 1.0)) * size
+		var spread := tn.day_window_spread if r.daylight and o.kind != &"hole" else (o.spot as SpotLight3D).spot_angle if is_instance_valid(o.spot) else 45.0
+		z.window_flux += e * TAU * (1.0 - cos(deg_to_rad(spread)))
+	for z: Zone in r.zones:
+		var s := z.box.size
+		z.area = 2.0 * (s.x * s.y + s.y * s.z + s.x * s.z)
+		z.rho = z.rho / z.lamp_flux if z.lamp_flux > 0.0 else tn.default_albedo.get_luminance()
+		var walls := 2.0 * (s.x + s.z) * s.y
+		z.enclosure = clampf(1.0 - float(open.get(z, 0.0)) / maxf(walls, 0.01), 0.0, 1.0)
+		var lamps := fill_level(z.lamp_flux * float(fill.get("gain", tn.fill_gain)), z.rho, z.area, z.enclosure)
+		var windows := fill_level(z.window_flux * float(fill.get("window_gain", tn.fill_window_gain)), z.rho, z.area, z.enclosure)
+		var nb := z.night_base if z.night_base >= 0.0 else (cfg.interior_ambient_night if cfg else 0.04)
+		var db := z.day_base if z.day_base >= 0.0 else (cfg.interior_ambient_day if cfg else 0.45)
+		z.night = maxf(nb * float(fill.get("floor", tn.fill_floor)), lamps)
+		z.day = maxf(db * float(fill.get("day_floor", tn.fill_day_floor)), lamps + windows)
+		if not is_equal_approx(float(z.probe.get_meta(&"room_fill_night", -1.0)), z.night):
+			z.probe.set_meta(&"room_fill_night", z.night)
+		if not is_equal_approx(float(z.probe.get_meta(&"room_fill_day", -1.0)), z.day):
+			z.probe.set_meta(&"room_fill_day", z.day)
+
+
+## A room's fill (probe energy) from the light put on its surfaces (`flux`), their mean albedo `rho`, its
+## surface `area` (m2) and its `enclosure` (1 - its open share): every bounce after the first, spread evenly,
+## flux x rho / (1 - rho) / area, and what leaves by its openings doesn't come back.
+static func fill_level(flux: float, rho: float, area: float, enclosure: float) -> float:
+	var a := clampf(rho, 0.0, tune().fill_albedo_max)
+	return flux * a / (1.0 - a) * clampf(enclosure, 0.0, 1.0) / maxf(area, 0.01)
+
+
+## Each zone's probe at its fill now (DayCycle sets it too when its clock runs; the labs hold it).
+func _zones_light(r: Room, clock: DayCycle) -> void:
+	var day := clock.get_daylight() if clock else 0.0
+	for z: Zone in r.zones:
+		if z.night < 0.0 or not is_instance_valid(z.probe):
+			continue
+		var e := lerpf(z.night, z.day, day)
+		if absf(z.probe.ambient_color_energy - e) > 0.001 * maxf(e, 0.01):
+			z.probe.ambient_color_energy = e
+
+
+## The constant fills back (bounce_fill off, or RoomLight off).
+func _zones_off(r: Room) -> void:
+	for z: Zone in r.zones:
+		z.night = -1.0
+		z.day = -1.0
+		if is_instance_valid(z.probe):
+			z.probe.remove_meta(&"room_fill_night")
+			z.probe.remove_meta(&"room_fill_day")
+	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle if is_inside_tree() else null
+	if clock:
+		clock.apply_visuals()
 
 
 # --- openings ------------------------------------------------------------------------------------

@@ -128,6 +128,7 @@
     {"name": "weapons", "paths": ["src/weapons/**", "src/ballistics/**", "assets/weapons/**", "config/revolver.tres", "config/shotgun.tres", "config/winchester73.tres", "config/gun_hand.tres", "config/fp_holds.json", "config/ballistics.tres"], "tests": ["@weapons"]},
     {"name": "the player", "paths": ["src/player/**", "config/player_tuning.tres", "config/movement/**", "config/feel_ranges.json"], "tests": ["@player"]},
     {"name": "the drink (#1292)", "paths": ["config/drink.json"], "tests": ["test_drink.gd", "test_card_game.gd", "test_save_game.gd"]},
+    {"name": "the slice's cues (#1630)", "paths": ["config/cues.json"], "tests": ["test_cues.gd"]},
     {"name": "dressing (what's placed in the valley, where the missions play)", "paths": ["src/props/prop_dressing.gd*", "src/art/*_dressing.gd*", "src/art/valley_scatter*.gd*"], "tests": ["@missions", "@valley"]},
     {"name": "props", "paths": ["src/props/**", "assets/props/**"], "tests": ["@props", "@canary"]},
     {"name": "the look", "paths": ["src/render/**", "src/art/**", "src/ui/**", "assets/textures/**", "config/looks/**", "config/material_library.json", "config/room_light.tres", "config/look_panel.json", "config/valley_ground_art.tres", "**/*.gdshader", "**/*.gdshaderinc", "**/*.gdshader.uid", "**/*.gdshaderinc.uid"], "tests": ["@look"]},

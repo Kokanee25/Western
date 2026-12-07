@@ -270,3 +270,11 @@ a lamp in the room it hangs in; `rays` a lamp (eight round, up, down), each hit 
 member's library material: a scan's `mean_linear` by its tint and paint, the rubble's `wall_mean`),
 `tint` its colour bleed, `cap` spots a room; a spot's reach stops at its room's partitions
 (`clipped_reach`; a floor's bounce `nudged` off them, under `REACH_LEAST` dropped). Other buildings as before.
+**Fills from the room's own light** (#1611, B2): a spec whose `light.bounce.fill` is set (the undertaker's, the
+doctor's, the store's, saloon B's; `rooms` false keeps the old bounces) has a `Zone` a probe (InteriorAmbient, a
+cellar's CellarAmbient). Each lamp's rays give its `flux` (4 pi x the mean of the engine's falloff x d^2; a ray
+that leaves the room puts nothing) and `rho` (the mean albedo hit); a zone's fill is `fill_level`: flux x rho /
+(1 - rho) / its box's surface x its enclosure (1 - its openings' share of its walls), x `fill_gain`; by day its
+windows' sky spots too (x `fill_window_gain`). Never under `fill_floor` / `fill_day_floor` x the building's own
+constants (`night_ambient`, `day_ambient`, `cellar_fill`). Written as the probe's metas `room_fill_night` /
+`room_fill_day` (DayCycle prefers them) and to the probe while the clock is held. `bounce_fill` 0 is the before.

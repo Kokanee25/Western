@@ -454,13 +454,17 @@ func test_a_town_day_saved_before_the_split_loads() -> void:
 		check(folk.folk_man(id) != null, "%s is out, as saved" % id)
 	check(folk.kept.has(&"doctor") and folk.laid.has(&"barkeep"), "the doctor's kept indoors and the barkeep laid out")
 	var now := folk.save_dict()
-	var keys := now.keys()
+	# Keys the save gained after this file was made: an old save loads them empty.
+	# barks (#1426): who heard which words today; nothing heard yet.
+	var since := ["barks"]
+	check(not now.has("barks") or (now.barks.get("by", {}) as Dictionary).is_empty(), "an old save's hearers heard nothing yet")
+	var keys := now.keys().filter(func(k): return not since.has(k))
 	keys.sort()
 	var old_keys := was.keys()
 	old_keys.sort()
 	check_eq(keys, old_keys, "the save's shape")
 	# (Where his sheet lies is his body's: the people section, not in this file, has it.)
-	_same(was, now, "the town's day", 1e-3, ["frame", "last_frame", "body", "laid"])
+	_same(was, now, "the town's day", 1e-3, ["frame", "last_frame", "body", "laid"] + since)
 	check_eq(String(now.laid.barkeep.place), String(was.laid.barkeep.place), "laid out where he was")
 
 

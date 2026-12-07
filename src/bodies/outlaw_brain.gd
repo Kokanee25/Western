@@ -462,6 +462,11 @@ var arrested_by: Node3D = null
 var follow := true
 ## Let go (#1433, TownLaw.let_go): where he walks off to, free (INF: not let go).
 var _free_to := Vector3.INF
+## Where the man who took him has walked since (#1528): he follows in those steps, not straight at
+## him (straight, a bound man led out of the saloon walked into its front wall from inside and stood).
+var _trail: Array[Vector3] = []
+const TRAIL_STEP := 0.5
+const TRAIL_MAX := 80
 ## A ball in him since he gave up (`_hurt_given_up`).
 var _hit_given_up := false
 ## Down on the ground with his legs gone, how soon he looks again for a gun coming at him.
@@ -3986,6 +3991,7 @@ func arrest(by: Node3D) -> bool:
 		return true
 	arrested_by = by
 	follow = true
+	_trail.clear()
 	target = null
 	say(&"arrested")
 	if not body.limp:
@@ -4053,10 +4059,26 @@ func _go_along(delta: float) -> void:
 	var by := arrested_by.global_position
 	var flat := Vector3(by.x, body.global_position.y, by.z)
 	var d := flat.distance_to(body.global_position)
-	if follow and d > 2.6:
-		body.walk_to(flat + (body.global_position - flat).normalized() * 1.8, walk_speed, delta)
-	else:
+	if _trail.is_empty() or _trail[_trail.size() - 1].distance_to(by) > TRAIL_STEP:
+		_trail.append(by)
+		if _trail.size() > TRAIL_MAX:
+			_trail.pop_front()
+	if not follow or d <= 2.6:
 		body.face(by + Vector3.UP * 1.4)
+		return
+	# In his steps: the points he's reached behind him dropped, then on to the next (the last a pace short
+	# of him, as before); with none left (lost him), straight at him.
+	var me := body.global_position
+	var near := -1
+	for i in _trail.size():
+		if Vector2(_trail[i].x - me.x, _trail[i].z - me.z).length() < 0.6:
+			near = i
+	if near >= 0:
+		_trail = _trail.slice(near + 1)
+	var to := flat + (me - flat).normalized() * 1.8
+	if _trail.size() > 1:
+		to = Vector3(_trail[0].x, me.y, _trail[0].z)
+	body.walk_to(to, walk_speed, delta)
 
 
 func describe() -> String:
