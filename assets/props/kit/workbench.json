@@ -1,5 +1,5 @@
 {
-  "_doc": "The cabinetmaker-undertaker's bench (#1181; refs: Roubo's and the Peterborough Museum's joiner's benches, the 1880s Sears catalogue's): 2.4 m long, 0.7 deep, 0.86 high, four stout raw pine legs, aprons, a lower shelf, a top of three oak planks 70 mm thick (baked, #1547: worked dark, dented, glue-stained) with its tool well along the back, a quick-screw vise (a jaw, screw and guide) at the left end, bench dogs, and on it (baked, #1511, #1547) a coffin's side board being planed, a wooden jack plane on it and its shavings heaped, a fore plane, a smoothing plane and a rabbet, a try square, a mallet, four chisels, a marking gauge, a pencil, a tin of coffin nails and offcuts; on the shelf under it a tool tote, a jointer plane, offcuts and an oil can. 11 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "The cabinetmaker-undertaker's bench (#1181; refs: Roubo's and the Peterborough Museum's joiner's benches, the 1880s Sears catalogue's): 2.4 m long, 0.7 deep, 0.86 high, four stout pine legs, aprons and ends handled dark (baked, #1552), a lower shelf, a top of three oak planks 70 mm thick (baked, #1547: worked dark, dented, glue-stained; #1552: dished where it's planed, kerfed along its front, worn paler there) with its tool well along the back, a quick-screw vise (a jaw, screw and guide) at the left end, bench dogs, and on it (baked, #1511, #1547) a coffin's side board being planed, a wooden jack plane on it and its shavings heaped, a fore plane, a smoothing plane and a rabbet, a try square, a mallet, four chisels, a marking gauge, a pencil, a tin of coffin nails and offcuts; on the shelf under it a tool tote, a jointer plane, offcuts and an oil can. 11 physics bodies. Written by tools/props/undertaker.py.",
   "id": "workbench",
   "kind": "members",
   "fixture": true,
@@ -21,7 +21,12 @@
         0.395,
         -0.25
       ],
-      "look": "wood:framing"
+      "look": "pbr:bench_tools",
+      "draw": {
+        "shape": "mesh",
+        "model": "bench_tools",
+        "part": "Leg0"
+      }
     },
     {
       "id": "leg1",
@@ -36,7 +41,12 @@
         0.395,
         -0.25
       ],
-      "look": "wood:framing"
+      "look": "pbr:bench_tools",
+      "draw": {
+        "shape": "mesh",
+        "model": "bench_tools",
+        "part": "Leg1"
+      }
     },
     {
       "id": "leg2",
@@ -51,7 +61,12 @@
         0.395,
         0.25
       ],
-      "look": "wood:framing"
+      "look": "pbr:bench_tools",
+      "draw": {
+        "shape": "mesh",
+        "model": "bench_tools",
+        "part": "Leg2"
+      }
     },
     {
       "id": "leg3",
@@ -66,7 +81,12 @@
         0.395,
         0.25
       ],
-      "look": "wood:framing"
+      "look": "pbr:bench_tools",
+      "draw": {
+        "shape": "mesh",
+        "model": "bench_tools",
+        "part": "Leg3"
+      }
     },
     {
       "id": "apron_b",
@@ -81,7 +101,12 @@
         0.69,
         -0.25
       ],
-      "look": "wood:framing"
+      "look": "pbr:bench_tools",
+      "draw": {
+        "shape": "mesh",
+        "model": "bench_tools",
+        "part": "Apron_b"
+      }
     },
     {
       "id": "apron_f",
@@ -96,7 +121,12 @@
         0.69,
         0.25
       ],
-      "look": "wood:framing"
+      "look": "pbr:bench_tools",
+      "draw": {
+        "shape": "mesh",
+        "model": "bench_tools",
+        "part": "Apron_f"
+      }
     },
     {
       "id": "end_w",
@@ -111,7 +141,12 @@
         0.69,
         0.0
       ],
-      "look": "wood:framing"
+      "look": "pbr:bench_tools",
+      "draw": {
+        "shape": "mesh",
+        "model": "bench_tools",
+        "part": "End_w"
+      }
     },
     {
       "id": "end_e",
@@ -126,7 +161,12 @@
         0.69,
         0.0
       ],
-      "look": "wood:framing"
+      "look": "pbr:bench_tools",
+      "draw": {
+        "shape": "mesh",
+        "model": "bench_tools",
+        "part": "End_e"
+      }
     },
     {
       "id": "top",

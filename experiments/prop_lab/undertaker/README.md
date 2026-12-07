@@ -305,6 +305,33 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   Still: the bench top "flat, unworn" at room light, the floor between stations bare, the litter "a straight strip", the
   shavings "pasta" (one size), the carcass's open head reads "a crate", the saws flat cut-outs. Next: #1552.
 
+## U13, one crowded corner, the bench top worn (#1552)
+
+- **Pulled together** (Sean's A on U12): the carcass, its trestles and their drift from the room's middle (5.0, 7.75) to
+  a metre in front of the bench (7.3, 7.65), the `bench` place (7.8, 6.65) between them; the `carcass` place to their far
+  side (7.3, 8.4); the saw horse behind them by the plank stack (7.7, 9.15); the litter trails from the carcass's head
+  across the middle to the coffin half made. **A coffin on the bench** as in the target: `coffin_bench` (new, 1 body), a
+  child's toe-pincher (`CHILD_HEX`, 1.09 m) glued up at the bench's east end (`BENCH_SHELL`), the bench's tools moved round
+  it (the board being planed at the vise's end, its planes and square on it, the chisels and gauge along the front).
+- **The carcass's head board** on (`CARCASS_WALLS` + 5; +1 body): its open end read "a crate frame".
+- **Shavings:** `_ribbon` 0.6 mm thick (1.2 read "pasta"); `_chip` (small open part-turn curls) and `_fine` (a
+  sawdust-fine layer of chips, `shaving_deep`) in `shavings`, `shavings_drift`, `floor_litter` and on the bench;
+  sizes from chips to springs. `floor_litter`'s trail bends (an S, a third of a metre off straight) and breaks into
+  kicked clumps with bare boards between; its offcuts 28 mm, eased edges, `pine_heart` and `pine_rough` (`Ends`).
+- **The bench:** its legs, aprons and ends baked (`Leg0..3`, `Apron_b/f`, `End_w/e`, `pine_worn`, grain along each
+  piece) in place of art's `wood:framing` ("bark"); the top's planks heightfields (`_bench_plank`): dished 4.5 mm where
+  it's planed, eight saw kerfs into its front edge; `bench_oak` a shade lighter, a broad paler band along its front
+  (`front_wear`), amber glue drips (`glue`), its stains softer. **For art's M3** (#1631, the furniture's wear layers): a
+  grime layer darkest at the back and in the tool well, oil and handling sheen along the front edge, glue runs down
+  the apron under the vise, a paler scrubbed patch where the planing's done, cut marks across the grain.
+- **Saws:** `_saw`'s teeth 4 mm at a 5 mm pitch, a skewed back, a fuller handle with its horns, three brass saw nuts
+  (`Nuts` in `tool_rack`, `coffin_carcass`, `saw_horse`).
+- Bodies +2 (batch `U13` in make_spec.py; the carcass's head).
+- **Critic** (`results/2026-12-06_undertaker_u13/critic.md`, one round; GPU ~$0.025): the room 40% (U12's critic 50%); the coffin on the
+  bench and the carcass read right (no longer "a crate"). Still: the wall saws black (the rack's `steel` mirrors the dark wall), the
+  boards, coffin half and saw horse far from the bench corner, the litter "a path", the bench top unworn at room light (M3). The
+  fine layer's `sawdust_dry` drew white: re-baked in `shaving_deep`; its 4 mm dust lobes still drew pale blue-white in either finish (`undertaker-u13b`): left out (`_fine(keep_dust=)`), the chips kept; not re-judged.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min

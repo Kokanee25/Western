@@ -92,6 +92,14 @@
             "model": "saw_horse",
             "part": "Grip"
           }
+        },
+        {
+          "look": "pbr:saw_horse",
+          "draw": {
+            "shape": "mesh",
+            "model": "saw_horse",
+            "part": "Nuts"
+          }
         }
       ]
     }
