@@ -152,7 +152,7 @@ func _build_set() -> void:
 	var hall := String(s.get("hall", ""))
 	if vf.halls.has(hall) and is_instance_valid(vf.halls[hall]):
 		_bind_hall_set(s)
-	else:
+	elif not ValleyRegion.on:  # (a render's region may leave the hall out, #1615)
 		push_error("ValleyFolk: no %s to hold the night's set (the bar, the card table)" % hall)
 	if vf.props.has("table"):
 		vf.cards.table = vf.props.table

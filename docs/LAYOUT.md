@@ -16,6 +16,7 @@ means a section of this index (its file).
 - [Feel ranges](layout/feel-ranges.md)
 - [The smoke test](layout/the-smoke-test.md)
 - [The visual checks in CI](layout/the-visual-checks-in-ci.md)
+- [The render tools (a valley render's region)](layout/the-render-tools.md)
 - [src/autoload](layout/src-autoload.md)
 - [src/render (the per-texel look)](layout/src-render.md)
 - [The look panel](layout/the-look-panel.md)
