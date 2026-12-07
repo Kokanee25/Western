@@ -132,7 +132,7 @@
    "scans": {"a": {"id": "Wood048", "grain": "u", "metres": [1.6, 1.6]}, "b": {"id": "Wood011", "grain": "v", "metres": [1.4, 1.4]}},
    "paint": 1.0, "paint_inside": 1.0, "paint_color": [0.8, 0.8, 0.72], "paint_under": [0.72, 0.66, 0.52],
    "paint_peel": 0.5, "paint_crack": 0.25, "paint_thin_new": 0.05, "paint_thin": 0.18, "paint_yellow": 1.0,
-   "paint_relief": 0.35, "paint_brush": 0.5, "paint_rough_new": 0.4, "wear_band": [0.75, 1.1],
+   "paint_relief": 0.35, "paint_brush": 0.5, "paint_rough_new": 0.4, "rough_min": 0.86, "wear_band": [0.75, 1.1],
    "weathering": 0.0, "layer_new": 0.3, "streaks": 0.0, "sun_fade": 0.0, "grime": 0.35, "joint_dirt": 0.5,
    "value_jitter": 0.04, "hue_jitter": 0.015, "floor": {"paint": 0.0}
   },
@@ -143,7 +143,7 @@
    "scans": {"a": {"id": "Wood048", "grain": "u", "metres": [1.6, 1.6]}, "b": {"id": "Wood011", "grain": "v", "metres": [1.4, 1.4]}},
    "paint": 1.0, "paint_inside": 1.0, "paint_color": [0.68, 0.74, 0.68], "paint_under": [0.72, 0.66, 0.52],
    "paint_peel": 0.5, "paint_crack": 0.25, "paint_thin_new": 0.05, "paint_thin": 0.18, "paint_yellow": 1.0,
-   "paint_relief": 0.35, "paint_brush": 0.5, "paint_rough_new": 0.4, "wear_band": [0.75, 1.1],
+   "paint_relief": 0.35, "paint_brush": 0.5, "paint_rough_new": 0.4, "rough_min": 0.86, "wear_band": [0.75, 1.1],
    "weathering": 0.0, "layer_new": 0.3, "streaks": 0.0, "sun_fade": 0.0, "grime": 0.35, "joint_dirt": 0.5,
    "value_jitter": 0.04, "hue_jitter": 0.015, "floor": {"paint": 0.0}
   },
@@ -162,7 +162,7 @@
    "layout": "horizontal", "board_w": 0.13, "board_t": 0.022, "nails": 0, "arris": 0.0,
    "scans": {"a": {"id": "Wood058", "grain": "v", "metres": [1.2, 1.2]}, "a2": {"id": "Wood014", "grain": "u", "metres": [1.4, 1.4]}},
    "tint_new": [1.0, 0.94, 0.86], "tint_mid": [0.78, 0.68, 0.56], "tint_old": [1.0, 1.0, 1.0],
-   "weathering": 0.0, "varnish": 0.0, "specular_wood": 0.32, "roughness_add": 0.05, "traffic": 1.0,
+   "weathering": 0.0, "varnish": 0.0, "specular_wood": 0.2, "roughness_add": 0.05, "rough_min": 0.82, "traffic": 1.0,
    "grime": 0.7, "layer_new": 0.3, "sun_fade": 0.0, "streaks": 0.0, "joint_dirt": 0.75, "checks": 0.0, "end_rot": 0.0,
    "value_jitter": 0.13, "hue_jitter": 0.05, "normal_strength": 0.75
   },

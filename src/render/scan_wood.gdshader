@@ -61,6 +61,9 @@ uniform float value_jitter = 0.08;
 uniform float hue_jitter = 0.04;
 uniform float rough_jitter = 0.12;
 uniform float roughness_add = 0.0;
+// (#1639, the matte pass) the least roughness anywhere on the board, the wear's polish included: oiled
+// floors and flat paint read dull in daylight, never varnished (0: no floor, as before).
+uniform float rough_min : hint_range(0.0, 1.0) = 0.0;
 uniform float normal_strength = 1.0;
 // The large-scale layer, each at full age (scaled by age; `*_new` the share left new).
 uniform float grime = 0.6;
@@ -700,13 +703,20 @@ void fragment() {
 	if (bead > 0.0 && face < 0.5) {
 		float yb = v_width * 0.5 - 0.011;
 		float d = v_m.y - yb;
-		float quirk = 1.0 - smoothstep(0.0007, 0.0007 + fwidth(v_m.y), abs(d));
+		// (#1639, the moire: the quirk was drawn at least a pixel wide at full darkness however far off,
+		// so on a ceiling or wall seen from across the room every 9 cm board left a dark pixel line that
+		// beat against the pixel grid. Now its darkness is what the 1.4 mm cut covers of the pixel, and
+		// the bead's tilt fades once the 9.5 mm bead is under a pixel: the same mean, no lines.)
+		float fwq = fwidth(v_m.y);
+		float quirk = (1.0 - smoothstep(0.0007, 0.0007 + fwq, abs(d))) * (0.0014 / (0.0014 + fwq));
 		float tb = clamp(d / 0.0095, 0.0, 1.0);
-		nrm.y += bead * step(0.0, d) * (0.5 - tb) * 1.4;
+		nrm.y += bead * step(0.0, d) * (0.5 - tb) * 1.4 * (1.0 - smoothstep(0.35, 1.0, fwq / 0.0095));
 		col *= 1.0 - 0.45 * quirk * bead;
 	}
 	if (arris > 0.0 && face < 0.5) {
-		float e = smoothstep(v_width * 0.5 - 0.0035, v_width * 0.5, abs(v_m.y));
+		// (#1639: as the quirk, its 3.5 mm dark kept to what it covers of a pixel far off, never a pixel line)
+		float fwa = fwidth(v_m.y);
+		float e = smoothstep(v_width * 0.5 - 0.0035 - fwa, v_width * 0.5, abs(v_m.y)) * sqrt(0.0035 / (0.0035 + fwa));
 		// (Its tilt is the eased edges' now, `edge_round`, on every face and edge.)
 		// Down in the joint it's dark (a tongue-and-groove's V most of all).
 		col *= 1.0 - mix(0.25, 0.5, varnish) * e * e * arris * (1.0 - furniture);
@@ -876,7 +886,7 @@ void fragment() {
 		rough = mix(rough, 1.0, shingle_joint);
 	}
 	ALBEDO = clamp(col, 0.0, 1.0);
-	ROUGHNESS = clamp(rough + (roughness_add + 0.18 * ag * (1.0 - varnish)) * (1.0 - pcov) - nail * 0.2, 0.05, 1.0);
+	ROUGHNESS = max(clamp(rough + (roughness_add + 0.18 * ag * (1.0 - varnish)) * (1.0 - pcov) - nail * 0.2, 0.05, 1.0), rough_min * (1.0 - nail));
 	SPECULAR = mix(edge_face && (varnish > 0.0 || traffic > 0.0) && furniture < 0.5 ? 0.15 : mix(specular_wood, 0.5, varnish) * (1.0 - 0.6 * by_joint * varnish), 0.5, pcov);
 	vec3 n = normalize(vec3(nrm.xy * normal_strength * (1.0 + 0.2 * ag * (1.0 - varnish)), max(nrm.z, 0.2)));
 	// The eased edges (`edge_round`), the scan's detail laid over the round by reoriented normal

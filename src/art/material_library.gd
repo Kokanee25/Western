@@ -30,7 +30,7 @@ const SCANS := "res://assets/textures/scans/"
 ## claude/salt-creek-material-panels-tjivo2-scans4k, #721). Used when `hi_res` and the scan is there.
 const SCANS_HI := "res://assets/textures/scans4k/"
 static var hi_res := false
-const DIALS := ["weathering", "value_jitter", "hue_jitter", "rough_jitter", "roughness_add",
+const DIALS := ["weathering", "value_jitter", "hue_jitter", "rough_jitter", "roughness_add", "rough_min",
 		"normal_strength", "grime", "sun_fade", "streaks", "joint_dirt", "layer_new", "varnish",
 		"specular_wood", "saw_marks", "detail_bias", "weathered_bias", "weathered_grain", "albedo_bias",
 		"grain_contrast", "eaves_m", "edge_shelter", "b_stochastic", "varnish_dark",
