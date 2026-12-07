@@ -49,6 +49,7 @@ const EFFECT_SOURCES := {
 	"res://src/bodies/wound_signs.gd": "WoundSigns.swarm_particles: the flies over the dead",
 	"res://src/weapons/bucket_viewmodel.gd": "BucketViewmodel.spray_particles: a bucket's water",
 	"res://src/people/book_lights.gd": "BookLights._smoke: a lamp's smoke",
+	"res://src/render/sun_shafts.gd": "SunShafts.shaft_mesh with its shaft shader; a mote emitter as _build_motes makes it",
 	"res://src/art/floor_dust.gd": "in the rooms from the load (CPU particles: no particle shader)",
 	"res://src/structures/false_front_building.gd": "its haze is in the world from the load; fog by the fog pass",
 	"res://src/structures/spec_building.gd": "its haze is in the world from the load; fog by the fog pass",
@@ -314,6 +315,38 @@ func _effects(world: Node3D, camera: Camera3D, at: Vector3) -> void:
 		add_child(p)
 		p.position = _spot(69)
 		_keep(p)
+	# The sun's shafts indoors and their dust motes (art's SunShafts, #1576): its own mesh layout
+	# (CUSTOM0-3) and shader, and the motes' process features (points emission, turbulence).
+	var shaft := SunShafts.shaft_mesh([{"a": Vector3.ZERO, "u": Vector3.RIGHT * 0.05, "v": Vector3.UP * 0.05,
+			"e": Vector3.BACK * 0.05}])
+	if not shaft.is_empty():
+		var sm := ShaderMaterial.new()
+		sm.shader = SunShafts.SHAFT_SHADER
+		var smi := MeshInstance3D.new()
+		smi.mesh = shaft[0]
+		smi.material_override = sm
+		add_child(smi)
+		smi.position = _spot(58)
+		_keep(smi)
+	var motes := GPUParticles3D.new()
+	var mp := ParticleProcessMaterial.new()
+	mp.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINTS
+	var pts := Image.create_empty(1, 1, false, Image.FORMAT_RGBF)
+	mp.emission_point_texture = ImageTexture.create_from_image(pts)
+	mp.emission_point_count = 1
+	mp.turbulence_enabled = true
+	mp.damping_max = 0.002
+	motes.process_material = mp
+	var mq := QuadMesh.new()
+	mq.size = Vector2.ONE * 0.01
+	var mm := ShaderMaterial.new()
+	mm.shader = SunShafts.MOTE_SHADER
+	mq.material = mm
+	motes.draw_pass_1 = mq
+	motes.local_coords = false
+	add_child(motes)
+	motes.position = _spot(59)
+	_keep(motes)
 	# Dynamite: the stick and its fuse burning.
 	var stick := Node3D.new()
 	add_child(stick)
