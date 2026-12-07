@@ -219,7 +219,9 @@ func test_told_wrong_the_next_evening_the_keeper_sore_and_kept_through_a_save() 
 	var n := float((valley.folk.regard.deeds.get(&"barkeep", {}) as Dictionary).get("_n_holed_wall", 0.0))
 	holes.room_step(room, _player())
 	check_eq(float((valley.folk.regard.deeds.get(&"barkeep", {}) as Dictionary).get("_n_holed_wall", 0.0)), n, "once a hole")
-	# The next evening: a regular finds it, you by it, and he points at it and tells it.
+	# The next evening: a regular finds it, you by it, and he points at it and tells it. (Out of the room till then:
+	# in it, a man near you tells it across the room, #1679, before this test has its teller.)
+	_player().global_position = room.centre() + Vector3(0.0, 0.2, 60.0)
 	await _evening(20.0, 1)
 	var teller := &""
 	for id: StringName in room.ins:
@@ -278,6 +280,7 @@ func test_told_wrong_the_next_evening_the_keeper_sore_and_kept_through_a_save() 
 	check((valley.folk.regard.deeds.get(&"barkeep", {}) as Dictionary).has("holed_wall"), "loaded: the keeper's grudge")
 	check(not m.holes.is_empty() or m.voxels != null, "the hole's in the wall")
 	# Another night, told again, the same tale.
+	p.global_position = room.centre() + Vector3(0.0, 0.2, 60.0)
 	await _evening(20.0, 1)
 	await _by_hole(teller, r)
 	for i in 5:
