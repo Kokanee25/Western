@@ -329,13 +329,17 @@ jobs:
       - name: The 12 fights
         run: |
           echo "machine: $(nproc) cores, $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
+          head -1 /proc/stat > build/stat_before.txt   # the cores' time, steal included (a shared machine's stalls)
           GODOT="$HOME/godot/godot" python3 experiments/gunfight_lab/run.py --scenarios=saloon_b --hours=night \
               --weapons=revolver --styles=hold,cover,push --variant=D --seeds=1-4 --fixes=all --jobs=1 --wallclock \
               --out=build/saloon_b
+          read -r _ u n s i w q sq st _ < build/stat_before.txt; read -r _ u2 n2 s2 i2 w2 q2 sq2 st2 _ < <(head -1 /proc/stat)
+          t=$(( (u2+n2+s2+i2+w2+q2+sq2+st2) - (u+n+s+i+w+q+sq+st) ))
+          echo "stolen by the host during the fights: $(( 1000 * (st2-st) / (t>0?t:1) )) per mille of the cores' time" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: The gate
         if: ${{ !cancelled() }}   # a fight that crashed has no record: it fails the gate, not the step before
-        run: python3 experiments/gunfight_lab/gate.py build/saloon_b --summary="$GITHUB_STEP_SUMMARY"
+        run: python3 experiments/gunfight_lab/gate.py build/saloon_b --summary="$GITHUB_STEP_SUMMARY" --dump
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -50,6 +50,7 @@ def judge(fights, cfg, calm_ref=None):
         mx = float(p.get("frame_max_ms", w0.get("ms", 0.0)))
         over = [w for w in worst if float(w["ms"]) > gate]
         rows.append({"fight": "%s s%s" % (f.get("style", "?"), f.get("seed", "?")), "ending": f.get("ending", "?"),
+                     "timed": float(w0.get("timed_ms", float("nan"))), "window": float((w0.get("parts") or {}).get("window", float("nan"))),
                      "length_s": f.get("length_s", 0.0), "calm": p.get("people_calm_ms", float("nan")), "worst": mx,
                      "worst_here": mx / scale if scale == scale else float("nan"), "at": w0.get("t", float("nan")),
                      "top": heaviest(w0), "over": len(over), "ok": bool(p) and scale == scale and mx <= gate,
@@ -69,12 +70,12 @@ def report(rows, v, cfg):
                                             v["calm"], v["n"], cfg["calm_ref_ms"], v["scale"], v["gate"], cfg["gate_ms"],
                                             cfg["gate_ms"] * sean),
            "", "| fight | ending | length s | calm people ms | worst frame ms here | as the workspace's (Sean's) | at s "
-               "| its heaviest system (ms) | frames over the gate | |",
-           "|---|---|---|---|---|---|---|---|---|---|"]
+               "| its heaviest system (ms) | its timers summed / our ticks' span ms | frames over the gate | |",
+           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        out.append("| %s | %s | %.0f | %.2f | %.1f | %.1f (%.1f) | %.1f | %s | %s | %s |" % (
+        out.append("| %s | %s | %.0f | %.2f | %.1f | %.1f (%.1f) | %.1f | %s | %.1f / %.1f | %s | %s |" % (
             r["fight"], r["ending"], r["length_s"], r["calm"], r["worst"], r["worst_here"], r["worst_here"] * sean, r["at"],
-            r["top"], r["over"] if r["over"] < 8 else "8+", "ok" if r["ok"] else "**over**"))
+            r["top"], r["timed"], r["window"], r["over"] if r["over"] < 8 else "8+", "ok" if r["ok"] else "**over**"))
     if v["n"] < v["fights"]:
         out.append("\n**%d fights have no record** (see the logs)." % (v["fights"] - v["n"]))
     over = [t.split(" ")[0] for r in rows for t in r["over_tops"]]
@@ -98,6 +99,9 @@ def main(argv):
     rows, v = judge(fights, cfg, opt(argv, "calm-ref"))
     text = report(rows, v, cfg)
     print(text)
+    if "--dump" in argv:  # every fight's worst frames, whole (the log keeps them where an artifact can't be fetched)
+        for f in fights:
+            print("worst %s s%s %s" % (f.get("style"), f.get("seed"), json.dumps(f.get("perf", {}).get("worst", []), separators=(",", ":"))))
     summary = opt(argv, "summary")
     if summary:
         with open(summary, "a") as fh:
