@@ -214,19 +214,19 @@
     "saloon": [
       {
         "rail": 7.4,
-        "along": 7.0,
+        "along": 6.0,
         "out": -3.3,
         "horses": 4
       },
       {
         "trough": 2.4,
-        "along": 11.14,
+        "along": 12.4,
         "out": -2.9
       },
       {
         "kit": "beer_keg",
-        "along": 9.0,
-        "out": -2.05,
+        "along": 7.2,
+        "out": -1.9,
         "n": 3,
         "step": [
           0.46,
@@ -236,8 +236,8 @@
       },
       {
         "kit": "beer_keg",
-        "along": 9.23,
-        "out": -2.05,
+        "along": 7.43,
+        "out": -1.9,
         "n": 2,
         "step": [
           0.46,
@@ -255,7 +255,7 @@
     "saloon_annex": [
       {
         "kit": "whiskey_barrel",
-        "along": 4.66,
+        "along": 3.96,
         "out": 1.6,
         "n": 4,
         "step": [
@@ -265,7 +265,7 @@
       },
       {
         "kit": "beer_keg",
-        "along": 4.96,
+        "along": 4.26,
         "out": 1.6,
         "n": 3,
         "step": [

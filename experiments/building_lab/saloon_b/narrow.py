@@ -366,17 +366,25 @@ def valley():
         text = text.replace(a, b)
     json.loads(text)
     open(VALLEY, "w").write(text)
-    # Then re-bake the ground (it hashes valley.json): python3 tools/valley/valley_plan.py --bake
+    # Then re-bake the ground (both hash valley.json): python3 tools/valley/valley_plan.py --bake and
+    # godot --headless -s res://tools/textures/valley_ground_map.gd
     # The yard's passage mouth on Main Street moved with its middle (29.2 -> 27.4): No Law's way out.
     edit_text("config/moments/no_law_murder.json", [('"main@29.2"', '"main@27.4"')])
+    # The drunk's piece of the walk (east of the door) inside the shorter lot; the room's way to the cards
+    # round the new table by its east aisle (valley_folk.json, gameplay's, data only).
+    edit_text(FOLK, [
+        ('"sarge_walk": {"lot": "saloon", "at": [13.0, -1.0]', '"sarge_walk": {"lot": "saloon", "at": [10.0, -1.0]'),
+        ('"links": ["saloonb_bar_front", "saloonb_cards"]', '"links": ["saloonb_bar_front", "saloonb_cards_e"]'),
+    ])
     # Main Street's dressing (art's): the saloon's trough and kegs off the shorter walk's ways, and the
     # yard's things kept where they stood (its x0 moved 3.66 m west).
     edit_text("config/valley_street.json", [
-        ('"trough": 2.4,\n        "along": 14.8,', '"trough": 2.4,\n        "along": 11.14,'),
-        ('"kit": "beer_keg",\n        "along": 9.0,\n        "out": -1.9,', '"kit": "beer_keg",\n        "along": 9.0,\n        "out": -2.05,'),
-        ('"kit": "beer_keg",\n        "along": 9.23,\n        "out": -1.9,', '"kit": "beer_keg",\n        "along": 9.23,\n        "out": -2.05,'),
-        ('"kit": "whiskey_barrel",\n        "along": 1.0,', '"kit": "whiskey_barrel",\n        "along": 4.66,'),
-        ('"kit": "beer_keg",\n        "along": 1.3,', '"kit": "beer_keg",\n        "along": 4.96,'),
+        ('"rail": 7.4,\n        "along": 7.0,', '"rail": 7.4,\n        "along": 6.0,'),
+        ('"trough": 2.4,\n        "along": 14.8,', '"trough": 2.4,\n        "along": 12.4,'),
+        ('"kit": "beer_keg",\n        "along": 9.0,\n        "out": -1.9,', '"kit": "beer_keg",\n        "along": 7.2,\n        "out": -1.9,'),
+        ('"kit": "beer_keg",\n        "along": 9.23,\n        "out": -1.9,', '"kit": "beer_keg",\n        "along": 7.43,\n        "out": -1.9,'),
+        ('"kit": "whiskey_barrel",\n        "along": 1.0,', '"kit": "whiskey_barrel",\n        "along": 3.96,'),
+        ('"kit": "beer_keg",\n        "along": 1.3,', '"kit": "beer_keg",\n        "along": 4.26,'),
         ('"wagon": "buckboard",\n        "along": 9.7,', '"wagon": "buckboard",\n        "along": 13.36,'),
     ])
 
