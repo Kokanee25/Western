@@ -210,6 +210,8 @@ func _rect_of(box: AABB) -> Rect2:
 func _entry(e: Dictionary, lot_id: String) -> void:
 	# One heap (`pile`: a lot's freight, kegs and wheels together) may touch; else each entry its own.
 	_group = hash(lot_id + "/" + String(e.pile)) if e.has("pile") else _group + 1
+	if not ValleyRegion.has(_xz(e, lot_id), 15.0):
+		return  # (outside a render's region, #1615: not built)
 	if e.has("kit"):
 		var n := int(e.get("n", 1))
 		var rows := int(e.get("rows", 1))

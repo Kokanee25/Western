@@ -69,17 +69,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   world state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
   `TownNews.not_down`, ctx `grim`, `FetchHelp.road_name`, `covered`. Missing: a plain pot wording (#1385).
+- **A render's region** (#1615, `ValleyRegion`, LAYOUT "the render tools"): `--region=<place>[,r]` builds only
+  what's near; the labs' renders default to it. Open: the cellar at noon differs by mean ~6 from the whole valley (a 400 m region matches).
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
 ## Open problems
-- **The valley's people tests** (#925): sample a test's odds by its scene run many times, starts shifted (#1248).
-  Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
-- **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
-  (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
-- **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py`; ~870; next cut: superseded men.
-- **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule; pushes only with `PR_BOT_TOKEN`, else
-  asks the session to merge main in; pr_red sweeps held/green-unmerged PRs.
-- **Exports** (#1586): `experiments/` excluded; a lab's hook in the game checks `ResourceLoader.exists`.
 - **The valley's people tests** (#925): sample a test's odds by many starts each shifted a few frames (#1248).
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members toward N; CI draws differently (#1094). `--only=a,b,c` takes a list; `-- --no-buildings`.
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled; red opens `nightly red`. Trap: a

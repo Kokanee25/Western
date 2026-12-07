@@ -1645,6 +1645,27 @@ func busy() -> bool:
 	return false
 
 
+## How many lamps still wait to cast their bounces (a few a physics tick, the whole valley's in one
+## queue): a render waits for none before its picture (#1615: the full valley's cellar was taken with
+## its lamps still queued behind the town's, a darker room than the same view a minute later).
+func lamps_waiting() -> int:
+	var n := 0
+	for key: Variant in _lamps.keys():
+		var l: Lamp = _lamps[key]
+		if l.dirty and is_instance_valid(key) and is_instance_valid(l.room):
+			n += 1
+	return n
+
+
+## A render's wait before its picture (#1615): until no lamp waits to cast (at most `cap` physics frames).
+static func settle(tree: SceneTree, cap := 900) -> void:
+	var rl := tree.get_first_node_in_group(GROUP) as RoomLight
+	var n := 0
+	while rl != null and is_instance_valid(rl) and rl.lamps_waiting() > 0 and n < cap:
+		await tree.physics_frame
+		n += 1
+
+
 ## Every lamp looked at again now (the lab's dials changed: LookPreset `room.<dial>`).
 func redo() -> void:
 	for l: Lamp in _lamps.values():
