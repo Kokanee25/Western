@@ -122,7 +122,8 @@ extends Resource
 ## virtual point light, as the lamps' bounces). Its energy is the sun's x the window's area seen
 ## by the sun x the share that gets in x the patch's lightness x sun_patch_gain (1/pi is a
 ## Lambertian patch's; more is art's).
-@export var sun_patch_gain := 2.5
+## (#1639: 2.5 -> 3.5, the sunlit floor by the reference's door lighting the room round it; off at night)
+@export var sun_patch_gain := 3.5
 @export var sun_patch_rays := 3
 @export var sun_patch_spread := 80.0
 @export var sun_patch_reach := 4.5
