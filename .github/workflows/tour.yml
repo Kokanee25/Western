@@ -1,11 +1,12 @@
 name: Tour video
 
 # Once a day (and by hand): render the 30-second camera tour (tools/tour.gd) of the latest green
-# build on main under software Vulkan, encode it, keep it on the "tour" release, and redeploy Pages
-# with it at /tour/ (the phone page, tools/tour_page.py). The day's run renders nothing when that
-# build's video is already on the release (main hasn't changed since the last tour). It ran after
-# every build on main until #504 (Sean, 2026-10-29: 132 tours a week, ~3,800 minutes). The build's
-# own Pages deploy brings the videos kept on the release along too, so /tour/ is never empty.
+# build on main under software Vulkan, encode it, keep it on the "tour" release, and deploy Pages
+# with it at /tour/ (the phone page, tools/tour_page.py) and a short index at the root linking the
+# tour and the latest Release. Pages is this workflow's alone since #1658 (no web build). The day's
+# run renders nothing when that build's video is already on the release (main hasn't changed since
+# the last tour). It ran after every build on main until #504 (Sean, 2026-10-29: 132 tours a week,
+# ~3,800 minutes).
 
 on:
   schedule:
@@ -64,7 +65,6 @@ jobs:
     timeout-minutes: 75
     permissions:
       contents: write
-      actions: read
       pages: write
       id-token: write
     environment:
@@ -136,38 +136,21 @@ jobs:
           files: build/tour/build-${{ needs.pick.outputs.build }}.mp4
 
       - name: The site, with the tour
-        id: site
-        # The latest green build's site, looked up now (a merge may have landed during the render).
-        # Its Pages artifact is kept a day; if it's gone, the video stays on the release and the
-        # next build's own deploy brings it to /tour/.
+        # Built here from nothing (#1658): the tour page at /tour/ (this film as latest.mp4, links to
+        # the older ones on the release) and the root index. A ~10 MB site: far under Pages' 1 GB.
+        env:
+          BUILD: ${{ needs.pick.outputs.build }}
+          REPO: ${{ github.repository }}
         run: |
-          run=$(gh run list --repo "${{ github.repository }}" --workflow build.yml --branch main --status success \
-            --event push --limit 1 --json databaseId -q '.[0].databaseId')
-          mkdir -p pages site/tour
-          if ! gh run download "$run" --repo "${{ github.repository }}" -n github-pages -D pages; then
-            echo "::warning::build run $run's Pages artifact is gone: the video is on the tour release, Pages not redeployed"
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          tar -xf pages/artifact.tar -C site
-          rm -f site/tour/*.mp4
-          python3 tools/tour_page.py site/tour --repo="${{ github.repository }}" --settings="${TOUR_NOTE}"
-          ls -la site/tour
-          echo "deploy=true" >> "$GITHUB_OUTPUT"
+          mkdir -p site/tour
+          cp "build/tour/build-$BUILD.mp4" site/tour/
+          python3 tools/tour_page.py site/tour --repo="$REPO" --settings="${TOUR_NOTE}" --root
+          ls -la site site/tour
 
       - uses: actions/upload-pages-artifact@v3
-        if: steps.site.outputs.deploy == 'true'
         with:
           path: site
 
-      - name: Check the Pages size
-        if: steps.site.outputs.deploy == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 tools/pages_size.py site
-
       - name: Deploy to GitHub Pages
-        if: steps.site.outputs.deploy == 'true'
         id: deploy
         uses: actions/deploy-pages@v4

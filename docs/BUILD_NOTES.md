@@ -824,10 +824,8 @@ to nothing; fallen timber keeps burning where it lands. Char stays on what survi
 - **Windows:** `SaltCreek-windows.zip` → unzip → run `SaltCreek.exe`. SmartScreen may warn about
   an unknown publisher: *More info → Run anyway*.
 - **Linux:** `SaltCreek-linux.tar.gz` → extract → run `./SaltCreek.x86_64`.
-- **Phone / browser:** the web build is on the project's GitHub Pages site. It uses the simpler web
-  renderer, so no volumetric light shafts, softer lighting overall, and wounds and blood don't
-  show on bodies (the web renderer has no decals). It's for quick looks; judge the
-  look on PC.
+- **Phone:** there's no browser build any more; the project's GitHub Pages site has the latest
+  build's camera tour to watch on a phone, and a link to these downloads.
 
 ### Controls
 

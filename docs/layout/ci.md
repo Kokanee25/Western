@@ -3,8 +3,8 @@
 - CI (`build.yml`, since #504): every push to `main`, every pull request (opened and each push
   to it) and a branch push whose last commit message says `[build]` run the tests and the native
   plugin; any other branch push gets a run with every job skipped (no minutes). Pushes to `main`
-  also export Windows/Mac/Linux to a Release (notes from `docs/BUILD_NOTES.md` — update it each
-  milestone) and the web build to GitHub Pages. A `[build]` push and its open PR share a
+  also export Windows/Linux to a Release (notes from `docs/BUILD_NOTES.md` — update it each
+  milestone); no web build (#1658). A `[build]` push and its open PR share a
   concurrency group, so only one of them builds. Trap: `[build]` anywhere in the last commit's
   message counts, its body too (so a message that only mentions it builds).
 - The nightlies (tour 05:11, visual 06:43, soak 09:17 UTC) each start with a one-minute `pick` or
@@ -107,12 +107,8 @@
   never `${{ }}` inside `run:`; tokens never in a URL (`gh auth setup-git`); third-party actions pinned by SHA
   (`dtolnay/rust-toolchain`, `Swatinem/rust-cache`, `softprops/action-gh-release`; bump the SHA and its comment
   together); `set -o pipefail` (or `shell: bash`) where a `| tee` would hide a failure.
-- **The Pages size** (#1458): GitHub refuses a Pages upload over 1 GB; the web build reached 1.42 GB
-  unseen. `tools/pages_size.py` runs after each Pages upload (build.yml's export, tour.yml) and fails over
-  900 MB on disk (~785 MB uploaded; build 6005: 861 MB on disk, 750 uploaded), listing the biggest files and the pack by source folder (`tools/pck_sizes.py
-  build/web/index-N.pck` does the same locally on `godot --headless --export-pack "Web" X.pck`). Kept
-  small by the Web preset alone (export_presets.cfg; desktop exports keep everything): no mobile
-  (ASTC/ETC2) texture copies, no lab output (`experiments/*/sheet|results|refs`), no material-lab
-  candidate sets (`assets/textures/mlab_*`), no scans the game never names (the art tools' catalogue
-  picks), no gun lab, review sheets or lab baselines, no men no config or script names (bold_cowboy's
-  layered/body/whole/rodin trials, stranger2, stranger_layered; #1515's fix, 924 → ~870 MB); only the latest tour film. To cut more: superseded men in `assets/people` (s1 beside s2...).
+- **Pages** (#1658, Sean 2026-12-06): no web build since #1658 (it wasn't the game: no real look, no native
+  plugin; and its 1 GB Pages ceiling turned main red, #1458). Pages holds only what `tour.yml` deploys: the root
+  index (the tour and the latest Release) and `/tour/` (`tools/tour_page.py --root`), ~10 MB. `pages_size.py` went
+  with it; `tools/pck_sizes.py` (a .pck by source folder) stays for any pack. The Web preset stays in
+  `export_presets.cfg`, unused (its exclude_filter is no longer kept up).
