@@ -61,6 +61,10 @@ var only: PackedStringArray = []
 var hour := -1.0
 var size := Vector2i(1280, 720)
 var cpu := false
+## --film=DIR [--film-secs=S] (#1576): the first view's frames for S s (run with --fixed-fps 30), a shot
+## fired in the room halfway to stir its dust; encode DIR's frame_*.png.
+var film := ""
+var film_secs := 12.0
 var variants: Array = []  # [[name, {dial: value}]]
 
 
@@ -75,6 +79,10 @@ func _initialize() -> void:
 		elif a.begins_with("--size="):
 			var p := a.substr(7).split("x")
 			size = Vector2i(int(p[0]), int(p[1]))
+		elif a.begins_with("--film="):
+			film = a.substr(7)
+		elif a.begins_with("--film-secs="):
+			film_secs = float(a.substr(12))
 		elif a == "--cpu":
 			cpu = true
 		elif a.begins_with("--variants="):
@@ -175,6 +183,17 @@ func _run() -> void:
 				print(line)
 				lines.append(line)
 				continue
+			if film != "":
+				DirAccess.make_dir_recursive_absolute(film)
+				var n := int(film_secs * 30.0)
+				for i in n:
+					if i == n / 2:
+						root.get_node(^"Events").shot_fired.emit(cam.global_position + cam.global_basis.x * 0.6, -cam.global_basis.z, null)
+					await process_frame
+					vp.get_texture().get_image().save_png("%s/frame_%04d.png" % [film, i])
+				print("filmed %d frames to %s" % [n, film])
+				quit()
+				return
 			var path := "%s/%s%s.png" % [out_dir, v, suffix]
 			vp.get_texture().get_image().save_png(path)
 			print("saved %s (%d draws)" % [path, draws])
