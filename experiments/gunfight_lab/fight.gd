@@ -417,6 +417,9 @@ func setup() -> String:
 		return ""
 	# The A/B of the gang's shared cover budget (#1554): GF_COVER_SHARED=0 gives each man his own.
 	Cover.shared_budget = OS.get_environment("GF_COVER_SHARED") != "0"
+	# The A/B of the town's ways asked a piece a tick (#1604): GF_WAYS_SPREAD=0 asks them whole.
+	OutlawBrain.ways_spread = OS.get_environment("GF_WAYS_SPREAD") != "0"
+	Waypoints.spread = OutlawBrain.ways_spread
 	if OS.get_environment("GF_PROBE") == "1":
 		_probe = true
 		_note("probe", "subtree probes: %d" % SubtreeProbe.install(get_tree().root))

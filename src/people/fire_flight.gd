@@ -118,6 +118,24 @@ static func route(places: Waypoints, body: HumanBody, point: Vector3) -> Array[V
 	return out
 
 
+## `route` asked a piece at a time (Waypoints.WayAsk: `step_shared()` till true, then `route_found`);
+## null when there's nothing to ask (no places, or he isn't in the world): `route_found` gives the
+## point. The same way as `route`.
+static func route_ask(places: Waypoints, body: HumanBody, point: Vector3) -> Waypoints.WayAsk:
+	if places == null or not body.is_inside_tree():
+		return null
+	return Waypoints.WayAsk.to_point(places, World.space(body), body.global_position, point, exclude(body))
+
+
+static func route_found(ask: Waypoints.WayAsk, point: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if ask != null:
+		out.assign(ask.result)
+	if out.is_empty():
+		out.append(point)
+	return out
+
+
 static func exclude(body: HumanBody) -> Array[RID]:
 	var out: Array[RID] = []
 	for sid: StringName in body.parts:

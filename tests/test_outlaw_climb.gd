@@ -84,16 +84,50 @@ func _exclude() -> Array[RID]:
 	return out
 
 
-func _search(tune: ClimbTuning) -> Dictionary:
+## `stepped`: its ways asked a piece a step as the brain steps it (#1604), not at once by `has_up`.
+func _search(tune: ClimbTuning, stepped := false) -> Dictionary:
 	var eye := player.camera.global_position
 	var r := RandomNumberGenerator.new()
 	r.seed = 5
 	var s := Cover.climb_search(world, outlaw.global_position, eye, eye + Vector3.DOWN * 1.6, _exclude(), r, places, tune)
+	if stepped:
+		_steps = 0
+		while not s.step(40, WorkBudget.new(0.0, 0)):
+			_steps += 1
+		_no_up = s.no_up()
+		return {} if s.no_up() else s.result
 	if not Cover.has_up(s):
 		return {}
 	while not s.step(40):
 		pass
 	return s.result
+
+
+var _steps := 0
+var _no_up := false
+
+
+## The climb search's ways asked a piece a step (#1604: whole, 14-22 ms of one tick in saloon B's
+## fight) find the spot they found asked at once; with no stair up, the stepped search ends knowing
+## there's no floor up there he can get to (`no_up`), as `has_up` said at once.
+func test_the_climb_searchs_ways_stepped_find_the_same_spot() -> void:
+	_gallery()
+	await _outlaw(FROM)
+	await physics_frames(2)
+	var tune: ClimbTuning = load("res://config/climb.tres")
+	var whole := _search(tune)
+	var stepped := _search(tune, true)
+	check(not whole.is_empty(), "a spot up on the gallery")
+	check(_steps > places.points.size(), "its ways asked a place a step (%d steps, %d places)" % [_steps, places.points.size()])
+	check(whole.get("at") == stepped.get("at") and whole.get("score") == stepped.get("score") and whole.get("route") == stepped.get("route"),
+			"the same spot, score and way (%s / %s)" % [str(whole.get("at")), str(stepped.get("at"))])
+
+
+func test_no_way_up_stepped_ends_with_no_up() -> void:
+	_gallery(false)
+	await _outlaw(FROM)
+	await physics_frames(2)
+	check(_search(load("res://config/climb.tres"), true).is_empty() and _no_up, "no stair: nowhere up he can get to, found a step at a time")
 
 
 func test_the_gallery_over_you_is_cover_reached_by_the_stair() -> void:

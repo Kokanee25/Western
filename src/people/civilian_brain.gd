@@ -239,6 +239,8 @@ var _trough: Node3D
 var _bucket_rest := 0.0
 var _said_lost := false
 var _home_route: Array[Vector3] = []
+var _home_ask: Waypoints.WayAsk = null  # that way being asked, a piece a tick (#1604)
+var _home_first: Array[Vector3] = []  # its first ask's way, while the second (by a place at the post's height) is asked
 
 
 func _ready() -> void:
@@ -274,6 +276,7 @@ func go_to(point: Vector3, facing := Vector3.INF) -> void:
 	post = point
 	faces = facing
 	_home_route.clear()
+	_home_ask = null
 	sent_frame = Engine.get_physics_frames()
 	if reaction != null:
 		reaction.drop()  # sent: off he goes (an act's, his day's), shaken if it had got that far
@@ -1035,11 +1038,14 @@ func _physics_step(delta: float) -> void:
 				_home_detour = Vector3.INF
 		elif _far_from_post() and _places() != null:
 			if _home_route.is_empty():
-				_home_route = _route_home()
+				_home_route = _route_home_step()
+				if _home_route.is_empty():
+					return  # his way back still being asked: he stands a tick or two
 			if body.walk_to(_home_route[0], walk_speed, delta) and _home_route.size() > 1:
 				_home_route.pop_front()
 		else:
 			_home_route.clear()
+			_home_ask = null
 			body.walk_to(post, walk_speed, delta)
 		# Caught on something (a table's corner, a rail, a porch's edge): a sidestep round it, one
 		# way then the other (as running from a fire); then on past that point of the way, or, the
@@ -1073,6 +1079,7 @@ func _physics_step(delta: float) -> void:
 	_home_detours = 0
 	_home_detour = Vector3.INF
 	_home_route.clear()
+	_home_ask = null
 	body.set_pose(rest_pose)
 	_thank(delta)
 	if _gun_seen != null:
@@ -1094,8 +1101,21 @@ func _far_from_post() -> bool:
 ## porch's side: by the nearest place at the post's own height (the store's door on its porch), then on.
 func _route_home() -> Array[Vector3]:
 	var r := FireFlight.route(_places(), body, post)
-	if r.size() > 1 or absf(post.y - body.global_position.y) <= 0.5:
+	var best := _home_via(r)
+	if best == &"":
 		return r
+	var via := _places().route(World.space(body), body.global_position, best, FireFlight.exclude(body))
+	if via.is_empty():
+		return r
+	via.append(post)
+	return via
+
+
+## The place `_route_home` goes by when the way `r` walks straight at a post up a step: the nearest
+## at the post's own height; &"" if `r` will do.
+func _home_via(r: Array[Vector3]) -> StringName:
+	if r.size() > 1 or absf(post.y - body.global_position.y) <= 0.5:
+		return &""
 	var pl := _places()
 	var best := &""
 	var best_d := 8.0
@@ -1105,11 +1125,38 @@ func _route_home() -> Array[Vector3]:
 		if absf(at.y - post.y) < 0.4 and d < best_d:
 			best_d = d
 			best = n
-	if best == &"":
-		return r
-	var via := pl.route(World.space(body), body.global_position, best, FireFlight.exclude(body))
+	return best
+
+
+## `_route_home` asked a piece a tick under the shared budget (Waypoints.WayAsk.step_shared; #1604:
+## whole, 5-35 ms of one tick in saloon B's fight, townsfolk going back to their places): [] while
+## it's being asked (he stands those ticks), then the same way.
+func _route_home_step() -> Array[Vector3]:
+	if not Waypoints.spread:
+		return _route_home()
+	if _home_ask == null:
+		_home_first.clear()
+		_home_ask = FireFlight.route_ask(_places(), body, post)
+		if _home_ask == null:
+			return FireFlight.route_found(null, post)
+	if not _home_ask.step_shared():
+		return []
+	var ask := _home_ask
+	_home_ask = null
+	if _home_first.is_empty():
+		var r := FireFlight.route_found(ask, post)
+		var best := _home_via(r)
+		if best == &"":
+			return r
+		_home_first = r
+		_home_ask = Waypoints.WayAsk.to_place(_places(), World.space(body), body.global_position, best, FireFlight.exclude(body))
+		return []
+	var first := _home_first.duplicate()
+	_home_first.clear()
+	var via: Array[Vector3] = []
+	via.assign(ask.result)
 	if via.is_empty():
-		return r
+		return first
 	via.append(post)
 	return via
 
@@ -1118,6 +1165,7 @@ func _route_home() -> Array[Vector3]:
 ## ValleyFolk's stuck walks (#1194).
 func reroute() -> void:
 	_home_route.clear()
+	_home_ask = null
 	_home_detour = Vector3.INF
 	_home_detours = 0
 	_home_stuck = 0.0

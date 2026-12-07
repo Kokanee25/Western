@@ -169,6 +169,48 @@ func test_bounded_routes_and_route_to_point_keep_their_ways() -> void:
 	street.queue_free()
 
 
+## The way asked a straight walk a step (Waypoints.WayAsk, #1604: the townsfolk's and the hunt's ways
+## spread over ticks) is the way asked whole: `route_to_point` and `route`, from a grid over the
+## street, inside and out, one step a budget.
+func test_a_stepped_way_is_the_whole_way() -> void:
+	var street: Node3D = load("res://scenes/test_street.tscn").instantiate()
+	add_child(street)
+	await physics_frames(5)
+	for n in get_tree().get_nodes_in_group(&"people"):
+		n.queue_free()
+	await physics_frames(2)
+	var w := Waypoints.test_street()
+	var space := street.get_world_3d().direct_space_state
+	var ex: Array[RID] = [(street.get_node(^"Player") as Player).get_rid()]
+	var asked := 0
+	var most := 0
+	var differ: Array[String] = []
+	for x in range(-34, 31, 8):
+		for z in range(-14, 9, 4):
+			var top := Vector3(x, 6.0, z)
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 8.0, Layers.STAND, ex))
+			if hit.is_empty():
+				continue
+			var from: Vector3 = hit.position
+			for to: Vector3 in [w.at(&"bar_1") + Vector3(0.8, 0.0, 0.3), w.at(&"store_counter"), w.at(&"west_edge") + Vector3(0.0, 0.0, 2.0)]:
+				asked += 1
+				var ask := Waypoints.WayAsk.to_point(w, space, from, to, ex)
+				var steps := 1
+				while not ask.run(WorkBudget.new(0.0, 0)):
+					steps += 1
+				most = maxi(most, steps)
+				if ask.result != w.route_to_point(space, from, to, ex):
+					differ.append("to point %s -> %s" % [str(from.snapped(Vector3.ONE * 0.1)), str(to)])
+			var place := Waypoints.WayAsk.to_place(w, space, from, &"bar_2", ex)
+			while not place.step():
+				pass
+			if place.result != w.route(space, from, &"bar_2", ex) or place.result != _route_asking_all(w, space, from, &"bar_2", ex):
+				differ.append("to bar_2 %s" % str(from.snapped(Vector3.ONE * 0.1)))
+	check(asked > 50 and most > 3, "%d ways compared, up to %d steps" % [asked, most])
+	check(differ.is_empty(), "the same ways: %s" % str(differ))
+	street.queue_free()
+
+
 ## Waypoints.route_to_point before #1119: every place nearer than the best so far asked.
 func _route_to_point_was(w: Waypoints, space: PhysicsDirectSpaceState3D, from: Vector3, point: Vector3, ex: Array[RID]) -> Array[Vector3]:
 	var straight: Array[Vector3] = [point]
