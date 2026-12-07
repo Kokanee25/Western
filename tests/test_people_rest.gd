@@ -99,8 +99,6 @@ func _settled(man: HumanBody) -> void:
 		await wait_until(func() -> bool:
 			_note_woke(man)
 			fr[0] += 1
-			if fr[0] == 60:
-				_intervene(man)
 			if fr[0] % 60 == 1 or (fr[0] >= 470 and not man.resting):
 				_diag(man, fr[0])
 			return man.resting, 480)
@@ -316,20 +314,3 @@ func _sig(man: HumanBody) -> void:
 			lines.append("%s %s" % [c.name, c.get_class()])
 	print("SIG %s %d\n  %s" % [man.name, man.get_child_count(), "\n  ".join(lines)])
 
-
-## TEMP (#1676): INTERVENE=selfoff|damp|sleep on the man who won't rest, 60 frames into the wait.
-func _intervene(man: HumanBody) -> void:
-	var how := OS.get_environment("INTERVENE")
-	print("INTERVENE %s on %s" % [how, man.name])
-	var rbs := []
-	for k: StringName in man.parts:
-		rbs.append(man.parts[k])
-	for a: RigidBody3D in rbs:
-		if how == "selfoff":
-			for b: RigidBody3D in rbs:
-				if a != b:
-					a.add_collision_exception_with(b)
-		elif how == "damp" and a.angular_damp == 2.0:
-			a.angular_damp = 0.5
-		elif how == "sleep":
-			a.sleeping = true
