@@ -480,7 +480,7 @@ float wl_damp(vec3 world, vec3 plan) {
 
 // The false colour (wear_debug's note).
 vec3 wl_debug(vec3 col, vec3 world, vec3 wnormal, float use_mask, out vec3 glow) {
-	vec3 plan = wl_plan(world);
+	vec3 plan = wl_plan(world) * step(-0.5, wnormal.y);  // (not a floor board's underside)
 	float soot = wl_soot(world);
 	float damp = wl_damp(world, plan);
 	float edges = wl_openings(world);
