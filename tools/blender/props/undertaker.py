@@ -1298,7 +1298,8 @@ def clamp_rack():
         bars += [box("b", [xb - xa, 0.03, 0.009], ((xa + xb) * 0.5, y, z), bevel=0.002),
                  box("h", [0.03, 0.13, 0.035], (xa + 0.015, y - 0.05, z), bevel=0.004), box("s", [0.03, 0.1, 0.035], (xb - 0.12, y - 0.04, z), bevel=0.004)]
     metal.export_baked("clamp_rack", [(board, "pine_raw"), (merged("Pegs", pegs), "turned_wood"), (merged("Jaws", jaws), "maple"),
-                                      (merged("Screws", screws), "maple"), (merged("Bars", bars), "cast_iron")], size=1024, recalc_normals=True)
+                                      (merged("Screws", screws), "maple"), (merged("Bars", bars), "iron_grey")],   # (#1652: grey iron, not black)
+                       size=1024, recalc_normals=True)
 
 
 def _bench_plank(name, z0, z1, H, rng, kerfs=(), dip=0.0):
@@ -1509,10 +1510,12 @@ def tool_rack():
     drawknife, a claw hammer, a try square, a row of firmer chisels in a leather strap under the rail, and on a shelf over
     its east end a jack plane and a smoothing plane. Refs: Disston's, Sargent's and Greenlee's lists of the 1880s; the
     trade's toe-pincher patterns (Habenstein and Lamers). Space: x along the wall, y up from the rail's middle, z out of
-    the wall (its face at 0)."""
+    the wall (its face at 0).
+    (#1652, U13's critic: the saws "pure black silhouettes, no handles": their blades in `steel` (metal 0.8) mirrored the
+    dark wall boards; baked in their own part now (`Blades`, `saw_hung`: a dull grey that takes the room's light).)"""
     L, H, T = N.TOOL_RACK
     rail = box("Rail", [L, H, T], (0, 0, T * 0.5), bevel=0.004)
-    pegs, wood, steel, leather, lids = [], [], [], [], []
+    pegs, wood, steel, leather, lids, blades = [], [], [], [], [], []
 
     def peg(x, y=0.0, ln=0.1):
         pegs.append(lathe("p", [(0.0, 0.0), (0.011, 0.0), (0.01, ln - 0.008), (0.014, ln - 0.004), (0.0, ln)], 8, at=(x, y, T), axis="z"))
@@ -1528,7 +1531,7 @@ def tool_rack():
     nuts = []
     for k, cx in enumerate((-0.32, -0.1)):
         bl, hd = _saw("s", cx, 0.03, length=(0.62, 0.55)[k], heel=(0.13, 0.12)[k], nuts=nuts)
-        steel.append(bl)
+        blades.append(bl)
         wood.append(hd)
         peg(cx, 0.0, 0.06)
     # A brace (its sweep, a beech head and grip, the chuck), hung by its sweep.
@@ -1567,7 +1570,8 @@ def tool_rack():
     steel += [ij, is_]
     metal.export_baked("tool_rack", [(rail, "pine_raw"), (merged("Pegs", pegs), "turned_wood"), (merged("Shelf", shelf), "pine_raw"),
                                      (merged("Templates", lids), "pine_fresh"), (merged("Wood", wood + [pj, ps]), "maple"),
-                                     (merged("Steel", steel), "steel"), (merged("Strap", leather), "leather"), (merged("Nuts", nuts), "brass")],
+                                     (merged("Steel", steel), "steel"), (merged("Blades", blades), "saw_hung"), (merged("Strap", leather), "leather"),
+                                     (merged("Nuts", nuts), "brass")],
                        size=1024, recalc_normals=True)
 
 
@@ -1582,15 +1586,22 @@ def coffin_carcass():
     jaws, screws = _handscrew((xf - 0.04, top + 0.1, 0.0), 90.0, open_=0.18 + 2 * WALL + 0.004, L=0.36, jaw=0.06, screw=0.014)
     x0 = -0.45
     zw = 0.29 + WALL
-    bar = [box("bar", [0.045, 0.014, 2 * zw + 0.16], (x0, top + 0.03, 0.0), bevel=0.003),
-           box("hj", [0.06, 0.16, 0.045], (x0, top - 0.04, -zw - 0.03), bevel=0.006), box("fj", [0.06, 0.14, 0.045], (x0, top - 0.03, zw + 0.03), bevel=0.006),
-           tube("sc", [(x0, top - 0.05, zw + 0.05), (x0, top - 0.05, zw + 0.2)], 0.011, 8), box("hd", [0.16, 0.022, 0.025], (x0, top - 0.05, zw + 0.2), bevel=0.004)]
+    # (#1652, U13's critic: the bar clamp read "thin black rails" in `cast_iron`: a deeper bar in dull grey iron (`iron_grey`),
+    # its screw cut with a thread (a ring each 4 mm) through a boss on the tail jaw, a turned tommy bar through its end.)
+    sy = top - 0.05
+    thread = [(0.0, 0.0)] + [((0.0125 if k % 2 else 0.0095), k * 0.004) for k in range(38)] + [(0.0, 37 * 0.004)]
+    bar = [box("bar", [0.05, 0.02, 2 * zw + 0.16], (x0, top + 0.03, 0.0), bevel=0.003),
+           box("hj", [0.065, 0.16, 0.05], (x0, top - 0.04, -zw - 0.03), bevel=0.006), box("fj", [0.065, 0.14, 0.05], (x0, top - 0.03, zw + 0.03), bevel=0.006),
+           lathe("bs", [(0.0, 0.0), (0.022, 0.0), (0.022, 0.03), (0.0, 0.03)], 12, at=(x0, sy, zw + 0.045), axis="z"),
+           lathe("sc", thread, 10, at=(x0, sy, zw + 0.06), axis="z"),
+           lathe("tb", [(0.0, 0.0), (0.017, 0.0), (0.017, 0.028), (0.0, 0.028)], 12, at=(x0, sy, zw + 0.205), axis="z"),
+           tube("hd", [(x0 - 0.085, sy, zw + 0.22), (x0 + 0.085, sy, zw + 0.22)], 0.0065, 8)]
     nuts = []
     bl, hd = _saw("Saw", 0.0, 0.0, length=0.6, heel=0.12, nuts=nuts)
     saw = [moved(moved(p, -90.0, (1, 0, 0)), 72.0, (0, 1, 0), at=(-0.75, top + 0.004, 0.02)) for p in (bl, hd, merged("Nuts", nuts))]
     rng = random.Random(1520)
     curls = [_ribbon(rng, (rng.uniform(-0.5, 0.7), WALL + 0.001, rng.uniform(-0.1, 0.1)), flat=0.4) for _ in range(10)]
-    metal.export_baked("coffin_carcass", box_ + [(merged("Clamps", [jaws, screws]), "maple"), (merged("Iron", bar), "cast_iron"),
+    metal.export_baked("coffin_carcass", box_ + [(merged("Clamps", [jaws, screws]), "maple"), (merged("Iron", bar), "iron_grey"),
                                                 (merged("Blade", [saw[0]]), "saw_steel"), (merged("SawGrip", [saw[1]]), "maple"), (merged("Nuts", [saw[2]]), "brass"),
                                                 (merged("Curls", curls), "shaving")], size=1024, recalc_normals=True)
 
@@ -1766,7 +1777,9 @@ def floor_litter():
     def path(t):      # the trail's line: an S bending a third of a metre off straight
         return 0.17 * math.sin(t * 2.2 + 0.4) - 0.08 * t
     # clumps where it was kicked and dropped, bare boards between; thinner toward its ends
-    clumps = [(-0.92, 0.5), (-0.6, 1.0), (-0.38, 0.7), (-0.05, 1.2), (0.22, 0.6), (0.48, 1.0), (0.8, 0.45)]
+    # (#1652, U13's critic: "a path of offcut sticks across open floor": the shavings heaped at its two ends, against the
+    # legs of the works it runs between, its middle only a few kicked clumps and strays; fewer offcuts, ends and nails.)
+    clumps = [(-0.95, 1.5), (-0.8, 1.1), (-0.45, 0.35), (-0.05, 0.45), (0.4, 0.3), (0.8, 1.1), (0.95, 1.5)]
     for tc, wt in clumps:
         n = int(22 * wt)
         for _ in range(n):
@@ -1774,9 +1787,10 @@ def floor_litter():
             x = t * L * 0.5
             z = path(t) + rng.gauss(0.0, Wd * 0.12 * (0.7 + wt * 0.5))
             sz = rng.choice((0.45, 0.6, 0.8, 1.0, 1.0, 1.3, 1.7))
-            curls.append(_ribbon(rng, (x, y_at(x, z), z), w=rng.uniform(0.014, 0.03) * sz, r0=rng.uniform(0.008, 0.016) * sz,
+            heap = 0.014 * max(0.0, wt - 1.0) * math.exp(-((t - tc) / 0.06) ** 2) * rng.random()   # (#1652) the end heaps piled up
+            curls.append(_ribbon(rng, (x, y_at(x, z) + heap, z), w=rng.uniform(0.014, 0.03) * sz, r0=rng.uniform(0.008, 0.016) * sz,
                                  turns=rng.uniform(0.6, 1.9), flat=rng.uniform(0.2, 0.5), tilt=rng.uniform(-14, 14), seg=7))
-    for _ in range(30):   # strays everywhere along it
+    for _ in range(12):   # strays along it
         t = rng.uniform(-1.0, 1.0)
         x, z = t * L * 0.5, path(t) + rng.gauss(0.0, Wd * 0.35)
         curls.append(_ribbon(rng, (x, y_at(x, z), z), w=rng.uniform(0.012, 0.03), r0=rng.uniform(0.007, 0.015), turns=rng.uniform(0.6, 1.6),
@@ -1786,23 +1800,23 @@ def floor_litter():
         curls.append(_long_curl(rng, (t * L * 0.5 + rng.uniform(-0.1, 0.1), 0.0, path(t) + rng.gauss(0.0, 0.06)), lying=True))
 
     def spot(r_):
-        t = r_.choice(clumps)[0] + r_.gauss(0.0, 0.12)
+        t = r_.choices([c[0] for c in clumps], [c[1] for c in clumps])[0] + r_.gauss(0.0, 0.12)   # (#1652: by each clump's weight)
         return t * L * 0.5, path(t) + r_.gauss(0.0, Wd * 0.2)
     fine = _fine("Fine", rng, 160, spot, y_at=y_at, dust=tuple((0.14 + 0.1 * wt, 0.09 + 0.05 * wt, (tc * L * 0.5, path(tc))) for tc, wt in clumps if wt >= 0.7))
-    for k in range(5):   # the shoulders' tapered offcuts: long thin wedges of the side boards, 28 mm
+    for k in range(2):   # the shoulders' tapered offcuts: long thin wedges of the side boards, 28 mm
         ln, wa = rng.uniform(0.3, 0.55), rng.uniform(0.05, 0.09)
         wedge = grained(slab("w", [(0.0, 0.0), (ln, 0.0), (ln, wa), (0.0, 0.01)], -0.014, 0.014, bevel=0.003))
         wedge = moved(wedge, 90.0, (1, 0, 0))
-        t = rng.uniform(-0.9, 0.9)
+        t = rng.choice((-0.88, 0.86)) + rng.gauss(0.0, 0.05)   # (#1652: in the heaps at its ends, not along it)
         x, z = t * L * 0.5, path(t) + rng.gauss(-0.06, 0.1)
         offcuts.append(moved(wedge, rng.uniform(0, 360), (0, 1, 0), at=(x, 0.014 + y_at(x, z), z)))
     ends = []
-    for k in range(4):   # short ends cut off the boards, rough-sawn
-        t = rng.uniform(-0.9, 0.9)
+    for k in range(2):   # short ends cut off the boards, rough-sawn
+        t = rng.choice((-0.9, 0.9)) + rng.gauss(0.0, 0.05)
         x, z = t * L * 0.5, path(t) + rng.gauss(-0.04, 0.12)
         ends.append(moved(grained(box("o", [rng.uniform(0.08, 0.24), 0.028, rng.uniform(0.15, 0.28)], (0, 0, 0), bevel=0.005)), rng.uniform(0, 180), (0, 1, 0),
                           at=(x, 0.014 + y_at(x, z), z)))
-    for k in range(10):
+    for k in range(5):
         t = rng.uniform(-0.8, 0.8)
         nails.append(moved(box("n", [0.05, 0.004, 0.004], (0, 0.002, 0)), rng.uniform(0, 360), (0, 1, 0), at=(t * L * 0.5, 0.0, path(t) + rng.gauss(0.0, 0.12))))
     metal.export_baked("floor_litter", [(board, "pine_heart"), (merged("Curls", curls), "shaving"), (merged("Offcuts", offcuts), "pine_heart"),
