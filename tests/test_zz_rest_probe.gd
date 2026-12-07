@@ -82,6 +82,14 @@ func test_replay() -> void:
 		PhysicsServer3D.body_set_state(rb.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, a[0])
 		PhysicsServer3D.body_set_state(rb.get_rid(), PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY, a[1])
 		PhysicsServer3D.body_set_state(rb.get_rid(), PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, a[2])
+	man.end_rest()
+	for k: StringName in man.parts:
+		var rb := man.parts[k] as RigidBody3D
+		rb.sleeping = false
+		if OS.get_environment("DAMP") != "" and rb.angular_damp == 2.0:
+			rb.angular_damp = float(OS.get_environment("DAMP"))
+		rb.contact_monitor = true
+		rb.max_contacts_reported = 8
 	print("REPLAY reason at load: %s" % man.rest_reason())
 	var limit := int(OS.get_environment("FRAMES")) if OS.get_environment("FRAMES") != "" else 1440
 	for i in limit:
@@ -92,6 +100,15 @@ func test_replay() -> void:
 				var rb := man.parts[k] as RigidBody3D
 				out.append("%s v=%.4f w=%.4f p=(%.3f,%.3f,%.3f)" % [k, rb.linear_velocity.length(), rb.angular_velocity.length(), rb.global_position.x, rb.global_position.y, rb.global_position.z])
 			print("REPLAY f=%d %s\n  %s" % [i, man.rest_reason(), "\n  ".join(out)])
+			if i == 120 or i == 600:
+				for k: StringName in man.parts:
+					var rb := man.parts[k] as RigidBody3D
+					var ds := PhysicsServer3D.body_get_direct_state(rb.get_rid())
+					var cs := []
+					for c in ds.get_contact_count():
+						var o := ds.get_contact_collider_object(c) as Node
+						cs.append("%s n=(%.2f,%.2f,%.2f) i=%.3f" % [o.name if o else "?", ds.get_contact_local_normal(c).x, ds.get_contact_local_normal(c).y, ds.get_contact_local_normal(c).z, ds.get_contact_impulse(c).length()])
+					print("CONTACT %s: %s" % [k, ", ".join(cs)])
 		if man.resting:
 			print("REPLAY rested at %d" % i)
 			return
