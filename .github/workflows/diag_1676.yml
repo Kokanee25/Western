@@ -1,0 +1,60 @@
+# TEMP (#1676): the people-rest flake's numbers on CI's machine. Removed before the PR.
+name: diag 1676
+on:
+  push:
+    branches: ["claude/gameplay-people-rest-*"]
+env:
+  GODOT_VERSION: "4.7.2"
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Machine
+        run: lscpu | head -20; ldd --version | head -1; cat /etc/os-release | head -2
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSLO "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          rm ./*.zip
+      - name: Build the native plugin (Linux)
+        uses: ./.github/actions/native-build
+        with:
+          target: x86_64-unknown-linux-gnu
+          tests: "false"
+      - name: Restore the last import
+        uses: actions/cache/restore@v4
+        with:
+          path: .godot
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('**/*.import') }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+      - name: Import project
+        run: ~/godot/godot --headless --import > import.log 2>&1 || true
+      - name: Run
+        run: |
+          printf '[threading]\nworker_pool/max_threads=1\n' > override.cfg
+          G=~/godot/godot
+          echo "=== A: process 6's order"
+          $G --headless --fixed-fps 60 -s res://tests/run_tests.gd -- --order=test_outlaw_climb.gd,test_parts_sync.gd,test_people_rest.gd > a.log 2>&1 || true
+          grep -v "^  \(pelvis\|abdomen\|chest\|neck\|head\|upper\|forearm\|hand\|thigh\|shin\|foot\)" a.log | grep "DIAG\|ok \|FAIL" | head -60
+          echo "=== B: test_people_rest alone"
+          $G --headless --fixed-fps 60 -s res://tests/run_tests.gd -- --only=test_people_rest > b.log 2>&1 || true
+          grep "DIAG rested\|ok \|FAIL" b.log | head -30
+          echo "=== C: probe"
+          PROBE_N=60 $G --headless --fixed-fps 60 -s res://tests/run_tests.gd -- --only=test_zz_rest_probe > c.log 2>&1 || true
+          grep -A18 "NEVER\|PROBE" c.log | head -80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diag
+          path: "*.log"

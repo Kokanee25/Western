@@ -82,6 +82,7 @@ func _dead_at_rest(n := "Dead", at := Vector3(5, 0, 0), seed_value := 11) -> Hum
 	for i in 60 * 8:
 		await physics_frames(1)
 		if man.resting:
+			print("DIAG rested at %d" % i)
 			break
 	return man
 
@@ -93,10 +94,27 @@ func _settled(man: HumanBody) -> void:
 	_woke.clear()
 	await physics_frames(2)
 	if not man.resting:
+		var fr := [0]
 		await wait_until(func() -> bool:
 			_note_woke(man)
+			fr[0] += 1
+			if fr[0] % 60 == 1 or (fr[0] >= 470 and not man.resting):
+				_diag(man, fr[0])
 			return man.resting, 480)
 		await physics_frames(2)
+
+
+## TEMP (#1676): each piece's motion while he won't rest.
+func _diag(man: HumanBody, f: int) -> void:
+	var out := []
+	for k: StringName in man.parts:
+		var rb := man.parts[k] as RigidBody3D
+		if rb == null:
+			continue
+		out.append("%s v=%.5f w=%.5f p=(%.4f,%.4f,%.4f) sl=%d m=%.2f I=%s" % [k, rb.linear_velocity.length(),
+				rb.angular_velocity.length(), rb.global_position.x, rb.global_position.y, rb.global_position.z,
+				int(rb.sleeping), rb.mass, rb.inertia])
+	print("DIAG f=%d %s %s\n  %s" % [f, man.name, man.rest_reason(), "\n  ".join(out)])
 
 
 ## Each reason (and, for "moving", each piece awake) that kept him from rest while `_settled` waited.
