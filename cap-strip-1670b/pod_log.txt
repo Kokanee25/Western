@@ -1,0 +1,67 @@
+pod: 0s packages
+pod: 15s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 595.112.07, 15352 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+80
+model name	: Intel(R) Xeon(R) Gold 6133 CPU @ 2.50GHz
+pod: 16s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 21s screen :42 up
+pod: 21s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
+pod: 32s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=rr_crowd --strip=/job/out/strip --seconds=1 --no-ablate  (423.2 s)
+== rr_crowd: avg 136.25 ms (7 fps), p99 175.85 ms, max 187.9 ms; render cpu 25.91 ms, draw calls 13438, objects in frame 16424
+   main thread: process 4.39 ms, physics 43.78 ms a frame (1.00 ticks, 60 frames)
+   budget (ms at 3.25 GHz): people 21.61/4.0 OVER  physics 2.17/2.0 OVER  structures 0.96/1.0  fire_effects 0.00/2.0  render_cpu 16.84/4.0 OVER  else 46.98/1.0 OVER  total 88.56/14.0 OVER
+pod: 455s done (0)
