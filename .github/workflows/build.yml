@@ -2,8 +2,8 @@ name: Test and build
 
 # What builds (Sean, 2026-10-29, #504: ~800 branch-push builds a week were most of ~21,000 Actions
 # minutes):
-# - every push to main: tests, then Windows, Linux and Web exported, the desktop builds
-#   released and the web build published to Pages, so each merge gets its build number;
+# - every push to main: tests, then Windows and Linux exported and released, so each merge gets
+#   its build number (no web build since #1658: Pages holds only the tour page, tour.yml);
 # - a pull request, when it opens and on every push to it after: the tests its changes need (the
 #   select job, #1234) and the native plugin;
 # - a branch push whose last commit's message says [build]: the same, for a session that wants CI
@@ -213,8 +213,11 @@ jobs:
           # One worker thread (#1595): Jolt reports contacts in its threads' order, so a wreck read
           # through them went differently run to run (the trestle's train 3.4 to 14.5 m on); on one
           # it repeats, at no cost in time (the tests wait on the main thread). tests/run_tests.gd.
+          # The valley's tests each in a Godot process of their own, the other files together between
+          # them, in the shard's order (#1412: tools/run_shard.py; it replays a shard with
+          # --replay-shard=K --run=<this run's id>).
           printf '[threading]\nworker_pool/max_threads=1\n' > override.cfg
-          ~/godot/godot --headless --fixed-fps 60 -s res://tests/run_tests.gd -- \
+          python3 tools/run_shard.py --godot="$HOME/godot/godot" \
               --shard=${{ matrix.shard }}/${TEST_SHARDS} ${TEST_FILES:+--files=$TEST_FILES}
 
       - name: The feel numbers
@@ -228,7 +231,7 @@ jobs:
           fi
 
   # The native plugin (addons/saltcreek_native, Rust) for the desktop platforms. Each runner
-  # builds its own; the export job collects them. The web export runs without the plugin.
+  # builds its own; the export job collects them.
   native:
     # Builds unless it's a plain branch push (see the top).
     if: >-
@@ -263,7 +266,7 @@ jobs:
   export:
     needs: [test, native]
     # main; or a branch push whose message says [smoke] (the exports and smoke tests run, nothing
-    # is released or published: release and pages are main's alone).
+    # is released: the release is main's alone).
     if: >-
       github.event_name == 'push' && (github.ref == 'refs/heads/main'
       || contains(github.event.head_commit.message, '[smoke]'))
@@ -298,7 +301,7 @@ jobs:
           mkdir -p "$dest"
           unzip -q -j "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" \
             'templates/linux_*x86_64' 'templates/windows_*x86_64*' \
-            'templates/web_nothreads_*' 'templates/version.txt' -d "$dest"
+            'templates/version.txt' -d "$dest"
           rm ./*.zip ./*.tpz
 
       - name: Collect the native plugin for every platform
@@ -315,12 +318,6 @@ jobs:
         run: |
           printf '{"number": "%s", "commit": "%s"}\n' "${{ github.run_number }}" "$(git rev-parse --short HEAD)" > build_info.json
           cat build_info.json
-
-      # The web build (public, on Pages) first: Harlan's first-person hands never go in it.
-      - name: Export the web build
-        run: |
-          mkdir -p build/web
-          ~/godot/godot --headless --export-release "Web" build/web/index.html
 
       # Harlan's first-person hands (#914, Sean's 3A on #920): MetaHuman Sean's hands, cut and
       # dressed by tools/blender/fp_arms.py from the private Character Studio's frozen model, into
@@ -384,16 +381,7 @@ jobs:
           cp addons/saltcreek_native/bin/saltcreek_native.pdb build/windows/
           test -s build/windows/saltcreek_native.pdb
           ls -la build/windows build/linux
-          test -s build/web/index.wasm
           ls -la addons/saltcreek_native/bin
-
-      - name: Give the web build's game data a new name each build
-        # Browsers cache index.pck; a new name per build makes them fetch the new game at once.
-        run: |
-          pck="index-${{ github.run_number }}.pck"
-          mv build/web/index.pck "build/web/$pck"
-          sed -i "s/\"executable\":\"index\"/\"executable\":\"index\",\"mainPack\":\"$pck\"/; s/\"index\.pck\"/\"$pck\"/" build/web/index.html
-          grep -o "\"mainPack\":\"[^\"]*\"" build/web/index.html
 
       - name: Package
         id: package
@@ -412,26 +400,6 @@ jobs:
         with:
           name: dist
           path: dist
-
-      - name: Bring the tour video along
-        # Kept on the "tour" release by tour.yml, which renders this build's after this deploy. Only the
-        # newest film goes on Pages; the older ones are links to the release (#1458: the 1 GB limit).
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/tour_page.py build/web/tour --repo="${{ github.repository }}"
-
-      - name: Upload web build for Pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: build/web
-
-      # GitHub refuses a Pages upload over 1 GB (#1458: it reached 1.42 GB unseen); this fails at
-      # 900 MB on disk (~785 MB uploaded) with what's biggest, on PRs too, so it can't creep back silently.
-      - name: Check the Pages size
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 tools/pages_size.py build/web
 
   # Each export launched on its own platform for 30 s (src/debug/smoke_test.gd; any error fails it): a
   # plain start, the valley (G8, #1098), then the old town (-- --world=town: the gang, a stick, a fire, a shot). Linux twice: headless, and drawn under software
@@ -544,18 +512,3 @@ jobs:
           body_path: docs/BUILD_NOTES.md
           make_latest: true
           files: dist/*
-
-  pages:
-    needs: [export, smoke]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deploy
-        uses: actions/deploy-pages@v4

@@ -14,7 +14,11 @@
   (`GameReset.keep_for_retry(tree, act)`: a save's capture under a black, its story the checkpoint, the act's
   own living men left out; the hideout, #1530) is retried as that world's load (`prepare_retry`: day, hour,
   town, you as you came in), its act started by `_load_pending` with `world_kept` (as a load's chain acts are:
-  no set-up hour). `tests/test_missions.gd`, `tests/test_no_justice_joins.gd`.
+  no set-up hour). **Back near** (#1621): a `chain` act with a `near` {place, m, opts, walked, rode} left
+  unfinished starts again as you come within `m` of its place (`Missions.near_due`; ValleyWorld's `near_step`,
+  twice a second by distance and on RideThere.arrived; the done act's `Moment.hand_on` then `reset` first). The
+  hideout: 200 m (its `left_m` 260), walked in `stay` (you and Joe where you are), ridden in on the slope; Joe
+  handed on if he's with you, else made. `tests/test_missions.gd`, `tests/test_no_justice_joins.gd`.
 - `src/missions/farmhouse.gd` — **the farmhouse** (issue #520): `Farmhouse`, a node in the street
   (`scenes/test_street.tscn`) at `config/town.json`'s `Farmhouse` (out east on its knoll in the
   hills, facing the road; its y the ground under its low corner, held to `TownLayout.footing` by

@@ -18,6 +18,10 @@ const VIEWS := {
 	"back": [Vector3(-5.5, 1.7, 11.5), Vector3(2.0, 1.4, 4.5), 55.0, 15.5],
 	"inside": [Vector3(2.7, 1.9, 0.35), Vector3(1.0, 1.0, 5.6), 74.0, 11.0],
 	"inside_door": [Vector3(1.3, 1.9, 4.6), Vector3(2.6, 1.1, 0.0), 74.0, 11.0],
+	# #1576: the sun through the front door in the room's dust, side on and toward the camera (forward
+	# scattering): the morning's from the west side, the afternoon's from the east.
+	"shaft_am": [Vector3(0.5, 1.5, 2.8), Vector3(2.2, 0.7, 0.6), 70.0, 9.0],
+	"shaft_pm": [Vector3(3.6, 1.5, 2.8), Vector3(1.9, 0.7, 0.6), 70.0, 16.0],
 }
 
 var out_dir := "build/line_shack_renders"
@@ -45,6 +49,13 @@ func _run() -> void:
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
 	settings.set_world(&"valley")
+	# Only this building's part of the valley is built (#1615, ValleyRegion: its lot and the next door
+	# by 30 m when every view is inside, 60 m else; `--region=all` for the whole valley).
+	var cams := []
+	for v: String in VIEWS:
+		if only.is_empty() or only.has(v):
+			cams.append(VIEWS[v][0])
+	load("res://src/world/valley_region.gd").for_render("hideout", cams)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -103,6 +114,8 @@ func _run() -> void:
 		for i in 40:
 			await process_frame
 		await create_timer(5.0).timeout
+		# The lamps' bounces cast (RoomLight: a few a tick, the valley's in one queue, #1615).
+		await load("res://src/render/room_light.gd").settle(self)
 		for i in 8:
 			await process_frame
 		var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)

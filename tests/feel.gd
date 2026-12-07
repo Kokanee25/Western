@@ -29,7 +29,8 @@ static func within(test: TestCase, key: String, value: float) -> bool:
 
 static func _record(key: String, value: float, r: Dictionary) -> void:
 	var all := {}
-	if _started and FileAccess.file_exists(OUT):
+	# (tools/run_shard.py runs a shard in several processes: each adds to the file its first starts, #1412)
+	if (_started or OS.has_environment("SALTCREEK_FEEL_APPEND")) and FileAccess.file_exists(OUT):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(OUT))
 		if parsed is Dictionary:
 			all = parsed

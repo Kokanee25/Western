@@ -55,48 +55,11 @@ func at(name: StringName) -> Vector3:
 
 
 ## The points to walk through from `from` to the place `to`, ending there. [] if it can't be done.
+## (`WayAsk` run to the end: the same questions, a sweep a step, for the callers that spread it.)
 func route(space: PhysicsDirectSpaceState3D, from: Vector3, to: StringName, exclude: Array[RID] = []) -> Array[Vector3]:
 	if not points.has(to):
 		return []
-	var goal: Vector3 = points[to]
-	if _walkable(space, from, goal, exclude) and absf(from.y - goal.y) < 0.6:
-		return [goal]
-	# The shortest way: straight to a point he can walk to, then along the links. Whether he can walk
-	# straight to a point (a sphere cast and a ray every 0.3 m) is most of a route's cost, and was
-	# asked of every point first (the three riders' first routes, 30-37 ms each; #510). Then the
-	# shortest way was found as if he could walk straight to any point and only its first point
-	# asked, one he couldn't crossed off and the way found again: a search a point asked, ~1 s from a
-	# back yard in the valley's town (G5: ~360 points, ~140 asked). Now one search back from `to`
-	# gives every point's way there; the points are asked in order of the straight line to them and
-	# their way on, the first he can walk to starts it: the same way (test_places holds it to that).
-	var back := _ways_to(to)
-	var dist: Dictionary = back[0]
-	var next: Dictionary = back[1]
-	var order: Array = []
-	var seq := 0
-	for n: StringName in dist:
-		order.append([from.distance_to(points[n]) + float(dist[n]), seq, n])
-		seq += 1
-	# The engine's own sort of [distance, order, name] (each `seq` its own: the order `_heap_less`
-	# gives), not a script comparator called ~6,000 times (3-8 ms a route in the valley; #1374).
-	order.sort()
-	for e: Array in order:
-		var first: StringName = e[2]
-		if _walkable(space, from, points[first], exclude):
-			var path: Array[Vector3] = []
-			var n := first
-			while true:
-				path.append(points[n])
-				if n == to:
-					break
-				n = next[n]
-			return path
-	# No way from any point: none, if he can walk straight to a point with no way to `to` (as before,
-	# when the starts were all asked first); nothing in a straight line, head for the nearest anyway.
-	for n: StringName in points:
-		if not dist.has(n) and _walkable(space, from, points[n], exclude):
-			return []
-	return _route_from_nearest(from, to)
+	return WayAsk.to_place(self, space, from, to, exclude).run_out()
 
 
 ## Every point's way to `to` along the links (Dijkstra's by a binary heap, ties to the point found
@@ -286,30 +249,196 @@ func routes_on(from: Vector3, starts: Array[StringName], reach := INF) -> Dictio
 
 
 ## The way to any point: straight there if he can, else to the place nearest it that he can walk
-## on from, and on.
+## on from, and on. (`WayAsk` run to the end.)
 func route_to_point(space: PhysicsDirectSpaceState3D, from: Vector3, point: Vector3, exclude: Array[RID] = []) -> Array[Vector3]:
-	var straight: Array[Vector3] = [point]
-	if _walkable(space, from, point, exclude) and absf(from.y - point.y) < 0.6:
-		return straight
-	# The nearest place he can walk to it from: asked nearest first, the first that's walkable (as
-	# asking each nearer than the best so far, in the dictionary's order, which in the valley was up
-	# to ~360 sweeps, 30-90 ms; #1119). Equal distances in the dictionary's order, as before.
-	var order: Array = []
-	var seq := 0
-	for n: StringName in points:
-		order.append([(points[n] as Vector3).distance_to(point), seq, n])
-		seq += 1
-	order.sort()  # as `route`'s: the same order as `_heap_less`
-	var best := &""
-	for e: Array in order:
-		if _walkable(space, points[e[2]], point, exclude):
-			best = e[2]
-			break
-	if best == &"":
-		return straight
-	var path := route(space, from, best, exclude)
-	path.append(point)
-	return path
+	return WayAsk.to_point(self, space, from, point, exclude).run_out()
+
+
+## `route` and `route_to_point` a straight walk (`_walkable`: a sweep and the ground's rays) a `step()`,
+## the same questions in the same order, so the same way; `result` once `step()` is true (#1604: a
+## route asked whole was 10-22 ms of one tick in saloon B's fight, townsfolk fleeing and the gang's
+## hunt). `run(budget)` steps until the budget's spent; `step_shared()` shares one budget a tick with
+## every other ask under way (as Cover.Search.step_shared), at least one step each.
+##
+## `route`: straight to the place if he can; else the points by the straight line to them and their
+## way on, the first he can walk to starts it (one search back from `to` gives every point's way
+## there). Of a point he can walk to with no way on: none; nothing in a straight line: from the
+## nearest anyway. `route_to_point`: straight there if he can; else the places nearest the point
+## first, the first he can walk on to it from is where `route` goes, and the point after it.
+class WayAsk:
+	extends RefCounted
+	enum { POINT, NEAR, GOAL, ORDER, NONE, DONE }
+	var result: Array[Vector3] = []
+	var _w: Waypoints
+	var _space: PhysicsDirectSpaceState3D
+	var _from: Vector3
+	var _exclude: Array[RID]
+	var _point := Vector3.INF  # route_to_point's point (INF for a plain route)
+	var _to := &""
+	var _stage := GOAL
+	var _order: Array = []
+	var _k := 0
+	var _dist := {}
+	var _next := {}
+	var _names: Array = []
+
+	static func to_place(w: Waypoints, space: PhysicsDirectSpaceState3D, from: Vector3, to: StringName, exclude: Array[RID]) -> WayAsk:
+		var a := WayAsk.new()
+		a._w = w
+		a._space = space
+		a._from = from
+		a._exclude = exclude
+		a._to = to
+		a._stage = GOAL
+		return a
+
+	static func to_point(w: Waypoints, space: PhysicsDirectSpaceState3D, from: Vector3, point: Vector3, exclude: Array[RID]) -> WayAsk:
+		var a := WayAsk.new()
+		a._w = w
+		a._space = space
+		a._from = from
+		a._exclude = exclude
+		a._point = point
+		a._stage = POINT
+		return a
+
+	func done() -> bool:
+		return _stage == DONE
+
+	## Every step to the end: the whole way, now.
+	func run_out() -> Array[Vector3]:
+		while not step():
+			pass
+		return result
+
+	## Steps until the way's found (true) or `budget`'s spent (false: carry on next tick); at least one.
+	func run(budget: WorkBudget) -> bool:
+		while true:
+			var a0 := Waypoints.asked
+			if step():
+				return true
+			budget.spend(Waypoints.asked - a0)
+			if budget.over():
+				return false
+		return true
+
+	## A step under one budget a tick shared with every other ask under way (Waypoints.STEP_MS /
+	## STEP_ASKS): a round ends when the physics frame turns or an ask that's stepped in it steps again.
+	func step_shared() -> bool:
+		if _stage == DONE:
+			return true
+		var id := get_instance_id()
+		var f := Engine.get_physics_frames()
+		if f != Waypoints._round_frame or Waypoints._round_stepped.has(id):
+			Waypoints._round_frame = f
+			Waypoints._round_stepped.clear()
+			Waypoints._round_us = 0
+			Waypoints._round_asks = 0
+		Waypoints._round_stepped[id] = true
+		var t0 := Time.get_ticks_usec()
+		var a0 := Waypoints.asked
+		var b := WorkBudget.new(maxf(Waypoints.STEP_MS - Waypoints._round_us / 1000.0, 0.0), maxi(Waypoints.STEP_ASKS - Waypoints._round_asks, 0))
+		var out := run(b)
+		Waypoints._round_us += Time.get_ticks_usec() - t0
+		Waypoints._round_asks += Waypoints.asked - a0
+		return out
+
+	## One straight walk asked (or none, the last step); true once `result` is the way.
+	func step() -> bool:
+		match _stage:
+			POINT:
+				if Waypoints._walkable(_space, _from, _point, _exclude) and absf(_from.y - _point.y) < 0.6:
+					return _finish([] as Array[Vector3])  # straight there (the point appended)
+				# The nearest place he can walk to it from: asked nearest first, the first that's
+				# walkable (#1119). Equal distances in the dictionary's order.
+				_order.clear()
+				var seq := 0
+				for n: StringName in _w.points:
+					_order.append([(_w.points[n] as Vector3).distance_to(_point), seq, n])
+					seq += 1
+				_order.sort()  # as `route`'s: the same order as `_heap_less`
+				_k = 0
+				_stage = NEAR
+			NEAR:
+				if _k >= _order.size():
+					return _finish([] as Array[Vector3])  # (the point appended: straight there)
+				var e: Array = _order[_k]
+				_k += 1
+				if Waypoints._walkable(_space, _w.points[e[2]], _point, _exclude):
+					_to = e[2]
+					_stage = GOAL
+			GOAL:
+				var goal: Vector3 = _w.points[_to]
+				if Waypoints._walkable(_space, _from, goal, _exclude) and absf(_from.y - goal.y) < 0.6:
+					return _finish([goal])
+				# The shortest way: one search back from `to` gives every point's way there; the
+				# points asked in order of the straight line to them and their way on, the first he
+				# can walk to starts it (#510; test_places holds it to the ask-every-point way). The
+				# engine's own sort of [distance, order, name], not a script comparator (#1374).
+				var back := _w._ways_to(_to)
+				_dist = back[0]
+				_next = back[1]
+				_order.clear()
+				var seq := 0
+				for n: StringName in _dist:
+					_order.append([_from.distance_to(_w.points[n]) + float(_dist[n]), seq, n])
+					seq += 1
+				_order.sort()
+				_k = 0
+				_stage = ORDER
+			ORDER:
+				if _k >= _order.size():
+					_names = _w.points.keys()
+					_k = 0
+					_stage = NONE
+					return false
+				var first: StringName = _order[_k][2]
+				_k += 1
+				if Waypoints._walkable(_space, _from, _w.points[first], _exclude):
+					var path: Array[Vector3] = []
+					var n := first
+					while true:
+						path.append(_w.points[n])
+						if n == _to:
+							break
+						n = _next[n]
+					return _finish(path)
+			NONE:
+				# No way from any point: none, if he can walk straight to a point with no way to `to`;
+				# nothing in a straight line, head for the nearest anyway.
+				while _k < _names.size() and _dist.has(_names[_k]):
+					_k += 1
+				if _k >= _names.size():
+					return _finish(_w._route_from_nearest(_from, _to))
+				var n: StringName = _names[_k]
+				_k += 1
+				if Waypoints._walkable(_space, _from, _w.points[n], _exclude):
+					return _finish([] as Array[Vector3])
+			DONE:
+				return true
+		return false
+
+	func _finish(path: Array[Vector3]) -> bool:
+		result = path.duplicate()  # its own (a literal `[]` is one array shared by every call)
+		if _point != Vector3.INF:
+			result.append(_point)
+		_stage = DONE
+		_order = []
+		_names = []
+		return true
+
+
+## What the way-finding asks under way (`WayAsk.step_shared`) share a tick: ms here, or queries
+## under World.deterministic (Cover.STEP_MS / STEP_ASKS' measure: ~100 a ms here).
+const STEP_MS := 2.0
+const STEP_ASKS := 200
+## Whether the callers that can wait step their ways (`WayAsk.step_shared`); off only for the lab's
+## A/B (GF_WAYS_SPREAD=0), when they ask them whole as before.
+static var spread := true
+static var _round_frame := -1
+static var _round_stepped := {}
+static var _round_us := 0
+static var _round_asks := 0
 
 
 ## A man (a little wider than he is, to clear door jambs) can walk it in a straight line. Swept at

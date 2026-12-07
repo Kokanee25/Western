@@ -1,0 +1,761 @@
+class_name SunShafts
+extends Node
+## Dust in the sunlight indoors (#1576, Sean 2026-12-04): where the sun really comes into a room
+## (a window, a door, the gaps between the boards, a hole a ball made) a shaft of it hangs in the
+## room's air, with motes drifting through it. On with RoomLight (the real look) and
+## `Settings.sun_dust` (off / low / full).
+##
+## Why geometry and not the volumetric fog: the engine's froxel fog is 64 cells across the screen
+## and smeared over frames, so a 12 mm board gap never shows in it, and a finer grid costs the whole
+## frame's GPU. So each shaft is built from the building's own data:
+## - **Apertures.** RoomLight's openings (a spec's `light_openings`: every outer door and window;
+##   the old buildings' door and front windows; every hole a break makes, as RoomLight probes it)
+##   and the siding's board gaps, found from the members (`*/siding/cNN_*`: between neighbouring
+##   columns, a missing board a wide gap). A gap with a lining behind it lets nothing in (a ray
+##   straight through it says so, once).
+## - **Casting.** Each aperture is cut into cells; a cell is lit if a ray from it back toward the sun
+##   is clear (a porch roof, a neighbour, a sash bar shades it) and the way through the wall is open,
+##   and a ray on into the room says how far it runs. Lit cells are merged into rectangles, each pushed
+##   along the sun into the room: an oblique box. A building's boxes are one mesh (one draw;
+##   sun_shaft.gdshader sums the dust along each pixel's ray inside them). Cast again when the sun
+##   has moved `recast_degrees`, or a break changed the walls; rays spread over physics ticks.
+## - **Motes.** One GPUParticles3D a building, emitted only from points inside the lit boxes, drawn
+##   lit by the lights alone (dust_mote.gdshader): bright in a shaft, dark once out of it. Stirred
+##   (more of them up, and turbulence) by footsteps, people walking in, crashes, shots and blasts.
+## - **Dust.** `dust_of`: the building's age and how clean it's kept, as the wear context of
+##   docs/briefs/material-layers.md names them (#1631 M1 builds that context; then it reads it there).
+## Gone with the sun off the wall, behind cloud (the sun's energy) or under the horizon.
+
+const TUNING := "res://config/sun_shafts.tres"
+const GROUP := &"sun_shafts"
+const SHAFT_SHADER := preload("res://src/render/sun_shaft.gdshader")
+const MOTE_SHADER := preload("res://src/render/dust_mote.gdshader")
+## The casting looks at the walls round the opening from just outside its face and just inside the
+## studs (FalseFrontBuilding.STUD_D).
+const OUTSIDE := 0.06
+const INSIDE := FalseFrontBuilding.STUD_D + 0.1
+
+static var tuning: SunShaftTuning
+static var active := false
+## For a trial: `-- --sun-dust-parts=shafts|motes` draws only those; `debug` the shafts' boxes in flat colour.
+static var parts := &"both"
+
+## building -> House
+var _houses := {}
+var _walk_check := 0.0
+
+
+class Aperture:
+	## In the building's space: where along starts, which way along, which way in.
+	var origin := Vector3.ZERO
+	var along := Vector3.RIGHT
+	var inward := Vector3.BACK
+	var rect := Rect2()
+	var kind := &"window"
+
+
+class House:
+	var building: FalseFrontBuilding
+	var dust := 0.0
+	var gaps: Array[Aperture] = []
+	var gaps_due := true
+	## The openings RoomLight had when last cast (a new hole casts again).
+	var openings_seen := -1
+	var sun_was := Vector3.ZERO
+	## The casting under way: [{ap, nx, ny, next, lit: PackedFloat32Array (run length, -1 shaded)}], its sun.
+	var jobs: Array = []
+	var job_sun := Vector3.ZERO
+	var done: Array = []
+	## The boxes now: [{a, u, v, e (world), lit}]
+	var boxes: Array = []
+	var mesh: MeshInstance3D
+	var material: ShaderMaterial
+	var motes: GPUParticles3D
+	var process: ParticleProcessMaterial
+	var mote_material: ShaderMaterial
+	var volume := 0.0
+	var stir := 0.0
+	var near := false
+	## From the camera (metres; 0 with none).
+	var dist := 0.0
+
+
+static func tune() -> SunShaftTuning:
+	if tuning == null:
+		tuning = load(TUNING)
+	return tuning
+
+
+static func find(tree: SceneTree) -> SunShafts:
+	return tree.get_first_node_in_group(GROUP) as SunShafts if tree else null
+
+
+## How dusty a building's rooms are (0-1). The wear context's inputs (docs/briefs/material-layers.md):
+## its age (`BuildingAge.wear`, else the spec's `use.years`) and how clean it's kept (the spec's
+## `use.clean`, 0-1: the hotel's public rooms high). #1631 M1 builds the context: read it there then.
+static func dust_of(b: Node) -> float:
+	var tn := tune()
+	var age := -1.0
+	if b is Structure and BuildingAge.wear(b as Structure) > 0.0:
+		age = BuildingAge.wear(b as Structure)
+	var use: Dictionary = {}
+	var spec: Variant = b.get(&"spec") if b else null
+	if spec is Dictionary:
+		use = (spec as Dictionary).get("use", {})
+	if age < 0.0 and use.has("years"):
+		age = clampf(float(use.years) / tn.dust_full_years, 0.0, 1.0)
+	if age < 0.0:
+		age = tn.dust_unknown_age
+	var clean := clampf(float(use.get("clean", 0.0)), 0.0, 1.0)
+	return clampf(lerpf(tn.dust_floor, 1.0, age) * (1.0 - 0.85 * clean), 0.0, 1.0)
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--sun-dust-parts="):
+			parts = StringName(arg.substr(17))
+	tune()
+	Events.member_broken.connect(_on_member_broken)
+	Events.shot_fired.connect(func(origin: Vector3, _d: Vector3, _s: Node) -> void: stir_at(origin, tune().stir_shot))
+	Events.exploded.connect(func(at: Vector3, kg: float) -> void: stir_at(at, tune().stir_blast_kg * kg))
+	Events.noise.connect(_on_noise)
+
+
+func _exit_tree() -> void:
+	if active:
+		_stop()
+
+
+func _wanted() -> bool:
+	return Settings.sun_dust != &"off" and RoomLight.active
+
+
+func _process(delta: float) -> void:
+	var on := _wanted()
+	if on != active:
+		if on:
+			_start()
+		else:
+			_stop()
+	if not active:
+		return
+	var t := Prof.start()
+	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	var sun := clock.sun if clock else null
+	var cam: Camera3D = null
+	var tn := tune()
+	_walk_check -= delta
+	var walkers := _walk_check <= 0.0
+	if walkers:
+		_walk_check = 0.5
+	for b: FalseFrontBuilding in _live():
+		var h: House = _houses[b]
+		# (The game's camera is in its SubViewport, the buildings' own viewport, not this node's.)
+		if cam == null or cam.get_viewport() != b.get_viewport():
+			cam = b.get_viewport().get_camera_3d() if b.is_inside_tree() else null
+		h.dist = _distance(b, cam.global_position) if cam else 0.0
+		h.near = cam == null or h.dist < tn.near
+		if walkers and h.near:
+			_walkers(h)
+		if h.stir > 0.0:
+			h.stir *= pow(0.5, delta / maxf(tn.stir_half_life, 0.01))
+			if h.stir < 0.002:
+				h.stir = 0.0
+		_draw(h, sun)
+	Prof.stop(&"sun_shafts", t)
+
+
+func _physics_process(_delta: float) -> void:
+	if not active:
+		return
+	var t := Prof.start()
+	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	var sun := clock.sun if clock else null
+	if sun == null:
+		Prof.stop(&"sun_shafts", t)
+		return
+	var l := -sun.global_basis.z
+	var tn := tune()
+	var rays := tn.rays_per_tick
+	var room := RoomLight.find(get_tree())
+	# The nearest first: the rays go to the room you're in before the street's.
+	var order := _live()
+	order.sort_custom(func(p: FalseFrontBuilding, q: FalseFrontBuilding) -> bool: return (_houses[p] as House).dist < (_houses[q] as House).dist)
+	for b: FalseFrontBuilding in order:
+		var h: House = _houses[b]
+		if not h.near or not b.is_inside_tree():
+			continue
+		if h.gaps_due:
+			h.gaps_due = false
+			h.gaps = board_gaps(b)
+		var seen := room.openings_of(b).size() if room else 0
+		if h.jobs.is_empty() and (h.openings_seen != seen or h.sun_was == Vector3.ZERO
+				or rad_to_deg(l.angle_to(h.sun_was)) >= tn.recast_degrees):
+			h.openings_seen = seen
+			h.sun_was = l
+			_begin_cast(h, l, room)
+		if rays > 0 and not h.jobs.is_empty():
+			rays = _cast_step(h, rays)
+	Prof.stop(&"sun_shafts", t)
+
+
+func _start() -> void:
+	active = true
+	for s in get_tree().get_nodes_in_group(&"structures"):
+		if s is FalseFrontBuilding:
+			_house(s as FalseFrontBuilding)
+
+
+func _stop() -> void:
+	active = false
+	for h: House in _houses.values():
+		for n: Node in [h.mesh, h.motes]:
+			if is_instance_valid(n):
+				n.queue_free()
+	_houses.clear()
+
+
+func _house(b: FalseFrontBuilding) -> House:
+	if _houses.has(b):
+		return _houses[b]
+	var h := House.new()
+	h.building = b
+	h.dust = dust_of(b)
+	_houses[b] = h
+	return h
+
+
+func _live() -> Array[FalseFrontBuilding]:
+	var out: Array[FalseFrontBuilding] = []
+	for key: Variant in _houses.keys():
+		if is_instance_valid(key):
+			out.append(key as FalseFrontBuilding)
+		else:
+			_houses.erase(key)
+	# A building added since (the valley streams them in).
+	if out.size() < 64 and Engine.get_process_frames() % 120 == 0:
+		for s in get_tree().get_nodes_in_group(&"structures"):
+			if s is FalseFrontBuilding and not _houses.has(s):
+				_house(s as FalseFrontBuilding)
+				out.append(s as FalseFrontBuilding)
+	return out
+
+
+static func _distance(b: FalseFrontBuilding, at: Vector3) -> float:
+	var local := b.to_local(at)
+	var box := AABB(Vector3.ZERO, Vector3(b.width, b.wall_height + 2.0, b.depth))
+	var c := Vector3(clampf(local.x, box.position.x, box.end.x), clampf(local.y, box.position.y, box.end.y),
+			clampf(local.z, box.position.z, box.end.z))
+	return c.distance_to(local)
+
+
+## Inside the building's box (its own space).
+static func _inside(b: FalseFrontBuilding, at: Vector3) -> bool:
+	var local := b.to_local(at)
+	return local.x > 0.0 and local.x < b.width and local.z > 0.0 and local.z < b.depth \
+			and local.y > -3.0 and local.y < b.wall_height + 2.0
+
+
+# --- apertures ------------------------------------------------------------------------------------
+
+## The siding's board gaps (building space): between each column and the next one standing, where
+## their pieces overlap in height. A missing board is a wide gap.
+static func board_gaps(b: FalseFrontBuilding) -> Array[Aperture]:
+	var tn := tune()
+	var walls := {}  # wall's path -> {column -> [AABB]}
+	for m: StructureMember in b.get_members():
+		var id := String(m.member_id)
+		var at := id.find("/siding/c")
+		if at < 0:
+			continue
+		var tail := id.substr(at + 9)
+		var col := int(tail.get_slice("_", 0))
+		var key := id.substr(0, at)
+		if not walls.has(key):
+			walls[key] = {}
+		var cols: Dictionary = walls[key]
+		if not cols.has(col):
+			cols[col] = []
+		(cols[col] as Array).append(m.structure_aabb())
+	var out: Array[Aperture] = []
+	var mid := Vector3(b.width * 0.5, 0.0, b.depth * 0.5)
+	for key: String in walls:
+		var cols: Dictionary = walls[key]
+		var order: Array = cols.keys()
+		order.sort()
+		if order.is_empty():
+			continue
+		var first: AABB = cols[order[0]][0]
+		# The wall runs along x if its boards are thin in z.
+		var along_x := first.size.z < first.size.x or first.size.z < 0.06
+		var ax := 0 if along_x else 2
+		var nx := 2 if along_x else 0
+		for i in order.size() - 1:
+			for p: AABB in cols[order[i]]:
+				for q: AABB in cols[order[i + 1]]:
+					var x0 := p.end[ax]
+					var x1 := q.position[ax]
+					var gap := x1 - x0
+					if gap < tn.gap_min or gap > tn.gap_max:
+						continue
+					var y0 := maxf(p.position.y, q.position.y)
+					var y1 := minf(p.end.y, q.end.y)
+					if y1 - y0 < 0.08:
+						continue
+					var a := Aperture.new()
+					var plane := (p.get_center()[nx] + q.get_center()[nx]) * 0.5
+					a.along = Vector3.RIGHT if along_x else Vector3.BACK
+					a.origin = Vector3(0.0, 0.0, plane) if along_x else Vector3(plane, 0.0, 0.0)
+					var inward := Vector3.ZERO
+					inward[nx] = signf(mid[nx] - plane)
+					a.inward = inward
+					a.rect = Rect2(x0, y0, gap, y1 - y0)
+					a.kind = &"gap"
+					out.append(a)
+	return out
+
+
+## Every aperture of a building now: RoomLight's openings and its board gaps.
+func apertures(h: House, room: RoomLight) -> Array[Aperture]:
+	var out: Array[Aperture] = []
+	if room:
+		for o: Dictionary in room.openings_of(h.building):
+			var w: Dictionary = o.get("frame", {})
+			if w.is_empty():
+				w = RoomLight._wall_frame(h.building, o.wall)
+			var a := Aperture.new()
+			a.origin = w.origin
+			a.along = w.along
+			a.inward = w.inward
+			a.rect = o.rect
+			a.kind = o.kind
+			out.append(a)
+	out.append_array(h.gaps)
+	return out
+
+
+# --- casting --------------------------------------------------------------------------------------
+
+func _begin_cast(h: House, l: Vector3, room: RoomLight) -> void:
+	var tn := tune()
+	h.jobs.clear()
+	h.done.clear()
+	h.job_sun = l
+	var basis := h.building.global_basis
+	if l.y > -0.02:
+		_finish_cast(h)  # the sun is down: no shafts
+		return
+	for a: Aperture in apertures(h, room):
+		var inward := (basis * a.inward).normalized()
+		if l.dot(inward) < 0.05:
+			continue  # the sun is off this wall
+		var cw := tn.cell
+		var ch := tn.slit_cell if a.kind == &"gap" else tn.cell
+		var nx := maxi(1, ceili(a.rect.size.x / cw)) if a.kind != &"gap" else 1
+		var ny := maxi(1, ceili(a.rect.size.y / ch))
+		while nx * ny > tn.max_cells:
+			if nx >= ny and nx > 1:
+				nx = ceili(nx * 0.75)
+			else:
+				ny = ceili(ny * 0.75)
+		var lit := PackedFloat32Array()
+		lit.resize(nx * ny)
+		h.jobs.append({"ap": a, "nx": nx, "ny": ny, "next": 0, "lit": lit, "inward": inward})
+	if h.jobs.is_empty():
+		_finish_cast(h)
+
+
+## Casts cells until the rays run out; returns what's left.
+func _cast_step(h: House, rays: int) -> int:
+	var space := World.space(h.building)
+	if space == null:
+		return rays
+	var xf := h.building.global_transform
+	var l := h.job_sun
+	var tn := tune()
+	while rays > 0 and not h.jobs.is_empty():
+		var job: Dictionary = h.jobs[0]
+		var a: Aperture = job.ap
+		var nx: int = job.nx
+		var ny: int = job.ny
+		var lit: PackedFloat32Array = job.lit
+		var cos_in: float = l.dot(job.inward)
+		while rays > 0 and int(job.next) < nx * ny:
+			var k: int = job.next
+			job.next = k + 1
+			var c := Vector2(lerpf(a.rect.position.x, a.rect.end.x, (k % nx + 0.5) / nx),
+					lerpf(a.rect.position.y, a.rect.end.y, (floorf(float(k) / nx) + 0.5) / ny))
+			var p := xf * (a.origin + a.along * c.x + Vector3.UP * c.y)
+			lit[k] = _cell(space, p, l, cos_in, a.kind)
+			rays -= 3
+		job.lit = lit
+		if int(job.next) >= nx * ny:
+			h.done.append(h.jobs.pop_front())
+	if h.jobs.is_empty():
+		_finish_cast(h)
+	return rays
+
+
+## One cell: how far the sun through it runs into the room (-1: none).
+static func _cell(space: PhysicsDirectSpaceState3D, p: Vector3, l: Vector3, cos_in: float, kind: StringName) -> float:
+	var tn := tune()
+	var out := p - l * (OUTSIDE / cos_in)
+	# Toward the sun from outside the siding: a porch roof or a neighbour shades it.
+	if not _ray(space, out, -l, 60.0).is_empty():
+		return -1.0
+	# Through the wall: a sash bar, a lining or a stud behind a gap. (A gap is cast along its middle,
+	# where the boards either side aren't.)
+	var inner := p + l * (INSIDE / cos_in)
+	if not _ray(space, out, l, out.distance_to(inner)).is_empty():
+		return -1.0
+	var hit := _ray(space, inner, l, tn.max_length)
+	var run := (inner.distance_to(hit.position) if not hit.is_empty() else tn.max_length) + INSIDE / cos_in
+	return run if kind == &"gap" or run > 0.2 else -1.0
+
+
+## A ray that passes through glass (a pane lets the sun in; its sash bars don't).
+static func _ray(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3, reach: float) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * reach, Layers.WORLD)
+	var skip: Array[RID] = []
+	for i in 4:
+		q.exclude = skip
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or not (hit.collider is StructureMember and (hit.collider as StructureMember).kind == &"glass"):
+			return hit
+		skip.append(hit.rid)
+	return {}
+
+
+## The lit cells to boxes: runs along each row, rows with the same run merged; each box as long as
+## its longest cell's run.
+func _finish_cast(h: House) -> void:
+	var tn := tune()
+	var xf := h.building.global_transform
+	var l := h.job_sun
+	h.boxes.clear()
+	for job: Dictionary in h.done:
+		var a: Aperture = job.ap
+		var nx: int = job.nx
+		var ny: int = job.ny
+		var lit: PackedFloat32Array = job.lit
+		var cw := a.rect.size.x / nx
+		var ch := a.rect.size.y / ny
+		var open := {}  # "i0:i1" -> [j0, j1, run]
+		var rects: Array = []
+		for j in ny:
+			var runs: Array = []
+			var i := 0
+			while i < nx:
+				if lit[j * nx + i] < 0.0:
+					i += 1
+					continue
+				var i0 := i
+				var far := 0.0
+				while i < nx and lit[j * nx + i] >= 0.0:
+					far = maxf(far, lit[j * nx + i])
+					i += 1
+				runs.append([i0, i, far])
+			var still := {}
+			for r: Array in runs:
+				var key := "%d:%d" % [r[0], r[1]]
+				if open.has(key):
+					var o: Array = open[key]
+					o[1] = j + 1
+					o[2] = maxf(o[2], r[2])
+					still[key] = o
+				else:
+					still[key] = [j, j + 1, r[2], r[0], r[1]]
+			for key: String in open:
+				if not still.has(key):
+					rects.append(open[key])
+			open = still
+		for key: String in open:
+			rects.append(open[key])
+		for r: Array in rects:
+			var x0 := a.rect.position.x + cw * float(r[3])
+			var x1 := a.rect.position.x + cw * float(r[4])
+			var y0 := a.rect.position.y + ch * float(r[0])
+			var y1 := a.rect.position.y + ch * float(r[1])
+			var corner := xf * (a.origin + a.along * x0 + Vector3.UP * y0)
+			var u := xf.basis * (a.along * (x1 - x0))
+			var v := xf.basis * (Vector3.UP * (y1 - y0))
+			var e := l * minf(float(r[2]) + tn.overrun, tn.max_length)
+			h.boxes.append({"a": corner, "u": u, "v": v, "e": e, "kind": a.kind})
+	h.done.clear()
+	_build(h)
+
+
+# --- drawing --------------------------------------------------------------------------------------
+
+## The boxes to one mesh (each vertex with its box's map into the unit cube), and the motes' points.
+func _build(h: House) -> void:
+	var b := h.building
+	var made := shaft_mesh(h.boxes)
+	if made.is_empty():
+		h.boxes.clear()
+		if is_instance_valid(h.mesh):
+			h.mesh.visible = false
+		if is_instance_valid(h.motes):
+			h.motes.emitting = false
+			h.motes.visible = false
+		return
+	var mesh: ArrayMesh = made[0]
+	var volume: float = made[1]
+	var cum: PackedFloat32Array = made[2]
+	if not is_instance_valid(h.mesh):
+		h.material = ShaderMaterial.new()
+		h.material.shader = SHAFT_SHADER
+		h.mesh = MeshInstance3D.new()
+		h.mesh.name = "SunShafts"
+		h.mesh.top_level = true
+		h.mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		h.mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		h.mesh.material_override = h.material
+		h.mesh.add_to_group(&"sun_shaft")
+		b.add_child(h.mesh)
+		h.mesh.global_transform = Transform3D.IDENTITY
+	h.mesh.mesh = mesh
+	h.mesh.visible = parts != &"motes"
+	h.volume = volume
+	if parts == &"shafts":
+		return
+	_build_motes(h, cum)
+
+
+## The shafts' mesh (world space): each box's eight corners, its map back to the unit cube in
+## CUSTOM0-2 (the inverse's rows) and its sizes in CUSTOM3. [mesh, volume, cumulative volumes], or
+## [] with no box.
+static func shaft_mesh(boxes: Array) -> Array:
+	var verts := PackedVector3Array()
+	var c0 := PackedFloat32Array()
+	var c1 := PackedFloat32Array()
+	var c2 := PackedFloat32Array()
+	var c3 := PackedFloat32Array()
+	var index := PackedInt32Array()
+	const FACES := [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]]
+	var volume := 0.0
+	var cum := PackedFloat32Array()
+	for box: Dictionary in boxes:
+		var a: Vector3 = box.a
+		var u: Vector3 = box.u
+		var v: Vector3 = box.v
+		var e: Vector3 = box.e
+		var m := Basis(u, v, e)
+		var det := absf(m.determinant())
+		if det < 1e-7:
+			continue
+		volume += det
+		cum.append(volume)
+		var inv := m.inverse()
+		# Rows of the inverse: unit = inv * (p - a).
+		var rows: Array[Vector4] = []
+		for r in 3:
+			var row := Vector3(inv[0][r], inv[1][r], inv[2][r])
+			rows.append(Vector4(row.x, row.y, row.z, -row.dot(a)))
+		var base := verts.size()
+		for k in 8:
+			verts.append(a + (u if k & 1 else Vector3.ZERO) + (v if k & 2 else Vector3.ZERO) + (e if k & 4 else Vector3.ZERO))
+			c0.append_array([rows[0].x, rows[0].y, rows[0].z, rows[0].w])
+			c1.append_array([rows[1].x, rows[1].y, rows[1].z, rows[1].w])
+			c2.append_array([rows[2].x, rows[2].y, rows[2].z, rows[2].w])
+			c3.append_array([1.0, u.length(), v.length(), e.length()])
+		for f: Array in FACES:
+			index.append_array([base + f[0], base + f[1], base + f[2], base + f[0], base + f[2], base + f[3]])
+	if verts.is_empty():
+		return []
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_CUSTOM0] = c0
+	arrays[Mesh.ARRAY_CUSTOM1] = c1
+	arrays[Mesh.ARRAY_CUSTOM2] = c2
+	arrays[Mesh.ARRAY_CUSTOM3] = c3
+	arrays[Mesh.ARRAY_INDEX] = index
+	var flags := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
+			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT) \
+			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+	return [mesh, volume, cum]
+
+
+func _build_motes(h: House, cum: PackedFloat32Array) -> void:
+	var tn := tune()
+	var quality := 1.0 if Settings.sun_dust == &"full" else tn.low_motes
+	var want := clampi(int(h.volume * tn.motes_per_m3 * h.dust * quality), tn.min_motes, tn.max_motes)
+	# Points inside the boxes, by volume (seeded by the building: the same each cast).
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(h.building.name) ^ int(h.volume * 1000.0)
+	var n := 512
+	var img := Image.create_empty(n, 1, false, Image.FORMAT_RGBF)
+	for i in n:
+		var pick := rng.randf() * h.volume
+		var k := cum.bsearch(pick)
+		var box: Dictionary = h.boxes[mini(k, h.boxes.size() - 1)]
+		var p: Vector3 = box.a + (box.u as Vector3) * rng.randf() + (box.v as Vector3) * rng.randf() + (box.e as Vector3) * rng.randf()
+		img.set_pixel(i, 0, Color(p.x, p.y, p.z))
+	var tex := ImageTexture.create_from_image(img)
+	if not is_instance_valid(h.motes):
+		h.process = ParticleProcessMaterial.new()
+		h.process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINTS
+		h.process.direction = Vector3.UP
+		h.process.spread = 180.0
+		h.process.initial_velocity_min = 0.0
+		h.process.initial_velocity_max = tn.mote_drift
+		h.process.gravity = Vector3(0.0, -tn.mote_fall, 0.0)
+		h.process.damping_min = 0.0
+		h.process.damping_max = 0.002
+		h.process.scale_min = 1.0 - tn.mote_size_spread
+		h.process.scale_max = 1.0 + tn.mote_size_spread
+		h.process.turbulence_enabled = true
+		h.process.turbulence_noise_strength = 1.0
+		h.process.turbulence_noise_scale = 1.6
+		h.process.turbulence_noise_speed = Vector3(0.0, 0.0, 0.0)
+		h.process.turbulence_noise_speed_random = 0.1
+		h.process.turbulence_influence_min = tn.turbulence_rest * 0.5
+		h.process.turbulence_influence_max = tn.turbulence_rest
+		h.mote_material = ShaderMaterial.new()
+		h.mote_material.shader = MOTE_SHADER
+		var quad := QuadMesh.new()
+		quad.size = Vector2(tn.mote_size, tn.mote_size)
+		quad.material = h.mote_material
+		h.motes = GPUParticles3D.new()
+		h.motes.name = "DustMotes"
+		h.motes.top_level = true
+		h.motes.local_coords = false
+		h.motes.process_material = h.process
+		h.motes.draw_pass_1 = quad
+		h.motes.lifetime = tn.mote_life
+		h.motes.preprocess = tn.mote_life
+		h.motes.randomness = 1.0
+		h.motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		h.motes.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		h.motes.add_to_group(&"dust_motes")
+		h.building.add_child(h.motes)
+		h.motes.global_transform = Transform3D.IDENTITY
+	h.process.emission_point_texture = tex
+	h.process.emission_point_count = n
+	var box_all := AABB(h.boxes[0].a, Vector3.ZERO)
+	for box: Dictionary in h.boxes:
+		for k in 8:
+			box_all = box_all.expand((box.a as Vector3) + (box.u if k & 1 else Vector3.ZERO) + (box.v if k & 2 else Vector3.ZERO) + (box.e if k & 4 else Vector3.ZERO))
+	h.motes.visibility_aabb = box_all.grow(1.0)
+	# A new count restarts them: only when it's well off.
+	if absf(float(h.motes.amount - want)) > 0.3 * float(h.motes.amount) or not h.motes.emitting:
+		h.motes.amount = want
+		h.motes.restart()
+	h.motes.emitting = true
+	h.motes.visible = true
+
+
+## This frame's sun on a building's shafts and motes.
+func _draw(h: House, sun: DirectionalLight3D) -> void:
+	var shown := h.near and sun != null and sun.visible and sun.light_energy > 0.001 and not h.boxes.is_empty()
+	if is_instance_valid(h.mesh) and h.mesh.visible != (shown and parts != &"motes"):
+		h.mesh.visible = shown and parts != &"motes"
+	if is_instance_valid(h.motes) and h.motes.visible != shown:
+		h.motes.visible = shown
+		h.motes.emitting = shown
+	if not shown:
+		return
+	var tn := tune()
+	var c := sun.light_color.srgb_to_linear() * sun.light_energy
+	var m := h.material
+	m.set_shader_parameter(&"sun_light", Vector3(c.r, c.g, c.b))
+	m.set_shader_parameter(&"sun_dir", -sun.global_basis.z)
+	m.set_shader_parameter(&"gain", tn.shaft_gain * h.dust)
+	m.set_shader_parameter(&"phase_g", tn.phase_g)
+	m.set_shader_parameter(&"phase_share", tn.phase_share)
+	m.set_shader_parameter(&"edge_soft", tn.edge_soft)
+	m.set_shader_parameter(&"penumbra", tn.penumbra)
+	m.set_shader_parameter(&"fade_in", tn.fade_in)
+	m.set_shader_parameter(&"extinction", log(2.0) / maxf(tn.half_length, 0.1) * h.dust)
+	m.set_shader_parameter(&"clump_scale", tn.clump_scale)
+	m.set_shader_parameter(&"clump", tn.clump)
+	m.set_shader_parameter(&"debug", 0.3 if parts == &"debug" else (2.0 if parts == &"debug2" else (3.0 if parts == &"debug3" else 0.0)))
+	m.set_shader_parameter(&"steps", float(tn.steps if Settings.sun_dust == &"full" else tn.low_steps))
+	if is_instance_valid(h.motes):
+		var mm := h.mote_material
+		mm.set_shader_parameter(&"gain", tn.mote_gain)
+		mm.set_shader_parameter(&"lamp_share", tn.mote_lamp)
+		mm.set_shader_parameter(&"phase_g", tn.phase_g)
+		mm.set_shader_parameter(&"phase_share", tn.phase_share)
+		mm.set_shader_parameter(&"min_px", tn.mote_min_px)
+		var s := clampf(h.stir, 0.0, 1.0)
+		var turb := lerpf(tn.turbulence_rest, tn.turbulence_stirred, s)
+		if not is_equal_approx(h.process.turbulence_influence_max, turb):
+			h.process.turbulence_influence_min = turb * 0.5
+			h.process.turbulence_influence_max = turb
+		h.motes.amount_ratio = lerpf(tn.motes_rest, 1.0, s)
+
+
+# --- stirring -------------------------------------------------------------------------------------
+
+## Something stirred the air at `at`: the building it's in gets `amount` of stir.
+func stir_at(at: Vector3, amount: float) -> void:
+	if not active or amount <= 0.0:
+		return
+	for h: House in _houses.values():
+		if is_instance_valid(h.building) and _inside(h.building, at):
+			h.stir = minf(h.stir + amount, 1.5)
+			return
+
+
+func _on_noise(at: Vector3, _loud: float, kind: StringName, _source: Node) -> void:
+	var tn := tune()
+	match kind:
+		&"footsteps":
+			stir_at(at, tn.stir_footstep)
+		&"crash", &"timber", &"scuffle":
+			stir_at(at, tn.stir_crash)
+
+
+## People walking in a near building stir it (every half second: one who moved since).
+func _walkers(h: House) -> void:
+	var tn := tune()
+	for p in get_tree().get_nodes_in_group(&"people"):
+		var n := p as Node3D
+		if n == null or not _inside(h.building, n.global_position):
+			continue
+		var was: Variant = n.get_meta(&"_dust_at") if n.has_meta(&"_dust_at") else null
+		n.set_meta(&"_dust_at", n.global_position)
+		if was is Vector3 and (was as Vector3).distance_to(n.global_position) > 0.3:
+			h.stir = minf(h.stir + tn.stir_walker, 1.5)
+
+
+func _on_member_broken(id: StringName) -> void:
+	if not active:
+		return
+	var sid := StringName(String(id).get_slice("/", 0))
+	for h: House in _houses.values():
+		if is_instance_valid(h.building) and h.building.structure_id == sid:
+			if String(id).contains("/siding/"):
+				h.gaps_due = true
+				h.sun_was = Vector3.ZERO
+			h.stir = minf(h.stir + tune().stir_crash, 1.5)
+			return
+
+
+# --- for the tests, the lab and the bench ---------------------------------------------------------
+
+func house_of(b: FalseFrontBuilding) -> House:
+	return _houses.get(b)
+
+
+func busy() -> bool:
+	for h: House in _houses.values():
+		if h.near and (not h.jobs.is_empty() or h.gaps_due or h.sun_was == Vector3.ZERO):
+			return true
+	return false
+
+
+## Cast everything again now (a dial changed, the clock jumped).
+func redo() -> void:
+	for h: House in _houses.values():
+		h.sun_was = Vector3.ZERO
+		h.jobs.clear()
+		h.gaps_due = true
+		if is_instance_valid(h.building):
+			h.dust = dust_of(h.building)

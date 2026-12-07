@@ -223,6 +223,17 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    `test_searches_under_way_share_one_budget_a_tick`. **Left:** the town's way-finding asked whole in one tick: a
    climb's `routes_from` (14-22 ms), townsfolk fleeing by `fire_route`'s `route_to_point` (10-12 ms, most fights),
    the hunt's `route_to_point` (18); `people_prep` 69-104 ms once in two fights (not found); the gate needs 9 of 12.
+10. **The town's way-finding spread over ticks** (#1604). **Measured and fixed (2026-12-07;**
+   `results/2026-12-07_saloon_b_step10/`**):** the ways asked whole in one tick: the townsfolk's walk back to their
+   places (`_route_home`, 34-35 ms) and their run from the shots (`Reaction._go`, 4-24), the climb's `routes_from`
+   (14-22), the hunt's `route_to_point` (18). **Fixed:** `Waypoints.WayAsk` (`route`/`route_to_point` a straight walk a
+   step, the same questions in the same order; `step_shared` 2 ms a tick shared by every ask), stepped by those
+   callers; the climb search's ways a stage of its own (`no_up` when it ends). A/B in the lab, alternating fight by
+   fight: fights with no frame over 43 ms here **10 of 12 against 8** (the gate, 9 of 12, met), frames over 28 ms 3.9
+   a fight against 6.0, the gang's brains' worst frame 9.3 against 15.6 (median). **The player:** a man may stand a
+   tick or two before he runs or walks back; the same ways. Tests `test_places`' `test_a_stepped_way_is_the_whole_way`,
+   `test_outlaw_climb`'s stepped two. **Left:** `civilian_brain` 41 ms once (a way not spread: chores, MannersAct, the
+   fire's `way_out`), `people_body` 41 ms once (not found), `ballistics` in 7 of the frames over 28 ms.
 
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there

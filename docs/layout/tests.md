@@ -23,9 +23,20 @@
   once after its last test). GameAudio, SpawnQueue and DentWatch (made on the root with no scene) are
   freed after every file; statics that follow a setting are re-applied (`FOLLOWERS`); counters are
   `IGNORED_STATICS`. SceneTreeTimers can't be listed. `--leaks=off` skips it (to replay the old order).
+  Since #1412 it also compares every public static array and dictionary by contents (Missions.forced,
+  StoryState, PeopleGrid.people, SaveGame.pending ...) and puts them back; it compares after the next
+  file's fresh start (what GameReset clears isn't a leak), loads every class with a static first (one first
+  loaded inside a file had nothing to compare with), and prints `orphans` (nodes neither in the tree nor freed).
 - `--shuffle=SEED` (or `random`) runs the files in a seeded order after the shard's split; the nightly
-  (`nightly.yml` "shuffled tests") runs all eight shards shuffled by its run number. Replay a red
-  shard's order exactly with `--files=` (its files up to the red one, in order).
+  (`nightly.yml` "shuffled tests") runs all eight shards shuffled by its run number.
+- **The valley's tests each in their own process** (#1412, `tools/run_shard.py`): CI runs a shard through
+  it: the shard's files in their order, each test that builds the valley (names `valley.tscn`, or a helper
+  that does) alone in a Godot process, the other files together between them. What a valley leaves in the
+  engine (Jolt's bodies and order, timers) can't be listed, and the next valley test went differently in a
+  long run (#1643, #1336). It adds ~6 s a valley test. `--order=` runs files in a given order, `--list`
+  prints a run's files; every run prints its `files:` line first. **Replay a CI shard:**
+  `python3 tools/run_shard.py --replay-shard=K --run=<run id>` (its log's order, its processes, CI's one
+  thread; warns if the checkout isn't the run's commit). `--one-process` runs all in one, as before.
 - **One worker thread** (#1595): CI's test jobs (build.yml, nightly.yml) write an `override.cfg` with
   `worker_pool/max_threads=1` first. Jolt steps the same on any pool, but reports contacts (and which it
   keeps past `max_contacts_reported`) in its threads' order, so a wreck read through them varied run

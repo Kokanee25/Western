@@ -253,6 +253,9 @@ for _name, _batch in shack["dressing"]["batches"].items():
             _e.update(PLACE[_e["id"]])
 shack["dressing"].pop("waiting", None)
 
+# How dusty its rooms are (#1576, SunShafts.dust_of).
+shack["use"] = {"years": 25, "clean": 0.0, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): never swept: rough men a season at a time."}
+
 with open(os.path.join(ROOT, "config", "buildings", "line_shack.json"), "w") as f:
     json.dump(shack, f, indent=1)
     f.write("\n")

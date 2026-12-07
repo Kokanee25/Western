@@ -16,6 +16,8 @@ const Valley := preload("res://experiments/building_lab/line_shack/render_valley
 
 var out_dir := "build/line_shack_renders"
 var only: PackedStringArray = []
+## --hour=H: every view at that hour instead of its own (#1576: the sun through the windows at two times).
+var hour := -1.0
 var size := Vector2i(960, 540)
 var before := false
 
@@ -24,6 +26,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out_dir = a.substr(6)
+		elif a.begins_with("--hour="):
+			hour = float(a.substr(7))
 		elif a.begins_with("--views="):
 			only = a.substr(8).split(",")
 		elif a.begins_with("--size="):
@@ -88,13 +92,15 @@ func _run() -> void:
 		var view: Array = Valley.VIEWS[v]
 		for m in leaves:
 			m.visible = not v.begins_with("inside")
-		clock.set_time(float(view[3]))
+		clock.set_time(hour if hour >= 0.0 else float(view[3]))
 		cam.global_position = frame * (view[0] as Vector3)
 		cam.look_at(frame * (view[1] as Vector3), Vector3.UP)
 		cam.fov = float(view[2])
 		for i in 40:
 			await process_frame
 		await create_timer(5.0).timeout
+		# The lamps' bounces cast (RoomLight: a few a tick, the valley's in one queue, #1615).
+		await load("res://src/render/room_light.gd").settle(self)
 		for i in 8:
 			await process_frame
 		var path := "%s/%s%s.png" % [out_dir, "before_" if before else "", v]

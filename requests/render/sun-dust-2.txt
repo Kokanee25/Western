@@ -1,0 +1,11 @@
+# #1576 round 2 (the sheet for Sean): the shafts at four times round 1's light, the motes at three. Each room off and full at two hours; the motes' film in saloon B's bar room at 16:00 (a shot halfway stirs them).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/store_10 --views=counter,shop --hour=10 --variants=off:sun_dust=2;full:sun_dust=0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/store_14 --views=counter,shop --hour=14 --variants=off:sun_dust=2;full:sun_dust=0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_10 --views=door,bar --hour=10 --variants=off:sun_dust=2;full:sun_dust=0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_16 --views=door,bar --hour=16 --variants=off:sun_dust=2;full:sun_dust=0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker_10 --views=workroom,showroom_front --hour=10 --variants=off:sun_dust=2;full:sun_dust=0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/line_shack/render_lab.gd -- --out=$OUT/shack_off --views=shaft_am,shaft_pm --real --sun-dust=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/line_shack/render_lab.gd -- --out=$OUT/shack_full --views=shaft_am,shaft_pm --real
+@godot --path . --rendering-driver vulkan --fixed-fps 30 -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/film_shot --views=door --hour=16 --film=$OUT/frames --film-secs=12
+@encode $OUT/frames $OUT/motes.mp4 30
+@post 1576

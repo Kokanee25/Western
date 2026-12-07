@@ -1,6 +1,7 @@
 {
  "_doc": "The sheriff's office and jail (#780, the second practice building; the building lab's step 2). Format 1 (../FORMAT.md) with what a one-storey STONE building needs (each part marked NEW, built in step 3). Target sheet: sheet/sheet.jpg (Sean approved 2026-11-11); sizes from this spec only, never off the pictures (the sheet's plan runs the cell wing to the lane and draws the roof as planks: settled here by Sean's words, a short ell and a tin roof). SPACE: facing 0 (a south-side lot: the front faces north onto Main Street, so x runs east from the WEST front corner on the cross street, z south, back from the front wall's outer face). Every outer wall's line is its OUTER face, the stone thickness inside it.",
  "format": 1,
+ "use": {"years": 10, "clean": 0.3, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): the sheriff's office swept now and then; the cells not."},
  "id": "jail",
  "identity": {
   "owner": "the county: the sheriff (an elected man, the town's law and the county's) keeps it, a deputy sleeps in it when there's a man in a cell",

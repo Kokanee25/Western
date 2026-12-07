@@ -5,17 +5,16 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 
 ## The slice's missions (LAYOUT "src/missions", "src/moments")
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's facts in and out, asked at a plain
-  start, each dawn and after a load (`--missions`; tests `Missions.forced`). Played whole (#1390): `test_slice_whole*.gd`. Open: a hideout ridden off from
-  comes back only on a load; `Missions.now` says `evening` on the camp's day till you meet Joe.
+  start, each dawn and after a load (`--missions`; tests `Missions.forced`); a `chain` act's `near` place starts it again
+  as you come back (#1621: the hideout). Played whole (#1390): `test_slice_whole*.gd`. Open: `Missions.now` says
+  `evening` on the camp's day till you meet Joe.
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
   under the crosshair; the doctor leads at your pace. Open: Earl laid on the floor, not "on the table"; carry.street,
   morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
-  **The night after (#1527, #1528; `test_saloon_night_after.gd`):** `NoLawMurder.night_over` at dawn or a sleep lets the
-  table, the scene and its men go (an `act` left anywhere is `_story_on`); saloon B's corner leaves lie back by the wall;
-  a bound man follows your trail (`OutlawBrain._trail`).
+  **The night after (#1527, #1528):** `NoLawMurder.night_over` at dawn or a sleep lets the table and its men go.
 - **The scripts' lines (#1060):** the OK'd scripts' words, callbacks gated on facts. Left: `docs/scripts/CHANGES.md`
   (scenes not built; parts 8-9 wait on Script OK, #1385).
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
@@ -44,8 +43,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Bridge `gf_play saloon_b seed=N` with
   `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-9 done): what moves a body must `wake()` it. Next:
-  way-finding whole in a tick. Traps: GDScript doesn't scale on the pool; lap by renamed wrappers; A/B fight by fight.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-10 done, saloon B's gate met 10 of 12): a way that
+  can wait is a `Waypoints.WayAsk` stepped by `step_shared`. Traps: lap by renamed wrappers; A/B fight by fight.
 
 ## Systems the slice leans on
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`. Who follows you rides with you, or it waits for him (#1530).
@@ -67,9 +66,12 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **No stutter** (#1624, `ShaderWarmup`; `experiments/stutter_lab/`): open: a blast's and a wall shot's last pipelines;
   a first start's ~2 min warm-up.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. A new static holding nodes or
-  world state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
+  world state is cleared in `GameReset.clear_world` (#1584). Left: #1332. Since #1412 public static arrays and dictionaries
+  are compared too, and the valley's tests run each in their own process (`tools/run_shard.py`, CI's shards).
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
   `TownNews.not_down`, ctx `grim`, `FetchHelp.road_name`, `covered`. Missing: a plain pot wording (#1385).
+- **A render's region** (#1615, `ValleyRegion`, LAYOUT "the render tools"): `--region=<place>[,r]` builds only
+  what's near; the labs' renders default to it. Open: the cellar at noon differs by mean ~6 from the whole valley (a 400 m region matches).
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
 ## Open problems
@@ -77,7 +79,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs (valley, sheriff, `sheriff_dies`, coach), the suite shuffled
   (#1326); red opens `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
-- **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py`; ~870; next cut: superseded men.
+- **Pages** (#1658): no web build; Pages is tour.yml's alone (root index + `/tour/`). Web preset kept, unused.
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule; pushes only with `PR_BOT_TOKEN`, else
   asks the session to merge main in; pr_red sweeps held/green-unmerged PRs.
 - **Exports** (#1586): `experiments/` excluded; a lab's hook in the game checks `ResourceLoader.exists`.
@@ -85,7 +87,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members toward N; CI draws differently (#1094). `--only=a,b,c` takes a list; `-- --no-buildings`.
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled; red opens `nightly red`. Trap: a
   `.gdignore` drops its folder from the pack.
-- **Pages** (#1458, #1519): over 900 MB fails `tools/pages_size.py`; ~870; next cut: superseded men.
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule, pushes only with `PR_BOT_TOKEN`
   (else asks the session); pr_red sweeps held/green-unmerged PRs. A run left at "action_required": push an empty commit.
 - **Exports** (#1586): presets exclude `experiments/`; a lab's hook checks `ResourceLoader.exists`.
@@ -93,8 +94,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 ## Traps
 - A collapse that changes with test order: run it after `test_collapse_steady`'s `_churn` (#1357).
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
-- A red only CI shows: replay its shard's earlier files (#1284) on one worker thread, as CI (#1595; `--repeat=N`); fails alike
-  to the digit: the test's own walker loops, or a wall clock (#1568).
+- A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412: its order, processes, one thread;
+  `--repeat=N`); fails alike to the digit: the test's own walker loops, or a wall clock (#1568).
 - A test placing you by a body: mind E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked.
 - Native plugin (#1585): lock with `sync::lock` (recovers poison), never `.lock().unwrap()`; `sort_by` floats with
   `total_cmp`; borrowed work across threads is `pool::each`, never threads spawned per call.

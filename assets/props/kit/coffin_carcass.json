@@ -1,5 +1,5 @@
 {
-  "_doc": "A coffin's carcass being fitted (#1520; the cabinetmaker-undertaker's toe-pincher, Habenstein and Lamers): its pine bottom and the two sides kerfed and bent round the shoulders, no head or foot yet; a handscrew pulls the sides' foot ends in, a bar clamp holds the shoulders, a panel saw laid across its head, shavings in it. 1.95 m long. 5 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "_doc": "A coffin's carcass being fitted (#1520; the cabinetmaker-undertaker's toe-pincher, Habenstein and Lamers): its pine bottom and the two sides kerfed and bent round the shoulders, its head board on (#1552), no foot yet; a handscrew pulls the sides' foot ends in, a bar clamp holds the shoulders, a panel saw laid across its head, shavings in it. 1.95 m long. 6 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "coffin_carcass",
   "kind": "members",
   "fixture": true,
@@ -58,6 +58,14 @@
             "shape": "mesh",
             "model": "coffin_carcass",
             "part": "SawGrip"
+          }
+        },
+        {
+          "look": "pbr:coffin_carcass",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_carcass",
+            "part": "Nuts"
           }
         },
         {
@@ -168,6 +176,31 @@
         "shape": "mesh",
         "model": "coffin_carcass",
         "part": "Wall4"
+      }
+    },
+    {
+      "id": "wall5",
+      "kind": "furniture_frame",
+      "size": [
+        0.382,
+        0.4,
+        0.022
+      ],
+      "at": [
+        -0.975,
+        0.222,
+        0.0
+      ],
+      "rot": [
+        0,
+        90.0,
+        0
+      ],
+      "look": "pbr:coffin_carcass",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_carcass",
+        "part": "Wall5"
       }
     }
   ],

@@ -278,6 +278,28 @@ that leaves the room puts nothing) and `rho` (the mean albedo hit); a zone's fil
 windows' sky spots too (x `fill_window_gain`). Never under `fill_floor` / `fill_day_floor` x the building's own
 constants (`night_ambient`, `day_ambient`, `cellar_fill`). Written as the probe's metas `room_fill_night` /
 `room_fill_day` (DayCycle prefers them) and to the probe while the clock is held. `bounce_fill` 0 is the before.
+**Breaks and fire** (#1629, B3): a member broken or burnt away re-casts the lamps whose rays touched it (`Lamp.touches`;
+a ray that then leaves the building, `_holds`, puts nothing in it), and its hole lowers the enclosure once probed (~0.7 s).
+Char: every refresh `_char_step` re-weighs each lamp's hits at `charred_albedo` (the mean of char.gdshaderinc's squares at
+the member's `Structure.fire_look`), its bounce's gain and `rho` too, and merges its pool again if one moved. Fire:
+`FireSystem.lights()` in a zone's box add `box_flux` (its six axis rays to the box's sides, no casting) x their steady
+`energy` meta to its light (`Zone.fire_flux`). Film and frame times: `experiments/building_lab/saloon_b/break_film.gd`.
+
+**Sun shafts and dust** (#1576, `SunShafts`, `src/render/sun_shafts.gd`; dials `config/sun_shafts.tres`
+`SunShaftTuning`; `Settings.sun_dust` full / low / off, `-- --sun-dust=`, the look panel's `settings.sun_dust`; main adds
+the node after RoomLight and it runs while RoomLight does). Each FalseFrontBuilding within `near` of the camera: its
+apertures are `RoomLight.openings_of` (doors, windows, holes) plus the board gaps between its vertical siding's
+columns (`board_gaps`, 4 mm-30 cm; board-and-batten has none). Each opening is cast in cells (`cell`; a gap in
+`slit_cell` lengths) by three rays a cell (to the sun from outside, through the wall, into the room up to
+`max_length`; glass let through), `rays_per_tick` a physics tick, again when the sun moves `recast_degrees`; lit
+cells merge into oblique boxes along the sun (`shaft_mesh`: one ArrayMesh, each box's inverse map in CUSTOM0-2).
+`sun_shaft.gdshader` marches each pixel's run inside its box (slab test, cut by the depth: the part through the
+floor draws nothing), Henyey-Greenstein forward, soft edges, slow clumps, additive. Motes: one GPUParticles3D a
+building emitting only from points inside the boxes, lit by the shadowed sun alone (`dust_mote.gdshader`, no
+ambient: they show only in a shaft). Dust a building (`dust_of`): its spec's `use.years` / `dust_full_years` and
+`use.clean` (until #1631's wear context gives it). Footsteps, walkers, crashes, shots and blasts inside stir it
+(`stir_*`, easing by `stir_half_life`). `-- --sun-dust-parts=shafts|motes|debug|debug2|debug3` for trials (debug3:
+red where the depth hides the box). Labs take `--hour=H`.
 
 **Instance uniforms** (`InstanceUniforms`, #1260): every instance whose material declares an `instance uniform` holds 16
 slots of the global shader buffer, set or not, seen or not. Forward+ on Vulkan gives 65,536 slots; the Compatibility

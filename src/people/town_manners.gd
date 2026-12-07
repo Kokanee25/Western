@@ -510,10 +510,15 @@ func _look_spots(harlan: Player) -> void:
 				continue
 			var pf: Array = folk.roster.spot_point(spot)
 			var at: Vector3 = pf[0]
-			if man.global_position.distance_to(at) > 5.0 or man.global_position.distance_to(at) < 0.5:
+			var d := man.global_position.distance_to(at)
+			if d > 5.0:
 				continue
 			var in_it := _standing_at(at, man, harlan)
-			if in_it == null:
+			# In it himself (within 0.5 m and nearer it than the other): nothing to mind. Not the
+			# 0.5 m alone: he's "in" within 1 m (FolkDayBook), so a man held off his spot by you
+			# (0.3-0.4 m) was minded only if both looks fell in the 0.3 s he took from 1 m to 0.5 m
+			# (#1604: a few ticks later on his way and the rancher never crowded you).
+			if in_it == null or (d < 0.5 and d <= in_it.global_position.distance_to(at)):
 				continue
 			broke(row_id, in_it, at, {"owner": String(owner), "spot": at, "faces": pf[1]})
 

@@ -62,7 +62,7 @@
   saloon; `route` asks only the first place of the shortest way and a ray down the middle before
   each sweep, the same ways as asking every place, #510; since G5 one search back from the goal
   (`_ways_to`, a heap) and the places asked in order of straight line plus way on: ~1 s -> 10 ms in
-  the valley's town; `_no_step_up` asks a foot's width round a ray that fell between planks), `CivilianBrain` (unarmed townsfolk at a post: hands up, cower, thanks), `TownLife` (the
+  the valley's town; `_no_step_up` asks a foot's width round a ray that fell between planks; both are `WayAsk` run to the end, a straight walk a `step()`, and `step_shared()` spreads one over ticks under a 2 ms budget a tick shared by every ask, #1604: the townsfolk's `Reaction._go` and `_route_home`, the gang's hunt), `CivilianBrain` (unarmed townsfolk at a post: hands up, cower, thanks), `TownLife` (the
   test street's people: storekeeper, barkeep, and the gang with a day's `agenda`; U brings them in;
   the riders' bodies are built while the street loads and wait out of the tree in `_waiting`, so
   `bring_gang` only adds them with their brains, #488; `tools/gang_frame.gd` holds its frame).

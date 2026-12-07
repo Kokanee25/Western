@@ -231,6 +231,11 @@ func end_small_fire(entry: Dictionary) -> void:
 	spills.erase(entry)
 
 
+## The fire's lights now (RoomLight counts those in a room in its fill, #1629).
+func lights() -> Array[OmniLight3D]:
+	return _lights
+
+
 func burning_members() -> Array[StructureMember]:
 	var out: Array[StructureMember] = []
 	for m: StructureMember in active:

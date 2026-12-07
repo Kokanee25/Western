@@ -36,6 +36,10 @@ func before_each() -> void:
 	await physics_frames(2)
 
 
+func after_all() -> void:
+	OutlawBrain.d_fixes = OutlawBrain.D_FIXES.duplicate()  # (the dial back for the next file: #1412's auditor)
+
+
 func after_each() -> void:
 	Events.callout.disconnect(_on_callout)
 	world.queue_free()

@@ -55,7 +55,23 @@
           "draw": {
             "shape": "mesh",
             "model": "floor_litter",
+            "part": "Ends"
+          }
+        },
+        {
+          "look": "pbr:floor_litter",
+          "draw": {
+            "shape": "mesh",
+            "model": "floor_litter",
             "part": "Nails"
+          }
+        },
+        {
+          "look": "pbr:floor_litter",
+          "draw": {
+            "shape": "mesh",
+            "model": "floor_litter",
+            "part": "Fine"
           }
         }
       ]

@@ -1,6 +1,7 @@
 {
  "_doc": "The church of Salt Creek (#1142, the building lab; tools/buildings/church_spec.py writes this file): a white frame church, 28 x 44 ft, gable front facing the lane, a three-stage bell tower over its porch with a real bell, pointed windows, pews, a chancel on a low platform. Sizes by the spec, never the sheet's pictures (experiments/building_lab/church/sheet).",
  "format": 1,
+ "use": {"years": 6, "clean": 0.6, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): swept for Sunday."},
  "id": "church",
  "identity": {
   "owner": "the town's families; a circuit preacher on alternate Sundays, the schoolmarm leads the hymns between",

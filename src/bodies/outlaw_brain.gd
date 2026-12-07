@@ -270,6 +270,7 @@ var _fight_from := -1.0  # when this fight started (his clock), -1 not in one
 var _leader_t := 0.0
 var _leader_near := false
 var _hunt_way: Array[Vector3] = []  # variant D's hunt_way: his way to where he last knew you
+var _hunt_ask: Waypoints.WayAsk = null  # that way being asked, a piece a tick (#1604)
 var _hunt_to := Vector3.INF
 var _hunt_t := 0.0
 var _press := 0.0  # variant D's press: seconds left coming at him
@@ -2124,10 +2125,11 @@ func _hunt(delta: float, t: Node3D) -> void:
 		# By the town's ways (out of the door and along the walk, round the bar), not into the wall
 		# between: the way's worked out again when the spot he's after moves, or every 2 s.
 		_hunt_t -= delta
-		if _hunt_t <= 0.0 or _hunt_to.distance_to(spot) > 1.0 or _hunt_way.is_empty():
+		_step_hunt_ask()
+		if _hunt_ask == null and (_hunt_t <= 0.0 or _hunt_to.distance_to(spot) > 1.0 or _hunt_way.is_empty()):
 			_hunt_t = 2.0
 			_hunt_to = spot
-			_hunt_way = _town().route_to_point(World.space(body), body.global_position, spot, _exclude(t))
+			_ask_hunt_way(spot, t)
 		if not _hunt_way.is_empty() and body.walk_to(_hunt_way[0], walk_speed * 1.3, delta) and _hunt_way.size() > 1:
 			_hunt_way.pop_front()
 	elif body.global_position.distance_to(flat) > 1.5:
@@ -2137,6 +2139,23 @@ func _hunt(delta: float, t: Node3D) -> void:
 		_look_round += delta
 		body.global_rotation.y += delta * 1.2
 		body.aim_pitch = 0.0
+
+
+## His hunt's way to `to` by the town's ways, asked a piece a tick under the shared budget (#1604:
+## whole, 18 ms of one tick in saloon B's fight): till it's found he walks the way he had (none, and
+## he stands those ticks).
+func _ask_hunt_way(to: Vector3, t: Node3D) -> void:
+	if not ways_spread:
+		_hunt_way = _town().route_to_point(World.space(body), body.global_position, to, _exclude(t))
+		return
+	_hunt_ask = Waypoints.WayAsk.to_point(_town(), World.space(body), body.global_position, to, _exclude(t))
+	_step_hunt_ask()
+
+
+func _step_hunt_ask() -> void:
+	if _hunt_ask != null and _hunt_ask.step_shared():
+		_hunt_way = _hunt_ask.result
+		_hunt_ask = null
 
 
 func _exclude(t: Node3D = null) -> Array[RID]:
@@ -2199,7 +2218,10 @@ func _climb_choose(eye: Vector3, why: String) -> bool:
 	_climbed_at = _now
 	var feet := eye + Vector3.DOWN * 1.6
 	var s := Cover.climb_search(body.get_parent() as Node3D, body.global_position, eye, feet, _exclude(t), _think, _town(), tune)
-	if not Cover.has_up(s):
+	# Whether there's a floor up there he can get to is known once its ways are asked, a piece a
+	# tick (#1604: whole, 14-22 ms of one tick): till then he keeps his cover; none, and he does
+	# what he'd have done (`_stale_move`), those ticks later.
+	if not ways_spread and not Cover.has_up(s):
 		return false
 	if _has(&"posts"):
 		s._ctx["narrow"] = true
@@ -2225,6 +2247,21 @@ func _climb_choose(eye: Vector3, why: String) -> bool:
 	return true
 
 
+## His cover gone stale and not going up: a friend going round, he stays and keeps the man busy;
+## else he looks for other cover, with friends there to keep the man's head down right round on him.
+func _stale_move(eye: Vector3, stale: String) -> void:
+	if crew.someone_flanking(_now):
+		return
+	_flanking = crew.any_in_earshot(_now) and mood == Mood.FIGHTING
+	_seek_cover(eye, cover.at, FLANK_TRAVEL if _flanking else 11.0, FLANK_ANGLE if _flanking else 3.0,
+			stale + (", friends to keep your head down" if _flanking else ""))
+
+
+## The town's ways he asks (a climb search's, the hunt's) asked a piece a tick under one shared budget
+## (#1604); off only for the lab's A/B (GF_WAYS_SPREAD=0).
+static var ways_spread := true
+
+
 ## Going up for height (variant D's `climb`, #572): the dials (config/climb.tres).
 static func climb_tuning() -> ClimbTuning:
 	if _climb_tuning == null:
@@ -2237,9 +2274,15 @@ func _step_search() -> void:
 	if _search == null or not _search.step_shared(40):
 		return
 	var spot := _search.result
+	var no_up := _search_climb and _search.no_up()
 	_search = null
 	var was_climb := _search_climb
 	_search_climb = false
+	if no_up:
+		# No floor up there he can get to (its ways asked these last ticks): what he'd have done.
+		if tactic == Tactic.HIDDEN and not cover.is_empty():
+			_stale_move(_search_eye, _search_why)
+		return
 	if spot.is_empty() and was_climb:
 		# Nowhere up there he can get to that's any good: an ordinary look round from here instead.
 		if tactic == Tactic.HIDDEN and not cover.is_empty():
@@ -2336,13 +2379,8 @@ func _hide(delta: float, eye: Vector3) -> void:
 		_flank_after = _think.randf_range(10.0, 18.0)
 		if _climb_choose(eye, stale):
 			pass  # up the stair for height (variant D's `climb`, #572)
-		elif crew.someone_flanking(_now):
-			pass  # a friend's going round: he stays and keeps the man busy
 		else:
-			# With friends there to keep the man's head down, he goes right round on him.
-			_flanking = crew.any_in_earshot(_now) and mood == Mood.FIGHTING
-			_seek_cover(eye, cover.at, FLANK_TRAVEL if _flanking else 11.0, FLANK_ANGLE if _flanking else 3.0,
-					stale + (", friends to keep your head down" if _flanking else ""))
+			_stale_move(eye, stale)
 	if covering > 0.0 and suppressed <= 0.0:
 		_tactic_time = minf(_tactic_time, 0.25)
 	if not _step.is_empty():
@@ -3496,9 +3534,10 @@ func _press_fight(delta: float, t: Node3D) -> void:
 	var to := t.global_position - body.global_position
 	to.y = 0.0
 	if to.length() > PRESS_NEAR and _town() != null:
-		if _hunt_way.is_empty() or _hunt_t <= 0.0:
+		_step_hunt_ask()
+		if _hunt_ask == null and (_hunt_way.is_empty() or _hunt_t <= 0.0):
 			_hunt_t = 1.0
-			_hunt_way = _town().route_to_point(World.space(body), body.global_position, t.global_position, _exclude(t))
+			_ask_hunt_way(t.global_position, t)
 		_hunt_t -= delta
 		if not _hunt_way.is_empty() and body.walk_to(_hunt_way[0], walk_speed * 1.4, delta, false) and _hunt_way.size() > 1:
 			_hunt_way.pop_front()

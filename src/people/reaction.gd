@@ -123,6 +123,7 @@ var _look_for := 0.0
 var _calm_need := 0.0
 var _target := Vector3.INF
 var _route: Array[Vector3] = []
+var _way_ask: Waypoints.WayAsk = null  # `_go`'s way being asked, a piece a tick (#1604)
 var _speed := WALK
 var _stuck := 0.0
 var _last := Vector3.INF
@@ -267,6 +268,7 @@ func drop(keep_shaken := true) -> void:
 	far_down = null
 	stage = Stage.NONE
 	_route.clear()
+	_way_ask = null
 	_target = Vector3.INF
 	if brain.mood in [CivilianBrain.Mood.ALARMED, CivilianBrain.Mood.WATCHING, CivilianBrain.Mood.RUNNING, CivilianBrain.Mood.COWERING]:
 		brain.mood = CivilianBrain.Mood.SHAKEN
@@ -360,6 +362,7 @@ func _end() -> void:
 		brain.returning = true
 	stage = Stage.NONE
 	_route.clear()
+	_way_ask = null
 	_target = Vector3.INF
 
 
@@ -405,6 +408,7 @@ func _decide() -> void:
 	var shots_lately := brain.senses != null and not brain.senses.last_sound([&"gunshot"], SHOOTER_GONE).is_empty()
 	_target = Vector3.INF
 	_route.clear()
+	_way_ask = null
 	_arrived = false
 	_wait = 0.0
 	_speed = WALK
@@ -489,6 +493,7 @@ func _decide() -> void:
 		choice = &"watch"
 		_target = Vector3.INF
 		_route.clear()
+		_way_ask = null
 	# Would have run but for the shots still going: once they stop, he may yet.
 	_run_later = choice != &"run" and choice in [&"watch", &"gawk", &"carry_on", &"help"] and _runner_kind() and shots_lately
 
@@ -528,7 +533,7 @@ func _try_run() -> bool:
 	_breathing = man.physiology.alive
 	_calm_need = INF
 	_run_look = RUN_LOOK
-	_go(_errand_point(), RUN)
+	_go(_errand_point(), RUN, true)
 	brain.fetch.running(man, StringName(e.to), _route_length())
 	brain.say_line(brain.fetch.off_line(StringName(e.to), String(man.person_id)))
 	return true
@@ -588,6 +593,7 @@ func _run_step(delta: float) -> bool:
 		brain.fetch.arrived(man, brain, StringName(errand.to), shot, _breathing)
 		_target = Vector3.INF
 		_route.clear()
+		_way_ask = null
 		_arrived = true
 		quiet = 0.0
 		_calm_need = CALM_WATCH
@@ -679,18 +685,44 @@ func _on_errand() -> bool:
 	return since < ERRAND and brain.post != Vector3.INF and body.global_position.distance_to(brain.post) > 1.0
 
 
-func _go(point: Vector3, speed: float) -> void:
+## Off to `point`. By the town's places when it's further than a step, the way asked a piece a tick
+## under the shared budget (`Waypoints.WayAsk.step_shared`; #1604: whole, a crowd's townsfolk running
+## at the first shots were 10-12 ms of one tick): till it's found he keeps on the way he was on (none,
+## and he stands those ticks, as a man taking it in). `now`: the way at once (its length is wanted).
+func _go(point: Vector3, speed: float, now := false) -> void:
 	_target = point
 	_speed = speed
-	_route.clear()
+	_way_ask = null
 	if brain.places != null and body.global_position.distance_to(point) > 1.5:
-		_route = FireFlight.route(brain.places, body, point)
+		if Waypoints.spread and not now:
+			_way_ask = FireFlight.route_ask(brain.places, body, point)
+			if _way_ask != null and not _way_ask.step_shared():
+				_stuck = 0.0
+				_arrived = false
+				return
+			_route = FireFlight.route_found(_way_ask, point)
+			_way_ask = null
+		else:
+			_route = FireFlight.route(brain.places, body, point)
 	else:
+		_route.clear()
+		_way_ask = null
 		_route.append(point)
 	_stuck = 0.0
 	_detours = 0
 	_last = body.global_position
 	_arrived = false
+
+
+## The way `_go` is asking stepped; found, he takes it.
+func _step_way() -> void:
+	if _way_ask == null or not _way_ask.step_shared():
+		return
+	_route = FireFlight.route_found(_way_ask, _target)
+	_way_ask = null
+	_stuck = 0.0
+	_detours = 0
+	_last = body.global_position
 
 
 func _act(delta: float) -> void:
@@ -706,8 +738,13 @@ func _act(delta: float) -> void:
 			body.face(p)
 		return
 	if not _arrived and _target != Vector3.INF:
+		_step_way()
 		if not body.physiology.can_stand():
 			_arrived = true
+		elif _route.is_empty():
+			body.set_pose(&"stand")  # his way still being asked, and none before it
+			body.face(p)
+			return
 		else:
 			brain.mood = CivilianBrain.Mood.RUNNING if _speed > 2.4 else CivilianBrain.Mood.WATCHING
 			body.set_pose(&"stand")
@@ -732,7 +769,7 @@ func _act(delta: float) -> void:
 				_stuck = 0.0
 				if there:
 					_detours = 0
-				if _route.is_empty():
+				if _route.is_empty() and _way_ask == null:
 					_arrived = true
 			if choice == &"back_away":
 				body.face(p)  # backs off, his eyes on the gun
