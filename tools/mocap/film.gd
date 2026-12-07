@@ -5,7 +5,7 @@ extends SceneTree
 ## man and then his feet close. Also the game-side check: each man's feet measured while he plays
 ## (the standing feet's slide, the lowest sole, how far the game's feet are from the clean pass's), one line a clip.
 ##   xvfb-run -a godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/mocap/film.gd -- \
-##       --raw=DIR --clean=DIR --out=DIR [--only=a,b] [--man=bold_cowboy_s3_talking] [--size=960x540] [--measure]
+##       --raw=DIR --clean=DIR --out=DIR [--only=a,b] [--man=private/sean_metahuman_t1_lod1] [--size=960x540] [--measure]
 ## Frames: DIR/frames/%05d.png, 30 a second (tools/mocap/film.sh makes the mp4).
 
 var vp: SubViewport
@@ -28,7 +28,10 @@ func _run() -> void:
 	var clean := ""
 	var out := "/tmp/mocap_film"
 	var only := []
-	var man := "bold_cowboy_s3_talking"
+	# The man the game's people are (the MetaHuman townsman when he's laid in, #1683), else a Studio man.
+	var man: String = load("res://tools/mocap/clean_clips.gd").default_model()
+	if man == "":
+		man = "bold_cowboy_s3_talking"
 	var size := Vector2i(960, 540)
 	var measure := false
 	for a in OS.get_cmdline_user_args():
@@ -49,7 +52,7 @@ func _run() -> void:
 			measure = true
 	DirAccess.make_dir_recursive_absolute(out + "/frames")
 	root.get_node("/root/Settings").set("library_motion", false)
-	mc = MocapClean.new()
+	mc = MocapClean.new({}, StringName(man))
 	_stage(size)
 	var body_script = load("res://src/bodies/human_body.gd")
 	for i in 2:
