@@ -47,6 +47,8 @@ jobs:
           echo "=== A: process 6's order"
           $G --headless --fixed-fps 60 -s res://tests/run_tests.gd -- --order=test_outlaw_climb.gd,test_parts_sync.gd,test_people_rest.gd > a.log 2>&1 || true
           grep -v "^  \(pelvis\|abdomen\|chest\|neck\|head\|upper\|forearm\|hand\|thigh\|shin\|foot\)" a.log | grep "DIAG\|ok \|FAIL" | head -60
+          echo "=== A state"
+          grep "^STATE" a.log
           echo "=== A parts"
           awk '/^DIAG|^  (ok|FAIL)/{on=($0 ~ /^DIAG f=(1|61|241|421|475|481) /)} on' a.log | head -200
           echo "=== B: test_people_rest alone"

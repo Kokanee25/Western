@@ -115,6 +115,12 @@ func _diag(man: HumanBody, f: int) -> void:
 				rb.angular_velocity.length(), rb.global_position.x, rb.global_position.y, rb.global_position.z,
 				int(rb.sleeping), rb.mass, rb.inertia])
 	print("DIAG f=%d %s %s\n  %s" % [f, man.name, man.rest_reason(), "\n  ".join(out)])
+	if f == 1:
+		var st := {}
+		for k: StringName in man.parts:
+			var rb := man.parts[k] as RigidBody3D
+			st[String(k)] = [rb.global_transform, rb.linear_velocity, rb.angular_velocity]
+		print("STATE " + var_to_str(st).replace("\n", " "))
 
 
 ## Each reason (and, for "moving", each piece awake) that kept him from rest while `_settled` waited.
