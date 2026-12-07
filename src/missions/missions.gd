@@ -157,6 +157,7 @@ static func now(day: int) -> StringName:
 ## [{id, opts, now}]: `now` true to start at once, else once the clock's in its hours (and its facts
 ## still hold then). A new game brings the `at_start` acts; dawn the `table` ones due today; a load
 ## those, and a `chain` act whose facts stand (started again as its retry: on a load nothing's mid-act).
+## (In play, a `chain` act with a `near` place starts again as you come back to it: `near_due`.)
 static func due(when: StringName, day: int) -> Array:
 	var out: Array = []
 	for a: Dictionary in acts():
@@ -178,6 +179,27 @@ static func due(when: StringName, day: int) -> Array:
 					o["world_kept"] = true  # (the save's clock and world, not a set-up's: #1530)
 					out.append({"id": StringName(a.id), "opts": o, "now": true})
 	return out
+
+
+## The `chain` act left unfinished whose `near` place you've come back to (#1621: the hideout ridden or
+## walked off mid-fight came back only on a load): `xz` where you are, `how` &"walked" or &"rode".
+## {id, opts} ({} if none): the act's facts still stand and you're within its `m` of the place; its
+## `opts` plus the `how` ones, and `back` = how. The distance first (cheap), the facts after.
+static func near_due(xz: Vector2, day: int, how: StringName) -> Dictionary:
+	for a: Dictionary in acts():
+		var nr: Dictionary = a.get("near", {})
+		if nr.is_empty() or String(a.get("by", "")) != "chain":
+			continue
+		var at := ValleyLayout.main().place_at(String(nr.get("place", "")))
+		if at == Vector2.ZERO or xz.distance_to(at) > float(nr.get("m", 0.0)):
+			continue
+		if not ready(a, day):
+			continue
+		var o := opts_of(nr.get("opts", {}))
+		o.merge(opts_of(nr.get(String(how), {})), true)
+		o["back"] = String(how)
+		return {"id": StringName(a.id), "opts": o}
+	return {}
 
 
 ## A retry (Enter after a lost try): `id` starts again on the next valley built, with its `retry`
