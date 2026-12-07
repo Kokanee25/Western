@@ -1,0 +1,2 @@
+# #1652 U14 (retry: the first pod's xvfb failed and godot hung): the undertaker's workroom, the six critic views on the GPU
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=/job/out/undertaker --views=workroom,workroom_east,workroom_west,bench,bench_close,lid

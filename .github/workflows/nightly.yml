@@ -8,7 +8,8 @@ name: Nightly soak
 # round at a gallop, sticks and holes). Then the smoke test from source on the valley and each
 # mission (src/debug/smoke_test.gd: the valley with the Missions table on, and each act of the slice
 # by its --mission= flag: the road, No Law's night, the sheriff's last day, the funeral, No Justice's
-# camp, hideout and cabin; and the coach heist). And the whole test suite in a shuffled order (#1326). A red night opens (or adds to) an issue labelled `nightly red`.
+# camp, hideout and cabin; and the coach heist). And the whole test suite in a shuffled order (#1326). And saloon
+# B's 12 fights under their frame gate (#1667: experiments/gunfight_lab/gate.py). A red night opens (or adds to) an issue labelled `nightly red`.
 
 on:
   schedule:
@@ -18,6 +19,9 @@ on:
       minutes:
         description: Minutes of game time
         default: "240"
+      legs:
+        description: "all, or one leg alone: saloon_b (to try the gate on a branch)"
+        default: "all"
 
 env:
   GODOT_VERSION: "4.7.2"
@@ -51,7 +55,7 @@ jobs:
 
   soak:
     needs: changed
-    if: needs.changed.outputs.run == 'true'
+    if: needs.changed.outputs.run == 'true' && (github.event.inputs.legs || 'all') == 'all'
     strategy:
       fail-fast: false
       matrix:
@@ -153,7 +157,7 @@ jobs:
   # stick, a fire and a shot; any error, nobody in the valley, or a mission that never started fails it.
   smoke:
     needs: changed
-    if: needs.changed.outputs.run == 'true'
+    if: needs.changed.outputs.run == 'true' && (github.event.inputs.legs || 'all') == 'all'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -224,7 +228,7 @@ jobs:
   # main. The leak check runs as on every run. Red opens the `nightly red` issue below.
   shuffled:
     needs: changed
-    if: needs.changed.outputs.run == 'true'
+    if: needs.changed.outputs.run == 'true' && (github.event.inputs.legs || 'all') == 'all'
     strategy:
       fail-fast: false
       matrix:
@@ -281,10 +285,72 @@ jobs:
           python3 tools/run_shard.py --godot="$HOME/godot/godot" \
               --shard=${{ matrix.shard }}/8 --shuffle=${{ github.run_number }}
 
+  # Saloon B's fight under its gate (#1667, sixty people step 11; the brief's "a nightly bench leg holds it
+  # there"): its 12 fights (seeds 1-4, hold, cover, push) by the game's own milliseconds (--wallclock),
+  # one game at a time. Red when fewer than 9 of 12 have no frame over the gate: 43 ms on the workspace
+  # it was set on (28 at Sean's), scaled to this runner by the fights' calm second (experiments/gunfight_lab/gate.json).
+  # By hand on a branch with legs=saloon_b it runs alone, on that branch.
+  saloon_b:
+    needs: changed
+    if: needs.changed.outputs.run == 'true' && contains(fromJSON('["all", "saloon_b"]'), github.event.inputs.legs || 'all')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: nightly-saloon-b-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4   # the night's: main; by hand: the branch it was run on
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSLO "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          rm ./*.zip
+
+      - name: Build the native plugin (Linux)
+        uses: ./.github/actions/native-build
+        with:
+          target: x86_64-unknown-linux-gnu
+          tests: "false"
+
+      - name: Import project
+        run: ~/godot/godot --headless --import || true
+
+      - name: The 12 fights
+        run: |
+          echo "machine: $(nproc) cores, $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
+          mkdir -p build && head -1 /proc/stat > build/stat_before.txt   # the cores' time, steal included (a shared machine's stalls)
+          GODOT="$HOME/godot/godot" python3 experiments/gunfight_lab/run.py --scenarios=saloon_b --hours=night \
+              --weapons=revolver --styles=hold,cover,push --variant=D --seeds=1-4 --fixes=all --jobs=1 --wallclock \
+              --out=build/saloon_b
+          read -r _ u n s i w q sq st _ < build/stat_before.txt; read -r _ u2 n2 s2 i2 w2 q2 sq2 st2 _ < <(head -1 /proc/stat)
+          t=$(( (u2+n2+s2+i2+w2+q2+sq2+st2) - (u+n+s+i+w+q+sq+st) ))
+          echo "stolen by the host during the fights: $(( 1000 * (st2-st) / (t>0?t:1) )) per mille of the cores' time" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: The gate
+        if: ${{ !cancelled() }}   # a fight that crashed has no record: it fails the gate, not the step before
+        run: python3 experiments/gunfight_lab/gate.py build/saloon_b --summary="$GITHUB_STEP_SUMMARY" --dump
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saloon-b-fights
+          path: build/saloon_b
+
   # A red night says so where Sean looks (#863: the soak was red two weeks and blocked nothing):
   # an issue labelled `nightly red`, or a comment on the one still open.
   red:
-    needs: [soak, smoke, shuffled]
+    needs: [soak, smoke, shuffled, saloon_b]
     if: failure()
     runs-on: ubuntu-latest
     permissions:
@@ -294,7 +360,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          body="The nightly soak, smoke or shuffled tests failed on main ($GITHUB_SHA): $RUN"
+          body="The nightly soak, smoke, shuffled tests or saloon B's fight gate failed on main ($GITHUB_SHA): $RUN"
           open=$(gh issue list -R "$GITHUB_REPOSITORY" --label "nightly red" --state open --json number -q '.[0].number // ""')
           if [ -n "$open" ]; then
             gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "Red again. $body"
