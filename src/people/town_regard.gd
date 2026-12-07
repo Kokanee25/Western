@@ -25,8 +25,11 @@ const SHOWS := {&"warm": &"nod", &"wary": &"look_away", &"cold": &"turn", &"afra
 
 var folk: ValleyFolk
 var dials: Dictionary = {}
-## Who's shown him this pass (pid -> true), till Harlan's `show_m` + `show_clear_m` off.
+## Who's shown him this pass (pid -> {band, day, t}), till Harlan's `show_m` + `show_clear_m` off; shown
+## again once his band has changed or the town's day has (#1679: the night's deeds showed nothing the next
+## evening to a man who never went off), and a cold or afraid man again every `again_s` you stay by him.
 var shown := {}
+var _t := 0.0
 ## What was shown: [pid, band, show].
 var log: Array = []
 var _look := 0.0
@@ -252,10 +255,12 @@ func town_band() -> StringName:
 ## pass shows him his band. Harlan `show_clear_m` further off and he may again next time.
 func step(delta: float, harlan: Node3D) -> void:
 	_look -= delta
+	_t += delta
 	if _look > 0.0 or folk == null or harlan == null:
 		return
 	_look = _d("look_s", 0.25)
 	var near := _d("show_m", 7.0)
+	var day := folk.town_day()
 	for pid: StringName in folk.people:
 		var man: HumanBody = folk.people[pid]
 		if man == null or not is_instance_valid(man):
@@ -264,19 +269,31 @@ func step(delta: float, harlan: Node3D) -> void:
 		if d > near + _d("show_clear_m", 5.0):
 			shown.erase(pid)
 			continue
-		if shown.has(pid) or d > near or folk.state.get(pid) != &"in" or folk._person(pid).has("act") \
-				or not folk._person(pid).has("day"):
+		if d > near or folk.state.get(pid) != &"in" or folk._person(pid).has("act") or not folk._person(pid).has("day"):
 			continue  # (the day folk only: No Law's set men keep to their cards)
+		var bd := band(pid)
+		if not _due(pid, bd, day):
+			continue
 		var b := man.get_node_or_null(^"Brain") as CivilianBrain
 		if b == null or not b.can_show():
 			continue
 		if b.senses != null and not b.senses.sees(harlan):
 			continue
-		var bd := band(pid)
-		shown[pid] = true
+		shown[pid] = {"band": bd, "day": day, "t": _t}
 		var what: StringName = SHOWS[bd]
 		b.show_regard(what, harlan)
 		log.append([String(pid), String(bd), String(what)])
+
+
+## Is a show of `bd` due from `pid`: not shown this pass, or shown in another band or on another day, or
+## (cold, afraid) `again_s` since.
+func _due(pid: StringName, bd: StringName, day: int) -> bool:
+	var was: Variant = shown.get(pid)
+	if not (was is Dictionary):
+		return true
+	if StringName(String(was.band)) != bd or int(was.day) != day:
+		return true
+	return bd in [&"cold", &"afraid"] and _t - float(was.t) >= _d("again_s", 30.0)
 
 
 ## For the bridge's `read regard`: each man's band and numbers, and the town's.
