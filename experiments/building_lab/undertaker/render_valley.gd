@@ -91,6 +91,13 @@ func _run() -> void:
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
 	settings.set_world(&"valley")
+	# Only this building's part of the valley is built (#1615, ValleyRegion: its lot and the next door
+	# by 30 m when every view is inside, 60 m else; `--region=all` for the whole valley).
+	var cams := []
+	for v: String in VIEWS:
+		if only.is_empty() or only.has(v):
+			cams.append(VIEWS[v][0])
+	load("res://src/world/valley_region.gd").for_render("undertaker", cams)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -130,6 +137,7 @@ func _run() -> void:
 	for i in 40:
 		await physics_frame
 	print("lamps in the building: %d" % building.find_children("*", "OilLamp", true, false).size())
+	print(load("res://src/world/valley_region.gd").memory_line("loaded"))
 	var vp_rid := vp.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp_rid, true)
 	var cpu_lines: PackedStringArray = []
@@ -152,6 +160,8 @@ func _run() -> void:
 			for i in 40:
 				await process_frame
 			await create_timer(5.0).timeout
+			# The lamps' bounces cast (RoomLight: a few a tick, the valley's in one queue, #1615).
+			await load("res://src/render/room_light.gd").settle(self)
 			for i in 8:
 				await process_frame
 			var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
@@ -164,9 +174,12 @@ func _run() -> void:
 				var line := "%s: render CPU median %.2f ms here, %.2f at Sean's (x0.65); %d draws" % [v, ms[15], ms[15] * 0.65, draws]
 				print(line)
 				cpu_lines.append(line)
+			if "--dump-light" in OS.get_cmdline_user_args():
+				_dump_light(vp, cam)
 			var path := "%s/%s%s.png" % [out_dir, v, "" if var_[0] == "" else "_" + String(var_[0])]
 			vp.get_texture().get_image().save_png(path)
 			print("saved %s (%d draws)" % [path, draws])
+			print(load("res://src/world/valley_region.gd").memory_line(v))
 	if cpu:
 		FileAccess.open(out_dir + "/cpu.txt", FileAccess.WRITE).store_string("\n".join(cpu_lines) + "\n")
 	quit()
@@ -188,3 +201,31 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 	var rl := root.get_tree().get_first_node_in_group(&"room_light")
 	if rl:
 		rl.call(&"redo")
+
+
+## The light as the picture's taken (`--dump-light`, #1615: the region's light against the whole valley's).
+func _dump_light(vp: SubViewport, cam: Camera3D) -> void:
+	var we := vp.find_child("WorldEnvironment", true, false) as WorldEnvironment
+	var env := we.environment if we else null
+	if env:
+		print("LIGHT env exposure %.4f ambient %.4f sky %.3f fog %.5f vol %.5f vol_on %s ssao %s ssil %s glow %s" % [env.tonemap_exposure,
+				env.ambient_light_energy, env.ambient_light_sky_contribution, env.fog_density, env.volumetric_fog_density,
+				env.volumetric_fog_enabled, env.ssao_enabled, env.ssil_enabled, env.glow_enabled])
+	var ca: CameraAttributes = cam.attributes if cam.attributes else (we.camera_attributes if we else null)
+	if ca:
+		print("LIGHT attributes exposure_multiplier %.4f" % ca.exposure_multiplier)
+	var near := []
+	for k in ["OmniLight3D", "SpotLight3D", "DirectionalLight3D", "ReflectionProbe", "FogVolume", "Decal"]:
+		for n: Node3D in vp.find_children("*", k, true, false):
+			var d := n.global_position.distance_to(cam.global_position)
+			if not n.is_visible_in_tree() or (d > 25.0 and k != "DirectionalLight3D"):
+				continue
+			var e := ""
+			if n is Light3D:
+				e = "energy %.3f shadow %s colour %s" % [(n as Light3D).light_energy, (n as Light3D).shadow_enabled, (n as Light3D).light_color]
+			elif n is ReflectionProbe:
+				e = "ambient %.3f %s" % [(n as ReflectionProbe).ambient_color_energy, (n as ReflectionProbe).ambient_color]
+			near.append("%s %s d %.1f %s" % [k, n.get_path(), d, e])
+	near.sort()
+	for l in near:
+		print("LIGHT " + l)

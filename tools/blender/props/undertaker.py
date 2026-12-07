@@ -895,7 +895,7 @@ def melt_sawdust():
     metal.export_baked("melt_sawdust", [(merged("Heap", heap + crumbs), "sawdust_melt"), (water, None), (damp, None)], size=1024, recalc_normals=True)
 
 
-def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None, seg=14, drift=None, t=0.0006):
+def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None, seg=14, drift=None, t=0.0006, nv=2):
     """A plane shaving (#1511: thin helices read "chain"): a ribbon `w` wide (along its curl's axis, x) and `t` thick
     (#1552, U12's critic: at 1.2 mm the curls read "pasta": a plane's shaving is a few tenths of a mm),
     curled `turns` times round that axis from radius r0, opening as it unrolls, squashed `flat` (lying, trodden); its
@@ -913,7 +913,7 @@ def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None,
         r_ = r0 * (1.0 + 1.3 * u * u)   # unrolling to a long tail
         s_ = (v - 0.5) * w * (0.7 + 0.3 * math.sin(u * math.pi))
         return (s_ + drift * u * T, r_ * math.sin(t) * flat, r_ * math.cos(t))
-    p = skin("r", f, max(8, int(turns * seg)), 2, t)
+    p = skin("r", f, max(min(8, seg), int(turns * seg)), nv, t)   # (a chip's seg under 8 is its floor too: #1652, the Pages size)
     p = moved(p, tilt if tilt is not None else rng.uniform(-25, 25), (0, 0, 1))
     p = moved(p, yaw if yaw is not None else rng.uniform(0, 360), (0, 1, 0))
     v = np.asarray(p.verts)
@@ -925,7 +925,7 @@ def _chip(rng, at, flat=None):
     curl 0.6-1.5 cm wide, a part-turn, lying nearly flat."""
     k_ = rng.uniform(0.5, 1.0)
     return _ribbon(rng, at, w=rng.uniform(0.006, 0.015) * (0.6 + 0.4 * k_), r0=rng.uniform(0.004, 0.009) * k_, turns=rng.uniform(0.45, 1.1),
-                   flat=flat if flat is not None else rng.uniform(0.2, 0.4), tilt=rng.uniform(-10, 10), seg=8, drift=0.002)
+                   flat=flat if flat is not None else rng.uniform(0.2, 0.4), tilt=rng.uniform(-10, 10), seg=5, drift=0.002, nv=1)
 
 
 def _fine(name, rng, n, spot, dust=(), y_at=None, keep_dust=False):
@@ -968,14 +968,14 @@ def shavings():
         long_ = rng.random() < 0.45
         k_ = rng.choice((0.55, 0.8, 1.0, 1.0, 1.35, 1.8))   # a size: chips to big curls
         bits.append(_ribbon(rng, (x0, y0, z0), w=rng.uniform(0.014, 0.034) * k_, r0=rng.uniform(0.008, 0.02) * k_,
-                            turns=rng.uniform(0.8, 1.4) if long_ else rng.uniform(1.4, 2.4), flat=rng.uniform(0.3, 0.55), tilt=rng.uniform(-12, 12), seg=10))
+                            turns=rng.uniform(0.8, 1.4) if long_ else rng.uniform(1.4, 2.4), flat=rng.uniform(0.3, 0.55), tilt=rng.uniform(-12, 12), seg=7))
     offcuts = [moved(grained(box("o", [rng.uniform(0.12, 0.34), 0.028, rng.uniform(0.05, 0.14)], (0, 0, 0), bevel=0.005)), rng.uniform(0, 180), (0, 1, 0),
                      at=(rng.uniform(-0.5, 0.5) * SX, 0.014, rng.uniform(-0.4, 0.4) * SZ)) for k in range(4)]
     # (#1552, U12's critic: "pasta, all one size"): the fine layer between them, chips and a pale dust, thickest at the patch.
-    fine = _fine("Fine", rng, 300, lambda r_: (max(-0.5, min(0.5, r_.gauss(0, 0.22))) * SX, max(-0.5, min(0.5, r_.gauss(0, 0.22))) * SZ),
+    fine = _fine("Fine", rng, 150, lambda r_: (max(-0.5, min(0.5, r_.gauss(0, 0.22))) * SX, max(-0.5, min(0.5, r_.gauss(0, 0.22))) * SZ),
                  dust=((0.32, 0.2, (0.05, 0.02)), (0.2, 0.14, (-0.38, -0.12)), (0.16, 0.12, (0.42, 0.15))))
     metal.export_baked("shavings", [(merged("Curls", bits), "shaving"), (merged("Offcuts", offcuts), "pine_rough"), (fine, "shaving_deep")],
-                       size=1024, recalc_normals=True)
+                       size=512, recalc_normals=True)
 
 
 def lids_leaning():
@@ -1600,7 +1600,7 @@ def _long_curl(rng, at, lying=False):
     """A jack plane's long shaving (#1540): a ribbon 3-4.5 cm wide sprung into a loose spiral 20-40 cm long, lying."""
     return _ribbon(rng, at, w=rng.uniform(0.026, 0.044), r0=rng.uniform(0.012, 0.02), turns=rng.uniform(2.6, 4.2),
                    drift=rng.uniform(0.010, 0.016), flat=rng.uniform(0.55, 0.75) if lying else rng.uniform(0.75, 0.95),
-                   tilt=rng.uniform(-15, 15), seg=9)
+                   tilt=rng.uniform(-15, 15), seg=7)
 
 
 def _drift_y(x, z, ph):
@@ -1642,7 +1642,7 @@ def shavings_drift():
         k_ = rng.choice((0.6, 0.8, 1.0, 1.0, 1.25, 1.6, 2.0))
         curls.append(_ribbon(rng, (x, max(0.0, y - rng.uniform(0.006, 0.02)), z), w=rng.uniform(0.016, 0.03) * k_,
                              r0=rng.uniform(0.009, 0.016) * k_, turns=rng.uniform(1.1, 2.4), flat=rng.uniform(0.6, 0.95),
-                             tilt=rng.uniform(-60, 60), seg=9))
+                             tilt=rng.uniform(-60, 60), seg=7))
     for k in range(7):   # springs over the crest, a few trailing down its front onto the boards
         x = rng.uniform(-0.8, 0.8) * rx
         z = rng.uniform(-0.6, 0.2) * rz if k < 4 else rng.uniform(0.7, 1.2) * rz
@@ -1657,7 +1657,7 @@ def shavings_drift():
             z = -z
         k_ = rng.choice((0.6, 0.8, 1.0, 1.3))
         strays.append(_ribbon(rng, (x, 0.0, z), w=rng.uniform(0.016, 0.03) * k_, r0=rng.uniform(0.009, 0.016) * k_,
-                              turns=rng.uniform(1.0, 2.0), flat=rng.uniform(0.35, 0.6), tilt=rng.uniform(-12, 12), seg=8))
+                              turns=rng.uniform(1.0, 2.0), flat=rng.uniform(0.35, 0.6), tilt=rng.uniform(-12, 12), seg=7))
     # (#1552) the fine layer: chips over the drift's skirt and in front of it, a pale dust where it was swept from.
     def spot(r_):
         while True:
@@ -1665,10 +1665,10 @@ def shavings_drift():
             y, d = _drift_y(x, z, ph)
             if 0.55 < d < 1.9:
                 return x, z
-    fine = _fine("Fine", rng, 220, spot, dust=((0.36, 0.13, (0.0, 0.34)), (0.18, 0.1, (-0.3, 0.42))),
+    fine = _fine("Fine", rng, 110, spot, dust=((0.36, 0.13, (0.0, 0.34)), (0.18, 0.1, (-0.3, 0.42))),
                  y_at=lambda x, z: max(0.0, _drift_y(x, z, ph)[0] - 0.004))
     metal.export_baked("shavings_drift", [(heap, "shaving_deep"), (merged("Curls", curls), "shaving"), (merged("Strays", strays), "shaving"),
-                                          (fine, "shaving_deep")], size=1024, recalc_normals=True)
+                                          (fine, "shaving_deep")], size=512, recalc_normals=True)
 
 
 def saw_horse():
@@ -1775,12 +1775,12 @@ def floor_litter():
             z = path(t) + rng.gauss(0.0, Wd * 0.12 * (0.7 + wt * 0.5))
             sz = rng.choice((0.45, 0.6, 0.8, 1.0, 1.0, 1.3, 1.7))
             curls.append(_ribbon(rng, (x, y_at(x, z), z), w=rng.uniform(0.014, 0.03) * sz, r0=rng.uniform(0.008, 0.016) * sz,
-                                 turns=rng.uniform(0.6, 1.9), flat=rng.uniform(0.2, 0.5), tilt=rng.uniform(-14, 14), seg=9))
+                                 turns=rng.uniform(0.6, 1.9), flat=rng.uniform(0.2, 0.5), tilt=rng.uniform(-14, 14), seg=7))
     for _ in range(30):   # strays everywhere along it
         t = rng.uniform(-1.0, 1.0)
         x, z = t * L * 0.5, path(t) + rng.gauss(0.0, Wd * 0.35)
         curls.append(_ribbon(rng, (x, y_at(x, z), z), w=rng.uniform(0.012, 0.03), r0=rng.uniform(0.007, 0.015), turns=rng.uniform(0.6, 1.6),
-                             flat=rng.uniform(0.2, 0.45), seg=8))
+                             flat=rng.uniform(0.2, 0.45), seg=7))
     for k in range(5):
         t = rng.choice(clumps)[0]
         curls.append(_long_curl(rng, (t * L * 0.5 + rng.uniform(-0.1, 0.1), 0.0, path(t) + rng.gauss(0.0, 0.06)), lying=True))
@@ -1788,7 +1788,7 @@ def floor_litter():
     def spot(r_):
         t = r_.choice(clumps)[0] + r_.gauss(0.0, 0.12)
         return t * L * 0.5, path(t) + r_.gauss(0.0, Wd * 0.2)
-    fine = _fine("Fine", rng, 320, spot, y_at=y_at, dust=tuple((0.14 + 0.1 * wt, 0.09 + 0.05 * wt, (tc * L * 0.5, path(tc))) for tc, wt in clumps if wt >= 0.7))
+    fine = _fine("Fine", rng, 160, spot, y_at=y_at, dust=tuple((0.14 + 0.1 * wt, 0.09 + 0.05 * wt, (tc * L * 0.5, path(tc))) for tc, wt in clumps if wt >= 0.7))
     for k in range(5):   # the shoulders' tapered offcuts: long thin wedges of the side boards, 28 mm
         ln, wa = rng.uniform(0.3, 0.55), rng.uniform(0.05, 0.09)
         wedge = grained(slab("w", [(0.0, 0.0), (ln, 0.0), (ln, wa), (0.0, 0.01)], -0.014, 0.014, bevel=0.003))
@@ -1807,7 +1807,7 @@ def floor_litter():
         nails.append(moved(box("n", [0.05, 0.004, 0.004], (0, 0.002, 0)), rng.uniform(0, 360), (0, 1, 0), at=(t * L * 0.5, 0.0, path(t) + rng.gauss(0.0, 0.12))))
     metal.export_baked("floor_litter", [(board, "pine_heart"), (merged("Curls", curls), "shaving"), (merged("Offcuts", offcuts), "pine_heart"),
                                         (merged("Ends", ends), "pine_rough"), (merged("Nails", nails), "cast_iron"), (fine, "shaving_deep")],
-                       size=1024, recalc_normals=True)
+                       size=512, recalc_normals=True)
 
 
 JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern,
