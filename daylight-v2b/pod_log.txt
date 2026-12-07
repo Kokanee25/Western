@@ -1,0 +1,99 @@
+pod: 0s packages
+pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A5000, 595.112.07, 24564 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A5000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A5000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+96
+model name	: Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
+pod: 11s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 14s screen :42 up
+pod: 14s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
+pod: 21s the request
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=/job/out/undertaker --views=workroom,bench,side_door,side_door_pm,embalming --variants=base:;A:env.glow_hdr_threshold=1.15,env.glow_intensity=0.2,env.ssao_radius=0.5,env.ssao_intensity=1.8,env.ssil_radius=5,env.ssil_intensity=1.2,skylight.sun_energy=4.0,real.exposure=0.62,real.exposure_indoor=1.7;B:env.glow_hdr_threshold=1.15,env.glow_intensity=0.2,env.ssao_radius=0.5,env.ssao_intensity=1.8,env.ssil_radius=5,env.ssil_intensity=1.2,real.exposure_indoor=2.3  (249.0 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] bui
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=/job/out/saloon_b --views=door,front --variants=base:;A:env.glow_hdr_threshold=1.15,env.glow_intensity=0.2,env.ssao_radius=0.5,env.ssao_intensity=1.8,env.ssil_radius=5,env.ssil_intensity=1.2,skylight.sun_energy=4.0,real.exposure=0.62,real.exposure_indoor=1.7;B:env.glow_hdr_threshold=1.15,env.glow_intensity=0.2,env.ssao_radius=0.5,env.ssao_intensity=1.8,env.ssil_radius=5,env.ssil_intensity=1.2,real.exposure_indoor=2.3  (154.4 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] bui
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=/job/out/saloon_night --views=bar_room_night,bar --variants=base:;N:env.glow_hdr_threshold=1.15,env.glow_intensity=0.2,env.ssao_radius=0.5,env.ssao_intensity=1.8,env.ssil_radius=5,env.ssil_intensity=1.2  (94.2 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] bui
+pod: 519s done (0)
