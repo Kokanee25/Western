@@ -259,7 +259,7 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    the cap bites 0.35-0.65 men a frame (the onlookers and the band past 12); people 9.0-9.3 against 10.2-12.8 ms,
    2 of 3 under the gate each way (over: one frame of `senses` 45 + `people_body` 27 with the prepare's wall 6.8
    against its sum 1.6, a stall, with it; `outlaw_brain` 134, #1672, without). **Still doesn't fit:** 12 full and
-   43 at every 2nd tick is ~33 men's ticks a tick. **The next cut** (Sean's call): the capped men past the nearest
+   43 at every 2nd tick is ~33 men's ticks a tick. **The next cut** (Sean's call, #1687): the capped men past the nearest
    in view down a further band (every 4th, the far band's) or a smaller cap; or a full man's tick itself (the
    joints' sets, the prepare, the senses). Test `test_people_tick`'s `test_the_cap_keeps_twelve_full_the_aimed_and_the_hurt_among_them`.
 
