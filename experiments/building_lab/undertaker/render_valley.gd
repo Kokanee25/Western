@@ -208,18 +208,24 @@ const LOOK_GROUPS := ["env", "real", "skylight", "sun", "grade", "finish", "view
 var _look_dials := {}
 
 
+var _look_before := {}  # each look address as it was before a variant first set it
+
+
 func _set_look() -> void:
 	var lp: Variant = load("res://src/debug/look_preset.gd")
 	for k: String in _look_dials:
+		if not _look_before.has(k):
+			_look_before[k] = lp.get_value(self, k)
 		if not lp.set_value(self, k, _look_dials[k]):
 			push_error("look address not here: " + k)
 
 
 func _apply(building: Node3D, dials: Dictionary) -> void:
-	# (a variant's look dials back to the game's first: LookPreset.reset puts back what it set)
-	if not _look_dials.is_empty():
-		load("res://src/debug/look_preset.gd").reset(self)
-		_look_dials.clear()
+	# (a variant's look dials back as they were; not LookPreset.reset: that also puts back what RealLook set
+	# through it, the real look's AgX and SSIL, #1639's round 2)
+	for k: String in _look_before:
+		load("res://src/debug/look_preset.gd").set_value(self, k, _look_before[k])
+	_look_dials.clear()
 	var probe := building.get_node_or_null(^"InteriorAmbient") as ReflectionProbe
 	for k: String in dials:
 		if k == "day_fill":
