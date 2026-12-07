@@ -66,7 +66,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   save between days 1 and 2 loads the folk's own sheriff (same man, shaped by care); the doctor doesn't tend him.
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. A new static holding nodes or
-  world state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
+  world state is cleared in `GameReset.clear_world` (#1584). Left: #1332. Since #1412 public static arrays and dictionaries
+  are compared too, and the valley's tests run each in their own process (`tools/run_shard.py`, CI's shards).
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
   `TownNews.not_down`, ctx `grim`, `FetchHelp.road_name`, `covered`. Missing: a plain pot wording (#1385).
 - **A render's region** (#1615, `ValleyRegion`, LAYOUT "the render tools"): `--region=<place>[,r]` builds only
@@ -86,8 +87,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 ## Traps
 - A collapse that changes with test order: run it after `test_collapse_steady`'s `_churn` (#1357).
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
-- A red only CI shows: replay its shard's earlier files (#1284) on one worker thread, as CI (#1595; `--repeat=N`); fails alike
-  to the digit: the test's own walker loops, or a wall clock (#1568).
+- A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412: its order, processes, one thread;
+  `--repeat=N`); fails alike to the digit: the test's own walker loops, or a wall clock (#1568).
 - A test placing you by a body: mind E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked.
 - Native plugin (#1585): lock with `sync::lock` (recovers poison), never `.lock().unwrap()`; `sort_by` floats with
   `total_cmp`; borrowed work across threads is `pool::each`, never threads spawned per call.

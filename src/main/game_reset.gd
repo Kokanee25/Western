@@ -99,6 +99,7 @@ static func clear_statics() -> void:
 	StoryState.wipe()
 	Missions.again_on_load = &""  # (a new game retries nothing)
 	SaveGame.last_load = {}  # (a new game loaded nothing: #1412)
+	Cues.told_log.clear()  # (the cues told this game: a new one has told none, as its story's facts say: #1412)
 	retry_world = {}
 	retry_world_for = &""
 

@@ -30,7 +30,15 @@ const IGNORED_STATICS := {
 	"GameReset.retry_world_for": true,  # (the act whose world is kept for its retry: an act sets it, clear_statics clears it, #1530)
 	# Arrays and dictionaries that are a system's record of what it did, not a dial (#1412):
 	"Prof.per_frame": true, "Prof.frame_ms": true, "Prof.frame_top_names": true,
+	"LookPreset.defaults": true,  # (each address as first read this run: the look panel's Reset)
+	"DepthMosaic.tuning": true,  # (its file, read on first use)
+	"CrashReports.packed": true,  # (what the black box packed this run)
 }
+
+## Statics a scene's look sets as it runs (LightLooks blends them by the hour; every file that loads the
+## main scene moves them): not the file's fault, but put back after every file, so the next starts with
+## the look as the suite did (#1412).
+const PUT_BACK := ["RealLook.dials", "LightGrade.dials", "LightFinish.dials"]
 
 ## Nodes a system makes on the root the first time it's needed when there's no current scene (in the
 ## game they go in the scene and go with it): taken away after every file so the next makes its own
@@ -234,7 +242,7 @@ func leaks(root: Window, case: Node = null) -> PackedStringArray:
 	var st := _statics()
 	var st0: Dictionary = _before.statics
 	for k: String in st:
-		if st0.has(k) and st0[k] != st[k]:
+		if st0.has(k) and st0[k] != st[k] and not PUT_BACK.has(k):
 			if _copies.has(k):
 				out.append("static %s: changed (%d entries -> %d)" % [k, st0[k][0], st[k][0] if st[k] is Array else 0])
 			else:
@@ -313,8 +321,14 @@ func _static_now(k: String) -> Variant:
 
 
 ## After every file, leak or not: what the systems made on the root (SYSTEM_NODES) taken away, and
-## the FOLLOWERS put back as they were before it. How many nodes went.
+## the FOLLOWERS and PUT_BACK statics put back as they were before it. How many nodes went.
 func free_system_nodes(root: Window) -> int:
+	for k: String in PUT_BACK:
+		if _copies.has(k):
+			var parts := k.split(".")
+			var s := load(statics[parts[0]][0]) as GDScript
+			if s.get(parts[1]) != _copies[k]:
+				s.set(parts[1], _copies[k].duplicate(true))
 	for k: String in _followers:
 		var was: Variant = _followers[k]
 		if was != null and FOLLOWERS[k] != "" and _static_now(k) != was:
