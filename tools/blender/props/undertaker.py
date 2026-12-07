@@ -928,7 +928,7 @@ def _chip(rng, at, flat=None):
                    flat=flat if flat is not None else rng.uniform(0.2, 0.4), tilt=rng.uniform(-10, 10), seg=8, drift=0.002)
 
 
-def _fine(name, rng, n, spot, dust=(), y_at=None):
+def _fine(name, rng, n, spot, dust=(), y_at=None, keep_dust=False):
     """A sawdust-fine layer (#1552): `n` chips where `spot(rng)` puts them (x, z), and low dust lobes `dust` (baked in
     `shaving_deep`: in `sawdust_dry` the first GPU round drew them white patches and the chips white flecks)
     ((rx, rz, at), ...) under them: the fine stuff that lies between the curls on a worked floor."""
@@ -936,7 +936,8 @@ def _fine(name, rng, n, spot, dust=(), y_at=None):
     for _ in range(n):
         x, z = spot(rng)
         bits.append(_chip(rng, (x, y_at(x, z) if y_at else 0.0, z)))
-    for k, (rx, rz, at) in enumerate(dust):
+    # (#1552: the dust lobes, 4 mm skins, drew pale blue-white patches on the GPU in either finish: left out, the chips kept)
+    for k, (rx, rz, at) in enumerate(dust if keep_dust else ()):
         bits.append(_lobe("d", rx, rz, 0.004, 900 + k + int(rng.random() * 1000), at=at, rag=0.45, floor=-0.012, res=(16, 12)))
     return merged(name, bits)
 

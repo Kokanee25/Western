@@ -314,8 +314,8 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   child's toe-pincher (`CHILD_HEX`, 1.09 m) glued up at the bench's east end (`BENCH_SHELL`), the bench's tools moved round
   it (the board being planed at the vise's end, its planes and square on it, the chisels and gauge along the front).
 - **The carcass's head board** on (`CARCASS_WALLS` + 5; +1 body): its open end read "a crate frame".
-- **Shavings:** `_ribbon` 0.6 mm thick (1.2 read "pasta"); `_chip` (small open part-turn curls) and `_fine` (chips over
-  a pale `sawdust_dry` dust: a sawdust-fine layer) in `shavings`, `shavings_drift`, `floor_litter` and on the bench;
+- **Shavings:** `_ribbon` 0.6 mm thick (1.2 read "pasta"); `_chip` (small open part-turn curls) and `_fine` (a
+  sawdust-fine layer of chips, `shaving_deep`) in `shavings`, `shavings_drift`, `floor_litter` and on the bench;
   sizes from chips to springs. `floor_litter`'s trail bends (an S, a third of a metre off straight) and breaks into
   kicked clumps with bare boards between; its offcuts 28 mm, eased edges, `pine_heart` and `pine_rough` (`Ends`).
 - **The bench:** its legs, aprons and ends baked (`Leg0..3`, `Apron_b/f`, `End_w/e`, `pine_worn`, grain along each
@@ -330,7 +330,7 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
 - **Critic** (`results/2026-12-06_undertaker_u13/critic.md`, one round; GPU ~$0.025): the room 40% (U12's critic 50%); the coffin on the
   bench and the carcass read right (no longer "a crate"). Still: the wall saws black (the rack's `steel` mirrors the dark wall), the
   boards, coffin half and saw horse far from the bench corner, the litter "a path", the bench top unworn at room light (M3). The
-  fine layer's `sawdust_dry` drew white: re-baked in `shaving_deep` (checked on the GPU, `undertaker-u13b`, not re-judged).
+  fine layer's `sawdust_dry` drew white: re-baked in `shaving_deep`; its 4 mm dust lobes still drew pale blue-white in either finish (`undertaker-u13b`): left out (`_fine(keep_dust=)`), the chips kept; not re-judged.
 
 ## What stands in, and what's open (written before the judging)
 
