@@ -55,7 +55,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   each room's bounce. B1 (#1574): `light.bounce` pools by room (the undertaker's cellar), 10 rays, drawn albedo, partitions clip.
   B2 (#1611): `bounce.fill` (undertaker, doctor, store, saloon B): each probe's fill from its lamps' flux, albedo, enclosure,
   `fill_gain` 4 (1 the physics: the grade ate it); one fill a probe, not a room (the saloon's walls even at night). Next B3, breaks
-  and fire. Trap: the valley under lavapipe needs >16 GB (OOM here): judge interiors on the GPU runner) and `material-layers.md` (one
+  and fire. Renders: the labs' valley renders build only a region, #1615, ~9.6-11.6 GB) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
 
 ## Traps
@@ -69,11 +69,10 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   Runpod pod (real NVIDIA Vulkan). ~15-25 min a round trip, ~$0.03 a job. Only films, a look's final judged round,
   and night, lamplight, sky, materials (#1565); working rounds on software. Cap $30/month: `config/gpu_budget.json`;
   who spent what: `python3 tools/gpu/ledger.py show`.
-- One lavapipe render at a time (~10-13 GB each; two OOM; the store's views need swap on a 15 GB box). On an 8 GB box: swap (`fallocate -l 6G`, `mkswap`, `swapon`) or the valley is killed; nothing else heavy beside it. A real-look view ~10 min; a full golden render
+- One lavapipe render at a time. The whole valley peaks ~14.5-14.8 GB; the labs' renders build a region by default (#1615, `--region=<place>[,r]`, `all` for the whole; layout "the render tools"): ~9.6 GB a cellar, ~11.6 saloon B's bar room, ~10.9 a street front. Nothing else heavy beside it. A real-look view ~10 min; a full golden render
   ~2.5 h (batches of 24-25 with `--only=`); a material lab shot ~1 min after ~1.5 min of load.
 - Start with `--game-args=--real`: switching the real look on at runtime crashes lavapipe. Needs
   `mesa-vulkan-drivers` (or `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json`), or Vulkan falls back to OpenGL.
-  The valley under lavapipe OOMs a 15 GB box alone: draw a building in the street's desert (`line_shack/render_lab.gd`).
 - Moving the clock re-blends the look (a bridge `set` before `time` is lost); wait ~5 s after a clock jump
   before a screenshot. Try dials with `screenshots.gd --variants=` (one load).
 - A per-board hashed value must be a flat varying (the weave). Check a scan's grain with the test, not by eye.

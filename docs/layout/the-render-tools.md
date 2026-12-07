@@ -33,7 +33,12 @@ renderer's, pipelines); the undertaker's `--dump-light` prints the light as the 
 **And wait for the lamps**: every lab render now waits, after the clock's 5 s, until RoomLight has no
 lamp left to cast (`RoomLight.settle`; a few a physics tick, the whole valley's lamps in one queue).
 
-The peaks (the same views, lavapipe, 1280x720): the undertaker's ice room 14.5 GB whole, **9.6 GB**
-in its region; saloon B's bar room 14.8 GB whole, **11.6 GB** in its region (before the boardwalk
-filter: see the PR for the latest); the undertaker's street front 14.5 GB whole, **10.9 GB** at 60 m.
-The pixel diffs against the whole valley's: `docs/screenshots/region/` (the PR has them).
+The peaks (the same views, lavapipe, 1280x720, resident plus swap): the undertaker's ice room 14.5-14.8 GB
+whole, **9.4-9.6 GB** in its region (30 m); saloon B's bar room 14.8 GB whole, **11.5 GB** (30 m; 25 m 11.0: the
+rest is lavapipe's pipelines, ~20 MB each, so under 10 GB there needs fewer materials, not less valley); the
+undertaker's street front 14.5 GB whole, **10.9 GB** at 60 m. Against the whole valley's render of the same views
+(`docs/reviews/2026-12-render-region/`: whole | region | difference x6), the goldens' tolerance (mean 1.5, share
+0.01): the front 0.20 / 0.002, the bar room 0.10 / 0.0005, the cellar at night 1.33 / 0; **the cellar at noon
+fails, mean ~6.0** (max 19, a faint even shift; share 0.002). Its lights, energies and probes are the same; not
+the RoomLight queue, the probes, the shadow atlas, the folk or the railway; a 400 m region matches (0.76), so
+something of the town 30-400 m away reaches it. Until that's found, judge the cellar's noon on `--region=all`.
