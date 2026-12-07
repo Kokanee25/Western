@@ -138,6 +138,7 @@ def main():
     ap.add_argument("--film", default="", help="DIR: write each take, cut to its best offset and named for its "
                     "truth, for film.gd (--raw=TRUTH --clean=DIR); --film-from: the folder to cut (the cleaned takes)")
     ap.add_argument("--film-from", default="")
+    ap.add_argument("--only", default="", help="a,b: only these takes (by the model's names)")
     a = ap.parse_args()
     names = dict(x.split(":") for x in a.map.split(",") if x)
     res = {}
@@ -145,6 +146,8 @@ def main():
         if not f.endswith(".json") or f in ("report.json", "notes.json"):
             continue
         en = f[:-5]
+        if a.only and en not in a.only.split(","):
+            continue
         tn = names.get(en, en.split("__")[0])
         tp = os.path.join(a.truth, tn + ".json")
         if not os.path.exists(tp):
