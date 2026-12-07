@@ -1,0 +1,144 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX A4000
+
+ValleyRegion: undertaker (111, -18), 30 m: only what's within it is built
+ValleyRegion: the railway left out (29441 points asked)
+ValleyFolk: 10 men in the region, 18 left out (barkeep, miner, rancher, earl, drifter, fiddler, pianist, storekeeper, store_wife, liveryman, smith, landlady, churchman, saloon_girl, cody, stranger, townsman, town_drunk)
+[real look] on
+[real sky] on
+lamps in the building: 10
+memory loaded: resident 8933 MB (peak 9199), Godot's 1043 MB, renderer's: textures 1337 MB, buffers 483 MB, video 1911 MB; pipelines compiled: 87 mesh, 408 surface, 0 draw, 52 specialisation
+variant: {  }
+saved /job/out/undertaker/workroom_base.png (630 draws)
+memory workroom: resident 9099 MB (peak 9199), Godot's 1062 MB, renderer's: textures 1875 MB, buffers 500 MB, video 2477 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 120 specialisation
+saved /job/out/undertaker/bench_base.png (4466 draws)
+memory bench: resident 9122 MB (peak 9199), Godot's 1066 MB, renderer's: textures 1875 MB, buffers 505 MB, video 2485 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/embalming_base.png (1064 draws)
+memory embalming: resident 9122 MB (peak 9199), Godot's 1065 MB, renderer's: textures 1835 MB, buffers 500 MB, video 2440 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/workroom_east_base.png (718 draws)
+memory workroom_east: resident 9124 MB (peak 9199), Godot's 1066 MB, renderer's: textures 1875 MB, buffers 504 MB, video 2484 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+variant: { "env.glow_hdr_threshold": 1.15, "env.glow_intensity": 0.2 }
+saved /job/out/undertaker/workroom_glow.png (631 draws)
+memory workroom: resident 9124 MB (peak 9199), Godot's 1066 MB, renderer's: textures 1875 MB, buffers 504 MB, video 2484 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/bench_glow.png (4466 draws)
+memory bench: resident 9124 MB (peak 9199), Godot's 1067 MB, renderer's: textures 1875 MB, buffers 505 MB, video 2485 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/embalming_glow.png (1268 draws)
+memory embalming: resident 9124 MB (peak 9199), Godot's 1067 MB, renderer's: textures 1835 MB, buffers 501 MB, video 2442 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/workroom_east_glow.png (1538 draws)
+memory workroom_east: resident 9124 MB (peak 9199), Godot's 1068 MB, renderer's: textures 1875 MB, buffers 505 MB, video 2486 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+variant: { "env.ssao_radius": 0.5, "env.ssao_intensity": 1.8 }
+saved /job/out/undertaker/workroom_ssao.png (1451 draws)
+memory workroom: resident 9124 MB (peak 9199), Godot's 1068 MB, renderer's: textures 1875 MB, buffers 505 MB, video 2486 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/bench_ssao.png (5404 draws)
+memory bench: resident 9124 MB (peak 9199), Godot's 1069 MB, renderer's: textures 1875 MB, buffers 506 MB, video 2487 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/embalming_ssao.png (2082 draws)
+memory embalming: resident 9124 MB (peak 9199), Godot's 1068 MB, renderer's: textures 1835 MB, buffers 502 MB, video 2442 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/workroom_east_ssao.png (1537 draws)
+memory workroom_east: resident 9124 MB (peak 9199), Godot's 1068 MB, renderer's: textures 1835 MB, buffers 502 MB, video 2442 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+variant: { "env.ssil_radius": 5.0, "env.ssil_intensity": 1.2 }
+saved /job/out/undertaker/workroom_ssil.png (1451 draws)
+memory workroom: resident 9124 MB (peak 9199), Godot's 1068 MB, renderer's: textures 1835 MB, buffers 502 MB, video 2442 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/bench_ssil.png (5368 draws)
+memory bench: resident 9124 MB (peak 9199), Godot's 1068 MB, renderer's: textures 1835 MB, buffers 502 MB, video 2442 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/embalming_ssil.png (2082 draws)
+memory embalming: resident 9124 MB (peak 9199), Godot's 1069 MB, renderer's: textures 1875 MB, buffers 505 MB, video 2486 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/workroom_east_ssil.png (1537 draws)
+memory workroom_east: resident 9124 MB (peak 9199), Godot's 1068 MB, renderer's: textures 1835 MB, buffers 502 MB, video 2442 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+variant: { "skylight.sun_energy": 4.5 }
+saved /job/out/undertaker/workroom_sun.png (1451 draws)
+memory workroom: resident 9124 MB (peak 9199), Godot's 1068 MB, renderer's: textures 1835 MB, buffers 502 MB, video 2442 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/bench_sun.png (5368 draws)
+memory bench: resident 9124 MB (peak 9199), Godot's 1068 MB, renderer's: textures 1835 MB, buffers 502 MB, video 2442 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/embalming_sun.png (2082 draws)
+memory embalming: resident 9124 MB (peak 9199), Godot's 1069 MB, renderer's: textures 1875 MB, buffers 505 MB, video 2486 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/workroom_east_sun.png (1537 draws)
+memory workroom_east: resident 9124 MB (peak 9199), Godot's 1068 MB, renderer's: textures 1835 MB, buffers 502 MB, video 2442 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+variant: { "skylight.sun_energy": 4.5, "real.exposure": 0.6, "real.exposure_indoor": 1.2 }
+saved /job/out/undertaker/workroom_sune.png (1451 draws)
+memory workroom: resident 9124 MB (peak 9199), Godot's 1068 MB, renderer's: textures 1835 MB, buffers 502 MB, video 2442 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/bench_sune.png (5368 draws)
+memory bench: resident 9124 MB (peak 9199), Godot's 1068 MB, renderer's: textures 1835 MB, buffers 502 MB, video 2442 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/embalming_sune.png (2082 draws)
+memory embalming: resident 9124 MB (peak 9199), Godot's 1069 MB, renderer's: textures 1875 MB, buffers 505 MB, video 2486 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/workroom_east_sune.png (1537 draws)
+memory workroom_east: resident 9124 MB (peak 9199), Godot's 1069 MB, renderer's: textures 1875 MB, buffers 505 MB, video 2486 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+variant: { "env.glow_hdr_threshold": 1.15, "env.glow_intensity": 0.2, "env.ssao_radius": 0.5, "env.ssao_intensity": 1.8, "env.ssil_radius": 5.0, "env.ssil_intensity": 1.2, "skylight.sun_energy": 4.5, "real.exposure": 0.6, "real.exposure_indoor": 1.2 }
+saved /job/out/undertaker/workroom_all.png (1451 draws)
+memory workroom: resident 9124 MB (peak 9199), Godot's 1069 MB, renderer's: textures 1875 MB, buffers 505 MB, video 2486 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/bench_all.png (5374 draws)
+memory bench: resident 9124 MB (peak 9199), Godot's 1070 MB, renderer's: textures 1875 MB, buffers 506 MB, video 2487 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/embalming_all.png (2082 draws)
+memory embalming: resident 9124 MB (peak 9199), Godot's 1069 MB, renderer's: textures 1875 MB, buffers 506 MB, video 2486 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+saved /job/out/undertaker/workroom_east_all.png (1537 draws)
+memory workroom_east: resident 9124 MB (peak 9199), Godot's 1069 MB, renderer's: textures 1875 MB, buffers 505 MB, video 2486 MB; pipelines compiled: 87 mesh, 472 surface, 0 draw, 136 specialisation
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5705:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+WARNING: PropKit: valley_undertaker_dress_bed/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] build (res://src/structures/spec_building.gd:257)
+         [9] rebuild (res://src/structures/structure.gd:321)
+         [10] _ready (res://src/structures/structure.gd:247)
+         [11] _make_buildings (res://src/world/valley_world.gd:484)
+         [12] _ready (res://src/world/valley_world.gd:106)
+         [13] _run (res://experiments/building_lab/undertaker/render_valley.gd:107)
+WARNING: PropKit: valley_undertaker_dress_wreath/frame: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] build (res://src/structures/spec_building.gd:257)
+         [9] rebuild (res://src/structures/structure.gd:321)
+         [10] _ready (res://src/structures/structure.gd:247)
+         [11] _make_buildings (res://src/world/valley_world.gd:484)
+         [12] _ready (res://src/world/valley_world.gd:106)
+         [13] _run (res://experiments/building_lab/undertaker/render_valley.gd:107)
+WARNING: PropKit: valley_undertaker_dress_cooling_board/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] build (res://src/structures/spec_building.gd:257)
+         [9] rebuild (res://src/structures/structure.gd:321)
+         [10] _ready (res://src/structures/structure.gd:247)
+         [11] _make_buildings (res://src/world/valley_world.gd:484)
+         [12] _ready (res://src/world/valley_world.gd:106)
+         [13] _run (res://experiments/building_lab/undertaker/render_valley.gd:107)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 196 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
