@@ -5,7 +5,7 @@
 
 OUT is a run.py --out folder of saloon B's 12 fights (--wallclock, --jobs=1). A fight passes when none
 of its worst frames (`perf.worst`, the 8 longest) has more of the game in it than the gate
-(config/saloon_b_gate.json: 43 ms on the workspace the gate was set on, 28 at Sean's) scaled to this
+(gate.json beside this: 43 ms on the workspace the gate was set on, 28 at Sean's) scaled to this
 machine. The scale: the fights' median `people_calm_ms` (the calm second before the gang comes, two
 townsfolk and you: the same work on any machine) over the workspace's. The game's part of a frame: its
 measured parts (`parts`: our ticks' span, the engine's step, its idle and deferred work), no more than
@@ -109,7 +109,7 @@ def main(argv):
     if not roots:
         print(__doc__)
         return 2
-    with open(os.path.join(ROOT, "config", "saloon_b_gate.json")) as fh:
+    with open(os.path.join(ROOT, "experiments", "gunfight_lab", "gate.json")) as fh:
         cfg = json.load(fh)
     fights = []
     for p in sorted(glob.glob(os.path.join(roots[0], "fights", "*.json"))):

@@ -288,7 +288,7 @@ jobs:
   # Saloon B's fight under its gate (#1667, sixty people step 11; the brief's "a nightly bench leg holds it
   # there"): its 12 fights (seeds 1-4, hold, cover, push) by the game's own milliseconds (--wallclock),
   # one game at a time. Red when fewer than 9 of 12 have no frame over the gate: 43 ms on the workspace
-  # it was set on (28 at Sean's), scaled to this runner by the fights' calm second (config/saloon_b_gate.json).
+  # it was set on (28 at Sean's), scaled to this runner by the fights' calm second (experiments/gunfight_lab/gate.json).
   # By hand on a branch with legs=saloon_b it runs alone, on that branch.
   saloon_b:
     needs: changed
