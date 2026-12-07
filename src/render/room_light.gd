@@ -1,7 +1,7 @@
 class_name RoomLight
 extends Node
-## Indoor light that knows the building (issue #608 part 1; Settings.room_light, off by default,
-## `-- --room-light=on`, LookPreset `settings.room_light`). Godot's own GI doesn't suit a saloon
+## Indoor light that knows the building (issue #608 part 1; Settings.room_light, on under the real look
+## (B4), `-- --room-light=off`, LookPreset `settings.room_light`). Godot's own GI doesn't suit a saloon
 ## built at run time and broken in play (baked light can't follow it; SDFGI is coarse and leaks
 ## indoors), so this uses what the game knows: every room, wall, opening and broken board.
 ##
@@ -191,9 +191,9 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	# Always on under the real look (docs/briefs/red-dead.md R1: its bounce carries the saloon's
-	# pools of lamplight; config/looks/real_light.json).
-	var on: bool = Settings.room_light or Settings.real_look
+	# On under the real look unless switched off (B4, #1638: on for good; docs/briefs/red-dead.md R1:
+	# its bounce carries the saloon's pools of lamplight). The painted look keeps its own light.
+	var on: bool = Settings.room_light and Settings.real_look
 	if on != active:
 		if on:
 			_start()
@@ -427,6 +427,12 @@ func _merge_due(b: Variant, id: StringName) -> void:
 	pool.merge_due = true
 
 
+## A spec building's `light.bounce` when it names none (B4, #1638: on for good): its fill from its own
+## light, its lamps bouncing as before (rooms pooled only where a spec asks: they cost render CPU).
+## `"bounce": false` keeps the building's constant fills.
+const SPEC_BOUNCE := {"rooms": false, "fill": true}
+
+
 ## A spec building's rooms as pools (B1: when its spec's `light.bounce` asks): each room's box from its
 ## rect and its level's floor to the next's, and the sides it shares with a room beside it on its level
 ## (a partition, within 0.35 m), where its bounces' reach stops.
@@ -434,10 +440,13 @@ func _spec_pools(r: Room) -> void:
 	var spec: Variant = r.building.get(&"spec")
 	if not spec is Dictionary:
 		return
-	var light: Dictionary = (spec as Dictionary).get("light", {})
-	if not light.get("bounce") is Dictionary:
+	var light: Variant = (spec as Dictionary).get("light")
+	if not light is Dictionary:
 		return
-	r.bounce = light.bounce
+	var bounce: Variant = (light as Dictionary).get("bounce", SPEC_BOUNCE)
+	if not bounce is Dictionary:
+		return
+	r.bounce = bounce
 	if not bool(r.bounce.get("rooms", true)):
 		return
 	var lv: Dictionary = (spec as Dictionary).get("levels", {})
