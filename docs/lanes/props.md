@@ -21,7 +21,7 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   (before `moved`; `moved`/`merged` carry it); `bench_oak` (`stains`, `dents`, `front_wear`, `glue`); `_ribbon(t=0.6 mm)`, `_chip`, `_fine` (chips over
   a dust), `_long_curl`, `_lobe(res=)`, `_fold`, `_saw(nuts=)`, `_plane`, `_bench_plank`).
   U13: the carcass by the bench (7.3, 7.65), its head on; a child's coffin on the bench (`coffin_bench`, `BENCH_SHELL`); the bench's frame baked
-  (`pine_worn`). Critic U13 `results/2026-12-06_undertaker_u13/`. Melt waits on Sean (#1539). Shared numbers: `ICE_*`, `RACK_*`, `PUMP_*`, `LIDS_*`,
+  (`pine_worn`). Critic U13 `results/2026-12-06_undertaker_u13/`. #1646 (art): the coffin half, its trestles and shavings to x 3.9; `made_up`, `planks_3` and a new rack (`lumber_rack`, `made_up_2/3`, `boards_lumber`) into the lumber room. Melt waits on Sean (#1539). Shared numbers: `ICE_*`, `RACK_*`, `PUMP_*`, `LIDS_*`,
   `BOARDS_*`, `LINEN_*`, `PRICE_*`, `HANDLE_BOARD`, `CLAMP_RACK`, `TOOL_RACK`, `SHAVINGS_SPREAD`, `DRIFT`, `SAW_HORSE`, `RIP_BOARD`, `BROOM*`,
   `CARCASS_WALLS`, `BENCH_TOOLS`, `BENCH_UNDER`, `BENCH_SHELL`, `CHILD_HEX`, `HALF_WALLS`, `LITTER*`.
   **make_spec.py writes `config/buildings/undertaker.json`: edit the script, never the JSON;** run the whole factory. Keep clear: the store's
