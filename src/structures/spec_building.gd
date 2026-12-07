@@ -3410,6 +3410,9 @@ func _braces() -> void:
 const LIB_SHADER := "res://src/render/scan_wood.gdshader"
 const LIB_AGES := {"new": 0.0, "few": 0.5, "old": 1.0}
 var _lib_mats := {}
+## Its wear context (#1631, src/render/wear_context.gd: age, use, plan map, sources, openings), made in
+## _library_finishes and set on every library material copy.
+var wear_context: WearContext
 
 ## The finish a surface takes (spec.materials.finishes[name]): its `want` when the library has that
 ## entry and it's passed at that age (the entry's `approved`), else its `use` (a swatch the
@@ -3446,6 +3449,7 @@ func _finish_of(m: StructureMember) -> String:
 ## in its own frame carrying the shader's per-board channels: Structure batches such boards by the
 ## way they face). Members made later (a cut's ends) are drawn in their own wood as before.
 func _library_finishes() -> void:
+	wear_context = WearContext.build(self)
 	if not (spec.materials.get("finishes", {}) as Dictionary).size():
 		return
 	var gy := global_position.y if is_inside_tree() else 0.0
@@ -3544,14 +3548,12 @@ func _lib_material(f: Dictionary, gy: float) -> ShaderMaterial:
 	var wr: Dictionary = spec.materials.get("wear", {})
 	mat.set_shader_parameter(&"use_wear", float(wr.get("use", WEAR_DEFAULT.use)))
 	mat.set_shader_parameter(&"dings", float(wr.get("dings", WEAR_DEFAULT.dings)))
-	# A floor wood with feet's wear takes this building's ways (#825).
-	if String(f.get("role", "")) == "floor" and float(MaterialLibrary.resolved(MaterialLibrary.entry(String(f.entry))).get("traffic", 0.0)) > 0.0:
-		var tw := usepoints.traffic_ways()
-		if not (tw.ways as Array).is_empty():
-			var gt := global_transform if is_inside_tree() else transform
-			var gl := float(_lv.get("ground", 0.0))
-			MaterialLibrary.set_traffic(mat, MaterialLibrary.traffic_image(tw.size, tw.ways, tw.rooms), gt * Vector3.ZERO,
-					gt.basis.x, gt.basis.z, tw.size, (gt * Vector3(0.0, gl, 0.0)).y)
+	# The wear context (#1631): its plan map is the floors' traffic map (a floor wood with feet's wear takes
+	# this building's ways, #825; one without ways keeps its patchy wear), its sources and openings.
+	var traffic_floor := String(f.get("role", "")) == "floor" and float(MaterialLibrary.resolved(MaterialLibrary.entry(String(f.entry))).get("traffic", 0.0)) > 0.0
+	if wear_context == null:
+		wear_context = WearContext.build(self)
+	wear_context.apply(mat, global_transform if is_inside_tree() else transform, wear_context.has_ways or not traffic_floor)
 	_lib_mats[key] = mat
 	return mat
 

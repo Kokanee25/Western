@@ -1,0 +1,517 @@
+// Material layers (docs/briefs/material-layers.md; #1631 M1): dirt, wear, damp, soot and dust by a building's age
+// and use and by where a surface is, for scan_wood.gdshader (included after its uniforms: it reads `bisect`,
+// `big_noise`, `paint_*` and `furniture_dust`). One place a mark is drawn. The layers, in order: 1 the material at
+// its age, 2 chips and edge wear, 3 abrasion and polish, 4 grime and grease, 5 damp, 6 soot and smoke, 7 dust, 8
+// the player's and the past's (decals, over all of it). M1 moved what was already drawn here, unchanged: the use
+// pass (layers 2-4 at the member's scale, #901), the floor's traffic (layer 3's floor branch, #825), paint's peel
+// (where its film fails: layer 2's paint branch) and its street dust (layer 7 outside). The next steps add the rest.
+//
+// The wear context (WearContext, src/render/wear_context.gd), one a building, set on its own material copies:
+// its age and use, its plan map (the traffic map grown: R feet, G by a wall, B damp, at 10 cm over its plan),
+// its heat and smoke sources (lamps, stoves) and its openings (doors and windows, from `light_openings`).
+
+// Floors (#825; the doctor's room review, cause 2): feet scour a floor's oil and dirt off along the
+// ways people walk (door to desk, door to door) and leave the boards there paler, greyer and matte,
+// their soft earlywood worn below the latewood; by the walls, where nobody treads, the old oil and the
+// dust stay dark. `traffic` the strength at full age; `traffic_map` a building's own ways (R: feet,
+// G: by a wall; MaterialLibrary.traffic_map paints it from its rooms, doors and use points), in the
+// world's floor plane: uv = (dot(p - origin, u), dot(p - origin, v)). Without a map, a patchy wear only.
+// After the Wood Handbook ch. 16 (oil finishes: they darken as they age and wear off where abraded) and
+// period floors left oiled or bare (Moxon / Nicholson's carpentry manuals: deal floors, scoured).
+uniform float traffic = 0.0;
+uniform bool has_traffic_map = false;
+uniform sampler2D traffic_map : filter_linear, repeat_disable;
+uniform vec3 traffic_origin = vec3(0.0);
+uniform vec3 traffic_u = vec3(1.0, 0.0, 0.0);
+uniform vec3 traffic_v = vec3(0.0, 0.0, 1.0);
+// The map's floor height in the world: another level over the same plane (a loft) keeps a patchy wear only.
+uniform float traffic_y = 0.0;
+
+// Use and knocks (#901): `use_wear` how hard the place is used (a saloon's 1, a
+// doctor's a half; a building's spec `materials.wear.use`), `dings` how knocked about its wood is (dents,
+// gouges, crushed arrises). Both grow with age; 0 draws none of it.
+uniform float use_wear : hint_range(0.0, 1.0) = 0.0;
+uniform float dings : hint_range(0.0, 1.0) = 0.0;
+
+// --- The wear context (WearContext.apply) ---------------------------------------------------------------------
+// The plan map is the floors' traffic map: `traffic_map` and its frame (traffic_origin, _u, _v, _y). Every
+// library material of a building carries it; only a floor with `traffic` draws from it today.
+// How dusty the building's air and ledges are, 0-1 (the context's `dust`, SunShafts' too).
+uniform float wear_dust : hint_range(0.0, 1.0) = 0.0;
+// Heat and smoke in the world: xyz where, w how much (a smoky lamp or a stove 1, a clean lamp less). Up to 8.
+uniform int wear_source_count = 0;
+uniform vec4 wear_sources[8];
+// Doors and windows in the world (up to 16): `wear_open_at` the middle of its foot (the sill's top for a
+// window), w half its width; `wear_open_dir` x, z along the wall, its height, its kind (0 a door, 1 a window).
+uniform int wear_opening_count = 0;
+uniform vec4 wear_open_at[16];
+uniform vec4 wear_open_dir[16];
+// The ground floor's top, the cellar's floor (far below: none) and the ground floor's ceiling, in the world.
+uniform float wear_ground_y = 0.0;
+uniform float wear_cellar_y = -100000.0;
+uniform float wear_ceiling_y = 3.0;
+// The debug view (`wear_debug N` on the bridge, `--wear-debug=N` in the shots; WearContext.set_debug): 0 off;
+// 1 all at once (soot red, damp blue, door and window edges green, feet yellow, by a wall magenta, dust white);
+// 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust, 8 the bands (kick red, hands green, ceiling blue),
+// 9 the use pass. Drawn as light over a dark grey of the surface, so it reads in an unlit room.
+uniform int wear_debug = 0;
+
+
+// --- Hashes and letters for the use pass (wood_use.gdshaderinc's, folded in here) ---------------------------
+// Every mark is the board's own, from its flat seed (the weave's lesson: a per-board hash must come from a flat
+// varying), so no two boards match and nothing floats over the wood. The use roles (CUSTOM2.w, mod 10): 3 a door's
+// leaf, 4 a stair's tread, 5 a walk's middle board, 6 a kick board, 7 a bar's top, 8 a chair's seat, 9 a grip.
+// Period sources for where wear goes: Nicholson's Mechanic's Companion (arrises and treads), the USDA Wood Handbook
+// ch. 16 (abrasion, finishes wearing through), photographs of saloon bars and stairs of the 1880s (Library of
+// Congress HABS surveys: dished treads, bar fronts kicked dark).
+
+float wu_hash(float s, float k) {
+	return fract(sin(s * 127.1 + k * 311.7) * 43758.5453);
+}
+
+float wu_hash2(float s, vec2 c, float k) {
+	return fract(sin(s * 157.3 + c.x * 12.9898 + c.y * 78.233 + k * 37.719) * 43758.5453);
+}
+
+// A segment's distance and where along it (0..1) p falls.
+vec2 wu_seg(vec2 p, vec2 a, vec2 b) {
+	vec2 ab = b - a;
+	float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-8), 0.0, 1.0);
+	return vec2(length(p - a - ab * t), t);
+}
+
+// A letter cut in the wood, on a box 1 wide and 1.4 tall: the strokes' nearest distance (box units).
+// Segments: 0 top, 1 middle, 2 bottom, 3 upper left, 4 upper right, 5 lower left, 6 lower right,
+// 7 the rising diagonal, 8 the falling one, 9 the middle upright. Thirteen letters a knife cuts easily.
+int wu_letter(float h) {
+	int masks[13] = int[](
+		1 + 2 + 8 + 16 + 32 + 64,  // A
+		1 + 4 + 8 + 32,            // C
+		1 + 2 + 4 + 8 + 32,        // E
+		1 + 2 + 8 + 32,            // F
+		2 + 8 + 16 + 32 + 64,      // H
+		4 + 16 + 64,               // J
+		4 + 8 + 32,                // L
+		8 + 16 + 32 + 64 + 256,    // N
+		1 + 2 + 8 + 16 + 32,       // P
+		1 + 512,                   // T
+		4 + 8 + 16 + 32 + 64,      // U
+		128 + 256,                 // X
+		1 + 4 + 128);              // Z
+	return masks[int(floor(h * 12.999))];
+}
+
+float wu_letter_dist(vec2 p, int mask) {
+	vec2 a[10] = vec2[](vec2(0.0, 1.4), vec2(0.0, 0.7), vec2(0.0, 0.0), vec2(0.0, 0.7), vec2(1.0, 0.7),
+			vec2(0.0, 0.0), vec2(1.0, 0.0), vec2(0.0, 0.0), vec2(0.0, 1.4), vec2(0.5, 0.0));
+	vec2 b[10] = vec2[](vec2(1.0, 1.4), vec2(1.0, 0.7), vec2(1.0, 0.0), vec2(0.0, 1.4), vec2(1.0, 1.4),
+			vec2(0.0, 0.7), vec2(1.0, 0.7), vec2(1.0, 1.4), vec2(1.0, 0.0), vec2(0.5, 1.4));
+	float d = 10.0;
+	for (int i = 0; i < 10; i++) {
+		if ((mask & (1 << i)) != 0) {
+			d = min(d, wu_seg(p, a[i], b[i]).x);
+		}
+	}
+	return d;
+}
+
+// --- The layers that are drawn today (moved, unchanged) ---------------------------------------------------
+
+// Layer 3, the floor's branch (moved from scan_wood, #1631 M1): `tr` where feet have worn a floor, `by_wall`
+// where none have (the plan map's R and G), as vec2(tr, by_wall).
+vec2 wl_traffic(vec3 world, vec3 wnormal, bool floor_face, float face, vec2 q, float n2, float ag, float age_layer) {
+	float tr = 0.0;
+	float by_wall = 0.0;
+	if (traffic > 0.0 && floor_face && wnormal.y > 0.0 && face < 0.5 && bisect >= 9) {
+		vec2 tq = vec2(dot(world - traffic_origin, traffic_u), dot(world - traffic_origin, traffic_v));
+		vec2 tm = vec2(0.3, 0.0);
+		if (has_traffic_map) {
+			bool inside_map = all(greaterThanEqual(tq, vec2(0.0))) && all(lessThanEqual(tq, vec2(1.0)))
+					&& abs(world.y - traffic_y) < 0.4;
+			tm = inside_map ? texture(traffic_map, tq).rg : vec2(0.0);
+		}
+		// A path's edge is ragged and its middle uneven, never a painted band.
+		float rag = texture(big_noise, q / 0.5 + 0.13).r - 0.5;
+		float feet = clamp(tm.r * (1.0 + 1.1 * rag) + 0.4 * (n2 - 0.5) * tm.r, 0.0, 1.0);
+		tr = traffic * feet * mix(0.25, 1.0, smoothstep(0.0, 0.6, ag));
+		by_wall = traffic * tm.g * age_layer;
+	}
+	return vec2(tr, by_wall);
+}
+
+// Paint's peel: where it fails (moved from scan_wood, #1631 M1; layer 2's paint branch). `years` its age,
+// `outside` 1 - paint_inside, `sunk` the sun's share, `hp` the height over the ground, `pag` its coat's age.
+float wl_paint_drive(float years, float outside, float sunk, float pag, float hp, bool floor_face, float face, vec3 axis,
+		vec3 yaxis, float across, vec2 vm, float blen) {
+	// Where water sits: the foot, a horizontal board's lower (drip) edge, the arrises, the ends; little
+	// mid-face (paint round 2: the judge's "chips spread evenly, not where water works").
+	float foot = pow(1.0 - smoothstep(0.03, 0.45, hp), 2.0);
+	float drip = 0.0;
+	if (!floor_face && abs(axis.y) < 0.5 && face < 0.5) {
+		drip = smoothstep(0.72, 0.98, -across * sign(yaxis.y + 1e-4));
+	}
+	float arr = face < 0.5 ? smoothstep(0.9, 1.0, abs(across)) : 1.0;
+	float endz = face < 0.5 ? 1.0 - smoothstep(0.0, 0.09, min(vm.x, blen - vm.x)) : 1.0;
+	float olds = smoothstep(0.45, 1.0, pag);
+	float drive = years * (outside * (0.22 * sunk * olds + 0.9 * foot + 0.75 * drip + 0.5 * arr + 0.6 * endz)
+			+ paint_inside * (0.15 * foot + 0.55 * endz * olds));
+	drive *= paint_peel;
+	return drive;
+}
+
+// Paint's street dust (moved from scan_wood, #1631 M1; layer 7's outside branch): splashed up from the street,
+// speckled at the foot, a film higher.
+vec3 wl_paint_dust(vec3 c, vec2 q, float hp, float ag, float n2, float outside, float ghp) {
+	float spk = smoothstep(0.5, 0.62, texture(big_noise, q / 0.16 + 0.3).r);
+	float dust = outside * (0.12 + 0.88 * smoothstep(0.0, 0.5, ag)) * (1.0 - smoothstep(0.0, 0.35 + 0.3 * n2, hp)) * (0.35 + 0.65 * spk);
+	c = mix(c, paint_dust * mix(1.0, ghp, 0.3), dust * 0.6);
+	return c;
+}
+
+// Layer 3's floor branch, drawn (moved from scan_wood, #1631 M1): the oil and dirt film scoured off the path
+// (paler, greyer, matte, the grain standing up), ground dirt held in its margins and joints; dark and dusty by
+// the walls. An oiled floor darkens as its oil ages and takes dirt (old against a few years).
+void wl_traffic_draw(inout vec3 col, inout vec3 nrm, inout float rough, bool floor_face, vec3 wnormal, float face,
+		float tr, float by_wall, float ag, float n2, float across) {
+	if (traffic > 0.0 && floor_face && wnormal.y > 0.0 && bisect >= 9) {
+		col *= 1.0 - 0.22 * traffic * smoothstep(0.5, 1.0, ag);
+	}
+	if (tr > 0.0 || by_wall > 0.0) {
+		float lt = dot(col, vec3(0.3, 0.59, 0.11));
+		vec3 worn = mix(col, vec3(lt), 0.45) * 1.45 + vec3(0.02, 0.018, 0.013);
+		col = mix(col, worn, smoothstep(0.0, 0.9, tr) * 0.85);
+		float margin = smoothstep(0.08, 0.4, tr) * (1.0 - smoothstep(0.45, 0.85, tr));
+		col = mix(col, col * vec3(0.76, 0.72, 0.66), margin * 0.4);
+		col *= 1.0 - 0.45 * tr * smoothstep(0.75, 1.0, abs(across));
+		col *= 1.0 - 0.45 * by_wall;
+		col = mix(col, furniture_dust * 0.7, 0.12 * by_wall * smoothstep(0.4, 0.7, n2));
+		nrm.xy *= 1.0 + 1.3 * tr;
+		rough = mix(rough, 0.88, clamp(tr, 0.0, 1.0) * 0.75);
+	}
+	// A floor board's edges sit inside its joint: dark, never lit by the sun raking through the gap
+	// (round 1 and 2: bright dashes along every joint at 5 m).
+	if (traffic > 0.0 && face > 1.5) {
+		col *= 0.3;
+		rough = 1.0;
+	}
+}
+
+// Layer 2-4's member-scale use pass (#901, moved from scan_wood, #1631 M1): `urub` the finish rubbed through (into
+// the varnish's wear), `ugloss` polished by hands and seats, `ugrime` hands' and boots' dirt, `upale` bare wood
+// worn pale, `ucut` a cut's or dent's dark, `uburn` a cigarette's; `use_tilt` their relief (tangent space) and
+// `knock_r` the eased edge's radius grown where the arris is knocked. The board's own varyings come in as arguments.
+void wl_use_pass(inout float urub, inout float ugloss, inout float ugrime, inout float upale, inout float ucut,
+		inout float uburn, inout vec2 use_tilt, inout float knock_r, float seed, float ag, float face, float n2, float tr,
+		vec2 vm, float width, float blen, float side, float vrole, vec3 wnormal, vec3 world, float ground, float across) {
+	if ((use_wear > 0.0 || dings > 0.0) && face < 0.5 && bisect >= 9) {
+		float yrs = 0.25 + 0.75 * smoothstep(0.0, 1.0, ag);
+		float up = smoothstep(0.6, 0.9, wnormal.y);
+		float px = max(max(fwidth(vm.x), fwidth(vm.y)), 1e-5);  // metres a pixel
+		float has_ground = step(-500.0, ground);
+		float role = floor(vrole + 0.5);
+		vec2 c_mid = vec2(blen * 0.5, 0.0);
+		// The arrises, worn uneven along their length (over tens of centimetres) and knocked here and
+		// there: one knock a 25 cm of arris at most, on one of the board's four long arrises.
+		float along_n = texture(big_noise, vec2(vm.x / 0.35 + seed * 7.0, seed * 5.0 + 0.4)).r;
+		knock_r = max(0.4, 1.0 + 1.4 * use_wear * (along_n - 0.5) * yrs);
+		float dy_arris = width * 0.5 - abs(vm.y);
+		if (dings > 0.0 && dy_arris < 0.02 && px < 0.008) {
+			float kc = floor(vm.x / 0.25);
+			float key = sign(vm.y) + 3.0 * side;
+			// (A thin rail or a drawer's divider less: on it a knock reads as a dash drawn along it.)
+			float kp = dings * yrs * (0.2 + 0.5 * use_wear) * smoothstep(0.03, 0.09, width);
+			if (wu_hash2(seed, vec2(kc, key), 1.0) < kp) {
+				float x0 = (kc + 0.25 + 0.5 * wu_hash2(seed, vec2(kc, key), 2.0)) * 0.25;
+				float hl = 0.008 + 0.025 * wu_hash2(seed, vec2(kc, key), 3.0);
+				float kd = 0.004 + 0.008 * wu_hash2(seed, vec2(kc, key), 4.0);
+				float ax = abs(vm.x - x0) / hl;
+				// A notch: deepest in its middle, ragged along it.
+				float prof = (1.0 - smoothstep(0.5, 1.0, ax)) * (0.7 + 0.3 * texture(big_noise, vec2(vm.x / 0.006, seed)).r);
+				float inside = prof * (1.0 - smoothstep(kd * 0.6, kd, dy_arris));
+				knock_r = max(knock_r, 1.0 + 3.0 * prof);
+				// Bruised fibre: dirty when old, a torn pale when fresh.
+				bool fresh = wu_hash2(seed, vec2(kc, key), 5.0) > 0.85;
+				ucut = max(ucut, fresh ? 0.0 : inside * 0.7);
+				upale = max(upale, fresh ? inside * 0.4 : 0.0);
+				urub = max(urub, inside);
+			}
+		}
+		// Dents and gouges: one cell in a 14 cm grid, a mark in some of them; floors and tops most.
+		if (dings > 0.0 && px < 0.006) {
+			// (Across a narrow board one row of cells its own width, so a mark is never placed off it.)
+			vec2 cell = vec2(0.14, min(width, 0.14));
+			vec2 m0 = vm + vec2(0.0, width * 0.5);
+			vec2 cc = floor(m0 / cell);
+			float hp = wu_hash2(seed, cc, 11.0);
+			float dens = dings * yrs * mix(0.1, 0.42, up) * (0.5 + use_wear) * (role > 5.5 && role < 6.5 ? 2.5 : 1.0);
+			// Where the use is: a floor's dents and spur cuts on its ways (the traffic map's feet), few by the
+			// walls; a thin rail or divider hardly any (one row of cells along it reads as a dashed line).
+			if (traffic > 0.0 && up > 0.5) {
+				dens *= 0.15 + 2.2 * clamp(tr / max(traffic, 0.01), 0.0, 1.0);
+			}
+			dens *= smoothstep(0.03, 0.09, width);
+			if (hp < dens) {
+				vec2 ctr = (cc + 0.5 + 0.42 * (vec2(wu_hash2(seed, cc, 12.0), wu_hash2(seed, cc, 13.0)) - 0.5)) * cell;
+				float kind = wu_hash2(seed, cc, 14.0);
+				vec2 dv = m0 - ctr;
+				if (kind < 0.5) {
+					// A dent: a shallow bowl, its sides tilted to its middle, dirt packed in it.
+					float r = 0.004 + 0.007 * wu_hash2(seed, cc, 15.0);
+					float dn = length(dv) / r;
+					float vis = smoothstep(1.0, 2.5, r / px);
+					if (dn < 1.0) {
+						float rim = 1.0 - smoothstep(0.75, 1.0, dn);
+						vec2 t = -dv / r * 0.65 * rim * vis;
+						use_tilt += vec2(t.x, t.y * side);
+						ucut = max(ucut, (1.0 - dn * dn) * 0.6 * vis);
+					}
+				} else {
+					// A cut or a gouge: a V groove a few centimetres long, any way across the grain.
+					float an = wu_hash2(seed, cc, 16.0) * 3.14159;
+					vec2 dir = vec2(cos(an), sin(an));
+					float hl = 0.015 + 0.035 * wu_hash2(seed, cc, 17.0);
+					float hw = 0.0008 + 0.0016 * wu_hash2(seed, cc, 18.0);
+					float sa = dot(dv, dir);
+					float s = dot(dv, vec2(-dir.y, dir.x));
+					float taper = 1.0 - smoothstep(0.6, 1.0, abs(sa) / hl);
+					float w = hw * taper;
+					float vis = smoothstep(0.4, 1.5, hw / px) * step(abs(sa), hl);
+					// Under a pixel wide it's drawn as a faint line a pixel wide, never sparkling.
+					float wd = max(w, px * 0.75);
+					float g = (1.0 - smoothstep(wd * 0.6, wd, abs(s))) * taper * mix(0.35, 1.0, vis);
+					if (g > 0.0) {
+						vec2 nd = vec2(-dir.y, dir.x) * -sign(s) * 0.55 * vis;
+						use_tilt += vec2(nd.x, nd.y * side) * g;
+						bool fresh = wu_hash2(seed, cc, 19.0) > 0.65;
+						ucut = max(ucut, fresh ? 0.0 : g * 0.95);
+						upale = max(upale, fresh ? g * 0.45 : 0.0);
+						urub = max(urub, g);
+					}
+				}
+			}
+		}
+		if (use_wear > 0.0) {
+			float uw = use_wear * yrs;
+			if (role > 2.5 && role < 3.5) {
+				// A door's leaf (its latch at +Y): hands' grease round the push at 0.9-1.4 m by the latch
+				// edge, boots at its foot.
+				float hy = (width * 0.5 - vm.y);
+				float hz = has_ground > 0.5 ? (world.y - ground) : vm.x;
+				vec2 dp = vec2((hz - 1.1) / 0.32, (hy - 0.1) / 0.14);
+				float push = (1.0 - smoothstep(0.3, 1.0, length(dp))) * (0.75 + 0.5 * n2);
+				ugrime = max(ugrime, push * 0.8 * uw);
+				ugloss = max(ugloss, push * 0.6 * uw);
+				urub = max(urub, push * 0.7 * uw);
+				float foot = (1.0 - smoothstep(0.05, 0.32, hz)) * smoothstep(0.35, 0.65, texture(big_noise, vm / vec2(0.12, 0.05) + seed * 3.0).r);
+				ugrime = max(ugrime, foot * 0.7 * uw);
+			} else if (role > 3.5 && role < 4.5 && up > 0.5) {
+				// A tread dished where every foot lands: the middle of its width, a little to its front.
+				vec2 e2 = (vm - c_mid) / vec2(blen * 0.34, width * 0.45);
+				float e = length(e2);
+				float dish = (1.0 - smoothstep(0.15, 1.0, e)) * uw;
+				upale = max(upale, dish * 0.8);
+				urub = max(urub, dish);
+				vec2 t = -e2 / max(e, 1e-3) * 0.22 * dish * smoothstep(0.1, 0.6, e);
+				use_tilt += vec2(t.x, t.y * side);
+				knock_r *= 1.0 + 1.5 * uw;
+			} else if (role > 4.5 && role < 5.5 && up > 0.5) {
+				// One of a walk's middle boards (the builder's): worn along it, ragged, less toward its ends.
+				float mid = smoothstep(0.0, 0.8, min(vm.x, blen - vm.x)) * clamp(0.7 + 0.9 * (n2 - 0.5), 0.0, 1.0);
+				upale = max(upale, mid * 0.7 * uw);
+				urub = max(urub, mid * uw);
+				ugrime = max(ugrime, (1.0 - mid) * smoothstep(0.75, 1.0, abs(across)) * 0.4 * uw);
+			} else if (role > 5.5 && role < 6.5 && up < 0.5) {
+				// A kick board: boots' black heel marks, long smears along it.
+				vec2 sc = floor(vm / vec2(0.09, 0.05));
+				float sh = wu_hash2(seed, sc, 31.0);
+				if (sh < 0.55 * uw) {
+					vec2 o = (vm - (sc + 0.5) * vec2(0.09, 0.05)) / vec2(0.035 + 0.02 * wu_hash2(seed, sc, 32.0), 0.008 + 0.008 * sh);
+					float smear = (1.0 - smoothstep(0.4, 1.0, length(o))) * (0.6 + 0.4 * wu_hash2(seed, sc, 33.0));
+					ugrime = max(ugrime, smear);
+				}
+				ugrime = max(ugrime, 0.35 * uw * smoothstep(0.3, 0.7, n2));
+			} else if (role > 6.5 && role < 7.5) {
+				// A bar's top: its front's bullnose (the shaped top's curve) rubbed and dark with forearms,
+				// cigarettes left burning on that edge, a pair of initials cut in the top now and then.
+				float nose = smoothstep(0.2, 0.45, wnormal.y) * (1.0 - smoothstep(0.85, 0.97, wnormal.y));
+				ugrime = max(ugrime, nose * 0.55 * uw * (0.7 + 0.6 * n2));
+				ugloss = max(ugloss, nose * 0.8 * uw);
+				urub = max(urub, nose * 0.8 * uw);
+				float bc = floor(vm.x / 0.4);
+				float bh = wu_hash2(seed, vec2(bc, 0.0), 41.0);
+				if (bh < 0.6 * uw && wnormal.y > 0.3) {
+					vec2 bctr = vec2((bc + 0.2 + 0.6 * wu_hash2(seed, vec2(bc, 0.0), 42.0)) * 0.4, 0.0);
+					// A burn: a short dark oval across the edge where the cigarette lay (the nose's curve).
+					float bl = 0.018 + 0.012 * bh;
+					float bo = abs(vm.x - bctr.x) / bl;
+					float bn = nose * (1.0 - smoothstep(0.5, 1.0, bo));
+					uburn = max(uburn, bn * (0.6 + 0.4 * wu_hash2(seed, vec2(bc, 0.0), 43.0)));
+				}
+				// Initials: one pair a 1.5 m of top at most, on the top, cut and gone dark.
+				float ic = floor(vm.x / 1.5);
+				if (wnormal.y > 0.95 && wu_hash2(seed, vec2(ic, 7.0), 51.0) < 0.5 * uw && px < 0.003) {
+					float lh = 0.028;
+					vec2 org = vec2((ic + 0.3 + 0.4 * wu_hash2(seed, vec2(ic, 7.0), 52.0)) * 1.5, 0.0);
+					vec2 lp = (vm - org) / (lh / 1.4);
+					// Read from the customers' side: the letters' up is the top's -Y or +Y by the seed.
+					lp.y = wu_hash2(seed, vec2(ic, 7.0), 53.0) > 0.5 ? lp.y : -lp.y;
+					lp += vec2(1.2, 0.7);
+					if (lp.x > -0.3 && lp.x < 2.6 && lp.y > -0.3 && lp.y < 1.7) {
+						float k2 = step(1.2, lp.x);
+						int mask = wu_letter(wu_hash2(seed, vec2(ic, 8.0 + k2), 54.0));
+						float d = wu_letter_dist(lp - vec2(k2 * 1.4, 0.0), mask) * (lh / 1.4);
+						float wd = max(0.0008, px * 0.75);
+						float g = 1.0 - smoothstep(wd * 0.6, wd, d);
+						ucut = max(ucut, g * 0.85);
+						urub = max(urub, g);
+					}
+				}
+			} else if (role > 7.5 && role < 8.5 && up > 0.5) {
+				// A chair's seat: polished where you sit (its middle, toward the back), the front edge
+				// rubbed by legs.
+				vec2 so = (vm - vec2(blen * 0.5, -width * 0.06)) / vec2(blen * 0.36, width * 0.34);
+				float sit = (1.0 - smoothstep(0.3, 1.0, length(so))) * uw;
+				ugloss = max(ugloss, sit * 0.8);
+				urub = max(urub, sit * 0.55);
+				float front = smoothstep(width * 0.5 - 0.03, width * 0.5, vm.y) * uw;
+				urub = max(urub, front * 0.8);
+				ugrime = max(ugrime, front * 0.3);
+			} else if (role > 8.5) {
+				// A grip: polished all over (a chair's crest), or at the hand's height on a building's
+				// member (a door's jamb), and grimy there.
+				float band = has_ground > 0.5
+						? smoothstep(0.75, 0.95, world.y - ground) * (1.0 - smoothstep(1.35, 1.6, world.y - ground))
+						: 1.0;
+				ugloss = max(ugloss, band * 0.7 * uw);
+				ugrime = max(ugrime, band * (0.35 + 0.3 * n2) * uw * has_ground);
+				urub = max(urub, band * 0.5 * uw);
+			}
+		}
+	}
+}
+
+// The use pass, drawn (moved from scan_wood, #1631 M1): bare wood worn pale, polish warmer and lighter, grime and
+// cuts dark, burns charred black-brown at their middle with a scorched halo.
+void wl_use_draw(inout vec3 col, inout float rough, inout float wear, float urub, float ugloss, float ugrime, float upale,
+		float ucut, float uburn) {
+	if (upale + ugloss + ugrime + ucut + uburn > 0.0) {
+		float lw = dot(col, vec3(0.3, 0.59, 0.11));
+		col = mix(col, mix(col, vec3(lw), 0.35) * 1.35 + vec3(0.02, 0.017, 0.012), clamp(upale, 0.0, 1.0) * 0.75);
+		col = mix(col, col * vec3(1.12, 1.06, 0.98), ugloss);
+		col = mix(col, col * vec3(0.5, 0.45, 0.39), clamp(ugrime, 0.0, 1.0) * 0.75);
+		col = mix(col, col * vec3(0.42, 0.37, 0.32), clamp(ucut, 0.0, 1.0));
+		float char_ = smoothstep(0.45, 0.9, uburn);
+		col = mix(col, col * vec3(0.55, 0.42, 0.3), smoothstep(0.0, 0.5, uburn) * 0.7);
+		col = mix(col, vec3(0.035, 0.028, 0.022), char_ * 0.9);
+		rough = mix(rough, 0.32, ugloss * 0.8);
+		rough = mix(rough, 0.9, max(ucut, char_) * 0.7);
+		wear = max(wear, char_);
+	}
+}
+
+// --- The debug view's masks (wear_debug > 0 only; none of this runs otherwise) ---------------------------------
+
+// The plan map at a point: (feet, by a wall, damp), 0 outside it or off its floor's level.
+vec3 wl_plan(vec3 world) {
+	if (!has_traffic_map) {
+		return vec3(0.0);
+	}
+	vec2 tq = vec2(dot(world - traffic_origin, traffic_u), dot(world - traffic_origin, traffic_v));
+	bool inside = all(greaterThanEqual(tq, vec2(0.0))) && all(lessThanEqual(tq, vec2(1.0))) && abs(world.y - traffic_y) < 0.6;
+	return inside ? texture(traffic_map, tq).rgb : vec3(0.0);
+}
+
+// A plume over each source: narrow over it, widening as it rises, spread under the ceiling.
+float wl_soot(vec3 world) {
+	float s = 0.0;
+	for (int i = 0; i < 8; i++) {
+		if (i >= wear_source_count) {
+			break;
+		}
+		vec4 src = wear_sources[i];
+		float dy = world.y - src.y;
+		float r = 0.25 + 0.45 * max(dy, 0.0);
+		float dh = length(world.xz - src.xz);
+		float rise = smoothstep(-0.15, 0.25, dy);
+		float ceil_k = 1.0 + 1.5 * smoothstep(wear_ceiling_y - 0.6, wear_ceiling_y, world.y);
+		s = max(s, src.w * rise * exp(-pow(dh / (r * ceil_k), 2.0)));
+	}
+	return clamp(s, 0.0, 1.0);
+}
+
+// The edges of each door and window: its jambs and head a hand's width out from it, and under a window's sill.
+float wl_openings(vec3 world) {
+	float e = 0.0;
+	for (int i = 0; i < 16; i++) {
+		if (i >= wear_opening_count) {
+			break;
+		}
+		vec4 at = wear_open_at[i];
+		vec4 dir = wear_open_dir[i];
+		vec2 al = dir.xy;
+		vec2 d = world.xz - at.xz;
+		float s = abs(dot(d, al)) - at.w;
+		float off = abs(dot(d, vec2(-al.y, al.x)));
+		float h = world.y - at.y;
+		float near_wall = 1.0 - smoothstep(0.25, 0.4, off);
+		float jamb = (1.0 - smoothstep(0.0, 0.18, abs(s - 0.06))) * step(0.0, h) * step(h, dir.z + 0.15);
+		float head = (1.0 - smoothstep(0.0, 0.15, abs(h - dir.z - 0.06))) * step(s, 0.15);
+		float under = dir.w > 0.5 ? (1.0 - smoothstep(0.0, 0.5, -h)) * step(h, 0.0) * step(s, 0.05) : 0.0;
+		e = max(e, near_wall * max(max(jamb, head), under));
+	}
+	return e;
+}
+
+// The height bands over the floor below (the cellar's or the ground floor's): kick, hands, the ceiling's top.
+vec3 wl_bands(vec3 world) {
+	float fl = world.y < wear_ground_y - 0.2 ? wear_cellar_y : wear_ground_y;
+	float h = world.y - fl;
+	float kick = 1.0 - smoothstep(0.3, 0.38, h);
+	float hands = smoothstep(0.85, 0.92, h) * (1.0 - smoothstep(1.55, 1.62, h));
+	float top = world.y < wear_ground_y - 0.2 ? 0.0 : smoothstep(wear_ceiling_y - 0.52, wear_ceiling_y - 0.48, world.y);
+	return vec3(kick, hands, top) * step(0.0, h);
+}
+
+// Damp: the plan map's B on the ground floor (by outer doors and under windows), and a cellar from its floor up.
+float wl_damp(vec3 world, vec3 plan) {
+	float cellar = world.y < wear_ground_y - 0.2 ? 0.45 + 0.55 * (1.0 - smoothstep(0.0, 1.2, world.y - wear_cellar_y)) : 0.0;
+	return max(plan.b, cellar);
+}
+
+// The false colour (wear_debug's note).
+vec3 wl_debug(vec3 col, vec3 world, vec3 wnormal, float use_mask, out vec3 glow) {
+	vec3 plan = wl_plan(world);
+	float soot = wl_soot(world);
+	float damp = wl_damp(world, plan);
+	float edges = wl_openings(world);
+	float up = smoothstep(0.6, 0.95, wnormal.y);
+	float dust = wear_dust * up * (1.0 - plan.r) * (0.4 + 0.6 * max(plan.g, 1.0 - step(0.001, plan.r + plan.g)));
+	vec3 bands = wl_bands(world);
+	vec3 g = vec3(0.0);
+	if (wear_debug == 1) {
+		g = max(g, vec3(1.0, 0.1, 0.05) * soot);
+		g = max(g, vec3(0.1, 0.3, 1.0) * damp);
+		g = max(g, vec3(0.1, 1.0, 0.2) * edges);
+		g = max(g, vec3(1.0, 0.9, 0.1) * plan.r);
+		g = max(g, vec3(0.9, 0.1, 0.9) * plan.g);
+		g = max(g, vec3(0.8) * dust);
+	} else if (wear_debug == 2) {
+		g = vec3(1.0, 0.9, 0.1) * plan.r;
+	} else if (wear_debug == 3) {
+		g = vec3(0.9, 0.1, 0.9) * plan.g;
+	} else if (wear_debug == 4) {
+		g = vec3(0.1, 0.3, 1.0) * damp;
+	} else if (wear_debug == 5) {
+		g = vec3(1.0, 0.1, 0.05) * soot;
+	} else if (wear_debug == 6) {
+		g = vec3(0.1, 1.0, 0.2) * edges;
+	} else if (wear_debug == 7) {
+		g = vec3(0.8) * dust;
+	} else if (wear_debug == 8) {
+		g = bands;
+	} else {
+		g = vec3(1.0, 0.5, 0.1) * clamp(use_mask, 0.0, 1.0);
+	}
+	glow = g;
+	return vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 0.35;
+}

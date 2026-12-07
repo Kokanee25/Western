@@ -297,9 +297,20 @@ cells merge into oblique boxes along the sun (`shaft_mesh`: one ArrayMesh, each 
 floor draws nothing), Henyey-Greenstein forward, soft edges, slow clumps, additive. Motes: one GPUParticles3D a
 building emitting only from points inside the boxes, lit by the shadowed sun alone (`dust_mote.gdshader`, no
 ambient: they show only in a shaft). Dust a building (`dust_of`): its spec's `use.years` / `dust_full_years` and
-`use.clean` (until #1631's wear context gives it). Footsteps, walkers, crashes, shots and blasts inside stir it
+`use.clean`, read from the building's wear context (`WearContext.dust`). Footsteps, walkers, crashes, shots and blasts inside stir it
 (`stir_*`, easing by `stir_half_life`). `-- --sun-dust-parts=shafts|motes|debug|debug2|debug3` for trials (debug3:
 red where the depth hides the box). Labs take `--hour=H`.
+
+**Material layers' wear context** (#1631 M1, `docs/briefs/material-layers.md`; `WearContext`, `src/render/wear_context.gd`;
+`tests/test_wear_context.gd`): one a spec building, made in `SpecBuilding._library_finishes` (its `wear_context`) and set on
+its library material copies (`apply`): age (BuildingAge, else `use.years`) and `use` {years, clean, traffic, smoking, damp,
+lean}, `dust`; the plan map (the traffic map grown to RGBA8, one texture shared: R feet, G by a wall, B damp inside outer
+doors and under ground-floor windows); up to 8 sources (stoves from the dressing, OilLamps; smoky ones and stoves 1, lamps
+within 0.6 m merged) and 16 openings (`light_openings`). **`wear_layers.gdshaderinc`**, scan_wood's one include for wear:
+the use pass (`wl_use_pass`/`wl_use_draw`, wood_use.gdshaderinc folded in), the floor's traffic (`wl_traffic`,
+`wl_traffic_draw`), paint's peel drive and street dust (`wl_paint_drive`, `wl_paint_dust`), moved unchanged; layers 4-7
+come in M2-M4. **Debug view:** `wear_debug` N (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust,
+8 bands, 9 use) as light over a dark grey: bridge `wear_debug N`, any run `-- --wear-debug=N`.
 
 **Instance uniforms** (`InstanceUniforms`, #1260): every instance whose material declares an `instance uniform` holds 16
 slots of the global shader buffer, set or not, seen or not. Forward+ on Vulkan gives 65,536 slots; the Compatibility

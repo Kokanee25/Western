@@ -31,6 +31,7 @@ const HELP := {
 	"kick": "kick -> a kick, as the key held and let go does; answers what it did",
 	"wait": "wait SECONDS -> let game time pass",
 	"time": "time HOUR -> set the clock",
+	"wear_debug": "wear_debug N -> the buildings' wear layers in false colour (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust, 8 bands, 9 use; #1631)",
 	"library": "library on|off -> people moved by the library clips (Settings.library_motion, LibraryMotion; issue #529); answers what each man near is on",
 	"clock": "clock SCALE|on|off -> time runs at SCALE (1 = 45 min a day), or stops",
 	"set": "set ADDRESS VALUE -> a look value (settings.X, global.X, env.X, day.X, hour; see LookPreset)",
@@ -842,6 +843,12 @@ func _cmd_time(a: Array) -> Dictionary:
 	clock.set_time(float(a[0]))
 	await _physics_frames(2)
 	return {"clock": clock.get_clock_text()}
+
+
+func _cmd_wear_debug(a: Array) -> Dictionary:
+	var n := WearContext.set_debug(get_tree(), int(a[0]) if not a.is_empty() else 0)
+	await get_tree().process_frame
+	return {"wear_debug": WearContext.debug_layer, "materials": n}
 
 
 func _cmd_library(a: Array) -> Dictionary:
