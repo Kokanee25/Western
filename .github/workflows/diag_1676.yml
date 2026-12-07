@@ -44,7 +44,7 @@ jobs:
         run: |
           printf '[threading]\nworker_pool/max_threads=1\n' > override.cfg
           G=~/godot/godot
-          for v in none selfoff damp sleep; do
+          for v in none; do
             echo "=== I $v"
             INTERVENE=$v $G --headless --fixed-fps 60 -s res://tests/run_tests.gd -- --order=test_outlaw_climb.gd,test_parts_sync.gd,test_people_rest.gd > i.log 2>&1 || true
             grep "INTERVENE\|DIAG rested\|FAIL\|DIAG f=\(61\|62\|63\|121\|241\|481\) " i.log | cut -c1-160

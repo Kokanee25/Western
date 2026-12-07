@@ -31,9 +31,48 @@ func _one(seed_value: int, at: Vector3) -> int:
 	await physics_frames(3)
 	man.physiology._die(&"test")
 	man.go_limp()
+	var fell_at := -1
+	var last := {}
+	var reasons := {}
+	var secs := []
+	var prev := {}
 	for i in 60 * 16:
 		await physics_frames(1)
+		var why := String(man.rest_reason())
+		reasons[why] = int(reasons.get(why, 0)) + 1
+		if OS.get_environment("TRACE") != "" and i > 200 and (man.parts[&"pelvis"] as RigidBody3D).linear_velocity.length() > 0.08:
+			var pv := (man.parts[&"pelvis"] as RigidBody3D)
+			var nex := 0
+			var ncon := 0
+			for k: StringName in man.parts:
+				nex += (man.parts[k] as RigidBody3D).get_collision_exceptions().size()
+			print("TRACE %d pv=%.3f pw=%.3f py=%.4f why=%s ex=%d sp=%d ap=%d kids=%d" % [i, pv.linear_velocity.length(), pv.angular_velocity.length(), pv.global_position.y, why, nex, man._spared.size(), man._apart.size(), man.get_child_count()])
+		if i % 60 == 0:
+			var mx := 0.0
+			var who := ""
+			for k: StringName in man.parts:
+				var rb := man.parts[k] as RigidBody3D
+				if prev.has(k):
+					var d: float = rb.global_position.distance_to(prev[k])
+					if d > mx:
+						mx = d
+						who = k
+				prev[k] = rb.global_position
+			secs.append("%s%.0f" % [who.left(5), mx * 1000.0])
+		if fell_at < 0 and why == "moving":
+			fell_at = i
+		for k: StringName in man.parts:
+			var rb := man.parts[k] as RigidBody3D
+			if rb.linear_velocity.length() + rb.angular_velocity.length() * 0.15 > 0.03:
+				last[k] = i
 		if man.resting:
+			if i > 500:
+				var ks := last.keys()
+				ks.sort_custom(func(a, b): return last[a] > last[b])
+				var top := []
+				for k in ks.slice(0, 5):
+					top.append("%s@%d" % [k, last[k]])
+				print("SLOW seed=%d rest=%d mm/s: %s" % [seed_value, i, " ".join(secs)])
 			man.queue_free()
 			return i
 	# never: log each part
@@ -49,14 +88,17 @@ func test_probe() -> void:
 	var n := int(OS.get_environment("PROBE_N")) if OS.get_environment("PROBE_N") != "" else 40
 	var never := 0
 	var worst := 0
-	for s in n:
+	var total := 0.0
+	var s0 := int(OS.get_environment("S0")) if OS.get_environment("S0") != "" else 0
+	for s in range(s0, s0 + n):
 		var at := Vector3(5.0 + 0.013 * s, 0, 0.007 * s)
 		var f: int = await _one(11 + s, at)
 		if f < 0:
 			never += 1
 		else:
 			worst = maxi(worst, f)
-	print("PROBE n=%d never=%d worst=%d" % [n, never, worst])
+			total += f
+	print("PROBE n=%d never=%d worst=%d mean=%.1f" % [n, never, worst, total / maxf(1.0, n - never)])
 	check(true, "")
 
 
