@@ -327,6 +327,10 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
 - **Saws:** `_saw`'s teeth 4 mm at a 5 mm pitch, a skewed back, a fuller handle with its horns, three brass saw nuts
   (`Nuts` in `tool_rack`, `coffin_carcass`, `saw_horse`).
 - Bodies +2 (batch `U13` in make_spec.py; the carcass's head).
+- **Critic** (`results/2026-12-06_undertaker_u13/critic.md`, one round; GPU ~$0.025): the room 40% (U12's critic 50%); the coffin on the
+  bench and the carcass read right (no longer "a crate"). Still: the wall saws black (the rack's `steel` mirrors the dark wall), the
+  boards, coffin half and saw horse far from the bench corner, the litter "a path", the bench top unworn at room light (M3). The
+  fine layer's `sawdust_dry` drew white: re-baked in `shaving_deep` (checked on the GPU, `undertaker-u13b`, not re-judged).
 
 ## What stands in, and what's open (written before the judging)
 
