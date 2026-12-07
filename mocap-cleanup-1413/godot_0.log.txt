@@ -1,0 +1,10 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+carry_shoulder: slide 1.021 -> 0.000 m, under floor 0.071 -> 0.000 m, jitter 15 -> 16, snap 43.2 -> 41.0 rad/s, off balance 14 -> 12 frames
+deal_cards: slide 0.124 -> 0.000 m, under floor 0.009 -> 0.000 m, jitter 8 -> 6, snap 18.7 -> 20.3 rad/s, off balance 0 -> 0 frames
+kick_chair: slide 0.526 -> 0.000 m, under floor 0.076 -> 0.000 m, jitter 25 -> 25, snap 18.2 -> 21.7 rad/s, off balance 14 -> 0 frames
+knock_door: slide 0.458 -> 0.002 m, under floor 0.033 -> 0.000 m, jitter 17 -> 6, snap 21.4 -> 16.7 rad/s, off balance 0 -> 0 frames
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)

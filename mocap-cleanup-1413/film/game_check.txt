@@ -1,0 +1,4 @@
+carry_shoulder: in the game, the standing feet slide 1.031 -> 0.144 m, the lowest sole -0.061 -> -0.021 m, the feet off the clean pass's by 0.114 -> 0.098 m
+deal_cards: in the game, the standing feet slide 0.105 -> 0.045 m, the lowest sole -0.010 -> -0.001 m, the feet off the clean pass's by 0.092 -> 0.091 m
+kick_chair: in the game, the standing feet slide 0.488 -> 0.054 m, the lowest sole -0.097 -> -0.016 m, the feet off the clean pass's by 0.153 -> 0.163 m
+knock_door: in the game, the standing feet slide 0.375 -> 0.148 m, the lowest sole -0.033 -> -0.001 m, the feet off the clean pass's by 0.019 -> 0.022 m

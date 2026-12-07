@@ -1,0 +1,80 @@
+pod: 0s packages
+pod: 13s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+64
+model name	: AMD EPYC 7502 32-Core Processor
+pod: 13s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 16s screen :42 up
+pod: 16s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+ls: cannot access '.godot': No such file or directory
+ls: cannot access 'addons/saltcreek_native/bin/*.so': No such file or directory
+pod: 24s the request
+> @godot --headless --path . -s res://tools/mocap/clean_clips.gd -- --in=tests/mocap --out=/job/out/clean --notes=tests/mocap/notes.json  (6.5 s)
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+carry_shoulder: slide 1.021 -> 0.000 m, under floor 0.071 -> 0.000 m, jitter 15 -> 16, snap 43.2 -> 41.0 rad/s, off balance 14 -> 12 frames
+deal_cards: slide 0.124 -> 0.000 m, under floor 0.009 -> 0.000 m, jitter 8 -> 6, snap 18.7 -> 20.3 rad/s, off balance 0 -> 0 frames
+kick_chair: slide 0.526 -> 0.000 m, under floor 0.076 -> 0.000 m, jitter 25 -> 25, snap 18.2 -> 21.7 rad/s, off balance 14 -> 0 frames
+knock_door: slide 
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/mocap/film.gd -- --raw=tests/mocap --clean=/job/out/clean --out=/job/out/film --size=1280x720  (139.2 s)
+carry_shoulder: in the game, the standing feet slide 1.031 -> 0.144 m, the lowest sole -0.061 -> -0.021 m, the feet off the clean pass's by 0.114 -> 0.098 m
+deal_cards: in the game, the standing feet slide 0.105 -> 0.045 m, the lowest sole -0.010 -> -0.001 m, the feet off the clean pass's by 0.092 -> 0.091 m
+kick_chair: in the game, the standing feet slide 0.488 -> 0.054 m, the lowest sole -0.097 -> -0.016 m, the feet off the clean pass's by 0.153 -> 0.163 m
+knock_door: in the game, the standing feet slide 0.375 -> 0.148 m, the lowest sole -0.033 -> -0.001 m, the feet off the clean pass's by 0
+> @encode /job/out/film/frames /job/out/before_after.mp4 30  (21.8 s)
+{"encoded": "/job/out/before_after.mp4", "ok": true, "error": ""}
+> @still /job/out/film/frames 300 /job/out/still_carry.jpg  (0.1 s)
+{"still": "/job/out/still_carry.jpg", "ok": true}
+pod: 192s done (0)
