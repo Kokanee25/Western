@@ -215,6 +215,8 @@ func setup() -> String:
 			if is_instance_valid(g):
 				g.queue_free()
 		town.gang.clear()
+	PeopleTick.cap_on = String(opts.get("cap", "")) != "off"  # (cap=off: the cap's A/B, #1670)
+	record["cap"] = PeopleTick.cap_on
 	Prof.on = true
 	PhysicsWindow.add_to(get_tree().root)  # the frame as window, step and rest (per_system_ms)
 	_prof_last = Prof._sum.duplicate()

@@ -258,7 +258,7 @@ def tool_rack():
     # (model `tool_rack`), a pine peg rail and the tools hung straight on the wall boards, no panel behind them.)
     L, H, T = TOOL_RACK
     rail = drawn(member("rail", "post", [L, H, T], [0, 0, T * 0.5], wood="weathered_pine"), "tool_rack", "Rail")
-    rail["dress"] = [baked("tool_rack", p) for p in ("Pegs", "Shelf", "Templates", "Wood", "Steel", "Blades", "Strap", "Nuts")]   # (#1652: the saws' blades their own part)
+    rail["dress"] = [baked("tool_rack", p) for p in ("Pegs", "Shelf", "Templates", "Wood", "Steel", "Blades", "Teeth", "Strap", "Nuts")]   # (#1652: the saws' blades their own part; #1675 their teeth)
     return prop("tool_rack", "His tools on the wall (#1181; #1520 baked, tools/blender/props/undertaker.py): a pine peg rail over the bench and, hung on its pegs straight on the wall boards, two coffin-lid templates, two panel saws, a brace, a drawknife, a claw hammer, a try square, a row of firmer chisels in a leather strap, and a jack and a smoothing plane on a shelf over its end (Disston's, Sargent's and Greenlee's lists of the 1880s). Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
                 [rail], wood="weathered_pine", hangs={"nails": [[-0.8, 0.0, 0.004], [0.8, 0.0, 0.004]]}, drawn_bounds=True)
 
@@ -793,7 +793,7 @@ def shavings():
     # Baked (model `shavings`): plane shavings (curls of pine) spread thin over the floor, a few offcuts. (#1520: a carpet
     # 1.6 by 1.1 m, not a heap: its one member the thick middle, the strays drawn round it.)
     m = drawn(member("heap", "post", [0.8, 0.03, 0.55], [0, 0.015, 0], wood="hay"), "shavings", "Curls")
-    m["dress"] = [baked("shavings", "Offcuts"), baked("shavings", "Fine")]   # (#1552) and the fine layer: chips, a pale dust
+    m["dress"] = [baked("shavings", "Offcuts")]   # (#1675: the fine layer of chips gone: "confetti")
     return prop("shavings", "Shavings (#1503; #1511 wide ribbons, no sheet under them; #1520 a carpet): pine plane shavings spread thin over the boards where the planing is done, 1.6 by 1.1 m, thickest in the middle and thinning to strays, honey-coloured curls with their grain, and a few offcuts of coffin board. 1 physics body. Written by tools/props/undertaker.py.",
                 [m], wood="hay")
 
@@ -979,7 +979,7 @@ def shavings_drift():
     # Baked (model `shavings_drift`): plane shavings swept into a heap against a wall or the legs of what's being made.
     rx, rz, h = DRIFT
     m = drawn(member("heap", "post", [1.2 * rx, 0.06, 0.9 * rz], [0, 0.03, -0.3 * rz], wood="hay"), "shavings_drift", "Curls")
-    m["dress"] = [baked("shavings_drift", p) for p in ("Core", "Strays", "Fine")]
+    m["dress"] = [baked("shavings_drift", p) for p in ("Core", "Strays")]   # (#1675: no "Fine": "confetti")
     return prop("shavings_drift", "Shavings in a drift (#1540): pine plane shavings swept or kicked into a heap 8 cm high against a wall or the legs of the work, %.2f by %.2f m, banked to its back; curls of every size piled loose, the long springs a jack plane takes off over its crest, strays round it on the boards. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % (2 * rx, 2 * rz),
                 [m], wood="hay")
 
@@ -1022,7 +1022,7 @@ def floor_litter():
     L, Wd = LITTER
     bL, bW = LITTER_BOARD
     m = drawn(member("board", "furniture_top", [bL, 0.022, bW], [0.12, 0.011, Wd * 0.36], rot=[0, 7.0, 0], wood="weathered_pine"), "floor_litter", "Board")
-    m["dress"] = [baked("floor_litter", p) for p in ("Curls", "Offcuts", "Ends", "Nails", "Fine")]
+    m["dress"] = [baked("floor_litter", p) for p in ("Curls", "Offcuts", "Ends", "Nails")]   # (#1675: no "Fine")
     return prop("floor_litter", "The workroom's floor between two works (#1547): a trail of pine shavings %.1f m long carried and kicked from one to the next, thick in its middle and thinning to strays, a coffin board dropped across it, the long wedge offcuts a toe-pincher's tapered sides leave, short ends and a few nails. 1 physics body (the board). Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % L,
                 [m], wood="weathered_pine")
 
