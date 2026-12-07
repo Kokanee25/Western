@@ -967,7 +967,8 @@ def shavings():
         y0 = 0.012 * core * rng.uniform(0.0, 1.0)
         long_ = rng.random() < 0.45
         k_ = rng.choice((0.55, 0.8, 1.0, 1.0, 1.35, 1.8))   # a size: chips to big curls
-        bits.append(_ribbon(rng, (x0, y0, z0), w=rng.uniform(0.014, 0.034) * k_, r0=rng.uniform(0.008, 0.02) * k_,
+        # (#1692, U15's critic: "too thick and too regular": narrower ribbons, a jack plane's, 1-2.4 cm)
+        bits.append(_ribbon(rng, (x0, y0, z0), w=rng.uniform(0.010, 0.024) * k_, r0=rng.uniform(0.008, 0.02) * k_,
                             turns=rng.uniform(0.8, 1.4) if long_ else rng.uniform(1.4, 2.4), flat=rng.uniform(0.3, 0.55), tilt=rng.uniform(-12, 12), seg=7))
     offcuts = [moved(grained(box("o", [rng.uniform(0.12, 0.34), 0.028, rng.uniform(0.05, 0.14)], (0, 0, 0), bevel=0.005)), rng.uniform(0, 180), (0, 1, 0),
                      at=(rng.uniform(-0.5, 0.5) * SX, 0.014, rng.uniform(-0.4, 0.4) * SZ)) for k in range(4)]
@@ -978,7 +979,7 @@ def shavings():
     # and left out; the curls carry the floor.)
     del fine
     metal.export_baked("shavings", [(merged("Curls", bits), "shaving"), (merged("Offcuts", offcuts), "pine_rough")],
-                       size=512, recalc_normals=True)
+                       size=1024, recalc_normals=True, fill=True)
 
 
 def lids_leaning():
@@ -1280,7 +1281,7 @@ def coffin_half():
     # a box just made; the kit draws its members from here.)
     box_ = [_base(N.HEX, "pine_fresh")] + [w for i, w in enumerate(_walls(N.HEX, N.HEX_H, "pine_fresh")) if i in N.HALF_WALLS]
     metal.export_baked("coffin_half", box_ + [(merged("Clamps", jaws + screws), "maple"), (merged("Screws", bar), "cast_iron"), (merged("Curls", curls), "shaving")],
-                       size=1024, recalc_normals=True)
+                       size=1024, recalc_normals=True, fill=True)
 
 
 def clamp_rack():
@@ -1444,7 +1445,7 @@ def bench_tools():
                                        (merged("Planes", planes), "maple"), (merged("Handles", wood2), "maple"), (merged("Tin", tin), "tin"),
                                        (merged("Nails", nails + oilcan), "japanned"), (merged("Top", top), "bench_oak"), (merged("Shelf", shelf), "pine_worn"),
                                        (merged("Tote", tote), "pine_worn"), (merged("UnderOffcuts", under_off), "pine_rough"),
-                                       (merged("UnderCurls", under_curls), "shaving")] + frame, size=1024, recalc_normals=True)
+                                       (merged("UnderCurls", under_curls), "shaving")] + frame, size=1024, recalc_normals=True, fill=True)
 
 
 def coffin_bench():
@@ -1459,7 +1460,7 @@ def coffin_bench():
     curls = [_ribbon(rng, (rng.uniform(-0.35, 0.4), WALL + 0.001, rng.uniform(-0.06, 0.06)), flat=0.4) for _ in range(6)]
     curls += [_chip(rng, (rng.uniform(-0.4, 0.4), WALL + 0.001, rng.uniform(-0.08, 0.08))) for _ in range(14)]
     metal.export_baked("coffin_bench", box_ + [(merged("Clamps", [jaws, screws]), "maple"), (merged("Curls", curls), "shaving")],
-                       size=1024, recalc_normals=True)
+                       size=1024, recalc_normals=True, fill=True)
 
 
 # === U10 (#1520) ==================================================================================================
@@ -1483,7 +1484,7 @@ def _saw(name, x, top, length=0.6, heel=0.12, toe=0.05, z=0.004, t=0.0012, nuts=
     if teeth_line is not None:
         # (#1675, U14's critic: "no visible teeth, no shine of steel": the filed tooth line bright, a strip 9 mm deep along
         # the teeth over both faces of the blade, a hair proud of them)
-        inner = [(x + heel * 0.5 - 0.009, y) for _, y in reversed(teeth)]
+        inner = [(x + heel * 0.5 - 0.016, y) for _, y in reversed(teeth)]   # (#1692: 9 mm didn't show at room light: 16)
         teeth_line.append(slab(name + "t", teeth + inner, z - 0.0003, z + t + 0.0003))
     hx, hy = x, top - 0.02
     s_ = 1.2
@@ -1580,7 +1581,7 @@ def tool_rack():
                                      (merged("Templates", lids), "pine_fresh"), (merged("Wood", wood + [pj, ps]), "maple"),
                                      (merged("Steel", steel), "steel"), (merged("Blades", blades), "saw_hung"), (merged("Teeth", teeth), "saw_teeth"), (merged("Strap", leather), "leather"),
                                      (merged("Nuts", nuts), "brass")],
-                       size=1024, recalc_normals=True)
+                       size=1024, recalc_normals=True, fill=True)
 
 
 def coffin_carcass():
@@ -1611,7 +1612,7 @@ def coffin_carcass():
     curls = [_ribbon(rng, (rng.uniform(-0.5, 0.7), WALL + 0.001, rng.uniform(-0.1, 0.1)), flat=0.4) for _ in range(10)]
     metal.export_baked("coffin_carcass", box_ + [(merged("Clamps", [jaws, screws]), "maple"), (merged("Iron", bar), "iron_grey"),
                                                 (merged("Blade", [saw[0]]), "saw_steel"), (merged("SawGrip", [saw[1]]), "maple"), (merged("Nuts", [saw[2]]), "brass"),
-                                                (merged("Curls", curls), "shaving")], size=1024, recalc_normals=True)
+                                                (merged("Curls", curls), "shaving")], size=1024, recalc_normals=True, fill=True)
 
 
 # === U11 (#1540) ==================================================================================================
@@ -1688,7 +1689,7 @@ def shavings_drift():
                  y_at=lambda x, z: max(0.0, _drift_y(x, z, ph)[0] - 0.004))
     del fine   # (#1675: "confetti": drawn for the rng, left out)
     metal.export_baked("shavings_drift", [(heap, "shaving_deep"), (merged("Curls", curls), "shaving"), (merged("Strays", strays), "shaving")],
-                       size=512, recalc_normals=True)
+                       size=1024, recalc_normals=True, fill=True)
 
 
 def saw_horse():
@@ -1831,7 +1832,7 @@ def floor_litter():
         nails.append(moved(box("n", [0.05, 0.004, 0.004], (0, 0.002, 0)), rng.uniform(0, 360), (0, 1, 0), at=(t * L * 0.5, 0.0, path(t) + rng.gauss(0.0, 0.12))))
     metal.export_baked("floor_litter", [(board, "pine_heart"), (merged("Curls", curls), "shaving"), (merged("Offcuts", offcuts), "pine_heart"),
                                         (merged("Ends", ends), "pine_rough"), (merged("Nails", nails), "cast_iron")],
-                       size=512, recalc_normals=True)
+                       size=1024, recalc_normals=True, fill=True)
 
 
 JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern,

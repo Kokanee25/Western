@@ -252,3 +252,10 @@ night made up before day 1 read as unknown ("one night"): `TownNews.NO_DAY` now.
 (4 seeds x 1000 days, `experiments/social_lab/results/2026-12-03-hole/`): 134 done, all answered (the shot is news on its
 own), the hole held by someone in 38; the keeper's grudge where he saw it.
 
+
+## #1679, the next evening (`ans_trace S [EVERY]`)
+`ans_trace` samples the room every EVERY s for S: ShotHoles' `why`, `since_trouble`, each man within 9 m (band, shown,
+what keeps him from a bit: mood, hushed, a bit, a show, returning, plays, no chore), and each man holding a manners row
+against you (distance, held, may speak, calm, sees you, the day he last said it). The playtest's sequence, then
+`ans_hole 1`, `ans_spot bar_north`, `ans_trace 240 5`: before the fix "you far from it" the whole time and no shows;
+after, told at +1 s and afraid/cold shown every 30 s (#1679's status entry).

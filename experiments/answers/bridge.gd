@@ -27,6 +27,7 @@ const HELP := {
 	"ans_stare": "ans_stare PERSON -> your view on PERSON's face, close enough to be a stare (PlayerDeeds, #1274)",
 	"ans_fact": "ans_fact KEY VALUE -> a story fact set (#1274: nolaw.earl undertaker for Earl's empty chair)",
 	"ans_manners": "ans_manners -> TownManners' report: who holds what against whom, its log, the acts going (#1274)",
+	"ans_trace": "ans_trace S [EVERY] -> S game s sampled each EVERY (5) s: what held the hole's telling back (ShotHoles.why), the room's calm, and each man in it near you: free to (SaloonRoom.can_do) or why not, his band, what he shows (#1679)",
 }
 
 
@@ -341,7 +342,7 @@ func _cmd_ans_hole(a: Array) -> Dictionary:
 	var game0 := bridge._game_seconds()
 	while vf.holes.log.size() == from and bridge._game_seconds() - game0 < (float(a[0]) if a.size() > 0 else 300.0):
 		await physics_frames(10)
-	return {"hole": {"day": int(r.day), "where": String(r.where), "whom": String(r.whom), "keeper": String(r.get("keeper", ""))},
+	return {"hole": {"day": int(r.day), "where": String(r.where), "at": r.at, "whom": String(r.whom), "keeper": String(r.get("keeper", ""))},
 			"that_night": that_night, "next_evening": held.call(), "told": vf.holes.log.slice(from),
 			"after_s": snappedf(bridge._game_seconds() - game0, 0.1), "day": clock.day, "why_not": vf.holes.why,
 			"barkeep": vf.regard.deeds.get(&"barkeep", {}) if vf.regard else {}}
@@ -406,6 +407,59 @@ func _cmd_ans_fact(a: Array) -> Dictionary:
 		return {"ok": false, "error": "ans_fact KEY VALUE"}
 	StoryState.set_fact(String(a[0]), String(a[1]))
 	return {"fact": String(a[0]), "value": String(a[1])}
+
+
+func _cmd_ans_trace(a: Array) -> Dictionary:
+	var vf := _folk()
+	if vf == null or vf.room == null:
+		return {"ok": false, "error": "no room"}
+	var room := vf.room
+	var span := float(a[0]) if a.size() > 0 else 60.0
+	var every := float(a[1]) if a.size() > 1 else 5.0
+	var out: Array = []
+	var g0 := bridge._game_seconds()
+	while bridge._game_seconds() - g0 < span:
+		var men := {}
+		for id: StringName in room.ins:
+			var man := vf.folk_man(id)
+			var b := man.get_node_or_null(^"Brain") as CivilianBrain if man else null
+			if b == null or man.global_position.distance_to(player.global_position) > 9.0:
+				continue
+			var not_free: Array = []
+			if not room.is_calm(b):
+				not_free.append("mood")
+			if not b.may_speak():
+				not_free.append("hushed")
+			if not b.bit.is_empty():
+				not_free.append("bit " + String(b.bit.get("what", "")))
+			if not b.showing.is_empty():
+				not_free.append("showing " + String(b.showing.get("what", "")))
+			if b.returning:
+				not_free.append("returning")
+			if vf._person(id).has("plays"):
+				not_free.append("plays")
+			if b.chore == null or not bool(b.chore.call(&"busy")):
+				not_free.append("no chore")
+			men[String(id)] = {"d": snappedf(man.global_position.distance_to(player.global_position), 0.1),
+					"band": String(vf.regard.band(id)) if vf.regard else "", "not_free": ", ".join(not_free),
+					"shown": vf.regard.shown.has(id) if vf.regard else false}
+		var later := {}  # TownManners: each man holding a row against you, and what keeps its later line back
+		if vf.manners != null:
+			for pid: String in vf.manners.held:
+				if not (vf.manners.held[pid] as Dictionary).has(TownManners.HARLAN):
+					continue
+				var m := vf.folk_man(StringName(pid))
+				var bb := m.get_node_or_null(^"Brain") as CivilianBrain if m else null
+				if bb == null:
+					continue
+				later[pid] = {"d": snappedf(m.global_position.distance_to(player.global_position), 0.1), "held": bb.held,
+						"speak": bb.may_speak(), "calm": bb.mood == CivilianBrain.Mood.CALM,
+						"sees": vf.manners.notices(m, player, player.global_position),
+						"rows": (vf.manners.held[pid][TownManners.HARLAN] as Dictionary).duplicate(true)}
+		out.append({"s": snappedf(bridge._game_seconds() - g0, 0.1), "why": vf.holes.why if vf.holes else "", "later": later,
+				"since_trouble": snappedf(room.since_trouble, 0.1), "hour": snappedf(vf.hour(), 0.01), "men": men})
+		await physics_frames(maxi(1, int(every * 60.0)))
+	return {"trace": out}
 
 
 func _cmd_ans_manners(_a: Array) -> Dictionary:
