@@ -79,49 +79,25 @@ func _dead_at_rest(n := "Dead", at := Vector3(5, 0, 0), seed_value := 11) -> Hum
 	await physics_frames(3)
 	man.physiology._die(&"test")
 	man.go_limp()
-	_sig(man)
 	for i in 60 * 8:
 		await physics_frames(1)
 		if man.resting:
-			print("DIAG rested at %d" % i)
 			break
 	return man
 
 
-## Two ticks on and still at rest; or, if a piece of him woke as he settled (Jolt's sleep, now and then
-## in CI: #1550, and #1553's red once, never locally in 30 runs and a replay of its shard), at rest again
-## within 8 s. What's tested is what touches him after. What kept him from rest is noted for `_why`.
+## Two ticks on and still at rest; or, if a piece of him woke as he settled, at rest again within 8 s.
+## (#1550, #1553, #1676: a heap creeping ~2 cm a second that Jolt never slept, the tail of how long a
+## dead man takes to settle; `HumanBody._lie_still` sleeps him now.) What's tested is what touches him
+## after. What kept him from rest is noted for `_why`.
 func _settled(man: HumanBody) -> void:
 	_woke.clear()
 	await physics_frames(2)
 	if not man.resting:
-		var fr := [0]
 		await wait_until(func() -> bool:
 			_note_woke(man)
-			fr[0] += 1
-			if fr[0] % 60 == 1 or (fr[0] >= 470 and not man.resting):
-				_diag(man, fr[0])
 			return man.resting, 480)
 		await physics_frames(2)
-
-
-## TEMP (#1676): each piece's motion while he won't rest.
-func _diag(man: HumanBody, f: int) -> void:
-	var out := []
-	for k: StringName in man.parts:
-		var rb := man.parts[k] as RigidBody3D
-		if rb == null:
-			continue
-		out.append("%s v=%.5f w=%.5f p=(%.4f,%.4f,%.4f) sl=%d m=%.2f I=%s" % [k, rb.linear_velocity.length(),
-				rb.angular_velocity.length(), rb.global_position.x, rb.global_position.y, rb.global_position.z,
-				int(rb.sleeping), rb.mass, rb.inertia])
-	print("DIAG f=%d %s %s\n  %s" % [f, man.name, man.rest_reason(), "\n  ".join(out)])
-	if f == 1:
-		var st := {}
-		for k: StringName in man.parts:
-			var rb := man.parts[k] as RigidBody3D
-			st[String(k)] = [rb.global_transform, rb.linear_velocity, rb.angular_velocity]
-		print("STATE " + var_to_str(st).replace("\n", " "))
 
 
 ## Each reason (and, for "moving", each piece awake) that kept him from rest while `_settled` waited.
@@ -153,8 +129,7 @@ func _ticks_in(r: Recorder, frames: int) -> int:
 func test_a_dead_man_lying_still_stops_ticking() -> void:
 	var man: HumanBody = await _dead_at_rest()
 	var r := _recorder(man)
-	# Dead and still he comes to rest: by `_dead_at_rest`'s 8 s, or (a piece woken by Jolt's sleep as he
-	# settled, CI-only: #1553's case, red here on PR #1620's shard 4, its replay green) by `_settled`'s 8 more.
+	# Dead and still he comes to rest: by `_dead_at_rest`'s 8 s, or by `_settled`'s 8 more.
 	await _settled(man)
 	check(man.resting, "dead and still, he came to rest (%s)" % _why(man))
 	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
@@ -292,25 +267,3 @@ func test_a_bleeding_man_at_rest_bleeds_at_the_right_rate() -> void:
 	check(absf(float(on[0]) - lost) <= maxf(3.0, 0.02 * lost),
 			"the same blood lost (%.1f ml against %.1f)" % [on[0], lost])
 	check_eq(on[1], off[1], "alive or dead the same")
-
-
-## TEMP (#1676): his ragdoll's make-up just after go_limp.
-func _sig(man: HumanBody) -> void:
-	var lines := []
-	for c in man.get_children():
-		if c is HingeJoint3D:
-			var h := c as HingeJoint3D
-			lines.append("%s H lo=%.6f hi=%.6f o=%s b=%s" % [h.name, h.get_param(HingeJoint3D.PARAM_LIMIT_LOWER), h.get_param(HingeJoint3D.PARAM_LIMIT_UPPER), h.global_position, h.global_basis.get_euler()])
-		elif c is ConeTwistJoint3D:
-			var j := c as ConeTwistJoint3D
-			lines.append("%s C sw=%.6f tw=%.6f o=%s b=%s" % [j.name, j.get_param(ConeTwistJoint3D.PARAM_SWING_SPAN), j.get_param(ConeTwistJoint3D.PARAM_TWIST_SPAN), j.global_position, j.global_basis.get_euler()])
-		elif c is RigidBody3D:
-			var rb := c as RigidBody3D
-			var ex := []
-			for e in rb.get_collision_exceptions():
-				ex.append(String((e as Node).name).trim_prefix("Rag_"))
-			lines.append("%s R m=%.4f I=%s ld=%.2f ad=%.2f ccd=%s sh=%d ex=%s p=%s" % [rb.name, rb.mass, rb.inertia, rb.linear_damp, rb.angular_damp, rb.continuous_cd, rb.get_child_count(), ex, rb.global_position])
-		else:
-			lines.append("%s %s" % [c.name, c.get_class()])
-	print("SIG %s %d\n  %s" % [man.name, man.get_child_count(), "\n  ".join(lines)])
-
