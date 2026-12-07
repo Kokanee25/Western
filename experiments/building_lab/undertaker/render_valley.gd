@@ -53,6 +53,10 @@ const VIEWS := {
 	"bench_close": [Vector3(7.5, 2.85, 7.55), Vector3(7.9, 2.3, 5.9), 58.0, 10.5, true],
 	# #1540 U11: the workroom's alley wall and the open floor by it (the saw horse, the planks, the second boards, a drift at
 	# the bench's end), in no view till now: from the carcass's side, west.
+	# #1639: the lumber room's side door open on the yard from the workroom, through the partition's doorway on
+	# the stair's walk: the sun through the door onto the floor (Sean's reference), morning and afternoon.
+	"side_door": [Vector3(6.2, 2.6, 9.3), Vector3(0.0, 1.6, 9.9), 70.0, 9.0, true],
+	"side_door_pm": [Vector3(6.2, 2.6, 9.3), Vector3(0.0, 1.6, 9.9), 70.0, 15.5, true],
 	"workroom_west": [Vector3(3.6, 2.75, 6.2), Vector3(9.4, 1.55, 9.0), 70.0, 10.5, true],
 }
 
