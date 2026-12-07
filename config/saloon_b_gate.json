@@ -1,0 +1,8 @@
+{
+  "_doc": "Saloon B's fight gate (sixty people step 11, #1667; experiments/gunfight_lab/gate.py, nightly.yml's saloon_b leg). A fight passes when its worst frame is no more than gate_ms x the machine's scale; the leg is red when fewer than need of the fights pass. The scale is the fights' median people_calm_ms (the calm second before the gang, the same work on any machine) over calm_ref_ms, this workspace's, where gate_ms was set (43 here = 28 at Sean's, twice the 14 ms frame).",
+  "gate_ms": 43.077,
+  "calm_ref_ms": 3.85,
+  "need": 9,
+  "fights": 12,
+  "sean": 0.65
+}
