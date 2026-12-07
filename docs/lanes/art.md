@@ -17,25 +17,24 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   moon by date with day 1 full, stars), lights the world from it, one sheet of cloud (`RealSky.set_coverage`), the far land.
   Dials `config/looks/real_sky.json`. Weather (#947) is after the slice.
 - **Over budget:** saloon B's gallery 5.9 ms render CPU at Sean's (lavapipe); the undertaker's embalming_shelves 9.6-11.8 (GPU).
-- **Goldens stale on main:** the nightly fails 69 of 84 views (porch_dusk, street_night, the outlaws...), not
-  from one change; re-approving them needs each view's diff looked at, not a blanket approve.
+- **Goldens stale on main:** the nightly fails 69 of 84 views; re-approve view by view, never in a blanket.
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
   `docs/concept/judge/MATERIAL.md`): a swatch passes at "game" or better with no tile tell. Cheap judge
   (`critic.py cheap`, `--refs=<Studio>/references`) for whole views. Judges vary about a grade run to run.
 
 ## Open
-- **Main Street dressed** (#1304, PR #1306): `ValleyStreetDressing` from `config/valley_street.json`, kept off the ways, folk spots, slots; its props rest (`KitProp.rests`). Sheets `experiments/street_width/dressed/`; Sean's call on width (A kept or B) on #1307. Traps: spots' ways to the steps' head, not the door; wagons stand on 4 of 5 feet.
+- **Main Street dressed** (#1304, PR #1306): `ValleyStreetDressing` from `config/valley_street.json`; Sean's call on width on #1307.
 - **Buildings in mission order** (#765): doctor's office done, in his paints (`experiments/building_lab/doctor/`,
   `RECIPE.md`); **the jail done** (#811, steps 1-6; `experiments/building_lab/jail/` README, on its valley lot).
   **The jail's stone and form** (#860, PR #927): the stepped parapet with corner piers, the cell wing a metre lower,
   the 7 ft yard wall, proud sills, lintels and coping, the walk stopping at the building. **The general store (#858): steps 1-3 done**
   (`experiments/building_lab/store/` README: bodies 38,185 of 65,536; render CPU 1.5-2.4 ms (cellar 5.4, over); its cellar dug in the valley (#1266); the rear's gabled wing is Sean's call). **Lit** (#1053): a `Storefront` (PARTS.md), RealLook `exposure_indoor` 1.7, a pale beaded ceiling. **Hollis's** (#1074): pale posts and beams, A. P. HOLLIS gilded on the show windows (`Storefront.gilt`), kit goods in the windows (real stock #1076); the dark brackets are Sean's call;
   saloon B is Fable's (#848: step 1 done, below).
-- **The church** (#1203, `church/` README r7): open truss nave. Open: #1217 (ceiling), #1202 q2 (pews). Render: swap + lavapipe.
+- **The church** (#1203, `church/` README r7): open truss nave. Open: #1217 (ceiling), #1202 q2 (pews).
 - **The hotel** (#1220, #1226, #1247; `hotel/` README, `make_spec.py`): layout A and the kitchen wing built in the lab (15.7k members, cap 16k); P7-P9 approved; `results/2026-11-25_r2`: stair hall good indie, the rest cheap. Not on its lot till #1227. Next: P7's far hue, the dressing (prop lab), plaster #1225.
-- **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README, `make_spec.py`, `crowd_bench.gd`): built, on its lot (a town extra), tested; sawn, the middle bay falls on the bar. Crowd bench: no deaths, ~20 of 40 go down; the men are over the people budget (~2.5x) and the fall's worst frame is over 100 ms (gameplay's for Payday). Not dressed: #1222's casks and bottles.
-- **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged: R3 `hewn_pine_log`, R4 `fieldstone_rubble` (unapproved: no yardstick), pines and grass by ValleyScatter's `place` rule, the spring on posts. Left: golden light, thinner pines, chimney courses, yard props.
-- **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec (861 members); Joe reaches Kett 10/10. Not built: patches, shutter, guys. Kit: #1263.
+- **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README): built, on its lot, tested; its crowd is over the people budget (~2.5x) and the fall's worst frame over 100 ms (gameplay's). Not dressed: #1222.
+- **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged (R3, R4 unapproved). Left: golden light, thinner pines, chimney courses, yard props.
+- **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec. Not built: patches, shutter, guys.
 - **The undertaker's** (#1174, `undertaker/` README): built, cellar dug (`CellarDig`), props in. Grim (#1187): `PastStains`, CellarHaze. Damp: Sean (#1197); trim wants `painted_black_trim`. **Cellar lit** (#1502): `CellarAmbient` (`light.cellar_fill`), `CellarSeal`, flags in `courses`, RealLook `ssao_light_indoor`. Bounced by room (B1). Left: the floor's own stone (#928).
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1 approved new/few/old, PL1 new/few/old, PL2 new/few
   (judge `2026-12-04_stone_scan_r5`); drawn in the jail, the doctor's chimneys, the undertaker (its cellar a PL2 region). PL2 old
@@ -56,6 +55,10 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   merged; details in their PRs. Next B3, breaks and fire. Trap: the valley under lavapipe needs >16 GB (OOM here): judge interiors on the GPU runner) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
 
+- **Sun shafts and dust** (#1576; LAYOUT "src/render" "Sun shafts"): `SunShafts` beams through every building's doors,
+  windows, holes and board gaps, motes in them; dust from the spec's `use` until #1631's wear context takes it. Sean's
+  call on #1664 (keep, warmer and tighter, or stronger). Traps: judge on the GPU runner (lavapipe shows them faint);
+  bright kept rooms (the store) barely show them; `--sun-dust-parts=debug3` shows where the depth hides a box.
 - **Instance uniforms** (#1260; LAYOUT "src/render"): 16 slots an instance, 4,096 under OpenGL; saloon B at night 112
   (6 cards). Only the shaders in `test_instance_uniforms.gd` may declare one; a room past 80 % fails. GL crash: #1634.
 
