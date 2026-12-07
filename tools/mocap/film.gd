@@ -5,7 +5,7 @@ extends SceneTree
 ## man and then his feet close. Also the game-side check: each man's feet measured while he plays
 ## (the standing feet's slide, the lowest sole, how far the game's feet are from the clean pass's), one line a clip.
 ##   xvfb-run -a godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/mocap/film.gd -- \
-##       --raw=DIR --clean=DIR --out=DIR [--only=a,b] [--man=private/sean_metahuman_t1_lod1] [--size=960x540] [--measure]
+##       --raw=DIR --clean=DIR --out=DIR [--only=a,b] [--man=private/sean_metahuman_t1_lod1] [--size=960x540] [--measure] [--labels=left,right]
 ## Frames: DIR/frames/%05d.png, 30 a second (tools/mocap/film.sh makes the mp4).
 
 var vp: SubViewport
@@ -14,6 +14,7 @@ var cam: Camera3D
 var title: Label3D
 var tags: Array[Label3D] = []
 var men := []
+var labels := []
 var mc: RefCounted
 const GAP := 1.8
 const MocapClean := preload("res://tools/mocap/mocap_clean.gd")
@@ -34,6 +35,7 @@ func _run() -> void:
 		man = "bold_cowboy_s3_talking"
 	var size := Vector2i(960, 540)
 	var measure := false
+	labels = ["as captured", "cleaned"]
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--raw="):
 			raw = a.substr(6)
@@ -50,6 +52,8 @@ func _run() -> void:
 			size = Vector2i(int(p[0]), int(p[1]))
 		elif a == "--measure":
 			measure = true
+		elif a.begins_with("--labels="):  # the two men's tags (a model's take beside its truth, #1684)
+			labels = Array(a.substr(9).split(","))
 	DirAccess.make_dir_recursive_absolute(out + "/frames")
 	root.get_node("/root/Settings").set("library_motion", false)
 	mc = MocapClean.new({}, StringName(man))
@@ -251,10 +255,11 @@ func _stage(size: Vector2i) -> void:
 	w.add_child(cam)
 	cam.current = true
 	title = _label(64)
-	for txt in ["as captured", "cleaned"]:
+	for txt in labels:
 		var l := _label(44)
 		l.text = txt
 		tags.append(l)
+
 
 
 func _label(px: int) -> Label3D:
