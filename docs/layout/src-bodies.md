@@ -153,6 +153,11 @@ name; glTF of our rig beside each for the record. Since #708 a source that turns
 (Uthana's/Mixamo's LeftShoulder) gives `clavicle_r`/`clavicle_l` channels (the turn relative to the
 source's chest, through the chest's fixed turn; held to SkeletonTuning's limits, no roll); CMU's
 (zeroed in its BVH), KayKit's and Quaternius' give none (`assets/animations/README.md`).
+Captured takes are cleaned by `tools/mocap/` (#1413; docs/MOCAP.md "Cleaning takes"):
+`clean_takes.sh <folder>` retargets as captured (`retarget_takes.py`) then `mocap_clean.gd` cleans on
+this rig (Anatomy pivots, the hips' drop as `_clip_hips` does it; its FK matches the played man within
+~1 cm): One Euro jitter filter, contacts, flights and balance, feet locked by two-bone IK; `film.gd`
+films as captured beside cleaned and measures the game's own feet. Dials `config/mocap_clean.json`.
 
 **Library clips** (`src/bodies/library_motion.gd`, `LibraryMotion`; issue #529): generic movement
 from Quaternius' and KayKit's CC0 libraries (`assets/animations/library/`, its README and

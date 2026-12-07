@@ -11,7 +11,7 @@ var was_dust := &"full"
 func before_each() -> void:
 	was_real = Settings.real_look
 	was_dust = Settings.sun_dust
-	Settings.real_look = false
+	Settings.real_look = true
 	Settings.room_light = false
 	Settings.sun_dust = &"full"
 	RoomLight.active = false

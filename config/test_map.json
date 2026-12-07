@@ -59,7 +59,7 @@
       "test_anatomy.gd", "test_bodies.gd", "test_body_*", "test_skeleton.gd", "test_injuries.gd",
       "test_wound_*", "test_falls.gd", "test_seated_falls.gd", "test_get_up.gd", "test_clip_clavicles.gd",
       "test_face_*", "test_hat.gd", "test_held_*", "test_studio_*", "test_garment_handoff.gd",
-      "test_library_motion.gd", "test_post_pose.gd", "test_cloth_core.gd", "test_pinned_soft.gd",
+      "test_library_motion.gd", "test_mocap_clean.gd", "test_post_pose.gd", "test_cloth_core.gd", "test_pinned_soft.gd",
       "test_come_round.gd", "test_kick_shove.gd", "test_hands_up.gd", "test_people_lod.gd",
       "test_walk_steps.gd", "test_hit_words.gd", "test_gunfight.gd", "test_town_day.gd",
       "test_valley_folk.gd", "test_line_gesture.gd"
@@ -104,6 +104,7 @@
   "rules": [
     {"name": "notes", "paths": ["docs/**", "**/*.md", "LICENSE*", "icon.svg*", ".gitignore", ".gitattributes"], "tests": []},
     {"name": "tools", "paths": ["tools/**"], "tests": []},
+    {"name": "the mocap cleanup (#1413)", "paths": ["tools/mocap/**", "config/mocap_clean.json", "tests/mocap/**"], "tests": ["test_mocap_clean.gd"]},
     {"name": "GPU render requests and results (#1411)", "paths": ["requests/**"], "tests": []},
     {"name": "the GPU runner's budget (#1565)", "paths": ["config/gpu_budget.json"], "tests": []},
     {"name": "other workflows", "paths": [".github/**"], "tests": []},

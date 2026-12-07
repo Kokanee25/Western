@@ -1,0 +1,37 @@
+{
+  "_doc": "Dials for the mocap cleanup (tools/mocap/mocap_clean.gd, docs/MOCAP.md 'Cleaning takes'). Lengths in metres, speeds in m/s, times in seconds, angles in degrees. A take's own notes (notes.json in its folder) may override any of these for that take.",
+  "jitter": {
+    "_doc": "The One Euro filter (Casiez, Roussel and Vogel, CHI 2012), run forward and backward and averaged so it doesn't lag: its cutoff rises with speed, so a still hand is smoothed hard and a draw keeps its snap. d_cutoff is the speed estimate's: at 1 Hz it was too slow for a 0.1 s blow (the knock lost a third of its speed); at 4 it keeps it (#1413).",
+    "joint_min_cutoff_hz": 1.0,
+    "joint_beta": 4.0,
+    "root_min_cutoff_hz": 1.2,
+    "root_beta": 0.6,
+    "d_cutoff_hz": 4.0
+  },
+  "contact": {
+    "_doc": "A foot stands when its sole is near the floor and slow; on and off at different numbers so it doesn't flicker; blips shorter than min_frames dropped, gaps of fill_frames filled.",
+    "on_height": 0.05,
+    "off_height": 0.08,
+    "on_speed": 0.55,
+    "off_speed": 0.9,
+    "min_frames": 3,
+    "fill_frames": 2,
+    "blend_frames": 4
+  },
+  "physics": {
+    "_doc": "The balance filter. A flight shorter than the ballistic arc says (the body's centre of mass must rise g*T^2/8 over T in the air) is a missed step: the lower foot stays down. A stood man whose extrapolated centre of mass (Hof, Gazendam and Sinke 2005: x + v/w0, w0 = sqrt(g/l)) stays outside his feet longer than allow_s is moved back over them. Seated or kneeling (hips under seated_hips leg lengths) is held up by what he sits on, so balance isn't asked.",
+    "gravity": 9.81,
+    "flight_rise_share": 0.5,
+    "max_flight_fix_s": 0.4,
+    "support_margin": 0.04,
+    "allow_s": 0.35,
+    "com_share": 0.7,
+    "max_shift": 0.2,
+    "shift_ease_frames": 8,
+    "seated_hips": 0.72
+  },
+  "floor": {
+    "_doc": "No foot through the floor: a swinging sole lower than this is lifted to it.",
+    "clearance": 0.0
+  }
+}
