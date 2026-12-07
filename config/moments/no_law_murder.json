@@ -39,7 +39,7 @@
     "_drink": "#1284: `drink_s` after his `table_drink` line a whiskey's set on the felt before you (`drink_in` of the way from the table's middle to your chair; BarService.give_glass, yours: E takes it up, fire drinks it, E held throws it). A stand-in for the barkeep bringing it (the night holds him).",
     "drink_s": 3.0, "drink_in": 0.6,
     "_approach": "The way to each chair from inside the corner door (`saloonb_cards`), [x, z] on saloon B's floor in its space (#1230; the set's `hall`), round the table and its men (#773's playtest: the north chair's way went through the table): the south chair's straight on, the north chair's round the table's east side (the window side has Earl's back and the wall's lamp); walked back the other way when he goes.",
-    "approach": {"s": [], "n": [[11.3, 5.9], [11.6, 9.0]]}
+    "approach": {"s": [], "n": [[7.64, 5.9], [7.94, 9.0]]}
   },
   "hold_why": "The stranger's hand is on your arm. Sit still.",
   "hush_s": 3.0,

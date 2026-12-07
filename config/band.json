@@ -52,7 +52,7 @@
       "_doc": "#1230 (Sean on #755): in saloon B's bar room, the piano corner (#990): the pianist at the room's upright (its use point `piano`, on its stool), the fiddler beside it (valley_folk.json's `band_fiddle`).",
       "hall": "saloon",
       "players": {
-        "fiddle": {"local": [11.0, 0.95, 12.6], "up": 1.45},
+        "fiddle": {"local": [10.95, 0.95, 12.0], "up": 1.45},
         "piano": {"use": "piano", "up": 1.0}
       }
     },
@@ -81,19 +81,11 @@
           "up": 1.55
         },
         "bones": {
-          "local": [
-            5.9,
-            5.67,
-            13.0
-          ],
+          "local": [5.25, 5.67, 13.0],
           "up": 1.2
         },
         "tambourine": {
-          "local": [
-            7.0,
-            5.67,
-            12.85
-          ],
+          "local": [4.6, 5.67, 12.05],
           "up": 1.25
         }
       }

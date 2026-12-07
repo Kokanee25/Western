@@ -92,7 +92,7 @@ chars = characters); **P** the priority: **A** the friends-and-family build need
 | The work board's grate and orange panels, the slat mat fixed | #987's critic: floating tiles, a ladder | `work_board`, `slat_mat` (fix) | prop | A | O1 |
 | The back bar's bottles checked for scale and mixed (heights, glass colours, labels) | #1030 r1 "clones in rows"; #987 "~40 cm, out of scale"; the booze's labels came after: recheck before changing | booze kits (`variant`) | prop | A | O1 |
 | **The back bar's mirror reads as glass**: lamps and bottles doubled in it | the brightest place in the room, the period's sparkle [saloon-design §6; r2]; #432's goal | `prop:mirror` (`mirror.gdshader`, `RoomReflections`) | art | A | O3 |
-| Two more card tables with chairs (six in the room), set off-square, chairs pushed out at angles, one turned to the bar | "from four to a dozen gambling tables" [saloon-design §6]; the critic: "bare"; free roam's cards need a game to join and one to watch | `card_table`, `chair` | prop | A | O2 |
+| Two more card tables with chairs (six in the room; #1644 placed them, bare, as the room narrowed: O2 sets them lived-in), set off-square, chairs pushed out at angles, one turned to the bar | "from four to a dozen gambling tables" [saloon-design §6]; the critic: "bare"; free roam's cards need a game to join and one to watch | `card_table`, `chair` | prop | A | O2 |
 | **No Law's table** as the night has it: a deck, chips, the stranger's bottle and two glasses, an ashtray or saucer of butts, a lamp between the two men | CANON M2; DESIGN §4's painting (the lamp between you) | exists (S1); `oil_lamp` on the table (art: `lamps.on_tables`) | prop, art | A | O2 |
 | **Earl's chair**: the kit chair at No Law's table with an id (`earl_chair`), kicked out and broken by Cody, it stays broken where it fell (W12) | CANON M2; the town points at it the next day | `chair` (`kick`, breaks and stays) | gameplay (the id), prop (placing) | A | O2 |
 | The free lunch at the bar's far end: a platter of crackers, a cheese under a glass bell, a pickle jar, cold meat, a mustard pot, a fork in a glass | salted to keep men drinking (DESIGN §11) [r8] | `tin_plate`, `cracker_barrel` (G1); *new* `cheese_bell` (GlassProp), `pickle_jar` (GlassProp) | prop | A | O2 |
@@ -243,7 +243,7 @@ Daylight: the bar room by day was "murky, the sun's shafts not reaching in" (#98
 
 **Sound** (the sound lane, `docs/parts/sound.md`, #810): no crowd bed: every voice and laugh from someone you can
 see. So every sound in the room has a prop at its place:
-- **the upright piano** in the bar room (12.4, 12.3) and **the stage's piano** (O7) for `set.stage_piano`; the
+- **the upright piano** in the bar room (9.8, 12.3; #1644, 12.4 before the narrowing) and **the stage's piano** (O7) for `set.stage_piano`; the
   fiddle on the stage, the banjo (O7) and the trio's chairs by the bar room's piano (O2);
 - **glass**: shots, schooners and bottles are GlassProps (they clink, set down, break); the stacked rows are drawn
   dress (no sound) except those in reach;
