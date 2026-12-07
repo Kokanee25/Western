@@ -79,6 +79,7 @@ func _dead_at_rest(n := "Dead", at := Vector3(5, 0, 0), seed_value := 11) -> Hum
 	await physics_frames(3)
 	man.physiology._die(&"test")
 	man.go_limp()
+	_sig(man)
 	for i in 60 * 8:
 		await physics_frames(1)
 		if man.resting:
@@ -98,6 +99,8 @@ func _settled(man: HumanBody) -> void:
 		await wait_until(func() -> bool:
 			_note_woke(man)
 			fr[0] += 1
+			if fr[0] == 60:
+				_intervene(man)
 			if fr[0] % 60 == 1 or (fr[0] >= 470 and not man.resting):
 				_diag(man, fr[0])
 			return man.resting, 480)
@@ -291,3 +294,42 @@ func test_a_bleeding_man_at_rest_bleeds_at_the_right_rate() -> void:
 	check(absf(float(on[0]) - lost) <= maxf(3.0, 0.02 * lost),
 			"the same blood lost (%.1f ml against %.1f)" % [on[0], lost])
 	check_eq(on[1], off[1], "alive or dead the same")
+
+
+## TEMP (#1676): his ragdoll's make-up just after go_limp.
+func _sig(man: HumanBody) -> void:
+	var lines := []
+	for c in man.get_children():
+		if c is HingeJoint3D:
+			var h := c as HingeJoint3D
+			lines.append("%s H lo=%.6f hi=%.6f o=%s b=%s" % [h.name, h.get_param(HingeJoint3D.PARAM_LIMIT_LOWER), h.get_param(HingeJoint3D.PARAM_LIMIT_UPPER), h.global_position, h.global_basis.get_euler()])
+		elif c is ConeTwistJoint3D:
+			var j := c as ConeTwistJoint3D
+			lines.append("%s C sw=%.6f tw=%.6f o=%s b=%s" % [j.name, j.get_param(ConeTwistJoint3D.PARAM_SWING_SPAN), j.get_param(ConeTwistJoint3D.PARAM_TWIST_SPAN), j.global_position, j.global_basis.get_euler()])
+		elif c is RigidBody3D:
+			var rb := c as RigidBody3D
+			var ex := []
+			for e in rb.get_collision_exceptions():
+				ex.append(String((e as Node).name).trim_prefix("Rag_"))
+			lines.append("%s R m=%.4f I=%s ld=%.2f ad=%.2f ccd=%s sh=%d ex=%s p=%s" % [rb.name, rb.mass, rb.inertia, rb.linear_damp, rb.angular_damp, rb.continuous_cd, rb.get_child_count(), ex, rb.global_position])
+		else:
+			lines.append("%s %s" % [c.name, c.get_class()])
+	print("SIG %s %d\n  %s" % [man.name, man.get_child_count(), "\n  ".join(lines)])
+
+
+## TEMP (#1676): INTERVENE=selfoff|damp|sleep on the man who won't rest, 60 frames into the wait.
+func _intervene(man: HumanBody) -> void:
+	var how := OS.get_environment("INTERVENE")
+	print("INTERVENE %s on %s" % [how, man.name])
+	var rbs := []
+	for k: StringName in man.parts:
+		rbs.append(man.parts[k])
+	for a: RigidBody3D in rbs:
+		if how == "selfoff":
+			for b: RigidBody3D in rbs:
+				if a != b:
+					a.add_collision_exception_with(b)
+		elif how == "damp" and a.angular_damp == 2.0:
+			a.angular_damp = 0.5
+		elif how == "sleep":
+			a.sleeping = true
