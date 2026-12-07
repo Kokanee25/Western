@@ -16,7 +16,7 @@ extends SceneTree
 ## ~10 min a view under lavapipe; never two runs at once.
 
 ## name -> [camera, look at (the building's space: x from its east corner, z back from Main Street,
-## the ground floor at 0.95), fov, hour].
+## the ground floor at 0.95), fov, hour]. #1644: moved with the building's 12 ft narrowing (narrow.py's maps).
 const VIEWS := {
 	# The sheet's views by its ids (saloon_b/sheet/request.json), for tools/buildings/judge_pairs.py.
 	"front": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 58.0, 11.0],
@@ -28,31 +28,31 @@ const VIEWS := {
 	# The back and the yard from the north-east: the outside stair up the yard wall.
 	"rear": [Vector3(-13.5, 4.2, 33.0), Vector3(4.5, 4.4, 15.0), 58.0, 10.0],
 	# Inside from the corner doors: the bar on the right, the posts and girders, the well.
-	"door": [Vector3(14.4, 2.6, 2.6), Vector3(4.5, 2.6, 10.5), 72.0, 15.5],
+	"door": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 72.0, 15.5],
 	# From behind the bar's far end, back toward the corner doors and the card tables under the well.
-	"bar": [Vector3(1.2, 2.65, 12.3), Vector3(12.0, 2.4, 3.5), 72.0, 19.0],
+	"bar": [Vector3(1.2, 2.65, 12.3), Vector3(8.34, 2.4, 3.5), 72.0, 19.0],
 	# The dance hall from its back corner by the well (#902: the yard's corner is the stage's wing now):
 	# the front's doors to the balcony, the yard's windows.
-	"dance": [Vector3(10.3, 6.6, 12.9), Vector3(2.0, 6.2, 3.0), 72.0, 19.0],
+	"dance": [Vector3(6.95, 6.6, 12.9), Vector3(2.0, 6.2, 3.0), 72.0, 19.0],
 	# The stage (#902) from the dance floor at the hall's middle, by lamplight: the curtain shut, and
 	# drawn open on the drop (a view's fifth: the curtain open).
-	"stage": [Vector3(5.0, 6.55, 4.5), Vector3(5.0, 6.45, 12.5), 60.0, 19.0, false],
-	"stage_open": [Vector3(5.0, 6.55, 4.5), Vector3(5.0, 6.45, 12.5), 60.0, 19.0, true],
+	"stage": [Vector3(4.05, 6.55, 4.5), Vector3(4.05, 6.45, 12.5), 60.0, 19.0, false],
+	"stage_open": [Vector3(4.05, 6.55, 4.5), Vector3(4.05, 6.45, 12.5), 60.0, 19.0, true],
 	# From the gallery's back corner over the rail: the well, the card tables, the bar under the girders.
-	"gallery": [Vector3(15.9, 6.55, 12.9), Vector3(9.0, 1.6, 6.0), 72.0, 19.0],
+	"gallery": [Vector3(12.24, 6.55, 12.9), Vector3(6.3, 1.6, 6.0), 72.0, 19.0],
 	# Not on the sheet: the side street, the yard, the bar room by lamp light (the two on the bar,
 	# the wheel in the well, the wall lamps).
-	"side": [Vector3(36.0, 2.6, 10.0), Vector3(16.5, 4.6, 10.6), 58.0, 15.5],
+	"side": [Vector3(32.34, 2.6, 10.0), Vector3(12.84, 4.6, 10.6), 58.0, 15.5],
 	"yard": [Vector3(-19.5, 3.2, 12.0), Vector3(0.0, 4.4, 11.0), 58.0, 10.0],
-	"door_night": [Vector3(14.4, 2.6, 2.6), Vector3(4.5, 2.6, 10.5), 72.0, 21.0],
+	"door_night": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 72.0, 21.0],
 	# The gallery's handrail at a metre (#873): its rounded top and finger groove, the well beyond.
-	"rail": [Vector3(16.05, 6.45, 9.7), Vector3(15.2, 5.75, 8.85), 60.0, 15.5],
+	"rail": [Vector3(12.39, 6.45, 9.7), Vector3(11.54, 5.75, 8.85), 60.0, 15.5],
 	# Wear and dents at a metre (#901): the bar's top from a customer's place, the floor by the bar,
 	# a card table's chairs; the bar room by lamplight.
 	"bar_top": [Vector3(2.95, 2.65, 5.0), Vector3(1.9, 2.0, 5.9), 60.0, 15.5],
-	"floor_near": [Vector3(4.2, 2.35, 5.2), Vector3(3.4, 0.95, 6.2), 60.0, 15.5],
-	"chair": [Vector3(9.6, 2.2, 1.9), Vector3(8.4, 1.25, 2.8), 60.0, 15.5],
-	"bar_room_night": [Vector3(14.4, 2.6, 2.6), Vector3(4.5, 2.6, 10.5), 72.0, 21.5],
+	"floor_near": [Vector3(3.9, 2.35, 5.2), Vector3(3.4, 0.95, 6.2), 60.0, 15.5],
+	"chair": [Vector3(7.0, 2.2, 1.9), Vector3(5.9, 1.25, 2.8), 60.0, 15.5],
+	"bar_room_night": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 72.0, 21.5],
 }
 
 var out_dir := "build/saloon_b_frame"
