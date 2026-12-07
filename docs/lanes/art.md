@@ -57,9 +57,11 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (gameplay's blast dust and fire look). Traps: only the old SaloonBuilding has a `RoomHaze`; a lab render without
   `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` falls back to OpenGL quietly) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
+  M1 (#1631): `WearContext` on each building's library copies; `wear_layers.gdshaderinc` (use pass, traffic, paint's peel and
+  dust, moved); `wear_debug N` shows the masks. Next M2 (#1556). Trap: scan_wood only; 8 sources (stoves first).
 
 - **Sun shafts and dust** (#1576; LAYOUT "src/render" "Sun shafts"): `SunShafts` beams through every building's doors,
-  windows, holes and board gaps, motes in them; dust from the spec's `use` until #1631's wear context takes it. Sean's
+  windows, holes and board gaps, motes in them; dust from the wear context (`WearContext.dust`). Sean's
   call on #1664 (keep, warmer and tighter, or stronger). Traps: judge on the GPU runner (lavapipe shows them faint);
   bright kept rooms (the store) barely show them; `--sun-dust-parts=debug3` shows where the depth hides a box.
 - **Building sizes** (#1640, `docs/reviews/2026-12-building-sizes.md`): Sean's picks on #1641; issues #1644-#1650.

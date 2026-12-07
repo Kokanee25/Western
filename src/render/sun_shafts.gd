@@ -90,24 +90,10 @@ static func find(tree: SceneTree) -> SunShafts:
 	return tree.get_first_node_in_group(GROUP) as SunShafts if tree else null
 
 
-## How dusty a building's rooms are (0-1). The wear context's inputs (docs/briefs/material-layers.md):
-## its age (`BuildingAge.wear`, else the spec's `use.years`) and how clean it's kept (the spec's
-## `use.clean`, 0-1: the hotel's public rooms high). #1631 M1 builds the context: read it there then.
+## How dusty a building's rooms are (0-1): its wear context's `dust` (WearContext, #1631: its age, else the
+## spec's `use.years`, and how clean it's kept, `use.clean`; the hotel's public rooms high).
 static func dust_of(b: Node) -> float:
-	var tn := tune()
-	var age := -1.0
-	if b is Structure and BuildingAge.wear(b as Structure) > 0.0:
-		age = BuildingAge.wear(b as Structure)
-	var use: Dictionary = {}
-	var spec: Variant = b.get(&"spec") if b else null
-	if spec is Dictionary:
-		use = (spec as Dictionary).get("use", {})
-	if age < 0.0 and use.has("years"):
-		age = clampf(float(use.years) / tn.dust_full_years, 0.0, 1.0)
-	if age < 0.0:
-		age = tn.dust_unknown_age
-	var clean := clampf(float(use.get("clean", 0.0)), 0.0, 1.0)
-	return clampf(lerpf(tn.dust_floor, 1.0, age) * (1.0 - 0.85 * clean), 0.0, 1.0)
+	return WearContext.of(b).dust
 
 
 func _ready() -> void:

@@ -12,7 +12,7 @@ file's commands, stop. `help` lists the commands: `screenshot PATH`, `camera X Y
 person: `in_the_way`, `a_ball_goes_through`, `from_the_barrel`, `clear_to`), `turn DEG [PITCH]`, `walk X Z|PLACE|PERSON [run]` (routes round
 buildings to a place; lets go in time to stop there, answers once stopped), `press
 ACTION [S]` (`why` when it does nothing), `hold`/`release`, `tend [PERSON] [S]` (press a man's wound: crouch, look at it, hold E; #1095), `weapon revolver|shotgun|dynamite|none`, `shoot [N]`, `wait S`,
-`time H`, `clock SCALE|off`, `smoke [X Y Z]` (each burning building's smoke field, or how thick
+`time H`, `clock SCALE|off`, `wear_debug N` (the buildings' wear layers in false colour, #1631: 0 off, 1 all), `smoke [X Y Z]` (each burning building's smoke field, or how thick
 it is at a point), `set`/`get ADDRESS` (a look value: `settings.mosaic`,
 `global.min_square_px`, `env.glow_intensity`, `day.exposure_night`, `hour`; `LookPreset`), `preset
 FILE`, `spawn outlaw|townsman X Y Z`, `gang`, `fight [NAME]`, `dynamite X Y Z [FUSE]`, `ignite [X Y
