@@ -246,6 +246,23 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    **Every run:** hold s2's `outlaw_brain` 59-220 ms (#1672). Not seen over the gate: step 10's `civilian_brain` way,
    its `people_body`. By hand on a branch: dispatch with `legs=saloon_b`.
 
+12. **The cap: at most ~12 men in full near you** (#1670; Sean's call A, #1668). **Done (2026-12-07):**
+   `PeopleTick._cap` (`full_cap` 12, `cap_margin_m` 2 in config/people_tick.tres; 0 is off): of the men who'd
+   tick full, those who can't slow (down, fighting, fleeing, on a clip) and the woken always do and count first;
+   the rest are ranked (your sights on him; near trouble or hurt; in view or seen within `seen_hold_s`, nearest
+   first; the rest by distance; full last tick ranks 2 m nearer) and past 12 drop to the middle band (every 2nd
+   tick, with the time between), never to unseen. Under 12 nothing changes. `perf_bench --cap-ab`, 10 blocks a way
+   in one game (ms here; ×0.63 at Sean's by the bench's budget line): **rr_crowd: people 29.6 → 22.5 (at Sean's
+   18.7 → 14.2), the frame 45.8 → 37.4, p99 72.3 → 62.7, max 76.1 → 70.0**; 58.9 → 37.9 men ticked a tick, 42.7
+   capped (full: 8.2 near you, 3.4 at a chore, the woken). Night +56: people 17.5 → 17.0, frame 33.5 → 33.0, p99
+   52.0 → 57.9, max 71.4 → 60.4 (4 capped: noise). Saloon B's fight, 3 fights a way (`run.py --cap=off`, seed 1):
+   the cap bites 0.35-0.65 men a frame (the onlookers and the band past 12); people 9.0-9.3 against 10.2-12.8 ms,
+   2 of 3 under the gate each way (over: one frame of `senses` 45 + `people_body` 27 with the prepare's wall 6.8
+   against its sum 1.6, a stall, with it; `outlaw_brain` 134, #1672, without). **Still doesn't fit:** 12 full and
+   43 at every 2nd tick is ~33 men's ticks a tick. **The next cut** (Sean's call, #1687): the capped men past the nearest
+   in view down a further band (every 4th, the far band's) or a smaller cap; or a full man's tick itself (the
+   joints' sets, the prepare, the senses). Test `test_people_tick`'s `test_the_cap_keeps_twelve_full_the_aimed_and_the_hurt_among_them`.
+
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there
 (the review's finding 7).

@@ -66,3 +66,11 @@ extends Resource
 ## He rests only once he's been still this many ticks (his deform and the last of his fall's easing
 ## settled; Jolt has already slept him for half a second).
 @export var rest_after := 30
+## The cap (sixty-people step 12, #1670; Sean's call in #1668): in a big crowd at most this many men
+## tick full near you; the rest who would tick full drop one band (every `middle_every`th tick), the men
+## you'd notice kept first (PeopleTick._cap). Those who can't slow and the woken always tick full and
+## count. Under it nothing changes. 0: no cap.
+@export var full_cap := 12
+## A man who ticked full last tick ranks this much (m) nearer for the cap, so two at one distance don't
+## take turns.
+@export var cap_margin_m := 2.0
