@@ -285,6 +285,10 @@ var _rest_says: Array[Node] = []
 var tick_band := 0
 ## How often he ticks now (1 every tick, 2, 4: his band, nearer if seen; Senses looks as often).
 var tick_every := 1
+## His frame of the two or four while the cap has him at every 2nd, or he ticks every 4th (capped, far
+## or out of sight; sixty-people step 13, #1694): given when he joins that tier (the frame with the
+## fewest men due) and kept while he stays; -1 the rest of the time (he ticks on his `tick_index`).
+var tick_phase := -1
 var tick_owed := 0.0
 var tick_dt := 0.0
 var woken := false

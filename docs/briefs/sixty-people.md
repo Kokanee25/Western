@@ -262,6 +262,21 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    43 at every 2nd tick is ~33 men's ticks a tick. **The next cut** (Sean's call, #1687): the capped men past the nearest
    in view down a further band (every 4th, the far band's) or a smaller cap; or a full man's tick itself (the
    joints' sets, the prepare, the senses). Test `test_people_tick`'s `test_the_cap_keeps_twelve_full_the_aimed_and_the_hurt_among_them`.
+13. **Past the cap, the men you'd notice least every 4th tick, staggered** (#1694; Sean's call A, #1687, and his
+   stagger). **Done (2026-12-07):** in `PeopleTick._cap`, of the men past `full_cap`, the first `cap_middle` (12, new
+   dial) of those in view, seen, aimed at, hurt or near trouble (nearest first; a man at every 2nd last tick ranks
+   `cap_margin_m` nearer) stay every 2nd; the rest, and everyone out of view, every 4th with four ticks' time. Every
+   capped man, and every man at every 4th (far, out of sight), gets a frame of his own (`HumanBody.tick_phase`: the
+   frame of the two or four with the fewest men due, kept while he stays). Switches `cap_far_on`, `cap_stagger`;
+   `perf_bench --cap-far-ab [--no-stagger]`, 10 blocks a way in one game, ms here, every 2nd → every 4th: **rr_crowd:
+   people 21.1 → 18.6 (at Sean's ~13.3 → 11.7), the frame 36.6 → 33.7, p99 52.8 → 52.4, max 54.1 → 62.6** (one
+   frame); 37.9 → 30.3 men ticked a tick (12 full, 12.0 every 2nd, 30.7 every 4th). **The stagger**, people ms
+   and men ticked on each of the four frames: staggered 19.4/18.1/17.9/19.0, 30.1/30.0/30.2/30.7; on their index
+   20.6/16.7/17.7/19.9, 34.1/27.9/29.0/31.0 (the 9 men out of sight all fell on one frame). Night +56: 2.3 men go
+   to every 4th, people 14.1 → 14.9 (noise). Saloon B's fight, 3 a way (`run.py --cap=every2` for step 12's): 3 of
+   3 under the gate (worst 35.7, 24.3, 22.5 ms as the workspace's) against 1 of 3 (34.7, 51.2, 46.5). **Still
+   doesn't fit:** the Silver Spike's 60 ~11.7 ms people at Sean's against 4.0, 7.7 over; next C, a full man's tick
+   made cheaper. Test `test_past_the_cap_the_nearest_in_view_tick_every_2nd_the_rest_every_4th_staggered`.
 
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there
