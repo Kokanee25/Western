@@ -76,6 +76,14 @@
             "model": "tool_rack",
             "part": "Strap"
           }
+        },
+        {
+          "look": "pbr:tool_rack",
+          "draw": {
+            "shape": "mesh",
+            "model": "tool_rack",
+            "part": "Nuts"
+          }
         }
       ]
     }

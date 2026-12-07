@@ -3,14 +3,15 @@ shader_type spatial;
 // flame inside, near-white over the flame, its edges catching the light (smooth since 2026-10-17,
 // painted illustration: it was drawn in squares, the critic's "frosted beige blob"); unlit, it's
 // faint clear glass. Unshaded (lit by a flame a few centimetres inside it, shaded glass burns white).
-// `glow` is per lamp (OilLamp sets it when it's lit). No fog on it: the room's haze, lit by a flame
+// `glow` is the material's: a lit lamp's chimney wears its material's lit twin (PropModels.chimney_lit,
+// set by OilLamp; not an instance uniform: each one took 16 slots of a 4,096 buffer, #1260). No fog on it: the room's haze, lit by a flame
 // centimetres away, laid cream over the whole glass (the halo shows on what's behind it). Round the
 // flame it's drawn well over white (`bloom`), so the glow pass gives it the painting's halo.
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 
 #include "res://src/render/aces.gdshaderinc"
 
-instance uniform float glow = 0.0;
+uniform float glow = 0.0;
 // The flame's height in the lamp's own space.
 uniform float flame_y = 0.205;
 // How much the glass's edges (where it turns away from the eye) catch the light.

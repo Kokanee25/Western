@@ -44,6 +44,14 @@
             "model": "shavings_drift",
             "part": "Strays"
           }
+        },
+        {
+          "look": "pbr:shavings_drift",
+          "draw": {
+            "shape": "mesh",
+            "model": "shavings_drift",
+            "part": "Fine"
+          }
         }
       ]
     }

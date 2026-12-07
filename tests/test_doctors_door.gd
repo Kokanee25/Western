@@ -130,7 +130,9 @@ func test_bodies_on_the_front_room_floor() -> void:
 		return
 	var p := _player()
 	var earl := await _down(m, "earl_standin", [4.7, 0.9], 0.4)
-	var road := await _down(m, "road_sheriff_standin", [4.62, 3.4], 1.6)
+	# (On the floor, clear of the inner doorway: at [4.62, 3.4] his fall broke its trim in some runs, and the
+	# rubble jammed the way in: main's run 6582, the order of the shard's files before it.)
+	var road := await _down(m, "road_sheriff_standin", [4.62, 2.8], 1.6)
 	# At the street door, looking at it: E is the door's (a bang), not "take him up".
 	var at_door := m._local([4.71, -0.35])
 	_put(at_door, m._local([4.71, 0.4], 1.2))

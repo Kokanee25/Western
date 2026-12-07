@@ -359,10 +359,14 @@ FINISHES = {
     # (#1547, U11's critic: the bench "nearly bare, a smooth flat-brown painted top": the target's is oak worked for years,
     # dark with grime and glue, its front edge rubbed pale, dented and cut. Stains: broad dark blots (`stains`); the
     # knocks and cuts: a cell noise's small dark pits (`dents`).)
-    "bench_oak": {"kind": "coat", "color": (0.21, 0.13, 0.06), "under": (0.50, 0.36, 0.20), "rust": 0.0,
+    # (#1552, U12's critic: still "flat, clean dark brown, no wear" at room light: the stains and dents are too fine and dark
+    # on dark to carry. A shade lighter, broad paler wear along its front (`front_wear`), lighter amber glue drips (`glue`),
+    # the stains fewer and softer. The surface's own layers (grime, oil, glue runs) are art's M3, #1631.)
+    "bench_oak": {"kind": "coat", "color": (0.25, 0.16, 0.075), "under": (0.52, 0.38, 0.22), "rust": 0.0,
                   "rough": 0.6, "metal": 0.0, "wear": 0.9, "grain": 0.8, "grain_dark": 0.6, "grain_fine": 14.0,
                   "grain_detail": 2.0, "grain_wide": 0.6, "grain_wide_across": 3.5, "mottle": 0.6, "mottle_scale": 5.0,
-                  "stains": 0.9, "dents": 0.8},
+                  "stains": 0.55, "dents": 0.8, "front_wear": 0.7, "front_band": (0.06, 0.34), "front_tone": (0.46, 0.33, 0.18),
+                  "glue": 0.8},
     # (#1517) The bin's sawdust shovelled out with the melt: its red-brown, darker and soft-shiny with water (not
     # `sawdust_wet`'s near black, which read as flat brown cutouts on the flags).
     # (#1520, U10: "turtle-shaped pads": darker, coarser, its chips plainer.)
@@ -534,7 +538,7 @@ def _node_tree(mat, look, img, mode):
         if look.get("stains"):
             # (#1547) Glue and grime blots: a low noise's peaks, near black.
             st = g.maprange(g.noise(obj, 3.2, 3.0, 0.6, 0.6), 0.56, 0.68, 0.0, look["stains"])
-            base = g.mix(st, base, (0.05, 0.03, 0.015))
+            base = g.mix(st, base, look.get("stain_tone", (0.05, 0.03, 0.015)))
         if look.get("dents"):
             # (#1547) Knocks and cuts: small cells' middles darker, scattered (not every cell).
             vd = g.N.new("ShaderNodeTexVoronoi")
@@ -543,6 +547,24 @@ def _node_tree(mat, look, img, mode):
             pick = g.maprange(vd.outputs["Color"], 0.78, 0.8)
             pit = g.math("MULTIPLY", g.maprange(vd.outputs["Distance"], 0.18, 0.08, 0.0, look["dents"]), pick, True)
             base = g.mix(pit, base, tuple(c * 0.35 for c in look["color"]))
+        if look.get("front_wear"):
+            # (#1552, U12's critic: the bench's top "flat, clean dark brown, no wear" at room light) a bench is rubbed paler
+            # along its front by years of arms, boards and planes, broadly, thinning back to its middle: the game's z (its
+            # front, +z) is Blender's -Y; broken by a low noise so it's patches, not a stripe.
+            sep = g.N.new("ShaderNodeSeparateXYZ")
+            g.L.new(obj, sep.inputs[0])
+            fz = g.math("MULTIPLY", sep.outputs["Y"], -1.0)
+            f0, f1 = look.get("front_band", (0.05, 0.33))
+            band = g.math("MULTIPLY", g.maprange(fz, f0, f1, 0.0, look["front_wear"]), g.maprange(g.noise(obj, 6.0, 3.0), 0.3, 0.7, 0.45, 1.0), True)
+            base = g.mix(band, base, look.get("front_tone", look["under"]))
+        if look.get("glue"):
+            # (#1552) hide glue dried in drips and runs: amber-tan drops, lighter than the oak (not U12's near-black blots).
+            vg = g.N.new("ShaderNodeTexVoronoi")
+            vg.inputs["Scale"].default_value = 14.0
+            g.L.new(obj, vg.inputs["Vector"])
+            gp = g.maprange(vg.outputs["Color"], 0.86, 0.88)
+            drop = g.math("MULTIPLY", g.maprange(vg.outputs["Distance"], 0.2, 0.1, 0.0, look["glue"]), gp, True)
+            base = g.mix(drop, base, (0.40, 0.24, 0.085))
         if look.get("flecks"):
             # Coarse chips (#1487, the sawdust): a cell noise's cells, some lighter (fresh pine), some darker (soaked).
             vf = g.N.new("ShaderNodeTexVoronoi")

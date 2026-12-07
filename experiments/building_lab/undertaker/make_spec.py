@@ -252,7 +252,7 @@ spec["use_points"] = [
     {"id": "view", "use": "stand", "who": "anyone", "at": [2.5, FLOOR, 3.3], "look": [1.6, 3.0], "_doc": "beside the bier"},
     {"id": "bench", "use": "work", "who": "undertaker", "at": [7.8, FLOOR, 6.65], "look": [7.8, 5.6], "tool": "bench", "_doc": "planing at the long bench against the workroom's front wall"},
     {"id": "lid", "use": "work", "who": "undertaker", "at": [2.6, FLOOR, 7.6], "look": [1.9, 7.6]},  # (#1511: the trestles moved to x 1.9)
-    {"id": "carcass", "use": "work", "who": "undertaker", "at": [5.0, FLOOR, 7.05], "look": [5.0, 7.75], "_doc": "fitting the carcass on the middle trestles (#1520)"},
+    {"id": "carcass", "use": "work", "who": "undertaker", "at": [7.3, FLOOR, 8.4], "look": [7.3, 7.65], "_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side)"},
     {"id": "side_door", "use": "watch", "who": "anyone", "at": [1.0, FLOOR, 9.6], "look": [-6.0, 10.9]},
     {"id": "eat", "use": "eat", "who": "undertaker", "prop": "chair", "at": [6.9, FLOOR, 12.95], "look": [6.9, 13.8]},
     {"id": "stove", "use": "work", "who": "undertaker", "at": [5.6, FLOOR, 13.85], "look": [5.6, 15.1]},
@@ -474,10 +474,13 @@ U7 = [
 # middle, a carcass being fitted on trestles, shavings spread round it. Clear of the hatch (z 9.35 on) and its walk (z 9.8),
 # the `lid` place (2.6, 7.6) and the bench's (7.8, 6.65); from the showroom's door (x 4.9) round either end.
 U10 = [
-    {"id": "mid_trestles", "kit": "trestles", "at": [5.0, 0.0, 7.75], "facing": 0, "use": "trestles in the room's middle"},
-    {"id": "carcass", "kit": "coffin_carcass", "at": [5.0, TR, 7.75], "facing": 0, "use": "a coffin's carcass being fitted, its sides bent round"},
-    # (#1540: at z 7.6 its body lay under the carcass, where U11's drift is: by the `carcass` place now)
-    {"id": "shavings_g", "kit": "shavings", "at": [5.2, 0.0, 7.1], "facing": 8, "use": "shavings round the trestles"},
+    # (#1552, U12's critic: "stations metres apart across bare floor"; Sean's A: pulled together round the bench, the target's
+    # one crowded corner: the trestles and the carcass a metre in front of the bench, the bench's place between them.)
+    {"id": "mid_trestles", "kit": "trestles", "at": [7.3, 0.0, 7.65], "facing": 0, "use": "trestles in front of the bench"},
+    {"id": "carcass", "kit": "coffin_carcass", "at": [7.3, TR, 7.65], "facing": 0, "use": "a coffin's carcass being fitted, its sides bent round, its head on"},
+    # (#1540: at z 7.6 its body lay under the carcass, where U11's drift is: by the `carcass` place now; #1552: between the
+    # bench's west end and the carcass's head)
+    {"id": "shavings_g", "kit": "shavings", "at": [6.35, 0.0, 7.0], "facing": 8, "use": "shavings round the trestles"},
 ]
 # U11 (#1540, U10's critic: the workroom ~40%, "the right cast spread thin, walls bare between props, the floor between them
 # clean"; the shavings "confetti", the target's "piled in drifts under the bench and against the legs"): shavings in drifts
@@ -489,11 +492,12 @@ U10 = [
 # x 4.47-5.33). Bodies +8.
 U11 = [
     {"id": "drift_bench", "kit": "shavings_drift", "at": [8.4, 0.0, 6.38], "facing": 0, "use": "shavings kicked under the bench"},
-    {"id": "drift_mid", "kit": "shavings_drift", "at": [5.0, 0.0, 7.75], "facing": 180, "use": "shavings under the carcass, between its trestles"},
+    {"id": "drift_mid", "kit": "shavings_drift", "at": [7.3, 0.0, 7.65], "facing": 180, "use": "shavings under the carcass, between its trestles"},
     {"id": "drift_half", "kit": "shavings_drift", "at": [1.9, 0.0, 7.6], "facing": 90, "use": "shavings under the coffin half made, between its trestles"},
     {"id": "drift_wall", "kit": "shavings_drift", "at": [9.42, 0.0, 6.9], "facing": 270, "use": "shavings swept against the wall at the bench's end"},
     {"id": "drift_corner", "kit": "shavings_drift", "at": [3.95, 0.0, 11.62], "facing": 180, "use": "shavings swept into the corner by the back door"},
-    {"id": "saw_horse", "kit": "saw_horse", "at": [7.5, 0.0, 8.55], "facing": 15, "use": "a coffin board being ripped on the saw horse"},
+    # (#1552: behind the carcass, its board off the plank stack by the alley wall; clear of the hatch's x 6.39 and the `carcass` place)
+    {"id": "saw_horse", "kit": "saw_horse", "at": [7.7, 0.0, 9.15], "facing": 8, "use": "a coffin board being ripped on the saw horse"},
     {"id": "boards_alley", "kit": "boards_leaning", "at": [9.41, 0.0, 9.8], "facing": 270, "use": "coffin boards leant on the alley wall"},
     # (#1547: in the parlour door's corner it "barely reads": on the front partition by the bench's west end, in the work)
     {"id": "broom", "kit": "broom", "at": [5.72, 0.0, 5.75], "facing": 0, "use": "his broom by the bench"},
@@ -503,10 +507,19 @@ U11 = [
 # and from the carcass to the coffin half made, joining their drifts and U7's carpets. Clear of the hatch and its walk and
 # the `bench` (7.8, 6.65) and `carcass` (5.0, 7.05) places. Bodies +2.
 U12 = [
-    {"id": "litter_bench", "kit": "floor_litter", "at": [6.3, 0.0, 7.1], "facing": 0, "use": "shavings and offcuts trailed from the bench to the carcass"},
-    {"id": "litter_half", "kit": "floor_litter", "at": [3.3, 0.0, 7.05], "facing": 180, "use": "shavings and offcuts trailed from the carcass to the coffin half made"},
+    # (#1552: the carcass by the bench now: from its head across the room's middle, and on to the coffin half made)
+    {"id": "litter_bench", "kit": "floor_litter", "at": [5.35, 0.0, 7.45], "facing": 5, "use": "shavings and offcuts trailed from the carcass across the room"},
+    {"id": "litter_half", "kit": "floor_litter", "at": [3.2, 0.0, 7.25], "facing": 175, "use": "shavings and offcuts trailed on to the coffin half made"},
 ]
-spec["dressing"] = {"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom. U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board.", "batches": {"U0": U0, "U1": U1, "U6": U6, "U7": U7, "U10": U10, "U11": U11, "U12": U12}}
+# U13 (#1552, U12's critic: the room ~50%, "stations metres apart across bare floor"; Sean's A: a coffin ON the bench as in
+# the target): a child's coffin glued up on the bench's top at its east end (the bench's own tools moved round it, its
+# bake's BENCH_SHELL); explicit height, the bench's top at 0.86 (its vise's jaw stands over it, so not `on`). Bodies +1
+# (and the carcass's head +1).
+BX, BZ = 7.8, 5.92   # the bench's place (U1 `bench`), facing 0
+U13 = [
+    {"id": "coffin_bench", "kit": "coffin_bench", "at": [BX + 0.64, 0.86, BZ - 0.04], "facing": 0, "use": "a child's coffin glued up on the bench"},
+]
+spec["dressing"] = {"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom. U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board. U13 (#1552): the work pulled together round the bench, the carcass and the saw horse in front of and behind it, a child's coffin on the bench.", "batches": {"U0": U0, "U1": U1, "U6": U6, "U7": U7, "U10": U10, "U11": U11, "U12": U12, "U13": U13}}
 
 # --- the building's past (#1187, Sean 2026-11-23: "more blood stained and gross down in the basement") ---
 # Fourteen years of embalming laid as old blood through the game's own Blood (dried splats: decals) and

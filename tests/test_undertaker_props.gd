@@ -10,7 +10,7 @@ const STANDING := [&"coffin_hex", &"coffin_hex_open", &"coffin_lid", &"coffin_re
 		&"safety_coffin", &"posing_stand", &"posing_chair", &"hearse", &"sawdust_wet", &"sawdust_pale", &"rags", &"mop_pail",
 		&"melt_sawdust", &"shavings", &"lids_leaning", &"flower_stand", &"mourning_card",
 		&"price_board", &"linen_pile", &"coffin_half", &"boards_leaning", &"coffin_carcass",
-		&"shavings_drift", &"saw_horse", &"broom"]
+		&"shavings_drift", &"saw_horse", &"broom", &"coffin_bench"]
 const HUNG := [&"tool_rack", &"hair_wreath", &"harness_rack", &"ice_tools", &"linen_shelf", &"handle_board", &"clamp_rack"]
 var world: Node3D
 
@@ -164,8 +164,16 @@ func test_the_ice_and_the_melt_are_see_through_and_the_bench_has_its_tools() -> 
 		check(String(d.get("draw", {}).get("shape", "")) == "mesh", "the rack's %s is baked, not a drawn box" % d.get("draw", {}).get("part", "?"))
 	var saws := PropKit.model_part("tool_rack", "Steel")
 	check(saws != null and saws.get_aabb().size.y > 0.5, "its saws hang down the wall (%.2f m)" % (saws.get_aabb().size.y if saws else 0.0))
-	# #1520: the carcass in the workroom's middle: its bottom and both sides, no head or foot yet, its own bake.
+	# #1520: the carcass in the workroom's middle: its bottom and both sides, no foot yet, its own bake (#1552: its head on,
+	# U12's critic read the open end "a crate frame").
 	var carcass: Array = PropKit.definition(&"coffin_carcass").members
-	check(carcass.size() == 5, "the carcass is its bottom and four side boards (%d)" % carcass.size())
+	check(carcass.size() == 6, "the carcass is its bottom, four side boards and its head (%d)" % carcass.size())
+	# #1552: the bench's frame is its own bake (art's framing read "bark"), and a child's coffin stands on its top.
+	for m: Dictionary in PropKit.definition(&"workbench").members:
+		if String(m.get("id", "")) == "vise_jaw":
+			continue   # the vise's jaw is the kit's oak
+		check(String(m.get("draw", {}).get("model", "")) == "bench_tools", "the bench's %s is baked" % m.get("id", "?"))
+	for d: Dictionary in PropKit.definition(&"coffin_bench").members[0].get("dress", []):
+		check(PropKit.model_part("coffin_bench", String(d.get("draw", {}).get("part", ""))) != null, "the bench's coffin's %s is in its bake" % d.get("draw", {}).get("part", "?"))
 	for m: Dictionary in carcass:
 		check(PropKit.model_part("coffin_carcass", String(m.get("draw", {}).get("part", ""))) != null, "the carcass's %s is in its bake" % m.get("id", "?"))
