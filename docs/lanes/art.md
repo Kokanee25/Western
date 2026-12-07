@@ -50,10 +50,12 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   dig moves the card set's ground). Doors swing clear (`Checks.door_swings`, `test_building_doors.gd`, #1266). Traps: RECIPE "A
   two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short (restore from git).
 - **The two shared systems** (#953, Sean 2026-12-05; briefs merged by #1579): `docs/briefs/bounce-light.md` (RoomLight grown into
-  each room's bounce. B1 (#1574) pools by room, drawn albedo. B2 (#1611) `bounce.fill`: each probe's fill from its lamps' flux,
-  albedo, enclosure, `fill_gain` 4; one fill a probe, not a room. B3 (#1629): breaks re-cast the lamps that saw them, holes probed
-  at 0.4 and 0.7 s, `charred_albedo`, FireSystem's lights in the fill; film `saloon_b/break_film.gd` (the missions table sets dawn:
-  it holds the hour). Next B4, on for good. Trap: the valley under lavapipe needs >16 GB: interiors on the GPU runner) and `material-layers.md` (one
+  each room's bounce; B1-B4 done. **On for good** (B4, #1638): `Settings.room_light` true, on = it and the real look
+  (`--room-light=off` the before; the painted look never), every spec with `light` fills from its own light (`RoomLight.SPEC_BOUNCE`;
+  rooms pooled only where a spec asks: the undertaker's). Night fills in the lab: 0.12-0.45, a lampless barn 0.006
+  (`results/2026-12-07_on_for_good/`). Break film `saloon_b/break_film.gd` (it holds the hour). Its critic's leftovers are #1671
+  (gameplay's blast dust and fire look). Traps: only the old SaloonBuilding has a `RoomHaze`; a lab render without
+  `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` falls back to OpenGL quietly) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
   M1 (#1631): `WearContext` on each building's library copies; `wear_layers.gdshaderinc` (use pass, traffic, paint's peel and
   dust, moved); `wear_debug N` shows the masks. Next M2 (#1556). Trap: scan_wood only; 8 sources (stoves first).
@@ -62,9 +64,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   windows, holes and board gaps, motes in them; dust from the wear context (`WearContext.dust`). Sean's
   call on #1664 (keep, warmer and tighter, or stronger). Traps: judge on the GPU runner (lavapipe shows them faint);
   bright kept rooms (the store) barely show them; `--sun-dust-parts=debug3` shows where the depth hides a box.
-- **Building sizes** (#1640, `docs/reviews/2026-12-building-sizes.md`): saloon B's bar room 53 x 44 ft at 18-20 m² a person at
-  its peak; recommended: 12 ft narrower + regulars, the undertaker's workroom split, the jail office partitioned, the store
-  filled. Sean's picks (#1641): 1B 2B 3B 4A; issues #1644-#1650. The undertaker's (#1646) done.
+- **Building sizes** (#1640, `docs/reviews/2026-12-building-sizes.md`): Sean's picks on #1641; issues #1644-#1650.
 - **Instance uniforms** (#1260; LAYOUT "src/render"): 16 slots an instance, 4,096 under OpenGL; saloon B at night 112
   (6 cards). Only the shaders in `test_instance_uniforms.gd` may declare one; a room past 80 % fails. GL crash: #1634.
 
