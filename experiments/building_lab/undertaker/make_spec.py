@@ -345,7 +345,8 @@ U1 = [
     # (#1520: baked, a 2 m peg rail, its saws and templates hanging 0.85 under it: up to 1.95, clear of the bench's top;
     # its back on the partition's boards at 5.535 (at 5.5, U1's, the rail and saws were inside the wall: only its
     # drawn boxes, 4-7 cm proud, had showed))
-    {"id": "tool_rack", "kit": "tool_rack", "at": [7.8, 1.95, 5.535], "facing": 0, "use": "his saws, planes and square on the wall over the bench"},
+    # (#1652: 1.95 -> 1.85, the saws' handles and brass nuts down into the bench's view; the templates' tips still 14 cm over its top)
+    {"id": "tool_rack", "kit": "tool_rack", "at": [7.8, 1.85, 5.535], "facing": 0, "use": "his saws, planes and square on the wall over the bench"},
     # (#1511: x 1.0, under the yard window, backlit: the coffin half made on them read "a dark grey trough": 1.9, into the
     # window's light, clear of the hatch's walk at z 9.8.)
     # (#1646: out of the lumber room, into the workroom's floor by the partition: x 3.9, clear of the strip to the stair's
@@ -463,7 +464,9 @@ U7 = [
     # (#1517: facing 90 its one long side stood between the yard window and its inside, lit by the fill alone, "a dark grey
     # trough": its open side to the window now, the light falling in on its bottom and far side.)
     {"id": "coffin_half", "kit": "coffin_half", "at": [3.9, TR, 7.6], "facing": 270, "use": "a coffin half made, glued up in its clamps"},
-    {"id": "clamps", "kit": "clamp_rack", "at": [3.45, 1.45, 5.52], "facing": 0, "use": "his clamps on the wall"},
+    # (#1652, U13's critic: the props "spread round the room": the clamps from the door's far side (3.45) to the wall over the
+    # bench's west end, by the tool rack (its templates from 6.8), over the broom; the showroom's door's trim to 5.44)
+    {"id": "clamps", "kit": "clamp_rack", "at": [6.1, 1.8, 5.52], "facing": 0, "use": "his clamps on the wall by the bench"},
     # (#1646: the lumber room's stock: the boards on their bearers along the yard wall under its window)
     {"id": "planks_3", "kit": "plank_stack", "at": [0.35, 0.0, 7.35], "facing": 90, "use": "coffin boards on bearers in the lumber room"},
     {"id": "shavings_c", "kit": "shavings", "at": [7.4, 0.0, 6.75], "facing": 10, "use": "shavings under the bench"},
@@ -511,11 +514,14 @@ U11 = [
     {"id": "drift_bench", "kit": "shavings_drift", "at": [8.4, 0.0, 6.38], "facing": 0, "use": "shavings kicked under the bench"},
     {"id": "drift_mid", "kit": "shavings_drift", "at": [7.3, 0.0, 7.65], "facing": 180, "use": "shavings under the carcass, between its trestles"},
     {"id": "drift_half", "kit": "shavings_drift", "at": [3.9, 0.0, 7.6], "facing": 90, "use": "shavings under the coffin half made, between its trestles"},
-    {"id": "drift_wall", "kit": "shavings_drift", "at": [9.42, 0.0, 6.9], "facing": 270, "use": "shavings swept against the wall at the bench's end"},
+    # (#1652: to the corner at the bench's east end (it ends at x 9.0), the boards beside it now)
+    {"id": "drift_wall", "kit": "shavings_drift", "at": [9.42, 0.0, 6.1], "facing": 270, "use": "shavings swept against the wall at the bench's end"},
     {"id": "drift_corner", "kit": "shavings_drift", "at": [3.95, 0.0, 11.62], "facing": 180, "use": "shavings swept into the corner by the back door"},
     # (#1552: behind the carcass, its board off the plank stack by the alley wall; clear of the hatch's x 6.39 and the `carcass` place)
     {"id": "saw_horse", "kit": "saw_horse", "at": [7.7, 0.0, 9.15], "facing": 8, "use": "a coffin board being ripped on the saw horse"},
-    {"id": "boards_alley", "kit": "boards_leaning", "at": [9.41, 0.0, 9.8], "facing": 270, "use": "coffin boards leant on the alley wall"},
+    # (#1652, U13's critic: "the boards far from the bench"; the target's lean beside it: from z 9.8 to the alley wall at the
+    # bench's east end, between the lamp (z 6.3) and the window (from 7.75), clear of the carcass (to x 8.27))
+    {"id": "boards_alley", "kit": "boards_leaning", "at": [9.41, 0.0, 7.17], "facing": 270, "use": "coffin boards leant on the alley wall by the bench's end"},
     # (#1547: in the parlour door's corner it "barely reads": on the front partition by the bench's west end, in the work)
     {"id": "broom", "kit": "broom", "at": [5.72, 0.0, 5.75], "facing": 0, "use": "his broom by the bench"},
 ]
