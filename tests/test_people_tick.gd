@@ -47,6 +47,8 @@ func after_each() -> void:
 	Settings.people_bands = Settings.PEOPLE_BANDS
 	HumanBody.flat_skeleton = true
 	HumanBody.flat_pose = true
+	PeopleTick.cap_on = true
+	(load("res://config/people_tick.tres") as PeopleTickTuning).aim_needs_sights = true  # (the cap's test clears it)
 	world.queue_free()
 	await physics_frames(2)
 
@@ -730,3 +732,70 @@ func _plain_writes_match(man: HumanBody, what: String) -> void:
 				worst = maxf(worst, ((a.basis[c] if c < 3 else a.origin) - (b.basis[c] if c < 3 else b.origin)).length())
 		check(worst < 1e-5, "%s, tick %d: every joint as the loop sets it (worst %f)" % [what, f, worst])
 		check_eq(set_plain.size(), man._pose_set.size(), "%s, tick %d: the same joints recorded as set" % [what, f])
+
+
+## The cap (sixty-people step 12, #1670; Sean's call in #1668): 20 calm men near you, all in view, would
+## all tick full; the cap keeps 12 full, the man your sights are on and the hurt man among them (the
+## hurt one the farthest), the rest the nearest; the others tick every 2nd tick (the middle band's, with
+## the time between), none far. Woken, a capped man ticks the next tick. Under the cap nothing changes.
+func test_the_cap_keeps_twelve_full_the_aimed_and_the_hurt_among_them() -> void:
+	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
+	check_eq(tn.full_cap, 12, "the dial: 12")
+	var needs_sights := tn.aim_needs_sights
+	tn.aim_needs_sights = false  # (the stand-in has no gun: aimed is where the camera points)
+	_player_looking(Vector3.ZERO, Vector3(0, 0, -10))
+	var men: Array[HumanBody] = []
+	var walkers := {}
+	for i in 19:  # two files either side of where you look, 6 m to 24 m off
+		var man := _man("Crowd%d" % i, Vector3(5.0 if i % 2 == 0 else -5.0, 0, -6.0 - i), 300 + i)
+		men.append(man)
+		walkers[man] = _walker(man)
+	var aimed := _man("Aimed", Vector3(0, 0, -15), 399)  # dead ahead, in the middle of the view
+	walkers[aimed] = _walker(aimed)
+	var hurt: HumanBody = men[18]  # the farthest
+	await physics_frames(30)
+	hurt.physiology.wounds = 1
+	await physics_frames(4)
+	for man in walkers:
+		walkers[man].deltas.clear()
+	await physics_frames(20)
+	var full := 0
+	for man in walkers:
+		var n: int = walkers[man].deltas.size()
+		check(n == 20 or n == 10, "%s: every tick or every 2nd, never far (%d)" % [man.name, n])
+		if n == 20:
+			full += 1
+	check_eq(full, 12, "12 of 20 tick full")
+	check_eq(walkers[aimed].deltas.size(), 20, "the man your sights are on: full")
+	check_eq(walkers[hurt].deltas.size(), 20, "the hurt man, the farthest: full")
+	check_eq(walkers[men[0]].deltas.size(), 20, "the nearest: full")
+	check_eq(walkers[men[17]].deltas.size(), 10, "the farthest unhurt one: every 2nd")
+	check_near(walkers[men[17]].deltas[1], 2.0 / Engine.physics_ticks_per_second, 1e-5, "with two ticks' time each")
+	# Woken (a noise, a deed), a capped man ticks the very next tick.
+	var w: Walker = walkers[men[16]]
+	await physics_frames(1)
+	w.deltas.clear()
+	men[16].wake()
+	await physics_frames(1)
+	check_eq(w.deltas.size(), 1, "woken: he ticked the next tick")
+	# Off (the bench's A/B): all 20 full.
+	PeopleTick.cap_on = false
+	await physics_frames(2)
+	for man in walkers:
+		walkers[man].deltas.clear()
+	await physics_frames(8)
+	PeopleTick.cap_on = true
+	for man in walkers:
+		check_eq(walkers[man].deltas.size(), 8, "no cap: %s every tick" % man.name)
+	# Under the cap: 11 men, everyone as before (all full).
+	for i in range(2, 11):
+		walkers.erase(men[i])
+		men[i].queue_free()
+	await physics_frames(4)
+	for man in walkers:
+		walkers[man].deltas.clear()
+	await physics_frames(12)
+	check_eq(walkers.size(), 11, "11 left")
+	for man in walkers:
+		check_eq(walkers[man].deltas.size(), 12, "under the cap: %s every tick" % man.name)
+	tn.aim_needs_sights = needs_sights

@@ -357,6 +357,36 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   partition (re-aim), the bench against the wall, the light and floor (art's). The slimmed floor props (#1656: 512 atlases, coarser
   curls) judged the same as U13's by eye in `bench_close` and `workroom_west`: kept.
 
+## U15, the bench into the room, the views re-aimed (#1675)
+
+- **The bench stands out in the room** (U14's critic: "against a side wall instead of standing in the room"; the target's is
+  free-standing, angled): its middle from z 5.92 to 6.27, turned 6 degrees (`BENCH_AT`, `BENCH_FACING` in make_spec.py),
+  its east end 0.28 m off the front partition, its west end 0.53; the tool rack and clamps stay on the wall behind it. What
+  goes with it is placed by `by_bench(dx, dz)` (along it, out of its middle): the coffin on it, `drift_bench`, `shavings_c`
+  and the `bench` place, now (7.63, 7.02), west of the middle between the bench's front (6.62) and the carcass's trestles
+  (from 7.31). Clear of the nail keg (its west end from x 6.57), the boards on the alley wall (its east end at z 6.49), the
+  showroom door's walk, the carcass and its place. It can't go further out without moving the carcass (Sean's A on U12
+  put it a metre in front of the bench).
+- **The views:** `lid` and `workroom_east` looked west into #1646's partition ("only a dark wall"): `lid` now from inside the
+  showroom's door down onto the coffin half (5.6, 6.1 -> 3.7, 8.1); `workroom_east` from just inside the showroom's door
+  east to the bench corner (5.0, 6.3 -> 9.0, 7.1; software checks: from the coffin half's side the half filled the
+  frame, from the front wall's west corner the showroom door's leaf did).
+- **The chips:** the fine layer ("flat grey-white flakes, confetti") is left out of `shavings`, `shavings_drift` and
+  `floor_litter` (drawn still, for the rng, so the judged offcuts stay where they were); the curls carry the floor.
+  `shaving` warmed to the target's blond ((0.68, 0.40, 0.14), was (0.74, 0.49, 0.23)): every curl, on the bench and floor.
+- **The wall saws:** a tooth line of its own (`Teeth` in `tool_rack`, `_saw(teeth_line=)`: a strip 9 mm deep along the
+  teeth over both faces) in `saw_teeth` (bright filed steel, metal 0.55, rough 0.32); `saw_hung` a little more sheen
+  (metal 0.45, rough 0.42).
+- **Not the props':** the room's light ("dim grey-green, cold blue highlights") and the floor ("dark reddish varnished") are
+  art's; the bench top's wear is art's M3 (#1631, the list in "U13" and "U14").
+- **Critic** (`results/2026-12-07_undertaker_u15/critic.md`, one round; GPU ~$0.023): the room 40%; the two views fixed (no dark wall).
+  Shavings CLOSE -> DIFFERENT: warm now but "chunky flakes in tan, brown and near-black, cornflakes": the near-black are likely the
+  single-sided curls' back faces (U16: two-sided ribbons, or a thickness, and thinner, paler curls). The bench still reads "against the
+  wall" at 0.3-0.5 m: further out needs the carcass moved (Sean's A on U12 put it a metre in front): asked on a `waiting on Sean` issue.
+  The saws still "toothless, matte": the 9 mm tooth strip doesn't show at room light (U16: a wider bright edge, or a lamp's glint).
+  Software checks of the two views on the way (`workroom_east` twice moved, see above). `test_save_game`'s restore timing failed once
+  (1558 ms of 1500) under the full set, passed alone.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min

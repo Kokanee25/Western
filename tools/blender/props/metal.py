@@ -218,8 +218,12 @@ FINISHES = {
     # (#1652, U13's critic: the wall saws in `steel` "pure black silhouettes": a bright plate at metal 0.8 mirrors the
     # dark wall boards it hangs on.) A hung saw's blade: grey steel dulled with handling and a light oil bloom, rough
     # enough to take the room's light as a grey of its own, freckled brown, bright along its teeth.
-    "saw_hung": {"kind": "plate", "color": (0.44, 0.44, 0.45), "under": (0.66, 0.66, 0.67), "rust": 0.55,
-                 "rough": 0.5, "metal": 0.35, "wear": 0.4, "mottle": 0.6},
+    # (#1675, U14's critic: "flat matte blue-grey, no shine of steel": a little more sheen, short of `steel`'s mirror.)
+    "saw_hung": {"kind": "plate", "color": (0.46, 0.46, 0.47), "under": (0.66, 0.66, 0.67), "rust": 0.5,
+                 "rough": 0.42, "metal": 0.45, "wear": 0.4, "mottle": 0.6},
+    # (#1675, "no visible teeth") a saw's tooth line: filed bright, the steel's own grey-white, a narrow sheen.
+    "saw_teeth": {"kind": "plate", "color": (0.70, 0.70, 0.71), "under": (0.80, 0.80, 0.81), "rust": 0.1,
+                  "rough": 0.32, "metal": 0.55, "wear": 0.3, "mottle": 0.3},
     # (#1652: the bar clamps in `cast_iron` read "thin black rails") a bar clamp's wrought bar and its jaws: dull grey
     # mill-scaled iron, rubbed brighter on its edges and the screw, rust in its hollows.
     "iron_grey": {"kind": "plate", "color": (0.24, 0.235, 0.23), "under": (0.46, 0.45, 0.44), "rust": 0.5,
@@ -393,7 +397,8 @@ FINISHES = {
     # (#1540) Broomcorn: the sewn broom's straws, straw-gold gone grey-brown at the worn foot.
     "broomcorn": {"kind": "coat", "color": (0.50, 0.38, 0.15), "under": (0.24, 0.18, 0.09), "rust": 0.0,
                   "rough": 0.8, "metal": 0.0, "wear": 0.6, "grain": 0.9, "grain_dark": 0.55, "grain_axis": "y"},
-    "shaving": {"kind": "coat", "color": (0.74, 0.49, 0.23), "under": (0.46, 0.29, 0.12), "rust": 0.0,
+    # (#1675, U14's critic: "grey-white flakes" under the room's cold light: the target's blond, warmer and a shade deeper.)
+    "shaving": {"kind": "coat", "color": (0.68, 0.40, 0.14), "under": (0.44, 0.25, 0.08), "rust": 0.0,
                 "rough": 0.65, "metal": 0.0, "wear": 0.8, "grain": 0.9, "grain_dark": 0.66, "grain_wide": 0.5, "mottle": 0.3},
     # The embalming table's tray: sheet zinc scrubbed pale and dull (the plain `zinc` mirrors the dark cellar and read black).
     # (#1490: at 0.62 the tray and the cooler's case read cream-white "like paper" under the warm lamps: a mid grey,

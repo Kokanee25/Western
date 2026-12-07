@@ -974,7 +974,10 @@ def shavings():
     # (#1552, U12's critic: "pasta, all one size"): the fine layer between them, chips and a pale dust, thickest at the patch.
     fine = _fine("Fine", rng, 150, lambda r_: (max(-0.5, min(0.5, r_.gauss(0, 0.22))) * SX, max(-0.5, min(0.5, r_.gauss(0, 0.22))) * SZ),
                  dust=((0.32, 0.2, (0.05, 0.02)), (0.2, 0.14, (-0.38, -0.12)), (0.16, 0.12, (0.42, 0.15))))
-    metal.export_baked("shavings", [(merged("Curls", bits), "shaving"), (merged("Offcuts", offcuts), "pine_rough"), (fine, "shaving_deep")],
+    # (#1675, U14's critic: the chips "flat grey-white flakes, confetti" in every view: the fine layer is drawn, for the rng,
+    # and left out; the curls carry the floor.)
+    del fine
+    metal.export_baked("shavings", [(merged("Curls", bits), "shaving"), (merged("Offcuts", offcuts), "pine_rough")],
                        size=512, recalc_normals=True)
 
 
@@ -1460,7 +1463,7 @@ def coffin_bench():
 
 
 # === U10 (#1520) ==================================================================================================
-def _saw(name, x, top, length=0.6, heel=0.12, toe=0.05, z=0.004, t=0.0012, nuts=None):
+def _saw(name, x, top, length=0.6, heel=0.12, toe=0.05, z=0.004, t=0.0012, nuts=None, teeth_line=None):
     """A panel saw hung by its handle (Disston's No. 7, the 1880s joiner's): a steel blade `length` long tapering from the
     heel to the toe, its teeth along +x, hanging down from `top`; a beech handle, closed (a loop round its hand hole),
     over the blade's heel. Returns (blade, handle), the blade's face on the wall plane z.
@@ -1477,6 +1480,11 @@ def _saw(name, x, top, length=0.6, heel=0.12, toe=0.05, z=0.004, t=0.0012, nuts=
         back.append((x - heel * 0.5 + (heel - toe) * f - 0.008 * math.sin(math.pi * f), top - 0.05 - length * f))   # the skew-back
     outline = teeth + back
     blade = slab(name, outline, z, z + t)
+    if teeth_line is not None:
+        # (#1675, U14's critic: "no visible teeth, no shine of steel": the filed tooth line bright, a strip 9 mm deep along
+        # the teeth over both faces of the blade, a hair proud of them)
+        inner = [(x + heel * 0.5 - 0.009, y) for _, y in reversed(teeth)]
+        teeth_line.append(slab(name + "t", teeth + inner, z - 0.0003, z + t + 0.0003))
     hx, hy = x, top - 0.02
     s_ = 1.2
     loop = [(hx - 0.045 * s_, hy - 0.06 * s_), (hx + 0.05 * s_, hy - 0.065 * s_), (hx + 0.06 * s_, hy + 0.01 * s_), (hx + 0.035 * s_, hy + 0.065 * s_),
@@ -1528,9 +1536,9 @@ def tool_rack():
         lids.append(grained(slab("l", outline, T + 0.002, T + 0.009), (0.0, 1.0, 0.0)))   # (#1547) its grain down its length
         peg(cx, 0.0, 0.05)
     # Two panel saws, a rip and a crosscut.
-    nuts = []
+    nuts, teeth = [], []
     for k, cx in enumerate((-0.32, -0.1)):
-        bl, hd = _saw("s", cx, 0.03, length=(0.62, 0.55)[k], heel=(0.13, 0.12)[k], nuts=nuts)
+        bl, hd = _saw("s", cx, 0.03, length=(0.62, 0.55)[k], heel=(0.13, 0.12)[k], nuts=nuts, teeth_line=teeth)
         blades.append(bl)
         wood.append(hd)
         peg(cx, 0.0, 0.06)
@@ -1570,7 +1578,7 @@ def tool_rack():
     steel += [ij, is_]
     metal.export_baked("tool_rack", [(rail, "pine_raw"), (merged("Pegs", pegs), "turned_wood"), (merged("Shelf", shelf), "pine_raw"),
                                      (merged("Templates", lids), "pine_fresh"), (merged("Wood", wood + [pj, ps]), "maple"),
-                                     (merged("Steel", steel), "steel"), (merged("Blades", blades), "saw_hung"), (merged("Strap", leather), "leather"),
+                                     (merged("Steel", steel), "steel"), (merged("Blades", blades), "saw_hung"), (merged("Teeth", teeth), "saw_teeth"), (merged("Strap", leather), "leather"),
                                      (merged("Nuts", nuts), "brass")],
                        size=1024, recalc_normals=True)
 
@@ -1678,8 +1686,9 @@ def shavings_drift():
                 return x, z
     fine = _fine("Fine", rng, 110, spot, dust=((0.36, 0.13, (0.0, 0.34)), (0.18, 0.1, (-0.3, 0.42))),
                  y_at=lambda x, z: max(0.0, _drift_y(x, z, ph)[0] - 0.004))
-    metal.export_baked("shavings_drift", [(heap, "shaving_deep"), (merged("Curls", curls), "shaving"), (merged("Strays", strays), "shaving"),
-                                          (fine, "shaving_deep")], size=512, recalc_normals=True)
+    del fine   # (#1675: "confetti": drawn for the rng, left out)
+    metal.export_baked("shavings_drift", [(heap, "shaving_deep"), (merged("Curls", curls), "shaving"), (merged("Strays", strays), "shaving")],
+                       size=512, recalc_normals=True)
 
 
 def saw_horse():
@@ -1802,7 +1811,8 @@ def floor_litter():
     def spot(r_):
         t = r_.choices([c[0] for c in clumps], [c[1] for c in clumps])[0] + r_.gauss(0.0, 0.12)   # (#1652: by each clump's weight)
         return t * L * 0.5, path(t) + r_.gauss(0.0, Wd * 0.2)
-    fine = _fine("Fine", rng, 160, spot, y_at=y_at, dust=tuple((0.14 + 0.1 * wt, 0.09 + 0.05 * wt, (tc * L * 0.5, path(tc))) for tc, wt in clumps if wt >= 0.7))
+    fine = _fine("Fine", rng, 160, spot, y_at=y_at,  # (#1675: "confetti": drawn for the rng (the offcuts after it), left out)
+        dust=tuple((0.14 + 0.1 * wt, 0.09 + 0.05 * wt, (tc * L * 0.5, path(tc))) for tc, wt in clumps if wt >= 0.7))
     for k in range(2):   # the shoulders' tapered offcuts: long thin wedges of the side boards, 28 mm
         ln, wa = rng.uniform(0.3, 0.55), rng.uniform(0.05, 0.09)
         wedge = grained(slab("w", [(0.0, 0.0), (ln, 0.0), (ln, wa), (0.0, 0.01)], -0.014, 0.014, bevel=0.003))
@@ -1820,7 +1830,7 @@ def floor_litter():
         t = rng.uniform(-0.8, 0.8)
         nails.append(moved(box("n", [0.05, 0.004, 0.004], (0, 0.002, 0)), rng.uniform(0, 360), (0, 1, 0), at=(t * L * 0.5, 0.0, path(t) + rng.gauss(0.0, 0.12))))
     metal.export_baked("floor_litter", [(board, "pine_heart"), (merged("Curls", curls), "shaving"), (merged("Offcuts", offcuts), "pine_heart"),
-                                        (merged("Ends", ends), "pine_rough"), (merged("Nails", nails), "cast_iron"), (fine, "shaving_deep")],
+                                        (merged("Ends", ends), "pine_rough"), (merged("Nails", nails), "cast_iron")],
                        size=512, recalc_normals=True)
 
 

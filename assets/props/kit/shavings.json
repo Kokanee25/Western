@@ -36,14 +36,6 @@
             "model": "shavings",
             "part": "Offcuts"
           }
-        },
-        {
-          "look": "pbr:shavings",
-          "draw": {
-            "shape": "mesh",
-            "model": "shavings",
-            "part": "Fine"
-          }
         }
       ]
     }
