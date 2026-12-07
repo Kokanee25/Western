@@ -351,6 +351,11 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
 - **For art's M3** (#1631) the U13 list stands (grime darkest at the back and in the tool well, oil and handling sheen along
   the front edge, glue runs down the apron under the vise, a paler scrubbed patch where the planing's done, cut marks across
   the grain); add: a dark ring where the glue pot and the oil can stand, and the top's front edge rounded over by wear.
+- **Critic** (`results/2026-12-07_undertaker_u14/critic.md`, one round; GPU ~$0.04 with a failed first pod): the room 40%; **the saws
+  CLOSE** (U13 DIFFERENT: handles, nuts and tapered blades read; no teeth or shine), **the shavings "concentrated round the trestles and
+  bench"** (no longer "a path"), the chips still grey-white flakes; boards CLOSE. Left: `workroom_east` and `lid` look into #1646's
+  partition (re-aim), the bench against the wall, the light and floor (art's). The slimmed floor props (#1656: 512 atlases, coarser
+  curls) judged the same as U13's by eye in `bench_close` and `workroom_west`: kept.
 
 ## What stands in, and what's open (written before the judging)
 
