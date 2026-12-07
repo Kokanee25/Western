@@ -33,6 +33,11 @@ T = 0.45                                              # the foundation's thickne
 GIRDERS = [3.25, 6.47]  # each on a floor board's middle (the posts' slots)
 WORK_Z0, WORK_Z1 = 5.45, 11.95                        # the workroom's partitions (front, back)
 SPLIT_X = 3.25                                        # parlour (east, by the yard) | showroom (west)
+# #1646 (Sean's 2B on #1641, docs/reviews/2026-12-building-sizes.md §3.2): a board partition across the workroom
+# makes a lumber room on its yard side. "About 3 m from the east wall" would stand on the cellar stair's head
+# (the hatch's east edge, x 3.33, the stair going down +x): 2.6 leaves a strip at the head for the workroom's
+# man (0.65 m) and the walk from the side door to the stair (z 9.8) through its doorway.
+LUMBER_X = 2.6
 OFFICE_Z = 3.0
 CROSS_Z = 11.1                                        # the cellar's cross wall
 HATCH = [3.33, 9.35, 6.39, 10.25]  # the girders' faces
@@ -212,6 +217,8 @@ spec["walls"] = [
      "inside": [{"side": "-", "finish": "boards"}, {"side": "+", "finish": "boards"}], "openings": [{"type": "hatch", "at": 1.6, "width": 1.2, "height": 0.9, "sill": 1.0, "_doc": "the office's window on the showroom: the order book's counter under it"}]},
     {"_doc": "the workroom's front wall across the width: the parlour's door (a coffin's width) and the showroom's", "id": "work_f", "line": [[0.1, WORK_Z0], [r3(W - 0.1), WORK_Z0]], "partition": True, "level": "ground", "bearing": False,
      "inside": [{"side": "-", "finish": "boards"}, {"side": "+", "finish": "boards"}], "openings": [{"type": "door", "at": 1.6, "width": 1.07, "height": 2.13, "leaf": "outward"}, {"type": "door", "at": 4.9, "width": 0.91, "height": 2.13}]},
+    {"_doc": "#1646: the lumber room's partition across the workroom, on the yard side: plain boards on studs, rough both sides, an open doorway (no leaf: a coffin carried through) on the walk from the side door to the cellar's stair", "id": "work_lumber", "line": [[LUMBER_X, r3(WORK_Z0 + 0.05)], [LUMBER_X, r3(WORK_Z1 - 0.05)]], "partition": True, "level": "ground", "bearing": False,
+     "inside": [{"side": "-", "finish": "boards"}, {"side": "+", "finish": "boards"}], "openings": [{"type": "arch", "at": r3(9.8 - WORK_Z0 - 0.05), "width": 1.07, "height": 2.13, "_doc": "the doorway on the side door's walk to the stair (z 9.8)"}]},
     {"_doc": "his room's wall", "id": "work_b", "line": [[0.1, WORK_Z1], [r3(W - 0.1), WORK_Z1]], "partition": True, "level": "ground", "bearing": False,
      "inside": [{"side": "-", "finish": "boards"}, {"side": "+", "finish": "boards"}], "openings": [{"type": "door", "at": 4.9, "width": 0.86, "height": 2.03}]},
     # The cellar's (NEW: level 'cellar').
@@ -234,7 +241,8 @@ spec["front"] = {
 spec["rooms"] = [
     {"id": "showroom", "level": "ground", "rect": [3.35, 0.1, r3(W - 0.1), r3(WORK_Z0 - 0.05)], "use": "coffins and caskets on trestles for the bereaved to choose, chairs; his office in its back corner (the desk, the order book on the counter under the office's window); furniture for sale"},
     {"id": "parlour", "level": "ground", "rect": [0.1, 0.1, 3.15, r3(WORK_Z0 - 0.05)], "use": "the dead laid out for viewing in an open coffin on a draped bier, chairs round the walls for the mourners, the blinds drawn, one lamp"},
-    {"id": "workroom", "level": "ground", "rect": [0.1, r3(WORK_Z0 + 0.05), r3(W - 0.1), r3(WORK_Z1 - 0.05)], "use": "coffins built: the long bench and its vise, planks, a lid on trestles, the glue pot on the stove; the side door to the yard and its ramp; the cellar's hatch"},
+    {"id": "workroom", "level": "ground", "rect": [r3(LUMBER_X + 0.1), r3(WORK_Z0 + 0.05), r3(W - 0.1), r3(WORK_Z1 - 0.05)], "use": "coffins built: the long bench and its vise, planks, a coffin half made on trestles, the glue pot on the stove; the cellar's hatch"},
+    {"id": "lumber_room", "level": "ground", "rect": [0.1, r3(WORK_Z0 + 0.05), r3(LUMBER_X - 0.1), r3(WORK_Z1 - 0.05)], "use": "#1646: his stock behind a board partition: coffin boards on bearers, the coffin rack with finished coffins on it, boards leant on the walls; the side door to the yard and its ramp (coffins out that way), the walk through to the cellar's stair"},
     {"id": "back_room", "level": "ground", "rect": [0.1, r3(WORK_Z1 + 0.05), r3(W - 0.1), r3(D - 0.1)], "use": "his room: his bed, a stove, a table and chair, his clothes on pegs; the back door"},
     {"id": "loft", "level": "upper", "rect": [0.1, 0.1, r3(W - 0.1), r3(D - 0.1)], "use": "coffin boards seasoning on bearers; a place to look over the yard from the back window"},
     {"id": "coffin_store", "level": "cellar", "rect": [r3(T + 0.02), r3(CEL_Z0 + T / 2), r3(W - T - 0.02), r3(CROSS_Z - 0.05)], "use": "coffins stacked on racks, a child's among them; a body under a sheet on a board; the safety coffin; the stair's foot and the bulkhead's passage; the photographer's posing stand by the stair"},
@@ -251,7 +259,7 @@ spec["use_points"] = [
     {"id": "mourn_2", "use": "sit", "who": "anyone", "at": [2.75, FLOOR, 1.0], "look": [1.6, 2.8]},
     {"id": "view", "use": "stand", "who": "anyone", "at": [2.5, FLOOR, 3.3], "look": [1.6, 3.0], "_doc": "beside the bier"},
     {"id": "bench", "use": "work", "who": "undertaker", "at": [7.8, FLOOR, 6.65], "look": [7.8, 5.6], "tool": "bench", "_doc": "planing at the long bench against the workroom's front wall"},
-    {"id": "lid", "use": "work", "who": "undertaker", "at": [2.6, FLOOR, 7.6], "look": [1.9, 7.6]},  # (#1511: the trestles moved to x 1.9)
+    {"id": "lid", "use": "work", "who": "undertaker", "at": [3.2, FLOOR, 7.6], "look": [3.9, 7.6]},  # (#1511: the trestles moved to x 1.9; #1646: to 3.9, out of the lumber room)
     {"id": "carcass", "use": "work", "who": "undertaker", "at": [7.3, FLOOR, 8.4], "look": [7.3, 7.65], "_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side)"},
     {"id": "side_door", "use": "watch", "who": "anyone", "at": [1.0, FLOOR, 9.6], "look": [-6.0, 10.9]},
     {"id": "eat", "use": "eat", "who": "undertaker", "prop": "chair", "at": [6.9, FLOOR, 12.95], "look": [6.9, 13.8]},
@@ -271,7 +279,8 @@ spec["lamps"] = {
         {"room": "showroom", "kit": "reflector_lamp", "wall": "alley", "level": "ground", "at": 3.6, "height": 1.55, "energy": 1.3, "reach": 7.0, "shadows": True, "lit": [17, 22]},
         {"room": "parlour", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 4.2, "height": 1.75, "energy": 0.9, "reach": 5.0, "shadows": True, "lit": [16, 6], "_doc": "the one lamp kept lit by the dead all night; #1502: on the yard wall past the coffin's foot, the mourners' side, over it (on the parlour's inner wall at 2.6 it stood behind the open coffin from the room, and the coffin's side and inside were black)"},
         {"room": "workroom", "kit": "reflector_lamp", "wall": "alley", "level": "ground", "at": 6.3, "height": 1.6, "energy": 1.4, "reach": 8.0, "shadows": True, "lit": [17, 21]},
-        {"room": "workroom", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 8.5, "height": 1.6, "energy": 1.0, "reach": 6.0, "lit": [17, 21]},
+        {"room": "workroom", "kit": "reflector_lamp", "wall": "work_lumber", "side": "+", "level": "ground", "at": r3(8.5 - WORK_Z0 - 0.05), "height": 1.6, "energy": 1.0, "reach": 6.0, "lit": [17, 21], "_doc": "#1646: on the lumber room's partition (it hung on the yard wall, behind it now)"},
+        {"room": "lumber_room", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 8.5, "height": 1.6, "energy": 0.6, "reach": 4.0, "lit": [17, 21]},
         {"room": "back_room", "kit": "reflector_lamp", "wall": "work_b", "side": "+", "level": "ground", "at": 7.6, "height": 1.5, "energy": 0.9, "lit": [19, 23]},
         {"room": "coffin_store", "kit": "reflector_lamp", "wall": "cel_cross", "side": "-", "level": "cellar", "at": 3.6, "height": 1.5, "energy": 1.0, "reach": 6.0, "shadows": True, "lit": [0, 24], "_doc": "#1190: past the coffin rack's end (at 1.8 the rack, 1.55 m high, stood in front of it and the store was black)"},
         {"room": "embalming", "kit": "reflector_lamp", "wall": "cel_cross", "side": "+", "level": "cellar", "at": 6.3, "height": 1.2, "energy": 0.95, "reach": 5.5, "shadows": True, "lit": [0, 24], "smoky": 0.7, "_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it"},
@@ -299,7 +308,7 @@ mt["finishes"]["trim"] = {"want": {"entry": "painted_black_trim", "age": "few"},
 mt["finishes"]["exterior"]["_why"] = "white lead on narrow clapboard, two years old (Sean, #1171)"
 mt["surfaces"] = [s for s in mt["surfaces"] if s[0] not in ("lane/door_", "floor/attic/board", "back_porch/board", "back_porch/roof_board")]
 mt["surfaces"][mt["surfaces"].index(["yard/door_", "trim"]) + 1:mt["surfaces"].index(["yard/door_", "trim"]) + 1] = [["alley/door_", "trim"]]
-extra = [["cel_cross/", "rough"], ["cel_ice/", "rough"], ["floor/attic/board", "floor"], ["bulkhead/", "rough"], ["side_ramp/", "rough"], ["hearse_shed/", "rough"], ["cellar/", "rough"]]
+extra = [["work_lumber/", "rough"], ["cel_cross/", "rough"], ["cel_ice/", "rough"], ["floor/attic/board", "floor"], ["bulkhead/", "rough"], ["side_ramp/", "rough"], ["hearse_shed/", "rough"], ["cellar/", "rough"]]
 # (the yard's and cellar's own first: their doors' leaves would else take "/door_"'s pale inside paint)
 mt["surfaces"] = [e for e in extra if e[0] not in ("floor/attic/board",)] + mt["surfaces"] + [["floor/attic/board", "floor"]]
 mt["stone"] = {"want": {"entry": "rubble_stone", "age": "few"}, "inside_age": "few", "_why": "the foundation's rubble outside (S1); the cellar's walls lime-washed rubble inside (the sheet's; inside_finish.regions 'cellar', PL2: #928)"}
@@ -339,7 +348,9 @@ U1 = [
     {"id": "tool_rack", "kit": "tool_rack", "at": [7.8, 1.95, 5.535], "facing": 0, "use": "his saws, planes and square on the wall over the bench"},
     # (#1511: x 1.0, under the yard window, backlit: the coffin half made on them read "a dark grey trough": 1.9, into the
     # window's light, clear of the hatch's walk at z 9.8.)
-    {"id": "lid_trestles", "kit": "trestles", "at": [1.9, 0.0, 7.6], "facing": 90},
+    # (#1646: out of the lumber room, into the workroom's floor by the partition: x 3.9, clear of the strip to the stair's
+    # head (x 2.7-3.6) and the showroom door's walk to the hatch (x 4.4-5.4))
+    {"id": "lid_trestles", "kit": "trestles", "at": [3.9, 0.0, 7.6], "facing": 90},
     # (#1506: alone on the trestles the lid read "a bench": a coffin half made stands there now (batch U7), the lid on the
     # bench beside the vise; explicit height, the bench's top at 0.86 (its vise's jaw stands over it, so not `on`).)
     # (#1511: the lid covered the bench's top and read "too small" from the room: gone, the bench's own baked tools and a
@@ -451,14 +462,19 @@ U7 = [
     # pine coffin on the floor by the back wall; a pail of water by the stove for the glue.
     # (#1517: facing 90 its one long side stood between the yard window and its inside, lit by the fill alone, "a dark grey
     # trough": its open side to the window now, the light falling in on its bottom and far side.)
-    {"id": "coffin_half", "kit": "coffin_half", "at": [1.9, TR, 7.6], "facing": 270, "use": "a coffin half made, glued up in its clamps"},
-    {"id": "clamps", "kit": "clamp_rack", "at": [3.3, 1.45, 5.52], "facing": 0, "use": "his clamps on the wall"},
-    {"id": "planks_3", "kit": "plank_stack", "at": [3.3, 0.0, 5.75], "facing": 0, "use": "coffin boards against the front wall"},
+    {"id": "coffin_half", "kit": "coffin_half", "at": [3.9, TR, 7.6], "facing": 270, "use": "a coffin half made, glued up in its clamps"},
+    {"id": "clamps", "kit": "clamp_rack", "at": [3.45, 1.45, 5.52], "facing": 0, "use": "his clamps on the wall"},
+    # (#1646: the lumber room's stock: the boards on their bearers along the yard wall under its window)
+    {"id": "planks_3", "kit": "plank_stack", "at": [0.35, 0.0, 7.35], "facing": 90, "use": "coffin boards on bearers in the lumber room"},
     {"id": "shavings_c", "kit": "shavings", "at": [7.4, 0.0, 6.75], "facing": 10, "use": "shavings under the bench"},
-    {"id": "shavings_d", "kit": "shavings", "at": [1.05, 0.0, 7.5], "facing": 95, "use": "shavings by the coffin on the trestles"},
+    {"id": "shavings_d", "kit": "shavings", "at": [4.55, 0.0, 7.5], "facing": 95, "use": "shavings by the coffin on the trestles"},
     {"id": "nail_keg", "kit": "nail_keg", "at": [6.3, 0.0, 5.8], "facing": 0},
-    {"id": "hatch_sawdust", "kit": "sawdust_pale", "at": [2.6, 0.0, 9.0], "facing": 90, "use": "sawdust trodden up from the cellar"},
-    {"id": "made_up", "kit": "coffin_pine", "at": [2.6, 0.0, 11.5], "facing": 0, "use": "a pine coffin made up, waiting for its stain"},
+    {"id": "hatch_sawdust", "kit": "sawdust_pale", "at": [3.05, 0.0, 9.0], "facing": 90, "use": "sawdust trodden up from the cellar"},
+    # (#1646: the lumber room's coffin rack along the partition, the finished coffins on it: made up, waiting for their stain)
+    {"id": "lumber_rack", "kit": "coffin_rack", "at": [1.7, 0.0, 7.9], "facing": 90, "use": "the coffin rack in the lumber room, his finished stock"},
+    {"id": "made_up", "kit": "coffin_pine", "at": [1.35, 0.34, 7.9], "facing": 90, "use": "a pine coffin made up, waiting for its stain"},
+    {"id": "made_up_2", "kit": "coffin_pine", "at": [2.05, 0.34, 7.9], "facing": 90},
+    {"id": "made_up_3", "kit": "coffin_hex", "at": [1.35, 0.94, 7.9], "facing": 90, "use": "a toe-pincher made up"},
     {"id": "glue_water", "kit": "tin_pail", "at": [7.9, 0.0, 11.45], "facing": 0},
     # (#1511, the placement critic: "a coat on a peg") his black frock coat and hat on pegs by the bench, off the door's swing.
     {"id": "coat", "kit": "coat_pegs", "at": [6.05, 1.6, 5.52], "facing": 0, "use": "his coat and hat on pegs"},
@@ -467,7 +483,8 @@ U7 = [
     # yard wall between its window and the hatch's walk; two more drifts of shavings by the trestles and the bench's end.
     {"id": "boards_back", "kit": "boards_leaning", "at": [6.4, 0.0, 11.67], "facing": 180, "use": "coffin boards leant on the back wall"},
     {"id": "boards_yard", "kit": "boards_leaning", "at": [0.36, 0.0, 9.0], "facing": 90, "use": "coffin boards leant on the yard wall"},
-    {"id": "shavings_e", "kit": "shavings", "at": [2.55, 0.0, 6.55], "facing": 35, "use": "shavings planed off by the trestles"},
+    {"id": "boards_lumber", "kit": "boards_leaning", "at": [2.27, 0.0, 11.1], "facing": 270, "use": "coffin boards leant on the lumber room's partition (#1646)"},
+    {"id": "shavings_e", "kit": "shavings", "at": [3.3, 0.0, 6.45], "facing": 35, "use": "shavings planed off by the trestles"},
 ]
 # U10 (#1520, U9's critic: the workroom "a large, mostly empty hall with props pushed to the walls"; the target's bench
 # stands in the floor with a coffin carcass on it, shavings carpeting the floor): a second working place in the room's
@@ -493,7 +510,7 @@ U10 = [
 U11 = [
     {"id": "drift_bench", "kit": "shavings_drift", "at": [8.4, 0.0, 6.38], "facing": 0, "use": "shavings kicked under the bench"},
     {"id": "drift_mid", "kit": "shavings_drift", "at": [7.3, 0.0, 7.65], "facing": 180, "use": "shavings under the carcass, between its trestles"},
-    {"id": "drift_half", "kit": "shavings_drift", "at": [1.9, 0.0, 7.6], "facing": 90, "use": "shavings under the coffin half made, between its trestles"},
+    {"id": "drift_half", "kit": "shavings_drift", "at": [3.9, 0.0, 7.6], "facing": 90, "use": "shavings under the coffin half made, between its trestles"},
     {"id": "drift_wall", "kit": "shavings_drift", "at": [9.42, 0.0, 6.9], "facing": 270, "use": "shavings swept against the wall at the bench's end"},
     {"id": "drift_corner", "kit": "shavings_drift", "at": [3.95, 0.0, 11.62], "facing": 180, "use": "shavings swept into the corner by the back door"},
     # (#1552: behind the carcass, its board off the plank stack by the alley wall; clear of the hatch's x 6.39 and the `carcass` place)
@@ -509,7 +526,7 @@ U11 = [
 U12 = [
     # (#1552: the carcass by the bench now: from its head across the room's middle, and on to the coffin half made)
     {"id": "litter_bench", "kit": "floor_litter", "at": [5.35, 0.0, 7.45], "facing": 5, "use": "shavings and offcuts trailed from the carcass across the room"},
-    {"id": "litter_half", "kit": "floor_litter", "at": [3.2, 0.0, 7.25], "facing": 175, "use": "shavings and offcuts trailed on to the coffin half made"},
+    {"id": "litter_half", "kit": "floor_litter", "at": [4.75, 0.0, 8.95], "facing": 175, "use": "shavings and offcuts trailed on to the coffin half made"},
 ]
 # U13 (#1552, U12's critic: the room ~50%, "stations metres apart across bare floor"; Sean's A: a coffin ON the bench as in
 # the target): a child's coffin glued up on the bench's top at its east end (the bench's own tools moved round it, its
@@ -519,7 +536,7 @@ BX, BZ = 7.8, 5.92   # the bench's place (U1 `bench`), facing 0
 U13 = [
     {"id": "coffin_bench", "kit": "coffin_bench", "at": [BX + 0.64, 0.86, BZ - 0.04], "facing": 0, "use": "a child's coffin glued up on the bench"},
 ]
-spec["dressing"] = {"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom. U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board. U13 (#1552): the work pulled together round the bench, the carcass and the saw horse in front of and behind it, a child's coffin on the bench.", "batches": {"U0": U0, "U1": U1, "U6": U6, "U7": U7, "U10": U10, "U11": U11, "U12": U12, "U13": U13}}
+spec["dressing"] = {"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom (#1646: the boards, the pine coffins on a coffin rack and more boards in the lumber room behind its partition). U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board. U13 (#1552): the work pulled together round the bench, the carcass and the saw horse in front of and behind it, a child's coffin on the bench.", "batches": {"U0": U0, "U1": U1, "U6": U6, "U7": U7, "U10": U10, "U11": U11, "U12": U12, "U13": U13}}
 
 # --- the building's past (#1187, Sean 2026-11-23: "more blood stained and gross down in the basement") ---
 # Fourteen years of embalming laid as old blood through the game's own Blood (dried splats: decals) and

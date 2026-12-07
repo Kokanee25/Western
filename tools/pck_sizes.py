@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""What a Godot .pck holds, biggest first, summed by folder (#1458: the web build's Pages size).
+"""What a Godot .pck holds, biggest first, summed by folder (#1458; any pack, the web build's is gone, #1658).
 
-    python3 tools/pck_sizes.py build/web/index.pck [--depth=3] [--top=30] [--files]
+    python3 tools/pck_sizes.py build/linux/SaltCreek.pck [--depth=3] [--top=30] [--files]
 
 Imported files (.godot/imported/<name>-<hash>.ctex...) are counted under their source's path, found
 from the project's .import files when run in the project (the folder holding project.godot).
