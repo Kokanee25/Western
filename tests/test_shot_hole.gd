@@ -88,7 +88,8 @@ func _shoot(toward := 0) -> Dictionary:
 		var q := PhysicsRayQueryParameters3D.create(eye, aim)
 		q.exclude = [p.get_rid()]
 		var hit := space.intersect_ray(q)
-		if hit.is_empty() or not hit.collider is StructureMember or (hit.collider as StructureMember).kind == &"glass" \
+		# (A wall, not a post standing in the room: saloon B's girder posts stand by its middle since #1644.)
+		if hit.is_empty() or not hit.collider is StructureMember or (hit.collider as StructureMember).kind in [&"glass", &"post"] \
 				or not room.inside(hit.position, 0.6):
 			continue
 		p.rotation.y = atan2(-dir.x, -dir.z)

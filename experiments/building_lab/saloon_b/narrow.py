@@ -24,6 +24,7 @@ below, each with its reason. Spec members keep their ids (a mission or a save na
 """
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -375,14 +376,22 @@ def valley():
     edit_text(FOLK, [
         ('"sarge_walk": {"lot": "saloon", "at": [13.0, -1.0]', '"sarge_walk": {"lot": "saloon", "at": [10.0, -1.0]'),
         ('"links": ["saloonb_bar_front", "saloonb_cards"]', '"links": ["saloonb_bar_front", "saloonb_cards_e"]'),
+        ('"local": [7.94, 0.95, 9.0], "links": ["saloonb_cards_e", "saloonb_room"]', '"local": [7.94, 0.95, 9.0], "links": ["saloonb_cards_e"]'),
     ])
     # Main Street's dressing (art's): the saloon's trough and kegs off the shorter walk's ways, and the
     # yard's things kept where they stood (its x0 moved 3.66 m west).
+    # The walk's two keg stacks go (the ways to the door, the drunk's spot and the balcony's viewpoint fill
+    # the shorter walk; the yard keeps its kegs).
+    text = open("config/valley_street.json").read()
+    for al in ("9.0", "9.23"):
+        m = re.search(r'\n      \{\n        "kit": "beer_keg",\n        "along": %s,\n[^}]*?\},' % re.escape(al), text)
+        if not m:
+            sys.exit("narrow.py: valley_street.json has no keg stack at %s" % al)
+        text = text[:m.start()] + text[m.end():]
+    open("config/valley_street.json", "w").write(text)
     edit_text("config/valley_street.json", [
-        ('"rail": 7.4,\n        "along": 7.0,', '"rail": 7.4,\n        "along": 6.0,'),
-        ('"trough": 2.4,\n        "along": 14.8,', '"trough": 2.4,\n        "along": 12.4,'),
-        ('"kit": "beer_keg",\n        "along": 9.0,\n        "out": -1.9,', '"kit": "beer_keg",\n        "along": 7.2,\n        "out": -1.9,'),
-        ('"kit": "beer_keg",\n        "along": 9.23,\n        "out": -1.9,', '"kit": "beer_keg",\n        "along": 7.43,\n        "out": -1.9,'),
+        ('"rail": 7.4,\n        "along": 7.0,', '"rail": 6.9,\n        "along": 6.0,'),
+        ('"trough": 2.4,\n        "along": 14.8,', '"trough": 2.4,\n        "along": 11.0,'),
         ('"kit": "whiskey_barrel",\n        "along": 1.0,', '"kit": "whiskey_barrel",\n        "along": 3.96,'),
         ('"kit": "beer_keg",\n        "along": 1.3,', '"kit": "beer_keg",\n        "along": 4.26,'),
         ('"wagon": "buckboard",\n        "along": 9.7,', '"wagon": "buckboard",\n        "along": 13.36,'),
@@ -408,7 +417,7 @@ FOLK_HAND = {
     "room_talk_c": ([3.0, 0.95, 11.75], [2.95, 12.55]),
     "room_bar_end": ([3.95, 0.95, 11.55], [3.2, 10.6]),
     "band_fiddle": ([10.95, 0.95, 12.0], [6.0, 8.0]),
-    "saloonb_room": ([4.05, 0.95, 7.6], None),     # the aisle between the drinkers and the east girder's posts
+    "saloonb_room": ([4.05, 0.95, 5.4], None),     # by the bar, on the cross aisle between the card tables' rows
     "saloonb_piano": ([8.0, 0.95, 11.6], None),     # between the well's tables and the arch, before the piano
     "saloonb_stage_mid": ([4.0, 5.67, 11.6], None),  # on the stage, which keeps its east end
 }

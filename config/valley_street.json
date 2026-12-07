@@ -213,38 +213,15 @@
     ],
     "saloon": [
       {
-        "rail": 7.4,
+        "rail": 6.9,
         "along": 6.0,
         "out": -3.3,
         "horses": 4
       },
       {
         "trough": 2.4,
-        "along": 12.4,
+        "along": 11.0,
         "out": -2.9
-      },
-      {
-        "kit": "beer_keg",
-        "along": 7.2,
-        "out": -1.9,
-        "n": 3,
-        "step": [
-          0.46,
-          0.0
-        ],
-        "pile": "kegs"
-      },
-      {
-        "kit": "beer_keg",
-        "along": 7.43,
-        "out": -1.9,
-        "n": 2,
-        "step": [
-          0.46,
-          0.0
-        ],
-        "up": 0.56,
-        "pile": "kegs"
       },
       {
         "kit": "spittoon",
