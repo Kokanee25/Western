@@ -36,6 +36,13 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   back, the beard rim; saloon B's wide shots run lavapipe out of memory (close views draw, on Vulkan at 960x540).
 
 ## Open
+- **Mocap cleanup** (#1413; docs/MOCAP.md "Cleaning takes"): `tools/mocap/clean_takes.sh assets/mocap/raw/<date>`
+  (Blender retarget as captured, then `mocap_clean.gd` on the game's rig: jitter, contacts, flights, balance, feet
+  by IK) -> `assets/animations/mocap/<date>/`; `film.sh build/mocap/<date>` films before|after and measures the
+  game's own feet. Stand-ins for the four mission clips in `tests/mocap/` (no phone takes of Sean's exist yet).
+  Sean's verdict: #1683. Traps: the game eases a clip's first 0.2 s of travel (feet ~10-15 cm off the clean
+  pass's on walking clips; constant, not slide); seated takes skip balance (hips < 0.72 legs); a take leaning
+  on a wall or bar needs `"balance": false` in notes.json.
 - **First-person hands, option 2: in the game** (#914). `HeldHand` cuts MetaHuman Sean's hands, cuff and coat
   sleeve from `assets/people/private/harlan_fp.glb` (git-ignored; `tools/characters/fetch_fp_hands.sh` builds it
   from the Studio's frozen `sean_metahuman_s3`); else the painted arms. Holds and poses: `config/fp_holds.json`.
@@ -61,12 +68,8 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   `mesa-vulkan-drivers`; the held meshes cast no shadow on each other (the sun's map is too coarse), so the
   contact shade is SSAO and the gun's baked occlusion; the plain stage's blue sky greys the walnut. The right
   hand's three grip fingers are data (`colt.grip_curl`: bends and a sideways turn); `--close` has a `_grip` camera.
-- **Your own shot's smoke** (#1048): `GunSmoke.spawn(..., own=true)` from the three viewmodels waits out the
-  flash (`SmokeTuning.own_*`: 0.07 s, then all puffs at once, 25 cm out, dirty white). The 50 ms cream blob is
-  gone. Judge r2 (`2026-11-18_own_smoke_r2`): the flash is a small spark (MuzzleFlash, art's), night smoke by
-  the stage's lamp glows cream-yellow, the cloud is a disc round the muzzle. `game_views.gd` steps the smoke
-  by hand and puts the world's flash light out at 0.07 s; `--fog` for the valley's haze.
-  No Hunt pictures reachable from a session: the judge works from memory.
+- **Your own shot's smoke** (#1048): `GunSmoke.spawn(..., own=true)` waits out the flash (`SmokeTuning.own_*`).
+  `game_views.gd` steps the smoke by hand; `--fog` for the valley's haze.
 - **Harlan** (#692; a MetaHuman of his own, not the townsman): waiting on Sean's Unreal re-export with blend shapes
   (`Sean_blendshapes.zip` in the private `sean-metahuman` release).
 - A MetaHuman's finger bones point +Y to the tip with the hinge flipped (rest hand ~20° closed):
