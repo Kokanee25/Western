@@ -48,6 +48,8 @@ func after_each() -> void:
 	HumanBody.flat_skeleton = true
 	HumanBody.flat_pose = true
 	PeopleTick.cap_on = true
+	PeopleTick.cap_far_on = true
+	(load("res://config/people_tick.tres") as PeopleTickTuning).cap_middle = 12
 	(load("res://config/people_tick.tres") as PeopleTickTuning).aim_needs_sights = true  # (the cap's test clears it)
 	world.queue_free()
 	await physics_frames(2)
@@ -611,7 +613,9 @@ func test_an_unseen_man_ticks_far_and_a_noise_wakes_him_the_next_tick() -> void:
 		walkers[man] = _walker(man)
 	var senses := Senses.new()
 	walled.add_child(senses)
-	await physics_frames(30)  # the camera placed, the lines drawn, the hold run out
+	# The camera placed, the lines drawn, the hold run out (a few ticks over: run after the file's other
+	# tests he can still be full at 30, and since step 13 he takes the 4th-frame tier's free frame).
+	await physics_frames(36)
 	for man in walkers:
 		walkers[man].deltas.clear()
 	await physics_frames(20)
@@ -799,3 +803,66 @@ func test_the_cap_keeps_twelve_full_the_aimed_and_the_hurt_among_them() -> void:
 	for man in walkers:
 		check_eq(walkers[man].deltas.size(), 12, "under the cap: %s every tick" % man.name)
 	tn.aim_needs_sights = needs_sights
+
+
+## Past the cap (sixty-people step 13, #1694; Sean's call A in #1687): of the men the cap drops, the
+## nearest `cap_middle` in your view tick every 2nd and the rest (farther back in view, or out of it)
+## every 4th with four ticks' time, each capped man on a frame of his own (Sean's stagger): spread over
+## the frames within one of even, kept while he stays. Off (`cap_far_on`, the bench's A/B): step 12's, all
+## every 2nd. Under the cap nothing changes (the test above).
+func test_past_the_cap_the_nearest_in_view_tick_every_2nd_the_rest_every_4th_staggered() -> void:
+	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
+	check_eq(tn.cap_middle, 12, "the dial: 12")
+	var middle := tn.cap_middle
+	tn.cap_middle = 4
+	_player_looking(Vector3.ZERO, Vector3(0, 0, -10))
+	var men: Array[HumanBody] = []
+	var walkers := {}
+	for i in 20:  # two files either side of where you look, 6 m to 25 m off, all in view
+		var man := _man("Crowd%d" % i, Vector3(5.0 if i % 2 == 0 else -5.0, 0, -6.0 - i), 500 + i)
+		men.append(man)
+		walkers[man] = _walker(man)
+	var behind: Array[HumanBody] = []
+	for i in 2:  # behind you, within earshot (so not the tier by sight's): out of view
+		var man := _man("Behind%d" % i, Vector3(1.5 - 3.0 * i, 0, 3.0 + i), 590 + i)
+		behind.append(man)
+		walkers[man] = _walker(man)
+	await physics_frames(30)
+	for man in walkers:
+		walkers[man].deltas.clear()
+	var phases := {}
+	for man in walkers:
+		phases[man] = man.tick_phase
+	await physics_frames(20)
+	for i in 12:
+		check_eq(walkers[men[i]].deltas.size(), 20, "the nearest 12 in view, %s: full" % men[i].name)
+	var halves := [0, 0]
+	for i in range(12, 16):
+		check_eq(walkers[men[i]].deltas.size(), 10, "capped, the next 4 in view, %s: every 2nd" % men[i].name)
+		check(men[i].tick_phase >= 0, "%s: a frame of his own" % men[i].name)
+		halves[(2 - men[i].tick_phase % 2) % 2] += 1
+	check_eq(halves, [2, 2], "the 4 every-2nd men, 2 on each frame of two")
+	for i in 12:
+		check_eq(men[i].tick_phase, -1, "full, %s: no frame of his own" % men[i].name)
+	var fourth: Array[HumanBody] = []
+	fourth.append_array(men.slice(16))
+	fourth.append_array(behind)
+	var slots := [0, 0, 0, 0]
+	for man in fourth:
+		check_eq(walkers[man].deltas.size(), 5, "capped, %s: every 4th" % man.name)
+		check_near(walkers[man].deltas[1], 4.0 / Engine.physics_ticks_per_second, 1e-5, "%s: four ticks' time" % man.name)
+		check(man.tick_phase >= 0, "%s: a frame of his own" % man.name)
+		check_eq(man.tick_phase, phases[man], "%s: he kept it" % man.name)
+		slots[(4 - man.tick_phase % 4) % 4] += 1
+	check(slots.max() - slots.min() <= 1, "6 men over the four frames within one of even (%s)" % str(slots))
+	# Off (the bench's A/B): step 12's cap, every capped man every 2nd, back on his index.
+	PeopleTick.cap_far_on = false
+	await physics_frames(4)
+	for man in walkers:
+		walkers[man].deltas.clear()
+	await physics_frames(8)
+	PeopleTick.cap_far_on = true
+	for man in fourth:
+		check_eq(walkers[man].deltas.size(), 4, "off: %s every 2nd" % man.name)
+		check(man.tick_phase >= 0 and man.tick_phase < 2, "off: %s on a frame of two (%d)" % [man.name, man.tick_phase])
+	tn.cap_middle = middle

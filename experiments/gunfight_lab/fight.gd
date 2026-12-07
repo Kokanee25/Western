@@ -216,7 +216,9 @@ func setup() -> String:
 				g.queue_free()
 		town.gang.clear()
 	PeopleTick.cap_on = String(opts.get("cap", "")) != "off"  # (cap=off: the cap's A/B, #1670)
+	PeopleTick.cap_far_on = String(opts.get("cap", "")) != "every2"  # (cap=every2: step 12's, step 13's A/B, #1694)
 	record["cap"] = PeopleTick.cap_on
+	record["cap_far"] = PeopleTick.cap_far_on
 	Prof.on = true
 	PhysicsWindow.add_to(get_tree().root)  # the frame as window, step and rest (per_system_ms)
 	_prof_last = Prof._sum.duplicate()

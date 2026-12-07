@@ -17,7 +17,8 @@ into OUT/sheets/NAME/ (fight.json, shots/, sheet.png): the same fight as the hea
 --physics-thread=on|off: physics on its own thread or not for this run's games (more-cores step 6;
 written to the game's user://engine.cfg while it runs, then put back); without it, as the game is set.
 --joe=1: Joe beside you (CompanionBrain, #843); the record gets a "joe" part (joe_stats.py sums them).
---cap=off: no cap on the men ticking full near you (PeopleTick.cap_on, #1670), for an A/B of the fight.
+--cap=off: no cap on the men ticking full near you (PeopleTick.cap_on, #1670), for an A/B of the fight;
+--cap=every2: the cap's men all every 2nd tick (step 12's; PeopleTick.cap_far_on off, #1694).
 --wallclock: the game's millisecond budgets, not --deterministic's counts (for the frame; C2, #1374).
 --render-thread=on|off: the renderer on its own thread or not for the fights (more-cores step 7;
 Godot's --render-thread separate|safe on each game's command line); without it, as the game is set.
