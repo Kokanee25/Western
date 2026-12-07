@@ -1,0 +1,4 @@
+workroom new: render CPU median 0.50 ms here, 0.32 at Sean's (x0.65); GPU 4.92 ms; 632 draws
+bench new: render CPU median 1.95 ms here, 1.27 at Sean's (x0.65); GPU 9.16 ms; 4471 draws
+workroom old: render CPU median 0.46 ms here, 0.30 at Sean's (x0.65); GPU 4.94 ms; 631 draws
+bench old: render CPU median 1.96 ms here, 1.28 at Sean's (x0.65); GPU 9.23 ms; 4441 draws
