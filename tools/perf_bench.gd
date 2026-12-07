@@ -141,8 +141,9 @@ var sight_tree_ab := false
 ## and its p99 and max each way, and how many ticked full and how many the cap dropped a band.
 var cap_ab := false
 ## --strip=DIR (#1670, with --render under xvfb): before the measure, you turn slowly across the room
-## (70 degrees in 3 s, at the game's 60 ticks a second however slow the drawing), every frame saved to
-## DIR/f_NNN.png, and each man's tick every in DIR/ticks.json (1: full; 2: the cap's middle band).
+## (8 degrees in 24 frames, at the game's 60 ticks a second however slow the drawing; nothing is drawn
+## before them: software takes ~40 s a frame of the valley), every frame saved to DIR/f_NN.png, and each
+## man's `tick_every` a frame in DIR/ticks.json (1: full; 2: the cap's middle band; 4: far).
 var strip_dir := ""
 
 
@@ -220,6 +221,7 @@ func _initialize() -> void:
 			sight_tree_ab = true
 		elif a.begins_with("--strip="):
 			strip_dir = a.substr(8)
+			RenderingServer.render_loop_enabled = false  # (drawn only in the strip)
 		elif a == "--cap-ab":
 			cap_ab = true
 		elif a == "--checks-ab":
@@ -1302,14 +1304,15 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 ## --strip: see its flag.
 func _strip(player: Node3D, men: Array) -> void:
 	DirAccess.make_dir_recursive_absolute(strip_dir)
+	RenderingServer.render_loop_enabled = true
 	var y0 := player.rotation.y
 	var ticks := []
-	var n := 180
+	var n := 24
 	for f in n:
-		player.rotation.y = y0 + deg_to_rad(lerpf(35.0, -35.0, float(f) / float(n - 1)))
+		player.rotation.y = y0 + deg_to_rad(lerpf(4.0, -4.0, float(f) / float(n - 1)))
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_viewport().get_texture().get_image().save_png("%s/f_%03d.png" % [strip_dir, f])
+		root.get_viewport().get_texture().get_image().save_png("%s/f_%02d.png" % [strip_dir, f])
 		var row := []
 		for man in men:
 			row.append(int(man.tick_every) if is_instance_valid(man) else 0)
