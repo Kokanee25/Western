@@ -60,13 +60,11 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   indoor eye 2.8; `sun_patch_gain` 3.5; library `rough_min` (FL1 0.9, P5/P6 0.86); beaded boards' lines filtered. Left (next step):
   the ceilings' fine moiré, the dark partition, wide workroom boards (needs `_finish` horizontal: gameplay's file).
   Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).
-- **Sun shafts and dust** (#1576; LAYOUT "src/render" "Sun shafts"): `SunShafts` beams through every building's doors,
-  windows, holes and board gaps, motes in them; dust from the wear context (`WearContext.dust`). Sean's
-  call on #1664 (keep, warmer and tighter, or stronger). Traps: judge on the GPU runner (lavapipe shows them faint);
-  bright kept rooms (the store) barely show them; `--sun-dust-parts=debug3` shows where the depth hides a box.
-- **Building sizes** (#1640, `docs/reviews/2026-12-building-sizes.md`): Sean's picks on #1641; issues #1644-#1650. Saloon B
-  12 ft narrower (#1644, `saloon_b/narrow.py`): 12.80 m, bar room 167 m², six card tables. Trap: a place by a lot's
-  numbers (`main@x`, a passage's middle) moves when the lot's edge does.
+- **Sun shafts and dust** (#1576, #1669; LAYOUT "src/render" "Sun shafts"): `SunShafts` beams through every building's
+  doors, windows, holes and board gaps, motes in them; dust from the wear context. B pass (#1669): boxes split where
+  their cells' runs differ, clumps with clear air, the floor's hue (`shaft_warm` 0.8), motes held in their own box.
+  Traps: judge on the GPU runner (lavapipe ~40 min a saloon view); the tone curve bleaches a bright beam toward white;
+  RoomLight's patches come after the cast (the tint is re-read every 0.5 s); `--sun-dust-parts=debug3` for depth.
 - **Instance uniforms** (#1260; LAYOUT "src/render"): 16 slots an instance, 4,096 under OpenGL; saloon B at night 112
   (6 cards). Only the shaders in `test_instance_uniforms.gd` may declare one; a room past 80 % fails. GL crash: #1634.
 - **Instance uniforms** (#1260; LAYOUT "src/render"): only the shaders in `test_instance_uniforms.gd` may declare one. GL crash: #1634.

@@ -76,8 +76,9 @@ extends Resource
 @export var mote_drift := 0.012
 ## It settles this fast (m/s2: dust barely falls).
 @export var mote_fall := 0.0015
-## Its light: the sun's (shadowed: only in a shaft) x this; a lamp's x `mote_lamp`.
-@export var mote_gain := 2.0
+## Its light: the sun's (shadowed: only in a shaft) x this; a lamp's x `mote_lamp`. (5 since #1669: a mote now spreads
+## its light over the pixels it covers, `min_px`, where round 1 drew it as a full-bright dot.)
+@export var mote_gain := 5.0
 @export var mote_lamp := 0.0
 ## Each mote's size and light vary (a hash of it): this share are big soft ones (`mote_big` times
 ## the size, the same light spread wider); the light varies by up to this much either way.
