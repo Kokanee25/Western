@@ -123,6 +123,12 @@ func test_the_sun_through_the_front_hangs_in_the_room_along_its_way() -> void:
 			at_home += 1
 	check(at_home == img.get_width(), "every mote in its own box (%d of %d)" % [at_home, img.get_width()])
 	check(h.mote_material.get_shader_parameter(&"boxes") != null, "the motes' shader has the boxes")
+	# The beams take the sunlit floor's hue (#1669): a wood floor's gold, white with no RoomLight.
+	check(SunShafts.floor_tint(null, b) == Color.WHITE, "no RoomLight: the sun's own colour")
+	var tint := SunShafts.floor_tint(parts[1], b)
+	check(tint.r >= tint.g and tint.g >= tint.b, "the floor's hue is warm or white (%s)" % tint)
+	var sun_light: Vector3 = h.material.get_shader_parameter(&"sun_light")
+	check(sun_light.z <= sun_light.x, "the shaft's light no bluer than red (%s)" % sun_light)
 	# A shot inside stirs them.
 	Events.shot_fired.emit(b.to_global(Vector3(b.width * 0.5, 1.5, b.depth * 0.5)), Vector3.FORWARD, null)
 	check(h.stir > 0.3, "a shot inside stirs the dust (%.2f)" % h.stir)

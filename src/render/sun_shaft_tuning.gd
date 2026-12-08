@@ -22,10 +22,11 @@ extends Resource
 ## The dust hangs in clumps (metres across) this much (0 even, 1 clear air between the clumps).
 @export var clump_scale := 0.55
 @export var clump := 0.8
-## How much of the sunlit floor's colour the shaft takes (RoomLight's sun patch: the lit floor's own
+## How much of the sunlit floor's hue the shaft takes (RoomLight's sun patches: the lit floor's own
 ## hue, #1669: the air the sun crosses in a room is lit by its floor too, and reads the floor's gold;
-## 0 the sun's own colour, 1 the patch light's).
-@export var shaft_warm := 1.0
+## the tone curve bleaches a bright additive light, so the sun's own colour alone read grey-white;
+## 0 the sun's own colour, 1 the floor's whole hue).
+@export var shaft_warm := 0.8
 ## Samples along each pixel's ray inside a shaft (full; low takes `low_steps`).
 @export var steps := 8
 @export var low_steps := 4

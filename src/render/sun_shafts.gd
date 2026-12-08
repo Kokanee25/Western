@@ -146,6 +146,8 @@ func _process(delta: float) -> void:
 		h.near = cam == null or h.dist < tn.near
 		if walkers and h.near:
 			_walkers(h)
+			# (RoomLight finds its sun patches after the shafts are cast, and again as the sun moves.)
+			h.tint = floor_tint(RoomLight.find(get_tree()), b)
 		if h.stir > 0.0:
 			h.stir *= pow(0.5, delta / maxf(tn.stir_half_life, 0.01))
 			if h.stir < 0.002:
@@ -441,12 +443,12 @@ func _finish_cast(h: House) -> void:
 			var e := l * minf(float(r[2]) + tn.overrun, tn.max_length)
 			h.boxes.append({"a": corner, "u": u, "v": v, "e": e, "kind": a.kind})
 	h.done.clear()
-	h.tint = floor_tint(RoomLight.find(get_tree()), h.building)
 	_build(h)
 
 
-## The colour the sun takes off a building's sunlit floors: its RoomLight sun patches' tints (each
-## the lit floor's own hue at RoomLight's `sun_patch_tint`), by their light. White with none.
+## The hue of a building's sunlit floors (brightest channel 1): its RoomLight sun patches' tints
+## (each the lit floor's own hue at RoomLight's `sun_patch_tint`, taken back to the whole hue), by
+## their light. White with none.
 static func floor_tint(room: RoomLight, b: FalseFrontBuilding) -> Color:
 	if room == null:
 		return Color.WHITE
@@ -462,7 +464,9 @@ static func floor_tint(room: RoomLight, b: FalseFrontBuilding) -> Color:
 	if w <= 0.0:
 		return Color.WHITE
 	var c := sum / w
-	return Color(c.r, c.g, c.b)
+	var share := maxf(RoomLight.tune().sun_patch_tint, 0.05)
+	var hue := Color(1, 1, 1).lerp(Color(c.r, c.g, c.b), 1.0 / share)
+	return Color(clampf(hue.r, 0.0, 1.0), clampf(hue.g, 0.0, 1.0), clampf(hue.b, 0.0, 1.0))
 
 
 ## Two runs (metres) close enough to share a box: within `run_tolerance` plus `run_tolerance_share`
