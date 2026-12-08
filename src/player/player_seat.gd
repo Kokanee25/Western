@@ -93,6 +93,36 @@ func chair_here() -> KitProp:
 	return c
 
 
+## Why E wouldn't sit you in `c` now (or in any chair by you, with none), in plain words; "" if it would
+## (#1678: the playtest's `sit` only ever said "no free chair by you": crawling, the chair taken, kicked
+## over or broken, a man down by you all read the same).
+func why_not(c: KitProp = null) -> String:
+	if player == null or not player.is_inside_tree():
+		return "not in the world"
+	if seated():
+		return "" if c == null or c == chair else "you're sat in another chair"
+	if player.is_crawling:
+		return "you're down on the floor"
+	if player.ladder != null:
+		return "you're on a ladder"
+	if player.carry != null and (player.carry.carrying() or player.carry.near_man() != null):
+		return "a man by you (E is for him)"
+	if player.drink != null and player.drink.claims_use(player):
+		return "E is the drink's (a glass in hand or before you, or the barkeep)"
+	if c == null:
+		return "" if chair_here() != null else "no free chair by you"
+	if not is_instance_valid(c) or c.loose:
+		return "that chair's knocked over or broken"
+	if c.seated != null:
+		return "%s is in it" % c.seated.name
+	var here := chair_here()
+	if here == c:
+		return ""
+	if here != null:
+		return "%s is nearer" % here.name
+	return "not by it, or not facing it"
+
+
 ## E is for this: by a free chair, or sat (to stand, or to be told you can't).
 func claims_use(p: Player) -> bool:
 	return p == player and (seated() or down_t > 0.0 or chair_here() != null)
@@ -194,7 +224,9 @@ func sit(c: KitProp) -> bool:
 	last = &"sat"
 	sat.emit(c)
 	if player.wounds:
-		player.wounds.say("E: stand up", 1.5)
+		# At the card table (#1678: the playtest never found how to call a cheat): G is that, sat here.
+		var g := player.get_tree().get_first_node_in_group(&"card_game") as CardGame
+		player.wounds.say("E: stand up · G: call a man a cheat" if g != null and g.chairs.has(c) else "E: stand up", 2.5)
 	return true
 
 
