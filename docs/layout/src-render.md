@@ -315,7 +315,13 @@ doors and under ground-floor windows); up to 8 sources (stoves from the dressing
 within 0.6 m merged) and 16 openings (`light_openings`). **`wear_layers.gdshaderinc`**, scan_wood's one include for wear:
 the use pass (`wl_use_pass`/`wl_use_draw`, wood_use.gdshaderinc folded in), the floor's traffic (`wl_traffic`,
 `wl_traffic_draw`), paint's peel drive and street dust (`wl_paint_drive`, `wl_paint_dust`), moved unchanged; layers 4-7
-come in M2-M4. **Debug view:** `wear_debug` N (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust,
+came in M2 (#1556): **`wl_walls`**, on a building's inside walls and ceilings only (the `inside*`, `ceiling` and `joists` finishes'
+own copies, keyed `/in`; `wear_inside`): grime and grease (the hands band by traffic and lean, beside each door's jambs; boots'
+scuffs low), damp (a ragged tide line from the floor, by `use.damp`, higher in a cellar; under each window's sill; roof leaks,
+`WearContext.leaks`, seeded in buildings past `leak_from_age`), soot (`wl_plume` over each source, a ceiling band by the
+sources and `use.smoking`, tobacco up the walls), all by age and cut by `use.clean`. Dials `config/wear_layers.json`;
+`-- --wear-walls=off` the before; bridge `wear_gain G D S` (live), `building_point ID X Y Z`. Breakup from `big_noise` (the
+wear atlas waits for M3/M4). M3-M4 the floors', furniture's and chips. **Debug view:** `wear_debug` N (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust,
 8 bands, 9 use) as light over a dark grey: bridge `wear_debug N`, any run `-- --wear-debug=N`.
 
 **Instance uniforms** (`InstanceUniforms`, #1260): every instance whose material declares an `instance uniform` holds 16

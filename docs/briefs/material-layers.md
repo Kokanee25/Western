@@ -95,7 +95,8 @@ undertaker and saloon B with the PR (a stove's plume over the stove, the door ed
 
 **M2. Walls (#1556).** Layers 4-6 on wood, paint and plaster; the wear atlas. **Judged:** the materials
 judge on `--panels=wear` (game or better, check 3 no tile tells), then the four rooms beside the period
-references; two critic rounds at most; one GPU sheet for Sean.
+references; two critic rounds at most; one GPU sheet for Sean. (#1556, 2026-12-08: the layers drawn with `big_noise`'s
+breakup; the wear atlas moves to M3, where the floors' joints and dust need its shapes most.)
 
 **M3. Floors and furniture (#964).** Layers 3, 4 and 7 on FL1 and the furniture; FN1's pores (layer 1).
 **Judged:** the materials judge as #964 asks (FL1 toward the yardstick, FN1 fake -> game), at few and old.
