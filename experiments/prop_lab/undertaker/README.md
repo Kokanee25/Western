@@ -427,6 +427,26 @@ Sean, 2026-12-07: done with the curls (they stay as U16 left them).
   the mirror draped in crape and a clock, the dead in the coffin (a body is gameplay's). Not the props': the cellar's even
   orange light, smooth stone, tile-grid flags; upstairs' narrow vertical boards.
 
+## U18, the zinc table and pump, the cloth casket, the parlour's glass in crape (#1709)
+
+From U17's critic (other rooms): its 1, 2 and 4 of the left list; the front (the sign, the window display) not in this round.
+- **The embalming table** ("dark painted wood with decal stains, should be grey zinc, too big"): 1.83 by 0.56 (`EMBALM_TABLE`,
+  6 ft by 22 in), its tray a new `zinc_tray` (0.35 metal, paler: at `zinc_scrubbed`'s 0.8 it gave back the dark cellar and
+  the warm lamp and read brown; the cooler keeps `zinc_scrubbed`); the blood on its zinc three smaller splats (make_spec's
+  `past`); the pail to z 14.36 under the shorter table's drain.
+- **The pump** ("too large for its table, a copper urn, its hose a red wire"): drawn as before and shrunk 0.72 about its foot
+  (`PUMP_SCALE`; the member 0.13 by 0.32), its caps `brass_old`, the hose a half-inch `rubber_old` lying out to the table's
+  front edge, the nozzle just over it (no longer down to the floor).
+- **The cloth casket** (`coffin_rect`; "a flat matte slab, no sheen or trim, the plate a sticker"): `broadcloth` (a nap's
+  sheen, rough 0.46, greyed where rubbed), silver-headed tacks in two rows round the walls and one round the lid's panel, a
+  silvered braid under the moulding and at the crown's foot (`_cloth_trim`), the plate raised 9 mm on a bed. The safety
+  coffin draws the same model, so it takes them too. ~19k triangles (the tacks).
+- **The parlour**: `crape_mirror` (new, hung on the parlour's wall at z 3.35 between the wreath and the door): a walnut glass
+  with a gilt slip, crepe over its top in a swag, two tails past its foot, rosettes. `hair_wreath` baked (it read "a red
+  square"): the walnut box and slip, a cream ground, a horseshoe of brown hair loops, five fairer flowers and a bow.
+  No stopped clock (the game's `WallClock` runs on DayCycle; a stopped one is a WallClock change: after the slice).
+- Trap: a test lists the looks the undertaker's props may use (`test_the_batch_is_few_bodies...`): `mirror` added.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
