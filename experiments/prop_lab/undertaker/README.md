@@ -475,6 +475,20 @@ From U18's critic, 1 to 4 of its left list:
   ferrule at the lower port, 23 mm.
 - Trap: `metal.py` has `broadcloth` twice (D3's coat's and #1709's: the later wins, so the coat draws #1709's): left as is.
 
+## U20, U19's critic's three worst (#1738)
+
+U19's critic (`results/2026-12-08_undertaker_u19/critic.md`, GPU $0.074, the build with the lantern over the table): embalming
+~45%, showroom ~50%, parlour ~55%. Its 1 to 3 fixed (its 4, the mirror's banded glass, is the reflection's: art's; its 5, the pump):
+- **The tray** ("warm brown wood, not a grey zinc tray"): `zinc_tray` a sixth metal (0.18, from 0.5), paler and cooler grey,
+  less grime, rough 0.34: at half metal it gave back the warm planks and lamp. Its legs stay square (a trestle's splay would
+  change its members: #1741's body-count trap).
+- **The cloth casket** ("smooth black lacquer, a hard gloss sheen, no weave; a porthole disc"): a new `casket_nap` (rough
+  0.93, charcoal 0.072, a fine nap mottle and flecks; `casket_broadcloth` kept), an oblong name plate with cut corners and two
+  screws (the oval in its ring read a porthole), an oval backplate under each handle's lug.
+- **The sawdust heaps** ("flat brown stepped plaques, placeholder tiles"): baked, model `sawdust_heaps` (parts Wet, Pale:
+  `_lobe`s and `_crumbs` as melt_sawdust's; `sawdust_melt`, `sawdust_dry`), the kit's three stacked boxes gone; the members,
+  places and bodies as before.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min

@@ -23,8 +23,8 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   of tiny parts (islands bake black). **`slab` fans from the outline's middle: never slab a long
   notched edge whole** (U17's `_saw`). U18 (#1709): `crape_mirror`, the pump shrunk (`PUMP_SCALE`). U19 (#1721): the embalming room laid out (the table turned
   across it at `EMBALM_AT`, 1.75 x 0.52 raw pine, sheets on a bench (the lantern over it waits on #1741: a body flips No Law's test), the shroud shelf on the cross
-  wall; PastStains' `TABLE` offsets are building x/z), the casket `casket_broadcloth`, bright handles, oval plate, no braid; **not
-  judged** (the GPU fails on a new branch, #1732). Left: the front's sign and window display (no coffin shows
+  wall; PastStains' `TABLE` offsets are building x/z), the casket bright handles; judged (critic `results/2026-12-08_undertaker_u19/`). U20 (#1738): its 1-3, the tray
+  `zinc_tray` a sixth metal, the casket `casket_nap` (oblong plate, handle backplates), the heaps baked (`sawdust_heaps`). Left: the front's sign and window display (no coffin shows
   in either window), a stopped clock (a WallClock change); the ice (U3-U9) and the dead (gameplay's) not. #1646 (art): the coffin half at x 3.9; the lumber room. Melt waits on Sean (#1539). Shared numbers: the upper-case names in `tools/props/undertaker.py`.
   **make_spec.py writes `config/buildings/undertaker.json`: edit the script, never the JSON;** run the whole factory. Keep clear: the store's
   floor along z 8.4 and x 6.9 and (1.2, 8.6); the workroom's z 9.8 from x 1.5 to 3.2, the hatch (x 3.33-6.39, z 9.35-10.25), the `carcass`
@@ -50,7 +50,7 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   the pronghorn is bought (up to $2, Sean #1042; no elk). No arm rail on the bar's top (Sean): the foot rail is the brass.
 - **Saloon B, the New Occidental, is dressed by `docs/briefs/occidental-dressing.md`** (#1612): batches O1-O9 in order (O1 the opening
   critic and the bar's own props; S4's notes folded into O1, O6, O7; S5's steps 7-8 are O5, after #1032).
-- **Next:** U20, U19's critic round once #1732 is fixed (its issue holds the handover); O1 (its issue holds the handover).
+- **Next:** the lantern over the embalming table once #1741 is fixed; O1 (its issue holds the handover).
 - **The booze, step 4 merged** (#1222; `docs/briefs/booze.md`, `tools/props/booze.py` brands/shapes/kits, `tools/blender/props/booze.py`
   model + the one label sheet `pbr:booze_labels`): 50 bottled brands on 10 bottle kits (`variants`; a dressing entry's `variant`
   names the brand, `booze.variant_of`), 5 stencilled casks. Placed: saloon B (back bar, bar, No Law's table, Riedl's kegs, a Burnt
