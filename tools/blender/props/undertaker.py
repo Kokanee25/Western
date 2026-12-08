@@ -229,6 +229,10 @@ def _handles(outline, h, n, finish, name="Handles"):
             z = s * (N._side_z(outline, x) + WALL * 0.5)
             hw = min(0.095, L * 0.075)  # (#1503: U5's critic "the handles are tiny": a longer, stouter bar, bigger lugs)
             for dx in (-hw, hw):
+                if finish == "silver_bright":
+                    # (#1738, U19's critic: "plain straight bars, not the target's swing handles with backplates"): an oval
+                    # backplate under each lug, flat on the cloth, as the trade's cast swing-bar handles.
+                    hs.append(blob("plate", (x + dx, y + 0.006, z + s * 0.0015), (0.03, 0.05, 0.0028), rings=3, sides=16))
                 hs.append(box("lug", [0.034, 0.064, 0.02], (x + dx, y + 0.012, z + s * 0.01), bevel=0.005))
                 hs.append(tube("arm", [(x + dx, y, z + s * 0.018), (x + dx, y - 0.016, z + s * 0.052)], [0.008, 0.008], 6))
             hs.append(tube("bar", [(x - hw - 0.014, y - 0.02, z + s * 0.055), (x + hw + 0.014, y - 0.02, z + s * 0.055)], [0.011, 0.011], 10))
@@ -274,7 +278,7 @@ def coffin_parts(kind):
     elif kind == "coffin_hex_open":  # (#1487: stained it read near-black in the parlour; the target's is a pale pine box)
         outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", "silver", 3
     elif kind == "coffin_rect":
-        outline, h, wood, trim, n = N.RECT, N.RECT_H, "casket_broadcloth", "silver_bright", 3   # (#1709: `casket_cloth` read a matte slab; #1721 `broadcloth` "a lacquered trunk")
+        outline, h, wood, trim, n = N.RECT, N.RECT_H, "casket_nap", "silver_bright", 3   # (#1709: `casket_cloth` read a matte slab; #1721 `broadcloth` "a lacquered trunk"; #1738 `casket_broadcloth` still lacquer)
     elif kind == "coffin_pine":
         outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", None, 0  # (#1477) the stock coffin, planed pine not yet stained
     else:
@@ -296,9 +300,14 @@ def coffin_parts(kind):
         parts += _cloth_trim(outline, h, WALL + h)
         # (#1709: the plate "a sticker"; #1721, U18's critic: "a plain grey square, a latch plate": an oval plate, domed, in a
         # raised beaded border, as the catalogues' engraved name plates)
-        ring = [(px + 0.092 * math.cos(a), top + 0.004, 0.046 * math.sin(a)) for a in np.linspace(0.0, 2.0 * math.pi, 33)]
-        parts.append((merged("Plate", [blob("plate", (px, top + 0.001, 0.0), (0.088, 0.0055, 0.042), rings=4, sides=24),
-                                       tube("border", ring, [0.0032] * len(ring), 6)]), trim))
+        # (#1738, U19's critic: the oval in its ring "a round porthole-like disc, a fitting": the catalogues' commonest name
+        # plate, an oblong with its corners cut, flat and bevelled, lying on the crown; two small screw heads at its ends.)
+        pw, pd, cc = 0.22, 0.085, 0.02
+        oblong = [(px - pw / 2 + cc, -pd / 2), (px + pw / 2 - cc, -pd / 2), (px + pw / 2, -pd / 2 + cc), (px + pw / 2, pd / 2 - cc),
+                  (px + pw / 2 - cc, pd / 2), (px - pw / 2 + cc, pd / 2), (px - pw / 2, pd / 2 - cc), (px - pw / 2, -pd / 2 + cc)]
+        plate = stepped("plate", [(x, z) for x, z in oblong], [(top, 1.0), (top + 0.0035, 1.0), (top + 0.0045, 0.97)])
+        screws = [blob("s", (px + sx * (pw / 2 - 0.012), top + 0.0048, 0.0), (0.0045, 0.0018, 0.0045), rings=3, sides=8) for sx in (-1, 1)]
+        parts.append((merged("Plate", [plate] + screws), trim))
         return parts
     parts.append(_plate(px, top, 0.0, 0.2 if kind != "coffin_child" else 0.12, 0.08 if kind != "coffin_child" else 0.06, trim))
     return parts
@@ -947,6 +956,39 @@ def melt_sawdust():
     damp = merged("Damp", [_puddle("dw", 0.74, 0.56, 5, y=0.0009), _puddle("dr", 0.48, 0.28, 8, at=(0.64, 0.27), y=0.0008),
                            _puddle("ds", 0.32, 0.18, 9, at=(-0.62, -0.28), y=0.0007), _puddle("dt", 0.28, 0.16, 12, at=(0.1, -0.52), y=0.0006)])
     metal.export_baked("melt_sawdust", [(merged("Heap", heap + crumbs), "sawdust_melt"), (water, None), (damp, None)], size=1024, recalc_normals=True)
+
+
+def _crumbs(rng, n, rx, rz, spread=0.07):
+    """Crumbs and fibres strewn off a heap's edge (melt_sawdust's, #1520): squashed lumps and flat slivers."""
+    out = []
+    for k in range(n):
+        a_ = rng.uniform(0, 6.28)
+        d = 1.0 + rng.expovariate(1 / 0.35)
+        x, z = math.cos(a_) * rx * d + math.cos(a_) * rng.uniform(0, spread), math.sin(a_) * rz * d + math.sin(a_) * rng.uniform(0, spread)
+        if rng.random() < 0.6:
+            r_ = rng.uniform(0.004, 0.011)
+            out.append(blob("c", (x, r_ * 0.3, z), (r_, r_ * 0.45, r_ * rng.uniform(0.7, 1.2)), rings=4, sides=6, squash_bottom=0.0005,
+                            noise=0.25, seed=k))
+        else:
+            ln = rng.uniform(0.012, 0.03)
+            out.append(moved(box("f", [ln, 0.0022, rng.uniform(0.002, 0.0035)], (0, 0.0011, 0)), rng.uniform(0, 180), (0, 1, 0), at=(x, 0.0, z)))
+    return out
+
+
+def sawdust_heaps():
+    """The cellar's sawdust heaps (N.sawdust_wet, N.sawdust_pale; #1738): Wet, the sawdust thrown down under the embalming
+    table and soaked, slumped in two ragged lobes, red-brown and soft-shiny; Pale, dry sawdust swept into a corner, a
+    low heap with a broom's fan of fine dust on one side. Both within their members' footprints (0.42 by 0.42, 0.55 by
+    0.4), their crumbs strewn just past the edge."""
+    # (#1738, U19's critic: the kit's three stacked boxes read "five or six flat brown stepped plaques ... placeholder
+    # tiles or misplaced lids". melt_sawdust's lobes (U10 on) read as a heap: the same way here.)
+    rng = random.Random(1738)
+    wet = [_lobe("a", 0.13, 0.11, 0.035, 21), _lobe("b", 0.08, 0.07, 0.022, 22, at=(0.1, 0.08)), _lobe("c", 0.06, 0.05, 0.014, 23, at=(-0.11, -0.07))]
+    wet += _crumbs(rng, 60, 0.15, 0.13)
+    pale = [_lobe("a", 0.2, 0.13, 0.055, 31, rag=0.16), _lobe("b", 0.12, 0.08, 0.025, 32, at=(-0.13, 0.06)),
+            _lobe("fan", 0.1, 0.16, 0.008, 33, at=(0.17, 0.0), rag=0.3)]
+    pale += _crumbs(rng, 50, 0.22, 0.15)
+    metal.export_baked("sawdust_heaps", [(merged("Wet", wet), "sawdust_melt"), (merged("Pale", pale), "sawdust_dry")], size=1024, recalc_normals=True)
 
 
 def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None, seg=14, drift=None, t=0.0006, nv=2):
@@ -2034,7 +2076,7 @@ JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles
         "zinc_pail": zinc_pail, "linens": linens, "price_board": price_board, "handle_board": handle_board, "coffin_half": coffin_half, "clamp_rack": clamp_rack,
         "bench_tools": bench_tools, "boards_leaning": boards_leaning, "tool_rack": tool_rack, "coffin_carcass": coffin_carcass,
         "shavings_drift": shavings_drift, "saw_horse": saw_horse, "broom": broom, "floor_litter": floor_litter, "coffin_bench": coffin_bench,
-        "hair_wreath": hair_wreath, "crape_mirror": crape_mirror}
+        "hair_wreath": hair_wreath, "crape_mirror": crape_mirror, "sawdust_heaps": sawdust_heaps}
 
 
 def build():

@@ -422,8 +422,11 @@ FINISHES = {
     # (#1709, U18's critic on U17: the table's tray "dark painted wood with decal stains, should be grey zinc": at 0.8 metal
     # the tray gives back the dark cellar and the warm lamp, so it read brown. The tray only (the cooler keeps `zinc_scrubbed`):
     # a paler grey, a third metal, so its own colour carries and the lamp still draws a sheen along it; whiter where it's scrubbed.
-    "zinc_tray": {"kind": "plate", "color": (0.53, 0.55, 0.56), "under": (0.66, 0.67, 0.68), "rust": 0.0,
-                  "rough": 0.25, "metal": 0.5, "wear": 0.4, "mottle": 0.5, "grime": 0.6},   # (#1721, U18's: "matte grey, no sheen")
+    # (#1738, U19's critic, under the lantern: the tray "warm brown wood, not a grey zinc tray, no metal sheen": at half metal
+    # it still gave back the warm planks and lamp. Its own cool grey carries it: a sixth metal, a little paler and bluer,
+    # less grime in its hollows, a soft sheen (rough 0.34) the lamp draws along it.)
+    "zinc_tray": {"kind": "plate", "color": (0.58, 0.61, 0.63), "under": (0.72, 0.74, 0.75), "rust": 0.0,
+                  "rough": 0.34, "metal": 0.18, "wear": 0.4, "mottle": 0.4, "grime": 0.3},   # (#1721, U18's: "matte grey, no sheen")
     # (#1709) The casket's broadcloth over the coffin_rect (U17's critic: "a flat matte slab, no sheen"): wool broadcloth is
     # fulled and its nap cropped and pressed, so it takes a soft sheen along a face and greys where it's rubbed (the edges).
     "broadcloth": {"kind": "coat", "color": (0.062, 0.060, 0.066), "under": (0.21, 0.20, 0.21), "rust": 0.0,
@@ -432,6 +435,11 @@ FINISHES = {
     # nap rougher so the lamp draws no gloss along it, greyer where it's rubbed at the edges and corners.
     "casket_broadcloth": {"kind": "coat", "color": (0.052, 0.050, 0.056), "under": (0.22, 0.21, 0.22), "rust": 0.0,
                           "rough": 0.68, "metal": 0.0, "wear": 0.6, "mottle": 0.35},
+    # (#1738, U19's critic on `casket_broadcloth`: still "smooth black lacquer, a hard gloss sheen on the lid, no weave"): a
+    # nap that scatters the lamp (rough 0.93, the bake's cavities rougher still), a charcoal black not a void, so the
+    # casket's form shows, and a fine twill-like mottle (a nap's tufts) that reads as cloth from the showroom's door.
+    "casket_nap": {"kind": "coat", "color": (0.072, 0.069, 0.074), "under": (0.24, 0.23, 0.235), "rust": 0.0,
+                   "rough": 0.93, "metal": 0.0, "wear": 0.7, "mottle": 0.8, "mottle_scale": 420.0, "flecks": 0.25},
     # (#1721, U18's critic: the casket's handles "small dark bars, invisible against the black"; the reference's "bright silver
     # bar handles, its most visible feature"): silver plate kept bright on a casket for sale, a little tarnish in the hollows.
     "silver_bright": {"kind": "plate", "color": (0.76, 0.75, 0.73), "under": (0.88, 0.88, 0.86), "rust": 0.0,
