@@ -1,5 +1,5 @@
 {
-  "_doc": "The embalming table (#1181; the period note: 1880s tables were wood, porcelain is 1890s on): 1.9 m by 0.62, 0.84 high, planed pine boards, a tray of sheet zinc on its top, sloped a degree to an iron drain at the foot (+x), its rim raised and rolled (the zinc dull, streaked dark: it has been used; baked, tools/blender/props/undertaker.py), a drain pipe down to where a pail stands (`zinc_pail`). Head at -x. 9 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "The embalming table (#1181; the period note: 1880s tables were wood, porcelain is 1890s on): 1.83 m by 0.56 (#1709), 0.84 high, planed pine boards, a tray of sheet zinc on its top, sloped a degree to an iron drain at the foot (+x), its rim raised and rolled (the zinc dull, streaked dark: it has been used; baked, tools/blender/props/undertaker.py), a drain pipe down to where a pail stands (`zinc_pail`). Head at -x. 9 physics bodies. Written by tools/props/undertaker.py.",
   "id": "embalming_table",
   "kind": "members",
   "fixture": true,
@@ -17,9 +17,9 @@
         0.07
       ],
       "at": [
-        -0.87,
+        -0.835,
         0.395,
-        -0.25
+        -0.22
       ],
       "look": "lib:furniture_painted_pine/few"
     },
@@ -32,9 +32,9 @@
         0.07
       ],
       "at": [
-        0.87,
+        0.835,
         0.395,
-        -0.25
+        -0.22
       ],
       "look": "lib:furniture_painted_pine/few"
     },
@@ -47,9 +47,9 @@
         0.07
       ],
       "at": [
-        -0.87,
+        -0.835,
         0.395,
-        0.25
+        0.22
       ],
       "look": "lib:furniture_painted_pine/few"
     },
@@ -62,9 +62,9 @@
         0.07
       ],
       "at": [
-        0.87,
+        0.835,
         0.395,
-        0.25
+        0.22
       ],
       "look": "lib:furniture_painted_pine/few"
     },
@@ -72,14 +72,14 @@
       "id": "apron_b",
       "kind": "furniture_frame",
       "size": [
-        1.7,
+        1.63,
         0.11,
         0.025
       ],
       "at": [
         0.0,
         0.72,
-        -0.25
+        -0.22
       ],
       "look": "lib:furniture_painted_pine/few"
     },
@@ -87,14 +87,14 @@
       "id": "apron_f",
       "kind": "furniture_frame",
       "size": [
-        1.7,
+        1.63,
         0.11,
         0.025
       ],
       "at": [
         0.0,
         0.72,
-        0.25
+        0.22
       ],
       "look": "lib:furniture_painted_pine/few"
     },
@@ -102,14 +102,14 @@
       "id": "stretcher_b",
       "kind": "furniture_frame",
       "size": [
-        1.74,
+        1.67,
         0.05,
         0.04
       ],
       "at": [
         0.0,
         0.22,
-        -0.25
+        -0.22
       ],
       "look": "lib:furniture_painted_pine/few"
     },
@@ -117,14 +117,14 @@
       "id": "stretcher_f",
       "kind": "furniture_frame",
       "size": [
-        1.74,
+        1.67,
         0.05,
         0.04
       ],
       "at": [
         0.0,
         0.22,
-        0.25
+        0.22
       ],
       "look": "lib:furniture_painted_pine/few"
     },
@@ -132,9 +132,9 @@
       "id": "top",
       "kind": "furniture_top",
       "size": [
-        1.9,
+        1.83,
         0.05,
-        0.62
+        0.56
       ],
       "at": [
         0.0,

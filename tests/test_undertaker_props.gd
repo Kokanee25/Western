@@ -11,7 +11,7 @@ const STANDING := [&"coffin_hex", &"coffin_hex_open", &"coffin_lid", &"coffin_re
 		&"melt_sawdust", &"shavings", &"lids_leaning", &"flower_stand", &"mourning_card",
 		&"price_board", &"linen_pile", &"coffin_half", &"boards_leaning", &"coffin_carcass",
 		&"shavings_drift", &"saw_horse", &"broom", &"coffin_bench"]
-const HUNG := [&"tool_rack", &"hair_wreath", &"harness_rack", &"ice_tools", &"linen_shelf", &"handle_board", &"clamp_rack"]
+const HUNG := [&"tool_rack", &"hair_wreath", &"crape_mirror", &"harness_rack", &"ice_tools", &"linen_shelf", &"handle_board", &"clamp_rack"]
 var world: Node3D
 
 
@@ -62,7 +62,7 @@ func test_the_batch_is_few_bodies_and_every_look_is_known() -> void:
 		for m: Dictionary in def.members:
 			var look := String(m.get("look", def.get("look", "")))
 			check(not look.begins_with("prop:") or look.get_slice(":", 1) in [
-					"iron", "plate_iron", "brass", "tin", "canvas", "leather", "hide_dark", "ebony", "straw", "burl", "ivory", "dark_wood", "mid_wood", "dung", "hide_pale", "hide"],
+					"iron", "plate_iron", "brass", "tin", "canvas", "leather", "hide_dark", "ebony", "straw", "burl", "ivory", "dark_wood", "mid_wood", "dung", "hide_pale", "hide", "mirror"],
 					"%s.%s: look %s is one the kit knows" % [id, m.id, look])
 	check(bodies < 520, "the batch is %d members, under 520 (the valley's room)" % bodies)
 
