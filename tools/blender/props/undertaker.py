@@ -414,7 +414,7 @@ def _trestle(x, tag, prefix):
             zl = 0.2 + (y - (H * 0.5 - 0.02)) * math.tan(math.radians(14.0))
             bits.append(box("brace", [0.022, 0.08, 2 * zl + 0.06], (x + 0.046, y, 0.0), bevel=0.003))
             bits.append(box("brace", [0.022, 0.08, 2 * zl + 0.06], (x - 0.046, y, 0.0), bevel=0.003))
-        parts.append((merged("%sLeg_%s%s" % (prefix, tag, n), bits), "pine_worn_y"))
+        parts.append((merged("%sLeg_%s%s" % (prefix, tag, n), bits), "pine_worn_foot"))   # (#1738: its foot dirty, `foot_dirt`)
     return parts
 
 
@@ -990,12 +990,14 @@ def sawdust_heaps():
     # (#1738, U19's critic: the kit's three stacked boxes read "five or six flat brown stepped plaques ... placeholder
     # tiles or misplaced lids". melt_sawdust's lobes (U10 on) read as a heap: the same way here.)
     rng = random.Random(1738)
-    wet = [_lobe("a", 0.13, 0.11, 0.035, 21), _lobe("b", 0.08, 0.07, 0.022, 22, at=(0.1, 0.08)), _lobe("c", 0.06, 0.05, 0.014, 23, at=(-0.11, -0.07))]
-    wet += _crumbs(rng, 60, 0.15, 0.13)
+    # (#1738, U20's critic: three dark glossy lobes "croissants, dung or clotted blood": one broad low mound, round, 2 cm, a
+    # thin spill off one side, few crumbs, `sawdust_soaked` (tan-brown, matte).)
+    wet = [_lobe("a", 0.16, 0.15, 0.02, 21, rag=0.14), _lobe("b", 0.09, 0.07, 0.008, 22, at=(0.13, 0.07), rag=0.25)]
+    wet += _crumbs(rng, 30, 0.17, 0.16)
     pale = [_lobe("a", 0.2, 0.13, 0.055, 31, rag=0.16), _lobe("b", 0.12, 0.08, 0.025, 32, at=(-0.13, 0.06)),
             _lobe("fan", 0.1, 0.16, 0.008, 33, at=(0.17, 0.0), rag=0.3)]
     pale += _crumbs(rng, 50, 0.22, 0.15)
-    metal.export_baked("sawdust_heaps", [(merged("Wet", wet), "sawdust_melt"), (merged("Pale", pale), "sawdust_dry")], size=1024, recalc_normals=True)
+    metal.export_baked("sawdust_heaps", [(merged("Wet", wet), "sawdust_soaked"), (merged("Pale", pale), "sawdust_dry")], size=1024, recalc_normals=True)
 
 
 def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None, seg=14, drift=None, t=0.0006, nv=2):
