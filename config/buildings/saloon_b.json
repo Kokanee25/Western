@@ -4,6 +4,7 @@
 	"use": {
 		"years": 8,
 		"clean": 0.35,
+		"smoking": 0.8,
 		"_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): swept each morning; the street's dust and the smoke back by noon."
 	},
 	"id": "saloon_b",

@@ -54,8 +54,10 @@ var ceiling_y := 3.0
 ## Roof leaks (#1556 M2): building-space x, the top ceiling's y, z, w the stain's radius. Old buildings only,
 ## seeded by the structure's id (the same every load).
 var leaks: Array[Vector4] = []
-## The finishes inside (walls and ceilings) take layers 4-6 (SpecBuilding keys their copies apart).
-const INSIDE_FINISHES := ["inside", "ceiling", "joists"]
+## The finishes inside take layers 4-6 (SpecBuilding keys their copies apart): the walls, the ceilings, and what's
+## overhead or stands in the rooms (an upper floor's boards seen from below, the joists and posts, the oak wainscot and
+## rails). The layers draw only on faces that look sideways or down: a floor's top is left to M3.
+const INSIDE_FINISHES := ["inside", "ceiling", "joists", "floor", "timber", "oak"]
 const DIALS_PATH := "res://config/wear_layers.json"
 static var _dials: Dictionary = {}
 

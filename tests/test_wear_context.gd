@@ -141,8 +141,9 @@ class SpecLike:
 func test_walls_inside_take_layers_four_to_six() -> void:
 	check(WearContext.inside_finish("inside") and WearContext.inside_finish("inside_work") and WearContext.inside_finish("ceiling"),
 			"the inside finishes are inside")
-	check(not WearContext.inside_finish("exterior") and not WearContext.inside_finish("floor") and not WearContext.inside_finish("framing"),
-			"the outside, the floor and the framing aren't")
+	check(WearContext.inside_finish("floor") and WearContext.inside_finish("timber"), "an upper floor's underside and the joists are")
+	check(not WearContext.inside_finish("exterior") and not WearContext.inside_finish("trim") and not WearContext.inside_finish("framing"),
+			"the outside, the trim and the framing aren't")
 	var lab: Node3D = await _build(UNDERTAKER)
 	var b: FalseFrontBuilding = lab.building
 	var c: WearContext = b.get(&"wear_context")
