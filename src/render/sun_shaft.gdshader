@@ -127,7 +127,10 @@ void fragment() {
 			lit *= 1.0 - smoothstep(0.92, 1.0, u.z);
 			vec3 p = cam + d * s;
 			float n = value_noise(p / clump_scale + vec3(0.0, TIME * 0.015, TIME * 0.01));
-			lit *= mix(1.0, n * 1.6, clump);
+			// Clumps with clear air between (#1669: `mix(1, n * 1.6, clump)` never reached 0, so every
+			// box glowed evenly and their sum read as a haze). Value noise averages 0.5: the ramp's x2 keeps
+			// the mean.
+			lit *= mix(1.0, smoothstep(0.3, 0.7, n) * 2.0, clump);
 			acc += lit;
 		}
 		acc *= run / n_steps;

@@ -180,6 +180,8 @@ func _run() -> void:
 			for i in 4:
 				await process_frame
 			var draws: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+			print("  %s%s: %d draws, %d objects (%s)" % [v, suffix, draws,
+					RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), _shaft_line(building)])
 			if cpu:
 				var ms: Array[float] = []
 				var gpu: Array[float] = []  # (#1576: the GPU's time too)
@@ -207,7 +209,7 @@ func _run() -> void:
 			var path := "%s/%s%s.png" % [out_dir, v, suffix]
 			vp.get_texture().get_image().save_png(path)
 			print(load("res://src/world/valley_region.gd").memory_line(v))
-			print("saved %s (%d draws)" % [path, draws])
+			print("saved %s (%d draws%s)" % [path, draws, _shaft_line(building)])
 	if cpu:
 		FileAccess.open(out_dir + "/cpu.txt", FileAccess.WRITE).store_string("\n".join(lines) + "\n")
 	quit()
@@ -261,3 +263,15 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 	var rl := root.get_tree().get_first_node_in_group(&"room_light")
 	if rl:
 		rl.call(&"redo")
+
+
+## The saloon's shafts now (#1669): its boxes, by kind, and its motes.
+func _shaft_line(building: Node3D) -> String:
+	var ss: Variant = load("res://src/render/sun_shafts.gd").find(self)
+	if ss == null or ss.house_of(building) == null:
+		return "no shafts"
+	var h: Variant = ss.house_of(building)
+	var kinds := {}
+	for box: Dictionary in h.boxes:
+		kinds[box.kind] = int(kinds.get(box.kind, 0)) + 1
+	return "%d shaft boxes %s, %d motes" % [h.boxes.size(), kinds, h.motes.amount if is_instance_valid(h.motes) else 0]

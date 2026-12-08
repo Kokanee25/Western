@@ -19,9 +19,14 @@ extends Resource
 ## dust (half its light gone in `half_length` metres at full dust).
 @export var fade_in := 0.12
 @export var half_length := 9.0
-## The dust hangs in clumps (metres across) this much (0 even).
+## The dust hangs in clumps (metres across) this much (0 even, 1 clear air between the clumps).
 @export var clump_scale := 0.55
-@export var clump := 0.55
+@export var clump := 0.8
+## How much of the sunlit floor's hue the shaft takes (RoomLight's sun patches: the lit floor's own
+## hue, #1669: the air the sun crosses in a room is lit by its floor too, and reads the floor's gold;
+## the tone curve bleaches a bright additive light, so the sun's own colour alone read grey-white;
+## 0 the sun's own colour, 1 the floor's whole hue).
+@export var shaft_warm := 0.8
 ## Samples along each pixel's ray inside a shaft (full; low takes `low_steps`).
 @export var steps := 8
 @export var low_steps := 4
@@ -38,6 +43,10 @@ extends Resource
 @export var gap_max := 0.3
 ## A shaft runs at most this far into the room (metres) past where its ray met something.
 @export var max_length := 14.0
+## Cells share a box only while their runs into the room agree within this (metres) plus this share
+## of the longer (#1669: one window's cells stopping on a floor and flying past its edge are two boxes).
+@export var run_tolerance := 0.3
+@export var run_tolerance_share := 0.15
 @export var overrun := 0.25
 ## The sun moves this far (degrees) before the shafts are cast again.
 @export var recast_degrees := 0.5
@@ -67,9 +76,21 @@ extends Resource
 @export var mote_drift := 0.012
 ## It settles this fast (m/s2: dust barely falls).
 @export var mote_fall := 0.0015
-## Its light: the sun's (shadowed: only in a shaft) x this; a lamp's x `mote_lamp`.
-@export var mote_gain := 2.0
-@export var mote_lamp := 0.15
+## Its light: the sun's (shadowed: only in a shaft) x this; a lamp's x `mote_lamp`. (5 since #1669: a mote now spreads
+## its light over the pixels it covers, `min_px`, where round 1 drew it as a full-bright dot.)
+@export var mote_gain := 5.0
+@export var mote_lamp := 0.0
+## Each mote's size and light vary (a hash of it): this share are big soft ones (`mote_big` times
+## the size, the same light spread wider); the light varies by up to this much either way.
+@export var mote_big_share := 0.06
+@export var mote_big := 3.5
+@export var mote_glint := 0.6
+## Out of focus near the eye: a mote nearer than `mote_focus` metres blurs to `mote_blur` of its
+## nearness (metres of disc a metre nearer), its light spread over the disc.
+@export var mote_focus := 1.6
+@export var mote_blur := 0.004
+## A mote fades over this much (metres) as it drifts out of its own shaft.
+@export var mote_edge := 0.03
 ## A mote is never drawn smaller than this many pixels (its light spread over what it covers).
 @export var mote_min_px := 1.4
 
