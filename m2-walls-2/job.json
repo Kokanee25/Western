@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-08T17:49:08+00:00",
+ "month_spend_before": 12.253493462155348,
+ "month_cap": 30.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "171",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/48118983191",
+ "branch": "claude/art-wear-m2-walls-yc304h",
+ "request": "requests/render/m2-walls-2.txt",
+ "sha": "9fb71fc66385368694eb42f20f3d903e2caa186b",
+ "published": "2026-12-08T17:49:14+00:00"
+}
