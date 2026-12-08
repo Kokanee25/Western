@@ -166,6 +166,11 @@ var library_motion := true
 ## has it. Not saved. For one run `-- --room-light=on|off`; the look address `settings.room_light`
 ## (the screenshots' --variants, the bridge's `set`).
 var room_light := true
+## The period grade (art, #1746; docs/concept/look-bible/): under the real look, a grade file
+## `config/looks/grade_<name>.json` laid over the game's light by LightLooks ("" none, the default
+## until Sean picks one). Not saved. For one run `-- --grade=<name>`; the look address
+## `settings.period_grade` (the screenshots' --variants, the bridge's `set`).
+var period_grade := ""
 ## Dust in the sunlight indoors (SunShafts, art, #1576): shafts through the windows and board gaps,
 ## motes in them. `full`, `low` (fewer motes and steps) or `off`; saved. For one run
 ## `-- --sun-dust=full|low|off`; the look address `settings.sun_dust`.
@@ -240,6 +245,8 @@ func _ready() -> void:
 			library_motion = a.substr(17) == "on"
 		elif a.begins_with("--room-light="):
 			room_light = a.substr(13) == "on"
+		elif a.begins_with("--grade="):
+			period_grade = a.substr(8)
 		elif a.begins_with("--sun-dust="):
 			set_sun_dust(StringName(a.substr(11)), false)
 		elif a.begins_with("--physics-thread="):
@@ -510,6 +517,14 @@ func set_real_look(on: bool) -> void:
 ## RoomLight on or off (it follows on its next frame). Not saved.
 func set_room_light(on: bool) -> void:
 	room_light = on
+
+
+## The period grade by name ("" none): LightLooks re-picks the light at once. Not saved.
+func set_period_grade(grade: String) -> void:
+	period_grade = "" if grade == "none" else grade
+	if is_inside_tree():
+		LightLooks.regrade(get_tree())
+	changed.emit()
 
 
 ## Dust in the sunlight indoors: full, low or off (SunShafts follows on its next frame).
