@@ -76,7 +76,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
 
 ## Open problems
-- **The valley's people tests** (#925): sample a test's odds by many starts each shifted a few frames (#1248).
+- **The valley's people tests** (#925): sample odds by starts shifted a few frames (#1248).
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667); red opens
   `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
@@ -91,7 +91,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   time: CI's glibc 2.43 sends a chaotic fall elsewhere; sample the tail locally or use a temporary workflow (#1676).
 - A dead man takes ~5 s to rest, up to ~15 s (a kneeling heap sagging); `HumanBody._lie_still` sleeps a heap creeping
   < 3 cm/s for 1 s when Jolt won't (#1676).
-- A test placing you by a body: mind E's reach (carry 1.4 m, knock 1.8 m); 0.1 m flaked.
+- A test placing you: mind E's reach (carry 1.4 m, knock 1.8 m); indoors use `floor_under`, never `ground` (the land under the floor, #1726).
 - Native plugin (#1585): lock with `sync::lock` (recovers poison), never `.lock().unwrap()`; `sort_by` floats with
   `total_cmp`; borrowed work across threads is `pool::each`, never threads spawned per call.
 - A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.
