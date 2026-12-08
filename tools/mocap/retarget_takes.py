@@ -9,7 +9,8 @@ tools/blender/retarget_motion.py's retarget (Rokoko's, Move's, Mixamo's, SMPL's,
 Uthana's skeletons are read by name). notes.json beside the takes may give a take its `rest`
 (a file of the same character, for files without one), `credit`, `trim` (the still ends' share,
 default 0.03), `strike` and `event` (as retarget_motion.py takes them), `take` (the source file
-when its name isn't <name>.<ext>), and `cut` [from, to] s of a long take to keep. Prints one line
+when its name isn't <name>.<ext>), `cut` [from, to] s of a long take to keep, and `calibrate`: false
+(the rig's fixed turns, config/mocap_rig_calibration.json, left in; --no-calibration for every take). Prints one line
 a take; writes <work>/retarget.json (the bones matched, what was cut). Written for this project.
 """
 import json
@@ -39,9 +40,9 @@ def cut_seconds(clip, a_s, b_s):
     rm._cut(clip, a, b)
 
 
-def one(path, name, work, rig, note):
+def one(path, name, work, rig, note, calibrate=True):
     names, rest, frames, src_fps = rm.read_source(path, note.get("rest"), os.path.join(work, "converted"))
-    clip, notes = rm.retarget(names, rest, frames, rig, name)
+    clip, notes = rm.retarget(names, rest, frames, rig, name, calibrate and note.get("calibrate", True))
     notes["source_fps"] = src_fps
     notes["frames_in"] = len(frames)
     if note.get("cut"):
@@ -98,7 +99,7 @@ def main(argv):
         if note.get("skip"):
             continue
         try:
-            clip, notes = one(path, name, work, rig, note)
+            clip, notes = one(path, name, work, rig, note, "--no-calibration" not in argv)
         except SystemExit as e:
             print("%s: FAILED %s" % (name, e))
             failed += 1

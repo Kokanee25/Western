@@ -104,7 +104,7 @@
   "rules": [
     {"name": "notes", "paths": ["docs/**", "**/*.md", "LICENSE*", "icon.svg*", ".gitignore", ".gitattributes"], "tests": []},
     {"name": "tools", "paths": ["tools/**"], "tests": []},
-    {"name": "the mocap cleanup (#1413)", "paths": ["tools/mocap/**", "config/mocap_clean.json", "tests/mocap/**"], "tests": ["test_mocap_clean.gd"]},
+    {"name": "the mocap cleanup (#1413)", "paths": ["tools/mocap/**", "config/mocap_clean.json", "config/mocap_rig_calibration.json", "tests/mocap/**"], "tests": ["test_mocap_clean.gd"]},
     {"name": "GPU render requests and results (#1411)", "paths": ["requests/**"], "tests": []},
     {"name": "the GPU runner's budget (#1565)", "paths": ["config/gpu_budget.json"], "tests": []},
     {"name": "other workflows", "paths": [".github/**"], "tests": []},
