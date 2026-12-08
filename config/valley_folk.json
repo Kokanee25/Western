@@ -17,7 +17,7 @@
   },
   "places": {
     "_doc": "The set's own places, added to the town's ways for the folk: each [a, b] in the set's lot (or in `lot`'s) and what it links to (another of these, or the nearest of the town's places with `nearest`).",
-    "nolaw_yard_front": {"at": [5.2, 1.6], "links": ["saloon_annex"], "nearest": true},
+    "nolaw_yard_front": {"at": [7.03, 1.6], "links": ["saloon_annex"], "nearest": true},
     "saloonb_corner_out": {"hall": "saloon", "local": [13.64, 0.95, 1.22], "links": ["saloon"], "nearest": true, "_doc": "#1213: in at saloon B's corner door (its side wall's void) to its own bar, the barkeep's by day: out on the side walk, in the doorway, along the room's front to the bar's front end (the customers' side), round it behind."},
     "saloonb_corner_in": {"hall": "saloon", "local": [11.54, 0.95, 1.22], "links": ["saloonb_corner_out"]},
     "saloonb_corner_inside": {"hall": "saloon", "local": [10.4, 0.95, 2.4], "links": ["saloonb_corner_in"], "_doc": "#1230 (main red, build 5393): the corner door's two leaves stand open into the room at right angles to it (~1 m: SpecBuilding's corner); a way from the doorway at 45 degrees to them caught the far leaf's end (Cody stuck there 130 s on CI, then you with Earl). In on the door's line to here, 1.6 m in, past their ends, then on."},
@@ -29,7 +29,7 @@
     "saloonb_cards_n": {"hall": "saloon", "local": [7.94, 0.95, 9.0], "links": ["saloonb_cards_e"], "_doc": "between the two card tables' chairs, the way round No Law's table to its far side and on to the piano corner"},
     "saloonb_room": {"hall": "saloon", "local": [4.05, 0.95, 5.4], "links": ["saloonb_bar_front", "saloonb_cards_e"], "_doc": "#1230: the room's floor by the bar, between its drinkers and the middle card table: the talkers' and the band's way, where you're put for No Law's night"},
     "saloonb_piano": {"hall": "saloon", "local": [8.0, 0.95, 11.6], "links": ["saloonb_cards_n"], "_doc": "before the piano corner (the upright at [9.8, 12.98]; #1644), the fiddler's and the pianist's way"},
-    "nolaw_yard_mid": {"at": [4.9, 8.0], "links": ["nolaw_yard_front"], "nearest": true},
+    "nolaw_yard_mid": {"at": [6.73, 8.0], "links": ["nolaw_yard_front"], "nearest": true},
     "saloonb_yard_back": {"hall": "saloon", "local": [-2.6, 0.0, 22.6], "links": ["nolaw_yard_mid"], "_doc": "#938: up saloon B's outside stair to the upper hall, through the wing onto the stage (Payday Night's band; the walk saloon B's test walks). `hall` + `local` [x, y, z] in the building's space (y under 0.05: the ground there); `stair_to` a link up a stair. Round the stair's foot by the yard's back."},
     "saloonb_stair_foot": {"hall": "saloon", "local": [-0.65, 0.0, 23.0], "links": ["saloonb_yard_back"]},
     "saloonb_landing": {"hall": "saloon", "local": [-0.6, 4.91, 14.43], "stair_to": ["saloonb_stair_foot"]},

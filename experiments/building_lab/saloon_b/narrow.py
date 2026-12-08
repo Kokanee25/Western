@@ -377,6 +377,9 @@ def valley():
         ('"sarge_walk": {"lot": "saloon", "at": [13.0, -1.0]', '"sarge_walk": {"lot": "saloon", "at": [10.0, -1.0]'),
         ('"links": ["saloonb_bar_front", "saloonb_cards"]', '"links": ["saloonb_bar_front", "saloonb_cards_e"]'),
         ('"local": [7.94, 0.95, 9.0], "links": ["saloonb_cards_e", "saloonb_room"]', '"local": [7.94, 0.95, 9.0], "links": ["saloonb_cards_e"]'),
+        # No Law's yard places on the yard's middle (its passage's line), as they were: the yard is 3.66 m wider.
+        ('"nolaw_yard_front": {"at": [5.2, 1.6]', '"nolaw_yard_front": {"at": [7.03, 1.6]'),
+        ('"nolaw_yard_mid": {"at": [4.9, 8.0]', '"nolaw_yard_mid": {"at": [6.73, 8.0]'),
     ])
     # Main Street's dressing (art's): the saloon's trough and kegs off the shorter walk's ways, and the
     # yard's things kept where they stood (its x0 moved 3.66 m west).
