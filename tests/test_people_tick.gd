@@ -49,6 +49,7 @@ func after_each() -> void:
 	HumanBody.flat_pose = true
 	HumanBody.lean_pose = true
 	HumanBody.quiet_fingers = true
+	HumanBody.native_pose = true
 	PeopleTick.cap_on = true
 	PeopleTick.cap_far_on = true
 	(load("res://config/people_tick.tres") as PeopleTickTuning).cap_middle = 12
@@ -181,6 +182,7 @@ func _run(threads: bool, shove := false) -> Array:
 		var places := []
 		for sid: StringName in man.parts:
 			places.append((man.parts[sid] as Node3D).global_transform)
+		man._pose_unlive()  # (his pose's state back from the native, to read)
 		out.append([man.limp, man._pose_now.duplicate(true), man._flinch.duplicate(true), man._favour.duplicate(true),
 				man._breath, man.physiology.blood_ml, man.physiology.pain, man.physiology.oxygen, rots, bones, seen, places])
 	for man in men:
@@ -252,6 +254,129 @@ func test_a_cheaper_tick_is_the_same_man() -> void:
 		for f: Array in (on[i][2] as Dictionary).values():
 			springing += 1 if f[0] != Vector3.ZERO else 0
 	check(springing > 0, "some flinches were still springing back when compared (%d)" % springing)
+
+
+## Step 15 (#1714): the native pose (PoseCore: the clip's frame, the joint maths and the writes for a man
+## wholly on his library clip) is the script's: men standing on their idle, walking to and fro (their
+## clips crossing as they turn), one aiming then standing again, one leaning as he talks, one flinched,
+## the first halves on the pool; their pose now, flinches, joints, the clip's frame and shares, bones,
+## parts' places and senses as with it off, within 1e-4 (f32 maths in another order), and the native did
+## the maths of most of their ticks.
+func test_the_native_pose_is_the_scripts() -> void:
+	if HumanBody.pose_core == null:
+		check(true, "no plugin: the script's pose only")
+		return
+	Settings.library_motion = true
+	Settings.people_threads = true
+	HumanBody.native_pose = true
+	await _run_lib()  # (the first in a process isn't the same as the next: what loads takes its time)
+	var on: Array = await _run_lib()
+	var runs_on: int = HumanBody._pn_men
+	HumanBody.native_pose = false
+	var off: Array = await _run_lib()
+	check(runs_on > 200, "the native worked out most of their ticks (%d men-ticks)" % runs_on)
+	check_eq(HumanBody._pn_men, 0, "and none with it off")
+	var what := ["pose", "flinch", "joints", "frame", "shares", "bones", "places", "seen", "breath", "gait"]
+	var worst_all := {}
+	for i in on.size():
+		for j in what.size():
+			var worst := _worst(on[i][j], off[i][j])
+			worst_all[what[j]] = maxf(worst_all.get(what[j], 0.0), worst)
+			check(worst < 1e-4, "man %d's %s: the same with the native pose (worst %s)" % [i, what[j], worst])
+	print("  native pose against the script's, worst: %s" % worst_all)
+
+
+## Five men on their clips for 3 s (see above); each's state at the end.
+func _run_lib() -> Array:
+	PeopleGrid.invalidate()
+	HumanBody._pn_men = 0
+	var men: Array[HumanBody] = []
+	var senses: Array[Senses] = []
+	for i in 5:
+		var man := _man("L%d" % i, Vector3(i * 1.5, 0, 0 if i < 3 else -5.0), 51 + i)
+		var se := Senses.new()
+		se.name = "Senses"
+		man.add_child(se)
+		senses.append(se)
+		men.append(man)
+	men[3].add_child(Pacer.new())
+	var back := Pacer.new()
+	back.to = Vector3(-6, 0, -5)
+	men[4].add_child(back)
+	await physics_frames(40)
+	men[1].set_pose(&"aim")
+	men[1].aim_pitch = 12.0
+	men[2].gesture_offsets = {&"forearm_r": Vector3(20, 0, 5), &"head": Vector3(0, 10, 0)}
+	await physics_frames(40)
+	men[1].set_pose(&"stand")
+	men[0]._flinch_from(&"chest", men[0].global_position + Vector3(0.1, 1.3, -0.3), Vector3(0, 0, 1), 0.4)
+	await physics_frames(5)
+	men[2].gesture_offsets = {}
+	await physics_frames(95)
+	var out := []
+	for k in men.size():
+		var man := men[k]
+		var joints := []
+		for sid: StringName in man.pivots:
+			joints.append((man.pivots[sid] as Node3D).transform)
+		var bones := []
+		if man.skeleton != null:
+			for b in man.skeleton.get_bone_count():
+				bones.append(man.skeleton.get_bone_pose(b))
+		var places := []
+		for sid: StringName in man.parts:
+			places.append((man.parts[sid] as Node3D).global_transform)
+		var seen := []
+		for other in men:
+			var kn: Dictionary = senses[k].known.get(other, {})
+			seen.append([kn.get("awareness", -1.0), kn.get("seen", false)])
+		man._pose_unlive()
+		out.append([man._pose_now.duplicate(true), man._flinch.duplicate(true), joints, man._pose_lib.duplicate(),
+				man._lib.clav_k.duplicate(), bones, places, seen, man._breath, [man.gait, man._lib.move]])
+	for man in men:
+		man.queue_free()
+	await physics_frames(2)
+	return out
+
+
+## The largest difference between two values of the same shape (INF where the shapes differ).
+func _worst(a: Variant, b: Variant) -> float:
+	if typeof(a) != typeof(b):
+		return INF
+	match typeof(a):
+		TYPE_FLOAT:
+			return absf(float(a) - float(b))
+		TYPE_VECTOR3:
+			return ((a as Vector3) - (b as Vector3)).length()
+		TYPE_QUATERNION:
+			var qa: Quaternion = a
+			var qb: Quaternion = b
+			return minf(Vector4(qa.x - qb.x, qa.y - qb.y, qa.z - qb.z, qa.w - qb.w).length(),
+					Vector4(qa.x + qb.x, qa.y + qb.y, qa.z + qb.z, qa.w + qb.w).length())
+		TYPE_TRANSFORM3D:
+			var ta: Transform3D = a
+			var tb: Transform3D = b
+			var w := 0.0
+			for c in 3:
+				w = maxf(w, (ta.basis[c] - tb.basis[c]).length())
+			return maxf(w, (ta.origin - tb.origin).length())
+		TYPE_ARRAY:
+			if (a as Array).size() != (b as Array).size():
+				return INF
+			var w := 0.0
+			for i in (a as Array).size():
+				w = maxf(w, _worst(a[i], b[i]))
+			return w
+		TYPE_DICTIONARY:
+			if (a as Dictionary).size() != (b as Dictionary).size():
+				return INF
+			var w := 0.0
+			for k: Variant in a:
+				if not (b as Dictionary).has(k):
+					return INF
+				w = maxf(w, _worst(a[k], b[k]))
+			return w
+	return 0.0 if a == b else INF
 
 
 ## Step 14: a drawn finger his skinned hand hides isn't told of its moves; shot off, it's shown, told
@@ -750,6 +875,7 @@ class Pacer:
 ## man; with the first halves on the pool and on one thread. And the plain path is what runs.
 func test_the_plain_pose_writes_are_the_loops() -> void:
 	Settings.library_motion = true
+	HumanBody.native_pose = false  # (the script's two paths compared; the native's below)
 	var plain := _man("M0", Vector3.ZERO, 41)
 	var studio := HumanBody.new()
 	studio.name = "Doc"
