@@ -1975,9 +1975,10 @@ func _judged_board_mix(id: String) -> Vector2:
 
 ## Marks a member as drawn in strips `strip` wide across `across`, or, mixed (#1707), in its own boards' widths.
 static func _mark_strips(m: StructureMember, strip: float, across: int, widths: PackedFloat32Array) -> void:
-	m.set_meta(&"strips", strip)
+	# (One board: its width is the strip's, nothing more kept on the member: #1259's memory.)
+	m.set_meta(&"strips", widths[0] if widths.size() == 1 else strip)
 	m.set_meta(&"strips_across", across)
-	if not widths.is_empty():
+	if widths.size() > 1:
 		m.set_meta(&"strips_widths", widths)
 
 

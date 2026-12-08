@@ -693,8 +693,8 @@ const MIX_LEVELS := 6
 ## so a wall, a gable or a ceiling doesn't read as one board repeated): a member `bw` wide as judged (#826) is as
 ## many boards as the entry's `board_mix` mean comes nearest, each one of MIX_LEVELS widths across the mix, picked
 ## by `key` (a column's pieces round an opening line up) and never the width of the board before (`prev[0]`, the
-## run's last level); the member is as wide as they come to, about as wide as before (the floors carry what they
-## did; the members as many). Without a mix, [bw].
+## run's last level); one board is as wide as its level (the member with it), two or more come to `bw` (the last
+## takes up the rest), so the floors carry what they did and the members are as many. Without a mix, [bw].
 static func mixed_boards(bw: float, mix: Vector2, key: String, prev: Array) -> PackedFloat32Array:
 	if mix.y <= 0.0:
 		return PackedFloat32Array([bw])
@@ -703,11 +703,30 @@ static func mixed_boards(bw: float, mix: Vector2, key: String, prev: Array) -> P
 	for j in n:
 		var h := hash(key + "/" + str(j))
 		var lv := posmod(h, MIX_LEVELS)
-		if int(prev[0]) >= 0:
+		if n > 1:
+			# (A member of several: the narrower half's three widths, then the rest wide: three splits a shape,
+			# never a neighbour alike. Six were 0.5 KB a hotel member over main's, at #1259's cap.)
+			lv = posmod(h, MIX_LEVELS / 2)
+			if j > 0:
+				lv = (int(prev[0]) + 1 + posmod(h, MIX_LEVELS / 2 - 1)) % (MIX_LEVELS / 2)
+		elif int(prev[0]) >= 0:
 			lv = (int(prev[0]) + 1 + posmod(h, MIX_LEVELS - 1)) % MIX_LEVELS
+		var w := lerpf(mix.x, mix.y, float(lv) / float(MIX_LEVELS - 1))
+		if n > 1 and j == n - 1:
+			# (Two or more: the last takes up the rest, the member as wide as judged, so its shape is shared as
+			# before: the hotel's members 1.5 KB each heavier otherwise.)
+			w = bw - _sum_w(out)
+			lv = clampi(roundi((w - mix.x) / maxf(mix.y - mix.x, 0.001) * float(MIX_LEVELS - 1)), 0, MIX_LEVELS - 1)
 		prev[0] = lv
-		out.append(lerpf(mix.x, mix.y, float(lv) / float(MIX_LEVELS - 1)))
+		out.append(w)
 	return out
+
+
+static func _sum_w(ws: PackedFloat32Array) -> float:
+	var t := 0.0
+	for w in ws:
+		t += w
+	return t
 
 
 ## The seed of a member's strip `i` (its member's `rng`, the hash of its id).
