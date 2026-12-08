@@ -91,6 +91,11 @@ var _hit_t := 0.0
 ## other end is the deform rig's drive from his arms, which no frame holds). HumanBody._pose_deform
 ## takes it with the layer's weight.
 var clav_k := {}
+## `plan`'s for `frame`: the clip's time, the joints it has of him; whether it crossed to a new clip
+## this tick (`_from` taken from `_last`).
+var _at := 0.0
+var _mask: Array = []
+var switched := false
 
 
 ## The clips, once, on the main thread (MotionClip's cache isn't for workers).
@@ -120,6 +125,8 @@ static func preload_clips() -> void:
 		var c := _clips[k] as MotionClip
 		if c != null and c.kind in [&"gait", &"idle"]:
 			_means[k] = _mean_turns(c)
+	for k: StringName in _clips:
+		_native_add(k, _clips[k])
 
 
 ## Each arm joint's mean turn over the clip (a normalised sum, the signs lined up with the first).
@@ -165,6 +172,50 @@ func choose(body: HumanBody) -> void:
 	arm_k = 1.0 + r.randf_range(-ARM_SPREAD, ARM_SPREAD)
 
 
+## Step 15 (#1714): each move's clip registered with HumanBody.pose_core as it loads (move -> its
+## index there), so the native can build his frame; and the joints' bits of a mask (ALL's order).
+static var _native := {}
+const _ALL_BITS := 0x1ffff
+
+
+static func _native_add(m: StringName, c: MotionClip) -> void:
+	var pc: Object = HumanBody.pose_core
+	if pc == null or c == null or c.frames.is_empty() or _native.has(m):
+		return
+	var chans: Array = ALL + [&"clavicle_r", &"clavicle_l"]
+	var f := PackedFloat32Array()
+	var h := PackedByteArray()
+	for fr: Dictionary in c.frames:
+		for sid: StringName in chans:
+			var q: Quaternion = fr.get(sid, Quaternion.IDENTITY)
+			f.append_array([q.x, q.y, q.z, q.w])
+			h.append(1 if fr.has(sid) else 0)
+	var mean: Dictionary = _means.get(m, {})
+	var mf := PackedFloat32Array()
+	var mh := PackedByteArray()
+	for sid: StringName in chans:
+		var q: Quaternion = mean.get(sid, Quaternion.IDENTITY)
+		mf.append_array([q.x, q.y, q.z, q.w])
+		mh.append(1 if mean.has(sid) else 0)
+	var i: int = pc.add_clip(c.fps, f, h, mf, mh)
+	if i >= 0:
+		_native[m] = i
+
+
+## `mask_for` as bits (ALL's order), for the native.
+static func mask_bits(mask: Array) -> int:
+	if mask.is_empty():
+		return 0
+	if mask == ALL:
+		return _ALL_BITS
+	var b := 0
+	for sid: StringName in mask:
+		var k := ALL.find(sid)
+		if k >= 0:
+			b |= 1 << k
+	return b
+
+
 static func clip(m: StringName) -> MotionClip:
 	return _clips.get(m) as MotionClip
 
@@ -204,6 +255,14 @@ static func move_for(pose: StringName, gait: StringName, speed: float, local: Ve
 ## This tick's frame (segment -> Quaternion) for the joints the clip has of him, or {} when it has
 ## none (and the layer's eased off). `body`: a HumanBody, its own fields only.
 func now(body: HumanBody, delta: float) -> Dictionary:
+	return frame(plan(body, delta))
+
+
+## `now`'s choices (step 15, #1714): which clip, where in it (`at`), which of him (`mask`), the
+## layer's weight and crossing; the clip, or null when he's on none (the layer easing off). `frame`
+## builds the frame from them in script, PoseCore natively (`HumanBody._pose_native_job`).
+func plan(body: HumanBody, delta: float) -> MotionClip:
+	switched = false
 	var off: bool = body.limp or body.prone or body.rising or body.stumbling > 0.0 or body.dragged_by != null \
 			or body.gait == &"limp" or body.gait == &"crawl"
 	var armed: bool = body.held_gun != null and not body.gun_holstered
@@ -222,10 +281,11 @@ func now(body: HumanBody, delta: float) -> Dictionary:
 		w = move_toward(w, 0.0, delta / EASE_S)
 		hips = -1.0
 		move = &""
-		return _last if w > 0.0 else {}
+		return null
 	if want != move:
 		if move != &"":
 			_from = _last.duplicate()
+			switched = true
 			_xf = 0.0
 		if c.kind != &"gait":
 			_t = 0.0
@@ -243,8 +303,19 @@ func now(body: HumanBody, delta: float) -> Dictionary:
 		at = fposmod(_t, length) if c.loop and length > 0.0 else minf(_t, length)
 	if force_at >= 0.0:
 		at = minf(force_at, length)
-	var f := c.sample(at)
 	hips = c.hips_at(at)
+	_at = at
+	_mask = mask
+	return c
+
+
+## The frame `plan` chose, in script: the clip's sample for his mask, his arm swing, the crossing,
+## the clavicles (`_last` and `clav_k` after); `_last` (or {}) while the layer eases off.
+func frame(c: MotionClip) -> Dictionary:
+	if c == null:
+		return _last if w > 0.0 else {}
+	var mask := _mask
+	var f := c.sample(_at)
 	var out := {}
 	var means: Dictionary = _means.get(move, {}) if absf(arm_k - 1.0) > 0.01 else {}
 	for sid: StringName in mask:
