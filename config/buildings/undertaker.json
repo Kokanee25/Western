@@ -2932,12 +2932,12 @@
 					"id": "show_sawdust",
 					"kit": "sawdust_pale",
 					"at": [
-						3.85,
+						4.05,
 						0.0,
-						5.05
+						6.2
 					],
 					"facing": 5,
-					"use": "sawdust trodden in from the workroom"
+					"use": "sawdust swept up by the workroom's door"
 				},
 				{
 					"id": "coffin_half",

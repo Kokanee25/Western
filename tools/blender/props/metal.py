@@ -403,6 +403,11 @@ FINISHES = {
     # (#1540) Dry sawdust under a rip cut: fresh pine's, fine, a little paler than the board.
     "sawdust_dry": {"kind": "coat", "color": (0.62, 0.41, 0.19), "under": (0.74, 0.55, 0.32), "rust": 0.0,
                     "rough": 0.9, "metal": 0.0, "wear": 0.3, "mottle": 0.8, "mottle_scale": 150.0, "flecks": 0.6},
+    # (#1738, U20's critic: the soaked heaps under the table in `sawdust_melt` "dark, glossy, loaf-shaped: croissants, dung or
+    # clotted blood; sawdust would be pale, loose, lower than the floor's tone"): sawdust thrown down and soaked, still sawdust's
+    # tan-brown, matte, coarse with chips.
+    "sawdust_soaked": {"kind": "coat", "color": (0.40, 0.25, 0.13), "under": (0.56, 0.40, 0.23), "rust": 0.0,
+                       "rough": 0.93, "metal": 0.0, "wear": 0.3, "mottle": 0.9, "mottle_scale": 150.0, "flecks": 0.7, "grime": 0.4},
     # (#1540) Broomcorn: the sewn broom's straws, straw-gold gone grey-brown at the worn foot.
     "broomcorn": {"kind": "coat", "color": (0.50, 0.38, 0.15), "under": (0.24, 0.18, 0.09), "rust": 0.0,
                   "rough": 0.8, "metal": 0.0, "wear": 0.6, "grain": 0.9, "grain_dark": 0.55, "grain_axis": "y"},
@@ -422,8 +427,13 @@ FINISHES = {
     # (#1709, U18's critic on U17: the table's tray "dark painted wood with decal stains, should be grey zinc": at 0.8 metal
     # the tray gives back the dark cellar and the warm lamp, so it read brown. The tray only (the cooler keeps `zinc_scrubbed`):
     # a paler grey, a third metal, so its own colour carries and the lamp still draws a sheen along it; whiter where it's scrubbed.
-    "zinc_tray": {"kind": "plate", "color": (0.53, 0.55, 0.56), "under": (0.66, 0.67, 0.68), "rust": 0.0,
-                  "rough": 0.25, "metal": 0.5, "wear": 0.4, "mottle": 0.5, "grime": 0.6},   # (#1721, U18's: "matte grey, no sheen")
+    # (#1738, U19's critic, under the lantern: the tray "warm brown wood, not a grey zinc tray, no metal sheen": at half metal
+    # it still gave back the warm planks and lamp. Its own cool grey carries it: a sixth metal, a little paler and bluer,
+    # less grime in its hollows, a soft sheen (rough 0.34) the lamp draws along it.)
+    # (#1738, U20's critic: still "a pale tan board, the same warm beige as the flags": a grey under a warm lamp is beige. Its grey
+    # cooler and a shade darker than the flags, more metal and smoother, so the lamp draws a sheen along it and it parts from them.)
+    "zinc_tray": {"kind": "plate", "color": (0.44, 0.49, 0.54), "under": (0.62, 0.66, 0.70), "rust": 0.0,
+                  "rough": 0.24, "metal": 0.4, "wear": 0.4, "mottle": 0.4, "grime": 0.3},   # (#1721, U18's: "matte grey, no sheen")
     # (#1709) The casket's broadcloth over the coffin_rect (U17's critic: "a flat matte slab, no sheen"): wool broadcloth is
     # fulled and its nap cropped and pressed, so it takes a soft sheen along a face and greys where it's rubbed (the edges).
     "broadcloth": {"kind": "coat", "color": (0.062, 0.060, 0.066), "under": (0.21, 0.20, 0.21), "rust": 0.0,
@@ -432,6 +442,15 @@ FINISHES = {
     # nap rougher so the lamp draws no gloss along it, greyer where it's rubbed at the edges and corners.
     "casket_broadcloth": {"kind": "coat", "color": (0.052, 0.050, 0.056), "under": (0.22, 0.21, 0.22), "rust": 0.0,
                           "rough": 0.68, "metal": 0.0, "wear": 0.6, "mottle": 0.35},
+    # (#1738, U19's critic on `casket_broadcloth`: still "smooth black lacquer, a hard gloss sheen on the lid, no weave"): a
+    # nap that scatters the lamp (rough 0.93, the bake's cavities rougher still), a charcoal black not a void, so the
+    # casket's form shows, and a fine twill-like mottle (a nap's tufts) that reads as cloth from the showroom's door.
+    # (#1738, Sean's showroom review: "a flat silhouette: a very dark charcoal, never pure black, with grain, dust and edge
+    # wear so the panels and bevels catch light"): lifted to charcoal, the nap's grain a fine streak along each panel, the
+    # edges rubbed to grey, a little dust on what faces up, and a soft sheen (0.84) the lamp draws along a bevel.
+    "casket_nap": {"kind": "coat", "color": (0.092, 0.088, 0.090), "under": (0.30, 0.29, 0.285), "rust": 0.0,
+                   "rough": 0.84, "metal": 0.0, "wear": 0.9, "mottle": 0.6, "mottle_scale": 420.0, "flecks": 0.2,
+                   "grain": 0.35, "grain_dark": 0.7, "grain_fine": 90.0, "grain_detail": 2.0, "dust": 0.45},
     # (#1721, U18's critic: the casket's handles "small dark bars, invisible against the black"; the reference's "bright silver
     # bar handles, its most visible feature"): silver plate kept bright on a casket for sale, a little tarnish in the hollows.
     "silver_bright": {"kind": "plate", "color": (0.76, 0.75, 0.73), "under": (0.88, 0.88, 0.86), "rust": 0.0,
@@ -475,6 +494,10 @@ FINISHES = {
 for _w in ("pine_worn", "pine_raw", "maple", "pine_fresh", "pine_heart", "pine_sap", "pine_rough"):
     FINISHES[_w + "_y"] = dict(FINISHES[_w], grain_axis="y")
     FINISHES[_w + "_z"] = dict(FINISHES[_w], grain_axis="z")
+# (#1738, U20's critic: the trestles' feet "blurred grey-blue tips with a faint halo, hovering over the boards": the bake's edge
+# wear rubbed each sole's rim to `under`, a pale line at the floor. A leg's foot is the darkest of it, scuffed with floor dirt:
+# the lowest few cm darkened (`foot_dirt`: the part's own height band, from its sole up), over the wear.)
+FINISHES["pine_worn_foot"] = dict(FINISHES["pine_worn_y"], foot_dirt=(-0.012, 0.035, 0.85))
 
 
 class G:
@@ -637,6 +660,13 @@ def _node_tree(mat, look, img, mode):
             base = g.mix(lit, base, look["under"])
             drk = g.maprange(vf.outputs["Color"], 0.3, 0.12, 0.0, look["flecks"])
             base = g.mix(drk, base, tuple(c * 0.55 for c in look["color"]))
+        if look.get("dust"):
+            # (#1738) Dust settled on what faces up (Blender's +Z, the game's up), in soft drifts: a pale grey over the colour.
+            nz = g.N.new("ShaderNodeSeparateXYZ")
+            g.L.new(geo.outputs["Normal"], nz.inputs[0])
+            up = g.maprange(nz.outputs["Z"], 0.55, 0.95)
+            dd = g.math("MULTIPLY", up, g.maprange(g.noise(obj, 9.0, 4.0), 0.35, 0.7, 0.2, look["dust"]), True)
+            base = g.mix(dd, base, look.get("dust_tone", (0.26, 0.25, 0.23)))
         if look.get("tarnish"):
             base = g.mix(g.math("MULTIPLY", cav, look["tarnish"]), base, (0.22, 0.15, 0.07))
         if look.get("craze"):
@@ -649,6 +679,11 @@ def _node_tree(mat, look, img, mode):
             # (ice's cracks catch the light: bright lines, `craze_light`, #1477; crazed varnish and crepe dark ones)
             base = g.mix(line, base, look["under"] if look.get("craze_light") else tuple(c * 0.55 for c in look["color"]))
         worn = g.mix(wear, base, look["under"])
+        if look.get("foot_dirt"):
+            f0, f1, k = look["foot_dirt"]
+            fz = g.N.new("ShaderNodeSeparateXYZ")
+            g.L.new(obj, fz.inputs[0])
+            worn = g.mix(g.maprange(fz.outputs["Z"], f1, f0, 0.0, k), worn, (0.035, 0.026, 0.018))
         if look.get("rust"):
             spots = g.maprange(g.noise(obj, 260.0, 5.0, 0.6), 0.62, 0.78, 0.0, look["rust"])
             worn = g.mix(g.math("MULTIPLY", spots, g.math("ADD", wear, g.math("MULTIPLY", cav, 0.5))), worn, (0.24, 0.12, 0.05))

@@ -498,7 +498,10 @@ U7 = [
     {"id": "trimmings", "kit": "handle_board", "at": [3.31, 1.75, 2.3], "facing": 90, "use": "the sample board of coffin handles and plates"},
     {"id": "linen_table", "kit": "table", "fit": [1.0, 0.75, 0.55], "at": [9.3, 0.0, 1.8], "facing": 270, "use": "linens laid out for the bereaved"},
     {"id": "linens", "kit": "linen_pile", "on": "linen_table", "at": [9.3, 0.0, 1.8], "facing": 270},
-    {"id": "show_sawdust", "kit": "sawdust_pale", "at": [3.85, 0.0, 5.05], "facing": 5, "use": "sawdust trodden in from the workroom"},
+    # (#1738, Sean's showroom review: "where families choose: tidy and respectful, no shavings": the heap swept back through
+    # the door into the workroom's floor, clear of the stair's strip (x 2.7-3.6) and the walk to the hatch (x 4.4-5.4); the
+    # same body, so the valley's count and order (#1741) stand.)
+    {"id": "show_sawdust", "kit": "sawdust_pale", "at": [4.05, 0.0, 6.2], "facing": 5, "use": "sawdust swept up by the workroom's door"},
     # The workroom: a coffin half made on the trestles under the yard window, shavings round it; clamps on the front wall over
     # a second stack of boards; shavings under the bench, a nail keg at its end; sawdust trodden up from the hatch; a finished
     # pine coffin on the floor by the back wall; a pail of water by the stove for the glue.

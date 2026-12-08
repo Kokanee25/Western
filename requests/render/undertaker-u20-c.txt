@@ -1,0 +1,2 @@
+# #1738 U20 round 2: after its critic: the trestles' feet dirty (not a pale rim at the floor), the soaked heaps pale, flat and matte, the tray cooler grey
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=embalming,embalming_shelves,pump_close,showroom,showroom_coffins,parlour
