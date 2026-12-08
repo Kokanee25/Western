@@ -240,5 +240,32 @@ func test_game_feet_where_the_cleanup_put_them() -> void:
 		MotionClip._cache.erase(id)
 		m.global_position = Vector3.ZERO
 		await physics_frames(15)
+	# A clip that creeps slower than walking would cast (2.4 cm/s, 0.4 mm a tick) toward a wall
+	# stops at it, as a walk would, not through it.
+	m.stop_clip()
+	m.global_rotation.y = 0.0
+	m.global_position = Vector3.ZERO
+	await physics_frames(15)
+	var wall := StaticBody3D.new()
+	wall.collision_layer = Layers.WORLD
+	var ws := CollisionShape3D.new()
+	var wb := BoxShape3D.new()
+	wb.size = Vector3(4, 3, 0.2)
+	ws.shape = wb
+	wall.add_child(ws)
+	wall.position = Vector3(0, 1.5, -0.6)
+	world.add_child(wall)
+	var slow: Dictionary = _clip(mc, 601)
+	for i in 601:
+		slow.root[i] = [0.0, 0.0, -0.024 * float(i) / FPS]
+	var sc := MotionClip.new()
+	sc._read(&"test_mocap_feet/creep", slow)
+	MotionClip._cache[&"test_mocap_feet/creep"] = sc
+	m.play_clip(&"test_mocap_feet/creep")
+	while m.clip_playing():
+		await physics_frames(1)
+	MotionClip._cache.erase(&"test_mocap_feet/creep")
+	# The wall's near face is 0.5 m ahead; his walking sphere (0.26 m) stops 0.24 m on.
+	check(m.global_position.z > -0.26 and m.global_position.z < -0.2, "a slow clip stops at a wall (%.3f m on, 0.24 m to it, 0.48 m asked)" % -m.global_position.z)
 	world.queue_free()
 	await physics_frames(1)

@@ -445,12 +445,13 @@ var _clip_speed := 1.0
 var _clip_loop := false
 var _clip_last := {}  ## its last frame (to ease out of)
 var _clip_hips := -1.0
-var _clip_owed := Vector3.ZERO  ## the clip's travel not yet walked (m, world): a tick's too small for _slide (#1704)
+var _clip_checked := Vector3.ZERO  ## where a cast last put him on the clip's travel (#1704)
+var _clip_at := Vector3.ZERO  ## where the clip's travel left him last tick
 var _clip_hold := 0.0  ## s the clip stands where it is: his boot stopped on something that held
 var _clip_opts := {}  ## "travel": false (he stays put; whoever plays it moves him)
 var _clip_struck := {}  ## StructureMember -> true: struck once this clip
 var _clip_part_was := {}  ## striking part -> its global transform last tick
-const CLIP_LEAST_MOVE := 1e-5  ## m: a played clip's travel under this a tick is owed, not cast (#1704)
+const CLIP_CHECK_M := 0.005  ## a played clip's slow travel is cast once it adds up to this (m, #1704)
 const CLIP_BLOW_MASS := 8.0  ## kg behind a kicking boot (the chair lab's: a leg's share of him)
 ## His own way of walking (WalkStyles, config/walks.json): a clip played looped while he walks,
 ## its rate following his speed, his walking doing the moving. Empty: the swinging gait.
@@ -2766,7 +2767,7 @@ func drag_toward(holder: Vector3, delta: float) -> void:
 
 
 ## Move by `motion` (flat), stopping at and sliding along whatever's in the way. Motion under
-## `least` (m) isn't cast (a played clip's slow sway casts down to a hundredth of a mm, #1704).
+## `least` (m) isn't cast (a played clip's slow path is cast down to a hundredth of a mm, #1704).
 func _slide(motion: Vector3, least := 0.0005) -> Vector3:
 	var space := World.space(self)
 	var shape := SphereShape3D.new()
@@ -3283,7 +3284,8 @@ func play_clip(clip_name: StringName, speed := 1.0, loop := false, opts := {}) -
 	_clip_struck.clear()
 	_clip_part_was.clear()
 	_clip_hips = -1.0
-	_clip_owed = Vector3.ZERO
+	_clip_checked = global_position
+	_clip_at = global_position
 	return c.length()
 
 
@@ -3329,24 +3331,31 @@ func _clip_now(delta: float) -> Dictionary:
 	# that frame, his turning in it carried by his pelvis's turn, so the node never turns with
 	# the clip), walked as a step is (stopped by walls and people; then his feet on whatever's
 	# under him). All of it from the first tick, not eased in (#1704: the clip's feet stand where
-	# its root puts them, so travel lost to the ease slid them, the carry's 5 cm). Cast however
-	# slow (walking's _slide skips under half a mm a tick: the knock's sway was never walked); a
-	# tick's travel too small even for that is owed and walked once it adds up; what a wall stops
-	# is let go.
+	# its root puts them, so travel lost to the ease slid them, the carry's 5 cm), however slow
+	# (walking's _slide skips under half a mm a tick: the knock's sway was never walked). A slow
+	# tick (a sway, a seated man's shift) moves him as it is, and the slow path is cast once it
+	# adds up to CLIP_CHECK_M, so no wall is crept through (a cast and five rays a tick for every
+	# card player's sway was over the table's budget).
 	var d := c.root_at(t1) - c.root_at(t0) if t1 >= t0 else c.root_at(t1) + (c.root_at(len) - c.root_at(t0))
 	d.y = 0.0
-	if not rising and not prone and not (stumbling > 0.0):
-		if _clip_opts.get("travel", true):
-			_clip_owed += global_basis * d
-		if _clip_owed.length() > 1e-5:
-			var moved := _slide(_clip_owed, CLIP_LEAST_MOVE)
-			var left := _clip_owed - moved
-			_clip_owed = left if left.length() < CLIP_LEAST_MOVE else Vector3.ZERO
-			if moved.length() > 0.0:
-				_snap_to_ground()
-				move_speed = moved.length() / maxf(delta, 1e-4)
-				gait = &"walk" if move_speed >= 0.05 else gait
-				_moved_this_tick = true
+	if not rising and not prone and not (stumbling > 0.0) and d.length() > 1e-6 and _clip_opts.get("travel", true):
+		var step := global_basis * d
+		if global_position.distance_to(_clip_at) > 1e-4:
+			_clip_checked = global_position  # something else moved him (and cast its own way)
+		var from := global_position
+		var to := from + step
+		if step.length() < 0.0005 and to.distance_to(_clip_checked) < CLIP_CHECK_M:
+			global_position = to
+		else:
+			global_position = _clip_checked
+			_slide(to - _clip_checked, 1e-5)
+			_snap_to_ground()
+			_clip_checked = global_position
+		_clip_at = global_position
+		var moved := Vector3(global_position.x - from.x, 0.0, global_position.z - from.z)
+		move_speed = moved.length() / maxf(delta, 1e-4)
+		gait = &"walk" if move_speed >= 0.05 else gait
+		_moved_this_tick = true
 	_clip_hips = c.hips_at(t1)
 	_clip_last = c.sample(t1)
 	for ev: String in c.events_between(t0, t1):
