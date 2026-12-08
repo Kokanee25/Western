@@ -229,6 +229,9 @@ func setup() -> String:
 	# (pose=off: step 15's native pose off, its A/B, #1714: the library men's pose in script.)
 	HumanBody.native_pose = String(opts.get("pose", "")) != "off"
 	record["pose"] = HumanBody.native_pose
+	# (look=off: step 16's native look off, its A/B, #1717: the look's maths in script.)
+	Senses.native_look = String(opts.get("look", "")) != "off"
+	record["look"] = Senses.native_look
 	record["cap_far"] = PeopleTick.cap_far_on
 	Prof.on = true
 	PhysicsWindow.add_to(get_tree().root)  # the frame as window, step and rest (per_system_ms)
