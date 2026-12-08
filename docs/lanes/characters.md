@@ -40,9 +40,10 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   Stand-ins for the four mission clips in `tests/mocap/`. The game plays a clean take exactly (#1704); `film.gd
   --measure` finds contacts afresh, so its slide reads a cm or two over the report's.
   Traps: seated takes skip balance (hips < 0.72 legs); a take leaning on a wall or bar needs `"balance": false`.
-  **Heels down** (#1728): the retarget levels the source's foot line; every retargeted clip redone; `MocapClean.soles`
-  checks each stance (report, bake, `test_body_builds.gd`); a foot truly on its toes: `"tiptoe"` in notes. Open:
-  walk_angry cleans badly (as on main); the carry stand-in's last 4 frames slide 5 cm. `cmu_gait/` not redone.
+  **Heels down, soles flat** (#1728, #1739): the retarget levels the foot's line and reads its roll where the
+  take stands it flat (`calibrate_soles.py`: a family's fallback); every retargeted clip redone; `MocapClean.soles`
+  checks each stance (report, bake, `test_body_builds.gd`); a foot not flat in its capture: `"tiptoe"` in notes.
+  Open: walk_angry cleans badly (as on main); the carry stand-in's last 4 frames slide 5 cm. `cmu_gait/` not redone.
 - **Builds and loads** (#1697; MOCAP.md "Builds and loads"): `clean_takes.sh` ends with `bake_builds.gd`: each take
   as `<take>@<build>.json` (thin, stocky, heavy; average = the take); a man plays his card's (`BodyBuilds`; rerun
   `tools/mocap/builds_from_cards.py` when the cards change). `LoadLean` (`HumanBody.burden.carry(kg, how)`) leans live;

@@ -65,7 +65,10 @@ tools/mocap/film.sh build/mocap/2026-12-14 [--only=knock_door_01]  # before | af
    Uthana's skeletons are read by name), the still ends trimmed → `build/mocap/<date>/raw/<take>.json`. The foot (#1728):
    the source's ankle-to-toe-joint line slopes down in its rest (Mixamo ~30°, CMU ~13-20°) while our
    foot's line is its level sole, so the source's line is levelled before it's matched (a rest stands
-   on flat soles): his heel is down where the capture's is.
+   on flat soles): his heel is down where the capture's is. Its roll about that line (Sean, #1739: CMU's
+   rests put the soles 6-27° onto their outside edges) is read from the take where it stands a foot flat
+   and taken out (`level_soles_of`; a take that never does, its rig family's: `calibrate_soles.py`;
+   `"level_soles": false` in notes keeps the source's).
 2. **Clean** (headless Godot, `tools/mocap/mocap_clean.gd`, on the game's own rig, so what it fixes is
    what the game plays): jitter off by a speed-adaptive filter (a still hand smoothed hard, a draw or a
    blow keeps its speed); the feet's contacts found; a **physics filter** (a "flight" too flat for a body
@@ -81,7 +84,7 @@ tools/mocap/film.sh build/mocap/2026-12-14 [--only=knock_door_01]  # before | af
    `tools/characters/fetch_private.sh`; `--model=shared` for the shared anatomy) → `assets/animations/mocap/<date>/<take>.json`, which `HumanBody.play_clip`
    plays as `mocap/<date>/<take>`.
 3. **Report**: one line a take (slide, under the floor, jitter, snap, off balance; before → after; and
-   heels down: each stance's sole within `contact.flat_deg` of flat between heel strike and heel rise,
+   heels down: each stance's sole within `contact.flat_deg` of flat, along and across, between heel strike and heel rise,
    #1728) and
    `build/mocap/<date>/report.json` (also each take's knees: `knee_extra_bend_deg`, `knee_turned_deg`,
    `knee_let_slide_m`, `floor_raised_m`). It exits 1 if a take still slides over 5 cm, sinks over 1 cm or stands on tiptoe where its capture doesn't:
