@@ -276,7 +276,7 @@ spec["use_points"] = [
     {"id": "choose", "use": "buy", "who": "anyone", "at": [5.4, FLOOR, 2.0], "look": [4.4, 2.0], "_doc": "the bereaved among the coffins"},
     {"id": "watch_street", "use": "watch", "who": "anyone", "at": [7.95, FLOOR, 0.75], "look": [7.95, -8.0]},
     {"id": "mourn_1", "use": "sit", "who": "anyone", "at": [0.55, FLOOR, 1.2], "look": [1.6, 2.8], "_doc": "the parlour's chairs round the walls"},
-    {"id": "mourn_2", "use": "sit", "who": "anyone", "at": [2.75, FLOOR, 1.0], "look": [1.6, 2.8]},
+    {"id": "mourn_2", "use": "sit", "who": "anyone", "prop": "chair_3", "at": [2.75, FLOOR, 1.0], "look": [1.6, 2.8]},
     {"id": "view", "use": "stand", "who": "anyone", "at": [2.5, FLOOR, 3.3], "look": [1.6, 3.0], "_doc": "beside the bier"},
     {"id": "bench", "use": "work", "who": "undertaker", "at": [by_bench(-0.25, 0.73)[0], FLOOR, by_bench(-0.25, 0.73)[1]], "look": by_bench(-0.3, -0.3), "tool": "bench", "_doc": "planing at the long bench, out in the workroom (#1675: off the front wall; west of the middle, clear of the carcass's east trestle)"},
     {"id": "lid", "use": "work", "who": "undertaker", "at": [3.2, FLOOR, 7.6], "look": [3.9, 7.6]},  # (#1511: the trestles moved to x 1.9; #1646: to 3.9, out of the lumber room)
@@ -431,6 +431,8 @@ U6 = [
     # coffin's head; a stand of dried flowers by the window.
     {"id": "chair_1", "kit": "chair", "at": [2.85, 0.0, 1.85], "facing": 270, "use": "a mourner's chair facing the bier"},
     {"id": "chair_2", "kit": "chair", "at": [2.85, 0.0, 2.55], "facing": 270},
+    # (#1702, U17's critic: "the row of family chairs missing": a third in the row, at its head (the foot's the `view` place))
+    {"id": "chair_3", "kit": "chair", "at": [2.75, 0.0, 1.0], "facing": 270},   # (under `mourn_2`, a sit place with no chair till now)
     {"id": "side_table", "kit": "table", "fit": [0.55, 0.72, 0.42], "at": [1.6, 0.0, 1.15], "facing": 0, "use": "a side table at the coffin's head"},
     {"id": "card", "kit": "mourning_card", "on": "side_table", "at": [1.6, 0.0, 1.17], "facing": 0, "use": "the dead's mourning card on its easel"},
     {"id": "flowers", "kit": "flower_stand", "at": [2.8, 0.0, 0.45], "facing": 0, "use": "a stand of dried flowers by the window"},

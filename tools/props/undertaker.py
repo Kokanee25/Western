@@ -211,14 +211,15 @@ def bier():
     y = TRESTLE_H + 0.03
     # The pall (#1474): black crepe over the boards, falling to the floor in folds all round (model `bier`).
     drape = drawn(member("drape", "trim", [2.3, 0.012, 0.86], [0, y + 0.006, 0], wood="canvas"), "bier", "Drape")
+    drape["dress"] = [baked("bier", "Fringe")]   # (#1702) its silvered fringe along the edge
     ms.append(drape)
-    return prop("bier", "The parlour's bier (#1181): two trestles carrying two boards, a black crepe pall over them falling to the floor in folds all round, deeper at the corners (baked, tools/blender/props/undertaker.py) (the period's bier cloth was a black or purple wool or crepe). The coffin is `coffin_hex_open`, set on top (y %.2f). 9 physics bodies. Written by tools/props/undertaker.py." % (TRESTLE_H + 0.03),
+    return prop("bier", "The parlour's bier (#1181): two trestles carrying two boards, a black crepe pall over them falling to the floor in deep folds all round, deeper at the corners, a silvered fringe along its edge (#1702) (baked, tools/blender/props/undertaker.py) (the period's bier cloth was a black or purple wool or crepe). The coffin is `coffin_hex_open`, set on top (y %.2f). 9 physics bodies. Written by tools/props/undertaker.py." % (TRESTLE_H + 0.03),
                 ms, wood="weathered_pine")
 
 
 # --- The workroom ----------------------------------------------------------------------------------
 BENCH_TOOLS = ("Board", "Plane", "Iron", "Square", "Mallet", "Offcuts", "Curls", "Planes", "Handles", "Tin", "Nails")   # bench_tools' parts on its top (the bake's)
-BENCH_UNDER = ("Tote", "UnderOffcuts", "UnderCurls")   # (#1547) on its lower shelf
+BENCH_UNDER = ("Tote", "UnderOffcuts", "UnderHeap", "UnderCurls")   # (#1547) on its lower shelf (#1702: piled: boards, a heap of offcuts and ends)
 
 
 def workbench():
@@ -246,7 +247,7 @@ def workbench():
     shelf = drawn(member("shelf", "furniture_top", [L - 0.3, 0.025, W - 0.18], [0, 0.17, 0], look=RAW), "bench_tools", "Shelf")
     shelf["dress"] = [baked("bench_tools", p) for p in BENCH_UNDER]
     ms.append(shelf)
-    return prop("workbench", "The cabinetmaker-undertaker's bench (#1181; refs: Roubo's and the Peterborough Museum's joiner's benches, the 1880s Sears catalogue's): 2.4 m long, 0.7 deep, 0.86 high, four stout pine legs, aprons and ends handled dark (baked, #1552), a lower shelf, a top of three oak planks 70 mm thick (baked, #1547: worked dark, dented, glue-stained; #1552: dished where it's planed, kerfed along its front, worn paler there) with its tool well along the back, a quick-screw vise (a jaw, screw and guide) at the left end, bench dogs, and on it (baked, #1511, #1547) a coffin's side board being planed, a wooden jack plane on it and its shavings heaped, a fore plane, a smoothing plane and a rabbet, a try square, a mallet, four chisels, a marking gauge, a pencil, a tin of coffin nails and offcuts; on the shelf under it a tool tote, a jointer plane, offcuts and an oil can. 12 physics bodies. Written by tools/props/undertaker.py.",
+    return prop("workbench", "The cabinetmaker-undertaker's bench (#1181; refs: Roubo's and the Peterborough Museum's joiner's benches, the 1880s Sears catalogue's): 2.4 m long, 0.7 deep, 0.86 high, four stout pine legs, aprons and ends handled dark (baked, #1552), a lower shelf, a top of three oak planks 70 mm thick (baked, #1547: worked dark, dented, glue-stained; #1552: dished where it's planed, kerfed along its front, worn paler there) with its tool well along the back, a quick-screw vise (a jaw, screw and guide) at the left end, bench dogs, and on it (baked, #1511, #1547) a coffin's side board being planed, a wooden jack plane on it and its shavings heaped, a fore plane, a smoothing plane and a rabbet, a try square, a mallet, four chisels, a marking gauge, a pencil, a tin of coffin nails and offcuts; on the shelf under it (#1702: piled) a tool tote, coffin boards stacked along its back and out past its end, a jointer on a heap of offcuts, a fore plane on its side, short ends, curls and an oil can. 12 physics bodies. Written by tools/props/undertaker.py.",
                 ms, wood="oak", splits_below=0.4)
 
 
@@ -258,7 +259,7 @@ def tool_rack():
     # (model `tool_rack`), a pine peg rail and the tools hung straight on the wall boards, no panel behind them.)
     L, H, T = TOOL_RACK
     rail = drawn(member("rail", "post", [L, H, T], [0, 0, T * 0.5], wood="weathered_pine"), "tool_rack", "Rail")
-    rail["dress"] = [baked("tool_rack", p) for p in ("Pegs", "Shelf", "Templates", "Wood", "Steel", "Blades", "Teeth", "Strap", "Nuts")]   # (#1652: the saws' blades their own part; #1675 their teeth)
+    rail["dress"] = [baked("tool_rack", p) for p in ("Pegs", "Shelf", "Templates", "Wood", "Steel", "Blades", "Teeth", "Gullets", "Strap", "Nuts")]   # (#1652: the saws' blades their own part; #1675 their teeth; #1702 the gullets' line)
     return prop("tool_rack", "His tools on the wall (#1181; #1520 baked, tools/blender/props/undertaker.py): a pine peg rail over the bench and, hung on its pegs straight on the wall boards, two coffin-lid templates, two panel saws, a brace, a drawknife, a claw hammer, a try square, a row of firmer chisels in a leather strap, and a jack and a smoothing plane on a shelf over its end (Disston's, Sargent's and Greenlee's lists of the 1880s). Hung on a nail at each end. 1 physics body. Written by tools/props/undertaker.py.",
                 [rail], wood="weathered_pine", hangs={"nails": [[-0.8, 0.0, 0.004], [0.8, 0.0, 0.004]]}, drawn_bounds=True)
 

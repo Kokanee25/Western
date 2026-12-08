@@ -1,0 +1,2 @@
+# #1702 U17: after the fixes: the coffins (two boards a side, tarnished plate), the bier's pall and the parlour's chairs, the bench's shelf and the saws' teeth
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=showroom,showroom_coffins,counter,parlour,rack,coffins,store_west,bench,bench_close,workroom_east

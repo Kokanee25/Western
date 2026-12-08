@@ -1,0 +1,2 @@
+# #1702 U17: the undertaker's other rooms before the fixes (the showroom and parlour, the cellar's props, the front), for the blind critic; and the workroom's bench views
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=front,porch,showroom,showroom_coffins,showroom_front,counter,parlour,coffins,rack,store_west,embalming,embalming_shelves,pump_close,ice,ice_bin
