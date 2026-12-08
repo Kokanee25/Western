@@ -407,6 +407,26 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   between the bench's west end and the carcass's head. Views re-aimed: `bench`, `bench_close` (back to 8.0),
   `workroom_east`, `workroom_west`.
 
+## U17, the bench's shelf, the saws' teeth, the other rooms' worst props (#1702)
+
+Sean, 2026-12-07: done with the curls (they stay as U16 left them).
+- **The saws' teeth never drew:** `common.slab` fans its faces from the outline's middle, so on a 0.6 m blade the notches away
+  from the middle folded over and filled in, whatever their size (U10-U16's "toothless"). `_saw` cuts the blade to the root
+  line and makes each tooth its own triangle (`pitch`, `depth`); the wall saws' 7 and 6 mm deep, a dark gullet line under the
+  filed band (`Gullets`, `japanned`). Any outline with notches along a long edge: don't `slab` it whole.
+- **The bench's shelf** ("a bare stretcher frame"): coffin boards stacked along its back and out past its east end between the
+  legs, a jointer on a heap of offcuts (`UnderHeap`), a fore plane on its side, short ends, curls, in fresh pine.
+- **The other rooms' critic** (`results/2026-12-08_undertaker_u17/critic_raw.md`, GPU ~$0.039; `porch`, a new view of the front):
+  front 35%, showroom 45%, parlour 25%, coffin store 40%, embalming 55%, ice 35%. Its top five props: the parlour's open coffin
+  empty on "a black block", no mirror or clock; the stock coffins "cardboard blocks, no seams"; the ice "glass boxes with soap
+  inside"; the black cloth coffin a matte slab and every handle "white plastic bars"; the embalming table dark wood (not zinc)
+  and the pump an oversized copper urn. Fixed: a coffin's side two boards with an open joint (`_walls`); `silver` greyer and
+  tarnished (0.58, metal 0.6; shared: other buildings' props take it when next baked); the bier's pall folded deeper with a
+  silvered `fringe`; `chair_3` under `mourn_2` (a sit place with no chair). Left: the ice (seven rounds, U3-U9), the zinc table
+  and pump, the cloth coffin's sheen and trim, the sign, the window display (no coffin shows in either window; the blinds),
+  the mirror draped in crape and a clock, the dead in the coffin (a body is gameplay's). Not the props': the cellar's even
+  orange light, smooth stone, tile-grid flags; upstairs' narrow vertical boards.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
