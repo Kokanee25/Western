@@ -1,0 +1,53 @@
+{
+ "_doc": "Each video-to-motion rig's fixed turn per segment (x, y, z, w; in the segment's own frame, taken out of the source bone's rest by tools/blender/retarget_motion.py), from tools/mocap/calibrate_rig.py on takes of known clips (#1704).",
+ "soma": {
+  "takes": [
+   "carry_shoulder",
+   "deal_cards",
+   "kick_chair",
+   "knock_door"
+  ],
+  "held_out_deg": [
+   27.0,
+   21.8
+  ],
+  "segments": {
+   "neck": [
+    0.0991,
+    0.0019,
+    0.04573,
+    0.99402
+   ],
+   "head": [
+    -0.13384,
+    -0.05589,
+    -0.06741,
+    0.98713
+   ],
+   "upper_arm_l": [
+    -0.00142,
+    -0.3803,
+    0.03876,
+    0.92405
+   ],
+   "upper_arm_r": [
+    0.02169,
+    0.26294,
+    -0.05531,
+    0.96298
+   ],
+   "hand_l": [
+    -0.12961,
+    -0.16407,
+    0.04076,
+    0.97705
+   ],
+   "hand_r": [
+    -0.15737,
+    0.15235,
+    -0.01509,
+    0.9756
+   ]
+  }
+ }
+}
