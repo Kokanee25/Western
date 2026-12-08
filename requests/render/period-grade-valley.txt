@@ -1,0 +1,2 @@
+# #1746 the period grades' sheet in the valley: saloon B at night, Main Street at golden hour, a man close up in saloon B (one load, four grades). The church nave is period-grade-sheet's (already the valley's).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,street_golden,man_close --variants=now:grade=0;A:grade=1;B:grade=2;C:grade=3

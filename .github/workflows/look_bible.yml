@@ -1,0 +1,50 @@
+# The look bible's pictures (#1746, tools/look_bible_fetch.py): Wikimedia Commons' image host can't be
+# reached from the workspace, so every public-domain reference in docs/concept/look-bible/refs.json
+# not yet in that folder is fetched here, downscaled to 1200 px wide at most, and committed back to
+# the branch that asked ([skip ci]; a push made with the run's token starts no workflow).
+name: Look bible fetch
+
+on:
+  push:
+    branches: ["claude/art-period-grade*", "claude/art-look-bible*"]
+    paths: ["docs/concept/look-bible/refs.json", ".github/workflows/look_bible.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: look-bible-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow
+      - name: Fetch
+        run: python3 tools/look_bible_fetch.py 2>&1 | tee build-look-bible.log
+      - name: Downscale
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          from PIL import Image
+          for p in pathlib.Path("docs/concept/look-bible").glob("*.jpg"):
+              im = Image.open(p)
+              if im.width > 1200:
+                  im.convert("RGB").resize((1200, round(im.height * 1200 / im.width)), Image.LANCZOS).save(p, quality=88)
+          PY
+      - name: Commit back
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/concept/look-bible/*.jpg
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "Look bible: public-domain references fetched (#1746) [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -q && git push && break; sleep $((i * 5)); done

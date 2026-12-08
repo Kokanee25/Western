@@ -14,6 +14,10 @@ const GAME := "res://config/looks/light_game.json"
 ## The real look's own light (docs/briefs/red-dead.md R1): its night_values and day_values go over
 ## the game's while Settings.real_look is on, so the painted look's numbers stay as they are.
 const REAL := "res://config/looks/real_light.json"
+## The period grades (#1746, docs/concept/look-bible/): Settings.period_grade names one, and its file
+## (config/looks/grade_<name>.json: `values` for every hour, `day_values`, `night_values`) goes over
+## the real look's light, only while the real look is on. None by default until Sean picks.
+const GRADES := ["remington", "albumen", "bierstadt"]
 const FILES := ["res://config/looks/light_a.json", "res://config/looks/light_b.json", "res://config/looks/light_c.json"]
 const NAMES := ["the game's (B by day, C at night)", "today's old light", "A (subtle)", "B (middle)", "C (strong)"]
 const ARG_NAMES := ["game", "today", "a", "b", "c"]
@@ -33,6 +37,8 @@ var _blend := -1.0  # the day-to-night blend last applied (the game's light), -1
 var _since := 0.0
 ## Whether the blend last applied was the real look's (Settings.real_look).
 static var _real := false
+## The period grade last applied (Settings.period_grade).
+static var _grade := ""
 
 
 func _ready() -> void:
@@ -47,6 +53,7 @@ func _ready() -> void:
 	# The real look switched: its own light (REAL) on or off at once, before a preset's later
 	# values go over it (the screenshots' variants set settings.real_look first).
 	_real = Settings.real_look
+	_grade = Settings.period_grade
 	Settings.changed.connect(_on_settings)
 
 
@@ -56,9 +63,10 @@ func _exit_tree() -> void:
 
 
 func _on_settings() -> void:
-	if Settings.real_look == _real or not is_inside_tree():
+	if (Settings.real_look == _real and Settings.period_grade == _grade) or not is_inside_tree():
 		return
 	_real = Settings.real_look
+	_grade = Settings.period_grade
 	if current == 0:
 		pick(get_tree(), 0)
 		_blend = night_share(get_tree())
@@ -85,6 +93,14 @@ func _process(delta: float) -> void:
 	Prof.stop(&"light_looks", p)
 
 
+## The period grade switched (Settings.set_period_grade): the game's light picked again over it now,
+## without waiting for a LightLooks node (the screenshots' variants run without one's _process).
+static func regrade(tree: SceneTree) -> void:
+	_grade = Settings.period_grade
+	if current == 0 and Settings.real_look:
+		pick(tree, 0)
+
+
 ## Every address any look sets.
 static func addresses() -> PackedStringArray:
 	var out := PackedStringArray()
@@ -95,6 +111,10 @@ static func addresses() -> PackedStringArray:
 	sets.append(LookPreset.load_file(GAME).get("day_values", {}))
 	sets.append(LookPreset.load_file(REAL).get("night_values", {}))
 	sets.append(LookPreset.load_file(REAL).get("day_values", {}))
+	for g: String in GRADES:
+		var gf := LookPreset.load_file(grade_path(g))
+		for part in ["values", "day_values", "night_values"]:
+			sets.append(gf.get(part, {}))
 	for values: Dictionary in sets:
 		for a: String in values:
 			if not a in out:
@@ -162,6 +182,14 @@ static func blended(tree: SceneTree, t: float, prefix := "") -> Dictionary:
 		var real := _file(REAL)
 		night.merge(real.get("night_values", {}), true)
 		day.merge(real.get("day_values", {}), true)
+		# The period grade over that (#1746): its every-hour values on both ends, then its own ends.
+		if Settings.period_grade != "" and FileAccess.file_exists(grade_path(Settings.period_grade)):
+			var grade := _file(grade_path(Settings.period_grade))
+			var both: Dictionary = grade.get("values", {})
+			night.merge(both, true)
+			day.merge(both, true)
+			night.merge(grade.get("night_values", {}), true)
+			day.merge(grade.get("day_values", {}), true)
 	var day_only: Array = game.get("day_only", [])
 	var steps := grade_steps()
 	var out := {}
@@ -183,6 +211,10 @@ static func blended(tree: SceneTree, t: float, prefix := "") -> Dictionary:
 			continue
 		out[a] = mix(from, to, k)
 	return out
+
+
+static func grade_path(name: String) -> String:
+	return "res://config/looks/grade_%s.json" % name
 
 
 static func grade_steps() -> int:

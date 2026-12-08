@@ -1,0 +1,45 @@
+{
+ "name": "period grade B: albumen",
+ "about": "#1746, docs/concept/look-bible/ (the survey photographers' albumen prints and the tintypes: O'Sullivan, Jackson, Watkins): a faded palette (colour kept, never sepia over everything), warm-brown darks lifted a little as a print's are, cream highlights rolled off to paper white, the screen blues greyed, a gentle contrast and a fine grain. Under the real look only, with Settings.period_grade \"albumen\"; off by default until Sean picks.",
+ "values": {
+  "grade.strength": 1.0,
+  "grade.saturation": 0.6,
+  "grade.orange_pull": 0.0,
+  "grade.blue_pull": 0.75,
+  "grade.black_tint": [
+   1,
+   0.82,
+   0.72,
+   1.0
+  ],
+  "grade.shadow_tint": [
+   1,
+   0.88,
+   0.8,
+   1.0
+  ],
+  "grade.highlight_tint": [
+   1.06,
+   1.0,
+   0.86,
+   1.0
+  ],
+  "grade.white": 0.88,
+  "grade.white_knee": 0.65,
+  "finish.grain": 0.045,
+  "finish.vignette": 0.45,
+  "finish.vignette_from": 0.35
+ },
+ "day_values": {
+  "grade.shadow_amount": 0.6,
+  "grade.highlight_amount": 0.55,
+  "grade.contrast": 0.28,
+  "grade.black": 0.035
+ },
+ "night_values": {
+  "grade.shadow_amount": 0.6,
+  "grade.highlight_amount": 0.5,
+  "grade.contrast": 0.3,
+  "grade.black": 0.025
+ }
+}
