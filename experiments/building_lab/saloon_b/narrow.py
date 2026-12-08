@@ -402,6 +402,19 @@ def valley():
     ])
 
 
+    # The gunfight lab's saloon B arena (gameplay's, data only; #1644 found it red in CI): the room, your
+    # two starts (the corner door's inside, No Law's table's south side) and the gang by the maps.
+    edit_text("experiments/gunfight_lab/scenarios.json", [
+        ('"room_rect": [0.1, 0.1, 16.36, 13.36]', '"room_rect": [0.1, 0.1, 12.7, 13.36]'),
+        ('"player": {"at": [14.06, 0.95, 2.4]', '"player": {"at": [10.4, 0.95, 2.4]'),
+        ('"door": {"at": [14.06, 0.95, 2.4]', '"door": {"at": [10.4, 0.95, 2.4]'),
+        ('"table": {"at": [12.0, 0.95, 5.2]', '"table": {"at": [8.34, 0.95, 5.2]'),
+        ('"lyle": {"at": [7.2, 0.95, 6.6]}', '"lyle": {"at": [4.9, 0.95, 9.0]}'),
+        ('"kid": {"at": [9.0, 0.95, 12.0]}', '"kid": {"at": [6.29, 0.95, 12.0]}'),
+        ('"camera": {"at": [15.6, 3.6, 1.0], "look": [6.0, 1.0, 8.0]}', '"camera": {"at": [11.94, 3.6, 1.0], "look": [4.8, 1.0, 8.0]}'),
+    ])
+
+
 def edit_text(path, pairs):
     text = open(path).read()
     for a, b in pairs:
