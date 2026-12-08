@@ -475,6 +475,43 @@ From U18's critic, 1 to 4 of its left list:
   ferrule at the lower port, 23 mm.
 - Trap: `metal.py` has `broadcloth` twice (D3's coat's and #1709's: the later wins, so the coat draws #1709's): left as is.
 
+## U20, U19's critic's three worst (#1738)
+
+U19's critic (`results/2026-12-08_undertaker_u19/critic.md`, GPU $0.074, the build with the lantern over the table): embalming
+~45%, showroom ~50%, parlour ~55%. Its 1 to 3 fixed (its 4, the mirror's banded glass, is the reflection's: art's; its 5, the pump):
+- **The tray** ("warm brown wood, not a grey zinc tray"): `zinc_tray` a sixth metal (0.18, from 0.5), paler and cooler grey,
+  less grime, rough 0.34: at half metal it gave back the warm planks and lamp. Its legs stay square (a trestle's splay would
+  change its members: #1741's body-count trap).
+- **The cloth casket** ("smooth black lacquer, a hard gloss sheen, no weave; a porthole disc"): a new `casket_nap` (rough
+  0.93, charcoal 0.072, a fine nap mottle and flecks; `casket_broadcloth` kept), an oblong name plate with cut corners and two
+  screws (the oval in its ring read a porthole), an oval backplate under each handle's lug.
+- **The sawdust heaps** ("flat brown stepped plaques, placeholder tiles"): baked, model `sawdust_heaps` (parts Wet, Pale:
+  `_lobe`s and `_crumbs` as melt_sawdust's; `sawdust_melt`, `sawdust_dry`), the kit's three stacked boxes gone; the members,
+  places and bodies as before.
+- **Sean's showroom review (2026-12-08)**: (1) the casket "a flat silhouette": `casket_nap` lifted to charcoal (0.092, never
+  black), a nap's grain along its panels, edges rubbed grey (wear 0.9), dust on what faces up (`dust`, new in metal.py's
+  coat: up-facing, soft drifts), rough 0.84 so the bevels take a soft sheen. (2) the trestles "float a hair": **a placement
+  gap, not only the shadow**: the legs were turned 14 deg square-cut, so each foot met the boards on its outer edge, and
+  `KitProp._set_down` stands a prop on its members' foot middles (1.2 cm under the origin): the prop rose 1.2 cm and each
+  foot's inner half stood ~7 mm clear. The baked legs sheared, not turned (feet and tops level, at the member's foot middle):
+  the sole now sits on the boards. The bier draws the same trestles. Whatever contact shadow remains is art's light.
+  (3) the showroom tidy: its pale sawdust heap (`show_sawdust`) swept back to the workroom's floor (4.05, 6.2), the same body
+  (#1741). No new display props (each a body: #1741); it keeps the order counter, book, ink, a chair, the sample board of
+  handles and plates, the linens and the price board.
+
+- **Judged twice** (`results/2026-12-08_undertaker_u20/critic.md`, `r2/critic.md`; GPU $0.055 failed on the pod, $0.028, $0.030).
+  Round 1: the heaps "croissants or dung" (dark, glossy lobes), the tray "pale tan board", the casket CLOSE leaning DIFFERENT
+  ("lacquer"), the feet "float". Round 2 after: the trestles' soles dirtied (`pine_worn_foot`, metal.py's `foot_dirt`: the
+  bake's foot is darker than its leg, 64 against 90), the wet heap one low matte tan mound (`sawdust_soaked`), the tray
+  cooler (0.44/0.49/0.54, metal 0.4, rough 0.24). Round 2: the casket CLOSE ("a panel line, a light rim along the base
+  moulding, not a pure silhouette; no cloth texture"); the showroom "tidy and respectful, sparse"; the tray still "brown
+  wood" (a grey under the warm wall lamp: the lantern over it, #1741, is its key light); the heaps "flat orange-brown stains,
+  hard outlines, no height"; the feet "a light bluish rim at each tip, no contact shadow". **The feet touch the boards now**
+  (the soles level at the member's foot middle): the rim and the missing contact shadow are the render's (art's light).
+- Left: the heaps (a low mound reads a stain, lobes read loaves: try pale dry sawdust, a crumbly edge, or drop the wet ones
+  for a dark damp patch under the drain: Sean's call), the tray (wait for the lantern, #1741), the parlour's bier hem and
+  pine, the price board, the bottle shelf ("a wine rack"), the demijohns' glass.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min

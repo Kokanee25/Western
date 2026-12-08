@@ -15,6 +15,7 @@
 //! The support graph's broadphase (#1239): `BoxPairs` (box_pairs.rs).
 //! The skeleton's rig (sixty-people step 5b, #1496): `RigCore` (rig.rs).
 //! A man's pose (sixty-people step 15, #1714): `PoseCore` (pose.rs).
+//! A man's look (sixty-people step 16, #1717): `LookCore` (look.rs).
 
 use godot::classes::Node;
 use godot::prelude::*;
@@ -29,6 +30,7 @@ pub mod cloth;
 pub mod cloth_core;
 pub mod crash_guard;
 pub mod fire;
+pub mod look;
 pub mod member;
 pub mod mesh;
 pub mod pool;

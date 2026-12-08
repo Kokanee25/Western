@@ -310,6 +310,25 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    against 5.01 ms. Test `test_the_native_pose_is_the_scripts`: pose now, flinches, joints, frame, shares, bones,
    parts' places and senses 0.0 apart (exact). **Still doesn't fit:** the Silver Spike's 60 ~9.7 ms people at
    Sean's (5.7 over), night +56 ~8.1. **Next:** the senses native (B on #1712).
+16. **A man's look native** (#1717; B on #1712). **Done (2026-12-08), small:** laps in `Senses` first (rr_crowd, ms a
+   frame here; ~25 senses ticks and ~3.3 looks a frame, so a look ~800 µs): senses 2.6-2.7 = the engine's rays 0.6 (the
+   look's lines 0.32-0.41, SightLight's sky and lamp lines 0.27-0.29), node reads 0.6 (PeopleGrid's gather 0.19-0.26,
+   each man's points, pace and stance in `shown` ~0.40), `range_of`'s cache lookups ~0.28, the look's script maths
+   ~0.75 (the candidate loop 0.30: node checks; each point's plainness 0.30-0.38; `_lines_for`'s picks 0.12-0.14),
+   awareness 0.09-0.12, forget 0.05. So only ~0.45 was maths over arrays. `LookCore` (look.rs) does it: the plainness,
+   the lines' picks, their answers taken and the last touches, one look a call on the main thread, Godot's f32 vector
+   and f64 float rules written out; his choices, `known`, the lines and the glare stay script (`Senses._look_native`).
+   With laps: the look's tail per look ~275 → ~230 µs (the native call 16, the rest his entries, the lines and
+   awareness). `perf_bench --native-look-ab` (16 blocks a way, on-off-off-on; on → off, ms a frame here):
+   **rr_crowd** senses 2.50/2.60, people 12.89/12.90, frame 29.4/29.1, p99 47.9/51.7, max 55.2/57.0; **night +56**
+   senses 3.72/3.69 (noise), people 29.6/28.4, frame 54.0/51.9 (the workspace ran ~2.5× slower than step 15's).
+   **Saloon B's fight** (`run.py --look=off`, a style at a time): 2 of 3 under the gate each way; worst game frames as the
+   workspace's on 36.3, 28.3, 48.1 (the gang's brain, 72 ms) / off 52.0 (people_body), 35.2, 24.0; calm people 6.06-7.12
+   against 6.04-7.23. Tests `test_senses::test_the_native_look_is_the_scripts` (you, a wall, a pane, off to the side,
+   behind, out of reach; five looks, his pace changing) and `test_people_tick::test_the_native_look_is_the_scripts`
+   (six wounded men 1.5 s): every answer, awareness, seen and count 0.0 apart. **Not native:** the candidate loop,
+   `shown` and `range_of` are node and Dictionary reads (5c: gdext's node reads cost as much); the rays are the engine's.
+   **Still doesn't fit:** the Silver Spike's 60 ~9.6 ms people at Sean's (5.6 over), night +56 ~8.1: C or D (#1712).
 
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there
