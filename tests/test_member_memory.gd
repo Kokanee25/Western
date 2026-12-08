@@ -3,6 +3,7 @@ extends TestCase
 ## (the game's biggest building, 15.7k members) comes in under the frame budget's memory a member
 ## (config/frame_budget.tres `kb_per_member_held`, the step to `kb_per_member`), and the mesh batches'
 ## shadow, merged from each member's own arrays and place, is the batches' vertices as they were.
+# run_shard: alone (a memory measure counts what the file before it left: 20.1 KB a member after test_gang, #1678)
 
 const Lib := preload("res://tools/member_memory_lib.gd")
 const SpecBuilding := preload("res://src/structures/spec_building.gd")
