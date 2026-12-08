@@ -7,9 +7,11 @@ What changed:
 - **Mixed widths in the part** (Sean, 2026-12-08): a library entry's `board_mix` (min, max m) draws each inside member
   as one board of its own width, one of six steps across the range, never its neighbour's (`PropKit.mixed_board_w`,
   SpecBuilding's walls, gables and ceilings; SamplePanel). R1 rough pine [0.15, 0.30], P4 buff drop (saloon B's walls)
-  [0.11, 0.19], P10 [0.15, 0.30]. P5/P6 (beaded, milled) stay 9 cm. A first try drew three mixed boards a member
-  (0.675 m): the floor's boards under the lumber partition broke (test_the_undertakers_stands); one board a member
-  carries what a judged member did.
+  [0.11, 0.19], P10 [0.15, 0.30]. P5/P6 (beaded, milled) stay 9 cm. A member is as wide as a judged one was
+  (#826's 24 cm), as many mixed boards as the mean comes nearest (R1, P10: one; P4: two), so the floors carry what
+  they did and the members are as many: three mixed boards a member (0.675 m) broke the floor under the lumber
+  partition; one board a member made the hotel 18,011 members (cap 16,000).
+  Saloon B's "after" renders were drawn one board a member; its boards are now two a member, drawn the same.
 - **P10 `painted_white_wide`** (whitewash-white on wide plain pine, no bead, no nails): materials judge r1 (nails read
   stamped: tile tell) and r2 (`docs/screenshots/judge/2026-12-08_white_wide_r{1,2}`): game, no tile tell, judged
   without the yardstick (the Studio's references aren't in its checkout). Approved `few` only.
