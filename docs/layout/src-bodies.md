@@ -134,6 +134,17 @@ hand's bone in the skeleton (their pose and rest on their parent: read a bone's 
 A man wholly on his library clip (no mocap, played clip, hit or wound's hold; most standing and
 walking men by day) has his joints set by `_pose_writes_lib` (step 5d, `HumanBody.flat_pose`); everyone
 else by `_pose_writes_joints`, the general loop. The same sets (test_people_tick); `perf_bench --pose-ab`.
+**His pose native** (step 15, #1714; `HumanBody.native_pose`, `perf_bench --native-pose-ab`): with the plugin,
+such a man's frame (`LibraryMotion.frame`: sample, arm swing, crossing, clavicles), `_pose_joints`' loop and
+`_pose_writes_lib`'s sets are `PoseCore`'s (pose.rs, `HumanBody.pose_core`; null without the plugin or with
+`--pose-core=script`). His choices stay script on the workers (`LibraryMotion.plan`, `_pose_native_ok`,
+`_pose_native_job`); PeopleTick's `pose_batch_run` after them queues and runs every such man in one call (a man
+the native has but can't do this tick gets his state back and the rest in script there, `_pose_rest`); his
+tick's `_pose_writes` sets his joints (`write`). While it has him (`_pn_id`), PoseCore holds his pose now,
+flinches, joints' last sets and the clip's last frames: **script that reads or changes `_pose_now`, `_flinch`,
+`_pose_set` or the clip's `_last`/`_from` calls `_pose_unlive()` first** (as `_flinch_from`, `go_limp`,
+`_rebuild_rig`, `_pose_as`, `_lib_switch` and `begin_prepare` on a pose change do). The maths is Godot's in
+f32: `test_the_native_pose_is_the_scripts` finds every value the same (0.0 apart).
 
 **Clips of motion** (`src/bodies/motion_clip.gd`, `MotionClip`; `assets/animations/<name>.json`,
 its README): each segment's turn a sample (quaternions), the root's travel and the hips' height in
@@ -157,7 +168,10 @@ Captured takes are cleaned by `tools/mocap/` (#1413; docs/MOCAP.md "Cleaning tak
 `clean_takes.sh <folder>` retargets as captured (`retarget_takes.py`) then `mocap_clean.gd` cleans on
 this rig (Anatomy pivots, the hips' drop as `_clip_hips` does it; its FK matches the played man within
 ~1 cm): One Euro jitter filter, contacts, flights and balance, feet locked by two-bone IK; `film.gd`
-films as captured beside cleaned and measures the game's own feet. Dials `config/mocap_clean.json`.
+films as captured beside cleaned and measures the game's own feet. Dials `config/mocap_clean.json`. Body builds (#1697, `BodyBuilds`, `config/body_builds.json`): each take baked per build
+(`mocap_build.gd`, `bake_builds.gd`) as `<take>@<build>.json`, `MotionClip.load_clip(name, build)` picks a man's
+by his card. A carried load: `LoadLean` (`HumanBody.burden`, `config/load_lean.json`), its lean added with the
+wounds' (`_favour_step`), its pace in `favour_pace`, its steps in `gait_stride`.
 
 **Library clips** (`src/bodies/library_motion.gd`, `LibraryMotion`; issue #529): generic movement
 from Quaternius' and KayKit's CC0 libraries (`assets/animations/library/`, its README and

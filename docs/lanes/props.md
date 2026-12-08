@@ -15,17 +15,16 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
 ## Open
 - **The line shack's kit, L1 placed** (#1263; `tools/props/line_shack.py`, test `tests/test_line_shack_props.gd`; judge
   `docs/screenshots/judge/2026-11-26_line_shack_r2/`). Trap: the cabin test's player spot (3.5, 2.4) (README).
-- **The undertaker's props, U1-U17** (#1181 ... #1702; `tools/props/undertaker.py`, its `make_spec.py`'s batches; README
+- **The undertaker's props, U1-U18** (#1181 ... #1709; `tools/props/undertaker.py`, its `make_spec.py`'s batches; README
   `experiments/prop_lab/undertaker/` ("U17"), test `tests/test_undertaker_props.gd`). Baked in
   `tools/blender/props/undertaker.py` (finishes in `metal.py`: **linear** colours, `grain_*`; a part's own grain by **`common.grained(part, along)`**
   (before `moved`; `moved`/`merged` carry it); `bench_oak` (`stains`, `dents`, `front_wear`, `glue`)).
-  U13-U16: the carcass, the child's coffin on the bench, the bench out in the room (Sean's A on #1690: `BENCH_AT` (7.55, 6.85),
-  `by_bench`; `CARCASS_AT` (7.3, 8.35)); **`export_baked(fill=True)`** for any prop of thousands of tiny parts (islands under a
-  texel bake black). The curls are done (Sean, 2026-12-07). U17 (#1702): **`slab` fans from the outline's middle: never slab a
-  long notched edge whole** (the saws' teeth never drew; `_saw` makes each tooth its own triangle); the bench's shelf piled;
-  the other rooms' critic `results/2026-12-08_undertaker_u17/` (parlour 25%, ice 35%, front 35%): coffins two boards a side,
-  `silver` tarnished (shared), the pall's fringe, `chair_3`. Left for U18: the zinc table, the pump's size, the cloth coffin,
-  the front's sign and window display, a draped mirror; the ice (U3-U9) and the dead (gameplay's) not. #1646 (art): the coffin half at x 3.9; the lumber room. Melt waits on Sean (#1539). Shared numbers: the upper-case names in `tools/props/undertaker.py`.
+  `BENCH_AT` (7.55, 6.85), `CARCASS_AT` (7.3, 8.35) (Sean's A, #1690); **`export_baked(fill=True)`** for a prop of thousands
+  of tiny parts (islands bake black). Curls done (Sean, 2026-12-07). **`slab` fans from the outline's middle: never slab a long
+  notched edge whole** (U17's `_saw`). U18 (#1709): the table 1.83 x 0.56 in `zinc_tray`,
+  the pump shrunk (`PUMP_SCALE`), `coffin_rect` in `broadcloth` with tacks and braid, `crape_mirror` and the wreath baked in the
+  parlour (README "U18", critic `results/2026-12-08_undertaker_u18/`). Left: the front's sign and window display (no coffin shows
+  in either window), a stopped clock (a WallClock change); the ice (U3-U9) and the dead (gameplay's) not. #1646 (art): the coffin half at x 3.9; the lumber room. Melt waits on Sean (#1539). Shared numbers: the upper-case names in `tools/props/undertaker.py`.
   **make_spec.py writes `config/buildings/undertaker.json`: edit the script, never the JSON;** run the whole factory. Keep clear: the store's
   floor along z 8.4 and x 6.9 and (1.2, 8.6); the workroom's z 9.8 from x 1.5 to 3.2, the hatch (x 3.33-6.39, z 9.35-10.25), the `carcass`
   place (7.3, 8.4) between the carcass and the saw horse (7.7, 9.15), the nail keg (6.3, 5.8); `watch_street` (7.95, 0.75). The workroom's front
@@ -50,7 +49,7 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   the pronghorn is bought (up to $2, Sean #1042; no elk). No arm rail on the bar's top (Sean): the foot rail is the brass.
 - **Saloon B, the New Occidental, is dressed by `docs/briefs/occidental-dressing.md`** (#1612): batches O1-O9 in order (O1 the opening
   critic and the bar's own props; S4's notes folded into O1, O6, O7; S5's steps 7-8 are O5, after #1032).
-- **Next:** U18 (its issue holds the handover); O1 (its issue holds the handover).
+- **Next:** U19 (its issue holds the handover); O1 (its issue holds the handover).
 - **The booze, step 4 merged** (#1222; `docs/briefs/booze.md`, `tools/props/booze.py` brands/shapes/kits, `tools/blender/props/booze.py`
   model + the one label sheet `pbr:booze_labels`): 50 bottled brands on 10 bottle kits (`variants`; a dressing entry's `variant`
   names the brand, `booze.variant_of`), 5 stencilled casks. Placed: saloon B (back bar, bar, No Law's table, Riedl's kegs, a Burnt

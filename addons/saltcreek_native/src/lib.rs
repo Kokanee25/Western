@@ -14,6 +14,7 @@
 //! Our own cloth (docs/briefs/garment-cloth.md, #973): `ClothCore` (cloth_core.rs over cloth.rs).
 //! The support graph's broadphase (#1239): `BoxPairs` (box_pairs.rs).
 //! The skeleton's rig (sixty-people step 5b, #1496): `RigCore` (rig.rs).
+//! A man's pose (sixty-people step 15, #1714): `PoseCore` (pose.rs).
 
 use godot::classes::Node;
 use godot::prelude::*;
@@ -31,6 +32,7 @@ pub mod fire;
 pub mod member;
 pub mod mesh;
 pub mod pool;
+pub mod pose;
 pub mod rig;
 pub mod sight;
 pub mod sight_geo;

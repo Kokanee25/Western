@@ -6,6 +6,8 @@
 # 2. the game's cleanup (tools/mocap/mocap_clean.gd, headless Godot) -> --out (default
 #    assets/animations/mocap/<date>/; MotionClip plays them as "mocap/<date>/<name>")
 # 3. the report: build/mocap/<date>/report.json, one line a take printed.
+# 4. each clean take baked per body build (tools/mocap/bake_builds.gd, #1697): <name>@<build>.json
+#    beside it, the builds' numbers in build/mocap/<date>/builds.json.
 # Blender: $BPY, else the Studio's venv (~/.venvs/studio, tools/setup.sh there) or ~/.venvs/bpy.
 # The film of before and after: tools/mocap/film.sh (same folder).
 set -euo pipefail
@@ -36,4 +38,7 @@ echo "== clean ($WORK/raw -> $OUT)"
 cd "$ROOT"
 "$GODOT" --headless -s res://tools/mocap/clean_clips.gd -- --in="$WORK/raw" --out="$OUT" \
   --report="$WORK/report.json" --notes="$SRC/notes.json" $ONLY 2>&1 | grep -vE '^(Godot Engine|$)' | tee "$WORK/clean.log"
-echo "report: $WORK/report.json"
+echo "== builds (each take baked for thin, stocky, heavy)"
+"$GODOT" --headless -s res://tools/mocap/bake_builds.gd -- --in="$OUT" --report="$WORK/builds.json" \
+  --notes="$SRC/notes.json" $ONLY 2>&1 | grep -vE '^(Godot Engine|Initialize|$)' | tee "$WORK/builds.log"
+echo "report: $WORK/report.json, builds: $WORK/builds.json"

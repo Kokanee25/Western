@@ -395,7 +395,7 @@ U1 = [
     {"id": "sawdust_e", "kit": "sawdust_pale", "at": [0.8, CY, 11.5], "facing": 80, "use": "sawdust swept into the ice room's corner"},
     {"id": "rags", "kit": "rags", "at": [8.05, CY, 14.5], "facing": 20, "use": "rags beside the pail"},
     {"id": "mop_pail", "kit": "mop_pail", "at": [6.9, CY, 13.3], "facing": 0, "use": "a mop in a bucket of pinkish water by the table"},
-    {"id": "pail", "kit": "zinc_pail", "at": [7.6, CY, 14.42], "facing": 0},
+    {"id": "pail", "kit": "zinc_pail", "at": [7.6, CY, 14.36], "facing": 0},   # (#1709: under the drain's pipe of the 1.83 m table)
     {"id": "pump", "kit": "embalming_pump", "at": [8.6, CY, 11.95], "facing": 0, "use": "the hand pump, its tubes and jars on a stand"},
     {"id": "carboy_1", "kit": "carboy", "at": [9.0, CY, 12.5], "facing": 0, "use": "a carboy of fluid"},  # #1477: by the pump, in the lamp's reach (they were in the dark corner)
     {"id": "carboy_2", "kit": "carboy", "at": [9.0, CY, 12.98], "facing": 0},
@@ -440,6 +440,9 @@ U6 = [
     {"id": "chair_3", "kit": "chair", "at": [2.75, 0.0, 1.0], "facing": 270},   # (under `mourn_2`, a sit place with no chair till now)
     {"id": "side_table", "kit": "table", "fit": [0.55, 0.72, 0.42], "at": [1.6, 0.0, 1.15], "facing": 0, "use": "a side table at the coffin's head"},
     {"id": "card", "kit": "mourning_card", "on": "side_table", "at": [1.6, 0.0, 1.17], "facing": 0, "use": "the dead's mourning card on its easel"},
+    # (#1709, U17's critic: "a plain dark-red square, no drape": the house's glass covered in crape while the dead lie in it,
+    # on the parlour's wall between the wreath and its door, over the `view` place)
+    {"id": "crape_mirror", "kit": "crape_mirror", "at": [3.19, 1.6, 3.35], "facing": 270, "use": "the parlour's looking glass draped in crape"},
     {"id": "flowers", "kit": "flower_stand", "at": [2.8, 0.0, 0.45], "facing": 0, "use": "a stand of dried flowers by the window"},
     # The embalming room: the instruments and more bottles on the pump's table, the linen shelf over the cooling board,
     # pails, a third carboy by the ice room's door.
@@ -601,7 +604,7 @@ spec["past"] = [{
         {"what": "soak", "level": "cellar", "at": TABLE(0.55, 0.3), "r": 0.26, "ml": 12},
         {"what": "splash", "level": "cellar", "at": PAIL(0, 0), "r": [0.16, 0.5], "n": 6, "ml": [6.0, 25.0], "_doc": "slopped from the pail"},
         {"what": "splash", "level": "cellar", "at": TABLE(0, 0.72), "r": [0.0, 0.22], "n": 3, "ml": [40.0, 90.0], "_doc": "dried pools under the drain's end, beside the heap"},
-        {"what": "splash", "level": "cellar", "at": TABLE(0, 0.1), "r": [0.0, 0.75], "n": 5, "ml": [8.0, 30.0], "props": True, "over": 1.1, "_doc": "on the table's zinc: scrubbed after every one and still stained (judge r1: 'the table is spotless')"},
+        {"what": "splash", "level": "cellar", "at": TABLE(0, 0.1), "r": [0.0, 0.7], "n": 3, "ml": [4.0, 12.0], "props": True, "over": 1.1, "_doc": "on the table's zinc: scrubbed after every one and still stained (judge r1: 'the table is spotless'; #1709, U17's critic: five big ones read as 'decal stains': three, smaller)"},
         {"what": "splash", "level": "cellar", "at": TABLE(0, 0.05), "r": [0.05, 0.4], "n": 4, "ml": [15.0, 45.0], "_doc": "through the table's seams"},
         {"what": "drips", "level": "cellar", "points": [TABLE(-0.42, -0.55), TABLE(-0.42, 0.75)], "every": [0.3, 0.6], "ml": [1.5, 8.0], "_doc": "off the table's edge, between the heaps"},
         {"what": "drips", "level": "cellar", "points": [TABLE(0.42, -0.4), TABLE(0.42, 0.75)], "every": [0.35, 0.7], "ml": [1.5, 7.0]},

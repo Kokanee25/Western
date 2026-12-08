@@ -123,6 +123,9 @@ def _coffin_members(outline, h, look, top_look, lid, handles, handle_n, tag, mod
         ms.append(top)
         if handles:
             ms[1]["dress"] = [baked(model, "Handles")]  # the bar handles on the long sides (silver plate)
+        if model == "coffin_rect":   # (#1709) the cloth casket's tacks and braid: the walls' on a wall, the lid's on the lid
+            ms[1]["dress"] += [baked(model, "Tacks"), baked(model, "Braid")]
+            top["dress"] += [baked(model, "LidTacks"), baked(model, "LidBraid")]
     else:
         # A padded bed raised in the box and the lining's ruffle round the rim (#1190 r1: the open coffin read as a black void).
         bed = 0.16
@@ -164,7 +167,7 @@ def coffin_lid():
 
 def coffin_rect():
     ms, L, W = _coffin_members(RECT, RECT_H, WALNUT, WALNUT_TOP, True, True, 3, "rect", "coffin_rect")
-    return prop("coffin_rect", "A rectangular casket, closed (#1181; the new fashion of the 1880s, Habenstein and Lamers): walnut, %.2f m by %.2f, %.2f deep, a lid with a raised moulded panel and brass plate, three brass bar handles a side. 6 physics bodies. Written by tools/props/undertaker.py." % (L, W, RECT_H),
+    return prop("coffin_rect", "A rectangular casket, closed (#1181; the new fashion of the 1880s, Habenstein and Lamers): covered in black broadcloth (#1709: its nap's sheen, silver-headed tacks in rows and a silvered braid, the plate raised on its bed), %.2f m by %.2f, %.2f deep, a lid with a raised moulded panel, three silvered bar handles a side. 6 physics bodies. Written by tools/props/undertaker.py." % (L, W, RECT_H),
                 ms, wood="walnut", splits_below=0.5)
 
 
@@ -288,8 +291,12 @@ def plank_stack():
 
 
 # --- The cellar: embalming --------------------------------------------------------------------------
+# (#1709, U17's critic: "too long and wide for the room": 6 ft by 22 in, the trade's table for one laid out, not 1.9 by 0.62)
+EMBALM_TABLE = (1.83, 0.56, 0.84)   # length, width, the top's height (the tray's bake reads it)
+
+
 def embalming_table():
-    L, W, H = 1.9, 0.62, 0.84
+    L, W, H = EMBALM_TABLE
     ms = []
     for i, (sx, sz) in enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)]):
         ms.append(member("leg%d" % i, "post", [0.07, H - 0.05, 0.07], [sx * (L * 0.5 - 0.08), (H - 0.05) * 0.5, sz * (W * 0.5 - 0.06)], look=PINE))
@@ -304,7 +311,7 @@ def embalming_table():
     # the zinc's sheen does the work; the building's history still lays its stains on it.)
     top["dress"] = [baked("embalming_table", "Tray"), baked("embalming_table", "Drain")]
     ms.append(top)
-    return prop("embalming_table", "The embalming table (#1181; the period note: 1880s tables were wood, porcelain is 1890s on): 1.9 m by 0.62, 0.84 high, planed pine boards, a tray of sheet zinc on its top, sloped a degree to an iron drain at the foot (+x), its rim raised and rolled (the zinc dull, streaked dark: it has been used; baked, tools/blender/props/undertaker.py), a drain pipe down to where a pail stands (`zinc_pail`). Head at -x. 10 physics bodies. Written by tools/props/undertaker.py.",
+    return prop("embalming_table", "The embalming table (#1181; the period note: 1880s tables were wood, porcelain is 1890s on): 1.83 m by 0.56 (#1709), 0.84 high, planed pine boards, a tray of sheet zinc on its top, sloped a degree to an iron drain at the foot (+x), its rim raised and rolled (the zinc dull, streaked dark: it has been used; baked, tools/blender/props/undertaker.py), a drain pipe down to where a pail stands (`zinc_pail`). Head at -x. 10 physics bodies. Written by tools/props/undertaker.py.",
                 ms, wood="weathered_pine", splits_below=0.4)
 
 
@@ -360,7 +367,8 @@ def sheeted_board():
 # the doctor's bottles are placed on it as their own props (`on`: make_spec.py's U6).
 PUMP_TABLE = (0.9, 0.5, 0.65)        # length (x), depth (z), its top's height
 PUMP_AT = (-0.3, 0.0)                # the pump's foot
-PUMP_R, PUMP_H = 0.075, 0.44         # its brass body's radius and height over the table (the cap's top)
+PUMP_SCALE = 0.72                    # (#1709, U17's critic: "far too large for its table, a coffee urn") the bake's shrink
+PUMP_R, PUMP_H = 0.054, 0.32         # its brass body's radius and height over the table (the cap's top), shrunk
 PUMP_JAR = (-0.06, -0.13)            # the gallon jar
 PUMP_COIL = (0.06, 0.12, 0.11)       # the hose's coil: middle (x, z) and its outer loop's radius
 
@@ -374,7 +382,7 @@ def embalming_pump():
     # Baked (model `embalming_pump`): the brass body of a pitcher pump on its flange, its spout and the iron handle on a
     # fulcrum over the cap, the red hose coiled flat beside it, one end up into the jar, one off the table's front edge.
     px, pz = PUMP_AT
-    pump = drawn(member("pump", "trim", [0.17, PUMP_H, 0.17], [px, T + PUMP_H * 0.5, pz], wood="iron"), "embalming_pump", "Barrel")
+    pump = drawn(member("pump", "trim", [0.13, PUMP_H, 0.13], [px, T + PUMP_H * 0.5, pz], wood="iron"), "embalming_pump", "Barrel")
     pump["dress"] = [baked("embalming_pump", p) for p in ("Caps", "Lever", "Grip")]
     ms.append(pump)
     ms[4]["dress"] = [baked("embalming_pump", "Tubes")]  # the hose: on the table's top, coiled
@@ -386,7 +394,7 @@ def embalming_pump():
     jar2 = member("bottle", "glass", [0.1, 0.22, 0.1], [0.38, T + 0.11, 0.17], look="glass:brown_bottle", wood="glass")
     turned(jar2, [[0.0, -0.11], [0.045, -0.11], [0.05, 0.02], [0.02, 0.07], [0.02, 0.11], [0.0, 0.11]], 10)
     ms.append(jar2)
-    return prop("embalming_pump", "The embalmer's table (#1181; arterial embalming by hand pump spread after the Civil War, Renouard 1878; #1503 the target's tall brass pitcher pump): a pine table 0.9 by 0.5, 0.65 high, a brass force-pump standing 0.44 on it (a pitcher pump's body on its flange, a spout, an iron handle on its fulcrum), a red rubber hose coiled flat beside it, a glass gallon jar of fluid and a brown bottle; the instrument tray and the doctor's bottles are placed on it. The glass breaks as a member. 8 physics bodies. Written by tools/props/undertaker.py.",
+    return prop("embalming_pump", "The embalmer's table (#1181; arterial embalming by hand pump spread after the Civil War, Renouard 1878; #1503 the target's tall brass pitcher pump): a pine table 0.9 by 0.5, 0.65 high, a brass force-pump standing 0.32 on it (#1709: 0.44 read as an urn) (a pitcher pump's body on its flange, a spout, an iron handle on its fulcrum), a red rubber hose coiled flat beside it, a glass gallon jar of fluid and a brown bottle; the instrument tray and the doctor's bottles are placed on it. The glass breaks as a member. 8 physics bodies. Written by tools/props/undertaker.py.",
                 ms, wood="weathered_pine")
 
 
@@ -634,19 +642,32 @@ def posing_chair():
                 ms, wood="walnut")
 
 
+WREATH_W = 0.62   # the hair wreath's frame, square (#1190 r1: at 0.5 a flat brown tile from the room)
+
+
 def hair_wreath():
-    W = 0.62  # #1190 r1: at 0.5 a flat brown tile from the room
-    frame = member("frame", "post", [W, W, 0.07], [0, 0, 0.035], look=WALNUT, wood="walnut")
-    frame["draw"] = {"shape": "boxes", "boxes": [box([0, W * 0.5 - 0.03, 0], [W, 0.06, 0.07]), box([0, -W * 0.5 + 0.03, 0], [W, 0.06, 0.07]),
-                                                  box([-W * 0.5 + 0.03, 0, 0], [0.06, W - 0.12, 0.07]), box([W * 0.5 - 0.03, 0, 0], [0.06, W - 0.12, 0.07])]}
-    # The wreath on a cream silk ground (the boxes' usual), its hair a mid brown with a darker braid, so it reads in the frame.
-    frame["dress"] = [dress("prop:ivory", [box([0, 0, 0.012], [W - 0.1, W - 0.1, 0.006])])]
-    wreath = member("wreath", "furniture_frame", [0.44, 0.44, 0.04], [0, 0, 0.04], wood="hay", look="prop:hide")
-    wreath["draw"] = {"shape": "lathe", "profile": [[0.13, 0.0], [0.18, 0.02], [0.22, 0.0], [0.18, -0.02]], "segments": 20, "rot": [90, 0, 0]}
-    wreath["dress"] = [lathe("prop:burl", [[0.16, 0.012], [0.175, 0.026], [0.195, 0.012]], seg=12, rot=[90, 0, 0])]
+    W = WREATH_W
+    # (#1709, U17's critic: "a plain dark-red square panel": boxes and a lathe in `prop:hide` read as one red tile. Baked:
+    # the walnut box and gilt slip, the cream ground, the horseshoe of brown hair loops and its fairer flowers.)
+    frame = drawn(member("frame", "post", [W, W, 0.07], [0, 0, 0.035], look=WALNUT, wood="walnut"), "hair_wreath", "Frame")
+    frame["dress"] = [baked("hair_wreath", p) for p in ("FrameSlip", "Ground")]
+    wreath = drawn(member("wreath", "furniture_frame", [0.44, 0.44, 0.04], [0, 0, 0.04], wood="hay"), "hair_wreath", "Wreath")
+    wreath["dress"] = [baked("hair_wreath", "Flowers")]
     glass = member("glass", "glass", [W - 0.1, W - 0.1, 0.006], [0, 0, 0.066], look="glass:flint", wood="glass")
-    return prop("hair_wreath", "A hair wreath under glass (#1181; Victorian mourning work, a wreath of a family's hair woven over wire in loops and flowers, framed in a deep walnut shadow box; period-true): 62 cm square, a cream silk ground, a glass front. Hung on a nail. 3 physics bodies. Written by tools/props/undertaker.py.",
+    return prop("hair_wreath", "A hair wreath under glass (#1181; Victorian mourning work, a wreath of a family's hair woven over wire in loops and flowers, framed in a deep walnut shadow box; period-true): 62 cm square, a gilt slip, a cream silk ground, the wreath a horseshoe of brown loops with five flowers of fairer hair and a bow (#1709, baked: tools/blender/props/undertaker.py), a glass front. Hung on a nail. 3 physics bodies. Written by tools/props/undertaker.py.",
                 [frame, wreath, glass], wood="walnut", hangs={"nails": [[0.0, 0.2, 0.0]]}, drawn_bounds=True)
+
+
+MIRROR_W, MIRROR_H = 0.6, 0.78   # (#1709) the parlour's glass in crape: its frame
+
+
+def crape_mirror():
+    w, h = MIRROR_W, MIRROR_H
+    frame = drawn(member("frame", "post", [w, h, 0.035], [0, 0, 0.0175], look=WALNUT, wood="walnut"), "crape_mirror", "Frame")
+    frame["dress"] = [baked("crape_mirror", p) for p in ("FrameSlip", "Crape", "Rosettes")]
+    glass = member("glass", "glass", [w - 0.14, h - 0.14, 0.006], [0, 0, 0.02], look="prop:mirror", wood="glass")
+    return prop("crape_mirror", "A parlour looking glass draped in crape (#1709; the period's custom: the house's mirrors covered while the dead lay in it, Habenstein and Lamers): a walnut frame 60 by 78 cm with a gilt slip, the glass (`prop:mirror`), black crepe brought over its top, swagged across the glass and falling in two tails past its foot, gathered in rosettes at the corners (baked: tools/blender/props/undertaker.py). Hung on a nail. 2 physics bodies. Written by tools/props/undertaker.py.",
+                [frame, glass], wood="walnut", hangs={"nails": [[0.0, 0.28, 0.0]]}, drawn_bounds=True)
 
 
 LANTERN = {"drop": 0.52, "flame": 0.12}
@@ -1047,6 +1068,9 @@ def coffin_bench():
 BATCH_U13 = [coffin_bench]
 
 
+BATCH_U18 = [crape_mirror]
+
+
 BATCH_U12 = [floor_litter]
 
 
@@ -1073,7 +1097,7 @@ def main():
     for a in sys.argv[1:]:
         if a.startswith("--only="):
             only = a.split("=", 1)[1].split(",")
-    for make in BATCH_U1 + BATCH_U6 + BATCH_U7 + BATCH_U10 + BATCH_U11 + BATCH_U12 + BATCH_U13:
+    for make in BATCH_U1 + BATCH_U6 + BATCH_U7 + BATCH_U10 + BATCH_U11 + BATCH_U12 + BATCH_U13 + BATCH_U18:
         if only and make.__name__ not in only:
             continue
         d = make()

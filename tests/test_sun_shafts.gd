@@ -105,6 +105,30 @@ func test_the_sun_through_the_front_hangs_in_the_room_along_its_way() -> void:
 				inside += 1
 				break
 	check(inside == img.get_width(), "every mote's start inside a shaft (%d of %d)" % [inside, img.get_width()])
+	# Each mote knows its own shaft (#1669: it fades as it drifts out): its home box holds it, and the
+	# box's map (as the motes' shader reads it) puts it in the unit cube.
+	var homes := (h.process.emission_color_texture as ImageTexture).get_image()
+	var maps := SunShafts.box_maps(h.boxes)
+	var at_home := 0
+	for i in img.get_width():
+		var c := img.get_pixel(i, 0)
+		var p := Vector3(c.r, c.g, c.b)
+		var hc := homes.get_pixel(i, 0)
+		var k := roundi(hc.r * 255.0) + 256 * roundi(hc.g * 255.0)
+		var u := Vector3.ZERO
+		for r in 3:
+			var row := maps.get_pixel(k, r)
+			u[r] = row.r * p.x + row.g * p.y + row.b * p.z + row.a
+		if u.x > -0.001 and u.x < 1.001 and u.y > -0.001 and u.y < 1.001 and u.z > -0.001 and u.z < 1.001:
+			at_home += 1
+	check(at_home == img.get_width(), "every mote in its own box (%d of %d)" % [at_home, img.get_width()])
+	check(h.mote_material.get_shader_parameter(&"boxes") != null, "the motes' shader has the boxes")
+	# The beams take the sunlit floor's hue (#1669): a wood floor's gold, white with no RoomLight.
+	check(SunShafts.floor_tint(null, b) == Color.WHITE, "no RoomLight: the sun's own colour")
+	var tint := SunShafts.floor_tint(parts[1], b)
+	check(tint.r >= tint.g and tint.g >= tint.b, "the floor's hue is warm or white (%s)" % tint)
+	var sun_light: Vector3 = h.material.get_shader_parameter(&"sun_light")
+	check(sun_light.z <= sun_light.x, "the shaft's light no bluer than red (%s)" % sun_light)
 	# A shot inside stirs them.
 	Events.shot_fired.emit(b.to_global(Vector3(b.width * 0.5, 1.5, b.depth * 0.5)), Vector3.FORWARD, null)
 	check(h.stir > 0.3, "a shot inside stirs the dust (%.2f)" % h.stir)
@@ -156,6 +180,52 @@ func test_the_board_gaps_are_found_from_the_siding() -> void:
 			check(g.rect.size.x >= SunShafts.tune().gap_min and g.rect.size.x <= SunShafts.tune().gap_max, "a gap's width")
 			check(g.inward.length() > 0.99, "it knows which way is in")
 	b.queue_free()
+
+
+## #1669: cells merge into one box only while their runs into the room agree. A window whose lower
+## rows stop on a gallery floor (2 m) and upper rows fly on past its edge (8 m) is two boxes, so
+## none of its light runs on through the floor.
+func test_cells_whose_runs_differ_are_separate_boxes() -> void:
+	var nx := 3
+	var ny := 4
+	var lit := PackedFloat32Array()
+	lit.resize(nx * ny)
+	for j in ny:
+		for i in nx:
+			lit[j * nx + i] = 2.0 if j < 2 else 8.0
+	var rects := SunShafts.cell_rects(lit, nx, ny)
+	check(rects.size() == 2, "a short box and a long one (%d)" % rects.size())
+	for r: Array in rects:
+		check(SunShafts.runs_agree(float(r[5]), float(r[2])), "each box's cells agree (%.1f to %.1f)" % [r[5], r[2]])
+		check(int(r[3]) == 0 and int(r[4]) == nx, "each the window's width")
+	# A step along a row splits it too; even runs (a little ragged) stay one box.
+	lit[1] = 8.0
+	check(SunShafts.cell_rects(lit, nx, ny).size() > 2, "a long cell in a short row splits the row")
+	for k in lit.size():
+		lit[k] = 5.0 + 0.1 * float(k % 3)
+	check(SunShafts.cell_rects(lit, nx, ny).size() == 1, "even runs: one box")
+	lit[4] = -1.0
+	var holed := SunShafts.cell_rects(lit, nx, ny)
+	var cells := 0
+	for r: Array in holed:
+		cells += (int(r[1]) - int(r[0])) * (int(r[4]) - int(r[3]))
+	check(cells == nx * ny - 1, "a shaded cell is left out, the rest kept (%d)" % cells)
+
+
+## The box map the motes read (SunShafts.box_maps) takes a box's corners to the unit cube's.
+func test_a_box_map_takes_its_corners_to_the_unit_cube() -> void:
+	var box := {"a": Vector3(1, 2, 3), "u": Vector3(0.5, 0, 0), "v": Vector3(0, 1.2, 0), "e": Vector3(0.3, -1.0, 2.0)}
+	var img := SunShafts.box_maps([box])
+	var to_unit := func(p: Vector3) -> Vector3:
+		var u := Vector3.ZERO
+		for r in 3:
+			var row := img.get_pixel(0, r)
+			u[r] = row.r * p.x + row.g * p.y + row.b * p.z + row.a
+		return u
+	check((to_unit.call(box.a) as Vector3).length() < 1e-4, "its corner to 0")
+	var far: Vector3 = box.a + box.u + box.v + box.e
+	check((to_unit.call(far) as Vector3).distance_to(Vector3.ONE) < 1e-4, "its far corner to 1")
+	check(absf(img.get_pixel(0, 3).b - (box.e as Vector3).length()) < 1e-4, "its length in row 3")
 
 
 func test_dust_by_age_and_keeping() -> void:

@@ -296,6 +296,20 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    `test_a_cheaper_tick_is_the_same_man`, `test_hidden_fingers_are_quiet_till_one_flies`. **Still doesn't fit:** the
    Silver Spike's 60 ~10.6 ms people at Sean's (6.6 over), night +56 ~8.5. The choices (native pose, native senses, a
    smaller cap, a crowd budget): #1712.
+15. **A man's pose native** (#1714; Sean's A on #1712, Rust OK'd on #1700). **Done (2026-12-08):** for a man wholly
+   on his library clip, `PoseCore` (pose.rs) does his clip's frame (sample, arm swing, crossing, clavicles), the
+   per-joint loop (goals, blends, flinch springs, breath) and the 17 sets, Godot's f32 quaternion rules written out;
+   his choices stay script on the workers (`LibraryMotion.plan`), the maths in one call after them
+   (`HumanBody.pose_batch_run`), his sets in his tick. `perf_bench --native-pose-ab` (16 blocks a way, on-off-off-on;
+   on → off, ms a frame here): **rr_crowd** people 13.98/15.42, frame 24.27/26.16, p99 37.9/41.9, max 50.7/50.6; the
+   prepare 0.93/1.51 wall, 2.15/3.81 summed; people_body 4.09/4.60; the native call 0.11. **Night +56** people
+   11.24/11.81, frame 21.17/21.75, p99 34.5/35.8, max 51.8/40.0 (one frame). A man in place (rr_crowd, 30.5 a tick):
+   his prepare ~125 → ~70 µs summed, his writes −17, the native +3.5: ~−50 µs. **Saloon B's fight** (`run.py
+   --pose=off`, a style at a time alternating): 3 of 3 under the gate each way; worst game frames as the workspace's
+   on 37.2, 25.5, 29.2 / off 28.6, 39.5, 34.0 (the fights end differently under `--wallclock`); calm people 4.82
+   against 5.01 ms. Test `test_the_native_pose_is_the_scripts`: pose now, flinches, joints, frame, shares, bones,
+   parts' places and senses 0.0 apart (exact). **Still doesn't fit:** the Silver Spike's 60 ~9.7 ms people at
+   Sean's (5.7 over), night +56 ~8.1. **Next:** the senses native (B on #1712).
 
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there

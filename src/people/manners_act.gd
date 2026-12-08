@@ -397,6 +397,10 @@ func _take_up() -> void:
 		p.freeze = true
 		p.collision_layer = 0
 		p.collision_mask = 0
+	var kg := 0.0
+	for p: RigidBody3D in _pieces:
+		kg += p.mass
+	man.burden.carry(kg, &"front")  # leaned into (#1697)
 
 
 ## Each tick he carries them: before him at his hands' height, upright, his hands on them.
@@ -419,6 +423,7 @@ func _hold_pieces() -> void:
 
 
 func _drop_pieces() -> void:
+	man.burden.drop()
 	for p: RigidBody3D in _pieces:
 		if not is_instance_valid(p):
 			continue
@@ -433,6 +438,7 @@ func _drop_pieces() -> void:
 ## Set down where it stood, standing: the loose pieces gone into it, the chair built again there.
 func _stand_chair() -> void:
 	var home: Transform3D = info.get("home", _chair.global_transform)
+	man.burden.drop()
 	for p: RigidBody3D in _pieces:
 		if is_instance_valid(p):
 			p.queue_free()

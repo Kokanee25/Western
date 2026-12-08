@@ -295,11 +295,14 @@ apertures are `RoomLight.openings_of` (doors, windows, holes) plus the board gap
 columns (`board_gaps`, 4 mm-30 cm; board-and-batten has none). Each opening is cast in cells (`cell`; a gap in
 `slit_cell` lengths) by three rays a cell (to the sun from outside, through the wall, into the room up to
 `max_length`; glass let through), `rays_per_tick` a physics tick, again when the sun moves `recast_degrees`; lit
-cells merge into oblique boxes along the sun (`shaft_mesh`: one ArrayMesh, each box's inverse map in CUSTOM0-2).
+cells merge into oblique boxes along the sun while their runs agree (`cell_rects`, `runs_agree`, #1669: no box runs on
+through a floor some of its cells stop on; `shaft_mesh`: one ArrayMesh, each box's inverse map in CUSTOM0-2).
 `sun_shaft.gdshader` marches each pixel's run inside its box (slab test, cut by the depth: the part through the
-floor draws nothing), Henyey-Greenstein forward, soft edges, slow clumps, additive. Motes: one GPUParticles3D a
+floor draws nothing), Henyey-Greenstein forward, soft edges, slow clumps with clear air between, additive, the sun's
+colour by the sunlit floor's tint (`floor_tint`: RoomLight's sun patches; `shaft_warm`). Motes: one GPUParticles3D a
 building emitting only from points inside the boxes, lit by the shadowed sun alone (`dust_mote.gdshader`, no
-ambient: they show only in a shaft). Dust a building (`dust_of`): its spec's `use.years` / `dust_full_years` and
+ambient, no fill lights); each knows its box (its index in the emission colour, the maps in `box_maps`) and fades
+out of it; a few big ones, varied glints, blurred near the eye. Dust a building (`dust_of`): its spec's `use.years` / `dust_full_years` and
 `use.clean`, read from the building's wear context (`WearContext.dust`). Footsteps, walkers, crashes, shots and blasts inside stir it
 (`stir_*`, easing by `stir_half_life`). `-- --sun-dust-parts=shafts|motes|debug|debug2|debug3` for trials (debug3:
 red where the depth hides the box). Labs take `--hour=H`.

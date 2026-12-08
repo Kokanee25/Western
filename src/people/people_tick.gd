@@ -98,6 +98,7 @@ static func _move_to(man: HumanBody) -> void:
 ## 2. their first halves, pure (`HumanBody.prepare`: physiology, favouring, the pose's maths), on
 ##    the worker pool when `Settings.people_threads` is on, else here one after another: each man
 ##    writes only his own data, so the two are the same game;
+##    then, with the plugin, the library men's pose maths in one native call (`HumanBody.pose_batch_run`);
 ## 3. each man's tick in order (`people_tick`): his tick applies the first half (the joints set,
 ##    the rig, the skeleton, the signs), then his brain, face and senses;
 ## 4. with the plugin, every standing man's deform rig posed at once (`HumanBody.rig_batch_run`): his
@@ -112,10 +113,15 @@ func _physics_process(delta: float) -> void:
 	var due := _bands(men, delta)
 	Prof.stop(&"people_bands", t)
 	_batch.clear()
+	HumanBody.pose_batch_open()
 	for man: HumanBody in due:
 		if man.is_physics_processing() and man.can_process() and man.begin_prepare():
 			_batch.append(man)
 	_prep_phase()
+	# 2b. the library men's pose maths, natively in one call (step 15, #1714).
+	var tp := Prof.start()
+	HumanBody.pose_batch_run(_batch)
+	Prof.stop(&"people_pose_native", tp)
 	HumanBody.rig_batch_open()
 	if time_by_why and Prof.on:
 		_tick_by_why(due)
