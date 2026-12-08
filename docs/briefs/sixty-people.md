@@ -329,6 +329,22 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    (six wounded men 1.5 s): every answer, awareness, seen and count 0.0 apart. **Not native:** the candidate loop,
    `shown` and `range_of` are node and Dictionary reads (5c: gdext's node reads cost as much); the rays are the engine's.
    **Still doesn't fit:** the Silver Spike's 60 ~9.6 ms people at Sean's (5.6 over), night +56 ~8.1: C or D (#1712).
+17. **The smaller cap** (#1735; Sean's C on #1731). **Done (2026-12-08), smaller than estimated:** `full_cap` 12 → 6,
+   `cap_middle` 12 → 6 (PeopleTickTuning). The man in your sights is now marked aimed whatever his band (he was only
+   when the band would have slowed him, so at 6 the cap dropped him to every 2nd when he wasn't among the nearest 6).
+   `perf_bench --cap-size-ab=12` (16 blocks a way, on-off-off-on, 6/6 against 12/12, ms a frame here): **rr_crowd**
+   people 14.59/16.13, frame 28.0/29.8, p99 47.0/48.3, max 54.6/57.3; men ticked a tick 22.6/27.8 (full near you
+   2.1/7.1). **Night +56** people 14.35/16.40, frame 30.1/32.9, p99 43.8/53.8, max 57.1/66.3; 23.1/26.6 ticked. At
+   Sean's (×0.63) about −1.0 ms people on the Silver Spike and −1.3 at night +56, against #1712's −2.5 to −3: the cap
+   takes ~5 men's ticks a tick, not ~9 (those it drops go to every 2nd or 4th, still ticking). **Saloon B's fight**
+   (`run.py --cap=12`, a style at a time, two rounds, the second in the other order): 6/6 2 of 6 under the gate (worst game
+   frames as the workspace's 43.6, 47.0, 60.5; 35.7, 70.9, 34.3), 12/12 5 of 6 (35.7, 41.6, 28.0; 33.3, 57.4, 35.8). The
+   frames over are single spikes (ballistics 26, the gang's brain 57, people_body 28 and 91 in one frame each); the cap
+   changes a handful of men there, and the calm second is the same each way (5.0-7.2 ms). Not judged noise from 6: the
+   nightly's `saloon_b` leg will say. Tests `test_people_tick`'s `test_the_cap_keeps_six_full_the_aimed_and_the_hurt_among_them`
+   and the band past it (at a pinned cap of 12). **Still doesn't fit:** the Silver Spike's 60 ~8.6 ms people at Sean's
+   (4.6 over), night +56 ~6.8. **Next (Sean's order, #1731):** the people's work across more cores (step 18); a crowd
+   budget (D) only if that fails, and then ask him.
 
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there

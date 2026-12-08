@@ -300,13 +300,15 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 			run = 3
 		elif man.resting:
 			man.end_rest()
-		if run > 0 and run < 3 and cam != null:
+		# (A man already full by his band is marked aimed too: the cap ranks the man in your sights first,
+		# and at 6 (#1735) a man full by his band 15 m off was no longer among the nearest it kept.)
+		if run < 3 and cam != null:
 			var chest := at + Vector3.UP * 1.3
 			var to := chest - cam_at
 			if aimed and to.length_squared() > 1e-6 and cam_fwd.dot(to.normalized()) > cone:
 				run = 0  # where the gun points (through a wall too: a ball goes through boards)
 				why = &"n_full_aimed"
-			elif not unseen and tn.seen_nearer and (run < 2 or tn.seen_nearer_far) and view.is_position_in_frustum(chest):
+			elif run > 0 and not unseen and tn.seen_nearer and (run < 2 or tn.seen_nearer_far) and view.is_position_in_frustum(chest):
 				run -= 1
 				why = &"n_full_seen"
 		runs[i] = run
