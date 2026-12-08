@@ -1,0 +1,3 @@
+P10_few_near.png build/p10/paint/painted_white_wide_few/noon_near.png (420, 0, 1820, 780)
+P10_few_far.png build/p10/paint/painted_white_wide_few/golden_far.png (750, 240, 1310, 600)
+P10_few_saloon_night.png build/p10/paint/painted_white_wide_few/saloon_near.png (420, 0, 1820, 780)

@@ -46,10 +46,29 @@ func _clear_of_pieces(at: Vector3, most_m: float) -> Vector3:
 		for i in n:
 			var a := TAU * float(i) / float(n)
 			var c := p.clear_spot_near(at + Vector3(cos(a), 0.0, sin(a)) * r, 0.0)
-			var near := pieces.any(func(b: Node3D) -> bool: return Vector2(b.global_position.x - c.x, b.global_position.z - c.z).length() < 0.6)
+			var near := pieces.any(func(b: Node3D) -> bool: return _flat_to_piece(b, c) < 0.6)
 			if not near and absf(c.y - at.y) < 0.08:
 				return c
 	return at
+
+
+## How far (flat) `c` is from the nearest edge of a piece's boxes, not its middle (#1707's CI, run 9: a
+## 7.7 kg door board whose middle was 0.66 m off reached under the spot, and put beside it you shoved it,
+## a broken foot). Its middle for a piece with no box.
+func _flat_to_piece(b: Node3D, c: Vector3) -> float:
+	var best := Vector2(b.global_position.x - c.x, b.global_position.z - c.z).length()
+	var boxed := false
+	for cs in b.get_children():
+		if not (cs is CollisionShape3D and (cs as CollisionShape3D).shape is BoxShape3D):
+			continue
+		var t := (cs as CollisionShape3D).global_transform
+		var h := ((cs as CollisionShape3D).shape as BoxShape3D).size * 0.5
+		var l := t.affine_inverse() * Vector3(c.x, t.origin.y, c.z)
+		var q := t * l.clamp(-h, h)
+		var d := Vector2(q.x - c.x, q.z - c.z).length()
+		best = d if not boxed else minf(best, d)
+		boxed = true
+	return best
 
 
 func _start() -> NoJusticeCabin:
