@@ -118,7 +118,7 @@ func test_the_mood_and_the_bits() -> void:
 	await physics_frames(70)
 
 	# In at the door: the director's own bits for two minutes, and two asked for.
-	_stand(14.6, 2.6, 8.0, 7.0)  # in at the corner door
+	_stand(10.94, 2.6, 5.8, 7.0)  # in at the corner door
 	await physics_frames(30)
 	var spoke := []
 	var on_spoke := func(who: Node, text: String) -> void: spoke.append([who, text])
@@ -187,7 +187,7 @@ func test_the_mood_and_the_bits() -> void:
 
 
 func test_the_hush() -> void:
-	_stand(14.4, 2.8, 8.0, 7.0)
+	_stand(10.74, 2.8, 5.8, 7.0)
 	var room: SaloonRoom = await _night(20.4)
 	var f := valley.folk
 	var band := f.band
@@ -269,7 +269,7 @@ func test_harlan_through_the_door() -> void:
 	for id: StringName in f.regard.people():
 		f.regard.view_of[id] = "stopped_a_killer"
 	check(f.regard.town_band() == &"warm", "the town's warm (%s)" % f.regard.town_band())
-	_stand(14.2, 3.0, 8.0, 7.0)
+	_stand(10.54, 3.0, 5.8, 7.0)
 	await physics_frames(60 * 6)
 	var hails := room.log.filter(func(b: Dictionary) -> bool: return b.what == &"hail" and (b.others as Array).has("you"))
 	print("  warm: %s" % [room.log.map(func(b: Dictionary) -> String: return "%s %s '%s'" % [b.what, b.get("by", ""), b.get("say", "")])])
@@ -300,7 +300,7 @@ func test_harlan_through_the_door() -> void:
 	await physics_frames(60 * 3)
 	check(f.regard.town_band() in [&"cold", &"afraid"], "the town's cold (%s)" % f.regard.town_band())
 	var before := room.mood
-	_stand(14.2, 3.0, 8.0, 7.0)
+	_stand(10.54, 3.0, 5.8, 7.0)
 	await physics_frames(60 * 2)
 	var drops := room.log.filter(func(b: Dictionary) -> bool: return b.what == &"drop")
 	print("  cold: mood %.2f from %.2f (%s) %s" % [room.mood, before, room.mood_name(), drops])
