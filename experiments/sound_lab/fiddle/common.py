@@ -43,7 +43,7 @@ def bow_envelope(sc, sr=SR):
             continue
         k = np.arange(i1 - i0) / sr
         L = (i1 - i0) / sr
-        rise = np.clip(k / 0.018, 0, 1) ** 0.7
+        rise = np.clip(k / st.get("rise", 0.018), 0, 1) ** 0.7  # (a soft player's bow change: a slower rise)
         fall = np.clip((L - k) / 0.012, 0, 1)
         shape = rise * fall * (1.0 - 0.25 * k / max(L, 0.1))  # a stroke slows as it goes
         if st.get("shape"):  # a slow air's swell: the bow's speed through the stroke, [(fraction, x)]
@@ -58,9 +58,10 @@ def string_controls(sc, sr=SR, release=0.03):
     """Per string: the stopped pitch (Hz, slides included), the bow's force on it (N) and whether a
     finger is down. A string no note is on is open and unbowed (it rings on, as open strings do)."""
     n = length_samples(sc, sr)
-    f0 = {s: np.full(n, float(hz(OPEN[s]))) for s in STRINGS}
-    force = {s: np.zeros(n) for s in STRINGS}
-    stopped = {s: np.zeros(n, dtype=bool) for s in STRINGS}
+    opens = sc.get("open") or OPEN  # an instrument's own tuning (the cello's C G D A), else the fiddle's
+    f0 = {s: np.full(n, float(hz(opens[s]))) for s in opens}
+    force = {s: np.zeros(n) for s in opens}
+    stopped = {s: np.zeros(n, dtype=bool) for s in opens}
     for nt in sc["notes"]:
         s = nt["string"]
         i0 = max(0, int(nt["t"] * sr))
@@ -88,6 +89,8 @@ def string_controls(sc, sr=SR, release=0.03):
         k = np.arange(i1 - i0) / sr
         lean = 1.0 + 0.35 * nt["accent"] * np.exp(-k / 0.04) * (0 if nt["slur"] else 1)
         fb = (0.35 + 1.25 * nt["pressure"]) * lean
+        if nt.get("f_rise"):  # the bow settling onto the string (a soft start, a crossing), from 30%
+            fb = fb * (0.3 + 0.7 * np.clip(k / nt["f_rise"], 0, 1))
         force[s][i0:i1] = np.maximum(force[s][i0:i1], fb)
         # the finger stays down a moment after (the next note's lift isn't instant)
         j1 = min(n, i1 + int(release * sr))

@@ -151,7 +151,7 @@ SHARE = {"melody": 1.0, "double": 0.8, "drone": 0.5}
 
 def _shares(sc, n, sr):
     out = {}
-    for s in common.STRINGS:
+    for s in (sc.get("open") or common.OPEN):
         g = np.ones(n)
         for nt in sc["notes"]:
             if nt["string"] == s:
@@ -162,18 +162,20 @@ def _shares(sc, n, sr):
     return out
 
 
-def body_ir(sr, seed=1882, length=0.35):
+def body_ir(sr, seed=1882, length=0.35, scale=1.0):
     """A fiddle body's response at the bridge: decaying modes, the strong low ones from the
-    literature's typical violin, a seeded dense set above under a bridge hill near 2.5 kHz."""
+    literature's typical violin, a seeded dense set above under a bridge hill near 2.5 kHz.
+    `scale` < 1 a bigger box: the cello's (~0.4: its air mode ~100 Hz, its main wood modes ~180-220,
+    the bridge's hill near 1 kHz; Bynum & Rossing's cello modes), the same shape lower down."""
     rng = np.random.default_rng(seed)
     t = np.arange(int(length * sr)) / sr
-    modes = [(275, 14, 1.0), (405, 25, 0.5), (460, 22, 0.9), (540, 22, 1.0), (650, 20, 0.6),
-             (840, 20, 0.55), (1030, 18, 0.5), (1250, 18, 0.45)]
-    f = 1350.0
+    modes = [(275 * scale, 14, 1.0), (405 * scale, 25, 0.5), (460 * scale, 22, 0.9), (540 * scale, 22, 1.0),
+             (650 * scale, 20, 0.6), (840 * scale, 20, 0.55), (1030 * scale, 18, 0.5), (1250 * scale, 18, 0.45)]
+    f = 1350.0 * scale
     while f < 9000:
         f *= 1.0 + rng.uniform(0.02, 0.07)
-        hill = np.exp(-0.5 * (np.log(f / 2500.0) / 0.35) ** 2)
-        amp = (0.25 + 0.7 * hill) * (1.0 if f < 4500 else (4500 / f) ** 2) * rng.uniform(0.5, 1.0)
+        hill = np.exp(-0.5 * (np.log(f / (2500.0 * scale)) / 0.35) ** 2)
+        amp = (0.25 + 0.7 * hill) * (1.0 if f < 4500 * scale ** 0.5 else (4500 * scale ** 0.5 / f) ** 2) * rng.uniform(0.5, 1.0)
         modes.append((f, rng.uniform(12, 30), amp))
     ir = np.zeros_like(t)
     for fr, q, a in modes:
@@ -188,7 +190,7 @@ def render(sc, sr=common.SR, seed=1882):
     rng = np.random.default_rng(seed)
     total = np.zeros(len(vb))
     share = _shares(sc, len(vb), srm)
-    for si, s in enumerate(common.STRINGS):
+    for si, s in enumerate(sc.get("open") or common.OPEN):
         # rosin and hair: the bow's grip wavers, a little band-limited noise on the force
         nz = rng.standard_normal(len(vb))
         bb, ab = butter(2, [300 / (srm / 2), 6000 / (srm / 2)], "band")
@@ -206,11 +208,11 @@ def render(sc, sr=common.SR, seed=1882):
         out, _ = run_string(float(srm), f0s, force[s], vb, beta, stopped[s], nz, MU_S, MU_D, V0, Z)
         total += out * share[s]
     y = common.resample(total, srm, sr)
-    y = fftconvolve(y, body_ir(sr, seed))[: len(y)]
+    y = fftconvolve(y, body_ir(sr, seed, scale=sc.get("body_scale", 1.0)))[: len(y)]
     # the bridge force is velocity-like; a gentle tilt for the air (radiation rises with frequency
     # below ~1 kHz) - a first difference blended in
     y = y + 0.6 * np.concatenate([[0], np.diff(y)]) * 6
-    b, a = butter(2, 70 / (sr / 2), "high")
+    b, a = butter(2, sc.get("highpass", 70) / (sr / 2), "high")
     return lfilter(b, a, y)
 
 
