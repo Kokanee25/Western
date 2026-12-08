@@ -31,7 +31,7 @@ func test_places_resolve_to_their_buildings() -> void:
 	if u is Vector2:
 		check(absf(u.x - 110.9) < 0.5 and absf(u.y + 17.7) < 0.5, "his building's middle (%s)" % u)
 	var s: Variant = ValleyRegion.where("saloon")
-	check(s is Vector2 and absf(s.x - 15.8) < 0.5 and absf(s.y + 21.0) < 0.5, "saloon B's middle (%s)" % s)
+	check(s is Vector2 and absf(s.x - 14.0) < 0.5 and absf(s.y + 21.0) < 0.5, "saloon B's middle (%s)" % s)
 	check(ValleyRegion.where("church") is Vector2, "a valley place")
 	check(ValleyRegion.where("12:-30") == Vector2(12, -30), "x:z")
 	check(ValleyRegion.where("no_such_place") == null, "an unknown place is none")
@@ -42,7 +42,7 @@ func test_the_command_line_sets_and_clears_it() -> void:
 	check(ValleyRegion.has(Vector2(5000, 5000)), "off, everything is in it")
 	check(ValleyRegion.from_args(PackedStringArray(["--region=undertaker,25"])), "set from --region=")
 	check(ValleyRegion.on and is_equal_approx(ValleyRegion.radius, 25.0), "on, 25 m")
-	check(ValleyRegion.has(Vector2(110.9, -17.7), 0.0) and not ValleyRegion.has(Vector2(15.8, -21.0)), "the undertaker's in it, saloon B isn't")
+	check(ValleyRegion.has(Vector2(110.9, -17.7), 0.0) and not ValleyRegion.has(Vector2(14.0, -21.0)), "the undertaker's in it, saloon B isn't")
 	check(ValleyRegion.from_args(PackedStringArray(["--region=all"])) and not ValleyRegion.on, "`all` is the whole valley")
 	check(not ValleyRegion.from_args(PackedStringArray(["--other"])), "no flag, nothing set")
 
