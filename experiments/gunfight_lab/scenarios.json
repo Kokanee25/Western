@@ -112,20 +112,20 @@
 			"hall": "saloon",
 			"spec": "res://config/buildings/saloon_b.json",
 			"floor": 0.95,
-			"room_rect": [0.1, 0.1, 16.36, 13.36],
+			"room_rect": [0.1, 0.1, 12.7, 13.36],
 			"start": "standoff",
 			"lamps": {"lit": "saloon"},
-			"player": {"at": [14.06, 0.95, 2.4], "facing": "gang"},
+			"player": {"at": [10.4, 0.95, 2.4], "facing": "gang"},
 			"starts": {
-				"door": {"at": [14.06, 0.95, 2.4], "facing": "gang"},
-				"table": {"at": [12.0, 0.95, 5.2], "facing": "gang"}
+				"door": {"at": [10.4, 0.95, 2.4], "facing": "gang"},
+				"table": {"at": [8.34, 0.95, 5.2], "facing": "gang"}
 			},
 			"gang": {
 				"brody": {"at": [3.4, 0.95, 4.8]},
-				"lyle": {"at": [7.2, 0.95, 6.6]},
-				"kid": {"at": [9.0, 0.95, 12.0]}
+				"lyle": {"at": [4.9, 0.95, 9.0]},
+				"kid": {"at": [6.29, 0.95, 12.0]}
 			},
-			"camera": {"at": [15.6, 3.6, 1.0], "look": [6.0, 1.0, 8.0]}
+			"camera": {"at": [11.94, 3.6, 1.0], "look": [4.8, 1.0, 8.0]}
 		}
 	}
 }

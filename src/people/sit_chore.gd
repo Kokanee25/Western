@@ -54,11 +54,14 @@ func step_chore(delta: float, free: bool) -> bool:
 		# (#1230, saloon B: they lie against the wall), and "returning" there kept him from any chair.
 		if not wanted or man.limp:
 			return false
-		var other := Seating.free_chair_near(man.get_tree(), man.global_position + Vector3.UP * 0.47, ANOTHER, man)
+		# Near his post (the lost chair's spot), so it's one at his own table: from where he walks, the
+		# narrower saloon B's sixth table by the corner door's way was nearer (#1644).
+		var brain := man.get_node_or_null(^"Brain") as CivilianBrain
+		var near := brain.post if brain != null and brain.post != Vector3.INF else man.global_position
+		var other := Seating.free_chair_near(man.get_tree(), near + Vector3.UP * 0.47, ANOTHER, man)
 		if other == null:
 			return false
 		chair = other
-		var brain := man.get_node_or_null(^"Brain") as CivilianBrain
 		if brain != null:
 			brain.post = Seating.spot(other)
 			brain.faces = Seating.faces(other)
