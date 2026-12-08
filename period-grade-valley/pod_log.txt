@@ -1,0 +1,65 @@
+pod: 0s packages
+pod: 24s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 580.65.06, 24576 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.65.06
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.65.06
+libnvidia-glsi.so.580.65.06
+libnvidia-glvkspirv.so.580.65.06
+libnvidia-gpucomp.so.580.65.06
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.65.06
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.65.06
+libnvidia-tls.so.580.65.06
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.65.06
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.65.06
+## cpu
+128
+model name	: AMD EPYC 7C13 64-Core Processor
+pod: 25s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 28s screen :42 up
+pod: 28s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 34s the request
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=/job/out/saloon_b --views=bar_room_night,street_golden,man_close --variants=now:grade=0;A:grade=1;B:grade=2;C:grade=3  (238.4 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] bui
+pod: 273s done (0)
