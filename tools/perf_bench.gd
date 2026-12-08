@@ -1277,7 +1277,8 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	prof.on = true
 	prof.roll()
 	for b in blocks * 2:
-		var on := b % 2 == 0
+		# On, off, off, on (step 14): a scene that drifts (rr_crowd's men leave the room) weighs on both alike.
+		var on := b % 4 == 0 or b % 4 == 3
 		if which == "flat":
 			hb.flat_skeleton = on
 			se.flat_look = on
