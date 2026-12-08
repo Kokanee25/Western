@@ -4118,12 +4118,12 @@
 					"id": "box_stove",
 					"kit": "box_stove",
 					"at": [
-						5.9,
+						7.31,
 						0.0,
-						5.3
+						4.1
 					],
 					"facing": 0,
-					"use": "mid-room, its door toward the card tables, its pipe short of the joists"
+					"use": "between the west girder's posts (#1644: the cross aisle kept clear), its door toward the card tables, its pipe short of the joists"
 				},
 				{
 					"id": "faro_bar",

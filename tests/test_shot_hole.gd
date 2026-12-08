@@ -76,7 +76,8 @@ func _evening(h: float, days := 0) -> void:
 func _shoot(toward := 0) -> Dictionary:
 	var room := _room()
 	var p := _player()
-	p.global_position = room.centre() + Vector3.UP * 0.2
+	# (On the cross aisle between the card tables' rows, off the girder posts' line: saloon B since #1644.)
+	p.global_position = room.centre() + Vector3(0.0, 0.2, 1.33)
 	p.velocity = Vector3.ZERO
 	await physics_frames(10)
 	var eye := p.global_position + Vector3.UP * 1.55

@@ -115,7 +115,7 @@ def s1():
     for i, x in enumerate([2.5, 5.0]):
         out.append(e("dance_lamp_%d" % i, "hanging_lamp", [x, TIE_UNDER - LAMP_FOOT, 6.1], 0,
                      light=0.33, shadows=False, energy=1.0))
-    out.append(e("box_stove", "box_stove", [5.9, 0.0, 5.3], 0, use="mid-room, its door toward the card tables, its pipe short of the joists"))
+    out.append(e("box_stove", "box_stove", [7.31, 0.0, 4.1], 0, use="between the west girder's posts (#1644: the cross aisle kept clear), its door toward the card tables, its pipe short of the joists"))
     # Faro by the arch (west of it, clear of the way through) and in the gaming room; the dealer sits
     # into the cut (-z), the lookout high at his elbow.
     out.append(e("faro_bar", "faro_table", [5.3, 0.0, 12.35], 0, use="faro_bank: the bank by the arch"))
