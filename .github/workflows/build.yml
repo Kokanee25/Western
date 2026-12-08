@@ -255,6 +255,11 @@ jobs:
       - uses: ./.github/actions/native-build
         with:
           target: ${{ matrix.target }}
+          # The release's Linux .so (#1732): linked in Ubuntu 22.04, so players need glibc 2.35 or newer
+          # (Ubuntu 22.04+, Debian 12+, SteamOS 3), not ubuntu-latest's (26.04: 2.43). Not matrix keys:
+          # those would rename the required "native (...)" checks.
+          container: ${{ runner.os == 'Linux' && 'ubuntu:22.04' || '' }}
+          max-glibc: ${{ runner.os == 'Linux' && '2.35' || '' }}
       - uses: actions/upload-artifact@v4
         with:
           name: native-${{ matrix.target }}

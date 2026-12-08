@@ -4,7 +4,7 @@
   {
    "id": "rough_pine_batten", "code": "R1", "family": "wood", "class": "rough", "approved": [],
    "name": "Rough-sawn pine, board and batten", "grain_contrast": 0.55, "edge_shelter": 0.0,
-   "layout": "board_batten", "board_w": 0.28, "board_t": 0.022, "nails": 1, "nail_at": 0.0,
+   "layout": "board_batten", "board_w": 0.28, "board_t": 0.022, "board_mix": [0.15, 0.3], "nails": 1, "nail_at": 0.0,
    "scans": {"a": {"id": "Wood047", "grain": "u", "metres": [1.8, 0.9]}, "a2": {"id": "Wood048", "grain": "u", "metres": [1.6, 1.6]},
              "b": {"id": "rough_wood", "grain": "v", "metres": [0.8, 0.8]}},
    "tint_new": [1.0, 0.97, 0.9], "tint_mid": [0.8, 0.64, 0.48], "tint_old": [1.0, 1.0, 1.0],
@@ -119,7 +119,7 @@
   {
    "id": "painted_buff_drop", "code": "P4", "family": "paint", "class": "paint", "over": "common_pine_lap", "approved": ["new", "few", "old"],
    "name": "Buff (ochre and white lead), on planed pine drop siding",
-   "layout": "horizontal", "board_w": 0.15, "nails": 2, "nail_at": 0.6,
+   "layout": "horizontal", "board_w": 0.15, "board_mix": [0.11, 0.19], "nails": 2, "nail_at": 0.6,
    "paint": 1.0, "paint_color": [0.76, 0.64, 0.45], "paint_under": [0.82, 0.8, 0.74],
    "paint_chalk": 0.7, "paint_fade": 0.35, "paint_peel": 0.65, "paint_crack": 0.0, "paint_thin_new": 0.06, "paint_thin": 0.4,
    "paint_relief": 0.4, "paint_brush": 0.5, "paint_rough_new": 0.42,
@@ -145,6 +145,17 @@
    "paint_peel": 0.5, "paint_crack": 0.25, "paint_thin_new": 0.05, "paint_thin": 0.18, "paint_yellow": 1.0,
    "paint_relief": 0.35, "paint_brush": 0.5, "paint_rough_new": 0.4, "rough_min": 0.86, "wear_band": [0.75, 1.1],
    "weathering": 0.0, "layer_new": 0.3, "streaks": 0.0, "sun_fade": 0.0, "grime": 0.35, "joint_dirt": 0.5,
+   "value_jitter": 0.04, "hue_jitter": 0.015, "floor": {"paint": 0.0}
+  },
+  {
+   "id": "painted_white_wide", "code": "P10", "family": "paint", "class": "paint", "over": "common_pine_lap", "approved": ["few"], "inside": true,
+   "name": "Whitewash-white interior paint, on wide plain pine boards of mixed widths, 6-12 in (a workroom's walls; #1707, Sean's undertaker reference; judged 2026-12-08 without the yardstick, docs/screenshots/judge/2026-12-08_white_wide_r2: game, no tile tell)",
+   "layout": "vertical", "board_w": 0.225, "board_mix": [0.15, 0.3], "nails": 0, "bead": 0.0, "arris": 0.5, "panel_class": "fine", "checks": 0.0, "end_rot": 0.0,
+   "scans": {"a": {"id": "Wood048", "grain": "u", "metres": [1.6, 1.6]}, "b": {"id": "Wood011", "grain": "v", "metres": [1.4, 1.4]}},
+   "paint": 1.0, "paint_inside": 1.0, "paint_color": [0.87, 0.86, 0.81], "paint_under": [0.76, 0.72, 0.62],
+   "paint_peel": 0.5, "paint_crack": 0.2, "paint_thin_new": 0.03, "paint_thin": 0.1, "paint_yellow": 0.5,
+   "paint_relief": 0.5, "paint_brush": 0.75, "paint_rough_new": 0.4, "rough_min": 0.86, "wear_band": [0.75, 1.1],
+   "weathering": 0.0, "layer_new": 0.3, "streaks": 0.0, "sun_fade": 0.0, "grime": 0.4, "joint_dirt": 0.5,
    "value_jitter": 0.04, "hue_jitter": 0.015, "floor": {"paint": 0.0}
   },
   {

@@ -96,7 +96,7 @@ func _initialize() -> void:
 				var dials := {}
 				for d in (kv[1] if kv.size() > 1 else "").split(",", false):
 					var e := d.split("=")
-					dials[e[0]] = float(e[1])
+					dials[e[0]] = e[1] if e[1].contains("|") else float(e[1])
 				variants.append([kv[0], dials])
 		elif a == "--cpu":
 			cpu = true
@@ -228,6 +228,9 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 	for k: String in _look_before:
 		load("res://src/debug/look_preset.gd").set_value(self, k, _look_before[k])
 	_look_dials.clear()
+	for e: Array in _wood_before:
+		(e[0] as ShaderMaterial).set_shader_parameter(e[1], e[2])
+	_wood_before.clear()
 	var probe := building.get_node_or_null(^"InteriorAmbient") as ReflectionProbe
 	for k: String in dials:
 		if k == "day_fill":
@@ -240,6 +243,17 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		elif k.begins_with("room."):
 			# RoomLight's dials (#1611: `room.bounce_fill=0` the before; RoomLight can't be named here).
 			load("res://config/room_light.tres").set(StringName(k.substr(5)), float(dials[k]))
+		elif k.begins_with("wood."):
+			# (#1707) a scan_wood uniform on every library material drawn (`wood.warp_gain=0`): the moire's suspects.
+			var u := StringName(k.substr(5))
+			for m: ShaderMaterial in _wood_mats(root):
+				_wood_before.append([m, u, m.get_shader_parameter(u)])
+				var dv := str(dials[k])
+				if u == &"bisect":
+					m.set_shader_parameter(u, int(float(dv)))
+				else:
+					m.set_shader_parameter(u, Vector2(float(dv.get_slice("|", 0)), float(dv.get_slice("|", 1))) if dv.contains("|") else float(dv))
+			print("wood dial %s on %d materials" % [u, _wood_mats(root).size()])
 		elif k.get_slice(".", 0) in LOOK_GROUPS:
 			# (#1639) any look address (LookPreset's: env., real., skylight., sun., grade., finish.), set again
 			# after each view's clock (LightLooks re-blends the day's dials on the hour's change).
@@ -251,6 +265,34 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 	var rl := root.get_tree().get_first_node_in_group(&"room_light")
 	if rl:
 		rl.call(&"redo")
+
+
+var _wood_before: Array = []
+
+
+## Every scan_wood material drawn under `n` (overrides, surfaces, batches).
+func _wood_mats(n: Node, out: Array = [], seen: Dictionary = {}) -> Array:
+	var mats: Array = []
+	if n.get(&"_lib_mats") is Dictionary:
+		mats.append_array((n.get(&"_lib_mats") as Dictionary).values())
+	if n is GeometryInstance3D:
+		mats.append((n as GeometryInstance3D).material_override)
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh:
+		for i in (n as MeshInstance3D).mesh.get_surface_count():
+			mats.append((n as MeshInstance3D).get_surface_override_material(i))
+			mats.append((n as MeshInstance3D).mesh.surface_get_material(i))
+	if n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh and (n as MultiMeshInstance3D).multimesh.mesh:
+		var mm := (n as MultiMeshInstance3D).multimesh.mesh
+		for i in mm.get_surface_count():
+			mats.append(mm.surface_get_material(i))
+	for m: Variant in mats:
+		if m is ShaderMaterial and (m as ShaderMaterial).shader and (m as ShaderMaterial).shader.resource_path.ends_with("scan_wood.gdshader") \
+				and not seen.has(m):
+			seen[m] = true
+			out.append(m)
+	for c in n.get_children():
+		_wood_mats(c, out, seen)
+	return out
 
 
 ## The light as the picture's taken (`--dump-light`, #1615: the region's light against the whole valley's).

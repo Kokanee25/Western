@@ -57,6 +57,9 @@
   Locked down: push to this repo's `claude/` branches or by hand only, never `pull_request`, so
   forks can't reach `RUNPOD_API_KEY`; request names only `requests/render/[A-Za-z0-9._-]+.txt`, read from a file
   line by line, never pasted into a script; `STUDIO_TOKEN` only in the Studio checkout (#1583). A run: ~10 min building and packing (3.3 GB), ~1-2 min upload, then the job.
+  The plugin for the pod is built in `ubuntu:22.04` (the pod's `runpod/base:...-ubuntu2204`, glibc 2.35) and refused
+  if it needs more (#1732: linked on ubuntu-latest = 26.04 it needed GLIBC_2.43 once #1714 called libm; even 24.04's
+  needs 2.39). build.yml's Linux `native` leg (the release's .so) likewise: players need glibc 2.35+.
   Trap: a request whose text didn't change doesn't run (the push's diff picks them); `xvfb-run -a` takes :99, so the
   job's own screen is :42.
   **When** (Sean, 2026-12-04, #1565): software rendering (free) by default; the GPU only for (a) films, (b) the final

@@ -319,3 +319,28 @@ func test_the_cellar_is_stained_by_its_years_of_embalming() -> void:
 			left += 1
 	check(left == kept, "the cellar's old blood outlasts Blood's cap (%d of %d)" % [left, kept])
 	Blood.clear()
+
+
+## #1707 (Sean, 2026-12-08): the workroom's walls in wide boards of mixed widths, 6-12 in, no two neighbours
+## alike, one board a member (SpecBuilding._next_board_w); the lumber room's partition in them too.
+func test_the_workrooms_boards_are_mixed_widths() -> void:
+	var b: Structure = lab.building
+	for wall: String in ["alley/in_ground/s1", "work_lumber/p", "work_lumber/m"]:
+		var ws: Array[float] = []
+		for i in 40:
+			var m := b.get_member(StringName("%s/%s/board/%03d_0" % [b.structure_id, wall, i]))
+			if m == null:
+				m = b.get_member(StringName("%s/board/%03d_0" % [wall, i]))
+			if m:
+				var d := [m.size.x, m.size.y, m.size.z]
+				d.sort()
+				ws.append(d[1])  # (its width: not its thickness, not its height)
+		check(ws.size() >= 8, "%s has its boards (%d)" % [wall, ws.size()])
+		var levels := {}
+		for i in ws.size():
+			levels[snappedf(ws[i], 0.005)] = true
+			if i > 0 and i < ws.size() - 1:
+				check(absf(ws[i] - ws[i - 1]) > 0.01, "%s: neighbours unlike (%s)" % [wall, ws])
+		check(levels.size() >= 4, "%s: in several widths (%s)" % [wall, ws])
+		# (6-12 in, less the joint's millimetre; a board cut at an opening's side narrower)
+		check(ws.filter(func(w: float) -> bool: return w > 0.145 and w < 0.305).size() >= ws.size() * 0.8, "%s: 6-12 in (%s)" % [wall, ws])
