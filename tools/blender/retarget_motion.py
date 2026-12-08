@@ -374,9 +374,30 @@ def to_godot_m(m4):
 
 # --- The retarget ---------------------------------------------------------------------------------
 
-def retarget(names, rest, frames, rig, source_name=""):
+CALIBRATION = os.path.join(ROOT, "config", "mocap_rig_calibration.json")
+
+
+def calibration(names):
+    """The known rig's fixed turn per segment (#1704: a video model's bones off ours at rest, found by
+    tools/mocap/calibrate_rig.py): {segment: [x, y, z, w]}, empty for a rig with none."""
+    key = next((k for k, r in RIGS.items() if r["detect"] in names), None)
+    if key is None or not os.path.exists(CALIBRATION):
+        return {}
+    return json.load(open(CALIBRATION)).get(key, {}).get("segments", {})
+
+
+def mat_of(q):
+    """[x, y, z, w] as a rotation matrix."""
+    x, y, z, w = q
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+
+
+def retarget(names, rest, frames, rig, source_name="", calibrate=True):
     """Our clip from the source's frames: per frame each segment's local quaternion, the root's
-    travel and heading, the hips' height. Returns the clip dict (before trimming) and notes."""
+    travel and heading, the hips' height. Returns the clip dict (before trimming) and notes.
+    calibrate: take out the rig's fixed turns (config/mocap_rig_calibration.json), if it has any."""
     bones = match_bones(names)
     missing = [s for s in rig if s not in bones]
     if "pelvis" not in bones or "thigh_l" not in bones or "thigh_r" not in bones:
@@ -457,6 +478,13 @@ def retarget(names, rest, frames, rig, source_name=""):
             continue
         ours = np.array(rig[seg]["b"]) - np.array(rig[seg]["a"])
         q_off[seg] = arc(W @ rest_dir(seg), ours) @ W
+    # The rig's calibration (#1704): each listed segment's turn D in its own frame (our turn g
+    # becomes g D, so q_off becomes D^T q_off), the same in every take from that rig.
+    cal = calibration(names) if calibrate else {}
+    for seg, q in cal.items():
+        if seg in q_off:
+            q_off[seg] = mat_of(q).T @ q_off[seg]
+    notes["calibrated"] = sorted(s for s in cal if s in q_off)
 
     def globals_at(pose):
         g = {}
