@@ -286,7 +286,7 @@ func test_payday_night_the_band_on_saloon_b_s_stage() -> void:
 		return
 	check(folk.props.has("stage_piano") and folk.props.has("chair_stage_piano"), "the stage's upright and its chair")
 	var sp: Vector3 = hall.to_local(folk.props.stage_piano.global_position)
-	check(sp.x > 2.5 and sp.x < 7.4 and sp.z > 10.9 and sp.z < 13.4 and absf(sp.y - 5.67) < 0.05, "the upright on the stage (%s)" % sp)
+	check(sp.x > 2.5 and sp.x < 5.6 and sp.z > 10.9 and sp.z < 13.4 and absf(sp.y - 5.67) < 0.05, "the upright on the stage (%s)" % sp)
 	var clock := valley.get_node(^"DayCycle") as DayCycle
 	clock.day = 13
 	clock.set_time(21.0)
@@ -297,7 +297,7 @@ func test_payday_night_the_band_on_saloon_b_s_stage() -> void:
 	check_eq(band.night, &"payday", "the town's payday")
 	for id: String in PARTS:
 		var at: Vector3 = hall.to_local(band.spot_of(StringName(id)))
-		check(at.x > 2.4 and at.x < 7.5 and at.z > 10.9 and at.z < 13.4 and at.y > 5.67, "%s's sound on the stage (%s)" % [id, at.snappedf(0.01)])
+		check(at.x > 2.4 and at.x < 5.7 and at.z > 10.9 and at.z < 13.4 and at.y > 5.67, "%s's sound on the stage (%s)" % [id, at.snappedf(0.01)])
 		check(band.can_play(StringName(id)), "%s plays Payday Night" % id)
 	var fiddler: HumanBody = folk.people.get(&"fiddler")
 	if fiddler:

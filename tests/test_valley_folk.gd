@@ -129,7 +129,7 @@ func test_by_day_nobody_s_there_but_they_re_built() -> void:
 		check(p != null and hall.is_ancestor_of(p), "the %s is saloon B's own" % k)
 		if p != null:
 			var q := hall.to_local(p.global_position)
-			check(q.x > 0.1 and q.x < 16.36 and q.z > 0.1 and q.z < 13.36 and absf(q.y - 0.95) < 0.1, "the %s in its bar room (%s)" % [k, q])
+			check(q.x > 0.1 and q.x < 12.7 and q.z > 0.1 and q.z < 13.36 and absf(q.y - 0.95) < 0.1, "the %s in its bar room (%s)" % [k, q])
 	check((f.props.chair_w.global_position - f.props.table.global_position).dot(Vector3.LEFT) > 0.6, "the west chair west of the table")
 	check(f.cards.chairs.size() == 4 and f.cards.table == f.props.table, "the card game at its table, its four chairs")
 
