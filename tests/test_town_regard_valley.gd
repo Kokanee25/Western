@@ -137,11 +137,16 @@ func test_a_won_pot_earns_the_table_s_respect() -> void:
 	check(seen_by.size() >= 1, "men at the card table at nine")
 	if seen_by.is_empty():
 		return
+	# On the saloon's floor, not the land under it (#1726: `ground` put Harlan a metre into the floor and
+	# moved the seated men down with him, so a man's eye was under his own chair's seat; which side of
+	# the floor Jolt then pushed Harlan out of changed with the bodies elsewhere in the valley).
 	var here := pot + Vector3(0.0, 0.0, 1.2)
-	here.y = f.ground(here.x, here.z)
+	here.y = f.floor_under(here.x, here.z, pot.y)
 	_put(here, pot)
-	for man: HumanBody in seen_by:
-		_stand(man, man.global_position, here)
+	for man: HumanBody in seen_by:  # turned to him where they sit, not moved
+		var b := man.get_node(^"Brain") as CivilianBrain
+		b.faces = here + Vector3.UP * 1.5
+		man.face(here + Vector3.UP * 1.5)
 	var sees := await wait_until(func() -> bool:
 		return seen_by.any(func(m: HumanBody) -> bool: return (m.get_node(^"Brain") as CivilianBrain).senses.sees(p)), 60 * 4)
 	check(sees, "a man at the table sees Harlan")
