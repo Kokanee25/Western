@@ -151,6 +151,11 @@ var no_stagger := false
 ## before them: software takes ~40 s a frame of the valley), every frame saved to DIR/f_NN.png, and each
 ## man's `tick_every` a frame in DIR/ticks.json (1: full; 2: the cap's middle band; 4: far).
 var strip_dir := ""
+## --quiet-fingers-ab, --lean-pose-ab (sixty-people step 14, #1700): HumanBody's `quiet_fingers` (and
+## the hidden drawn fingers of the men already made, told of their moves or not) and `lean_pose`, each
+## alternated
+## by `_switch_ab`, each frame's wall clock kept for the p99 and the max.
+var tick_abs: Array[String] = []
 
 
 func _initialize() -> void:
@@ -242,6 +247,10 @@ func _initialize() -> void:
 			rig_wide_ab = true
 		elif a == "--threads-ab":
 			threads_ab = true
+		elif a == "--quiet-fingers-ab":
+			tick_abs.append("quiet_fingers")
+		elif a == "--lean-pose-ab":
+			tick_abs.append("lean_pose")
 		elif a.begins_with("--dead="):
 			dead = int(a.substr(7))
 		elif a.begins_with("--ab-blocks="):
@@ -909,6 +918,8 @@ func _run_valley() -> void:
 			entry["rig_wide_ab"] = await _switch_ab(ab_blocks, "rig_wide")
 		if threads_ab:
 			entry["threads_ab"] = await _switch_ab(ab_blocks, "threads")
+		for w in tick_abs:
+			entry[w + "_ab"] = await _switch_ab(ab_blocks, w)
 		if props_ab:
 			entry["props_ab"] = await _props_ab()
 		if sight_tree_ab:
@@ -1261,6 +1272,7 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	var prof = load("res://src/debug/prof.gd")
 	var keys := [&"people_body", &"people_skeleton", &"senses", &"lines_senses", &"people_prep", &"people_prep_sum"]
 	var sums := {true: {}, false: {}}
+	var frames := {true: [], false: []}
 	var was_threads: bool = settings.people_threads
 	prof.on = true
 	prof.roll()
@@ -1280,15 +1292,25 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 		elif which == "rig_wide":
 			if hb.rig_core != null:
 				hb.rig_core.wide_from = 1 if on else 0
+		elif which == "quiet_fingers":
+			hb.quiet_fingers = on
+			_quiet_fingers(on)
+		elif which == "lean_pose":
+			hb.lean_pose = on
 		else:
 			settings.people_threads = on
 		await _frames(10)
 		var before := _people_us(prof, fb)
 		var was: Dictionary = (prof._sum as Dictionary).duplicate()
 		var t := Time.get_ticks_usec()
-		await _frames(30)
+		var t_last := t
+		for f in 30:
+			await _frames(1)
+			var now := Time.get_ticks_usec()
+			(frames[on] as Array).append((now - t_last) / 1000.0)
+			t_last = now
 		var acc: Dictionary = sums[on]
-		acc["frame"] = float(acc.get("frame", 0.0)) + (Time.get_ticks_usec() - t) / 30.0
+		acc["frame"] = float(acc.get("frame", 0.0)) + (t_last - t) / 30.0
 		acc["people"] = float(acc.get("people", 0.0)) + (_people_us(prof, fb) - before) / 30.0
 		for k in keys:
 			acc[k] = float(acc.get(k, 0.0)) + (float(prof._sum.get(k, 0)) - float(was.get(k, 0))) / 30.0
@@ -1300,6 +1322,10 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	ph.quick_checks = true
 	if hb.rig_core != null:
 		hb.rig_core.wide_from = 0
+	hb.quiet_fingers = true
+	if which == "quiet_fingers":
+		_quiet_fingers(true)
+	hb.lean_pose = true
 	settings.people_threads = was_threads
 	prof.roll()
 	prof.on = false
@@ -1307,10 +1333,22 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	for on in [true, false]:
 		for k in sums[on]:
 			out["on" if on else "off"][k] = snappedf(float(sums[on][k]) / blocks / 1000.0, 0.001)
+		var fs: Array = frames[on]
+		fs.sort()
+		out["on" if on else "off"]["p99"] = snappedf(float(fs[mini(fs.size() - 1, int(fs.size() * 0.99))]), 0.1)
+		out["on" if on else "off"]["max"] = snappedf(float(fs[-1]), 0.1)
 	for k in out.off:
 		out.saved[k] = snappedf(float(out.off[k]) - float(out.on[k]), 0.001)
 	print("   %s a/b (ms a frame here): %s" % [which, JSON.stringify(out)])
 	return out
+
+
+## The hidden drawn fingers of every man made (their skinned hands draw them) told of their moves or not
+## (`HumanBody.quiet_fingers` for the men made from now on).
+func _quiet_fingers(on: bool) -> void:
+	for man in root.get_tree().get_nodes_in_group(&"people"):
+		if man.has_method(&"quiet_hidden_fingers"):
+			man.quiet_hidden_fingers(on)
 
 
 ## --strip: see its flag.
@@ -1996,3 +2034,4 @@ func _body_owner(n: Node) -> String:
 			return top + (" (" + kit + ")" if kit != "" else "")
 		p = p.get_parent()
 	return "?"
+
