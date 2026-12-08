@@ -86,7 +86,7 @@ func _run() -> void:
 			walk = id
 		if skip:
 			continue
-		for view in ["whole", "feet"] if nm.begins_with("walk") else ["whole"]:
+		for view in ["whole", "feet"]:  # every clip's feet close (#1728: heels down)
 			var res: Array = await _play_all(id, datas, nm, view, out, n)
 			n = res[0]
 			if view == "whole":
