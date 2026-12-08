@@ -1,0 +1,2 @@
+# #1738 U20: U19 critic's three worst (the zinc tray, the casket's nap and plate, the sawdust heaps baked) and Sean's showroom review (the casket charcoal, the trestles' feet level, the showroom's sawdust out), for the blind critic
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=embalming,embalming_shelves,pump_close,showroom,showroom_coffins,parlour

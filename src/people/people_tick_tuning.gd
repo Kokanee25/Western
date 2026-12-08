@@ -69,8 +69,8 @@ extends Resource
 ## The cap (sixty-people step 12, #1670; Sean's call in #1668): in a big crowd at most this many men
 ## tick full near you; the rest who would tick full drop one band (every `middle_every`th tick), the men
 ## you'd notice kept first (PeopleTick._cap). Those who can't slow and the woken always tick full and
-## count. Under it nothing changes. 0: no cap.
-@export var full_cap := 12
+## count. Under it nothing changes. 0: no cap. 6 since step 17 (#1735; Sean's C in #1731), from 12.
+@export var full_cap := 6
 ## A man who ticked full last tick ranks this much (m) nearer for the cap, so two at one distance don't
 ## take turns.
 @export var cap_margin_m := 2.0
@@ -78,5 +78,6 @@ extends Resource
 ## nearest this many in your view (or seen within `seen_hold_s`; the aimed, the hurt and those near trouble
 ## first) tick every `middle_every`th tick; the rest (out of view, or in view farther back) every
 ## `far_every`th, each on a frame of his own so every frame costs the same. The same `cap_margin_m` keeps
-## a man from swapping between the two. 0: everyone the cap drops ticks every 4th.
-@export var cap_middle := 12
+## a man from swapping between the two. 0: everyone the cap drops ticks every 4th. 6 since step 17
+## (#1735), from 12.
+@export var cap_middle := 6

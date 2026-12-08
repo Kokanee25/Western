@@ -145,6 +145,8 @@ var _needle := false  # a big pot taken: the next hand starts with a word at you
 var _watched := 0.0  # you stood by the table, not sat (s)
 var _invited_at := -INF
 var _accused_at := -INF
+## The last cheat you called (#1678): {who, verb: cheat_true|cheat_false, hand, at (the game clock)}; {} none yet.
+var last_accused := {}
 
 # What's drawn: every card on the table, the chips, the flights.
 var _cards: Array[Dictionary] = []  # {c, from, to, t, up, label}
@@ -1052,6 +1054,7 @@ func accuse(man: Variant) -> StringName:
 			_say(m, "cheat_seen" if caught else "accused_seen", {}, true)
 			break
 	var verb := &"cheat_true" if caught else &"cheat_false"
+	last_accused = {"who": id, "verb": String(verb), "hand": hands, "at": snappedf(_clock, 0.01)}
 	if state not in [&"idle", &"stopped"]:
 		interrupt(&"accused")
 	you_did.emit(verb, {"men": _men(), "accused": man})
@@ -1714,7 +1717,7 @@ func report() -> Dictionary:
 			"last_winner": last_winner, "last_hand": last_hand, "cards_on_table": _cards.size(), "held": holds.keys(),
 			"limit": limit(), "your_turn": your_turn(), "you_drawing": you_drawing, "you_marks": you_marks.duplicate(),
 			"you_amount": you_amount, "lifted": lifted, "tells_shown": tells_shown,
-			"you_cheating": you_cheating, "cheats_by_you": cheats_by_you, "last_cheat": _cheat_report(), "refused_by": _refused.duplicate()}
+			"you_cheating": you_cheating, "cheats_by_you": cheats_by_you, "last_cheat": _cheat_report(), "refused_by": _refused.duplicate(), "last_accused": last_accused.duplicate()}
 
 
 func _cheat_report() -> Dictionary:
