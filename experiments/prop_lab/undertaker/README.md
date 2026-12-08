@@ -445,6 +445,11 @@ From U17's critic (other rooms): its 1, 2 and 4 of the left list; the front (the
   with a gilt slip, crepe over its top in a swag, two tails past its foot, rosettes. `hair_wreath` baked (it read "a red
   square"): the walnut box and slip, a cream ground, a horseshoe of brown hair loops, five fairer flowers and a bow.
   No stopped clock (the game's `WallClock` runs on DayCycle; a stopped one is a WallClock change: after the slice).
+- **The critic** (`results/2026-12-08_undertaker_u18/critic.md`, GPU ~$0.025; one round): parlour 25 -> 60%, showroom 45 -> 50%,
+  embalming 55 -> 50%. The mirror in crape CLOSE (its glass banded), the wreath CLOSE (wants a dark ground and paler wreath);
+  the pump CLOSE (still glossy), its hose DIFFERENT (thin, reads unattached); the table DIFFERENT ("matte grey, three panels,
+  a billiard table": the seams read as panels, still big); the cloth casket DIFFERENT ("a glossy lacquered trunk, white stitch
+  piping", the tacks and braid read as piping, the handles dark). Left for U19.
 - Trap: a test lists the looks the undertaker's props may use (`test_the_batch_is_few_bodies...`): `mirror` added.
 
 ## What stands in, and what's open (written before the judging)
