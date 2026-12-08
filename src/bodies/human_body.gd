@@ -1130,6 +1130,8 @@ func _build_skin() -> void:
 				for c in bone.get_children():
 					if c is MeshInstance3D:
 						(c as MeshInstance3D).visible = false
+						if quiet_fingers:
+							(c as MeshInstance3D).set_notify_transform(false)
 	_merge_pieces(skin)
 	_update_skeleton()
 
@@ -1452,6 +1454,13 @@ static var native_bones := true
 ## by the plain path, `_pose_writes_lib`: the same sets as the general loop, which stays for everyone
 ## else and for the A/B (`perf_bench --pose-ab`).
 static var flat_pose := true
+## Step 14 (#1700): the A/B switches of a full man's tick made cheaper. `quiet_fingers` (perf_bench
+## `--quiet-fingers-ab`): a drawn finger his skinned hand hides isn't told when it moves (30 a man, each
+## move a notification and the renderer's transform; shown again when it flies, placed then).
+static var quiet_fingers := true
+## `lean_pose` (`--lean-pose-ab`): his pose maths keeps each joint's flinch entry and changes it in place,
+## and leaves a flinch at rest alone (it made a new list and wrote it back, every joint every tick).
+static var lean_pose := true
 ## While PeopleTick runs everyone's tick (`rig_batch_open`), a standing man is only queued, and
 ## PeopleTick poses every queued man's rig in one call after the last tick (`rig_batch_run`). Else
 ## (limp, a test, a pose set outside the tick) his rig is posed there and then.
@@ -2995,12 +3004,26 @@ func _pose_maths(delta: float, snap: bool) -> void:
 		else:
 			now = now.lerp(goal, blend) if not rising else (_rise_pose_from.get(sid, now) as Vector3).lerp(goal, _rise_k)
 		_pose_now[sid] = now
-		var f: Array = _flinch.get(sid, [Vector3.ZERO, Vector3.ZERO])
-		if delta > 0.0:
-			# A damped spring pulls the flinch back to the pose.
-			f[1] += (-f[0] * 220.0 - f[1] * 18.0) * delta
-			f[0] += f[1] * delta
-			_flinch[sid] = f
+		var f: Array
+		if lean_pose:
+			# (`lean_pose`: his entry made once and changed in place; a flinch at rest stays at rest.)
+			var fv: Variant = _flinch.get(sid)
+			if fv == null:
+				f = [Vector3.ZERO, Vector3.ZERO]
+				if delta > 0.0:
+					_flinch[sid] = f
+			else:
+				f = fv
+				if delta > 0.0 and (f[0] != Vector3.ZERO or f[1] != Vector3.ZERO):
+					f[1] += (-f[0] * 220.0 - f[1] * 18.0) * delta
+					f[0] += f[1] * delta
+		else:
+			f = _flinch.get(sid, [Vector3.ZERO, Vector3.ZERO])
+			if delta > 0.0:
+				# A damped spring pulls the flinch back to the pose.
+				f[1] += (-f[0] * 220.0 - f[1] * 18.0) * delta
+				f[0] += f[1] * delta
+				_flinch[sid] = f
 		var rot: Vector3 = now + f[0]
 		if sid == &"chest":
 			var shock := physiology.shock()
@@ -3552,6 +3575,25 @@ func _foot_height() -> float:
 		if pv:
 			lowest = minf(lowest, to_local(pv.global_position).y)
 	return lowest if lowest < INF else 0.0
+
+
+## His drawn fingers that his skinned hands hide told of their moves (`quiet` false) or not (A/Bs: the
+## bench, the fight lab).
+func quiet_hidden_fingers(quiet: bool) -> void:
+	for fid: StringName in finger_bones:
+		for bone: Node3D in finger_bones[fid]:
+			for c in bone.get_children():
+				if c is MeshInstance3D and not (c as MeshInstance3D).visible:
+					(c as MeshInstance3D).set_notify_transform(not quiet)
+
+
+## A drawn piece that was hidden and quiet (`quiet_fingers`) shown: told of its moves again, and its
+## transform given to the renderer now.
+static func _show_quiet(mi: MeshInstance3D) -> void:
+	mi.visible = true
+	if not mi.is_transform_notification_enabled():
+		mi.set_notify_transform(true)
+		RenderingServer.instance_set_transform(mi.get_instance(), mi.global_transform)
 
 
 ## The capsule that stops the player walking through him: upright, or lying along him.
@@ -5564,9 +5606,10 @@ func sever_finger(fid: StringName, dir: Vector3) -> void:
 	rb.global_transform = knuckle.global_transform
 	rb.add_child(shape)
 	knuckle.reparent(rb, true)
-	# A skinned hand hid the drawn finger: it's the one that flies.
+	# A skinned hand hid the drawn finger: it's the one that flies (told of its moves again, and
+	# placed where it is now: hidden, it wasn't told).
 	for mi in knuckle.find_children("*", "MeshInstance3D", true, false):
-		(mi as MeshInstance3D).visible = true
+		_show_quiet(mi as MeshInstance3D)
 	rb.add_to_group(&"severed_parts")
 	rb.apply_impulse(dir * 0.08 + Vector3(0, 0.05, 0))
 	# The stump bleeds.
