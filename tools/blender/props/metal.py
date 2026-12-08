@@ -302,8 +302,13 @@ FINISHES = {
     # Silver plate on britannia metal (coffin handles and plates, "silver-plated coffin trimmings" of the
     # trade catalogues): a cool white grey, tarnished dark in the hollows. (#1477: as a 0.8 mirror it reflected the
     # dark cellar and read black on the black cloth: brighter, a third metal, so the lamp's light shows its colour.)
-    "silver": {"kind": "plate", "color": (0.84, 0.84, 0.82), "under": (0.92, 0.92, 0.90), "rust": 0.0,
-               "rough": 0.32, "metal": 0.35, "wear": 0.4, "tarnish": 0.3},
+    # (#1702, U17's critic: at 0.84 the handles read "bright white plastic bars": plate a year in a shop goes grey and
+    # dull, bright only where it's handled: a greyer plate, more metal, tarnished.)
+    "silver": {"kind": "plate", "color": (0.58, 0.57, 0.55), "under": (0.80, 0.80, 0.78), "rust": 0.0,
+               "rough": 0.36, "metal": 0.6, "wear": 0.5, "tarnish": 0.55},
+    # (#1702) The pall's fringe: silvered thread, dull, a grey that reads against the black crepe.
+    "fringe": {"kind": "coat", "color": (0.50, 0.49, 0.47), "under": (0.62, 0.61, 0.59), "rust": 0.0,
+               "rough": 0.6, "metal": 0.2, "wear": 0.2, "mottle": 0.5, "craze": 0.3},
     # The lining: white cotton sateen pleated (the "shirred" lining), a soft sheen, cream in the folds.
     # (#1487: at 0.86 with cream folds the critic read it grey in the parlour's light: whiter, the folds hardly darker.)
     "satin": {"kind": "coat", "color": (0.96, 0.95, 0.92), "under": (0.90, 0.88, 0.83), "rust": 0.0,

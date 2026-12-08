@@ -93,8 +93,8 @@ func _run() -> void:
 			var res: Array = await _play(pair, data, nm, view, out, n, measure)
 			n = res[0]
 			if view == "whole":
-				lines.append("%s: in the game, the standing feet slide %.3f -> %.3f m, the lowest sole %.3f -> %.3f m, the feet off the clean pass's by %.3f -> %.3f m" % [
-					nm, res[1][0][0], res[1][1][0], res[1][0][1], res[1][1][1], res[1][0][2], res[1][1][2]])
+				lines.append("%s: in the game, the standing feet slide %.3f -> %.3f m (the clip's own by this rule %.3f -> %.3f), the lowest sole %.3f -> %.3f m, the feet off the clean pass's by %.3f -> %.3f m" % [
+					nm, res[1][0][0], res[1][1][0], res[1][0][3], res[1][1][3], res[1][0][1], res[1][1][1], res[1][0][2], res[1][1][2]])
 				print(lines[-1])
 	var fo := FileAccess.open(out.path_join("game_check.txt"), FileAccess.WRITE)
 	fo.store_string("\n".join(lines) + "\n")
@@ -131,8 +131,11 @@ func _play(pair: Array, data: Array, nm: String, view: String, out: String, n: i
 		await physics_frame
 		for i in 2:
 			var m = men[i]
-			if m.clip_playing() and m._clip_w >= 0.999:
-				var fi := int(round(m.clip_time() * 30.0))
+			# Only the ticks on one of the clip's frames (at 60 a second every other one is between
+			# two; its time is summed, so a between tick can round onto a frame, #1704).
+			var at: float = m.clip_time() * 30.0 if m.clip_playing() else -1.0
+			if m.clip_playing() and m._clip_w >= 0.999 and absf(at - roundf(at)) < 0.01:
+				var fi := int(roundf(at))
 				var inv: Transform3D = (start[i] as Transform3D).affine_inverse()
 				track[i][fi] = {&"l": _ends(m, &"foot_l", inv), &"r": _ends(m, &"foot_r", inv)}
 		if t % 2 == 1 or measure:
@@ -153,12 +156,20 @@ func _ends(m, sid: StringName, inv: Transform3D) -> Array:
 
 
 ## [the standing feet's slide (m, summed), the lowest sole (m), the furthest a heel or toe is from
-## where the clean pass's own posing puts it (m)] over the frames the game played.
+## where the clean pass's own posing puts it (m), the clean pass's own feet's slide by this same
+## rule (m: the standing frames found on the clip as it is, which may be a few more than the frames
+## the cleanup locked and reports, #1704)] over the frames the game played.
 func _measure(track: Dictionary, d: Dictionary) -> Array:
 	var c: Dictionary = mc.read(d)
+	# The game starts a clip where he stands (its travel from its first frame, HumanBody._clip_now),
+	# so the clean pass's posing is set there too (#1704: the carry's root began 2 cm out).
+	var r0 := Vector3((c.root[0] as Vector3).x, 0.0, (c.root[0] as Vector3).z)
+	for i in c.root.size():
+		c.root[i] = (c.root[i] as Vector3) - r0
 	var ps: Array = mc.poses(c)
 	var on: Dictionary = mc.contacts(c, ps)
 	var slide := 0.0
+	var own := 0.0
 	var sole := INF
 	var off := 0.0
 	var keys := track.keys()
@@ -178,7 +189,9 @@ func _measure(track: Dictionary, d: Dictionary) -> Array:
 				var a: Vector3 = track[fi - 1][side][j]
 				var b: Vector3 = e[j]
 				slide += Vector2(b.x - a.x, b.z - a.z).length()
-	return [slide, sole, off]
+				var fa: Vector3 = mc.foot_points(ps[fi - 1], side)[j]
+				own += Vector2(fk[j].x - fa.x, fk[j].z - fa.z).length()
+	return [slide, sole, off, own]
 
 
 func _aim(view: String) -> void:

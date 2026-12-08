@@ -64,6 +64,8 @@ const VIEWS := {
 	"side_door": [Vector3(6.2, 2.6, 9.3), Vector3(0.0, 1.6, 9.9), 70.0, 9.0, true],
 	"side_door_pm": [Vector3(6.2, 2.6, 9.3), Vector3(0.0, 1.6, 9.9), 70.0, 15.5, true],
 	"workroom_west": [Vector3(3.6, 2.75, 6.2), Vector3(9.4, 1.55, 9.4), 70.0, 10.5, true],
+	# #1702 U17: the front close, from the street: the showroom's window (the sample coffin), the doors, the sign's east end.
+	"porch": [Vector3(5.2, 1.7, -6.5), Vector3(6.6, 2.1, 0.0), 62.0, 15.0, false],
 }
 
 var out_dir := "build/undertaker_renders"
