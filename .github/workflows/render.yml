@@ -114,6 +114,10 @@ jobs:
         with:
           target: x86_64-unknown-linux-gnu
           tests: "false"
+          # Linked against the pod's own glibc (runpod/base:...-ubuntu2204: 2.35), refused if it needs more
+          # (#1732: built on ubuntu-latest = 26.04 it needed 2.43 and wouldn't load in the pod).
+          container: ubuntu:22.04
+          max-glibc: "2.35"
 
       # Harlan's first-person hands (#914, as build.yml's export job makes them; #1455): built from the
       # private Character Studio into the git-ignored assets/people/private/, so the GPU's shots show the

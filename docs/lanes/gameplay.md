@@ -82,6 +82,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule, pushes only with `PR_BOT_TOKEN`
   (else asks the session); pr_red sweeps held/green-unmerged PRs.
+- **Where the plugin's .so goes elsewhere** (#1732): the GPU pod (glibc 2.35) and the release are built in `ubuntu:22.04`
+  (native-build's `container`, `max-glibc` fails a .so needing more); the runner's own build is ubuntu-latest's 2.43.
 
 ## Traps
 - A collapse that changes with test order: run it after `test_collapse_steady`'s `_churn` (#1357).

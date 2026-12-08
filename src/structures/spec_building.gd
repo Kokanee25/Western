@@ -1543,18 +1543,20 @@ func _gable_lining(w: Dictionary, wall: Dictionary, tanp: float) -> void:
 		ny += 0.8
 		ni += 1
 	var strip := _judged_board_w(id + "/board/")
+	var mix := _judged_board_mix(id + "/board/")
 	var bw := strip * maxi(1, roundi(0.24 / strip)) if strip > 0.0 else 0.24
 	var s := s0
 	var i := 0
+	var prev := [-1]
 	while s < s1 - 0.02:
-		var e := minf(s + bw, s1)
+		var ws := PropKit.mixed_boards(bw, mix, "%s/%d" % [id, i], prev)
+		var e := minf(s + _sum(ws), s1)
 		var top := minf(roof_at.call(s), roof_at.call(e))
 		if top - y0 > 0.05:
 			var m := _on_face(face, "%s/board/%03d" % [id, i], &"board", &"framing", s + 0.0005, e - 0.0005, y0, top, 0.0, 0.02)
 			(m.get_child(0) as MeshInstance3D).material_override = WoodMaterials.get_material(StringName(spec.materials.wall_boards), hash(m.member_id))
 			if strip > 0.0:
-				m.set_meta(&"strips", strip)
-				m.set_meta(&"strips_across", 0 if absf((face.along as Vector3).x) > 0.5 else 2)
+				_mark_strips(m, strip, 0 if absf((face.along as Vector3).x) > 0.5 else 2, ws if mix.y > 0.0 else PackedFloat32Array())
 		s = e
 		i += 1
 
@@ -1753,6 +1755,7 @@ func _finish(face: Dictionary, id: String, s0: float, s1: float, y0: float, y1: 
 	# them as come nearest the old 24 cm (three), drawn as that many boards (`strips`).
 	# (saloon B's bar room, #867: over a wainscot the boards are drawn as judged too)
 	var strip := _judged_board_w(id + "/board/") if (not hall or spec.has("inside_finish")) else 0.0
+	var mix := _judged_board_mix(id + "/board/") if strip > 0.0 else Vector2.ZERO
 	if strip > 0.0:
 		bw = strip * maxi(1, roundi(0.24 / strip))
 	var t := 0.02
@@ -1787,8 +1790,10 @@ func _finish(face: Dictionary, id: String, s0: float, s1: float, y0: float, y1: 
 				_on_face(face, "%s/nailer/%d_%d_%d" % [id, ni, ri, k], &"cripple", &"framing", a0, a1 - 0.003, ny - 0.045, ny + 0.045, -0.025, 0.0)
 	var s := s0
 	var i := 0
+	var prev := [-1]
 	while s < s1 - 0.02:
-		var e := minf(s + bw, s1)
+		var ws := PropKit.mixed_boards(bw, mix, "%s/%d" % [id, i], prev)
+		var e := minf(s + _sum(ws), s1)
 		if strip > 0.0:
 			# A member ends at an opening's side (#826: a 27 cm member cut out over a window's height
 			# left a gap the 11 cm casing no longer covers), its last board ripped to fit.
@@ -1819,8 +1824,7 @@ func _finish(face: Dictionary, id: String, s0: float, s1: float, y0: float, y1: 
 				else:
 					(m.get_child(0) as MeshInstance3D).material_override = WoodMaterials.get_material(StringName(spec.materials.wall_boards), hash(m.member_id))
 				if strip > 0.0:
-					m.set_meta(&"strips", strip)
-					m.set_meta(&"strips_across", 0 if along_axis == "x" else 2)
+					_mark_strips(m, strip, 0 if along_axis == "x" else 2, ws if mix.y > 0.0 else PackedFloat32Array())
 				k += 1
 		s = e
 		i += 1
@@ -1946,15 +1950,43 @@ func _skirting(face: Dictionary, id: String, s0: float, s1: float, y0: float, h:
 ## The board width a finish was judged at (its library entry's `board_w`), for a member id the spec's
 ## surfaces give a finish, when the spec asks for boards as judged (`inside_finish.boards`); else 0.
 func _judged_board_w(id: String) -> float:
+	return float(_judged_entry(id).get("board_w", 0.0))
+
+
+## The library entry (resolved) whose boards a member id is drawn as judged in, or {} (`_judged_board_w`).
+func _judged_entry(id: String) -> Dictionary:
 	if String(spec.get("inside_finish", {}).get("boards", "")) != "judged":
-		return 0.0
+		return {}
 	for sf: Array in spec.materials.get("surfaces", []):
 		if id.contains(String(sf[0])):
 			var f := finish(String(sf[1]))
 			if f.is_empty():
-				return 0.0
-			return float(MaterialLibrary.resolved(MaterialLibrary.entry(String(f.entry))).get("board_w", 0.0))
-	return 0.0
+				return {}
+			return MaterialLibrary.resolved(MaterialLibrary.entry(String(f.entry)))
+	return {}
+
+
+## The mixed widths a member id's boards are drawn in (#1707: its entry's `board_mix`, min and max metres),
+## or zero for boards all `board_w` wide.
+func _judged_board_mix(id: String) -> Vector2:
+	var bm: Variant = _judged_entry(id).get("board_mix")
+	return Vector2(float(bm[0]), float(bm[1])) if bm is Array and (bm as Array).size() == 2 else Vector2.ZERO
+
+
+## Marks a member as drawn in strips `strip` wide across `across`, or, mixed (#1707), in its own boards' widths.
+static func _mark_strips(m: StructureMember, strip: float, across: int, widths: PackedFloat32Array) -> void:
+	# (One board: its width is the strip's, nothing more kept on the member: #1259's memory.)
+	m.set_meta(&"strips", widths[0] if widths.size() == 1 else strip)
+	m.set_meta(&"strips_across", across)
+	if widths.size() > 1:
+		m.set_meta(&"strips_widths", widths)
+
+
+static func _sum(ws: PackedFloat32Array) -> float:
+	var t := 0.0
+	for w in ws:
+		t += w
+	return t
 
 
 func _partitions(level: String, b: int) -> void:
@@ -2983,6 +3015,7 @@ func _ceilings() -> void:
 	# (a ceiling's boards may be nailed up wider, its beads drawn as strips: the store's, #1053)
 	var bw := float(cs.get("width", 0.14))
 	var strip := _judged_board_w("ceiling/")
+	var mix := _judged_board_mix("ceiling/")
 	if strip > 0.0:
 		bw = strip * maxi(1, roundi(bw / strip))
 	var holes: Array = []
@@ -3019,8 +3052,10 @@ func _ceilings() -> void:
 		var r: Array = rm.rect
 		var x := float(r[0])
 		var i := 0
+		var prev := [-1]
 		while x < float(r[2]) - 0.02:
-			var x1 := minf(x + bw, float(r[2]))
+			var ws := PropKit.mixed_boards(bw, mix, "ceiling/%s/%d" % [rm.id, i], prev)
+			var x1 := minf(x + _sum(ws), float(r[2]))
 			# A board's column breaks at a hole's edges (a beam's: else a whole board's width either side
 			# of it is left open, #1053).
 			for o: Dictionary in holes:
@@ -3049,8 +3084,7 @@ func _ceilings() -> void:
 					var m := add_member("ceiling/%s/%03d_%d" % [rm.id, i, k], &"board", &"framing", Vector3(x1 - x - 0.003, t, b - a - 0.003), Vector3((x + x1) * 0.5, y1 - t * 0.5, (a + b) * 0.5))
 					(m.get_child(0) as MeshInstance3D).material_override = WoodMaterials.get_material(look, hash(m.member_id))
 					if strip > 0.0:
-						m.set_meta(&"strips", strip)
-						m.set_meta(&"strips_across", 0)
+						_mark_strips(m, strip, 0, ws if mix.y > 0.0 else PackedFloat32Array())
 					k += 1
 					a = b
 			x = x1
@@ -3497,7 +3531,7 @@ func _library_finishes() -> void:
 		if m.has_meta(&"latch") and (m.get_meta(&"latch") as Vector3).dot(ey) < 0.0:
 			ey = -ey
 			ez = -ez
-		var ground := gy + (_floor_under(m) if INSIDE_FINISHES.has(fname) or role in [3.0, 9.0] else 0.0)
+		var ground := gy + (_floor_under(m) if INSIDE_FINISHES.has(fname) or fname.begins_with("inside_") or role in [3.0, 9.0] else 0.0)
 		if m.has_meta(&"draw"):
 			# Run to a profile (a railing's handrail, #873): the library's wood along the same shape,
 			# trued as joinery is (a third of a board's warp).
@@ -3505,7 +3539,7 @@ func _library_finishes() -> void:
 					float(rng % 100000) / 100000.0, Vector3(length, s[order[1]], s[order[2]]), warp * 0.3, ground, role)
 		elif strip > 0.0:
 			# One mesh a shape here too, its own seeds, warp and nails on its node (#1259: PropKit.shared_strips).
-			PropKit.shared_strips(mi, length, s[order[1]], s[order[2]], strip, rng, warp, nails, ground)
+			PropKit.shared_strips(mi, length, s[order[1]], s[order[2]], strip, rng, warp, nails, ground, m.get_meta(&"strips_widths", PackedFloat32Array()))
 		else:
 			# One mesh a board's shape, its own seed, warp and nails on its node (#1246: PropKit.shared_board).
 			PropKit.shared_board(mi, length, s[order[1]], s[order[2]], float(rng % 100000) / 100000.0, warp, nails, ground, role)
