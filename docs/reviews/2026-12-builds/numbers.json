@@ -1,0 +1,174 @@
+{
+ "carry_shoulder": {
+  "average": {
+   "after": {
+    "frames": 202,
+    "jitter": 10.0,
+    "off_balance_frames": 14,
+    "slide_m": 0.016,
+    "slide_peak_mps": 0.03,
+    "snap_rad_s": 38.75,
+    "snap_segment": "upper_arm_l",
+    "under_floor_m": 0.0,
+    "under_frames": 0
+   },
+   "gait": {
+    "double_support": 0.565,
+    "frames": 202,
+    "length_s": 6.7,
+    "stance_width_m": 0.205,
+    "step_m": 0.375,
+    "sway_m": 0.024
+   }
+  },
+  "heavy": {
+   "after": {
+    "frames": 240,
+    "jitter": 8.1,
+    "off_balance_frames": 14,
+    "slide_m": 0.007,
+    "slide_peak_mps": 0.01,
+    "snap_rad_s": 34.48,
+    "snap_segment": "upper_arm_l",
+    "under_floor_m": 0.0,
+    "under_frames": 0
+   },
+   "gait": {
+    "double_support": 0.613,
+    "frames": 240,
+    "length_s": 7.97,
+    "stance_width_m": 0.233,
+    "step_m": 0.366,
+    "sway_m": 0.03
+   }
+  },
+  "stocky": {
+   "after": {
+    "frames": 218,
+    "jitter": 8.7,
+    "off_balance_frames": 14,
+    "slide_m": 0.006,
+    "slide_peak_mps": 0.02,
+    "snap_rad_s": 36.56,
+    "snap_segment": "upper_arm_l",
+    "under_floor_m": 0.0,
+    "under_frames": 0
+   },
+   "gait": {
+    "double_support": 0.593,
+    "frames": 218,
+    "length_s": 7.23,
+    "stance_width_m": 0.219,
+    "step_m": 0.367,
+    "sway_m": 0.028
+   }
+  },
+  "thin": {
+   "after": {
+    "frames": 182,
+    "jitter": 11.5,
+    "off_balance_frames": 13,
+    "slide_m": 0.013,
+    "slide_peak_mps": 0.02,
+    "snap_rad_s": 38.9,
+    "snap_segment": "upper_arm_l",
+    "under_floor_m": 0.0,
+    "under_frames": 0
+   },
+   "gait": {
+    "double_support": 0.522,
+    "frames": 182,
+    "length_s": 6.03,
+    "stance_width_m": 0.197,
+    "step_m": 0.36,
+    "sway_m": 0.019
+   }
+  }
+ },
+ "walk_old": {
+  "average": {
+   "after": {
+    "frames": 149,
+    "jitter": 3.1,
+    "off_balance_frames": 12,
+    "slide_m": 0.015,
+    "slide_peak_mps": 0.01,
+    "snap_rad_s": 4.52,
+    "snap_segment": "shin_l",
+    "under_floor_m": 0.0,
+    "under_frames": 0
+   },
+   "gait": {
+    "double_support": 0.718,
+    "frames": 149,
+    "length_s": 4.93,
+    "stance_width_m": 0.202,
+    "step_m": 0.286,
+    "sway_m": 0.013
+   }
+  },
+  "heavy": {
+   "after": {
+    "frames": 177,
+    "jitter": 3.1,
+    "off_balance_frames": 0,
+    "slide_m": 0.021,
+    "slide_peak_mps": 0.02,
+    "snap_rad_s": 9.31,
+    "snap_segment": "shin_l",
+    "under_floor_m": 0.0,
+    "under_frames": 0
+   },
+   "gait": {
+    "double_support": 0.751,
+    "frames": 177,
+    "length_s": 5.87,
+    "stance_width_m": 0.237,
+    "step_m": 0.277,
+    "sway_m": 0.016
+   }
+  },
+  "stocky": {
+   "after": {
+    "frames": 161,
+    "jitter": 3.3,
+    "off_balance_frames": 0,
+    "slide_m": 0.019,
+    "slide_peak_mps": 0.02,
+    "snap_rad_s": 9.05,
+    "snap_segment": "shin_l",
+    "under_floor_m": 0.0,
+    "under_frames": 0
+   },
+   "gait": {
+    "double_support": 0.733,
+    "frames": 161,
+    "length_s": 5.33,
+    "stance_width_m": 0.22,
+    "step_m": 0.283,
+    "sway_m": 0.018
+   }
+  },
+  "thin": {
+   "after": {
+    "frames": 135,
+    "jitter": 4.5,
+    "off_balance_frames": 0,
+    "slide_m": 0.009,
+    "slide_peak_mps": 0.02,
+    "snap_rad_s": 8.85,
+    "snap_segment": "shin_l",
+    "under_floor_m": 0.0,
+    "under_frames": 0
+   },
+   "gait": {
+    "double_support": 0.696,
+    "frames": 135,
+    "length_s": 4.47,
+    "stance_width_m": 0.191,
+    "step_m": 0.284,
+    "sway_m": 0.012
+   }
+  }
+ }
+}

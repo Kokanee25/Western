@@ -157,7 +157,10 @@ Captured takes are cleaned by `tools/mocap/` (#1413; docs/MOCAP.md "Cleaning tak
 `clean_takes.sh <folder>` retargets as captured (`retarget_takes.py`) then `mocap_clean.gd` cleans on
 this rig (Anatomy pivots, the hips' drop as `_clip_hips` does it; its FK matches the played man within
 ~1 cm): One Euro jitter filter, contacts, flights and balance, feet locked by two-bone IK; `film.gd`
-films as captured beside cleaned and measures the game's own feet. Dials `config/mocap_clean.json`.
+films as captured beside cleaned and measures the game's own feet. Dials `config/mocap_clean.json`. Body builds (#1697, `BodyBuilds`, `config/body_builds.json`): each take baked per build
+(`mocap_build.gd`, `bake_builds.gd`) as `<take>@<build>.json`, `MotionClip.load_clip(name, build)` picks a man's
+by his card. A carried load: `LoadLean` (`HumanBody.burden`, `config/load_lean.json`), its lean added with the
+wounds' (`_favour_step`), its pace in `favour_pace`, its steps in `gait_stride`.
 
 **Library clips** (`src/bodies/library_motion.gd`, `LibraryMotion`; issue #529): generic movement
 from Quaternius' and KayKit's CC0 libraries (`assets/animations/library/`, its README and

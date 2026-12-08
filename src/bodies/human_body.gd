@@ -381,6 +381,9 @@ var _stumble_lean := {}  ## segment -> degrees he's folded by as he stumbles (on
 var _legs_gone := false  ## the stumble ended because his legs gave: no column, his knees go first
 var _favour := {}  ## region ("leg_r", "arm_l", "body"...) -> [how much he favours it 0..1, its rate]
 var _favour_lean := {}  ## segment -> degrees the wounds' consequence bends him by (on top of the pose)
+## What he carries or drags, leaned into (#1697, LoadLean: `burden.carry(kg, &"shoulder")`, `burden.drop()`):
+## its lean goes on with the wounds', its pace with favour_pace, its shorter steps in his gait.
+var burden := LoadLean.new()
 var _pose_now := {}  ## segment -> current pose rotation (degrees), blending to the target
 ## His arms on their way up or down (HANDS_UP_KEYS): 0 none, 1 up, 2 down; its time; the arms'
 ## turns it started from (segment -> Quaternion); the pose last tick (to see him enter or leave it).
@@ -2721,7 +2724,7 @@ func _walk_clip_step(how: StringName, speed_now: float) -> void:
 		return
 	if _clip != null and _clip.name != walk_clip:
 		return  # busy with another clip (a kick, a draw): it has him
-	var c := MotionClip.load_clip(walk_clip)
+	var c := MotionClip.load_clip(walk_clip, BodyBuilds.clip_build(person_id))
 	if c == null or c.length() <= 0.0:
 		return
 	var travel := c.root_at(c.length()) - c.root_at(0.0)
@@ -3295,7 +3298,7 @@ static func _mocap_clip(g: StringName) -> Dictionary:
 ## his boot meets takes the blow, a ball that drops him ends the clip). Returns its length in
 ## seconds (0: no such clip). `clip_done` when it ends (not looping); `clip_event` at its marks.
 func play_clip(clip_name: StringName, speed := 1.0, loop := false, opts := {}) -> float:
-	var c := MotionClip.load_clip(clip_name)
+	var c := MotionClip.load_clip(clip_name, BodyBuilds.clip_build(person_id))  # his build's version (#1697)
 	if c == null or limp:
 		return 0.0
 	_clip = c
@@ -3459,11 +3462,16 @@ func _clip_strikes(delta: float) -> void:
 
 
 ## Swinging legs and arms while he moves: a walk, a run, a limp favouring the bad leg, a crawl.
+## His stride on the swinging gait (m a stride): by his gait, shortened by what he carries.
+func gait_stride() -> float:
+	return float({&"walk": 1.3, &"run": 2.2, &"limp": 0.9, &"crawl": 0.5}.get(gait, 1.3)) * burden.step_scale()
+
+
 func _gait_overlay(delta: float) -> Dictionary:
 	var out := {}
 	if gait == &"" or move_speed < 0.05:
 		return out
-	var stride: float = {&"walk": 1.3, &"run": 2.2, &"limp": 0.9, &"crawl": 0.5}.get(gait, 1.3)
+	var stride := gait_stride()
 	_gait_phase = fmod(_gait_phase + delta * move_speed / stride * TAU, TAU)
 	var s := sin(_gait_phase)
 	var c := cos(_gait_phase)
@@ -3477,8 +3485,9 @@ func _gait_overlay(delta: float) -> Dictionary:
 			out[&"shin_l"] = Vector3(-maxf(-s, 0.0) * 50.0, 0, 0)
 		_:
 			var run := gait == &"run"
-			var amp_t := 40.0 if run else 22.0
-			var amp_s := 75.0 if run else 38.0
+			var short := burden.step_scale()  # a load shortens his steps (#1697)
+			var amp_t := (40.0 if run else 22.0) * short
+			var amp_s := (75.0 if run else 38.0) * lerpf(1.0, short, 0.5)
 			var amp_a := 32.0 if run else 14.0
 			var bad_r := gait == &"limp" and physiology.leg_power("r") - favouring(&"leg_r") \
 					<= physiology.leg_power("l") - favouring(&"leg_l")
@@ -4116,7 +4125,7 @@ func favouring(region: StringName) -> float:
 ## How fast he can go for what he's favouring (1 = as he was).
 func favour_pace() -> float:
 	return (1.0 - FAVOUR_PACE_LEG * maxf(favouring(&"leg_r"), favouring(&"leg_l"))) \
-			* (1.0 - FAVOUR_PACE_BODY * favouring(&"body"))
+			* (1.0 - FAVOUR_PACE_BODY * favouring(&"body")) * burden.pace()
 
 
 func _favour_region(seg: StringName) -> StringName:
@@ -4133,7 +4142,7 @@ func _favour_region(seg: StringName) -> StringName:
 
 
 func _favour_step(delta: float) -> void:
-	if wounds.is_empty() and _favour.is_empty():
+	if wounds.is_empty() and _favour.is_empty() and burden.idle():
 		return
 	# Each region's share of his wounds (a graze or a pellet counts for less).
 	var share := {}
@@ -4197,6 +4206,13 @@ func _favour_step(delta: float) -> void:
 		for key: StringName in FAVOUR_BODY:
 			var d: Vector3 = FAVOUR_BODY[key]
 			_add_favour(key, Vector3(d.x, d.y, d.z * lean) * body)
+	if not burden.idle():
+		# What he carries (#1697): hurt feels it heavier; a played clip has his legs (and its own load).
+		var hurt := clampf(physiology.felt_pain() / FAVOUR_FULL_PAIN, 0.0, 1.0) * 0.5 + physiology.shock()
+		burden.step(delta, BodyBuilds.mass(BodyBuilds.of(person_id), total_mass), hurt,
+				_clip.load_kg if _clip != null else 0.0, _clip == null and _clip_w <= 0.0)
+		for key: StringName in burden.leans:
+			_add_favour(key, burden.leans[key])
 
 
 func _add_favour(sid: StringName, d: Vector3) -> void:
