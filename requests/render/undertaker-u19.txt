@@ -1,0 +1,2 @@
+# #1721 U19: the embalming room's layout (the table turned under a hanging lantern, the pail under its drain, sheets on a bench), the table's zinc, the cloth casket, the wreath and the pump's hose, for the blind critic
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=embalming,embalming_shelves,pump_close,showroom,showroom_coffins,parlour

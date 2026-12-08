@@ -1465,15 +1465,15 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				7.6,
+				5.8,
 				-1.52,
-				12.15
+				11.85
 			],
 			"look": [
-				7.6,
-				13.2
+				5.8,
+				12.45
 			],
-			"_doc": "at the embalming table"
+			"_doc": "at the embalming table's side (#1721: the table turned across the room)"
 		},
 		{
 			"id": "cool",
@@ -1631,7 +1631,7 @@
 					24
 				],
 				"smoky": 0.7,
-				"_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it"
+				"_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it (#1721: to be turned down once the lantern over the table is back, #1741)"
 			},
 			{
 				"room": "ice_room",
@@ -2233,12 +2233,12 @@
 					"id": "embalming_table",
 					"kit": "embalming_table",
 					"at": [
-						7.6,
+						6.0,
 						-2.67,
-						13.4
+						12.45
 					],
-					"facing": 270,
-					"use": "the embalming table, its drain to the pail at the back"
+					"facing": 0,
+					"use": "the embalming table across the room, its drain to the pail at the west end"
 				},
 				{
 					"id": "sawdust_a",
@@ -2265,12 +2265,12 @@
 					"id": "sawdust_c",
 					"kit": "sawdust_wet",
 					"at": [
-						7.1,
+						7.75,
 						-2.67,
-						14.15
+						12.75
 					],
 					"facing": 70,
-					"use": "soaked sawdust under the drain's end"
+					"use": "soaked sawdust past the drain's end"
 				},
 				{
 					"id": "sawdust_d",
@@ -2298,9 +2298,9 @@
 					"id": "rags",
 					"kit": "rags",
 					"at": [
-						8.05,
+						7.2,
 						-2.67,
-						14.5
+						12.8
 					],
 					"facing": 20,
 					"use": "rags beside the pail"
@@ -2320,9 +2320,9 @@
 					"id": "pail",
 					"kit": "zinc_pail",
 					"at": [
-						7.6,
+						6.92,
 						-2.67,
-						14.36
+						12.45
 					],
 					"facing": 0
 				},
@@ -2373,12 +2373,12 @@
 					"id": "shrouds",
 					"kit": "shroud_shelf",
 					"at": [
-						6.3,
+						3.85,
 						-2.67,
-						14.55
+						11.33
 					],
-					"facing": 180,
-					"use": "shrouds folded on a shelf"
+					"facing": 0,
+					"use": "shrouds folded on a shelf against the cross wall"
 				},
 				{
 					"id": "cooling_board",
@@ -2652,6 +2652,33 @@
 					],
 					"facing": 180,
 					"use": "folded linen on a shelf over the cooling board"
+				},
+				{
+					"id": "sheet_bench",
+					"kit": "table",
+					"fit": [
+						1.2,
+						0.5,
+						0.44
+					],
+					"at": [
+						6.75,
+						-2.67,
+						14.48
+					],
+					"facing": 0,
+					"use": "a bench of folded sheets"
+				},
+				{
+					"id": "sheets",
+					"kit": "linen_pile",
+					"on": "sheet_bench",
+					"at": [
+						6.75,
+						-2.67,
+						14.48
+					],
+					"facing": 0
 				},
 				{
 					"id": "pail_2",
@@ -3275,8 +3302,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							0,
-							0.78
+							0.75,
+							0
 						]
 					},
 					"r": 0.26,
@@ -3290,15 +3317,15 @@
 						{
 							"by": "embalming_table",
 							"off": [
-								0,
-								0.85
+								0.82,
+								0
 							]
 						},
 						{
 							"by": "pail",
 							"off": [
-								0,
-								-0.08
+								-0.08,
+								0
 							]
 						}
 					],
@@ -3312,8 +3339,8 @@
 					"at": {
 						"by": "pail",
 						"off": [
-							0.05,
-							0.02
+							0.02,
+							0.05
 						]
 					},
 					"r": 0.3,
@@ -3326,8 +3353,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							0,
-							0.1
+							0.1,
+							0
 						]
 					},
 					"r": 0.34,
@@ -3340,8 +3367,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							-0.55,
-							-0.2
+							-0.2,
+							-0.55
 						]
 					},
 					"r": 0.28,
@@ -3354,8 +3381,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							0.55,
-							0.3
+							0.3,
+							0.55
 						]
 					},
 					"r": 0.26,
@@ -3388,8 +3415,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							0,
-							0.72
+							0.7,
+							0
 						]
 					},
 					"r": [
@@ -3409,8 +3436,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							0,
-							0.1
+							0.1,
+							0
 						]
 					},
 					"r": [
@@ -3432,8 +3459,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							0,
-							0.05
+							0.05,
+							0
 						]
 					},
 					"r": [
@@ -3454,15 +3481,15 @@
 						{
 							"by": "embalming_table",
 							"off": [
-								-0.42,
-								-0.55
+								-0.55,
+								-0.42
 							]
 						},
 						{
 							"by": "embalming_table",
 							"off": [
-								-0.42,
-								0.75
+								0.75,
+								-0.42
 							]
 						}
 					],
@@ -3483,15 +3510,15 @@
 						{
 							"by": "embalming_table",
 							"off": [
-								0.42,
-								-0.4
+								-0.4,
+								0.42
 							]
 						},
 						{
 							"by": "embalming_table",
 							"off": [
-								0.42,
-								0.75
+								0.75,
+								0.42
 							]
 						}
 					],
@@ -3659,14 +3686,14 @@
 							11.6
 						],
 						[
-							6.0,
-							12.1
+							5.4,
+							11.85
 						],
 						{
 							"by": "embalming_table",
 							"off": [
-								-0.5,
-								-0.9
+								-0.9,
+								-0.5
 							]
 						}
 					],
