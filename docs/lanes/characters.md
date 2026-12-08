@@ -42,9 +42,10 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   game's own feet. Stand-ins for the four mission clips in `tests/mocap/` (no phone takes of Sean's exist yet).
   Knees (#1683, closed): a pole keeps a standing knee over its foot; a lock bends it at most 10° (cap 20°)
   past captured, then the foot slides level instead (`knee` dials); the take is raised to the floor first;
-  cleaned per man (`--model`, default the private cast's MetaHuman). Traps: the game poses the feet 2-17 cm off
-  the clean pass's (carry slides 0.14 m in the game against 0.001 cleaned: the game's play of the clip, next
-  step); seated takes skip balance (hips < 0.72 legs); a take leaning on a wall or bar needs `"balance": false`.
+  cleaned per man (`--model`, default the private cast's MetaHuman). The game plays a clean take
+  exactly (#1704: feet 0 mm off the clean pass; `_clip_now` walks all travel, owed when tiny, not eased; the
+  rig at the clip's hips). `film.gd --measure` counts slide on contacts found afresh (a few frames more than
+  the cleanup's report: carry 0.016, knock 0.022 m), printed beside the clip's own. Traps: seated takes skip balance (hips < 0.72 legs); a take leaning on a wall or bar needs `"balance": false`.
 - **Video to motion** (#1684; MOCAP.md "Video to motion"): GEM-X (Apache/NVIDIA Open Model, SOMA) runs free on
   the Studio's CPU runner (`video_motion.yml`, 25-45 min a clip); `actor_video.gd` films a known clip and
   `compare_takes.py` measures a model's take against it. The crowd's CMU list is in MOCAP.md, not imported.

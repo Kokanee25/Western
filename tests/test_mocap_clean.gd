@@ -178,3 +178,67 @@ static func _peak(c: Dictionary, sid: StringName) -> float:
 		v.append((c.frames[i - 1][sid] as Quaternion).angle_to(c.frames[i][sid]) * float(c.fps))
 	v.sort()
 	return v[maxi(v.size() - 3, 0)]
+
+
+## The game plays a cleaned take with the feet where the cleanup put them (#1704): every travel
+## walked however slow (the knock's sway, under the half millimetre a tick walking's _slide skips),
+## from its first tick (not lost to the ease in: the carry's 5 cm), and the hips at the clip's
+## height, not trailing it. Each frame's heel and toe within 3 mm of the clean pass's own posing.
+func test_game_feet_where_the_cleanup_put_them() -> void:
+	var notes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/mocap/notes.json"))
+	var world := Node3D.new()
+	add_child(world)
+	var ground := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(40, 1, 40)
+	shape.shape = box
+	ground.add_child(shape)
+	ground.position.y = -0.5
+	world.add_child(ground)
+	var m := HumanBody.new()
+	m.person_id = &"mocap_feet"
+	m.rng_seed = 7
+	m.has_gun = false
+	m.walk_clip = &"none"
+	world.add_child(m)
+	m.global_rotation.y = 2.0
+	await physics_frames(20)
+	var mc = MocapClean.new({}, m.body_model)
+	for nm: String in ["knock_door", "carry_shoulder"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/mocap/%s.json" % nm))
+		var clean: Dictionary = mc.clean(d, notes.get(nm, {})).clip
+		var id := StringName("test_mocap_feet/" + nm)
+		var c := MotionClip.new()
+		c._read(id, clean)
+		MotionClip._cache[id] = c
+		var cc: Dictionary = mc.read(clean)
+		var r0 := Vector3((cc.root[0] as Vector3).x, 0.0, (cc.root[0] as Vector3).z)
+		for i in cc.root.size():
+			cc.root[i] = (cc.root[i] as Vector3) - r0
+		var inv := m.global_transform.affine_inverse()
+		m.play_clip(id)
+		var off := 0.0
+		var seen := 0
+		while m.clip_playing():
+			await physics_frames(1)
+			var at := m.clip_time() * 30.0
+			if not m.clip_playing() or m._clip_w < 0.999 or absf(at - roundf(at)) > 0.01:
+				continue
+			var p: Dictionary = mc.fk(cc.frames[int(roundf(at))], cc.root[int(roundf(at))], cc.hips[int(roundf(at))])
+			for side: StringName in [&"l", &"r"]:
+				var sid := StringName("foot_" + side)
+				var s: Dictionary = m.anatomy.segments[sid]
+				var pv := m.pivots[sid] as Node3D
+				var want: Array = mc.foot_points(p, side)
+				for j in 2:
+					var e: Vector3 = inv * (pv.global_transform * (((s.a if j == 0 else s.b) as Vector3) - m._pivot_rest(sid)))
+					off = maxf(off, e.distance_to(want[j]))
+			seen += 1
+		check(seen > 100, "%s: played through (%d frames measured)" % [nm, seen])
+		check(off < 0.003, "%s: the game's heels and toes where the cleanup put them (%.4f m off at most)" % [nm, off])
+		MotionClip._cache.erase(id)
+		m.global_position = Vector3.ZERO
+		await physics_frames(15)
+	world.queue_free()
+	await physics_frames(1)

@@ -90,7 +90,10 @@ for a source without its rest pose), `"strike": "foot_r", "event": "strike:auto"
 `"credit"`, `"skip": true`, and `"dials": {...}` to change any of `config/mocap_clean.json` for that take.
 
 Dials: `config/mocap_clean.json`. Test: `tests/test_mocap_clean.gd` (a seeded clip with sliding, sunk,
-shaking feet and a fast arm swing comes out locked, on the floor, smooth and as fast). Then pick the
+shaking feet and a fast arm swing comes out locked, on the floor, smooth and as fast; the game plays a
+cleaned take with its heels and toes within 3 mm of the clean pass's, #1704). `film.gd --measure`'s slide
+counts the standing frames found afresh on the clip, so it can read a centimetre or two over the report's;
+the clip's own figure by that rule is printed beside it (the game's should equal it). Then pick the
 best take of each move as before (`assets/animations/README.md`) and name it into the game.
 
 ## Video to motion: the open models (#1684)
