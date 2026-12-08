@@ -123,9 +123,8 @@ def _coffin_members(outline, h, look, top_look, lid, handles, handle_n, tag, mod
         ms.append(top)
         if handles:
             ms[1]["dress"] = [baked(model, "Handles")]  # the bar handles on the long sides (silver plate)
-        if model == "coffin_rect":   # (#1709) the cloth casket's tacks and braid: the walls' on a wall, the lid's on the lid
-            ms[1]["dress"] += [baked(model, "Tacks"), baked(model, "Braid")]
-            top["dress"] += [baked(model, "LidTacks"), baked(model, "LidBraid")]
+        if model == "coffin_rect":   # (#1709) the cloth casket's tacks on a wall (#1721: the braids and the lid's row gone)
+            ms[1]["dress"] += [baked(model, "Tacks")]
     else:
         # A padded bed raised in the box and the lining's ruffle round the rim (#1190 r1: the open coffin read as a black void).
         bed = 0.16
@@ -292,26 +291,28 @@ def plank_stack():
 
 # --- The cellar: embalming --------------------------------------------------------------------------
 # (#1709, U17's critic: "too long and wide for the room": 6 ft by 22 in, the trade's table for one laid out, not 1.9 by 0.62)
-EMBALM_TABLE = (1.83, 0.56, 0.84)   # length, width, the top's height (the tray's bake reads it)
+# (#1721, U18's critic: "a billiard table filling the cellar": 1.75 by 0.52, a body's width with its rim)
+EMBALM_TABLE = (1.75, 0.52, 0.84)   # length, width, the top's height (the tray's bake reads it)
 
 
 def embalming_table():
     L, W, H = EMBALM_TABLE
     ms = []
     for i, (sx, sz) in enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)]):
-        ms.append(member("leg%d" % i, "post", [0.07, H - 0.05, 0.07], [sx * (L * 0.5 - 0.08), (H - 0.05) * 0.5, sz * (W * 0.5 - 0.06)], look=PINE))
+        ms.append(member("leg%d" % i, "post", [0.07, H - 0.05, 0.07], [sx * (L * 0.5 - 0.08), (H - 0.05) * 0.5, sz * (W * 0.5 - 0.06)], look=RAW))
     for s, n in ((-1, "b"), (1, "f")):
-        ms.append(member("apron_%s" % n, "furniture_frame", [L - 0.2, 0.11, 0.025], [0, H - 0.05 - 0.07, s * (W * 0.5 - 0.06)], look=PINE))
+        ms.append(member("apron_%s" % n, "furniture_frame", [L - 0.2, 0.11, 0.025], [0, H - 0.05 - 0.07, s * (W * 0.5 - 0.06)], look=RAW))
     for s_, n in ((-1, "b"), (1, "f")):
-        ms.append(member("stretcher_" + n, "furniture_frame", [L - 0.16, 0.05, 0.04], [0, 0.22, s_ * (W * 0.5 - 0.06)], look=PINE))
-    top = member("top", "furniture_top", [L, 0.05, W], [0, H - 0.025, 0], look=PINE_TOP)
+        ms.append(member("stretcher_" + n, "furniture_frame", [L - 0.16, 0.05, 0.04], [0, 0.22, s_ * (W * 0.5 - 0.06)], look=RAW))
+    # (#1721, U18's critic: "the frame painted dark green-black, not wood": raw pine, as the cellar's racks and boards)
+    top = member("top", "furniture_top", [L, 0.05, W], [0, H - 0.025, 0], look=RAW)
     # The zinc tray baked (#1474; model `embalming_table`): its floor sloped a degree to the drain at the foot (+x),
     # a rim raised 4.5 cm with a rolled edge, the iron drain's rose and pipe. Its floor's top: 0.864 - x tan 1deg.
     # (#1503: U5's critic read the tray's dark streaks and the blood's spots as "matte felt with ink blots": the streaks gone,
     # the zinc's sheen does the work; the building's history still lays its stains on it.)
     top["dress"] = [baked("embalming_table", "Tray"), baked("embalming_table", "Drain")]
     ms.append(top)
-    return prop("embalming_table", "The embalming table (#1181; the period note: 1880s tables were wood, porcelain is 1890s on): 1.83 m by 0.56 (#1709), 0.84 high, planed pine boards, a tray of sheet zinc on its top, sloped a degree to an iron drain at the foot (+x), its rim raised and rolled (the zinc dull, streaked dark: it has been used; baked, tools/blender/props/undertaker.py), a drain pipe down to where a pail stands (`zinc_pail`). Head at -x. 10 physics bodies. Written by tools/props/undertaker.py.",
+    return prop("embalming_table", "The embalming table (#1181; the period note: 1880s tables were wood, porcelain is 1890s on): 1.75 m by 0.52 (#1709, #1721), 0.84 high, raw pine legs, aprons and top, a tray of sheet zinc on its top, sloped a degree to an iron drain at the foot (+x), its rim raised and rolled (the zinc dull, streaked dark: it has been used; baked, tools/blender/props/undertaker.py), a drain pipe down to where a pail stands (`zinc_pail`). Head at -x. 10 physics bodies. Written by tools/props/undertaker.py.",
                 ms, wood="weathered_pine", splits_below=0.4)
 
 
