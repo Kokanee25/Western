@@ -7,7 +7,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Realistic, graded like the period** (Sean 2026-12-08, #1746: not toward RDR2; the look bible
   `docs/concept/look-bible/`). Period grades A Remington, B albumen, C Bierstadt (`config/looks/grade_*.json`,
   `Settings.period_grade`, `--grade=`), off until Sean picks on the waiting issue; next, the judges re-pointed at the bible.
-  Trap: a variants list ends with `tools/grade_variants/none.json` or the next view keeps the grade. Retired: `docs/briefs/red-dead.md`. The real
+  Render grades in the valley, never the old test street: saloon B's `render_frame.gd` variants `grade=0..3` (`street_golden`, `bar_room_night`, `man_close`), the church's `render_valley.gd -- --grade=NAME`. Retired: `docs/briefs/red-dead.md`. The real
   look (`RealLook`) is the default (#641); N turns it off; goldens exist in both looks (`<view>_real`).
   Day exposure blended by the sun (`config/looks/real_light.json`). SDFGI off (#643).
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT

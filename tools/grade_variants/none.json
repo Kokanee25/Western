@@ -1,5 +1,0 @@
-{
- "name": "no period grade (#1746)",
- "about": "A screenshots.gd --variants file, last in a list: the game's own light back for the next view.",
- "values": {"settings.period_grade": "none"}
-}
