@@ -216,7 +216,17 @@ func setup() -> String:
 				g.queue_free()
 		town.gang.clear()
 	PeopleTick.cap_on = String(opts.get("cap", "")) != "off"  # (cap=off: the cap's A/B, #1670)
+	PeopleTick.cap_far_on = String(opts.get("cap", "")) != "every2"  # (cap=every2: step 12's, step 13's A/B, #1694)
 	record["cap"] = PeopleTick.cap_on
+	# (tick=off: step 14's cheaper full tick off, its A/B, #1700: the flinch made anew, the hidden fingers told.)
+	var lean := String(opts.get("tick", "")) != "off"
+	HumanBody.lean_pose = lean
+	HumanBody.quiet_fingers = lean
+	for man in street.get_tree().get_nodes_in_group(&"people"):
+		if man is HumanBody:
+			(man as HumanBody).quiet_hidden_fingers(lean)
+	record["tick"] = lean
+	record["cap_far"] = PeopleTick.cap_far_on
 	Prof.on = true
 	PhysicsWindow.add_to(get_tree().root)  # the frame as window, step and rest (per_system_ms)
 	_prof_last = Prof._sum.duplicate()

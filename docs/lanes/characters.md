@@ -37,12 +37,18 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 
 ## Open
 - **Mocap cleanup** (#1413; docs/MOCAP.md "Cleaning takes"): `tools/mocap/clean_takes.sh assets/mocap/raw/<date>`
-  (Blender retarget as captured, then `mocap_clean.gd` on the game's rig: jitter, contacts, flights, balance, feet
-  by IK) -> `assets/animations/mocap/<date>/`; `film.sh build/mocap/<date>` films before|after and measures the
-  game's own feet. Stand-ins for the four mission clips in `tests/mocap/` (no phone takes of Sean's exist yet).
-  Sean's verdict: #1683. Traps: the game eases a clip's first 0.2 s of travel (feet ~10-15 cm off the clean
-  pass's on walking clips; constant, not slide); seated takes skip balance (hips < 0.72 legs); a take leaning
-  on a wall or bar needs `"balance": false` in notes.json.
+  (Blender retarget, then `mocap_clean.gd` on the game's rig: jitter, contacts, flights, balance, feet and knees
+  by IK, cleaned per man) -> `assets/animations/mocap/<date>/`; `film.sh build/mocap/<date>` films before|after.
+  Stand-ins for the four mission clips in `tests/mocap/`. The game plays a clean take exactly (#1704: feet 0 mm
+  off; `_clip_now` walks all travel, slow ticks cast every 5 mm; the rig at the clip's hips); `film.gd --measure`
+  finds contacts afresh, so its slide reads a cm or two over the report's (the clip's own printed beside it).
+  Traps: seated takes skip balance (hips < 0.72 legs); a take leaning on a wall or bar needs `"balance": false`.
+- **Video to motion** (#1684; MOCAP.md "Video to motion"): GEM-X (Apache/NVIDIA Open Model, SOMA) runs free on
+  the Studio's CPU runner (`video_motion.yml`, 25-45 min a clip); `actor_video.gd` films a known clip and
+  `compare_takes.py` measures a model's take against it. SOMA's rig calibration (#1704):
+  `calibrate_rig.py` -> `config/mocap_rig_calibration.json` (neck, head, upper arms, hands, picked by held-out
+  takes), applied by `retarget_motion.py`; GEM-X's joint error 27.0 -> 20.0° (21.8° held out); the rest is
+  the model's (forearm twist, legs). Recalibrate on Sean's own takes of known moves if needed. The crowd's CMU list is in MOCAP.md, not imported.
 - **First-person hands, option 2: in the game** (#914). `HeldHand` cuts MetaHuman Sean's hands, cuff and coat
   sleeve from `assets/people/private/harlan_fp.glb` (git-ignored; `tools/characters/fetch_fp_hands.sh` builds it
   from the Studio's frozen `sean_metahuman_s3`); else the painted arms. Holds and poses: `config/fp_holds.json`.
@@ -83,11 +89,10 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 - The run's planting foot drifts (foot IK).
 - **Joe's people's clothes** (#1096): brief `docs/briefs/ute-dress.md` (plain, no beads etc.); waiting on Sean's OK of
   the garment list and the letter, and on the western bundle's upload to match garments.
-- **Kimodo** (#1087, NVIDIA text-to-motion; waiting on Sean): outputs may ship (Open Model License). Its text
-  encoder is Meta's gated Llama-3-8B (Sean's HF access + an `HF_TOKEN` secret); a GPU (~17 GB, or <3 GB with the
-  encoder on a ~20 GB-RAM CPU). Chain proven at $0 on NVIDIA's demo output: `kimodo_convert --bvh_standard_tpose`
-  (the default rest bends the knees and wrecks the clavicles) → `retarget_motion.py` (`RIGS["soma"]`). The four
-  clips' prompts: the Studio's `motions/kimodo_trial/plan.yaml`.
+- **Kimodo** (#1087, #1684; waiting on Sean): only crowd variety, solo dances, the musicians' bodies and the corner
+  arm-run (not falls, the horse, two men). Blocked on Sean's HF Llama-3 access + `HF_TOKEN`, and `RUNPOD_API_KEY`,
+  in the Studio's secrets (~$0.50-0.80). Prompts and chain: the Studio's
+  `motions/kimodo_crowd/plan.yaml`.
 - **The garment handoff** (#895, a lab): `experiments/garment_handoff/`, a worn skinned glove becoming cloth
   as it's drawn off (the core for #874's acts, coats hung up, a torn-shirt bandage). Into the game is
   gameplay's, on Sean's word (README: the part, a native skin shape).

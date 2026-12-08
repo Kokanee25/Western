@@ -1,5 +1,5 @@
 {
-  "_doc": "The cabinetmaker-undertaker's bench (#1181; refs: Roubo's and the Peterborough Museum's joiner's benches, the 1880s Sears catalogue's): 2.4 m long, 0.7 deep, 0.86 high, four stout pine legs, aprons and ends handled dark (baked, #1552), a lower shelf, a top of three oak planks 70 mm thick (baked, #1547: worked dark, dented, glue-stained; #1552: dished where it's planed, kerfed along its front, worn paler there) with its tool well along the back, a quick-screw vise (a jaw, screw and guide) at the left end, bench dogs, and on it (baked, #1511, #1547) a coffin's side board being planed, a wooden jack plane on it and its shavings heaped, a fore plane, a smoothing plane and a rabbet, a try square, a mallet, four chisels, a marking gauge, a pencil, a tin of coffin nails and offcuts; on the shelf under it a tool tote, a jointer plane, offcuts and an oil can. 11 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "The cabinetmaker-undertaker's bench (#1181; refs: Roubo's and the Peterborough Museum's joiner's benches, the 1880s Sears catalogue's): 2.4 m long, 0.7 deep, 0.86 high, four stout pine legs, aprons and ends handled dark (baked, #1552), a lower shelf, a top of three oak planks 70 mm thick (baked, #1547: worked dark, dented, glue-stained; #1552: dished where it's planed, kerfed along its front, worn paler there) with its tool well along the back, a quick-screw vise (a jaw, screw and guide) at the left end, bench dogs, and on it (baked, #1511, #1547) a coffin's side board being planed, a wooden jack plane on it and its shavings heaped, a fore plane, a smoothing plane and a rabbet, a try square, a mallet, four chisels, a marking gauge, a pencil, a tin of coffin nails and offcuts; on the shelf under it (#1702: piled) a tool tote, coffin boards stacked along its back and out past its end, a jointer on a heap of offcuts, a fore plane on its side, short ends, curls and an oil can. 11 physics bodies. Written by tools/props/undertaker.py.",
   "id": "workbench",
   "kind": "members",
   "fixture": true,
@@ -412,6 +412,14 @@
             "shape": "mesh",
             "model": "bench_tools",
             "part": "UnderOffcuts"
+          }
+        },
+        {
+          "look": "pbr:bench_tools",
+          "draw": {
+            "shape": "mesh",
+            "model": "bench_tools",
+            "part": "UnderHeap"
           }
         },
         {

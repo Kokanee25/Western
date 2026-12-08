@@ -31,7 +31,19 @@
     "seated_hips": 0.72
   },
   "floor": {
-    "_doc": "No foot through the floor: a swinging sole lower than this is lifted to it.",
-    "clearance": 0.0
+    "_doc": "No foot through the floor: a swinging sole lower than clearance is lifted to it. settle (1 on, 0 off): the whole take first moved up or down by its standing soles' median height, so a take that sits low or high on our rig as a whole isn't fixed by bending the knees (#1683).",
+    "clearance": 0.0,
+    "settle": 1.0
+  },
+  "knee": {
+    "_doc": "The knee under the foot lock (Sean, #1683: the carry's knee buckled inward and folded). Its direction is a pole target: the captured knee's own (off the captured hip-to-ankle line) where the capture bends at least trust_bend_deg; a nearly straight one (its direction noise) turned toward the foot's line, within max_off_foot_deg of it. To hold a lock the leg may close its hip-to-ankle span by max_shorten m or bend max_extra_bend_deg past the capture, whichever is more, but never more than max_extra_bend_cap_deg past it nor past max_bend_deg; past that the foot slides toward where the capture put it. Where a lock would fold a knee, the hips are first raised (eased, at most max_hip_rise m, only as far as both legs still reach); only what's left is slid. The balance filter's shift is held so each standing foot stays within reach_share of its leg's reach.",
+    "trust_bend_deg": 15.0,
+    "max_off_foot_deg": 20.0,
+    "max_shorten": 0.04,
+    "max_extra_bend_deg": 10.0,
+    "max_extra_bend_cap_deg": 20.0,
+    "max_bend_deg": 120.0,
+    "max_hip_rise": 0.06,
+    "reach_share": 0.985
   }
 }

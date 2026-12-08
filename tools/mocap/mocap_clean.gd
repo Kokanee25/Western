@@ -44,11 +44,14 @@ var _thigh_len := {}
 var _shin_len := {}
 
 
-func _init(over := {}) -> void:
+## `model`: the man the clip is cleaned for (his anatomy fitted to his own proportions, as HumanBody
+## plays him: Anatomy.for_model); empty, the shared one. The game's people are the MetaHuman townsman in
+## debug and local builds (config/private_cast.json), so clean_takes.sh cleans for him when he's laid in.
+func _init(over := {}, model := &"") -> void:
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DIALS_PATH))
 	dials = d if d is Dictionary else {}
 	_merge(dials, over)
-	anatomy = Anatomy.shared()
+	anatomy = Anatomy.for_model(model)
 	order = anatomy.segment_order()
 	for sid: StringName in order:
 		var s: Dictionary = anatomy.segments[sid]
@@ -534,9 +537,17 @@ static func _heading(g: Quaternion) -> float:
 	return atan2(-f.x, -f.z)
 
 
-## Two-bone IK: the thigh and shin turned so the ankle reaches `target`, the knee in its own plane,
-## the foot's turn kept. Writes the frame's locals. Returns how far it missed (m).
-func reach(q: Dictionary, pose: Dictionary, side: StringName, target: Vector3, foot_turn: Variant = null) -> float:
+## Two-bone IK: the thigh and shin turned so the ankle reaches `target`, the foot's turn kept
+## (`locked`: a standing foot, which the bend limit holds to).
+## Writes the frame's locals. Returns [how far it missed (m), how far the foot was let slide off
+## its target (m), the knee's bend past the capture's (deg), the knee off the foot's line (deg)].
+## The knee (Sean, #1683: the carry's knee buckled inward under the lock): its direction is a pole
+## target, the knee over the foot, between the hip and the toes: the captured knee's own way
+## where the leg is clearly bent and that way is within `knee.max_off_foot_deg` of the foot's
+## line, else turned to it; and the leg may bend at most `knee.max_extra_bend_deg` past the
+## captured bend to hold a lock: past that the foot slides back toward where the capture put it,
+## never the knee folded (the tool must never make a leg worse than its capture).
+func reach(q: Dictionary, pose: Dictionary, side: StringName, target: Vector3, foot_turn: Variant = null, locked := true) -> Array:
 	var th := StringName("thigh_" + side)
 	var sh := StringName("shin_" + side)
 	var ft := StringName("foot_" + side)
@@ -546,60 +557,254 @@ func reach(q: Dictionary, pose: Dictionary, side: StringName, target: Vector3, f
 	var g_ft: Quaternion = pose.G[ft] if foot_turn == null else foot_turn
 	if A.distance_to(target) < 1e-4:
 		q[ft] = ((pose.G[sh] as Quaternion).inverse() * g_ft).normalized()
-		return 0.0
+		return [0.0, 0.0, 0.0, knee_off_foot(H, K, A, g_ft, ft)]
 	var a: float = _thigh_len[side]
 	var b: float = _shin_len[side]
+	var bend_c := (K - H).angle_to(A - K)
+	# The limit is on bending to hold a lock: a swinging leg lifted clear of the floor bends freely.
+	var d_min := min_span(side, bend_c) if locked else 0.0
+	var slid := 0.0
+	# Slid level (its height kept: never under the floor) toward where the capture put it; if even
+	# there the span is too short (the hips right over it), the knee bends as it must.
+	var A_lvl := Vector3(A.x, target.y, A.z)
+	if H.distance_to(target) < d_min - 1e-4 and H.distance_to(A_lvl) >= d_min:
+		var lo := 0.0
+		var hi := 1.0
+		for k in 14:
+			var mid := (lo + hi) * 0.5
+			if H.distance_to(target.lerp(A_lvl, mid)) < d_min:
+				lo = mid
+			else:
+				hi = mid
+		var t2 := target.lerp(A_lvl, hi)
+		slid = Vector2(t2.x - target.x, t2.z - target.z).length()
+		target = t2
+	elif H.distance_to(target) < d_min - 1e-4:
+		# Hips right over it and they couldn't rise (the other leg needed them down): the foot keeps
+		# the capture's own height rather than the knee folding (never worse than captured).
+		var lo := 0.0
+		var hi := 1.0
+		for k in 14:
+			var mid := (lo + hi) * 0.5
+			if H.distance_to(target.lerp(A, mid)) < d_min:
+				lo = mid
+			else:
+				hi = mid
+		var t3 := target.lerp(A, hi)
+		slid = target.distance_to(t3)
+		target = t3
 	var to := target - H
 	var d := clampf(to.length(), absf(a - b) + 1e-3, a + b - 1e-4)
 	var u := to.normalized()
-	var pole := (K - H) - u * (K - H).dot(u)
-	if pole.length() < 1e-4:
-		pole = (pose.G[&"pelvis"] as Quaternion) * Vector3(0, 0, -1)
-		pole = pole - u * pole.dot(u)
-	pole = pole.normalized()
+	var pole := knee_pole(H, K, A, u, g_ft, ft)
 	var x := (a * a - b * b + d * d) / (2.0 * d)
 	var K2 := H + u * x + pole * sqrt(maxf(a * a - x * x, 0.0))
 	var rt := Quaternion((K - H).normalized(), (K2 - H).normalized())
 	var g_th: Quaternion = rt * (pose.G[th] as Quaternion)
 	var shin_dir := rt * (A - K)
-	var rs := Quaternion(shin_dir.normalized(), (H + u * d - K2).normalized())
+	var A2 := H + u * d
+	var rs := Quaternion(shin_dir.normalized(), (A2 - K2).normalized())
 	var g_sh: Quaternion = rs * rt * (pose.G[sh] as Quaternion)
 	var g_pe: Quaternion = pose.G[&"pelvis"]
 	q[th] = (g_pe.inverse() * g_th).normalized()
 	q[sh] = (g_th.inverse() * g_sh).normalized()
 	q[ft] = (g_sh.inverse() * g_ft).normalized()
-	return maxf(to.length() - d, 0.0)
+	var extra := rad_to_deg(maxf((K2 - H).angle_to(A2 - K2) - bend_c, 0.0))
+	return [maxf(to.length() - d, 0.0), slid, extra, knee_off_foot(H, K2, A2, g_ft, ft)]
 
 
-## How far the hips must come down each frame for both legs to reach (m, <= 0), eased.
-func hip_drops(c: Dictionary, targets: Dictionary) -> Array:
+## The shortest hip-to-ankle span the lock may give a leg whose captured knee bends `bend_c` (rad).
+## Near straight a few degrees barely shorten the leg, so the lock may take whichever is more:
+## `knee.max_extra_bend_deg` past the capture or `knee.max_shorten` m off its span, but never more
+## than `knee.max_extra_bend_cap_deg` past the capture nor past `knee.max_bend_deg` (unless the
+## capture itself bends further).
+func min_span(side: StringName, bend_c: float) -> float:
+	var a: float = _thigh_len[side]
+	var b: float = _shin_len[side]
+	var span := func(bend: float) -> float: return sqrt(maxf(a * a + b * b + 2.0 * a * b * cos(bend), 0.0))
+	var d_c: float = span.call(bend_c)
+	var d_min := minf(d_c - dial("knee", "max_shorten"), span.call(bend_c + deg_to_rad(dial("knee", "max_extra_bend_deg"))))
+	d_min = maxf(d_min, span.call(bend_c + deg_to_rad(dial("knee", "max_extra_bend_cap_deg"))))
+	return maxf(d_min, minf(span.call(deg_to_rad(dial("knee", "max_bend_deg"))), d_c))
+
+
+## The foot's line: where its toes point, as a direction (the foot segment's heel to toe, level-ish).
+func foot_forward(g_ft: Quaternion, ft: StringName) -> Vector3:
+	var s: Dictionary = anatomy.segments[ft]
+	var along := g_ft * ((s.b as Vector3) - (s.a as Vector3))
+	var level := Vector3(along.x, 0.0, along.z)
+	return level.normalized() if level.length() > 1e-4 else along.normalized()
+
+
+## The knee's direction off the (new) hip-to-ankle line `u`: the captured knee's own, as it stood
+## off the captured hip-to-ankle line, where the capture is clearly bent (`knee.trust_bend_deg`);
+## a nearly straight capture's direction is noise, so it blends to the foot's line, held within
+## `knee.max_off_foot_deg` of it. (#1683: the knee's offset was read off the new line, so a straight
+## leg whose foot the lock had moved looked bent, backward, and the knee was folded back and in.)
+func knee_pole(H: Vector3, K: Vector3, A: Vector3, u: Vector3, g_ft: Quaternion, ft: StringName) -> Vector3:
+	var f := foot_forward(g_ft, ft)
+	var fp := f - u * f.dot(u)
+	if fp.length() < 1e-4:
+		var v := Vector3(0, 0, -1)
+		fp = v - u * v.dot(u)
+	fp = fp.normalized()
+	var uc := (A - H).normalized()
+	var cap := (K - H) - uc * (K - H).dot(uc)
+	cap = cap - u * cap.dot(u)
+	var bend := rad_to_deg((K - H).angle_to(A - K))
+	var w := clampf(bend / maxf(dial("knee", "trust_bend_deg"), 1e-3), 0.0, 1.0)
+	if cap.length() < 1e-5 or w <= 0.0:
+		return fp
+	var cn := cap.normalized()
+	if w < 1.0:
+		var lim := deg_to_rad(dial("knee", "max_off_foot_deg"))
+		if fp.angle_to(cn) > lim:
+			var axis := fp.cross(cn)
+			cn = fp.rotated(axis.normalized(), lim) if axis.length() > 1e-6 else fp
+	var p := fp.slerp(cn, w) if fp.dot(cn) > -0.999 else fp
+	p = p - u * p.dot(u)
+	return p.normalized() if p.length() > 1e-5 else fp
+
+
+## Which way a knee points off its hip-to-ankle line (a unit vector, level-ish).
+static func _knee_way(H: Vector3, K: Vector3, A: Vector3) -> Vector3:
+	var u := (A - H).normalized()
+	var k := (K - H) - u * (K - H).dot(u)
+	return k.normalized() if k.length() > 1e-5 else Vector3.ZERO
+
+
+## How far the knee sits off the foot's line (deg), seen down the hip-to-ankle line; 0 for a leg
+## too straight for it to mean anything (under 10 degrees of bend).
+func knee_off_foot(H: Vector3, K: Vector3, A: Vector3, g_ft: Quaternion, ft: StringName) -> float:
+	if rad_to_deg((K - H).angle_to(A - K)) < 10.0:
+		return 0.0
+	var u := (A - H).normalized()
+	var f := foot_forward(g_ft, ft)
+	var fp := f - u * f.dot(u)
+	var kp := (K - H) - u * (K - H).dot(u)
+	if fp.length() < 1e-4 or kp.length() < 1e-4:
+		return 0.0
+	return rad_to_deg(fp.angle_to(kp))
+
+
+## Where the take's floor is (m, negative: sunk): the median height of the standing soles. A take
+## that sits low or high on our rig as a whole (the capture's floor and ours disagree) is moved by it
+## before any foot is locked, so the lock holds feet where they were put down and doesn't bend
+## the knees to lift sunk soles (#1683: the carry's soles were 3-5 cm under, its knees folded).
+func floor_offset(ps: Array, on: Dictionary) -> float:
+	var hs: Array = []
+	for i in ps.size():
+		for side: StringName in SIDES:
+			if on[side][i]:
+				hs.append(float(low_point(ps[i], side)[2]))
+	if hs.is_empty():
+		return 0.0
+	hs.sort()
+	return hs[hs.size() / 2]
+
+
+## The balance filter's shifts held to what the standing legs can follow (#1683: the carry's hips
+## moved 15 cm over held feet, so one leg couldn't reach and the other folded): each frame's shift
+## scaled down until every standing foot's target is within `knee.reach_share` of its leg's reach
+## from the shifted hip, the scales eased over the contact blend. Returns the shifts.
+func reachable_shifts(c: Dictionary, ps: Array, on: Dictionary, targets: Dictionary, shifts: Array) -> Array:
+	var n: int = shifts.size()
+	var scale := []
+	var share := dial("knee", "reach_share")
+	for i in n:
+		var sh: Vector2 = shifts[i]
+		if sh.length() < 1e-4:
+			scale.append(1.0)
+			continue
+		var ok := func(k: float) -> bool:
+			for side: StringName in SIDES:
+				if not on[side][i]:
+					continue
+				var H: Vector3 = (ps[i] as Dictionary).P[StringName("thigh_" + side)] + Vector3(sh.x, 0.0, sh.y) * k
+				var T: Vector3 = targets[side][0][i]
+				if H.distance_to(T) > share * (float(_thigh_len[side]) + float(_shin_len[side])):
+					return false
+			return true
+		if ok.call(1.0):
+			scale.append(1.0)
+			continue
+		var lo := 0.0
+		var hi := 1.0
+		for k in 12:
+			var mid := (lo + hi) * 0.5
+			if ok.call(mid):
+				lo = mid
+			else:
+				hi = mid
+		scale.append(lo)
+	var neg := []
+	for v in scale:
+		neg.append(float(v) - 1.0)
+	var eased := _ease_window(neg, int(dial("contact", "blend_frames")), false)
+	var out := []
+	for i in n:
+		out.append((shifts[i] as Vector2) * (1.0 + float(eased[i])))
+	return out
+
+
+## How far the hips must move each frame (m, eased): down where a leg can't reach its target
+## (Kovar et al.), up where holding a target would fold a knee past its bend limit (min_span,
+## #1683): the hips a little high rather than the knee folded, only as far as every leg still
+## reaches; what's still short, the foot slides (reach).
+func hip_drops(c: Dictionary, targets: Dictionary, on := {}) -> Array:
 	var n: int = c.frames.size()
 	var raw := []
+	var raw_up := []
 	for i in n:
 		var pose := fk(c.frames[i], c.root[i], c.hips[i])
 		var drop := 0.0
+		var rise := 0.0
+		var rise_max := INF
 		for side: StringName in SIDES:
 			var H: Vector3 = pose.P[StringName("thigh_" + side)]
+			var K: Vector3 = pose.P[StringName("shin_" + side)]
+			var A: Vector3 = pose.P[StringName("foot_" + side)]
 			var T: Vector3 = targets[side][0][i]
 			var r: float = _thigh_len[side] + _shin_len[side] - 0.004
+			var horiz := Vector2(T.x - H.x, T.z - H.z).length()
 			if H.distance_to(T) > r:
-				var horiz := Vector2(T.x - H.x, T.z - H.z).length()
 				if horiz < r:
 					drop = minf(drop, T.y + sqrt(r * r - horiz * horiz) - H.y)
-		raw.append(drop)
-	var out := []
+			if horiz < r:
+				rise_max = minf(rise_max, T.y + sqrt(r * r - horiz * horiz) - H.y)
+			var dm := min_span(side, (K - H).angle_to(A - K))
+			if (on.is_empty() or on[side][i]) and H.distance_to(T) < dm and horiz < dm:
+				rise = maxf(rise, T.y + sqrt(dm * dm - horiz * horiz) - H.y)
+		# Where one leg wants the hips down and the other up, the knee wins: the hips rise and the
+		# reaching foot falls a little short (it lifts for those frames) rather than a knee folding.
+		var up := clampf(rise if drop < 0.0 else minf(rise, rise_max), 0.0, dial("knee", "max_hip_rise"))
+		raw.append(drop if up <= 0.0 else 0.0)
+		raw_up.append(up)
 	var e := int(dial("contact", "blend_frames"))
+	var down := _ease_window(raw, e, false)
+	var up := _ease_window(raw_up, e, true)
+	var out := []
+	for i in n:
+		out.append(float(down[i]) + float(up[i]))
+	return out
+
+
+## The window's extreme (the least for drops, the most for rises), then averaged: it moves before
+## it's needed and back after.
+static func _ease_window(raw: Array, e: int, most: bool) -> Array:
+	var n := raw.size()
+	var ext := []
 	for i in n:
 		var m := 0.0
 		for k in range(i - e, i + e + 1):
-			m = minf(m, raw[clampi(k, 0, n - 1)])
-		out.append(m)
-	# The window's minimum, then averaged: it comes down before it's needed and up after.
+			var v: float = raw[clampi(k, 0, n - 1)]
+			m = maxf(m, v) if most else minf(m, v)
+		ext.append(m)
 	var eased := []
 	for i in n:
 		var s := 0.0
 		for k in range(i - e, i + e + 1):
-			s += out[clampi(k, 0, n - 1)]
+			s += ext[clampi(k, 0, n - 1)]
 		eased.append(s / float(2 * e + 1))
 	return eased
 
@@ -682,31 +887,82 @@ func clean(d: Dictionary, opts := {}) -> Dictionary:
 	if opts.get("feet", true):
 		hold_root(c, ps, on)
 		ps = poses(c)
+	if opts.get("feet", true) and dial("floor", "settle") > 0.0:
+		var sink := floor_offset(ps, on)
+		if absf(sink) > 0.005:
+			for i in n:
+				if c.hips[i] >= 0.0:
+					c.hips[i] = float(c.hips[i]) - sink / leg
+			ps = poses(c)
+		done["floor_raised_m"] = snappedf(-sink, 0.001)
 	var ref := ps
 	var off := 0
+	var targets := foot_targets(c, ref, on) if opts.get("feet", true) else {}
 	if opts.get("balance", true) and not sit:
 		var bs := balance_shift(c, ps, on)
 		off = bs[1]
+		var shifts: Array = bs[0]
+		if not targets.is_empty():
+			shifts = reachable_shifts(c, ref, on, targets, shifts)
 		for i in n:
-			var s: Vector2 = bs[0][i]
+			var s: Vector2 = shifts[i]
 			c.root[i] = (c.root[i] as Vector3) + Vector3(s.x, 0.0, s.y)
 	done["balance_frames_moved"] = off
 	var missed := 0.0
 	if opts.get("feet", true):
-		var targets := foot_targets(c, ref, on)
-		var drops := hip_drops(c, targets)
 		var lowered := 0.0
+		var raised := 0.0
+		var total := []
+		total.resize(n)
+		total.fill(0.0)
+		for k in 2:  # twice: the first pass's eased drops can crowd a close leg on the frames beside
+			var drops := hip_drops(c, targets, on)
+			for i in n:
+				if c.hips[i] >= 0.0 and absf(drops[i]) > 1e-5:
+					c.hips[i] = float(c.hips[i]) + float(drops[i]) / leg
+					total[i] = float(total[i]) + float(drops[i])
 		for i in n:
-			if c.hips[i] >= 0.0 and drops[i] < 0.0:
-				c.hips[i] = float(c.hips[i]) + float(drops[i]) / leg
-				lowered = minf(lowered, drops[i])
+			lowered = minf(lowered, total[i])
+			raised = maxf(raised, total[i])
 		done["hips_lowered_m"] = snappedf(-lowered, 0.001)
+		done["hips_raised_m"] = snappedf(raised, 0.001)
+		var slid := 0.0
+		var slid_frames := 0
+		var extra := 0.0
+		var extra_swing := 0.0
+		var off_before := 0.0
+		var off_after := 0.0
+		var worse := 0.0
 		for i in n:
 			var q: Dictionary = c.frames[i]
 			for side: StringName in SIDES:
 				var pose := fk(q, c.root[i], c.hips[i])
-				missed = maxf(missed, reach(q, pose, side, targets[side][0][i], targets[side][1][i]))
+				var ft := StringName("foot_" + side)
+				var r: Array = reach(q, pose, side, targets[side][0][i], targets[side][1][i], on[side][i])
+				missed = maxf(missed, r[0])
+				if r[1] > 0.0005:
+					slid += r[1]
+					slid_frames += 1
+				if on[side][i]:
+					extra = maxf(extra, r[2])
+				else:
+					extra_swing = maxf(extra_swing, r[2])
+				if on[side][i]:  # a standing leg's knee: off its foot, or turned from the capture's way
+					var Hc: Vector3 = pose.P[StringName("thigh_" + side)]
+					var Kc: Vector3 = pose.P[StringName("shin_" + side)]
+					var Ac: Vector3 = pose.P[ft]
+					off_before = maxf(off_before, knee_off_foot(Hc, Kc, Ac, pose.G[ft], ft))
+					off_after = maxf(off_after, r[3])
+					if rad_to_deg((Kc - Hc).angle_to(Ac - Kc)) >= 15.0:
+						var p2 := fk(q, c.root[i], c.hips[i])
+						worse = maxf(worse, _knee_way(Hc, Kc, Ac).angle_to(_knee_way(p2.P[StringName("thigh_" + side)], p2.P[StringName("shin_" + side)], p2.P[ft])))
 		done["ik_missed_m"] = snappedf(missed, 0.001)
+		done["knee_let_slide_m"] = snappedf(slid, 0.001)
+		done["knee_let_slide_frames"] = slid_frames
+		done["knee_extra_bend_deg"] = snappedf(extra, 0.1)
+		done["knee_extra_bend_swing_deg"] = snappedf(extra_swing, 0.1)
+		done["knee_off_foot_deg"] = [snappedf(off_before, 0.1), snappedf(off_after, 0.1)]
+		done["knee_turned_deg"] = snappedf(rad_to_deg(worse), 0.1)
 	var after := measure(c, on)
 	var stood := {}
 	for side: StringName in SIDES:

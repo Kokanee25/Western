@@ -5,7 +5,7 @@ extends SceneTree
 ## man and then his feet close. Also the game-side check: each man's feet measured while he plays
 ## (the standing feet's slide, the lowest sole, how far the game's feet are from the clean pass's), one line a clip.
 ##   xvfb-run -a godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/mocap/film.gd -- \
-##       --raw=DIR --clean=DIR --out=DIR [--only=a,b] [--man=bold_cowboy_s3_talking] [--size=960x540] [--measure]
+##       --raw=DIR --clean=DIR --out=DIR [--only=a,b] [--man=private/sean_metahuman_t1_lod1] [--size=960x540] [--measure] [--labels=left,right]
 ## Frames: DIR/frames/%05d.png, 30 a second (tools/mocap/film.sh makes the mp4).
 
 var vp: SubViewport
@@ -14,6 +14,7 @@ var cam: Camera3D
 var title: Label3D
 var tags: Array[Label3D] = []
 var men := []
+var labels := []
 var mc: RefCounted
 const GAP := 1.8
 const MocapClean := preload("res://tools/mocap/mocap_clean.gd")
@@ -28,9 +29,13 @@ func _run() -> void:
 	var clean := ""
 	var out := "/tmp/mocap_film"
 	var only := []
-	var man := "bold_cowboy_s3_talking"
+	# The man the game's people are (the MetaHuman townsman when he's laid in, #1683), else a Studio man.
+	var man: String = load("res://tools/mocap/clean_clips.gd").default_model()
+	if man == "":
+		man = "bold_cowboy_s3_talking"
 	var size := Vector2i(960, 540)
 	var measure := false
+	labels = ["as captured", "cleaned"]
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--raw="):
 			raw = a.substr(6)
@@ -47,9 +52,11 @@ func _run() -> void:
 			size = Vector2i(int(p[0]), int(p[1]))
 		elif a == "--measure":
 			measure = true
+		elif a.begins_with("--labels="):  # the two men's tags (a model's take beside its truth, #1684)
+			labels = Array(a.substr(9).split(","))
 	DirAccess.make_dir_recursive_absolute(out + "/frames")
 	root.get_node("/root/Settings").set("library_motion", false)
-	mc = MocapClean.new()
+	mc = MocapClean.new({}, StringName(man))
 	_stage(size)
 	var body_script = load("res://src/bodies/human_body.gd")
 	for i in 2:
@@ -86,8 +93,8 @@ func _run() -> void:
 			var res: Array = await _play(pair, data, nm, view, out, n, measure)
 			n = res[0]
 			if view == "whole":
-				lines.append("%s: in the game, the standing feet slide %.3f -> %.3f m, the lowest sole %.3f -> %.3f m, the feet off the clean pass's by %.3f -> %.3f m" % [
-					nm, res[1][0][0], res[1][1][0], res[1][0][1], res[1][1][1], res[1][0][2], res[1][1][2]])
+				lines.append("%s: in the game, the standing feet slide %.3f -> %.3f m (the clip's own by this rule %.3f -> %.3f), the lowest sole %.3f -> %.3f m, the feet off the clean pass's by %.3f -> %.3f m" % [
+					nm, res[1][0][0], res[1][1][0], res[1][0][3], res[1][1][3], res[1][0][1], res[1][1][1], res[1][0][2], res[1][1][2]])
 				print(lines[-1])
 	var fo := FileAccess.open(out.path_join("game_check.txt"), FileAccess.WRITE)
 	fo.store_string("\n".join(lines) + "\n")
@@ -124,8 +131,11 @@ func _play(pair: Array, data: Array, nm: String, view: String, out: String, n: i
 		await physics_frame
 		for i in 2:
 			var m = men[i]
-			if m.clip_playing() and m._clip_w >= 0.999:
-				var fi := int(round(m.clip_time() * 30.0))
+			# Only the ticks on one of the clip's frames (at 60 a second every other one is between
+			# two; its time is summed, so a between tick can round onto a frame, #1704).
+			var at: float = m.clip_time() * 30.0 if m.clip_playing() else -1.0
+			if m.clip_playing() and m._clip_w >= 0.999 and absf(at - roundf(at)) < 0.01:
+				var fi := int(roundf(at))
 				var inv: Transform3D = (start[i] as Transform3D).affine_inverse()
 				track[i][fi] = {&"l": _ends(m, &"foot_l", inv), &"r": _ends(m, &"foot_r", inv)}
 		if t % 2 == 1 or measure:
@@ -146,12 +156,20 @@ func _ends(m, sid: StringName, inv: Transform3D) -> Array:
 
 
 ## [the standing feet's slide (m, summed), the lowest sole (m), the furthest a heel or toe is from
-## where the clean pass's own posing puts it (m)] over the frames the game played.
+## where the clean pass's own posing puts it (m), the clean pass's own feet's slide by this same
+## rule (m: the standing frames found on the clip as it is, which may be a few more than the frames
+## the cleanup locked and reports, #1704)] over the frames the game played.
 func _measure(track: Dictionary, d: Dictionary) -> Array:
 	var c: Dictionary = mc.read(d)
+	# The game starts a clip where he stands (its travel from its first frame, HumanBody._clip_now),
+	# so the clean pass's posing is set there too (#1704: the carry's root began 2 cm out).
+	var r0 := Vector3((c.root[0] as Vector3).x, 0.0, (c.root[0] as Vector3).z)
+	for i in c.root.size():
+		c.root[i] = (c.root[i] as Vector3) - r0
 	var ps: Array = mc.poses(c)
 	var on: Dictionary = mc.contacts(c, ps)
 	var slide := 0.0
+	var own := 0.0
 	var sole := INF
 	var off := 0.0
 	var keys := track.keys()
@@ -171,7 +189,9 @@ func _measure(track: Dictionary, d: Dictionary) -> Array:
 				var a: Vector3 = track[fi - 1][side][j]
 				var b: Vector3 = e[j]
 				slide += Vector2(b.x - a.x, b.z - a.z).length()
-	return [slide, sole, off]
+				var fa: Vector3 = mc.foot_points(ps[fi - 1], side)[j]
+				own += Vector2(fk[j].x - fa.x, fk[j].z - fa.z).length()
+	return [slide, sole, off, own]
 
 
 func _aim(view: String) -> void:
@@ -248,10 +268,11 @@ func _stage(size: Vector2i) -> void:
 	w.add_child(cam)
 	cam.current = true
 	title = _label(64)
-	for txt in ["as captured", "cleaned"]:
+	for txt in labels:
 		var l := _label(44)
 		l.text = txt
 		tags.append(l)
+
 
 
 func _label(px: int) -> Label3D:

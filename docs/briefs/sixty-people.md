@@ -262,6 +262,40 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    43 at every 2nd tick is ~33 men's ticks a tick. **The next cut** (Sean's call, #1687): the capped men past the nearest
    in view down a further band (every 4th, the far band's) or a smaller cap; or a full man's tick itself (the
    joints' sets, the prepare, the senses). Test `test_people_tick`'s `test_the_cap_keeps_twelve_full_the_aimed_and_the_hurt_among_them`.
+13. **Past the cap, the men you'd notice least every 4th tick, staggered** (#1694; Sean's call A, #1687, and his
+   stagger). **Done (2026-12-07):** in `PeopleTick._cap`, of the men past `full_cap`, the first `cap_middle` (12, new
+   dial) of those in view, seen, aimed at, hurt or near trouble (nearest first; a man at every 2nd last tick ranks
+   `cap_margin_m` nearer) stay every 2nd; the rest, and everyone out of view, every 4th with four ticks' time. Every
+   capped man, and every man at every 4th (far, out of sight), gets a frame of his own (`HumanBody.tick_phase`: the
+   frame of the two or four with the fewest men due, kept while he stays). Switches `cap_far_on`, `cap_stagger`;
+   `perf_bench --cap-far-ab [--no-stagger]`, 10 blocks a way in one game, ms here, every 2nd → every 4th: **rr_crowd:
+   people 21.1 → 18.6 (at Sean's ~13.3 → 11.7), the frame 36.6 → 33.7, p99 52.8 → 52.4, max 54.1 → 62.6** (one
+   frame); 37.9 → 30.3 men ticked a tick (12 full, 12.0 every 2nd, 30.7 every 4th). **The stagger**, people ms
+   and men ticked on each of the four frames: staggered 19.4/18.1/17.9/19.0, 30.1/30.0/30.2/30.7; on their index
+   20.6/16.7/17.7/19.9, 34.1/27.9/29.0/31.0 (the 9 men out of sight all fell on one frame). Night +56: 2.3 men go
+   to every 4th, people 14.1 → 14.9 (noise). Saloon B's fight, 3 a way (`run.py --cap=every2` for step 12's): 3 of
+   3 under the gate (worst 35.7, 24.3, 22.5 ms as the workspace's) against 1 of 3 (34.7, 51.2, 46.5). **Still
+   doesn't fit:** the Silver Spike's 60 ~11.7 ms people at Sean's against 4.0, 7.7 over; next C, a full man's tick
+   made cheaper. Test `test_past_the_cap_the_nearest_in_view_tick_every_2nd_the_rest_every_4th_staggered`.
+14. **A full man's tick made cheaper** (#1700; Sean's C, #1687). **Measured (2026-12-08):** laps on rr_crowd (ms
+   here, 30.5 men ticked a tick, 29 wholly on library clips): `people_body` 4.6 = the joint writes 1.8 (465 sets, ~0.6
+   µs each; the rest the script round them), the rig and hands 1.0 (`_place_rig` 0.6), `_track_carry` 0.6, PartsSync
+   0.3; the prepare 1.4 wall / 4.0 summed (a man: the library clip's sample ~17 µs, the per-joint maths ~30); senses
+   2.2, player 2.0, skeleton 1.1, bands 1.0. No big waste: a man's tick is spread thin over script. **Cut (exact):**
+   `HumanBody.lean_pose`, the pose maths keeps each joint's flinch entry and changes it in place, a flinch at rest left
+   alone (it made a list and wrote it back, every joint every tick); `quiet_fingers`, the 30 drawn fingers a skinned
+   hand hides aren't told of his moves (`quiet_hidden_fingers`; shown when one flies). `perf_bench --lean-pose-ab`,
+   `--quiet-fingers-ab` (16 blocks a way, now on-off-off-on: the crowd drifts), on → off, ms here: **rr_crowd**
+   lean_pose people 15.53/15.50, the prepare 1.42/1.52 (summed 3.59/3.90), frame 27.6/27.1, p99 47.3/45.1, max
+   65.8/54.4; quiet_fingers people 15.48/15.25, frame 27.3/26.6, p99 46.5/42.3, max 68.4/53.3 (both within the room's
+   noise; the renderer's side of the fingers isn't in a headless bench). **Night +56** (on, off in pairs): lean_pose
+   people 12.03/12.34, frame 23.2/23.6, p99 36.0/37.7, max 44.1/54.4; quiet_fingers people 13.01/13.40, frame
+   25.0/25.7, p99 38.1/40.8, max 49.6/42.4. **Saloon B's fight**, 3 a way alternating (`run.py --tick=off`): 1 of 3
+   under the gate each way (worst 44.4, 44.4, 23.3 as the workspace's against 36.8, 44.3, 46.3; calm people 4.75
+   against 4.83 ms). Dropped: the rig and the blocker set only when changed (no difference). Test `test_people_tick`'s
+   `test_a_cheaper_tick_is_the_same_man`, `test_hidden_fingers_are_quiet_till_one_flies`. **Still doesn't fit:** the
+   Silver Spike's 60 ~10.6 ms people at Sean's (6.6 over), night +56 ~8.5. The choices (native pose, native senses, a
+   smaller cap, a crowd budget): #1712.
 
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there

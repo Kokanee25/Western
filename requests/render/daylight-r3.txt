@@ -1,0 +1,4 @@
+# #1639 round 3 (the variant reset fixed: round 2's B was drawn in ACES with no SSIL): the indoor eye at 2.2 (as merged), 2.8, and 2.8 with the windows' day fill x1.5; the store's shop at 2.2.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=workroom,bench,side_door,lid --variants=e22:;e28:real.exposure_indoor=2.8;e28w:real.exposure_indoor=2.8,room.fill_window_gain=3.0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=door --variants=e22:;e28:real.exposure_indoor=2.8;e28w:real.exposure_indoor=2.8,room.fill_window_gain=3.0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/store --views=shop,clerk

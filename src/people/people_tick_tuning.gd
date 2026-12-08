@@ -74,3 +74,9 @@ extends Resource
 ## A man who ticked full last tick ranks this much (m) nearer for the cap, so two at one distance don't
 ## take turns.
 @export var cap_margin_m := 2.0
+## Past the cap (sixty-people step 13, #1694; Sean's call A in #1687): of the men the cap drops, the
+## nearest this many in your view (or seen within `seen_hold_s`; the aimed, the hurt and those near trouble
+## first) tick every `middle_every`th tick; the rest (out of view, or in view farther back) every
+## `far_every`th, each on a frame of his own so every frame costs the same. The same `cap_margin_m` keeps
+## a man from swapping between the two. 0: everyone the cap drops ticks every 4th.
+@export var cap_middle := 12
