@@ -89,7 +89,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   (native-build's `container`, `max-glibc` fails a .so needing more); the runner's own build is ubuntu-latest's 2.43.
 
 ## Traps
-- A collapse that changes with test order: run it after `test_collapse_steady`'s `_churn` (#1357).
+- A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids, so bodies made and freed
+  before shift it (#1357's `_churn`; #1755: 200 freed flipped the hotel's gallery). Look for a knife edge in the setup.
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
 - A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412: its order, processes, one thread;
   `--repeat=N`); fails alike to the digit: the test's own walker loops, or a wall clock (#1568). Red there, green here every
