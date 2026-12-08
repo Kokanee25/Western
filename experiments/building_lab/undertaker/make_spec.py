@@ -306,7 +306,7 @@ spec["lamps"] = {
         {"room": "lumber_room", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 8.5, "height": 1.6, "energy": 0.6, "reach": 4.0, "lit": [17, 21]},
         {"room": "back_room", "kit": "reflector_lamp", "wall": "work_b", "side": "+", "level": "ground", "at": 7.6, "height": 1.5, "energy": 0.9, "lit": [19, 23]},
         {"room": "coffin_store", "kit": "reflector_lamp", "wall": "cel_cross", "side": "-", "level": "cellar", "at": 3.6, "height": 1.5, "energy": 1.0, "reach": 6.0, "shadows": True, "lit": [0, 24], "_doc": "#1190: past the coffin rack's end (at 1.8 the rack, 1.55 m high, stood in front of it and the store was black)"},
-        {"room": "embalming", "kit": "reflector_lamp", "wall": "cel_cross", "side": "+", "level": "cellar", "at": 6.3, "height": 1.2, "energy": 0.35, "reach": 4.0, "shadows": False, "lit": [0, 24], "smoky": 0.7, "_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it. #1721: turned down, unshadowed: the lantern hung over the table is the room's light (U18's critic: 'one lantern pool')"},
+        {"room": "embalming", "kit": "reflector_lamp", "wall": "cel_cross", "side": "+", "level": "cellar", "at": 6.3, "height": 1.2, "energy": 0.95, "reach": 5.5, "shadows": True, "lit": [0, 24], "smoky": 0.7, "_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it (#1721: to be turned down once the lantern over the table is back, #1741)"},
         {"room": "ice_room", "kit": "reflector_lamp", "wall": "cel_ice", "side": "-", "level": "cellar", "at": 2.6, "height": 1.5, "energy": 0.7, "reach": 4.0, "shadows": True, "lit": [0, 24], "_doc": "#1502: shadowed: unshadowed its bin and cooler stood on the floor with no shadow under them"},
     ],
 }
@@ -422,9 +422,9 @@ U1 = [
     {"id": "posing_chair", "kit": "posing_chair", "at": [8.35, CY, 10.7], "facing": 0},
     {"id": "lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 7.95], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.9, "reach": 5.5, "shadows": True, "_shadows": "#1502: shadowed, the coffins and the rack throw theirs across the flags (unshadowed it lit through them: the store flat)",
      "use": "the iron lantern hung on a hook in the east girder, lit day and night (#1474: the coffin store was black)"},
-    # (#1721, U18's critic: "a wall sconce; the reference's hanging tin lantern over the table is the room's signature")
-    {"id": "embalm_lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 12.45], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.85, "reach": 5.0, "shadows": True,
-     "use": "the iron lantern hung on a hook in the girder over the embalming table, lit day and night"},
+    # (#1721: the iron lantern over the embalming table, hung on the girder at (6.47, LANTERN_Y, 12.45), is out until #1741:
+    # one more physics body in the valley flips whether No Law's card table survives Earl's fall. Its line, for U20:
+    # {"id": "embalm_lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 12.45], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.85, "reach": 5.0, "shadows": True})
     # The hearse shed: the box hearse, the horse's harness in the stall.
     # The box hearse (`hearse`, made and standing on a flat floor) is NOT placed: the yard falls 3.4 cm a metre and a kit prop's
     # feet are looked for at one height (KitProp._find_footing), so its four wheels, 2.4 m by 1.45 m apart, can't all meet the

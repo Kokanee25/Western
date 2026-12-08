@@ -1623,15 +1623,15 @@
 				"level": "cellar",
 				"at": 6.3,
 				"height": 1.2,
-				"energy": 0.35,
-				"reach": 4.0,
-				"shadows": false,
+				"energy": 0.95,
+				"reach": 5.5,
+				"shadows": true,
 				"lit": [
 					0,
 					24
 				],
 				"smoky": 0.7,
-				"_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it. #1721: turned down, unshadowed: the lantern hung over the table is the room's light (U18's critic: 'one lantern pool')"
+				"_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it (#1721: to be turned down once the lantern over the table is back, #1741)"
 			},
 			{
 				"room": "ice_room",
@@ -2516,25 +2516,6 @@
 					"shadows": true,
 					"_shadows": "#1502: shadowed, the coffins and the rack throw theirs across the flags (unshadowed it lit through them: the store flat)",
 					"use": "the iron lantern hung on a hook in the east girder, lit day and night (#1474: the coffin store was black)"
-				},
-				{
-					"id": "embalm_lantern",
-					"kit": "iron_lantern",
-					"at": [
-						6.47,
-						-0.94,
-						12.45
-					],
-					"facing": 0,
-					"light": 0.12,
-					"lit": [
-						0,
-						24
-					],
-					"energy": 0.85,
-					"reach": 5.0,
-					"shadows": true,
-					"use": "the iron lantern hung on a hook in the girder over the embalming table, lit day and night"
 				},
 				{
 					"id": "harness",

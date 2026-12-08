@@ -459,7 +459,9 @@ From U18's critic, 1 to 4 of its left list:
   the room against the `embalming` view showed the shroud shelf 1.9 m high at the view's left edge hiding the linen shelf and
   the cooling board, and the table along z right by the camera): the table turned across the room's middle (`EMBALM_AT`
   (6.0, 12.45), facing 0: x 5.12-6.88, its foot, drain and the pail west toward the view), the iron lantern hung from the
-  girder at (6.47, 12.45) over it, lit and shadowed (the room's light; the wall lamp kept for its soot, 0.35 unshadowed), the
+  girder at (6.47, 12.45) over it **taken out again before the merge (Sean)**: one more physics body anywhere in the valley
+  flips No Law's card table test (#1741, gameplay's), so its line waits in make_spec.py as a comment and the wall lamp is
+  back at 0.95, shadowed, until #1741 is fixed (then the lamp to ~0.35 unshadowed, the lantern the room's light); the
   shroud shelf to the cross wall (3.85, 11.33), a low bench (`table` fitted 1.2 x 0.5 x 0.44) of folded sheets
   (`linen_pile`) on the back wall at (6.75, 14.48); the undertaker's `embalm` place at the table's side. PastStains' `TABLE`
   offsets are the building's x and z: swapped for the turned table (and the test's drain and rag spots). The

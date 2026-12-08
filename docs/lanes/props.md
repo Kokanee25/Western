@@ -22,7 +22,7 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   `BENCH_AT` (7.55, 6.85), `CARCASS_AT` (7.3, 8.35) (Sean's A, #1690); **`export_baked(fill=True)`** for a prop of thousands
   of tiny parts (islands bake black). **`slab` fans from the outline's middle: never slab a long
   notched edge whole** (U17's `_saw`). U18 (#1709): `crape_mirror`, the pump shrunk (`PUMP_SCALE`). U19 (#1721): the embalming room laid out (the table turned
-  across it at `EMBALM_AT`, 1.75 x 0.52 raw pine, the lantern on the girder over it, sheets on a bench, the shroud shelf on the cross
+  across it at `EMBALM_AT`, 1.75 x 0.52 raw pine, sheets on a bench (the lantern over it waits on #1741: a body flips No Law's test), the shroud shelf on the cross
   wall; PastStains' `TABLE` offsets are building x/z), the casket `casket_broadcloth`, bright handles, oval plate, no braid; **not
   judged** (the GPU fails on a new branch, #1732). Left: the front's sign and window display (no coffin shows
   in either window), a stopped clock (a WallClock change); the ice (U3-U9) and the dead (gameplay's) not. #1646 (art): the coffin half at x 3.9; the lumber room. Melt waits on Sean (#1539). Shared numbers: the upper-case names in `tools/props/undertaker.py`.
