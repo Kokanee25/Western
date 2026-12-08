@@ -246,7 +246,7 @@ func _ready() -> void:
 		elif a.begins_with("--room-light="):
 			room_light = a.substr(13) == "on"
 		elif a.begins_with("--grade="):
-			period_grade = a.substr(8)
+			period_grade = "" if a.substr(8) == "none" else a.substr(8)
 		elif a.begins_with("--sun-dust="):
 			set_sun_dust(StringName(a.substr(11)), false)
 		elif a.begins_with("--physics-thread="):

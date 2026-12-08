@@ -183,7 +183,7 @@ static func blended(tree: SceneTree, t: float, prefix := "") -> Dictionary:
 		night.merge(real.get("night_values", {}), true)
 		day.merge(real.get("day_values", {}), true)
 		# The period grade over that (#1746): its every-hour values on both ends, then its own ends.
-		if Settings.period_grade != "":
+		if Settings.period_grade != "" and FileAccess.file_exists(grade_path(Settings.period_grade)):
 			var grade := _file(grade_path(Settings.period_grade))
 			var both: Dictionary = grade.get("values", {})
 			night.merge(both, true)
