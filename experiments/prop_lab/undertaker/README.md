@@ -452,6 +452,29 @@ From U17's critic (other rooms): its 1, 2 and 4 of the left list; the front (the
   piping", the tacks and braid read as piping, the handles dark). Left for U19.
 - Trap: a test lists the looks the undertaker's props may use (`test_the_batch_is_few_bodies...`): `mirror` added.
 
+## U19, the embalming room laid out, the zinc table and the cloth casket again (#1721)
+
+From U18's critic, 1 to 4 of its left list:
+- **The embalming room's layout** (the critic: "a billiard table filling the cellar", "a wall sconce", "no sheets"; a plan of
+  the room against the `embalming` view showed the shroud shelf 1.9 m high at the view's left edge hiding the linen shelf and
+  the cooling board, and the table along z right by the camera): the table turned across the room's middle (`EMBALM_AT`
+  (6.0, 12.45), facing 0: x 5.12-6.88, its foot, drain and the pail west toward the view), the iron lantern hung from the
+  girder at (6.47, 12.45) over it **taken out again before the merge (Sean)**: one more physics body anywhere in the valley
+  flips No Law's card table test (#1741, gameplay's), so its line waits in make_spec.py as a comment and the wall lamp is
+  back at 0.95, shadowed, until #1741 is fixed (then the lamp to ~0.35 unshadowed, the lantern the room's light); the
+  shroud shelf to the cross wall (3.85, 11.33), a low bench (`table` fitted 1.2 x 0.5 x 0.44) of folded sheets
+  (`linen_pile`) on the back wall at (6.75, 14.48); the undertaker's `embalm` place at the table's side. PastStains' `TABLE`
+  offsets are the building's x and z: swapped for the turned table (and the test's drain and rag spots). The
+  `embalming_shelves` view moved off the table (7.1, 12.0).
+- **The table**: 1.75 by 0.52, raw pine frame and top (`RAW`; `PINE` is the painted pine, "dark green-black"), the
+  seams gone (one sheet), `zinc_tray` metal 0.5, rough 0.25.
+- **The cloth casket**: `casket_broadcloth` (rough 0.68; `broadcloth` stays), the braids and the lid's tacks dropped (the
+  walls' tacks `tack_dull`), the handles `silver_bright`, an oval domed plate in a beaded border. ~9k triangles (from ~19k).
+  The safety coffin draws the same.
+- **The wreath** ebonised on black velvet, its loops `hair_fair`, flowers `hair_flaxen`; **the pump's hose** on a brass
+  ferrule at the lower port, 23 mm.
+- Trap: `metal.py` has `broadcloth` twice (D3's coat's and #1709's: the later wins, so the coat draws #1709's): left as is.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
