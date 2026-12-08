@@ -1,0 +1,86 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.289 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 4000 Ada Generation
+
+ValleyRegion: doctor (75, -17), 30 m: only what's within it is built
+ValleyRegion: the railway left out (29441 points asked)
+ValleyFolk: 17 men in the region, 11 left out (barkeep, rancher, earl, fiddler, pianist, storekeeper, liveryman, smith, saloon_girl, cody, stranger)
+[real look] on
+[real sky] on
+lamps in the building: 9
+variant: {  }
+  front door [P: (4.255, 0.95), S: (0.91, 2.51)]: sky 3.04 reach 10.00 tilt 14
+  front window [P: (1.09, 1.41), S: (1.52, 2.13)]: sky 3.62 reach 7.18 tilt 39
+  front window [P: (6.24, 1.41), S: (1.52, 2.13)]: sky 3.62 reach 7.12 tilt 39
+  front window [P: (3.885, 5.21), S: (0.76, 1.07)]: sky 1.81 reach 10.00 tilt 12
+  back door [P: (4.28, 0.95), S: (0.86, 2.03)]: sky 2.66 reach 10.00 tilt 12  sun patch at (5.075951, 1.009046, 14.11857) n (0.447214, 0.894427, -0.0) gain 1.064
+  back window [P: (6.62, 1.79), S: (0.76, 1.37)]: sky 2.05 reach 10.00 tilt 24  sun patch at (8.285683, 1.011964, 13.3924) n (0.447214, 0.894427, -0.0) gain 0.313
+  back window [P: (1.62, 1.79), S: (0.76, 1.37)]: sky 2.05 reach 6.06 tilt 42  sun patch at (2.963577, 0.95, 13.56218) n (0.0, 1.0, 0.0) gain 1.022
+  back door [P: (3.22, 4.61), S: (0.76, 1.98)]: sky 2.47 reach 10.00 tilt 12  sun patch at (4.231232, 4.600986, 13.93048) n (-0.0, 0.894427, -0.447214) gain 1.457
+  left window [P: (1.52, 1.71), S: (0.76, 1.52)]: sky 2.16 reach 10.00 tilt 19  sun patch at (0.960426, 0.95, 0.835685) n (0.0, 1.0, 0.0) gain 1.024
+  left window [P: (4.045, 1.61), S: (0.91, 1.83)]: sky 2.59 reach 8.28 tilt 35  sun patch at (0.53244, 1.682334, 3.909959) n (-0.0, 0.124035, -0.992278) gain 1.387
+  left window [P: (5.395, 1.61), S: (0.91, 1.83)]: sky 2.59 reach 7.66 tilt 37  sun patch at (0.829979, 1.211434, 4.930231) n (-0.0, 0.992278, -0.124035) gain 1.402
+  left door [P: (6.765, 0.95), S: (1.07, 2.13)]: sky 3.04 reach 7.66 tilt 29  sun patch at (0.661255, 0.968459, 6.567202) n (-0.0, 0.780869, -0.624695) gain 1.820
+  left window [P: (9.42, 1.79), S: (0.76, 1.37)]: sky 2.05 reach 10.00 tilt 18  sun patch at (0.599915, 1.525556, 9.135189) n (0.0, 1.0, 0.0) gain 0.662
+  left window [P: (12.62, 1.79), S: (0.76, 1.37)]: sky 2.05 reach 7.66 tilt 36  sun patch at (0.952248, 0.967917, 11.94473) n (-0.0, 0.992278, -0.124035) gain 0.898
+  right window [P: (1.52, 1.71), S: (0.76, 1.52)]: sky 2.16 reach 10.00 tilt 19
+  right window [P: (5.545, 2.55), S: (0.91, 0.76)]: sky 1.67 reach 5.88 tilt 49
+  right window [P: (9.42, 1.79), S: (0.76, 1.37)]: sky 2.05 reach 10.00 tilt 18
+  right window [P: (12.62, 1.79), S: (0.76, 1.37)]: sky 2.05 reach 5.88 tilt 43
+desk: 2710 draw calls in the frame
+saved /job/out/before/desk.png
+dispensary: 2796 draw calls in the frame
+saved /job/out/before/dispensary.png
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5705:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+WARNING: PropKit: valley_undertaker_dress_bed/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] build (res://src/structures/spec_building.gd:257)
+         [9] rebuild (res://src/structures/structure.gd:321)
+         [10] _ready (res://src/structures/structure.gd:247)
+         [11] _make_buildings (res://src/world/valley_world.gd:484)
+         [12] _ready (res://src/world/valley_world.gd:106)
+         [13] _run (res://experiments/building_lab/doctor/light_views.gd:82)
+WARNING: PropKit: valley_undertaker_dress_cooling_board/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] build (res://src/structures/spec_building.gd:257)
+         [9] rebuild (res://src/structures/structure.gd:321)
+         [10] _ready (res://src/structures/structure.gd:247)
+         [11] _make_buildings (res://src/world/valley_world.gd:484)
+         [12] _ready (res://src/world/valley_world.gd:106)
+         [13] _run (res://experiments/building_lab/doctor/light_views.gd:82)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 196 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
