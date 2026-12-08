@@ -73,12 +73,11 @@ func _evening(h: float, days := 0) -> void:
 
 ## You in the room's middle, a ball fired from your eye into the first wall of the room (2.4 m up, over the
 ## heads) round from `toward`: the member hit and where, or {} if none.
-func _shoot(toward := 0) -> Dictionary:
+func _shoot(toward := 0, off := Vector3(-0.85, 0.2, 0.0)) -> Dictionary:
 	var room := _room()
 	var p := _player()
-	# (On the cross aisle between the card tables' rows, off the girder posts' line, as far from the yard
-	# wall as the room's middle was: saloon B since #1644, the shot over the back bar.)
-	p.global_position = room.centre() + Vector3(-1.8, 0.2, 1.33)
+	# (`off`: as far from the east girder's posts as the room's middle was before #1644 narrowed saloon B.)
+	p.global_position = room.centre() + off
 	p.velocity = Vector3.ZERO
 	await physics_frames(10)
 	var eye := p.global_position + Vector3.UP * 1.55
@@ -90,8 +89,7 @@ func _shoot(toward := 0) -> Dictionary:
 		var q := PhysicsRayQueryParameters3D.create(eye, aim)
 		q.exclude = [p.get_rid()]
 		var hit := space.intersect_ray(q)
-		# (A wall, not a post standing in the room: saloon B's girder posts stand by its middle since #1644.)
-		if hit.is_empty() or not hit.collider is StructureMember or (hit.collider as StructureMember).kind in [&"glass", &"post"] \
+		if hit.is_empty() or not hit.collider is StructureMember or (hit.collider as StructureMember).kind == &"glass" \
 				or not room.inside(hit.position, 0.6):
 			continue
 		p.rotation.y = atan2(-dir.x, -dir.z)
@@ -194,7 +192,9 @@ func test_noticed_only_by_men_who_saw_you_fire_or_see_the_hole() -> void:
 
 func test_told_wrong_the_next_evening_the_keeper_sore_and_kept_through_a_save() -> void:
 	await _evening(21.0)
-	var shot := await _shoot(2)
+	# (The side street's wall, your back to the bar, from as far off No Law's table as the room's middle was:
+	# where _shoot(2) went through the front's glass before #1644 narrowed saloon B.)
+	var shot := await _shoot(4, Vector3(1.1, 0.2, 0.0))
 	var r := _hole()
 	check(not r.is_empty(), "the hole is news")
 	if r.is_empty():
@@ -203,7 +203,7 @@ func test_told_wrong_the_next_evening_the_keeper_sore_and_kept_through_a_save() 
 	var news := valley.folk.news
 	var holes := valley.folk.holes
 	var room := _room()
-	# The keeper holds it found only (#1644: in the narrower room he may see it fired from behind his bar).
+	# The keeper holds it found only (since #1644 he may see it fired from behind his bar, the room narrower).
 	news.versions.erase(&"barkeep")
 	# The same night: nobody points it out to you.
 	room.since_trouble = 999.0
