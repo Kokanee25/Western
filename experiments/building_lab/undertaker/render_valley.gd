@@ -33,7 +33,7 @@ const VIEWS := {
 	"rack": [Vector3(2.9, 0.05, 8.0), Vector3(1.9, -0.85, 10.1), 72.0, 12.0, true],
 	# #1477: from the table's head, west past the girder's post: the pump's stand, the carboys and the shelf of fluids on the
 	# west wall (from the room's far corner the west wall hid them, edge-on).
-	"embalming_shelves": [Vector3(6.8, 0.25, 12.3), Vector3(9.0, -0.8, 13.1), 70.0, 12.0, true],
+	"embalming_shelves": [Vector3(7.1, 0.25, 12.0), Vector3(9.0, -0.8, 13.1), 70.0, 12.0, true],  # (#1721: off the turned table, x 5.12-6.88)
 	# #1477: the workroom's coffin lid on its trestles under the yard window (`bench` looks away from it).
 	# #1675: U14's critic saw "only a dark wall" (#1646's lumber partition at x 2.6): from inside the showroom's door, down
 	# onto the coffin half made (3.9, 7.6) with the partition's doorway and the hatch beyond.
