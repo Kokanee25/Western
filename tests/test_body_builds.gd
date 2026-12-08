@@ -126,3 +126,41 @@ func test_load_leans_and_shortens_steps() -> void:
 		m.burden.step(1.0 / 60.0, 75.0)
 	check(m.burden.leans.is_empty() and m.gait_stride() > own * 0.98, "put down, he walks as he did")
 	m.free()
+
+
+## Heels down (#1728: a walk on tiptoe on every build): every clip the mocap week is judged by (the two
+## Uthana walks and the four mission stand-ins), cleaned and baked for every build, stands each stance
+## with its sole flat somewhere between heel strike and heel rise, but for a foot its capture puts on
+## its toes (named in tests/mocap/notes.json, "tiptoe"). The retarget's own foot line (the source's
+## ankle-to-toe slope, levelled) is what keeps them down; a sole forced flat at play time would not.
+func test_heels_down_every_clip_every_build() -> void:
+	var notes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/mocap/notes.json"))
+	var clips := {"walk_old": "res://assets/animations/walk_old.json", "walk_angry": "res://assets/animations/walk_angry.json"}
+	for nm: String in ["carry_shoulder", "deal_cards", "kick_chair", "knock_door"]:
+		clips[nm] = "res://tests/mocap/%s.json" % nm
+	for nm: String in clips:
+		var note: Dictionary = notes.get(nm, {})
+		var mb = MocapBuild.new()
+		var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(clips[nm]))
+		var res: Dictionary = mb.mc.clean(raw, note)
+		var a: Dictionary = res.report.after
+		check(int(a.stance_runs) > 0, "%s: it has stances to judge" % nm)
+		check_eq(MocapClean.tiptoe_runs(a, note), 0, "%s %s: heels down (flattest %.1f deg, worst %.1f, of %d stances)" % [
+			nm, mb.average(), a.sole_flattest_deg, a.sole_worst_deg, a.stance_runs])
+		for b: String in mb.builds():
+			if b == mb.average():
+				continue
+			var ba: Dictionary = mb.bake(res.clip, b, note).report.after
+			check_eq(MocapClean.tiptoe_runs(ba, note), 0, "%s %s: heels down (flattest %.1f deg, worst %.1f, of %d stances)" % [
+				nm, b, ba.sole_flattest_deg, ba.sole_worst_deg, ba.stance_runs])
+	# The check sees the fault: the walk as it was retargeted before #1728 (the foot line unlevelled)
+	# is the source's foot turned ~27 degrees toes down about its ankle: on tiptoe in most stances.
+	var mc = MocapClean.new()
+	var walk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(clips.walk_old))
+	var c: Dictionary = mc.read(walk)
+	var down := Quaternion(Vector3.RIGHT, deg_to_rad(-27.0))
+	for q: Dictionary in c.frames:
+		for f: StringName in [&"foot_l", &"foot_r"]:
+			q[f] = (q[f] as Quaternion) * down
+	var m: Dictionary = mc.measure(c, mc.contacts(c, mc.poses(c)))
+	check(MocapClean.tiptoe_runs(m) * 2 > int(m.stance_runs), "the old tiptoe walk fails it (%d of %d stances on tiptoe)" % [MocapClean.tiptoe_runs(m), m.stance_runs])

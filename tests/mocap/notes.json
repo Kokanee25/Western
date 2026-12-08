@@ -1,6 +1,10 @@
 {
- "_doc": "The four mission clips' stand-ins as retargeted, before cleaning (#1413): CMU 69_69 (pick up, carry), 86_15 at 23-31 s (seated, hand motions), 82_16 at 2.5-9 s (bang on a high object), Uthana's kick_back take 2 (the card cheat's, Studio claude/studio-card-cheat-motion). The cleanup's real-take test and its film read them; Sean's own takes replace them.",
+ "_doc": "The four mission clips' stand-ins as retargeted, before cleaning (#1413): CMU 69_69 (pick up, carry), 86_15 at 23-31 s (seated, hand motions), 82_16 at 2.5-9 s (bang on a high object), Uthana's kick_back take 2 (the card cheat's, Studio claude/studio-card-cheat-motion). The cleanup's real-take test and its film read them; Sean's own takes replace them. \"tiptoe\" (#1728) names a foot the capture itself stands on its toes: knock_door's left, the back foot on its ball as he reaches up (its ankle 11 cm over rest by the leg alone, 41 degrees); kick_chair's right, the kicking foot on its ball before and after the kick (9 degrees, the ankle 2 cm up by the leg).",
  "knock_door": {
-  "balance": false
+  "balance": false,
+  "tiptoe": "l"
+ },
+ "kick_chair": {
+  "tiptoe": "r"
  }
 }

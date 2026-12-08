@@ -85,6 +85,7 @@ BONES = {
 # are the deform rig's, not the ragdoll's: a clip's `clavicle_r`/`clavicle_l` channel is the
 # clavicle's turn from rest in the chest's frame, which HumanBody hands to DeformRig.pose.
 CLAVICLES = ("clavicle_r", "clavicle_l")
+FEET = ("foot_l", "foot_r")
 # The bone at each segment's far end (its tip), for the rest direction: the child bone that is
 # the next segment down, else the bone's own tail.
 TIP = {"pelvis": None, "abdomen": "chest", "chest": "neck", "neck": "head", "head": None,
@@ -477,7 +478,18 @@ def retarget(names, rest, frames, rig, source_name="", calibrate=True):
             q_off[seg] = W
             continue
         ours = np.array(rig[seg]["b"]) - np.array(rig[seg]["a"])
-        q_off[seg] = arc(W @ rest_dir(seg), ours) @ W
+        src = W @ rest_dir(seg)
+        if seg in FEET:
+            # The foot (#1728: every walk went on tiptoe, 13-34 degrees): ours is its sole, heel to
+            # toe, level at rest; the source's is its ankle to its toe joint, which slopes down
+            # (Mixamo's ~30 degrees, CMU's ~20) though its rest stands on a flat sole. Matched as
+            # they were, his flat-footed source frames came out toes down. A rest stands on level
+            # soles, so the source's foot line is levelled before it's matched to ours: his foot is
+            # flat where the capture's is, and only its heading is taken from the toe joint.
+            lvl = np.array([src[0], 0.0, src[2]])
+            if np.linalg.norm(lvl) > 1e-6:
+                src = lvl
+        q_off[seg] = arc(src, ours) @ W
     # The rig's calibration (#1704): each listed segment's turn D in its own frame (our turn g
     # becomes g D, so q_off becomes D^T q_off), the same in every take from that rig.
     cal = calibration(names) if calibrate else {}

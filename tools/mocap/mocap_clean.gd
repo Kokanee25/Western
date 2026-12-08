@@ -288,8 +288,10 @@ func contacts(c: Dictionary, ps: Array) -> Dictionary:
 		var standing := false
 		for i in n:
 			var lp := low_point(ps[i], side)
-			var a: Vector3 = (low_point(ps[maxi(i - 1, 0)], side)[1])
-			var b: Vector3 = (low_point(ps[mini(i + 1, n - 1)], side)[1])
+			# The speed of the end that's lowest now, on the frames either side (#1728: with the sole
+			# flat, heel and toe trade being lowest as it rolls; the two ends' 20 cm apart isn't speed).
+			var a: Vector3 = foot_points(ps[maxi(i - 1, 0)], side)[lp[0]]
+			var b: Vector3 = foot_points(ps[mini(i + 1, n - 1)], side)[lp[0]]
 			var span := float(mini(i + 1, n - 1) - maxi(i - 1, 0))
 			var v := Vector2(b.x - a.x, b.z - a.z).length() * fps / maxf(span, 1.0)
 			var h: float = lp[2]
@@ -857,11 +859,75 @@ func measure(c: Dictionary, on: Dictionary) -> Dictionary:
 				cnt += 1
 			w_prev = w
 	var bal: Array = balance_shift(c, ps, on) if not seated(c) else [[], 0]
-	return {"slide_m": snappedf(slide, 0.001), "slide_peak_mps": snappedf(slide_peak, 0.01),
+	var so := soles(ps, on, fps)
+	return {"heel_up_runs": so.heel_up, "stance_runs": so.runs, "sole_flattest_deg": so.flattest, "sole_worst_deg": so.worst,
+		"slide_m": snappedf(slide, 0.001), "slide_peak_mps": snappedf(slide_peak, 0.01),
 		"under_floor_m": snappedf(deepest, 0.001), "under_frames": under,
 		"jitter": snappedf(acc / maxf(cnt, 1), 0.1), "snap_rad_s": snappedf(snap, 0.01), "snap_segment": String(snap_seg),
 		"off_balance_frames": bal[1], "frames": n}
 
+
+## The sole's pitch (degrees): heel over toe, + toes down (on tiptoe), - toes up.
+func sole_pitch(pose: Dictionary, side: StringName) -> float:
+	var e := foot_points(pose, side)
+	var h: Vector3 = e[0]
+	var t: Vector3 = e[1]
+	return rad_to_deg(atan2(h.y - t.y, Vector2(h.x - t.x, h.z - t.z).length()))
+
+
+## Heels down (#1728): in each stance (a run of standing frames) the sole comes flat to the floor
+## somewhere between heel strike and heel rise. {"runs": stances, "heel_up": {side: stances whose
+## flattest frame is still over `dial("contact", "flat_deg")` off the floor (on tiptoe, or toes up
+## the whole stance)}, "flattest": the median stance's flattest pitch (deg), "worst": the worst's}.
+## A touch shorter than `stance_min_s` (a toe brushing down at a push-off, a take's first frames) isn't
+## a stance and isn't judged.
+func soles(ps: Array, on: Dictionary, fps := 30.0) -> Dictionary:
+	var limit := dial("contact", "flat_deg")
+	var shortest := maxi(int(ceil(dial("contact", "stance_min_s") * fps)), 1)
+	var flat := []
+	var up := {}
+	for side: StringName in SIDES:
+		up[String(side)] = 0
+		var best := INF
+		var best_signed := 0.0
+		var run := 0
+		for i in ps.size() + 1:
+			var standing: bool = i < ps.size() and on[side][i]
+			if standing:
+				run += 1
+				var p := sole_pitch(ps[i], side)
+				if absf(p) < best:
+					best = absf(p)
+					best_signed = p
+			elif best < INF:
+				if run >= shortest:
+					flat.append(best_signed)
+					if best > limit:
+						up[String(side)] += 1
+				best = INF
+				run = 0
+	var mags := flat.map(func(x: float) -> float: return absf(x))
+	mags.sort()
+	var worst := 0.0
+	for x: float in flat:
+		if absf(x) > absf(worst):
+			worst = x
+	return {"runs": flat.size(), "heel_up": up,
+		"flattest": snappedf(mags[mags.size() / 2], 0.1) if not mags.is_empty() else 0.0,
+		"worst": snappedf(worst, 0.1)}
+
+
+## A measured clip's stances on tiptoe that its capture doesn't explain: `note` is the take's notes,
+## whose "tiptoe" names the feet that truly stand on their toes in the capture (true for both, or
+## "l"/"r"; knock_door's back foot is on its ball as it reaches up: its ankle 11 cm over rest).
+static func tiptoe_runs(m: Dictionary, note := {}) -> int:
+	var t: Variant = note.get("tiptoe", false)
+	var n := 0
+	var up: Dictionary = m.get("heel_up_runs", {})
+	for side: String in up:
+		if not (t is bool and t) and not (t is String and t == side):
+			n += int(up[side])
+	return n
 
 # --- The whole pass --------------------------------------------------------------------------------
 
