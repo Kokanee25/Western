@@ -154,7 +154,8 @@ var strip_dir := ""
 ## --quiet-fingers-ab, --lean-pose-ab (sixty-people step 14, #1700): HumanBody's `quiet_fingers` (and
 ## the hidden drawn fingers of the men already made, told of their moves or not) and `lean_pose`, each
 ## alternated
-## by `_switch_ab`, each frame's wall clock kept for the p99 and the max.
+## by `_switch_ab`, each frame's wall clock kept for the p99 and the max. --native-pose-ab (step 15, #1714):
+## `native_pose`, the library men's pose native (PoseCore) or the script's.
 var tick_abs: Array[String] = []
 
 
@@ -251,6 +252,8 @@ func _initialize() -> void:
 			tick_abs.append("quiet_fingers")
 		elif a == "--lean-pose-ab":
 			tick_abs.append("lean_pose")
+		elif a == "--native-pose-ab":
+			tick_abs.append("native_pose")
 		elif a.begins_with("--dead="):
 			dead = int(a.substr(7))
 		elif a.begins_with("--ab-blocks="):
@@ -1270,7 +1273,8 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	var settings: Node = root.get_node("/root/Settings")
 	var fb = load("res://config/frame_budget.tres")
 	var prof = load("res://src/debug/prof.gd")
-	var keys := [&"people_body", &"people_skeleton", &"senses", &"lines_senses", &"people_prep", &"people_prep_sum"]
+	var keys := [&"people_body", &"people_skeleton", &"senses", &"lines_senses", &"people_prep", &"people_prep_sum",
+			&"people_pose_native"]
 	var sums := {true: {}, false: {}}
 	var frames := {true: [], false: []}
 	var was_threads: bool = settings.people_threads
@@ -1298,6 +1302,8 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 			_quiet_fingers(on)
 		elif which == "lean_pose":
 			hb.lean_pose = on
+		elif which == "native_pose":
+			hb.native_pose = on
 		else:
 			settings.people_threads = on
 		await _frames(10)
@@ -1327,6 +1333,7 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	if which == "quiet_fingers":
 		_quiet_fingers(true)
 	hb.lean_pose = true
+	hb.native_pose = true
 	settings.people_threads = was_threads
 	prof.roll()
 	prof.on = false
