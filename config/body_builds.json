@@ -1,0 +1,93 @@
+{
+  "_doc": "Body builds (#1697, docs/MOCAP.md 'Builds'): one recording baked per build by tools/mocap/mocap_build.gd, so a heavy man and a wiry one don't move alike. A man plays his build's version of a clip (<take>@<build>.json beside the take; MotionClip.load_clip(name, build)); 'average' plays the take as cleaned. His build is his card's: docs/story/people.json's `body` word (`words` below), written into `people` by tools/mocap/builds_from_cards.py (`overrides` win). Lengths in metres, masses in kg.",
+  "average": "average",
+  "builds": {
+    "thin": {
+      "mass_kg": 60.0,
+      "thigh_girth_m": -0.012,
+      "_doc": "skinny, slight: a narrower stance, quick off the mark, light on his feet"
+    },
+    "average": {
+      "mass_kg": 75.0,
+      "thigh_girth_m": 0.0
+    },
+    "stocky": {
+      "mass_kg": 88.0,
+      "thigh_girth_m": 0.018
+    },
+    "heavy": {
+      "mass_kg": 105.0,
+      "thigh_girth_m": 0.035,
+      "_doc": "wide thighs set his feet apart; more sway, slower starts and stops, lands harder"
+    }
+  },
+  "bake": {
+    "_doc": "How a build changes a clip (mocap_build.gd). r = his mass over average's. Stance: each foot set out by half his thighs' extra girth (stance_share of it). Sway: the captured side sway (his centre of mass about its path) made 1 + sway_k*(r-1) as wide (moved by the hips, com_share of him going with them), and the hips carried toward the standing foot by sway_share of the feet's move (an inverted pendulum's side sway follows its step width), eased over sway_ease_s. Double support (both feet down) lasts 1 + ds_k*(r-1) as long (Spyropoulos et al., Arch. Phys. Med. Rehabil. 1991: heavy men walk with wider steps and longer double support). Starts and stops (the root's smoothed speed changing faster than accel_floor m/s^2) take r^(1/3) as long: the legs' force goes as mass^(2/3), so the acceleration they give him as mass^(-1/3). Landing: at each heel strike his hips dip land_m*(r-1) more, over land_s. Then the cleanup runs again on the result (the feet relocked, balance checked).",
+    "stance_share": 1.0,
+    "sway_share": 0.8,
+    "sway_k": 1.2,
+    "com_share": 0.7,
+    "sway_ease_s": 0.12,
+    "ds_k": 0.5,
+    "accel_floor": 0.8,
+    "accel_window_s": 0.3,
+    "land_m": 0.04,
+    "land_s": 0.22,
+    "min_swing_frames": 4
+  },
+  "words": {
+    "skinny": "thin",
+    "slight": "thin",
+    "child": "thin",
+    "tall": "average",
+    "stout": "stocky",
+    "stocky": "stocky",
+    "heavy": "heavy"
+  },
+  "overrides": {},
+  "people": {
+    "assayer": "thin",
+    "baker": "heavy",
+    "baker_girl": "thin",
+    "baker_wife": "thin",
+    "bank_clerk": "thin",
+    "banker": "thin",
+    "banker_wife": "thin",
+    "barkeep": "thin",
+    "baron_housekeeper": "heavy",
+    "butcher": "heavy",
+    "butcher_wife": "heavy",
+    "claude": "thin",
+    "depot_agent": "thin",
+    "drifter": "thin",
+    "fiddler": "thin",
+    "gallegos_son": "thin",
+    "hardware": "thin",
+    "hotel_cook": "thin",
+    "hotel_girl": "thin",
+    "land_agent": "heavy",
+    "landlady": "stocky",
+    "liveryman": "heavy",
+    "loudmouth": "heavy",
+    "midwife": "thin",
+    "miner": "heavy",
+    "night_miner": "thin",
+    "pianist": "heavy",
+    "rancher": "thin",
+    "runner": "thin",
+    "saloon_anna": "heavy",
+    "saloon_belle": "thin",
+    "saloon_girl": "thin",
+    "section_boss": "heavy",
+    "section_boy": "thin",
+    "section_hand": "heavy",
+    "section_wife": "thin",
+    "smith": "heavy",
+    "spike_keeper": "heavy",
+    "store_wife": "thin",
+    "storekeeper": "thin",
+    "town_drunk": "thin",
+    "townsman": "thin",
+    "wagonwright": "heavy"
+  }
+}

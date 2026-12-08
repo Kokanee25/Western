@@ -96,6 +96,27 @@ counts the standing frames found afresh on the clip, so it can read a centimetre
 the clip's own figure by that rule is printed beside it (the game's should equal it). Then pick the
 best take of each move as before (`assets/animations/README.md`) and name it into the game.
 
+## Builds and loads (#1697)
+
+**One recording, men who don't move alike.** `clean_takes.sh` ends by baking every clean take for each body
+build (`tools/mocap/bake_builds.gd` -> `mocap_build.gd`, dials `config/body_builds.json`): thin 60 kg, average
+75 (the clean take itself), stocky 88, heavy 105. On the cleanup's rig: each foot set out by half the build's
+extra thigh girth, the captured side sway widened with his mass and carried toward the standing foot, a
+harder landing (a hip dip at each heel strike), double support and starts/stops slowed by his mass (heavier
+gait: wider steps, longer double support, Spyropoulos et al. 1991; acceleration as mass^-1/3); then the
+cleanup again (feet relocked, floor and balance checked; exit 1 if a build slides, sinks or loses balance).
+Written beside the take as `<take>@<build>.json`; numbers per build in `build/mocap/<date>/builds.json`.
+A man plays his build's version (`MotionClip.load_clip(name, build)`, his card's `body` word:
+`BodyBuilds`, the map written by `python3 tools/mocap/builds_from_cards.py` after the cards change).
+Memory: ~57 KB a clip-second a build, loaded only when a man of that build first plays it.
+Film: `tools/mocap/builds_film.gd --clean=DIR --out=DIR` (the four side by side, then a live carry).
+
+**Loads, live** (`LoadLean`, `HumanBody.burden`, dials `config/load_lean.json`): `burden.carry(kg, &"front"|
+&"shoulder"|&"back"|&"drag")`, `burden.drop()`. He leans so his and the load's centre of mass stay over his feet
+(a drag's pull acts as a load ahead), his knees give, his steps shorten and his pace drops by the load over his
+build's mass; carrying tires him, and tired and hurt feel heavier. Wired: the outlaws' drag, the townsfolk's
+chair carry. A captured carry says its load in its JSON (`"load_kg"`): the layer leans only past that.
+
 ## Video to motion: the open models (#1684)
 
 Measured 2026-12-07; the comparison and Sean's pick of route are on #1684's `waiting on Sean` issue.

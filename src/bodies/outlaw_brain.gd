@@ -3361,6 +3361,7 @@ func _rescue(delta: float, t: Node3D) -> void:
 		_rescue_best = INF
 		_stuck = 0.0
 	body.set_pose(&"drag")
+	body.burden.carry(m.total_mass, &"drag")  # leaned into, his steps short (#1697)
 	var arrived := body.walk_to(_rescue_goal, DRAG_SPEED, delta, false)
 	body.face(at + Vector3.UP * 0.3)
 	var to_him := at - body.global_position
@@ -3430,6 +3431,7 @@ func _drag_spot(m: HumanBody, t: Node3D) -> Vector3:
 
 ## Let go of whoever he was dragging (there, or it's gone wrong) and see to himself.
 func _stop_rescue() -> void:
+	body.burden.drop()
 	if rescuing != null and is_instance_valid(rescuing):
 		_tried_rescue[rescuing] = _now
 		if rescuing.dragged_by == body:
