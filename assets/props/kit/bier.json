@@ -1,5 +1,5 @@
 {
-  "_doc": "The parlour's bier (#1181): two trestles carrying two boards, a black crepe pall over them falling to the floor in folds all round, deeper at the corners (baked, tools/blender/props/undertaker.py) (the period's bier cloth was a black or purple wool or crepe). The coffin is `coffin_hex_open`, set on top (y 0.59). 9 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "The parlour's bier (#1181): two trestles carrying two boards, a black crepe pall over them falling to the floor in deep folds all round, deeper at the corners, a silvered fringe along its edge (#1702) (baked, tools/blender/props/undertaker.py) (the period's bier cloth was a black or purple wool or crepe). The coffin is `coffin_hex_open`, set on top (y 0.59). 9 physics bodies. Written by tools/props/undertaker.py.",
   "id": "bier",
   "kind": "members",
   "fixture": true,
@@ -197,7 +197,17 @@
         "shape": "mesh",
         "model": "bier",
         "part": "Drape"
-      }
+      },
+      "dress": [
+        {
+          "look": "pbr:bier",
+          "draw": {
+            "shape": "mesh",
+            "model": "bier",
+            "part": "Fringe"
+          }
+        }
+      ]
     }
   ],
   "factory": "tools/props/undertaker.py"

@@ -2499,6 +2499,16 @@
 					"facing": 270
 				},
 				{
+					"id": "chair_3",
+					"kit": "chair",
+					"at": [
+						2.85,
+						0.0,
+						3.25
+					],
+					"facing": 270
+				},
+				{
 					"id": "side_table",
 					"kit": "table",
 					"fit": [

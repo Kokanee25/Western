@@ -200,7 +200,13 @@ def _walls(outline, h, finish, plinth=True):
     c = np.asarray(outline, float).mean(axis=0)
     parts = []
     for i, (a, b) in enumerate(N._ring(outline)):
-        w = [along("Wall%d" % i, a, b, WALL, WALL + h, -WALL * 0.5, WALL * 0.5, WALL * 0.5, c)]
+        # (#1702, U17's critic: the coffins "blank cardboard or foam blocks, no seams": a coffin's side is two boards edge-
+        # glued (a 14-16 in pine board wasn't to be had clear), the joint a hair open over a slip behind it, so each side
+        # shows its seam and the bake wears the boards' edges.)
+        js = WALL + h * 0.56
+        w = [along("Wall%d" % i, a, b, WALL, js - 0.0012, -WALL * 0.5, WALL * 0.5, WALL * 0.5, c),
+             along("Wall%d" % i, a, b, js + 0.0012, WALL + h, -WALL * 0.5, WALL * 0.5, WALL * 0.5, c),
+             along("j", a, b, js - 0.006, js + 0.006, -WALL * 0.5, WALL * 0.5 - 0.004, WALL * 0.5, c)]
         if plinth:
             w.append(along("p", a, b, 0.0, 0.055, WALL * 0.5, WALL * 0.5 + 0.012, WALL * 0.5 + 0.012, c))
             w.append(along("p", a, b, 0.055, 0.07, WALL * 0.5, WALL * 0.5 + 0.006, WALL * 0.5 + 0.006, c))
@@ -423,16 +429,27 @@ def bier():
             t = (v - 0.08) / 0.92
             dist = u * m * 0.04
             fold = (math.sin(dist * 2 * math.pi / 0.17 + ph[0]) * 0.6 + math.sin(dist * 2 * math.pi / 0.29 + ph[1]) * 0.4)
-            amp = 0.006 + 0.028 * t ** 1.3 + 0.04 * corner_weight(p) * t
+            # (#1702, U17's critic: "a black block": the folds deeper (they were a few cm, lost in the black at room light))
+            amp = 0.01 + 0.05 * t ** 1.2 + 0.07 * corner_weight(p) * t
             out = 0.012 + fold * amp + 0.02 * t + 0.05 * t ** 6
             y = top_y - 0.012 - t * (drop - 0.006)
         q = p + nr * out
         return (q[0], y, q[1])
 
     sk = skin("Drape", skirt, m, 13, 0.004, wrap_u=True)
+    # (#1702) a fringe of silvered thread along the pall's edge (the trade's palls were bordered: white, silver or
+    # black-and-silver), 6 cm down the skirt, so it reads as a cloth hung over the bier, not a block
+
+    def band(u, v):
+        x, y, z = skirt(u, 0.1 + v * 0.05)
+        k = u * m
+        i = int(k) % m
+        nr = np.array(path[i][1])
+        return (x + nr[0] * 0.003, y, z + nr[1] * 0.003)
+    fringe = skin("Fringe", band, m, 3, 0.003, wrap_u=True)
     # The top: flat, a little slack between the boards' edges.
     top = skin("top", lambda u, v: (-hx + rc * 0.5 + u * (2 * hx - rc), top_y - 0.002 * math.sin(v * math.pi), -hz + rc * 0.5 + v * (2 * hz - rc)), 12, 4, 0.004)
-    metal.export_baked("bier", [(merged("Drape", [sk, top]), "crepe")], size=1024, recalc_normals=True)
+    metal.export_baked("bier", [(merged("Drape", [sk, top]), "crepe"), (fringe, "fringe")], size=1024, recalc_normals=True)
 
 
 # === The embalming table's zinc ==================================================================================

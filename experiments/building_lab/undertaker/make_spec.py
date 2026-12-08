@@ -431,6 +431,8 @@ U6 = [
     # coffin's head; a stand of dried flowers by the window.
     {"id": "chair_1", "kit": "chair", "at": [2.85, 0.0, 1.85], "facing": 270, "use": "a mourner's chair facing the bier"},
     {"id": "chair_2", "kit": "chair", "at": [2.85, 0.0, 2.55], "facing": 270},
+    # (#1702, U17's critic: "the row of family chairs missing": a third in the row, at the coffin's foot)
+    {"id": "chair_3", "kit": "chair", "at": [2.85, 0.0, 3.25], "facing": 270},
     {"id": "side_table", "kit": "table", "fit": [0.55, 0.72, 0.42], "at": [1.6, 0.0, 1.15], "facing": 0, "use": "a side table at the coffin's head"},
     {"id": "card", "kit": "mourning_card", "on": "side_table", "at": [1.6, 0.0, 1.17], "facing": 0, "use": "the dead's mourning card on its easel"},
     {"id": "flowers", "kit": "flower_stand", "at": [2.8, 0.0, 0.45], "facing": 0, "use": "a stand of dried flowers by the window"},

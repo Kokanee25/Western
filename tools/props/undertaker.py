@@ -211,8 +211,9 @@ def bier():
     y = TRESTLE_H + 0.03
     # The pall (#1474): black crepe over the boards, falling to the floor in folds all round (model `bier`).
     drape = drawn(member("drape", "trim", [2.3, 0.012, 0.86], [0, y + 0.006, 0], wood="canvas"), "bier", "Drape")
+    drape["dress"] = [baked("bier", "Fringe")]   # (#1702) its silvered fringe along the edge
     ms.append(drape)
-    return prop("bier", "The parlour's bier (#1181): two trestles carrying two boards, a black crepe pall over them falling to the floor in folds all round, deeper at the corners (baked, tools/blender/props/undertaker.py) (the period's bier cloth was a black or purple wool or crepe). The coffin is `coffin_hex_open`, set on top (y %.2f). 9 physics bodies. Written by tools/props/undertaker.py." % (TRESTLE_H + 0.03),
+    return prop("bier", "The parlour's bier (#1181): two trestles carrying two boards, a black crepe pall over them falling to the floor in deep folds all round, deeper at the corners, a silvered fringe along its edge (#1702) (baked, tools/blender/props/undertaker.py) (the period's bier cloth was a black or purple wool or crepe). The coffin is `coffin_hex_open`, set on top (y %.2f). 9 physics bodies. Written by tools/props/undertaker.py." % (TRESTLE_H + 0.03),
                 ms, wood="weathered_pine")
 
 
