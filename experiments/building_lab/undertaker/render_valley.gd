@@ -59,6 +59,10 @@ const VIEWS := {
 	"bench_close": [Vector3(7.6, 2.95, 8.0), Vector3(7.8, 2.1, 5.9), 58.0, 10.5, true],  # (#1692: the bench 0.6 m out: back to 0.8 m off its front edge)
 	# #1540 U11: the workroom's alley wall and the open floor by it (the saw horse, the planks, the second boards, a drift at
 	# the bench's end), in no view till now: from the carcass's side, west.
+	# #1639: the lumber room's side door open on the yard from the workroom, through the partition's doorway on
+	# the stair's walk: the sun through the door onto the floor (Sean's reference), morning and afternoon.
+	"side_door": [Vector3(6.2, 2.6, 9.3), Vector3(0.0, 1.6, 9.9), 70.0, 9.0, true],
+	"side_door_pm": [Vector3(6.2, 2.6, 9.3), Vector3(0.0, 1.6, 9.9), 70.0, 15.5, true],
 	"workroom_west": [Vector3(3.6, 2.75, 6.2), Vector3(9.4, 1.55, 9.4), 70.0, 10.5, true],
 }
 
@@ -88,7 +92,7 @@ func _initialize() -> void:
 			for part in a.substr(11).split(";"):
 				var kv := part.split(":")
 				var dials := {}
-				for d in kv[1].split(","):
+				for d in (kv[1] if kv.size() > 1 else "").split(",", false):
 					var e := d.split("=")
 					dials[e[0]] = float(e[1])
 				variants.append([kv[0], dials])
@@ -164,6 +168,7 @@ func _run() -> void:
 				m.visible = not bool(view[4])
 			if clock:
 				clock.set_time(hour if hour >= 0.0 else float(view[3]))
+			_set_look()
 			cam.global_position = building.to_global(view[0])
 			cam.look_at(building.to_global(view[1]), Vector3.UP)
 			cam.fov = float(view[2])
@@ -199,7 +204,28 @@ func _run() -> void:
 	quit()
 
 
+const LOOK_GROUPS := ["env", "real", "skylight", "sun", "grade", "finish", "view"]
+var _look_dials := {}
+
+
+var _look_before := {}  # each look address as it was before a variant first set it
+
+
+func _set_look() -> void:
+	var lp: Variant = load("res://src/debug/look_preset.gd")
+	for k: String in _look_dials:
+		if not _look_before.has(k):
+			_look_before[k] = lp.get_value(self, k)
+		if not lp.set_value(self, k, _look_dials[k]):
+			push_error("look address not here: " + k)
+
+
 func _apply(building: Node3D, dials: Dictionary) -> void:
+	# (a variant's look dials back as they were; not LookPreset.reset: that also puts back what RealLook set
+	# through it, the real look's AgX and SSIL, #1639's round 2)
+	for k: String in _look_before:
+		load("res://src/debug/look_preset.gd").set_value(self, k, _look_before[k])
+	_look_dials.clear()
 	var probe := building.get_node_or_null(^"InteriorAmbient") as ReflectionProbe
 	for k: String in dials:
 		if k == "day_fill":
@@ -212,8 +238,13 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		elif k.begins_with("room."):
 			# RoomLight's dials (#1611: `room.bounce_fill=0` the before; RoomLight can't be named here).
 			load("res://config/room_light.tres").set(StringName(k.substr(5)), float(dials[k]))
+		elif k.get_slice(".", 0) in LOOK_GROUPS:
+			# (#1639) any look address (LookPreset's: env., real., skylight., sun., grade., finish.), set again
+			# after each view's clock (LightLooks re-blends the day's dials on the hour's change).
+			_look_dials[k] = dials[k]
 		else:
 			push_error("unknown dial " + k)
+	_set_look()
 	print("variant: %s" % [dials])
 	var rl := root.get_tree().get_first_node_in_group(&"room_light")
 	if rl:

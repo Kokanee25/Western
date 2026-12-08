@@ -189,7 +189,7 @@ from `config/looks/real_dials.json` (AgX, SSIL, the fog taking GI; SDFGI off sin
 scrolling as you walk a long frame every ~0.8 m, N's switch turns it on), every one put back off;
 exposure a `CameraAttributesPractical` multiplier (`real.exposure`: DayCycle sets the tonemap's
 own); inside a building by day (under a roof and in an `interior_ambient` probe's box, so not under a
-porch roof) the exposure eases to `real.exposure_indoor` (1.7) over `real.indoor_ease` s, scaled by
+porch roof) the exposure eases to `real.exposure_indoor` (2.8, #1639) over `real.indoor_ease` s, scaled by
 daylight, snapping across a cut (#1053: the eye adapting; the street keeps `real.exposure`);
 SDFGI's energy eased to `real.sdfgi_indoor` under a roof (a ray up four times a second),
 `real.sdfgi_outdoor` in the open; StandardMaterial3Ds' and decals' nearest filtering made linear,
