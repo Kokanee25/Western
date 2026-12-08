@@ -499,6 +499,19 @@ U19's critic (`results/2026-12-08_undertaker_u19/critic.md`, GPU $0.074, the bui
   (#1741). No new display props (each a body: #1741); it keeps the order counter, book, ink, a chair, the sample board of
   handles and plates, the linens and the price board.
 
+- **Judged twice** (`results/2026-12-08_undertaker_u20/critic.md`, `r2/critic.md`; GPU $0.055 failed on the pod, $0.028, $0.030).
+  Round 1: the heaps "croissants or dung" (dark, glossy lobes), the tray "pale tan board", the casket CLOSE leaning DIFFERENT
+  ("lacquer"), the feet "float". Round 2 after: the trestles' soles dirtied (`pine_worn_foot`, metal.py's `foot_dirt`: the
+  bake's foot is darker than its leg, 64 against 90), the wet heap one low matte tan mound (`sawdust_soaked`), the tray
+  cooler (0.44/0.49/0.54, metal 0.4, rough 0.24). Round 2: the casket CLOSE ("a panel line, a light rim along the base
+  moulding, not a pure silhouette; no cloth texture"); the showroom "tidy and respectful, sparse"; the tray still "brown
+  wood" (a grey under the warm wall lamp: the lantern over it, #1741, is its key light); the heaps "flat orange-brown stains,
+  hard outlines, no height"; the feet "a light bluish rim at each tip, no contact shadow". **The feet touch the boards now**
+  (the soles level at the member's foot middle): the rim and the missing contact shadow are the render's (art's light).
+- Left: the heaps (a low mound reads a stain, lobes read loaves: try pale dry sawdust, a crumbly edge, or drop the wet ones
+  for a dark damp patch under the drain: Sean's call), the tray (wait for the lantern, #1741), the parlour's bier hem and
+  pine, the price board, the bottle shelf ("a wine rack"), the demijohns' glass.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min

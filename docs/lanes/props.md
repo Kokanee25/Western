@@ -21,10 +21,11 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   (before `moved`; `moved`/`merged` carry it); `bench_oak` (`stains`, `dents`, `front_wear`, `glue`)).
   `BENCH_AT` (7.55, 6.85), `CARCASS_AT` (7.3, 8.35) (Sean's A, #1690); **`export_baked(fill=True)`** for a prop of thousands
   of tiny parts (islands bake black). **`slab` fans from the outline's middle: never slab a long
-  notched edge whole** (U17's `_saw`). U18 (#1709): `crape_mirror`, the pump shrunk (`PUMP_SCALE`). U19 (#1721): the embalming room laid out (the table turned
+  notched edge whole** (U17's `_saw`). U19 (#1721): the embalming room laid out (the table turned
   across it at `EMBALM_AT`, 1.75 x 0.52 raw pine, sheets on a bench (the lantern over it waits on #1741: a body flips No Law's test), the shroud shelf on the cross
-  wall; PastStains' `TABLE` offsets are building x/z), the casket bright handles; judged (critic `results/2026-12-08_undertaker_u19/`). U20 (#1738): its 1-3, the tray
-  `zinc_tray` a sixth metal, the casket `casket_nap` (oblong plate, handle backplates), the heaps baked (`sawdust_heaps`). Left: the front's sign and window display (no coffin shows
+  wall; PastStains' `TABLE` offsets are building x/z), judged (`results/2026-12-08_undertaker_u19/`). U20 (#1738, two critic rounds): the casket
+  `casket_nap` charcoal (CLOSE), the trestles' feet level and dirty (they touch; the rim is the render's), the showroom tidy;
+  the tray (waits on the lantern) and the heaps (`sawdust_heaps`, read as stains) still DIFFERENT. Left: the front's sign and window display (no coffin shows
   in either window), a stopped clock (a WallClock change); the ice (U3-U9) and the dead (gameplay's) not. #1646 (art): the coffin half at x 3.9; the lumber room. Melt waits on Sean (#1539). Shared numbers: the upper-case names in `tools/props/undertaker.py`.
   **make_spec.py writes `config/buildings/undertaker.json`: edit the script, never the JSON;** run the whole factory. Keep clear: the store's
   floor along z 8.4 and x 6.9 and (1.2, 8.6); the workroom's z 9.8 from x 1.5 to 3.2, the hatch (x 3.33-6.39, z 9.35-10.25), the `carcass`
