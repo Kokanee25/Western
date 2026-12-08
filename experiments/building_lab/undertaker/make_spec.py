@@ -292,7 +292,7 @@ spec["use_points"] = [
     {"id": "loft_window", "use": "shoot", "who": "anyone", "at": [4.877, UPPER, 14.6], "look": [4.877, 30.0]},
     {"id": "coffins", "use": "work", "who": "undertaker", "at": [2.0, C, 8.95], "look": [2.0, 10.1], "_doc": "at the coffin racks (#1487: the rack 1.4 deep, its front at 9.39)"},
     {"id": "stair_foot", "use": "stand", "who": "anyone", "at": [6.8, C, 9.8], "look": [5.0, 9.8]},
-    {"id": "embalm", "use": "work", "who": "undertaker", "at": [7.6, C, 12.15], "look": [7.6, 13.2], "_doc": "at the embalming table"},
+    {"id": "embalm", "use": "work", "who": "undertaker", "at": [5.8, C, 11.85], "look": [5.8, 12.45], "_doc": "at the embalming table's side (#1721: the table turned across the room)"},
     {"id": "cool", "use": "work", "who": "undertaker", "at": [4.4, C, 13.55], "look": [4.4, 14.5]},
     {"id": "ice", "use": "work", "who": "undertaker", "at": [1.8, C, 12.2], "look": [1.8, 13.5], "_doc": "at the ice bin"},
 ]
@@ -306,7 +306,7 @@ spec["lamps"] = {
         {"room": "lumber_room", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 8.5, "height": 1.6, "energy": 0.6, "reach": 4.0, "lit": [17, 21]},
         {"room": "back_room", "kit": "reflector_lamp", "wall": "work_b", "side": "+", "level": "ground", "at": 7.6, "height": 1.5, "energy": 0.9, "lit": [19, 23]},
         {"room": "coffin_store", "kit": "reflector_lamp", "wall": "cel_cross", "side": "-", "level": "cellar", "at": 3.6, "height": 1.5, "energy": 1.0, "reach": 6.0, "shadows": True, "lit": [0, 24], "_doc": "#1190: past the coffin rack's end (at 1.8 the rack, 1.55 m high, stood in front of it and the store was black)"},
-        {"room": "embalming", "kit": "reflector_lamp", "wall": "cel_cross", "side": "+", "level": "cellar", "at": 6.3, "height": 1.2, "energy": 0.95, "reach": 5.5, "shadows": True, "lit": [0, 24], "smoky": 0.7, "_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it"},
+        {"room": "embalming", "kit": "reflector_lamp", "wall": "cel_cross", "side": "+", "level": "cellar", "at": 6.3, "height": 1.2, "energy": 0.95, "reach": 5.5, "shadows": True, "lit": [0, 24], "smoky": 0.7, "_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it (#1721: to be turned down once the lantern over the table is back, #1741)"},
         {"room": "ice_room", "kit": "reflector_lamp", "wall": "cel_ice", "side": "-", "level": "cellar", "at": 2.6, "height": 1.5, "energy": 0.7, "reach": 4.0, "shadows": True, "lit": [0, 24], "_doc": "#1502: shadowed: unshadowed its bin and cooler stood on the floor with no shadow under them"},
     ],
 }
@@ -349,6 +349,7 @@ U0 = [
 ]
 TR = 0.56   # a trestle's top: what a coffin stands on
 RACK_Z = r3(10.4 + 0.39 - 1.4 * 0.5)   # the coffin rack's middle: its back at 10.79 as the 0.78-deep one's (#1487)
+EMBALM_AT = [6.0, CY, 12.45]   # (#1721) its middle: x 5.12-6.88 (1.75 long, its foot and drain west), z 12.19-12.71
 LANTERN_Y = r3(CY + 2.26 - 0.01 - 0.52)   # hung by its ring on a hook 1 cm under the east girder's underside (2.26 over the flags; a GlassProp's hook, #1474)
 YARD = lambda x, z: r3(gy(x, z) - FLOOR)  # the yard's dirt, in the dressing's y (over the floor)
 U1 = [
@@ -385,22 +386,25 @@ U1 = [
     {"id": "glue_stove", "kit": "box_stove", "at": [8.9, 0.0, 11.3], "facing": 0, "use": "the workroom's stove (the glue pot stands on it)"},
     {"id": "glue_pot", "kit": "glue_pot", "at": [8.9, 0.0, 11.3], "facing": 0, "on": "glue_stove", "use": "the glue pot on the stove"},
     # The cellar, embalming room: the table and its pail, the pump, the carboys, the fluids' and shrouds' shelves, a body under a sheet.
-    {"id": "embalming_table", "kit": "embalming_table", "at": [7.6, CY, 13.4], "facing": 270, "use": "the embalming table, its drain to the pail at the back"},
+    # (#1721, U18's critic: "a billiard table filling the cellar", the shelves and linen on the back wall seen edge-on
+    # behind the shroud shelf: the table turned across the room's middle, under the girder's hanging lantern, its drain
+    # and pail at the west end; room to walk round it; the shroud shelf to the cross wall, a bench of folded sheets.)
+    {"id": "embalming_table", "kit": "embalming_table", "at": EMBALM_AT, "facing": 0, "use": "the embalming table across the room, its drain to the pail at the west end"},
     # Used and grim (Sean's add-on): wet sawdust at the table's feet and under its drain, pale in the corners, rags by the
     # pail, a mop in pinkish water. Small and few: the building's history (#1187) lays the stains and splats round them.
     {"id": "sawdust_a", "kit": "sawdust_wet", "at": [7.35, CY, 12.05], "facing": 0, "use": "soaked sawdust at the table's foot"},  # 12.05: at 12.5 they stood under the table's legs (red main after #1469)
     {"id": "sawdust_b", "kit": "sawdust_wet", "at": [7.85, CY, 12.05], "facing": 30},
-    {"id": "sawdust_c", "kit": "sawdust_wet", "at": [7.1, CY, 14.15], "facing": 70, "use": "soaked sawdust under the drain's end"},
+    {"id": "sawdust_c", "kit": "sawdust_wet", "at": [7.75, CY, 12.75], "facing": 70, "use": "soaked sawdust past the drain's end"},
     {"id": "sawdust_d", "kit": "sawdust_pale", "at": [9.0, CY, 14.5], "facing": 10, "use": "sawdust swept into the corner"},
     {"id": "sawdust_e", "kit": "sawdust_pale", "at": [0.8, CY, 11.5], "facing": 80, "use": "sawdust swept into the ice room's corner"},
-    {"id": "rags", "kit": "rags", "at": [8.05, CY, 14.5], "facing": 20, "use": "rags beside the pail"},
+    {"id": "rags", "kit": "rags", "at": [7.2, CY, 12.8], "facing": 20, "use": "rags beside the pail"},
     {"id": "mop_pail", "kit": "mop_pail", "at": [6.9, CY, 13.3], "facing": 0, "use": "a mop in a bucket of pinkish water by the table"},
-    {"id": "pail", "kit": "zinc_pail", "at": [7.6, CY, 14.36], "facing": 0},   # (#1709: under the drain's pipe of the 1.83 m table)
+    {"id": "pail", "kit": "zinc_pail", "at": [6.92, CY, 12.45], "facing": 0},   # (#1721: under the drain's pipe at the turned table's west end)
     {"id": "pump", "kit": "embalming_pump", "at": [8.6, CY, 11.95], "facing": 0, "use": "the hand pump, its tubes and jars on a stand"},
     {"id": "carboy_1", "kit": "carboy", "at": [9.0, CY, 12.5], "facing": 0, "use": "a carboy of fluid"},  # #1477: by the pump, in the lamp's reach (they were in the dark corner)
     {"id": "carboy_2", "kit": "carboy", "at": [9.0, CY, 12.98], "facing": 0},
     {"id": "fluids", "kit": "fluids_shelf", "at": [9.1, CY, 13.75], "facing": 270, "use": "the embalmer's shelf: jars and bottles of fluids"},  # #1477: on the west wall facing the table (on the cross wall, beside the lamp, the room saw only its end)
-    {"id": "shrouds", "kit": "shroud_shelf", "at": [6.3, CY, 14.55], "facing": 180, "use": "shrouds folded on a shelf"},
+    {"id": "shrouds", "kit": "shroud_shelf", "at": [3.85, CY, 11.33], "facing": 0, "use": "shrouds folded on a shelf against the cross wall"},  # (#1721: on the back wall by the view it hid the linen and the board)
     {"id": "cooling_board", "kit": "sheeted_board", "at": [4.6, CY, 14.35], "facing": 0, "use": "the cooling board on its legs against the back wall, a body under a sheet"},
     # The cellar, ice room: the bin of blocks in sawdust and the corpse cooler.
     {"id": "ice_bin", "kit": "ice_bin", "at": [2.25, CY, 14.3], "facing": 0, "use": "the ice bin, blocks packed in sawdust"},
@@ -418,6 +422,9 @@ U1 = [
     {"id": "posing_chair", "kit": "posing_chair", "at": [8.35, CY, 10.7], "facing": 0},
     {"id": "lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 7.95], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.9, "reach": 5.5, "shadows": True, "_shadows": "#1502: shadowed, the coffins and the rack throw theirs across the flags (unshadowed it lit through them: the store flat)",
      "use": "the iron lantern hung on a hook in the east girder, lit day and night (#1474: the coffin store was black)"},
+    # (#1721: the iron lantern over the embalming table, hung on the girder at (6.47, LANTERN_Y, 12.45), is out until #1741:
+    # one more physics body in the valley flips whether No Law's card table survives Earl's fall. Its line, for U20:
+    # {"id": "embalm_lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 12.45], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.85, "reach": 5.0, "shadows": True})
     # The hearse shed: the box hearse, the horse's harness in the stall.
     # The box hearse (`hearse`, made and standing on a flat floor) is NOT placed: the yard falls 3.4 cm a metre and a kit prop's
     # feet are looked for at one height (KitProp._find_footing), so its four wheels, 2.4 m by 1.45 m apart, can't all meet the
@@ -450,6 +457,10 @@ U6 = [
     {"id": "pump_jar", "kit": "drug_jar", "at": [8.85, PUMP_TOP, 12.13], "facing": 0},
     {"id": "pump_bottle", "kit": "medicine_bottle_round", "at": [8.42, PUMP_TOP, 12.13], "facing": 20},
     {"id": "linen", "kit": "linen_shelf", "at": [4.6, r3(CY + 1.75), 14.77], "facing": 180, "use": "folded linen on a shelf over the cooling board"},
+    # (#1721, U18's critic: "missing: the bench with folded white sheets"): a low pine bench along the back wall by the
+    # view's left, the laying-out sheets folded on it.
+    {"id": "sheet_bench", "kit": "table", "fit": [1.2, 0.5, 0.44], "at": [6.75, CY, 14.48], "facing": 0, "use": "a bench of folded sheets"},
+    {"id": "sheets", "kit": "linen_pile", "on": "sheet_bench", "at": [6.75, CY, 14.48], "facing": 0},
     {"id": "pail_2", "kit": "tin_pail", "at": [5.75, CY, 14.1], "facing": 0},
     {"id": "pail_3", "kit": "zinc_pail", "at": [3.6, CY, 13.85], "facing": 40},
     {"id": "carboy_3", "kit": "carboy", "at": [3.7, CY, 13.35], "facing": 0},
@@ -596,18 +607,18 @@ spec["past"] = [{
     "years": 14, "seed": 1882, "marks": [],
     "blood": [
         # The table: what ran off its zinc into the drain's pail, and what dripped through and round it for years.
-        {"what": "soak", "level": "cellar", "at": TABLE(0, 0.78), "r": 0.26, "ml": 110, "_doc": "under the drain's end"},
-        {"what": "soak", "level": "cellar", "points": [TABLE(0, 0.85), PAIL(0, -0.08)], "width": 0.16, "ml": 30, "_doc": "the drain's drip to the pail"},
-        {"what": "soak", "level": "cellar", "at": PAIL(0.05, 0.02), "r": 0.3, "ml": 55, "_doc": "round the pail: spilt carrying it"},
-        {"what": "soak", "level": "cellar", "at": TABLE(0, 0.1), "r": 0.34, "ml": 45, "_doc": "through the table's seams"},
-        {"what": "soak", "level": "cellar", "at": TABLE(-0.55, -0.2), "r": 0.28, "ml": 14, "_doc": "where he stands, trodden"},
-        {"what": "soak", "level": "cellar", "at": TABLE(0.55, 0.3), "r": 0.26, "ml": 12},
+        {"what": "soak", "level": "cellar", "at": TABLE(0.75, 0), "r": 0.26, "ml": 110, "_doc": "under the drain's end"},
+        {"what": "soak", "level": "cellar", "points": [TABLE(0.82, 0), PAIL(-0.08, 0)], "width": 0.16, "ml": 30, "_doc": "the drain's drip to the pail"},
+        {"what": "soak", "level": "cellar", "at": PAIL(0.02, 0.05), "r": 0.3, "ml": 55, "_doc": "round the pail: spilt carrying it"},
+        {"what": "soak", "level": "cellar", "at": TABLE(0.1, 0), "r": 0.34, "ml": 45, "_doc": "through the table's seams"},
+        {"what": "soak", "level": "cellar", "at": TABLE(-0.2, -0.55), "r": 0.28, "ml": 14, "_doc": "where he stands, trodden"},
+        {"what": "soak", "level": "cellar", "at": TABLE(0.3, 0.55), "r": 0.26, "ml": 12},
         {"what": "splash", "level": "cellar", "at": PAIL(0, 0), "r": [0.16, 0.5], "n": 6, "ml": [6.0, 25.0], "_doc": "slopped from the pail"},
-        {"what": "splash", "level": "cellar", "at": TABLE(0, 0.72), "r": [0.0, 0.22], "n": 3, "ml": [40.0, 90.0], "_doc": "dried pools under the drain's end, beside the heap"},
-        {"what": "splash", "level": "cellar", "at": TABLE(0, 0.1), "r": [0.0, 0.7], "n": 3, "ml": [4.0, 12.0], "props": True, "over": 1.1, "_doc": "on the table's zinc: scrubbed after every one and still stained (judge r1: 'the table is spotless'; #1709, U17's critic: five big ones read as 'decal stains': three, smaller)"},
-        {"what": "splash", "level": "cellar", "at": TABLE(0, 0.05), "r": [0.05, 0.4], "n": 4, "ml": [15.0, 45.0], "_doc": "through the table's seams"},
-        {"what": "drips", "level": "cellar", "points": [TABLE(-0.42, -0.55), TABLE(-0.42, 0.75)], "every": [0.3, 0.6], "ml": [1.5, 8.0], "_doc": "off the table's edge, between the heaps"},
-        {"what": "drips", "level": "cellar", "points": [TABLE(0.42, -0.4), TABLE(0.42, 0.75)], "every": [0.35, 0.7], "ml": [1.5, 7.0]},
+        {"what": "splash", "level": "cellar", "at": TABLE(0.7, 0), "r": [0.0, 0.22], "n": 3, "ml": [40.0, 90.0], "_doc": "dried pools under the drain's end, beside the heap"},
+        {"what": "splash", "level": "cellar", "at": TABLE(0.1, 0), "r": [0.0, 0.7], "n": 3, "ml": [4.0, 12.0], "props": True, "over": 1.1, "_doc": "on the table's zinc: scrubbed after every one and still stained (judge r1: 'the table is spotless'; #1709, U17's critic: five big ones read as 'decal stains': three, smaller)"},
+        {"what": "splash", "level": "cellar", "at": TABLE(0.05, 0), "r": [0.05, 0.4], "n": 4, "ml": [15.0, 45.0], "_doc": "through the table's seams"},
+        {"what": "drips", "level": "cellar", "points": [TABLE(-0.55, -0.42), TABLE(0.75, -0.42)], "every": [0.3, 0.6], "ml": [1.5, 8.0], "_doc": "off the table's edge, between the heaps"},
+        {"what": "drips", "level": "cellar", "points": [TABLE(-0.4, 0.42), TABLE(0.75, 0.42)], "every": [0.35, 0.7], "ml": [1.5, 7.0]},
         # The cooling board: the dead laid out before and after.
         {"what": "soak", "level": "cellar", "at": BOARD(0.2, 0), "r": 0.42, "ml": 50, "_doc": "under the board"},
         {"what": "soak", "level": "cellar", "at": BOARD(-0.65, 0), "r": 0.24, "ml": 18},
@@ -619,7 +630,7 @@ spec["past"] = [{
         # The carrying path: down the workroom's stair, across the coffin store, through the embalming room's door to the
         # table; and in from the bulkhead's passage.
         {"what": "drips", "level": "cellar", "points": [[r3(STAIR_HEAD[0] + 0.25), STAIR_Z, FLOOR - 0.2], [r3(STAIR_HEAD[0] + STAIR_RUN - 0.1), STAIR_Z, C_TOP]], "over": 0.35, "every": [0.4, 0.85], "ml": [1.0, 5.0], "carry": [1.0, 0], "_doc": "down the stair's treads"},
-        {"what": "drips", "level": "cellar", "points": [[6.3, 9.8], [5.4, 10.4], [4.6, 10.95], [4.85, 11.6], [6.0, 12.1], TABLE(-0.5, -0.9)], "every": [0.5, 1.1], "ml": [1.0, 5.0], "carry": "path"},
+        {"what": "drips", "level": "cellar", "points": [[6.3, 9.8], [5.4, 10.4], [4.6, 10.95], [4.85, 11.6], [5.4, 11.85], TABLE(-0.9, -0.5)], "every": [0.5, 1.1], "ml": [1.0, 5.0], "carry": "path"},
         {"what": "drips", "level": "cellar", "points": [[0.7, 8.6], [2.2, 9.3], [3.5, 9.75], [4.5, 10.8]], "every": [0.8, 1.5], "ml": [0.8, 3.5], "carry": "path", "_doc": "in from the bulkhead"},
         # The ice room: the cooler's melt, pinkish, run to the door and under it.
         {"what": "soak", "level": "cellar", "points": [COOLER(0.25, -1.05), [1.9, 12.45], [3.25, 12.55], [3.75, 12.5]], "width": 0.2, "ml": 7, "_doc": "the melt run under the ice room's door"},

@@ -423,11 +423,30 @@ FINISHES = {
     # the tray gives back the dark cellar and the warm lamp, so it read brown. The tray only (the cooler keeps `zinc_scrubbed`):
     # a paler grey, a third metal, so its own colour carries and the lamp still draws a sheen along it; whiter where it's scrubbed.
     "zinc_tray": {"kind": "plate", "color": (0.53, 0.55, 0.56), "under": (0.66, 0.67, 0.68), "rust": 0.0,
-                  "rough": 0.3, "metal": 0.35, "wear": 0.4, "mottle": 0.5, "grime": 0.6},
+                  "rough": 0.25, "metal": 0.5, "wear": 0.4, "mottle": 0.5, "grime": 0.6},   # (#1721, U18's: "matte grey, no sheen")
     # (#1709) The casket's broadcloth over the coffin_rect (U17's critic: "a flat matte slab, no sheen"): wool broadcloth is
     # fulled and its nap cropped and pressed, so it takes a soft sheen along a face and greys where it's rubbed (the edges).
     "broadcloth": {"kind": "coat", "color": (0.062, 0.060, 0.066), "under": (0.21, 0.20, 0.21), "rust": 0.0,
                    "rough": 0.46, "metal": 0.0, "wear": 0.55, "mottle": 0.3},
+    # (#1721, U18's critic on `broadcloth`: "glossy, hard-edged, a lacquered trunk or piano finish"): the casket's own cloth, the
+    # nap rougher so the lamp draws no gloss along it, greyer where it's rubbed at the edges and corners.
+    "casket_broadcloth": {"kind": "coat", "color": (0.052, 0.050, 0.056), "under": (0.22, 0.21, 0.22), "rust": 0.0,
+                          "rough": 0.68, "metal": 0.0, "wear": 0.6, "mottle": 0.35},
+    # (#1721, U18's critic: the casket's handles "small dark bars, invisible against the black"; the reference's "bright silver
+    # bar handles, its most visible feature"): silver plate kept bright on a casket for sale, a little tarnish in the hollows.
+    "silver_bright": {"kind": "plate", "color": (0.76, 0.75, 0.73), "under": (0.88, 0.88, 0.86), "rust": 0.0,
+                      "rough": 0.26, "metal": 0.55, "wear": 0.3, "tarnish": 0.3},
+    # (#1721) The casket's upholstery tacks: plated heads gone dull grey, so a row reads only close, not as white piping.
+    "tack_dull": {"kind": "plate", "color": (0.30, 0.29, 0.28), "under": (0.46, 0.45, 0.43), "rust": 0.0,
+                  "rough": 0.45, "metal": 0.5, "wear": 0.2, "tarnish": 0.6},
+    # (#1721) The hair wreath's mourning frame, ebonised (pearwood stained black and polished), worn brown at its edges;
+    # its ground black silk velvet, matte; the flowers of flaxen hair, paler than the loops (`hair_fair`).
+    "ebonised": {"kind": "coat", "color": (0.035, 0.030, 0.028), "under": (0.24, 0.16, 0.10), "rust": 0.0,
+                 "rough": 0.38, "metal": 0.0, "wear": 0.3, "mottle": 0.2},
+    "velvet_black": {"kind": "coat", "color": (0.030, 0.028, 0.030), "under": (0.09, 0.085, 0.09), "rust": 0.0,
+                     "rough": 0.9, "metal": 0.0, "wear": 0.1, "mottle": 0.3},
+    "hair_flaxen": {"kind": "coat", "color": (0.80, 0.68, 0.46), "under": (0.90, 0.82, 0.62), "rust": 0.0,
+                    "rough": 0.5, "metal": 0.0, "wear": 0.4, "mottle": 0.45, "mottle_scale": 120.0},
     # (#1709) Old India rubber tube (U17's critic: the pump's hose "a red wire"): a dull brown-red gone dark with use.
     "rubber_old": {"kind": "coat", "color": (0.27, 0.085, 0.055), "under": (0.38, 0.17, 0.11), "rust": 0.0,
                    "rough": 0.62, "metal": 0.0, "wear": 0.35, "mottle": 0.45},

@@ -246,7 +246,7 @@ func test_the_cellar_is_stained_by_its_years_of_embalming() -> void:
 	var table := (b.dressed.U1 as Dictionary).embalming_table as Node3D
 	var pail := (b.dressed.U1 as Dictionary).pail as Node3D
 	var flags := float(lab.spec.levels.cellar.top)
-	var drain: Vector3 = b.to_global(b.to_local(table.global_position) * Vector3(1, 0, 1) + Vector3(0, flags, 0.78))
+	var drain: Vector3 = b.to_global(b.to_local(table.global_position) * Vector3(1, 0, 1) + Vector3(0.75, flags, 0))  # (#1721: the table across the room, its drain west)
 	check(Blood.wet_near(drain, 1.0) == 0.0, "none of it wet")
 	# Where the work was.
 	var where := {"table": 0, "top": 0, "stair": 0, "wall": 0, "board": 0, "path": 0, "ice": 0}
@@ -297,7 +297,7 @@ func test_the_cellar_is_stained_by_its_years_of_embalming() -> void:
 	check(fm.cells.size() == cells, "the floor's stains laid once a world, not again by a rebuild")
 	# Scrubbed: a rag over the drips, a mop with a stain share over the pail's stains.
 	table = (b.dressed.U1 as Dictionary).embalming_table as Node3D
-	var side: Vector3 = b.to_global(b.to_local(table.global_position) * Vector3(1, 0, 1) + Vector3(-0.42, flags, 0.1))
+	var side: Vector3 = b.to_global(b.to_local(table.global_position) * Vector3(1, 0, 1) + Vector3(0.1, flags, -0.42))
 	var before := Blood.amount_near(side, 0.8)
 	var got := 0.0
 	for i in 6:
