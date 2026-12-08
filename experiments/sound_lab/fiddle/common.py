@@ -46,6 +46,9 @@ def bow_envelope(sc, sr=SR):
         rise = np.clip(k / 0.018, 0, 1) ** 0.7
         fall = np.clip((L - k) / 0.012, 0, 1)
         shape = rise * fall * (1.0 - 0.25 * k / max(L, 0.1))  # a stroke slows as it goes
+        if st.get("shape"):  # a slow air's swell: the bow's speed through the stroke, [(fraction, x)]
+            xs, ys = zip(*st["shape"])
+            shape = rise * fall * np.interp(k / L, xs, ys)
         sign = 1.0 if st["dir"] == "down" else -1.0
         v[i0:i1] = sign * st["speed"] * shape
     return v
@@ -71,11 +74,14 @@ def string_controls(sc, sr=SR, release=0.03):
             ramp = np.clip(np.arange(i1 - i0) / max(m, 1), 0, 1)
             ramp = 0.5 - 0.5 * np.cos(np.pi * ramp)
             p = nt["slide_from"] + (target - nt["slide_from"]) * ramp
-        vib = sc.get("player", {}).get("vibrato_cents", 0.0)
-        if vib and nt["voice"] == "melody" and nt["dur"] >= 0.3:
+        vib = nt.get("vib", sc.get("player", {}).get("vibrato_cents", 0.0))
+        if vib and nt["voice"] == "melody" and nt["dur"] >= 0.3 and ("vib" not in nt or nt["finger"] > 0):
             # a player who leans on the long notes: vibrato (~5.5 Hz), coming in after the note speaks
+            # (a note may set its own depth, rate and delay: the slow air's, which grows as it's held)
             kk = np.arange(i1 - i0) / sr
-            p = p + vib / 100.0 * np.sin(2 * np.pi * 5.5 * kk) * np.clip((kk - 0.15) / 0.25, 0, 1)
+            d0 = nt.get("vib_delay", 0.15)
+            grow = np.clip((kk - d0) / nt.get("vib_grow", 0.25), 0, 1)
+            p = p + vib / 100.0 * np.sin(2 * np.pi * nt.get("vib_hz", 5.5) * kk) * grow
         f0[s][i0:i1] = hz(p)
         stopped[s][i0:i1] = nt["finger"] > 0
         # force: a fiddler's 0.4-1.6 N by pressure; an accent leans in for the first 40 ms

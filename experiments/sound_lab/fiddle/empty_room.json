@@ -1,0 +1,2439 @@
+{
+ "tune": "The Empty Room",
+ "source": "Written for Salt Creek (2026): the main theme, a slow air for the fiddle alone; tune ours",
+ "tempo_half_bpm": 30.0,
+ "tuning": {
+  "G": 55,
+  "D": 62,
+  "A": 69,
+  "E": 76
+ },
+ "seed": 1882,
+ "player": {
+  "vibrato_cents": 0.0,
+  "wander_cents": 4.0
+ },
+ "loop_s": 108.757,
+ "length_s": 106.752,
+ "notes": [
+  {
+   "t": 0.6035,
+   "dur": 1.1487,
+   "midi": 69,
+   "cents": 0.0,
+   "string": "A",
+   "finger": 0,
+   "stroke": 0,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.288,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.276,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 0,
+   "vib": 6.0,
+   "vib_hz": 5.02,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 1.7415,
+   "dur": 2.5285,
+   "midi": 74,
+   "cents": -1.9,
+   "string": "A",
+   "finger": 3,
+   "stroke": 1,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.268,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.189,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 0,
+   "vib": 13.4,
+   "vib_hz": 5.16,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 4.2765,
+   "dur": 0.4972,
+   "midi": 76,
+   "cents": 0.0,
+   "string": "E",
+   "finger": 0,
+   "stroke": 1,
+   "slur": true,
+   "bow": "up",
+   "pressure": 0.318,
+   "accent": 0.1,
+   "pos": 0.125,
+   "speed": 0.189,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 0,
+   "vib": 6.0,
+   "vib_hz": 5.19,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 4.7698,
+   "dur": 0.9838,
+   "midi": 77,
+   "cents": -3.5,
+   "string": "E",
+   "finger": 1,
+   "stroke": 2,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.389,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.288,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 0,
+   "vib": 6.0,
+   "vib_hz": 5.04,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 5.7555,
+   "dur": 1.5251,
+   "midi": 76,
+   "cents": 1.9,
+   "string": "A",
+   "finger": 4,
+   "stroke": 3,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.359,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.287,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 0,
+   "vib": 16.9,
+   "vib_hz": 5.36,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 7.2864,
+   "dur": 0.4841,
+   "midi": 74,
+   "cents": 8.8,
+   "string": "A",
+   "finger": 3,
+   "stroke": 3,
+   "slur": true,
+   "bow": "up",
+   "pressure": 0.393,
+   "accent": 0.1,
+   "pos": 0.125,
+   "speed": 0.287,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 0,
+   "vib": 6.0,
+   "vib_hz": 5.3,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 7.7743,
+   "dur": 0.9743,
+   "midi": 72,
+   "cents": 15.4,
+   "string": "A",
+   "finger": 2,
+   "stroke": 4,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.372,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.286,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 0,
+   "vib": 6.0,
+   "vib_hz": 5.44,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 8.743,
+   "dur": 0.9767,
+   "midi": 69,
+   "cents": 0.0,
+   "string": "A",
+   "finger": 0,
+   "stroke": 5,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.337,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.282,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 0,
+   "vib": 6.0,
+   "vib_hz": 5.07,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 9.7239,
+   "dur": 2.0337,
+   "midi": 70,
+   "cents": -15.9,
+   "string": "A",
+   "finger": 1,
+   "stroke": 6,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.321,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.275,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 0,
+   "vib": 12.5,
+   "vib_hz": 5.03,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 11.7509,
+   "dur": 1.026,
+   "midi": 69,
+   "cents": 0.0,
+   "string": "A",
+   "finger": 0,
+   "stroke": 7,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.355,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.284,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 0,
+   "vib": 6.0,
+   "vib_hz": 5.4,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 12.7739,
+   "dur": 1.0952,
+   "midi": 67,
+   "cents": -11.5,
+   "string": "D",
+   "finger": 3,
+   "stroke": 8,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.278,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.275,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 0,
+   "vib": 6.0,
+   "vib_hz": 5.42,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 13.8772,
+   "dur": 6.5027,
+   "midi": 69,
+   "cents": 0.0,
+   "string": "A",
+   "finger": 0,
+   "stroke": 9,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.189,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.09,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 0,
+   "vib": 15.3,
+   "vib_hz": 5.47,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 13.8772,
+   "dur": 6.5027,
+   "midi": 62,
+   "cents": 0.0,
+   "string": "D",
+   "finger": 0,
+   "stroke": 9,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.132,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.09,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "drone",
+   "phrase": 0,
+   "vib": 0.0,
+   "vib_hz": 5.47,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 21.2725,
+   "dur": 1.1496,
+   "midi": 69,
+   "cents": 0.0,
+   "string": "A",
+   "finger": 0,
+   "stroke": 10,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.354,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.284,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 6.0,
+   "vib_hz": 5.35,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 22.4286,
+   "dur": 2.6687,
+   "midi": 74,
+   "cents": 3.8,
+   "string": "A",
+   "finger": 3,
+   "stroke": 11,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.345,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.186,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 12.2,
+   "vib_hz": 5.33,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 25.1036,
+   "dur": 0.4915,
+   "midi": 76,
+   "cents": 0.0,
+   "string": "E",
+   "finger": 0,
+   "stroke": 11,
+   "slur": true,
+   "bow": "up",
+   "pressure": 0.371,
+   "accent": 0.1,
+   "pos": 0.125,
+   "speed": 0.186,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 6.0,
+   "vib_hz": 5.41,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 25.5868,
+   "dur": 0.9639,
+   "midi": 77,
+   "cents": 4.3,
+   "string": "E",
+   "finger": 1,
+   "stroke": 12,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.448,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.294,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 6.0,
+   "vib_hz": 5.35,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 26.5431,
+   "dur": 1.4071,
+   "midi": 79,
+   "cents": -4.3,
+   "string": "E",
+   "finger": 2,
+   "stroke": 13,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.46,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.296,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 17.2,
+   "vib_hz": 5.5,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 27.9557,
+   "dur": 0.4985,
+   "midi": 77,
+   "cents": -7.0,
+   "string": "E",
+   "finger": 1,
+   "stroke": 13,
+   "slur": true,
+   "bow": "up",
+   "pressure": 0.444,
+   "accent": 0.1,
+   "pos": 0.125,
+   "speed": 0.296,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 6.0,
+   "vib_hz": 5.15,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 28.4576,
+   "dur": 0.9561,
+   "midi": 76,
+   "cents": 0.0,
+   "string": "E",
+   "finger": 0,
+   "stroke": 14,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.487,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.299,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 6.0,
+   "vib_hz": 5.09,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 29.4025,
+   "dur": 0.9899,
+   "midi": 74,
+   "cents": -11.0,
+   "string": "A",
+   "finger": 3,
+   "stroke": 15,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.442,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.294,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 6.0,
+   "vib_hz": 5.2,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 30.3931,
+   "dur": 0.9632,
+   "midi": 73,
+   "cents": -6.2,
+   "string": "A",
+   "finger": 2,
+   "stroke": 16,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.479,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.298,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 6.0,
+   "vib_hz": 5.24,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 31.3619,
+   "dur": 0.9684,
+   "midi": 74,
+   "cents": -1.8,
+   "string": "A",
+   "finger": 3,
+   "stroke": 17,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.443,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.294,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 6.0,
+   "vib_hz": 5.26,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 32.3305,
+   "dur": 1.0011,
+   "midi": 76,
+   "cents": 0.0,
+   "string": "E",
+   "finger": 0,
+   "stroke": 18,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.402,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.289,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 6.0,
+   "vib_hz": 5.3,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 33.327,
+   "dur": 1.0776,
+   "midi": 69,
+   "cents": 0.0,
+   "string": "A",
+   "finger": 0,
+   "stroke": 19,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.394,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.288,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 6.0,
+   "vib_hz": 5.18,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 34.4052,
+   "dur": 6.8451,
+   "midi": 74,
+   "cents": 5.3,
+   "string": "A",
+   "finger": 3,
+   "stroke": 20,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.214,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.086,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 1,
+   "vib": 14.1,
+   "vib_hz": 5.37,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 34.4052,
+   "dur": 6.8451,
+   "midi": 65,
+   "cents": -2.6,
+   "string": "D",
+   "finger": 2,
+   "stroke": 20,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.15,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.086,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "drone",
+   "phrase": 1,
+   "vib": 0.0,
+   "vib_hz": 5.37,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 42.4578,
+   "dur": 2.1758,
+   "midi": 77,
+   "cents": -4.7,
+   "string": "E",
+   "finger": 1,
+   "stroke": 21,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.56,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.284,
+   "slide_from": 74,
+   "slide_s": 0.22,
+   "voice": "melody",
+   "phrase": 2,
+   "vib": 12.5,
+   "vib_hz": 5.07,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 44.6406,
+   "dur": 1.048,
+   "midi": 79,
+   "cents": -3.2,
+   "string": "E",
+   "finger": 2,
+   "stroke": 22,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.744,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.326,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 2,
+   "vib": 6.0,
+   "vib_hz": 5.36,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 45.6882,
+   "dur": 0.9851,
+   "midi": 81,
+   "cents": -12.1,
+   "string": "E",
+   "finger": 3,
+   "stroke": 23,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.663,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.318,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 2,
+   "vib": 6.0,
+   "vib_hz": 5.02,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 46.6666,
+   "dur": 2.8427,
+   "midi": 81,
+   "cents": -1.2,
+   "string": "E",
+   "finger": 3,
+   "stroke": 24,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.642,
+   "accent": 0.8,
+   "pos": 0.125,
+   "speed": 0.229,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 2,
+   "vib": 13.6,
+   "vib_hz": 5.43,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 49.5136,
+   "dur": 0.4896,
+   "midi": 79,
+   "cents": -9.0,
+   "string": "E",
+   "finger": 2,
+   "stroke": 25,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.82,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.334,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 2,
+   "vib": 6.0,
+   "vib_hz": 5.47,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 50.0057,
+   "dur": 0.5013,
+   "midi": 77,
+   "cents": -1.0,
+   "string": "E",
+   "finger": 1,
+   "stroke": 25,
+   "slur": true,
+   "bow": "down",
+   "pressure": 0.821,
+   "accent": 0.1,
+   "pos": 0.11,
+   "speed": 0.334,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 2,
+   "vib": 6.0,
+   "vib_hz": 5.42,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 50.5043,
+   "dur": 1.4991,
+   "midi": 76,
+   "cents": -12.6,
+   "string": "A",
+   "finger": 4,
+   "stroke": 26,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.856,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.337,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 2,
+   "vib": 17.0,
+   "vib_hz": 5.02,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 51.9911,
+   "dur": 0.4994,
+   "midi": 77,
+   "cents": -0.7,
+   "string": "E",
+   "finger": 1,
+   "stroke": 26,
+   "slur": true,
+   "bow": "up",
+   "pressure": 0.811,
+   "accent": 0.1,
+   "pos": 0.125,
+   "speed": 0.337,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 2,
+   "vib": 6.0,
+   "vib_hz": 5.27,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 52.5017,
+   "dur": 1.0272,
+   "midi": 79,
+   "cents": 4.2,
+   "string": "E",
+   "finger": 2,
+   "stroke": 27,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.766,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.328,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 2,
+   "vib": 6.0,
+   "vib_hz": 5.19,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 53.525,
+   "dur": 1.0545,
+   "midi": 72,
+   "cents": -1.2,
+   "string": "A",
+   "finger": 2,
+   "stroke": 28,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.609,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.312,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 2,
+   "vib": 6.0,
+   "vib_hz": 5.43,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 54.5872,
+   "dur": 6.5832,
+   "midi": 77,
+   "cents": 10.1,
+   "string": "E",
+   "finger": 1,
+   "stroke": 29,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.337,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.096,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 2,
+   "vib": 16.1,
+   "vib_hz": 5.36,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 54.5872,
+   "dur": 6.5832,
+   "midi": 69,
+   "cents": 0.0,
+   "string": "A",
+   "finger": 0,
+   "stroke": 29,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.235,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.096,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "drone",
+   "phrase": 2,
+   "vib": 0.0,
+   "vib_hz": 5.36,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 61.7531,
+   "dur": 2.0082,
+   "midi": 82,
+   "cents": 0.9,
+   "string": "E",
+   "finger": 3,
+   "stroke": 30,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.543,
+   "accent": 0.8,
+   "pos": 0.125,
+   "speed": 0.304,
+   "slide_from": 81,
+   "slide_s": 0.22,
+   "voice": "melody",
+   "phrase": 3,
+   "vib": 15.8,
+   "vib_hz": 5.44,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 63.7651,
+   "dur": 1.0576,
+   "midi": 81,
+   "cents": 8.7,
+   "string": "E",
+   "finger": 3,
+   "stroke": 31,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.571,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.308,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 3,
+   "vib": 6.0,
+   "vib_hz": 5.15,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 64.8365,
+   "dur": 0.9653,
+   "midi": 79,
+   "cents": 0.7,
+   "string": "E",
+   "finger": 2,
+   "stroke": 32,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.671,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.318,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 3,
+   "vib": 6.0,
+   "vib_hz": 5.43,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 65.7867,
+   "dur": 1.5306,
+   "midi": 77,
+   "cents": 2.1,
+   "string": "E",
+   "finger": 1,
+   "stroke": 33,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.711,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.318,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 3,
+   "vib": 15.8,
+   "vib_hz": 5.36,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 67.3305,
+   "dur": 0.5021,
+   "midi": 76,
+   "cents": 0.0,
+   "string": "E",
+   "finger": 0,
+   "stroke": 33,
+   "slur": true,
+   "bow": "up",
+   "pressure": 0.631,
+   "accent": 0.1,
+   "pos": 0.125,
+   "speed": 0.318,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 3,
+   "vib": 6.0,
+   "vib_hz": 5.16,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 67.821,
+   "dur": 0.9931,
+   "midi": 74,
+   "cents": -15.2,
+   "string": "A",
+   "finger": 3,
+   "stroke": 34,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.621,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.313,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 3,
+   "vib": 6.0,
+   "vib_hz": 5.08,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 68.8177,
+   "dur": 0.9561,
+   "midi": 77,
+   "cents": -11.0,
+   "string": "E",
+   "finger": 1,
+   "stroke": 35,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.603,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.311,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 3,
+   "vib": 6.0,
+   "vib_hz": 5.33,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 69.7677,
+   "dur": 1.9735,
+   "midi": 76,
+   "cents": -10.8,
+   "string": "A",
+   "finger": 4,
+   "stroke": 36,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.642,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.315,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 3,
+   "vib": 17.5,
+   "vib_hz": 5.07,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 71.7489,
+   "dur": 1.0466,
+   "midi": 74,
+   "cents": 0.2,
+   "string": "A",
+   "finger": 3,
+   "stroke": 37,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.643,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.315,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 3,
+   "vib": 6.0,
+   "vib_hz": 5.33,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 72.8001,
+   "dur": 1.0534,
+   "midi": 73,
+   "cents": -8.0,
+   "string": "A",
+   "finger": 2,
+   "stroke": 38,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.535,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.304,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 3,
+   "vib": 6.0,
+   "vib_hz": 5.15,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 73.8529,
+   "dur": 6.8617,
+   "midi": 69,
+   "cents": 0.0,
+   "string": "A",
+   "finger": 0,
+   "stroke": 39,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.303,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.091,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 3,
+   "vib": 16.0,
+   "vib_hz": 5.1,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 73.8529,
+   "dur": 6.8617,
+   "midi": 76,
+   "cents": 0.0,
+   "string": "E",
+   "finger": 0,
+   "stroke": 39,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.213,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.091,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "drone",
+   "phrase": 3,
+   "vib": 0.0,
+   "vib_hz": 5.1,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 82.5079,
+   "dur": 1.1613,
+   "midi": 69,
+   "cents": 0.0,
+   "string": "A",
+   "finger": 0,
+   "stroke": 40,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.225,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.268,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 6.0,
+   "vib_hz": 5.2,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 83.6764,
+   "dur": 2.4446,
+   "midi": 74,
+   "cents": -14.5,
+   "string": "A",
+   "finger": 3,
+   "stroke": 41,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.223,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.185,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 17.3,
+   "vib_hz": 5.29,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 86.1067,
+   "dur": 0.5023,
+   "midi": 76,
+   "cents": 0.0,
+   "string": "E",
+   "finger": 0,
+   "stroke": 41,
+   "slur": true,
+   "bow": "up",
+   "pressure": 0.219,
+   "accent": 0.1,
+   "pos": 0.125,
+   "speed": 0.185,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 6.0,
+   "vib_hz": 5.19,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 86.6222,
+   "dur": 0.9904,
+   "midi": 77,
+   "cents": -1.2,
+   "string": "E",
+   "finger": 1,
+   "stroke": 42,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.265,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.273,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 6.0,
+   "vib_hz": 5.15,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 87.6124,
+   "dur": 1.4911,
+   "midi": 76,
+   "cents": 7.8,
+   "string": "A",
+   "finger": 4,
+   "stroke": 43,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.295,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.278,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 14.5,
+   "vib_hz": 5.08,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 89.0952,
+   "dur": 0.4851,
+   "midi": 74,
+   "cents": -8.7,
+   "string": "A",
+   "finger": 3,
+   "stroke": 43,
+   "slur": true,
+   "bow": "up",
+   "pressure": 0.307,
+   "accent": 0.1,
+   "pos": 0.125,
+   "speed": 0.278,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 6.0,
+   "vib_hz": 5.46,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 89.5872,
+   "dur": 0.9575,
+   "midi": 72,
+   "cents": 0.5,
+   "string": "A",
+   "finger": 2,
+   "stroke": 44,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.287,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.276,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 6.0,
+   "vib_hz": 5.32,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 90.5464,
+   "dur": 0.9853,
+   "midi": 69,
+   "cents": 0.0,
+   "string": "A",
+   "finger": 0,
+   "stroke": 45,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.325,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.28,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 6.0,
+   "vib_hz": 5.32,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 91.5288,
+   "dur": 1.9177,
+   "midi": 70,
+   "cents": 0.4,
+   "string": "A",
+   "finger": 1,
+   "stroke": 46,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.34,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.282,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 15.3,
+   "vib_hz": 5.03,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 93.4506,
+   "dur": 1.0081,
+   "midi": 67,
+   "cents": 6.5,
+   "string": "D",
+   "finger": 3,
+   "stroke": 47,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.287,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.276,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 6.0,
+   "vib_hz": 5.17,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 94.4486,
+   "dur": 1.0262,
+   "midi": 64,
+   "cents": 2.0,
+   "string": "D",
+   "finger": 1,
+   "stroke": 48,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.328,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.281,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 6.0,
+   "vib_hz": 5.42,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 95.4761,
+   "dur": 0.9743,
+   "midi": 65,
+   "cents": 7.8,
+   "string": "D",
+   "finger": 2,
+   "stroke": 49,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.312,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.279,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 6.0,
+   "vib_hz": 5.28,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 96.4602,
+   "dur": 1.025,
+   "midi": 64,
+   "cents": 10.6,
+   "string": "D",
+   "finger": 1,
+   "stroke": 50,
+   "slur": false,
+   "bow": "down",
+   "pressure": 0.268,
+   "accent": 0.25,
+   "pos": 0.11,
+   "speed": 0.273,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 6.0,
+   "vib_hz": 5.2,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 97.474,
+   "dur": 9.2779,
+   "midi": 62,
+   "cents": 0.0,
+   "string": "D",
+   "finger": 0,
+   "stroke": 51,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.144,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.06,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "melody",
+   "phrase": 4,
+   "vib": 17.7,
+   "vib_hz": 5.45,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  },
+  {
+   "t": 97.474,
+   "dur": 9.2779,
+   "midi": 69,
+   "cents": 0.0,
+   "string": "A",
+   "finger": 0,
+   "stroke": 51,
+   "slur": false,
+   "bow": "up",
+   "pressure": 0.101,
+   "accent": 0.25,
+   "pos": 0.125,
+   "speed": 0.06,
+   "slide_from": null,
+   "slide_s": 0.0,
+   "voice": "drone",
+   "phrase": 4,
+   "vib": 0.0,
+   "vib_hz": 5.45,
+   "vib_delay": 0.35,
+   "vib_grow": 0.9
+  }
+ ],
+ "strokes": [
+  {
+   "index": 0,
+   "t0": 0.6,
+   "t1": 1.7487,
+   "dir": "down",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.299,
+   "speed": 0.276,
+   "pos": 0.11
+  },
+  {
+   "index": 1,
+   "t0": 1.7487,
+   "t1": 4.7743,
+   "dir": "up",
+   "strings": [
+    "A",
+    "E"
+   ],
+   "pressure": 0.382,
+   "speed": 0.189,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 2,
+   "t0": 4.7743,
+   "t1": 5.7582,
+   "dir": "down",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.396,
+   "speed": 0.288,
+   "pos": 0.11
+  },
+  {
+   "index": 3,
+   "t0": 5.7582,
+   "t1": 7.7674,
+   "dir": "up",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.401,
+   "speed": 0.287,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 4,
+   "t0": 7.7674,
+   "t1": 8.7417,
+   "dir": "down",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.38,
+   "speed": 0.286,
+   "pos": 0.11
+  },
+  {
+   "index": 5,
+   "t0": 8.7417,
+   "t1": 9.7184,
+   "dir": "up",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.346,
+   "speed": 0.282,
+   "pos": 0.11
+  },
+  {
+   "index": 6,
+   "t0": 9.7184,
+   "t1": 11.752,
+   "dir": "down",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.333,
+   "speed": 0.275,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 7,
+   "t0": 11.752,
+   "t1": 12.778,
+   "dir": "up",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.364,
+   "speed": 0.284,
+   "pos": 0.11
+  },
+  {
+   "index": 8,
+   "t0": 12.778,
+   "t1": 13.8732,
+   "dir": "down",
+   "strings": [
+    "D"
+   ],
+   "pressure": 0.289,
+   "speed": 0.275,
+   "pos": 0.11
+  },
+  {
+   "index": 9,
+   "t0": 13.8732,
+   "t1": 19.9759,
+   "dir": "up",
+   "strings": [
+    "A",
+    "D"
+   ],
+   "pressure": 0.276,
+   "speed": 0.09,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 10,
+   "t0": 21.2759,
+   "t1": 22.4256,
+   "dir": "down",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.363,
+   "speed": 0.284,
+   "pos": 0.11
+  },
+  {
+   "index": 11,
+   "t0": 22.4256,
+   "t1": 25.5857,
+   "dir": "up",
+   "strings": [
+    "A",
+    "E"
+   ],
+   "pressure": 0.447,
+   "speed": 0.186,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 12,
+   "t0": 25.5857,
+   "t1": 26.5496,
+   "dir": "down",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.452,
+   "speed": 0.294,
+   "pos": 0.11
+  },
+  {
+   "index": 13,
+   "t0": 26.5496,
+   "t1": 28.4552,
+   "dir": "up",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.463,
+   "speed": 0.296,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 14,
+   "t0": 28.4552,
+   "t1": 29.4113,
+   "dir": "down",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.488,
+   "speed": 0.299,
+   "pos": 0.11
+  },
+  {
+   "index": 15,
+   "t0": 29.4113,
+   "t1": 30.4011,
+   "dir": "up",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.446,
+   "speed": 0.294,
+   "pos": 0.11
+  },
+  {
+   "index": 16,
+   "t0": 30.4011,
+   "t1": 31.3644,
+   "dir": "down",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.48,
+   "speed": 0.298,
+   "pos": 0.11
+  },
+  {
+   "index": 17,
+   "t0": 31.3644,
+   "t1": 32.3328,
+   "dir": "up",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.447,
+   "speed": 0.294,
+   "pos": 0.11
+  },
+  {
+   "index": 18,
+   "t0": 32.3328,
+   "t1": 33.3339,
+   "dir": "down",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.409,
+   "speed": 0.289,
+   "pos": 0.11
+  },
+  {
+   "index": 19,
+   "t0": 33.3339,
+   "t1": 34.4115,
+   "dir": "up",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.401,
+   "speed": 0.288,
+   "pos": 0.11
+  },
+  {
+   "index": 20,
+   "t0": 34.4115,
+   "t1": 40.8566,
+   "dir": "down",
+   "strings": [
+    "A",
+    "D"
+   ],
+   "pressure": 0.315,
+   "speed": 0.086,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 21,
+   "t0": 42.4566,
+   "t1": 44.6324,
+   "dir": "down",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.574,
+   "speed": 0.284,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 22,
+   "t0": 44.6324,
+   "t1": 45.6804,
+   "dir": "up",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.716,
+   "speed": 0.326,
+   "pos": 0.11
+  },
+  {
+   "index": 23,
+   "t0": 45.6804,
+   "t1": 46.6655,
+   "dir": "down",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.646,
+   "speed": 0.318,
+   "pos": 0.11
+  },
+  {
+   "index": 24,
+   "t0": 46.6655,
+   "t1": 49.5082,
+   "dir": "up",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.718,
+   "speed": 0.229,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 25,
+   "t0": 49.5082,
+   "t1": 50.4991,
+   "dir": "down",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.781,
+   "speed": 0.334,
+   "pos": 0.11
+  },
+  {
+   "index": 26,
+   "t0": 50.4991,
+   "t1": 52.4976,
+   "dir": "up",
+   "strings": [
+    "A",
+    "E"
+   ],
+   "pressure": 0.811,
+   "speed": 0.337,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 27,
+   "t0": 52.4976,
+   "t1": 53.5247,
+   "dir": "down",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.735,
+   "speed": 0.328,
+   "pos": 0.11
+  },
+  {
+   "index": 28,
+   "t0": 53.5247,
+   "t1": 54.5792,
+   "dir": "up",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.598,
+   "speed": 0.312,
+   "pos": 0.11
+  },
+  {
+   "index": 29,
+   "t0": 54.5792,
+   "t1": 60.7624,
+   "dir": "down",
+   "strings": [
+    "E",
+    "A"
+   ],
+   "pressure": 0.485,
+   "speed": 0.096,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 30,
+   "t0": 61.7624,
+   "t1": 63.7706,
+   "dir": "down",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.54,
+   "speed": 0.304,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 31,
+   "t0": 63.7706,
+   "t1": 64.8282,
+   "dir": "up",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.564,
+   "speed": 0.308,
+   "pos": 0.11
+  },
+  {
+   "index": 32,
+   "t0": 64.8282,
+   "t1": 65.7935,
+   "dir": "down",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.653,
+   "speed": 0.318,
+   "pos": 0.11
+  },
+  {
+   "index": 33,
+   "t0": 65.7935,
+   "t1": 67.8262,
+   "dir": "up",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.692,
+   "speed": 0.318,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 34,
+   "t0": 67.8262,
+   "t1": 68.8193,
+   "dir": "down",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.609,
+   "speed": 0.313,
+   "pos": 0.11
+  },
+  {
+   "index": 35,
+   "t0": 68.8193,
+   "t1": 69.7754,
+   "dir": "up",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.593,
+   "speed": 0.311,
+   "pos": 0.11
+  },
+  {
+   "index": 36,
+   "t0": 69.7754,
+   "t1": 71.7489,
+   "dir": "down",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.628,
+   "speed": 0.315,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 37,
+   "t0": 71.7489,
+   "t1": 72.7955,
+   "dir": "up",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.629,
+   "speed": 0.315,
+   "pos": 0.11
+  },
+  {
+   "index": 38,
+   "t0": 72.7955,
+   "t1": 73.8489,
+   "dir": "down",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.532,
+   "speed": 0.304,
+   "pos": 0.11
+  },
+  {
+   "index": 39,
+   "t0": 73.8489,
+   "t1": 80.3106,
+   "dir": "up",
+   "strings": [
+    "A",
+    "E"
+   ],
+   "pressure": 0.442,
+   "speed": 0.091,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 40,
+   "t0": 82.5106,
+   "t1": 83.6719,
+   "dir": "down",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.236,
+   "speed": 0.268,
+   "pos": 0.11
+  },
+  {
+   "index": 41,
+   "t0": 83.6719,
+   "t1": 86.6188,
+   "dir": "up",
+   "strings": [
+    "A",
+    "E"
+   ],
+   "pressure": 0.27,
+   "speed": 0.185,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 42,
+   "t0": 86.6188,
+   "t1": 87.6092,
+   "dir": "down",
+   "strings": [
+    "E"
+   ],
+   "pressure": 0.276,
+   "speed": 0.273,
+   "pos": 0.11
+  },
+  {
+   "index": 43,
+   "t0": 87.6092,
+   "t1": 89.5854,
+   "dir": "up",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.317,
+   "speed": 0.278,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 44,
+   "t0": 89.5854,
+   "t1": 90.5428,
+   "dir": "down",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.298,
+   "speed": 0.276,
+   "pos": 0.11
+  },
+  {
+   "index": 45,
+   "t0": 90.5428,
+   "t1": 91.5282,
+   "dir": "up",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.335,
+   "speed": 0.28,
+   "pos": 0.11
+  },
+  {
+   "index": 46,
+   "t0": 91.5282,
+   "t1": 93.4458,
+   "dir": "down",
+   "strings": [
+    "A"
+   ],
+   "pressure": 0.349,
+   "speed": 0.282,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  },
+  {
+   "index": 47,
+   "t0": 93.4458,
+   "t1": 94.454,
+   "dir": "up",
+   "strings": [
+    "D"
+   ],
+   "pressure": 0.298,
+   "speed": 0.276,
+   "pos": 0.11
+  },
+  {
+   "index": 48,
+   "t0": 94.454,
+   "t1": 95.4802,
+   "dir": "down",
+   "strings": [
+    "D"
+   ],
+   "pressure": 0.338,
+   "speed": 0.281,
+   "pos": 0.11
+  },
+  {
+   "index": 49,
+   "t0": 95.4802,
+   "t1": 96.4545,
+   "dir": "up",
+   "strings": [
+    "D"
+   ],
+   "pressure": 0.322,
+   "speed": 0.279,
+   "pos": 0.11
+  },
+  {
+   "index": 50,
+   "t0": 96.4545,
+   "t1": 97.4795,
+   "dir": "down",
+   "strings": [
+    "D"
+   ],
+   "pressure": 0.279,
+   "speed": 0.273,
+   "pos": 0.11
+  },
+  {
+   "index": 51,
+   "t0": 97.4795,
+   "t1": 106.3574,
+   "dir": "up",
+   "strings": [
+    "D",
+    "A"
+   ],
+   "pressure": 0.225,
+   "speed": 0.06,
+   "pos": 0.125,
+   "shape": [
+    [
+     0.0,
+     0.75
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     1.0,
+     0.55
+    ]
+   ]
+  }
+ ]
+}
