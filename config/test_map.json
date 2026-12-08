@@ -23,7 +23,7 @@
       "test_card_cheat.gd", "test_coach*", "test_cabin_faults.gd", "test_chaos_faults.gd",
       "test_playtest_faults.gd", "test_farmhouse*", "test_valley_farmhouse.gd", "test_ride_there.gd",
       "test_hurt_townsfolk.gd", "test_runner.gd", "test_companion.gd", "test_catch_up.gd", "test_missions.gd",
-      "test_slice_whole*", "test_cast_holds.gd", "test_card_answers.gd", "test_card_play.gd", "test_card_regulars.gd", "test_card_you_cheat.gd", "test_table_cheat.gd"
+      "test_slice_whole*", "test_cast_holds.gd", "test_card_answers.gd", "test_card_play.gd", "test_card_seat.gd", "test_card_regulars.gd", "test_card_you_cheat.gd", "test_table_cheat.gd"
     ],
     "valley": [
       "test_valley*", "test_world_places.gd", "test_drink.gd", "test_town_*_valley.gd", "test_town_open.gd",
@@ -74,7 +74,7 @@
       "test_player.gd", "test_movement.gd", "test_composure.gd", "test_walk_steps.gd", "test_steps.gd",
       "test_stair_ramp.gd", "test_kick_shove.gd", "test_falls.gd", "test_outlaw_climb.gd", "test_feel.gd",
       "test_gun_feel.gd", "test_comfort.gd", "test_colt_trigger.gd", "test_ground.gd", "test_come_round.gd", "test_tone_fade.gd", "test_sleep.gd",
-      "test_aimed_sights.gd", "test_fp_look.gd"
+      "test_aimed_sights.gd", "test_fp_look.gd", "test_card_seat.gd"
     ],
     "props": [
       "test_props*", "test_prop_*", "test_*_props.gd", "test_barrel_contents.gd", "test_booze.gd",
