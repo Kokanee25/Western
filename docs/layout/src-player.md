@@ -18,6 +18,11 @@
   the wounds' parts (a lying man's hits are still taken as a squashed upright one's). Crawling,
   light loose pieces (rubble up to `wade_max_kg`, a chair's) are let through you and shoved aside
   (`Player._wade`, `wade_push`; #834): they neither wedge you nor carry you about.
+- Stairs and low beams (#1733, `tests/test_stairs_walk.gd`): a stair's walking ramp (`Layers.WALK`, Stair.build)
+  clears its nosings by `Stair.RAMP_CLEAR`, so the slide climbs it at a walk; `_step_up` is for steps only (a
+  walkable slope is the slide's; it feels 3 cm on, and reaches up to 3/4 of the radius onto a floor beside a trap).
+  `_stoop`: stopped by something at head height a crouch passes under, he crouches (`stooping`) until he could
+  stand and walk on `STOOP_LOOK`. The ten buildings' every flight is walked by the test's helpers (`_walk` steers).
 - A blast on you (`PlayerWounds._feel`, #596 step 2; dials BlastTuning's "On you" group): by the
   pressure at your ear (`blast_share`, a log scale), the world dulled (`muffle_hz`, the ears' low-pass
   on Master), the whine (`ring_level`; raised by what that filter takes off at its pitch,

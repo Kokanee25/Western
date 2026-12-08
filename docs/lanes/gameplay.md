@@ -50,6 +50,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Traps: a run moves ~3 fights; rr_crowd's A/B wants `--seconds=10` and on-off-off-on (the crowd leaves).
 
 ## Systems the slice leans on
+- **Stairs** (#1733, `test_stairs_walk.gd`): the ramp clears the nosings; `_step_up` for steps only; `_stoop` under
+  low beams. Boxed-in stairs (stage steps at the gallery rail, the hotel's back stair, roof/tie over two heads): #NEXT.
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`. Who follows you rides with you, or it waits for him (#1530).
 - **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`;
   E at a bed (group `beds`: spec `use: sleep` points) sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a
