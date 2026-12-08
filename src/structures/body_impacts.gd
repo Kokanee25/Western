@@ -361,7 +361,10 @@ func _kit_stop(s: Structure, m: StructureMember, rb: RigidBody3D, j: Vector3, at
 		return
 	var level := Vector3(j.x, 0.0, j.z)
 	var w := level.length()
-	if w <= 0.0:
+	# (Pushing it up from under, the level part is the slope of what he struck, not a shove: KitProp.take_blow's
+	# rule, lost here with the y. #1707's CI: Earl's thighs up under the card table's rim as he went over, four
+	# ticks of that slope added to a shove toward him, and the table went over with him, #1248's fault.)
+	if w <= 0.0 or -j.y > w:
 		return
 	e[0] = (e[0] as Vector3) - level
 	var given: Dictionary = e[2]

@@ -10,6 +10,19 @@ inputs:
       the native job's Linux build runs them once (#1015).
     required: false
     default: "true"
+  container:
+    description: >-
+      Linux only: build inside this Docker image (e.g. ubuntu:22.04), so the .so asks for no newer glibc
+      than the image's. A library linked on the runner binds the runner's glibc symbols (#1732: ubuntu-latest
+      became 26.04, glibc 2.43, and the GPU pod's 22.04 couldn't load it). Empty: build on the runner.
+    required: false
+    default: ""
+  max-glibc:
+    description: >-
+      Linux only: fail if the built .so needs a glibc newer than this (e.g. 2.35), so a library that
+      won't load where it's going never leaves this job. Empty: no check.
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -17,11 +30,47 @@ runs:
       with:
         toolchain: stable   # (at a SHA the action can't take it from the ref's name)
         targets: ${{ inputs.target == 'universal-apple-darwin' && 'aarch64-apple-darwin,x86_64-apple-darwin' || inputs.target }}
+    - name: Which image
+      id: image
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.container }}
+      # The runner's OS image (ImageOS, e.g. ubuntu26) or the container's, for the cache's key.
+      run: echo "name=${IMAGE:-${ImageOS:-$RUNNER_OS}}" | tr ':/' '--' >> "$GITHUB_OUTPUT"
     - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3 (#1583: pinned)
       with:
         workspaces: addons/saltcreek_native
-        key: ${{ inputs.target }}
+        # The image is in the key (#1732): a cache built on another OS or in another container is never reused.
+        key: ${{ inputs.target }}-${{ steps.image.outputs.name }}
+    - name: Build (in ${{ inputs.container }})
+      if: inputs.container != ''
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.container }}
+        TARGET: ${{ inputs.target }}
+        TESTS: ${{ inputs.tests }}
+      run: |
+        # The runner's rustup toolchain (its binaries need only an old glibc) and cargo's registry are
+        # mounted in; the image gives the C linker and the glibc the .so is linked against.
+        rustup default stable >/dev/null
+        mkdir -p addons/saltcreek_native/bin
+        docker run --rm -e TARGET -e TESTS -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+          -e CARGO_HOME=/cargo -e RUSTUP_HOME=/rustup -e PATH=/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+          -v "$HOME/.cargo:/cargo" -v "$HOME/.rustup:/rustup" -v "$PWD/addons/saltcreek_native:/w" -w /w \
+          "$IMAGE" bash -euo pipefail -c '
+            apt-get update -qq >/dev/null && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ca-certificates gcc libc6-dev >/dev/null
+            echo "building against $(ldd --version | head -1)"
+            status=0
+            if [ "$TESTS" = "true" ]; then cargo test --release --target "$TARGET" || status=$?; fi
+            [ $status -eq 0 ] && { cargo build --release --target "$TARGET" || status=$?; }
+            # Give the runner back what root wrote (rust-cache cleans and saves these).
+            chown -R "$HOST_UID:$HOST_GID" /w/target /cargo/registry /cargo/git 2>/dev/null || true
+            exit $status'
+        cp addons/saltcreek_native/target/"$TARGET"/release/libsaltcreek_native.so addons/saltcreek_native/bin/
+        ls -la addons/saltcreek_native/bin
+
     - name: Build
+      if: inputs.container == ''
       shell: bash
       working-directory: addons/saltcreek_native
       run: |
@@ -43,3 +92,18 @@ runs:
           cp target/"${{ inputs.target }}"/release/saltcreek_native.pdb bin/ 2>/dev/null || true
         fi
         ls -la bin
+
+    - name: The glibc it needs
+      if: inputs.max-glibc != ''
+      shell: bash
+      env:
+        MAX: ${{ inputs.max-glibc }}
+      run: |
+        so=addons/saltcreek_native/bin/libsaltcreek_native.so
+        need=$(objdump -T "$so" | grep -oE 'GLIBC_[0-9]+\.[0-9]+(\.[0-9]+)?' | sed 's/GLIBC_//' | sort -Vu | tail -1)
+        echo "libsaltcreek_native.so needs glibc $need (at most $MAX allowed)"
+        if [ "$(printf '%s\n%s\n' "$need" "$MAX" | sort -V | tail -1)" != "$MAX" ]; then
+          objdump -T "$so" | grep -E "GLIBC_" | awk '{print $(NF-1), $NF}' | sort -Vu | tail -10
+          echo "::error::libsaltcreek_native.so needs glibc $need, newer than $MAX (#1732): it won't load there"
+          exit 1
+        fi

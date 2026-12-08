@@ -56,6 +56,18 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   M1 (#1631): `WearContext` on each building's library copies; `wear_layers.gdshaderinc` (use pass, traffic, paint's peel and
   dust, moved); `wear_debug N` shows the masks. Next M2 (#1556). Trap: scan_wood only; 8 sources (stoves first).
 
+- **The daylight look** (#1639): SSAO 0.5/1.8, SSIL 5/1.2, glow 1.15/0.2, indoor eye 2.8, `sun_patch_gain` 3.5, `rough_min`.
+- **Mixed widths** (#1707, `undertaker/results/2026-12-08_wide_boards/`): an entry's `board_mix`, an inside member's boards
+  each its own width, the member as wide as before (`PropKit.mixed_boards`; R1, P4, P10). P10 `painted_white_wide` (few; game, no yardstick): the
+  workroom and lumber partition. Trap: wider members overload floors; narrower overrun the hotel's 16k. Open: the ceilings' moire (not the
+  wood shader at bisect 0, AO, SSIL, warp, dust, nails, overlap; dots in columns, likely the joists); floors' widths.
+- **Sun shafts and dust** (#1576; LAYOUT "src/render" "Sun shafts"): `SunShafts` beams through every building's doors,
+  windows, holes and board gaps, motes in them; dust from the wear context (`WearContext.dust`). Sean's
+  call on #1664 (keep, warmer and tighter, or stronger). Traps: judge on the GPU runner (lavapipe shows them faint);
+  bright kept rooms (the store) barely show them; `--sun-dust-parts=debug3` shows where the depth hides a box.
+- **Building sizes** (#1640, `docs/reviews/2026-12-building-sizes.md`): Sean's picks on #1641; issues #1644-#1650. Saloon B
+  12 ft narrower (#1644, `saloon_b/narrow.py`): 12.80 m, bar room 167 m², six card tables. Trap: a place by a lot's
+  numbers (`main@x`, a passage's middle) moves when the lot's edge does.
 - **The daylight look** (#1639, `undertaker/results/2026-12-07_daylight/`): real_dials SSAO 0.5/1.8, SSIL 5/1.2, glow 1.15/0.2;
   indoor eye 2.8; `sun_patch_gain` 3.5; library `rough_min` (FL1 0.9, P5/P6 0.86); beaded boards' lines filtered. Left (next step):
   the ceilings' fine moiré, the dark partition, wide workroom boards (needs `_finish` horizontal: gameplay's file).
