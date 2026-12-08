@@ -1,0 +1,2 @@
+desk: render CPU median 4.41 ms here, 2.87 at Sean's (x0.65); 2710 draws
+dispensary: render CPU median 4.30 ms here, 2.79 at Sean's (x0.65); 2796 draws
