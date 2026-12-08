@@ -543,11 +543,31 @@ uniform vec3 wear_scuff : source_color = vec3(0.42, 0.39, 0.36);
 uniform vec3 wear_wet : source_color = vec3(0.7, 0.7, 0.71);
 uniform vec3 wear_tide : source_color = vec3(0.55, 0.45, 0.34);
 uniform vec3 wear_soot : source_color = vec3(0.26, 0.23, 0.2);
-uniform vec3 wear_tobacco : source_color = vec3(0.94, 0.8, 0.56);
+uniform vec3 wear_tobacco : source_color = vec3(0.86, 0.7, 0.47);
 
 // A few octaves of the library's noise: soft blotches, never a repeat a man would see in a room.
 float wl_fbm(vec2 p) {
 	return 0.5 * texture(big_noise, p).r + 0.3 * texture(big_noise, p * 2.31 + 0.17).r + 0.2 * texture(big_noise, p * 5.13 + 0.41).r;
+}
+
+// How near a door a point on a wall is (0-1, gone 2 m along the wall from its jambs): where men stand and lean.
+float wl_door_near(vec3 world) {
+	float e = 0.0;
+	for (int i = 0; i < 16; i++) {
+		if (i >= wear_opening_count) {
+			break;
+		}
+		vec4 dir = wear_open_dir[i];
+		if (dir.w > 0.5) {
+			continue;
+		}
+		vec4 at = wear_open_at[i];
+		vec2 d = world.xz - at.xz;
+		float s = abs(dot(d, dir.xy)) - at.w;
+		float off = abs(dot(d, vec2(-dir.y, dir.x)));
+		e = max(e, (1.0 - smoothstep(0.0, 2.0, s)) * (1.0 - smoothstep(0.4, 1.5, off)));
+	}
+	return e;
 }
 
 // Beside each door's jambs at hand height (and on its reveal), where it's pushed and held: 0-1.
@@ -616,11 +636,11 @@ float wl_plume(vec3 world) {
 		}
 		vec4 src = wear_sources[i];
 		float dy = world.y - src.y;
-		float r = (0.12 + 0.4 * src.w * src.w) + 0.28 * max(dy, 0.0);
+		float r = (0.16 + 0.5 * src.w * src.w) + 0.32 * max(dy, 0.0);
 		float ceil_k = 1.0 + 0.7 * smoothstep(wear_ceiling_y - 0.4, wear_ceiling_y, world.y);
 		float rise = smoothstep(0.05, 0.4, dy);
 		float d = length(world.xz - src.xz) / (r * ceil_k);
-		s += src.w * rise * exp(-d * d);
+		s += (0.35 + 0.65 * src.w) * rise * exp(-d * d);
 	}
 	return clamp(s, 0.0, 1.0);
 }
@@ -661,8 +681,10 @@ float wl_walls(inout vec3 col, inout float rough, vec3 world, vec3 wnormal, floa
 		float hj = h + (b1 - 0.5) * 0.18;
 		float hands = smoothstep(0.82, 1.02, hj) * (1.0 - smoothstep(1.4, 1.7, hj));
 		float door = wl_door_hands(world);
-		float patch = 0.25 + 0.75 * smoothstep(0.3, 0.7, b1);
-		float g4 = a * (0.35 + 0.65 * tu_) * (hands * (0.35 + 0.65 * lean) * patch * (0.6 + 0.4 * b2) + door * (0.55 + 0.45 * b2));
+		// (Critic round 1: an even band reads painted on. Patchy, and most where men stand: by the doors and the stoves.)
+		float patch = smoothstep(0.42, 0.75, b1) * (0.5 + 0.5 * smoothstep(0.3, 0.7, wl_fbm(wq / 0.55 + 0.9)));
+		float near = max(wl_door_near(world), wl_plume(world + vec3(0.0, 1.2, 0.0)));
+		float g4 = a * (0.35 + 0.65 * tu_) * (hands * (0.35 + 0.65 * lean) * patch * (0.25 + 0.75 * near) * (0.6 + 0.4 * b2) * 1.6 + door * (0.55 + 0.45 * b2));
 		g4 = clamp(g4 * wear_gain.x * kc, 0.0, 1.0);
 		col = mix(col, col * wear_grease, g4 * 0.85);
 		rough = mix(rough, 0.48, g4 * 0.55);
@@ -734,7 +756,7 @@ float wl_walls(inout vec3 col, inout float rough, vec3 world, vec3 wnormal, floa
 	float room_smoke = clamp(0.1 * fires + 0.6 * smoking, 0.0, 1.0);
 	float band = ceil_face ? 1.0 : smoothstep(top - 0.9, top - 0.05, world.y);
 	float cs = band * room_smoke * (0.45 + 0.55 * b1);
-	l6 = clamp((plume * 0.85 + cs * 0.45) * a * wear_gain.z * kc, 0.0, 1.0);
+	l6 = clamp((plume * 1.4 + cs * 0.75) * a * wear_gain.z * kc, 0.0, 1.0);
 	col = mix(col, col * wear_soot, l6 * 0.8);
 	rough = mix(rough, 0.92, l6 * 0.5);
 	float tob = smoking * a * (ceil_face ? 1.0 : smoothstep(1.0, max(top, 1.5), h)) * (0.6 + 0.4 * b1);
