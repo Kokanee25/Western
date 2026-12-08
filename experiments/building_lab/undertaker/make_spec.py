@@ -201,6 +201,9 @@ spec["inside_finish"] = {
 # --- walls ------------------------------------------------------------------------------------------
 LAP = {"siding": "lap", "wood": "painted_white", "exposure": 0.1}
 ins = lambda a, b: [{"level": "ground", "from": a, "to": b, "finish": "boards"}, {"level": "upper", "from": a, "to": b, "finish": "rough"}]
+# (#1707: the side walls' inside in three stretches, the workroom's its own (s1): its wide white boards, `inside_work`)
+ins3 = lambda a, b: [{"level": "ground", "from": a, "to": WORK_Z0, "finish": "boards"}, {"level": "ground", "from": WORK_Z0, "to": WORK_Z1, "finish": "boards"},
+                     {"level": "ground", "from": WORK_Z1, "to": b, "finish": "boards"}, {"level": "upper", "from": a, "to": b, "finish": "rough"}]
 win = lambda at, w, h, sill, lights=4, **k: dict({"type": "window", "level": "ground", "at": at, "width": w, "height": h, "sill": sill, "lights": lights}, **k)
 spec["walls"] = [
     {"_doc": "The front, to the street: the false front's studs to its cornice; a pair of glazed doors (4 ft 6 in) under a transom into the showroom, a big window either side (black blinds half drawn; the sample coffin in the showroom's).",
@@ -218,7 +221,7 @@ spec["walls"] = [
          win(4.877, 0.61, 0.76, 0.5, 2, level="upper", _doc="the loft's window over the back lot"),
      ], "ribbon": False},
     {"_doc": "The east side, to his yard: the parlour's window, the workroom's window and its wide side door (a pair of plank leaves, 5 ft) at the ramp's head, his room's window. The bulkhead against its foundation (`bulkhead`).",
-     "id": "yard", "line": [[0, 0], [0, D]], "out": "-x", "top": "plate", "outside": LAP, "inside": ins(0.1, r3(D - 0.1)),
+     "id": "yard", "line": [[0, 0], [0, D]], "out": "-x", "top": "plate", "outside": LAP, "inside": ins3(0.1, r3(D - 0.1)),
      "openings": [
          win(2.75, 0.91, 1.83, 0.66),
          win(7.0, 0.91, 1.83, 0.66),
@@ -226,7 +229,7 @@ spec["walls"] = [
          win(13.6, 0.76, 1.37, 0.84),
      ], "ribbon": False},
     {"_doc": "The west side, to the junk alley: a window a room.",
-     "id": "alley", "line": [[W, 0], [W, D]], "out": "+x", "top": "plate", "outside": LAP, "inside": ins(0.1, r3(D - 0.1)),
+     "id": "alley", "line": [[W, 0], [W, D]], "out": "+x", "top": "plate", "outside": LAP, "inside": ins3(0.1, r3(D - 0.1)),
      "openings": [win(1.8, 0.76, 1.52, 0.76), win(8.2, 0.91, 1.83, 0.66), win(13.6, 0.76, 1.37, 0.84)], "ribbon": False},
     # The ground floor's partitions.
     {"_doc": "the parlour's wall, on the east girder's line: it carries the loft's joists over the front rooms; its door near the back into the showroom", "id": "parlour_w", "line": [[SPLIT_X, 0.1], [SPLIT_X, WORK_Z0 - 0.05]], "partition": True, "level": "ground", "bearing": True,
@@ -328,7 +331,9 @@ mt["finishes"]["trim"] = {"want": {"entry": "painted_black_trim", "age": "few"},
 mt["finishes"]["exterior"]["_why"] = "white lead on narrow clapboard, two years old (Sean, #1171)"
 mt["surfaces"] = [s for s in mt["surfaces"] if s[0] not in ("lane/door_", "floor/attic/board", "back_porch/board", "back_porch/roof_board")]
 mt["surfaces"][mt["surfaces"].index(["yard/door_", "trim"]) + 1:mt["surfaces"].index(["yard/door_", "trim"]) + 1] = [["alley/door_", "trim"]]
-extra = [["work_lumber/", "rough"], ["cel_cross/", "rough"], ["cel_ice/", "rough"], ["floor/attic/board", "floor"], ["bulkhead/", "rough"], ["side_ramp/", "rough"], ["hearse_shed/", "rough"], ["cellar/", "rough"]]
+mt["finishes"]["inside_work"] = {"want": {"entry": "painted_white_wide", "age": "few"}, "use": {"entry": "painted_pale_tg", "age": "few", "role": "wall"},
+                                 "_why": "#1707: the workroom's walls whitewash-white on wide plain boards of mixed widths, as Sean's reference (the lumber room's partition too: it was rough dark boards, #1646, and killed the bounce)"}
+extra = [["yard/in_ground/s1/", "inside_work"], ["alley/in_ground/s1/", "inside_work"], ["work_f/p/", "inside_work"], ["work_b/m/", "inside_work"], ["work_lumber/", "inside_work"], ["cel_cross/", "rough"], ["cel_ice/", "rough"], ["floor/attic/board", "floor"], ["bulkhead/", "rough"], ["side_ramp/", "rough"], ["hearse_shed/", "rough"], ["cellar/", "rough"]]
 # (the yard's and cellar's own first: their doors' leaves would else take "/door_"'s pale inside paint)
 mt["surfaces"] = [e for e in extra if e[0] not in ("floor/attic/board",)] + mt["surfaces"] + [["floor/attic/board", "floor"]]
 mt["stone"] = {"want": {"entry": "rubble_stone", "age": "few"}, "inside_age": "few", "_why": "the foundation's rubble outside (S1); the cellar's walls lime-washed rubble inside (the sheet's; inside_finish.regions 'cellar', PL2: #928)"}

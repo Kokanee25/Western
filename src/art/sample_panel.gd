@@ -84,7 +84,8 @@ func build() -> void:
 						wall_size.y + _rng.randf_range(-cls["ends"], cls["ends"]) * 0.5, 0.064 * (1.0 + _rng.randf_range(-0.05, 0.05)), 0.019,
 						warp, Vector2(1, 0.0), &"wall")
 		"vertical":
-			_vertical(wall, bw, bt, gap, warp, cls, nails, &"wall")
+			var bm: Array = entry.get("board_mix", [])
+			_vertical(wall, bw, bt, gap, warp, cls, nails, &"wall", 0.0, Vector2(bm[0], bm[1]) if bm.size() == 2 else Vector2.ZERO)
 		"lap":
 			_lap(wall, bw, bt, float(entry.get("expose", 0.115)), warp, cls, nails)
 		_:
@@ -103,13 +104,20 @@ func _part(name: StringName) -> Node3D:
 
 
 ## Vertical boards across the wall (board and batten, tongue and groove), each its own width.
-func _vertical(wall: Node3D, bw: float, bt: float, gap: float, warp: float, cls: Dictionary, nails: Vector2, role: StringName, batten_cover := 0.0) -> void:
+func _vertical(wall: Node3D, bw: float, bt: float, gap: float, warp: float, cls: Dictionary, nails: Vector2, role: StringName, batten_cover := 0.0,
+		mix := Vector2.ZERO) -> void:
 	var x := 0.0
 	var joints := []
+	# (#1707: an entry's `board_mix`, its boards of mixed widths as the game's walls draw them, PropKit.strip_widths)
+	var mixed := PropKit.strip_widths(wall_size.x, bw, mix, 1) if mix.y > 0.0 else ([] as Array[float])
+	var bi := 0
 	# Up the wall: local X up, local Y along +X, the face toward -Z.
 	var basis := Basis(Vector3.UP, Vector3.RIGHT, Vector3.BACK * -1.0)
 	while x < wall_size.x - 0.02:
 		var w: float = minf(bw * (1.0 + _rng.randf_range(-1.0, 1.0) * cls["width_var"]), wall_size.x - x)
+		if bi < mixed.size():
+			w = minf(mixed[bi], wall_size.x - x)
+		bi += 1
 		var t: float = bt + _rng.randf_range(-1.0, 1.0) * cls["thick_var"]
 		var l: float = wall_size.y + _rng.randf_range(-1.0, 1.0) * cls["ends"] * 0.5
 		# Under a batten: each edge but the wall's two ends (local -Y is the wall's left).

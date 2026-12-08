@@ -631,6 +631,18 @@
 				{
 					"level": "ground",
 					"from": 0.1,
+					"to": 5.45,
+					"finish": "boards"
+				},
+				{
+					"level": "ground",
+					"from": 5.45,
+					"to": 11.95,
+					"finish": "boards"
+				},
+				{
+					"level": "ground",
+					"from": 11.95,
 					"to": 15.14,
 					"finish": "boards"
 				},
@@ -705,6 +717,18 @@
 				{
 					"level": "ground",
 					"from": 0.1,
+					"to": 5.45,
+					"finish": "boards"
+				},
+				{
+					"level": "ground",
+					"from": 5.45,
+					"to": 11.95,
+					"finish": "boards"
+				},
+				{
+					"level": "ground",
+					"from": 11.95,
 					"to": 15.14,
 					"finish": "boards"
 				},
@@ -1782,12 +1806,40 @@
 					"role": "wall"
 				},
 				"_why": "the roof boards, the porch's and stoop's decks, steps, the fence, the ladder"
+			},
+			"inside_work": {
+				"want": {
+					"entry": "painted_white_wide",
+					"age": "few"
+				},
+				"use": {
+					"entry": "painted_pale_tg",
+					"age": "few",
+					"role": "wall"
+				},
+				"_why": "#1707: the workroom's walls whitewash-white on wide plain boards of mixed widths, as Sean's reference (the lumber room's partition too: it was rough dark boards, #1646, and killed the bounce)"
 			}
 		},
 		"surfaces": [
 			[
+				"yard/in_ground/s1/",
+				"inside_work"
+			],
+			[
+				"alley/in_ground/s1/",
+				"inside_work"
+			],
+			[
+				"work_f/p/",
+				"inside_work"
+			],
+			[
+				"work_b/m/",
+				"inside_work"
+			],
+			[
 				"work_lumber/",
-				"rough"
+				"inside_work"
 			],
 			[
 				"cel_cross/",
