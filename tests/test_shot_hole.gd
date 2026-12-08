@@ -76,8 +76,9 @@ func _evening(h: float, days := 0) -> void:
 func _shoot(toward := 0) -> Dictionary:
 	var room := _room()
 	var p := _player()
-	# (On the cross aisle between the card tables' rows, off the girder posts' line: saloon B since #1644.)
-	p.global_position = room.centre() + Vector3(0.0, 0.2, 1.33)
+	# (On the cross aisle between the card tables' rows, off the girder posts' line, as far from the yard
+	# wall as the room's middle was: saloon B since #1644, the shot over the back bar.)
+	p.global_position = room.centre() + Vector3(-1.8, 0.2, 1.33)
 	p.velocity = Vector3.ZERO
 	await physics_frames(10)
 	var eye := p.global_position + Vector3.UP * 1.55
@@ -202,6 +203,8 @@ func test_told_wrong_the_next_evening_the_keeper_sore_and_kept_through_a_save() 
 	var news := valley.folk.news
 	var holes := valley.folk.holes
 	var room := _room()
+	# The keeper holds it found only (#1644: in the narrower room he may see it fired from behind his bar).
+	news.versions.erase(&"barkeep")
 	# The same night: nobody points it out to you.
 	room.since_trouble = 999.0
 	room._look_round()

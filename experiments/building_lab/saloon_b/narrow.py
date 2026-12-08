@@ -393,9 +393,9 @@ def valley():
         text = text[:m.start()] + text[m.end():]
     open("config/valley_street.json", "w").write(text)
     edit_text("config/valley_street.json", [
-        ('"rail": 7.4,\n        "along": 7.0,', '"rail": 6.9,\n        "along": 6.0,'),
+        ('"rail": 7.4,\n        "along": 7.0,', '"rail": 6.9,\n        "along": 5.4,'),
         ('"trough": 2.4,\n        "along": 14.8,', '"trough": 2.4,\n        "along": 11.4,'),
-        ('"kit": "spittoon",\n        "along": 11.6,', '"kit": "spittoon",\n        "along": 9.5,'),
+        ('"kit": "spittoon",\n        "along": 11.6,', '"kit": "spittoon",\n        "along": 8.3,'),
         ('"kit": "whiskey_barrel",\n        "along": 1.0,', '"kit": "whiskey_barrel",\n        "along": 3.96,'),
         ('"kit": "beer_keg",\n        "along": 1.3,', '"kit": "beer_keg",\n        "along": 4.26,'),
         ('"wagon": "buckboard",\n        "along": 9.7,', '"wagon": "buckboard",\n        "along": 13.36,'),
