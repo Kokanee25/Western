@@ -45,19 +45,6 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Saloon B, the corner saloon** (#772, #886; `saloon_b/` README, `test_building_saloon_b.gd`): 6,937 members (#1644); valley
   bodies near Jolt's 32,768. Good indie (bar room) / cheap indie (corner, stage). Open with Sean: the roof; the cellar in the valley
   (#695). Traps: RECIPE "A two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short.
-- **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1 approved new/few/old, PL1 new/few/old, PL2 new/few
-  (judge `2026-12-04_stone_scan_r5`); drawn in the jail, the doctor's chimneys, the undertaker (its cellar a PL2 region). PL2 old
-  fails check 3 (after slice). Traps:
-  judge on the GPU runner (`tools/shots_to_jpg.gd` after the lab); a sine hash on a lattice differs across triangles on the GPU
-  (use `hi()`); `gpu_render.py run FILE` must not be given requests/render/<name>.txt itself (it empties it).
-- **The valley's ground and scatter** (#891, #962; LAYOUT "src/world/town_layout.gd"): scanned ground from a map baked from
-  valley.json (re-bake `tools/textures/valley_ground_map.gd` when it changes), ruts, bunch grass, sage, pines, cottonwoods. Cheap
-  judge `2026-11-15_valley_land2_r2_cheap`: roads good indie, streets cheap. Left: bonsai-pad clumps, pale far ground. **Trap
-  (#1266):** a scan's `.import` must keep `mipmaps/generate=true` or the ground swims (the other scans, plaster, rock, wood, have none).
-- **Saloon B, the corner saloon** (#772, #848, #884, the stage #902, step 3 #886): `experiments/building_lab/saloon_b/` README,
-  `tests/test_building_saloon_b.gd`. 6,937 members (#1644); valley bodies near Jolt's 32,768 (the jail and store need the guard raised or
-  members put to rest). Open: the roof (Sean), the cellar in the valley (#695). Doors swing clear (`Checks.door_swings`, `test_building_doors.gd`, #1266). Traps: RECIPE "A
-  two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short (restore from git).
 - **The two shared systems** (#953, Sean 2026-12-05; briefs merged by #1579): `docs/briefs/bounce-light.md` (RoomLight grown into
   each room's bounce; B1-B4 done. **On for good** (B4, #1638): `Settings.room_light` true, on = it and the real look
   (`--room-light=off` the before), every spec with `light` fills from its own light (`RoomLight.SPEC_BOUNCE`). Traps: only the old SaloonBuilding has a `RoomHaze`; a lab render without
@@ -79,12 +66,6 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   indoor eye 2.8; `sun_patch_gain` 3.5; library `rough_min` (FL1 0.9, P5/P6 0.86); beaded boards' lines filtered. Left (next step):
   the ceilings' fine moiré (#1725).
   Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).
-- **Building sizes** (#1640, `docs/reviews/2026-12-building-sizes.md`; #1644-#1650). Trap: a place by a lot's
-  numbers (`main@x`) moves when the lot's edge does.
-- **The daylight look** (#1639, `undertaker/results/2026-12-07_daylight/`): real_dials SSAO 0.5/1.8, SSIL 5/1.2, glow 1.15/0.2;
-  indoor eye 2.8; `sun_patch_gain` 3.5; library `rough_min` (FL1 0.9, P5/P6 0.86); beaded boards' lines filtered. Left (next step):
-  the ceilings' fine moiré, the dark partition, wide workroom boards (needs `_finish` horizontal: gameplay's file).
-  Trap: a lab variant puts back only its own dials (LookPreset.reset undoes RealLook's AgX and SSIL).
 - **Sun shafts and dust** (#1576, #1669; LAYOUT "src/render" "Sun shafts"): `SunShafts` beams through every building's
   doors, windows, holes and board gaps, motes in them; dust from the wear context. B pass (#1669): boxes split where
   their cells' runs differ, clumps with clear air, the floor's hue (`shaft_warm` 0.8), motes held in their own box.
