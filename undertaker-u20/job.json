@@ -1,0 +1,22 @@
+{
+ "ok": false,
+ "started": "2026-12-08T17:07:04+00:00",
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.22,
+ "data_center": null,
+ "pod_minutes": 15.08,
+ "terminated": true,
+ "cost_estimate": 0.0553,
+ "month_spend_before": 12.253493462155348,
+ "month_spend_after": 12.253493462155348,
+ "month_cap": 30.0,
+ "wall_s": 911,
+ "error": "the pod never offered SSH",
+ "run": "168",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/48110707455",
+ "branch": "claude/props-undertaker-u20",
+ "request": "requests/render/undertaker-u20.txt",
+ "sha": "a5fcc29452fb1abc7dc199652ae537949427246b",
+ "published": "2026-12-08T17:22:18+00:00"
+}
