@@ -212,7 +212,7 @@ func test_the_wells_rail_holds_a_leaning_man_and_breaks_to_a_thrown_one() -> voi
 	# Leaning: a man walking into it at a stroll.
 	var man := HumanBody.new()
 	lab.add_child(man)
-	man.global_transform = Transform3D(Basis(), b.to_global(Vector3(15.75, upper, 7.5)))
+	man.global_transform = Transform3D(Basis(), b.to_global(Vector3(12.09, upper, 7.5)))
 	await physics_frames(2)
 	man.go_limp()
 	for rb: Variant in man.parts.values():
@@ -226,7 +226,7 @@ func test_the_wells_rail_holds_a_leaning_man_and_breaks_to_a_thrown_one() -> voi
 	# Thrown.
 	var thrown := HumanBody.new()
 	lab.add_child(thrown)
-	thrown.global_transform = Transform3D(Basis(), b.to_global(Vector3(15.95, upper, 10.3)))
+	thrown.global_transform = Transform3D(Basis(), b.to_global(Vector3(12.29, upper, 10.3)))
 	await physics_frames(2)
 	thrown.go_limp()
 	for rb: Variant in thrown.parts.values():
@@ -236,7 +236,7 @@ func test_the_wells_rail_holds_a_leaning_man_and_breaks_to_a_thrown_one() -> voi
 	var chest := b.to_local((thrown.parts[&"chest"] as RigidBody3D).global_position) as Vector3
 	print("  thrown: %d spans broke; he lies at %s; fall %s" % [broke, chest.snappedf(0.01), thrown.last_fall])
 	check(broke >= 1, "a man thrown into it breaks the span he hits (%d)" % broke)
-	check(chest.y < float(b._lv.ground) + 1.2 and chest.x < 15.2, "and goes over, down to the bar room (%s)" % chest.snappedf(0.01))
+	check(chest.y < float(b._lv.ground) + 1.2 and chest.x < 11.54, "and goes over, down to the bar room (%s)" % chest.snappedf(0.01))
 	check(not thrown.last_fall.is_empty(), "a fall from height (#759): %s" % [thrown.last_fall])
 	thrown.queue_free()
 
@@ -371,7 +371,7 @@ func test_saloon_b_has_its_finishes_cornices_and_dust() -> void:
 	var dust := b.get_node_or_null(^"FloorDust") as FloorDust
 	check(dust != null, "dust under the dance floor")
 	if dust:
-		check(dust.rect.size.x > 9.0 and dust.top > 4.7 and dust.bottom < 1.0, "it falls from the dance floor's boards to the bar room's floor (%s, %.2f to %.2f)" % [dust.rect, dust.top, dust.bottom])
+		check(dust.rect.size.x > 6.5 and dust.top > 4.7 and dust.bottom < 1.0, "it falls from the dance floor's boards to the bar room's floor (%s, %.2f to %.2f)" % [dust.rect, dust.top, dust.bottom])
 		dust.stir(Vector3(3.0, 0.0, 6.0))
 		var falling := 0
 		for c in dust.get_children():
@@ -406,11 +406,11 @@ func test_saloon_bs_stage_stands_clear_of_the_panel_with_its_wing_and_dressing_r
 		if id.begins_with("stage/board/"):
 			highest = maxf(highest, box.end.y)
 	print("  stage: %s; its nearest edge z %.2f (the panel ends at %.2f); its top %.3f" % [counts, nearest, gz1, highest])
-	check(int(counts.board) >= 15 and int(counts.joist) >= 12 and int(counts.leg) >= 12 and int(counts.skirt) >= 8, "the stage is built as a floor: %s" % [counts])
+	check(int(counts.board) >= 15 and int(counts.joist) >= 8 and int(counts.leg) >= 12 and int(counts.skirt) >= 8, "the stage is built as a floor: %s" % [counts])
 	check(nearest > gz1 + 0.2, "it and its steps stand clear of the sawn girder's panel (%.2f past %.2f)" % [nearest, gz1])
 	check(absf(highest - top) < 0.005 and absf(highest - float(b._lv.upper) - 0.762) < 0.01, "30 in over the dance floor (%.3f)" % (highest - float(b._lv.upper)))
 	check(int(counts.proscenium) == 4, "two posts, a header and the rod (%d)" % counts.proscenium)
-	# The wing's door and the hall's: one at 1.58 across from room_6's, the public one at 8.43, none behind the stage.
+	# The wing's door and the hall's: one at 1.58 across from room_6's, the public one at 6.6 (#1644: past the stage's steps), none behind the stage.
 	var doors := []
 	for w: Dictionary in spec.walls:
 		if w.id == "dance_back":
@@ -418,7 +418,7 @@ func test_saloon_bs_stage_stands_clear_of_the_panel_with_its_wing_and_dressing_r
 				doors.append(float(o.at))
 		if w.id == "rooms_front":
 			check(absf(float(w.openings[0].at) - 1.58) < 0.01, "room_6's door at 1.58")
-	check(doors == [1.58, 8.43], "the dance hall's doors: the wing's across from the dressing room's, the public one (%s)" % [doors])
+	check(doors == [1.58, 6.6], "the dance hall's doors: the wing's across from the dressing room's, the public one (%s)" % [doors])
 	var leaves := 0
 	for m: StructureMember in b.get_members():
 		if String(m.member_id).begins_with(sid + "dance_back/door_"):
@@ -459,8 +459,8 @@ func test_a_man_walks_from_the_yard_stair_through_the_dressing_room_and_wing_ont
 	var space: PhysicsDirectSpaceState3D = b.get_world_3d().direct_space_state
 	var u := float(b._lv.upper)
 	var route: Array = [Vector2(-0.6, 14.43), Vector2(0.6, 14.43), Vector2(1.68, 14.45), Vector2(1.68, 16.3), Vector2(1.68, 14.45),
-			Vector2(1.68, 12.75), Vector2(1.0, 12.45), Vector2(1.0, 11.9), Vector2(1.3, 11.9), Vector2(2.9, 11.9), Vector2(4.0, 11.75), Vector2(7.2, 11.75),
-			Vector2(8.9, 11.75), Vector2(8.9, 8.0)]
+			Vector2(1.68, 12.75), Vector2(1.0, 12.45), Vector2(1.0, 11.9), Vector2(1.3, 11.9), Vector2(2.9, 11.9), Vector2(4.0, 11.75), Vector2(5.3, 11.75),
+			Vector2(6.85, 11.75), Vector2(6.85, 8.0)]
 	var names := ["landing", "yard door", "hall", "dressing room", "hall", "wing door", "the wing's back", "wing", "wing steps' foot", "stage", "behind the curtain",
 			"stage's side", "steps' foot", "dance floor"]
 	var feet := func(p: Vector2) -> Vector3:
@@ -493,7 +493,7 @@ func test_the_stage_curtain_opens_closes_and_saves() -> void:
 	check(c != null, "the stage has its curtain")
 	if c == null:
 		return
-	var post_gap := 4.9 - 2.0 * 0.12
+	var post_gap := 3.1 - 2.0 * 0.12
 	check(absf(c.width - post_gap) < 0.01 and c.height > 1.9, "it fills the opening between the posts (%.2f x %.2f)" % [c.width, c.height])
 	check(not c.is_open() and c.half_width() > c.width * 0.5, "it hangs shut, its halves past the middle (%.2f of %.2f)" % [c.half_width(), c.width * 0.5])
 	var shut_box := _drawn(c)
@@ -503,7 +503,7 @@ func test_the_stage_curtain_opens_closes_and_saves() -> void:
 	c.finished.connect(func(open: bool) -> void: done.append(open))
 	await wait_until(func() -> bool: return not c.moving(), int((c.travel + 2.0) * 60.0))
 	check(c.is_open() and is_equal_approx(c.amount, 1.0) and done == [true], "drawn open (%.2f, %s)" % [c.amount, done])
-	check(c.half_width() < c.width * 0.12, "its halves packed at the sides (%.2f each)" % c.half_width())
+	check(c.half_width() < c.width * 0.16, "its halves packed at the sides (%.2f each)" % c.half_width())
 	var open_box := _drawn(c)
 	check(open_box.x < shut_box.x * 0.3, "open, the middle of the stage is clear (cloth across %.2f of the middle's %.2f)" % [open_box.x, shut_box.x])
 	check(open_box.y > shut_box.y, "and its folds deepen as it gathers (%.3f, shut %.3f)" % [open_box.y, shut_box.y])
@@ -518,7 +518,7 @@ func test_the_stage_curtain_opens_closes_and_saves() -> void:
 	fresh.from_dict({"open": false})
 	check(not fresh.is_open() and fresh.to_dict() == {"open": false}, "and a shut one shut")
 	fresh.queue_free()
-	check(b.backdrop != null and b.backdrop.painted() and absf(b.backdrop.width - 4.6) < 0.01, "the drop hangs, painted (Salt Creek as the Baron promises it, #960)")
+	check(b.backdrop != null and b.backdrop.painted() and absf(b.backdrop.width - 2.7) < 0.01, "the drop hangs, painted (Salt Creek as the Baron promises it, #960)")
 	var cloth := b.backdrop.get_node(^"Cloth") as MeshInstance3D
 	check(cloth != null and (cloth.material_override as StandardMaterial3D).albedo_texture != null, "its painting on the canvas")
 

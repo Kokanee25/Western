@@ -431,7 +431,7 @@ func test_an_armed_townsman_leaves_cody_be_while_its_held() -> void:
 	# shot down into Earl passes (1.85 m off its line, DeedWatch's 2.2 m: "shot at"), and a man a
 	# cast man shoots at may answer him (#1568, main 6407: he shot Cody). Cody fires down at a man
 	# on the floor from over him: its line meets the floor within ~3 m.
-	var at := f.hall_point("saloon", [14.5, 0.95, 13.3])
+	var at := f.hall_point("saloon", [10.84, 0.95, 13.3])
 	at.y = f.floor_under(at.x, at.z, at.y + 0.3) + 0.05
 	valley.add_child(guard)
 	guard.global_position = at
