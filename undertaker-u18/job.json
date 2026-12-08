@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-08T05:35:26+00:00",
+ "month_spend_before": 11.821952855320887,
+ "month_cap": 30.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "154",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/47992978136",
+ "branch": "claude/undertaker-props-layout-u32oed",
+ "request": "requests/render/undertaker-u18.txt",
+ "sha": "15036372f0d21ba4b4b0143dc4903132be73b71a",
+ "published": "2026-12-08T05:35:31+00:00"
+}
