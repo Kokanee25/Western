@@ -128,11 +128,12 @@ func test_load_leans_and_shortens_steps() -> void:
 	m.free()
 
 
-## Heels down (#1728: a walk on tiptoe on every build): every clip the mocap week is judged by (the two
+## Heels down and soles flat (#1728: a walk on tiptoe on every build; then on the outside edges of
+## the feet, Sean on #1739): every clip the mocap week is judged by (the two
 ## Uthana walks and the four mission stand-ins), cleaned and baked for every build, stands each stance
-## with its sole flat somewhere between heel strike and heel rise, but for a foot its capture puts on
-## its toes (named in tests/mocap/notes.json, "tiptoe"). The retarget's own foot line (the source's
-## ankle-to-toe slope, levelled) is what keeps them down; a sole forced flat at play time would not.
+## with its sole flat along and across somewhere between heel strike and heel rise, but for a foot its
+## capture doesn't stand flat (named in tests/mocap/notes.json, "tiptoe"). The retarget keeps them so
+## (the source's foot line levelled; its roll read where the capture stands it flat), not play time.
 func test_heels_down_every_clip_every_build() -> void:
 	var notes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/mocap/notes.json"))
 	var clips := {"walk_old": "res://assets/animations/walk_old.json", "walk_angry": "res://assets/animations/walk_angry.json"}
@@ -164,3 +165,15 @@ func test_heels_down_every_clip_every_build() -> void:
 			q[f] = (q[f] as Quaternion) * down
 	var m: Dictionary = mc.measure(c, mc.contacts(c, mc.poses(c)))
 	check(MocapClean.tiptoe_runs(m) * 2 > int(m.stance_runs), "the old tiptoe walk fails it (%d of %d stances on tiptoe)" % [MocapClean.tiptoe_runs(m), m.stance_runs])
+	# And across (Sean on #1739): the walk on its outside edges, as CMU's rest frame put every CMU take
+	# (each sole turned ~20 degrees about its length, the left one way, the right the other).
+	c = mc.read(walk)
+	for q: Dictionary in c.frames:
+		q[&"foot_l"] = (q[&"foot_l"] as Quaternion) * Quaternion(Vector3.FORWARD, deg_to_rad(-20.0))
+		q[&"foot_r"] = (q[&"foot_r"] as Quaternion) * Quaternion(Vector3.FORWARD, deg_to_rad(20.0))
+	var p0 := mc.poses(c)
+	var lean := 0.0
+	for side: StringName in [&"l", &"r"]:
+		lean += mc.sole_roll(p0[0], side) * 0.5
+	m = mc.measure(c, mc.contacts(c, p0))
+	check(lean > 10.0 and MocapClean.tiptoe_runs(m) * 2 > int(m.stance_runs), "the walk on its outside edges fails it (rolled %.0f deg out; %d of %d stances)" % [lean, MocapClean.tiptoe_runs(m), m.stance_runs])

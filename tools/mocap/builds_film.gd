@@ -4,6 +4,7 @@ extends "res://tools/mocap/film.gd"
 ## <name>@<build>.json; each man by a card of that build, so the card picks it as in the game); then
 ## each walking on with a man over his shoulder, the load leaned into live (LoadLean). A line a man and
 ## clip of what the game measured (his standing feet's slide, the lowest sole) in builds_check.txt.
+## Each clip whole, then its feet close from the front, behind and the side (#1728).
 ##   xvfb-run -a godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/mocap/builds_film.gd -- \
 ##       --clean=DIR --out=DIR [--only=walk_old,carry_shoulder] [--load=75] [--man=...] [--size=1280x540] [--live-only]
 ## Frames: DIR/frames/%05d.png, 30 a second.
@@ -86,7 +87,9 @@ func _run() -> void:
 			walk = id
 		if skip:
 			continue
-		for view in ["whole", "feet"]:  # every clip's feet close (#1728: heels down)
+		# Every clip's feet close from the front, behind and the side (#1728; Sean on #1739: heels
+		# down, and the soles flat across, not on their outside edges).
+		for view in ["whole", "feet_front", "feet_behind", "feet_side"]:
 			var res: Array = await _play_all(id, datas, nm, view, out, n)
 			n = res[0]
 			if view == "whole":
@@ -103,19 +106,25 @@ func _run() -> void:
 	quit()
 
 
-func _line_up() -> void:
+## The four in a row, turned a little to the camera; for the feet straight on (front and behind)
+## facing +z; for the side, in echelon (each a step further on) so from the side none hides another.
+func _line_up(view := "") -> void:
 	for i in men.size():
 		var m = men[i]
 		m.stop_clip()
 		m.burden.drop()
 		m.global_position = Vector3((i - 1.5) * SPREAD, 0.0, 0.0)
 		m.global_rotation.y = PI * 0.85
+		if view.begins_with("feet"):
+			m.global_rotation.y = PI
+		if view == "feet_side":
+			m.global_position = Vector3((i - 1.5) * 0.5, 0.0, (1.5 - i) * 1.3)
 
 
 ## All four play the clip (each his build's version) from the start, filmed; returns [frames
 ## written, [[slide, lowest sole, off, the clip's own slide] a man]].
 func _play_all(id: StringName, datas: Dictionary, nm: String, view: String, out: String, n: int) -> Array:
-	_line_up()
+	_line_up(view)
 	for f in 12:
 		await physics_frame
 	var len := 0.0
@@ -123,7 +132,7 @@ func _play_all(id: StringName, datas: Dictionary, nm: String, view: String, out:
 	for m in men:
 		len = maxf(len, m.play_clip(id))
 		start.append(m.global_transform)
-	title.text = nm.replace("_", " ") + ("" if view == "whole" else "  (feet)")
+	title.text = nm.replace("_", " ") + ("" if view == "whole" else "  (feet, %s)" % view.trim_prefix("feet_"))
 	var ticks := int((len + 0.4) * Engine.physics_ticks_per_second)
 	var track := []
 	for m in men:
@@ -210,6 +219,15 @@ func _aim_wide(view: String) -> void:
 	if view == "whole":
 		cam.global_position = c + Vector3(1.0, 1.4, 5.6)
 		cam.look_at(c + Vector3(0.0, 0.9, 0.0))
+	elif view == "feet_front":  # they face +z: low, straight at the toes
+		cam.global_position = c + Vector3(0.0, 0.35, 3.6)
+		cam.look_at(c + Vector3(0.0, 0.12, 0.0))
+	elif view == "feet_behind":  # at the heels
+		cam.global_position = c + Vector3(0.0, 0.35, -3.6)
+		cam.look_at(c + Vector3(0.0, 0.12, 0.0))
+	elif view == "feet_side":  # from his right, the echelon across the frame
+		cam.global_position = c + Vector3(-4.4, 0.35, 0.0)
+		cam.look_at(c + Vector3(0.0, 0.12, 0.0))
 	else:
 		cam.global_position = c + Vector3(0.8, 0.6, 3.8)
 		cam.look_at(c + Vector3(0.0, 0.15, 0.0))

@@ -875,8 +875,16 @@ func sole_pitch(pose: Dictionary, side: StringName) -> float:
 	return rad_to_deg(atan2(h.y - t.y, Vector2(h.x - t.x, h.z - t.z).length()))
 
 
-## Heels down (#1728): in each stance (a run of standing frames) the sole comes flat to the floor
-## somewhere between heel strike and heel rise. {"runs": stances, "heel_up": {side: stances whose
+## The sole's roll (degrees): + on its outside edge (the inner edge up), - on its inside edge.
+func sole_roll(pose: Dictionary, side: StringName) -> float:
+	var out := Vector3.RIGHT if side == &"r" else Vector3.LEFT
+	var lat: Vector3 = (pose.G[StringName("foot_" + side)] as Quaternion) * out
+	return -rad_to_deg(asin(clampf(lat.y, -1.0, 1.0)))
+
+
+## Heels down and soles flat (#1728; Sean on #1739: not on their outside edges): in each stance (a
+## run of standing frames) the sole comes flat to the floor, along and across, somewhere between heel
+## strike and heel rise; a frame's tilt is the more of its pitch and its roll. {"runs": stances, "heel_up": {side: stances whose
 ## flattest frame is still over `dial("contact", "flat_deg")` off the floor (on tiptoe, or toes up
 ## the whole stance)}, "flattest": the median stance's flattest pitch (deg), "worst": the worst's}.
 ## A touch shorter than `stance_min_s` (a toe brushing down at a push-off, a take's first frames) isn't
@@ -896,6 +904,9 @@ func soles(ps: Array, on: Dictionary, fps := 30.0) -> Dictionary:
 			if standing:
 				run += 1
 				var p := sole_pitch(ps[i], side)
+				var ro := sole_roll(ps[i], side)
+				if absf(ro) > absf(p):
+					p = ro
 				if absf(p) < best:
 					best = absf(p)
 					best_signed = p

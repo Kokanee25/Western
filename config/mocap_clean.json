@@ -9,7 +9,7 @@
     "d_cutoff_hz": 4.0
   },
   "contact": {
-    "_doc": "A foot stands when its sole is near the floor and slow; on and off at different numbers so it doesn't flicker; blips shorter than min_frames dropped, gaps of fill_frames filled. flat_deg (#1728): heels down: in each stance the sole comes within this many degrees of flat somewhere between heel strike and heel rise, else the stance is on tiptoe (a foot that truly stands on its toes in the capture is named in its notes: \"tiptoe\": \"l\", \"r\" or true); a touch shorter than stance_min_s (a toe brushing down) is not a stance.",
+    "_doc": "A foot stands when its sole is near the floor and slow; on and off at different numbers so it doesn't flicker; blips shorter than min_frames dropped, gaps of fill_frames filled. flat_deg (#1728): heels down and soles flat (Sean on #1739: not on their outside edges): in each stance the sole comes within this many degrees of flat, along and across, somewhere between heel strike and heel rise, else the stance is on tiptoe or an edge (the faults were 13-34 degrees along, 7-27 across) (a foot that truly stands on its toes in the capture is named in its notes: \"tiptoe\": \"l\", \"r\" or true); a touch shorter than stance_min_s (a toe brushing down) is not a stance.",
     "on_height": 0.05,
     "off_height": 0.08,
     "on_speed": 0.55,
@@ -17,7 +17,7 @@
     "min_frames": 3,
     "fill_frames": 2,
     "blend_frames": 4,
-    "flat_deg": 6.0,
+    "flat_deg": 8.0,
     "stance_min_s": 0.25
   },
   "physics": {

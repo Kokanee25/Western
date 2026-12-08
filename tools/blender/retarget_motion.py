@@ -395,10 +395,11 @@ def mat_of(q):
                      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 
 
-def retarget(names, rest, frames, rig, source_name="", calibrate=True):
+def retarget(names, rest, frames, rig, source_name="", calibrate=True, level_soles=True):
     """Our clip from the source's frames: per frame each segment's local quaternion, the root's
     travel and heading, the hips' height. Returns the clip dict (before trimming) and notes.
-    calibrate: take out the rig's fixed turns (config/mocap_rig_calibration.json), if it has any."""
+    calibrate: take out the rig's fixed turns (config/mocap_rig_calibration.json), if it has any.
+    level_soles: each foot's roll levelled where the capture stands it flat (level_soles())."""
     bones = match_bones(names)
     missing = [s for s in rig if s not in bones]
     if "pelvis" not in bones or "thigh_l" not in bones or "thigh_r" not in bones:
@@ -531,8 +532,12 @@ def retarget(names, rest, frames, rig, source_name="", calibrate=True):
     lim = clavicle_limits()
     clav = {c: {"rise": [], "forward": [], "roll": [], "clamped": 0, "q": [], "turn": 0.0}
             for c in CLAVICLES if c in rig and c in bones and "chest" in q_off}
+    foot_g = {"foot_l": [], "foot_r": []}
     for pose in frames:
         g = globals_at(pose)
+        for seg in foot_g:
+            if seg in g:
+                foot_g[seg].append((g[seg], g.get(PARENT[seg], np.eye(3))))
         local = {}
         for seg in rig:
             if seg not in g:
@@ -592,10 +597,81 @@ def retarget(names, rest, frames, rig, source_name="", calibrate=True):
     notes["missing"] = [s for s in missing if s not in CLAVICLES]
     notes["no_clavicles"] = {c: ("still in the source" if c in still else "none in the source")
                              for c in CLAVICLES if c in rig and (c not in clav or c in still)}
+    if level_soles:
+        notes["soles_rolled_deg"] = level_soles_of(out_frames, foot_g, {"foot_l": feet_l, "foot_r": feet_r}, ground, scale,
+                                                   sole_fallback(names))
     clip = {"name": source_name, "fps": FPS, "frames": out_frames, "root": root, "yaw": yaw, "hip_height": hip_height,
             "feet": {"l": [[round(float(c), 4) for c in p] for p in feet_l], "r": [[round(float(c), 4) for c in p] for p in feet_r]},
             "hips_path": hips_path, "hands_path": hands_path, "ground": round(ground, 4), "scale": round(scale, 4)}
     return clip, notes
+
+
+SOLE_FLAT_DEG = 8.0   # a standing foot this near level along its length is flat in the capture
+SOLE_MIN_FRAMES = 9   # flat standing frames a foot needs before its roll is read from them
+
+
+def sole_fallback(names):
+    """The rig family's usual sole roll (config/mocap_rig_calibration.json "soles", from
+    tools/mocap/calibrate_soles.py over its takes): {foot: degrees} for a take that never stands a
+    foot flat (a run on its forefoot), else {}."""
+    if not os.path.exists(CALIBRATION):
+        return {}
+    for fam, v in json.load(open(CALIBRATION)).get("soles", {}).items():
+        if isinstance(v, dict) and v.get("detect") in names:
+            return {k: v[k] for k in ("foot_l", "foot_r") if k in v}
+    return {}
+
+
+def level_soles_of(out_frames, foot_g, feet, ground, scale, fallback=None, stand_height=0.08, stand_speed=0.6):
+    """The sole level across (#1728, Sean on #1739: "they walk on the outside edges of their feet").
+    The foot's line is matched to ours (retarget), but its roll about that line is the source's rest
+    frame's: CMU's rest has the soles turned 7-24 degrees onto their outside edges, so every CMU take
+    walked and stood on them. Where the capture stands a foot flat along its length (standing: low and
+    slow in the source; flat: our foot within SOLE_FLAT_DEG of level heel to toe), its sole is flat
+    across too, so the median roll over those frames is the rest frame's fixed error: it's taken out
+    of every frame as one turn about the foot's own length (g -> g D, as a rig calibration is). A foot
+    the take never stands flat (a run on its forefoot) takes its rig family's usual roll (`fallback`,
+    each CMU subject's own differs: 6-27 degrees) or keeps its capture. Returns {foot: degrees, or
+    "rig N" for the family's, or None}."""
+    fps = FPS
+    out = {}
+    for seg, gs in foot_g.items():
+        pts = feet.get(seg, [])
+        if not gs or len(pts) != len(gs):
+            continue
+        thetas, run, n_flat = [], [], 0
+        for i, (g, gp) in enumerate(gs + [(None, None)]):
+            standing = False
+            if g is not None:
+                a = pts[max(i - 1, 0)]
+                b = pts[min(i + 1, len(pts) - 1)]
+                span = max(min(i + 1, len(pts) - 1) - max(i - 1, 0), 1)
+                v = np.linalg.norm((np.array(b) - np.array(a))[[0, 2]]) * fps / span * scale
+                standing = (pts[i][1] - ground) * scale < stand_height and v < stand_speed
+            if standing:
+                along = g @ np.array([0.0, 0.0, -1.0])  # our foot's line, heel to toe
+                if abs(math.degrees(math.asin(max(-1.0, min(1.0, along[1]))))) <= SOLE_FLAT_DEG:
+                    gx, gy = g @ np.array([1.0, 0.0, 0.0]), g @ np.array([0.0, 1.0, 0.0])
+                    run.append(math.atan2(-gx[1], gy[1]))  # the turn about its length that levels it across
+                continue
+            if run:  # each stance once (a long still stand mustn't outvote the walk's steps)
+                thetas.append(float(np.median(run)))
+                n_flat += len(run)
+                run = []
+        if n_flat >= SOLE_MIN_FRAMES:
+            th = float(np.median(thetas))
+        elif (fallback or {}).get(seg) is not None:
+            th = math.radians(float(fallback[seg]))
+        else:
+            out[seg] = None
+            continue
+        c, s_ = math.cos(th), math.sin(th)
+        D = np.array([[c, -s_, 0.0], [s_, c, 0.0], [0.0, 0.0, 1.0]])
+        for fr, (g, gp) in zip(out_frames, gs):
+            if seg in fr:
+                fr[seg] = quat(gp.T @ g @ D)
+        out[seg] = round(math.degrees(th), 1) if n_flat >= SOLE_MIN_FRAMES else "rig %.1f" % math.degrees(th)
+    return out
 
 
 # --- Trimming and the feet ------------------------------------------------------------------------
