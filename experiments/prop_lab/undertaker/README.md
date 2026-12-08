@@ -488,6 +488,16 @@ U19's critic (`results/2026-12-08_undertaker_u19/critic.md`, GPU $0.074, the bui
 - **The sawdust heaps** ("flat brown stepped plaques, placeholder tiles"): baked, model `sawdust_heaps` (parts Wet, Pale:
   `_lobe`s and `_crumbs` as melt_sawdust's; `sawdust_melt`, `sawdust_dry`), the kit's three stacked boxes gone; the members,
   places and bodies as before.
+- **Sean's showroom review (2026-12-08)**: (1) the casket "a flat silhouette": `casket_nap` lifted to charcoal (0.092, never
+  black), a nap's grain along its panels, edges rubbed grey (wear 0.9), dust on what faces up (`dust`, new in metal.py's
+  coat: up-facing, soft drifts), rough 0.84 so the bevels take a soft sheen. (2) the trestles "float a hair": **a placement
+  gap, not only the shadow**: the legs were turned 14 deg square-cut, so each foot met the boards on its outer edge, and
+  `KitProp._set_down` stands a prop on its members' foot middles (1.2 cm under the origin): the prop rose 1.2 cm and each
+  foot's inner half stood ~7 mm clear. The baked legs sheared, not turned (feet and tops level, at the member's foot middle):
+  the sole now sits on the boards. The bier draws the same trestles. Whatever contact shadow remains is art's light.
+  (3) the showroom tidy: its pale sawdust heap (`show_sawdust`) swept back to the workroom's floor (4.05, 6.2), the same body
+  (#1741). No new display props (each a body: #1741); it keeps the order counter, book, ink, a chair, the sample board of
+  handles and plates, the linens and the price board.
 
 ## What stands in, and what's open (written before the judging)
 

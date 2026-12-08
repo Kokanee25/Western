@@ -399,7 +399,14 @@ def _trestle(x, tag, prefix):
     parts = [(box("%sBeam_%s" % (prefix, tag), [0.1, 0.07, 0.56], (x, H - 0.035, 0), bevel=0.006), "pine_worn_z")]
     for s, n in ((-1, "a"), (1, "b")):
         leg = box("l", [0.07, H, 0.05], (0, 0, 0), bevel=0.005)
+        ly = [v[1] for v in leg.verts]
         leg = moved(leg, -s * 14.0, (1, 0, 0), at=(x, H * 0.5 - 0.02, s * 0.2), name="%sLeg_%s%s" % (prefix, tag, n))
+        # (#1738, Sean's showroom review: the trestles "float a hair off the floor": a splayed leg turned square meets the
+        # boards on one edge, and KitProp._set_down stands the prop on its member's foot middle (1.2 cm under the origin),
+        # so each foot's inner half stood ~7 mm clear. The legs sheared, not turned: the feet cut level, as a joiner cuts
+        # them, at that middle's height, and the tops level under the beam.)
+        c14 = math.cos(math.radians(14.0))
+        leg.verts = [(v[0], H * 0.5 - 0.02 + y0 * c14, v[2]) for v, y0 in zip(leg.verts, ly)]
         bits = [leg]
         if n == "a":
             # the A's brace: a board across both legs, 18 cm up, nailed to their outer faces

@@ -438,8 +438,12 @@ FINISHES = {
     # (#1738, U19's critic on `casket_broadcloth`: still "smooth black lacquer, a hard gloss sheen on the lid, no weave"): a
     # nap that scatters the lamp (rough 0.93, the bake's cavities rougher still), a charcoal black not a void, so the
     # casket's form shows, and a fine twill-like mottle (a nap's tufts) that reads as cloth from the showroom's door.
-    "casket_nap": {"kind": "coat", "color": (0.072, 0.069, 0.074), "under": (0.24, 0.23, 0.235), "rust": 0.0,
-                   "rough": 0.93, "metal": 0.0, "wear": 0.7, "mottle": 0.8, "mottle_scale": 420.0, "flecks": 0.25},
+    # (#1738, Sean's showroom review: "a flat silhouette: a very dark charcoal, never pure black, with grain, dust and edge
+    # wear so the panels and bevels catch light"): lifted to charcoal, the nap's grain a fine streak along each panel, the
+    # edges rubbed to grey, a little dust on what faces up, and a soft sheen (0.84) the lamp draws along a bevel.
+    "casket_nap": {"kind": "coat", "color": (0.092, 0.088, 0.090), "under": (0.30, 0.29, 0.285), "rust": 0.0,
+                   "rough": 0.84, "metal": 0.0, "wear": 0.9, "mottle": 0.6, "mottle_scale": 420.0, "flecks": 0.2,
+                   "grain": 0.35, "grain_dark": 0.7, "grain_fine": 90.0, "grain_detail": 2.0, "dust": 0.45},
     # (#1721, U18's critic: the casket's handles "small dark bars, invisible against the black"; the reference's "bright silver
     # bar handles, its most visible feature"): silver plate kept bright on a casket for sale, a little tarnish in the hollows.
     "silver_bright": {"kind": "plate", "color": (0.76, 0.75, 0.73), "under": (0.88, 0.88, 0.86), "rust": 0.0,
@@ -645,6 +649,13 @@ def _node_tree(mat, look, img, mode):
             base = g.mix(lit, base, look["under"])
             drk = g.maprange(vf.outputs["Color"], 0.3, 0.12, 0.0, look["flecks"])
             base = g.mix(drk, base, tuple(c * 0.55 for c in look["color"]))
+        if look.get("dust"):
+            # (#1738) Dust settled on what faces up (Blender's +Z, the game's up), in soft drifts: a pale grey over the colour.
+            nz = g.N.new("ShaderNodeSeparateXYZ")
+            g.L.new(geo.outputs["Normal"], nz.inputs[0])
+            up = g.maprange(nz.outputs["Z"], 0.55, 0.95)
+            dd = g.math("MULTIPLY", up, g.maprange(g.noise(obj, 9.0, 4.0), 0.35, 0.7, 0.2, look["dust"]), True)
+            base = g.mix(dd, base, look.get("dust_tone", (0.26, 0.25, 0.23)))
         if look.get("tarnish"):
             base = g.mix(g.math("MULTIPLY", cav, look["tarnish"]), base, (0.22, 0.15, 0.07))
         if look.get("craze"):
