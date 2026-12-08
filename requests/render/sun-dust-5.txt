@@ -1,0 +1,5 @@
+# #1669 check: the motes at gain 5 (saloon B's door at 16:00, off and full, and the film).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_16 --views=door --hour=16 --variants=off:sun_dust=2;full:sun_dust=0
+@godot --path . --rendering-driver vulkan --fixed-fps 30 -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/film_shot --views=door --hour=16 --film=$OUT/frames --film-secs=12
+@encode $OUT/frames $OUT/motes.mp4 30
+@post 1669
