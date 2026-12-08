@@ -2270,7 +2270,7 @@
 					"at": [
 						7.6,
 						-2.67,
-						14.42
+						14.36
 					],
 					"facing": 0
 				},
@@ -2536,6 +2536,17 @@
 					],
 					"facing": 0,
 					"use": "the dead's mourning card on its easel"
+				},
+				{
+					"id": "crape_mirror",
+					"kit": "crape_mirror",
+					"at": [
+						3.19,
+						1.6,
+						3.35
+					],
+					"facing": 270,
+					"use": "the parlour's looking glass draped in crape"
 				},
 				{
 					"id": "flowers",
@@ -3352,16 +3363,16 @@
 					},
 					"r": [
 						0.0,
-						0.75
+						0.7
 					],
-					"n": 5,
+					"n": 3,
 					"ml": [
-						8.0,
-						30.0
+						4.0,
+						12.0
 					],
 					"props": true,
 					"over": 1.1,
-					"_doc": "on the table's zinc: scrubbed after every one and still stained (judge r1: 'the table is spotless')"
+					"_doc": "on the table's zinc: scrubbed after every one and still stained (judge r1: 'the table is spotless'; #1709, U17's critic: five big ones read as 'decal stains': three, smaller)"
 				},
 				{
 					"what": "splash",

@@ -249,6 +249,33 @@ def _plate(x, y, z, w, d, finish, name="Plate"):
     return (box(name, [w, 0.004, d], (x, y + 0.002, z), bevel=0.0015), finish)
 
 
+def _cloth_trim(outline, h, y_lid):
+    """(#1709, U17's critic: the cloth casket "a flat matte slab, no trim; the nameplate a sticker") The covered casket's
+    trimming as the 1880s catalogues sold it: a row of silver-headed tacks under the moulding and over the plinth, a
+    silvered gimp braid along under the top row; on the lid, a row of tacks round its panel and a braid at the crown's foot."""
+    face = WALL * 0.5
+    tacks, braid, lid_tacks, lid_braid = [], [], [], []
+    ring = grow(outline, face + 0.0015)
+    for y in (WALL + h - 0.058, 0.088):
+        pts, _ = ring_points(ring, 26)
+        for p in pts:
+            tacks.append(blob("t", (p[0], y, p[1]), (0.0052, 0.0052, 0.0052), rings=3, sides=6))
+    pts, _ = ring_points(grow(outline, face + 0.002), 60)
+    pts = [(p[0], WALL + h - 0.047, p[1]) for p in pts]
+    braid.append(tube("b", pts + [pts[0]], [0.0042] * (len(pts) + 1), 6))
+    big = np.asarray(grow(outline, 0.02), float)
+    c = big.mean(axis=0)
+    yt = y_lid + 0.026
+    pts, _ = ring_points([tuple(c + (q - c) * 0.925) for q in big], 26)
+    for p in pts:
+        lid_tacks.append(blob("t", (p[0], yt + 0.0012, p[1]), (0.0052, 0.004, 0.0052), rings=3, sides=6))
+    pts, _ = ring_points([tuple(c + (q - c) * 0.86) for q in big], 60)
+    pts = [(p[0], yt + 0.003, p[1]) for p in pts]
+    lid_braid.append(tube("b", pts + [pts[0]], [0.0042] * (len(pts) + 1), 6))
+    return [(merged("Tacks", tacks), "silver"), (merged("Braid", braid), "fringe"),
+            (merged("LidTacks", lid_tacks), "silver"), (merged("LidBraid", lid_braid), "fringe")]
+
+
 def _base(outline, finish):
     return (prism("Base", outline, 0.0, WALL), finish)
 
@@ -259,7 +286,7 @@ def coffin_parts(kind):
     elif kind == "coffin_hex_open":  # (#1487: stained it read near-black in the parlour; the target's is a pale pine box)
         outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", "silver", 3
     elif kind == "coffin_rect":
-        outline, h, wood, trim, n = N.RECT, N.RECT_H, "casket_cloth", "silver", 3
+        outline, h, wood, trim, n = N.RECT, N.RECT_H, "broadcloth", "silver", 3   # (#1709: `casket_cloth` read a matte slab)
     elif kind == "coffin_pine":
         outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", None, 0  # (#1477) the stock coffin, planed pine not yet stained
     else:
@@ -277,6 +304,12 @@ def coffin_parts(kind):
     parts.append(lid)
     xs = [p[0] for p in outline]
     px = min(xs) + (max(xs) - min(xs)) * 0.33
+    if kind == "coffin_rect":
+        parts += _cloth_trim(outline, h, WALL + h)
+        # (#1709: the plate "a sticker": a raised plate on its bed, its edge bevelled, standing 9 mm proud of the crown)
+        parts.append((merged("Plate", [box("bed", [0.23, 0.003, 0.105], (px, top + 0.0015, 0.0), bevel=0.001),
+                                       box("plate", [0.2, 0.006, 0.08], (px, top + 0.006, 0.0), bevel=0.0025)]), trim))
+        return parts
     parts.append(_plate(px, top, 0.0, 0.2 if kind != "coffin_child" else 0.12, 0.08 if kind != "coffin_child" else 0.06, trim))
     return parts
 
@@ -456,7 +489,7 @@ def bier():
 def embalming():
     """The tray: sheet zinc on the table's top, its floor sloped a degree to the foot (+x), a rim raised 4.5 cm on
     the sides and head (2.5 at the foot) with a rolled edge; the drain's iron rose at the foot and its pipe."""
-    L, W, H = 1.9, 0.62, 0.84
+    L, W, H = N.EMBALM_TABLE
     tl = math.tan(math.radians(1.0))
     x0, x1 = -L * 0.5 + 0.02, L * 0.5 - 0.02
     z0, z1 = -W * 0.5 + 0.02, W * 0.5 - 0.02
@@ -483,7 +516,7 @@ def embalming():
     drain = merged("Drain", [lathe("rose", [(0.0, fy(dx) - 0.004), (0.055, fy(dx) - 0.004), (0.058, fy(dx) + 0.003), (0.046, fy(dx) + 0.005),
                                             (0.022, fy(dx) - 0.012), (0.0, fy(dx) - 0.014)], 20, at=(dx, 0, 0)),
                              tube("pipe", [(dx, H - 0.01, 0.0), (dx, 0.62, 0.0), (dx + 0.03, 0.54, 0.0), (dx + 0.03, 0.47, 0.0)], [0.018] * 4, 10)])
-    metal.export_baked("embalming_table", [(tray, "zinc_scrubbed"), (drain, "cast_iron")], size=1024, recalc_normals=True)
+    metal.export_baked("embalming_table", [(tray, "zinc_tray"), (drain, "cast_iron")], size=1024, recalc_normals=True)
 
 
 # === The ice bin =================================================================================================
@@ -673,7 +706,17 @@ def pump():
     into the jar. Prop space: the table's top at N.PUMP_TABLE[2], the pump at N.PUMP_AT (members U1's)."""
     T = N.PUMP_TABLE[2]
     bx, bz = N.PUMP_AT
-    R, H = N.PUMP_R, N.PUMP_H
+    # (#1709, U17's critic: "far too large for the little table ... reads as a coffee urn": drawn as before and shrunk
+    # about its foot, `N.PUMP_SCALE` (the hand pumps of the trade's catalogues stood a foot high), its hose's ends with it)
+    R = 0.075
+    k = N.PUMP_SCALE
+
+    def P(x, y, z):
+        return (bx + (x - bx) * k, T + (y - T) * k, bz + (z - bz) * k)
+
+    def shrunk(part):
+        out = Part(part.name, part.smooth)
+        return out.add([P(*v) for v in part.verts], part.faces, part.gco)
     body = lathe("Barrel", [(0.0, T), (R + 0.004, T), (R + 0.004, T + 0.03), (R - 0.006, T + 0.05), (R - 0.008, T + 0.2), (R - 0.004, T + 0.28),
                             (R + 0.004, T + 0.33), (R + 0.004, T + 0.36), (0.0, T + 0.36)], 20, at=(bx, 0, bz))
     spout = tube("spout", [(bx, T + 0.31, bz + R - 0.02), (bx, T + 0.315, bz + R + 0.04), (bx, T + 0.30, bz + R + 0.09), (bx, T + 0.27, bz + R + 0.12)],
@@ -691,7 +734,9 @@ def pump():
                              tube("arm", [(bx + 0.03, T + 0.5, bz), (bx - 0.05, T + 0.5, bz), (bx - 0.13, T + 0.54, bz), (bx - 0.2, T + 0.6, bz),
                                           (bx - 0.26, T + 0.62, bz), (bx - 0.31, T + 0.6, bz)], [0.014, 0.015, 0.015, 0.014, 0.013, 0.013], 10)])
     grip = tube("Grip", [(bx - 0.29, T + 0.607, bz), (bx - 0.36, T + 0.56, bz), (bx - 0.4, T + 0.5, bz)], [0.019, 0.021, 0.019], 10)
-    # the hose coiled flat (three loops), its outer end to the lower port, its inner end up over the loops and off the front
+    body, caps, lever, grip = shrunk(body), shrunk(caps), shrunk(lever), shrunk(grip)
+    # the hose coiled flat (three loops), its outer end to the lower port, its inner end up over the loops and lying
+    # out to the table's front edge, the nozzle just over it (#1709: dropped to the floor it read "a red wire")
     cx, cz, ro = N.PUMP_COIL
     y = T + 0.0125
     coil = []
@@ -703,18 +748,19 @@ def pump():
         rr = ro - 0.026 * turns * t
         coil.append((cx + math.cos(a) * rr, y + 0.0008 * math.sin(i * 1.7), cz + math.sin(a) * rr))
     ex, _, ez = coil[-1]
-    inner = [(ex, y, ez), (ex + 0.015, y + 0.03, ez + 0.03), (cx + 0.02, y + 0.04, cz + ro + 0.02), (cx + 0.04, y + 0.02, N.PUMP_TABLE[1] * 0.5 + 0.02),
-             (cx + 0.05, T - 0.04, N.PUMP_TABLE[1] * 0.5 + 0.04), (cx + 0.06, T - 0.25, N.PUMP_TABLE[1] * 0.5 + 0.05),
-             (cx + 0.04, T - 0.45, N.PUMP_TABLE[1] * 0.5 + 0.07), (cx + 0.0, 0.05, N.PUMP_TABLE[1] * 0.5 + 0.12), (cx - 0.08, 0.015, N.PUMP_TABLE[1] * 0.5 + 0.18)]
+    edge = N.PUMP_TABLE[1] * 0.5
+    inner = [(ex, y, ez), (ex + 0.015, y + 0.026, ez + 0.03), (cx + 0.03, y + 0.03, cz + ro + 0.01), (cx + 0.08, y + 0.004, edge - 0.06),
+             (cx + 0.14, y, edge - 0.025), (cx + 0.19, y - 0.002, edge + 0.005), (cx + 0.215, T - 0.035, edge + 0.025)]
     sx0, _, sz0 = coil[0]
-    outer = [(bx + R + 0.02, T + 0.08, bz + 0.02), (bx + R + 0.06, T + 0.05, bz + 0.04), (sx0 - 0.03, y + 0.01, sz0 - 0.03), (sx0, y, sz0)]
+    outer = [P(bx + R + 0.02, T + 0.08, bz + 0.02), P(bx + R + 0.06, T + 0.05, bz + 0.04), (sx0 - 0.03, y + 0.01, sz0 - 0.03), (sx0, y, sz0)]
     jx, jz = N.PUMP_JAR
-    suction = [(bx + R + 0.015, T + 0.258, bz - 0.03), (bx + R + 0.05, T + 0.33, bz - 0.06), (jx - 0.05, T + 0.38, jz), (jx, T + 0.36, jz), (jx, T + 0.25, jz)]
-    hoses = [tube("coil", coil, [0.0115] * len(coil), 10), tube("inner", inner, [0.0115] * len(inner), 10), tube("outer", outer, [0.0115] * len(outer), 10),
-             tube("suction", suction, [0.01] * len(suction), 10),
-             lathe("nozzle", [(0.0, 0.0), (0.008, 0.0), (0.014, 0.06), (0.0, 0.06)], 8, at=(cx - 0.12, 0.012, N.PUMP_TABLE[1] * 0.5 + 0.2), axis="z")]
-    metal.export_baked("embalming_pump", [(merged("Barrel", [body]), "brass_old"), (caps, "brass"), (lever, "cast_iron"), (merged("Grip", [grip]), "turned_wood"),
-                                          (merged("Tubes", hoses, smooth=True), "rubber_red")], size=1024, recalc_normals=True)
+    suction = [P(bx + R + 0.015, T + 0.258, bz - 0.03), P(bx + R + 0.05, T + 0.33, bz - 0.06), (jx - 0.05, T + 0.3, jz), (jx, T + 0.29, jz), (jx, T + 0.22, jz)]
+    hr = 0.0095   # (#1709) a half-inch tube: at 23 mm across the hose read as thick as the pump's spout
+    hoses = [tube("coil", coil, [hr] * len(coil), 10), tube("inner", inner, [hr] * len(inner), 10), tube("outer", outer, [hr] * len(outer), 10),
+             tube("suction", suction, [0.008] * len(suction), 10),
+             lathe("nozzle", [(0.0, 0.0), (0.004, 0.0), (0.007, 0.035), (0.011, 0.05), (0.0, 0.05)], 8, at=(cx + 0.215, T - 0.085, edge + 0.025), axis="y")]
+    metal.export_baked("embalming_pump", [(merged("Barrel", [body]), "brass_old"), (caps, "brass_old"), (lever, "cast_iron"), (merged("Grip", [grip]), "turned_wood"),
+                                          (merged("Tubes", hoses, smooth=True), "rubber_old")], size=1024, recalc_normals=True)
 
 
 def carboy():
@@ -1900,11 +1946,101 @@ def floor_litter():
                        size=1024, recalc_normals=True, fill=True)
 
 
+# === The parlour's wall: the hair wreath and the mirror in crape (#1709) =============================================
+def _frame(name, w, h, rail, depth, slip=0.012):
+    """A moulded picture frame in prop space (x across, y up, its back on z 0): four rails, a gilt slip inside."""
+    rails = [box("t", [w, rail, depth], (0, h * 0.5 - rail * 0.5, depth * 0.5), bevel=0.006),
+             box("b", [w, rail, depth], (0, -h * 0.5 + rail * 0.5, depth * 0.5), bevel=0.006),
+             box("l", [rail, h - 2 * rail, depth], (-w * 0.5 + rail * 0.5, 0, depth * 0.5), bevel=0.006),
+             box("r", [rail, h - 2 * rail, depth], (w * 0.5 - rail * 0.5, 0, depth * 0.5), bevel=0.006)]
+    iw, ih = w - 2 * rail, h - 2 * rail
+    gilt = [box("s", [iw, slip, 0.01], (0, ih * 0.5 - slip * 0.5, depth - 0.006)), box("s", [iw, slip, 0.01], (0, -ih * 0.5 + slip * 0.5, depth - 0.006)),
+            box("s", [slip, ih - 2 * slip, 0.01], (-iw * 0.5 + slip * 0.5, 0, depth - 0.006)), box("s", [slip, ih - 2 * slip, 0.01], (iw * 0.5 - slip * 0.5, 0, depth - 0.006))]
+    return (merged(name, rails), "coffin_wood"), (merged(name + "Slip", gilt), "brass_old")
+
+
+def hair_wreath():
+    """The hair wreath under glass (#1181; U17's critic: "a red square"): a deep walnut shadow box, a gilt slip, a cream
+    silk ground, and on it the wreath as the mourning workers made it: a horseshoe open at the top, of loops of a family's
+    hair worked over wire (each loop a petal), mid brown, with five flowers of fairer hair and a bow at its foot."""
+    W = N.WREATH_W
+    frame, slip = _frame("Frame", W, W, 0.06, 0.07)
+    ground = (box("Ground", [W - 0.1, W - 0.1, 0.006], (0, 0, 0.012)), "satin")
+    rng = random.Random(1709)
+    loops, flowers = [], []
+    R = 0.17
+    for k in range(64):
+        a = math.radians(115 + k * (310 / 63))   # from beside the top gap round the bottom to the other side
+        for ring, out in ((R - 0.022, -1), (R, 1), (R + 0.022, 1)):
+            ln = rng.uniform(0.026, 0.036)
+            wd = rng.uniform(0.008, 0.012)
+            tilt = a + out * rng.uniform(0.3, 0.9) * (1 if k % 2 else -1)
+            cx, cy = math.cos(a) * ring, math.sin(a) * ring
+            pts = []
+            for j in range(11):
+                t = j / 10 * 2 * math.pi
+                u, v = (1 - math.cos(t)) * 0.5 * ln, math.sin(t) * wd * 0.5
+                pts.append((cx + math.cos(tilt) * u - math.sin(tilt) * v, cy + math.sin(tilt) * u + math.cos(tilt) * v, 0.03 + 0.008 * math.sin(t * 0.5)))
+            loops.append(tube("l", pts, [0.0024] * len(pts), 5))
+    for a in (150, 205, 270, 335, 30):
+        fx, fy = math.cos(math.radians(a)) * R, math.sin(math.radians(a)) * R
+        for p_ in range(7):
+            t0 = p_ / 7 * 2 * math.pi
+            pts = [(fx + math.cos(t0 + d * 0.5) * 0.028 * math.sin(d * math.pi / 2), fy + math.sin(t0 + d * 0.5) * 0.028 * math.sin(d * math.pi / 2), 0.042 + 0.006 * math.sin(d * math.pi / 2))
+                   for d in np.linspace(0, 2, 9)]
+            flowers.append(tube("f", pts, [0.0028] * len(pts), 5))
+        flowers.append(blob("c", (fx, fy, 0.046), (0.01, 0.01, 0.006), rings=3, sides=6))
+    for s_ in (-1, 1):   # the bow at its foot
+        pts = [(0, -R, 0.045), (s_ * 0.03, -R + 0.02, 0.048), (s_ * 0.05, -R, 0.046), (s_ * 0.03, -R - 0.016, 0.046), (0, -R, 0.045)]
+        flowers.append(tube("bow", pts, [0.004] * 5, 6))
+        flowers.append(tube("end", [(0, -R, 0.045), (s_ * 0.02, -R - 0.05, 0.044), (s_ * 0.03, -R - 0.09, 0.043)], [0.0035] * 3, 6))
+    metal.export_baked("hair_wreath", [frame, slip, ground, (merged("Wreath", loops), "hair_brown"), (merged("Flowers", flowers), "hair_fair")],
+                       size=1024, recalc_normals=True, fill=True)
+
+
+def crape_mirror():
+    """A parlour glass draped in crape (#1709; the period's custom, the house's mirrors covered while the dead lay in it):
+    a walnut frame with a gilt slip, black crepe brought over its top and swagged across the glass, its two tails falling
+    down the sides past the frame's foot, gathered at the corners in rosettes."""
+    w, h = N.MIRROR_W, N.MIRROR_H
+    frame, slip = _frame("Frame", w, h, 0.07, 0.035)
+    top = h * 0.5
+    zf = 0.045
+    rng = random.Random(1710)
+    ph = [rng.uniform(0, 6.28) for _ in range(4)]
+
+    def over(u, v):   # over the top rail from behind, down its face
+        x = -w * 0.5 - 0.01 + u * (w + 0.02)
+        a = v * math.pi * 0.5
+        return (x, top - 0.01 + math.sin(a) * 0.022 + 0.004 * math.sin(u * 23 + ph[0]), 0.004 + (zf - 0.004) * (1 - math.cos(a)) + 0.0)
+
+    def swag(u, v):   # swagged across the glass: deepest in the middle, folds gathered to the corners
+        x = (-w * 0.5 + 0.03 + u * (w - 0.06))
+        sag = 0.05 + 0.15 * math.sin(math.pi * u)
+        fold = math.sin(u * 9 * math.pi + ph[1]) ** 2 * (0.004 + 0.014 * v)
+        return (x, top - 0.01 - v * sag + 0.008 * math.sin(u * 17 + ph[2]) * v, zf + fold + 0.004 * v)
+
+    def tail(s_):
+        def f(u, v):
+            spread = 0.09 + 0.05 * v
+            x = s_ * (w * 0.5 - 0.035) + (u - 0.5) * spread
+            fold = math.sin(u * 4 * math.pi + v * 2 + ph[3]) * (0.004 + 0.01 * v)
+            return (x, top - 0.02 - v * (h + 0.14) - 0.02 * math.sin(u * math.pi) * v, zf + 0.008 + fold)
+        return f
+
+    crape = [skin("over", over, 40, 3, 0.0018), skin("swag", swag, 60, 8, 0.0018), skin("tl", tail(-1), 10, 16, 0.0018), skin("tr", tail(1), 10, 16, 0.0018)]
+    roses = [blob("rose", (s_ * (w * 0.5 - 0.035), top - 0.025, zf + 0.025), (0.045, 0.045, 0.022), rings=5, sides=12, noise=0.35, seed=k)
+             for k, s_ in enumerate((-1, 1))]
+    metal.export_baked("crape_mirror", [frame, slip, (merged("Crape", crape), "crepe"), (merged("Rosettes", roses), "crepe")],
+                       size=1024, recalc_normals=True)
+
+
 JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern,
         "ice_tools": ice_tools, "melt_sawdust": melt_sawdust, "shavings": shavings, "lids_leaning": lids_leaning,
         "zinc_pail": zinc_pail, "linens": linens, "price_board": price_board, "handle_board": handle_board, "coffin_half": coffin_half, "clamp_rack": clamp_rack,
         "bench_tools": bench_tools, "boards_leaning": boards_leaning, "tool_rack": tool_rack, "coffin_carcass": coffin_carcass,
-        "shavings_drift": shavings_drift, "saw_horse": saw_horse, "broom": broom, "floor_litter": floor_litter, "coffin_bench": coffin_bench}
+        "shavings_drift": shavings_drift, "saw_horse": saw_horse, "broom": broom, "floor_litter": floor_litter, "coffin_bench": coffin_bench,
+        "hair_wreath": hair_wreath, "crape_mirror": crape_mirror}
 
 
 def build():
