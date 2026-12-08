@@ -155,7 +155,8 @@ var strip_dir := ""
 ## the hidden drawn fingers of the men already made, told of their moves or not) and `lean_pose`, each
 ## alternated
 ## by `_switch_ab`, each frame's wall clock kept for the p99 and the max. --native-pose-ab (step 15, #1714):
-## `native_pose`, the library men's pose native (PoseCore) or the script's.
+## `native_pose`, the library men's pose native (PoseCore) or the script's. --native-look-ab (step 16, #1717):
+## Senses' `native_look`, the look's maths native (LookCore) or the script's.
 var tick_abs: Array[String] = []
 
 
@@ -254,6 +255,8 @@ func _initialize() -> void:
 			tick_abs.append("lean_pose")
 		elif a == "--native-pose-ab":
 			tick_abs.append("native_pose")
+		elif a == "--native-look-ab":
+			tick_abs.append("native_look")
 		elif a.begins_with("--dead="):
 			dead = int(a.substr(7))
 		elif a.begins_with("--ab-blocks="):
@@ -1304,6 +1307,8 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 			hb.lean_pose = on
 		elif which == "native_pose":
 			hb.native_pose = on
+		elif which == "native_look":
+			se.native_look = on
 		else:
 			settings.people_threads = on
 		await _frames(10)
@@ -1334,6 +1339,7 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 		_quiet_fingers(true)
 	hb.lean_pose = true
 	hb.native_pose = true
+	se.native_look = true
 	settings.people_threads = was_threads
 	prof.roll()
 	prof.on = false

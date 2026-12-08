@@ -286,6 +286,43 @@ func test_the_native_pose_is_the_scripts() -> void:
 	print("  native pose against the script's, worst: %s" % worst_all)
 
 
+## The look's maths native (`Senses.look_core`, sixty-people step 16) against the script's, over the
+## six wounded men of `_run` looking at each other for 1.5 s: what each standing man makes of every
+## other standing (his awareness, seen, the time his looks took in) and his bones, exactly the same.
+func test_the_native_look_is_the_scripts() -> void:
+	if Senses.look_core == null:
+		check(true, "no plugin: the script's look only")
+		return
+	Senses.native_look = true
+	await _run(true)  # (the first in a process isn't the same as the next: what loads takes its time)
+	var looks_before: int = Senses.look_core.looks
+	var on: Array = await _run(true)
+	var looks_on: int = int(Senses.look_core.looks) - looks_before
+	Senses.native_look = false
+	var off: Array = await _run(true)
+	Senses.native_look = true
+	check(looks_on > 30, "the native looked (%d looks)" % looks_on)
+	var aware := 0
+	var standing := 0
+	for i in on.size():
+		if on[i][0]:
+			continue  # (a man down is a ragdoll: his fall isn't the same twice)
+		standing += 1
+		var a: Array = (on[i][10] as Array).duplicate()
+		var b: Array = (off[i][10] as Array).duplicate()
+		for o in range(on.size() - 1, -1, -1):
+			if on[o][0]:  # (nor how plainly the others see him lying)
+				a.remove_at(o)
+				b.remove_at(o)
+		check_eq(var_to_str(a), var_to_str(b), "man %d: what he made of each man, the same" % i)
+		check_eq(var_to_str(on[i][9]), var_to_str(off[i][9]), "man %d: his bones, the same" % i)
+		for k: Array in a:
+			if float(k[0]) > 0.0:
+				aware += 1
+	check(standing >= 3, "most still standing (%d)" % standing)
+	check(aware > 6, "they took each other in (%d pairs aware)" % aware)
+
+
 ## Five men on their clips for 3 s (see above); each's state at the end.
 func _run_lib() -> Array:
 	PeopleGrid.invalidate()
