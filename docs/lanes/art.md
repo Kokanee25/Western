@@ -16,7 +16,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Our own sky** (#918, under the real look; LAYOUT "src/render" "The real sky"): `RealSky`, physically based (sun,
   moon by date with day 1 full, stars), lights the world from it, one sheet of cloud (`RealSky.set_coverage`), the far land.
   Dials `config/looks/real_sky.json`. Weather (#947) is after the slice.
-- **Over budget:** saloon B's gallery 7.5 ms render CPU at Sean's (lavapipe; 5.6 before #1644 narrowed it, same container); the undertaker's embalming_shelves 9.6-11.8 (GPU).
+- **Over budget:** saloon B's gallery 7.5 ms render CPU at Sean's (lavapipe; 5.6 before #1644); the undertaker's embalming_shelves 9.6-11.8 (GPU).
 - **Goldens stale on main** (69 of 84 fail; the gun's pose): re-approve view by view, never in a blanket.
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
   `docs/concept/judge/MATERIAL.md`): a swatch passes at "game" or better with no tile tell. Cheap judge
@@ -27,9 +27,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Buildings in mission order** (#765): doctor's office done, in his paints (`experiments/building_lab/doctor/`,
   `RECIPE.md`); **the jail done** (#811, steps 1-6; `experiments/building_lab/jail/` README, on its valley lot).
   **The general store (#858): steps 1-3 done**
-  (`experiments/building_lab/store/` README: render CPU 1.5-2.4 ms, cellar 5.4 over; the rear's gabled wing and the dark brackets are Sean's calls).
-  (`experiments/building_lab/store/` README: bodies 38,185 of 65,536; render CPU 1.5-2.4 ms (cellar 5.4, over); its cellar dug in the valley (#1266); the rear's gabled wing is Sean's call). **Lit** (#1053): a `Storefront` (PARTS.md), RealLook `exposure_indoor` 2.8 (#1639; 1.7 #1053), a pale beaded ceiling. **Hollis's** (#1074): pale posts and beams, A. P. HOLLIS gilded on the show windows (`Storefront.gilt`), kit goods in the windows (real stock #1076); the dark brackets are Sean's call;
-  saloon B is Fable's (#848: step 1 done, below).
+  (`store/` README; its cellar 5.4 ms over; the rear wing and the brackets are Sean's calls).
 - **The church** (#1203, `church/` README r7): open truss nave. Open: #1217 (ceiling), #1202 q2 (pews).
 - **The hotel** (#1220, #1226, #1247; `hotel/` README, `make_spec.py`): layout A and the kitchen wing built in the lab (15.7k members, cap 16k); P7-P9 approved; `results/2026-11-25_r2`: stair hall good indie, the rest cheap. Not on its lot till #1227. Next: P7's far hue, the dressing (prop lab), plaster #1225.
 - **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README): built, on its lot, tested; its crowd is over the people budget (~2.5x) and the fall's worst frame over 100 ms (gameplay's). Not dressed: #1222.
@@ -67,9 +65,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   call on #1664 (keep, warmer and tighter, or stronger). Traps: judge on the GPU runner (lavapipe shows them faint);
   bright kept rooms (the store) barely show them; `--sun-dust-parts=debug3` shows where the depth hides a box.
 - **Building sizes** (#1640, `docs/reviews/2026-12-building-sizes.md`): Sean's picks on #1641; issues #1644-#1650. Saloon B
-  12 ft narrower (#1644): 12.80 m, the bar room 167 m², six card tables (O2's two bare; free chairs #1678). One transform,
-  `saloon_b/narrow.py` (run on main's spec, then `saloon_b_dress.py`, then the ground re-bake); trap: a spot or way
-  by number (`main@x` takes a passage's middle) moves when a lot's edge does.
+  12 ft narrower (#1644, `saloon_b/narrow.py`): 12.80 m, bar room 167 m², six card tables. Trap: a place by a lot's
+  numbers (`main@x`, a passage's middle) moves when the lot's edge does.
 - **Instance uniforms** (#1260; LAYOUT "src/render"): 16 slots an instance, 4,096 under OpenGL; saloon B at night 112
   (6 cards). Only the shaders in `test_instance_uniforms.gd` may declare one; a room past 80 % fails. GL crash: #1634.
 - **Instance uniforms** (#1260; LAYOUT "src/render"): only the shaders in `test_instance_uniforms.gd` may declare one. GL crash: #1634.
