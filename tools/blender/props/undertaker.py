@@ -251,29 +251,17 @@ def _plate(x, y, z, w, d, finish, name="Plate"):
 
 def _cloth_trim(outline, h, y_lid):
     """(#1709, U17's critic: the cloth casket "a flat matte slab, no trim; the nameplate a sticker") The covered casket's
-    trimming as the 1880s catalogues sold it: a row of silver-headed tacks under the moulding and over the plinth, a
-    silvered gimp braid along under the top row; on the lid, a row of tacks round its panel and a braid at the crown's foot."""
+    trimming: a row of tacks under the moulding and over the plinth. (#1721, U18's critic: the tacks and the silvered
+    braids read "a thin white dotted stitch line, piping on a trunk"; the reference has no light trim: the braids and the
+    lid's row dropped, the walls' tacks a dull tarnished grey that shows only close.)"""
     face = WALL * 0.5
-    tacks, braid, lid_tacks, lid_braid = [], [], [], []
+    tacks = []
     ring = grow(outline, face + 0.0015)
     for y in (WALL + h - 0.058, 0.088):
         pts, _ = ring_points(ring, 26)
         for p in pts:
             tacks.append(blob("t", (p[0], y, p[1]), (0.0052, 0.0052, 0.0052), rings=3, sides=6))
-    pts, _ = ring_points(grow(outline, face + 0.002), 60)
-    pts = [(p[0], WALL + h - 0.047, p[1]) for p in pts]
-    braid.append(tube("b", pts + [pts[0]], [0.0042] * (len(pts) + 1), 6))
-    big = np.asarray(grow(outline, 0.02), float)
-    c = big.mean(axis=0)
-    yt = y_lid + 0.026
-    pts, _ = ring_points([tuple(c + (q - c) * 0.925) for q in big], 26)
-    for p in pts:
-        lid_tacks.append(blob("t", (p[0], yt + 0.0012, p[1]), (0.0052, 0.004, 0.0052), rings=3, sides=6))
-    pts, _ = ring_points([tuple(c + (q - c) * 0.86) for q in big], 60)
-    pts = [(p[0], yt + 0.003, p[1]) for p in pts]
-    lid_braid.append(tube("b", pts + [pts[0]], [0.0042] * (len(pts) + 1), 6))
-    return [(merged("Tacks", tacks), "silver"), (merged("Braid", braid), "fringe"),
-            (merged("LidTacks", lid_tacks), "silver"), (merged("LidBraid", lid_braid), "fringe")]
+    return [(merged("Tacks", tacks), "tack_dull")]
 
 
 def _base(outline, finish):
@@ -286,7 +274,7 @@ def coffin_parts(kind):
     elif kind == "coffin_hex_open":  # (#1487: stained it read near-black in the parlour; the target's is a pale pine box)
         outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", "silver", 3
     elif kind == "coffin_rect":
-        outline, h, wood, trim, n = N.RECT, N.RECT_H, "broadcloth", "silver", 3   # (#1709: `casket_cloth` read a matte slab)
+        outline, h, wood, trim, n = N.RECT, N.RECT_H, "casket_broadcloth", "silver_bright", 3   # (#1709: `casket_cloth` read a matte slab; #1721 `broadcloth` "a lacquered trunk")
     elif kind == "coffin_pine":
         outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", None, 0  # (#1477) the stock coffin, planed pine not yet stained
     else:
@@ -306,9 +294,11 @@ def coffin_parts(kind):
     px = min(xs) + (max(xs) - min(xs)) * 0.33
     if kind == "coffin_rect":
         parts += _cloth_trim(outline, h, WALL + h)
-        # (#1709: the plate "a sticker": a raised plate on its bed, its edge bevelled, standing 9 mm proud of the crown)
-        parts.append((merged("Plate", [box("bed", [0.23, 0.003, 0.105], (px, top + 0.0015, 0.0), bevel=0.001),
-                                       box("plate", [0.2, 0.006, 0.08], (px, top + 0.006, 0.0), bevel=0.0025)]), trim))
+        # (#1709: the plate "a sticker"; #1721, U18's critic: "a plain grey square, a latch plate": an oval plate, domed, in a
+        # raised beaded border, as the catalogues' engraved name plates)
+        ring = [(px + 0.092 * math.cos(a), top + 0.004, 0.046 * math.sin(a)) for a in np.linspace(0.0, 2.0 * math.pi, 33)]
+        parts.append((merged("Plate", [blob("plate", (px, top + 0.001, 0.0), (0.088, 0.0055, 0.042), rings=4, sides=24),
+                                       tube("border", ring, [0.0032] * len(ring), 6)]), trim))
         return parts
     parts.append(_plate(px, top, 0.0, 0.2 if kind != "coffin_child" else 0.12, 0.08 if kind != "coffin_child" else 0.06, trim))
     return parts
@@ -507,9 +497,7 @@ def embalming():
     rims.append(tube("roll", [(x0, fy(x0) + 0.045, z0), (x0, fy(x0) + 0.045, z1)], [0.008, 0.008], 8))
     rims.append(box("foot", [t, fy(x1) + 0.025 - H, z1 - z0], (x1 - t * 0.5, (fy(x1) + 0.025 + H) * 0.5, 0.0)))
     rims.append(tube("roll", [(x1, fy(x1) + 0.025, z0), (x1, fy(x1) + 0.025, z1)], [0.008, 0.008], 8))
-    # A sheet's seams soldered across the floor (three sheets).
-    for xs in (-0.31, 0.31):
-        rims.append(box("seam", [0.012, 0.004, z1 - z0 - 0.01], (xs, fy(xs) + 0.001, 0.0)))
+    # (#1721: the soldered seams across the floor, U18's critic: "split into three panels": one sheet, no seams.)
     tray = merged("Tray", [floor] + rims)
     dx = L * 0.5 - 0.08
     # (#1503: U5's critic saw "no drain hole": a wider iron rose, its dish sunk to a dark hole)
@@ -726,7 +714,10 @@ def pump():
                            lathe("cap", [(0.0, T + 0.355), (R + 0.012, T + 0.355), (R + 0.012, T + 0.375), (R - 0.01, T + 0.39), (0.03, T + 0.41), (0.014, T + 0.44), (0.0, T + 0.44)], 20, at=(bx, 0, bz)),
                            spout,
                            lathe("lp", [(0.0, 0.0), (0.02, 0.0), (0.02, 0.04), (0.0, 0.04)], 10, at=(bx + R, T + 0.06, bz + 0.02)),
-                           lathe("up", [(0.0, 0.0), (0.018, 0.0), (0.018, 0.035), (0.0, 0.035)], 10, at=(bx + R - 0.004, T + 0.24, bz - 0.03))])
+                           lathe("up", [(0.0, 0.0), (0.018, 0.0), (0.018, 0.035), (0.0, 0.035)], 10, at=(bx + R - 0.004, T + 0.24, bz - 0.03)),
+                           # (#1721, U18's critic: the hose "unattached, a wire": a brass ferrule out of the lower port, the hose pushed on it)
+                           tube("ferrule", [(bx + R + 0.004, T + 0.085, bz + 0.02), (bx + R + 0.05, T + 0.07, bz + 0.034)], [0.022, 0.022], 12),
+                           tube("bead", [(bx + R + 0.044, T + 0.072, bz + 0.032), (bx + R + 0.052, T + 0.069, bz + 0.035)], [0.026, 0.026], 12)])
     # the handle: a fulcrum lug on the cap's back (-x), the iron handle curving up and back over it, out past the
     # table's end (the pitcher pump's swan-neck), the link down to the plunger
     lever = merged("Lever", [box("lug", [0.03, 0.09, 0.04], (bx - 0.05, T + 0.46, bz), bevel=0.005),
@@ -752,10 +743,10 @@ def pump():
     inner = [(ex, y, ez), (ex + 0.015, y + 0.026, ez + 0.03), (cx + 0.03, y + 0.03, cz + ro + 0.01), (cx + 0.08, y + 0.004, edge - 0.06),
              (cx + 0.14, y, edge - 0.025), (cx + 0.19, y - 0.002, edge + 0.005), (cx + 0.215, T - 0.035, edge + 0.025)]
     sx0, _, sz0 = coil[0]
-    outer = [P(bx + R + 0.02, T + 0.08, bz + 0.02), P(bx + R + 0.06, T + 0.05, bz + 0.04), (sx0 - 0.03, y + 0.01, sz0 - 0.03), (sx0, y, sz0)]
+    outer = [P(bx + R + 0.03, T + 0.076, bz + 0.027), P(bx + R + 0.075, T + 0.055, bz + 0.045), (sx0 - 0.03, y + 0.012, sz0 - 0.03), (sx0, y, sz0)]
     jx, jz = N.PUMP_JAR
     suction = [P(bx + R + 0.015, T + 0.258, bz - 0.03), P(bx + R + 0.05, T + 0.33, bz - 0.06), (jx - 0.05, T + 0.3, jz), (jx, T + 0.29, jz), (jx, T + 0.22, jz)]
-    hr = 0.0095   # (#1709) a half-inch tube: at 23 mm across the hose read as thick as the pump's spout
+    hr = 0.0115   # (#1709: at 23 mm the hose read as thick as the spout; #1721, at 19 mm "a wire": 23 mm, the spout's shrunk with the pump)
     hoses = [tube("coil", coil, [hr] * len(coil), 10), tube("inner", inner, [hr] * len(inner), 10), tube("outer", outer, [hr] * len(outer), 10),
              tube("suction", suction, [0.008] * len(suction), 10),
              lathe("nozzle", [(0.0, 0.0), (0.004, 0.0), (0.007, 0.035), (0.011, 0.05), (0.0, 0.05)], 8, at=(cx + 0.215, T - 0.085, edge + 0.025), axis="y")]
@@ -1965,7 +1956,10 @@ def hair_wreath():
     hair worked over wire (each loop a petal), mid brown, with five flowers of fairer hair and a bow at its foot."""
     W = N.WREATH_W
     frame, slip = _frame("Frame", W, W, 0.06, 0.07)
-    ground = (box("Ground", [W - 0.1, W - 0.1, 0.006], (0, 0, 0.012)), "satin")
+    # (#1721, U18's critic: "the palette inverted: a light frame and a white mat with a dark wreath; the reference a dark
+    # frame and dark ground with a pale wreath": the mourning frame ebonised, the ground black velvet, the hair fair.)
+    frame = (frame[0], "ebonised")
+    ground = (box("Ground", [W - 0.1, W - 0.1, 0.006], (0, 0, 0.012)), "velvet_black")
     rng = random.Random(1709)
     loops, flowers = [], []
     R = 0.17
@@ -1994,7 +1988,7 @@ def hair_wreath():
         pts = [(0, -R, 0.045), (s_ * 0.03, -R + 0.02, 0.048), (s_ * 0.05, -R, 0.046), (s_ * 0.03, -R - 0.016, 0.046), (0, -R, 0.045)]
         flowers.append(tube("bow", pts, [0.004] * 5, 6))
         flowers.append(tube("end", [(0, -R, 0.045), (s_ * 0.02, -R - 0.05, 0.044), (s_ * 0.03, -R - 0.09, 0.043)], [0.0035] * 3, 6))
-    metal.export_baked("hair_wreath", [frame, slip, ground, (merged("Wreath", loops), "hair_brown"), (merged("Flowers", flowers), "hair_fair")],
+    metal.export_baked("hair_wreath", [frame, slip, ground, (merged("Wreath", loops), "hair_fair"), (merged("Flowers", flowers), "hair_flaxen")],
                        size=1024, recalc_normals=True, fill=True)
 
 
