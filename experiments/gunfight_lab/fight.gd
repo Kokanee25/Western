@@ -217,6 +217,10 @@ func setup() -> String:
 		town.gang.clear()
 	PeopleTick.cap_on = String(opts.get("cap", "")) != "off"  # (cap=off: the cap's A/B, #1670)
 	PeopleTick.cap_far_on = String(opts.get("cap", "")) != "every2"  # (cap=every2: step 12's, step 13's A/B, #1694)
+	if String(opts.get("cap", "")).is_valid_int():  # (cap=12: the cap's numbers both at 12, step 12's; step 17's A/B, #1735)
+		var tn: PeopleTickTuning = load("res://config/people_tick.tres")
+		tn.full_cap = int(opts.cap)
+		tn.cap_middle = int(opts.cap)
 	record["cap"] = PeopleTick.cap_on
 	# (tick=off: step 14's cheaper full tick off, its A/B, #1700: the flinch made anew, the hidden fingers told.)
 	var lean := String(opts.get("tick", "")) != "off"
