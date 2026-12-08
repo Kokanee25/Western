@@ -314,6 +314,62 @@ func test_a_shared_look_gives_the_same_answers() -> void:
 	check(not senses.known.has(far), "a man 80 m off, out of his reach, isn't looked at at all")
 
 
+## The look's maths native (`LookCore`, sixty-people step 16) and the script's give each man the same
+## answer, to the last bit: the scene above (you, in the open, off to the side, behind a wall, through
+## a pane, behind his back, out of reach) looked at both ways from the same place, a few looks each,
+## the man in front quickening between them.
+func test_the_native_look_is_the_scripts() -> void:
+	if Senses.look_core == null:
+		check(true, "no plugin: the script's look only")
+		return
+	man.tick_calm = false
+	var front := _man_at(Vector3(3, 0, 5))
+	_man_at(Vector3(-4, 0, 2))
+	_box(Vector3(-2, 1.5, -4), Vector3(1.5, 3, 0.2))
+	_man_at(Vector3(5, 0, 4))
+	var pane := StructureMember.new()
+	pane.kind = &"glass"
+	pane.collision_layer = Layers.WORLD
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(1.6, 3, 0.006)
+	cs.shape = bs
+	pane.add_child(cs)
+	pane.position = Vector3(2.5, 1.5, -3)
+	world.add_child(pane)
+	_man_at(Vector3(0, 0, -20))
+	_man_at(Vector3(8, 0, -8))
+	_man_at(Vector3(0, 0, 70))
+	await physics_frames(3)
+	senses.keep_looks = true
+	var runs := {}
+	var looks_before: int = Senses.look_core.looks
+	for native: bool in [true, false]:
+		Senses.native_look = native
+		senses.known.clear()
+		senses._minded.clear()
+		senses._looks = 0
+		senses._dt_sum = 0.0
+		var got := []
+		for step in 5:
+			man.tick_calm = false
+			front.move_speed = 0.4 * step  # (his pace counts)
+			PeopleGrid.invalidate()
+			senses._look(Senses.TICK)
+			var row := {}
+			for id: int in senses.last_looks:
+				row[id] = senses.last_looks[id].duplicate()
+			for who: Variant in senses.known:
+				var k: Dictionary = senses.known[who]
+				row[(who as Object).get_instance_id() + 1] = [k.awareness, k.seen, k.get("counted", -1.0), k.last_time]
+			got.append(row)
+		runs[native] = got
+	Senses.native_look = true
+	check(int(Senses.look_core.looks) - looks_before == 5, "the native looked (%d)" % (int(Senses.look_core.looks) - looks_before))
+	check(not (runs[true] as Array)[0].is_empty(), "he looked at someone")
+	check_eq(var_to_str(runs[true]), var_to_str(runs[false]), "every look's answers and what he made of each man: the same")
+
+
 ## A man he has in mind keeps fading when he's out of reach (the grid leaves him out, the look
 ## doesn't), and a man out of reach and mind is taken in where he is once he's near again.
 func test_a_man_out_of_reach_still_fades() -> void:

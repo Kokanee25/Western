@@ -310,6 +310,41 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    against 5.01 ms. Test `test_the_native_pose_is_the_scripts`: pose now, flinches, joints, frame, shares, bones,
    parts' places and senses 0.0 apart (exact). **Still doesn't fit:** the Silver Spike's 60 ~9.7 ms people at
    Sean's (5.7 over), night +56 ~8.1. **Next:** the senses native (B on #1712).
+16. **A man's look native** (#1717; B on #1712). **Done (2026-12-08), small:** laps in `Senses` first (rr_crowd, ms a
+   frame here; ~25 senses ticks and ~3.3 looks a frame, so a look ~800 µs): senses 2.6-2.7 = the engine's rays 0.6 (the
+   look's lines 0.32-0.41, SightLight's sky and lamp lines 0.27-0.29), node reads 0.6 (PeopleGrid's gather 0.19-0.26,
+   each man's points, pace and stance in `shown` ~0.40), `range_of`'s cache lookups ~0.28, the look's script maths
+   ~0.75 (the candidate loop 0.30: node checks; each point's plainness 0.30-0.38; `_lines_for`'s picks 0.12-0.14),
+   awareness 0.09-0.12, forget 0.05. So only ~0.45 was maths over arrays. `LookCore` (look.rs) does it: the plainness,
+   the lines' picks, their answers taken and the last touches, one look a call on the main thread, Godot's f32 vector
+   and f64 float rules written out; his choices, `known`, the lines and the glare stay script (`Senses._look_native`).
+   With laps: the look's tail per look ~275 → ~230 µs (the native call 16, the rest his entries, the lines and
+   awareness). `perf_bench --native-look-ab` (16 blocks a way, on-off-off-on; on → off, ms a frame here):
+   **rr_crowd** senses 2.50/2.60, people 12.89/12.90, frame 29.4/29.1, p99 47.9/51.7, max 55.2/57.0; **night +56**
+   senses 3.72/3.69 (noise), people 29.6/28.4, frame 54.0/51.9 (the workspace ran ~2.5× slower than step 15's).
+   **Saloon B's fight** (`run.py --look=off`, a style at a time): 2 of 3 under the gate each way; worst game frames as the
+   workspace's on 36.3, 28.3, 48.1 (the gang's brain, 72 ms) / off 52.0 (people_body), 35.2, 24.0; calm people 6.06-7.12
+   against 6.04-7.23. Tests `test_senses::test_the_native_look_is_the_scripts` (you, a wall, a pane, off to the side,
+   behind, out of reach; five looks, his pace changing) and `test_people_tick::test_the_native_look_is_the_scripts`
+   (six wounded men 1.5 s): every answer, awareness, seen and count 0.0 apart. **Not native:** the candidate loop,
+   `shown` and `range_of` are node and Dictionary reads (5c: gdext's node reads cost as much); the rays are the engine's.
+   **Still doesn't fit:** the Silver Spike's 60 ~9.6 ms people at Sean's (5.6 over), night +56 ~8.1: C or D (#1712).
+17. **The smaller cap** (#1735; Sean's C on #1731). **Done (2026-12-08), smaller than estimated:** `full_cap` 12 → 6,
+   `cap_middle` 12 → 6 (PeopleTickTuning). The man in your sights is now marked aimed whatever his band (he was only
+   when the band would have slowed him, so at 6 the cap dropped him to every 2nd when he wasn't among the nearest 6).
+   `perf_bench --cap-size-ab=12` (16 blocks a way, on-off-off-on, 6/6 against 12/12, ms a frame here): **rr_crowd**
+   people 14.59/16.13, frame 28.0/29.8, p99 47.0/48.3, max 54.6/57.3; men ticked a tick 22.6/27.8 (full near you
+   2.1/7.1). **Night +56** people 14.35/16.40, frame 30.1/32.9, p99 43.8/53.8, max 57.1/66.3; 23.1/26.6 ticked. At
+   Sean's (×0.63) about −1.0 ms people on the Silver Spike and −1.3 at night +56, against #1712's −2.5 to −3: the cap
+   takes ~5 men's ticks a tick, not ~9 (those it drops go to every 2nd or 4th, still ticking). **Saloon B's fight**
+   (`run.py --cap=12`, a style at a time, two rounds, the second in the other order): 6/6 2 of 6 under the gate (worst game
+   frames as the workspace's 43.6, 47.0, 60.5; 35.7, 70.9, 34.3), 12/12 5 of 6 (35.7, 41.6, 28.0; 33.3, 57.4, 35.8). The
+   frames over are single spikes (ballistics 26, the gang's brain 57, people_body 28 and 91 in one frame each); the cap
+   changes a handful of men there, and the calm second is the same each way (5.0-7.2 ms). Not judged noise from 6: the
+   nightly's `saloon_b` leg will say. Tests `test_people_tick`'s `test_the_cap_keeps_six_full_the_aimed_and_the_hurt_among_them`
+   and the band past it (at a pinned cap of 12). **Still doesn't fit:** the Silver Spike's 60 ~8.6 ms people at Sean's
+   (4.6 over), night +56 ~6.8. **Next (Sean's order, #1731):** the people's work across more cores (step 18); a crowd
+   budget (D) only if that fails, and then ask him.
 
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there

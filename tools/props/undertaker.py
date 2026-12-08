@@ -744,24 +744,25 @@ def harness_rack():
                 [back, collar, bridle], wood="weathered_pine", hangs={"nails": [[-0.4, 0.4, 0.004], [0.4, 0.4, 0.004]]}, drawn_bounds=True)
 
 
-def sawdust(tag, size, look, wet):
-    """A heap of sawdust on the cellar's flags: a low flat mound (members of kind post lie flat like a floor board),
+def sawdust(tag, size, part, wet):
+    """A heap of sawdust on the cellar's flags: a low slumped heap (a member of kind post lies flat like a floor board),
     pale where swept into a corner, dark where fluids were soaked up. Small: the building's history (#1187) lays
-    stains round the props, so the table's feet get a heap each and the floor between is left clear."""
+    stains round the props, so the table's feet get a heap each and the floor between is left clear.
+    (#1738, U19's critic: three stacked boxes read "flat brown stepped plaques, placeholder tiles": baked, model
+    `sawdust_heaps`, ragged lobes and crumbs as melt_sawdust's.)"""
     w, d = size
-    m = member("heap", "post", [w, 0.05, d], [0, 0.025, 0], wood="hay", look=look)
-    m["draw"] = {"shape": "boxes", "boxes": [box([0, 0.012, 0], [w, 0.024, d]), box([0.02, 0.032, -0.01], [w * 0.7, 0.03, d * 0.7]),
-                                              box([-0.03, 0.047, 0.01], [w * 0.4, 0.02, d * 0.4])]}
-    return prop(tag, "A heap of sawdust on the cellar floor (#1181, Sean's add-on): %s %.2f by %.2f m, %s. 1 physics body. Written by tools/props/undertaker.py." % (
-        "dark and soaked, where fluids were mopped up under the table" if wet else "pale, swept into a corner", w, d, "three flat layers of loose sawdust, not a pile"), [m], wood="hay")
+    m = drawn(member("heap", "post", [w, 0.05, d], [0, 0.025, 0], wood="hay"), "sawdust_heaps", part)
+    return prop(tag, "A heap of sawdust on the cellar floor (#1181, Sean's add-on; baked #1738): %s %.2f by %.2f m, %s. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % (
+        "dark and soaked, where fluids were mopped up under the table" if wet else "pale, swept into a corner", w, d,
+        "slumped in ragged lobes, crumbs strewn off its edge" if wet else "a low swept heap, a broom's fan of dust off one side"), [m], wood="hay")
 
 
 def sawdust_wet():
-    return sawdust("sawdust_wet", (0.42, 0.42), "prop:dung", True)
+    return sawdust("sawdust_wet", (0.42, 0.42), "Wet", True)
 
 
 def sawdust_pale():
-    return sawdust("sawdust_pale", (0.55, 0.4), "prop:straw", False)
+    return sawdust("sawdust_pale", (0.55, 0.4), "Pale", False)
 
 
 def rags():

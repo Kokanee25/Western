@@ -226,8 +226,14 @@ func range_to(who: Node3D) -> float:
 
 static var _tick_tuning: PeopleTickTuning
 ## The A/B switch for the look's maths inline (perf_bench `--flat-ab`, with HumanBody.flat_skeleton):
-## off, `_plainness` is called a point. The same answers either way.
+## off, `_plainness` is called a point. The same answers either way. (The script's look: with the
+## plugin, `native_look` off.)
 static var flat_look := true
+## The plugin's LookCore (look.rs): the look's maths native (sixty-people step 16, #1717); null without
+## the plugin (`--no-native`), and then the script's. `native_look` its A/B switch (perf_bench
+## `--native-look-ab`, tests): the same answers either way.
+static var look_core: Object = ClassDB.instantiate(&"LookCore") if ClassDB.class_exists(&"LookCore") else null
+static var native_look := true
 
 
 static func _calm_look_every() -> int:
@@ -286,6 +292,9 @@ func _look(dt: float) -> void:
 			PeopleGrid.shown(i, day)
 			cand.append(i)
 			cand_minded.append(1 if minded else 0)
+	if look_core != null and native_look:
+		_look_native(dt, calm_every, from, fwd, far, space, cand, cand_minded)
+		return
 	var people := PeopleGrid.people
 	var lit := PeopleGrid.lit
 	var reach := PeopleGrid.reach
@@ -360,6 +369,12 @@ func _look(dt: float) -> void:
 		first.append(f)
 		count.append(n)
 	var vis := _lines_for(rows, at, first, count, pts, vs, owner_row, from, space)
+	_take_in(rows, entries, pair_dts, vis)
+
+
+## What each man looked at made of him (`vis`: how plainly he showed, 0 not at all), over the time
+## the pair's look took in: awareness built or faded, seen or lost.
+func _take_in(rows: Array[Node3D], entries: Array[Dictionary], pair_dts: PackedFloat64Array, vis: PackedFloat64Array) -> void:
 	for r: int in rows.size():
 		var who := rows[r]
 		var k := entries[r]
@@ -382,6 +397,52 @@ func _look(dt: float) -> void:
 				spotted.emit(who)
 		elif was:
 			lost.emit(who)
+
+
+## The look's maths native (`LookCore`, sixty-people step 16): who of `cand` he takes in and how
+## plainly each point would show him, the lines' points picked and their answers taken, the same
+## as the flat loop and `_lines_for` above; his entries, the lines and the glare through glass here.
+func _look_native(dt: float, calm_every: int, from: Vector3, fwd: Vector3, far: float, space: Object,
+		cand: PackedInt32Array, cand_minded: PackedByteArray) -> void:
+	var keep: PackedInt32Array = look_core.look(from, fwd, far, PERIPHERAL + 25.0, cand, cand_minded, PeopleGrid.lit,
+			PeopleGrid.reach, PeopleGrid.point_at, PeopleGrid.point_n, PeopleGrid.points)
+	var people := PeopleGrid.people
+	var rows: Array[Node3D] = []
+	var entries: Array[Dictionary] = []
+	var pair_dts := PackedFloat64Array()
+	for c: int in keep:
+		var who := people[cand[c]]
+		var k := _entry(who)
+		# (As the flat loop's: the time since this pair's last look, a pair not minded its turn's.)
+		var since := _dt_sum - float(k.get("counted", _dt_sum - dt))
+		var pair_dt := since if cand_minded[c] != 0 else minf(since, dt * calm_every)
+		k.counted = _dt_sum
+		rows.append(who)
+		entries.append(k)
+		pair_dts.append(pair_dt)
+	var pts: PackedVector3Array = look_core.pts()
+	var owner_row: PackedInt32Array = look_core.owners()
+	var through := PackedFloat64Array()
+	through.resize(pts.size())
+	through.fill(-1.0)
+	var glare := PackedFloat64Array()
+	for round_no in 2:
+		var ask: PackedInt32Array = look_core.ask(round_no, through)
+		if ask.is_empty():
+			break
+		_ask_lines(rows, ask, pts, owner_row, from, space, through)
+		if not _glassy.is_empty():
+			glare.resize(pts.size())
+			for j: int in _glassy:
+				glare[j] = _glare(rows[owner_row[j]])
+		look_core.take(ask, through, glare)
+	var vis: PackedFloat64Array = look_core.finish(PeopleGrid.speed, PeopleGrid.low)
+	if keep_looks:
+		last_looks.clear()
+		var picks: PackedInt32Array = look_core.picks()
+		for r: int in rows.size():
+			last_looks[rows[r].get_instance_id()] = [vis[r], picks[r]]
+	_take_in(rows, entries, pair_dts, vis)
 
 
 ## The men he has in mind who aren't in `idx` (beyond his reach), by their place in this frame's
@@ -502,12 +563,16 @@ func _lines_for(rows: Array[Node3D], at: PackedInt32Array, first: PackedInt32Arr
 func _ask_lines(rows: Array[Node3D], ask: PackedInt32Array, pts: PackedVector3Array, owner_row: PackedInt32Array,
 		from: Vector3, space: Object, through: PackedFloat64Array) -> void:
 	const NEAR := 0.15
+	_glassy.clear()
 	var batch := PackedInt32Array()
 	var tos := PackedVector3Array()
 	for j: int in ask:
 		var who := rows[owner_row[j]]
 		if who is CollisionObject3D:
-			through[j] = _see(from, pts[j], who, space as PhysicsDirectSpaceState3D)
+			var th := _see(from, pts[j], who, space as PhysicsDirectSpaceState3D)
+			through[j] = th
+			if th > 0.0 and th < 1.0:
+				_glassy.append(j)
 			continue
 		var len := from.distance_to(pts[j])
 		if len <= NEAR:
@@ -547,7 +612,13 @@ func _ask_lines(rows: Array[Node3D], ask: PackedInt32Array, pts: PackedVector3Ar
 			var b := panes[c]
 			var upto := 1.0 - NEAR / from.distance_to(tos[b])
 			through[batch[b]] = glass if w[c] > upto * (1.0 + 1e-6) + 1e-9 else 0.0
+			if through[batch[b]] > 0.0 and through[batch[b]] < 1.0:
+				_glassy.append(batch[b])
 	Prof.stop(&"lines_senses", t)
+
+
+## The points `_ask_lines` last found through a pane (between 0 and 1: their glare is asked).
+var _glassy := PackedInt32Array()
 
 
 ## Which of his points (`points_on`) the last `_visibility` saw him best by (-1 none).
