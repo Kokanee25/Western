@@ -1,0 +1,60 @@
+{
+ "name": "period grade A: Remington",
+ "about": "#1746, docs/concept/look-bible/ (Remington's nocturnes and his hard-sun desert pictures, Russell's saloon): deep brown-black shadows lifted only a touch toward umber, lamp-gold highlights, colour kept but the oranges and the screen blues pulled back, a firm S of contrast; at night the room's fill down so the lamps' pools stand in real dark. Under the real look only, with Settings.period_grade \"remington\" (LightLooks.GRADES); off by default until Sean picks.",
+ "values": {
+  "grade.strength": 1.0,
+  "grade.black_tint": [
+   1,
+   0.86,
+   0.7,
+   1.0
+  ],
+  "grade.blue_pull": 0.45,
+  "grade.white": 0.96,
+  "grade.white_knee": 0.8,
+  "finish.grain": 0.025
+ },
+ "day_values": {
+  "grade.saturation": 0.9,
+  "grade.orange_pull": 0.05,
+  "grade.shadow_tint": [
+   1,
+   0.9,
+   0.76,
+   1.0
+  ],
+  "grade.shadow_amount": 0.7,
+  "grade.highlight_tint": [
+   1.1,
+   1.0,
+   0.8,
+   1.0
+  ],
+  "grade.highlight_amount": 0.55,
+  "grade.contrast": 0.4,
+  "grade.black": 0.02,
+  "finish.vignette": 0.3
+ },
+ "night_values": {
+  "grade.saturation": 0.92,
+  "grade.orange_pull": 0.12,
+  "grade.shadow_tint": [
+   0.97,
+   1.0,
+   0.88,
+   1.0
+  ],
+  "grade.shadow_amount": 0.6,
+  "grade.highlight_tint": [
+   1.12,
+   1.0,
+   0.78,
+   1.0
+  ],
+  "grade.highlight_amount": 0.6,
+  "grade.contrast": 0.35,
+  "grade.black": 0.015,
+  "finish.vignette": 0.4,
+  "building.saloon.night_ambient": 0.12
+ }
+}

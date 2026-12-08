@@ -1,0 +1,6 @@
+# #1746 the period grades' sheet: the four views in now and grades A (remington), B (albumen), C (bierstadt).
+@shots $OUT/town --only=street_golden_hour,saloon_night,man_saloon_night --variants=res://tools/grade_variants/remington.json,res://tools/grade_variants/albumen.json,res://tools/grade_variants/bierstadt.json,res://tools/grade_variants/none.json
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/church/render_valley.gd -- --out=$OUT/church_now --views=nave
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/church/render_valley.gd -- --out=$OUT/church_remington --views=nave --grade=remington
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/church/render_valley.gd -- --out=$OUT/church_albumen --views=nave --grade=albumen
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/church/render_valley.gd -- --out=$OUT/church_bierstadt --views=nave --grade=bierstadt
