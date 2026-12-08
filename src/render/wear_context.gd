@@ -34,6 +34,8 @@ const SILL_DAMP_M := 0.35
 const WEAR_USE_DEFAULT := 0.5
 
 static var debug_layer := _debug_arg()
+## `-- --wear-walls=off` draws no layers 4-6 (the before of a before-and-after, #1556).
+static var walls_off := OS.get_cmdline_user_args().has("--wear-walls=off")
 
 var wear := 0.0
 var age := 0.5
@@ -49,6 +51,13 @@ var openings: Array[Dictionary] = []
 var ground_y := 0.0
 var cellar_y := -100000.0
 var ceiling_y := 3.0
+## Roof leaks (#1556 M2): building-space x, the top ceiling's y, z, w the stain's radius. Old buildings only,
+## seeded by the structure's id (the same every load).
+var leaks: Array[Vector4] = []
+## The finishes inside (walls and ceilings) take layers 4-6 (SpecBuilding keys their copies apart).
+const INSIDE_FINISHES := ["inside", "ceiling", "joists"]
+const DIALS_PATH := "res://config/wear_layers.json"
+static var _dials: Dictionary = {}
 
 var _plan_tex: ImageTexture
 
@@ -79,6 +88,7 @@ static func build(b: Node) -> WearContext:
 		c._sources(sb)
 		c._openings(sb)
 		c._plan(sb)
+		c._leaks(sb)
 	return c
 
 
@@ -222,6 +232,34 @@ func _plan(b: FalseFrontBuilding) -> void:
 				plan.set_pixel(i, j, px)
 
 
+## The dials (config/wear_layers.json), read once.
+static func dials() -> Dictionary:
+	if _dials.is_empty():
+		var f := FileAccess.open(DIALS_PATH, FileAccess.READ)
+		var d: Variant = JSON.parse_string(f.get_as_text()) if f else null
+		_dials = d if d is Dictionary else {"_none": true}
+	return _dials
+
+
+## Whether a finish (its name in the spec) is one of the rooms' walls or ceilings: layers 4-6 draw on it.
+static func inside_finish(fname: String) -> bool:
+	return INSIDE_FINISHES.has(fname) or fname.begins_with("inside_")
+
+
+## Where the roof leaks: an old building's few, anywhere over its plan, seeded by its id.
+func _leaks(b: FalseFrontBuilding) -> void:
+	var d := dials()
+	var from := float(d.get("leak_from_age", 0.4))
+	if age < from or plan_size.x <= 0.0:
+		return
+	var n := mini(int(d.get("leak_max", 3)), int(ceil((age - from) / maxf(1.0 - from, 0.01) * float(d.get("leak_max", 3)))))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(b.structure_id) + "/leaks")
+	var r := float(d.get("leak_radius", 0.45))
+	for i in n:
+		leaks.append(Vector4(rng.randf_range(0.6, plan_size.x - 0.6), b.wall_height, rng.randf_range(0.6, plan_size.y - 0.6), r * rng.randf_range(0.6, 1.4)))
+
+
 ## The plan map as a texture, made once and shared by the building's materials.
 func plan_texture() -> ImageTexture:
 	if _plan_tex == null and plan != null:
@@ -232,7 +270,7 @@ func plan_texture() -> ImageTexture:
 ## Sets the context on one of the building's own scan_wood copies. `gt` the building's transform in the
 ## world; `with_plan` false keeps the plan off it (a traffic floor in a building with no ways keeps its
 ## patchy wear, as before).
-func apply(m: ShaderMaterial, gt: Transform3D, with_plan := true) -> void:
+func apply(m: ShaderMaterial, gt: Transform3D, with_plan := true, inside := false) -> void:
 	if with_plan and plan_texture() != null:
 		MaterialLibrary.set_traffic(m, plan, gt * Vector3.ZERO, gt.basis.x, gt.basis.z, plan_size, (gt * Vector3(0.0, ground_y, 0.0)).y, _plan_tex)
 	m.set_shader_parameter(&"wear_dust", dust)
@@ -258,6 +296,25 @@ func apply(m: ShaderMaterial, gt: Transform3D, with_plan := true) -> void:
 	m.set_shader_parameter(&"wear_cellar_y", (gt * Vector3(0.0, cellar_y, 0.0)).y if cellar_y > -1000.0 else -100000.0)
 	m.set_shader_parameter(&"wear_ceiling_y", (gt * Vector3(0.0, ceiling_y, 0.0)).y)
 	m.set_shader_parameter(&"wear_debug", debug_layer)
+	# Layers 4-6 (#1556 M2): only on the rooms' walls and ceilings.
+	m.set_shader_parameter(&"wear_inside", 1.0 if inside and not walls_off else 0.0)
+	m.set_shader_parameter(&"wear_age", age)
+	m.set_shader_parameter(&"wear_use", Vector4(use.traffic, use.smoking, use.damp, use.lean))
+	m.set_shader_parameter(&"wear_clean", use.clean)
+	var lk := PackedVector4Array()
+	for l: Vector4 in leaks:
+		var p := gt * Vector3(l.x, l.y, l.z)
+		lk.append(Vector4(p.x, p.y, p.z, l.w))
+	m.set_shader_parameter(&"wear_leak_count", lk.size())
+	if not lk.is_empty():
+		m.set_shader_parameter(&"wear_leaks", lk)
+	var d := dials()
+	var g: Array = d.get("gain", [1.0, 1.0, 1.0])
+	m.set_shader_parameter(&"wear_gain", Vector3(float(g[0]), float(g[1]), float(g[2])))
+	for k: String in ["grease", "scuff", "wet", "tide", "soot", "tobacco"]:
+		if d.has(k):
+			var c: Array = d[k]
+			m.set_shader_parameter(StringName("wear_" + k), Color(float(c[0]), float(c[1]), float(c[2])))
 
 
 ## The debug view on every building's materials in the tree (0 off; the include's note has the layers).
@@ -267,6 +324,16 @@ static func set_debug(tree: SceneTree, layer: int) -> int:
 	for b in _buildings(tree.root):
 		for m: Variant in (b.get(&"_lib_mats") as Dictionary).values():
 			(m as ShaderMaterial).set_shader_parameter(&"wear_debug", layer)
+			n += 1
+	return n
+
+
+## Layers 4-6's strength on every building's materials in the tree (the bridge's `wear_gain`, for tuning).
+static func set_gain(tree: SceneTree, g: Vector3) -> int:
+	var n := 0
+	for b in _buildings(tree.root):
+		for m: Variant in (b.get(&"_lib_mats") as Dictionary).values():
+			(m as ShaderMaterial).set_shader_parameter(&"wear_gain", g)
 			n += 1
 	return n
 

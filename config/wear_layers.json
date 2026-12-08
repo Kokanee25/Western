@@ -1,0 +1,41 @@
+{
+	"_doc": "Material layers 4-6 on inside walls and ceilings (#1556 M2; src/render/wear_layers.gdshaderinc wl_walls, set by WearContext.apply). gain: grime, damp, soot. Colours multiply the surface. leaks: roof leaks in buildings at least leak_from_age old, up to leak_max (more with age), each a stain leak_radius m (+- half).",
+	"gain": [
+		1.0,
+		1.0,
+		1.0
+	],
+	"grease": [
+		0.46,
+		0.41,
+		0.35
+	],
+	"scuff": [
+		0.42,
+		0.39,
+		0.36
+	],
+	"wet": [
+		0.7,
+		0.7,
+		0.71
+	],
+	"tide": [
+		0.55,
+		0.45,
+		0.34
+	],
+	"soot": [
+		0.26,
+		0.23,
+		0.2
+	],
+	"tobacco": [
+		0.94,
+		0.8,
+		0.56
+	],
+	"leak_from_age": 0.4,
+	"leak_max": 3,
+	"leak_radius": 0.45
+}

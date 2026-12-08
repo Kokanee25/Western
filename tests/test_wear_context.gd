@@ -134,3 +134,37 @@ func test_dust_is_dust_ofs_unchanged() -> void:
 class SpecLike:
 	extends Node
 	var spec := {}
+
+
+## Layers 4-6 (#1556 M2): only the rooms' walls and ceilings take them (their own copies), the use and age are
+## on them, and an old building's roof leaks are seeded (the same every build), inside its plan, under its roof.
+func test_walls_inside_take_layers_four_to_six() -> void:
+	check(WearContext.inside_finish("inside") and WearContext.inside_finish("inside_work") and WearContext.inside_finish("ceiling"),
+			"the inside finishes are inside")
+	check(not WearContext.inside_finish("exterior") and not WearContext.inside_finish("floor") and not WearContext.inside_finish("framing"),
+			"the outside, the floor and the framing aren't")
+	var lab: Node3D = await _build(UNDERTAKER)
+	var b: FalseFrontBuilding = lab.building
+	var c: WearContext = b.get(&"wear_context")
+	var ins := 0
+	var outs := 0
+	for k: String in b.get(&"_lib_mats"):
+		var m: ShaderMaterial = b.get(&"_lib_mats")[k]
+		var v := float(m.get_shader_parameter(&"wear_inside"))
+		if k.ends_with("/in"):
+			ins += 1
+			check(v == 1.0, "%s draws the layers" % k)
+			check(is_equal_approx(float(m.get_shader_parameter(&"wear_clean")), float(c.use.clean)), "%s: its clean" % k)
+		else:
+			outs += 1
+			check(v == 0.0, "%s draws none" % k)
+	check(ins > 0 and outs > 0, "inside and outside copies (%d, %d)" % [ins, outs])
+	# The undertaker is twenty years old: his roof leaks, the same leaks every build.
+	check(c.leaks.size() > 0 and c.leaks.size() <= 4, "an old roof leaks (%d)" % c.leaks.size())
+	for l: Vector4 in c.leaks:
+		check(l.x > 0.0 and l.x < c.plan_size.x and l.z > 0.0 and l.z < c.plan_size.y, "a leak inside the plan %s" % l)
+		check(is_equal_approx(l.y, b.wall_height), "under the roof")
+	var again := WearContext.build(b)
+	check(again.leaks == c.leaks, "seeded")
+	lab.queue_free()
+	await physics_frames(2)
