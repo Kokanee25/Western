@@ -18,6 +18,8 @@ const STRINGER := Vector2(0.05, 0.28)
 const TREAD_T := 0.035
 const NOSING := 0.025
 const RISER_T := 0.02
+## How far the walking ramp's top is over the treads' nosings (m): clear, so a walker never touches them.
+const RAMP_CLEAR := 0.012
 
 
 static func build(s: Structure, id: String, head: Vector3, up: Vector3, across: Vector3, width: float, risers: int,
@@ -113,7 +115,15 @@ static func build(s: Structure, id: String, head: Vector3, up: Vector3, across: 
 					PropKit.dress_member(m, {"shape": "profile", "profile": "handrail", "along": "x", "up": "y"}, look)
 				else:
 					PropKit.dress_member(m, {}, look)
-	# Something to walk up: the ramp on the treads' nosings, for walkers only.
+	# Something to walk up: the ramp over the treads' nosings, for walkers only. A plane through the
+	# risers' tops (a to b) leaves each nosing's lip NOSING * rise / going proud of it, and a walker's
+	# capsule, which meets the treads too (Layers.WORLD), caught on those lips as on walls (#1733: the
+	# cellar stairs and the loft's stopped him dead). So the ramp is slid back down the flight until
+	# its top clears every lip by RAMP_CLEAR: the same slope, its foot a little out on the lower floor,
+	# its top meeting the upper floor's edge flush (the slid line is at the floor's height there).
+	var slide := NOSING + RAMP_CLEAR * going / rise
+	a -= up * slide
+	b -= up * slide
 	var ramp := StaticBody3D.new()
 	ramp.name = "Ramp_" + id.validate_node_name().replace("/", "_")
 	ramp.collision_layer = Layers.WALK

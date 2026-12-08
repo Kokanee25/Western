@@ -35,6 +35,9 @@ var is_crawling := false
 var force_crawl := false
 var _crawl_toggled := false
 var _crouch_toggle_held := 0.0
+## Stooped under something low at head height (a girder over a cellar stair, a roof's edge, a tie
+## beam; #1733): crouched until there's room to stand where he's going (`_stoop`).
+var stooping := false
 var _jump_spent := false
 var is_running := false
 var wounds: PlayerWounds
@@ -428,7 +431,7 @@ func _physics_step(delta: float) -> void:
 		_update_head(delta, 0.0)
 		Sight.moved(self)
 		return
-	_update_crouch(wants_crouch, wants_crawl)
+	_update_crouch(wants_crouch or stooping, wants_crawl)
 	is_running = wants_run and not is_crouching and move.length() > 0.1
 	if _ladder_step(move, wants_jump, delta):
 		_update_head(delta, 0.0)
@@ -483,6 +486,7 @@ func _physics_step(delta: float) -> void:
 	else:
 		move_and_slide()
 	velocity -= shoved
+	_stoop(wish)
 	if not on_floor and is_on_floor() and wounds:
 		wounds.take_fall(falling)  # a fall from height hurts (issue #759): nothing under ~1.5 m
 	_update_head(delta, falling)
@@ -629,34 +633,95 @@ func _step_up(delta: float) -> bool:
 	var move := Vector3(velocity.x, 0.0, velocity.z) * delta
 	if move.length() < 0.0005:
 		return false
+	# Felt for a few cm on at least: held against a step's edge the slide takes his speed each frame,
+	# and a frame's crawl (2 mm) no longer reached the edge it was stopped by (#1733). Every contact:
+	# a ramp and a step's edge at once.
 	var hit := KinematicCollision3D.new()
-	if not test_move(global_transform, move, hit):
+	if not test_move(global_transform, move.normalized() * maxf(move.length(), 0.03), hit, safe_margin, false, 4):
 		return false
 	# Anything low in the way (a riser, a nosing, a stair's ramp under its treads' edges): try the
 	# move lifted, and come down where it lands if that's ground to stand on. Up a slope that's
 	# the same climb the slide would make, without the treads' edges catching underfoot.
 	if hit.get_position().y - global_position.y > tuning.step_height:
 		return false
+	# Nothing but ground he can walk up (a stair's ramp, a slope): the slide climbs it at his pace.
+	# Stepped, he was carried on at least `reach` a frame, a run's pace up every stair (#1733).
+	var walkable := true
+	for i in hit.get_collision_count():
+		walkable = walkable and hit.get_normal(i).y >= cos(floor_max_angle)
+	if walkable:
+		return false
 	# Up onto the tread a little way on (at least a quarter of the body's width), so a rounded heel
-	# doesn't come down on its very edge and teeter there.
-	var reach := move.normalized() * maxf(move.length(), tuning.radius * 0.25)
+	# doesn't come down on its very edge and teeter there; if it still would (stepping sideways off a
+	# trap stair onto the floor beside it, #1733), a little farther, up to three quarters.
 	var lifted := global_transform
 	var rise := Vector3.UP * tuning.step_height
 	if test_move(lifted, rise):
 		return false  # no headroom
 	lifted.origin += rise
-	if test_move(lifted, reach):
-		return false  # still blocked up there: a wall, not a step
-	lifted.origin += reach
-	var down := KinematicCollision3D.new()
-	if not test_move(lifted, -rise, down) or down.get_normal().y < cos(floor_max_angle):
-		return false
-	var gained := lifted.origin.y + down.get_travel().y - global_position.y
+	var reach := Vector3.ZERO
+	var gained := 0.0
+	for share in [0.25, 0.5, 0.75]:
+		reach = move.normalized() * maxf(move.length(), tuning.radius * share)
+		if test_move(lifted, reach):
+			return false  # still blocked up there: a wall, not a step
+		var at := lifted.translated(reach)
+		var down := KinematicCollision3D.new()
+		if not test_move(at, -rise, down):
+			return false
+		if down.get_normal().y >= cos(floor_max_angle):
+			gained = at.origin.y + down.get_travel().y - global_position.y
+			break
 	if gained < 0.01 or gained > tuning.step_height:
 		return false
 	global_position += Vector3(0.0, gained, 0.0) + reach
 	motion.stepped(gained)
 	return true
+
+
+## A man ducks a low beam: walking, stopped by something at his head's height that a crouch would
+## pass under, he stoops (crouches) and stays down until he could stand and walk on a stride (#1733:
+## the girders over the cellar stairs, the outside stair under the railroad saloon's roof, the loft's
+## tie beam).
+func _stoop(wish: Vector3) -> void:
+	var way := Vector3(wish.x, 0.0, wish.z)
+	# On along the ground he's on (up a stair, up its slope).
+	var n := get_floor_normal() if is_on_floor() else Vector3.UP
+	var along := (way - n * way.dot(n)).normalized() * STOOP_LOOK if way.length() >= 0.1 else Vector3.ZERO
+	if stooping:
+		if way.length() < 0.1 or (can_stand() and _fits(tuning.stand_height, along)):
+			stooping = false
+		return
+	if is_crouching or way.length() < 0.1 or not is_on_floor():
+		return
+	var head := false
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		for k in c.get_collision_count():
+			head = head or (c.get_position(k).y - global_position.y > tuning.crouch_height - 0.05 and c.get_normal(k).y < 0.7)
+	if head and _fits(tuning.crouch_height, along):
+		stooping = true
+
+
+const STOOP_LOOK := 0.35  ## how far on he must fit (m), to stoop or to come up again
+
+
+## Would a capsule `height` tall get `along` on from here? (Its foot lifted by a step: the treads
+## and sills underfoot aren't what's in the way.)
+func _fits(height: float, along: Vector3) -> bool:
+	var shape := CapsuleShape3D.new()
+	shape.radius = tuning.radius * 0.95
+	var lift := tuning.step_height
+	shape.height = maxf(height - lift, shape.radius * 2.0)
+	var params := PhysicsShapeQueryParameters3D.new()
+	params.shape = shape
+	params.transform = Transform3D(Basis(), global_position + Vector3.UP * (lift + shape.height * 0.5 + 0.02))
+	params.motion = along
+	var ex: Array[RID] = [get_rid()]
+	ex.append_array(_waded.values())
+	params.exclude = ex
+	params.collision_mask = collision_mask & ~Layers.WALK
+	return World.space(self).cast_motion(params)[0] >= 0.999
 
 
 ## Speed on the ground with weight: along the way you want to go it builds (quick to a walk,
