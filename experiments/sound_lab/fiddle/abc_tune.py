@@ -123,6 +123,7 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     tempo = float(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--tempo=")), 108))
     times = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--times=")), 1))
+    tune.SHORT_BOWS = next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--short-bows=")), "slur")
     title, book, notes, n_bars, key, written, starts = read(args[0], times)
     chords = chords_of(notes, n_bars, key)
     if any(written):  # the song's own chords where it writes them (each held until the next)

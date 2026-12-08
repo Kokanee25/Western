@@ -48,9 +48,10 @@ CHORDS_A = ["D", "D", "D", "D", "A", "D", "D", "D", "D"]  # pickup counts as bar
 CHORD_TONES = {"D": {62, 66, 69}, "A": {69, 73, 64}, "G": {67, 71, 62}, "E": {64, 68, 71}, "C": {60, 64, 67}}
 # the minor chords a song writes over its notes (abc_tune reads them from the ABC's chord symbols)
 CHORD_TONES.update({"Em": {64, 67, 71}, "Am": {69, 72, 64}, "Bm": {71, 74, 66}, "Dm": {62, 65, 69}, "F": {65, 69, 60},
-                    "Gm": {67, 70, 62}, "Bb": {70, 62, 65}, "F#m": {66, 69, 61}})
+                    "Gm": {67, 70, 62}, "Bb": {70, 62, 65}, "F#m": {66, 69, 61}, "B": {71, 75, 66}})
 
 STRINGS = {"G": 55, "D": 62, "A": 69, "E": 76}
+SHORT_BOWS = "slur"  # sixteenths: "slur" in one bow (as before), "separate" a bow each (abc_tune --short-bows=)
 ORDER = ["G", "D", "A", "E"]
 
 
@@ -132,7 +133,9 @@ def arrange(tempo_half=108.0, seed=1882, phrases=None, chords=None, title=None, 
             dur = end - start
             s, f = string_finger(midi)
             slur = False
-            if n8 < 1 and prev_dur is not None and prev_dur < 1:
+            if n8 == 0.5 and SHORT_BOWS == "separate":
+                slur = False  # sixteenths sawn out, a bow each (a fiddler racing)
+            elif n8 < 1 and prev_dur is not None and prev_dur < 1:
                 slur = True  # a triplet's notes in one bow
             elif n8 == 1:
                 # Nashville shuffle on runs of eighths: notes 1-2 slurred, 3 and 4 separate.

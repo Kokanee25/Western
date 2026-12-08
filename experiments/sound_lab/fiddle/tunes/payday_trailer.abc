@@ -1,0 +1,27 @@
+X:1
+T:Payday Night (trailer)
+B:Written for Salt Creek (2026): the trailer cue, a payday-night reel; four stomps, the reel in D, the build a step up in E with the fiddle in double time, full tilt, cut dead at 1:02
+M:4/4
+L:1/8
+K:D
+% 0:00 the count-in: four stomps, nothing else
+"D"z8 |
+% 0:02 the reel: A
+"D"d2 fd AdFA | "D"d2 fd a2 fd | "G"g2 bg "D"f2 af | "A"e2 ce Acea |
+"D"d2 fd AdFA | "D"d2 fd a2 ag | "G"fgaf "A"gfed | "D"d2 dd d2 fg |
+% B, and the turn to the new key
+"G"b2 gb "D"a2 fa | "G"b2 gb "D"a2 fa | "Em"g2 eg "D"f2 df | "A"e2 ce A2 ce |
+"G"b2 gb "D"a2 fa | "B"B2 ^df b2 ^af |
+K:E
+% 0:30 the build: double time
+"E"e/f/g/e/ B/e/G/B/ e/f/g/e/ b2 | "E"e/f/g/e/ B/e/G/B/ e/f/g/b/ a/g/f/e/ |
+"A"a/b/a/e/ c/e/A/c/ "E"g/a/b/g/ e/g/B/e/ | "B"f/g/a/f/ d/f/B/d/ f/a/b/a/ g/f/e/d/ |
+"E"e/f/g/e/ B/e/G/B/ e/f/g/e/ b2 | "E"e/f/g/e/ B/e/G/B/ e/f/g/b/ b/a/g/f/ |
+"A"a/g/f/e/ c/e/a/c/ "B"b/a/g/f/ e/d/c/B/ | "E"e/B/G/B/ e/g/b/g/ e2 e/f/g/a/ |
+"A"A/c/e/a/ A/c/e/a/ "B"B/d/f/b/ B/d/f/b/ | "B"b/a/g/f/ e/d/c/B/ B/d/f/a/ b2 |
+% 0:50 full tilt
+"E"b/a/g/a/ b/g/e/g/ b/a/g/a/ b/g/e/g/ | "A"c/e/a/e/ c/e/a/e/ "B"d/f/b/f/ d/f/b/f/ |
+"E"e/f/g/a/ b/a/g/f/ e/f/g/a/ b/a/g/f/ | "A"a/b/a/g/ f/e/d/c/ "B"B/c/d/e/ f/g/a/b/ |
+"E"b/g/e/g/ b/g/e/g/ "B"b/f/d/f/ b/f/d/f/ | "E"e/g/b/g/ e/g/b/g/ "B"f/a/b/a/ f/a/b/a/ |
+% 1:02 the cut lands here: this bar never sounds
+"E"b2 b2 b2 b2 | "A"A8 |
