@@ -19,6 +19,7 @@ written to the game's user://engine.cfg while it runs, then put back); without i
 --joe=1: Joe beside you (CompanionBrain, #843); the record gets a "joe" part (joe_stats.py sums them).
 --cap=off: no cap on the men ticking full near you (PeopleTick.cap_on, #1670), for an A/B of the fight;
 --cap=every2: the cap's men all every 2nd tick (step 12's; PeopleTick.cap_far_on off, #1694).
+--cap=N: the cap's numbers (PeopleTickTuning.full_cap and cap_middle) both N (12: step 12's), for step 17's A/B (#1735).
 --tick=off: a full man's tick as before step 14 (HumanBody.lean_pose and quiet_fingers off, #1700), its A/B.
 --pose=off: the library men's pose in script, not native (HumanBody.native_pose off, step 15, #1714), its A/B.
 --look=off: the look's maths in script, not native (Senses.native_look off, step 16, #1717), its A/B.
