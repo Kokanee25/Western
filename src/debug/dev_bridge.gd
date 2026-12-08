@@ -51,7 +51,7 @@ const HELP := {
 	"moment_result": "moment_result [wait [S]] -> what the moment has done (wait: once it's over, up to S s, 40); a mission's too (the sheriff: -- --mission=sheriff)",
 	"story": "story [clear] -> the story's facts so far (StoryState: sheriff.care ...); clear forgets them",
 	"band": "band [hush] -> the band (#799, Band): its state, tune, clock and each part's gain, bus, place and man; hush stops it as a shot would",
-	"sit": "sit [n|e|s|w] -> E by a free kit chair, as the key does (sits you in it); with a compass letter, put by that chair of the valley's card table first (#766)",
+	"sit": "sit [n|e|s|w] -> E by a free kit chair, as the key does (sits you in it); with a compass letter, put by that chair of the valley's card table first (#766; sat elsewhere, up and over to it); refused, why (taken, knocked over, crawling..., #1678)",
 	"stand": "stand -> E sat: up out of the chair (something holding you there: says why)",
 	"drink": "drink [bar|buy whiskey|beer|bottle|round|take|sip [N]|set|drop] -> #1292: bar: stood at the valley's bar facing the barkeep; buy: ask him (as E/G there); take: E at the glass he set you (looked at); sip: fire N times, waiting for each; set: E with it in hand; drop: let it fall; none: the report",
 	"purse": "purse [CENTS] -> what's in Harlan's pocket (#1292); with CENTS, set it",
@@ -61,7 +61,7 @@ const HELP := {
 	"continue": "continue -> the start's Continue (the save in slot1 loaded, as Enter on the card)",
 	"newgame": "newgame -> the start's card answered with a new game (Space): the old save is kept",
 	"saves": "saves [SLOT] -> the slot's head (day, hour, when written), the last load's report",
-	"cards": "cards [wait N | guests | lift on|off | call | fold | raise [N] | mark S.. | draw [S..] | turn [S] | cheat [off]] -> the card game at the valley's table (CardGame): its state, the hand, who's in, stacks, wins; wait: till N more hands are done (up to 180 s); sat there (#1294): lift your cards to read, call or check, fold, raise by N, mark slots 0-4 to throw at your draw, draw (the marked, or the slots given); turn: wait up to S s (30) for your bet or your draw; cheat: the cheat key held (#1483: off the bottom on your deal, a palm at your draw) till `cheat off`; guests: stand-ins of the roster's card players (no brains) sat in its free chairs, so a game deals by day (photographs: saloon B at night crashes lavapipe, #1260)",
+	"cards": "cards [wait N | guests | lift on|off | call | fold | raise [N] | mark S.. | draw [S..] | turn [S] | cheat [off] | accuse [MAN]] -> the card game at the valley's table (CardGame): its state, the hand, who's in, stacks, wins; wait: till N more hands are done (up to 180 s); sat there (#1294): lift your cards to read, call or check, fold, raise by N, mark slots 0-4 to throw at your draw, draw (the marked, or the slots given); turn: wait up to S s (30) for your bet or your draw; cheat: the cheat key held (#1483: off the bottom on your deal, a palm at your draw) till `cheat off`; accuse: G sat here, faced at MAN (else whoever you face), calls him a cheat: his answer (#1678); guests: stand-ins of the roster's card players (no brains) sat in its free chairs, so a game deals by day (photographs: saloon B at night crashes lavapipe, #1260)",
 	"joe": "joe [here|wait|come|state] -> Joe, the companion (#843): here brings him in beside you (none yet), wait/come is your word to him (G looking at him), state what he's doing (the default)",
 	"glove": "glove MAN [toss_to X Y Z] -> MAN (any man with a Skin_whole: a Studio man) takes off a long glove (#949, GloveAct): it's made from his skin and put on his left arm, drawn off by his right hand as real cloth and flicked away (toward X Y Z if given: not aimed, it lands where it lands); again while he's at it: its phase",
 	"nod": "nod -> nod your head (the view down, up, down: HeadGesture's yes)",
@@ -960,20 +960,31 @@ func _cmd_story(a: Array) -> Dictionary:
 ## first, facing it.
 func _cmd_sit(a: Array) -> Dictionary:
 	var folk := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	var chair: KitProp = null
 	if a.size() > 0:
-		var chair: KitProp = folk.props.get("chair_" + String(a[0])) if folk else null
+		chair = folk.props.get("chair_" + String(a[0])) if folk else null
 		if chair == null:
 			return {"ok": false, "error": "no chair_%s (the valley's card table: n, e, s, w)" % a[0]}
+		if player.seat.seated():
+			# (#1678: `sit X` sat stood you up where you were instead of taking you to X.)
+			if player.seat.chair == chair:
+				var here := player.seat.report()
+				here["did"] = "already sat in it"
+				return here
+			player.seat.stand()
+			await _physics_frames(3)
 		var behind := Seating.spot(chair) - chair.global_basis.z * 0.5
 		player.global_position = behind
 		player.velocity = Vector3.ZERO
 		var to := chair.global_basis.z
 		player.rotation.y = atan2(-to.x, -to.z)
 		await _physics_frames(2)
-	var did := player.seat.use()
+	# Why it won't, asked before E (#1678: every refusal read "no free chair by you").
+	var why := player.seat.why_not(chair)
+	var did := player.seat.use() if why == "" or player.seat.seated() else &""
 	await _settle()
 	var out := player.seat.report()
-	out["did"] = String(did) if did != &"" else "nothing: no free chair by you"
+	out["did"] = String(did) if did != &"" else "nothing: " + (why if why != "" else player.seat.why_not(chair))
 	return out
 
 
@@ -1158,6 +1169,20 @@ func _cmd_cards(a: Array) -> Dictionary:
 				player.cards.force_cheat = a.size() < 2 or a[1] != "off"
 			g.you_cheating = player.cards.force_cheat if player.cards else a.size() < 2 or a[1] != "off"
 			did = "cheat %s" % ("on" if g.you_cheating else "off")
+		"accuse":
+			# #1678: G sat at the table, faced at MAN (or whoever you face): calls him a cheat (CardGame.accuse).
+			if not player.seat.seated() or not g.chairs.has(player.seat.chair):
+				return {"ok": false, "error": "sit at the card table first (sit n|e|s|w): a cheat's called from your chair"}
+			if a.size() > 1:
+				var man := _person(a[1])
+				if man == null:
+					return {"ok": false, "error": "no %s here" % a[1]}
+				_face(_chest(man))
+				await _physics_frames(2)
+			var before := g.last_accused.duplicate()
+			await _cmd_press(["shout"])
+			await _physics_frames(2)
+			did = g.last_accused if g.last_accused != before else "nobody answered (no man awake at the table, or called within accuse_gap_s)"
 		"call":
 			did = g.you_call()
 		"fold":
