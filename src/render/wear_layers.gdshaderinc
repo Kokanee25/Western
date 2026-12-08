@@ -4,7 +4,8 @@
 // its age, 2 chips and edge wear, 3 abrasion and polish, 4 grime and grease, 5 damp, 6 soot and smoke, 7 dust, 8
 // the player's and the past's (decals, over all of it). M1 moved what was already drawn here, unchanged: the use
 // pass (layers 2-4 at the member's scale, #901), the floor's traffic (layer 3's floor branch, #825), paint's peel
-// (where its film fails: layer 2's paint branch) and its street dust (layer 7 outside). The next steps add the rest.
+// (where its film fails: layer 2's paint branch) and its street dust (layer 7 outside). M2 (#1556) added layers 4-6 on
+// the walls and ceilings inside (`wl_walls`); M3 and M4 add the floors', furniture's and the chips.
 //
 // The wear context (WearContext, src/render/wear_context.gd), one a building, set on its own material copies:
 // its age and use, its plan map (the traffic map grown: R feet, G by a wall, B damp, at 10 cm over its plan),
@@ -409,7 +410,7 @@ void wl_use_draw(inout vec3 col, inout float rough, inout float wear, float urub
 	}
 }
 
-// --- The debug view's masks (wear_debug > 0 only; none of this runs otherwise) ---------------------------------
+// --- The masks: the debug view's (wear_debug > 0), and the soot plume layer 6 draws ---------------------------------
 
 // The plan map at a point: (feet, by a wall, damp), 0 outside it or off its floor's level (under it: the joists).
 vec3 wl_plan(vec3 world) {
@@ -514,4 +515,253 @@ vec3 wl_debug(vec3 col, vec3 world, vec3 wnormal, float use_mask, out vec3 glow)
 	}
 	glow = g;
 	return vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 0.35;
+}
+
+
+// --- Layers 4-6 on the walls and ceilings inside (#1556 M2) -------------------------------------------------
+// Grime and grease (4), damp (5), soot and smoke (6), drawn from the wear context alone on a building's inside
+// walls and ceilings (its `inside*`, `ceiling` and `joists` finishes: SpecBuilding keys their copies apart and sets
+// `wear_inside`), never painted by hand: hands' grease where men lean and beside the doors, boots at the foot;
+// damp rising from the floor to a ragged tide line, under each window's sill and where the roof leaks; soot over
+// each stove and lamp and along the ceiling, tobacco yellowing up the walls. All by the building's age, its `use`
+// and cut by its `clean` (the hotel's public rooms nearly clean). What the period photographs show
+// (docs/concept/lived-in-walls-references.md): walls and ceilings darkest over stoves and lamps (The Care of a House:
+// ceilings "above a chandelier, stove, or register" go first), grease and wear by the doors and where men
+// stand, whitewash yellowing overhead. Dials: config/wear_layers.json (WearContext.apply).
+uniform float wear_inside = 0.0;
+// The context's age 0-1, and its use: traffic, smoking, damp, lean; how clean it's kept.
+uniform float wear_age = 0.5;
+uniform vec4 wear_use = vec4(0.5, 0.0, 0.25, 0.0);
+uniform float wear_clean = 0.0;
+// Roof leaks (old buildings): xz where, y the top ceiling, w the stain's radius. Up to 4.
+uniform int wear_leak_count = 0;
+uniform vec4 wear_leaks[4];
+// How strong each layer is drawn: grime, damp, soot (the dials' `gain`).
+uniform vec3 wear_gain = vec3(1.0);
+uniform vec3 wear_grease : source_color = vec3(0.46, 0.41, 0.35);
+uniform vec3 wear_scuff : source_color = vec3(0.42, 0.39, 0.36);
+uniform vec3 wear_wet : source_color = vec3(0.7, 0.7, 0.71);
+uniform vec3 wear_tide : source_color = vec3(0.55, 0.45, 0.34);
+uniform vec3 wear_soot : source_color = vec3(0.26, 0.23, 0.2);
+uniform vec3 wear_tobacco : source_color = vec3(0.86, 0.7, 0.47);
+
+// A few octaves of the library's noise: soft blotches, never a repeat a man would see in a room.
+float wl_fbm(vec2 p) {
+	return 0.5 * texture(big_noise, p).r + 0.3 * texture(big_noise, p * 2.31 + 0.17).r + 0.2 * texture(big_noise, p * 5.13 + 0.41).r;
+}
+
+// How near a door a point on a wall is (0-1, gone 2 m along the wall from its jambs): where men stand and lean.
+float wl_door_near(vec3 world) {
+	float e = 0.0;
+	for (int i = 0; i < 16; i++) {
+		if (i >= wear_opening_count) {
+			break;
+		}
+		vec4 dir = wear_open_dir[i];
+		if (dir.w > 0.5) {
+			continue;
+		}
+		vec4 at = wear_open_at[i];
+		vec2 d = world.xz - at.xz;
+		float s = abs(dot(d, dir.xy)) - at.w;
+		float off = abs(dot(d, vec2(-dir.y, dir.x)));
+		e = max(e, (1.0 - smoothstep(0.0, 2.0, s)) * (1.0 - smoothstep(0.4, 1.5, off)));
+	}
+	return e;
+}
+
+// Beside each door's jambs at hand height (and on its reveal), where it's pushed and held: 0-1.
+float wl_door_hands(vec3 world) {
+	float e = 0.0;
+	for (int i = 0; i < 16; i++) {
+		if (i >= wear_opening_count) {
+			break;
+		}
+		vec4 dir = wear_open_dir[i];
+		if (dir.w > 0.5) {
+			continue;
+		}
+		vec4 at = wear_open_at[i];
+		vec2 al = dir.xy;
+		vec2 d = world.xz - at.xz;
+		float along = dot(d, al);
+		float s = abs(along) - at.w;
+		float off = abs(dot(d, vec2(-al.y, al.x)));
+		float h = world.y - at.y;
+		// One side the latch's (more), by the door: a hand's reach out from the jamb, fading.
+		float side = (along > 0.0) == (fract(float(i) * 0.618 + at.x * 3.1) > 0.5) ? 1.0 : 0.55;
+		float beside = (1.0 - smoothstep(0.05, 0.45, s)) * step(-0.12, s);
+		float hh = smoothstep(0.75, 0.95, h) * (1.0 - smoothstep(1.55, 1.85, h));
+		e = max(e, side * beside * hh * (1.0 - smoothstep(0.3, 0.45, off)));
+	}
+	return e;
+}
+
+// Under each window's sill: water off the sill and through its joints, a stain down the wall: (stain, tide rim).
+vec2 wl_sill_damp(vec3 world, float brk) {
+	vec2 r = vec2(0.0);
+	for (int i = 0; i < 16; i++) {
+		if (i >= wear_opening_count) {
+			break;
+		}
+		vec4 dir = wear_open_dir[i];
+		if (dir.w < 0.5) {
+			continue;
+		}
+		vec4 at = wear_open_at[i];
+		vec2 al = dir.xy;
+		vec2 d = world.xz - at.xz;
+		float s = abs(dot(d, al)) - at.w;
+		float off = abs(dot(d, vec2(-al.y, al.x)));
+		float dd = at.y - world.y;
+		// How far down it reaches: each window its own, ragged across.
+		float reach = (0.25 + 0.55 * fract(at.x * 7.13 + at.z * 3.7)) * (0.7 + 0.6 * brk);
+		float across = 1.0 - smoothstep(-0.02, 0.1, s);
+		float down = step(-0.03, dd) * (1.0 - smoothstep(reach * 0.75, reach, dd));
+		float near = 1.0 - smoothstep(0.3, 0.45, off);
+		float st = across * down * near;
+		float rim = across * near * step(0.0, dd) * smoothstep(reach * 0.6, reach * 0.8, dd) * (1.0 - smoothstep(reach * 0.85, reach, dd));
+		r = max(r, vec2(st, rim));
+	}
+	return r;
+}
+
+// The soot over each source as it's drawn: a column a hand wide over a lamp's chimney, a stove's wider, opening as
+// it rises and spreading a little under the ceiling (the debug view's `wl_soot` is the wider reach of the smoke).
+float wl_plume(vec3 world) {
+	float s = 0.0;
+	for (int i = 0; i < 8; i++) {
+		if (i >= wear_source_count) {
+			break;
+		}
+		vec4 src = wear_sources[i];
+		float dy = world.y - src.y;
+		float r = (0.16 + 0.5 * src.w * src.w) + 0.32 * max(dy, 0.0);
+		float ceil_k = 1.0 + 0.7 * smoothstep(wear_ceiling_y - 0.4, wear_ceiling_y, world.y);
+		float rise = smoothstep(0.05, 0.4, dy);
+		float d = length(world.xz - src.xz) / (r * ceil_k);
+		s += (0.35 + 0.65 * src.w) * rise * exp(-d * d);
+	}
+	return clamp(s, 0.0, 1.0);
+}
+
+// Layers 4-6 drawn on an inside wall or ceiling. `ground` the floor under the member (the room's), `pcov` how much
+// of it is painted. Returns how much of a coat's gleam is left (soot and grease dull it).
+float wl_walls(inout vec3 col, inout float rough, vec3 world, vec3 wnormal, float ground) {
+	if (wear_inside < 0.5 || bisect < 9 || ground < -500.0) {
+		return 1.0;
+	}
+	bool ceil_face = wnormal.y < -0.6;
+	bool wall = abs(wnormal.y) < 0.5;
+	if (!ceil_face && !wall) {
+		return 1.0;
+	}
+	float a = 0.3 + 0.7 * smoothstep(0.0, 1.0, wear_age);
+	float kc = 1.0 - 0.8 * wear_clean;
+	float tu_ = wear_use.x;
+	float smoking = wear_use.y;
+	float damp = wear_use.z;
+	float lean = max(wear_use.w, 0.6 * tu_);
+	// The room's ceiling over this floor: the ground floor's, the cellar's (the ground floor over it), an upper
+	// floor's as tall as the ground floor's.
+	float storey = wear_ceiling_y - wear_ground_y;
+	float top = abs(ground - wear_ground_y) < 0.3 ? wear_ceiling_y : (ground < wear_ground_y - 0.3 ? wear_ground_y - 0.2 : ground + storey);
+	float h = world.y - ground;
+	// The wall's own plane (along it, up), or the ceiling's.
+	vec2 t2 = normalize(vec2(-wnormal.z, wnormal.x) + vec2(1e-4, 0.0));
+	vec2 wq = wall ? vec2(dot(world.xz, t2), world.y) : world.xz;
+	float b1 = wl_fbm(wq / 1.1 + 0.23);
+	float b2 = wl_fbm(wq / 0.3 + 0.71);
+	float lum0 = dot(col, vec3(0.3, 0.59, 0.11));
+	float l4 = 0.0;
+	float l6 = 0.0;
+
+	// 4. Grime and grease: the hands band where men lean (ragged, patchy), beside the doors; boots at the foot.
+	if (wall) {
+		float hj = h + (b1 - 0.5) * 0.18;
+		float hands = smoothstep(0.82, 1.02, hj) * (1.0 - smoothstep(1.4, 1.7, hj));
+		float door = wl_door_hands(world);
+		// (Critic round 1: an even band reads painted on. Patchy, and most where men stand: by the doors and the stoves.)
+		float patch = smoothstep(0.42, 0.75, b1) * (0.5 + 0.5 * smoothstep(0.3, 0.7, wl_fbm(wq / 0.55 + 0.9)));
+		float near = max(wl_door_near(world), wl_plume(world + vec3(0.0, 1.2, 0.0)));
+		float g4 = a * (0.35 + 0.65 * tu_) * (hands * (0.35 + 0.65 * lean) * patch * (0.25 + 0.75 * near) * (0.6 + 0.4 * b2) * 1.6 + door * (0.55 + 0.45 * b2));
+		g4 = clamp(g4 * wear_gain.x * kc, 0.0, 1.0);
+		col = mix(col, col * wear_grease, g4 * 0.85);
+		rough = mix(rough, 0.48, g4 * 0.55);
+		// Boots: black scuffs along the foot, long and low, more on a busy floor.
+		float kick = 1.0 - smoothstep(0.12, 0.32 + 0.12 * b1, h);
+		float sc = smoothstep(0.58, 0.74, texture(big_noise, vec2(wq.x / 0.55, wq.y / 0.06) + 0.33).r);
+		float gk = clamp((0.35 + 0.65 * tu_) * a * kick * (0.3 + 0.7 * sc) * wear_gain.x * kc, 0.0, 1.0);
+		col = mix(col, col * wear_scuff, gk * 0.8);
+		rough = mix(rough, 0.85, gk * 0.4);
+		l4 = max(g4, gk);
+	}
+
+	// 5. Damp: rising from the floor to a ragged tide line (the ground floor and a cellar), under the sills,
+	// and where the roof leaks.
+	float wet = 0.0;
+	float rim = 0.0;
+	if (wall) {
+		float low = ground < wear_ground_y + 0.3 ? 1.0 : 0.15;
+		float cellar = ground < wear_ground_y - 0.3 ? 1.6 : 1.0;
+		float tl = (0.12 + 0.4 * damp * cellar) * (0.6 + 0.8 * wl_fbm(vec2(wq.x / 2.2, 0.37)));
+		float rise = (1.0 - smoothstep(tl - 0.05, tl, h)) * low;
+		float r1 = smoothstep(tl - 0.07, tl - 0.02, h) * (1.0 - smoothstep(tl - 0.01, tl + 0.015, h)) * low;
+		float k = a * smoothstep(0.08, 0.3, damp) * (0.5 + 0.5 * damp);
+		wet = max(wet, rise * k * (0.7 + 0.3 * b1));
+		rim = max(rim, r1 * k * 0.7);
+		vec2 sill = wl_sill_damp(world, b1) * damp * a * 1.4;
+		// Its drips: runs down from the sill, not a flat patch.
+		float runs = smoothstep(0.35, 0.7, texture(big_noise, vec2(wq.x / 0.06, wq.y / 1.2) + 0.59).r);
+		wet = max(wet, sill.x * (0.35 + 0.65 * runs));
+		rim = max(rim, sill.y * (0.5 + 0.5 * runs));
+	}
+	for (int i = 0; i < 4; i++) {
+		if (i >= wear_leak_count) {
+			break;
+		}
+		vec4 lk = wear_leaks[i];
+		float dh = length(world.xz - lk.xz);
+		if (ceil_face && abs(world.y - lk.y) < 0.5) {
+			// A ring on the boards over the room: browner at its rim, irregular.
+			float rr = lk.w * (0.75 + 0.5 * b1);
+			wet = max(wet, (1.0 - smoothstep(rr * 0.85, rr, dh)) * a * 0.8);
+			rim = max(rim, smoothstep(rr * 0.7, rr * 0.92, dh) * (1.0 - smoothstep(rr * 0.92, rr * 1.05, dh)) * a);
+		} else if (wall && world.y < lk.y && world.y > lk.y - 1.6) {
+			// Down a wall under it: runs from the ceiling, longest in the middle.
+			float wide = lk.w * 0.8;
+			float runs = smoothstep(0.3, 0.65, texture(big_noise, vec2(wq.x / 0.05, wq.y / 1.5) + 0.21).r);
+			float reach = 0.5 + 1.0 * (1.0 - smoothstep(0.0, wide, dh)) * (0.5 + 0.5 * b1);
+			float st = (1.0 - smoothstep(wide * 0.6, wide, dh)) * (1.0 - smoothstep(reach * 0.7, reach, lk.y - world.y));
+			wet = max(wet, st * (0.3 + 0.7 * runs) * a);
+			rim = max(rim, st * smoothstep(reach * 0.5, reach * 0.7, lk.y - world.y) * (1.0 - smoothstep(reach * 0.7, reach, lk.y - world.y)) * a * runs);
+		}
+	}
+	wet = clamp(wet * wear_gain.y * kc, 0.0, 1.0);
+	rim = clamp(rim * wear_gain.y * kc, 0.0, 1.0);
+	col = mix(col, col * wear_wet, wet * 0.75);
+	col = mix(col, col * wear_tide, rim * 0.7);
+	rough = mix(rough, 0.9, max(wet, rim) * 0.3);
+
+	// 6. Soot and smoke: a plume over each source, the ceiling's band (by how many sources and the smokers), tobacco
+	// up the walls; uneven, strongest overhead.
+	float plume = wl_plume(world) * (0.55 + 0.45 * b2) * (0.7 + 0.6 * b1);
+	float fires = 0.0;
+	for (int i = 0; i < 8; i++) {
+		if (i >= wear_source_count) {
+			break;
+		}
+		fires += wear_sources[i].w;
+	}
+	float room_smoke = clamp(0.1 * fires + 0.6 * smoking, 0.0, 1.0);
+	float band = ceil_face ? 1.0 : smoothstep(top - 0.9, top - 0.05, world.y);
+	float cs = band * room_smoke * (0.45 + 0.55 * b1);
+	l6 = clamp((plume * 1.4 + cs * 0.75) * a * wear_gain.z * kc, 0.0, 1.0);
+	col = mix(col, col * wear_soot, l6 * 0.8);
+	rough = mix(rough, 0.92, l6 * 0.5);
+	float tob = smoking * a * (ceil_face ? 1.0 : smoothstep(1.0, max(top, 1.5), h)) * (0.6 + 0.4 * b1);
+	tob = clamp(tob * wear_gain.z * kc, 0.0, 1.0);
+	// (Yellowing shows on what's pale: a white paint, a pale plaster; little on dark wood.)
+	col = mix(col, col * wear_tobacco, tob * (0.35 + 0.65 * smoothstep(0.2, 0.6, lum0)));
+	return 1.0 - 0.8 * max(l6, l4);
 }

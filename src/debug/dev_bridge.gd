@@ -31,6 +31,8 @@ const HELP := {
 	"kick": "kick -> a kick, as the key held and let go does; answers what it did",
 	"wait": "wait SECONDS -> let game time pass",
 	"time": "time HOUR -> set the clock",
+	"building_point": "building_point ID X Y Z -> a point in a spec building's own space (its id contains ID) in the world's (for `camera`)",
+	"wear_gain": "wear_gain G D S -> the wear layers 4-6 drawn this strong on every building (grime, damp, soot; #1556)",
 	"wear_debug": "wear_debug N -> the buildings' wear layers in false colour (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust, 8 bands, 9 use; #1631)",
 	"library": "library on|off -> people moved by the library clips (Settings.library_motion, LibraryMotion; issue #529); answers what each man near is on",
 	"clock": "clock SCALE|on|off -> time runs at SCALE (1 = 45 min a day), or stops",
@@ -843,6 +845,21 @@ func _cmd_time(a: Array) -> Dictionary:
 	clock.set_time(float(a[0]))
 	await _physics_frames(2)
 	return {"clock": clock.get_clock_text()}
+
+
+func _cmd_building_point(a: Array) -> Dictionary:
+	if a.size() < 4:
+		return {"ok": false, "error": "building_point ID X Y Z"}
+	for b in WearContext._buildings(get_tree().root):
+		if String(b.get(&"structure_id")).contains(String(a[0])):
+			var p := (b as Node3D).to_global(_vec(a, 1))
+			return {"building": String(b.get(&"structure_id")), "at": [p.x, p.y, p.z]}
+	return {"ok": false, "error": "no building " + String(a[0])}
+
+
+func _cmd_wear_gain(a: Array) -> Dictionary:
+	var g := Vector3(float(a[0]) if a.size() > 0 else 1.0, float(a[1]) if a.size() > 1 else 1.0, float(a[2]) if a.size() > 2 else 1.0)
+	return {"wear_gain": [g.x, g.y, g.z], "materials": WearContext.set_gain(get_tree(), g)}
 
 
 func _cmd_wear_debug(a: Array) -> Dictionary:

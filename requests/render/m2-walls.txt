@@ -1,0 +1,9 @@
+# #1556 M2 (lived-in walls): the four judged rooms before (--wear-walls=off) and after, each view's render CPU.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/before --views=bench,workroom --cpu --wear-walls=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/after --views=bench,workroom --cpu
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/before --views=bar,door --cpu --wear-walls=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/after --views=bar,door --cpu
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/before --views=shop --cpu --wear-walls=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/after --views=shop --cpu
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/doctor/light_views.gd -- --out=$OUT/before --views=desk,dispensary --cpu --wear-walls=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/doctor/light_views.gd -- --out=$OUT/after --views=desk,dispensary --cpu
