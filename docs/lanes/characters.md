@@ -37,18 +37,18 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 
 ## Open
 - **Mocap cleanup** (#1413; docs/MOCAP.md "Cleaning takes"): `tools/mocap/clean_takes.sh assets/mocap/raw/<date>`
-  (Blender retarget as captured, then `mocap_clean.gd` on the game's rig: jitter, contacts, flights, balance, feet
-  by IK) -> `assets/animations/mocap/<date>/`; `film.sh build/mocap/<date>` films before|after and measures the
-  game's own feet. Stand-ins for the four mission clips in `tests/mocap/` (no phone takes of Sean's exist yet).
-  Knees (#1683, closed): a pole keeps a standing knee over its foot; a lock bends it at most 10° (cap 20°)
-  past captured, then the foot slides level instead (`knee` dials); the take is raised to the floor first;
-  cleaned per man (`--model`, default the private cast's MetaHuman). The game plays a clean take
-  exactly (#1704: feet 0 mm off the clean pass; `_clip_now` walks all travel, owed when tiny, not eased; the
-  rig at the clip's hips). `film.gd --measure` counts slide on contacts found afresh (a few frames more than
-  the cleanup's report: carry 0.016, knock 0.022 m), printed beside the clip's own. Traps: seated takes skip balance (hips < 0.72 legs); a take leaning on a wall or bar needs `"balance": false`.
+  (Blender retarget, then `mocap_clean.gd` on the game's rig: jitter, contacts, flights, balance, feet and knees
+  by IK, cleaned per man) -> `assets/animations/mocap/<date>/`; `film.sh build/mocap/<date>` films before|after.
+  Stand-ins for the four mission clips in `tests/mocap/`. The game plays a clean take exactly (#1704: feet 0 mm
+  off; `_clip_now` walks all travel, slow ticks cast every 5 mm; the rig at the clip's hips); `film.gd --measure`
+  finds contacts afresh, so its slide reads a cm or two over the report's (the clip's own printed beside it).
+  Traps: seated takes skip balance (hips < 0.72 legs); a take leaning on a wall or bar needs `"balance": false`.
 - **Video to motion** (#1684; MOCAP.md "Video to motion"): GEM-X (Apache/NVIDIA Open Model, SOMA) runs free on
   the Studio's CPU runner (`video_motion.yml`, 25-45 min a clip); `actor_video.gd` films a known clip and
-  `compare_takes.py` measures a model's take against it. The crowd's CMU list is in MOCAP.md, not imported.
+  `compare_takes.py` measures a model's take against it. SOMA's rig calibration (#1704):
+  `calibrate_rig.py` -> `config/mocap_rig_calibration.json` (neck, head, upper arms, hands, picked by held-out
+  takes), applied by `retarget_motion.py`; GEM-X's joint error 27.0 -> 20.0° (21.8° held out); the rest is
+  the model's (forearm twist, legs). Recalibrate on Sean's own takes of known moves if needed. The crowd's CMU list is in MOCAP.md, not imported.
 - **First-person hands, option 2: in the game** (#914). `HeldHand` cuts MetaHuman Sean's hands, cuff and coat
   sleeve from `assets/people/private/harlan_fp.glb` (git-ignored; `tools/characters/fetch_fp_hands.sh` builds it
   from the Studio's frozen `sean_metahuman_s3`); else the painted arms. Holds and poses: `config/fp_holds.json`.

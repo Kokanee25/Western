@@ -139,7 +139,16 @@ and `gemx_compare.json` are in the Studio's `motions/video/films/`):
 Without the steady offset taken out every take is 24-29° off. Part of that offset repeats from take
 to take (the left upper arm's twist ~45-55° in three of four, the neck ~25°: SOMA's rest against the game's, a one-off calibration
 before the week); part doesn't (the head's pitch, the forearm's twist: the model's own steady error).
-So the true error lies between 24-29° and the table's, nearer the table's once the rig is calibrated.
+**The rig's calibration** (#1704): `tools/mocap/calibrate_rig.py` finds each segment's steady turn in
+the pelvis's frame per take and keeps a segment only if calibrating it from the other takes lowers the
+held-out take's error: the neck, head, both upper arms and both hands (the legs' and forearms' turns
+differ take to take: the model's). Written to `config/mocap_rig_calibration.json` (`soma`: GEM-X and
+Kimodo), which `retarget_motion.py` takes out of every SOMA take (`retarget_takes.py --no-calibration`
+to measure without it; a take's notes `"calibrate": false`). Joint error without steady offsets:
+24.7-28.8° (mean 27.0°) -> 18.8-23.0° (mean 20.0°; 21.8° with each take held out of its own
+calibration): carry 19.5°, deal 18.8°, kick 18.8°, knock 23.0°. The rest is GEM-X's own error on
+each take (arms 25-32°, mostly the forearms' twist), which no rig calibration removes. Recalibrate
+with Sean's own takes of known moves if a week's takes look off.
 The fingers aren't measured (the game's hands are procedural).
 
 **FreeMoCap (2–3 phones):** not measured. It needs the phones' videos synchronised and a printed
