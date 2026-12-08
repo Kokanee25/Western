@@ -56,10 +56,11 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   M1 (#1631): `WearContext` on each building's library copies; `wear_layers.gdshaderinc` (use pass, traffic, paint's peel and
   dust, moved); `wear_debug N` shows the masks. Next M2 (#1556). Trap: scan_wood only; 8 sources (stoves first).
 
-- **The daylight look** (#1639, `undertaker/results/2026-12-07_daylight/`): real_dials SSAO 0.5/1.8, SSIL 5/1.2, glow 1.15/0.2;
-  indoor eye 2.8; `sun_patch_gain` 3.5; library `rough_min` (FL1 0.9, P5/P6 0.86); beaded boards' lines filtered. Left (next step):
-  the ceilings' fine moiré, the dark partition, wide workroom boards (needs `_finish` horizontal: gameplay's file).
-  Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).
+- **The daylight look** (#1639): SSAO 0.5/1.8, SSIL 5/1.2, glow 1.15/0.2, indoor eye 2.8, `sun_patch_gain` 3.5, `rough_min`.
+- **Mixed widths** (#1707, `undertaker/results/2026-12-08_wide_boards/`): an entry's `board_mix`, each inside member one
+  board of its own width (`PropKit.mixed_board_w`; R1, P4, P10). P10 `painted_white_wide` (few; game, no yardstick): the
+  workroom and lumber partition. Trap: three mixed boards a member overloaded the floor. Open: the ceilings' moire (not the
+  wood shader at bisect 0, AO, SSIL, warp, dust, nails, overlap; dots in columns, likely the joists); floors' widths.
 - **Sun shafts and dust** (#1576; LAYOUT "src/render" "Sun shafts"): `SunShafts` beams through every building's doors,
   windows, holes and board gaps, motes in them; dust from the wear context (`WearContext.dust`). Sean's
   call on #1664 (keep, warmer and tighter, or stronger). Traps: judge on the GPU runner (lavapipe shows them faint);
