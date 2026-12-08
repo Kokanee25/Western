@@ -639,7 +639,7 @@ static func own_board(mi: MeshInstance3D) -> void:
 		var sk: Array = mi.mesh.get_meta(&"strips_shared")
 		var w: Vector4 = mi.get_meta(&"board", Vector4.ZERO)
 		mi.mesh = strips_mesh(sk[0], sk[1], sk[2], sk[3], mi.get_meta(&"strips_rng", 0), w.y, Vector2(w.z, w.w),
-				float(mi.get_meta(&"board_ground", 0.0)), Vector2(sk[4], sk[5]), sk[6])
+				float(mi.get_meta(&"board_ground", 0.0)))
 		mi.remove_meta(&"board")
 		mi.remove_meta(&"board_ground")
 		mi.remove_meta(&"strips_rng")
@@ -664,16 +664,13 @@ static var _shared_strips := {}
 
 
 static func shared_strips(mi: MeshInstance3D, length: float, width: float, thick: float, strip: float, rng: int, warp: float,
-		nails: Vector2, ground_y: float, mix := Vector2.ZERO, pattern := -1) -> void:
-	# (#1707: mixed widths come in MIX_PATTERNS patterns a shape (`pattern`, else by the member's seed): a few meshes
-	# a shape, not one a member)
-	var pat := (posmod(pattern if pattern >= 0 else rng, MIX_PATTERNS)) if mix.y > 0.0 else 0
-	var key := [length, width, thick, strip, mix.x, mix.y, pat]
+		nails: Vector2, ground_y: float) -> void:
+	var key := [length, width, thick, strip]
 	_shared_lock.lock()
 	var ref: WeakRef = _shared_strips.get(key)
 	var mesh: ArrayMesh = ref.get_ref() if ref else null
 	if mesh == null:
-		mesh = strips_mesh(length, width, thick, strip, 0, 0.0, Vector2.ZERO, 0.0, mix, pat)
+		mesh = strips_mesh(length, width, thick, strip, 0, 0.0, Vector2.ZERO, 0.0)
 		mesh.set_meta(&"strips_shared", key)
 		if _shared_strips.size() > 8192:
 			for k: Array in _shared_strips.keys():
@@ -687,53 +684,29 @@ static func shared_strips(mi: MeshInstance3D, length: float, width: float, thick
 	mi.set_meta(&"strips_rng", rng)
 
 
+## How many widths mixed boards come in (#1707): a few shapes for the shared meshes (#1259), not one a member.
+const MIX_LEVELS := 6
+
+
+## The next member's width along a run (#1707, Sean 2026-12-08: period rough-sawn stock of mixed widths, 6-12 in,
+## so a wall, a gable or a ceiling doesn't read as one board repeated): in mixed widths each member one board,
+## one of MIX_LEVELS widths across the entry's `board_mix`, picked by `key` (its column: a column's pieces round
+## an opening line up) and never the width of the one before (`prev[0]`, the run's last level); else `bw`. A
+## member of one board, as wide as a judged member was, so the floors carry what they did (SpecBuilding's walls,
+## gables and ceilings; SamplePanel).
+static func mixed_board_w(bw: float, mix: Vector2, key: String, prev: Array) -> float:
+	if mix.y <= 0.0:
+		return bw
+	var lv := posmod(hash(key), MIX_LEVELS)
+	if int(prev[0]) >= 0:
+		lv = (int(prev[0]) + 1 + posmod(hash(key), MIX_LEVELS - 1)) % MIX_LEVELS
+	prev[0] = lv
+	return lerpf(mix.x, mix.y, float(lv) / float(MIX_LEVELS - 1))
+
+
 ## The seed of a member's strip `i` (its member's `rng`, the hash of its id).
 static func strip_seed(rng: int, i: int) -> float:
 	return float(hash(rng + i * 7919) % 100000) / 100000.0
-
-
-## How many width patterns a mixed member's shape comes in (#1707; the cache keys on the pattern).
-const MIX_PATTERNS := 4
-
-
-## The widths of a strips member's boards across `width`. Equal, `strip` wide, the last ripped to what's left
-## (#826); or, with `mix` (min, max metres: the library entry's `board_mix`, #1707, Sean 2026-12-08: period
-## rough-sawn stock of mixed widths, 6-12 in, so a wall doesn't read as one board repeated), each board its
-## own width in that range by pattern `pat`, no two neighbours within a quarter of the range of each other, and
-## the last never a sliver (under 60% of the narrowest: the board before takes it, or the two share what's left).
-static func strip_widths(width: float, strip: float, mix := Vector2.ZERO, pat := 0) -> Array[float]:
-	var widths: Array[float] = []
-	var left := width
-	if mix.y <= 0.0:
-		while left > 0.0005:
-			var w := minf(strip, left)
-			if left - w < 0.03 and widths.size() > 0 and left - w > 0.0005:
-				w = left  # (no sliver: the last board takes it)
-			widths.append(w)
-			left -= w
-		return widths
-	var span := mix.y - mix.x
-	var prev := -1.0
-	var i := 0
-	while left > 0.0005:
-		var w := lerpf(mix.x, mix.y, strip_seed(pat * 104729 + 11, i))
-		if prev > 0.0 and absf(w - prev) < span * 0.25:
-			# (neighbours unlike: half the range away, wrapped into it)
-			w = mix.x + fposmod(w - mix.x + span * 0.5, span)
-		if left - w < mix.x * 0.6:
-			if left <= mix.y * 1.15 or widths.is_empty():
-				w = left
-			else:
-				w = left * (0.42 if posmod(pat + i, 2) == 0 else 0.58)
-		w = minf(w, left)
-		widths.append(w)
-		left -= w
-		prev = w
-		i += 1
-	if widths.size() > 1 and widths[-1] < mix.x * 0.6:
-		widths[-2] += widths[-1]
-		widths.pop_back()
-	return widths
 
 
 ## A member drawn as boards `strip` wide side by side across its width (#826: a wall cut 27 cm a
@@ -741,9 +714,15 @@ static func strip_widths(width: float, strip: float, mix := Vector2.ZERO, pat :=
 ## what's left; each a library board of its own (its own seed, grain, bead and nails), one mesh in
 ## the board frame (`board_mesh`'s), so it batches as one board does. Its strips' widths
 ## (`strip_widths`) and vertex counts (`strip_counts`) kept on it. (Moved from SpecBuilding, #1259.)
-static func strips_mesh(length: float, width: float, thick: float, strip: float, rng: int, warp: float, nails: Vector2, ground_y: float,
-		mix := Vector2.ZERO, pat := 0) -> ArrayMesh:
-	var widths := strip_widths(width, strip, mix, pat)
+static func strips_mesh(length: float, width: float, thick: float, strip: float, rng: int, warp: float, nails: Vector2, ground_y: float) -> ArrayMesh:
+	var widths: Array[float] = []
+	var left := width
+	while left > 0.0005:
+		var w := minf(strip, left)
+		if left - w < 0.03 and widths.size() > 0 and left - w > 0.0005:
+			w = left  # (no sliver: the last board takes it)
+		widths.append(w)
+		left -= w
 	var parts: Array = []
 	var y := -width * 0.5
 	for i in widths.size():

@@ -108,15 +108,15 @@ func _vertical(wall: Node3D, bw: float, bt: float, gap: float, warp: float, cls:
 		mix := Vector2.ZERO) -> void:
 	var x := 0.0
 	var joints := []
-	# (#1707: an entry's `board_mix`, its boards of mixed widths as the game's walls draw them, PropKit.strip_widths)
-	var mixed := PropKit.strip_widths(wall_size.x, bw, mix, 1) if mix.y > 0.0 else ([] as Array[float])
+	# (#1707: an entry's `board_mix`, its boards of mixed widths as the game's walls draw them, PropKit.mixed_board_w)
+	var prev := [-1]
 	var bi := 0
 	# Up the wall: local X up, local Y along +X, the face toward -Z.
 	var basis := Basis(Vector3.UP, Vector3.RIGHT, Vector3.BACK * -1.0)
 	while x < wall_size.x - 0.02:
 		var w: float = minf(bw * (1.0 + _rng.randf_range(-1.0, 1.0) * cls["width_var"]), wall_size.x - x)
-		if bi < mixed.size():
-			w = minf(mixed[bi], wall_size.x - x)
+		if mix.y > 0.0:
+			w = minf(PropKit.mixed_board_w(bw, mix, "panel/%d" % bi, prev), wall_size.x - x)
 		bi += 1
 		var t: float = bt + _rng.randf_range(-1.0, 1.0) * cls["thick_var"]
 		var l: float = wall_size.y + _rng.randf_range(-1.0, 1.0) * cls["ends"] * 0.5
