@@ -21,6 +21,8 @@ var hips := PackedFloat32Array()  ## hip joints' height over the ground in leg l
 var events := {}  ## name -> seconds: "strike" (the boot lands), "draw" (his hand's on the gun)
 var strikes: Array[StringName] = []  ## parts that strike what they meet while it plays (foot_r)
 var source := ""
+var build := &""  ## the body build it was baked for (#1697), empty: as cleaned
+var load_kg := 0.0  ## what the captured man carries in it (kg; LoadLean leans only past that)
 ## The library's (assets/animations/library/, LibraryMotion): `gait` (looped, its phase by the ground
 ## he covers: `stride` m a loop on the rig it was measured on), `idle` (looped by time), `once`,
 ## `hold` (played through, its last frame held); empty for the others.
@@ -29,18 +31,32 @@ var loop := false
 var stride := 0.0
 
 
-## The clip called `n`, loaded once (null when there's no such file).
-static func load_clip(n: StringName) -> MotionClip:
+## The clip called `n`, loaded once (null when there's no such file). With a body `build` (#1697,
+## BodyBuilds): his build's version, `<n>@<build>.json` beside it (tools/mocap/bake_builds.gd), when
+## there is one, else the clip itself; either way it answers to `n`.
+static func load_clip(n: StringName, build := &"") -> MotionClip:
+	if build != &"":
+		var key := StringName("%s@%s" % [n, build])
+		if not _cache.has(key):
+			_cache[key] = _load(key, n) if FileAccess.file_exists("res://assets/animations/%s.json" % key) else null
+		if _cache[key] != null:
+			return _cache[key]
 	if _cache.has(n):
 		return _cache[n]
-	var clip: MotionClip = null
-	var path := "res://assets/animations/%s.json" % n
-	if FileAccess.file_exists(path):
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if d is Dictionary:
-			clip = MotionClip.new()
-			clip._read(n, d)
-	_cache[n] = clip
+	_cache[n] = _load(n, n)
+	return _cache[n]
+
+
+static func _load(file: StringName, n: StringName) -> MotionClip:
+	var path := "res://assets/animations/%s.json" % file
+	if not FileAccess.file_exists(path):
+		return null
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not d is Dictionary:
+		return null
+	var clip := MotionClip.new()
+	clip._read(n, d)
+	clip.build = StringName(d.get("build", ""))
 	return clip
 
 
@@ -66,6 +82,7 @@ func _read(n: StringName, d: Dictionary) -> void:
 	kind = StringName(d.get("kind", ""))
 	loop = bool(d.get("loop", false))
 	stride = float(d.get("stride_m", 0.0))
+	load_kg = float(d.get("load_kg", 0.0))
 
 
 ## How long it plays (s).

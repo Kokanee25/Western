@@ -60,6 +60,22 @@
             "model": "coffin_rect",
             "part": "Handles"
           }
+        },
+        {
+          "look": "pbr:coffin_rect",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_rect",
+            "part": "Tacks"
+          }
+        },
+        {
+          "look": "pbr:coffin_rect",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_rect",
+            "part": "Braid"
+          }
         }
       ]
     },
@@ -164,6 +180,22 @@
             "shape": "mesh",
             "model": "coffin_rect",
             "part": "Plate"
+          }
+        },
+        {
+          "look": "pbr:coffin_rect",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_rect",
+            "part": "LidTacks"
+          }
+        },
+        {
+          "look": "pbr:coffin_rect",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_rect",
+            "part": "LidBraid"
           }
         },
         {

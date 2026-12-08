@@ -226,6 +226,9 @@ func setup() -> String:
 		if man is HumanBody:
 			(man as HumanBody).quiet_hidden_fingers(lean)
 	record["tick"] = lean
+	# (pose=off: step 15's native pose off, its A/B, #1714: the library men's pose in script.)
+	HumanBody.native_pose = String(opts.get("pose", "")) != "off"
+	record["pose"] = HumanBody.native_pose
 	record["cap_far"] = PeopleTick.cap_far_on
 	Prof.on = true
 	PhysicsWindow.add_to(get_tree().root)  # the frame as window, step and rest (per_system_ms)

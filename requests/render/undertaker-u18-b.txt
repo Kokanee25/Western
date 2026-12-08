@@ -1,0 +1,2 @@
+# #1709 U18: after the fixes: the embalming table's zinc and the pump's size, the cloth casket's trim, the parlour's crape mirror and hair wreath, for the blind critic
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=embalming,embalming_shelves,pump_close,showroom,showroom_coffins,parlour

@@ -30,8 +30,6 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   `fetch_private.sh --cast` lays in every build the cast names and skips an unfrozen one. On in debug and local
   builds, **off in release exports** until #1300. Sean's build with the cast: the Studio's `private_build.yml`
   (default `cast`) -> its private release `private-build`. The public CI fetches only s3 (for the hands).
-  Bench (valley, 15 townsfolk, headless): load peak 3,467 MB with the wardrobe (3,448 with t1 alone); night
-  people 6.0-6.4 ms against 5.5-5.8 with t1 alone on this workspace (cause not found; both over 4.0 here).
   Left: the Meshy hat (#1343) not in the game yet; the trousers sewn or the bundle's (Sean's pick); his neck's
   back, the beard rim; saloon B's wide shots run lavapipe out of memory (close views draw, on Vulkan at 960x540).
 
@@ -43,12 +41,15 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   off; `_clip_now` walks all travel, slow ticks cast every 5 mm; the rig at the clip's hips); `film.gd --measure`
   finds contacts afresh, so its slide reads a cm or two over the report's (the clip's own printed beside it).
   Traps: seated takes skip balance (hips < 0.72 legs); a take leaning on a wall or bar needs `"balance": false`.
+- **Builds and loads** (#1697; MOCAP.md "Builds and loads"): `clean_takes.sh` ends with `bake_builds.gd`: each take
+  as `<take>@<build>.json` (thin, stocky, heavy; average = the take); a man plays his card's (`BodyBuilds`; rerun
+  `tools/mocap/builds_from_cards.py` when the cards change). `LoadLean` (`HumanBody.burden.carry(kg, how)`) leans live;
+  wired to the outlaws' drag and the chair carry, not yet to the mission's shoulder carry (#1444's clips). Film:
+  `builds_film.gd`. Trap: the bake reruns the cleanup, so a take's notes (balance, seated) must reach it (`--notes`).
 - **Video to motion** (#1684; MOCAP.md "Video to motion"): GEM-X (Apache/NVIDIA Open Model, SOMA) runs free on
   the Studio's CPU runner (`video_motion.yml`, 25-45 min a clip); `actor_video.gd` films a known clip and
   `compare_takes.py` measures a model's take against it. SOMA's rig calibration (#1704):
-  `calibrate_rig.py` -> `config/mocap_rig_calibration.json` (neck, head, upper arms, hands, picked by held-out
-  takes), applied by `retarget_motion.py`; GEM-X's joint error 27.0 -> 20.0° (21.8° held out); the rest is
-  the model's (forearm twist, legs). Recalibrate on Sean's own takes of known moves if needed. The crowd's CMU list is in MOCAP.md, not imported.
+  `calibrate_rig.py` -> `config/mocap_rig_calibration.json`, applied by `retarget_motion.py` (GEM-X 27.0 -> 20.0°). The crowd's CMU list is in MOCAP.md, not imported.
 - **First-person hands, option 2: in the game** (#914). `HeldHand` cuts MetaHuman Sean's hands, cuff and coat
   sleeve from `assets/people/private/harlan_fp.glb` (git-ignored; `tools/characters/fetch_fp_hands.sh` builds it
   from the Studio's frozen `sean_metahuman_s3`); else the painted arms. Holds and poses: `config/fp_holds.json`.

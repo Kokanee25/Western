@@ -1,0 +1,86 @@
+{
+  "_doc": "A parlour looking glass draped in crape (#1709; the period's custom: the house's mirrors covered while the dead lay in it, Habenstein and Lamers): a walnut frame 60 by 78 cm with a gilt slip, the glass (`prop:mirror`), black crepe brought over its top, swagged across the glass and falling in two tails past its foot, gathered in rosettes at the corners (baked: tools/blender/props/undertaker.py). Hung on a nail. 2 physics bodies. Written by tools/props/undertaker.py.",
+  "id": "crape_mirror",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "walnut",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "frame",
+      "kind": "post",
+      "size": [
+        0.6,
+        0.78,
+        0.035
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.0175
+      ],
+      "wood": "walnut",
+      "look": "pbr:crape_mirror",
+      "draw": {
+        "shape": "mesh",
+        "model": "crape_mirror",
+        "part": "Frame"
+      },
+      "dress": [
+        {
+          "look": "pbr:crape_mirror",
+          "draw": {
+            "shape": "mesh",
+            "model": "crape_mirror",
+            "part": "FrameSlip"
+          }
+        },
+        {
+          "look": "pbr:crape_mirror",
+          "draw": {
+            "shape": "mesh",
+            "model": "crape_mirror",
+            "part": "Crape"
+          }
+        },
+        {
+          "look": "pbr:crape_mirror",
+          "draw": {
+            "shape": "mesh",
+            "model": "crape_mirror",
+            "part": "Rosettes"
+          }
+        }
+      ]
+    },
+    {
+      "id": "glass",
+      "kind": "glass",
+      "size": [
+        0.46,
+        0.64,
+        0.006
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.02
+      ],
+      "wood": "glass",
+      "look": "prop:mirror"
+    }
+  ],
+  "hangs": {
+    "nails": [
+      [
+        0.0,
+        0.28,
+        0.0
+      ]
+    ]
+  },
+  "drawn_bounds": true,
+  "factory": "tools/props/undertaker.py"
+}

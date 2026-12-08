@@ -419,6 +419,24 @@ FINISHES = {
     # so the lamp draws a highlight along it.)
     "zinc_scrubbed": {"kind": "plate", "color": (0.42, 0.44, 0.45), "under": (0.52, 0.53, 0.53), "rust": 0.0,
                       "rough": 0.26, "metal": 0.8, "wear": 0.3, "mottle": 0.55},
+    # (#1709, U18's critic on U17: the table's tray "dark painted wood with decal stains, should be grey zinc": at 0.8 metal
+    # the tray gives back the dark cellar and the warm lamp, so it read brown. The tray only (the cooler keeps `zinc_scrubbed`):
+    # a paler grey, a third metal, so its own colour carries and the lamp still draws a sheen along it; whiter where it's scrubbed.
+    "zinc_tray": {"kind": "plate", "color": (0.53, 0.55, 0.56), "under": (0.66, 0.67, 0.68), "rust": 0.0,
+                  "rough": 0.3, "metal": 0.35, "wear": 0.4, "mottle": 0.5, "grime": 0.6},
+    # (#1709) The casket's broadcloth over the coffin_rect (U17's critic: "a flat matte slab, no sheen"): wool broadcloth is
+    # fulled and its nap cropped and pressed, so it takes a soft sheen along a face and greys where it's rubbed (the edges).
+    "broadcloth": {"kind": "coat", "color": (0.062, 0.060, 0.066), "under": (0.21, 0.20, 0.21), "rust": 0.0,
+                   "rough": 0.46, "metal": 0.0, "wear": 0.55, "mottle": 0.3},
+    # (#1709) Old India rubber tube (U17's critic: the pump's hose "a red wire"): a dull brown-red gone dark with use.
+    "rubber_old": {"kind": "coat", "color": (0.27, 0.085, 0.055), "under": (0.38, 0.17, 0.11), "rust": 0.0,
+                   "rough": 0.62, "metal": 0.0, "wear": 0.35, "mottle": 0.45},
+    # (#1709) A hair wreath's hair (Victorian mourning work: a family's hair looped over wire): mid and light brown, a
+    # little sheen, so it reads against its cream ground from across the parlour (U17's: "a red square").
+    "hair_brown": {"kind": "coat", "color": (0.36, 0.22, 0.11), "under": (0.58, 0.42, 0.24), "rust": 0.0,
+                   "rough": 0.5, "metal": 0.0, "wear": 0.6, "mottle": 0.6, "mottle_scale": 120.0},
+    "hair_fair": {"kind": "coat", "color": (0.62, 0.48, 0.28), "under": (0.78, 0.66, 0.44), "rust": 0.0,
+                  "rough": 0.5, "metal": 0.0, "wear": 0.5, "mottle": 0.5, "mottle_scale": 120.0},
     # Sawdust packing (pine and fir from the mill, gone red-brown wet with meltwater).
     # (#1487: 0.60/0.29/0.13 read as orange sand: darker red-brown, a coarse mottle of chips and clots.)
     "sawdust": {"kind": "coat", "color": (0.34, 0.19, 0.10), "under": (0.50, 0.34, 0.20), "rust": 0.0,
