@@ -1,0 +1,3 @@
+# #1732: the native plugin built in ubuntu:22.04 loads in the pod (U19's view that failed with GLIBC_2.43).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=workroom
+@post 1732
