@@ -1,0 +1,13 @@
+saloon B in the valley: 6937 members, 49 lamps; 14624 collision bodies in the world
+gallery main: render CPU median 7.18 ms here, 4.67 at Sean's (x0.65); GPU 17.99 ms; 4864 draws
+bar_room_night main: render CPU median 8.12 ms here, 5.28 at Sean's (x0.65); GPU 19.22 ms; 5672 draws
+man_close main: render CPU median 4.00 ms here, 2.60 at Sean's (x0.65); GPU 9.07 ms; 1245 draws
+gallery t3h: render CPU median 9.66 ms here, 6.28 at Sean's (x0.65); GPU 19.24 ms; 6729 draws
+bar_room_night t3h: render CPU median 9.35 ms here, 6.07 at Sean's (x0.65); GPU 19.74 ms; 6775 draws
+man_close t3h: render CPU median 5.07 ms here, 3.29 at Sean's (x0.65); GPU 12.87 ms; 1700 draws
+gallery t6h: render CPU median 10.68 ms here, 6.94 at Sean's (x0.65); GPU 21.04 ms; 7841 draws
+bar_room_night t6h: render CPU median 10.46 ms here, 6.80 at Sean's (x0.65); GPU 20.63 ms; 7896 draws
+man_close t6h: render CPU median 5.72 ms here, 3.72 at Sean's (x0.65); GPU 11.03 ms; 2125 draws
+gallery t6hb: render CPU median 11.42 ms here, 7.42 at Sean's (x0.65); GPU 22.75 ms; 8674 draws
+bar_room_night t6hb: render CPU median 11.24 ms here, 7.31 at Sean's (x0.65); GPU 22.20 ms; 8738 draws
+man_close t6hb: render CPU median 6.03 ms here, 3.92 at Sean's (x0.65); GPU 14.59 ms; 2317 draws

@@ -1,0 +1,87 @@
+pod: 0s packages
+pod: 44s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 595.112.13, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.13
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.13
+libnvidia-glsi.so.595.112.13
+libnvidia-glvkspirv.so.595.112.13
+libnvidia-gpucomp.so.595.112.13
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.13
+libnvidia-present.so.595.112.13
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.13
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.13
+libnvidia-tls.so.595.112.13
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.13
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.13
+## cpu
+128
+model name	: AMD EPYC 7702 64-Core Processor
+pod: 45s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 48s screen :42 up
+pod: 48s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 59s the request
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=/job/out/cpu --cpu --views=bar_room_night,man_close,gallery --variants=main:grade=1;t3h:grade=1,shadows.tables=56,shadows.halves=1;t6h:grade=1,shadows.tables=63,shadows.halves=1;t6hb:grade=1,shadows.tables=63,shadows.bar=1,shadows.halves=1  (215.9 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:406)
+         [8] bui
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=/job/out/saloon_b --views=bar_room_night,man_close,gallery --variants=main:grade=1;t6hb:grade=1,shadows.tables=63,shadows.bar=1,shadows.halves=1;t6hbE:grade=1,shadows.tables=63,shadows.bar=1,shadows.halves=1,hung.energy=1.8  (146.0 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:406)
+         [8] bui
+pod: 421s done (0)
