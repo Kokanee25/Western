@@ -3,7 +3,7 @@
 docs/screenshots/golden/<view>.png, and a change beyond its tolerance fails the check
 (CLAUDE.md "Golden images"; docs/briefs/review-tools.md, art item 3).
 
-  python3 tools/golden_check.py --render [--only=a,b] [--out=DIR] [--diffs=DIR]
+  python3 tools/golden_check.py --render [--only=a,b] [--lots=saloon,church] [--out=DIR] [--diffs=DIR]
       renders the views (tools/screenshots.gd, Vulkan under xvfb) and checks them
   python3 tools/golden_check.py --render --gpu [--only=a,b]
       the same on a real GPU (a Runpod pod, tools/gpu_render.py golden, #1411): renders and check
@@ -24,10 +24,9 @@ an entry use DEFAULT). Views whose scenario runs physics, particles or people's 
 blasts, a fight, smoke) are noisier than a still, so their tolerances come from measured noise,
 not one number for all. A render with no golden fails (--allow-new lets it through, printed).
 Exit code 1 on any failure, so CI can run it (the gameplay session wires it in).
-Two looks (#641, 2026-11-08: the real look the game's default): every view is rendered in the
-painted look (--painted), which guards the town's layout, people and effects, and the views in
-REAL_VIEWS again in the real look as <view>_real (its light and exposure). All 77 in the real look
-would be ~13 h under lavapipe (~10 min a view: SSIL, volumetric fog, FSR2), past the nightly's limit.
+One look (#1753): the game's own (the real look, period grade A since #1778), in the valley, each
+view in its own region of it (tools/screenshots.gd; #1615). The old street's views, painted and
+real, are retired with it.
 
 The renders are what a software GPU (lavapipe) draws at 1280x720; a real GPU differs a little
 everywhere (filtering, precision), so goldens are compared only against renders made the same
@@ -52,18 +51,9 @@ NOISE_FACTOR = 3.0  # a view's tolerance from its measured run-to-run noise
 W, H = 1280, 720
 
 
-## The views rendered again in the real look, as <view>_real (its light and exposure, #641): the
-## street at noon and golden hour, the store's front and porch, a lit interior by day, the saloon at night.
-REAL_VIEWS = ["street_golden_hour", "road_low_noon", "store_front_noon", "porch_dusk",
-              "inside_store_afternoon", "saloon_night"]
-REAL = "_real"
-
-
 def views():
-    """Every view name: tools/screenshots.gd's in its order (the painted look), then REAL_VIEWS'
-    real-look names."""
-    names = painted_views()
-    return names + [v + REAL for v in REAL_VIEWS if v in names]
+    """Every view name: tools/screenshots.gd's, in its order."""
+    return painted_views()
 
 
 def painted_views():
@@ -111,36 +101,38 @@ def diff_image(golden, render, path, name, mean, share, tol):
     out.save(path)
 
 
-## Views a Godot renders before the next is started (the gameplay session, 2026-10-06): across a
-## whole run in one process the renderer kept counting something of the scenes before (Forward+'s
-## clustered elements, lights + decals + probes in view), and late in the run town_bar's lamps were
-## dropped, one run in two; a fresh Godot every few views keeps that from building up.
-BATCH = 10
+def lots():
+    """Each view's building (its lot, the third field of its row in tools/screenshots.gd)."""
+    out = {}
+    with open(os.path.join(ROOT, "tools", "screenshots.gd")) as f:
+        for line in f:
+            s = line.strip()
+            if s.startswith('["') and s.count('"') >= 4:
+                parts = s.split('"')
+                out[parts[1]] = parts[3]
+    return out
 
 
-def render(out_dir, only):
+def render(out_dir, only, lot_only=""):
+    """A fresh Godot a building (#1753): its views share one load of the valley in its region
+    (#1615; a load is most of a view's time under lavapipe), and the next building's gets the
+    memory back (the old street's lesson, 2026-10-06: one process kept counting the scenes before)."""
     godot = os.environ.get("GODOT", "godot")
-    # --fresh: the scene loaded again for every view, so a view never inherits the one before
-    # (smoke in the air, a pose half eased, the clouds' drift) and a subset renders as the full run.
     names = selected(only)
-    painted = [v for v in names if not v.endswith(REAL)]
-    real = [v[:-len(REAL)] for v in names if v.endswith(REAL)]
-    real_dir = os.path.join(out_dir, "real_look")
-    for look, todo, out in (("--painted", painted, out_dir), ("--real", real, real_dir)):
-        os.makedirs(out, exist_ok=True)
-        for k in range(0, len(todo), BATCH):
-            batch = todo[k:k + BATCH]
-            cmd = [godot, "--path", ROOT, "--rendering-driver", "vulkan", "-s", "res://tools/screenshots.gd",
-                   "--", "--out=" + out, "--fresh", "--only=" + ",".join(batch), look]
-            if not os.environ.get("DISPLAY"):
-                cmd = ["xvfb-run", "-a"] + cmd
-            print("rendering:", " ".join(cmd), flush=True)
-            subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    # The real look's renders beside the painted, named <view>_real.
-    for v in real:
-        src = os.path.join(real_dir, v + ".png")
-        if os.path.exists(src):
-            shutil.copyfile(src, os.path.join(out_dir, v + REAL + ".png"))
+    lot = lots()
+    groups = {}
+    keep = set(lot_only.split(",")) if lot_only else None
+    for v in names:
+        if keep is None or lot.get(v, v) in keep:
+            groups.setdefault(lot.get(v, v), []).append(v)
+    os.makedirs(out_dir, exist_ok=True)
+    for batch in groups.values():
+        cmd = [godot, "--path", ROOT, "--rendering-driver", "vulkan", "-s", "res://tools/screenshots.gd",
+               "--", "--out=" + out_dir, "--only=" + ",".join(batch)]
+        if not os.environ.get("DISPLAY"):
+            cmd = ["xvfb-run", "-a"] + cmd
+        print("rendering:", " ".join(cmd), flush=True)
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def tolerances():
@@ -226,6 +218,7 @@ def main():
     ap.add_argument("--from", dest="src")
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "golden_check"))
     ap.add_argument("--only", default="")
+    ap.add_argument("--lots", default="", help="with --render: only these buildings' views (CI's runners split by building)")
     ap.add_argument("--diffs", default=None, help="where failing views' comparison pictures go (default <out>/diffs)")
     ap.add_argument("--approve", action="store_true")
     ap.add_argument("--noise", default=None, help="DIR_A,DIR_B: two renders of the same build, for tolerances")
@@ -244,7 +237,7 @@ def main():
     if args.render:
         src = args.out
         os.makedirs(src, exist_ok=True)
-        render(src, args.only)
+        render(src, args.only, args.lots)
     if not src:
         ap.error("--render or --from=DIR")
     if args.approve:
