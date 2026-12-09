@@ -257,6 +257,7 @@ func build() -> void:
 	furnisher._dressing()
 	band = 1
 	furnisher._hung()
+	_lamp_light()
 	usepoints._use_points()
 	_add_interior_ambient()
 	furnisher._dust()
@@ -265,6 +266,29 @@ func build() -> void:
 	_library_finishes()
 	_stone_finish()
 	_past_stains()
+
+
+## How the building's lamps fall off (#1768: saloon B at night lit as pools round its lamps with dark between,
+## not wall to wall): the spec's `light.lamps` {falloff (the lights' attenuation, 2 the inverse square),
+## reach (x each lamp's range), energy (x each lamp's)} on every lamp it holds (its sconces, kit lamps,
+## furniture's, chandelier's and dressing's), after they're all placed. At the engine's 1.2 and 6-7 m a room
+## of a dozen lamps overlaps into one level; at 2 each lamp's light is its own pool.
+func _lamp_light() -> void:
+	var L: Dictionary = (spec.get("light", {}) as Dictionary).get("lamps", {})
+	if L.is_empty():
+		return
+	for n: Node in find_children("*", "OilLamp", true, false):
+		var lamp := n as OilLamp
+		if L.has("falloff"):
+			lamp.attenuation = float(L.falloff)
+		if L.has("reach"):
+			lamp.light_range *= float(L.reach)
+		if L.has("energy"):
+			lamp.energy *= float(L.energy)
+		var light := lamp.get(&"_light") as OmniLight3D
+		if light:
+			light.omni_range = lamp.light_range
+			light.light_energy = lamp.energy
 
 
 ## The building's old blood by its `past` (#1187, the undertaker's cellar): PastStains lays it through
