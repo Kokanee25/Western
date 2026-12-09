@@ -1,0 +1,4 @@
+# #1786 round 4, the final: hung lamps 3-5 over the card tables and the bar's two shaded in halves, the wall lamps at half reaching 3 m (the corner doors' two and the chandelier as they were), the gallery's one its pool; CPU with and without the five shadows, then pictures for the blind critic and the sheet. Grade A.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/cpu --cpu --views=bar_room_night,man_close,gallery --variants=new:grade=1;noshade:grade=1,shadows.tables=0,shadows.bar=0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,man_close,gallery --variants=new:grade=1
+@post 1786
