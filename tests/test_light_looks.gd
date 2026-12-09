@@ -221,6 +221,10 @@ func test_the_period_grade_dials() -> void:
 	d.blue_pull = 0.6
 	var sky := Color(0.35, 0.55, 0.9)
 	check(LightGrade.grade(sky, d).s < 0.7 * sky.s, "a screen blue greyed")
+	d.blue_tint = Color(0.88, 0.98, 1.14)
+	var aged := LightGrade.grade(sky, d)
+	check(aged.b > aged.r and aged.s < 0.7 * sky.s, "pulled toward a pale aged blue, not grey (%s)" % aged)
+	d.blue_tint = Color.WHITE
 	var wood := Color(0.6, 0.4, 0.25)
 	check(LightGrade.grade(wood, d).is_equal_approx(wood), "the wood's colour kept")
 

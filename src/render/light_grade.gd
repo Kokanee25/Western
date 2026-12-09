@@ -36,6 +36,9 @@ const DEFAULTS := {
 	"blue_pull": 0.0,
 	"blue_hue": 215.0,
 	"blue_width": 40.0,
+	# What blue_pull pulls the blues toward (grey-normalised; white: grey). The strong A (Sean,
+	# 2026-12-09): a pale, aged blue, as a varnished sky, not a neutral grey.
+	"blue_tint": Color(1.0, 1.0, 1.0),
 }
 
 static var dials := DEFAULTS.duplicate()
@@ -135,7 +138,9 @@ static func grade(c: Color, d: Dictionary) -> Color:
 		var bchroma := maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b))
 		var bdh := absf(fposmod(c.h * 360.0 - float(d.get("blue_hue", 215.0)) + 180.0, 360.0) - 180.0)
 		var bw := (1.0 - smoothstep(0.0, float(d.get("blue_width", 40.0)), bdh)) * smoothstep(0.02, 0.25, bchroma)
-		c = _mix(c, Color(l, l, l), clampf(bpull * bw, 0.0, 1.0))
+		var bt0: Color = d.get("blue_tint", Color.WHITE)
+		var btg := bt0 / maxf(luma(bt0), 0.001) * l
+		c = _mix(c, Color(btg.r, btg.g, btg.b), clampf(bpull * bw, 0.0, 1.0))
 	var sat: float = d.get("saturation", 1.0)
 	c = _mix(Color(l, l, l), c, sat)
 	# Split toning: shadows lean to one tint, highlights to the other (each normalised to its own
