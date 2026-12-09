@@ -1,0 +1,4 @@
+# #1768 round 1: saloon B at night, its lamps at the inverse square (falloff 2, reach x0.75, energy x1.4) and its fill at gain 0.8 (0.55 -> ~0.08): grade A and none; the render CPU.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,man_close,gallery --variants=A:grade=1;now:grade=0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b_cpu --views=bar_room_night,gallery --cpu --variants=A:grade=1
+@post 1768
