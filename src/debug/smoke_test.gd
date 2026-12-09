@@ -43,6 +43,9 @@ var _last_event_frame := 0
 var _first_frame_s := 0.0
 var _launched := 0
 var _due: Array[String] = []  # events chosen this frame, done on the next physics tick (the query rule)
+var _mem_thread: Thread
+var _mem_stop := false
+var _peak_mb := 0  # the most resident and swapped at once the watcher saw
 
 
 static func maybe_start(main_node: Node) -> SmokeTest:
@@ -64,8 +67,55 @@ func _ready() -> void:
 	else:
 		RenderingServer.frame_post_draw.connect(_first_frame, CONNECT_ONE_SHOT)
 	Settings.autosave = false
+	# The process's memory every MEM_EVERY s on stderr (unbuffered: it's there when a runner is killed for
+	# memory, #1788), from a thread, since a drawn start blocks for minutes compiling shaders.
+	if OS.get_name() == "Linux":
+		_mem_thread = Thread.new()
+		_mem_thread.start(_watch_memory)
 	print("[smoke] %s on %s, %s" % [load("res://src/debug/debug_overlay.gd").build_label(),
 			OS.get_name(), RenderingServer.get_current_rendering_method()])
+
+
+const MEM_EVERY := 10.0
+
+
+## The process's resident memory now, at its peak and swapped out, in MB, from /proc/self/status (Linux; zeros
+## elsewhere).
+static func rss_mb() -> Vector3i:
+	var f := FileAccess.open("/proc/self/status", FileAccess.READ)
+	if f == null:
+		return Vector3i.ZERO
+	var now := 0
+	var peak := 0
+	var swap := 0
+	while not f.eof_reached():  # (a /proc file says its length is 0: read it a line at a time)
+		var l := f.get_line()
+		if l.begins_with("VmRSS:"):
+			now = int(l.split(":")[1].strip_edges().split(" ")[0]) / 1024
+		elif l.begins_with("VmHWM:"):
+			peak = int(l.split(":")[1].strip_edges().split(" ")[0]) / 1024
+		elif l.begins_with("VmSwap:"):
+			swap = int(l.split(":")[1].strip_edges().split(" ")[0]) / 1024
+	return Vector3i(now, peak, swap)
+
+
+func _watch_memory() -> void:
+	var t0 := Time.get_ticks_msec()
+	while not _mem_stop:
+		var m := rss_mb()
+		_peak_mb = maxi(_peak_mb, m.x + m.z)
+		printerr("[smoke] memory at %.0f s: %d MB (peak %d MB, swapped %d MB)" % [(Time.get_ticks_msec() - t0) / 1000.0,
+				m.x, m.y, m.z])
+		var until := Time.get_ticks_msec() + int(MEM_EVERY * 1000.0)
+		while not _mem_stop and Time.get_ticks_msec() < until:
+			OS.delay_msec(200)
+
+
+func _exit_tree() -> void:
+	if _mem_thread:
+		_mem_stop = true
+		_mem_thread.wait_to_finish()
+		_mem_thread = null
 
 
 func _first_frame() -> void:
@@ -156,9 +206,10 @@ func _finish(street: Node, t: float) -> void:
 				Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "loaded" if ClassDB.class_exists(&"VoxelMember") else "none (web)",
 				", first frame after %.0f s" % _first_frame_s if _first_frame_s > 0.0 else ""]
 				+ (", world %s" % Settings.world if Settings.world != &"town" else "")
-				+ (", mission %s" % mission if mission != "" else ""))
+				+ (", mission %s" % mission if mission != "" else "")
+				+ _memory_note())
 	else:
-		lines.append("[smoke] FAILED:")
+		lines.append("[smoke] FAILED" + _memory_note() + ":")
 		for p in problems:
 			lines.append("[smoke]   " + p)
 	for l in lines:
@@ -170,6 +221,16 @@ func _finish(street: Node, t: float) -> void:
 				f.store_string("\n".join(lines) + "\n")
 				f.close()
 	GameQuit.quit(get_tree(), 0 if problems.is_empty() else 1)  # its work waited for first (#435)
+
+
+## The peak memory and the renderer's, for the verdict line (#1788: a shader that grew the drawn smoke's peak past
+## the runner's 16 GB killed the runner with nothing said).
+func _memory_note() -> String:
+	var m := rss_mb()
+	var video := Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0
+	if m.y == 0:
+		return ", video memory %.0f MB" % video
+	return ", memory peak %d MB (resident %d, with swap %d; video %.0f MB)" % [maxi(m.y, _peak_mb), m.y, _peak_mb, video]
 
 
 ## `--mission=NAME` on the command line, or "".

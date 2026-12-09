@@ -64,6 +64,7 @@ jobs:
     outputs:
       files: ${{ steps.pick.outputs.files }}
       shards: ${{ steps.pick.outputs.shards }}
+      drawn: ${{ steps.pick.outputs.drawn }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -269,12 +270,15 @@ jobs:
           if-no-files-found: error
 
   export:
-    needs: [test, native]
+    needs: [select, test, native]
     # main; or a branch push whose message says [smoke] (the exports and smoke tests run, nothing
-    # is released: the release is main's alone).
+    # is released: the release is main's alone); or a pull request that changes a shader
+    # (test_map.json's "drawn_smoke", #1788: a shader grew the drawn smoke past the runner's memory
+    # while its PR, which never ran it, was green).
     if: >-
-      github.event_name == 'push' && (github.ref == 'refs/heads/main'
-      || contains(github.event.head_commit.message, '[smoke]'))
+      (github.event_name == 'push' && (github.ref == 'refs/heads/main'
+      || contains(github.event.head_commit.message, '[smoke]')))
+      || (github.event_name == 'pull_request' && needs.select.outputs.drawn == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -435,6 +439,12 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q mesa-vulkan-drivers xvfb
+          # Room to breathe (#1788): the drawn valley peaks near 17.5 GB under lavapipe (resident and swapped;
+          # ~7 GB of it llvmpipe's JIT'd shader variants), past the runner's 16 GB and its 3 GB of swap, which
+          # killed the runner unsaid. 8 GB more swap on the runner's scratch disk; it touches ~2.5 GB of it.
+          sudo fallocate -l 8G /mnt/smoke.swap && sudo chmod 600 /mnt/smoke.swap
+          sudo mkswap /mnt/smoke.swap > /dev/null && sudo swapon /mnt/smoke.swap
+          free -m
 
       - name: Run it for 30 s
         shell: bash
@@ -452,13 +462,23 @@ jobs:
             out="$(pwd -W 2>/dev/null || pwd)/smoke_$world.out"  # a Windows path on Windows
             extra=(); [ "$world" = town ] && extra=(--world=town)
             set +e
-            "${limit[@]}" "${game[@]}" -- "${extra[@]}" --smoke-test --smoke-out="$out" > "smoke_$world.log" 2>&1
-            code=$?
-            set -e
+            # Its log as it runs (#1788: a runner killed for memory keeps nothing printed after the fact; the
+            # game prints its memory every 10 s, "[smoke] memory at ...").
             echo "=== $world"
-            cat "smoke_$world.log"
+            "${limit[@]}" "${game[@]}" -- "${extra[@]}" --smoke-test --smoke-out="$out" 2>&1 | tee "smoke_$world.log"
+            code=${PIPESTATUS[0]}
+            set -e
             echo "--- verdict ($world):"
             cat "$out" || echo "(no verdict written)"
+            # Its peak memory, resident and swapped (#1788: the drawn valley ~17.5 GB in December 2026; the runner
+            # has 16 GB, 3 GB of swap and the 8 GB added above).
+            peak=$(grep -o "memory peak [0-9]*" "$out" | grep -o "[0-9]*$" || true)
+            if [ -n "$peak" ]; then
+              echo "${{ matrix.os }} ${{ matrix.how }}, $world: memory peak $peak MB" >> "$GITHUB_STEP_SUMMARY"
+              if [ "$peak" -gt 21000 ]; then
+                echo "::warning::the ${{ matrix.how }} smoke in the $world peaked at $peak MB, near the runner's 27 GB with swap (#1788)"
+              fi
+            fi
             if [ $code -ne 0 ] || ! grep -q "^\[smoke\] ok" "$out"; then
               echo "::error::the ${{ matrix.os }} ${{ matrix.how }} build failed its smoke test in the $world (exit $code)"
               failed=1
