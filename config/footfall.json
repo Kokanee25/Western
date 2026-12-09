@@ -1,0 +1,40 @@
+{
+	"_doc": "Footfall's dials (#1760; src/render/footfall.gd, tools/footfall.gd): how a man's feet are logged on a building's floors and baked into its footfall map (the wear context's plan map's feet).",
+	"stride_m": 0.72,
+	"stance_m": 0.11,
+	"_stride": "A plant a stride along a walk, left and right of his line by half a stance (a man's walk, ~0.7 m a step).",
+	"body_radius_m": 0.2,
+	"keep_off_m": 0.35,
+	"pull_clear_m": 0.12,
+	"_ways": "A man's width asked of the floor (shin to chest), how far he keeps off walls and furniture (dearer nearer), the room a pulled-straight line keeps.",
+	"sway_m": 0.22,
+	"wander_m": 0.12,
+	"_sway": "Each walk his own line: off the way by up to sway_m, wandering wander_m over a few metres (none at its ends).",
+	"dwell_spread_m": 0.16,
+	"dwell_rate": {"stand": 0.6, "lean": 0.45, "work": 0.9, "sit": 0.2, "sleep": 0.0, "_doc": "Plants a game minute where he stays: weight shifted, turned in place, a step to the counter and back (heavier than a walk's one pass); sat, his feet scuff only now and then; asleep, none."},
+	"kinds": {
+		"sit": ["sit", "eat", "play", "gamble", "deal", "breakfast", "dinner", "supper", "wait", "smoke"],
+		"lean": ["drink", "watch", "lean"],
+		"work": ["work", "serve", "cook", "operate", "assist", "buy", "fetch", "preach"],
+		"sleep": ["sleep", "lie"],
+		"_doc": "A use point's (or what he's doing's) dwell kind; anything else stands."
+	},
+	"in_uses": {
+		"work": ["work", "serve", "cook", "operate", "assist", "fetch", "deal"],
+		"sleep": ["sleep", "lie"],
+		"home": ["sit", "eat", "stand", "watch", "smoke", "wait"],
+		"breakfast": ["eat", "sit"],
+		"dinner": ["eat", "sit"],
+		"supper": ["eat", "sit"],
+		"errand": ["buy", "wait", "stand"],
+		"_other": ["stand", "sit", "wait"],
+		"_doc": "A man on the book in a building (`in:`) is at one of its use points of these uses for what he's doing (his own, by his id: a man keeps his chair), else the middle of its biggest ground room."
+	},
+	"work_rounds_per_hour": 1.5,
+	"_work": "At work, this many rounds an hour from his point to another of the building's work points and back (shelves, the back room, the kitchen).",
+	"boot_sigma_m": 0.12,
+	"plants_full": 1500.0,
+	"years_default": 5.0,
+	"ease_power": 0.6,
+	"_bake": "Spread by a boot (a Gaussian, sigma m), plants a 10 cm cell over the building's years (its spec's use.years, else years_default) eased to 0..1 by 1 - exp(-(plants / plants_full)^ease_power): the power under 1 keeps a path walked a few times a day showing beside the hollow where a man stands all day."
+}

@@ -60,6 +60,14 @@
             "model": "coffin_rect",
             "part": "Handles"
           }
+        },
+        {
+          "look": "pbr:coffin_rect",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_rect",
+            "part": "Tacks"
+          }
         }
       ]
     },

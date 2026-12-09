@@ -61,6 +61,9 @@ uniform float value_jitter = 0.08;
 uniform float hue_jitter = 0.04;
 uniform float rough_jitter = 0.12;
 uniform float roughness_add = 0.0;
+// (#1639, the matte pass) the least roughness anywhere on the board, the wear's polish included: oiled
+// floors and flat paint read dull in daylight, never varnished (0: no floor, as before).
+uniform float rough_min : hint_range(0.0, 1.0) = 0.0;
 uniform float normal_strength = 1.0;
 // The large-scale layer, each at full age (scaled by age; `*_new` the share left new).
 uniform float grime = 0.6;
@@ -136,6 +139,15 @@ uniform float specular_wood = 0.35;
 // map, 4 + the roughness map, 5 + per-board variation, 6 + weathering, 7 + shelter, 8 + edge dirt
 // (joints, splash), 9 + the rest (sun-fade, streaks, nails, varnish, end grain, lap shade).
 uniform int bisect = 99;
+// A building's boards shut at their joints (#1725, SpecBuilding's finishes but its floors'): each board drawn
+// this much wider at both long edges (m), its +Y edge set back a quarter of it into the board, so where
+// neighbours overlap (a run's boards all face one way: one's +Y on the next's -Y) one lies behind the other
+// by half a millimetre, never level with it. Butted and tongued boards meet; only their members are kept a few millimetres
+// apart, for their bodies. Through those gaps, and the hairline cracks between boards laid edge to edge
+// (float rounding ~100 m from the origin), a board's edge face showed. It is vertical, and a window's
+// level day spot (RoomLight, no shadow) lit it square-on while the faces took that light at a grazing
+// angle: single bright pixels along every joint, a moiré across a ceiling. 0 leaves a board as cut.
+uniform float joint_close = 0.0;
 
 // Paint (#721's paint round, 2026-11-11; config/material_library.json's `paint` entries): a coat over
 // the wood, aged as house paint ages. Oil paint (white lead in linseed, or earth and chrome pigments in
@@ -175,22 +187,6 @@ uniform vec3 paint_dust : source_color = vec3(0.58, 0.49, 0.39);
 // Where the sun works hardest, in the world (south-west: the afternoon's heat; DayCycle's south is -Z).
 uniform vec3 paint_sun = vec3(-0.6, 0.0, -0.8);
 
-// Floors (#825; the doctor's room review, cause 2): feet scour a floor's oil and dirt off along the
-// ways people walk (door to desk, door to door) and leave the boards there paler, greyer and matte,
-// their soft earlywood worn below the latewood; by the walls, where nobody treads, the old oil and the
-// dust stay dark. `traffic` the strength at full age; `traffic_map` a building's own ways (R: feet,
-// G: by a wall; MaterialLibrary.traffic_map paints it from its rooms, doors and use points), in the
-// world's floor plane: uv = (dot(p - origin, u), dot(p - origin, v)). Without a map, a patchy wear only.
-// After the Wood Handbook ch. 16 (oil finishes: they darken as they age and wear off where abraded) and
-// period floors left oiled or bare (Moxon / Nicholson's carpentry manuals: deal floors, scoured).
-uniform float traffic = 0.0;
-uniform bool has_traffic_map = false;
-uniform sampler2D traffic_map : filter_linear, repeat_disable;
-uniform vec3 traffic_origin = vec3(0.0);
-uniform vec3 traffic_u = vec3(1.0, 0.0, 0.0);
-uniform vec3 traffic_v = vec3(0.0, 0.0, 1.0);
-// The map's floor height in the world: another level over the same plane (a loft) keeps a patchy wear only.
-uniform float traffic_y = 0.0;
 // Furniture (#825; the review's cause 5): a joined piece's finish, not a wall board's. Its arrises and
 // ends rubbed through to paler wood (or through the paint to primer and wood); round a drawer's pulls
 // (a board of role 2: pulls at its quarters when it's over 0.6 m long, else its middle, as the kit sets
@@ -198,13 +194,8 @@ uniform float traffic_y = 0.0;
 // patches. Its scans are mapped smaller and straighter by the entry (its `metres`).
 uniform float furniture = 0.0;
 uniform vec3 furniture_dust : source_color = vec3(0.6, 0.56, 0.5);
-// Use and knocks (#901; wood_use.gdshaderinc): `use_wear` how hard the place is used (a saloon's 1, a
-// doctor's a half; a building's spec `materials.wear.use`), `dings` how knocked about its wood is (dents,
-// gouges, crushed arrises). Both grow with age; 0 draws none of it.
-uniform float use_wear : hint_range(0.0, 1.0) = 0.0;
-uniform float dings : hint_range(0.0, 1.0) = 0.0;
 
-#include "res://src/render/wood_use.gdshaderinc"
+#include "res://src/render/wear_layers.gdshaderinc"
 
 // Flat: the seed is one number a board, and the fragment shader hashes it into the board's place in
 // each scan. Interpolated, its last bits differed from pixel to pixel (a perspective-interpolated
@@ -276,6 +267,10 @@ void vertex() {
 	float dz = bow * (1.0 - a * a) + cup * (w * w) + twist * a * w + lift * corner;
 	float dy = crook * (1.0 - a * a);
 	v_side = CUSTOM0.w < 0.5 ? sign(NORMAL.z + 1e-6) : (CUSTOM0.w < 1.5 ? sign(NORMAL.x + 1e-6) : sign(NORMAL.y + 1e-6));
+	if (joint_close > 0.0 && abs(CUSTOM0.z) > 0.999 && c2.w < 9.5) {
+		VERTEX.y += sign(CUSTOM0.z) * joint_close;
+		VERTEX.z -= CUSTOM0.z > 0.0 ? sign(VERTEX.z) * joint_close * 0.25 : 0.0;
+	}
 	VERTEX.z += dz;
 	VERTEX.y += dy;
 	// The long faces' normals from the displacement's slope (z = f(x, y)); a shaped board keeps its own.
@@ -411,6 +406,11 @@ void fragment() {
 		col = mix(textureLod(albedo_a, uva, 7.0).rgb, col, grain_contrast);
 	}
 	vec3 nrm = bisect >= 3 ? scan_normal(normal_a, uva, fa, grain_v_a) : vec3(0.0, 0.0, 1.0);
+	// Where the wood is hard (latewood) and how that changes across the grain (#964 M3: the floor's worn relief, the
+	// oak's pores): the scan, its step a millimetre across the grain in its uv, and which scan it is.
+	vec2 rel_uv = uva;
+	vec2 rel_du = grain_v_a ? vec2(fa.y / tile_a.y, 0.0) : vec2(0.0, fa.y / tile_a.y);
+	bool rel_a2 = false;
 	float rough = bisect >= 4 ? texture(rough_a, uva, detail_bias).r : 0.6;
 	// The fresh grain against its neighbourhood, for paint thin enough to show it.
 	float grain_hp = 1.0;
@@ -426,6 +426,9 @@ void fragment() {
 		}
 		nrm = scan_normal(normal_a2, uv2, f2, grain_v_a2);
 		rough = texture(rough_a2, uv2, detail_bias).r;
+		rel_uv = uv2;
+		rel_du = grain_v_a2 ? vec2(f2.y / tile_a2.y, 0.0) : vec2(0.0, f2.y / tile_a2.y);
+		rel_a2 = true;
 		if (paint > 0.0) {
 			grain_hp = dot(col, vec3(0.333)) / max(dot(textureLod(albedo_a2, uv2, 6.0).rgb * a2_gain, vec3(0.333)), 0.01);
 		}
@@ -452,6 +455,27 @@ void fragment() {
 		col *= vec3(1.0 + h, 1.0, 1.0 - h);
 		rough *= 1.0 + rough_jitter * variety * rnd(seed, 33.0);
 	}
+	// The wood's hardness here (#964 M3), for a worn floor's relief and the oak's pores: the scan's value against its
+	// neighbourhood (a couple of centimetres), and on a floor its slope across the grain (two taps a millimetre apart).
+	float hard = 0.5;
+	float dhard = 0.0;
+	float rfade = 0.0;
+	bool wants_hard = bisect >= 9 && face < 0.5 && ((traffic > 0.0 && abs(v_wnormal.y) > 0.7) || pores > 0.0 || ray_fleck > 0.0);
+	if (wants_hard) {
+		vec3 lw = vec3(0.3, 0.59, 0.11);
+		float mean = dot(rel_a2 ? textureLod(albedo_a2, rel_uv, 5.0).rgb : textureLod(albedo_a, rel_uv, 5.0).rgb, lw);
+		float l0 = dot(rel_a2 ? texture(albedo_a2, rel_uv, albedo_bias).rgb : texture(albedo_a, rel_uv, albedo_bias).rgb, lw);
+		hard = wl_hardness(l0, mean);
+		rfade = 1.0 - smoothstep(0.0006, 0.0018, fwidth(v_m.y));
+		if (traffic > 0.0 && rfade > 0.0) {
+			vec2 du = rel_du * 0.0011;
+			float lp = dot(rel_a2 ? texture(albedo_a2, rel_uv + du, albedo_bias).rgb : texture(albedo_a, rel_uv + du, albedo_bias).rgb, lw);
+			float lm = dot(rel_a2 ? texture(albedo_a2, rel_uv - du, albedo_bias).rgb : texture(albedo_a, rel_uv - du, albedo_bias).rgb, lw);
+			dhard = (wl_hardness(lp, mean) - wl_hardness(lm, mean)) / 0.0022;
+		}
+		// Layer 1: the oak's pores and rays (FN1).
+		wl_oak(col, rough, v_m, seed, hard, face);
+	}
 
 	// The large-scale layer, in the world's space: a wall's (along it, up) or a floor's plane.
 	bool floor_face = abs(v_wnormal.y) > 0.7;
@@ -461,22 +485,9 @@ void fragment() {
 	float age_layer = mix(layer_new, 1.0, ag);
 
 	// A floor's traffic (the uniforms' note): `tr` where feet have worn it, `by_wall` where none have.
-	float tr = 0.0;
-	float by_wall = 0.0;
-	if (traffic > 0.0 && floor_face && v_wnormal.y > 0.0 && face < 0.5 && bisect >= 9) {
-		vec2 tq = vec2(dot(v_world - traffic_origin, traffic_u), dot(v_world - traffic_origin, traffic_v));
-		vec2 tm = vec2(0.3, 0.0);
-		if (has_traffic_map) {
-			bool inside_map = all(greaterThanEqual(tq, vec2(0.0))) && all(lessThanEqual(tq, vec2(1.0)))
-					&& abs(v_world.y - traffic_y) < 0.4;
-			tm = inside_map ? texture(traffic_map, tq).rg : vec2(0.0);
-		}
-		// A path's edge is ragged and its middle uneven, never a painted band.
-		float rag = texture(big_noise, q / 0.5 + 0.13).r - 0.5;
-		float feet = clamp(tm.r * (1.0 + 1.1 * rag) + 0.4 * (n2 - 0.5) * tm.r, 0.0, 1.0);
-		tr = traffic * feet * mix(0.25, 1.0, smoothstep(0.0, 0.6, ag));
-		by_wall = traffic * tm.g * age_layer;
-	}
+	vec2 trw = wl_traffic(v_world, v_wnormal, floor_face, face, q, n2, ag, age_layer);
+	float tr = trw.x;
+	float by_wall = trw.y;
 	// Furniture (the uniforms' note): `fwear` the finish rubbed through, `fgrime` hands' grease round
 	// the pulls, `fdust` dust on what faces up.
 	float fwear = 0.0;
@@ -488,12 +499,19 @@ void fragment() {
 		// The arrises: a long face's last centimetre each side and at its ends; an end's or an edge's
 		// corners (their UV's y runs through the board's thickness).
 		// (Soft, a few millimetres, and continuous: thin and patchy they read as dashes drawn on.)
-		float e_long = face < 0.5 ? pow(smoothstep(v_width * 0.5 - 0.012, v_width * 0.5, abs(v_m.y)), 2.0) : 0.0;
+		// (#964: on a 25 mm rail a centimetre each side was nearly the whole face, a pale dashed line: an eighth of it.)
+		float ew = wear_m3 ? min(0.012, v_width * 0.125) : 0.012;
+		float e_long = face < 0.5 ? pow(smoothstep(v_width * 0.5 - ew, v_width * 0.5, abs(v_m.y)), 2.0) : 0.0;
 		float e_end = face < 0.5 ? pow(1.0 - smoothstep(0.0, 0.014, min(v_m.x, v_length - v_m.x)), 2.0) : 0.0;
 		float e_side = face > 0.5 ? pow(smoothstep(v_thick * 0.5 - 0.006, v_thick * 0.5, abs(v_m.y)), 2.0) : 0.0;
 		// Hands take some lengths of an edge more than others, over tens of centimetres.
 		float along_n = texture(big_noise, vec2(v_m.x / 0.8 + seed * 7.0, seed * 3.0)).r;
 		fwear = max(max(e_long, e_end), e_side) * clamp(0.55 + 0.9 * (along_n - 0.5), 0.0, 1.0) * 0.85 * (0.05 + 0.95 * yrs);
+		// (#964 M3 round 1: a drawer rail's arris worn through read as a bright dashed line; a rail under 6 cm
+		// keeps its finish, hands rub the drawer fronts and the top.)
+		if (wear_m3) {
+			fwear *= smoothstep(0.035, 0.07, v_width);
+		}
 		fwear_edge = fwear * furniture;
 		// A drawer front's pulls: grease in an oval round each, a little low (fingers curl under it), and the
 		// finish worn through just under it.
@@ -507,6 +525,16 @@ void fragment() {
 			vec2 dg = (o - down * 0.014) / (on_end ? vec2(0.042, 0.06) : vec2(0.06, 0.042));
 			float rg = length(dg) * (0.85 + 0.3 * texture(big_noise, v_m / 0.05 + seed).r);
 			fgrime = (1.0 - smoothstep(0.3, 1.0, rg)) * (0.25 + 0.75 * yrs);
+			if (wear_m3) {
+				// (#964 M3 round 1: every pull's halo the same stamped dot. Each its own size, reach and strength,
+				// smeared toward the hand's side, broken by the atlas's grime.)
+				float pk = px + seed * 13.0;
+				float big = 0.6 + 0.8 * wl_ihash(vec2(pk * 97.0, 3.0), seed);
+				vec2 sm = vec2(0.02 * (wl_ihash(vec2(pk * 97.0, 4.0), seed) - 0.5), 0.0);
+				float rg2 = length((o - sm - down * 0.014) / ((on_end ? vec2(0.042, 0.06) : vec2(0.06, 0.042)) * big));
+				float brk = texture(wear_atlas, v_m / 0.12 + seed * 3.1).r;
+				fgrime = (1.0 - smoothstep(0.2, 1.0, rg2 * (0.8 + 0.4 * brk))) * (0.25 + 0.75 * yrs) * (0.45 + 0.75 * wl_ihash(vec2(pk * 97.0, 5.0), seed)) * (0.6 + 0.6 * brk);
+			}
 			vec2 dw = (o - down * 0.02) / (on_end ? vec2(0.016, 0.035) : vec2(0.035, 0.016));
 			fwear = max(fwear, (1.0 - smoothstep(0.4, 1.0, length(dw))) * (0.1 + 0.9 * yrs) * 0.85);
 		}
@@ -517,6 +545,8 @@ void fragment() {
 		float dn2 = texture(big_noise, q / 1.1 + 0.21).r;
 		float corner = face < 0.5 ? max(smoothstep(0.6, 1.0, abs(v_across)), 1.0 - smoothstep(0.0, 0.06, min(v_m.x, v_length - v_m.x))) : 0.5;
 		fdust = up * clamp(0.5 + 0.55 * (dn2 - 0.5) + 0.3 * corner, 0.0, 1.0) * smoothstep(0.1, 1.0, ag);
+		// Layer 7 by the plan map: wiped where men stand, thick against the walls (#964 M3).
+		fdust = wl_furniture_dust(v_world, fdust);
 		fwear *= furniture;
 		fgrime *= furniture;
 		fdust *= furniture;
@@ -593,19 +623,7 @@ void fragment() {
 		// (A board replaced on an old wall was painted with it at some later coat: most of the wall's age.)
 		float pag = mix(ag, age, 0.75);
 		float years = 0.35 * smoothstep(0.0, 0.5, pag) + 0.65 * smoothstep(0.45, 1.0, pag);
-		// Where water sits: the foot, a horizontal board's lower (drip) edge, the arrises, the ends; little
-		// mid-face (paint round 2: the judge's "chips spread evenly, not where water works").
-		float foot = pow(1.0 - smoothstep(0.03, 0.45, hp), 2.0);
-		float drip = 0.0;
-		if (!floor_face && abs(v_axis.y) < 0.5 && face < 0.5) {
-			drip = smoothstep(0.72, 0.98, -v_across * sign(v_yaxis.y + 1e-4));
-		}
-		float arr = face < 0.5 ? smoothstep(0.9, 1.0, abs(v_across)) : 1.0;
-		float endz = face < 0.5 ? 1.0 - smoothstep(0.0, 0.09, min(v_m.x, v_length - v_m.x)) : 1.0;
-		float olds = smoothstep(0.45, 1.0, pag);
-		float drive = years * (outside * (0.22 * sunk * olds + 0.9 * foot + 0.75 * drip + 0.5 * arr + 0.6 * endz)
-				+ paint_inside * (0.15 * foot + 0.55 * endz * olds));
-		drive *= paint_peel;
+		float drive = wl_paint_drive(years, outside, sunk, pag, hp, floor_face, face, v_axis, v_yaxis, v_across, v_m, v_length);
 		// A painted piece of furniture chips and rubs through at its arrises and round its pulls.
 		drive = max(drive, fwear_edge * 1.6 * smoothstep(0.15, 0.6, ag));
 		// The film's failure field, in the board's own metres (flat seed: its own place), strips along
@@ -676,9 +694,7 @@ void fragment() {
 		}
 		// Dust splashed up from the street, speckled at the foot, a film higher (outside).
 		if (!floor_face) {
-			float spk = smoothstep(0.5, 0.62, texture(big_noise, q / 0.16 + 0.3).r);
-			float dust = outside * (0.12 + 0.88 * smoothstep(0.0, 0.5, ag)) * (1.0 - smoothstep(0.0, 0.35 + 0.3 * n2, hp)) * (0.35 + 0.65 * spk);
-			c = mix(c, paint_dust * mix(1.0, ghp, 0.3), dust * 0.6);
+			c = wl_paint_dust(c, q, hp, ag, n2, outside, ghp);
 		}
 		pcov = paint * (1.0 - bare_wood);
 		col = mix(col, c, paint);
@@ -748,13 +764,20 @@ void fragment() {
 	if (bead > 0.0 && face < 0.5) {
 		float yb = v_width * 0.5 - 0.011;
 		float d = v_m.y - yb;
-		float quirk = 1.0 - smoothstep(0.0007, 0.0007 + fwidth(v_m.y), abs(d));
+		// (#1639, the moire: the quirk was drawn at least a pixel wide at full darkness however far off,
+		// so on a ceiling or wall seen from across the room every 9 cm board left a dark pixel line that
+		// beat against the pixel grid. Now its darkness is what the 1.4 mm cut covers of the pixel, and
+		// the bead's tilt fades once the 9.5 mm bead is under a pixel: the same mean, no lines.)
+		float fwq = fwidth(v_m.y);
+		float quirk = (1.0 - smoothstep(0.0007, 0.0007 + fwq, abs(d))) * (0.0014 / (0.0014 + fwq));
 		float tb = clamp(d / 0.0095, 0.0, 1.0);
-		nrm.y += bead * step(0.0, d) * (0.5 - tb) * 1.4;
+		nrm.y += bead * step(0.0, d) * (0.5 - tb) * 1.4 * (1.0 - smoothstep(0.35, 1.0, fwq / 0.0095));
 		col *= 1.0 - 0.45 * quirk * bead;
 	}
 	if (arris > 0.0 && face < 0.5) {
-		float e = smoothstep(v_width * 0.5 - 0.0035, v_width * 0.5, abs(v_m.y));
+		// (#1639: as the quirk, its 3.5 mm dark kept to what it covers of a pixel far off, never a pixel line)
+		float fwa = fwidth(v_m.y);
+		float e = smoothstep(v_width * 0.5 - 0.0035 - fwa, v_width * 0.5, abs(v_m.y)) * sqrt(0.0035 / (0.0035 + fwa));
 		// (Its tilt is the eased edges' now, `edge_round`, on every face and edge.)
 		// Down in the joint it's dark (a tongue-and-groove's V most of all).
 		col *= 1.0 - mix(0.25, 0.5, varnish) * e * e * arris * (1.0 - furniture);
@@ -767,8 +790,8 @@ void fragment() {
 		// Water streaks: long dark runs down the wall.
 		float s = mix(0.5, texture(big_noise, vec2(q.x / 0.3, q.y / 6.0) + 0.71).r, variety);
 		col *= 1.0 - streaks * age_layer * smoothstep(0.58, 0.8, s) * 0.3;
-	} else if (bisect >= 9) {
-		// A floor's traffic: dirt in blotches, dulled.
+	} else if (bisect >= 9 && (traffic <= 0.0 || !wear_m3)) {
+		// A floor's dirt in blotches, dulled (a traffic floor's dirt is the plan map's, wl_floor).
 		col *= 1.0 - grime * age_layer * smoothstep(0.45, 0.85, n2) * 0.25;
 	}
 	// Grime from the ground up (splash and dust), patchy.
@@ -778,39 +801,25 @@ void fragment() {
 		col = mix(col, col * vec3(0.62, 0.55, 0.47), g);
 	}
 	// Dirt in the joints (the long faces' edges).
-	if (face < 0.5 && bisect >= 8) {
+	bool traffic_top = traffic > 0.0 && floor_face && v_wnormal.y > 0.0 && bisect >= 9 && wear_m3;
+	if (face < 0.5 && bisect >= 8 && !traffic_top) {
 		col *= 1.0 - joint_dirt * age_layer * smoothstep(0.72, 1.0, abs(v_across)) * 0.45;
 	}
-	// A floor's traffic: the oil and dirt film scoured off the path (paler, greyer, matte, the grain
-	// standing up), ground dirt held in its margins and joints; dark and dusty by the walls.
-	// An oiled floor darkens as its oil ages and takes dirt (old against a few years).
-	if (traffic > 0.0 && floor_face && v_wnormal.y > 0.0 && bisect >= 9) {
-		col *= 1.0 - 0.22 * traffic * smoothstep(0.5, 1.0, ag);
+	// Layers 3, 4 and 7 on a traffic floor's top (#964 M3; wear_layers.gdshaderinc's wl_floor), from the plan map alone.
+	float floor_sheen = 1.0;
+	if (traffic_top && face < 0.5) {
+		floor_sheen = wl_floor(col, nrm, rough, v_world, tr, by_wall, wl_plan(v_world).r, hard, dhard, rfade, ag, v_across, seed);
+	} else if (!wear_m3 && traffic > 0.0 && floor_face && v_wnormal.y > 0.0 && bisect >= 9) {
+		wl_traffic_before(col, nrm, rough, tr, by_wall, ag, n2, v_across);
 	}
-	if (tr > 0.0 || by_wall > 0.0) {
-		float lt = dot(col, vec3(0.3, 0.59, 0.11));
-		vec3 worn = mix(col, vec3(lt), 0.45) * 1.45 + vec3(0.02, 0.018, 0.013);
-		col = mix(col, worn, smoothstep(0.0, 0.9, tr) * 0.85);
-		float margin = smoothstep(0.08, 0.4, tr) * (1.0 - smoothstep(0.45, 0.85, tr));
-		col = mix(col, col * vec3(0.76, 0.72, 0.66), margin * 0.4);
-		col *= 1.0 - 0.45 * tr * smoothstep(0.75, 1.0, abs(v_across));
-		col *= 1.0 - 0.45 * by_wall;
-		col = mix(col, furniture_dust * 0.7, 0.12 * by_wall * smoothstep(0.4, 0.7, n2));
-		nrm.xy *= 1.0 + 1.3 * tr;
-		rough = mix(rough, 0.88, clamp(tr, 0.0, 1.0) * 0.75);
-	}
-	// A floor board's edges sit inside its joint: dark, never lit by the sun raking through the gap
-	// (round 1 and 2: bright dashes along every joint at 5 m).
-	if (traffic > 0.0 && face > 1.5) {
-		col *= 0.3;
-		rough = 1.0;
-	}
+	wl_traffic_draw(col, rough, face);
+
 	if (end_grain && bisect >= 9) {
 		col *= mix(0.62, 0.85, pcov);
 		rough = max(rough, 0.85);
 	}
 
-	// Use and knocks (#901; wood_use.gdshaderinc's note). `urub` the finish rubbed through (into the
+	// Use and knocks (#901; wear_layers.gdshaderinc's wl_use_pass). `urub` the finish rubbed through (into the
 	// varnish's wear, below), `ugloss` polished by hands and seats, `ugrime` hands' and boots' dirt,
 	// `upale` bare wood worn pale, `ucut` a cut's or dent's dark; `use_tilt` their relief (tangent space)
 	// and `knock_r` the eased edge's radius grown where the arris is knocked.
@@ -822,191 +831,8 @@ void fragment() {
 	float uburn = 0.0;
 	vec2 use_tilt = vec2(0.0);
 	float knock_r = 1.0;
-	if ((use_wear > 0.0 || dings > 0.0) && face < 0.5 && bisect >= 9) {
-		float yrs = 0.25 + 0.75 * smoothstep(0.0, 1.0, ag);
-		float up = smoothstep(0.6, 0.9, v_wnormal.y);
-		float px = max(max(fwidth(v_m.x), fwidth(v_m.y)), 1e-5);  // metres a pixel
-		float has_ground = step(-500.0, v_ground);
-		float role = floor(v_role + 0.5);
-		vec2 c_mid = vec2(v_length * 0.5, 0.0);
-		// The arrises, worn uneven along their length (over tens of centimetres) and knocked here and
-		// there: one knock a 25 cm of arris at most, on one of the board's four long arrises.
-		float along_n = texture(big_noise, vec2(v_m.x / 0.35 + seed * 7.0, seed * 5.0 + 0.4)).r;
-		knock_r = max(0.4, 1.0 + 1.4 * use_wear * (along_n - 0.5) * yrs);
-		float dy_arris = v_width * 0.5 - abs(v_m.y);
-		if (dings > 0.0 && dy_arris < 0.02 && px < 0.008) {
-			float kc = floor(v_m.x / 0.25);
-			float key = sign(v_m.y) + 3.0 * v_side;
-			// (A thin rail or a drawer's divider less: on it a knock reads as a dash drawn along it.)
-			float kp = dings * yrs * (0.2 + 0.5 * use_wear) * smoothstep(0.03, 0.09, v_width);
-			if (wu_hash2(seed, vec2(kc, key), 1.0) < kp) {
-				float x0 = (kc + 0.25 + 0.5 * wu_hash2(seed, vec2(kc, key), 2.0)) * 0.25;
-				float hl = 0.008 + 0.025 * wu_hash2(seed, vec2(kc, key), 3.0);
-				float kd = 0.004 + 0.008 * wu_hash2(seed, vec2(kc, key), 4.0);
-				float ax = abs(v_m.x - x0) / hl;
-				// A notch: deepest in its middle, ragged along it.
-				float prof = (1.0 - smoothstep(0.5, 1.0, ax)) * (0.7 + 0.3 * texture(big_noise, vec2(v_m.x / 0.006, seed)).r);
-				float inside = prof * (1.0 - smoothstep(kd * 0.6, kd, dy_arris));
-				knock_r = max(knock_r, 1.0 + 3.0 * prof);
-				// Bruised fibre: dirty when old, a torn pale when fresh.
-				bool fresh = wu_hash2(seed, vec2(kc, key), 5.0) > 0.85;
-				ucut = max(ucut, fresh ? 0.0 : inside * 0.7);
-				upale = max(upale, fresh ? inside * 0.4 : 0.0);
-				urub = max(urub, inside);
-			}
-		}
-		// Dents and gouges: one cell in a 14 cm grid, a mark in some of them; floors and tops most.
-		if (dings > 0.0 && px < 0.006) {
-			// (Across a narrow board one row of cells its own width, so a mark is never placed off it.)
-			vec2 cell = vec2(0.14, min(v_width, 0.14));
-			vec2 m0 = v_m + vec2(0.0, v_width * 0.5);
-			vec2 cc = floor(m0 / cell);
-			float hp = wu_hash2(seed, cc, 11.0);
-			float dens = dings * yrs * mix(0.1, 0.42, up) * (0.5 + use_wear) * (role > 5.5 && role < 6.5 ? 2.5 : 1.0);
-			// Where the use is: a floor's dents and spur cuts on its ways (the traffic map's feet), few by the
-			// walls; a thin rail or divider hardly any (one row of cells along it reads as a dashed line).
-			if (traffic > 0.0 && up > 0.5) {
-				dens *= 0.15 + 2.2 * clamp(tr / max(traffic, 0.01), 0.0, 1.0);
-			}
-			dens *= smoothstep(0.03, 0.09, v_width);
-			if (hp < dens) {
-				vec2 ctr = (cc + 0.5 + 0.42 * (vec2(wu_hash2(seed, cc, 12.0), wu_hash2(seed, cc, 13.0)) - 0.5)) * cell;
-				float kind = wu_hash2(seed, cc, 14.0);
-				vec2 dv = m0 - ctr;
-				if (kind < 0.5) {
-					// A dent: a shallow bowl, its sides tilted to its middle, dirt packed in it.
-					float r = 0.004 + 0.007 * wu_hash2(seed, cc, 15.0);
-					float dn = length(dv) / r;
-					float vis = smoothstep(1.0, 2.5, r / px);
-					if (dn < 1.0) {
-						float rim = 1.0 - smoothstep(0.75, 1.0, dn);
-						vec2 t = -dv / r * 0.65 * rim * vis;
-						use_tilt += vec2(t.x, t.y * v_side);
-						ucut = max(ucut, (1.0 - dn * dn) * 0.6 * vis);
-					}
-				} else {
-					// A cut or a gouge: a V groove a few centimetres long, any way across the grain.
-					float an = wu_hash2(seed, cc, 16.0) * 3.14159;
-					vec2 dir = vec2(cos(an), sin(an));
-					float hl = 0.015 + 0.035 * wu_hash2(seed, cc, 17.0);
-					float hw = 0.0008 + 0.0016 * wu_hash2(seed, cc, 18.0);
-					float sa = dot(dv, dir);
-					float s = dot(dv, vec2(-dir.y, dir.x));
-					float taper = 1.0 - smoothstep(0.6, 1.0, abs(sa) / hl);
-					float w = hw * taper;
-					float vis = smoothstep(0.4, 1.5, hw / px) * step(abs(sa), hl);
-					// Under a pixel wide it's drawn as a faint line a pixel wide, never sparkling.
-					float wd = max(w, px * 0.75);
-					float g = (1.0 - smoothstep(wd * 0.6, wd, abs(s))) * taper * mix(0.35, 1.0, vis);
-					if (g > 0.0) {
-						vec2 nd = vec2(-dir.y, dir.x) * -sign(s) * 0.55 * vis;
-						use_tilt += vec2(nd.x, nd.y * v_side) * g;
-						bool fresh = wu_hash2(seed, cc, 19.0) > 0.65;
-						ucut = max(ucut, fresh ? 0.0 : g * 0.95);
-						upale = max(upale, fresh ? g * 0.45 : 0.0);
-						urub = max(urub, g);
-					}
-				}
-			}
-		}
-		if (use_wear > 0.0) {
-			float uw = use_wear * yrs;
-			if (role > 2.5 && role < 3.5) {
-				// A door's leaf (its latch at +Y): hands' grease round the push at 0.9-1.4 m by the latch
-				// edge, boots at its foot.
-				float hy = (v_width * 0.5 - v_m.y);
-				float hz = has_ground > 0.5 ? (v_world.y - v_ground) : v_m.x;
-				vec2 dp = vec2((hz - 1.1) / 0.32, (hy - 0.1) / 0.14);
-				float push = (1.0 - smoothstep(0.3, 1.0, length(dp))) * (0.75 + 0.5 * n2);
-				ugrime = max(ugrime, push * 0.8 * uw);
-				ugloss = max(ugloss, push * 0.6 * uw);
-				urub = max(urub, push * 0.7 * uw);
-				float foot = (1.0 - smoothstep(0.05, 0.32, hz)) * smoothstep(0.35, 0.65, texture(big_noise, v_m / vec2(0.12, 0.05) + seed * 3.0).r);
-				ugrime = max(ugrime, foot * 0.7 * uw);
-			} else if (role > 3.5 && role < 4.5 && up > 0.5) {
-				// A tread dished where every foot lands: the middle of its width, a little to its front.
-				vec2 e2 = (v_m - c_mid) / vec2(v_length * 0.34, v_width * 0.45);
-				float e = length(e2);
-				float dish = (1.0 - smoothstep(0.15, 1.0, e)) * uw;
-				upale = max(upale, dish * 0.8);
-				urub = max(urub, dish);
-				vec2 t = -e2 / max(e, 1e-3) * 0.22 * dish * smoothstep(0.1, 0.6, e);
-				use_tilt += vec2(t.x, t.y * v_side);
-				knock_r *= 1.0 + 1.5 * uw;
-			} else if (role > 4.5 && role < 5.5 && up > 0.5) {
-				// One of a walk's middle boards (the builder's): worn along it, ragged, less toward its ends.
-				float mid = smoothstep(0.0, 0.8, min(v_m.x, v_length - v_m.x)) * clamp(0.7 + 0.9 * (n2 - 0.5), 0.0, 1.0);
-				upale = max(upale, mid * 0.7 * uw);
-				urub = max(urub, mid * uw);
-				ugrime = max(ugrime, (1.0 - mid) * smoothstep(0.75, 1.0, abs(v_across)) * 0.4 * uw);
-			} else if (role > 5.5 && role < 6.5 && up < 0.5) {
-				// A kick board: boots' black heel marks, long smears along it.
-				vec2 sc = floor(v_m / vec2(0.09, 0.05));
-				float sh = wu_hash2(seed, sc, 31.0);
-				if (sh < 0.55 * uw) {
-					vec2 o = (v_m - (sc + 0.5) * vec2(0.09, 0.05)) / vec2(0.035 + 0.02 * wu_hash2(seed, sc, 32.0), 0.008 + 0.008 * sh);
-					float smear = (1.0 - smoothstep(0.4, 1.0, length(o))) * (0.6 + 0.4 * wu_hash2(seed, sc, 33.0));
-					ugrime = max(ugrime, smear);
-				}
-				ugrime = max(ugrime, 0.35 * uw * smoothstep(0.3, 0.7, n2));
-			} else if (role > 6.5 && role < 7.5) {
-				// A bar's top: its front's bullnose (the shaped top's curve) rubbed and dark with forearms,
-				// cigarettes left burning on that edge, a pair of initials cut in the top now and then.
-				float nose = smoothstep(0.2, 0.45, v_wnormal.y) * (1.0 - smoothstep(0.85, 0.97, v_wnormal.y));
-				ugrime = max(ugrime, nose * 0.55 * uw * (0.7 + 0.6 * n2));
-				ugloss = max(ugloss, nose * 0.8 * uw);
-				urub = max(urub, nose * 0.8 * uw);
-				float bc = floor(v_m.x / 0.4);
-				float bh = wu_hash2(seed, vec2(bc, 0.0), 41.0);
-				if (bh < 0.6 * uw && v_wnormal.y > 0.3) {
-					vec2 bctr = vec2((bc + 0.2 + 0.6 * wu_hash2(seed, vec2(bc, 0.0), 42.0)) * 0.4, 0.0);
-					// A burn: a short dark oval across the edge where the cigarette lay (the nose's curve).
-					float bl = 0.018 + 0.012 * bh;
-					float bo = abs(v_m.x - bctr.x) / bl;
-					float bn = nose * (1.0 - smoothstep(0.5, 1.0, bo));
-					uburn = max(uburn, bn * (0.6 + 0.4 * wu_hash2(seed, vec2(bc, 0.0), 43.0)));
-				}
-				// Initials: one pair a 1.5 m of top at most, on the top, cut and gone dark.
-				float ic = floor(v_m.x / 1.5);
-				if (v_wnormal.y > 0.95 && wu_hash2(seed, vec2(ic, 7.0), 51.0) < 0.5 * uw && px < 0.003) {
-					float lh = 0.028;
-					vec2 org = vec2((ic + 0.3 + 0.4 * wu_hash2(seed, vec2(ic, 7.0), 52.0)) * 1.5, 0.0);
-					vec2 lp = (v_m - org) / (lh / 1.4);
-					// Read from the customers' side: the letters' up is the top's -Y or +Y by the seed.
-					lp.y = wu_hash2(seed, vec2(ic, 7.0), 53.0) > 0.5 ? lp.y : -lp.y;
-					lp += vec2(1.2, 0.7);
-					if (lp.x > -0.3 && lp.x < 2.6 && lp.y > -0.3 && lp.y < 1.7) {
-						float k2 = step(1.2, lp.x);
-						int mask = wu_letter(wu_hash2(seed, vec2(ic, 8.0 + k2), 54.0));
-						float d = wu_letter_dist(lp - vec2(k2 * 1.4, 0.0), mask) * (lh / 1.4);
-						float wd = max(0.0008, px * 0.75);
-						float g = 1.0 - smoothstep(wd * 0.6, wd, d);
-						ucut = max(ucut, g * 0.85);
-						urub = max(urub, g);
-					}
-				}
-			} else if (role > 7.5 && role < 8.5 && up > 0.5) {
-				// A chair's seat: polished where you sit (its middle, toward the back), the front edge
-				// rubbed by legs.
-				vec2 so = (v_m - vec2(v_length * 0.5, -v_width * 0.06)) / vec2(v_length * 0.36, v_width * 0.34);
-				float sit = (1.0 - smoothstep(0.3, 1.0, length(so))) * uw;
-				ugloss = max(ugloss, sit * 0.8);
-				urub = max(urub, sit * 0.55);
-				float front = smoothstep(v_width * 0.5 - 0.03, v_width * 0.5, v_m.y) * uw;
-				urub = max(urub, front * 0.8);
-				ugrime = max(ugrime, front * 0.3);
-			} else if (role > 8.5) {
-				// A grip: polished all over (a chair's crest), or at the hand's height on a building's
-				// member (a door's jamb), and grimy there.
-				float band = has_ground > 0.5
-						? smoothstep(0.75, 0.95, v_world.y - v_ground) * (1.0 - smoothstep(1.35, 1.6, v_world.y - v_ground))
-						: 1.0;
-				ugloss = max(ugloss, band * 0.7 * uw);
-				ugrime = max(ugrime, band * (0.35 + 0.3 * n2) * uw * has_ground);
-				urub = max(urub, band * 0.5 * uw);
-			}
-		}
-	}
+	wl_use_pass(urub, ugloss, ugrime, upale, ucut, uburn, use_tilt, knock_r, seed, ag, face, n2, tr,
+			v_m, v_width, v_length, v_side, v_role, v_wnormal, v_world, v_ground, v_across);
 
 	// Varnish: amber deepening with age, worn dull and then through where hands rub (the hand band,
 	// its edges most); old varnish darkened and crazed. A board's edge faces sit inside a tight joint:
@@ -1042,7 +868,7 @@ void fragment() {
 		craze *= 1.0 - furniture;
 		col *= 1.0 - 0.3 * craze * varnish;
 		// Worn through: paler raw wood; glass rings a pale haze in the coat.
-		col = mix(col, col * mix(1.35, 1.7, furniture) + mix(0.02, 0.04, furniture), varnish * smoothstep(0.55, 0.95, wear) * 0.6);
+		col = mix(col, col * mix(1.35, wear_m3 ? 1.4 : 1.7, furniture) + mix(0.02, 0.04, furniture), varnish * smoothstep(0.55, 0.95, wear) * 0.6);
 		col = mix(col, col * 1.45 + 0.03, rings * 0.55);
 		wear = max(wear, craze * 0.5);
 		if (edge_face) {
@@ -1052,19 +878,7 @@ void fragment() {
 
 	// Use and knocks, drawn (the pass above): bare wood worn pale, polish warmer and lighter, grime and
 	// cuts dark, burns charred black-brown at their middle with a scorched halo.
-	if (upale + ugloss + ugrime + ucut + uburn > 0.0) {
-		float lw = dot(col, vec3(0.3, 0.59, 0.11));
-		col = mix(col, mix(col, vec3(lw), 0.35) * 1.35 + vec3(0.02, 0.017, 0.012), clamp(upale, 0.0, 1.0) * 0.75);
-		col = mix(col, col * vec3(1.12, 1.06, 0.98), ugloss);
-		col = mix(col, col * vec3(0.5, 0.45, 0.39), clamp(ugrime, 0.0, 1.0) * 0.75);
-		col = mix(col, col * vec3(0.42, 0.37, 0.32), clamp(ucut, 0.0, 1.0));
-		float char_ = smoothstep(0.45, 0.9, uburn);
-		col = mix(col, col * vec3(0.55, 0.42, 0.3), smoothstep(0.0, 0.5, uburn) * 0.7);
-		col = mix(col, vec3(0.035, 0.028, 0.022), char_ * 0.9);
-		rough = mix(rough, 0.32, ugloss * 0.8);
-		rough = mix(rough, 0.9, max(ucut, char_) * 0.7);
-		wear = max(wear, char_);
-	}
+	wl_use_draw(col, rough, wear, urub, ugloss, ugrime, upale, ucut, uburn);
 
 	// Nails: heads not quite in a line (the studs' 16 in), rusting and streaking with ag.
 	float nail = 0.0;
@@ -1140,9 +954,12 @@ void fragment() {
 		col = mix(col, col * 0.32, shingle_joint);
 		rough = mix(rough, 1.0, shingle_joint);
 	}
+	// Layers 4-6 on the walls and ceilings inside (#1556 M2; wear_layers.gdshaderinc's wl_walls): grime and grease,
+	// damp, soot and tobacco from the building's wear context.
+	float coat_left = wl_walls(col, rough, v_world, v_wnormal, v_ground);
 	ALBEDO = clamp(col, 0.0, 1.0);
-	ROUGHNESS = clamp(rough + (roughness_add + 0.18 * ag * (1.0 - varnish)) * (1.0 - pcov) - nail * 0.2, 0.05, 1.0);
-	SPECULAR = mix(edge_face && (varnish > 0.0 || traffic > 0.0) && furniture < 0.5 ? 0.15 : mix(specular_wood, 0.5, varnish) * (1.0 - 0.6 * by_joint * varnish), 0.5, pcov);
+	ROUGHNESS = max(clamp(rough + (roughness_add + 0.18 * ag * (1.0 - varnish)) * (1.0 - pcov) - nail * 0.2, 0.05, 1.0), rough_min * (1.0 - nail));
+	SPECULAR = floor_sheen * mix(edge_face && (varnish > 0.0 || traffic > 0.0) && furniture < 0.5 ? 0.15 : mix(specular_wood, 0.5, varnish) * (1.0 - 0.6 * by_joint * varnish), 0.5, pcov);
 	vec3 n = normalize(vec3(nrm.xy * normal_strength * (1.0 + 0.2 * ag * (1.0 - varnish)), max(nrm.z, 0.2)));
 	// The eased edges (`edge_round`), the scan's detail laid over the round by reoriented normal
 	// mapping (Barre-Brisebois and Hill, "Blending in Detail", 2012), so the grain follows the curve.
@@ -1178,6 +995,17 @@ void fragment() {
 		n = normalize(tb * dot(tb, du) / tb.z - du);
 	}
 	NORMAL_MAP = n * 0.5 + 0.5;
-	CLEARCOAT = edge_face ? mix(0.0, 0.4 * varnish, furniture) : varnish * (1.0 - smoothstep(0.5, 1.0, wear)) * (1.0 - 0.85 * by_joint) * (1.0 - 0.8 * fdust);
-	CLEARCOAT_ROUGHNESS = mix(0.06, 0.55, clamp(wear + ag * 0.25 + rings + dull * 0.6, 0.0, 1.0));
+	// (#964 M3 round 1: an edge face's coat caught the sky as dashes; a top's coat at 5 m was a grey-blue slab. The
+	// tops' coat dulled by use and dust, the edge faces' gone.)
+	float top_dull = wear_m3 ? furniture * smoothstep(0.6, 0.9, v_wnormal.y) * (0.35 + 0.5 * smoothstep(0.2, 1.0, ag)) : 0.0;
+	CLEARCOAT = edge_face ? (wear_m3 ? 0.0 : mix(0.0, 0.4 * varnish, furniture)) : (1.0 - 0.5 * top_dull) * varnish * (1.0 - smoothstep(0.5, 1.0, wear)) * (1.0 - 0.85 * by_joint) * (1.0 - 0.8 * fdust) * coat_left;
+	CLEARCOAT_ROUGHNESS = mix(0.06, 0.55, clamp(wear + ag * 0.25 + rings + dull * 0.6 + top_dull, 0.0, 1.0));
+	// The wear context's masks in false colour (wear_layers.gdshaderinc's wear_debug): debug only.
+	if (wear_debug > 0) {
+		vec3 glow;
+		ALBEDO = wl_debug(ALBEDO, v_world, v_wnormal, max(max(urub, ugrime), max(ugloss, upale)), glow);
+		EMISSION = glow * 0.8;
+		ROUGHNESS = 1.0;
+		CLEARCOAT = 0.0;
+	}
 }

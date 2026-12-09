@@ -2,13 +2,40 @@
  "_readme": "Per-item limits for tools/visual_checks.py (its DEFAULTS cover the rest). Sections: views (by tools/screenshots.gd name), people (phase/name from tools/scene_probe.gd), props (the probe's name). A 'known' entry records a measured fault tolerated at today's value so the check still catches it getting worse: fix it, then delete the entry.",
  "views": {},
  "people": {
-  "street/porch_loafer": {"clothes_share": 0.18, "known": "shirt outside the coat by ~1 cm (max 3) at 14% of the shirt near it, along the sleeve seams and at the coat's open front at the waist (2026-10-05). Where the coat's surface turns or ends the measure is weakest, so not confirmed by eye; the same on every BodyMesh man in a coat (characters session: body_mesh.gd)."},
-  "street/street_walker": {"clothes_share": 0.18, "known": "as street/porch_loafer"},
-  "street/far_man_b": {"clothes_share": 0.18, "known": "as street/porch_loafer"},
-  "street/brody": {"clothes_share": 0.21, "known": "as street/porch_loafer (16% on Brody)"},
-  "saloon/man_at_the_bar": {"clothes_share": 0.18, "known": "as street/porch_loafer"},
-  "saloon/seated_man": {"feet_in": 0.12, "known": "the stranger's left sole 11 cm under the saloon floor in sit_lean (2026-10-05): below the frame in the saloon shot, but wrong. The seat and pose are ShotMatch's (SEAT, pose offsets: art), his legs the fit's (characters)."},
-  "street/kid": {"clothes_share": 0.42, "known": "the Kid's hair under his hat's brim at the sides, outside its edge, at 39% of the head's vertices near the hat (2026-10-05): by eye the hat perches high and nothing comes through the crown; the hat piece's size and seat are the characters session's (fit_tripo.py CROWN_SHARE, HAT_BAND)."}
+  "street/engineer": {
+   "clothes_share": 0.07,
+   "known": "skin through his shirt at 5-6 per cent of the skin near it (2026-12-09, the valley's first probe (#1753)): the characters session's fit."
+  },
+  "street/drifter": {
+   "clothes_share": 0.96,
+   "known": "his head through his hat at ~89 per cent of the head near it (2026-12-09, the valley's first probe (#1753)): the hat seated low, or the measure reading the brim's underside as outside; the characters session's hats (the old street's Kid read 39)."
+  },
+  "street/livery_man": {
+   "clothes_share": 0.96,
+   "known": "as street/drifter (~95 per cent)"
+  },
+  "street/loudmouth": {
+   "clothes_share": 0.05,
+   "known": "trousers through his vest at ~4 per cent of 52 vertices (2026-12-09, the valley's first probe (#1753))."
+  },
+  "street/undertaker": {
+   "clothes_share": 0.05,
+   "known": "shirt through his trousers at 4 per cent (2026-12-09, the valley's first probe (#1753))."
+  },
+  "street/sarge": {
+   "clothes_share": 0.05,
+   "feet_in": 0.12,
+   "feet_float": 0.25,
+   "known": "shirt through trousers at 4 per cent; his feet differ between runs (a sole 10 cm in, or 22 cm up): he's walking when probed and the probe reads his pose as stand (2026-12-09, the valley's first probe (#1753))."
+  },
+  "street/townsman": {
+   "feet_float": 0.06,
+   "known": "one sole +5 cm, the other +68 cm: a foot up on a step or rail while the pose reads stand (2026-12-09, the valley's first probe (#1753))."
+  },
+  "saloon/probe_man": {
+   "feet_in": 0.05,
+   "known": "a sole 4.5 cm into saloon B's floor (2026-12-09, the valley's first probe (#1753)): the floor's boards over its top, or the fit's soles (characters)."
+  }
  },
  "props": {}
 }

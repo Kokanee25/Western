@@ -62,7 +62,7 @@ jobs:
     needs: pick
     if: needs.pick.outputs.render == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 150  # (#1753: the valley, ~2-3x the old street)
     permissions:
       contents: write
       pages: write

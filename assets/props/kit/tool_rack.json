@@ -82,6 +82,22 @@
           "draw": {
             "shape": "mesh",
             "model": "tool_rack",
+            "part": "Teeth"
+          }
+        },
+        {
+          "look": "pbr:tool_rack",
+          "draw": {
+            "shape": "mesh",
+            "model": "tool_rack",
+            "part": "Gullets"
+          }
+        },
+        {
+          "look": "pbr:tool_rack",
+          "draw": {
+            "shape": "mesh",
+            "model": "tool_rack",
             "part": "Strap"
           }
         },

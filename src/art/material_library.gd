@@ -30,14 +30,14 @@ const SCANS := "res://assets/textures/scans/"
 ## claude/salt-creek-material-panels-tjivo2-scans4k, #721). Used when `hi_res` and the scan is there.
 const SCANS_HI := "res://assets/textures/scans4k/"
 static var hi_res := false
-const DIALS := ["weathering", "value_jitter", "hue_jitter", "rough_jitter", "roughness_add",
+const DIALS := ["weathering", "value_jitter", "hue_jitter", "rough_jitter", "roughness_add", "rough_min",
 		"normal_strength", "grime", "sun_fade", "streaks", "joint_dirt", "layer_new", "varnish",
 		"specular_wood", "saw_marks", "detail_bias", "weathered_bias", "weathered_grain", "albedo_bias",
 		"grain_contrast", "eaves_m", "edge_shelter", "b_stochastic", "varnish_dark",
 		"age_split", "checks", "end_rot", "contact", "arris",
 		"paint", "paint_inside", "paint_chalk", "paint_fade", "paint_peel", "paint_crack", "paint_thin_new",
 		"paint_thin", "paint_relief", "paint_brush", "paint_rough_new", "paint_yellow", "bead",
-		"traffic", "furniture", "use_wear", "dings", "shingle_w", "shingle_gap"]
+		"traffic", "furniture", "use_wear", "dings", "shingle_w", "shingle_gap", "pores", "ray_fleck"]
 ## The eased edges (#873; scan_wood.gdshader's `edge_round`): each class's arris radius new and old, in
 ## metres. Planed common boards a couple of millimetres from the plane and handling, round as a
 ## thumb's edge after years of weather and hands; rough-sawn boards leave the saw near square, then
@@ -139,6 +139,19 @@ static func apply(m: ShaderMaterial, e: Dictionary, age: float, role: StringName
 	m.set_shader_parameter("edge_round", Vector2(float(er[0]), float(er[1])))
 	m.set_shader_parameter("age", age)
 	m.set_shader_parameter("big_noise", noise())
+	m.set_shader_parameter("wear_atlas", wear_atlas())
+	m.set_shader_parameter("wear_m3", not m3_off)
+
+
+## `-- --wear-m3=off`: the floors and furniture as before M3 (the before of its before-and-after, #964).
+static var m3_off := OS.get_cmdline_user_args().has("--wear-m3=off")
+
+
+## The wear atlas (#964 M3; tools/textures/wear_atlas.py): tileable breakup from CC0 scans, R grime, G speckle,
+## B scuff, A cracks; one for the whole game.
+const WEAR_ATLAS := "res://assets/textures/wear/wear_atlas.png"
+static func wear_atlas() -> Texture2D:
+	return load(WEAR_ATLAS) if ResourceLoader.exists(WEAR_ATLAS) else null
 
 
 ## The metres a scan covers (along its grain, across): the entry's `metres`, else the scan's
@@ -196,13 +209,22 @@ static func noise() -> NoiseTexture2D:
 ## a texel every `px` metres. R where feet go: each way [a, b, weight] (Vector2s in the plane's metres)
 ## a band `width` wide, feathered at its sides, ways summed as chances (where several cross, more); G by
 ## a wall: inside each room's rect [x0, z0, x1, z1], within `wall_m` of its sides, less where feet go.
-static func traffic_image(size: Vector2, ways: Array, rooms: Array, px := 0.1, width := 0.75, wall_m := 0.5) -> Image:
+static func traffic_image(size: Vector2, ways: Array, rooms: Array, px := 0.1, width := 0.75, wall_m := 0.5, footfall: Image = null) -> Image:
 	var w := maxi(2, ceili(size.x / px))
 	var h := maxi(2, ceili(size.y / px))
 	var feet := PackedFloat32Array()
 	feet.resize(w * h)
 	feet.fill(0.0)
 	var hw := width * 0.5
+	# The feet baked from the town lived (#1760, Footfall: the same 10 cm cells from the plan's corner), in
+	# place of the guessed ways.
+	if footfall != null:
+		var fw := footfall.get_width()
+		var fh := footfall.get_height()
+		for j in mini(h, fh):
+			for i in mini(w, fw):
+				feet[j * w + i] = footfall.get_pixel(i, j).r
+		ways = []
 	for way: Array in ways:
 		var a: Vector2 = way[0]
 		var b: Vector2 = way[1]
@@ -240,10 +262,11 @@ static func traffic_image(size: Vector2, ways: Array, rooms: Array, px := 0.1, w
 
 ## Sets a scan_wood material's traffic map: `img` over the plane whose (0, 0) is `origin` in the world,
 ## its x along `ax` and its z along `az` (unit vectors in the world), `size` metres, for the floor at
-## world height `y` (other levels over the same plane keep a patchy wear only).
-static func set_traffic(m: ShaderMaterial, img: Image, origin: Vector3, ax: Vector3, az: Vector3, size: Vector2, y: float) -> void:
+## world height `y` (other levels over the same plane keep a patchy wear only). `tex`: `img` made a texture
+## already (a building's wear context shares one plan map among its materials, #1631).
+static func set_traffic(m: ShaderMaterial, img: Image, origin: Vector3, ax: Vector3, az: Vector3, size: Vector2, y: float, tex: Texture2D = null) -> void:
 	m.set_shader_parameter(&"has_traffic_map", true)
-	m.set_shader_parameter(&"traffic_map", ImageTexture.create_from_image(img))
+	m.set_shader_parameter(&"traffic_map", tex if tex != null else ImageTexture.create_from_image(img))
 	m.set_shader_parameter(&"traffic_origin", origin)
 	m.set_shader_parameter(&"traffic_u", ax.normalized() / maxf(size.x, 0.01))
 	m.set_shader_parameter(&"traffic_v", az.normalized() / maxf(size.y, 0.01))

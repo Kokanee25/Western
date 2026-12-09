@@ -37,8 +37,8 @@ extends SceneTree
 ## after the valley's load; `chaos` (#1117, only by --scene=chaos, here or in the town): the gunfight,
 ## three sticks in the saloon, the store alight 15 s on (the town only: the valley has no fire), a line
 ## a second for --chaos-seconds=200 (the chaos playtest's slowdown, docs/reviews/2026-11-chaos-bench.md), (`load`: the bake, the scene, and the scene by part, ValleyWorld.load_ms).
-## `rr_crowd` (#1538, only by --scene=rr_crowd): the hard case, the Railroad Saloon on its pad at night with 60
-## civilians in it (--townsfolk=N for another count), you inside the upstairs back door (`_rr_crowd`).
+## `rr_crowd` (#1538, only by --scene=rr_crowd): the hard case, the Railroad Saloon on its pad at night full: its
+## cap's civilians in it (FrameBudget.room_caps, #1781; --townsfolk=60 for the old 60), you inside the upstairs back door (`_rr_crowd`).
 ## --townsfolk=N: N more townsfolk on Main Street (tools/valley/valley_townsfolk.gd), half near you
 ## and half far (--band=near|far: all in one band). --bodies: the collision bodies (Jolt's
 ## max_bodies counts them) by what owns them. tools/valley/bench_runs.py runs the counts and scenes
@@ -136,6 +136,41 @@ var props_ab := false
 ## nearest you 1 mm (up, then back down the next) so that the next question rebuilds the tree, as a fight's
 ## broken and carved members do, and keeps the block's frame and its worst frame.
 var sight_tree_ab := false
+## --cap-ab (#1670, sixty-people step 12): the cap on men ticking full near you (PeopleTick.cap_on,
+## `PeopleTickTuning.full_cap`) against no cap, in alternating blocks (--ab-blocks): people, the frame
+## and its p99 and max each way, and how many ticked full and how many the cap dropped a band.
+var cap_ab := false
+## --cap-far-ab (#1694, sixty-people step 13): past the cap, the men you'd notice least every 4th tick
+## (PeopleTick.cap_far_on) against step 12's cap (all every 2nd), in alternating blocks: as --cap-ab's,
+## plus how many tick at 1, 2 and 4 and, for each frame of the four, the men ticked and people ms (the
+## stagger's spread). --no-stagger: the 4th-frame men on their index (PeopleTick.cap_stagger off).
+var cap_far_ab := false
+## --cap-size-ab=N (#1735, sixty-people step 17): the cap's numbers as the game has them
+## (`PeopleTickTuning.full_cap` and `cap_middle`, config/people_tick.tres) against both at N (step 12's 12),
+## in alternating blocks: as --cap-ab's.
+var cap_size_ab := 0
+var no_stagger := false
+## --strip=DIR (#1670, with --render under xvfb): before the measure, you turn slowly across the room
+## (8 degrees in 24 frames, at the game's 60 ticks a second however slow the drawing; nothing is drawn
+## before them: software takes ~40 s a frame of the valley), every frame saved to DIR/f_NN.png, and each
+## man's `tick_every` a frame in DIR/ticks.json (1: full; 2: the cap's middle band; 4: far).
+var strip_dir := ""
+## --quiet-fingers-ab, --lean-pose-ab (sixty-people step 14, #1700): HumanBody's `quiet_fingers` (and
+## the hidden drawn fingers of the men already made, told of their moves or not) and `lean_pose`, each
+## alternated
+## by `_switch_ab`, each frame's wall clock kept for the p99 and the max. --native-pose-ab (step 15, #1714):
+## `native_pose`, the library men's pose native (PoseCore) or the script's. --native-look-ab (step 16, #1717):
+## Senses' `native_look`, the look's maths native (LookCore) or the script's. --sparse-leans-ab (step 18,
+## #1762): `sparse_leans`, a native man's leans summed from the keys there are or joint by joint.
+var tick_abs: Array[String] = []
+## --heads-ab=K[,K2...] (#1781, sixty-people step 19): the head count in one game, not run against run (the
+## workspace's speed drifts ~10-15% between games: the player standing still read 2.07 and 2.37 ms). After a
+## valley scene's budget, in blocks of 30 frames, K of the men the scene added (spread evenly through the
+## list: upstairs and below alike) are taken out of the tree and put back after (as the roster's `_gone` and
+## `_bring`: their ticks, rigs and bodies leave the world with them). The levels run 0, K, K2... then back,
+## each round, so a drifting scene weighs on all alike. The whole frame, its p99 and max, and the people's
+## row at each count (ms a frame here).
+var heads_ab: Array[int] = []
 
 
 func _initialize() -> void:
@@ -210,6 +245,17 @@ func _initialize() -> void:
 			pose_ab = true
 		elif a == "--sight-tree-ab":
 			sight_tree_ab = true
+		elif a.begins_with("--strip="):
+			strip_dir = a.substr(8)
+			RenderingServer.render_loop_enabled = false  # (drawn only in the strip)
+		elif a == "--cap-ab":
+			cap_ab = true
+		elif a.begins_with("--cap-size-ab="):
+			cap_size_ab = int(a.get_slice("=", 1))
+		elif a == "--cap-far-ab":
+			cap_far_ab = true
+		elif a == "--no-stagger":
+			no_stagger = true
 		elif a == "--checks-ab":
 			checks_ab = true
 		elif a == "--bones-ab":
@@ -218,6 +264,19 @@ func _initialize() -> void:
 			rig_wide_ab = true
 		elif a == "--threads-ab":
 			threads_ab = true
+		elif a == "--quiet-fingers-ab":
+			tick_abs.append("quiet_fingers")
+		elif a == "--lean-pose-ab":
+			tick_abs.append("lean_pose")
+		elif a == "--native-pose-ab":
+			tick_abs.append("native_pose")
+		elif a == "--native-look-ab":
+			tick_abs.append("native_look")
+		elif a == "--sparse-leans-ab":
+			tick_abs.append("sparse_leans")
+		elif a.begins_with("--heads-ab="):
+			for k in a.substr(11).split(","):
+				heads_ab.append(int(k))
 		elif a.begins_with("--dead="):
 			dead = int(a.substr(7))
 		elif a.begins_with("--ab-blocks="):
@@ -803,7 +862,7 @@ func _run_valley() -> void:
 		var lay_ms := 0.0
 		if s == "rr_crowd":
 			var tl := Time.get_ticks_usec()
-			made = await _rr_crowd(player, townsfolk if townsfolk > 0 else RR_CROWD)
+			made = await _rr_crowd(player, townsfolk if townsfolk > 0 else rr_crowd_default())
 			lay_ms = (Time.get_ticks_usec() - tl) / 1000.0
 		elif townsfolk > 0:
 			await physics_frame
@@ -816,6 +875,8 @@ func _run_valley() -> void:
 					band, Vector3(NIGHT_AT.x, 0.0, NIGHT_AT.z) if night else Vector3.INF)
 			lay_ms = (Time.get_ticks_usec() - tl) / 1000.0
 		await _frames(120)
+		if strip_dir != "":
+			await _strip(player, made)
 		var extra := {}
 		if s == "gunfight":
 			extra = await _gunfight(player)
@@ -873,16 +934,26 @@ func _run_valley() -> void:
 			entry["bones_ab"] = await _switch_ab(ab_blocks, "bones")
 		if pose_ab:
 			entry["pose_ab"] = await _switch_ab(ab_blocks, "pose")
+		if cap_ab:
+			entry["cap_ab"] = await _cap_ab(ab_blocks)
+		if cap_far_ab:
+			entry["cap_far_ab"] = await _cap_ab(ab_blocks, "cap_far_on")
+		if cap_size_ab > 0:
+			entry["cap_size_ab"] = await _cap_ab(ab_blocks, "size")
 		if checks_ab:
 			entry["checks_ab"] = await _switch_ab(ab_blocks, "checks")
 		if rig_wide_ab:
 			entry["rig_wide_ab"] = await _switch_ab(ab_blocks, "rig_wide")
 		if threads_ab:
 			entry["threads_ab"] = await _switch_ab(ab_blocks, "threads")
+		for w in tick_abs:
+			entry[w + "_ab"] = await _switch_ab(ab_blocks, w)
 		if props_ab:
 			entry["props_ab"] = await _props_ab()
 		if sight_tree_ab:
 			entry["sight_tree_ab"] = await _sight_tree_ab(ab_blocks, street.get_node(^"Player"))
+		if not heads_ab.is_empty():
+			entry["heads_ab"] = await _heads_ab(ab_blocks, made)
 		if ablate:
 			entry["systems"] = await _ablate(s, m)
 		report[s] = entry
@@ -1229,13 +1300,16 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	var settings: Node = root.get_node("/root/Settings")
 	var fb = load("res://config/frame_budget.tres")
 	var prof = load("res://src/debug/prof.gd")
-	var keys := [&"people_body", &"people_skeleton", &"senses", &"lines_senses", &"people_prep", &"people_prep_sum"]
+	var keys := [&"people_body", &"people_skeleton", &"senses", &"lines_senses", &"people_prep", &"people_prep_sum",
+			&"people_pose_native"]
 	var sums := {true: {}, false: {}}
+	var frames := {true: [], false: []}
 	var was_threads: bool = settings.people_threads
 	prof.on = true
 	prof.roll()
 	for b in blocks * 2:
-		var on := b % 2 == 0
+		# On, off, off, on (step 14): a scene that drifts (rr_crowd's men leave the room) weighs on both alike.
+		var on := b % 4 == 0 or b % 4 == 3
 		if which == "flat":
 			hb.flat_skeleton = on
 			se.flat_look = on
@@ -1250,15 +1324,31 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 		elif which == "rig_wide":
 			if hb.rig_core != null:
 				hb.rig_core.wide_from = 1 if on else 0
+		elif which == "quiet_fingers":
+			hb.quiet_fingers = on
+			_quiet_fingers(on)
+		elif which == "lean_pose":
+			hb.lean_pose = on
+		elif which == "native_pose":
+			hb.native_pose = on
+		elif which == "native_look":
+			se.native_look = on
+		elif which == "sparse_leans":
+			hb.sparse_leans = on
 		else:
 			settings.people_threads = on
 		await _frames(10)
 		var before := _people_us(prof, fb)
 		var was: Dictionary = (prof._sum as Dictionary).duplicate()
 		var t := Time.get_ticks_usec()
-		await _frames(30)
+		var t_last := t
+		for f in 30:
+			await _frames(1)
+			var now := Time.get_ticks_usec()
+			(frames[on] as Array).append((now - t_last) / 1000.0)
+			t_last = now
 		var acc: Dictionary = sums[on]
-		acc["frame"] = float(acc.get("frame", 0.0)) + (Time.get_ticks_usec() - t) / 30.0
+		acc["frame"] = float(acc.get("frame", 0.0)) + (t_last - t) / 30.0
 		acc["people"] = float(acc.get("people", 0.0)) + (_people_us(prof, fb) - before) / 30.0
 		for k in keys:
 			acc[k] = float(acc.get(k, 0.0)) + (float(prof._sum.get(k, 0)) - float(was.get(k, 0))) / 30.0
@@ -1270,6 +1360,13 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	ph.quick_checks = true
 	if hb.rig_core != null:
 		hb.rig_core.wide_from = 0
+	hb.quiet_fingers = true
+	if which == "quiet_fingers":
+		_quiet_fingers(true)
+	hb.lean_pose = true
+	hb.native_pose = true
+	se.native_look = true
+	hb.sparse_leans = true
 	settings.people_threads = was_threads
 	prof.roll()
 	prof.on = false
@@ -1277,8 +1374,124 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	for on in [true, false]:
 		for k in sums[on]:
 			out["on" if on else "off"][k] = snappedf(float(sums[on][k]) / blocks / 1000.0, 0.001)
+		var fs: Array = frames[on]
+		fs.sort()
+		out["on" if on else "off"]["p99"] = snappedf(float(fs[mini(fs.size() - 1, int(fs.size() * 0.99))]), 0.1)
+		out["on" if on else "off"]["max"] = snappedf(float(fs[-1]), 0.1)
 	for k in out.off:
 		out.saved[k] = snappedf(float(out.off[k]) - float(out.on[k]), 0.001)
+	print("   %s a/b (ms a frame here): %s" % [which, JSON.stringify(out)])
+	return out
+
+
+## The hidden drawn fingers of every man made (their skinned hands draw them) told of their moves or not
+## (`HumanBody.quiet_fingers` for the men made from now on).
+func _quiet_fingers(on: bool) -> void:
+	for man in root.get_tree().get_nodes_in_group(&"people"):
+		if man.has_method(&"quiet_hidden_fingers"):
+			man.quiet_hidden_fingers(on)
+
+
+## --strip: see its flag.
+func _strip(player: Node3D, men: Array) -> void:
+	DirAccess.make_dir_recursive_absolute(strip_dir)
+	RenderingServer.render_loop_enabled = true
+	var y0 := player.rotation.y
+	var at := player.global_position  # (held there: the strip turns the view, it doesn't walk; GPU run 1 fell)
+	var ticks := []
+	var n := 24
+	for f in n:
+		player.global_position = at
+		player.set(&"velocity", Vector3.ZERO)
+		player.rotation.y = y0 + deg_to_rad(lerpf(4.0, -4.0, float(f) / float(n - 1)))
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_viewport().get_texture().get_image().save_png("%s/f_%02d.png" % [strip_dir, f])
+		var row := []
+		for man in men:
+			row.append(int(man.tick_every) if is_instance_valid(man) else 0)
+		ticks.append(row)
+	var fh := FileAccess.open(strip_dir + "/ticks.json", FileAccess.WRITE)
+	fh.store_string(JSON.stringify(ticks))
+	player.rotation.y = y0
+	print("strip: %d frames to %s" % [n, strip_dir])
+
+
+## --cap-ab, --cap-far-ab: see their flags (`which`: the PeopleTick switch alternated). Each frame's wall
+## clock kept for the p99 and the max; each frame's people ms and men ticked by the frame of the four.
+func _cap_ab(blocks: int, which := "cap_on") -> Dictionary:
+	var pt: Variant = load("res://src/people/people_tick.gd")  # (not by name: it needs the autoloads)
+	var prof: Variant = load("res://src/debug/prof.gd")
+	var fb: Variant = load("res://config/frame_budget.tres")
+	var was_on: bool = prof.on
+	prof.on = true
+	pt.cap_stagger = not no_stagger
+	var sums := {true: {}, false: {}}
+	var frames := {true: [], false: []}
+	var slots := {true: [[], [], [], []], false: [[], [], [], []]}  # (people ms, men ticked) a frame
+	var counts := ["n_people_ticked", "n_people_owed", "n_capped", "n_capped_far", "n_unseen", "n_full_near_player", "n_full_seen",
+			"n_full_woken", "n_full_chore", "n_full_clip", "n_due4_0", "n_due4_1", "n_due4_2", "n_due4_3"]
+	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
+	var game_cap := Vector2i(tn.full_cap, tn.cap_middle)
+	for b in blocks * 2:
+		var on := b % 2 == 0
+		if which == "size":
+			on = b % 4 == 0 or b % 4 == 3  # (on-off-off-on: the crowd drifts, step 14)
+		if which == "cap_on":
+			pt.cap_on = on
+		elif which == "size":
+			tn.full_cap = game_cap.x if on else cap_size_ab
+			tn.cap_middle = game_cap.y if on else cap_size_ab
+		else:
+			pt.cap_far_on = on
+		await _frames(10)
+		var before: Dictionary = (prof._sum as Dictionary).duplicate()
+		var people0 := _people_us(prof, fb)
+		var t := Time.get_ticks_usec()
+		var t_last := t
+		for f in 30:
+			var p_us := _people_us(prof, fb)
+			var n0 := float((prof._sum as Dictionary).get("n_people_ticked", 0))
+			var tick: int = pt._ticks
+			await _frames(1)
+			var now := Time.get_ticks_usec()
+			(frames[on] as Array).append((now - t_last) / 1000.0)
+			t_last = now
+			if pt._ticks == tick + 1:  # (one tick this frame: its slot)
+				(slots[on][pt._ticks % 4] as Array).append(Vector2((_people_us(prof, fb) - p_us) / 1000.0,
+						(float((prof._sum as Dictionary).get("n_people_ticked", 0)) - n0) / 1000.0))
+		var acc: Dictionary = sums[on]
+		acc["frame"] = float(acc.get("frame", 0.0)) + (t_last - t) / 30.0
+		acc["people"] = float(acc.get("people", 0.0)) + (_people_us(prof, fb) - people0) / 30.0
+		var after: Dictionary = prof._sum
+		for c in counts:
+			acc[c] = float(acc.get(c, 0.0)) + (float(after.get(c, 0)) - float(before.get(c, 0))) / 1000.0 / 30.0
+	pt.cap_on = true
+	pt.cap_far_on = true
+	pt.cap_stagger = true
+	tn.full_cap = game_cap.x
+	tn.cap_middle = game_cap.y
+	prof.on = was_on
+	var names := ["no_cap", "cap"] if which == "cap_on" else (["cap_%d" % cap_size_ab, "cap_%d_%d" % [game_cap.x, game_cap.y]] if which == "size" else ["every_2nd", "every_4th"])
+	var out := {"blocks": blocks, "stagger": not no_stagger}
+	for on in [true, false]:
+		var side := {}
+		for k in sums[on]:
+			side[k] = snappedf(float(sums[on][k]) / blocks / (1.0 if String(k).begins_with("n_") else 1000.0), 0.01)
+		var fs: Array = frames[on]
+		fs.sort()
+		side["p99"] = snappedf(float(fs[mini(fs.size() - 1, int(fs.size() * 0.99))]), 0.1)
+		side["max"] = snappedf(float(fs[-1]), 0.1)
+		var spread := []
+		for sl in 4:
+			var xs: Array = slots[on][sl]
+			var m := Vector2.ZERO
+			for v: Vector2 in xs:
+				m += v
+			m /= maxf(xs.size(), 1)
+			spread.append({"people": snappedf(m.x, 0.01), "ticked": snappedf(m.y, 0.1), "frames": xs.size()})
+		side["by_frame"] = spread
+		out[names[1] if on else names[0]] = side
 	print("   %s a/b (ms a frame here): %s" % [which, JSON.stringify(out)])
 	return out
 
@@ -1335,6 +1548,71 @@ func _sight_tree_ab(blocks: int, player: Node3D) -> Dictionary:
 
 ## The people's row's microseconds summed so far (Prof's running sums; a roll empties them, so read
 ## within a block: the bench doesn't roll while it measures).
+## --heads-ab: see its flag. `made`: the men the scene added.
+func _heads_ab(blocks: int, made: Array) -> Dictionary:
+	var fb = load("res://config/frame_budget.tres")
+	var prof = load("res://src/debug/prof.gd")
+	var men: Array = made.filter(func(m) -> bool: return m is Node and is_instance_valid(m) and (m as Node).is_inside_tree())
+	var levels: Array[int] = [0]
+	for k in heads_ab:
+		levels.append(clampi(k, 0, men.size()))
+	var order: Array[int] = []
+	for i in levels.size():
+		order.append(i)
+	var back := order.duplicate()
+	back.reverse()
+	var frames := {}
+	var people := {}
+	var rcpu := {}
+	var draws := {}
+	var vp: Viewport = main.get_node_or_null(^"GameViewport") if main and render else null
+	var vp_rid: RID = vp.get_viewport_rid() if vp else RID()
+	if vp_rid.is_valid():
+		RenderingServer.viewport_set_measure_render_time(vp_rid, true)
+	var out_now: Array = []  # [man, parent]
+	prof.on = true
+	prof.roll()
+	for b in blocks:
+		for li in (order if b % 2 == 0 else back):
+			var k: int = levels[li]
+			for e in out_now:
+				(e[1] as Node).add_child(e[0])
+			out_now.clear()
+			for i in k:
+				var man: Node = men[int(float(i) * men.size() / k)]
+				if is_instance_valid(man) and man.is_inside_tree():
+					out_now.append([man, man.get_parent()])
+					man.get_parent().remove_child(man)
+			await _frames(10)
+			var before := _people_us(prof, fb)
+			var t_last := Time.get_ticks_usec()
+			for f in 30:
+				await _frames(1)
+				var now := Time.get_ticks_usec()
+				(frames.get_or_add(k, []) as Array).append((now - t_last) / 1000.0)
+				t_last = now
+				draws[k] = float(draws.get(k, 0.0)) + Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+				if vp_rid.is_valid():
+					rcpu[k] = float(rcpu.get(k, 0.0)) + RenderingServer.viewport_get_measured_render_time_cpu(vp_rid)
+			people[k] = float(people.get(k, 0.0)) + (_people_us(prof, fb) - before) / 30.0
+	for e in out_now:
+		(e[1] as Node).add_child(e[0])
+	prof.roll()
+	prof.on = false
+	var out := {}
+	for k in frames:
+		var fs: Array = frames[k]
+		fs.sort()
+		var heads := men.size() - int(k)
+		out[heads] = {"frame": fs.reduce(func(a, x): return a + x, 0.0) / fs.size(), "p99": fs[int(fs.size() * 0.99)],
+				"max": fs[fs.size() - 1], "people": float(people[k]) / 1000.0 / blocks,
+				"render_cpu": float(rcpu.get(k, 0.0)) / fs.size(), "draw_calls": float(draws.get(k, 0.0)) / fs.size()}
+	# This machine against the workspace (a GPU pod's core isn't Sean's either): ms here x `scale` = Sean's.
+	out["scale"] = fb.machine_scale()
+	print("   heads a/b (ms a frame here, by men in the scene): %s" % JSON.stringify(out))
+	return out
+
+
 func _people_us(prof, fb) -> float:
 	var us := 0.0
 	for k in prof._sum:
@@ -1477,7 +1755,10 @@ func _stand(player: Node3D, at: Vector3, heading: float) -> void:
 ## door looking down the hall: a crowd that is all near and mostly seen, where the grid and the tier by sight
 ## save least. Every man a civilian's mind at his place, facing the room's middle.
 const RR_SPEC := "res://config/buildings/railroad_saloon.json"
-const RR_CROWD := 60
+## The room's count: its cap (FrameBudget.room_caps, #1781) unless --townsfolk=N (60 the old hard case).
+static func rr_crowd_default() -> int:
+	var fb: Variant = load("res://config/frame_budget.tres")
+	return int(fb.room_caps.get(&"railroad_saloon", 60))
 
 
 func _rr_crowd(player: Node3D, n: int) -> Array:
@@ -1871,3 +2152,4 @@ func _body_owner(n: Node) -> String:
 			return top + (" (" + kit + ")" if kit != "" else "")
 		p = p.get_parent()
 	return "?"
+

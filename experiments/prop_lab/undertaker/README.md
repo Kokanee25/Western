@@ -357,6 +357,179 @@ tray", linens "stacked plates", the wet floor "decals", the ice still "opaque bo
   partition (re-aim), the bench against the wall, the light and floor (art's). The slimmed floor props (#1656: 512 atlases, coarser
   curls) judged the same as U13's by eye in `bench_close` and `workroom_west`: kept.
 
+## U15, the bench into the room, the views re-aimed (#1675)
+
+- **The bench stands out in the room** (U14's critic: "against a side wall instead of standing in the room"; the target's is
+  free-standing, angled): its middle from z 5.92 to 6.27, turned 6 degrees (`BENCH_AT`, `BENCH_FACING` in make_spec.py),
+  its east end 0.28 m off the front partition, its west end 0.53; the tool rack and clamps stay on the wall behind it. What
+  goes with it is placed by `by_bench(dx, dz)` (along it, out of its middle): the coffin on it, `drift_bench`, `shavings_c`
+  and the `bench` place, now (7.63, 7.02), west of the middle between the bench's front (6.62) and the carcass's trestles
+  (from 7.31). Clear of the nail keg (its west end from x 6.57), the boards on the alley wall (its east end at z 6.49), the
+  showroom door's walk, the carcass and its place. It can't go further out without moving the carcass (Sean's A on U12
+  put it a metre in front of the bench).
+- **The views:** `lid` and `workroom_east` looked west into #1646's partition ("only a dark wall"): `lid` now from inside the
+  showroom's door down onto the coffin half (5.6, 6.1 -> 3.7, 8.1); `workroom_east` from just inside the showroom's door
+  east to the bench corner (5.0, 6.3 -> 9.0, 7.1; software checks: from the coffin half's side the half filled the
+  frame, from the front wall's west corner the showroom door's leaf did).
+- **The chips:** the fine layer ("flat grey-white flakes, confetti") is left out of `shavings`, `shavings_drift` and
+  `floor_litter` (drawn still, for the rng, so the judged offcuts stay where they were); the curls carry the floor.
+  `shaving` warmed to the target's blond ((0.68, 0.40, 0.14), was (0.74, 0.49, 0.23)): every curl, on the bench and floor.
+- **The wall saws:** a tooth line of its own (`Teeth` in `tool_rack`, `_saw(teeth_line=)`: a strip 9 mm deep along the
+  teeth over both faces) in `saw_teeth` (bright filed steel, metal 0.55, rough 0.32); `saw_hung` a little more sheen
+  (metal 0.45, rough 0.42).
+- **Not the props':** the room's light ("dim grey-green, cold blue highlights") and the floor ("dark reddish varnished") are
+  art's; the bench top's wear is art's M3 (#1631, the list in "U13" and "U14").
+- **Critic** (`results/2026-12-07_undertaker_u15/critic.md`, one round; GPU ~$0.023): the room 40%; the two views fixed (no dark wall).
+  Shavings CLOSE -> DIFFERENT: warm now but "chunky flakes in tan, brown and near-black, cornflakes": the near-black are likely the
+  single-sided curls' back faces (U16: two-sided ribbons, or a thickness, and thinner, paler curls). The bench still reads "against the
+  wall" at 0.3-0.5 m: further out needs the carcass moved (Sean's A on U12 put it a metre in front): asked on a `waiting on Sean` issue.
+  The saws still "toothless, matte": the 9 mm tooth strip doesn't show at room light (U16: a wider bright edge, or a lamp's glint).
+  Software checks of the two views on the way (`workroom_east` twice moved, see above). `test_save_game`'s restore timing failed once
+  (1558 ms of 1500) under the full set, passed alone.
+
+## U16, the curls' black, the saws, the bench out in the room (#1692)
+
+- **The dark flakes were the bake's, not back faces** (the curls' normals all agree with their winding): `shavings` packed
+  ~35k curl triangles into a 512 atlas with a margin an island, so most islands were smaller than a texel, Cycles baked
+  nothing there and they read the atlas's black (62% of the curl vertices sampled albedo 0, occlusion 0 in the ORM). And
+  a 0.6 mm curl is all "edge" to the bake's 2.5 mm bevel (worn to the darker `under`), its inside a 1-2 cm hollow to the
+  12 mm AO (grimed toward near-black). Fixed: `export_baked(fill=True)` spreads the baked texels into the empty ones
+  (nearest first; albedo and ORM) for every prop that carries curls and the tool rack; `shavings`, `shavings_drift` and
+  `floor_litter` at 1024; a finish's `grime` dial scales the hollow dark (`shaving` 0.15, `shaving_deep` 0.4); `shaving`
+  paler blond (0.74, 0.50, 0.22), edge wear 0.2, its `under` near its colour, the grain faint; `shaving_deep` paler. The
+  floor curls narrower (1-2.4 cm). After: 0.1% of the curl vertices under 0.25, the median 0.65.
+- **The saws:** the tooth band 16 mm (was 9) in `saw_teeth` near-white at metal 0.2; `saw_hung` a paler grey at metal
+  0.25 (at 0.45 it still mirrored the dark boards and the cold light: "slate-blue").
+- **The bench out in the room** (Sean's A on #1690): `BENCH_AT` (7.55, 6.85), its back 0.85-1.1 m off the front partition
+  with a walk behind it, its east end at x 8.74 (the alley boards from 8.95); the carcass, its trestles and `drift_mid`
+  0.7 m back toward the hatch (`CARCASS_AT` (7.3, 8.35); the loft post at (6.47, 8.87) clear by ~0.13), the `carcass`
+  place behind them at (7.3, 9.1), the saw horse back to (7.9, 10.35) to make that room, `shavings_g` to (6.0, 7.75)
+  between the bench's west end and the carcass's head. Views re-aimed: `bench`, `bench_close` (back to 8.0),
+  `workroom_east`, `workroom_west`.
+
+## U17, the bench's shelf, the saws' teeth, the other rooms' worst props (#1702)
+
+Sean, 2026-12-07: done with the curls (they stay as U16 left them).
+- **The saws' teeth never drew:** `common.slab` fans its faces from the outline's middle, so on a 0.6 m blade the notches away
+  from the middle folded over and filled in, whatever their size (U10-U16's "toothless"). `_saw` cuts the blade to the root
+  line and makes each tooth its own triangle (`pitch`, `depth`); the wall saws' 7 and 6 mm deep, a dark gullet line under the
+  filed band (`Gullets`, `japanned`). Any outline with notches along a long edge: don't `slab` it whole.
+- **The bench's shelf** ("a bare stretcher frame"): coffin boards stacked along its back and out past its east end between the
+  legs, a jointer on a heap of offcuts (`UnderHeap`), a fore plane on its side, short ends, curls, in fresh pine.
+- **The other rooms' critic** (`results/2026-12-08_undertaker_u17/critic_raw.md`, GPU ~$0.039; `porch`, a new view of the front):
+  front 35%, showroom 45%, parlour 25%, coffin store 40%, embalming 55%, ice 35%. Its top five props: the parlour's open coffin
+  empty on "a black block", no mirror or clock; the stock coffins "cardboard blocks, no seams"; the ice "glass boxes with soap
+  inside"; the black cloth coffin a matte slab and every handle "white plastic bars"; the embalming table dark wood (not zinc)
+  and the pump an oversized copper urn. Fixed: a coffin's side two boards with an open joint (`_walls`); `silver` greyer and
+  tarnished (0.58, metal 0.6; shared: other buildings' props take it when next baked); the bier's pall folded deeper with a
+  silvered `fringe`; `chair_3` under `mourn_2` (a sit place with no chair). Left: the ice (seven rounds, U3-U9), the zinc table
+  and pump, the cloth coffin's sheen and trim, the sign, the window display (no coffin shows in either window; the blinds),
+  the mirror draped in crape and a clock, the dead in the coffin (a body is gameplay's). Not the props': the cellar's even
+  orange light, smooth stone, tile-grid flags; upstairs' narrow vertical boards.
+
+## U18, the zinc table and pump, the cloth casket, the parlour's glass in crape (#1709)
+
+From U17's critic (other rooms): its 1, 2 and 4 of the left list; the front (the sign, the window display) not in this round.
+- **The embalming table** ("dark painted wood with decal stains, should be grey zinc, too big"): 1.83 by 0.56 (`EMBALM_TABLE`,
+  6 ft by 22 in), its tray a new `zinc_tray` (0.35 metal, paler: at `zinc_scrubbed`'s 0.8 it gave back the dark cellar and
+  the warm lamp and read brown; the cooler keeps `zinc_scrubbed`); the blood on its zinc three smaller splats (make_spec's
+  `past`); the pail to z 14.36 under the shorter table's drain.
+- **The pump** ("too large for its table, a copper urn, its hose a red wire"): drawn as before and shrunk 0.72 about its foot
+  (`PUMP_SCALE`; the member 0.13 by 0.32), its caps `brass_old`, the hose a half-inch `rubber_old` lying out to the table's
+  front edge, the nozzle just over it (no longer down to the floor).
+- **The cloth casket** (`coffin_rect`; "a flat matte slab, no sheen or trim, the plate a sticker"): `broadcloth` (a nap's
+  sheen, rough 0.46, greyed where rubbed), silver-headed tacks in two rows round the walls and one round the lid's panel, a
+  silvered braid under the moulding and at the crown's foot (`_cloth_trim`), the plate raised 9 mm on a bed. The safety
+  coffin draws the same model, so it takes them too. ~19k triangles (the tacks).
+- **The parlour**: `crape_mirror` (new, hung on the parlour's wall at z 3.35 between the wreath and the door): a walnut glass
+  with a gilt slip, crepe over its top in a swag, two tails past its foot, rosettes. `hair_wreath` baked (it read "a red
+  square"): the walnut box and slip, a cream ground, a horseshoe of brown hair loops, five fairer flowers and a bow.
+  No stopped clock (the game's `WallClock` runs on DayCycle; a stopped one is a WallClock change: after the slice).
+- **The critic** (`results/2026-12-08_undertaker_u18/critic.md`, GPU ~$0.025; one round): parlour 25 -> 60%, showroom 45 -> 50%,
+  embalming 55 -> 50%. The mirror in crape CLOSE (its glass banded), the wreath CLOSE (wants a dark ground and paler wreath);
+  the pump CLOSE (still glossy), its hose DIFFERENT (thin, reads unattached); the table DIFFERENT ("matte grey, three panels,
+  a billiard table": the seams read as panels, still big); the cloth casket DIFFERENT ("a glossy lacquered trunk, white stitch
+  piping", the tacks and braid read as piping, the handles dark). Left for U19.
+- Trap: a test lists the looks the undertaker's props may use (`test_the_batch_is_few_bodies...`): `mirror` added.
+
+## U19, the embalming room laid out, the zinc table and the cloth casket again (#1721)
+
+From U18's critic, 1 to 4 of its left list:
+- **The embalming room's layout** (the critic: "a billiard table filling the cellar", "a wall sconce", "no sheets"; a plan of
+  the room against the `embalming` view showed the shroud shelf 1.9 m high at the view's left edge hiding the linen shelf and
+  the cooling board, and the table along z right by the camera): the table turned across the room's middle (`EMBALM_AT`
+  (6.0, 12.45), facing 0: x 5.12-6.88, its foot, drain and the pail west toward the view), the iron lantern hung from the
+  girder at (6.47, 12.45) over it **taken out again before the merge (Sean)**: one more physics body anywhere in the valley
+  flips No Law's card table test (#1741, gameplay's), so its line waits in make_spec.py as a comment and the wall lamp is
+  back at 0.95, shadowed, until #1741 is fixed (then the lamp to ~0.35 unshadowed, the lantern the room's light); the
+  shroud shelf to the cross wall (3.85, 11.33), a low bench (`table` fitted 1.2 x 0.5 x 0.44) of folded sheets
+  (`linen_pile`) on the back wall at (6.75, 14.48); the undertaker's `embalm` place at the table's side. PastStains' `TABLE`
+  offsets are the building's x and z: swapped for the turned table (and the test's drain and rag spots). The
+  `embalming_shelves` view moved off the table (7.1, 12.0).
+- **The table**: 1.75 by 0.52, raw pine frame and top (`RAW`; `PINE` is the painted pine, "dark green-black"), the
+  seams gone (one sheet), `zinc_tray` metal 0.5, rough 0.25.
+- **The cloth casket**: `casket_broadcloth` (rough 0.68; `broadcloth` stays), the braids and the lid's tacks dropped (the
+  walls' tacks `tack_dull`), the handles `silver_bright`, an oval domed plate in a beaded border. ~9k triangles (from ~19k).
+  The safety coffin draws the same.
+- **The wreath** ebonised on black velvet, its loops `hair_fair`, flowers `hair_flaxen`; **the pump's hose** on a brass
+  ferrule at the lower port, 23 mm.
+- Trap: `metal.py` has `broadcloth` twice (D3's coat's and #1709's: the later wins, so the coat draws #1709's): left as is.
+
+## U20, U19's critic's three worst (#1738)
+
+U19's critic (`results/2026-12-08_undertaker_u19/critic.md`, GPU $0.074, the build with the lantern over the table): embalming
+~45%, showroom ~50%, parlour ~55%. Its 1 to 3 fixed (its 4, the mirror's banded glass, is the reflection's: art's; its 5, the pump):
+- **The tray** ("warm brown wood, not a grey zinc tray"): `zinc_tray` a sixth metal (0.18, from 0.5), paler and cooler grey,
+  less grime, rough 0.34: at half metal it gave back the warm planks and lamp. Its legs stay square (a trestle's splay would
+  change its members: #1741's body-count trap).
+- **The cloth casket** ("smooth black lacquer, a hard gloss sheen, no weave; a porthole disc"): a new `casket_nap` (rough
+  0.93, charcoal 0.072, a fine nap mottle and flecks; `casket_broadcloth` kept), an oblong name plate with cut corners and two
+  screws (the oval in its ring read a porthole), an oval backplate under each handle's lug.
+- **The sawdust heaps** ("flat brown stepped plaques, placeholder tiles"): baked, model `sawdust_heaps` (parts Wet, Pale:
+  `_lobe`s and `_crumbs` as melt_sawdust's; `sawdust_melt`, `sawdust_dry`), the kit's three stacked boxes gone; the members,
+  places and bodies as before.
+- **Sean's showroom review (2026-12-08)**: (1) the casket "a flat silhouette": `casket_nap` lifted to charcoal (0.092, never
+  black), a nap's grain along its panels, edges rubbed grey (wear 0.9), dust on what faces up (`dust`, new in metal.py's
+  coat: up-facing, soft drifts), rough 0.84 so the bevels take a soft sheen. (2) the trestles "float a hair": **a placement
+  gap, not only the shadow**: the legs were turned 14 deg square-cut, so each foot met the boards on its outer edge, and
+  `KitProp._set_down` stands a prop on its members' foot middles (1.2 cm under the origin): the prop rose 1.2 cm and each
+  foot's inner half stood ~7 mm clear. The baked legs sheared, not turned (feet and tops level, at the member's foot middle):
+  the sole now sits on the boards. The bier draws the same trestles. Whatever contact shadow remains is art's light.
+  (3) the showroom tidy: its pale sawdust heap (`show_sawdust`) swept back to the workroom's floor (4.05, 6.2), the same body
+  (#1741). No new display props (each a body: #1741); it keeps the order counter, book, ink, a chair, the sample board of
+  handles and plates, the linens and the price board.
+
+- **Judged twice** (`results/2026-12-08_undertaker_u20/critic.md`, `r2/critic.md`; GPU $0.055 failed on the pod, $0.028, $0.030).
+  Round 1: the heaps "croissants or dung" (dark, glossy lobes), the tray "pale tan board", the casket CLOSE leaning DIFFERENT
+  ("lacquer"), the feet "float". Round 2 after: the trestles' soles dirtied (`pine_worn_foot`, metal.py's `foot_dirt`: the
+  bake's foot is darker than its leg, 64 against 90), the wet heap one low matte tan mound (`sawdust_soaked`), the tray
+  cooler (0.44/0.49/0.54, metal 0.4, rough 0.24). Round 2: the casket CLOSE ("a panel line, a light rim along the base
+  moulding, not a pure silhouette; no cloth texture"); the showroom "tidy and respectful, sparse"; the tray still "brown
+  wood" (a grey under the warm wall lamp: the lantern over it, #1741, is its key light); the heaps "flat orange-brown stains,
+  hard outlines, no height"; the feet "a light bluish rim at each tip, no contact shadow". **The feet touch the boards now**
+  (the soles level at the member's foot middle): the rim and the missing contact shadow are the render's (art's light).
+- Left: the heaps (a low mound reads a stain, lobes read loaves: try pale dry sawdust, a crumbly edge, or drop the wet ones
+  for a dark damp patch under the drain: Sean's call), the tray (wait for the lantern, #1741), the parlour's bier hem and
+  pine, the price board, the bottle shelf ("a wine rack"), the demijohns' glass.
+
+## U21, the heaps, the price list and the bottle shelf (#1757)
+
+U20's round-2 critic's DIFFERENTs that need no new body (#1741 still open: no lantern, so the tray waits):
+- **The price list** ("a chalk menu"): `price_board` a cream printed sheet in an ebonised frame on the same easel (the same two
+  members; parts Board, Sheet, Print). Round 1's blocks of ink read "a barcode": the type is real now, Blender's own font cut
+  flat on the sheet (`_text` in tools/blender/props/undertaker.py, `resolution_u` 2: at 12 the board was 177k triangles; 30k
+  now): PRICE LIST, the lines with dot leaders (`clip`) and `PRICE_FIGURES`, the terms. `ink_print` new in metal.py.
+- **The bottle shelf** ("a wine rack"): 18 bottles of nine kinds (`BOTTLES` in tools/props/undertaker.py: brown quarts, amber,
+  clear with fluid showing, hexagonal cobalt, aqua, square-sided (a 4-sided lathe), green, corked jars), set unevenly; the same
+  18 members, each box its own bottle's.
+- **The soaked heaps** (`sawdust_heaps` Wet; `_crumbly`, `_rim`): round 1 loose sawdust 3.5 cm, a dark soaked foot and a damp
+  rim read "spilled sawdust or vomit, dark speckled rims"; round 2 no foot, `sawdust_damp` buff, rounder, 4.5 cm, a small damp
+  patch (`glass:damp`, WetDamp) off one side: "dirt piles, dried mud or vomit". Still DIFFERENT; the target's floor is clear but
+  for a drain. Sean's call (#1776).
+- **Judged twice** (`results/2026-12-09_undertaker_u21/critic.md`, `r2/critic.md`; GPU $0.0505, $0.024): the price list CLOSE
+  ("legible as PRICE LIST", "a menu board on an easel"), the shelf CLOSE ("an apothecary rack", "small, doll-house in scale"),
+  the heaps DIFFERENT, the tray DIFFERENT (the lantern), the showroom without counter or hat stand, the parlour's coffin toy-like.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min

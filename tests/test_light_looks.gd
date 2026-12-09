@@ -111,6 +111,8 @@ func test_the_real_look_has_its_own_light() -> void:
 	LightFinish.dials = LightFinish.DEFAULTS.duplicate()
 	LookPreset.defaults.clear()
 	var was := Settings.real_look
+	var was_grade := Settings.period_grade
+	Settings.period_grade = ""  # the real light alone (grade A lays its own fill over it)
 	var street: Node3D = load("res://scenes/test_street.tscn").instantiate()
 	street.get_node(^"TownLife").set(&"gang_arrives", 99999.0)
 	add_child(street)
@@ -129,6 +131,7 @@ func test_the_real_look_has_its_own_light() -> void:
 	LightLooks.pick(get_tree(), 0)
 	check_near(LookPreset.get_value(get_tree(), A), game_night[A], 0.001, "painted again: put back")
 	Settings.real_look = was
+	Settings.period_grade = was_grade
 	LightLooks.pick(get_tree(), 1)
 	LightLooks.current = 0
 	street.free()
@@ -193,3 +196,99 @@ func test_the_real_looks_exposure_is_lower_by_day() -> void:
 	Settings.real_look = false
 	check(not LightLooks.blended(get_tree(), 0.0, "real.").has("real.exposure"), "the painted look doesn't set it")
 	Settings.real_look = was
+
+
+## The period grades (#1746): the new dials leave a colour alone at their "off" values; a lifted
+## black leans to its tint; the white rolls off smoothly to paper and never turns down; blues greyed.
+func test_the_period_grade_dials() -> void:
+	var d := LightGrade.DEFAULTS.duplicate()
+	d.strength = 1.0
+	for c: Color in [Color(0.02, 0.03, 0.05), Color(0.5, 0.4, 0.3), Color(0.95, 0.97, 0.99)]:
+		check(LightGrade.grade(c, d).is_equal_approx(c), "the new dials off leave %s alone" % c)
+	d.black = 0.04
+	d.black_tint = Color(1.0, 0.85, 0.7)
+	var black := LightGrade.grade(Color.BLACK, d)
+	check(black.r > black.g and black.g > black.b, "a lifted black is brown, not grey (%s)" % black)
+	check(black.r < 0.07, "and lifted only a touch (%.3f)" % black.r)
+	d.black = 0.0
+	d.white = 0.92
+	d.white_knee = 0.75
+	check_near(LightGrade.grade(Color.WHITE, d).r, 0.92, 0.01, "white reaches paper, not 1")
+	check_near(LightGrade.grade(Color(0.5, 0.5, 0.5), d).r, 0.5, 0.001, "mid grey untouched")
+	var last := 0.0
+	for i in 101:
+		var y := LightGrade.grade(Color(i / 100.0, i / 100.0, i / 100.0), d).r
+		check(y >= last - 0.0001, "the shoulder never turns down (%d)" % i)
+		last = y
+	d.white = 1.0
+	d.blue_pull = 0.6
+	var sky := Color(0.35, 0.55, 0.9)
+	check(LightGrade.grade(sky, d).s < 0.7 * sky.s, "a screen blue greyed")
+	d.blue_tint = Color(0.88, 0.98, 1.14)
+	var aged := LightGrade.grade(sky, d)
+	check(aged.b > aged.r and aged.s < 0.7 * sky.s, "pulled toward a pale aged blue, not grey (%s)" % aged)
+	d.blue_lift = 0.3
+	check(LightGrade.grade(sky, d).v > aged.v, "and paler with blue_lift")
+	d.blue_tint = Color.WHITE
+	d.blue_lift = 0.0
+	var wood := Color(0.6, 0.4, 0.25)
+	check(LightGrade.grade(wood, d).is_equal_approx(wood), "the wood's colour kept")
+
+
+## Each period grade's file sets only addresses LookPreset knows, every one put back by today's,
+## and none is in force by default (Sean picks).
+func test_the_period_grade_files() -> void:
+	check_eq(Settings.DEFAULT_PERIOD_GRADE, "remington", "grade A by default (Sean, #1758)")
+	var groups := ["grade", "finish", "building", "room", "lamps", "real", "day", "env"]
+	var all := LightLooks.addresses()
+	for g: String in LightLooks.GRADES:
+		var f := LookPreset.load_file(LightLooks.grade_path(g))
+		check(not f.is_empty(), "grade_%s.json reads" % g)
+		for part in ["values", "day_values", "night_values"]:
+			for a: String in f.get(part, {}):
+				check(a.get_slice(".", 0) in groups, "%s: %s is a look address" % [g, a])
+				check(a in all, "and today's puts %s back" % a)
+				var key := a.get_slice(".", 1)
+				if a.begins_with("grade."):
+					check(LightGrade.DEFAULTS.has(key), "%s: grade.%s is a dial" % [g, key])
+				elif a.begins_with("finish."):
+					check(LightFinish.DEFAULTS.has(key), "%s: finish.%s is a dial" % [g, key])
+
+
+## A period grade picked under the real look reaches the grade's dials and the street's lookup, by
+## day and by night, and none puts the game's back (#1746).
+func test_a_period_grade_is_laid_over_the_real_light() -> void:
+	LightGrade.dials = LightGrade.DEFAULTS.duplicate()
+	LightFinish.dials = LightFinish.DEFAULTS.duplicate()
+	LookPreset.defaults.clear()
+	var was := Settings.real_look
+	var was_grade := Settings.period_grade
+	var street: Node3D = load("res://scenes/test_street.tscn").instantiate()
+	street.get_node(^"TownLife").set(&"gang_arrives", 99999.0)
+	add_child(street)
+	await physics_frames(3)
+	Settings.real_look = true
+	var albumen := LookPreset.load_file(LightLooks.grade_path("albumen"))
+	for hour in [12.0, 21.5]:
+		(street.get_node(^"DayCycle") as DayCycle).set_time(hour)
+		Settings.period_grade = ""
+		LightLooks.pick(get_tree(), 0)
+		var before := float(LightGrade.dials.saturation)
+		Settings.period_grade = "albumen"
+		LightLooks.pick(get_tree(), 0)
+		check_near(float(LightGrade.dials.saturation), float(albumen.values["grade.saturation"]), 0.01,
+				"%d h: the grade's saturation (%.2f before)" % [hour, before])
+		check_near(float(LightGrade.dials.white), float(albumen.values["grade.white"]), 0.01, "and its paper white")
+		var env := LookPreset.environment(get_tree())
+		check(env == null or env.adjustment_enabled, "the street's lookup on")
+		Settings.period_grade = ""
+		LightLooks.pick(get_tree(), 0)
+		check_near(float(LightGrade.dials.saturation), before, 0.01, "none: the game's back")
+		check_near(float(LightGrade.dials.white), 1.0, 0.001, "and no paper white")
+	Settings.real_look = was
+	Settings.period_grade = was_grade
+	LightLooks.pick(get_tree(), 1)
+	LightLooks.current = 0
+	street.free()
+	LookPreset.defaults.clear()
+	await process_frames(1)

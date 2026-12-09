@@ -38,9 +38,15 @@ class ErrorCatcher:
 			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
 		if error_type == ERROR_TYPE_WARNING:
 			return
+		if swapping and function == "scenario_remove_viewport_visibility_mask":
+			return
 		_mutex.lock()
 		errors.append("%s (%s:%d in %s)" % [rationale if rationale != "" else code, file, line, function])
 		_mutex.unlock()
+
+	## While the runner swaps the root's world (`_fresh_world`): the dummy renderer's null scenario, which the
+	## viewport tells it to forget, isn't the test's error.
+	var swapping := false
 
 	func take() -> PackedStringArray:
 		_mutex.lock()
@@ -64,6 +70,25 @@ func _initialize() -> void:
 	# Budgets by count, not the clock: a test's world doesn't depend on how busy the machine is.
 	World.deterministic = true
 	_run.call_deferred()
+
+
+## A fresh physics world (#1735): each file starts in one, and each test in one when its file keeps nothing
+## in 3D between its tests (a file whose `before_all` builds the valley keeps its world for its tests). Jolt
+## orders its contacts by its bodies' ids, and in one space those follow every body made there before: one
+## more body anywhere, another file's or another test's, decided whether a coach telescoped into an engine
+## (the engine's set-down) and whether the hotel's blown bays fell or wedged at the gallery (17 pieces against
+## 46). A new World3D is a new Jolt system, its ids from the start, so a test's outcome is its own.
+func _fresh_world() -> void:
+	_catcher.swapping = true
+	root.world_3d = World3D.new()
+	_catcher.swapping = false
+
+
+static func _holds_3d(n: Node) -> bool:
+	for c in n.get_children():
+		if c is Node3D or _holds_3d(c):
+			return true
+	return false
 
 
 ## `--only=` takes one name or several with commas between (files by a part of their name, or
@@ -282,6 +307,7 @@ func _run() -> void:
 		if methods.is_empty():
 			continue
 		ran_files += 1
+		_fresh_world()
 		var case: TestCase = script.new()
 		case.name = file.get_basename()
 		root.add_child(case)
@@ -295,6 +321,8 @@ func _run() -> void:
 			if repeat > 1:
 				case.current_test += " (run %d of %d)" % [k % repeat + 1, repeat]
 			case.failures.clear()
+			if k > 0 and not _holds_3d(case):
+				_fresh_world()
 			await case.before_each()
 			await case.call(method)
 			await case.after_each()

@@ -30,12 +30,30 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   `fetch_private.sh --cast` lays in every build the cast names and skips an unfrozen one. On in debug and local
   builds, **off in release exports** until #1300. Sean's build with the cast: the Studio's `private_build.yml`
   (default `cast`) -> its private release `private-build`. The public CI fetches only s3 (for the hands).
-  Bench (valley, 15 townsfolk, headless): load peak 3,467 MB with the wardrobe (3,448 with t1 alone); night
-  people 6.0-6.4 ms against 5.5-5.8 with t1 alone on this workspace (cause not found; both over 4.0 here).
   Left: the Meshy hat (#1343) not in the game yet; the trousers sewn or the bundle's (Sean's pick); his neck's
   back, the beard rim; saloon B's wide shots run lavapipe out of memory (close views draw, on Vulkan at 960x540).
 
 ## Open
+- **Mocap cleanup** (#1413; docs/MOCAP.md "Cleaning takes"): `tools/mocap/clean_takes.sh assets/mocap/raw/<date>`
+  (Blender retarget, then `mocap_clean.gd` on the game's rig: jitter, contacts, flights, balance, feet and knees
+  by IK, cleaned per man) -> `assets/animations/mocap/<date>/`; `film.sh build/mocap/<date>` films before|after.
+  Stand-ins for the four mission clips in `tests/mocap/`. The game plays a clean take exactly (#1704); `film.gd
+  --measure` finds contacts afresh, so its slide reads a cm or two over the report's.
+  Traps: seated takes skip balance (hips < 0.72 legs); a take leaning on a wall or bar needs `"balance": false`.
+  **Heels down, soles flat** (#1728, #1739): the retarget levels the foot's line and reads its roll where the
+  take stands it flat (`calibrate_soles.py`: a family's fallback); every retargeted clip redone; `MocapClean.soles`
+  checks each stance (report, bake, `test_body_builds.gd`); a foot not flat in its capture: `"tiptoe"` in notes.
+  `kick_back` lowered to a swipe at the chair legs (`tools/mocap/low_kick.gd`, Sean on #1739); a recorded low kick replaces it.
+  Open: walk_angry cleans badly (as on main); the carry stand-in's last 4 frames slide 5 cm. `cmu_gait/` not redone.
+- **Builds and loads** (#1697; MOCAP.md "Builds and loads"): `clean_takes.sh` ends with `bake_builds.gd`: each take
+  as `<take>@<build>.json` (thin, stocky, heavy; average = the take); a man plays his card's (`BodyBuilds`; rerun
+  `tools/mocap/builds_from_cards.py` when the cards change). `LoadLean` (`HumanBody.burden.carry(kg, how)`) leans live;
+  wired to the outlaws' drag and the chair carry, not yet to the mission's shoulder carry (#1444's clips). Film:
+  `builds_film.gd`. Trap: the bake reruns the cleanup, so a take's notes (balance, seated) must reach it (`--notes`).
+- **Video to motion** (#1684; MOCAP.md "Video to motion"): GEM-X (Apache/NVIDIA Open Model, SOMA) runs free on
+  the Studio's CPU runner (`video_motion.yml`, 25-45 min a clip); `actor_video.gd` films a known clip and
+  `compare_takes.py` measures a model's take against it. SOMA's rig calibration (#1704):
+  `calibrate_rig.py` -> `config/mocap_rig_calibration.json`, applied by `retarget_motion.py` (GEM-X 27.0 -> 20.0°). The crowd's CMU list is in MOCAP.md, not imported.
 - **First-person hands, option 2: in the game** (#914). `HeldHand` cuts MetaHuman Sean's hands, cuff and coat
   sleeve from `assets/people/private/harlan_fp.glb` (git-ignored; `tools/characters/fetch_fp_hands.sh` builds it
   from the Studio's frozen `sean_metahuman_s3`); else the painted arms. Holds and poses: `config/fp_holds.json`.
@@ -61,12 +79,8 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   `mesa-vulkan-drivers`; the held meshes cast no shadow on each other (the sun's map is too coarse), so the
   contact shade is SSAO and the gun's baked occlusion; the plain stage's blue sky greys the walnut. The right
   hand's three grip fingers are data (`colt.grip_curl`: bends and a sideways turn); `--close` has a `_grip` camera.
-- **Your own shot's smoke** (#1048): `GunSmoke.spawn(..., own=true)` from the three viewmodels waits out the
-  flash (`SmokeTuning.own_*`: 0.07 s, then all puffs at once, 25 cm out, dirty white). The 50 ms cream blob is
-  gone. Judge r2 (`2026-11-18_own_smoke_r2`): the flash is a small spark (MuzzleFlash, art's), night smoke by
-  the stage's lamp glows cream-yellow, the cloud is a disc round the muzzle. `game_views.gd` steps the smoke
-  by hand and puts the world's flash light out at 0.07 s; `--fog` for the valley's haze.
-  No Hunt pictures reachable from a session: the judge works from memory.
+- **Your own shot's smoke** (#1048): `GunSmoke.spawn(..., own=true)` waits out the flash (`SmokeTuning.own_*`).
+  `game_views.gd` steps the smoke by hand; `--fog` for the valley's haze.
 - **Harlan** (#692; a MetaHuman of his own, not the townsman): waiting on Sean's Unreal re-export with blend shapes
   (`Sean_blendshapes.zip` in the private `sean-metahuman` release).
 - A MetaHuman's finger bones point +Y to the tip with the hinge flipped (rest hand ~20° closed):
@@ -80,11 +94,10 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 - The run's planting foot drifts (foot IK).
 - **Joe's people's clothes** (#1096): brief `docs/briefs/ute-dress.md` (plain, no beads etc.); waiting on Sean's OK of
   the garment list and the letter, and on the western bundle's upload to match garments.
-- **Kimodo** (#1087, NVIDIA text-to-motion; waiting on Sean): outputs may ship (Open Model License). Its text
-  encoder is Meta's gated Llama-3-8B (Sean's HF access + an `HF_TOKEN` secret); a GPU (~17 GB, or <3 GB with the
-  encoder on a ~20 GB-RAM CPU). Chain proven at $0 on NVIDIA's demo output: `kimodo_convert --bvh_standard_tpose`
-  (the default rest bends the knees and wrecks the clavicles) → `retarget_motion.py` (`RIGS["soma"]`). The four
-  clips' prompts: the Studio's `motions/kimodo_trial/plan.yaml`.
+- **Kimodo** (#1087, #1684; waiting on Sean): only crowd variety, solo dances, the musicians' bodies and the corner
+  arm-run (not falls, the horse, two men). Blocked on Sean's HF Llama-3 access + `HF_TOKEN`, and `RUNPOD_API_KEY`,
+  in the Studio's secrets (~$0.50-0.80). Prompts and chain: the Studio's
+  `motions/kimodo_crowd/plan.yaml`.
 - **The garment handoff** (#895, a lab): `experiments/garment_handoff/`, a worn skinned glove becoming cloth
   as it's drawn off (the core for #874's acts, coats hung up, a torn-shirt bandage). Into the game is
   gameplay's, on Sean's word (README: the part, a native skin shape).

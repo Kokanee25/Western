@@ -17,7 +17,7 @@ extends Resource
 ## part -> Prof systems (timer names) summed into it; anything not listed is "else".
 @export var parts := {
 	&"people": [&"people_body", &"people_skeleton", &"senses", &"outlaw_brain", &"civilian_brain",
-			&"player", &"town_life", &"valley_folk", &"blood", &"cloth", &"mop", &"faces", &"people_prep", &"people_bands", &"people_sight",
+			&"player", &"town_life", &"valley_folk", &"blood", &"cloth", &"mop", &"faces", &"people_prep", &"people_pose_native", &"people_bands", &"people_sight",
 			&"card_game", &"saloon_room", &"band", &"garment", &"glove_handoff", &"hostage_brain", &"men_sounds"],
 	&"structures": [&"structures", &"voxels", &"ballistics", &"floor_marks", &"rubble_rest", &"spawn_queue", &"settle_queue",
 			&"shadow_set", &"kit_blast", &"kit_balance"],
@@ -32,6 +32,16 @@ extends Resource
 ## in a tick. Each was counted again in "else". #1439: `people_grid`, the shared list, inside the first look's `senses`.)
 @export var inside: Array[StringName] = [&"lines_senses", &"people_grid", &"civ_fire_look", &"people_prep_sum", &"card_say",
 		&"train_strike", &"train_carry", &"train_bridge", &"train_lookout", &"train_rails", &"sight_sync"]
+## The hard rooms' head count (#1781, sixty-people step 19; Sean's F on #1773): the most people the town may have
+## in one hall at once (by the book's hall: a block's `in` or its spot's `hall`), and in the valley, where a
+## full room's whole frame (every part, render CPU too) passes `total` at Sean's. Measured (the brief's step
+## 19): with the renderer on the main thread (as the game is set) no count fits, the Silver Spike empty
+## ~15.8 ms (render CPU ~7 of it, ~9,000 draws); with the renderer on its own thread it fits at about 30.
+## PROPOSED, these are the render thread's numbers, for Sean's answer (#1783). tests/test_crowd_frame.gd holds
+## the town's book to them; perf_bench's rr_crowd fills the Railroad Saloon to its cap unless --townsfolk.
+@export var room_caps := {&"railroad_saloon": 30}
+## The town's head count at night (night's whole frame: +11 over the book's 28 fits with the render thread).
+@export var town_cap := 39
 ## Memory (#1259, Sean 2026-11-25: "the buildings are taking too much memory"): what a building may cost a
 ## member, in KB of Godot's static memory (tools/member_memory.gd builds one alone and takes it apart;
 ## tests/test_member_memory.gd holds the hotel to it), and the valley's peak RSS on load with every

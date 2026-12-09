@@ -28,7 +28,7 @@ class_name LookPreset
 ## - `grade.<dial>`: the colour grade (LightGrade: split tone, orange pull, saturation, contrast)
 ## - `finish.<dial>`: vignette, grain, heat shimmer (LightFinish)
 ## - `room.<dial>`: RoomLight's dials (RoomLightTuning: the lamps' bounce, the room's fill, the
-##   openings, the haze; art, #608), every lamp looked at again; `settings.room_light` turns it on
+##   openings, the haze; art, #608), every lamp looked at again; `settings.room_light` on or off (on by default)
 ## - `real.<dial>`: the real look's own dials (RealLook.dials: exposure, relief, groove, specular,
 ##   sdfgi_outdoor, sdfgi_indoor); `settings.real_look` turns it on (docs/briefs/red-dead.md R0)
 ## - `view.<prop>`: the game viewport's own (msaa_3d, use_taa, scaling_3d_mode, scaling_3d_scale...)
@@ -120,6 +120,12 @@ static func set_value(tree: SceneTree, address: String, value: Variant) -> bool:
 				m.set_shader_parameter(StringName(key), v)
 		"real":
 			return load(REAL_LOOK).set_dial(tree, key, v)
+		"skylight":
+			# RealSky's `light` dials (config/looks/real_sky.json: sun_energy, ambient_energy, ...), read each frame (#1639).
+			var rs := tree.get_first_node_in_group(&"real_sky")
+			var sect: Dictionary = rs.cfg.get("light", {})
+			sect[key] = float(v)
+			rs.cfg["light"] = sect
 		"view":
 			var vp: Viewport = load(REAL_LOOK).view(tree)
 			vp.set(key, v)
@@ -156,6 +162,9 @@ static func get_value(tree: SceneTree, address: String) -> Variant:
 		"env":
 			var env := environment(tree)
 			return env.get(key) if env and key in env else null
+		"skylight":
+			var rs := tree.get_first_node_in_group(&"real_sky")
+			return null if rs == null else float((rs.cfg.get("light", {}) as Dictionary).get(key, 1.0))
 		"day":
 			var clock := _clock(tree)
 			return clock.config.get(key) if clock and key in clock.config else null

@@ -285,6 +285,10 @@ var _rest_says: Array[Node] = []
 var tick_band := 0
 ## How often he ticks now (1 every tick, 2, 4: his band, nearer if seen; Senses looks as often).
 var tick_every := 1
+## His frame of the two or four while the cap has him at every 2nd, or he ticks every 4th (capped, far
+## or out of sight; sixty-people step 13, #1694): given when he joins that tier (the frame with the
+## fewest men due) and kept while he stays; -1 the rest of the time (he ticks on his `tick_index`).
+var tick_phase := -1
 var tick_owed := 0.0
 var tick_dt := 0.0
 var woken := false
@@ -377,6 +381,9 @@ var _stumble_lean := {}  ## segment -> degrees he's folded by as he stumbles (on
 var _legs_gone := false  ## the stumble ended because his legs gave: no column, his knees go first
 var _favour := {}  ## region ("leg_r", "arm_l", "body"...) -> [how much he favours it 0..1, its rate]
 var _favour_lean := {}  ## segment -> degrees the wounds' consequence bends him by (on top of the pose)
+## What he carries or drags, leaned into (#1697, LoadLean: `burden.carry(kg, &"shoulder")`, `burden.drop()`):
+## its lean goes on with the wounds', its pace with favour_pace, its shorter steps in his gait.
+var burden := LoadLean.new()
 var _pose_now := {}  ## segment -> current pose rotation (degrees), blending to the target
 ## His arms on their way up or down (HANDS_UP_KEYS): 0 none, 1 up, 2 down; its time; the arms'
 ## turns it started from (segment -> Quaternion); the pose last tick (to see him enter or leave it).
@@ -441,10 +448,13 @@ var _clip_speed := 1.0
 var _clip_loop := false
 var _clip_last := {}  ## its last frame (to ease out of)
 var _clip_hips := -1.0
+var _clip_checked := Vector3.ZERO  ## where a cast last put him on the clip's travel (#1704)
+var _clip_at := Vector3.ZERO  ## where the clip's travel left him last tick
 var _clip_hold := 0.0  ## s the clip stands where it is: his boot stopped on something that held
 var _clip_opts := {}  ## "travel": false (he stays put; whoever plays it moves him)
 var _clip_struck := {}  ## StructureMember -> true: struck once this clip
 var _clip_part_was := {}  ## striking part -> its global transform last tick
+const CLIP_CHECK_M := 0.005  ## a played clip's slow travel is cast once it adds up to this (m, #1704)
 const CLIP_BLOW_MASS := 8.0  ## kg behind a kicking boot (the chair lab's: a leg's share of him)
 ## His own way of walking (WalkStyles, config/walks.json): a clip played looped while he walks,
 ## its rate following his speed, his walking doing the moving. Empty: the swinging gait.
@@ -491,6 +501,7 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	_pose_unlive()
 	PeopleTick.leave(self)
 	PartsSync.forget(self)
 	if _rig_id >= 0:
@@ -568,6 +579,51 @@ func rest_reason() -> StringName:
 		if is_instance_valid(n) and not n.call(&"can_rest"):
 			return &"node"
 	return &""
+
+
+## Lying, he's still when no piece of him strays more than STILL_MOVE (its turn counted at STILL_REACH
+## from its middle) over STILL_SPAN: his ragdoll is put to sleep then (`_lie_still`). Jolt's own test
+## (every piece of the island within 1.5 cm for 0.5 s at once) missed a slumped man whose pieces crept
+## ~2 cm a second, jittering, for over 16 s (#1676: CI's numbers); at rest he'd lie where he was.
+const STILL_MOVE := 0.03
+const STILL_REACH := 0.15
+const STILL_SPAN := 1.0
+var _still_from := {}  ## segment -> its Transform3D when the still window began
+var _still_for := 0.0
+
+
+func _lie_still(delta: float) -> void:
+	if rest_reason() != &"moving":
+		_still_from.clear()
+		return
+	var moved := _still_from.is_empty()
+	if not moved:
+		for sid: StringName in _still_from:
+			var rb := parts.get(sid) as RigidBody3D
+			if rb == null or not is_instance_valid(rb):
+				continue
+			var was: Transform3D = _still_from[sid]
+			var now := rb.global_transform
+			var turn := (was.basis.get_rotation_quaternion().inverse() * now.basis.get_rotation_quaternion()).get_angle()
+			if now.origin.distance_to(was.origin) + minf(turn, TAU - turn) * STILL_REACH > STILL_MOVE:
+				moved = true
+				break
+	if moved:
+		_still_from.clear()
+		for sid: StringName in parts:
+			var rb := parts[sid] as RigidBody3D
+			if rb != null and is_instance_valid(rb):
+				_still_from[sid] = rb.global_transform
+		_still_for = 0.0
+		return
+	_still_for += delta
+	if _still_for < STILL_SPAN:
+		return
+	for sid: StringName in parts:
+		var rb := parts[sid] as RigidBody3D
+		if rb != null and is_instance_valid(rb):
+			rb.sleeping = true
+	_still_from.clear()
 
 
 ## PeopleTick: he's at rest from this tick.
@@ -1078,6 +1134,8 @@ func _build_skin() -> void:
 				for c in bone.get_children():
 					if c is MeshInstance3D:
 						(c as MeshInstance3D).visible = false
+						if quiet_fingers:
+							(c as MeshInstance3D).set_notify_transform(false)
 	_merge_pieces(skin)
 	_update_skeleton()
 
@@ -1400,6 +1458,18 @@ static var native_bones := true
 ## by the plain path, `_pose_writes_lib`: the same sets as the general loop, which stays for everyone
 ## else and for the A/B (`perf_bench --pose-ab`).
 static var flat_pose := true
+## Step 14 (#1700): the A/B switches of a full man's tick made cheaper. `quiet_fingers` (perf_bench
+## `--quiet-fingers-ab`): a drawn finger his skinned hand hides isn't told when it moves (30 a man, each
+## move a notification and the renderer's transform; shown again when it flies, placed then).
+static var quiet_fingers := true
+## `lean_pose` (`--lean-pose-ab`): his pose maths keeps each joint's flinch entry and changes it in place,
+## and leaves a flinch at rest alone (it made a new list and wrote it back, every joint every tick).
+static var lean_pose := true
+## Step 18 (#1762, `--sparse-leans-ab`): what's on top of a native man's pose (his leans: the head
+## turned to look, a gesture, a stumble, favouring) summed from the keys the lists have (most lean only
+## the head), not 4-5 gets for each of the 17 joints: on the workers, his job's leans; on the main
+## thread, his writes'. The same sums, in the same order (`_leans_packed`).
+static var sparse_leans := true
 ## While PeopleTick runs everyone's tick (`rig_batch_open`), a standing man is only queued, and
 ## PeopleTick poses every queued man's rig in one call after the last tick (`rig_batch_run`). Else
 ## (limp, a test, a pose set outside the tick) his rig is posed there and then.
@@ -2087,6 +2157,7 @@ func _physics_step(delta: float) -> void:
 		_unspare(delta)
 		_step_tone(delta)
 		_step_dying(delta)
+		_lie_still(delta)
 		if _impacts:
 			_impacts.step(delta)
 		if not _apart.is_empty():
@@ -2129,6 +2200,8 @@ func begin_prepare() -> bool:
 	_prep_scale = _time_scale_now()
 	_prep_pose = not limp and not rising and stumbling <= 0.0 and _clip == null and _clip_w <= 0.0 \
 			and not mocap_gait and _mocap_w <= 0.0
+	if _pn_id >= 0 and (pose != _hands_was or not _pn_batching):
+		_pose_unlive()  # (his hands' way up or down starts from his pose now; the switch off)
 	return true
 
 
@@ -2140,7 +2213,7 @@ func prepare(delta: float, timed := false) -> void:
 	physiology.step(delta * _prep_scale)
 	if _prep_pose:
 		_favour_step(delta)
-		_pose_maths(delta, false)
+		_pose_maths(delta, false, _pn_batching)
 	_prepared = true
 	if timed:
 		prep_us = Time.get_ticks_usec() - t0
@@ -2533,11 +2606,13 @@ func _ground_y(at: Vector3) -> float:
 ## parts, each ragdoll body's shapes, meshes and decals moved back onto its part, the joints and
 ## bodies freed.
 func _rebuild_rig() -> void:
+	_pose_unlive()
 	var old := parts.duplicate()
 	_rig = Node3D.new()
 	_rig.name = "Rig"
 	add_child(_rig)
 	pivots.clear()
+	_pivot_at.clear()
 	for sid: StringName in anatomy.segment_order():
 		var parent: StringName = anatomy.segments[sid].parent
 		var pivot := Node3D.new()
@@ -2659,7 +2734,7 @@ func _walk_clip_step(how: StringName, speed_now: float) -> void:
 		return
 	if _clip != null and _clip.name != walk_clip:
 		return  # busy with another clip (a kick, a draw): it has him
-	var c := MotionClip.load_clip(walk_clip)
+	var c := MotionClip.load_clip(walk_clip, BodyBuilds.clip_build(person_id))
 	if c == null or c.length() <= 0.0:
 		return
 	var travel := c.root_at(c.length()) - c.root_at(0.0)
@@ -2713,8 +2788,9 @@ func drag_toward(holder: Vector3, delta: float) -> void:
 		_snap_to_ground()
 
 
-## Move by `motion` (flat), stopping at and sliding along whatever's in the way.
-func _slide(motion: Vector3) -> Vector3:
+## Move by `motion` (flat), stopping at and sliding along whatever's in the way. Motion under
+## `least` (m) isn't cast (a played clip's slow path is cast down to a hundredth of a mm, #1704).
+func _slide(motion: Vector3, least := 0.0005) -> Vector3:
 	var space := World.space(self)
 	var shape := SphereShape3D.new()
 	shape.radius = 0.26
@@ -2724,7 +2800,7 @@ func _slide(motion: Vector3) -> Vector3:
 	var total := Vector3.ZERO
 	var left := motion
 	for attempt in 3:
-		if left.length() < 0.0005:
+		if left.length() < least:
 			break
 		var q := PhysicsShapeQueryParameters3D.new()
 		q.shape = shape
@@ -2904,7 +2980,11 @@ func _apply_pose(delta: float, snap := false, ahead := false) -> void:
 ## no clip; PeopleTick runs it on a worker then, `prepare`): each joint's goal, the blends, the
 ## flinch springs, his breath, into `_rots` (degrees, in `pivots`' order). A clip's turns go to
 ## `_pose_clip` / `_pose_played` for the writes.
-func _pose_maths(delta: float, snap: bool) -> void:
+func _pose_maths(delta: float, snap: bool, worker := false) -> void:
+	_pn_job = false
+	_pn_defer = false
+	if not worker:
+		_pose_unlive()
 	_breath += delta * breath_rate()
 	var target: Dictionary = POSES[pose] if pose != &"post" else post_pose
 	var blend := 1.0 if snap else clampf(delta * 6.0, 0.0, 1.0)
@@ -2913,7 +2993,7 @@ func _pose_maths(delta: float, snap: bool) -> void:
 		_rise_k = smoothstep(0.0, 1.0, clampf(_rise_t / float(_rise_stages[_rise_i][2]), 0.0, 1.0))
 	_pose_clip = _mocap_now(delta)
 	_pose_played = _clip_now(delta)
-	_pose_lib = _lib.now(self, delta) if _lib != null else {}
+	var lc: MotionClip = _lib.plan(self, delta) if _lib != null else null
 	_pose_lib_hit = _lib.hit_now(delta) if _lib != null else {}
 	var overlay := _gait_overlay(delta) if _pose_clip.is_empty() and _mocap_w <= 0.0 and _clip_w <= 0.0 \
 			and (_lib == null or _lib.w <= 0.0) else {}
@@ -2923,6 +3003,30 @@ func _pose_maths(delta: float, snap: bool) -> void:
 	var leans := not overlay.is_empty() or not pose_offsets.is_empty() or not _stumble_lean.is_empty() or not _favour_lean.is_empty() \
 			or not gesture_offsets.is_empty()
 	var track := _hands_goals(delta, snap, target)
+	if worker and (_pn_id >= 0 or _pose_native_ok(lc, snap, injured, track)):
+		# Step 15 (#1714): the rest on the main thread after the workers, natively
+		# (`pose_batch_run`), or in script once the native has handed him back.
+		_pn_clip = lc
+		_pn_delta = delta
+		_pn_target = target
+		_pn_blend = blend
+		_pn_overlay = overlay
+		_pn_injured = injured
+		_pn_leans = leans
+		_pn_track = track
+		if _pose_native_ok(lc, snap, injured, track):
+			_pose_native_job(lc, delta, blend, overlay, leans)
+		else:
+			_pn_defer = true
+		return
+	_pose_lib = _lib.frame(lc) if _lib != null else {}
+	_pose_joints(delta, target, blend, overlay, injured, leans, track)
+
+
+## `_pose_maths`' per-joint loop: each joint's goal, the blends, the flinch springs, his breath, into
+## `_rots` (degrees, in `pivots`' order).
+func _pose_joints(delta: float, target: Dictionary, blend: float, overlay: Dictionary, injured: bool, leans: bool,
+		track: Dictionary) -> void:
 	_rots.resize(pivots.size())
 	var i := 0
 	for sid: StringName in pivots:
@@ -2941,12 +3045,26 @@ func _pose_maths(delta: float, snap: bool) -> void:
 		else:
 			now = now.lerp(goal, blend) if not rising else (_rise_pose_from.get(sid, now) as Vector3).lerp(goal, _rise_k)
 		_pose_now[sid] = now
-		var f: Array = _flinch.get(sid, [Vector3.ZERO, Vector3.ZERO])
-		if delta > 0.0:
-			# A damped spring pulls the flinch back to the pose.
-			f[1] += (-f[0] * 220.0 - f[1] * 18.0) * delta
-			f[0] += f[1] * delta
-			_flinch[sid] = f
+		var f: Array
+		if lean_pose:
+			# (`lean_pose`: his entry made once and changed in place; a flinch at rest stays at rest.)
+			var fv: Variant = _flinch.get(sid)
+			if fv == null:
+				f = [Vector3.ZERO, Vector3.ZERO]
+				if delta > 0.0:
+					_flinch[sid] = f
+			else:
+				f = fv
+				if delta > 0.0 and (f[0] != Vector3.ZERO or f[1] != Vector3.ZERO):
+					f[1] += (-f[0] * 220.0 - f[1] * 18.0) * delta
+					f[0] += f[1] * delta
+		else:
+			f = _flinch.get(sid, [Vector3.ZERO, Vector3.ZERO])
+			if delta > 0.0:
+				# A damped spring pulls the flinch back to the pose.
+				f[1] += (-f[0] * 220.0 - f[1] * 18.0) * delta
+				f[0] += f[1] * delta
+				_flinch[sid] = f
 		var rot: Vector3 = now + f[0]
 		if sid == &"chest":
 			var shock := physiology.shock()
@@ -3033,7 +3151,14 @@ func _pose_writes(delta: float, snap: bool) -> void:
 	# up or bound, clutching a wound, the pose has his arms and back).
 	var all_of_him := pose == &"stand"
 	var writes := 0
-	if flat_pose and lib_w >= 1.0 and _mocap_w <= 0.0 and _clip_w <= 0.0 and lib_hit.is_empty() and _injury_w.is_empty():
+	if _pn_job and _pn_id >= 0:
+		# Step 15: worked out natively after the workers; his joints set there too.
+		_pn_job = false
+		var r: Array = pose_core.write(_pn_id, _pose_lean_now())
+		_pose_lib = r[0]
+		_lib.clav_k = r[1]
+		writes = r[2]
+	elif flat_pose and lib_w >= 1.0 and _mocap_w <= 0.0 and _clip_w <= 0.0 and lib_hit.is_empty() and _injury_w.is_empty():
 		writes = _pose_writes_lib(lib)
 	else:
 		writes = _pose_writes_joints(clip, played, lib, lib_w, lib_hit, all_of_him)
@@ -3152,6 +3277,201 @@ func _pose_writes_after(delta: float, snap: bool) -> void:
 		curl_hand("r", 0.85)
 
 
+# --- His pose native (sixty-people step 15, #1714) ----------------------------------------------
+
+## The plugin's PoseCore (pose.rs): for a man wholly on his library clip, his clip's frame (the sample,
+## his arm swing, the crossing, the clavicles), `_pose_joints`' loop and `_pose_writes_lib`'s sets, in
+## Rust; the same maths as the script's. His choices stay in script on the workers (`LibraryMotion.plan`),
+## the maths run for every such man in one call after them (`pose_batch_run`), his writes in his tick.
+## Null without the plugin or with `--pose-core=script`: the script does it all.
+static var pose_core: Object = ClassDB.instantiate(&"PoseCore") \
+		if ClassDB.class_exists(&"PoseCore") and not "--pose-core=script" in OS.get_cmdline_user_args() else null
+## The A/B switch (perf_bench `--native-pose-ab`): on, the native pose; off, the script's.
+static var native_pose := true
+## Each pose's index in pose_core (its goals registered once, on the main thread).
+static var _pose_ids := {}
+## While PeopleTick's workers run the first halves (`pose_batch_open`): a man's pose maths that the
+## native does, or that need it to hand him back first, wait for `pose_batch_run`.
+static var _pn_batching := false
+## Men whose maths the native did, all told (the tests, the bench).
+static var _pn_men := 0
+static var _NO_LEANS := PackedVector3Array()  ## (never changed: an empty one, shared)
+## His id in pose_core while it has his pose's state (-1: the script has it). Script that reads or
+## changes his pose now, flinches, joints' records or clip frames takes them back first (`_pose_unlive`).
+var _pn_id := -1
+## This tick: his maths queued for the native (`_pn_job`), or left for the main thread in script
+## (`_pn_defer`); the plan they go on.
+var _pn_job := false
+var _pn_defer := false
+var _pn_args := PackedFloat64Array()
+var _pn_lean_goals := PackedVector3Array()
+var _pn_clip: MotionClip
+var _pn_delta := 0.0
+var _pn_target := {}
+var _pn_blend := 0.0
+var _pn_overlay := {}
+var _pn_injured := false
+var _pn_leans := false
+var _pn_track := {}
+## His pivots' channels in the clips (LibraryMotion.ALL's order), worked out once; empty: a pivot
+## the clips don't know (the native never has him).
+var _pn_chans := PackedInt32Array()
+
+
+static func pose_batch_open() -> void:
+	_pn_batching = pose_core != null and native_pose
+	if _pn_batching and _pose_ids.is_empty():
+		for p: StringName in POSES:
+			var goals := PackedVector3Array()
+			var t: Dictionary = POSES[p]
+			for sid: StringName in LibraryMotion.ALL:
+				goals.append(t.get(sid, Vector3.ZERO))
+			_pose_ids[p] = pose_core.add_pose(goals)
+
+
+## After the workers (PeopleTick): each man whose maths waited, worked out: natively in one call, or in
+## script once the native has handed him back.
+static func pose_batch_run(batch: Array[HumanBody]) -> void:
+	if not _pn_batching:
+		return
+	_pn_batching = false
+	var queued := false
+	for man: HumanBody in batch:
+		if man._pn_job:
+			if man._pose_native_queue():
+				queued = true
+			else:
+				man._pose_rest()
+		elif man._pn_defer:
+			man._pose_rest()
+	if queued:
+		_pn_men += pose_core.run()
+
+
+## Whether the native can work out his pose this tick: wholly on his library clip (the writes' plain
+## path, `_pose_writes_lib`), nothing else on his joints (no mocap, played clip, hit, wound, his hands
+## on their way up or down, getting up), a pose with fixed goals.
+func _pose_native_ok(lc: MotionClip, snap: bool, injured: bool, track: Dictionary) -> bool:
+	return native_pose and _pn_batching and flat_pose and lean_pose and lc != null and not snap and not rising \
+			and _lib.w >= 1.0 and _mocap_w <= 0.0 and _clip_w <= 0.0 and _pose_clip.is_empty() and _pose_played.is_empty() \
+			and _pose_lib_hit.is_empty() and not injured and track.is_empty() and _injury_w.is_empty() \
+			and _pose_ids.has(pose) and LibraryMotion._native.has(_lib.move) and _pose_chans_ok()
+
+
+func _pose_chans_ok() -> bool:
+	if _pn_chans.size() != pivots.size():
+		_pn_chans.clear()
+		for sid: StringName in pivots:
+			_pn_chans.append(LibraryMotion.ALL.find(sid))
+	return not _pn_chans.has(-1)
+
+
+## His tick for the native (pose.rs `Job`), on the worker: the plan's numbers and his leans.
+func _pose_native_job(lc: MotionClip, delta: float, blend: float, overlay: Dictionary, leans: bool) -> void:
+	var shock := physiology.shock()
+	var gasp := 2.5 if shock > AGONAL_SHOCK else 1.0
+	var chest := sin(_breath * 1.6) * 1.2 * gasp * (1.0 + shock * 2.0 + (1.0 - physiology.breath_capacity()) * 1.5)
+	var aim := aim_pitch if pose == &"aim" or pose == &"crouch_aim" else 0.0
+	_pn_args = PackedFloat64Array([LibraryMotion._native[_lib.move], _lib._at, LibraryMotion.mask_bits(_lib._mask), _lib.arm_k,
+			1.0 if absf(_lib.arm_k - 1.0) > 0.01 else 0.0, _lib._xf, 1.0 if _lib.switched else 0.0, delta, blend,
+			_pose_ids[pose], aim, chest])
+	_pn_lean_goals = _NO_LEANS
+	if leans and sparse_leans:
+		_pn_lean_goals = _leans_packed([overlay, pose_offsets, gesture_offsets, _stumble_lean, _favour_lean])
+	elif leans:
+		_pn_lean_goals = PackedVector3Array()
+		for sid: StringName in pivots:
+			_pn_lean_goals.append(overlay.get(sid, Vector3.ZERO) + pose_offsets.get(sid, Vector3.ZERO)
+					+ gesture_offsets.get(sid, Vector3.ZERO) + _stumble_lean.get(sid, Vector3.ZERO) + _favour_lean.get(sid, Vector3.ZERO))
+	_pn_job = true
+
+
+## His job queued (the native given his state first if it hasn't it). False: the script's, then.
+func _pose_native_queue() -> bool:
+	if _pn_id < 0:
+		var sids := []
+		var nodes := []
+		for sid: StringName in pivots:
+			sids.append(sid)
+			nodes.append(pivots[sid])
+		_pn_id = pose_core.enter(sids, _pn_chans, nodes, _pose_now, _flinch, _pose_set, _lib._last, _lib._from)
+	if _pn_id >= 0 and pose_core.queue(_pn_id, _pn_args, _pn_lean_goals):
+		_lib.switched = false  # the native has crossed from its own last frame
+		return true
+	_pn_job = false
+	return false
+
+
+## The rest of his maths in script on the main thread (the native handed him back first).
+func _pose_rest() -> void:
+	_pn_job = false
+	_pn_defer = false
+	_pose_unlive()
+	_pose_lib = _lib.frame(_pn_clip) if _lib != null else {}
+	_pose_joints(_pn_delta, _pn_target, _pn_blend, _pn_overlay, _pn_injured, _pn_leans, _pn_track)
+
+
+## His pose's state back from the native, if it has it: his pose now, flinches, the joints' records,
+## the clip's last frames and shares, and its last maths (`_rots`, `_pose_lib`) for writes still to come.
+func _pose_unlive() -> void:
+	if _pn_id < 0:
+		return
+	var st: Dictionary = pose_core.leave(_pn_id)
+	_pn_id = -1
+	if st.is_empty():
+		return
+	_pose_now.merge(st.now, true)
+	_flinch.merge(st.flinch, true)
+	_pose_set.merge(st.set, true)
+	if _lib != null:
+		_lib._last = st.last
+		_lib._from = st.from
+		_lib.clav_k = st.clav_k
+		if _lib.switched:
+			_lib._from = _lib._last.duplicate()  # the plan crossed while the native had his last frame
+	if st.ran:
+		_rots = st.rots
+		_pose_lib = st.frame
+
+
+## What's on top of his pose now, each joint (`pivots`' order) for the native's writes; empty: nothing.
+func _pose_lean_now() -> PackedVector3Array:
+	if pose_offsets.is_empty() and gesture_offsets.is_empty() and _stumble_lean.is_empty() and _favour_lean.is_empty():
+		return _NO_LEANS
+	if sparse_leans:
+		return _leans_packed([pose_offsets, gesture_offsets, _stumble_lean, _favour_lean])
+	var out := PackedVector3Array()
+	for sid: StringName in pivots:
+		out.append(pose_offsets.get(sid, Vector3.ZERO) + gesture_offsets.get(sid, Vector3.ZERO)
+				+ _stumble_lean.get(sid, Vector3.ZERO) + _favour_lean.get(sid, Vector3.ZERO))
+	return out
+
+
+## Each joint's place in `pivots`' order (built from it when empty; cleared when the joints are made again).
+var _pivot_at := {}
+
+
+## The lists' entries summed joint by joint, in `pivots`' order, from the keys they have (step 18, #1762):
+## the same as `a.get(sid, ZERO) + b.get(sid, ZERO) + ...` for each joint, left to right (a joint a list
+## lacks adds nothing: x + 0 is x, and the first sum's ZERO + a gives what a.get + 0 gave, -0 included).
+## A key that's no joint is left out, as there. His own data only: safe on a worker.
+func _leans_packed(lists: Array) -> PackedVector3Array:
+	if _pivot_at.size() != pivots.size():
+		_pivot_at.clear()
+		var n := 0
+		for sid: StringName in pivots:
+			_pivot_at[sid] = n
+			n += 1
+	var out := PackedVector3Array()
+	out.resize(pivots.size())  # (zeros)
+	for d: Dictionary in lists:
+		for sid: Variant in d:
+			var i: int = _pivot_at.get(sid, -1)
+			if i >= 0:
+				out[i] += d[sid]
+	return out
+
+
 const _MOCAP_ALWAYS := ["pelvis", "thigh", "shin", "foot"]
 ## Each pivot as _apply_pose last set it: [its rotation (degrees), its transform after].
 var _pose_set := {}
@@ -3175,7 +3495,10 @@ func _mocap_now(delta: float) -> Dictionary:
 	if not c.is_empty():
 		_mocap_last = c
 		_mocap_w = move_toward(_mocap_w, 1.0, delta * 5.0)
+		var ph0 := _gait_phase
 		_gait_phase = fmod(_gait_phase + delta * move_speed / float(c.stride) * TAU, TAU)
+		if Footfall.on:
+			_footfall(ph0)
 	else:
 		_mocap_w = move_toward(_mocap_w, 0.0, delta * 5.0)
 		c = _mocap_last if _mocap_w > 0.0 else {}
@@ -3218,7 +3541,7 @@ static func _mocap_clip(g: StringName) -> Dictionary:
 ## his boot meets takes the blow, a ball that drops him ends the clip). Returns its length in
 ## seconds (0: no such clip). `clip_done` when it ends (not looping); `clip_event` at its marks.
 func play_clip(clip_name: StringName, speed := 1.0, loop := false, opts := {}) -> float:
-	var c := MotionClip.load_clip(clip_name)
+	var c := MotionClip.load_clip(clip_name, BodyBuilds.clip_build(person_id))  # his build's version (#1697)
 	if c == null or limp:
 		return 0.0
 	_clip = c
@@ -3230,6 +3553,8 @@ func play_clip(clip_name: StringName, speed := 1.0, loop := false, opts := {}) -
 	_clip_struck.clear()
 	_clip_part_was.clear()
 	_clip_hips = -1.0
+	_clip_checked = global_position
+	_clip_at = global_position
 	return c.length()
 
 
@@ -3274,16 +3599,32 @@ func _clip_now(delta: float) -> Dictionary:
 	# His travel this tick, in the clip's frame (the way he faced as it began: the clip plays in
 	# that frame, his turning in it carried by his pelvis's turn, so the node never turns with
 	# the clip), walked as a step is (stopped by walls and people; then his feet on whatever's
-	# under him).
+	# under him). All of it from the first tick, not eased in (#1704: the clip's feet stand where
+	# its root puts them, so travel lost to the ease slid them, the carry's 5 cm), however slow
+	# (walking's _slide skips under half a mm a tick: the knock's sway was never walked). A slow
+	# tick (a sway, a seated man's shift) moves him as it is, and the slow path is cast once it
+	# adds up to CLIP_CHECK_M, so no wall is crept through (a cast and five rays a tick for every
+	# card player's sway was over the table's budget).
 	var d := c.root_at(t1) - c.root_at(t0) if t1 >= t0 else c.root_at(t1) + (c.root_at(len) - c.root_at(t0))
 	d.y = 0.0
-	if not rising and not prone and not (stumbling > 0.0):
-		if d.length() > 1e-5 and _clip_opts.get("travel", true):
-			var moved := _slide(global_basis * d * _clip_w)
+	if not rising and not prone and not (stumbling > 0.0) and d.length() > 1e-6 and _clip_opts.get("travel", true):
+		var step := global_basis * d
+		if global_position.distance_to(_clip_at) > 1e-4:
+			_clip_checked = global_position  # something else moved him (and cast its own way)
+		var from := global_position
+		var to := from + step
+		if step.length() < 0.0005 and to.distance_to(_clip_checked) < CLIP_CHECK_M:
+			global_position = to
+		else:
+			global_position = _clip_checked
+			_slide(to - _clip_checked, 1e-5)
 			_snap_to_ground()
-			move_speed = moved.length() / maxf(delta, 1e-4)
-			gait = &"walk" if move_speed >= 0.05 else gait
-			_moved_this_tick = true
+			_clip_checked = global_position
+		_clip_at = global_position
+		var moved := Vector3(global_position.x - from.x, 0.0, global_position.z - from.z)
+		move_speed = moved.length() / maxf(delta, 1e-4)
+		gait = &"walk" if move_speed >= 0.05 else gait
+		_moved_this_tick = true
 	_clip_hips = c.hips_at(t1)
 	_clip_last = c.sample(t1)
 	for ev: String in c.events_between(t0, t1):
@@ -3364,12 +3705,27 @@ func _clip_strikes(delta: float) -> void:
 
 
 ## Swinging legs and arms while he moves: a walk, a run, a limp favouring the bad leg, a crawl.
+## His stride on the swinging gait (m a stride): by his gait, shortened by what he carries.
+func gait_stride() -> float:
+	return float({&"walk": 1.3, &"run": 2.2, &"limp": 0.9, &"crawl": 0.5}.get(gait, 1.3)) * burden.step_scale()
+
+
+## A foot down (#1760, Footfall's recorder, on only for a recording run): each half turn of his stride's
+## phase, the foot on that side, half a stance off his line.
+func _footfall(ph0: float) -> void:
+	if floori(_gait_phase / PI) != floori(ph0 / PI):
+		Footfall.plant_world(global_position + global_basis.x * (0.11 if _gait_phase < PI else -0.11))
+
+
 func _gait_overlay(delta: float) -> Dictionary:
 	var out := {}
 	if gait == &"" or move_speed < 0.05:
 		return out
-	var stride: float = {&"walk": 1.3, &"run": 2.2, &"limp": 0.9, &"crawl": 0.5}.get(gait, 1.3)
+	var stride := gait_stride()
+	var ph0 := _gait_phase
 	_gait_phase = fmod(_gait_phase + delta * move_speed / stride * TAU, TAU)
+	if Footfall.on:
+		_footfall(ph0)
 	var s := sin(_gait_phase)
 	var c := cos(_gait_phase)
 	var aiming := pose == &"aim" or pose == &"crouch_aim" or pose == &"prone_aim"
@@ -3382,8 +3738,9 @@ func _gait_overlay(delta: float) -> Dictionary:
 			out[&"shin_l"] = Vector3(-maxf(-s, 0.0) * 50.0, 0, 0)
 		_:
 			var run := gait == &"run"
-			var amp_t := 40.0 if run else 22.0
-			var amp_s := 75.0 if run else 38.0
+			var short := burden.step_scale()  # a load shortens his steps (#1697)
+			var amp_t := (40.0 if run else 22.0) * short
+			var amp_s := (75.0 if run else 38.0) * lerpf(1.0, short, 0.5)
 			var amp_a := 32.0 if run else 14.0
 			var bad_r := gait == &"limp" and physiology.leg_power("r") - favouring(&"leg_r") \
 					<= physiology.leg_power("l") - favouring(&"leg_l")
@@ -3441,6 +3798,9 @@ func _place_rig(delta: float, snap: bool) -> void:
 		var hip_rest := _pivot_rest(&"thigh_l").y
 		var ankle_rest := _pivot_rest(&"foot_l").y
 		drop = lerpf(drop, _clip_hips * _leg_length() + ankle_rest - hip_rest, _clip_w)
+		# The clip's hips as it has them, not trailing them (#1704: the smoothing is for his feet
+		# finding the ground; a clip's height is already smooth, and its feet are set by it).
+		k = lerpf(k, 1.0, _clip_w)
 	_rig.position.y = lerpf(_rig.position.y, drop, k)
 	_set_blocker(false)
 
@@ -3449,6 +3809,8 @@ func _place_rig(delta: float, snap: bool) -> void:
 ## here, before any worker reads them).
 func _lib_switch() -> void:
 	var on: bool = Settings.library_motion
+	if on != (_lib != null):
+		_pose_unlive()
 	if on and _lib == null:
 		LibraryMotion.preload_clips()
 		_lib = LibraryMotion.new()
@@ -3477,6 +3839,25 @@ func _foot_height() -> float:
 		if pv:
 			lowest = minf(lowest, to_local(pv.global_position).y)
 	return lowest if lowest < INF else 0.0
+
+
+## His drawn fingers that his skinned hands hide told of their moves (`quiet` false) or not (A/Bs: the
+## bench, the fight lab).
+func quiet_hidden_fingers(quiet: bool) -> void:
+	for fid: StringName in finger_bones:
+		for bone: Node3D in finger_bones[fid]:
+			for c in bone.get_children():
+				if c is MeshInstance3D and not (c as MeshInstance3D).visible:
+					(c as MeshInstance3D).set_notify_transform(not quiet)
+
+
+## A drawn piece that was hidden and quiet (`quiet_fingers`) shown: told of its moves again, and its
+## transform given to the renderer now.
+static func _show_quiet(mi: MeshInstance3D) -> void:
+	mi.visible = true
+	if not mi.is_transform_notification_enabled():
+		mi.set_notify_transform(true)
+		RenderingServer.instance_set_transform(mi.get_instance(), mi.global_transform)
 
 
 ## The capsule that stops the player walking through him: upright, or lying along him.
@@ -3999,7 +4380,7 @@ func favouring(region: StringName) -> float:
 ## How fast he can go for what he's favouring (1 = as he was).
 func favour_pace() -> float:
 	return (1.0 - FAVOUR_PACE_LEG * maxf(favouring(&"leg_r"), favouring(&"leg_l"))) \
-			* (1.0 - FAVOUR_PACE_BODY * favouring(&"body"))
+			* (1.0 - FAVOUR_PACE_BODY * favouring(&"body")) * burden.pace()
 
 
 func _favour_region(seg: StringName) -> StringName:
@@ -4016,7 +4397,7 @@ func _favour_region(seg: StringName) -> StringName:
 
 
 func _favour_step(delta: float) -> void:
-	if wounds.is_empty() and _favour.is_empty():
+	if wounds.is_empty() and _favour.is_empty() and burden.idle():
 		return
 	# Each region's share of his wounds (a graze or a pellet counts for less).
 	var share := {}
@@ -4080,6 +4461,13 @@ func _favour_step(delta: float) -> void:
 		for key: StringName in FAVOUR_BODY:
 			var d: Vector3 = FAVOUR_BODY[key]
 			_add_favour(key, Vector3(d.x, d.y, d.z * lean) * body)
+	if not burden.idle():
+		# What he carries (#1697): hurt feels it heavier; a played clip has his legs (and its own load).
+		var hurt := clampf(physiology.felt_pain() / FAVOUR_FULL_PAIN, 0.0, 1.0) * 0.5 + physiology.shock()
+		burden.step(delta, BodyBuilds.mass(BodyBuilds.of(person_id), total_mass), hurt,
+				_clip.load_kg if _clip != null else 0.0, _clip == null and _clip_w <= 0.0)
+		for key: StringName in burden.leans:
+			_add_favour(key, burden.leans[key])
 
 
 func _add_favour(sid: StringName, d: Vector3) -> void:
@@ -4087,6 +4475,7 @@ func _add_favour(sid: StringName, d: Vector3) -> void:
 
 
 func _flinch_from(segment: StringName, at: Vector3, dir: Vector3, momentum: float) -> void:
+	_pose_unlive()
 	var sid := segment
 	var k := 900.0 * momentum
 	while sid != &"" and pivots.has(sid):
@@ -5489,9 +5878,10 @@ func sever_finger(fid: StringName, dir: Vector3) -> void:
 	rb.global_transform = knuckle.global_transform
 	rb.add_child(shape)
 	knuckle.reparent(rb, true)
-	# A skinned hand hid the drawn finger: it's the one that flies.
+	# A skinned hand hid the drawn finger: it's the one that flies (told of its moves again, and
+	# placed where it is now: hidden, it wasn't told).
 	for mi in knuckle.find_children("*", "MeshInstance3D", true, false):
-		(mi as MeshInstance3D).visible = true
+		_show_quiet(mi as MeshInstance3D)
 	rb.add_to_group(&"severed_parts")
 	rb.apply_impulse(dir * 0.08 + Vector3(0, 0.05, 0))
 	# The stump bleeds.
@@ -5613,6 +6003,7 @@ func drop_gun() -> void:
 ## part keeps the velocity it had (a running man falls on along his run); `push` is added to all
 ## of them (a blast's wind). A hit's own push goes on the part it hit, after (take_bullet).
 func go_limp(push := Vector3.ZERO) -> void:
+	_pose_unlive()
 	if limp:
 		return
 	if parts_parked:
@@ -5762,6 +6153,7 @@ func go_limp(push := Vector3.ZERO) -> void:
 		rb.angular_velocity = w
 	_rig.queue_free()
 	pivots.clear()
+	_pivot_at.clear()
 	_blocker.queue_free()
 	if _restoring:
 		return  # (a save's man laid as he lay: nobody falls, nobody sees one fall)
@@ -7647,6 +8039,7 @@ func _lie_as(lie: Dictionary) -> void:
 ## The standing rig put in the pose a save's man lay in (each joint's angle as he lay; `_rise` reads
 ## the same off a ragdoll to get him up).
 func _pose_as(lie: Dictionary) -> void:
+	_pose_unlive()
 	if limp or not lie.has(&"pelvis") or _rig == null:
 		return
 	_rig.global_transform = (lie[&"pelvis"] as Transform3D).orthonormalized() * Transform3D(Basis(), -anatomy.segment_center(&"pelvis"))

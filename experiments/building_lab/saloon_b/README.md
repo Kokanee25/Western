@@ -236,3 +236,11 @@ files while this was built. Moving it is small for gameplay and wrong to do from
 - what the move needs is in `docs/lanes/gameplay.md` (the set on the saloon lot's floor, not the
   pad's ground; the spec's own table and bar used instead of a second set; ways in by the corner
   door and Main Street's walk).
+
+## At night: pools round the lamps (#1768)
+
+The spec's `light.lamps` (falloff 2, reach x0.75, energy x2.6) and `light.bounce.fill.gain` 0.35 (the one probe's
+fill 0.55 -> ~0.06), the chandelier's lamps at 0.6. Measured headless in seconds: `godot --headless -s
+res://experiments/building_lab/saloon_b/night_lights.gd -- --out=F` then `python3 night_pools.py F [--fill= --atten=
+--range= --energy=] [--map]` (the floor's p90/p10: 1.7 before, 6.2 now). Renders and the sheet: `results/2026-12-09_night_pools/`;
+the critic: `docs/screenshots/judge/2026-12-09_saloon_night_pools_r1`, `_r2`.

@@ -74,6 +74,8 @@ class House:
 	var process: ParticleProcessMaterial
 	var mote_material: ShaderMaterial
 	var volume := 0.0
+	## The sunlit floor's tint (RoomLight's sun patches, their light's share; white with none).
+	var tint := Color.WHITE
 	var stir := 0.0
 	var near := false
 	## From the camera (metres; 0 with none).
@@ -90,24 +92,10 @@ static func find(tree: SceneTree) -> SunShafts:
 	return tree.get_first_node_in_group(GROUP) as SunShafts if tree else null
 
 
-## How dusty a building's rooms are (0-1). The wear context's inputs (docs/briefs/material-layers.md):
-## its age (`BuildingAge.wear`, else the spec's `use.years`) and how clean it's kept (the spec's
-## `use.clean`, 0-1: the hotel's public rooms high). #1631 M1 builds the context: read it there then.
+## How dusty a building's rooms are (0-1): its wear context's `dust` (WearContext, #1631: its age, else the
+## spec's `use.years`, and how clean it's kept, `use.clean`; the hotel's public rooms high).
 static func dust_of(b: Node) -> float:
-	var tn := tune()
-	var age := -1.0
-	if b is Structure and BuildingAge.wear(b as Structure) > 0.0:
-		age = BuildingAge.wear(b as Structure)
-	var use: Dictionary = {}
-	var spec: Variant = b.get(&"spec") if b else null
-	if spec is Dictionary:
-		use = (spec as Dictionary).get("use", {})
-	if age < 0.0 and use.has("years"):
-		age = clampf(float(use.years) / tn.dust_full_years, 0.0, 1.0)
-	if age < 0.0:
-		age = tn.dust_unknown_age
-	var clean := clampf(float(use.get("clean", 0.0)), 0.0, 1.0)
-	return clampf(lerpf(tn.dust_floor, 1.0, age) * (1.0 - 0.85 * clean), 0.0, 1.0)
+	return WearContext.of(b).dust
 
 
 func _ready() -> void:
@@ -158,6 +146,8 @@ func _process(delta: float) -> void:
 		h.near = cam == null or h.dist < tn.near
 		if walkers and h.near:
 			_walkers(h)
+			# (RoomLight finds its sun patches after the shafts are cast, and again as the sun moves.)
+			h.tint = floor_tint(RoomLight.find(get_tree()), b)
 		if h.stir > 0.0:
 			h.stir *= pow(0.5, delta / maxf(tn.stir_half_life, 0.01))
 			if h.stir < 0.002:
@@ -428,7 +418,9 @@ static func _ray(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3, 
 
 
 ## The lit cells to boxes: runs along each row, rows with the same run merged; each box as long as
-## its longest cell's run.
+## its longest cell's run. Cells merge only while their runs agree (`runs_agree`): a window whose
+## lower cells stop on a gallery floor and upper ones fly on past its edge is two boxes, not one long
+## one through the floor (#1669: the haze over saloon B's gallery).
 func _finish_cast(h: House) -> void:
 	var tn := tune()
 	var xf := h.building.global_transform
@@ -438,41 +430,9 @@ func _finish_cast(h: House) -> void:
 		var a: Aperture = job.ap
 		var nx: int = job.nx
 		var ny: int = job.ny
-		var lit: PackedFloat32Array = job.lit
 		var cw := a.rect.size.x / nx
 		var ch := a.rect.size.y / ny
-		var open := {}  # "i0:i1" -> [j0, j1, run]
-		var rects: Array = []
-		for j in ny:
-			var runs: Array = []
-			var i := 0
-			while i < nx:
-				if lit[j * nx + i] < 0.0:
-					i += 1
-					continue
-				var i0 := i
-				var far := 0.0
-				while i < nx and lit[j * nx + i] >= 0.0:
-					far = maxf(far, lit[j * nx + i])
-					i += 1
-				runs.append([i0, i, far])
-			var still := {}
-			for r: Array in runs:
-				var key := "%d:%d" % [r[0], r[1]]
-				if open.has(key):
-					var o: Array = open[key]
-					o[1] = j + 1
-					o[2] = maxf(o[2], r[2])
-					still[key] = o
-				else:
-					still[key] = [j, j + 1, r[2], r[0], r[1]]
-			for key: String in open:
-				if not still.has(key):
-					rects.append(open[key])
-			open = still
-		for key: String in open:
-			rects.append(open[key])
-		for r: Array in rects:
+		for r: Array in cell_rects(job.lit, nx, ny):
 			var x0 := a.rect.position.x + cw * float(r[3])
 			var x1 := a.rect.position.x + cw * float(r[4])
 			var y0 := a.rect.position.y + ch * float(r[0])
@@ -484,6 +444,82 @@ func _finish_cast(h: House) -> void:
 			h.boxes.append({"a": corner, "u": u, "v": v, "e": e, "kind": a.kind})
 	h.done.clear()
 	_build(h)
+
+
+## The hue of a building's sunlit floors (brightest channel 1): its RoomLight sun patches' tints
+## (each the lit floor's own hue at RoomLight's `sun_patch_tint`, taken back to the whole hue), by
+## their light. White with none.
+static func floor_tint(room: RoomLight, b: FalseFrontBuilding) -> Color:
+	if room == null:
+		return Color.WHITE
+	var sum := Color(0, 0, 0)
+	var w := 0.0
+	for o: Dictionary in room.openings_of(b):
+		var patch: Dictionary = o.get("patch", {})
+		if patch.is_empty() or float(patch.get("gain", 0.0)) <= 0.0:
+			continue
+		var g := float(patch.gain)
+		sum += (patch.tint as Color) * g
+		w += g
+	if w <= 0.0:
+		return Color.WHITE
+	var c := sum / w
+	var share := maxf(RoomLight.tune().sun_patch_tint, 0.05)
+	var hue := Color(1, 1, 1).lerp(Color(c.r, c.g, c.b), 1.0 / share)
+	return Color(clampf(hue.r, 0.0, 1.0), clampf(hue.g, 0.0, 1.0), clampf(hue.b, 0.0, 1.0))
+
+
+## Two runs (metres) close enough to share a box: within `run_tolerance` plus `run_tolerance_share`
+## of the longer.
+static func runs_agree(lo: float, hi: float) -> bool:
+	var tn := tune()
+	return hi - lo <= tn.run_tolerance + tn.run_tolerance_share * hi
+
+
+## An opening's lit cells (row-major, nx x ny, a run each, -1 shaded) as rectangles of cells:
+## [[j0, j1, longest run, i0, i1, shortest run]]. Runs along a row, then rows with the same span
+## stacked, each only while its cells' runs agree.
+static func cell_rects(lit: PackedFloat32Array, nx: int, ny: int) -> Array:
+	var open := {}  # "i0:i1" -> [j0, j1, far, i0, i1, near]
+	var rects: Array = []
+	for j in ny:
+		var runs: Array = []
+		var i := 0
+		while i < nx:
+			var r0 := lit[j * nx + i]
+			if r0 < 0.0:
+				i += 1
+				continue
+			var i0 := i
+			var far := r0
+			var near := r0
+			i += 1
+			while i < nx:
+				var r := lit[j * nx + i]
+				if r < 0.0 or not runs_agree(minf(near, r), maxf(far, r)):
+					break
+				far = maxf(far, r)
+				near = minf(near, r)
+				i += 1
+			runs.append([i0, i, far, near])
+		var still := {}
+		for r: Array in runs:
+			var key := "%d:%d" % [r[0], r[1]]
+			if open.has(key) and runs_agree(minf(open[key][5], r[3]), maxf(open[key][2], r[2])):
+				var o: Array = open[key]
+				o[1] = j + 1
+				o[2] = maxf(o[2], r[2])
+				o[5] = minf(o[5], r[3])
+				still[key] = o
+				open.erase(key)
+			else:
+				still[key] = [j, j + 1, r[2], r[0], r[1], r[3]]
+		for key: String in open:
+			rects.append(open[key])
+		open = still
+	for key: String in open:
+		rects.append(open[key])
+	return rects
 
 
 # --- drawing --------------------------------------------------------------------------------------
@@ -544,6 +580,7 @@ static func shaft_mesh(boxes: Array) -> Array:
 		var m := Basis(u, v, e)
 		var det := absf(m.determinant())
 		if det < 1e-7:
+			cum.append(volume)  # (one a box, so a mote's pick is its box's index; never picked)
 			continue
 		volume += det
 		cum.append(volume)
@@ -585,18 +622,10 @@ func _build_motes(h: House, cum: PackedFloat32Array) -> void:
 	var tn := tune()
 	var quality := 1.0 if Settings.sun_dust == &"full" else tn.low_motes
 	var want := clampi(int(h.volume * tn.motes_per_m3 * h.dust * quality), tn.min_motes, tn.max_motes)
-	# Points inside the boxes, by volume (seeded by the building: the same each cast).
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(h.building.name) ^ int(h.volume * 1000.0)
-	var n := 512
-	var img := Image.create_empty(n, 1, false, Image.FORMAT_RGBF)
-	for i in n:
-		var pick := rng.randf() * h.volume
-		var k := cum.bsearch(pick)
-		var box: Dictionary = h.boxes[mini(k, h.boxes.size() - 1)]
-		var p: Vector3 = box.a + (box.u as Vector3) * rng.randf() + (box.v as Vector3) * rng.randf() + (box.e as Vector3) * rng.randf()
-		img.set_pixel(i, 0, Color(p.x, p.y, p.z))
-	var tex := ImageTexture.create_from_image(img)
+	var points := mote_points(h.boxes, cum, h.volume, hash(h.building.name) ^ int(h.volume * 1000.0), 512)
+	var tex := ImageTexture.create_from_image(points[0])
+	var homes := ImageTexture.create_from_image(points[1])
+	var maps := ImageTexture.create_from_image(box_maps(h.boxes))
 	if not is_instance_valid(h.motes):
 		h.process = ParticleProcessMaterial.new()
 		h.process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINTS
@@ -619,7 +648,7 @@ func _build_motes(h: House, cum: PackedFloat32Array) -> void:
 		h.mote_material = ShaderMaterial.new()
 		h.mote_material.shader = MOTE_SHADER
 		var quad := QuadMesh.new()
-		quad.size = Vector2(tn.mote_size, tn.mote_size)
+		quad.size = Vector2.ONE  # (unit: the shader sizes it, `mote_size`)
 		quad.material = h.mote_material
 		h.motes = GPUParticles3D.new()
 		h.motes.name = "DustMotes"
@@ -636,7 +665,9 @@ func _build_motes(h: House, cum: PackedFloat32Array) -> void:
 		h.building.add_child(h.motes)
 		h.motes.global_transform = Transform3D.IDENTITY
 	h.process.emission_point_texture = tex
-	h.process.emission_point_count = n
+	h.process.emission_color_texture = homes
+	h.process.emission_point_count = (points[0] as Image).get_width()
+	h.mote_material.set_shader_parameter(&"boxes", maps)
 	var box_all := AABB(h.boxes[0].a, Vector3.ZERO)
 	for box: Dictionary in h.boxes:
 		for k in 8:
@@ -650,6 +681,42 @@ func _build_motes(h: House, cum: PackedFloat32Array) -> void:
 	h.motes.visible = true
 
 
+## Points inside the boxes, by volume (seeded: the same each cast), and each point's box (its home:
+## the mote fades as it drifts out of it, #1669), the index in red and green (low and high byte).
+## [positions (RGBF, n x 1), homes (RGBF, n x 1)].
+static func mote_points(boxes: Array, cum: PackedFloat32Array, volume: float, seed_: int, n: int) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var img := Image.create_empty(n, 1, false, Image.FORMAT_RGBF)
+	var homes := Image.create_empty(n, 1, false, Image.FORMAT_RGBF)
+	for i in n:
+		var pick := rng.randf() * volume
+		var k := mini(cum.bsearch(pick), boxes.size() - 1)
+		var box: Dictionary = boxes[k]
+		var p: Vector3 = box.a + (box.u as Vector3) * rng.randf() + (box.v as Vector3) * rng.randf() + (box.e as Vector3) * rng.randf()
+		img.set_pixel(i, 0, Color(p.x, p.y, p.z))
+		homes.set_pixel(i, 0, Color(float(k % 256) / 255.0, float(k / 256) / 255.0, 1.0))
+	return [img, homes]
+
+
+## Each box's map into its unit cube (rows of the inverse, as shaft_mesh's CUSTOM0-2) and its sizes:
+## a box a column, four rows (RGBAF): the motes' shader asks whether a mote is still in its box.
+static func box_maps(boxes: Array) -> Image:
+	var img := Image.create_empty(maxi(boxes.size(), 1), 4, false, Image.FORMAT_RGBAF)
+	for k in boxes.size():
+		var box: Dictionary = boxes[k]
+		var a: Vector3 = box.a
+		var m := Basis(box.u as Vector3, box.v as Vector3, box.e as Vector3)
+		if absf(m.determinant()) < 1e-7:
+			continue  # never inside (the zero map puts every point at the corner, outside the margin)
+		var inv := m.inverse()
+		for r in 3:
+			var row := Vector3(inv[0][r], inv[1][r], inv[2][r])
+			img.set_pixel(k, r, Color(row.x, row.y, row.z, -row.dot(a)))
+		img.set_pixel(k, 3, Color((box.u as Vector3).length(), (box.v as Vector3).length(), (box.e as Vector3).length(), 1.0))
+	return img
+
+
 ## This frame's sun on a building's shafts and motes.
 func _draw(h: House, sun: DirectionalLight3D) -> void:
 	var shown := h.near and sun != null and sun.visible and sun.light_energy > 0.001 and not h.boxes.is_empty()
@@ -661,7 +728,7 @@ func _draw(h: House, sun: DirectionalLight3D) -> void:
 	if not shown:
 		return
 	var tn := tune()
-	var c := sun.light_color.srgb_to_linear() * sun.light_energy
+	var c := sun.light_color.srgb_to_linear() * Color.WHITE.lerp(h.tint, tn.shaft_warm) * sun.light_energy
 	var m := h.material
 	m.set_shader_parameter(&"sun_light", Vector3(c.r, c.g, c.b))
 	m.set_shader_parameter(&"sun_dir", -sun.global_basis.z)
@@ -683,6 +750,13 @@ func _draw(h: House, sun: DirectionalLight3D) -> void:
 		mm.set_shader_parameter(&"phase_g", tn.phase_g)
 		mm.set_shader_parameter(&"phase_share", tn.phase_share)
 		mm.set_shader_parameter(&"min_px", tn.mote_min_px)
+		mm.set_shader_parameter(&"mote_size", tn.mote_size)
+		mm.set_shader_parameter(&"big_share", tn.mote_big_share)
+		mm.set_shader_parameter(&"big", tn.mote_big)
+		mm.set_shader_parameter(&"glint", tn.mote_glint)
+		mm.set_shader_parameter(&"focus", tn.mote_focus)
+		mm.set_shader_parameter(&"blur", tn.mote_blur)
+		mm.set_shader_parameter(&"edge", tn.mote_edge)
 		var s := clampf(h.stir, 0.0, 1.0)
 		var turb := lerpf(tn.turbulence_rest, tn.turbulence_stirred, s)
 		if not is_equal_approx(h.process.turbulence_influence_max, turb):

@@ -13,8 +13,8 @@ extends SceneTree
 const VIEWS := {
 	"doctor_office": ["doctor", Vector3(7.9, 2.55, 0.7), Vector3(2.5, 2.0, 3.6), 72.0, 12.0],
 	"jail_office": ["jail", Vector3(10.05, 2.25, 6.6), Vector3(0.6, 1.5, 2.6), 70.0, 12.0],
-	"saloon_b_door": ["saloon", Vector3(14.4, 2.6, 2.6), Vector3(4.5, 2.6, 10.5), 72.0, 12.0],
-	"saloon_b_bar": ["saloon", Vector3(1.2, 2.65, 12.3), Vector3(12.0, 2.4, 3.5), 72.0, 15.5],
+	"saloon_b_door": ["saloon", Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 72.0, 12.0],
+	"saloon_b_bar": ["saloon", Vector3(1.2, 2.65, 12.3), Vector3(8.34, 2.4, 3.5), 72.0, 15.5],
 }
 const VARIANTS := [["old", 2.5, 1.05], ["new", -1.0, -1.0]]
 

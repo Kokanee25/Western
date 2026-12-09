@@ -73,10 +73,11 @@ func _evening(h: float, days := 0) -> void:
 
 ## You in the room's middle, a ball fired from your eye into the first wall of the room (2.4 m up, over the
 ## heads) round from `toward`: the member hit and where, or {} if none.
-func _shoot(toward := 0) -> Dictionary:
+func _shoot(toward := 0, off := Vector3(-0.85, 0.2, 0.0)) -> Dictionary:
 	var room := _room()
 	var p := _player()
-	p.global_position = room.centre() + Vector3.UP * 0.2
+	# (`off`: as far from the east girder's posts as the room's middle was before #1644 narrowed saloon B.)
+	p.global_position = room.centre() + off
 	p.velocity = Vector3.ZERO
 	await physics_frames(10)
 	var eye := p.global_position + Vector3.UP * 1.55
@@ -191,7 +192,9 @@ func test_noticed_only_by_men_who_saw_you_fire_or_see_the_hole() -> void:
 
 func test_told_wrong_the_next_evening_the_keeper_sore_and_kept_through_a_save() -> void:
 	await _evening(21.0)
-	var shot := await _shoot(2)
+	# (The side street's wall, your back to the bar, from as far off No Law's table as the room's middle was:
+	# where _shoot(2) went through the front's glass before #1644 narrowed saloon B.)
+	var shot := await _shoot(4, Vector3(1.1, 0.2, 0.0))
 	var r := _hole()
 	check(not r.is_empty(), "the hole is news")
 	if r.is_empty():
@@ -200,6 +203,8 @@ func test_told_wrong_the_next_evening_the_keeper_sore_and_kept_through_a_save() 
 	var news := valley.folk.news
 	var holes := valley.folk.holes
 	var room := _room()
+	# The keeper holds it found only (since #1644 he may see it fired from behind his bar, the room narrower).
+	news.versions.erase(&"barkeep")
 	# The same night: nobody points it out to you.
 	room.since_trouble = 999.0
 	room._look_round()
@@ -219,7 +224,9 @@ func test_told_wrong_the_next_evening_the_keeper_sore_and_kept_through_a_save() 
 	var n := float((valley.folk.regard.deeds.get(&"barkeep", {}) as Dictionary).get("_n_holed_wall", 0.0))
 	holes.room_step(room, _player())
 	check_eq(float((valley.folk.regard.deeds.get(&"barkeep", {}) as Dictionary).get("_n_holed_wall", 0.0)), n, "once a hole")
-	# The next evening: a regular finds it, you by it, and he points at it and tells it.
+	# The next evening: a regular finds it, you by it, and he points at it and tells it. (Out of the room till then:
+	# in it, a man near you tells it across the room, #1679, before this test has its teller.)
+	_player().global_position = room.centre() + Vector3(0.0, 0.2, 60.0)
 	await _evening(20.0, 1)
 	var teller := &""
 	for id: StringName in room.ins:
@@ -278,6 +285,7 @@ func test_told_wrong_the_next_evening_the_keeper_sore_and_kept_through_a_save() 
 	check((valley.folk.regard.deeds.get(&"barkeep", {}) as Dictionary).has("holed_wall"), "loaded: the keeper's grudge")
 	check(not m.holes.is_empty() or m.voxels != null, "the hole's in the wall")
 	# Another night, told again, the same tale.
+	p.global_position = room.centre() + Vector3(0.0, 0.2, 60.0)
 	await _evening(20.0, 1)
 	await _by_hole(teller, r)
 	for i in 5:

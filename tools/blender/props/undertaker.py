@@ -200,7 +200,13 @@ def _walls(outline, h, finish, plinth=True):
     c = np.asarray(outline, float).mean(axis=0)
     parts = []
     for i, (a, b) in enumerate(N._ring(outline)):
-        w = [along("Wall%d" % i, a, b, WALL, WALL + h, -WALL * 0.5, WALL * 0.5, WALL * 0.5, c)]
+        # (#1702, U17's critic: the coffins "blank cardboard or foam blocks, no seams": a coffin's side is two boards edge-
+        # glued (a 14-16 in pine board wasn't to be had clear), the joint a hair open over a slip behind it, so each side
+        # shows its seam and the bake wears the boards' edges.)
+        js = WALL + h * 0.56
+        w = [along("Wall%d" % i, a, b, WALL, js - 0.0012, -WALL * 0.5, WALL * 0.5, WALL * 0.5, c),
+             along("Wall%d" % i, a, b, js + 0.0012, WALL + h, -WALL * 0.5, WALL * 0.5, WALL * 0.5, c),
+             along("j", a, b, js - 0.006, js + 0.006, -WALL * 0.5, WALL * 0.5 - 0.004, WALL * 0.5, c)]
         if plinth:
             w.append(along("p", a, b, 0.0, 0.055, WALL * 0.5, WALL * 0.5 + 0.012, WALL * 0.5 + 0.012, c))
             w.append(along("p", a, b, 0.055, 0.07, WALL * 0.5, WALL * 0.5 + 0.006, WALL * 0.5 + 0.006, c))
@@ -223,6 +229,10 @@ def _handles(outline, h, n, finish, name="Handles"):
             z = s * (N._side_z(outline, x) + WALL * 0.5)
             hw = min(0.095, L * 0.075)  # (#1503: U5's critic "the handles are tiny": a longer, stouter bar, bigger lugs)
             for dx in (-hw, hw):
+                if finish == "silver_bright":
+                    # (#1738, U19's critic: "plain straight bars, not the target's swing handles with backplates"): an oval
+                    # backplate under each lug, flat on the cloth, as the trade's cast swing-bar handles.
+                    hs.append(blob("plate", (x + dx, y + 0.006, z + s * 0.0015), (0.03, 0.05, 0.0028), rings=3, sides=16))
                 hs.append(box("lug", [0.034, 0.064, 0.02], (x + dx, y + 0.012, z + s * 0.01), bevel=0.005))
                 hs.append(tube("arm", [(x + dx, y, z + s * 0.018), (x + dx, y - 0.016, z + s * 0.052)], [0.008, 0.008], 6))
             hs.append(tube("bar", [(x - hw - 0.014, y - 0.02, z + s * 0.055), (x + hw + 0.014, y - 0.02, z + s * 0.055)], [0.011, 0.011], 10))
@@ -243,6 +253,21 @@ def _plate(x, y, z, w, d, finish, name="Plate"):
     return (box(name, [w, 0.004, d], (x, y + 0.002, z), bevel=0.0015), finish)
 
 
+def _cloth_trim(outline, h, y_lid):
+    """(#1709, U17's critic: the cloth casket "a flat matte slab, no trim; the nameplate a sticker") The covered casket's
+    trimming: a row of tacks under the moulding and over the plinth. (#1721, U18's critic: the tacks and the silvered
+    braids read "a thin white dotted stitch line, piping on a trunk"; the reference has no light trim: the braids and the
+    lid's row dropped, the walls' tacks a dull tarnished grey that shows only close.)"""
+    face = WALL * 0.5
+    tacks = []
+    ring = grow(outline, face + 0.0015)
+    for y in (WALL + h - 0.058, 0.088):
+        pts, _ = ring_points(ring, 26)
+        for p in pts:
+            tacks.append(blob("t", (p[0], y, p[1]), (0.0052, 0.0052, 0.0052), rings=3, sides=6))
+    return [(merged("Tacks", tacks), "tack_dull")]
+
+
 def _base(outline, finish):
     return (prism("Base", outline, 0.0, WALL), finish)
 
@@ -253,7 +278,7 @@ def coffin_parts(kind):
     elif kind == "coffin_hex_open":  # (#1487: stained it read near-black in the parlour; the target's is a pale pine box)
         outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", "silver", 3
     elif kind == "coffin_rect":
-        outline, h, wood, trim, n = N.RECT, N.RECT_H, "casket_cloth", "silver", 3
+        outline, h, wood, trim, n = N.RECT, N.RECT_H, "casket_nap", "silver_bright", 3   # (#1709: `casket_cloth` read a matte slab; #1721 `broadcloth` "a lacquered trunk"; #1738 `casket_broadcloth` still lacquer)
     elif kind == "coffin_pine":
         outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", None, 0  # (#1477) the stock coffin, planed pine not yet stained
     else:
@@ -271,6 +296,19 @@ def coffin_parts(kind):
     parts.append(lid)
     xs = [p[0] for p in outline]
     px = min(xs) + (max(xs) - min(xs)) * 0.33
+    if kind == "coffin_rect":
+        parts += _cloth_trim(outline, h, WALL + h)
+        # (#1709: the plate "a sticker"; #1721, U18's critic: "a plain grey square, a latch plate": an oval plate, domed, in a
+        # raised beaded border, as the catalogues' engraved name plates)
+        # (#1738, U19's critic: the oval in its ring "a round porthole-like disc, a fitting": the catalogues' commonest name
+        # plate, an oblong with its corners cut, flat and bevelled, lying on the crown; two small screw heads at its ends.)
+        pw, pd, cc = 0.22, 0.085, 0.02
+        oblong = [(px - pw / 2 + cc, -pd / 2), (px + pw / 2 - cc, -pd / 2), (px + pw / 2, -pd / 2 + cc), (px + pw / 2, pd / 2 - cc),
+                  (px + pw / 2 - cc, pd / 2), (px - pw / 2 + cc, pd / 2), (px - pw / 2, pd / 2 - cc), (px - pw / 2, -pd / 2 + cc)]
+        plate = stepped("plate", [(x, z) for x, z in oblong], [(top, 1.0), (top + 0.0035, 1.0), (top + 0.0045, 0.97)])
+        screws = [blob("s", (px + sx * (pw / 2 - 0.012), top + 0.0048, 0.0), (0.0045, 0.0018, 0.0045), rings=3, sides=8) for sx in (-1, 1)]
+        parts.append((merged("Plate", [plate] + screws), trim))
+        return parts
     parts.append(_plate(px, top, 0.0, 0.2 if kind != "coffin_child" else 0.12, 0.08 if kind != "coffin_child" else 0.06, trim))
     return parts
 
@@ -361,7 +399,14 @@ def _trestle(x, tag, prefix):
     parts = [(box("%sBeam_%s" % (prefix, tag), [0.1, 0.07, 0.56], (x, H - 0.035, 0), bevel=0.006), "pine_worn_z")]
     for s, n in ((-1, "a"), (1, "b")):
         leg = box("l", [0.07, H, 0.05], (0, 0, 0), bevel=0.005)
+        ly = [v[1] for v in leg.verts]
         leg = moved(leg, -s * 14.0, (1, 0, 0), at=(x, H * 0.5 - 0.02, s * 0.2), name="%sLeg_%s%s" % (prefix, tag, n))
+        # (#1738, Sean's showroom review: the trestles "float a hair off the floor": a splayed leg turned square meets the
+        # boards on one edge, and KitProp._set_down stands the prop on its member's foot middle (1.2 cm under the origin),
+        # so each foot's inner half stood ~7 mm clear. The legs sheared, not turned: the feet cut level, as a joiner cuts
+        # them, at that middle's height, and the tops level under the beam.)
+        c14 = math.cos(math.radians(14.0))
+        leg.verts = [(v[0], H * 0.5 - 0.02 + y0 * c14, v[2]) for v, y0 in zip(leg.verts, ly)]
         bits = [leg]
         if n == "a":
             # the A's brace: a board across both legs, 18 cm up, nailed to their outer faces
@@ -369,7 +414,7 @@ def _trestle(x, tag, prefix):
             zl = 0.2 + (y - (H * 0.5 - 0.02)) * math.tan(math.radians(14.0))
             bits.append(box("brace", [0.022, 0.08, 2 * zl + 0.06], (x + 0.046, y, 0.0), bevel=0.003))
             bits.append(box("brace", [0.022, 0.08, 2 * zl + 0.06], (x - 0.046, y, 0.0), bevel=0.003))
-        parts.append((merged("%sLeg_%s%s" % (prefix, tag, n), bits), "pine_worn_y"))
+        parts.append((merged("%sLeg_%s%s" % (prefix, tag, n), bits), "pine_worn_foot"))   # (#1738: its foot dirty, `foot_dirt`)
     return parts
 
 
@@ -423,23 +468,34 @@ def bier():
             t = (v - 0.08) / 0.92
             dist = u * m * 0.04
             fold = (math.sin(dist * 2 * math.pi / 0.17 + ph[0]) * 0.6 + math.sin(dist * 2 * math.pi / 0.29 + ph[1]) * 0.4)
-            amp = 0.006 + 0.028 * t ** 1.3 + 0.04 * corner_weight(p) * t
+            # (#1702, U17's critic: "a black block": the folds deeper (they were a few cm, lost in the black at room light))
+            amp = 0.01 + 0.05 * t ** 1.2 + 0.07 * corner_weight(p) * t
             out = 0.012 + fold * amp + 0.02 * t + 0.05 * t ** 6
             y = top_y - 0.012 - t * (drop - 0.006)
         q = p + nr * out
         return (q[0], y, q[1])
 
     sk = skin("Drape", skirt, m, 13, 0.004, wrap_u=True)
+    # (#1702) a fringe of silvered thread along the pall's edge (the trade's palls were bordered: white, silver or
+    # black-and-silver), 6 cm down the skirt, so it reads as a cloth hung over the bier, not a block
+
+    def band(u, v):
+        x, y, z = skirt(u, 0.1 + v * 0.05)
+        k = u * m
+        i = int(k) % m
+        nr = np.array(path[i][1])
+        return (x + nr[0] * 0.003, y, z + nr[1] * 0.003)
+    fringe = skin("Fringe", band, m, 3, 0.003, wrap_u=True)
     # The top: flat, a little slack between the boards' edges.
     top = skin("top", lambda u, v: (-hx + rc * 0.5 + u * (2 * hx - rc), top_y - 0.002 * math.sin(v * math.pi), -hz + rc * 0.5 + v * (2 * hz - rc)), 12, 4, 0.004)
-    metal.export_baked("bier", [(merged("Drape", [sk, top]), "crepe")], size=1024, recalc_normals=True)
+    metal.export_baked("bier", [(merged("Drape", [sk, top]), "crepe"), (fringe, "fringe")], size=1024, recalc_normals=True)
 
 
 # === The embalming table's zinc ==================================================================================
 def embalming():
     """The tray: sheet zinc on the table's top, its floor sloped a degree to the foot (+x), a rim raised 4.5 cm on
     the sides and head (2.5 at the foot) with a rolled edge; the drain's iron rose at the foot and its pipe."""
-    L, W, H = 1.9, 0.62, 0.84
+    L, W, H = N.EMBALM_TABLE
     tl = math.tan(math.radians(1.0))
     x0, x1 = -L * 0.5 + 0.02, L * 0.5 - 0.02
     z0, z1 = -W * 0.5 + 0.02, W * 0.5 - 0.02
@@ -457,16 +513,14 @@ def embalming():
     rims.append(tube("roll", [(x0, fy(x0) + 0.045, z0), (x0, fy(x0) + 0.045, z1)], [0.008, 0.008], 8))
     rims.append(box("foot", [t, fy(x1) + 0.025 - H, z1 - z0], (x1 - t * 0.5, (fy(x1) + 0.025 + H) * 0.5, 0.0)))
     rims.append(tube("roll", [(x1, fy(x1) + 0.025, z0), (x1, fy(x1) + 0.025, z1)], [0.008, 0.008], 8))
-    # A sheet's seams soldered across the floor (three sheets).
-    for xs in (-0.31, 0.31):
-        rims.append(box("seam", [0.012, 0.004, z1 - z0 - 0.01], (xs, fy(xs) + 0.001, 0.0)))
+    # (#1721: the soldered seams across the floor, U18's critic: "split into three panels": one sheet, no seams.)
     tray = merged("Tray", [floor] + rims)
     dx = L * 0.5 - 0.08
     # (#1503: U5's critic saw "no drain hole": a wider iron rose, its dish sunk to a dark hole)
     drain = merged("Drain", [lathe("rose", [(0.0, fy(dx) - 0.004), (0.055, fy(dx) - 0.004), (0.058, fy(dx) + 0.003), (0.046, fy(dx) + 0.005),
                                             (0.022, fy(dx) - 0.012), (0.0, fy(dx) - 0.014)], 20, at=(dx, 0, 0)),
                              tube("pipe", [(dx, H - 0.01, 0.0), (dx, 0.62, 0.0), (dx + 0.03, 0.54, 0.0), (dx + 0.03, 0.47, 0.0)], [0.018] * 4, 10)])
-    metal.export_baked("embalming_table", [(tray, "zinc_scrubbed"), (drain, "cast_iron")], size=1024, recalc_normals=True)
+    metal.export_baked("embalming_table", [(tray, "zinc_tray"), (drain, "cast_iron")], size=1024, recalc_normals=True)
 
 
 # === The ice bin =================================================================================================
@@ -656,7 +710,17 @@ def pump():
     into the jar. Prop space: the table's top at N.PUMP_TABLE[2], the pump at N.PUMP_AT (members U1's)."""
     T = N.PUMP_TABLE[2]
     bx, bz = N.PUMP_AT
-    R, H = N.PUMP_R, N.PUMP_H
+    # (#1709, U17's critic: "far too large for the little table ... reads as a coffee urn": drawn as before and shrunk
+    # about its foot, `N.PUMP_SCALE` (the hand pumps of the trade's catalogues stood a foot high), its hose's ends with it)
+    R = 0.075
+    k = N.PUMP_SCALE
+
+    def P(x, y, z):
+        return (bx + (x - bx) * k, T + (y - T) * k, bz + (z - bz) * k)
+
+    def shrunk(part):
+        out = Part(part.name, part.smooth)
+        return out.add([P(*v) for v in part.verts], part.faces, part.gco)
     body = lathe("Barrel", [(0.0, T), (R + 0.004, T), (R + 0.004, T + 0.03), (R - 0.006, T + 0.05), (R - 0.008, T + 0.2), (R - 0.004, T + 0.28),
                             (R + 0.004, T + 0.33), (R + 0.004, T + 0.36), (0.0, T + 0.36)], 20, at=(bx, 0, bz))
     spout = tube("spout", [(bx, T + 0.31, bz + R - 0.02), (bx, T + 0.315, bz + R + 0.04), (bx, T + 0.30, bz + R + 0.09), (bx, T + 0.27, bz + R + 0.12)],
@@ -666,7 +730,10 @@ def pump():
                            lathe("cap", [(0.0, T + 0.355), (R + 0.012, T + 0.355), (R + 0.012, T + 0.375), (R - 0.01, T + 0.39), (0.03, T + 0.41), (0.014, T + 0.44), (0.0, T + 0.44)], 20, at=(bx, 0, bz)),
                            spout,
                            lathe("lp", [(0.0, 0.0), (0.02, 0.0), (0.02, 0.04), (0.0, 0.04)], 10, at=(bx + R, T + 0.06, bz + 0.02)),
-                           lathe("up", [(0.0, 0.0), (0.018, 0.0), (0.018, 0.035), (0.0, 0.035)], 10, at=(bx + R - 0.004, T + 0.24, bz - 0.03))])
+                           lathe("up", [(0.0, 0.0), (0.018, 0.0), (0.018, 0.035), (0.0, 0.035)], 10, at=(bx + R - 0.004, T + 0.24, bz - 0.03)),
+                           # (#1721, U18's critic: the hose "unattached, a wire": a brass ferrule out of the lower port, the hose pushed on it)
+                           tube("ferrule", [(bx + R + 0.004, T + 0.085, bz + 0.02), (bx + R + 0.05, T + 0.07, bz + 0.034)], [0.022, 0.022], 12),
+                           tube("bead", [(bx + R + 0.044, T + 0.072, bz + 0.032), (bx + R + 0.052, T + 0.069, bz + 0.035)], [0.026, 0.026], 12)])
     # the handle: a fulcrum lug on the cap's back (-x), the iron handle curving up and back over it, out past the
     # table's end (the pitcher pump's swan-neck), the link down to the plunger
     lever = merged("Lever", [box("lug", [0.03, 0.09, 0.04], (bx - 0.05, T + 0.46, bz), bevel=0.005),
@@ -674,7 +741,9 @@ def pump():
                              tube("arm", [(bx + 0.03, T + 0.5, bz), (bx - 0.05, T + 0.5, bz), (bx - 0.13, T + 0.54, bz), (bx - 0.2, T + 0.6, bz),
                                           (bx - 0.26, T + 0.62, bz), (bx - 0.31, T + 0.6, bz)], [0.014, 0.015, 0.015, 0.014, 0.013, 0.013], 10)])
     grip = tube("Grip", [(bx - 0.29, T + 0.607, bz), (bx - 0.36, T + 0.56, bz), (bx - 0.4, T + 0.5, bz)], [0.019, 0.021, 0.019], 10)
-    # the hose coiled flat (three loops), its outer end to the lower port, its inner end up over the loops and off the front
+    body, caps, lever, grip = shrunk(body), shrunk(caps), shrunk(lever), shrunk(grip)
+    # the hose coiled flat (three loops), its outer end to the lower port, its inner end up over the loops and lying
+    # out to the table's front edge, the nozzle just over it (#1709: dropped to the floor it read "a red wire")
     cx, cz, ro = N.PUMP_COIL
     y = T + 0.0125
     coil = []
@@ -686,18 +755,19 @@ def pump():
         rr = ro - 0.026 * turns * t
         coil.append((cx + math.cos(a) * rr, y + 0.0008 * math.sin(i * 1.7), cz + math.sin(a) * rr))
     ex, _, ez = coil[-1]
-    inner = [(ex, y, ez), (ex + 0.015, y + 0.03, ez + 0.03), (cx + 0.02, y + 0.04, cz + ro + 0.02), (cx + 0.04, y + 0.02, N.PUMP_TABLE[1] * 0.5 + 0.02),
-             (cx + 0.05, T - 0.04, N.PUMP_TABLE[1] * 0.5 + 0.04), (cx + 0.06, T - 0.25, N.PUMP_TABLE[1] * 0.5 + 0.05),
-             (cx + 0.04, T - 0.45, N.PUMP_TABLE[1] * 0.5 + 0.07), (cx + 0.0, 0.05, N.PUMP_TABLE[1] * 0.5 + 0.12), (cx - 0.08, 0.015, N.PUMP_TABLE[1] * 0.5 + 0.18)]
+    edge = N.PUMP_TABLE[1] * 0.5
+    inner = [(ex, y, ez), (ex + 0.015, y + 0.026, ez + 0.03), (cx + 0.03, y + 0.03, cz + ro + 0.01), (cx + 0.08, y + 0.004, edge - 0.06),
+             (cx + 0.14, y, edge - 0.025), (cx + 0.19, y - 0.002, edge + 0.005), (cx + 0.215, T - 0.035, edge + 0.025)]
     sx0, _, sz0 = coil[0]
-    outer = [(bx + R + 0.02, T + 0.08, bz + 0.02), (bx + R + 0.06, T + 0.05, bz + 0.04), (sx0 - 0.03, y + 0.01, sz0 - 0.03), (sx0, y, sz0)]
+    outer = [P(bx + R + 0.03, T + 0.076, bz + 0.027), P(bx + R + 0.075, T + 0.055, bz + 0.045), (sx0 - 0.03, y + 0.012, sz0 - 0.03), (sx0, y, sz0)]
     jx, jz = N.PUMP_JAR
-    suction = [(bx + R + 0.015, T + 0.258, bz - 0.03), (bx + R + 0.05, T + 0.33, bz - 0.06), (jx - 0.05, T + 0.38, jz), (jx, T + 0.36, jz), (jx, T + 0.25, jz)]
-    hoses = [tube("coil", coil, [0.0115] * len(coil), 10), tube("inner", inner, [0.0115] * len(inner), 10), tube("outer", outer, [0.0115] * len(outer), 10),
-             tube("suction", suction, [0.01] * len(suction), 10),
-             lathe("nozzle", [(0.0, 0.0), (0.008, 0.0), (0.014, 0.06), (0.0, 0.06)], 8, at=(cx - 0.12, 0.012, N.PUMP_TABLE[1] * 0.5 + 0.2), axis="z")]
-    metal.export_baked("embalming_pump", [(merged("Barrel", [body]), "brass_old"), (caps, "brass"), (lever, "cast_iron"), (merged("Grip", [grip]), "turned_wood"),
-                                          (merged("Tubes", hoses, smooth=True), "rubber_red")], size=1024, recalc_normals=True)
+    suction = [P(bx + R + 0.015, T + 0.258, bz - 0.03), P(bx + R + 0.05, T + 0.33, bz - 0.06), (jx - 0.05, T + 0.3, jz), (jx, T + 0.29, jz), (jx, T + 0.22, jz)]
+    hr = 0.0115   # (#1709: at 23 mm the hose read as thick as the spout; #1721, at 19 mm "a wire": 23 mm, the spout's shrunk with the pump)
+    hoses = [tube("coil", coil, [hr] * len(coil), 10), tube("inner", inner, [hr] * len(inner), 10), tube("outer", outer, [hr] * len(outer), 10),
+             tube("suction", suction, [0.008] * len(suction), 10),
+             lathe("nozzle", [(0.0, 0.0), (0.004, 0.0), (0.007, 0.035), (0.011, 0.05), (0.0, 0.05)], 8, at=(cx + 0.215, T - 0.085, edge + 0.025), axis="y")]
+    metal.export_baked("embalming_pump", [(merged("Barrel", [body]), "brass_old"), (caps, "brass_old"), (lever, "cast_iron"), (merged("Grip", [grip]), "turned_wood"),
+                                          (merged("Tubes", hoses, smooth=True), "rubber_old")], size=1024, recalc_normals=True)
 
 
 def carboy():
@@ -895,6 +965,87 @@ def melt_sawdust():
     metal.export_baked("melt_sawdust", [(merged("Heap", heap + crumbs), "sawdust_melt"), (water, None), (damp, None)], size=1024, recalc_normals=True)
 
 
+def _crumbs(rng, n, rx, rz, spread=0.07):
+    """Crumbs and fibres strewn off a heap's edge (melt_sawdust's, #1520): squashed lumps and flat slivers."""
+    out = []
+    for k in range(n):
+        a_ = rng.uniform(0, 6.28)
+        d = 1.0 + rng.expovariate(1 / 0.35)
+        x, z = math.cos(a_) * rx * d + math.cos(a_) * rng.uniform(0, spread), math.sin(a_) * rz * d + math.sin(a_) * rng.uniform(0, spread)
+        if rng.random() < 0.6:
+            r_ = rng.uniform(0.004, 0.011)
+            out.append(blob("c", (x, r_ * 0.3, z), (r_, r_ * 0.45, r_ * rng.uniform(0.7, 1.2)), rings=4, sides=6, squash_bottom=0.0005,
+                            noise=0.25, seed=k))
+        else:
+            ln = rng.uniform(0.012, 0.03)
+            out.append(moved(box("f", [ln, 0.0022, rng.uniform(0.002, 0.0035)], (0, 0.0011, 0)), rng.uniform(0, 180), (0, 1, 0), at=(x, 0.0, z)))
+    return out
+
+
+def _crumbly(name, rx, rz, h, seed, at=(0.0, 0.0), wob=0.2):
+    """A heap of loose sawdust (#1757): a rounded cone, not a slumped lobe, its face gritty (fine, sharp bumps), its edge
+    ragged and sunk into the flags so the crumbs round it carry the outline."""
+    rng = random.Random(seed)
+    ph = [rng.uniform(0, 6.28) for _ in range(9)]
+
+    def rad(a_):
+        return 1.0 + wob * (0.5 * math.sin(3 * a_ + ph[3]) + 0.3 * math.sin(5 * a_ + ph[4]) + 0.25 * math.sin(13 * a_ + ph[5]))
+
+    def f(u, v):
+        x, z = (u - 0.5) * 2.5 * rx, (v - 0.5) * 2.5 * rz
+        a_ = math.atan2(z / rz, x / rx)
+        d = ((x / rx) ** 2 + (z / rz) ** 2) ** 0.5 / rad(a_)
+        y = (h + 0.006) * max(0.0, 1.0 - d) ** 1.15 - 0.006
+        k = max(0.0, 1.0 - d) ** 0.5
+        y += k * (0.0035 * math.sin(x * 140 + ph[0]) * math.sin(z * 120 + ph[1]) + 0.0025 * math.sin(x * 310 + z * 270 + ph[2])
+                  + 0.0015 * math.sin(x * 520 - z * 610 + ph[6]))
+        return (x + at[0], max(-0.012, y), z + at[1])
+    return skin(name, f, 44, 40, 0.006, smooth=True)
+
+
+def _rim(rng, n, rx, rz, at=(0.0, 0.0)):
+    """Crumbs round a heap's foot (#1757): most within a hand of its outline, sitting on and over it, a few strays."""
+    out = []
+    for k in range(n):
+        a_ = rng.uniform(0, 6.28)
+        d = rng.uniform(0.78, 1.12) if rng.random() < 0.8 else 1.1 + rng.expovariate(1 / 0.3)
+        x, z = at[0] + math.cos(a_) * rx * d, at[1] + math.sin(a_) * rz * d
+        r_ = rng.uniform(0.003, 0.009)
+        lift = 0.0 if d > 1.0 else 0.006 * (1.0 - d) / 0.22
+        if rng.random() < 0.75:
+            out.append(blob("c", (x, lift + r_ * 0.35, z), (r_, r_ * 0.55, r_ * rng.uniform(0.7, 1.3)), rings=3, sides=5, squash_bottom=0.0005,
+                            noise=0.3, seed=k))
+        else:
+            ln = rng.uniform(0.008, 0.022)
+            out.append(moved(box("f", [ln, 0.002, rng.uniform(0.002, 0.004)], (0, lift + 0.001, 0)), rng.uniform(0, 180), (0, 1, 0), at=(x, 0.0, z)))
+    return out
+
+
+def sawdust_heaps():
+    """The cellar's sawdust heaps (N.sawdust_wet, N.sawdust_pale; #1738): Wet, the sawdust thrown down under the embalming
+    table and soaked, slumped in two ragged lobes, red-brown and soft-shiny; Pale, dry sawdust swept into a corner, a
+    low heap with a broom's fan of fine dust on one side. Both within their members' footprints (0.42 by 0.42, 0.55 by
+    0.4), their crumbs strewn just past the edge."""
+    # (#1738, U19's critic: the kit's three stacked boxes read "five or six flat brown stepped plaques ... placeholder
+    # tiles or misplaced lids". melt_sawdust's lobes (U10 on) read as a heap: the same way here.)
+    rng = random.Random(1738)
+    # (#1738, U20's critic: three dark glossy lobes "croissants, dung or clotted blood": one broad low mound, round, 2 cm, a
+    # thin spill off one side, few crumbs, `sawdust_soaked` (tan-brown, matte).)
+    # (#1757, U20's round 2: that mound read "flat orange-brown stains, hard outlines, no height": loose sawdust heaped 3.5 cm,
+    # its top paler (`sawdust_damp`) and gritty, its outline broken into a rim of a few hundred crumbs; darker only at its
+    # foot (`sawdust_soaked`, a low skirt showing round it) and a see-through damp patch on the flags under it (WetDamp).)
+    # (#1757, U21's round 1: a dark soaked foot and damp rim round each read "spilled sawdust or vomit, dark speckled rims":
+    # no dark foot; the heap rounder, a little taller, its top paler and less orange; the damp a small patch off one side.)
+    wet = [_crumbly("a", 0.13, 0.12, 0.045, 21, wob=0.1), _crumbly("b", 0.07, 0.06, 0.022, 22, at=(0.12, 0.08), wob=0.1)]
+    wet += _rim(rng, 200, 0.13, 0.12) + _rim(rng, 50, 0.07, 0.06, at=(0.12, 0.08))
+    damp = merged("WetDamp", [_puddle("da", 0.1, 0.07, 25, at=(-0.13, -0.09), y=0.0009)])
+    pale = [_lobe("a", 0.2, 0.13, 0.055, 31, rag=0.16), _lobe("b", 0.12, 0.08, 0.025, 32, at=(-0.13, 0.06)),
+            _lobe("fan", 0.1, 0.16, 0.008, 33, at=(0.17, 0.0), rag=0.3)]
+    pale += _crumbs(rng, 50, 0.22, 0.15)
+    metal.export_baked("sawdust_heaps", [(merged("Wet", wet), "sawdust_damp"), (damp, None),
+                                         (merged("Pale", pale), "sawdust_dry")], size=1024, recalc_normals=True)
+
+
 def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None, seg=14, drift=None, t=0.0006, nv=2):
     """A plane shaving (#1511: thin helices read "chain"): a ribbon `w` wide (along its curl's axis, x) and `t` thick
     (#1552, U12's critic: at 1.2 mm the curls read "pasta": a plane's shaving is a few tenths of a mm),
@@ -967,15 +1118,19 @@ def shavings():
         y0 = 0.012 * core * rng.uniform(0.0, 1.0)
         long_ = rng.random() < 0.45
         k_ = rng.choice((0.55, 0.8, 1.0, 1.0, 1.35, 1.8))   # a size: chips to big curls
-        bits.append(_ribbon(rng, (x0, y0, z0), w=rng.uniform(0.014, 0.034) * k_, r0=rng.uniform(0.008, 0.02) * k_,
+        # (#1692, U15's critic: "too thick and too regular": narrower ribbons, a jack plane's, 1-2.4 cm)
+        bits.append(_ribbon(rng, (x0, y0, z0), w=rng.uniform(0.010, 0.024) * k_, r0=rng.uniform(0.008, 0.02) * k_,
                             turns=rng.uniform(0.8, 1.4) if long_ else rng.uniform(1.4, 2.4), flat=rng.uniform(0.3, 0.55), tilt=rng.uniform(-12, 12), seg=7))
     offcuts = [moved(grained(box("o", [rng.uniform(0.12, 0.34), 0.028, rng.uniform(0.05, 0.14)], (0, 0, 0), bevel=0.005)), rng.uniform(0, 180), (0, 1, 0),
                      at=(rng.uniform(-0.5, 0.5) * SX, 0.014, rng.uniform(-0.4, 0.4) * SZ)) for k in range(4)]
     # (#1552, U12's critic: "pasta, all one size"): the fine layer between them, chips and a pale dust, thickest at the patch.
     fine = _fine("Fine", rng, 150, lambda r_: (max(-0.5, min(0.5, r_.gauss(0, 0.22))) * SX, max(-0.5, min(0.5, r_.gauss(0, 0.22))) * SZ),
                  dust=((0.32, 0.2, (0.05, 0.02)), (0.2, 0.14, (-0.38, -0.12)), (0.16, 0.12, (0.42, 0.15))))
-    metal.export_baked("shavings", [(merged("Curls", bits), "shaving"), (merged("Offcuts", offcuts), "pine_rough"), (fine, "shaving_deep")],
-                       size=512, recalc_normals=True)
+    # (#1675, U14's critic: the chips "flat grey-white flakes, confetti" in every view: the fine layer is drawn, for the rng,
+    # and left out; the curls carry the floor.)
+    del fine
+    metal.export_baked("shavings", [(merged("Curls", bits), "shaving"), (merged("Offcuts", offcuts), "pine_rough")],
+                       size=1024, recalc_normals=True, fill=True)
 
 
 def lids_leaning():
@@ -1141,9 +1296,30 @@ def linens():
                                   (merged("Pile", pile), "linen_white"), (merged("Satin", [satin, ruffle]), "satin")], size=1024, recalc_normals=True)
 
 
+def _text(name, body, size, x, y, z, align="LEFT", clip=None):
+    """A line of type (#1757): Blender's own font as a thin solid, its baseline at (x, y) on the plane z, facing +z;
+    `clip` drops every glyph past that x (dot leaders run to the price)."""
+    import bpy
+    cu = bpy.data.curves.new(name, "FONT")
+    cu.body, cu.size, cu.extrude, cu.align_x = body, size, 0.0003, align
+    cu.resolution_u = 2   # (a 1 cm letter needs few curve steps: at 12 the list was 177k triangles)
+    ob = bpy.data.objects.new(name, cu)
+    bpy.context.scene.collection.objects.link(ob)
+    me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    p = Part(name, smooth=False)
+    p.verts = [(v.co.x + x, v.co.y + y, v.co.z + z) for v in me.vertices]
+    p.faces = [list(f.vertices) for f in me.polygons if clip is None or max(me.vertices[i].co.x + x for i in f.vertices) < clip]
+    ob.to_mesh_clear()
+    bpy.data.objects.remove(ob)
+    return p
+
+
 def price_board():
-    """The price list on its easel (N.price_board): three pine legs and a ledge, a black board leant on them in a pine
-    frame, the prices chalked in lines (each a run of words, dot leaders, a price), a heading underlined."""
+    """The price list on its easel (N.price_board): three pine legs and a ledge, the undertaker's printed price list in a
+    black frame stood on it: a cream sheet, its heading in big type over a double rule, the lines in small type (words, dot
+    leaders, a price), a rule and a line of small print at its foot."""
+    # (#1757, U20's critic: the chalked black board read "a chalk menu / timetable on an easel": the trade's lists were
+    # printed (Crane, Breed & Co.'s), so a framed printed sheet, the same two members; the ink fine and dense, not chalk.)
     W, H, T = N.PRICE_BOARD
     foot = N.PRICE_FOOT
     lean = math.degrees(math.atan2(0.1, 1.62))
@@ -1154,36 +1330,37 @@ def price_board():
 
     def tilt(p):
         return moved(p, lean, (1, 0, 0), at=(0, 0, 0))
-    board = box("Board", [W - 0.04, H - 0.04, T * 0.6], (0, foot + H * 0.5, 0.04), bevel=0.002)
-    frame = merged("Frame", [box("t", [W, 0.03, T], (0, foot + H - 0.015, 0.04), bevel=0.003), box("b", [W, 0.03, T], (0, foot + 0.015, 0.04), bevel=0.003),
-                             box("l", [0.03, H, T], (-W * 0.5 + 0.015, foot + H * 0.5, 0.04), bevel=0.003), box("r", [0.03, H, T], (W * 0.5 - 0.015, foot + H * 0.5, 0.04), bevel=0.003)])
-    rng = random.Random(31)
-    chalk = []
-    zf = 0.04 + T * 0.3 + 0.0015
-    y = foot + H - 0.09
-    for k, (text, tw) in enumerate(N.PRICE_LINES):
-        if text == "head":
-            x = -tw * 0.5
-            for w_ in (0.12, 0.2, 0.1):
-                chalk.append(box("h", [w_, 0.03, 0.002], (x + w_ * 0.5, y, zf)))
-                x += w_ + 0.03
-            chalk.append(box("u", [tw, 0.005, 0.002], (0, y - 0.03, zf)))
-            y -= 0.085
-            continue
-        x = -W * 0.5 + 0.06
-        end = x + tw * 0.75
-        while x < end:
-            w_ = min(rng.uniform(0.03, 0.09), end - x)
-            chalk.append(box("w", [w_, 0.016, 0.002], (x + w_ * 0.5, y, zf)))
-            x += w_ + 0.018
-        while x < W * 0.5 - 0.17:
-            chalk.append(box("d", [0.005, 0.005, 0.002], (x, y - 0.006, zf)))
-            x += 0.02
-        for j, w_ in enumerate((0.012, 0.03, 0.006, 0.025)):
-            chalk.append(box("n", [w_, 0.02 if j != 2 else 0.005, 0.002], (W * 0.5 - 0.14 + 0.035 * j, y if j != 2 else y - 0.007, zf)))
-        y -= 0.063
-    metal.export_baked("price_board", [(merged("Easel", legs), "pine_raw"), (tilt(board), "chalkboard"), (tilt(frame), "pine_raw"), (tilt(merged("Chalk", chalk)), "chalk")],
-                       size=1024, recalc_normals=True)
+    M = 0.05   # the frame's moulding
+    zc = 0.04
+    back = box("Back", [W - 0.02, H - 0.02, T * 0.5], (0, foot + H * 0.5, zc - T * 0.2), bevel=0.002)
+    sheet = box("Sheet", [W - 2 * M + 0.004, H - 2 * M + 0.004, 0.002], (0, foot + H * 0.5, zc + T * 0.1), bevel=0.0)
+    frame = merged("Frame", [box("t", [W, M, T], (0, foot + H - M * 0.5, zc), bevel=0.006), box("b", [W, M, T], (0, foot + M * 0.5, zc), bevel=0.006),
+                             box("l", [M, H - 2 * M, T], (-W * 0.5 + M * 0.5, foot + H * 0.5, zc), bevel=0.006),
+                             box("r", [M, H - 2 * M, T], (W * 0.5 - M * 0.5, foot + H * 0.5, zc), bevel=0.006),
+                             box("bt", [W - 2 * M, 0.008, 0.008], (0, foot + H - M - 0.004, zc + T * 0.5), bevel=0.002),
+                             box("bb", [W - 2 * M, 0.008, 0.008], (0, foot + M + 0.004, zc + T * 0.5), bevel=0.002)])
+    # (#1757, U21's round 1: blocks of ink read "a redacted form or barcode": real type, Blender's own font, cut flat on
+    # the sheet: a heading, a line under it, the prices with dot leaders, the terms at the foot.)
+    zf = zc + T * 0.1 + 0.0011
+    L, R = -W * 0.5 + M + 0.025, W * 0.5 - M - 0.025
+    y = foot + H - M - 0.075
+    ink = [_text("h", "PRICE LIST", 0.062, 0.0, y, zf, "CENTER")]
+    y -= 0.036
+    ink.append(_text("s", "Coffins, Caskets & Funeral Furnishings", 0.019, 0.0, y, zf, "CENTER"))
+    y -= 0.018
+    ink += [box("r1", [R - L, 0.003, 0.0008], (0, y, zf)), box("r2", [R - L, 0.0012, 0.0008], (0, y - 0.006, zf))]
+    y -= 0.042
+    for (text, _tw), price in zip(N.PRICE_LINES[1:], N.PRICE_FIGURES):
+        ink.append(_text("w", text + " " + "." * 45, 0.021, L, y, zf, clip=R - 0.085))
+        ink.append(_text("n", price, 0.021, R, y, zf, "RIGHT"))
+        y -= 0.046
+    ink.append(box("r3", [(R - L) * 0.4, 0.002, 0.0008], (0, y + 0.012, zf)))
+    y -= 0.016
+    ink.append(_text("f", "Terms cash. Orders by telegraph", 0.015, 0.0, y, zf, "CENTER"))
+    ink.append(_text("g", "attended to day or night.", 0.015, 0.0, y - 0.019, zf, "CENTER"))
+    board = merged("Board", [back, frame])
+    metal.export_baked("price_board", [(merged("Easel", legs), "pine_raw"), (tilt(board), "ebonised"), (tilt(sheet), "paper"),
+                                       (tilt(merged("Print", ink)), "ink_print")], size=1024, recalc_normals=True)
 
 
 def handle_board():
@@ -1277,7 +1454,7 @@ def coffin_half():
     # a box just made; the kit draws its members from here.)
     box_ = [_base(N.HEX, "pine_fresh")] + [w for i, w in enumerate(_walls(N.HEX, N.HEX_H, "pine_fresh")) if i in N.HALF_WALLS]
     metal.export_baked("coffin_half", box_ + [(merged("Clamps", jaws + screws), "maple"), (merged("Screws", bar), "cast_iron"), (merged("Curls", curls), "shaving")],
-                       size=1024, recalc_normals=True)
+                       size=1024, recalc_normals=True, fill=True)
 
 
 def clamp_rack():
@@ -1428,20 +1605,50 @@ def bench_tools():
     for k in range(4):   # chisel and gouge handles stood in it, a saw's handle up its back
         wood2.append(lathe("th", [(0.0, 0.0), (0.012, 0.0), (0.014, 0.08), (0.0, 0.1)], 8, at=(-0.75 + 0.06 * k, S + 0.1, -0.05 + 0.03 * (k % 2))))
     wood2.append(box("sh", [0.11, 0.12, 0.024], (-0.45, S + 0.17, -0.05), bevel=0.01))
-    jp, ji = _plane((0.25, S, -0.12), L=0.62, H=0.07, W=0.07)
+    # (#1702, U16's critic: "a bare stretcher frame" where the target's lower shelf is "piled with planes and offcuts": the
+    # shelf lay in the top's shadow with a tote and one plane on it. Now piled the length of it, in fresh pine that takes
+    # what light gets under: coffin boards stacked along its back running out past its east end between the legs, a
+    # jointer on a heap of offcuts in front, a fore plane on its side, a box of short ends, curls over all of it.)
+    rng_u = random.Random(1702)
+    jp, ji = _plane((0.27, S + 0.049, 0.13), L=0.62, H=0.07, W=0.07)   # on the offcut heap's front (two boards under it)
     planes.append(jp)
     iron.append(ji)
-    under_off = [moved(grained(box("o", [rng.uniform(0.35, 0.7), 0.026, rng.uniform(0.08, 0.16)], (0, 0, 0), bevel=0.004)), rng.uniform(-8, 8), (0, 1, 0),
-                       at=(0.62 + rng.uniform(-0.05, 0.05), S + 0.013 + 0.026 * k, 0.1 + rng.uniform(-0.04, 0.04))) for k in range(5)]
-    oilcan = [lathe("oc", [(0.0, 0.0), (0.05, 0.0), (0.05, 0.08), (0.02, 0.11), (0.006, 0.17), (0.0, 0.17)], 14, at=(0.0, S, 0.12))]
+    fp, fi = _plane((0.0, 0.0, 0.0), L=0.46, H=0.068, W=0.068)
+    planes.append(moved(moved(fp, 90.0, (1, 0, 0)), 6.0, (0, 1, 0), at=(-0.3, S + 0.034, 0.14)))   # on its side, its sole to the room
+    iron.append(moved(moved(fi, 90.0, (1, 0, 0)), 6.0, (0, 1, 0), at=(-0.3, S + 0.034, 0.14)))
+    under_off = []
+    y = S
+    for k in range(7):   # coffin boards along the back, the top ones longest, out past the east legs
+        ln, w, t_ = rng_u.uniform(1.25, 1.6) + 0.08 * k, rng_u.uniform(0.15, 0.18), 0.022
+        under_off.append(moved(grained(box("bd", [ln, t_, w], (0, 0, 0), bevel=0.003)), rng_u.uniform(-1.0, 1.0), (0, 1, 0),
+                               at=(1.12 - ln * 0.5 + rng_u.uniform(-0.03, 0.06), y + t_ * 0.5, -0.08 + rng_u.uniform(-0.01, 0.01))))   # (clear of the back legs, z -0.3..-0.2)
+        y += t_ + 0.001
+    under_heap = []
+    for k in range(4):   # a heap of offcuts under the jointer, the plane's bed
+        under_heap.append(moved(grained(box("o", [rng_u.uniform(0.5, 0.75), 0.024, rng_u.uniform(0.09, 0.14)], (0, 0, 0), bevel=0.004)),
+                                rng_u.uniform(-10, 10), (0, 1, 0), at=(0.3 + rng_u.uniform(-0.06, 0.06), S + 0.012 + 0.0245 * min(k, 1), 0.135 + rng_u.uniform(-0.02, 0.02))))
+    for k in range(9):   # short ends tossed in at the east end, some on edge
+        e = rng_u.random() < 0.35
+        sz_ = [rng_u.uniform(0.1, 0.28), rng_u.uniform(0.02, 0.05), rng_u.uniform(0.05, 0.12)]
+        o = grained(box("e", sz_, (0, 0, 0), bevel=0.004))
+        if e:
+            o = moved(o, 90.0, (1, 0, 0))
+        hh = (sz_[2] if e else sz_[1]) * 0.5
+        under_heap.append(moved(o, rng_u.uniform(0, 180), (0, 1, 0), at=(0.86 + rng_u.uniform(-0.08, 0.08), S + hh + 0.03 * (k // 3), 0.08 + rng_u.uniform(-0.04, 0.04))))
+    oilcan = [lathe("oc", [(0.0, 0.0), (0.05, 0.0), (0.05, 0.08), (0.02, 0.11), (0.006, 0.17), (0.0, 0.17)], 14, at=(-0.96, S, 0.12))]
     under_curls = [_ribbon(rng, (rng.uniform(-0.2, 0.9), S, rng.uniform(-0.2, 0.2)), flat=0.4) for _ in range(9)]
     under_curls += [_chip(rng, (rng.uniform(-1.0, 1.0), S, rng.uniform(-0.22, 0.22))) for _ in range(30)]
+    top_y = S + 7 * 0.023
+    for _ in range(16):   # fallen through onto the boards and the heap, and on the shelf's front
+        x, z = rng_u.uniform(-0.25, 1.1), rng_u.uniform(-0.2, 0.2)
+        yy = top_y if z < -0.02 and x > 1.12 - 1.25 else (S + 0.05 if 0.0 < x < 0.6 and z > 0.05 else S)
+        under_curls.append(_ribbon(rng_u, (x, yy, z), w=rng_u.uniform(0.014, 0.026), r0=rng_u.uniform(0.008, 0.016), turns=rng_u.uniform(0.8, 1.8), flat=0.45, seg=10))
     metal.export_baked("bench_tools", [(board, "pine_fresh"), (plane, "maple"), (merged("Iron", iron), "steel"), (merged("Square", [stock_sq]), "coffin_wood"),
                                        (mallet, "maple"), (merged("Offcuts", offcuts), "pine_rough"), (merged("Curls", curls), "shaving"),
                                        (merged("Planes", planes), "maple"), (merged("Handles", wood2), "maple"), (merged("Tin", tin), "tin"),
                                        (merged("Nails", nails + oilcan), "japanned"), (merged("Top", top), "bench_oak"), (merged("Shelf", shelf), "pine_worn"),
-                                       (merged("Tote", tote), "pine_worn"), (merged("UnderOffcuts", under_off), "pine_rough"),
-                                       (merged("UnderCurls", under_curls), "shaving")] + frame, size=1024, recalc_normals=True)
+                                       (merged("Tote", tote), "pine_worn"), (merged("UnderOffcuts", under_off), "pine_fresh"), (merged("UnderHeap", under_heap), "pine_raw"),
+                                       (merged("UnderCurls", under_curls), "shaving")] + frame, size=1024, recalc_normals=True, fill=True)
 
 
 def coffin_bench():
@@ -1456,27 +1663,47 @@ def coffin_bench():
     curls = [_ribbon(rng, (rng.uniform(-0.35, 0.4), WALL + 0.001, rng.uniform(-0.06, 0.06)), flat=0.4) for _ in range(6)]
     curls += [_chip(rng, (rng.uniform(-0.4, 0.4), WALL + 0.001, rng.uniform(-0.08, 0.08))) for _ in range(14)]
     metal.export_baked("coffin_bench", box_ + [(merged("Clamps", [jaws, screws]), "maple"), (merged("Curls", curls), "shaving")],
-                       size=1024, recalc_normals=True)
+                       size=1024, recalc_normals=True, fill=True)
 
 
 # === U10 (#1520) ==================================================================================================
-def _saw(name, x, top, length=0.6, heel=0.12, toe=0.05, z=0.004, t=0.0012, nuts=None):
+def _saw(name, x, top, length=0.6, heel=0.12, toe=0.05, z=0.004, t=0.0012, nuts=None, teeth_line=None, pitch=0.005, depth=0.004, gullet=None):
     """A panel saw hung by its handle (Disston's No. 7, the 1880s joiner's): a steel blade `length` long tapering from the
     heel to the toe, its teeth along +x, hanging down from `top`; a beech handle, closed (a loop round its hand hole),
     over the blade's heel. Returns (blade, handle), the blade's face on the wall plane z.
     (#1552, U12's critic: the saws "flat cut-outs": teeth 4 mm deep at a 5 mm pitch (U10's 3 mm every 24 read as a straight
     edge), the back skewed, a fuller handle with its horns, and three brass saw nuts through the cheek into `nuts`.)"""
-    teeth = []
-    n = int(length / 0.005)
-    for k in range(n + 1):
-        y = top - 0.05 - length * k / n
-        teeth.append((x + heel * 0.5 - (0.004 if k % 2 else 0.0), y))
+    # (#1702: `slab` fans its faces from the outline's middle, so on a 0.6 m blade the notches away from the middle folded
+    # over and filled in: the teeth never drew, at any size. The blade is cut to the teeth's root line now, and each tooth
+    # is its own small triangle.)
+    n = int(length / pitch)
+    n += n % 2   # end on a tip
+    ys = [top - 0.05 - length * k / n for k in range(n + 1)]
+    tip, root = x + heel * 0.5, x + heel * 0.5 - depth
     back = []
     for k in range(9):
         f = 1 - k / 8
         back.append((x - heel * 0.5 + (heel - toe) * f - 0.008 * math.sin(math.pi * f), top - 0.05 - length * f))   # the skew-back
-    outline = teeth + back
-    blade = slab(name, outline, z, z + t)
+    body = slab(name, [(root, ys[0]), (root, ys[-1])] + back, z, z + t)
+    teeth = []
+    for k in range(0, n + 1, 2):
+        lo, hi = ys[min(k + 1, n)], ys[max(k - 1, 0)]
+        tri = [(root, hi), (root, lo), (tip, ys[k])] if k not in (0, n) else ([(root, ys[0]), (root, ys[1]), (tip, ys[0])] if k == 0 else [(root, ys[n - 1]), (root, ys[n]), (tip, ys[n])])
+        teeth.append(slab(name + "k", tri, z - 0.0003, z + t + 0.0003))
+    if teeth_line is not None:
+        # (#1675, U14's critic: "no visible teeth, no shine of steel": the filed tooth line bright, the teeth and a strip
+        # along their roots over both faces of the blade, a hair proud of them; #1692: 9 mm didn't show at room light: 16)
+        band = max(0.016, depth + 0.006)
+        inner = tip - band
+        teeth_line.extend(teeth)
+        teeth_line.append(slab(name + "t", [(root, ys[0]), (root, ys[-1]), (inner, ys[-1]), (inner, ys[0])], z - 0.0003, z + t + 0.0003))
+        if gullet is not None:
+            # (#1702, U16's critic: "no teeth visible": a dark line where the set and the filing end, under the bright band,
+            # so the tooth line reads as an edge against the grey blade from the room)
+            gullet.append(slab(name + "g", [(inner, ys[0]), (inner, ys[-1]), (inner - 0.003, ys[-1]), (inner - 0.003, ys[0])], z - 0.0004, z + t + 0.0004))
+        blade = body
+    else:
+        blade = merged(name, [body] + teeth)
     hx, hy = x, top - 0.02
     s_ = 1.2
     loop = [(hx - 0.045 * s_, hy - 0.06 * s_), (hx + 0.05 * s_, hy - 0.065 * s_), (hx + 0.06 * s_, hy + 0.01 * s_), (hx + 0.035 * s_, hy + 0.065 * s_),
@@ -1528,9 +1755,12 @@ def tool_rack():
         lids.append(grained(slab("l", outline, T + 0.002, T + 0.009), (0.0, 1.0, 0.0)))   # (#1547) its grain down its length
         peg(cx, 0.0, 0.05)
     # Two panel saws, a rip and a crosscut.
-    nuts = []
+    # (#1702, U16's critic: "grey steel, no teeth visible": 4 mm teeth are ~1 px from the room. A rip saw's teeth (4.5 ppi)
+    # and a crosscut's drawn coarse, 7 and 6 mm deep, their gullets a dark line under the filed band.)
+    nuts, teeth, gullets = [], [], []
     for k, cx in enumerate((-0.32, -0.1)):
-        bl, hd = _saw("s", cx, 0.03, length=(0.62, 0.55)[k], heel=(0.13, 0.12)[k], nuts=nuts)
+        bl, hd = _saw("s", cx, 0.03, length=(0.62, 0.55)[k], heel=(0.13, 0.12)[k], nuts=nuts, teeth_line=teeth,
+                      pitch=(0.0056, 0.0045)[k], depth=(0.007, 0.006)[k], gullet=gullets)
         blades.append(bl)
         wood.append(hd)
         peg(cx, 0.0, 0.06)
@@ -1570,9 +1800,9 @@ def tool_rack():
     steel += [ij, is_]
     metal.export_baked("tool_rack", [(rail, "pine_raw"), (merged("Pegs", pegs), "turned_wood"), (merged("Shelf", shelf), "pine_raw"),
                                      (merged("Templates", lids), "pine_fresh"), (merged("Wood", wood + [pj, ps]), "maple"),
-                                     (merged("Steel", steel), "steel"), (merged("Blades", blades), "saw_hung"), (merged("Strap", leather), "leather"),
+                                     (merged("Steel", steel), "steel"), (merged("Blades", blades), "saw_hung"), (merged("Teeth", teeth), "saw_teeth"), (merged("Gullets", gullets), "japanned"), (merged("Strap", leather), "leather"),
                                      (merged("Nuts", nuts), "brass")],
-                       size=1024, recalc_normals=True)
+                       size=1024, recalc_normals=True, fill=True)
 
 
 def coffin_carcass():
@@ -1603,7 +1833,7 @@ def coffin_carcass():
     curls = [_ribbon(rng, (rng.uniform(-0.5, 0.7), WALL + 0.001, rng.uniform(-0.1, 0.1)), flat=0.4) for _ in range(10)]
     metal.export_baked("coffin_carcass", box_ + [(merged("Clamps", [jaws, screws]), "maple"), (merged("Iron", bar), "iron_grey"),
                                                 (merged("Blade", [saw[0]]), "saw_steel"), (merged("SawGrip", [saw[1]]), "maple"), (merged("Nuts", [saw[2]]), "brass"),
-                                                (merged("Curls", curls), "shaving")], size=1024, recalc_normals=True)
+                                                (merged("Curls", curls), "shaving")], size=1024, recalc_normals=True, fill=True)
 
 
 # === U11 (#1540) ==================================================================================================
@@ -1678,8 +1908,9 @@ def shavings_drift():
                 return x, z
     fine = _fine("Fine", rng, 110, spot, dust=((0.36, 0.13, (0.0, 0.34)), (0.18, 0.1, (-0.3, 0.42))),
                  y_at=lambda x, z: max(0.0, _drift_y(x, z, ph)[0] - 0.004))
-    metal.export_baked("shavings_drift", [(heap, "shaving_deep"), (merged("Curls", curls), "shaving"), (merged("Strays", strays), "shaving"),
-                                          (fine, "shaving_deep")], size=512, recalc_normals=True)
+    del fine   # (#1675: "confetti": drawn for the rng, left out)
+    metal.export_baked("shavings_drift", [(heap, "shaving_deep"), (merged("Curls", curls), "shaving"), (merged("Strays", strays), "shaving")],
+                       size=1024, recalc_normals=True, fill=True)
 
 
 def saw_horse():
@@ -1802,7 +2033,8 @@ def floor_litter():
     def spot(r_):
         t = r_.choices([c[0] for c in clumps], [c[1] for c in clumps])[0] + r_.gauss(0.0, 0.12)   # (#1652: by each clump's weight)
         return t * L * 0.5, path(t) + r_.gauss(0.0, Wd * 0.2)
-    fine = _fine("Fine", rng, 160, spot, y_at=y_at, dust=tuple((0.14 + 0.1 * wt, 0.09 + 0.05 * wt, (tc * L * 0.5, path(tc))) for tc, wt in clumps if wt >= 0.7))
+    fine = _fine("Fine", rng, 160, spot, y_at=y_at,  # (#1675: "confetti": drawn for the rng (the offcuts after it), left out)
+        dust=tuple((0.14 + 0.1 * wt, 0.09 + 0.05 * wt, (tc * L * 0.5, path(tc))) for tc, wt in clumps if wt >= 0.7))
     for k in range(2):   # the shoulders' tapered offcuts: long thin wedges of the side boards, 28 mm
         ln, wa = rng.uniform(0.3, 0.55), rng.uniform(0.05, 0.09)
         wedge = grained(slab("w", [(0.0, 0.0), (ln, 0.0), (ln, wa), (0.0, 0.01)], -0.014, 0.014, bevel=0.003))
@@ -1820,15 +2052,108 @@ def floor_litter():
         t = rng.uniform(-0.8, 0.8)
         nails.append(moved(box("n", [0.05, 0.004, 0.004], (0, 0.002, 0)), rng.uniform(0, 360), (0, 1, 0), at=(t * L * 0.5, 0.0, path(t) + rng.gauss(0.0, 0.12))))
     metal.export_baked("floor_litter", [(board, "pine_heart"), (merged("Curls", curls), "shaving"), (merged("Offcuts", offcuts), "pine_heart"),
-                                        (merged("Ends", ends), "pine_rough"), (merged("Nails", nails), "cast_iron"), (fine, "shaving_deep")],
-                       size=512, recalc_normals=True)
+                                        (merged("Ends", ends), "pine_rough"), (merged("Nails", nails), "cast_iron")],
+                       size=1024, recalc_normals=True, fill=True)
+
+
+# === The parlour's wall: the hair wreath and the mirror in crape (#1709) =============================================
+def _frame(name, w, h, rail, depth, slip=0.012):
+    """A moulded picture frame in prop space (x across, y up, its back on z 0): four rails, a gilt slip inside."""
+    rails = [box("t", [w, rail, depth], (0, h * 0.5 - rail * 0.5, depth * 0.5), bevel=0.006),
+             box("b", [w, rail, depth], (0, -h * 0.5 + rail * 0.5, depth * 0.5), bevel=0.006),
+             box("l", [rail, h - 2 * rail, depth], (-w * 0.5 + rail * 0.5, 0, depth * 0.5), bevel=0.006),
+             box("r", [rail, h - 2 * rail, depth], (w * 0.5 - rail * 0.5, 0, depth * 0.5), bevel=0.006)]
+    iw, ih = w - 2 * rail, h - 2 * rail
+    gilt = [box("s", [iw, slip, 0.01], (0, ih * 0.5 - slip * 0.5, depth - 0.006)), box("s", [iw, slip, 0.01], (0, -ih * 0.5 + slip * 0.5, depth - 0.006)),
+            box("s", [slip, ih - 2 * slip, 0.01], (-iw * 0.5 + slip * 0.5, 0, depth - 0.006)), box("s", [slip, ih - 2 * slip, 0.01], (iw * 0.5 - slip * 0.5, 0, depth - 0.006))]
+    return (merged(name, rails), "coffin_wood"), (merged(name + "Slip", gilt), "brass_old")
+
+
+def hair_wreath():
+    """The hair wreath under glass (#1181; U17's critic: "a red square"): a deep walnut shadow box, a gilt slip, a cream
+    silk ground, and on it the wreath as the mourning workers made it: a horseshoe open at the top, of loops of a family's
+    hair worked over wire (each loop a petal), mid brown, with five flowers of fairer hair and a bow at its foot."""
+    W = N.WREATH_W
+    frame, slip = _frame("Frame", W, W, 0.06, 0.07)
+    # (#1721, U18's critic: "the palette inverted: a light frame and a white mat with a dark wreath; the reference a dark
+    # frame and dark ground with a pale wreath": the mourning frame ebonised, the ground black velvet, the hair fair.)
+    frame = (frame[0], "ebonised")
+    ground = (box("Ground", [W - 0.1, W - 0.1, 0.006], (0, 0, 0.012)), "velvet_black")
+    rng = random.Random(1709)
+    loops, flowers = [], []
+    R = 0.17
+    for k in range(64):
+        a = math.radians(115 + k * (310 / 63))   # from beside the top gap round the bottom to the other side
+        for ring, out in ((R - 0.022, -1), (R, 1), (R + 0.022, 1)):
+            ln = rng.uniform(0.026, 0.036)
+            wd = rng.uniform(0.008, 0.012)
+            tilt = a + out * rng.uniform(0.3, 0.9) * (1 if k % 2 else -1)
+            cx, cy = math.cos(a) * ring, math.sin(a) * ring
+            pts = []
+            for j in range(11):
+                t = j / 10 * 2 * math.pi
+                u, v = (1 - math.cos(t)) * 0.5 * ln, math.sin(t) * wd * 0.5
+                pts.append((cx + math.cos(tilt) * u - math.sin(tilt) * v, cy + math.sin(tilt) * u + math.cos(tilt) * v, 0.03 + 0.008 * math.sin(t * 0.5)))
+            loops.append(tube("l", pts, [0.0024] * len(pts), 5))
+    for a in (150, 205, 270, 335, 30):
+        fx, fy = math.cos(math.radians(a)) * R, math.sin(math.radians(a)) * R
+        for p_ in range(7):
+            t0 = p_ / 7 * 2 * math.pi
+            pts = [(fx + math.cos(t0 + d * 0.5) * 0.028 * math.sin(d * math.pi / 2), fy + math.sin(t0 + d * 0.5) * 0.028 * math.sin(d * math.pi / 2), 0.042 + 0.006 * math.sin(d * math.pi / 2))
+                   for d in np.linspace(0, 2, 9)]
+            flowers.append(tube("f", pts, [0.0028] * len(pts), 5))
+        flowers.append(blob("c", (fx, fy, 0.046), (0.01, 0.01, 0.006), rings=3, sides=6))
+    for s_ in (-1, 1):   # the bow at its foot
+        pts = [(0, -R, 0.045), (s_ * 0.03, -R + 0.02, 0.048), (s_ * 0.05, -R, 0.046), (s_ * 0.03, -R - 0.016, 0.046), (0, -R, 0.045)]
+        flowers.append(tube("bow", pts, [0.004] * 5, 6))
+        flowers.append(tube("end", [(0, -R, 0.045), (s_ * 0.02, -R - 0.05, 0.044), (s_ * 0.03, -R - 0.09, 0.043)], [0.0035] * 3, 6))
+    metal.export_baked("hair_wreath", [frame, slip, ground, (merged("Wreath", loops), "hair_fair"), (merged("Flowers", flowers), "hair_flaxen")],
+                       size=1024, recalc_normals=True, fill=True)
+
+
+def crape_mirror():
+    """A parlour glass draped in crape (#1709; the period's custom, the house's mirrors covered while the dead lay in it):
+    a walnut frame with a gilt slip, black crepe brought over its top and swagged across the glass, its two tails falling
+    down the sides past the frame's foot, gathered at the corners in rosettes."""
+    w, h = N.MIRROR_W, N.MIRROR_H
+    frame, slip = _frame("Frame", w, h, 0.07, 0.035)
+    top = h * 0.5
+    zf = 0.045
+    rng = random.Random(1710)
+    ph = [rng.uniform(0, 6.28) for _ in range(4)]
+
+    def over(u, v):   # over the top rail from behind, down its face
+        x = -w * 0.5 - 0.01 + u * (w + 0.02)
+        a = v * math.pi * 0.5
+        return (x, top - 0.01 + math.sin(a) * 0.022 + 0.004 * math.sin(u * 23 + ph[0]), 0.004 + (zf - 0.004) * (1 - math.cos(a)) + 0.0)
+
+    def swag(u, v):   # swagged across the glass: deepest in the middle, folds gathered to the corners
+        x = (-w * 0.5 + 0.03 + u * (w - 0.06))
+        sag = 0.05 + 0.15 * math.sin(math.pi * u)
+        fold = math.sin(u * 9 * math.pi + ph[1]) ** 2 * (0.004 + 0.014 * v)
+        return (x, top - 0.01 - v * sag + 0.008 * math.sin(u * 17 + ph[2]) * v, zf + fold + 0.004 * v)
+
+    def tail(s_):
+        def f(u, v):
+            spread = 0.09 + 0.05 * v
+            x = s_ * (w * 0.5 - 0.035) + (u - 0.5) * spread
+            fold = math.sin(u * 4 * math.pi + v * 2 + ph[3]) * (0.004 + 0.01 * v)
+            return (x, top - 0.02 - v * (h + 0.14) - 0.02 * math.sin(u * math.pi) * v, zf + 0.008 + fold)
+        return f
+
+    crape = [skin("over", over, 40, 3, 0.0018), skin("swag", swag, 60, 8, 0.0018), skin("tl", tail(-1), 10, 16, 0.0018), skin("tr", tail(1), 10, 16, 0.0018)]
+    roses = [blob("rose", (s_ * (w * 0.5 - 0.035), top - 0.025, zf + 0.025), (0.045, 0.045, 0.022), rings=5, sides=12, noise=0.35, seed=k)
+             for k, s_ in enumerate((-1, 1))]
+    metal.export_baked("crape_mirror", [frame, slip, (merged("Crape", crape), "crepe"), (merged("Rosettes", roses), "crepe")],
+                       size=1024, recalc_normals=True)
 
 
 JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern,
         "ice_tools": ice_tools, "melt_sawdust": melt_sawdust, "shavings": shavings, "lids_leaning": lids_leaning,
         "zinc_pail": zinc_pail, "linens": linens, "price_board": price_board, "handle_board": handle_board, "coffin_half": coffin_half, "clamp_rack": clamp_rack,
         "bench_tools": bench_tools, "boards_leaning": boards_leaning, "tool_rack": tool_rack, "coffin_carcass": coffin_carcass,
-        "shavings_drift": shavings_drift, "saw_horse": saw_horse, "broom": broom, "floor_litter": floor_litter, "coffin_bench": coffin_bench}
+        "shavings_drift": shavings_drift, "saw_horse": saw_horse, "broom": broom, "floor_litter": floor_litter, "coffin_bench": coffin_bench,
+        "hair_wreath": hair_wreath, "crape_mirror": crape_mirror, "sawdust_heaps": sawdust_heaps}
 
 
 def build():

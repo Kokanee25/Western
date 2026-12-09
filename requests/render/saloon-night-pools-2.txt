@@ -1,0 +1,4 @@
+# #1768 round 2: the lamps at energy x3 (round 1's x1.4 left the pools dim) and the fill at gain 0.55 (~0.12): grade A, A with the lamps x0.75, and none; the render CPU against the lamps as main has them (falloff 1.2, full reach).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,man_close,gallery --variants=A:grade=1;A_dim:grade=1,lamp.energy=0.75;now:grade=0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b_cpu --views=bar_room_night,gallery --cpu --variants=A:grade=1;main_lamps:grade=1,lamp.falloff=1.2,lamp.reach=1.3333
+@post 1768

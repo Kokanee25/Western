@@ -47,6 +47,14 @@ func after_each() -> void:
 	Settings.people_bands = Settings.PEOPLE_BANDS
 	HumanBody.flat_skeleton = true
 	HumanBody.flat_pose = true
+	HumanBody.lean_pose = true
+	HumanBody.quiet_fingers = true
+	HumanBody.native_pose = true
+	PeopleTick.cap_on = true
+	PeopleTick.cap_far_on = true
+	(load("res://config/people_tick.tres") as PeopleTickTuning).cap_middle = 6  # (the game's, #1735)
+	(load("res://config/people_tick.tres") as PeopleTickTuning).full_cap = 6
+	(load("res://config/people_tick.tres") as PeopleTickTuning).aim_needs_sights = true  # (the cap's test clears it)
 	world.queue_free()
 	await physics_frames(2)
 
@@ -127,7 +135,7 @@ func test_a_switch_off_is_still_his_own() -> void:
 ## blood runs), stepped on the workers and again on one thread: every number the same. Each has his
 ## senses, so they look at each other (sixty-people step 5): every bone of every skeleton standing
 ## and what each makes of the others standing the same too.
-func _run(threads: bool) -> Array:
+func _run(threads: bool, shove := false) -> Array:
 	Settings.people_threads = threads
 	PeopleGrid.invalidate()
 	var men: Array[HumanBody] = []
@@ -151,7 +159,14 @@ func _run(threads: bool) -> Array:
 		man.take_bullet(man.parts[seg], at - dir * 0.15, dir, joules, t.bullet_diameter * 0.5, t.bullet_mass, 5.0)
 	men[2].set_pose(&"aim")
 	men[4].set_pose(&"crouch")
-	await physics_frames(90)
+	await physics_frames(80 if shove else 90)
+	if shove:
+		# (A shove at the chest of each still standing, ten ticks before the end: their flinches spring.)
+		for man in men:
+			if not man.limp:
+				var chest := (man.parts[&"chest"] as Node3D).global_position
+				man._flinch_from(&"chest", chest + man.global_basis.x * 0.15, -man.global_basis.z, 0.3)
+		await physics_frames(10)
 	var out := []
 	for man in men:
 		var rots := []
@@ -165,8 +180,12 @@ func _run(threads: bool) -> Array:
 		for other in men:
 			var k: Dictionary = senses[men.find(man)].known.get(other, {})
 			seen.append([k.get("awareness", -1.0), k.get("seen", false), k.get("counted", -1.0)])
+		var places := []
+		for sid: StringName in man.parts:
+			places.append((man.parts[sid] as Node3D).global_transform)
+		man._pose_unlive()  # (his pose's state back from the native, to read)
 		out.append([man.limp, man._pose_now.duplicate(true), man._flinch.duplicate(true), man._favour.duplicate(true),
-				man._breath, man.physiology.blood_ml, man.physiology.pain, man.physiology.oxygen, rots, bones, seen])
+				man._breath, man.physiology.blood_ml, man.physiology.pain, man.physiology.oxygen, rots, bones, seen, places])
 	for man in men:
 		man.queue_free()
 	await physics_frames(2)
@@ -203,6 +222,269 @@ func test_the_workers_are_the_same_game() -> void:
 	check(standing >= 4, "most still standing, so their pose was worked out ahead (%d)" % standing)
 	check(skinned >= 4, "their skeletons have the deform rig and helpers to work out (%d)" % skinned)
 	check(aware >= 6, "they looked at each other and took something in (%d pairs)" % aware)
+
+
+## Sixty-people step 14 (#1700): the cheaper full tick (`lean_pose`: each joint's flinch kept and changed
+## in place, a flinch at rest left alone; `quiet_fingers`: the drawn fingers his skinned hands hide not told
+## of their moves) is the same man: the same pose, flinches (six men shot, so springing), joints, bones,
+## parts' places and senses as with both off.
+func test_a_cheaper_tick_is_the_same_man() -> void:
+	Settings.people_threads = false
+	HumanBody.lean_pose = true
+	HumanBody.quiet_fingers = true
+	var on: Array = await _run(false, true)
+	HumanBody.lean_pose = false
+	HumanBody.quiet_fingers = false
+	var off: Array = await _run(false, true)
+	var springing := 0
+	var what := ["limp", "pose", "flinch", "favour", "breath", "blood", "pain", "oxygen", "joints", "bones", "seen", "places"]
+	for i in on.size():
+		for j in what.size():
+			var a: Variant = on[i][j]
+			var b: Variant = off[i][j]
+			if on[i][0] and (what[j] == "bones" or what[j] == "seen" or what[j] == "places"):
+				continue  # (a man down is a ragdoll: his fall isn't the same twice)
+			if what[j] == "seen":  # (nor how plainly the others see him lying)
+				a = (a as Array).duplicate()
+				b = (b as Array).duplicate()
+				for o in range(on.size() - 1, -1, -1):
+					if on[o][0]:
+						a.remove_at(o)
+						b.remove_at(o)
+			check_eq(var_to_str(a), var_to_str(b), "man %d's %s: the same with the cheaper tick" % [i, what[j]])
+		for f: Array in (on[i][2] as Dictionary).values():
+			springing += 1 if f[0] != Vector3.ZERO else 0
+	check(springing > 0, "some flinches were still springing back when compared (%d)" % springing)
+
+
+## Step 15 (#1714): the native pose (PoseCore: the clip's frame, the joint maths and the writes for a man
+## wholly on his library clip) is the script's: men standing on their idle, walking to and fro (their
+## clips crossing as they turn), one aiming then standing again, one leaning as he talks, one flinched,
+## the first halves on the pool; their pose now, flinches, joints, the clip's frame and shares, bones,
+## parts' places and senses as with it off, within 1e-4 (f32 maths in another order), and the native did
+## the maths of most of their ticks.
+func test_the_native_pose_is_the_scripts() -> void:
+	if HumanBody.pose_core == null:
+		check(true, "no plugin: the script's pose only")
+		return
+	Settings.library_motion = true
+	Settings.people_threads = true
+	HumanBody.native_pose = true
+	await _run_lib()  # (the first in a process isn't the same as the next: what loads takes its time)
+	var on: Array = await _run_lib()
+	var runs_on: int = HumanBody._pn_men
+	HumanBody.native_pose = false
+	var off: Array = await _run_lib()
+	check(runs_on > 200, "the native worked out most of their ticks (%d men-ticks)" % runs_on)
+	check_eq(HumanBody._pn_men, 0, "and none with it off")
+	var what := ["pose", "flinch", "joints", "frame", "shares", "bones", "places", "seen", "breath", "gait"]
+	var worst_all := {}
+	for i in on.size():
+		for j in what.size():
+			var worst := _worst(on[i][j], off[i][j])
+			worst_all[what[j]] = maxf(worst_all.get(what[j], 0.0), worst)
+			check(worst < 1e-4, "man %d's %s: the same with the native pose (worst %s)" % [i, what[j], worst])
+	print("  native pose against the script's, worst: %s" % worst_all)
+
+
+## A native man's leans summed from the keys the lists have (`HumanBody.sparse_leans`, sixty-people step 18,
+## #1762) against the joint-by-joint sums: the same numbers, -0 and a key that's no joint included, and the
+## five men on their clips (one gesturing) end the same, 0.0 apart.
+func test_the_sparse_leans_are_the_full_sums() -> void:
+	var man := _man("SL", Vector3.ZERO, 61)
+	await physics_frames(2)
+	var lists := [{&"head": Vector3(0, 10, -0.0), &"no_such_joint": Vector3(1, 1, 1)},
+			{&"head": Vector3(0.1, -0.0, 0.3), &"forearm_r": Vector3(20, 0, 5)}, {},
+			{&"chest": Vector3(-0.0, -0.0, -0.0)}, {&"chest": Vector3(1e-7, 3, 0), &"head": Vector3(1e8, 0, 0)}]
+	var full := PackedVector3Array()
+	for sid: StringName in man.pivots:
+		var v: Vector3 = (lists[0] as Dictionary).get(sid, Vector3.ZERO)
+		for k in range(1, lists.size()):
+			v = v + (lists[k] as Dictionary).get(sid, Vector3.ZERO)
+		full.append(v)
+	var sparse := man._leans_packed(lists)
+	check_eq(sparse.size(), full.size(), "a sum for every joint")
+	var same := true
+	for i in full.size():
+		for c in 3:
+			# (bit for bit: the sign of a zero too)
+			if var_to_bytes(sparse[i][c]) != var_to_bytes(full[i][c]):
+				same = false
+	check(same, "the same sums, bit for bit (%s against %s)" % [sparse, full])
+	man.queue_free()
+	if HumanBody.pose_core == null:
+		return
+	Settings.library_motion = true
+	Settings.people_threads = true
+	HumanBody.native_pose = true
+	HumanBody.sparse_leans = true
+	await _run_lib()  # (the first in a process isn't the same as the next)
+	var on: Array = await _run_lib()
+	HumanBody.sparse_leans = false
+	var off: Array = await _run_lib()
+	HumanBody.sparse_leans = true
+	var worst := 0.0
+	for i in on.size():
+		for j in on[i].size():
+			worst = maxf(worst, _worst(on[i][j], off[i][j]))
+	check_eq(worst, 0.0, "the five men end the same either way")
+
+
+## The look's maths native (`Senses.look_core`, sixty-people step 16) against the script's, over the
+## six wounded men of `_run` looking at each other for 1.5 s: what each standing man makes of every
+## other standing (his awareness, seen, the time his looks took in) and his bones, exactly the same.
+func test_the_native_look_is_the_scripts() -> void:
+	if Senses.look_core == null:
+		check(true, "no plugin: the script's look only")
+		return
+	Senses.native_look = true
+	await _run(true)  # (the first in a process isn't the same as the next: what loads takes its time)
+	var looks_before: int = Senses.look_core.looks
+	var on: Array = await _run(true)
+	var looks_on: int = int(Senses.look_core.looks) - looks_before
+	Senses.native_look = false
+	var off: Array = await _run(true)
+	Senses.native_look = true
+	check(looks_on > 30, "the native looked (%d looks)" % looks_on)
+	var aware := 0
+	var standing := 0
+	for i in on.size():
+		if on[i][0]:
+			continue  # (a man down is a ragdoll: his fall isn't the same twice)
+		standing += 1
+		var a: Array = (on[i][10] as Array).duplicate()
+		var b: Array = (off[i][10] as Array).duplicate()
+		for o in range(on.size() - 1, -1, -1):
+			if on[o][0]:  # (nor how plainly the others see him lying)
+				a.remove_at(o)
+				b.remove_at(o)
+		check_eq(var_to_str(a), var_to_str(b), "man %d: what he made of each man, the same" % i)
+		check_eq(var_to_str(on[i][9]), var_to_str(off[i][9]), "man %d: his bones, the same" % i)
+		for k: Array in a:
+			if float(k[0]) > 0.0:
+				aware += 1
+	check(standing >= 3, "most still standing (%d)" % standing)
+	check(aware > 6, "they took each other in (%d pairs aware)" % aware)
+
+
+## Five men on their clips for 3 s (see above); each's state at the end.
+func _run_lib() -> Array:
+	PeopleGrid.invalidate()
+	HumanBody._pn_men = 0
+	var men: Array[HumanBody] = []
+	var senses: Array[Senses] = []
+	for i in 5:
+		var man := _man("L%d" % i, Vector3(i * 1.5, 0, 0 if i < 3 else -5.0), 51 + i)
+		var se := Senses.new()
+		se.name = "Senses"
+		man.add_child(se)
+		senses.append(se)
+		men.append(man)
+	men[3].add_child(Pacer.new())
+	var back := Pacer.new()
+	back.to = Vector3(-6, 0, -5)
+	men[4].add_child(back)
+	await physics_frames(40)
+	men[1].set_pose(&"aim")
+	men[1].aim_pitch = 12.0
+	men[2].gesture_offsets = {&"forearm_r": Vector3(20, 0, 5), &"head": Vector3(0, 10, 0)}
+	await physics_frames(40)
+	men[1].set_pose(&"stand")
+	men[0]._flinch_from(&"chest", men[0].global_position + Vector3(0.1, 1.3, -0.3), Vector3(0, 0, 1), 0.4)
+	await physics_frames(5)
+	men[2].gesture_offsets = {}
+	await physics_frames(95)
+	var out := []
+	for k in men.size():
+		var man := men[k]
+		var joints := []
+		for sid: StringName in man.pivots:
+			joints.append((man.pivots[sid] as Node3D).transform)
+		var bones := []
+		if man.skeleton != null:
+			for b in man.skeleton.get_bone_count():
+				bones.append(man.skeleton.get_bone_pose(b))
+		var places := []
+		for sid: StringName in man.parts:
+			places.append((man.parts[sid] as Node3D).global_transform)
+		var seen := []
+		for other in men:
+			var kn: Dictionary = senses[k].known.get(other, {})
+			seen.append([kn.get("awareness", -1.0), kn.get("seen", false)])
+		man._pose_unlive()
+		out.append([man._pose_now.duplicate(true), man._flinch.duplicate(true), joints, man._pose_lib.duplicate(),
+				man._lib.clav_k.duplicate(), bones, places, seen, man._breath, [man.gait, man._lib.move]])
+	for man in men:
+		man.queue_free()
+	await physics_frames(2)
+	return out
+
+
+## The largest difference between two values of the same shape (INF where the shapes differ).
+func _worst(a: Variant, b: Variant) -> float:
+	if typeof(a) != typeof(b):
+		return INF
+	match typeof(a):
+		TYPE_FLOAT:
+			return absf(float(a) - float(b))
+		TYPE_VECTOR3:
+			return ((a as Vector3) - (b as Vector3)).length()
+		TYPE_QUATERNION:
+			var qa: Quaternion = a
+			var qb: Quaternion = b
+			return minf(Vector4(qa.x - qb.x, qa.y - qb.y, qa.z - qb.z, qa.w - qb.w).length(),
+					Vector4(qa.x + qb.x, qa.y + qb.y, qa.z + qb.z, qa.w + qb.w).length())
+		TYPE_TRANSFORM3D:
+			var ta: Transform3D = a
+			var tb: Transform3D = b
+			var w := 0.0
+			for c in 3:
+				w = maxf(w, (ta.basis[c] - tb.basis[c]).length())
+			return maxf(w, (ta.origin - tb.origin).length())
+		TYPE_ARRAY:
+			if (a as Array).size() != (b as Array).size():
+				return INF
+			var w := 0.0
+			for i in (a as Array).size():
+				w = maxf(w, _worst(a[i], b[i]))
+			return w
+		TYPE_DICTIONARY:
+			if (a as Dictionary).size() != (b as Dictionary).size():
+				return INF
+			var w := 0.0
+			for k: Variant in a:
+				if not (b as Dictionary).has(k):
+					return INF
+				w = maxf(w, _worst(a[k], b[k]))
+			return w
+	return 0.0 if a == b else INF
+
+
+## Step 14: a drawn finger his skinned hand hides isn't told of its moves; shot off, it's shown, told
+## again and drawn where it flies.
+func test_hidden_fingers_are_quiet_till_one_flies() -> void:
+	var man := HumanBody.new()
+	man.name = "Doc"
+	man.body_model = &"doctor_s2_talking"
+	man.has_gun = false
+	world.add_child(man)
+	await physics_frames(2)
+	var hidden := 0
+	var told := 0
+	for fid: StringName in man.finger_bones:
+		for bone: Node3D in man.finger_bones[fid]:
+			for c in bone.get_children():
+				if c is MeshInstance3D and not (c as MeshInstance3D).visible:
+					hidden += 1
+					told += 1 if (c as MeshInstance3D).is_transform_notification_enabled() else 0
+	check(hidden >= 15, "his skinned hands hide the drawn fingers (%d)" % hidden)
+	check_eq(told, 0, "none of the hidden ones is told of its moves")
+	var fid: StringName = man.finger_bones.keys()[1]
+	var tip: MeshInstance3D = (man.finger_bones[fid][0] as Node3D).get_child(0)
+	man.sever_finger(fid, Vector3.RIGHT)
+	await physics_frames(10)
+	check(tip.visible and tip.is_transform_notification_enabled(), "the finger shot off is shown and told of its moves")
+	check(tip.get_parent() != null and tip.get_parent().get_parent() != null, "it went with its knuckle")
 
 
 ## Sixty-people step 5: a man's deform rig and shoulder helpers worked out flat (`_skel_rig_pose`)
@@ -609,7 +891,9 @@ func test_an_unseen_man_ticks_far_and_a_noise_wakes_him_the_next_tick() -> void:
 		walkers[man] = _walker(man)
 	var senses := Senses.new()
 	walled.add_child(senses)
-	await physics_frames(30)  # the camera placed, the lines drawn, the hold run out
+	# The camera placed, the lines drawn, the hold run out (a few ticks over: run after the file's other
+	# tests he can still be full at 30, and since step 13 he takes the 4th-frame tier's free frame).
+	await physics_frames(36)
 	for man in walkers:
 		walkers[man].deltas.clear()
 	await physics_frames(20)
@@ -672,6 +956,7 @@ class Pacer:
 ## man; with the first halves on the pool and on one thread. And the plain path is what runs.
 func test_the_plain_pose_writes_are_the_loops() -> void:
 	Settings.library_motion = true
+	HumanBody.native_pose = false  # (the script's two paths compared; the native's below)
 	var plain := _man("M0", Vector3.ZERO, 41)
 	var studio := HumanBody.new()
 	studio.name = "Doc"
@@ -730,3 +1015,137 @@ func _plain_writes_match(man: HumanBody, what: String) -> void:
 				worst = maxf(worst, ((a.basis[c] if c < 3 else a.origin) - (b.basis[c] if c < 3 else b.origin)).length())
 		check(worst < 1e-5, "%s, tick %d: every joint as the loop sets it (worst %f)" % [what, f, worst])
 		check_eq(set_plain.size(), man._pose_set.size(), "%s, tick %d: the same joints recorded as set" % [what, f])
+
+
+## The cap (sixty-people step 12, #1670; Sean's call in #1668; 6 since step 17, #1735, his C on #1731): 20
+## calm men near you, all in view, would all tick full; the cap keeps 6 full, the man your sights are on
+## and the hurt man among them (the hurt one the farthest), the rest the nearest; the others tick every
+## 2nd tick (the middle band's, with the time between; step 13's band past it off here: the test below),
+## none far. Woken, a capped man ticks the next tick. Under the cap nothing changes.
+func test_the_cap_keeps_six_full_the_aimed_and_the_hurt_among_them() -> void:
+	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
+	check_eq(tn.full_cap, 6, "the dial: 6")
+	PeopleTick.cap_far_on = false  # (step 12's: every capped man every 2nd)
+	var needs_sights := tn.aim_needs_sights
+	tn.aim_needs_sights = false  # (the stand-in has no gun: aimed is where the camera points)
+	_player_looking(Vector3.ZERO, Vector3(0, 0, -10))
+	var men: Array[HumanBody] = []
+	var walkers := {}
+	for i in 19:  # two files either side of where you look, 6 m to 24 m off
+		var man := _man("Crowd%d" % i, Vector3(5.0 if i % 2 == 0 else -5.0, 0, -6.0 - i), 300 + i)
+		men.append(man)
+		walkers[man] = _walker(man)
+	var aimed := _man("Aimed", Vector3(0, 0, -15), 399)  # dead ahead, in the middle of the view
+	walkers[aimed] = _walker(aimed)
+	var hurt: HumanBody = men[18]  # the farthest
+	await physics_frames(30)
+	hurt.physiology.wounds = 1
+	await physics_frames(4)
+	for man in walkers:
+		walkers[man].deltas.clear()
+	await physics_frames(20)
+	var full := 0
+	for man in walkers:
+		var n: int = walkers[man].deltas.size()
+		check(n == 20 or n == 10, "%s: every tick or every 2nd, never far (%d)" % [man.name, n])
+		if n == 20:
+			full += 1
+	check_eq(full, 6, "6 of 20 tick full")
+	check_eq(walkers[aimed].deltas.size(), 20, "the man your sights are on: full")
+	check_eq(walkers[hurt].deltas.size(), 20, "the hurt man, the farthest: full")
+	check_eq(walkers[men[0]].deltas.size(), 20, "the nearest: full")
+	check_eq(walkers[men[17]].deltas.size(), 10, "the farthest unhurt one: every 2nd")
+	check_near(walkers[men[17]].deltas[1], 2.0 / Engine.physics_ticks_per_second, 1e-5, "with two ticks' time each")
+	# Woken (a noise, a deed), a capped man ticks the very next tick.
+	var w: Walker = walkers[men[16]]
+	await physics_frames(1)
+	w.deltas.clear()
+	men[16].wake()
+	await physics_frames(1)
+	check_eq(w.deltas.size(), 1, "woken: he ticked the next tick")
+	# Off (the bench's A/B): all 20 full.
+	PeopleTick.cap_on = false
+	await physics_frames(2)
+	for man in walkers:
+		walkers[man].deltas.clear()
+	await physics_frames(8)
+	PeopleTick.cap_on = true
+	for man in walkers:
+		check_eq(walkers[man].deltas.size(), 8, "no cap: %s every tick" % man.name)
+	# Under the cap: 5 men, everyone as before (all full).
+	for i in range(2, 17):
+		walkers.erase(men[i])
+		men[i].queue_free()
+	await physics_frames(4)
+	for man in walkers:
+		walkers[man].deltas.clear()
+	await physics_frames(12)
+	check_eq(walkers.size(), 5, "5 left")
+	for man in walkers:
+		check_eq(walkers[man].deltas.size(), 12, "under the cap: %s every tick" % man.name)
+	tn.aim_needs_sights = needs_sights
+
+
+## Past the cap (sixty-people step 13, #1694; Sean's call A in #1687): of the men the cap drops, the
+## nearest `cap_middle` in your view tick every 2nd and the rest (farther back in view, or out of it)
+## every 4th with four ticks' time, each capped man on a frame of his own (Sean's stagger): spread over
+## the frames within one of even, kept while he stays. Off (`cap_far_on`, the bench's A/B): step 12's, all
+## every 2nd. Under the cap nothing changes (the test above).
+func test_past_the_cap_the_nearest_in_view_tick_every_2nd_the_rest_every_4th_staggered() -> void:
+	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
+	check_eq(tn.cap_middle, 6, "the dial: 6 (#1735; 12 before)")
+	var middle := tn.cap_middle
+	tn.cap_middle = 4
+	tn.full_cap = 12  # (the band past the cap at step 12's cap: 12 full, 4 every 2nd, 6 every 4th)
+	_player_looking(Vector3.ZERO, Vector3(0, 0, -10))
+	var men: Array[HumanBody] = []
+	var walkers := {}
+	for i in 20:  # two files either side of where you look, 6 m to 25 m off, all in view
+		var man := _man("Crowd%d" % i, Vector3(5.0 if i % 2 == 0 else -5.0, 0, -6.0 - i), 500 + i)
+		men.append(man)
+		walkers[man] = _walker(man)
+	var behind: Array[HumanBody] = []
+	for i in 2:  # behind you, within earshot (so not the tier by sight's): out of view
+		var man := _man("Behind%d" % i, Vector3(1.5 - 3.0 * i, 0, 3.0 + i), 590 + i)
+		behind.append(man)
+		walkers[man] = _walker(man)
+	await physics_frames(30)
+	for man in walkers:
+		walkers[man].deltas.clear()
+	var phases := {}
+	for man in walkers:
+		phases[man] = man.tick_phase
+	await physics_frames(20)
+	for i in 12:
+		check_eq(walkers[men[i]].deltas.size(), 20, "the nearest 12 in view, %s: full" % men[i].name)
+	var halves := [0, 0]
+	for i in range(12, 16):
+		check_eq(walkers[men[i]].deltas.size(), 10, "capped, the next 4 in view, %s: every 2nd" % men[i].name)
+		check(men[i].tick_phase >= 0, "%s: a frame of his own" % men[i].name)
+		halves[(2 - men[i].tick_phase % 2) % 2] += 1
+	check_eq(halves, [2, 2], "the 4 every-2nd men, 2 on each frame of two")
+	for i in 12:
+		check_eq(men[i].tick_phase, -1, "full, %s: no frame of his own" % men[i].name)
+	var fourth: Array[HumanBody] = []
+	fourth.append_array(men.slice(16))
+	fourth.append_array(behind)
+	var slots := [0, 0, 0, 0]
+	for man in fourth:
+		check_eq(walkers[man].deltas.size(), 5, "capped, %s: every 4th" % man.name)
+		check_near(walkers[man].deltas[1], 4.0 / Engine.physics_ticks_per_second, 1e-5, "%s: four ticks' time" % man.name)
+		check(man.tick_phase >= 0, "%s: a frame of his own" % man.name)
+		check_eq(man.tick_phase, phases[man], "%s: he kept it" % man.name)
+		slots[(4 - man.tick_phase % 4) % 4] += 1
+	check(slots.max() - slots.min() <= 1, "6 men over the four frames within one of even (%s)" % str(slots))
+	# Off (the bench's A/B): step 12's cap, every capped man every 2nd, back on his index.
+	PeopleTick.cap_far_on = false
+	await physics_frames(4)
+	for man in walkers:
+		walkers[man].deltas.clear()
+	await physics_frames(8)
+	PeopleTick.cap_far_on = true
+	for man in fourth:
+		check_eq(walkers[man].deltas.size(), 4, "off: %s every 2nd" % man.name)
+		check(man.tick_phase >= 0 and man.tick_phase < 2, "off: %s on a frame of two (%d)" % [man.name, man.tick_phase])
+	tn.cap_middle = middle
+	tn.full_cap = 6

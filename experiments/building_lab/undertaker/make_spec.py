@@ -8,6 +8,7 @@ here. Run: python3 experiments/building_lab/undertaker/make_spec.py
 """
 import copy
 import json
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -38,6 +39,22 @@ SPLIT_X = 3.25                                        # parlour (east, by the ya
 # (the hatch's east edge, x 3.33, the stair going down +x): 2.6 leaves a strip at the head for the workroom's
 # man (0.65 m) and the walk from the side door to the stair (z 9.8) through its doorway.
 LUMBER_X = 2.6
+# (#1675, U14's critic: the bench "against a side wall instead of standing in the room"; the target's is free-standing,
+# angled): out of the front partition's face (5.52) by 0.28 m at its east end and 0.53 at its west, turned 6 degrees, the
+# tool rack left on the wall behind it. Clear of the nail keg (6.3, 5.8; the bench's west end from x 6.57), the carcass's
+# trestles (from z 7.31) and the boards on the alley wall (from z 6.67 at x 8.95; its east end at z 6.49).
+# (#1692, Sean's A on #1690: "out in the room, like the painting": its back ~1 m off the partition (0.85 at its east end,
+# 1.1 at its west), a walk behind it; its east end at x 8.74, clear of the alley boards (from 8.95); the carcass and its
+# trestles 0.7 m back toward the hatch to make room in front of it.)
+BENCH_AT, BENCH_FACING = (7.55, 6.85), 6.0
+CARCASS_AT = (7.3, 8.35)   # (#1692: was z 7.65) the carcass on its trestles, the `carcass` place on their far side
+
+
+def by_bench(dx, dz):
+    """A point `dx` along the bench and `dz` out of its back-to-front middle, in the building's x and z (a prop facing
+    `BENCH_FACING` turns +x to -z)."""
+    a = math.radians(BENCH_FACING)
+    return [round(BENCH_AT[0] + dx * math.cos(a) + dz * math.sin(a), 3), round(BENCH_AT[1] - dx * math.sin(a) + dz * math.cos(a), 3)]
 OFFICE_Z = 3.0
 CROSS_Z = 11.1                                        # the cellar's cross wall
 HATCH = [3.33, 9.35, 6.39, 10.25]  # the girders' faces
@@ -63,6 +80,9 @@ def boards(level="ground"):
 spec = {
     "_doc": "The undertaker and cabinetmaker's (#1141, Sean's brief; #1174 steps 2-6; the building lab's fifth). Format 1 (../../experiments/building_lab/FORMAT.md) with what a cellar of rooms needs (each marked NEW, built in step 3). Target sheet: experiments/building_lab/undertaker/sheet/ (Sean OK 2026-11-23, #1173); Sean's answers on #1171: white clapboard, near-black trim; a 32 x 50 ft one-storey false-front shop with a low loft on the lot's WEST half, the yard east with a wagon gate and the hearse shed at its back; the cellar under the back half by a steep stair through a hatch in the workroom and by bulkhead doors in the yard against the east wall. Sizes from this spec only, never off the pictures (README's list of where the sheet strays). Written by make_spec.py. SPACE: on its north-side lot the building faces south (facing 180), so its x runs from its EAST corner (the yard's) westward, its z back (north) from the front wall's outer stud face; the side walls are named by what they face, 'yard' (east) and 'alley' (west).",
     "format": 1,
+    # How dusty its rooms are, its age and how it's kept (#1576 SunShafts.dust_of; WearContext, #1631): kept here so a
+    # regenerated spec keeps it (U14's dropped the hand-added line).
+    "use": {"years": 20, "clean": 0.25, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): twenty years of sawdust and lime in the workroom; the front rooms dusted for the mourners."},
     "id": "undertaker",
     "identity": {
         "owner": "the town's undertaker and cabinetmaker, a quiet careful man who came up from Denver with a wagon of tools in 1880; he makes the town's furniture and its coffins, and buries its dead",
@@ -181,6 +201,9 @@ spec["inside_finish"] = {
 # --- walls ------------------------------------------------------------------------------------------
 LAP = {"siding": "lap", "wood": "painted_white", "exposure": 0.1}
 ins = lambda a, b: [{"level": "ground", "from": a, "to": b, "finish": "boards"}, {"level": "upper", "from": a, "to": b, "finish": "rough"}]
+# (#1707: the side walls' inside in three stretches, the workroom's its own (s1): its wide white boards, `inside_work`)
+ins3 = lambda a, b: [{"level": "ground", "from": a, "to": WORK_Z0, "finish": "boards"}, {"level": "ground", "from": WORK_Z0, "to": WORK_Z1, "finish": "boards"},
+                     {"level": "ground", "from": WORK_Z1, "to": b, "finish": "boards"}, {"level": "upper", "from": a, "to": b, "finish": "rough"}]
 win = lambda at, w, h, sill, lights=4, **k: dict({"type": "window", "level": "ground", "at": at, "width": w, "height": h, "sill": sill, "lights": lights}, **k)
 spec["walls"] = [
     {"_doc": "The front, to the street: the false front's studs to its cornice; a pair of glazed doors (4 ft 6 in) under a transom into the showroom, a big window either side (black blinds half drawn; the sample coffin in the showroom's).",
@@ -198,7 +221,7 @@ spec["walls"] = [
          win(4.877, 0.61, 0.76, 0.5, 2, level="upper", _doc="the loft's window over the back lot"),
      ], "ribbon": False},
     {"_doc": "The east side, to his yard: the parlour's window, the workroom's window and its wide side door (a pair of plank leaves, 5 ft) at the ramp's head, his room's window. The bulkhead against its foundation (`bulkhead`).",
-     "id": "yard", "line": [[0, 0], [0, D]], "out": "-x", "top": "plate", "outside": LAP, "inside": ins(0.1, r3(D - 0.1)),
+     "id": "yard", "line": [[0, 0], [0, D]], "out": "-x", "top": "plate", "outside": LAP, "inside": ins3(0.1, r3(D - 0.1)),
      "openings": [
          win(2.75, 0.91, 1.83, 0.66),
          win(7.0, 0.91, 1.83, 0.66),
@@ -206,7 +229,7 @@ spec["walls"] = [
          win(13.6, 0.76, 1.37, 0.84),
      ], "ribbon": False},
     {"_doc": "The west side, to the junk alley: a window a room.",
-     "id": "alley", "line": [[W, 0], [W, D]], "out": "+x", "top": "plate", "outside": LAP, "inside": ins(0.1, r3(D - 0.1)),
+     "id": "alley", "line": [[W, 0], [W, D]], "out": "+x", "top": "plate", "outside": LAP, "inside": ins3(0.1, r3(D - 0.1)),
      "openings": [win(1.8, 0.76, 1.52, 0.76), win(8.2, 0.91, 1.83, 0.66), win(13.6, 0.76, 1.37, 0.84)], "ribbon": False},
     # The ground floor's partitions.
     {"_doc": "the parlour's wall, on the east girder's line: it carries the loft's joists over the front rooms; its door near the back into the showroom", "id": "parlour_w", "line": [[SPLIT_X, 0.1], [SPLIT_X, WORK_Z0 - 0.05]], "partition": True, "level": "ground", "bearing": True,
@@ -256,11 +279,11 @@ spec["use_points"] = [
     {"id": "choose", "use": "buy", "who": "anyone", "at": [5.4, FLOOR, 2.0], "look": [4.4, 2.0], "_doc": "the bereaved among the coffins"},
     {"id": "watch_street", "use": "watch", "who": "anyone", "at": [7.95, FLOOR, 0.75], "look": [7.95, -8.0]},
     {"id": "mourn_1", "use": "sit", "who": "anyone", "at": [0.55, FLOOR, 1.2], "look": [1.6, 2.8], "_doc": "the parlour's chairs round the walls"},
-    {"id": "mourn_2", "use": "sit", "who": "anyone", "at": [2.75, FLOOR, 1.0], "look": [1.6, 2.8]},
+    {"id": "mourn_2", "use": "sit", "who": "anyone", "prop": "chair_3", "at": [2.75, FLOOR, 1.0], "look": [1.6, 2.8]},
     {"id": "view", "use": "stand", "who": "anyone", "at": [2.5, FLOOR, 3.3], "look": [1.6, 3.0], "_doc": "beside the bier"},
-    {"id": "bench", "use": "work", "who": "undertaker", "at": [7.8, FLOOR, 6.65], "look": [7.8, 5.6], "tool": "bench", "_doc": "planing at the long bench against the workroom's front wall"},
+    {"id": "bench", "use": "work", "who": "undertaker", "at": [by_bench(-0.25, 0.73)[0], FLOOR, by_bench(-0.25, 0.73)[1]], "look": by_bench(-0.3, -0.3), "tool": "bench", "_doc": "planing at the long bench, out in the workroom (#1675: off the front wall; west of the middle, clear of the carcass's east trestle)"},
     {"id": "lid", "use": "work", "who": "undertaker", "at": [3.2, FLOOR, 7.6], "look": [3.9, 7.6]},  # (#1511: the trestles moved to x 1.9; #1646: to 3.9, out of the lumber room)
-    {"id": "carcass", "use": "work", "who": "undertaker", "at": [7.3, FLOOR, 8.4], "look": [7.3, 7.65], "_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side)"},
+    {"id": "carcass", "use": "work", "who": "undertaker", "at": [CARCASS_AT[0], FLOOR, CARCASS_AT[1] + 0.75], "look": [CARCASS_AT[0], CARCASS_AT[1]], "_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side; #1692: with them 0.7 m back)"},
     {"id": "side_door", "use": "watch", "who": "anyone", "at": [1.0, FLOOR, 9.6], "look": [-6.0, 10.9]},
     {"id": "eat", "use": "eat", "who": "undertaker", "prop": "chair", "at": [6.9, FLOOR, 12.95], "look": [6.9, 13.8]},
     {"id": "stove", "use": "work", "who": "undertaker", "at": [5.6, FLOOR, 13.85], "look": [5.6, 15.1]},
@@ -269,7 +292,7 @@ spec["use_points"] = [
     {"id": "loft_window", "use": "shoot", "who": "anyone", "at": [4.877, UPPER, 14.6], "look": [4.877, 30.0]},
     {"id": "coffins", "use": "work", "who": "undertaker", "at": [2.0, C, 8.95], "look": [2.0, 10.1], "_doc": "at the coffin racks (#1487: the rack 1.4 deep, its front at 9.39)"},
     {"id": "stair_foot", "use": "stand", "who": "anyone", "at": [6.8, C, 9.8], "look": [5.0, 9.8]},
-    {"id": "embalm", "use": "work", "who": "undertaker", "at": [7.6, C, 12.15], "look": [7.6, 13.2], "_doc": "at the embalming table"},
+    {"id": "embalm", "use": "work", "who": "undertaker", "at": [5.8, C, 11.85], "look": [5.8, 12.45], "_doc": "at the embalming table's side (#1721: the table turned across the room)"},
     {"id": "cool", "use": "work", "who": "undertaker", "at": [4.4, C, 13.55], "look": [4.4, 14.5]},
     {"id": "ice", "use": "work", "who": "undertaker", "at": [1.8, C, 12.2], "look": [1.8, 13.5], "_doc": "at the ice bin"},
 ]
@@ -283,7 +306,7 @@ spec["lamps"] = {
         {"room": "lumber_room", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 8.5, "height": 1.6, "energy": 0.6, "reach": 4.0, "lit": [17, 21]},
         {"room": "back_room", "kit": "reflector_lamp", "wall": "work_b", "side": "+", "level": "ground", "at": 7.6, "height": 1.5, "energy": 0.9, "lit": [19, 23]},
         {"room": "coffin_store", "kit": "reflector_lamp", "wall": "cel_cross", "side": "-", "level": "cellar", "at": 3.6, "height": 1.5, "energy": 1.0, "reach": 6.0, "shadows": True, "lit": [0, 24], "_doc": "#1190: past the coffin rack's end (at 1.8 the rack, 1.55 m high, stood in front of it and the store was black)"},
-        {"room": "embalming", "kit": "reflector_lamp", "wall": "cel_cross", "side": "+", "level": "cellar", "at": 6.3, "height": 1.2, "energy": 0.95, "reach": 5.5, "shadows": True, "lit": [0, 24], "smoky": 0.7, "_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it"},
+        {"room": "embalming", "kit": "reflector_lamp", "wall": "cel_cross", "side": "+", "level": "cellar", "at": 6.3, "height": 1.2, "energy": 0.95, "reach": 5.5, "shadows": True, "lit": [0, 24], "smoky": 0.7, "_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it (#1721: to be turned down once the lantern over the table is back, #1741)"},
         {"room": "ice_room", "kit": "reflector_lamp", "wall": "cel_ice", "side": "-", "level": "cellar", "at": 2.6, "height": 1.5, "energy": 0.7, "reach": 4.0, "shadows": True, "lit": [0, 24], "_doc": "#1502: shadowed: unshadowed its bin and cooler stood on the floor with no shadow under them"},
     ],
 }
@@ -308,7 +331,9 @@ mt["finishes"]["trim"] = {"want": {"entry": "painted_black_trim", "age": "few"},
 mt["finishes"]["exterior"]["_why"] = "white lead on narrow clapboard, two years old (Sean, #1171)"
 mt["surfaces"] = [s for s in mt["surfaces"] if s[0] not in ("lane/door_", "floor/attic/board", "back_porch/board", "back_porch/roof_board")]
 mt["surfaces"][mt["surfaces"].index(["yard/door_", "trim"]) + 1:mt["surfaces"].index(["yard/door_", "trim"]) + 1] = [["alley/door_", "trim"]]
-extra = [["work_lumber/", "rough"], ["cel_cross/", "rough"], ["cel_ice/", "rough"], ["floor/attic/board", "floor"], ["bulkhead/", "rough"], ["side_ramp/", "rough"], ["hearse_shed/", "rough"], ["cellar/", "rough"]]
+mt["finishes"]["inside_work"] = {"want": {"entry": "painted_white_wide", "age": "few"}, "use": {"entry": "painted_pale_tg", "age": "few", "role": "wall"},
+                                 "_why": "#1707: the workroom's walls whitewash-white on wide plain boards of mixed widths, as Sean's reference (the lumber room's partition too: it was rough dark boards, #1646, and killed the bounce)"}
+extra = [["yard/in_ground/s1/", "inside_work"], ["alley/in_ground/s1/", "inside_work"], ["work_f/p/", "inside_work"], ["work_b/m/", "inside_work"], ["work_lumber/", "inside_work"], ["cel_cross/", "rough"], ["cel_ice/", "rough"], ["floor/attic/board", "floor"], ["bulkhead/", "rough"], ["side_ramp/", "rough"], ["hearse_shed/", "rough"], ["cellar/", "rough"]]
 # (the yard's and cellar's own first: their doors' leaves would else take "/door_"'s pale inside paint)
 mt["surfaces"] = [e for e in extra if e[0] not in ("floor/attic/board",)] + mt["surfaces"] + [["floor/attic/board", "floor"]]
 mt["stone"] = {"want": {"entry": "rubble_stone", "age": "few"}, "inside_age": "few", "_why": "the foundation's rubble outside (S1); the cellar's walls lime-washed rubble inside (the sheet's; inside_finish.regions 'cellar', PL2: #928)"}
@@ -324,6 +349,7 @@ U0 = [
 ]
 TR = 0.56   # a trestle's top: what a coffin stands on
 RACK_Z = r3(10.4 + 0.39 - 1.4 * 0.5)   # the coffin rack's middle: its back at 10.79 as the 0.78-deep one's (#1487)
+EMBALM_AT = [6.0, CY, 12.45]   # (#1721) its middle: x 5.12-6.88 (1.75 long, its foot and drain west), z 12.19-12.71
 LANTERN_Y = r3(CY + 2.26 - 0.01 - 0.52)   # hung by its ring on a hook 1 cm under the east girder's underside (2.26 over the flags; a GlassProp's hook, #1474)
 YARD = lambda x, z: r3(gy(x, z) - FLOOR)  # the yard's dirt, in the dressing's y (over the floor)
 U1 = [
@@ -341,7 +367,7 @@ U1 = [
     {"id": "display_3", "kit": "trestles_short", "at": [9.05, 0.0, 0.7], "facing": 0},
     {"id": "display_3_coffin", "kit": "coffin_child", "at": [9.05, TR, 0.7], "facing": 0, "use": "a child's coffin, white, by the window"},
     # The workroom: the bench, its tools on the wall, a lid on trestles, planks, the glue pot on the stove.
-    {"id": "bench", "kit": "workbench", "at": [7.8, 0.0, 5.92], "facing": 0, "use": "his long bench with its vise, against the workroom's front wall"},
+    {"id": "bench", "kit": "workbench", "at": [BENCH_AT[0], 0.0, BENCH_AT[1]], "facing": BENCH_FACING, "use": "his long bench with its vise, standing out in the workroom (#1675; it stood against the front wall at z 5.92)"},
     # (#1520: baked, a 2 m peg rail, its saws and templates hanging 0.85 under it: up to 1.95, clear of the bench's top;
     # its back on the partition's boards at 5.535 (at 5.5, U1's, the rail and saws were inside the wall: only its
     # drawn boxes, 4-7 cm proud, had showed))
@@ -360,22 +386,25 @@ U1 = [
     {"id": "glue_stove", "kit": "box_stove", "at": [8.9, 0.0, 11.3], "facing": 0, "use": "the workroom's stove (the glue pot stands on it)"},
     {"id": "glue_pot", "kit": "glue_pot", "at": [8.9, 0.0, 11.3], "facing": 0, "on": "glue_stove", "use": "the glue pot on the stove"},
     # The cellar, embalming room: the table and its pail, the pump, the carboys, the fluids' and shrouds' shelves, a body under a sheet.
-    {"id": "embalming_table", "kit": "embalming_table", "at": [7.6, CY, 13.4], "facing": 270, "use": "the embalming table, its drain to the pail at the back"},
+    # (#1721, U18's critic: "a billiard table filling the cellar", the shelves and linen on the back wall seen edge-on
+    # behind the shroud shelf: the table turned across the room's middle, under the girder's hanging lantern, its drain
+    # and pail at the west end; room to walk round it; the shroud shelf to the cross wall, a bench of folded sheets.)
+    {"id": "embalming_table", "kit": "embalming_table", "at": EMBALM_AT, "facing": 0, "use": "the embalming table across the room, its drain to the pail at the west end"},
     # Used and grim (Sean's add-on): wet sawdust at the table's feet and under its drain, pale in the corners, rags by the
     # pail, a mop in pinkish water. Small and few: the building's history (#1187) lays the stains and splats round them.
     {"id": "sawdust_a", "kit": "sawdust_wet", "at": [7.35, CY, 12.05], "facing": 0, "use": "soaked sawdust at the table's foot"},  # 12.05: at 12.5 they stood under the table's legs (red main after #1469)
     {"id": "sawdust_b", "kit": "sawdust_wet", "at": [7.85, CY, 12.05], "facing": 30},
-    {"id": "sawdust_c", "kit": "sawdust_wet", "at": [7.1, CY, 14.15], "facing": 70, "use": "soaked sawdust under the drain's end"},
+    {"id": "sawdust_c", "kit": "sawdust_wet", "at": [7.75, CY, 12.75], "facing": 70, "use": "soaked sawdust past the drain's end"},
     {"id": "sawdust_d", "kit": "sawdust_pale", "at": [9.0, CY, 14.5], "facing": 10, "use": "sawdust swept into the corner"},
     {"id": "sawdust_e", "kit": "sawdust_pale", "at": [0.8, CY, 11.5], "facing": 80, "use": "sawdust swept into the ice room's corner"},
-    {"id": "rags", "kit": "rags", "at": [8.05, CY, 14.5], "facing": 20, "use": "rags beside the pail"},
+    {"id": "rags", "kit": "rags", "at": [7.2, CY, 12.8], "facing": 20, "use": "rags beside the pail"},
     {"id": "mop_pail", "kit": "mop_pail", "at": [6.9, CY, 13.3], "facing": 0, "use": "a mop in a bucket of pinkish water by the table"},
-    {"id": "pail", "kit": "zinc_pail", "at": [7.6, CY, 14.42], "facing": 0},
+    {"id": "pail", "kit": "zinc_pail", "at": [6.92, CY, 12.45], "facing": 0},   # (#1721: under the drain's pipe at the turned table's west end)
     {"id": "pump", "kit": "embalming_pump", "at": [8.6, CY, 11.95], "facing": 0, "use": "the hand pump, its tubes and jars on a stand"},
     {"id": "carboy_1", "kit": "carboy", "at": [9.0, CY, 12.5], "facing": 0, "use": "a carboy of fluid"},  # #1477: by the pump, in the lamp's reach (they were in the dark corner)
     {"id": "carboy_2", "kit": "carboy", "at": [9.0, CY, 12.98], "facing": 0},
     {"id": "fluids", "kit": "fluids_shelf", "at": [9.1, CY, 13.75], "facing": 270, "use": "the embalmer's shelf: jars and bottles of fluids"},  # #1477: on the west wall facing the table (on the cross wall, beside the lamp, the room saw only its end)
-    {"id": "shrouds", "kit": "shroud_shelf", "at": [6.3, CY, 14.55], "facing": 180, "use": "shrouds folded on a shelf"},
+    {"id": "shrouds", "kit": "shroud_shelf", "at": [3.85, CY, 11.33], "facing": 0, "use": "shrouds folded on a shelf against the cross wall"},  # (#1721: on the back wall by the view it hid the linen and the board)
     {"id": "cooling_board", "kit": "sheeted_board", "at": [4.6, CY, 14.35], "facing": 0, "use": "the cooling board on its legs against the back wall, a body under a sheet"},
     # The cellar, ice room: the bin of blocks in sawdust and the corpse cooler.
     {"id": "ice_bin", "kit": "ice_bin", "at": [2.25, CY, 14.3], "facing": 0, "use": "the ice bin, blocks packed in sawdust"},
@@ -393,6 +422,9 @@ U1 = [
     {"id": "posing_chair", "kit": "posing_chair", "at": [8.35, CY, 10.7], "facing": 0},
     {"id": "lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 7.95], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.9, "reach": 5.5, "shadows": True, "_shadows": "#1502: shadowed, the coffins and the rack throw theirs across the flags (unshadowed it lit through them: the store flat)",
      "use": "the iron lantern hung on a hook in the east girder, lit day and night (#1474: the coffin store was black)"},
+    # (#1721: the iron lantern over the embalming table, hung on the girder at (6.47, LANTERN_Y, 12.45), is out until #1741:
+    # one more physics body in the valley flips whether No Law's card table survives Earl's fall. Its line, for U20:
+    # {"id": "embalm_lantern", "kit": "iron_lantern", "at": [6.47, LANTERN_Y, 12.45], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.85, "reach": 5.0, "shadows": True})
     # The hearse shed: the box hearse, the horse's harness in the stall.
     # The box hearse (`hearse`, made and standing on a flat floor) is NOT placed: the yard falls 3.4 cm a metre and a kit prop's
     # feet are looked for at one height (KitProp._find_footing), so its four wheels, 2.4 m by 1.45 m apart, can't all meet the
@@ -411,8 +443,13 @@ U6 = [
     # coffin's head; a stand of dried flowers by the window.
     {"id": "chair_1", "kit": "chair", "at": [2.85, 0.0, 1.85], "facing": 270, "use": "a mourner's chair facing the bier"},
     {"id": "chair_2", "kit": "chair", "at": [2.85, 0.0, 2.55], "facing": 270},
+    # (#1702, U17's critic: "the row of family chairs missing": a third in the row, at its head (the foot's the `view` place))
+    {"id": "chair_3", "kit": "chair", "at": [2.75, 0.0, 1.0], "facing": 270},   # (under `mourn_2`, a sit place with no chair till now)
     {"id": "side_table", "kit": "table", "fit": [0.55, 0.72, 0.42], "at": [1.6, 0.0, 1.15], "facing": 0, "use": "a side table at the coffin's head"},
     {"id": "card", "kit": "mourning_card", "on": "side_table", "at": [1.6, 0.0, 1.17], "facing": 0, "use": "the dead's mourning card on its easel"},
+    # (#1709, U17's critic: "a plain dark-red square, no drape": the house's glass covered in crape while the dead lie in it,
+    # on the parlour's wall between the wreath and its door, over the `view` place)
+    {"id": "crape_mirror", "kit": "crape_mirror", "at": [3.19, 1.6, 3.35], "facing": 270, "use": "the parlour's looking glass draped in crape"},
     {"id": "flowers", "kit": "flower_stand", "at": [2.8, 0.0, 0.45], "facing": 0, "use": "a stand of dried flowers by the window"},
     # The embalming room: the instruments and more bottles on the pump's table, the linen shelf over the cooling board,
     # pails, a third carboy by the ice room's door.
@@ -420,6 +457,10 @@ U6 = [
     {"id": "pump_jar", "kit": "drug_jar", "at": [8.85, PUMP_TOP, 12.13], "facing": 0},
     {"id": "pump_bottle", "kit": "medicine_bottle_round", "at": [8.42, PUMP_TOP, 12.13], "facing": 20},
     {"id": "linen", "kit": "linen_shelf", "at": [4.6, r3(CY + 1.75), 14.77], "facing": 180, "use": "folded linen on a shelf over the cooling board"},
+    # (#1721, U18's critic: "missing: the bench with folded white sheets"): a low pine bench along the back wall by the
+    # view's left, the laying-out sheets folded on it.
+    {"id": "sheet_bench", "kit": "table", "fit": [1.2, 0.5, 0.44], "at": [6.75, CY, 14.48], "facing": 0, "use": "a bench of folded sheets"},
+    {"id": "sheets", "kit": "linen_pile", "on": "sheet_bench", "at": [6.75, CY, 14.48], "facing": 0},
     {"id": "pail_2", "kit": "tin_pail", "at": [5.75, CY, 14.1], "facing": 0},
     {"id": "pail_3", "kit": "zinc_pail", "at": [3.6, CY, 13.85], "facing": 40},
     {"id": "carboy_3", "kit": "carboy", "at": [3.7, CY, 13.35], "facing": 0},
@@ -457,7 +498,10 @@ U7 = [
     {"id": "trimmings", "kit": "handle_board", "at": [3.31, 1.75, 2.3], "facing": 90, "use": "the sample board of coffin handles and plates"},
     {"id": "linen_table", "kit": "table", "fit": [1.0, 0.75, 0.55], "at": [9.3, 0.0, 1.8], "facing": 270, "use": "linens laid out for the bereaved"},
     {"id": "linens", "kit": "linen_pile", "on": "linen_table", "at": [9.3, 0.0, 1.8], "facing": 270},
-    {"id": "show_sawdust", "kit": "sawdust_pale", "at": [3.85, 0.0, 5.05], "facing": 5, "use": "sawdust trodden in from the workroom"},
+    # (#1738, Sean's showroom review: "where families choose: tidy and respectful, no shavings": the heap swept back through
+    # the door into the workroom's floor, clear of the stair's strip (x 2.7-3.6) and the walk to the hatch (x 4.4-5.4); the
+    # same body, so the valley's count and order (#1741) stand.)
+    {"id": "show_sawdust", "kit": "sawdust_pale", "at": [4.05, 0.0, 6.2], "facing": 5, "use": "sawdust swept up by the workroom's door"},
     # The workroom: a coffin half made on the trestles under the yard window, shavings round it; clamps on the front wall over
     # a second stack of boards; shavings under the bench, a nail keg at its end; sawdust trodden up from the hatch; a finished
     # pine coffin on the floor by the back wall; a pail of water by the stove for the glue.
@@ -469,7 +513,7 @@ U7 = [
     {"id": "clamps", "kit": "clamp_rack", "at": [6.1, 1.8, 5.52], "facing": 0, "use": "his clamps on the wall by the bench"},
     # (#1646: the lumber room's stock: the boards on their bearers along the yard wall under its window)
     {"id": "planks_3", "kit": "plank_stack", "at": [0.35, 0.0, 7.35], "facing": 90, "use": "coffin boards on bearers in the lumber room"},
-    {"id": "shavings_c", "kit": "shavings", "at": [7.4, 0.0, 6.75], "facing": 10, "use": "shavings under the bench"},
+    {"id": "shavings_c", "kit": "shavings", "at": [by_bench(-0.4, 0.48)[0], 0.0, by_bench(-0.4, 0.48)[1]], "facing": 10 + BENCH_FACING, "use": "shavings under the bench (#1675: moved with it)"},
     {"id": "shavings_d", "kit": "shavings", "at": [4.55, 0.0, 7.5], "facing": 95, "use": "shavings by the coffin on the trestles"},
     {"id": "nail_keg", "kit": "nail_keg", "at": [6.3, 0.0, 5.8], "facing": 0},
     {"id": "hatch_sawdust", "kit": "sawdust_pale", "at": [3.05, 0.0, 9.0], "facing": 90, "use": "sawdust trodden up from the cellar"},
@@ -496,11 +540,11 @@ U7 = [
 U10 = [
     # (#1552, U12's critic: "stations metres apart across bare floor"; Sean's A: pulled together round the bench, the target's
     # one crowded corner: the trestles and the carcass a metre in front of the bench, the bench's place between them.)
-    {"id": "mid_trestles", "kit": "trestles", "at": [7.3, 0.0, 7.65], "facing": 0, "use": "trestles in front of the bench"},
-    {"id": "carcass", "kit": "coffin_carcass", "at": [7.3, TR, 7.65], "facing": 0, "use": "a coffin's carcass being fitted, its sides bent round, its head on"},
+    {"id": "mid_trestles", "kit": "trestles", "at": [CARCASS_AT[0], 0.0, CARCASS_AT[1]], "facing": 0, "use": "trestles in front of the bench"},
+    {"id": "carcass", "kit": "coffin_carcass", "at": [CARCASS_AT[0], TR, CARCASS_AT[1]], "facing": 0, "use": "a coffin's carcass being fitted, its sides bent round, its head on"},
     # (#1540: at z 7.6 its body lay under the carcass, where U11's drift is: by the `carcass` place now; #1552: between the
     # bench's west end and the carcass's head)
-    {"id": "shavings_g", "kit": "shavings", "at": [6.35, 0.0, 7.0], "facing": 8, "use": "shavings round the trestles"},
+    {"id": "shavings_g", "kit": "shavings", "at": [6.0, 0.0, 7.75], "facing": 8, "use": "shavings round the trestles"},
 ]
 # U11 (#1540, U10's critic: the workroom ~40%, "the right cast spread thin, walls bare between props, the floor between them
 # clean"; the shavings "confetti", the target's "piled in drifts under the bench and against the legs"): shavings in drifts
@@ -511,14 +555,17 @@ U10 = [
 # and its walk, the `bench` (7.8, 6.65) and `carcass` (5.0, 7.05) places, the doors (front x 1.07-2.14 and 4.44-5.36, back
 # x 4.47-5.33). Bodies +8.
 U11 = [
-    {"id": "drift_bench", "kit": "shavings_drift", "at": [8.4, 0.0, 6.38], "facing": 0, "use": "shavings kicked under the bench"},
-    {"id": "drift_mid", "kit": "shavings_drift", "at": [7.3, 0.0, 7.65], "facing": 180, "use": "shavings under the carcass, between its trestles"},
+    {"id": "drift_bench", "kit": "shavings_drift", "at": [by_bench(0.6, 0.46)[0], 0.0, by_bench(0.6, 0.46)[1]], "facing": BENCH_FACING, "use": "shavings kicked under the bench (#1675: moved with it)"},
+    # (#1692: under the carcass it lay in its shadow and read "bark chips": banked against the trestles' east legs, in the light)
+    {"id": "drift_mid", "kit": "shavings_drift", "at": [r3(CARCASS_AT[0] + 1.3), 0.0, CARCASS_AT[1]], "facing": 90, "use": "shavings swept against the carcass's trestles"},
     {"id": "drift_half", "kit": "shavings_drift", "at": [3.9, 0.0, 7.6], "facing": 90, "use": "shavings under the coffin half made, between its trestles"},
     # (#1652: to the corner at the bench's east end (it ends at x 9.0), the boards beside it now)
     {"id": "drift_wall", "kit": "shavings_drift", "at": [9.42, 0.0, 6.1], "facing": 270, "use": "shavings swept against the wall at the bench's end"},
     {"id": "drift_corner", "kit": "shavings_drift", "at": [3.95, 0.0, 11.62], "facing": 180, "use": "shavings swept into the corner by the back door"},
     # (#1552: behind the carcass, its board off the plank stack by the alley wall; clear of the hatch's x 6.39 and the `carcass` place)
-    {"id": "saw_horse", "kit": "saw_horse", "at": [7.7, 0.0, 9.15], "facing": 8, "use": "a coffin board being ripped on the saw horse"},
+    # (#1692: back to z 10.35 with the carcass moved toward the hatch: the `carcass` place (7.3, 9.1) is where it stood;
+    # its board x 7.0-8.8, clear of the hatch (x 6.39), the stove (z 11.0) and the pail)
+    {"id": "saw_horse", "kit": "saw_horse", "at": [7.9, 0.0, 10.35], "facing": 8, "use": "a coffin board being ripped on the saw horse"},
     # (#1652, U13's critic: "the boards far from the bench"; the target's lean beside it: from z 9.8 to the alley wall at the
     # bench's east end, between the lamp (z 6.3) and the window (from 7.75), clear of the carcass (to x 8.27))
     {"id": "boards_alley", "kit": "boards_leaning", "at": [9.41, 0.0, 7.17], "facing": 270, "use": "coffin boards leant on the alley wall by the bench's end"},
@@ -538,9 +585,8 @@ U12 = [
 # the target): a child's coffin glued up on the bench's top at its east end (the bench's own tools moved round it, its
 # bake's BENCH_SHELL); explicit height, the bench's top at 0.86 (its vise's jaw stands over it, so not `on`). Bodies +1
 # (and the carcass's head +1).
-BX, BZ = 7.8, 5.92   # the bench's place (U1 `bench`), facing 0
-U13 = [
-    {"id": "coffin_bench", "kit": "coffin_bench", "at": [BX + 0.64, 0.86, BZ - 0.04], "facing": 0, "use": "a child's coffin glued up on the bench"},
+U13 = [   # (#1675: on the bench where it stands now, `by_bench`)
+    {"id": "coffin_bench", "kit": "coffin_bench", "at": [by_bench(0.64, -0.04)[0], 0.86, by_bench(0.64, -0.04)[1]], "facing": BENCH_FACING, "use": "a child's coffin glued up on the bench"},
 ]
 spec["dressing"] = {"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom (#1646: the boards, the pine coffins on a coffin rack and more boards in the lumber room behind its partition). U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board. U13 (#1552): the work pulled together round the bench, the carcass and the saw horse in front of and behind it, a child's coffin on the bench.", "batches": {"U0": U0, "U1": U1, "U6": U6, "U7": U7, "U10": U10, "U11": U11, "U12": U12, "U13": U13}}
 
@@ -564,18 +610,18 @@ spec["past"] = [{
     "years": 14, "seed": 1882, "marks": [],
     "blood": [
         # The table: what ran off its zinc into the drain's pail, and what dripped through and round it for years.
-        {"what": "soak", "level": "cellar", "at": TABLE(0, 0.78), "r": 0.26, "ml": 110, "_doc": "under the drain's end"},
-        {"what": "soak", "level": "cellar", "points": [TABLE(0, 0.85), PAIL(0, -0.08)], "width": 0.16, "ml": 30, "_doc": "the drain's drip to the pail"},
-        {"what": "soak", "level": "cellar", "at": PAIL(0.05, 0.02), "r": 0.3, "ml": 55, "_doc": "round the pail: spilt carrying it"},
-        {"what": "soak", "level": "cellar", "at": TABLE(0, 0.1), "r": 0.34, "ml": 45, "_doc": "through the table's seams"},
-        {"what": "soak", "level": "cellar", "at": TABLE(-0.55, -0.2), "r": 0.28, "ml": 14, "_doc": "where he stands, trodden"},
-        {"what": "soak", "level": "cellar", "at": TABLE(0.55, 0.3), "r": 0.26, "ml": 12},
+        {"what": "soak", "level": "cellar", "at": TABLE(0.75, 0), "r": 0.26, "ml": 110, "_doc": "under the drain's end"},
+        {"what": "soak", "level": "cellar", "points": [TABLE(0.82, 0), PAIL(-0.08, 0)], "width": 0.16, "ml": 30, "_doc": "the drain's drip to the pail"},
+        {"what": "soak", "level": "cellar", "at": PAIL(0.02, 0.05), "r": 0.3, "ml": 55, "_doc": "round the pail: spilt carrying it"},
+        {"what": "soak", "level": "cellar", "at": TABLE(0.1, 0), "r": 0.34, "ml": 45, "_doc": "through the table's seams"},
+        {"what": "soak", "level": "cellar", "at": TABLE(-0.2, -0.55), "r": 0.28, "ml": 14, "_doc": "where he stands, trodden"},
+        {"what": "soak", "level": "cellar", "at": TABLE(0.3, 0.55), "r": 0.26, "ml": 12},
         {"what": "splash", "level": "cellar", "at": PAIL(0, 0), "r": [0.16, 0.5], "n": 6, "ml": [6.0, 25.0], "_doc": "slopped from the pail"},
-        {"what": "splash", "level": "cellar", "at": TABLE(0, 0.72), "r": [0.0, 0.22], "n": 3, "ml": [40.0, 90.0], "_doc": "dried pools under the drain's end, beside the heap"},
-        {"what": "splash", "level": "cellar", "at": TABLE(0, 0.1), "r": [0.0, 0.75], "n": 5, "ml": [8.0, 30.0], "props": True, "over": 1.1, "_doc": "on the table's zinc: scrubbed after every one and still stained (judge r1: 'the table is spotless')"},
-        {"what": "splash", "level": "cellar", "at": TABLE(0, 0.05), "r": [0.05, 0.4], "n": 4, "ml": [15.0, 45.0], "_doc": "through the table's seams"},
-        {"what": "drips", "level": "cellar", "points": [TABLE(-0.42, -0.55), TABLE(-0.42, 0.75)], "every": [0.3, 0.6], "ml": [1.5, 8.0], "_doc": "off the table's edge, between the heaps"},
-        {"what": "drips", "level": "cellar", "points": [TABLE(0.42, -0.4), TABLE(0.42, 0.75)], "every": [0.35, 0.7], "ml": [1.5, 7.0]},
+        {"what": "splash", "level": "cellar", "at": TABLE(0.7, 0), "r": [0.0, 0.22], "n": 3, "ml": [40.0, 90.0], "_doc": "dried pools under the drain's end, beside the heap"},
+        {"what": "splash", "level": "cellar", "at": TABLE(0.1, 0), "r": [0.0, 0.7], "n": 3, "ml": [4.0, 12.0], "props": True, "over": 1.1, "_doc": "on the table's zinc: scrubbed after every one and still stained (judge r1: 'the table is spotless'; #1709, U17's critic: five big ones read as 'decal stains': three, smaller)"},
+        {"what": "splash", "level": "cellar", "at": TABLE(0.05, 0), "r": [0.05, 0.4], "n": 4, "ml": [15.0, 45.0], "_doc": "through the table's seams"},
+        {"what": "drips", "level": "cellar", "points": [TABLE(-0.55, -0.42), TABLE(0.75, -0.42)], "every": [0.3, 0.6], "ml": [1.5, 8.0], "_doc": "off the table's edge, between the heaps"},
+        {"what": "drips", "level": "cellar", "points": [TABLE(-0.4, 0.42), TABLE(0.75, 0.42)], "every": [0.35, 0.7], "ml": [1.5, 7.0]},
         # The cooling board: the dead laid out before and after.
         {"what": "soak", "level": "cellar", "at": BOARD(0.2, 0), "r": 0.42, "ml": 50, "_doc": "under the board"},
         {"what": "soak", "level": "cellar", "at": BOARD(-0.65, 0), "r": 0.24, "ml": 18},
@@ -587,7 +633,7 @@ spec["past"] = [{
         # The carrying path: down the workroom's stair, across the coffin store, through the embalming room's door to the
         # table; and in from the bulkhead's passage.
         {"what": "drips", "level": "cellar", "points": [[r3(STAIR_HEAD[0] + 0.25), STAIR_Z, FLOOR - 0.2], [r3(STAIR_HEAD[0] + STAIR_RUN - 0.1), STAIR_Z, C_TOP]], "over": 0.35, "every": [0.4, 0.85], "ml": [1.0, 5.0], "carry": [1.0, 0], "_doc": "down the stair's treads"},
-        {"what": "drips", "level": "cellar", "points": [[6.3, 9.8], [5.4, 10.4], [4.6, 10.95], [4.85, 11.6], [6.0, 12.1], TABLE(-0.5, -0.9)], "every": [0.5, 1.1], "ml": [1.0, 5.0], "carry": "path"},
+        {"what": "drips", "level": "cellar", "points": [[6.3, 9.8], [5.4, 10.4], [4.6, 10.95], [4.85, 11.6], [5.4, 11.85], TABLE(-0.9, -0.5)], "every": [0.5, 1.1], "ml": [1.0, 5.0], "carry": "path"},
         {"what": "drips", "level": "cellar", "points": [[0.7, 8.6], [2.2, 9.3], [3.5, 9.75], [4.5, 10.8]], "every": [0.8, 1.5], "ml": [0.8, 3.5], "carry": "path", "_doc": "in from the bulkhead"},
         # The ice room: the cooler's melt, pinkish, run to the door and under it.
         {"what": "soak", "level": "cellar", "points": [COOLER(0.25, -1.05), [1.9, 12.45], [3.25, 12.55], [3.75, 12.5]], "width": 0.2, "ml": 7, "_doc": "the melt run under the ice room's door"},

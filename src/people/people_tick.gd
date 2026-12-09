@@ -98,6 +98,7 @@ static func _move_to(man: HumanBody) -> void:
 ## 2. their first halves, pure (`HumanBody.prepare`: physiology, favouring, the pose's maths), on
 ##    the worker pool when `Settings.people_threads` is on, else here one after another: each man
 ##    writes only his own data, so the two are the same game;
+##    then, with the plugin, the library men's pose maths in one native call (`HumanBody.pose_batch_run`);
 ## 3. each man's tick in order (`people_tick`): his tick applies the first half (the joints set,
 ##    the rig, the skeleton, the signs), then his brain, face and senses;
 ## 4. with the plugin, every standing man's deform rig posed at once (`HumanBody.rig_batch_run`): his
@@ -112,10 +113,15 @@ func _physics_process(delta: float) -> void:
 	var due := _bands(men, delta)
 	Prof.stop(&"people_bands", t)
 	_batch.clear()
+	HumanBody.pose_batch_open()
 	for man: HumanBody in due:
 		if man.is_physics_processing() and man.can_process() and man.begin_prepare():
 			_batch.append(man)
 	_prep_phase()
+	# 2b. the library men's pose maths, natively in one call (step 15, #1714).
+	var tp := Prof.start()
+	HumanBody.pose_batch_run(_batch)
+	Prof.stop(&"people_pose_native", tp)
 	HumanBody.rig_batch_open()
 	if time_by_why and Prof.on:
 		_tick_by_why(due)
@@ -242,6 +248,18 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 	var hold := int(ceil(tn.seen_hold_s * Engine.physics_ticks_per_second))
 	var edges := [tn.near_m, tn.far_m]
 	var every := [1, tn.middle_every, tn.far_every, tn.rest_every]
+	var runs := PackedInt32Array()
+	runs.resize(live.size())
+	var whys: Array[StringName] = []
+	whys.resize(live.size())
+	var dists := PackedFloat32Array()
+	dists.resize(live.size())
+	var hots := PackedInt32Array()
+	hots.resize(live.size())
+	var near_trouble := PackedByteArray()
+	near_trouble.resize(live.size())
+	var woke := PackedByteArray()
+	woke.resize(live.size())
 	for i in live.size():
 		var man := live[i]
 		var at := man.global_position
@@ -282,22 +300,45 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 			run = 3
 		elif man.resting:
 			man.end_rest()
-		if run > 0 and run < 3 and cam != null:
+		# (A man already full by his band is marked aimed too: the cap ranks the man in your sights first,
+		# and at 6 (#1735) a man full by his band 15 m off was no longer among the nearest it kept.)
+		if run < 3 and cam != null:
 			var chest := at + Vector3.UP * 1.3
 			var to := chest - cam_at
 			if aimed and to.length_squared() > 1e-6 and cam_fwd.dot(to.normalized()) > cone:
 				run = 0  # where the gun points (through a wall too: a ball goes through boards)
 				why = &"n_full_aimed"
-			elif not unseen and tn.seen_nearer and (run < 2 or tn.seen_nearer_far) and view.is_position_in_frustum(chest):
+			elif run > 0 and not unseen and tn.seen_nearer and (run < 2 or tn.seen_nearer_far) and view.is_position_in_frustum(chest):
 				run -= 1
 				why = &"n_full_seen"
-		if Prof.on:
-			_count_why(man, run, calm[i], b, near_hot, why)
+		runs[i] = run
+		whys[i] = why
+		dists[i] = d
+		hots[i] = near_hot
+		near_trouble[i] = 1 if trouble2 <= near2 else 0
+		woke[i] = 1 if man.woken else 0
 		man.tick_calm = calm[i] and not man.woken and trouble2 > near2
 		man.woken = false
+	var capped := PackedByteArray()  # (1: the cap dropped him; 2: to every 4th)
+	capped.resize(live.size())
+	if cap_on and tn.full_cap > 0:
+		_cap(live, calm, runs, whys, dists, near_trouble, woke, view, tn, capped)  # (its time is in `people_bands`)
+	if Prof.on and tn.far_every == 4:
+		_count_phases(live, every, runs)
+	for i in live.size():
+		var man := live[i]
+		var run := runs[i]
+		if Prof.on:
+			_count_why(man, run, calm[i], woke[i] == 1, man.tick_band, hots[i], whys[i])
 		var n: int = every[run]
+		var own := cap_stagger and (capped[i] > 0 or n == tn.far_every)
+		if not own or n != man.tick_every:
+			man.tick_phase = -1
+		if own and man.tick_phase < 0:
+			man.tick_phase = _fewest_phase(live, every, runs, capped, n, tn.far_every)
 		man.tick_every = n
-		if n <= 1 or (_ticks + man.tick_index) % n == 0:
+		var phase := man.tick_index if man.tick_phase < 0 else man.tick_phase
+		if n <= 1 or (_ticks + phase) % n == 0:
 			man.tick_dt = man.tick_owed + delta
 			man.tick_owed = 0.0
 			due.append(man)
@@ -308,6 +349,116 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 		Prof.count(&"n_people_owed", live.size() - due.size())
 		Prof.count(&"n_people_trouble", hot.size() - 1)
 	return due
+
+
+## The cap (sixty-people step 12, #1670; Sean's call A in #1668): in a big crowd at most
+## `PeopleTickTuning.full_cap` men tick full; the rest of those who would drop one tier (to the middle
+## band: every `middle_every`th tick, with the time between), never to unseen. They still sense and move,
+## at the middle band's rate, as a man 25 m off does. Under the cap nothing changes. The A/B switch
+## (perf_bench `--cap-ab`).
+static var cap_on := true
+## Step 13's switches (#1694; perf_bench `--cap-far-ab`): past the cap, the men you'd notice least every
+## 4th tick (off: every capped man every 2nd, step 12's); and every capped man, and every man at every
+## 4th (far or out of sight), on a frame of his own (`HumanBody.tick_phase`: Sean's stagger, so every frame
+## costs the same; off: on his index, as before).
+static var cap_far_on := true
+static var cap_stagger := true
+const _DUE4: Array[StringName] = [&"n_due4_0", &"n_due4_1", &"n_due4_2", &"n_due4_3"]
+
+
+## Of the men who'd tick full (`runs` 0), the ones that must are kept and counted first: those who can't
+## slow (`HumanBody.can_slow`: down, fighting, fleeing, on a clip: their step is one tick) and the woken
+## (`seen_hold_s` and `woken`: the man you just turned to or who just heard something). The rest are
+## ranked by what you'd notice: where your sights point, then near trouble or hurt, then in your view
+## nearest first (or seen within `seen_hold_s`), then the rest nearest first; a man full last tick ranks
+## `cap_margin_m` nearer, so two men at one distance don't swap every tick. Past the cap, one tier down.
+func _cap(live: Array[HumanBody], calm: Array[bool], runs: PackedInt32Array, whys: Array[StringName],
+		dists: PackedFloat32Array, near_trouble: PackedByteArray, woke: PackedByteArray, view: Camera3D,
+		tn: PeopleTickTuning, capped: PackedByteArray) -> void:
+	var must := 0
+	var keys: Array[Vector2] = []  # (score, index)
+	for i in live.size():
+		if runs[i] != 0:
+			continue
+		if not calm[i] or woke[i] == 1:
+			must += 1
+			continue
+		keys.append(Vector2(0.0, i))
+	var room := tn.full_cap - must
+	if keys.size() <= room:
+		return
+	var hold := int(ceil(tn.seen_hold_s * Engine.physics_ticks_per_second))
+	for k in keys.size():
+		var i := int(keys[k].y)
+		var man := live[i]
+		var rank := 3
+		if whys[i] == &"n_full_aimed":
+			rank = 0
+		elif near_trouble[i] == 1 or _hurt(man):
+			rank = 1
+		elif _ticks - man.seen_tick <= hold or (view != null and view.is_position_in_frustum(man.global_position + Vector3.UP * 1.3)):
+			rank = 2
+		var d := dists[i] - (tn.cap_margin_m if man.tick_every == 1 else 0.0)
+		keys[k].x = rank * 100000.0 + maxf(d, 0.0)
+	keys.sort()  # (by score, then index: the same order every run)
+	# Past the cap (step 13): the first `cap_middle` of those you'd notice (ranks 0-2) every 2nd, ranked
+	# again with the margin going to whoever ticked every 2nd last tick; the rest, and everyone out of
+	# view (rank 3), every 4th.
+	var dropped: Array[Vector2] = []
+	for k in range(maxi(room, 0), keys.size()):
+		var i := int(keys[k].y)
+		runs[i] = 1
+		whys[i] = &""
+		capped[i] = 1
+		var rank := floori(keys[k].x / 100000.0)
+		var d := dists[i] - (tn.cap_margin_m if live[i].tick_every <= tn.middle_every else 0.0)
+		dropped.append(Vector2(rank * 100000.0 + maxf(d, 0.0), i))
+	if cap_far_on:
+		dropped.sort()
+		for k in dropped.size():
+			if k >= tn.cap_middle or dropped[k].x >= 300000.0:
+				var i := int(dropped[k].y)
+				runs[i] = 2
+				capped[i] = 2
+	if Prof.on:
+		Prof.count(&"n_capped", dropped.size())
+		Prof.count(&"n_capped_far", capped.count(2))
+
+
+## The frame of the `n` (2 or 4) with the fewest men due every `n`th this tick (those already on one:
+## their own, or their index's for the middle band's men the cap didn't drop), the lowest on a tie.
+func _fewest_phase(live: Array[HumanBody], every: Array, runs: PackedInt32Array, capped: PackedByteArray,
+		n: int, far_every: int) -> int:
+	var due := PackedInt32Array()
+	due.resize(n)
+	for i in live.size():
+		if every[runs[i]] != n:
+			continue
+		var man := live[i]
+		if man.tick_phase >= 0 and man.tick_every == n or capped[i] == 0 and n != far_every:
+			due[(_ticks + (man.tick_index if man.tick_phase < 0 else man.tick_phase)) % n] += 1
+	var best := 0
+	for f in n:
+		if due[f] < due[best]:
+			best = f
+	return (best - _ticks % n + n) % n
+
+
+## Prof's count of the 4th-frame men by the frame of the four they're due on (`n_due4_<s>`: due when the
+## tick count mod 4 is s), the stagger's spread (perf_bench --cap-far-ab).
+func _count_phases(live: Array[HumanBody], every: Array, runs: PackedInt32Array) -> void:
+	for i in live.size():
+		if every[runs[i]] != 4:
+			continue
+		var man := live[i]
+		var p := man.tick_index if man.tick_phase < 0 else man.tick_phase
+		Prof.count(_DUE4[(4 - p % 4) % 4])
+
+
+## Hurt: wounded or bleeding (a hurt man is someone you'd watch).
+static func _hurt(man: HumanBody) -> bool:
+	var p := man.physiology
+	return p != null and (p.wounds > 0 or not p.bleeds.is_empty())
 
 
 ## The A/B switch for the tier by sight (perf_bench `--sight-ab` alternates it; the game's is the
@@ -429,7 +580,7 @@ static func _shadow_step(tn: PeopleTickTuning) -> Vector3:
 ## ticks every tick: `n_full_<reason>` (his `HumanBody.slow_reason`: down, stumbling, fleeing, fear,
 ## route...), `n_full_woken`, `n_full_near_player`/`n_full_near_trouble` (inside the near band of
 ## the player or of someone in trouble), `n_full_aimed`/`n_full_seen` (the camera).
-func _count_why(man: HumanBody, run: int, calm: bool, band: int, near_hot: int, why: StringName) -> void:
+func _count_why(man: HumanBody, run: int, calm: bool, woken: bool, band: int, near_hot: int, why: StringName) -> void:
 	if run == 3:
 		Prof.count(&"n_rest")
 		return
@@ -441,7 +592,7 @@ func _count_why(man: HumanBody, run: int, calm: bool, band: int, near_hot: int, 
 		if not _why_names.has(r):
 			_why_names[r] = StringName("n_full_" + String(r))
 		Prof.count(_why_names[r])
-	elif man.woken:
+	elif woken:
 		Prof.count(&"n_full_woken")
 	elif band == 0:
 		Prof.count(&"n_full_near_player" if near_hot == 0 else &"n_full_near_trouble")

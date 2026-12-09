@@ -1,0 +1,58 @@
+{
+ "name": "period grade C: Bierstadt",
+ "about": "#1746, docs/concept/look-bible/ (Bierstadt's golden light, Russell's colour): the sun's gold carried into every lit face, the oranges let through (no pull), shadows a deep warm brown with the blues only softened, a full S of contrast and full colour; at night the lamps' gold the same way. Under the real look only, with Settings.period_grade \"bierstadt\"; off by default until Sean picks.",
+ "values": {
+  "grade.strength": 1.0,
+  "grade.orange_pull": 0.0,
+  "grade.blue_pull": 0.25,
+  "grade.black_tint": [
+   1,
+   0.88,
+   0.72,
+   1.0
+  ],
+  "grade.white": 0.97,
+  "grade.white_knee": 0.8,
+  "finish.grain": 0.02,
+  "finish.vignette": 0.3
+ },
+ "day_values": {
+  "grade.saturation": 1.05,
+  "grade.shadow_tint": [
+   1,
+   0.92,
+   0.8,
+   1.0
+  ],
+  "grade.shadow_amount": 0.55,
+  "grade.highlight_tint": [
+   1.16,
+   1.0,
+   0.7,
+   1.0
+  ],
+  "grade.highlight_amount": 0.8,
+  "grade.contrast": 0.35,
+  "grade.black": 0.012
+ },
+ "night_values": {
+  "grade.saturation": 0.95,
+  "grade.shadow_tint": [
+   1,
+   0.9,
+   0.78,
+   1.0
+  ],
+  "grade.shadow_amount": 0.55,
+  "grade.highlight_tint": [
+   1.16,
+   1.0,
+   0.68,
+   1.0
+  ],
+  "grade.highlight_amount": 0.55,
+  "grade.contrast": 0.32,
+  "grade.black": 0.01,
+  "grade.orange_pull": 0.1
+ }
+}

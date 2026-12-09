@@ -1,7 +1,12 @@
 {
-	"_doc": "Saloon B, the corner saloon (The New Occidental; #772, Sean's answers of 2026-11-10 in docs/briefs/saloon-design.md; step 1 of #848: the spec and the frame). Format: experiments/building_lab/FORMAT.md. Sizes come from this file, never off the pictures (saloon_b/sheet, saloon_b/concept.json are the target). Metres in the building's own space. It stands on a NORTH-side lot facing south (facing 180), so x runs from its EAST corner (the yard, x 0) to the North-South Street (x 16.46), z back from Main Street's front wall, y up from the ground at the walk's street edge. Walls are named by what they face: front (Main Street), side (the North-South Street), yard (east), back. 54 x 72 ft, two storeys: 13 ft floor to floor below (the fall over the gallery's rail, #759), 11 ft above.",
+	"_doc": "Saloon B, the corner saloon (The New Occidental; #772, Sean's answers of 2026-11-10 in docs/briefs/saloon-design.md; step 1 of #848: the spec and the frame). Format: experiments/building_lab/FORMAT.md. Sizes come from this file, never off the pictures (saloon_b/sheet, saloon_b/concept.json are the target). Metres in the building's own space. It stands on a NORTH-side lot facing south (facing 180), so x runs from its EAST corner (the yard, x 0) to the North-South Street (x 16.46), z back from Main Street's front wall, y up from the ground at the walk's street edge. Walls are named by what they face: front (Main Street), side (the North-South Street), yard (east), back. 54 x 72 ft, two storeys: 13 ft floor to floor below (the fall over the gallery's rail, #759), 11 ft above. #1644 (Sean's 1B on #1641): 12 ft narrower, 42 x 72 ft (experiments/building_lab/saloon_b/narrow.py).",
 	"format": 1,
-	"use": {"years": 8, "clean": 0.35, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): swept each morning; the street's dust and the smoke back by noon."},
+	"use": {
+		"years": 8,
+		"clean": 0.35,
+		"smoking": 0.8,
+		"_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): swept each morning; the street's dust and the smoke back by noon."
+	},
 	"id": "saloon_b",
 	"identity": {
 		"owner": "The New Occidental's owner, who built the whole corner in 1881 and meant to stay",
@@ -19,11 +24,11 @@
 		"now": 1882
 	},
 	"lot": {
-		"_doc": "valley.json town.north 'saloon' (x 7.6-24.0): the building's origin is its east front corner; its side wall on the lot's west edge, on the North-South Street. Sean's answer 6: 72 ft deep (the lot's old 17.1 m is the spec saloon A's). The yard east of it (saloon_annex) holds the outside stair.",
+		"_doc": "valley.json town.north 'saloon' (x 7.6-20.34): the building's origin is its east front corner; its side wall on the lot's west edge, on the North-South Street. Sean's answer 6: 72 ft deep (the lot's old 17.1 m is the spec saloon A's). The yard east of it (saloon_annex) holds the outside stair.",
 		"valley_lot": "saloon",
 		"side": "north",
 		"at": [
-			24.06,
+			20.4,
 			0.15,
 			-10.05
 		],
@@ -31,7 +36,7 @@
 		"side_walk": {
 			"_doc": "NEW (Sean's answer 8): a boardwalk down the North-South Street under the balcony's side arm and on past the stair hall's door, at the floor's height, from the front wall's line back 51 ft; a flight to the street before the door; its near end meets Main Street's walk at the corner (valley.json's walk.span). Built by whoever places the building (ValleyWorld, the lab), a Boardwalk of its own.",
 			"at": [
-				16.46,
+				12.8,
 				0.0
 			],
 			"turn": -90,
@@ -47,10 +52,10 @@
 		"pad": {
 			"_doc": "valley.json's saloon pad: the lot dug level at the walk's street edge (world 0.15, the building's y 0); the ground rises 0.9 m to the back wall"
 		},
-		"width": 16.46,
+		"width": 12.8,
 		"depth": 21.95,
 		"yard": [
-			-10.4,
+			-14.06,
 			0.0,
 			0.0,
 			21.95
@@ -58,7 +63,7 @@
 		"footprint_with_stair": [
 			-1.3,
 			-2.44,
-			18.900000000000002,
+			15.24,
 			23.25
 		]
 	},
@@ -203,7 +208,7 @@
 			]
 		},
 		"truss": {
-			"_doc": "Queen-post trusses across the 54 ft at 10 ft (Bell; Tredgold), purlins, common rafters and boards.",
+			"_doc": "Queen-post trusses across the 42 ft at 10 ft (Bell; Tredgold), purlins, common rafters and boards.",
 			"tie": [
 				0.15,
 				0.25
@@ -237,9 +242,9 @@
 			],
 			"purlins": [
 				0.3,
-				2.9,
-				5.6,
-				8.3
+				2.35,
+				4.4,
+				6.45
 			]
 		}
 	},
@@ -264,7 +269,7 @@
 				]
 			},
 			{
-				"x": 12.8,
+				"x": 10.0,
 				"z": [
 					13.5,
 					21.7
@@ -343,80 +348,80 @@
 		}
 	},
 	"posts": {
-		"_doc": "8x8 chamfered posts, floor to the girders, each on a pier. The east girder's (x 5.49) at 11, 22, 33 ft and against the back wall; the west girder's (x 10.97) under the office's wall and the well's edge; three under the gallery's beam; two at the stair's well. 'wall' posts stand in a wall's stud line under a beam's end.",
+		"_doc": "8x8 chamfered posts, floor to the girders, each on a pier. The east girder's (x 4.54) at 11, 22, 33 ft and against the back wall; the west girder's (x 7.31) under the office's wall and the well's edge; three under the gallery's beam; two at the stair's well. 'wall' posts stand in a wall's stud line under a beam's end. (#1644: 5.49 and 10.97 before the narrowing.)",
 		"free": [
 			[
-				5.49,
+				4.544,
 				3.35
 			],
 			[
-				5.49,
+				4.544,
 				6.71
 			],
 			[
-				5.49,
+				4.544,
 				10.06
 			],
 			[
-				5.49,
+				4.544,
 				13.25
 			],
 			[
-				10.97,
+				7.31,
 				2.74
 			],
 			[
-				10.97,
+				7.31,
 				5.49
 			],
 			[
-				10.97,
+				7.31,
 				9.37
 			],
 			[
-				10.97,
+				7.31,
 				13.25
 			],
 			[
-				15.24,
+				11.58,
 				5.49
 			],
 			[
-				15.24,
+				11.58,
 				8.84
 			],
 			[
-				15.24,
+				11.58,
 				12.19
 			],
 			[
-				15.14,
+				11.48,
 				15.24
 			],
 			[
-				15.14,
+				11.48,
 				20.4
 			]
 		],
 		"wall": [
 			[
-				5.49,
+				4.544,
 				0.05
 			],
 			[
-				10.97,
+				7.31,
 				0.05
 			],
 			[
-				16.385,
+				12.725,
 				5.49
 			],
 			[
-				15.14,
+				11.48,
 				21.9
 			],
 			[
-				16.385,
+				12.725,
 				15.24
 			]
 		]
@@ -427,22 +432,22 @@
 			"id": "east",
 			"brackets": false,
 			"from": [
-				5.49,
+				4.544,
 				0.1
 			],
 			"to": [
-				5.49,
+				4.544,
 				13.36
 			]
 		},
 		{
 			"id": "west",
 			"from": [
-				10.97,
+				7.31,
 				0.1
 			],
 			"to": [
-				10.97,
+				7.31,
 				13.36
 			]
 		},
@@ -450,11 +455,11 @@
 			"_doc": "under the office's wall, the well's front edge",
 			"id": "well_front",
 			"from": [
-				10.97,
+				7.31,
 				5.49
 			],
 			"to": [
-				16.36,
+				12.7,
 				5.49
 			]
 		},
@@ -462,11 +467,11 @@
 			"_doc": "the gallery's beam, the well's west edge",
 			"id": "gallery",
 			"from": [
-				15.24,
+				11.58,
 				5.49
 			],
 			"to": [
-				15.24,
+				11.58,
 				12.29
 			]
 		},
@@ -474,11 +479,11 @@
 			"_doc": "the stair's well: the upper floor's edge beside the stair",
 			"id": "stair",
 			"from": [
-				15.14,
+				11.48,
 				15.24
 			],
 			"to": [
-				15.14,
+				11.48,
 				21.849999999999998
 			]
 		},
@@ -486,11 +491,11 @@
 			"_doc": "under the upper hall's edge at the stair's head: the stringers land on it",
 			"id": "stair_head",
 			"from": [
-				15.14,
+				11.48,
 				15.24
 			],
 			"to": [
-				16.36,
+				12.7,
 				15.24
 			]
 		}
@@ -511,7 +516,7 @@
 			"rect": [
 				0.1,
 				0.1,
-				16.36,
+				12.7,
 				21.849999999999998
 			],
 			"joists": "z",
@@ -520,7 +525,7 @@
 				[
 					0.1,
 					19.51,
-					12.8,
+					10.0,
 					21.849999999999998
 				],
 				[
@@ -552,12 +557,12 @@
 			"rect": [
 				0.1,
 				0.1,
-				10.97,
+				7.31,
 				13.36
 			],
 			"joists": "x",
 			"breaks": [
-				5.49
+				4.544
 			],
 			"look": "wood:int_floor"
 		},
@@ -566,9 +571,9 @@
 			"level": "upper",
 			"joist": "dance_joist",
 			"rect": [
-				10.97,
+				7.31,
 				0.1,
-				16.36,
+				12.7,
 				5.54
 			],
 			"joists": "x",
@@ -580,9 +585,9 @@
 			"level": "upper",
 			"joist": "dance_joist",
 			"rect": [
-				15.14,
+				11.48,
 				5.54,
-				16.36,
+				12.7,
 				12.19
 			],
 			"joists": "x",
@@ -594,9 +599,9 @@
 			"level": "upper",
 			"joist": "dance_joist",
 			"rect": [
-				10.97,
+				7.31,
 				12.19,
-				16.36,
+				12.7,
 				13.36
 			],
 			"joists": "x",
@@ -610,13 +615,13 @@
 			"rect": [
 				0.1,
 				13.36,
-				16.36,
+				12.7,
 				15.24
 			],
 			"joists": "x",
 			"breaks": [
 				6.1,
-				12.8
+				10.0
 			],
 			"look": "wood:int_floor"
 		},
@@ -628,13 +633,13 @@
 			"rect": [
 				0.1,
 				15.24,
-				15.29,
+				11.63,
 				21.849999999999998
 			],
 			"joists": "x",
 			"breaks": [
 				6.1,
-				12.8
+				10.0
 			],
 			"look": "wood:int_floor"
 		}
@@ -649,7 +654,7 @@
 					0
 				],
 				[
-					16.46,
+					12.8,
 					0
 				]
 			],
@@ -663,14 +668,14 @@
 				{
 					"level": "ground",
 					"from": 0.1,
-					"to": 14.020000000000001,
+					"to": 10.36,
 					"finish": "wainscot",
 					"to_y": 4.43
 				},
 				{
 					"level": "upper",
 					"from": 0.1,
-					"to": 16.36,
+					"to": 12.7,
 					"finish": "boards"
 				}
 			],
@@ -687,8 +692,8 @@
 				{
 					"type": "window",
 					"level": "ground",
-					"at": 8.23,
-					"width": 2.74,
+					"at": 5.95,
+					"width": 2.13,
 					"height": 2.4,
 					"sill": 0.6,
 					"lights": 4
@@ -696,7 +701,7 @@
 				{
 					"type": "window",
 					"level": "ground",
-					"at": 12.5,
+					"at": 9.0,
 					"width": 1.83,
 					"height": 2.4,
 					"sill": 0.6,
@@ -705,7 +710,7 @@
 				{
 					"type": "void",
 					"level": "ground",
-					"at": 15.24,
+					"at": 11.58,
 					"width": 2.44,
 					"height": 3.0,
 					"_doc": "the cut corner: the entrance porch under the office"
@@ -720,14 +725,14 @@
 				{
 					"type": "door",
 					"level": "upper",
-					"at": 8.23,
+					"at": 5.95,
 					"width": 1.22,
 					"height": 2.3
 				},
 				{
 					"type": "window",
 					"level": "upper",
-					"at": 12.5,
+					"at": 9.0,
 					"width": 0.91,
 					"height": 1.83,
 					"sill": 0.6,
@@ -736,7 +741,7 @@
 				{
 					"type": "door",
 					"level": "upper",
-					"at": 15.24,
+					"at": 11.58,
 					"width": 0.91,
 					"height": 2.13,
 					"_doc": "the office's door onto the balcony, over the corner"
@@ -748,11 +753,11 @@
 			"id": "side",
 			"line": [
 				[
-					16.46,
+					12.8,
 					0
 				],
 				[
-					16.46,
+					12.8,
 					21.95
 				]
 			],
@@ -982,7 +987,7 @@
 					21.95
 				],
 				[
-					16.46,
+					12.8,
 					21.95
 				]
 			],
@@ -996,26 +1001,26 @@
 				{
 					"level": "ground",
 					"from": 0.1,
-					"to": 12.8,
+					"to": 10.0,
 					"finish": "rough"
 				},
 				{
 					"level": "ground",
-					"from": 12.8,
-					"to": 15.29,
+					"from": 10.0,
+					"to": 11.63,
 					"finish": "boards",
 					"to_y": 4.43
 				},
 				{
 					"level": "ground",
-					"from": 15.29,
-					"to": 16.36,
+					"from": 11.63,
+					"to": 12.7,
 					"finish": "boards"
 				},
 				{
 					"level": "upper",
 					"from": 0.1,
-					"to": 16.36,
+					"to": 12.7,
 					"finish": "boards"
 				}
 			],
@@ -1031,7 +1036,7 @@
 				{
 					"type": "window",
 					"level": "ground",
-					"at": 9.45,
+					"at": 8.061,
 					"width": 1.22,
 					"height": 1.22,
 					"sill": 1.0,
@@ -1040,8 +1045,8 @@
 				{
 					"type": "door",
 					"level": "ground",
-					"at": 14.2,
-					"width": 1.07,
+					"at": 10.72,
+					"width": 0.91,
 					"height": 2.13,
 					"leaf": "outward"
 				},
@@ -1057,7 +1062,7 @@
 				{
 					"type": "window",
 					"level": "upper",
-					"at": 4.88,
+					"at": 4.293,
 					"width": 0.91,
 					"height": 1.52,
 					"sill": 0.76,
@@ -1066,7 +1071,7 @@
 				{
 					"type": "window",
 					"level": "upper",
-					"at": 9.45,
+					"at": 7.507,
 					"width": 0.91,
 					"height": 1.52,
 					"sill": 0.76,
@@ -1075,7 +1080,7 @@
 				{
 					"type": "window",
 					"level": "upper",
-					"at": 14.2,
+					"at": 10.848,
 					"width": 0.91,
 					"height": 1.52,
 					"sill": 0.76,
@@ -1092,7 +1097,7 @@
 					13.41
 				],
 				[
-					16.36,
+					12.7,
 					13.41
 				]
 			],
@@ -1119,13 +1124,13 @@
 				},
 				{
 					"type": "arch",
-					"at": 9.2,
-					"width": 2.44,
+					"at": 8.15,
+					"width": 1.52,
 					"height": 2.6
 				},
 				{
 					"type": "door",
-					"at": 14.4,
+					"at": 10.964,
 					"width": 0.91,
 					"height": 2.13,
 					"leaf": "outward"
@@ -1137,11 +1142,11 @@
 			"id": "hall_wall",
 			"line": [
 				[
-					12.8,
+					10.0,
 					13.46
 				],
 				[
-					12.8,
+					10.0,
 					21.849999999999998
 				]
 			],
@@ -1212,7 +1217,7 @@
 					19.51
 				],
 				[
-					12.75,
+					9.971,
 					19.51
 				]
 			],
@@ -1232,15 +1237,15 @@
 			"openings": [
 				{
 					"type": "hatch",
-					"at": 3.3,
-					"width": 1.8,
+					"at": 1.9,
+					"width": 1.5,
 					"height": 1.0,
 					"sill": 1.0,
 					"_doc": "the lunch counter"
 				},
 				{
 					"type": "door",
-					"at": 5.7,
+					"at": 3.3,
 					"width": 0.91,
 					"height": 2.13
 				}
@@ -1251,11 +1256,11 @@
 			"id": "office_s",
 			"line": [
 				[
-					10.97,
+					7.31,
 					5.49
 				],
 				[
-					16.36,
+					12.7,
 					5.49
 				]
 			],
@@ -1287,11 +1292,11 @@
 			"id": "office_e",
 			"line": [
 				[
-					10.97,
+					7.31,
 					0.1
 				],
 				[
-					10.97,
+					7.31,
 					5.44
 				]
 			],
@@ -1319,7 +1324,7 @@
 					13.41
 				],
 				[
-					10.97,
+					7.31,
 					13.41
 				]
 			],
@@ -1347,11 +1352,12 @@
 				},
 				{
 					"type": "door",
-					"at": 8.43,
-					"width": 1.22,
+					"at": 6.6,
+					"width": 0.91,
 					"height": 2.13,
 					"hinge": "end",
-					"_hinge": "#1266: hung on its far jamb, its leaf clear of the stage's steps (they end at x 8.26)"
+					"_hinge": "#1266: hung on its far jamb, its leaf clear of the stage's steps (they end at x 8.26)",
+					"_doc": "#1644: the public door at the hall's west end, clear of the stage's steps (8.43 before)"
 				}
 			]
 		},
@@ -1392,7 +1398,7 @@
 					15.24
 				],
 				[
-					15.24,
+					11.58,
 					15.24
 				]
 			],
@@ -1419,21 +1425,21 @@
 				},
 				{
 					"type": "door",
-					"at": 4.93,
+					"at": 4.25,
 					"width": 0.81,
 					"height": 2.03,
 					"leaf": "outward"
 				},
 				{
 					"type": "door",
-					"at": 9.2,
+					"at": 7.14,
 					"width": 0.81,
 					"height": 2.03,
 					"leaf": "outward"
 				},
 				{
 					"type": "door",
-					"at": 13.46,
+					"at": 10.03,
 					"width": 0.81,
 					"height": 2.03,
 					"leaf": "outward"
@@ -1471,11 +1477,11 @@
 			"id": "room_4_5",
 			"line": [
 				[
-					7.01,
+					5.791,
 					15.290000000000001
 				],
 				[
-					7.01,
+					5.791,
 					21.849999999999998
 				]
 			],
@@ -1498,11 +1504,11 @@
 			"id": "room_3_4",
 			"line": [
 				[
-					11.13,
+					8.689,
 					15.290000000000001
 				],
 				[
-					11.13,
+					8.689,
 					21.849999999999998
 				]
 			],
@@ -1526,11 +1532,11 @@
 			"id": "stair_wall",
 			"line": [
 				[
-					15.24,
+					11.58,
 					15.290000000000001
 				],
 				[
-					15.24,
+					11.58,
 					21.849999999999998
 				]
 			],
@@ -1558,11 +1564,11 @@
 	"corner": {
 		"_doc": "NEW: the corner entrance (Sean's answers 1 and 7). The ground floor's south-west corner is cut off on the diagonal 8 ft each way; the upper floor runs on over it on the walls' headers and a 10x12 beam each way to ONE cast-iron column at the corner (the Balcony Ambush's key post). The diagonal wall holds glazed double doors (6 ft by 8 ft) with a transom light, no batwings; the triangle in front of them is the entrance porch at the walk's height.",
 		"from": [
-			14.020000000000001,
+			10.36,
 			0.1
 		],
 		"to": [
-			16.36,
+			12.7,
 			2.44
 		],
 		"door": {
@@ -1572,7 +1578,7 @@
 		},
 		"column": {
 			"at": [
-				16.36,
+				12.7,
 				0.1
 			],
 			"size": 0.2,
@@ -1588,7 +1594,7 @@
 			"_doc": "The stair hall's stair, up the side street's wall to the upper hall: 21 risers of 7.4 in, 10 in treads (Hodgson 1884), 3 ft 3 in wide, its open side railed. The dancers come down it into the bar room.",
 			"id": "hall",
 			"head": [
-				15.32,
+				11.66,
 				15.24
 			],
 			"dir": "-z",
@@ -1602,11 +1608,11 @@
 			"stringer_look": "wood:int_timber",
 			"posts": [
 				[
-					15.4,
+					11.74,
 					17.8
 				],
 				[
-					16.25,
+					12.59,
 					17.8
 				]
 			]
@@ -1670,7 +1676,7 @@
 			"_doc": "the stair hall's back door: five steps to the yard",
 			"id": "back_hall",
 			"head": [
-				13.6,
+				10.12,
 				22.95
 			],
 			"dir": "-z",
@@ -1681,9 +1687,9 @@
 			"going": 0.28,
 			"wood": "weathered_pine",
 			"stoop": [
-				13.6,
+				10.12,
 				21.95,
-				14.8,
+				11.32,
 				22.95
 			]
 		}
@@ -1707,39 +1713,39 @@
 					-2.36
 				],
 				[
-					3.83,
+					3.096,
 					-2.36
 				],
 				[
-					7.58,
+					6.112,
 					-2.36
 				],
 				[
-					11.33,
+					9.128,
 					-2.36
 				],
 				[
-					15.08,
+					12.144,
 					-2.36
 				],
 				[
-					18.82,
+					15.16,
 					-2.36
 				],
 				[
-					18.82,
+					15.16,
 					0.0
 				],
 				[
-					18.82,
+					15.16,
 					4.44
 				],
 				[
-					18.82,
+					15.16,
 					8.88
 				],
 				[
-					18.82,
+					15.16,
 					13.33
 				]
 			],
@@ -1750,97 +1756,97 @@
 						-2.36
 					],
 					[
-						3.83,
+						3.096,
 						-2.36
 					]
 				],
 				[
 					[
-						3.83,
+						3.096,
 						-2.36
 					],
 					[
-						7.58,
+						6.112,
 						-2.36
 					]
 				],
 				[
 					[
-						7.58,
+						6.112,
 						-2.36
 					],
 					[
-						11.33,
+						9.128,
 						-2.36
 					]
 				],
 				[
 					[
-						11.33,
+						9.128,
 						-2.36
 					],
 					[
-						15.08,
+						12.144,
 						-2.36
 					]
 				],
 				[
 					[
-						15.08,
+						12.144,
 						-2.36
 					],
 					[
-						18.895,
+						15.235,
 						-2.36
 					]
 				],
 				[
 					[
-						18.82,
+						15.16,
 						-2.36
 					],
 					[
-						18.82,
+						15.16,
 						0.0
 					]
 				],
 				[
 					[
-						18.82,
+						15.16,
 						0.0
 					],
 					[
-						18.82,
+						15.16,
 						4.44
 					]
 				],
 				[
 					[
-						18.82,
+						15.16,
 						4.44
 					],
 					[
-						18.82,
+						15.16,
 						8.88
 					]
 				],
 				[
 					[
-						18.82,
+						15.16,
 						8.88
 					],
 					[
-						18.82,
+						15.16,
 						13.41
 					]
 				],
 				[
 					[
-						16.36,
+						12.7,
 						0.0
 					],
 					[
-						18.895,
+						15.235,
 						0.0
 					]
 				]
@@ -1849,7 +1855,7 @@
 				{
 					"wall": "front",
 					"from": 0.0,
-					"to": 16.46
+					"to": 12.8
 				},
 				{
 					"wall": "side",
@@ -1862,16 +1868,16 @@
 					"rect": [
 						0.0,
 						-2.44,
-						18.900000000000002,
+						15.24,
 						-0.05
 					],
 					"joists": "z"
 				},
 				{
 					"rect": [
-						16.51,
+						12.85,
 						-0.05,
-						18.900000000000002,
+						15.24,
 						13.41
 					],
 					"joists": "x"
@@ -1884,17 +1890,17 @@
 						-2.4
 					],
 					[
-						18.86,
+						15.2,
 						-2.4
 					]
 				],
 				[
 					[
-						18.86,
+						15.2,
 						-2.4
 					],
 					[
-						18.86,
+						15.2,
 						13.37
 					]
 				],
@@ -1910,11 +1916,11 @@
 				],
 				[
 					[
-						16.51,
+						12.85,
 						13.37
 					],
 					[
-						18.86,
+						15.2,
 						13.37
 					]
 				]
@@ -1999,39 +2005,39 @@
 	"galleries": {
 		"_doc": "THE OPEN WELL (Sean's answer 1): 14 x 22 ft over the card tables, a 36 in turned rail round it (How to Build Houses 1889's height: a man leaning is held, a man thrown goes over), the gallery 4 ft wide along the side street's wall, the dance hall open to it along the west girder. 13 ft to the bar room's floor: a fall from height (#759).",
 		"well": [
-			10.97,
+			7.31,
 			5.54,
-			15.14,
+			11.48,
 			12.19
 		],
 		"rails": [
 			[
 				[
-					10.91,
+					7.25,
 					5.6
 				],
 				[
-					10.91,
+					7.25,
 					12.25
 				]
 			],
 			[
 				[
-					15.2,
+					11.54,
 					5.6
 				],
 				[
-					15.2,
+					11.54,
 					12.25
 				]
 			],
 			[
 				[
-					10.91,
+					7.25,
 					12.25
 				],
 				[
-					15.2,
+					11.54,
 					12.25
 				]
 			]
@@ -2063,19 +2069,19 @@
 			"rect": [
 				0.1,
 				0.1,
-				16.36,
+				12.7,
 				13.36
 			],
-			"use": "the bar down the yard wall, the card tables under the well by the side street's windows, the faro bank by the arch, the piano",
+			"use": "the bar down the yard wall, six card tables (two under the well by the side street's windows, three between the girders, one by the front windows), the faro bank by the arch, the piano",
 			"open_to": "upper"
 		},
 		{
 			"id": "stair_hall",
 			"level": "ground",
 			"rect": [
-				12.85,
+				10.05,
 				13.46,
-				16.36,
+				12.7,
 				21.85
 			],
 			"use": "the side street's own door, the stair up to the dance hall, the back door to the yard"
@@ -2086,7 +2092,7 @@
 			"rect": [
 				6.15,
 				13.46,
-				12.75,
+				9.95,
 				19.46
 			],
 			"use": "faro, the wheel, poker, behind the arch"
@@ -2097,7 +2103,7 @@
 			"rect": [
 				6.15,
 				19.56,
-				12.75,
+				9.95,
 				21.85
 			],
 			"use": "the cook and the lunch counter"
@@ -2119,7 +2125,7 @@
 			"rect": [
 				0.45,
 				8.15,
-				4.65,
+				4.124,
 				21.5
 			],
 			"use": "kegs and spirits kept cool"
@@ -2130,7 +2136,7 @@
 			"rect": [
 				0.1,
 				0.1,
-				10.97,
+				7.31,
 				13.36
 			],
 			"use": "dancing on payday night, the band on the stage against its back wall (#902); open to the well along its west side"
@@ -2139,9 +2145,9 @@
 			"id": "office",
 			"level": "upper",
 			"rect": [
-				11.02,
+				7.36,
 				0.1,
-				16.36,
+				12.7,
 				5.44
 			],
 			"use": "the owner's office over the corner door, doors onto both streets' balcony"
@@ -2150,9 +2156,9 @@
 			"id": "gallery",
 			"level": "upper",
 			"rect": [
-				15.14,
+				11.48,
 				5.54,
-				16.36,
+				12.7,
 				13.36
 			],
 			"use": "along the well's rail: watching the card tables below"
@@ -2163,7 +2169,7 @@
 			"rect": [
 				0.1,
 				13.46,
-				16.36,
+				12.7,
 				15.19
 			],
 			"use": "from the stair's head to the dance hall's doors, the rooms' doors and the door to the outside stair"
@@ -2172,9 +2178,9 @@
 			"id": "room_3",
 			"level": "upper",
 			"rect": [
-				11.18,
+				8.74,
 				15.29,
-				15.19,
+				11.53,
 				21.85
 			],
 			"use": "let by the night"
@@ -2183,9 +2189,9 @@
 			"id": "room_4",
 			"level": "upper",
 			"rect": [
-				7.06,
+				5.84,
 				15.29,
-				11.08,
+				8.64,
 				21.85
 			],
 			"use": "let by the night"
@@ -2196,7 +2202,7 @@
 			"rect": [
 				2.95,
 				15.29,
-				6.96,
+				5.74,
 				21.85
 			],
 			"use": "let by the night"
@@ -2313,7 +2319,7 @@
 			"use": "play",
 			"who": "pianist",
 			"at": [
-				12.4,
+				9.8,
 				0.95,
 				12.3
 			],
@@ -2325,9 +2331,9 @@
 			"use": "deal",
 			"who": "gambler",
 			"at": [
-				7.0,
+				5.3,
 				0.95,
-				11.5
+				11.65
 			],
 			"facing": 0,
 			"prop": "faro_bar_chair"
@@ -2337,7 +2343,7 @@
 			"use": "stand",
 			"who": "anyone",
 			"at": [
-				14.3,
+				10.9,
 				0.95,
 				19.0
 			],
@@ -2359,7 +2365,7 @@
 			"use": "stand",
 			"who": "anyone",
 			"at": [
-				11.0,
+				8.9,
 				0.95,
 				15.5
 			],
@@ -2370,7 +2376,7 @@
 			"use": "cook",
 			"who": "cook",
 			"at": [
-				9.45,
+				8.05,
 				0.95,
 				20.8
 			],
@@ -2415,7 +2421,7 @@
 			"use": "play",
 			"who": "anyone",
 			"at": [
-				5.5,
+				4.9,
 				5.67,
 				12.7
 			],
@@ -2426,9 +2432,9 @@
 			"use": "play",
 			"who": "anyone",
 			"at": [
-				6.5,
+				5.25,
 				5.67,
-				12.4
+				12.25
 			],
 			"facing": 200
 		},
@@ -2437,9 +2443,9 @@
 			"use": "perform",
 			"who": "anyone",
 			"at": [
-				4.9,
+				4.05,
 				5.67,
-				11.7
+				11.6
 			],
 			"facing": 180,
 			"_doc": "the act out front, in the footlights"
@@ -2460,7 +2466,7 @@
 			"use": "dance",
 			"who": "anyone",
 			"at": [
-				3.5,
+				2.6,
 				4.91,
 				5.0
 			]
@@ -2470,7 +2476,7 @@
 			"use": "dance",
 			"who": "anyone",
 			"at": [
-				7.5,
+				5.4,
 				4.91,
 				4.0
 			]
@@ -2480,9 +2486,9 @@
 			"use": "dance",
 			"who": "anyone",
 			"at": [
-				3.5,
+				2.8,
 				4.91,
-				9.0
+				8.6
 			]
 		},
 		{
@@ -2490,9 +2496,9 @@
 			"use": "dance",
 			"who": "anyone",
 			"at": [
-				8.0,
+				5.6,
 				4.91,
-				9.5
+				9.2
 			]
 		},
 		{
@@ -2500,7 +2506,7 @@
 			"use": "work",
 			"who": "owner",
 			"at": [
-				13.9,
+				10.24,
 				4.91,
 				1.2
 			],
@@ -2512,7 +2518,7 @@
 			"use": "watch",
 			"who": "anyone",
 			"at": [
-				15.75,
+				12.09,
 				4.91,
 				7.5
 			],
@@ -2524,7 +2530,7 @@
 			"use": "watch",
 			"who": "anyone",
 			"at": [
-				15.75,
+				12.09,
 				4.91,
 				10.5
 			],
@@ -2535,7 +2541,7 @@
 			"use": "watch",
 			"who": "anyone",
 			"at": [
-				10.4,
+				6.75,
 				4.91,
 				8.5
 			],
@@ -2546,7 +2552,7 @@
 			"use": "stand",
 			"who": "anyone",
 			"at": [
-				8.0,
+				6.0,
 				4.91,
 				14.3
 			]
@@ -2556,7 +2562,7 @@
 			"use": "sleep",
 			"who": "lodger",
 			"at": [
-				12.0,
+				9.56,
 				4.91,
 				20.82
 			],
@@ -2567,7 +2573,7 @@
 			"use": "sleep",
 			"who": "lodger",
 			"at": [
-				7.7,
+				6.48,
 				4.91,
 				20.82
 			],
@@ -2578,7 +2584,7 @@
 			"use": "sleep",
 			"who": "lodger",
 			"at": [
-				6.3,
+				3.7,
 				4.91,
 				20.87
 			],
@@ -2601,7 +2607,7 @@
 			"use": "play",
 			"who": "fiddler",
 			"at": [
-				8.2,
+				5.897,
 				4.91,
 				-1.2
 			],
@@ -2613,7 +2619,7 @@
 			"use": "watch",
 			"who": "anyone",
 			"at": [
-				17.66,
+				14.0,
 				4.91,
 				-1.2
 			],
@@ -2656,10 +2662,9 @@
 	],
 	"furniture": [
 		{
-			"_doc": "No Law's table (the concept's 1), under the well by the side street's windows",
 			"kit": "card_table",
 			"at": [
-				13.1,
+				9.44,
 				7.3
 			],
 			"chairs": 4,
@@ -2668,26 +2673,46 @@
 		{
 			"kit": "card_table",
 			"at": [
-				13.2,
-				10.5
+				9.54,
+				10.2
 			],
 			"chairs": 4
 		},
 		{
 			"kit": "card_table",
 			"at": [
-				8.23,
-				2.8
+				5.92,
+				3.0
 			],
 			"chairs": 4
 		},
 		{
 			"kit": "card_table",
 			"at": [
-				8.23,
-				8.6
+				5.92,
+				7.6
 			],
 			"chairs": 4
+		},
+		{
+			"kit": "card_table",
+			"at": [
+				5.98,
+				10.0
+			],
+			"chairs": 4,
+			"facing": 32.0,
+			"_doc": "#1644 (O2's two more, the prop lab's): off-square by the faro bank"
+		},
+		{
+			"kit": "card_table",
+			"at": [
+				9.05,
+				3.6
+			],
+			"chairs": 4,
+			"facing": -8.0,
+			"_doc": "#1644 (O2's two more): by the front windows, under the office"
 		}
 	],
 	"lamps": {
@@ -2705,13 +2730,15 @@
 		"on_tables": false,
 		"chandelier": {
 			"at": [
-				13.05,
+				9.39,
 				9.14
 			],
 			"y": 5.6,
 			"radius": 0.7,
 			"lamps": 6,
-			"truss": 9.14
+			"truss": 9.14,
+			"energy": 0.6,
+			"_doc_energy": "#1768: each of the wheel's lamps at 0.6 of a lamp's (its six within 1.4 m are one strong source: at full they lit the gallery's walls end to end)"
 		},
 		"kit": [
 			{
@@ -2735,7 +2762,7 @@
 				"kit": "reflector_lamp",
 				"wall": "bar_back",
 				"level": "ground",
-				"at": 12.6,
+				"at": 9.2,
 				"height": 1.7,
 				"lit": [
 					17,
@@ -2748,7 +2775,7 @@
 				"kit": "reflector_lamp",
 				"wall": "bar_back",
 				"level": "ground",
-				"at": 4.4,
+				"at": 3.8,
 				"height": 1.7,
 				"lit": [
 					17,
@@ -2760,7 +2787,7 @@
 				"kit": "reflector_lamp",
 				"wall": "front",
 				"level": "ground",
-				"at": 5.95,
+				"at": 7.6,
 				"height": 1.7,
 				"lit": [
 					17,
@@ -2773,7 +2800,7 @@
 				"kit": "reflector_lamp",
 				"wall": "bar_back",
 				"level": "ground",
-				"at": 7.2,
+				"at": 9.6,
 				"height": 1.7,
 				"lit": [
 					17,
@@ -2801,7 +2828,7 @@
 				"kit": "reflector_lamp",
 				"wall": "back",
 				"level": "ground",
-				"at": 11.3,
+				"at": 9.6,
 				"height": 1.6,
 				"lit": [
 					5,
@@ -2855,7 +2882,7 @@
 				"kit": "reflector_lamp",
 				"wall": "front",
 				"level": "upper",
-				"at": 5.5,
+				"at": 4.2,
 				"height": 1.7,
 				"lit": [
 					17,
@@ -2866,9 +2893,9 @@
 			{
 				"room": "dance_hall",
 				"kit": "reflector_lamp",
-				"wall": "dance_back",
+				"wall": "front",
 				"level": "upper",
-				"at": 9.85,
+				"at": 1.0,
 				"height": 1.7,
 				"lit": [
 					17,
@@ -2907,9 +2934,9 @@
 			{
 				"room": "upper_hall",
 				"kit": "reflector_lamp",
-				"wall": "dance_back",
+				"wall": "front",
 				"level": "upper",
-				"at": 6.0,
+				"at": 1.0,
 				"height": 1.7,
 				"lit": [
 					17,
@@ -2923,7 +2950,7 @@
 				"kit": "reflector_lamp",
 				"wall": "rooms_front",
 				"level": "upper",
-				"at": 11.5,
+				"at": 8.3,
 				"height": 1.7,
 				"lit": [
 					17,
@@ -3004,7 +3031,7 @@
 				"wall": "front",
 				"side": "out",
 				"level": "ground",
-				"at": 5.4,
+				"at": 4.25,
 				"height": 1.85,
 				"lit": [
 					17,
@@ -3020,7 +3047,7 @@
 				"wall": "front",
 				"side": "out",
 				"level": "ground",
-				"at": 10.6,
+				"at": 7.6,
 				"height": 1.85,
 				"lit": [
 					17,
@@ -3066,7 +3093,14 @@
 		]
 	},
 	"light": {
-		"bounce": {"rooms": false, "fill": true, "_doc": "B2 (docs/briefs/bounce-light.md, #1611): RoomLight's fill from the room's own light: each probe's ambient from its lamps' light on its surfaces (and its windows' by day), its albedo and enclosure, the fills above its floors (RoomLightTuning `fill_*`); `rooms` false: its lamps bounce as before"},
+		"bounce": {
+			"rooms": false,
+			"fill": {
+				"gain": 0.35,
+				"_doc": "#1768: the night fill from its lamps at 0.35 for RoomLightTuning's 4 (the whole building's forty lamps fill one probe: at 4 it was 0.55, over every lamp's own light a few metres off, and the room read lit wall to wall); ~0.07 now (round 2's 0.12 left the dark a flat lifted floor), the dark between the pools the room's"
+			},
+			"_doc": "B2 (docs/briefs/bounce-light.md, #1611): RoomLight's fill from the room's own light: each probe's ambient from its lamps' light on its surfaces (and its windows' by day), its albedo and enclosure, the fills above its floors (RoomLightTuning `fill_*`); `rooms` false: its lamps bounce as before"
+		},
 		"_doc": "#824/#829's rules, tuned for a room 54 ft wide and 13 ft high (#867): the doctor's 0.1 and 7 left the bar room's far half near black (results/2026-11-13_look/light_a_b.jpg); the windows still light it, the fill only lifts the far walls.",
 		"fill": [
 			0.62,
@@ -3074,7 +3108,13 @@
 			0.57
 		],
 		"window_day": 14.0,
-		"day_fill": 0.32
+		"day_fill": 0.32,
+		"lamps": {
+			"_doc": "#1768 (Sean 2026-12-09: pools of lamplight with real dark between, not lit wall to wall): every lamp in the building falls off as the inverse square (`falloff` 2; the engine's 1.2 over 6-7 m ran a dozen lamps into one level), reaching `reach` of its range, at `energy` times its own so the pools under them are as bright as before (round 1 at x1.4: the dark came, but the pools went dim with it)",
+			"falloff": 2.0,
+			"reach": 0.75,
+			"energy": 2.6
+		}
 	},
 	"materials": {
 		"wear": {
@@ -3414,12 +3454,12 @@
 		"motes": 70
 	},
 	"stage": {
-		"_doc": "#902 (Sean, 2026-11-13: 'put it where it fits best; 16 x 8 ft for now'; Payday Night's band plays there): the dance hall's stage against its back partition, 16 x 8 ft, 30 in high, built as a floor (legs, bearers, 2x8 joists at 16 in, the dance floor's boards), a boarded skirt on its front and open side, three steps down to the dance floor at the open side and three up from the wing at its other end. Clear of the sawn girder's panel (z 6.7 to 10.06). A proscenium of two posts and a header at its front, a red draw curtain on an iron rod between them (DrawCurtain: open_curtain / close_curtain), and the Baron's painted drop on the back wall (PaintedDrop: plain canvas till Sean OKs the painting).",
+		"_doc": "#902 (Sean, 2026-11-13: 'put it where it fits best; 16 x 8 ft for now'; Payday Night's band plays there): the dance hall's stage against its back partition, 16 x 8 ft, 30 in high, built as a floor (legs, bearers, 2x8 joists at 16 in, the dance floor's boards), a boarded skirt on its front and open side, three steps down to the dance floor at the open side and three up from the wing at its other end. Clear of the sawn girder's panel (z 6.7 to 10.06). A proscenium of two posts and a header at its front, a red draw curtain on an iron rod between them (DrawCurtain: open_curtain / close_curtain), and the Baron's painted drop on the back wall (PaintedDrop: plain canvas till Sean OKs the painting). #1644: 10 x 8 ft in the 24 ft hall (its steps at its west end, the hall's door past them).",
 		"level": "upper",
 		"rect": [
 			2.5,
 			10.9,
-			7.4,
+			5.6,
 			13.3
 		],
 		"height": 0.76,
@@ -3444,13 +3484,13 @@
 				"_doc": "down to the dance floor at the open side, clear of the panel and of the door at 8.33",
 				"id": "stage",
 				"head": [
-					7.422,
+					5.622,
 					11.25
 				],
 				"dir": "-x",
 				"width": 1.0,
 				"risers": 4,
-				"going": 0.28
+				"going": 0.25
 			},
 			{
 				"_doc": "up from the wing onto the stage's end",
@@ -3482,7 +3522,7 @@
 		},
 		"backdrop": {
 			"_doc": "15 x 7.5 ft: the room's height (2.59 m over the stage to the trusses' ties) leaves no 9 ft drop. `art`: Salt Creek as the Baron promises it (tools/textures/materials.json drop_baron; Sean's yes on #960, painted for $0.10, People run 133)",
-			"width": 4.6,
+			"width": 2.7,
 			"height": 2.3,
 			"lift": 0.08,
 			"wall": 13.335,
@@ -3497,7 +3537,7 @@
 					"id": "foot_0",
 					"kit": "footlight",
 					"at": [
-						3.0,
+						2.8,
 						4.72,
 						11.02
 					],
@@ -3511,7 +3551,7 @@
 					"id": "foot_1",
 					"kit": "footlight",
 					"at": [
-						3.975,
+						3.425,
 						4.72,
 						11.02
 					],
@@ -3525,7 +3565,7 @@
 					"id": "foot_2",
 					"kit": "footlight",
 					"at": [
-						4.95,
+						4.05,
 						4.72,
 						11.02
 					],
@@ -3539,7 +3579,7 @@
 					"id": "foot_3",
 					"kit": "footlight",
 					"at": [
-						5.925,
+						4.675,
 						4.72,
 						11.02
 					],
@@ -3553,7 +3593,7 @@
 					"id": "foot_4",
 					"kit": "footlight",
 					"at": [
-						6.9,
+						5.3,
 						4.72,
 						11.02
 					],
@@ -4025,7 +4065,7 @@
 					"id": "hanging_lamp_3",
 					"kit": "hanging_lamp",
 					"at": [
-						8.2,
+						5.9,
 						2.625,
 						2.902
 					],
@@ -4038,7 +4078,7 @@
 					"id": "hanging_lamp_4",
 					"kit": "hanging_lamp",
 					"at": [
-						8.2,
+						5.9,
 						2.625,
 						5.647
 					],
@@ -4051,7 +4091,7 @@
 					"id": "hanging_lamp_5",
 					"kit": "hanging_lamp",
 					"at": [
-						8.2,
+						5.9,
 						2.625,
 						8.697
 					],
@@ -4064,7 +4104,7 @@
 					"id": "dance_lamp_0",
 					"kit": "hanging_lamp",
 					"at": [
-						3.0,
+						2.5,
 						6.3,
 						6.1
 					],
@@ -4077,7 +4117,7 @@
 					"id": "dance_lamp_1",
 					"kit": "hanging_lamp",
 					"at": [
-						8.0,
+						5.0,
 						6.3,
 						6.1
 					],
@@ -4090,20 +4130,20 @@
 					"id": "box_stove",
 					"kit": "box_stove",
 					"at": [
-						6.6,
+						7.31,
 						0.0,
-						5.9
+						4.1
 					],
 					"facing": 0,
-					"use": "mid-room, its door toward the card tables, its pipe short of the joists"
+					"use": "between the west girder's posts (#1644: the cross aisle kept clear), its door toward the card tables, its pipe short of the joists"
 				},
 				{
 					"id": "faro_bar",
 					"kit": "faro_table",
 					"at": [
-						7.0,
+						5.3,
 						0.0,
-						12.2
+						12.35
 					],
 					"facing": 0,
 					"use": "faro_bank: the bank by the arch"
@@ -4112,9 +4152,9 @@
 					"id": "faro_bar_chair",
 					"kit": "chair",
 					"at": [
-						7.0,
+						5.3,
 						0.0,
-						11.5
+						11.65
 					],
 					"facing": 0
 				},
@@ -4122,9 +4162,9 @@
 					"id": "lookout_bar",
 					"kit": "lookout_stool",
 					"at": [
-						7.75,
+						6.05,
 						0.0,
-						11.45
+						11.55
 					],
 					"facing": 330
 				},
@@ -4132,7 +4172,7 @@
 					"id": "faro_gaming",
 					"kit": "faro_table",
 					"at": [
-						10.0,
+						8.38,
 						0.0,
 						17.4
 					],
@@ -4143,7 +4183,7 @@
 					"id": "faro_gaming_chair",
 					"kit": "chair",
 					"at": [
-						10.0,
+						8.38,
 						0.0,
 						16.7
 					],
@@ -4153,7 +4193,7 @@
 					"id": "lookout_gaming",
 					"kit": "lookout_stool",
 					"at": [
-						10.8,
+						8.84,
 						0.0,
 						16.65
 					],
@@ -4174,7 +4214,7 @@
 					"id": "shaded_lamp_0",
 					"kit": "hanging_lamp_shaded",
 					"at": [
-						10.0,
+						8.38,
 						2.625,
 						17.432
 					],
@@ -4187,7 +4227,7 @@
 					"id": "shaded_lamp_1",
 					"kit": "hanging_lamp_shaded",
 					"at": [
-						7.6,
+						6.99,
 						2.625,
 						17.127
 					],
@@ -4200,7 +4240,7 @@
 					"id": "piano",
 					"kit": "upright_piano",
 					"at": [
-						12.4,
+						9.8,
 						0.0,
 						12.98
 					],
@@ -4211,7 +4251,7 @@
 					"id": "piano_stool",
 					"kit": "piano_stool",
 					"at": [
-						12.4,
+						9.8,
 						0.0,
 						12.3
 					],
@@ -4222,7 +4262,7 @@
 					"id": "deck_0",
 					"kit": "card_deck",
 					"at": [
-						12.98,
+						9.32,
 						0.77,
 						7.2
 					],
@@ -4232,7 +4272,7 @@
 					"id": "chips_0",
 					"kit": "chip_stacks",
 					"at": [
-						13.28,
+						9.62,
 						0.77,
 						7.44
 					],
@@ -4242,9 +4282,9 @@
 					"id": "deck_1",
 					"kit": "card_deck",
 					"at": [
-						13.08,
+						9.42,
 						0.77,
-						10.4
+						10.1
 					],
 					"facing": 55
 				},
@@ -4252,9 +4292,9 @@
 					"id": "chips_1",
 					"kit": "chip_stacks",
 					"at": [
-						13.38,
+						9.72,
 						0.77,
-						10.64
+						10.34
 					],
 					"facing": 10
 				},
@@ -4262,9 +4302,9 @@
 					"id": "deck_2",
 					"kit": "card_deck",
 					"at": [
-						8.11,
+						5.8,
 						0.77,
-						2.7
+						2.9
 					],
 					"facing": 90
 				},
@@ -4272,9 +4312,9 @@
 					"id": "chips_2",
 					"kit": "chip_stacks",
 					"at": [
-						8.41,
+						6.1,
 						0.77,
-						2.94
+						3.14
 					],
 					"facing": 20
 				},
@@ -4282,9 +4322,9 @@
 					"id": "deck_3",
 					"kit": "card_deck",
 					"at": [
-						8.11,
+						5.8,
 						0.77,
-						8.5
+						7.5
 					],
 					"facing": 125
 				},
@@ -4292,9 +4332,9 @@
 					"id": "chips_3",
 					"kit": "chip_stacks",
 					"at": [
-						8.41,
+						6.1,
 						0.77,
-						8.74
+						7.74
 					],
 					"facing": 30
 				},
@@ -4302,7 +4342,7 @@
 					"id": "no_law_glass_0",
 					"kit": "shot_glass",
 					"at": [
-						12.82,
+						9.16,
 						0.77,
 						7.5
 					],
@@ -4312,7 +4352,7 @@
 					"id": "no_law_glass_1",
 					"kit": "shot_glass",
 					"at": [
-						13.38,
+						9.72,
 						0.77,
 						7.05
 					],
@@ -4322,7 +4362,7 @@
 					"id": "no_law_bottle",
 					"kit": "liquor_quart",
 					"at": [
-						13.12,
+						9.46,
 						0.77,
 						7.38
 					],
@@ -4345,27 +4385,7 @@
 					"id": "bench_front_1",
 					"kit": "wall_bench",
 					"at": [
-						4.4,
-						3.96,
-						0.29
-					],
-					"facing": 0
-				},
-				{
-					"id": "bench_front_2",
-					"kit": "wall_bench",
-					"at": [
-						6.4,
-						3.96,
-						0.29
-					],
-					"facing": 0
-				},
-				{
-					"id": "bench_front_3",
-					"kit": "wall_bench",
-					"at": [
-						10.0,
+						4.3,
 						3.96,
 						0.29
 					],
@@ -4395,7 +4415,7 @@
 					"id": "bench_balcony",
 					"kit": "wall_bench",
 					"at": [
-						5.2,
+						4.35,
 						3.96,
 						-0.25
 					],
@@ -4450,7 +4470,7 @@
 					"id": "cookstove",
 					"kit": "cookstove",
 					"at": [
-						7.5,
+						6.93,
 						0.0,
 						21.38
 					],
@@ -4616,7 +4636,7 @@
 					"id": "bed_3",
 					"kit": "plank_bed",
 					"at": [
-						12.0,
+						9.56,
 						3.96,
 						20.82
 					],
@@ -4627,7 +4647,7 @@
 					"id": "pot_3",
 					"kit": "chamber_pot",
 					"at": [
-						12.75,
+						10.31,
 						3.96,
 						21.4
 					],
@@ -4637,7 +4657,7 @@
 					"id": "bed_4",
 					"kit": "plank_bed",
 					"at": [
-						7.7,
+						6.48,
 						3.96,
 						20.82
 					],
@@ -4648,7 +4668,7 @@
 					"id": "pot_4",
 					"kit": "chamber_pot",
 					"at": [
-						8.45,
+						7.23,
 						3.96,
 						21.4
 					],
@@ -4658,7 +4678,7 @@
 					"id": "bed_5",
 					"kit": "iron_cot",
 					"at": [
-						6.3,
+						3.7,
 						3.96,
 						20.87
 					],
@@ -4669,7 +4689,7 @@
 					"id": "pot_5",
 					"kit": "chamber_pot",
 					"at": [
-						7.05,
+						4.45,
 						3.96,
 						21.4
 					],
@@ -4679,7 +4699,7 @@
 					"id": "wash_room_3",
 					"kit": "washstand",
 					"at": [
-						11.4,
+						8.96,
 						3.96,
 						17.5
 					],
@@ -4690,7 +4710,7 @@
 					"id": "basin_room_3",
 					"kit": "wash_basin",
 					"at": [
-						11.42,
+						8.98,
 						0.0,
 						17.5
 					],
@@ -4701,7 +4721,7 @@
 					"id": "pitcher_room_3",
 					"kit": "wash_pitcher",
 					"at": [
-						11.42,
+						8.98,
 						0.0,
 						17.5
 					],
@@ -4713,7 +4733,7 @@
 					"id": "owner_desk",
 					"kit": "owner_desk",
 					"at": [
-						13.9,
+						10.24,
 						3.96,
 						0.46
 					],
@@ -4724,7 +4744,7 @@
 					"id": "owner_chair",
 					"kit": "chair",
 					"at": [
-						13.9,
+						10.24,
 						3.96,
 						1.2
 					],
@@ -4734,7 +4754,7 @@
 					"id": "strongbox",
 					"kit": "strongbox",
 					"at": [
-						11.3,
+						7.64,
 						3.96,
 						2.0
 					],
@@ -4744,7 +4764,7 @@
 					"id": "wash_office",
 					"kit": "washstand",
 					"at": [
-						11.4,
+						7.74,
 						3.96,
 						4.3
 					],
@@ -4754,7 +4774,7 @@
 					"id": "basin_office",
 					"kit": "wash_basin",
 					"at": [
-						11.42,
+						7.76,
 						0.0,
 						4.3
 					],
@@ -4765,7 +4785,7 @@
 					"id": "pitcher_office",
 					"kit": "wash_pitcher",
 					"at": [
-						11.42,
+						7.76,
 						0.0,
 						4.3
 					],
@@ -5555,7 +5575,7 @@
 					"id": "steer_skull_arch",
 					"kit": "steer_skull",
 					"at": [
-						9.2,
+						8.25,
 						3.28,
 						13.36
 					],
@@ -5565,7 +5585,7 @@
 					"id": "deer_head_front",
 					"kit": "deer_head",
 					"at": [
-						4.75,
+						7.55,
 						2.6,
 						0.1
 					],
@@ -5626,7 +5646,7 @@
 					"id": "coat_pegs",
 					"kit": "coat_pegs",
 					"at": [
-						16.36,
+						12.7,
 						1.7,
 						3.0
 					],

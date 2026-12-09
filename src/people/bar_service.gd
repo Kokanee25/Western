@@ -365,8 +365,8 @@ func _collect(delta: float) -> void:
 		if float(_empty_for[g]) < _n("collect_s", 20.0) or not serving() or g.global_position.distance_to(barkeep().global_position) > 2.4:
 			continue
 		var b := _brain()
-		if b == null or not b.bit.is_empty() or not _pour.is_empty():
-			continue
+		if b == null or not b.bit.is_empty() or not b.showing.is_empty() or not _pour.is_empty():
+			continue  # (mid-show, a bit isn't stepped and is cut: the glass forgotten for good, #1679)
 		served.remove_at(i)
 		_empty_for.erase(g)
 		b.start_bit({"what": &"glass", "for": 2.6, "at": g.global_position, "mark_t": 1.2, "mark": _take_away.bind(g), "by": String(BARKEEP)})

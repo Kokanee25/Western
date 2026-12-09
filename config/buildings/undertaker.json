@@ -1,6 +1,11 @@
 {
 	"_doc": "The undertaker and cabinetmaker's (#1141, Sean's brief; #1174 steps 2-6; the building lab's fifth). Format 1 (../../experiments/building_lab/FORMAT.md) with what a cellar of rooms needs (each marked NEW, built in step 3). Target sheet: experiments/building_lab/undertaker/sheet/ (Sean OK 2026-11-23, #1173); Sean's answers on #1171: white clapboard, near-black trim; a 32 x 50 ft one-storey false-front shop with a low loft on the lot's WEST half, the yard east with a wagon gate and the hearse shed at its back; the cellar under the back half by a steep stair through a hatch in the workroom and by bulkhead doors in the yard against the east wall. Sizes from this spec only, never off the pictures (README's list of where the sheet strays). Written by make_spec.py. SPACE: on its north-side lot the building faces south (facing 180), so its x runs from its EAST corner (the yard's) westward, its z back (north) from the front wall's outer stud face; the side walls are named by what they face, 'yard' (east) and 'alley' (west).",
 	"format": 1,
+	"use": {
+		"years": 20,
+		"clean": 0.25,
+		"_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): twenty years of sawdust and lime in the workroom; the front rooms dusted for the mourners."
+	},
 	"id": "undertaker",
 	"identity": {
 		"owner": "the town's undertaker and cabinetmaker, a quiet careful man who came up from Denver with a wagon of tools in 1880; he makes the town's furniture and its coffins, and buries its dead",
@@ -626,6 +631,18 @@
 				{
 					"level": "ground",
 					"from": 0.1,
+					"to": 5.45,
+					"finish": "boards"
+				},
+				{
+					"level": "ground",
+					"from": 5.45,
+					"to": 11.95,
+					"finish": "boards"
+				},
+				{
+					"level": "ground",
+					"from": 11.95,
 					"to": 15.14,
 					"finish": "boards"
 				},
@@ -700,6 +717,18 @@
 				{
 					"level": "ground",
 					"from": 0.1,
+					"to": 5.45,
+					"finish": "boards"
+				},
+				{
+					"level": "ground",
+					"from": 5.45,
+					"to": 11.95,
+					"finish": "boards"
+				},
+				{
+					"level": "ground",
+					"from": 11.95,
 					"to": 15.14,
 					"finish": "boards"
 				},
@@ -1245,6 +1274,7 @@
 			"id": "mourn_2",
 			"use": "sit",
 			"who": "anyone",
+			"prop": "chair_3",
 			"at": [
 				2.75,
 				1.15,
@@ -1275,16 +1305,16 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				7.8,
+				7.378,
 				1.15,
-				6.65
+				7.602
 			],
 			"look": [
-				7.8,
-				5.6
+				7.22,
+				6.583
 			],
 			"tool": "bench",
-			"_doc": "planing at the long bench against the workroom's front wall"
+			"_doc": "planing at the long bench, out in the workroom (#1675: off the front wall; west of the middle, clear of the carcass's east trestle)"
 		},
 		{
 			"id": "lid",
@@ -1307,13 +1337,13 @@
 			"at": [
 				7.3,
 				1.15,
-				8.4
+				9.1
 			],
 			"look": [
 				7.3,
-				7.65
+				8.35
 			],
-			"_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side)"
+			"_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side; #1692: with them 0.7 m back)"
 		},
 		{
 			"id": "side_door",
@@ -1435,15 +1465,15 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				7.6,
+				5.8,
 				-1.52,
-				12.15
+				11.85
 			],
 			"look": [
-				7.6,
-				13.2
+				5.8,
+				12.45
 			],
-			"_doc": "at the embalming table"
+			"_doc": "at the embalming table's side (#1721: the table turned across the room)"
 		},
 		{
 			"id": "cool",
@@ -1601,7 +1631,7 @@
 					24
 				],
 				"smoky": 0.7,
-				"_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it"
+				"_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it (#1721: to be turned down once the lantern over the table is back, #1741)"
 			},
 			{
 				"room": "ice_room",
@@ -1777,12 +1807,40 @@
 					"role": "wall"
 				},
 				"_why": "the roof boards, the porch's and stoop's decks, steps, the fence, the ladder"
+			},
+			"inside_work": {
+				"want": {
+					"entry": "painted_white_wide",
+					"age": "few"
+				},
+				"use": {
+					"entry": "painted_pale_tg",
+					"age": "few",
+					"role": "wall"
+				},
+				"_why": "#1707: the workroom's walls whitewash-white on wide plain boards of mixed widths, as Sean's reference (the lumber room's partition too: it was rough dark boards, #1646, and killed the bounce)"
 			}
 		},
 		"surfaces": [
 			[
+				"yard/in_ground/s1/",
+				"inside_work"
+			],
+			[
+				"alley/in_ground/s1/",
+				"inside_work"
+			],
+			[
+				"work_f/p/",
+				"inside_work"
+			],
+			[
+				"work_b/m/",
+				"inside_work"
+			],
+			[
 				"work_lumber/",
-				"rough"
+				"inside_work"
 			],
 			[
 				"cel_cross/",
@@ -2109,12 +2167,12 @@
 					"id": "bench",
 					"kit": "workbench",
 					"at": [
-						7.8,
+						7.55,
 						0.0,
-						5.92
+						6.85
 					],
-					"facing": 0,
-					"use": "his long bench with its vise, against the workroom's front wall"
+					"facing": 6.0,
+					"use": "his long bench with its vise, standing out in the workroom (#1675; it stood against the front wall at z 5.92)"
 				},
 				{
 					"id": "tool_rack",
@@ -2175,12 +2233,12 @@
 					"id": "embalming_table",
 					"kit": "embalming_table",
 					"at": [
-						7.6,
+						6.0,
 						-2.67,
-						13.4
+						12.45
 					],
-					"facing": 270,
-					"use": "the embalming table, its drain to the pail at the back"
+					"facing": 0,
+					"use": "the embalming table across the room, its drain to the pail at the west end"
 				},
 				{
 					"id": "sawdust_a",
@@ -2207,12 +2265,12 @@
 					"id": "sawdust_c",
 					"kit": "sawdust_wet",
 					"at": [
-						7.1,
+						7.75,
 						-2.67,
-						14.15
+						12.75
 					],
 					"facing": 70,
-					"use": "soaked sawdust under the drain's end"
+					"use": "soaked sawdust past the drain's end"
 				},
 				{
 					"id": "sawdust_d",
@@ -2240,9 +2298,9 @@
 					"id": "rags",
 					"kit": "rags",
 					"at": [
-						8.05,
+						7.2,
 						-2.67,
-						14.5
+						12.8
 					],
 					"facing": 20,
 					"use": "rags beside the pail"
@@ -2262,9 +2320,9 @@
 					"id": "pail",
 					"kit": "zinc_pail",
 					"at": [
-						7.6,
+						6.92,
 						-2.67,
-						14.42
+						12.45
 					],
 					"facing": 0
 				},
@@ -2315,12 +2373,12 @@
 					"id": "shrouds",
 					"kit": "shroud_shelf",
 					"at": [
-						6.3,
+						3.85,
 						-2.67,
-						14.55
+						11.33
 					],
-					"facing": 180,
-					"use": "shrouds folded on a shelf"
+					"facing": 0,
+					"use": "shrouds folded on a shelf against the cross wall"
 				},
 				{
 					"id": "cooling_board",
@@ -2494,6 +2552,16 @@
 					"facing": 270
 				},
 				{
+					"id": "chair_3",
+					"kit": "chair",
+					"at": [
+						2.75,
+						0.0,
+						1.0
+					],
+					"facing": 270
+				},
+				{
 					"id": "side_table",
 					"kit": "table",
 					"fit": [
@@ -2520,6 +2588,17 @@
 					],
 					"facing": 0,
 					"use": "the dead's mourning card on its easel"
+				},
+				{
+					"id": "crape_mirror",
+					"kit": "crape_mirror",
+					"at": [
+						3.19,
+						1.6,
+						3.35
+					],
+					"facing": 270,
+					"use": "the parlour's looking glass draped in crape"
 				},
 				{
 					"id": "flowers",
@@ -2573,6 +2652,33 @@
 					],
 					"facing": 180,
 					"use": "folded linen on a shelf over the cooling board"
+				},
+				{
+					"id": "sheet_bench",
+					"kit": "table",
+					"fit": [
+						1.2,
+						0.5,
+						0.44
+					],
+					"at": [
+						6.75,
+						-2.67,
+						14.48
+					],
+					"facing": 0,
+					"use": "a bench of folded sheets"
+				},
+				{
+					"id": "sheets",
+					"kit": "linen_pile",
+					"on": "sheet_bench",
+					"at": [
+						6.75,
+						-2.67,
+						14.48
+					],
+					"facing": 0
 				},
 				{
 					"id": "pail_2",
@@ -2826,12 +2932,12 @@
 					"id": "show_sawdust",
 					"kit": "sawdust_pale",
 					"at": [
-						3.85,
+						4.05,
 						0.0,
-						5.05
+						6.2
 					],
 					"facing": 5,
-					"use": "sawdust trodden in from the workroom"
+					"use": "sawdust swept up by the workroom's door"
 				},
 				{
 					"id": "coffin_half",
@@ -2870,12 +2976,12 @@
 					"id": "shavings_c",
 					"kit": "shavings",
 					"at": [
-						7.4,
+						7.202,
 						0.0,
-						6.75
+						7.369
 					],
-					"facing": 10,
-					"use": "shavings under the bench"
+					"facing": 16.0,
+					"use": "shavings under the bench (#1675: moved with it)"
 				},
 				{
 					"id": "shavings_d",
@@ -3025,7 +3131,7 @@
 					"at": [
 						7.3,
 						0.0,
-						7.65
+						8.35
 					],
 					"facing": 0,
 					"use": "trestles in front of the bench"
@@ -3036,7 +3142,7 @@
 					"at": [
 						7.3,
 						0.56,
-						7.65
+						8.35
 					],
 					"facing": 0,
 					"use": "a coffin's carcass being fitted, its sides bent round, its head on"
@@ -3045,9 +3151,9 @@
 					"id": "shavings_g",
 					"kit": "shavings",
 					"at": [
-						6.35,
+						6.0,
 						0.0,
-						7.0
+						7.75
 					],
 					"facing": 8,
 					"use": "shavings round the trestles"
@@ -3058,23 +3164,23 @@
 					"id": "drift_bench",
 					"kit": "shavings_drift",
 					"at": [
-						8.4,
+						8.195,
 						0.0,
-						6.38
+						7.245
 					],
-					"facing": 0,
-					"use": "shavings kicked under the bench"
+					"facing": 6.0,
+					"use": "shavings kicked under the bench (#1675: moved with it)"
 				},
 				{
 					"id": "drift_mid",
 					"kit": "shavings_drift",
 					"at": [
-						7.3,
+						8.6,
 						0.0,
-						7.65
+						8.35
 					],
-					"facing": 180,
-					"use": "shavings under the carcass, between its trestles"
+					"facing": 90,
+					"use": "shavings swept against the carcass's trestles"
 				},
 				{
 					"id": "drift_half",
@@ -3113,9 +3219,9 @@
 					"id": "saw_horse",
 					"kit": "saw_horse",
 					"at": [
-						7.7,
+						7.9,
 						0.0,
-						9.15
+						10.35
 					],
 					"facing": 8,
 					"use": "a coffin board being ripped on the saw horse"
@@ -3172,11 +3278,11 @@
 					"id": "coffin_bench",
 					"kit": "coffin_bench",
 					"at": [
-						8.44,
+						8.182,
 						0.86,
-						5.88
+						6.743
 					],
-					"facing": 0,
+					"facing": 6.0,
 					"use": "a child's coffin glued up on the bench"
 				}
 			]
@@ -3196,8 +3302,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							0,
-							0.78
+							0.75,
+							0
 						]
 					},
 					"r": 0.26,
@@ -3211,15 +3317,15 @@
 						{
 							"by": "embalming_table",
 							"off": [
-								0,
-								0.85
+								0.82,
+								0
 							]
 						},
 						{
 							"by": "pail",
 							"off": [
-								0,
-								-0.08
+								-0.08,
+								0
 							]
 						}
 					],
@@ -3233,8 +3339,8 @@
 					"at": {
 						"by": "pail",
 						"off": [
-							0.05,
-							0.02
+							0.02,
+							0.05
 						]
 					},
 					"r": 0.3,
@@ -3247,8 +3353,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							0,
-							0.1
+							0.1,
+							0
 						]
 					},
 					"r": 0.34,
@@ -3261,8 +3367,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							-0.55,
-							-0.2
+							-0.2,
+							-0.55
 						]
 					},
 					"r": 0.28,
@@ -3275,8 +3381,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							0.55,
-							0.3
+							0.3,
+							0.55
 						]
 					},
 					"r": 0.26,
@@ -3309,8 +3415,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							0,
-							0.72
+							0.7,
+							0
 						]
 					},
 					"r": [
@@ -3330,22 +3436,22 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							0,
-							0.1
+							0.1,
+							0
 						]
 					},
 					"r": [
 						0.0,
-						0.75
+						0.7
 					],
-					"n": 5,
+					"n": 3,
 					"ml": [
-						8.0,
-						30.0
+						4.0,
+						12.0
 					],
 					"props": true,
 					"over": 1.1,
-					"_doc": "on the table's zinc: scrubbed after every one and still stained (judge r1: 'the table is spotless')"
+					"_doc": "on the table's zinc: scrubbed after every one and still stained (judge r1: 'the table is spotless'; #1709, U17's critic: five big ones read as 'decal stains': three, smaller)"
 				},
 				{
 					"what": "splash",
@@ -3353,8 +3459,8 @@
 					"at": {
 						"by": "embalming_table",
 						"off": [
-							0,
-							0.05
+							0.05,
+							0
 						]
 					},
 					"r": [
@@ -3375,15 +3481,15 @@
 						{
 							"by": "embalming_table",
 							"off": [
-								-0.42,
-								-0.55
+								-0.55,
+								-0.42
 							]
 						},
 						{
 							"by": "embalming_table",
 							"off": [
-								-0.42,
-								0.75
+								0.75,
+								-0.42
 							]
 						}
 					],
@@ -3404,15 +3510,15 @@
 						{
 							"by": "embalming_table",
 							"off": [
-								0.42,
-								-0.4
+								-0.4,
+								0.42
 							]
 						},
 						{
 							"by": "embalming_table",
 							"off": [
-								0.42,
-								0.75
+								0.75,
+								0.42
 							]
 						}
 					],
@@ -3580,14 +3686,14 @@
 							11.6
 						],
 						[
-							6.0,
-							12.1
+							5.4,
+							11.85
 						],
 						{
 							"by": "embalming_table",
 							"off": [
-								-0.5,
-								-0.9
+								-0.9,
+								-0.5
 							]
 						}
 					],

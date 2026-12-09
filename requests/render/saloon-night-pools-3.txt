@@ -1,0 +1,3 @@
+# #1768 round 3 (after the blind critic's round 1): the fill at gain 0.35 (~0.06; the dark was a flat lifted floor), the lamps x2.6, the chandelier's six at 0.6 each (the gallery's walls lit end to end): grade A and none.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,man_close,gallery --variants=A:grade=1;now:grade=0
+@post 1768

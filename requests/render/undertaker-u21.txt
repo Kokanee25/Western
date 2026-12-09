@@ -1,0 +1,2 @@
+# #1757 U21: after U20's round-2 critic: the soaked heaps crumbly and pale-topped (dark only at the foot, a damp patch), the price list printed in a black frame, the fluids shelf a chemist's mix; no lantern (#1741), for the blind critic
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=embalming,embalming_shelves,pump_close,showroom,showroom_coffins,parlour

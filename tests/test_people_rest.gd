@@ -86,9 +86,10 @@ func _dead_at_rest(n := "Dead", at := Vector3(5, 0, 0), seed_value := 11) -> Hum
 	return man
 
 
-## Two ticks on and still at rest; or, if a piece of him woke as he settled (Jolt's sleep, now and then
-## in CI: #1550, and #1553's red once, never locally in 30 runs and a replay of its shard), at rest again
-## within 8 s. What's tested is what touches him after. What kept him from rest is noted for `_why`.
+## Two ticks on and still at rest; or, if a piece of him woke as he settled, at rest again within 8 s.
+## (#1550, #1553, #1676: a heap creeping ~2 cm a second that Jolt never slept, the tail of how long a
+## dead man takes to settle; `HumanBody._lie_still` sleeps him now.) What's tested is what touches him
+## after. What kept him from rest is noted for `_why`.
 func _settled(man: HumanBody) -> void:
 	_woke.clear()
 	await physics_frames(2)
@@ -128,8 +129,7 @@ func _ticks_in(r: Recorder, frames: int) -> int:
 func test_a_dead_man_lying_still_stops_ticking() -> void:
 	var man: HumanBody = await _dead_at_rest()
 	var r := _recorder(man)
-	# Dead and still he comes to rest: by `_dead_at_rest`'s 8 s, or (a piece woken by Jolt's sleep as he
-	# settled, CI-only: #1553's case, red here on PR #1620's shard 4, its replay green) by `_settled`'s 8 more.
+	# Dead and still he comes to rest: by `_dead_at_rest`'s 8 s, or by `_settled`'s 8 more.
 	await _settled(man)
 	check(man.resting, "dead and still, he came to rest (%s)" % _why(man))
 	var tn: PeopleTickTuning = load("res://config/people_tick.tres")

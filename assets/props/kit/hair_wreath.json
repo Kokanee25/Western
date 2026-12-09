@@ -1,5 +1,5 @@
 {
-  "_doc": "A hair wreath under glass (#1181; Victorian mourning work, a wreath of a family's hair woven over wire in loops and flowers, framed in a deep walnut shadow box; period-true): 62 cm square, a cream silk ground, a glass front. Hung on a nail. 3 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "A hair wreath under glass (#1181; Victorian mourning work, a wreath of a family's hair woven over wire in loops and flowers, framed in a deep walnut shadow box; period-true): 62 cm square, a gilt slip, a cream silk ground, the wreath a horseshoe of brown loops with five flowers of fairer hair and a bow (#1709, baked: tools/blender/props/undertaker.py), a glass front. Hung on a nail. 3 physics bodies. Written by tools/props/undertaker.py.",
   "id": "hair_wreath",
   "kind": "members",
   "fixture": true,
@@ -22,79 +22,27 @@
         0.035
       ],
       "wood": "walnut",
-      "look": "lib:furniture_oak/old",
+      "look": "pbr:hair_wreath",
       "draw": {
-        "shape": "boxes",
-        "boxes": [
-          {
-            "size": [
-              0.62,
-              0.06,
-              0.07
-            ],
-            "at": [
-              0.0,
-              0.28,
-              0.0
-            ]
-          },
-          {
-            "size": [
-              0.62,
-              0.06,
-              0.07
-            ],
-            "at": [
-              0.0,
-              -0.28,
-              0.0
-            ]
-          },
-          {
-            "size": [
-              0.06,
-              0.5,
-              0.07
-            ],
-            "at": [
-              -0.28,
-              0.0,
-              0.0
-            ]
-          },
-          {
-            "size": [
-              0.06,
-              0.5,
-              0.07
-            ],
-            "at": [
-              0.28,
-              0.0,
-              0.0
-            ]
-          }
-        ]
+        "shape": "mesh",
+        "model": "hair_wreath",
+        "part": "Frame"
       },
       "dress": [
         {
-          "look": "prop:ivory",
+          "look": "pbr:hair_wreath",
           "draw": {
-            "shape": "boxes",
-            "boxes": [
-              {
-                "size": [
-                  0.52,
-                  0.52,
-                  0.006
-                ],
-                "at": [
-                  0.0,
-                  0.0,
-                  0.012
-                ]
-              }
-            ]
+            "shape": "mesh",
+            "model": "hair_wreath",
+            "part": "FrameSlip"
+          }
+        },
+        {
+          "look": "pbr:hair_wreath",
+          "draw": {
+            "shape": "mesh",
+            "model": "hair_wreath",
+            "part": "Ground"
           }
         }
       ]
@@ -113,64 +61,19 @@
         0.04
       ],
       "wood": "hay",
-      "look": "prop:hide",
+      "look": "pbr:hair_wreath",
       "draw": {
-        "shape": "lathe",
-        "profile": [
-          [
-            0.13,
-            0.0
-          ],
-          [
-            0.18,
-            0.02
-          ],
-          [
-            0.22,
-            0.0
-          ],
-          [
-            0.18,
-            -0.02
-          ]
-        ],
-        "segments": 20,
-        "rot": [
-          90,
-          0,
-          0
-        ]
+        "shape": "mesh",
+        "model": "hair_wreath",
+        "part": "Wreath"
       },
       "dress": [
         {
-          "look": "prop:burl",
+          "look": "pbr:hair_wreath",
           "draw": {
-            "shape": "lathe",
-            "profile": [
-              [
-                0.16,
-                0.012
-              ],
-              [
-                0.175,
-                0.026
-              ],
-              [
-                0.195,
-                0.012
-              ]
-            ],
-            "segments": 12,
-            "at": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "rot": [
-              90.0,
-              0.0,
-              0.0
-            ]
+            "shape": "mesh",
+            "model": "hair_wreath",
+            "part": "Flowers"
           }
         }
       ]

@@ -11,7 +11,8 @@
     "test_native.gd",
     "test_test_shards.gd",
     "test_test_map.gd",
-    "test_docs_size.gd"
+    "test_docs_size.gd",
+    "test_old_street_guard.gd"
   ],
   "groups": {
     "canary": [
@@ -23,12 +24,12 @@
       "test_card_cheat.gd", "test_coach*", "test_cabin_faults.gd", "test_chaos_faults.gd",
       "test_playtest_faults.gd", "test_farmhouse*", "test_valley_farmhouse.gd", "test_ride_there.gd",
       "test_hurt_townsfolk.gd", "test_runner.gd", "test_companion.gd", "test_catch_up.gd", "test_missions.gd",
-      "test_slice_whole*", "test_cast_holds.gd", "test_card_answers.gd", "test_card_play.gd", "test_card_regulars.gd", "test_card_you_cheat.gd", "test_table_cheat.gd"
+      "test_slice_whole*", "test_cast_holds.gd", "test_card_answers.gd", "test_card_play.gd", "test_card_seat.gd", "test_card_regulars.gd", "test_card_you_cheat.gd", "test_table_cheat.gd"
     ],
     "valley": [
       "test_valley*", "test_world_places.gd", "test_drink.gd", "test_town_*_valley.gd", "test_town_open.gd",
       "test_town_streets.gd", "test_undertaker_valley.gd", "test_save_game.gd", "test_saloon_room.gd", "test_overheard.gd", "test_answers.gd", "test_manners*",
-      "test_band.gd", "test_sleep.gd", "test_spot_chore.gd", "test_scene_hold.gd", "test_wall_clock.gd", "test_doctors_door.gd", "test_saloon_night_after.gd", "test_town_drunk.gd", "test_shot_hole.gd", "test_shot_hole_news.gd"
+      "test_band.gd", "test_sleep.gd", "test_spot_chore.gd", "test_scene_hold.gd", "test_wall_clock.gd", "test_doctors_door.gd", "test_saloon_night_after.gd", "test_town_drunk.gd", "test_shot_hole.gd", "test_shot_hole_news.gd", "test_next_evening.gd"
     ],
     "town": [
       "test_town_day.gd", "test_town_layout.gd", "test_town_buildings.gd", "test_town_barks.gd",
@@ -59,7 +60,7 @@
       "test_anatomy.gd", "test_bodies.gd", "test_body_*", "test_skeleton.gd", "test_injuries.gd",
       "test_wound_*", "test_falls.gd", "test_seated_falls.gd", "test_get_up.gd", "test_clip_clavicles.gd",
       "test_face_*", "test_hat.gd", "test_held_*", "test_studio_*", "test_garment_handoff.gd",
-      "test_library_motion.gd", "test_post_pose.gd", "test_cloth_core.gd", "test_pinned_soft.gd",
+      "test_library_motion.gd", "test_mocap_clean.gd", "test_post_pose.gd", "test_cloth_core.gd", "test_pinned_soft.gd",
       "test_come_round.gd", "test_kick_shove.gd", "test_hands_up.gd", "test_people_lod.gd",
       "test_walk_steps.gd", "test_hit_words.gd", "test_gunfight.gd", "test_town_day.gd",
       "test_valley_folk.gd", "test_line_gesture.gd"
@@ -74,7 +75,7 @@
       "test_player.gd", "test_movement.gd", "test_composure.gd", "test_walk_steps.gd", "test_steps.gd",
       "test_stair_ramp.gd", "test_kick_shove.gd", "test_falls.gd", "test_outlaw_climb.gd", "test_feel.gd",
       "test_gun_feel.gd", "test_comfort.gd", "test_colt_trigger.gd", "test_ground.gd", "test_come_round.gd", "test_tone_fade.gd", "test_sleep.gd",
-      "test_aimed_sights.gd", "test_fp_look.gd"
+      "test_aimed_sights.gd", "test_fp_look.gd", "test_card_seat.gd"
     ],
     "props": [
       "test_props*", "test_prop_*", "test_*_props.gd", "test_barrel_contents.gd", "test_booze.gd",
@@ -86,7 +87,7 @@
       "test_room_light.gd", "test_saloon_light.gd", "test_lamp_shadows.gd", "test_shot_match.gd",
       "test_street.gd", "test_signs.gd", "test_tone_fade.gd", "test_probe_mosaic.gd", "test_inside_woods.gd",
       "test_valley_ground_art.gd", "test_wood_use.gd", "test_eased_edges.gd", "test_building_age.gd",
-      "test_day_cycle.gd"
+      "test_day_cycle.gd", "test_wear_*"
     ],
     "sound": [
       "test_sounds.gd", "test_game_audio.gd", "test_men_sounds.gd", "test_sound_lab.gd", "test_train_sound.gd", "test_band.gd",
@@ -104,6 +105,8 @@
   "rules": [
     {"name": "notes", "paths": ["docs/**", "**/*.md", "LICENSE*", "icon.svg*", ".gitignore", ".gitattributes"], "tests": []},
     {"name": "tools", "paths": ["tools/**"], "tests": []},
+    {"name": "the mocap cleanup (#1413)", "paths": ["tools/mocap/**", "config/mocap_clean.json", "config/mocap_rig_calibration.json", "tests/mocap/**"], "tests": ["test_mocap_clean.gd", "test_body_builds.gd"]},
+    {"name": "body builds and carried loads (#1697)", "paths": ["config/body_builds.json", "config/load_lean.json", "src/bodies/body_builds.gd", "src/bodies/load_lean.gd", "src/bodies/motion_clip.gd"], "tests": ["test_body_builds.gd", "test_mocap_clean.gd"]},
     {"name": "GPU render requests and results (#1411)", "paths": ["requests/**"], "tests": []},
     {"name": "the GPU runner's budget (#1565)", "paths": ["config/gpu_budget.json"], "tests": []},
     {"name": "other workflows", "paths": [".github/**"], "tests": []},
@@ -132,6 +135,8 @@
     {"name": "dressing (what's placed in the valley, where the missions play)", "paths": ["src/props/prop_dressing.gd*", "src/art/*_dressing.gd*", "src/art/valley_scatter*.gd*"], "tests": ["@missions", "@valley"]},
     {"name": "props", "paths": ["src/props/**", "assets/props/**"], "tests": ["@props", "@canary"]},
     {"name": "the look", "paths": ["src/render/**", "src/art/**", "src/ui/**", "assets/textures/**", "config/looks/**", "config/material_library.json", "config/room_light.tres", "config/sun_shafts.tres", "config/look_panel.json", "config/valley_ground_art.tres", "**/*.gdshader", "**/*.gdshaderinc", "**/*.gdshader.uid", "**/*.gdshaderinc.uid"], "tests": ["@look", "test_instance_uniforms.gd"]},
+    {"name": "the old street's guard (#1753)", "paths": ["config/old_street_callers.json"], "tests": ["test_old_street_guard.gd"]},
+    {"name": "footfall (#1760)", "paths": ["config/footfall.json"], "tests": ["test_footfall.gd", "@look"]},
     {"name": "sound", "paths": ["src/audio/**", "assets/audio/**", "config/sound.tres", "config/train_sound.tres"], "tests": ["@sound"]},
     {"name": "the train", "paths": ["src/train/**", "assets/train/**", "config/train.tres"], "tests": ["@train"]},
     {"name": "the horse", "paths": ["src/creatures/**", "assets/creatures/**"], "tests": ["test_horse.gd", "test_ride_there.gd"]},

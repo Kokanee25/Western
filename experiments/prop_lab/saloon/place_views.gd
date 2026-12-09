@@ -15,20 +15,20 @@ extends SceneTree
 const VIEWS := {
 	# The bar room from by the card tables: the bar, its arm rail and glasses, the back bar's bottles,
 	# the hanging lamps lit over the drinkers, the box stove.
-	"bar_night": [Vector3(7.4, 2.55, 1.2), Vector3(1.6, 1.45, 7.5), 66.0, 21.5],
-	"bar_day": [Vector3(7.4, 2.55, 1.2), Vector3(1.6, 1.45, 7.5), 66.0, 14.0],
+	"bar_night": [Vector3(5.5, 2.55, 1.2), Vector3(1.6, 1.45, 7.5), 66.0, 21.5],
+	"bar_day": [Vector3(5.5, 2.55, 1.2), Vector3(1.6, 1.45, 7.5), 66.0, 14.0],
 	# Behind the bar, the bartender's aisle: the work boards, the slat mats, the till and scales.
 	"aisle_night": [Vector3(1.0, 2.6, 1.9), Vector3(1.2, 1.2, 8.0), 62.0, 21.5],
 	# The well: No Law's table under the chandelier, the piano and the faro bank by the arch.
-	"well_night": [Vector3(12.4, 2.6, 2.6), Vector3(11.0, 1.2, 10.5), 66.0, 21.5],
+	"well_night": [Vector3(8.74, 2.6, 2.6), Vector3(7.34, 1.2, 10.5), 66.0, 21.5],
 	# The gaming room: the faro table under its shaded lamp, the wheel on the wall.
-	"gaming_night": [Vector3(11.9, 2.5, 14.1), Vector3(7.5, 1.6, 18.0), 66.0, 21.5],
+	"gaming_night": [Vector3(9.48, 2.5, 14.1), Vector3(6.93, 1.6, 18.0), 66.0, 21.5],
 	# S5 (#1030), the walls: the bar room's back wall from the card tables (the clock by the bar's end,
 	# the deer head over the store room's door, the skull over the arch).
-	"back_wall_night": [Vector3(6.6, 2.5, 6.4), Vector3(4.6, 2.55, 13.36), 70.0, 21.5],
-	"back_wall_day": [Vector3(6.6, 2.5, 6.4), Vector3(4.6, 2.55, 13.36), 70.0, 14.0],
+	"back_wall_night": [Vector3(5.1, 2.5, 6.4), Vector3(4.1, 2.55, 13.36), 70.0, 21.5],
+	"back_wall_day": [Vector3(5.1, 2.5, 6.4), Vector3(4.1, 2.55, 13.36), 70.0, 14.0],
 	# The back bar stocked, the rifle over it, the nude's corner (its front end) beyond.
-	"back_bar_night": [Vector3(5.6, 2.35, 9.8), Vector3(0.3, 2.7, 4.0), 66.0, 21.5],
+	"back_bar_night": [Vector3(4.3, 2.35, 9.8), Vector3(0.3, 2.7, 4.0), 66.0, 21.5],
 	# The booze (#1222): the back bar's labelled bottles by lamplight at 1 m (the bartender in his aisle) and
 	# at 3 m (a drinker across the bar): the labels legible close, a blur of colour across the bar.
 	"booze_1m_night": [Vector3(1.32, 2.5, 6.15), Vector3(0.3, 2.5, 6.0), 50.0, 21.5],

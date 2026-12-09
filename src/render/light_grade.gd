@@ -24,6 +24,24 @@ const DEFAULTS := {
 	"highlight_tint": Color(1.06, 1.0, 0.9),
 	"highlight_amount": 0.0,
 	"black": 0.0,  # lifts (+) or crushes (-) the blacks
+	# The period grades' (#1746, docs/concept/look-bible/): the colour a lifted black leans to (grey-
+	# normalised: a brown-black, as a varnished painting's or an albumen print's darks are, not grey).
+	"black_tint": Color(1.0, 1.0, 1.0),
+	# The brightest the grade lets a highlight reach, rolled off above `white_knee` (paper white, not
+	# a screen's: 1 none).
+	"white": 1.0,
+	"white_knee": 0.75,
+	# Blues toward grey by their chroma, as orange_pull (the period's skies and shade: never a
+	# saturated screen blue; a painting's or a print's blue is a grey-blue).
+	"blue_pull": 0.0,
+	"blue_hue": 215.0,
+	"blue_width": 40.0,
+	# What blue_pull pulls the blues toward (grey-normalised; white: grey). The strong A (Sean,
+	# 2026-12-09): a pale, aged blue, as a varnished sky, not a neutral grey.
+	"blue_tint": Color(1.0, 1.0, 1.0),
+	# How much paler the pulled blues go (their grey raised toward white): the upper sky an aged,
+	# faded blue, not a modern one (Sean, 2026-12-09). 0: the blues' own lightness.
+	"blue_lift": 0.0,
 }
 
 static var dials := DEFAULTS.duplicate()
@@ -118,6 +136,15 @@ static func grade(c: Color, d: Dictionary) -> Color:
 		var dh := absf(fposmod(c.h * 360.0 - float(d.get("orange_hue", 32.0)) + 180.0, 360.0) - 180.0)
 		var w := (1.0 - smoothstep(0.0, float(d.get("orange_width", 28.0)), dh)) * smoothstep(0.02, 0.25, chroma)
 		c = _mix(c, Color(l, l, l), clampf(pull * w, 0.0, 1.0))
+	var bpull: float = d.get("blue_pull", 0.0)
+	if bpull > 0.0:
+		var bchroma := maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b))
+		var bdh := absf(fposmod(c.h * 360.0 - float(d.get("blue_hue", 215.0)) + 180.0, 360.0) - 180.0)
+		var bw := (1.0 - smoothstep(0.0, float(d.get("blue_width", 40.0)), bdh)) * smoothstep(0.02, 0.25, bchroma)
+		var bt0: Color = d.get("blue_tint", Color.WHITE)
+		var bl := l + (1.0 - l) * float(d.get("blue_lift", 0.0))
+		var btg := bt0 / maxf(luma(bt0), 0.001) * bl
+		c = _mix(c, Color(btg.r, btg.g, btg.b), clampf(bpull * bw, 0.0, 1.0))
 	var sat: float = d.get("saturation", 1.0)
 	c = _mix(Color(l, l, l), c, sat)
 	# Split toning: shadows lean to one tint, highlights to the other (each normalised to its own
@@ -137,7 +164,13 @@ static func grade(c: Color, d: Dictionary) -> Color:
 		c = Color(_s(c.r, k), _s(c.g, k), _s(c.b, k))
 	var black: float = d.get("black", 0.0)
 	if black != 0.0:
-		c = Color(_lift(c.r, black), _lift(c.g, black), _lift(c.b, black))
+		var bt: Color = d.get("black_tint", Color.WHITE)
+		var btn := bt / maxf(luma(bt), 0.001) if black > 0.0 else Color.WHITE
+		c = Color(_lift(c.r, black * btn.r), _lift(c.g, black * btn.g), _lift(c.b, black * btn.b))
+	var white: float = d.get("white", 1.0)
+	if white < 1.0:
+		var knee: float = d.get("white_knee", 0.75)
+		c = Color(_roll(c.r, knee, white), _roll(c.g, knee, white), _roll(c.b, knee, white))
 	var out := _mix(src, c, float(d.get("strength", 1.0)))
 	return Color(clampf(out.r, 0.0, 1.0), clampf(out.g, 0.0, 1.0), clampf(out.b, 0.0, 1.0))
 
@@ -157,3 +190,14 @@ static func _lift(x: float, amount: float) -> float:
 		return amount + x * (1.0 - amount)
 	var a := -amount
 	return clampf((x - a) / (1.0 - a), 0.0, 1.0)
+
+
+## Above `knee` a soft shoulder that reaches `white` at 1 (a print's paper, #1746): below it unchanged,
+## slope 1 at the knee (no kink); the knee is lowered if needed so the curve never turns down.
+static func _roll(x: float, knee: float, white: float) -> float:
+	var k := minf(knee, 2.0 * white - 1.0)
+	if x <= k:
+		return x
+	var a := (1.0 - white) / ((1.0 - k) * (1.0 - k))
+	var u := x - k
+	return k + u - a * u * u

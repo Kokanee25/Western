@@ -59,7 +59,7 @@ if [ -f /job/bundle.tar.zst ]; then
 	export GODOT=/job/game/_godot/godot
 	chmod +x "$GODOT"
 	echo "## godot"; "$GODOT" --version | tee -a "$OUT/pod.txt"
-	ls -d .godot addons/saltcreek_native/bin/*.so 2>&1 | tee -a "$OUT/pod.txt"
+	ls -d /job/game/.godot /job/game/addons/saltcreek_native/bin/*.so 2>&1 | tee -a "$OUT/pod.txt"
 	say "the request"
 	cd /job/game
 	LAB_FILM_OUT="$OUT" python3 tools/lab_film.py /job/request.txt

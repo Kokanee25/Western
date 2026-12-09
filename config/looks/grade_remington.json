@@ -1,0 +1,69 @@
+{
+ "name": "period grade A: Remington",
+ "about": "#1746, docs/concept/look-bible/ (Remington's nocturnes and his hard-sun desert pictures, Russell's saloon): deep brown-black shadows lifted only a touch toward umber, lamp-gold highlights, colour kept but the oranges and the screen blues pulled back, a firm S of contrast; at night the room's fill down so the lamps' pools stand in real dark. Under the real look only, with Settings.period_grade \"remington\" (LightLooks.GRADES); Sean picked A (2026-12-09) and asked for it about three times stronger: shadows sink to a warm brown-black, the sky fades to a warmer, paler, aged blue (blue_tint), a vignette and fine grain. The game's look by default since Sean's yes (2026-12-09, #1758): the upper sky paler and warmer (blue_lift), the darkest shadows a deep brown with their detail kept, never crushed black.",
+ "values": {
+  "grade.strength": 1.0,
+  "grade.black_tint": [
+   1,
+   0.72,
+   0.46,
+   1
+  ],
+  "grade.blue_pull": 0.8,
+  "grade.blue_tint": [
+   0.96,
+   1.0,
+   1.08,
+   1
+  ],
+  "grade.blue_width": 55.0,
+  "grade.white": 0.9,
+  "grade.white_knee": 0.68,
+  "finish.grain": 0.06,
+  "finish.vignette": 0.6,
+  "grade.blue_lift": 0.3
+ },
+ "day_values": {
+  "grade.saturation": 0.72,
+  "grade.orange_pull": 0.15,
+  "grade.shadow_tint": [
+   1,
+   0.8,
+   0.58,
+   1
+  ],
+  "grade.shadow_amount": 1.0,
+  "grade.highlight_tint": [
+   1.16,
+   1.0,
+   0.74,
+   1
+  ],
+  "grade.highlight_amount": 0.9,
+  "grade.contrast": 0.55,
+  "grade.black": 0.05,
+  "finish.vignette": 0.6
+ },
+ "night_values": {
+  "grade.saturation": 0.75,
+  "grade.orange_pull": 0.3,
+  "grade.shadow_tint": [
+   1,
+   0.8,
+   0.58,
+   1
+  ],
+  "grade.shadow_amount": 1.0,
+  "grade.highlight_tint": [
+   1.14,
+   1.0,
+   0.72,
+   1
+  ],
+  "grade.highlight_amount": 0.9,
+  "grade.contrast": 0.5,
+  "grade.black": 0.05,
+  "finish.vignette": 0.65,
+  "building.saloon.night_ambient": 0.12
+ }
+}

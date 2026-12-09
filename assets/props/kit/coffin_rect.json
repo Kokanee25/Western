@@ -1,5 +1,5 @@
 {
-  "_doc": "A rectangular casket, closed (#1181; the new fashion of the 1880s, Habenstein and Lamers): walnut, 2.00 m by 0.56, 0.44 deep, a lid with a raised moulded panel and brass plate, three brass bar handles a side. 6 physics bodies. Written by tools/props/undertaker.py.",
+  "_doc": "A rectangular casket, closed (#1181; the new fashion of the 1880s, Habenstein and Lamers): covered in black broadcloth (#1709: its nap's sheen, silver-headed tacks in rows and a silvered braid, the plate raised on its bed), 2.00 m by 0.56, 0.44 deep, a lid with a raised moulded panel, three silvered bar handles a side. 6 physics bodies. Written by tools/props/undertaker.py.",
   "id": "coffin_rect",
   "kind": "members",
   "fixture": true,
@@ -59,6 +59,14 @@
             "shape": "mesh",
             "model": "coffin_rect",
             "part": "Handles"
+          }
+        },
+        {
+          "look": "pbr:coffin_rect",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_rect",
+            "part": "Tacks"
           }
         }
       ]

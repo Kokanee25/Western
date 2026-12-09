@@ -215,6 +215,34 @@ func setup() -> String:
 			if is_instance_valid(g):
 				g.queue_free()
 		town.gang.clear()
+	PeopleTick.cap_on = String(opts.get("cap", "")) != "off"  # (cap=off: the cap's A/B, #1670)
+	PeopleTick.cap_far_on = String(opts.get("cap", "")) != "every2"  # (cap=every2: step 12's, step 13's A/B, #1694)
+	if String(opts.get("cap", "")).is_valid_int():  # (cap=12: the cap's numbers both at 12, step 12's; step 17's A/B, #1735)
+		var tn: PeopleTickTuning = load("res://config/people_tick.tres")
+		tn.full_cap = int(opts.cap)
+		tn.cap_middle = int(opts.cap)
+	record["cap"] = PeopleTick.cap_on
+	# (tick=off: step 14's cheaper full tick off, its A/B, #1700: the flinch made anew, the hidden fingers told.)
+	var lean := String(opts.get("tick", "")) != "off"
+	HumanBody.lean_pose = lean
+	HumanBody.quiet_fingers = lean
+	for man in street.get_tree().get_nodes_in_group(&"people"):
+		if man is HumanBody:
+			(man as HumanBody).quiet_hidden_fingers(lean)
+	record["tick"] = lean
+	# (pose=off: step 15's native pose off, its A/B, #1714: the library men's pose in script.)
+	HumanBody.native_pose = String(opts.get("pose", "")) != "off"
+	record["pose"] = HumanBody.native_pose
+	# (look=off: step 16's native look off, its A/B, #1717: the look's maths in script.)
+	Senses.native_look = String(opts.get("look", "")) != "off"
+	record["look"] = Senses.native_look
+	# (leans=off: step 18's sparse leans off, its A/B, #1762; threads=off: the men's first halves on the main thread.)
+	HumanBody.sparse_leans = String(opts.get("leans", "")) != "off"
+	record["leans"] = HumanBody.sparse_leans
+	if String(opts.get("threads", "")) == "off":
+		Settings.people_threads = false
+	record["threads"] = Settings.people_threads
+	record["cap_far"] = PeopleTick.cap_far_on
 	Prof.on = true
 	PhysicsWindow.add_to(get_tree().root)  # the frame as window, step and rest (per_system_ms)
 	_prof_last = Prof._sum.duplicate()

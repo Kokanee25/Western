@@ -9,6 +9,8 @@ extends SceneTree
 ##
 ## --variants: each view once a variant, in one load, saved as VIEW_NAME.png: `day_fill`,
 ## `window_day` (the spec's `light`), `room.<RoomLightTuning dial>` (as the doctor's light_views.gd).
+## `lamp.falloff|reach|energy` (#1768): every lamp of the building over the spec's `light.lamps` (falloff set, reach
+## and energy times each lamp's as built).
 ##
 ## --cpu: each view's render CPU (the frame's CPU side, RenderingServer's measure; x0.65 for Sean's
 ## core as perf_bench scales) over 30 frames, printed and written to cpu.txt, no pictures; and the
@@ -16,7 +18,7 @@ extends SceneTree
 ## ~10 min a view under lavapipe; never two runs at once.
 
 ## name -> [camera, look at (the building's space: x from its east corner, z back from Main Street,
-## the ground floor at 0.95), fov, hour].
+## the ground floor at 0.95), fov, hour]. #1644: moved with the building's 12 ft narrowing (narrow.py's maps).
 const VIEWS := {
 	# The sheet's views by its ids (saloon_b/sheet/request.json), for tools/buildings/judge_pairs.py.
 	"front": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 58.0, 11.0],
@@ -28,32 +30,39 @@ const VIEWS := {
 	# The back and the yard from the north-east: the outside stair up the yard wall.
 	"rear": [Vector3(-13.5, 4.2, 33.0), Vector3(4.5, 4.4, 15.0), 58.0, 10.0],
 	# Inside from the corner doors: the bar on the right, the posts and girders, the well.
-	"door": [Vector3(14.4, 2.6, 2.6), Vector3(4.5, 2.6, 10.5), 72.0, 15.5],
+	"door": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 72.0, 15.5],
 	# From behind the bar's far end, back toward the corner doors and the card tables under the well.
-	"bar": [Vector3(1.2, 2.65, 12.3), Vector3(12.0, 2.4, 3.5), 72.0, 19.0],
+	"bar": [Vector3(1.2, 2.65, 12.3), Vector3(8.34, 2.4, 3.5), 72.0, 19.0],
 	# The dance hall from its back corner by the well (#902: the yard's corner is the stage's wing now):
 	# the front's doors to the balcony, the yard's windows.
-	"dance": [Vector3(10.3, 6.6, 12.9), Vector3(2.0, 6.2, 3.0), 72.0, 19.0],
+	"dance": [Vector3(6.95, 6.6, 12.9), Vector3(2.0, 6.2, 3.0), 72.0, 19.0],
 	# The stage (#902) from the dance floor at the hall's middle, by lamplight: the curtain shut, and
 	# drawn open on the drop (a view's fifth: the curtain open).
-	"stage": [Vector3(5.0, 6.55, 4.5), Vector3(5.0, 6.45, 12.5), 60.0, 19.0, false],
-	"stage_open": [Vector3(5.0, 6.55, 4.5), Vector3(5.0, 6.45, 12.5), 60.0, 19.0, true],
+	"stage": [Vector3(4.05, 6.55, 4.5), Vector3(4.05, 6.45, 12.5), 60.0, 19.0, false],
+	"stage_open": [Vector3(4.05, 6.55, 4.5), Vector3(4.05, 6.45, 12.5), 60.0, 19.0, true],
 	# From the gallery's back corner over the rail: the well, the card tables, the bar under the girders.
-	"gallery": [Vector3(15.9, 6.55, 12.9), Vector3(9.0, 1.6, 6.0), 72.0, 19.0],
+	"gallery": [Vector3(12.24, 6.55, 12.9), Vector3(6.3, 1.6, 6.0), 72.0, 19.0],
 	# Not on the sheet: the side street, the yard, the bar room by lamp light (the two on the bar,
 	# the wheel in the well, the wall lamps).
-	"side": [Vector3(36.0, 2.6, 10.0), Vector3(16.5, 4.6, 10.6), 58.0, 15.5],
+	"side": [Vector3(32.34, 2.6, 10.0), Vector3(12.84, 4.6, 10.6), 58.0, 15.5],
 	"yard": [Vector3(-19.5, 3.2, 12.0), Vector3(0.0, 4.4, 11.0), 58.0, 10.0],
-	"door_night": [Vector3(14.4, 2.6, 2.6), Vector3(4.5, 2.6, 10.5), 72.0, 21.0],
+	"door_night": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 72.0, 21.0],
 	# The gallery's handrail at a metre (#873): its rounded top and finger groove, the well beyond.
-	"rail": [Vector3(16.05, 6.45, 9.7), Vector3(15.2, 5.75, 8.85), 60.0, 15.5],
+	"rail": [Vector3(12.39, 6.45, 9.7), Vector3(11.54, 5.75, 8.85), 60.0, 15.5],
 	# Wear and dents at a metre (#901): the bar's top from a customer's place, the floor by the bar,
 	# a card table's chairs; the bar room by lamplight.
 	"bar_top": [Vector3(2.95, 2.65, 5.0), Vector3(1.9, 2.0, 5.9), 60.0, 15.5],
-	"floor_near": [Vector3(4.2, 2.35, 5.2), Vector3(3.4, 0.95, 6.2), 60.0, 15.5],
-	"chair": [Vector3(9.6, 2.2, 1.9), Vector3(8.4, 1.25, 2.8), 60.0, 15.5],
-	"bar_room_night": [Vector3(14.4, 2.6, 2.6), Vector3(4.5, 2.6, 10.5), 72.0, 21.5],
+	"floor_near": [Vector3(3.9, 2.35, 5.2), Vector3(3.4, 0.95, 6.2), 60.0, 15.5],
+	"chair": [Vector3(7.0, 2.2, 1.9), Vector3(5.9, 1.25, 2.8), 60.0, 15.5],
+	"bar_room_night": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 72.0, 21.5],
+	# The period grades' sheet (#1746): Main Street at golden hour from the east (street_dusk's camera at
+	# 17.6), and a man close up in the bar room at night (the camera put in front of the man nearest the
+	# bar's middle: `man_close`, its numbers unused).
+	"street_golden": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 17.6],
+	"man_close": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 45.0, 21.5],
 }
+## The period grades by a variant's `grade` dial (#1746): 0 none, 1 A, 2 B, 3 C.
+const GRADES := ["none", "remington", "albumen", "bierstadt"]
 
 var out_dir := "build/saloon_b_frame"
 var only: PackedStringArray = []
@@ -164,9 +173,12 @@ func _run() -> void:
 			var view: Array = VIEWS[v]
 			if clock:
 				clock.set_time(hour if hour >= 0.0 else float(view[3]))
+			_set_look()
 			cam.global_position = building.to_global(view[0])
 			cam.look_at(building.to_global(view[1]), Vector3.UP)
 			cam.fov = float(view[2])
+			if v == "man_close" and not _frame_man(building, cam):
+				continue
 			var drawn = building.get(&"curtain")
 			if drawn:
 				drawn.set_open(view.size() > 4 and bool(view[4]), true)
@@ -179,6 +191,8 @@ func _run() -> void:
 			for i in 4:
 				await process_frame
 			var draws: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+			print("  %s%s: %d draws, %d objects (%s)" % [v, suffix, draws,
+					RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), _shaft_line(building)])
 			if cpu:
 				var ms: Array[float] = []
 				var gpu: Array[float] = []  # (#1576: the GPU's time too)
@@ -206,14 +220,66 @@ func _run() -> void:
 			var path := "%s/%s%s.png" % [out_dir, v, suffix]
 			vp.get_texture().get_image().save_png(path)
 			print(load("res://src/world/valley_region.gd").memory_line(v))
-			print("saved %s (%d draws)" % [path, draws])
+			print("saved %s (%d draws%s)" % [path, draws, _shaft_line(building)])
 	if cpu:
 		FileAccess.open(out_dir + "/cpu.txt", FileAccess.WRITE).store_string("\n".join(lines) + "\n")
 	quit()
 
 
 ## A variant's dials (the doctor's light_views.gd): the spec's `light` numbers and RoomLight's.
+const LOOK_GROUPS := ["env", "real", "skylight", "sun", "grade", "finish", "view"]
+var _look_dials := {}
+
+
+var _look_before := {}  # each look address as it was before a variant first set it
+
+
+func _set_look() -> void:
+	var lp: Variant = load("res://src/debug/look_preset.gd")
+	for k: String in _look_dials:
+		if not _look_before.has(k):
+			_look_before[k] = lp.get_value(self, k)
+		if not lp.set_value(self, k, _look_dials[k]):
+			push_error("look address not here: " + k)
+
+
+var _lamps_before := {}  # lamp -> [attenuation, range, energy] as built
+
+
+func _lamp_dial(building: Node3D, what: String, v: float) -> void:
+	for n: Node in building.find_children("*", "OilLamp", true, false):
+		var was: Array = _lamps_before[n]
+		var light := n.get(&"_light") as OmniLight3D
+		match what:
+			"falloff":
+				n.set(&"attenuation", v)
+			"reach":
+				n.set(&"light_range", float(was[1]) * v)
+				if light:
+					light.omni_range = float(was[1]) * v
+			"energy":
+				n.set(&"energy", float(was[2]) * v)
+			_:
+				push_error("unknown lamp dial " + what)
+
+
 func _apply(building: Node3D, dials: Dictionary) -> void:
+	# (a variant's look dials back as they were; not LookPreset.reset: that also puts back what RealLook set
+	# through it, the real look's AgX and SSIL, #1639's round 2)
+	for k: String in _look_before:
+		load("res://src/debug/look_preset.gd").set_value(self, k, _look_before[k])
+	_look_dials.clear()
+	# (#1768) the lamps back as built, before this variant's `lamp.*`
+	for n: Node in building.find_children("*", "OilLamp", true, false):
+		if not _lamps_before.has(n):
+			_lamps_before[n] = [n.get(&"attenuation"), n.get(&"light_range"), n.get(&"energy")]
+		var was: Array = _lamps_before[n]
+		n.set(&"attenuation", was[0])
+		n.set(&"light_range", was[1])
+		n.set(&"energy", was[2])
+		var light := n.get(&"_light") as OmniLight3D
+		if light:
+			light.omni_range = float(was[1])
 	if dials.is_empty():
 		return
 	var probe := building.get_node_or_null(^"InteriorAmbient") as ReflectionProbe
@@ -226,12 +292,61 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		elif k == "sun_dust":
 			# (#1576: 0 full, 1 low, 2 off; SunShafts redoes itself on the change.)
 			root.get_node(^"Settings").set_sun_dust([&"full", &"low", &"off"][int(dials[k])], false)
+		elif k == "grade":
+			# (#1746: Settings re-picks the light over the grade at once)
+			root.get_node(^"Settings").set_period_grade(GRADES[int(v)])
+		elif k.begins_with("lamp."):
+			# (#1768) every lamp in the building, over the spec's `light.lamps`: falloff (=), reach and energy (x),
+			# from each lamp's own as the variant first found it (so variants don't stack).
+			_lamp_dial(building, k.substr(5), v)
 		elif k.begins_with("room."):
 			# (RoomLight can't be named here: an -s script compiles it before the autoloads.)
 			load("res://config/room_light.tres").set(StringName(k.substr(5)), v)
+		elif k.get_slice(".", 0) in LOOK_GROUPS:
+			# (#1639) any look address (LookPreset's), set again after each view's clock: LightLooks re-blends.
+			_look_dials[k] = v
 		else:
 			push_error("unknown dial " + k)
+	_set_look()
 	print("variant: %s" % [dials])
 	var rl := root.get_tree().get_first_node_in_group(&"room_light")
 	if rl:
 		rl.call(&"redo")
+
+
+## The saloon's shafts now (#1669): its boxes, by kind, and its motes.
+func _shaft_line(building: Node3D) -> String:
+	var ss: Variant = load("res://src/render/sun_shafts.gd").find(self)
+	if ss == null or ss.house_of(building) == null:
+		return "no shafts"
+	var h: Variant = ss.house_of(building)
+	var kinds := {}
+	for box: Dictionary in h.boxes:
+		kinds[box.kind] = int(kinds.get(box.kind, 0)) + 1
+	return "%d shaft boxes %s, %d motes" % [h.boxes.size(), kinds, h.motes.amount if is_instance_valid(h.motes) else 0]
+
+
+## The camera 1.4 m in front of the barkeep (else the man nearest the bar room's middle), at his eyes, looking at his face
+## (#1746's man close up). False (and said) if no one stands within 12 m of it.
+func _frame_man(building: Node3D, cam: Camera3D) -> bool:
+	var mid := building.to_global(Vector3(5.0, 0.95, 6.0))
+	var best: Node3D = null
+	for n: Node in get_nodes_in_group(&"people"):
+		var p := n as Node3D
+		if p and p.is_visible_in_tree() and p.global_position.distance_to(mid) < 12.0:
+			if best == null or p.global_position.distance_to(mid) < best.global_position.distance_to(mid):
+				best = p
+			if p.name == &"Barkeep":  # (he stays behind his bar; the townsfolk walk off during the settle)
+				best = p
+				break
+	if best == null:
+		push_error("man_close: no one within 12 m of the bar room's middle")
+		return false
+	var face := best.global_position + Vector3(0, 1.62, 0)
+	var fwd := -best.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+	cam.global_position = face + fwd * 1.4 + Vector3(0, 0.02, 0) + fwd.cross(Vector3.UP) * 0.25
+	cam.look_at(face - Vector3(0, 0.12, 0), Vector3.UP)
+	print("man_close: %s at %s" % [best.name, best.global_position])
+	return true

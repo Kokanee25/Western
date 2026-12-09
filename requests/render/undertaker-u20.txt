@@ -1,0 +1,2 @@
+# #1738 U20: after U19's critic's three worst: the embalming table's zinc greyer (less metal), the cloth casket's nap, plate and handle backplates, the sawdust heaps baked, for the blind critic
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=embalming,embalming_shelves,pump_close,showroom,showroom_coffins,parlour

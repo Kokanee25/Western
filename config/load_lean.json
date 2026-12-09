@@ -1,0 +1,29 @@
+{
+  "_doc": "The carried load's lean (#1697; LoadLean, src/bodies/load_lean.gd): what a man carries or drags leans him so his and its centre of mass stay over his feet, shortens his steps and slows him, by the load over his own mass (his build's, config/body_builds.json). Lengths in metres, angles in degrees, times in seconds.",
+  "holds": {
+    "_doc": "Where each way of carrying holds the load from his hips' line: fwd ahead (+) or behind (-), side to his right (+). A man over the shoulder lies across both (fireman's carry): his centre a little to the carrying side. A drag's load is on the ground: its pull (friction * its weight) at his hands' height acts as a load held that far ahead, so he leans back into it.",
+    "front": {"fwd": 0.22, "side": 0.0},
+    "shoulder": {"fwd": -0.04, "side": 0.08},
+    "back": {"fwd": -0.22, "side": 0.0},
+    "drag": {"fwd": 0.0, "side": 0.0, "friction": 0.55, "hands_up": 0.55}
+  },
+  "upper_share": 0.62,
+  "_upper": "His share above the hips (de Leva 1996: head, trunk and arms) and its centre's height over them: the lean angle is atan(shift / upper_height).",
+  "upper_height": 0.32,
+  "hips_take": 0.4,
+  "_hips": "The share of the shift his hips take (pushed under the load, the knees giving) rather than his trunk's lean.",
+  "max_lean_deg": 28.0,
+  "lean_shares": {"abdomen": 0.45, "chest": 0.55},
+  "step_k": 0.35,
+  "_step": "Steps shorten to 1 / (1 + step_k * load share), never under min_step; his pace to 1 / (1 + pace_k * load share).",
+  "min_step": 0.6,
+  "pace_k": 0.5,
+  "knee_deg": 14.0,
+  "_knee": "His knees bend a little under the load: knee_deg at a load as heavy as he is.",
+  "tire_rate": 0.02,
+  "rest_rate": 0.05,
+  "_tired": "Carrying wears him: tired rises at tire_rate * load share a second and falls at rest_rate a second without it; tired_k of it and hurt_k of his pain and shock are felt as more load.",
+  "tired_k": 0.5,
+  "hurt_k": 0.6,
+  "ease_s": 0.35
+}

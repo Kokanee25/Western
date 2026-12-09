@@ -218,8 +218,15 @@ FINISHES = {
     # (#1652, U13's critic: the wall saws in `steel` "pure black silhouettes": a bright plate at metal 0.8 mirrors the
     # dark wall boards it hangs on.) A hung saw's blade: grey steel dulled with handling and a light oil bloom, rough
     # enough to take the room's light as a grey of its own, freckled brown, bright along its teeth.
-    "saw_hung": {"kind": "plate", "color": (0.44, 0.44, 0.45), "under": (0.66, 0.66, 0.67), "rust": 0.55,
-                 "rough": 0.5, "metal": 0.35, "wear": 0.4, "mottle": 0.6},
+    # (#1675, U14's critic: "flat matte blue-grey, no shine of steel": a little more sheen, short of `steel`'s mirror.)
+    # (#1692, U15's critic: "dark slate-blue, matte": at metal 0.45 it still mirrors the dark boards and the cold light: a
+    # paler grey, metal 0.25, so most of what it shows is the room's light on grey steel, a warm freckle of rust.)
+    "saw_hung": {"kind": "plate", "color": (0.56, 0.55, 0.53), "under": (0.70, 0.69, 0.67), "rust": 0.5,
+                 "rough": 0.4, "metal": 0.25, "wear": 0.4, "mottle": 0.6},
+    # (#1675, "no visible teeth") a saw's tooth line: filed bright, the steel's own grey-white, a narrow sheen.
+    # (#1692: "toothless" still: the band 16 mm, near-white filed steel, metal 0.2 so it's lit, not a mirror of the wall.)
+    "saw_teeth": {"kind": "plate", "color": (0.84, 0.84, 0.83), "under": (0.90, 0.90, 0.89), "rust": 0.05,
+                  "rough": 0.3, "metal": 0.2, "wear": 0.3, "mottle": 0.2},
     # (#1652: the bar clamps in `cast_iron` read "thin black rails") a bar clamp's wrought bar and its jaws: dull grey
     # mill-scaled iron, rubbed brighter on its edges and the screw, rust in its hollows.
     "iron_grey": {"kind": "plate", "color": (0.24, 0.235, 0.23), "under": (0.46, 0.45, 0.44), "rust": 0.5,
@@ -295,8 +302,13 @@ FINISHES = {
     # Silver plate on britannia metal (coffin handles and plates, "silver-plated coffin trimmings" of the
     # trade catalogues): a cool white grey, tarnished dark in the hollows. (#1477: as a 0.8 mirror it reflected the
     # dark cellar and read black on the black cloth: brighter, a third metal, so the lamp's light shows its colour.)
-    "silver": {"kind": "plate", "color": (0.84, 0.84, 0.82), "under": (0.92, 0.92, 0.90), "rust": 0.0,
-               "rough": 0.32, "metal": 0.35, "wear": 0.4, "tarnish": 0.3},
+    # (#1702, U17's critic: at 0.84 the handles read "bright white plastic bars": plate a year in a shop goes grey and
+    # dull, bright only where it's handled: a greyer plate, more metal, tarnished.)
+    "silver": {"kind": "plate", "color": (0.58, 0.57, 0.55), "under": (0.80, 0.80, 0.78), "rust": 0.0,
+               "rough": 0.36, "metal": 0.6, "wear": 0.5, "tarnish": 0.55},
+    # (#1702) The pall's fringe: silvered thread, dull, a grey that reads against the black crepe.
+    "fringe": {"kind": "coat", "color": (0.50, 0.49, 0.47), "under": (0.62, 0.61, 0.59), "rust": 0.0,
+               "rough": 0.6, "metal": 0.2, "wear": 0.2, "mottle": 0.5, "craze": 0.3},
     # The lining: white cotton sateen pleated (the "shirred" lining), a soft sheen, cream in the folds.
     # (#1487: at 0.86 with cream folds the critic read it grey in the parlour's light: whiter, the folds hardly darker.)
     "satin": {"kind": "coat", "color": (0.96, 0.95, 0.92), "under": (0.90, 0.88, 0.83), "rust": 0.0,
@@ -333,6 +345,9 @@ FINISHES = {
     "linen_white": {"kind": "coat", "color": (0.90, 0.89, 0.85), "under": (0.80, 0.78, 0.72), "rust": 0.0,
                     "rough": 0.92, "metal": 0.0, "wear": 0.2, "mottle": 0.25},
     # (#1506) A price board's black paint, rubbed grey where the chalk's been wiped; and the chalk.
+    # (#1757) Printer's ink on a price list: a warm black, matte, a little worn where it was thumbed.
+    "ink_print": {"kind": "coat", "color": (0.035, 0.03, 0.028), "under": (0.25, 0.22, 0.18), "rust": 0.0,
+                  "rough": 0.9, "metal": 0.0, "wear": 0.15, "mottle": 0.4, "mottle_scale": 300.0},
     "chalkboard": {"kind": "coat", "color": (0.07, 0.075, 0.07), "under": (0.20, 0.20, 0.19), "rust": 0.0,
                    "rough": 0.85, "metal": 0.0, "wear": 0.5, "mottle": 0.7},
     "chalk": {"kind": "coat", "color": (0.86, 0.86, 0.82), "under": (0.70, 0.70, 0.68), "rust": 0.0,
@@ -385,16 +400,31 @@ FINISHES = {
     # (#1511: thin dark helices read "chain": wide ribbons, paler, the near-white of fresh-planed pine.)
     # (#1520, U10: near-white ribbons read "crumpled paper": pine's honey, the grain plain, its edges (wear) darker, not paler.)
     # (#1540) A drift's hollows, between the curls: the same pine in its own shade.
-    "shaving_deep": {"kind": "coat", "color": (0.42, 0.26, 0.11), "under": (0.30, 0.18, 0.07), "rust": 0.0,
-                     "rough": 0.7, "metal": 0.0, "wear": 0.3, "grain": 0.6, "mottle": 0.6, "mottle_scale": 120.0},
+    # (#1692: with `shaving` paler, the core between the curls a shade under it, not brown-black: less hollow grime.)
+    "shaving_deep": {"kind": "coat", "color": (0.56, 0.36, 0.15), "under": (0.46, 0.29, 0.11), "rust": 0.0,
+                     "rough": 0.7, "metal": 0.0, "wear": 0.2, "grime": 0.4, "grain": 0.6, "mottle": 0.6, "mottle_scale": 120.0},
     # (#1540) Dry sawdust under a rip cut: fresh pine's, fine, a little paler than the board.
     "sawdust_dry": {"kind": "coat", "color": (0.62, 0.41, 0.19), "under": (0.74, 0.55, 0.32), "rust": 0.0,
                     "rough": 0.9, "metal": 0.0, "wear": 0.3, "mottle": 0.8, "mottle_scale": 150.0, "flecks": 0.6},
+    # (#1738, U20's critic: the soaked heaps under the table in `sawdust_melt` "dark, glossy, loaf-shaped: croissants, dung or
+    # clotted blood; sawdust would be pale, loose, lower than the floor's tone"): sawdust thrown down and soaked, still sawdust's
+    # tan-brown, matte, coarse with chips. (#1757: darker; no longer drawn, the wet heaps are `sawdust_damp`.)
+    "sawdust_soaked": {"kind": "coat", "color": (0.24, 0.14, 0.07), "under": (0.40, 0.27, 0.15), "rust": 0.0,
+                       "rough": 0.93, "metal": 0.0, "wear": 0.3, "mottle": 0.9, "mottle_scale": 150.0, "flecks": 0.7, "grime": 0.4},
+    # (#1757, U20's round 2: the soaked mound read "flat orange-brown stains"): a wet heap's top, sawdust only a little
+    # darker than dry, gritty with flecks; the soak (`sawdust_soaked`) only at its foot.
+    # (U21's round 1 "orange blobs": less orange, nearer pine sawdust's buff.)
+    "sawdust_damp": {"kind": "coat", "color": (0.46, 0.37, 0.24), "under": (0.60, 0.51, 0.36), "rust": 0.0,
+                     "rough": 0.92, "metal": 0.0, "wear": 0.35, "mottle": 0.9, "mottle_scale": 220.0, "flecks": 0.8},
     # (#1540) Broomcorn: the sewn broom's straws, straw-gold gone grey-brown at the worn foot.
     "broomcorn": {"kind": "coat", "color": (0.50, 0.38, 0.15), "under": (0.24, 0.18, 0.09), "rust": 0.0,
                   "rough": 0.8, "metal": 0.0, "wear": 0.6, "grain": 0.9, "grain_dark": 0.55, "grain_axis": "y"},
-    "shaving": {"kind": "coat", "color": (0.74, 0.49, 0.23), "under": (0.46, 0.29, 0.12), "rust": 0.0,
-                "rough": 0.65, "metal": 0.0, "wear": 0.8, "grain": 0.9, "grain_dark": 0.66, "grain_wide": 0.5, "mottle": 0.3},
+    # (#1675, U14's critic: "grey-white flakes" under the room's cold light: the target's blond, warmer and a shade deeper.)
+    # (#1692, U15's critic: "chunky flakes in tan, brown and near-black": the dark was the bake's (empty texels, `fill`;
+    # a 0.6 mm curl is all "edge" to a 2.5 mm bevel, worn to `under`; its inside a 1-2 cm hollow, grimed near-black).
+    # Fresh pine's blond: paler, its edges barely darker, no grime in the curl, the grain faint.)
+    "shaving": {"kind": "coat", "color": (0.74, 0.50, 0.22), "under": (0.66, 0.43, 0.17), "rust": 0.0,
+                "rough": 0.6, "metal": 0.0, "wear": 0.2, "grime": 0.15, "grain": 0.5, "grain_dark": 0.8, "grain_wide": 0.5, "mottle": 0.2},
     # The embalming table's tray: sheet zinc scrubbed pale and dull (the plain `zinc` mirrors the dark cellar and read black).
     # (#1490: at 0.62 the tray and the cooler's case read cream-white "like paper" under the warm lamps: a mid grey,
     # streakier, its scrubbed patches only a little paler.)
@@ -402,6 +432,57 @@ FINISHES = {
     # so the lamp draws a highlight along it.)
     "zinc_scrubbed": {"kind": "plate", "color": (0.42, 0.44, 0.45), "under": (0.52, 0.53, 0.53), "rust": 0.0,
                       "rough": 0.26, "metal": 0.8, "wear": 0.3, "mottle": 0.55},
+    # (#1709, U18's critic on U17: the table's tray "dark painted wood with decal stains, should be grey zinc": at 0.8 metal
+    # the tray gives back the dark cellar and the warm lamp, so it read brown. The tray only (the cooler keeps `zinc_scrubbed`):
+    # a paler grey, a third metal, so its own colour carries and the lamp still draws a sheen along it; whiter where it's scrubbed.
+    # (#1738, U19's critic, under the lantern: the tray "warm brown wood, not a grey zinc tray, no metal sheen": at half metal
+    # it still gave back the warm planks and lamp. Its own cool grey carries it: a sixth metal, a little paler and bluer,
+    # less grime in its hollows, a soft sheen (rough 0.34) the lamp draws along it.)
+    # (#1738, U20's critic: still "a pale tan board, the same warm beige as the flags": a grey under a warm lamp is beige. Its grey
+    # cooler and a shade darker than the flags, more metal and smoother, so the lamp draws a sheen along it and it parts from them.)
+    "zinc_tray": {"kind": "plate", "color": (0.44, 0.49, 0.54), "under": (0.62, 0.66, 0.70), "rust": 0.0,
+                  "rough": 0.24, "metal": 0.4, "wear": 0.4, "mottle": 0.4, "grime": 0.3},   # (#1721, U18's: "matte grey, no sheen")
+    # (#1709) The casket's broadcloth over the coffin_rect (U17's critic: "a flat matte slab, no sheen"): wool broadcloth is
+    # fulled and its nap cropped and pressed, so it takes a soft sheen along a face and greys where it's rubbed (the edges).
+    "broadcloth": {"kind": "coat", "color": (0.062, 0.060, 0.066), "under": (0.21, 0.20, 0.21), "rust": 0.0,
+                   "rough": 0.46, "metal": 0.0, "wear": 0.55, "mottle": 0.3},
+    # (#1721, U18's critic on `broadcloth`: "glossy, hard-edged, a lacquered trunk or piano finish"): the casket's own cloth, the
+    # nap rougher so the lamp draws no gloss along it, greyer where it's rubbed at the edges and corners.
+    "casket_broadcloth": {"kind": "coat", "color": (0.052, 0.050, 0.056), "under": (0.22, 0.21, 0.22), "rust": 0.0,
+                          "rough": 0.68, "metal": 0.0, "wear": 0.6, "mottle": 0.35},
+    # (#1738, U19's critic on `casket_broadcloth`: still "smooth black lacquer, a hard gloss sheen on the lid, no weave"): a
+    # nap that scatters the lamp (rough 0.93, the bake's cavities rougher still), a charcoal black not a void, so the
+    # casket's form shows, and a fine twill-like mottle (a nap's tufts) that reads as cloth from the showroom's door.
+    # (#1738, Sean's showroom review: "a flat silhouette: a very dark charcoal, never pure black, with grain, dust and edge
+    # wear so the panels and bevels catch light"): lifted to charcoal, the nap's grain a fine streak along each panel, the
+    # edges rubbed to grey, a little dust on what faces up, and a soft sheen (0.84) the lamp draws along a bevel.
+    "casket_nap": {"kind": "coat", "color": (0.092, 0.088, 0.090), "under": (0.30, 0.29, 0.285), "rust": 0.0,
+                   "rough": 0.84, "metal": 0.0, "wear": 0.9, "mottle": 0.6, "mottle_scale": 420.0, "flecks": 0.2,
+                   "grain": 0.35, "grain_dark": 0.7, "grain_fine": 90.0, "grain_detail": 2.0, "dust": 0.45},
+    # (#1721, U18's critic: the casket's handles "small dark bars, invisible against the black"; the reference's "bright silver
+    # bar handles, its most visible feature"): silver plate kept bright on a casket for sale, a little tarnish in the hollows.
+    "silver_bright": {"kind": "plate", "color": (0.76, 0.75, 0.73), "under": (0.88, 0.88, 0.86), "rust": 0.0,
+                      "rough": 0.26, "metal": 0.55, "wear": 0.3, "tarnish": 0.3},
+    # (#1721) The casket's upholstery tacks: plated heads gone dull grey, so a row reads only close, not as white piping.
+    "tack_dull": {"kind": "plate", "color": (0.30, 0.29, 0.28), "under": (0.46, 0.45, 0.43), "rust": 0.0,
+                  "rough": 0.45, "metal": 0.5, "wear": 0.2, "tarnish": 0.6},
+    # (#1721) The hair wreath's mourning frame, ebonised (pearwood stained black and polished), worn brown at its edges;
+    # its ground black silk velvet, matte; the flowers of flaxen hair, paler than the loops (`hair_fair`).
+    "ebonised": {"kind": "coat", "color": (0.035, 0.030, 0.028), "under": (0.24, 0.16, 0.10), "rust": 0.0,
+                 "rough": 0.38, "metal": 0.0, "wear": 0.3, "mottle": 0.2},
+    "velvet_black": {"kind": "coat", "color": (0.030, 0.028, 0.030), "under": (0.09, 0.085, 0.09), "rust": 0.0,
+                     "rough": 0.9, "metal": 0.0, "wear": 0.1, "mottle": 0.3},
+    "hair_flaxen": {"kind": "coat", "color": (0.80, 0.68, 0.46), "under": (0.90, 0.82, 0.62), "rust": 0.0,
+                    "rough": 0.5, "metal": 0.0, "wear": 0.4, "mottle": 0.45, "mottle_scale": 120.0},
+    # (#1709) Old India rubber tube (U17's critic: the pump's hose "a red wire"): a dull brown-red gone dark with use.
+    "rubber_old": {"kind": "coat", "color": (0.27, 0.085, 0.055), "under": (0.38, 0.17, 0.11), "rust": 0.0,
+                   "rough": 0.62, "metal": 0.0, "wear": 0.35, "mottle": 0.45},
+    # (#1709) A hair wreath's hair (Victorian mourning work: a family's hair looped over wire): mid and light brown, a
+    # little sheen, so it reads against its cream ground from across the parlour (U17's: "a red square").
+    "hair_brown": {"kind": "coat", "color": (0.36, 0.22, 0.11), "under": (0.58, 0.42, 0.24), "rust": 0.0,
+                   "rough": 0.5, "metal": 0.0, "wear": 0.6, "mottle": 0.6, "mottle_scale": 120.0},
+    "hair_fair": {"kind": "coat", "color": (0.62, 0.48, 0.28), "under": (0.78, 0.66, 0.44), "rust": 0.0,
+                  "rough": 0.5, "metal": 0.0, "wear": 0.5, "mottle": 0.5, "mottle_scale": 120.0},
     # Sawdust packing (pine and fir from the mill, gone red-brown wet with meltwater).
     # (#1487: 0.60/0.29/0.13 read as orange sand: darker red-brown, a coarse mottle of chips and clots.)
     "sawdust": {"kind": "coat", "color": (0.34, 0.19, 0.10), "under": (0.50, 0.34, 0.20), "rust": 0.0,
@@ -421,6 +502,10 @@ FINISHES = {
 for _w in ("pine_worn", "pine_raw", "maple", "pine_fresh", "pine_heart", "pine_sap", "pine_rough"):
     FINISHES[_w + "_y"] = dict(FINISHES[_w], grain_axis="y")
     FINISHES[_w + "_z"] = dict(FINISHES[_w], grain_axis="z")
+# (#1738, U20's critic: the trestles' feet "blurred grey-blue tips with a faint halo, hovering over the boards": the bake's edge
+# wear rubbed each sole's rim to `under`, a pale line at the floor. A leg's foot is the darkest of it, scuffed with floor dirt:
+# the lowest few cm darkened (`foot_dirt`: the part's own height band, from its sole up), over the wear.)
+FINISHES["pine_worn_foot"] = dict(FINISHES["pine_worn_y"], foot_dirt=(-0.012, 0.035, 0.85))
 
 
 class G:
@@ -583,6 +668,13 @@ def _node_tree(mat, look, img, mode):
             base = g.mix(lit, base, look["under"])
             drk = g.maprange(vf.outputs["Color"], 0.3, 0.12, 0.0, look["flecks"])
             base = g.mix(drk, base, tuple(c * 0.55 for c in look["color"]))
+        if look.get("dust"):
+            # (#1738) Dust settled on what faces up (Blender's +Z, the game's up), in soft drifts: a pale grey over the colour.
+            nz = g.N.new("ShaderNodeSeparateXYZ")
+            g.L.new(geo.outputs["Normal"], nz.inputs[0])
+            up = g.maprange(nz.outputs["Z"], 0.55, 0.95)
+            dd = g.math("MULTIPLY", up, g.maprange(g.noise(obj, 9.0, 4.0), 0.35, 0.7, 0.2, look["dust"]), True)
+            base = g.mix(dd, base, look.get("dust_tone", (0.26, 0.25, 0.23)))
         if look.get("tarnish"):
             base = g.mix(g.math("MULTIPLY", cav, look["tarnish"]), base, (0.22, 0.15, 0.07))
         if look.get("craze"):
@@ -595,6 +687,11 @@ def _node_tree(mat, look, img, mode):
             # (ice's cracks catch the light: bright lines, `craze_light`, #1477; crazed varnish and crepe dark ones)
             base = g.mix(line, base, look["under"] if look.get("craze_light") else tuple(c * 0.55 for c in look["color"]))
         worn = g.mix(wear, base, look["under"])
+        if look.get("foot_dirt"):
+            f0, f1, k = look["foot_dirt"]
+            fz = g.N.new("ShaderNodeSeparateXYZ")
+            g.L.new(obj, fz.inputs[0])
+            worn = g.mix(g.maprange(fz.outputs["Z"], f1, f0, 0.0, k), worn, (0.035, 0.026, 0.018))
         if look.get("rust"):
             spots = g.maprange(g.noise(obj, 260.0, 5.0, 0.6), 0.62, 0.78, 0.0, look["rust"])
             worn = g.mix(g.math("MULTIPLY", spots, g.math("ADD", wear, g.math("MULTIPLY", cav, 0.5))), worn, (0.24, 0.12, 0.05))
@@ -623,12 +720,13 @@ def _node_tree(mat, look, img, mode):
         worn = g.mix(band, base, look["stripe"])
         metal = 0.0
     if mode == "albedo":
-        col = g.mix(g.math("MULTIPLY", cav, 0.55), worn, (0.03, 0.026, 0.022))
+        # (#1692: `grime` scales the hollows' dark: a curl's inside is a hollow 1-2 cm across, and baked near-black.)
+        col = g.mix(g.math("MULTIPLY", cav, 0.55 * look.get("grime", 1.0)), worn, (0.03, 0.026, 0.022))
         g.L.new(col, emit.inputs["Color"])
     else:
         r = g.math("ADD", g.math("ADD", look["rough"], r_var), g.math("MULTIPLY", wear, 0.10))
         r = g.math("ADD", r, g.math("MULTIPLY", cav, 0.30), True)
-        occ = g.maprange(ao.outputs["AO"], 0.3, 1.0, 0.55, 1.0)
+        occ = g.maprange(ao.outputs["AO"], 0.3, 1.0, 1.0 - 0.45 * look.get("grime", 1.0), 1.0)
         comb = g.node("ShaderNodeCombineColor")
         g.L.new(occ, comb.inputs["Red"])
         g.L.new(r, comb.inputs["Green"])
@@ -646,9 +744,39 @@ def _node_tree(mat, look, img, mode):
     target.select = True
 
 
-def export_baked(prop_id, parts, size=1024, recalc_normals=False):
+def _fill_empty(img):
+    """(#1692) Spread the baked texels into the empty ones (the bake clears to alpha 0), nearest first, till none is left."""
+    import numpy as np
+    w, h = img.size
+    px = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(h, w, 4)
+    have = px[..., 3] > 0.5
+    if not have.any():
+        return
+    rgb = px[..., :3] * have[..., None]
+    n = have.astype(np.float32)
+    while not have.all():
+        acc = np.zeros_like(rgb)
+        cnt = np.zeros_like(n)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                acc += np.roll(np.roll(rgb * have[..., None], dy, 0), dx, 1)
+                cnt += np.roll(np.roll(have, dy, 0), dx, 1)
+        new = (~have) & (cnt > 0)
+        rgb[new] = acc[new] / cnt[new][:, None]
+        have = have | new
+    px[..., :3] = rgb
+    px[..., 3] = 1.0
+    img.pixels.foreach_set(px.ravel())
+
+
+def export_baked(prop_id, parts, size=1024, recalc_normals=False, fill=False):
     """Write assets/props/models/<prop_id>.glb with its baked albedo and ORM: `parts` a list of
-    (common.Part, finish name). One object a part (the kit file's `"part"`), on one atlas."""
+    (common.Part, finish name). One object a part (the kit file's `"part"`), on one atlas.
+    `fill`: every texel the bake left empty takes its nearest baked neighbour's value (#1692: a pile of ~35k
+    curl triangles packs into islands smaller than a texel, which bake nothing and read the atlas's black,
+    occlusion 0 in the ORM: "near-black flakes")."""
     import bpy
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -706,7 +834,7 @@ def export_baked(prop_id, parts, size=1024, recalc_normals=False):
     os.makedirs(common.MODELS, exist_ok=True)
     out = {}
     for mode in ("albedo", "orm"):
-        img = bpy.data.images.new("%s_%s" % (prop_id, mode), size, size, alpha=False)
+        img = bpy.data.images.new("%s_%s" % (prop_id, mode), size, size, alpha=fill)
         img.colorspace_settings.name = "sRGB" if mode == "albedo" else "Non-Color"
         for finish, m in mats.items():
             _node_tree(m, FINISHES[finish], img, mode)
@@ -715,6 +843,8 @@ def export_baked(prop_id, parts, size=1024, recalc_normals=False):
             ob.select_set(True)
         bpy.context.view_layer.objects.active = objs[0]
         bpy.ops.object.bake(type="EMIT", margin=6, use_clear=True)
+        if fill:
+            _fill_empty(img)
         path = os.path.join(common.MODELS, "%s_%s.png" % (prop_id, mode))
         img.filepath_raw = path
         img.file_format = "PNG"
