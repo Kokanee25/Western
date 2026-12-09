@@ -507,6 +507,11 @@ void fragment() {
 		// Hands take some lengths of an edge more than others, over tens of centimetres.
 		float along_n = texture(big_noise, vec2(v_m.x / 0.8 + seed * 7.0, seed * 3.0)).r;
 		fwear = max(max(e_long, e_end), e_side) * clamp(0.55 + 0.9 * (along_n - 0.5), 0.0, 1.0) * 0.85 * (0.05 + 0.95 * yrs);
+		// (#964 M3 round 1: a drawer rail's arris worn through read as a bright dashed line; a rail under 6 cm
+		// keeps its finish, hands rub the drawer fronts and the top.)
+		if (wear_m3) {
+			fwear *= smoothstep(0.035, 0.07, v_width);
+		}
 		fwear_edge = fwear * furniture;
 		// A drawer front's pulls: grease in an oval round each, a little low (fingers curl under it), and the
 		// finish worn through just under it.
@@ -520,6 +525,16 @@ void fragment() {
 			vec2 dg = (o - down * 0.014) / (on_end ? vec2(0.042, 0.06) : vec2(0.06, 0.042));
 			float rg = length(dg) * (0.85 + 0.3 * texture(big_noise, v_m / 0.05 + seed).r);
 			fgrime = (1.0 - smoothstep(0.3, 1.0, rg)) * (0.25 + 0.75 * yrs);
+			if (wear_m3) {
+				// (#964 M3 round 1: every pull's halo the same stamped dot. Each its own size, reach and strength,
+				// smeared toward the hand's side, broken by the atlas's grime.)
+				float pk = px + seed * 13.0;
+				float big = 0.6 + 0.8 * wl_ihash(vec2(pk * 97.0, 3.0), seed);
+				vec2 sm = vec2(0.02 * (wl_ihash(vec2(pk * 97.0, 4.0), seed) - 0.5), 0.0);
+				float rg2 = length((o - sm - down * 0.014) / ((on_end ? vec2(0.042, 0.06) : vec2(0.06, 0.042)) * big));
+				float brk = texture(wear_atlas, v_m / 0.12 + seed * 3.1).r;
+				fgrime = (1.0 - smoothstep(0.2, 1.0, rg2 * (0.8 + 0.4 * brk))) * (0.25 + 0.75 * yrs) * (0.45 + 0.75 * wl_ihash(vec2(pk * 97.0, 5.0), seed)) * (0.6 + 0.6 * brk);
+			}
 			vec2 dw = (o - down * 0.02) / (on_end ? vec2(0.016, 0.035) : vec2(0.035, 0.016));
 			fwear = max(fwear, (1.0 - smoothstep(0.4, 1.0, length(dw))) * (0.1 + 0.9 * yrs) * 0.85);
 		}
@@ -793,7 +808,7 @@ void fragment() {
 	// Layers 3, 4 and 7 on a traffic floor's top (#964 M3; wear_layers.gdshaderinc's wl_floor), from the plan map alone.
 	float floor_sheen = 1.0;
 	if (traffic_top && face < 0.5) {
-		floor_sheen = wl_floor(col, nrm, rough, v_world, tr, by_wall, wl_plan(v_world).r, hard, dhard, rfade, ag, v_across);
+		floor_sheen = wl_floor(col, nrm, rough, v_world, tr, by_wall, wl_plan(v_world).r, hard, dhard, rfade, ag, v_across, seed);
 	} else if (!wear_m3 && traffic > 0.0 && floor_face && v_wnormal.y > 0.0 && bisect >= 9) {
 		wl_traffic_before(col, nrm, rough, tr, by_wall, ag, n2, v_across);
 	}
@@ -853,7 +868,7 @@ void fragment() {
 		craze *= 1.0 - furniture;
 		col *= 1.0 - 0.3 * craze * varnish;
 		// Worn through: paler raw wood; glass rings a pale haze in the coat.
-		col = mix(col, col * mix(1.35, 1.7, furniture) + mix(0.02, 0.04, furniture), varnish * smoothstep(0.55, 0.95, wear) * 0.6);
+		col = mix(col, col * mix(1.35, wear_m3 ? 1.4 : 1.7, furniture) + mix(0.02, 0.04, furniture), varnish * smoothstep(0.55, 0.95, wear) * 0.6);
 		col = mix(col, col * 1.45 + 0.03, rings * 0.55);
 		wear = max(wear, craze * 0.5);
 		if (edge_face) {
@@ -980,8 +995,11 @@ void fragment() {
 		n = normalize(tb * dot(tb, du) / tb.z - du);
 	}
 	NORMAL_MAP = n * 0.5 + 0.5;
-	CLEARCOAT = edge_face ? mix(0.0, 0.4 * varnish, furniture) : varnish * (1.0 - smoothstep(0.5, 1.0, wear)) * (1.0 - 0.85 * by_joint) * (1.0 - 0.8 * fdust) * coat_left;
-	CLEARCOAT_ROUGHNESS = mix(0.06, 0.55, clamp(wear + ag * 0.25 + rings + dull * 0.6, 0.0, 1.0));
+	// (#964 M3 round 1: an edge face's coat caught the sky as dashes; a top's coat at 5 m was a grey-blue slab. The
+	// tops' coat dulled by use and dust, the edge faces' gone.)
+	float top_dull = wear_m3 ? furniture * smoothstep(0.6, 0.9, v_wnormal.y) * (0.35 + 0.5 * smoothstep(0.2, 1.0, ag)) : 0.0;
+	CLEARCOAT = edge_face ? (wear_m3 ? 0.0 : mix(0.0, 0.4 * varnish, furniture)) : (1.0 - 0.5 * top_dull) * varnish * (1.0 - smoothstep(0.5, 1.0, wear)) * (1.0 - 0.85 * by_joint) * (1.0 - 0.8 * fdust) * coat_left;
+	CLEARCOAT_ROUGHNESS = mix(0.06, 0.55, clamp(wear + ag * 0.25 + rings + dull * 0.6 + top_dull, 0.0, 1.0));
 	// The wear context's masks in false colour (wear_layers.gdshaderinc's wear_debug): debug only.
 	if (wear_debug > 0) {
 		vec3 glow;

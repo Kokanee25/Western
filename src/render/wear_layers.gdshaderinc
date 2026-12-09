@@ -820,14 +820,19 @@ float wl_hardness(float lum, float mean) {
 // relief, matte, the colour the bare wood's own pale tan, not a milky lift; dirt packed in the hollows, the path's
 // margins and the joints; by the walls, where nobody treads, the old oil dark and the dust lying on it.
 float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, float tr, float by_wall, float feet,
-		float hard, float dhard, float rfade, float ag, float across) {
+		float hard, float dhard, float rfade, float ag, float across, float seed) {
 	vec4 a1 = texture(wear_atlas, world.xz / 1.3 + 0.17);
 	vec4 a2 = texture(wear_atlas, world.xz / 0.41 + 0.53);
 	float agk = smoothstep(0.0, 1.0, ag);
 	// Layer 1 at its age: an oiled fir floor darkens and loses its red as its oil ages and takes dirt.
 	float lt0 = dot(col, vec3(0.3, 0.59, 0.11));
+	// (Round 1, the judge: every board one saturated orange-red, an ipe deck's stain; the critic: old went cold
+	// silver-grey. Oiled fir browns as its oil ages: toward a warm brown, less red, each board its own.)
 	col *= 1.0 - 0.22 * traffic * smoothstep(0.5, 1.0, ag);
-	col = mix(col, vec3(lt0) * vec3(1.06, 0.98, 0.88) * 0.92, 0.3 * traffic * smoothstep(0.3, 1.0, ag));
+	vec3 brown = vec3(lt0) * vec3(1.12, 0.97, 0.76);
+	float bk = wl_ihash(vec2(17.0, 29.0), seed);
+	col = mix(col, brown, traffic * (0.32 + 0.25 * smoothstep(0.2, 1.0, ag) + 0.15 * (bk - 0.5)));
+	col *= 1.0 + 0.14 * traffic * (wl_ihash(vec2(31.0, 7.0), seed) - 0.5);
 	float sheen = 1.0;
 
 	// 3. Abrasion: the path scoured to the bare wood, the soft wood worn below the hard.
@@ -838,15 +843,16 @@ float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, fl
 		vec3 bare = lt * vec3(1.2, 1.0, 0.74) * 1.2 + vec3(0.012, 0.009, 0.004);
 		// (Round 0, software: a whole-path mix to the bare colour read as a grey haze again. The soft earlywood is
 		// scoured to the bare tan; the hard latewood keeps its old oil's darker colour, so the grain stands out.)
-		col = mix(col, bare, 0.8 * s * (1.0 - 0.6 * hard));
+		col = mix(col, bare * 1.12, 0.88 * s * (1.0 - 0.45 * hard));
 		// A little grey dirt in the hollows (the soft wood), most at the path's edges.
 		col *= mix(vec3(1.0), vec3(0.93, 0.91, 0.88), (1.0 - hard) * s * (1.0 - smoothstep(0.5, 1.0, tr)));
 		// The relief: about 0.3 mm between the hard and the soft (a tilt of its slope), fading off as the grain
 		// gets finer than a pixel.
 		nrm.y -= clamp(0.0003 * dhard, -0.6, 0.6) * s * rfade;
 		nrm.xy *= 1.0 + 0.35 * s;
-		rough = mix(rough, mix(0.93, 0.84, hard), 0.8 * s);
-		sheen *= 1.0 - 0.45 * s;
+		rough = mix(rough, mix(0.97, 0.9, hard), 0.9 * s);
+		// (Round 1: the path a glossy whitish haze in the lamplight: scoured wood is dull.)
+		sheen *= 1.0 - 0.75 * s;
 	}
 
 	// 4. Dirt packed in the path's margins (pushed aside by the feet) and in the joints, deepest along the path.
@@ -861,12 +867,12 @@ float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, fl
 	// 7. Dust: thick by the walls and in the corners (the plan's G) on the dark old oil, a thin film wherever feet
 	// don't go, nothing on the path; speckled and blotched, rough, the sheen gone under it.
 	float away = 1.0 - smoothstep(0.02, 0.3, feet);
-	col *= 1.0 - 0.3 * by_wall * (0.6 + 0.4 * a1.r);
+	col *= 1.0 - 0.45 * by_wall * (0.6 + 0.4 * a1.r);
 	float d7 = (0.08 + 0.22 * wear_dust) * agk * away + 0.75 * by_wall;
 	d7 *= (0.45 + 0.75 * a1.r) * (0.75 + 0.5 * a2.b);
 	d7 = clamp(d7, 0.0, 1.0);
 	float grit = smoothstep(0.7, 0.95, a2.g) * d7;
-	col = mix(col, furniture_dust * mix(0.75, 1.0, a1.g), d7 * 0.38);
+	col = mix(col, furniture_dust * mix(0.75, 1.0, a1.g), d7 * 0.48);
 	col = mix(col, furniture_dust * 1.1, grit * 0.35);
 	rough = mix(rough, 1.0, d7 * 0.85);
 	sheen *= 1.0 - 0.75 * d7;
@@ -919,7 +925,7 @@ void wl_oak(inout vec3 col, inout float rough, vec2 m, float seed, float hard, f
 	// Rays: a quartersawn board (about two in five) shows flakes, pale and lustrous, 6-25 mm long; a flatsawn one
 	// short dark ticks across its figure.
 	if (ray_fleck > 0.0) {
-		bool quarter = wl_ihash(vec2(3.0, 5.0), seed) < 0.4;
+		bool quarter = wl_ihash(vec2(3.0, 5.0), seed) < 0.6;
 		vec2 cs = quarter ? vec2(0.05, 0.01) : vec2(0.005, 0.0016);
 		vec2 pm = m / cs;
 		pm.x += wl_ihash(vec2(floor(pm.y), 11.0), seed) * 7.0;
@@ -938,7 +944,7 @@ void wl_oak(inout vec3 col, inout float rough, vec2 m, float seed, float hard, f
 		float mean = (quarter ? 0.2 : 0.3) * 0.25;
 		float k = mix(fl, mean, fade) * ray_fleck;
 		if (quarter) {
-			col = mix(col, col * vec3(1.24, 1.2, 1.1), k);
+			col = mix(col, col * vec3(1.38, 1.32, 1.16), k);
 			rough = mix(rough, rough * 0.7, k);
 		} else {
 			col *= 1.0 - 0.4 * k;

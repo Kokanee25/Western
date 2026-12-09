@@ -325,7 +325,7 @@ wear atlas came with M3). **M3 (#964): layers 3, 4 and 7 on a traffic floor's to
 bare tan below the latewood, a relief from the scan's hardness two taps across the grain; dirt in the path's margins and the joints;
 dust by the walls (G) and wherever feet don't go), **7 on furniture tops** (`wl_furniture_dust`: wiped where the plan's feet are,
 thick by its walls), all from the plan map alone (no map, no path: Sean, 2026-12-09); **layer 1's oak** (`wl_oak`: pores as lines
-widened to a pixel by coverage, ray fleck on two boards in five; FN1 `pores`, `ray_fleck`). **The wear atlas**
+widened to a pixel by coverage, ray fleck on three boards in five; FN1 `pores`, `ray_fleck`). **The wear atlas**
 (`assets/textures/wear/wear_atlas.png`, `tools/textures/wear_atlas.py`, `MaterialLibrary.wear_atlas()`): R grime, G speckle, B scuff,
 A cracks, 1024 RGBA, from the library's CC0 scans (dirt, dry_ground_rocks, white_rough_plaster, mud_cracked); hashes on a lattice use
 `wl_ihash` (integer). M4 the chips. **Debug view:** `wear_debug` N (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust,
