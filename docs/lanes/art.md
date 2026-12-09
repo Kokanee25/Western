@@ -6,7 +6,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 ## Where the look stands
 - **Realistic, graded like the period** (Sean 2026-12-08, #1746: not toward RDR2; the look bible
   `docs/concept/look-bible/`). Period grades A Remington, B albumen, C Bierstadt (`config/looks/grade_*.json`,
-  `Settings.period_grade`, `--grade=`), off until Sean picks on the waiting issue; next, the judges re-pointed at the bible.
+  `Settings.period_grade`, `--grade=`). Sean picked A, ~3x stronger (2026-12-09; `grade.blue_tint`: a pale aged-blue sky),
+  still off until he approves its sheet on #1758; then it goes on by default, goldens re-approved, judges re-pointed at the bible.
   Render grades in the valley, never the old test street: saloon B's `render_frame.gd` variants `grade=0..3` (`street_golden`, `bar_room_night`, `man_close`), the church's `render_valley.gd -- --grade=NAME`. Retired: `docs/briefs/red-dead.md`. The real
   look (`RealLook`) is the default (#641); N turns it off; goldens exist in both looks (`<view>_real`).
   Day exposure blended by the sun (`config/looks/real_light.json`). SDFGI off (#643).
@@ -57,14 +58,14 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader (minutes on lavapipe);
   tuning live under lavapipe is ~1 fps: `wear_gain` and a 6 s wait between shots (the eye adapts).
 
-- **Mixed widths** (#1707, `undertaker/results/2026-12-08_wide_boards/`): an entry's `board_mix`, an inside member's boards
-  each its own width, the member as wide as before (`PropKit.mixed_boards`; R1, P4, P10). P10 `painted_white_wide` (few; game, no yardstick): the
-  workroom and lumber partition. Trap: wider members overload floors; narrower overrun the hotel's 16k. Open: the ceilings' moire (not the
-  wood shader at bisect 0, AO, SSIL, warp, dust, nails, overlap; dots in columns, likely the joists); floors' widths.
+- **Mixed widths** (#1707, `undertaker/results/2026-12-08_wide_boards/`): an entry's `board_mix`, a member's boards each its
+  own width, the member as before (`PropKit.mixed_boards`; R1, P4, P10). P10 `painted_white_wide`: the workroom. Trap: wider members overload floors; narrower overrun the hotel's 16k. Floors even (#1725: memory, walls' feet).
+- **Joints shut** (#1725, `undertaker/results/2026-12-09_moire/`): the moiré was the boards' edge faces through member gaps
+  and float cracks, lit square-on by RoomLight's level spots; scan_wood's `joint_close` (SpecBuilding 2 mm, not floors).
+  Trap: a new gap between finish members (> 4 mm) brings it back; the lab at the origin doesn't show it (valley only).
 - **Building sizes** (#1640): Saloon B 12.80 m (#1644). Trap: a place by a lot's numbers moves when the lot's edge does.
 - **The daylight look** (#1639, `undertaker/results/2026-12-07_daylight/`): real_dials SSAO 0.5/1.8, SSIL 5/1.2, glow 1.15/0.2;
-  indoor eye 2.8; `sun_patch_gain` 3.5; library `rough_min` (FL1 0.9, P5/P6 0.86); beaded boards' lines filtered. Left (next step):
-  the ceilings' fine moiré (#1725).
+  indoor eye 2.8; `sun_patch_gain` 3.5; library `rough_min` (FL1 0.9, P5/P6 0.86); beaded boards' lines filtered.
   Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).
 - **Sun shafts and dust** (#1576, #1669; LAYOUT "src/render" "Sun shafts"): `SunShafts` beams through every building's
   doors, windows, holes and board gaps, motes in them; dust from the wear context. B pass (#1669): boxes split where
