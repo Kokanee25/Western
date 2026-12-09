@@ -379,7 +379,10 @@ func _kit() -> void:
 	for lp: Array in bu.spec.lamps.get("on_bar", []):
 		var top := PropKit.bounds(PropKit.definition(&"bar")).end.y
 		# `bar_shadows` (#1786): the bar's lamps shade, so the counter and the stools make the floor's pool.
-		_lamp(Vector3(lp[0], f0 + top, lp[1]), false, bool(bu.spec.lamps.get("bar_shadows", false))).set_meta(&"on_bar", true)
+		var shade := bool(bu.spec.lamps.get("bar_shadows", false))
+		var bl := _lamp(Vector3(lp[0], f0 + top, lp[1]), false, shade)
+		bl.set_meta(&"on_bar", true)
+		bl.shadow_halves = shade  # (two passes for six: the counter and the floor are in its lower half)
 	for f: Dictionary in bu.spec.furniture:
 		if not f.has("kit"):
 			continue
