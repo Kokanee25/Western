@@ -346,6 +346,34 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    (4.6 over), night +56 ~6.8. **Next (Sean's order, #1731):** the people's work across more cores (step 18); a crowd
    budget (D) only if that fails, and then ask him.
 
+18. **The people's work across more cores** (#1762; Sean's order on #1731). **Measured (2026-12-09): the pool can't
+   take what's left; a small exact cut.** Laps on rr_crowd (ms a frame here, 24.4 men ticked a tick): the main
+   thread's people = the men's ticks 9.1 (people_body 4.3: the pose's sets and rig 2.7, `_track_carry` 0.65, PartsSync
+   0.34; their tickers 4.0: senses 2.0, civilian brain 1.05, face 0.7), the player 2.3, the bands 1.3, the prepare's
+   wall 0.9-1.1, the skeleton's batch and the native pose ~0.2. **The only wait is the prepare**, and its script
+   barely scales: 1.25-1.28 on one thread, 1.09 wall on four (summed 2.4, step 5's toll). One thread it is physiology
+   0.14, the pose's script choices ~0.55 (`LibraryMotion.plan` 0.28) and packing each native man's job 0.54, of which
+   **his leans 0.31**: 5 Dictionary gets for each of 17 joints, when ~22 of 26 men lean one joint (the head); the same
+   4×17 again on the main thread in his writes (`_pose_lean_now`). Everything else touches nodes or the engine (the
+   sets, global transforms, rays, the brain's reads), which the workers can't; the maths over arrays left on the
+   main thread (PoseCore 0.1, LookCore ~0.05, RigCore ~0.1) is too small to win on the pool (5b: the hand-off costs
+   more). **Cut (exact):** `HumanBody.sparse_leans`, the leans summed from the keys the lists have (`_leans_packed`,
+   bit for bit the joint-by-joint sums). `perf_bench --sparse-leans-ab` (16 blocks a way, on-off-off-on; on → off):
+   **rr_crowd** people 13.27/13.28, frame 25.56/25.53, p99 43.3/40.1, max 50.4/51.4; people_body 3.69/3.84, the
+   prepare 0.84/0.90 wall, 1.85/2.01 summed. **Night +56** people 11.67/11.30, frame 24.0/23.1, p99 36.4/34.6, max
+   66.9/39.9 (one frame; noise: people_body 3.94/3.90, the prepare 0.82/0.82). **The pool itself**, `--threads-ab`
+   (16 blocks): **rr_crowd** people 14.78 on / 14.46 off, frame 28.4/27.7, p99 44.3/47.5, max 53.3/51.4 (the prepare
+   0.85 wall on against 0.93 off: −0.08, while the main thread's script after it runs slower, people_body +0.07,
+   senses +0.07); **night +56** people 12.19/11.70, frame 24.8/24.0, p99 41.1/37.9, max 66.4/45.3. **Saloon B's
+   fight** (`run.py --leans=off`, `--threads=off`, a style at a time, two rounds, the second in the other order, gate.py
+   each): as it is 5 of 6 under the gate (worst game frames as the workspace's 33.1, 42.0, 41.6; 41.3, 43.8 over,
+   35.3), leans off 6 of 6 (29.2, 39.5, 35.6; 31.7, 35.0, 37.9), threads off 2 of 6 (52.1, 45.8, 29.7; 57.2, 59.7,
+   33.5: the fight's spikes, the hurt men's script prepare, are what the pool helps). So the pool stays on (calm it
+   costs ~0.3-0.5 here, in the fight it holds the spikes; on Sean's 16 cores unmeasured). Test `test_people_tick`'s
+   `test_the_sparse_leans_are_the_full_sums`. **Still doesn't fit:** the Silver Spike's 60 ~8.5 ms people at Sean's,
+   night +56 ~6.8: more cores can't reach 4.0 while a man's tick is node and engine work on the main thread. D (a
+   crowd budget) to Sean: #1773.
+
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there
 (the review's finding 7).

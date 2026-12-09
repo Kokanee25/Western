@@ -9,14 +9,16 @@
     "d_cutoff_hz": 4.0
   },
   "contact": {
-    "_doc": "A foot stands when its sole is near the floor and slow; on and off at different numbers so it doesn't flicker; blips shorter than min_frames dropped, gaps of fill_frames filled.",
+    "_doc": "A foot stands when its sole is near the floor and slow; on and off at different numbers so it doesn't flicker; blips shorter than min_frames dropped, gaps of fill_frames filled. flat_deg (#1728): heels down and soles flat (Sean on #1739: not on their outside edges): in each stance the sole comes within this many degrees of flat, along and across, somewhere between heel strike and heel rise, else the stance is on tiptoe or an edge (the faults were 13-34 degrees along, 7-27 across) (a foot that truly stands on its toes in the capture is named in its notes: \"tiptoe\": \"l\", \"r\" or true); a touch shorter than stance_min_s (a toe brushing down) is not a stance.",
     "on_height": 0.05,
     "off_height": 0.08,
     "on_speed": 0.55,
     "off_speed": 0.9,
     "min_frames": 3,
     "fill_frames": 2,
-    "blend_frames": 4
+    "blend_frames": 4,
+    "flat_deg": 8.0,
+    "stance_min_s": 0.25
   },
   "physics": {
     "_doc": "The balance filter. A flight shorter than the ballistic arc says (the body's centre of mass must rise g*T^2/8 over T in the air) is a missed step: the lower foot stays down. A stood man whose extrapolated centre of mass (Hof, Gazendam and Sinke 2005: x + v/w0, w0 = sqrt(g/l)) stays outside his feet longer than allow_s is moved back over them. Seated or kneeling (hips under seated_hips leg lengths) is held up by what he sits on, so balance isn't asked.",
