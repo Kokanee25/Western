@@ -3556,7 +3556,7 @@ func _library_finishes() -> void:
 			# One mesh a board's shape, its own seed, warp and nails on its node (#1246: PropKit.shared_board).
 			PropKit.shared_board(mi, length, s[order[1]], s[order[2]], float(rng % 100000) / 100000.0, warp, nails, ground, role)
 		mi.transform = Transform3D(Basis(ex, ey, ez), -ex * length * 0.5)
-		mi.material_override = _lib_material(f, gy)
+		mi.material_override = _lib_material(f, gy, WearContext.inside_finish(fname))
 
 
 ## A building's use and knocks where its spec has no `materials.wear` (#901).
@@ -3583,8 +3583,9 @@ func _floor_under(m: StructureMember) -> float:
 	return best if best > -INF else 0.0
 
 
-func _lib_material(f: Dictionary, gy: float) -> ShaderMaterial:
-	var key := "%s/%s/%s" % [f.entry, f.get("age", "few"), f.get("role", "wall")]
+func _lib_material(f: Dictionary, gy: float, inside := false) -> ShaderMaterial:
+	# (A room's walls and ceilings their own copy: the wear layers 4-6 draw only on them, #1556.)
+	var key := "%s/%s/%s%s" % [f.entry, f.get("age", "few"), f.get("role", "wall"), "/in" if inside else ""]
 	if _lib_mats.has(key):
 		return _lib_mats[key]
 	var mat := ShaderMaterial.new()
@@ -3607,7 +3608,7 @@ func _lib_material(f: Dictionary, gy: float) -> ShaderMaterial:
 	var traffic_floor := String(f.get("role", "")) == "floor" and float(MaterialLibrary.resolved(MaterialLibrary.entry(String(f.entry))).get("traffic", 0.0)) > 0.0
 	if wear_context == null:
 		wear_context = WearContext.build(self)
-	wear_context.apply(mat, global_transform if is_inside_tree() else transform, wear_context.has_ways or not traffic_floor)
+	wear_context.apply(mat, global_transform if is_inside_tree() else transform, wear_context.has_ways or not traffic_floor, inside)
 	_lib_mats[key] = mat
 	return mat
 

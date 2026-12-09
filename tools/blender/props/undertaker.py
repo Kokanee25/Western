@@ -229,6 +229,10 @@ def _handles(outline, h, n, finish, name="Handles"):
             z = s * (N._side_z(outline, x) + WALL * 0.5)
             hw = min(0.095, L * 0.075)  # (#1503: U5's critic "the handles are tiny": a longer, stouter bar, bigger lugs)
             for dx in (-hw, hw):
+                if finish == "silver_bright":
+                    # (#1738, U19's critic: "plain straight bars, not the target's swing handles with backplates"): an oval
+                    # backplate under each lug, flat on the cloth, as the trade's cast swing-bar handles.
+                    hs.append(blob("plate", (x + dx, y + 0.006, z + s * 0.0015), (0.03, 0.05, 0.0028), rings=3, sides=16))
                 hs.append(box("lug", [0.034, 0.064, 0.02], (x + dx, y + 0.012, z + s * 0.01), bevel=0.005))
                 hs.append(tube("arm", [(x + dx, y, z + s * 0.018), (x + dx, y - 0.016, z + s * 0.052)], [0.008, 0.008], 6))
             hs.append(tube("bar", [(x - hw - 0.014, y - 0.02, z + s * 0.055), (x + hw + 0.014, y - 0.02, z + s * 0.055)], [0.011, 0.011], 10))
@@ -251,29 +255,17 @@ def _plate(x, y, z, w, d, finish, name="Plate"):
 
 def _cloth_trim(outline, h, y_lid):
     """(#1709, U17's critic: the cloth casket "a flat matte slab, no trim; the nameplate a sticker") The covered casket's
-    trimming as the 1880s catalogues sold it: a row of silver-headed tacks under the moulding and over the plinth, a
-    silvered gimp braid along under the top row; on the lid, a row of tacks round its panel and a braid at the crown's foot."""
+    trimming: a row of tacks under the moulding and over the plinth. (#1721, U18's critic: the tacks and the silvered
+    braids read "a thin white dotted stitch line, piping on a trunk"; the reference has no light trim: the braids and the
+    lid's row dropped, the walls' tacks a dull tarnished grey that shows only close.)"""
     face = WALL * 0.5
-    tacks, braid, lid_tacks, lid_braid = [], [], [], []
+    tacks = []
     ring = grow(outline, face + 0.0015)
     for y in (WALL + h - 0.058, 0.088):
         pts, _ = ring_points(ring, 26)
         for p in pts:
             tacks.append(blob("t", (p[0], y, p[1]), (0.0052, 0.0052, 0.0052), rings=3, sides=6))
-    pts, _ = ring_points(grow(outline, face + 0.002), 60)
-    pts = [(p[0], WALL + h - 0.047, p[1]) for p in pts]
-    braid.append(tube("b", pts + [pts[0]], [0.0042] * (len(pts) + 1), 6))
-    big = np.asarray(grow(outline, 0.02), float)
-    c = big.mean(axis=0)
-    yt = y_lid + 0.026
-    pts, _ = ring_points([tuple(c + (q - c) * 0.925) for q in big], 26)
-    for p in pts:
-        lid_tacks.append(blob("t", (p[0], yt + 0.0012, p[1]), (0.0052, 0.004, 0.0052), rings=3, sides=6))
-    pts, _ = ring_points([tuple(c + (q - c) * 0.86) for q in big], 60)
-    pts = [(p[0], yt + 0.003, p[1]) for p in pts]
-    lid_braid.append(tube("b", pts + [pts[0]], [0.0042] * (len(pts) + 1), 6))
-    return [(merged("Tacks", tacks), "silver"), (merged("Braid", braid), "fringe"),
-            (merged("LidTacks", lid_tacks), "silver"), (merged("LidBraid", lid_braid), "fringe")]
+    return [(merged("Tacks", tacks), "tack_dull")]
 
 
 def _base(outline, finish):
@@ -286,7 +278,7 @@ def coffin_parts(kind):
     elif kind == "coffin_hex_open":  # (#1487: stained it read near-black in the parlour; the target's is a pale pine box)
         outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", "silver", 3
     elif kind == "coffin_rect":
-        outline, h, wood, trim, n = N.RECT, N.RECT_H, "broadcloth", "silver", 3   # (#1709: `casket_cloth` read a matte slab)
+        outline, h, wood, trim, n = N.RECT, N.RECT_H, "casket_nap", "silver_bright", 3   # (#1709: `casket_cloth` read a matte slab; #1721 `broadcloth` "a lacquered trunk"; #1738 `casket_broadcloth` still lacquer)
     elif kind == "coffin_pine":
         outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", None, 0  # (#1477) the stock coffin, planed pine not yet stained
     else:
@@ -306,9 +298,16 @@ def coffin_parts(kind):
     px = min(xs) + (max(xs) - min(xs)) * 0.33
     if kind == "coffin_rect":
         parts += _cloth_trim(outline, h, WALL + h)
-        # (#1709: the plate "a sticker": a raised plate on its bed, its edge bevelled, standing 9 mm proud of the crown)
-        parts.append((merged("Plate", [box("bed", [0.23, 0.003, 0.105], (px, top + 0.0015, 0.0), bevel=0.001),
-                                       box("plate", [0.2, 0.006, 0.08], (px, top + 0.006, 0.0), bevel=0.0025)]), trim))
+        # (#1709: the plate "a sticker"; #1721, U18's critic: "a plain grey square, a latch plate": an oval plate, domed, in a
+        # raised beaded border, as the catalogues' engraved name plates)
+        # (#1738, U19's critic: the oval in its ring "a round porthole-like disc, a fitting": the catalogues' commonest name
+        # plate, an oblong with its corners cut, flat and bevelled, lying on the crown; two small screw heads at its ends.)
+        pw, pd, cc = 0.22, 0.085, 0.02
+        oblong = [(px - pw / 2 + cc, -pd / 2), (px + pw / 2 - cc, -pd / 2), (px + pw / 2, -pd / 2 + cc), (px + pw / 2, pd / 2 - cc),
+                  (px + pw / 2 - cc, pd / 2), (px - pw / 2 + cc, pd / 2), (px - pw / 2, pd / 2 - cc), (px - pw / 2, -pd / 2 + cc)]
+        plate = stepped("plate", [(x, z) for x, z in oblong], [(top, 1.0), (top + 0.0035, 1.0), (top + 0.0045, 0.97)])
+        screws = [blob("s", (px + sx * (pw / 2 - 0.012), top + 0.0048, 0.0), (0.0045, 0.0018, 0.0045), rings=3, sides=8) for sx in (-1, 1)]
+        parts.append((merged("Plate", [plate] + screws), trim))
         return parts
     parts.append(_plate(px, top, 0.0, 0.2 if kind != "coffin_child" else 0.12, 0.08 if kind != "coffin_child" else 0.06, trim))
     return parts
@@ -400,7 +399,14 @@ def _trestle(x, tag, prefix):
     parts = [(box("%sBeam_%s" % (prefix, tag), [0.1, 0.07, 0.56], (x, H - 0.035, 0), bevel=0.006), "pine_worn_z")]
     for s, n in ((-1, "a"), (1, "b")):
         leg = box("l", [0.07, H, 0.05], (0, 0, 0), bevel=0.005)
+        ly = [v[1] for v in leg.verts]
         leg = moved(leg, -s * 14.0, (1, 0, 0), at=(x, H * 0.5 - 0.02, s * 0.2), name="%sLeg_%s%s" % (prefix, tag, n))
+        # (#1738, Sean's showroom review: the trestles "float a hair off the floor": a splayed leg turned square meets the
+        # boards on one edge, and KitProp._set_down stands the prop on its member's foot middle (1.2 cm under the origin),
+        # so each foot's inner half stood ~7 mm clear. The legs sheared, not turned: the feet cut level, as a joiner cuts
+        # them, at that middle's height, and the tops level under the beam.)
+        c14 = math.cos(math.radians(14.0))
+        leg.verts = [(v[0], H * 0.5 - 0.02 + y0 * c14, v[2]) for v, y0 in zip(leg.verts, ly)]
         bits = [leg]
         if n == "a":
             # the A's brace: a board across both legs, 18 cm up, nailed to their outer faces
@@ -408,7 +414,7 @@ def _trestle(x, tag, prefix):
             zl = 0.2 + (y - (H * 0.5 - 0.02)) * math.tan(math.radians(14.0))
             bits.append(box("brace", [0.022, 0.08, 2 * zl + 0.06], (x + 0.046, y, 0.0), bevel=0.003))
             bits.append(box("brace", [0.022, 0.08, 2 * zl + 0.06], (x - 0.046, y, 0.0), bevel=0.003))
-        parts.append((merged("%sLeg_%s%s" % (prefix, tag, n), bits), "pine_worn_y"))
+        parts.append((merged("%sLeg_%s%s" % (prefix, tag, n), bits), "pine_worn_foot"))   # (#1738: its foot dirty, `foot_dirt`)
     return parts
 
 
@@ -507,9 +513,7 @@ def embalming():
     rims.append(tube("roll", [(x0, fy(x0) + 0.045, z0), (x0, fy(x0) + 0.045, z1)], [0.008, 0.008], 8))
     rims.append(box("foot", [t, fy(x1) + 0.025 - H, z1 - z0], (x1 - t * 0.5, (fy(x1) + 0.025 + H) * 0.5, 0.0)))
     rims.append(tube("roll", [(x1, fy(x1) + 0.025, z0), (x1, fy(x1) + 0.025, z1)], [0.008, 0.008], 8))
-    # A sheet's seams soldered across the floor (three sheets).
-    for xs in (-0.31, 0.31):
-        rims.append(box("seam", [0.012, 0.004, z1 - z0 - 0.01], (xs, fy(xs) + 0.001, 0.0)))
+    # (#1721: the soldered seams across the floor, U18's critic: "split into three panels": one sheet, no seams.)
     tray = merged("Tray", [floor] + rims)
     dx = L * 0.5 - 0.08
     # (#1503: U5's critic saw "no drain hole": a wider iron rose, its dish sunk to a dark hole)
@@ -726,7 +730,10 @@ def pump():
                            lathe("cap", [(0.0, T + 0.355), (R + 0.012, T + 0.355), (R + 0.012, T + 0.375), (R - 0.01, T + 0.39), (0.03, T + 0.41), (0.014, T + 0.44), (0.0, T + 0.44)], 20, at=(bx, 0, bz)),
                            spout,
                            lathe("lp", [(0.0, 0.0), (0.02, 0.0), (0.02, 0.04), (0.0, 0.04)], 10, at=(bx + R, T + 0.06, bz + 0.02)),
-                           lathe("up", [(0.0, 0.0), (0.018, 0.0), (0.018, 0.035), (0.0, 0.035)], 10, at=(bx + R - 0.004, T + 0.24, bz - 0.03))])
+                           lathe("up", [(0.0, 0.0), (0.018, 0.0), (0.018, 0.035), (0.0, 0.035)], 10, at=(bx + R - 0.004, T + 0.24, bz - 0.03)),
+                           # (#1721, U18's critic: the hose "unattached, a wire": a brass ferrule out of the lower port, the hose pushed on it)
+                           tube("ferrule", [(bx + R + 0.004, T + 0.085, bz + 0.02), (bx + R + 0.05, T + 0.07, bz + 0.034)], [0.022, 0.022], 12),
+                           tube("bead", [(bx + R + 0.044, T + 0.072, bz + 0.032), (bx + R + 0.052, T + 0.069, bz + 0.035)], [0.026, 0.026], 12)])
     # the handle: a fulcrum lug on the cap's back (-x), the iron handle curving up and back over it, out past the
     # table's end (the pitcher pump's swan-neck), the link down to the plunger
     lever = merged("Lever", [box("lug", [0.03, 0.09, 0.04], (bx - 0.05, T + 0.46, bz), bevel=0.005),
@@ -752,10 +759,10 @@ def pump():
     inner = [(ex, y, ez), (ex + 0.015, y + 0.026, ez + 0.03), (cx + 0.03, y + 0.03, cz + ro + 0.01), (cx + 0.08, y + 0.004, edge - 0.06),
              (cx + 0.14, y, edge - 0.025), (cx + 0.19, y - 0.002, edge + 0.005), (cx + 0.215, T - 0.035, edge + 0.025)]
     sx0, _, sz0 = coil[0]
-    outer = [P(bx + R + 0.02, T + 0.08, bz + 0.02), P(bx + R + 0.06, T + 0.05, bz + 0.04), (sx0 - 0.03, y + 0.01, sz0 - 0.03), (sx0, y, sz0)]
+    outer = [P(bx + R + 0.03, T + 0.076, bz + 0.027), P(bx + R + 0.075, T + 0.055, bz + 0.045), (sx0 - 0.03, y + 0.012, sz0 - 0.03), (sx0, y, sz0)]
     jx, jz = N.PUMP_JAR
     suction = [P(bx + R + 0.015, T + 0.258, bz - 0.03), P(bx + R + 0.05, T + 0.33, bz - 0.06), (jx - 0.05, T + 0.3, jz), (jx, T + 0.29, jz), (jx, T + 0.22, jz)]
-    hr = 0.0095   # (#1709) a half-inch tube: at 23 mm across the hose read as thick as the pump's spout
+    hr = 0.0115   # (#1709: at 23 mm the hose read as thick as the spout; #1721, at 19 mm "a wire": 23 mm, the spout's shrunk with the pump)
     hoses = [tube("coil", coil, [hr] * len(coil), 10), tube("inner", inner, [hr] * len(inner), 10), tube("outer", outer, [hr] * len(outer), 10),
              tube("suction", suction, [0.008] * len(suction), 10),
              lathe("nozzle", [(0.0, 0.0), (0.004, 0.0), (0.007, 0.035), (0.011, 0.05), (0.0, 0.05)], 8, at=(cx + 0.215, T - 0.085, edge + 0.025), axis="y")]
@@ -956,6 +963,41 @@ def melt_sawdust():
     damp = merged("Damp", [_puddle("dw", 0.74, 0.56, 5, y=0.0009), _puddle("dr", 0.48, 0.28, 8, at=(0.64, 0.27), y=0.0008),
                            _puddle("ds", 0.32, 0.18, 9, at=(-0.62, -0.28), y=0.0007), _puddle("dt", 0.28, 0.16, 12, at=(0.1, -0.52), y=0.0006)])
     metal.export_baked("melt_sawdust", [(merged("Heap", heap + crumbs), "sawdust_melt"), (water, None), (damp, None)], size=1024, recalc_normals=True)
+
+
+def _crumbs(rng, n, rx, rz, spread=0.07):
+    """Crumbs and fibres strewn off a heap's edge (melt_sawdust's, #1520): squashed lumps and flat slivers."""
+    out = []
+    for k in range(n):
+        a_ = rng.uniform(0, 6.28)
+        d = 1.0 + rng.expovariate(1 / 0.35)
+        x, z = math.cos(a_) * rx * d + math.cos(a_) * rng.uniform(0, spread), math.sin(a_) * rz * d + math.sin(a_) * rng.uniform(0, spread)
+        if rng.random() < 0.6:
+            r_ = rng.uniform(0.004, 0.011)
+            out.append(blob("c", (x, r_ * 0.3, z), (r_, r_ * 0.45, r_ * rng.uniform(0.7, 1.2)), rings=4, sides=6, squash_bottom=0.0005,
+                            noise=0.25, seed=k))
+        else:
+            ln = rng.uniform(0.012, 0.03)
+            out.append(moved(box("f", [ln, 0.0022, rng.uniform(0.002, 0.0035)], (0, 0.0011, 0)), rng.uniform(0, 180), (0, 1, 0), at=(x, 0.0, z)))
+    return out
+
+
+def sawdust_heaps():
+    """The cellar's sawdust heaps (N.sawdust_wet, N.sawdust_pale; #1738): Wet, the sawdust thrown down under the embalming
+    table and soaked, slumped in two ragged lobes, red-brown and soft-shiny; Pale, dry sawdust swept into a corner, a
+    low heap with a broom's fan of fine dust on one side. Both within their members' footprints (0.42 by 0.42, 0.55 by
+    0.4), their crumbs strewn just past the edge."""
+    # (#1738, U19's critic: the kit's three stacked boxes read "five or six flat brown stepped plaques ... placeholder
+    # tiles or misplaced lids". melt_sawdust's lobes (U10 on) read as a heap: the same way here.)
+    rng = random.Random(1738)
+    # (#1738, U20's critic: three dark glossy lobes "croissants, dung or clotted blood": one broad low mound, round, 2 cm, a
+    # thin spill off one side, few crumbs, `sawdust_soaked` (tan-brown, matte).)
+    wet = [_lobe("a", 0.16, 0.15, 0.02, 21, rag=0.14), _lobe("b", 0.09, 0.07, 0.008, 22, at=(0.13, 0.07), rag=0.25)]
+    wet += _crumbs(rng, 30, 0.17, 0.16)
+    pale = [_lobe("a", 0.2, 0.13, 0.055, 31, rag=0.16), _lobe("b", 0.12, 0.08, 0.025, 32, at=(-0.13, 0.06)),
+            _lobe("fan", 0.1, 0.16, 0.008, 33, at=(0.17, 0.0), rag=0.3)]
+    pale += _crumbs(rng, 50, 0.22, 0.15)
+    metal.export_baked("sawdust_heaps", [(merged("Wet", wet), "sawdust_soaked"), (merged("Pale", pale), "sawdust_dry")], size=1024, recalc_normals=True)
 
 
 def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None, seg=14, drift=None, t=0.0006, nv=2):
@@ -1965,7 +2007,10 @@ def hair_wreath():
     hair worked over wire (each loop a petal), mid brown, with five flowers of fairer hair and a bow at its foot."""
     W = N.WREATH_W
     frame, slip = _frame("Frame", W, W, 0.06, 0.07)
-    ground = (box("Ground", [W - 0.1, W - 0.1, 0.006], (0, 0, 0.012)), "satin")
+    # (#1721, U18's critic: "the palette inverted: a light frame and a white mat with a dark wreath; the reference a dark
+    # frame and dark ground with a pale wreath": the mourning frame ebonised, the ground black velvet, the hair fair.)
+    frame = (frame[0], "ebonised")
+    ground = (box("Ground", [W - 0.1, W - 0.1, 0.006], (0, 0, 0.012)), "velvet_black")
     rng = random.Random(1709)
     loops, flowers = [], []
     R = 0.17
@@ -1994,7 +2039,7 @@ def hair_wreath():
         pts = [(0, -R, 0.045), (s_ * 0.03, -R + 0.02, 0.048), (s_ * 0.05, -R, 0.046), (s_ * 0.03, -R - 0.016, 0.046), (0, -R, 0.045)]
         flowers.append(tube("bow", pts, [0.004] * 5, 6))
         flowers.append(tube("end", [(0, -R, 0.045), (s_ * 0.02, -R - 0.05, 0.044), (s_ * 0.03, -R - 0.09, 0.043)], [0.0035] * 3, 6))
-    metal.export_baked("hair_wreath", [frame, slip, ground, (merged("Wreath", loops), "hair_brown"), (merged("Flowers", flowers), "hair_fair")],
+    metal.export_baked("hair_wreath", [frame, slip, ground, (merged("Wreath", loops), "hair_fair"), (merged("Flowers", flowers), "hair_flaxen")],
                        size=1024, recalc_normals=True, fill=True)
 
 
@@ -2040,7 +2085,7 @@ JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles
         "zinc_pail": zinc_pail, "linens": linens, "price_board": price_board, "handle_board": handle_board, "coffin_half": coffin_half, "clamp_rack": clamp_rack,
         "bench_tools": bench_tools, "boards_leaning": boards_leaning, "tool_rack": tool_rack, "coffin_carcass": coffin_carcass,
         "shavings_drift": shavings_drift, "saw_horse": saw_horse, "broom": broom, "floor_litter": floor_litter, "coffin_bench": coffin_bench,
-        "hair_wreath": hair_wreath, "crape_mirror": crape_mirror}
+        "hair_wreath": hair_wreath, "crape_mirror": crape_mirror, "sawdust_heaps": sawdust_heaps}
 
 
 def build():

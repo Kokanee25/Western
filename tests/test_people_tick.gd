@@ -52,7 +52,8 @@ func after_each() -> void:
 	HumanBody.native_pose = true
 	PeopleTick.cap_on = true
 	PeopleTick.cap_far_on = true
-	(load("res://config/people_tick.tres") as PeopleTickTuning).cap_middle = 12
+	(load("res://config/people_tick.tres") as PeopleTickTuning).cap_middle = 6  # (the game's, #1735)
+	(load("res://config/people_tick.tres") as PeopleTickTuning).full_cap = 6
 	(load("res://config/people_tick.tres") as PeopleTickTuning).aim_needs_sights = true  # (the cap's test clears it)
 	world.queue_free()
 	await physics_frames(2)
@@ -284,6 +285,43 @@ func test_the_native_pose_is_the_scripts() -> void:
 			worst_all[what[j]] = maxf(worst_all.get(what[j], 0.0), worst)
 			check(worst < 1e-4, "man %d's %s: the same with the native pose (worst %s)" % [i, what[j], worst])
 	print("  native pose against the script's, worst: %s" % worst_all)
+
+
+## The look's maths native (`Senses.look_core`, sixty-people step 16) against the script's, over the
+## six wounded men of `_run` looking at each other for 1.5 s: what each standing man makes of every
+## other standing (his awareness, seen, the time his looks took in) and his bones, exactly the same.
+func test_the_native_look_is_the_scripts() -> void:
+	if Senses.look_core == null:
+		check(true, "no plugin: the script's look only")
+		return
+	Senses.native_look = true
+	await _run(true)  # (the first in a process isn't the same as the next: what loads takes its time)
+	var looks_before: int = Senses.look_core.looks
+	var on: Array = await _run(true)
+	var looks_on: int = int(Senses.look_core.looks) - looks_before
+	Senses.native_look = false
+	var off: Array = await _run(true)
+	Senses.native_look = true
+	check(looks_on > 30, "the native looked (%d looks)" % looks_on)
+	var aware := 0
+	var standing := 0
+	for i in on.size():
+		if on[i][0]:
+			continue  # (a man down is a ragdoll: his fall isn't the same twice)
+		standing += 1
+		var a: Array = (on[i][10] as Array).duplicate()
+		var b: Array = (off[i][10] as Array).duplicate()
+		for o in range(on.size() - 1, -1, -1):
+			if on[o][0]:  # (nor how plainly the others see him lying)
+				a.remove_at(o)
+				b.remove_at(o)
+		check_eq(var_to_str(a), var_to_str(b), "man %d: what he made of each man, the same" % i)
+		check_eq(var_to_str(on[i][9]), var_to_str(off[i][9]), "man %d: his bones, the same" % i)
+		for k: Array in a:
+			if float(k[0]) > 0.0:
+				aware += 1
+	check(standing >= 3, "most still standing (%d)" % standing)
+	check(aware > 6, "they took each other in (%d pairs aware)" % aware)
 
 
 ## Five men on their clips for 3 s (see above); each's state at the end.
@@ -936,13 +974,15 @@ func _plain_writes_match(man: HumanBody, what: String) -> void:
 		check_eq(set_plain.size(), man._pose_set.size(), "%s, tick %d: the same joints recorded as set" % [what, f])
 
 
-## The cap (sixty-people step 12, #1670; Sean's call in #1668): 20 calm men near you, all in view, would
-## all tick full; the cap keeps 12 full, the man your sights are on and the hurt man among them (the
-## hurt one the farthest), the rest the nearest; the others tick every 2nd tick (the middle band's, with
-## the time between), none far. Woken, a capped man ticks the next tick. Under the cap nothing changes.
-func test_the_cap_keeps_twelve_full_the_aimed_and_the_hurt_among_them() -> void:
+## The cap (sixty-people step 12, #1670; Sean's call in #1668; 6 since step 17, #1735, his C on #1731): 20
+## calm men near you, all in view, would all tick full; the cap keeps 6 full, the man your sights are on
+## and the hurt man among them (the hurt one the farthest), the rest the nearest; the others tick every
+## 2nd tick (the middle band's, with the time between; step 13's band past it off here: the test below),
+## none far. Woken, a capped man ticks the next tick. Under the cap nothing changes.
+func test_the_cap_keeps_six_full_the_aimed_and_the_hurt_among_them() -> void:
 	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
-	check_eq(tn.full_cap, 12, "the dial: 12")
+	check_eq(tn.full_cap, 6, "the dial: 6")
+	PeopleTick.cap_far_on = false  # (step 12's: every capped man every 2nd)
 	var needs_sights := tn.aim_needs_sights
 	tn.aim_needs_sights = false  # (the stand-in has no gun: aimed is where the camera points)
 	_player_looking(Vector3.ZERO, Vector3(0, 0, -10))
@@ -967,7 +1007,7 @@ func test_the_cap_keeps_twelve_full_the_aimed_and_the_hurt_among_them() -> void:
 		check(n == 20 or n == 10, "%s: every tick or every 2nd, never far (%d)" % [man.name, n])
 		if n == 20:
 			full += 1
-	check_eq(full, 12, "12 of 20 tick full")
+	check_eq(full, 6, "6 of 20 tick full")
 	check_eq(walkers[aimed].deltas.size(), 20, "the man your sights are on: full")
 	check_eq(walkers[hurt].deltas.size(), 20, "the hurt man, the farthest: full")
 	check_eq(walkers[men[0]].deltas.size(), 20, "the nearest: full")
@@ -989,15 +1029,15 @@ func test_the_cap_keeps_twelve_full_the_aimed_and_the_hurt_among_them() -> void:
 	PeopleTick.cap_on = true
 	for man in walkers:
 		check_eq(walkers[man].deltas.size(), 8, "no cap: %s every tick" % man.name)
-	# Under the cap: 11 men, everyone as before (all full).
-	for i in range(2, 11):
+	# Under the cap: 5 men, everyone as before (all full).
+	for i in range(2, 17):
 		walkers.erase(men[i])
 		men[i].queue_free()
 	await physics_frames(4)
 	for man in walkers:
 		walkers[man].deltas.clear()
 	await physics_frames(12)
-	check_eq(walkers.size(), 11, "11 left")
+	check_eq(walkers.size(), 5, "5 left")
 	for man in walkers:
 		check_eq(walkers[man].deltas.size(), 12, "under the cap: %s every tick" % man.name)
 	tn.aim_needs_sights = needs_sights
@@ -1010,9 +1050,10 @@ func test_the_cap_keeps_twelve_full_the_aimed_and_the_hurt_among_them() -> void:
 ## every 2nd. Under the cap nothing changes (the test above).
 func test_past_the_cap_the_nearest_in_view_tick_every_2nd_the_rest_every_4th_staggered() -> void:
 	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
-	check_eq(tn.cap_middle, 12, "the dial: 12")
+	check_eq(tn.cap_middle, 6, "the dial: 6 (#1735; 12 before)")
 	var middle := tn.cap_middle
 	tn.cap_middle = 4
+	tn.full_cap = 12  # (the band past the cap at step 12's cap: 12 full, 4 every 2nd, 6 every 4th)
 	_player_looking(Vector3.ZERO, Vector3(0, 0, -10))
 	var men: Array[HumanBody] = []
 	var walkers := {}
@@ -1064,3 +1105,4 @@ func test_past_the_cap_the_nearest_in_view_tick_every_2nd_the_rest_every_4th_sta
 		check_eq(walkers[man].deltas.size(), 4, "off: %s every 2nd" % man.name)
 		check(man.tick_phase >= 0 and man.tick_phase < 2, "off: %s on a frame of two (%d)" % [man.name, man.tick_phase])
 	tn.cap_middle = middle
+	tn.full_cap = 6

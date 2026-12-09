@@ -27,7 +27,7 @@ func after_each() -> void:
 
 ## A train on the test line, off its rails as off a bridge (kind `fell`), its engine alone (the
 ## couplers gone), `up` m over the ground, nose down `pitch` degrees, coming down at `v`.
-func _falling_engine(up: float, pitch: float, v: Vector3) -> TrainWreck:
+func _falling_engine(up: float, pitch: float, v: Vector3, at_m := 340.0) -> TrainWreck:
 	var line := LINE.make(tuning, LINE.ROUTE)
 	world.add_child(line)
 	line.build()
@@ -35,9 +35,9 @@ func _falling_engine(up: float, pitch: float, v: Vector3) -> TrainWreck:
 	train.name = "Train"
 	line.add_child(train)
 	train.setup(line, tuning)
-	train.place(340.0)
+	train.place(at_m)
 	await physics_frames(2)
-	train.leave_rails({"kind": "fell", "what": "rail gone"}, 330.0)
+	train.leave_rails({"kind": "fell", "what": "rail gone"}, at_m - 10.0)
 	var w := train.wreck
 	for c: Dictionary in w.couplers:
 		(c.joint as Node).queue_free()
@@ -114,10 +114,17 @@ func test_slow_it_lands_as_on_the_ground() -> void:
 ## it (TrainTuning's pile group): it goes in against the crush, over a stretch, not stopped in a tick
 ## and broken into sections as on rock, and they're locked as one heap.
 func test_a_coach_coming_down_end_on_onto_the_engine_telescopes() -> void:
-	var w: TrainWreck = await _falling_engine(0.4, 0.0, Vector3.ZERO)
-	await physics_frames(60)  # (the engine down on its wheels)
-	w.landed[0] = w.time  # (set down gently: no landing jolt to read)
+	# The engine set down on its wheels on the bed: where the town's ground is drawn (290 m along, z -286),
+	# not at 340 m past its edge, where the far slab west of the line stands at the rise's 4 m and the
+	# engine started half in it, was thrown 1 m across, and rolled over its rail before the coach came, by
+	# how the solver took the overlap: what ran before decided it (#1735). And on the rails' height (0.78 m),
+	# not into them, nor as off a bridge (its own height, landed already: the soil would dig it in).
+	var w: TrainWreck = await _falling_engine(0.8, 0.0, Vector3.ZERO, 290.0)
 	var e := w.body(0)
+	w._y0[0] = e.global_position.y
+	w.landed[0] = w.time
+	await physics_frames(60)  # (the engine down on its wheels)
+	check(e.global_basis.y.y > 0.99, "the engine on its wheels (its up %s)" % e.global_basis.y)
 	var coach := 6  # (the last car: what breaks may have added parts after it, #1399)
 	check_eq(w.bodies[coach].kind, &"coach", "the last car's the coach")
 	var c := w.body(coach)
@@ -138,10 +145,12 @@ func test_a_coach_coming_down_end_on_onto_the_engine_telescopes() -> void:
 	w._hist.erase(coach)  # (its speed while it was held out of the way isn't a jolt)
 	_moved_by_hand(w)
 	var y0 := c.global_position.y
+	print("DBG0 t=", w.time, " e=", e.global_transform, " ev=", e.linear_velocity, " av=", e.angular_velocity, " sleep=", e.sleeping, " ev0=", w.events)
 	for k in 60 * 3:
 		await physics_frames(1)
 		if w.events.any(func(ev: Dictionary) -> bool: return ev.what == "telescoped"):
 			break
+	print("DBGEV ", w.events, " e=", e.global_position, " c=", c.global_position)
 	var into: Array = w.events.filter(func(ev: Dictionary) -> bool: return ev.what == "telescoping")
 	check(not into.is_empty(), "it telescopes: %s" % [w.events])
 	var done: Array = w.events.filter(func(ev: Dictionary) -> bool: return ev.what == "telescoped")

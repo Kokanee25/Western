@@ -53,7 +53,14 @@ const VIEWS := {
 	"floor_near": [Vector3(3.9, 2.35, 5.2), Vector3(3.4, 0.95, 6.2), 60.0, 15.5],
 	"chair": [Vector3(7.0, 2.2, 1.9), Vector3(5.9, 1.25, 2.8), 60.0, 15.5],
 	"bar_room_night": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 72.0, 21.5],
+	# The period grades' sheet (#1746): Main Street at golden hour from the east (street_dusk's camera at
+	# 17.6), and a man close up in the bar room at night (the camera put in front of the man nearest the
+	# bar's middle: `man_close`, its numbers unused).
+	"street_golden": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 17.6],
+	"man_close": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 45.0, 21.5],
 }
+## The period grades by a variant's `grade` dial (#1746): 0 none, 1 A, 2 B, 3 C.
+const GRADES := ["none", "remington", "albumen", "bierstadt"]
 
 var out_dir := "build/saloon_b_frame"
 var only: PackedStringArray = []
@@ -168,6 +175,8 @@ func _run() -> void:
 			cam.global_position = building.to_global(view[0])
 			cam.look_at(building.to_global(view[1]), Vector3.UP)
 			cam.fov = float(view[2])
+			if v == "man_close" and not _frame_man(building, cam):
+				continue
 			var drawn = building.get(&"curtain")
 			if drawn:
 				drawn.set_open(view.size() > 4 and bool(view[4]), true)
@@ -250,6 +259,9 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		elif k == "sun_dust":
 			# (#1576: 0 full, 1 low, 2 off; SunShafts redoes itself on the change.)
 			root.get_node(^"Settings").set_sun_dust([&"full", &"low", &"off"][int(dials[k])], false)
+		elif k == "grade":
+			# (#1746: Settings re-picks the light over the grade at once)
+			root.get_node(^"Settings").set_period_grade(GRADES[int(v)])
 		elif k.begins_with("room."):
 			# (RoomLight can't be named here: an -s script compiles it before the autoloads.)
 			load("res://config/room_light.tres").set(StringName(k.substr(5)), v)
@@ -275,3 +287,26 @@ func _shaft_line(building: Node3D) -> String:
 	for box: Dictionary in h.boxes:
 		kinds[box.kind] = int(kinds.get(box.kind, 0)) + 1
 	return "%d shaft boxes %s, %d motes" % [h.boxes.size(), kinds, h.motes.amount if is_instance_valid(h.motes) else 0]
+
+
+## The camera 1.4 m in front of the man nearest the bar room's middle, at his eyes, looking at his face
+## (#1746's man close up). False (and said) if no one stands within 12 m of it.
+func _frame_man(building: Node3D, cam: Camera3D) -> bool:
+	var mid := building.to_global(Vector3(5.0, 0.95, 6.0))
+	var best: Node3D = null
+	for n: Node in get_nodes_in_group(&"people"):
+		var p := n as Node3D
+		if p and p.is_visible_in_tree() and p.global_position.distance_to(mid) < 12.0:
+			if best == null or p.global_position.distance_to(mid) < best.global_position.distance_to(mid):
+				best = p
+	if best == null:
+		push_error("man_close: no one within 12 m of the bar room's middle")
+		return false
+	var face := best.global_position + Vector3(0, 1.62, 0)
+	var fwd := -best.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+	cam.global_position = face + fwd * 1.4 + Vector3(0, 0.02, 0) + fwd.cross(Vector3.UP) * 0.25
+	cam.look_at(face - Vector3(0, 0.12, 0), Vector3.UP)
+	print("man_close: %s at %s" % [best.name, best.global_position])
+	return true

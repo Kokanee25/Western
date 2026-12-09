@@ -1,0 +1,4 @@
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/after --views=bench,workroom
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/after --views=bar,door
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/after --views=shop
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/doctor/light_views.gd -- --out=$OUT/after --views=desk,dispensary

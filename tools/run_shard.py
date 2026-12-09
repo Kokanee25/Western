@@ -65,14 +65,28 @@ def builds_valley(name, helpers):
     return "valley.tscn" in text or any(h in text for h in helpers)
 
 
+## A file marked to run in a process of its own (#1678): a measure of the process's memory counts what the
+## file before it left (test_member_memory's hotel read 20.1 KB a member after test_gang, 19.8 alone).
+ALONE_MARK = "# run_shard: alone"
+
+
+def runs_alone(name, helpers):
+    """A file run in its own process: a valley test, or one marked ALONE_MARK."""
+    if builds_valley(name, helpers):
+        return True
+    with open(os.path.join(TESTS, name), encoding="utf-8") as fh:
+        return ALONE_MARK in fh.read()
+
+
 def groups(files, isolate=True):
-    """The files in their order, cut into processes: each valley test alone, the rest together."""
+    """The files in their order, cut into processes: each valley test (and each marked alone) on its
+    own, the rest together."""
     if not isolate:
         return [files] if files else []
     helpers = valley_helpers()
     out, batch = [], []
     for f in files:
-        if builds_valley(f, helpers):
+        if runs_alone(f, helpers):
             if batch:
                 out.append(batch)
                 batch = []

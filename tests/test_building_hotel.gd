@@ -94,6 +94,14 @@ func test_a_blown_gallery_post_drops_exactly_two_bays() -> void:
 	var r: Dictionary = Checks.knockouts(b, [post.member_id])[0]
 	print("  post 5 gone, by the rules: %d fall, %d over %s" % [r.falls, r.over, r.over_first])
 	check(int(r.falls) + int(r.over) > 0, "the post carries its two bays")
+	# Its two beams butt over it with room to swing past each other (#1755: butted tight, they locked
+	# as a flat arch or slipped by Jolt's solve order, which follows the body ids it reuses: what the
+	# world made and freed before, so the test passed or failed by the files run ahead of it).
+	var b3: StructureMember = b.get_member(StringName(sid + "street/beam/3"))
+	var b4: StructureMember = b.get_member(StringName(sid + "street/beam/4"))
+	var gap := (b4.global_position.x - b4.size.x * 0.5) - (b3.global_position.x + b3.size.x * 0.5)
+	var reach := b3.size.y * b3.size.y / b3.size.x
+	check(gap > reach, "the beams' joint over it clears their swing: %.3f m, %.3f m" % [gap, reach])
 	# For real: blown out, the two bays come down to the walk; the others stand.
 	b.break_member(post, Vector3(0, 0, -2.0))
 	for k in 12:

@@ -29,7 +29,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   game yet. Next: Sean's call.
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
   answered by temper or regard (`rude` capped at wary), saved. Open: mud dormant in saloon B; row 10 not built.
-  Played blind (#1499): misfit answers #1677; no card seat or cheat call #1678. The next evening (#1679, done): the
+  Played blind (#1499): misfit answers #1677. Seat refusals named (`PlayerSeat.why_not`, #1678); bridge
+  `cards accuse [MAN]`. The next evening (#1679, done): the
   hole told across the room; cold/afraid shown again each day and every `again_s` (TownRegard). Bench `ans_trace`.
 - **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py`, `--proposed`.
 - **The town's cards** (#1434, #1508): docs/story/people.json, 60 people with `ties`, checked against
@@ -42,14 +43,16 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Bridge `gf_play saloon_b seed=N` with
   `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-15 done): a way that can wait is a `WayAsk`. The nightly's `saloon_b` leg holds the fight (`gate.py`). The cap (`full_cap` 12,
-  `cap_middle` 12, `PeopleTick._cap`; `perf_bench --cap-ab`, `--cap-far-ab`; the lab's `--cap=off|every2`); slowed
-  men on a frame of their own (`tick_phase`). Step 14: `lean_pose`, `quiet_fingers` (`--lean-pose-ab`,
-  `--quiet-fingers-ab`, the lab's `--tick=off`). Step 15: `PoseCore` (`--native-pose-ab`, lab `--pose=off`); script
-  touching his pose state calls `_pose_unlive()` first. Silver Spike's 60 ~9.7 ms people at Sean's; next senses native.
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-17 done): a way that can wait is a `WayAsk`. The nightly's `saloon_b` leg holds the fight (`gate.py`). The cap (`full_cap` 6,
+  `cap_middle` 6 since step 17, `PeopleTick._cap`; `perf_bench --cap-ab`, `--cap-far-ab`, `--cap-size-ab=N`; the lab's `--cap=off|every2|N`); slowed
+  men on a frame of their own (`tick_phase`). A/Bs: `--lean-pose-ab`, `--native-pose-ab`, `--native-look-ab` (lab
+  `--tick=off`, `--pose=off`, `--look=off`); script touching his pose state calls `_pose_unlive()` first. Silver
+  Spike's 60 ~8.6 ms people at Sean's, night +56 ~6.8; next the people's work across more cores (step 18), D only if that fails.
   Traps: a run moves ~3 fights; rr_crowd's A/B wants `--seconds=10` and on-off-off-on (the crowd leaves).
 
 ## Systems the slice leans on
+- **Stairs** (#1733, `test_stairs_walk.gd`): the ramp clears the nosings; `_step_up` for steps only; `_stoop` under
+  low beams. Boxed-in stairs (stage steps at the gallery rail, the hotel's back stair, roof/tie over two heads): #1752.
 - **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`. Who follows you rides with you, or it waits for him (#1530).
 - **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`;
   E at a bed (group `beds`: spec `use: sleep` points) sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a
@@ -86,7 +89,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   (native-build's `container`, `max-glibc` fails a .so needing more); the runner's own build is ubuntu-latest's 2.43.
 
 ## Traps
-- A collapse that changes with test order: run it after `test_collapse_steady`'s `_churn` (#1357).
+- A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids, so bodies made and freed
+  before shift it (#1357's `_churn`; #1755: 200 freed flipped the hotel's gallery). Look for a knife edge in the setup.
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
 - A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412: its order, processes, one thread;
   `--repeat=N`); fails alike to the digit: the test's own walker loops, or a wall clock (#1568). Red there, green here every

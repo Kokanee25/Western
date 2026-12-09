@@ -19,8 +19,10 @@ written to the game's user://engine.cfg while it runs, then put back); without i
 --joe=1: Joe beside you (CompanionBrain, #843); the record gets a "joe" part (joe_stats.py sums them).
 --cap=off: no cap on the men ticking full near you (PeopleTick.cap_on, #1670), for an A/B of the fight;
 --cap=every2: the cap's men all every 2nd tick (step 12's; PeopleTick.cap_far_on off, #1694).
+--cap=N: the cap's numbers (PeopleTickTuning.full_cap and cap_middle) both N (12: step 12's), for step 17's A/B (#1735).
 --tick=off: a full man's tick as before step 14 (HumanBody.lean_pose and quiet_fingers off, #1700), its A/B.
 --pose=off: the library men's pose in script, not native (HumanBody.native_pose off, step 15, #1714), its A/B.
+--look=off: the look's maths in script, not native (Senses.native_look off, step 16, #1717), its A/B.
 --wallclock: the game's millisecond budgets, not --deterministic's counts (for the frame; C2, #1374).
 --render-thread=on|off: the renderer on its own thread or not for the fights (more-cores step 7;
 Godot's --render-thread separate|safe on each game's command line); without it, as the game is set.
@@ -90,8 +92,8 @@ def run_one(f, out, ports, max_s, godot):
         return name, "kept", 0.0
     script = os.path.join(out, "scripts", name + ".txt")
     with open(script, "w") as fh:
-        fh.write("gf_fight {scenario} hour={hour} weapon={weapon} style={style} bodies={bodies} seed={seed} variant={variant} opening={opening} fixes={fixes} dress={dress} falls={falls} momentum={momentum} joe={joe} cap={cap} tick={tick} pose={pose} max={max} out={out}\nquit\n".format(
-            max=max_s, out=os.path.abspath(rec), dress=opt(sys.argv[1:], "dress", ""), joe=opt(sys.argv[1:], "joe", ""), cap=opt(sys.argv[1:], "cap", ""), tick=opt(sys.argv[1:], "tick", ""), pose=opt(sys.argv[1:], "pose", ""),
+        fh.write("gf_fight {scenario} hour={hour} weapon={weapon} style={style} bodies={bodies} seed={seed} variant={variant} opening={opening} fixes={fixes} dress={dress} falls={falls} momentum={momentum} joe={joe} cap={cap} tick={tick} pose={pose} look={look} max={max} out={out}\nquit\n".format(
+            max=max_s, out=os.path.abspath(rec), dress=opt(sys.argv[1:], "dress", ""), joe=opt(sys.argv[1:], "joe", ""), cap=opt(sys.argv[1:], "cap", ""), tick=opt(sys.argv[1:], "tick", ""), pose=opt(sys.argv[1:], "pose", ""), look=opt(sys.argv[1:], "look", ""),
             falls=opt(sys.argv[1:], "falls", ""), momentum=opt(sys.argv[1:], "momentum", ""), **f))
     # --wallclock: spread work by the game's own milliseconds (WorkBudget), not World.deterministic's
     # counts, for the frame as the game has it (C2, #1374: a cover step's 400 "asks" could be 40 ms of

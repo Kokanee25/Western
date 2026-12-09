@@ -898,6 +898,9 @@ void fragment() {
 		col = mix(col, col * 0.32, shingle_joint);
 		rough = mix(rough, 1.0, shingle_joint);
 	}
+	// Layers 4-6 on the walls and ceilings inside (#1556 M2; wear_layers.gdshaderinc's wl_walls): grime and grease,
+	// damp, soot and tobacco from the building's wear context.
+	float coat_left = wl_walls(col, rough, v_world, v_wnormal, v_ground);
 	ALBEDO = clamp(col, 0.0, 1.0);
 	ROUGHNESS = max(clamp(rough + (roughness_add + 0.18 * ag * (1.0 - varnish)) * (1.0 - pcov) - nail * 0.2, 0.05, 1.0), rough_min * (1.0 - nail));
 	SPECULAR = mix(edge_face && (varnish > 0.0 || traffic > 0.0) && furniture < 0.5 ? 0.15 : mix(specular_wood, 0.5, varnish) * (1.0 - 0.6 * by_joint * varnish), 0.5, pcov);
@@ -936,7 +939,7 @@ void fragment() {
 		n = normalize(tb * dot(tb, du) / tb.z - du);
 	}
 	NORMAL_MAP = n * 0.5 + 0.5;
-	CLEARCOAT = edge_face ? mix(0.0, 0.4 * varnish, furniture) : varnish * (1.0 - smoothstep(0.5, 1.0, wear)) * (1.0 - 0.85 * by_joint) * (1.0 - 0.8 * fdust);
+	CLEARCOAT = edge_face ? mix(0.0, 0.4 * varnish, furniture) : varnish * (1.0 - smoothstep(0.5, 1.0, wear)) * (1.0 - 0.85 * by_joint) * (1.0 - 0.8 * fdust) * coat_left;
 	CLEARCOAT_ROUGHNESS = mix(0.06, 0.55, clamp(wear + ag * 0.25 + rings + dull * 0.6, 0.0, 1.0));
 	// The wear context's masks in false colour (wear_layers.gdshaderinc's wear_debug): debug only.
 	if (wear_debug > 0) {

@@ -145,6 +145,10 @@ var cap_ab := false
 ## plus how many tick at 1, 2 and 4 and, for each frame of the four, the men ticked and people ms (the
 ## stagger's spread). --no-stagger: the 4th-frame men on their index (PeopleTick.cap_stagger off).
 var cap_far_ab := false
+## --cap-size-ab=N (#1735, sixty-people step 17): the cap's numbers as the game has them
+## (`PeopleTickTuning.full_cap` and `cap_middle`, config/people_tick.tres) against both at N (step 12's 12),
+## in alternating blocks: as --cap-ab's.
+var cap_size_ab := 0
 var no_stagger := false
 ## --strip=DIR (#1670, with --render under xvfb): before the measure, you turn slowly across the room
 ## (8 degrees in 24 frames, at the game's 60 ticks a second however slow the drawing; nothing is drawn
@@ -155,7 +159,8 @@ var strip_dir := ""
 ## the hidden drawn fingers of the men already made, told of their moves or not) and `lean_pose`, each
 ## alternated
 ## by `_switch_ab`, each frame's wall clock kept for the p99 and the max. --native-pose-ab (step 15, #1714):
-## `native_pose`, the library men's pose native (PoseCore) or the script's.
+## `native_pose`, the library men's pose native (PoseCore) or the script's. --native-look-ab (step 16, #1717):
+## Senses' `native_look`, the look's maths native (LookCore) or the script's.
 var tick_abs: Array[String] = []
 
 
@@ -236,6 +241,8 @@ func _initialize() -> void:
 			RenderingServer.render_loop_enabled = false  # (drawn only in the strip)
 		elif a == "--cap-ab":
 			cap_ab = true
+		elif a.begins_with("--cap-size-ab="):
+			cap_size_ab = int(a.get_slice("=", 1))
 		elif a == "--cap-far-ab":
 			cap_far_ab = true
 		elif a == "--no-stagger":
@@ -254,6 +261,8 @@ func _initialize() -> void:
 			tick_abs.append("lean_pose")
 		elif a == "--native-pose-ab":
 			tick_abs.append("native_pose")
+		elif a == "--native-look-ab":
+			tick_abs.append("native_look")
 		elif a.begins_with("--dead="):
 			dead = int(a.substr(7))
 		elif a.begins_with("--ab-blocks="):
@@ -915,6 +924,8 @@ func _run_valley() -> void:
 			entry["cap_ab"] = await _cap_ab(ab_blocks)
 		if cap_far_ab:
 			entry["cap_far_ab"] = await _cap_ab(ab_blocks, "cap_far_on")
+		if cap_size_ab > 0:
+			entry["cap_size_ab"] = await _cap_ab(ab_blocks, "size")
 		if checks_ab:
 			entry["checks_ab"] = await _switch_ab(ab_blocks, "checks")
 		if rig_wide_ab:
@@ -1304,6 +1315,8 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 			hb.lean_pose = on
 		elif which == "native_pose":
 			hb.native_pose = on
+		elif which == "native_look":
+			se.native_look = on
 		else:
 			settings.people_threads = on
 		await _frames(10)
@@ -1334,6 +1347,7 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 		_quiet_fingers(true)
 	hb.lean_pose = true
 	hb.native_pose = true
+	se.native_look = true
 	settings.people_threads = was_threads
 	prof.roll()
 	prof.on = false
@@ -1398,10 +1412,17 @@ func _cap_ab(blocks: int, which := "cap_on") -> Dictionary:
 	var slots := {true: [[], [], [], []], false: [[], [], [], []]}  # (people ms, men ticked) a frame
 	var counts := ["n_people_ticked", "n_people_owed", "n_capped", "n_capped_far", "n_unseen", "n_full_near_player", "n_full_seen",
 			"n_full_woken", "n_full_chore", "n_full_clip", "n_due4_0", "n_due4_1", "n_due4_2", "n_due4_3"]
+	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
+	var game_cap := Vector2i(tn.full_cap, tn.cap_middle)
 	for b in blocks * 2:
 		var on := b % 2 == 0
+		if which == "size":
+			on = b % 4 == 0 or b % 4 == 3  # (on-off-off-on: the crowd drifts, step 14)
 		if which == "cap_on":
 			pt.cap_on = on
+		elif which == "size":
+			tn.full_cap = game_cap.x if on else cap_size_ab
+			tn.cap_middle = game_cap.y if on else cap_size_ab
 		else:
 			pt.cap_far_on = on
 		await _frames(10)
@@ -1429,8 +1450,10 @@ func _cap_ab(blocks: int, which := "cap_on") -> Dictionary:
 	pt.cap_on = true
 	pt.cap_far_on = true
 	pt.cap_stagger = true
+	tn.full_cap = game_cap.x
+	tn.cap_middle = game_cap.y
 	prof.on = was_on
-	var names := ["no_cap", "cap"] if which == "cap_on" else ["every_2nd", "every_4th"]
+	var names := ["no_cap", "cap"] if which == "cap_on" else (["cap_%d" % cap_size_ab, "cap_%d_%d" % [game_cap.x, game_cap.y]] if which == "size" else ["every_2nd", "every_4th"])
 	var out := {"blocks": blocks, "stagger": not no_stagger}
 	for on in [true, false]:
 		var side := {}

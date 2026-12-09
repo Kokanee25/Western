@@ -168,6 +168,20 @@ func _outside_stair() -> void:
 			_stair(st, float(st.from), float(st.to) if not (st.to is String) else (bu._lv[st.to] as float))
 
 
+## A butted balcony beam's play at the joint (m), past the swing's own reach (_balconies).
+const JOINT_PLAY := 0.005
+
+
+## Does another of the balcony's beams end where beam `k`'s end `end` (0 its start, 1 its end) is?
+static func _butts(beams: Array, k: int, end: int) -> bool:
+	var p := Vector2(beams[k][end][0], beams[k][end][1])
+	for j in beams.size():
+		if j != k and (Vector2(beams[j][0][0], beams[j][0][1]).distance_to(p) < 0.01 \
+				or Vector2(beams[j][1][0], beams[j][1][1]).distance_to(p) < 0.01):
+			return true
+	return false
+
+
 func _balconies() -> void:
 	var js: Array = bu._fr.joist.section
 	var top := bu._lv.upper as float
@@ -186,6 +200,17 @@ func _balconies() -> void:
 			var a := Vector3(be[0][0], 0, be[0][1])
 			var e := Vector3(be[1][0], 0, be[1][1])
 			var dir := (e - a).normalized()
+			# Two beams butting over a post (one a bay, #1215) meet with a joint's clearance: blown
+			# loose together, each swings down about its far post and its top corner first comes
+			# toward the joint by up to depth²/2·length (~1 cm on the hotel's), then goes away. Real end
+			# grain crushes that; rigid boxes butted tight met corner to corner and locked as a flat
+			# arch, and which slipped first was Jolt's solve order, i.e. what bodies the world had made
+			# and freed before (#1755). So each butted end stops that much (and 5 mm) short.
+			var clear := float(bs[1]) * float(bs[1]) / (2.0 * a.distance_to(e)) + JOINT_PLAY
+			if _butts(b.beams, k, 0):
+				a += dir * clear
+			if _butts(b.beams, k, 1):
+				e -= dir * clear
 			var size := dir.abs() * a.distance_to(e) + Vector3.UP * float(bs[1]) + Vector3(dir.z, 0, dir.x).abs() * float(bs[0])
 			bu.add_member("%s/beam/%d" % [b.id, k], &"beam", wood, size, (a + e) * 0.5 + Vector3.UP * (jb - float(bs[1]) * 0.5))
 		bu.band = 2 if bu._fr.get("stacked", false) else 1
