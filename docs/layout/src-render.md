@@ -321,7 +321,14 @@ scuffs low), damp (a ragged tide line from the floor, by `use.damp`, higher in a
 `WearContext.leaks`, seeded in buildings past `leak_from_age`), soot (`wl_plume` over each source, a ceiling band by the
 sources and `use.smoking`, tobacco up the walls), all by age and cut by `use.clean`. Dials `config/wear_layers.json`;
 `-- --wear-walls=off` the before; bridge `wear_gain G D S` (live), `building_point ID X Y Z`. Breakup from `big_noise` (the
-wear atlas waits for M3/M4). M3-M4 the floors', furniture's and chips. **Debug view:** `wear_debug` N (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust,
+wear atlas came with M3). **M3 (#964): layers 3, 4 and 7 on a traffic floor's top** (`wl_floor`: the path's earlywood scoured to
+bare tan below the latewood, a relief from the scan's hardness two taps across the grain; dirt in the path's margins and the joints;
+dust by the walls (G) and wherever feet don't go), **7 on furniture tops** (`wl_furniture_dust`: wiped where the plan's feet are,
+thick by its walls), all from the plan map alone (no map, no path: Sean, 2026-12-09); **layer 1's oak** (`wl_oak`: pores as lines
+widened to a pixel by coverage, ray fleck on two boards in five; FN1 `pores`, `ray_fleck`). **The wear atlas**
+(`assets/textures/wear/wear_atlas.png`, `tools/textures/wear_atlas.py`, `MaterialLibrary.wear_atlas()`): R grime, G speckle, B scuff,
+A cracks, 1024 RGBA, from the library's CC0 scans (dirt, dry_ground_rocks, white_rough_plaster, mud_cracked); hashes on a lattice use
+`wl_ihash` (integer). M4 the chips. **Debug view:** `wear_debug` N (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust,
 8 bands, 9 use) as light over a dark grey: bridge `wear_debug N`, any run `-- --wear-debug=N`.
 
 **Instance uniforms** (`InstanceUniforms`, #1260): every instance whose material declares an `instance uniform` holds 16

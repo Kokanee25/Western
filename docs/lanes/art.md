@@ -50,10 +50,11 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (`--room-light=off` the before), every spec with `light` fills from its own light (`RoomLight.SPEC_BOUNCE`). Traps: only the old SaloonBuilding has a `RoomHaze`; a lab render without
   `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` falls back to OpenGL quietly) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
-  M1 (#1631): `WearContext` on each building's library copies; `wear_layers.gdshaderinc` (use pass, traffic, paint's peel and
-  dust, moved); `wear_debug N` shows the masks. **M2 (#1556): layers 4-6 on the inside walls and ceilings** (`wl_walls`; the
+  M1 (#1631): `WearContext`, `wear_layers.gdshaderinc`; `wear_debug N` shows the masks. **M2 (#1556): layers 4-6 on the inside walls and ceilings** (`wl_walls`; the
   inside finishes' copies keyed `/in`; dials `config/wear_layers.json`; `--wear-walls=off` the before; bridge `wear_gain`).
-  Sean's look on its waiting-on-Sean issue; next M3 (#964, with the wear atlas). Traps: scan_wood only (plaster's
+  Sean's look on #1767. **M3 (#964) built, draft PR**: `wl_floor` (layers 3, 4, 7 on
+  FL1's top), `wl_furniture_dust`, `wl_oak` (FN1's pores and rays), the wear atlas; paths, dirt and dust from the plan map alone.
+  Its judge round and Sean's sheet wait for #1760 (real footfall): then merge main, judge on the GPU, merge. Traps: scan_wood only (plaster's
   rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader (minutes on lavapipe);
   tuning live under lavapipe is ~1 fps: `wear_gain` and a 6 s wait between shots (the eye adapts).
 
