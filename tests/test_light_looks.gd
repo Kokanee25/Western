@@ -112,6 +112,7 @@ func test_the_real_look_has_its_own_light() -> void:
 	LookPreset.defaults.clear()
 	var was := Settings.real_look
 	var was_grade := Settings.period_grade
+	Settings.period_grade = ""  # the real light alone (grade A lays its own fill over it)
 	var street: Node3D = load("res://scenes/test_street.tscn").instantiate()
 	street.get_node(^"TownLife").set(&"gang_arrives", 99999.0)
 	add_child(street)
