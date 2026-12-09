@@ -1,0 +1,1 @@
+shop: render CPU median 5.07 ms here, 3.29 at Sean's (x0.65); GPU 25.75 ms; 2736 draws
