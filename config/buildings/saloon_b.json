@@ -2752,10 +2752,10 @@
 					17,
 					4
 				],
-				"shadows": true,
-				"energy": 1.5,
+				"shadows": false,
+				"energy": 1.2,
 				"reach": 7.0,
-				"_doc": "between the card tables' windows; #1786: as it was, one of the corner doors' two lights (the men at the bar see who comes in by them: SightLight, test_saloon_room's hail)"
+				"_doc": "between the card tables' windows; #1786: at 1.2 (1.5 before), one of the corner doors' two lights (the men at the bar see who comes in by them: SightLight, test_saloon_room's hail)"
 			},
 			{
 				"room": "bar_room",
@@ -2797,8 +2797,8 @@
 					17,
 					4
 				],
-				"energy": 1.3,
-				"_doc": "#1786: as it was, the corner doors' other light"
+				"energy": 1.05,
+				"_doc": "#1786: at 1.05 (1.3 before), the corner doors' other light (the bar sees who comes in by them: SightLight, test_saloon_room's hail)"
 			},
 			{
 				"room": "gaming_room",
@@ -2812,7 +2812,7 @@
 					4
 				],
 				"side": "+",
-				"shadows": true,
+				"shadows": false,
 				"energy": 0.467,
 				"reach": 4.0
 			},
@@ -2882,7 +2882,7 @@
 					17,
 					4
 				],
-				"shadows": true,
+				"shadows": false,
 				"energy": 0.3,
 				"reach": 4.0
 			},
@@ -3105,8 +3105,8 @@
 				"_doc": "#886: the side street's walk, by the back door, the balcony's last bay"
 			}
 		],
-		"bar_shadows": true,
-		"_doc_1786": "#1786 (Sean 2026-12-09): the tables and the people at them the brightest things in the room. The wall lamps of the bar room, the gaming room, the stair and upper halls and the dance hall at a third of their energy (the dance hall's and the upper hall's, seen across the well from the gallery, at a fifth), reaching 3 m (reach 4 at light.lamps' x0.75): each a pool a few feet round it. The two by the corner doors as they were (the men at the bar see who comes in by them: SightLight, test_saloon_room's hail). The chandelier's six stay at 0.6: they hang over the well's card tables. The gallery's one keeps its energy: the landing's one pool on the boards. The bar's two shade (`bar_shadows`, in two passes: OilLamp.shadow_halves)."
+		"bar_shadows": false,
+		"_doc_1786": "#1786 (Sean 2026-12-09): the tables and the people at them the brightest things in the room. The wall lamps of the bar room, the gaming room, the stair and upper halls and the dance hall at a third of their energy (the dance hall's and the upper hall's, seen across the well from the gallery, at a fifth), reaching 3 m (reach 4 at light.lamps' x0.75): each a pool a few feet round it. The two by the corner doors a little dimmer, at 0.8 of theirs (the men at the bar see who comes in by them: SightLight, test_saloon_room's hail). The chandelier's six stay at 0.6: they hang over the well's card tables. The gallery's one keeps its energy: the landing's one pool on the boards. Only the hung lamps over the card tables shade (Sean: the walls' at a third light without; `bar_shadows` would shade the bar's two, in two passes)."
 	},
 	"light": {
 		"bounce": {
