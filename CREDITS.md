@@ -46,6 +46,7 @@ adds its own lines.
 - **The valley's ground and scatter** (#891; fetched on GitHub by `.github/workflows/scans.yml`): CC0 1.0
   from **Poly Haven** (polyhaven.com), no credit asked; credited all the same.
   - Ground textures (`assets/textures/scans/<id>/`): `dirt` (https://polyhaven.com/a/dirt), `dry_ground_rocks` (https://polyhaven.com/a/dry_ground_rocks), `withered_grass` (https://polyhaven.com/a/withered_grass), `rocky_trail` (https://polyhaven.com/a/rocky_trail), `mud_cracked_dry_riverbed_002` (https://polyhaven.com/a/mud_cracked_dry_riverbed_002), `cliff_side` (https://polyhaven.com/a/cliff_side).
+  - The wear atlas (`assets/textures/wear/wear_atlas.png`, #964) is derived by `tools/textures/wear_atlas.py` from `dirt`, `dry_ground_rocks`, `mud_cracked_dry_riverbed_002` (above) and `white_rough_plaster` (https://polyhaven.com/a/white_rough_plaster), all CC0.
   - Models (`assets/props/scans/<id>/`, glTF at 1k, cut to two levels by `tools/textures/scatter_meshes.gd`): `namaqualand_boulder_03`, `namaqualand_boulder_05`, `rock_07`, `namaqualand_rocks_01`, `namaqualand_stones_01`, `grass_medium_02`, `wild_rooibos_bush`, `dead_tree_trunk_02` (each at https://polyhaven.com/a/<id>; their authors in each `meta.json`).
 
 - **The look bible** (#1746; `docs/concept/look-bible/`, reference only, not in the game): thirteen

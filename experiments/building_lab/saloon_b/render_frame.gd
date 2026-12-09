@@ -9,6 +9,8 @@ extends SceneTree
 ##
 ## --variants: each view once a variant, in one load, saved as VIEW_NAME.png: `day_fill`,
 ## `window_day` (the spec's `light`), `room.<RoomLightTuning dial>` (as the doctor's light_views.gd).
+## `lamp.falloff|reach|energy` (#1768): every lamp of the building over the spec's `light.lamps` (falloff set, reach
+## and energy times each lamp's as built).
 ##
 ## --cpu: each view's render CPU (the frame's CPU side, RenderingServer's measure; x0.65 for Sean's
 ## core as perf_bench scales) over 30 frames, printed and written to cpu.txt, no pictures; and the
@@ -241,12 +243,43 @@ func _set_look() -> void:
 			push_error("look address not here: " + k)
 
 
+var _lamps_before := {}  # lamp -> [attenuation, range, energy] as built
+
+
+func _lamp_dial(building: Node3D, what: String, v: float) -> void:
+	for n: Node in building.find_children("*", "OilLamp", true, false):
+		var was: Array = _lamps_before[n]
+		var light := n.get(&"_light") as OmniLight3D
+		match what:
+			"falloff":
+				n.set(&"attenuation", v)
+			"reach":
+				n.set(&"light_range", float(was[1]) * v)
+				if light:
+					light.omni_range = float(was[1]) * v
+			"energy":
+				n.set(&"energy", float(was[2]) * v)
+			_:
+				push_error("unknown lamp dial " + what)
+
+
 func _apply(building: Node3D, dials: Dictionary) -> void:
 	# (a variant's look dials back as they were; not LookPreset.reset: that also puts back what RealLook set
 	# through it, the real look's AgX and SSIL, #1639's round 2)
 	for k: String in _look_before:
 		load("res://src/debug/look_preset.gd").set_value(self, k, _look_before[k])
 	_look_dials.clear()
+	# (#1768) the lamps back as built, before this variant's `lamp.*`
+	for n: Node in building.find_children("*", "OilLamp", true, false):
+		if not _lamps_before.has(n):
+			_lamps_before[n] = [n.get(&"attenuation"), n.get(&"light_range"), n.get(&"energy")]
+		var was: Array = _lamps_before[n]
+		n.set(&"attenuation", was[0])
+		n.set(&"light_range", was[1])
+		n.set(&"energy", was[2])
+		var light := n.get(&"_light") as OmniLight3D
+		if light:
+			light.omni_range = float(was[1])
 	if dials.is_empty():
 		return
 	var probe := building.get_node_or_null(^"InteriorAmbient") as ReflectionProbe
@@ -262,6 +295,10 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		elif k == "grade":
 			# (#1746: Settings re-picks the light over the grade at once)
 			root.get_node(^"Settings").set_period_grade(GRADES[int(v)])
+		elif k.begins_with("lamp."):
+			# (#1768) every lamp in the building, over the spec's `light.lamps`: falloff (=), reach and energy (x),
+			# from each lamp's own as the variant first found it (so variants don't stack).
+			_lamp_dial(building, k.substr(5), v)
 		elif k.begins_with("room."):
 			# (RoomLight can't be named here: an -s script compiles it before the autoloads.)
 			load("res://config/room_light.tres").set(StringName(k.substr(5)), v)

@@ -2736,7 +2736,9 @@
 			"y": 5.6,
 			"radius": 0.7,
 			"lamps": 6,
-			"truss": 9.14
+			"truss": 9.14,
+			"energy": 0.6,
+			"_doc_energy": "#1768: each of the wheel's lamps at 0.6 of a lamp's (its six within 1.4 m are one strong source: at full they lit the gallery's walls end to end)"
 		},
 		"kit": [
 			{
@@ -3093,7 +3095,10 @@
 	"light": {
 		"bounce": {
 			"rooms": false,
-			"fill": true,
+			"fill": {
+				"gain": 0.35,
+				"_doc": "#1768: the night fill from its lamps at 0.35 for RoomLightTuning's 4 (the whole building's forty lamps fill one probe: at 4 it was 0.55, over every lamp's own light a few metres off, and the room read lit wall to wall); ~0.07 now (round 2's 0.12 left the dark a flat lifted floor), the dark between the pools the room's"
+			},
 			"_doc": "B2 (docs/briefs/bounce-light.md, #1611): RoomLight's fill from the room's own light: each probe's ambient from its lamps' light on its surfaces (and its windows' by day), its albedo and enclosure, the fills above its floors (RoomLightTuning `fill_*`); `rooms` false: its lamps bounce as before"
 		},
 		"_doc": "#824/#829's rules, tuned for a room 54 ft wide and 13 ft high (#867): the doctor's 0.1 and 7 left the bar room's far half near black (results/2026-11-13_look/light_a_b.jpg); the windows still light it, the fill only lifts the far walls.",
@@ -3103,7 +3108,13 @@
 			0.57
 		],
 		"window_day": 14.0,
-		"day_fill": 0.32
+		"day_fill": 0.32,
+		"lamps": {
+			"_doc": "#1768 (Sean 2026-12-09: pools of lamplight with real dark between, not lit wall to wall): every lamp in the building falls off as the inverse square (`falloff` 2; the engine's 1.2 over 6-7 m ran a dozen lamps into one level), reaching `reach` of its range, at `energy` times its own so the pools under them are as bright as before (round 1 at x1.4: the dark came, but the pools went dim with it)",
+			"falloff": 2.0,
+			"reach": 0.75,
+			"energy": 2.6
+		}
 	},
 	"materials": {
 		"wear": {

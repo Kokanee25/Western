@@ -37,7 +37,7 @@ const DIALS := ["weathering", "value_jitter", "hue_jitter", "rough_jitter", "rou
 		"age_split", "checks", "end_rot", "contact", "arris",
 		"paint", "paint_inside", "paint_chalk", "paint_fade", "paint_peel", "paint_crack", "paint_thin_new",
 		"paint_thin", "paint_relief", "paint_brush", "paint_rough_new", "paint_yellow", "bead",
-		"traffic", "furniture", "use_wear", "dings", "shingle_w", "shingle_gap"]
+		"traffic", "furniture", "use_wear", "dings", "shingle_w", "shingle_gap", "pores", "ray_fleck"]
 ## The eased edges (#873; scan_wood.gdshader's `edge_round`): each class's arris radius new and old, in
 ## metres. Planed common boards a couple of millimetres from the plane and handling, round as a
 ## thumb's edge after years of weather and hands; rough-sawn boards leave the saw near square, then
@@ -139,6 +139,19 @@ static func apply(m: ShaderMaterial, e: Dictionary, age: float, role: StringName
 	m.set_shader_parameter("edge_round", Vector2(float(er[0]), float(er[1])))
 	m.set_shader_parameter("age", age)
 	m.set_shader_parameter("big_noise", noise())
+	m.set_shader_parameter("wear_atlas", wear_atlas())
+	m.set_shader_parameter("wear_m3", not m3_off)
+
+
+## `-- --wear-m3=off`: the floors and furniture as before M3 (the before of its before-and-after, #964).
+static var m3_off := OS.get_cmdline_user_args().has("--wear-m3=off")
+
+
+## The wear atlas (#964 M3; tools/textures/wear_atlas.py): tileable breakup from CC0 scans, R grime, G speckle,
+## B scuff, A cracks; one for the whole game.
+const WEAR_ATLAS := "res://assets/textures/wear/wear_atlas.png"
+static func wear_atlas() -> Texture2D:
+	return load(WEAR_ATLAS) if ResourceLoader.exists(WEAR_ATLAS) else null
 
 
 ## The metres a scan covers (along its grain, across): the entry's `metres`, else the scan's

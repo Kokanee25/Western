@@ -292,7 +292,8 @@ func _lamps() -> void:
 	for k in int(c.lamps):
 		var a := TAU * (k + 0.5) / int(c.lamps)
 		var p := Vector3(c.at[0], float(c.y) + 0.035, c.at[1]) + Vector3(cos(a), 0, sin(a)) * float(c.radius) * cos(PI / 8.0)
-		_lamp(p)
+		# `energy` (#1768): each lamp's share, the wheel's six in a metre and a half being one strong source.
+		_lamp(p).energy *= float(c.get("energy", 1.0))
 
 
 ## The kit's lamps hung on the walls (#824: a building names its lamps, a room each): `lamps.kit`,

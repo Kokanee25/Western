@@ -36,13 +36,12 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Bridge `gf_play saloon_b seed=N` with
   `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-18 done): the nightly's `saloon_b` leg holds the fight
-  (`gate.py`). The cap (`full_cap` 6, `cap_middle` 6, `PeopleTick._cap`). A/Bs in perf_bench (`--cap-size-ab=N`,
-  `--native-pose-ab`, `--native-look-ab`, `--sparse-leans-ab`, `--threads-ab`) and the lab (`--cap=N`, `--pose=off`,
-  `--look=off`, `--leans=off`, `--threads=off`); script touching his pose state calls `_pose_unlive()` first. Silver
-  Spike's 60 ~8.5 ms people at Sean's, night +56 ~6.8: more cores can't reach 4.0 (step 18); D/E/F waits on Sean (#1773).
-  Traps: a run moves ~3 fights; rr_crowd's A/B wants `--seconds=10` and on-off-off-on (the crowd leaves); the pool's
-  prepare costs ~0.3 calm here but holds the fight's spikes (keep it on).
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-19 done): the nightly's `saloon_b` leg holds the fight
+  (`gate.py`). A/Bs in perf_bench (`--heads-ab=K,..`, `--cap-size-ab=N`, `--threads-ab`, ...) and the lab. Step 19:
+  the frame doesn't fit 14 at Sean's even empty on the main-thread renderer (render CPU ~7 in the Silver Spike); caps
+  `FrameBudget.room_caps`/`town_cap` PROPOSED at the render thread's numbers, waiting on #1783; E after the slice
+  (#1784). Traps: the workspace drifts 1.4× game to game (A/B in one game); the drawn valley won't load under lavapipe
+  here: render CPU on the GPU pod (`gpu_render.py run`); rr_crowd's crowd leaves over time.
 
 ## Systems the slice leans on
 - **Stairs** (#1733, `test_stairs_walk.gd`): the ramp clears the nosings; `_step_up` for steps only; `_stoop` under

@@ -87,7 +87,7 @@
       "test_room_light.gd", "test_saloon_light.gd", "test_lamp_shadows.gd", "test_shot_match.gd",
       "test_street.gd", "test_signs.gd", "test_tone_fade.gd", "test_probe_mosaic.gd", "test_inside_woods.gd",
       "test_valley_ground_art.gd", "test_wood_use.gd", "test_eased_edges.gd", "test_building_age.gd",
-      "test_day_cycle.gd"
+      "test_day_cycle.gd", "test_wear_*"
     ],
     "sound": [
       "test_sounds.gd", "test_game_audio.gd", "test_men_sounds.gd", "test_sound_lab.gd", "test_train_sound.gd", "test_band.gd",
