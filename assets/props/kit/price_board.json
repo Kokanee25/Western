@@ -1,5 +1,5 @@
 {
-  "_doc": "The undertaker's price list (#1506; the trade's posted prices, Crane, Breed & Co.'s lists): a painted black board chalked with his prices (a pine coffin, stained, walnut with plate and handles, a rosewood casket, a child's, a shroud, ice and laying out, the hearse), on a pine easel of three legs by the door. 2 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "_doc": "The undertaker's price list (#1506; the trade's posted prices, Crane, Breed & Co.'s lists): his printed price list, a cream sheet in a black frame (#1757), (a pine coffin, stained, walnut with plate and handles, a rosewood casket, a child's, a shroud, ice and laying out, the hearse), stood on a pine easel of three legs by the door. 2 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "price_board",
   "kind": "members",
   "fixture": true,
@@ -56,7 +56,15 @@
           "draw": {
             "shape": "mesh",
             "model": "price_board",
-            "part": "Chalk"
+            "part": "Sheet"
+          }
+        },
+        {
+          "look": "pbr:price_board",
+          "draw": {
+            "shape": "mesh",
+            "model": "price_board",
+            "part": "Print"
           }
         }
       ]
