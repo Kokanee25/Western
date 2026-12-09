@@ -2769,7 +2769,7 @@
 					4
 				],
 				"_doc": "over the piano",
-				"energy": 0.6,
+				"energy": 0.4,
 				"reach": 4.0
 			},
 			{
@@ -2783,7 +2783,7 @@
 					17,
 					4
 				],
-				"energy": 0.6,
+				"energy": 0.4,
 				"reach": 4.0
 			},
 			{
@@ -2813,7 +2813,7 @@
 				],
 				"side": "+",
 				"shadows": true,
-				"energy": 0.7,
+				"energy": 0.467,
 				"reach": 4.0
 			},
 			{
@@ -2828,7 +2828,7 @@
 					4
 				],
 				"side": "+",
-				"energy": 0.6,
+				"energy": 0.4,
 				"reach": 4.0
 			},
 			{
@@ -2868,7 +2868,7 @@
 					4
 				],
 				"side": "+",
-				"energy": 0.6,
+				"energy": 0.4,
 				"reach": 4.0
 			},
 			{
@@ -2883,7 +2883,7 @@
 					4
 				],
 				"shadows": true,
-				"energy": 0.75,
+				"energy": 0.3,
 				"reach": 4.0
 			},
 			{
@@ -2897,7 +2897,7 @@
 					17,
 					4
 				],
-				"energy": 0.7,
+				"energy": 0.28,
 				"reach": 4.0
 			},
 			{
@@ -2911,7 +2911,7 @@
 					17,
 					4
 				],
-				"energy": 0.7,
+				"energy": 0.28,
 				"_doc": "#902: moved off the stage's back wall, past the public door",
 				"reach": 4.0
 			},
@@ -2955,7 +2955,7 @@
 					4
 				],
 				"side": "+",
-				"energy": 0.5,
+				"energy": 0.2,
 				"reach": 4.0
 			},
 			{
@@ -2969,7 +2969,7 @@
 					17,
 					4
 				],
-				"energy": 0.5,
+				"energy": 0.2,
 				"reach": 4.0
 			},
 			{
@@ -3106,7 +3106,7 @@
 			}
 		],
 		"bar_shadows": true,
-		"_doc_1786": "#1786 (Sean 2026-12-09): the tables and the people at them the brightest things in the room. The wall lamps of the bar room, the gaming room, the stair and upper halls and the dance hall at half their energy, reaching 3 m (reach 4 at light.lamps' x0.75): each a pool a few feet round it. The two by the corner doors as they were (the men at the bar see who comes in by them: SightLight, test_saloon_room's hail). The chandelier's six stay at 0.6: they hang over the well's card tables. The gallery's one keeps its energy: the landing's one pool on the boards. The bar's two shade (`bar_shadows`, in two passes: OilLamp.shadow_halves)."
+		"_doc_1786": "#1786 (Sean 2026-12-09): the tables and the people at them the brightest things in the room. The wall lamps of the bar room, the gaming room, the stair and upper halls and the dance hall at a third of their energy (the dance hall's and the upper hall's, seen across the well from the gallery, at a fifth), reaching 3 m (reach 4 at light.lamps' x0.75): each a pool a few feet round it. The two by the corner doors as they were (the men at the bar see who comes in by them: SightLight, test_saloon_room's hail). The chandelier's six stay at 0.6: they hang over the well's card tables. The gallery's one keeps its energy: the landing's one pool on the boards. The bar's two shade (`bar_shadows`, in two passes: OilLamp.shadow_halves)."
 	},
 	"light": {
 		"bounce": {
@@ -4088,9 +4088,9 @@
 					"facing": 0,
 					"light": 0.33,
 					"shadows": true,
-					"energy": 1.8,
+					"energy": 2.5,
 					"halves": true,
-					"_doc_1786": "#1786: over a card table: shaded (two passes, split at its horizon) and at 1.8, so its table and the men at it are the room's brightest and the chairs' shadows make its pool on the floor"
+					"_doc_1786": "#1786: over a card table: shaded (two passes, split at its horizon) and at 2.5, so its table and the men at it are the room's brightest and the chairs' shadows make its pool on the floor"
 				},
 				{
 					"id": "hanging_lamp_4",
@@ -4103,9 +4103,9 @@
 					"facing": 0,
 					"light": 0.33,
 					"shadows": true,
-					"energy": 1.8,
+					"energy": 2.5,
 					"halves": true,
-					"_doc_1786": "#1786: over a card table: shaded (two passes, split at its horizon) and at 1.8, so its table and the men at it are the room's brightest and the chairs' shadows make its pool on the floor"
+					"_doc_1786": "#1786: over a card table: shaded (two passes, split at its horizon) and at 2.5, so its table and the men at it are the room's brightest and the chairs' shadows make its pool on the floor"
 				},
 				{
 					"id": "hanging_lamp_5",
@@ -4118,9 +4118,9 @@
 					"facing": 0,
 					"light": 0.33,
 					"shadows": true,
-					"energy": 1.8,
+					"energy": 2.5,
 					"halves": true,
-					"_doc_1786": "#1786: over a card table: shaded (two passes, split at its horizon) and at 1.8, so its table and the men at it are the room's brightest and the chairs' shadows make its pool on the floor"
+					"_doc_1786": "#1786: over a card table: shaded (two passes, split at its horizon) and at 2.5, so its table and the men at it are the room's brightest and the chairs' shadows make its pool on the floor"
 				},
 				{
 					"id": "dance_lamp_0",
