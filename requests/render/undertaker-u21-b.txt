@@ -1,0 +1,2 @@
+# #1757 U21 round 2: the price list in real type, the soaked heaps without their dark foot (buff, rounder, a small damp patch); no lantern (#1741), for the blind critic
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=embalming,embalming_shelves,pump_close,showroom,showroom_coffins,parlour
