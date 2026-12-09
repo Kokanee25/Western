@@ -184,7 +184,8 @@
    "scans": {"a": {"id": "red_oak_veneer", "grain": "u", "metres": [0.55, 0.55]}},
    "tint_new": [0.84, 0.68, 0.5], "tint_mid": [0.78, 0.62, 0.45], "tint_old": [1.0, 1.0, 1.0],
    "weathering": 0.0, "varnish": 0.7, "varnish_amber": [0.86, 0.7, 0.5], "varnish_dark": 0.8, "specular_wood": 0.4, "furniture": 1.0,
-   "grime": 0.0, "sun_fade": 0.0, "streaks": 0.0, "joint_dirt": 0.3, "value_jitter": 0.06, "hue_jitter": 0.03, "normal_strength": 0.7
+   "grime": 0.0, "sun_fade": 0.0, "streaks": 0.0, "joint_dirt": 0.3, "value_jitter": 0.06, "hue_jitter": 0.03, "normal_strength": 0.7,
+   "pores": 0.8, "ray_fleck": 0.7
   },
   {
    "id": "furniture_painted_pine", "use_wear": 0.6, "dings": 0.0, "code": "FN2", "family": "furniture", "class": "furniture", "panel_class": "fine", "over": "common_pine_lap", "approved": ["new", "few"], "inside": true,

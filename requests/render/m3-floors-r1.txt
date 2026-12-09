@@ -1,0 +1,15 @@
+# #964 M3 (floors and furniture on #1760's footfall): the materials judge's panels and the five rooms, before (--wear-m3=off) and after; then each room's render CPU.
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/panels_before --panels=floor,furniture --entries=floor_fir_worn,furniture_oak --ages=few,old --review --hires --aa=taa --wear-m3=off
+@godot --path . --rendering-driver vulkan --resolution 1920x1080 -s res://tools/material_lab.gd -- --out=$OUT/panels_after --panels=floor,furniture --entries=floor_fir_worn,furniture_oak --ages=few,old --review --hires --aa=taa
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/before --views=bench,workroom,showroom,showroom_coffins --wear-m3=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/after --views=bench,workroom,showroom,showroom_coffins
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/before --views=bar --wear-m3=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/after --views=bar
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/before --views=shop --wear-m3=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/after --views=shop
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/doctor/light_views.gd -- --out=$OUT/before --views=desk --wear-m3=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/doctor/light_views.gd -- --out=$OUT/after --views=desk
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/cpu_before --views=bar --cpu --wear-m3=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/cpu_after --views=bar --cpu
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/cpu_before --views=shop --cpu --wear-m3=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/cpu_after --views=shop --cpu
