@@ -62,7 +62,13 @@ tools/mocap/film.sh build/mocap/2026-12-14 [--only=knock_door_01]  # before | af
 
 1. **Retarget** (Blender, `tools/mocap/retarget_takes.py`): each take onto our 17 segments as captured
    (`tools/blender/retarget_motion.py`'s bone matching; Rokoko's, Move's, Mixamo's, CMU's, SMPL's and
-   Uthana's skeletons are read by name), the still ends trimmed → `build/mocap/<date>/raw/<take>.json`.
+   Uthana's skeletons are read by name), the still ends trimmed → `build/mocap/<date>/raw/<take>.json`. The foot (#1728):
+   the source's ankle-to-toe-joint line slopes down in its rest (Mixamo ~30°, CMU ~13-20°) while our
+   foot's line is its level sole, so the source's line is levelled before it's matched (a rest stands
+   on flat soles): his heel is down where the capture's is. Its roll about that line (Sean, #1739: CMU's
+   rests put the soles 6-27° onto their outside edges) is read from the take where it stands a foot flat
+   and taken out (`level_soles_of`; a take that never does, its rig family's: `calibrate_soles.py`;
+   `"level_soles": false` in notes keeps the source's).
 2. **Clean** (headless Godot, `tools/mocap/mocap_clean.gd`, on the game's own rig, so what it fixes is
    what the game plays): jitter off by a speed-adaptive filter (a still hand smoothed hard, a draw or a
    blow keeps its speed); the feet's contacts found; a **physics filter** (a "flight" too flat for a body
@@ -77,17 +83,26 @@ tools/mocap/film.sh build/mocap/2026-12-14 [--only=knock_door_01]  # before | af
    man the game's people are (the MetaHuman townsman's own proportions when he's laid in,
    `tools/characters/fetch_private.sh`; `--model=shared` for the shared anatomy) → `assets/animations/mocap/<date>/<take>.json`, which `HumanBody.play_clip`
    plays as `mocap/<date>/<take>`.
-3. **Report**: one line a take (slide, under the floor, jitter, snap, off balance; before → after) and
+3. **Report**: one line a take (slide, under the floor, jitter, snap, off balance; before → after; and
+   heels down: each stance's sole within `contact.flat_deg` of flat, along and across, between heel strike and heel rise,
+   #1728) and
    `build/mocap/<date>/report.json` (also each take's knees: `knee_extra_bend_deg`, `knee_turned_deg`,
-   `knee_let_slide_m`, `floor_raised_m`). It exits 1 if a take still slides over 5 cm or sinks over 1 cm:
+   `knee_let_slide_m`, `floor_raised_m`). It exits 1 if a take still slides over 5 cm, sinks over 1 cm or stands on tiptoe where its capture doesn't:
    look at that take's film.
 
 **A take's own notes** (`notes.json` beside the takes, optional): `{"knock_door_01": {"balance": false}}`
 when he leans on something (a wall, the bar: his hands hold him, so the balance filter mustn't); also
-`"seated": true`, `"cut": [from_s, to_s]` (keep part of a long take), `"trim": 0` (keep its still ends),
+`"seated": true`, `"tiptoe": "l"|"r"|true` (a foot the capture truly stands on its toes, #1728), `"cut": [from_s, to_s]` (keep part of a long take), `"trim": 0` (keep its still ends),
 `"take": "file.fbx"` (several clips cut from one file), `"rest": "file"` (a file of the same character
 for a source without its rest pose), `"strike": "foot_r", "event": "strike:auto"` (a kick's mark),
 `"credit"`, `"skip": true`, and `"dials": {...}` to change any of `config/mocap_clean.json` for that take.
+
+**A kick kept low** (Sean, #1739: "a swipe or low kick to the chair legs", not a ninja kick):
+`godot --headless -s res://tools/mocap/low_kick.gd -- --clip=FILE.json [--side=r] [--top=0.25]` lowers a
+kick's swing (`MocapClean.low_kick`: the ankle's rise scaled to `top`, its timing and line across the
+floor kept, the knee opened by the leg's reach) and measures its marks again (strike, reach, height).
+Run on `kick_back` (Uthana's swung to 1.1 m): it now strikes the back legs, the boot under the seat.
+A recorded kick from the mocap week replaces it; check it the same (`test_a_kick_kept_low`).
 
 Dials: `config/mocap_clean.json`. Test: `tests/test_mocap_clean.gd` (a seeded clip with sliding, sunk,
 shaking feet and a fast arm swing comes out locked, on the floor, smooth and as fast; the game plays a
@@ -104,7 +119,7 @@ build (`tools/mocap/bake_builds.gd` -> `mocap_build.gd`, dials `config/body_buil
 extra thigh girth, the captured side sway widened with his mass and carried toward the standing foot, a
 harder landing (a hip dip at each heel strike), double support and starts/stops slowed by his mass (heavier
 gait: wider steps, longer double support, Spyropoulos et al. 1991; acceleration as mass^-1/3); then the
-cleanup again (feet relocked, floor and balance checked; exit 1 if a build slides, sinks or loses balance).
+cleanup again (feet relocked, floor, balance and heels checked; exit 1 if a build slides, sinks, loses balance or goes on tiptoe).
 Written beside the take as `<take>@<build>.json`; numbers per build in `build/mocap/<date>/builds.json`.
 A man plays his build's version (`MotionClip.load_clip(name, build)`, his card's `body` word:
 `BodyBuilds`, the map written by `python3 tools/mocap/builds_from_cards.py` after the cards change).

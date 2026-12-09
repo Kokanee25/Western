@@ -49,5 +49,36 @@
     0.9756
    ]
   }
+ },
+ "soles": {
+  "_doc": "Each rig family's usual sole roll (degrees, about the foot's length; tools/mocap/calibrate_soles.py, #1728): used only for a take that never stands a foot flat.",
+  "cmu": {
+   "detect": "LHipJoint",
+   "takes": 28,
+   "foot_l": -22.6,
+   "foot_l_range": [
+    -26.4,
+    -9.3
+   ],
+   "foot_r": 19.5,
+   "foot_r_range": [
+    5.7,
+    27.7
+   ]
+  },
+  "mixamo": {
+   "detect": "mixamorig:Hips",
+   "takes": 5,
+   "foot_l": -1.7,
+   "foot_l_range": [
+    -1.9,
+    -1.3
+   ],
+   "foot_r": 1.7,
+   "foot_r_range": [
+    1.6,
+    2.0
+   ]
+  }
  }
 }

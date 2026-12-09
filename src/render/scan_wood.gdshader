@@ -139,6 +139,15 @@ uniform float specular_wood = 0.35;
 // map, 4 + the roughness map, 5 + per-board variation, 6 + weathering, 7 + shelter, 8 + edge dirt
 // (joints, splash), 9 + the rest (sun-fade, streaks, nails, varnish, end grain, lap shade).
 uniform int bisect = 99;
+// A building's boards shut at their joints (#1725, SpecBuilding's finishes but its floors'): each board drawn
+// this much wider at both long edges (m), its +Y edge set back a quarter of it into the board, so where
+// neighbours overlap (a run's boards all face one way: one's +Y on the next's -Y) one lies behind the other
+// by half a millimetre, never level with it. Butted and tongued boards meet; only their members are kept a few millimetres
+// apart, for their bodies. Through those gaps, and the hairline cracks between boards laid edge to edge
+// (float rounding ~100 m from the origin), a board's edge face showed. It is vertical, and a window's
+// level day spot (RoomLight, no shadow) lit it square-on while the faces took that light at a grazing
+// angle: single bright pixels along every joint, a moiré across a ceiling. 0 leaves a board as cut.
+uniform float joint_close = 0.0;
 
 // Paint (#721's paint round, 2026-11-11; config/material_library.json's `paint` entries): a coat over
 // the wood, aged as house paint ages. Oil paint (white lead in linseed, or earth and chrome pigments in
@@ -258,6 +267,10 @@ void vertex() {
 	float dz = bow * (1.0 - a * a) + cup * (w * w) + twist * a * w + lift * corner;
 	float dy = crook * (1.0 - a * a);
 	v_side = CUSTOM0.w < 0.5 ? sign(NORMAL.z + 1e-6) : (CUSTOM0.w < 1.5 ? sign(NORMAL.x + 1e-6) : sign(NORMAL.y + 1e-6));
+	if (joint_close > 0.0 && abs(CUSTOM0.z) > 0.999 && c2.w < 9.5) {
+		VERTEX.y += sign(CUSTOM0.z) * joint_close;
+		VERTEX.z -= CUSTOM0.z > 0.0 ? sign(VERTEX.z) * joint_close * 0.25 : 0.0;
+	}
 	VERTEX.z += dz;
 	VERTEX.y += dy;
 	// The long faces' normals from the displacement's slope (z = f(x, y)); a shaped board keeps its own.
