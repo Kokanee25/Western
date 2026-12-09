@@ -16,6 +16,7 @@ against, and what stands in for what was not found: `experiments/prop_lab/undert
 import json
 import math
 import os
+import random
 import re
 import sys
 
@@ -405,9 +406,9 @@ def fluid(r_, y0, y1, tint, at):
     return [lathe("glass:" + tint, [[0.0, y0], [r_, y0], [r_, y1], [0.0, y1]], at=at, seg=10)]
 
 
-def label(r_, y0, y1, at):
-    """A paper label round a jar (#1477): a pale band that the cellar's lamp picks out."""
-    return [lathe(CLOTH, [[r_, y0], [r_ + 0.002, y0], [r_ + 0.002, y1], [r_, y1]], at=at, seg=10)]
+def label(r_, y0, y1, at, seg=10):
+    """A paper label round a jar (#1477): a pale band that the cellar's lamp picks out (`seg` its bottle's sides, #1757)."""
+    return [lathe(CLOTH, [[r_, y0], [r_ + 0.002, y0], [r_ + 0.002, y1], [r_, y1]], at=at, seg=seg)]
 
 
 def turned(m, profile, seg):
@@ -439,21 +440,60 @@ def _shelf_unit(tag, contents):
     return ms
 
 
+# (#1757) The fluids shelf's bottles: (glass, height, radius, shoulder, neck radius (0: a jar), sides, the fluid inside, labelled)
+BOTTLES = (("brown_bottle", 0.32, 0.045, 0.11, 0.016, 12, None, True),   # a quart of embalming fluid, round-shouldered
+           ("amber", 0.22, 0.036, 0.06, 0.013, 12, None, True),          # an amber pint
+           ("clear", 0.25, 0.04, 0.07, 0.014, 12, "amber", True),        # a clear shop round, its fluid showing
+           ("cobalt", 0.16, 0.03, 0.04, 0.011, 6, None, False),          # a ribbed hexagonal poison bottle
+           ("aqua", 0.2, 0.035, 0.05, 0.012, 12, "green", True),         # a druggist's aqua pint
+           ("clear", 0.15, 0.048, 0.0, 0.0, 14, "brown_bottle", True),   # a wide-mouthed jar, corked
+           ("brown_bottle", 0.27, 0.04, 0.03, 0.014, 4, None, True),     # a square-sided bottle, its shoulders flat
+           ("green", 0.3, 0.042, 0.1, 0.015, 12, None, False),           # a green quart
+           ("aqua", 0.12, 0.042, 0.0, 0.0, 12, "aqua", False))          # a squat jar
+
+
 def fluids_shelf():
     def jars(ys, W, D):
         # #1487 (the critic: "six squat jars on a big shelf; the panel's crowded tall brown bottles"): boards stocked with
         # tall bottles (the period's embalming fluids came in brown quarts). #1490 (the critic: "3-4 short, squat bottles,
         # red"): the lower two boards packed two rows deep with 34 cm bottles in `brown_bottle` (amber read red under the
         # lamps), the top board a few jars of fluid, aqua and clear flint.
+        # (#1757, U20's critic: "a wine rack, identical dark bottles in rows": a chemist's mix, as the period's embalmers
+        # bought them: brown quarts of fluid, amber and clear shop rounds with their fluid showing, aqua pints, a green, a
+        # square-sided bottle, ribbed hexagonal cobalt poisons, wide-mouthed jars corked; set unevenly, not in ranks.
+        # The same 18 members (#1741: no new body); each one's box its own bottle's.)
         ms = []
+        rng = random.Random(1757)
         for k, y in enumerate(ys[1:3]):
-            for i, (x, z) in enumerate([(-0.36 + 0.18 * n, 0.07) for n in range(5)] + [(-0.27 + 0.18 * n, -0.07) for n in range(4)]):
-                h = 0.34 - 0.03 * ((i + k) % 3 == 2)
-                j = member("bottle%d_%d" % (k, i), "glass", [0.1, h, 0.1], [x, y + 0.015 + h * 0.5, z], look="glass:brown_bottle", wood="glass")
+            spots = [(-0.36 + 0.18 * n, 0.07) for n in range(5)] + [(-0.27 + 0.18 * n, -0.07) for n in range(4)]
+            for i, (x, z) in enumerate(spots):
+                kind = BOTTLES[(i * 5 + k * 4) % len(BOTTLES)]
+                look, h, r_, shoulder, neck, seg, inside, lab = kind
+                x += rng.uniform(-0.022, 0.022)
+                z += rng.uniform(-0.012, 0.012)
+                j = member("bottle%d_%d" % (k, i), "glass", [2 * r_ + 0.004, h, 2 * r_ + 0.004], [round(x, 3), y + 0.015 + h * 0.5, round(z, 3)],
+                           look="glass:" + look, wood="glass")
                 hh = h * 0.5
-                turned(j, [[0.0, -hh], [0.045, -hh], [0.046, hh - 0.12], [0.03, hh - 0.08], [0.017, hh - 0.06], [0.017, hh - 0.005], [0.021, hh], [0.0, hh]], 10)
-                if z > 0:  # the front row's paper labels
-                    j["dress"] = label(0.047, -hh + 0.05, -hh + 0.15, j["at"])
+                if neck > 0:   # a bottle: body, shoulder, neck, lip
+                    prof = [[0.0, -hh], [r_, -hh], [r_ + 0.001, hh - shoulder], [neck + 0.006, hh - shoulder * 0.35], [neck, hh - 0.045],
+                            [neck, hh - 0.006], [neck + 0.004, hh], [0.0, hh]]
+                else:          # a jar: straight sides, a short wide mouth, corked
+                    prof = [[0.0, -hh], [r_, -hh], [r_, hh - 0.02], [r_ * 0.8, hh - 0.01], [r_ * 0.8, hh], [0.0, hh]]
+                turned(j, prof, seg)
+                dr = []
+                if inside:     # the fluid seen through clear or pale glass
+                    dr += fluid(r_ * 0.9, -hh + 0.004, -hh + h * rng.uniform(0.3, 0.6), inside, j["at"])
+                if lab and z > 0:
+                    lo = -hh + h * 0.22
+                    dr += label(r_ + 0.001, lo, lo + h * 0.3, j["at"], seg if seg < 8 else 10)
+                if neck <= 0:
+                    a = j["at"]
+                    dr.append(dress(RAW, [box([a[0], a[1] + hh + 0.008, a[2]], [r_ * 1.5, 0.016, r_ * 1.5])]))
+                elif rng.random() < 0.5:
+                    a = j["at"]
+                    dr.append(dress(RAW, [box([a[0], a[1] + hh + 0.006, a[2]], [neck * 1.7, 0.014, neck * 1.7])]))
+                if dr:
+                    j["dress"] = dr
                 ms.append(j)
         for i, x in enumerate((-0.3, -0.1, 0.1, 0.3)):
             h = 0.2
@@ -462,7 +502,7 @@ def fluids_shelf():
             j["dress"] = fluid(0.064, -0.095, 0.03 - 0.04 * (i % 2), ("brown_bottle", "green", "cobalt")[i % 3], j["at"]) + label(0.072, -0.045, 0.025, j["at"])
             ms.append(j)
         return ms
-    return prop("fluids_shelf", "The embalmer's shelf (#1181; stocked #1487, #1490): raw pine uprights and four boards, the middle two packed two rows deep with tall brown bottles of fluid (18), the top one four glass jars, aqua and clear flint. 28 physics bodies; the glass breaks. Written by tools/props/undertaker.py.",
+    return prop("fluids_shelf", "The embalmer's shelf (#1181; stocked #1487, #1490): raw pine uprights and four boards, the middle two stocked unevenly two rows deep with a chemist's mix of 18 bottles (#1757: brown quarts, amber and clear shop rounds with their fluid showing, aqua pints, a green quart, square-sided bottles, hexagonal cobalt poisons, corked jars), the top one four glass jars, aqua and clear flint. 28 physics bodies; the glass breaks. Written by tools/props/undertaker.py.",
                 _shelf_unit("fluids", jars), wood="weathered_pine")
 
 
@@ -752,9 +792,11 @@ def sawdust(tag, size, part, wet):
     `sawdust_heaps`, ragged lobes and crumbs as melt_sawdust's.)"""
     w, d = size
     m = drawn(member("heap", "post", [w, 0.05, d], [0, 0.025, 0], wood="hay"), "sawdust_heaps", part)
+    if wet:  # (#1757) its soaked foot and the damp it left on the flags (see-through, as melt_sawdust's): draws, no member
+        m["dress"] = [baked("sawdust_heaps", "WetFoot"), {"look": "glass:damp", "draw": mesh("sawdust_heaps", "WetDamp")}]
     return prop(tag, "A heap of sawdust on the cellar floor (#1181, Sean's add-on; baked #1738): %s %.2f by %.2f m, %s. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % (
-        "dark and soaked, where fluids were mopped up under the table" if wet else "pale, swept into a corner", w, d,
-        "slumped in ragged lobes, crumbs strewn off its edge" if wet else "a low swept heap, a broom's fan of dust off one side"), [m], wood="hay")
+        "loose sawdust thrown down under the table, dark and soaked at its foot, a damp patch on the flags round it" if wet else "pale, swept into a corner", w, d,
+        "heaped 3.5 cm, its edge broken into crumbs" if wet else "a low swept heap, a broom's fan of dust off one side"), [m], wood="hay")
 
 
 def sawdust_wet():
@@ -919,13 +961,14 @@ PRICE_LINES = (("head", 0.46), ("Pine coffin", 0.22), ("Stained coffin", 0.24), 
 
 
 def price_board():
-    # Baked (model `price_board`): an easel of three pine legs, a black board on its pegs, the prices chalked on it.
+    # Baked (model `price_board`): an easel of three pine legs, on it his printed price list in a black frame (#1757: the
+    # chalked board read "a chalk menu").
     W, H, T = PRICE_BOARD
     # The easel's member is its legs up to the ledge (the board stands on its top); the legs over it are drawn on it.
     legs = drawn(member("easel", "post", [0.66, PRICE_FOOT, 0.5], [0, PRICE_FOOT * 0.5, -0.05], wood="weathered_pine", solid=0.06), "price_board", "Easel")
     board = drawn(member("board", "post", [W, H, T], [0, PRICE_FOOT + H * 0.5, 0.04], wood="weathered_pine"), "price_board", "Board")
-    board["dress"] = [baked("price_board", "Chalk")]
-    return prop("price_board", "The undertaker's price list (#1506; the trade's posted prices, Crane, Breed & Co.'s lists): a painted black board chalked with his prices (a pine coffin, stained, walnut with plate and handles, a rosewood casket, a child's, a shroud, ice and laying out, the hearse), on a pine easel of three legs by the door. 2 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+    board["dress"] = [baked("price_board", "Sheet"), baked("price_board", "Print")]   # (#1757: printed, in a black frame)
+    return prop("price_board", "The undertaker's price list (#1506; the trade's posted prices, Crane, Breed & Co.'s lists): his printed price list, a cream sheet in a black frame (#1757), (a pine coffin, stained, walnut with plate and handles, a rosewood casket, a child's, a shroud, ice and laying out, the hearse), stood on a pine easel of three legs by the door. 2 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
                 [legs, board], wood="weathered_pine")
 
 

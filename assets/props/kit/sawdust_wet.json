@@ -1,5 +1,5 @@
 {
-  "_doc": "A heap of sawdust on the cellar floor (#1181, Sean's add-on; baked #1738): dark and soaked, where fluids were mopped up under the table 0.42 by 0.42 m, slumped in ragged lobes, crumbs strewn off its edge. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "_doc": "A heap of sawdust on the cellar floor (#1181, Sean's add-on; baked #1738): loose sawdust thrown down under the table, dark and soaked at its foot, a damp patch on the flags round it 0.42 by 0.42 m, heaped 3.5 cm, its edge broken into crumbs. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "sawdust_wet",
   "kind": "members",
   "fixture": true,
@@ -27,7 +27,25 @@
         "shape": "mesh",
         "model": "sawdust_heaps",
         "part": "Wet"
-      }
+      },
+      "dress": [
+        {
+          "look": "pbr:sawdust_heaps",
+          "draw": {
+            "shape": "mesh",
+            "model": "sawdust_heaps",
+            "part": "WetFoot"
+          }
+        },
+        {
+          "look": "glass:damp",
+          "draw": {
+            "shape": "mesh",
+            "model": "sawdust_heaps",
+            "part": "WetDamp"
+          }
+        }
+      ]
     }
   ],
   "factory": "tools/props/undertaker.py"

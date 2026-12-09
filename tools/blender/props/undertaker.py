@@ -982,6 +982,45 @@ def _crumbs(rng, n, rx, rz, spread=0.07):
     return out
 
 
+def _crumbly(name, rx, rz, h, seed, at=(0.0, 0.0)):
+    """A heap of loose sawdust (#1757): a rounded cone, not a slumped lobe, its face gritty (fine, sharp bumps), its edge
+    ragged and sunk into the flags so the crumbs round it carry the outline."""
+    rng = random.Random(seed)
+    ph = [rng.uniform(0, 6.28) for _ in range(9)]
+
+    def rad(a_):
+        return 1.0 + 0.2 * (0.5 * math.sin(3 * a_ + ph[3]) + 0.3 * math.sin(5 * a_ + ph[4]) + 0.25 * math.sin(13 * a_ + ph[5]))
+
+    def f(u, v):
+        x, z = (u - 0.5) * 2.5 * rx, (v - 0.5) * 2.5 * rz
+        a_ = math.atan2(z / rz, x / rx)
+        d = ((x / rx) ** 2 + (z / rz) ** 2) ** 0.5 / rad(a_)
+        y = (h + 0.006) * max(0.0, 1.0 - d) ** 1.15 - 0.006
+        k = max(0.0, 1.0 - d) ** 0.5
+        y += k * (0.0035 * math.sin(x * 140 + ph[0]) * math.sin(z * 120 + ph[1]) + 0.0025 * math.sin(x * 310 + z * 270 + ph[2])
+                  + 0.0015 * math.sin(x * 520 - z * 610 + ph[6]))
+        return (x + at[0], max(-0.012, y), z + at[1])
+    return skin(name, f, 44, 40, 0.006, smooth=True)
+
+
+def _rim(rng, n, rx, rz, at=(0.0, 0.0)):
+    """Crumbs round a heap's foot (#1757): most within a hand of its outline, sitting on and over it, a few strays."""
+    out = []
+    for k in range(n):
+        a_ = rng.uniform(0, 6.28)
+        d = rng.uniform(0.78, 1.12) if rng.random() < 0.8 else 1.1 + rng.expovariate(1 / 0.3)
+        x, z = at[0] + math.cos(a_) * rx * d, at[1] + math.sin(a_) * rz * d
+        r_ = rng.uniform(0.003, 0.009)
+        lift = 0.0 if d > 1.0 else 0.006 * (1.0 - d) / 0.22
+        if rng.random() < 0.75:
+            out.append(blob("c", (x, lift + r_ * 0.35, z), (r_, r_ * 0.55, r_ * rng.uniform(0.7, 1.3)), rings=3, sides=5, squash_bottom=0.0005,
+                            noise=0.3, seed=k))
+        else:
+            ln = rng.uniform(0.008, 0.022)
+            out.append(moved(box("f", [ln, 0.002, rng.uniform(0.002, 0.004)], (0, lift + 0.001, 0)), rng.uniform(0, 180), (0, 1, 0), at=(x, 0.0, z)))
+    return out
+
+
 def sawdust_heaps():
     """The cellar's sawdust heaps (N.sawdust_wet, N.sawdust_pale; #1738): Wet, the sawdust thrown down under the embalming
     table and soaked, slumped in two ragged lobes, red-brown and soft-shiny; Pale, dry sawdust swept into a corner, a
@@ -992,12 +1031,18 @@ def sawdust_heaps():
     rng = random.Random(1738)
     # (#1738, U20's critic: three dark glossy lobes "croissants, dung or clotted blood": one broad low mound, round, 2 cm, a
     # thin spill off one side, few crumbs, `sawdust_soaked` (tan-brown, matte).)
-    wet = [_lobe("a", 0.16, 0.15, 0.02, 21, rag=0.14), _lobe("b", 0.09, 0.07, 0.008, 22, at=(0.13, 0.07), rag=0.25)]
-    wet += _crumbs(rng, 30, 0.17, 0.16)
+    # (#1757, U20's round 2: that mound read "flat orange-brown stains, hard outlines, no height": loose sawdust heaped 3.5 cm,
+    # its top paler (`sawdust_damp`) and gritty, its outline broken into a rim of a few hundred crumbs; darker only at its
+    # foot (`sawdust_soaked`, a low skirt showing round it) and a see-through damp patch on the flags under it (WetDamp).)
+    wet = [_crumbly("a", 0.13, 0.12, 0.036, 21), _crumbly("b", 0.075, 0.06, 0.02, 22, at=(0.12, 0.08))]
+    wet += _rim(rng, 200, 0.13, 0.12) + _rim(rng, 50, 0.075, 0.06, at=(0.12, 0.08))
+    foot = [_lobe("fa", 0.155, 0.145, 0.009, 23, rag=0.2, res=(26, 22)), _lobe("fb", 0.095, 0.08, 0.006, 24, at=(0.12, 0.08), rag=0.25, res=(18, 16))]
+    damp = merged("WetDamp", [_puddle("da", 0.2, 0.18, 25, y=0.0009), _puddle("db", 0.11, 0.08, 26, at=(0.14, 0.1), y=0.0008)])
     pale = [_lobe("a", 0.2, 0.13, 0.055, 31, rag=0.16), _lobe("b", 0.12, 0.08, 0.025, 32, at=(-0.13, 0.06)),
             _lobe("fan", 0.1, 0.16, 0.008, 33, at=(0.17, 0.0), rag=0.3)]
     pale += _crumbs(rng, 50, 0.22, 0.15)
-    metal.export_baked("sawdust_heaps", [(merged("Wet", wet), "sawdust_soaked"), (merged("Pale", pale), "sawdust_dry")], size=1024, recalc_normals=True)
+    metal.export_baked("sawdust_heaps", [(merged("Wet", wet), "sawdust_damp"), (merged("WetFoot", foot), "sawdust_soaked"), (damp, None),
+                                         (merged("Pale", pale), "sawdust_dry")], size=1024, recalc_normals=True)
 
 
 def _ribbon(rng, at, yaw=None, w=None, r0=None, turns=None, flat=0.6, tilt=None, seg=14, drift=None, t=0.0006, nv=2):
@@ -1251,8 +1296,11 @@ def linens():
 
 
 def price_board():
-    """The price list on its easel (N.price_board): three pine legs and a ledge, a black board leant on them in a pine
-    frame, the prices chalked in lines (each a run of words, dot leaders, a price), a heading underlined."""
+    """The price list on its easel (N.price_board): three pine legs and a ledge, the undertaker's printed price list in a
+    black frame stood on it: a cream sheet, its heading in big type over a double rule, the lines in small type (words, dot
+    leaders, a price), a rule and a line of small print at its foot."""
+    # (#1757, U20's critic: the chalked black board read "a chalk menu / timetable on an easel": the trade's lists were
+    # printed (Crane, Breed & Co.'s), so a framed printed sheet, the same two members; the ink fine and dense, not chalk.)
     W, H, T = N.PRICE_BOARD
     foot = N.PRICE_FOOT
     lean = math.degrees(math.atan2(0.1, 1.62))
@@ -1263,36 +1311,64 @@ def price_board():
 
     def tilt(p):
         return moved(p, lean, (1, 0, 0), at=(0, 0, 0))
-    board = box("Board", [W - 0.04, H - 0.04, T * 0.6], (0, foot + H * 0.5, 0.04), bevel=0.002)
-    frame = merged("Frame", [box("t", [W, 0.03, T], (0, foot + H - 0.015, 0.04), bevel=0.003), box("b", [W, 0.03, T], (0, foot + 0.015, 0.04), bevel=0.003),
-                             box("l", [0.03, H, T], (-W * 0.5 + 0.015, foot + H * 0.5, 0.04), bevel=0.003), box("r", [0.03, H, T], (W * 0.5 - 0.015, foot + H * 0.5, 0.04), bevel=0.003)])
+    M = 0.05   # the frame's moulding
+    zc = 0.04
+    back = box("Back", [W - 0.02, H - 0.02, T * 0.5], (0, foot + H * 0.5, zc - T * 0.2), bevel=0.002)
+    sheet = box("Sheet", [W - 2 * M + 0.004, H - 2 * M + 0.004, 0.002], (0, foot + H * 0.5, zc + T * 0.1), bevel=0.0)
+    frame = merged("Frame", [box("t", [W, M, T], (0, foot + H - M * 0.5, zc), bevel=0.006), box("b", [W, M, T], (0, foot + M * 0.5, zc), bevel=0.006),
+                             box("l", [M, H - 2 * M, T], (-W * 0.5 + M * 0.5, foot + H * 0.5, zc), bevel=0.006),
+                             box("r", [M, H - 2 * M, T], (W * 0.5 - M * 0.5, foot + H * 0.5, zc), bevel=0.006),
+                             box("bt", [W - 2 * M, 0.008, 0.008], (0, foot + H - M - 0.004, zc + T * 0.5), bevel=0.002),
+                             box("bb", [W - 2 * M, 0.008, 0.008], (0, foot + M + 0.004, zc + T * 0.5), bevel=0.002)])
     rng = random.Random(31)
-    chalk = []
-    zf = 0.04 + T * 0.3 + 0.0015
-    y = foot + H - 0.09
-    for k, (text, tw) in enumerate(N.PRICE_LINES):
-        if text == "head":
-            x = -tw * 0.5
-            for w_ in (0.12, 0.2, 0.1):
-                chalk.append(box("h", [w_, 0.03, 0.002], (x + w_ * 0.5, y, zf)))
-                x += w_ + 0.03
-            chalk.append(box("u", [tw, 0.005, 0.002], (0, y - 0.03, zf)))
-            y -= 0.085
-            continue
-        x = -W * 0.5 + 0.06
-        end = x + tw * 0.75
+    ink = []
+    zf = zc + T * 0.1 + 0.0012
+    L, R = -W * 0.5 + M + 0.03, W * 0.5 - M - 0.03
+    y = foot + H - M - 0.05
+    # The heading: one line of big capitals across, a smaller line under it, a double rule.
+    x = -0.2
+    for k in range(11):
+        w_ = 0.026 if k not in (3, 7) else 0.012
+        ink.append(box("h", [w_, 0.038, 0.001], (x + w_ * 0.5, y, zf)))
+        x += w_ + 0.011
+    y -= 0.045
+    x = -0.12
+    while x < 0.12:
+        w_ = rng.uniform(0.03, 0.06)
+        ink.append(box("s", [w_, 0.012, 0.001], (x + w_ * 0.5, y, zf)))
+        x += w_ + 0.012
+    y -= 0.026
+    ink += [box("r1", [R - L, 0.004, 0.001], (0, y, zf)), box("r2", [R - L, 0.0015, 0.001], (0, y - 0.007, zf))]
+    y -= 0.04
+    for text, tw in N.PRICE_LINES[1:]:
+        x = L
+        end = L + tw * 0.62
         while x < end:
-            w_ = min(rng.uniform(0.03, 0.09), end - x)
-            chalk.append(box("w", [w_, 0.016, 0.002], (x + w_ * 0.5, y, zf)))
-            x += w_ + 0.018
-        while x < W * 0.5 - 0.17:
-            chalk.append(box("d", [0.005, 0.005, 0.002], (x, y - 0.006, zf)))
-            x += 0.02
-        for j, w_ in enumerate((0.012, 0.03, 0.006, 0.025)):
-            chalk.append(box("n", [w_, 0.02 if j != 2 else 0.005, 0.002], (W * 0.5 - 0.14 + 0.035 * j, y if j != 2 else y - 0.007, zf)))
-        y -= 0.063
-    metal.export_baked("price_board", [(merged("Easel", legs), "pine_raw"), (tilt(board), "chalkboard"), (tilt(frame), "pine_raw"), (tilt(merged("Chalk", chalk)), "chalk")],
-                       size=1024, recalc_normals=True)
+            w_ = min(rng.uniform(0.018, 0.05), end - x)
+            ink.append(box("w", [w_, 0.0095, 0.001], (x + w_ * 0.5, y, zf)))
+            x += w_ + 0.009
+        x += 0.006
+        while x < R - 0.08:
+            ink.append(box("d", [0.0025, 0.0025, 0.001], (x, y - 0.0035, zf)))
+            x += 0.009
+        x = R - 0.065
+        for w_ in (0.008, 0.016, 0.004, 0.016):   # "$", the dollars, the point, the cents
+            ink.append(box("n", [w_, 0.011 if w_ != 0.004 else 0.003, 0.001], (x + w_ * 0.5, y if w_ != 0.004 else y - 0.004, zf)))
+            x += w_ + 0.004
+        y -= 0.046
+    y -= 0.01
+    ink.append(box("r3", [(R - L) * 0.4, 0.0025, 0.001], (0, y, zf)))
+    y -= 0.03
+    for row in range(2):
+        x = L + 0.03
+        while x < R - 0.03:
+            w_ = rng.uniform(0.012, 0.035)
+            ink.append(box("f", [w_, 0.006, 0.001], (x + w_ * 0.5, y, zf)))
+            x += w_ + 0.006
+        y -= 0.018
+    board = merged("Board", [back, frame])
+    metal.export_baked("price_board", [(merged("Easel", legs), "pine_raw"), (tilt(board), "ebonised"), (tilt(sheet), "paper"),
+                                       (tilt(merged("Print", ink)), "ink_print")], size=1024, recalc_normals=True)
 
 
 def handle_board():
