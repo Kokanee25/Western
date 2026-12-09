@@ -1,0 +1,11 @@
+# #1758 grade A on by default (with the sky lift, the brown floor and the smooth mirror): every building we have built, outside and in, in the valley; saloon B's three views and the church for the final sheet.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,street_golden,man_close
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/church/render_valley.gd -- --out=$OUT/church --views=nave,front
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/doctor/render_valley.gd -- --out=$OUT/doctor --views=front,surgery
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/jail/render_valley.gd -- --out=$OUT/jail --views=front,office
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=$OUT/store --views=front,shop
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/hotel/render_valley.gd -- --out=$OUT/hotel --views=front,bar
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/railroad_saloon/render_lab.gd -- --out=$OUT/railroad_saloon --views=front,bar
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/line_shack/render_valley.gd -- --out=$OUT/line_shack --views=front,inside
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=front,parlour
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/homestead/render_valley.gd -- --out=$OUT/homestead --views=cabin_front,inside

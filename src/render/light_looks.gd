@@ -225,6 +225,10 @@ static func grade_steps() -> int:
 ## finds them: each is ~15-25 ms to build, a hitch at each step (#491).
 static func warm_grades(tree: SceneTree) -> void:
 	var steps := grade_steps()
+	# Room for every step first: the cache empties when full, and a warm that filled it partway threw
+	# its own early steps away, so the dusk blend built them again (a hitch a step; #1758, grade A on).
+	if LightGrade._cache.size() + steps + 1 > LightGrade.CACHE_MAX:
+		LightGrade._cache.clear()
 	for i in steps + 1:
 		var dials := LightGrade.dials.duplicate()
 		var values := blended(tree, float(i) / steps, "grade.")

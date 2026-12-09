@@ -160,7 +160,8 @@ var strip_dir := ""
 ## alternated
 ## by `_switch_ab`, each frame's wall clock kept for the p99 and the max. --native-pose-ab (step 15, #1714):
 ## `native_pose`, the library men's pose native (PoseCore) or the script's. --native-look-ab (step 16, #1717):
-## Senses' `native_look`, the look's maths native (LookCore) or the script's.
+## Senses' `native_look`, the look's maths native (LookCore) or the script's. --sparse-leans-ab (step 18,
+## #1762): `sparse_leans`, a native man's leans summed from the keys there are or joint by joint.
 var tick_abs: Array[String] = []
 
 
@@ -263,6 +264,8 @@ func _initialize() -> void:
 			tick_abs.append("native_pose")
 		elif a == "--native-look-ab":
 			tick_abs.append("native_look")
+		elif a == "--sparse-leans-ab":
+			tick_abs.append("sparse_leans")
 		elif a.begins_with("--dead="):
 			dead = int(a.substr(7))
 		elif a.begins_with("--ab-blocks="):
@@ -1317,6 +1320,8 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 			hb.native_pose = on
 		elif which == "native_look":
 			se.native_look = on
+		elif which == "sparse_leans":
+			hb.sparse_leans = on
 		else:
 			settings.people_threads = on
 		await _frames(10)
@@ -1348,6 +1353,7 @@ func _switch_ab(blocks: int, which: String) -> Dictionary:
 	hb.lean_pose = true
 	hb.native_pose = true
 	se.native_look = true
+	hb.sparse_leans = true
 	settings.people_threads = was_threads
 	prof.roll()
 	prof.on = false

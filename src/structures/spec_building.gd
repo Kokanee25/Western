@@ -3568,6 +3568,11 @@ func _floor_under(m: StructureMember) -> float:
 	return best if best > -INF else 0.0
 
 
+## A building's boards drawn shut at their joints (#1725: scan_wood's `joint_close`), m a side: the widest of their
+## members' gaps (a wall's plain boards' 4 mm; a ceiling's 3) shut, so no board's edge shows through one.
+const JOINT_CLOSE := 0.002
+
+
 func _lib_material(f: Dictionary, gy: float, inside := false) -> ShaderMaterial:
 	# (A room's walls and ceilings their own copy: the wear layers 4-6 draw only on them, #1556.)
 	var key := "%s/%s/%s%s" % [f.entry, f.get("age", "few"), f.get("role", "wall"), "/in" if inside else ""]
@@ -3589,6 +3594,9 @@ func _lib_material(f: Dictionary, gy: float, inside := false) -> ShaderMaterial:
 	if wear_context == null:
 		wear_context = WearContext.build(self)
 	wear_context.apply(mat, global_transform if is_inside_tree() else transform, wear_context.has_ways or not traffic_floor, inside)
+	if String(f.get("role", "wall")) != "floor":
+		# (Not a floor's: its joints stay open, as its look was judged.)
+		mat.set_shader_parameter(&"joint_close", JOINT_CLOSE)
 	_lib_mats[key] = mat
 	return mat
 

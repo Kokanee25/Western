@@ -10,7 +10,8 @@ extends RefCounted
 ##   SunShaftTuning.dust_full_years, else dust_unknown_age), the spec's `use` {years, clean, traffic,
 ##   smoking, damp, lean} with defaults, and `dust`, how dusty its air and ledges are (SunShafts reads it).
 ## - **The plan map** (`plan`): MaterialLibrary.traffic_image grown to RGBA8, 10 cm a texel over the
-##   ground floor's rooms in the building's own x, z: R feet and G by a wall (the floors' traffic, unchanged),
+##   ground floor's rooms in the building's own x, z: R feet (Footfall's baked map where there is one, #1760:
+##   the town lived headless, every step; else the ways guessed from its rooms) and G by a wall,
 ##   B damp (inside the outer doors and under the ground floor's windows), A spare.
 ##   **The floors' and furniture's wear reads only R and G** (#964 M3: wl_traffic, wl_floor, wl_furniture_dust): the
 ##   worn path and its margin dirt from R, the dust from G and from where R is 0. **Footfall's input (#1760):** R,
@@ -50,6 +51,8 @@ var dust := 0.0
 var plan: Image
 var plan_size := Vector2.ZERO
 var has_ways := false
+## Its plan's feet are Footfall's (#1760), not the guessed ways.
+var footfall := false
 ## Vector4: building-space xyz, w how much.
 var sources: Array[Vector4] = []
 ## {at: Vector3 (its foot's middle, building space), along: Vector3, half: float, height: float, kind: StringName}
@@ -204,7 +207,12 @@ func _plan(b: FalseFrontBuilding) -> void:
 	has_ways = not (tw.ways as Array).is_empty()
 	if plan_size.x <= 0.0 or plan_size.y <= 0.0:
 		return
-	plan = MaterialLibrary.traffic_image(plan_size, tw.ways, tw.rooms, PLAN_PX)
+	# The ground floor's feet from the town lived (#1760, Footfall's bake), else the ways guessed from its
+	# rooms, doors and use points.
+	var feet := Footfall.feet_of(String(b.get(&"spec_path")))
+	has_ways = has_ways or feet != null
+	footfall = feet != null
+	plan = MaterialLibrary.traffic_image(plan_size, tw.ways, tw.rooms, PLAN_PX, 0.75, 0.5, feet)
 	plan.convert(Image.FORMAT_RGBA8)
 	var w := plan.get_width()
 	var h := plan.get_height()

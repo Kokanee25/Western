@@ -236,6 +236,12 @@ func setup() -> String:
 	# (look=off: step 16's native look off, its A/B, #1717: the look's maths in script.)
 	Senses.native_look = String(opts.get("look", "")) != "off"
 	record["look"] = Senses.native_look
+	# (leans=off: step 18's sparse leans off, its A/B, #1762; threads=off: the men's first halves on the main thread.)
+	HumanBody.sparse_leans = String(opts.get("leans", "")) != "off"
+	record["leans"] = HumanBody.sparse_leans
+	if String(opts.get("threads", "")) == "off":
+		Settings.people_threads = false
+	record["threads"] = Settings.people_threads
 	record["cap_far"] = PeopleTick.cap_far_on
 	Prof.on = true
 	PhysicsWindow.add_to(get_tree().root)  # the frame as window, step and rest (per_system_ms)

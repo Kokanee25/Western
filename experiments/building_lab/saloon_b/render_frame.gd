@@ -289,7 +289,7 @@ func _shaft_line(building: Node3D) -> String:
 	return "%d shaft boxes %s, %d motes" % [h.boxes.size(), kinds, h.motes.amount if is_instance_valid(h.motes) else 0]
 
 
-## The camera 1.4 m in front of the man nearest the bar room's middle, at his eyes, looking at his face
+## The camera 1.4 m in front of the barkeep (else the man nearest the bar room's middle), at his eyes, looking at his face
 ## (#1746's man close up). False (and said) if no one stands within 12 m of it.
 func _frame_man(building: Node3D, cam: Camera3D) -> bool:
 	var mid := building.to_global(Vector3(5.0, 0.95, 6.0))
@@ -299,6 +299,9 @@ func _frame_man(building: Node3D, cam: Camera3D) -> bool:
 		if p and p.is_visible_in_tree() and p.global_position.distance_to(mid) < 12.0:
 			if best == null or p.global_position.distance_to(mid) < best.global_position.distance_to(mid):
 				best = p
+			if p.name == &"Barkeep":  # (he stays behind his bar; the townsfolk walk off during the settle)
+				best = p
+				break
 	if best == null:
 		push_error("man_close: no one within 12 m of the bar room's middle")
 		return false

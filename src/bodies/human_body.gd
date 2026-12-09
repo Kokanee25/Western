@@ -1465,6 +1465,11 @@ static var quiet_fingers := true
 ## `lean_pose` (`--lean-pose-ab`): his pose maths keeps each joint's flinch entry and changes it in place,
 ## and leaves a flinch at rest alone (it made a new list and wrote it back, every joint every tick).
 static var lean_pose := true
+## Step 18 (#1762, `--sparse-leans-ab`): what's on top of a native man's pose (his leans: the head
+## turned to look, a gesture, a stumble, favouring) summed from the keys the lists have (most lean only
+## the head), not 4-5 gets for each of the 17 joints: on the workers, his job's leans; on the main
+## thread, his writes'. The same sums, in the same order (`_leans_packed`).
+static var sparse_leans := true
 ## While PeopleTick runs everyone's tick (`rig_batch_open`), a standing man is only queued, and
 ## PeopleTick poses every queued man's rig in one call after the last tick (`rig_batch_run`). Else
 ## (limp, a test, a pose set outside the tick) his rig is posed there and then.
@@ -2607,6 +2612,7 @@ func _rebuild_rig() -> void:
 	_rig.name = "Rig"
 	add_child(_rig)
 	pivots.clear()
+	_pivot_at.clear()
 	for sid: StringName in anatomy.segment_order():
 		var parent: StringName = anatomy.segments[sid].parent
 		var pivot := Node3D.new()
@@ -3370,7 +3376,9 @@ func _pose_native_job(lc: MotionClip, delta: float, blend: float, overlay: Dicti
 			1.0 if absf(_lib.arm_k - 1.0) > 0.01 else 0.0, _lib._xf, 1.0 if _lib.switched else 0.0, delta, blend,
 			_pose_ids[pose], aim, chest])
 	_pn_lean_goals = _NO_LEANS
-	if leans:
+	if leans and sparse_leans:
+		_pn_lean_goals = _leans_packed([overlay, pose_offsets, gesture_offsets, _stumble_lean, _favour_lean])
+	elif leans:
 		_pn_lean_goals = PackedVector3Array()
 		for sid: StringName in pivots:
 			_pn_lean_goals.append(overlay.get(sid, Vector3.ZERO) + pose_offsets.get(sid, Vector3.ZERO)
@@ -3430,10 +3438,37 @@ func _pose_unlive() -> void:
 func _pose_lean_now() -> PackedVector3Array:
 	if pose_offsets.is_empty() and gesture_offsets.is_empty() and _stumble_lean.is_empty() and _favour_lean.is_empty():
 		return _NO_LEANS
+	if sparse_leans:
+		return _leans_packed([pose_offsets, gesture_offsets, _stumble_lean, _favour_lean])
 	var out := PackedVector3Array()
 	for sid: StringName in pivots:
 		out.append(pose_offsets.get(sid, Vector3.ZERO) + gesture_offsets.get(sid, Vector3.ZERO)
 				+ _stumble_lean.get(sid, Vector3.ZERO) + _favour_lean.get(sid, Vector3.ZERO))
+	return out
+
+
+## Each joint's place in `pivots`' order (built from it when empty; cleared when the joints are made again).
+var _pivot_at := {}
+
+
+## The lists' entries summed joint by joint, in `pivots`' order, from the keys they have (step 18, #1762):
+## the same as `a.get(sid, ZERO) + b.get(sid, ZERO) + ...` for each joint, left to right (a joint a list
+## lacks adds nothing: x + 0 is x, and the first sum's ZERO + a gives what a.get + 0 gave, -0 included).
+## A key that's no joint is left out, as there. His own data only: safe on a worker.
+func _leans_packed(lists: Array) -> PackedVector3Array:
+	if _pivot_at.size() != pivots.size():
+		_pivot_at.clear()
+		var n := 0
+		for sid: StringName in pivots:
+			_pivot_at[sid] = n
+			n += 1
+	var out := PackedVector3Array()
+	out.resize(pivots.size())  # (zeros)
+	for d: Dictionary in lists:
+		for sid: Variant in d:
+			var i: int = _pivot_at.get(sid, -1)
+			if i >= 0:
+				out[i] += d[sid]
 	return out
 
 
@@ -3460,7 +3495,10 @@ func _mocap_now(delta: float) -> Dictionary:
 	if not c.is_empty():
 		_mocap_last = c
 		_mocap_w = move_toward(_mocap_w, 1.0, delta * 5.0)
+		var ph0 := _gait_phase
 		_gait_phase = fmod(_gait_phase + delta * move_speed / float(c.stride) * TAU, TAU)
+		if Footfall.on:
+			_footfall(ph0)
 	else:
 		_mocap_w = move_toward(_mocap_w, 0.0, delta * 5.0)
 		c = _mocap_last if _mocap_w > 0.0 else {}
@@ -3672,12 +3710,22 @@ func gait_stride() -> float:
 	return float({&"walk": 1.3, &"run": 2.2, &"limp": 0.9, &"crawl": 0.5}.get(gait, 1.3)) * burden.step_scale()
 
 
+## A foot down (#1760, Footfall's recorder, on only for a recording run): each half turn of his stride's
+## phase, the foot on that side, half a stance off his line.
+func _footfall(ph0: float) -> void:
+	if floori(_gait_phase / PI) != floori(ph0 / PI):
+		Footfall.plant_world(global_position + global_basis.x * (0.11 if _gait_phase < PI else -0.11))
+
+
 func _gait_overlay(delta: float) -> Dictionary:
 	var out := {}
 	if gait == &"" or move_speed < 0.05:
 		return out
 	var stride := gait_stride()
+	var ph0 := _gait_phase
 	_gait_phase = fmod(_gait_phase + delta * move_speed / stride * TAU, TAU)
+	if Footfall.on:
+		_footfall(ph0)
 	var s := sin(_gait_phase)
 	var c := cos(_gait_phase)
 	var aiming := pose == &"aim" or pose == &"crouch_aim" or pose == &"prone_aim"
@@ -6105,6 +6153,7 @@ func go_limp(push := Vector3.ZERO) -> void:
 		rb.angular_velocity = w
 	_rig.queue_free()
 	pivots.clear()
+	_pivot_at.clear()
 	_blocker.queue_free()
 	if _restoring:
 		return  # (a save's man laid as he lay: nobody falls, nobody sees one fall)

@@ -316,7 +316,10 @@ func test_lying_in_his_pool_his_clothes_soak_it_up() -> void:
 	man.go_limp()
 	HumanBody.tone_style = HumanBody.TONE_GAME
 	man.time_scale = 20.0
-	await physics_frames(240)
+	# Long enough for the pool to spread past his trunk to his arms whichever way he crumples: at 80 s
+	# it was 24 cm round, and which way he went hung on the tests run before it (#1728: a forward
+	# pitch left his nearest forearm 28 cm off, on main as well with the library clips off).
+	await physics_frames(480)
 	man.time_scale = 1.0
 	check(man._pool != null, "a pool under him")
 	var soaks: Dictionary = man._pool_soaks

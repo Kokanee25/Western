@@ -167,10 +167,11 @@ var library_motion := true
 ## (the screenshots' --variants, the bridge's `set`).
 var room_light := true
 ## The period grade (art, #1746; docs/concept/look-bible/): under the real look, a grade file
-## `config/looks/grade_<name>.json` laid over the game's light by LightLooks ("" none, the default
-## until Sean picks one). Not saved. For one run `-- --grade=<name>`; the look address
+## `config/looks/grade_<name>.json` laid over the game's light by LightLooks ("" none). The default is
+## A, "remington" (Sean, 2026-12-09, #1758). Not saved. For one run `-- --grade=<name>`; the look address
 ## `settings.period_grade` (the screenshots' --variants, the bridge's `set`).
-var period_grade := ""
+var period_grade := DEFAULT_PERIOD_GRADE
+const DEFAULT_PERIOD_GRADE := "remington"
 ## Dust in the sunlight indoors (SunShafts, art, #1576): shafts through the windows and board gaps,
 ## motes in them. `full`, `low` (fewer motes and steps) or `off`; saved. For one run
 ## `-- --sun-dust=full|low|off`; the look address `settings.sun_dust`.

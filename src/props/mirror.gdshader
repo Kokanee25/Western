@@ -18,8 +18,9 @@ uniform float lamp_pitch = 1.7;     // metres between lamps along the far wall
 uniform float post_pitch = 3.3;     // between the room's posts
 uniform float rail_height = 3.25;   // the gallery's rail
 uniform float beam_pitch = 1.2;     // between the ceiling's beams
-uniform float square = 0.06;        // metres a painted square in the room
-uniform float bands = 6.0;          // the room's light in steps (gamma space), as the men's paint
+uniform float square = 0.0;         // metres a painted square in the room (0: smooth, the real look; the old painted
+                                    // blocks were 0.06, Sean 2026-12-09: "pixelated, blocky" behind the barman)
+uniform float bands = 0.0;          // the room's light in steps (gamma space), as the old men's paint; 0: smooth
 uniform float seed = 0.0;
 uniform vec3 room_dark : source_color = vec3(0.10, 0.065, 0.045);
 uniform vec3 room_haze : source_color = vec3(0.46, 0.31, 0.18);
@@ -108,10 +109,18 @@ vec3 lamps(vec2 q) {
 }
 
 vec3 step_light(vec3 c, float n) {
+	if (n <= 0.0) {
+		return c;
+	}
 	float l = max(max(c.r, c.g), max(c.b, 1e-4));
 	float g = pow(min(l, 1.0), 1.0 / 2.2);
 	float lb = pow(max(floor(g * n + 0.5), 0.5) / n, 2.2);
 	return c * (lb / l) * max(l, 1.0);
+}
+
+// A point in the room, snapped to its painted square (or left smooth with square 0).
+vec2 cell(vec2 p) {
+	return square > 0.0 ? (floor(p / square) + 0.5) * square : p;
 }
 
 void fragment() {
@@ -130,17 +139,17 @@ void fragment() {
 	if (h.y - floor_y > ceiling && r.y > 0.0) {
 		// Up into the ceiling before the far wall.
 		vec3 k = wpos + r * ((floor_y + ceiling - wpos.y) / r.y);
-		vec2 q = (floor(vec2(dot(k, along), dot(k - wpos, n)) / square) + 0.5) * square;
+		vec2 q = cell(vec2(dot(k, along), dot(k - wpos, n)));
 		c = ceil_(q);
 	} else {
-		vec2 q = (floor(vec2(dot(h, along), h.y - floor_y) / square) + 0.5) * square;
+		vec2 q = cell(vec2(dot(h, along), h.y - floor_y));
 		c = wall(q);
 		lit = lamps(q);
 	}
 	// The room's smoke over everything it gives back: big soft grey-blue drifts.
 	vec2 sp = vec2(dot(h, along), h.y) * 0.3;
 	c = mix(c, smoke, smoothstep(0.4, 0.85, noise(sp + vec2(seed, 3.0))) * 0.35);
-	c = step_light(c * exposure, bands) + step_light(lit * exposure, 12.0);
+	c = step_light(c * exposure, bands) + step_light(lit * exposure, bands > 0.0 ? 12.0 : 0.0);
 	ALBEDO = vec3(0.02, 0.018, 0.016);
 	ROUGHNESS = roughness;
 	METALLIC = 0.0;
