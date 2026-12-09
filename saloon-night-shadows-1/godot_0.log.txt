@@ -1,0 +1,103 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 4000 Ada Generation
+
+ValleyRegion: saloon (14, -21), 30 m: only what's within it is built
+ValleyRegion: the railway left out (29441 points asked)
+ValleyFolk: 20 men in the region, 8 left out (smith, runner, dying_sheriff, wife, preacher, baron, foreman, cowboy)
+[real look] on
+[real sky] on
+saloon B in the valley: 6937 members, 49 lamps; 14606 collision bodies in the world
+variant: { "grade": 1.0 }
+  gallery_main: 4901 draws, 5135 objects (0 shaft boxes {  }, 2035 motes)
+gallery main: render CPU median 7.75 ms here, 5.04 at Sean's (x0.65); GPU 19.24 ms; 4901 draws
+  bar_room_night_main: 5673 draws, 5750 objects (0 shaft boxes {  }, 2035 motes)
+bar_room_night main: render CPU median 8.32 ms here, 5.40 at Sean's (x0.65); GPU 20.24 ms; 5673 draws
+man_close: Barkeep at (19.37, 1.16288, -14.05)
+  man_close_main: 1244 draws, 1248 objects (0 shaft boxes {  }, 2035 motes)
+man_close main: render CPU median 5.08 ms here, 3.30 at Sean's (x0.65); GPU 18.08 ms; 1244 draws
+variant: { "grade": 1.0, "shadows.tables": 56.0 }
+  gallery_t3: 8117 draws, 8236 objects (0 shaft boxes {  }, 2035 motes)
+gallery t3: render CPU median 12.57 ms here, 8.17 at Sean's (x0.65); GPU 25.81 ms; 8117 draws
+  bar_room_night_t3: 8279 draws, 8364 objects (0 shaft boxes {  }, 2035 motes)
+bar_room_night t3: render CPU median 10.97 ms here, 7.13 at Sean's (x0.65); GPU 22.09 ms; 8279 draws
+man_close: Barkeep at (19.37, 1.16288, -14.05)
+  man_close_t3: 2466 draws, 2470 objects (0 shaft boxes {  }, 2035 motes)
+man_close t3: render CPU median 6.08 ms here, 3.95 at Sean's (x0.65); GPU 19.35 ms; 2466 draws
+variant: { "grade": 1.0, "shadows.tables": 63.0 }
+  gallery_t6: 10813 draws, 10933 objects (0 shaft boxes {  }, 2035 motes)
+gallery t6: render CPU median 16.47 ms here, 10.70 at Sean's (x0.65); GPU 26.01 ms; 10813 draws
+  bar_room_night_t6: 11127 draws, 11213 objects (0 shaft boxes {  }, 2035 motes)
+bar_room_night t6: render CPU median 14.98 ms here, 9.74 at Sean's (x0.65); GPU 26.05 ms; 11127 draws
+man_close: Barkeep at (19.37, 1.16288, -14.05)
+  man_close_t6: 3721 draws, 3725 objects (0 shaft boxes {  }, 2035 motes)
+man_close t6: render CPU median 7.49 ms here, 4.87 at Sean's (x0.65); GPU 16.58 ms; 3721 draws
+variant: { "grade": 1.0, "shadows.bar": 1.0 }
+  gallery_bar: 7311 draws, 7424 objects (0 shaft boxes {  }, 2035 motes)
+gallery bar: render CPU median 10.82 ms here, 7.03 at Sean's (x0.65); GPU 21.74 ms; 7311 draws
+  bar_room_night_bar: 7460 draws, 7538 objects (0 shaft boxes {  }, 2035 motes)
+bar_room_night bar: render CPU median 10.07 ms here, 6.55 at Sean's (x0.65); GPU 21.65 ms; 7460 draws
+man_close: Barkeep at (19.37, 1.16288, -14.05)
+  man_close_bar: 1778 draws, 1782 objects (0 shaft boxes {  }, 2035 motes)
+man_close bar: render CPU median 4.88 ms here, 3.17 at Sean's (x0.65); GPU 6.46 ms; 1778 draws
+variant: { "grade": 1.0, "shadows.tables": 63.0, "shadows.bar": 1.0 }
+  gallery_t6bar: 12533 draws, 12652 objects (0 shaft boxes {  }, 2035 motes)
+gallery t6bar: render CPU median 14.90 ms here, 9.69 at Sean's (x0.65); GPU 27.40 ms; 12533 draws
+  bar_room_night_t6bar: 12921 draws, 13005 objects (0 shaft boxes {  }, 2035 motes)
+bar_room_night t6bar: render CPU median 15.31 ms here, 9.95 at Sean's (x0.65); GPU 27.30 ms; 12921 draws
+man_close: Barkeep at (19.37, 1.16288, -14.05)
+  man_close_t6bar: 4264 draws, 4268 objects (0 shaft boxes {  }, 2035 motes)
+man_close t6bar: render CPU median 8.13 ms here, 5.29 at Sean's (x0.65); GPU 17.39 ms; 4264 draws
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5705:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+WARNING: PropKit: valley_saloon_dress_bed_3/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:406)
+         [8] build (res://src/structures/spec_building.gd:257)
+         [9] rebuild (res://src/structures/structure.gd:321)
+         [10] _ready (res://src/structures/structure.gd:247)
+         [11] _make_buildings (res://src/world/valley_world.gd:484)
+         [12] _ready (res://src/world/valley_world.gd:106)
+         [13] _run (res://experiments/building_lab/saloon_b/render_frame.gd:123)
+WARNING: PropKit: valley_saloon_dress_bed_4/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:406)
+         [8] build (res://src/structures/spec_building.gd:257)
+         [9] rebuild (res://src/structures/structure.gd:321)
+         [10] _ready (res://src/structures/structure.gd:247)
+         [11] _make_buildings (res://src/world/valley_world.gd:484)
+         [12] _ready (res://src/world/valley_world.gd:106)
+         [13] _run (res://experiments/building_lab/saloon_b/render_frame.gd:123)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 196 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

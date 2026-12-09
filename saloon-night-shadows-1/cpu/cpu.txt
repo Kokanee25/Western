@@ -1,0 +1,16 @@
+saloon B in the valley: 6937 members, 49 lamps; 14606 collision bodies in the world
+gallery main: render CPU median 7.75 ms here, 5.04 at Sean's (x0.65); GPU 19.24 ms; 4901 draws
+bar_room_night main: render CPU median 8.32 ms here, 5.40 at Sean's (x0.65); GPU 20.24 ms; 5673 draws
+man_close main: render CPU median 5.08 ms here, 3.30 at Sean's (x0.65); GPU 18.08 ms; 1244 draws
+gallery t3: render CPU median 12.57 ms here, 8.17 at Sean's (x0.65); GPU 25.81 ms; 8117 draws
+bar_room_night t3: render CPU median 10.97 ms here, 7.13 at Sean's (x0.65); GPU 22.09 ms; 8279 draws
+man_close t3: render CPU median 6.08 ms here, 3.95 at Sean's (x0.65); GPU 19.35 ms; 2466 draws
+gallery t6: render CPU median 16.47 ms here, 10.70 at Sean's (x0.65); GPU 26.01 ms; 10813 draws
+bar_room_night t6: render CPU median 14.98 ms here, 9.74 at Sean's (x0.65); GPU 26.05 ms; 11127 draws
+man_close t6: render CPU median 7.49 ms here, 4.87 at Sean's (x0.65); GPU 16.58 ms; 3721 draws
+gallery bar: render CPU median 10.82 ms here, 7.03 at Sean's (x0.65); GPU 21.74 ms; 7311 draws
+bar_room_night bar: render CPU median 10.07 ms here, 6.55 at Sean's (x0.65); GPU 21.65 ms; 7460 draws
+man_close bar: render CPU median 4.88 ms here, 3.17 at Sean's (x0.65); GPU 6.46 ms; 1778 draws
+gallery t6bar: render CPU median 14.90 ms here, 9.69 at Sean's (x0.65); GPU 27.40 ms; 12533 draws
+bar_room_night t6bar: render CPU median 15.31 ms here, 9.95 at Sean's (x0.65); GPU 27.30 ms; 12921 draws
+man_close t6bar: render CPU median 8.13 ms here, 5.29 at Sean's (x0.65); GPU 17.39 ms; 4264 draws
