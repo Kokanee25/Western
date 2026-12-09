@@ -37,8 +37,8 @@ extends SceneTree
 ## after the valley's load; `chaos` (#1117, only by --scene=chaos, here or in the town): the gunfight,
 ## three sticks in the saloon, the store alight 15 s on (the town only: the valley has no fire), a line
 ## a second for --chaos-seconds=200 (the chaos playtest's slowdown, docs/reviews/2026-11-chaos-bench.md), (`load`: the bake, the scene, and the scene by part, ValleyWorld.load_ms).
-## `rr_crowd` (#1538, only by --scene=rr_crowd): the hard case, the Railroad Saloon on its pad at night with 60
-## civilians in it (--townsfolk=N for another count), you inside the upstairs back door (`_rr_crowd`).
+## `rr_crowd` (#1538, only by --scene=rr_crowd): the hard case, the Railroad Saloon on its pad at night full: its
+## cap's civilians in it (FrameBudget.room_caps, #1781; --townsfolk=60 for the old 60), you inside the upstairs back door (`_rr_crowd`).
 ## --townsfolk=N: N more townsfolk on Main Street (tools/valley/valley_townsfolk.gd), half near you
 ## and half far (--band=near|far: all in one band). --bodies: the collision bodies (Jolt's
 ## max_bodies counts them) by what owns them. tools/valley/bench_runs.py runs the counts and scenes
@@ -862,7 +862,7 @@ func _run_valley() -> void:
 		var lay_ms := 0.0
 		if s == "rr_crowd":
 			var tl := Time.get_ticks_usec()
-			made = await _rr_crowd(player, townsfolk if townsfolk > 0 else RR_CROWD)
+			made = await _rr_crowd(player, townsfolk if townsfolk > 0 else rr_crowd_default())
 			lay_ms = (Time.get_ticks_usec() - tl) / 1000.0
 		elif townsfolk > 0:
 			await physics_frame
@@ -1755,7 +1755,10 @@ func _stand(player: Node3D, at: Vector3, heading: float) -> void:
 ## door looking down the hall: a crowd that is all near and mostly seen, where the grid and the tier by sight
 ## save least. Every man a civilian's mind at his place, facing the room's middle.
 const RR_SPEC := "res://config/buildings/railroad_saloon.json"
-const RR_CROWD := 60
+## The room's count: its cap (FrameBudget.room_caps, #1781) unless --townsfolk=N (60 the old hard case).
+static func rr_crowd_default() -> int:
+	var fb: Variant = load("res://config/frame_budget.tres")
+	return int(fb.room_caps.get(&"railroad_saloon", 60))
 
 
 func _rr_crowd(player: Node3D, n: int) -> Array:

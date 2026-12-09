@@ -374,6 +374,27 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    night +56 ~6.8: more cores can't reach 4.0 while a man's tick is node and engine work on the main thread. D (a
    crowd budget) to Sean: #1773.
 
+19. **The whole frame in a crowd** (#1781; Sean's D-else-F on #1773). **Measured (2026-12-09): neither fits on the main-thread
+   renderer; F's caps proposed at the render thread's numbers, for Sean (#1783).** `perf_bench --heads-ab=K,...`: in one game,
+   balanced blocks with K of the scene's added men out of the tree (as the roster's `_gone`/`_bring`), the frame, p99, max, the
+   people, render CPU and draws at each count (run against run the workspace drifted 1.4×: the player standing still 2.07 vs
+   2.37 ms; the probe 748 vs 1,120 us). Render CPU on a GPU pod (RTX 2000 Ada, EPYC 9354, probe scale 0.766; $0.10): the drawn
+   valley doesn't fit the workspace's 15 GB under lavapipe (killed twice on load). **The Silver Spike** (headless sim, a game at
+   ~1.4× the reference, ×0.88; the first game at the reference cross-checks at 40: 13.9/14.0), at Sean's: sim 9.2 empty, 10.8
+   at 10, 11.8 at 20, 12.8 at 30, 14.0 at 40, 16.4 at 60; render CPU 6.9-7.5 from 20 to 60 (draws 8,700-9,500, ~flat); **the
+   whole frame 15.8 empty, 20.0 at 30, 21.2 at 40, 23.4 at 60**. **Night +56** (the extras on Main Street): sim 11.8 at +0,
+   13.3 +14, 15.0 +28, 17.5 +42, 18.0 +56; render CPU 4.4-5.0 (draws 6,100-6,700); **the whole frame 16.2 at +0, 23.0 at
+   +56**. Headless runs alone (×0.63; p99/max here): rr_crowd 60 26.1 ms (p99 43.3, max 47.6), night +56 21.8 (38.0, 89.8).
+   **Saloon B's fight** (headless, seeds 1-2, the gate): 4 of 6 under; the two over ran with the machine ~50% slow (their calm
+   second 5.3 ms against 3.2-3.8) with single spikes (blood 89 ms, the prepare's summed 174); frame means 13.7-18.0 here, p95
+   20-27. Its render CPU not taken. So **D is out** (nothing is left for the people) and **F can't fit by heads** with the
+   renderer as the game has it: the empty saloon and the town's own 28 at night are over 14. With the renderer on its own
+   thread (more-cores step 7; +1.6 ms here of queue cost headless, render off the main thread) the Silver Spike fits at ~30
+   (~13.8) and the night at ~+11 (~14.0). In: `FrameBudget.room_caps` {railroad_saloon: 30} and `town_cap` 39, PROPOSED;
+   `tests/test_crowd_frame.gd` holds the book to them (today saloon B holds 9 at most, the hotel 5); rr_crowd fills the room to
+   the cap unless `--townsfolk=60`. **Next:** Sean's F3 in the Silver Spike with the render thread off and on (#1711, #1783);
+   E (a man's tick native) after the slice, #1784.
+
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there
 (the review's finding 7).
