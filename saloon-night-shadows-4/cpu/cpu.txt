@@ -1,0 +1,7 @@
+saloon B in the valley: 6937 members, 49 lamps; 14643 collision bodies in the world
+gallery new: render CPU median 0.94 ms here, 0.61 at Sean's (x0.65); GPU 0.00 ms; 6132 draws
+bar_room_night new: render CPU median 1.16 ms here, 0.75 at Sean's (x0.65); GPU 0.00 ms; 6802 draws
+man_close new: render CPU median 1.33 ms here, 0.86 at Sean's (x0.65); GPU 0.00 ms; 1393 draws
+gallery noshade: render CPU median 1.26 ms here, 0.82 at Sean's (x0.65); GPU 0.00 ms; 4856 draws
+bar_room_night noshade: render CPU median 1.48 ms here, 0.96 at Sean's (x0.65); GPU 0.00 ms; 4851 draws
+man_close noshade: render CPU median 2.31 ms here, 1.50 at Sean's (x0.65); GPU 0.00 ms; 740 draws
