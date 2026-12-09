@@ -196,13 +196,22 @@ static func noise() -> NoiseTexture2D:
 ## a texel every `px` metres. R where feet go: each way [a, b, weight] (Vector2s in the plane's metres)
 ## a band `width` wide, feathered at its sides, ways summed as chances (where several cross, more); G by
 ## a wall: inside each room's rect [x0, z0, x1, z1], within `wall_m` of its sides, less where feet go.
-static func traffic_image(size: Vector2, ways: Array, rooms: Array, px := 0.1, width := 0.75, wall_m := 0.5) -> Image:
+static func traffic_image(size: Vector2, ways: Array, rooms: Array, px := 0.1, width := 0.75, wall_m := 0.5, footfall: Image = null) -> Image:
 	var w := maxi(2, ceili(size.x / px))
 	var h := maxi(2, ceili(size.y / px))
 	var feet := PackedFloat32Array()
 	feet.resize(w * h)
 	feet.fill(0.0)
 	var hw := width * 0.5
+	# The feet baked from the town lived (#1760, Footfall: the same 10 cm cells from the plan's corner), in
+	# place of the guessed ways.
+	if footfall != null:
+		var fw := footfall.get_width()
+		var fh := footfall.get_height()
+		for j in mini(h, fh):
+			for i in mini(w, fw):
+				feet[j * w + i] = footfall.get_pixel(i, j).r
+		ways = []
 	for way: Array in ways:
 		var a: Vector2 = way[0]
 		var b: Vector2 = way[1]

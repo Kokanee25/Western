@@ -208,9 +208,14 @@ func test_face_the_kid_down_and_he_backs_off_and_the_storekeeper_thanks_you() ->
 	check(not b.agenda.is_empty() and b.agenda.all(func(s: Dictionary) -> bool: return s.do != &"harass"), "and gives up leaning on the storekeeper")
 	check_eq(_keeper().helped_by, player, "the storekeeper saw who ran him off")
 	player.revolver().toggle_holster()
-	# In off the doorstep (#1778): stood in the store's one door he blocked the Kid's way out, so the Kid
-	# waited there and the storekeeper never saw you clear of him (red on main since #1742/#1774).
-	_put_player(town.places.at(&"store_door") + TownLayout.facing_toward(&"Store", Vector3(1.5, 0, 2.0)), 0.0)
+	# Out of the doorway to let him by, as you would: he leaves through it, and where his shoulder
+	# sent a man stood in it (in the store or out behind its front wall) hung on a few centimetres of
+	# his step (#1728's walks: main went red on it); the thanks is what's tested here.
+	var in_door := town.places.at(&"store_door") + TownLayout.facing_toward(&"Store", Vector3(0, 0, -0.5))
+	var aside := in_door.lerp(_keeper().body.global_position, 0.35)
+	aside.y = in_door.y
+	_put_player(aside, 0.0)
+	_look_at(_keeper().body.global_position + Vector3.UP * 1.5)
 	var thanked := await wait_until(func() -> bool: return _keeper().thanked, 60 * 25)
 	check(thanked, "and thanks you once he's gone (%s)" % str(lines.slice(-4)))
 
