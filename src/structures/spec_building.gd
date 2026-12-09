@@ -1224,9 +1224,19 @@ func _floor(f: Dictionary, breaks: Array) -> void:
 	while b < l1 - 0.02:
 		var b1 := minf(b + bw, l1)
 		if fmix.y > 0.0:
-			b1 = minf(b + PropKit.mixed_boards(bw, fmix, "%s/%d" % [id, row], prev)[0], l1)
-			if l1 - b1 < fmix.x * 0.5:
-				b1 = l1
+			# (A sole's blocking a row of its own, as the even rows met it: the rows laid up to its edge as to
+			# the floor's, so none straddles it and carries its wall, #1725.)
+			var end := l1
+			var at_sole := false
+			for sz: Array in soles:
+				if absf(b - float(sz[0])) < 0.005:
+					end = minf(end, float(sz[1]))
+					at_sole = true
+				elif float(sz[0]) > b + 0.005:
+					end = minf(end, float(sz[0]))
+			b1 = end if at_sole else minf(b + PropKit.mixed_boards(bw, fmix, "%s/%d" % [id, row], prev)[0], end)
+			if end - b1 < fmix.x * 0.5:
+				b1 = end
 		var on_sole := false
 		for sz: Array in soles:
 			on_sole = on_sole or (b > float(sz[0]) - 0.005 and b1 < float(sz[1]) + 0.005)
