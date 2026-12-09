@@ -3094,8 +3094,8 @@
 		"bounce": {
 			"rooms": false,
 			"fill": {
-				"gain": 0.8,
-				"_doc": "#1768: the night fill from its lamps at 0.8 for RoomLightTuning's 4 (the whole building's forty lamps fill one probe: at 4 it was 0.55, over every lamp's own light a few metres off, and the room read lit wall to wall); ~0.08 now, the dark between the pools the room's"
+				"gain": 0.55,
+				"_doc": "#1768: the night fill from its lamps at 0.55 for RoomLightTuning's 4 (the whole building's forty lamps fill one probe: at 4 it was 0.55, over every lamp's own light a few metres off, and the room read lit wall to wall); ~0.12 now, the dark between the pools the room's"
 			},
 			"_doc": "B2 (docs/briefs/bounce-light.md, #1611): RoomLight's fill from the room's own light: each probe's ambient from its lamps' light on its surfaces (and its windows' by day), its albedo and enclosure, the fills above its floors (RoomLightTuning `fill_*`); `rooms` false: its lamps bounce as before"
 		},
@@ -3108,10 +3108,10 @@
 		"window_day": 14.0,
 		"day_fill": 0.32,
 		"lamps": {
-			"_doc": "#1768 (Sean 2026-12-09: pools of lamplight with real dark between, not lit wall to wall): every lamp in the building falls off as the inverse square (`falloff` 2; the engine's 1.2 over 6-7 m ran a dozen lamps into one level), reaching `reach` of its range, at `energy` times its own so the pools stay as bright under the lamps",
+			"_doc": "#1768 (Sean 2026-12-09: pools of lamplight with real dark between, not lit wall to wall): every lamp in the building falls off as the inverse square (`falloff` 2; the engine's 1.2 over 6-7 m ran a dozen lamps into one level), reaching `reach` of its range, at `energy` times its own so the pools under them are as bright as before (round 1 at x1.4: the dark came, but the pools went dim with it)",
 			"falloff": 2.0,
 			"reach": 0.75,
-			"energy": 1.4
+			"energy": 3.0
 		}
 	},
 	"materials": {
