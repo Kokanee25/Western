@@ -3495,7 +3495,10 @@ func _mocap_now(delta: float) -> Dictionary:
 	if not c.is_empty():
 		_mocap_last = c
 		_mocap_w = move_toward(_mocap_w, 1.0, delta * 5.0)
+		var ph0 := _gait_phase
 		_gait_phase = fmod(_gait_phase + delta * move_speed / float(c.stride) * TAU, TAU)
+		if Footfall.on:
+			_footfall(ph0)
 	else:
 		_mocap_w = move_toward(_mocap_w, 0.0, delta * 5.0)
 		c = _mocap_last if _mocap_w > 0.0 else {}
@@ -3707,12 +3710,22 @@ func gait_stride() -> float:
 	return float({&"walk": 1.3, &"run": 2.2, &"limp": 0.9, &"crawl": 0.5}.get(gait, 1.3)) * burden.step_scale()
 
 
+## A foot down (#1760, Footfall's recorder, on only for a recording run): each half turn of his stride's
+## phase, the foot on that side, half a stance off his line.
+func _footfall(ph0: float) -> void:
+	if floori(_gait_phase / PI) != floori(ph0 / PI):
+		Footfall.plant_world(global_position + global_basis.x * (0.11 if _gait_phase < PI else -0.11))
+
+
 func _gait_overlay(delta: float) -> Dictionary:
 	var out := {}
 	if gait == &"" or move_speed < 0.05:
 		return out
 	var stride := gait_stride()
+	var ph0 := _gait_phase
 	_gait_phase = fmod(_gait_phase + delta * move_speed / stride * TAU, TAU)
+	if Footfall.on:
+		_footfall(ph0)
 	var s := sin(_gait_phase)
 	var c := cos(_gait_phase)
 	var aiming := pose == &"aim" or pose == &"crouch_aim" or pose == &"prone_aim"

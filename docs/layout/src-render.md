@@ -324,6 +324,20 @@ sources and `use.smoking`, tobacco up the walls), all by age and cut by `use.cle
 wear atlas waits for M3/M4). M3-M4 the floors', furniture's and chips. **Debug view:** `wear_debug` N (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust,
 8 bands, 9 use) as light over a dark grey: bridge `wear_debug N`, any run `-- --wear-debug=N`.
 
+**Footfall** (#1760; `Footfall`, `src/render/footfall.gd`; `tools/footfall.gd` + `footfall_run.gd`; dials
+`config/footfall.json`; `tests/test_footfall.gd`): the plan map's R (feet) is the town lived, not a guess. `tools/footfall.sh
+[--days=100] [--seed=1] [--only=saloon_b,undertaker] [--proposed=0]` (~2 min for 100 days; **re-run after rooms, furniture
+or routines change**, then commit `assets/textures/footfall/`): the social lab's town (the game's schedules, `--proposed`
+people in, Harlan away, no verbs) a quarter hour a step; each building in the valley with a spec built alone with its
+dressing, each level's cells asked of the physics (a 0.2 m man, shin to chest); every visit walked by A* from a door (a
+visitor's the front's or the corner's) round what's in the way, his own line each time, stood/leant/sat/worked a step's
+worth (`dwell_rate`), work rounds between the work points; stairs and the cellar's stair join levels. Baked a floor
+(`bake_floor`: a boot's blur, plants a day x the spec's `use.years`, `1-exp(-(x/plants_full)^ease_power)`) to
+`assets/textures/footfall/<spec>_<level>.png`; `WearContext._plan` reads the ground floor's (`Footfall.feet_of`; `footfall`
+true), else the guessed ways. Debug view: `docs/screenshots/footfall/<spec>_<level>.png` (false colour, furniture grey);
+`python3 tools/footfall_sheet.py` the sheet; `build/footfall/report.md` visits a building and what's thin. From bodies:
+`-- --footfall` turns the recorder on, `Footfall.watch(building)`, and HumanBody's gait plants each foot (`plant_world`).
+
 **Instance uniforms** (`InstanceUniforms`, #1260): every instance whose material declares an `instance uniform` holds 16
 slots of the global shader buffer, set or not, seen or not. Forward+ on Vulkan gives 65,536 slots; the Compatibility
 renderer (OpenGL, and the fallback when Vulkan is missing, as on a bare cloud box) keeps it in a uniform block capped at

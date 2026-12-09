@@ -75,7 +75,10 @@ func test_the_plan_map_is_seeded_and_keeps_the_traffic() -> void:
 	var again := WearContext.build(b)
 	check(again.plan.get_data() == c.plan.get_data(), "built again it is the same map")
 	var tw: Dictionary = b.call(&"traffic_ways")
-	var tm := MaterialLibrary.traffic_image(tw.size, tw.ways, tw.rooms)
+	# (Its feet are the town's footfall since #1760: the undertaker's floor is baked.)
+	var feet := Footfall.feet_of(String(b.get(&"spec_path")))
+	check(feet != null and c.footfall, "the undertaker's feet are Footfall's bake, not the guess")
+	var tm := MaterialLibrary.traffic_image(tw.size, tw.ways, tw.rooms, WearContext.PLAN_PX, 0.75, 0.5, feet)
 	check(tm.get_size() == c.plan.get_size(), "the size of the traffic map")
 	var diff := 0
 	var damp := 0
@@ -87,7 +90,7 @@ func test_the_plan_map_is_seeded_and_keeps_the_traffic() -> void:
 				diff += 1
 			if p.b > 0.05:
 				damp += 1
-	check(diff == 0, "R and G are the traffic map's (%d texels differ)" % diff)
+	check(diff == 0, "R and G are the traffic map's, with the baked feet (%d texels differ)" % diff)
 	check(damp > 20, "damp inside the doors and under the windows (%d texels)" % damp)
 	# On the building's own materials: the plan, the sources and openings, the dust.
 	var mats: Dictionary = b.get(&"_lib_mats")
