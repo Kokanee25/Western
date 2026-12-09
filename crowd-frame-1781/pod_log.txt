@@ -1,0 +1,71 @@
+pod: 0s packages
+pod: 16s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX 2000 Ada Generation, 595.91.07, 16380 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.91.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.91.07
+libnvidia-glsi.so.595.91.07
+libnvidia-glvkspirv.so.595.91.07
+libnvidia-gpucomp.so.595.91.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.91.07
+libnvidia-present.so.595.91.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.91.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.91.07
+libnvidia-tls.so.595.91.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.91.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.91.07
+## cpu
+64
+model name	: AMD EPYC 9354 32-Core Processor
+pod: 16s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 19s screen :42 up
+pod: 19s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 30s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=rr_crowd --seconds=10 --no-ablate --heads-ab=10,20,30,40 --ab-blocks=8 --out=/job/out/rr.json  (344.9 s)
+== rr_crowd: avg 78.93 ms (13 fps), p99 89.55 ms, max 728.4 ms; render cpu 13.59 ms, draw calls 14112, objects in frame 17019
+   main thread: process 2.16 ms, physics 16.51 ms a frame (1.00 ticks, 600 frames)
+   budget (ms at 3.25 GHz): people 6.85/4.0 OVER  physics 1.77/2.0  structures 0.48/1.0  fire_effects 0.00/2.0  render_cpu 8.83/4.0 OVER  else 33.36/1.0 OVER  total 51.30/14.0 OVER
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=night --townsfolk=56 --seconds=10 --no-ablate --heads-ab=14,28,42,56 --ab-blocks=8 --out=/job/out/night.json  (244.8 s)
+== night: avg 55.05 ms (18 fps), p99 62.01 ms, max 236.1 ms; render cpu 7.00 ms, draw calls 6916, objects in frame 9797
+   main thread: process 2.04 ms, physics 11.42 ms a frame (1.00 ticks, 600 frames)
+   budget (ms at 3.25 GHz): people 3.94/4.0  physics 1.55/2.0  structures 0.43/1.0  fire_effects 0.00/2.0  render_cpu 4.55/4.0 OVER  else 25.31/1.0 OVER  total 35.78/14.0 OVER
+pod: 620s done (0)
