@@ -11,7 +11,8 @@
     "test_native.gd",
     "test_test_shards.gd",
     "test_test_map.gd",
-    "test_docs_size.gd"
+    "test_docs_size.gd",
+    "test_old_street_guard.gd"
   ],
   "groups": {
     "canary": [

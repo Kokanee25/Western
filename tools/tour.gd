@@ -1,8 +1,9 @@
 extends SceneTree
 ## The camera tour (docs/briefs/review-tools.md item "tour video"): a fixed, smooth 30-second path
-## through the town, so every build has a video Sean can watch on his phone. Down the street at
-## golden hour, past the store, up to the saloon and in, the card table, the bar while night
-## falls, and out into the street at night. Run under Movie Maker so every frame is written:
+## through the valley's town (#1753: never the old street), so every build has a video Sean can watch
+## on his phone. Down Main Street at golden hour, up to saloon B and in, across its bar room while
+## night falls, and out into the street at night. Only the saloon's part of the valley is built
+## (ValleyRegion, 60 m: #1615). Run under Movie Maker so every frame is written:
 ##
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver vulkan \
 ##       --resolution 1280x720 --fixed-fps 30 --write-movie build/tour/frame.png \
@@ -18,24 +19,21 @@ extends SceneTree
 ## --start=S begins S seconds in (previews).
 
 const SECONDS := 30.0
-## The path: [time s, eye position, looking at, hour]. Catmull-Rom through the points, the hour
-## eased between them.
+## The path: [time s, eye position, looking at, hour], in saloon B's space (x along its front from
+## its east corner, z back from Main Street, its floor at 0.95). Catmull-Rom through the points, the
+## hour eased between them.
+const LOT := "saloon"
 const PATH := [
-	[0.0, Vector3(30.0, 1.7, -9.5), Vector3(-20.0, 2.5, -9.0), 17.6],
-	[5.0, Vector3(16.0, 1.7, -8.0), Vector3(-20.0, 2.0, -10.0), 17.62],
-	[9.0, Vector3(7.5, 1.7, -5.5), Vector3(2.0, 2.0, 0.5), 17.65],
-	[12.5, Vector3(7.5, 1.7, -12.5), Vector3(7.0, 2.0, -18.0), 17.68],
-	[15.5, Vector3(7.0, 1.65, -18.6), Vector3(8.0, 1.3, -24.0), 17.7],
-	[19.0, Vector3(10.6, 1.5, -22.3), Vector3(9.4, 0.9, -21.0), 19.0],
-	[23.0, Vector3(6.6, 1.6, -21.0), Vector3(3.0, 1.4, -23.5), 23.2],
-	[26.5, Vector3(7.0, 1.7, -18.2), Vector3(7.0, 1.6, -10.0), 23.4],
-	[30.0, Vector3(5.0, 1.8, -10.5), Vector3(-20.0, 2.5, -9.0), 23.5],
+	[0.0, Vector3(34.0, 1.8, -11.0), Vector3(-30.0, 3.0, -8.0), 17.6],
+	[5.0, Vector3(22.0, 1.8, -10.0), Vector3(-30.0, 2.5, -6.0), 17.62],
+	[9.0, Vector3(13.0, 1.8, -6.5), Vector3(9.0, 2.6, 0.0), 17.65],
+	[12.5, Vector3(10.74, 2.5, -2.0), Vector3(10.74, 2.6, 3.0), 17.68],
+	[15.5, Vector3(10.74, 2.65, 2.6), Vector3(4.05, 2.6, 10.5), 17.7],
+	[19.0, Vector3(6.5, 2.65, 7.5), Vector3(2.5, 2.2, 11.0), 19.0],
+	[23.0, Vector3(1.2, 2.65, 12.3), Vector3(8.34, 2.4, 3.5), 23.2],
+	[26.5, Vector3(10.74, 2.65, 2.2), Vector3(10.74, 2.4, -8.0), 23.4],
+	[30.0, Vector3(12.0, 1.9, -9.5), Vector3(-30.0, 3.0, -8.0), 23.5],
 ]
-
-## The path was laid out on the old street (the saloon across it, turned round): its stop at the
-## store and its stops at and in the saloon move with them, as screenshots.gd's views do.
-const STORE_STOPS := [2]
-const SALOON_STOPS := [3, 4, 5, 6, 7]
 
 ## Frames a second of the video (run with --fixed-fps 30 so each frame is this much game time).
 const FPS := 30.0
@@ -43,6 +41,7 @@ const FPS := 30.0
 var _camera: Camera3D
 var _path := []
 var _clock: Node
+var _building: Node3D
 var _frame := 0
 var _stop_at := -1
 
@@ -68,6 +67,11 @@ func _initialize() -> void:
 	settings.autosave = false
 	if render != Vector2i.ZERO:
 		settings.internal_resolution = render
+	settings.set_world(&"valley")
+	var cams := []
+	for p: Array in PATH:
+		cams.append(p[1])
+	load("res://src/world/valley_region.gd").for_render(LOT, cams)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -77,20 +81,28 @@ func _initialize() -> void:
 		if c:
 			c.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var street := main.find_child("TestStreet", true, false) as Node3D
-	_clock = street.get_node(^"DayCycle")
+	var street := main.find_child("Valley", true, false) as Node3D
+	_clock = street.find_child("DayCycle", true, false)
 	_clock.set_physics_process(false)  # the tour sets the hour itself
 	var player := street.get_node(^"Player")
 	player.input_enabled = false
-	player.global_position = Vector3(60.0, 0.0, 40.0)  # out of the way, out of shot
+	player.global_position = Vector3(0.0, -50.0, 0.0)  # out of the way, out of shot
+	player.set_physics_process(false)
+	for w in player.get(&"weapons"):
+		w.visible = false
+	# The valley's place names (its markers' labels) are a map's, not the picture's.
+	for l in street.find_children("*", "Label3D", true, false):
+		l.visible = false
+	_building = street.get(&"buildings").get(LOT)
+	# The camera walks through the saloon's doors: their leaves set aside, as the labs' inside views.
+	for m in _building.get_members():
+		if String(m.member_id).contains("/door_"):
+			_building.unbatch(m)
+			m.visible = false
 	if light:
 		var env: Environment = load("res://src/debug/look_preset.gd").environment(self)
 		env.volumetric_fog_enabled = false
 		env.ssao_enabled = false
-	# The gang rides in at once, so the street has them in it.
-	var town := street.get_node_or_null(^"TownLife")
-	if town:
-		town.bring_gang()
 	_camera = Camera3D.new()
 	_camera.name = "TourCamera"
 	street.add_child(_camera)
@@ -118,17 +130,13 @@ func _step() -> void:
 		quit()
 
 
-## PATH as the town stands now (config/town.json).
-static func laid_out() -> Array:
-	var shots = load("res://tools/screenshots.gd")
+## PATH in the world: through the saloon's building as it stands.
+func laid_out() -> Array:
 	var out := []
-	for k in PATH.size():
-		var p: Array = (PATH[k] as Array).duplicate()
-		var view := "store_front_noon" if k in STORE_STOPS else ("saloon_night" if k in SALOON_STOPS else "")
-		if view != "":
-			var move: Transform3D = shots._view_move(view)
-			p[1] = move * (p[1] as Vector3)
-			p[2] = move * (p[2] as Vector3)
+	for p0: Array in PATH:
+		var p := p0.duplicate()
+		p[1] = _building.to_global(p[1])
+		p[2] = _building.to_global(p[2])
 		out.append(p)
 	return out
 
