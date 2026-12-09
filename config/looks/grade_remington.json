@@ -1,60 +1,68 @@
 {
  "name": "period grade A: Remington",
- "about": "#1746, docs/concept/look-bible/ (Remington's nocturnes and his hard-sun desert pictures, Russell's saloon): deep brown-black shadows lifted only a touch toward umber, lamp-gold highlights, colour kept but the oranges and the screen blues pulled back, a firm S of contrast; at night the room's fill down so the lamps' pools stand in real dark. Under the real look only, with Settings.period_grade \"remington\" (LightLooks.GRADES); off by default until Sean picks.",
+ "about": "#1746, docs/concept/look-bible/ (Remington's nocturnes and his hard-sun desert pictures, Russell's saloon): deep brown-black shadows lifted only a touch toward umber, lamp-gold highlights, colour kept but the oranges and the screen blues pulled back, a firm S of contrast; at night the room's fill down so the lamps' pools stand in real dark. Under the real look only, with Settings.period_grade \"remington\" (LightLooks.GRADES); Sean picked A (2026-12-09) and asked for it about three times stronger: shadows sink to a warm brown-black, the sky fades to a warmer, paler, aged blue (blue_tint), a vignette and fine grain. Off by default until he approves the stronger A's sheet.",
  "values": {
   "grade.strength": 1.0,
   "grade.black_tint": [
    1,
-   0.86,
-   0.7,
-   1.0
+   0.72,
+   0.46,
+   1
   ],
-  "grade.blue_pull": 0.45,
-  "grade.white": 0.96,
-  "grade.white_knee": 0.8,
-  "finish.grain": 0.025
+  "grade.blue_pull": 0.6,
+  "grade.blue_tint": [
+   0.88,
+   0.98,
+   1.14,
+   1
+  ],
+  "grade.blue_width": 55.0,
+  "grade.white": 0.9,
+  "grade.white_knee": 0.68,
+  "finish.grain": 0.06,
+  "finish.vignette": 0.6
  },
  "day_values": {
-  "grade.saturation": 0.9,
-  "grade.orange_pull": 0.05,
+  "grade.saturation": 0.72,
+  "grade.orange_pull": 0.15,
   "grade.shadow_tint": [
    1,
-   0.9,
-   0.76,
-   1.0
-  ],
-  "grade.shadow_amount": 0.7,
-  "grade.highlight_tint": [
-   1.1,
-   1.0,
    0.8,
-   1.0
+   0.58,
+   1
   ],
-  "grade.highlight_amount": 0.55,
-  "grade.contrast": 0.4,
-  "grade.black": 0.02,
-  "finish.vignette": 0.3
+  "grade.shadow_amount": 1.0,
+  "grade.highlight_tint": [
+   1.16,
+   1.0,
+   0.74,
+   1
+  ],
+  "grade.highlight_amount": 0.9,
+  "grade.contrast": 0.8,
+  "grade.black": 0.035,
+  "finish.vignette": 0.6
  },
  "night_values": {
-  "grade.saturation": 0.92,
-  "grade.orange_pull": 0.12,
+  "grade.saturation": 0.75,
+  "grade.orange_pull": 0.3,
   "grade.shadow_tint": [
-   0.97,
-   1.0,
-   0.88,
-   1.0
+   1,
+   0.8,
+   0.58,
+   1
   ],
-  "grade.shadow_amount": 0.6,
+  "grade.shadow_amount": 1.0,
   "grade.highlight_tint": [
-   1.12,
+   1.14,
    1.0,
-   0.78,
-   1.0
+   0.72,
+   1
   ],
-  "grade.highlight_amount": 0.6,
-  "grade.contrast": 0.35,
-  "grade.black": 0.015,
-  "finish.vignette": 0.4,
+  "grade.highlight_amount": 0.9,
+  "grade.contrast": 0.75,
+  "grade.black": 0.03,
+  "finish.vignette": 0.65,
   "building.saloon.night_ambient": 0.12
  }
 }
