@@ -287,6 +287,49 @@ func test_the_native_pose_is_the_scripts() -> void:
 	print("  native pose against the script's, worst: %s" % worst_all)
 
 
+## A native man's leans summed from the keys the lists have (`HumanBody.sparse_leans`, sixty-people step 18,
+## #1762) against the joint-by-joint sums: the same numbers, -0 and a key that's no joint included, and the
+## five men on their clips (one gesturing) end the same, 0.0 apart.
+func test_the_sparse_leans_are_the_full_sums() -> void:
+	var man := _man("SL", Vector3.ZERO, 61)
+	await physics_frames(2)
+	var lists := [{&"head": Vector3(0, 10, -0.0), &"no_such_joint": Vector3(1, 1, 1)},
+			{&"head": Vector3(0.1, -0.0, 0.3), &"forearm_r": Vector3(20, 0, 5)}, {},
+			{&"chest": Vector3(-0.0, -0.0, -0.0)}, {&"chest": Vector3(1e-7, 3, 0), &"head": Vector3(1e8, 0, 0)}]
+	var full := PackedVector3Array()
+	for sid: StringName in man.pivots:
+		var v: Vector3 = (lists[0] as Dictionary).get(sid, Vector3.ZERO)
+		for k in range(1, lists.size()):
+			v = v + (lists[k] as Dictionary).get(sid, Vector3.ZERO)
+		full.append(v)
+	var sparse := man._leans_packed(lists)
+	check_eq(sparse.size(), full.size(), "a sum for every joint")
+	var same := true
+	for i in full.size():
+		for c in 3:
+			# (bit for bit: the sign of a zero too)
+			if var_to_bytes(sparse[i][c]) != var_to_bytes(full[i][c]):
+				same = false
+	check(same, "the same sums, bit for bit (%s against %s)" % [sparse, full])
+	man.queue_free()
+	if HumanBody.pose_core == null:
+		return
+	Settings.library_motion = true
+	Settings.people_threads = true
+	HumanBody.native_pose = true
+	HumanBody.sparse_leans = true
+	await _run_lib()  # (the first in a process isn't the same as the next)
+	var on: Array = await _run_lib()
+	HumanBody.sparse_leans = false
+	var off: Array = await _run_lib()
+	HumanBody.sparse_leans = true
+	var worst := 0.0
+	for i in on.size():
+		for j in on[i].size():
+			worst = maxf(worst, _worst(on[i][j], off[i][j]))
+	check_eq(worst, 0.0, "the five men end the same either way")
+
+
 ## The look's maths native (`Senses.look_core`, sixty-people step 16) against the script's, over the
 ## six wounded men of `_run` looking at each other for 1.5 s: what each standing man makes of every
 ## other standing (his awareness, seen, the time his looks took in) and his bones, exactly the same.
