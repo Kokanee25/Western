@@ -111,6 +111,7 @@ func test_the_real_look_has_its_own_light() -> void:
 	LightFinish.dials = LightFinish.DEFAULTS.duplicate()
 	LookPreset.defaults.clear()
 	var was := Settings.real_look
+	var was_grade := Settings.period_grade
 	var street: Node3D = load("res://scenes/test_street.tscn").instantiate()
 	street.get_node(^"TownLife").set(&"gang_arrives", 99999.0)
 	add_child(street)
@@ -129,6 +130,7 @@ func test_the_real_look_has_its_own_light() -> void:
 	LightLooks.pick(get_tree(), 0)
 	check_near(LookPreset.get_value(get_tree(), A), game_night[A], 0.001, "painted again: put back")
 	Settings.real_look = was
+	Settings.period_grade = was_grade
 	LightLooks.pick(get_tree(), 1)
 	LightLooks.current = 0
 	street.free()
@@ -224,7 +226,10 @@ func test_the_period_grade_dials() -> void:
 	d.blue_tint = Color(0.88, 0.98, 1.14)
 	var aged := LightGrade.grade(sky, d)
 	check(aged.b > aged.r and aged.s < 0.7 * sky.s, "pulled toward a pale aged blue, not grey (%s)" % aged)
+	d.blue_lift = 0.3
+	check(LightGrade.grade(sky, d).v > aged.v, "and paler with blue_lift")
 	d.blue_tint = Color.WHITE
+	d.blue_lift = 0.0
 	var wood := Color(0.6, 0.4, 0.25)
 	check(LightGrade.grade(wood, d).is_equal_approx(wood), "the wood's colour kept")
 
@@ -232,7 +237,7 @@ func test_the_period_grade_dials() -> void:
 ## Each period grade's file sets only addresses LookPreset knows, every one put back by today's,
 ## and none is in force by default (Sean picks).
 func test_the_period_grade_files() -> void:
-	check_eq(Settings.period_grade, "", "no period grade by default")
+	check_eq(Settings.DEFAULT_PERIOD_GRADE, "remington", "grade A by default (Sean, #1758)")
 	var groups := ["grade", "finish", "building", "room", "lamps", "real", "day", "env"]
 	var all := LightLooks.addresses()
 	for g: String in LightLooks.GRADES:
@@ -256,6 +261,7 @@ func test_a_period_grade_is_laid_over_the_real_light() -> void:
 	LightFinish.dials = LightFinish.DEFAULTS.duplicate()
 	LookPreset.defaults.clear()
 	var was := Settings.real_look
+	var was_grade := Settings.period_grade
 	var street: Node3D = load("res://scenes/test_street.tscn").instantiate()
 	street.get_node(^"TownLife").set(&"gang_arrives", 99999.0)
 	add_child(street)
@@ -279,6 +285,7 @@ func test_a_period_grade_is_laid_over_the_real_light() -> void:
 		check_near(float(LightGrade.dials.saturation), before, 0.01, "none: the game's back")
 		check_near(float(LightGrade.dials.white), 1.0, 0.001, "and no paper white")
 	Settings.real_look = was
+	Settings.period_grade = was_grade
 	LightLooks.pick(get_tree(), 1)
 	LightLooks.current = 0
 	street.free()
