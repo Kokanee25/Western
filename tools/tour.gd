@@ -25,14 +25,19 @@ const SECONDS := 30.0
 const LOT := "saloon"
 const PATH := [
 	[0.0, Vector3(34.0, 1.8, -11.0), Vector3(-30.0, 3.0, -8.0), 17.6],
-	[5.0, Vector3(22.0, 1.8, -10.0), Vector3(-30.0, 2.5, -6.0), 17.62],
-	[9.0, Vector3(13.0, 1.8, -6.5), Vector3(9.0, 2.6, 0.0), 17.65],
-	[12.5, Vector3(10.74, 2.5, -2.0), Vector3(10.74, 2.6, 3.0), 17.68],
-	[15.5, Vector3(10.74, 2.65, 2.6), Vector3(4.05, 2.6, 10.5), 17.7],
+	[5.0, Vector3(24.0, 1.8, -9.0), Vector3(-30.0, 2.5, -6.0), 17.62],
+	# In by the corner doors: the cut corner's diagonal from (10.36, 0) to (12.8, 2.44), its doors'
+	# middle (11.58, 1.22), the iron column on the corner (12.8, 0) in line with them; the curve
+	# crosses within 0.1 m of the doors' middle and ~0.9 m from the column (checked numerically).
+	[9.0, Vector3(11.6, 1.9, -5.0), Vector3(11.58, 2.6, 1.22), 17.65],
+	[12.5, Vector3(12.0, 2.6, -0.6), Vector3(9.0, 2.6, 3.8), 17.68],
+	[15.5, Vector3(10.4, 2.65, 3.0), Vector3(4.05, 2.6, 10.5), 17.7],
 	[19.0, Vector3(6.5, 2.65, 7.5), Vector3(2.5, 2.2, 11.0), 19.0],
 	[23.0, Vector3(1.2, 2.65, 12.3), Vector3(8.34, 2.4, 3.5), 23.2],
-	[26.5, Vector3(10.74, 2.65, 2.2), Vector3(10.74, 2.4, -8.0), 23.4],
-	[30.0, Vector3(12.0, 1.9, -9.5), Vector3(-30.0, 3.0, -8.0), 23.5],
+	# Out the same way.
+	[26.0, Vector3(10.4, 2.65, 3.0), Vector3(12.6, 2.5, -1.5), 23.4],
+	[28.0, Vector3(12.0, 2.6, -0.6), Vector3(12.5, 2.2, -6.0), 23.45],
+	[30.0, Vector3(12.5, 1.9, -6.5), Vector3(-30.0, 3.0, -8.0), 23.5],
 ]
 
 ## Frames a second of the video (run with --fixed-fps 30 so each frame is this much game time).
@@ -68,6 +73,8 @@ func _initialize() -> void:
 	if render != Vector2i.ZERO:
 		settings.internal_resolution = render
 	settings.set_world(&"valley")
+	# No mission's start (its captions would be in the picture): a window's plain start asks them.
+	load("res://src/missions/missions.gd").forced = false
 	var cams := []
 	for p: Array in PATH:
 		cams.append(p[1])
