@@ -982,14 +982,14 @@ def _crumbs(rng, n, rx, rz, spread=0.07):
     return out
 
 
-def _crumbly(name, rx, rz, h, seed, at=(0.0, 0.0)):
+def _crumbly(name, rx, rz, h, seed, at=(0.0, 0.0), wob=0.2):
     """A heap of loose sawdust (#1757): a rounded cone, not a slumped lobe, its face gritty (fine, sharp bumps), its edge
     ragged and sunk into the flags so the crumbs round it carry the outline."""
     rng = random.Random(seed)
     ph = [rng.uniform(0, 6.28) for _ in range(9)]
 
     def rad(a_):
-        return 1.0 + 0.2 * (0.5 * math.sin(3 * a_ + ph[3]) + 0.3 * math.sin(5 * a_ + ph[4]) + 0.25 * math.sin(13 * a_ + ph[5]))
+        return 1.0 + wob * (0.5 * math.sin(3 * a_ + ph[3]) + 0.3 * math.sin(5 * a_ + ph[4]) + 0.25 * math.sin(13 * a_ + ph[5]))
 
     def f(u, v):
         x, z = (u - 0.5) * 2.5 * rx, (v - 0.5) * 2.5 * rz
@@ -1034,14 +1034,15 @@ def sawdust_heaps():
     # (#1757, U20's round 2: that mound read "flat orange-brown stains, hard outlines, no height": loose sawdust heaped 3.5 cm,
     # its top paler (`sawdust_damp`) and gritty, its outline broken into a rim of a few hundred crumbs; darker only at its
     # foot (`sawdust_soaked`, a low skirt showing round it) and a see-through damp patch on the flags under it (WetDamp).)
-    wet = [_crumbly("a", 0.13, 0.12, 0.036, 21), _crumbly("b", 0.075, 0.06, 0.02, 22, at=(0.12, 0.08))]
-    wet += _rim(rng, 200, 0.13, 0.12) + _rim(rng, 50, 0.075, 0.06, at=(0.12, 0.08))
-    foot = [_lobe("fa", 0.155, 0.145, 0.009, 23, rag=0.2, res=(26, 22)), _lobe("fb", 0.095, 0.08, 0.006, 24, at=(0.12, 0.08), rag=0.25, res=(18, 16))]
-    damp = merged("WetDamp", [_puddle("da", 0.2, 0.18, 25, y=0.0009), _puddle("db", 0.11, 0.08, 26, at=(0.14, 0.1), y=0.0008)])
+    # (#1757, U21's round 1: a dark soaked foot and damp rim round each read "spilled sawdust or vomit, dark speckled rims":
+    # no dark foot; the heap rounder, a little taller, its top paler and less orange; the damp a small patch off one side.)
+    wet = [_crumbly("a", 0.13, 0.12, 0.045, 21, wob=0.1), _crumbly("b", 0.07, 0.06, 0.022, 22, at=(0.12, 0.08), wob=0.1)]
+    wet += _rim(rng, 200, 0.13, 0.12) + _rim(rng, 50, 0.07, 0.06, at=(0.12, 0.08))
+    damp = merged("WetDamp", [_puddle("da", 0.1, 0.07, 25, at=(-0.13, -0.09), y=0.0009)])
     pale = [_lobe("a", 0.2, 0.13, 0.055, 31, rag=0.16), _lobe("b", 0.12, 0.08, 0.025, 32, at=(-0.13, 0.06)),
             _lobe("fan", 0.1, 0.16, 0.008, 33, at=(0.17, 0.0), rag=0.3)]
     pale += _crumbs(rng, 50, 0.22, 0.15)
-    metal.export_baked("sawdust_heaps", [(merged("Wet", wet), "sawdust_damp"), (merged("WetFoot", foot), "sawdust_soaked"), (damp, None),
+    metal.export_baked("sawdust_heaps", [(merged("Wet", wet), "sawdust_damp"), (damp, None),
                                          (merged("Pale", pale), "sawdust_dry")], size=1024, recalc_normals=True)
 
 
@@ -1295,6 +1296,24 @@ def linens():
                                   (merged("Pile", pile), "linen_white"), (merged("Satin", [satin, ruffle]), "satin")], size=1024, recalc_normals=True)
 
 
+def _text(name, body, size, x, y, z, align="LEFT", clip=None):
+    """A line of type (#1757): Blender's own font as a thin solid, its baseline at (x, y) on the plane z, facing +z;
+    `clip` drops every glyph past that x (dot leaders run to the price)."""
+    import bpy
+    cu = bpy.data.curves.new(name, "FONT")
+    cu.body, cu.size, cu.extrude, cu.align_x = body, size, 0.0003, align
+    cu.resolution_u = 2   # (a 1 cm letter needs few curve steps: at 12 the list was 177k triangles)
+    ob = bpy.data.objects.new(name, cu)
+    bpy.context.scene.collection.objects.link(ob)
+    me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    p = Part(name, smooth=False)
+    p.verts = [(v.co.x + x, v.co.y + y, v.co.z + z) for v in me.vertices]
+    p.faces = [list(f.vertices) for f in me.polygons if clip is None or max(me.vertices[i].co.x + x for i in f.vertices) < clip]
+    ob.to_mesh_clear()
+    bpy.data.objects.remove(ob)
+    return p
+
+
 def price_board():
     """The price list on its easel (N.price_board): three pine legs and a ledge, the undertaker's printed price list in a
     black frame stood on it: a cream sheet, its heading in big type over a double rule, the lines in small type (words, dot
@@ -1320,52 +1339,25 @@ def price_board():
                              box("r", [M, H - 2 * M, T], (W * 0.5 - M * 0.5, foot + H * 0.5, zc), bevel=0.006),
                              box("bt", [W - 2 * M, 0.008, 0.008], (0, foot + H - M - 0.004, zc + T * 0.5), bevel=0.002),
                              box("bb", [W - 2 * M, 0.008, 0.008], (0, foot + M + 0.004, zc + T * 0.5), bevel=0.002)])
-    rng = random.Random(31)
-    ink = []
-    zf = zc + T * 0.1 + 0.0012
-    L, R = -W * 0.5 + M + 0.03, W * 0.5 - M - 0.03
-    y = foot + H - M - 0.05
-    # The heading: one line of big capitals across, a smaller line under it, a double rule.
-    x = -0.2
-    for k in range(11):
-        w_ = 0.026 if k not in (3, 7) else 0.012
-        ink.append(box("h", [w_, 0.038, 0.001], (x + w_ * 0.5, y, zf)))
-        x += w_ + 0.011
-    y -= 0.045
-    x = -0.12
-    while x < 0.12:
-        w_ = rng.uniform(0.03, 0.06)
-        ink.append(box("s", [w_, 0.012, 0.001], (x + w_ * 0.5, y, zf)))
-        x += w_ + 0.012
-    y -= 0.026
-    ink += [box("r1", [R - L, 0.004, 0.001], (0, y, zf)), box("r2", [R - L, 0.0015, 0.001], (0, y - 0.007, zf))]
-    y -= 0.04
-    for text, tw in N.PRICE_LINES[1:]:
-        x = L
-        end = L + tw * 0.62
-        while x < end:
-            w_ = min(rng.uniform(0.018, 0.05), end - x)
-            ink.append(box("w", [w_, 0.0095, 0.001], (x + w_ * 0.5, y, zf)))
-            x += w_ + 0.009
-        x += 0.006
-        while x < R - 0.08:
-            ink.append(box("d", [0.0025, 0.0025, 0.001], (x, y - 0.0035, zf)))
-            x += 0.009
-        x = R - 0.065
-        for w_ in (0.008, 0.016, 0.004, 0.016):   # "$", the dollars, the point, the cents
-            ink.append(box("n", [w_, 0.011 if w_ != 0.004 else 0.003, 0.001], (x + w_ * 0.5, y if w_ != 0.004 else y - 0.004, zf)))
-            x += w_ + 0.004
+    # (#1757, U21's round 1: blocks of ink read "a redacted form or barcode": real type, Blender's own font, cut flat on
+    # the sheet: a heading, a line under it, the prices with dot leaders, the terms at the foot.)
+    zf = zc + T * 0.1 + 0.0011
+    L, R = -W * 0.5 + M + 0.025, W * 0.5 - M - 0.025
+    y = foot + H - M - 0.075
+    ink = [_text("h", "PRICE LIST", 0.062, 0.0, y, zf, "CENTER")]
+    y -= 0.036
+    ink.append(_text("s", "Coffins, Caskets & Funeral Furnishings", 0.019, 0.0, y, zf, "CENTER"))
+    y -= 0.018
+    ink += [box("r1", [R - L, 0.003, 0.0008], (0, y, zf)), box("r2", [R - L, 0.0012, 0.0008], (0, y - 0.006, zf))]
+    y -= 0.042
+    for (text, _tw), price in zip(N.PRICE_LINES[1:], N.PRICE_FIGURES):
+        ink.append(_text("w", text + " " + "." * 45, 0.021, L, y, zf, clip=R - 0.085))
+        ink.append(_text("n", price, 0.021, R, y, zf, "RIGHT"))
         y -= 0.046
-    y -= 0.01
-    ink.append(box("r3", [(R - L) * 0.4, 0.0025, 0.001], (0, y, zf)))
-    y -= 0.03
-    for row in range(2):
-        x = L + 0.03
-        while x < R - 0.03:
-            w_ = rng.uniform(0.012, 0.035)
-            ink.append(box("f", [w_, 0.006, 0.001], (x + w_ * 0.5, y, zf)))
-            x += w_ + 0.006
-        y -= 0.018
+    ink.append(box("r3", [(R - L) * 0.4, 0.002, 0.0008], (0, y + 0.012, zf)))
+    y -= 0.016
+    ink.append(_text("f", "Terms cash. Orders by telegraph", 0.015, 0.0, y, zf, "CENTER"))
+    ink.append(_text("g", "attended to day or night.", 0.015, 0.0, y - 0.019, zf, "CENTER"))
     board = merged("Board", [back, frame])
     metal.export_baked("price_board", [(merged("Easel", legs), "pine_raw"), (tilt(board), "ebonised"), (tilt(sheet), "paper"),
                                        (tilt(merged("Print", ink)), "ink_print")], size=1024, recalc_normals=True)

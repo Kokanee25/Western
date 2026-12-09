@@ -408,12 +408,13 @@ FINISHES = {
                     "rough": 0.9, "metal": 0.0, "wear": 0.3, "mottle": 0.8, "mottle_scale": 150.0, "flecks": 0.6},
     # (#1738, U20's critic: the soaked heaps under the table in `sawdust_melt` "dark, glossy, loaf-shaped: croissants, dung or
     # clotted blood; sawdust would be pale, loose, lower than the floor's tone"): sawdust thrown down and soaked, still sawdust's
-    # tan-brown, matte, coarse with chips. (#1757: darker, the wet foot of a paler heap now, `sawdust_damp` its top.)
+    # tan-brown, matte, coarse with chips. (#1757: darker; no longer drawn, the wet heaps are `sawdust_damp`.)
     "sawdust_soaked": {"kind": "coat", "color": (0.24, 0.14, 0.07), "under": (0.40, 0.27, 0.15), "rust": 0.0,
                        "rough": 0.93, "metal": 0.0, "wear": 0.3, "mottle": 0.9, "mottle_scale": 150.0, "flecks": 0.7, "grime": 0.4},
     # (#1757, U20's round 2: the soaked mound read "flat orange-brown stains"): a wet heap's top, sawdust only a little
     # darker than dry, gritty with flecks; the soak (`sawdust_soaked`) only at its foot.
-    "sawdust_damp": {"kind": "coat", "color": (0.50, 0.33, 0.16), "under": (0.66, 0.48, 0.27), "rust": 0.0,
+    # (U21's round 1 "orange blobs": less orange, nearer pine sawdust's buff.)
+    "sawdust_damp": {"kind": "coat", "color": (0.46, 0.37, 0.24), "under": (0.60, 0.51, 0.36), "rust": 0.0,
                      "rough": 0.92, "metal": 0.0, "wear": 0.35, "mottle": 0.9, "mottle_scale": 220.0, "flecks": 0.8},
     # (#1540) Broomcorn: the sewn broom's straws, straw-gold gone grey-brown at the worn foot.
     "broomcorn": {"kind": "coat", "color": (0.50, 0.38, 0.15), "under": (0.24, 0.18, 0.09), "rust": 0.0,

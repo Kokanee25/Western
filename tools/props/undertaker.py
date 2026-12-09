@@ -792,11 +792,11 @@ def sawdust(tag, size, part, wet):
     `sawdust_heaps`, ragged lobes and crumbs as melt_sawdust's.)"""
     w, d = size
     m = drawn(member("heap", "post", [w, 0.05, d], [0, 0.025, 0], wood="hay"), "sawdust_heaps", part)
-    if wet:  # (#1757) its soaked foot and the damp it left on the flags (see-through, as melt_sawdust's): draws, no member
-        m["dress"] = [baked("sawdust_heaps", "WetFoot"), {"look": "glass:damp", "draw": mesh("sawdust_heaps", "WetDamp")}]
+    if wet:  # (#1757) the damp it left on the flags beside it (see-through, as melt_sawdust's): draws, no member
+        m["dress"] = [{"look": "glass:damp", "draw": mesh("sawdust_heaps", "WetDamp")}]
     return prop(tag, "A heap of sawdust on the cellar floor (#1181, Sean's add-on; baked #1738): %s %.2f by %.2f m, %s. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % (
-        "loose sawdust thrown down under the table, dark and soaked at its foot, a damp patch on the flags round it" if wet else "pale, swept into a corner", w, d,
-        "heaped 3.5 cm, its edge broken into crumbs" if wet else "a low swept heap, a broom's fan of dust off one side"), [m], wood="hay")
+        "loose sawdust thrown down under the table, a damp patch on the flags beside it" if wet else "pale, swept into a corner", w, d,
+        "heaped 4.5 cm, its edge broken into crumbs" if wet else "a low swept heap, a broom's fan of dust off one side"), [m], wood="hay")
 
 
 def sawdust_wet():
@@ -958,6 +958,8 @@ PRICE_FOOT = 0.78
 PRICE_LINES = (("head", 0.46), ("Pine coffin", 0.22), ("Stained coffin", 0.24), ("Walnut, plate and handles", 0.38),
                ("Rosewood casket", 0.3), ("Child's, white", 0.26), ("Shroud", 0.16), ("Ice and laying out", 0.34),
                ("Hearse, one horse", 0.32), ("Hearse, two", 0.24))   # each line's text width (m) on the board (the chalk's)
+PRICE_FIGURES = ("$8.00", "$12.00", "$35.00", "$75.00", "$5.00", "$3.00", "$5.00", "$5.00", "$8.00")   # (#1757) the printed list's
+
 
 
 def price_board():
