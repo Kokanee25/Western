@@ -393,6 +393,11 @@ void fragment() {
 		col = mix(textureLod(albedo_a, uva, 7.0).rgb, col, grain_contrast);
 	}
 	vec3 nrm = bisect >= 3 ? scan_normal(normal_a, uva, fa, grain_v_a) : vec3(0.0, 0.0, 1.0);
+	// Where the wood is hard (latewood) and how that changes across the grain (#964 M3: the floor's worn relief, the
+	// oak's pores): the scan, its step a millimetre across the grain in its uv, and which scan it is.
+	vec2 rel_uv = uva;
+	vec2 rel_du = grain_v_a ? vec2(fa.y / tile_a.y, 0.0) : vec2(0.0, fa.y / tile_a.y);
+	bool rel_a2 = false;
 	float rough = bisect >= 4 ? texture(rough_a, uva, detail_bias).r : 0.6;
 	// The fresh grain against its neighbourhood, for paint thin enough to show it.
 	float grain_hp = 1.0;
@@ -408,6 +413,9 @@ void fragment() {
 		}
 		nrm = scan_normal(normal_a2, uv2, f2, grain_v_a2);
 		rough = texture(rough_a2, uv2, detail_bias).r;
+		rel_uv = uv2;
+		rel_du = grain_v_a2 ? vec2(f2.y / tile_a2.y, 0.0) : vec2(0.0, f2.y / tile_a2.y);
+		rel_a2 = true;
 		if (paint > 0.0) {
 			grain_hp = dot(col, vec3(0.333)) / max(dot(textureLod(albedo_a2, uv2, 6.0).rgb * a2_gain, vec3(0.333)), 0.01);
 		}
@@ -434,6 +442,27 @@ void fragment() {
 		col *= vec3(1.0 + h, 1.0, 1.0 - h);
 		rough *= 1.0 + rough_jitter * variety * rnd(seed, 33.0);
 	}
+	// The wood's hardness here (#964 M3), for a worn floor's relief and the oak's pores: the scan's value against its
+	// neighbourhood (a couple of centimetres), and on a floor its slope across the grain (two taps a millimetre apart).
+	float hard = 0.5;
+	float dhard = 0.0;
+	float rfade = 0.0;
+	bool wants_hard = bisect >= 9 && face < 0.5 && ((traffic > 0.0 && abs(v_wnormal.y) > 0.7) || pores > 0.0 || ray_fleck > 0.0);
+	if (wants_hard) {
+		vec3 lw = vec3(0.3, 0.59, 0.11);
+		float mean = dot(rel_a2 ? textureLod(albedo_a2, rel_uv, 5.0).rgb : textureLod(albedo_a, rel_uv, 5.0).rgb, lw);
+		float l0 = dot(rel_a2 ? texture(albedo_a2, rel_uv, albedo_bias).rgb : texture(albedo_a, rel_uv, albedo_bias).rgb, lw);
+		hard = wl_hardness(l0, mean);
+		rfade = 1.0 - smoothstep(0.0006, 0.0018, fwidth(v_m.y));
+		if (traffic > 0.0 && rfade > 0.0) {
+			vec2 du = rel_du * 0.0011;
+			float lp = dot(rel_a2 ? texture(albedo_a2, rel_uv + du, albedo_bias).rgb : texture(albedo_a, rel_uv + du, albedo_bias).rgb, lw);
+			float lm = dot(rel_a2 ? texture(albedo_a2, rel_uv - du, albedo_bias).rgb : texture(albedo_a, rel_uv - du, albedo_bias).rgb, lw);
+			dhard = (wl_hardness(lp, mean) - wl_hardness(lm, mean)) / 0.0022;
+		}
+		// Layer 1: the oak's pores and rays (FN1).
+		wl_oak(col, rough, v_m, seed, hard, face);
+	}
 
 	// The large-scale layer, in the world's space: a wall's (along it, up) or a floor's plane.
 	bool floor_face = abs(v_wnormal.y) > 0.7;
@@ -457,7 +486,9 @@ void fragment() {
 		// The arrises: a long face's last centimetre each side and at its ends; an end's or an edge's
 		// corners (their UV's y runs through the board's thickness).
 		// (Soft, a few millimetres, and continuous: thin and patchy they read as dashes drawn on.)
-		float e_long = face < 0.5 ? pow(smoothstep(v_width * 0.5 - 0.012, v_width * 0.5, abs(v_m.y)), 2.0) : 0.0;
+		// (#964: on a 25 mm rail a centimetre each side was nearly the whole face, a pale dashed line: an eighth of it.)
+		float ew = min(0.012, v_width * 0.125);
+		float e_long = face < 0.5 ? pow(smoothstep(v_width * 0.5 - ew, v_width * 0.5, abs(v_m.y)), 2.0) : 0.0;
 		float e_end = face < 0.5 ? pow(1.0 - smoothstep(0.0, 0.014, min(v_m.x, v_length - v_m.x)), 2.0) : 0.0;
 		float e_side = face > 0.5 ? pow(smoothstep(v_thick * 0.5 - 0.006, v_thick * 0.5, abs(v_m.y)), 2.0) : 0.0;
 		// Hands take some lengths of an edge more than others, over tens of centimetres.
@@ -486,6 +517,8 @@ void fragment() {
 		float dn2 = texture(big_noise, q / 1.1 + 0.21).r;
 		float corner = face < 0.5 ? max(smoothstep(0.6, 1.0, abs(v_across)), 1.0 - smoothstep(0.0, 0.06, min(v_m.x, v_length - v_m.x))) : 0.5;
 		fdust = up * clamp(0.5 + 0.55 * (dn2 - 0.5) + 0.3 * corner, 0.0, 1.0) * smoothstep(0.1, 1.0, ag);
+		// Layer 7 by the plan map: wiped where men stand, thick against the walls (#964 M3).
+		fdust = wl_furniture_dust(v_world, fdust);
 		fwear *= furniture;
 		fgrime *= furniture;
 		fdust *= furniture;
@@ -729,8 +762,8 @@ void fragment() {
 		// Water streaks: long dark runs down the wall.
 		float s = mix(0.5, texture(big_noise, vec2(q.x / 0.3, q.y / 6.0) + 0.71).r, variety);
 		col *= 1.0 - streaks * age_layer * smoothstep(0.58, 0.8, s) * 0.3;
-	} else if (bisect >= 9) {
-		// A floor's traffic: dirt in blotches, dulled.
+	} else if (bisect >= 9 && traffic <= 0.0) {
+		// A floor's dirt in blotches, dulled (a traffic floor's dirt is the plan map's, wl_floor).
 		col *= 1.0 - grime * age_layer * smoothstep(0.45, 0.85, n2) * 0.25;
 	}
 	// Grime from the ground up (splash and dust), patchy.
@@ -740,10 +773,16 @@ void fragment() {
 		col = mix(col, col * vec3(0.62, 0.55, 0.47), g);
 	}
 	// Dirt in the joints (the long faces' edges).
-	if (face < 0.5 && bisect >= 8) {
+	bool traffic_top = traffic > 0.0 && floor_face && v_wnormal.y > 0.0 && bisect >= 9;
+	if (face < 0.5 && bisect >= 8 && !traffic_top) {
 		col *= 1.0 - joint_dirt * age_layer * smoothstep(0.72, 1.0, abs(v_across)) * 0.45;
 	}
-	wl_traffic_draw(col, nrm, rough, floor_face, v_wnormal, face, tr, by_wall, ag, n2, v_across);
+	// Layers 3, 4 and 7 on a traffic floor's top (#964 M3; wear_layers.gdshaderinc's wl_floor), from the plan map alone.
+	float floor_sheen = 1.0;
+	if (traffic_top && face < 0.5) {
+		floor_sheen = wl_floor(col, nrm, rough, v_world, tr, by_wall, wl_plan(v_world).r, hard, dhard, rfade, ag, v_across);
+	}
+	wl_traffic_draw(col, rough, face);
 
 	if (end_grain && bisect >= 9) {
 		col *= mix(0.62, 0.85, pcov);
@@ -890,7 +929,7 @@ void fragment() {
 	float coat_left = wl_walls(col, rough, v_world, v_wnormal, v_ground);
 	ALBEDO = clamp(col, 0.0, 1.0);
 	ROUGHNESS = max(clamp(rough + (roughness_add + 0.18 * ag * (1.0 - varnish)) * (1.0 - pcov) - nail * 0.2, 0.05, 1.0), rough_min * (1.0 - nail));
-	SPECULAR = mix(edge_face && (varnish > 0.0 || traffic > 0.0) && furniture < 0.5 ? 0.15 : mix(specular_wood, 0.5, varnish) * (1.0 - 0.6 * by_joint * varnish), 0.5, pcov);
+	SPECULAR = floor_sheen * mix(edge_face && (varnish > 0.0 || traffic > 0.0) && furniture < 0.5 ? 0.15 : mix(specular_wood, 0.5, varnish) * (1.0 - 0.6 * by_joint * varnish), 0.5, pcov);
 	vec3 n = normalize(vec3(nrm.xy * normal_strength * (1.0 + 0.2 * ag * (1.0 - varnish)), max(nrm.z, 0.2)));
 	// The eased edges (`edge_round`), the scan's detail laid over the round by reoriented normal
 	// mapping (Barre-Brisebois and Hill, "Blending in Detail", 2012), so the grain follows the curve.
