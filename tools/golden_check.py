@@ -3,7 +3,7 @@
 docs/screenshots/golden/<view>.png, and a change beyond its tolerance fails the check
 (CLAUDE.md "Golden images"; docs/briefs/review-tools.md, art item 3).
 
-  python3 tools/golden_check.py --render [--only=a,b] [--lots=saloon,hotel] [--out=DIR] [--diffs=DIR]
+  python3 tools/golden_check.py --render [--only=a,b] [--lots=saloon,church] [--out=DIR] [--diffs=DIR]
       renders the views (tools/screenshots.gd, Vulkan under xvfb) and checks them
   python3 tools/golden_check.py --render --gpu [--only=a,b]
       the same on a real GPU (a Runpod pod, tools/gpu_render.py golden, #1411): renders and check

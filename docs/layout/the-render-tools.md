@@ -43,9 +43,9 @@ fails, mean ~6.0** (max 19, a faint even shift; share 0.002). Its lights, energi
 the RoomLight queue, the probes, the shadow atlas, the folk or the railway; a 400 m region matches (0.76), so
 something of the town 30-400 m away reaches it. Until that's found, judge the cellar's noon on `--region=all`.
 
-**The fixed views are the valley's** (#1753): `tools/screenshots.gd`'s 16 views (Main Street at golden hour,
+**The fixed views are the valley's** (#1753): `tools/screenshots.gd`'s 14 views (Main Street at golden hour,
 night and morning; saloon B's front and bar room; the store's front and shop by day and night; the
-undertaker's front and showroom; the church's front and nave; the hotel's front and lobby; a man close in
+undertaker's front and showroom; the church's front and nave (the hotel's when it's on its lot, #1227); a man close in
 the street and in the bar room) stand in a building's space (`[name, hour, lot, camera, look at, fov,
 setup]`, the labs' cameras); a building's views share one load in its region (`for_render`: 60 m with an
 outside view), without the folk or the railway (12.5 GB peak, a load ~25 min under lavapipe), in the game's

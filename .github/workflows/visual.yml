@@ -4,7 +4,7 @@ name: Visual checks
 # automated-checks.md; CLAUDE.md "Golden images"). Every fixed view in tools/screenshots.gd (the
 # valley, #1753/#1615: a building's views share one load of its region, ~25 min a load and
 # ~5 min a view, up to ~13 GB) is
-# rendered twice under xvfb and lavapipe, a runner a building and copy (ten at once, ~1-2.5 h each); then
+# rendered twice under xvfb and lavapipe, a runner a building and copy (eight at once, ~1-2.5 h each); then
 # tools/golden_check.py compares the first render with the approved goldens, and
 # tools/visual_checks.py looks for blank or black frames, Godot's missing-texture magenta, views
 # that differ between the two renders (flicker), and, from tools/scene_probe.gd's scene data, feet
@@ -62,7 +62,7 @@ jobs:
       matrix:
         copy: [a, b]
         # A runner a building (#1753): a building's views take ~1-2.5 h under lavapipe.
-        lot: [saloon, general_store, undertaker, church, hotel]
+        lot: [saloon, general_store, undertaker, church]
     runs-on: ubuntu-latest
     timeout-minutes: 300
     name: render (${{ matrix.copy }}, ${{ matrix.lot }})
