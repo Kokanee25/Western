@@ -55,9 +55,10 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (`--room-light=off` the before), every spec with `light` fills from its own light (`RoomLight.SPEC_BOUNCE`). Traps: only the old SaloonBuilding has a `RoomHaze`; a lab render without
   `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` falls back to OpenGL quietly) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
-  M1 (#1631): `WearContext` on each building's library copies; `wear_layers.gdshaderinc` (use pass, traffic, paint's peel and
-  dust, moved); `wear_debug N` shows the masks. **M2 (#1556): layers 4-6 on the inside walls and ceilings** (`wl_walls`; the
+  M1 (#1631): `WearContext`, `wear_layers.gdshaderinc`; `wear_debug N` shows the masks. **M2 (#1556): layers 4-6 on the inside walls and ceilings** (`wl_walls`; the
   inside finishes' copies keyed `/in`; dials `config/wear_layers.json`; `--wear-walls=off` the before; bridge `wear_gain`).
+  Sean's look on #1767. **M3 (#964) merged** (PR #1772): `wl_floor`, `wl_furniture_dust`, `wl_oak`, the wear atlas; from the plan map
+  (#1760 footfall) alone; `--wear-m3=off` the before. Open: the path reads weakly at room scale, an even sheen (Sean's pick, #1782). Traps: scan_wood only (plaster's
   Sean's look on its waiting-on-Sean issue; next M3 (#964, with the wear atlas). **Footfall (#1760):** the floors' feet are baked
   from the town lived (`tools/footfall.sh`, ~2 min; re-run after rooms, furniture or routines change); the jail keeps the guess. Traps: scan_wood only (plaster's
   rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader (minutes on lavapipe);

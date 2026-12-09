@@ -13,6 +13,12 @@ extends RefCounted
 ##   ground floor's rooms in the building's own x, z: R feet (Footfall's baked map where there is one, #1760:
 ##   the town lived headless, every step; else the ways guessed from its rooms) and G by a wall,
 ##   B damp (inside the outer doors and under the ground floor's windows), A spare.
+##   **The floors' and furniture's wear reads only R and G** (#964 M3: wl_traffic, wl_floor, wl_furniture_dust): the
+##   worn path and its margin dirt from R, the dust from G and from where R is 0. **Footfall's input (#1760):** R,
+##   0-1 (1 the most walked), each texel `PLAN_PX` m over [0, plan_size] from the building's own origin, x along its x,
+##   z along its z (the same frame and size as `traffic_ways().size`), the ground floor at `ground_y`; and G, dust where
+##   no one walks by a wall, today `traffic_image`'s room edges times (1 - R): recompute it from the baked R. Fill
+##   them in `_plan` in place of `traffic_image`'s; no shader or art change follows.
 ## - **Sources** (`sources`, building space, w how much): every stove the dressing places and every OilLamp,
 ##   a smoky one stronger; lamps within SOURCE_MERGE of one already held (a chandelier's rim) are one. Up to
 ##   MAX_SOURCES, stoves first, then smoky lamps, then the rest.

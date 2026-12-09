@@ -37,8 +37,8 @@ extends SceneTree
 ## after the valley's load; `chaos` (#1117, only by --scene=chaos, here or in the town): the gunfight,
 ## three sticks in the saloon, the store alight 15 s on (the town only: the valley has no fire), a line
 ## a second for --chaos-seconds=200 (the chaos playtest's slowdown, docs/reviews/2026-11-chaos-bench.md), (`load`: the bake, the scene, and the scene by part, ValleyWorld.load_ms).
-## `rr_crowd` (#1538, only by --scene=rr_crowd): the hard case, the Railroad Saloon on its pad at night with 60
-## civilians in it (--townsfolk=N for another count), you inside the upstairs back door (`_rr_crowd`).
+## `rr_crowd` (#1538, only by --scene=rr_crowd): the hard case, the Railroad Saloon on its pad at night full: its
+## cap's civilians in it (FrameBudget.room_caps, #1781; --townsfolk=60 for the old 60), you inside the upstairs back door (`_rr_crowd`).
 ## --townsfolk=N: N more townsfolk on Main Street (tools/valley/valley_townsfolk.gd), half near you
 ## and half far (--band=near|far: all in one band). --bodies: the collision bodies (Jolt's
 ## max_bodies counts them) by what owns them. tools/valley/bench_runs.py runs the counts and scenes
@@ -163,6 +163,14 @@ var strip_dir := ""
 ## Senses' `native_look`, the look's maths native (LookCore) or the script's. --sparse-leans-ab (step 18,
 ## #1762): `sparse_leans`, a native man's leans summed from the keys there are or joint by joint.
 var tick_abs: Array[String] = []
+## --heads-ab=K[,K2...] (#1781, sixty-people step 19): the head count in one game, not run against run (the
+## workspace's speed drifts ~10-15% between games: the player standing still read 2.07 and 2.37 ms). After a
+## valley scene's budget, in blocks of 30 frames, K of the men the scene added (spread evenly through the
+## list: upstairs and below alike) are taken out of the tree and put back after (as the roster's `_gone` and
+## `_bring`: their ticks, rigs and bodies leave the world with them). The levels run 0, K, K2... then back,
+## each round, so a drifting scene weighs on all alike. The whole frame, its p99 and max, and the people's
+## row at each count (ms a frame here).
+var heads_ab: Array[int] = []
 
 
 func _initialize() -> void:
@@ -266,6 +274,9 @@ func _initialize() -> void:
 			tick_abs.append("native_look")
 		elif a == "--sparse-leans-ab":
 			tick_abs.append("sparse_leans")
+		elif a.begins_with("--heads-ab="):
+			for k in a.substr(11).split(","):
+				heads_ab.append(int(k))
 		elif a.begins_with("--dead="):
 			dead = int(a.substr(7))
 		elif a.begins_with("--ab-blocks="):
@@ -851,7 +862,7 @@ func _run_valley() -> void:
 		var lay_ms := 0.0
 		if s == "rr_crowd":
 			var tl := Time.get_ticks_usec()
-			made = await _rr_crowd(player, townsfolk if townsfolk > 0 else RR_CROWD)
+			made = await _rr_crowd(player, townsfolk if townsfolk > 0 else rr_crowd_default())
 			lay_ms = (Time.get_ticks_usec() - tl) / 1000.0
 		elif townsfolk > 0:
 			await physics_frame
@@ -941,6 +952,8 @@ func _run_valley() -> void:
 			entry["props_ab"] = await _props_ab()
 		if sight_tree_ab:
 			entry["sight_tree_ab"] = await _sight_tree_ab(ab_blocks, street.get_node(^"Player"))
+		if not heads_ab.is_empty():
+			entry["heads_ab"] = await _heads_ab(ab_blocks, made)
 		if ablate:
 			entry["systems"] = await _ablate(s, m)
 		report[s] = entry
@@ -1535,6 +1548,71 @@ func _sight_tree_ab(blocks: int, player: Node3D) -> Dictionary:
 
 ## The people's row's microseconds summed so far (Prof's running sums; a roll empties them, so read
 ## within a block: the bench doesn't roll while it measures).
+## --heads-ab: see its flag. `made`: the men the scene added.
+func _heads_ab(blocks: int, made: Array) -> Dictionary:
+	var fb = load("res://config/frame_budget.tres")
+	var prof = load("res://src/debug/prof.gd")
+	var men: Array = made.filter(func(m) -> bool: return m is Node and is_instance_valid(m) and (m as Node).is_inside_tree())
+	var levels: Array[int] = [0]
+	for k in heads_ab:
+		levels.append(clampi(k, 0, men.size()))
+	var order: Array[int] = []
+	for i in levels.size():
+		order.append(i)
+	var back := order.duplicate()
+	back.reverse()
+	var frames := {}
+	var people := {}
+	var rcpu := {}
+	var draws := {}
+	var vp: Viewport = main.get_node_or_null(^"GameViewport") if main and render else null
+	var vp_rid: RID = vp.get_viewport_rid() if vp else RID()
+	if vp_rid.is_valid():
+		RenderingServer.viewport_set_measure_render_time(vp_rid, true)
+	var out_now: Array = []  # [man, parent]
+	prof.on = true
+	prof.roll()
+	for b in blocks:
+		for li in (order if b % 2 == 0 else back):
+			var k: int = levels[li]
+			for e in out_now:
+				(e[1] as Node).add_child(e[0])
+			out_now.clear()
+			for i in k:
+				var man: Node = men[int(float(i) * men.size() / k)]
+				if is_instance_valid(man) and man.is_inside_tree():
+					out_now.append([man, man.get_parent()])
+					man.get_parent().remove_child(man)
+			await _frames(10)
+			var before := _people_us(prof, fb)
+			var t_last := Time.get_ticks_usec()
+			for f in 30:
+				await _frames(1)
+				var now := Time.get_ticks_usec()
+				(frames.get_or_add(k, []) as Array).append((now - t_last) / 1000.0)
+				t_last = now
+				draws[k] = float(draws.get(k, 0.0)) + Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+				if vp_rid.is_valid():
+					rcpu[k] = float(rcpu.get(k, 0.0)) + RenderingServer.viewport_get_measured_render_time_cpu(vp_rid)
+			people[k] = float(people.get(k, 0.0)) + (_people_us(prof, fb) - before) / 30.0
+	for e in out_now:
+		(e[1] as Node).add_child(e[0])
+	prof.roll()
+	prof.on = false
+	var out := {}
+	for k in frames:
+		var fs: Array = frames[k]
+		fs.sort()
+		var heads := men.size() - int(k)
+		out[heads] = {"frame": fs.reduce(func(a, x): return a + x, 0.0) / fs.size(), "p99": fs[int(fs.size() * 0.99)],
+				"max": fs[fs.size() - 1], "people": float(people[k]) / 1000.0 / blocks,
+				"render_cpu": float(rcpu.get(k, 0.0)) / fs.size(), "draw_calls": float(draws.get(k, 0.0)) / fs.size()}
+	# This machine against the workspace (a GPU pod's core isn't Sean's either): ms here x `scale` = Sean's.
+	out["scale"] = fb.machine_scale()
+	print("   heads a/b (ms a frame here, by men in the scene): %s" % JSON.stringify(out))
+	return out
+
+
 func _people_us(prof, fb) -> float:
 	var us := 0.0
 	for k in prof._sum:
@@ -1677,7 +1755,10 @@ func _stand(player: Node3D, at: Vector3, heading: float) -> void:
 ## door looking down the hall: a crowd that is all near and mostly seen, where the grid and the tier by sight
 ## save least. Every man a civilian's mind at his place, facing the room's middle.
 const RR_SPEC := "res://config/buildings/railroad_saloon.json"
-const RR_CROWD := 60
+## The room's count: its cap (FrameBudget.room_caps, #1781) unless --townsfolk=N (60 the old hard case).
+static func rr_crowd_default() -> int:
+	var fb: Variant = load("res://config/frame_budget.tres")
+	return int(fb.room_caps.get(&"railroad_saloon", 60))
 
 
 func _rr_crowd(player: Node3D, n: int) -> Array:
