@@ -57,11 +57,12 @@ func test_no_map_no_path_and_the_floor_draws_layers_three_four_seven() -> void:
 	var inc := _text(INC)
 	var sh := _text(SHADER)
 	# The path without a plan map was a guessed patchy wear (0.3 everywhere); now nothing.
-	check(inc.contains("vec2 tm = vec2(0.0);") and not inc.contains("vec2 tm = vec2(0.3, 0.0);"), "no plan map: no worn path")
+	# (The old guess and wash stay only as `--wear-m3=off`'s before, behind `wear_m3`.)
+	check(inc.contains("vec2 tm = wear_m3 ? vec2(0.0) : vec2(0.3, 0.0);"), "no plan map: no worn path (but the before's)")
 	check(inc.contains("float wl_floor("), "wl_floor: layers 3, 4 and 7 on a floor")
 	check(sh.contains("wl_floor(col, nrm, rough"), "scan_wood draws a traffic floor's top with wl_floor")
 	# The old milky lift is gone.
-	check(not inc.contains("mix(col, vec3(lt), 0.45) * 1.45"), "the path is no longer a pale wash")
+	check(sh.contains("} else if (!wear_m3 && traffic > 0.0") and sh.count("wl_traffic_before(") == 1, "the pale wash is drawn only as the before")
 
 
 func test_the_floors_wear_reads_only_the_plan_map() -> void:
