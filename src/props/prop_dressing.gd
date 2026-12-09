@@ -93,6 +93,7 @@ static func place(parent: Node3D, entries: Array, floor_y: float, structure_id :
 		if e.has("light"):
 			var lamp := OilLamp.new()
 			lamp.name = "Light"
+			lamp.set_meta(&"dress_id", String(e.id))
 			lamp.show_mesh = false
 			# `lit` [from, until] hours (#1474: the undertaker's cellar lantern burns day and night); the evening's by default.
 			var lit: Array = e.get("lit", [17, 4])
