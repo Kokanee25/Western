@@ -1,8 +1,8 @@
 extends SceneTree
 ## The scene data the visual checks need (tools/visual_checks.py; docs/briefs/review-tools.md,
-## the art session's visual checks): what the pixels can't say. Loads the main scene, lets the
-## street settle with its people and the gang in, then (phase "saloon") stages the saloon shot
-## with its seated man and extras, and writes, for each phase:
+## the art session's visual checks): what the pixels can't say. Loads the valley (#1753: never the old
+## street), lets the town's folk settle at the hour, then (phase "saloon") stands a man (the Studio's,
+## ShotMatch.model, as the fixed views' man) in saloon B's bar room, and writes, for each phase:
 ##
 ##   <out>/scene_probe.json
 ##     "bones": the skeleton's bone names (a vertex's segment is an index into it)
@@ -42,28 +42,42 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out.path_join("people"))
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
+	settings.set_world(&"valley")
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	var street: Node3D = main.find_child("TestStreet", true, false)
-	var clock = street.get_node(^"DayCycle")
-	var player = street.get_node(^"Player")
-	clock.set_time(hour)
-	clock.set_physics_process(false)
-	player.input_enabled = false
-	var town = main.find_child("TownLife", true, false)
+	var street: Node3D = main.find_child("Valley", true, false)
+	if street == null:
+		push_error("scene_probe: no valley loaded")
+		quit(1)
+		return
+	var clock = street.find_child("DayCycle", true, false)
+	var player = street.get_node_or_null(^"Player")
+	if clock:
+		clock.set_time(hour)
+		clock.set_physics_process(false)
+	if player:
+		player.input_enabled = false
 	if "street" in phases:
-		if town:
-			town.bring_gang()
 		for i in 240:
 			await physics_frame
 		_probe(street, "street", [])
 	if "saloon" in phases:
 		var before: Array = _people(street)
-		if town:
-			town.gang_arrives = 1e9
-		var sm = load("res://src/art/shot_match.gd")
-		sm.stage(street)
+		var saloon: Node3D = street.get(&"buildings").get("saloon")
+		if saloon:
+			var man = load("res://src/bodies/human_body.gd").new()
+			man.name = "ProbeMan"
+			man.person_id = &"stranger"
+			man.body_model = load("res://src/art/shot_match.gd").model
+			man.rng_seed = 7
+			street.add_child(man)
+			# In the bar room (the fixed view close_man_night's man): on its floor, found by a ray.
+			var at: Vector3 = saloon.to_global(Vector3(3.0, 2.0, 10.0))
+			var q := PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 4.0)
+			var hit: Dictionary = World.space(street).intersect_ray(q)
+			man.global_position = hit.position if not hit.is_empty() else at
+			man.set_pose(&"stand")
 		for i in 60:
 			await physics_frame
 		_probe(street, "saloon", before)
@@ -250,5 +264,5 @@ func _materials(street: Node3D) -> void:
 			if not (path.ends_with("texel_grid.gdshader") or path.ends_with("member_holes.gdshader")):
 				continue
 			if sm.get_shader_parameter(&"albedo_tex") == null:
-				data.materials.append({"node": String(mi.get_path()).get_slice("TestStreet/", 1), "shader": path.get_file(), "missing": "albedo_tex"})
+				data.materials.append({"node": String(mi.get_path()).get_slice("Valley/", 1), "shader": path.get_file(), "missing": "albedo_tex"})
 				break
