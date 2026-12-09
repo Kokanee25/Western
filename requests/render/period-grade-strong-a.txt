@@ -1,0 +1,4 @@
+# #1758 Sean's pick A, about three times stronger (2026-12-09): the same four valley views, today's look and the strong A.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,street_golden,man_close --variants=now:grade=0;A:grade=1
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/church/render_valley.gd -- --out=$OUT/church_now --views=nave
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/church/render_valley.gd -- --out=$OUT/church_remington --views=nave --grade=remington
