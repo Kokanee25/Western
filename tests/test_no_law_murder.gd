@@ -644,6 +644,7 @@ func test_going_for_cody_from_your_chair() -> void:
 	check(p.shove.last.get("what") == &"man", "your hands on him (%s)" % [p.shove.last])
 	check(m.did.has(&"grabbed_cody"), "the scene has it (%s)" % [m.did])
 	check(m.scene_hold.on, "and holds on: it's answered, not broken (%s)" % m.scene_hold.report())
+	await _in_codys_line(m)
 	await _answered_and_played_on(m)
 	check(_regard_kept("grabbed_cody").size() >= 3 and _regard_kept("shove").is_empty(), "the room keeps it as going for Cody, not a shove (%s; shove %s)" % [_regard_kept("grabbed_cody"), _regard_kept("shove")])
 	check(_night_news(&"grabbed_cody") >= 2, "it's news (%d)" % _night_news(&"grabbed_cody"))
@@ -672,6 +673,31 @@ func test_up_out_of_your_chair_and_a_boot_in_cody() -> void:
 	var kicked := await wait_until(func() -> bool: return m.did.has(&"grabbed_cody") or p.shove.last.get("what", &"") in [&"miss", &"cant", &"slip"], 60 * 3)
 	check(kicked and m.did.has(&"grabbed_cody"), "your boot in him (%s; %s)" % [p.shove.last, m.did])
 	await _answered_and_played_on(m)
+
+
+## You stood in Cody's line to Earl as he's over him (#1775, Sean's A with a warning; in one file order
+## Earl fell at your feet and all three balls went through your shin): "Out of the way.", and no shot
+## while you're there; once you step off, he fires.
+func _in_codys_line(m: NoLawMurder) -> void:
+	var p := _player()
+	var over := await wait_until(func() -> bool: return m.state == &"stand_over", 60 * 30)
+	check(over and m.shots == 0, "Cody back over Earl, not yet fired (%s)" % m.result())
+	await physics_frames(20)  # (his gun up on Earl)
+	var gun := m.victim.held_gun as RevolverModel
+	var muzzle := gun.muzzle.global_position
+	var aim := m._aim_point()
+	var at := muzzle.lerp(aim, 0.75)  # (between his gun and Earl, at Earl's side)
+	p.global_position = Vector3(at.x, p.global_position.y, at.z)
+	p.velocity = Vector3.ZERO
+	var warned := await wait_until(func() -> bool: return _lines_of("cody").has("Out of the way."), 60 * 8)
+	check(warned, "Cody: 'Out of the way.' (%s; in his way: %s)" % [_lines_of("cody"), m.in_the_way])
+	check(m.in_the_way == p, "you're the one in his way (%s)" % m.in_the_way)
+	await physics_frames(60 * 2)
+	check_eq(m.shots, 0, "he holds his fire while you're in his line")
+	var off := Vector3(p.global_position.x - m.victim.global_position.x, 0.0, p.global_position.z - m.victim.global_position.z)
+	var side := off.cross(Vector3.UP).normalized()
+	p.global_position += side * 1.6
+	p.velocity = Vector3.ZERO
 
 
 ## After your hands on him: his word and the stranger's, Earl shot all the same, and Cody doesn't turn his
