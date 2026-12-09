@@ -271,6 +271,14 @@ var _leader_t := 0.0
 var _leader_near := false
 var _hunt_way: Array[Vector3] = []  # variant D's hunt_way: his way to where he last knew you
 var _hunt_ask: Waypoints.WayAsk = null  # that way being asked, a piece a tick (#1604)
+## A down friend's way, asked a piece a tick (#924: asked whole, 10-14 ms of one tick in saloon B's fight):
+## the ask under way and whose it is, and the ways found, by friend: [where he lay, from where, its length
+## (INF: no way to him), when].
+var _mate_ask: Waypoints.WayAsk = null
+var _mate_ask_for: HumanBody = null
+var _mate_ways := {}
+## The rescue's run to him, asked the same way (#924: 7-11 ms of one tick whole).
+var _rescue_ask: Waypoints.WayAsk = null
 var _hunt_to := Vector3.INF
 var _hunt_t := 0.0
 var _press := 0.0  # variant D's press: seconds left coming at him
@@ -3228,6 +3236,7 @@ func _gang(delta: float, t: Node3D) -> void:
 			callout(&"spotted", t, p)
 			_called_at = p
 			_spot_call = 5.0
+	_step_mate_ask(t)
 	_gang_check -= delta
 	if _gang_check > 0.0:
 		return
@@ -3283,10 +3292,9 @@ func _wounded_mate(t: Node3D) -> HumanBody:
 		var d := at.distance_to(body.global_position)
 		if _has(&"rescue_way") and _town() != null and d < best_d:
 			# Only a friend he can get to (down the stair, round the bar), and not too far round.
-			var way := _town().route_to_point(space, body.global_position, Vector3(at.x, m.global_position.y, at.z), _exclude(t))
-			d = _way_length(way)
-			if way.is_empty() or absf((way[-1] as Vector3).y - m.global_position.y) > 0.6:
-				continue
+			d = _mate_way_length(m, at, t)
+			if d == INF:
+				continue  # no way to him, or not yet known (asked a piece a tick)
 			var gave_up: Variant = _unreachable.get(m)
 			if gave_up != null and (gave_up[0] as Vector3).distance_to(at) < 1.0 and d > float(gave_up[1]) * 0.5:
 				continue  # he ran for him from about here and couldn't get there
@@ -3294,6 +3302,45 @@ func _wounded_mate(t: Node3D) -> HumanBody:
 			best = m
 			best_d = d
 	return best
+
+
+## How far round to `m` lying at `at` (INF: no way, or it's being asked). The way's asked a piece a tick
+## under the shared budget (Waypoints.WayAsk.step_shared, as the hunt's) and kept while he and his friend
+## stay about where they were; whole only for the lab's A/B (`ways_spread` off).
+func _mate_way_length(m: HumanBody, at: Vector3, t: Node3D) -> float:
+	var to := Vector3(at.x, m.global_position.y, at.z)
+	if not ways_spread:
+		var way := _town().route_to_point(World.space(body), body.global_position, to, _exclude(t))
+		return INF if way.is_empty() or absf((way[-1] as Vector3).y - m.global_position.y) > 0.6 else _way_length(way)
+	var known: Variant = _mate_ways.get(m)
+	if known != null and (known[0] as Vector3).distance_to(at) < 0.5 and (known[1] as Vector3).distance_to(body.global_position) < 1.0 \
+			and _now - float(known[3]) < 3.0:
+		return float(known[2])
+	if _mate_ask == null:
+		_mate_ask_for = m
+		_mate_ask = Waypoints.WayAsk.to_point(_town(), World.space(body), body.global_position, to, _exclude(t))
+		_step_mate_ask(t)
+		known = _mate_ways.get(m)
+		if known != null and _mate_ask == null:
+			return float(known[2])
+	return INF
+
+
+## The down friend's way, a piece this tick; found, it's kept by friend (`_mate_ways`).
+func _step_mate_ask(_t: Node3D) -> void:
+	if _mate_ask == null:
+		return
+	var m := _mate_ask_for
+	if m == null or not is_instance_valid(m):
+		_mate_ask = null
+		return
+	if not _mate_ask.step_shared():
+		return
+	var way := _mate_ask.result
+	_mate_ask = null
+	var at := _lying_at(m)
+	var ok := not way.is_empty() and absf((way[-1] as Vector3).y - m.global_position.y) <= 0.6
+	_mate_ways[m] = [at, body.global_position, _way_length(way) if ok else INF, _now]
 
 
 func _start_rescue(m: HumanBody) -> void:
@@ -3328,18 +3375,28 @@ func _rescue(delta: float, t: Node3D) -> void:
 		var to := head - body.global_position
 		to.y = 0.0
 		body.set_pose(&"stand")
-		if _route.is_empty() or (_route[-1] as Vector3).distance_to(head) > 0.8:
-			if _has(&"rescue_way") and _town() != null:
+		if _rescue_ask == null and (_route.is_empty() or (_route[-1] as Vector3).distance_to(head) > 0.8):
+			if _has(&"rescue_way") and _town() != null and ways_spread:
+				# Asked a piece a tick (#924, as the hunt's); he stands the few ticks till it's found.
+				_rescue_ask = Waypoints.WayAsk.to_point(_town(), World.space(body), body.global_position, head, _exclude(t))
+				_route = []
+			elif _has(&"rescue_way") and _town() != null:
 				_route = _town().route_to_point(World.space(body), body.global_position, head, _exclude(t))
 			else:
 				_route = Cover.route(World.space(body), body.global_position, head, _exclude(t))
+			if _rescue_ask == null and _route.is_empty():
+				_route = [head]
+		if _rescue_ask != null and _rescue_ask.step_shared():
+			_route = _rescue_ask.result
+			_rescue_ask = null
 			if _route.is_empty():
 				_route = [head]
-		if body.walk_to(_route[0], run_speed, delta) and _route.size() > 1:
+		if not _route.is_empty() and body.walk_to(_route[0], run_speed, delta) and _route.size() > 1:
 			_route.pop_front()
 		_watch_stuck(delta)
 		if to.length() < 0.9 or (to.length() < 1.4 and _stuck > 0.5):
 			_route = []
+			_rescue_ask = null
 			_rescue_phase = 1
 			m.dragged_by = body
 			_grabbed_at = at
@@ -3349,8 +3406,8 @@ func _rescue(delta: float, t: Node3D) -> void:
 			_stuck = 0.0
 		elif _stuck > 2.0 or (_has(&"rescue_way") and _rescue_time > RESCUE_RUN):
 			if _has(&"rescue_way") and _town() != null:
-				var back := _town().route_to_point(World.space(body), body.global_position, head, _exclude(t))
-				_unreachable[m] = [at, _way_length(back) if not back.is_empty() else to.length()]
+				# How far round he'd still have to go: the way he's on (#924: not asked again whole).
+				_unreachable[m] = [at, _way_length(_route) if not _route.is_empty() else to.length()]
 				_decide("give up on %s" % Crew.name_of(m), "can't get to him")
 			_stop_rescue()  # can't get to him (or it's taking too long under the gun)
 		return
@@ -3431,6 +3488,7 @@ func _drag_spot(m: HumanBody, t: Node3D) -> Vector3:
 
 ## Let go of whoever he was dragging (there, or it's gone wrong) and see to himself.
 func _stop_rescue() -> void:
+	_rescue_ask = null
 	body.burden.drop()
 	if rescuing != null and is_instance_valid(rescuing):
 		_tried_rescue[rescuing] = _now

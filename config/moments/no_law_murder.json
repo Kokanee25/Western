@@ -28,6 +28,7 @@
     "_aim": "Where his ball goes: an anatomy structure's middle as Earl lies (config/anatomy.json ids), or \"head\". Sean, 2026-11-17 (#1057): Earl's down and bleeding, not shot dead: down through the right collarbone (the subclavian), a wound that kills him in a minute or two by the body's own clock, so he's alive when the barkeep sends you to Doc's and dead before you get him there. The body decides; a second ball only if the first missed him.",
     "aim": "subclavian_r",
     "second_shot_s": 0.7,
+    "way_bark_s": 4.0,
     "gloat_s": 2.6,
     "after_shot_s": 0.9,
     "leave_s": 1.6
@@ -73,6 +74,8 @@
     "earl_warned": ["Cody? Now hold on, Cody..."],
     "cody_warned": ["You keep out of this, mister."],
     "cody_shut": ["Shut your mouth."],
+    "_1775": "#1775 (Sean, 2026-12-09: A with a warning): a living man other than Earl in Cody's line, Cody holds his fire and says this, again every `way_bark_s` (the cody part) while he stays.",
+    "out_of_way": ["Out of the way."],
     "cody_grabbed": ["Get your hands off me! Sit down, or you're next."],
     "cody_grabbed_again": ["Last time, mister. The next one's yours."],
     "cody_thrown": ["Throw another and I'll put one in you."],

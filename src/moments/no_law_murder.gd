@@ -521,8 +521,9 @@ func _physics_process(delta: float) -> void:
 			_stand_over()
 		&"shot":
 			if _again() and state_t > float(_cody.get("second_shot_s", 0.7)):
-				_shoot_head()
-				state_t = 0.0
+				if not _held_by_line():
+					_shoot_head()
+					state_t = 0.0
 			elif state_t > float(_cody.get("after_shot_s", 0.9)):
 				_go(&"gloat")
 		&"gloat":
@@ -636,6 +637,8 @@ func _stand_over() -> void:
 		speak(victim, line("gloat"))
 		_note("Cody: no law")
 	if state_t > float(_cody.get("aim_s", 0.6)) + float(_cody.get("gloat_s", 2.6)):
+		if _held_by_line():
+			return
 		_shoot_head()
 		seen_from = _seen_from()
 		fact("nolaw.murder", "earl")
@@ -677,6 +680,65 @@ func _aim_point() -> Vector3:
 ## The barkeep's said there's nobody to fetch (or there's no barkeep to say it): the carry may start.
 func fetch_said() -> bool:
 	return _barkeep_more
+
+
+## The man in Cody's way when he last held his fire (#1775), and when he last told him so (`t`, s).
+var in_the_way: Node3D
+var _way_said_t := -INF
+
+
+## Someone living other than Earl on the line from Cody's muzzle to where he aims (#1775, Sean's A with a
+## warning): he holds his fire and says so ("Out of the way.", again every `way_bark_s`), and fires only
+## once the line is clear. He never shoots through you or anyone else to get at Earl.
+func _held_by_line() -> bool:
+	var gun := victim.held_gun as RevolverModel if victim != null and is_instance_valid(victim) else null
+	if gun == null:
+		return false
+	var who := _in_line(gun.muzzle.global_position, _aim_point())
+	if who != in_the_way:
+		in_the_way = who
+		if who != null:
+			_note("Cody holds his fire: %s in his line" % who.name)
+	if who == null:
+		return false
+	victim.face(who.global_position)
+	if t - _way_said_t >= float(_cody.get("way_bark_s", 4.0)):
+		_way_said_t = t
+		speak(victim, line("out_of_way"))
+	return true
+
+
+## The first living man (or you) on the segment from `origin` to `aim`, Earl and Cody aside; null if none.
+## Walls, furniture and the dead are `_clear_to_head`'s business, not this.
+func _in_line(origin: Vector3, aim: Vector3) -> Node3D:
+	var space := World.space(cheater)
+	if space == null:
+		return null
+	var seen: Array[RID] = []
+	for sid: StringName in victim.parts:
+		seen.append((victim.parts[sid] as CollisionObject3D).get_rid())
+	PartsSync.along(origin, aim)
+	for i in 24:
+		var q := PhysicsRayQueryParameters3D.create(origin, aim, Layers.BULLETS)
+		q.exclude = seen
+		q.hit_from_inside = true  # (his muzzle in a man pressed up against him: that man's in his line too)
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			return null
+		var c := hit.collider as CollisionObject3D
+		if c == null:
+			return null
+		seen.append(c.get_rid())
+		if not c.has_meta(&"human_body"):
+			continue
+		var person: Node = c.get_meta(&"human_body")
+		var man: Node = person.get(&"player") if person is PlayerWounds else person
+		if man == cheater or man == victim or not man is Node3D:
+			continue
+		var alive: bool = (person as PlayerWounds).physiology.alive if person is PlayerWounds else (man as HumanBody).physiology.alive
+		if alive:
+			return man as Node3D
+	return null
 
 
 ## Cody's ball from his muzzle into Earl (a real shot: Ballistics, the sound, the smoke, the flash,
