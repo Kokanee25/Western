@@ -62,3 +62,15 @@ func test_no_map_no_path_and_the_floor_draws_layers_three_four_seven() -> void:
 	check(sh.contains("wl_floor(col, nrm, rough"), "scan_wood draws a traffic floor's top with wl_floor")
 	# The old milky lift is gone.
 	check(not inc.contains("mix(col, vec3(lt), 0.45) * 1.45"), "the path is no longer a pale wash")
+
+
+func test_the_floors_wear_reads_only_the_plan_map() -> void:
+	# #1760's footfall drops into the plan map's R and G with no art change: the floor's and furniture's M3 layers
+	# place nothing by the doors, the stoves, the lamps, the room's shape or the height bands.
+	var inc := _text(INC)
+	for fn in ["float wl_floor(", "float wl_furniture_dust(", "vec2 wl_traffic("]:
+		var a := inc.find(fn)
+		check(a >= 0, "%s is there" % fn)
+		var body := inc.substr(a, inc.find("\n}\n", a) - a)
+		for placed in ["wear_open", "wear_source", "wl_door", "wl_plume", "wl_soot", "wl_bands", "wl_sill", "wear_leak", "wear_ceiling_y", "wear_ground_y"]:
+			check(not body.contains(placed), "%s reads only the plan map, not %s" % [fn.trim_suffix("("), placed])
