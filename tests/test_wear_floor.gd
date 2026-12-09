@@ -74,3 +74,46 @@ func test_the_floors_wear_reads_only_the_plan_map() -> void:
 		var body := inc.substr(a, inc.find("\n}\n", a) - a)
 		for placed in ["wear_open", "wear_source", "wl_door", "wl_plume", "wl_soot", "wl_bands", "wl_sill", "wear_leak", "wear_ceiling_y", "wear_ground_y"]:
 			check(not body.contains(placed), "%s reads only the plan map, not %s" % [fn.trim_suffix("("), placed])
+
+
+func test_the_floors_read_the_baked_footfall() -> void:
+	# #1760 (PR #1779): the ground floor's footfall map fills the plan's R, and its G is the room edges where it's 0;
+	# the traffic floor's material carries that plan, so the M3 layers draw the town's real feet.
+	const Lab := preload("res://experiments/building_lab/lab.gd")
+	for path in ["res://config/buildings/undertaker.json", "res://config/buildings/saloon_b.json"]:
+		Lab.spec_path = path
+		var lab: Node3D = Lab.new()
+		add_child(lab)
+		Lab.spec_path = ""
+		await physics_frames(3)
+		var b = lab.building
+		var c: WearContext = b.get(&"wear_context")
+		check(c != null and c.footfall, "%s: its plan is the baked footfall" % path.get_file())
+		var feet := Footfall.feet_of(path)
+		var floor_mat: ShaderMaterial = null
+		for k: String in (b.get(&"_lib_mats") as Dictionary):
+			var m: ShaderMaterial = b.get(&"_lib_mats")[k]
+			if k.contains("/floor") and float(m.get_shader_parameter(&"traffic")) > 0.0:
+				floor_mat = m
+				break
+		check(floor_mat != null, "%s: a traffic floor" % path.get_file())
+		if floor_mat == null or feet == null or c == null:
+			lab.queue_free()
+			continue
+		check(bool(floor_mat.get_shader_parameter(&"has_traffic_map")), "%s: the floor has the plan map" % path.get_file())
+		check(floor_mat.get_shader_parameter(&"traffic_map") == c.plan_texture(), "%s: the floor's map is the context's plan" % path.get_file())
+		# The plan's R is the footfall, cell for cell; where feet are, no wall dust (G).
+		var worst := 0.0
+		var walked := 0
+		for j in range(0, mini(feet.get_height(), c.plan.get_height()), 3):
+			for i in range(0, mini(feet.get_width(), c.plan.get_width()), 3):
+				var f := feet.get_pixel(i, j).r
+				var p := c.plan.get_pixel(i, j)
+				worst = maxf(worst, absf(p.r - f))
+				if f > 0.5:
+					walked += 1
+					check(p.g <= (1.0 - f) + 0.02, "%s: no wall dust where men walk (%d, %d)" % [path.get_file(), i, j])
+		check(worst < 0.02, "%s: R is the footfall (worst %.3f)" % [path.get_file(), worst])
+		check(walked > 10, "%s: the footfall has walked cells (%d)" % [path.get_file(), walked])
+		lab.queue_free()
+		await physics_frames(2)
