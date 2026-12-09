@@ -105,6 +105,8 @@ static func place(parent: Node3D, entries: Array, floor_y: float, structure_id :
 			# `shadows`: false for a row of small lights (#902, a stage's footlights: a shadowed lamp
 			# redraws the room into its cube, ~800 draws each in saloon B's dance hall).
 			lamp.casts_shadows = bool(e.get("shadows", true))
+			# `halves` (#1786): a hung lamp's shadow in two passes split at its horizon (OilLamp.shadow_halves).
+			lamp.shadow_halves = bool(e.get("halves", false))
 			lamp.position = Vector3(0, float(e.light), 0)
 			node.add_child(lamp)
 		placed[e.id] = node
