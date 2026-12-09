@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-09T14:10:08+00:00",
+ "month_spend_before": 12.991674187175704,
+ "month_cap": 30.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "203",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/48317709271",
+ "branch": "claude/art-wear-m3-floors-4p6b7h",
+ "request": "requests/render/m3-floors-r1.txt",
+ "sha": "73c036884440f06b88ec876f5b60c664f17d2f7c",
+ "published": "2026-12-09T14:10:16+00:00"
+}
