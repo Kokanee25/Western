@@ -278,7 +278,7 @@ func _kick_spot() -> Vector3:
 			# from his hips: at speed, and it goes on through) is the right back post.
 			var post := _legs() + _right() * 0.19
 			var hips := Vector3(float(c.events.strike_hips_x), 0.0, float(c.events.strike_hips_z))
-			var reach := Vector3(float(c.events.reach_x), 0.0, float(c.events.reach_z)) * float(opts.get("reach_k", 0.65))
+			var reach := Vector3(float(c.events.reach_x), 0.0, float(c.events.reach_z)) * float(opts.get("reach_k", 0.6))
 			var turned := Basis(Vector3.UP, _kick_yaw())
 			var p := post - turned * (hips + reach)
 			p.y = _legs().y

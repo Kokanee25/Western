@@ -257,7 +257,7 @@ static func retime(d: Dictionary, tau: Array) -> Dictionary:
 ## A clip's gait numbers (the bake's measure; the test's): its stance width (the feet's mean
 ## distance apart sideways while both are down, m), its double support (the share of the frames
 ## with a foot down that have both), its step length (the standing feet's mean distance apart along
-## his way when the next goes down, m) and his side sway (his centre of mass's mean shift toward
+## his way when the next goes down, ankle to ankle, m) and his side sway (his centre of mass's mean shift toward
 ## the standing foot while he's on one, m).
 func gait(c: Dictionary) -> Dictionary:
 	var ps: Array = mc.poses(c)
@@ -286,8 +286,10 @@ func gait(c: Dictionary) -> Dictionary:
 		for side: StringName in MocapClean.SIDES:
 			if i > 0 and on[side][i] and not on[side][i - 1]:
 				var other: StringName = &"l" if side == &"r" else &"r"
-				if on[other][i]:
-					steps += absf((pr - pl).dot(fwd))
+				if on[other][i]:  # ankle to ankle (#1728: the low points are a heel and a toe by then)
+					var al: Vector3 = ps[i].P[&"foot_l"]
+					var ar: Vector3 = ps[i].P[&"foot_r"]
+					steps += absf((ar - al).dot(fwd))
 					sn += 1
 	# Sway: his centre of mass's shift toward the standing foot, over the frames on one foot, about
 	# its path smoothed over a stride.

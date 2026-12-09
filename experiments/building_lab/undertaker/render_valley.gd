@@ -123,6 +123,7 @@ func _run() -> void:
 		overlay.visible = false
 	var vp: SubViewport = main.get_node(^"GameViewport")
 	vp.size = size
+	_vp = vp
 	var valley: Node3D = main.find_child("Valley", true, false)
 	var player = valley.get_node_or_null(^"Player")
 	if player:
@@ -180,6 +181,7 @@ func _run() -> void:
 			await create_timer(5.0).timeout
 			# The lamps' bounces cast (RoomLight: a few a tick, the valley's in one queue, #1615).
 			await load("res://src/render/room_light.gd").settle(self)
+			_apply_lights()
 			for i in 8:
 				await process_frame
 			var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
@@ -228,9 +230,14 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 	for k: String in _look_before:
 		load("res://src/debug/look_preset.gd").set_value(self, k, _look_before[k])
 	_look_dials.clear()
+	_light_dials.clear()
 	for e: Array in _wood_before:
 		(e[0] as ShaderMaterial).set_shader_parameter(e[1], e[2])
 	_wood_before.clear()
+	_geo_before.reverse()
+	for e: Array in _geo_before:
+		(e[0] as Object).set(e[1], e[2])
+	_geo_before.clear()
 	var probe := building.get_node_or_null(^"InteriorAmbient") as ReflectionProbe
 	for k: String in dials:
 		if k == "day_fill":
@@ -254,6 +261,10 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 				else:
 					m.set_shader_parameter(u, Vector2(float(dv.get_slice("|", 0)), float(dv.get_slice("|", 1))) if dv.contains("|") else float(dv))
 			print("wood dial %s on %d materials" % [u, _wood_mats(root).size()])
+		elif k in LIGHT_DIALS:
+			_light_dials[k] = float(dials[k])
+		elif k in ["debug_draw", "ceiling_own", "ceiling_widen", "ceiling_drop", "joists"]:
+			_apply_geo(building, k, float(dials[k]))
 		elif k.get_slice(".", 0) in LOOK_GROUPS:
 			# (#1639) any look address (LookPreset's: env., real., skylight., sun., grade., finish.), set again
 			# after each view's clock (LightLooks re-blends the day's dials on the hour's change).
@@ -268,6 +279,115 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 
 
 var _wood_before: Array = []
+var _geo_before: Array = []  # [object, property, value before] (#1725's moire suspects)
+var _vp: SubViewport
+
+
+func _keep(o: Object, prop: StringName, v: Variant) -> void:
+	_geo_before.append([o, prop, o.get(prop)])
+	o.set(prop, v)
+
+
+## (#1725) The moire's geometric suspects, a variant's dials: `debug_draw=N` (the viewport's: 1 unshaded),
+## `shadows=0` every light's shadows off, `ceiling_own=1` the ceiling's boards out of their instanced batch
+## (each its own mesh, as before), `ceiling_widen=W` each ceiling board W m wider across (its joints shut),
+## `ceiling_drop=D` the ceiling D m lower, `joists=0` the loft's joists hidden. Members taken out of their
+## batch stay out (put `ceiling_own` in the variant before).
+func _apply_geo(building: Node3D, k: String, v: float) -> void:
+	if k == "debug_draw":
+		_keep(_vp, &"debug_draw", int(v))
+		return
+	var n := 0
+	for m in building.get_members():
+		var id := String(m.member_id).trim_prefix(String(building.structure_id) + "/")
+		if k.begins_with("ceiling") and id.begins_with("ceiling/"):
+			building.unbatch(m)
+			if k == "ceiling_widen":
+				_keep(m, &"scale", Vector3((m.size.x + v) / m.size.x, 1.0, 1.0))
+			elif k == "ceiling_drop":
+				_keep(m, &"position", m.position - Vector3(0.0, v, 0.0))
+			n += 1
+		elif k == "joists" and id.begins_with("floor/") and id.contains("/joist") and not id.begins_with("floor/ground"):
+			building.unbatch(m)
+			_keep(m, &"visible", v > 0.5)
+			n += 1
+	print("geo %s=%s on %d members" % [k, v, n])
+
+
+## (#1725) The lights' dials, set after each view's light has settled (RoomLight and RealLook set the shadows
+## themselves as the clock moves): `shadows`, `spot_shadows`, `omni_shadows`, `sun_shadows` 0 off (every light's,
+## the spots', the lamps' and bounces', the sun's); `spot_bias`, `spot_nbias` the spots' shadow bias and normal bias.
+const LIGHT_DIALS := ["shadows", "spot_shadows", "omni_shadows", "sun_shadows", "spot_bias", "spot_nbias", "omni_bias", "omni_nbias",
+		"atlas", "atlas_quad", "seal", "floor", "far_omni_shadows", "hide_sun", "hide_spots", "hide_other_omnis", "hide_probes"]
+var _light_dials := {}
+
+
+func _apply_lights() -> void:
+	var counts := {}
+	for k: String in _light_dials:
+		var v: float = _light_dials[k]
+		if k == "atlas":
+			_keep(_vp, &"positional_shadow_atlas_size", int(v))
+			continue
+		if k == "atlas_quad":
+			for q in 4:
+				_keep(_vp, StringName("positional_shadow_atlas_quad_%d" % q), int(v))
+			continue
+		if k == "seal" or k == "floor":
+			var bld: Node3D = root.find_child("Valley", true, false).get(&"buildings").get("undertaker")
+			if k == "seal":
+				_keep(bld.get_node(^"CellarSeal"), &"visible", v > 0.5)
+			else:
+				for m in bld.get_members():
+					if String(m.member_id).contains("floor/ground/board"):
+						bld.unbatch(m)
+						_keep(m, &"visible", v > 0.5)
+			continue
+		if k.begins_with("hide_"):
+			var bld3: Node3D = root.find_child("Valley", true, false).get(&"buildings").get("undertaker")
+			var n3 := 0
+			var cls: String = {"hide_sun": "DirectionalLight3D", "hide_spots": "SpotLight3D", "hide_other_omnis": "OmniLight3D", "hide_probes": "ReflectionProbe"}[k]
+			for l: Node3D in root.find_children("*", cls, true, false):
+				if k == "hide_other_omnis" and bld3.to_local(l.global_position).y < 1.0 and bld3.to_local(l.global_position).distance_to(Vector3(5, 0, 11)) < 8.0:
+					continue
+				_keep(l, &"visible", false)
+				n3 += 1
+			print("%s: %d hidden" % [k, n3])
+			continue
+		if k == "far_omni_shadows":
+			# every omni's shadows off but the undertaker's cellar's (its lamps under the floor)
+			var bld2: Node3D = root.find_child("Valley", true, false).get(&"buildings").get("undertaker")
+			for l: Light3D in root.find_children("*", "OmniLight3D", true, false):
+				if bld2.to_local(l.global_position).y > 1.0 or bld2.to_local(l.global_position).distance_to(Vector3(5, 0, 11)) > 8.0:
+					_keep(l, &"shadow_enabled", false)
+			for l: Light3D in root.find_children("*", "SpotLight3D", true, false):
+				_keep(l, &"shadow_enabled", false)
+			continue
+		for l: Light3D in root.find_children("*", "Light3D", true, false):
+			var hit := k == "shadows" or (k.begins_with("spot") and l is SpotLight3D) or (k.begins_with("omni") and l is OmniLight3D) \
+					or (k == "sun_shadows" and l is DirectionalLight3D)
+			if not hit:
+				continue
+			if k.ends_with("shadows"):
+				_keep(l, &"shadow_enabled", v > 0.5)
+			elif k.ends_with("_bias"):
+				_keep(l, &"shadow_bias", v)
+			elif k.ends_with("_nbias"):
+				_keep(l, &"shadow_normal_bias", v)
+			counts[k] = int(counts.get(k, 0)) + 1
+	var seal := (root.find_child("Valley", true, false).get(&"buildings").get("undertaker") as Node3D).get_node_or_null(^"CellarSeal") as Node3D
+	print("seal: %s %s" % [seal, [] if seal == null else seal.get_children().map(func(c: Node) -> String: return "%s L%d v%s" % [(c as MeshInstance3D).mesh.size, (c as VisualInstance3D).layers, (c as Node3D).is_visible_in_tree()])])
+	print("atlas %d quads %d %d %d %d; shadowed positional lights %d" % [_vp.positional_shadow_atlas_size, _vp.positional_shadow_atlas_quad_0, _vp.positional_shadow_atlas_quad_1,
+			_vp.positional_shadow_atlas_quad_2, _vp.positional_shadow_atlas_quad_3,
+			root.find_children("*", "Light3D", true, false).filter(func(l: Light3D) -> bool: return not l is DirectionalLight3D and l.is_visible_in_tree() and l.shadow_enabled).size()])
+	var lit := []
+	for l: Light3D in root.find_children("*", "Light3D", true, false):
+		if l is OmniLight3D and l.is_visible_in_tree() and l.shadow_enabled:
+			lit.append("mask %d" % l.shadow_caster_mask)
+		if l.visible and l.shadow_enabled:
+			lit.append("%s %s bias %.3f nbias %.2f at %s mode %s range %.1f" % [l.get_class(), l.get_parent().name, l.shadow_bias, l.shadow_normal_bias,
+					l.global_position, l.get(&"omni_shadow_mode"), float(l.get(&"omni_range") if l is OmniLight3D else 0.0)])
+	print("lights: %s; casting: %s" % [counts, lit])
 
 
 ## Every scan_wood material drawn under `n` (overrides, surfaces, batches).
