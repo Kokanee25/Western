@@ -344,3 +344,30 @@ func test_the_workrooms_boards_are_mixed_widths() -> void:
 		check(levels.size() >= 4, "%s: in several widths (%s)" % [wall, ws])
 		# (6-12 in, less the joint's millimetre; a board cut at an opening's side narrower)
 		check(ws.filter(func(w: float) -> bool: return w > 0.145 and w < 0.305).size() >= ws.size() * 0.8, "%s: 6-12 in (%s)" % [wall, ws])
+
+
+## #1725: the floor's rows in mixed widths (FL1's `board_mix` spread round the floor's own width, one board a
+## row): several widths, never a row as wide as the one before, their mean the floor's (its loads as before).
+func test_the_floors_rows_are_mixed_widths() -> void:
+	var b: Structure = lab.building
+	var bw := float(lab.spec.frame.floor_board.width)
+	var ws: Array[float] = []
+	for i in 60:
+		var m := b.get_member(StringName("%s/floor/ground/board/%03d_0" % [b.structure_id, i]))
+		if m == null:
+			m = b.get_member(StringName("floor/ground/board/%03d_0" % i))
+		if m:
+			var d := [m.size.x, m.size.y, m.size.z]
+			d.sort()
+			ws.append(d[1] + 0.004)  # (its row: the board and its joint)
+	check(ws.size() >= 40, "the ground floor has its rows (%d)" % ws.size())
+	var levels := {}
+	var sum := 0.0
+	for i in ws.size():
+		levels[snappedf(ws[i], 0.005)] = true
+		sum += ws[i]
+		if i > 0 and i < ws.size() - 1:
+			check(absf(ws[i] - ws[i - 1]) > 0.01, "neighbouring rows unlike (%s)" % [ws])
+	check(levels.size() >= 4, "rows in several widths (%s)" % [ws])
+	check(absf(sum / maxf(ws.size(), 1) - bw) < 0.02, "their mean the floor's %.3f (%.3f)" % [bw, sum / maxf(ws.size(), 1)])
+
