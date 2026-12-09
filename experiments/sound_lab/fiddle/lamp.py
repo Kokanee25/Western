@@ -66,14 +66,15 @@ DYN = [0.4, 0.42, 0.45, 0.5, 0.55, 0.5, 0.48, 0.45, 0.5, 0.58, 0.62, 0.6, 0.58, 
        0.38, 0.32, 0.26, 0.2, 0.15, 0.1]
 
 
-def bar_times(seed=1882):
-    """Each bar's start: 68 a minute, breathing a little bar to bar, broadening over the last four."""
+def bar_times(seed=1882, bars=None, beat=None, broaden=None):
+    """Each bar's start: 68 a minute (or `beat`), breathing a little bar to bar, broadening over the last
+    four (or by `broaden`, a factor per bar)."""
     rnd = random.Random(seed)
     t, out = LEAD, []
-    for b in range(len(FIDDLE)):
+    for b in range(bars or len(FIDDLE)):
         out.append(t)
-        f = 1.0 + rnd.uniform(-0.025, 0.025) + max(0, b - 19) * 0.03
-        t += 5 * BEAT * f
+        f = 1.0 + rnd.uniform(-0.025, 0.025) + (broaden[b] if broaden else max(0, b - 19) * 0.03)
+        t += 5 * (beat or BEAT) * f
     out.append(t)
     return out
 
@@ -98,8 +99,10 @@ def place_fiddle(midi):
     return s, f
 
 
-def part(bars, who, times, seed):
-    """The note data for one player (the format bowed.py plays): a bow a bar, same-pitch notes tied."""
+def part(bars, who, times, seed, dyns=None, title="The Last Lamp"):
+    """The note data for one player (the format bowed.py plays): a bow a bar, same-pitch notes tied; a
+    note written (midi, beats, under) has a double stop `under` it. Louder bars bow nearer the bridge."""
+    dyns = dyns or DYN
     rnd = random.Random(seed)
     notes, strokes = [], []
     direction = "up"
@@ -111,25 +114,26 @@ def part(bars, who, times, seed):
         lag = rnd.uniform(0.0, 0.03) if who != "fiddle" else rnd.uniform(-0.01, 0.01)
         # same pitch running on: tied (one note)
         merged = []
-        for m, k in bar:
-            if merged and merged[-1][0] == m:
-                merged[-1] = (m, merged[-1][1] + k)
+        for m, k, *ds in bar:
+            if merged and merged[-1][0] == m and not ds:
+                merged[-1] = (m, merged[-1][1] + k, merged[-1][2])
             else:
-                merged.append((m, k))
+                merged.append((m, k, ds[0] if ds else None))
         direction = "down" if direction == "up" else "up"
-        dyn = DYN[b]
+        dyn = dyns[b]
+        pos = round(0.13 - 0.03 * max(0.0, dyn - 0.5) / 0.5, 3)  # forte: nearer the bridge, brighter
         L = t1 - t0
         speed = round(0.55 / L * (0.55 + 0.7 * dyn), 3)
         st = {"index": len(strokes), "t0": round(t0 + lag, 4), "t1": round(t1 - 0.03, 4), "dir": direction,
-              "strings": [], "pressure": 0.0, "speed": speed, "pos": 0.13,
+              "strings": [], "pressure": 0.0, "speed": speed, "pos": pos,
               "shape": [(0.0, 0.55), (0.45, 1.0), (1.0, 0.7)], "rise": 0.15}
         strokes.append(st)
         u = 0.0
-        for j, (m, k) in enumerate(merged):
+        for j, (m, k, under) in enumerate(merged):
             if who == "fiddle":
                 s, f = place_fiddle(m)
             else:
-                s, f = place_cello(m, sing=(who == "cello1"))
+                s, f = place_cello(m, sing=(who != "cello2"))
             if s not in st["strings"]:
                 st["strings"].append(s)
             ts = t0 + lag + u * beat
@@ -140,16 +144,27 @@ def part(bars, who, times, seed):
             notes.append({"t": round(ts, 4), "dur": round(dur, 4), "midi": m,
                           "cents": 0.0 if f == 0 else round(rnd.gauss(0, 5.0), 1),
                           "string": s, "finger": f, "stroke": st["index"], "slur": j > 0, "bow": direction,
-                          "pressure": round(0.12 + 0.25 * dyn, 3), "accent": 0.05, "pos": 0.13, "speed": speed,
+                          "pressure": round(0.12 + 0.25 * dyn + 0.25 * max(0.0, dyn - 0.6), 3), "accent": 0.05, "pos": pos, "speed": speed,
                           "slide_from": None, "slide_s": 0.0, "voice": "melody",
                           "vib": (round(rnd.uniform(10, 15), 1) if who == "fiddle" else round(rnd.uniform(12, 18), 1)) if held else 0.0,
                           "vib_hz": round(rnd.uniform(4.6, 5.2) if who != "fiddle" else rnd.uniform(5.0, 5.5), 2),
                           "vib_delay": 0.6, "vib_grow": 1.2})
             if j == 0 or notes[-2]["string"] != s:
                 notes[-1]["f_rise"] = 0.12  # the bow settles onto the string, no bite
+            if under is not None:
+                mel = notes[-1]
+                us, uf = (place_fiddle(under) if who == "fiddle" else place_cello(under, sing=False))
+                if us == s:
+                    us = {"E": "A", "A": "D", "D": "G", "G": "C"}[s]
+                    uf = 4
+                notes.append(dict(mel, midi=under, string=us, finger=uf, voice="double", vib=0.0,
+                                  cents=0.0 if uf == 0 else round(-0.5 * mel["cents"], 1),
+                                  pressure=round(mel["pressure"] * 0.8, 3), f_rise=0.12))
+                if us not in st["strings"]:
+                    st["strings"].append(us)
             u += k
         st["pressure"] = notes[-1]["pressure"]
-    sc = {"tune": f"The Last Lamp ({who})", "notes": notes, "strokes": strokes,
+    sc = {"tune": f"{title} ({who})", "notes": notes, "strokes": strokes,
           "length_s": round(max(n["t"] + n["dur"] for n in notes), 3),
           "player": {"vibrato_cents": 0.0, "wander_cents": 3.0}}
     if who != "fiddle":
@@ -157,7 +172,7 @@ def part(bars, who, times, seed):
     return sc
 
 
-def by_ear(y, times):
+def by_ear(y, times, dyns=None):
     """The player balancing by ear: the model's body makes some notes boom (a note on one of its strong
     modes) and others thin, up to ~9 dB bar to bar, which a player evens out with the bow; so each bar is
     brought to the level its dynamics ask (DYN, ~10 dB from the quietest to the loudest), the change
@@ -169,47 +184,49 @@ def by_ear(y, times):
         seg = y[i0:i1]
         if i1 <= i0 or np.max(np.abs(seg)) < 1e-6:
             continue
-        want = -20.0 + 20 * np.log10(DYN[b] / 0.5) * 0.7
+        want = -20.0 + 20 * np.log10((dyns or DYN)[b] / 0.5) * 0.7
         g[i0:i1] = 10 ** (np.clip(want - common.loudness(seg, SR), -12, 30) / 20)
     k = int(0.25 * SR)
     g = np.convolve(np.pad(g, (k, k), mode="edge"), np.ones(k) / k, mode="same")[k:-k]
     return y * g
 
 
-def main():
+def play(piece, out):
+    """A piece for fiddle and cellos: piece = {players {who: bars}, dyn, arc, beat, broaden, rt60, wet,
+    predelay, title, levels, pan}; written to `out`."""
     import scipy.io.wavfile as wavfile
-    opt = {a.split("=")[0][2:]: a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--") and "=" in a}
-    times = bar_times()
-    players = {"fiddle": FIDDLE, "cello1": CELLO1, "cello2": CELLO2}
-    levels = {"fiddle": 0.0, "cello1": -2.5, "cello2": -3.0}
-    pan = {"fiddle": -0.3, "cello1": 0.25, "cello2": 0.1}
-    tail = 3.5
+    nb = len(piece["players"]["fiddle"])
+    times = bar_times(bars=nb, beat=piece.get("beat"), broaden=piece.get("broaden"))
+    dyns = piece.get("dyn", DYN)
+    tail = piece.get("tail", 3.5)
     n = int((times[-1] + tail) * SR)
     L, R = np.zeros(n), np.zeros(n)
-    for i, (who, bars) in enumerate(players.items()):
-        sc = part(bars, who, times, 1882 + i)
+    for i, (who, bars) in enumerate(piece["players"].items()):
+        sc = part(bars, who, times, 1882 + i, dyns, piece.get("title", "The Last Lamp"))
         y = bowed.render(sc, SR, 1882 + i)
         if who != "fiddle":
             # the cello's low end: its fundamental under ~180 Hz up ~8 dB (the box's air and the room's
             # floor, which the scaled-down fiddle body leaves thin on the low notes)
             y = y + 1.5 * lfilter(*butter(2, 180 / (SR / 2)), y)
         y = np.concatenate([y, np.zeros(max(0, n - len(y)))])[:n]
-        y = by_ear(y, times) * 10 ** (levels[who] / 20)
-        th = (pan[who] + 1) * np.pi / 4
+        y = by_ear(y, times, dyns) * 10 ** (piece["levels"][who] / 20)
+        th = (piece["pan"][who] + 1) * np.pi / 4
         L += np.cos(th) * y
         R += np.sin(th) * y
         print(f"rendered {who}")
     rng = np.random.default_rng(1882)
-    irl, irr = sections.room_ir(SR, rng, rt60=1.4)
-    wet = 10 ** (-10 / 20)
+    irl, irr = sections.room_ir(SR, rng, rt60=piece.get("rt60", 1.4))
+    pre = np.zeros(int(piece.get("predelay", 0.0) * SR))
+    irl, irr = np.concatenate([pre, irl]), np.concatenate([pre, irr])
+    wet = 10 ** (piece.get("wet", -10) / 20)
     y = np.stack([L + wet * fftconvolve(L, irl)[:n], R + wet * fftconvolve(R, irr)[:n]], axis=1)
     y = lfilter(*butter(1, 6500 / (SR / 2)), y, axis=0)  # worn: a little darkened
-    # the whole, bar by bar, to the arc (an engineer riding the fader): the lone fiddle quiet, the trio
-    # pianissimo, a swell through bars 10-13, the last six dying to near silence, then out
+    # the whole, bar by bar, to the arc (an engineer riding the fader)
+    arc = piece.get("arc", ARC)
     g = np.ones(n)
     for b in range(len(times) - 1):
         i0, i1 = int(times[b] * SR), int(times[b + 1] * SR)
-        g[i0:i1] = 10 ** ((ARC[b] - common.loudness(y[i0:i1].mean(axis=1), SR)) / 20)
+        g[i0:i1] = 10 ** ((arc[b] - common.loudness(y[i0:i1].mean(axis=1), SR)) / 20)
     g[:int(times[0] * SR)] = g[int(times[0] * SR)]
     g[int(times[-1] * SR):] = g[int(times[-1] * SR) - 1]
     k = int(0.4 * SR)
@@ -217,10 +234,21 @@ def main():
     kk = np.arange(n) / SR
     g *= np.clip((n / SR - kk) / (n / SR - times[-1]), 0, 1)  # and the last ring let go to nothing
     y *= g[:, None]
-    out = opt.get("out", os.path.join(common.BUILD, "dry", "last_lamp.wav"))
+    if np.max(np.abs(y)) > 10 ** (-1 / 20):  # a loud peak (First Light's): held under -1 dBFS, nothing else
+        import places
+        y = places.level_and_limit(y, SR, common.loudness(y.mean(axis=1), SR))
     wavfile.write(out, SR, (np.clip(y, -1, 1) * 32767).astype(np.int16))
     print(f"{out}: {n / SR:.1f} s, {common.loudness(y.mean(axis=1), SR):.1f} LUFS, "
-          f"peak {20 * np.log10(np.max(np.abs(y))):.1f} dBFS; bars at {[round(t, 1) for t in times[:6]]}...")
+          f"peak {20 * np.log10(np.max(np.abs(y))):.1f} dBFS")
+    return times
+
+
+def main():
+    opt = {a.split("=")[0][2:]: a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--") and "=" in a}
+    piece = {"players": {"fiddle": FIDDLE, "cello1": CELLO1, "cello2": CELLO2},
+             "levels": {"fiddle": 0.0, "cello1": -2.5, "cello2": -3.0},
+             "pan": {"fiddle": -0.3, "cello1": 0.25, "cello2": 0.1}}
+    play(piece, opt.get("out", os.path.join(common.BUILD, "dry", "last_lamp.wav")))
 
 
 if __name__ == "__main__":
