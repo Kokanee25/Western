@@ -1,0 +1,2 @@
+# #1758 grade A: the hotel in its building lab (its valley lot has no spec yet, so it isn't in the valley).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/hotel/render_lab.gd -- --out=$OUT/hotel --views=front,lobby

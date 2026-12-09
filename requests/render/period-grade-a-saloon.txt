@@ -1,0 +1,3 @@
+# #1758 grade A on by default: saloon B's three views again, the close-up on the barkeep (the back bar's mirror drawn smooth).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=man_close,bar_room_night
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/hotel/render_valley.gd -- --out=$OUT/hotel --views=front,bar

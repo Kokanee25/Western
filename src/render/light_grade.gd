@@ -39,6 +39,9 @@ const DEFAULTS := {
 	# What blue_pull pulls the blues toward (grey-normalised; white: grey). The strong A (Sean,
 	# 2026-12-09): a pale, aged blue, as a varnished sky, not a neutral grey.
 	"blue_tint": Color(1.0, 1.0, 1.0),
+	# How much paler the pulled blues go (their grey raised toward white): the upper sky an aged,
+	# faded blue, not a modern one (Sean, 2026-12-09). 0: the blues' own lightness.
+	"blue_lift": 0.0,
 }
 
 static var dials := DEFAULTS.duplicate()
@@ -139,7 +142,8 @@ static func grade(c: Color, d: Dictionary) -> Color:
 		var bdh := absf(fposmod(c.h * 360.0 - float(d.get("blue_hue", 215.0)) + 180.0, 360.0) - 180.0)
 		var bw := (1.0 - smoothstep(0.0, float(d.get("blue_width", 40.0)), bdh)) * smoothstep(0.02, 0.25, bchroma)
 		var bt0: Color = d.get("blue_tint", Color.WHITE)
-		var btg := bt0 / maxf(luma(bt0), 0.001) * l
+		var bl := l + (1.0 - l) * float(d.get("blue_lift", 0.0))
+		var btg := bt0 / maxf(luma(bt0), 0.001) * bl
 		c = _mix(c, Color(btg.r, btg.g, btg.b), clampf(bpull * bw, 0.0, 1.0))
 	var sat: float = d.get("saturation", 1.0)
 	c = _mix(Color(l, l, l), c, sat)

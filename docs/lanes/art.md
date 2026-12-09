@@ -6,8 +6,9 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 ## Where the look stands
 - **Realistic, graded like the period** (Sean 2026-12-08, #1746: not toward RDR2; the look bible
   `docs/concept/look-bible/`). Period grades A Remington, B albumen, C Bierstadt (`config/looks/grade_*.json`,
-  `Settings.period_grade`, `--grade=`). Sean picked A, ~3x stronger (2026-12-09; `grade.blue_tint`: a pale aged-blue sky),
-  still off until he approves its sheet on #1758; then it goes on by default, goldens re-approved, judges re-pointed at the bible.
+  `Settings.period_grade`, `--grade=`). **A (Remington, strong) is the game's look** (Sean 2026-12-09, #1758): brown-black
+  darks with detail, a pale aged-blue sky (`grade.blue_tint`, `blue_lift`), vignette, grain; `--grade=none` for before.
+  Open: the judges re-pointed at the look bible. Trap: the real-look goldens on lavapipe draw a black sky (with or without a grade).
   Render grades in the valley, never the old test street: saloon B's `render_frame.gd` variants `grade=0..3` (`street_golden`, `bar_room_night`, `man_close`), the church's `render_valley.gd -- --grade=NAME`. Retired: `docs/briefs/red-dead.md`. The real
   look (`RealLook`) is the default (#641); N turns it off; goldens exist in both looks (`<view>_real`).
   Day exposure blended by the sun (`config/looks/real_light.json`). SDFGI off (#643).
