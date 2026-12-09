@@ -14,6 +14,12 @@ another game. The judges and the critic measure against these pictures, not agai
 6. Dust in the air where the sun crosses it, the colour of the sun, never grey.
 7. Inside at night: lamp-lit pools with real darkness round them; the dark is part of the picture.
 8. Outside at night: moonlight cool green-blue, lamps the only warm thing.
+   **The night rule** (Sean, 2026-12-09, #1786): inside, warm lamplight leads and cool moonlight is the
+   accent (window shafts, a cool patch on the floor, a faint edge on people); outside it flips, the moon
+   the main light and warm light spilling from windows and doors. The blue stays soft and slightly grey,
+   never vivid; warm and cool keep to their own areas and meet in the shadows. Moonlight is real light
+   from the moon and the night sky through the openings, never an overlay; with no moon the night sky
+   still gives a faint cool light, so the darks read as night, not murk.
 9. Distance pales to a warm haze on the ground and a grey-blue on far hills.
 10. Highlights roll off to paper, not to a clipped screen white.
 11. Contrast is firm but the darks hold their shapes (a print's, not a crushed video's).
