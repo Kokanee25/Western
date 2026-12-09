@@ -9,7 +9,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   `Settings.period_grade`, `--grade=`). **A (Remington, strong) is the game's look** (Sean 2026-12-09, #1758): brown-black
   darks with detail, a pale aged-blue sky (`grade.blue_tint`, `blue_lift`), vignette, grain; `--grade=none` for before.
   Open: the judges re-pointed at the look bible. Trap: the real-look goldens on lavapipe draw a black sky (with or without a grade).
-  Render grades in the valley, never the old test street: saloon B's `render_frame.gd` variants `grade=0..3` (`street_golden`, `bar_room_night`, `man_close`), the church's `render_valley.gd -- --grade=NAME`. Retired: `docs/briefs/red-dead.md`. The real
+  Render grades in the valley, never the old test street: saloon B's `render_frame.gd` variants `grade=0..3`, the church's `render_valley.gd -- --grade=NAME`. The real
   look (`RealLook`) is the default (#641); N turns it off; goldens exist in both looks (`<view>_real`).
   Day exposure blended by the sun (`config/looks/real_light.json`). SDFGI off (#643).
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT
@@ -47,6 +47,9 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Saloon B, the corner saloon** (#772, #886; `saloon_b/` README, `test_building_saloon_b.gd`): 6,937 members (#1644); valley
   bodies near Jolt's 32,768. Good indie (bar room) / cheap indie (corner, stage). Open with Sean: the roof; the cellar in the valley
   (#695). Traps: RECIPE "A two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short.
+  **At night (#1768): pools round the lamps** (spec `light.lamps` falloff 2, reach x0.75, energy x2.6; `bounce.fill.gain` 0.35,
+  the probe ~0.06 not 0.55; the chandelier's six at 0.6). Measure headless: `night_lights.gd` + `night_pools.py` (seconds;
+  its fill reads 0.006 if RoomLight hasn't refreshed: run again). Left: the floor's pools (shadowed lamps over the tables), the grade's one hue.
 - **The two shared systems** (#953, Sean 2026-12-05; briefs merged by #1579): `docs/briefs/bounce-light.md` (RoomLight grown into
   each room's bounce; B1-B4 done. **On for good** (B4, #1638): `Settings.room_light` true, on = it and the real look
   (`--room-light=off` the before), every spec with `light` fills from its own light (`RoomLight.SPEC_BOUNCE`). Traps: only the old SaloonBuilding has a `RoomHaze`; a lab render without
@@ -60,12 +63,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader (minutes on lavapipe);
   tuning live under lavapipe is ~1 fps: `wear_gain` and a 6 s wait between shots (the eye adapts).
 
-- **Mixed widths** (#1707, `undertaker/results/2026-12-08_wide_boards/`): an entry's `board_mix`, a member's boards each its
-  own width, the member as before (`PropKit.mixed_boards`; R1, P4, P10). P10 `painted_white_wide`: the workroom. Trap: wider members overload floors; narrower overrun the hotel's 16k. Floors even (#1725: memory, walls' feet).
-- **Joints shut** (#1725, `undertaker/results/2026-12-09_moire/`): the moiré was the boards' edge faces through member gaps
-  and float cracks, lit square-on by RoomLight's level spots; scan_wood's `joint_close` (SpecBuilding 2 mm, not floors).
-  Trap: a new gap between finish members (> 4 mm) brings it back; the lab at the origin doesn't show it (valley only).
-- **Building sizes** (#1640): Saloon B 12.80 m (#1644). Trap: a place by a lot's numbers moves when the lot's edge does.
+- **Mixed widths** (#1707): an entry's `board_mix` (`PropKit.mixed_boards`). Trap: wider members overload floors; narrower overrun the hotel's 16k.
+- **Joints shut** (#1725): scan_wood's `joint_close`. Trap: a gap between finish members over 4 mm brings the moiré back (valley only).
 - **The daylight look** (#1639, `undertaker/results/2026-12-07_daylight/`): real_dials SSAO 0.5/1.8, SSIL 5/1.2, glow 1.15/0.2;
   indoor eye 2.8; `sun_patch_gain` 3.5; library `rough_min` (FL1 0.9, P5/P6 0.86); beaded boards' lines filtered.
   Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).
