@@ -1,0 +1,176 @@
+pod: 0s packages
+pod: 14s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 595.112.07, 15352 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+80
+model name	: Intel(R) Xeon(R) Gold 6133 CPU @ 2.50GHz
+pod: 15s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 18s screen :42 up
+pod: 18s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 27s the request
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=/job/out/saloon_b --views=bar_room_night,street_golden,man_close  (317.1 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] bui
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/church/render_valley.gd -- --out=/job/out/church --views=nave,front  (56.1 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] bui
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/doctor/render_valley.gd -- --out=/job/out/doctor --views=front,surgery  (138.2 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] bui
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/jail/render_valley.gd -- --out=/job/out/jail --views=front,office  (128.2 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] bui
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/store/render_valley.gd -- --out=/job/out/store --views=front,shop  (129.9 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] bui
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/hotel/render_valley.gd -- --out=/job/out/hotel --views=front,bar  (94.5 s)
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] build (res://src/structures/spec_building.gd:257)
+         [9] rebuild (res://src/structures/structure.gd:321)
+    
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/railroad_saloon/render_lab.gd -- --out=/job/out/railroad_saloon --views=front,bar  (109.7 s)
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/line_shack/render_valley.gd -- --out=/job/out/line_shack --views=front,inside  (60.9 s)
+saved /job/out/line_shack/inside.png (1143 draws)
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=/job/out/undertaker --views=front,parlour  (130.7 s)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/homestead/render_valley.gd -- --out=/job/out/homestead --views=cabin_front,inside  (54.6 s)
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:404)
+         [8] build (res://src/structures/spec_building.gd:257)
+         [9] rebuild (res://src/structures/structure.gd:321)
+    
+pod: 1247s done (1)
