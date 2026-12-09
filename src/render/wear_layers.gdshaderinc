@@ -60,6 +60,10 @@ uniform float wear_ceiling_y = 3.0;
 uniform int wear_debug = 0;
 
 
+// The before of M3's before-and-after (#964, `-- --wear-m3=off`): the floors and furniture as M2 drew them. Goes
+// with M5's re-approved goldens.
+uniform bool wear_m3 = true;
+
 // --- Hashes and letters for the use pass (wood_use.gdshaderinc's, folded in here) ---------------------------
 // Every mark is the board's own, from its flat seed (the weave's lesson: a per-board hash must come from a flat
 // varying), so no two boards match and nothing floats over the wood. The use roles (CUSTOM2.w, mod 10): 3 a door's
@@ -128,14 +132,14 @@ vec2 wl_traffic(vec3 world, vec3 wnormal, bool floor_face, float face, vec2 q, f
 	if (traffic > 0.0 && floor_face && wnormal.y > 0.0 && face < 0.5 && bisect >= 9) {
 		vec2 tq = vec2(dot(world - traffic_origin, traffic_u), dot(world - traffic_origin, traffic_v));
 		// (No map, no path: the ways come from the plan map alone, never guessed; Sean, 2026-12-09.)
-		vec2 tm = vec2(0.0);
+		vec2 tm = wear_m3 ? vec2(0.0) : vec2(0.3, 0.0);
 		if (has_traffic_map) {
 			bool inside_map = all(greaterThanEqual(tq, vec2(0.0))) && all(lessThanEqual(tq, vec2(1.0)))
 					&& abs(world.y - traffic_y) < 0.4;
 			tm = inside_map ? texture(traffic_map, tq).rg : vec2(0.0);
 		}
 		// A path's edge is ragged and its middle uneven, never a painted band.
-		float rag = texture(wear_atlas, q / 0.9 + 0.13).r - 0.5;
+		float rag = wear_m3 ? texture(wear_atlas, q / 0.9 + 0.13).r - 0.5 : texture(big_noise, q / 0.5 + 0.13).r - 0.5;
 		float feet = clamp(tm.r * (1.0 + 1.1 * rag) + 0.4 * (n2 - 0.5) * tm.r, 0.0, 1.0);
 		tr = traffic * feet * mix(0.25, 1.0, smoothstep(0.0, 0.6, ag));
 		by_wall = traffic * tm.g * age_layer;
@@ -174,6 +178,23 @@ vec3 wl_paint_dust(vec3 c, vec2 q, float hp, float ag, float n2, float outside, 
 
 // A floor board's edges sit inside its joint: dark, never lit by the sun raking through the gap (round 1 and 2:
 // bright dashes along every joint at 5 m). The floor's top is wl_floor's (#964 M3).
+// M2's floor (the before, `wear_m3` off): a pale wash over the path, dark by the walls.
+void wl_traffic_before(inout vec3 col, inout vec3 nrm, inout float rough, float tr, float by_wall, float ag, float n2, float across) {
+	col *= 1.0 - 0.22 * traffic * smoothstep(0.5, 1.0, ag);
+	if (tr > 0.0 || by_wall > 0.0) {
+		float lt = dot(col, vec3(0.3, 0.59, 0.11));
+		vec3 worn = mix(col, vec3(lt), 0.45) * 1.45 + vec3(0.02, 0.018, 0.013);
+		col = mix(col, worn, smoothstep(0.0, 0.9, tr) * 0.85);
+		float margin = smoothstep(0.08, 0.4, tr) * (1.0 - smoothstep(0.45, 0.85, tr));
+		col = mix(col, col * vec3(0.76, 0.72, 0.66), margin * 0.4);
+		col *= 1.0 - 0.45 * tr * smoothstep(0.75, 1.0, abs(across));
+		col *= 1.0 - 0.45 * by_wall;
+		col = mix(col, furniture_dust * 0.7, 0.12 * by_wall * smoothstep(0.4, 0.7, n2));
+		nrm.xy *= 1.0 + 1.3 * tr;
+		rough = mix(rough, 0.88, clamp(tr, 0.0, 1.0) * 0.75);
+	}
+}
+
 void wl_traffic_draw(inout vec3 col, inout float rough, float face) {
 	if (traffic > 0.0 && face > 1.5) {
 		col *= 0.3;
@@ -855,6 +876,9 @@ float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, fl
 // Layer 7 on furniture: how much more or less dust a top holds by the plan map. A top where men stand and work (the
 // feet round it) is wiped; one against a wall or in a corner (G) is not. Breakup from the atlas.
 float wl_furniture_dust(vec3 world, float fdust) {
+	if (!wear_m3) {
+		return fdust;
+	}
 	vec2 pl = wl_plan_storey(world);
 	vec4 a = texture(wear_atlas, world.xz / 0.9 + 0.29);
 	float k = (1.0 - 0.65 * smoothstep(0.05, 0.5, pl.r)) * (1.0 + 0.6 * pl.g) * (0.6 + 0.3 * wear_dust);
@@ -864,7 +888,7 @@ float wl_furniture_dust(vec3 world, float fdust) {
 // Layer 1: the oak's pores and rays, on a board's faces (`m` metres along and across it, `seed` the board's). `hard`
 // as above: the pores lie in the earlywood. Each mark fades to its mean darkening as it gets under a pixel.
 void wl_oak(inout vec3 col, inout float rough, vec2 m, float seed, float hard, float face) {
-	if (face > 0.5 || (pores <= 0.0 && ray_fleck <= 0.0)) {
+	if (!wear_m3 || face > 0.5 || (pores <= 0.0 && ray_fleck <= 0.0)) {
 		return;
 	}
 	vec2 fw = fwidth(m);

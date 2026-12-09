@@ -500,7 +500,7 @@ void fragment() {
 		// corners (their UV's y runs through the board's thickness).
 		// (Soft, a few millimetres, and continuous: thin and patchy they read as dashes drawn on.)
 		// (#964: on a 25 mm rail a centimetre each side was nearly the whole face, a pale dashed line: an eighth of it.)
-		float ew = min(0.012, v_width * 0.125);
+		float ew = wear_m3 ? min(0.012, v_width * 0.125) : 0.012;
 		float e_long = face < 0.5 ? pow(smoothstep(v_width * 0.5 - ew, v_width * 0.5, abs(v_m.y)), 2.0) : 0.0;
 		float e_end = face < 0.5 ? pow(1.0 - smoothstep(0.0, 0.014, min(v_m.x, v_length - v_m.x)), 2.0) : 0.0;
 		float e_side = face > 0.5 ? pow(smoothstep(v_thick * 0.5 - 0.006, v_thick * 0.5, abs(v_m.y)), 2.0) : 0.0;
@@ -775,7 +775,7 @@ void fragment() {
 		// Water streaks: long dark runs down the wall.
 		float s = mix(0.5, texture(big_noise, vec2(q.x / 0.3, q.y / 6.0) + 0.71).r, variety);
 		col *= 1.0 - streaks * age_layer * smoothstep(0.58, 0.8, s) * 0.3;
-	} else if (bisect >= 9 && traffic <= 0.0) {
+	} else if (bisect >= 9 && (traffic <= 0.0 || !wear_m3)) {
 		// A floor's dirt in blotches, dulled (a traffic floor's dirt is the plan map's, wl_floor).
 		col *= 1.0 - grime * age_layer * smoothstep(0.45, 0.85, n2) * 0.25;
 	}
@@ -786,7 +786,7 @@ void fragment() {
 		col = mix(col, col * vec3(0.62, 0.55, 0.47), g);
 	}
 	// Dirt in the joints (the long faces' edges).
-	bool traffic_top = traffic > 0.0 && floor_face && v_wnormal.y > 0.0 && bisect >= 9;
+	bool traffic_top = traffic > 0.0 && floor_face && v_wnormal.y > 0.0 && bisect >= 9 && wear_m3;
 	if (face < 0.5 && bisect >= 8 && !traffic_top) {
 		col *= 1.0 - joint_dirt * age_layer * smoothstep(0.72, 1.0, abs(v_across)) * 0.45;
 	}
@@ -794,6 +794,8 @@ void fragment() {
 	float floor_sheen = 1.0;
 	if (traffic_top && face < 0.5) {
 		floor_sheen = wl_floor(col, nrm, rough, v_world, tr, by_wall, wl_plan(v_world).r, hard, dhard, rfade, ag, v_across);
+	} else if (!wear_m3 && traffic > 0.0 && floor_face && v_wnormal.y > 0.0 && bisect >= 9) {
+		wl_traffic_before(col, nrm, rough, tr, by_wall, ag, n2, v_across);
 	}
 	wl_traffic_draw(col, rough, face);
 
