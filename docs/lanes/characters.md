@@ -43,6 +43,7 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   **Heels down, soles flat** (#1728, #1739): the retarget levels the foot's line and reads its roll where the
   take stands it flat (`calibrate_soles.py`: a family's fallback); every retargeted clip redone; `MocapClean.soles`
   checks each stance (report, bake, `test_body_builds.gd`); a foot not flat in its capture: `"tiptoe"` in notes.
+  `kick_back` lowered to a swipe at the chair legs (`tools/mocap/low_kick.gd`, Sean on #1739); a recorded low kick replaces it.
   Open: walk_angry cleans badly (as on main); the carry stand-in's last 4 frames slide 5 cm. `cmu_gait/` not redone.
 - **Builds and loads** (#1697; MOCAP.md "Builds and loads"): `clean_takes.sh` ends with `bake_builds.gd`: each take
   as `<take>@<build>.json` (thin, stocky, heavy; average = the take); a man plays his card's (`BodyBuilds`; rerun

@@ -940,6 +940,48 @@ static func tiptoe_runs(m: Dictionary, note := {}) -> int:
 			n += int(up[side])
 	return n
 
+
+# --- A kick kept low (Sean, #1739: "not some ninja kick, more of a swipe or low kick to the chair legs") ---
+
+## The `side` leg's kick lowered so its ankle rises at most `top_m` over its standing height: in every
+## frame where that foot is up (its ankle over `lift_m`), the ankle is reached (the leg's two-bone
+## `reach`, unlocked: a swinging leg) to the same place over the floor at the height lift + (rise -
+## lift) x k, k the one scale that takes the clip's highest rise to `top_m`, the foot kept turned as
+## captured. So the swing keeps its timing and its line across the floor, only low: the knee opens
+## where the capture folded it to lift the boot, and past a straight leg's reach the boot comes
+## in along its line rather than stay high. The standing leg, the trunk and the root are
+## untouched. Returns {"peak_m": before, "top_m": after, "frames": how many reached}.
+func low_kick(c: Dictionary, side: StringName, top_m: float, lift_m := 0.05) -> Dictionary:
+	var ft := StringName("foot_" + side)
+	var ps := poses(c)
+	var peak := 0.0
+	for p: Dictionary in ps:
+		peak = maxf(peak, (p.P[ft] as Vector3).y - ankle_rest)
+	if peak <= top_m:
+		return {"peak_m": snappedf(peak, 0.001), "top_m": snappedf(peak, 0.001), "frames": 0}
+	var k := (top_m - lift_m) / (peak - lift_m)
+	var n := 0
+	var top := 0.0
+	for i in c.frames.size():
+		var p: Dictionary = ps[i]
+		var A: Vector3 = p.P[ft]
+		var rise := A.y - ankle_rest
+		if rise > lift_m:
+			var want := ankle_rest + lift_m + (rise - lift_m) * k
+			var t := Vector3(A.x, want, A.z)
+			# Past a straight leg's reach the boot comes in toward him along its line, its height kept.
+			var H: Vector3 = p.P[StringName("thigh_" + side)]
+			var span: float = (_thigh_len[side] + _shin_len[side]) * 0.995
+			var dy := want - H.y
+			var flat := Vector2(A.x - H.x, A.z - H.z)
+			if H.distance_to(t) > span and absf(dy) < span and flat.length() > 1e-4:
+				flat = flat.normalized() * sqrt(span * span - dy * dy)
+				t = Vector3(H.x + flat.x, want, H.z + flat.y)
+			reach(c.frames[i], p, side, t, null, false)
+			n += 1
+		top = maxf(top, (fk(c.frames[i], c.root[i], c.hips[i]).P[ft] as Vector3).y - ankle_rest)
+	return {"peak_m": snappedf(peak, 0.001), "top_m": snappedf(top, 0.001), "frames": n}
+
 # --- The whole pass --------------------------------------------------------------------------------
 
 ## The clip `d` (its JSON) cleaned: {"clip": the JSON to write, "report": before, after, what was

@@ -97,6 +97,13 @@ when he leans on something (a wall, the bar: his hands hold him, so the balance 
 for a source without its rest pose), `"strike": "foot_r", "event": "strike:auto"` (a kick's mark),
 `"credit"`, `"skip": true`, and `"dials": {...}` to change any of `config/mocap_clean.json` for that take.
 
+**A kick kept low** (Sean, #1739: "a swipe or low kick to the chair legs", not a ninja kick):
+`godot --headless -s res://tools/mocap/low_kick.gd -- --clip=FILE.json [--side=r] [--top=0.25]` lowers a
+kick's swing (`MocapClean.low_kick`: the ankle's rise scaled to `top`, its timing and line across the
+floor kept, the knee opened by the leg's reach) and measures its marks again (strike, reach, height).
+Run on `kick_back` (Uthana's swung to 1.1 m): it now strikes the back legs, the boot under the seat.
+A recorded kick from the mocap week replaces it; check it the same (`test_a_kick_kept_low`).
+
 Dials: `config/mocap_clean.json`. Test: `tests/test_mocap_clean.gd` (a seeded clip with sliding, sunk,
 shaking feet and a fast arm swing comes out locked, on the floor, smooth and as fast; the game plays a
 cleaned take with its heels and toes within 3 mm of the clean pass's, #1704). `film.gd --measure`'s slide
