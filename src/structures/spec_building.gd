@@ -1210,33 +1210,11 @@ func _floor(f: Dictionary, breaks: Array) -> void:
 			gl.get_child(0).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# The boards, across the joists, in stock lengths, round the openings.
 	var bw := float(_fr.floor_board.width)
-	# Rows of mixed widths (#1725, Sean 2026-12-08 on #1639: "floors too if their planks read uniform"): the floor's
-	# library entry's `board_mix` spread round the floor's own width (its mean, so the rows are as many and the floor
-	# carries what it did), one board a row each of its own width (PropKit.mixed_boards' levels, never its
-	# neighbour's); a last sliver under half the narrowest joins the row before.
-	var fmix := _judged_board_mix(id + "/board/")
-	if fmix.y > 0.0:
-		fmix = Vector2(bw - (fmix.y - fmix.x) * 0.5, bw + (fmix.y - fmix.x) * 0.5)
-	var prev := [-1]
 	var rough: Array = f.get("rough", [])
 	var b := l0
 	var row := 0
 	while b < l1 - 0.02:
 		var b1 := minf(b + bw, l1)
-		if fmix.y > 0.0:
-			# (A sole's blocking a row of its own, as the even rows met it: the rows laid up to its edge as to
-			# the floor's, so none straddles it and carries its wall, #1725.)
-			var end := l1
-			var at_sole := false
-			for sz: Array in soles:
-				if absf(b - float(sz[0])) < 0.005:
-					end = minf(end, float(sz[1]))
-					at_sole = true
-				elif float(sz[0]) > b + 0.005:
-					end = minf(end, float(sz[0]))
-			b1 = end if at_sole else minf(b + PropKit.mixed_boards(bw, fmix, "%s/%d" % [id, row], prev)[0], end)
-			if end - b1 < fmix.x * 0.5:
-				b1 = end
 		var on_sole := false
 		for sz: Array in soles:
 			on_sole = on_sole or (b > float(sz[0]) - 0.005 and b1 < float(sz[1]) + 0.005)
@@ -3574,9 +3552,6 @@ func _library_finishes() -> void:
 const WEAR_DEFAULT := {"use": 0.5, "dings": 0.0}
 
 
-## How far a building's boards are drawn past their long edges (m), shut at their joints (#1725, `_lib_material`).
-const JOINT_CLOSE := 0.002
-
 ## The finishes inside the rooms, whose wear is measured from their floor (`_floor_under`).
 const INSIDE_FINISHES := ["inside", "ceiling", "floor"]
 
@@ -3593,6 +3568,11 @@ func _floor_under(m: StructureMember) -> float:
 	return best if best > -INF else 0.0
 
 
+## A building's boards drawn shut at their joints (#1725: scan_wood's `joint_close`), m a side: the widest of their
+## members' gaps (a wall's plain boards' 4 mm; a ceiling's 3) shut, so no board's edge shows through one.
+const JOINT_CLOSE := 0.002
+
+
 func _lib_material(f: Dictionary, gy: float, inside := false) -> ShaderMaterial:
 	# (A room's walls and ceilings their own copy: the wear layers 4-6 draw only on them, #1556.)
 	var key := "%s/%s/%s%s" % [f.entry, f.get("age", "few"), f.get("role", "wall"), "/in" if inside else ""]
@@ -3601,11 +3581,6 @@ func _lib_material(f: Dictionary, gy: float, inside := false) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = load(LIB_SHADER)
 	MaterialLibrary.apply(mat, MaterialLibrary.entry(String(f.entry)), float(LIB_AGES.get(String(f.get("age", "few")), 0.5)), StringName(f.get("role", "wall")))
-	if String(f.get("role", "wall")) != "floor":
-		# Its boards drawn shut at their joints (#1725: scan_wood's `joint_close`): 2 mm a side, the widest of
-		# their members' gaps (a wall's plain boards' 4 mm; a ceiling's 3) shut. Not a floor's: its joints
-		# stay open, as its look was judged.
-		mat.set_shader_parameter(&"joint_close", JOINT_CLOSE)
 	# Its walls' height (shelter under the eaves: the shader's `wall_top` over the ground).
 	mat.set_shader_parameter(&"wall_top", wall_height)
 	# How hard the place is used and knocked about (#901): the spec's `materials.wear`, else a middling
@@ -3619,6 +3594,9 @@ func _lib_material(f: Dictionary, gy: float, inside := false) -> ShaderMaterial:
 	if wear_context == null:
 		wear_context = WearContext.build(self)
 	wear_context.apply(mat, global_transform if is_inside_tree() else transform, wear_context.has_ways or not traffic_floor, inside)
+	if String(f.get("role", "wall")) != "floor":
+		# (Not a floor's: its joints stay open, as its look was judged.)
+		mat.set_shader_parameter(&"joint_close", JOINT_CLOSE)
 	_lib_mats[key] = mat
 	return mat
 

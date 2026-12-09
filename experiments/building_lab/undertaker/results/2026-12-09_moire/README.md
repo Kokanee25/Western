@@ -1,7 +1,8 @@
-# #1725: the ceilings' moiré found and fixed; floors in rows of mixed widths
+# #1725: the ceilings' moiré found and fixed; floors left even
 
 Lavapipe renders in the valley, 960x540 (`render_valley.gd --views=workroom,bench`). No GPU ($0). The "before"
-renders are main after #1724; the "after" renders have this fix, both before M2's wall grime (#1556) merged.
+renders are main after #1724; the "after" renders have this fix (and the mixed floors since taken out), both
+before M2's wall grime (#1556) merged.
 
 **The cause.** The dots are the boards' *edge faces*. Each finish board is drawn as a box; its long edges are vertical
 faces 9-24 mm deep. Two kinds of gap show them: the 2-4 mm gaps a SpecBuilding leaves between its members (a ceiling's
@@ -26,9 +27,12 @@ the same vertex, so the light can't get through the joints either. The workroom'
 in the crop; what's left are nail heads in a grid along the joists (`renders/ceiling_crop_before_after.jpg`, before
 above). The bench view's two lines of bright pixels on the right wall are gone; the walls' joint lines still read.
 
-**The floors** (Sean, 2026-12-08 on #1639: "floors too if their planks read uniform"): `SpecBuilding._floor` lays each
-row's boards at mixed widths round the floor board's own width (FL1's `board_mix` [0.11, 0.19] spread round 0.14, the
-mean held, so the joists carry what they did), PropKit.mixed_boards' choice (never a neighbour's width); a last sliver
-under half the narrowest joins the row before. Test: `test_the_floors_rows_are_mixed_widths`.
+**The floors** (Sean, 2026-12-08 on #1639: "floors too if their planks read uniform"): tried, left even. Rows of
+mixed widths (FL1 `board_mix` 0.11-0.19 round 0.14, one board a row) cost the hotel 361 more board shapes: 20.5 KB a
+member against #1259's cap of 20.0 (main 19.8; CI's test_member_memory). Three widths, each with its own joint
+stagger, came to 19.9, but then the doctor's hall stud lost its load path and an undertaker row broke under the crowd:
+the inside walls stand on floor rows, and the even rows meet them where they were laid out to (the hotel's wall has a
+sole's blocking a row wide). Mixed floors need the rows laid round the walls' feet first; the renders' floors were not
+what the critic saw as wrong (it named their wet sheen, not their widths).
 
 Critic (one blind round): `critic.md`.

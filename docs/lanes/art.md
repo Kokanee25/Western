@@ -59,7 +59,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   tuning live under lavapipe is ~1 fps: `wear_gain` and a 6 s wait between shots (the eye adapts).
 
 - **Mixed widths** (#1707, `undertaker/results/2026-12-08_wide_boards/`): an entry's `board_mix`, a member's boards each its
-  own width, the member as before (`PropKit.mixed_boards`; R1, P4, P10). P10 `painted_white_wide`: the workroom. Trap: wider members overload floors; narrower overrun the hotel's 16k. Floors: rows of mixed widths (#1725, `_floor`).
+  own width, the member as before (`PropKit.mixed_boards`; R1, P4, P10). P10 `painted_white_wide`: the workroom. Trap: wider members overload floors; narrower overrun the hotel's 16k. Floors even (#1725: memory, walls' feet).
 - **Joints shut** (#1725, `undertaker/results/2026-12-09_moire/`): the moiré was the boards' edge faces through member gaps
   and float cracks, lit square-on by RoomLight's level spots; scan_wood's `joint_close` (SpecBuilding 2 mm, not floors).
   Trap: a new gap between finish members (> 4 mm) brings it back; the lab at the origin doesn't show it (valley only).
