@@ -17,7 +17,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   **The night after (#1527, #1528):** `NoLawMurder.night_over` at dawn or a sleep lets the table and its men go.
 - **The scripts' lines (#1060):** the OK'd scripts' words, callbacks gated on facts. Left: `docs/scripts/CHANGES.md`
   (scenes not built; parts 8-9 wait on Script OK, #1385).
-  Traps: `sheriff.care` test `begins_with("left")`; `nolaw.carried_earl` is "yes"/"no".
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
   `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
   Played whole (#979, `test_no_justice_whole.gd`). Joe turns only on balls fired at him (#1524). The hideout's retry keeps the world as you came in (#1530,
@@ -61,6 +60,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   him in" and handed to the town as `dying_sheriff`; Earl (by morning) and the dead sheriff to the undertaker's out of
   your view; the funeral gathers from 08:00 on foot. Open: the dead aren't in the undertaker's (out of the world); a
   save between days 1 and 2 loads the folk's own sheriff (same man, shaped by care); the doctor doesn't tend him.
+- **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
+- **No stutter** (#1624, `ShaderWarmup`; `experiments/stutter_lab/`): open: a blast's and a wall shot's last pipelines;
+  a first start's ~2 min warm-up.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. A new static holding nodes or
   world state is cleared in `GameReset.clear_world` (#1584). Left: #1332. Since #1412 public static arrays and dictionaries
   are compared too, and the valley's tests run each in their own process (`tools/run_shard.py`, CI's shards).

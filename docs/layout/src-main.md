@@ -23,3 +23,15 @@
   hang, #392; 60 s after the quit whatever; stands down at the plugin's Scene deinit) and `quit`. Every pool task is posted high priority
   (`tests/test_game_quit.gd` reads the source). The cap it makes safe: `project.godot`'s
   `max_physics_steps_per_frame=2` (Godot's 8: a slow frame ran 8 ticks and fed itself).
+- **No stutter** (#1624, `shader_warmup.gd`, `ShaderWarmup`): in the game's first frames (`main._warm_shaders`,
+  only the main scene run; `-- --no-warmup` skips it) the screen is hidden (black) while every `.gdshader` under
+  `src/` (but `SKIP_SHADERS`, the sky and screen passes) is drawn on a box/rect/particles/fog, and the game's
+  own effects are made by their own code in front of the camera (smoke, impact, muzzle flashes, blood drops and
+  decals, the flame sheet and fire particles, the smoke field's fog, the fuse's sparks, flies, a bucket's water,
+  char and holes on a member's own mesh); it waits till the renderer's compile counters are still, frees it all and
+  prints `[warm-up] ... ms`. `ShaderWarmup.last` (bridge `st_warmup`). A new effect made in play (particles, fog)
+  must be drawn there and listed in `EFFECT_SOURCES`: `tests/test_shader_warmup.gd` scans `src/` for them.
+  Godot 4.7's ubershaders mean a draw never waits on a pipeline (`draw` compiles 0); the hitch was each first
+  effect's new pipelines and shader compiles. The pipeline cache (`user://vulkan`) is saved during play
+  (`project.godot` `save_chunk_size_mb=0.25`: the quit's watchdog ends the process before Godot's save at exit);
+  the shader cache (`user://shader_cache`) is kept. Measured by `experiments/stutter_lab/` (its README).
