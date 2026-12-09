@@ -54,9 +54,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
   M1 (#1631): `WearContext`, `wear_layers.gdshaderinc`; `wear_debug N` shows the masks. **M2 (#1556): layers 4-6 on the inside walls and ceilings** (`wl_walls`; the
   inside finishes' copies keyed `/in`; dials `config/wear_layers.json`; `--wear-walls=off` the before; bridge `wear_gain`).
-  Sean's look on #1767. **M3 (#964) built, draft PR**: `wl_floor` (layers 3, 4, 7 on
-  FL1's top), `wl_furniture_dust`, `wl_oak` (FN1's pores and rays), the wear atlas; paths, dirt and dust from the plan map alone.
-  Its judge round and Sean's sheet wait for #1760 (real footfall): then merge main, judge on the GPU, merge. Traps: scan_wood only (plaster's
+  Sean's look on #1767. **M3 (#964) merged** (PR #1772): `wl_floor`, `wl_furniture_dust`, `wl_oak`, the wear atlas; from the plan map
+  (#1760 footfall) alone; `--wear-m3=off` the before. Open: the path reads weakly at room scale, an even sheen (Sean's pick, #1782). Traps: scan_wood only (plaster's
   Sean's look on its waiting-on-Sean issue; next M3 (#964, with the wear atlas). **Footfall (#1760):** the floors' feet are baked
   from the town lived (`tools/footfall.sh`, ~2 min; re-run after rooms, furniture or routines change); the jail keeps the guess. Traps: scan_wood only (plaster's
   rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader (minutes on lavapipe);
