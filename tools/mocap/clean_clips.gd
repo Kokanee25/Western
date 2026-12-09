@@ -70,7 +70,11 @@ func _initialize() -> void:
 			name, b.get("slide_m", 0.0), af.get("slide_m", 0.0), b.get("under_floor_m", 0.0), af.get("under_floor_m", 0.0),
 			b.get("jitter", 0.0), af.get("jitter", 0.0), b.get("snap_rad_s", 0.0), af.get("snap_rad_s", 0.0),
 			b.get("off_balance_frames", 0), af.get("off_balance_frames", 0)])
-		if af.get("slide_m", 0.0) > 0.05 or af.get("under_floor_m", 0.0) > 0.01:
+		var toes: int = MocapClean.tiptoe_runs(af, opts)
+		print("%s: heels down in %d of %d stances (flattest %.1f deg, worst %.1f)%s" % [name,
+			int(af.get("stance_runs", 0)) - toes, af.get("stance_runs", 0), af.get("sole_flattest_deg", 0.0),
+			af.get("sole_worst_deg", 0.0), "" if toes == 0 else ": ON TIPTOE (#1728; a foot truly on its toes: \"tiptoe\" in notes.json)"])
+		if af.get("slide_m", 0.0) > 0.05 or af.get("under_floor_m", 0.0) > 0.01 or toes > 0:
 			bad += 1
 	if report_path != "":
 		DirAccess.make_dir_recursive_absolute(report_path.get_base_dir())

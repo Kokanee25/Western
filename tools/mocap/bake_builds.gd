@@ -5,9 +5,12 @@ extends SceneTree
 ## clip (slide, under the floor, off balance) and its gait (stance width, double support, step, sway).
 ##   godot --headless -s res://tools/mocap/bake_builds.gd -- --in=DIR [--out=DIR] [--report=FILE]
 ##       [--notes=FILE] [--only=a,b] [--builds=thin,heavy] [--model=private/<build>_lod1|shared]
-## Exit 1 when a baked clip slides over 5 cm, sinks over 1 cm or is off balance longer than its clean take.
+## Exit 1 when a baked clip slides over 5 cm, sinks over 1 cm, is off balance longer than its clean take
+## or stands on tiptoe where the capture doesn't (#1728: a stance whose sole never comes flat; a foot
+## truly on its toes is named in notes.json, "tiptoe").
 
 const MocapBuild := preload("res://tools/mocap/mocap_build.gd")
+const MocapClean := preload("res://tools/mocap/mocap_clean.gd")
 
 
 func _initialize() -> void:
@@ -77,10 +80,12 @@ func _initialize() -> void:
 			fo.close()
 			report[name][b] = {"gait": g, "after": af}
 			report[name][mb.average()]["after"] = base
-			print("%s %-8s stance %.3f m, double support %.2f, step %.3f m, sway %.3f m, %.2f s; slide %.3f m, under floor %.3f m, off balance %d (clean %d)" % [
+			var toes: int = MocapClean.tiptoe_runs(af, opts)
+			print("%s %-8s stance %.3f m, double support %.2f, step %.3f m, sway %.3f m, %.2f s; slide %.3f m, under floor %.3f m, off balance %d (clean %d); heels down %d of %d stances%s" % [
 				name, b, g.stance_width_m, g.double_support, g.step_m, g.sway_m, g.length_s,
-				af.get("slide_m", 0.0), af.get("under_floor_m", 0.0), af.get("off_balance_frames", 0), base.get("off_balance_frames", 0)])
-			if af.get("slide_m", 0.0) > 0.05 or af.get("under_floor_m", 0.0) > 0.01 \
+				af.get("slide_m", 0.0), af.get("under_floor_m", 0.0), af.get("off_balance_frames", 0), base.get("off_balance_frames", 0),
+				int(af.get("stance_runs", 0)) - toes, af.get("stance_runs", 0), "" if toes == 0 else " ON TIPTOE"])
+			if af.get("slide_m", 0.0) > 0.05 or af.get("under_floor_m", 0.0) > 0.01 or toes > 0 \
 					or int(af.get("off_balance_frames", 0)) > int(base.get("off_balance_frames", 0)):
 				bad += 1
 	if report_path != "":

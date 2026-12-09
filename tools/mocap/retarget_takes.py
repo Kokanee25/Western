@@ -9,7 +9,8 @@ tools/blender/retarget_motion.py's retarget (Rokoko's, Move's, Mixamo's, SMPL's,
 Uthana's skeletons are read by name). notes.json beside the takes may give a take its `rest`
 (a file of the same character, for files without one), `credit`, `trim` (the still ends' share,
 default 0.03), `strike` and `event` (as retarget_motion.py takes them), `take` (the source file
-when its name isn't <name>.<ext>), `cut` [from, to] s of a long take to keep, and `calibrate`: false
+when its name isn't <name>.<ext>), `cut` [from, to] s of a long take to keep, `level_soles`: false (the feet's roll
+left as the source's rest frame gives it; #1728), and `calibrate`: false
 (the rig's fixed turns, config/mocap_rig_calibration.json, left in; --no-calibration for every take). Prints one line
 a take; writes <work>/retarget.json (the bones matched, what was cut). Written for this project.
 """
@@ -42,7 +43,8 @@ def cut_seconds(clip, a_s, b_s):
 
 def one(path, name, work, rig, note, calibrate=True):
     names, rest, frames, src_fps = rm.read_source(path, note.get("rest"), os.path.join(work, "converted"))
-    clip, notes = rm.retarget(names, rest, frames, rig, name, calibrate and note.get("calibrate", True))
+    clip, notes = rm.retarget(names, rest, frames, rig, name, calibrate and note.get("calibrate", True),
+                             note.get("level_soles", True))
     notes["source_fps"] = src_fps
     notes["frames_in"] = len(frames)
     if note.get("cut"):
