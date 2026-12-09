@@ -3,7 +3,7 @@
 docs/screenshots/golden/<view>.png, and a change beyond its tolerance fails the check
 (CLAUDE.md "Golden images"; docs/briefs/review-tools.md, art item 3).
 
-  python3 tools/golden_check.py --render [--only=a,b] [--out=DIR] [--diffs=DIR]
+  python3 tools/golden_check.py --render [--only=a,b] [--lots=saloon,hotel] [--out=DIR] [--diffs=DIR]
       renders the views (tools/screenshots.gd, Vulkan under xvfb) and checks them
   python3 tools/golden_check.py --render --gpu [--only=a,b]
       the same on a real GPU (a Runpod pod, tools/gpu_render.py golden, #1411): renders and check
@@ -113,7 +113,7 @@ def lots():
     return out
 
 
-def render(out_dir, only):
+def render(out_dir, only, lot_only=""):
     """A fresh Godot a building (#1753): its views share one load of the valley in its region
     (#1615; a load is most of a view's time under lavapipe), and the next building's gets the
     memory back (the old street's lesson, 2026-10-06: one process kept counting the scenes before)."""
@@ -121,8 +121,10 @@ def render(out_dir, only):
     names = selected(only)
     lot = lots()
     groups = {}
+    keep = set(lot_only.split(",")) if lot_only else None
     for v in names:
-        groups.setdefault(lot.get(v, v), []).append(v)
+        if keep is None or lot.get(v, v) in keep:
+            groups.setdefault(lot.get(v, v), []).append(v)
     os.makedirs(out_dir, exist_ok=True)
     for batch in groups.values():
         cmd = [godot, "--path", ROOT, "--rendering-driver", "vulkan", "-s", "res://tools/screenshots.gd",
@@ -216,6 +218,7 @@ def main():
     ap.add_argument("--from", dest="src")
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "golden_check"))
     ap.add_argument("--only", default="")
+    ap.add_argument("--lots", default="", help="with --render: only these buildings' views (CI's runners split by building)")
     ap.add_argument("--diffs", default=None, help="where failing views' comparison pictures go (default <out>/diffs)")
     ap.add_argument("--approve", action="store_true")
     ap.add_argument("--noise", default=None, help="DIR_A,DIR_B: two renders of the same build, for tolerances")
@@ -234,7 +237,7 @@ def main():
     if args.render:
         src = args.out
         os.makedirs(src, exist_ok=True)
-        render(src, args.only)
+        render(src, args.only, args.lots)
     if not src:
         ap.error("--render or --from=DIR")
     if args.approve:
