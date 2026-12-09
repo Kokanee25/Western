@@ -146,7 +146,7 @@ def run_string(sr, f0, force, vbow, beta, stopped, noise, mu_s, mu_d, v0, z):
 # How much of the bow's hair a string gets: the melody's string all of it; a double stop most; a
 # drone, the bow tilted off it, half (a string's swing follows the bow's speed, not its force,
 # so the tilt is what keeps a drone under the tune). Smoothed over 15 ms.
-SHARE = {"melody": 1.0, "double": 0.8, "drone": 0.5}
+SHARE = {"melody": 1.0, "double": 0.8, "drone": 0.5, "under": 0.2}  # under: a double stop kept beneath the tune
 
 
 def _shares(sc, n, sr):

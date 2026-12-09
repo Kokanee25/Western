@@ -82,12 +82,14 @@ def place(midi, beats, opt):
     return s, f
 
 
-def arrange(seed=1882):
+def arrange(seed=1882, phrases=None, beat=None, title="The Empty Room", source=None, ds_voice="drone"):
+    """The note data (bowed.py's) for `phrases` (default this file's PHRASES) at `beat` s a beat."""
     rnd = random.Random(seed)
+    BEAT = beat or globals()["BEAT"]
     notes, strokes = [], []
     t = LEAD
     direction = "up"
-    for pi, (phrase, breath, loud) in enumerate(PHRASES):
+    for pi, (phrase, breath, loud) in enumerate(phrases or PHRASES):
         total = sum(b for _, b, _ in phrase)
         pos = 0.0
         direction = "up"  # each phrase starts on a fresh down bow
@@ -132,7 +134,7 @@ def arrange(seed=1882):
                 if ds == s:  # both on one string: the lower note goes to the string below
                     ds = LOWER[s]
                     df = 4
-                d = dict(n, midi=opt["ds"], string=ds, finger=df, voice="drone", vib=0.0,  # the softer share: under the tune
+                d = dict(n, midi=opt["ds"], string=ds, finger=df, voice=ds_voice, vib=0.0,  # the softer share: under the tune
                          cents=0.0 if df == 0 else round(-0.5 * cents, 1),
                          pressure=round(pressure * 0.7, 3), slide_from=None, slide_s=0.0)
                 notes.append(d)
@@ -158,7 +160,7 @@ def arrange(seed=1882):
                 # the force by the bow's speed (Schelleng: slower bow, lighter arm), from the note's pressure
                 n["pressure"] = round(n["pressure"] * (0.55 + 0.45 * st["speed"] / 0.3), 3)
     notes.sort(key=lambda n: (n["t"], n["voice"] != "melody"))
-    return {"tune": "The Empty Room", "source": "Written for Salt Creek (2026): the main theme, a slow air for "
+    return {"tune": title, "source": source or "Written for Salt Creek (2026): the main theme, a slow air for "
             "the fiddle alone; tune ours", "tempo_half_bpm": 30.0, "tuning": tune.STRINGS, "seed": seed,
             "player": {"vibrato_cents": 0.0, "wander_cents": 4.0},
             "loop_s": round(loop_s, 3), "length_s": round(max(n["t"] + n["dur"] for n in notes), 3),
