@@ -58,8 +58,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   M1 (#1631): `WearContext`, `wear_layers.gdshaderinc`; `wear_debug N` shows the masks. **M2 (#1556): layers 4-6 on the inside walls and ceilings** (`wl_walls`; the
   inside finishes' copies keyed `/in`; dials `config/wear_layers.json`; `--wear-walls=off` the before; bridge `wear_gain`).
   Sean's look on #1767. **M3 (#964) merged** (PR #1772): `wl_floor`, `wl_furniture_dust`, `wl_oak`, the wear atlas; from the plan map
-  (#1760 footfall) alone; `--wear-m3=off` the before. Open: the path reads weakly at room scale, an even sheen (Sean's pick, #1782). Traps: scan_wood only (plaster's
-  Sean's look on its waiting-on-Sean issue; next M3 (#964, with the wear atlas). **Footfall (#1760):** the floors' feet are baked
+  (#1760 footfall) alone; `--wear-m3=off` the before. Open: the path reads weakly at room scale, an even sheen (Sean's pick, #1782). **Footfall (#1760):** the floors' feet are baked
   from the town lived (`tools/footfall.sh`, ~2 min; re-run after rooms, furniture or routines change); the jail keeps the guess. Traps: scan_wood only (plaster's
   rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader (minutes on lavapipe);
   tuning live under lavapipe is ~1 fps: `wear_gain` and a 6 s wait between shots (the eye adapts).
@@ -77,6 +76,9 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Instance uniforms** (#1260; LAYOUT "src/render"): only the shaders in `test_instance_uniforms.gd` may declare one. GL crash: #1634.
 
 ## Traps
+- **The drawn smoke's memory** (#1788): the drawn valley peaks ~17.5 GB under lavapipe on CI (~7 GB llvmpipe's JIT'd shader
+  variants; local runs ~14 GB, no private cast); `build.yml` adds 8 GB swap; a PR touching a shader runs it (test_map's
+  `drawn_smoke`). Read its `memory peak` in the run's summary before a shader merge.
 - The sky: LightFinish's quad (sorting -1000) wipes any transparent sorted before it; a sky shader reading POSITION
   re-lights on every move; the valley's sun stands in the north at noon (-Z). Poly Haven is blocked here.
 - **The GPU runner** (#1411, docs/layout/ci.md): `tools/gpu_render.py shots|golden|film|bench|run` sends a job to a

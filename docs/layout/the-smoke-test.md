@@ -11,6 +11,11 @@ the sheriff on the road, No Law's sheriff's last day, the coach heist (~1 min ea
 screen, and each event waits for a few frames after the last; on the desktop it fails if the native
 plugin isn't loaded. In `build.yml` the export job no longer releases:
 `smoke` runs each export on its own runner (Linux headless and drawn under lavapipe at 640x360,
-Windows headless), each in the old town and then the valley (#1003), and only then `release` (the GitHub Release) and `pages`. No macOS build since
+Windows headless), each in the old town and then the valley (#1003), and only then `release` (the GitHub Release) and `pages`. **Memory (#1788):** on Linux it prints
+`[smoke] memory at N s` every 10 s on stderr (resident and swapped; a thread, so a minutes-long drawn start shows too) and
+its verdict says `memory peak N MB`; the job streams the log (a runner killed for memory keeps nothing) and puts each peak
+in the run's summary. The drawn valley peaks ~17.5 GB under lavapipe (~7 GB llvmpipe's shader variants), so its runner
+gets 8 GB more swap. A PR changing a `*.gdshader`/`*.gdshaderinc` (test_map.json's `drawn_smoke`, `test_select.py`'s
+`drawn` output) exports and runs the smoke too. No macOS build since
 2026-11-03 (Sean tests only on Windows; a macOS runner bills 10x): the `native-build` action and
 the export preset still know it.
