@@ -345,6 +345,9 @@ FINISHES = {
     "linen_white": {"kind": "coat", "color": (0.90, 0.89, 0.85), "under": (0.80, 0.78, 0.72), "rust": 0.0,
                     "rough": 0.92, "metal": 0.0, "wear": 0.2, "mottle": 0.25},
     # (#1506) A price board's black paint, rubbed grey where the chalk's been wiped; and the chalk.
+    # (#1757) Printer's ink on a price list: a warm black, matte, a little worn where it was thumbed.
+    "ink_print": {"kind": "coat", "color": (0.035, 0.03, 0.028), "under": (0.25, 0.22, 0.18), "rust": 0.0,
+                  "rough": 0.9, "metal": 0.0, "wear": 0.15, "mottle": 0.4, "mottle_scale": 300.0},
     "chalkboard": {"kind": "coat", "color": (0.07, 0.075, 0.07), "under": (0.20, 0.20, 0.19), "rust": 0.0,
                    "rough": 0.85, "metal": 0.0, "wear": 0.5, "mottle": 0.7},
     "chalk": {"kind": "coat", "color": (0.86, 0.86, 0.82), "under": (0.70, 0.70, 0.68), "rust": 0.0,
@@ -405,9 +408,14 @@ FINISHES = {
                     "rough": 0.9, "metal": 0.0, "wear": 0.3, "mottle": 0.8, "mottle_scale": 150.0, "flecks": 0.6},
     # (#1738, U20's critic: the soaked heaps under the table in `sawdust_melt` "dark, glossy, loaf-shaped: croissants, dung or
     # clotted blood; sawdust would be pale, loose, lower than the floor's tone"): sawdust thrown down and soaked, still sawdust's
-    # tan-brown, matte, coarse with chips.
-    "sawdust_soaked": {"kind": "coat", "color": (0.40, 0.25, 0.13), "under": (0.56, 0.40, 0.23), "rust": 0.0,
+    # tan-brown, matte, coarse with chips. (#1757: darker; no longer drawn, the wet heaps are `sawdust_damp`.)
+    "sawdust_soaked": {"kind": "coat", "color": (0.24, 0.14, 0.07), "under": (0.40, 0.27, 0.15), "rust": 0.0,
                        "rough": 0.93, "metal": 0.0, "wear": 0.3, "mottle": 0.9, "mottle_scale": 150.0, "flecks": 0.7, "grime": 0.4},
+    # (#1757, U20's round 2: the soaked mound read "flat orange-brown stains"): a wet heap's top, sawdust only a little
+    # darker than dry, gritty with flecks; the soak (`sawdust_soaked`) only at its foot.
+    # (U21's round 1 "orange blobs": less orange, nearer pine sawdust's buff.)
+    "sawdust_damp": {"kind": "coat", "color": (0.46, 0.37, 0.24), "under": (0.60, 0.51, 0.36), "rust": 0.0,
+                     "rough": 0.92, "metal": 0.0, "wear": 0.35, "mottle": 0.9, "mottle_scale": 220.0, "flecks": 0.8},
     # (#1540) Broomcorn: the sewn broom's straws, straw-gold gone grey-brown at the worn foot.
     "broomcorn": {"kind": "coat", "color": (0.50, 0.38, 0.15), "under": (0.24, 0.18, 0.09), "rust": 0.0,
                   "rough": 0.8, "metal": 0.0, "wear": 0.6, "grain": 0.9, "grain_dark": 0.55, "grain_axis": "y"},

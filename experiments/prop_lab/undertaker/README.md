@@ -512,6 +512,24 @@ U19's critic (`results/2026-12-08_undertaker_u19/critic.md`, GPU $0.074, the bui
   for a dark damp patch under the drain: Sean's call), the tray (wait for the lantern, #1741), the parlour's bier hem and
   pine, the price board, the bottle shelf ("a wine rack"), the demijohns' glass.
 
+## U21, the heaps, the price list and the bottle shelf (#1757)
+
+U20's round-2 critic's DIFFERENTs that need no new body (#1741 still open: no lantern, so the tray waits):
+- **The price list** ("a chalk menu"): `price_board` a cream printed sheet in an ebonised frame on the same easel (the same two
+  members; parts Board, Sheet, Print). Round 1's blocks of ink read "a barcode": the type is real now, Blender's own font cut
+  flat on the sheet (`_text` in tools/blender/props/undertaker.py, `resolution_u` 2: at 12 the board was 177k triangles; 30k
+  now): PRICE LIST, the lines with dot leaders (`clip`) and `PRICE_FIGURES`, the terms. `ink_print` new in metal.py.
+- **The bottle shelf** ("a wine rack"): 18 bottles of nine kinds (`BOTTLES` in tools/props/undertaker.py: brown quarts, amber,
+  clear with fluid showing, hexagonal cobalt, aqua, square-sided (a 4-sided lathe), green, corked jars), set unevenly; the same
+  18 members, each box its own bottle's.
+- **The soaked heaps** (`sawdust_heaps` Wet; `_crumbly`, `_rim`): round 1 loose sawdust 3.5 cm, a dark soaked foot and a damp
+  rim read "spilled sawdust or vomit, dark speckled rims"; round 2 no foot, `sawdust_damp` buff, rounder, 4.5 cm, a small damp
+  patch (`glass:damp`, WetDamp) off one side: "dirt piles, dried mud or vomit". Still DIFFERENT; the target's floor is clear but
+  for a drain. Sean's call (#1776).
+- **Judged twice** (`results/2026-12-09_undertaker_u21/critic.md`, `r2/critic.md`; GPU $0.0505, $0.024): the price list CLOSE
+  ("legible as PRICE LIST", "a menu board on an easel"), the shelf CLOSE ("an apothecary rack", "small, doll-house in scale"),
+  the heaps DIFFERENT, the tray DIFFERENT (the lantern), the showroom without counter or hat stand, the parlour's coffin toy-like.
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min
