@@ -33,7 +33,7 @@ func test_every_effect_maker_is_warmed() -> void:
 ## Every shader file is drawn but the few skipped (each with its reason), and the skipped exist.
 func test_every_shader_is_drawn() -> void:
 	var paths := ShaderWarmup.shader_paths()
-	check(paths.size() >= 30, "the warm-up draws the game's shaders (%d)" % paths.size())
+	check(paths.size() >= 30, "the warm-up knows the game's shaders (%d)" % paths.size())
 	check("res://src/fire/flame_core.gdshader" in paths, "the fire's shaders are drawn")
 	check("res://src/structures/window_glass.gdshader" in paths, "the glass is drawn")
 	for path: String in ShaderWarmup.SKIP_SHADERS:
@@ -52,9 +52,38 @@ func test_builds_every_thing() -> void:
 	world.add_child(w)
 	w.global_position = Vector3(0, 0, -2)
 	var made := w.build(world, cam)
-	check(made.size() >= ShaderWarmup.shader_paths().size(), "a thing for each shader at least (%d)" % made.size())
+	check(made.size() >= 20, "the effects and the guard's shaders are made (%d)" % made.size())
 	await process_frames(2)
 	world.queue_free()
+	await process_frames(2)
+
+
+## The guard (#1812): every shader is drawn by the warm-up's own draws (as play draws it) or, if
+## nothing drew it, on a box; the fire's quads and the sun's shafts are drawn as play draws them,
+## not on the guard's box. Says which shaders only the guard draws (beside a wall: no town here).
+func test_the_guard_draws_what_nothing_else_did() -> void:
+	var made: Array = await _wall()
+	var w := made[2] as ShaderWarmup
+	var have := {}
+	ShaderWarmup.draw_keys(made[0], true, have)
+	var drawn := ShaderWarmup.shaders_drawn(have)
+	for path in ShaderWarmup.shader_paths():
+		var shader := load(path) as Shader
+		if shader.get_mode() == Shader.MODE_CANVAS_ITEM:
+			check(path in ShaderWarmup.guarded, "%s (canvas) is drawn by the guard" % path)
+			continue
+		if shader.get_mode() == Shader.MODE_SKY:
+			continue  # (the sky's: drawn by the environment that has it)
+		check(drawn.has(path), "%s is drawn by the warm-up" % path)
+	for path in ["res://src/fire/flame_core.gdshader", "res://src/fire/flame_tips.gdshader",
+			"res://src/fire/flame_haze.gdshader", "res://src/fire/smoke_sheet.gdshader",
+			"res://src/fire/flame.gdshader", "res://src/render/sun_shaft.gdshader",
+			"res://src/render/dust_mote.gdshader", "res://src/fire/char_overlay.gdshader",
+			"res://src/structures/member_holes.gdshader"]:
+		check(not path in ShaderWarmup.guarded, "%s is drawn as play draws it, not on the guard's box" % path)
+	check(ShaderWarmup.guarded.size() < ShaderWarmup.shader_paths().size() - 8, "the guard draws only what's left")
+	print("  the guard draws (nothing else here does): %s" % ", ".join(ShaderWarmup.guarded))
+	(made[0] as Node).queue_free()
 	await process_frames(2)
 
 

@@ -24,12 +24,14 @@
   (`tests/test_game_quit.gd` reads the source). The cap it makes safe: `project.godot`'s
   `max_physics_steps_per_frame=2` (Godot's 8: a slow frame ran 8 ticks and fed itself).
 - **No stutter** (#1624, `shader_warmup.gd`, `ShaderWarmup`): in the game's first frames (`main._warm_shaders`,
-  only the main scene run; `-- --no-warmup` skips it) the screen is hidden (black) while every `.gdshader` under
-  `src/` (but `SKIP_SHADERS`, the sky and screen passes) is drawn on a box/rect/particles/fog, and the game's
-  own effects are made by their own code in front of the camera (smoke, impact, muzzle flashes, blood drops and
-  decals, the flame sheet and fire particles, the smoke field's fog, the fuse's sparks, flies, a bucket's water,
-  char and holes on a member's own mesh; what breaks: glass shards, a dug ground tile, a clod), kind by kind
-  (`KINDS`: the world's own first, then shaders, effects, members, breakage), each till the renderer's compile
+  only the main scene run; `-- --no-warmup` skips it) the screen is hidden (black) while the game's own effects
+  are made by their own code in front of the camera, as play draws them (smoke, impact, muzzle flashes, blood
+  drops and decals, the flame sheet, the smoke column's sheet and fire particles, the smoke field's fog, the
+  fuse's sparks, flies, a bucket's water, sun shafts and motes, char and holes on a member's own mesh; what
+  breaks: glass shards, a dug ground tile, a clod), kind by kind (`KINDS`: the world's own first, then effects,
+  members, breakage, and last the **guard**: every `.gdshader` under `src/` (but `SKIP_SHADERS`) that nothing
+  before it drew, on a box/rect/particles/fog, so a new shader is never cold; `last.guard` names them, #1812),
+  each till the renderer's compile
   counters are still; it frees what it made but **keeps one material of each kind it drew** (`kept`: a pipeline
   lives with its shader, and a built-in material's shader dies with its last material, #1624) and prints
   `[warm-up] ... ms (world N in ms, ...)`. `ShaderWarmup.last` (bridge `st_warmup`); `--warmup-skip=KIND` (lab).

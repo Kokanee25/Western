@@ -9,16 +9,28 @@ extends Node3D
 ##
 ## Nothing here is seen: the screen shows black while it draws (main's `screen` is hidden: the window's clear colour, black), and
 ## every node it made is freed before the picture comes back. The things drawn are the game's own
-## effects made by their own code (a smoke puff, a blood burst, the fuse's sparks, a flame sheet) and
-## every `.gdshader` under `SHADER_ROOTS` on a box, so a new shader is warmed by being there.
+## effects made by their own code (a smoke puff, a blood burst, the fuse's sparks, a flame sheet), as
+## play draws them. Last, the guard: a `.gdshader` under `SHADER_ROOTS` that nothing before it drew
+## (the world, the effects, the members, what breaks) is drawn on a box, so a new shader is never
+## cold (#1812: drawing every shader on a box was 227 pipelines and 57 s of a cold start on the GPU,
+## nearly all of them in a box's layout nothing in play draws). `last.guard` says which it drew.
 ## A new effect made in play must be listed in `EFFECT_SOURCES` (test_shader_warmup fails if not).
 ##
 ## Its cost (the load's): `[warm-up]` in the log, and `last` (frames, ms, the compiles it caused).
 
-## Folders whose `.gdshader` files are each drawn once (a box per spatial shader, a rect per canvas one).
+## Folders whose `.gdshader` files are each drawn at least once (by the guard if by nothing else: a box per
+## spatial shader, a rect per canvas one).
 const SHADER_ROOTS := ["res://src"]
-## Shaders not drawn here, and why: the screen passes are drawn every frame from the first.
+## Shaders the guard doesn't draw, and why: the sky and screen passes are drawn every frame from the
+## first; a world's or a look's own are in that world from its load, so the world kind draws them
+## wherever they're used (on the guard's box in the town they were pipelines nothing used, #1812).
 const SKIP_SHADERS := {
+	"res://src/art/foliage.gdshader": "the valley's trees: in the valley's world from its load",
+	"res://src/art/scatter_plant.gdshader": "the valley's plants: in the valley's world from its load",
+	"res://src/art/valley_ground.gdshader": "the valley's ground: in the valley's world from its load",
+	"res://src/render/far_land.gdshader": "the valley's far land (RealSky): in the valley's world from its load",
+	"res://src/render/texel_grid_blocks.gdshader": "the blocks look's woods: the world's from the load when it's in force",
+	"res://src/structures/member_holes_blocks.gdshader": "the blocks look's holes: the members kind draws PixelArt.hole_material on the look in force",
 	"res://src/render/real_sky.gdshader": "the sky: drawn from the first frame",
 	"res://src/render/cloud_layer.gdshader": "the sky's clouds: drawn from the first frame",
 	"res://src/render/depth_mosaic.gdshader": "a screen pass, drawn every frame",
@@ -38,14 +50,14 @@ const EFFECT_SOURCES := {
 	"res://src/effects/blood_jet.gd": "Blood.drop_particles, as the jet makes them",
 	"res://src/weapons/muzzle_flash.gd": "a MuzzleFlash fired",
 	"res://src/fire/fire_fx.gd": "the flame sheet (flipbook passes), flames, smoke and steam particles",
-	"res://src/fire/fire_flipbook.gd": "its passes on the flame sheet's quad",
+	"res://src/fire/fire_flipbook.gd": "its passes, chained on the flame sheet's quad (FireFX._sheet_material)",
 	"res://src/fire/smoke_field.gd": "a FogVolume with a FogMaterial and a density texture",
 	"res://src/blast/dynamite_stick.gd": "DynamiteStick.build_model: the stick and its fuse's sparks",
 	"res://src/blast/blast_effects.gd": "a scorch decal",
 	"res://src/structures/structure.gd": "the char overlay and the char batch on a member's own mesh",
 	"res://src/structures/structure_member.gd": "member_holes on a member's own mesh",
-	"res://src/structures/sash_window.gd": "the pane's glass shader (window_glass.gdshader, by the shader pass)",
-	"res://src/player/player_wounds.gd": "wound_overlay and blast_grit (canvas, by the shader pass)",
+	"res://src/structures/sash_window.gd": "the pane's glass shader (window_glass.gdshader: the town's panes, else the guard)",
+	"res://src/player/player_wounds.gd": "wound_overlay and blast_grit (canvas: by the guard, on a rect)",
 	"res://src/bodies/wound_signs.gd": "WoundSigns.swarm_particles: the flies over the dead",
 	"res://src/weapons/bucket_viewmodel.gd": "BucketViewmodel.spray_particles: a bucket's water",
 	"res://src/people/book_lights.gd": "BookLights._smoke: a lamp's smoke",
@@ -66,8 +78,9 @@ const FADES := {
 	"res://src/train/engine_model.gd": "not warmed: the train's smoke puffs (the valley's; not measured, the town has no train)",
 	"res://src/bodies/human_body.gd": "not warmed: X-ray, a debug view",
 }
-## What's drawn, kind by kind ("world": nothing, the world's own first frames).
-const KINDS := ["world", "shaders", "effects", "members", "breakage"]
+## What's drawn, kind by kind ("world": nothing, the world's own first frames; "shaders", the guard,
+## last: what nothing before it drew).
+const KINDS := ["world", "effects", "members", "breakage", "shaders"]
 ## Frames drawn at least for each kind, and the most (a pipeline is asked for as a surface is first
 ## drawn, and its specialised versions as it's drawn: it waits while the renderer's compile counters
 ## still move, `QUIET` frames still ending it; the compiles themselves run on worker threads).
@@ -77,8 +90,10 @@ const QUIET := 2
 ## How far in front of the camera the things are drawn (in view, so every pass draws them).
 const AHEAD := 2.0
 
-## The last warm-up's numbers: frames, ms, items, compiles.
+## The last warm-up's numbers: frames, ms, items, compiles, kinds, guard.
 static var last := {}
+## The shaders the last guard drew on a box (nothing else in the warm-up drew them).
+static var guarded := PackedStringArray()
 ## What was drawn by the end of the last warm-up (the world and the warm-up's things): `draw_keys`.
 static var drawn := {}
 ## Every material the warm-up drew, kept for the game: a shader's pipelines live as long as the
@@ -135,8 +150,8 @@ func _run(camera: Camera3D) -> void:
 		add_child(card)
 	global_transform = Transform3D(camera.global_basis, camera.global_position - camera.global_basis.z * AHEAD)
 	# By kind, each drawn till the counters are quiet: the world's own first (what it costs anyway,
-	# warm-up or not), then the shaders, the effects (after the heavy frames, so the ones that free
-	# themselves on a timer are drawn before they go), the members and what breaks.
+	# warm-up or not; after its heavy frames, so the effects that free themselves on a timer are drawn
+	# before they go), the effects, the members, what breaks, and the guard's shaders.
 	var world := get_parent() as Node3D
 	var kinds := {}
 	var frames := 0
@@ -151,7 +166,9 @@ func _run(camera: Camera3D) -> void:
 		var k0 := Time.get_ticks_usec()
 		var c0 := seen
 		match kind:
-			"shaders": _shaders()
+			"shaders":
+				drawn.merge(draw_keys(world, true, kept))
+				_shaders(_have(world))
 			"effects": _effects(world, camera, global_position)
 			"members": _members()
 			"breakage": _breakage()
@@ -179,10 +196,11 @@ func _run(camera: Camera3D) -> void:
 		_screen.visible = shown
 	card.queue_free()
 	last = {"frames": frames, "ms": roundi((Time.get_ticks_usec() - t0) / 1000.0), "items": _made.size(),
-			"compiles": seen - before, "kinds": kinds}
+			"compiles": seen - before, "kinds": kinds, "guard": guarded}
 	print("[warm-up] %d things drawn behind the load card over %d frames, %d ms, %d pipelines compiled (%s)" % [
 			last.items, last.frames, last.ms, last.compiles, ", ".join(PackedStringArray(kinds.keys().map(
 			func(k: String) -> String: return "%s %d in %d ms" % [k, kinds[k].compiles, kinds[k].ms])))])
+	print("[warm-up] the guard drew %d shaders nothing else drew: %s" % [guarded.size(), ", ".join(guarded)])
 	queue_free()
 
 
@@ -191,10 +209,10 @@ func _run(camera: Camera3D) -> void:
 ## (`_run` draws them kind by kind, KINDS.)
 func build(world: Node3D, camera: Camera3D) -> Array[Node]:
 	var at := global_position
-	_shaders()
 	_effects(world, camera, at)
 	_members()
 	_breakage()
+	_shaders(_have(world))
 	return _made
 
 
@@ -223,13 +241,17 @@ func _box(mat: Material, i: int, overlay := false) -> MeshInstance3D:
 	return _keep(mi) as MeshInstance3D
 
 
-## Every shader file under SHADER_ROOTS, drawn by its kind.
-func _shaders() -> void:
+## The guard: every shader file under SHADER_ROOTS not in `have` (drawn already), drawn by its kind.
+func _shaders(have: Dictionary) -> void:
 	var i := 0
+	guarded = PackedStringArray()
 	for path in shader_paths():
-		var shader := load(path) as Shader
-		if shader == null:
+		if have.has(path):
 			continue
+		var shader := load(path) as Shader
+		if shader == null or shader.get_mode() == Shader.MODE_SKY:
+			continue  # (a sky's is drawn by the environment that has it)
+		guarded.append(path)
 		var mat := ShaderMaterial.new()
 		mat.shader = shader
 		match shader.get_mode():
@@ -262,6 +284,24 @@ func _shaders() -> void:
 				f.position = _spot(i)
 				_keep(f)
 		i += 1
+
+
+## The shader files on the geometry under `world`, hidden too (a hidden thing's pipelines are made as
+## it's added, like a shown one's: #1624's F8 traces), and every one kept.
+static func _have(world: Node) -> Dictionary:
+	var mats := {}
+	draw_keys(world, true, mats, true)
+	mats.merge(kept)
+	return shaders_drawn(mats)
+
+
+## The shader files the materials in `mats` (draw_keys' `keep`: their next passes too) draw with.
+static func shaders_drawn(mats: Dictionary) -> Dictionary:
+	var out := {}
+	for m in mats.values():
+		if m is ShaderMaterial and (m as ShaderMaterial).shader and (m as ShaderMaterial).shader.resource_path != "":
+			out[(m as ShaderMaterial).shader.resource_path] = true
+	return out
 
 
 ## Every shader under SHADER_ROOTS but the skipped, sorted.
@@ -310,15 +350,29 @@ func _effects(world: Node3D, camera: Camera3D, at: Vector3) -> void:
 	scorch.position = _spot(63)
 	_keep(scorch)
 	# Fire: the flame sheet's passes, the particle flames, the smoke and steam, a spill's flames.
-	for p: ShaderMaterial in FireFlipbook.passes():
-		_box(p, 64)
+	# (The sheet, as FireFX._sheet_on makes it: its material's passes chained, no shadow.)
 	var sheet := MeshInstance3D.new()
 	sheet.mesh = FireFX._sheet_mesh()
 	sheet.material_override = FireFX._sheet_material()
+	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sheet.scale = Vector3.ONE * 0.1
 	add_child(sheet)
 	sheet.position = _spot(65)
+	sheet.set_instance_shader_parameter(&"size", Vector2(1.0, 1.0))
+	sheet.set_instance_shader_parameter(&"heat", 1.0)
 	_keep(sheet)
+	# A burning building's smoke column (SmokeColumn: its sheet on a quad, no shadow).
+	var column := MeshInstance3D.new()
+	var cq := QuadMesh.new()
+	column.mesh = cq
+	var cm := ShaderMaterial.new()
+	cm.shader = SmokeColumn.SHEET
+	column.material_override = cm
+	column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	column.scale = Vector3.ONE * 0.1
+	add_child(column)
+	column.position = _spot(57)
+	_keep(column)
 	for mat: Material in [FireFX._flame_material(), FireFX._smoke_material(), FireFX._steam_material()]:
 		var p := FireFX._particles(2, 0.5, mat, 0.05)
 		add_child(p)
