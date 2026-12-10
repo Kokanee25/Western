@@ -865,6 +865,8 @@ void fragment() {
 	// dark, no coat (they caught the sky as pale dashes, the judge 2026-11-08).
 	float wear = 0.0;
 	bool edge_face = face > 1.5;
+	float reveal = 0.0;
+	float fw_my = fwidth(v_m.y);
 	float rings = 0.0;
 	if (varnish > 0.0 && bisect >= 9) {
 		float band = smoothstep(wear_band.x - 0.1, wear_band.x, hgt) * (1.0 - smoothstep(wear_band.y, wear_band.y + 0.1, hgt));
@@ -899,6 +901,12 @@ void fragment() {
 		wear = max(wear, craze * 0.5);
 		if (edge_face) {
 			col *= mix(0.55, 0.8, furniture);
+		}
+		// (#1790, the judges: a drawer's edge face a pixel or two wide in its gap caught the light as bright dashes. Thin
+		// on screen, it's a shadowed reveal: dark and without sheen.)
+		if (edge_face && wear_m3 && wear_floor_b && furniture > 0.0) {
+			reveal = 1.0 - smoothstep(1.5, 5.0, v_thick / max(fw_my, 1e-6));
+			col *= 1.0 - 0.55 * reveal;
 		}
 	}
 
@@ -988,7 +996,7 @@ void fragment() {
 	if (floor_rough >= 0.0) {
 		ROUGHNESS = floor_rough;
 	}
-	SPECULAR = floor_sheen * mix(edge_face && (varnish > 0.0 || traffic > 0.0) && furniture < 0.5 ? 0.15 : mix(specular_wood, 0.5, varnish) * (1.0 - 0.6 * by_joint * varnish), 0.5, pcov);
+	SPECULAR = floor_sheen * (1.0 - 0.85 * reveal) * mix(edge_face && (varnish > 0.0 || traffic > 0.0) && furniture < 0.5 ? 0.15 : mix(specular_wood, 0.5, varnish) * (1.0 - 0.6 * by_joint * varnish), 0.5, pcov);
 	vec3 n = normalize(vec3(nrm.xy * normal_strength * (1.0 + 0.2 * ag * (1.0 - varnish)), max(nrm.z, 0.2)));
 	// The eased edges (`edge_round`), the scan's detail laid over the round by reoriented normal
 	// mapping (Barre-Brisebois and Hill, "Blending in Detail", 2012), so the grain follows the curve.

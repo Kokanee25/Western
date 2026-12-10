@@ -104,6 +104,10 @@ func test_nothing_finer_than_a_pixel_draws_dashes() -> void:
 	check(sh.contains("smoothstep(0.8, 2.5, ew / fwm.y)"), "a long face's arris band fades under two pixels")
 	check(sh.contains("smoothstep(0.8, 2.5, 0.006 / fwm.y)"), "an edge face's arris band fades under two pixels")
 	check(sh.contains("float hands = wl_furniture_hands(v_world);"), "furniture's hands from the plan map")
+	check(sh.contains("reveal = 1.0 - smoothstep(1.5, 5.0, v_thick / max(fw_my, 1e-6));"), "a drawer's thin edge face a shadowed reveal")
+	var a := inc.find("float wl_floor(")
+	var body := inc.substr(a, inc.find("\n}\n", a) - a)
+	check(body.contains("float pc = smoothstep(") and body.contains("clamp(pc * "), "the scour's colour on the trodden core only, the dullness on the whole lane")
 
 
 func test_the_floors_read_the_baked_footfall() -> void:

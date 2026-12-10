@@ -909,19 +909,22 @@ float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, fl
 	// and dead matte (Sean, 2026-12-10: the dull-where-walked sheen matters more than a darker path).
 	float edge_brk = (a1.r - 0.5) * 0.5 + (a2.b - 0.5) * 0.3;
 	float p = smoothstep(0.03, 0.55, tr + 0.12 * edge_brk * smoothstep(0.0, 0.2, tr));
+	// (GPU round 1, both judges: the broad lanes scoured pale wall to wall read as a white frost. The dull sheen keeps
+	// the whole lane (`p`); the scour's colour only its trodden core, `pc`.)
+	float pc = smoothstep(0.15, 0.8, tr + 0.15 * edge_brk);
 	float oil = (1.0 - p) * (0.75 + 0.5 * (a3.r - 0.5)) * (0.55 + 0.45 * agk);
 	col *= 1.0 - 0.16 * oil;
 	col = mix(col, col * vec3(1.04, 0.97, 0.88), 0.5 * oil);
 
 	// 3. Abrasion: the path scoured to the bare wood, the soft wood worn below the hard.
 	// (Software round 1: blotched by the atlas at 1.3 m the path read as worn paint; a gentle unevenness only.)
-	float s = clamp(p * (0.9 + 0.2 * a3.b), 0.0, 1.0);
+	float s = clamp(pc * (0.9 + 0.2 * a3.b), 0.0, 1.0);
 	if (s > 0.001) {
 		float lt = dot(col, vec3(0.3, 0.59, 0.11));
 		// (Software round 1: a grey-white; scoured fir is a warm pale tan, its latewood a darker brown.)
-		vec3 bare = lt * vec3(1.26, 1.0, 0.68) * 1.25 + vec3(0.016, 0.011, 0.004);
+		vec3 bare = lt * vec3(1.24, 1.0, 0.7) * 1.12 + vec3(0.012, 0.008, 0.003);
 		// The soft earlywood scoured to the bare tan; the hard latewood keeps some old oil, so the grain stands out.
-		col = mix(col, bare, 0.85 * s * (1.0 - 0.45 * hard));
+		col = mix(col, bare, 0.7 * s * (1.0 - 0.45 * hard));
 		// A little brown dirt in the hollows (the soft wood), most at the path's edges.
 		col *= mix(vec3(1.0), vec3(0.93, 0.9, 0.85), (1.0 - hard) * s * (1.0 - smoothstep(0.4, 0.9, p)));
 		// The relief: about 0.3 mm between the hard and the soft, fading as the grain gets finer than a pixel.
@@ -956,12 +959,12 @@ float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, fl
 	float r_oil = 0.7 + 0.16 * a3.g + 0.12 * (bk - 0.5) + 0.1 * (a1.r - 0.5) + 0.05 * agk;
 	r_oil = mix(r_oil, 0.86, 0.6 * by_wall);
 	float r_path = mix(0.98, 0.92, hard);
-	froug = mix(r_oil, r_path, s);
+	froug = mix(r_oil, r_path, max(s, 0.9 * p));
 	froug = mix(froug, 1.0, clamp(max(m4, j4), 0.0, 1.0) * 0.45);
 	froug = mix(froug, 1.0, d7 * 0.85);
 	froug = clamp(froug, 0.3, 1.0);
 	float sheen = (0.95 + 0.7 * (a3.r - 0.5) + 0.35 * (bk2 - 0.5)) * (1.0 - 0.35 * by_wall);
-	sheen *= 1.0 - 0.85 * s;
+	sheen *= 1.0 - 0.85 * max(s, 0.9 * p);
 	sheen *= 1.0 - 0.8 * d7;
 	sheen *= 1.0 - 0.5 * clamp(max(m4, j4), 0.0, 1.0);
 	return sheen;
