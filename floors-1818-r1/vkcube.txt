@@ -1,1 +1,1 @@
-Selected GPU 0: NVIDIA RTX 4000 Ada Generation, type: 2
+Selected GPU 0: NVIDIA RTX 2000 Ada Generation, type: 2

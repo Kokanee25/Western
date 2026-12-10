@@ -1,6 +1,6 @@
 Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
-Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 4000 Ada Generation
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 2000 Ada Generation
 
 ValleyRegion: doctor (75, -17), 30 m: only what's within it is built
 ValleyRegion: the railway left out (29441 points asked)
@@ -27,7 +27,7 @@ variant: {  }
   right window [P: (5.545, 2.55), S: (0.91, 0.76)]: sky 1.67 reach 5.88 tilt 49
   right window [P: (9.42, 1.79), S: (0.76, 1.37)]: sky 2.05 reach 10.00 tilt 18
   right window [P: (12.62, 1.79), S: (0.76, 1.37)]: sky 2.05 reach 5.88 tilt 43
-desk: 2738 draw calls in the frame
+desk: 2768 draw calls in the frame
 saved /job/out/before/desk.png
 WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
 Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.

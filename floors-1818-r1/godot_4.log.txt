@@ -1,19 +1,19 @@
 Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
-Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 4000 Ada Generation
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 2000 Ada Generation
 
 ValleyRegion: saloon (14, -21), 30 m: only what's within it is built
 ValleyRegion: the railway left out (29441 points asked)
 ValleyFolk: 20 men in the region, 8 left out (smith, runner, dying_sheriff, wife, preacher, baron, foreman, cowboy)
 [real look] on
 [real sky] on
-saloon B in the valley: 6937 members, 49 lamps; 14607 collision bodies in the world
-  bar: 4865 draws, 5013 objects (0 shaft boxes {  }, 2035 motes)
-memory bar: resident 4920 MB (peak 4920), Godot's 1185 MB, renderer's: textures 2009 MB, buffers 417 MB, video 2540 MB; pipelines compiled: 87 mesh, 520 surface, 0 draw, 192 specialisation
-saved /job/out/before/bar.png (4865 draws0 shaft boxes {  }, 2035 motes)
-  bar_night: 4986 draws, 5123 objects (0 shaft boxes {  }, 2035 motes)
-memory bar_night: resident 4991 MB (peak 4991), Godot's 1186 MB, renderer's: textures 2052 MB, buffers 416 MB, video 2581 MB; pipelines compiled: 87 mesh, 520 surface, 0 draw, 201 specialisation
-saved /job/out/before/bar_night.png (4986 draws0 shaft boxes {  }, 2035 motes)
+saloon B in the valley: 6937 members, 49 lamps; 14570 collision bodies in the world
+  bar: 4800 draws, 4952 objects (0 shaft boxes {  }, 2035 motes)
+memory bar: resident 4913 MB (peak 4913), Godot's 1183 MB, renderer's: textures 2009 MB, buffers 414 MB, video 2537 MB; pipelines compiled: 87 mesh, 520 surface, 0 draw, 190 specialisation
+saved /job/out/before/bar.png (4800 draws0 shaft boxes {  }, 2035 motes)
+  bar_night: 4670 draws, 4817 objects (0 shaft boxes {  }, 2035 motes)
+memory bar_night: resident 4972 MB (peak 4972), Godot's 1185 MB, renderer's: textures 2052 MB, buffers 418 MB, video 2583 MB; pipelines compiled: 87 mesh, 520 surface, 0 draw, 199 specialisation
+saved /job/out/before/bar_night.png (4670 draws0 shaft boxes {  }, 2035 motes)
 WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
 Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
      at: setup2 (main/main.cpp:3581)

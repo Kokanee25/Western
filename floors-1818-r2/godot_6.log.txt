@@ -1,6 +1,6 @@
 Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
-Vulkan 1.4.312 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3090
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 2000 Ada Generation
 
 ValleyRegion: general_store (-46, -19), 30 m: only what's within it is built
 ValleyRegion: the railway left out (29441 points asked)
@@ -9,7 +9,7 @@ ValleyFolk: 12 men in the region, 16 left out (barkeep, miner, rancher, earl, fi
 [real sky] on
 lamps in the building: 12
 variant: {  }
-saved /job/out/before/shop.png (2766 draws)
+saved /job/out/before/shop.png (2736 draws)
 WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
 Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
      at: setup2 (main/main.cpp:3581)

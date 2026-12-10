@@ -1,15 +1,15 @@
 Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
-Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 4000 Ada Generation
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 2000 Ada Generation
 
 ValleyRegion: saloon (14, -21), 30 m: only what's within it is built
 ValleyRegion: the railway left out (29441 points asked)
 ValleyFolk: 20 men in the region, 8 left out (smith, runner, dying_sheriff, wife, preacher, baron, foreman, cowboy)
 [real look] on
 [real sky] on
-saloon B in the valley: 6937 members, 49 lamps; 14625 collision bodies in the world
-  bar: 4867 draws, 5011 objects (0 shaft boxes {  }, 2035 motes)
-bar: render CPU median 7.10 ms here, 4.61 at Sean's (x0.65); GPU 13.05 ms; 4867 draws
+saloon B in the valley: 6937 members, 49 lamps; 14606 collision bodies in the world
+  bar: 4803 draws, 4954 objects (0 shaft boxes {  }, 2035 motes)
+bar: render CPU median 6.46 ms here, 4.20 at Sean's (x0.65); GPU 16.36 ms; 4803 draws
 WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
 Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
      at: setup2 (main/main.cpp:3581)

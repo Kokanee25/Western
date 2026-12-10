@@ -1,6 +1,6 @@
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA GeForce RTX 3090, 580.65.06, 24576 MiB
+NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
 ## driver libraries
 libEGL_nvidia.so.0
 libGLESv1_CM_nvidia.so.1
@@ -9,36 +9,46 @@ libGLX_nvidia.so.0
 libnvidia-allocator.so.1
 libnvidia-cfg.so.1
 libnvidia-egl-gbm.so.1
-libnvidia-egl-wayland.so.1
-libnvidia-eglcore.so.580.65.06
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
 libnvidia-encode.so.1
-libnvidia-fbc.so.1
-libnvidia-glcore.so.580.65.06
-libnvidia-glsi.so.580.65.06
-libnvidia-glvkspirv.so.580.65.06
-libnvidia-gpucomp.so.580.65.06
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
 libnvidia-ml.so.1
+libnvidia-ngx.so.1
 libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
 libnvidia-opencl.so.1
 libnvidia-opticalflow.so
 libnvidia-opticalflow.so.1
-libnvidia-pkcs11-openssl3.so.580.65.06
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
 libnvidia-ptxjitcompiler.so.1
-libnvidia-rtcore.so.580.65.06
-libnvidia-tls.so.580.65.06
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
 libvulkan.so.1
 ## vulkaninfo
-	apiVersion         = 4211000 (1.4.312)
-	deviceName         = NVIDIA GeForce RTX 3090
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
 	driverName         = NVIDIA
-	driverInfo         = 580.65.06
-	apiVersion         = 4211000 (1.4.312)
-	deviceName         = NVIDIA GeForce RTX 3090
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
 	driverName         = NVIDIA
-	driverInfo         = 580.65.06
+	driverInfo         = 595.112.07
 ## cpu
-88
-model name	: Intel(R) Xeon(R) Gold 6152 CPU @ 2.10GHz
+48
+model name	: AMD EPYC 7352 24-Core Processor
 present: xvfb ok
 4.7.2.stable.official.ed1daf0bf
 /job/game/.godot
