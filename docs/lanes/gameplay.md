@@ -15,6 +15,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
   **The night after (#1527, #1528):** `NoLawMurder.night_over` at dawn or a sleep lets the table and its men go.
+- **The first night's arrival** (#810 step 1; `RoomMurmur`, `test_first_night_arrival.gd`, walk
+  `experiments/first_night/arrival_walk.txt`): the room's talk placed at its men, through the boards. Next: the
+  Loudmouth's bit (step 2). Open: who Harlan meets at a set time (story s26); the trio's banjo has no man.
 - **The scripts' lines (#1060):** the OK'd scripts' words, callbacks gated on facts. Left: `docs/scripts/CHANGES.md`
   (scenes not built; parts 8-9 wait on Script OK, #1385).
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
@@ -24,10 +27,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **The law's verbs** (#1433, `TownLaw`): lines PROPOSED; unjudged on screen.
-- **Small happenings** (#993, `TownHappenings`; LAYOUT "src/people"): a dispute (settled, cowed, or its own end: walk,
-  shove, fight) and a minor theft (taken, let go, looked away; a thief let go comes back), planned from the day's book,
-  at most two an evening. Lines PROPOSED. Lab `experiments/happenings/each_way.txt`. Open: `goods` (the store's walk)
-  only by day, untried in the valley; no townsman resists the deputy.
+- **Small happenings** (#993, `TownHappenings`; LAYOUT "src/people"): a dispute and a minor theft, at most two an
+  evening; lines PROPOSED. Open: `goods` only by day, untried in the valley; no townsman resists the deputy.
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
   answered by temper or regard (`rude` capped at wary), saved. Open: mud dormant in saloon B; row 10 not built.
   Played blind (#1499): misfit answers #1677. Seat refusals named (`PlayerSeat.why_not`, #1678); bridge
@@ -64,11 +65,15 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   else drew (`last.guard`). Cold start 30.5 s (A4500). Open: same-card before/after (`gpu.txt`, `--warmup-guard=all`).
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`; a new static holding world
   state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
+- **No stutter** (#1624, `ShaderWarmup`; `experiments/stutter_lab/`): no surface compile in play for the first shot, fire,
+  glass, blast (pod and lavapipe). Keeps a material of each kind (`kept`). Cold first start 101 s, cached 17 s; the shader
+  pass's boxes are most of it and mostly insurance (open: draw what play draws instead). Lab bisect: `st_try`, `blame`.
+- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; a new world-holding static is cleared in `GameReset.clear_world`.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
   `TownNews.not_down`, ctx `grim`, `FetchHelp.road_name`, `covered`. Missing: a plain pot wording (#1385).
 - **The old street is retired from the look** (#1753, `test_old_street_guard.gd`): `config/old_street_callers.json` may
   only shrink. Open: move those callers, then delete `scenes/test_street.tscn`.
-- **A render's region** (#1615, `ValleyRegion`): `--region=<place>[,r]` builds only what's near. Open: the cellar at noon (~6 off).
+- **A render's region** (#1615, `ValleyRegion`): `--region=<place>[,r]` builds only what's near.
 - **Balls into walks and men** (#1459): items 3-10 open (after the slice). Cody holds fire with a man in his line (#1775).
 - **Footfall** (#1760, #1789; LAYOUT "src/render" Footfall): `tools/footfall.sh --days=100` (~2 min) re-bakes every
   floor (routes plus each man's lane, `Footfall.own_line`; `tools/footfall_lanes.py`). Re-run after rooms, furniture or

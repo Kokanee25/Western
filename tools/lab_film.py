@@ -8,7 +8,7 @@ The request is the dev bridge's commands, one a line (# comments), and these of 
 
     @start ARGS...                 tools/bridge.py start ARGS (e.g. --size=960x540 --game-args=--real)
     @stop                          tools/bridge.py stop
-    @encode FRAMES_DIR OUT [FPS=60] [SKIP=0]   FRAMES_DIR/0000.png... to OUT (H.264 mp4)
+    @encode FRAMES_DIR OUT [FPS=60] [SKIP=0]   FRAMES_DIR/0000.png... to OUT (H.264 mp4; a WAV beside them, AAC)
     @still FRAMES_DIR N OUT        frame N of FRAMES_DIR as a JPEG, 960 wide
     @godot ARGS...                 godot ARGS (headless scripts: benches); its lines starting BENCH or RESULT (else its last 20) as the answer
     @shots DIR ARGS...             tools/screenshots.gd's views into DIR (Vulkan; xvfb unless DISPLAY), ARGS its own (--only=a,b --fresh --real)
@@ -59,6 +59,10 @@ def main(req: str) -> int:
             continue
         t0 = time.time()
         if w[0] == "@start":
+            # Movie Maker doesn't make its folder: without it no frame or WAV is written (#810's first film).
+            for a in w[1:]:
+                if a.startswith("--movie="):
+                    os.makedirs(os.path.dirname(os.path.join(ROOT, a.split("=", 1)[1])) or ".", exist_ok=True)
             r = subprocess.run(bridge + ["start"] + w[1:], cwd=ROOT, capture_output=True, text=True)
             text = r.stdout.strip() or r.stderr.strip()
         elif w[0] == "@stop":
@@ -69,10 +73,15 @@ def main(req: str) -> int:
             pattern, first = _frames(os.path.join(ROOT, w[1]))
             skip = str(first + int(w[4])) if len(w) > 4 else str(first)
             os.makedirs(os.path.dirname(os.path.join(ROOT, w[2])), exist_ok=True)
+            # The sound: Movie Maker writes the mix beside PNG frames as a WAV of their name (f.png ->
+            # f.wav); muxed in from the same frame on (#810: a film of the sound building down the street).
+            wavs = sorted(glob.glob(os.path.join(ROOT, w[1], "*.wav")))
+            sound = ["-ss", "%.3f" % ((int(skip) - first) / float(fps)), "-i", wavs[0], "-c:a", "aac", "-b:a", "160k",
+                     "-shortest"] if wavs else []
             r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", fps, "-start_number", skip,
-                                "-i", pattern, "-c:v", "libx264", "-preset", "slow",
-                                "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-                                os.path.join(ROOT, w[2])], capture_output=True, text=True)
+                                "-i", pattern] + sound[:4] + ["-c:v", "libx264", "-preset", "slow",
+                                "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart"] + sound[4:] +
+                               [os.path.join(ROOT, w[2])], capture_output=True, text=True)
             text = json.dumps({"encoded": w[2], "ok": r.returncode == 0, "error": r.stderr[-300:]})
         elif w[0] == "@still":
             os.makedirs(os.path.dirname(os.path.join(ROOT, w[3])), exist_ok=True)
