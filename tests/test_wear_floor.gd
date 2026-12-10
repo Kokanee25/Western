@@ -86,7 +86,7 @@ func test_the_walked_path_is_dull_and_the_oil_a_broken_satin() -> void:
 	var a := inc.find("float wl_floor(")
 	var body := inc.substr(a, inc.find("\n}\n", a) - a)
 	check(body.contains("out float froug"), "wl_floor gives the floor's roughness")
-	check(body.contains("sheen *= 1.0 - 0.85 * s;"), "the path's sheen dulled")
+	check(body.contains("sheen *= 1.0 - 0.85 * max(s, 0.9 * p);"), "the path's sheen dulled over the whole lane")
 	check(body.contains("float r_path = mix(0.98, 0.92, hard);"), "the path dead matte")
 	check(body.contains("a3.g") and body.contains("(bk - 0.5)"), "the oil's roughness broken by the atlas and by board")
 	check(body.contains("return wl_floor_m3("), "the before is M3's floor")
