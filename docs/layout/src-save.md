@@ -23,7 +23,9 @@
 - Each system's own half: `Structure.to_dict` / `from_dict` (`maybe_changed`, `untouched`,
   `_lay_piece`; `cut_member(..., quiet)`; `StructureMember.restore_holes`), `HumanBody.save_dict` /
   `load_dict` / `made_from` (`plain`, `_pose_as`, `_lie_as`, `_lie_again`, `dropped_gun`),
-  `Relations.from_dict`, `ValleyFolk.save_dict` / `load_dict` / `load_laid`, `TownNews.save_dict` /
+  `Relations.from_dict`, `ValleyFolk.save_dict` / `load_dict` / `load_laid` (`FolkSave.load_minds`, #1430: the
+  minds' half, the social lab's save check calls it too; keeps the folk's `_ran` and `run_seed`, `_legs`, `_said_n`,
+  `_said_by`, TownNews' `_rng` state and `_began`, TownBarks' `last_said`, TownDrunk's day; an old save loads them fresh), `TownNews.save_dict` /
   `load_dict`, `FloorMarks.save_dict` / `load_dict`, `Blood.save_list` / `load_list`,
   `PlayerWounds.save_dict` / `load_dict`, `RideThere.save_dict` / `load_dict` (the `horse` section: his rail).
   #1154: `ValleyFolk.kept` (a hurt man indoors: his body's state on the book, run on by the clock, `_keep`,

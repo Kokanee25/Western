@@ -384,11 +384,13 @@ func clear_far(harlan: Vector3, now := -1.0) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"said": said.duplicate(true), "said_ever": said_ever.duplicate(true), "heard": heard.duplicate(true)}
+	return {"said": said.duplicate(true), "said_ever": said_ever.duplicate(true), "heard": heard.duplicate(true),
+			"last_said": last_said.duplicate()}
 
 
 func from_dict(d: Dictionary) -> void:
 	said = (d.get("said", {}) as Dictionary).duplicate(true)
 	said_ever = (d.get("said_ever", {}) as Dictionary).duplicate(true)
+	last_said = (d.get("last_said", {}) as Dictionary).duplicate()  # a line said a minute ago (#1430; on the folk's _ran)
 	var h: Dictionary = d.get("heard", {})
 	heard = {"day": int(h.get("day", -1)), "by": (h.get("by", {}) as Dictionary).duplicate(true)}

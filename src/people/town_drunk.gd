@@ -455,7 +455,9 @@ func takes_glass(p: Player) -> bool:
 
 func to_dict() -> Dictionary:
 	var ever: Dictionary = folk.barks.said_ever.get(String(ID), {}) if folk != null and folk.barks != null else {}
-	return {"deeds": deeds.duplicate(true), "noted": noted.duplicate(), "jailed_until": jailed_until, "said_ever": ever.duplicate()}
+	return {"deeds": deeds.duplicate(true), "noted": noted.duplicate(), "jailed_until": jailed_until, "said_ever": ever.duplicate(),
+			# His day (#1430): the news he's jibed with today, whether he's had his say at you (times on _ran).
+			"jibe_news_day": _news_day, "met": met, "met_s": _met_s, "away": _away, "last_jibe_s": last_jibe_s}
 
 
 func from_dict(s: Dictionary) -> void:
@@ -464,5 +466,9 @@ func from_dict(s: Dictionary) -> void:
 	jailed_until = float(s.get("jailed_until", -1.0))
 	if folk != null and folk.barks != null and not (s.get("said_ever", {}) as Dictionary).is_empty():
 		folk.barks.said_ever[String(ID)] = (s.said_ever as Dictionary).duplicate()  # the brevet line, the sober ones: once for good
-	met = false
+	_news_day = int(s.get("jibe_news_day", -1))
+	met = bool(s.get("met", false))
+	_met_s = float(s.get("met_s", 0.0))
+	_away = float(s.get("away", 0.0))
+	last_jibe_s = float(s.get("last_jibe_s", -INF))
 	led = false
