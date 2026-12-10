@@ -37,5 +37,7 @@
 	],
 	"leak_from_age": 0.4,
 	"leak_max": 3,
-	"leak_radius": 0.45
+	"leak_radius": 0.45,
+	"_floors_doc": "#1790: the floors' look, m3 (M3 as merged), r1 or r2 (MaterialLibrary.floors_look; Sean's pick on #1790's issue).",
+	"floors": "m3"
 }
