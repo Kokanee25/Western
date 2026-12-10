@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-10T16:29:27+00:00",
+ "month_spend_before": 15.280856953225339,
+ "month_cap": 30.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "246",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/48588175742",
+ "branch": "claude/gameplay-warmup-cut-eaulu8",
+ "request": "requests/render/stutter5.txt",
+ "sha": "379b766adc4084117af08e18d6b931623f0ba70e",
+ "published": "2026-12-10T16:29:34+00:00"
+}
