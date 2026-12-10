@@ -87,10 +87,11 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   the garment list and the letter, and on the western bundle's upload to match garments.
 - **Kimodo** (#1087, #1684; waiting on Sean): crowd variety, solo dances, musicians, the arm-run. Blocked on
   `HF_TOKEN` and `RUNPOD_API_KEY` in the Studio (#1711). Plan: the Studio's `motions/kimodo_crowd/plan.yaml`.
-- **The one-picture MetaHuman route** (#1814; the barkeep first): Studio branch `claude/studio-barkeep-metahuman`
-  (from `studio-wardrobe-1`: its ledger is the live one, $84.31 of $85; main's is stale). `studio portrait` (three
-  card variants) -> Sean picks -> `head-views` (sides, three-quarter) -> `head3d` (spec `head_shape.views`) -> Blender
-  clean for Mesh to MetaHuman -> a package in the Studio. Waiting on #1816 (budget to $89).
+- **The one-picture MetaHuman route** (#1814; the barkeep done, waiting on Sean's Unreal fit, #1816): Studio branch
+  `claude/studio-barkeep-metahuman`: `studio portrait` (three card variants, Nano Banana 3, $0.04) -> Sean picks ->
+  `head-views` -> `head3d` (spec `head_shape.views`, Rodin $1.60) -> `tools/mh_head_prep.py` (face, scale by the eyes,
+  cut, weld, skin evened on the surface) -> `packages/<man>/` with Sean's steps. $1.97 a man. Traps: the sides come
+  ~70 degrees; lids are paint, not shape; a texture-space de-light steps at UV islands. Studio ledger $86.28 of $90.
 - **The garment handoff** (#895, a lab): `experiments/garment_handoff/`, a worn skinned glove becoming cloth
   as it's drawn off (the core for #874's acts, coats hung up, a torn-shirt bandage). Into the game is
   gameplay's, on Sean's word (README: the part, a native skin shape).
