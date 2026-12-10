@@ -347,7 +347,7 @@
          {"from": 17.0, "do": "lean", "round": [{"at": "saloon_porch2", "do": "lean", "stay": [60, 120]}, {"at": "hotel_walk", "do": "stand", "stay": [40, 80]}]},
          {"from": 18.0, "in": "saloon", "do": "supper"},
          {"from": 19.0, "at": "bar_far", "do": "drink"},
-         {"from": 19.05, "at": "bit_corner", "do": "stand", "if": {"nolaw.bit": "on"}, "_if": "#810 step 2: the first night's bit (LoudmouthBit): up by the piano while it's on; back to the bar once it's done or cut."},
+         {"from": 19.5, "at": "bit_corner", "do": "stand", "if": {"nolaw.bit": "on"}, "_if": "#810 step 2: the first night's bit (LoudmouthBit): up by the piano while it's on; back to the bar once it's done or cut."},
          {"from": 20.25, "at": "card_w", "do": "play", "if": {"nolaw.earl": "undertaker"}, "_if": "#1427: Earl's chair once Earl's buried, telling the table how to play it. Uneasy nights and Sundays he's home."}],
        "sunday": [
          {"from": 12.0, "do": "stand", "round": [{"at": "saloon_walk", "do": "stand", "stay": [90, 200]}, {"at": "store_bench2", "do": "sit", "stay": [60, 150]}, {"at": "livery_lean", "do": "lean", "stay": [40, 90]}]},
