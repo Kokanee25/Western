@@ -61,7 +61,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   M1 (#1631): `WearContext`; `wear_debug N` shows the masks. **M2 (#1556)** inside walls (`wl_walls`, `--wear-walls=off`, bridge `wear_gain`).
   Sean's look on #1767. **M3 (#964) merged** (PR #1772): `wl_floor`, `wl_furniture_dust`, `wl_oak`, the wear atlas; plan map alone;
   `--wear-m3=off` the before. **#1790 (floors stronger):** `config/wear_layers.json` `floors` m3 (on) | r1 | r2 (`--wear-floors=`), Sean's
-  pick open (#ISSUE); r2 = lane dull, its core scoured (`wear_floor_core`), furniture's thin edge faces a reveal, `wl_furniture_hands`.
+  pick open (#1811); r2 = lane dull, its core scoured (`wear_floor_core`), furniture's thin edge faces a reveal, `wl_furniture_hands`.
   Trap: kit props share one town-wide material (`PropKit.lib_material`): no wear context reaches them (tops' dust, hands). **Footfall (#1760):** the floors' feet are baked
   from the town lived (`tools/footfall.sh`, ~2 min; re-run after rooms, furniture or routines change); the jail keeps the guess. Traps: scan_wood only (plaster's
   rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader; a room on lavapipe is ~20 min a view
