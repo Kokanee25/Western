@@ -1253,9 +1253,10 @@ func _place_opening(r: Room, o: Dictionary) -> void:
 	var w: Dictionary = o.frame
 	var rect: Rect2 = o.rect
 	var tn := tune()
-	var day: bool = r.daylight and o.kind != &"hole"
+	var night: bool = o.get("night", false)
+	var day: bool = r.daylight and o.kind != &"hole" and not night
 	var up := rect.position.y + rect.size.y * tn.day_window_height if day else rect.end.y - 0.1
-	var tilt := deg_to_rad(tn.day_window_tilt if day else 38.0)
+	var tilt := deg_to_rad(tn.day_window_tilt if day else tn.opening_night_tilt if night else 38.0)
 	var inward: Vector3 = w.inward
 	var at: Vector3 = (w.origin as Vector3) + (w.along as Vector3) * rect.get_center().x + Vector3.UP * up + inward * (FalseFrontBuilding.STUD_D + 0.05)
 	var dir := (inward * cos(tilt) + Vector3.DOWN * sin(tilt)).normalized()
@@ -1316,10 +1317,15 @@ func _openings_light(r: Room, clock: DayCycle) -> void:
 		if s.shadow_enabled != shadows:
 			s.shadow_enabled = shadows
 		var colour := cfg.moon_window_colour.lerp(day_colour, day_e / maxf(night_e + day_e, 0.0001))
+		# (#1801) a daylight room's openings turned down onto the floor while the night's light leads
+		var night: bool = r.daylight and o.kind != &"hole" and tn.opening_night_tilt > 0.0 and night_e > day_e
+		if bool(o.get("night", false)) != night:
+			o["night"] = night
+			_place_opening(r, o)
 		if absf(s.light_energy - e) > 0.002 * e or not s.light_color.is_equal_approx(colour):
 			s.light_energy = e
 			s.light_color = colour
-		if r.daylight and o.kind != &"hole":
+		if r.daylight and o.kind != &"hole" and not night:
 			# Across the room to its far wall, falling off (#829); the reach is cast in a physics
 			# frame (moon_window_reach till then).
 			var reach: float = o.get("reach", cfg.moon_window_reach)
@@ -1348,7 +1354,7 @@ func _daylight_step(r: Room) -> void:
 		return
 	var tn := tune()
 	for o: Dictionary in r.openings:
-		if o.kind == &"hole" or o.has("reach") or not is_instance_valid(o.spot):
+		if o.kind == &"hole" or o.has("reach") or o.get("night", false) or not is_instance_valid(o.spot):
 			continue
 		var s := o.spot as SpotLight3D
 		var level := -s.global_basis.z

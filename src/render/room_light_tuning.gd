@@ -70,6 +70,10 @@ extends Resource
 ## The night sky's own light through an opening with no moon up (#1801: starlight and the sky's glow, so
 ## a moonless room's darks read as night, not murk), as a share of a high full moon's. 0 none.
 @export var opening_night_sky := 0.0
+## By night a daylight room's openings aimed this many degrees down, just under their heads, so the sky's
+## light falls as a cool pool on the floor by each window (#1801; the night rule: the moon an accent), not
+## the day's level wash across the room. 0: the day's aim kept at night.
+@export var opening_night_tilt := 0.0
 ## The most a single opening lets in, over a metre square's (m2; its light grows with the square
 ## root of its area up to this). 12 since #1053: a storefront's show window (3.4 x 3 m) lets in more
 ## than a house window; at 2.5 bigger glass added 2% (#1052).

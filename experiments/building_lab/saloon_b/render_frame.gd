@@ -60,6 +60,8 @@ const VIEWS := {
 	"floor_near": [Vector3(3.9, 2.35, 5.2), Vector3(3.4, 0.95, 6.2), 60.0, 15.5],
 	"chair": [Vector3(7.0, 2.2, 1.9), Vector3(5.9, 1.25, 2.8), 60.0, 15.5],
 	"bar_room_night": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 72.0, 21.5],
+	# (#1801) the bar's camera at night: toward the front windows and the corner doors, the moonlit sky in them.
+	"bar_night": [Vector3(1.2, 2.65, 12.3), Vector3(8.34, 2.4, 3.5), 72.0, 21.5],
 	# The period grades' sheet (#1746): Main Street at golden hour from the east (street_dusk's camera at
 	# 17.6), and a man close up in the bar room at night (the camera put in front of the man nearest the
 	# bar's middle: `man_close`, its numbers unused).
