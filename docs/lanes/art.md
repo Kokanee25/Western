@@ -8,9 +8,11 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   `docs/concept/look-bible/`). Period grades A Remington, B albumen, C Bierstadt (`config/looks/grade_*.json`,
   `Settings.period_grade`, `--grade=`). **A (Remington, strong) is the game's look** (Sean 2026-12-09, #1758): brown-black
   darks with detail, a pale aged-blue sky (`grade.blue_tint`, `blue_lift`), vignette, grain; `--grade=none` for before.
-  Open: the judges re-pointed at the look bible. Trap: the real-look goldens on lavapipe draw a black sky (with or without a grade).
-  Render grades in the valley, never the old test street: saloon B's `render_frame.gd` variants `grade=0..3`, the church's `render_valley.gd -- --grade=NAME`. The real
-  look (`RealLook`) is the default (#641); N turns it off; goldens exist in both looks (`<view>_real`).
+  **A dialled back** (#1801, `grade_remington_soft`, grade=4 in saloon B's variants): waits on Sean's pick (#1801's sheet,
+  `docs/screenshots/period_grade/2026-12-10_grade_a_dialled_back/`); with it RoomLight's night openings (`opening_night_tilt`,
+  `opening_night_sky`). The moon stands under 10 degrees all night (DayCycleConfig, the painting's doorway), so indoors it
+  shows only in the panes. Trap: the real-look goldens on lavapipe draw a black sky.
+  Render grades in the valley: saloon B's `render_frame.gd` `grade=0..4`, the church's `render_valley.gd -- --grade=NAME`.
   Day exposure blended by the sun (`config/looks/real_light.json`). SDFGI off (#643).
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT
   "src/render"). Passing woods: R1 (all ages), C1, F2. Approved paints: `painted_white_lap`,
@@ -50,7 +52,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   **At night** (#1768, #1786; README "At night"): pools round the lamps (`light.lamps`), the three hung lamps over the card
   tables shaded in two passes (`OilLamp.shadow_halves`), the walls' at a third reaching 3 m, the gallery one pool. Traps: the
   corner doors' two lamps light the barkeep's hail (`SightLight`, test_saloon_room): no dimmer than 0.8. Over budget: #1799.
-  Measure headless first: `night_lights.gd` + `night_pools.py`. Next: grade A dialled back and the moonlight (#1801).
+  Measure headless first: `night_lights.gd` + `night_pools.py`. `render_frame.gd`: `bar_night`, variants `day=`, `look.<address>`.
 - **The two shared systems** (#953, Sean 2026-12-05; briefs merged by #1579): `docs/briefs/bounce-light.md` (RoomLight grown into
   each room's bounce; B1-B4 done. **On for good** (B4, #1638): `Settings.room_light` true, on = it and the real look
   (`--room-light=off` the before), every spec with `light` fills from its own light (`RoomLight.SPEC_BOUNCE`). Traps: only the old SaloonBuilding has a `RoomHaze`; a lab render without
@@ -59,8 +61,6 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   M1 (#1631): `WearContext`, `wear_layers.gdshaderinc`; `wear_debug N` shows the masks. **M2 (#1556): layers 4-6 on the inside walls and ceilings** (`wl_walls`; the
   inside finishes' copies keyed `/in`; dials `config/wear_layers.json`; `--wear-walls=off` the before; bridge `wear_gain`).
   Sean's look on #1767. **M3 (#964) merged** (PR #1772): `wl_floor`, `wl_furniture_dust`, `wl_oak`, the wear atlas; from the plan map
-  (#1760 footfall) alone; `--wear-m3=off` the before. Open: the path reads weakly at room scale, an even sheen (Sean's pick, #1782). 
-  **Footfall (#1760):** the floors' feet are baked
   (#1760 footfall) alone; `--wear-m3=off` the before. Open: the path reads weakly at room scale, an even sheen (Sean's pick, #1782). **Footfall (#1760):** the floors' feet are baked
   from the town lived (`tools/footfall.sh`, ~2 min; re-run after rooms, furniture or routines change); the jail keeps the guess. Traps: scan_wood only (plaster's
   rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader (minutes on lavapipe);
@@ -68,12 +68,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 
 - **Mixed widths** (#1707): an entry's `board_mix` (`PropKit.mixed_boards`). Trap: wider members overload floors; narrower overrun the hotel's 16k.
 - **Joints shut** (#1725): scan_wood's `joint_close`. Trap: a gap between finish members over 4 mm brings the moiré back (valley only).
-- **The daylight look** (#1639, `undertaker/results/2026-12-07_daylight/`): real_dials SSAO 0.5/1.8, SSIL 5/1.2, glow 1.15/0.2;
-  indoor eye 2.8; `sun_patch_gain` 3.5; library `rough_min` (FL1 0.9, P5/P6 0.86); beaded boards' lines filtered.
-  Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).
-- **Sun shafts and dust** (#1576, #1669; LAYOUT "src/render" "Sun shafts"): `SunShafts` beams through every building's
-  doors, windows, holes and board gaps, motes in them; dust from the wear context.
-  Traps: judge on the GPU runner; the tone curve bleaches a bright beam white; `--sun-dust-parts=debug3` for depth.
+- **The daylight look** (#1639, `undertaker/results/2026-12-07_daylight/`, its dials in `real_dials.json`). Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).
+- **Sun shafts and dust** (#1576, #1669; LAYOUT "src/render" "Sun shafts"). Traps: judge on the GPU runner; the tone curve bleaches a bright beam white; `--sun-dust-parts=debug3` for depth.
 - **Instance uniforms** (#1260; LAYOUT "src/render"): only the shaders in `test_instance_uniforms.gd` may declare one. GL crash: #1634.
 
 ## Traps
@@ -83,7 +79,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - The sky: LightFinish's quad (sorting -1000) wipes any transparent sorted before it; a sky shader reading POSITION
   re-lights on every move; the valley's sun stands in the north at noon (-Z). Poly Haven is blocked here.
 - **The GPU runner** (#1411, docs/layout/ci.md): `tools/gpu_render.py shots|golden|film|bench|run` sends a job to a
-  Runpod pod (real NVIDIA Vulkan). ~15-25 min a round trip, ~$0.03 a job. Only films, a look's final judged round,
+  Runpod pod (real NVIDIA Vulkan). ~15-35 min a round trip, ~$0.03-0.08 a job; a failed xvfb present hangs it to 60 min: rerun. Only films, a look's final judged round,
   and night, lamplight, sky, materials (#1565); working rounds on software. Cap $30/month: `config/gpu_budget.json`;
   who spent what: `python3 tools/gpu/ledger.py show`.
 - One lavapipe render at a time, nothing heavy beside it (tests included): the valley ~14.7 GB; a lab's region (#1615,

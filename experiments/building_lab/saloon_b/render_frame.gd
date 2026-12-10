@@ -11,6 +11,8 @@ extends SceneTree
 ## `window_day` (the spec's `light`), `room.<RoomLightTuning dial>` (as the doctor's light_views.gd).
 ## `lamp.falloff|reach|energy` (#1768): every lamp of the building over the spec's `light.lamps` (falloff set, reach
 ## and energy times each lamp's as built).
+## `day` (#1801): the DayCycle's day, so the moon's phase (1 full, 16 new); `look.<address>`: any LookPreset address
+## (`look.room.opening_night_gain`), held over LightLooks' re-blend as the look groups' are.
 ## `shadows.tables` (#1786): a mask over the dressing's hanging_lamp_0..5 (bit N shades lamp N, 63 all six; 0 none);
 ## `shadows.bar`: the two on the bar shade (1) or not (0). Unnamed, each lamp's as built. `shadows.halves`: those
 ## lamps' shadows in two passes (OilLamp.shadow_halves) for six. `hung.energy`/`hung.reach`: x the hung lamps' own.
@@ -58,14 +60,16 @@ const VIEWS := {
 	"floor_near": [Vector3(3.9, 2.35, 5.2), Vector3(3.4, 0.95, 6.2), 60.0, 15.5],
 	"chair": [Vector3(7.0, 2.2, 1.9), Vector3(5.9, 1.25, 2.8), 60.0, 15.5],
 	"bar_room_night": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 72.0, 21.5],
+	# (#1801) the bar's camera at night: toward the front windows and the corner doors, the moonlit sky in them.
+	"bar_night": [Vector3(1.2, 2.65, 12.3), Vector3(8.34, 2.4, 3.5), 72.0, 21.5],
 	# The period grades' sheet (#1746): Main Street at golden hour from the east (street_dusk's camera at
 	# 17.6), and a man close up in the bar room at night (the camera put in front of the man nearest the
 	# bar's middle: `man_close`, its numbers unused).
 	"street_golden": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 17.6],
 	"man_close": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 45.0, 21.5],
 }
-## The period grades by a variant's `grade` dial (#1746): 0 none, 1 A, 2 B, 3 C.
-const GRADES := ["none", "remington", "albumen", "bierstadt"]
+## The period grades by a variant's `grade` dial (#1746): 0 none, 1 A, 2 B, 3 C; 4 A dialled back (#1801).
+const GRADES := ["none", "remington", "albumen", "bierstadt", "remington_soft"]
 
 var out_dir := "build/saloon_b_frame"
 var only: PackedStringArray = []
@@ -78,6 +82,7 @@ var cpu := false
 var film := ""
 var film_secs := 12.0
 var variants: Array = []  # [[name, {dial: value}]]
+var _day := 1  # the variant's `day` (#1801)
 
 
 func _initialize() -> void:
@@ -142,6 +147,9 @@ func _run() -> void:
 		return
 	for n in valley.find_children("L_*", "Label3D", true, false) + valley.find_children("Posts", "MultiMeshInstance3D", true, false):
 		n.visible = false
+	# (#1801) the HUD's lines off (a plain start's "Dawn." line over the night views): the world only.
+	for n in vp.find_children("*", "CanvasLayer", true, false):
+		n.visible = false
 	var clock = valley.find_child("DayCycle", true, false)
 	if clock:
 		clock.set_physics_process(false)
@@ -175,6 +183,7 @@ func _run() -> void:
 				continue
 			var view: Array = VIEWS[v]
 			if clock:
+				clock.day = _day
 				clock.set_time(hour if hour >= 0.0 else float(view[3]))
 			_set_look()
 			cam.global_position = building.to_global(view[0])
@@ -188,6 +197,7 @@ func _run() -> void:
 			# (the look re-blends after a clock jump: a frame is ~15 s under lavapipe here, so a few do)
 			for i in 14:
 				await process_frame
+			_set_look()  # (#1801: again, over the re-blend those frames made)
 			await create_timer(5.0).timeout
 			# The lamps' bounces cast (RoomLight: a few a tick, the valley's in one queue, #1615).
 			await load("res://src/render/room_light.gd").settle(self)
@@ -309,6 +319,7 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		var light := n.get(&"_light") as OmniLight3D
 		if light:
 			light.omni_range = float(was[1])
+	_day = 1
 	if dials.is_empty():
 		return
 	var probe := building.get_node_or_null(^"InteriorAmbient") as ReflectionProbe
@@ -321,6 +332,12 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		elif k == "sun_dust":
 			# (#1576: 0 full, 1 low, 2 off; SunShafts redoes itself on the change.)
 			root.get_node(^"Settings").set_sun_dust([&"full", &"low", &"off"][int(dials[k])], false)
+		elif k == "day":
+			# (#1801) the DayCycle's day number: the moon's phase (day 1 full, ~16 new)
+			_day = int(v)
+		elif k.begins_with("look."):
+			# (#1801) any LookPreset address (room.*, day.*), set again after each view's clock as LOOK_GROUPS'
+			_look_dials[k.substr(5)] = v
 		elif k == "grade":
 			# (#1746: Settings re-picks the light over the grade at once)
 			root.get_node(^"Settings").set_period_grade(GRADES[int(v)])
