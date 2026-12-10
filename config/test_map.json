@@ -38,7 +38,7 @@
       "test_gunfight.gd", "test_standoff.gd", "test_outlaw_*", "test_chaos.gd", "test_senses.gd",
       "test_reactions.gd", "test_bucket_line.gd", "test_flee_fire.gd", "test_hands_up.gd",
       "test_mop_floor.gd", "test_seating.gd", "test_people_*", "test_sight_world.gd",
-      "test_perception_lab.gd", "test_barkeep_rag.gd", "test_come_round.gd", "test_commit.gd", "test_social_lab.gd", "test_town_law.gd", "test_wrong_lines.gd", "test_walk_home.gd"
+      "test_perception_lab.gd", "test_barkeep_rag.gd", "test_come_round.gd", "test_commit.gd", "test_social_lab.gd", "test_town_law.gd", "test_town_happenings.gd", "test_wrong_lines.gd", "test_walk_home.gd"
     ],
     "people": ["@missions", "@valley", "@town"],
     "structures": [

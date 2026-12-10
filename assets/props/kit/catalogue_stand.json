@@ -1,0 +1,61 @@
+{
+  "_doc": "The coffin catalogue on its stand (#1794; Crane, Breed & Co.'s and the Cincinnati Coffin Co.'s illustrated catalogues, from which a family chose what the shop didn't hold): a walnut reading stand 1.06 m high on a turned pedestal and three feet, a sloped desk with a ledge, the catalogue open on it, its pages engraved with caskets and their prices. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "catalogue_stand",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "walnut",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "stand",
+      "kind": "post",
+      "size": [
+        0.52,
+        1.06,
+        0.42
+      ],
+      "at": [
+        0.0,
+        0.53,
+        0.0
+      ],
+      "wood": "walnut",
+      "solid": 0.1,
+      "look": "pbr:catalogue_stand",
+      "draw": {
+        "shape": "mesh",
+        "model": "catalogue_stand",
+        "part": "Stand"
+      },
+      "dress": [
+        {
+          "look": "pbr:catalogue_stand",
+          "draw": {
+            "shape": "mesh",
+            "model": "catalogue_stand",
+            "part": "Book"
+          }
+        },
+        {
+          "look": "pbr:catalogue_stand",
+          "draw": {
+            "shape": "mesh",
+            "model": "catalogue_stand",
+            "part": "Pages"
+          }
+        },
+        {
+          "look": "pbr:catalogue_stand",
+          "draw": {
+            "shape": "mesh",
+            "model": "catalogue_stand",
+            "part": "Print"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

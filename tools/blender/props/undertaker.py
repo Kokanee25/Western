@@ -280,10 +280,14 @@ def coffin_parts(kind):
     elif kind == "coffin_rect":
         outline, h, wood, trim, n = N.RECT, N.RECT_H, "casket_nap", "silver_bright", 3   # (#1709: `casket_cloth` read a matte slab; #1721 `broadcloth` "a lacquered trunk"; #1738 `casket_broadcloth` still lacquer)
     elif kind == "coffin_pine":
-        outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", None, 0  # (#1477) the stock coffin, planed pine not yet stained
+        outline, h, wood, trim, n = N.HEX, N.HEX_H, "pine_raw", None, 0
+    elif kind == "casket_open":   # (#1794) the showroom's best, shown open: rosewood finish, brass bar handles, lined
+        outline, h, wood, trim, n = N.RECT, N.RECT_H, "rosewood", "brass", 3  # (#1477) the stock coffin, planed pine not yet stained
     else:
         outline, h, wood, trim, n = N.CHILD, N.CHILD_H, "white_paint", "silver", 2
     parts = [_base(outline, wood)] + _walls(outline, h, wood)
+    if kind == "casket_open":
+        return parts + [_handles(outline, h, n, trim)] + lining(outline, h)
     if kind == "coffin_hex_open":
         parts += lining(outline, h)
         return parts
@@ -381,7 +385,7 @@ def lining(outline, h):
 
 
 def coffins(only=None):
-    for kind in ("coffin_hex", "coffin_hex_open", "coffin_rect", "coffin_child", "coffin_pine"):
+    for kind in ("coffin_hex", "coffin_hex_open", "coffin_rect", "coffin_child", "coffin_pine", "casket_open"):
         if only and kind not in only:
             continue
         metal.export_baked(kind, coffin_parts(kind), size=1024, recalc_normals=True)
@@ -2148,12 +2152,310 @@ def crape_mirror():
                        size=1024, recalc_normals=True)
 
 
+# === U22 (#1794): the showroom selling, the viewing room in grief ================================================
+def _pleated(name, x0, x1, top, bottom, z0, amp, folds, seed, flare=0.0, nu=None, nv=14, sway=0.0):
+    """A hanging panel from x0 to x1 (its top at `top`, its hem at `bottom`), pleated in `folds` deep folds `amp` deep
+    round z0 (never behind z0 - amp), the folds a little irregular, the hem's folds deeper by `flare`."""
+    rng = random.Random(seed)
+    ph = [rng.uniform(-0.25, 0.25) for _ in range(folds + 2)]
+    nu = nu or folds * 8
+
+    def f(u, v):
+        k = u * folds
+        i = int(min(folds, k))
+        a = amp * (1.0 + flare * v * v) * (0.85 + 0.3 * abs(ph[i]))
+        z = z0 + a * math.sin((k + ph[i] * 0.3) * 2 * math.pi)
+        y = top - v * (top - bottom) - (0.006 * math.sin(k * math.pi * 2 + 1.3) * v if v > 0.95 else 0.0)
+        x = x0 + u * (x1 - x0) + sway * v * v * math.sin(u * math.pi)
+        return (x, y, z)
+    return skin(name, f, nu, nv, 0.004)
+
+
+def drapes():
+    """Window drapes (N.DRAPES, N.DRAPE_OVER, N.DRAPE_OFF), every kind in one model, its parts named by the kit's id: the
+    walnut pole on two brackets and its finials (_Pole); the cloth (_Cloth): drawn closed but for a hand's gap in heavy
+    black wool, a crepe valance over its top (_Crepe); or tied back to either side in green wool rep (the folds fanned
+    from the pole to the tie and flaring under it) with gold cords and tassels (_Ties) and a black holland roller blind
+    a third down the window (_Blind)."""
+    parts = []
+    off = N.DRAPE_OFF
+    for id_, (W, drop, tied, ww, wh) in N.DRAPES.items():
+        rng = random.Random(len(id_) * 31)
+        pole = [tube("p", [(-W * 0.5 - 0.04, 0.0, off), (W * 0.5 + 0.04, 0.0, off)], 0.017, 12)]
+        for s_ in (-1, 1):
+            pole.append(lathe("f", [(0.0, -0.02), (0.022, -0.012), (0.03, 0.0), (0.024, 0.02), (0.0, 0.034)], 12, at=(s_ * (W * 0.5 + 0.06), 0.0, off), axis="x"))
+            pole.append(box("b", [0.03, 0.03, off + 0.02], (s_ * (W * 0.5 - 0.06), 0.0, (off + 0.02) * 0.5), bevel=0.006))
+            pole.append(box("r", [0.07, 0.09, 0.012], (s_ * (W * 0.5 - 0.06), 0.0, 0.006), bevel=0.003))
+        for k in range(14 if W > 1.5 else 9):   # the rings on the pole
+            x = (-W * 0.5 + 0.03) + k * (W - 0.06) / (13 if W > 1.5 else 8)
+            pole.append(tube("ring", [(x, 0.026 * math.cos(t), off + 0.026 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 9)], 0.004, 5, caps=(False, False)))
+        parts.append((merged(id_ + "_Pole", pole), "turned_wood"))
+        top, hem = -0.03, -drop
+        if not tied:
+            gap = 0.05
+            cloth = [_pleated("l", -W * 0.5 + 0.02, -gap * 0.5, top, hem, off, 0.032, 11 if W > 1.5 else 7, rng.randrange(999), flare=0.5),
+                     _pleated("r", gap * 0.5, W * 0.5 - 0.02, top, hem, off, 0.032, 11 if W > 1.5 else 7, rng.randrange(999), flare=0.5)]
+            parts.append((merged(id_ + "_Cloth", cloth), "drape_black"))
+            ph = rng.uniform(0, 6.28)
+
+            def val(u, v, W=W, ph=ph):   # the crepe valance: swagged across, deepest in each half's middle
+                x = -W * 0.5 - 0.03 + u * (W + 0.06)
+                sag = 0.12 + 0.1 * abs(math.sin(math.pi * u * 2))
+                fold = math.sin(u * 22 * math.pi + ph) ** 2 * (0.004 + 0.012 * v)
+                return (x, 0.04 - v * sag, off + 0.05 + fold)
+            crepe = [skin("v", val, 90, 6, 0.002)]
+            crepe += [blob("rose", (s_ * (W * 0.5 + 0.0), 0.0, off + 0.07), (0.05, 0.05, 0.025), rings=5, sides=12, noise=0.35, seed=k) for k, s_ in enumerate((-1, 1))]
+            for s_ in (-1, 1):   # its tails down the drapes' outer edges
+                crepe.append(skin("t", lambda u, v, s_=s_: (s_ * (W * 0.5 - 0.02 - u * 0.08), -0.02 - v * 0.55, off + 0.065 + 0.008 * math.sin(u * 9 + v * 3)), 6, 10, 0.002))
+            parts.append((merged(id_ + "_Crepe", crepe), "crepe"))
+            continue
+        # Tied back: each panel fans from its share of the pole to the tie at the window's sill height and flares below.
+        y_tie = -(N.DRAPE_OVER + wh * 0.62)
+        cloth, ties = [], []
+        for s_ in (-1, 1):
+            outer = s_ * (W * 0.5 - 0.02)
+            wt = W * 0.3   # each panel's share of the pole
+
+            def panel(u, v, s_=s_, outer=outer, wt=wt):
+                y = top + v * (hem - top)
+                t = (top - y) / (top - y_tie)   # 0 at the pole, 1 at the tie
+                if t <= 1.0:
+                    w = wt + (0.11 - wt) * (math.sin(t * math.pi * 0.5) ** 1.4)
+                    a = 0.018 + 0.05 * (1 - w / wt)
+                else:
+                    tb = (y_tie - y) / (y_tie - hem)
+                    w = 0.11 + 0.17 * tb ** 0.8
+                    a = 0.06 - 0.025 * tb
+                xe = outer - s_ * (0.0 if t <= 1.0 else 0.0)
+                x = xe - s_ * u * w
+                k = u * 7
+                z = off - 0.012 + a * (0.6 + 0.4 * math.sin(k * 2 * math.pi + s_))
+                return (x, y, max(0.012, z))
+            cloth.append(skin("p", panel, 56, 28, 0.004))
+            xc = outer - s_ * 0.055
+            loop = [(xc + 0.085 * math.cos(t), y_tie + 0.012 * math.sin(t * 2), off + 0.0 + 0.085 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 17)]
+            ties.append(tube("cord", loop, 0.006, 6, caps=(False, False)))
+            ties.append(tube("cord", [(xc - s_ * 0.06, y_tie, off + 0.07), (xc - s_ * 0.07, y_tie - 0.08, off + 0.09)], 0.005, 6))
+            ties.append(lathe("tassel", [(0.006, 0.0), (0.016, -0.02), (0.022, -0.06), (0.026, -0.1), (0.0, -0.105)], 10, at=(xc - s_ * 0.07, y_tie - 0.08, off + 0.09)))
+            ties.append(box("hook", [0.02, 0.02, 0.03], (outer + s_ * 0.0, y_tie, 0.015), bevel=0.004))
+        parts.append((merged(id_ + "_Cloth", cloth), "drape_green"))
+        parts.append((merged(id_ + "_Ties", ties), "cord_gold"))
+        # The blind: on a roller just under the pole, over the window's casing, a third down the glass; a slat in its hem and
+        # a ring pull on a cord.
+        y_r = -N.DRAPE_OVER + 0.06
+        y_b = -N.DRAPE_OVER - wh * N.BLIND_DOWN
+        bw = ww + 0.06
+        blind = [tube("roller", [(-bw * 0.5 - 0.01, y_r, 0.055), (bw * 0.5 + 0.01, y_r, 0.055)], 0.02, 10),
+                 skin("sheet", lambda u, v, bw=bw: (-bw * 0.5 + u * bw, y_r - 0.02 - v * (y_r - 0.02 - y_b), 0.04 + 0.002 * math.sin(u * 30) * v), 30, 8, 0.0015, smooth=False),
+                 box("slat", [bw - 0.02, 0.02, 0.012], (0.0, y_b - 0.008, 0.04), bevel=0.003),
+                 tube("pull", [(0.0, y_b - 0.018, 0.045), (0.0, y_b - 0.09, 0.046)], 0.0015, 4),
+                 tube("ring", [(0.018 * math.cos(t), y_b - 0.11 + 0.018 * math.sin(t), 0.046) for t in np.linspace(0, 2 * math.pi, 11)], 0.0025, 5, caps=(False, False))]
+        parts.append((merged(id_ + "_Blind", blind), "holland_black"))
+    metal.export_baked("drapes", parts, size=2048, recalc_normals=True)
+
+
+def crepe_swag():
+    """Black crepe over the viewing room's door (N.crepe_swag, N.SWAG_W): a pine batten, the crepe swagged across in two
+    loops from it, a rosette at each corner and over the middle, two tails falling down the casing's sides."""
+    W = N.SWAG_W
+    rng = random.Random(1794)
+    ph = [rng.uniform(0, 6.28) for _ in range(4)]
+    bat = box("Batten", [W, 0.04, 0.02], (0, 0, 0.01), bevel=0.003)
+
+    def swag(u, v):
+        x = -W * 0.5 + u * W
+        sag = 0.04 + 0.16 * abs(math.sin(math.pi * u * 2))
+        fold = math.sin(u * 26 * math.pi + ph[0]) ** 2 * (0.004 + 0.016 * v)
+        return (x, 0.015 - v * sag + 0.006 * math.sin(u * 17 + ph[1]) * v, 0.022 + fold + 0.006 * v)
+
+    def tail(s_):
+        def f(u, v):
+            spread = 0.1 + 0.06 * v
+            x = s_ * (W * 0.5 - 0.06) + (u - 0.5) * spread
+            fold = math.sin(u * 4 * math.pi + v * 2 + ph[2]) * (0.004 + 0.012 * v)
+            return (x, -0.03 - v * 0.62, 0.03 + fold)
+        return f
+    crepe = [skin("swag", swag, 90, 8, 0.002), skin("tl", tail(-1), 10, 18, 0.002), skin("tr", tail(1), 10, 18, 0.002)]
+    roses = [blob("rose", (x, -0.005, 0.05), (0.05, 0.05, 0.026), rings=5, sides=12, noise=0.35, seed=k) for k, x in enumerate((-W * 0.5 + 0.06, 0.0, W * 0.5 - 0.06))]
+    metal.export_baked("crepe_swag", [(bat, "pine_raw"), (merged("Crepe", crepe), "crepe"), (merged("Rosettes", roses), "crepe")],
+                       size=1024, recalc_normals=True)
+
+
+def funeral_wreath():
+    """A funeral wreath (N.funeral_wreath, N.FUNERAL_WREATH): a ring of cedar sprays and ivy leaves, white everlastings and
+    lily trumpets worked into its face, a black crepe bow with long tails at its foot, hung by a cord from its nail (the
+    prop's origin, at its top)."""
+    R = N.FUNERAL_WREATH * 0.5
+    rc = R - 0.06   # the ring's middle
+    cy = -0.05 - R   # its centre, under the nail and cord
+    rng = random.Random(4711)
+    leaves = []
+    for k in range(300):
+        a = rng.uniform(0, 2 * math.pi)
+        rr = rc + rng.uniform(-0.055, 0.055)
+        zz = 0.035 + 0.03 * math.cos((rr - rc) / 0.06 * math.pi * 0.5) + rng.uniform(-0.01, 0.01)
+        lf = blob("l", (0, 0, 0), (rng.uniform(0.018, 0.03), 0.004, rng.uniform(0.008, 0.013)), rings=3, sides=6)
+        lf = moved(lf, rng.uniform(0, 360), (0, 0, 1))
+        lf = moved(lf, math.degrees(a) + rng.uniform(-40, 40), (0, 1, 0) if False else (0, 0, 1))
+        leaves.append(moved(moved(lf, rng.uniform(55, 90), (1, 0, 0)), 0, (0, 0, 1), at=(math.cos(a) * rr, cy + math.sin(a) * rr, zz)))
+    flowers = []
+    for k in range(22):
+        a = math.radians(-90 + (k - 10.5) * 11 + rng.uniform(-4, 4)) if k < 16 else rng.uniform(0, 2 * math.pi)
+        rr = rc + rng.uniform(-0.03, 0.03)
+        p = (math.cos(a) * rr, cy + math.sin(a) * rr, 0.07)
+        if k % 3 == 0:   # a lily's trumpet, open toward the room
+            flowers.append(lathe("lily", [(0.003, 0.0), (0.008, 0.02), (0.02, 0.045), (0.032, 0.055), (0.0, 0.05)], 8, at=p, axis="z"))
+        else:            # an everlasting's round head
+            flowers.append(blob("e", p, (0.018, 0.018, 0.012), rings=4, sides=10, noise=0.25, seed=k))
+    bow = []
+    by = cy - rc
+    for s_ in (-1, 1):
+        bow.append(tube("loop", [(0, by, 0.09), (s_ * 0.05, by + 0.035, 0.1), (s_ * 0.09, by + 0.005, 0.095), (s_ * 0.05, by - 0.025, 0.095), (0, by, 0.09)], [(0.022, 0.006)] * 5, 8))
+        bow.append(skin("tail", lambda u, v, s_=s_: (s_ * (0.015 + v * 0.07) + (u - 0.5) * 0.045, by - 0.01 - v * 0.3, 0.085 + 0.01 * math.sin(v * 5 + s_)), 4, 12, 0.002))
+    bow.append(blob("knot", (0, by, 0.095), (0.022, 0.02, 0.014), rings=4, sides=8))
+    cord = [tube("c", [(0, 0.0, 0.006), (-0.04, cy + rc + 0.02, 0.03)], 0.002, 4), tube("c", [(0, 0.0, 0.006), (0.04, cy + rc + 0.02, 0.03)], 0.002, 4)]
+    core = tube("core", [(math.cos(t) * rc, cy + math.sin(t) * rc, 0.03) for t in np.linspace(0, 2 * math.pi, 33)], 0.04, 10, caps=(False, False))
+    metal.export_baked("funeral_wreath", [(merged("Leaves", leaves + [core]), "evergreen"), (merged("Flowers", flowers), "petal_white"),
+                                          (merged("Bow", bow + cord), "crepe")], size=1024, recalc_normals=True)
+
+
+def candle_stand():
+    """A floor candlestick (N.candle_stand, N.CANDLE_STAND): three scrolled feet, a turned ebonised column, a brass drip pan
+    and pricket, and a white wax candle burnt a little, wax run down its side; the flame is the dressing's."""
+    h, c = N.CANDLE_STAND["h"], N.CANDLE_STAND["candle"]
+    col = [lathe("col", [(0.05, 0.07), (0.062, 0.1), (0.05, 0.13), (0.032, 0.17), (0.026, 0.3), (0.036, 0.36), (0.044, 0.39), (0.036, 0.42),
+                         (0.024, 0.48), (0.021, 0.85), (0.03, 0.9), (0.036, 0.93), (0.024, 0.97), (0.02, 1.12), (0.03, 1.16), (0.026, h - 0.02), (0.0, h - 0.02)], 14)]
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        ca, sa = math.cos(a), math.sin(a)
+        col.append(tube("foot", [(ca * 0.03, 0.1, sa * 0.03), (ca * 0.1, 0.06, sa * 0.1), (ca * 0.155, 0.025, sa * 0.155), (ca * 0.17, 0.012, sa * 0.17)], [0.018, 0.016, 0.014, 0.012], 8))
+        col.append(blob("toe", (ca * 0.172, 0.012, sa * 0.172), (0.02, 0.012, 0.02), rings=3, sides=8))
+    pan = [lathe("pan", [(0.02, h - 0.025), (0.03, h - 0.02), (0.08, h - 0.004), (0.088, h + 0.006), (0.082, h + 0.008), (0.03, h - 0.004), (0.0, h - 0.004)], 18),
+           lathe("socket", [(0.026, h - 0.005), (0.028, h + 0.03), (0.024, h + 0.032), (0.0, h + 0.032)], 12)]
+    rng = random.Random(99)
+    top = h + c
+    candle = [lathe("c", [(0.0215, h + 0.005), (0.0215, top - 0.012), (0.02, top - 0.004), (0.016, top), (0.0, top - 0.003)], 14),
+              tube("wick", [(0.0, top - 0.004, 0.0), (0.001, top + 0.012, 0.0005)], 0.0012, 4)]
+    run = [(0.019 + 0.002 * math.sin(i), top - 0.006 - i * 0.03, 0.006 * math.sin(i * 0.7)) for i in range(7)]
+    candle.append(tube("run", run, [(0.005, 0.004)] * 6 + [(0.007, 0.006)], 6))
+    candle.append(blob("drip", (0.04, h + 0.009, 0.01), (0.012, 0.003, 0.01), rings=3, sides=8))
+    metal.export_baked("candle_stand", [(merged("Stand", col), "ebonised"), (merged("Pan", pan), "brass_old"), (merged("Candle", candle), "wax")],
+                       size=1024, recalc_normals=True)
+
+
+def settee():
+    """A parlour settee (N.settee, N.SETTEE): walnut, Renaissance Revival: four turned legs on casters, a moulded seat rail
+    with a carved boss, a stuffed seat and a buttoned back in black horsehair, scrolled arms padded on top, a crest rail
+    arched over the back with a carved cartouche."""
+    L, D, sy, by = N.SETTEE
+    legs = []
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x, z = sx * (L * 0.5 - 0.07), sz * (D * 0.5 - 0.07) + 0.02
+            legs.append(lathe("leg", [(0.014, 0.02), (0.022, 0.05), (0.03, 0.09), (0.024, 0.13), (0.03, 0.17), (0.034, 0.19), (0.0, 0.19)], 12, at=(x, 0, z)))
+            legs.append(blob("caster", (x, 0.012, z), (0.016, 0.012, 0.016), rings=3, sides=8))
+    rail = [box("front", [L - 0.06, 0.12, 0.05], (0, 0.24, D * 0.5 - 0.03 + 0.02), bevel=0.012),
+            box("backr", [L - 0.06, 0.12, 0.05], (0, 0.24, -D * 0.5 + 0.05), bevel=0.012),
+            box("endw", [0.05, 0.12, D - 0.12], (-L * 0.5 + 0.055, 0.24, 0.02), bevel=0.012),
+            box("ende", [0.05, 0.12, D - 0.12], (L * 0.5 - 0.055, 0.24, 0.02), bevel=0.012),
+            blob("boss", (0, 0.24, D * 0.5 + 0.0), (0.07, 0.04, 0.018), rings=4, sides=12, noise=0.15, seed=3)]
+    seat = blob("Seat", (0, sy - 0.07, 0.04), ((L - 0.18) * 0.5, 0.07, (D - 0.16) * 0.5), rings=6, sides=20, squash_bottom=sy - 0.115)
+    seat_box = box("sb", [L - 0.18, 0.06, D - 0.16], (0, sy - 0.09, 0.04), bevel=0.02)
+    zb = -D * 0.5 + 0.06
+    back_pad = blob("bp", (0, 0, 0), ((L - 0.26) * 0.5, (by - sy) * 0.42, 0.04), rings=8, sides=24)
+    back = moved(back_pad, -8, (1, 0, 0), at=(0, (sy + by) * 0.5 - 0.02, zb + 0.03))   # leant back a little
+    buttons = []
+    for row, yb in enumerate((0.55, 0.66, 0.77)):
+        n = 6 - (row % 2)
+        for k in range(n):
+            x = (k - (n - 1) * 0.5) * 0.17
+            buttons.append(blob("btn", (x, yb, zb + 0.075 - (yb - 0.55) * 0.12), (0.009, 0.009, 0.006), rings=3, sides=8))
+    arch = [(-L * 0.5 + 0.1, sy + 0.04, zb), (-L * 0.5 + 0.12, sy + 0.25, zb - 0.01), (-0.45, by - 0.1, zb - 0.02), (-0.2, by - 0.05, zb - 0.025),
+            (0.0, by - 0.035, zb - 0.025), (0.2, by - 0.05, zb - 0.025), (0.45, by - 0.1, zb - 0.02), (L * 0.5 - 0.12, sy + 0.25, zb - 0.01), (L * 0.5 - 0.1, sy + 0.04, zb)]
+    crest = [tube("frame", arch, 0.026, 10), blob("cartouche", (0, by - 0.02, zb - 0.01), (0.09, 0.05, 0.03), rings=5, sides=14, noise=0.2, seed=7)]
+    arms = {}
+    for s_, n in ((-1, "w"), (1, "e")):
+        x = s_ * (L * 0.5 - 0.045)
+        a = [tube("arm", [(x, sy + 0.28, zb + 0.02), (x, sy + 0.24, zb + 0.2), (x, sy + 0.23, D * 0.5 - 0.02), (x + s_ * 0.01, sy + 0.2, D * 0.5 + 0.03), (x, sy + 0.14, D * 0.5 + 0.01)], 0.024, 10),
+             tube("post", [(x, sy - 0.02, D * 0.5 - 0.02), (x, sy + 0.08, D * 0.5 - 0.0), (x, sy + 0.16, D * 0.5 + 0.015)], [0.026, 0.02, 0.026], 10),
+             blob("pad", (x, sy + 0.255, 0.0), (0.035, 0.022, D * 0.36), rings=5, sides=12),
+             box("side", [0.03, 0.2, D - 0.16], (x - s_ * 0.0, sy + 0.08, 0.0), bevel=0.01)]
+        arms[n] = a
+    metal.export_baked("settee", [(merged("Legs", legs), "turned_wood"), (merged("Frame", rail), "turned_wood"),
+                                  (merged("Seat", [seat, seat_box]), "horsehair"), (merged("Back", [back]), "horsehair"),
+                                  (merged("Buttons", buttons), "horsehair"), (merged("Crest", crest), "turned_wood"),
+                                  (merged("Arm_w", arms["w"][:2] + arms["w"][3:]), "turned_wood"), (merged("Arm_e", arms["e"][:2] + arms["e"][3:]), "turned_wood"),
+                                  (merged("Pads", [arms["w"][2], arms["e"][2]]), "horsehair")], size=1024, recalc_normals=True)
+
+
+def catalogue_stand():
+    """The catalogue on its stand (N.catalogue_stand, N.CATALOGUE_STAND): three feet, a turned walnut pedestal, a sloped desk
+    with a ledge, the catalogue open on it: dark cloth boards, two page blocks, an engraved casket on each page with its
+    name and price."""
+    W, H, F = N.CATALOGUE_STAND
+    tilt = 24.0
+    stand = [lathe("ped", [(0.05, 0.06), (0.04, 0.1), (0.026, 0.16), (0.022, 0.7), (0.032, 0.74), (0.026, 0.78), (0.04, 0.84), (0.0, 0.84)], 12)]
+    for k in range(3):
+        a = k * 2 * math.pi / 3 + math.pi / 2
+        ca, sa = math.cos(a), math.sin(a)
+        stand.append(tube("foot", [(ca * 0.03, 0.09, sa * 0.03), (ca * 0.12, 0.05, sa * 0.12), (ca * F * 0.5, 0.012, sa * F * 0.5)], [0.02, 0.016, 0.012], 8))
+    dd = 0.36
+    yc = H - math.sin(math.radians(tilt)) * dd * 0.5 - 0.01
+    desk = box("desk", [W, 0.022, dd], (0, 0, 0), bevel=0.004)
+    ledge = box("ledge", [W, 0.035, 0.018], (0, 0.017, dd * 0.5 - 0.009), bevel=0.003)
+    stand.append(box("block", [0.1, 0.08, 0.1], (0, 0.86, 0), bevel=0.01))
+
+    def onto(p):   # the desk's own space (x across, y up from its face, z down the slope toward its front) to the prop's
+        return moved(p, tilt, (1, 0, 0), at=(0, yc, 0))
+    stand += [onto(desk), onto(ledge)]
+    bw, bh = 0.2, 0.28
+    book = [onto(box("cover", [bw * 2 + 0.02, 0.006, bh + 0.02], (0, 0.014, -0.01), bevel=0.002))]
+    pages = [onto(stepped("pg", [(s_ * 0.005, -bh * 0.5 - 0.01), (s_ * bw, -bh * 0.5 - 0.01), (s_ * bw, bh * 0.5 - 0.01), (s_ * 0.005, bh * 0.5 - 0.01)] if s_ < 0 else
+                          [(s_ * 0.005, -bh * 0.5 - 0.01), (s_ * 0.005, bh * 0.5 - 0.01), (s_ * bw, bh * 0.5 - 0.01), (s_ * bw, -bh * 0.5 - 0.01)],
+                          [(0.017, 1.0), (0.028, 1.0), (0.031, 0.985)])) for s_ in (-1, 1)]
+    ink = []
+    for s_, (name, price) in zip((-1, 1), (("No. 14  Rosewood Finish Casket", "$75.00"), ("No. 22  Black Cloth Casket", "$35.00"))):
+        cx = s_ * (bw * 0.5 + 0.005)
+        lines = [_text("t", "CRANE, BREED & CO." if s_ < 0 else "CINCINNATI, O.", 0.011, cx, 0.1, 0.0, "CENTER")]
+        # an engraved casket: its outline and lid in fine lines
+        cl = [(-0.075, -0.02), (0.075, -0.02), (0.08, 0.0), (0.075, 0.03), (-0.075, 0.03), (-0.08, 0.0), (-0.075, -0.02)]
+        lines.append(tube("eng", [(cx + x, 0.035 + y, 0.0) for x, y in cl], 0.0008, 4, caps=(False, False)))
+        lines.append(tube("eng", [(cx - 0.075, 0.035 + 0.012, 0.0), (cx + 0.075, 0.035 + 0.012, 0.0)], 0.0007, 4))
+        for hx in (-0.04, 0.0, 0.04):
+            lines.append(tube("eng", [(cx + hx - 0.012, 0.03, 0.0), (cx + hx + 0.012, 0.03, 0.0)], 0.0009, 4))
+        lines.append(_text("n", name, 0.0085, cx, -0.01, 0.0, "CENTER"))
+        lines.append(_text("p", price, 0.012, cx, -0.03, 0.0, "CENTER"))
+        for k in range(6):
+            lines.append(box("l", [0.14 - 0.03 * (k % 2), 0.0018, 0.0006], (cx, -0.05 - k * 0.012, 0.0)))
+        ink += lines
+    # the print lies on the pages: its (x, y) plane laid onto the desk's face (y up the slope is -z down it)
+    ink = [onto(moved(merged("i", ink), -90, (1, 0, 0), at=(0, 0.0315, -0.01)))]
+    metal.export_baked("catalogue_stand", [(merged("Stand", stand), "turned_wood"), (merged("Book", book), "leather"), (merged("Pages", pages), "paper"),
+                                           (merged("Print", ink), "ink_print")], size=1024, recalc_normals=True)
+
+
+def card_case():
+    """His calling cards (N.card_case): a silver-plated card stand (a tray on four ball feet, a pierced back), his cards
+    stacked in it, a few fanned on the counter in front."""
+    case = [box("tray", [0.1, 0.008, 0.065], (0, 0.012, 0), bevel=0.002),
+            moved(box("back", [0.1, 0.05, 0.004], (0, 0.025, 0), bevel=0.0015), -15, (1, 0, 0), at=(0, 0.012, -0.03))]
+    case += [blob("ft", (sx * 0.045, 0.004, sz * 0.028), (0.005, 0.004, 0.005), rings=3, sides=6) for sx in (-1, 1) for sz in (-1, 1)]
+    cards = [moved(box("c", [0.089, 0.004, 0.051], (0, 0, 0)), -15, (1, 0, 0), at=(0, 0.04, -0.012))]
+    for k in range(3):
+        cards.append(moved(box("f", [0.089, 0.0008, 0.051], (0, 0, 0)), 12 * k - 12, (0, 1, 0), at=(0.01 * k - 0.01, 0.0005 + 0.0009 * k, 0.075)))
+    metal.export_baked("card_case", [(merged("Case", case), "silver"), (merged("Cards", cards), "paper")], size=512, recalc_normals=True)
+
+
+JOBS_U22 = {"drapes": drapes, "crepe_swag": crepe_swag, "funeral_wreath": funeral_wreath, "candle_stand": candle_stand, "settee": settee,
+            "catalogue_stand": catalogue_stand, "card_case": card_case}
+
+
 JOBS = {"pump": pump, "carboy": carboy, "coffins": coffins, "trestles": trestles, "bier": bier, "embalming": embalming, "ice": ice, "cooler": cooler, "rack": rack, "lantern": lantern,
         "ice_tools": ice_tools, "melt_sawdust": melt_sawdust, "shavings": shavings, "lids_leaning": lids_leaning,
         "zinc_pail": zinc_pail, "linens": linens, "price_board": price_board, "handle_board": handle_board, "coffin_half": coffin_half, "clamp_rack": clamp_rack,
         "bench_tools": bench_tools, "boards_leaning": boards_leaning, "tool_rack": tool_rack, "coffin_carcass": coffin_carcass,
         "shavings_drift": shavings_drift, "saw_horse": saw_horse, "broom": broom, "floor_litter": floor_litter, "coffin_bench": coffin_bench,
-        "hair_wreath": hair_wreath, "crape_mirror": crape_mirror, "sawdust_heaps": sawdust_heaps}
+        "hair_wreath": hair_wreath, "crape_mirror": crape_mirror, "sawdust_heaps": sawdust_heaps, **JOBS_U22}
 
 
 def build():

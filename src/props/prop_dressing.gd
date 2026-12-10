@@ -10,6 +10,7 @@ extends RefCounted
 ##   `fit`        a fixture fitted to a size [w, h, d] (PropKit.spawn_fitted);
 ##   `cloth_over` a cloth hung over that entry's `towel_bar` member (ClothProp.hang_over);
 ##   `light`      an OilLamp at that height in it, lit by the clock (`energy`, `reach`, `shadows` its own);
+##   `flame`      that lamp's own flame shown at that scale (its model hidden): a candle's wick (#1794);
 ##   `open`       a hinge opened (KitProp.open_hinge: a trunk's "lid", #1030);
 ##   `row`        {kits, count, step, skip, jitter, variants}: a row along `step` from `at`, the kits in
 ##                turn (a shelf of bottles), `skip` leaving gaps, each set down a little off by its id;
@@ -109,6 +110,13 @@ static func place(parent: Node3D, entries: Array, floor_y: float, structure_id :
 			lamp.shadow_halves = bool(e.get("halves", false))
 			lamp.position = Vector3(0, float(e.light), 0)
 			node.add_child(lamp)
+			# `flame` (#1794, the viewing room's candles): the lamp's own flame shown at that scale over its light's foot
+			# (0.17 over the lamp; its light 0.05 over that), for a prop whose wick is its own (a candle, no chimney).
+			if e.has("flame"):
+				var fl := lamp.get(&"_flame") as MeshInstance3D
+				if fl:
+					fl.visible = true
+					fl.scale = Vector3.ONE * float(e.flame)
 		placed[e.id] = node
 	return placed
 

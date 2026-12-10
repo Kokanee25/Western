@@ -196,6 +196,8 @@ var barks: TownBarks
 ## The town's side of the law's verbs (#1433, TownLaw): an arrest answered (news, regard, lines); the
 ## jail (a man walked in and kept on its book) and let go.
 var law: TownLaw
+## Free roam's small happenings (#993, TownHappenings): a dispute, a minor theft.
+var happen: TownHappenings
 ## The manners list (#1274, TownManners; config/manners.json): small deeds answered by who minds them.
 var manners: TownManners
 ## Men talking to each other in your hearing (#1293).
@@ -265,6 +267,7 @@ func _ready() -> void:
 	barks = TownBarks.new(data.get("barks", {}))
 	barks.hearers_of = daybook.hearers_of  # who'd hear a man speak (#1426: nobody hears the same words twice a day)
 	law = TownLaw.new(self, data.get("law", {}))
+	happen = TownHappenings.new(self, data.get("happen", {}))
 	manners = TownManners.new(self, JSON.parse_string(FileAccess.get_file_as_string(MANNERS)))
 	overheard = Overheard.new(self, data.get("overheard", {}))
 	# What stops an exchange (#1293): a shot, your shout, one of its men saying something else.
@@ -329,6 +332,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		if manners != null and Events.deed.is_connected(manners._on_deed):
 			Events.deed.disconnect(manners._on_deed)  # (#1274: the signal kept it, and its folk, alive)
+		if happen != null and Events.deed.is_connected(happen._on_deed):
+			Events.deed.disconnect(happen._on_deed)  # (#993, as manners')
 		for man: HumanBody in _waiting.values():
 			if is_instance_valid(man) and not man.is_inside_tree():
 				man.free()
@@ -381,6 +386,10 @@ func _physics_process(delta: float) -> void:
 		overheard.flush(_ran)
 	if law:
 		law.step(delta)  # the jail (#1433): a bound man at its door goes in
+	if happen:
+		var th := Prof.start()
+		happen.step(delta)  # a dispute, a theft (#993): one check when none's planned or running
+		Prof.stop(&"happenings", th)
 	# The drunk and his notes (#1312): on the physics frame, as their sight and rays ask.
 	if drunk or notes:
 		var dt := Prof.start()
@@ -744,9 +753,14 @@ func _on_hour(h: int) -> void:
 # --- TownLaw's doors (the shout takers' and E's groups) ---------------------------------------------------
 
 func shout_words(p: Node) -> String:
+	var w := happen.shout_words(p as Node3D) if happen else ""  # (#993: a dispute by, a thief: before the jail's)
+	if w != "":
+		return w
 	return law.shout_words(p as Node3D) if law else ""
 
 func shouted(p: Node) -> void:
+	if happen and happen.shout_words(p as Node3D) != "" and happen.shouted(p as Node3D):
+		return
 	if law:
 		law.shouted(p as Node3D)
 

@@ -1,0 +1,161 @@
+{
+  "_doc": "A parlour settee (#1794; the 1870s-80s 'Renaissance Revival' walnut settee of the furniture catalogues, the undertaker's own trade): a walnut frame 1.36 m long on turned legs and casters, a seat and a buttoned back in black horsehair cloth, scrolled arms, a carved crest rail; where the families sit to choose. 5 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "settee",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "walnut",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "frame",
+      "kind": "post",
+      "size": [
+        1.3,
+        0.3,
+        0.54
+      ],
+      "at": [
+        0.0,
+        0.15,
+        0.02
+      ],
+      "wood": "walnut",
+      "solid": 0.15,
+      "look": "pbr:settee",
+      "draw": {
+        "shape": "mesh",
+        "model": "settee",
+        "part": "Frame"
+      },
+      "dress": [
+        {
+          "look": "pbr:settee",
+          "draw": {
+            "shape": "mesh",
+            "model": "settee",
+            "part": "Legs"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "kind": "furniture_top",
+      "size": [
+        1.2,
+        0.12,
+        0.48
+      ],
+      "at": [
+        0.0,
+        0.36,
+        0.04
+      ],
+      "wood": "canvas",
+      "solid": 0.6,
+      "look": "pbr:settee",
+      "draw": {
+        "shape": "mesh",
+        "model": "settee",
+        "part": "Seat"
+      },
+      "dress": [
+        {
+          "look": "pbr:settee",
+          "draw": {
+            "shape": "mesh",
+            "model": "settee",
+            "part": "Pads"
+          }
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "kind": "post",
+      "size": [
+        1.26,
+        0.68,
+        0.08
+      ],
+      "at": [
+        0.0,
+        0.64,
+        -0.25
+      ],
+      "wood": "walnut",
+      "solid": 0.4,
+      "look": "pbr:settee",
+      "draw": {
+        "shape": "mesh",
+        "model": "settee",
+        "part": "Back"
+      },
+      "dress": [
+        {
+          "look": "pbr:settee",
+          "draw": {
+            "shape": "mesh",
+            "model": "settee",
+            "part": "Crest"
+          }
+        },
+        {
+          "look": "pbr:settee",
+          "draw": {
+            "shape": "mesh",
+            "model": "settee",
+            "part": "Buttons"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arm_w",
+      "kind": "post",
+      "size": [
+        0.08,
+        0.38,
+        0.52
+      ],
+      "at": [
+        -0.62,
+        0.49,
+        0.02
+      ],
+      "wood": "walnut",
+      "solid": 0.4,
+      "look": "pbr:settee",
+      "draw": {
+        "shape": "mesh",
+        "model": "settee",
+        "part": "Arm_w"
+      }
+    },
+    {
+      "id": "arm_e",
+      "kind": "post",
+      "size": [
+        0.08,
+        0.38,
+        0.52
+      ],
+      "at": [
+        0.62,
+        0.49,
+        0.02
+      ],
+      "wood": "walnut",
+      "solid": 0.4,
+      "look": "pbr:settee",
+      "draw": {
+        "shape": "mesh",
+        "model": "settee",
+        "part": "Arm_e"
+      }
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

@@ -361,7 +361,9 @@ func _room_for(b: FalseFrontBuilding) -> Room:
 	# gives them; else the door and, if it has them, the front windows (MoonWindows').
 	if b.has_method(&"light_openings"):
 		for o: Dictionary in b.call(&"light_openings"):
-			_add_opening(r, StringName(o.wall), o.rect, StringName(o.kind), o.get("frame", {}))
+			var ao := _add_opening(r, StringName(o.wall), o.rect, StringName(o.kind), o.get("frame", {}))
+			if o.has("area"):  # (#1794) a window with its drapes drawn lets in its open share
+				ao["area"] = o.area
 		return r
 	var rects: Array[Rect2] = [b.door_rect]
 	if b.front_windows:
