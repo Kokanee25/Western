@@ -141,10 +141,13 @@ static func apply(m: ShaderMaterial, e: Dictionary, age: float, role: StringName
 	m.set_shader_parameter("big_noise", noise())
 	m.set_shader_parameter("wear_atlas", wear_atlas())
 	m.set_shader_parameter("wear_m3", not m3_off)
+	m.set_shader_parameter("wear_floor_b", not floors_m3)
 
 
 ## `-- --wear-m3=off`: the floors and furniture as before M3 (the before of its before-and-after, #964).
 static var m3_off := OS.get_cmdline_user_args().has("--wear-m3=off")
+## `-- --wear-floors=m3`: the floors and furniture as M3 merged them (the before of #1790's stronger floors).
+static var floors_m3 := OS.get_cmdline_user_args().has("--wear-floors=m3")
 
 
 ## The wear atlas (#964 M3; tools/textures/wear_atlas.py): tileable breakup from CC0 scans, R grime, G speckle,
