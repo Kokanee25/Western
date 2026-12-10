@@ -1,0 +1,5 @@
+# #1801 grade A dialled back (grade_remington_soft) and the moon through saloon B's windows: A now vs dialled back on #1758's four views; the bar room and the gallery at night with the moon at 0.35 (the file's), 0.7, and a moonless night (day 16); render CPU of A vs the soft grade with its moonlight.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/cpu --cpu --views=bar_room_night --variants=A:grade=1;soft:grade=4;soft_nomoon:grade=4,day=16
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,street_golden,man_close,gallery --variants=A:grade=1;soft:grade=4;soft_moon07:grade=4,look.room.opening_night_gain=0.7;soft_nomoon:grade=4,day=16
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/church/render_valley.gd -- --out=$OUT/church_A --views=nave --grade=remington
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/church/render_valley.gd -- --out=$OUT/church_soft --views=nave --grade=remington_soft

@@ -82,6 +82,9 @@ func _run() -> void:
 		for w in player.get(&"weapons"):
 			w.visible = false
 		player.global_position = Vector3(0, -50, 0)
+	# (#1801) the HUD's lines off (a plain start's "Dawn." line): the world only.
+	for n in vp.find_children("*", "CanvasLayer", true, false):
+		n.visible = false
 	var building: Node3D = valley.get(&"buildings").get("church")
 	if building == null:
 		push_error("no church in the valley (valley.json's church place needs its spec)")
