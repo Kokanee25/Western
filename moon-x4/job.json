@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-10T19:39:46+00:00",
+ "month_spend_before": 15.865131070361713,
+ "month_cap": 30.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "257",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/48627202047",
+ "branch": "claude/art-moonlight-saloon-b",
+ "request": "requests/render/moon-x4.txt",
+ "sha": "34ffb32602ea92aefaa7d695186a3512adda8ccf",
+ "published": "2026-12-10T19:39:53+00:00"
+}
