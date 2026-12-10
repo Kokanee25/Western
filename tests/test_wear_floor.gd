@@ -91,8 +91,13 @@ func test_the_walked_path_is_dull_and_the_oil_a_broken_satin() -> void:
 	check(body.contains("a3.g") and body.contains("(bk - 0.5)"), "the oil's roughness broken by the atlas and by board")
 	check(body.contains("return wl_floor_m3("), "the before is M3's floor")
 	check(sh.contains("if (floor_rough >= 0.0) {\n\t\tROUGHNESS = floor_rough;"), "scan_wood takes the floor's roughness")
-	check(inc.contains("uniform bool wear_floor_b = true;"), "the stronger floors are on by default")
-	check(MaterialLibrary.floors_m3 == OS.get_cmdline_user_args().has("--wear-floors=m3"), "--wear-floors=m3 is the before")
+	check(inc.contains("uniform bool wear_floor_b = true;"), "the shader draws the stronger floors when asked")
+	check(MaterialLibrary.floors_look() in ["m3", "r1", "r2"], "the floors' look is one of M3, round 1, round 2")
+	check(String(WearContext.dials().get("floors", "")) == "m3", "M3's floors stay the game's until Sean picks (#1790)")
+	var m := ShaderMaterial.new()
+	m.shader = load(SHADER)
+	MaterialLibrary.apply(m, MaterialLibrary.entry("floor_fir_worn"), 0.5, &"floor")
+	check(m.get_shader_parameter(&"wear_floor_b") == (MaterialLibrary.floors_look() != "m3"), "the library sets the look")
 
 
 func test_nothing_finer_than_a_pixel_draws_dashes() -> void:
@@ -107,7 +112,7 @@ func test_nothing_finer_than_a_pixel_draws_dashes() -> void:
 	check(sh.contains("reveal = 1.0 - smoothstep(1.5, 5.0, v_thick / max(fw_my, 1e-6));"), "a drawer's thin edge face a shadowed reveal")
 	var a := inc.find("float wl_floor(")
 	var body := inc.substr(a, inc.find("\n}\n", a) - a)
-	check(body.contains("float pc = smoothstep(") and body.contains("clamp(pc * "), "the scour's colour on the trodden core only, the dullness on the whole lane")
+	check(body.contains("float pc = mix(p, smoothstep(") and body.contains("clamp(pc * "), "the scour's colour on the trodden core only, the dullness on the whole lane")
 
 
 func test_the_floors_read_the_baked_footfall() -> void:

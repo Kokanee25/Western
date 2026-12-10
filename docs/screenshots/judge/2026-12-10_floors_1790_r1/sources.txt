@@ -1,0 +1,25 @@
+FL1_few_P_far.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FL1_few_P_near.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FL1_few_P_saloon_night.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FL1_few_Q_far.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FL1_few_Q_near.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FL1_few_Q_saloon_night.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FL1_old_P_far.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FL1_old_P_near.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FL1_old_P_saloon_night.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FL1_old_Q_far.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FL1_old_Q_near.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FL1_old_Q_saloon_night.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FN1_few_P_far.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FN1_few_P_near.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FN1_few_P_saloon_night.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FN1_few_Q_far.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FN1_few_Q_near.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FN1_few_Q_saloon_night.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FN1_old_P_far.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FN1_old_P_near.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FN1_old_P_saloon_night.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FN1_old_Q_far.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FN1_old_Q_near.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+FN1_old_Q_saloon_night.png: requests/render/out/floors-1790-r1 panels (gpu-renders branch floors-1790-r1/), upscaled 2x
+rooms <room>_P/Q.jpg: gpu-renders branch floors-1790-r1/ before|after (key in build/f/rooms_key*.json, decoded in the PR); before = --wear-floors=m3

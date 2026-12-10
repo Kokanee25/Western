@@ -785,6 +785,9 @@ uniform float ray_fleck : hint_range(0.0, 1.0) = 0.0;
 // #1790: the floors made stronger (a path seen from the doorway, the sheen broken by wear); false draws M3's floors
 // as merged (`-- --wear-floors=m3`, the before).
 uniform bool wear_floor_b = true;
+// How the scour takes the lane (#1790): 0 round 1 (the whole lane scoured pale), 1 round 2 (only its trodden core;
+// the whole lane dull). Sean's pick, #1790's issue.
+uniform float wear_floor_core : hint_range(0.0, 1.0) = 1.0;
 
 // An integer hash (PCG-style): the same on every triangle and GPU, unlike a sine on a lattice (#928's trap).
 float wl_ihash(vec2 c, float s) {
@@ -911,7 +914,7 @@ float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, fl
 	float p = smoothstep(0.03, 0.55, tr + 0.12 * edge_brk * smoothstep(0.0, 0.2, tr));
 	// (GPU round 1, both judges: the broad lanes scoured pale wall to wall read as a white frost. The dull sheen keeps
 	// the whole lane (`p`); the scour's colour only its trodden core, `pc`.)
-	float pc = smoothstep(0.15, 0.8, tr + 0.15 * edge_brk);
+	float pc = mix(p, smoothstep(0.15, 0.8, tr + 0.15 * edge_brk), wear_floor_core);
 	float oil = (1.0 - p) * (0.75 + 0.5 * (a3.r - 0.5)) * (0.55 + 0.45 * agk);
 	col *= 1.0 - 0.16 * oil;
 	col = mix(col, col * vec3(1.04, 0.97, 0.88), 0.5 * oil);
@@ -922,9 +925,9 @@ float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, fl
 	if (s > 0.001) {
 		float lt = dot(col, vec3(0.3, 0.59, 0.11));
 		// (Software round 1: a grey-white; scoured fir is a warm pale tan, its latewood a darker brown.)
-		vec3 bare = lt * vec3(1.24, 1.0, 0.7) * 1.12 + vec3(0.012, 0.008, 0.003);
+		vec3 bare = mix(lt * vec3(1.26, 1.0, 0.68) * 1.25 + vec3(0.016, 0.011, 0.004), lt * vec3(1.24, 1.0, 0.7) * 1.12 + vec3(0.012, 0.008, 0.003), wear_floor_core);
 		// The soft earlywood scoured to the bare tan; the hard latewood keeps some old oil, so the grain stands out.
-		col = mix(col, bare, 0.7 * s * (1.0 - 0.45 * hard));
+		col = mix(col, bare, mix(0.85, 0.7, wear_floor_core) * s * (1.0 - 0.45 * hard));
 		// A little brown dirt in the hollows (the soft wood), most at the path's edges.
 		col *= mix(vec3(1.0), vec3(0.93, 0.9, 0.85), (1.0 - hard) * s * (1.0 - smoothstep(0.4, 0.9, p)));
 		// The relief: about 0.3 mm between the hard and the soft, fading as the grain gets finer than a pixel.
