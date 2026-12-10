@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-10T17:46:24+00:00",
+ "month_spend_before": 15.680752451987246,
+ "month_cap": 30.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "253",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/48604602765",
+ "branch": "claude/art-grade-a-moonlight-7nikr9",
+ "request": "requests/render/moon-shafts-3b.txt",
+ "sha": "f59cad2256664eacf4a712ce32bd4de974c1d6df",
+ "published": "2026-12-10T17:46:31+00:00"
+}
