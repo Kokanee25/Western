@@ -344,3 +344,24 @@ func test_the_workrooms_boards_are_mixed_widths() -> void:
 		check(levels.size() >= 4, "%s: in several widths (%s)" % [wall, ws])
 		# (6-12 in, less the joint's millimetre; a board cut at an opening's side narrower)
 		check(ws.filter(func(w: float) -> bool: return w > 0.145 and w < 0.305).size() >= ws.size() * 0.8, "%s: 6-12 in (%s)" % [wall, ws])
+
+
+## #1794: a window whose drapes are drawn (`drawn`, the share of its sky they keep out) lets that much less into its room
+## (RoomLight sizes its opening's spot and the room's fill by `area`): the viewing room's two windows nearly shut, the
+## showroom's a third (its blinds), the workroom's open.
+func test_drawn_drapes_let_in_their_open_share() -> void:
+	var seen := {}
+	for o: Dictionary in lab.building.light_openings():
+		if o.kind != "window":
+			continue
+		var r: Rect2 = o.rect
+		var key := "%s@%.2f" % [o.wall, r.get_center().x]
+		seen[key] = float(o.get("area", r.get_area())) / r.get_area()
+	print("  window shares: %s" % seen)
+	var want := {"front@1.65": 0.15, "front@7.95": 0.7, "left@2.75": 0.15, "left@7.00": 1.0}
+	for k: String in want:
+		var found := -1.0
+		for s: String in seen:
+			if s.get_slice("@", 1) == k.get_slice("@", 1) and (k.begins_with("front") == s.begins_with("front")):
+				found = seen[s]
+		check(absf(found - float(want[k])) < 0.01, "%s lets in %.2f of its sky (%.2f)" % [k, want[k], found])

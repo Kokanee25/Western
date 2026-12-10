@@ -93,6 +93,7 @@ func _init(s: int, parent: Node) -> void:
 	folk.barks = TownBarks.new(folk.data.get("barks", {}))
 	folk.barks.hearers_of = _hearers_of  # who'd hear a man speak: everyone awake in his place (said's hearers)
 	folk.law = TownLaw.new(folk, folk.data.get("law", {}))
+	folk.happen = TownHappenings.new(folk, folk.data.get("happen", {}))  # (#993: stepped by the tests, not the lab's days)
 	folk.overheard = Overheard.new(folk, folk.data.get("overheard", {}))
 	folk.manners = TownManners.new(folk, JSON.parse_string(FileAccess.get_file_as_string(ValleyFolk.MANNERS)))  # (#1274)
 	harlan = Tokens.Harlan.make()
@@ -117,7 +118,7 @@ func close() -> void:
 			Events.near_miss, Events.exploded, Events.shouted, Events.person_arrested]:
 		for c: Dictionary in sig.get_connections():
 			var o: Object = (c.callable as Callable).get_object()
-			if o == folk.news or o == folk.regard or o == folk.drunk or o == folk.law or o == folk.manners:
+			if o == folk.news or o == folk.regard or o == folk.drunk or o == folk.law or o == folk.manners or o == folk.happen:
 				sig.disconnect(c.callable)
 	root.queue_free()
 	folk.free()

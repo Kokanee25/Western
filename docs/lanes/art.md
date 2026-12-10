@@ -8,10 +8,10 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   `docs/concept/look-bible/`). Period grades A Remington, B albumen, C Bierstadt (`config/looks/grade_*.json`,
   `Settings.period_grade`, `--grade=`). **A (Remington, strong) is the game's look** (Sean 2026-12-09, #1758): brown-black
   darks with detail, a pale aged-blue sky (`grade.blue_tint`, `blue_lift`), vignette, grain; `--grade=none` for before.
-  **A dialled back** (#1801, `grade_remington_soft`, grade=4 in saloon B's variants): waits on Sean's pick (#1801's sheet,
-  `docs/screenshots/period_grade/2026-12-10_grade_a_dialled_back/`); with it RoomLight's night openings (`opening_night_tilt`,
-  `opening_night_sky`). The moon stands under 10 degrees all night (DayCycleConfig, the painting's doorway), so indoors it
-  shows only in the panes. Trap: the real-look goldens on lavapipe draw a black sky.
+  **A dialled back with its colour is the default** (Sean 2026-12-10, #1804: "not just a sepia filter"; `grade_remington_soft`,
+  grade=4 in saloon B's variants), with RoomLight's night openings (`opening_night_tilt`, `opening_night_sky`). The moon:
+  A (its arc raised, `day.moon_tilt_degrees` -30) and B (windows x2) tried, sheet `2026-12-10_moon_a_or_b/`; Sean picks on #1804.
+  Trap: the real-look goldens on lavapipe draw a black sky; a lab run's first variant renders darker (settling): compare the rest.
   Render grades in the valley: saloon B's `render_frame.gd` `grade=0..4`, the church's `render_valley.gd -- --grade=NAME`.
   Day exposure blended by the sun (`config/looks/real_light.json`). SDFGI off (#643).
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT

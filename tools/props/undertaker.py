@@ -1112,6 +1112,133 @@ def coffin_bench():
                 [m], wood="weathered_pine", splits_below=0.5)
 
 
+# --- U22 (#1794, Sean 2026-12-09): each room dressed for what it is ---------------------------------------------------
+# The showroom sells: a range from a plain pine box to a fine casket shown open, the catalogue on its stand, his cards on
+# the counter, a settee with a side table and its lamp for the families, drapes tied back and the blinds half down. The
+# viewing room grieves: the drapes drawn, black crepe over its door, a standing wreath, candles at the coffin's head.
+# Refs: Habenstein and Lamers (1955) on the front parlour and the trade's "funeral furnishings" (drapes, candelabra,
+# crepe, folding chairs hired out); Crane, Breed & Co.'s and the Cincinnati Coffin Co.'s catalogues (rosewood-finish
+# caskets, "extension" bar handles in brass, the trimmings); Godey's and Peterson's on mourning drapery and crepe.
+# Soft goods (drapes, crepe, the wreath, the cards) hang on nails, one body each: the cloth is drawn, not a member, so a
+# ball goes through it (#1741: every body in the valley counts).
+DRAPES = {   # id: (width, drop from the pole to the hem, tied back, its window's width and height); the pole DRAPE_OVER over the
+    # window's head, its middle the prop's origin, its back (the wall) on z 0
+    "drapes_drawn_wide": (1.8, 2.77, False, 1.52, 2.13),    # the viewing room's street window: to the floor
+    "drapes_drawn_short": (1.2, 2.18, False, 0.91, 1.83),   # its yard window, over the mourners' bench: to the bench's seat
+    "drapes_tied_wide": (1.8, 2.77, True, 1.52, 2.13),      # the showroom's street window: tied back, the blind a third down
+    "drapes_tied_narrow": (1.05, 2.46, True, 0.76, 1.52),   # its alley window, over the settee
+}
+DRAPE_OVER = 0.2  # the pole over the window opening's head (its casing's head under it)
+DRAPE_OFF = 0.1   # the pole's middle this far off the wall (its brackets clear the window's casing, 3 cm proud)
+BLIND_DOWN = 0.36   # the showroom's blinds: how far down the window (a share of the drop to the sill)
+
+
+def _drapes(id_):
+    W, drop, tied = DRAPES[id_][:3]
+    pole = drawn(member("pole", "trim", [W + 0.08, 0.05, 0.05], [0, 0, DRAPE_OFF], wood="walnut"), "drapes", id_ + "_Pole")
+    pole["dress"] = [baked("drapes", id_ + "_Cloth")] + ([baked("drapes", id_ + "_Blind"), baked("drapes", id_ + "_Ties")] if tied else [baked("drapes", id_ + "_Crepe")])
+    what = ("tied back to either side with cords and tassels, a black holland roller blind a third down the glass (the shop's 'black blinds half drawn'), so the street sees in"
+            if tied else "drawn closed but for a hand's gap, a valance of black crepe along the pole (the house of grief keeps its blinds down while the dead lie in it)")
+    look = "dark green wool rep" if tied else "black wool"
+    return prop(id_, "Window drapes (#1794; Godey's and Peterson's on parlour drapery, the period's mourning customs): %s on a walnut pole %.2f m wide on two brackets 10 cm off the wall, falling %.2f m, %s. The cloth is drawn, not a member (a ball goes through it). Hung on two nails (at the pole: its brackets carry it to the wall). 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % (look, W, drop, what),
+                [pole], wood="walnut", hangs={"nails": [[-W * 0.5 + 0.06, 0.0, DRAPE_OFF], [W * 0.5 - 0.06, 0.0, DRAPE_OFF]]}, drawn_bounds=True)
+
+
+def drapes_drawn_wide():
+    return _drapes("drapes_drawn_wide")
+
+
+def drapes_drawn_short():
+    return _drapes("drapes_drawn_short")
+
+
+def drapes_tied_wide():
+    return _drapes("drapes_tied_wide")
+
+
+def drapes_tied_narrow():
+    return _drapes("drapes_tied_narrow")
+
+
+SWAG_W = 1.25   # the crepe over the viewing room's door: across the casing's head (0.91 + its casing)
+
+
+def crepe_swag():
+    b = drawn(member("batten", "trim", [SWAG_W, 0.04, 0.02], [0, 0, 0.01], wood="weathered_pine"), "crepe_swag", "Batten")
+    b["dress"] = [baked("crepe_swag", p) for p in ("Crepe", "Rosettes")]
+    return prop("crepe_swag", "Black crepe over a door (#1794; the house of grief hung crepe on its door and the room the dead lay in, Habenstein and Lamers): mourning crepe swagged across the viewing room's door head on a batten, %.2f m, gathered in a rosette at each corner, two tails falling down the casing's sides. Hung on two nails. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % SWAG_W,
+                [b], wood="weathered_pine", hangs={"nails": [[-SWAG_W * 0.5 + 0.08, 0.0, 0.004], [SWAG_W * 0.5 - 0.08, 0.0, 0.004]]}, drawn_bounds=True)
+
+
+FUNERAL_WREATH = 0.52   # its outer diameter
+
+
+def funeral_wreath():
+    R = FUNERAL_WREATH
+    m = drawn(member("wreath", "trim", [R, R, 0.1], [0, -R * 0.5, 0.05], wood="hay"), "funeral_wreath", "Leaves")
+    m["dress"] = [baked("funeral_wreath", p) for p in ("Flowers", "Bow")]
+    return prop("funeral_wreath", "A funeral wreath (#1794; the florists' 'set pieces' of the 1880s, in a dry town evergreens and immortelles): a ring of cedar and ivy %.2f m across, white everlastings and lilies worked into it, a black crepe bow at its foot with long tails, hung by a cord on a nail. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % R,
+                [m], wood="hay", hangs={"nails": [[0.0, 0.0, 0.004]]}, drawn_bounds=True)
+
+
+CANDLE_STAND = {"h": 1.22, "foot": 0.34, "candle": 0.3}   # the stand to its drip pan, its foot across, the candle's length
+
+
+def candle_stand():
+    h, f, c = CANDLE_STAND["h"], CANDLE_STAND["foot"], CANDLE_STAND["candle"]
+    st = drawn(member("stand", "post", [f, h, f], [0, h * 0.5, 0], wood="walnut", solid=0.12), "candle_stand", "Stand")
+    st["dress"] = [baked("candle_stand", p) for p in ("Pan", "Candle")]
+    return prop("candle_stand", "A floor candlestick (#1794; the undertaker's 'funeral candelabra' hired out with the chairs and drapes, one at each side of the coffin's head): an ebonised turned column %.2f m high on a three-footed base, a brass drip pan and pricket at its top, a white wax candle %.0f cm long burnt down a little, wax run down one side. Its flame and light are the dressing's (`light`, `flame`). 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % (h, c * 100),
+                [st], wood="walnut")
+
+
+SETTEE = (1.36, 0.62, 0.42, 0.98)   # length, depth, the seat's top, the back's top
+
+
+def settee():
+    L, D, sy, by = SETTEE
+    frame = drawn(member("frame", "post", [L - 0.06, sy - 0.12, D - 0.08], [0, (sy - 0.12) * 0.5, 0.02], wood="walnut", solid=0.15), "settee", "Frame")
+    frame["dress"] = [baked("settee", "Legs")]
+    seat = drawn(member("seat", "furniture_top", [L - 0.16, 0.12, D - 0.14], [0, sy - 0.06, 0.04], wood="canvas", solid=0.6), "settee", "Seat")
+    seat["dress"] = [baked("settee", "Pads")]   # the arms' padded tops
+    fy = sy - 0.12   # the frame's top: the back and the arms stand on it (the seat's top only touched their edges: they fell)
+    back = drawn(member("back", "post", [L - 0.1, by - fy, 0.08], [0, (fy + by) * 0.5, -D * 0.5 + 0.06], wood="walnut", solid=0.4), "settee", "Back")
+    back["dress"] = [baked("settee", "Crest"), baked("settee", "Buttons")]
+    arms = [drawn(member("arm_%s" % n, "post", [0.08, sy + 0.26 - fy, D - 0.1], [s * (L * 0.5 - 0.06), (fy + sy + 0.26) * 0.5, 0.02], wood="walnut", solid=0.4), "settee", "Arm_" + n)
+            for s, n in ((-1, "w"), (1, "e"))]
+    return prop("settee", "A parlour settee (#1794; the 1870s-80s 'Renaissance Revival' walnut settee of the furniture catalogues, the undertaker's own trade): a walnut frame %.2f m long on turned legs and casters, a seat and a buttoned back in black horsehair cloth, scrolled arms, a carved crest rail; where the families sit to choose. 4 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % L,
+                [frame, seat, back] + arms, wood="walnut")
+
+
+CATALOGUE_STAND = (0.52, 1.06, 0.42)   # its desk's width, its top's (high edge's) height, its foot across
+
+
+def catalogue_stand():
+    W, H, F = CATALOGUE_STAND
+    m = drawn(member("stand", "post", [W, H, F], [0, H * 0.5, 0], wood="walnut", solid=0.1), "catalogue_stand", "Stand")
+    m["dress"] = [baked("catalogue_stand", p) for p in ("Book", "Pages", "Print")]
+    return prop("catalogue_stand", "The coffin catalogue on its stand (#1794; Crane, Breed & Co.'s and the Cincinnati Coffin Co.'s illustrated catalogues, from which a family chose what the shop didn't hold): a walnut reading stand %.2f m high on a turned pedestal and three feet, a sloped desk with a ledge, the catalogue open on it, its pages engraved with caskets and their prices. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % H,
+                [m], wood="walnut")
+
+
+def card_case():
+    m = drawn(member("case", "post", [0.11, 0.06, 0.075], [0, 0.03, 0], wood="iron", solid=0.4), "card_case", "Case")
+    m["dress"] = [baked("card_case", "Cards")]
+    return prop("card_case", "His calling cards (#1794): a silver-plated card stand on the order counter, a stack of his black-edged cards in it and a few fanned on the counter before it. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+                [m], wood="iron")
+
+
+def casket_open():
+    ms, L, W = _coffin_members(RECT, RECT_H, WALNUT, WALNUT_TOP, False, False, 0, "casket_open", "casket_open")
+    ms[1]["dress"] = [baked("casket_open", "Handles")]
+    return prop("casket_open", "A fine casket shown open (#1794; the catalogues' best, 'rosewood finish, extension bar handles'): the rectangular casket, %.2f m, in polished rosewood (French-polished: a deep red-brown with a soft shine), raised mouldings, three brass bar handles a side, lined in white satin, tufted, the sides shirred and a ruffle over the rim, a frilled pillow; its lid stood off. Nobody in it. 7 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % L,
+                ms, wood="walnut", splits_below=0.5)
+
+
+BATCH_U22 = [drapes_drawn_wide, drapes_drawn_short, drapes_tied_wide, drapes_tied_narrow, crepe_swag, funeral_wreath, candle_stand,
+             settee, catalogue_stand, card_case, casket_open]
+
+
 BATCH_U13 = [coffin_bench]
 
 
@@ -1144,7 +1271,7 @@ def main():
     for a in sys.argv[1:]:
         if a.startswith("--only="):
             only = a.split("=", 1)[1].split(",")
-    for make in BATCH_U1 + BATCH_U6 + BATCH_U7 + BATCH_U10 + BATCH_U11 + BATCH_U12 + BATCH_U13 + BATCH_U18:
+    for make in BATCH_U1 + BATCH_U6 + BATCH_U7 + BATCH_U10 + BATCH_U11 + BATCH_U12 + BATCH_U13 + BATCH_U18 + BATCH_U22:
         if only and make.__name__ not in only:
             continue
         d = make()

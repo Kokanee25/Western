@@ -485,6 +485,8 @@ func light_openings() -> Array:
 			var kind := "door" if String(op[1].type) == "door" else "window"
 			out.append({"wall": side, "rect": op[0], "kind": kind,
 					"frame": {"origin": d.origin, "along": d.along, "inward": -o}})
+			if op[1].has("drawn"):  # (#1794) drapes drawn over it: the sky it lets in is its open share's
+				out[-1]["area"] = (op[0] as Rect2).get_area() * (1.0 - float(op[1].drawn))
 	if spec.has("corner"):
 		# The corner's double doors and their transom, in the diagonal wall.
 		var c := doorways._corner_frame()
