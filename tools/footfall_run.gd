@@ -15,7 +15,7 @@ extends Node
 ##    every cell: walls, the bar, tables, chairs and stoves block; its outer doors, its stairs between levels.
 ## 3. **The walks:** each man's time inside walked on those floors: from a door (a visitor's by the street,
 ##    a man who lives or works there by the nearest) round what's in the way to his place, his own line
-##    each time (a seeded sway); between places inside; out again. Stood, sat or leant at his place a
+##    each time (one of a few routes, his own lane along it: Footfall.own_line); between places inside; out again. Stood, sat or leant at his place a
 ##    step's worth (`dwell_rate` a kind); at work, rounds between the building's work points.
 ## 4. **The bake** (Footfall.bake_floor): per floor, assets/textures/footfall/<spec>_<level>.png; the
 ##    false-colour debug view of each in docs/screenshots/footfall/ (walls and furniture grey).
@@ -407,14 +407,16 @@ func _snap(P: Dictionary, L: Dictionary, p: Vector2) -> int:
 
 
 ## A way across a level from `a` to `b` (A* on the free cells, dearer near walls and furniture, pulled
-## straight where nothing's in the way), cached by its ends.
-func _path(P: Dictionary, lname: String, a: Vector2, b: Vector2) -> PackedVector2Array:
+## straight where nothing's in the way), cached by its ends and its `variant` (#1789): variant 0 the
+## plainest way, the others through a seeded lumpy cost (`route_noise`, a lump a `route_cell_m`), so the
+## men going between two places don't all take one line: some pass a table's other side, cut a corner wider.
+func _path(P: Dictionary, lname: String, a: Vector2, b: Vector2, variant := 0) -> PackedVector2Array:
 	var L: Dictionary = P.levels[lname]
 	var ka := _snap(P, L, a)
 	var kb := _snap(P, L, b)
 	if ka < 0 or kb < 0:
 		return PackedVector2Array()
-	var key := "%s|%d|%d" % [lname, ka, kb]
+	var key := "%s|%d|%d|%d" % [lname, ka, kb, variant]
 	if _paths.has(key):
 		return _paths[key]
 	var t_us := Time.get_ticks_usec()
@@ -423,6 +425,8 @@ func _path(P: Dictionary, lname: String, a: Vector2, b: Vector2) -> PackedVector
 	var free: PackedByteArray = L.free
 	var clear: PackedFloat32Array = L.clear
 	var near := float(dials.get("keep_off_m", 0.35))
+	var lump := float(dials.get("route_noise", 0.0))
+	var lump_cell := maxf(float(dials.get("route_cell_m", 1.0)), 0.2)
 	var g := PackedFloat64Array()  # (64-bit: a float32 store rounds and a cell re-opens for ever)
 	g.resize(w * h)
 	g.fill(INF)
@@ -458,6 +462,8 @@ func _path(P: Dictionary, lname: String, a: Vector2, b: Vector2) -> PackedVector
 			if free[nk] == 0:
 				continue
 			var cost := float(o[2]) * Footfall.PX * (1.0 + 2.5 * maxf(0.0, 1.0 - clear[nk] / near))
+			if variant > 0:
+				cost *= 1.0 + lump * _lump(_pt(P, nk), variant, lump_cell)
 			if gk + cost < g[nk]:
 				g[nk] = gk + cost
 				from[nk] = k
@@ -541,34 +547,32 @@ static func _pop(heap: Array) -> Array:
 	return top
 
 
-## His own line along a way: swayed off it by a seeded amount (none at its ends).
-func _sway(pts: PackedVector2Array, rng: RandomNumberGenerator) -> PackedVector2Array:
-	if pts.size() < 2:
-		return pts
-	var off := rng.randf_range(-1.0, 1.0) * float(dials.get("sway_m", 0.14))
-	var amp := rng.randf() * float(dials.get("wander_m", 0.08))
-	var lam := rng.randf_range(2.5, 6.0)
-	var ph := rng.randf() * TAU
-	var total := 0.0
-	for i in range(1, pts.size()):
-		total += pts[i - 1].distance_to(pts[i])
-	var out := PackedVector2Array()
-	var s := 0.0
-	for i in range(pts.size() - 1):
-		var a := pts[i]
-		var b := pts[i + 1]
-		var l := a.distance_to(b)
-		var d := (b - a) / maxf(l, 1e-4)
-		var n := Vector2(-d.y, d.x)
-		var t := 0.0
-		while t < l:
-			var at := s + t
-			var ends := minf(1.0, minf(at, total - at) / 1.2)
-			out.append(a + d * t + n * ends * (off + amp * sin(at / lam * TAU + ph)))
-			t += 0.25
-		s += l
-	out.append(pts[-1])
-	return out
+## A smooth seeded lump 0..1 at `p` (value noise on a `cell` m lattice, one field a route variant).
+static func _lump(p: Vector2, variant: int, cell: float) -> float:
+	var q := p / cell
+	var i := floori(q.x)
+	var j := floori(q.y)
+	var f := q - Vector2(i, j)
+	f = f * f * (Vector2(3, 3) - 2.0 * f)
+	var v00 := _hash01(i, j, variant)
+	var v10 := _hash01(i + 1, j, variant)
+	var v01 := _hash01(i, j + 1, variant)
+	var v11 := _hash01(i + 1, j + 1, variant)
+	return lerpf(lerpf(v00, v10, f.x), lerpf(v01, v11, f.x), f.y)
+
+
+static func _hash01(i: int, j: int, v: int) -> float:
+	var h := (i * 73856093) ^ (j * 19349663) ^ (v * 83492791)
+	h = (h ^ (h >> 13)) * 1274126177
+	return float((h ^ (h >> 16)) & 0xffff) / 65535.0
+
+
+## Can a man's line pass at `p` on a level (a free cell, a hand's room off what's there).
+func _room(p: Vector2, P: Dictionary, L: Dictionary) -> bool:
+	if p.x < 0.0 or p.y < 0.0 or p.x >= Vector2(P.size).x or p.y >= Vector2(P.size).y:
+		return false
+	var k := _cell(P, p)
+	return (L.free as PackedByteArray)[k] == 1 and (L.clear as PackedFloat32Array)[k] >= float(dials.get("lane_clear_m", 0.05))
 
 
 ## Where a man's place in a building is: {level, at: Vector2 (his feet), kind (the dwell's), work: bool}.
@@ -717,10 +721,11 @@ func _between(P: Dictionary, a: Dictionary, z: Dictionary, rng: RandomNumberGene
 
 
 func _walk(P: Dictionary, lname: String, a: Vector2, b: Vector2, rng: RandomNumberGenerator) -> void:
-	var p := _path(P, lname, a, b)
+	var p := _path(P, lname, a, b, rng.randi() % maxi(1, int(dials.get("route_variants", 1))))
 	if p.size() < 2:
 		return
-	Footfall.walk(String(P.spec), lname, P.size, _sway(p, rng), rng)
+	var L: Dictionary = P.levels[lname]
+	Footfall.walk(String(P.spec), lname, P.size, Footfall.own_line(p, rng, _room.bind(P, L)), rng)
 	_walked[lname] = float(_walked.get(lname, 0.0)) + 1.0
 
 

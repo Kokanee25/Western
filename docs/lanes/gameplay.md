@@ -33,14 +33,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The real card game** (#1294, #1483 `TableCheat`; LAYOUT CardGame): unjudged on a real screen. Open: no tells read;
   nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
-- **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Bridge `gf_play saloon_b seed=N` with
-  `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
+- **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-19 done): the nightly's `saloon_b` leg holds the fight
-  (`gate.py`). A/Bs in perf_bench (`--heads-ab=K,..`, `--cap-size-ab=N`, `--threads-ab`, ...) and the lab. Step 19:
-  the frame doesn't fit 14 at Sean's even empty on the main-thread renderer (render CPU ~7 in the Silver Spike); caps
-  `FrameBudget.room_caps`/`town_cap` PROPOSED at the render thread's numbers, waiting on #1783; E after the slice
-  (#1784). Traps: the workspace drifts 1.4× game to game (A/B in one game); the drawn valley won't load under lavapipe
-  here: render CPU on the GPU pod (`gpu_render.py run`); rr_crowd's crowd leaves over time.
+  (`gate.py`); A/Bs in perf_bench. Step 19: the frame doesn't fit 14 at Sean's even empty (render CPU ~7); caps
+  PROPOSED, waiting on #1783; E after the slice (#1784). Traps: the workspace drifts 1.4× game to game (A/B in one
+  game); render CPU on the GPU pod (`gpu_render.py run`).
 
 ## Systems the slice leans on
 - **Stairs** (#1733, `test_stairs_walk.gd`): the ramp clears the nosings; `_step_up` for steps only; `_stoop` under
@@ -63,17 +60,16 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **No stutter** (#1624, `ShaderWarmup`; `experiments/stutter_lab/`): open: a blast's and a wall shot's last pipelines;
   a first start's ~2 min warm-up.
-- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. A new static holding nodes or
-  world state is cleared in `GameReset.clear_world` (#1584). Left: #1332. Since #1412 public static arrays and dictionaries
-  are compared too, and the valley's tests run each in their own process (`tools/run_shard.py`, CI's shards).
+- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`; a new static holding world
+  state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
   `TownNews.not_down`, ctx `grim`, `FetchHelp.road_name`, `covered`. Missing: a plain pot wording (#1385).
-- **The old street is retired from the look** (#1753, `tests/test_old_street_guard.gd`): the 16 fixed views, goldens,
-  scene probe, visual checks and tour are the valley's (`tools/screenshots.gd` VIEWS in building space, a load a lot).
-  `config/old_street_callers.json` lists what still loads the old street or town: it may only shrink. Open: move
-  those callers (tests to a small room, benches and labs to the valley), then delete `scenes/test_street.tscn`.
-- **A render's region** (#1615, `ValleyRegion`, LAYOUT "the render tools"): `--region=<place>[,r]` builds only
-  what's near; the labs' renders default to it. Open: the cellar at noon differs by mean ~6 from the whole valley (a 400 m region matches).
+- **The old street is retired from the look** (#1753, `test_old_street_guard.gd`): `config/old_street_callers.json`
+  may only shrink. Open: move those callers, then delete `scenes/test_street.tscn`.
+- **A render's region** (#1615, `ValleyRegion`): `--region=<place>[,r]`. Open: the cellar at noon (mean ~6 off).
+- **Footfall** (#1760, #1789; LAYOUT "src/render" Footfall): `tools/footfall.sh --days=100` (~2 min) re-bakes every
+  floor; walks are a few routes and each man's own lane (`Footfall.own_line`), stays a dish. `tools/footfall_lanes.py`
+  measures the lanes. Re-run after rooms, furniture or routines change. Open: lanes are grainy where few walk (100 days).
 - **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open
   (after the slice). Cody holds fire while a living man's in his line, "Out of the way." (#1775, `NoLawMurder._held_by_line`).
 
@@ -86,8 +82,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `route_to_point` in a tick goes through `WayAsk.step_shared`; to find a spike, wrap the brain's funcs in `Prof` names.
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule, pushes only with `PR_BOT_TOKEN`
   (else asks the session); pr_red sweeps held/green-unmerged PRs.
-- **Where the plugin's .so goes elsewhere** (#1732): the GPU pod (glibc 2.35) and the release are built in `ubuntu:22.04`
-  (native-build's `container`, `max-glibc` fails a .so needing more); the runner's own build is ubuntu-latest's 2.43.
+- **The plugin's .so** (#1732): the GPU pod and release are built in `ubuntu:22.04` (`max-glibc`).
 
 ## Traps
 - A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids, so bodies made and freed
