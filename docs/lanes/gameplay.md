@@ -59,9 +59,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   your view; the funeral gathers from 08:00 on foot. Open: the dead aren't in the undertaker's (out of the world); a
   save between days 1 and 2 loads the folk's own sheriff (same man, shaped by care); the doctor doesn't tend him.
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
-- **No stutter** (#1624, `ShaderWarmup`; `experiments/stutter_lab/`): no surface compile in play for the first shot, fire,
-  glass, blast (pod and lavapipe). Keeps a material of each kind (`kept`). Cold first start 101 s, cached 17 s; the shader
-  pass's boxes are most of it and mostly insurance (open: draw what play draws instead). Lab bisect: `st_try`, `blame`.
+- **No stutter** (#1624, #1812, `ShaderWarmup`; `experiments/stutter_lab/`): no surface compile in play for the first shot,
+  fire, glass, blast. Keeps a material of each kind (`kept`); draws what play draws, then the guard boxes what nothing
+  else drew (`last.guard`). Cold start 30.5 s (A4500). Open: same-card before/after (`gpu.txt`, `--warmup-guard=all`).
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`; a new static holding world
   state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
