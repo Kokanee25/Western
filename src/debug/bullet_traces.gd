@@ -28,13 +28,22 @@ func _process(_delta: float) -> void:
 			_hooked = true
 	if Input.is_action_just_pressed(&"debug_traces"):
 		visible = not visible
+		_rebuild()
 
 
 func _on_finished(bullet: Ballistics.Bullet) -> void:
 	_paths.append(bullet.path)
 	while _paths.size() > KEEP:
 		_paths.pop_front()
+	_rebuild()
+
+
+## The lines, drawn only while F8 shows them: a hidden mesh still has its pipelines made, and the
+## first shot compiled this debug view's three in play (#1624).
+func _rebuild() -> void:
 	_mesh.clear_surfaces()
+	if not visible:
+		return
 	for p in _paths:
 		if p.size() < 2:
 			continue

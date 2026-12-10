@@ -58,11 +58,22 @@ const EFFECT_SOURCES := {
 ## pipeline. (Decals don't: they're drawn in the scene shader's own decal path.)
 const EFFECT_MAKERS := ["GPUParticles3D.new()", "CPUParticles3D.new()", "ParticleProcessMaterial.new()",
 		"FogVolume.new()", "FogMaterial.new()"]
-## Frames drawn at least, and the most (the compiles may run on after the first draw: it waits
-## while the renderer's compile counters still move, `QUIET` frames still ending it).
-const MIN_FRAMES := 3
+## Every script that fades a drawn thing by its node's `transparency`, and why it's warmed or needn't
+## be: Godot draws an opaque surface faded with its own (alpha) pipelines, so a fade's first frame
+## compiles them. test_shader_warmup fails on one not listed.
+const FADES := {
+	"res://src/weapons/muzzle_flash.gd": "nothing new: its star and flames are alpha-blended already (a MuzzleFlash is drawn)",
+	"res://src/train/engine_model.gd": "not warmed: the train's smoke puffs (the valley's; not measured, the town has no train)",
+	"res://src/bodies/human_body.gd": "not warmed: X-ray, a debug view",
+}
+## What's drawn, kind by kind ("world": nothing, the world's own first frames).
+const KINDS := ["world", "shaders", "effects", "members", "breakage"]
+## Frames drawn at least for each kind, and the most (a pipeline is asked for as a surface is first
+## drawn, and its specialised versions as it's drawn: it waits while the renderer's compile counters
+## still move, `QUIET` frames still ending it; the compiles themselves run on worker threads).
+const MIN_FRAMES := 2
 const MAX_FRAMES := 240
-const QUIET := 4
+const QUIET := 2
 ## How far in front of the camera the things are drawn (in view, so every pass draws them).
 const AHEAD := 2.0
 
@@ -70,6 +81,11 @@ const AHEAD := 2.0
 static var last := {}
 ## What was drawn by the end of the last warm-up (the world and the warm-up's things): `draw_keys`.
 static var drawn := {}
+## Every material the warm-up drew, kept for the game: a shader's pipelines live as long as the
+## shader, and a built-in material's shader only as long as some material of its kind (Godot frees
+## it with its last user), so an effect's material made fresh in play would build its shader and
+## compile its pipelines again. A few hundred small resources; the pipelines exist once anyway.
+static var kept := {}
 
 var _screen: CanvasItem
 var _canvas: CanvasLayer
@@ -118,21 +134,42 @@ func _run(camera: Camera3D) -> void:
 	else:
 		add_child(card)
 	global_transform = Transform3D(camera.global_basis, camera.global_position - camera.global_basis.z * AHEAD)
-	build(get_parent() as Node3D, camera)
+	# By kind, each drawn till the counters are quiet: the world's own first (what it costs anyway,
+	# warm-up or not), then the shaders, the effects (after the heavy frames, so the ones that free
+	# themselves on a timer are drawn before they go), the members and what breaks.
+	var world := get_parent() as Node3D
+	var kinds := {}
 	var frames := 0
-	var quiet := 0
-	var seen := _counters()
-	while frames < MAX_FRAMES:
-		await get_tree().process_frame
-		frames += 1
-		if frames == 1:
-			drawn = draw_keys(get_parent())  # (some of the game's effects free themselves soon)
-		var now := _counters()
-		quiet = quiet + 1 if now == seen else 0
-		seen = now
-		if frames >= MIN_FRAMES and quiet >= QUIET:
-			break
-	drawn.merge(draw_keys(get_parent()))
+	var seen := before
+	var skip := []  # (`-- --warmup-skip=shaders,effects`: what a kind buys, for the stutter lab)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--warmup-skip="):
+			skip = arg.get_slice("=", 1).split(",")
+	for kind: String in KINDS:
+		if kind in skip:
+			continue
+		var k0 := Time.get_ticks_usec()
+		var c0 := seen
+		match kind:
+			"shaders": _shaders()
+			"effects": _effects(world, camera, global_position)
+			"members": _members()
+			"breakage": _breakage()
+		var f := 0
+		var quiet := 0
+		while f < MAX_FRAMES:
+			await get_tree().process_frame
+			f += 1
+			if f == 1:
+				drawn.merge(draw_keys(world, true, kept))  # (some of the game's effects free themselves soon)
+			var now := _counters()
+			quiet = quiet + 1 if now == seen else 0
+			seen = now
+			if f >= MIN_FRAMES and quiet >= QUIET:
+				break
+		frames += f
+		kinds[kind] = {"compiles": seen - c0, "ms": roundi((Time.get_ticks_usec() - k0) / 1000.0), "frames": f}
+	drawn.merge(draw_keys(world, true, kept))
 	for n in _made:
 		if is_instance_valid(n):
 			n.queue_free()
@@ -142,19 +179,22 @@ func _run(camera: Camera3D) -> void:
 		_screen.visible = shown
 	card.queue_free()
 	last = {"frames": frames, "ms": roundi((Time.get_ticks_usec() - t0) / 1000.0), "items": _made.size(),
-			"compiles": seen - before}
-	print("[warm-up] %d things drawn behind the load card over %d frames, %d ms, %d pipelines compiled" % [
-			last.items, last.frames, last.ms, last.compiles])
+			"compiles": seen - before, "kinds": kinds}
+	print("[warm-up] %d things drawn behind the load card over %d frames, %d ms, %d pipelines compiled (%s)" % [
+			last.items, last.frames, last.ms, last.compiles, ", ".join(PackedStringArray(kinds.keys().map(
+			func(k: String) -> String: return "%s %d in %d ms" % [k, kinds[k].compiles, kinds[k].ms])))])
 	queue_free()
 
 
 ## Make every warmed thing, in front of this node (placed in view). `world`: where the effects go,
 ## as the game puts them. Returns what was made (each freed by `_run`; a test frees them itself).
+## (`_run` draws them kind by kind, KINDS.)
 func build(world: Node3D, camera: Camera3D) -> Array[Node]:
 	var at := global_position
 	_shaders()
 	_effects(world, camera, at)
 	_members()
+	_breakage()
 	return _made
 
 
@@ -194,14 +234,7 @@ func _shaders() -> void:
 		mat.shader = shader
 		match shader.get_mode():
 			Shader.MODE_SPATIAL:
-				_box(mat, i)
-				var q := MeshInstance3D.new()  # (a quad: one face, culled the other way)
-				q.mesh = QuadMesh.new()
-				(q.mesh as QuadMesh).size = Vector2.ONE * 0.08
-				q.material_override = mat
-				add_child(q)
-				q.position = _spot(i) + Vector3(0.04, 0.04, 0.05)
-				_keep(q)
+				_box(mat, i)  # (a box: a primitive mesh's layout, a quad's and a cylinder's too)
 			Shader.MODE_CANVAS_ITEM:
 				if _canvas == null:
 					_canvas = CanvasLayer.new()
@@ -415,47 +448,98 @@ func _members() -> void:
 	for d: Array in draws:
 		if d[1] == null:
 			continue
-		var mi := MeshInstance3D.new()
-		mi.mesh = d[0]
-		if d[2]:
-			mi.material_overlay = d[1]
-		else:
-			mi.material_override = d[1]
-		var aabb := (d[0] as Mesh).get_aabb()
-		mi.scale = Vector3.ONE * (0.1 / maxf(aabb.get_longest_axis_size(), 0.01))
-		add_child(mi)
-		mi.position = _spot(i) - aabb.get_center() * mi.scale.x
-		_keep(mi)
+		_at(d[0], d[1], i, d[2])
 		i += 1
 
 
-## What under `root` is drawn (visible), as the renderer's pipelines tell it apart: the kind of node, each
-## surface's material (its shader file, or a built-in material's main switches), the overlay's, and
-## the mesh's vertex layout. The stutter lab compares an event's new keys with `drawn`.
-static func draw_keys(root: Node) -> Dictionary:
+## What breaks in play and is drawn in a layout nothing at rest has: glass shards (a pane's, as
+## StructureMember._make_shards makes them; a lamp's or a bottle's on MemberMesh.box in its own glass,
+## as GlassProp._shards_from: every material on the glass props' models, so no lookup of theirs is
+## copied), and the ground dug (a GroundTile's mesh, made by its own code, and a clod's box in the
+## ground's material). #1624's first blast made these.
+func _breakage() -> void:
+	var i := 80
+	var pane := BoxMesh.new()
+	pane.size = Vector3(0.05, 0.05, 0.004)
+	_at(pane, WoodMaterials.glass(), i)
+	var seen := {}
+	var shard := MemberMesh.box(Vector3(0.03, 0.03, 0.004))
+	for g in get_tree().get_nodes_in_group(&"glass_props"):
+		for mi in (g as Node).find_children("*", "MeshInstance3D", true, false):
+			var mat := (mi as MeshInstance3D).material_override
+			if mat == null or seen.has(mat_key(mat)):
+				continue
+			seen[mat_key(mat)] = true
+			i += 1
+			_at(shard, mat, i)
+	var ground := Ground.of(get_tree())
+	if ground and ground.material:
+		var tile := GroundTile.make(ground, Vector2i(-100000, -100000))
+		_at(tile._grid_mesh(ground.material), null, i + 1)
+		tile.free()
+		var clod := BoxMesh.new()
+		clod.size = Vector3.ONE * 0.05
+		_at(clod, ground.material, i + 2)
+
+
+## `mesh` in `mat` (its own if null), scaled to a spot in front.
+func _at(mesh: Mesh, mat: Material, i: int, overlay := false) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	if overlay:
+		mi.material_overlay = mat
+	elif mat:
+		mi.material_override = mat
+	var aabb := mesh.get_aabb()
+	mi.scale = Vector3.ONE * (0.1 / maxf(aabb.get_longest_axis_size(), 0.01))
+	add_child(mi)
+	mi.position = _spot(i) - aabb.get_center() * mi.scale.x
+	return _keep(mi) as MeshInstance3D
+
+
+## What under `root` is drawn (visible), as the renderer's pipelines tell it apart (Godot 4.7's
+## `_mesh_compile_pipelines_for_surface`: a pipeline is a shader by a surface's vertex format, its
+## primitive, whether it's skinned or morphed (`instanced`) and whether it's drawn faded): each
+## surface's material (its shader file, or a built-in material's every switch), the overlay's, the
+## mesh's vertex layout, and `i` (skinned/morphed) and `f` (faded). Not the node's kind: a mesh, a
+## MultiMesh's and particles' draw passes are drawn with the same pipelines. The stutter lab
+## compares an event's new keys with `drawn`. `deep` false: `root` alone. `keep`: each material found, by its key (the first of each kind). `hidden`: hidden ones too.
+static func draw_keys(root: Node, deep := true, keep: Variant = null, hidden := false) -> Dictionary:
 	var out := {}
 	if root == null:
 		return out
+	var mats := {}
 	var stack: Array[Node] = [root]
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
-		for c in n.get_children(true):
-			stack.append(c)
-		if not n is GeometryInstance3D or not (n as GeometryInstance3D).is_visible_in_tree():
+		if deep:
+			for c in n.get_children(true):
+				stack.append(c)
+		if not n is GeometryInstance3D or not hidden and not (n as GeometryInstance3D).is_visible_in_tree():
 			continue
 		var g := n as GeometryInstance3D
-		var over := mat_key(g.material_overlay)
+		var over := mat_key(g.material_overlay, mats)
+		if keep is Dictionary:
+			for m: Material in _materials_of(g):
+				var mk := mat_key(m, mats)
+				if not (keep as Dictionary).has(mk):
+					keep[mk] = m
 		var mesh: Mesh = null
-		var pm := ""
+		var flags := ""
+		if g.transparency > 0.0 or g.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED:
+			flags += "f"
 		if g is MeshInstance3D:
-			mesh = (g as MeshInstance3D).mesh
+			var mi := g as MeshInstance3D
+			mesh = mi.mesh
+			if mesh is ArrayMesh and (mi.skin != null or (mesh as ArrayMesh).get_blend_shape_count() > 0
+					or mesh.get_surface_count() > 0 and (mesh as ArrayMesh).surface_get_format(0) & Mesh.ARRAY_FORMAT_BONES):
+				flags += "i"
 		elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh:
 			mesh = (g as MultiMeshInstance3D).multimesh.mesh
 		elif g is GPUParticles3D:
 			mesh = (g as GPUParticles3D).draw_pass_1
-			pm = mat_key((g as GPUParticles3D).process_material)
 		if mesh == null:
-			out["%s|%s|%s" % [g.get_class(), mat_key(g.material_override), over]] = true
+			out["%s|%s|%s" % [g.get_class(), mat_key(g.material_override, mats), over]] = true
 			continue
 		for i in mesh.get_surface_count():
 			var m: Material = g.material_override
@@ -464,19 +548,61 @@ static func draw_keys(root: Node) -> Dictionary:
 			elif m == null:
 				m = mesh.surface_get_material(i)
 			var fmt: int = mesh.surface_get_format(i) if mesh is ArrayMesh else -1
-			out["%s|%s|%s|%s|%s|%d" % [g.get_class(), mesh.get_class() if fmt < 0 else "fmt", mat_key(m), over, pm, fmt]] = true
+			var prim: int = (mesh as ArrayMesh).surface_get_primitive_type(i) if mesh is ArrayMesh else Mesh.PRIMITIVE_TRIANGLES
+			out["%s|%s|%s|%d|p%d%s" % [mesh.get_class() if fmt < 0 else "fmt", mat_key(m, mats), over, fmt,
+					prim, flags]] = true
 	return out
 
 
-## A material as its shader tells it apart.
-static func mat_key(m: Material) -> String:
+## Every material `g` draws with: its override and overlay, its mesh's (or draw pass's) surfaces,
+## a particle's process material, and each one's next passes.
+static func _materials_of(g: GeometryInstance3D) -> Array[Material]:
+	var out: Array[Material] = []
+	var mesh: Mesh = null
+	if g is MeshInstance3D:
+		mesh = (g as MeshInstance3D).mesh
+	elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh:
+		mesh = (g as MultiMeshInstance3D).multimesh.mesh
+	elif g is GPUParticles3D:
+		mesh = (g as GPUParticles3D).draw_pass_1
+		out.append((g as GPUParticles3D).process_material)
+	out.append(g.material_override)
+	out.append(g.material_overlay)
+	if mesh:
+		for i in mesh.get_surface_count():
+			out.append(mesh.surface_get_material(i))
+			if g is MeshInstance3D:
+				out.append((g as MeshInstance3D).get_surface_override_material(i))
+	var all: Array[Material] = []
+	for m in out:
+		while m != null and not m in all:
+			all.append(m)
+			m = m.next_pass
+	return all
+
+
+## A material as its shader tells it apart: a shader material by its shader file; a built-in one by
+## every switch and mode it has and which textures it has (what picks its generated shader).
+## `seen`: keys already made in this call, by the material's id.
+static func mat_key(m: Material, seen := {}) -> String:
 	if m == null:
 		return "-"
+	if seen.has(m.get_instance_id()):
+		return seen[m.get_instance_id()]
+	var k := m.get_class()
 	if m is ShaderMaterial:
 		var sh := (m as ShaderMaterial).shader
-		return "shader:%s" % (sh.resource_path.get_file() if sh and sh.resource_path != "" else "inline")
-	if m is BaseMaterial3D:
-		var b := m as BaseMaterial3D
-		return "std:t%d s%d b%d v%d tr%d e%d tex%d" % [b.transparency, b.shading_mode, b.billboard_mode,
-				int(b.vertex_color_use_as_albedo), int(b.use_particle_trails), int(b.emission_enabled), int(b.albedo_texture != null)]
-	return m.get_class()
+		k = "shader:%s" % (sh.resource_path.get_file() if sh and sh.resource_path != "" else "inline%d" % (hash(sh.code) if sh else 0))
+	elif m is BaseMaterial3D or m is ParticleProcessMaterial:  # (a shader made for each set of switches)
+		var bits := PackedStringArray()
+		for p: Dictionary in m.get_property_list():
+			if not (int(p.usage) & PROPERTY_USAGE_STORAGE):
+				continue
+			match int(p.type):
+				TYPE_BOOL, TYPE_INT:
+					bits.append(str(int(m.get(p.name))))
+				TYPE_OBJECT:
+					bits.append("1" if m.get(p.name) != null else "0")
+		k = "std:%x" % hash("".join(bits))
+	seen[m.get_instance_id()] = k
+	return k

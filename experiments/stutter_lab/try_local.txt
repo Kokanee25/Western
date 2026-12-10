@@ -1,0 +1,15 @@
+# The stutter lab (#1624): does a thing the warm-up drew compile again in play? (caches kept)
+@start --size=960x540
+wait 2
+st_start
+st_mark burst
+st_try burst
+wait 3
+st_mark burst_through
+st_try burst_through
+wait 3
+st_mark burst_new
+st_try burst_new
+wait 3
+st_stop 16.7
+@stop
