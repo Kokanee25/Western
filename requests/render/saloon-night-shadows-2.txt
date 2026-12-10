@@ -1,0 +1,4 @@
+# #1786 round 2: the hung lamps' and the bar's shadows in two passes split at the lamp's horizon (OilLamp.shadow_halves) for a cube's six; the hung lamps brighter now the tables stop their light. CPU then pictures, grade A.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/cpu --cpu --views=bar_room_night,man_close,gallery --variants=main:grade=1;t3h:grade=1,shadows.tables=56,shadows.halves=1;t6h:grade=1,shadows.tables=63,shadows.halves=1;t6hb:grade=1,shadows.tables=63,shadows.bar=1,shadows.halves=1
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,man_close,gallery --variants=main:grade=1;t6hb:grade=1,shadows.tables=63,shadows.bar=1,shadows.halves=1;t6hbE:grade=1,shadows.tables=63,shadows.bar=1,shadows.halves=1,hung.energy=1.8
+@post 1786

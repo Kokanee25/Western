@@ -1,0 +1,4 @@
+# #1786 round 1: the hung lamps over the tables (dressing S1 hanging_lamp_0..5; 3-5 the row over the card tables, 0-2 the bar's floor) and the bar's two shadowed, as main and changed: render CPU (--cpu) then pictures, grade A.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/cpu --cpu --views=bar_room_night,man_close,gallery --variants=main:grade=1;t3:grade=1,shadows.tables=56;t6:grade=1,shadows.tables=63;bar:grade=1,shadows.bar=1;t6bar:grade=1,shadows.tables=63,shadows.bar=1
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,man_close,gallery --variants=main:grade=1;t3bar:grade=1,shadows.tables=56,shadows.bar=1;t6bar:grade=1,shadows.tables=63,shadows.bar=1
+@post 1786

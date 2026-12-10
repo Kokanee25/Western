@@ -1,0 +1,4 @@
+# #1786 round 6 (Sean: shadows only on the table lamps): hung lamps 3-5 over the card tables shaded in halves, the bar's two and the walls' unshaded, the ground floor's wall lamps at a third, the upper floor's across the well at a fifth, reaching 3 m; the table lamps at 2.5 (the corner doors' two at 0.8, the chandelier as it was), the gallery's one its pool; CPU with and without the five shadows, then pictures for the blind critic and the sheet. Grade A.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/cpu --cpu --views=bar_room_night,man_close,gallery --variants=new:grade=1;noshade:grade=1,shadows.tables=0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,man_close,gallery --variants=new:grade=1
+@post 1786

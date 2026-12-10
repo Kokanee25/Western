@@ -244,3 +244,15 @@ fill 0.55 -> ~0.06), the chandelier's lamps at 0.6. Measured headless in seconds
 res://experiments/building_lab/saloon_b/night_lights.gd -- --out=F` then `python3 night_pools.py F [--fill= --atten=
 --range= --energy=] [--map]` (the floor's p90/p10: 1.7 before, 6.2 now). Renders and the sheet: `results/2026-12-09_night_pools/`;
 the critic: `docs/screenshots/judge/2026-12-09_saloon_night_pools_r1`, `_r2`.
+
+**The tables' pools (#1786, Sean 2026-12-09):** the tables and the men at them the brightest things in the room. Only the
+three hung lamps over the card tables shade (dressing S1 `hanging_lamp_3..5`: `shadows`, `halves`, energy 2.5), each in two
+passes split at its horizon (`OilLamp.shadow_halves`, a dual paraboloid turned down: ~0.25 ms a lamp at Sean's, a cube's six
+~0.7). The wall lamps of the bar room, gaming room and stair hall at a third, the dance hall's and upper hall's (seen across
+the well) at a fifth, all reaching 3 m; the gallery's one at its energy (the landing's one pool); the chandelier as it was.
+The corner doors' two at 0.8, no lower: the barkeep picks out who comes in by their light (`SightLight`; test_saloon_room's
+hail, which failed with them at half). `lamps.bar_shadows` would shade the bar's two (unused). Variant dials in
+`render_frame.gd`: `shadows.tables` (a mask over hanging_lamp_0..5), `shadows.bar`, `shadows.halves`, `hung.energy|reach`.
+Render CPU at Sean's (one GPU job): bar_room_night 4.36 ms (3.49 without the three shadows; ~5.3 on main), gallery 4.60
+(4.16; ~4.7-5.0 on main): over 4.0, #1799. Sheet: `results/2026-12-10_night_shadows/`; the critic:
+`docs/screenshots/judge/2026-12-10_saloon_night_shadows_r1`.

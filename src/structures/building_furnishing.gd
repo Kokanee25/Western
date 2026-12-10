@@ -242,10 +242,10 @@ func _furniture_members() -> void:
 	bu.band = 2
 
 
-func _lamp(at: Vector3, sconce := false) -> OilLamp:
+func _lamp(at: Vector3, sconce := false, shadows := false) -> OilLamp:
 	var lamp := OilLamp.new()
 	lamp.name = "Lamp%02d" % bu.lamps.size()
-	lamp.casts_shadows = false
+	lamp.casts_shadows = shadows
 	lamp.lit_from_hour = 17
 	lamp.lit_until_hour = 4
 	if sconce:
@@ -378,7 +378,11 @@ func _kit() -> void:
 			_spawn(StringName(fx.kit), at, float(fx.facing))
 	for lp: Array in bu.spec.lamps.get("on_bar", []):
 		var top := PropKit.bounds(PropKit.definition(&"bar")).end.y
-		_lamp(Vector3(lp[0], f0 + top, lp[1]))
+		# `bar_shadows` (#1786): the bar's lamps shade, so the counter and the stools make the floor's pool.
+		var shade := bool(bu.spec.lamps.get("bar_shadows", false))
+		var bl := _lamp(Vector3(lp[0], f0 + top, lp[1]), false, shade)
+		bl.set_meta(&"on_bar", true)
+		bl.shadow_halves = shade  # (two passes for six: the counter and the floor are in its lower half)
 	for f: Dictionary in bu.spec.furniture:
 		if not f.has("kit"):
 			continue

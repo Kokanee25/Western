@@ -1,0 +1,4 @@
+# #1786 round 3 (Sean's notes): hung lamps 3-5 over the card tables shaded in halves at 1.8, the bar's two shaded in halves, the wall lamps and chandelier at half reaching 3 m, the gallery's one its pool. CPU (as changed; main's from rounds 1-2) then pictures, with and without a softer bloom. Grade A.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/cpu --cpu --views=bar_room_night,man_close,gallery --variants=new:grade=1;noshade:grade=1,shadows.tables=0,shadows.bar=0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,man_close,gallery --variants=new:grade=1;soft:grade=1,env.glow_intensity=0.1,env.glow_hdr_threshold=1.6
+@post 1786

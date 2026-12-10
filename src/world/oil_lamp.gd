@@ -32,6 +32,15 @@ var cull_out := 0:
 ## stays on, so the walls still keep its light in (switched off it shone through them). 0 =
 ## always the full shadow.
 @export var shadow_reach := 20.0
+## (#1786) A hung lamp's shadow in two passes, not six: a dual paraboloid turned to split at the lamp's
+## horizon, so the floor and the tables under it are all in its lower half (no seam on them) and the
+## ceiling in its upper. A third of a cube's draws; saloon B's lamps over its card tables.
+@export var shadow_halves := false:
+	set(value):
+		shadow_halves = value
+		if _light:
+			_light.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID if value else OmniLight3D.SHADOW_CUBE
+			_light.rotation.x = -PI * 0.5 if value else 0.0
 ## Checked this often (seconds), with a metre's slack so a lamp at the edge doesn't flick.
 const SHADOW_CHECK := 0.25
 const SHADOW_SLACK := 1.0
@@ -154,7 +163,7 @@ func _shadow_for_distance() -> void:
 	# Far off, two shadow passes (a dual paraboloid) for six (a cube): each pass costs the render
 	# thread ~50 us however little is in it, and from that far the seams' leaks don't show.
 	var cube_now := _light.omni_shadow_mode == OmniLight3D.SHADOW_CUBE
-	var cube := d < CUBE_REACH + (SHADOW_SLACK if cube_now else 0.0)
+	var cube := not shadow_halves and d < CUBE_REACH + (SHADOW_SLACK if cube_now else 0.0)
 	if cube != cube_now:
 		_light.omni_shadow_mode = OmniLight3D.SHADOW_CUBE if cube else OmniLight3D.SHADOW_DUAL_PARABOLOID
 
@@ -259,6 +268,8 @@ func _build() -> void:
 	_light.shadow_caster_mask = ALL_CASTERS
 	_light.light_cull_mask = LIGHTS_ALL & ~cull_out
 	_light.position.y = 0.22
+	if shadow_halves:
+		shadow_halves = true
 	add_child(_light)
 	# Something for a bullet to hit.
 	var hitbox := StaticBody3D.new()

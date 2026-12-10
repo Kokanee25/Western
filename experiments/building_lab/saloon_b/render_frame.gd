@@ -11,6 +11,9 @@ extends SceneTree
 ## `window_day` (the spec's `light`), `room.<RoomLightTuning dial>` (as the doctor's light_views.gd).
 ## `lamp.falloff|reach|energy` (#1768): every lamp of the building over the spec's `light.lamps` (falloff set, reach
 ## and energy times each lamp's as built).
+## `shadows.tables` (#1786): a mask over the dressing's hanging_lamp_0..5 (bit N shades lamp N, 63 all six; 0 none);
+## `shadows.bar`: the two on the bar shade (1) or not (0). Unnamed, each lamp's as built. `shadows.halves`: those
+## lamps' shadows in two passes (OilLamp.shadow_halves) for six. `hung.energy`/`hung.reach`: x the hung lamps' own.
 ##
 ## --cpu: each view's render CPU (the frame's CPU side, RenderingServer's measure; x0.65 for Sean's
 ## core as perf_bench scales) over 30 frames, printed and written to cpu.txt, no pictures; and the
@@ -243,7 +246,30 @@ func _set_look() -> void:
 			push_error("look address not here: " + k)
 
 
-var _lamps_before := {}  # lamp -> [attenuation, range, energy] as built
+var _lamps_before := {}  # lamp -> [attenuation, range, energy, casts_shadows] as built
+
+
+## (#1786) a lamp's shadow on or off, as OilLamp sets it up (its far-camera rules then run on it).
+func _shade(n: Node, on: bool) -> void:
+	n.set(&"casts_shadows", on)
+	var light := n.get(&"_light") as OmniLight3D
+	if light:
+		light.shadow_enabled = on
+		light.shadow_caster_mask = Layers.ALL_BUT_WALLS
+		light.light_cull_mask = 0xFFFFF & ~int(n.get(&"cull_out"))
+
+
+func _shadow_dial(building: Node3D, what: String, v: int) -> void:
+	for n: Node in building.find_children("*", "OilLamp", true, false):
+		if what == "bar" and n.has_meta(&"on_bar"):
+			_shade(n, v != 0)
+		elif what == "tables" and String(n.get_meta(&"dress_id", "")).begins_with("hanging_lamp_"):
+			_shade(n, ((v >> int(String(n.get_meta(&"dress_id")).trim_prefix("hanging_lamp_"))) & 1) == 1)
+		elif what == "halves" and (n.has_meta(&"on_bar") or String(n.get_meta(&"dress_id", "")).begins_with("hanging_lamp_")):
+			n.set(&"shadow_halves", v != 0)
+		elif what != "bar" and what != "tables" and what != "halves":
+			push_error("unknown shadows dial " + what)
+			return
 
 
 func _lamp_dial(building: Node3D, what: String, v: float) -> void:
@@ -272,8 +298,11 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 	# (#1768) the lamps back as built, before this variant's `lamp.*`
 	for n: Node in building.find_children("*", "OilLamp", true, false):
 		if not _lamps_before.has(n):
-			_lamps_before[n] = [n.get(&"attenuation"), n.get(&"light_range"), n.get(&"energy")]
+			_lamps_before[n] = [n.get(&"attenuation"), n.get(&"light_range"), n.get(&"energy"), n.get(&"casts_shadows"), n.get(&"shadow_halves")]
 		var was: Array = _lamps_before[n]
+		n.set(&"shadow_halves", was[4])
+		if bool(n.get(&"casts_shadows")) != bool(was[3]):
+			_shade(n, bool(was[3]))
 		n.set(&"attenuation", was[0])
 		n.set(&"light_range", was[1])
 		n.set(&"energy", was[2])
@@ -299,6 +328,18 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 			# (#1768) every lamp in the building, over the spec's `light.lamps`: falloff (=), reach and energy (x),
 			# from each lamp's own as the variant first found it (so variants don't stack).
 			_lamp_dial(building, k.substr(5), v)
+		elif k.begins_with("hung."):
+			for n: Node in building.find_children("*", "OilLamp", true, false):
+				if String(n.get_meta(&"dress_id", "")).begins_with("hanging_lamp_"):
+					var was: Array = _lamps_before[n]
+					var light := n.get(&"_light") as OmniLight3D
+					if k == "hung.energy":
+						n.set(&"energy", float(was[2]) * v)
+					elif k == "hung.reach":
+						n.set(&"light_range", float(was[1]) * v)
+						light.omni_range = float(was[1]) * v
+		elif k.begins_with("shadows."):
+			_shadow_dial(building, k.substr(8), int(v))
 		elif k.begins_with("room."):
 			# (RoomLight can't be named here: an -s script compiles it before the autoloads.)
 			load("res://config/room_light.tres").set(StringName(k.substr(5)), v)

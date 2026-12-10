@@ -21,7 +21,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Our own sky** (#918, under the real look; LAYOUT "src/render" "The real sky"): `RealSky`, physically based (sun,
   moon by date with day 1 full, stars), lights the world from it, one sheet of cloud (`RealSky.set_coverage`), the far land.
   Dials `config/looks/real_sky.json`. Weather (#947) is after the slice.
-- **Over budget:** saloon B's gallery 7.5 ms render CPU at Sean's (lavapipe; 5.6 before #1644); the undertaker's embalming_shelves 9.6-11.8 (GPU).
+- **Over budget:** saloon B at night (#1799, GPU: bar room 4.36, gallery 4.60 at Sean's); the undertaker's embalming_shelves 9.6-11.8 (GPU).
 - **Goldens stale on main** (69 of 84 fail; the gun's pose): re-approve view by view, never in a blanket.
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
   `docs/concept/judge/MATERIAL.md`): a swatch passes at "game" or better with no tile tell. Cheap judge
@@ -45,11 +45,12 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **The valley's ground and scatter** (#891, #962; LAYOUT "src/world/town_layout.gd"): re-bake `tools/textures/valley_ground_map.gd`
   when valley.json changes. Left: bonsai-pad clumps, pale far ground. **Trap (#1266):** a scan's `.import` keeps `mipmaps/generate=true`.
 - **Saloon B, the corner saloon** (#772, #886; `saloon_b/` README, `test_building_saloon_b.gd`): 6,937 members (#1644); valley
-  bodies near Jolt's 32,768. Good indie (bar room) / cheap indie (corner, stage). Open with Sean: the roof; the cellar in the valley
+  bodies near Jolt's 32,768. Open with Sean: the roof; the cellar in the valley
   (#695). Traps: RECIPE "A two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short.
-  **At night (#1768): pools round the lamps** (spec `light.lamps` falloff 2, reach x0.75, energy x2.6; `bounce.fill.gain` 0.35,
-  the probe ~0.06 not 0.55; the chandelier's six at 0.6). Measure headless: `night_lights.gd` + `night_pools.py` (seconds;
-  its fill reads 0.006 if RoomLight hasn't refreshed: run again). Left: the floor's pools (shadowed lamps over the tables), the grade's one hue.
+  **At night** (#1768, #1786; README "At night"): pools round the lamps (`light.lamps`), the three hung lamps over the card
+  tables shaded in two passes (`OilLamp.shadow_halves`), the walls' at a third reaching 3 m, the gallery one pool. Traps: the
+  corner doors' two lamps light the barkeep's hail (`SightLight`, test_saloon_room): no dimmer than 0.8. Over budget: #1799.
+  Measure headless first: `night_lights.gd` + `night_pools.py`. Next: grade A dialled back and the moonlight (#1801).
 - **The two shared systems** (#953, Sean 2026-12-05; briefs merged by #1579): `docs/briefs/bounce-light.md` (RoomLight grown into
   each room's bounce; B1-B4 done. **On for good** (B4, #1638): `Settings.room_light` true, on = it and the real look
   (`--room-light=off` the before), every spec with `light` fills from its own light (`RoomLight.SPEC_BOUNCE`). Traps: only the old SaloonBuilding has a `RoomHaze`; a lab render without
@@ -58,6 +59,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   M1 (#1631): `WearContext`, `wear_layers.gdshaderinc`; `wear_debug N` shows the masks. **M2 (#1556): layers 4-6 on the inside walls and ceilings** (`wl_walls`; the
   inside finishes' copies keyed `/in`; dials `config/wear_layers.json`; `--wear-walls=off` the before; bridge `wear_gain`).
   Sean's look on #1767. **M3 (#964) merged** (PR #1772): `wl_floor`, `wl_furniture_dust`, `wl_oak`, the wear atlas; from the plan map
+  (#1760 footfall) alone; `--wear-m3=off` the before. Open: the path reads weakly at room scale, an even sheen (Sean's pick, #1782). 
+  **Footfall (#1760):** the floors' feet are baked
   (#1760 footfall) alone; `--wear-m3=off` the before. Open: the path reads weakly at room scale, an even sheen (Sean's pick, #1782). **Footfall (#1760):** the floors' feet are baked
   from the town lived (`tools/footfall.sh`, ~2 min; re-run after rooms, furniture or routines change); the jail keeps the guess. Traps: scan_wood only (plaster's
   rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader (minutes on lavapipe);
@@ -69,10 +72,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   indoor eye 2.8; `sun_patch_gain` 3.5; library `rough_min` (FL1 0.9, P5/P6 0.86); beaded boards' lines filtered.
   Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).
 - **Sun shafts and dust** (#1576, #1669; LAYOUT "src/render" "Sun shafts"): `SunShafts` beams through every building's
-  doors, windows, holes and board gaps, motes in them; dust from the wear context. B pass (#1669): boxes split where
-  their cells' runs differ, clumps with clear air, the floor's hue (`shaft_warm` 0.8), motes held in their own box.
-  Traps: judge on the GPU runner (lavapipe ~40 min a saloon view); the tone curve bleaches a bright beam toward white;
-  RoomLight's patches come after the cast (the tint is re-read every 0.5 s); `--sun-dust-parts=debug3` for depth.
+  doors, windows, holes and board gaps, motes in them; dust from the wear context.
+  Traps: judge on the GPU runner; the tone curve bleaches a bright beam white; `--sun-dust-parts=debug3` for depth.
 - **Instance uniforms** (#1260; LAYOUT "src/render"): only the shaders in `test_instance_uniforms.gd` may declare one. GL crash: #1634.
 
 ## Traps
