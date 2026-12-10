@@ -58,16 +58,17 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (`--room-light=off` the before), every spec with `light` fills from its own light (`RoomLight.SPEC_BOUNCE`). Traps: only the old SaloonBuilding has a `RoomHaze`; a lab render without
   `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` falls back to OpenGL quietly) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
-  M1 (#1631): `WearContext`, `wear_layers.gdshaderinc`; `wear_debug N` shows the masks. **M2 (#1556): layers 4-6 on the inside walls and ceilings** (`wl_walls`; the
-  inside finishes' copies keyed `/in`; dials `config/wear_layers.json`; `--wear-walls=off` the before; bridge `wear_gain`).
-  Sean's look on #1767. **M3 (#964) merged** (PR #1772): `wl_floor`, `wl_furniture_dust`, `wl_oak`, the wear atlas; from the plan map
-  (#1760 footfall) alone; `--wear-m3=off` the before. Open: the path reads weakly at room scale, an even sheen (Sean's pick, #1782). **Footfall (#1760):** the floors' feet are baked
+  M1 (#1631): `WearContext`; `wear_debug N` shows the masks. **M2 (#1556)** inside walls (`wl_walls`, `--wear-walls=off`, bridge `wear_gain`).
+  Sean's look on #1767. **M3 (#964) merged** (PR #1772): `wl_floor`, `wl_furniture_dust`, `wl_oak`, the wear atlas; plan map alone;
+  `--wear-m3=off` the before. **#1790 (floors stronger):** `config/wear_layers.json` `floors` m3 (on) | r1 | r2 (`--wear-floors=`), Sean's
+  pick open (#ISSUE); r2 = lane dull, its core scoured (`wear_floor_core`), furniture's thin edge faces a reveal, `wl_furniture_hands`.
+  Trap: kit props share one town-wide material (`PropKit.lib_material`): no wear context reaches them (tops' dust, hands). **Footfall (#1760):** the floors' feet are baked
   from the town lived (`tools/footfall.sh`, ~2 min; re-run after rooms, furniture or routines change); the jail keeps the guess. Traps: scan_wood only (plaster's
-  rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader (minutes on lavapipe);
-  tuning live under lavapipe is ~1 fps: `wear_gain` and a 6 s wait between shots (the eye adapts).
+  rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader; a room on lavapipe is ~20 min a view
+  (the first compiles ~10 GB of variants): two software rounds, then the GPU.
 
 - **Mixed widths** (#1707): an entry's `board_mix` (`PropKit.mixed_boards`). Trap: wider members overload floors; narrower overrun the hotel's 16k.
-- **Joints shut** (#1725): scan_wood's `joint_close`. Trap: a gap between finish members over 4 mm brings the moiré back (valley only).
+- **Joints shut** (#1725): `joint_close`. Trap: a gap over 4 mm brings the moiré back (valley only).
 - **The daylight look** (#1639, `undertaker/results/2026-12-07_daylight/`, its dials in `real_dials.json`). Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).
 - **Sun shafts and dust** (#1576, #1669; LAYOUT "src/render" "Sun shafts"). Traps: judge on the GPU runner; the tone curve bleaches a bright beam white; `--sun-dust-parts=debug3` for depth.
 - **Instance uniforms** (#1260; LAYOUT "src/render"): only the shaders in `test_instance_uniforms.gd` may declare one. GL crash: #1634.

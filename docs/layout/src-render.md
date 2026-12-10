@@ -333,7 +333,10 @@ widened to a pixel by coverage, ray fleck on three boards in five; FN1 `pores`, 
 (`assets/textures/wear/wear_atlas.png`, `tools/textures/wear_atlas.py`, `MaterialLibrary.wear_atlas()`): R grime, G speckle, B scuff,
 A cracks, 1024 RGBA, from the library's CC0 scans (dirt, dry_ground_rocks, white_rough_plaster, mud_cracked); hashes on a lattice use
 `wl_ihash` (integer). M4 the chips. **Debug view:** `wear_debug` N (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust,
-8 bands, 9 use) as light over a dark grey: bridge `wear_debug N`, any run `-- --wear-debug=N`.
+8 bands, 9 use) as light over a dark grey: bridge `wear_debug N`, any run `-- --wear-debug=N`. **#1790's floors** (a setting, `config/wear_layers.json`
+`floors`: m3 | r1 | r2, `MaterialLibrary.floors_look`, `--wear-floors=NAME`): `wl_floor` gives the floor's roughness whole (a
+satin oil off the lane, the lane matte, its core scoured by `wear_floor_core`), `wl_floor_m3` the before; furniture's thin edge
+faces a reveal; `wl_furniture_hands` (the plan's feet round a piece). Kit props get no wear context (one town-wide material).
 
 **Footfall** (#1760; `Footfall`, `src/render/footfall.gd`; `tools/footfall.gd` + `footfall_run.gd`; dials
 `config/footfall.json`; `tests/test_footfall.gd`): the plan map's R (feet) is the town lived, not a guess. `tools/footfall.sh
