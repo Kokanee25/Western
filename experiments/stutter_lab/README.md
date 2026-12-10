@@ -9,9 +9,12 @@ Does the first shot, fire, blood, glass or blast hitch on a shader or pipeline c
   step, and `blame`: what was added, shown or changed in the frames before each surface compile),
   `st_try KIND` (one thing by the game's own code in front of the camera, to bisect an event:
   burst, burst_through, smoke_own, flash_light, vm_flash, shot_event).
+- `st_start` waits for the load's warm-up to end first (#1812: its heavy frames run several physics ticks each,
+  so a `wait` could end inside it and its draws were counted as play's). The game's `--warmup-guard=all` draws
+  every shader on a box as before #1812 (the old pass), `--warmup-skip=KIND` skips a kind.
 - `clear_cache.gd`: clears `user://shader_cache` and `user://vulkan` (a cold start).
 - `after_local.txt`: the town cold, with the warm-up (`python3 tools/lab_film.py experiments/stutter_lab/after_local.txt`;
-  `--game-args=--no-warmup` on its `@start` for the before). `gpu.txt`: before, after and warm on the
+  `--game-args=--no-warmup` on its `@start` for the before). `gpu.txt`: before, the old box pass, after and warm on the
   GPU pod (`python3 tools/gpu_render.py run experiments/stutter_lab/gpu.txt`).
 - `summary.py out/replies.jsonl [--over=25]`: the table.
 
