@@ -65,10 +65,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   else drew (`last.guard`). Cold start 30.5 s (A4500). Open: same-card before/after (`gpu.txt`, `--warmup-guard=all`).
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`; a new static holding world
   state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
-- **No stutter** (#1624, `ShaderWarmup`; `experiments/stutter_lab/`): no surface compile in play for the first shot, fire,
-  glass, blast (pod and lavapipe). Keeps a material of each kind (`kept`). Cold first start 101 s, cached 17 s; the shader
-  pass's boxes are most of it and mostly insurance (open: draw what play draws instead). Lab bisect: `st_try`, `blame`.
-- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; a new world-holding static is cleared in `GameReset.clear_world`.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
   `TownNews.not_down`, ctx `grim`, `FetchHelp.road_name`, `covered`. Missing: a plain pot wording (#1385).
 - **The old street is retired from the look** (#1753, `test_old_street_guard.gd`): `config/old_street_callers.json` may
