@@ -551,6 +551,12 @@ baked in `tools/blender/props/undertaker.py` (`JOBS_U22`, `coffins`' `casket_ope
 - **Bodies (#1741):** 52 new in the valley; `test_the_murder_with_you_sat_at_the_table` green after each of the seven steps (a
   run each, ~2 min), and No Law's whole file at the end. Soft goods are one body each (a pole or batten; the cloth is drawn).
 - Views (`render_valley.gd`): `parlour_day`, `parlour_late`, `viewing_head`, `families`, `families_night`, `street_window`.
+- Rendered on the GPU (`undertaker-u22` $0.058: the drapes had fallen, their nails in front of the pole; `undertaker-u22b`
+  $0.061 after the fix, the open casket turned lengthways). Sheet `results/2026-12-10_undertaker_u22/sheet.jpg` (before: U21,
+  the counter U17). Blind critic, one round (`critic.md`): showroom ~65%, viewing room ~60%; candles SAME, drapes, crepe,
+  wreath, catalogue, desk and cards CLOSE. Its five biggest: the open casket reads as a bed (straight-sided, no lid shown);
+  no sample coffin readable from the street; the viewing coffin empty, its lining like a sheet; no rows of chairs; the
+  parlour's wall lamp a black blob at the frame's corner (the camera's). Sean picks what's next (the issue).
 
 ## What stands in, and what's open (written before the judging)
 

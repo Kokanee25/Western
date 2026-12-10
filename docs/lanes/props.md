@@ -15,7 +15,7 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
 ## Open
 - **The line shack's kit, L1 placed** (#1263; `tools/props/line_shack.py`, test `tests/test_line_shack_props.gd`; judge
   `docs/screenshots/judge/2026-11-26_line_shack_r2/`). Trap: the cabin test's player spot (3.5, 2.4) (README).
-- **The undertaker's props, U1-U19** (#1181 ... #1721; `tools/props/undertaker.py`, its `make_spec.py`'s batches; README
+- **The undertaker's props, U1-U22** (#1181 ... #1794; `tools/props/undertaker.py`, its `make_spec.py`'s batches; README
   `experiments/prop_lab/undertaker/` ("U17"), test `tests/test_undertaker_props.gd`). Baked in
   `tools/blender/props/undertaker.py` (finishes in `metal.py`: **linear** colours, `grain_*`; a part's own grain by **`common.grained(part, along)`**
   (before `moved`; `moved`/`merged` carry it); `bench_oak` (`stains`, `dents`, `front_wear`, `glue`)).
@@ -23,10 +23,7 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   of tiny parts (islands bake black). **`slab` fans from the outline's middle: never slab a long
   notched edge whole** (U17's `_saw`). U19 (#1721): the embalming room laid out (the table turned
   across it at `EMBALM_AT`, 1.75 x 0.52 raw pine, sheets on a bench (the lantern over it waits on #1741: a body flips No Law's test), the shroud shelf on the cross
-  wall; PastStains' `TABLE` offsets are building x/z), judged (`results/2026-12-08_undertaker_u19/`). U20 (#1738): the casket CLOSE, the trestles' feet touch (the rim is the render's);
-  the tray (waits on the lantern) still DIFFERENT. U21 (#1757): the price list printed in real type (`_text`, Blender's font) CLOSE,
-  the fluids shelf nine kinds of bottle (`BOTTLES`) CLOSE, the wet heaps still DIFFERENT ("mud or vomit"): Sean's A/B/C, #1776. Left: the front's sign and window display (no coffin shows
-  in either window), a stopped clock (a WallClock change); the ice (U3-U9) and the dead (gameplay's) not. #1646 (art): the coffin half at x 3.9; the lumber room. Melt waits on Sean (#1539). Shared numbers: the upper-case names in `tools/props/undertaker.py`.
+  wall; PastStains' `TABLE` offsets are building x/z), judged (`results/2026-12-08_undertaker_u19/`). U20-U21 (#1738, #1757): the casket, price list (`_text`) and fluids shelf CLOSE; the wet heaps DIFFERENT (Sean's A/B/C, #1776). U22 (#1794): the showroom and viewing room dressed (drapes with `drawn` on their window, `flame` candles, crepe, wreath, settee, catalogue, open casket); critic ~65%/~60%, Sean's picks in #1805. **A hung prop's nails must lie inside a member** (the test checks): one in front falls as placed and rubble keeps no dress. Left: a coffin in the street window, a stopped clock; the ice (U3-U9) and the dead (gameplay's) not. #1646 (art): the coffin half at x 3.9; the lumber room. Melt waits on Sean (#1539). Shared numbers: the upper-case names in `tools/props/undertaker.py`.
   **make_spec.py writes `config/buildings/undertaker.json`: edit the script, never the JSON;** run the whole factory. Keep clear: the store's
   floor along z 8.4 and x 6.9 and (1.2, 8.6); the workroom's z 9.8 from x 1.5 to 3.2, the hatch (x 3.33-6.39, z 9.35-10.25), the `carcass`
   place (7.3, 8.4) between the carcass and the saw horse (7.7, 9.15), the nail keg (6.3, 5.8); `watch_street` (7.95, 0.75). The workroom's front
