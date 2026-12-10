@@ -68,7 +68,7 @@ const VIEWS := {
 	"gallery_night": [Vector3(12.24, 6.55, 12.9), Vector3(6.3, 1.6, 6.0), 72.0, 21.5],
 	# (#1838 moon options) the bar room's front corner: the front windows on the left, the side street's windows on
 	# the right (the moon comes in by those at 03:00, onto the floor where Earl and the drifter stand).
-	"moon_corner": [Vector3(3.8, 2.3, 10.5), Vector3(10.8, 1.3, 3.0), 62.0, 3.0],
+	"moon_corner": [Vector3(6.6, 2.0, 12.8), Vector3(10.0, 1.1, 3.2), 62.0, 3.0],
 	# The period grades' sheet (#1746): Main Street at golden hour from the east (street_dusk's camera at
 	# 17.6), and a man close up in the bar room at night (the camera put in front of the man nearest the
 	# bar's middle: `man_close`, its numbers unused).
@@ -89,6 +89,9 @@ var cpu := false
 var film := ""
 var film_secs := 12.0
 var variants: Array = []  # [[name, {dial: value}]]
+## --freeze-people (#1838 options): the room's people as they stand at 21:30, held there (their minds and bodies
+## stopped) while the clock moves on: the 03:00 moon with Earl and the drifter still in its light.
+var freeze_people := false
 var _day := 1  # the variant's `day` (#1801)
 
 
@@ -107,6 +110,8 @@ func _initialize() -> void:
 			film = a.substr(7)
 		elif a.begins_with("--film-secs="):
 			film_secs = float(a.substr(12))
+		elif a == "--freeze-people":
+			freeze_people = true
 		elif a == "--cpu":
 			cpu = true
 		elif a.begins_with("--variants="):
@@ -167,6 +172,17 @@ func _run() -> void:
 	cam.current = true
 	for i in 40:
 		await physics_frame
+	if freeze_people and clock:
+		clock.set_time(21.5)
+		for i in 120:
+			await physics_frame
+		var held := 0
+		for p: Node in get_nodes_in_group(&"people"):
+			var lp: Vector3 = building.to_local((p as Node3D).global_position)
+			if lp.x > -1 and lp.x < 15 and lp.z > -1 and lp.z < 16 and lp.y < 4:
+				p.process_mode = Node.PROCESS_MODE_DISABLED
+				held += 1
+		print("held %d people as at 21:30" % held)
 	var bodies := 0
 	var stack: Array[Node] = [root]
 	while not stack.is_empty():
