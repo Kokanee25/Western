@@ -1,0 +1,312 @@
+pod: 0s packages
+pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 580.95.05, 24576 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so
+libnvidia-allocator.so.1
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.95.05
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.95.05
+libnvidia-glsi.so.580.95.05
+libnvidia-glvkspirv.so.580.95.05
+libnvidia-gpucomp.so.580.95.05
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.95.05
+libnvidia-pkcs11.so.580.95.05
+libnvidia-present.so.580.95.05
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.95.05
+libnvidia-tls.so.580.95.05
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.95.05
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.95.05
+## cpu
+64
+model name	: AMD EPYC 7452 32-Core Processor
+pod: 11s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb FAILED (Could not find both graphics and present queues  )
+pod: 14s screen :42 up
+pod: 14s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 22s the request
+> @godot --headless -s res://experiments/stutter_lab/clear_cache.gd  (6.6 s)
+RESULT caches cleared
+> @start --size=1280x720 --game-args=--no-warmup  (1.0 s)
+the game exited (1); see build/bridge/godot.log
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_start  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark draw  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> weapon revolver  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark shot_wall  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look store_front  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> shoot 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark glass  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look saloon_window  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> shoot 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark shot_man  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look blacksmith chest  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> shoot 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 3  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark fire  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look store_front  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> ignite  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 8  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark blast  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> dynamite 18 0.3 -4 0.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 18 0.3 -4  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 6  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_stop 16.7  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_warmup  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_new  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> @stop  (0.0 s)
+
+> @godot --headless -s res://experiments/stutter_lab/clear_cache.gd  (6.8 s)
+RESULT caches cleared
+> @start --size=1280x720 --game-args=--warmup-guard=all  (1.0 s)
+the game exited (1); see build/bridge/godot.log
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_start  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark draw  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> weapon revolver  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark shot_wall  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look store_front  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> shoot 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark glass  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look saloon_window  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> shoot 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark shot_man  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look blacksmith chest  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> shoot 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 3  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark fire  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look store_front  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> ignite  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 8  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark blast  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> dynamite 18 0.3 -4 0.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 18 0.3 -4  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 6  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_stop 16.7  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_warmup  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_new  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> @stop  (0.0 s)
+
+> @godot --headless -s res://experiments/stutter_lab/clear_cache.gd  (6.0 s)
+RESULT caches cleared
+> @start --size=1280x720  (1.0 s)
+the game exited (1); see build/bridge/godot.log
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_start  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark draw  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> weapon revolver  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark shot_wall  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look store_front  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> shoot 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark glass  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look saloon_window  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> shoot 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark shot_man  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look blacksmith chest  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> shoot 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 3  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark fire  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look store_front  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> ignite  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 8  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark blast  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> dynamite 18 0.3 -4 0.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 18 0.3 -4  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 6  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_stop 16.7  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_warmup  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_new  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> @stop  (0.0 s)
+
+> @start --size=1280x720  (1.0 s)
+the game exited (1); see build/bridge/godot.log
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_start  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark draw  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> weapon revolver  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark shot_wall  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look store_front  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> shoot 1  (0.1 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark glass  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look saloon_window  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> shoot 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.1 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark shot_man  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look blacksmith chest  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> shoot 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 3  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark fire  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look store_front  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> ignite  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 8  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_mark blast  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> dynamite 18 0.3 -4 0.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 18 0.3 -4  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 6  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_stop 16.7  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_warmup  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> st_new  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> @stop  (0.0 s)
+
+pod: 50s done (0)

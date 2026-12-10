@@ -1,0 +1,123 @@
+{"command": "@godot --headless -s res://experiments/stutter_lab/clear_cache.gd", "reply": "RESULT caches cleared", "secs": 6.6}
+{"command": "@start --size=1280x720 --game-args=--no-warmup", "reply": "the game exited (1); see build/bridge/godot.log", "secs": 1.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_start", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark draw", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "weapon revolver", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark shot_wall", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look store_front", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shoot 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark glass", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look saloon_window", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shoot 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark shot_man", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look blacksmith chest", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shoot 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 3", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark fire", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look store_front", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ignite", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 8", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark blast", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "dynamite 18 0.3 -4 0.5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 18 0.3 -4", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 6", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_stop 16.7", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_warmup", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_new", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "@stop", "reply": "", "secs": 0.0}
+{"command": "@godot --headless -s res://experiments/stutter_lab/clear_cache.gd", "reply": "RESULT caches cleared", "secs": 6.8}
+{"command": "@start --size=1280x720 --game-args=--warmup-guard=all", "reply": "the game exited (1); see build/bridge/godot.log", "secs": 1.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_start", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark draw", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "weapon revolver", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark shot_wall", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look store_front", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shoot 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark glass", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look saloon_window", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shoot 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark shot_man", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look blacksmith chest", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shoot 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 3", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark fire", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look store_front", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ignite", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 8", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark blast", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "dynamite 18 0.3 -4 0.5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 18 0.3 -4", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 6", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_stop 16.7", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_warmup", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_new", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "@stop", "reply": "", "secs": 0.0}
+{"command": "@godot --headless -s res://experiments/stutter_lab/clear_cache.gd", "reply": "RESULT caches cleared", "secs": 6.0}
+{"command": "@start --size=1280x720", "reply": "the game exited (1); see build/bridge/godot.log", "secs": 1.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_start", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark draw", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "weapon revolver", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark shot_wall", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look store_front", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shoot 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark glass", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look saloon_window", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shoot 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark shot_man", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look blacksmith chest", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shoot 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 3", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark fire", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look store_front", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ignite", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 8", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark blast", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "dynamite 18 0.3 -4 0.5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 18 0.3 -4", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 6", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_stop 16.7", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_warmup", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_new", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "@stop", "reply": "", "secs": 0.0}
+{"command": "@start --size=1280x720", "reply": "the game exited (1); see build/bridge/godot.log", "secs": 1.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_start", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark draw", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "weapon revolver", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark shot_wall", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look store_front", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shoot 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.1}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark glass", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look saloon_window", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shoot 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.1}
+{"command": "st_mark shot_man", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look blacksmith chest", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "shoot 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 3", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark fire", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look store_front", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "ignite", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 8", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_mark blast", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "dynamite 18 0.3 -4 0.5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 18 0.3 -4", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 6", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_stop 16.7", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_warmup", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "st_new", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "@stop", "reply": "", "secs": 0.0}

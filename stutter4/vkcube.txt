@@ -1,0 +1,3 @@
+Selected GPU 0: NVIDIA GeForce RTX 3090, type: 2
+Could not find both graphics and present queues
+
