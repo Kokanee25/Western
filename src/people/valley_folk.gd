@@ -26,9 +26,10 @@ extends Node3D
 ## man sent off by an act (`send_off`) stays home for the rest of his block.
 ##
 ## No Law's murder (NoLawMurder, config/moments/no_law_murder.json) is started from here: on the
-## first night (no `nolaw.murder` in StoryState) at its `hour`, or sooner once you've played its
-## `after_hands` hands at the table; `-- --no-murder` (or `murder_auto` false: the card game's tests)
-## leaves it out, and No Law's morning after with it.
+## first night (no `nolaw.murder` in StoryState) once you're sat at the table and a hand's dealt you, the
+## Loudmouth's bit (LoudmouthBit, #810 step 2, started here too from its hour) over; never sat, at its
+## fallback `hour`; `-- --no-murder` (or `murder_auto` false: the card game's tests) leaves both out, and
+## No Law's morning after with them.
 ##
 ## The morning after (#796; the data's `morning`): the murder done and the clock come round to the
 ## day, `nolaw.morning`; Earl's body taken to the undertaker's once you're off it (a recorded death:
@@ -51,6 +52,7 @@ static var band_default := not "--no-band" in OS.get_cmdline_user_args()
 ## No Law's murder started by the clock and the card game (`-- --no-murder`: not).
 static var murder_auto := not "--no-murder" in OS.get_cmdline_user_args()
 const MURDER := &"no_law_murder"
+const BIT := &"loudmouth_bit"
 ## How often the clock is read (s).
 const LOOK_EVERY := 0.5
 ## This near his way out (m), a man leaving is gone.
@@ -169,6 +171,9 @@ var kept_out := {}
 ## No Law's murder, once started (NoLawMurder), and the hands you've played at the table.
 var murder: Moment
 var _murder_data := {}
+## The Loudmouth's bit before it (#810 step 2, LoudmouthBit; config/moments/loudmouth_bit.json).
+var bit: Moment
+var _bit_data := {}
 ## A murder over before it played (no Cody): not tried again before this physics frame.
 var _murder_again := 0
 var _your_hands := 0
@@ -311,6 +316,9 @@ func _ready() -> void:
 	var mpath := "res://config/moments/%s.json" % MURDER
 	if FileAccess.file_exists(mpath):
 		_murder_data = JSON.parse_string(FileAccess.get_file_as_string(mpath))
+	var bpath := "res://config/moments/%s.json" % BIT
+	if FileAccess.file_exists(bpath):
+		_bit_data = JSON.parse_string(FileAccess.get_file_as_string(bpath))
 	var fpath := "res://config/moments/funeral.json"
 	if FileAccess.file_exists(fpath):
 		_funeral_data = JSON.parse_string(FileAccess.get_file_as_string(fpath))

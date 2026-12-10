@@ -60,6 +60,12 @@ var _drop_at := -INF
 var _by_bar := 0.0
 var _glass_day := -1
 ## The room's murmur (#810: the bed under the bits; RoomMurmur), with `murmur` in the data.
+## An act that has the room's floor (#810 step 2: the Loudmouth's bit): no bits handed out while it's
+## set; the act asks the room's answers itself (`answer_joke`).
+var held_by := &""
+## Each answer to an act's joke (`answer_joke`): {t, joke, by, what, sees, drink, line}.
+var answers: Array = []
+
 var murmur: RoomMurmur
 var glass: Node3D  # a real GlassProp since #1292 (BarService.give_glass); a stand-in cylinder without the bar's service
 ## The room's box on its floor: its corner and two sides (world); saloon B's bar room.
@@ -209,7 +215,7 @@ func step(delta: float) -> void:
 	_next_bit -= dt
 	if _next_bit <= 0.0:
 		_next_bit = gap(mood)
-		if mood >= _n("none_under", 0.05) and since_trouble > _n("hold_s", 10.0):
+		if mood >= _n("none_under", 0.05) and since_trouble > _n("hold_s", 10.0) and held_by == &"":
 			_hand_out()
 
 
@@ -446,6 +452,13 @@ func start(bit: String, id: StringName, extra: Dictionary = {}) -> bool:
 				else:
 					_later(rng.randf_range(0.2, 0.5), o, {"what": &"grin", "for": float(b["for"]) + 0.6, "look": folk.folk_man(id)})
 				others.append(String(o))
+			# The second man's own table grins at him (#810's playtest: the room's laughs were one deep):
+			# the men by him who aren't by the first.
+			if second != &"":
+				for o: StringName in _near(second, _n("table_m", 2.4)):
+					if o != id and not near.has(o):
+						_later(rng.randf_range(0.9, 1.4), o, {"what": &"grin", "for": float(b["for"]), "look": folk.folk_man(second)})
+						others.append(String(o))
 		"toast":
 			var l := folk.room_line(id, "room.toast")
 			if l.is_empty():
@@ -507,6 +520,102 @@ func _give(id: StringName, b: Dictionary, others: Array = []) -> void:
 	log.append(b)
 	if log.size() > 200:
 		log.pop_front()
+
+
+## An act's bit for one of the room's men (#810 step 2: the Loudmouth telling it), as the director gives
+## one: his brain does it, its line from his mouth, logged. False if he can't now.
+func act_bit(id: StringName, b: Dictionary) -> bool:
+	if not ins.has(id) or not can_do(id):
+		return false
+	_give(id, b)
+	return true
+
+
+## Can `id` see `other` from where he is: within `m`, nothing of the world between their heads (one ray;
+## the men's own bodies aside). He needn't be facing him: a man called to turns his head.
+func sees_man(id: StringName, other: HumanBody, m := 13.0) -> bool:
+	var man := folk.folk_man(id)
+	if man == null or other == null or not is_instance_valid(other) or not man.physiology.is_conscious() \
+			or not man.parts.has(&"head") or not other.parts.has(&"head"):
+		return false
+	var eye := (man.parts[&"head"] as Node3D).global_position
+	var at := (other.parts[&"head"] as Node3D).global_position
+	if eye.distance_to(at) > m:
+		return false
+	var q := PhysicsRayQueryParameters3D.create(eye, at, Layers.WORLD)
+	var ex: Array[RID] = ShotHoles._rids(man)
+	ex.append_array(ShotHoles._rids(other))
+	q.exclude = ex
+	return man.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## The room answers a joke `teller` has just told (an act's, #810 step 2: LoudmouthBit), through the
+## director: every man in who can see him (`sees_man`) and could do a bit answers, by his drink and the
+## mood. `kind`: none (he's calling the room: heads turn to him), joke (a laugh by `pull` + by_drink x his
+## drink + by_mood x (mood - 0.5), else a grin, else a groan, and a groan may heckle: `room.heckle`),
+## sheriff (a joke, but the men in `friends` don't laugh: a sour look, and the first says so:
+## `room.not_funny`), close (a laugh or a grin). `ad` the act's `answer` dials. The answers, in `answers`.
+func answer_joke(teller: StringName, joke: String, kind: StringName, pull: float, ad: Dictionary,
+		friends: Array = [], see_m := 13.0) -> Array:
+	var tman := folk.folk_man(teller)
+	var out: Array = []
+	if tman == null:
+		return out
+	var delay: Array = ad.get("delay_s", [0.15, 0.9])
+	var heckles := 0
+	var sour_said := false
+	for id: StringName in ins:
+		if id == teller or not can_do(id) or not sees_man(id, tman, see_m):
+			continue
+		var drink := drink_of(id)
+		var p := clampf(pull + float(ad.get("by_drink", 0.35)) * drink + float(ad.get("by_mood", 0.4)) * (mood - 0.5),
+				0.0, float(ad.get("max", 0.92)))
+		var what := &"grin"
+		if kind == &"none":
+			what = &"heed"
+		elif kind == &"sheriff" and friends.has(String(id)):
+			what = &"sour"
+		elif rng.randf() < p:
+			what = &"laugh"
+		elif kind == &"close" or rng.randf() < float(ad.get("grin", 0.7)):
+			what = &"grin"
+		else:
+			what = &"groan"
+		var b := {"what": what, "look": tman, "joke": joke}
+		var on := ""
+		match what:
+			&"heed":
+				b["for"] = rng.randf_range(2.5, 3.5)
+			&"laugh":
+				b["for"] = rng.randf_range(1.8, 3.0)
+				b["sound"] = _laugh_of(id)
+			&"grin":
+				b["for"] = rng.randf_range(2.0, 3.0)
+			&"groan":
+				b["for"] = rng.randf_range(1.4, 2.0)
+				if heckles < int(ad.get("heckles", 1)) and rng.randf() < float(ad.get("heckle", 0.6)):
+					on = "room.heckle"
+			&"sour":
+				b["for"] = rng.randf_range(2.6, 3.4)
+				if not sour_said:
+					on = "room.not_funny"
+		if on != "":
+			var l := folk.room_line(id, on)
+			if not l.is_empty():
+				b["say"] = String(l[1])
+				b["line"] = String(l[0])
+				b["say_at"] = 0.4
+				heckles += 1 if what == &"groan" else 0
+				sour_said = sour_said or what == &"sour"
+		var after := rng.randf_range(float(delay[0]), float(delay[1])) if what == &"laugh" else rng.randf_range(0.1, 0.5)
+		_later(after, id, b)
+		var a := {"t": snappedf(_clock, 0.01), "joke": joke, "by": String(id), "what": String(what), "sees": true,
+				"drink": snappedf(drink, 0.01), "line": String(b.get("say", ""))}
+		out.append(a)
+		answers.append(a)
+	if answers.size() > 200:
+		answers = answers.slice(answers.size() - 200)
+	return out
 
 
 ## A sound from a man: at his mouth, by GameAudio (walls, rooms, the air), logged with him.
@@ -790,7 +899,8 @@ func report() -> Dictionary:
 	var out := {"mood": snappedf(mood, 0.01), "name": String(mood_name()), "target": snappedf(target, 0.01), "parts": parts,
 			"in": ins.map(func(i: StringName) -> String: return String(i)), "you_in": you_in, "open": open(),
 			"since_trouble": snappedf(since_trouble, 0.1) if since_trouble < 1e6 else -1.0,
-			"next_bit_in": snappedf(_next_bit, 0.1), "hush": hush_log}
+			"next_bit_in": snappedf(_next_bit, 0.1), "hush": hush_log, "held_by": String(held_by),
+			"answers": answers.slice(-16)}
 	var last: Array = []
 	for b: Dictionary in log.slice(-12):
 		last.append({"t": b.get("at_s", 0.0), "bit": String(b.what), "by": b.get("by", ""), "seen": b.get("seen", false),

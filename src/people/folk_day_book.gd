@@ -346,6 +346,7 @@ func _step(delta: float) -> void:
 		if vf.room and vf.room.lit():
 			also.append(StringName(String(vf.room.d.get("lights", "saloon"))))
 		vf.lights.show_book(vf.book, h, also)
+	_maybe_bit(h)
 	_maybe_murder(h)
 	_carry_step()
 	_morning_step(h)
@@ -572,8 +573,9 @@ func _ready_once() -> bool:
 
 
 ## Is it time for No Law's murder? The first night (StoryState has no nolaw.murder), Earl sat at the
-## table, and the clock at its `hour` (to its `until`), or from `earliest` once you've played its
-## `after_hands` hands there.
+## table, the Loudmouth's bit not on (#810 step 2), and either you sat at the table with a hand dealt you
+## (`you_at_hand`; from `earliest`, once the bit's over, cut or missed: Sean, 2026-11-13, "it waits until
+## the player is seated") or, never sat, the clock at its fallback `hour` (to its `until`).
 func _maybe_murder(h: float) -> void:
 	if not ValleyFolk.murder_auto or vf._murder_data.is_empty() or StoryState.has_fact("nolaw.murder"):
 		return
@@ -586,17 +588,72 @@ func _maybe_murder(h: float) -> void:
 		vf._murder_again = Engine.get_physics_frames() + 60 * Engine.physics_ticks_per_second
 	if Engine.get_physics_frames() < vf._murder_again:
 		return
+	if bit_on():
+		return  # the Loudmouth's still at it: it waits for him
 	var d := vf._murder_data
 	var until := float(d.get("until", 2.0))
 	var at_hour := in_hours(h, [float(d.get("hour", 22.0)), until])
-	var played := vf._your_hands >= int(d.get("after_hands", 1)) and in_hours(h, [float(d.get("earliest", 20.0)), until])
-	if not at_hour and not played:
+	var seated := you_at_hand() and bit_over() and in_hours(h, [float(d.get("earliest", 20.0)), until])
+	if not at_hour and not seated:
 		return
 	var earl := vf.roster.folk_man(StringName(d.get("cheater", "earl")))
 	var chair := vf.props.get("chair_" + String(d.get("chair", "w"))) as KitProp
 	if earl == null or chair == null or chair.seated != earl or vf.state.get(StringName(d.get("cheater", "earl"))) != &"in":
 		return
-	start_murder()
+	start_murder({"why": "seated" if seated else "hour"})
+
+
+## You sat at the card table with a hand dealt you, under way (cards in your hand, before the next deal).
+func you_at_hand() -> bool:
+	var p := vf.get_tree().get_first_node_in_group(&"player") as Player if vf.is_inside_tree() else null
+	if p == null or p.seat == null or not p.seat.seated() or vf.cards == null:
+		return false
+	if not vf.cards.chairs.has(p.seat.chair):
+		return false
+	return vf.cards.state in [&"deal", &"bet", &"draw", &"showdown"] \
+			and vf.cards.seats.any(func(x: Dictionary) -> bool: return String(x.get("id", "")) == CardGame.YOU)
+
+
+## The Loudmouth's bit going now.
+func bit_on() -> bool:
+	return vf.bit != null and is_instance_valid(vf.bit) and not vf.bit.done
+
+
+## The bit's had its night: done, cut or missed (or there's none to wait for).
+func bit_over() -> bool:
+	return vf._bit_data.is_empty() or String(StoryState.get_fact("nolaw.bit", "")) in ["done", "cut", "missed"]
+
+
+## The Loudmouth's bit (#810 step 2; config/moments/loudmouth_bit.json): No Law's first night, before
+## the murder, from its `hour` once you're in saloon B's bar room and he's in at the bar; its hours past
+## with you never in, it's `missed` (the murder needn't wait for it). Never with `murder_auto` off.
+func _maybe_bit(h: float) -> void:
+	var d := vf._bit_data
+	if String(StoryState.get_fact("nolaw.bit", "")) == "on" and not bit_on():
+		# On with no bit going (the valley built again mid-bit): it's had its night, and he goes back.
+		StoryState.set_fact("nolaw.bit", "missed", town_day(), h)
+	if d.is_empty() or not ValleyFolk.murder_auto or vf.room == null or StoryState.has_fact("nolaw.murder") \
+			or StoryState.has_fact("nolaw.bit") or bit_on():
+		return
+	if vf.murder != null and is_instance_valid(vf.murder) and not vf.murder.done:
+		return
+	var until := float(d.get("until", 21.25))
+	if in_hours(h, [until, 5.0]):
+		StoryState.set_fact("nolaw.bit", "missed", town_day(), h)
+		return
+	if not in_hours(h, [float(d.get("hour", 20.5)), until]) or not vf.room.you_in:
+		return
+	var id := StringName(String(d.get("teller", "loudmouth")))
+	var man := vf.roster.folk_man(id)
+	if man == null or vf.state.get(id) != &"in" or not vf.room.ins.has(id) or not vf.room.can_do(id):
+		return
+	start_bit()
+
+
+## The Loudmouth's bit now (the clock, or the bridge's `moment loudmouth_bit`).
+func start_bit(options := {}) -> Moment:
+	vf.bit = Moment.start_named(ValleyFolk.BIT, vf.get_parent() as Node3D, null, options)
+	return vf.bit
 
 
 ## `-- --mission=no_law` (#1125): the first night set up, the clock at `hour` (before the murder's),

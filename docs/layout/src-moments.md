@@ -55,6 +55,17 @@ turns on you (gun up if out, his line, `answer_s` once on his feet; down past `r
 for the men within `room_m`, TownNews.night), facts `nolaw.warned_earl`, `nolaw.went_for_cody`; sat still through
 it all, `sat_still`.
 
+**The Loudmouth's bit** (#810 step 2; `src/moments/loudmouth_bit.gd`, `LoudmouthBit`, an Act; `config/moments/loudmouth_bit.json`;
+`tests/test_loudmouth_bit.gd`; walk `experiments/first_night/loudmouth_bit.txt`): No Law's night 1, started by ValleyFolk
+(`FolkDayBook._maybe_bit`) from `hour` 20:30 to `until` once you're in saloon B's bar room (`SaloonRoom.you_in`) and he's in at
+the bar; its hours past without you, `missed`; never with `murder_auto` off; bridge `moment loudmouth_bit`. Not on #902's stage
+(upstairs, out of the bar room's sight): fact `nolaw.bit` = on gives his day the `bit_corner` block (the piano corner) and he
+walks there himself. The room's floor is his (`SaloonRoom.held_by`), the band hushed; each beat a town-script line (scene `bit`,
+PROPOSED, text only) said with a `tell` bit, then `SaloonRoom.answer_joke`: men who `sees_man` him laugh / grin / groan (a
+heckle, `room.heckle`), `friends` sour at the sheriff joke (`room.not_funny`). Trouble, the murder or his hurt cuts it (`bit.cut`).
+Facts `nolaw.bit` done / cut / missed (a stale `on` after a rebuild: missed). **The murder waits** (`_maybe_murder`): never while the
+bit's on; from `earliest`, sat at the table with a hand dealt you (`you_at_hand`) and the bit over; never sat, its fallback `hour` 22.
+
 **No Law's carry** (#1057; `src/missions/no_law_carry.gd`, `NoLawCarry`, an Act; `config/moments/no_law_carry.json`;
 `tests/test_no_law_carry.gd`): started by ValleyFolk (`_carry_step`) once the murder's shot is fired, Earl breathing
 and the barkeep's said there's nobody to fetch (`NoLawMurder.fetch_said`); bridge `moment no_law_carry`. ask (the

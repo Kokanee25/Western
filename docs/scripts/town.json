@@ -4047,6 +4047,210 @@
    ]
   },
   {
+   "id": "bit",
+   "title": "The Loudmouth's bit (first night)",
+   "when": "No Law, night 1, from 20:30, before the murder; once, with you in the bar room",
+   "built": true,
+   "reads": "#810 step 2 (LoudmouthBit, src/moments/loudmouth_bit.gd; config/moments/loudmouth_bit.json): the bit's lines by id, in order, said from his own mouth at the bar room's piano corner. The room's answers (`on` room.heckle, room.not_funny) by SaloonRoom.answer_joke through the barks' rules. Text only: no takes until Sean's Script OK (#1150).",
+   "setting": "Sean, 2026-11-13 (#810; CANON P15, S6): a local with a big mouth on a slow night, not a hired comic. The Loudmouth (freight when sober) gets up by the piano, the band stops for him, and he does a few minutes; one crack is about the sheriff shot that morning. Every laugh is a man you can see; the men the sheriff was good to don't laugh at that one. Trouble cuts him off and he sulks back to the bar.",
+   "lines": [
+    {
+     "id": "bit.open",
+     "speaker": "loudmouth",
+     "trigger": "He gets up by the piano and calls the room to him",
+     "when": "No Law, night 1, before the murder: the sheriff shot in the belly on the road this morning and lying at Doc's",
+     "condition": "",
+     "delivery": "Too loud, glass in hand, pleased with himself before he's said anything.",
+     "tag": "proud",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "Hey! Hey. Quit your cards a minute, I got one better'n anything you're holding.",
+       "status": "new"
+      },
+      {
+       "text": "Hold up that piano. Hold it, I said.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-10 (#1830)",
+     "takes": []
+    },
+    {
+     "id": "bit.mules",
+     "speaker": "loudmouth",
+     "trigger": "His first: the freight",
+     "when": "No Law, night 1, before the murder: the sheriff shot in the belly on the road this morning and lying at Doc's",
+     "condition": "",
+     "delivery": "Fond of the mules, sour on the men.",
+     "tag": "laughing",
+     "strength": 0.5,
+     "words": [
+      {
+       "text": "Eleven years I drove freight for the mine. Give me mules. Mule kicks you, well, he's a mule. Never had one touch me for a dollar of a Saturday.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-10 (#1830)",
+     "takes": []
+    },
+    {
+     "id": "bit.sheriff",
+     "speaker": "loudmouth",
+     "trigger": "The crack about the sheriff, shot that morning (what the town knows on night 1: shot in the belly on the road, lying at Doc's)",
+     "when": "No Law, night 1, before the murder: the sheriff shot in the belly on the road this morning and lying at Doc's",
+     "condition": "",
+     "delivery": "The one he's been waiting to tell. A man fined for spitting, enjoying the sheriff's absence.",
+     "tag": "mocking",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "Sheriff's laid up at Doc's with a ball in his belly. First night in four years a man can spit on the boardwalk free of charge, and I been saving up since noon.",
+       "status": "new"
+      },
+      {
+       "text": "Four years, two bits a spit. By my count he owes me forty dollars, and Doc can take it out of him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-10 (#1830)",
+     "takes": []
+    },
+    {
+     "id": "bit.doc",
+     "speaker": "loudmouth",
+     "trigger": "After the sheriff: Doc, and his own liver; he starts it wrong",
+     "when": "No Law, night 1, before the murder: the sheriff shot in the belly on the road this morning and lying at Doc's",
+     "condition": "",
+     "delivery": "Pleased with this one too.",
+     "tag": "laughing",
+     "strength": 0.5,
+     "words": [
+      {
+       "text": "Doc, he... no, wait. The liver one. Doc thumped my liver once. Said he'd seen better on a dead dog. Charged me a dollar to say it, too.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-10 (#1830)",
+     "takes": []
+    },
+    {
+     "id": "bit.again",
+     "speaker": "loudmouth",
+     "trigger": "Back to the sheriff once more, half to himself, on his own laugh",
+     "when": "No Law, night 1, before the murder: the sheriff shot in the belly on the road this morning and lying at Doc's",
+     "condition": "",
+     "delivery": "Muttered, grinning; the one he can't leave alone.",
+     "tag": "mocking",
+     "strength": 0.4,
+     "words": [
+      {
+       "text": "Forty dollars. In spit.",
+       "status": "new"
+      },
+      {
+       "text": "Free of charge. Lord.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-10 (#1830)",
+     "takes": []
+    },
+    {
+     "id": "bit.close",
+     "speaker": "loudmouth",
+     "trigger": "He's done",
+     "when": "No Law, night 1, before the murder: the sheriff shot in the belly on the road this morning and lying at Doc's",
+     "condition": "",
+     "delivery": "Already turning for the bar.",
+     "tag": "proud",
+     "strength": 0.5,
+     "words": [
+      {
+       "text": "That's the lot. Now one of you stand me a drink, or I start in on the mules again.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-10 (#1830)",
+     "takes": []
+    },
+    {
+     "id": "bit.cut",
+     "speaker": "loudmouth",
+     "trigger": "Trouble in the room cuts him off: he sulks back to the bar",
+     "when": "No Law, night 1, before the murder: the sheriff shot in the belly on the road this morning and lying at Doc's",
+     "condition": "",
+     "delivery": "Muttered, not to anyone, on his way.",
+     "tag": "angry",
+     "strength": 0.4,
+     "words": [
+      {
+       "text": "Well, the hell with you, then.",
+       "status": "new"
+      },
+      {
+       "text": "Heard worse in Leadville and paid for it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-10 (#1830)",
+     "takes": []
+    },
+    {
+     "id": "room.heckle",
+     "speaker": "townsman",
+     "trigger": "A man the joke didn't reach heckles the Loudmouth",
+     "when": "No Law, night 1, before the murder: the sheriff shot in the belly on the road this morning and lying at Doc's, the bit on",
+     "if": {
+      "on": "room.heckle"
+     },
+     "condition": "",
+     "delivery": "Across the room, not unkind.",
+     "words": [
+      {
+       "text": "Sit down!",
+       "status": "new"
+      },
+      {
+       "text": "You still owe me four bits. Tell that one.",
+       "status": "new"
+      },
+      {
+       "text": "Heard that one Tuesday.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-10 (#1830)",
+     "takes": []
+    },
+    {
+     "id": "room.not_funny",
+     "speaker": "townsman",
+     "trigger": "A man the sheriff was good to, at the sheriff joke: he doesn't laugh",
+     "when": "No Law, night 1, before the murder: the sheriff shot in the belly on the road this morning and lying at Doc's, the bit's sheriff joke",
+     "if": {
+      "on": "room.not_funny"
+     },
+     "condition": "",
+     "delivery": "Flat. Not looking at him.",
+     "tag": "angry",
+     "strength": 0.4,
+     "words": [
+      {
+       "text": "Sit down, you damn fool.",
+       "status": "new"
+      },
+      {
+       "text": "You wouldn't say it to his face.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-10 (#1830)",
+     "takes": []
+    }
+   ]
+  },
+  {
    "id": "street",
    "title": "An ordinary day in the street",
    "when": "Any day",
