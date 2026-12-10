@@ -50,7 +50,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   **At night** (#1768, #1786; README "At night"): pools round the lamps (`light.lamps`), the three hung lamps over the card
   tables shaded in two passes (`OilLamp.shadow_halves`), the walls' at a third reaching 3 m, the gallery one pool. Traps: the
   corner doors' two lamps light the barkeep's hail (`SightLight`, test_saloon_room): no dimmer than 0.8. Over budget: #1799.
-  Measure headless first: `night_lights.gd` + `night_pools.py`. Next: grade A dialled back and the moonlight (#<NEXT>).
+  Measure headless first: `night_lights.gd` + `night_pools.py`. Next: grade A dialled back and the moonlight (#1801).
 - **The two shared systems** (#953, Sean 2026-12-05; briefs merged by #1579): `docs/briefs/bounce-light.md` (RoomLight grown into
   each room's bounce; B1-B4 done. **On for good** (B4, #1638): `Settings.room_light` true, on = it and the real look
   (`--room-light=off` the before), every spec with `light` fills from its own light (`RoomLight.SPEC_BOUNCE`). Traps: only the old SaloonBuilding has a `RoomHaze`; a lab render without
