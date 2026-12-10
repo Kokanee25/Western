@@ -16,7 +16,7 @@ const GAME := "res://config/looks/light_game.json"
 const REAL := "res://config/looks/real_light.json"
 ## The period grades (#1746, docs/concept/look-bible/): Settings.period_grade names one, and its file
 ## (config/looks/grade_<name>.json: `values` for every hour, `day_values`, `night_values`) goes over
-## the real look's light, only while the real look is on. None by default until Sean picks.
+## the real look's light, only while the real look is on. A dialled back (remington_soft) by default (Sean, #1804).
 const GRADES := ["remington", "albumen", "bierstadt", "remington_soft"]
 const FILES := ["res://config/looks/light_a.json", "res://config/looks/light_b.json", "res://config/looks/light_c.json"]
 const NAMES := ["the game's (B by day, C at night)", "today's old light", "A (subtle)", "B (middle)", "C (strong)"]
