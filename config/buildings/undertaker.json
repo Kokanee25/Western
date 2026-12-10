@@ -527,7 +527,8 @@
 					"height": 2.13,
 					"sill": 0.46,
 					"lights": 4,
-					"_doc": "the parlour's window (its blinds drawn)"
+					"drawn": 0.85,
+					"_doc": "the parlour's window (its blinds drawn; #1794: its drapes drawn, `drawn` the share of its sky they keep out, RoomLight)"
 				},
 				{
 					"type": "window",
@@ -537,7 +538,8 @@
 					"height": 2.13,
 					"sill": 0.46,
 					"lights": 4,
-					"_doc": "the showroom's window: the sample coffin on its stand"
+					"drawn": 0.3,
+					"_doc": "the showroom's window: the sample coffin on its stand (#1794: drapes tied back, the blind a third down)"
 				}
 			],
 			"ribbon": false
@@ -661,7 +663,9 @@
 					"width": 0.91,
 					"height": 1.83,
 					"sill": 0.66,
-					"lights": 4
+					"lights": 4,
+					"drawn": 0.85,
+					"_doc": "the parlour's yard window (#1794: its drapes drawn)"
 				},
 				{
 					"type": "window",
@@ -747,7 +751,9 @@
 					"width": 0.76,
 					"height": 1.52,
 					"sill": 0.76,
-					"lights": 4
+					"lights": 4,
+					"drawn": 0.3,
+					"_doc": "the showroom's alley window (#1794: drapes tied back, the blind a third down)"
 				},
 				{
 					"type": "window",
@@ -1256,21 +1262,6 @@
 			]
 		},
 		{
-			"id": "mourn_1",
-			"use": "sit",
-			"who": "anyone",
-			"at": [
-				0.55,
-				1.15,
-				1.2
-			],
-			"look": [
-				1.6,
-				2.8
-			],
-			"_doc": "the parlour's chairs round the walls"
-		},
-		{
 			"id": "mourn_2",
 			"use": "sit",
 			"who": "anyone",
@@ -1299,6 +1290,38 @@
 				3.0
 			],
 			"_doc": "beside the bier"
+		},
+		{
+			"id": "mourn_1",
+			"use": "sit",
+			"who": "anyone",
+			"prop": "chair_4",
+			"at": [
+				0.55,
+				1.15,
+				1.2
+			],
+			"look": [
+				1.6,
+				2.8
+			],
+			"_doc": "the parlour's chairs round the walls (#1794: its chair, by the yard wall)"
+		},
+		{
+			"id": "families",
+			"use": "sit",
+			"who": "anyone",
+			"prop": "settee",
+			"at": [
+				9.05,
+				1.15,
+				1.72
+			],
+			"look": [
+				7.3,
+				1.35
+			],
+			"_doc": "#1794: on the settee by the alley window, the open casket a metre before it (lengthways, so there's room for their knees)"
 		},
 		{
 			"id": "bench",
@@ -1530,14 +1553,14 @@
 				"level": "ground",
 				"at": 4.2,
 				"height": 1.75,
-				"energy": 0.9,
+				"energy": 0.6,
 				"reach": 5.0,
 				"shadows": true,
 				"lit": [
 					16,
 					6
 				],
-				"_doc": "the one lamp kept lit by the dead all night; #1502: on the yard wall past the coffin's foot, the mourners' side, over it (on the parlour's inner wall at 2.6 it stood behind the open coffin from the room, and the coffin's side and inside were black)"
+				"_doc": "the one lamp kept lit by the dead all night (#1794: turned low, 0.9 to 0.6: the candles at the head do the rest); #1502: on the yard wall past the coffin's foot, the mourners' side, over it (on the parlour's inner wall at 2.6 it stood behind the open coffin from the room, and the coffin's side and inside were black)"
 			},
 			{
 				"room": "workroom",
@@ -1993,7 +2016,7 @@
 		}
 	},
 	"dressing": {
-		"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom (#1646: the boards, the pine coffins on a coffin rack and more boards in the lumber room behind its partition). U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board. U13 (#1552): the work pulled together round the bench, the carcass and the saw horse in front of and behind it, a child's coffin on the bench.",
+		"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom (#1646: the boards, the pine coffins on a coffin rack and more boards in the lumber room behind its partition). U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board. U13 (#1552): the work pulled together round the bench, the carcass and the saw horse in front of and behind it, a child's coffin on the bench. U22 (#1794): each front room dressed for what it is: the showroom selling (a range of coffins from a pine box to a rosewood casket shown open, the catalogue on its stand, his cards, a settee, side table and lamp for the families, drapes tied back), the viewing room in grief (drapes drawn, crepe over its door, a wreath, candles at the coffin's head, more chairs).",
 		"batches": {
 			"U0": [
 				{
@@ -2133,20 +2156,20 @@
 				},
 				{
 					"id": "display_2_coffin",
-					"kit": "coffin_hex",
+					"kit": "coffin_pine",
 					"at": [
 						6.0,
 						0.56,
 						1.5
 					],
 					"facing": 90,
-					"use": "a toe-pincher on its trestles"
+					"use": "the plainest: a pine box on its trestles"
 				},
 				{
 					"id": "display_3",
 					"kit": "trestles_short",
 					"at": [
-						9.05,
+						8.95,
 						0.0,
 						0.7
 					],
@@ -2156,7 +2179,7 @@
 					"id": "display_3_coffin",
 					"kit": "coffin_child",
 					"at": [
-						9.05,
+						8.95,
 						0.56,
 						0.7
 					],
@@ -2874,7 +2897,7 @@
 					"at": [
 						8.0,
 						0.0,
-						2.0
+						2.08
 					],
 					"facing": 0,
 					"use": "a chair for the bereaved at the counter"
@@ -2905,16 +2928,16 @@
 					"id": "linen_table",
 					"kit": "table",
 					"fit": [
-						1.0,
+						0.9,
 						0.75,
-						0.55
+						0.5
 					],
 					"at": [
-						9.3,
+						6.07,
 						0.0,
-						1.8
+						5.1
 					],
-					"facing": 270,
+					"facing": 180,
 					"use": "linens laid out for the bereaved"
 				},
 				{
@@ -2922,11 +2945,11 @@
 					"kit": "linen_pile",
 					"on": "linen_table",
 					"at": [
-						9.3,
+						6.07,
 						0.0,
-						1.8
+						5.1
 					],
-					"facing": 270
+					"facing": 180
 				},
 				{
 					"id": "show_sawdust",
@@ -3284,6 +3307,224 @@
 					],
 					"facing": 6.0,
 					"use": "a child's coffin glued up on the bench"
+				}
+			],
+			"U22": [
+				{
+					"id": "drapes_parlour",
+					"kit": "drapes_drawn_wide",
+					"at": [
+						1.65,
+						2.79,
+						0.11
+					],
+					"facing": 0,
+					"use": "the viewing room's drapes drawn"
+				},
+				{
+					"id": "drapes_parlour_yard",
+					"kit": "drapes_drawn_short",
+					"at": [
+						0.11,
+						2.69,
+						2.75
+					],
+					"facing": 90,
+					"use": "drawn over the yard window, to the bench's seat"
+				},
+				{
+					"id": "drapes_show",
+					"kit": "drapes_tied_wide",
+					"at": [
+						7.95,
+						2.79,
+						0.11
+					],
+					"facing": 0,
+					"use": "the showroom's drapes tied back, its blind a third down"
+				},
+				{
+					"id": "drapes_show_alley",
+					"kit": "drapes_tied_narrow",
+					"at": [
+						9.644,
+						2.48,
+						1.8
+					],
+					"facing": 270
+				},
+				{
+					"id": "crepe_door",
+					"kit": "crepe_swag",
+					"at": [
+						3.19,
+						2.3,
+						4.4
+					],
+					"facing": 270,
+					"use": "black crepe over the viewing room's door, on its side"
+				},
+				{
+					"id": "wreath_front",
+					"kit": "funeral_wreath",
+					"at": [
+						0.4,
+						1.95,
+						0.11
+					],
+					"facing": 0,
+					"use": "a wreath of cedar and lilies on the front wall"
+				},
+				{
+					"id": "candle_e",
+					"kit": "candle_stand",
+					"at": [
+						0.85,
+						0.0,
+						3.75
+					],
+					"facing": 0,
+					"light": 1.35,
+					"flame": 0.5,
+					"lit": [
+						0,
+						24
+					],
+					"energy": 0.28,
+					"reach": 2.2,
+					"shadows": false,
+					"use": "a candle at the coffin's head"
+				},
+				{
+					"id": "candle_w",
+					"kit": "candle_stand",
+					"at": [
+						2.4,
+						0.0,
+						3.8
+					],
+					"facing": 0,
+					"light": 1.35,
+					"flame": 0.5,
+					"lit": [
+						0,
+						24
+					],
+					"energy": 0.28,
+					"reach": 2.2,
+					"shadows": false
+				},
+				{
+					"id": "chair_4",
+					"kit": "chair",
+					"at": [
+						0.55,
+						0.0,
+						1.2
+					],
+					"facing": 90,
+					"use": "a mourner's chair by the yard wall"
+				},
+				{
+					"id": "chair_5",
+					"kit": "chair",
+					"at": [
+						0.55,
+						0.0,
+						4.6
+					],
+					"facing": 150,
+					"use": "a chair behind the bench, turned to the bier"
+				},
+				{
+					"id": "display_4",
+					"kit": "trestles",
+					"at": [
+						7.3,
+						0.0,
+						1.35
+					],
+					"facing": 90
+				},
+				{
+					"id": "display_4_casket",
+					"kit": "casket_open",
+					"at": [
+						7.3,
+						0.56,
+						1.35
+					],
+					"facing": 90,
+					"use": "the best: a rosewood casket shown open, lined in satin"
+				},
+				{
+					"id": "settee",
+					"kit": "settee",
+					"at": [
+						9.15,
+						0.0,
+						1.72
+					],
+					"facing": 270,
+					"use": "a settee for the families"
+				},
+				{
+					"id": "families_table",
+					"kit": "table",
+					"fit": [
+						0.45,
+						0.7,
+						0.45
+					],
+					"at": [
+						9.32,
+						0.0,
+						2.7
+					],
+					"facing": 270,
+					"use": "a side table by the settee"
+				},
+				{
+					"id": "families_lamp",
+					"kit": "oil_lamp",
+					"on": "families_table",
+					"at": [
+						9.32,
+						0.0,
+						2.7
+					],
+					"facing": 0,
+					"light": 0.2,
+					"energy": 0.5,
+					"reach": 3.5,
+					"shadows": false,
+					"lit": [
+						16,
+						23
+					],
+					"use": "its lamp"
+				},
+				{
+					"id": "catalogue",
+					"kit": "catalogue_stand",
+					"at": [
+						6.55,
+						0.0,
+						0.4
+					],
+					"facing": 0,
+					"use": "the coffin catalogue on its stand"
+				},
+				{
+					"id": "cards",
+					"kit": "card_case",
+					"at": [
+						7.8,
+						0.99,
+						2.62
+					],
+					"facing": 180,
+					"use": "his calling cards on the counter"
 				}
 			]
 		}

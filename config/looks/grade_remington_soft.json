@@ -1,6 +1,6 @@
 {
  "name": "period grade A dialled back (#1801)",
- "about": "Sean 2026-12-10 (#1786, #1801): grade A (grade_remington.json) kept but dialled back: about half the orange out of the shadows and mid-tones (the split tone's warm shadow 1.0 -> 0.35; the orange pull stronger below the highlights, orange_pull_hi keeping the lamps' and the highlights' gold as A's; at night the pull centred on the bar room's red-brown, hue 18, and reaching its low chroma, orange_chroma 0.1), the black lift lower (0.05 -> 0.035) and less orange (deep brown, never crushed). Measured offline on #1758's ungraded views (the grade in numpy, (R-B)/max in the darks / mids): the street 0.52/0.39 -> 0.33/0.19, the church 0.55/0.49 -> 0.36/0.35, the bar room 0.70/0.74 -> 0.51/0.56, the highlights kept (0.41 -> 0.42). `--grade=remington_soft`; A stays the default until Sean picks. The moon through the windows with it (#1801, the night rule: inside the lamps lead, the moon the accent): RoomLight's openings let in 0.7 of the moon's light (the real look's 0.1 was cut when AgX turned a saturated blue lilac and the level spots washed the room), a soft blue-grey (0.52, 0.64, 0.88), turned 50 degrees down under each opening's head at night so it falls as a cool pool on the floor by the window (room.opening_night_tilt; the day's aim is level, across the room), and on a moonless night the sky's own glow, 0.05 of a high full moon's (room.opening_night_sky: about a seventh of the slice's first-night moon, which stands under 10 degrees, behind saloon B).",
+ "about": "Sean 2026-12-10 (#1786, #1801): grade A (grade_remington.json) kept but dialled back: about half the orange out of the shadows and mid-tones (the split tone's warm shadow 1.0 -> 0.35; the orange pull stronger below the highlights, orange_pull_hi keeping the lamps' and the highlights' gold as A's; at night the pull centred on the bar room's red-brown, hue 18, and reaching its low chroma, orange_chroma 0.1), the black lift lower (0.05 -> 0.035) and less orange (deep brown, never crushed). Measured offline on #1758's ungraded views (the grade in numpy, (R-B)/max in the darks / mids): the street 0.52/0.39 -> 0.33/0.19, the church 0.55/0.49 -> 0.36/0.35, the bar room 0.70/0.74 -> 0.51/0.56, the highlights kept (0.41 -> 0.42). `--grade=remington_soft`; A stays the default until Sean picks. The moon through the windows with it (#1801, the night rule: inside the lamps lead, the moon the accent): RoomLight's openings let in 0.7 of the moon's light (the real look's 0.1 was cut when AgX turned a saturated blue lilac and the level spots washed the room), a soft blue-grey (0.52, 0.64, 0.88), turned 50 degrees down under each opening's head at night so it falls as a cool pool on the floor by the window (room.opening_night_tilt; the day's aim is level, across the room), and on a moonless night the sky's own glow, 0.05 of a high full moon's (room.opening_night_sky: about a seventh of the slice's first-night moon, which stands under 10 degrees, behind saloon B). The game's grade by default (Sean 2026-12-10, #1804: 'not just a sepia filter, I still want colour'): the colour given back to everything but the orange: saturation 0.72/0.75 -> 0.88, blue_pull 0.8 -> 0.5 (the sky bluer), the orange pull up to hold the orange down (day 0.5, night 0.65). On the ungraded views, the street's colour outside the orange band 23% of its coloured pixels in A -> 58% (ungraded 70%), its strength 0.11 -> 0.21; the night's hue spread 6.6 -> 10; orange in the darks/mids street 0.36/0.16, bar room 0.49/0.53.",
  "values": {
   "grade.strength": 1.0,
   "grade.black_tint": [
@@ -9,7 +9,7 @@
    0.73,
    1
   ],
-  "grade.blue_pull": 0.8,
+  "grade.blue_pull": 0.5,
   "grade.blue_tint": [
    0.96,
    1.0,
@@ -24,8 +24,8 @@
   "grade.blue_lift": 0.3
  },
  "day_values": {
-  "grade.saturation": 0.72,
-  "grade.orange_pull": 0.35,
+  "grade.saturation": 0.88,
+  "grade.orange_pull": 0.5,
   "grade.shadow_tint": [
    1,
    0.8,
@@ -49,8 +49,8 @@
   "grade.orange_width": 28.0
  },
  "night_values": {
-  "grade.saturation": 0.75,
-  "grade.orange_pull": 0.5,
+  "grade.saturation": 0.88,
+  "grade.orange_pull": 0.65,
   "grade.shadow_tint": [
    1,
    0.8,

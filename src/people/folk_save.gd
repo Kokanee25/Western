@@ -37,7 +37,7 @@ func save_dict() -> Dictionary:
 			"news": vf.news.save_dict() if vf.news else {}, "news_day": vf._news_day, "dead_out": dead,
 			"kept": vf.kept.duplicate(true), "regard": vf.regard.save_dict() if vf.regard else {},
 			"overheard": vf.overheard.save_dict() if vf.overheard else {},
-			"drunk": vf.drunk.to_dict() if vf.drunk else {}, "law": vf.law.to_dict() if vf.law else {},
+			"drunk": vf.drunk.to_dict() if vf.drunk else {}, "law": vf.law.to_dict() if vf.law else {}, "happen": vf.happen.to_dict() if vf.happen else {},
 			"manners": vf.manners.to_dict() if vf.manners else {}, "notes": vf.notes.to_dict() if vf.notes else {},
 			"barks": vf.barks.to_dict() if vf.barks else {}}
 	# The holes told and held against you (#1495), only once there are any (an older save's shape kept).
@@ -67,6 +67,8 @@ func load_dict(d: Dictionary) -> void:
 		vf.drunk.from_dict(d.get("drunk", {}))
 	if vf.law:
 		vf.law.from_dict(d.get("law", {}))  # the jail's book (#1433)
+	if vf.happen:
+		vf.happen.from_dict(d.get("happen", {}))  # the thieves' tally, what happened (#993)
 	if vf.manners:
 		vf.manners.from_dict(d.get("manners", {}))  # who holds what manners against whom (#1274)
 	if vf.notes:
