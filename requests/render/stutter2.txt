@@ -1,0 +1,95 @@
+# The stutter lab on a real GPU (#1624): the town cold without the warm-up, cold with it, then warm (the caches kept).
+@post 1624
+@godot --headless -s res://experiments/stutter_lab/clear_cache.gd
+@start --size=1280x720 --game-args=--no-warmup
+wait 2
+st_start
+st_mark draw
+weapon revolver
+wait 2
+st_mark shot_wall
+look store_front
+shoot 1
+wait 2
+st_mark glass
+look saloon_window
+shoot 1
+wait 2
+st_mark shot_man
+look blacksmith chest
+shoot 1
+wait 3
+st_mark fire
+look store_front
+ignite
+wait 8
+st_mark blast
+dynamite 18 0.3 -4 0.5
+look 18 0.3 -4
+wait 6
+st_stop 16.7
+st_warmup
+st_new
+@stop
+@godot --headless -s res://experiments/stutter_lab/clear_cache.gd
+@start --size=1280x720
+wait 2
+st_start
+st_mark draw
+weapon revolver
+wait 2
+st_mark shot_wall
+look store_front
+shoot 1
+wait 2
+st_mark glass
+look saloon_window
+shoot 1
+wait 2
+st_mark shot_man
+look blacksmith chest
+shoot 1
+wait 3
+st_mark fire
+look store_front
+ignite
+wait 8
+st_mark blast
+dynamite 18 0.3 -4 0.5
+look 18 0.3 -4
+wait 6
+st_stop 16.7
+st_warmup
+st_new
+@stop
+@start --size=1280x720
+wait 2
+st_start
+st_mark draw
+weapon revolver
+wait 2
+st_mark shot_wall
+look store_front
+shoot 1
+wait 2
+st_mark glass
+look saloon_window
+shoot 1
+wait 2
+st_mark shot_man
+look blacksmith chest
+shoot 1
+wait 3
+st_mark fire
+look store_front
+ignite
+wait 8
+st_mark blast
+dynamite 18 0.3 -4 0.5
+look 18 0.3 -4
+wait 6
+st_stop 16.7
+st_warmup
+st_new
+@stop
+@post 1624
