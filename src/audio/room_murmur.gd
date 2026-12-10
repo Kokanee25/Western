@@ -141,7 +141,7 @@ func _regroup() -> void:
 			g.db = SILENT_DB
 			continue
 		g.at = mids[gi] + Vector3.UP * _n("head_y", 1.5)
-		g.db = _n("db", -20.0) + 10.0 * log(float((g.men as Array).size())) / log(10.0) + mood_db
+		g.db = _n("db", -14.0) + 10.0 * log(float((g.men as Array).size())) / log(10.0) + mood_db
 		(g.sound as AudioStreamPlayer3D).global_position = g.at
 
 
