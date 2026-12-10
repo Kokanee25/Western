@@ -1,0 +1,3 @@
+# #1831 where the moon's shafts are (their boxes in flat colour) and at x10, saloon B at night.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/debug --views=bar_room_night,bar_night,gallery --sun-dust-parts=debug --variants=warm:grade=4,moon_shafts=1;one:grade=4,moon_shafts=1
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,bar_night,gallery --variants=warm:grade=4,moon_shafts=0;none:grade=4,moon_shafts=0;ten:grade=4,moon_shafts=10
