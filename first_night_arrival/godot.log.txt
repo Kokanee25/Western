@@ -1,0 +1,1410 @@
+turning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+ERROR: Condition "f_wav.is_null()" is true. Returning: ERR_UNCONFIGURED
+   at: write_frame (servers/movie_writer/movie_writer_pngwav.cpp:145)
+[quit] the shutdown reached the extensions 3.59 s after the scene tree went (watchdog stood down)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+--------------------------------------------------------------------------------
+Done recording movie at path: /job/out/frames/f.png
+3015 frames at 30 FPS (movie length: 00:01:40:15), recorded in 00:10:00 (16% of real-time speed).
+CPU render time: 7.74 seconds (average: 2.57 ms/frame)
+GPU render time: 0.60 seconds (average: 0.20 ms/frame)
+Encoding time: 0.31 seconds (average: 0.10 ms/frame)
+--------------------------------------------------------------------------------
+WARNING: 248 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 12 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,95 @@
+pod: 0s packages
+pod: 26s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 580.65.06, 24576 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.65.06
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.65.06
+libnvidia-glsi.so.580.65.06
+libnvidia-glvkspirv.so.580.65.06
+libnvidia-gpucomp.so.580.65.06
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.65.06
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.65.06
+libnvidia-tls.so.580.65.06
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.65.06
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.65.06
+## cpu
+88
+model name	: Intel(R) Xeon(R) Gold 6152 CPU @ 2.10GHz
+pod: 27s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 29s screen :42 up
+pod: 29s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 36s the request
+> @start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley  (65.2 s)
+game up (pid 822, port 8737)
+> time 20.4  (209.1 s)
+{"clock": "20:24", "cmd": "time 20.4", "ok": true, "t": 0.1}
+> goto 130 0 1.5 270  (1.1 s)
+{"at": [130.0, 0.0, 1.5], "cmd": "goto 130 0 1.5 270", "facing": 270.0, "ok": true, "t": 0.17}
+> wait 4  (40.4 s)
+{"cmd": "wait 4", "ok": true, "t": 4.2}
+> read room  (0.2 s)
+{"cmd": "read room", "ok": true, "room": {"bits": [], "hush": [], "in": ["barkeep", "miner", "rancher", "earl", "drifter", "fiddler", "pianist", "storekeeper", "liveryman", "saloon_girl", "loudmouth", "town_drunk"], "mood": 0.68, "murmur": {"at_you_db": -51.6, "groups": [{"at": "(17.34, 2.66, -21.34)", "bus": "RoomMuffled", "db": -16.9, "men": ["town_drunk", "storekeeper", "loudmouth", "saloon_girl", "liveryman"], "playing": true}, {"at": "(10.96, 2.61, -17.35)", "bus": "RoomMuffled", "db": -20.8, "men": ["drifter", "earl"], "playing": true}, {"at": "(17.93, 2.66, -15.58)", "bus": "RoomMuffled
+> walk 60 -4.5  (91.5 s)
+{"arrived": true, "at": [60.02, -0.21, -4.49], "carrying": false, "cmd": "walk 60 -4.5", "crouching": false, "facing": 104.0, "legs": 6, "ok": true, "slowed": "", "t": 35.73, "walked_m": 70.2}
+> read room  (0.2 s)
+{"cmd": "read room", "ok": true, "room": {"bits": [{"bit": "stretch", "by": "earl", "cut": false, "others": [], "say": "", "seen": false, "t": 24.0}], "hush": [], "in": ["barkeep", "miner", "rancher", "earl", "drifter", "fiddler", "pianist", "storekeeper", "liveryman", "saloon_girl", "loudmouth", "town_drunk"], "mood": 0.68, "murmur": {"at_you_db": -43.5, "groups": [{"at": "(17.34, 2.66, -21.34)", "bus": "RoomMuffled", "db": -16.9, "men": ["town_drunk", "storekeeper", "loudmouth", "saloon_girl", "liveryman"], "playing": true}, {"at": "(10.96, 2.61, -17.35)", "bus": "RoomMuffled", "db": -20.8, 
+> walk 9.2 -4.5  (64.3 s)
+{"arrived": true, "at": [9.19, 0.09, -4.52], "carrying": false, "cmd": "walk 9.2 -4.5", "crouching": false, "facing": 161.0, "legs": 13, "ok": true, "slowed": "", "t": 59.2, "walked_m": 50.8}
+> read room  (0.1 s)
+{"cmd": "read room", "ok": true, "room": {"bits": [{"bit": "stretch", "by": "earl", "cut": false, "others": [], "say": "", "seen": false, "t": 24.0}, {"bit": "laugh", "by": "liveryman", "cut": false, "others": ["saloon_girl", "storekeeper", "loudmouth"], "say": "", "seen": false, "t": 46.0}, {"bit": "grin", "by": "loudmouth", "cut": false, "others": [], "say": "", "seen": false, "t": 46.22}, {"bit": "grin", "by": "storekeeper", "cut": false, "others": [], "say": "", "seen": false, "t": 46.3}, {"bit": "laugh", "by": "saloon_girl", "cut": false, "others": [], "say": "", "seen": false, "t": 46.57
+> look 8.9 1.6 -11.6  (0.2 s)
+{"cmd": "look 8.9 1.6 -11.6", "facing": 358.0, "ok": true, "pitch": -1.1, "t": 59.35}
+> walk 8.9 -9.6  (6.8 s)
+{"arrived": true, "at": [8.9, 1.11, -9.58], "carrying": false, "cmd": "walk 8.9 -9.6", "crouching": false, "facing": 360.0, "legs": 8, "ok": true, "slowed": "", "t": 61.77, "walked_m": 5.2}
+> walk 9.8 -12.4  (4.5 s)
+{"arrived": true, "at": [9.79, 1.11, -12.37], "carrying": false, "cmd": "walk 9.8 -12.4", "crouching": false, "facing": 20.0, "legs": 1, "ok": true, "slowed": "", "t": 63.23, "walked_m": 2.9}
+> read room  (0.2 s)
+{"cmd": "read room", "ok": true, "room": {"bits": [{"bit": "stretch", "by": "earl", "cut": false, "others": [], "say": "", "seen": false, "t": 24.0}, {"bit": "laugh", "by": "liveryman", "cut": false, "others": ["saloon_girl", "storekeeper", "loudmouth"], "say": "", "seen": false, "t": 46.0}, {"bit": "grin", "by": "loudmouth", "cut": false, "others": [], "say": "", "seen": false, "t": 46.22}, {"bit": "grin", "by": "storekeeper", "cut": false, "others": [], "say": "", "seen": false, "t": 46.3}, {"bit": "laugh", "by": "saloon_girl", "cut": false, "others": [], "say": "", "seen": false, "t": 46.57
+> walk 12.5 -12.2  (4.4 s)
+{"arrived": true, "at": [12.49, 1.11, -12.2], "carrying": false, "cmd": "walk 12.5 -12.2", "crouching": false, "facing": 94.0, "legs": 1, "ok": true, "slowed": "", "t": 64.67, "walked_m": 2.7}
+> walk 15.9 -13.2  (16.4 s)
+{"arrived": true, "at": [15.95, 1.11, -13.0], "carrying": false, "cmd": "walk 15.9 -13.2", "crouching": false, "facing": 345.0, "legs": 1, "ok": true, "slowed": "", "t": 70.17, "walked_m": 3.6}
+> look barkeep  (0.2 s)
+{"clear_to": ["head", "neck", "chest", "abdomen", "pelvis", "upper_arm_r"], "cmd": "look barkeep", "facing": 72.0, "ok": true, "pitch": -5.5, "t": 70.25}
+> wait 30  (91.0 s)
+{"cmd": "wait 30", "ok": true, "t": 100.3}
+> read room  (0.2 s)
+{"cmd": "read room", "ok": true, "room": {"bits": [{"bit": "stretch", "by": "earl", "cut": false, "others": [], "say": "", "seen": false, "t": 24.0}, {"bit": "laugh", "by": "liveryman", "cut": false, "others": ["saloon_girl", "storekeeper", "loudmouth"], "say": "", "seen": false, "t": 46.0}, {"bit": "grin", "by": "loudmouth", "cut": false, "others": [], "say": "", "seen": false, "t": 46.22}, {"bit": "grin", "by": "storekeeper", "cut": false, "others": [], "say": "", "seen": false, "t": 46.3}, {"bit": "laugh", "by": "saloon_girl", "cut": false, "others": [], "say": "", "seen": false, "t": 46.57
+> @stop  (7.8 s)
+{"cmd": "quit", "ok": true, "t": 100.47}
+> @encode /job/out/frames /job/out/film.mp4 30  (0.2 s)
+{"encoded": "/job/out/film.mp4", "ok": false, "error": "[image2 @ 0x63e3a9e56440] Could find no file with path '/job/out/frames/%04d.png' and index in the range 0-4\n/job/out/frames/%04d.png: No such file or directory\n"}
+> @still /job/out/frames 0 /job/out/film_first.jpg  (0.1 s)
+{"still": "/job/out/film_first.jpg", "ok": false}
+pod: 640s done (1)
