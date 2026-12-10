@@ -1,0 +1,3 @@
+# #1831 the moon's dust shafts and motes in saloon B at night (the moon raised, A + B): none, as the sun's (1) and x3; render CPU of none and 1.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/cpu --cpu --views=bar_room_night,bar_night --variants=warm:grade=4,moon_shafts=0;none:grade=4,moon_shafts=0;one:grade=4,moon_shafts=1
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,bar_night,man_close --variants=warm:grade=4,moon_shafts=0;none:grade=4,moon_shafts=0;one:grade=4,moon_shafts=1;three:grade=4,moon_shafts=3
