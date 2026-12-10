@@ -7,7 +7,8 @@ const HELP := {
 	"st_start": "st_start -> record every frame from now (its wall ms and the pipeline compiles in it)",
 	"st_mark": "st_mark NAME -> name what's done next (each slow frame says the last mark)",
 	"st_stop": "st_stop [MS] -> stop; the frames over MS (16.7) and the compiles, by mark",
-	"st_new": "st_new -> what each step drew that the warm-up and the world at st_start hadn't (ShaderWarmup.draw_keys)",
+	"st_new": "st_new -> what each step drew that the warm-up and the world at st_start hadn't (ShaderWarmup.draw_keys, things added in play too); blame: what was added in the frames before each surface compile",
+	"st_try": "st_try KIND -> make one thing by the game's own code 3 m in front of the camera (burst: a wall hit's chips)",
 	"st_warmup": "st_warmup -> the load's warm-up (ShaderWarmup.last: frames, ms, things, compiles); the cache files",
 }
 
@@ -28,6 +29,10 @@ var _frames: Array = []
 var _prev := {}
 var _seen := {}
 var _new := {}  # mark -> [keys first drawn in it]
+var _added: Array[Node] = []  # geometry added since the last frame (keys read a frame later)
+var _blame: Array = []  # frames with surface/mesh compiles: what was added just before
+var _recent: Array = []  # [frame, keys] of the last frames' added things
+var _snap := {}  # node id -> its draw keys, last frame (what changed on a node already there)
 
 
 func _counters() -> Dictionary:
@@ -48,6 +53,41 @@ func _process(_delta: float) -> void:
 		if n:
 			d[k] = n
 	_prev = c
+	var keys := {}
+	for n in _added:
+		if is_instance_valid(n):
+			var where := n.get_parent()
+			var k := ShaderWarmup.draw_keys(n, false)
+			for key in k:
+				keys["%s @%s" % [key, (where.name if where else "?")]] = true
+				if not _seen.has(key):
+					_seen[key] = true
+					_new[_mark] = (_new.get(_mark, []) as Array) + [key + " (added)"]
+	_added.clear()
+	var snap := {}
+	for g in street.find_children("*", "GeometryInstance3D", true, false):
+		var k := ShaderWarmup.draw_keys(g, false)
+		if k.is_empty():
+			continue
+		var line := ",".join(PackedStringArray(k.keys()))
+		snap[g.get_instance_id()] = line
+		if _snap.has(g.get_instance_id()) and _snap[g.get_instance_id()] != line:
+			keys["CHANGED %s @%s" % [line, g.name]] = true
+	_snap = snap
+	_recent.append(keys.keys())
+	if _recent.size() > 3:
+		_recent.pop_front()
+	if d.has("surface") or d.has("mesh"):
+		# What's new in the whole street this frame (a mesh or material changed on a node already there).
+		for key in ShaderWarmup.draw_keys(street):
+			if not _seen.has(key):
+				_seen[key] = true
+				_new[_mark] = (_new.get(_mark, []) as Array) + [key + " (changed)"]
+		var near := {}
+		for r: Array in _recent:
+			for k in r:
+				near[k] = true
+		_blame.append({"mark": _mark, "compiles": d, "added": near.keys().slice(0, 30)})
 	_frames.append({"ms": (now - _last_us) / 1000.0, "mark": _mark, "after": Engine.get_process_frames() - _mark_at, "compiles": d})
 	_last_us = now
 
@@ -61,8 +101,17 @@ func _cmd_st_start(_a: Array) -> Dictionary:
 	_seen = ShaderWarmup.drawn.duplicate()
 	_seen.merge(ShaderWarmup.draw_keys(street))
 	_new.clear()
+	_blame.clear()
+	_recent.clear()
+	if not get_tree().node_added.is_connected(_on_added):
+		get_tree().node_added.connect(_on_added)
 	_on = true
 	return {"counters": _prev}
+
+
+func _on_added(n: Node) -> void:
+	if _on and n is GeometryInstance3D:
+		_added.append(n)
 
 
 func _take_new() -> void:
@@ -77,7 +126,7 @@ func _take_new() -> void:
 
 
 func _cmd_st_new(_a: Array) -> Dictionary:
-	return {"new": _new}
+	return {"new": _new, "blame": _blame}
 
 
 func _cmd_st_mark(a: Array) -> Dictionary:
@@ -117,6 +166,15 @@ func _cmd_st_stop(a: Array) -> Dictionary:
 		by_mark[k].median_ms = snappedf(ms[ms.size() / 2], 0.1)
 		by_mark[k].erase("ms")
 	return {"frames": _frames.size(), "over_ms": over, "by_mark": by_mark, "slow": slow.slice(0, 60), "counters": _counters()}
+
+
+func _cmd_st_try(a: Array) -> Dictionary:
+	var cam := get_viewport().get_camera_3d()
+	var at := cam.global_position - cam.global_basis.z * 3.0
+	match String(a[0]) if a.size() > 0 else "burst":
+		"burst":
+			ImpactEffects.burst(street, at, Vector3.UP, Color(0.62, 0.5, 0.36), 10, 2.5, 0.045)
+	return {"at": at}
 
 
 func _cmd_st_warmup(_a: Array) -> Dictionary:

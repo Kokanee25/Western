@@ -1,0 +1,18 @@
+@start --size=960x540
+wait 2
+st_start
+st_mark draw
+weapon revolver
+wait 2
+st_mark shot_wall
+look store_front
+shoot 1
+wait 3
+st_mark blast
+dynamite 18 0.3 -4 0.5
+look 18 0.3 -4
+wait 6
+st_stop 16.7
+st_warmup
+st_new
+@stop
