@@ -452,7 +452,8 @@ jobs:
           case "${{ runner.os }}-${{ matrix.how }}" in
             Linux-headless) tar -xzf dist/SaltCreek-linux.tar.gz; game=(./SaltCreek.x86_64 --headless) ;;
             Linux-drawn) tar -xzf dist/SaltCreek-linux.tar.gz; game=(xvfb-run -a -s "-screen 0 640x360x24" ./SaltCreek.x86_64 --rendering-driver vulkan --resolution 640x360) ;;
-            Windows-headless) unzip -q dist/SaltCreek-windows.zip; game=(./SaltCreek.exe --headless) ;;
+            # (#1810's main build: a windows-latest image came without unzip; PowerShell's Expand-Archive is always there.)
+            Windows-headless) if command -v unzip >/dev/null; then unzip -q dist/SaltCreek-windows.zip; else powershell -NoProfile -Command "Expand-Archive -Force -Path dist/SaltCreek-windows.zip -DestinationPath ."; fi; game=(./SaltCreek.exe --headless) ;;
           esac
           limit=(); command -v timeout >/dev/null && limit=(timeout 900)  # macOS has none: the job's limit
           # The valley as players get it (no --world: a plain start is the valley since G8, #1098;
