@@ -141,10 +141,21 @@ static func apply(m: ShaderMaterial, e: Dictionary, age: float, role: StringName
 	m.set_shader_parameter("big_noise", noise())
 	m.set_shader_parameter("wear_atlas", wear_atlas())
 	m.set_shader_parameter("wear_m3", not m3_off)
+	var fl := floors_look()
+	m.set_shader_parameter("wear_floor_b", fl != "m3")
+	m.set_shader_parameter("wear_floor_core", 0.0 if fl == "r1" else 1.0)
 
 
 ## `-- --wear-m3=off`: the floors and furniture as before M3 (the before of its before-and-after, #964).
 static var m3_off := OS.get_cmdline_user_args().has("--wear-m3=off")
+## The floors' look (#1790): "m3" as M3 merged them, "r1" #1790's round 1 (the whole lane scoured pale), "r2" its
+## round 2 (the trodden core scoured, the whole lane dull; furniture's reveals and hands). `-- --wear-floors=NAME`,
+## else config/wear_layers.json's `floors`; m3 until Sean picks (#1790).
+static func floors_look() -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--wear-floors="):
+			return a.trim_prefix("--wear-floors=")
+	return String(WearContext.dials().get("floors", "m3"))
 
 
 ## The wear atlas (#964 M3; tools/textures/wear_atlas.py): tileable breakup from CC0 scans, R grime, G speckle,

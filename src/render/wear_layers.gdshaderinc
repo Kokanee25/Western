@@ -782,6 +782,12 @@ float wl_walls(inout vec3 col, inout float rough, vec3 world, vec3 wnormal, floa
 // to an inch high on the quartersawn face) and the period's quartered-oak office furniture.
 uniform float pores : hint_range(0.0, 1.0) = 0.0;
 uniform float ray_fleck : hint_range(0.0, 1.0) = 0.0;
+// #1790: the floors made stronger (a path seen from the doorway, the sheen broken by wear); false draws M3's floors
+// as merged (`-- --wear-floors=m3`, the before).
+uniform bool wear_floor_b = true;
+// How the scour takes the lane (#1790): 0 round 1 (the whole lane scoured pale), 1 round 2 (only its trodden core;
+// the whole lane dull). Sean's pick, #1790's issue.
+uniform float wear_floor_core : hint_range(0.0, 1.0) = 1.0;
 
 // An integer hash (PCG-style): the same on every triangle and GPU, unlike a sine on a lattice (#928's trap).
 float wl_ihash(vec2 c, float s) {
@@ -819,7 +825,8 @@ float wl_hardness(float lum, float mean) {
 // Real scoured fir (#964, the judge on #901): the soft earlywood worn below the latewood, the grain standing up in
 // relief, matte, the colour the bare wood's own pale tan, not a milky lift; dirt packed in the hollows, the path's
 // margins and the joints; by the walls, where nobody treads, the old oil dark and the dust lying on it.
-float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, float tr, float by_wall, float feet,
+// (M3 as merged, #964: the before of #1790, `--wear-floors=m3`.)
+float wl_floor_m3(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, float tr, float by_wall, float feet,
 		float hard, float dhard, float rfade, float ag, float across, float seed) {
 	vec4 a1 = texture(wear_atlas, world.xz / 1.3 + 0.17);
 	vec4 a2 = texture(wear_atlas, world.xz / 0.41 + 0.53);
@@ -879,6 +886,93 @@ float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, fl
 	return sheen;
 }
 
+float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, float tr, float by_wall, float feet,
+		float hard, float dhard, float rfade, float ag, float across, float seed, out float froug) {
+	if (!wear_floor_b) {
+		froug = -1.0;
+		return wl_floor_m3(col, nrm, rough, world, tr, by_wall, feet, hard, dhard, rfade, ag, across, seed);
+	}
+	vec4 a1 = texture(wear_atlas, world.xz / 1.3 + 0.17);
+	vec4 a2 = texture(wear_atlas, world.xz / 0.41 + 0.53);
+	// The oil's own unevenness over metres (a floor oiled by hand, patchily, for years).
+	vec4 a3 = texture(wear_atlas, world.xz / 3.7 + 0.71);
+	float agk = smoothstep(0.0, 1.0, ag);
+	float bk = wl_ihash(vec2(17.0, 29.0), seed);
+	float bk2 = wl_ihash(vec2(31.0, 7.0), seed);
+	// Layer 1 at its age: an oiled fir floor browns and darkens as its oil ages and takes dirt; each board its own.
+	float lt0 = dot(col, vec3(0.3, 0.59, 0.11));
+	col *= 1.0 - 0.22 * traffic * smoothstep(0.5, 1.0, ag);
+	vec3 brown = vec3(lt0) * vec3(1.12, 0.97, 0.76);
+	col = mix(col, brown, traffic * (0.32 + 0.25 * smoothstep(0.2, 1.0, ag) + 0.15 * (bk - 0.5)));
+	col *= 1.0 + 0.14 * traffic * (bk2 - 0.5);
+
+	// #1790: the path read from the doorway. `p` the walked path, graded at its edges (the plan's R is soft since
+	// #1789, so it starts low) and ragged by the atlas at two scales, never a stripe. Where feet don't go the boards
+	// keep their old oil: darker, warmer, a broken satin; on the path the oil is scoured off to the bare wood, pale
+	// and dead matte (Sean, 2026-12-10: the dull-where-walked sheen matters more than a darker path).
+	float edge_brk = (a1.r - 0.5) * 0.5 + (a2.b - 0.5) * 0.3;
+	float p = smoothstep(0.03, 0.55, tr + 0.12 * edge_brk * smoothstep(0.0, 0.2, tr));
+	// (GPU round 1, both judges: the broad lanes scoured pale wall to wall read as a white frost. The dull sheen keeps
+	// the whole lane (`p`); the scour's colour only its trodden core, `pc`.)
+	float pc = mix(p, smoothstep(0.15, 0.8, tr + 0.15 * edge_brk), wear_floor_core);
+	float oil = (1.0 - p) * (0.75 + 0.5 * (a3.r - 0.5)) * (0.55 + 0.45 * agk);
+	col *= 1.0 - 0.16 * oil;
+	col = mix(col, col * vec3(1.04, 0.97, 0.88), 0.5 * oil);
+
+	// 3. Abrasion: the path scoured to the bare wood, the soft wood worn below the hard.
+	// (Software round 1: blotched by the atlas at 1.3 m the path read as worn paint; a gentle unevenness only.)
+	float s = clamp(pc * (0.9 + 0.2 * a3.b), 0.0, 1.0);
+	if (s > 0.001) {
+		float lt = dot(col, vec3(0.3, 0.59, 0.11));
+		// (Software round 1: a grey-white; scoured fir is a warm pale tan, its latewood a darker brown.)
+		vec3 bare = mix(lt * vec3(1.26, 1.0, 0.68) * 1.25 + vec3(0.016, 0.011, 0.004), lt * vec3(1.24, 1.0, 0.7) * 1.12 + vec3(0.012, 0.008, 0.003), wear_floor_core);
+		// The soft earlywood scoured to the bare tan; the hard latewood keeps some old oil, so the grain stands out.
+		col = mix(col, bare, mix(0.85, 0.7, wear_floor_core) * s * (1.0 - 0.45 * hard));
+		// A little brown dirt in the hollows (the soft wood), most at the path's edges.
+		col *= mix(vec3(1.0), vec3(0.93, 0.9, 0.85), (1.0 - hard) * s * (1.0 - smoothstep(0.4, 0.9, p)));
+		// The relief: about 0.3 mm between the hard and the soft, fading as the grain gets finer than a pixel.
+		nrm.y -= clamp(0.0003 * dhard, -0.6, 0.6) * s * rfade;
+		nrm.xy *= 1.0 + 0.35 * s;
+	}
+
+	// 4. Dirt packed in the path's margins (pushed aside by the feet) and in the joints, deepest along the path.
+	float margin = smoothstep(0.02, 0.22, tr) * (1.0 - smoothstep(0.3, 0.75, p));
+	float m4 = margin * (0.45 + 0.75 * a1.r) * (0.5 + 0.5 * agk);
+	col = mix(col, col * vec3(0.72, 0.68, 0.62), clamp(m4, 0.0, 1.0) * 0.5);
+	float joint = smoothstep(0.8, 0.98, abs(across));
+	float j4 = joint * (0.25 + 0.75 * agk) * (0.45 + 0.55 * a2.a) * (0.5 + 1.2 * smoothstep(0.0, 0.5, tr) + 0.6 * by_wall);
+	col = mix(col, col * vec3(0.46, 0.42, 0.38), clamp(j4, 0.0, 1.0) * 0.6);
+
+	// 7. Dust: thick by the walls and in the corners (the plan's G) on the darker old oil, a faint film where feet
+	// don't go, none on the path; speckled and blotched.
+	float away = 1.0 - smoothstep(0.02, 0.3, feet);
+	col *= 1.0 - 0.4 * by_wall * (0.6 + 0.4 * a1.r);
+	float d7 = (0.04 + 0.12 * wear_dust) * agk * away + 0.7 * by_wall;
+	d7 *= (0.45 + 0.75 * a1.r) * (0.75 + 0.5 * a2.b);
+	d7 = clamp(d7, 0.0, 1.0);
+	float grit = smoothstep(0.7, 0.95, a2.g) * d7;
+	col = mix(col, furniture_dust * mix(0.75, 1.0, a1.g), d7 * 0.45);
+	col = mix(col, furniture_dust * 1.1, grit * 0.35);
+
+	// The sheen, all of it from the above (the boards' rough_min doesn't hold here). The old oil a satin, uneven by
+	// board and by the hand that oiled it, never an even wet gloss; duller by the walls, where it lies under dust;
+	// the path dead matte; the margins' and joints' dirt rough.
+	// (Software round 1: at 1.3 times the boards' specular and 0.64 rough the oil took the sky's blue over the whole
+	// floor; a low satin, the path's dullness the contrast.)
+	float r_oil = 0.7 + 0.16 * a3.g + 0.12 * (bk - 0.5) + 0.1 * (a1.r - 0.5) + 0.05 * agk;
+	r_oil = mix(r_oil, 0.86, 0.6 * by_wall);
+	float r_path = mix(0.98, 0.92, hard);
+	froug = mix(r_oil, r_path, max(s, 0.9 * p));
+	froug = mix(froug, 1.0, clamp(max(m4, j4), 0.0, 1.0) * 0.45);
+	froug = mix(froug, 1.0, d7 * 0.85);
+	froug = clamp(froug, 0.3, 1.0);
+	float sheen = (0.95 + 0.7 * (a3.r - 0.5) + 0.35 * (bk2 - 0.5)) * (1.0 - 0.35 * by_wall);
+	sheen *= 1.0 - 0.85 * max(s, 0.9 * p);
+	sheen *= 1.0 - 0.8 * d7;
+	sheen *= 1.0 - 0.5 * clamp(max(m4, j4), 0.0, 1.0);
+	return sheen;
+}
+
 // Layer 7 on furniture: how much more or less dust a top holds by the plan map. A top where men stand and work (the
 // feet round it) is wiped; one against a wall or in a corner (G) is not. Breakup from the atlas.
 float wl_furniture_dust(vec3 world, float fdust) {
@@ -889,6 +983,23 @@ float wl_furniture_dust(vec3 world, float fdust) {
 	vec4 a = texture(wear_atlas, world.xz / 0.9 + 0.29);
 	float k = (1.0 - 0.65 * smoothstep(0.05, 0.5, pl.r)) * (1.0 + 0.6 * pl.g) * (0.6 + 0.3 * wear_dust);
 	return clamp(fdust * k * (0.55 + 0.9 * a.r) + 0.25 * smoothstep(0.75, 0.95, a.g) * fdust, 0.0, 1.0);
+}
+
+// #1790: where hands go on a piece of furniture, from the plan map alone: the most-trodden of the feet round it, the
+// plan's R in two rings 0.3 and 0.55 m out (a top's side toward the floor where men stand sees them, its back against a
+// wall doesn't). 0-1. (Software round 1: the ring's mean at 0.35 m was mostly the piece's own cells, nothing showed.)
+float wl_furniture_hands(vec3 world) {
+	if (!wear_m3 || !wear_floor_b || !has_traffic_map) {
+		return 0.0;
+	}
+	float r = 0.0;
+	for (int i = 0; i < 8; i++) {
+		float an = float(i) * 0.785398;
+		vec3 d = vec3(cos(an), 0.0, sin(an));
+		r = max(r, wl_plan_storey(world + d * 0.3).r);
+		r = max(r, 0.7 * wl_plan_storey(world + d * 0.55).r);
+	}
+	return smoothstep(0.05, 0.45, r);
 }
 
 // Layer 1: the oak's pores and rays, on a board's faces (`m` metres along and across it, `seed` the board's). `hard`
@@ -919,6 +1030,12 @@ void wl_oak(inout vec3 col, inout float rough, vec2 m, float seed, float hard, f
 		float dy = abs(m.y - (row + 0.5) * pitch);
 		float line = (1.0 - smoothstep(ww * 0.35, ww * 0.6, dy)) * (w / ww);
 		float k = on_row * dash * line * pores;
+		// (#1790: rows finer than a pixel aliased into dashes along the drawer fronts at a few metres: under a pixel
+		// the pores fade to their mean, the rows' share times the dashes' times the line's.)
+		if (wear_floor_b) {
+			float under = smoothstep(0.45, 1.0, max(fw.y / pitch, fw.x / cl));
+			k = mix(k, dens * 0.8 * 0.5 * (w * 0.95 / pitch) * pores, under);
+		}
 		col *= 1.0 - 0.62 * k;
 		rough = mix(rough, 0.8, k * 0.4);
 	}

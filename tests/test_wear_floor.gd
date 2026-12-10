@@ -69,12 +69,50 @@ func test_the_floors_wear_reads_only_the_plan_map() -> void:
 	# #1760's footfall drops into the plan map's R and G with no art change: the floor's and furniture's M3 layers
 	# place nothing by the doors, the stoves, the lamps, the room's shape or the height bands.
 	var inc := _text(INC)
-	for fn in ["float wl_floor(", "float wl_furniture_dust(", "vec2 wl_traffic("]:
+	for fn in ["float wl_floor(", "float wl_floor_m3(", "float wl_furniture_dust(", "float wl_furniture_hands(", "vec2 wl_traffic("]:
 		var a := inc.find(fn)
 		check(a >= 0, "%s is there" % fn)
 		var body := inc.substr(a, inc.find("\n}\n", a) - a)
 		for placed in ["wear_open", "wear_source", "wl_door", "wl_plume", "wl_soot", "wl_bands", "wl_sill", "wear_leak", "wear_ceiling_y", "wear_ground_y"]:
 			check(not body.contains(placed), "%s reads only the plan map, not %s" % [fn.trim_suffix("("), placed])
+
+
+func test_the_walked_path_is_dull_and_the_oil_a_broken_satin() -> void:
+	# #1790 (Sean, 2026-12-10: the dull-where-walked sheen matters more than a darker path): wl_floor gives the floor's
+	# roughness whole (past FL1's rough_min 0.9), a satin oil broken by board and atlas off the path, dead matte on it;
+	# the sheen it returns falls on the path and under dust. `--wear-floors=m3` draws M3's floor as merged (the before).
+	var inc := _text(INC)
+	var sh := _text(SHADER)
+	var a := inc.find("float wl_floor(")
+	var body := inc.substr(a, inc.find("\n}\n", a) - a)
+	check(body.contains("out float froug"), "wl_floor gives the floor's roughness")
+	check(body.contains("sheen *= 1.0 - 0.85 * max(s, 0.9 * p);"), "the path's sheen dulled over the whole lane")
+	check(body.contains("float r_path = mix(0.98, 0.92, hard);"), "the path dead matte")
+	check(body.contains("a3.g") and body.contains("(bk - 0.5)"), "the oil's roughness broken by the atlas and by board")
+	check(body.contains("return wl_floor_m3("), "the before is M3's floor")
+	check(sh.contains("if (floor_rough >= 0.0) {\n\t\tROUGHNESS = floor_rough;"), "scan_wood takes the floor's roughness")
+	check(inc.contains("uniform bool wear_floor_b = true;"), "the shader draws the stronger floors when asked")
+	check(MaterialLibrary.floors_look() in ["m3", "r1", "r2"], "the floors' look is one of M3, round 1, round 2")
+	check(String(WearContext.dials().get("floors", "")) == "m3", "M3's floors stay the game's until Sean picks (#1790)")
+	var m := ShaderMaterial.new()
+	m.shader = load(SHADER)
+	MaterialLibrary.apply(m, MaterialLibrary.entry("floor_fir_worn"), 0.5, &"floor")
+	check(m.get_shader_parameter(&"wear_floor_b") == (MaterialLibrary.floors_look() != "m3"), "the library sets the look")
+
+
+func test_nothing_finer_than_a_pixel_draws_dashes() -> void:
+	# #1790: the critic's dashes on the drawer edges: FN1's pore rows and the arrises' worn bands fade to their mean
+	# once they're under a pixel or two, and the hands' wear on furniture is read from the plan map alone.
+	var inc := _text(INC)
+	var sh := _text(SHADER)
+	check(inc.contains("float under = smoothstep(0.45, 1.0, max(fw.y / pitch, fw.x / cl));"), "the pores fade under a pixel")
+	check(sh.contains("smoothstep(0.8, 2.5, ew / fwm.y)"), "a long face's arris band fades under two pixels")
+	check(sh.contains("smoothstep(0.8, 2.5, 0.006 / fwm.y)"), "an edge face's arris band fades under two pixels")
+	check(sh.contains("float hands = wl_furniture_hands(v_world);"), "furniture's hands from the plan map")
+	check(sh.contains("reveal = 1.0 - smoothstep(1.5, 5.0, v_thick / max(fw_my, 1e-6));"), "a drawer's thin edge face a shadowed reveal")
+	var a := inc.find("float wl_floor(")
+	var body := inc.substr(a, inc.find("\n}\n", a) - a)
+	check(body.contains("float pc = mix(p, smoothstep(") and body.contains("clamp(pc * "), "the scour's colour on the trodden core only, the dullness on the whole lane")
 
 
 func test_the_floors_read_the_baked_footfall() -> void:

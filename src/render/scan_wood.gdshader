@@ -504,6 +504,17 @@ void fragment() {
 		float e_long = face < 0.5 ? pow(smoothstep(v_width * 0.5 - ew, v_width * 0.5, abs(v_m.y)), 2.0) : 0.0;
 		float e_end = face < 0.5 ? pow(1.0 - smoothstep(0.0, 0.014, min(v_m.x, v_length - v_m.x)), 2.0) : 0.0;
 		float e_side = face > 0.5 ? pow(smoothstep(v_thick * 0.5 - 0.006, v_thick * 0.5, abs(v_m.y)), 2.0) : 0.0;
+		// (#1790: an arris band under a pixel or two aliased into pale dashes on a drawer's edges at a few metres:
+		// under two pixels each band fades to its mean.)
+		if (wear_m3 && wear_floor_b) {
+			vec2 fwm = max(fwidth(v_m), vec2(1e-6));
+			e_long = mix(0.3 * ew / max(v_width * 0.5, 1e-3), e_long, smoothstep(0.8, 2.5, ew / fwm.y));
+			e_end = mix(0.3 * 0.014 / max(v_length * 0.5, 1e-3), e_end, smoothstep(0.8, 2.5, 0.014 / fwm.x));
+			e_side = mix(0.3 * 0.006 / max(v_thick * 0.5, 1e-3), e_side, smoothstep(0.8, 2.5, 0.006 / fwm.y));
+			e_long = face < 0.5 ? e_long : 0.0;
+			e_end = face < 0.5 ? e_end : 0.0;
+			e_side = face > 0.5 ? e_side : 0.0;
+		}
 		// Hands take some lengths of an edge more than others, over tens of centimetres.
 		float along_n = texture(big_noise, vec2(v_m.x / 0.8 + seed * 7.0, seed * 3.0)).r;
 		fwear = max(max(e_long, e_end), e_side) * clamp(0.55 + 0.9 * (along_n - 0.5), 0.0, 1.0) * 0.85 * (0.05 + 0.95 * yrs);
@@ -537,6 +548,19 @@ void fragment() {
 			}
 			vec2 dw = (o - down * 0.02) / (on_end ? vec2(0.016, 0.035) : vec2(0.035, 0.016));
 			fwear = max(fwear, (1.0 - smoothstep(0.4, 1.0, length(dw))) * (0.1 + 0.9 * yrs) * 0.85);
+		}
+		// #1790 (wear_layers.gdshaderinc's wl_furniture_hands): the pulls greasier and the tops rubbed dull, here and
+		// there through, where men stand by the piece; a piece against a wall in a corner nobody walks to stays as is.
+		float hands = wl_furniture_hands(v_world);
+		if (wear_m3 && wear_floor_b) {
+			fgrime *= 0.55 + 0.8 * hands;
+			if (face < 0.5 && v_wnormal.y > 0.7) {
+				float brh = texture(wear_atlas, v_world.xz / 0.35 + 0.41).r;
+				float rub = hands * smoothstep(0.35, 0.85, 0.55 * brh + 0.6 * hands) * (0.2 + 0.8 * yrs);
+				fwear = max(fwear, rub * 0.75);
+				// Hands' grease darkening round the rubbed patch (its edges, where the coat holds the dirt).
+				fgrime = max(fgrime, hands * smoothstep(0.25, 0.6, 0.55 * brh + 0.5 * hands) * (1.0 - 0.6 * rub) * 0.45 * (0.25 + 0.75 * yrs));
+			}
 		}
 		// Dust on what faces up, thicker where nothing is set down or wiped (patchy), and along a top's
 		// back and ends (here: its long edges and ends, where a cloth doesn't reach).
@@ -807,8 +831,10 @@ void fragment() {
 	}
 	// Layers 3, 4 and 7 on a traffic floor's top (#964 M3; wear_layers.gdshaderinc's wl_floor), from the plan map alone.
 	float floor_sheen = 1.0;
+	// (#1790: the floor's roughness whole from wl_floor, past the boards' rough_min: a satin oil off the path.)
+	float floor_rough = -1.0;
 	if (traffic_top && face < 0.5) {
-		floor_sheen = wl_floor(col, nrm, rough, v_world, tr, by_wall, wl_plan(v_world).r, hard, dhard, rfade, ag, v_across, seed);
+		floor_sheen = wl_floor(col, nrm, rough, v_world, tr, by_wall, wl_plan(v_world).r, hard, dhard, rfade, ag, v_across, seed, floor_rough);
 	} else if (!wear_m3 && traffic > 0.0 && floor_face && v_wnormal.y > 0.0 && bisect >= 9) {
 		wl_traffic_before(col, nrm, rough, tr, by_wall, ag, n2, v_across);
 	}
@@ -839,6 +865,8 @@ void fragment() {
 	// dark, no coat (they caught the sky as pale dashes, the judge 2026-11-08).
 	float wear = 0.0;
 	bool edge_face = face > 1.5;
+	float reveal = 0.0;
+	float fw_my = fwidth(v_m.y);
 	float rings = 0.0;
 	if (varnish > 0.0 && bisect >= 9) {
 		float band = smoothstep(wear_band.x - 0.1, wear_band.x, hgt) * (1.0 - smoothstep(wear_band.y, wear_band.y + 0.1, hgt));
@@ -873,6 +901,12 @@ void fragment() {
 		wear = max(wear, craze * 0.5);
 		if (edge_face) {
 			col *= mix(0.55, 0.8, furniture);
+		}
+		// (#1790, the judges: a drawer's edge face a pixel or two wide in its gap caught the light as bright dashes. Thin
+		// on screen, it's a shadowed reveal: dark and without sheen.)
+		if (edge_face && wear_m3 && wear_floor_b && furniture > 0.0) {
+			reveal = 1.0 - smoothstep(1.5, 5.0, v_thick / max(fw_my, 1e-6));
+			col *= 1.0 - 0.55 * reveal;
 		}
 	}
 
@@ -959,7 +993,10 @@ void fragment() {
 	float coat_left = wl_walls(col, rough, v_world, v_wnormal, v_ground);
 	ALBEDO = clamp(col, 0.0, 1.0);
 	ROUGHNESS = max(clamp(rough + (roughness_add + 0.18 * ag * (1.0 - varnish)) * (1.0 - pcov) - nail * 0.2, 0.05, 1.0), rough_min * (1.0 - nail));
-	SPECULAR = floor_sheen * mix(edge_face && (varnish > 0.0 || traffic > 0.0) && furniture < 0.5 ? 0.15 : mix(specular_wood, 0.5, varnish) * (1.0 - 0.6 * by_joint * varnish), 0.5, pcov);
+	if (floor_rough >= 0.0) {
+		ROUGHNESS = floor_rough;
+	}
+	SPECULAR = floor_sheen * (1.0 - 0.85 * reveal) * mix(edge_face && (varnish > 0.0 || traffic > 0.0) && furniture < 0.5 ? 0.15 : mix(specular_wood, 0.5, varnish) * (1.0 - 0.6 * by_joint * varnish), 0.5, pcov);
 	vec3 n = normalize(vec3(nrm.xy * normal_strength * (1.0 + 0.2 * ag * (1.0 - varnish)), max(nrm.z, 0.2)));
 	// The eased edges (`edge_round`), the scan's detail laid over the round by reoriented normal
 	// mapping (Barre-Brisebois and Hill, "Blending in Detail", 2012), so the grain follows the curve.
