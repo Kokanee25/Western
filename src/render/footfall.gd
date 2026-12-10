@@ -139,18 +139,86 @@ static func walk(spec: String, level: String, size: Vector2, pts: PackedVector2A
 		at -= l
 
 
+## His own line along a way (#1789): a walker's lane, not the way's centre line. Held over the walk, a
+## lane offset (a Gaussian, `sway_m`) and a slow wander (two sines, `wander_m`, 1.5-8 m long); his ends
+## his own too (`ends_spread_m` round the door or the place, faded in over `ends_m`). Where `room`
+## (a Callable(Vector2) -> bool: can a man stand there) says no, the offset is squeezed back toward the
+## way: lanes bunch where furniture and doors pinch them and spread across open floor. After the trail
+## pictures of pedestrian-trail work (Helbing, Keltsch & Molnár 1997, "Modelling the evolution of human
+## trail systems": walkers spread round a way's line, a trail is the sum); no attraction to old trails here.
+static func own_line(pts: PackedVector2Array, rng: RandomNumberGenerator, room := Callable()) -> PackedVector2Array:
+	if pts.size() < 2:
+		return pts
+	var sway := dial("sway_m", 0.3)
+	var off := clampf(rng.randfn(0.0, sway), -2.2 * sway, 2.2 * sway)
+	var wander := dial("wander_m", 0.2)
+	var amp := [rng.randf() * wander, rng.randf() * wander * 0.6]
+	var lam := [rng.randf_range(3.0, 8.0), rng.randf_range(1.5, 3.0)]
+	var ph := [rng.randf() * TAU, rng.randf() * TAU]
+	var es := dial("ends_spread_m", 0.15)
+	var e0 := Vector2(rng.randfn(0.0, es), rng.randfn(0.0, es))
+	var e1 := Vector2(rng.randfn(0.0, es), rng.randfn(0.0, es))
+	var ends_m := maxf(dial("ends_m", 0.8), 0.05)
+	var total := 0.0
+	for i in range(1, pts.size()):
+		total += pts[i - 1].distance_to(pts[i])
+	var out := PackedVector2Array()
+	var s := 0.0
+	var last := pts.size() - 2
+	for i in range(pts.size() - 1):
+		var a := pts[i]
+		var b := pts[i + 1]
+		var l := a.distance_to(b)
+		var d := (b - a) / maxf(l, 1e-4)
+		var n := Vector2(-d.y, d.x)
+		var t := 0.0
+		while true:
+			if t >= l and i != last:
+				break
+			t = minf(t, l)
+			var at := minf(s + t, total)
+			var u0 := smoothstep(0.0, ends_m, at)
+			var u1 := smoothstep(0.0, ends_m, total - at)
+			var lat := off + float(amp[0]) * sin(at / float(lam[0]) * TAU + float(ph[0])) + float(amp[1]) * sin(at / float(lam[1]) * TAU + float(ph[1]))
+			var base := a + d * t
+			var shift := n * lat * minf(u0, u1) + e0 * (1.0 - u0) + e1 * (1.0 - u1)
+			var p := base + shift
+			if room.is_valid():
+				var k := 0
+				while k < 5 and not bool(room.call(p)):
+					shift *= 0.5
+					p = base + shift
+					k += 1
+				if k == 5:
+					p = base
+			out.append(p)
+			if t >= l:
+				break
+			t += 0.25
+		s += l
+	return out
+
+
 ## Time stood, sat or leant at a point (`minutes`, game time): weight shifts and turns in place, spread
 ## round where his feet are (a Gaussian, `dwell_spread_m`), `rate` plants a minute (the dials' per kind).
+## Each stay stands a little off the last (`dwell_shift_m`) and a share of its plants reach further
+## (`dwell_reach_m`): the hollow at a counter is a soft dish, not a dot.
 static func dwell(spec: String, level: String, size: Vector2, at: Vector2, minutes: float, rate: float, rng: RandomNumberGenerator) -> void:
 	var n := minutes * rate
 	if n <= 0.0:
 		return
 	var spread := dial("dwell_spread_m", 0.22)
+	var sh := dial("dwell_shift_m", 0.0)
+	at += Vector2(rng.randfn(0.0, sh), rng.randfn(0.0, sh))
 	# Not every plant drawn (a long evening at the bar is hundreds): as many points as make the spread,
 	# each carrying its share.
-	var k := clampi(ceili(n), 1, 40)
+	# A share of them a step or two out and back (`dwell_reach_m`): the dish's skirt, so its edge fades.
+	var reach := dial("dwell_reach_m", spread)
+	var share := clampf(dial("dwell_reach_share", 0.0), 0.0, 1.0)
+	var k := clampi(ceili(n), 1, 48)
 	for i in k:
-		add(spec, level, size, at + Vector2(rng.randfn(0.0, spread), rng.randfn(0.0, spread)), n / float(k))
+		var r := reach if rng.randf() < share else spread
+		add(spec, level, size, at + Vector2(rng.randfn(0.0, r), rng.randfn(0.0, r)), n / float(k))
 
 
 # --- The bake ------------------------------------------------------------------------------------
