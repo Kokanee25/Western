@@ -281,7 +281,7 @@ spec["use_points"] = [
     {"id": "mourn_2", "use": "sit", "who": "anyone", "prop": "chair_3", "at": [2.75, FLOOR, 1.0], "look": [1.6, 2.8]},
     {"id": "view", "use": "stand", "who": "anyone", "at": [2.5, FLOOR, 3.3], "look": [1.6, 3.0], "_doc": "beside the bier"},
     {"id": "mourn_1", "use": "sit", "who": "anyone", "prop": "chair_4", "at": [0.55, FLOOR, 1.2], "look": [1.6, 2.8], "_doc": "the parlour's chairs round the walls (#1794: its chair, by the yard wall)"},
-    {"id": "families", "use": "sit", "who": "anyone", "prop": "settee", "at": [9.05, FLOOR, 1.72], "look": [7.75, 1.72], "_doc": "#1794: on the settee by the alley window, the casket before it"},
+    {"id": "families", "use": "sit", "who": "anyone", "prop": "settee", "at": [9.05, FLOOR, 1.72], "look": [7.3, 1.35], "_doc": "#1794: on the settee by the alley window, the open casket a metre before it (lengthways, so there's room for their knees)"},
     {"id": "bench", "use": "work", "who": "undertaker", "at": [by_bench(-0.25, 0.73)[0], FLOOR, by_bench(-0.25, 0.73)[1]], "look": by_bench(-0.3, -0.3), "tool": "bench", "_doc": "planing at the long bench, out in the workroom (#1675: off the front wall; west of the middle, clear of the carcass's east trestle)"},
     {"id": "lid", "use": "work", "who": "undertaker", "at": [3.2, FLOOR, 7.6], "look": [3.9, 7.6]},  # (#1511: the trestles moved to x 1.9; #1646: to 3.9, out of the lumber room)
     {"id": "carcass", "use": "work", "who": "undertaker", "at": [CARCASS_AT[0], FLOOR, CARCASS_AT[1] + 0.75], "look": [CARCASS_AT[0], CARCASS_AT[1]], "_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side; #1692: with them 0.7 m back)"},
@@ -622,8 +622,8 @@ U22_STEPS = [
      {"id": "chair_5", "kit": "chair", "at": [0.55, 0.0, 4.6], "facing": 150, "use": "a chair behind the bench, turned to the bier"}],
     # 4. The range's fine end, open: a rosewood casket on trestles along the street window (x 6.75-8.75), its lining seen from
     #    the street over the child's coffin; the order chair 8 cm back for it.
-    [{"id": "display_4", "kit": "trestles", "at": [7.75, 0.0, 1.45], "facing": 0},
-     {"id": "display_4_casket", "kit": "casket_open", "at": [7.75, TR, 1.45], "facing": 0, "use": "the best: a rosewood casket shown open, lined in satin"}],
+    [{"id": "display_4", "kit": "trestles", "at": [7.3, 0.0, 1.35], "facing": 90},
+     {"id": "display_4_casket", "kit": "casket_open", "at": [7.3, TR, 1.35], "facing": 90, "use": "the best: a rosewood casket shown open, lined in satin"}],
     # 5. The families' settee along the alley wall under its window (x 8.84-9.46, z 1.04-2.4), facing the casket's foot.
     [{"id": "settee", "kit": "settee", "at": [9.15, 0.0, 1.72], "facing": 270, "use": "a settee for the families"}],
     # 6. Its side table and lamp, at its end by the counter's.

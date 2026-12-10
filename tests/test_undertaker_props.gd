@@ -54,6 +54,15 @@ func test_the_hung_props_are_on_nails_and_their_files_load() -> void:
 		var def := PropKit.definition(id)
 		check(not def.is_empty() and def.members.size() > 0, "%s loads with members" % id)
 		check(def.has("hangs") and not (def.hangs.nails as Array).is_empty(), "%s hangs on a nail" % id)
+		# (#1794) A nail holds only what it goes through: one in front of the member (the drapes' pole
+		# 10 cm off the wall) holds nothing, and the prop falls as it's placed.
+		var p := PropKit.make(id)
+		add_child(p)
+		for n: Variant in def.get("hangs", {}).get("nails", []):
+			var at := PropKit.vec(n)
+			check(p.get_members().any(func(m: StructureMember) -> bool: return m.structure_aabb().grow(0.01).has_point(at)),
+					"%s's nail at %s goes into a member" % [id, at])
+		p.free()
 
 
 func test_the_batch_is_few_bodies_and_every_look_is_known() -> void:

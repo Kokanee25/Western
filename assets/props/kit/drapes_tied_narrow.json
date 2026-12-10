@@ -1,5 +1,5 @@
 {
-  "_doc": "Window drapes (#1794; Godey's and Peterson's on parlour drapery, the period's mourning customs): dark green wool rep on a walnut pole 1.05 m wide on two brackets 10 cm off the wall, falling 2.46 m, tied back to either side with cords and tassels, a black holland roller blind a third down the glass (the shop's 'black blinds half drawn'), so the street sees in. The cloth is drawn, not a member (a ball goes through it). Hung on two nails. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "_doc": "Window drapes (#1794; Godey's and Peterson's on parlour drapery, the period's mourning customs): dark green wool rep on a walnut pole 1.05 m wide on two brackets 10 cm off the wall, falling 2.46 m, tied back to either side with cords and tassels, a black holland roller blind a third down the glass (the shop's 'black blinds half drawn'), so the street sees in. The cloth is drawn, not a member (a ball goes through it). Hung on two nails (at the pole: its brackets carry it to the wall). 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
   "id": "drapes_tied_narrow",
   "kind": "members",
   "fixture": true,
@@ -61,12 +61,12 @@
       [
         -0.465,
         0.0,
-        0.004
+        0.1
       ],
       [
         0.465,
         0.0,
-        0.004
+        0.1
       ]
     ]
   },

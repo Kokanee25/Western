@@ -72,8 +72,8 @@ const VIEWS := {
 	"parlour_day": [Vector3(0.45, 2.75, 5.0), Vector3(2.6, 1.6, 0.6), 72.0, 14.0, true],
 	"parlour_late": [Vector3(0.45, 2.75, 5.0), Vector3(2.6, 1.6, 0.6), 72.0, 23.0, true],
 	"viewing_head": [Vector3(2.55, 2.75, 1.25), Vector3(1.4, 1.75, 4.1), 66.0, 20.0, true],
-	"families": [Vector3(5.3, 2.75, 0.75), Vector3(9.2, 1.75, 2.1), 70.0, 15.0, true],
-	"families_night": [Vector3(5.3, 2.75, 0.75), Vector3(9.2, 1.75, 2.1), 70.0, 21.0, true],
+	"families": [Vector3(6.2, 2.95, 2.7), Vector3(9.25, 1.55, 1.7), 66.0, 15.0, true],
+	"families_night": [Vector3(6.2, 2.95, 2.7), Vector3(9.25, 1.55, 1.7), 66.0, 21.0, true],
 	"street_window": [Vector3(7.95, 1.75, -3.2), Vector3(7.95, 1.95, 1.4), 50.0, 15.0, false],
 }
 

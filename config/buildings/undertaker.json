@@ -1318,10 +1318,10 @@
 				1.72
 			],
 			"look": [
-				7.75,
-				1.72
+				7.3,
+				1.35
 			],
-			"_doc": "#1794: on the settee by the alley window, the casket before it"
+			"_doc": "#1794: on the settee by the alley window, the open casket a metre before it (lengthways, so there's room for their knees)"
 		},
 		{
 			"id": "bench",
@@ -3440,21 +3440,21 @@
 					"id": "display_4",
 					"kit": "trestles",
 					"at": [
-						7.75,
+						7.3,
 						0.0,
-						1.45
+						1.35
 					],
-					"facing": 0
+					"facing": 90
 				},
 				{
 					"id": "display_4_casket",
 					"kit": "casket_open",
 					"at": [
-						7.75,
+						7.3,
 						0.56,
-						1.45
+						1.35
 					],
-					"facing": 0,
+					"facing": 90,
 					"use": "the best: a rosewood casket shown open, lined in satin"
 				},
 				{

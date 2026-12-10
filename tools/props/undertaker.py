@@ -1140,8 +1140,8 @@ def _drapes(id_):
     what = ("tied back to either side with cords and tassels, a black holland roller blind a third down the glass (the shop's 'black blinds half drawn'), so the street sees in"
             if tied else "drawn closed but for a hand's gap, a valance of black crepe along the pole (the house of grief keeps its blinds down while the dead lie in it)")
     look = "dark green wool rep" if tied else "black wool"
-    return prop(id_, "Window drapes (#1794; Godey's and Peterson's on parlour drapery, the period's mourning customs): %s on a walnut pole %.2f m wide on two brackets 10 cm off the wall, falling %.2f m, %s. The cloth is drawn, not a member (a ball goes through it). Hung on two nails. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % (look, W, drop, what),
-                [pole], wood="walnut", hangs={"nails": [[-W * 0.5 + 0.06, 0.0, 0.004], [W * 0.5 - 0.06, 0.0, 0.004]]}, drawn_bounds=True)
+    return prop(id_, "Window drapes (#1794; Godey's and Peterson's on parlour drapery, the period's mourning customs): %s on a walnut pole %.2f m wide on two brackets 10 cm off the wall, falling %.2f m, %s. The cloth is drawn, not a member (a ball goes through it). Hung on two nails (at the pole: its brackets carry it to the wall). 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py." % (look, W, drop, what),
+                [pole], wood="walnut", hangs={"nails": [[-W * 0.5 + 0.06, 0.0, DRAPE_OFF], [W * 0.5 - 0.06, 0.0, DRAPE_OFF]]}, drawn_bounds=True)
 
 
 def drapes_drawn_wide():
