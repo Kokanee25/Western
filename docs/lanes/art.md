@@ -20,9 +20,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   `painted_oxblood_batten` (few, old). Buildings take finishes by name. Floors and furniture (#825):
   `floor_fir_worn` FL1 (all ages; feet's wear from the building's traffic map), `furniture_oak` FN1 (all),
   `furniture_painted_pine` FN2 (new, few); `furniture_walnut` FN3 parked (top clouds, no walnut figure).
-- **Our own sky** (#918, under the real look; LAYOUT "src/render" "The real sky"): `RealSky`, physically based (sun,
-  moon by date with day 1 full, stars), lights the world from it, one sheet of cloud (`RealSky.set_coverage`), the far land.
-  Dials `config/looks/real_sky.json`. Weather (#947) is after the slice.
+- **Our own sky** (#918; LAYOUT "src/render" "The real sky"): `RealSky`, dials `config/looks/real_sky.json`. Weather (#947) after the slice.
 - **Over budget:** saloon B at night (#1799, GPU: bar room 4.36, gallery 4.60 at Sean's); the undertaker's embalming_shelves 9.6-11.8 (GPU).
 - **Goldens stale on main** (69 of 84 fail; the gun's pose): re-approve view by view, never in a blanket.
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
@@ -58,14 +56,13 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (`--room-light=off` the before), every spec with `light` fills from its own light (`RoomLight.SPEC_BOUNCE`). Traps: only the old SaloonBuilding has a `RoomHaze`; a lab render without
   `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` falls back to OpenGL quietly) and `material-layers.md` (one
   wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
-  M1 (#1631): `WearContext`; `wear_debug N` shows the masks. **M2 (#1556)** inside walls (`wl_walls`, `--wear-walls=off`, bridge `wear_gain`).
-  Sean's look on #1767. **M3 (#964) merged** (PR #1772): `wl_floor`, `wl_furniture_dust`, `wl_oak`, the wear atlas; plan map alone;
-  `--wear-m3=off` the before. **#1790 (floors stronger):** `config/wear_layers.json` `floors` m3 (on) | r1 | r2 (`--wear-floors=`), Sean's
-  pick open (#1811); r2 = lane dull, its core scoured (`wear_floor_core`), furniture's thin edge faces a reveal, `wl_furniture_hands`.
+  M1 (#1631) `WearContext`; **M2 (#1556)** inside walls (`wl_walls`, `--wear-walls=off`), Sean's look on #1767. **M3 (#964) merged** (PR #1772): `wl_floor`, `wl_furniture_dust`, `wl_oak`, the wear atlas; plan map alone;
+  `--wear-m3=off` the before. **Floors (#1790, #1818):** `config/wear_layers.json` `floors` m3 (on) | r1 | r2 | r3 (`--wear-floors=`); Sean's pick on #1834
+  (r3: boards each their own tone, LAYOUT "src/render"; the drawers' dashes were the oak's ray flakes).
   Trap: kit props share one town-wide material (`PropKit.lib_material`): no wear context reaches them (tops' dust, hands). **Footfall (#1760):** the floors' feet are baked
   from the town lived (`tools/footfall.sh`, ~2 min; re-run after rooms, furniture or routines change); the jail keeps the guess. Traps: scan_wood only (plaster's
-  rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader; a room on lavapipe is ~20 min a view
-  (the first compiles ~10 GB of variants): two software rounds, then the GPU.
+  rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader; a room on lavapipe ~20 min a view: panels on
+  software, rooms on the GPU (a pod may be 2x slower: ~45 min).
 
 - **Mixed widths** (#1707): an entry's `board_mix` (`PropKit.mixed_boards`). Trap: wider members overload floors; narrower overrun the hotel's 16k.
 - **Joints shut** (#1725): `joint_close`. Trap: a gap over 4 mm brings the moiré back (valley only).

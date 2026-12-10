@@ -474,7 +474,7 @@ void fragment() {
 			dhard = (wl_hardness(lp, mean) - wl_hardness(lm, mean)) / 0.0022;
 		}
 		// Layer 1: the oak's pores and rays (FN1).
-		wl_oak(col, rough, v_m, seed, hard, face);
+		wl_oak(col, rough, v_m, seed, hard, face, v_width);
 	}
 
 	// The large-scale layer, in the world's space: a wall's (along it, up) or a floor's plane.
@@ -834,7 +834,7 @@ void fragment() {
 	// (#1790: the floor's roughness whole from wl_floor, past the boards' rough_min: a satin oil off the path.)
 	float floor_rough = -1.0;
 	if (traffic_top && face < 0.5) {
-		floor_sheen = wl_floor(col, nrm, rough, v_world, tr, by_wall, wl_plan(v_world).r, hard, dhard, rfade, ag, v_across, seed, floor_rough);
+		floor_sheen = wl_floor(col, nrm, rough, v_world, tr, by_wall, wl_plan(v_world).r, hard, dhard, rfade, ag, v_across, seed, v_m.x, floor_rough);
 	} else if (!wear_m3 && traffic > 0.0 && floor_face && v_wnormal.y > 0.0 && bisect >= 9) {
 		wl_traffic_before(col, nrm, rough, tr, by_wall, ag, n2, v_across);
 	}

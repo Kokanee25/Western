@@ -11,6 +11,9 @@ history. Keep under ~10 KB. History to 2026-11-11: `docs/status/current-state-20
   louder running), hammer, reload (gate, cases knocked out as real brass, rounds in), a body down, cases and a
   dropped gun landing, glass underfoot (yours too); two room sizes (`RoomSmall` under 36 m², `Room` the bar
   room's). All synthesised stand-ins; Sean's listen in the C1 arena (Y in the valley) open. Recordings later.
+- **The saloon's murmur (#810)**: `RoomMurmur` (src/audio/room_murmur.gd): a bed at the men talking, up to three
+  loops, through GameAudio's walls; SynthSounds' `walla` a wordless stand-in till a recorded walla.
+  `GameAudio.walled` needs a wide thing between (a post or the stove pipe doesn't muffle a room).
 - Train: 18 of 20 sounds real recordings (`assets/audio/train/`, `CREDITS.md`), brakes synthesised.
 
 ## Open

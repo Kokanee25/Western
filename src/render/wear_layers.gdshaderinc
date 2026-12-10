@@ -788,6 +788,9 @@ uniform bool wear_floor_b = true;
 // How the scour takes the lane (#1790): 0 round 1 (the whole lane scoured pale), 1 round 2 (only its trodden core;
 // the whole lane dull). Sean's pick, #1790's issue.
 uniform float wear_floor_core : hint_range(0.0, 1.0) = 1.0;
+// #1818 (round 3, `--wear-floors=r3`): every board its own tone and wear, and the oak's flakes gone to their mean
+// before they're a pixel or two (the drawers' pale dashes at 5 m).
+uniform bool wear_floor_r3 = true;
 
 // An integer hash (PCG-style): the same on every triangle and GPU, unlike a sine on a lattice (#928's trap).
 float wl_ihash(vec2 c, float s) {
@@ -887,7 +890,7 @@ float wl_floor_m3(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world,
 }
 
 float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, float tr, float by_wall, float feet,
-		float hard, float dhard, float rfade, float ag, float across, float seed, out float froug) {
+		float hard, float dhard, float rfade, float ag, float across, float seed, float along, out float froug) {
 	if (!wear_floor_b) {
 		froug = -1.0;
 		return wl_floor_m3(col, nrm, rough, world, tr, by_wall, feet, hard, dhard, rfade, ag, across, seed);
@@ -905,6 +908,37 @@ float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, fl
 	vec3 brown = vec3(lt0) * vec3(1.12, 0.97, 0.76);
 	col = mix(col, brown, traffic * (0.32 + 0.25 * smoothstep(0.2, 1.0, ag) + 0.15 * (bk - 0.5)));
 	col *= 1.0 + 0.14 * traffic * (bk2 - 0.5);
+	// #1818, board to board (both judges, every round: "stained decking, one tone"): each board its own tone. Most
+	// within a few percent; one in five darker, soaked with more oil and dirt over the years; one in six paler and
+	// drier, sanded or scrubbed more; one in fifteen replaced, younger and warmer, its oil not yet gone brown. Soft
+	// along the board (the oil soaked in unevenly over a metre or two), so no board is a pasted rectangle; its sheen
+	// and its share of the path's wear its own too (below).
+	float bt = 0.0;
+	float brep = 0.0;
+	float bwear = 1.0;
+	if (wear_floor_r3) {
+		float b3 = wl_ihash(vec2(43.0, 11.0), seed);
+		float b4 = wl_ihash(vec2(5.0, 61.0), seed);
+		float b5 = wl_ihash(vec2(71.0, 23.0), seed);
+		float dark = smoothstep(0.78, 0.82, b4);
+		float pale = 1.0 - smoothstep(0.15, 0.19, b4);
+		// (GPU round 1, the judge: still one tone board to board at 1 and 5 m: a wider spread.)
+		bt = (b3 - 0.5) * 0.24 - dark * (0.26 + 0.16 * b3) + pale * (0.18 + 0.14 * b3);
+		float soft = texture(big_noise, vec2(along / 2.3 + seed * 5.3, seed * 1.7)).r;
+		bt *= 0.7 + 0.6 * soft;
+		bt *= traffic;
+		col *= 1.0 + bt;
+		// Dark boards a little warmer (the oil), pale ones drier, toward a straw grey.
+		col *= mix(vec3(1.0), bt < 0.0 ? vec3(1.04, 0.98, 0.9) : vec3(0.97, 1.0, 1.05), clamp(abs(bt) * 3.0, 0.0, 1.0));
+		// Each board's own hue too: some redder heart pine, some yellower fir.
+		float hb = (wl_ihash(vec2(29.0, 83.0), seed) - 0.5) * 0.12 * traffic;
+		col *= vec3(1.0 + hb, 1.0, 1.0 - hb);
+		brep = step(b5, 0.065) * traffic * smoothstep(0.2, 0.7, ag);
+		// (Software round 1: a whole replaced board orange read as a pasted rectangle: only a little warmer and paler.)
+		col = mix(col, col * vec3(1.08, 1.02, 0.93) * 1.06, brep * (0.6 + 0.4 * soft));
+		// (GPU round 1: from 0.7 the path on an old floor broke into dark blotches, read as stains.)
+		bwear = (0.85 + 0.3 * wl_ihash(vec2(13.0, 97.0), seed)) * (1.0 - 0.4 * brep);
+	}
 
 	// #1790: the path read from the doorway. `p` the walked path, graded at its edges (the plan's R is soft since
 	// #1789, so it starts low) and ragged by the atlas at two scales, never a stripe. Where feet don't go the boards
@@ -921,13 +955,15 @@ float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, fl
 
 	// 3. Abrasion: the path scoured to the bare wood, the soft wood worn below the hard.
 	// (Software round 1: blotched by the atlas at 1.3 m the path read as worn paint; a gentle unevenness only.)
-	float s = clamp(pc * (0.9 + 0.2 * a3.b), 0.0, 1.0);
+	float s = clamp(pc * (0.9 + 0.2 * a3.b) * bwear, 0.0, 1.0);
 	if (s > 0.001) {
 		float lt = dot(col, vec3(0.3, 0.59, 0.11));
 		// (Software round 1: a grey-white; scoured fir is a warm pale tan, its latewood a darker brown.)
 		vec3 bare = mix(lt * vec3(1.26, 1.0, 0.68) * 1.25 + vec3(0.016, 0.011, 0.004), lt * vec3(1.24, 1.0, 0.7) * 1.12 + vec3(0.012, 0.008, 0.003), wear_floor_core);
 		// The soft earlywood scoured to the bare tan; the hard latewood keeps some old oil, so the grain stands out.
-		col = mix(col, bare, mix(0.85, 0.7, wear_floor_core) * s * (1.0 - 0.45 * hard));
+		// (#1818, software round 1: halfway, the lane still a pale haze on a few years' floor; Sean: the dullness matters
+		// more than a paler path. Round 3 scours its colour a little less.)
+		col = mix(col, bare, mix(0.85, 0.7, wear_floor_core) * (wear_floor_r3 ? 0.8 : 1.0) * s * (1.0 - 0.45 * hard));
 		// A little brown dirt in the hollows (the soft wood), most at the path's edges.
 		col *= mix(vec3(1.0), vec3(0.93, 0.9, 0.85), (1.0 - hard) * s * (1.0 - smoothstep(0.4, 0.9, p)));
 		// The relief: about 0.3 mm between the hard and the soft, fading as the grain gets finer than a pixel.
@@ -960,13 +996,15 @@ float wl_floor(inout vec3 col, inout vec3 nrm, inout float rough, vec3 world, fl
 	// (Software round 1: at 1.3 times the boards' specular and 0.64 rough the oil took the sky's blue over the whole
 	// floor; a low satin, the path's dullness the contrast.)
 	float r_oil = 0.7 + 0.16 * a3.g + 0.12 * (bk - 0.5) + 0.1 * (a1.r - 0.5) + 0.05 * agk;
+	// (#1818: the dark boards hold more oil, a little glossier; the pale ones drier; a replaced one a fresh satin.)
+	r_oil += 0.35 * bt - 0.08 * brep;
 	r_oil = mix(r_oil, 0.86, 0.6 * by_wall);
 	float r_path = mix(0.98, 0.92, hard);
 	froug = mix(r_oil, r_path, max(s, 0.9 * p));
 	froug = mix(froug, 1.0, clamp(max(m4, j4), 0.0, 1.0) * 0.45);
 	froug = mix(froug, 1.0, d7 * 0.85);
 	froug = clamp(froug, 0.3, 1.0);
-	float sheen = (0.95 + 0.7 * (a3.r - 0.5) + 0.35 * (bk2 - 0.5)) * (1.0 - 0.35 * by_wall);
+	float sheen = (0.95 + 0.7 * (a3.r - 0.5) + 0.35 * (bk2 - 0.5) - 1.2 * bt + 0.25 * brep) * (1.0 - 0.35 * by_wall);
 	sheen *= 1.0 - 0.85 * max(s, 0.9 * p);
 	sheen *= 1.0 - 0.8 * d7;
 	sheen *= 1.0 - 0.5 * clamp(max(m4, j4), 0.0, 1.0);
@@ -1004,7 +1042,7 @@ float wl_furniture_hands(vec3 world) {
 
 // Layer 1: the oak's pores and rays, on a board's faces (`m` metres along and across it, `seed` the board's). `hard`
 // as above: the pores lie in the earlywood. Each mark fades to its mean darkening as it gets under a pixel.
-void wl_oak(inout vec3 col, inout float rough, vec2 m, float seed, float hard, float face) {
+void wl_oak(inout vec3 col, inout float rough, vec2 m, float seed, float hard, float face, float width) {
 	if (!wear_m3 || face > 0.5 || (pores <= 0.0 && ray_fleck <= 0.0)) {
 		return;
 	}
@@ -1041,7 +1079,10 @@ void wl_oak(inout vec3 col, inout float rough, vec2 m, float seed, float hard, f
 	}
 	// Rays: a quartersawn board (about two in five) shows flakes, pale and lustrous, 6-25 mm long; a flatsawn one
 	// short dark ticks across its figure.
-	if (ray_fleck > 0.0) {
+	// (#1818 round 1, the judge: pale dashed lines along every drawer rail at 1.5 m: a rail's few centimetres held a
+	// flake or two across, a row of dashes. Rails and stiles under 6 cm are flatsawn stock, no flakes.)
+	float rays = ray_fleck * (wear_floor_r3 ? smoothstep(0.045, 0.08, width) : 1.0);
+	if (rays > 0.0) {
 		bool quarter = wl_ihash(vec2(3.0, 5.0), seed) < 0.6;
 		vec2 cs = quarter ? vec2(0.05, 0.01) : vec2(0.005, 0.0016);
 		vec2 pm = m / cs;
@@ -1056,12 +1097,19 @@ void wl_oak(inout vec3 col, inout float rough, vec2 m, float seed, float hard, f
 				: vec2(0.16 + 0.12 * wl_ihash(c, seed + 0.6), 0.12);
 		float d = length((f - o * vec2(0.4, 0.3)) / r);
 		float edge = 0.75 + 0.25 * texture(wear_atlas, m * 4.0 + seed).g;
-		float fade = smoothstep(0.6, 1.6, max(fw.x / (cs.x * r.x * 2.0), fw.y / (cs.y * r.y * 2.0)));
+		float px = max(fw.x / (cs.x * r.x * 2.0), fw.y / (cs.y * r.y * 2.0));
+		float fade = smoothstep(0.6, 1.6, px);
+		// (#1818: a flake a pixel or two high still drew at half strength, a row of pale dashes along the drawers' rails
+		// at 5 m, FN1_few_P_far.png 60 60 345 40. Whole only when it's four pixels across, its mean by one and a half.)
+		if (wear_floor_r3) {
+			fade = smoothstep(0.25, 0.7, px);
+		}
 		float fl = here * (1.0 - smoothstep(edge * 0.8, edge, d));
 		float mean = (quarter ? 0.2 : 0.3) * 0.25;
-		float k = mix(fl, mean, fade) * ray_fleck;
+		float k = mix(fl, mean, fade) * rays;
 		if (quarter) {
-			col = mix(col, col * vec3(1.38, 1.32, 1.16), k);
+			// (#1818: softer in round 3, the judge's "even fleck stipple".)
+			col = mix(col, col * (wear_floor_r3 ? vec3(1.24, 1.2, 1.1) : vec3(1.38, 1.32, 1.16)), k);
 			rough = mix(rough, rough * 0.7, k);
 		} else {
 			col *= 1.0 - 0.4 * k;

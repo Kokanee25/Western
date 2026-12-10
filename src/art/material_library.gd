@@ -143,7 +143,8 @@ static func apply(m: ShaderMaterial, e: Dictionary, age: float, role: StringName
 	m.set_shader_parameter("wear_m3", not m3_off)
 	var fl := floors_look()
 	m.set_shader_parameter("wear_floor_b", fl != "m3")
-	m.set_shader_parameter("wear_floor_core", 0.0 if fl == "r1" else 1.0)
+	m.set_shader_parameter("wear_floor_core", {"r1": 0.0, "r3": 0.5}.get(fl, 1.0))
+	m.set_shader_parameter("wear_floor_r3", fl == "r3")
 
 
 ## `-- --wear-m3=off`: the floors and furniture as before M3 (the before of its before-and-after, #964).
