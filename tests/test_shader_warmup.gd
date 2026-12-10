@@ -56,3 +56,117 @@ func test_builds_every_thing() -> void:
 	await process_frames(2)
 	world.queue_free()
 	await process_frames(2)
+
+
+## A wall with a board (voxelised where the plugin is), its posts and a pane, and the warm-up's
+## things built beside it: [world, wall, warm-up].
+func _wall() -> Array:
+	var world := Node3D.new()
+	add_child(world)
+	var wall := Structure.new()
+	wall.structure_id = &"wall"
+	world.add_child(wall)
+	wall.add_member("post_l", &"post", &"framing", Vector3(0.1, 2.0, 0.1), Vector3(-0.55, 1.0, 0.0))
+	wall.add_member("post_r", &"post", &"framing", Vector3(0.1, 2.0, 0.1), Vector3(0.55, 1.0, 0.0))
+	wall.add_member("board", &"board", &"weathered_pine", Vector3(1.2, 0.15, 0.022), Vector3(0.0, 1.0, 0.061))
+	wall.add_member("pane", &"glass", &"glass", Vector3(0.5, 0.5, 0.004), Vector3(0.0, 1.5, 0.061))
+	wall.infer_supports()
+	await physics_frames(2)
+	var cam := Camera3D.new()
+	world.add_child(cam)
+	var w := ShaderWarmup.new()
+	world.add_child(w)
+	w.global_position = Vector3(0, 0, -5)
+	w.build(world, cam)
+	return [world, wall, w]
+
+
+## What's drawn under `root` that the warm-up didn't draw (draw keys).
+func _unwarmed(root: Node, warm: Dictionary) -> Array:
+	var out := []
+	for k in ShaderWarmup.draw_keys(root):
+		if not warm.has(k):
+			out.append(k)
+	return out
+
+
+## The wall shot (#1624): a board's first carve draws the plugin's meshes (the board left and the
+## fresh wood inside) in a layout no member at rest has; the warm-up draws a carve the same way.
+func test_a_carve_is_warmed() -> void:
+	if not StructureMember.voxels_available():
+		return  # (no plugin: holes are drawn on the member's own mesh, which is warmed)
+	var made: Array = await _wall()
+	var wall := made[1] as Structure
+	var warm := ShaderWarmup.draw_keys(made[2])
+	var board := wall.get_node("board") as StructureMember
+	board.carve_hit(Vector3(0.1, 1.0, 0.2), Vector3(0.1, 1.0, -0.1), true, Vector3.BACK, 0.006, 60.0, 0.0)
+	var works := wall.get_node_or_null(^"VoxelWorks") as VoxelWorks
+	if works:
+		works.finish()
+	await physics_frames(2)
+	check(board.get_node_or_null(^"Piece0/Carved") != null or not board.find_children("Carved", "", true, false).is_empty(),
+			"the board was carved (the plugin's meshes are drawn)")
+	var left := _unwarmed(board, warm)
+	check(left.is_empty(), "a carved board draws only what the warm-up drew: %s" % [left])
+	(made[0] as Node).queue_free()
+	await process_frames(2)
+
+
+## The blast (#1624): a pane's shards are drawn as the warm-up drew them.
+func test_glass_shards_are_warmed() -> void:
+	var made: Array = await _wall()
+	var wall := made[1] as Structure
+	var warm := ShaderWarmup.draw_keys(made[2])
+	var pane := wall.get_node("pane") as StructureMember
+	pane.shatter(pane.global_position, Vector3.BACK)
+	await physics_frames(6)
+	var shards := (made[0] as Node).find_children("*", "MeshInstance3D", true, false).filter(
+			func(n: Node) -> bool: return not (made[2] as Node).is_ancestor_of(n) and n.get_parent() is RigidBody3D)
+	check(not shards.is_empty(), "the pane broke into shards")
+	for s: Node in shards:
+		var left := _unwarmed(s, warm)
+		check(left.is_empty(), "a shard draws only what the warm-up drew: %s" % [left])
+	(made[0] as Node).queue_free()
+	await process_frames(2)
+
+
+## What the warm-up drew stays warm (#1624): one material of each kind it drew is kept for the game
+## (a shader's pipelines go with it, and a built-in material's shader with its last material).
+func test_what_it_drew_is_kept() -> void:
+	var made: Array = await _wall()
+	var w := made[2] as ShaderWarmup
+	var keep := {}
+	ShaderWarmup.draw_keys(w, true, keep)
+	var mats := {}
+	for g in w.find_children("*", "GeometryInstance3D", true, false):
+		for m: Material in ShaderWarmup._materials_of(g):
+			mats[ShaderWarmup.mat_key(m)] = true
+	check(mats.size() >= 20, "the warm-up drew many materials (%d)" % mats.size())
+	for k in mats:
+		check(keep.has(k), "a material of the kind %s is kept" % k)
+	(made[0] as Node).queue_free()
+	await process_frames(3)
+	for k in keep:
+		check(is_instance_valid(keep[k]), "%s outlives what drew it" % k)
+
+
+## Every script that fades a drawn thing by its node's transparency is in ShaderWarmup.FADES (a
+## faded surface has its own pipelines: #1624's first shot compiled 3 on the muzzle flash's fade).
+func test_every_fade_is_listed() -> void:
+	var stack: Array[String] = ["res://src"]
+	var re := RegEx.create_from_string("(^|[\\s(.])(mi|_star|f|[a-z_]+)\\)?\\.transparency = |^\\s*transparency = ")
+	while not stack.is_empty():
+		var dir: String = stack.pop_back()
+		for d in DirAccess.get_directories_at(dir):
+			stack.append(dir.path_join(d))
+		for f in DirAccess.get_files_at(dir):
+			if not f.ends_with(".gd"):
+				continue
+			var path := dir.path_join(f)
+			for line in FileAccess.get_file_as_string(path).split("\n"):
+				if not re.search(line) or "BaseMaterial3D" in line or "TRANSPARENCY_" in line or "mat" in line.to_lower():
+					continue
+				check(ShaderWarmup.FADES.has(path), "%s fades a node (%s): warm it in ShaderWarmup and list it in FADES" % [path, line.strip_edges()])
+				break
+	for path: String in ShaderWarmup.FADES:
+		check(ResourceLoader.exists(path), "FADES names %s, which is gone" % path)

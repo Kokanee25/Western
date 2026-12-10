@@ -2,13 +2,14 @@
 @start --size=960x540
 wait 2
 st_start
-st_mark burst1
+st_mark burst
 st_try burst
 wait 3
-st_mark burst2
-st_try burst
+st_mark burst_through
+st_try burst_through
+wait 3
+st_mark burst_new
+st_try burst_new
 wait 3
 st_stop 16.7
-st_warmup
-st_new
 @stop

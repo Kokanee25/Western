@@ -58,6 +58,14 @@ const EFFECT_SOURCES := {
 ## pipeline. (Decals don't: they're drawn in the scene shader's own decal path.)
 const EFFECT_MAKERS := ["GPUParticles3D.new()", "CPUParticles3D.new()", "ParticleProcessMaterial.new()",
 		"FogVolume.new()", "FogMaterial.new()"]
+## Every script that fades a drawn thing by its node's `transparency` (Godot draws a faded surface
+## with its own pipelines, so a fade's first frame compiles if nothing faded was drawn before), and
+## how it's warmed. test_shader_warmup fails on one not listed.
+const FADES := {
+	"res://src/weapons/muzzle_flash.gd": "a MuzzleFlash fired and half faded (#1624: the first shot's 3 pipelines)",
+	"res://src/train/engine_model.gd": "not warmed: the train's smoke puffs (the valley's; not measured, the town has no train)",
+	"res://src/bodies/human_body.gd": "not warmed: X-ray, a debug view",
+}
 ## What's drawn, kind by kind ("world": nothing, the world's own first frames).
 const KINDS := ["world", "shaders", "effects", "members", "breakage"]
 ## Frames drawn at least for each kind, and the most (a pipeline is asked for as a surface is first
@@ -283,6 +291,7 @@ func _effects(world: Node3D, camera: Camera3D, at: Vector3) -> void:
 	add_child(mf)
 	mf.position = _spot(60)
 	mf.fire()
+	mf.step(MuzzleFlash.FLAME_TIME * 0.5)  # (half faded: a faded surface has its own pipelines)
 	_keep(mf)
 	# Blood: a burst of drops (trails), a jet's drops, a splat's decal.
 	_keep(_last_child(world, func() -> void: Blood.burst(world, at, Vector3.UP, 4, 0.5)))
@@ -421,7 +430,6 @@ func _members() -> void:
 		draws.append([mesh, PixelArt.hole_material(own), false])
 		draws.append([mesh, member._fresh_material(), false])
 		draws.append([mesh, Structure.char_material(Vector2(0.5, 0.5)), true])
-		draws.append_array(_carved(member))
 	if batch_mesh and batch_mesh is ArrayMesh:
 		# A batch with a burning member in it is built with each vertex's place in CUSTOM2
 		# (Structure's batches): its own vertex layout, its own material and the char over it.
@@ -444,36 +452,6 @@ func _members() -> void:
 			continue
 		_at(d[0], d[1], i, d[2])
 		i += 1
-
-
-## A member shot through, as a voxelised member's first hit draws it (StructureMember.carve_hit ->
-## apply_voxel_mesh): its own VoxelMember carved by the native plugin, the board left (its own
-## material, and the wood library's that a framed board takes) and the fresh wood inside it, in the
-## layout the plugin's meshes have (a member at rest is a box or in a batch: #1624's wall shot made
-## 6 pipelines here). [mesh, material, overlay] each; none without the plugin.
-func _carved(member: StructureMember) -> Array:
-	if not StructureMember.voxels_available():
-		return []
-	var t := StructureMember.voxel_damage_tuning()
-	var vox: Object = ClassDB.instantiate(&"VoxelMember")
-	vox.setup(member.size, t.cells_per_metre, t.max_voxels, member.is_masonry())
-	var a := Vector3(0.0, 0.0, -member.size.z)
-	var b := Vector3(0.0, 0.0, member.size.z)
-	var r := minf(member.size.x, member.size.y) * 0.2
-	var out: Array = []
-	if int(vox.carve(a, b, r, 0.0, 1, t.ragged, t.flare, -1 if member.is_masonry() else member.axis_index(),
-			t.grain_split, t.island_max, 0)) > 0 and vox.start_mesh():
-		vox.wait()
-		var m: Array = vox.take_mesh()
-		if m.size() >= 2 and not (m[0] as Array).is_empty():
-			var board := MemberMesh.made(m[0])
-			out.append([board, member.drawn_material(), false])
-			out.append([board, WoodMaterials.get_material(member.drawn_wood(), hash(member.member_id)), false])
-		if m.size() >= 2 and not (m[1] as Array).is_empty():
-			var inner := ArrayMesh.new()
-			inner.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m[1])
-			out.append([inner, member._fresh_material(), false])
-	return out
 
 
 ## What breaks in play and is drawn in a layout nothing at rest has: glass shards (a pane's, as

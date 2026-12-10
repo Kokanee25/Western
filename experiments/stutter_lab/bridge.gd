@@ -65,7 +65,7 @@ func _process(_delta: float) -> void:
 					_new[_mark] = (_new.get(_mark, []) as Array) + [key + " (added)"]
 	_added.clear()
 	var snap := {}
-	for g in street.find_children("*", "GeometryInstance3D", true, false):
+	for g in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
 		var k := ShaderWarmup.draw_keys(g, false)
 		if k.is_empty():
 			continue
@@ -73,13 +73,15 @@ func _process(_delta: float) -> void:
 		snap[g.get_instance_id()] = line
 		if _snap.has(g.get_instance_id()) and _snap[g.get_instance_id()] != line:
 			keys["CHANGED %s @%s" % [line, g.name]] = true
+		elif not _snap.is_empty() and not _snap.has(g.get_instance_id()):
+			keys["SHOWN %s @%s/%s" % [line, g.get_parent().name, g.name]] = true
 	_snap = snap
 	_recent.append(keys.keys())
 	if _recent.size() > 3:
 		_recent.pop_front()
 	if d.has("surface") or d.has("mesh"):
 		# What's new in the whole street this frame (a mesh or material changed on a node already there).
-		for key in ShaderWarmup.draw_keys(street):
+		for key in ShaderWarmup.draw_keys(get_tree().root):
 			if not _seen.has(key):
 				_seen[key] = true
 				_new[_mark] = (_new.get(_mark, []) as Array) + [key + " (changed)"]
@@ -87,7 +89,7 @@ func _process(_delta: float) -> void:
 		for r: Array in _recent:
 			for k in r:
 				near[k] = true
-		_blame.append({"mark": _mark, "compiles": d, "added": near.keys().slice(0, 30)})
+		_blame.append({"mark": _mark, "compiles": d, "added": near.keys().slice(0, 200)})
 	_frames.append({"ms": (now - _last_us) / 1000.0, "mark": _mark, "after": Engine.get_process_frames() - _mark_at, "compiles": d})
 	_last_us = now
 
@@ -169,11 +171,42 @@ func _cmd_st_stop(a: Array) -> Dictionary:
 
 
 func _cmd_st_try(a: Array) -> Dictionary:
-	var cam := get_viewport().get_camera_3d()
+	var cam := (street as Node).get_viewport().get_camera_3d()
 	var at := cam.global_position - cam.global_basis.z * 3.0
 	match String(a[0]) if a.size() > 0 else "burst":
 		"burst":
 			ImpactEffects.burst(street, at, Vector3.UP, Color(0.62, 0.5, 0.36), 10, 2.5, 0.045)
+		"burst_through":  # (the far side's, a ball through a board)
+			ImpactEffects.burst(street, at, Vector3.UP, Color(0.66, 0.54, 0.38), 8, 3.0, 0.04)
+		"burst_new":  # (a colour and size never made)
+			ImpactEffects.burst(street, at, Vector3.UP, Color(0.1, 0.2, 0.3), 8, 1.0, 0.033)
+		"smoke_own":
+			GunSmoke.spawn(street, at, -cam.global_basis.z, 1.0, true)
+		"flash_light":
+			ImpactEffects.muzzle_flash(street, at, false)
+		"vm_flash":
+			for vm in get_tree().root.find_children("*", "RevolverViewmodel", true, false):
+				(vm as RevolverViewmodel).flash.fire()
+		"shot_event":
+			Events.shot_fired.emit(at, -cam.global_basis.z, get_tree().get_first_node_in_group(&"player"))
+		"hit_fx", "carve", "dent":  # (on the member under the crosshair)
+			var q := PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position - cam.global_basis.z * 60.0)
+			q.collision_mask = Layers.WORLD
+			var hit := World.space(street).intersect_ray(q)
+			if hit.is_empty() or not hit.collider is StructureMember:
+				return {"ok": false, "error": "no member ahead", "hit": str(hit.get("collider"))}
+			var m := hit.collider as StructureMember
+			var p: Vector3 = hit.position
+			var d := -cam.global_basis.z
+			match String(a[0]):
+				"hit_fx":
+					Events.bullet_hit.emit({"position": p, "normal": hit.normal, "collider": m, "direction": d,
+							"penetrated": true, "surface": &"wood"})
+				"carve":
+					m.carve_hit(p, p + d * 0.1, true, d, 0.0057, 80.0, 0.0)
+				"dent":
+					Dents.dent(m, p, 40.0, d)
+			return {"member": str(m.get_path())}
 	return {"at": at}
 
 
