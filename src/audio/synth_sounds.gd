@@ -148,6 +148,7 @@ static func _make(id: StringName) -> AudioStreamWAV:
 			samples = _glance(rng, StringName(String(id).trim_prefix("glance_")))
 		&"laugh_0", &"laugh_1", &"laugh_2": samples = _laugh(rng, int(String(id).right(1)))
 		&"cough": samples = _cough(rng)
+		&"walla": samples = _walla(rng)
 		&"glass_down": samples = _glass_down(rng)
 		&"case_boards", &"case_dirt": samples = _case_lands(rng, id == &"case_boards")
 		&"body_fall_boards", &"body_fall_dirt": samples = _body_falls(rng, id == &"body_fall_boards")
@@ -156,7 +157,7 @@ static func _make(id: StringName) -> AudioStreamWAV:
 		_: samples = _clicks(rng, [0.0], 2000.0, 0.3)
 	var rate := HI_RATE if id in HI else RATE
 	var wav := _to_wav(_no_sub_bass(samples, rate), rate)
-	if id in [&"fire", &"fuse", &"ringing", &"fire_crackle", &"fire_roar"]:
+	if id in [&"fire", &"fuse", &"ringing", &"fire_crackle", &"fire_roar", &"walla"]:
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		wav.loop_end = samples.size()
 	return wav
@@ -662,6 +663,78 @@ static func _laugh(rng: RandomNumberGenerator, which: int) -> PackedFloat32Array
 		y2[1] = y2[0]
 		y2[0] = b
 		out[i] = a + 0.6 * b
+	return _normalise(out, 0.5)
+
+
+## A room's talk heard as a bed (#810: "the murmur stays a bed": nobody can tell who's murmuring), a
+## stand-in till a recorded walla (the listening board, #807): `voices` men talking at once, each in
+## phrases of syllables (a pulse train at his own pitch, falling through the phrase, through two mouth
+## resonances that move vowel to vowel, a breath of consonant at some onsets) with pauses between. No
+## word in it. Ten seconds, loops (its end cross-faded into its start). RoomMurmur places it at the
+## men talking in a room. (The vowels' formants from Peterson & Barney 1952, men's averages.)
+static func _walla(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	var fade := int(RATE * 0.4)
+	var n := int(RATE * 10.0) + fade
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var vowels := [[730.0, 1090.0], [530.0, 1840.0], [270.0, 2290.0], [570.0, 840.0], [440.0, 1020.0],
+			[660.0, 1720.0], [490.0, 1350.0], [300.0, 870.0]]
+	for v in 7:
+		var f0 := rng.randf_range(92.0, 138.0)
+		var gain := rng.randf_range(0.45, 1.0)
+		var t := rng.randf_range(0.0, 1.2)
+		var phase := 0.0
+		var y1 := [0.0, 0.0]
+		var y2 := [0.0, 0.0]
+		var lp := 0.0
+		while t < float(n) / RATE:
+			var phrase := rng.randf_range(0.9, 2.8)
+			var syl := rng.randf_range(0.17, 0.26)
+			var count := maxi(2, int(phrase / syl))
+			var lift := rng.randf_range(1.05, 1.25)  # a phrase starts up and falls
+			var fa: Array = vowels[rng.randi() % vowels.size()]
+			for k in count:
+				var fb: Array = vowels[rng.randi() % vowels.size()]
+				var i0 := int(t * RATE)
+				var len := int(syl * rng.randf_range(0.8, 1.2) * RATE)
+				var stress := rng.randf_range(0.55, 1.0)
+				var fric := rng.randf() < 0.35
+				var c1 := _resonator(float(fa[0]), 90.0)
+				var c2 := _resonator(float(fa[1]), 130.0)
+				var c1b := _resonator(float(fb[0]), 90.0)
+				var c2b := _resonator(float(fb[1]), 130.0)
+				for j in len:
+					var i := i0 + j
+					if i >= n:
+						break
+					var u := float(j) / len
+					var env := smoothstep(0.0, 0.18, u) * (1.0 - smoothstep(0.62, 1.0, u)) * stress
+					var f := f0 * lerpf(lift, 0.92, float(k) / count) * (1.0 + 0.06 * sin(PI * u))
+					phase = fmod(phase + f / RATE, 1.0)
+					var src := (2.0 * phase - 1.0) * env
+					var hiss := 0.0
+					if fric and u < 0.2:
+						var w := rng.randf_range(-1.0, 1.0)
+						lp += (w - lp) * 0.5
+						hiss = (w - lp) * 0.5 * (1.0 - u / 0.2)
+					# The vowel glides to the next across the syllable.
+					var m := smoothstep(0.3, 1.0, u)
+					var a: float = lerpf(float(c1[0]), float(c1b[0]), m) * src + lerpf(float(c1[1]), float(c1b[1]), m) * y1[0] \
+							+ lerpf(float(c1[2]), float(c1b[2]), m) * y1[1]
+					y1[1] = y1[0]
+					y1[0] = a
+					var b: float = lerpf(float(c2[0]), float(c2b[0]), m) * src + lerpf(float(c2[1]), float(c2b[1]), m) * y2[0] \
+							+ lerpf(float(c2[2]), float(c2b[2]), m) * y2[1]
+					y2[1] = y2[0]
+					y2[0] = b
+					out[i] += (a + 0.5 * b + hiss) * gain
+				t += float(len) / RATE
+				fa = fb
+			t += rng.randf_range(0.25, 1.3)  # a breath, a listen
+	for i in fade:
+		var w := float(i) / fade
+		out[i] = out[i] * w + out[n - fade + i] * (1.0 - w)
+	out.resize(n - fade)
 	return _normalise(out, 0.5)
 
 

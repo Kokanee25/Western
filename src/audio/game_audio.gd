@@ -18,6 +18,8 @@ const SLAP_REACH := 35.0
 ## The ears are this much nearer than the source before a wall between counts (the shooter's own
 ## gun is never behind his hat brim).
 const WALL_MARGIN := 0.4
+## A wall is wider than this each side of the line to a sound (a post or a pipe isn't): see `walled`.
+const SIDE_M := 0.4
 
 static var _tuning: SoundTuning
 static var _on := true
@@ -290,6 +292,14 @@ static func _level(unit_size: float, volume_db: float, max_db: float, d: float) 
 	return minf(linear_to_db(unit_size / maxf(d, 0.01)) + volume_db, max_db)
 
 
+## How loud a placed sound is at `ears` (dB): Godot's inverse distance and its volume, less the wall's
+## `wall_db` on a muffled bus (the wall's low pass and the air's high shelf not counted). What the
+## tests measure a sound by as you walk to it (#810: the saloon's talk building down the street).
+static func heard_db(p: AudioStreamPlayer3D, ears: Vector3) -> float:
+	var l := _level(p.unit_size, p.volume_db, p.max_db, p.global_position.distance_to(ears))
+	return l + (t().wall_db if String(p.bus).ends_with("Muffled") else 0.0)
+
+
 ## The ears: the current AudioListener3D of the host's viewport, else its camera.
 static func ears_of(host: Node) -> Node3D:
 	var vp := host.get_viewport()
@@ -328,12 +338,25 @@ static func room(world: Node3D, at: Vector3) -> StringName:
 	return &"small" if (float(d[0]) + float(d[1])) * (float(d[2]) + float(d[3])) < t().small_room_m2 else &"big"
 
 
-## Something solid between the ears and the sound (more than a hand's breadth short of it).
+## Something solid between the ears and the sound (more than a hand's breadth short of it), and
+## wide: a wall, not a post, a stove pipe or a lamp's bracket (#810: the bar room's stove pipe muffled
+## the whole room from its doorway). Sound bends round a thing narrower than its long waves, so the
+## line is walled only if the lines to `SIDE_M` either side of the sound are blocked too.
 ## `exclude`: bodies looked past (a moving source's own: the train's cars).
 static func walled(world: Node3D, ears: Vector3, at: Vector3, exclude: Array[RID] = []) -> bool:
 	if ears.distance_to(at) < WALL_MARGIN * 2.0:
 		return false
-	var hit := _ray(World.space(world), ears, at, exclude)
+	var space := World.space(world)
+	if not _blocked(space, ears, at, exclude):
+		return false
+	var side := (at - ears).cross(Vector3.UP).normalized() * SIDE_M
+	if side == Vector3.ZERO:
+		return true
+	return _blocked(space, ears, at + side, exclude) and _blocked(space, ears, at - side, exclude)
+
+
+static func _blocked(space: PhysicsDirectSpaceState3D, ears: Vector3, at: Vector3, exclude: Array[RID]) -> bool:
+	var hit := _ray(space, ears, at, exclude)
 	return not hit.is_empty() and (hit.position as Vector3).distance_to(at) > WALL_MARGIN
 
 

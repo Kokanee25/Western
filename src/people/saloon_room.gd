@@ -59,6 +59,8 @@ var _entered_at := -INF
 var _drop_at := -INF
 var _by_bar := 0.0
 var _glass_day := -1
+## The room's murmur (#810: the bed under the bits; RoomMurmur), with `murmur` in the data.
+var murmur: RoomMurmur
 var glass: Node3D  # a real GlassProp since #1292 (BarService.give_glass); a stand-in cylinder without the bar's service
 ## The room's box on its floor: its corner and two sides (world); saloon B's bar room.
 var _o := Vector3.ZERO
@@ -100,7 +102,11 @@ func _build() -> void:
 		_ax = folk.lot_point(lot, float(r[2]), float(r[1])) - _o
 		_bx = folk.lot_point(lot, float(r[0]), float(r[3])) - _o
 	if bool((d.get("sounds", {}) as Dictionary).get("on", true)) and GameAudio.enabled():
-		SynthSounds.warm([&"laugh_0", &"laugh_1", &"laugh_2", &"cough", &"glass_down"])
+		SynthSounds.warm([&"laugh_0", &"laugh_1", &"laugh_2", &"cough", &"glass_down", &"walla"])
+	# The murmur (#810): a bed placed at the men talking, heard through the walls down the street.
+	if d.has("murmur"):
+		murmur = RoomMurmur.new(self, d.murmur)
+		folk.add_child.call_deferred(murmur)
 
 
 ## Is `at` in the room (`margin` m round it)?
@@ -120,7 +126,6 @@ static func _in_box(at: Vector3, o: Vector3, ax: Vector3, bx: Vector3, margin: f
 
 func centre() -> Vector3:
 	return _o + (_ax + _bx) * 0.5
-
 
 func open() -> bool:
 	var h: Array = d.get("hours", [17.0, 3.0])
@@ -181,6 +186,8 @@ func step(delta: float) -> void:
 		return
 	_clock += delta
 	since_trouble += delta
+	if murmur != null and is_instance_valid(murmur) and murmur.is_inside_tree():
+		murmur.step(delta)
 	_acc += delta
 	if _acc < _n("every_s", 1.0):
 		return
@@ -368,7 +375,8 @@ func _hand_out() -> void:
 			continue
 		var who: Array[StringName] = []
 		for id: StringName in ins:
-			if can_do(id) and _fits(id, b.get("from", [])) and _may_again(k, id):
+			if can_do(id) and _fits(id, b.get("from", [])) and _may_again(k, id) \
+					and (not b.has("company_m") or company(id, float(b.company_m)) > 0):
 				who.append(id)
 		if not who.is_empty():
 			can[k] = who
@@ -380,8 +388,37 @@ func _hand_out() -> void:
 		x -= float(bits[k].get("weight", 1.0))
 		if x <= 0.0:
 			var who: Array = can[k]
-			start(k, who[rng.randi() % who.size()])
+			start(k, _pick(who, float(bits[k].get("by_drink", 0.0))))
 			return
+
+
+## One of `who`, the drunker likelier by `by_drink` (weight 1 + by_drink x his drink, 0-1: #810, the
+## laughs driven by drink).
+func _pick(who: Array, by_drink: float) -> StringName:
+	var total := 0.0
+	var w: Array[float] = []
+	for id: StringName in who:
+		w.append(1.0 + by_drink * drink_of(id))
+		total += w[-1]
+	var x := rng.randf() * total
+	for i in who.size():
+		x -= w[i]
+		if x <= 0.0:
+			return who[i]
+	return who[-1]
+
+
+## How many others in the room are within `m` of him (his company: a man laughs with someone, #810).
+func company(id: StringName, m: float) -> int:
+	var man := folk.folk_man(id)
+	if man == null:
+		return 0
+	var n := 0
+	for o: StringName in ins:
+		var om := folk.folk_man(o)
+		if o != id and om != null and om.global_position.distance_to(man.global_position) <= m:
+			n += 1
+	return n
 
 
 ## `id` does `bit` now (the director's pick; the bridge and the tests may ask for one). False if he
@@ -761,4 +798,6 @@ func report() -> Dictionary:
 	out["bits"] = last
 	out["sounds"] = sounds.slice(-12).map(func(s: Dictionary) -> Dictionary:
 		return {"t": s.t, "sound": s.sound, "by": s.by, "bit": s.bit, "seen": s.seen})
+	if murmur != null and is_instance_valid(murmur):
+		out["murmur"] = murmur.report()
 	return out

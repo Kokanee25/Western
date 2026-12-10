@@ -1,0 +1,30 @@
+# A film of experiments/first_night/arrival_walk.txt on the GPU
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley
+# #810 step 1: the first night's arrival. Night 1 (No Law, before the murder), 20:24: Harlan walks
+# down Main Street from its east end to saloon B (the New Occidental) on his own, in at its corner
+# doors and up to the bar, then stands half a minute in the room. Listen for the talk and the band
+# building down the street through the boards, clear through the doors and all round in the room;
+# every laugh is a man you can see (`read room`: each bit and sound with the man who made it, and
+# the murmur's groups, their men and what it reads at your ears).
+#   python3 tools/bridge.py run experiments/first_night/arrival_walk.txt --game-args=--world=valley [--movie=build/arrival.avi --fps=30]
+#   python3 tools/gpu_render.py film experiments/first_night/arrival_walk.txt --game-args=--world=valley
+time 20.4
+goto 130 0 1.5 270
+wait 4
+read room
+walk 60 -4.5
+read room
+walk 9.2 -4.5
+read room
+look 8.9 1.6 -11.6
+walk 8.9 -9.6
+walk 9.8 -12.4
+read room
+walk 12.5 -12.2
+walk 15.9 -13.2
+look barkeep
+wait 30
+read room
+@stop
+@encode $OUT/frames $OUT/film.mp4 30
+@still $OUT/frames 0 $OUT/film_first.jpg
