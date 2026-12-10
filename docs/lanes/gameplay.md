@@ -35,11 +35,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   hole told across the room; cold/afraid shown again each day and every `again_s` (TownRegard). Bench `ans_trace`.
 - **The real card game** (#1294, #1483 `TableCheat`): unjudged on a real screen. Open: no tells; nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
-- **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Bridge `gf_play saloon_b seed=N` with
-  `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-19 done): the nightly's `saloon_b` leg (`gate.py`);
-  A/Bs in perf_bench. Caps `FrameBudget.room_caps`/`town_cap` PROPOSED, waiting on #1783; E after the slice (#1784).
-  Traps: the workspace drifts 1.4× game to game (A/B in one game); render CPU on the GPU pod (`gpu_render.py run`).
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-19 done): the nightly's `saloon_b` leg holds the fight
   (`gate.py`); A/Bs in perf_bench. Step 19: the frame doesn't fit 14 at Sean's even empty (render CPU ~7); caps
@@ -66,26 +61,17 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **No stutter** (#1624, `ShaderWarmup`; `experiments/stutter_lab/`): open: a blast's and a wall shot's last pipelines;
   a first start's ~2 min warm-up.
-- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; a new static holding nodes or world state is cleared in
-  `GameReset.clear_world` (#1584); public statics compared (#1412); valley tests each in their own process.
-- **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
-  `TownNews.not_down`, ctx `grim`, `FetchHelp.road_name`, `covered`. Missing: a plain pot wording (#1385).
-- **The old street is retired from the look** (#1753, `test_old_street_guard.gd`): `config/old_street_callers.json` may
-  only shrink. Open: move those callers, then delete `scenes/test_street.tscn`.
-- **A render's region** (#1615, `ValleyRegion`): `--region=<place>[,r]` builds only what's near (the labs' default).
-- **Balls into walks and men** (#1459): items 3-10 open (after the slice). Cody holds fire with a man in his line (#1775).
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`; a new static holding world
   state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
   `TownNews.not_down`, ctx `grim`, `FetchHelp.road_name`, `covered`. Missing: a plain pot wording (#1385).
-- **The old street is retired from the look** (#1753, `test_old_street_guard.gd`): `config/old_street_callers.json`
-  may only shrink. Open: move those callers, then delete `scenes/test_street.tscn`.
-- **A render's region** (#1615, `ValleyRegion`): `--region=<place>[,r]`. Open: the cellar at noon (mean ~6 off).
+- **The old street is retired from the look** (#1753, `test_old_street_guard.gd`): `config/old_street_callers.json` may
+  only shrink. Open: move those callers, then delete `scenes/test_street.tscn`.
+- **A render's region** (#1615, `ValleyRegion`): `--region=<place>[,r]` builds only what's near. Open: the cellar at noon (~6 off).
+- **Balls into walks and men** (#1459): items 3-10 open (after the slice). Cody holds fire with a man in his line (#1775).
 - **Footfall** (#1760, #1789; LAYOUT "src/render" Footfall): `tools/footfall.sh --days=100` (~2 min) re-bakes every
-  floor; walks are a few routes and each man's own lane (`Footfall.own_line`), stays a dish. `tools/footfall_lanes.py`
-  measures the lanes. Re-run after rooms, furniture or routines change. Open: lanes are grainy where few walk (100 days).
-- **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open
-  (after the slice). Cody holds fire while a living man's in his line, "Out of the way." (#1775, `NoLawMurder._held_by_line`).
+  floor (routes plus each man's lane, `Footfall.own_line`; `tools/footfall_lanes.py`). Re-run after rooms, furniture or
+  routines change. Open: grainy where few walk.
 
 ## Open problems
 - **The valley's people tests** (#925): sample odds by starts shifted a few frames (#1248).
