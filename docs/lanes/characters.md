@@ -45,11 +45,9 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   checks each stance (report, bake, `test_body_builds.gd`); a foot not flat in its capture: `"tiptoe"` in notes.
   `kick_back` lowered to a swipe at the chair legs (`tools/mocap/low_kick.gd`, Sean on #1739); a recorded low kick replaces it.
   Open: walk_angry cleans badly (as on main); the carry stand-in's last 4 frames slide 5 cm. `cmu_gait/` not redone.
-- **Builds and loads** (#1697; MOCAP.md "Builds and loads"): `clean_takes.sh` ends with `bake_builds.gd`: each take
-  as `<take>@<build>.json` (thin, stocky, heavy; average = the take); a man plays his card's (`BodyBuilds`; rerun
-  `tools/mocap/builds_from_cards.py` when the cards change). `LoadLean` (`HumanBody.burden.carry(kg, how)`) leans live;
-  wired to the outlaws' drag and the chair carry, not yet to the mission's shoulder carry (#1444's clips). Film:
-  `builds_film.gd`. Trap: the bake reruns the cleanup, so a take's notes (balance, seated) must reach it (`--notes`).
+- **Builds and loads** (#1697; MOCAP.md "Builds and loads"): `bake_builds.gd` bakes each take per build (thin, stocky,
+  heavy); a man plays his card's (`BodyBuilds`; `builds_from_cards.py` when cards change). `LoadLean` leans live (the
+  outlaws' drag, the chair carry; not yet #1444's shoulder carry). Trap: the bake reruns the cleanup: pass `--notes`.
 - **Video to motion** (#1684; MOCAP.md "Video to motion"): GEM-X (Apache/NVIDIA Open Model, SOMA) runs free on
   the Studio's CPU runner (`video_motion.yml`, 25-45 min a clip); `actor_video.gd` films a known clip and
   `compare_takes.py` measures a model's take against it. SOMA's rig calibration (#1704):
@@ -58,10 +56,8 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   sleeve from `assets/people/private/harlan_fp.glb` (git-ignored; `tools/characters/fetch_fp_hands.sh` builds it
   from the Studio's frozen `sean_metahuman_s3`); else the painted arms. Holds and poses: `config/fp_holds.json`.
   CI's export builds it into Windows/Linux (not web) **only once the `STUDIO_TOKEN` secret is set**.
-- **The guns in hand** (#1014, #1019, #1031): the approved Colt (`ColtModel`), `view_fov` 54; holds and poses
-  in `config/fp_holds.json` (aimed: `*.aim_turn`, `*.aim_cant`; `win73.loading`); `MuzzleFlash` at the held
-  muzzle; the held steel (`held_grade.py`, `GunParts.HELD_METALLIC`, the glint). Pose on
-  `experiments/viewmodel_rig/game_views.gd`. The rifle's flat receiver is the gun lab's (#1049).
+- **The guns in hand** (#1014, #1019, #1031): `ColtModel`, `view_fov` 54; holds in `config/fp_holds.json`; `MuzzleFlash`
+  at the held muzzle; the held steel (`held_grade.py`, `GunParts.HELD_METALLIC`). Pose on `experiments/viewmodel_rig/game_views.gd`.
 - **The Colt to top tier** (#1455; the Colt only, Sean 2026-12-02): review `docs/reviews/2026-12-fp-view.md`
   (ten faults, ranked), plan `docs/briefs/fp-view.md` (six steps). Step 1 in: the reload by Sean's videos (the
   gun to the left hand, the right at the gate, rod and rounds: `RevolverViewmodel._animate_loading`,
@@ -71,16 +67,12 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   Trap: `gpu_render.py run FILE` with FILE at its own destination empties it (write it in `build/`). The GPU runner builds
   the private hands (`render.yml`). Traps: the videos never in the repo; the bridge's `walk` after shots in town
   gets you shot (film on the stage); a film's frames go in a folder named `frames`.
-- **The look in your hands** (#1557, brief steps 3 and 4): `fp_arms.py` fits the cuff and sleeve to the wrist's
-  outline (folds, hem, buttons; vertex colour = grime, alpha = sway), keeps the hands whole (~10k triangles
-  each) and paints the skin on a re-laid atlas (`paint_skin`; `--debug=DIR` writes private PNGs). In the game:
-  `held_cloth.gdshader` + `SleeveSway` (dials), `HeldHand.SKIN_SCATTER`, the worn Colt (`saa_paint.py --worn`,
-  `ColtModel.HELD_WORN`), `WeaponViewmodel`'s quiet fill. Traps: reimport after every bake; lavapipe needs
-  `mesa-vulkan-drivers`; the held meshes cast no shadow on each other (the sun's map is too coarse), so the
-  contact shade is SSAO and the gun's baked occlusion; the plain stage's blue sky greys the walnut. The right
-  hand's three grip fingers are data (`colt.grip_curl`: bends and a sideways turn); `--close` has a `_grip` camera.
-- **Your own shot's smoke** (#1048): `GunSmoke.spawn(..., own=true)` waits out the flash (`SmokeTuning.own_*`).
-  `game_views.gd` steps the smoke by hand; `--fog` for the valley's haze.
+- **The look in your hands** (#1557, brief steps 3-4): `fp_arms.py` fits cuff and sleeve to the wrist (grime in vertex
+  colour, sway in alpha) and paints the skin on a re-laid atlas; in the game `held_cloth.gdshader` + `SleeveSway`,
+  `HeldHand.SKIN_SCATTER`, the worn Colt (`saa_paint.py --worn`). Traps: reimport after every bake; lavapipe needs
+  `mesa-vulkan-drivers`; held meshes cast no shadow on each other (contact shade is SSAO and baked occlusion); the
+  grip fingers are data (`colt.grip_curl`); `--close` has a `_grip` camera.
+- **Your own shot's smoke** (#1048): `GunSmoke.spawn(..., own=true)`, `SmokeTuning.own_*`.
 - **Harlan** (#692; a MetaHuman of his own, not the townsman): waiting on Sean's Unreal re-export with blend shapes
   (`Sean_blendshapes.zip` in the private `sean-metahuman` release).
 - A MetaHuman's finger bones point +Y to the tip with the hinge flipped (rest hand ~20° closed):
@@ -90,14 +82,15 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   is cut to his measures (`sewn_shirt_r2`); braces, kerchief and chaps in `sew_extras.py` (`hides: false`: a look
   may leave them off). Store empty in a new container: rebuild what you need (free, ~4-6 min); the Studio's body
   shots need ~11 GB, run them alone (with a build beside them the kernel kills them).
-- Proper garments (shirt, waistcoat, trousers as their own meshes): brief first; not in the slice.
-- The run's planting foot drifts (foot IK).
+- Proper garments as their own meshes: brief first; not in the slice. The run's planting foot drifts (foot IK).
 - **Joe's people's clothes** (#1096): brief `docs/briefs/ute-dress.md` (plain, no beads etc.); waiting on Sean's OK of
   the garment list and the letter, and on the western bundle's upload to match garments.
-- **Kimodo** (#1087, #1684; waiting on Sean): only crowd variety, solo dances, the musicians' bodies and the corner
-  arm-run (not falls, the horse, two men). Blocked on Sean's HF Llama-3 access + `HF_TOKEN`, and `RUNPOD_API_KEY`,
-  in the Studio's secrets (~$0.50-0.80). Prompts and chain: the Studio's
-  `motions/kimodo_crowd/plan.yaml`.
+- **Kimodo** (#1087, #1684; waiting on Sean): crowd variety, solo dances, musicians, the arm-run. Blocked on
+  `HF_TOKEN` and `RUNPOD_API_KEY` in the Studio (#1711). Plan: the Studio's `motions/kimodo_crowd/plan.yaml`.
+- **The one-picture MetaHuman route** (#1814; the barkeep first): Studio branch `claude/studio-barkeep-metahuman`
+  (from `studio-wardrobe-1`: its ledger is the live one, $84.31 of $85; main's is stale). `studio portrait` (three
+  card variants) -> Sean picks -> `head-views` (sides, three-quarter) -> `head3d` (spec `head_shape.views`) -> Blender
+  clean for Mesh to MetaHuman -> a package in the Studio. Waiting on #1816 (budget to $89).
 - **The garment handoff** (#895, a lab): `experiments/garment_handoff/`, a worn skinned glove becoming cloth
   as it's drawn off (the core for #874's acts, coats hung up, a torn-shirt bandage). Into the game is
   gameplay's, on Sean's word (README: the part, a native skin shape).
