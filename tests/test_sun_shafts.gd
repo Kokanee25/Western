@@ -141,6 +141,40 @@ func test_the_sun_through_the_front_hangs_in_the_room_along_its_way() -> void:
 	await _tidy(parts)
 
 
+## (#1831) By night the moon's light through the front makes the same shafts and motes, in its own colour;
+## moon_gain 0 leaves the night dark as before.
+func test_the_moon_through_the_front_hangs_in_the_room_at_night() -> void:
+	var l := Vector3(0.0, -0.55, 1.0).normalized()
+	var parts: Array = await _scene(l)
+	var b: FalseFrontBuilding = parts[0]
+	var ss: SunShafts = parts[2]
+	var clock: DayCycle = parts[3]
+	var sun: DirectionalLight3D = parts[4]
+	var moon := DirectionalLight3D.new()
+	clock.moon = moon
+	clock.add_child(moon)
+	moon.light_color = Color(0.55, 0.65, 1.0)
+	moon.light_energy = 0.4
+	moon.global_transform = Transform3D(Basis.looking_at(Vector3(0.3, -0.6, 1.0).normalized(), Vector3.UP), Vector3(0, 30, -30))
+	sun.visible = false
+	check(SunShafts.shaft_light(clock) == moon, "the moon's light with the sun down")
+	await _settle(ss)
+	var h := ss.house_of(b)
+	check(not h.boxes.is_empty() and h.mesh.visible, "shafts by moonlight (%d)" % h.boxes.size())
+	for box: Dictionary in h.boxes:
+		check(rad_to_deg((box.e as Vector3).normalized().angle_to(-moon.global_basis.z)) < 0.5, "along the moon")
+	var lit: Vector3 = h.material.get_shader_parameter(&"sun_light")
+	check(lit.z > lit.x, "in the moon's cool colour (%s)" % lit)
+	var was := SunShafts.tune().moon_gain
+	SunShafts.tune().moon_gain = 0.0
+	check(SunShafts.shaft_light(clock) == sun, "moon_gain 0: the sun's only")
+	await _settle(ss)
+	check(not h.mesh.visible and not h.motes.visible, "and the night dark as before")
+	SunShafts.tune().moon_gain = was
+	moon.queue_free()
+	await _tidy(parts)
+
+
 func test_the_sun_on_the_back_wall_lets_none_in_at_the_front() -> void:
 	var parts: Array = await _scene(Vector3(0.0, -0.55, -1.0))
 	var b: FalseFrontBuilding = parts[0]
