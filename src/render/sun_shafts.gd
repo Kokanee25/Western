@@ -311,6 +311,10 @@ static func board_gaps(b: FalseFrontBuilding) -> Array[Aperture]:
 	return out
 
 
+## (#1838 moon options, an experiment) only the apertures whose inward (building space) is this; zero all.
+static var only_inward := Vector3.ZERO
+
+
 ## Every aperture of a building now: RoomLight's openings and its board gaps.
 func apertures(h: House, room: RoomLight) -> Array[Aperture]:
 	var out: Array[Aperture] = []
@@ -327,6 +331,12 @@ func apertures(h: House, room: RoomLight) -> Array[Aperture]:
 			a.kind = o.kind
 			out.append(a)
 	out.append_array(h.gaps)
+	if only_inward != Vector3.ZERO:
+		var kept: Array[Aperture] = []
+		for a: Aperture in out:
+			if a.inward.dot(only_inward) > 0.9 and a.rect.position.y < 4.0:
+				kept.append(a)
+		return kept
 	return out
 
 

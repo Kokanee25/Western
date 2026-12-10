@@ -66,6 +66,9 @@ const VIEWS := {
 	"street_night": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 21.5],
 	# (#1838) the gallery's camera at 21:30, the moon's hour: its light through the gallery's windows.
 	"gallery_night": [Vector3(12.24, 6.55, 12.9), Vector3(6.3, 1.6, 6.0), 72.0, 21.5],
+	# (#1838 moon options) the bar room's front corner: the front windows on the left, the side street's windows on
+	# the right (the moon comes in by those at 03:00, onto the floor where Earl and the drifter stand).
+	"moon_corner": [Vector3(3.8, 2.3, 10.5), Vector3(10.8, 1.3, 3.0), 62.0, 3.0],
 	# The period grades' sheet (#1746): Main Street at golden hour from the east (street_dusk's camera at
 	# 17.6), and a man close up in the bar room at night (the camera put in front of the man nearest the
 	# bar's middle: `man_close`, its numbers unused).
@@ -188,8 +191,9 @@ func _run() -> void:
 			var view: Array = VIEWS[v]
 			if clock:
 				clock.day = _day
-				clock.set_time(hour if hour >= 0.0 else float(view[3]))
+				clock.set_time(_var_hour if _var_hour >= 0.0 else (hour if hour >= 0.0 else float(view[3])))
 			_set_look()
+			_moon_extras(building, clock)
 			cam.global_position = building.to_global(view[0])
 			cam.look_at(building.to_global(view[1]), Vector3.UP)
 			cam.fov = float(view[2])
@@ -202,6 +206,7 @@ func _run() -> void:
 			for i in 14:
 				await process_frame
 			_set_look()  # (#1801: again, over the re-blend those frames made)
+			_moon_extras(building, clock)
 			await create_timer(5.0).timeout
 			# The lamps' bounces cast (RoomLight: a few a tick, the valley's in one queue, #1615).
 			await load("res://src/render/room_light.gd").settle(self)
@@ -324,6 +329,16 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		if light:
 			light.omni_range = float(was[1])
 	_day = 1
+	_var_hour = -1.0
+	_proj = 0.0
+	_moon_rgb = 0
+	var st: Variant = load("res://src/render/sun_shafts.gd")
+	if st.only_inward != Vector3.ZERO or not _tune_before.is_empty():
+		st.only_inward = Vector3.ZERO
+		for prop: String in _tune_before:
+			st.tune().set(prop, _tune_before[prop])
+		_tune_before.clear()
+		_shafts_redo()
 	var shafts: Variant = load("res://src/render/sun_shafts.gd")
 	if shafts.tune().moon_gaps:  # (#1838) back to the default before this variant's
 		shafts.tune().moon_gaps = false
@@ -344,6 +359,23 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		elif k == "moon_shafts":
 			# (#1831) the moon's shafts and motes: SunShaftTuning.moon_gain (0 none)
 			load("res://src/render/sun_shafts.gd").tune().moon_gain = v
+		elif k == "hour":
+			_var_hour = v  # (#1838 options) this variant's hour
+		elif k == "proj":
+			_proj = v  # (#1838 options) window-frame projector spots along the moon, this energy at a full moon's
+		elif k == "moon_rgb":
+			_moon_rgb = int(v)
+		elif k == "side_only":
+			# (#1838 options) only the apertures of the wall facing this way (building space): 1 the side street's
+			load("res://src/render/sun_shafts.gd").only_inward = Vector3.LEFT if v == 1.0 else Vector3.ZERO
+			_shafts_redo()
+		elif k.begins_with("shaft."):
+			var t: Resource = load("res://src/render/sun_shafts.gd").tune()
+			var prop := k.substr(6)
+			if not _tune_before.has(prop):
+				_tune_before[prop] = t.get(prop)
+			t.set(prop, int(v) if typeof(t.get(prop)) == TYPE_INT else v)
+			_shafts_redo()
 		elif k == "moon_gaps":
 			# (#1838) the board gaps' shafts by the moon too (SunShaftTuning.moon_gaps; 0 off, the default)
 			load("res://src/render/sun_shafts.gd").tune().moon_gaps = v != 0.0
@@ -426,3 +458,116 @@ func _frame_man(building: Node3D, cam: Camera3D) -> bool:
 	cam.look_at(face - Vector3(0, 0.12, 0), Vector3.UP)
 	print("man_close: %s at %s" % [best.name, best.global_position])
 	return true
+
+
+# --- #1838 moon options (an experiment: not for the game as it is) -----------------------------------
+
+var _var_hour := -1.0
+var _proj := 0.0
+var _moon_rgb := 0
+var _tune_before := {}
+var _moon_colour_was: Variant = null
+## The moon's colour by `moon_rgb`: 0 as now, 1 soft grey-blue, 2 a cooler blue, 3 a touch of green-blue.
+const MOON_RGB := [Color(0.55, 0.65, 1.0), Color(0.72, 0.78, 0.92), Color(0.45, 0.57, 1.0), Color(0.55, 0.76, 0.9)]
+
+
+func _shafts_redo() -> void:
+	var ss: Variant = load("res://src/render/sun_shafts.gd").find(self)
+	if ss:
+		ss.redo()
+
+
+func _moon_extras(building: Node3D, clock: Node) -> void:
+	if clock == null or clock.moon == null:
+		return
+	var moon: DirectionalLight3D = clock.moon
+	if _moon_colour_was == null:
+		_moon_colour_was = clock.config.moon_color
+	var c: Color = MOON_RGB[_moon_rgb] if _moon_rgb > 0 else _moon_colour_was
+	clock.config.moon_color = c
+	moon.light_color = c
+	_projectors(building, moon)
+
+
+## Window-frame projectors: a shadowless spot far out along the moon behind each ground-floor window the moon
+## shines in at, its cone just covering the window, its texture the window seen from the spot (frame, meeting
+## rail, the sashes' middle bar), so the light lands in the window's shape. Its energy x the moon's (a crescent dims it).
+func _projectors(building: Node3D, moon: DirectionalLight3D) -> void:
+	for n in building.get_children():
+		if n.name.begins_with("MoonProjector"):
+			building.remove_child(n)
+			n.free()
+	if _proj <= 0.0 or not moon.visible:
+		return
+	var room: Variant = load("res://src/render/room_light.gd").find(self)
+	if room == null:
+		return
+	var l := -moon.global_basis.z
+	var xf := building.global_transform
+	var count := 0
+	for o: Dictionary in room.openings_of(building):
+		if o.kind != &"window":
+			continue
+		var w: Dictionary = o.get("frame", {})
+		if w.is_empty():
+			continue
+		var rect: Rect2 = o.rect
+		if rect.position.y > 4.0:
+			continue
+		var inward: Vector3 = (xf.basis * (w.inward as Vector3)).normalized()
+		if l.dot(inward) < 0.05:
+			continue
+		var along: Vector3 = xf.basis * (w.along as Vector3)
+		var origin: Vector3 = xf * (w.origin as Vector3)
+		var corner := origin + along * rect.position.x + Vector3.UP * rect.position.y
+		var cen := corner + along * rect.size.x * 0.5 + Vector3.UP * rect.size.y * 0.5
+		var dist := 14.0
+		var at := cen - l * dist
+		var basis := Basis.looking_at(l, Vector3.UP if absf(l.y) < 0.95 else Vector3.BACK)
+		var half := 0.0
+		for cx in [0.0, 1.0]:
+			for cy in [0.0, 1.0]:
+				var p: Vector3 = corner + along * rect.size.x * cx + Vector3.UP * rect.size.y * cy
+				half = maxf(half, l.angle_to(p - at))
+		half *= 1.08
+		var tex := _window_texture(at, basis, half, corner, along, rect.size, inward)
+		var s := SpotLight3D.new()
+		s.name = "MoonProjector%d" % count
+		count += 1
+		building.add_child(s)
+		s.global_transform = Transform3D(basis, at)
+		s.spot_angle = rad_to_deg(half)
+		s.spot_angle_attenuation = 0.05
+		s.spot_range = dist + 9.0
+		s.spot_attenuation = 0.0
+		s.shadow_enabled = false
+		s.light_specular = 0.1
+		s.light_color = moon.light_color
+		s.light_energy = _proj * moon.light_energy / 0.65
+		s.light_projector = tex
+	print("  moon projectors: %d (energy %.2f)" % [count, _proj * moon.light_energy / 0.65])
+
+
+## The window as the spot sees it: each texel's ray onto the window's plane, lit inside its panes.
+static func _window_texture(at: Vector3, basis: Basis, half: float, corner: Vector3, along: Vector3, size: Vector2, inward: Vector3) -> ImageTexture:
+	const N := 256
+	var img := Image.create(N, N, false, Image.FORMAT_L8)
+	var t := tan(half)
+	var bar := 0.045  # the frame and the bars, metres
+	for j in N:
+		for i in N:
+			var sx := (i + 0.5) / N * 2.0 - 1.0
+			var sy := 1.0 - (j + 0.5) / N * 2.0
+			var d: Vector3 = basis * Vector3(sx * t, sy * t, -1.0)
+			var den := d.dot(inward)
+			var v := 0.0
+			if absf(den) > 1e-5:
+				var k := (corner - at).dot(inward) / den
+				var p := at + d * k - corner
+				var fx := p.dot(along) / along.length_squared()
+				var fy := p.y
+				if fx > bar and fx < size.x - bar and fy > bar and fy < size.y - bar \
+						and absf(fx - size.x * 0.5) > bar * 0.5 and absf(fy - size.y * 0.5) > bar * 0.6:
+					v = 1.0
+			img.set_pixel(i, j, Color(v, v, v))
+	return ImageTexture.create_from_image(img)
