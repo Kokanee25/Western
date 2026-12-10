@@ -1,0 +1,2 @@
+FL1_*/FN1_*: gpu-renders branch floors-1818-r1/ panels_before (--wear-floors=m3) and panels_after (--wear-floors=r3), the runner's 960 JPEGs upscaled to 1920x1080 PNGs, cut by tools/material_judge.py (key: build/2026-12-10_floors_1818_r1.key.json, decoded in critic.md)
+rooms <room>_P/Q.jpg: gpu-renders branch floors-1818-r1/ before|after, shuffled per room (key build/f/rooms_key_1818_r1.json, decoded in critic.md); before = --wear-floors=m3

@@ -336,7 +336,7 @@ A cracks, 1024 RGBA, from the library's CC0 scans (dirt, dry_ground_rocks, white
 8 bands, 9 use) as light over a dark grey: bridge `wear_debug N`, any run `-- --wear-debug=N`. **#1790's floors** (a setting, `config/wear_layers.json`
 `floors`: m3 | r1 | r2, `MaterialLibrary.floors_look`, `--wear-floors=NAME`): `wl_floor` gives the floor's roughness whole (a
 satin oil off the lane, the lane matte, its core scoured by `wear_floor_core`), `wl_floor_m3` the before; furniture's thin edge
-faces a reveal; `wl_furniture_hands` (the plan's feet round a piece). Kit props get no wear context (one town-wide material).
+faces a reveal; `wl_furniture_hands` (the plan's feet round a piece). **r3** (#1818, `wear_floor_r3`): each board its own tone, hue, sheen and share of the path's wear (soft along it, `wl_floor`'s `along`), the lane at `wear_floor_core` 0.5, `wl_oak`'s flakes gone on rails under 6 cm and at their mean under 1.5 px. Kit props get no wear context (one town-wide material).
 
 **Footfall** (#1760; `Footfall`, `src/render/footfall.gd`; `tools/footfall.gd` + `footfall_run.gd`; dials
 `config/footfall.json`; `tests/test_footfall.gd`): the plan map's R (feet) is the town lived, not a guess. `tools/footfall.sh
