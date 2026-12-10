@@ -210,8 +210,8 @@ spec["walls"] = [
      "id": "front", "line": [[0, 0], [W, 0]], "out": "-z", "top": FALSE_FRONT, "outside": LAP, "inside": ins(0.1, r3(W - 0.1)),
      "openings": [
          {"type": "door", "level": "ground", "at": 5.2, "width": 1.37, "height": 2.67, "glazed": True, "transom": 0.4, "leaves": 2, "_doc": "the street doors: a glazed pair, a transom light over them"},
-         win(1.65, 1.52, 2.13, 0.46, _doc="the parlour's window (its blinds drawn)"),
-         win(7.95, 1.52, 2.13, 0.46, _doc="the showroom's window: the sample coffin on its stand"),
+         win(1.65, 1.52, 2.13, 0.46, drawn=0.85, _doc="the parlour's window (its blinds drawn; #1794: its drapes drawn, `drawn` the share of its sky they keep out, RoomLight)"),
+         win(7.95, 1.52, 2.13, 0.46, drawn=0.3, _doc="the showroom's window: the sample coffin on its stand (#1794: drapes tied back, the blind a third down)"),
      ], "ribbon": False},
     {"_doc": "The back, to the back lot: his room's door and window; the loft's small window in the gable.",
      "id": "back", "line": [[0, D], [W, D]], "out": "+z", "top": "gable", "outside": LAP, "inside": ins(0.1, r3(W - 0.1)),
@@ -223,14 +223,14 @@ spec["walls"] = [
     {"_doc": "The east side, to his yard: the parlour's window, the workroom's window and its wide side door (a pair of plank leaves, 5 ft) at the ramp's head, his room's window. The bulkhead against its foundation (`bulkhead`).",
      "id": "yard", "line": [[0, 0], [0, D]], "out": "-x", "top": "plate", "outside": LAP, "inside": ins3(0.1, r3(D - 0.1)),
      "openings": [
-         win(2.75, 0.91, 1.83, 0.66),
+         win(2.75, 0.91, 1.83, 0.66, drawn=0.85, _doc="the parlour's yard window (#1794: its drapes drawn)"),
          win(7.0, 0.91, 1.83, 0.66),
          {"type": "door", "level": "ground", "at": SIDE_DOOR_Z, "width": 1.52, "height": 2.29, "leaves": 2, "_doc": "the workroom's side door: two plank leaves, opening in"},
          win(13.6, 0.76, 1.37, 0.84),
      ], "ribbon": False},
     {"_doc": "The west side, to the junk alley: a window a room.",
      "id": "alley", "line": [[W, 0], [W, D]], "out": "+x", "top": "plate", "outside": LAP, "inside": ins3(0.1, r3(D - 0.1)),
-     "openings": [win(1.8, 0.76, 1.52, 0.76), win(8.2, 0.91, 1.83, 0.66), win(13.6, 0.76, 1.37, 0.84)], "ribbon": False},
+     "openings": [win(1.8, 0.76, 1.52, 0.76, drawn=0.3, _doc="the showroom's alley window (#1794: drapes tied back, the blind a third down)"), win(8.2, 0.91, 1.83, 0.66), win(13.6, 0.76, 1.37, 0.84)], "ribbon": False},
     # The ground floor's partitions.
     {"_doc": "the parlour's wall, on the east girder's line: it carries the loft's joists over the front rooms; its door near the back into the showroom", "id": "parlour_w", "line": [[SPLIT_X, 0.1], [SPLIT_X, WORK_Z0 - 0.05]], "partition": True, "level": "ground", "bearing": True,
      "inside": [{"side": "-", "finish": "boards"}, {"side": "+", "finish": "boards"}], "openings": [{"type": "door", "at": 4.4, "width": 0.91, "height": 2.13}]},
@@ -278,9 +278,10 @@ spec["use_points"] = [
     {"id": "desk", "use": "work", "who": "undertaker", "at": [8.45, FLOOR, 4.4], "look": [9.6, 4.4]},
     {"id": "choose", "use": "buy", "who": "anyone", "at": [5.4, FLOOR, 2.0], "look": [4.4, 2.0], "_doc": "the bereaved among the coffins"},
     {"id": "watch_street", "use": "watch", "who": "anyone", "at": [7.95, FLOOR, 0.75], "look": [7.95, -8.0]},
-    {"id": "mourn_1", "use": "sit", "who": "anyone", "at": [0.55, FLOOR, 1.2], "look": [1.6, 2.8], "_doc": "the parlour's chairs round the walls"},
     {"id": "mourn_2", "use": "sit", "who": "anyone", "prop": "chair_3", "at": [2.75, FLOOR, 1.0], "look": [1.6, 2.8]},
     {"id": "view", "use": "stand", "who": "anyone", "at": [2.5, FLOOR, 3.3], "look": [1.6, 3.0], "_doc": "beside the bier"},
+    {"id": "mourn_1", "use": "sit", "who": "anyone", "prop": "chair_4", "at": [0.55, FLOOR, 1.2], "look": [1.6, 2.8], "_doc": "the parlour's chairs round the walls (#1794: its chair, by the yard wall)"},
+    {"id": "families", "use": "sit", "who": "anyone", "prop": "settee", "at": [9.05, FLOOR, 1.72], "look": [7.3, 1.35], "_doc": "#1794: on the settee by the alley window, the open casket a metre before it (lengthways, so there's room for their knees)"},
     {"id": "bench", "use": "work", "who": "undertaker", "at": [by_bench(-0.25, 0.73)[0], FLOOR, by_bench(-0.25, 0.73)[1]], "look": by_bench(-0.3, -0.3), "tool": "bench", "_doc": "planing at the long bench, out in the workroom (#1675: off the front wall; west of the middle, clear of the carcass's east trestle)"},
     {"id": "lid", "use": "work", "who": "undertaker", "at": [3.2, FLOOR, 7.6], "look": [3.9, 7.6]},  # (#1511: the trestles moved to x 1.9; #1646: to 3.9, out of the lumber room)
     {"id": "carcass", "use": "work", "who": "undertaker", "at": [CARCASS_AT[0], FLOOR, CARCASS_AT[1] + 0.75], "look": [CARCASS_AT[0], CARCASS_AT[1]], "_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side; #1692: with them 0.7 m back)"},
@@ -300,7 +301,7 @@ spec["lamps"] = {
     "_doc": "kit lamps hung on the walls, a room each (#824), lit by the clock; in the cellar a lamp each room on its plank walls (the sheet's hanging iron lantern waits for the props, #1174's next step): those a player stands in cast shadows",
     "kit": [
         {"room": "showroom", "kit": "reflector_lamp", "wall": "alley", "level": "ground", "at": 3.6, "height": 1.55, "energy": 1.3, "reach": 7.0, "shadows": True, "lit": [17, 22]},
-        {"room": "parlour", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 4.2, "height": 1.75, "energy": 0.9, "reach": 5.0, "shadows": True, "lit": [16, 6], "_doc": "the one lamp kept lit by the dead all night; #1502: on the yard wall past the coffin's foot, the mourners' side, over it (on the parlour's inner wall at 2.6 it stood behind the open coffin from the room, and the coffin's side and inside were black)"},
+        {"room": "parlour", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 4.2, "height": 1.75, "energy": 0.6, "reach": 5.0, "shadows": True, "lit": [16, 6], "_doc": "the one lamp kept lit by the dead all night (#1794: turned low, 0.9 to 0.6: the candles at the head do the rest); #1502: on the yard wall past the coffin's foot, the mourners' side, over it (on the parlour's inner wall at 2.6 it stood behind the open coffin from the room, and the coffin's side and inside were black)"},
         {"room": "workroom", "kit": "reflector_lamp", "wall": "alley", "level": "ground", "at": 6.3, "height": 1.6, "energy": 1.4, "reach": 8.0, "shadows": True, "lit": [17, 21]},
         {"room": "workroom", "kit": "reflector_lamp", "wall": "work_lumber", "side": "+", "level": "ground", "at": r3(8.5 - WORK_Z0 - 0.05), "height": 1.6, "energy": 1.0, "reach": 6.0, "lit": [17, 21], "_doc": "#1646: on the lumber room's partition (it hung on the yard wall, behind it now)"},
         {"room": "lumber_room", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 8.5, "height": 1.6, "energy": 0.6, "reach": 4.0, "lit": [17, 21]},
@@ -361,11 +362,14 @@ U1 = [
     {"id": "display_1", "kit": "trestles", "at": [4.3, 0.0, 2.2], "facing": 90},
     {"id": "display_1_coffin", "kit": "coffin_rect", "at": [4.3, TR, 2.2], "facing": 90, "use": "a casket on its trestles"},
     {"id": "display_2", "kit": "trestles", "at": [6.0, 0.0, 1.5], "facing": 90},
-    {"id": "display_2_coffin", "kit": "coffin_hex", "at": [6.0, TR, 1.5], "facing": 90, "use": "a toe-pincher on its trestles"},
+    # (#1794: the range's plain end, a pine box not yet stained; the stained toe-pincher it was is the rack's. The same eight
+    # members in the same place, so the valley's bodies and their order stand, #1741)
+    {"id": "display_2_coffin", "kit": "coffin_pine", "at": [6.0, TR, 1.5], "facing": 90, "use": "the plainest: a pine box on its trestles"},
     # (#1506: to the window's alley end, the sheet's clue "a small coffin on a stand in the window" (the window's middle is
     # the `watch_street` place); the order counter took its old place)
-    {"id": "display_3", "kit": "trestles_short", "at": [9.05, 0.0, 0.7], "facing": 0},
-    {"id": "display_3_coffin", "kit": "coffin_child", "at": [9.05, TR, 0.7], "facing": 0, "use": "a child's coffin, white, by the window"},
+    # (#1794: 10 cm into the window, x 8.43-9.47: the street sees it beside the open casket)
+    {"id": "display_3", "kit": "trestles_short", "at": [8.95, 0.0, 0.7], "facing": 0},
+    {"id": "display_3_coffin", "kit": "coffin_child", "at": [8.95, TR, 0.7], "facing": 0, "use": "a child's coffin, white, by the window"},
     # The workroom: the bench, its tools on the wall, a lid on trestles, planks, the glue pot on the stove.
     {"id": "bench", "kit": "workbench", "at": [BENCH_AT[0], 0.0, BENCH_AT[1]], "facing": BENCH_FACING, "use": "his long bench with its vise, standing out in the workroom (#1675; it stood against the front wall at z 5.92)"},
     # (#1520: baked, a 2 m peg rail, its saws and templates hanging 0.85 under it: up to 1.95, clear of the bench's top;
@@ -493,11 +497,13 @@ U7 = [
     {"id": "order_counter", "kit": "store_counter", "fit": [1.4, 0.99, 0.5], "at": [8.3, 0.0, 2.7], "facing": 180, "use": "the order counter under the office's window"},
     {"id": "order_book", "kit": "ledger_book", "on": "order_counter", "at": [8.05, 0.0, 2.68], "facing": 170, "use": "his order book"},
     {"id": "order_ink", "kit": "ink_set", "on": "order_counter", "at": [8.55, 0.0, 2.62], "facing": 180},
-    {"id": "order_chair", "kit": "chair", "at": [8.0, 0.0, 2.0], "facing": 0, "use": "a chair for the bereaved at the counter"},
+    {"id": "order_chair", "kit": "chair", "at": [8.0, 0.0, 2.08], "facing": 0, "use": "a chair for the bereaved at the counter"},  # (#1794: 8 cm back, clear of the casket)
     {"id": "prices", "kit": "price_board", "at": [3.9, 0.0, 0.55], "facing": 60, "use": "his prices chalked on a board by the door"},
     {"id": "trimmings", "kit": "handle_board", "at": [3.31, 1.75, 2.3], "facing": 90, "use": "the sample board of coffin handles and plates"},
-    {"id": "linen_table", "kit": "table", "fit": [1.0, 0.75, 0.55], "at": [9.3, 0.0, 1.8], "facing": 270, "use": "linens laid out for the bereaved"},
-    {"id": "linens", "kit": "linen_pile", "on": "linen_table", "at": [9.3, 0.0, 1.8], "facing": 270},
+    # (#1794: from the alley window, where the settee is, to the back wall between the workroom's door (x to 5.46) and the
+    # office's (z from 3.9 on x 6.65); by the parlour's door it stood in its way in)
+    {"id": "linen_table", "kit": "table", "fit": [0.9, 0.75, 0.5], "at": [6.07, 0.0, 5.1], "facing": 180, "use": "linens laid out for the bereaved"},
+    {"id": "linens", "kit": "linen_pile", "on": "linen_table", "at": [6.07, 0.0, 5.1], "facing": 180},
     # (#1738, Sean's showroom review: "where families choose: tidy and respectful, no shavings": the heap swept back through
     # the door into the workroom's floor, clear of the stair's strip (x 2.7-3.6) and the walk to the hatch (x 4.4-5.4); the
     # same body, so the valley's count and order (#1741) stand.)
@@ -588,7 +594,49 @@ U12 = [
 U13 = [   # (#1675: on the bench where it stands now, `by_bench`)
     {"id": "coffin_bench", "kit": "coffin_bench", "at": [by_bench(0.64, -0.04)[0], 0.86, by_bench(0.64, -0.04)[1]], "facing": BENCH_FACING, "use": "a child's coffin glued up on the bench"},
 ]
-spec["dressing"] = {"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom (#1646: the boards, the pine coffins on a coffin rack and more boards in the lumber room behind its partition). U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board. U13 (#1552): the work pulled together round the bench, the carcass and the saw horse in front of and behind it, a child's coffin on the bench.", "batches": {"U0": U0, "U1": U1, "U6": U6, "U7": U7, "U10": U10, "U11": U11, "U12": U12, "U13": U13}}
+
+# U22 (#1794, Sean 2026-12-09: "dress each room for what it is"): the showroom selling, the viewing room (the parlour) in
+# grief. The prop lab's new kit (tools/props/undertaker.py BATCH_U22, baked) and the kit's own chairs, trestles, table and
+# lamp. Every rigid prop is a body in the valley (#1741: No Law's card table goes over by the body count), so each step's
+# props were added one step at a time with No Law's tests run after each (`U22_STEPS`). Wall faces (the building test's
+# members): the front's inside at z 0.12, the yard's at x 0.12, the alley's at 9.634, the parlour's wall 3.18 (its side)
+# and 3.32 (the showroom's); a hung prop's back 1 cm into the boards (its nails in them). A window's drapes' pole 0.2 over
+# its head (N.DRAPE_OVER): the street windows' heads 2.59 over the floor, the parlour's yard window's 2.49, the alley's 2.28.
+U22_STEPS = [
+    # 1. Soft goods, a body each (the cloth is drawn): drapes at the four windows, crepe over the viewing room's door, the
+    #    wreath on its front wall beside the drawn drapes.
+    [{"id": "drapes_parlour", "kit": "drapes_drawn_wide", "at": [1.65, 2.79, 0.11], "facing": 0, "use": "the viewing room's drapes drawn"},
+     {"id": "drapes_parlour_yard", "kit": "drapes_drawn_short", "at": [0.11, 2.69, 2.75], "facing": 90, "use": "drawn over the yard window, to the bench's seat"},
+     {"id": "drapes_show", "kit": "drapes_tied_wide", "at": [7.95, 2.79, 0.11], "facing": 0, "use": "the showroom's drapes tied back, its blind a third down"},
+     {"id": "drapes_show_alley", "kit": "drapes_tied_narrow", "at": [9.644, 2.48, 1.8], "facing": 270},
+     {"id": "crepe_door", "kit": "crepe_swag", "at": [3.19, 2.3, 4.4], "facing": 270, "use": "black crepe over the viewing room's door, on its side"},
+     {"id": "wreath_front", "kit": "funeral_wreath", "at": [0.4, 1.95, 0.11], "facing": 0, "use": "a wreath of cedar and lilies on the front wall"}],
+    # 2. The candles at the coffin's head (its pillow's end, z 3.6), either side, clear of the bench (x to 0.52) and the door's
+    #    leaf (z 4.05); lit day and night, unshadowed and short-reached (a candle each: the wall lamp turned low does the rest).
+    #    The flame is the dressing's lamp's own, a half size, on the wick (1.52): its lamp 0.17 under it.
+    [{"id": "candle_e", "kit": "candle_stand", "at": [0.85, 0.0, 3.75], "facing": 0, "light": 1.35, "flame": 0.5, "lit": [0, 24], "energy": 0.28, "reach": 2.2, "shadows": False, "use": "a candle at the coffin's head"},
+     {"id": "candle_w", "kit": "candle_stand", "at": [2.4, 0.0, 3.8], "facing": 0, "light": 1.35, "flame": 0.5, "lit": [0, 24], "energy": 0.28, "reach": 2.2, "shadows": False}],
+    # 3. Two more chairs: one by the yard wall under its sit place (`mourn_1`), one behind the bench turned to the bier; the row of
+    #    three along the parlour's wall stays. Clear of the workroom's door (x 1.17-2.24).
+    [{"id": "chair_4", "kit": "chair", "at": [0.55, 0.0, 1.2], "facing": 90, "use": "a mourner's chair by the yard wall"},
+     {"id": "chair_5", "kit": "chair", "at": [0.55, 0.0, 4.6], "facing": 150, "use": "a chair behind the bench, turned to the bier"}],
+    # 4. The range's fine end, open: a rosewood casket on trestles along the street window (x 6.75-8.75), its lining seen from
+    #    the street over the child's coffin; the order chair 8 cm back for it.
+    [{"id": "display_4", "kit": "trestles", "at": [7.3, 0.0, 1.35], "facing": 90},
+     {"id": "display_4_casket", "kit": "casket_open", "at": [7.3, TR, 1.35], "facing": 90, "use": "the best: a rosewood casket shown open, lined in satin"}],
+    # 5. The families' settee along the alley wall under its window (x 8.84-9.46, z 1.04-2.4), facing the casket's foot.
+    [{"id": "settee", "kit": "settee", "at": [9.15, 0.0, 1.72], "facing": 270, "use": "a settee for the families"}],
+    # 6. Its side table and lamp, at its end by the counter's.
+    [{"id": "families_table", "kit": "table", "fit": [0.45, 0.7, 0.45], "at": [9.32, 0.0, 2.7], "facing": 270, "use": "a side table by the settee"},
+     {"id": "families_lamp", "kit": "oil_lamp", "on": "families_table", "at": [9.32, 0.0, 2.7], "facing": 0, "light": 0.2, "energy": 0.5, "reach": 3.5, "shadows": False, "lit": [16, 23], "use": "its lamp"}],
+    # 7. The catalogue on its stand between the street doors and the window (x 6.34-6.76), its desk to the room; his cards on
+    #    the order counter (its top 0.99: `on` reaches its own batch only).
+    [{"id": "catalogue", "kit": "catalogue_stand", "at": [6.55, 0.0, 0.4], "facing": 0, "use": "the coffin catalogue on its stand"},
+     {"id": "cards", "kit": "card_case", "at": [7.8, 0.99, 2.62], "facing": 180, "use": "his calling cards on the counter"}],
+]
+import os  # noqa: E402
+U22 = [e for step in U22_STEPS[:int(os.environ.get("U22_UPTO", len(U22_STEPS)))] for e in step]
+spec["dressing"] = {"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom (#1646: the boards, the pine coffins on a coffin rack and more boards in the lumber room behind its partition). U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board. U13 (#1552): the work pulled together round the bench, the carcass and the saw horse in front of and behind it, a child's coffin on the bench. U22 (#1794): each front room dressed for what it is: the showroom selling (a range of coffins from a pine box to a rosewood casket shown open, the catalogue on its stand, his cards, a settee, side table and lamp for the families, drapes tied back), the viewing room in grief (drapes drawn, crepe over its door, a wreath, candles at the coffin's head, more chairs).", "batches": {"U0": U0, "U1": U1, "U6": U6, "U7": U7, "U10": U10, "U11": U11, "U12": U12, "U13": U13, "U22": U22}}
 
 # --- the building's past (#1187, Sean 2026-11-23: "more blood stained and gross down in the basement") ---
 # Fourteen years of embalming laid as old blood through the game's own Blood (dried splats: decals) and

@@ -1,0 +1,185 @@
+{
+  "_doc": "A fine casket shown open (#1794; the catalogues' best, 'rosewood finish, extension bar handles'): the rectangular casket, 2.00 m, in polished rosewood (French-polished: a deep red-brown with a soft shine), raised mouldings, three brass bar handles a side, lined in white satin, tufted, the sides shirred and a ruffle over the rim, a frilled pillow; its lid stood off. Nobody in it. 7 physics bodies. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "casket_open",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "walnut",
+  "splits_below": 0.5,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "base",
+      "kind": "post",
+      "size": [
+        2.0,
+        0.022,
+        0.56
+      ],
+      "at": [
+        0.0,
+        0.011,
+        0.0
+      ],
+      "look": "pbr:casket_open",
+      "draw": {
+        "shape": "mesh",
+        "model": "casket_open",
+        "part": "Base"
+      }
+    },
+    {
+      "id": "wall0",
+      "kind": "furniture_frame",
+      "size": [
+        2.022,
+        0.44,
+        0.022
+      ],
+      "at": [
+        0.0,
+        0.242,
+        -0.28
+      ],
+      "rot": [
+        0,
+        -0.0,
+        0
+      ],
+      "look": "pbr:casket_open",
+      "draw": {
+        "shape": "mesh",
+        "model": "casket_open",
+        "part": "Wall0"
+      },
+      "dress": [
+        {
+          "look": "pbr:casket_open",
+          "draw": {
+            "shape": "mesh",
+            "model": "casket_open",
+            "part": "Handles"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wall1",
+      "kind": "furniture_frame",
+      "size": [
+        0.582,
+        0.44,
+        0.022
+      ],
+      "at": [
+        1.0,
+        0.242,
+        0.0
+      ],
+      "rot": [
+        0,
+        -90.0,
+        0
+      ],
+      "look": "pbr:casket_open",
+      "draw": {
+        "shape": "mesh",
+        "model": "casket_open",
+        "part": "Wall1"
+      }
+    },
+    {
+      "id": "wall2",
+      "kind": "furniture_frame",
+      "size": [
+        2.022,
+        0.44,
+        0.022
+      ],
+      "at": [
+        0.0,
+        0.242,
+        0.28
+      ],
+      "rot": [
+        0,
+        -180.0,
+        0
+      ],
+      "look": "pbr:casket_open",
+      "draw": {
+        "shape": "mesh",
+        "model": "casket_open",
+        "part": "Wall2"
+      }
+    },
+    {
+      "id": "wall3",
+      "kind": "furniture_frame",
+      "size": [
+        0.582,
+        0.44,
+        0.022
+      ],
+      "at": [
+        -1.0,
+        0.242,
+        0.0
+      ],
+      "rot": [
+        0,
+        90.0,
+        0
+      ],
+      "look": "pbr:casket_open",
+      "draw": {
+        "shape": "mesh",
+        "model": "casket_open",
+        "part": "Wall3"
+      }
+    },
+    {
+      "id": "lining",
+      "kind": "trim",
+      "size": [
+        1.9,
+        0.16,
+        0.46
+      ],
+      "at": [
+        0.0,
+        0.102,
+        0.0
+      ],
+      "wood": "canvas",
+      "look": "pbr:casket_open",
+      "draw": {
+        "shape": "mesh",
+        "model": "casket_open",
+        "part": "Lining"
+      }
+    },
+    {
+      "id": "pillow",
+      "kind": "trim",
+      "size": [
+        0.34,
+        0.08,
+        0.3
+      ],
+      "at": [
+        -0.72,
+        0.222,
+        0.0
+      ],
+      "wood": "straw",
+      "look": "pbr:casket_open",
+      "draw": {
+        "shape": "mesh",
+        "model": "casket_open",
+        "part": "Pillow"
+      }
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

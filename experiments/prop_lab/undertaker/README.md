@@ -530,6 +530,34 @@ U20's round-2 critic's DIFFERENTs that need no new body (#1741 still open: no la
   ("legible as PRICE LIST", "a menu board on an easel"), the shelf CLOSE ("an apothecary rack", "small, doll-house in scale"),
   the heaps DIFFERENT, the tray DIFFERENT (the lantern), the showroom without counter or hat stand, the parlour's coffin toy-like.
 
+## U22, each front room dressed for what it is (#1794)
+
+Sean (2026-12-09): the showroom sells, the viewing room (the parlour) grieves, the workroom as built. Batch `U22` in
+`make_spec.py` (`U22_STEPS`, seven steps; `U22_UPTO=N` writes the first N), new kit `BATCH_U22` in `tools/props/undertaker.py`,
+baked in `tools/blender/props/undertaker.py` (`JOBS_U22`, `coffins`' `casket_open`).
+- **Showroom:** the range: `display_2` is a pine box now (`coffin_pine`, the same 8 members as the stained toe-pincher, so the
+  valley's bodies stand), the cloth casket, a **rosewood casket shown open** (`casket_open`: brass bar handles, satin lining,
+  pillow; `rosewood` in metal.py) on trestles along the street window (x 6.75-8.75), the child's white coffin 10 cm further into
+  the window beside it; the **catalogue** on its stand (`catalogue_stand`, two pages printed: an engraved casket, its name and
+  price) between the doors and the window; his **cards** (`card_case`) on the counter; the families' **settee** (walnut,
+  horsehair, buttoned) along the alley wall under its window, a side table and a lit `oil_lamp` at its end; green **drapes
+  tied back** and a black holland **blind** a third down both windows. The linen table moved to the back wall (6.07, 5.1):
+  by the parlour's door it stood in its way in (the building test).
+- **Viewing room:** black **drapes drawn** on both windows (a crepe valance), **crepe** over its door (`crepe_swag`), a
+  **funeral wreath** on the front wall, two **candle stands** at the coffin's head (lit day and night: a dressing light, its
+  flame the OilLamp's own at half size, `flame`), two more **chairs** (one under `mourn_1`), its wall lamp 0.9 to 0.6.
+- **Light by drapes:** a spec window's `drawn` (the share of its sky they keep out) reaches RoomLight as its opening's `area`
+  (`SpecBuilding.light_openings`): the viewing room's two 0.85, the showroom's 0.3.
+- **Bodies (#1741):** 52 new in the valley; `test_the_murder_with_you_sat_at_the_table` green after each of the seven steps (a
+  run each, ~2 min), and No Law's whole file at the end. Soft goods are one body each (a pole or batten; the cloth is drawn).
+- Views (`render_valley.gd`): `parlour_day`, `parlour_late`, `viewing_head`, `families`, `families_night`, `street_window`.
+- Rendered on the GPU (`undertaker-u22` $0.058: the drapes had fallen, their nails in front of the pole; `undertaker-u22b`
+  $0.061 after the fix, the open casket turned lengthways). Sheet `results/2026-12-10_undertaker_u22/sheet.jpg` (before: U21,
+  the counter U17). Blind critic, one round (`critic.md`): showroom ~65%, viewing room ~60%; candles SAME, drapes, crepe,
+  wreath, catalogue, desk and cards CLOSE. Its five biggest: the open casket reads as a bed (straight-sided, no lid shown);
+  no sample coffin readable from the street; the viewing coffin empty, its lining like a sheet; no rows of chairs; the
+  parlour's wall lamp a black blob at the frame's corner (the camera's). Sean picks what's next (the issue).
+
 ## What stands in, and what's open (written before the judging)
 
 - **Rendered once, not judged** (two valley views, `results/parlour.jpg`, `results/embalming.jpg`, 2026-11-23; ~40 min

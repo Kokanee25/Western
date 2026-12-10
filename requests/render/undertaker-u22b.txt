@@ -1,0 +1,2 @@
+# #1794 U22: the showroom selling, the viewing room in grief (the prop lab): both rooms after, by day and night.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/undertaker/render_valley.gd -- --out=$OUT/undertaker --views=parlour,parlour_day,parlour_late,viewing_head,showroom,showroom_coffins,showroom_front,counter,families,families_night,porch,street_window

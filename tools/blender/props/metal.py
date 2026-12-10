@@ -507,6 +507,39 @@ for _w in ("pine_worn", "pine_raw", "maple", "pine_fresh", "pine_heart", "pine_s
 # the lowest few cm darkened (`foot_dirt`: the part's own height band, from its sole up), over the wear.)
 FINISHES["pine_worn_foot"] = dict(FINISHES["pine_worn_y"], foot_dirt=(-0.012, 0.035, 0.85))
 
+# U22 (#1794): the front rooms' goods. Linear colours, as every finish here.
+# The fine casket's rosewood finish (the catalogues' "rosewood": a red-brown French polish over a figured wood, often a
+# stained hardwood): deep red-brown, its grain dark and wide, a soft shine; rubbed paler on the mouldings' edges.
+FINISHES.update({
+    "rosewood": {"kind": "coat", "color": (0.20, 0.068, 0.035), "under": (0.42, 0.20, 0.10), "rust": 0.0,
+                 "rough": 0.24, "metal": 0.0, "wear": 0.25, "grain": 1.0, "grain_dark": 0.45, "grain_wide": 0.9},
+    # Heavy black wool for the viewing room's drapes: a matte charcoal with the weave's grey, never pure black.
+    "drape_black": {"kind": "coat", "color": (0.040, 0.037, 0.040), "under": (0.12, 0.11, 0.11), "rust": 0.0,
+                    "rough": 0.92, "metal": 0.0, "wear": 0.2, "mottle": 0.45, "mottle_scale": 60.0},
+    # The showroom's drapes: a dark bottle-green wool rep (the 1880s parlour's), a little faded on its folds' crowns.
+    "drape_green": {"kind": "coat", "color": (0.030, 0.075, 0.045), "under": (0.09, 0.14, 0.09), "rust": 0.0,
+                    "rough": 0.88, "metal": 0.0, "wear": 0.35, "mottle": 0.4, "mottle_scale": 80.0},
+    # A black holland roller blind (linen stiffened and glazed): dull black, a faint sheen.
+    "holland_black": {"kind": "coat", "color": (0.035, 0.034, 0.036), "under": (0.10, 0.10, 0.10), "rust": 0.0,
+                      "rough": 0.6, "metal": 0.0, "wear": 0.15, "mottle": 0.3},
+    # Tasselled cord, a dull old gold.
+    "cord_gold": {"kind": "coat", "color": (0.34, 0.23, 0.09), "under": (0.50, 0.38, 0.18), "rust": 0.0,
+                  "rough": 0.6, "metal": 0.15, "wear": 0.3, "mottle": 0.5},
+    # Black horsehair upholstery (the period's commonest seat cover): woven black with a hard sheen, so a lamp picks out its
+    # buttons and rolls.
+    "horsehair": {"kind": "coat", "color": (0.032, 0.030, 0.030), "under": (0.12, 0.11, 0.10), "rust": 0.0,
+                  "rough": 0.42, "metal": 0.0, "wear": 0.3, "mottle": 0.35, "mottle_scale": 140.0},
+    # Wax candles: white tallow-free wax gone cream, soft and waxy.
+    "wax": {"kind": "coat", "color": (0.86, 0.82, 0.70), "under": (0.92, 0.88, 0.78), "rust": 0.0,
+            "rough": 0.4, "metal": 0.0, "wear": 0.1, "mottle": 0.15},
+    # Evergreens for the wreath: cedar and ivy, dark blue-green, the leaves' undersides paler.
+    "evergreen": {"kind": "coat", "color": (0.025, 0.065, 0.032), "under": (0.08, 0.14, 0.07), "rust": 0.0,
+                  "rough": 0.55, "metal": 0.0, "wear": 0.4, "mottle": 0.6, "mottle_scale": 90.0},
+    # White everlastings and lilies: a creamy white, the petals' bases a little green-yellow.
+    "petal_white": {"kind": "coat", "color": (0.82, 0.80, 0.70), "under": (0.72, 0.74, 0.52), "rust": 0.0,
+                    "rough": 0.6, "metal": 0.0, "wear": 0.3, "mottle": 0.3},
+})
+
 
 class G:
     """A small node-graph builder (the Colt's, saa_paint.py)."""

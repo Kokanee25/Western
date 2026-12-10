@@ -1,0 +1,67 @@
+{
+  "_doc": "Black crepe over a door (#1794; the house of grief hung crepe on its door and the room the dead lay in, Habenstein and Lamers): mourning crepe swagged across the viewing room's door head on a batten, 1.25 m, gathered in a rosette at each corner, two tails falling down the casing's sides. Hung on two nails. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "crepe_swag",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "batten",
+      "kind": "trim",
+      "size": [
+        1.25,
+        0.04,
+        0.02
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.01
+      ],
+      "wood": "weathered_pine",
+      "look": "pbr:crepe_swag",
+      "draw": {
+        "shape": "mesh",
+        "model": "crepe_swag",
+        "part": "Batten"
+      },
+      "dress": [
+        {
+          "look": "pbr:crepe_swag",
+          "draw": {
+            "shape": "mesh",
+            "model": "crepe_swag",
+            "part": "Crepe"
+          }
+        },
+        {
+          "look": "pbr:crepe_swag",
+          "draw": {
+            "shape": "mesh",
+            "model": "crepe_swag",
+            "part": "Rosettes"
+          }
+        }
+      ]
+    }
+  ],
+  "hangs": {
+    "nails": [
+      [
+        -0.545,
+        0.0,
+        0.004
+      ],
+      [
+        0.545,
+        0.0,
+        0.004
+      ]
+    ]
+  },
+  "drawn_bounds": true,
+  "factory": "tools/props/undertaker.py"
+}
