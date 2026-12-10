@@ -10,8 +10,10 @@ const STANDING := [&"coffin_hex", &"coffin_hex_open", &"coffin_lid", &"coffin_re
 		&"safety_coffin", &"posing_stand", &"posing_chair", &"hearse", &"sawdust_wet", &"sawdust_pale", &"rags", &"mop_pail",
 		&"melt_sawdust", &"shavings", &"lids_leaning", &"flower_stand", &"mourning_card",
 		&"price_board", &"linen_pile", &"coffin_half", &"boards_leaning", &"coffin_carcass",
-		&"shavings_drift", &"saw_horse", &"broom", &"coffin_bench"]
-const HUNG := [&"tool_rack", &"hair_wreath", &"crape_mirror", &"harness_rack", &"ice_tools", &"linen_shelf", &"handle_board", &"clamp_rack"]
+		&"shavings_drift", &"saw_horse", &"broom", &"coffin_bench",
+		&"candle_stand", &"settee", &"catalogue_stand", &"card_case", &"casket_open"]
+const HUNG := [&"tool_rack", &"hair_wreath", &"crape_mirror", &"harness_rack", &"ice_tools", &"linen_shelf", &"handle_board", &"clamp_rack",
+		&"drapes_drawn_wide", &"drapes_drawn_short", &"drapes_tied_wide", &"drapes_tied_narrow", &"crepe_swag", &"funeral_wreath"]
 var world: Node3D
 
 
@@ -65,6 +67,23 @@ func test_the_batch_is_few_bodies_and_every_look_is_known() -> void:
 					"iron", "plate_iron", "brass", "tin", "canvas", "leather", "hide_dark", "ebony", "straw", "burl", "ivory", "dark_wood", "mid_wood", "dung", "hide_pale", "hide", "mirror"],
 					"%s.%s: look %s is one the kit knows" % [id, m.id, look])
 	check(bodies < 520, "the batch is %d members, under 520 (the valley's room)" % bodies)
+
+
+## #1794: a dressing's candle shows its lamp's own flame (`flame`) at its wick, lit day and night; the rest of a dressing
+## lamp keeps its flame hidden (its prop draws its own).
+func test_a_candle_shows_its_flame_at_its_wick() -> void:
+	var placed := PropDressing.place(world, [
+			{"id": "c", "kit": "candle_stand", "at": [0, 0, 0], "facing": 0, "light": 1.35, "flame": 0.5, "lit": [0, 24], "energy": 0.28, "reach": 2.2, "shadows": false},
+			{"id": "l", "kit": "oil_lamp", "at": [2, 0, 0], "facing": 0, "light": 0.2}], 0.0)
+	await physics_frames(2)
+	var lamp := (placed.c as Node).find_child("Light", false, false) as OilLamp
+	check(lamp != null and lamp.lit, "the candle has its light, lit (%s)" % lamp)
+	var fl := lamp.get(&"_flame") as MeshInstance3D
+	check(fl != null and fl.visible and absf(fl.scale.x - 0.5) < 0.001, "its flame is shown at half size")
+	var wick := 1.35 + fl.position.y
+	check(absf(wick - (1.22 + 0.3)) < 0.02, "the flame stands on the wick (%.3f)" % wick)
+	var other := (placed.l as Node).find_child("Light", false, false) as OilLamp
+	check(not (other.get(&"_flame") as MeshInstance3D).visible, "a lamp without `flame` keeps its own hidden")
 
 
 func test_the_lantern_hangs_by_its_hook_and_burns_its_light() -> void:

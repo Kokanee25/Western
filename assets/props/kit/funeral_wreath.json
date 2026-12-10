@@ -1,0 +1,62 @@
+{
+  "_doc": "A funeral wreath (#1794; the florists' 'set pieces' of the 1880s, in a dry town evergreens and immortelles): a ring of cedar and ivy 0.52 m across, white everlastings and lilies worked into it, a black crepe bow at its foot with long tails, hung by a cord on a nail. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "funeral_wreath",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "hay",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "wreath",
+      "kind": "trim",
+      "size": [
+        0.52,
+        0.52,
+        0.1
+      ],
+      "at": [
+        0.0,
+        -0.26,
+        0.05
+      ],
+      "wood": "hay",
+      "look": "pbr:funeral_wreath",
+      "draw": {
+        "shape": "mesh",
+        "model": "funeral_wreath",
+        "part": "Leaves"
+      },
+      "dress": [
+        {
+          "look": "pbr:funeral_wreath",
+          "draw": {
+            "shape": "mesh",
+            "model": "funeral_wreath",
+            "part": "Flowers"
+          }
+        },
+        {
+          "look": "pbr:funeral_wreath",
+          "draw": {
+            "shape": "mesh",
+            "model": "funeral_wreath",
+            "part": "Bow"
+          }
+        }
+      ]
+    }
+  ],
+  "hangs": {
+    "nails": [
+      [
+        0.0,
+        0.0,
+        0.004
+      ]
+    ]
+  },
+  "drawn_bounds": true,
+  "factory": "tools/props/undertaker.py"
+}

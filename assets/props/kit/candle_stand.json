@@ -1,0 +1,53 @@
+{
+  "_doc": "A floor candlestick (#1794; the undertaker's 'funeral candelabra' hired out with the chairs and drapes, one at each side of the coffin's head): an ebonised turned column 1.22 m high on a three-footed base, a brass drip pan and pricket at its top, a white wax candle 30 cm long burnt down a little, wax run down one side. Its flame and light are the dressing's (`light`, `flame`). 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "candle_stand",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "walnut",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "stand",
+      "kind": "post",
+      "size": [
+        0.34,
+        1.22,
+        0.34
+      ],
+      "at": [
+        0.0,
+        0.61,
+        0.0
+      ],
+      "wood": "walnut",
+      "solid": 0.12,
+      "look": "pbr:candle_stand",
+      "draw": {
+        "shape": "mesh",
+        "model": "candle_stand",
+        "part": "Stand"
+      },
+      "dress": [
+        {
+          "look": "pbr:candle_stand",
+          "draw": {
+            "shape": "mesh",
+            "model": "candle_stand",
+            "part": "Pan"
+          }
+        },
+        {
+          "look": "pbr:candle_stand",
+          "draw": {
+            "shape": "mesh",
+            "model": "candle_stand",
+            "part": "Candle"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

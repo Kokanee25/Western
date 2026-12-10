@@ -1,0 +1,45 @@
+{
+  "_doc": "His calling cards (#1794): a silver-plated card stand on the order counter, a stack of his black-edged cards in it and a few fanned on the counter before it. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "card_case",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "iron",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "case",
+      "kind": "post",
+      "size": [
+        0.11,
+        0.06,
+        0.075
+      ],
+      "at": [
+        0.0,
+        0.03,
+        0.0
+      ],
+      "wood": "iron",
+      "solid": 0.4,
+      "look": "pbr:card_case",
+      "draw": {
+        "shape": "mesh",
+        "model": "card_case",
+        "part": "Case"
+      },
+      "dress": [
+        {
+          "look": "pbr:card_case",
+          "draw": {
+            "shape": "mesh",
+            "model": "card_case",
+            "part": "Cards"
+          }
+        }
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

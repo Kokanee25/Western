@@ -1,0 +1,67 @@
+{
+  "_doc": "Window drapes (#1794; Godey's and Peterson's on parlour drapery, the period's mourning customs): black wool on a walnut pole 1.80 m wide on two brackets 10 cm off the wall, falling 2.77 m, drawn closed but for a hand's gap, a valance of black crepe along the pole (the house of grief keeps its blinds down while the dead lie in it). The cloth is drawn, not a member (a ball goes through it). Hung on two nails. 1 physics body. Baked (tools/blender/props/undertaker.py). Written by tools/props/undertaker.py.",
+  "id": "drapes_drawn_wide",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "walnut",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "pole",
+      "kind": "trim",
+      "size": [
+        1.88,
+        0.05,
+        0.05
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.1
+      ],
+      "wood": "walnut",
+      "look": "pbr:drapes",
+      "draw": {
+        "shape": "mesh",
+        "model": "drapes",
+        "part": "drapes_drawn_wide_Pole"
+      },
+      "dress": [
+        {
+          "look": "pbr:drapes",
+          "draw": {
+            "shape": "mesh",
+            "model": "drapes",
+            "part": "drapes_drawn_wide_Cloth"
+          }
+        },
+        {
+          "look": "pbr:drapes",
+          "draw": {
+            "shape": "mesh",
+            "model": "drapes",
+            "part": "drapes_drawn_wide_Crepe"
+          }
+        }
+      ]
+    }
+  ],
+  "hangs": {
+    "nails": [
+      [
+        -0.8400000000000001,
+        0.0,
+        0.004
+      ],
+      [
+        0.8400000000000001,
+        0.0,
+        0.004
+      ]
+    ]
+  },
+  "drawn_bounds": true,
+  "factory": "tools/props/undertaker.py"
+}
