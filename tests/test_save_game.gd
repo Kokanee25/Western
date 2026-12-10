@@ -456,8 +456,11 @@ func test_a_town_day_saved_before_the_split_loads() -> void:
 	var now := folk.save_dict()
 	# Keys the save gained after this file was made: an old save loads them empty.
 	# barks (#1426): who heard which words today; nothing heard yet.
-	var since := ["barks"]
+	# happen (#993): the evening's small happenings; an old save has no thieves and no history.
+	var since := ["barks", "happen"]
 	check(not now.has("barks") or (now.barks.get("by", {}) as Dictionary).is_empty(), "an old save's hearers heard nothing yet")
+	check(not now.has("happen") or ((now.happen.get("thieves", {}) as Dictionary).is_empty()
+			and (now.happen.get("history", []) as Array).is_empty()), "an old save has no happenings yet")
 	var keys := now.keys().filter(func(k): return not since.has(k))
 	keys.sort()
 	var old_keys := was.keys()
