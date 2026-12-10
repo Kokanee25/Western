@@ -165,6 +165,21 @@ func test_the_moon_through_the_front_hangs_in_the_room_at_night() -> void:
 		check(rad_to_deg((box.e as Vector3).normalized().angle_to(-moon.global_basis.z)) < 0.5, "along the moon")
 	var lit: Vector3 = h.material.get_shader_parameter(&"sun_light")
 	check(lit.z > lit.x, "in the moon's cool colour (%s)" % lit)
+	# (#1838) no board gaps' shafts by the moon (`moon_gaps` off): they landed as blobs on saloon B's ceiling
+	check(h.boxes.all(func(x: Dictionary) -> bool: return x.kind != &"gap"), "no board gaps' shafts by the moon")
+	# (and with `moon_gaps` on, a gap facing the moon is cast: the jobs, not the boxes, whose cells a stud may shade)
+	var ml := -moon.global_basis.z
+	if h.gaps.any(func(g: SunShafts.Aperture) -> bool: return ml.dot((b.global_basis * g.inward).normalized()) > 0.05):
+		var room: RoomLight = parts[1]
+		var gap_jobs := func() -> bool: return h.jobs.any(func(j: Dictionary) -> bool: return (j.ap as SunShafts.Aperture).kind == &"gap")
+		ss._begin_cast(h, ml, room, true)
+		check(not gap_jobs.call(), "by the moon no gap is cast")
+		SunShafts.tune().moon_gaps = true
+		ss._begin_cast(h, ml, room, true)
+		check(gap_jobs.call(), "moon_gaps on: the gaps facing it are")
+		SunShafts.tune().moon_gaps = false
+		ss.redo()
+		await _settle(ss)
 	var was := SunShafts.tune().moon_gain
 	SunShafts.tune().moon_gain = 0.0
 	check(SunShafts.shaft_light(clock) == sun, "moon_gain 0: the sun's only")

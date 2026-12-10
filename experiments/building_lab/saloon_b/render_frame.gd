@@ -11,7 +11,7 @@ extends SceneTree
 ## `window_day` (the spec's `light`), `room.<RoomLightTuning dial>` (as the doctor's light_views.gd).
 ## `lamp.falloff|reach|energy` (#1768): every lamp of the building over the spec's `light.lamps` (falloff set, reach
 ## and energy times each lamp's as built).
-## `moon_shafts` (#1831): the moon's dust shafts' gain (0 none). `day` (#1801): the DayCycle's day, so the moon's phase (1 full, 16 new); `look.<address>`: any LookPreset address
+## `moon_shafts` (#1831): the moon's dust shafts' gain (0 none). `moon_gaps` (#1838): 1 the board gaps' shafts by the moon too (0, the default: none). `day` (#1801): the DayCycle's day, so the moon's phase (1 full, 16 new); `look.<address>`: any LookPreset address
 ## (`look.room.opening_night_gain`), held over LightLooks' re-blend as the look groups' are.
 ## `shadows.tables` (#1786): a mask over the dressing's hanging_lamp_0..5 (bit N shades lamp N, 63 all six; 0 none);
 ## `shadows.bar`: the two on the bar shade (1) or not (0). Unnamed, each lamp's as built. `shadows.halves`: those
@@ -324,6 +324,11 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		if light:
 			light.omni_range = float(was[1])
 	_day = 1
+	var shafts: Variant = load("res://src/render/sun_shafts.gd")
+	if shafts.tune().moon_gaps:  # (#1838) back to the default before this variant's
+		shafts.tune().moon_gaps = false
+		if shafts.find(self):
+			shafts.find(self).redo()
 	if dials.is_empty():
 		return
 	var probe := building.get_node_or_null(^"InteriorAmbient") as ReflectionProbe
@@ -339,6 +344,12 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		elif k == "moon_shafts":
 			# (#1831) the moon's shafts and motes: SunShaftTuning.moon_gain (0 none)
 			load("res://src/render/sun_shafts.gd").tune().moon_gain = v
+		elif k == "moon_gaps":
+			# (#1838) the board gaps' shafts by the moon too (SunShaftTuning.moon_gaps; 0 off, the default)
+			load("res://src/render/sun_shafts.gd").tune().moon_gaps = v != 0.0
+			var ss: Variant = load("res://src/render/sun_shafts.gd").find(self)
+			if ss:
+				ss.redo()
 		elif k == "day":
 			# (#1801) the DayCycle's day number: the moon's phase (day 1 full, ~16 new)
 			_day = int(v)
