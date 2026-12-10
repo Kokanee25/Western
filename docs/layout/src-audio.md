@@ -17,6 +17,14 @@
   a glance (`glance_<surface>`) through it, one per charge. Dials in `config/sound.tres`
   (`SoundTuning`); the buses are made in code beside Master. `--old-sound` puts the gunshots back as
   before the lab (its "before" from one build). Measured by `experiments/sound_lab/`.
+- `src/audio/room_murmur.gd` — `RoomMurmur` (#810, the first night's arrival): a room's murmur as a bed,
+  owned by `SaloonRoom` (data `room.murmur`, valley_folk.json). The men talking (in, calm, not the band,
+  not `quiet`) in up to three groups by where they are (k-means), one loop (SynthSounds' `walla`, a
+  wordless stand-in) at each group's middle, `db` + 10 log10 men + the mood's; GameAudio re-places each
+  every 0.25 s, so it builds down the street through the boards and is all round you inside; a hush takes
+  it as the men turn. `heard_db` (GameAudio.heard_db summed) is what `tests/test_first_night_arrival.gd`
+  measures along the walk; `read room` shows its groups. `GameAudio.walled` needs a wide thing between
+  (the lines `SIDE_M` either side blocked too): a post or a stove pipe doesn't muffle a room.
 - `src/audio/men_sounds.gd` — `MenSounds` (combat C6, #1375): what you hear of other men, ticked by
   `PeopleTick` after the people's tick (Prof `men_sounds`). Their steps each `STEP_M` of ground covered
   (boards or dirt by `surface()`, louder running); the hammer (drawn, after a shot with a round left, loaded
