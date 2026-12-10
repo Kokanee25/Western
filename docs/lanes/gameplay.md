@@ -17,14 +17,12 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   **The night after (#1527, #1528):** `NoLawMurder.night_over` at dawn or a sleep lets the table and its men go.
 - **The scripts' lines (#1060):** the OK'd scripts' words, callbacks gated on facts. Left: `docs/scripts/CHANGES.md`
   (scenes not built; parts 8-9 wait on Script OK, #1385).
-  Traps: `sheriff.care` test `begins_with("left")`; `nolaw.carried_earl` is "yes"/"no".
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
   `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
   Played whole (#979, `test_no_justice_whole.gd`). Joe turns only on balls fired at him (#1524). The hideout's retry keeps the world as you came in (#1530,
   `GameReset.keep_for_retry`). Open: the hideout fight's hard (C8); Joe has no scripted word at the jail.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
-- **The slice's cues** (#1630, `Cues`, `config/cues.json`, PROPOSED): five, once a game (LAYOUT src/player). Unjudged.
 - **The law's verbs** (#1433, `TownLaw`, done): lines PROPOSED; unjudged on screen; no townsman starts a fight in the
   game yet. Next: Sean's call.
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
@@ -32,15 +30,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Played blind (#1499): misfit answers #1677. Seat refusals named (`PlayerSeat.why_not`, #1678); bridge
   `cards accuse [MAN]`. The next evening (#1679, done): the
   hole told across the room; cold/afraid shown again each day and every `again_s` (TownRegard). Bench `ans_trace`.
-- **The social lab** (#1423; `experiments/social_lab/` README): the town's minds on tokens, no scene; `run.py`, `--proposed`.
-- **The town's cards** (#1434, #1508): docs/story/people.json, 60 people with `ties`, checked against
-  `docs/story/CANON.md`. Waits on Sean's Person OK (#1438).
-- **Lines with the face and body** (#1316, LineGesture): mission lines untagged; recorded gestures wait on Sean (#1333).
 - **The real card game** (#1294, #1483 `TableCheat`; LAYOUT CardGame): unjudged on a real screen. Open: no tells read;
   nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
-- **The drink** (#1292, PlayerDrink): unjudged; only the valley's bar serves. Read its kept refs loose (`_alive`, #1532).
-- **The town drunk** (#1312, `TownDrunk`, `config/drunk_notes.json`): Script OK #1150. Open: no privy in the valley.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Bridge `gf_play saloon_b seed=N` with
   `--game-args=--world=valley`. Traps: `--jobs=3`; frames need `--wallclock`; llvmpipe crashes drawing saloon B.
 - **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-19 done): the nightly's `saloon_b` leg holds the fight
@@ -69,20 +61,29 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   your view; the funeral gathers from 08:00 on foot. Open: the dead aren't in the undertaker's (out of the world); a
   save between days 1 and 2 loads the folk's own sheriff (same man, shaped by care); the doctor doesn't tend him.
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
+- **No stutter** (#1624, `ShaderWarmup`; `experiments/stutter_lab/`): open: a blast's and a wall shot's last pipelines;
+  a first start's ~2 min warm-up.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`. A new static holding nodes or
   world state is cleared in `GameReset.clear_world` (#1584). Left: #1332. Since #1412 public static arrays and dictionaries
   are compared too, and the valley's tests run each in their own process (`tools/run_shard.py`, CI's shards).
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
   `TownNews.not_down`, ctx `grim`, `FetchHelp.road_name`, `covered`. Missing: a plain pot wording (#1385).
+- **The old street is retired from the look** (#1753, `tests/test_old_street_guard.gd`): the 16 fixed views, goldens,
+  scene probe, visual checks and tour are the valley's (`tools/screenshots.gd` VIEWS in building space, a load a lot).
+  `config/old_street_callers.json` lists what still loads the old street or town: it may only shrink. Open: move
+  those callers (tests to a small room, benches and labs to the valley), then delete `scenes/test_street.tscn`.
 - **A render's region** (#1615, `ValleyRegion`, LAYOUT "the render tools"): `--region=<place>[,r]` builds only
   what's near; the labs' renders default to it. Open: the cellar at noon differs by mean ~6 from the whole valley (a 400 m region matches).
-- **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open.
+- **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open
+  (after the slice). Cody holds fire while a living man's in his line, "Out of the way." (#1775, `NoLawMurder._held_by_line`).
 
 ## Open problems
 - **The valley's people tests** (#925): sample odds by starts shifted a few frames (#1248).
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667); red opens
   `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
+  Saloon B's gate is noisy (7/12 then 12/12 on one code); its spikes were whole way asks in a tick (#924). Trap: a
+  `route_to_point` in a tick goes through `WayAsk.step_shared`; to find a spike, wrap the brain's funcs in `Prof` names.
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule, pushes only with `PR_BOT_TOKEN`
   (else asks the session); pr_red sweeps held/green-unmerged PRs.
 - **Where the plugin's .so goes elsewhere** (#1732): the GPU pod (glibc 2.35) and the release are built in `ubuntu:22.04`

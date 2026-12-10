@@ -24,6 +24,9 @@ clashes were only in docs then runs the core set alone.
     python3 tools/test_select.py --files=src/people/senses.gd,docs/x.md          # given files
     python3 tools/test_select.py --replay=20          # main's last 20 merges through the map
     python3 tools/test_select.py --check              # every pattern matches, every test reachable
+
+The map's "drawn_smoke" globs (#1788): a PR changing a file they match also exports the game and runs
+the drawn smoke test (build.yml's export and smoke; GITHUB_OUTPUT `drawn=true`).
 """
 import argparse
 import fnmatch
@@ -102,6 +105,11 @@ class Selector:
                       for r in self.map["rules"]]
         self._texts = None
         self._classes = None
+        self.drawn_globs = [_glob_regex(p) for p in self.map.get("drawn_smoke", {}).get("paths", [])]
+
+    def drawn(self, paths):
+        """The changed files that need the drawn smoke test (the map's "drawn_smoke", #1788)."""
+        return [p for p in paths if any(rx.match(re.sub(r"\.uid$", "", p)) for rx in self.drawn_globs)]
 
     # -- the tests' own text, for "a test that names it" --
     def _test_texts(self):
@@ -258,7 +266,9 @@ def select(sel, base, head, since=None):
         tests, each = sel.for_files(pr)
     if tests != ALL:
         tests = tests | sel.core()
-    return tests, each, lines
+    # The drawn smoke on every push while the PR changes a shader (its last green run may not have had it).
+    drawn = sel.drawn(pr)
+    return tests, each, lines, drawn
 
 
 def report(sel, tests, each, lines):
@@ -349,23 +359,30 @@ def main():
     if a.replay:
         replay(sel, a.replay)
         return 0
+    drawn = []
     if a.all:
         tests, each, lines = ALL, {}, ["everything (main, or asked for)"]
     elif a.files is not None:
-        tests, each = sel.for_files([f for f in a.files.split(",") if f])
+        files = [f for f in a.files.split(",") if f]
+        tests, each = sel.for_files(files)
         if tests != ALL:
             tests |= sel.core()
         lines = []
+        drawn = sel.drawn(files)
     elif a.base:
-        tests, each, lines = select(sel, a.base, a.head, a.since)
+        tests, each, lines, drawn = select(sel, a.base, a.head, a.since)
     else:
         ap.error("give --base, --files, --all, --replay or --check")
     text = report(sel, tests, each, lines)
+    if drawn:
+        text.append("the drawn smoke test too (export, then the game under software Vulkan): %s" % " ".join(drawn[:5])
+                    + (" and %d more" % (len(drawn) - 5) if len(drawn) > 5 else ""))
     shards = sel.shards(tests)
     names = "" if tests == ALL else ",".join(sorted(tests))
     if a.github:
         with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
-            fh.write("all=%s\nfiles=%s\nshards=%d\n" % ("true" if tests == ALL else "false", names, shards))
+            fh.write("all=%s\nfiles=%s\nshards=%d\ndrawn=%s\n" % ("true" if tests == ALL else "false", names, shards,
+                                                                "true" if drawn else "false"))
         summary = os.environ.get("GITHUB_STEP_SUMMARY")
         if summary:
             with open(summary, "a") as fh:

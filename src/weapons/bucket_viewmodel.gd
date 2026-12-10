@@ -225,6 +225,16 @@ static func _fly(space: PhysicsDirectSpaceState3D, from: Vector3, v: Vector3, ex
 
 ## The water seen going: a burst of drops on the throw's arc.
 func _spray(from: Vector3, v: Vector3) -> void:
+	var p := spray_particles(v)
+	var world: Node = _player.get_parent() if _player else get_tree().current_scene
+	world.add_child(p)
+	p.global_position = from
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+
+
+## The drops of a throw at `v`, not yet anywhere (ShaderWarmup draws them at load too, #1624).
+static func spray_particles(v: Vector3) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	p.emitting = false  # (made emitting: set again below, `finished` never came, #459)
 	p.amount = 90
@@ -253,11 +263,7 @@ func _spray(from: Vector3, v: Vector3) -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	quad.material = mat
 	p.draw_pass_1 = quad
-	var world: Node = _player.get_parent() if _player else get_tree().current_scene
-	world.add_child(p)
-	p.global_position = from
-	p.emitting = true
-	p.finished.connect(p.queue_free)
+	return p
 
 
 func _eye() -> Vector3:

@@ -1,5 +1,6 @@
 {
   "_doc": "Which tests a change needs (#1234; tools/test_select.py, docs/LAYOUT.md 'CI'). A PR runs 'core' plus the tests every rule matching a changed file names (globs on tests/test_*.gd, '@group' a group below, 'all' everything, [] nothing), plus the tests that name the file (its res:// path or class_name), plus a changed test itself. A file no rule matches runs everything. Main runs everything after the merge. Add a rule when a new folder or kind of file appears; keep the groups honest when a test moves into the valley. 'canary' (#1326): the whole mission runs and the save round trip, on every building, structure, blast, body, prop, people's-look and plugin change (people, the world and missions reach them through @missions) and on every merge-in that brings main's code, so a PR can't go green while breaking a mission.",
+  "drawn_smoke": {"_doc": "A PR changing a file these globs match also exports the game and runs its smoke test drawn under software Vulkan (build.yml's export and smoke, as main does after the merge): #1788, a shader that grew the drawn smoke's memory past the runner's went green as a PR and killed main's runner.", "paths": ["**/*.gdshader", "**/*.gdshaderinc"]},
   "per_shard_seconds": 420,
   "max_shards": 8,
   "all_shards": 8,
@@ -11,7 +12,8 @@
     "test_native.gd",
     "test_test_shards.gd",
     "test_test_map.gd",
-    "test_docs_size.gd"
+    "test_docs_size.gd",
+    "test_old_street_guard.gd"
   ],
   "groups": {
     "canary": [
@@ -134,6 +136,7 @@
     {"name": "dressing (what's placed in the valley, where the missions play)", "paths": ["src/props/prop_dressing.gd*", "src/art/*_dressing.gd*", "src/art/valley_scatter*.gd*"], "tests": ["@missions", "@valley"]},
     {"name": "props", "paths": ["src/props/**", "assets/props/**"], "tests": ["@props", "@canary"]},
     {"name": "the look", "paths": ["src/render/**", "src/art/**", "src/ui/**", "assets/textures/**", "config/looks/**", "config/material_library.json", "config/room_light.tres", "config/sun_shafts.tres", "config/look_panel.json", "config/valley_ground_art.tres", "**/*.gdshader", "**/*.gdshaderinc", "**/*.gdshader.uid", "**/*.gdshaderinc.uid"], "tests": ["@look", "test_instance_uniforms.gd"]},
+    {"name": "the old street's guard (#1753)", "paths": ["config/old_street_callers.json"], "tests": ["test_old_street_guard.gd"]},
     {"name": "footfall (#1760)", "paths": ["config/footfall.json"], "tests": ["test_footfall.gd", "@look"]},
     {"name": "sound", "paths": ["src/audio/**", "assets/audio/**", "config/sound.tres", "config/train_sound.tres"], "tests": ["@sound"]},
     {"name": "the train", "paths": ["src/train/**", "assets/train/**", "config/train.tres"], "tests": ["@train"]},
