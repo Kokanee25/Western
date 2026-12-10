@@ -1,0 +1,2 @@
+# #1831 the moon's shafts at x4 and x6, saloon B at night (the pick for the default moon_gain).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,bar_night,gallery --variants=warm:grade=4,moon_shafts=0;four:grade=4,moon_shafts=4;six:grade=4,moon_shafts=6
