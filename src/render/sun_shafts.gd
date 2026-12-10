@@ -67,6 +67,8 @@ class House:
 	## The casting under way: [{ap, nx, ny, next, lit: PackedFloat32Array (run length, -1 shaded)}], its sun.
 	var jobs: Array = []
 	var job_sun := Vector3.ZERO
+	## Cast from the moon (#1838: its board gaps left out, `moon_gaps`).
+	var job_moon := false
 	var done: Array = []
 	## The boxes now: [{a, u, v, e (world), lit}]
 	var boxes: Array = []
@@ -168,6 +170,7 @@ func _physics_process(_delta: float) -> void:
 		Prof.stop(&"sun_shafts", t)
 		return
 	var l := -sun.global_basis.z
+	var moon := sun == clock.moon
 	var tn := tune()
 	var rays := tn.rays_per_tick
 	var room := RoomLight.find(get_tree())
@@ -182,11 +185,11 @@ func _physics_process(_delta: float) -> void:
 			h.gaps_due = false
 			h.gaps = board_gaps(b)
 		var seen := room.openings_of(b).size() if room else 0
-		if h.jobs.is_empty() and (h.openings_seen != seen or h.sun_was == Vector3.ZERO
+		if h.jobs.is_empty() and (h.openings_seen != seen or h.sun_was == Vector3.ZERO or h.job_moon != moon
 				or rad_to_deg(l.angle_to(h.sun_was)) >= tn.recast_degrees):
 			h.openings_seen = seen
 			h.sun_was = l
-			_begin_cast(h, l, room)
+			_begin_cast(h, l, room, moon)
 		if rays > 0 and not h.jobs.is_empty():
 			rays = _cast_step(h, rays)
 	Prof.stop(&"sun_shafts", t)
@@ -329,16 +332,19 @@ func apertures(h: House, room: RoomLight) -> Array[Aperture]:
 
 # --- casting --------------------------------------------------------------------------------------
 
-func _begin_cast(h: House, l: Vector3, room: RoomLight) -> void:
+func _begin_cast(h: House, l: Vector3, room: RoomLight, moon := false) -> void:
 	var tn := tune()
 	h.jobs.clear()
 	h.done.clear()
 	h.job_sun = l
+	h.job_moon = moon
 	var basis := h.building.global_basis
 	if l.y > -0.02:
 		_finish_cast(h)  # the sun is down: no shafts
 		return
 	for a: Aperture in apertures(h, room):
+		if moon and a.kind == &"gap" and not tn.moon_gaps:
+			continue  # (#1838) no board gaps' shafts by the moon
 		var inward := (basis * a.inward).normalized()
 		if l.dot(inward) < 0.05:
 			continue  # the sun is off this wall

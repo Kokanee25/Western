@@ -1,0 +1,2 @@
+# #1838 saloon B's moonlight for Sean's sheet: no dust; x4 (board gaps off by the moon); x2; the moon x2 everywhere with its shafts x2; x4 with the gaps (the before).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=gallery,gallery_night,bar_night,bar_room_night,street_night --variants=warm:grade=4,moon_shafts=0;none:grade=4,moon_shafts=0;four:grade=4,moon_shafts=4;two:grade=4,moon_shafts=2;bright:grade=4,moon_shafts=2,look.skylight.moon_energy=1.6;gaps:grade=4,moon_shafts=4,moon_gaps=1

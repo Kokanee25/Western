@@ -11,7 +11,7 @@ extends SceneTree
 ## `window_day` (the spec's `light`), `room.<RoomLightTuning dial>` (as the doctor's light_views.gd).
 ## `lamp.falloff|reach|energy` (#1768): every lamp of the building over the spec's `light.lamps` (falloff set, reach
 ## and energy times each lamp's as built).
-## `moon_shafts` (#1831): the moon's dust shafts' gain (0 none). `day` (#1801): the DayCycle's day, so the moon's phase (1 full, 16 new); `look.<address>`: any LookPreset address
+## `moon_shafts` (#1831): the moon's dust shafts' gain (0 none). `moon_gaps` (#1838): 1 the board gaps' shafts by the moon too (0, the default: none). `day` (#1801): the DayCycle's day, so the moon's phase (1 full, 16 new); `look.<address>`: any LookPreset address
 ## (`look.room.opening_night_gain`), held over LightLooks' re-blend as the look groups' are.
 ## `shadows.tables` (#1786): a mask over the dressing's hanging_lamp_0..5 (bit N shades lamp N, 63 all six; 0 none);
 ## `shadows.bar`: the two on the bar shade (1) or not (0). Unnamed, each lamp's as built. `shadows.halves`: those
@@ -64,6 +64,8 @@ const VIEWS := {
 	"bar_night": [Vector3(1.2, 2.65, 12.3), Vector3(8.34, 2.4, 3.5), 72.0, 21.5],
 	# (#1804) Main Street at night from the east (street_dusk's camera): the moon outside.
 	"street_night": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 21.5],
+	# (#1838) the gallery's camera at 21:30, the moon's hour: its light through the gallery's windows.
+	"gallery_night": [Vector3(12.24, 6.55, 12.9), Vector3(6.3, 1.6, 6.0), 72.0, 21.5],
 	# The period grades' sheet (#1746): Main Street at golden hour from the east (street_dusk's camera at
 	# 17.6), and a man close up in the bar room at night (the camera put in front of the man nearest the
 	# bar's middle: `man_close`, its numbers unused).
@@ -322,6 +324,11 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		if light:
 			light.omni_range = float(was[1])
 	_day = 1
+	var shafts: Variant = load("res://src/render/sun_shafts.gd")
+	if shafts.tune().moon_gaps:  # (#1838) back to the default before this variant's
+		shafts.tune().moon_gaps = false
+		if shafts.find(self):
+			shafts.find(self).redo()
 	if dials.is_empty():
 		return
 	var probe := building.get_node_or_null(^"InteriorAmbient") as ReflectionProbe
@@ -337,6 +344,12 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		elif k == "moon_shafts":
 			# (#1831) the moon's shafts and motes: SunShaftTuning.moon_gain (0 none)
 			load("res://src/render/sun_shafts.gd").tune().moon_gain = v
+		elif k == "moon_gaps":
+			# (#1838) the board gaps' shafts by the moon too (SunShaftTuning.moon_gaps; 0 off, the default)
+			load("res://src/render/sun_shafts.gd").tune().moon_gaps = v != 0.0
+			var ss: Variant = load("res://src/render/sun_shafts.gd").find(self)
+			if ss:
+				ss.redo()
 		elif k == "day":
 			# (#1801) the DayCycle's day number: the moon's phase (day 1 full, ~16 new)
 			_day = int(v)
