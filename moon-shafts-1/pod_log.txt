@@ -1,0 +1,77 @@
+pod: 0s packages
+pod: 9s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 550.100, 20470 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-eglcore.so.550.100
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.550.100
+libnvidia-glsi.so.550.100
+libnvidia-glvkspirv.so.550.100
+libnvidia-gpucomp.so.550.100
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.550.100
+libnvidia-pkcs11.so.550.100
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.550.100
+libnvidia-tls.so.550.100
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 550.100
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 550.100
+## cpu
+16
+model name	: AMD Ryzen 7 7700 8-Core Processor
+pod: 9s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 12s screen :42 up
+pod: 12s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 15s the request
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=/job/out/cpu --cpu --views=bar_room_night,bar_night --variants=warm:grade=4,moon_shafts=0;none:grade=4,moon_shafts=0;one:grade=4,moon_shafts=1  (116.1 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:90)
+         [7] _dressing (res://src/structures/building_furnishing.gd:409)
+         [8] bui
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=/job/out/saloon_b --views=bar_room_night,bar_night,man_close --variants=warm:grade=4,moon_shafts=0;none:grade=4,moon_shafts=0;one:grade=4,moon_shafts=1;three:grade=4,moon_shafts=3  (97.7 s)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:90)
+         [7] _dressing (res://src/structures/building_furnishing.gd:409)
+         [8] bui
+pod: 229s done (0)
