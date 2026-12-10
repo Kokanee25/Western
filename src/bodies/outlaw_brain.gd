@@ -451,6 +451,9 @@ var _pending_in := 0.0
 ## 1 dragging him).
 var rescuing: HumanBody
 var _rescue_to := Vector3.INF
+## Where to drag him, being searched a piece a tick (#1815: Cover.find whole was 35 ms of one tick in
+## saloon B's fight, as he took hold); he holds him by the collar till it's found.
+var _drag_search: Cover.Search = null
 var _rescue_phase := 0
 var _rescue_time := 0.0
 var _rescue_goal := Vector3.INF
@@ -3348,6 +3351,7 @@ func _start_rescue(m: HumanBody) -> void:
 	_rescue_phase = 0
 	_rescue_time = 0.0
 	_rescue_to = Vector3.INF
+	_drag_search = null
 	_search = null
 	_flanking = false
 	tactic = Tactic.RESCUING
@@ -3400,7 +3404,11 @@ func _rescue(delta: float, t: Node3D) -> void:
 			_rescue_phase = 1
 			m.dragged_by = body
 			_grabbed_at = at
-			_rescue_to = _drag_spot(m, t)
+			if ways_spread:
+				_drag_search = _drag_spot_search(m, t)
+				_rescue_to = Vector3.INF
+			else:
+				_rescue_to = _drag_spot(m, t)
 			_rescue_goal = Vector3.INF
 			_last_pos = body.global_position
 			_stuck = 0.0
@@ -3411,6 +3419,15 @@ func _rescue(delta: float, t: Node3D) -> void:
 				_decide("give up on %s" % Crew.name_of(m), "can't get to him")
 			_stop_rescue()  # can't get to him (or it's taking too long under the gun)
 		return
+	if _drag_search != null:
+		# Hold of him, looking where to take him (a few ticks: the search shares the tick's budget).
+		body.set_pose(&"drag")
+		body.burden.carry(m.total_mass, &"drag")
+		body.face(at + Vector3.UP * 0.3)
+		if not _drag_search.step_shared():
+			return
+		_rescue_to = _drag_spot_of(_drag_search.result, m, t)
+		_drag_search = null
 	# Dragging: walking backwards, facing him, him sliding along behind by the collar.
 	var space := World.space(body)
 	if _rescue_goal == Vector3.INF:
@@ -3470,25 +3487,43 @@ static func _collar(m: HumanBody) -> Vector3:
 	return Vector3(p.x, m.global_position.y if not m.limp else p.y, p.z)
 
 
-## Somewhere to drag him: the best cover near him from the man's gun, else away from it.
+## Somewhere to drag him: the best cover near him from the man's gun, else away from it. Whole, in
+## one tick (`ways_spread` off, the lab's A/B); else `_drag_spot_search`, stepped, then `_drag_spot_of`.
 func _drag_spot(m: HumanBody, t: Node3D) -> Vector3:
+	var spot := Cover.find(body.get_parent() as Node3D, _drag_from(m), _eye_of(t), _drag_exclude(m, t), _think, Vector3.INF, 9.0)
+	return _drag_spot_of(spot, m, t)
+
+
+func _drag_spot_search(m: HumanBody, t: Node3D) -> Cover.Search:
+	return Cover.search(body.get_parent() as Node3D, _drag_from(m), _eye_of(t), _drag_exclude(m, t), _think, Vector3.INF, 9.0)
+
+
+func _drag_spot_of(spot: Dictionary, m: HumanBody, t: Node3D) -> Vector3:
+	if not spot.is_empty():
+		return spot.at
+	var from := _drag_from(m)
+	var away := from - _eye_of(t)
+	away.y = 0.0
+	return from + away.normalized() * 6.0
+
+
+func _drag_from(m: HumanBody) -> Vector3:
 	var from := _lying_at(m)
 	from.y = body.global_position.y
-	var eye := _eye_of(t)
+	return from
+
+
+func _drag_exclude(m: HumanBody, t: Node3D) -> Array[RID]:
 	var ex := _exclude(t)
 	for sid: StringName in m.parts:
 		ex.append((m.parts[sid] as CollisionObject3D).get_rid())
-	var spot := Cover.find(body.get_parent() as Node3D, from, eye, ex, _think, Vector3.INF, 9.0)
-	if not spot.is_empty():
-		return spot.at
-	var away := from - eye
-	away.y = 0.0
-	return from + away.normalized() * 6.0
+	return ex
 
 
 ## Let go of whoever he was dragging (there, or it's gone wrong) and see to himself.
 func _stop_rescue() -> void:
 	_rescue_ask = null
+	_drag_search = null
 	body.burden.drop()
 	if rescuing != null and is_instance_valid(rescuing):
 		_tried_rescue[rescuing] = _now
@@ -4042,6 +4077,9 @@ func _surrender() -> void:
 	_stop_rescue()
 	menace = null  # his gun's down: no more holding it on the man he had
 	menace_fire = false
+	# He's done running for cover (#1815: the town soak's Kid, given up mid-run, stood for ten minutes
+	# still MOVING by his tactic: on his way to nowhere). Only a man let go walks again (`let_go`).
+	tactic = Tactic.OPEN
 	_set_mood(Mood.SURRENDERED)
 	if leads and crew.any_in_earshot(_now):
 		callout(&"give_up", _find_target())
@@ -4136,15 +4174,19 @@ func let_go(to: Vector3) -> void:
 	arrested_by = null
 	follow = true
 	_free_to = to
+	tactic = Tactic.MOVING  # on his way (`_walk_off`), till he's there or can't stand
 	say(&"let_go", "", true)
 
 
 func _walk_off(delta: float) -> void:
 	if body.prone or not body.physiology.can_stand():
+		tactic = Tactic.OPEN
 		return
+	tactic = Tactic.MOVING
 	body.set_pose(&"stand")
 	if body.walk_to(_free_to, walk_speed, delta):
 		_free_to = Vector3.INF
+		tactic = Tactic.OPEN
 
 
 ## Arrested: hands behind him; he keeps a few steps behind the man who took him, at a walk.

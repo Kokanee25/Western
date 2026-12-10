@@ -452,6 +452,26 @@ func test_the_leader_throws_his_gun_down_and_the_rest_follow() -> void:
 			"the proud one curses him first: %s" % str(lines))
 
 
+## Given up on his way to cover (#1815: the town soak's Kid stood ten minutes with his hands up, still
+## "moving" by his tactic): he's done moving; let go, he's on his way, and done once he's there.
+func test_a_man_who_gives_up_mid_run_is_going_nowhere() -> void:
+	_man(&"a", Vector3(0, 0, -8), {"gang": [&"a"]})
+	await physics_frames(10)
+	var b := _brain(&"a")
+	b.tactic = OutlawBrain.Tactic.MOVING
+	b._surrender()
+	check(b.mood == OutlawBrain.Mood.SURRENDERED, "given up")
+	check(b.tactic != OutlawBrain.Tactic.MOVING, "not on his way anywhere (%s)" % OutlawBrain.Tactic.keys()[b.tactic])
+	await physics_frames(30)
+	check(b.tactic != OutlawBrain.Tactic.MOVING, "still not, standing there")
+	var to := (men[&"a"] as HumanBody).global_position + Vector3(4, 0, 0)
+	b.let_go(to)
+	check(b.tactic == OutlawBrain.Tactic.MOVING, "let go, he's on his way")
+	var there := await wait_until(func() -> bool: return b.tactic != OutlawBrain.Tactic.MOVING, 60 * 10)
+	var d := Vector2((men[&"a"] as HumanBody).global_position.x - to.x, (men[&"a"] as HumanBody).global_position.z - to.z).length()
+	check(there and d < 1.0, "and once he's there, done (%.1f m off)" % d)
+
+
 func test_a_steady_man_holds_when_the_leader_quits() -> void:
 	await _three()
 	var b := _brain(&"b")
