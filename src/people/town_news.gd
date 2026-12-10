@@ -53,7 +53,7 @@ const LOOK_EVERY := 1.0
 ## Overnight, this big and more reaches everyone; less, and only told, it fades.
 const OVERNIGHT := 0.5
 ## The size of a version by what it holds.
-const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"hole": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3, &"law": 0.35, &"fight": 0.2}
+const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"hole": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3, &"law": 0.35, &"fight": 0.2, &"happen": 0.25}
 ## The bar (#1292, BarService): a round Harlan stood the house, Harlan drunk, the deputy drinking on duty; a
 ## record of its own like the table's (`rough` true, never merged with shots, told after `ROUGH_TELL_S`),
 ## `bar` the verb. Held by the men the bar names and those who saw it.
@@ -387,6 +387,54 @@ func fight_of(a: StringName, b: StringName) -> Dictionary:
 		if (x.who == a and x.whom == b) or (x.who == b and x.whom == a):
 			return x
 	return {}
+
+
+## A small happening (#993, TownHappenings): `verb` (`quarrel`, `settled`, `cowed`, `theft`) by townsman `man`
+## (who) to or with `whom`, `over` what ("a debt", "his purse"). Held by each of `in_it` (the men in it, an owner
+## who saw), and by each townsman who saw one of `seen_of` within ROUGH_SEEN_M (the thief: who saw him at it).
+## `harlan` set: he stepped in (`harlan` true in each version; to his face, `.you`). Small, told on (`happen`
+## 0.25): those who saw it keep it the next day, the told fade (as a fight). Bodiless men (the lab's) the same.
+func happen(verb: StringName, man: HumanBody, whom: HumanBody, at: Vector3, over: String, in_it: Array, seen_of: Array,
+		harlan: Node3D = null) -> Dictionary:
+	var r := _new_record(&"rough", at)
+	r["rough"] = true
+	r["happen"] = verb
+	r["over"] = over
+	r["harlan"] = harlan != null
+	r.who = id_of(man)
+	r.whom = id_of(whom)
+	for br: CivilianBrain in brains:
+		if not is_instance_valid(br) or br.body == null or not br.body.physiology.is_conscious():
+			continue
+		if not in_it.has(br.body):
+			if br.body.global_position.distance_to(at) > ROUGH_SEEN_M or br.senses == null:
+				continue
+			if not seen_of.any(func(n: Node) -> bool: return n != null and is_instance_valid(n) and n != br.body and br.senses.sees(n)):
+				continue
+		_happen_version(br.body.person_id, r, r.who)
+	return r
+
+
+## `pid` holds the happening `rid` with `who` its doer (&"": he never saw who, a theft found out later).
+func happen_to(pid: StringName, rid: int, who: StringName) -> Dictionary:
+	var r := record(rid)
+	if r.is_empty() or pid == &"":
+		return {}
+	return _happen_version(pid, r, who)
+
+
+func _happen_version(pid: StringName, r: Dictionary, who: StringName) -> Dictionary:
+	var v := _version(pid, r, &"saw")
+	v.how = &"saw"
+	v["rough"] = true
+	v["happen"] = r.happen
+	v["over"] = r.over
+	v["harlan"] = r.harlan
+	v.who = who
+	v.whom = r.whom
+	if v.where == "":
+		v.where = _place(r.at as Vector3)
+	return v
 
 
 func held_shooter(id: StringName) -> bool:
@@ -774,6 +822,8 @@ static func kind_of(v: Dictionary) -> StringName:
 		return &"night"
 	if v.get("law", &"") != &"":
 		return &"law"
+	if v.get("happen", &"") != &"":
+		return &"happen"
 	if v.get("fight", false):
 		return &"fight"
 	if v.get("hole", false):
@@ -1186,7 +1236,8 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 			"where": v.where if v.where != "" else "the street", "shots": _count(int(v.shots)).to_lower(),
 			"teller": name_of(v.by) if v.by != &"" else "somebody",
 			"at": "right here" if here else "by " + (v.where if v.where != "" else "the street"),
-			"Who": _cap(name_of(v.who)), "when": night_of(int(v.get("day", NO_DAY)), _day())}
+			"Who": _cap(name_of(v.who)), "when": night_of(int(v.get("day", NO_DAY)), _day()),
+			"over": String(v.get("over", "something")), "Over": _cap(String(v.get("over", "something")))}
 	var parts: Array[String] = []
 	var k := kind_of(v)
 	var head: Array = []
@@ -1214,6 +1265,25 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 			head = [base + ".you"]
 		elif v.who != &"":
 			head = [base + ".shooter", base] if v.get("grave", false) else [base]
+		else:
+			head = [base + ".nobody"]
+	elif k == &"happen":
+		# A small happening (#993): news.happen.<verb>; to his face when he stepped in, `.you`; who unseen, `.nobody`;
+		# the doer telling it, "I".
+		var base := "news.happen." + String(v.happen)
+		if v.who == pid and v.happen == &"theft":
+			slots.who = "I"
+			slots.Who = "I"
+		elif v.who == pid:
+			# (the man who started it telling it: "Rufe and me", never "I and Rufe")
+			slots.who = name_of(v.whom)
+			slots.Who = _cap(name_of(v.whom))
+			slots.whom = "me"
+			slots.Whom = "I"
+		if v.get("harlan", false) and to == HARLAN:
+			head = [base + ".you", base]
+		elif v.who != &"":
+			head = [base]
 		else:
 			head = [base + ".nobody"]
 	elif k == &"fight":
@@ -1349,6 +1419,18 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 			return "%s arrested %s, %s." % [doer, _whom(v), at]
 		&"fight":
 			return "%s went for %s, %s." % [_cap(name_of(v.who)), _whom(v), at]
+		&"happen":
+			var over := String(v.get("over", "something"))
+			match StringName(v.happen):
+				&"theft":
+					if v.who == &"":
+						return "Somebody took %s off %s, %s." % [over, _whom(v), at]
+					return "%s took %s off %s, %s." % [_cap(name_of(v.who)), over, _whom(v), at]
+				&"settled":
+					return "%s and %s were at it over %s, %s, and the deputy settled them." % [_cap(name_of(v.who)), _whom(v), over, at]
+				&"cowed":
+					return "%s and %s were at it over %s, %s, till the deputy put his hand to his gun." % [_cap(name_of(v.who)), _whom(v), over, at]
+			return "%s and %s had words over %s, %s." % [_cap(name_of(v.who)), _whom(v), over, at]
 		&"hole":
 			var when := night_of(int(v.get("day", NO_DAY)), _day())
 			if v.who == &"":

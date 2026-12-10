@@ -22676,6 +22676,677 @@
      "takes": []
     }
    ]
+  },
+  {
+   "id": "happen",
+   "title": "Small happenings (free roam, #993)",
+   "when": "Free roam, evenings: a dispute, a minor theft (TownHappenings).",
+   "built": true,
+   "reads": "TownHappenings (src/people/town_happenings.gd) says the happen.* lines by id (TownBarks.words_said: words none of his hearers heard today); TownNews.line_of says news.happen.<verb>[.you|.nobody] from a man's version. Slots: {whom}/{Whom} the other man (the thief in a cry or a telling), {over} what it's over or what was taken, {owner} the man robbed, {who}, {at}.",
+   "setting": "The saloon's bar room and the street at evening.",
+   "lines": [
+    {
+     "id": "happen.debt.0",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). A dispute over debt, stage 0 (Words: it starts.), to the other man.",
+     "when": "any",
+     "if": {
+      "on": "happen.debt.0"
+     },
+     "condition": "",
+     "delivery": "Sour, not loud.",
+     "words": [
+      {
+       "text": "You still owe me. Don't think I forgot.",
+       "status": "new"
+      },
+      {
+       "text": "That money. When?",
+       "status": "new"
+      },
+      {
+       "text": "Evening. Got something for me, have you?",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.debt.1",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). A dispute over debt, stage 1 (Hot: it's rising.), to the other man.",
+     "when": "any",
+     "if": {
+      "on": "happen.debt.1"
+     },
+     "condition": "",
+     "delivery": "Louder; the room hears.",
+     "words": [
+      {
+       "text": "I've asked civil. I'm done asking civil.",
+       "status": "new"
+      },
+      {
+       "text": "Every night you're in here drinking, and my money with you.",
+       "status": "new"
+      },
+      {
+       "text": "Don't you turn your back on me.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.debt.2",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). A dispute over debt, stage 2 (Ugly: about to come to blows.), to the other man.",
+     "when": "any",
+     "if": {
+      "on": "happen.debt.2"
+     },
+     "condition": "",
+     "delivery": "Shouting, squared up.",
+     "words": [
+      {
+       "text": "Pay up or I'll take it out of your hide.",
+       "status": "new"
+      },
+      {
+       "text": "One more word and I'll have it off you in teeth.",
+       "status": "new"
+      },
+      {
+       "text": "I'll have it now. All of it.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.grudge.0",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). A dispute over grudge, stage 0 (Words: it starts.), to the other man.",
+     "when": "any",
+     "if": {
+      "on": "happen.grudge.0"
+     },
+     "condition": "",
+     "delivery": "Sour, not loud.",
+     "words": [
+      {
+       "text": "Well. Look who crawled in.",
+       "status": "new"
+      },
+      {
+       "text": "Thought I smelled something.",
+       "status": "new"
+      },
+      {
+       "text": "Didn't know they let your sort in here.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.grudge.1",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). A dispute over grudge, stage 1 (Hot: it's rising.), to the other man.",
+     "when": "any",
+     "if": {
+      "on": "happen.grudge.1"
+     },
+     "condition": "",
+     "delivery": "Louder; the room hears.",
+     "words": [
+      {
+       "text": "Say that again. Go on.",
+       "status": "new"
+      },
+      {
+       "text": "You've had this coming a long while.",
+       "status": "new"
+      },
+      {
+       "text": "You want to try me? Here I am.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.grudge.2",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). A dispute over grudge, stage 2 (Ugly: about to come to blows.), to the other man.",
+     "when": "any",
+     "if": {
+      "on": "happen.grudge.2"
+     },
+     "condition": "",
+     "delivery": "Shouting, squared up.",
+     "words": [
+      {
+       "text": "Outside. Now. Or are you all mouth?",
+       "status": "new"
+      },
+      {
+       "text": "I swear I'll knock you flat.",
+       "status": "new"
+      },
+      {
+       "text": "Come on, then. Come on.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.spill.0",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). A dispute over spill, stage 0 (Words: it starts.), to the other man.",
+     "when": "any",
+     "if": {
+      "on": "happen.spill.0"
+     },
+     "condition": "",
+     "delivery": "Sour, not loud.",
+     "words": [
+      {
+       "text": "That's my drink you've got down my sleeve.",
+       "status": "new"
+      },
+      {
+       "text": "Watch your damn elbow.",
+       "status": "new"
+      },
+      {
+       "text": "Hey. You owe me a drink.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.spill.1",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). A dispute over spill, stage 1 (Hot: it's rising.), to the other man.",
+     "when": "any",
+     "if": {
+      "on": "happen.spill.1"
+     },
+     "condition": "",
+     "delivery": "Louder; the room hears.",
+     "words": [
+      {
+       "text": "You'll buy me another, that's what you'll do.",
+       "status": "new"
+      },
+      {
+       "text": "Accident, my eye.",
+       "status": "new"
+      },
+      {
+       "text": "Don't you laugh at me.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.spill.2",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). A dispute over spill, stage 2 (Ugly: about to come to blows.), to the other man.",
+     "when": "any",
+     "if": {
+      "on": "happen.spill.2"
+     },
+     "condition": "",
+     "delivery": "Shouting, squared up.",
+     "words": [
+      {
+       "text": "Buy it or wear it.",
+       "status": "new"
+      },
+      {
+       "text": "I'll put you through that bar.",
+       "status": "new"
+      },
+      {
+       "text": "You want another spilt? Try it.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.walk",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). The dispute at its height, nobody stepped in: the cooler man walks off.",
+     "when": "any",
+     "if": {
+      "on": "happen.walk"
+     },
+     "condition": "",
+     "delivery": "Turning away.",
+     "words": [
+      {
+       "text": "Ain't worth it.",
+       "status": "new"
+      },
+      {
+       "text": "You're not worth the trouble.",
+       "status": "new"
+      },
+      {
+       "text": "The hell with it.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.shove",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). The dispute at its height, nobody stepped in: the hotter man shoves the other.",
+     "when": "any",
+     "if": {
+      "on": "happen.shove"
+     },
+     "condition": "",
+     "delivery": "As he shoves.",
+     "words": [
+      {
+       "text": "That's for your mouth.",
+       "status": "new"
+      },
+      {
+       "text": "Shut it!",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.settled",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). Harlan settled the dispute (a word, a head shake, standing between): one of them gives it up.",
+     "when": "any",
+     "if": {
+      "on": "happen.settled"
+     },
+     "condition": "",
+     "delivery": "Backing off.",
+     "words": [
+      {
+       "text": "All right, deputy. We're done.",
+       "status": "new"
+      },
+      {
+       "text": "Fine. Another time.",
+       "status": "new"
+      },
+      {
+       "text": "All right. All right.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.cowed",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). Harlan's hand went to his gun on the dispute: the hotter man backs down.",
+     "when": "any",
+     "if": {
+      "on": "happen.cowed"
+     },
+     "condition": "",
+     "delivery": "Hands open.",
+     "words": [
+      {
+       "text": "Easy with that iron. We're done.",
+       "status": "new"
+      },
+      {
+       "text": "No call for the gun, deputy.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.theft.cry.mine",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). The owner caught the thief ({whom}) at it.",
+     "when": "any",
+     "if": {
+      "on": "happen.theft.cry.mine"
+     },
+     "condition": "",
+     "delivery": "Loud.",
+     "words": [
+      {
+       "text": "Hey! That's mine!",
+       "status": "new"
+      },
+      {
+       "text": "Get your hand out of my pocket!",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.theft.cry",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). A witness saw the thief ({whom}) take {over}.",
+     "when": "any",
+     "if": {
+      "on": "happen.theft.cry"
+     },
+     "condition": "",
+     "delivery": "Loud.",
+     "words": [
+      {
+       "text": "Hey! {Whom}'s lifting {over}!",
+       "status": "new"
+      },
+      {
+       "text": "Thief! Right there!",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.theft.missed",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). The owner, who never saw it, finds {over} gone.",
+     "when": "any",
+     "if": {
+      "on": "happen.theft.missed"
+     },
+     "condition": "",
+     "delivery": "Patting his pockets.",
+     "words": [
+      {
+       "text": "Somebody's had {over} off me. It was right here.",
+       "status": "new"
+      },
+      {
+       "text": "Where's... somebody's took {over}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.theft.tell.mine",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). The owner tells Harlan who robbed him ({whom}).",
+     "when": "any",
+     "if": {
+      "on": "happen.theft.tell.mine"
+     },
+     "condition": "",
+     "delivery": "To Harlan, close.",
+     "words": [
+      {
+       "text": "Deputy. {Whom} took {over} off me. I saw him do it.",
+       "status": "new"
+      },
+      {
+       "text": "Deputy, {whom}'s got {over} of mine. Ask him.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.theft.tell",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). A witness tells Harlan what he saw ({whom} the thief, {owner} robbed).",
+     "when": "any",
+     "if": {
+      "on": "happen.theft.tell"
+     },
+     "condition": "",
+     "delivery": "Low, to Harlan.",
+     "words": [
+      {
+       "text": "Deputy. I saw {whom} take {over} off {owner}.",
+       "status": "new"
+      },
+      {
+       "text": "{Whom}'s light-fingered, deputy. Had {over} off {owner}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.theft.tell.nobody.mine",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). The owner tells Harlan he was robbed and doesn't know by whom.",
+     "when": "any",
+     "if": {
+      "on": "happen.theft.tell.nobody.mine"
+     },
+     "condition": "",
+     "delivery": "To Harlan.",
+     "words": [
+      {
+       "text": "Deputy, somebody's had {over} off me. Right here in town.",
+       "status": "new"
+      },
+      {
+       "text": "Somebody's robbed me, deputy. {Over}. Gone.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.theft.tell.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). A man tells Harlan {whom} was robbed, nobody knows by whom.",
+     "when": "any",
+     "if": {
+      "on": "happen.theft.tell.nobody"
+     },
+     "condition": "",
+     "delivery": "To Harlan.",
+     "words": [
+      {
+       "text": "Somebody had {over} off {whom}, deputy. Nobody saw who.",
+       "status": "new"
+      },
+      {
+       "text": "{Whom}'s been robbed. {Over}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.theft.caught",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). Harlan takes the thief for it (G).",
+     "when": "any",
+     "if": {
+      "on": "happen.theft.caught"
+     },
+     "condition": "",
+     "delivery": "Sullen.",
+     "words": [
+      {
+       "text": "I never took nothing.",
+       "status": "new"
+      },
+      {
+       "text": "Aw, hell. All right.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.theft.let_go",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). Harlan lets the thief go.",
+     "when": "any",
+     "if": {
+      "on": "happen.theft.let_go"
+     },
+     "condition": "",
+     "delivery": "Sly.",
+     "words": [
+      {
+       "text": "Obliged, deputy. Won't happen again.",
+       "status": "new"
+      },
+      {
+       "text": "You won't regret it.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.quarrel",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). His version: two townsmen had words and one walked off.",
+     "when": "happen quarrel",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} and {whom} had words {at}. Over {over}.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} and {whom} were at each other {at}, over {over}. One of them walked off.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.settled",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). His version: the deputy settled two townsmen's dispute.",
+     "when": "happen settled",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} and {whom} were at it {at}, over {over}. The deputy settled them.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy talked {who} and {whom} down {at}. Over {over}, it was.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.settled.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). To Harlan's face: he settled the dispute.",
+     "when": "happen settled; to Harlan",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You settled {who} and {whom}. Good of you.",
+       "status": "new"
+      },
+      {
+       "text": "That was you, quieting {who} and {whom}. Obliged.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.cowed",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). His version: the deputy quieted a dispute with his hand on his gun.",
+     "when": "happen cowed",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} and {whom} were at it {at}. The deputy put his hand to his gun and that was that.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy near drew on {who} and {whom}, {at}. Over {over}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.cowed.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). To Harlan's face: he quieted the dispute with his gun.",
+     "when": "happen cowed; to Harlan",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You quieted {who} and {whom} with your hand on your gun. Folks noticed.",
+       "status": "new"
+      },
+      {
+       "text": "Hand on your iron over {over}. Some call that law.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.theft",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). His version: a townsman took a thing off another.",
+     "when": "happen theft; who known",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} took {over} off {whom}, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} had {over} off {whom}, {at}. Quick as you like.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.theft.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). His version: a theft, nobody seen.",
+     "when": "happen theft; who unknown",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody took {over} off {whom}, {at}.",
+       "status": "new"
+      },
+      {
+       "text": "{Whom} was robbed {at}. {Over}. Nobody saw who.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    }
+   ]
   }
  ]
 }

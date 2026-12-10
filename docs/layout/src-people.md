@@ -232,6 +232,21 @@
   within `look_m`, `crime(r, harlan)` opens a window (`_windows`); a shout (`Events.shouted`), a deed of his at either man,
   or `between_m` of either answers it; `look_s` left, `looked_away`: `TownNews.law(&"looked_away")` (the wronged man holds
   it), regard `looked_away` (him `to_him`), `react.looked_away`. The lab passes Harlan in (`crime`, `look_step`).
+  **Small happenings** (#993, `TownHappenings` `src/people/town_happenings.gd`, `ValleyFolk.happen`, data `happen`;
+  `tests/test_town_happenings.gd` on the social lab's tokens; lab `experiments/happenings/`, `each_way.txt`): each town
+  day `plan` (seeded by run and day) puts at most `max_a_day` at hours the day's book casts (`_cast_from_book`), cast
+  from who's there (`is_free`), never under a scene (`_free_to_start`); idle, `step` is one check. **A dispute**: two
+  men whose people.json `ties` clash (`owes`/`enemy`) or both at a drink (`over`) are `called`, face off, a
+  `happen.<over>.<stage>` line each `say_s`, heat over `rise_s`; G within `word_m`, a head shake (HeadGesture),
+  `between_m` of the middle: `settled`; a draw within `gun_m` or hands on either: `cowed`; a nod eggs it on; at its
+  height `end_odds`: walk (`quarrel`), a shove or a fight (`_shove`: Events.deed and `take_push`, the town's fight and
+  TownLaw's window). News `TownNews.happen` (kind `happen` 0.25; `news.happen.<verb>[.you|.nobody]`, slot `{over}`).
+  **A theft** (`pocket`: a man at a drink; `goods`: the storekeeper's walk): `took` (who saw the thief holds it; the
+  owner by `notice`, never drunk; a cry; Harlan by: `law.crime`), unseen `missed` later (`happen_to`, who blank), a
+  holder `tell`s Harlan within `tell_m`; known, G at the thief (`thief_in_front`) is `TownLaw.take` (arrest answered,
+  walked in like a drunk, `jailed(.., "theft", until)`); G again `stop_lead` lets him go; `on_law` back: the owner's
+  `jailed_thief`/`let_go_thief`, the thieves' tally; let go or got away: `bold_thieves`, planned again (`again_odds`).
+  Saved: `thieves`, `history` (FolkSave `happen`).
   **Regard and the barks** (townsfolk step 9, #1152; `TownRegard` `src/people/town_regard.gd`, `TownBarks`
   `src/people/town_barks.gd`, `tests/test_town_barks.gd`, `_valley`, `tests/test_answers.gd`; bridge `read regard`): each man's trust, fear,
   liking, respect of Harlan worked out when asked from his own `view_of_harlan` and StoryState facts (data `regard`:

@@ -55,6 +55,8 @@ var _led := {}
 var _n_men := 0
 ## Crimes the deputy's yet to answer (#1433 merge 4): {rid, at, who, whom, left (s), harlan}.
 var _windows: Array = []
+## Men Harlan's taken for a crime and is walking in (#993: a thief), not drunks: person_id -> {why, until, harlan}.
+var _why := {}
 
 
 func _init(f: ValleyFolk, dials: Dictionary = {}) -> void:
@@ -84,6 +86,7 @@ func _on_died(p: Node, _cause: StringName) -> void:
 	var man := p as HumanBody
 	_bound.erase(man)
 	_led.erase(man.person_id)
+	_why.erase(man.person_id)
 	for k: String in kept.keys():
 		var e: Dictionary = kept[k]
 		if _cells.get(k) == man or (man.person_id != &"" and String(e.whom) == String(man.person_id)):
@@ -228,7 +231,8 @@ func sober_step() -> void:
 
 ## `man` put in the jail by `harlan`: the news, the regard, the lines; on the book; a townsman out of
 ## the world, any other man on a cell's bunk. Bodiless men (the lab's tokens) the same. The key, or "".
-func jailed(man: HumanBody, harlan: Node3D) -> String:
+## `why` (#993: `theft`) names it on the book; `until` (the folk's absolute hours) frees him then (sober_step).
+func jailed(man: HumanBody, harlan: Node3D, why := "", until := -1.0) -> String:
 	if folk == null or man == null or not is_instance_valid(man):
 		return ""
 	var whom := man.person_id
@@ -239,8 +243,10 @@ func jailed(man: HumanBody, harlan: Node3D) -> String:
 	var saw := _answer(&"jailed", "jailed", "jailed_him", man, whom, at, harlan, shooter)
 	var k := _key(man)
 	var townsman := whom != &"" and not folk._person(whom).is_empty()
-	kept[k] = {"since": folk._abs_hours(), "why": "shooter" if shooter else "man", "whom": String(whom),
+	kept[k] = {"since": folk._abs_hours(), "why": why if why != "" else ("shooter" if shooter else "man"), "whom": String(whom),
 			"name": folk.news.name_of(whom) if folk.news != null and whom != &"" else "", "folk": townsman}
+	if until >= 0.0:
+		kept[k]["until"] = until
 	if townsman:
 		folk.state[whom] = &"in"
 		folk._going_to[whom] = [&"jail", &"sit"]
@@ -256,6 +262,8 @@ func jailed(man: HumanBody, harlan: Node3D) -> String:
 			man.face(cell[1])
 			man.set_meta(&"kept", true)  # (G there is let go, not the arrest's come-on: PlayerWounds)
 	log[-1].append(k)
+	if folk.happen != null:
+		folk.happen.on_law(&"jailed", whom)
 	return k
 
 
@@ -278,6 +286,8 @@ func let_go(key: String, harlan: Node3D) -> bool:
 	_answer(&"let_go", "let_go_shooter" if e.why == "shooter" else "let_go_man", "let_go_him", man, whom, at, harlan,
 			e.why == "shooter")
 	log[-1].append(key)
+	if folk.happen != null:
+		folk.happen.on_law(&"let_go", whom)
 	_free(man, harlan, in_cell)
 	return true
 
@@ -458,7 +468,8 @@ func lead(m: HumanBody) -> void:
 	_his_line(m, "tank.lead")
 
 
-## Leave off walking him: back to his day, walking; his word on it.
+## Leave off walking him: back to his day, walking; his word on it. A man taken for a crime (#993) is let go:
+## answered as `let_go` is (the news, regard, the witnesses'), his hands his own.
 func stop_lead(pid: StringName) -> void:
 	if not _led.has(pid):
 		return
@@ -466,8 +477,35 @@ func stop_lead(pid: StringName) -> void:
 	folk.state[pid] = &"in"
 	folk._due[pid] = true
 	var m := folk.folk_man(pid)
+	if _why.has(pid):
+		var e: Dictionary = _why[pid]
+		_why.erase(pid)
+		if m != null:
+			_answer(&"let_go", "let_go_man", "let_go_him", m, pid, m.global_position, e.harlan as Node3D, false)
+		if folk.happen != null:
+			folk.happen.on_law(&"let_go", pid)
+		return
 	if m != null:
 		_his_line(m, "tank.let_go")
+
+
+## Harlan takes `m` for a crime (#993: a thief) and walks him to the jail, as a drunk's walked: the arrest
+## answered (the news, regard, the witnesses'), his day waiting while he comes; at the door `jailed` (`why`,
+## kept till `until`); G again lets him go. False if he's a scene's or an act's.
+func take(m: HumanBody, harlan: Node3D, why := "theft", until := -1.0) -> bool:
+	if m == null or not is_instance_valid(m) or not arrested(m, harlan):
+		return false
+	var pid := m.person_id
+	answered(harlan, m)
+	_led[pid] = 0.0
+	_why[pid] = {"why": why, "until": until, "harlan": harlan}
+	folk.state[pid] = &"called"
+	return true
+
+
+## Is `pid` being walked in for a crime (not a drunk)?
+func taking(pid: StringName) -> bool:
+	return _why.has(pid) and _led.has(pid)
 
 
 func _tank_step(delta: float, p: Player) -> void:
@@ -478,7 +516,13 @@ func _tank_step(delta: float, p: Player) -> void:
 			continue
 		var door := jail_door()
 		if Vector2(m.global_position.x - door.x, m.global_position.z - door.z).length() < _n("jail_in_m", 2.5):
-			tank(m, p)
+			if _why.has(pid):
+				var e: Dictionary = _why[pid]
+				_why.erase(pid)
+				_led.erase(pid)
+				jailed(m, p, String(e.why), float(e.until))
+			else:
+				tank(m, p)
 			continue
 		_led[pid] = float(_led[pid]) - delta
 		if float(_led[pid]) > 0.0:
@@ -677,6 +721,7 @@ func from_dict(s: Dictionary) -> void:
 	_cells.clear()
 	_bound.clear()
 	_led.clear()
+	_why.clear()
 	_windows.clear()
 
 
