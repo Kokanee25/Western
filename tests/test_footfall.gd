@@ -66,6 +66,78 @@ func test_the_plan_map_takes_the_baked_feet() -> void:
 	check(guessed.get_pixel(16, 5).r > 0.5, "without a bake the guess stands (%.2f)" % guessed.get_pixel(16, 5).r)
 
 
+## A test room's lane (#1789): 300 walks down one way, each his own lane (Footfall.own_line), baked: the
+## lane is 0.6 m or more wide at half its peak, heaviest in its middle and fading to nothing at its sides;
+## where the room pinches it (a doorway's 0.6 m), it narrows.
+func test_a_lane_is_wide_soft_and_pinched_by_the_room() -> void:
+	var size := Vector2(12, 6)
+	var way := PackedVector2Array([Vector2(1, 3), Vector2(11, 3)])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for n in 300:
+		Footfall.walk("t", "ground", size, Footfall.own_line(way, rng), rng)
+	var open := _cross(Footfall.bake_floor(Footfall.grids[Footfall.key("t", "ground")], 100.0, 5.0), 60)
+	check(float(open.width) >= 0.6, "the lane's half-peak width %.2f m (0.6 m or more)" % open.width)
+	check(float(open.width) <= 1.5, "a lane, not the floor (%.2f m)" % open.width)
+	check(float(open.edge) >= 0.2, "its sides fade over %.2f m (10%%-90%% of its peak; not a hard edge)" % open.edge)
+	check(float(open.peak_at) < 0.25, "heaviest down its middle (the peak %.2f m off the way)" % open.peak_at)
+	check(float(open.far) < 0.02, "nothing 1.5 m off (%.3f)" % open.far)
+	# A doorway at x 5.5-6.5: 0.6 m wide.
+	var door := func(p: Vector2) -> bool: return p.x < 5.5 or p.x > 6.5 or absf(p.y - 3.0) < 0.3
+	for n in 300:
+		Footfall.walk("t", "pinched", size, Footfall.own_line(way, rng, door), rng)
+	var pinch := _cross(Footfall.bake_floor(Footfall.grids[Footfall.key("t", "pinched")], 100.0, 5.0), 60)
+	check(float(pinch.width) < float(open.width) - 0.15, "pinched in the doorway (%.2f m against %.2f m open)" % [pinch.width, open.width])
+
+
+## A stay is a soft dish, not a dot (#1789): a long stand at one spot, baked, is 0.4 m or more across at half
+## its peak and still shows 0.5 m out.
+func test_a_stay_spreads_into_a_dish() -> void:
+	var size := Vector2(6, 6)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for d in 100:
+		Footfall.dwell("t", "ground", size, Vector2(3, 3), 120.0, 0.6, rng)
+	var img := Footfall.bake_floor(Footfall.grids[Footfall.key("t", "ground")], 100.0, 5.0)
+	var c := _cross(img, 30)
+	check(float(c.width) >= 0.4, "the dish %.2f m across at half its peak" % c.width)
+	check(img.get_pixel(35, 30).r > 0.1, "it still shows 0.5 m out (%.2f)" % img.get_pixel(35, 30).r)
+
+
+## A baked lane's cross-section down column `i` (the lane runs along x at y 3 m): {width (m at half the
+## peak), edge (m from 90% to 10% of the peak, the harder side), peak_at (m off y 3), far (R 1.5 m off)}.
+func _cross(img: Image, i: int) -> Dictionary:
+	var h := img.get_height()
+	var v := PackedFloat32Array()
+	for j in h:
+		var a := 0.0
+		for di in range(-3, 4):
+			a += img.get_pixel(clampi(i + di, 0, img.get_width() - 1), j).r
+		v.append(a / 7.0)
+	var pj := 0
+	for j in h:
+		if v[j] > v[pj]:
+			pj = j
+	var pk := v[pj]
+	var lo := pj
+	while lo > 0 and v[lo] >= pk * 0.5:
+		lo -= 1
+	var hi := pj
+	while hi < h - 1 and v[hi] >= pk * 0.5:
+		hi += 1
+	var edge := INF
+	for dir: int in [-1, 1]:
+		var a := pj
+		while a > 0 and a < h - 1 and v[a] > pk * 0.9:
+			a += dir
+		var b := a
+		while b > 0 and b < h - 1 and v[b] > pk * 0.1:
+			b += dir
+		edge = minf(edge, absf(b - a) * Footfall.PX)
+	return {"width": (hi - lo - 1) * Footfall.PX, "edge": edge, "peak_at": absf((pj + 0.5) * Footfall.PX - 3.0),
+			"far": maxf(v[clampi(pj + 15, 0, h - 1)], v[clampi(pj - 15, 0, h - 1)])}
+
+
 ## Every building in the valley with an interior has its ground floor's bake, over its plan map (the same
 ## 10 cm cells from its corner).
 func test_the_town_has_its_footfall() -> void:
