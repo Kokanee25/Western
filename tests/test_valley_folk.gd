@@ -357,10 +357,21 @@ func test_the_bench_s_load_parts_and_townsfolk() -> void:
 func _where_wrong(h: float) -> Array:
 	var f := _folk()
 	var wrong := []
+	# A man in a small happening (#993: a dispute at the bar, a thief walked in) is rightly off his day, held
+	# `called` while it runs: its cast is planned from the run's random seed, so some runs have one at this hour
+	# (PR #1829's shard 4: the loudmouth in a dispute at 22:01 and 23:01).
+	var held := {}
+	if f.happen != null:
+		for e: Dictionary in f.happen.running:
+			for k: String in ["a", "b", "thief"]:
+				if e.has(k):
+					held[StringName(String(e[k]))] = true
 	for p: Dictionary in f.data.people:
 		if not p.has("day"):
 			continue
 		var id := StringName(p.id)
+		if held.has(id) and f.state.get(id) == &"called":
+			continue
 		var b := f.block_now(p, h)
 		if b.has("at"):
 			if f.state.get(id) != &"in" or _off_post(id) > 0.6:
