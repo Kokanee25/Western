@@ -1,0 +1,27 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESULT caches cleared
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+ERROR: Couldn't open directory at path "/root/.local/share/godot/app_userdata/Salt Creek/shader_cache".
+   at: get_directories_at (core/io/dir_access.cpp:588)
+   GDScript backtrace (most recent call first):
+       [0] _clear (res://experiments/stutter_lab/clear_cache.gd:14)
+       [1] _init (res://experiments/stutter_lab/clear_cache.gd:8)
+ERROR: Couldn't open directory at path "/root/.local/share/godot/app_userdata/Salt Creek/shader_cache".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _clear (res://experiments/stutter_lab/clear_cache.gd:16)
+       [1] _init (res://experiments/stutter_lab/clear_cache.gd:8)
+ERROR: Couldn't open directory at path "/root/.local/share/godot/app_userdata/Salt Creek/vulkan".
+   at: get_directories_at (core/io/dir_access.cpp:588)
+   GDScript backtrace (most recent call first):
+       [0] _clear (res://experiments/stutter_lab/clear_cache.gd:14)
+       [1] _init (res://experiments/stutter_lab/clear_cache.gd:8)
+ERROR: Couldn't open directory at path "/root/.local/share/godot/app_userdata/Salt Creek/vulkan".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _clear (res://experiments/stutter_lab/clear_cache.gd:16)
+       [1] _init (res://experiments/stutter_lab/clear_cache.gd:8)
