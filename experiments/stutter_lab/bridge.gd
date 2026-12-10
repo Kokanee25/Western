@@ -66,10 +66,10 @@ func _process(_delta: float) -> void:
 	_added.clear()
 	var snap := {}
 	for g in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
-		var k := ShaderWarmup.draw_keys(g, false)
+		var k := ShaderWarmup.draw_keys(g, false, null, true)
 		if k.is_empty():
 			continue
-		var line := ",".join(PackedStringArray(k.keys()))
+		var line := ",".join(PackedStringArray(k.keys())) + ("" if (g as GeometryInstance3D).is_visible_in_tree() else " (hidden)")
 		snap[g.get_instance_id()] = line
 		if _snap.has(g.get_instance_id()) and _snap[g.get_instance_id()] != line:
 			keys["CHANGED %s @%s" % [line, g.name]] = true

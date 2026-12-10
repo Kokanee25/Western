@@ -58,11 +58,11 @@ const EFFECT_SOURCES := {
 ## pipeline. (Decals don't: they're drawn in the scene shader's own decal path.)
 const EFFECT_MAKERS := ["GPUParticles3D.new()", "CPUParticles3D.new()", "ParticleProcessMaterial.new()",
 		"FogVolume.new()", "FogMaterial.new()"]
-## Every script that fades a drawn thing by its node's `transparency` (Godot draws a faded surface
-## with its own pipelines, so a fade's first frame compiles if nothing faded was drawn before), and
-## how it's warmed. test_shader_warmup fails on one not listed.
+## Every script that fades a drawn thing by its node's `transparency`, and why it's warmed or needn't
+## be: Godot draws an opaque surface faded with its own (alpha) pipelines, so a fade's first frame
+## compiles them. test_shader_warmup fails on one not listed.
 const FADES := {
-	"res://src/weapons/muzzle_flash.gd": "a MuzzleFlash fired and half faded (#1624: the first shot's 3 pipelines)",
+	"res://src/weapons/muzzle_flash.gd": "nothing new: its star and flames are alpha-blended already (a MuzzleFlash is drawn)",
 	"res://src/train/engine_model.gd": "not warmed: the train's smoke puffs (the valley's; not measured, the town has no train)",
 	"res://src/bodies/human_body.gd": "not warmed: X-ray, a debug view",
 }
@@ -141,7 +141,13 @@ func _run(camera: Camera3D) -> void:
 	var kinds := {}
 	var frames := 0
 	var seen := before
+	var skip := []  # (`-- --warmup-skip=shaders,effects`: what a kind buys, for the stutter lab)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--warmup-skip="):
+			skip = arg.get_slice("=", 1).split(",")
 	for kind: String in KINDS:
+		if kind in skip:
+			continue
 		var k0 := Time.get_ticks_usec()
 		var c0 := seen
 		match kind:
@@ -228,14 +234,7 @@ func _shaders() -> void:
 		mat.shader = shader
 		match shader.get_mode():
 			Shader.MODE_SPATIAL:
-				_box(mat, i)
-				var q := MeshInstance3D.new()  # (a quad: one face, culled the other way)
-				q.mesh = QuadMesh.new()
-				(q.mesh as QuadMesh).size = Vector2.ONE * 0.08
-				q.material_override = mat
-				add_child(q)
-				q.position = _spot(i) + Vector3(0.04, 0.04, 0.05)
-				_keep(q)
+				_box(mat, i)  # (a box: a primitive mesh's layout, a quad's and a cylinder's too)
 			Shader.MODE_CANVAS_ITEM:
 				if _canvas == null:
 					_canvas = CanvasLayer.new()
@@ -291,7 +290,6 @@ func _effects(world: Node3D, camera: Camera3D, at: Vector3) -> void:
 	add_child(mf)
 	mf.position = _spot(60)
 	mf.fire()
-	mf.step(MuzzleFlash.FLAME_TIME * 0.5)  # (half faded: a faded surface has its own pipelines)
 	_keep(mf)
 	# Blood: a burst of drops (trails), a jet's drops, a splat's decal.
 	_keep(_last_child(world, func() -> void: Blood.burst(world, at, Vector3.UP, 4, 0.5)))
@@ -505,8 +503,8 @@ func _at(mesh: Mesh, mat: Material, i: int, overlay := false) -> MeshInstance3D:
 ## surface's material (its shader file, or a built-in material's every switch), the overlay's, the
 ## mesh's vertex layout, and `i` (skinned/morphed) and `f` (faded). Not the node's kind: a mesh, a
 ## MultiMesh's and particles' draw passes are drawn with the same pipelines. The stutter lab
-## compares an event's new keys with `drawn`. `deep` false: `root` alone. `keep`: each material found, by its key (the first of each kind).
-static func draw_keys(root: Node, deep := true, keep: Variant = null) -> Dictionary:
+## compares an event's new keys with `drawn`. `deep` false: `root` alone. `keep`: each material found, by its key (the first of each kind). `hidden`: hidden ones too.
+static func draw_keys(root: Node, deep := true, keep: Variant = null, hidden := false) -> Dictionary:
 	var out := {}
 	if root == null:
 		return out
@@ -517,7 +515,7 @@ static func draw_keys(root: Node, deep := true, keep: Variant = null) -> Diction
 		if deep:
 			for c in n.get_children(true):
 				stack.append(c)
-		if not n is GeometryInstance3D or not (n as GeometryInstance3D).is_visible_in_tree():
+		if not n is GeometryInstance3D or not hidden and not (n as GeometryInstance3D).is_visible_in_tree():
 			continue
 		var g := n as GeometryInstance3D
 		var over := mat_key(g.material_overlay, mats)
