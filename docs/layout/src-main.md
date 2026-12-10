@@ -28,8 +28,13 @@
   `src/` (but `SKIP_SHADERS`, the sky and screen passes) is drawn on a box/rect/particles/fog, and the game's
   own effects are made by their own code in front of the camera (smoke, impact, muzzle flashes, blood drops and
   decals, the flame sheet and fire particles, the smoke field's fog, the fuse's sparks, flies, a bucket's water,
-  char and holes on a member's own mesh); it waits till the renderer's compile counters are still, frees it all and
-  prints `[warm-up] ... ms`. `ShaderWarmup.last` (bridge `st_warmup`). A new effect made in play (particles, fog)
+  char and holes on a member's own mesh; what breaks: glass shards, a dug ground tile, a clod), kind by kind
+  (`KINDS`: the world's own first, then shaders, effects, members, breakage), each till the renderer's compile
+  counters are still; it frees what it made but **keeps one material of each kind it drew** (`kept`: a pipeline
+  lives with its shader, and a built-in material's shader dies with its last material, #1624) and prints
+  `[warm-up] ... ms (world N in ms, ...)`. `ShaderWarmup.last` (bridge `st_warmup`); `--warmup-skip=KIND` (lab).
+  A node faded by its `transparency` draws an opaque surface with its own pipelines: `FADES` lists each script.
+  Hidden geometry has its pipelines made too (#1624: the F8 bullet traces, now built only while shown). A new effect made in play (particles, fog)
   must be drawn there and listed in `EFFECT_SOURCES`: `tests/test_shader_warmup.gd` scans `src/` for them.
   Godot 4.7's ubershaders mean a draw never waits on a pipeline (`draw` compiles 0); the hitch was each first
   effect's new pipelines and shader compiles. The pipeline cache (`user://vulkan`) is saved during play
