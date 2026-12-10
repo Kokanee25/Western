@@ -64,6 +64,8 @@ const VIEWS := {
 	"bar_night": [Vector3(1.2, 2.65, 12.3), Vector3(8.34, 2.4, 3.5), 72.0, 21.5],
 	# (#1804) Main Street at night from the east (street_dusk's camera): the moon outside.
 	"street_night": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 21.5],
+	# (#1838) the gallery's camera at 21:30, the moon's hour: its light through the gallery's windows.
+	"gallery_night": [Vector3(12.24, 6.55, 12.9), Vector3(6.3, 1.6, 6.0), 72.0, 21.5],
 	# The period grades' sheet (#1746): Main Street at golden hour from the east (street_dusk's camera at
 	# 17.6), and a man close up in the bar room at night (the camera put in front of the man nearest the
 	# bar's middle: `man_close`, its numbers unused).
