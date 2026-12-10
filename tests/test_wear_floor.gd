@@ -92,7 +92,7 @@ func test_the_walked_path_is_dull_and_the_oil_a_broken_satin() -> void:
 	check(body.contains("return wl_floor_m3("), "the before is M3's floor")
 	check(sh.contains("if (floor_rough >= 0.0) {\n\t\tROUGHNESS = floor_rough;"), "scan_wood takes the floor's roughness")
 	check(inc.contains("uniform bool wear_floor_b = true;"), "the shader draws the stronger floors when asked")
-	check(MaterialLibrary.floors_look() in ["m3", "r1", "r2"], "the floors' look is one of M3, round 1, round 2")
+	check(MaterialLibrary.floors_look() in ["m3", "r1", "r2", "r3"], "the floors' look is one of M3, rounds 1, 2 and 3")
 	check(String(WearContext.dials().get("floors", "")) == "m3", "M3's floors stay the game's until Sean picks (#1790)")
 	var m := ShaderMaterial.new()
 	m.shader = load(SHADER)
@@ -156,3 +156,26 @@ func test_the_floors_read_the_baked_footfall() -> void:
 		check(walked > 10, "%s: the footfall has walked cells (%d)" % [path.get_file(), walked])
 		lab.queue_free()
 		await physics_frames(2)
+
+
+func test_round_three_every_board_its_own_tone_and_no_flake_dashes() -> void:
+	# #1818 (`--wear-floors=r3`): each board its own tone (a few darker, a few paler, the odd replaced one), soft along
+	# it, its sheen and its share of the path's wear its own; the lane halfway between rounds 1 and 2; the oak's ray
+	# flakes at their mean before they're a pixel or two high (the drawers' rails' dashes at 5 m).
+	var inc := _text(INC)
+	var a := inc.find("float wl_floor(")
+	var body := inc.substr(a, inc.find("\n}\n", a) - a)
+	check(body.contains("float along, out float froug"), "wl_floor knows where along its board it is")
+	check(body.contains("if (wear_floor_r3) {") and body.contains("bt *= 0.7 + 0.6 * soft;"), "each board's tone, soft along it")
+	check(body.contains("* bwear, 0.0, 1.0);"), "each board its own share of the path's wear")
+	check(body.contains("r_oil += 0.35 * bt") and body.contains("- 1.2 * bt"), "each board its own sheen")
+	check(inc.contains("fade = smoothstep(0.25, 0.7, px);"), "the oak's flakes at their mean under a pixel and a half")
+	check(inc.contains("smoothstep(0.045, 0.08, width)"), "no flakes on a rail or stile under 6 cm")
+	var m := ShaderMaterial.new()
+	m.shader = load(SHADER)
+	var e: Dictionary = MaterialLibrary.entry("floor_fir_worn")
+	MaterialLibrary.apply(m, e, 0.5, &"floor")
+	var fl := MaterialLibrary.floors_look()
+	check(bool(m.get_shader_parameter(&"wear_floor_r3")) == (fl == "r3"), "the library sets round 3")
+	if fl == "r3":
+		check(is_equal_approx(float(m.get_shader_parameter(&"wear_floor_core")), 0.5), "round 3's lane halfway between rounds 1 and 2")
