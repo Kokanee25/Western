@@ -1,0 +1,26 @@
+{
+  "family": "furniture",
+  "man": "bold_cowboy_s0",
+  "panels": [
+    {
+      "age": "few",
+      "boards": 67,
+      "entry": "furniture_oak",
+      "man_height": 1.79,
+      "name": "furniture_oak_few",
+      "rail_height": 1.07,
+      "triangles": 57576,
+      "wall_height": 2.0
+    },
+    {
+      "age": "old",
+      "boards": 66,
+      "entry": "furniture_oak",
+      "man_height": 1.79,
+      "name": "furniture_oak_old",
+      "rail_height": 1.07,
+      "triangles": 56840,
+      "wall_height": 2.0
+    }
+  ]
+}
