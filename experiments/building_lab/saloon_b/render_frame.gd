@@ -11,7 +11,7 @@ extends SceneTree
 ## `window_day` (the spec's `light`), `room.<RoomLightTuning dial>` (as the doctor's light_views.gd).
 ## `lamp.falloff|reach|energy` (#1768): every lamp of the building over the spec's `light.lamps` (falloff set, reach
 ## and energy times each lamp's as built).
-## `day` (#1801): the DayCycle's day, so the moon's phase (1 full, 16 new); `look.<address>`: any LookPreset address
+## `moon_shafts` (#1831): the moon's dust shafts' gain (0 none). `day` (#1801): the DayCycle's day, so the moon's phase (1 full, 16 new); `look.<address>`: any LookPreset address
 ## (`look.room.opening_night_gain`), held over LightLooks' re-blend as the look groups' are.
 ## `shadows.tables` (#1786): a mask over the dressing's hanging_lamp_0..5 (bit N shades lamp N, 63 all six; 0 none);
 ## `shadows.bar`: the two on the bar shade (1) or not (0). Unnamed, each lamp's as built. `shadows.halves`: those
@@ -334,6 +334,9 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		elif k == "sun_dust":
 			# (#1576: 0 full, 1 low, 2 off; SunShafts redoes itself on the change.)
 			root.get_node(^"Settings").set_sun_dust([&"full", &"low", &"off"][int(dials[k])], false)
+		elif k == "moon_shafts":
+			# (#1831) the moon's shafts and motes: SunShaftTuning.moon_gain (0 none)
+			load("res://src/render/sun_shafts.gd").tune().moon_gain = v
 		elif k == "day":
 			# (#1801) the DayCycle's day number: the moon's phase (day 1 full, ~16 new)
 			_day = int(v)
