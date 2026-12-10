@@ -530,8 +530,8 @@ func _projectors(building: Node3D, moon: DirectionalLight3D) -> void:
 		if rect.position.y > 4.0:
 			continue
 		var inward: Vector3 = (xf.basis * (w.inward as Vector3)).normalized()
-		if l.dot(inward) < 0.05:
-			continue
+		if l.dot(inward) < 0.3:
+			continue  # (none at a graze: one front window 4 degrees off the moon smeared down the floor)
 		var along: Vector3 = xf.basis * (w.along as Vector3)
 		var origin: Vector3 = xf * (w.origin as Vector3)
 		var corner := origin + along * rect.position.x + Vector3.UP * rect.position.y
