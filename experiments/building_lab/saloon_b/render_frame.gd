@@ -92,6 +92,7 @@ var variants: Array = []  # [[name, {dial: value}]]
 ## --freeze-people (#1838 options): the room's people as they stand at 21:30, held there (their minds and bodies
 ## stopped) while the clock moves on: the 03:00 moon with Earl and the drifter still in its light.
 var freeze_people := false
+
 var _day := 1  # the variant's `day` (#1801)
 
 
@@ -172,17 +173,15 @@ func _run() -> void:
 	cam.current = true
 	for i in 40:
 		await physics_frame
-	if freeze_people and clock:
-		clock.set_time(21.5)
-		for i in 120:
-			await physics_frame
-		var held := 0
-		for p: Node in get_nodes_in_group(&"people"):
-			var lp: Vector3 = building.to_local((p as Node3D).global_position)
-			if lp.x > -1 and lp.x < 15 and lp.z > -1 and lp.z < 16 and lp.y < 4:
-				p.process_mode = Node.PROCESS_MODE_DISABLED
-				held += 1
-		print("held %d people as at 21:30" % held)
+	if freeze_people:
+		# (#1838 options) Earl and the drifter kept where they stand at 21:30, by the side street's windows, off
+		# their day (FolkRoster.seize, as the acts take a man): at 03:00 they'd have gone home.
+		var vf = get_first_node_in_group(&"valley_folk")
+		var spots := {&"earl": [Vector3(10.3, 0.95, 7.1), Vector3(8.6, 0.95, 7.5)], &"drifter": [Vector3(8.6, 0.95, 7.5), Vector3(10.3, 0.95, 7.1)]}
+		for id: StringName in spots:
+			var at: Vector3 = building.to_global(spots[id][0])
+			var man = vf.roster.seize(id, at, building.to_global(spots[id][1])) if vf else null
+			print("held %s: %s" % [id, man != null])
 	var bodies := 0
 	var stack: Array[Node] = [root]
 	while not stack.is_empty():
