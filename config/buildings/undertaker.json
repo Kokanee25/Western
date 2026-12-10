@@ -538,8 +538,7 @@
 					"height": 2.13,
 					"sill": 0.46,
 					"lights": 4,
-					"drawn": 0.3,
-					"_doc": "the showroom's window: the sample coffin on its stand (#1794: drapes tied back, the blind a third down)"
+					"_doc": "the showroom's window: the sample coffin on its stand; bare (Sean, #1806: coffins will stand up in it to show dead outlaws)"
 				}
 			],
 			"ribbon": false
@@ -3331,17 +3330,6 @@
 					],
 					"facing": 90,
 					"use": "drawn over the yard window, to the bench's seat"
-				},
-				{
-					"id": "drapes_show",
-					"kit": "drapes_tied_wide",
-					"at": [
-						7.95,
-						2.79,
-						0.11
-					],
-					"facing": 0,
-					"use": "the showroom's drapes tied back, its blind a third down"
 				},
 				{
 					"id": "drapes_show_alley",
