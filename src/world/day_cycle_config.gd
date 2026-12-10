@@ -36,7 +36,8 @@ extends Resource
 ## Tilt of the moon's arc (a full moon, opposite the sun's hour): it rises in the east, sets in the
 ## west and crosses the sky this far from straight overhead, over the +Z side when positive, -Z
 ## when negative (since Main Street the saloon faces -Z: the street seen from its door). Low, as
-## the saloon painting's moon is in its doorway.
+## the saloon painting's moon is in its doorway. The game's -30 (Sean 2026-12-10, #1804: real moonlight through the
+## windows and on Main Street; it was -79.3, under 10 degrees all night, the painting's doorway moon).
 @export var moon_tilt_degrees := 35.0
 ## Turns the moon's arc round the vertical, as `sun_azimuth_degrees` does the sun's (positive swings
 ## it from -Z toward -X): from the saloon painting's seat (23:40) the moon stands in the doorway.
