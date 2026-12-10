@@ -1,0 +1,3 @@
+# #1838 the moon's shafts at x4, a real render (the sheet's x4 column was a blend), saloon B at night; the gallery at 21:30 too.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=bar_room_night,bar_night,gallery,gallery_night --variants=warm:grade=4,moon_shafts=0;four:grade=4,moon_shafts=4
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/cpu --cpu --views=bar_room_night --variants=warm:grade=4,moon_shafts=0;none:grade=4,moon_shafts=0;four:grade=4,moon_shafts=4
