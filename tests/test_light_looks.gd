@@ -264,7 +264,7 @@ func test_the_orange_pull_spares_the_highlights() -> void:
 ## Each period grade's file sets only addresses LookPreset knows, every one put back by today's,
 ## and none is in force by default (Sean picks).
 func test_the_period_grade_files() -> void:
-	check_eq(Settings.DEFAULT_PERIOD_GRADE, "remington", "grade A by default (Sean, #1758)")
+	check_eq(Settings.DEFAULT_PERIOD_GRADE, "remington_soft", "grade A dialled back by default (Sean, #1804)")
 	var groups := ["grade", "finish", "building", "room", "lamps", "real", "day", "env"]
 	var all := LightLooks.addresses()
 	for g: String in LightLooks.GRADES:
