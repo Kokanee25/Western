@@ -1,0 +1,26 @@
+{
+  "family": "floor",
+  "man": "bold_cowboy_s0",
+  "panels": [
+    {
+      "age": "few",
+      "boards": 50,
+      "entry": "floor_fir_worn",
+      "man_height": 1.79,
+      "name": "floor_fir_worn_few",
+      "rail_height": 0.95,
+      "triangles": 21052,
+      "wall_height": 2.0
+    },
+    {
+      "age": "old",
+      "boards": 50,
+      "entry": "floor_fir_worn",
+      "man_height": 1.79,
+      "name": "floor_fir_worn_old",
+      "rail_height": 0.95,
+      "triangles": 20572,
+      "wall_height": 2.0
+    }
+  ]
+}
