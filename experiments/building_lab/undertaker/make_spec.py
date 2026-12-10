@@ -211,7 +211,7 @@ spec["walls"] = [
      "openings": [
          {"type": "door", "level": "ground", "at": 5.2, "width": 1.37, "height": 2.67, "glazed": True, "transom": 0.4, "leaves": 2, "_doc": "the street doors: a glazed pair, a transom light over them"},
          win(1.65, 1.52, 2.13, 0.46, drawn=0.85, _doc="the parlour's window (its blinds drawn; #1794: its drapes drawn, `drawn` the share of its sky they keep out, RoomLight)"),
-         win(7.95, 1.52, 2.13, 0.46, drawn=0.3, _doc="the showroom's window: the sample coffin on its stand (#1794: drapes tied back, the blind a third down)"),
+         win(7.95, 1.52, 2.13, 0.46, _doc="the showroom's window: the sample coffin on its stand; bare (Sean, #1806: coffins will stand up in it to show dead outlaws)"),
      ], "ribbon": False},
     {"_doc": "The back, to the back lot: his room's door and window; the loft's small window in the gable.",
      "id": "back", "line": [[0, D], [W, D]], "out": "+z", "top": "gable", "outside": LAP, "inside": ins(0.1, r3(W - 0.1)),
@@ -603,11 +603,10 @@ U13 = [   # (#1675: on the bench where it stands now, `by_bench`)
 # and 3.32 (the showroom's); a hung prop's back 1 cm into the boards (its nails in them). A window's drapes' pole 0.2 over
 # its head (N.DRAPE_OVER): the street windows' heads 2.59 over the floor, the parlour's yard window's 2.49, the alley's 2.28.
 U22_STEPS = [
-    # 1. Soft goods, a body each (the cloth is drawn): drapes at the four windows, crepe over the viewing room's door, the
+    # 1. Soft goods, a body each (the cloth is drawn): drapes at three windows (the showroom's street window bare, Sean #1806: it'll show dead outlaws), crepe over the viewing room's door, the
     #    wreath on its front wall beside the drawn drapes.
     [{"id": "drapes_parlour", "kit": "drapes_drawn_wide", "at": [1.65, 2.79, 0.11], "facing": 0, "use": "the viewing room's drapes drawn"},
      {"id": "drapes_parlour_yard", "kit": "drapes_drawn_short", "at": [0.11, 2.69, 2.75], "facing": 90, "use": "drawn over the yard window, to the bench's seat"},
-     {"id": "drapes_show", "kit": "drapes_tied_wide", "at": [7.95, 2.79, 0.11], "facing": 0, "use": "the showroom's drapes tied back, its blind a third down"},
      {"id": "drapes_show_alley", "kit": "drapes_tied_narrow", "at": [9.644, 2.48, 1.8], "facing": 270},
      {"id": "crepe_door", "kit": "crepe_swag", "at": [3.19, 2.3, 4.4], "facing": 270, "use": "black crepe over the viewing room's door, on its side"},
      {"id": "wreath_front", "kit": "funeral_wreath", "at": [0.4, 1.95, 0.11], "facing": 0, "use": "a wreath of cedar and lilies on the front wall"}],
