@@ -555,7 +555,10 @@ func _projectors(building: Node3D, moon: DirectionalLight3D) -> void:
 		s.spot_angle_attenuation = 0.05
 		s.spot_range = dist + 9.0
 		s.spot_attenuation = 0.0
-		s.shadow_enabled = false
+		# (a projector texture is only drawn with the light's shadow on; the shadow also keeps it to the opening:
+		# a shadowed light a window, its cost on the sheet)
+		s.shadow_enabled = true
+		s.shadow_caster_mask = Layers.ALL_BUT_WALLS
 		s.light_specular = 0.1
 		s.light_color = moon.light_color
 		s.light_energy = _proj * moon.light_energy / 0.65
