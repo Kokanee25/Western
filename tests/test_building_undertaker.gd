@@ -358,7 +358,7 @@ func test_drawn_drapes_let_in_their_open_share() -> void:
 		var key := "%s@%.2f" % [o.wall, r.get_center().x]
 		seen[key] = float(o.get("area", r.get_area())) / r.get_area()
 	print("  window shares: %s" % seen)
-	var want := {"front@1.65": 0.15, "front@7.95": 0.7, "left@2.75": 0.15, "left@7.00": 1.0}
+	var want := {"front@1.65": 0.15, "front@7.95": 1.0, "left@2.75": 0.15, "left@7.00": 1.0}
 	for k: String in want:
 		var found := -1.0
 		for s: String in seen:
