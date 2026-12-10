@@ -67,6 +67,9 @@ extends Resource
 @export var opening_day_colour := Color(0.82, 0.88, 1.0)
 ## By night the moon's (DayCycleConfig moon_window_*), for a metre square over a front window's.
 @export var opening_night_gain := 1.0
+## The night sky's own light through an opening with no moon up (#1801: starlight and the sky's glow, so
+## a moonless room's darks read as night, not murk), as a share of a high full moon's. 0 none.
+@export var opening_night_sky := 0.0
 ## The most a single opening lets in, over a metre square's (m2; its light grows with the square
 ## root of its area up to this). 12 since #1053: a storefront's show window (3.4 x 3 m) lets in more
 ## than a house window; at 2.5 bigger glass added 2% (#1052).

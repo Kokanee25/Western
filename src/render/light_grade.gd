@@ -18,6 +18,11 @@ const DEFAULTS := {
 	"orange_pull": 0.0,  # extra toward grey for oranges (hue ~30 degrees), by their chroma
 	"orange_hue": 32.0,  # degrees: the orange the pull centres on
 	"orange_width": 28.0,  # degrees either side it reaches
+	# (#1801, grade A dialled back) the pull in the highlights (-1: orange_pull's own), blended from the
+	# darks' and mids' by luma 0.45..0.85, so the shade loses its orange and the lamps keep their gold;
+	# and the chroma at which an orange is pulled in full (a dark red-brown has little: 0.1 reaches it).
+	"orange_pull_hi": -1.0,
+	"orange_chroma": 0.25,
 	"contrast": 0.0,  # an S round mid grey: 0 none, 1 a smoothstep's worth
 	"shadow_tint": Color(0.86, 0.94, 1.08),  # what the shadows lean toward (multiplied, grey-normalised)
 	"shadow_amount": 0.0,
@@ -134,8 +139,12 @@ static func grade(c: Color, d: Dictionary) -> Color:
 	if pull > 0.0:
 		var chroma := maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b))
 		var dh := absf(fposmod(c.h * 360.0 - float(d.get("orange_hue", 32.0)) + 180.0, 360.0) - 180.0)
-		var w := (1.0 - smoothstep(0.0, float(d.get("orange_width", 28.0)), dh)) * smoothstep(0.02, 0.25, chroma)
-		c = _mix(c, Color(l, l, l), clampf(pull * w, 0.0, 1.0))
+		var full := float(d.get("orange_chroma", 0.25))
+		var w := (1.0 - smoothstep(0.0, float(d.get("orange_width", 28.0)), dh)) \
+				* smoothstep(0.02 * minf(1.0, full / 0.25), full, chroma)
+		var hi := float(d.get("orange_pull_hi", -1.0))
+		var p := pull if hi < 0.0 else lerpf(pull, hi, smoothstep(0.45, 0.85, l))
+		c = _mix(c, Color(l, l, l), clampf(p * w, 0.0, 1.0))
 	var bpull: float = d.get("blue_pull", 0.0)
 	if bpull > 0.0:
 		var bchroma := maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b))

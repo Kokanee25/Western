@@ -1297,7 +1297,8 @@ func _openings_light(r: Room, clock: DayCycle) -> void:
 			continue
 		var rect: Rect2 = o.rect
 		var size := clampf(sqrt(float(o.get("area", rect.get_area())) / WINDOW_AREA), 0.15, sqrt(tn.opening_max_area / WINDOW_AREA))
-		var night_e := cfg.moon_window_energy * moon * tn.opening_night_gain
+		# (#1801) the moon's, or the night sky's own glow with none up
+		var night_e := cfg.moon_window_energy * maxf(moon, tn.opening_night_sky * (1.0 - day)) * tn.opening_night_gain
 		# A building's own daylight gain (a spec's `light.window_day`, #824: its rooms lit by their
 		# windows, not a tint).
 		var day_e := tn.opening_day_energy * day * float(r.building.get_meta(&"room_window_gain", 1.0))
