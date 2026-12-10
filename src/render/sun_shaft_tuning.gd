@@ -7,8 +7,10 @@ extends Resource
 ## The shaft's light per metre of air it crosses, per unit of the sun's energy, at full dust.
 @export var shaft_gain := 0.55
 ## The moon's shafts and motes by night (#1831), x its light's energy as the sun's are: 1 as the sun's,
-## 0 none (the sun alone).
-@export var moon_gain := 1.0
+## 0 none (the sun alone). 4 (#1831, GPU moon-shafts-2c): at 1 a moonlit room's dust doesn't show at all
+## (the moon is ~1/50 of the sun and the night's exposure is the lamps'); 4 reads as faint cool beams
+## across saloon B's gallery, 10 as blue smears. The eye's night seeing, not a second light.
+@export var moon_gain := 4.0
 ## Henyey-Greenstein's g for the dust (forward scattering: a shaft is brightest looking toward the
 ## sun; 0 even all round).
 @export var phase_g := 0.5
