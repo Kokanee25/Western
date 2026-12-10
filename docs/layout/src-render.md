@@ -165,8 +165,9 @@ polished (`ShotMatch.TABLE_*`), the lamps' brass and the table's token gold. `sc
 The looks' files apply `config/looks/light_{a,b,c}.json`, LookPreset files of dials: DayCycle's high-sun dials,
 the sky's `cloud_band`, the ground's `ground_tint`/`ground_saturation`/`churn_dark`/`patches`
 (street colour), SSAO, `grade.*` (`LightGrade`: a 16-cube lookup on the environment's colour
-correction: split tone, oranges pulled back, saturation, an S of contrast; strength 0 = off and the
-environment's adjustments off as before), `finish.*` (`LightFinish`: a quad the player's camera
+correction: split tone, oranges pulled back (`orange_pull_hi` the highlights' own pull, `orange_chroma` where a dark
+red-brown is reached, #1801), saturation, an S of contrast; strength 0 = off and the
+environment's adjustments off as before; the period grades `config/looks/grade_*.json`, `remington_soft` A dialled back), `finish.*` (`LightFinish`: a quad the player's camera
 carries, vignette, grain, heat shimmer by day on far level ground seen just under the horizon, never a
 building (#1266: `shimmer_flat`, `shimmer_band`, `shimmer_rise`); none carried at 0), the saloon's lamps
 by kind (`lamps.saloon_hanging|saloon_wall`) and night fill. Today's = every address they set put
@@ -265,6 +266,9 @@ A building that has `light_openings()` (a spec building with `light`, #824) give
 door and window instead (each with its wall's frame); its meta `room_fill` is its fill colour and
 `room_window_gain` scales its daylight in them (its opening spots then have no specular). Under the
 real look RoomLight follows `Settings.room_light` (on by default).
+By night (#1801) `opening_night_tilt` turns a daylight room's openings down under their heads (a cool pool by
+each window, not the day's level wash; 0 keeps the day's aim) and `opening_night_sky` lets the moonless sky's glow
+in (a share of a high full moon's); both 0 but in `grade_remington_soft.json`.
 **Rooms** (#1574, `docs/briefs/bounce-light.md` B1): a spec whose `light.bounce` names it (the
 undertaker's; `levels` its cellar only) has a `Pool` of bounces a spec room (box from its rect and level, below the floor too),
 a lamp in the room it hangs in; `rays` a lamp (eight round, up, down), each hit at `drawn_albedo` (the

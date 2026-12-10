@@ -1,0 +1,52 @@
+# Free roam's small happenings (#993): each way once on one evening, then the next day's talk (~6 min).
+# python3 tools/bridge.py start --headless --game-args=--world=valley,--no-murder
+# python3 tools/bridge.py run experiments/happenings/each_way.txt
+time 19.45
+wait 140
+ans_badge
+# 1. A dispute settled: the loudmouth and the rancher (an old grudge) at the bar; G from 3 m.
+hp_start dispute rancher loudmouth
+wait 12
+hp_face 3
+press shout
+wait 3
+hp_read
+# 2. A theft let go: the loudmouth lifts the miner's pocket (the miner sees it and cries out, then tells you);
+#    G at him takes him, G again lets him go.
+hp_start theft loudmouth miner notice=1
+hp_wait 30
+hp_face 2
+wait 3
+hp_face 2
+look loudmouth
+press shout
+wait 2
+press shout
+wait 3
+hp_read
+# 3. A dispute ignored: the miner and the rancher (a spilled drink), you 12 m off with the badge on; it ends in a
+#    fight, and you looked away.
+hp_start dispute miner rancher ends=fight
+hp_face 12
+hp_wait 120
+wait 24
+hp_read
+# 4. The thief let go does it again, off the rancher; G takes him and you walk him out to the jail.
+hp_start theft loudmouth rancher notice=1
+hp_wait 30
+hp_face 2
+wait 3
+hp_face 2
+look loudmouth
+press shout
+wait 1
+hp_out jail
+wait 4
+hp_read
+hp_town
+# The next day: sleep (a bed, dawn, saved), then mid-morning, what the town says.
+sleep bed
+time 10.5
+wait 60
+hp_town
+read regard

@@ -23,15 +23,17 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `GameReset.keep_for_retry`). Open: the hideout fight's hard (C8); Joe has no scripted word at the jail.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
-- **The law's verbs** (#1433, `TownLaw`, done): lines PROPOSED; unjudged on screen; no townsman starts a fight in the
-  game yet. Next: Sean's call.
+- **The law's verbs** (#1433, `TownLaw`): lines PROPOSED; unjudged on screen.
+- **Small happenings** (#993, `TownHappenings`; LAYOUT "src/people"): a dispute (settled, cowed, or its own end: walk,
+  shove, fight) and a minor theft (taken, let go, looked away; a thief let go comes back), planned from the day's book,
+  at most two an evening. Lines PROPOSED. Lab `experiments/happenings/each_way.txt`. Open: `goods` (the store's walk)
+  only by day, untried in the valley; no townsman resists the deputy.
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
   answered by temper or regard (`rude` capped at wary), saved. Open: mud dormant in saloon B; row 10 not built.
   Played blind (#1499): misfit answers #1677. Seat refusals named (`PlayerSeat.why_not`, #1678); bridge
   `cards accuse [MAN]`. The next evening (#1679, done): the
   hole told across the room; cold/afraid shown again each day and every `again_s` (TownRegard). Bench `ans_trace`.
-- **The real card game** (#1294, #1483 `TableCheat`; LAYOUT CardGame): unjudged on a real screen. Open: no tells read;
-  nobody draws over a hand.
+- **The real card game** (#1294, #1483 `TableCheat`): unjudged on a real screen. Open: no tells; nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-19 done): the nightly's `saloon_b` leg holds the fight
@@ -42,7 +44,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 ## Systems the slice leans on
 - **Stairs** (#1733, `test_stairs_walk.gd`): the ramp clears the nosings; `_step_up` for steps only; `_stoop` under
   low beams. Boxed-in stairs (stage steps at the gallery rail, the hotel's back stair, roof/tie over two heads): #1752.
-- **Ride there** (#1120, `RideThere`): bridge `ride [PLACE]`. Who follows you rides with you, or it waits for him (#1530).
 - **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`;
   E at a bed (group `beds`: spec `use: sleep` points) sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a
   plain start; `load_slot` reloads with it. A hurt man indoors stays hurt (`ValleyFolk.kept`, run on by the clock;
@@ -64,14 +65,13 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
   `TownNews.not_down`, ctx `grim`, `FetchHelp.road_name`, `covered`. Missing: a plain pot wording (#1385).
-- **The old street is retired from the look** (#1753, `test_old_street_guard.gd`): `config/old_street_callers.json`
-  may only shrink. Open: move those callers, then delete `scenes/test_street.tscn`.
-- **A render's region** (#1615, `ValleyRegion`): `--region=<place>[,r]`. Open: the cellar at noon (mean ~6 off).
+- **The old street is retired from the look** (#1753, `test_old_street_guard.gd`): `config/old_street_callers.json` may
+  only shrink. Open: move those callers, then delete `scenes/test_street.tscn`.
+- **A render's region** (#1615, `ValleyRegion`): `--region=<place>[,r]` builds only what's near. Open: the cellar at noon (~6 off).
+- **Balls into walks and men** (#1459): items 3-10 open (after the slice). Cody holds fire with a man in his line (#1775).
 - **Footfall** (#1760, #1789; LAYOUT "src/render" Footfall): `tools/footfall.sh --days=100` (~2 min) re-bakes every
-  floor; walks are a few routes and each man's own lane (`Footfall.own_line`), stays a dish. `tools/footfall_lanes.py`
-  measures the lanes. Re-run after rooms, furniture or routines change. Open: lanes are grainy where few walk (100 days).
-- **Balls into walks and men** (#1459, `test_boardwalk_shot.gd`, `test_ball_through_men.gd`): items 3-10 of #1459 open
-  (after the slice). Cody holds fire while a living man's in his line, "Out of the way." (#1775, `NoLawMurder._held_by_line`).
+  floor (routes plus each man's lane, `Footfall.own_line`; `tools/footfall_lanes.py`). Re-run after rooms, furniture or
+  routines change. Open: grainy where few walk.
 
 ## Open problems
 - **The valley's people tests** (#925): sample odds by starts shifted a few frames (#1248).

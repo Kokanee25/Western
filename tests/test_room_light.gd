@@ -310,6 +310,63 @@ func test_a_daylight_rooms_windows_light_across_it_and_its_sun_patch_lights_the_
 	await _tidy([b, rl, clock])
 
 
+## (#1801) By night a daylight room's windows turn down onto the floor under their heads when
+## opening_night_tilt asks (a cool pool by each, not the day's level wash), and with no moon the night
+## sky's own glow (opening_night_sky) still comes in; both off by default.
+func test_a_daylight_rooms_windows_pool_the_moon_by_them_at_night() -> void:
+	var tn := RoomLight.tune()
+	var was := [tn.opening_night_tilt, tn.opening_night_sky, tn.opening_night_gain]
+	tn.opening_night_tilt = 50.0
+	tn.opening_night_sky = 0.0
+	tn.opening_night_gain = 1.0
+	var clock := DayCycle.new()
+	clock.config = (load("res://config/day_cycle.tres") as DayCycleConfig).duplicate()
+	clock.config.moon_window_energy = 5.0
+	clock.config.moon_max_energy = 1.0
+	var sun := DirectionalLight3D.new()
+	var moon := DirectionalLight3D.new()
+	clock.sun = sun
+	clock.moon = moon
+	clock.add_child(sun)
+	clock.add_child(moon)
+	add_child(clock)
+	clock.set_process(false)
+	clock.set_physics_process(false)
+	clock.set_time(23.0)
+	moon.light_energy = 0.5
+	moon.visible = true
+	var b := FalseFrontBuilding.new()
+	b.structure_id = &"night_store"
+	b.furnished = false
+	b.porch = false
+	b.set_meta(&"room_window_gain", 3.0)
+	add_child(b)
+	var rl := RoomLight.new()
+	add_child(rl)
+	await physics_frames(2)
+	Settings.room_light = true
+	await _settle(rl)
+	var front := rl.openings_of(b).filter(func(o: Dictionary) -> bool: return o.kind == &"window")
+	for o: Dictionary in front:
+		var s := o.spot as SpotLight3D
+		var aim := -s.global_basis.z
+		var down := rad_to_deg(aim.angle_to(Vector3(aim.x, 0.0, aim.z)))
+		check(down > 40.0, "the moon's window light turned down onto the floor (%.0f deg)" % down)
+		check(s.visible and s.light_energy > 0.0, "and lit by the moon")
+	# No moon: dark, unless the night sky's own glow is asked for.
+	moon.visible = false
+	await _settle(rl)
+	check(front.all(func(o: Dictionary) -> bool: return not (o.spot as SpotLight3D).visible), "no moon, no sky glow asked: out")
+	tn.opening_night_sky = 0.1
+	rl.redo()
+	await _settle(rl)
+	check(front.all(func(o: Dictionary) -> bool: return (o.spot as SpotLight3D).visible), "the moonless sky's glow comes in")
+	tn.opening_night_tilt = was[0]
+	tn.opening_night_sky = was[1]
+	tn.opening_night_gain = was[2]
+	await _tidy([b, rl, clock])
+
+
 func test_a_shot_inside_thickens_the_rooms_haze_and_it_clears() -> void:
 	var parts: Array = await _room(Vector3(3.0, 1.9, 4.5), 0.02)
 	var b: FalseFrontBuilding = parts[0]

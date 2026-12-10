@@ -235,6 +235,32 @@ func test_the_period_grade_dials() -> void:
 	check(LightGrade.grade(wood, d).is_equal_approx(wood), "the wood's colour kept")
 
 
+## Grade A dialled back (#1801): the orange pull strong in the shade and mids and A's own in the
+## highlights (orange_pull_hi), reaching a dark red-brown's low chroma (orange_chroma); unset, as before.
+func test_the_orange_pull_spares_the_highlights() -> void:
+	var d := LightGrade.DEFAULTS.duplicate()
+	d.strength = 1.0
+	d.orange_pull = 0.6
+	var dark := Color(0.16, 0.07, 0.045)  # the bar room's shade (hue ~13)
+	var lamp := Color(0.98, 0.78, 0.5)  # a lamp's gold on the wall
+	var before_lamp := LightGrade.grade(lamp, d)
+	d.orange_pull_hi = 0.6
+	check(LightGrade.grade(lamp, d).is_equal_approx(before_lamp), "orange_pull_hi at the pull's own: no change")
+	d.orange_pull_hi = 0.1
+	var kept := LightGrade.grade(lamp, d)
+	check(kept.r - kept.b > before_lamp.r - before_lamp.b + 0.05, "the highlights keep their gold")
+	var chroma := func(c: Color) -> float: return c.r - c.b
+	var weak: float = chroma.call(LightGrade.grade(dark, d))
+	d.orange_hue = 18.0
+	d.orange_chroma = 0.1
+	var strong: float = chroma.call(LightGrade.grade(dark, d))
+	check(strong < weak * 0.75, "a dark red-brown pulled once the hue and chroma reach it (%.3f -> %.3f)" % [weak, strong])
+	var soft := LookPreset.load_file(LightLooks.grade_path("remington_soft"))
+	var a := LookPreset.load_file(LightLooks.grade_path("remington"))
+	check(float(soft.night_values["grade.black"]) < float(a.night_values["grade.black"]), "the dialled-back A's black lift lower")
+	check(float(soft.night_values["grade.shadow_amount"]) < float(a.night_values["grade.shadow_amount"]), "and its shade less orange")
+
+
 ## Each period grade's file sets only addresses LookPreset knows, every one put back by today's,
 ## and none is in force by default (Sean picks).
 func test_the_period_grade_files() -> void:
