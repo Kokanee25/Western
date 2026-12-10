@@ -295,7 +295,7 @@ the member's `Structure.fire_look`), its bounce's gain and `rho` too, and merges
 **Sun shafts and dust** (#1576, `SunShafts`, `src/render/sun_shafts.gd`; dials `config/sun_shafts.tres`
 `SunShaftTuning`; `Settings.sun_dust` full / low / off, `-- --sun-dust=`, the look panel's `settings.sun_dust`; main adds
 the node after RoomLight and it runs while RoomLight does). By night the moon casts them (#1831, `shaft_light`:
-the sun while it's up, else the moon, its energy x `moon_gain` 4, no warm floor tint). Each FalseFrontBuilding within `near` of the camera: its
+the sun while it's up, else the moon, its energy x `moon_gain` 4, no warm floor tint; no board gaps' shafts by the moon, `moon_gaps`, #1838: 3-4 cm slits landed as blobs on saloon B's ceiling). Each FalseFrontBuilding within `near` of the camera: its
 apertures are `RoomLight.openings_of` (doors, windows, holes) plus the board gaps between its vertical siding's
 columns (`board_gaps`, 4 mm-30 cm; board-and-batten has none). Each opening is cast in cells (`cell`; a gap in
 `slit_cell` lengths) by three rays a cell (to the sun from outside, through the wall, into the room up to
