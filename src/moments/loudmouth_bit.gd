@@ -135,10 +135,12 @@ func _cut(reason: String) -> void:
 	var text := TownScript.pick(["bit.cut"], TownScript.seed_of(String(teller), "bit.cut"))
 	if man != null and is_instance_valid(man) and man.physiology.is_conscious():
 		var brain := man.get_node_or_null(^"Brain") as CivilianBrain
+		# His sulk only if he's himself: a gun out has him begging, not muttering (the playtest heard both at once).
 		if brain != null:
 			brain.cut_bit()
-			brain.say_line(text)
-		said.append([snappedf(t, 0.01), "bit.cut", text])
+			if SaloonRoom.is_calm(brain) and brain.fear < 0.1:
+				brain.say_line(text)
+				said.append([snappedf(t, 0.01), "bit.cut", text])
 	_end(&"cut", "cut")
 
 

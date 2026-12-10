@@ -5,6 +5,7 @@
 # Then sit at the card table (south chair) and the murder comes once a hand's dealt you.
 #   python3 tools/bridge.py run experiments/first_night/loudmouth_bit.txt --game-args=--world=valley [--movie=build/bit.avi --fps=30]
 time 20.42
+clock on
 goto 130 0 1.5 270
 walk 60 -4.5
 walk 9.2 -4.5

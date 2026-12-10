@@ -31,6 +31,6 @@
 		"grin": 0.7,
 		"heckle": 0.6,
 		"heckles": 1,
-		"delay_s": [0.15, 0.9]
+		"delay_s": [0.2, 1.7]
 	}
 }

@@ -593,7 +593,9 @@ func _maybe_murder(h: float) -> void:
 	var d := vf._murder_data
 	var until := float(d.get("until", 2.0))
 	var at_hour := in_hours(h, [float(d.get("hour", 22.0)), until])
-	var seated := you_at_hand() and bit_over() and in_hours(h, [float(d.get("earliest", 20.0)), until])
+	# (one hand played with you first: the playtest sat down and Cody came 46 s on, before a hand was played)
+	var seated := you_at_hand() and vf._your_hands >= int(d.get("after_hands", 1)) and bit_over() \
+			and in_hours(h, [float(d.get("earliest", 20.0)), until])
 	if not at_hour and not seated:
 		return
 	var earl := vf.roster.folk_man(StringName(d.get("cheater", "earl")))

@@ -5,7 +5,7 @@ extends TestCase
 ## - every laugh at it is a man who can see him (and its sound is at that man's mouth); the sheriff's
 ##   friends don't laugh at the sheriff joke;
 ## - trouble in the room (a gun out) cuts it: his sulk line, nolaw.bit = cut, the room's floor handed back;
-## - No Law's murder waits for you to sit at the table with a hand dealt you, the bit over.
+## - No Law's murder waits for you to sit at the table, a hand played with you and the next dealt, the bit over.
 
 var holder: Node
 var valley: ValleyWorld
@@ -147,7 +147,9 @@ func test_trouble_cuts_it_and_he_sulks_off() -> void:
 	var cut := await wait_until(func() -> bool: return b.done, 60 * 3)
 	check(cut and b.state == &"cut", "a gun out cuts it (%s)" % b.result())
 	check(String(StoryState.get_fact("nolaw.bit", "")) == "cut", "nolaw.bit = cut")
-	check(b.said.any(func(s: Array) -> bool: return s[1] == "bit.cut"), "his sulk line (%s)" % [b.said])
+	# A gun out has him afraid: no sulk muttered over his "Don't shoot!" (the playtest heard both at once).
+	var brain := f.folk_man(&"loudmouth").get_node(^"Brain") as CivilianBrain
+	check(not b.said.any(func(s: Array) -> bool: return s[1] == "bit.cut") or brain.fear < 0.1, "no sulk line while he's afraid (%s, fear %.2f)" % [b.said, brain.fear])
 	check(f.room.held_by == &"", "the room's floor handed back")
 	Events.deed.emit(_player(), &"holster", null, _player().global_position)
 	b.reset()
@@ -183,7 +185,9 @@ func test_the_murder_waits_for_your_seat() -> void:
 	f.cards.speed = 6.0
 	var dealt := await wait_until(func() -> bool: return f.daybook.you_at_hand() or f.murder != null, 60 * 90)
 	check(dealt, "a hand dealt you (%s)" % f.cards.state)
-	var began := await wait_until(func() -> bool: return f.murder != null, 60 * 3)
-	check(began, "the murder starts once you're sat and the hand's under way (%s)" % f.cards.state)
+	check(f.murder == null, "not in your first hand (%s)" % f.cards.state)
+	var began := await wait_until(func() -> bool: return f.murder != null, 60 * 150)
+	check(began, "the murder starts once you've a hand played and the next's under way (%s, %d played)" % [f.cards.state, f._your_hands])
+	check(f._your_hands >= 1, "after a hand played with you (%d)" % f._your_hands)
 	if f.murder != null:
 		f.murder.reset()

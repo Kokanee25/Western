@@ -64,7 +64,7 @@ walks there himself. The room's floor is his (`SaloonRoom.held_by`), the band hu
 PROPOSED, text only) said with a `tell` bit, then `SaloonRoom.answer_joke`: men who `sees_man` him laugh / grin / groan (a
 heckle, `room.heckle`), `friends` sour at the sheriff joke (`room.not_funny`). Trouble, the murder or his hurt cuts it (`bit.cut`).
 Facts `nolaw.bit` done / cut / missed (a stale `on` after a rebuild: missed). **The murder waits** (`_maybe_murder`): never while the
-bit's on; from `earliest`, sat at the table with a hand dealt you (`you_at_hand`) and the bit over; never sat, its fallback `hour` 22.
+bit's on; from `earliest`, sat at the table with a hand dealt you (`you_at_hand`) after `after_hands` played with you, and the bit over; never sat, its fallback `hour` 22.
 
 **No Law's carry** (#1057; `src/missions/no_law_carry.gd`, `NoLawCarry`, an Act; `config/moments/no_law_carry.json`;
 `tests/test_no_law_carry.gd`): started by ValleyFolk (`_carry_step`) once the murder's shot is fired, Earl breathing
