@@ -59,6 +59,10 @@ def main(req: str) -> int:
             continue
         t0 = time.time()
         if w[0] == "@start":
+            # Movie Maker doesn't make its folder: without it no frame or WAV is written (#810's first film).
+            for a in w[1:]:
+                if a.startswith("--movie="):
+                    os.makedirs(os.path.dirname(os.path.join(ROOT, a.split("=", 1)[1])) or ".", exist_ok=True)
             r = subprocess.run(bridge + ["start"] + w[1:], cwd=ROOT, capture_output=True, text=True)
             text = r.stdout.strip() or r.stderr.strip()
         elif w[0] == "@stop":
