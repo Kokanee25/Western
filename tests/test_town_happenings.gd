@@ -308,6 +308,11 @@ func test_a_thief_let_go_is_bolder() -> void:
 	var his := float(t.folk.regard.opinions(tb[0]).liking)
 	check(hp.take(thief, t.harlan), "taken")
 	var heard := (t.folk.heard as Array).size()
+	# A quick second G holds him (playtest 2026-12-10); only after `hold_s` does G let him go.
+	check(t.folk.shout_words(t.harlan).begins_with("Walk"), "a quick G again holds him: %s" % t.folk.shout_words(t.harlan))
+	t.folk.shouted(t.harlan)
+	check(t.folk.law.taking(tb[0]), "still led")
+	hp._t += 3.5
 	check(t.folk.shout_words(t.harlan).begins_with("Go on"), "G again lets him go: %s" % t.folk.shout_words(t.harlan))
 	t.folk.shouted(t.harlan)
 	check(not t.folk.law.taking(tb[0]) and t.folk.state[tb[0]] == &"in", "free, back to his day")

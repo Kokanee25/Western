@@ -634,7 +634,7 @@ func _on_shouted(speaker: Node, _kind: StringName) -> void:
 
 ## A crime (a TownNews record: the fight's) with the deputy by (`harlan`, the badge on, within `look_m`):
 ## his window opens, `look_s` to answer it in (once a record). True if it opened.
-func crime(r: Dictionary, harlan: Node3D) -> bool:
+func crime(r: Dictionary, harlan: Node3D, on := "react.looked_away") -> bool:
 	if r.is_empty() or harlan == null or not is_instance_valid(harlan) or not StoryState.has_fact("nolaw.deputy"):
 		return false
 	if harlan.global_position.distance_to(r.at as Vector3) > _n("look_m", 15.0):
@@ -642,7 +642,8 @@ func crime(r: Dictionary, harlan: Node3D) -> bool:
 	for w: Dictionary in _windows:
 		if int(w.rid) == int(r.id):
 			return false
-	_windows.append({"rid": int(r.id), "at": r.at, "who": r.who, "whom": r.whom, "left": _n("look_s", 20.0), "harlan": harlan})
+	_windows.append({"rid": int(r.id), "at": r.at, "who": r.who, "whom": r.whom, "left": _n("look_s", 20.0), "harlan": harlan,
+			"on": on})
 	return true
 
 
@@ -702,7 +703,8 @@ func looked_away(w: Dictionary) -> void:
 			folk.regard.done_to(whom, "looked_away")
 	if folk.news != null:
 		folk.news.law(&"looked_away", man, harlan, at, {"whom": whom})
-	var said := _witnesses_say("react.looked_away", saw, at, {}, whom)
+	# (a theft's witnesses say what fits a theft, #993: `on`, the moment the window was opened with)
+	var said := _witnesses_say(String(w.get("on", "react.looked_away")), saw, at, {}, whom)
 	log.append(["looked_away", String(whom), false, saw.map(func(p: StringName) -> String: return String(p)), said])
 
 

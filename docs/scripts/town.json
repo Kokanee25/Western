@@ -2923,6 +2923,28 @@
       }
      ],
      "takes": []
+    },
+    {
+     "id": "react.looked_away.theft",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#993): the deputy stood by while a man was robbed in front of him.",
+     "when": "any",
+     "if": {
+      "on": "react.looked_away.theft"
+     },
+     "condition": "",
+     "delivery": "Low, not to Harlan's face.",
+     "words": [
+      {
+       "text": "Badge on and he watched {whom} get robbed.",
+       "status": "new"
+      },
+      {
+       "text": "Some law. Picked {whom} clean, under his nose.",
+       "status": "new"
+      }
+     ],
+     "takes": []
     }
    ]
   },
@@ -23053,7 +23075,7 @@
        "status": "new"
       },
       {
-       "text": "Thief! Right there!",
+       "text": "Thief! {Whom}, he's got {over}!",
        "status": "new"
       }
      ],

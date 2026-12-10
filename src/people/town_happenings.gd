@@ -652,7 +652,7 @@ func took(mt: HumanBody, mo: HumanBody, thing: String, harlan: Node3D) -> Dictio
 			break
 	if cried != "" and harlan != null and harlan.global_position.distance_to(at) <= _n("hear_m", 15.0, _td()):
 		o_rec.known = true
-	if folk.law != null and harlan != null and folk.law.crime(r, harlan):
+	if folk.law != null and harlan != null and folk.law.crime(r, harlan, "react.looked_away.theft"):
 		o_rec.known = true  # (by him: his to answer, or look away from)
 	log.append(["took", String(t), String(o), thing, noticed, seers.size(), o_rec.known])
 	return r
@@ -740,6 +740,7 @@ func take(m: HumanBody, harlan: Node3D) -> bool:
 	if not folk.law.take(m, harlan, "theft", folk.law.sober_until(_n("until_h", 9.0, _td()))):
 		return false
 	o.answered = "taken"
+	o.taken_t = _t
 	_say(m.person_id, "happen.theft.caught", StringName(o.owner), {"over": String(o.thing)})
 	log.append(["taken", String(m.person_id)])
 	return true
@@ -826,6 +827,9 @@ func shout_words(p: Node3D) -> String:
 	if not dispute_near(p).is_empty():
 		return "That's enough, the both of you. Settle it."
 	var led := _led_thief()
+	if led != &"" and _held(led):
+		# (a second G in the first `hold_s` isn't a let-go: playtest 2026-12-10 let a man go by pressing twice)
+		return "Walk. The jail's that way."
 	if led != &"":
 		return "Go on, then. Don't let me catch you at it again."
 	if thief_in_front(p as Player) != null:
@@ -839,11 +843,21 @@ func shouted(p: Node3D) -> bool:
 		_end_dispute(h, "settled", p, "word")
 		return true
 	var led := _led_thief()
+	if led != &"" and _held(led):
+		return true
 	if led != &"":
 		folk.law.stop_lead(led)
 		return true
 	var m := thief_in_front(p as Player)
 	return m != null and take(m, p)
+
+
+## Just taken: G within `hold_s` (real seconds) of the taking holds him rather than letting him go.
+func _held(thief: StringName) -> bool:
+	for o: Dictionary in open:
+		if StringName(o.thief) == thief and String(o.answered) == "taken":
+			return _t - float(o.get("taken_t", -1e9)) < _n("hold_s", 3.0, _td())
+	return false
 
 
 func _led_thief() -> StringName:

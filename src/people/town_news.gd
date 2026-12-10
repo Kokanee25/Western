@@ -1271,6 +1271,8 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 		# A small happening (#993): news.happen.<verb>; to his face when he stepped in, `.you`; who unseen, `.nobody`;
 		# the doer telling it, "I".
 		var base := "news.happen." + String(v.happen)
+		if v.who == pid and v.happen == &"theft" and to == HARLAN:
+			return ""  # (a thief doesn't tell the deputy what he took; playtest 2026-12-10)
 		if v.who == pid and v.happen == &"theft":
 			slots.who = "I"
 			slots.Who = "I"
