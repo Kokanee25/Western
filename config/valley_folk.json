@@ -58,6 +58,7 @@
     "room_talk_a": {"hall": "saloon", "local": [2.55, 0.95, 12.35], "faces": [3.35, 12.75], "_doc": "Step 10: the room's second group (the brief's second table: standing talkers till sat talk is built); #1230: in saloon B, on the floor between the bar's north end and the middle card table, clear of the drinkers' backs and the way round to the piano."},
     "room_talk_b": {"hall": "saloon", "local": [3.35, 0.95, 12.75], "faces": [2.55, 12.35]},
     "room_talk_c": {"hall": "saloon", "local": [3.0, 0.95, 11.75], "faces": [2.95, 12.55]},
+    "bit_corner": {"hall": "saloon", "local": [7.4, 0.95, 11.3], "faces": [5.0, 5.5], "_doc": "#810 step 2: the Loudmouth's bit (LoudmouthBit), the bar room's piano corner: in sight of the bar, the card tables and the talkers (saloon B's stage, #902, is upstairs in the dance hall, seen from none of them); clear of the faro bank (5.3, 12.35) and the trio's places."},
     "room_bar_end": {"hall": "saloon", "local": [3.95, 0.95, 11.55], "faces": [3.2, 10.6], "_doc": "Step 10: the saloon woman by the bar's north end, late."},
     "card_w": {"chair": "w"},
     "card_e": {"chair": "e"},
@@ -346,6 +347,7 @@
          {"from": 17.0, "do": "lean", "round": [{"at": "saloon_porch2", "do": "lean", "stay": [60, 120]}, {"at": "hotel_walk", "do": "stand", "stay": [40, 80]}]},
          {"from": 18.0, "in": "saloon", "do": "supper"},
          {"from": 19.0, "at": "bar_far", "do": "drink"},
+         {"from": 19.5, "at": "bit_corner", "do": "stand", "if": {"nolaw.bit": "on"}, "_if": "#810 step 2: the first night's bit (LoudmouthBit): up by the piano while it's on; back to the bar once it's done or cut."},
          {"from": 20.25, "at": "card_w", "do": "play", "if": {"nolaw.earl": "undertaker"}, "_if": "#1427: Earl's chair once Earl's buried, telling the table how to play it. Uneasy nights and Sundays he's home."}],
        "sunday": [
          {"from": 12.0, "do": "stand", "round": [{"at": "saloon_walk", "do": "stand", "stay": [90, 200]}, {"at": "store_bench2", "do": "sit", "stay": [60, 150]}, {"at": "livery_lean", "do": "lean", "stay": [40, 90]}]},

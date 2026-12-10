@@ -1,0 +1,36 @@
+{
+	"_doc": "#810 step 2 (Sean 2026-11-13; CANON P15, S6): No Law's first night, before the murder, the Loudmouth (townsfolk #15) gets up and does a few minutes for the bar room. LoudmouthBit (src/moments/loudmouth_bit.gd, an Act), started by ValleyFolk (FolkDayBook._maybe_bit) from `hour` to `until` on the first night (no nolaw.murder, no nolaw.bit), once you're in saloon B's bar room and he's at his place at the bar; never with `murder_auto` off. WHERE: the bar room's piano corner (spot `bit_corner`), not saloon B's stage: the stage (#902) is upstairs in the dance hall, reached from the yard's outside stair, and nobody in the bar room (the card table, the bar, the talkers) can see it. His day's block `bit_corner` (if nolaw.bit = on) walks him there by the folk's own ways; back to the bar once it's done or cut. The beats in order, each a line of the town's script (docs/scripts/town.json scene `bit`, PROPOSED: text only, no takes, #1150) said from his own mouth with a teller's bit (`tell`), then the room answers through SaloonRoom's director (`answer_joke`): every man who can see him (one ray, `see_m`) and is calm at his chore laughs, grins or groans by `pull` + his drink + the mood; the men the sheriff was good to (`friends`, from docs/story/people.json: the miner warms to the sheriff's wound packed right, the rancher saw the sheriff take up his claim in '68) don't laugh at the `sheriff` beat, and the first says so (`room.not_funny`). Trouble in the room (SaloonRoom.trouble: a gun out, a blow, a shot) or the murder starting cuts it: his sulk line (`bit.cut`) and back to the bar. Facts: nolaw.bit = on / done / cut / missed (the hour past `until` and you never in; or he never got there in `walk_s`). The murder waits for it (no_law_murder.json `waits_for`).",
+	"script": "res://src/moments/loudmouth_bit.gd",
+	"status": "PROPOSED",
+	"teller": "loudmouth",
+	"hour": 20.5,
+	"until": 21.25,
+	"_hour": "1 game hour is 112.5 s (day_cycle 2700 s a day): the bit's ~100 s is about 0.9 h, so started by 21.25 it's over by 22:10 at the latest (the murder's fallback hour 22 waits for it).",
+	"near_m": 4.0,
+	"_near_m": "you in the bar room (SaloonRoom.you_in) or this near its corner doors: he gets up to a room with you in it",
+	"walk_s": 45.0,
+	"settle_s": 1.2,
+	"see_m": 13.0,
+	"friends": ["miner", "rancher"],
+	"_friends": "PROPOSED from docs/story/people.json: the miner (warms to 'the sheriff's wound packed right'), the rancher Anselmo (twenty-two years in the valley, saw the sheriff take up his claim). The storekeeper's wife (the sheriff a friend) is home at night.",
+	"beats": [
+		{"line": "bit.open", "answer": "none", "after_s": 1.2},
+		{"line": "bit.mules", "answer": "joke", "pull": 0.55, "after_s": 3.2},
+		{"line": "bit.sheriff", "answer": "sheriff", "pull": 0.62, "after_s": 4.2},
+		{"line": "bit.doc", "answer": "joke", "pull": 0.5, "after_s": 3.0},
+		{"line": "bit.again", "answer": "none", "after_s": 1.0},
+		{"line": "bit.close", "answer": "close", "pull": 0.5, "after_s": 2.4}
+	],
+	"_beats": "`answer`: none (he's calling the room to him: heads turn), joke (laugh, grin or groan by pull), sheriff (a joke, but his friends won't), close (a laugh or a grin to see him off: nobody groans). `after_s` the room's beat after his line's last word before the next.",
+	"words_s": 0.33,
+	"answer": {
+		"_doc": "SaloonRoom.answer_joke: a man's chance to laugh = pull + by_drink x his drink (0-1) + by_mood x (mood - 0.5), capped `max`; else a grin with `grin` of the rest, else a groan (his head down a moment); at most `heckles` heckles a joke, a groan's man by `heckle` (room.heckle, the barks' rules). A laugh starts `delay_s` after the line, staggered.",
+		"by_drink": 0.35,
+		"by_mood": 0.4,
+		"max": 0.92,
+		"grin": 0.7,
+		"heckle": 0.6,
+		"heckles": 1,
+		"delay_s": [0.2, 1.7]
+	}
+}

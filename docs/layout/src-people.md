@@ -316,7 +316,7 @@
   `ValleyFolk.room_line` (the barks' rules; town.json scene `saloon`, `on` room.toast / hail / leave / answer /
   glass); sounds (`_sound`: SynthSounds stand-ins `laugh_0-2`, `cough`, `glass_down`) at the man, logged
   (`log`, `sounds`); a laugh only with company (`company_m`), the drunker likelier (`by_drink`, `_pick`); under them
-  the murmur (`murmur`, RoomMurmur in src/audio, #810). Events: a man come in hailed, a man going "Night, all", you in: warm a hail, cold `drop`
+  the murmur (`murmur`, RoomMurmur in src/audio, #810). An act may hold the floor (`held_by`: no bits handed out) and ask `answer_joke` (#810 step 2; `sees_man`: one ray head to head); a laugh's second man's own table grins at him. Events: a man come in hailed, a man going "Night, all", you in: warm a hail, cold `drop`
   (`CivilianBrain.quiet`, glances), the barkeep's glass (`_glass_step`). The hush (`trouble`: Events.deed of
   `trouble.deeds` or a shot in the room): men who sensed it are Reaction's; the rest `CivilianBrain.show_look` after
   base + per_m x d + nerve; a man with dial `ducks` (the pianist) gets Reaction `hush` and hides `DUCK_CALM`;

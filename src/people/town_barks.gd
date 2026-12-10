@@ -7,7 +7,8 @@ extends RefCounted
 ##   men by each other, in your hearing, ValleyFolk._chat_step: one says, the other answers), `knock`
 ##   and `knock.wait` (a shopkeeper at his door, and again if you stand there), `react.<x>` (Reaction's
 ##   stages: shot_far, flee, ring, doc, gun, back; `react.shove`, a shove seen, CivilianBrain._saw_shove), `undertaker` (at a body, ValleyFolk._dead_step),
-##   `room.<x>` (the saloon's bits, SaloonRoom by ValleyFolk.room_line: toast, hail, leave, answer, glass).
+##   `room.<x>` (the saloon's bits, SaloonRoom by ValleyFolk.room_line: toast, hail, leave, answer, glass; heckle,
+##   not_funny: the room's answers to the first night's bit, SaloonRoom.answer_joke, #810).
 ## The rest of `if`, all of which must hold (each counts toward how specific the line is):
 ##   `regard` the speaker's own band (TownRegard) or a list; `view` his own view of Harlan
 ##   (TownNews.view_of_harlan, "*" any: he holds news of him); `fact` StoryState facts
