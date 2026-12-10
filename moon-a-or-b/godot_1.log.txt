@@ -1,0 +1,133 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX A4000
+
+ValleyRegion: saloon (14, -21), 60 m: only what's within it is built
+ValleyRegion: the railway built (29441 points asked)
+ValleyFolk: 25 men in the region, 3 left out (preacher, baron, foreman)
+[real look] on
+[real sky] on
+saloon B in the valley: 6937 members, 49 lamps; 37446 collision bodies in the world
+variant: { "grade": 4.0 }
+  bar_room_night_now: 5784 draws, 6033 objects (0 shaft boxes {  }, 2035 motes)
+memory bar_room_night: resident 6400 MB (peak 6400), Godot's 1768 MB, renderer's: textures 2185 MB, buffers 621 MB, video 2915 MB; pipelines compiled: 90 mesh, 573 surface, 0 draw, 220 specialisation
+saved /job/out/saloon_b/bar_room_night_now.png (5784 draws0 shaft boxes {  }, 2035 motes)
+  bar_night_now: 6102 draws, 6254 objects (0 shaft boxes {  }, 2035 motes)
+memory bar_night: resident 6514 MB (peak 6514), Godot's 1772 MB, renderer's: textures 2186 MB, buffers 622 MB, video 2916 MB; pipelines compiled: 90 mesh, 573 surface, 0 draw, 236 specialisation
+saved /job/out/saloon_b/bar_night_now.png (6102 draws0 shaft boxes {  }, 2035 motes)
+  street_night_now: 2866 draws, 2958 objects (0 shaft boxes {  }, 2035 motes)
+memory street_night: resident 6940 MB (peak 6940), Godot's 1774 MB, renderer's: textures 2186 MB, buffers 622 MB, video 2916 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 236 specialisation
+saved /job/out/saloon_b/street_night_now.png (2866 draws0 shaft boxes {  }, 2035 motes)
+man_close: Barkeep at (19.37, 1.16288, -14.05)
+  man_close_now: 1759 draws, 1777 objects (0 shaft boxes {  }, 2035 motes)
+memory man_close: resident 6941 MB (peak 6941), Godot's 1775 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 238 specialisation
+saved /job/out/saloon_b/man_close_now.png (1759 draws0 shaft boxes {  }, 2035 motes)
+variant: { "grade": 4.0, "look.room.opening_night_gain": 1.4 }
+  bar_room_night_B: 5976 draws, 6267 objects (0 shaft boxes {  }, 2035 motes)
+memory bar_room_night: resident 6941 MB (peak 6941), Godot's 1775 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 238 specialisation
+saved /job/out/saloon_b/bar_room_night_B.png (5976 draws0 shaft boxes {  }, 2035 motes)
+  bar_night_B: 6310 draws, 6503 objects (0 shaft boxes {  }, 2035 motes)
+memory bar_night: resident 6941 MB (peak 6941), Godot's 1776 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 238 specialisation
+saved /job/out/saloon_b/bar_night_B.png (6310 draws0 shaft boxes {  }, 2035 motes)
+  street_night_B: 2783 draws, 2875 objects (0 shaft boxes {  }, 2035 motes)
+memory street_night: resident 6941 MB (peak 6941), Godot's 1776 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 238 specialisation
+saved /job/out/saloon_b/street_night_B.png (2783 draws0 shaft boxes {  }, 2035 motes)
+man_close: Barkeep at (19.37, 1.16288, -14.05)
+  man_close_B: 1870 draws, 1920 objects (0 shaft boxes {  }, 2035 motes)
+memory man_close: resident 6941 MB (peak 6941), Godot's 1776 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 238 specialisation
+saved /job/out/saloon_b/man_close_B.png (1870 draws0 shaft boxes {  }, 2035 motes)
+variant: { "grade": 4.0, "look.day.moon_tilt_degrees": -30.0 }
+  bar_room_night_A30: 5706 draws, 5942 objects (0 shaft boxes {  }, 2035 motes)
+memory bar_room_night: resident 6941 MB (peak 6941), Godot's 1776 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 240 specialisation
+saved /job/out/saloon_b/bar_room_night_A30.png (5706 draws0 shaft boxes {  }, 2035 motes)
+  bar_night_A30: 5525 draws, 5680 objects (0 shaft boxes {  }, 2035 motes)
+memory bar_night: resident 6941 MB (peak 6941), Godot's 1776 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 240 specialisation
+saved /job/out/saloon_b/bar_night_A30.png (5525 draws0 shaft boxes {  }, 2035 motes)
+  street_night_A30: 2907 draws, 3008 objects (0 shaft boxes {  }, 2035 motes)
+memory street_night: resident 6941 MB (peak 6941), Godot's 1776 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 240 specialisation
+saved /job/out/saloon_b/street_night_A30.png (2907 draws0 shaft boxes {  }, 2035 motes)
+man_close: Barkeep at (19.37, 1.16288, -14.05)
+  man_close_A30: 1619 draws, 1625 objects (0 shaft boxes {  }, 2035 motes)
+memory man_close: resident 6941 MB (peak 6941), Godot's 1776 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 240 specialisation
+saved /job/out/saloon_b/man_close_A30.png (1619 draws0 shaft boxes {  }, 2035 motes)
+variant: { "grade": 4.0, "look.day.moon_tilt_degrees": -55.0 }
+  bar_room_night_A55: 5771 draws, 6020 objects (0 shaft boxes {  }, 2035 motes)
+memory bar_room_night: resident 6942 MB (peak 6942), Godot's 1776 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 240 specialisation
+saved /job/out/saloon_b/bar_room_night_A55.png (5771 draws0 shaft boxes {  }, 2035 motes)
+  bar_night_A55: 5992 draws, 6162 objects (0 shaft boxes {  }, 2035 motes)
+memory bar_night: resident 6942 MB (peak 6942), Godot's 1779 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 240 specialisation
+saved /job/out/saloon_b/bar_night_A55.png (5992 draws0 shaft boxes {  }, 2035 motes)
+  street_night_A55: 2864 draws, 2954 objects (0 shaft boxes {  }, 2035 motes)
+memory street_night: resident 6942 MB (peak 6942), Godot's 1779 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 240 specialisation
+saved /job/out/saloon_b/street_night_A55.png (2864 draws0 shaft boxes {  }, 2035 motes)
+man_close: Barkeep at (19.37, 1.16288, -14.05)
+  man_close_A55: 1634 draws, 1640 objects (0 shaft boxes {  }, 2035 motes)
+memory man_close: resident 6942 MB (peak 6942), Godot's 1779 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 240 specialisation
+saved /job/out/saloon_b/man_close_A55.png (1634 draws0 shaft boxes {  }, 2035 motes)
+variant: { "grade": 4.0, "look.day.moon_tilt_degrees": -30.0, "look.room.opening_night_gain": 1.4 }
+  bar_room_night_AB: 5706 draws, 5942 objects (0 shaft boxes {  }, 2035 motes)
+memory bar_room_night: resident 6942 MB (peak 6942), Godot's 1779 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 240 specialisation
+saved /job/out/saloon_b/bar_room_night_AB.png (5706 draws0 shaft boxes {  }, 2035 motes)
+  bar_night_AB: 5521 draws, 5676 objects (0 shaft boxes {  }, 2035 motes)
+memory bar_night: resident 6942 MB (peak 6942), Godot's 1779 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 240 specialisation
+saved /job/out/saloon_b/bar_night_AB.png (5521 draws0 shaft boxes {  }, 2035 motes)
+  street_night_AB: 2904 draws, 3003 objects (0 shaft boxes {  }, 2035 motes)
+memory street_night: resident 6942 MB (peak 6942), Godot's 1779 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 240 specialisation
+saved /job/out/saloon_b/street_night_AB.png (2904 draws0 shaft boxes {  }, 2035 motes)
+man_close: Barkeep at (19.37, 1.16288, -14.05)
+  man_close_AB: 1626 draws, 1632 objects (0 shaft boxes {  }, 2035 motes)
+memory man_close: resident 6942 MB (peak 6942), Godot's 1779 MB, renderer's: textures 2186 MB, buffers 623 MB, video 2917 MB; pipelines compiled: 90 mesh, 578 surface, 0 draw, 240 specialisation
+saved /job/out/saloon_b/man_close_AB.png (1626 draws0 shaft boxes {  }, 2035 motes)
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5705:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+WARNING: PropKit: valley_saloon_dress_bed_3/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:409)
+         [8] build (res://src/structures/spec_building.gd:257)
+         [9] rebuild (res://src/structures/structure.gd:321)
+         [10] _ready (res://src/structures/structure.gd:247)
+         [11] _make_buildings (res://src/world/valley_world.gd:484)
+         [12] _ready (res://src/world/valley_world.gd:106)
+         [13] _run (res://experiments/building_lab/saloon_b/render_frame.gd:131)
+WARNING: PropKit: valley_saloon_dress_bed_4/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:371)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:321)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:247)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:89)
+         [7] _dressing (res://src/structures/building_furnishing.gd:409)
+         [8] build (res://src/structures/spec_building.gd:257)
+         [9] rebuild (res://src/structures/structure.gd:321)
+         [10] _ready (res://src/structures/structure.gd:247)
+         [11] _make_buildings (res://src/world/valley_world.gd:484)
+         [12] _ready (res://src/world/valley_world.gd:106)
+         [13] _run (res://experiments/building_lab/saloon_b/render_frame.gd:131)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 214 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
