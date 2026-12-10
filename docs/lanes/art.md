@@ -10,8 +10,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   darks with detail, a pale aged-blue sky (`grade.blue_tint`, `blue_lift`), vignette, grain; `--grade=none` for before.
   **A dialled back with its colour is the default** (Sean 2026-12-10, #1804: "not just a sepia filter"; `grade_remington_soft`,
   grade=4 in saloon B's variants), with RoomLight's night openings (`opening_night_tilt`, `opening_night_sky`). The moon:
-  A + B (Sean, #1804): the moon's arc raised (`config/day_cycle.tres` moon_tilt -30, was -79.3) and the windows' share 1.4.
-  Trap: the real-look goldens on lavapipe draw a black sky; a lab run's first variant renders darker (settling): compare the rest.
+  A + B (Sean, #1804): the moon's arc raised (`config/day_cycle.tres` moon_tilt -30, was -79.3) and the windows' share 1.4; its dust shafts at `moon_gain` 4 (#1831).
+  Traps: lavapipe goldens draw a black sky; a lab run's first variant renders darker: compare the rest.
   Render grades in the valley: saloon B's `render_frame.gd` `grade=0..4`, the church's `render_valley.gd -- --grade=NAME`.
   Day exposure blended by the sun (`config/looks/real_light.json`). SDFGI off (#643).
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT

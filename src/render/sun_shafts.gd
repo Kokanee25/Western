@@ -25,6 +25,8 @@ extends Node
 ## - **Dust.** `dust_of`: the building's age and how clean it's kept, as the wear context of
 ##   docs/briefs/material-layers.md names them (#1631 M1 builds that context; then it reads it there).
 ## Gone with the sun off the wall, behind cloud (the sun's energy) or under the horizon.
+## By night the moon's (#1831, Sean 2026-12-10): with the sun down and the moon up the same shafts and motes
+## are cast and lit by the moon (its direction, colour and energy, times `moon_gain`; 0 none).
 
 const TUNING := "res://config/sun_shafts.tres"
 const GROUP := &"sun_shafts"
@@ -130,7 +132,7 @@ func _process(delta: float) -> void:
 		return
 	var t := Prof.start()
 	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
-	var sun := clock.sun if clock else null
+	var sun := shaft_light(clock)
 	var cam: Camera3D = null
 	var tn := tune()
 	_walk_check -= delta
@@ -152,7 +154,7 @@ func _process(delta: float) -> void:
 			h.stir *= pow(0.5, delta / maxf(tn.stir_half_life, 0.01))
 			if h.stir < 0.002:
 				h.stir = 0.0
-		_draw(h, sun)
+		_draw(h, sun, clock != null and sun != null and sun == clock.moon)
 	Prof.stop(&"sun_shafts", t)
 
 
@@ -161,7 +163,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	var t := Prof.start()
 	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
-	var sun := clock.sun if clock else null
+	var sun := shaft_light(clock)
 	if sun == null:
 		Prof.stop(&"sun_shafts", t)
 		return
@@ -717,8 +719,22 @@ static func box_maps(boxes: Array) -> Image:
 	return img
 
 
-## This frame's sun on a building's shafts and motes.
-func _draw(h: House, sun: DirectionalLight3D) -> void:
+## The light the shafts are cast from now: the sun while it's up, else the moon while it's up (#1831; its
+## `moon_gain` 0: the sun alone, as before).
+static func shaft_light(clock: DayCycle) -> DirectionalLight3D:
+	if clock == null:
+		return null
+	var s := clock.sun
+	if s and s.visible and s.light_energy > 0.001:
+		return s
+	var m := clock.moon
+	if m and tune().moon_gain > 0.0 and m.visible and m.light_energy > 0.001:
+		return m
+	return s
+
+
+## This frame's sun (or moon) on a building's shafts and motes.
+func _draw(h: House, sun: DirectionalLight3D, moon := false) -> void:
 	var shown := h.near and sun != null and sun.visible and sun.light_energy > 0.001 and not h.boxes.is_empty()
 	if is_instance_valid(h.mesh) and h.mesh.visible != (shown and parts != &"motes"):
 		h.mesh.visible = shown and parts != &"motes"
@@ -728,7 +744,9 @@ func _draw(h: House, sun: DirectionalLight3D) -> void:
 	if not shown:
 		return
 	var tn := tune()
-	var c := sun.light_color.srgb_to_linear() * Color.WHITE.lerp(h.tint, tn.shaft_warm) * sun.light_energy
+	# (the moon's light isn't the sunlit floor's colour: no warm tint, and its own gain)
+	var c := sun.light_color.srgb_to_linear() * (Color.WHITE if moon else Color.WHITE.lerp(h.tint, tn.shaft_warm)) \
+			* sun.light_energy * (tn.moon_gain if moon else 1.0)
 	var m := h.material
 	m.set_shader_parameter(&"sun_light", Vector3(c.r, c.g, c.b))
 	m.set_shader_parameter(&"sun_dir", -sun.global_basis.z)
