@@ -245,6 +245,8 @@ func _box(mat: Material, i: int, overlay := false) -> MeshInstance3D:
 func _shaders(have: Dictionary) -> void:
 	var i := 0
 	guarded = PackedStringArray()
+	if "--warmup-guard=all" in OS.get_cmdline_user_args():
+		have = {}  # (the stutter lab: every shader on a box, as before #1812, to measure the guard)
 	for path in shader_paths():
 		if have.has(path):
 			continue

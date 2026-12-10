@@ -95,6 +95,12 @@ func _process(_delta: float) -> void:
 
 
 func _cmd_st_start(_a: Array) -> Dictionary:
+	# The load's warm-up first (#1812): its heavy frames run several physics ticks each, so a `wait`
+	# can end before it does, and its own draws were counted as play's.
+	var waited := 0
+	while get_tree().root.find_child("ShaderWarmup", true, false) != null and waited < 36000:
+		await get_tree().process_frame
+		waited += 1
 	_frames.clear()
 	_prev = _counters()
 	_last_us = Time.get_ticks_usec()
@@ -108,7 +114,7 @@ func _cmd_st_start(_a: Array) -> Dictionary:
 	if not get_tree().node_added.is_connected(_on_added):
 		get_tree().node_added.connect(_on_added)
 	_on = true
-	return {"counters": _prev}
+	return {"counters": _prev, "warmup_frames_waited": waited}
 
 
 func _on_added(n: Node) -> void:
