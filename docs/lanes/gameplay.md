@@ -62,7 +62,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **No stutter** (#1624, #1812, `ShaderWarmup`; `experiments/stutter_lab/`): no surface compile in play for the first shot,
   fire, glass, blast. Keeps a material of each kind (`kept`); draws what play draws, then the guard boxes what nothing
-  else drew (`last.guard`). Cold start 30.5 s (A4500). Open: same-card before/after (`gpu.txt`, `--warmup-guard=all`).
+  else drew (`last.guard`). Same card (A5000, `gpu.txt`): the guard 18.9 -> 4.4 s, the cold warm-up 58.8 -> 30.5 s; left: `world` 19 s cold.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`; a new static holding world
   state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
