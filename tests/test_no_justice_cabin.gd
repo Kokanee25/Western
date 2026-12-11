@@ -197,6 +197,15 @@ func test_the_nod_and_the_arrest_to_the_jail() -> void:
 	check(_lines_of("kett").has("Couple of days, Deputy. That's all this is."), "a word as the cell shuts (%s)" % [_lines_of("kett")])
 	var over := await wait_until(func() -> bool: return m.done, 60 * 6)
 	check(over, "it ends (%s)" % m.result())
+	_check_closed(m, "arrest")
+
+
+## #1848: the ending closed and seen: nojustice.ending, the act over, and what's next on the screen.
+func _check_closed(m: NoJusticeCabin, how: String) -> void:
+	check_eq(StoryState.get_fact("nojustice.ending"), how, "nojustice.ending")
+	check(m.closed and m.done, "the act closed (%s)" % m.result())
+	check_eq(StoryState.get_fact("nojustice.over"), true, "nojustice.over")
+	check(String((m.data.endings[how] as Dictionary).get("next", "")) != "", "what's next, for %s" % how)
 
 
 func test_the_shake_and_the_revenge() -> void:
@@ -223,6 +232,9 @@ func test_the_shake_and_the_revenge() -> void:
 	check(not m.kett.physiology.alive, "dead of it")
 	check(not m.joe_brain.held, "Joe his own man again")
 	check_eq(StoryState.get_fact("nojustice.kett_saw_joe"), false, "the hat off, but Kett's dead: nobody to tell it")
+	# #1848: the ride home and his word on it, in town.
+	check(_lines_of("joe").has("Her mother'll ask me is it finished. I'll tell her it is."), "his word on the way home (%s)" % [_lines_of("joe")])
+	_check_closed(m, "revenge")
 
 
 func test_a_small_nod_is_that_a_yes() -> void:
@@ -275,6 +287,12 @@ func test_shooting_the_man_who_gave_up() -> void:
 	check_eq(StoryState.get_fact("nojustice.ending"), "murder", "nojustice.ending")
 	check_eq(StoryState.get_fact("nojustice.joe_saw"), true, "Joe saw it")
 	check_eq(StoryState.get_fact("nojustice.joe_trust"), "broken", "Joe's trust")
+	# #1848 (Sean: shooting him, "nothing happened"): Joe's word, the ride home, and the act closed.
+	var closed := await wait_until(func() -> bool: return m.done, 60 * 30)
+	check(closed, "the murder's seen through (%s)" % m.result())
+	check(_lines_of("joe").has("Ride in front of me."), "Joe's word after it (%s)" % [_lines_of("joe")])
+	check(_lines_of("joe").has("I'm going home this way. Don't follow me."), "and he goes home")
+	_check_closed(m, "murder")
 
 
 ## Your ball from where you stand at `at` (the bridge's `shoot`: the shot heard, the ball flown).
@@ -406,9 +424,11 @@ func test_dead_in_the_fight_is_outside() -> void:
 	if m == null:
 		return
 	m.kett.physiology._die(&"heart")
-	var over := await wait_until(func() -> bool: return m.done, 60 * 2)
+	var over := await wait_until(func() -> bool: return m.done, 60 * 30)
 	check(over, "it ends (%s)" % m.result())
 	check_eq(StoryState.get_fact("nojustice.ending"), "outside", "nojustice.ending")
+	check(_lines_of("joe").has("Her mother'll ask who killed him. I'll tell her I did."), "Joe's word (%s)" % [_lines_of("joe")])
+	_check_closed(m, "outside")
 
 
 func test_down_outside_plays_where_he_lies() -> void:
@@ -571,3 +591,38 @@ func _clear_of_joe(m: NoJusticeCabin, dir: Vector3, r: float) -> Vector3:
 			best_d = d
 			best = at
 	return best
+
+
+## #1848 (Sean: in with the revolver out from the fight, Joe said "Take him." from the doorway and never
+## drew or asked): your gun on Kett as he gives up isn't an answer; Joe comes in, draws, and asks, and
+## only then does your gun on Kett answer (the arrest's way).
+func test_your_gun_on_kett_waits_for_joes_ask() -> void:
+	var m := await _start()
+	if m == null:
+		return
+	var p := _player()
+	p.give(&"revolver")
+	var w := p.revolver()
+	p.select_weapon(w)
+	await wait_until(func() -> bool: return p.weapon == w and w.drawn, 60 * 4)
+	await _kick_in(m)
+	check(m.door_open(), "the door's in (%s)" % m.result())
+	_put(m._local([2.1, 1.3]), m.kett.global_position)
+	await physics_frames(10)
+	_put(m._local([3.5, 2.4]), m.kett.global_position)
+	# Your gun on him, all the while.
+	var asked := false
+	for i in 60 * 40:
+		var to := m.kett.global_position + Vector3.UP * 1.2 - p.camera.global_position
+		p.rotation.y = atan2(-to.x, -to.z)
+		p.add_look(Vector2(0.0, rad_to_deg(asin(to.normalized().y)) - p.get_pitch_degrees()))
+		await physics_frames(1)
+		if m.answer != "":
+			break
+		asked = asked or _lines_of("joe").has("Are you going to stop me?")
+	check(asked, "Joe asked first (%s; Joe: %s)" % [m.result(), _lines_of("joe")])
+	check(_lines_of("joe").has("Look at me. You were at my camp."), "his knife out first")
+	check_eq(m.answer, "drew_on_kett", "then your gun on Kett answers him")
+	await physics_frames(60 * 4)
+	var j := m.shack.global_transform.affine_inverse() * m.joe.global_position
+	check(absf(j.x - m.shack.width * 0.5) > 0.6 or j.z > 1.2, "stepped back, he's off the doorway (%.2f, %.2f)" % [j.x, j.z])

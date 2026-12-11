@@ -54,6 +54,16 @@ var _trail_to := Vector3.ZERO
 var _told := false  # the survivors' prompt up
 var _go_told := false  # the walk-in prompt up
 var _to_shoot: Array = []  # [kit prop, its damage entry]
+## Where Joe looks while he stands (INF: at you, #1848): the trail as he points it out.
+var _look := Vector3.INF
+## His walk's stuck clock (#1848): no nearer the point for `stuck_s`, he takes it as reached.
+var _walk_best := INF
+var _walk_still := 0.0
+## His line waiting on you out of earshot (#1848): he comes to you after `come_after_s`; the screen says
+## so after `come_tell_s`.
+var _far_t := 0.0
+var _far_told := false
+var _quiet_told := -INF
 
 
 func begin() -> void:
@@ -275,6 +285,7 @@ func _hold_poses() -> void:
 func _office_step(p: Player, delta: float) -> void:
 	if _shaken() or joe_brain.turned:
 		return  # (no talk under fire, nor with Joe turned on you)
+	joe_brain.turn_toward(p.camera.global_position, delta)  # (to you as you come in, and as he talks)
 	var near := _flat(p.global_position, joe.global_position) < float(data.get("hear_m", 8.0))
 	if _waiting:
 		var g := gesture.feed(rad_to_deg(p.rotation.y), p.get_pitch_degrees(), delta) if near else &""
@@ -296,7 +307,7 @@ func _office_step(p: Player, delta: float) -> void:
 		prompt(String(_prompts().get("answer", "")), 12.0)
 		return
 	var who: HumanBody = {"doctor": doctor, "joe": joe, "cowboy": cowboy}[String(b[0])]
-	if who != null and is_instance_valid(who):
+	if who != null and is_instance_valid(who) and who != joe:
 		if b[0] == "cowboy" and b[1] != "cowboy_table":
 			who.face(joe.global_position + Vector3.UP * 1.0)  # (not looking up from his smoke)
 		else:
@@ -345,13 +356,30 @@ func _out_step(p: Player, delta: float) -> void:
 		_finish(&"declined")
 
 
-## Joe along `_walk` (true once there).
+## Joe along `_walk` (true once there). Held up (you in his way, a prop, the ground) no nearer for
+## `stuck_s`, he takes the point as reached (#1848: nothing waits on a walk for good); stepping out of
+## your way (CompanionBrain.giving_way) his feet are his own.
 func _walk_joe(speed: float, delta: float) -> bool:
 	while not _walk.is_empty() and _flat(joe.global_position, _walk[0]) < 0.35:
 		_walk.pop_front()
+		_walk_best = INF
 	if _walk.is_empty():
 		joe.set_pose(&"stand")
 		return true
+	if joe_brain.giving_way():
+		return false
+	var d := _flat(joe.global_position, _walk[0])
+	if d < _walk_best - 0.05:
+		_walk_best = d
+		_walk_still = 0.0
+	else:
+		_walk_still += delta
+		if _walk_still > float(data.get("stuck_s", 4.0)):
+			_note("Joe held up %.1f m short of his point: on" % d)
+			_walk.pop_front()
+			_walk_best = INF
+			_walk_still = 0.0
+			return _walk.is_empty()
 	joe.set_pose(&"stand")
 	joe.walk_to(_walk[0], speed, delta)
 	return false
@@ -426,6 +454,11 @@ func _at_camp_start() -> void:
 	var jat := _camp_point(float(cd.get("joe_side_m", 2.2)), 0.6)
 	joe.global_position = jat + Vector3.UP * 0.05
 	joe.rotation.y = HumanBody.yaw_toward(jat, jat + camp_on)
+	# What was left of his walk out of the doctor's (followed out before he'd reached its end, #1848:
+	# he set off from the camp back toward town) goes with the ride.
+	_walk.clear()
+	_waiting = false
+	_look = Vector3.INF
 	# The doctor and the cowboy back to their day (ValleyFolk); the scene's at the camp now.
 	if hold != null and is_instance_valid(hold):
 		hold.release()
@@ -519,26 +552,39 @@ func _shoot_holes() -> void:
 func _camp_step(p: Player, delta: float) -> void:
 	if camp_hold != null and is_instance_valid(camp_hold) and not camp_hold.on and camp_hold.why != &"done":
 		if _shaken() or joe_brain.turned:
+			# The scene waits for quiet: the screen says so (#1848), once a break.
+			if _quiet_told < broken_at and not joe_brain.turned:
+				_quiet_told = t
+				prompt(String(_prompts().get("quiet", "")), 5.0)
 			return
 		_hold_camp()  # quiet again: the scene has him again
 	if not _walk.is_empty():
 		_walk_joe(_joe_walk(), delta)
+	elif joe.pose == &"stand" and not joe_brain.giving_way():
+		# Standing, he faces you (or what he's showing you), turning as a man does (#1848).
+		joe_brain.turn_toward(_look if _look != Vector3.INF else p.camera.global_position, delta)
 	_look_at_joe(p, delta)
 	if _waiting:
 		_camp_wait(p, delta)
 		return
 	if t < _next_t or _beat >= _beats.size():
 		return
-	var near := _flat(p.global_position, joe.global_position) < float(data.get("hear_m", 8.0)) + 4.0
+	# (Coming to you, he comes up close before he speaks: not from the edge of earshot.)
+	var hear := 3.5 if _far_t > 0.0 and not _walk.is_empty() else float(data.get("hear_m", 8.0)) + 4.0
+	var near := _flat(p.global_position, joe.global_position) < hear
 	var b: Array = _beats[_beat]
 	if b[0] == "joe" and not near:
-		return  # (he waits for you to come up)
+		_come_to_you(p, delta)  # (his line waits for you: he comes to you, and the screen says so)
+		return
+	if _far_t > 0.0:
+		_far_t = 0.0
+		_walk.clear()
 	_beat += 1
 	if b[0] == "do":
 		_do(String(b[1]))
 		return
 	if b[1] != "way":
-		joe.face(p.global_position + Vector3.UP * 1.5)
+		_look = Vector3.INF
 	var text := line(String(b[1]))
 	_say(joe, text)
 	_next_t = t + _gap(text)
@@ -559,7 +605,7 @@ func _do(what: String) -> void:
 			_waiting = true
 			state_t = 0.0
 		"point":
-			joe.face(_trail_dir_point(20.0) + Vector3.UP * 1.4)
+			_look = _trail_dir_point(20.0) + Vector3.UP * 1.4
 			_next_t = t + 0.6
 		"costume":
 			joe_brain.costume = true
@@ -594,6 +640,23 @@ func _next_act() -> void:
 		return
 	_made.erase(joe)
 	next_act = Moment.start_named(&"no_justice_hideout", street, null, {"joe": joe, "pace": _pace()})
+
+
+## Joe's line waits for you out of earshot: after `come_after_s` he walks to you (wherever you've
+## gone), and after `come_tell_s` the screen says he's waiting to tell you something (#1848: he stood
+## where he was, and nothing said why the scene had stopped).
+func _come_to_you(p: Player, delta: float) -> void:
+	_far_t += delta
+	if _far_t > float(data.get("come_after_s", 2.0)):
+		var to := p.global_position + (joe.global_position - p.global_position).normalized() * 2.2
+		to.y = _ground(to.x, to.z)
+		if _walk.is_empty():
+			_walk = [to]
+		else:
+			_walk[0] = to
+	if not _far_told and _far_t > float(data.get("come_tell_s", 10.0)):
+		_far_told = true
+		prompt(String(_prompts().get("come", "")), 6.0)
 
 
 ## Toward the hideout from Joe, this far (on the ground).

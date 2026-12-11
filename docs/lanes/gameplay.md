@@ -22,10 +22,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   banjo has no man; the dancer (stretch).
 - **The scripts' lines (#1060):** the OK'd scripts' words, callbacks gated on facts. Left: `docs/scripts/CHANGES.md`
   (scenes not built; parts 8-9 wait on Script OK, #1385).
-- **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
-  `moment <m> set_up=1`): camp, hideout, cabin (arrest / revenge / murder; facts `nojustice.*`); Joe is `CompanionBrain`.
-  Played whole (#979, `test_no_justice_whole.gd`). Joe turns only on balls fired at him (#1524). The hideout's retry keeps the world as you came in (#1530,
-  `GameReset.keep_for_retry`). Open: the hideout fight's hard (C8); Joe has no scripted word at the jail.
+- **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge `moment <m>
+  set_up=1`): camp, hideout, cabin; Joe is `CompanionBrain`. Whole: `test_no_justice_whole.gd`. #1848: the camp never
+  waits silently, Joe faces you (`turn_toward`) and gives way (`_give_way_step`), a gun answers only after his ask,
+  every ending closes (`endings`: lines, ride home, `next`, `nojustice.over`). Open: the hideout fight's hard (C8);
+  Sean's exact camp stall wasn't reproduced (every silent wait fixed); the ending cards' words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **The law's verbs** (#1433, `TownLaw`): lines PROPOSED; unjudged on screen.
@@ -37,20 +38,18 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The real card game** (#1294, #1483 `TableCheat`): unjudged on a real screen. Open: no tells; nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
-- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-19 done): the nightly's `saloon_b` leg holds the fight
-  (`gate.py`); A/Bs in perf_bench. Step 19: the frame doesn't fit 14 at Sean's even empty (render CPU ~7); caps
-  PROPOSED, waiting on #1783; E after the slice (#1784). Traps: the workspace drifts 1.4× game to game (A/B in one
-  game); render CPU on the GPU pod (`gpu_render.py run`).
+- **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-19 done): the frame doesn't fit 14 at Sean's even
+  empty (render CPU ~7); caps wait on #1783; E after the slice (#1784). Trap: A/B in one game (1.4× drift).
 
 ## Systems the slice leans on
 - **Stairs** (#1733, `test_stairs_walk.gd`): the ramp clears the nosings; `_step_up` for steps only; `_stoop` under
   low beams. Boxed-in stairs (stage steps at the gallery rail, the hotel's back stair, roof/tie over two heads): #1752.
+- **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`; E at a bed sleeps to 06:00
+  and saves (`PlayerSleep`); `ContinueCard`; a hurt man indoors stays hurt; a load goes on as carried on (#1430).
+  Open: the doctor doesn't tend a laid-up man; Harlan's bed (#1126).
 - **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`;
-  E at a bed (group `beds`: spec `use: sleep` points) sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a
-  plain start; `load_slot` reloads with it. A hurt man indoors stays hurt (`ValleyFolk.kept`, run on by the clock;
-  can't stand: laid up; dead in there: `died_indoors`). A kit prop's contents are kept (`contents`: level, let go;
-  a barrel knocked over whole loads shut, #1315). A load goes on as carried on (#1430: the lab's
-  `--save-check=3:40 --seeds=1-3` all `same`). Open: the doctor doesn't tend a laid-up man; Harlan's bed (#1126).
+  E at a bed sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a plain start. A hurt man indoors stays
+  hurt (`ValleyFolk.kept`); a kit prop's contents are kept (#1315); a load goes on as carried on (#1430). Open: the doctor doesn't tend a laid-up man; Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.
@@ -62,8 +61,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   save between days 1 and 2 loads the folk's own sheriff (same man, shaped by care); the doctor doesn't tend him.
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **No stutter** (#1624, #1812, `ShaderWarmup`; `experiments/stutter_lab/`): no surface compile in play for the first shot,
-  fire, glass, blast. Keeps a material of each kind (`kept`); draws what play draws, then the guard boxes what nothing
-  else drew (`last.guard`). Same card (A5000, `gpu.txt`): the guard 18.9 -> 4.4 s, the cold warm-up 58.8 -> 30.5 s; left: `world` 19 s cold.
+  fire, glass, blast; the numbers are in the status entries.
+  fire, glass, blast; the guard boxes what nothing else drew (`last.guard`). Left: `world` 19 s cold.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`; a new static holding world
   state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
@@ -72,17 +71,18 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **A render's region** (#1615, `ValleyRegion`): `--region=<place>[,r]` builds only what's near.
 - **Balls into walks and men** (#1459): items 3-10 open (after the slice). Cody holds fire with a man in his line (#1775).
 - **Footfall** (#1760, #1789; LAYOUT "src/render" Footfall): `tools/footfall.sh --days=100` (~2 min) re-bakes every
-  floor (routes plus each man's lane, `Footfall.own_line`; `tools/footfall_lanes.py`). Re-run after rooms, furniture or
-  routines change. Open: grainy where few walk.
+  floor; re-run after rooms, furniture or routines change. Open: grainy where few walk.
 
 ## Open problems
+- **The mission critic** (#1853, #1860; `tools/playtest.md`, `tools/pod_play.py`, starts `tools/play_starts/`): a blind
+  agent plays an act live on the GPU pod, every choice replayed, 30 min, `--max=40`, ~$0.10 a run. Sean (#1858, #1860):
+  a few acts a night in turn, not yet set up. Trap: GPU render queues behind main's builds for runners.
 - **The valley's people tests** (#925): sample odds by starts shifted a few frames (#1248).
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667); red opens
   `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
-  Saloon B's gate is noisy (7/12 then 12/12 on one code); its spikes were whole way asks or cover searches in a tick
-  (#924, #1815). Trap: a `route_to_point` or `Cover.find` in a tick goes stepped (`step_shared`); to find a spike, wrap
-  the brain's funcs in `Prof` names. The soak's "stuck" reads `tactic == MOVING`: keep it true only while he walks.
+  Saloon B's gate is noisy (#924, #1815). Trap: a `route_to_point` or `Cover.find` in a tick goes stepped
+  (`step_shared`); to find a spike, wrap the brain's funcs in `Prof` names. The soak's "stuck" reads `tactic == MOVING`: keep it true only while he walks.
   The Windows smoke unpacks with `7z` (the runner image has no `unzip`, #1815).
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule, pushes only with `PR_BOT_TOKEN`
   (else asks the session); pr_red sweeps held/green-unmerged PRs.
@@ -92,9 +92,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids, so bodies made and freed
   before shift it (#1357's `_churn`; #1755: 200 freed flipped the hotel's gallery). Look for a knife edge in the setup.
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
-- A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412: its order, processes, one thread;
-  `--repeat=N`); fails alike to the digit: the test's own walker loops, or a wall clock (#1568). Red there, green here every
-  time: CI's glibc 2.43 sends a chaotic fall elsewhere; sample the tail locally or use a temporary workflow (#1676).
+- A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412, `--repeat=N`); alike to the
+  digit: a walker loop or a wall clock (#1568); green here every time: CI's glibc sends a chaotic fall elsewhere (#1676).
 - A dead man takes ~5 s to rest, up to ~15 s (a kneeling heap sagging); `HumanBody._lie_still` sleeps a heap creeping
   < 3 cm/s for 1 s when Jolt won't (#1676).
 - A test placing you: mind E's reach (carry 1.4 m, knock 1.8 m); indoors use `floor_under`, never `ground` (the land under the floor, #1726).
@@ -106,5 +105,5 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   takes over its `class_name`: keep backups outside the project.
 - Valley tests at night: `-- --no-murder`; a rifle drawn on Main Street sets the gang off (use the rope range).
 - `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
-  Drawn valley: not here (lavapipe, ~14 GB, dies); on the GPU pod, `tools/pod_play.py` (#1853, the-dev-bridge.md).
+  Drawn valley: not here (lavapipe dies); on the GPU pod, `tools/pod_play.py` (#1853, the-dev-bridge.md).
 - **The Colt in first person** (#1455, `docs/briefs/fp-view.md`): dials in `RevolverViewmodel`, `HandModel`; #1570 waits on Sean.

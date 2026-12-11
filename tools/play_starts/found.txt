@@ -1,0 +1,7 @@
+# Found: at the sheriff on the road, before any choice (nod, shake, or kneel and hold E on his wound),
+# driven there (README.md). The start for replaying the choices the find offers (#1860).
+goto sheriffs_horse
+walk sheriff
+wait 6
+look sheriff
+moment_result

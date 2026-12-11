@@ -22,6 +22,11 @@
   "follow_s": 60.0,
   "follow_m": 6.0,
   "joe_walk": 1.3,
+  "stuck_s": 4.0,
+  "_stuck_s": "#1848: Joe's walks (out of the office, to the survivors, back, the trail) held up no nearer their point this long take it as reached: nothing waits on a walk for good.",
+  "come_after_s": 2.0,
+  "come_tell_s": 10.0,
+  "_come": "#1848 (Sean: Joe walked about, then stood, and the scene never went on): a line of Joe's waits for you within earshot (hear_m + 4); out of it come_after_s he walks to you and speaks from close by, and past come_tell_s the screen says so (prompts.come).",
   "ride": {"_doc": "The card: the trail's length (valley.json's ute_trail, from the town's end of it) plus town to its start, at a horse's walk; the clock goes on by it.", "trail": "ute_trail", "mps": 1.8},
   "camp": {
     "_doc": "Around ute_community (valley.json: at [-1350, 1230], its pad 140 x 90 m at y 41). `arrive`: where you come in, this far back from the place along the trail's last leg; `survivors`: where Joe goes to them, this far on past the place's middle along the same line, out of earshot; `trail_m`: how far he walks toward the hideout to read the ground.",
@@ -76,6 +81,8 @@
     "no_survivors": "(Joe goes on alone among the burned lodges and stands a long while.)",
     "_no_survivors": "#1095: the prompt when nobody's there (counted in the world, `survivors_m` round Joe): no survivor is shown till the Studio makes them.",
     "costume": "(Joe puts on a cowboy's hat and ties a neckerchief.)",
+    "come": "Joe's coming to you: he has something to tell you.",
+    "quiet": "(Joe waits for it to be quiet before he goes on.)",
     "trail": "Joe has their trail: south-east, toward the box canyon under the rimrock. G: tell him to wait or come."
   },
   "cards": {
