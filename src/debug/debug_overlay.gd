@@ -9,9 +9,9 @@ Dynamite: Q lights the fuse, hold LMB and let go to throw (longer = harder), RMB
 Move: WASD / left stick     Look: mouse / right stick
 Run: hold Shift / click left stick     Crouch: hold Ctrl, or C / B     Shove: tap E / click right stick (hold and let go: kick)
 Jump: Space / A     Time held / running / faster: T     Noon / afternoon / golden hour / night: 7     Light look (today, A, B, C): 8     Start again: Backspace     Debug readout: F3 / View     Movement light / middle / heavy: F
-Pixel size: F2 (last = native)     Pixel shading: F6     Texel size: F7     Tiles off/square/ragged: P     Jump to next place (street, store, saloon, range): F5 / D-pad up     Bullet traces: F8
+Pixel size: F2 (last = native)     Pixel shading: F6     Texel size: F7     Tiles off/square/ragged: P     Jump to next place (street, store, saloon, range): F5     Bullet traces: F8
 The outlaw (range, F5): shoot at him and he fights back.  Shout "Drop it!": G / D-pad left
-Press on your wounds (hold for a belt): B / D-pad down     New outlaw: F9 / D-pad right     Bring the gang into town: U     Three gunmen in the saloon (A/B/C playtest): Y next run, X this run again, Z free play     Call a man out: G with your gun holstered     X-ray (see the anatomy): F10     Break the timber you're looking at: K (or F11)     Set it alight: L     Save a bug report: F12 / Back + Y     Tear a wound open: J     Reduced gore: F4     Look panel (sliders for the light and squares): N / Back + Start
+Press on your wounds (hold for a belt): B / D-pad down     New outlaw: F9 / D-pad right     Bring the gang into town: U     Three gunmen in the saloon (A/B/C playtest): Y next run, X this run again, Z free play     Call a man out: G with your gun holstered     X-ray (see the anatomy): F10     Break the timber you're looking at: K (or F11)     Set it alight: L     Save a bug report: F12 / Back + Y     Tear a wound open: ; (semicolon)     Your notebook and watch: J / D-pad up     Reduced gore: F4     Look panel (sliders for the light and squares): N / Back + Start
 Release mouse: Esc     This help: F1"""
 
 var _help: Label
