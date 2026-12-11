@@ -36,6 +36,7 @@ var _data := {}
 
 var _layer: CanvasLayer
 var _cue: Label
+var _watch_line: Label
 var _cue_back: PanelContainer
 var _book: PanelContainer
 var _watch: Label
@@ -208,6 +209,8 @@ func _next_cue() -> void:
 		return
 	var t := _queue[0]
 	_queue.remove_at(0)
+	var clock := _clock()
+	_watch_line.text = "Day %d, %s by the watch" % [clock.day, watch_words(clock.time_of_day)] if clock != null else ""
 	_cue.text = t
 	_cue_back.visible = true
 	_cue_left = Cues.read_s(t)
@@ -313,7 +316,7 @@ func toggle() -> void:
 
 func _fill() -> void:
 	var clock := _clock()
-	_watch.text = "Day %d\n%s" % [clock.day, watch_words(clock.time_of_day)] if clock != null else ""
+	_watch.text = "Day %d, %s" % [clock.day, watch_words(clock.time_of_day)] if clock != null else ""
 	var w := written(_data)
 	if w.is_empty():
 		_top.text = "Nothing written yet."
@@ -368,7 +371,15 @@ func _build() -> void:
 	_cue.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cue.add_theme_color_override(&"font_color", Color(0.95, 0.9, 0.8))
 	_cue.add_theme_font_size_override(&"font_size", 20)
-	_cue_back.add_child(_cue)
+	var cue_col := VBoxContainer.new()
+	_cue_back.add_child(cue_col)
+	cue_col.add_child(_cue)
+	# The hour under it, as his watch says it (the critic's run: nothing showed the hour).
+	_watch_line = Label.new()
+	_watch_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_watch_line.add_theme_color_override(&"font_color", Color(0.8, 0.75, 0.66))
+	_watch_line.add_theme_font_size_override(&"font_size", 15)
+	cue_col.add_child(_watch_line)
 	# The book: a page of paper in the middle of the screen.
 	_book = PanelContainer.new()
 	var paper := StyleBoxFlat.new()
@@ -388,19 +399,17 @@ func _build() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override(&"separation", 14)
 	_book.add_child(col)
-	var head := HBoxContainer.new()
-	col.add_child(head)
 	var title := Label.new()
 	title.text = "Harlan, his book"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_color_override(&"font_color", ink)
-	title.add_theme_font_size_override(&"font_size", 18)
-	head.add_child(title)
+	title.add_theme_color_override(&"font_color", Color(ink, 0.7))
+	title.add_theme_font_size_override(&"font_size", 15)
+	col.add_child(title)
+	# The watch, in the corner: the day and the hour as he'd read it off its face.
 	_watch = Label.new()
 	_watch.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_watch.add_theme_color_override(&"font_color", ink)
-	_watch.add_theme_font_size_override(&"font_size", 18)
-	head.add_child(_watch)
+	_watch.add_theme_font_size_override(&"font_size", 19)
+	col.add_child(_watch)
 	_top = Label.new()
 	_top.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_top.add_theme_color_override(&"font_color", ink)
@@ -413,7 +422,6 @@ func _build() -> void:
 	_rest = Label.new()
 	_rest.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_rest.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_rest.clip_text = true
 	_rest.add_theme_color_override(&"font_color", Color(ink, 0.78))
 	_rest.add_theme_font_size_override(&"font_size", 16)
 	col.add_child(_rest)
