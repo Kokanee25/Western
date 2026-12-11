@@ -1,7 +1,8 @@
-# The packed wound: driven there, not played (README.md).
+# The packed wound: driven there, not played (README.md). Not from the horse's side: E there takes him in.
 goto sheriffs_horse
-look sheriff
+walk sheriff
 wait 6
+look sheriff
 nod
 wait 3
 tend sheriff 9

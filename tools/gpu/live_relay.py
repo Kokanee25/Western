@@ -194,7 +194,7 @@ class Relay:
         self.pod.ssh(f"cd {POD_GAME} && python3 tools/bridge.py stop >/dev/null 2>&1; true", timeout=120)
         args = shlex.quote("--game-args=" + self.cfg["game_args"])
         rc = self.pod.ssh(f"cd {POD_GAME} && mkdir -p {POD_SHOTS} && GODOT={POD_GAME}/_godot/godot "
-                          f"python3 tools/bridge.py start --size=960x540 {args} > /job/out/game_start.txt 2>&1",
+                          f"python3 tools/bridge.py start --size=960x540 {args} > /job/out/game_start.txt 2>&1 </dev/null",
                           timeout=900)
         if not self.tunnel_ok():
             self.open_tunnel()
