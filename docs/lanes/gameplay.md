@@ -39,6 +39,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Seat refusals: `PlayerSeat.why_not`; bridge `cards accuse [MAN]`; bench `ans_trace`.
 - **The real card game** (#1294, #1483 `TableCheat`): unjudged on a real screen. Open: no tells; nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
+- **The opening** (#1845; `SheriffOnRoad`): pressed kneeling at the wound (`_looks_at_wound`, `claim_e`); the doctor
+  follows him (`_doctor_follow`), holds his door (`PlayerCarry.door_open_for`); end card waits (`Act.card(wait)`; the
+  read floor opt-in, `read_pace`); lines stack till read (`PlayerWounds._show`). Open: the cot, the knot (#1872).
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-19 done): the frame doesn't fit 14 at Sean's even
   empty (render CPU ~7); caps wait on #1783; E after the slice (#1784). Trap: A/B in one game (1.4× drift).
@@ -50,9 +53,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   sheriff's clue; `cards_again` told once only.
 - **Stairs** (#1733, `test_stairs_walk.gd`): the ramp clears the nosings; `_step_up` for steps only; `_stoop` under
   low beams. Boxed-in stairs (stage steps at the gallery rail, the hotel's back stair, roof/tie over two heads): #1752.
-- **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`;
-  E at a bed sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a plain start. A hurt man indoors stays
-  hurt (`ValleyFolk.kept`); a kit prop's contents are kept (#1315); a load goes on as carried on (#1430). Open: the doctor doesn't tend a laid-up man; Harlan's bed (#1126).
+- **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep` (E at a bed: 06:00, saved), `ContinueCard`;
+  a hurt man indoors stays hurt (`ValleyFolk.kept`); kit props' contents kept (#1315). Open: the doctor doesn't tend a
+  laid-up man; Harlan's bed (#1126). A load goes on as carried on (#1430).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.
@@ -81,6 +84,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   a few acts a night in turn, not yet set up. Trap: GPU render queues behind main's builds for runners.
 - **The valley's people tests** (#925): sample odds by starts shifted a few frames (#1248).
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
+- **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667, noisy: #924,
+  #1815); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a `route_to_point` or `Cover.find`
+  in a tick goes stepped (`step_shared`); the soak's "stuck" reads `tactic == MOVING`; the Windows smoke uses `7z`.
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667); red opens
   `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
   Saloon B's gate (#1867): its scale is `yardstick.gd` (fixed work, not the game's people). A spike: the gate names

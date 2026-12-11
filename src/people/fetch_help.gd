@@ -122,6 +122,12 @@ func errand_for(down: HumanBody) -> Dictionary:
 func answered(down: HumanBody) -> bool:
 	if folk == null or not is_instance_valid(folk) or down == null:
 		return false
+	# (#1845: the road's sheriff at the doctor's door: a townsman shouted "Doc!" after the doctor had spoken,
+	# and the doctor's own brain "Somebody fetch Doc!". An act that has him says so on him: `answered_by`.)
+	if down.has_meta(&"answered_by"):
+		var by: Variant = down.get_meta(&"answered_by")
+		if is_instance_valid(by) and by is Moment and not (by as Moment).done:
+			return true
 	var act: Moment = folk.carry_act
 	return act != null and is_instance_valid(act) and not act.done and act.get(&"earl") == down
 

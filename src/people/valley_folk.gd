@@ -571,8 +571,8 @@ func send_off(id: StringName) -> void:
 func doctor_where() -> Dictionary:
 	return roster.doctor_where()
 
-func call_out(id: StringName) -> HumanBody:
-	return roster.call_out(id)
+func call_out(id: StringName, from_inside := false) -> HumanBody:
+	return roster.call_out(id, from_inside)
 
 func call_over(id: StringName) -> void:
 	roster.call_over(id)

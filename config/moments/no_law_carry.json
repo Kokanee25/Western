@@ -34,11 +34,13 @@
     "carry.door": {"any": ["This man wants burying, Harlan, not doctoring."]},
     "carry.two": {"any": ["That's two you've carried to this door today."]},
     "carry.this_one": {"any": ["This one you carried."]},
-    "carry.lay": {"any": ["Lay him in the front room. On the table. There's a sheet on the chair.", "Then go home. I've the sheriff to sit with."]}
+    "carry.lay": {"any": ["Lay him in the front room. On the table. There's a sheet on the chair.", "Then go home. I've the sheriff to sit with."]},
+    "carry.done": {"any": ["Nothing more you can do tonight. Go home, get some sleep."]}
   },
   "prompts": {
     "take": "E by him: take him up.",
     "door": "The doctor's: east along Main Street, past the hotel. E at his door: bang on it.",
-    "lay": "Drag him in to the front room and let him go (E)."
+    "lay": "Carry him in to the front room and let him down there (E).",
+    "doctor_out": "Nobody answers. The doctor's at the %s: someone's gone for him."
   }
 }

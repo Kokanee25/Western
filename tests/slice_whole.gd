@@ -191,7 +191,14 @@ func _the_road() -> bool:
 	check(await wait_until(func() -> bool: return m.asked, 60 * 30), "he hails you, then asks")
 	await _nod(p)
 	check_eq(m.answer, "nod", "you nod")
-	_put(m.sheriff.parts[&"abdomen"].global_position + Vector3(0.8, 0, 0))
+	# Kneel beside him and look at his wound (#1845: the press is at the wound, not anywhere by him).
+	var belly: Vector3 = m.sheriff.parts[&"abdomen"].global_position
+	_put(belly + Vector3(0.9, 0, 0))
+	await physics_frames(2)
+	var to := belly - p.camera.global_position
+	p.rotation.y = atan2(-to.x, -to.z)
+	p.add_look(Vector2(0.0, rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length())) - p.get_pitch_degrees()), false)
+	await physics_frames(2)
 	Input.action_press(&"shove")
 	check(await wait_until(func() -> bool: return m.packed, 60 * 8), "packed and bound (%.1f s)" % m.pressed_s)
 	Input.action_release(&"shove")
@@ -200,8 +207,9 @@ func _the_road() -> bool:
 	await physics_frames(2)
 	await _tap_e()
 	check(m.taken, "E by his horse: taken in")
-	var over := await wait_until(func() -> bool: return m.done, 60 * 20)
-	check(over, "the doctor takes him (%s)" % m.state)
+	# (#1845: the doctor comes to him, says his piece, then leads him in: as test_sheriff's well, 40 s)
+	var over := await wait_until(func() -> bool: return m.done, 60 * 40)
+	check(over, "the doctor takes him (%s; %s)" % [m.state, m.timeline.slice(-4)])
 	_seam("road done")
 	# The seam: the road's facts, and the story on to No Law's night.
 	check_eq(StoryState.get_fact("sheriff.care"), "good", "sheriff.care")

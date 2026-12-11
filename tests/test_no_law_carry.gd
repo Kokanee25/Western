@@ -471,6 +471,9 @@ func test_the_night_earl_carried_to_the_doctors_and_there_in_the_morning() -> vo
 	check(laid and c.state == &"laid", "laid (%s)" % c.result())
 	check_eq(StoryState.get_fact("nolaw.earl"), "doctor's", "nolaw.earl")
 	check(f.laid.has(&"earl"), "laid out under a sheet")
+	if f.laid.has(&"earl"):
+		var sheet := f.laid[&"earl"].sheet as MeshInstance3D
+		check(sheet != null and not sheet.mesh is BoxMesh, "a draped sheet, not a box (#1845: %s)" % (sheet.mesh if sheet else null))
 	check(c.in_front_room(ValleyFolk._body_at(earl)), "in the front room")
 	# The morning (#1526): he went to the undertaker's overnight; the sheriff's scene; the doctor's word
 	# about him at his door, not by a body that isn't there.
@@ -537,3 +540,39 @@ func test_earl_left_to_die_nobody_calls_the_doctor_over_the_carry_or_to_the_dead
 					"%s doesn't go to help him or run (%s)" % [cb.body.person_id, cb.reaction.describe()])
 	var ran := f.fetch.trail.slice(trail_from).filter(func(e: Array) -> bool: return e[1] == "runs")
 	check(ran.is_empty(), "nobody runs for him (%s)" % [ran])
+
+
+## #1845 item 9 (Sean's play: "a big plain white box" where Earl was let go, him inside it): the sheet a
+## body's laid out under is a cloth draped on him, not a box: a hand over his parts at most, down to the
+## floor a little past his outline, its face up.
+func test_the_sheet_is_draped_on_him_not_a_box() -> void:
+	var pts := PackedVector3Array()
+	for i in 12:  # a man on his back along x, his trunk a little higher
+		pts.append(Vector3(i * 0.15, 0.12 + (0.08 if i in [4, 5, 6] else 0.0), 0.0))
+	pts.append(Vector3(0.6, 0.1, 0.25))
+	pts.append(Vector3(0.6, 0.1, -0.25))
+	var mesh := FolkIndoors.sheet_mesh(pts)
+	var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+	check(verts.size() > 300, "a cloth of many points, not a box's (%d)" % verts.size())
+	var top := -INF
+	var at_floor := 0
+	var up := 0
+	for k in verts.size():
+		top = maxf(top, verts[k].y)
+		if verts[k].y < 0.03:
+			at_floor += 1
+		if normals[k].y > 0.0:
+			up += 1
+	check(top < 0.2 + FolkIndoors.SHEET_PART_R + 0.01, "a hand over him at most (%.2f m up)" % top)
+	check(at_floor > verts.size() / 5, "down to the floor past him (%d of %d points)" % [at_floor, verts.size()])
+	check(up > verts.size() * 0.9, "its face up (%d of %d)" % [up, verts.size()])
+	# Over his chest it's higher than over his legs: shaped to him.
+	var chest := -INF
+	var legs := -INF
+	for v: Vector3 in verts:
+		if absf(v.z) < 0.04 and absf(v.x - 0.75) < 0.05:
+			chest = maxf(chest, v.y)
+		if absf(v.z) < 0.04 and absf(v.x - 1.5) < 0.05:
+			legs = maxf(legs, v.y)
+	check(chest > legs + 0.05, "shaped to him: over his chest %.2f, his legs %.2f" % [chest, legs])

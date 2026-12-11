@@ -471,7 +471,7 @@ func _prebuild() -> void:
 
 
 ## Into the world: at his spot, or (`walk`) out of `from_place`'s door, walking to it. Off the book.
-func _bring(p: Dictionary, walk: bool, from_place := &"") -> HumanBody:
+func _bring(p: Dictionary, walk: bool, from_place := &"", from_at := Vector3.INF) -> HumanBody:
 	var id := StringName(p.id)
 	var man: HumanBody = vf._waiting.get(id)
 	vf._waiting.erase(id)
@@ -495,7 +495,7 @@ func _bring(p: Dictionary, walk: bool, from_place := &"") -> HumanBody:
 	brain.chores = _chores_for(man, p, sp)
 	man.add_child(brain)
 	man.move_child(brain, 0)
-	var from := door(from_place if from_place != &"" else _book_place(p), p)
+	var from := door(from_place if from_place != &"" else _book_place(p), p) if from_at == Vector3.INF else from_at
 	var at: Vector3 = from if walk else pf[0]
 	man.enter(vf.get_parent(), at, HumanBody.yaw_toward(at, pf[0] if walk else pf[1]))
 	vf.indoors._put_back(man)
@@ -846,19 +846,45 @@ func doctor_where() -> Dictionary:
 
 
 ## Called out of his day (the doctor to a man down): out of his door if he's in (seen or not: he's
-## needed), his day held (`called`) till `call_over`. His body, or null.
-func call_out(id: StringName) -> HumanBody:
+## needed), his day held (`called`) till `call_over`. `from_inside`: he starts a step in past his door and
+## walks out through it (#1845; a shop's keeper has his walk to the door timed already, `door_walk_s`).
+## His body, or null.
+func call_out(id: StringName, from_inside := false) -> HumanBody:
 	var p := _person(id)
 	if p.is_empty() or vf.state.get(id) in [&"dead", &"act"] or vf.gone_for_good.has(id):
 		return null
 	var man := folk_man(id)
 	if man == null:
-		man = _bring(p, true, _book_place(p))
+		var place := _book_place(p)
+		man = _bring(p, true, place, inside_door(place) if from_inside else Vector3.INF)
 	vf._going_for.erase(id)
 	vf._going_to.erase(id)
 	vf.kept_out.erase(id)
 	vf.state[id] = &"called"
 	return man
+
+
+## A step inside `place`'s door (past its leaf, on its floor), where a man called out of it starts
+## (#1845: the doctor popped up on his doorstep at Earl's knock; now he walks out through the door, seen
+## coming). INF where the place has no building (he comes from its door point as before).
+func inside_door(place: StringName) -> Vector3:
+	var bs: Variant = vf.get_parent().get(&"buildings") if vf.get_parent() else null
+	var b: Node3D = (bs as Dictionary).get(String(place)) if bs is Dictionary else null
+	if b == null or not is_instance_valid(b) or not vf.places.has(place):
+		return Vector3.INF
+	var into := b.global_basis.z
+	into.y = 0.0
+	if into.length() <= 0.01:
+		return Vector3.INF
+	into = into.normalized()
+	var d := vf.places.at(place)
+	var at := d + into * (vf.indoors._leaf_depth(place, b, into) + INSIDE_DOOR_M)
+	at.y = vf.floor_under(at.x, at.z, d.y + 1.0)
+	return at
+
+
+## How far in past its door's leaf a man called out of a building starts (m).
+const INSIDE_DOOR_M := 1.6
 
 
 ## Done with what he was called for: back to his day (to wherever its block has him, walking).
