@@ -62,6 +62,36 @@ func _ready() -> void:
 	_rng.seed = 1873
 	if tuning == null:
 		tuning = load("res://config/ballistics.tres")
+	warm_gunfight()
+
+
+## The painted blood marks, by PixelArt.blood's key, and the puffs the guns make (GunSmoke's, the
+## muzzle flash's), with their seeds.
+const BLOOD_DIR := "res://assets/textures/blood"
+const GUN_PUFFS := {"smoke": 101, "flash": 103}
+
+
+## What a gunfight's first shots and wounds draw, loaded or painted as the world loads, not on the
+## frame of the first hit (#1867: the first volley's wounds loaded their marks from disk mid-frame,
+## 5-11 ms of the hit here against 0.6 ms for the same wound later; each gun puff is painted pixel by
+## pixel, ~2 ms). ~30 ms the first world of a run; a lookup each after (what's painted is kept).
+static func warm_gunfight() -> void:
+	for k: String in GUN_PUFFS:
+		PixelArt.puff(k, int(GUN_PUFFS[k]))
+	if not PixelArt.use_factory:
+		return
+	for key in blood_keys():
+		PixelArt.blood(key, 0)
+
+
+## The painted blood marks there are (an export lists their import files, not the pictures).
+static func blood_keys() -> Array[String]:
+	var out: Array[String] = []
+	for f in DirAccess.get_files_at(BLOOD_DIR):
+		var key := f.trim_suffix(".import") if f.ends_with(".png.import") else f
+		if key.ends_with(".png") and not key.get_basename() in out:
+			out.append(key.get_basename())
+	return out
 
 
 func fire(origin: Vector3, direction: Vector3, speed: float, mass: float, diameter: float, exclude: Array[RID] = []) -> Bullet:
