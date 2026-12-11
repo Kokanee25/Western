@@ -4808,7 +4808,9 @@ func _arm_to(side: String, at: Vector3, n: Vector3, k: float, on_seg := &"", pol
 ## brings (joules; Ballistics works it out from the range, or it's a revolver's from `travelled`).
 ## Anything lighter than 6 g is a buckshot pellet.
 func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bullet_radius: float, mass := 0.0165, travelled := 99.0, blast := -1.0, projectile := &"") -> Dictionary:
+	var _qwake := Prof.start()
 	wake()  # touched: ticks next tick, at rest or far off (#1486)
+	Prof.stop(&"tb_wake", _qwake)
 	var seg: StringName = collider.get_meta(&"segment")
 	var xf := collider.global_transform
 	var center := anatomy.segment_center(seg)
@@ -4831,11 +4833,15 @@ func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bu
 		var toll := Anatomy.skin_joules(bullet_radius)
 		skin_in = 0.0 if _in_other_part(seg, xf * (o + d * maxf(span.x, 0.0) - center)) else toll
 		skin_out = 0.0 if _in_other_part(seg, xf * (o + d * span.y - center)) else toll
+	var _qtrace := Prof.start()
 	var tr := anatomy.trace(seg, o, d, energy, bullet_radius, _rng, 0, [], skin_in, skin_out)
+	Prof.stop(&"tb_trace", _qtrace)
 	if tr.get("spent", false):
 		# Too slow to break his skin: it bruises him and drops (a ball spent in the man before him).
 		return {"segment": &"", "exit": null, "energy_out": 0.0, "spent": true}
+	var _qphys := Prof.start()
 	var bleeds := physiology.apply_trace(tr)
+	Prof.stop(&"tb_phys", _qphys)
 	var wound := {"segment": seg, "entry": tr.entry - center,
 			"exit": (tr.exit - center) if tr.exit != null else null, "lodged": tr.exit == null,
 			"hits": tr.hits.map(func(h: Dictionary) -> Dictionary: return {"id": h.id, "effect": h.effect}),
@@ -4856,7 +4862,9 @@ func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bu
 	if travelled < POWDER_RANGE and mass >= PELLET_MASS and not tr.graze:
 		wound.powder = maxf(travelled, 0.001)
 	wounds.append(wound)
+	var _qpaint := Prof.start()
 	_paint_wound(wound)
+	Prof.stop(&"tb_paint", _qpaint)
 	# A scalp wound above the eyes bleeds freely and runs into the eye on that side.
 	if seg == &"head" and tr.graze and (tr.entry as Vector3).y > 1.65:
 		physiology.blood_in_eye[&"r" if (tr.entry as Vector3).x > 0.0 else &"l"] = Physiology.SCALP_BLIND_SECONDS
@@ -4882,7 +4890,9 @@ func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bu
 	# (A pistol's gas on him shows as the contact wound's star and soot, not a torn crater.)
 	at_entry += blast if pellet else 0.0
 	if not tr.graze and at_entry > 0.0:
+		var _qopen := Prof.start()
 		open_wound(seg, tr.entry - center, at_entry, dir, &"gore_exit" if travelled < CONTACT_RANGE else &"gore_crater")
+		Prof.stop(&"tb_open", _qopen)
 	if not tr.graze:
 		if tr.exit != null and pellet:
 			open_wound(seg, tr.exit - center, deposited * 0.75 * (1.6 if tr.flattened else 1.0), dir, &"gore_exit")
@@ -4895,16 +4905,22 @@ func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bu
 	var given := maxf(mass, 0.001) * (sqrt(2.0 * energy / maxf(mass, 0.001)) - sqrt(2.0 * tr.energy_out / maxf(mass, 0.001)))
 	var knocked := not limp and _knocked_down(seg, deposited, severe, _small_wound(wound.kind))
 	if not knocked:
+		var _qreach := Prof.start()
 		_reach_for(wound)
+		Prof.stop(&"tb_reach", _qreach)
 	if knocked:
+		var _qknocked := Prof.start()
 		_knocked(seg, pos, dir, given)
+		Prof.stop(&"tb_knocked", _qknocked)
 	elif limp and parts.get(seg) is RigidBody3D:
 		# (The part hit may be the standing one he left this tick: the push goes to his body.)
 		var rb := parts[seg] as RigidBody3D
 		rb.apply_impulse(dir * given, pos - rb.global_position)
 	elif stumbling > 0.0:
 		# Hit again as he stumbles: that's him down now.
+		var _qfall := Prof.start()
 		_fall_now()
+		Prof.stop(&"tb_fall", _qfall)
 	# Hit and still on his feet: nothing from the ball itself (its push moves a man a few
 	# centimetres). The flinch kicked him 50 degrees back in a twentieth of a second, and a wince
 	# in its place still read as a twitch (Sean: "just get rid of these winces"); what the wound
@@ -4913,12 +4929,18 @@ func take_bullet(collider: Node3D, pos: Vector3, dir: Vector3, energy: float, bu
 	if exit_world != null and get_parent() is Node3D:
 		# The spray out of the exit wound spatters whatever's behind him.
 		var big := seg == &"head"
+		var _qblood := Prof.start()
 		Blood.spray(get_parent() as Node3D, exit_world, dir, 40.0 if big else 12.0, 9 if big else 4, _rng)
+		Prof.stop(&"tb_blood", _qblood)
 	var info := {"person": self, "person_id": person_id, "segment": seg, "hits": wound.hits,
 			"position": pos, "direction": dir, "exit": exit_world, "lodged": wound.lodged,
 			"deposited": deposited, "severe": severe, "knocked_down": knocked, "kind": wound.kind}
+	var _qhitsig := Prof.start()
 	hit.emit(info)
+	Prof.stop(&"tb_hitsig", _qhitsig)
+	var _qbodyhit := Prof.start()
 	Events.body_hit.emit(info)
+	Prof.stop(&"tb_bodyhit", _qbodyhit)
 	if xray:
 		set_xray(true)
 	# A ball that skipped off a bone or split leaves on its own line.

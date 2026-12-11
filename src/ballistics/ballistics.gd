@@ -129,11 +129,15 @@ func step(b: Bullet, delta: float) -> void:
 		guard += 1
 		var dir := b.velocity.normalized()
 		var to := b.position + dir * remaining
+		var _tx := Prof.start()
 		PartsSync.along(b.position, to)  # (the men near its line where they're drawn: #1471)
+		Prof.stop(&"bx_sync", _tx)
 		var q := PhysicsRayQueryParameters3D.create(b.position, to, Layers.BULLETS)
 		q.exclude = b.exclude
 		Prof.count(&"q_balls")
+		_tx = Prof.start()
 		var hit := space.intersect_ray(q)
+		Prof.stop(&"bx_ray", _tx)
 		if hit.is_empty():
 			b.position = to
 			remaining = 0.0
@@ -143,7 +147,9 @@ func step(b: Bullet, delta: float) -> void:
 		b.position = hit.position
 		b.path.append(hit.position)
 		var heading := b.velocity.normalized()
+		_tx = Prof.start()
 		remaining = _impact(b, hit, remaining)
+		Prof.stop(&"bx_impact", _tx)
 		# The blast spends itself on the first thing it meets.
 		b.blast = 0.0
 		if b.alive and b.velocity.normalized().dot(heading) < 0.9999:
@@ -155,7 +161,9 @@ func step(b: Bullet, delta: float) -> void:
 	if b.alive and b.mass > 0.0:
 		var v := b.velocity.length()
 		b.velocity *= exp(-_drag_k(b.diameter, b.mass, b.form, v) * v * delta)
+	var _tn := Prof.start()
 	_near_misses(b, start, b.position)
+	Prof.stop(&"bx_near", _tn)
 	if b.alive:
 		b.path.append(b.position)
 	if b.age > tuning.max_age or b.velocity.length() < tuning.min_speed or b.position.y < -50.0:
@@ -172,7 +180,9 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 	if collider != null and collider.has_meta(&"human_body"):
 		var person: Node = collider.get_meta(&"human_body")  # HumanBody, or the player's PlayerWounds
 		var travelled: float = b.path[0].distance_to(hit.position) if not b.path.is_empty() else 99.0
+		var _tt := Prof.start()
 		var res: Dictionary = person.call(&"take_bullet", collider as Node3D, hit.position, dir, e_before, b.diameter * 0.5, b.mass, travelled, b.blast_at(travelled), b.kind)
+		Prof.stop(&"bx_take", _tt)
 		b.blast = 0.0
 		b.exclude.append((collider as CollisionObject3D).get_rid())
 		if res.get("spent", false):
@@ -191,7 +201,9 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 			b.passed[victim] = true
 		if b.shooter and victim:
 			victim.set_meta(&"last_hit_by", b.shooter)
+			var _td := Prof.start()
 			Events.deed.emit(b.shooter, &"hit", victim, hit.position)
+			Prof.stop(&"bx_deed", _td)
 		if res.exit != null:
 			var exit_point: Vector3 = res.exit
 			var through: float = (hit.position as Vector3).distance_to(exit_point)
@@ -205,7 +217,7 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 			info.penetrated = true
 			info.energy_after = b.energy()
 			b.hits.append(info)
-			Events.bullet_hit.emit(info)
+			_emit_hit(info)
 			return maxf(remaining - through, 0.0)
 		b.alive = false
 	elif collider != null and collider.has_meta(&"hat_of"):
@@ -219,7 +231,7 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 		info.penetrated = true
 		info.energy_after = b.energy()
 		b.hits.append(info)
-		Events.bullet_hit.emit(info)
+		_emit_hit(info)
 		return remaining
 	elif collider is StructureMember:
 		var member := collider as StructureMember
@@ -236,7 +248,7 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 			info.penetrated = true
 			info.energy_after = b.energy()
 			b.hits.append(info)
-			Events.bullet_hit.emit(info)
+			_emit_hit(info)
 			return remaining
 		# The solid it meets going through (the whole box, until it's been carved: then only what's
 		# left, and a line through a hole already shot meets nothing). Each stretch costs its
@@ -273,7 +285,7 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 			info.penetrated = true
 			info.energy_after = b.energy()
 			b.hits.append(info)
-			Events.bullet_hit.emit(info)
+			_emit_hit(info)
 			return maxf(remaining - out_at, 0.0)
 	elif collider is DynamiteStick:
 		var stick := collider as DynamiteStick
@@ -282,7 +294,7 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 		info.penetrated = true
 		info.energy_after = b.energy()
 		b.hits.append(info)
-		Events.bullet_hit.emit(info)
+		_emit_hit(info)
 		stick.shot(dir * b.mass * sqrt(2.0 * e_before / maxf(b.mass, 1e-4)))
 		return remaining
 	elif collider != null and collider.has_meta(&"rope"):
@@ -294,7 +306,7 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 		info.penetrated = true
 		info.energy_after = b.energy()
 		b.hits.append(info)
-		Events.bullet_hit.emit(info)
+		_emit_hit(info)
 		return remaining
 	elif collider != null and collider.has_meta(&"oil_lamp"):
 		(collider.get_meta(&"oil_lamp") as OilLamp).smash(dir)
@@ -303,7 +315,7 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 		info.penetrated = true
 		info.energy_after = b.energy()
 		b.hits.append(info)
-		Events.bullet_hit.emit(info)
+		_emit_hit(info)
 		return remaining
 	elif collider is RigidBody3D:
 		var body := collider as RigidBody3D
@@ -328,11 +340,17 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 	else:
 		b.alive = false
 	b.hits.append(info)
-	Events.bullet_hit.emit(info)
+	_emit_hit(info)
 	return remaining if b.alive else 0.0
 
 
 ## Air drag per metre of flight per unit speed, at `speed`: 0.5·ρ·Cd·A/m.
+func _emit_hit(info: Dictionary) -> void:
+	var t := Prof.start()
+	Events.bullet_hit.emit(info)
+	Prof.stop(&"bx_hitev", t)
+
+
 func _drag_k(diameter: float, mass: float, form: float, speed: float) -> float:
 	var area := PI * diameter * diameter * 0.25
 	return 0.5 * tuning.air_density() * tuning.drag_cd(speed, form) * area / maxf(mass, 1e-6)
@@ -429,7 +447,7 @@ func _ricochet(b: Bullet, hit: Dictionary, surface: StringName, info: Dictionary
 	info.surface = surface
 	info.energy_after = b.energy()
 	b.hits.append(info)
-	Events.bullet_hit.emit(info)
+	_emit_hit(info)
 	return true
 
 
