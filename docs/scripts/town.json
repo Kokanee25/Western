@@ -3234,6 +3234,27 @@
      "takes": []
     },
     {
+     "id": "kett.quit_shot",
+     "speaker": "townsman",
+     "trigger": "The hideout: a man who'd given up shot dead (#1865, PROPOSED)",
+     "when": "nojustice.quit_shot = you",
+     "if": {
+      "on": "pass",
+      "fact": {
+       "nojustice.quit_shot": "you"
+      }
+     },
+     "condition": "low",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Heard one of that gang had his hands up when the deputy shot him.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
      "id": "kett.loose.for",
      "speaker": "townsman",
      "trigger": "The prisoner turned loose (pick 2 A: for Harlan)",

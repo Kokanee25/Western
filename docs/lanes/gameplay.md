@@ -25,8 +25,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge `moment <m>
   set_up=1`): camp, hideout, cabin; Joe is `CompanionBrain`. Whole: `test_no_justice_whole.gd`. #1848: the camp never
   waits silently, Joe faces you (`turn_toward`) and gives way (`_give_way_step`), a gun answers only after his ask,
-  every ending closes (`endings`: lines, ride home, `next`, `nojustice.over`). Open: the hideout fight's hard (C8);
-  Sean's exact camp stall wasn't reproduced (every silent wait fixed); the ending cards' words PROPOSED.
+  every ending closes (`endings`: lines, ride home, `next`, `nojustice.over`). #1865: Joe never fired on a man who'd quit
+  (they bled out); a quit man's death is said and kept (`nojustice.quit_dead`/`quit_shot`, town line `kett.quit_shot`
+  PROPOSED); the shack's door prompt says where (`door_where`, again while lost, Joe says it). Open: the hideout fight's
+  hard (C8); the ride cards' 5 s under #1845's rule; HUD prompts ("E: sit down") write over story prompts; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **The law's verbs** (#1433, `TownLaw`): lines PROPOSED; unjudged on screen.
@@ -52,6 +54,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep` (E at a bed: 06:00, saved), `ContinueCard`;
   a hurt man indoors stays hurt (`ValleyFolk.kept`); kit props' contents kept (#1315). Open: the doctor doesn't tend a
   laid-up man; Harlan's bed (#1126).
+- **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`;
+  E at a bed sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a plain start. A hurt man indoors stays
+  hurt (`ValleyFolk.kept`); a kit prop's contents are kept (#1315); a load goes on as carried on (#1430). Open: the doctor doesn't tend a laid-up man; Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.

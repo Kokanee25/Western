@@ -273,3 +273,60 @@ func test_a_big_break_names_its_breaker() -> void:
 	check_eq(big.size(), 1, "one big_break line (%s)" % str(replies[0].events))
 	if big.size() == 1:
 		check("the last shot" in String(big[0].text) and "you at" in String(big[0].text), "with the shot and you (%s)" % big[0].text)
+
+
+## #1865 (the hideout's retry, Enter: the bridge went with the scene, ~15 s with nothing listening):
+## the game's bridge outlives a reload. Its scene gone, a ping is answered at once and other commands
+## wait on the same connection; the new scene's main rebinds it and they're answered there.
+func test_a_reload_keeps_the_connection() -> void:
+	# The game's bridge lives under the root, not the scene: here, under the test, its main the scene.
+	var b := DevBridge.new()
+	b.main = holder
+	b.port = TEST_PORT + 1
+	b.labs_dir = "res://tests/labs"
+	add_child(b)
+	await process_frames(2)
+	var peer := StreamPeerTCP.new()
+	peer.connect_to_host("127.0.0.1", TEST_PORT + 1)
+	var up := await wait_until(func() -> bool:
+		peer.poll()
+		return peer.get_status() == StreamPeerTCP.STATUS_CONNECTED, 60)
+	check(up, "connected")
+	await process_frames(2)
+	# The scene goes (the reload frees it); the bridge stays.
+	holder.queue_free()
+	await process_frames(2)
+	check(b.between_scenes(), "between scenes")
+	peer.put_data("read player\nping\n".to_utf8_buffer())
+	var text := [""]
+	var read := func() -> Array:
+		peer.poll()
+		var n: int = peer.get_available_bytes()
+		if n > 0:
+			text[0] += peer.get_utf8_string(n)
+		return Array(String(text[0]).split("\n", false)).map(func(l: String) -> Variant: return JSON.parse_string(l))
+	var pinged := await wait_until(func() -> bool: return read.call().size() >= 1, 60)
+	var got: Array = read.call()
+	check(pinged and got[0].cmd == "ping" and got[0].get("loading", false), "the ping's answered at once, loading (%s)" % [got])
+	check(peer.get_status() == StreamPeerTCP.STATUS_CONNECTED, "the connection's still open")
+	# The new scene.
+	holder = Node.new()
+	holder.name = "Main"
+	add_child(holder)
+	street = load("res://scenes/test_street.tscn").instantiate()
+	holder.add_child(street)
+	await process_frames(3)
+	b.rebind(holder)
+	var answered := await wait_until(func() -> bool: return read.call().size() >= 2, 60 * 10)
+	got = read.call()
+	check(answered and got[1].cmd == "read player" and got[1].ok, "the command sent meanwhile is answered in the new scene (%s)" % [got])
+	check(b.player != null and b.player.is_inside_tree(), "the new scene's player")
+	peer.disconnect_from_host()
+	b.queue_free()
+	await process_frames(2)
+
+
+func test_a_headless_run_is_sized_as_asked() -> void:
+	check_eq(DevBridge.headless_size(PackedStringArray(["--resolution", "1280x720"])), Vector2i(1280, 720), "--resolution W x H")
+	check_eq(DevBridge.headless_size(PackedStringArray(["--resolution=800x600"])), Vector2i(800, 600), "--resolution=")
+	check_eq(DevBridge.headless_size(PackedStringArray([])), Vector2i(960, 540), "the player's 960x540 by default")

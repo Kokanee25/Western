@@ -36,6 +36,8 @@ var forced_by := ""  # "kick", "shot", "wall", "down" (he lay outside: no door)
 var kicked_j := 0.0
 var kicked := 0.0  # sound standing kicks' worth (kick_share)
 var kicks := 0
+var door_tells := 0  # the door's where told you (#1865): at the start, then while you're lost
+var _door_told_t := -INF
 var shot_him := false  # your ball in him after he gave up
 ## A shot at him (a ball past his head, his hat off) since he gave up: a warning, never thanked
 ## ("Bless you" is for Joe's yield, not your gun: #1531).
@@ -112,8 +114,8 @@ func begin() -> void:
 		prompt(String(_prompts().get("down", "")), 6.0)
 		_go(&"down")
 		return
-	prompt(String(_prompts().get("door", "")), 8.0)
 	_go(&"barred")
+	_tell_door(p, "door", 8.0)
 
 
 func _go(s: StringName) -> void:
@@ -265,8 +267,13 @@ func _physics_process(delta: float) -> void:
 
 ## At the barred door: his bluff as you come up, the kicks adding up (`_on_kick`), in when it's open.
 func _barred_step(p: Player) -> void:
-	if not _spoken.has("barred") and _flat(p.global_position, hideout._shack_door(0.0)) < float(data.get("barred_m", 7.0)):
+	var off := _flat(p.global_position, hideout._shack_door(0.0))
+	if not _spoken.has("barred") and off < float(data.get("barred_m", 7.0)):
 		_say_once(kett, "barred")
+	# Still not at it (#1865: the playtest walked all four sides for 2.5 min): where it is, again, and Joe says.
+	if kicks == 0 and off > float(data.get("door_lost_m", 4.0)) and door_tells < int(data.get("door_again_most", 3)) \
+			and t - _door_told_t > float(data.get("door_again_s", 20.0)) * _pace():
+		_tell_door(p, "door_again", 6.0)
 	# E at it before a kick's landed (#1630: the playtest never found that it wants a kick): told once.
 	if kicks == 0 and not Cues.told("kick") and p.input_enabled and Input.is_action_just_pressed(&"shove") \
 			and _flat(p.global_position, hideout._shack_door(0.0)) < float(Cues.data("kick").get("door_m", 1.8)):
@@ -277,6 +284,43 @@ func _barred_step(p: Player) -> void:
 			forced_by = "wall" if not door_open() else "shot"
 		_note("in (%s)" % forced_by)
 		_surrender()
+
+
+## Where the shack's door is from you, in words: in front of the shack, which way you'd turn and how
+## far; off the front, that it's round the front and which way that is (#1865).
+func door_where(p: Player) -> String:
+	var door := hideout._shack_door(0.0)
+	var to := door - p.global_position
+	to.y = 0.0
+	var basis := p.camera.global_basis if p.camera else p.global_basis
+	var fwd := -basis.z
+	fwd.y = 0.0
+	var right := basis.x
+	right.y = 0.0
+	var ang := rad_to_deg(atan2(to.dot(right.normalized()), to.dot(fwd.normalized())))
+	var dir := "ahead of you" if absf(ang) < 35.0 else "behind you" if absf(ang) > 145.0 else "to your right" if ang > 0.0 else "to your left"
+	var w: Dictionary = _prompts().get("door_where", {})
+	var key := "front" if on_the_front(p.global_position) else "round"
+	return String(w.get(key, "{dir}")).format({"dir": dir, "m": maxi(roundi(to.length()), 1)})
+
+
+## Out in front of the shack's door wall (its own -z side), where the door can be seen.
+func on_the_front(at: Vector3) -> bool:
+	return (shack.global_transform.affine_inverse() * at).z < -0.3
+
+
+## The door's where on the screen (`which`: the first prompt or the again), and Joe saying it.
+func _tell_door(p: Player, which: String, seconds: float) -> void:
+	door_tells += 1
+	_door_told_t = t
+	prompt(String(_prompts().get(which, "")).format({"where": door_where(p)}), seconds)
+	_note("the door's where told (%d): %s" % [door_tells, door_where(p)])
+	if joe_down() or joe_brain == null or joe_brain.turned:
+		return
+	if not on_the_front(p.global_position):
+		_say_again(joe, "joe_door_round")
+	elif door_tells > 1:
+		_say_again(joe, "joe_door")
 
 
 ## A kick lands: on the door, it counts against the bar (a barred door takes `bar_kicks` sound
