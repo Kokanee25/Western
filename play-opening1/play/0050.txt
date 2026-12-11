@@ -1,0 +1,6 @@
+key T
+read screen
+key T
+key T
+wait 3
+read screen

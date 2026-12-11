@@ -1,0 +1,6 @@
+key D 1
+turn 20
+key W 2
+screenshot a
+key W 2
+screenshot b

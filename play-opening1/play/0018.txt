@@ -1,0 +1,5 @@
+turn 180 -20
+screenshot back
+turn 60
+screenshot br
+read screen

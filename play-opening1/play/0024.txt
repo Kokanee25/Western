@@ -1,0 +1,4 @@
+turn 0 0
+key S 1
+turn 25
+screenshot a

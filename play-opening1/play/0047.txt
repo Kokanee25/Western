@@ -1,0 +1,5 @@
+turn -60
+key W 4
+turn 70
+screenshot a
+read screen

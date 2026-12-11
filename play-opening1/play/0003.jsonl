@@ -1,0 +1,12 @@
+{"cmd": "pause off", "ok": true, "paused": false, "screen_t": 6.45, "t": 86.48}
+{"cmd": "turn 90", "facing": 104.0, "ok": true, "pitch": 0.0, "t": 86.55}
+{"cmd": "screenshot /job/shots/0003/r90.png", "ok": true, "path": "/job/shots/0003/r90.png", "size": [960, 540], "t": 87.18}
+{"cmd": "turn 90", "facing": 194.0, "ok": true, "pitch": 0.0, "t": 87.88}
+{"cmd": "screenshot /job/shots/0003/r180.png", "ok": true, "path": "/job/shots/0003/r180.png", "size": [960, 540], "t": 88.52}
+{"cmd": "turn 90", "facing": 284.0, "ok": true, "pitch": 0.0, "t": 89.02}
+{"cmd": "screenshot /job/shots/0003/r270.png", "ok": true, "path": "/job/shots/0003/r270.png", "size": [960, 540], "t": 89.6}
+{"cmd": "turn 90", "facing": 14.0, "ok": true, "pitch": 0.0, "t": 90.3}
+{"cmd": "read screen", "ok": true, "screen": {"log": [{"at": "middle", "from": "main", "overlapped": {}, "short": false, "shown_at": 0.03, "text": "Loading\u2026", "up_s": 2.59}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": false, "shown_at": 0.1, "text": "Dawn. A shot, a while back, from down by the East Road. North, past the ford.", "up_s": 7.0}], "size": [960, 540], "t": 10.73, "text": [], "world": []}, "t": 90.77}
+{"cmd": "screenshot /job/shots/0003/last.png", "ok": true, "path": "/job/shots/0003/last.png", "size": [960, 540], "t": 90.95}
+{"cmd": "read screen 30", "ok": true, "screen": {"log": [{"at": "middle", "from": "main", "overlapped": {}, "short": false, "shown_at": 0.03, "text": "Loading\u2026", "up_s": 2.59}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": false, "shown_at": 0.1, "text": "Dawn. A shot, a while back, from down by the East Road. North, past the ford.", "up_s": 7.0}], "size": [960, 540], "t": 11.08, "text": [], "world": []}, "t": 91.12}
+{"cmd": "pause on", "ok": true, "paused": true, "screen_t": 11.2, "t": 91.23}

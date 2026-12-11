@@ -1,0 +1,4 @@
+key S 0.5
+turn -35
+screenshot a
+read screen

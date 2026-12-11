@@ -1,0 +1,7 @@
+turn -20
+hold run
+key W 20
+screenshot a
+key W 20
+release run
+read screen

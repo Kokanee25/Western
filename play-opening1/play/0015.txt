@@ -1,0 +1,4 @@
+wait 4
+screenshot a
+wait 3
+read screen

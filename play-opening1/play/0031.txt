@@ -1,0 +1,7 @@
+hold shove
+key W 2
+release shove
+screenshot a
+key W 2
+screenshot b
+read screen

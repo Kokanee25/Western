@@ -1,0 +1,7 @@
+turn 180
+key W 2
+turn -90
+screenshot a
+key W 3
+screenshot b
+read screen

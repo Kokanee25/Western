@@ -1,0 +1,4 @@
+turn 90
+key W 2
+turn 15
+screenshot a

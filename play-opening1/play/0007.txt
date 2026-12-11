@@ -1,0 +1,6 @@
+turn 60
+screenshot r60
+turn 60
+screenshot r120
+turn 60
+read screen
