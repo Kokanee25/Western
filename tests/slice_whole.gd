@@ -207,8 +207,9 @@ func _the_road() -> bool:
 	await physics_frames(2)
 	await _tap_e()
 	check(m.taken, "E by his horse: taken in")
-	var over := await wait_until(func() -> bool: return m.done, 60 * 20)
-	check(over, "the doctor takes him (%s)" % m.state)
+	# (#1845: the doctor comes to him, says his piece, then leads him in: as test_sheriff's well, 40 s)
+	var over := await wait_until(func() -> bool: return m.done, 60 * 40)
+	check(over, "the doctor takes him (%s; %s)" % [m.state, m.timeline.slice(-4)])
 	_seam("road done")
 	# The seam: the road's facts, and the story on to No Law's night.
 	check_eq(StoryState.get_fact("sheriff.care"), "good", "sheriff.care")
