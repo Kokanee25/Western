@@ -15,7 +15,7 @@ blind read Sean asked for falls to his PC play (what to try is in the PR).
 | The horse | E by his horse: across the saddle, the trip card ("It's 7 minutes on foot") |
 | The doctor | came out of his door to the sheriff (not to an old spot), spoke by him: "Shot in the belly. Help me get him up the steps.", "Somebody packed that wound...", then led to the door and held it |
 | The take-in | "taken in (doctor)", his "Leave him with me now. Come back tonight." shown before the end card |
-| The end card | waited with "(any key: go on)" and the next line (tonight's card game at the Salt Creek); **Enter went on (state done, handed in), no restart** |
+| The end card | waited with "(any key: go on)" and the next line (tonight's card game at the New Occidental, as it reads since #1847); **Enter went on (state done, handed in), no restart** |
 
 **Not covered here, tested headless instead:** carrying him yourself to the door (`test_carried_to_the_doctors_door…`),
 a lost try's retry, Earl's sheet (`test_the_sheet_is_draped_on_him_not_a_box`). **Open:** the cot pose and Earl's

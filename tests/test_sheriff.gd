@@ -491,7 +491,7 @@ func test_carried_to_the_doctors_door_by_day_the_doctor_answers() -> void:
 	check(m.card_up(), "the end card's up")
 	if not m.card_up():
 		return
-	check(m._card_label.text.contains("Salt Creek"), "it says what's next (%s)" % m._card_label.text)
+	check(m._card_label.text.contains("New Occidental"), "it says what's next (%s)" % m._card_label.text)
 	await physics_frames(roundi(60 * (FaceSpeech.read_seconds(m._card_label.text) * m.read_pace + 0.5)))
 	check(m.card_up() and m._card_hint.visible, "read, it waits for a key")
 	Input.action_press(&"mission_retry")

@@ -51,7 +51,7 @@
   "doctor_out": "Nobody answers. The doctor's out: at the %s.",
   "_door_doc": "Carried to the doctor's over your shoulder (PlayerCarry) and E at his door (PlayerKnock, ValleyFolk.knocked; #1081): with the sheriff within door_body_m of it and the doctor in by the town's book, a voice through the door (lines.door_wait), answer_s on he comes out to him (the town's doctor, ValleyFolk.call_out) and the scene goes on as at the end of the card's walk in (lines.doctor, doctor_after). Out by the book: doctor_out says where he is.",
   "_next_doc": "What comes next, on the end card (#1845: Sean was left at a shut door not knowing). #1847's notebook takes the same line from here.",
-  "next": "The rest of the day's your own. Tonight there's a card game at the Salt Creek, on the corner of Main Street.",
+  "next": "The rest of the day's your own. Tonight there's a card game at the New Occidental, on the corner of Main Street.",
   "bands": {"clear": 0.22, "weak": 0.32, "fading": 0.5},
   "take_in": {"_doc": "#1526: after the doctor's words, he's to be got inside before \"The doctor takes him in\": you carry him past the doctor's door and let go, or the doctor gets him in himself out of your view (`unseen_s` with him not in your view within `seen_m`), else after `help_s` under the end card. Then the road's man is the town's dying sheriff (SheriffOnRoad._hand_in), on the sick room's cot.", "prompt": "Help Doc get him inside: tap E at him to take him up, carry him in after Doc and let him down there.", "prompt_carried": "Carry him in after Doc and let him down inside (E).", "prompt_s": 6.0, "seen_m": 40.0, "unseen_s": 5.0, "help_s": 40.0},
   "cards": {
