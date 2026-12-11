@@ -520,7 +520,7 @@ func _animate(delta: float) -> void:
 	match_node.visible = lighting > 0.0
 	_match_light.light_energy = 1.2 if lighting > 0.0 and lighting < LIGHT_TIME - 0.12 else 0.0
 	DynamiteStick.show_fuse(_fuse, _sparks, fuse_left if lit else _bt.fuse_seconds, _bt.fuse_seconds, lit and stick_node.visible)
-	_animate_camera(delta, _base_fov)
+	_animate_camera(delta, AIM_FOV_REFERENCE)  # no zoom (#1851)
 
 
 ## The stick in your hand drawn as a bundle of `n`.

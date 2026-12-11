@@ -17,7 +17,7 @@ tuning = ExtResource("2_tuning")
 [node name="Camera3D" type="Camera3D" parent="Head"]
 near = 0.05
 far = 800.0
-fov = 75.0
+fov = 60.0
 
 [node name="Gun" type="Node3D" parent="Head/Camera3D"]
 script = ExtResource("4_gun")

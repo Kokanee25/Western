@@ -136,6 +136,13 @@ var master_volume := 1.0
 var view_kick := 1.0
 var view_bob := 1.0
 var gun_sway := 1.0
+## The camera's field of view, degrees vertical (#1851; Sean, 2026-12-11: 60 the standard, a slider
+## to try others). 60 is about 91 degrees across at 16:9; it was 75 (108 across), which made people
+## look small and far. The guns' aim narrows by a share of it (WeaponViewmodel.AIM_FOV_REFERENCE).
+const FOV_DEFAULT := 60.0
+const FOV_MIN := 55.0
+const FOV_MAX := 90.0
+var fov := FOV_DEFAULT
 ## Pixel shading: banded colour levels and ordered dither on the final frame (F6).
 var pixel_shading := false
 ## Texture pixels per metre (F7); the chunky presets also turn off distance smoothing.
@@ -355,6 +362,7 @@ func reset_to_defaults() -> void:
 	invert_y = false
 	for k: StringName in COMFORT:
 		set(k, 1.0)
+	fov = FOV_DEFAULT
 	_apply_volume()
 	pixel_shading = false
 	texels_per_meter = 32.0
@@ -394,6 +402,7 @@ func load_from_disk(path := PATH) -> void:
 	invert_y = cfg.get_value("controls", "invert_y", invert_y)
 	for k: StringName in COMFORT:
 		set(k, clampf(float(cfg.get_value("comfort", String(k), get(k))), 0.0, 1.0))
+	fov = clampf(float(cfg.get_value("video", "fov", fov)), FOV_MIN, FOV_MAX)
 	_apply_volume()
 	pixel_shading = cfg.get_value("video", "pixel_shading", pixel_shading)
 	texels_per_meter = cfg.get_value("video", "texels_per_meter", texels_per_meter)
@@ -466,6 +475,7 @@ func save_to_disk(path := PATH) -> void:
 	cfg.set_value("controls", "invert_y", invert_y)
 	for k: StringName in COMFORT:
 		cfg.set_value("comfort", String(k), get(k))
+	cfg.set_value("video", "fov", fov)
 	cfg.set_value("content", "reduced_gore", reduced_gore)
 	cfg.set_value("performance", "people_threads", _people_threads_file)
 	cfg.set_value("performance", "people_bands", _people_bands_file)
@@ -694,6 +704,17 @@ func set_comfort(key: StringName, value: float) -> void:
 	if key == &"master_volume":
 		_apply_volume()
 	_changed()
+
+
+## Set the field of view (degrees vertical, FOV_MIN..FOV_MAX); saved. The player's camera follows.
+func set_fov(degrees: float) -> void:
+	fov = clampf(degrees, FOV_MIN, FOV_MAX)
+	_changed()
+
+
+## Degrees across for a vertical field of view at a screen's aspect (width / height).
+static func fov_across(vertical: float, aspect := 16.0 / 9.0) -> float:
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(vertical) * 0.5) * aspect))
 
 
 ## The master volume on the Master bus (0: muted).
