@@ -105,6 +105,5 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   takes over its `class_name`: keep backups outside the project.
 - Valley tests at night: `-- --no-murder`; a rifle drawn on Main Street sets the gang off (use the rope range).
 - `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
-  Drawn valley: `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json`, ~14 GB: here only with swap, and the container restarts
-  after ~30 min (#1734): a drawn blind critic needs a bigger box or a GPU.
+  Drawn valley: not here (lavapipe, ~14 GB, dies); on the GPU pod, `tools/pod_play.py` (#1853, the-dev-bridge.md).
 - **The Colt in first person** (#1455, `docs/briefs/fp-view.md`): dials in `RevolverViewmodel`, `HandModel`; #1570 waits on Sean.
