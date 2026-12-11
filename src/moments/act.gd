@@ -18,8 +18,9 @@ var _card_layer: CanvasLayer
 var _card_label: Label
 var _card_left := 0.0
 var _player: Player
-## Cards this many times as long (an act's `pace`: the tests run them quicker).
-var read_pace := 1.0
+## The reading floor's scale (an act's `pace`: the tests run them quicker); 0 = no floor, a card's own
+## seconds only. Opt-in (#1845: the sheriff's act sets it), so other acts' paced tests keep their timing.
+var read_pace := 0.0
 ## The card up waits for a key once it's been read (#1845: the end card went before Sean could read it,
 ## and Enter on it started the opening again): any key, a click or a pad's button goes on, never the
 ## retry. Unattended (a run, the bridge), it goes after CARD_WAIT_MAX_S.
@@ -175,7 +176,7 @@ func card_step(delta: float) -> void:
 		_card_hint.visible = true
 		_card_waited = 0.0
 	_card_waited += delta
-	if _card_waited > CARD_WAIT_MAX_S * read_pace:
+	if _card_waited > CARD_WAIT_MAX_S * (read_pace if read_pace > 0.0 else 1.0):
 		_card_layer.visible = false
 		_note("card: nobody went on (%.0f s)" % _card_waited)
 

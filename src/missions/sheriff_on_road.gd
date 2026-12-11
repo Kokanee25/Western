@@ -410,7 +410,7 @@ func _line(man: Node, text: String) -> void:
 	if text == "" or text == "..." or man == null or not is_instance_valid(man):
 		return
 	speak(man, text)
-	_shown_until = maxf(_shown_until, t + FaceSpeech.read_seconds(text))
+	_shown_until = maxf(_shown_until, t + FaceSpeech.read_seconds(text) * minf(read_pace, 1.0))
 	_note("shown: " + text)
 
 
