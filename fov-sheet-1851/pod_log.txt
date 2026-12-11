@@ -1,0 +1,262 @@
+pod: 0s packages
+pod: 9s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 550.107.02, 20470 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.550.107.02
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.550.107.02
+libnvidia-glsi.so.550.107.02
+libnvidia-glvkspirv.so.550.107.02
+libnvidia-gpucomp.so.550.107.02
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.550.107.02
+libnvidia-pkcs11.so.550.107.02
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.550.107.02
+libnvidia-tls.so.550.107.02
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 550.107.02
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 550.107.02
+## cpu
+16
+model name	: AMD Ryzen 7 7700 8-Core Processor
+pod: 9s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 12s screen :42 up
+pod: 12s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 15s the request
+> @start --size=1920x1080 --game-args=--world=valley  (38.1 s)
+game up (pid 819, port 8737)
+> world  (85.7 s)
+{"at": [-0.12, -0.01, 0.5], "cmd": "world", "loaded": "Valley", "ok": true, "t": 1.35, "world": "valley", "worlds": ["town", "valley"]}
+> weapon none  (20.0 s)
+{"cmd": "weapon none", "ok": true, "t": 2.82, "weapon": "revolver put away, 5 loaded, 24 on the belt, hammer down"}
+> time 10  (0.2 s)
+{"clock": "10:00", "cmd": "time 10", "ok": true, "t": 2.92}
+> wait 20  (20.1 s)
+{"cmd": "wait 20", "ok": true, "t": 22.98}
+> fov_hold doctor 74.6 0.72 -9.2 74.6 0.72 0  (0.2 s)
+{"at": [74.6, 0.72, -9.2], "cmd": "fov_hold doctor 74.6 0.72 -9.2 74.6 0.72 0", "ok": true, "t": 23.18}
+> goto 74.6 0.3 -5 180  (0.1 s)
+{"at": [74.6, 0.3, -5.0], "cmd": "goto 74.6 0.3 -5 180", "facing": 180.0, "ok": true, "t": 23.32}
+> ans_close doctor 2  (0.2 s)
+{"cmd": "ans_close doctor 2", "d": 2.0, "ok": true, "t": 23.45}
+> look doctor head  (0.1 s)
+{"clear_to": ["head", "neck", "chest", "abdomen", "pelvis", "upper_arm_r", "upper_arm_l", "thigh_r", "thigh_l"], "cmd": "look doctor head", "facing": 358.0, "ok": true, "pitch": 1.2, "t": 23.53}
+> wait 1  (1.0 s)
+{"cmd": "wait 1", "ok": true, "t": 24.65}
+> fov_hud off  (0.2 s)
+{"cmd": "fov_hud off", "hud": false, "layers": 7, "ok": true, "t": 24.77}
+> fov 75  (0.1 s)
+{"across": 107.5, "aspect": 1.778, "cmd": "fov 75", "fov": 75.0, "ok": true, "t": 24.83}
+> wait 0.3  (0.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 25.25}
+> screenshot /job/out/fov/doctor_75.png  (1.0 s)
+{"cmd": "screenshot /job/out/fov/doctor_75.png", "ok": true, "path": "/job/out/fov/doctor_75.png", "size": [1920, 1080], "t": 25.48}
+> fov 65  (0.3 s)
+{"across": 97.1, "aspect": 1.778, "cmd": "fov 65", "fov": 65.0, "ok": true, "t": 26.17}
+> wait 0.3  (0.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 26.75}
+> screenshot /job/out/fov/doctor_65.png  (0.9 s)
+{"cmd": "screenshot /job/out/fov/doctor_65.png", "ok": true, "path": "/job/out/fov/doctor_65.png", "size": [1920, 1080], "t": 26.92}
+> fov 60  (0.3 s)
+{"across": 91.5, "aspect": 1.778, "cmd": "fov 60", "fov": 60.0, "ok": true, "t": 27.6}
+> wait 0.3  (0.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 28.18}
+> screenshot /job/out/fov/doctor_60.png  (0.9 s)
+{"cmd": "screenshot /job/out/fov/doctor_60.png", "ok": true, "path": "/job/out/fov/doctor_60.png", "size": [1920, 1080], "t": 28.35}
+> fov 55  (0.3 s)
+{"across": 85.6, "aspect": 1.778, "cmd": "fov 55", "fov": 55.0, "ok": true, "t": 29.03}
+> wait 0.3  (0.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 29.58}
+> screenshot /job/out/fov/doctor_55.png  (1.0 s)
+{"cmd": "screenshot /job/out/fov/doctor_55.png", "ok": true, "path": "/job/out/fov/doctor_55.png", "size": [1920, 1080], "t": 29.82}
+> fov 75  (0.2 s)
+{"across": 107.5, "aspect": 1.778, "cmd": "fov 75", "fov": 75.0, "ok": true, "t": 30.5}
+> fov_hold doctor over  (0.1 s)
+{"cmd": "fov_hold doctor over", "ok": true, "over": "doctor", "t": 30.75}
+> goto -28 0.2 -3 270  (0.1 s)
+{"at": [-28.0, 0.26, -3.0], "cmd": "goto -28 0.2 -3 270", "facing": 270.0, "ok": true, "t": 30.9}
+> look -45 1.4 -7  (0.1 s)
+{"cmd": "look -45 1.4 -7", "facing": 283.0, "ok": true, "pitch": -1.6, "t": 30.98}
+> wait 1  (1.0 s)
+{"cmd": "wait 1", "ok": true, "t": 32.1}
+> read people  (0.1 s)
+{"cmd": "read people", "ok": true, "people": [{"alive": true, "armed": false, "at": [-30.2, 1.02, -9.05], "bearing": "56\u00b0 right", "conscious": true, "distance_m": 6.5, "model": "widow_s6_talking", "mood": "calm", "name": "landlady", "wounds": 0}, {"alive": true, "armed": false, "at": [-45.8, 1.67, -9.05], "bearing": "ahead", "conscious": true, "distance_m": 18.9, "model": "storekeeper_s1_talking", "mood": "calm", "name": "storekeeper", "wounds": 0}, {"alive": true, "armed": false, "at": [-51.7, 1.62, -8.57], "bearing": "ahead", "conscious": true, "distance_m": 24.4, "model": "widow_s6_tal
+> fov_hud off  (0.1 s)
+{"cmd": "fov_hud off", "hud": false, "layers": 7, "ok": true, "t": 32.25}
+> fov 75  (0.1 s)
+{"across": 107.5, "aspect": 1.778, "cmd": "fov 75", "fov": 75.0, "ok": true, "t": 32.38}
+> wait 0.3  (0.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 32.8}
+> screenshot /job/out/fov/street_75.png  (0.7 s)
+{"cmd": "screenshot /job/out/fov/street_75.png", "ok": true, "path": "/job/out/fov/street_75.png", "size": [1920, 1080], "t": 32.88}
+> fov 65  (0.2 s)
+{"across": 97.1, "aspect": 1.778, "cmd": "fov 65", "fov": 65.0, "ok": true, "t": 33.52}
+> wait 0.3  (0.3 s)
+{"cmd": "wait 0.3", "ok": true, "t": 34.0}
+> screenshot /job/out/fov/street_65.png  (0.7 s)
+{"cmd": "screenshot /job/out/fov/street_65.png", "ok": true, "path": "/job/out/fov/street_65.png", "size": [1920, 1080], "t": 34.12}
+> fov 60  (0.2 s)
+{"across": 91.5, "aspect": 1.778, "cmd": "fov 60", "fov": 60.0, "ok": true, "t": 34.77}
+> wait 0.3  (0.3 s)
+{"cmd": "wait 0.3", "ok": true, "t": 35.27}
+> screenshot /job/out/fov/street_60.png  (0.8 s)
+{"cmd": "screenshot /job/out/fov/street_60.png", "ok": true, "path": "/job/out/fov/street_60.png", "size": [1920, 1080], "t": 35.43}
+> fov 55  (0.2 s)
+{"across": 85.6, "aspect": 1.778, "cmd": "fov 55", "fov": 55.0, "ok": true, "t": 36.12}
+> wait 0.3  (0.3 s)
+{"cmd": "wait 0.3", "ok": true, "t": 36.65}
+> screenshot /job/out/fov/street_55.png  (0.7 s)
+{"cmd": "screenshot /job/out/fov/street_55.png", "ok": true, "path": "/job/out/fov/street_55.png", "size": [1920, 1080], "t": 36.73}
+> fov 75  (0.2 s)
+{"across": 107.5, "aspect": 1.778, "cmd": "fov 75", "fov": 75.0, "ok": true, "t": 37.38}
+> time 20.5  (0.2 s)
+{"clock": "20:30", "cmd": "time 20.5", "ok": true, "t": 37.65}
+> wait 20  (20.0 s)
+{"cmd": "wait 20", "ok": true, "t": 57.8}
+> goto 8.9 1.16 -10.4 0  (0.2 s)
+{"at": [8.9, 1.11, -10.4], "cmd": "goto 8.9 1.16 -10.4 0", "facing": 0.0, "ok": true, "t": 57.92}
+> look 14 2.4 -16.5  (0.2 s)
+{"cmd": "look 14 2.4 -16.5", "facing": 40.0, "ok": true, "pitch": -2.5, "t": 58.0}
+> wait 1  (1.1 s)
+{"cmd": "wait 1", "ok": true, "t": 59.15}
+> fov_hud off  (0.2 s)
+{"cmd": "fov_hud off", "hud": false, "layers": 7, "ok": true, "t": 59.27}
+> fov 75  (0.1 s)
+{"across": 107.5, "aspect": 1.778, "cmd": "fov 75", "fov": 75.0, "ok": true, "t": 59.42}
+> wait 0.3  (0.3 s)
+{"cmd": "wait 0.3", "ok": true, "t": 59.87}
+> screenshot /job/out/fov/barroom_75.png  (0.6 s)
+{"cmd": "screenshot /job/out/fov/barroom_75.png", "ok": true, "path": "/job/out/fov/barroom_75.png", "size": [1920, 1080], "t": 60.0}
+> fov 65  (0.2 s)
+{"across": 97.1, "aspect": 1.778, "cmd": "fov 65", "fov": 65.0, "ok": true, "t": 60.55}
+> wait 0.3  (0.3 s)
+{"cmd": "wait 0.3", "ok": true, "t": 61.08}
+> screenshot /job/out/fov/barroom_65.png  (0.7 s)
+{"cmd": "screenshot /job/out/fov/barroom_65.png", "ok": true, "path": "/job/out/fov/barroom_65.png", "size": [1920, 1080], "t": 61.2}
+> fov 60  (0.2 s)
+{"across": 91.5, "aspect": 1.778, "cmd": "fov 60", "fov": 60.0, "ok": true, "t": 61.78}
+> wait 0.3  (0.3 s)
+{"cmd": "wait 0.3", "ok": true, "t": 62.32}
+> screenshot /job/out/fov/barroom_60.png  (0.7 s)
+{"cmd": "screenshot /job/out/fov/barroom_60.png", "ok": true, "path": "/job/out/fov/barroom_60.png", "size": [1920, 1080], "t": 62.45}
+> fov 55  (0.3 s)
+{"across": 85.6, "aspect": 1.778, "cmd": "fov 55", "fov": 55.0, "ok": true, "t": 63.05}
+> wait 0.3  (0.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 63.62}
+> screenshot /job/out/fov/barroom_55.png  (0.7 s)
+{"cmd": "screenshot /job/out/fov/barroom_55.png", "ok": true, "path": "/job/out/fov/barroom_55.png", "size": [1920, 1080], "t": 63.78}
+> fov 75  (0.2 s)
+{"across": 107.5, "aspect": 1.778, "cmd": "fov 75", "fov": 75.0, "ok": true, "t": 64.38}
+> sit n  (0.4 s)
+{"by_chair": "", "chair": "ValleySaloonChair8", "cmd": "sit n", "did": "sat", "down_s": 0.0, "held": [], "last": "sat", "ok": true, "seated": true, "t": 64.85}
+> cards guests  (0.3 s)
+{"cards_on_table": 3, "cheated": 0, "cheats_by_you": 0, "cmd": "cards guests", "dealer": "earl", "did": 1, "hands": 1, "held": [], "last_accused": {}, "last_cheat": {}, "last_hand": "two pair, eights and fours", "last_winner": "earl", "lifted": false, "limit": 4, "ok": true, "pot": 2, "refused_by": [], "round": 1, "seats": [{"cards": ["3s", "4c"], "coins": 6, "hand": "", "id": "drifter", "in": true, "last": "", "nature": "reckless", "odds": -1.0, "put": 1, "stack": 35}, {"cards": ["5s"], "coins": 6, "hand": "", "id": "earl", "in": true, "last": "", "nature": "bluffer", "odds": -1.0, "put": 1, 
+> wait 2  (2.1 s)
+{"cmd": "wait 2", "ok": true, "t": 67.02}
+> look 11.18 2.3 -16.53  (0.1 s)
+{"cmd": "look 11.18 2.3 -16.53", "facing": 165.0, "ok": true, "pitch": -0.4, "t": 67.12}
+> wait 1  (1.1 s)
+{"cmd": "wait 1", "ok": true, "t": 68.22}
+> fov_hud off  (0.2 s)
+{"cmd": "fov_hud off", "hud": false, "layers": 7, "ok": true, "t": 68.28}
+> fov 75  (0.2 s)
+{"across": 107.5, "aspect": 1.778, "cmd": "fov 75", "fov": 75.0, "ok": true, "t": 68.42}
+> wait 0.3  (0.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 68.95}
+> screenshot /job/out/fov/cards_75.png  (0.9 s)
+{"cmd": "screenshot /job/out/fov/cards_75.png", "ok": true, "path": "/job/out/fov/cards_75.png", "size": [1920, 1080], "t": 69.15}
+> fov 65  (0.3 s)
+{"across": 97.1, "aspect": 1.778, "cmd": "fov 65", "fov": 65.0, "ok": true, "t": 69.83}
+> wait 0.3  (0.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 70.43}
+> screenshot /job/out/fov/cards_65.png  (1.0 s)
+{"cmd": "screenshot /job/out/fov/cards_65.png", "ok": true, "path": "/job/out/fov/cards_65.png", "size": [1920, 1080], "t": 70.7}
+> fov 60  (0.3 s)
+{"across": 91.5, "aspect": 1.778, "cmd": "fov 60", "fov": 60.0, "ok": true, "t": 71.38}
+> wait 0.3  (0.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 71.95}
+> screenshot /job/out/fov/cards_60.png  (0.9 s)
+{"cmd": "screenshot /job/out/fov/cards_60.png", "ok": true, "path": "/job/out/fov/cards_60.png", "size": [1920, 1080], "t": 72.18}
+> fov 55  (0.3 s)
+{"across": 85.6, "aspect": 1.778, "cmd": "fov 55", "fov": 55.0, "ok": true, "t": 72.87}
+> wait 0.3  (0.3 s)
+{"cmd": "wait 0.3", "ok": true, "t": 73.45}
+> screenshot /job/out/fov/cards_55.png  (0.8 s)
+{"cmd": "screenshot /job/out/fov/cards_55.png", "ok": true, "path": "/job/out/fov/cards_55.png", "size": [1920, 1080], "t": 73.55}
+> fov 75  (0.5 s)
+{"across": 107.5, "aspect": 1.778, "cmd": "fov 75", "fov": 75.0, "ok": true, "t": 74.23}
+> stand  (1.2 s)
+{"at": [10.58, 1.11, -18.77], "by_chair": "ValleySaloonChair8", "chair": "", "cmd": "stand", "did": "stood", "down_s": 0.0, "held": [], "last": "stood", "ok": true, "seated": false, "t": 75.55}
+> read people  (0.3 s)
+{"cmd": "read people", "ok": true, "people": [{"alive": true, "armed": false, "at": [10.12, 1.11, -17.12], "bearing": "30\u00b0 right", "conscious": true, "distance_m": 1.7, "model": "old_rancher_s3_talking", "mood": "calm", "name": "earl", "wounds": 0}, {"alive": true, "armed": false, "at": [11.8, 1.11, -17.58], "bearing": "30\u00b0 left", "conscious": true, "distance_m": 1.7, "model": "young_drifter_s3_talking", "mood": "calm", "name": "drifter", "wounds": 0}, {"alive": true, "armed": false, "at": [11.19, 1.11, -16.51], "bearing": "ahead", "conscious": true, "distance_m": 2.3, "model": "old_
+> moment the_sheriff  (0.6 s)
+{"answer": "", "asked": false, "band": "clear", "bleed_ml_s": 0.0, "blood_loss": 0.0, "by_horse": false, "by_wound": false, "care": "", "carried_in": false, "cmd": "moment the_sheriff", "conscious": true, "done": false, "found": false, "handed_in": false, "horse_at": [537.5, 121.0], "knocks": 0, "left": false, "loss_at_doctor": -1.0, "moment": "the_sheriff", "ok": true, "packed": false, "pressed_s": 0.0, "pressing": false, "sheriff_at": [530.6, -5.3, 126.6], "state": "wounding", "story": {"known.town": true, "nolaw.bit": "on"}, "t": 76.23, "taken": false, "taken_in_by": "", "timeline": [[0.0, 
+> wait 5  (5.4 s)
+{"cmd": "wait 5", "ok": true, "t": 81.38}
+> ans_close sheriff 4  (0.2 s)
+{"cmd": "ans_close sheriff 4", "d": 4.0, "ok": true, "t": 81.6}
+> look sheriff head  (0.6 s)
+{"clear_to": ["head", "neck", "chest", "abdomen", "pelvis", "upper_arm_r", "upper_arm_l", "thigh_r", "thigh_l"], "cmd": "look sheriff head", "facing": 360.0, "ok": true, "pitch": -19.8, "t": 81.72}
+> wait 1  (1.1 s)
+{"cmd": "wait 1", "ok": true, "t": 83.32}
+> fov_hud off  (0.1 s)
+{"cmd": "fov_hud off", "hud": false, "layers": 7, "ok": true, "t": 83.38}
+> fov 75  (0.1 s)
+{"across": 107.5, "aspect": 1.778, "cmd": "fov 75", "fov": 75.0, "ok": true, "t": 83.47}
+> wait 0.3  (0.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 83.88}
+> screenshot /job/out/fov/sheriff_75.png  (0.6 s)
+{"cmd": "screenshot /job/out/fov/sheriff_75.png", "ok": true, "path": "/job/out/fov/sheriff_75.png", "size": [1920, 1080], "t": 84.07}
+> fov 65  (0.2 s)
+{"across": 97.1, "aspect": 1.778, "cmd": "fov 65", "fov": 65.0, "ok": true, "t": 84.6}
+> wait 0.3  (0.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 85.12}
+> screenshot /job/out/fov/sheriff_65.png  (0.6 s)
+{"cmd": "screenshot /job/out/fov/sheriff_65.png", "ok": true, "path": "/job/out/fov/sheriff_65.png", "size": [1920, 1080], "t": 85.28}
+> fov 60  (0.2 s)
+{"across": 91.5, "aspect": 1.778, "cmd": "fov 60", "fov": 60.0, "ok": true, "t": 85.75}
+> wait 0.3  (0.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 86.23}
+> screenshot /job/out/fov/sheriff_60.png  (0.5 s)
+{"cmd": "screenshot /job/out/fov/sheriff_60.png", "ok": true, "path": "/job/out/fov/sheriff_60.png", "size": [1920, 1080], "t": 86.38}
+> fov 55  (0.3 s)
+{"across": 85.6, "aspect": 1.778, "cmd": "fov 55", "fov": 55.0, "ok": true, "t": 86.8}
+> wait 0.3  (0.3 s)
+{"cmd": "wait 0.3", "ok": true, "t": 87.35}
+> screenshot /job/out/fov/sheriff_55.png  (0.5 s)
+{"cmd": "screenshot /job/out/fov/sheriff_55.png", "ok": true, "path": "/job/out/fov/sheriff_55.png", "size": [1920, 1080], "t": 87.43}
+> fov 75  (0.2 s)
+{"across": 107.5, "aspect": 1.778, "cmd": "fov 75", "fov": 75.0, "ok": true, "t": 87.9}
+> read player  (0.1 s)
+{"cmd": "read player", "ok": true, "player": {"alive": true, "at": [529.51, -5.36, 130.48], "blood_ml": 5000, "carry": {"blood_on_you": 0.0, "by_man": "", "carrying": "", "dragged_m": 0.0, "last": "", "why": ""}, "conscious": true, "crawling": false, "crouching": false, "drink": {"drunk": false, "gut": 0.0, "holding": "", "last": "", "litres": 0.0, "nerve": 1.0, "order": {}, "raise": 0.0, "settle": 1.0, "sips": 0, "sway": 1.0, "units": 0.0}, "facing": 360.0, "how": "Unhurt.", "knock": {"at_door": "", "count": 0, "heard": [], "last": ""}, "motion": "step 0.00  head 0.000 m  roll 0.00\u00b0  til
+> @stop  (4.2 s)
+{"cmd": "quit", "ok": true, "t": 88.28}
+pod: 251s done (0)
