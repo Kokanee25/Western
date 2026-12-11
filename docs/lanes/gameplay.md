@@ -75,6 +75,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   routines change. Open: grainy where few walk.
 
 ## Open problems
+- **Field of view** (#1851, waiting on Sean #1856): the camera is 75° vertical (108° across); the sheet is in
+  `docs/screenshots/fov/`, the lab `experiments/fov/`. After his pick: the default, an Esc slider (55-90°), the aim FOV relative.
 - **The valley's people tests** (#925): sample odds by starts shifted a few frames (#1248).
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667); red opens
