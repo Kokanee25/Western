@@ -1,0 +1,89 @@
+{"command": "@start --size=1920x1080 --game-args=--world=valley", "reply": "game up (pid 820, port 8737)", "secs": 91.3}
+{"command": "world", "reply": "{\"at\": [-0.12, -0.01, 0.5], \"cmd\": \"world\", \"loaded\": \"Valley\", \"ok\": true, \"t\": 1.35, \"world\": \"valley\", \"worlds\": [\"town\", \"valley\"]}", "secs": 326.3}
+{"command": "weapon none", "reply": "{\"cmd\": \"weapon none\", \"ok\": true, \"t\": 2.82, \"weapon\": \"revolver put away, 5 loaded, 24 on the belt, hammer down\"}", "secs": 70.7}
+{"command": "time 10", "reply": "{\"clock\": \"10:00\", \"cmd\": \"time 10\", \"ok\": true, \"t\": 2.92}", "secs": 0.3}
+{"command": "wait 20", "reply": "{\"cmd\": \"wait 20\", \"ok\": true, \"t\": 22.98}", "secs": 26.4}
+{"command": "fov_hold storekeeper -33 0.2 -0.5 -28 1 -2", "reply": "{\"at\": [-33.0, 0.2, -0.5], \"cmd\": \"fov_hold storekeeper -33 0.2 -0.5 -28 1 -2\", \"ok\": true, \"t\": 23.38}", "secs": 0.4}
+{"command": "fov_hold store_wife -38 0.2 -4.5 -28 1 -2", "reply": "{\"at\": [-38.0, 0.2, -4.5], \"cmd\": \"fov_hold store_wife -38 0.2 -4.5 -28 1 -2\", \"ok\": true, \"t\": 23.67}", "secs": 0.3}
+{"command": "fov_hold landlady -43 0.2 1.5 -28 1 -2", "reply": "{\"at\": [-43.0, 0.2, 1.5], \"cmd\": \"fov_hold landlady -43 0.2 1.5 -28 1 -2\", \"ok\": true, \"t\": 23.98}", "secs": 0.4}
+{"command": "goto -28 0.2 -2 270", "reply": "{\"at\": [-28.0, 0.23, -2.0], \"cmd\": \"goto -28 0.2 -2 270\", \"facing\": 270.0, \"ok\": true, \"t\": 24.25}", "secs": 0.3}
+{"command": "look -38 1.4 -2", "reply": "{\"cmd\": \"look -38 1.4 -2\", \"facing\": 270.0, \"ok\": true, \"pitch\": -2.7, \"t\": 24.62}", "secs": 0.6}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 26.18}", "secs": 1.3}
+{"command": "fov_hud off", "reply": "{\"cmd\": \"fov_hud off\", \"hud\": false, \"layers\": 7, \"ok\": true, \"t\": 26.37}", "secs": 0.5}
+{"command": "fov 75", "reply": "{\"across\": 107.5, \"aspect\": 1.778, \"cmd\": \"fov 75\", \"fov\": 75.0, \"ok\": true, \"t\": 26.7}", "secs": 0.4}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 27.57}", "secs": 0.7}
+{"command": "screenshot /job/out/fov/street_75.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/street_75.png\", \"ok\": true, \"path\": \"/job/out/fov/street_75.png\", \"size\": [1920, 1080], \"t\": 28.13}", "secs": 1.6}
+{"command": "fov 65", "reply": "{\"across\": 97.1, \"aspect\": 1.778, \"cmd\": \"fov 65\", \"fov\": 65.0, \"ok\": true, \"t\": 28.73}", "secs": 0.6}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 29.62}", "secs": 0.7}
+{"command": "screenshot /job/out/fov/street_65.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/street_65.png\", \"ok\": true, \"path\": \"/job/out/fov/street_65.png\", \"size\": [1920, 1080], \"t\": 30.28}", "secs": 1.8}
+{"command": "fov 60", "reply": "{\"across\": 91.5, \"aspect\": 1.778, \"cmd\": \"fov 60\", \"fov\": 60.0, \"ok\": true, \"t\": 30.88}", "secs": 0.6}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 31.7}", "secs": 0.6}
+{"command": "screenshot /job/out/fov/street_60.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/street_60.png\", \"ok\": true, \"path\": \"/job/out/fov/street_60.png\", \"size\": [1920, 1080], \"t\": 32.27}", "secs": 1.7}
+{"command": "fov 55", "reply": "{\"across\": 85.6, \"aspect\": 1.778, \"cmd\": \"fov 55\", \"fov\": 55.0, \"ok\": true, \"t\": 32.83}", "secs": 0.5}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 33.63}", "secs": 0.7}
+{"command": "screenshot /job/out/fov/street_55.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/street_55.png\", \"ok\": true, \"path\": \"/job/out/fov/street_55.png\", \"size\": [1920, 1080], \"t\": 34.25}", "secs": 1.7}
+{"command": "fov 75", "reply": "{\"across\": 107.5, \"aspect\": 1.778, \"cmd\": \"fov 75\", \"fov\": 75.0, \"ok\": true, \"t\": 34.85}", "secs": 0.7}
+{"command": "fov_hold storekeeper over", "reply": "{\"cmd\": \"fov_hold storekeeper over\", \"ok\": true, \"over\": \"storekeeper\", \"t\": 35.42}", "secs": 0.6}
+{"command": "fov_hold store_wife over", "reply": "{\"cmd\": \"fov_hold store_wife over\", \"ok\": true, \"over\": \"store_wife\", \"t\": 35.93}", "secs": 0.5}
+{"command": "fov_hold landlady over", "reply": "{\"cmd\": \"fov_hold landlady over\", \"ok\": true, \"over\": \"landlady\", \"t\": 36.42}", "secs": 0.4}
+{"command": "time 20.5", "reply": "{\"clock\": \"20:30\", \"cmd\": \"time 20.5\", \"ok\": true, \"t\": 36.83}", "secs": 0.3}
+{"command": "wait 20", "reply": "{\"cmd\": \"wait 20\", \"ok\": true, \"t\": 57.1}", "secs": 30.9}
+{"command": "goto 8.9 1.16 -11.4 0", "reply": "{\"at\": [8.9, 1.11, -11.4], \"cmd\": \"goto 8.9 1.16 -11.4 0\", \"facing\": 0.0, \"ok\": true, \"t\": 57.62}", "secs": 0.6}
+{"command": "look 14 2.2 -17", "reply": "{\"cmd\": \"look 14 2.2 -17\", \"facing\": 42.0, \"ok\": true, \"pitch\": -4.2, \"t\": 58.05}", "secs": 0.6}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 59.53}", "secs": 7.4}
+{"command": "fov_hud off", "reply": "{\"cmd\": \"fov_hud off\", \"hud\": false, \"layers\": 7, \"ok\": true, \"t\": 59.6}", "secs": 0.6}
+{"command": "fov 75", "reply": "{\"across\": 107.5, \"aspect\": 1.778, \"cmd\": \"fov 75\", \"fov\": 75.0, \"ok\": true, \"t\": 59.67}", "secs": 0.2}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 60.03}", "secs": 1.3}
+{"command": "screenshot /job/out/fov/barroom_75.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/barroom_75.png\", \"ok\": true, \"path\": \"/job/out/fov/barroom_75.png\", \"size\": [1920, 1080], \"t\": 60.12}", "secs": 1.5}
+{"command": "fov 65", "reply": "{\"across\": 97.1, \"aspect\": 1.778, \"cmd\": \"fov 65\", \"fov\": 65.0, \"ok\": true, \"t\": 60.2}", "secs": 0.2}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 60.57}", "secs": 1.0}
+{"command": "screenshot /job/out/fov/barroom_65.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/barroom_65.png\", \"ok\": true, \"path\": \"/job/out/fov/barroom_65.png\", \"size\": [1920, 1080], \"t\": 60.9}", "secs": 1.7}
+{"command": "fov 60", "reply": "{\"across\": 91.5, \"aspect\": 1.778, \"cmd\": \"fov 60\", \"fov\": 60.0, \"ok\": true, \"t\": 61.35}", "secs": 0.6}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 61.72}", "secs": 1.4}
+{"command": "screenshot /job/out/fov/barroom_60.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/barroom_60.png\", \"ok\": true, \"path\": \"/job/out/fov/barroom_60.png\", \"size\": [1920, 1080], \"t\": 61.8}", "secs": 1.5}
+{"command": "fov 55", "reply": "{\"across\": 85.6, \"aspect\": 1.778, \"cmd\": \"fov 55\", \"fov\": 55.0, \"ok\": true, \"t\": 61.85}", "secs": 0.2}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 62.22}", "secs": 1.3}
+{"command": "screenshot /job/out/fov/barroom_55.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/barroom_55.png\", \"ok\": true, \"path\": \"/job/out/fov/barroom_55.png\", \"size\": [1920, 1080], \"t\": 62.3}", "secs": 1.6}
+{"command": "fov 75", "reply": "{\"across\": 107.5, \"aspect\": 1.778, \"cmd\": \"fov 75\", \"fov\": 75.0, \"ok\": true, \"t\": 62.38}", "secs": 0.3}
+{"command": "sit n", "reply": "{\"by_chair\": \"\", \"chair\": \"ValleySaloonChair8\", \"cmd\": \"sit n\", \"did\": \"sat\", \"down_s\": 0.0, \"held\": [], \"last\": \"sat\", \"ok\": true, \"seated\": true, \"t\": 62.57}", "secs": 0.8}
+{"command": "fov_seat townsman s", "reply": "{\"at\": [11.19, 1.11, -16.51], \"cmd\": \"fov_seat townsman s\", \"ok\": true, \"sat\": true, \"t\": 62.62}", "secs": 0.2}
+{"command": "wait 2", "reply": "{\"cmd\": \"wait 2\", \"ok\": true, \"t\": 64.68}", "secs": 3.0}
+{"command": "look 11.19 2.3 -16.51", "reply": "{\"cmd\": \"look 11.19 2.3 -16.51\", \"facing\": 165.0, \"ok\": true, \"pitch\": -0.4, \"t\": 65.22}", "secs": 0.7}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 66.65}", "secs": 1.8}
+{"command": "fov_hud off", "reply": "{\"cmd\": \"fov_hud off\", \"hud\": false, \"layers\": 7, \"ok\": true, \"t\": 66.88}", "secs": 1.0}
+{"command": "fov 75", "reply": "{\"across\": 107.5, \"aspect\": 1.778, \"cmd\": \"fov 75\", \"fov\": 75.0, \"ok\": true, \"t\": 67.22}", "secs": 0.4}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 67.58}", "secs": 0.8}
+{"command": "screenshot /job/out/fov/cards_75.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/cards_75.png\", \"ok\": true, \"path\": \"/job/out/fov/cards_75.png\", \"size\": [1920, 1080], \"t\": 67.68}", "secs": 1.5}
+{"command": "fov 65", "reply": "{\"across\": 97.1, \"aspect\": 1.778, \"cmd\": \"fov 65\", \"fov\": 65.0, \"ok\": true, \"t\": 67.77}", "secs": 0.2}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 68.18}", "secs": 0.6}
+{"command": "screenshot /job/out/fov/cards_65.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/cards_65.png\", \"ok\": true, \"path\": \"/job/out/fov/cards_65.png\", \"size\": [1920, 1080], \"t\": 68.65}", "secs": 1.8}
+{"command": "fov 60", "reply": "{\"across\": 91.5, \"aspect\": 1.778, \"cmd\": \"fov 60\", \"fov\": 60.0, \"ok\": true, \"t\": 69.1}", "secs": 0.6}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 69.85}", "secs": 0.8}
+{"command": "screenshot /job/out/fov/cards_60.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/cards_60.png\", \"ok\": true, \"path\": \"/job/out/fov/cards_60.png\", \"size\": [1920, 1080], \"t\": 70.43}", "secs": 2.0}
+{"command": "fov 55", "reply": "{\"across\": 85.6, \"aspect\": 1.778, \"cmd\": \"fov 55\", \"fov\": 55.0, \"ok\": true, \"t\": 70.88}", "secs": 0.6}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 71.63}", "secs": 1.0}
+{"command": "screenshot /job/out/fov/cards_55.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/cards_55.png\", \"ok\": true, \"path\": \"/job/out/fov/cards_55.png\", \"size\": [1920, 1080], \"t\": 71.98}", "secs": 1.8}
+{"command": "fov 75", "reply": "{\"across\": 107.5, \"aspect\": 1.778, \"cmd\": \"fov 75\", \"fov\": 75.0, \"ok\": true, \"t\": 72.45}", "secs": 0.6}
+{"command": "stand", "reply": "{\"at\": [10.58, 1.11, -18.77], \"by_chair\": \"ValleySaloonChair8\", \"chair\": \"\", \"cmd\": \"stand\", \"did\": \"stood\", \"down_s\": 0.0, \"held\": [], \"last\": \"stood\", \"ok\": true, \"seated\": false, \"t\": 73.8}", "secs": 1.7}
+{"command": "fov_hold townsman over", "reply": "{\"cmd\": \"fov_hold townsman over\", \"ok\": true, \"over\": \"townsman\", \"t\": 73.85}", "secs": 0.3}
+{"command": "moment the_sheriff", "reply": "{\"answer\": \"\", \"asked\": false, \"band\": \"clear\", \"bleed_ml_s\": 0.0, \"blood_loss\": 0.0, \"by_horse\": false, \"by_wound\": false, \"care\": \"\", \"carried_in\": false, \"cmd\": \"moment the_sheriff\", \"conscious\": true, \"done\": false, \"found\": false, \"handed_in\": false, \"horse_at\": [537.5, 121.0], \"knocks\": 0, \"left\": false, \"loss_at_doctor\": -1.0, \"moment\": \"the_sheriff\", \"ok\": true, \"packed\": false, \"pressed_s\": 0.0, \"pressing\": false, \"sheriff_at\": [530.6, -5.3, 126.6], \"state\": \"wounding\", \"story\": {\"known.town\": true, \"nolaw.bit\": \"on\"}, \"t\": 73.97, \"taken\": false, \"taken_in_by\": \"\", \"timeline\": [[0.0, \"begin\"]], \"trip_m\": 0.0, \"trip_s\": 0.0, \"you_to_him_m\": 351.3, \"you_to_horse_m\": 358.6}", "secs": 3.5}
+{"command": "wait 5", "reply": "{\"cmd\": \"wait 5\", \"ok\": true, \"t\": 79.02}", "secs": 5.9}
+{"command": "goto 525 -5 124.5 90", "reply": "{\"at\": [525.0, -5.2, 124.5], \"cmd\": \"goto 525 -5 124.5 90\", \"facing\": 90.0, \"ok\": true, \"t\": 79.3}", "secs": 0.3}
+{"command": "ans_close sheriff 4", "reply": "{\"cmd\": \"ans_close sheriff 4\", \"d\": 4.0, \"ok\": true, \"t\": 79.55}", "secs": 1.8}
+{"command": "look sheriff head", "reply": "{\"clear_to\": [\"head\", \"neck\", \"chest\", \"abdomen\", \"pelvis\", \"upper_arm_r\", \"upper_arm_l\", \"thigh_r\", \"thigh_l\"], \"cmd\": \"look sheriff head\", \"facing\": 112.0, \"ok\": true, \"pitch\": -30.5, \"t\": 80.2}", "secs": 0.5}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 81.67}", "secs": 1.2}
+{"command": "fov_hud off", "reply": "{\"cmd\": \"fov_hud off\", \"hud\": false, \"layers\": 7, \"ok\": true, \"t\": 81.82}", "secs": 0.4}
+{"command": "fov 75", "reply": "{\"across\": 107.5, \"aspect\": 1.778, \"cmd\": \"fov 75\", \"fov\": 75.0, \"ok\": true, \"t\": 82.07}", "secs": 0.2}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 82.8}", "secs": 0.5}
+{"command": "screenshot /job/out/fov/sheriff_75.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/sheriff_75.png\", \"ok\": true, \"path\": \"/job/out/fov/sheriff_75.png\", \"size\": [1920, 1080], \"t\": 83.3}", "secs": 1.3}
+{"command": "fov 65", "reply": "{\"across\": 97.1, \"aspect\": 1.778, \"cmd\": \"fov 65\", \"fov\": 65.0, \"ok\": true, \"t\": 83.98}", "secs": 0.5}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 84.8}", "secs": 0.6}
+{"command": "screenshot /job/out/fov/sheriff_65.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/sheriff_65.png\", \"ok\": true, \"path\": \"/job/out/fov/sheriff_65.png\", \"size\": [1920, 1080], \"t\": 85.22}", "secs": 1.1}
+{"command": "fov 60", "reply": "{\"across\": 91.5, \"aspect\": 1.778, \"cmd\": \"fov 60\", \"fov\": 60.0, \"ok\": true, \"t\": 85.9}", "secs": 0.4}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 86.62}", "secs": 0.5}
+{"command": "screenshot /job/out/fov/sheriff_60.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/sheriff_60.png\", \"ok\": true, \"path\": \"/job/out/fov/sheriff_60.png\", \"size\": [1920, 1080], \"t\": 87.03}", "secs": 1.0}
+{"command": "fov 55", "reply": "{\"across\": 85.6, \"aspect\": 1.778, \"cmd\": \"fov 55\", \"fov\": 55.0, \"ok\": true, \"t\": 87.72}", "secs": 0.4}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 88.42}", "secs": 0.6}
+{"command": "screenshot /job/out/fov/sheriff_55.png", "reply": "{\"cmd\": \"screenshot /job/out/fov/sheriff_55.png\", \"ok\": true, \"path\": \"/job/out/fov/sheriff_55.png\", \"size\": [1920, 1080], \"t\": 88.92}", "secs": 1.0}
+{"command": "fov 75", "reply": "{\"across\": 107.5, \"aspect\": 1.778, \"cmd\": \"fov 75\", \"fov\": 75.0, \"ok\": true, \"t\": 89.6}", "secs": 0.4}
+{"command": "@stop", "reply": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 90.27}", "secs": 8.9}
