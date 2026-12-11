@@ -44,9 +44,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 ## Systems the slice leans on
 - **Stairs** (#1733, `test_stairs_walk.gd`): the ramp clears the nosings; `_step_up` for steps only; `_stoop` under
   low beams. Boxed-in stairs (stage steps at the gallery rail, the hotel's back stair, roof/tie over two heads): #1752.
-- **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`; E at a bed sleeps to 06:00
-  and saves (`PlayerSleep`); `ContinueCard`; a hurt man indoors stays hurt; a load goes on as carried on (#1430).
-  Open: the doctor doesn't tend a laid-up man; Harlan's bed (#1126).
 - **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`;
   E at a bed sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a plain start. A hurt man indoors stays
   hurt (`ValleyFolk.kept`); a kit prop's contents are kept (#1315); a load goes on as carried on (#1430). Open: the doctor doesn't tend a laid-up man; Harlan's bed (#1126).
@@ -81,8 +78,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667); red opens
   `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
-  Saloon B's gate is noisy (#924, #1815). Trap: a `route_to_point` or `Cover.find` in a tick goes stepped
-  (`step_shared`); to find a spike, wrap the brain's funcs in `Prof` names. The soak's "stuck" reads `tactic == MOVING`: keep it true only while he walks.
+  Saloon B's gate (#1867): its scale is `yardstick.gd` (fixed work, not the game's people). A spike: the gate names
+  the slowest outlaw tick and his decision; `test_brain_tick_work` caps a tick's asks. Soak "stuck" = `tactic == MOVING`.
   The Windows smoke unpacks with `7z` (the runner image has no `unzip`, #1815).
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule, pushes only with `PR_BOT_TOKEN`
   (else asks the session); pr_red sweeps held/green-unmerged PRs.
