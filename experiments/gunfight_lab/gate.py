@@ -72,7 +72,8 @@ def judge(fights, cfg, calm_ref=None):
                      "at": w0.get("t", float("nan")), "top": heaviest(w0), "over": len(over), "hidden": hidden,
                      "wall_over": sum(1 for w in worst if float(w["ms"]) > gate),
                      "ok": bool(worst) and scale == scale and not over and not hidden,
-                     "over_tops": [heaviest(w) for w in over]})
+                     "over_tops": [heaviest(w) for w in over],
+                     "brain_ms": p.get("outlaw_tick_max_ms", 0.0), "brain_why": p.get("outlaw_tick_max_why", "")})
     passed = sum(1 for r in rows if r["ok"])
     return rows, {"scale": scale, "gate": gate, "calm": st.median(calms) if calms else float("nan"), "passed": passed,
                   "n": len(rows), "need": cfg["need"], "fights": cfg["fights"],
@@ -97,6 +98,11 @@ def report(rows, v, cfg):
             "ok" if r["ok"] else ("**hidden**" if r["hidden"] and not r["over"] else "**over**")))
     if v["n"] < v["fights"]:
         out.append("\n**%d fights have no record** (see the logs)." % (v["fights"] - v["n"]))
+    slow = [r for r in rows if not r["ok"] and r["brain_why"]]
+    if slow:
+        # (#1867: an outlaw's tick was the commonest frame over the gate, a different one each night.)
+        out.append("\nThe slowest outlaw tick in each fight that failed (ms here, his last decision then):")
+        out += ["- %s: %.1f ms, %s" % (r["fight"], r["brain_ms"], r["brain_why"]) for r in slow]
     over = [t.split(" ")[0] for r in rows for t in r["over_tops"]]
     if over:
         out.append("\nThe frames over the gate, by their heaviest system: " +

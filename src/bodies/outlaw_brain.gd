@@ -1054,9 +1054,13 @@ func _exit_tree() -> void:
 ## big he looks for is asked a piece a tick under the shared budgets (Cover.STEP_ASKS,
 ## Waypoints.STEP_ASKS under World.deterministic), so one tick asks a few hundred at most; a whole
 ## search or way asked in one tick (#1796's way to a down friend, #1827's drag spot) goes well over
-## (the test's drag spot: 903 whole, 416 spread), the frame a fight hitches on. test_brain_tick_work holds the fights' ticks under it.
+## (the test's drag spot: 903 whole, 416 spread), the frame a fight hitches on. test_brain_tick_work
+## holds the fights' ticks under it. And, while Prof is on (the lab, F3), his longest tick (ms) and
+## his last decision then: the gunfight lab's record names what the nightly's slowest tick was doing.
 static var _tick_asks_max := 0
 static var _tick_asks_why := ""
+static var _tick_ms_max := 0.0
+static var _tick_ms_why := ""
 
 
 func tick(delta: float) -> void:
@@ -1070,6 +1074,11 @@ func tick(delta: float) -> void:
 	if asked > _tick_asks_max:
 		_tick_asks_max = asked
 		_tick_asks_why = "%s: %s" % [body.name, decision]
+	if t != 0:
+		var ms := (Time.get_ticks_usec() - t) / 1000.0
+		if ms > _tick_ms_max:
+			_tick_ms_max = ms
+			_tick_ms_why = "%s: %s (%d asked)" % [body.name, decision, asked]
 	Prof.stop(&"outlaw_brain", t)
 
 
