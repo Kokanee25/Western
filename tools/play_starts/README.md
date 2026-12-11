@@ -8,5 +8,7 @@ driving the bridge there, not by a save: the same commands every time, played at
 These are the operator's, not the critic's: it never sees their answers.
 
 - `opening.txt`: a new game, Harlan's homestead at dawn (the act's own start).
+- `found.txt`: at the sheriff on the road, looking at him, before any choice (nod, shake, hold E on
+  the wound): the start for replaying the find's other choices (#1860).
 - `packed.txt`: at the sheriff on the road, his wound just packed ("Packed and bound").
 - `door.txt`: he's been taken in: you and his horse at the doctor's, after the trip's card.

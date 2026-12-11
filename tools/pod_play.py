@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Play the game live on the GPU pod from a session, turn by turn (#1853, the mission critic).
 
-    python3 tools/pod_play.py start NAME [--start=opening|packed|door] [--game-args=--world=valley,--missions]
-                                         [--post=ISSUE] [--idle=15] [--max=80]
+    python3 tools/pod_play.py start NAME [--start=opening|found|packed|door] [--game-args=--world=valley,--missions]
+                                         [--post=ISSUE] [--idle=15] [--max=40]
     python3 tools/pod_play.py turn NAME [--blind] "CMD" "CMD" ...      (or --file=TURN.txt)
     python3 tools/pod_play.py end NAME
     python3 tools/pod_play.py status NAME
@@ -92,7 +92,7 @@ def start(name, args):
              f"@game-args {_opt(args, 'game-args', '--world=valley,--missions')}",
              f"@start {st}",
              f"@idle {_opt(args, 'idle', '15')}",
-             f"@max {_opt(args, 'max', '80')}"]
+             f"@max {_opt(args, 'max', '40')}"]
     if _opt(args, "post"):
         lines.append(f"@post {_opt(args, 'post')}")
     ch = Channel(ROOT, branch_of(name))
