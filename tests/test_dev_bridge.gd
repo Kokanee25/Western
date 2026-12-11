@@ -74,6 +74,21 @@ func test_commands_answer_in_order_and_move_you() -> void:
 	check(float(replies[5].t) - float(replies[4].t) >= 0.49, "wait lets game time pass (%.2f s)" % (float(replies[5].t) - float(replies[4].t)))
 
 
+## #1853: the critic's eyes and its relay's pause, over the socket.
+func test_read_screen_and_pause() -> void:
+	var player: Player = street.get_node(^"Player")
+	var size := get_tree().root.size
+	get_tree().root.size = Vector2i(960, 540)  # (headless, the window is a few pixels)
+	player.wounds.say("Packed and bound.", 3.0, true)
+	var replies := await _ask(["wait 0.3", "read screen", "pause on", "read screen", "pause off"])
+	get_tree().root.size = size
+	check_eq(replies.size(), 5, "one answer a command")
+	var lines: Array = replies[1].screen.text
+	check(lines.any(func(e: Dictionary) -> bool: return e.text == "Packed and bound."), "the prompt is on screen: %s" % [lines])
+	check(replies[2].paused and get_tree().paused == false, "pause answered (and was let go after)")
+	check(float(replies[3].screen.t) - float(replies[2].screen_t) < 0.05, "no screen time passes paused")
+
+
 func test_walk_draw_and_shoot() -> void:
 	var replies := await _ask(["goto street_mid", "walk saloon_porch", "weapon revolver", "turn 180", "shoot 1", "events 50"])
 	check(replies[1].arrived, "walked round to the saloon's porch (%s)" % str(replies[1].at))

@@ -1,0 +1,14 @@
+# The doctor's door: the wound packed, he's put across his horse and led in (the trip's card), driven.
+goto sheriffs_horse
+look sheriff
+wait 6
+nod
+wait 3
+tend sheriff 9
+release
+wait 2
+walk sheriffs_horse
+look sheriffs_horse
+key E
+wait 14
+moment_result

@@ -1,0 +1,10 @@
+# The packed wound: driven there, not played (README.md).
+goto sheriffs_horse
+look sheriff
+wait 6
+nod
+wait 3
+tend sheriff 9
+release
+wait 2
+moment_result
