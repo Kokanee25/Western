@@ -224,7 +224,7 @@ func _on_knocked(place: StringName, inside: Array, by: Node, _at: Vector3) -> vo
 
 ## He opens it: out of his door (his body, ValleyFolk.call_out), to Earl.
 func _open_door() -> void:
-	doctor = folk.call_out(StringName(String(data.get("doctor", "doctor"))))
+	doctor = folk.call_out(StringName(String(data.get("doctor", "doctor"))), true)  # (out through his door, #1845)
 	if doctor == null:
 		_note("no doctor to open it")
 		_go(&"lay")

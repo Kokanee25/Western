@@ -846,15 +846,17 @@ func doctor_where() -> Dictionary:
 
 
 ## Called out of his day (the doctor to a man down): out of his door if he's in (seen or not: he's
-## needed), his day held (`called`) till `call_over`. His body, or null.
-func call_out(id: StringName) -> HumanBody:
+## needed), his day held (`called`) till `call_over`. `from_inside`: he starts a step in past his door and
+## walks out through it (#1845; a shop's keeper has his walk to the door timed already, `door_walk_s`).
+## His body, or null.
+func call_out(id: StringName, from_inside := false) -> HumanBody:
 	var p := _person(id)
 	if p.is_empty() or vf.state.get(id) in [&"dead", &"act"] or vf.gone_for_good.has(id):
 		return null
 	var man := folk_man(id)
 	if man == null:
 		var place := _book_place(p)
-		man = _bring(p, true, place, inside_door(place))
+		man = _bring(p, true, place, inside_door(place) if from_inside else Vector3.INF)
 	vf._going_for.erase(id)
 	vf._going_to.erase(id)
 	vf.kept_out.erase(id)

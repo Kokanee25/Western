@@ -170,6 +170,7 @@ func _man(d: Dictionary, at: Vector3, faces: Vector3) -> HumanBody:
 	m.name = String(d.get("name", String(m.person_id)))
 	m.rng_seed = int(d.get("seed", 1))
 	m.has_gun = false
+	m.set_meta(&"answered_by", self)  # (the town doesn't run for Doc over him: this scene has him, FetchHelp.answered)
 	m.enter(street, at, HumanBody.yaw_toward(at, faces))
 	return m
 
@@ -273,6 +274,10 @@ func _physics_process(delta: float) -> void:
 	t += delta
 	card_step(delta)
 	_retry_step(delta)
+	if not done and doctor != null and is_instance_valid(doctor) and not _doc_stand_in:
+		var db := doctor.get_node_or_null(^"Brain") as CivilianBrain
+		if db:
+			db.hush(0.5)  # (his own brain's barks kept off while the scene speaks for him: "Somebody fetch Doc!")
 	if done:
 		_evening_cue()
 		return
@@ -893,7 +898,7 @@ func _release_hold() -> void:
 ## stand-in who stands in the street for days); a stand-in at `stand_in` only with no town.
 func _call_doctor(to: Vector3, stand_in: Vector3) -> HumanBody:
 	var doc_id := StringName(String((data.get("doctor", {}) as Dictionary).get("folk_id", "doctor")))
-	var doc := valley.folk.call_out(doc_id) if valley and valley.folk else null
+	var doc := valley.folk.call_out(doc_id, true) if valley and valley.folk else null  # (out through his door, #1845)
 	if doc == null:
 		_doc_stand_in = true
 		return _man(data.doctor, stand_in, to)

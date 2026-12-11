@@ -29,7 +29,7 @@
       "_doc": "The sheriff's horse (SheriffOnRoad): the first time you come within `near_m` of his horse once you've said yes (nodded, or your hand on his wound), or take him up, before he's taken in. E at the horse (him over your shoulder or down by you) puts him across the saddle.",
       "near_m": 6.0, "seconds": 6.0,
       "text": "His horse. E by it: put him across the saddle and lead him into town.",
-      "carried": "Get him to his horse: E by it puts him across the saddle."
+      "carried": "Carry him to the doctor's in town, east along the road: E at his door. Or to his horse: E by it puts him across the saddle."
     }
   }
 }
