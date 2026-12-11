@@ -212,7 +212,7 @@ func _next_cue() -> void:
 	var clock := _clock()
 	_watch_line.text = "Day %d, %s by the watch" % [clock.day, watch_words(clock.time_of_day)] if clock != null else ""
 	_cue.text = t
-	_cue_back.visible = true
+	_cue_back.visible = not open
 	_cue_left = Cues.read_s(t)
 
 
@@ -226,9 +226,9 @@ func _cue_step(delta: float) -> void:
 		_next_cue()
 
 
-## Is the screen covered (the load card, the start's Continue card)?
+## Is the cue covered (the open book, the load card, the start's Continue card)?
 func covered() -> bool:
-	return ShaderWarmup.covering or (is_inside_tree() and get_tree().get_first_node_in_group(&"continue_card") != null)
+	return open or ShaderWarmup.covering or (is_inside_tree() and get_tree().get_first_node_in_group(&"continue_card") != null)
 
 
 ## The cue on screen now ("" if none).
@@ -310,6 +310,8 @@ func _speaker() -> HumanBody:
 func toggle() -> void:
 	open = not open
 	_book.visible = open
+	# The banner waits under the open book (its time too: `covered`), not drawn over it.
+	_cue_back.visible = not open and _cue.text != "" and _cue_left > 0.0
 	if open:
 		_fill()
 

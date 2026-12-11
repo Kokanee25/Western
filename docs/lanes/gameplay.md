@@ -42,11 +42,12 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   empty (render CPU ~7); caps wait on #1783; E after the slice (#1784). Trap: A/B in one game (1.4× drift).
 
 ## Systems the slice leans on
+- **Harlan's notebook and watch** (#1847, `Notebook`, `config/notebook.json`; LAYOUT "src/player"): an entry a beat,
+  written when the facts hold, cued on top held till read (`Cues.read_s`), J opens it; lines PROPOSED. Open: the blind
+  run to the funeral (two runs stalled on the T clock left at x180, #1873's door and prompts); no entry for the
+  sheriff's clue; `cards_again` told once only.
 - **Stairs** (#1733, `test_stairs_walk.gd`): the ramp clears the nosings; `_step_up` for steps only; `_stoop` under
   low beams. Boxed-in stairs (stage steps at the gallery rail, the hotel's back stair, roof/tie over two heads): #1752.
-- **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`; E at a bed sleeps to 06:00
-  and saves (`PlayerSleep`); `ContinueCard`; a hurt man indoors stays hurt; a load goes on as carried on (#1430).
-  Open: the doctor doesn't tend a laid-up man; Harlan's bed (#1126).
 - **Saving by sleeping** (#1154; `docs/briefs/saving.md`, LAYOUT "src/save"): `SaveGame`;
   E at a bed sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a plain start. A hurt man indoors stays
   hurt (`ValleyFolk.kept`); a kit prop's contents are kept (#1315); a load goes on as carried on (#1430). Open: the doctor doesn't tend a laid-up man; Harlan's bed (#1126).
@@ -61,7 +62,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   save between days 1 and 2 loads the folk's own sheriff (same man, shaped by care); the doctor doesn't tend him.
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **No stutter** (#1624, #1812, `ShaderWarmup`; `experiments/stutter_lab/`): no surface compile in play for the first shot,
-  fire, glass, blast; the numbers are in the status entries.
   fire, glass, blast; the guard boxes what nothing else drew (`last.guard`). Left: `world` 19 s cold.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`; a new static holding world
   state is cleared in `GameReset.clear_world` (#1584). Left: #1332.

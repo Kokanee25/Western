@@ -171,6 +171,16 @@ func test_a_cue_stays_till_it_can_be_read_and_the_next_waits() -> void:
 	check_eq(book.cue_text(), "Notebook: the second.", "book.cue_text(), 'Notebook: the second.'")
 
 
+func test_the_open_book_holds_the_banner_under_it() -> void:
+	book.cue("Notebook: a line to read.")
+	book.toggle()
+	check_eq(book.cue_text(), "", "not drawn over the open book")
+	for i in 100:
+		book._cue_step(0.1)
+	book.toggle()
+	check_eq(book.cue_text(), "Notebook: a line to read.", "its time waited while the book was open")
+
+
 # --- The watch -------------------------------------------------------------------------------------
 
 func test_the_watch_reads_as_a_man_reads_it() -> void:
