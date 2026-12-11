@@ -52,7 +52,7 @@ its places joined to the town's); `play.gd` (added by `main.gd` when the folder'
 play it: Y the next setup in the new saloon, X again, Z the next variant, runs to
 `user://gunfight_runs/` (`PLAYTEST.md`).
 
-**Live on the GPU pod** (#1853, the mission critic): `python3 tools/pod_play.py start NAME [--start=opening|packed|door]`
+**Live on the GPU pod** (#1853, the mission critic): `python3 tools/pod_play.py start NAME [--start=opening|found|packed|door] [--max=40]`
 pushes `requests/render/play-NAME.txt` (`@live`); render.yml builds the game, takes a pod and runs it there with the
 bridge on the pod's 127.0.0.1:8737, reached only through the runner's SSH tunnel (the job's own key). Turns go
 over a branch `claude/play-NAME` (`tools/gpu/play_channel.py`: the session writes `in/NNNN.txt`, the runner

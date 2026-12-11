@@ -133,12 +133,33 @@ says the game stopped, send `python3 tools/pod_play.py turn NAME --blind "@resta
 beat you were at (`opening`, `packed`: the wound just packed, `door`: at the doctor's with him) and
 say so in the report. When you're done: `python3 tools/pod_play.py end NAME`.
 
+**30 minutes of real time, then stop** (Sean, #1860). Note the clock (`date`) at your first turn. At 30
+minutes stop playing wherever you are, `end NAME`, and write the report with what you have; a run ends
+itself at 40 minutes, the valley's load included. One run; never start another.
+
+**Play every choice a beat offers** (#1860). A first-time player takes one branch; you take them all. Play
+the act through once your own way. Then, for each beat where the screen offered you choices (a prompt
+naming two or three things to do, a "Nod to ... shake to ... or ..."), go back with `@restart START` to the
+nearest start and play each choice you didn't take, at least once each, the way that prompt says (held
+keys held, tapped keys tapped). Say in the report which choices you played and which you ran out of time
+for. The starts: `opening` (a new game), `found` (at the man on the road, before you choose), `packed`
+(at him, the wound just bound), `door` (at the doctor's, after the trip). A `@restart` takes a few seconds;
+budget your 30 minutes: about 12 for the first play, the rest for the other choices, a few minutes each.
+
+**Find what the story says happened** (#1860). When a card, a line or a prompt says something was done or
+is so ("you take him in", "the doctor's seeing to him", "he's in the back"), go and look for it: walk to
+where it would be, open the doors, look in the rooms. Report what you found there, and plainly if it
+wasn't there or you couldn't reach it.
+
 **After every beat** (a line said to you, a choice, a card, arriving somewhere, a change of scene), write
 down in your notes, before your next turn: **"What do I do now?"** and your honest answer from what the
 screen told you. If you don't know, write that, and how long you stayed not knowing.
 
 **The critic's report** (`docs/playtests/<date>-<mission>-critic.md`, screenshots copied next to it):
 - **What I did**, in order, with game times.
+- **The choices**: each choice offered, which start you played it from, and what it did; any you ran
+  out of time for.
+- **What I looked for**: each thing the story said had happened, where you looked and what was there.
 - **What do I do now?**: every beat's question and answer, and each time you didn't know.
 - **What I couldn't read**: each line or card that was gone too soon, covered, too small or off where
   you were looking (from `read screen`'s log: its `up_s`, `short`, `overlapped`), and lines you heard

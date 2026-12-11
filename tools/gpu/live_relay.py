@@ -3,9 +3,9 @@ GitHub runner, called by runpod_job.py for a request whose first command is `@li
 
     @live claude/play-<name>          the channel (tools/gpu/play_channel.py): turns in, answers out
     @game-args --world=valley,--missions
-    @start opening|packed|door        where the game starts (tools/play_starts/<start>.txt)
+    @start opening|found|packed|door  where the game starts (tools/play_starts/<start>.txt)
     @idle 15                          minutes with no turn before the run ends itself
-    @max 80                           minutes the pod may live in all
+    @max 40                           minutes the pod may live in all (Sean, #1860: a 30-min play)
 
 The game runs on the pod with the dev bridge (a debug build, `--dev-bridge`: never an export), which
 listens only on the pod's 127.0.0.1:8737. The runner reaches it through an SSH tunnel (the job's own key,
@@ -45,7 +45,7 @@ TURN_TAIL = ["read screen 30", "pause on"]
 
 
 def parse_request(lines):
-    cfg = {"channel": "", "game_args": "--world=valley,--missions", "start": "opening", "idle": 15.0, "max": 80.0}
+    cfg = {"channel": "", "game_args": "--world=valley,--missions", "start": "opening", "idle": 15.0, "max": 40.0}
     for raw in lines:
         line = raw.strip()
         if not line.startswith("@"):
@@ -359,7 +359,7 @@ def self_test():
     assert body[0] == "pause off" and body[-1] == "pause on" and "read screen 30" in body, body
     assert shots[0] == ("x", "/job/shots/0003/x.png") and shots[-1][0] == "last", shots
     assert dirs == ["@end"], dirs
-    for s in ("opening", "packed", "door"):
+    for s in ("opening", "found", "packed", "door"):
         assert start_lines(s), s
     # The channel both ways, on a throwaway remote: the session's turn and the runner's answer, made on
     # each other's tips without a working tree.
