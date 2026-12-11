@@ -393,3 +393,38 @@ func test_he_clears_a_doorway_you_walk_at() -> void:
 	var j := joe.global_position
 	var in_door := absf(j.x) < 0.9 and absf(j.z + 3.0) < 0.6
 	check(not in_door, "Joe's out of the doorway (%.2f, %.2f)" % [j.x, j.z])
+
+
+## #1865 (the hideout's playtest: Pete and Amos gave up, died a minute on, and Joe said "That one is
+## down."): the man Joe's fighting gives up in his sight and Joe holds fire on him; when that man dies of
+## what broke him, Joe doesn't call it as a man he put down.
+func test_he_holds_fire_on_a_man_who_gives_up() -> void:
+	var kett := _outlaw(Vector3(0, 0, -16))
+	var kb := kett.get_node(^"Brain") as OutlawBrain
+	await physics_frames(30)
+	kb.turn_on(player)
+	var on := await wait_until(func() -> bool: return brain.target == kett and brain.senses.sees(kett), 60 * 6)
+	check(on, "Joe's in it with him and sees him (%s)" % brain.describe())
+	kb._said_at = -INF
+	kb._surrender()
+	check_eq(kb.mood, OutlawBrain.Mood.SURRENDERED, "his hands up")
+	var shots := [0]
+	var count := func(_o: Vector3, _d: Vector3, who: Node) -> void:
+		if who == joe:
+			shots[0] += 1
+	var said: Array[String] = []
+	var hear := func(who: Node, text: String) -> void:
+		if who == joe:
+			said.append(text)
+	Events.shot_fired.connect(count)
+	Events.spoke.connect(hear)
+	await physics_frames(60 * 8)
+	check(brain.senses.sees(kett), "Joe still sees him")
+	check_eq(shots[0], 0, "no shot from Joe in 8 s at a man with his hands up")
+	check(not brain._can_shoot_at(kett), "nor will he")
+	kett.physiology._die(&"blood_loss")  # bled out of what broke him
+	await physics_frames(20)
+	Events.shot_fired.disconnect(count)
+	Events.spoke.disconnect(hear)
+	var downs: Array = brain.data.lines.down
+	check(not said.any(func(l: String) -> bool: return l in downs), "no \"That one is down.\" for a man who'd quit (%s)" % [said])

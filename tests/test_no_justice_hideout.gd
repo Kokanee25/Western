@@ -3,7 +3,8 @@ extends TestCase
 ## camp's trail, the ride's card to the slope above the gang's line shack; Joe's closeness, warning,
 ## count and ask; the crew about their fire; the alarm (your shot first is `opened`); Kett breaking
 ## for the shack, yelled after and called by Joe, the door shut and barred; a win with Joe in it; Joe
-## down but not dead; Kett shot outside ("That was mine to take."); the last man's quitting line.
+## down but not dead; Kett shot outside ("That was mine to take."); the last man's quitting line; a man
+## who'd given up dying (#1865: said, and kept for the town).
 
 var holder: Node
 var valley: ValleyWorld
@@ -417,3 +418,43 @@ func test_down_to_joe_turned_the_card_says_joe_lost() -> void:
 	check_eq(StoryState.get_fact("nojustice.ending"), "joe_lost", "the story has it")
 	await physics_frames(60 * 20)
 	check(not shown.any(func(s: String) -> bool: return s.contains(String(m.data.prompts.retry))), "and not the hideout's retry with Joe (%s)" % [shown])
+
+
+## #1865: Pete and Amos gave up, died a minute on, and nothing said so. A man who'd quit, bled out: Joe
+## by him says it; another, shot with his hands up by you: Joe says that, and the story keeps who.
+func test_a_man_who_gave_up_dying_is_said_and_kept() -> void:
+	var m := await _start({"arrive": true})
+	if m == null:
+		return
+	await physics_frames(10)
+	await _open_fire(m)
+	var a: Dictionary = m.crew[0]
+	var b: Dictionary = m.crew[1]
+	for g: Dictionary in [a, b]:
+		var gb := g.brain as OutlawBrain
+		gb._said_at = -INF
+		gb._surrender()
+		check_eq(gb.mood, OutlawBrain.Mood.SURRENDERED, "%s gives up" % g.name)
+	m.joe.global_position = (a.man as Node3D).global_position + Vector3(4.0, 0.1, 0.0)
+	await physics_frames(10)
+	said.clear()
+	(a.man as HumanBody).physiology._die(&"blood_loss")
+	await physics_frames(5)
+	var dead: Variant = StoryState.get_fact("nojustice.quit_dead")
+	check(dead is Dictionary and dead.get(String(a.name)) == "bled", "kept: %s bled out after he quit (%s)" % [a.name, dead])
+	check(_lines_of("joe").any(func(l: String) -> bool: return "hands up" in l or "quit" in l), "Joe says it (%s)" % [_lines_of("joe")])
+	check(not StoryState.has_fact("nojustice.quit_shot"), "nobody shot him")
+	# The other, shot by you with his hands up.
+	var p := _player()
+	m.joe.global_position = (b.man as Node3D).global_position + Vector3(4.0, 0.1, 0.0)
+	_put((b.man as Node3D).global_position + Vector3(0.0, 0.0, 6.0))
+	await physics_frames(5)
+	said.clear()
+	var chest := ((b.man as HumanBody).parts[&"chest"] as Node3D).global_position
+	await _shoot(p.global_position + Vector3.UP * 1.5, chest, p)
+	check(b.get("shot_after_quit") == p, "the ball in him was yours (%s)" % [b.get("shot_after_quit")])
+	if (b.man as HumanBody).physiology.alive:
+		(b.man as HumanBody).physiology._die(&"heart")  # (the test's killing wound)
+	await physics_frames(5)
+	check_eq(StoryState.get_fact("nojustice.quit_shot"), "you", "the story keeps who shot a man with his hands up")
+	check(_lines_of("joe").any(func(l: String) -> bool: return "Harlan" in l or "You saw" in l), "Joe says it to you (%s)" % [_lines_of("joe")])

@@ -47,6 +47,10 @@
   "quiet_s": 20.0,
   "end_after_s": 4.0,
   "lines": {
+    "quit_bled": {"_doc": "#1865: a man who'd given up dies of the wounds that broke him; Joe, seeing it (PROPOSED).", "any": ["{name}'s gone. Bled out with his hands up.", "That one quit. It didn't save him."]},
+    "quit_you": {"_doc": "#1865: you shot a man who'd given up (PROPOSED).", "any": ["His hands were up, Harlan.", "He had quit. You saw it."]},
+    "quit_them": {"_doc": "#1865: one of his own (or a stray) killed a man who'd given up (PROPOSED).", "any": ["They shot their own. He had quit."]},
+    "quit_joe": {"_doc": "#1865: Joe's ball in a man who'd given up (he never fires on one: a stray past his man; PROPOSED).", "any": ["... That was mine. He had quit."]},
     "close": {"any": ["Fresh. We are close."]},
     "ride_carried": {"_doc": "no_justice.json ride.carried: once on the trail, if you packed the sheriff's wound (sheriff.care = good)", "any": ["The doctor says you know wounds. One of us will want that."]},
     "ride_left": {"_doc": "ride.left: in its place, if you left the sheriff on the road", "any": ["They say the sheriff called a name from the road, and the man kept walking. ... Don't walk off from me."]},

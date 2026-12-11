@@ -3,7 +3,10 @@
 **The dev bridge** (`src/debug/dev_bridge.gd`, `tools/bridge.py`): drive the running game from a
 session or a script. Only in a debug build started with `-- --dev-bridge` (never in an export);
 listens on 127.0.0.1:8737; one command a line, one JSON line back, in order (a command that takes
-game time answers when it's done). `python3 tools/bridge.py start` runs the game under xvfb with
+game time answers when it's done). It lives under the root and outlives every reload (a retry, Backspace,
+a load, `world`; #1865): connections stay open, `ping` between scenes answers `loading`, other commands
+wait for the new scene (`rebind`). A headless run's window is sized to `--resolution` (960x540), so
+`read screen` lays text out as a player's screen would (the stub's 64 px dropped centred cards). `python3 tools/bridge.py start` runs the game under xvfb with
 the Vulkan renderer so screenshots work (`--size=960x540`, `--headless` for no drawing, `--fps=N`
 for a fixed step, `--movie=OUT.avi` records it all with sound through Godot's Movie Maker, 30 fps on game
 time; its log in `build/bridge/godot.log`); `stop` quits it; `run FILE` does start, the

@@ -11,6 +11,9 @@
   "drawn_after_ask_s": 1.2,
   "_drawn_after_ask_s": "#1848: your gun on Joe or Kett answers only once Joe has asked, and this long after (s, x pace); Kett bound by you answers once the knife's out. In from the fight with the revolver still out, covering Kett as he gave up answered before the knife ('Take him.' from the doorway).",
   "barred_m": 7.0,
+  "door_again_s": 20.0,
+  "door_again_most": 3,
+  "door_lost_m": 4.0,
   "bar_kicks": 3.0,
   "door_kicks": 1.0,
   "kick_most": 1.5,
@@ -48,6 +51,8 @@
   "card_s": 8.0,
   "jail": {"_doc": "The arrest's way back: the card's metres from the shack to the jail at a horse's walk; then you on Main Street this far in front of the jail's door (its own space: x east from the west front corner, z south; the door at x 5.49 on the front wall), Kett and Joe by you; Kett at the door with you is jailed (the cells are a card).", "building": "jail", "door": [5.49, -0.6], "you": [5.49, -7.0], "kett": [6.6, -8.4], "joe": [4.1, -8.2], "near_m": 3.0, "kett_near_m": 4.5, "mps": 1.8, "kett_says_s": 4.0, "joe_says_s": 11.0},
   "lines": {
+    "joe_door_round": {"_doc": "#1865: Joe tells you where the door is when you're off the front (PROPOSED).", "any": ["Door's round the front. He's barred it.", "The front, Harlan. The door's in the middle."]},
+    "joe_door": {"_doc": "#1865: in front but not at it (PROPOSED).", "any": ["There. The door. Put your boot to it."]},
     "barred": {"any": ["Stay out! I got a gun! I'll use it!", "I'll shoot through the door! I will!"]},
     "surrender": {"any": ["I'm done! I ain't heeled! You're law, ain't you? Then take me in!"]},
     "not_only": {"any": ["It weren't only me. Ask them. Ask any of them. Hell, they're dead, ain't they. It weren't only me."]},
@@ -80,7 +85,9 @@
     "outside_yours": {"joe": "taken", "camp": "avenged"}
   },
   "prompts": {
-    "door": "The red shirt's barred in the shack. Force the door: kick it (hold E, let go), right up to it.",
+    "door": "The red shirt's barred in the shack. The door's {where}. Force it: kick it (hold E, let go), right up to it.",
+    "door_where": {"_doc": "#1865 (the playtest walked all four sides for 2.5 min): where the door is from you, at the start and again while you're lost (door_again_s, at most door_again_most, while you're over door_lost_m off it and no kick's landed). PROPOSED.", "front": "{dir}, {m} m off, in the middle of the front", "round": "round the front, {dir} ({m} m)"},
+    "door_again": "The door's {where}. Kick it (hold E, let go).",
     "gives": "The door gives.",
     "jailed": "It's over. Kett's in a cell.",
     "down": "The red shirt's down in the dirt, alive. Go to him.",

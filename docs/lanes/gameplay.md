@@ -25,8 +25,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge `moment <m>
   set_up=1`): camp, hideout, cabin; Joe is `CompanionBrain`. Whole: `test_no_justice_whole.gd`. #1848: the camp never
   waits silently, Joe faces you (`turn_toward`) and gives way (`_give_way_step`), a gun answers only after his ask,
-  every ending closes (`endings`: lines, ride home, `next`, `nojustice.over`). Open: the hideout fight's hard (C8);
-  Sean's exact camp stall wasn't reproduced (every silent wait fixed); the ending cards' words PROPOSED.
+  every ending closes (`endings`: lines, ride home, `next`, `nojustice.over`). #1865: Joe never fired on a man who'd quit
+  (they bled out); a quit man's death is said and kept (`nojustice.quit_dead`/`quit_shot`, town line `kett.quit_shot`
+  PROPOSED); the shack's door prompt says where (`door_where`, again while lost, Joe says it). Open: the hideout fight's
+  hard (C8); the ride cards' 5 s under #1845's rule; HUD prompts ("E: sit down") write over story prompts; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **The law's verbs** (#1433, `TownLaw`): lines PROPOSED; unjudged on screen.

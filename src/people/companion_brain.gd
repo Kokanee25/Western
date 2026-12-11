@@ -1067,7 +1067,15 @@ func _enemy_out(who: Node, how: StringName) -> void:
 	if who == body or not _enemy_kind(who) or relations.stance(who) != Relations.Stance.FIGHT \
 			or not body.physiology.is_conscious() or not senses.sees(who):
 		return
+	if how == &"down" and quit_already(who):
+		return  # (#1865: a man who'd given up bled out and Joe called "That one is down.": a kill he never made. The act says it.)
 	_call(how, who, 600.0)
+
+
+## Given up (hands up, or lying with them up): out of the fight, not a man to call down.
+static func quit_already(who: Node) -> bool:
+	var b := Crew.brain_of(who) if who is HumanBody else null
+	return b is OutlawBrain and (b as OutlawBrain).mood == OutlawBrain.Mood.SURRENDERED
 
 
 ## A call: each kind about each man once in `every` s, and nothing on top of his last word.
