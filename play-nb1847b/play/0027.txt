@@ -1,0 +1,5 @@
+key W 0.8
+wait 1
+read screen
+key E
+wait 3

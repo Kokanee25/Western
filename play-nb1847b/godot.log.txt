@@ -1,0 +1,1456 @@
+set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/moments/no_law_murder.gd:475)
+SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'previously freed'.
+          at: NoLawMurder._cody_in (res://src/moments/no_law_murder.gd:546)
+          GDScript backtrace (most recent call first):
+              [0] _cody_in (res://src/moments/no_law_murder.gd:546)
+              [1] _physics_process (res://src/moments/no_law_murder.gd:515)
+[quit] the shutdown reached the extensions 5.00 s after the scene tree went (watchdog stood down)
+WARNING: 14 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 230 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

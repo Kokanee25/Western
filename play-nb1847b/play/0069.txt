@@ -1,0 +1,5 @@
+wait 5
+read screen
+wait 5
+read screen
+wait 5

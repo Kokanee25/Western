@@ -1,0 +1,7 @@
+key J
+press fire
+wait 4
+key Space
+wait 5
+read screen
+wait 5

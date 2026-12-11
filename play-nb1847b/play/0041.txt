@@ -1,0 +1,7 @@
+turn -95
+hold move_forward
+hold run
+wait 10
+release run
+release move_forward
+turn 0 5

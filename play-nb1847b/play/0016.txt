@@ -1,0 +1,3 @@
+turn 180 20
+screenshot a
+wait 1

@@ -1,0 +1,4 @@
+key J
+wait 0.3
+read screen
+key J

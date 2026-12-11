@@ -1,0 +1,7 @@
+key S 1.5
+turn -60
+key W 3
+turn 50
+hold move_forward
+wait 10
+release move_forward

@@ -1,0 +1,5 @@
+turn 0 -25
+wait 1
+read screen
+turn 30
+wait 1

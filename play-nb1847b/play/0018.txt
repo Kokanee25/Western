@@ -1,0 +1,6 @@
+hold shove
+wait 3
+read screen
+wait 4
+release shove
+wait 1

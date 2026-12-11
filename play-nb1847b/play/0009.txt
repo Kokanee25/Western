@@ -1,0 +1,5 @@
+turn -3
+hold move_forward
+wait 6
+release move_forward
+wait 1

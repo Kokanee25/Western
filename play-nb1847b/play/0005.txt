@@ -1,0 +1,7 @@
+hold move_forward
+hold run
+wait 30
+screenshot b
+wait 30
+release run
+release move_forward

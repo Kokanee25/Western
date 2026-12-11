@@ -1,0 +1,6 @@
+key D
+wait 0.5
+screenshot d1
+key D
+wait 0.5
+screenshot d2

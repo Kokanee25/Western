@@ -1,0 +1,3 @@
+turn -40
+screenshot l40
+turn -40

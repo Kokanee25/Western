@@ -1,0 +1,4 @@
+key Space
+wait 2
+key J
+wait 0.5

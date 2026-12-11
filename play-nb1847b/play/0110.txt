@@ -1,0 +1,3 @@
+turn 180 35
+key W 1.5
+screenshot a

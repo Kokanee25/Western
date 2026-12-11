@@ -1,0 +1,4 @@
+key S 0.5
+turn -35
+key W 2.5
+screenshot a

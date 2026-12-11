@@ -1,0 +1,3 @@
+turn -25
+key W 4
+wait 1

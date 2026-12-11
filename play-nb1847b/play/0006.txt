@@ -1,0 +1,7 @@
+turn 180
+screenshot back
+turn 90
+screenshot left
+turn 180
+screenshot right
+turn 90

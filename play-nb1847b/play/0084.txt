@@ -1,0 +1,9 @@
+key S 1
+turn -40
+key W 3
+turn 40
+hold move_forward
+hold run
+wait 12
+release run
+release move_forward

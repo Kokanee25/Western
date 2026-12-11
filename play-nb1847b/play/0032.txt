@@ -1,0 +1,4 @@
+key S 2
+turn -40
+screenshot a
+turn 80

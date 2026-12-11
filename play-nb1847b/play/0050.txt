@@ -1,0 +1,7 @@
+key J
+key T
+wait 22
+key T
+key T
+key J
+wait 0.5

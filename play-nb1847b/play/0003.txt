@@ -1,0 +1,9 @@
+key J
+wait 1
+turn 90
+screenshot r90
+turn 90
+screenshot r180
+turn 90
+screenshot r270
+turn 90

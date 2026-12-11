@@ -1,0 +1,4 @@
+press fire
+wait 3
+read screen
+wait 3

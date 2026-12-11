@@ -1,0 +1,3 @@
+turn 10 15
+nod
+wait 2

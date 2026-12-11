@@ -1,0 +1,11 @@
+key T
+wait 1
+key J
+wait 0.3
+read screen
+key J
+wait 5
+key J
+wait 0.3
+read screen
+key J

@@ -1,0 +1,4 @@
+turn 60
+key A 1.5
+key W 3
+wait 1

@@ -1,0 +1,4 @@
+key S 1
+key A 0.6
+key W 1.5
+screenshot a

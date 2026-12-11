@@ -1,0 +1,4 @@
+turn -45 -8
+key W 3
+screenshot a
+turn 40

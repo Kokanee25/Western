@@ -1,0 +1,4 @@
+turn 15
+key W 2.5
+turn 10 -15
+wait 2

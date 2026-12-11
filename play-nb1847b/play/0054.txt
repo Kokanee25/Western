@@ -1,0 +1,9 @@
+turn -70
+key D 2
+turn 10
+hold move_forward
+hold run
+wait 5
+release run
+release move_forward
+turn -20 8

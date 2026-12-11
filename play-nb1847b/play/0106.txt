@@ -1,0 +1,5 @@
+key D 0.5
+key W 2
+wait 2
+read screen
+wait 3

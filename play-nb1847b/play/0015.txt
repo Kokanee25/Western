@@ -1,0 +1,8 @@
+key W 1.2
+turn 0 -15
+screenshot near
+hold shove
+wait 5
+screenshot pressing
+release shove
+wait 1

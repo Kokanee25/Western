@@ -1,0 +1,7 @@
+key S 1
+key D 2
+hold move_forward
+hold run
+wait 6
+release run
+release move_forward

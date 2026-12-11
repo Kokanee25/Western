@@ -1,0 +1,9 @@
+turn -100
+key S 1
+hold move_forward
+wait 10
+release move_forward
+screenshot a
+turn 70
+screenshot r
+turn -140

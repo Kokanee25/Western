@@ -1,0 +1,10 @@
+key D 0.6
+key W 3
+wait 1
+screenshot a
+turn 90
+screenshot b
+turn 90
+screenshot c
+turn 90
+screenshot d

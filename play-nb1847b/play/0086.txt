@@ -1,0 +1,6 @@
+turn 45
+hold move_forward
+key Space
+wait 3
+release move_forward
+screenshot a

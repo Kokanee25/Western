@@ -1,0 +1,5 @@
+turn 90
+key E
+wait 3
+read screen
+wait 3

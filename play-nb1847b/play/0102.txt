@@ -1,0 +1,12 @@
+turn 90
+key W 1.2
+turn -90
+screenshot a
+turn 180
+screenshot b
+turn -90
+key W 2
+turn -90
+screenshot c
+turn 180
+screenshot d

@@ -1,0 +1,4 @@
+key S 1
+key D 1.5
+turn 25
+key W 5

@@ -1,0 +1,8 @@
+turn -180
+key W 5
+wait 1
+screenshot a
+turn 90
+screenshot b
+turn 180
+screenshot c
