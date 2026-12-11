@@ -1,0 +1,213 @@
+extends TestCase
+## Harlan's notebook and watch (#1847; Notebook, config/notebook.json): each entry written once, the
+## moment the story's facts say so, the newest on top and cued on screen till it can be read; the slice
+## from a new game to the day after the funeral has an entry at every beat, each saying what's next;
+## the watch tells the hour as a man reads it; the table names only facts the acts set; a load writes
+## the past quietly and cues only the newest; in the valley, J opens it and its places are found.
+
+var book: Notebook
+var holder: Node
+
+
+func before_each() -> void:
+	StoryState.wipe()
+	Notebook.forced = null
+	book = Notebook.new()
+	add_child(book)
+	await physics_frames(1)
+
+
+func after_each() -> void:
+	StoryState.wipe()
+	Notebook.forced = null
+	Missions.forced = null
+	if book != null and is_instance_valid(book):
+		book.queue_free()
+	book = null
+	if holder != null and is_instance_valid(holder):
+		holder.queue_free()
+		holder = null
+		await physics_frames(3)
+
+
+func _top() -> String:
+	var w := Notebook.written()
+	return String(w[0].id) if not w.is_empty() else ""
+
+
+# --- The table -------------------------------------------------------------------------------------
+
+func test_every_fact_the_table_reads_is_one_an_act_sets() -> void:
+	var sets := {}
+	for a: Dictionary in Missions.acts():
+		for f: String in a.get("sets", []):
+			sets[f] = true
+	for e: Dictionary in Notebook.data().entries:
+		for k: String in (e.get("needs", {}) as Dictionary).keys() + (e.get("days_after", {}) as Dictionary).keys():
+			var f := k.trim_prefix("!")
+			check(sets.has(f), "%s reads %s, which no act in missions.json sets" % [e.id, f])
+		check(String(e.get("text", "")) != "", "%s has words" % e.id)
+
+
+func test_every_where_names_a_place_a_man_would() -> void:
+	for e: Dictionary in Notebook.data().entries:
+		var w: Dictionary = e.get("where", {})
+		if w.is_empty():
+			continue
+		check(String(w.get("point", "")) != "", "%s's townsman has a line" % e.id)
+		check(not (String(w.point).contains(" m ") or String(w.point).contains("metre")), "no distances read off a map")
+
+
+# --- The slice, beat by beat -----------------------------------------------------------------------
+
+func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
+	# A new game: the road.
+	check(book.write(1, 5.6), "book.write(1, 5.6)")
+	check_eq(_top(), "road", "_top(), 'road'")
+	check(book.cue_text().begins_with("Notebook: Go and see. North, past the ford."), "the first cue: %s" % book.cue_text())
+	check(book.cue_text().contains("J: read it"), "the first cue says how to read the book")
+	check(not book.write(1, 5.7), "nothing new: nothing written")
+	# The sheriff in at Doc's.
+	StoryState.set_fact("sheriff.care", "good", 1, 7.6)
+	check(book.write(1, 7.6), "book.write(1, 7.6)")
+	check_eq(_top(), "sheriff_in", "_top(), 'sheriff_in'")
+	check(String(Notebook.written()[0].next).contains("Salt Creek"), "says where tonight is")
+	# Evening: the card game.
+	check(not book.write(1, 15.0), "the afternoon is quiet")
+	check(book.write(1, 19.6), "book.write(1, 19.6)")
+	check_eq(_top(), "tonight", "_top(), 'tonight'")
+	# The murder; Earl shot and carried; he dies.
+	StoryState.set_fact("nolaw.murder", "earl", 1, 21.0)
+	check(book.write(1, 21.0), "book.write(1, 21.0)")
+	check_eq(_top(), "earl_shot", "_top(), 'earl_shot'")
+	check(String(Notebook.written()[0].next).contains("Doc's"), "String(Notebook.written()[0].next).contains('Doc's')")
+	StoryState.set_fact("nolaw.earl_died", "door", 1, 21.2)
+	StoryState.set_fact("nolaw.murder", "done", 1, 21.3)
+	check(book.write(1, 21.3), "book.write(1, 21.3)")
+	check_eq(_top(), "earl_dead", "_top(), 'earl_dead'")
+	check(String(Notebook.written()[0].next).contains("Sleep"), "says to sleep")
+	# Day 2: the morning, the summons, his death.
+	StoryState.set_fact("nolaw.morning", true, 2, 6.0)
+	check(book.write(2, 6.0), "book.write(2, 6.0)")
+	check_eq(_top(), "morning", "_top(), 'morning'")
+	StoryState.set_fact("nolaw.sheriff", "dying", 2, 7.5)
+	check(book.write(2, 7.5), "book.write(2, 7.5)")
+	check_eq(_top(), "summoned", "_top(), 'summoned'")
+	StoryState.set_fact("nolaw.deputy", true, 2, 8.0)
+	StoryState.set_fact("nolaw.sheriff", "dead", 2, 8.1)
+	check(book.write(2, 8.1), "book.write(2, 8.1)")
+	check_eq(_top(), "sheriff_dead", "_top(), 'sheriff_dead'")
+	var next := String(Notebook.written()[0].next)
+	check(next.contains("ten o'clock") and next.contains("church"), "the funeral's when and where: %s" % next)
+	# Day 3: the funeral.
+	StoryState.set_fact("nolaw.funeral_due", "today", 3, 5.0)
+	check(book.write(3, 5.0), "book.write(3, 5.0)")
+	check_eq(_top(), "funeral_today", "_top(), 'funeral_today'")
+	StoryState.set_fact("nolaw.funeral", "attended", 3, 11.5)
+	StoryState.set_fact("nolaw.offer_heard", true, 3, 11.5)
+	check(book.write(3, 11.5), "book.write(3, 11.5)")
+	check_eq(_top(), "buried", "the newest of two written at once is on top")
+	check_eq(String(Notebook.written()[1].id), "baron_offer", "String(Notebook.written()[1].id), 'baron_offer'")
+	# Day 4: No Justice's day.
+	check(not book.write(3, 14.0), "the funeral's day is free")
+	check(book.write(4, 9.0), "book.write(4, 9.0)")
+	check_eq(_top(), "doc_word", "_top(), 'doc_word'")
+	check_eq(Notebook.written().size(), 12, "every beat written once")
+
+
+func test_left_on_the_road_and_earl_saved_have_their_own_words() -> void:
+	StoryState.set_fact("sheriff.care", "left him", 1, 6.5)
+	book.write(1, 6.5)
+	check_eq(_top(), "sheriff_left", "_top(), 'sheriff_left'")
+	StoryState.set_fact("nolaw.murder", "done", 1, 21.0)
+	StoryState.set_fact("nolaw.earl", "doctor's", 1, 21.2)
+	book.write(1, 21.2)
+	check_eq(_top(), "earl_at_docs", "_top(), 'earl_at_docs'")
+	check(not StoryState.has_fact("note.night_over"), "the plain night's entry is for an Earl not brought in")
+
+
+func test_a_load_writes_the_past_quietly_and_cues_only_the_newest() -> void:
+	StoryState.set_fact("sheriff.care", "good", 1, 7.6)
+	StoryState.set_fact("nolaw.murder", "done", 1, 21.0)
+	StoryState.set_fact("nolaw.earl_died", "door", 1, 21.1)
+	StoryState.set_fact("nolaw.morning", true, 2, 6.0)
+	book.write(2, 6.0)
+	check_eq(book.cued.size(), 1, "one cue, not a pile: %s" % [book.cued])
+	check(book.cued[0].contains("Doc will send"), book.cued[0])
+
+
+# --- The cue on screen -----------------------------------------------------------------------------
+
+func test_a_cue_stays_till_it_can_be_read_and_the_next_waits() -> void:
+	book.cue("Notebook: one two three four five six seven eight nine ten.")
+	book.cue("Notebook: the second.")
+	var need := Cues.read_s("Notebook: one two three four five six seven eight nine ten.")
+	check(need >= 3.0 + 0.33 * 11 - 0.01, "3 s and a reading's time: %.2f" % need)
+	var t := 0.0
+	while t < need - 0.2:
+		book._cue_step(0.1)
+		t += 0.1
+	check(book.cue_text().contains("ten."), "still up at %.1f s" % t)
+	book._cue_step(0.4)
+	check_eq(book.cue_text(), "Notebook: the second.", "book.cue_text(), 'Notebook: the second.'")
+
+
+# --- The watch -------------------------------------------------------------------------------------
+
+func test_the_watch_reads_as_a_man_reads_it() -> void:
+	check_eq(Notebook.watch_words(10.0), "ten o'clock in the morning", "Notebook.watch_words(10.0), 'ten o'clock in the morning'")
+	check_eq(Notebook.watch_words(10.34), "twenty past ten in the morning", "Notebook.watch_words(10.34), 'twenty past ten in the morning'")
+	check_eq(Notebook.watch_words(9.75), "a quarter to ten in the morning", "Notebook.watch_words(9.75), 'a quarter to ten in the morning'")
+	check_eq(Notebook.watch_words(21.5), "half past nine at night", "Notebook.watch_words(21.5), 'half past nine at night'")
+	check_eq(Notebook.watch_words(16.6), "twenty-five to five in the afternoon", "Notebook.watch_words(16.6), 'twenty-five to five in the afternoon'")
+	check_eq(Notebook.watch_words(12.0), "noon", "Notebook.watch_words(12.0), 'noon'")
+	check_eq(Notebook.watch_words(23.99), "midnight", "Notebook.watch_words(23.99), 'midnight'")
+
+
+func test_the_book_opens_with_the_watch_and_the_newest_on_top() -> void:
+	book.write(1, 5.6)
+	StoryState.set_fact("sheriff.care", "good", 1, 7.6)
+	book.write(1, 7.6)
+	book.toggle()
+	check(book.open and book._book.visible, "book.open and book._book.visible")
+	check(book._top.text.contains("Brought the sheriff in"), book._top.text)
+	check(book._rest.text.contains("A shot"), "the road below: %s" % book._rest.text)
+	book.toggle()
+	check(not book._book.visible, "J again closes it")
+
+
+# --- Off where the story doesn't run ---------------------------------------------------------------
+
+func test_off_without_the_valley_s_folk() -> void:
+	check(not Notebook.active(get_tree(), PackedStringArray(["--notebook"])), "no valley folk: no story")
+	Notebook.forced = true
+	check(Notebook.active(get_tree()), "Notebook.active(get_tree())")
+
+
+# --- In the valley ---------------------------------------------------------------------------------
+
+func test_in_the_valley_a_new_game_writes_the_road_and_its_places_are_found() -> void:
+	Notebook.forced = true
+	holder = Node.new()
+	holder.name = "Main"
+	add_child(holder)
+	var valley: Node = load("res://scenes/valley.tscn").instantiate()
+	holder.add_child(valley)
+	await physics_frames(5)
+	var p := get_tree().get_first_node_in_group(&"player") as Player
+	check(p.notebook != null, "the player has a notebook")
+	var waited := 0
+	while not StoryState.has_fact("note.road") and waited < 60:
+		await physics_frames(5)
+		waited += 5
+	check(StoryState.has_fact("note.road"), "the road written in play")
+	check(p.notebook.cue_text().begins_with("Notebook:"), "and cued: %s" % p.notebook.cue_text())
+	for place: String in ["saloon", "doctor", "cemetery"]:
+		check(p.notebook.place_at(place) != Vector3.INF, "%s found" % place)
+	Input.action_press(&"notebook")
+	await physics_frames(2)
+	Input.action_release(&"notebook")
+	await physics_frames(2)
+	check(p.notebook.open, "J opens it")
+	check(p.notebook._watch.text.contains("Day 1"), "the watch: %s" % p.notebook._watch.text)
+	p.notebook.toggle()
