@@ -82,3 +82,14 @@ func test_the_play_keys_runs_cover_both_starts_and_both_variants() -> void:
 	for at in ["door", "table"]:
 		for v in ["D", "D+"]:
 			check(seen.has("%s %s" % [at, v]), "a run in at the %s with %s" % [at, v])
+
+
+## The gate's scale is the machine's yardstick (#1867): its script compiles (the nightly runs it before
+## each fight, run.py --yardstick) and the gate has the workspace's reading to measure against.
+func test_the_gates_yardstick_is_there() -> void:
+	var s := load("res://experiments/gunfight_lab/yardstick.gd") as GDScript
+	check(s != null and s.can_instantiate(), "yardstick.gd compiles")
+	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://experiments/gunfight_lab/gate.json"))
+	check(float(cfg.get("yardstick_ref_ms", 0.0)) > 0.0, "gate.json has yardstick_ref_ms (%s)" % str(cfg.get("yardstick_ref_ms")))
+	check_eq(float(cfg.gate_ms), 43.077, "the gate's own number is unchanged")
+	check_eq(int(cfg.need), 9, "and so is how many fights must pass")
