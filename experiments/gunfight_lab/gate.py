@@ -3,11 +3,15 @@
 
     python3 experiments/gunfight_lab/gate.py OUT [--summary=FILE] [--calm-ref=MS] [--dump]
 
-OUT is a run.py --out folder of saloon B's 12 fights (--wallclock, --jobs=1). A fight passes when none
+OUT is a run.py --out folder of saloon B's 12 fights (--wallclock, --jobs=1, --yardstick). A fight passes when none
 of its worst frames (`perf.worst`, the 8 longest) has more of the game in it than the gate
 (gate.json beside this: 43 ms on the workspace the gate was set on, 28 at Sean's) scaled to this
-machine. The scale: the fights' median `people_calm_ms` (the calm second before the gang comes, two
-townsfolk and you: the same work on any machine) over the workspace's. The game's part of a frame: its
+machine. The scale: the machine's yardstick (yardstick.gd: fixed script and ray work, none of the
+game's code, timed before each fight by run.py --yardstick; OUT/yardstick/) over the workspace's
+(`yardstick_ref_ms`), #1867. Without it, as before: the fights' median `people_calm_ms` (the calm
+second before the gang comes) over the workspace's; but that second is the game's own people, so
+every merge that made them cheaper shrank the gate (GitHub's went 3.3 -> 2.2 ms, the gate 40 -> 25,
+while the fights' ordinary frames stayed ~17 ms). The game's part of a frame: its
 measured parts (`parts`: our ticks' span, the engine's step, its idle and deferred work), no more than
 the frame; what's in none of them is the machine (a shared runner's stall: 70-88 ms frames whose
 heaviest timer was 2-5 ms on GitHub, 2026-12-07), shown but not judged. If all 8 frames are over by the
@@ -51,11 +55,16 @@ def game_ms(w):
     return min(float(w["ms"]), sum(float(p.get(k, 0.0)) for k in PARTS))
 
 
-def judge(fights, cfg, calm_ref=None):
-    """(rows, verdict) for the fights' records; pure, for the tests."""
+def judge(fights, cfg, calm_ref=None, yards=None):
+    """(rows, verdict) for the fights' records; pure, for the tests. `yards`: the machine's yardstick
+    (yardstick.gd) ms, one before each fight: with them the scale is the yardstick's (#1867), else
+    the calm second's (the game's own people: it moved with every merge that made them cheaper)."""
     ref = float(calm_ref or cfg["calm_ref_ms"])
     calms = [f["perf"]["people_calm_ms"] for f in fights if f.get("perf", {}).get("people_calm_ms", 0) > 0]
-    scale = st.median(calms) / ref if calms else float("nan")
+    calm_scale = st.median(calms) / ref if calms else float("nan")
+    yards = [y for y in (yards or []) if y > 0]
+    yard_scale = st.median(yards) / float(cfg["yardstick_ref_ms"]) if yards and cfg.get("yardstick_ref_ms") else float("nan")
+    scale = yard_scale if yard_scale == yard_scale else calm_scale
     gate = cfg["gate_ms"] * scale
     rows = []
     order = lambda f: (f.get("seed", 0), STYLES.index(f["style"]) if f.get("style") in STYLES else 9)
@@ -76,18 +85,24 @@ def judge(fights, cfg, calm_ref=None):
                      "brain_ms": p.get("outlaw_tick_max_ms", 0.0), "brain_why": p.get("outlaw_tick_max_why", "")})
     passed = sum(1 for r in rows if r["ok"])
     return rows, {"scale": scale, "gate": gate, "calm": st.median(calms) if calms else float("nan"), "passed": passed,
+                  "calm_scale": calm_scale, "yard_scale": yard_scale, "yard": st.median(yards) if yards else float("nan"),
                   "n": len(rows), "need": cfg["need"], "fights": cfg["fights"],
                   "green": passed >= cfg["need"] and len(rows) >= cfg["fights"]}
 
 
 def report(rows, v, cfg):
     sean = cfg["sean"]
+    yard = v["yard_scale"] == v["yard_scale"]
+    how = ("the machine's yardstick (yardstick.gd) %.2f ms (median of %d) against the workspace's %.2f; the calm "
+           "second's people would make it %.2f" % (v["yard"], v["n"], cfg.get("yardstick_ref_ms", float("nan")), v["calm_scale"])
+           if yard else "the calm second's people %.2f ms (median of %d) against the workspace's %.2f (no yardstick)" % (
+               v["calm"], v["n"], cfg["calm_ref_ms"]))
     out = ["## Saloon B's fight under its gate (#1667)", "",
-           "**%s: %d of %d fights with no frame over the gate** (need %d of %d). The machine: the calm second's people "
-           "%.2f ms (median of %d) against the workspace's %.2f, **scale %.2f**; the gate here **%.1f ms** (%.0f on the "
-           "workspace, %.0f at Sean's), on the game's part of a frame (its measured parts; the rest is the machine)." % (
-               "Green" if v["green"] else "RED", v["passed"], v["n"], v["need"], v["fights"], v["calm"], v["n"],
-               cfg["calm_ref_ms"], v["scale"], v["gate"], cfg["gate_ms"], cfg["gate_ms"] * sean),
+           "**%s: %d of %d fights with no frame over the gate** (need %d of %d). The machine: %s, **scale %.2f**; the "
+           "gate here **%.1f ms** (%.0f on the workspace, %.0f at Sean's), on the game's part of a frame (its measured "
+           "parts; the rest is the machine)." % (
+               "Green" if v["green"] else "RED", v["passed"], v["n"], v["need"], v["fights"], how, v["scale"], v["gate"],
+               cfg["gate_ms"], cfg["gate_ms"] * sean),
            "", "| fight | ending | length s | calm people ms | worst frame: the game's ms here (the whole frame) "
                "| as the workspace's (Sean's) | at s | its heaviest system (ms) | frames over the gate: the game's (by the clock) | |",
            "|---|---|---|---|---|---|---|---|---|---|"]
@@ -121,7 +136,11 @@ def main(argv):
     for p in sorted(glob.glob(os.path.join(roots[0], "fights", "*.json"))):
         with open(p) as fh:
             fights.append(json.load(fh))
-    rows, v = judge(fights, cfg, opt(argv, "calm-ref"))
+    yards = []
+    for p in sorted(glob.glob(os.path.join(roots[0], "yardstick", "*.json"))):
+        with open(p) as fh:
+            yards.append(float(json.load(fh).get("ms", 0.0)))
+    rows, v = judge(fights, cfg, opt(argv, "calm-ref"), yards)
     text = report(rows, v, cfg)
     print(text)
     if "--dump" in argv:
