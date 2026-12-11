@@ -269,7 +269,8 @@ func _begin(id: String, men: Dictionary, now: float, wait: float) -> void:
 ## A story's scene has the town (ValleyFolk._story_on), but for No Law's first evening before the
 ## murder begins, if `before_murder`: the room talks till the scene starts.
 func _story(_now: float) -> bool:
-	for m: Moment in [folk.murder, folk.funeral]:
+	# (the Loudmouth's bit too, #810 step 2: the room's side talk stops for him; its playtest heard it carry on)
+	for m: Moment in [folk.murder, folk.funeral, folk.bit]:
 		if m != null and is_instance_valid(m) and not m.done:
 			return true
 	if folk.state.values().has(&"act"):

@@ -15,9 +15,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
   **The night after (#1527, #1528):** `NoLawMurder.night_over` at dawn or a sleep lets the table and its men go.
-- **The first night's arrival** (#810 step 1; `RoomMurmur`, `test_first_night_arrival.gd`, walk
-  `experiments/first_night/arrival_walk.txt`): the room's talk placed at its men, through the boards. Next: the
-  Loudmouth's bit (step 2). Open: who Harlan meets at a set time (story s26); the trio's banjo has no man.
+- **The first night** (#810; `RoomMurmur`, `LoudmouthBit`; tests `test_first_night_arrival.gd`, `test_loudmouth_bit.gd`;
+  walks `experiments/first_night/`): the room's talk placed at its men, through the boards; at 20:30 the Loudmouth's
+  bit at the piano corner (not #902's stage: upstairs, unseen), the room answering by sight; the murder waits for you
+  sat with a hand dealt (fallback 22:00). Lines PROPOSED (scene `bit`). Open: who Harlan meets (story s26); the trio's
+  banjo has no man; the dancer (stretch).
 - **The scripts' lines (#1060):** the OK'd scripts' words, callbacks gated on facts. Left: `docs/scripts/CHANGES.md`
   (scenes not built; parts 8-9 wait on Script OK, #1385).
 - **No Justice: steps 1-4 done** (#843's plan; LAYOUT "src/missions"; `-- --world=valley --mission=<m>`, bridge
@@ -31,9 +33,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   evening; lines PROPOSED. Open: `goods` only by day, untried in the valley; no townsman resists the deputy.
 - **The manners list** (#1274; `config/manners.json`, `TownManners`, `MannersAct`; LAYOUT "src/people"): each sensed,
   answered by temper or regard (`rude` capped at wary), saved. Open: mud dormant in saloon B; row 10 not built.
-  Played blind (#1499): misfit answers #1677. Seat refusals named (`PlayerSeat.why_not`, #1678); bridge
-  `cards accuse [MAN]`. The next evening (#1679, done): the
-  hole told across the room; cold/afraid shown again each day and every `again_s` (TownRegard). Bench `ans_trace`.
+  Seat refusals: `PlayerSeat.why_not`; bridge `cards accuse [MAN]`; bench `ans_trace`.
 - **The real card game** (#1294, #1483 `TableCheat`): unjudged on a real screen. Open: no tells; nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
@@ -63,13 +63,12 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
 - **No stutter** (#1624, #1812, `ShaderWarmup`; `experiments/stutter_lab/`): no surface compile in play for the first shot,
   fire, glass, blast. Keeps a material of each kind (`kept`); draws what play draws, then the guard boxes what nothing
-  else drew (`last.guard`). Cold start 30.5 s (A4500). Open: same-card before/after (`gpu.txt`, `--warmup-guard=all`).
+  else drew (`last.guard`). Same card (A5000, `gpu.txt`): the guard 18.9 -> 4.4 s, the cold warm-up 58.8 -> 30.5 s; left: `world` 19 s cold.
 - **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`; a new static holding world
   state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`; LAYOUT "src/people"): a wording's `need`, `{Whom}`,
   `TownNews.not_down`, ctx `grim`, `FetchHelp.road_name`, `covered`. Missing: a plain pot wording (#1385).
-- **The old street is retired from the look** (#1753, `test_old_street_guard.gd`): `config/old_street_callers.json` may
-  only shrink. Open: move those callers, then delete `scenes/test_street.tscn`.
+- **The old street** (#1753): `config/old_street_callers.json` may only shrink.
 - **A render's region** (#1615, `ValleyRegion`): `--region=<place>[,r]` builds only what's near.
 - **Balls into walks and men** (#1459): items 3-10 open (after the slice). Cody holds fire with a man in his line (#1775).
 - **Footfall** (#1760, #1789; LAYOUT "src/render" Footfall): `tools/footfall.sh --days=100` (~2 min) re-bakes every
@@ -107,4 +106,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   takes over its `class_name`: keep backups outside the project.
 - Valley tests at night: `-- --no-murder`; a rifle drawn on Main Street sets the gang off (use the rope range).
 - `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
+  Drawn valley: `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json`, ~14 GB: here only with swap, and the container restarts
+  after ~30 min (#1734): a drawn blind critic needs a bigger box or a GPU.
 - **The Colt in first person** (#1455, `docs/briefs/fp-view.md`): dials in `RevolverViewmodel`, `HandModel`; #1570 waits on Sean.

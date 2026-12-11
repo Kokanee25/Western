@@ -1304,6 +1304,25 @@ func _bit_step(delta: float) -> void:
 			_head_tip(Vector3(4.0 * k, 0, 0))
 		&"nod":
 			_head_tip(Vector3(-10.0 * sin(clampf((t - 0.2) / 0.8, 0.0, 1.0) * PI), 0, 0))
+		&"tell":
+			# Telling the room a joke (#810 step 2, LoudmouthBit): chest out, head up, the free hand out to
+			# the room and working with the words; his eyes round the room (`look` the man he plays to).
+			_bit_lean(&"chest", Vector3(5.0 * k, 0, 0))
+			_head_tip(Vector3(6.0 * k, 9.0 * k * sin(t * 1.3), 0))
+			var side := "l" if body.hand_busy("r") and not body.hand_busy("l") else "r"
+			var sx := 0.3 if side == "r" else -0.3
+			var beat := 0.06 * sin(t * 5.5) + 0.04 * sin(t * 2.1)
+			body.reach_to(side, body.global_transform * Vector3(sx + beat, 1.38 + beat, -0.34), Vector3.UP, 0.8 * k)
+		&"groan":
+			# A joke that didn't reach him: his head goes down and turns away a moment.
+			_head_tip(Vector3(-11.0 * k, 12.0 * k * sin(t * 2.4), 0))
+			if life != null:
+				life.mirth = 0.0
+		&"sour":
+			# A man the sheriff was good to, at the joke about him (#810 step 2): no smile, a slow shake.
+			_head_tip(Vector3(-5.0 * k, 10.0 * k * sin(t * 3.0), 0))
+			if life != null:
+				life.mirth = 0.0
 		&"point":
 			# A hole in the wall (#1495, ShotHoles): his hand out at it, arm's length toward it, while he looks;
 			# the hand that's free (his glass in the other).

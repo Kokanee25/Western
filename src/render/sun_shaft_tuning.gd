@@ -11,6 +11,12 @@ extends Resource
 ## (the moon is ~1/50 of the sun and the night's exposure is the lamps'); 4 reads as faint cool beams
 ## across saloon B's gallery, 10 as blue smears. The eye's night seeing, not a second light.
 @export var moon_gain := 4.0
+## The board gaps' shafts by moonlight too (#1838, Sean 2026-12-10: off). Saloon B's gaps are 3-4 cm slits in the
+## top 0.3 m of each storey's siding; by the moon they landed as soft blue blobs on the bar room's ceiling, not lines:
+## a slit that thin is narrower than the shaft's own soft edge (`edge_soft` + `penumbra`), so its sheet of light has
+## no edge left, and the dust's clumps (`clump_scale` 0.55 m) cut what's left into patches. By day the sun's are
+## bright enough to read as lines; the moon's ~1/50 isn't. The windows' and doors' shafts stay.
+@export var moon_gaps := false
 ## Henyey-Greenstein's g for the dust (forward scattering: a shaft is brightest looking toward the
 ## sun; 0 even all round).
 @export var phase_g := 0.5
