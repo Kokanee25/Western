@@ -6,6 +6,7 @@ extends BridgeLab
 const HELP := {
 	"fov": "fov [DEG] -> the player's camera at DEG degrees vertical (and the held gun's rest FOV); answers it and the degrees across at the window's aspect",
 	"fov_hold": "fov_hold PERSON X Y Z FX FY FZ | fov_hold PERSON over -> a valley man taken off his day and stood at X Y Z facing the point F (FolkRoster.seize, as acts do); over: given back",
+	"fov_seat": "fov_seat PERSON n|e|s|w -> a valley man held (as fov_hold) and sat in the valley card table's chair; `fov_hold PERSON over` gives him back",
 	"fov_hud": "fov_hud on|off -> every CanvasLayer (the overlay, the touch layer, cards, hints) shown or hidden, for clean shots",
 }
 
@@ -54,3 +55,24 @@ func _cmd_fov_hold(a: Array) -> Dictionary:
 		return {"ok": false, "error": "%s can't be held" % pid, "state": String(vf.state.get(pid, &""))}
 	await physics_frames(10)
 	return {"at": arr(man.global_position)}
+
+
+## PERSON held (as fov_hold) and sat in the valley card table's chair C (n e s w), as the roster's
+## card players sit (Seating.sit_step): the man across the table from you.
+func _cmd_fov_seat(a: Array) -> Dictionary:
+	var vf := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	if vf == null or a.size() < 2:
+		return {"ok": false, "error": "fov_seat PERSON n|e|s|w"}
+	var chair := vf.props.get("chair_" + String(a[1])) as KitProp
+	if chair == null:
+		return {"ok": false, "error": "no chair_%s" % a[1]}
+	if chair.seated != null:
+		return {"ok": false, "error": "chair_%s is taken" % a[1]}
+	var man := vf.seize(StringName(a[0]), Seating.spot(chair) - chair.global_basis.z * 0.4, Seating.faces(chair))
+	if man == null:
+		return {"ok": false, "error": "%s can't be held" % a[0]}
+	for i in 600:
+		if Seating.sit_step(man, chair, 1.0 / 60.0):
+			return {"at": arr(man.global_position), "sat": true}
+		await physics_frames(1)
+	return {"ok": false, "error": "%s didn't sit" % a[0], "at": arr(man.global_position)}
