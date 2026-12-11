@@ -61,7 +61,8 @@ var _wounds_seen: Array = []  # his wounds as they were on the road (drawn again
 var _end_t := -1.0
 var _knock_t := 0.0
 var _said_picked_up := false
-var _e_down := 0.0  # how long E's been held (past a tap, it's your hand on his wound)
+var _e_down := 0.0  # how long E's been held
+var _e_on_wound := false  # this press of E began looking at his wound (#1845): it's the wound's
 var _carried_next := 0.0
 var _talk_rng := RandomNumberGenerator.new()
 ## Cards and the doctor's beats this many times as long (opts `pace`: the tests run them quicker).
@@ -71,6 +72,7 @@ var pace := 1.0
 func begin() -> void:
 	valley = street as ValleyWorld
 	pace = float(opts.get("pace", 1.0))
+	read_pace = pace
 	set_hour()
 	if clock() and bool(data.get("clock_runs", true)):
 		# The morning goes on while you're at it, slower than the day's own rate (Sean, #1082: getting
@@ -290,6 +292,9 @@ func _physics_process(delta: float) -> void:
 			_doctor_step()
 		&"take_in":
 			_take_in_step(delta)
+		&"in":
+			if said_all():
+				_end_card()
 		&"left":
 			if not card_up():
 				_end(LEFT)
@@ -382,8 +387,46 @@ func _say(text: String) -> void:
 	if text == "" or text == "...":
 		return
 	_say_t = t
-	speak(sheriff, text)
+	_line(sheriff, text)
 	_note("sheriff: " + text)
+
+
+# --- What's on screen (#1845) ----------------------------------------------------------------------
+
+## Lines and prompts are said when they happen, each up till it's read (FaceSpeech.read_seconds; a new
+## one goes under one still up: PlayerWounds._show). #1845: the sheriff's "That'll hold" went under the
+## "Packed and bound" prompt in the same tick, and his "Keep on it" under PlayerCarry's hint.
+## `_shown_until`: when what's been said here has been read (the doctor's next line waits for it).
+var _shown_until := 0.0
+
+
+## Someone says it, now; read by `_shown_until`.
+func _line(man: Node, text: String) -> void:
+	if text == "" or text == "..." or man == null or not is_instance_valid(man):
+		return
+	speak(man, text)
+	_shown_until = maxf(_shown_until, t + FaceSpeech.read_seconds(text))
+	_note("shown: " + text)
+
+
+## A prompt, up at least as long as it's read.
+func prompt(text: String, seconds := 2.0, hold := false) -> void:
+	if text == "":
+		return
+	super.prompt(text, maxf(seconds, FaceSpeech.read_seconds(text)), hold)
+	_note("shown: " + text)
+
+
+## A key's hint, again and again (kneel by him, E here): only on an empty line, never over what's said.
+func _hint(text: String, seconds := 1.5) -> void:
+	var p := player()
+	if p and p.wounds:
+		p.wounds.hint(text, seconds)
+
+
+## What's been said here has been read (the tests and the doctor's turns).
+func said_all() -> bool:
+	return t >= _shown_until
 
 
 ## E for this scene: by him (your hand on his wound) or by his horse (taking him in).
@@ -393,13 +436,36 @@ func claims_use(p: Player) -> bool:
 	return _by_wound(p) or _by_horse(p)
 
 
+## His wound within an arm's reach of you kneeling beside him (`press_reach_m`, flat from your body to
+## his belly), not over your shoulder.
 func _by_wound(p: Player) -> bool:
-	if sheriff == null or not is_instance_valid(sheriff):
+	if sheriff == null or not is_instance_valid(sheriff) or _have_him(p):
 		return false
-	var belly := sheriff.parts.get(&"abdomen") as Node3D
-	var at := belly.global_position if belly else _sheriff_at()
-	var reach := float((data.get("care", {}) as Dictionary).get("press_reach_m", 2.0))
-	return _flat(p.global_position, at) <= reach and absf(p.global_position.y - at.y) < 2.0
+	var at := _wound_at()
+	var reach := float((data.get("care", {}) as Dictionary).get("press_reach_m", 1.5))
+	return _flat(p.global_position, at) <= reach and absf(p.global_position.y - at.y) < 1.6
+
+
+## By his wound and looking at it (#1845: the press read as standing on him, and a tap took him up):
+## your view within `press_aim_deg` of his belly. E's then the wound's, held or tapped.
+func _looks_at_wound(p: Player) -> bool:
+	if not _by_wound(p):
+		return false
+	if p.camera == null:
+		return true
+	var eye := p.camera.global_position
+	var view := -p.camera.global_basis.z
+	var to := _wound_at() - eye
+	var aim := float((data.get("care", {}) as Dictionary).get("press_aim_deg", 30.0))
+	var off := rad_to_deg(view.angle_to(to))
+	# (Nearer his wound than his collar: looking down from standing, the two are a few degrees apart.)
+	return to.length() < 0.05 or (off <= aim and off <= rad_to_deg(view.angle_to(PlayerCarry.collar(sheriff) - eye)))
+
+
+## Where his wound is (his belly).
+func _wound_at() -> Vector3:
+	var belly := sheriff.parts.get(&"abdomen") as Node3D if sheriff and is_instance_valid(sheriff) else null
+	return belly.global_position if belly else _sheriff_at()
 
 
 func _by_horse(p: Player) -> bool:
@@ -412,16 +478,24 @@ func _by_horse(p: Player) -> bool:
 func _press_step(p: Player, delta: float, band: String) -> void:
 	var e := Input.is_action_pressed(&"shove")
 	# Over your shoulder your hands are on him, not on his wound (#1081: held E at the doctor's door
-	# packed him as you knocked). A tap of E by him takes him up (PlayerCarry); held, it's the wound.
+	# packed him as you knocked). Kneeling by him and looking at his wound (#1845), E's the wound's:
+	# your hand's on it from the moment it's down, held or tapped, and never takes him up (PlayerCarry's
+	# tap is claimed); looking elsewhere at him, a tap takes him up and a hold does nothing.
 	var have := _have_him(p)
-	# Held past a tap (a tap's the carry's: PlayerCarry.carry_tap_s), your hand's on his wound.
+	var aimed := not have and not packed and _looks_at_wound(p)
+	if e and _e_down == 0.0:
+		_e_on_wound = aimed  # (where the press began decides what it's for)
 	_e_down = _e_down + delta if e else 0.0
-	var tap_s := p.tuning.carry_tap_s if p.tuning else 0.35
-	var now := e and _e_down > tap_s and _by_wound(p) and not have
+	var now := e and not have and (_by_wound(p) if pressing else (_e_on_wound and aimed))
+	if p.carry and (aimed or now or (e and _e_on_wound)):
+		p.carry.claim_e()
+	if aimed and not e and not pressing:
+		_hint(String(data.get("press_hint", "Hold E: press on the wound")), 1.5)
 	if now != pressing:
 		pressing = now
 		if not phys.bleeds.is_empty():
 			phys.bleeds[0].hand = now
+		_kneel(p, now)
 		if now and pressed_s == 0.0:
 			_say(line("press", band))
 		if now and answer != "nod":
@@ -429,20 +503,104 @@ func _press_step(p: Player, delta: float, band: String) -> void:
 			_note("answer: nod (pressed the wound)")
 	if pressing:
 		pressed_s += delta
+		_hand_on_wound(p)
 		if not packed and pressed_s >= float((data.get("care", {}) as Dictionary).get("pack_s", 6.0)):
 			packed = true
 			phys.apply_pressure(&"abdomen", true)
 			_note("packed and bound")
 			_say(line("packed", band))
-			prompt("Packed and bound. E by his horse to take him in", 4.0)
+			prompt("Packed and bound. E by his horse to take him in, or tap E by him to carry him", 4.0)
+	_packing_bar(p)
 	# By his horse with him down or over your shoulder (#1630: the playtest carried him to it and E there
 	# let him down; it was lifting him again by the horse that did it): E puts him across the saddle.
+	var tap_s := p.tuning.carry_tap_s if p.tuning else 0.35
 	if e and not pressing and (not have or _e_down <= tap_s) and _by_horse(p):
 		_take_him_in()
-	elif e and not pressing and not have and _flat(p.global_position, _sheriff_at()) < 5.0 and t - _closer_t > 2.0 \
-			and (p.carry == null or p.carry.near_man() != sheriff):
+	elif e and not pressing and not have and not packed and _flat(p.global_position, _sheriff_at()) < 5.0 and t - _closer_t > 2.0 \
+			and (p.carry == null or p.carry.near_man() != sheriff) and not _by_wound(p):
 		_closer_t = t
-		prompt("Closer: kneel by his wound", 1.5)
+		_hint("Closer: kneel by him and look at his wound", 1.5)
+
+
+## Down on a knee by him while your hand's on his wound (#1845), up again after (Player.force_crouch).
+func _kneel(p: Player, on: bool) -> void:
+	p.kneeling = on
+	if on and p.weapon:
+		p.weapon.put_away()  # (both hands on him)
+	if not on and _hand != null and is_instance_valid(_hand):
+		_hand.visible = false
+
+
+## Your hand on his wound while you press (#1845: "a hand on it"): the painted hand your guns are held
+## in (HeldHand), its palm flat on his belly, its fingers along him, under your view.
+var _hand: HeldHand
+
+
+func _hand_on_wound(p: Player) -> void:
+	if p.camera == null or not p.is_inside_tree():
+		return
+	if _hand == null or not is_instance_valid(_hand):
+		_hand = HeldHand.new(true)
+		_hand.name = "HandOnWound"
+		p.camera.add_child(_hand)
+		_hand.shoulder = Vector3(0.2, -0.22, 0.1)
+		for f: String in HeldHand.FINGERS:
+			_hand.grasp(f, 0.12)
+	_hand.visible = true
+	var at := _wound_at()
+	var belly := sheriff.parts.get(&"abdomen") as Node3D
+	# Palm (-X in hand space) down onto him, fingers (-Z) across him from your side, the thumb (+Y) toward
+	# his head: in the world, then into the camera's space.
+	var down := Vector3.DOWN
+	var head := (belly.global_basis.y if belly else Vector3.FORWARD)
+	head.y = 0.0
+	head = head.normalized() if head.length() > 0.01 else Vector3.FORWARD
+	var across := at - p.global_position
+	across.y = 0.0
+	across = across.normalized() if across.length() > 0.01 else -head.cross(Vector3.UP)
+	across = (across - head * across.dot(head)).normalized()
+	var x := -down
+	var z := -across
+	var y := z.cross(x).normalized()
+	var on := Transform3D(Basis(x, y, z).orthonormalized(), at + Vector3.UP * 0.1 - across * 0.06)
+	_hand.global_transform = on
+
+
+## How far the packing's come while you press (#1845: the 6 s of pressure didn't read): a bar under
+## the line, filling to `pack_s`, gone once he's packed or you let go.
+var _bar: ProgressBar
+var _bar_layer: CanvasLayer
+
+
+func _packing_bar(p: Player) -> void:
+	var show := pressing and not packed
+	if not show and _bar == null:
+		return
+	if _bar == null:
+		_bar_layer = CanvasLayer.new()
+		_bar_layer.layer = 80
+		add_child(_bar_layer)
+		_bar = ProgressBar.new()
+		_bar.name = "Packing"
+		_bar.show_percentage = false
+		_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		_bar.custom_minimum_size = Vector2(260, 10)
+		_bar.position = Vector2(-130, -150)
+		_bar.modulate = Color(0.9, 0.82, 0.68, 0.85)
+		_bar_layer.add_child(_bar)
+		var label := Label.new()
+		label.text = "Packing the wound"
+		label.position = Vector2(0, -24)
+		label.add_theme_font_size_override(&"font_size", 16)
+		_bar.add_child(label)
+	_bar_layer.visible = show
+	_bar.max_value = float((data.get("care", {}) as Dictionary).get("pack_s", 6.0))
+	_bar.value = pressed_s
+
+
+## The packing's share done (the tests, the bar).
+func packing() -> float:
+	return clampf(pressed_s / maxf(float((data.get("care", {}) as Dictionary).get("pack_s", 6.0)), 0.01), 0.0, 1.0)
 
 
 # --- Taking him in (the stand-in card) -------------------------------------------------------------
@@ -480,6 +638,8 @@ func _take_him_in() -> void:
 	pressing = false
 	if not phys.bleeds.is_empty():
 		phys.bleeds[0].hand = false
+	if player():
+		_kneel(player(), false)
 	trip_m = trip_metres()
 	var tr: Dictionary = data.get("trip", {})
 	trip_s = float(tr.get("load_s", 60.0)) + trip_m / float(tr.get("lead_mps", 1.3))
@@ -573,7 +733,7 @@ var _made_cot: Node
 
 
 func _doctor_step() -> void:
-	var dt := (t - _doc_t) / pace
+	_doctor_follow()
 	if _doc_said == 0 and t - _doc_t > 0.2:
 		# His body laid down where they set him: the hole and the blood as on the road, the bandage.
 		for w: Dictionary in _wounds_seen:
@@ -583,27 +743,130 @@ func _doctor_step() -> void:
 			phys.treated.emit(&"pressure", &"abdomen")
 		sheriff.go_limp()
 		_doc_said = 1
-	elif _hold_broken and _doc_said in [1, 2, 3]:
-		_doc_said = 3
-		_doc_t = t - 12.0 * pace - 0.01  # (no more words: on to getting him in)
-	elif _doc_said == 1 and dt > 1.5 and (not carried_in or dt > 8.0 or doctor == null or not is_instance_valid(doctor) \
-			or _flat(doctor.global_position, _sheriff_at()) < 1.8):
+		_doc_t = t
+		return
+	if _hold_broken and _doc_said in [1, 2, 3]:
+		_doc_said = 4  # (no more words: on to getting him in)
+		_to_take_in()
+		return
+	# He speaks of the wound only once he's beside the man (#1845, Sean: "between the door and the cot, the
+	# doctor's distance to the sheriff falls under ~1.5 m before he says anything about the wound"); a
+	# doctor who can't get to him (a way blocked) speaks after `doctor_wait_s`, and it's noted.
+	var near := doctor_near()
+	var waited := t - _doc_t > float(data.get("doctor_wait_s", 20.0)) * maxf(pace, 0.25)
+	if _doc_said == 1 and (near or waited) and said_all():
 		_doc_said = 2
-		if carried_in:
-			_doc_t = t - 1.5 * pace  # (the rest timed from his first word, however long he took to come)
-		speak(doctor, line("doctor", _doc_band))
+		if not near:
+			_note("the doctor speaks from %.1f m (couldn't get to him)" % doctor_dist())
+		_doctor_looks()
+		_line(doctor, line("doctor", _doc_band))
 		_note("doctor: " + _doc_band)
-	elif _doc_said == 2 and dt > 7.5:
+	elif _doc_said == 2 and said_all() and (near or waited):
 		_doc_said = 3
-		speak(doctor, line("doctor_after", care))
-	elif _doc_said == 3 and dt > 12.0:
+		_doctor_looks()
+		_line(doctor, line("doctor_after", care))
+	elif _doc_said == 3 and said_all():
 		_doc_said = 4
-		_in_t = 0.0
-		_unseen_t = 0.0
-		state = &"take_in"
-		_note("-> take_in")
-		var ti: Dictionary = data.get("take_in", {})
-		prompt(String(ti.get("prompt", "")), float(ti.get("prompt_s", 6.0)))
+		_to_take_in()
+
+
+## The doctor's lines said: he's to be got in. He goes ahead to his door and holds it (#1845); the prompt
+## says what's yours to do.
+func _to_take_in() -> void:
+	_in_t = 0.0
+	_unseen_t = 0.0
+	state = &"take_in"
+	_note("-> take_in")
+	_doctor_leads()
+	var ti: Dictionary = data.get("take_in", {})
+	var key := "prompt_carried" if _have_him(player()) else "prompt"
+	prompt(String(ti.get(key, ti.get("prompt", ""))), float(ti.get("prompt_s", 6.0)))
+
+
+## The doctor from the sheriff (flat m; INF with no doctor), and whether he's by him (`doctor_near_m`).
+func doctor_dist() -> float:
+	if doctor == null or not is_instance_valid(doctor) or sheriff == null or not is_instance_valid(sheriff):
+		return INF
+	return _flat(doctor.global_position, _sheriff_at())
+
+
+func doctor_near() -> bool:
+	return doctor_dist() <= float(data.get("doctor_near_m", 1.5))
+
+
+## The doctor's eyes on the wound as he speaks of it.
+func _doctor_looks() -> void:
+	if doctor != null and is_instance_valid(doctor) and sheriff != null and is_instance_valid(sheriff):
+		doctor.face(_wound_at())
+
+
+## Where the doctor goes, kept on the sheriff as he is now (#1845, Sean's play: he walked to where the
+## sheriff had lain, crouched over nothing, the sheriff on your shoulder): on the ground, he kneels by
+## him (FetchHelp's `tend`); over your shoulder, he stands before you at him. Called each tick till he
+## leads the way in; a new spot only once the old's off by `REAIM_M`.
+var _doc_leading := false
+const REAIM_M := 0.6
+
+
+func _doctor_follow() -> void:
+	if _doc_leading or doctor == null or not is_instance_valid(doctor) or sheriff == null or not is_instance_valid(sheriff):
+		return
+	var brain := doctor.get_node_or_null(^"Brain") as CivilianBrain
+	if brain == null:
+		return
+	var at := _sheriff_at()
+	var p := player()
+	var spot := at
+	if _have_him(p):
+		var from := doctor.global_position - p.global_position
+		from.y = 0.0
+		var fwd := p.get_forward()
+		fwd.y = 0.0
+		# Before you, at your right shoulder where he hangs (PlayerCarry.shoulder_xform): near enough to see to him.
+		var right := fwd.normalized().cross(Vector3.UP)
+		var way := from.normalized() if from.length() > 0.3 else fwd.normalized()
+		spot = p.global_position + way * 0.75 + right * 0.25
+		brain.rest_pose = &"stand"
+	else:
+		var from := doctor.global_position - at
+		from.y = 0.0
+		spot = at + (from.normalized() if from.length() > 0.1 else Vector3.BACK) * 0.85
+		brain.rest_pose = &"tend"
+	spot.y = at.y if not _have_him(p) else p.global_position.y
+	if doctor_target == Vector3.INF or Vector2(spot.x - doctor_target.x, spot.z - doctor_target.z).length() > REAIM_M:
+		brain.go_to(spot, at)
+		doctor_target = spot
+
+
+## Where the doctor was last sent (the tests: it's by the sheriff as he is now).
+var doctor_target := Vector3.INF
+
+
+## Ahead of you to his door, holding it: a step in, to the side of the way through, facing out.
+func _doctor_leads() -> void:
+	if doctor == null or not is_instance_valid(doctor) or _doc_stand_in or valley == null or valley.folk == null:
+		return
+	var brain := doctor.get_node_or_null(^"Brain") as CivilianBrain
+	var place := StringName(String(data.get("doctor_lot", "doctor")))
+	var bs: Variant = street.get(&"buildings") if street else null
+	var b: Node3D = (bs as Dictionary).get(String(place)) if bs is Dictionary else null
+	if brain == null or b == null or not valley.folk.places.has(place):
+		return
+	var door := valley.folk.places.at(place)
+	var into := b.global_basis.z
+	into.y = 0.0
+	into = into.normalized()
+	var side := into.cross(Vector3.UP).normalized()
+	var spot := door + into * float(data.get("hold_in_m", 1.4)) + side * float(data.get("hold_side_m", 0.8))
+	spot.y = valley.folk.floor_under(spot.x, spot.z, door.y + 1.0)
+	_doc_leading = true
+	var you := player()
+	if you and you.carry:
+		you.carry.door_open_for = place  # (E in his doorway lays the sheriff down, not another bang)
+	brain.rest_pose = &"stand"
+	brain.go_to(spot, door - into * 3.0 + Vector3.UP * 1.5)
+	doctor_target = spot
+	_note("the doctor leads the way in")
 
 
 ## The scene's hold at the doctor's (SceneHold, #1069): the sheriff where he lies is its mark (the
@@ -641,9 +904,10 @@ func _call_doctor(to: Vector3, stand_in: Vector3) -> HumanBody:
 			brain.reaction.forget()
 		brain.chores = []
 		brain.chore = null
-		var from := doc.global_position - to
-		from.y = 0.0
-		brain.go_to(to + (from.normalized() if from.length() > 0.1 else Vector3.BACK) * 1.1, to)
+	doctor = doc
+	doctor_target = Vector3.INF  # (sent by `_doctor_follow`, to the man as he is)
+	_doc_leading = false
+	_doctor_follow()
 	return doc
 
 
@@ -671,14 +935,36 @@ func _take_in_step(delta: float) -> void:
 		_taken_inside(&"doctor")
 
 
-## He's in: the end card, and the road's man handed to the town.
+## He's in. Carried in by you: the doctor turns to you and says his last (`doctor_done`: come back
+## tonight), read before the card (#1845: it flashed past as the card went). Then the end card, waiting
+## for a key that goes on (never the retry), and under it the road's man handed to the town.
 func _taken_inside(by: StringName) -> void:
 	taken_in_by = by
 	_note("taken in (%s)" % by)
-	var end := "end_carried" if carried_in else "end"
-	card(String((data.get("cards", {}) as Dictionary).get(end, "%s")).replace("%s", care), 6.0 * pace)
-	_hand_in()
 	_release_hold()
+	state = &"in"
+	var p := player()
+	if doctor != null and is_instance_valid(doctor) and p != null and doctor.physiology.can_speak():
+		doctor.face(p.global_position + Vector3.UP * 1.5)
+		_line(doctor, line("doctor_done", care))
+	else:
+		_end_card()
+
+
+func _end_card() -> void:
+	if done:
+		return
+	var you := player()
+	if you and you.carry:
+		you.carry.door_open_for = &""
+	var cards: Dictionary = data.get("cards", {})
+	var end := "end_carried" if carried_in else "end"
+	var text := String(cards.get(end, "%s")).replace("%s", care)
+	var next := String(data.get("next", ""))  # (#1847's notebook will say it too: one place for it)
+	if next != "":
+		text += "\n\n" + next
+	card(text, 6.0 * pace, true)
+	_hand_in()
 	_end(care)
 
 
@@ -865,9 +1151,12 @@ func _doctor_out() -> void:
 	if not phys.bleeds.is_empty():
 		phys.bleeds[0].hand = false
 	var p := player()
-	if p and p.carry:
+	if p:
+		_kneel(p, false)
+	# (Still on your shoulder, if he was: #1845, the scene let him down for you and you took him up again,
+	# and the doctor went to where he'd been put down. He comes to him wherever he is: `_doctor_follow`.)
+	if p and p.carry and p.carry.carrying(sheriff):
 		trip_m = p.carry.dragged_m
-		p.carry.drop()
 	var to := _sheriff_at()
 	doctor = _call_doctor(to, _doctor_front())
 	loss_at_doctor = phys.blood_loss()
@@ -890,6 +1179,8 @@ func _leave(died: bool) -> void:
 	pressing = false
 	if not phys.bleeds.is_empty():
 		phys.bleeds[0].hand = false
+	if player():
+		_kneel(player(), false)
 	_note("left him" + (" (dead)" if died else ""))
 	var found_after := float((data.get("left", {}) as Dictionary).get("found_after_s", 1500.0))
 	run_body(phys, found_after)
@@ -916,7 +1207,7 @@ func _end(final_care: String) -> void:
 		sheriff.queue_free()  # carried off by the freighter
 		sheriff = null
 	if final_care == LEFT:
-		card(String((data.get("cards", {}) as Dictionary).get("end_left", "left him")), 5.0 * pace)
+		card(String((data.get("cards", {}) as Dictionary).get("end_left", "left him")), 5.0 * pace, true)
 	_day_clock()
 	_finish(&"done")
 
@@ -957,17 +1248,27 @@ func _evening_cue() -> void:
 		Cues.tell(p, "evening", "alone", clock())
 
 
-## Enter afterwards (or held 1.5 s any time): start again from dawn.
+## Start again from dawn (#1845: Sean read the end card after a good take-in, pressed Enter to go on and
+## was back at Harlan's): only a lost try is offered it, Enter once it's over with him left on the road
+## ("start the opening again" on its card), or Enter held 1.5 s while he's still on the road. Once he's
+## in the doctor's hands, no key starts it again.
 func _retry_step(delta: float) -> void:
 	if not InputMap.has_action(&"mission_retry"):
 		return
 	if Input.is_action_pressed(&"mission_retry"):
 		_retry_hold += delta
-		if (done and t - _end_t > 1.0) or _retry_hold >= 1.5:
+		if retry_open() and ((done and t - _end_t > 1.0) or (not done and _retry_hold >= 1.5)):
 			_retry_hold = -INF
 			restart()
 	else:
 		_retry_hold = 0.0
+
+
+## Whether the retry's offered now: a lost try (left him), or still on the road.
+func retry_open() -> bool:
+	if done:
+		return left_him and care == LEFT
+	return state == &"road" and not taken
 
 
 ## Take it all back and start again (the same scene, from dawn; the story as it was when it began).
@@ -1025,12 +1326,15 @@ func reset() -> void:
 		valley.folk.release(&"dying_sheriff")
 		sheriff = null
 	_let_doctor_go()
-	for n in [sheriff, horse, _made_cot]:
+	for n in [sheriff, horse, _made_cot, _hand]:
 		if is_instance_valid(n):
 			(n as Node).queue_free()
 	var p := player()
 	if p:
 		p.input_enabled = true
+		p.kneeling = false
+		if p.carry:
+			p.carry.door_open_for = &""
 	_day_clock()
 	sheriff = null
 	doctor = null

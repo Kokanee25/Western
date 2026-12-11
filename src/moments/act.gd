@@ -18,6 +18,20 @@ var _card_layer: CanvasLayer
 var _card_label: Label
 var _card_left := 0.0
 var _player: Player
+## Cards this many times as long (an act's `pace`: the tests run them quicker).
+var read_pace := 1.0
+## The card up waits for a key once it's been read (#1845: the end card went before Sean could read it,
+## and Enter on it started the opening again): any key, a click or a pad's button goes on, never the
+## retry. Unattended (a run, the bridge), it goes after CARD_WAIT_MAX_S.
+var _card_wait := false
+var _card_up_s := 0.0
+var _card_hint: Label
+## A key goes on only once the card's been up this long (not the key that was down as it came up).
+const CARD_KEY_AFTER_S := 1.0
+const CARD_WAIT_MAX_S := 90.0
+const CARD_HINT := "(any key: go on)"
+## The last card was put away by a key (the tests).
+var card_keyed := false
 
 
 func player() -> Player:
@@ -85,8 +99,9 @@ func prompt(text: String, seconds := 2.0, hold := false) -> void:
 
 
 ## A typed card: the screen goes black with a line for `seconds` (a stand-in for what isn't built:
-## a ride, a wait, a time later).
-func card(text: String, seconds := 4.0) -> void:
+## a ride, a wait, a time later), and at least as long as it takes to read (#1845:
+## FaceSpeech.read_seconds). `wait`: once read, it stays till a key goes on (CARD_HINT shows then).
+func card(text: String, seconds := 4.0, wait := false) -> void:
 	if _card_layer == null:
 		_card_layer = CanvasLayer.new()
 		_card_layer.layer = 90
@@ -104,9 +119,22 @@ func card(text: String, seconds := 4.0) -> void:
 		_card_label.add_theme_color_override(&"font_color", Color(0.93, 0.88, 0.78))
 		_card_label.add_theme_font_size_override(&"font_size", 26)
 		black.add_child(_card_label)
+		_card_hint = Label.new()
+		_card_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		_card_hint.position.y -= 80.0
+		_card_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_card_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_card_hint.add_theme_color_override(&"font_color", Color(0.75, 0.7, 0.6))
+		_card_hint.add_theme_font_size_override(&"font_size", 18)
+		_card_hint.text = CARD_HINT
+		black.add_child(_card_hint)
 	_card_label.text = text
 	_card_layer.visible = true
-	_card_left = seconds
+	_card_left = maxf(seconds, FaceSpeech.read_seconds(text) * read_pace)
+	_card_wait = wait
+	_card_up_s = 0.0
+	_card_hint.visible = false
+	card_keyed = false
 	_note("card: " + text)
 	# Logged as the screen's lines are (the bridge's `events`): #979's blind playtest, drawn at a frame
 	# a second, never saw a ride's card and read each join as a jump.
@@ -131,12 +159,47 @@ func ride_refusal() -> String:
 	return String(no) if (no is String or no is StringName) and String(no) != "" else "Not now: there's something here to see through."
 
 
-## The card's own clock (call each tick).
+## The card's own clock (call each tick): read, it goes, or waits for a key (`wait`).
 func card_step(delta: float) -> void:
+	if not card_up():
+		return
+	_card_up_s += delta
 	if _card_left > 0.0:
 		_card_left -= delta
-		if _card_left <= 0.0 and _card_layer:
+		if _card_left > 0.0:
+			return
+		_card_left = 0.0
+		if not _card_wait:
 			_card_layer.visible = false
+			return
+		_card_hint.visible = true
+		_card_waited = 0.0
+	_card_waited += delta
+	if _card_waited > CARD_WAIT_MAX_S * read_pace:
+		_card_layer.visible = false
+		_note("card: nobody went on (%.0f s)" % _card_waited)
+
+
+var _card_waited := 0.0
+
+
+## A key on a waiting card (`wait`): it goes on (read or not, once it's been up CARD_KEY_AFTER_S),
+## and the key's spent on it. Which key it was is the act's to read (`Input`): nothing here restarts
+## anything. A card that doesn't wait is only timed (a walk's W doesn't put it away).
+func _input(event: InputEvent) -> void:
+	if not card_up() or not _card_wait or _card_up_s < CARD_KEY_AFTER_S * minf(read_pace, 1.0):
+		return
+	var key := (event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo) \
+			or (event is InputEventMouseButton and (event as InputEventMouseButton).pressed) \
+			or (event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed)
+	if not key:
+		return
+	_card_layer.visible = false
+	_card_left = 0.0
+	card_keyed = true
+	_note("card: put away by a key")
+	if is_inside_tree():
+		get_viewport().set_input_as_handled()
 
 
 ## Set a story fact, stamped with the clock's day and hour.

@@ -28,6 +28,9 @@ var burden := 1.0
 var can_sprint := true
 var can_jump := true
 var force_crouch := false
+## Down on a knee for something in your hands (#1845: pressing the sheriff's wound): a crouch nothing
+## else resets (PlayerWounds sets `force_crouch` each tick from your legs).
+var kneeling := false
 var is_crouching := false
 ## Flat on your belly (#737; is_crouching is true too): under a high boardwalk, a wagon, a low
 ## gap. `force_crawl` holds you there (the dev bridge, tests).
@@ -432,7 +435,7 @@ func _physics_step(delta: float) -> void:
 		# A man over your shoulder: a walk, no run, no jump (PlayerCarry).
 		wants_run = false
 		wants_jump = false
-	wants_crouch = wants_crouch or force_crouch or (shove != null and shove.slipped())
+	wants_crouch = wants_crouch or force_crouch or kneeling or (shove != null and shove.slipped())
 	var wants_crawl := force_crawl or (input_enabled and _crawl_toggled)
 
 	# On the floor where your chair went from under you: still a moment (PlayerSeat).
