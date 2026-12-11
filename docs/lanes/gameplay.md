@@ -88,6 +88,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667, noisy: #924,
   #1815); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a `route_to_point` or `Cover.find`
   in a tick goes stepped (`step_shared`); the soak's "stuck" reads `tactic == MOVING`; the Windows smoke uses `7z`.
+- **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667); red opens
+  `nightly red`. The town soak's node rule leaves the rubble out (#1366). Trap: a `.gdignore` drops its folder from the pack.
+  Saloon B's gate (#1867): its scale is `yardstick.gd` (fixed work, not the game's people). A spike: the gate names
+  the slowest outlaw tick and his decision; `test_brain_tick_work` caps a tick's asks. Soak "stuck" = `tactic == MOVING`.
+  The Windows smoke unpacks with `7z` (the runner image has no `unzip`, #1815).
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule, pushes only with `PR_BOT_TOKEN`
   (else asks the session); pr_red sweeps held/green-unmerged PRs.
 - **The plugin's .so** (#1732): the GPU pod and release are built in `ubuntu:22.04` (`max-glibc`).
