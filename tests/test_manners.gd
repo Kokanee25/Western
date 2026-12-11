@@ -146,7 +146,7 @@ func test_it_sticks_the_next_day_and_through_a_save() -> void:
 	t.close()
 	t = Run.make(7, self)
 	t.set_clock(3, 20.6)
-	Run.restore(t, snap, [])
+	Run.restore(t, snap)
 	t.place_all()
 	_put(&"earl", area)
 	_harlan_to(area)

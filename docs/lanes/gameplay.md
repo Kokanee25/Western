@@ -49,7 +49,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   E at a bed (group `beds`: spec `use: sleep` points) sleeps to 06:00 and saves (`PlayerSleep`); `ContinueCard` at a
   plain start; `load_slot` reloads with it. A hurt man indoors stays hurt (`ValleyFolk.kept`, run on by the clock;
   can't stand: laid up; dead in there: `died_indoors`). A kit prop's contents are kept (`contents`: level, let go;
-  a barrel knocked over whole loads shut, #1315). Open: the doctor doesn't tend a laid-up man; Harlan's bed (#1126).
+  a barrel knocked over whole loads shut, #1315). A load goes on as carried on (#1430: the lab's
+  `--save-check=3:40 --seeds=1-3` all `same`). Open: the doctor doesn't tend a laid-up man; Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.
@@ -107,4 +108,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   takes over its `class_name`: keep backups outside the project.
 - Valley tests at night: `-- --no-murder`; a rifle drawn on Main Street sets the gang off (use the rope range).
 - `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
+  Drawn valley: `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json`, ~14 GB: here only with swap, and the container restarts
+  after ~30 min (#1734): a drawn blind critic needs a bigger box or a GPU.
 - **The Colt in first person** (#1455, `docs/briefs/fp-view.md`): dials in `RevolverViewmodel`, `HandModel`; #1570 waits on Sean.

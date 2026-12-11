@@ -132,7 +132,9 @@ func test_sleep_saves_wakes_at_dawn_and_loads_the_same() -> void:
 	_same(a.story, b.story, "the story")
 	_same(a.clock, b.clock, "the clock", 1e-3, [], 0.01)
 	_same(a.player, b.player, "you", 0.05, [], 0.01)
-	_same(a.folk, b.folk, "the town's day and its news", 1e-3, ["frame", "last_frame", "body"])
+	_same(a.folk, b.folk, "the town's day and its news", 1e-3, ["frame", "last_frame", "body", "ran"])
+	# The folk's clock (#1430) is put back, then runs on the frames since the load.
+	check(absf(float(b.folk.get("ran", -1.0)) - float(a.folk.get("ran", 0.0))) < 1.0, "the folk's clock comes back (%s / %s)" % [a.folk.get("ran"), b.folk.get("ran")])
 	_same(a.blood, b.blood, "the blood")
 	check_eq(b.people.keys().size(), a.people.keys().size(), "the same people are in the world")
 	for id: StringName in a.people:
