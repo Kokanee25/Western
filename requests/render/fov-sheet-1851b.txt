@@ -1,0 +1,95 @@
+# #1851: the field-of-view sheet: player-eye views at 75/65/60/55 degrees vertical, 1920x1080 (experiments/fov/README.md).
+# Round 2: the street, the card table, the bar room and the sheriff again (round 1: nobody out, the stand-in guest not drawn, the door jamb, a post).
+@start --size=1920x1080 --game-args=--world=valley
+world
+weapon none
+time 10
+wait 20
+# 3. Main Street looking west down it: three townsfolk held at 5, 10 and 15 m
+fov_hold storekeeper -33 0.2 -0.5 -28 1 -2
+fov_hold store_wife -38 0.2 -4.5 -28 1 -2
+fov_hold landlady -43 0.2 1.5 -28 1 -2
+goto -28 0.2 -2 270
+look -38 1.4 -2
+wait 1
+fov_hud off
+fov 75
+wait 0.3
+screenshot $OUT/fov/street_75.png
+fov 65
+wait 0.3
+screenshot $OUT/fov/street_65.png
+fov 60
+wait 0.3
+screenshot $OUT/fov/street_60.png
+fov 55
+wait 0.3
+screenshot $OUT/fov/street_55.png
+fov 75
+fov_hold storekeeper over
+fov_hold store_wife over
+fov_hold landlady over
+time 20.5
+wait 20
+# 5. the bar room from a step inside its front door
+goto 8.9 1.16 -11.4 0
+look 14 2.2 -17
+wait 1
+fov_hud off
+fov 75
+wait 0.3
+screenshot $OUT/fov/barroom_75.png
+fov 65
+wait 0.3
+screenshot $OUT/fov/barroom_65.png
+fov 60
+wait 0.3
+screenshot $OUT/fov/barroom_60.png
+fov 55
+wait 0.3
+screenshot $OUT/fov/barroom_55.png
+fov 75
+# 2. a man across the card table, seated: you in the north chair, the townsman sat in the south
+sit n
+fov_seat townsman s
+wait 2
+look 11.19 2.3 -16.51
+wait 1
+fov_hud off
+fov 75
+wait 0.3
+screenshot $OUT/fov/cards_75.png
+fov 65
+wait 0.3
+screenshot $OUT/fov/cards_65.png
+fov 60
+wait 0.3
+screenshot $OUT/fov/cards_60.png
+fov 55
+wait 0.3
+screenshot $OUT/fov/cards_55.png
+fov 75
+stand
+fov_hold townsman over
+# 4. the sheriff on the road, from 4 m, from the road's west side
+moment the_sheriff
+wait 5
+goto 525 -5 124.5 90
+ans_close sheriff 4
+look sheriff head
+wait 1
+fov_hud off
+fov 75
+wait 0.3
+screenshot $OUT/fov/sheriff_75.png
+fov 65
+wait 0.3
+screenshot $OUT/fov/sheriff_65.png
+fov 60
+wait 0.3
+screenshot $OUT/fov/sheriff_60.png
+fov 55
+wait 0.3
+screenshot $OUT/fov/sheriff_55.png
+fov 75
+@stop
