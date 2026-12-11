@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Runs ON the Runpod pod (tools/gpu/runpod_job.py copies it to /job and runs it over SSH, #1411).
+# `pod_job.sh setup`: everything but the request (a live game, #1853: live_relay.py starts it).
 # /job/bundle.tar.zst: the project, imported, with its native plugin, and Godot at _godot/godot.
 # /job/request.txt: the job, in tools/lab_film.py's request format (see tools/gpu_render.py).
 # Out: /job/out (the request's files, replies.jsonl with each command's time, pod.txt: the GPU and
@@ -60,6 +61,13 @@ if [ -f /job/bundle.tar.zst ]; then
 	chmod +x "$GODOT"
 	echo "## godot"; "$GODOT" --version | tee -a "$OUT/pod.txt"
 	ls -d /job/game/.godot /job/game/addons/saltcreek_native/bin/*.so 2>&1 | tee -a "$OUT/pod.txt"
+	if [ "${1:-}" = "setup" ]; then
+		# A live game (#1853, live_relay.py): set up only; the relay starts the game with its bridge.
+		echo "## memory"; free -g | tee -a "$OUT/pod.txt"
+		grep -q "present: xvfb ok" "$OUT/pod.txt" || { say "no Vulkan surface"; exit 3; }
+		say "set up for a live game"
+		exit 0
+	fi
 	say "the request"
 	cd /job/game
 	LAB_FILM_OUT="$OUT" python3 tools/lab_film.py /job/request.txt
