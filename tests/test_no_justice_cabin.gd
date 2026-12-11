@@ -626,3 +626,31 @@ func test_your_gun_on_kett_waits_for_joes_ask() -> void:
 	await physics_frames(60 * 4)
 	var j := m.shack.global_transform.affine_inverse() * m.joe.global_position
 	check(absf(j.x - m.shack.width * 0.5) > 0.6 or j.z > 1.2, "stepped back, he's off the doorway (%.2f, %.2f)" % [j.x, j.z])
+
+
+## #1865 (the playtest walked all four sides of the shack for 2.5 min): the door's prompt says where it
+## is from you; off the front, it says round the front, again while you're lost, and Joe says so.
+func test_the_door_prompt_says_where_the_door_is() -> void:
+	var m := await _start()
+	if m == null:
+		return
+	var p := _player()
+	var shown: Array[String] = [String(p.wounds._message.text)]  # (said at the start, before this could listen)
+	var log_it := func(text: String) -> void: shown.append(text)
+	p.wounds.shown.connect(log_it)
+	check(m.state == &"barred", "barred (%s)" % m.result())
+	check(m.on_the_front(p.global_position), "set up in front of the door")
+	var first := shown.filter(func(s: String) -> bool: return s.begins_with("The red shirt's barred"))
+	check(not first.is_empty() and "in the middle of the front" in first[0] and " m off" in first[0], "the first prompt says where (%s)" % [first])
+	check(not first.is_empty() and "ahead of you" in first[0], "set up facing it: ahead of you (%s)" % [first])
+	# Behind the shack, facing away from it: lost.
+	var back := m.shack.global_transform * Vector3(m.shack.width * 0.5, 0.0, m.hideout.shack_depth + 6.0)
+	back.y = NoJusticeHideout._ground(back.x, back.z)
+	_put(back, back + (back - m.hideout._shack_door(0.0)))
+	said.clear()
+	var again := await wait_until(func() -> bool: return shown.any(func(s: String) -> bool: return s.begins_with("The door's round the front")), 60 * 10)
+	p.wounds.shown.disconnect(log_it)
+	check(again, "told again, from behind it: round the front (%s)" % [shown])
+	check(shown.any(func(s: String) -> bool: return s.begins_with("The door's round the front") and "behind you" in s), "and that it's behind you (%s)" % [shown])
+	check(_lines_of("joe").any(func(l: String) -> bool: return "front" in l), "Joe says so (%s)" % [_lines_of("joe")])
+	check(m.door_tells <= int(m.data.get("door_again_most", 3)) + 1, "not over and over (%d)" % m.door_tells)
