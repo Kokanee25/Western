@@ -6,7 +6,10 @@
   "corner": [0.65, 6.1],
   "joe_in": [1.35, 1.4],
   "joe_off_kett_m": 0.8,
-  "joe_back": [1.6, 0.8],
+  "joe_back": [0.7, 0.9],
+  "_joe_back": "#1848: inside the front wall, clear of the doorway (its middle at x 2.1), on the side Joe's on ([1.6, 0.8] stood him in the jamb and shut the player in).",
+  "drawn_after_ask_s": 1.2,
+  "_drawn_after_ask_s": "#1848: your gun on Joe or Kett answers only once Joe has asked, and this long after (s, x pace); Kett bound by you answers once the knife's out. In from the fight with the revolver still out, covering Kett as he gave up answered before the knife ('Take him.' from the doorway).",
   "barred_m": 7.0,
   "bar_kicks": 3.0,
   "door_kicks": 1.0,
@@ -61,7 +64,12 @@
     "mine": {"any": ["That was mine to take."]},
     "back_kett": {"any": ["They'll not keep me, Deputy. You know that, don't you?", "Fine country. Be a shame to leave it.", "Who learned you to tie a man like this? The Army?", "I've rode in worse company. Not a deal worse."]},
     "back_joe_kett": {"any": ["I can gag him."]},
-    "jail_kett": {"_doc": "no_justice.json jail.kett, as the cell door shuts (#1531: the arrest stopped on the card; Joe has no line here in the script)", "any": ["Couple of days, Deputy. That's all this is."]}
+    "jail_kett": {"_doc": "no_justice.json jail.kett, as the cell door shuts (#1531: the arrest stopped on the card; Joe has no line here in the script)", "any": ["Couple of days, Deputy. That's all this is."]},
+    "back_revenge": {"_doc": "no_justice.json back.revenge (new): once, on the way home", "any": ["Her mother'll ask me is it finished. I'll tell her it is."]},
+    "back_outside_ahead": {"_doc": "back.outside_ahead (new): you killed him outside", "any": ["Ride on ahead, Harlan."]},
+    "back_outside_mother": {"_doc": "back.outside_mother (new)", "any": ["Her mother'll ask who killed him. I'll tell her I did."]},
+    "back_murder_front": {"_doc": "back.murder_front (new)", "any": ["Ride in front of me."]},
+    "back_murder_home": {"_doc": "back.murder_home (new): where the camp's trail leaves the road; said as you set off (riding isn't built)", "any": ["I'm going home this way. Don't follow me."]}
   },
   "trust": {
     "_doc": "PROPOSED words for what each ending leaves (Joe's trust in you; the camp's in what was done for them).",
@@ -87,10 +95,19 @@
     "jail": "Walk him to the jail's door.",
     "revenge": "It's over. The bodies are left where they lie.",
     "murder": "It's over.",
-    "outside": "It's over. The red shirt's dead."
+    "outside": "It's over. The red shirt's dead.",
+    "next": "No Justice is over. Salt Creek will hear of it."
   },
   "cards": {
     "back": "You ride back to Salt Creek, Kett tied on his horse between you and Joe. %d minutes.",
     "jailed": "You lock Kett in a cell."
+  },
+  "endings": {
+    "_doc": "#1848 (Sean: shooting Kett, 'nothing happened'): each ending seen through. After its quiet (after_s), Joe's lines at the shack (`before`: beats of `lines`, each said once, turning to you), the ride home's card (riding isn't built, #478; the arrest has its own, cards.back, and the jail), you on Main Street before the jail with Joe by you (`joe_home`: gone home to the camp), his line in town (`in_town`), then `next` on the screen and the act done (nojustice.over). The cards' and next's words are this session's, PROPOSED; #1847's notebook reads the ending from nojustice.ending.",
+    "arrest": {"before": [], "next": "No Justice is over. Kett's in a cell; the town will hear who brought him in."},
+    "revenge": {"before": ["done"], "card": "You ride back to Salt Creek with Joe. He doesn't say much. %d minutes.", "in_town": ["back_revenge"], "next": "No Justice is over. The bodies are left at the hideout; the town will hear of it."},
+    "murder": {"before": ["murder", "back_murder_front", "back_murder_home"], "card": "You ride back to Salt Creek in front of Joe. Where the camp's trail leaves the road, he turns off for home. %d minutes.", "joe_home": true, "next": "No Justice is over. Joe's gone home; the town will hear of it."},
+    "outside": {"before": ["back_outside_mother"], "card": "You ride back to Salt Creek with Joe. %d minutes.", "next": "No Justice is over. The red shirt's dead; the town will hear of it."},
+    "outside_yours": {"before": ["mine", "back_outside_ahead"], "card": "You ride back to Salt Creek, Joe behind you. %d minutes.", "next": "No Justice is over. The red shirt's dead by your hand; the town will hear of it."}
   }
 }

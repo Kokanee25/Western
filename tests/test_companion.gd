@@ -320,3 +320,76 @@ func test_no_fire_into_you_down() -> void:
 	Events.shot_fired.disconnect(count)
 	check_eq(shots[0], 0, "no shots from Joe in 6 s with you down")
 	check(brain.target != player, "and he's done with you (%s)" % brain.describe())
+
+
+## #1848 (Sean: Joe's back always to you): his model's face is on his body's front (-Z, the way face()
+## and walk_to turn him), so a turn to you shows you his face.
+func test_his_face_is_on_his_front() -> void:
+	var rep := PeopleBodies.report(CompanionBrain.STAND_IN)
+	var eyes: Dictionary = rep.get("eyes", {})
+	check(eyes.has("left") and eyes.has("right"), "the stand-in's eyes are in his report (%s)" % [eyes.keys()])
+	if eyes.has("left"):
+		check(float(eyes.left[2]) < 0.0 and float(eyes.right[2]) < 0.0, "his eyes on his -Z side, his front (%s)" % [eyes])
+
+
+## #1848: standing by you he faces you (not where you look: with you looking at him that was his back
+## to you), and when you walk round him he turns to you.
+func test_by_you_he_faces_you() -> void:
+	player.global_position = Vector3.ZERO
+	joe.global_position = Vector3(0.0, 0.0, -2.6)
+	joe.rotation.y = 0.0  # (his front -Z: his back to you)
+	player.look_at(joe.global_position + Vector3.UP * 1.5)
+	await physics_frames(60 * 2)
+	var off := brain.off_facing(player.camera.global_position)
+	check(off < 30.0, "he's turned to you (%.0f deg off)" % off)
+	# You walk round behind where he was facing: he turns again.
+	player.global_position = Vector3(0.0, 0.0, -5.2)
+	player.look_at(joe.global_position + Vector3.UP * 1.5)
+	await physics_frames(60 * 2)
+	off = brain.off_facing(player.camera.global_position)
+	check(off < 30.0, "walked round him, he turns to you (%.0f deg off)" % off)
+
+
+## You walking at him, step by step at a walk (your velocity his cue).
+func _walk_at(dir: Vector3, seconds: float) -> void:
+	player.set_physics_process(false)
+	for i in int(seconds * 60.0):
+		player.velocity = dir * 1.4
+		player.global_position += dir * 1.4 / 60.0
+		await physics_frames(1)
+	player.velocity = Vector3.ZERO
+	player.set_physics_process(true)
+
+
+## #1848 (Sean: Joe stood in the cabin's doorway, and the doctor's, and shut you in): you walk at him
+## and he steps out of your way.
+func test_he_gives_way_when_you_walk_at_him() -> void:
+	player.global_position = Vector3.ZERO
+	joe.global_position = Vector3(0.1, 0.0, -2.0)
+	await physics_frames(10)
+	await _walk_at(Vector3.FORWARD, 1.4)
+	var side := absf(joe.global_position.x)
+	check(side > 0.75 or joe.global_position.z < player.global_position.z - 0.8, "out of your way (%.2f m off your line, z %.2f)" % [side, joe.global_position.z])
+
+
+## The same in a doorway: a wall across your way with a door's gap, Joe standing in it; you walk at him
+## and he's out of the doorway (through it ahead of you and aside, the jambs either side of him).
+func test_he_clears_a_doorway_you_walk_at() -> void:
+	for x: float in [-2.6, 2.6]:
+		var wall := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(4.2, 2.6, 0.2)
+		cs.shape = bx
+		wall.add_child(cs)
+		world.add_child(wall)
+		wall.global_position = Vector3(x, 1.3, -3.0)
+	player.global_position = Vector3(0.0, 0.0, 0.5)
+	joe.global_position = Vector3(0.05, 0.0, -3.0)
+	joe.rotation.y = 0.0
+	await physics_frames(10)
+	await _walk_at(Vector3.FORWARD, 1.6)
+	await physics_frames(60)
+	var j := joe.global_position
+	var in_door := absf(j.x) < 0.9 and absf(j.z + 3.0) < 0.6
+	check(not in_door, "Joe's out of the doorway (%.2f, %.2f)" % [j.x, j.z])
