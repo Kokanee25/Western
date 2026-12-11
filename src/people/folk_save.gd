@@ -39,7 +39,12 @@ func save_dict() -> Dictionary:
 			"overheard": vf.overheard.save_dict() if vf.overheard else {},
 			"drunk": vf.drunk.to_dict() if vf.drunk else {}, "law": vf.law.to_dict() if vf.law else {}, "happen": vf.happen.to_dict() if vf.happen else {},
 			"manners": vf.manners.to_dict() if vf.manners else {}, "notes": vf.notes.to_dict() if vf.notes else {},
-			"barks": vf.barks.to_dict() if vf.barks else {}}
+			"barks": vf.barks.to_dict() if vf.barks else {},
+			# What a load needs to go on as the day would have (#1430): the folk's clock (the stamps in
+			# the rounds, the barks and the drunk are on it), the run's seed (stays, the barks' timing),
+			# where each man is in his round, how far each talk set has got, how often each man spoke.
+			"ran": vf._ran, "run_seed": vf.run_seed, "legs": vf._legs.duplicate(true),
+			"said_n": vf._said_n.duplicate(), "said_by": vf._said_by.duplicate()}
 	# The holes told and held against you (#1495), only once there are any (an older save's shape kept).
 	if vf.holes and not (vf.holes.told.is_empty() and vf.holes.charged.is_empty()):
 		out["holes"] = vf.holes.save_dict()
@@ -51,31 +56,7 @@ func save_dict() -> Dictionary:
 func load_dict(d: Dictionary) -> void:
 	if not vf.daybook._ready_once():
 		vf.roster._prebuild()
-	vf.gone_for_good = (d.gone_for_good as Dictionary).duplicate()
-	vf.kept_out = (d.kept_out as Dictionary).duplicate()
-	vf._your_hands = int(d.hands)
-	if vf.news and not (d.get("news", {}) as Dictionary).is_empty():
-		vf.news.load_dict(d.news)
-	vf._news_day = int(d.get("news_day", -1))
-	if vf.regard:
-		vf.regard.load_dict(d.get("regard", {}))
-	if vf.overheard:
-		vf.overheard.load_dict(d.get("overheard", {}))
-	if vf.barks:  # an older save without it: nothing said or heard yet
-		vf.barks.from_dict(d.get("barks", {}))  # who's said and heard what today (#1426); before the drunk's own said_ever
-	if vf.drunk:
-		vf.drunk.from_dict(d.get("drunk", {}))
-	if vf.law:
-		vf.law.from_dict(d.get("law", {}))  # the jail's book (#1433)
-	if vf.happen:
-		vf.happen.from_dict(d.get("happen", {}))  # the thieves' tally, what happened (#993)
-	if vf.manners:
-		vf.manners.from_dict(d.get("manners", {}))  # who holds what manners against whom (#1274)
-	if vf.notes:
-		vf.notes.from_dict(d.get("notes", {}))
-	if vf.holes:
-		vf.holes.load_dict(d.get("holes", {}))  # the holes told and held against you (#1495)
-	vf.kept = (d.get("kept", {}) as Dictionary).duplicate(true)
+	load_minds(d)
 	vf.dead_out.clear()
 	for id: StringName in d.get("dead_out", {}):
 		var e: Dictionary = d.dead_out[id]
@@ -104,6 +85,46 @@ func load_dict(d: Dictionary) -> void:
 			st = &"in" if here.has(id) else &"out"
 		vf.state[id] = st
 	vf.book.rows = (d.book as Dictionary).duplicate(true)
+
+
+## The town's minds from a save (`load_dict`'s first half; the social lab's save check calls it too,
+## #1430): the news, regard, barks, the drunk, the law, manners, the folk's clock, rounds and talk.
+## A key an older save lacks loads as a fresh town has it.
+func load_minds(d: Dictionary) -> void:
+	if d.has("run_seed"):
+		vf.run_seed = int(d.run_seed)
+		if vf.room:
+			vf.room.rng.seed = 1157 + vf.run_seed
+	if d.has("ran"):
+		vf._ran = float(d.ran)  # the clock last_said, the legs and the drunk's times are stamped on
+	vf._legs = (d.get("legs", {}) as Dictionary).duplicate(true)
+	vf._said_n = (d.get("said_n", {}) as Dictionary).duplicate()
+	vf._said_by = (d.get("said_by", {}) as Dictionary).duplicate()
+	vf.gone_for_good = (d.gone_for_good as Dictionary).duplicate()
+	vf.kept_out = (d.kept_out as Dictionary).duplicate()
+	vf._your_hands = int(d.hands)
+	if vf.news and not (d.get("news", {}) as Dictionary).is_empty():
+		vf.news.load_dict(d.news)
+	vf._news_day = int(d.get("news_day", -1))
+	if vf.regard:
+		vf.regard.load_dict(d.get("regard", {}))
+	if vf.overheard:
+		vf.overheard.load_dict(d.get("overheard", {}))
+	if vf.barks:  # an older save without it: nothing said or heard yet
+		vf.barks.from_dict(d.get("barks", {}))  # who's said and heard what today (#1426); before the drunk's own said_ever
+	if vf.drunk:
+		vf.drunk.from_dict(d.get("drunk", {}))
+	if vf.law:
+		vf.law.from_dict(d.get("law", {}))  # the jail's book (#1433)
+	if vf.happen:
+		vf.happen.from_dict(d.get("happen", {}))  # the thieves' tally, what happened (#993)
+	if vf.manners:
+		vf.manners.from_dict(d.get("manners", {}))  # who holds what manners against whom (#1274)
+	if vf.notes:
+		vf.notes.from_dict(d.get("notes", {}))
+	if vf.holes:
+		vf.holes.load_dict(d.get("holes", {}))  # the holes told and held against you (#1495)
+	vf.kept = (d.get("kept", {}) as Dictionary).duplicate(true)
 
 
 ## The save's dead laid out again under their sheets, once their bodies lie as saved.

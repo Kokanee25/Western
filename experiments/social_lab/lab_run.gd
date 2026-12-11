@@ -63,30 +63,16 @@ static func snapshot(t: RefCounted) -> Dictionary:
 			"lab": {"rng": t.rng.state, "dead": t.dead.duplicate(true), "day": t.day, "steps": t.steps, "plan": t.scen.plan.duplicate(true),
 				"played": t.scen.played.duplicate(), "walk": t.today.get("walk", {}).duplicate(), "outsiders": t.scen._outsiders.keys(),
 				"jibed": t.scen._jibed_day, "known": t.checks.known.duplicate(true), "last_area": t._last_area.duplicate(),
-				"ages": t._ages.duplicate(), "heard_today": t.checks.heard_today.duplicate()},
-			# What the game's save leaves out, each to put back on its own to see which one a load misses.
-			"extra": {"legs": t.folk._legs.duplicate(true), "barks": t.folk.barks.to_dict(), "news_rng": t.folk.news._rng.state,
-				"said_n": t.folk._said_n.duplicate(), "run_seed": t.folk.run_seed, "news_said": t.folk.news._said.duplicate(),
-				"drunk": {"news_day": t.folk.drunk._news_day, "met": t.folk.drunk.met, "met_s": t.folk.drunk._met_s,
-					"away": t.folk.drunk._away, "last_jibe_s": t.folk.drunk.last_jibe_s}}}
+				"ages": t._ages.duplicate(), "heard_today": t.checks.heard_today.duplicate()}}
 
 
-## A fresh town given the snapshot as a load would (FolkSave.load_dict's calls for the minds; their
-## bodies are tokens, rebuilt), plus the `extras` named.
-static func restore(t: RefCounted, snap: Dictionary, extras: Array) -> void:
+## A fresh town given the snapshot as a load would (FolkSave.load_minds, the game's own; their bodies
+## are tokens, rebuilt).
+static func restore(t: RefCounted, snap: Dictionary) -> void:
 	StoryState.restore(snap.story)
 	var d: Dictionary = snap.folk
 	var f: ValleyFolk = t.folk
-	f.gone_for_good = (d.gone_for_good as Dictionary).duplicate()
-	f.kept_out = (d.kept_out as Dictionary).duplicate()
-	if not (d.get("news", {}) as Dictionary).is_empty():
-		f.news.load_dict(d.news)
-	f._news_day = int(d.get("news_day", -1))
-	f.regard.load_dict(d.get("regard", {}))
-	f.overheard.load_dict(d.get("overheard", {}))
-	f.drunk.from_dict(d.get("drunk", {}))
-	f.manners.from_dict(d.get("manners", {}))  # (#1274)
-	f.kept = (d.get("kept", {}) as Dictionary).duplicate(true)
+	f.saver.load_minds(d)  # the game's own load of the minds (#1430), not a copy of it
 	for id: Variant in d.state:
 		f.state[id] = d.state[id]
 	f.book.rows = (d.book as Dictionary).duplicate(true)
@@ -103,23 +89,6 @@ static func restore(t: RefCounted, snap: Dictionary, extras: Array) -> void:
 	t._last_area = (lab.last_area as Dictionary).duplicate()
 	t._ages = (lab.ages as Dictionary).duplicate()
 	t.checks.heard_today = (lab.heard_today as Dictionary).duplicate()
-	var x: Dictionary = snap.extra
-	if extras.has("legs"):
-		f._legs = (x.legs as Dictionary).duplicate(true)
-	if extras.has("barks"):
-		f.barks.from_dict(x.barks)
-	if extras.has("news_rng"):
-		f.news._rng.state = int(x.news_rng)
-	if extras.has("said_n"):
-		f._said_n = (x.said_n as Dictionary).duplicate()
-	if extras.has("news_said"):
-		f.news._said = (x.news_said as Dictionary).duplicate()
-	if extras.has("drunk"):
-		f.drunk._news_day = int(x.drunk.news_day)
-		f.drunk.met = bool(x.drunk.met)
-		f.drunk._met_s = float(x.drunk.met_s)
-		f.drunk._away = float(x.drunk.away)
-		f.drunk.last_jibe_s = float(x.drunk.last_jibe_s)
 
 
 ## What happened, step by step, to compare two towns by: the lines said and each man's news.
@@ -140,8 +109,8 @@ static func trace_of(t: RefCounted) -> String:
 
 
 ## Seed `s` run to day `d`'s step `k` (5:00 + k/4 h), saved; then on to the end of day d+1 both ways:
-## the same town carried on, and a fresh town loaded from the save (with each of the extras the game's
-## save leaves out, and with all of them). {first divergence by what was put back}.
+## the same town carried on, and a fresh town loaded from the game's save. {game_save: "same" or the
+## first divergence}.
 static func save_check(s: int, d: int, k: int, parent: Node) -> Dictionary:
 	var n := int(24.0 / Town.STEP_H)
 	var a := make(s, parent)
@@ -152,16 +121,15 @@ static func save_check(s: int, d: int, k: int, parent: Node) -> Dictionary:
 	var ta := _carry_on(a, d, k, n)
 	a.close()
 	var out := {"seed": s, "day": d, "step": k}
-	for extras: Array in [[], ["legs"], ["barks"], ["news_rng"], ["said_n"], ["news_said"], ["drunk"], ["legs", "barks", "news_rng", "said_n", "news_said", "drunk"]]:
-		var b := make(s, parent)
-		# The fresh town stands where the saved one did at the step's start (its day's begun, its plan given).
-		b.set_clock(d, 5.0 + k * Town.STEP_H)
-		b.today = {"day": d, "kind": String(b.folk.day_kind(d)), "events": [], "lines": [], "told": [], "people": {}, "moved": [], "odd": [], "fail": [],
-				"walk": snap.lab.walk}
-		restore(b, snap, extras)
-		var tb := _carry_on(b, d, k, n)
-		b.close()
-		out["+".join(extras) if not extras.is_empty() else "game_save"] = _diverge(ta, tb)
+	var b := make(s, parent)
+	# The fresh town stands where the saved one did at the step's start (its day's begun, its plan given).
+	b.set_clock(d, 5.0 + k * Town.STEP_H)
+	b.today = {"day": d, "kind": String(b.folk.day_kind(d)), "events": [], "lines": [], "told": [], "people": {}, "moved": [], "odd": [], "fail": [],
+			"walk": snap.lab.walk}
+	restore(b, snap)
+	var tb := _carry_on(b, d, k, n)
+	b.close()
+	out["game_save"] = _diverge(ta, tb)
 	return out
 
 
