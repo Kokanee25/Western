@@ -84,7 +84,8 @@ func test_read_screen_and_pause() -> void:
 	get_tree().root.size = size
 	check_eq(replies.size(), 5, "one answer a command")
 	var lines: Array = replies[1].screen.text
-	check(lines.any(func(e: Dictionary) -> bool: return e.text == "Packed and bound."), "the prompt is on screen: %s" % [lines])
+	# (#1845: lines stack under what's still being read, so the prompt may share its label with a man's call)
+	check(lines.any(func(e: Dictionary) -> bool: return String(e.text).split("\n").has("Packed and bound.")), "the prompt is on screen: %s" % [lines])
 	check(replies[2].paused and get_tree().paused == false, "pause answered (and was let go after)")
 	check(float(replies[3].screen.t) - float(replies[2].screen_t) < 0.05, "no screen time passes paused")
 
