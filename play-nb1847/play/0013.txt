@@ -1,0 +1,4 @@
+release move_forward
+release run
+turn 20
+wait 2

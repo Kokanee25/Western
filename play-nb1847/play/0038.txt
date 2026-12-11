@@ -1,0 +1,4 @@
+key T
+wait 1
+key T
+wait 1

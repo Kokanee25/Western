@@ -1,0 +1,9 @@
+{"cmd": "pause off", "ok": true, "paused": false, "screen_t": 35.7, "t": 67.77}
+{"cmd": "turn 45", "facing": 53.0, "ok": true, "pitch": 0.0, "t": 68.03}
+{"cmd": "wait 8", "ok": true, "t": 76.2}
+{"cmd": "screenshot /job/shots/0011/a.png", "ok": true, "path": "/job/shots/0011/a.png", "size": [960, 540], "t": 76.4}
+{"cmd": "wait 8", "ok": true, "t": 84.77}
+{"cmd": "screenshot /job/shots/0011/b.png", "ok": true, "path": "/job/shots/0011/b.png", "size": [960, 540], "t": 84.97}
+{"cmd": "screenshot /job/shots/0011/last.png", "ok": true, "path": "/job/shots/0011/last.png", "size": [960, 540], "t": 85.37}
+{"cmd": "read screen 30", "ok": true, "screen": {"log": [{"at": "middle", "from": "main", "overlapped": {}, "short": false, "shown_at": 0.03, "text": "Loading\u2026", "up_s": 2.39}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": false, "shown_at": 0.1, "text": "Dawn. A shot, a while back, from down by the East Road. North, past the ford.", "up_s": 7.0}, {"at": "top", "from": "notebook", "overlapped": {}, "short": false, "shown_at": 0.68, "text": "Notebook: Go and see. North, past the ford.   (J: read it)", "up_s": 8.34}], "size": [960, 540], "t": 53.63, "text": [], "world": []}, "t": 85.7}
+{"cmd": "pause on", "ok": true, "paused": true, "screen_t": 53.83, "t": 85.9}

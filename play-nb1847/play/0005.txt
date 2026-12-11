@@ -1,0 +1,4 @@
+turn -8
+wait 20
+screenshot w1
+wait 20

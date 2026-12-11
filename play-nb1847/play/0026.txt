@@ -1,0 +1,7 @@
+turn -55
+hold move_forward
+wait 3
+release move_forward
+screenshot a
+key E
+wait 3

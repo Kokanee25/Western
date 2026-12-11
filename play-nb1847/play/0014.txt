@@ -1,0 +1,5 @@
+turn 22
+hold move_forward
+wait 7
+release move_forward
+wait 1

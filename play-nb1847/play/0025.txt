@@ -1,0 +1,4 @@
+turn 60 30
+screenshot a
+turn 30
+screenshot b

@@ -1,0 +1,10 @@
+{"cmd": "pause off", "ok": true, "paused": false, "screen_t": 85.68, "t": 246.45}
+{"cmd": "release move_forward", "holding": ["run"], "ok": true, "t": 246.77}
+{"cmd": "turn 30", "facing": 36.0, "ok": true, "pitch": 0.0, "t": 246.95}
+{"cmd": "screenshot /job/shots/0006/a.png", "ok": true, "path": "/job/shots/0006/a.png", "size": [960, 540], "t": 247.12}
+{"cmd": "turn 30", "facing": 66.0, "ok": true, "pitch": 0.0, "t": 247.5}
+{"cmd": "screenshot /job/shots/0006/b.png", "ok": true, "path": "/job/shots/0006/b.png", "size": [960, 540], "t": 247.65}
+{"cmd": "turn -90", "facing": 336.0, "ok": true, "pitch": 0.0, "t": 248.05}
+{"cmd": "screenshot /job/shots/0006/last.png", "ok": true, "path": "/job/shots/0006/last.png", "size": [960, 540], "t": 248.22}
+{"cmd": "read screen 30", "ok": true, "screen": {"log": [{"at": "middle", "from": "main", "overlapped": {}, "short": false, "shown_at": 0.03, "text": "Loading\u2026", "up_s": 2.55}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": false, "shown_at": 0.1, "text": "Dawn. A shot, a while back, from down by the East Road. North, past the ford.", "up_s": 7.0}, {"at": "top", "from": "notebook", "overlapped": {}, "short": false, "shown_at": 4.97, "text": "Harlan, his book", "up_s": 2.31}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 4.97, "text": "Day 1\ntwenty past six in the morning", "up_s": 2.31}, {"at": "middle", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 4.97, "text": "Day 1, morning.\nDawn. A shot, a while back, from down by the East Road.\nGo and see. North, past the ford.", "up_s": 2.31}, {"at": "bottom", "from": "notebook", "overlapped": {}, "short": false, "shown_at": 4.97, "text": "J: close", "up_s": 2.31}, {"at": "top", "from": "notebook", "overlapped": {}, "short": false, "shown_at": 0.68, "text": "Notebook: Go and see. North, past the ford.   (J: read it)", "up_s": 8.67}], "size": [960, 540], "t": 87.78, "text": [], "world": []}, "t": 248.55}
+{"cmd": "pause on", "ok": true, "paused": true, "screen_t": 87.97, "t": 248.73}

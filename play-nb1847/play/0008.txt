@@ -1,0 +1,8 @@
+key M
+wait 1
+screenshot m
+key M
+key Tab
+wait 1
+screenshot tab
+key Tab

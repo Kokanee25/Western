@@ -1,0 +1,9 @@
+turn 8
+hold move_forward
+key Space
+wait 3
+key Space
+wait 2
+release move_forward
+screenshot a
+wait 1

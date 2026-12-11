@@ -1,0 +1,5 @@
+turn 45
+wait 8
+screenshot a
+wait 8
+screenshot b

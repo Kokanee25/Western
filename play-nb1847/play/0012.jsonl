@@ -1,0 +1,9 @@
+{"cmd": "pause off", "ok": true, "paused": false, "screen_t": 53.83, "t": 104.5}
+{"cmd": "turn -60", "facing": 353.0, "ok": true, "pitch": 0.0, "t": 104.78}
+{"cmd": "wait 10", "ok": true, "t": 114.95}
+{"cmd": "screenshot /job/shots/0012/a.png", "ok": true, "path": "/job/shots/0012/a.png", "size": [960, 540], "t": 115.13}
+{"cmd": "wait 10", "ok": true, "t": 125.48}
+{"cmd": "screenshot /job/shots/0012/b.png", "ok": true, "path": "/job/shots/0012/b.png", "size": [960, 540], "t": 125.68}
+{"cmd": "screenshot /job/shots/0012/last.png", "ok": true, "path": "/job/shots/0012/last.png", "size": [960, 540], "t": 126.1}
+{"cmd": "read screen 30", "ok": true, "screen": {"log": [{"at": "middle", "from": "main", "overlapped": {}, "short": false, "shown_at": 0.03, "text": "Loading\u2026", "up_s": 2.39}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": false, "shown_at": 0.1, "text": "Dawn. A shot, a while back, from down by the East Road. North, past the ford.", "up_s": 7.0}, {"at": "top", "from": "notebook", "overlapped": {}, "short": false, "shown_at": 0.68, "text": "Notebook: Go and see. North, past the ford.   (J: read it)", "up_s": 8.34}], "size": [960, 540], "t": 75.8, "text": [{"at": "bottom", "from": "player_wounds", "overlapped": {}, "px": 16, "rect": [368, 481, 224, 23], "shown_at": 75.15, "text": "Sheriff: \"Hold it! Who's that?\"", "up_s": 0.65}], "world": [{"from": "valley_markers/L_opening_site", "m": 21.9, "px": 10, "text": "Where Harlan finds the sheriff (the opening)"}]}, "t": 126.47}
+{"cmd": "pause on", "ok": true, "paused": true, "screen_t": 75.98, "t": 126.65}

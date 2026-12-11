@@ -1,0 +1,13 @@
+{"cmd": "pause off", "ok": true, "paused": false, "screen_t": 89.4, "t": 185.15}
+{"cmd": "turn 25 -15", "facing": 60.0, "ok": true, "pitch": -15.0, "t": 185.43}
+{"cmd": "hold move_forward", "holding": ["move_forward"], "ok": true, "t": 185.65}
+{"cmd": "wait 4", "ok": true, "t": 189.78}
+{"cmd": "release move_forward", "holding": [], "ok": true, "t": 190.03}
+{"cmd": "screenshot /job/shots/0015/a.png", "ok": true, "path": "/job/shots/0015/a.png", "size": [960, 540], "t": 190.27}
+{"cmd": "turn 60", "facing": 120.0, "ok": true, "pitch": -15.0, "t": 190.6}
+{"cmd": "screenshot /job/shots/0015/b.png", "ok": true, "path": "/job/shots/0015/b.png", "size": [960, 540], "t": 190.83}
+{"cmd": "turn 60", "facing": 180.0, "ok": true, "pitch": -15.0, "t": 191.18}
+{"cmd": "screenshot /job/shots/0015/c.png", "ok": true, "path": "/job/shots/0015/c.png", "size": [960, 540], "t": 191.37}
+{"cmd": "screenshot /job/shots/0015/last.png", "ok": true, "path": "/job/shots/0015/last.png", "size": [960, 540], "t": 191.75}
+{"cmd": "read screen 30", "ok": true, "screen": {"log": [{"at": "middle", "from": "main", "overlapped": {}, "short": false, "shown_at": 0.03, "text": "Loading\u2026", "up_s": 2.39}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": false, "shown_at": 0.1, "text": "Dawn. A shot, a while back, from down by the East Road. North, past the ford.", "up_s": 7.0}, {"at": "top", "from": "notebook", "overlapped": {}, "short": false, "shown_at": 0.68, "text": "Notebook: Go and see. North, past the ford.   (J: read it)", "up_s": 8.34}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": true, "shown_at": 75.15, "text": "Sheriff: \"Hold it! Who's that?\"", "up_s": 2.12}], "size": [960, 540], "t": 96.35, "text": [], "world": []}, "t": 192.1}
+{"cmd": "pause on", "ok": true, "paused": true, "screen_t": 96.57, "t": 192.32}

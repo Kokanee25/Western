@@ -1,0 +1,4 @@
+turn 180 0
+screenshot a
+nod
+wait 2

@@ -1,0 +1,50 @@
+{"cmd": "pause off", "ok": true, "paused": false, "screen_t": 849.47, "t": 2106.38}
+{"cmd": "key T", "key": "T", "ok": true, "t": 2107.0}
+{"cmd": "wait 5", "ok": true, "t": 2112.18}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2112.78}
+{"cmd": "wait 0.2", "ok": true, "t": 2113.2}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2113.77}
+{"cmd": "wait 5", "ok": true, "t": 2118.92}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2119.55}
+{"cmd": "wait 0.2", "ok": true, "t": 2119.98}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2120.65}
+{"cmd": "wait 5", "ok": true, "t": 2125.87}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2126.65}
+{"cmd": "wait 0.2", "ok": true, "t": 2127.12}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2127.9}
+{"cmd": "wait 5", "ok": true, "t": 2133.17}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2133.93}
+{"cmd": "wait 0.2", "ok": true, "t": 2134.4}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2135.33}
+{"cmd": "wait 5", "ok": true, "t": 2140.63}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2141.45}
+{"cmd": "wait 0.2", "ok": true, "t": 2141.98}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2142.9}
+{"cmd": "wait 5", "ok": true, "t": 2148.15}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2148.83}
+{"cmd": "wait 0.2", "ok": true, "t": 2149.3}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2150.02}
+{"cmd": "wait 5", "ok": true, "t": 2155.23}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2155.98}
+{"cmd": "wait 0.2", "ok": true, "t": 2156.4}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2157.18}
+{"cmd": "wait 5", "ok": true, "t": 2162.4}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2163.15}
+{"cmd": "wait 0.2", "ok": true, "t": 2163.55}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2164.13}
+{"cmd": "wait 5", "ok": true, "t": 2169.33}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2169.88}
+{"cmd": "wait 0.2", "ok": true, "t": 2170.27}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2170.78}
+{"cmd": "key T", "key": "T", "ok": true, "t": 2171.27}
+{"cmd": "key T", "key": "T", "ok": true, "t": 2171.82}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2172.48}
+{"cmd": "wait 3", "ok": true, "t": 2175.73}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2178.38}
+{"cmd": "wait 0.2", "ok": true, "t": 2179.17}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2181.32}
+{"cmd": "wait 3", "ok": true, "t": 2184.87}
+{"cmd": "key J", "key": "J", "ok": true, "t": 2185.92}
+{"cmd": "screenshot /job/shots/0090/last.png", "ok": true, "path": "/job/shots/0090/last.png", "size": [960, 540], "t": 2186.17}
+{"cmd": "read screen 30", "ok": true, "screen": {"log": [{"at": "middle", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 912.77, "text": "Day 1, evening.\nEvening.\nThe card game's on at the Salt Creek, on the corner of Main Street. Sit in for a hand.", "up_s": 0.9}, {"at": "bottom", "from": "notebook", "overlapped": {"J: close": 0.9}, "short": true, "shown_at": 912.77, "text": "Day 1, morning.\nBrought the sheriff in to Doc's, on Main Street. Gut-shot. Bad.\nNothing more to do for him. Tonight, after dark: cards at the Salt Creek, on the corner of Main Street.\n\nDay 1, morning.\nDawn. A shot, a while back, from down by the East Road.\nGo and see. North, past the ford.", "up_s": 0.9}, {"at": "bottom", "from": "notebook", "overlapped": {"Day 1, morning.\nBrought the sheriff in to Doc's, on Main Street. Gut-shot. Bad.\nNothing more to do for him. Tonight, after dark: cards at the Salt Creek, on the corner of Main Street.\n\nDay 1, morning.\nDawn. A shot, a while back, from down by the East Road.\nGo and see. North, past the ford.": 0.9}, "short": true, "shown_at": 912.77, "text": "J: close", "up_s": 0.9}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 913.3, "text": "Day 7\ntwenty-five past two at night", "up_s": 0.37}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 915.28, "text": "Day 7\nhalf past three at night", "up_s": 0.29}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 915.57, "text": "Day 7\nfive to four at night", "up_s": 0.56}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 916.13, "text": "Day 7\nten to five at night", "up_s": 0.5}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 916.63, "text": "Day 7\ntwenty to six in the morning", "up_s": 0.55}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 917.18, "text": "Day 7\nhalf past six in the morning", "up_s": 0.54}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 917.72, "text": "Day 7\ntwenty-five past seven in the morning", "up_s": 0.55}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 918.27, "text": "Day 7\na quarter past eight in the morning", "up_s": 0.51}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 918.78, "text": "Day 7\nfive past nine in the morning", "up_s": 0.89}, {"at": "top", "from": "notebook", "overlapped": {}, "short": false, "shown_at": 915.28, "text": "Harlan, his book", "up_s": 5.02}, {"at": "middle", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 915.28, "text": "Day 1, evening.\nEvening.\nThe card game's on at the Salt Creek, on the corner of Main Street. Sit in for a hand.", "up_s": 5.02}, {"at": "bottom", "from": "notebook", "overlapped": {"J: close": 5.02}, "short": true, "shown_at": 915.28, "text": "Day 1, morning.\nBrought the sheriff in to Doc's, on Main Street. Gut-shot. Bad.\nNothing more to do for him. Tonight, after dark: cards at the Salt Creek, on the corner of Main Street.\n\nDay 1, morning.\nDawn. A shot, a while back, from down by the East Road.\nGo and see. North, past the ford.", "up_s": 5.02}, {"at": "bottom", "from": "notebook", "overlapped": {"Day 1, morning.\nBrought the sheriff in to Doc's, on Main Street. Gut-shot. Bad.\nNothing more to do for him. Tonight, after dark: cards at the Salt Creek, on the corner of Main Street.\n\nDay 1, morning.\nDawn. A shot, a while back, from down by the East Road.\nGo and see. North, past the ford.": 5.02}, "short": false, "shown_at": 915.28, "text": "J: close", "up_s": 5.02}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 919.67, "text": "Day 7\nhalf past ten in the morning", "up_s": 0.63}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 923.45, "text": "Day 7\ntwenty-five to five in the afternoon", "up_s": 0.95}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 924.4, "text": "Day 7\nfive past six in the evening", "up_s": 0.57}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 924.97, "text": "Day 7\nseven o'clock in the evening", "up_s": 0.55}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 925.52, "text": "Day 7\nten to eight in the evening", "up_s": 0.58}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 926.1, "text": "Day 7\na quarter to nine in the evening", "up_s": 0.6}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 926.7, "text": "Day 7\na quarter to ten at night", "up_s": 0.55}, {"at": "bottom", "from": "player_wounds", "overlapped": {"Day 1, morning.\nBrought the sheriff in to Doc's, on Main Street. Gut-shot. Bad.\nNothing more to do for him. Tonight, after dark: cards at the Salt Creek, on the corner of Main Street.\n\nDay 1, morning.\nDawn. A shot, a while back, from down by the East Road.\nGo and see. North, past the ford.": 1.78}, "short": false, "shown_at": 926.17, "text": "Stranger: \"Another, then.\"", "up_s": 1.78}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 927.25, "text": "Day 7\ntwenty to eleven at night", "up_s": 0.87}, {"at": "top", "from": "notebook", "overlapped": {}, "short": false, "shown_at": 923.45, "text": "Harlan, his book", "up_s": 5.3}, {"at": "middle", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 923.45, "text": "Day 1, evening.\nEvening.\nThe card game's on at the Salt Creek, on the corner of Main Street. Sit in for a hand.", "up_s": 5.3}, {"at": "bottom", "from": "notebook", "overlapped": {"J: close": 5.3, "Stranger: \"Another, then.\"": 1.78}, "short": true, "shown_at": 923.45, "text": "Day 1, morning.\nBrought the sheriff in to Doc's, on Main Street. Gut-shot. Bad.\nNothing more to do for him. Tonight, after dark: cards at the Salt Creek, on the corner of Main Street.\n\nDay 1, morning.\nDawn. A shot, a while back, from down by the East Road.\nGo and see. North, past the ford.", "up_s": 5.3}, {"at": "bottom", "from": "notebook", "overlapped": {"Day 1, morning.\nBrought the sheriff in to Doc's, on Main Street. Gut-shot. Bad.\nNothing more to do for him. Tonight, after dark: cards at the Salt Creek, on the corner of Main Street.\n\nDay 1, morning.\nDawn. A shot, a while back, from down by the East Road.\nGo and see. North, past the ford.": 5.3}, "short": false, "shown_at": 923.45, "text": "J: close", "up_s": 5.3}, {"at": "top", "from": "notebook", "overlapped": {}, "short": true, "shown_at": 928.12, "text": "Day 8\nmidnight", "up_s": 0.63}], "size": [960, 540], "t": 929.53, "text": [], "world": []}, "t": 2186.45}
+{"cmd": "pause on", "ok": true, "paused": true, "screen_t": 929.88, "t": 2186.8}

@@ -1,0 +1,13 @@
+key S 1
+turn -50
+hold move_forward
+wait 2
+release move_forward
+turn 45
+hold move_forward
+hold run
+wait 8
+screenshot a
+wait 8
+release move_forward
+release run

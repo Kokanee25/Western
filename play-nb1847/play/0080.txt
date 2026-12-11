@@ -1,0 +1,6 @@
+key D 1.5
+hold move_forward
+wait 3
+release move_forward
+screenshot a
+wait 1

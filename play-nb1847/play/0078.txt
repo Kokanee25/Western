@@ -1,0 +1,7 @@
+turn 180
+hold move_forward
+wait 4
+release move_forward
+turn 180
+screenshot a
+wait 1

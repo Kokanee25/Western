@@ -1,0 +1,6 @@
+release move_forward
+turn 30
+screenshot a
+turn 30
+screenshot b
+turn -90

@@ -1,0 +1,12 @@
+key T
+wait 28
+key T
+wait 1
+key T
+wait 1
+key J
+wait 3
+key J
+wait 0.3
+key J
+key J

@@ -1,0 +1,10 @@
+{"cmd": "pause off", "ok": true, "paused": false, "screen_t": 109.35, "t": 274.95}
+{"cmd": "turn -18", "facing": 272.0, "ok": true, "pitch": -20.0, "t": 275.2}
+{"cmd": "hold move_forward", "holding": ["move_forward"], "ok": true, "t": 275.52}
+{"cmd": "wait 4", "ok": true, "t": 279.72}
+{"cmd": "release move_forward", "holding": [], "ok": true, "t": 280.08}
+{"cmd": "turn 0 -10", "facing": 272.0, "ok": true, "pitch": -30.0, "t": 280.28}
+{"cmd": "wait 1", "ok": true, "t": 281.45}
+{"cmd": "screenshot /job/shots/0019/last.png", "ok": true, "path": "/job/shots/0019/last.png", "size": [960, 540], "t": 281.68}
+{"cmd": "read screen 30", "ok": true, "screen": {"log": [{"at": "middle", "from": "main", "overlapped": {}, "short": false, "shown_at": 0.03, "text": "Loading\u2026", "up_s": 2.39}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": false, "shown_at": 0.1, "text": "Dawn. A shot, a while back, from down by the East Road. North, past the ford.", "up_s": 7.0}, {"at": "top", "from": "notebook", "overlapped": {}, "short": false, "shown_at": 0.68, "text": "Notebook: Go and see. North, past the ford.   (J: read it)", "up_s": 8.34}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": true, "shown_at": 75.15, "text": "Sheriff: \"Hold it! Who's that?\"", "up_s": 2.12}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": false, "shown_at": 111.03, "text": "Sheriff: \"Damn, it burns.\"", "up_s": 1.9}], "size": [960, 540], "t": 116.4, "text": [{"at": "bottom", "from": "player_wounds", "overlapped": {}, "px": 16, "rect": [103, 458, 755, 46], "shown_at": 113.4, "text": "Nod to help him (look down, up, down at him), shake your head to leave him (look left, right, left). Or kneel and hold E on his wound", "up_s": 3.0}], "world": []}, "t": 282.0}
+{"cmd": "pause on", "ok": true, "paused": true, "screen_t": 116.58, "t": 282.18}

@@ -1,0 +1,5 @@
+hold move_forward
+hold run
+wait 15
+screenshot w1
+wait 15

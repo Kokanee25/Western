@@ -1,0 +1,8 @@
+turn -6
+hold move_forward
+hold run
+wait 10
+screenshot a
+wait 10
+screenshot b
+wait 10

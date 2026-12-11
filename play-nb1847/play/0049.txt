@@ -1,0 +1,8 @@
+turn 6
+hold move_forward
+key Space
+wait 2
+key Space
+wait 3
+release move_forward
+wait 2

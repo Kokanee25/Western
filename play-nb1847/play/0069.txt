@@ -1,0 +1,8 @@
+turn -90
+screenshot a
+hold move_forward
+hold run
+wait 6
+release run
+release move_forward
+screenshot b

@@ -1,0 +1,13 @@
+{
+ "state": "ended",
+ "start": "opening",
+ "turns": 103,
+ "game_starts": 2,
+ "gpu": "NVIDIA RTX 4000 Ada Generation",
+ "rate_per_hour": 0.28,
+ "minutes": 52.6,
+ "cost_so_far": 0.245,
+ "at": "13:20:28",
+ "note": "send turns: in/NNNN.txt",
+ "why": "@end"
+}

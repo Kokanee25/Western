@@ -1,0 +1,5 @@
+key J
+wait 1
+screenshot j
+key J
+wait 1

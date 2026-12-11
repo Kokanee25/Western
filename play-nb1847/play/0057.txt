@@ -1,0 +1,10 @@
+key J
+wait 1
+key J
+key T
+wait 10
+key T
+key T
+key J
+wait 1
+key J

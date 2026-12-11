@@ -1,0 +1,7 @@
+wait 3
+turn -90
+screenshot a
+hold shove
+wait 5
+release shove
+wait 1
