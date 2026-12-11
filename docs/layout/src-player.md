@@ -101,3 +101,13 @@ timed (`--real`, `--sdfgi=on|off`, `--limit-ms=` for a real GPU) with the spikes
 `law` (PlayerWounds._law_cue: a given-up man in reach or a drunk G would lead), `kick` (NoJusticeCabin: E at the
 barred door before a kick), `horse` (SheriffOnRoad: near his horse, or him taken up; E at the horse with him carried
 takes him in; the horse has the meta `not_to_ride` till the scene ends, so RideThere leaves him be).
+`Cues.read_s(text)`: how long any line must stay up to be read (3 s and 0.33 s a word; #1847); `Cues.tell` holds at least that.
+
+`notebook.gd` (`Notebook`, #1847; `config/notebook.json`, lines PROPOSED in `docs/scripts/notebook.md`): Harlan's
+notebook and watch. Each entry is written once (the StoryState fact `note.<id>`, saved, put back by a retry) when its
+`needs` hold (`Missions.holds`), its `days_after` has come and the clock's in its `hours`; asked twice a second. The
+newest written is cued at the top of the screen (`Notebook: <next>`, layer 96 over the acts' cards; queued, each up
+`Cues.read_s`, its time waiting while `ShaderWarmup.covering` or the Continue card is up). J (pad d-pad up) opens the
+book: the newest entry on top, the watch (`watch_words`) in its corner. An entry's `where`: a townsman within
+`speaker_m` says its `point` (Events.spoke, no voice) once, if you're beyond `far_m` of the place. On only in the valley
+with its folk and the story running (`active`; tests `Notebook.forced`). Tests `test_notebook.gd`.

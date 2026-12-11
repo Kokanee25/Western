@@ -60,6 +60,8 @@ var carry: PlayerCarry
 var knock: PlayerKnock
 ## Sleeping in a bed: the night passes and the game is saved (E at a bed; #1148).
 var sleep: PlayerSleep
+## Harlan's notebook and watch (J; #1847).
+var notebook: Notebook
 ## Money in your pocket and a drink in your hand (#1292).
 var purse: PlayerPurse
 var drink: PlayerDrink
@@ -212,6 +214,10 @@ func _arm() -> void:
 	knock.name = "Knock"
 	knock.player = self
 	add_child(knock)
+	notebook = Notebook.new()
+	notebook.name = "Notebook"
+	notebook.player = self
+	add_child(notebook)
 	sleep = PlayerSleep.new()
 	sleep.name = "Sleep"
 	sleep.player = self

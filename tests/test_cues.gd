@@ -125,7 +125,7 @@ func test_his_horse_is_told_near_it_and_the_saloon_once_he_s_in() -> void:
 	check(not Cues.told("evening"), "not under the end card")
 	check(await wait_until(func() -> bool: return Cues.told("evening"), 60 * 20), "then the saloon tonight (%s)" % [Cues.told_log])
 	var words: String = Cues.told_log.filter(func(x: Array) -> bool: return x[0] == "evening")[0][1]
-	check(words.contains("Salt Creek"), "names the saloon (%s)" % words)
+	check(words.contains("New Occidental"), "names the saloon by its sign (%s)" % words)
 	await physics_frames(60)
 	check_eq(_times("evening"), 1, "once")
 	check_eq(_times("horse"), 1, "the horse once")

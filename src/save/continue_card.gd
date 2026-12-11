@@ -37,6 +37,7 @@ static func offered(args: PackedStringArray = OS.get_cmdline_user_args(), slot_n
 
 func _ready() -> void:
 	layer = 97
+	add_to_group(&"continue_card")  # (the notebook's cue waits while it's up, #1847)
 	head = SaveGame.head(slot)
 	var black := ColorRect.new()
 	black.color = Color(0.03, 0.025, 0.02, 0.97)

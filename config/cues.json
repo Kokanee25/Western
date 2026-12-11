@@ -11,8 +11,8 @@
     "evening": {
       "_doc": "Day 1, the sheriff's scene over (SheriffOnRoad): once its end card's down, a word sending you to the saloon tonight: the doctor's if he's within `doctor_m` of you, else a prompt. No Law's table sits from the evening; the murder's at 22:00.",
       "doctor_m": 14.0, "seconds": 8.0, "after_s": 1.0,
-      "doctor": "Go on and get yourself a drink. You've earned it. There's cards at the Salt Creek most nights, on the corner, if you've a mind.",
-      "alone": "The day's your own. Come evening, there's a card game at the Salt Creek, on the corner of Main Street."
+      "doctor": "Go on and get yourself a drink. You've earned it. There's cards at the New Occidental most nights, on the corner, if you've a mind.",
+      "alone": "The day's your own. Come evening, there's a card game at the New Occidental, on the corner of Main Street: its door's on the corner."
     },
     "law": {
       "_doc": "G, the law's word (PlayerWounds' G, TownLaw): the first time it would do something, a man who's given up within arrest reach before you (`arrest`) or a drunk G would walk to the jail (`drunk`). Looked for `every_s`.",
