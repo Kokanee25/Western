@@ -76,6 +76,15 @@ var _from_you_w: Array[float] = []
 var _your_shot_t := -INF
 var _your_shot_at_them := false
 var _duck_t := 0.0
+## Scenes turn this off while they need him where he stands (#1848: the cabin's knife at Kett); on, you
+## walking at him has him step out of your way (`_give_way_step`), held by a scene or not.
+var give_way := true
+var _give_t := 0.0  # you walking at him (s)
+var _give_to := Vector3.INF
+var _give_left := 0.0
+var _give_last := Vector3.INF
+var _turn_wait := 0.0
+var _turning := false
 
 
 static var _shared := {}
@@ -644,7 +653,123 @@ func _physics_step(delta: float) -> void:
 	if _line_step > 0.0 and not body.limp and not body.prone and p.is_conscious() and body.stumbling <= 0.0:
 		_step_out_of_line(delta)
 		return
+	if p.is_conscious() and _give_way_step(delta):
+		return
 	super._physics_step(delta)
+
+
+# --- A man's turn, and giving way (#1848) -------------------------------------------------------
+
+## Turn to `point` as a man does: his eyes and head at once (FaceLife's gaze), his feet after, once it's
+## more than `turn_deadband_deg` off his front for `turn_delay_s`, at `turn_dps`, till he's square to
+## it. Call it each tick it's wanted (a scene's, or his own standing by you). (Sean, 2026-12-10: his back
+## was always to you: standing by you he faced where you looked, and the scenes snapped him round.)
+func turn_toward(point: Vector3, delta: float) -> void:
+	if body.limp or body.prone or body.rising:
+		return
+	var life := body.get_node_or_null(^"FaceLife") as FaceLife
+	if life != null:
+		life.attend_to(point)
+	var to := point - body.global_position
+	if Vector2(to.x, to.z).length() < 0.05:
+		return
+	var off := wrapf(HumanBody.yaw_toward(body.global_position, point) - body.global_rotation.y, -PI, PI)
+	var a := absf(off)
+	if a > deg_to_rad(float(tune.get("turn_deadband_deg", 25.0))):
+		_turn_wait += delta
+	elif not _turning:
+		_turn_wait = 0.0
+	if _turn_wait > float(tune.get("turn_delay_s", 0.35)):
+		_turning = true
+	if not _turning:
+		return
+	var step := deg_to_rad(float(tune.get("turn_dps", 170.0))) * delta
+	body.global_rotation.y = wrapf(body.global_rotation.y + clampf(off, -step, step), -PI, PI)
+	if a <= step:
+		_turning = false
+		_turn_wait = 0.0
+
+
+## How far his front is off `point` (degrees, flat): the tests' measure.
+func off_facing(point: Vector3) -> float:
+	var off := wrapf(HumanBody.yaw_toward(body.global_position, point) - body.global_rotation.y, -PI, PI)
+	return absf(rad_to_deg(off))
+
+
+## Stepping out of your way now (scenes leave his feet alone meanwhile).
+func giving_way() -> bool:
+	return _give_left > 0.0
+
+
+## You walking at him (within `give_m`, at `give_speed` or more, him within `give_lane_m` of your way,
+## for `give_after_s`): he steps out of it, to the clear side of your way, else on ahead and aside
+## (a doorway: through it before you). Not in a fight, nor while a scene turns `give_way` off. True
+## while he's at it.
+func _give_way_step(delta: float) -> bool:
+	if _give_left > 0.0:
+		_give_left -= delta
+		body.set_pose(&"stand")
+		if body.walk_to(_give_to, walk_speed * 1.3, delta) or _give_left <= 0.0:
+			_give_left = 0.0
+		return true
+	var you := leader as CharacterBody3D
+	if not give_way or you == null or _fight_on or mood != Mood.CALM or body.limp or body.prone or body.rising \
+			or not body.physiology.can_stand():
+		_give_t = 0.0
+		return false
+	var v := Vector2(you.velocity.x, you.velocity.z)
+	var rel := Vector2(body.global_position.x - you.global_position.x, body.global_position.z - you.global_position.z)
+	var d := rel.length()
+	if v.length() < float(tune.get("give_speed", 0.5)) or d > float(tune.get("give_m", 2.2)) or d < 0.05:
+		_give_t = 0.0
+		_give_last = Vector3.INF
+		return false
+	var dir := v.normalized()
+	# (Walking on ahead of you, out the door you're making for, he's no more in your way: #1848.)
+	var his := Vector2.ZERO
+	if _give_last != Vector3.INF and delta > 0.0:
+		his = Vector2(body.global_position.x - _give_last.x, body.global_position.z - _give_last.z) / delta
+	_give_last = body.global_position
+	if rel.dot(dir) <= 0.0 or absf(rel.cross(dir)) > float(tune.get("give_lane_m", 0.75)) or his.dot(dir) > 0.5:
+		_give_t = 0.0
+		return false
+	_give_t += delta
+	if _give_t < float(tune.get("give_after_s", 0.25)):
+		return false
+	_give_t = 0.0
+	_give_to = _give_spot(Vector3(dir.x, 0.0, dir.y), rel.cross(dir))
+	_give_left = float(tune.get("give_s", 2.5))
+	_decide("gives way", "you walking at him")
+	return true
+
+
+## Where he steps to: the side of your way he's already on, else the other, else on ahead of you and
+## aside; the first his body clears (a ray at his knees and his chest, from him to a little past it).
+func _give_spot(dir: Vector3, side_now: float) -> Vector3:
+	var step := float(tune.get("give_step_m", 1.3))
+	var perp := Vector3(-dir.z, 0.0, dir.x)  # (your way's left: rel.cross(dir) > 0 is that side)
+	var first := 1.0 if side_now >= 0.0 else -1.0
+	var at := body.global_position
+	var tries: Array[Vector3] = [at + perp * first * step, at - perp * first * step,
+			at + dir * 1.8 + perp * first * 0.9, at + dir * 1.8 - perp * first * 0.9, at + dir * 2.4]
+	for to: Vector3 in tries:
+		if _clear_to(at, to):
+			return to
+	return tries[0]
+
+
+func _clear_to(from: Vector3, to: Vector3) -> bool:
+	var space := World.space(body)
+	if space == null:
+		return true
+	var ex := _exclude(leader)
+	var past := to + (to - from).normalized() * 0.35
+	for h: float in [0.45, 1.3]:
+		var q := PhysicsRayQueryParameters3D.create(from + Vector3.UP * h, past + Vector3.UP * h)
+		q.exclude = ex
+		if not space.intersect_ray(q).is_empty():
+			return false
+	return true
 
 
 ## Is there a fight on near him: a man (not one of yours) fighting, with a gun out?
@@ -829,7 +954,7 @@ func _social(delta: float) -> void:
 			_go(wait_at, walk_speed, delta)
 		else:
 			body.set_pose(&"stand")
-			body.face(leader.global_position + Vector3.UP * 1.5)
+			turn_toward(_eyes_of(leader), delta)
 		return
 	var d := _flat(body.global_position, leader.global_position)
 	var spot := follow_spot()
@@ -839,8 +964,9 @@ func _social(delta: float) -> void:
 		_way.clear()
 		_stuck_t = 0.0
 		body.set_pose(&"stand")
-		var look := leader.global_position - leader.global_transform.basis.z * 10.0
-		body.face(look + Vector3.UP * 1.5)
+		# By you, he faces you (#1848: he faced where you looked, ten metres on from you, so with you
+		# looking at him his back was to you), turning as a man does.
+		turn_toward(_eyes_of(leader), delta)
 
 
 ## His pace after you, by how far off you are and how fast you're going (#1530's playtest: 110 m behind
@@ -985,3 +1111,10 @@ func say(kind: StringName, _about_name := "", force := false) -> void:
 	_call_at = _now
 	_said_at = _now
 	Events.spoke.emit(body, String(lines[_rng.randi() % lines.size()]))
+
+
+## Your eyes (the camera), or a man's head.
+static func _eyes_of(who: Node3D) -> Vector3:
+	if who is Player and (who as Player).camera != null:
+		return (who as Player).camera.global_position
+	return who.global_position + Vector3.UP * 1.6
