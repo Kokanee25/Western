@@ -39,11 +39,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Seat refusals: `PlayerSeat.why_not`; bridge `cards accuse [MAN]`; bench `ans_trace`.
 - **The real card game** (#1294, #1483 `TableCheat`): unjudged on a real screen. Open: no tells; nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
-- **The opening** (#1845; `SheriffOnRoad`): the wound's pressed kneeling, looking at it (`_looks_at_wound`; E's the
-  wound's, PlayerCarry's tap claimed: `claim_e`); the doctor follows the sheriff as he is (`_doctor_follow`), speaks
-  within 1.5 m, holds his door (`PlayerCarry.door_open_for`); the end card waits for a key (`Act.card(wait)`), the retry
-  only on a lost try (`retry_open`). Lines stack and stay till read (`PlayerWounds._show`, `FaceSpeech.read_seconds`).
-  Open: the cot pose and the knot on a drop (#1872).
+- **The opening** (#1845; `SheriffOnRoad`): pressed kneeling at the wound (`_looks_at_wound`, `claim_e`); the doctor
+  follows him (`_doctor_follow`), holds his door (`PlayerCarry.door_open_for`); end card waits (`Act.card(wait)`; the
+  read floor opt-in, `read_pace`); lines stack till read (`PlayerWounds._show`). Open: the cot, the knot (#1872).
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323, `docs/briefs/sixty-people.md`; steps 1-19 done): the frame doesn't fit 14 at Sean's even
   empty (render CPU ~7); caps wait on #1783; E after the slice (#1784). Trap: A/B in one game (1.4× drift).
