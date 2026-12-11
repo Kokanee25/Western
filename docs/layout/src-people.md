@@ -435,7 +435,12 @@
   a ball in him counting `you_hit_weight` 1.5, one by him (`you_near_m`) 1; but only balls fired AT him: a shot
   whose line went by a man in the fight (`_line_by_a_foe`, on `Events.shot_fired`) is a stray, and so is any near
   miss in a shared fight (`in_a_shared_fight`): a word (`watch`, `your_shot`) and out of your line, never counted.
-  Turned or not, he never fires into a man who's down (`_can_shoot_at` checks `_done_with`). Calm, he walks behind you and to one side
+  Turned or not, he never fires into a man who's down (`_can_shoot_at` checks `_done_with`). **A man's turn** (#1848,
+  `turn_toward(point, delta)`, called each tick it's wanted: his eyes and head at once by FaceLife's `attend_to`, his feet
+  after `turn_delay_s` past `turn_deadband_deg`, at `turn_dps`): standing by you he faces you; the No Justice acts turn him
+  with it. **Giving way** (`_give_way_step`, held or not, off by `give_way = false` or in a fight): you walking at him
+  (`give_m`, `give_speed`, `give_lane_m`) he steps to the clear side of your way, else on ahead and aside (a doorway).
+  Calm, he walks behind you and to one side
   (`follow_spot`; the town's ways when stuck) or waits (`told`: G with him in your view,
   `PlayerWounds`). He calls what he sees (a man to your side or behind, one loading, going round,
   down, quit; his own hits and yours; `lines` in the data, subtitled), and the gang brain's own words
