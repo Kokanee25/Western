@@ -384,7 +384,9 @@ func test_the_valley_saved_and_loaded_matches() -> void:
 	check(StoryState.checkpoint == a.story.checkpoint, "the checkpoint")
 	_same(a.player, b.player, "you", 0.05, [], 0.01)
 	# (The news keeps its frames as how long ago: the counts themselves are the new run's.)
-	_same(a.folk, b.folk, "the town's day and its news", 1e-3, ["frame", "last_frame", "body"])
+	_same(a.folk, b.folk, "the town's day and its news", 1e-3, ["frame", "last_frame", "body", "ran"])
+	# The folk's clock (#1430) is put back, then runs on the frames since the load.
+	check(absf(float(b.folk.get("ran", -1.0)) - float(a.folk.get("ran", 0.0))) < 1.0, "the folk's clock comes back (%s / %s)" % [a.folk.get("ran"), b.folk.get("ran")])
 	check(not (a.folk.news.records as Array).is_empty(), "there was news to keep (the shooting)")
 	_same(a.floor, b.floor, "the floor's marks")
 	_same(a.blood, b.blood, "the blood")
@@ -457,7 +459,10 @@ func test_a_town_day_saved_before_the_split_loads() -> void:
 	# Keys the save gained after this file was made: an old save loads them empty.
 	# barks (#1426): who heard which words today; nothing heard yet.
 	# happen (#993): the evening's small happenings; an old save has no thieves and no history.
-	var since := ["barks", "happen"]
+	# #1430: what a load needs to go on as the day would have (the folk's clock and seed, the rounds, the talk
+	# sets, the news' dice and pacing, the barks' last minute, the drunk's day); an old save loads them fresh.
+	var since := ["barks", "happen", "ran", "run_seed", "legs", "said_n", "said_by", "rng", "began", "last_said",
+			"jibe_news_day", "met", "met_s", "away", "last_jibe_s"]
 	check(not now.has("barks") or (now.barks.get("by", {}) as Dictionary).is_empty(), "an old save's hearers heard nothing yet")
 	check(not now.has("happen") or ((now.happen.get("thieves", {}) as Dictionary).is_empty()
 			and (now.happen.get("history", []) as Array).is_empty()), "an old save has no happenings yet")

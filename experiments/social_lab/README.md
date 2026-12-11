@@ -30,8 +30,8 @@ versions from `heard`/`saw_down`/`found`/`_rough`/`table`/`bar`/`night`, telling
 book's telling `_book_step`, `overnight`, `view_of_harlan`, `line_of`, `to_say`), TownRegard
 (`saw_harlan`, `opinions`, `band`), TownBarks (`pick`, `holds`, `specificity`), TownScript, Overheard
 (`tags_of`, `heard_day`), TownDrunk (`jibe`, `answer`, `_let_go`, `_in_jail`, `round_bought`), TownLaw (#1433: an arrest's news, regard and lines),
-StoryState and Missions (`ready`, `acts`). The save check uses ValleyFolk.save_dict and each system's
-`load_dict` as FolkSave.load_dict calls them.
+StoryState and Missions (`ready`, `acts`). The save check uses ValleyFolk.save_dict and the game's own
+FolkSave.load_minds (#1430).
 
 **Tokens** (`lab_tokens.gd`): the game's HumanBody, CivilianBrain, Senses and Player with only what
 builds or ticks a body overridden (no mesh, skeleton, physics, PeopleTick; `face` does nothing). A
@@ -97,8 +97,9 @@ town day), `regard_bounds`, `regard_wrong_way` (a deed's regard against its dial
 unchanged), `two_places` (on the book and at a spot), `day_kind` (Sunday and payday by the calendar,
 uneasy after a killing or shooting the town knew of, and only then), `act_early`, `verb_unanswered`,
 `slot_unfilled`, `slot_blank` (a slot filled with nothing: two spaces), `empty_line`. And the save check: carried on vs. saved and loaded mid-day, the first
-difference in lines said, versions held or places, with each piece the game's save leaves out put back
-in turn to name the one a load misses.
+difference in lines said, versions held or places (`game_save: same` since #1430, seeds 1-6 at 2:60, 3:40, 7:70).
+The lab never steps TownManners' acts, so an act it starts (a crowd at the bar) holds its man for days: at 5:20
+seed 1 differs by that (the act isn't saved, by design), not by the save.
 
 `tests/test_social_lab.gd` runs two seeds for four days: no script error, and no failure but the known
 findings (its `KNOWN`, each an issue).

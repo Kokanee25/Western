@@ -1596,7 +1596,8 @@ func report() -> Dictionary:
 ## talks under way aren't: nobody's mid-sentence when you sleep.) Frames are kept as how long ago.
 func save_dict() -> Dictionary:
 	return {"records": HumanBody.plain(records), "versions": versions.duplicate(true), "said": HumanBody.plain(_said),
-			"hour_told": _hour_told, "frame": Engine.get_physics_frames()}
+			"hour_told": _hour_told, "frame": Engine.get_physics_frames(), "rng": _rng.state,
+			"began": _began.duplicate()}
 
 
 func load_dict(d: Dictionary) -> void:
@@ -1614,4 +1615,7 @@ func load_dict(d: Dictionary) -> void:
 			versions[pid][rid]["frame"] = int(versions[pid][rid].frame) + shift
 	_said = (d.said as Dictionary).duplicate(true)
 	_hour_told = int(d.hour_told)
+	if d.has("rng"):  # the dice where they were (#1430), not reseeded: who gets which slot wrong goes on the same
+		_rng.state = int(d.rng)
+	_began = (d.get("began", {}) as Dictionary).duplicate()  # who's just told something (paced, on the folk's _ran)
 	talks.clear()
