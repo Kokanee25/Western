@@ -1,0 +1,6 @@
+# A live play on the GPU (#1853): tools/pod_play.py wrote this; tools/gpu/live_relay.py plays it.
+@live claude/play-opening1845
+@game-args --world=valley,--missions
+@start found
+@idle 15
+@max 40
