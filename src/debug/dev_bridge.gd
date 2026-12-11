@@ -103,14 +103,44 @@ static func maybe_start(main_node: Node) -> DevBridge:
 		return null
 	var b := DevBridge.new()
 	b.name = "DevBridge"
+	if live != null and is_instance_valid(live):
+		live.rebind(main_node)  # a reload's new scene: the same bridge, its port and connections kept
+		return live
 	b.main = main_node
 	for a in args:
 		if a.begins_with("--bridge-port="):
 			b.port = int(a.get_slice("=", 1))
 		elif a.begins_with("--bridge-script="):
 			b.script_path = a.get_slice("=", 1)
-	main_node.add_child(b)
+	# Under the root, not the scene (#1865: the hideout's retry, Enter, reloads the scene and the bridge
+	# went with it: ~15 s with nothing listening while the valley was built again). It outlives every
+	# reload (a retry, Backspace, a load, `world`): its connections stay open, what's sent meanwhile waits
+	# for the new scene (`ping` answers at once, `loading`), and its log and `read screen` run on.
+	main_node.get_tree().root.add_child.call_deferred(b)
+	live = b
 	return b
+
+
+## The bridge the game runs (null in the tests, which make their own).
+static var live: DevBridge
+
+
+## The scene was reloaded under it: the new scene's world, player and events.
+func rebind(main_node: Node) -> void:
+	_unhook()
+	main = main_node
+	street = World.root(main)
+	player = main.find_child("Player", true, false) as Player
+	_was_awake = true
+	_free_camera = null
+	_arm_player.call_deferred()
+	_listen_to_events()
+	_log("bridge", "the scene was loaded again (%s); the bridge kept its connections" % (String(street.name) if street else "no world"))
+
+
+## Between scenes: the old one freed, the new one not yet up (commands wait; only `ping` answers).
+func between_scenes() -> bool:
+	return main == null or not is_instance_valid(main) or not main.is_inside_tree()
 
 
 func _ready() -> void:
@@ -127,6 +157,7 @@ func _ready() -> void:
 	_arm_player.call_deferred()
 	_listen_to_events()
 	_load_labs()
+	_size_headless_screen()
 	screen_text = ScreenText.new()
 	screen_text.name = "ScreenText"
 	add_child(screen_text)
@@ -139,11 +170,35 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if live == self:
+		live = null
 	_unhook()
 	if _server:
 		_server.stop()
 	for p in _peers:
 		p.disconnect_from_host()
+
+
+## A headless run's window is a 64 px stand-in whatever `--resolution` says (#1865: No Justice's ride
+## cards, centred and word-wrapped to it, fell off it after their first layout and `read screen` logged
+## them up 0.02 s while they stayed their 5). Sized as the run asked (the player's 960x540 by default),
+## the screen's text lies where a player's would.
+func _size_headless_screen() -> void:
+	if DisplayServer.get_name() != "headless" or live != self:
+		return  # (a test's own bridge leaves the tests' window be)
+	get_tree().root.size = headless_size(OS.get_cmdline_args() + OS.get_cmdline_user_args())
+
+
+static func headless_size(args: PackedStringArray) -> Vector2i:
+	var at := args.find("--resolution")
+	var want := args[at + 1] if at >= 0 and at + 1 < args.size() else ""
+	for a in args:
+		if a.begins_with("--resolution="):
+			want = a.get_slice("=", 1)
+	var wh := want.split("x")
+	if wh.size() == 2 and wh[0].is_valid_int() and wh[1].is_valid_int() and int(wh[0]) >= 320 and int(wh[1]) >= 200:
+		return Vector2i(int(wh[0]), int(wh[1]))
+	return Vector2i(960, 540)
 
 
 ## The guns answer the bridge's presses without a captured mouse.
@@ -182,7 +237,9 @@ func _process(_delta: float) -> void:
 				_queue.append({"line": text.substr(0, i), "peer": p})
 				text = text.substr(i + 1)
 			_buffers[p] = text
-	if not _busy and not _queue.is_empty():
+	if between_scenes():
+		_answer_pings_between()
+	elif not _busy and not _queue.is_empty():
 		_run_next()
 	# Your own blackouts aren't an event the game sends: watched here so the log says so.
 	if player and player.wounds and player.wounds.physiology:
@@ -192,9 +249,21 @@ func _process(_delta: float) -> void:
 			_was_awake = awake
 
 
+## While the scene's being loaded again: a `ping` is answered at once, with `loading` (so a client
+## can tell the game's busy, not gone); everything else waits its turn for the new scene.
+func _answer_pings_between() -> void:
+	for job: Dictionary in _queue.duplicate():
+		if String(job.line).strip_edges().to_lower() != "ping":
+			continue
+		_queue.erase(job)
+		var text := JSON.stringify({"ok": true, "cmd": "ping", "loading": true, "t": snappedf(_game_seconds(), 0.01)})
+		if job.peer != null:
+			(job.peer as StreamPeerTCP).put_data((text + "\n").to_utf8_buffer())
+
+
 func _run_next() -> void:
 	_busy = true
-	while not _queue.is_empty():
+	while not _queue.is_empty() and not between_scenes():
 		var job: Dictionary = _queue.pop_front()
 		var line := String(job.line).strip_edges()
 		if line == "" or line.begins_with("#"):
@@ -291,8 +360,7 @@ func _cmd_world(a: Array) -> Dictionary:
 	if want == Settings.world:
 		return here
 	Settings.set_world(want)
-	# Answered first: the reload frees this bridge with the scene, and the new one listens once the
-	# new world is in.
+	# Answered first; the bridge outlives the reload (`maybe_start`): what's sent next waits for the new world.
 	(func() -> void: GameReset.reload_scene(get_tree(), "the bridge's world")).call_deferred()
 	return {"world": String(want), "was": here.world, "reloading": true}
 
@@ -2003,6 +2071,7 @@ func _hook(sig: Signal, f: Callable) -> void:
 
 func _unhook() -> void:
 	for h: Array in _hooks:
-		if (h[0] as Signal).is_connected(h[1]):
-			(h[0] as Signal).disconnect(h[1])
+		var sig := h[0] as Signal
+		if is_instance_valid(sig.get_object()) and sig.is_connected(h[1]):  # (a reload freed the old player's)
+			sig.disconnect(h[1])
 	_hooks.clear()
