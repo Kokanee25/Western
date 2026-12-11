@@ -62,7 +62,11 @@ var _tuck_target := 0.0
 var _muzzle_local := Vector3(0, 0.02, -0.3)
 var _probe_shape := SphereShape3D.new()
 var _sounds := {}
+## The camera's resting FOV (Player.apply_fov keeps it to Settings.fov).
 var _base_fov := 75.0
+## The FOV the guns' `aim_fov`s were tuned against (#1851): aiming narrows by aim_fov / this of the
+## set FOV, so the zoom is the same share at any setting (the revolver 58 of 75: to 77% of it).
+const AIM_FOV_REFERENCE := 75.0
 ## The kick (GunKick): the gun in your hands, and your view.
 var kick := GunKick.new()
 var view_kick := GunKick.new()
@@ -519,4 +523,5 @@ func _animate_camera(delta: float, aim_fov: float) -> void:
 			give = _climb_left
 		_climb_left -= give
 		_player.add_look(Vector2(0.0, give), false)
-	cam.fov = lerpf(cam.fov, aim_fov if aiming else _base_fov, 1.0 - exp(-delta * 10.0))
+	var aimed := _base_fov * aim_fov / AIM_FOV_REFERENCE
+	cam.fov = lerpf(cam.fov, aimed if aiming else _base_fov, 1.0 - exp(-delta * 10.0))

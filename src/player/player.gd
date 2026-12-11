@@ -75,6 +75,7 @@ var _body_shape: CapsuleShape3D
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
+var _fov_applied := -1.0
 @onready var collision: CollisionShape3D = $CollisionShape3D
 @onready var body: PlayerBody = $Body
 
@@ -101,6 +102,8 @@ func _ready() -> void:
 	floor_max_angle = deg_to_rad(46.0)
 	Events.look_input.connect(add_look)
 	_arm()
+	apply_fov()
+	Settings.changed.connect(_on_settings_changed)
 
 
 var _step_n := 0
@@ -121,6 +124,21 @@ func _footsteps() -> void:
 		GameAudio.play(self, id, global_position, {"unit_size": 1.5, "max_db": 0.0, "walls": false, "delay": false,
 				"volume_db": db})
 		MenSounds.glass_under(self, global_position, db + 9.0)  # glass underfoot (C6)
+
+
+## The camera at Settings.fov (#1851), and each gun's resting FOV with it (WeaponViewmodel eases the
+## camera back to that after aiming).
+func apply_fov() -> void:
+	_fov_applied = Settings.fov
+	camera.fov = Settings.fov
+	for w: WeaponViewmodel in weapons:
+		w._base_fov = Settings.fov
+
+
+## Only a change of the FOV moves the camera (Settings.changed is every setting's).
+func _on_settings_changed() -> void:
+	if not is_equal_approx(Settings.fov, _fov_applied):
+		apply_fov()
 
 
 ## The revolver comes from the scene (Head/Camera3D/Gun); the shotgun, the rifle, the dynamite, a water

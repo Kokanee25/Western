@@ -4,7 +4,8 @@ extends CanvasLayer
 ## click beside it, or Esc again closes it. The comfort settings (Settings.COMFORT), a slider each from
 ## off to full: the volume, the view's kick at a shot, the head's bob as you move, and the held
 ## gun's wander as drawn. They change what you see and hear, never where the ball goes. Each change is
-## saved as you drag (Settings.set_comfort).
+## saved as you drag (Settings.set_comfort). Below them the field of view (#1851): 55-90 degrees
+## vertical, shown with the degrees across on this screen, 60 the standard (Settings.set_fov).
 
 const WIDTH := 420.0
 ## Each setting's words: [label, what it does].
@@ -19,6 +20,8 @@ var _root: Control
 var _sliders := {}  # key -> HSlider
 var _values := {}  # key -> Label
 var _syncing := false
+var _fov_slider: HSlider
+var _fov_value: Label
 
 
 func _ready() -> void:
@@ -99,6 +102,7 @@ func _build() -> void:
 		outer.add_child(help)
 		_sliders[key] = slider
 		_values[key] = value
+	_build_fov(outer)
 	var buttons := HBoxContainer.new()
 	outer.add_child(buttons)
 	var back := Button.new()
@@ -114,8 +118,47 @@ func _build() -> void:
 	buttons.add_child(reset)
 
 
+## The field of view's row: its own range and words (degrees, not a share).
+func _build_fov(outer: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	outer.add_child(row)
+	var label := Label.new()
+	label.text = "Field of view"
+	label.custom_minimum_size.x = 130
+	row.add_child(label)
+	_fov_slider = HSlider.new()
+	_fov_slider.min_value = Settings.FOV_MIN
+	_fov_slider.max_value = Settings.FOV_MAX
+	_fov_slider.step = 1.0
+	_fov_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fov_slider.value_changed.connect(_on_fov)
+	row.add_child(_fov_slider)
+	_fov_value = Label.new()
+	_fov_value.custom_minimum_size.x = 120
+	row.add_child(_fov_value)
+	var help := Label.new()
+	help.text = "Degrees up and down (across in brackets). Wider shows more but makes people look smaller and further off; %d is the standard." % roundi(Settings.FOV_DEFAULT)
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.modulate = Color(1, 1, 1, 0.6)
+	outer.add_child(help)
+
+
+func _fov_words(v: float) -> String:
+	var size := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(16, 9)
+	var aspect := size.x / maxf(size.y, 1.0)
+	return "%d° (%d° across)" % [roundi(v), roundi(Settings.fov_across(v, aspect))]
+
+
+func _on_fov(v: float) -> void:
+	_fov_value.text = _fov_words(v)
+	if not _syncing:
+		Settings.set_fov(v)
+
+
 func _refresh() -> void:
 	_syncing = true
+	_fov_slider.value = Settings.fov
+	_fov_value.text = _fov_words(Settings.fov)
 	for key: StringName in _sliders:
 		var v := float(Settings.get(key))
 		(_sliders[key] as HSlider).value = v
