@@ -1,0 +1,7 @@
+hold shove
+wait 6
+screenshot a
+read screen
+wait 6
+release shove
+turn 0 30

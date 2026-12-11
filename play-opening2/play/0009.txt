@@ -1,0 +1,4 @@
+turn 0 25
+key W 4
+turn 0 -35
+screenshot a

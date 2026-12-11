@@ -1,0 +1,9 @@
+{"cmd": "pause off", "ok": true, "paused": false, "screen_t": 28.8, "t": 108.45}
+{"cmd": "hold run", "holding": ["run"], "ok": true, "t": 109.27}
+{"cmd": "key W 15", "key": "W", "ok": true, "t": 124.57}
+{"cmd": "screenshot /job/shots/0004/a.png", "ok": true, "path": "/job/shots/0004/a.png", "size": [960, 540], "t": 124.75}
+{"cmd": "key W 15", "key": "W", "ok": true, "t": 140.3}
+{"cmd": "release run", "holding": [], "ok": true, "t": 140.52}
+{"cmd": "screenshot /job/shots/0004/last.png", "ok": true, "path": "/job/shots/0004/last.png", "size": [960, 540], "t": 140.67}
+{"cmd": "read screen 30", "ok": true, "screen": {"log": [{"at": "middle", "from": "main", "overlapped": {}, "short": false, "shown_at": 0.03, "text": "Loading\u2026", "up_s": 2.42}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": false, "shown_at": 0.1, "text": "Dawn. A shot, a while back, from down by the East Road. North, past the ford.", "up_s": 7.0}], "size": [960, 540], "t": 61.35, "text": [], "world": [{"from": "valley_markers/L_ford_harlan_ford_path", "m": 18.7, "px": 9, "text": "ford: Salt Creek at a gravel ford"}]}, "t": 141.0}
+{"cmd": "pause on", "ok": true, "paused": true, "screen_t": 61.5, "t": 141.15}

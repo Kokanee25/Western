@@ -1,0 +1,6 @@
+nod
+wait 2
+screenshot a
+read screen
+wait 3
+screenshot b

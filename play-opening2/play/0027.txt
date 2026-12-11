@@ -1,0 +1,4 @@
+@restart found
+wait 2
+screenshot a
+read screen

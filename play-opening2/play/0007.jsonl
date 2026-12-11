@@ -1,0 +1,8 @@
+{"cmd": "pause off", "ok": true, "paused": false, "screen_t": 84.32, "t": 205.3}
+{"cmd": "hold run", "holding": ["run"], "ok": true, "t": 205.72}
+{"cmd": "key W 10", "key": "W", "ok": true, "t": 215.98}
+{"cmd": "release run", "holding": [], "ok": true, "t": 216.2}
+{"cmd": "screenshot /job/shots/0007/a.png", "ok": true, "path": "/job/shots/0007/a.png", "size": [960, 540], "t": 216.33}
+{"cmd": "screenshot /job/shots/0007/last.png", "ok": true, "path": "/job/shots/0007/last.png", "size": [960, 540], "t": 216.7}
+{"cmd": "read screen 30", "ok": true, "screen": {"log": [{"at": "middle", "from": "main", "overlapped": {}, "short": false, "shown_at": 0.03, "text": "Loading\u2026", "up_s": 2.42}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": false, "shown_at": 0.1, "text": "Dawn. A shot, a while back, from down by the East Road. North, past the ford.", "up_s": 7.0}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": true, "shown_at": 87.87, "text": "Sheriff: \"Hold it! Who's that?\"", "up_s": 2.11}], "size": [960, 540], "t": 96.02, "text": [{"at": "bottom", "from": "player_wounds", "overlapped": {}, "px": 16, "rect": [103, 458, 755, 46], "shown_at": 92.27, "text": "Nod to help him (look down, up, down at him), shake your head to leave him (look left, right, left). Or kneel and hold E on his wound", "up_s": 3.75}], "world": []}, "t": 217.0}
+{"cmd": "pause on", "ok": true, "paused": true, "screen_t": 96.18, "t": 217.17}

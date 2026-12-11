@@ -1,0 +1,13 @@
+{
+ "state": "ended",
+ "start": "opening",
+ "turns": 43,
+ "game_starts": 5,
+ "gpu": "NVIDIA RTX A4000",
+ "rate_per_hour": 0.17,
+ "minutes": 27.9,
+ "cost_so_far": 0.079,
+ "at": "03:52:33",
+ "note": "send turns: in/NNNN.txt",
+ "why": "@end"
+}

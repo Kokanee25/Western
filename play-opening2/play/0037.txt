@@ -1,0 +1,6 @@
+@restart door
+wait 1
+screenshot a
+read screen
+wait 3
+screenshot b

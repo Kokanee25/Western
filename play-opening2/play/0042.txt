@@ -1,0 +1,8 @@
+@restart packed
+wait 1
+screenshot a
+read screen
+key E
+wait 2
+screenshot b
+read screen

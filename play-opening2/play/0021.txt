@@ -1,0 +1,6 @@
+wait 2
+screenshot card
+key S 2
+turn 180
+screenshot a
+read screen

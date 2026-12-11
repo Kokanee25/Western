@@ -1,0 +1,9 @@
+{"cmd": "pause off", "ok": true, "paused": false, "screen_t": 74.3, "t": 181.15}
+{"cmd": "turn 40", "facing": 34.0, "ok": true, "pitch": 0.0, "t": 181.35}
+{"cmd": "hold run", "holding": ["run"], "ok": true, "t": 181.67}
+{"cmd": "key W 8", "key": "W", "ok": true, "t": 189.93}
+{"cmd": "release run", "holding": [], "ok": true, "t": 190.15}
+{"cmd": "screenshot /job/shots/0006/a.png", "ok": true, "path": "/job/shots/0006/a.png", "size": [960, 540], "t": 190.32}
+{"cmd": "screenshot /job/shots/0006/last.png", "ok": true, "path": "/job/shots/0006/last.png", "size": [960, 540], "t": 190.67}
+{"cmd": "read screen 30", "ok": true, "screen": {"log": [{"at": "middle", "from": "main", "overlapped": {}, "short": false, "shown_at": 0.03, "text": "Loading\u2026", "up_s": 2.42}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": false, "shown_at": 0.1, "text": "Dawn. A shot, a while back, from down by the East Road. North, past the ford.", "up_s": 7.0}], "size": [960, 540], "t": 84.15, "text": [], "world": []}, "t": 191.0}
+{"cmd": "pause on", "ok": true, "paused": true, "screen_t": 84.32, "t": 191.17}

@@ -1,0 +1,6 @@
+turn 0 -30
+screenshot down
+turn 0 30
+key W 4
+screenshot a
+read screen

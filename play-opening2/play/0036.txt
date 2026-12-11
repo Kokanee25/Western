@@ -1,0 +1,5 @@
+key W 2.5
+turn 0 -20
+screenshot a
+turn 90
+screenshot b

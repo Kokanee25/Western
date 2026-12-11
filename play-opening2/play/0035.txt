@@ -1,0 +1,6 @@
+hold run
+key W 9
+release run
+turn 0 -30
+screenshot a
+read screen

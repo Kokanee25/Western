@@ -1,0 +1,5 @@
+hold run
+key W 15
+screenshot a
+key W 15
+release run

@@ -1,0 +1,11 @@
+{"cmd": "pause off", "ok": true, "paused": false, "screen_t": 6.12, "t": 54.33}
+{"cmd": "turn 90", "facing": 104.0, "ok": true, "pitch": 0.0, "t": 54.63}
+{"cmd": "screenshot /job/shots/0002/r90.png", "ok": true, "path": "/job/shots/0002/r90.png", "size": [960, 540], "t": 55.07}
+{"cmd": "turn 90", "facing": 194.0, "ok": true, "pitch": 0.0, "t": 55.45}
+{"cmd": "screenshot /job/shots/0002/r180.png", "ok": true, "path": "/job/shots/0002/r180.png", "size": [960, 540], "t": 55.63}
+{"cmd": "turn 90", "facing": 284.0, "ok": true, "pitch": 0.0, "t": 56.02}
+{"cmd": "screenshot /job/shots/0002/r270.png", "ok": true, "path": "/job/shots/0002/r270.png", "size": [960, 540], "t": 56.27}
+{"cmd": "turn 90", "facing": 14.0, "ok": true, "pitch": 0.0, "t": 56.62}
+{"cmd": "screenshot /job/shots/0002/last.png", "ok": true, "path": "/job/shots/0002/last.png", "size": [960, 540], "t": 57.02}
+{"cmd": "read screen 30", "ok": true, "screen": {"log": [{"at": "middle", "from": "main", "overlapped": {}, "short": false, "shown_at": 0.03, "text": "Loading\u2026", "up_s": 2.42}, {"at": "bottom", "from": "player_wounds", "overlapped": {}, "short": false, "shown_at": 0.1, "text": "Dawn. A shot, a while back, from down by the East Road. North, past the ford.", "up_s": 7.0}], "size": [960, 540], "t": 9.23, "text": [], "world": []}, "t": 57.45}
+{"cmd": "pause on", "ok": true, "paused": true, "screen_t": 9.43, "t": 57.65}

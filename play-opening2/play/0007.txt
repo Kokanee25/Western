@@ -1,0 +1,4 @@
+hold run
+key W 10
+release run
+screenshot a

@@ -1,0 +1,8 @@
+@restart found
+wait 1
+shake
+wait 3
+screenshot a
+read screen
+wait 4
+screenshot b
