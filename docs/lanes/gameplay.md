@@ -73,12 +73,19 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The mission critic** (#1853, #1860; `tools/playtest.md`, `tools/pod_play.py`, starts `tools/play_starts/`): a blind
   agent plays an act live on the GPU pod, every choice replayed, 30 min, `--max=40`, ~$0.10 a run. Sean (#1858, #1860):
   a few acts a night in turn, not yet set up. Trap: GPU render queues behind main's builds for runners.
+- **Playthrough videos** (#1855; `tools/playthrough.py`, `tools/playthroughs/`, `playthrough.yml`; the-tour-video.md):
+  on demand (Actions -> Playthrough video -> Run workflow), the bot films 1-3 runs of a chunk on one GPU pod, the
+  films on the tour page. Only the opening is scripted. A pod's upload can take ~14 min. `press shove 0.1` is E
+  (`key E` didn't take the sheriff up).
 - **The valley's people tests** (#925): sample odds by starts shifted a few frames (#1248).
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667); red opens
   `nightly red`. The town soak's node rule leaves the rubble out (#1366). Traps: a `.gdignore` drops its folder from the
   pack; a `route_to_point` or `Cover.find` in a tick goes stepped (`step_shared`).
   Saloon B's gate (#1867): scaled by `yardstick.gd`; it names the slowest outlaw tick. Soak "stuck" = `tactic == MOVING`.
+  Saloon B's gate (#1867): its scale is `yardstick.gd` (fixed work, not the game's people). A spike: the gate names
+  the slowest outlaw tick and his decision; `test_brain_tick_work` caps a tick's asks. Soak "stuck" = `tactic == MOVING`.
+  The Windows smoke unpacks with `7z` (no `unzip`, #1815). A `route_to_point` or `Cover.find` in a tick goes stepped.
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule, pushes only with `PR_BOT_TOKEN`
   (else asks the session); pr_red sweeps held/green-unmerged PRs.
 - **The plugin's .so** (#1732): the GPU pod and release are built in `ubuntu:22.04` (`max-glibc`).
