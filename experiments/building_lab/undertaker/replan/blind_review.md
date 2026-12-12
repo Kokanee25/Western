@@ -19,6 +19,7 @@ one as an 1880s carpenter who has helped an undertaker. One round each.
 | 9 | The cellar as an embalming room needs a vent or area window, a drain or sump, and water to the pump (builder) | Dressing: a grating to a sump under the table, a vent shaft, a cistern pipe |
 | 10 | The upright coffins in the window show their backs to the room (player) | As meant: they face the street; the showroom's own stock is on the trestles |
 | 11 | A post stands in front of the body room's door (player) | **Fixed:** the loft's summer-beam post moved from the showroom (z 4.9) to z 6.438, on the body room's wall line behind the showroom's back wall. The first GPU film's walker caught on it on the way from the viewing room to the body room |
+| 11b | (The first GPU film) The walker caught on the body room's door leaf, open into the showroom on the way from the viewing room | **Fixed:** the plan rehearsal now reads the doors' leaves as built. It found the viewing room's leaf in the walk round the bier: now a 4 ft pair of parlour doors opening into the showroom. The body room's leaf is hung on its west jamb |
 | 12 | The bulkhead's walls read as a wall stub from the yard (player) | Dressing: its doors and frame (the art step) |
 
 ## Sean's choices
