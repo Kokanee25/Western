@@ -1,0 +1,69 @@
+{"command": "@start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png", "reply": "game up (pid 821, port 8737)", "secs": 86.3}
+{"command": "time 10", "reply": "{\"clock\": \"10:00\", \"cmd\": \"time 10\", \"ok\": true, \"t\": 0.1}", "secs": 188.5}
+{"command": "goto 99.7 1.41 -30 180", "reply": "{\"at\": [99.7, 1.41, -30.0], \"cmd\": \"goto 99.7 1.41 -30 180\", \"facing\": 180.0, \"ok\": true, \"t\": 0.17}", "secs": 0.3}
+{"command": "weapon revolver", "reply": "{\"cmd\": \"weapon revolver\", \"ok\": true, \"t\": 0.7, \"weapon\": \"revolver in hand, 5 loaded, 24 on the belt, hammer down\"}", "secs": 61.6}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 2.27}", "secs": 50.2}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 2.42}", "secs": 2.5}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 4.97}", "secs": 47.9}
+{"command": "hold run", "reply": "{\"cmd\": \"hold run\", \"holding\": [\"move_forward\", \"run\"], \"ok\": true, \"t\": 5.12}", "secs": 2.4}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 7.67}", "secs": 48.4}
+{"command": "release run", "reply": "{\"cmd\": \"release run\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 7.82}", "secs": 2.6}
+{"command": "release move_forward", "reply": "{\"cmd\": \"release move_forward\", \"holding\": [], \"ok\": true, \"t\": 7.95}", "secs": 2.5}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 9.2}", "secs": 24.5}
+{"command": "hold aim", "reply": "{\"cmd\": \"hold aim\", \"holding\": [\"aim\"], \"ok\": true, \"t\": 9.35}", "secs": 2.5}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 10.6}", "secs": 24.0}
+{"command": "release aim", "reply": "{\"cmd\": \"release aim\", \"holding\": [], \"ok\": true, \"t\": 10.75}", "secs": 2.5}
+{"command": "wait 0.6", "reply": "{\"cmd\": \"wait 0.6\", \"ok\": true, \"t\": 11.4}", "secs": 12.7}
+{"command": "press kick", "reply": "{\"action\": \"kick\", \"cmd\": \"press kick\", \"ok\": true, \"t\": 11.72, \"weapon\": \"revolver in hand, 5 loaded, 24 on the belt, hammer down\"}", "secs": 5.6}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 13.27}", "secs": 29.3}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 13.42}", "secs": 2.7}
+{"command": "hold run", "reply": "{\"cmd\": \"hold run\", \"holding\": [\"move_forward\", \"run\"], \"ok\": true, \"t\": 13.55}", "secs": 2.7}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 15.1}", "secs": 32.1}
+{"command": "press fire", "reply": "{\"action\": \"fire\", \"cmd\": \"press fire\", \"ok\": true, \"t\": 15.42, \"weapon\": \"revolver in hand, 5 loaded, 24 on the belt, hammer down\"}", "secs": 6.3}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 16.67}", "secs": 26.6}
+{"command": "release", "reply": "{\"cmd\": \"release\", \"holding\": [], \"ok\": true, \"t\": 16.82}", "secs": 2.8}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 17.87}", "secs": 21.4}
+{"command": "goto 99.7 1.41 -30 180", "reply": "{\"at\": [99.7, 1.41, -30.0], \"cmd\": \"goto 99.7 1.41 -30 180\", \"facing\": 180.0, \"ok\": true, \"t\": 17.97}", "secs": 1.9}
+{"command": "weapon rifle", "reply": "{\"cmd\": \"weapon rifle\", \"ok\": true, \"t\": 18.95, \"weapon\": \"rifle in hand, 15 in the tube, chamber empty, 24 on the belt, hammer down\"}", "secs": 18.8}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 20.5}", "secs": 30.5}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 20.65}", "secs": 2.7}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 23.2}", "secs": 47.7}
+{"command": "hold run", "reply": "{\"cmd\": \"hold run\", \"holding\": [\"move_forward\", \"run\"], \"ok\": true, \"t\": 23.35}", "secs": 2.5}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 25.9}", "secs": 46.9}
+{"command": "release run", "reply": "{\"cmd\": \"release run\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 26.05}", "secs": 2.4}
+{"command": "release move_forward", "reply": "{\"cmd\": \"release move_forward\", \"holding\": [], \"ok\": true, \"t\": 26.18}", "secs": 2.5}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 27.43}", "secs": 24.3}
+{"command": "hold aim", "reply": "{\"cmd\": \"hold aim\", \"holding\": [\"aim\"], \"ok\": true, \"t\": 27.58}", "secs": 2.6}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 28.83}", "secs": 24.0}
+{"command": "release aim", "reply": "{\"cmd\": \"release aim\", \"holding\": [], \"ok\": true, \"t\": 28.98}", "secs": 2.5}
+{"command": "wait 0.6", "reply": "{\"cmd\": \"wait 0.6\", \"ok\": true, \"t\": 29.63}", "secs": 12.8}
+{"command": "press kick", "reply": "{\"action\": \"kick\", \"cmd\": \"press kick\", \"ok\": true, \"t\": 29.95, \"weapon\": \"rifle in hand, 15 in the tube, chamber empty, 24 on the belt, hammer down\"}", "secs": 5.7}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 31.5}", "secs": 30.6}
+{"command": "goto 99.7 1.41 -30 180", "reply": "{\"at\": [99.7, 1.41, -30.0], \"cmd\": \"goto 99.7 1.41 -30 180\", \"facing\": 180.0, \"ok\": true, \"t\": 31.6}", "secs": 1.9}
+{"command": "weapon shotgun", "reply": "{\"cmd\": \"weapon shotgun\", \"ok\": true, \"t\": 32.95, \"weapon\": \"shotgun in hand, 2 loaded, 0 cocked\"}", "secs": 26.1}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 34.5}", "secs": 30.8}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 34.65}", "secs": 2.5}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 37.2}", "secs": 49.7}
+{"command": "hold run", "reply": "{\"cmd\": \"hold run\", \"holding\": [\"move_forward\", \"run\"], \"ok\": true, \"t\": 37.35}", "secs": 2.5}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 39.9}", "secs": 48.2}
+{"command": "release run", "reply": "{\"cmd\": \"release run\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 40.05}", "secs": 2.6}
+{"command": "release move_forward", "reply": "{\"cmd\": \"release move_forward\", \"holding\": [], \"ok\": true, \"t\": 40.18}", "secs": 2.5}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 41.43}", "secs": 24.5}
+{"command": "hold aim", "reply": "{\"cmd\": \"hold aim\", \"holding\": [\"aim\"], \"ok\": true, \"t\": 41.58}", "secs": 2.7}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 42.83}", "secs": 24.8}
+{"command": "release aim", "reply": "{\"cmd\": \"release aim\", \"holding\": [], \"ok\": true, \"t\": 42.98}", "secs": 2.6}
+{"command": "wait 0.6", "reply": "{\"cmd\": \"wait 0.6\", \"ok\": true, \"t\": 43.63}", "secs": 12.9}
+{"command": "press kick", "reply": "{\"action\": \"kick\", \"cmd\": \"press kick\", \"ok\": true, \"t\": 43.95, \"weapon\": \"shotgun in hand, 2 loaded, 0 cocked\"}", "secs": 6.0}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 45.5}", "secs": 30.6}
+{"command": "goto 99.7 1.41 -30 180", "reply": "{\"at\": [99.7, 1.41, -30.0], \"cmd\": \"goto 99.7 1.41 -30 180\", \"facing\": 180.0, \"ok\": true, \"t\": 45.6}", "secs": 1.8}
+{"command": "weapon none", "reply": "{\"cmd\": \"weapon none\", \"ok\": true, \"t\": 46.47, \"weapon\": \"shotgun put away, 2 loaded, 0 cocked\"}", "secs": 15.9}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 47.53}", "secs": 19.2}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 47.68}", "secs": 2.4}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 49.23}", "secs": 28.6}
+{"command": "hold run", "reply": "{\"cmd\": \"hold run\", \"holding\": [\"move_forward\", \"run\"], \"ok\": true, \"t\": 49.38}", "secs": 2.5}
+{"command": "wait 3", "reply": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 52.43}", "secs": 56.0}
+{"command": "release", "reply": "{\"cmd\": \"release\", \"holding\": [], \"ok\": true, \"t\": 52.58}", "secs": 2.6}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 53.63}", "secs": 20.1}
+{"command": "@stop", "reply": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 53.73}", "secs": 5.5}
+{"command": "@encode /job/out/frames /job/out/film.mp4 30", "reply": "{\"encoded\": \"/job/out/film.mp4\", \"ok\": true, \"error\": \"\"}", "secs": 96.1}
+{"command": "@still /job/out/frames 0 /job/out/film_first.jpg", "reply": "{\"still\": \"/job/out/film_first.jpg\", \"ok\": true}", "secs": 0.2}
