@@ -199,7 +199,7 @@ func _side_board(store: FalseFrontBuilding) -> StructureMember:
 
 func _key(down: bool) -> void:
 	var ev := InputEventAction.new()
-	ev.action = &"shove"
+	ev.action = &"interact"
 	ev.pressed = down
 	ev.strength = 1.0 if down else 0.0
 	Input.parse_input_event(ev)

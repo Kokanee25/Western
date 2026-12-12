@@ -481,7 +481,7 @@ func _by_horse(p: Player) -> bool:
 
 
 func _press_step(p: Player, delta: float, band: String) -> void:
-	var e := Input.is_action_pressed(&"shove")
+	var e := Input.is_action_pressed(&"interact")
 	# Over your shoulder your hands are on him, not on his wound (#1081: held E at the doctor's door
 	# packed him as you knocked). Kneeling by him and looking at his wound (#1845), E's the wound's:
 	# your hand's on it from the moment it's down, held or tapped, and never takes him up (PlayerCarry's

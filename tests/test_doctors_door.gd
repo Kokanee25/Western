@@ -24,7 +24,7 @@ func before_each() -> void:
 func after_each() -> void:
 	if Events.spoke.is_connected(_on_spoke):
 		Events.spoke.disconnect(_on_spoke)
-	for a: StringName in [&"move_forward", &"shove"]:
+	for a: StringName in [&"move_forward", &"interact", &"shove", &"kick"]:
 		Input.action_release(a)
 	StoryState.clear()
 	if holder != null and is_instance_valid(holder):
@@ -118,9 +118,9 @@ func _way_in(m: SheriffDies) -> Array[Vector3]:
 
 
 func _tap_e() -> void:
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	await physics_frames(1)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	await physics_frames(3)
 
 

@@ -10,8 +10,8 @@ The card: `docs/missions/the-sheriff.md` (PR #743, the planning lane). The code:
 ```sh
 godot -- --world=valley --mission=sheriff     # dawn at Harlan's place; Enter afterwards starts again
 python3 tools/bridge.py start --game-args=--world=valley,--mission=sheriff
-python3 tools/bridge.py "walk opening_site" "look sheriff abdomen" "nod" "press shove 7" \
-    "walk sheriffs_horse" "press shove 0.5" "moment_result wait 30" "story"
+python3 tools/bridge.py "walk opening_site" "look sheriff abdomen" "nod" "press interact 7" \
+    "walk sheriffs_horse" "press interact 0.5" "moment_result wait 30" "story"
 ```
 
 The blind playtest's brief: `PLAYTEST.md` (`tools/playtest.py start --game-args=--world=valley,--mission=sheriff`).

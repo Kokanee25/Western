@@ -21,9 +21,9 @@
       "drunk": "He's drunk. G: walk him to the jail to sleep it off."
     },
     "kick": {
-      "_doc": "The line shack's barred door (NoJusticeCabin): the first time you press E within `door_m` of it before a kick has landed.",
+      "_doc": "The line shack's barred door (NoJusticeCabin): the first time you press E (interact) within `door_m` of it before a kick has landed: it says the kick is F (#1868).",
       "door_m": 1.8, "seconds": 5.0,
-      "text": "It's barred inside. Kick it: hold E, then let go."
+      "text": "It's barred inside. Kick it: F."
     },
     "horse": {
       "_doc": "The sheriff's horse (SheriffOnRoad): the first time you come within `near_m` of his horse once you've said yes (nodded, or your hand on his wound), or take him up, before he's taken in. E at the horse (him over your shoulder or down by you) puts him across the saddle.",

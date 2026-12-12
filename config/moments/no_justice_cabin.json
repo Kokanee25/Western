@@ -85,9 +85,9 @@
     "outside_yours": {"joe": "taken", "camp": "avenged"}
   },
   "prompts": {
-    "door": "The red shirt's barred in the shack. The door's {where}. Force it: kick it (hold E, let go), right up to it.",
+    "door": "The red shirt's barred in the shack. The door's {where}. Force it: kick it (F), right up to it.",
     "door_where": {"_doc": "#1865 (the playtest walked all four sides for 2.5 min): where the door is from you, at the start and again while you're lost (door_again_s, at most door_again_most, while you're over door_lost_m off it and no kick's landed). PROPOSED.", "front": "{dir}, {m} m off, in the middle of the front", "round": "round the front, {dir} ({m} m)"},
-    "door_again": "The door's {where}. Kick it (hold E, let go).",
+    "door_again": "The door's {where}. Kick it (F).",
     "gives": "The door gives.",
     "jailed": "It's over. Kett's in a cell.",
     "down": "The red shirt's down in the dirt, alive. Go to him.",

@@ -103,9 +103,9 @@ func test_e_held_by_him_cuts_him_loose_and_he_follows() -> void:
 	player.global_position = h.global_position + Vector3(0.0, 0.05, 0.0) + side.normalized() * -0.9
 	await physics_frames(3)
 	check(mission.claims_use(player), "E is for him here")
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	await physics_frames(int(mission.tuning.free_hold * 60.0) + 20)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	check(not mission.hostage_brain.tied, "cut loose")
 	check(mission.hostage_brain.follow == player, "following you")
 	check(player.shove.move == &"", "not a shove or a kick")
@@ -230,7 +230,7 @@ func test_an_out_cold_rancher_is_cut_loose_and_dragged_out() -> void:
 	player.global_position.y = Farmhouse.at(Vector3(0, Farmhouse.FLOOR, 0)).y + 0.05
 	await physics_frames(3)
 	check(mission.claims_use(player), "E is for him, out cold as he is")
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	await physics_frames(int(mission.tuning.free_hold * 60.0) + 20)
 	check(not mission.hostage_brain.tied, "cut loose")
 	var from := mission.hostage_at()
@@ -238,7 +238,7 @@ func test_an_out_cold_rancher_is_cut_loose_and_dragged_out() -> void:
 	for i in 90:
 		player.global_position = player.global_position.move_toward(Farmhouse.at(Vector3(6.2, Farmhouse.FLOOR, 3.2)) + Vector3.UP * 0.05, 1.0 / 60.0)
 		await physics_frames(1)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	check(mission.hostage_at().distance_to(from) > 0.5, "dragged (%.2f m)" % mission.hostage_at().distance_to(from))
 	check(player.shove.move == &"", "not a shove or a kick")
 

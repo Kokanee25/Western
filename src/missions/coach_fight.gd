@@ -602,7 +602,7 @@ func _use_step(delta: float) -> void:
 	if p == null or not claims_use(p):
 		_hold = 0.0
 		return
-	var held := Input.is_action_pressed(&"shove")
+	var held := Input.is_action_pressed(&"interact")
 	_hold = _hold + delta if held else 0.0
 	match box_state:
 		&"in":
