@@ -6,18 +6,18 @@
  "commit": "81c9e7965d5713b290bf72e2e206f74200a3e894",
  "finished": false,
  "stuck_at": "",
- "error": "the game didn't start: the game exited (1); see build/bridge/godot.log",
+ "error": "the game didn't start: the game didn't open its bridge in 3 minutes",
  "film_s": 0.0,
- "wall_s": 1.0,
+ "wall_s": 190.3,
  "beats": [],
  "notes": [
   {
    "t": 0.0,
    "kind": "note",
-   "text": "The game stopped answering: the game didn't start: the game exited (1); see b\u2026"
+   "text": "The game stopped answering: the game didn't start: the game didn't open its b\u2026"
   }
  ],
  "film": "",
  "encode_error": "no film was written",
- "line": "Stuck (the game didn't start: the game exited (1); see build/bridge/godot.log). 0:00 of play, 1 note, commit 81c9e79."
+ "line": "Stuck (the game didn't start: the game didn't open its bridge in 3 minutes). 0:00 of play, 1 note, commit 81c9e79."
 }

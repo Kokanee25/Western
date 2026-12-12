@@ -1,72 +1,65 @@
 pod: 0s packages
-pod: 10s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+pod: 20s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA RTX A4000, 580.119.02, 16376 MiB
+NVIDIA RTX A4000, 595.112.13, 15352 MiB
 ## driver libraries
 libEGL_nvidia.so.0
 libGLESv1_CM_nvidia.so.1
 libGLESv2_nvidia.so.2
 libGLX_nvidia.so.0
-libnvidia-allocator.so
 libnvidia-allocator.so.1
-libnvidia-cfg.so
 libnvidia-cfg.so.1
 libnvidia-egl-gbm.so.1
-libnvidia-egl-wayland.so.1
-libnvidia-eglcore.so.580.119.02
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.13
 libnvidia-encode.so
 libnvidia-encode.so.1
-libnvidia-fbc.so
-libnvidia-fbc.so.1
-libnvidia-glcore.so.580.119.02
-libnvidia-glsi.so.580.119.02
-libnvidia-glvkspirv.so.580.119.02
-libnvidia-gpucomp.so.580.119.02
-libnvidia-gtk2.so.580.119.02
-libnvidia-gtk3.so.580.119.02
-libnvidia-ml.so
+libnvidia-glcore.so.595.112.13
+libnvidia-glsi.so.595.112.13
+libnvidia-glvkspirv.so.595.112.13
+libnvidia-gpucomp.so.595.112.13
 libnvidia-ml.so.1
 libnvidia-ngx.so.1
-libnvidia-nvvm.so
 libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
 libnvidia-opencl.so.1
 libnvidia-opticalflow.so
 libnvidia-opticalflow.so.1
-libnvidia-pkcs11-openssl3.so.580.119.02
-libnvidia-pkcs11.so.580.119.02
-libnvidia-present.so.580.119.02
-libnvidia-ptxjitcompiler.so
+libnvidia-pkcs11-openssl3.so.595.112.13
+libnvidia-present.so.595.112.13
 libnvidia-ptxjitcompiler.so.1
-libnvidia-rtcore.so.580.119.02
-libnvidia-sandboxutils.so
+libnvidia-rtcore.so.595.112.13
 libnvidia-sandboxutils.so.1
-libnvidia-tls.so.580.119.02
+libnvidia-tileiras.so.595.112.13
+libnvidia-tls.so.595.112.13
 libnvidia-vksc-core.so.1
-libnvidia-wayland-client.so.580.119.02
+libvdpau_nvidia.so
 libvdpau_nvidia.so.1
 libvulkan.so.1
 ## vulkaninfo
-	apiVersion         = 4211000 (1.4.312)
+	apiVersion         = 4211017 (1.4.329)
 	deviceName         = NVIDIA RTX A4000
 	driverName         = NVIDIA
-	driverInfo         = 580.119.02
-	apiVersion         = 4211000 (1.4.312)
+	driverInfo         = 595.112.13
+	apiVersion         = 4211017 (1.4.329)
 	deviceName         = NVIDIA RTX A4000
 	driverName         = NVIDIA
-	driverInfo         = 580.119.02
+	driverInfo         = 595.112.13
 ## cpu
-48
-model name	: AMD EPYC 7402P 24-Core Processor
-pod: 11s presenting to a virtual screen (vkcube under xvfb)
-present: xvfb FAILED (vkcube: ./cube/cube.c:1212: demo_prepare_buffers: Assertion `!err' failed. Aborted (core dumped) )
-pod: 13s screen :42 up
-pod: 13s unpacking the game
+80
+model name	: Intel(R) Xeon(R) Gold 6133 CPU @ 2.50GHz
+pod: 22s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 30s screen :42 up
+pod: 30s unpacking the game
 ## godot
 4.7.2.stable.official.ed1daf0bf
 /job/game/.godot
 /job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
-pod: 21s the request
-> @play tools/playthroughs/opening/1_press_the_wound.txt /job/out/run1 --commit=81c9e7965d5713b290bf72e2e206f74200a3e894  (1.1 s)
-{"ok": false, "finished": false, "run": "1_press_the_wound", "line": "Stuck (the game didn't start: the game exited (1); see build/bridge/godot.log). 0:00 of play, 1 note, commit 81c9e79.", "film": ""}
-pod: 22s done (1)
+pod: 45s the request
+> @play tools/playthroughs/opening/1_press_the_wound.txt /job/out/run1 --commit=81c9e7965d5713b290bf72e2e206f74200a3e894  (190.4 s)
+{"ok": false, "finished": false, "run": "1_press_the_wound", "line": "Stuck (the game didn't start: the game didn't open its bridge in 3 minutes). 0:00 of play, 1 note, commit 81c9e79.", "film": ""}
+pod: 235s done (1)
