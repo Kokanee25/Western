@@ -15,66 +15,19 @@ extends SceneTree
 ## the cellar's flags at -1.52), fov, hour, inside]. Outside by the sheet's late-afternoon sun; inside
 ## each camera at the room's far end, the leaves set aside; the cellar by its lamps.
 const VIEWS := {
-	"front": [Vector3(7.2, 1.7, -17.0), Vector3(3.0, 4.2, 0.0), 58.0, 17.0, false],
-	"yard": [Vector3(-10.5, 1.8, 2.5), Vector3(-1.0, 1.4, 11.0), 62.0, 17.0, false],
-	"rear": [Vector3(3.5, 2.4, 31.0), Vector3(-2.5, 2.8, 15.0), 60.0, 17.0, false],
-	"showroom": [Vector3(3.6, 2.7, 5.05), Vector3(7.5, 2.0, 0.4), 72.0, 15.0, true],
-	"parlour": [Vector3(0.45, 2.75, 5.0), Vector3(2.6, 1.6, 0.6), 72.0, 19.0, true],
-	"workroom": [Vector3(9.3, 2.75, 7.0), Vector3(0.0, 2.2, 10.6), 72.0, 10.5, true],
-	# #1190: the workroom's props (bench, its rack, the planks) from the room's west end, the building lab's view looking away.
-	"bench": [Vector3(3.0, 2.7, 10.6), Vector3(7.9, 1.7, 6.85), 70.0, 10.5, true],  # (#1646: x 2.2 is the lumber room now: from the strip by the stair)
-	"stair": [Vector3(2.75, 2.8, 9.8), Vector3(6.2, -1.2, 9.8), 72.0, 12.0, true],
-	"coffins": [Vector3(9.1, 0.05, 8.0), Vector3(1.0, -0.9, 10.2), 74.0, 12.0, true],
-	"embalming": [Vector3(8.7, 0.05, 14.6), Vector3(4.0, -1.1, 11.8), 74.0, 12.0, true],  # (x 8.7: #1477's fluids shelf stands at 9.1)
-	"ice": [Vector3(5.6, 0.05, 12.3), Vector3(1.0, -1.0, 13.6), 74.0, 12.0, true],
-	# #1474: views facing the props (the room views look past most of them): the showroom's coffins on their trestles,
-	# the coffin store's rack and lantern, the embalming room's table, shelves and pump, the ice bin and cooler.
-	"showroom_coffins": [Vector3(4.0, 2.75, 4.2), Vector3(6.4, 1.55, 1.7), 62.0, 15.0, true],
-	"rack": [Vector3(2.9, 0.05, 8.0), Vector3(1.9, -0.85, 10.1), 72.0, 12.0, true],
-	# #1477: from the table's head, west past the girder's post: the pump's stand, the carboys and the shelf of fluids on the
-	# west wall (from the room's far corner the west wall hid them, edge-on).
-	"embalming_shelves": [Vector3(7.1, 0.25, 12.0), Vector3(9.0, -0.8, 13.1), 70.0, 12.0, true],  # (#1721: off the turned table, x 5.12-6.88)
-	# #1477: the workroom's coffin lid on its trestles under the yard window (`bench` looks away from it).
-	# #1675: U14's critic saw "only a dark wall" (#1646's lumber partition at x 2.6): from inside the showroom's door, down
-	# onto the coffin half made (3.9, 7.6) with the partition's doorway and the hatch beyond.
-	"lid": [Vector3(5.6, 2.8, 6.1), Vector3(3.7, 1.55, 8.1), 62.0, 10.5, true],
-	"ice_bin": [Vector3(2.9, 0.05, 11.6), Vector3(1.6, -0.95, 14.0), 70.0, 12.0, true],
-	# #1502: the ice bin at 1 am (the cellar's lamps only, no sun): the noon view's streaks on its flags were the sun's
-	# through the floor's board joints over it (gone at night), before the floor over the cellar was sealed.
-	"ice_bin_night": [Vector3(2.9, 0.05, 11.6), Vector3(1.6, -0.95, 14.0), 70.0, 1.0, true],
-	# #1506 U7: U6's coffin store west side (the floor stack, the leant lids, the safety coffin) and the pump's table close,
-	# in no view till now; the front rooms' new dressing: the price board and the trimmings board by the street doors, the
-	# order counter, its chair, the linens and the child's coffin by the window; the coffin half made, its clamps, the boards.
-	"store_west": [Vector3(4.4, 0.05, 8.1), Vector3(8.0, -1.05, 8.9), 70.0, 12.0, true],
-	"pump_close": [Vector3(7.45, 0.0, 12.85), Vector3(8.7, -0.85, 11.95), 56.0, 12.0, true],
-	"showroom_front": [Vector3(6.2, 2.75, 4.9), Vector3(3.7, 1.55, 1.3), 68.0, 15.0, true],
-	"counter": [Vector3(5.0, 2.65, 0.6), Vector3(8.7, 1.45, 2.3), 68.0, 15.0, true],
-	# #1675: it looked west into #1646's partition ("only a dark wall"): from just inside the showroom's door east to the
-	# bench corner, the bench standing out from the wall (the floor behind it), the carcass, the boards on the alley wall
-	# (software checks: from the coffin half's side the half filled the frame; from the front wall's west corner the
-	# showroom door's leaf did).
-	"workroom_east": [Vector3(5.0, 3.0, 6.3), Vector3(9.0, 1.55, 7.4), 70.0, 10.5, true],
-	# #1517 U9: the bench's top close (`bench` sees it from 6 m: its tools read "pale illegible lumps"), from the room in front.
-	# (#1652: aimed higher, 1.95 -> 2.3: U13's critic saw the wall saws' blades with "no handles in frame")
-	"bench_close": [Vector3(7.6, 2.95, 8.0), Vector3(7.8, 2.1, 5.9), 58.0, 10.5, true],  # (#1692: the bench 0.6 m out: back to 0.8 m off its front edge)
-	# #1540 U11: the workroom's alley wall and the open floor by it (the saw horse, the planks, the second boards, a drift at
-	# the bench's end), in no view till now: from the carcass's side, west.
-	# #1639: the lumber room's side door open on the yard from the workroom, through the partition's doorway on
-	# the stair's walk: the sun through the door onto the floor (Sean's reference), morning and afternoon.
-	"side_door": [Vector3(6.2, 2.6, 9.3), Vector3(0.0, 1.6, 9.9), 70.0, 9.0, true],
-	"side_door_pm": [Vector3(6.2, 2.6, 9.3), Vector3(0.0, 1.6, 9.9), 70.0, 15.5, true],
-	"workroom_west": [Vector3(3.6, 2.75, 6.2), Vector3(9.4, 1.55, 9.4), 70.0, 10.5, true],
-	# #1702 U17: the front close, from the street: the showroom's window (the sample coffin), the doors, the sign's east end.
-	"porch": [Vector3(5.2, 1.7, -6.5), Vector3(6.6, 2.1, 0.0), 62.0, 15.0, false],
-	# #1794 U22: the viewing room by day with its drapes drawn and late at night by its candles and the low lamp; the coffin's
-	# head close (the candles, the crepe over the door, the bench); the showroom's families' corner (the settee, its table and
-	# lamp, the open casket) by day and at night; the street window from the walk.
-	"parlour_day": [Vector3(0.45, 2.75, 5.0), Vector3(2.6, 1.6, 0.6), 72.0, 14.0, true],
-	"parlour_late": [Vector3(0.45, 2.75, 5.0), Vector3(2.6, 1.6, 0.6), 72.0, 23.0, true],
-	"viewing_head": [Vector3(2.55, 2.75, 1.25), Vector3(1.4, 1.75, 4.1), 66.0, 20.0, true],
-	"families": [Vector3(6.2, 2.95, 2.7), Vector3(9.25, 1.55, 1.7), 66.0, 15.0, true],
-	"families_night": [Vector3(6.2, 2.95, 2.7), Vector3(9.25, 1.55, 1.7), 66.0, 21.0, true],
-	"street_window": [Vector3(7.95, 1.75, -3.2), Vector3(7.95, 1.95, 1.4), 50.0, 15.0, false],
+	# Plan B (#1857, 40 x 50 ft): the blockout's views (the old plan's are in git before this merge).
+	"front": [Vector3(6.5, 1.7, -16.0), Vector3(6.1, 3.6, 0.0), 58.0, 15.0, false],
+	"yard": [Vector3(-10.5, 1.8, 2.5), Vector3(-1.0, 1.4, 11.0), 62.0, 15.0, false],
+	"rear": [Vector3(3.5, 2.4, 31.0), Vector3(-2.5, 2.8, 15.0), 60.0, 15.0, false],
+	"hearse_shed": [Vector3(-6.4, 1.8, 4.5), Vector3(-6.96, 1.4, 14.0), 62.0, 15.0, false],
+	"street_window": [Vector3(10.25, 1.75, -3.2), Vector3(10.25, 1.9, 1.4), 50.0, 15.0, false],
+	"showroom": [Vector3(11.6, 2.75, 5.7), Vector3(8.0, 1.6, 0.6), 72.0, 14.0, true],
+	"viewing": [Vector3(4.0, 2.75, 5.8), Vector3(1.5, 1.5, 1.4), 72.0, 14.0, true],
+	"body_room": [Vector3(8.2, 2.75, 6.5), Vector3(10.5, 1.0, 10.0), 72.0, 14.0, true],
+	"workroom": [Vector3(7.4, 2.75, 11.5), Vector3(0.5, 1.5, 6.8), 72.0, 14.0, true],
+	"stair": [Vector3(11.3, 2.8, 6.6), Vector3(11.3, -1.0, 10.5), 72.0, 14.0, true],
+	"cellar": [Vector3(11.3, 0.05, 12.6), Vector3(2.0, -1.0, 10.0), 74.0, 12.0, true],
+	"embalming": [Vector3(8.5, 0.05, 13.5), Vector3(6.1, -1.0, 11.4), 74.0, 12.0, true],
 }
 
 var out_dir := "build/undertaker_renders"

@@ -183,7 +183,7 @@ def way(side):
 
 def main():
     out = []
-    img = Image.new("RGB", (900, 760), "white")
+    img = Image.new("RGB", (900, 900), "white")
     dr = Image.new("RGBA", img.size, (0, 0, 0, 0))
     g = ImageDraw.Draw(img)
     o = ImageDraw.Draw(dr)
@@ -226,7 +226,8 @@ def main():
     o.polygon([P(*q) for q in inside], outline=(0, 0, 0, 255), fill=(0, 0, 0, 40))
     img = Image.alpha_composite(img.convert("RGBA"), dr).convert("RGB")
     g = ImageDraw.Draw(img)
-    y = 640
+    y = 820
+    g.text((20, y - 40), "In the shed the tongue is raised: the hearse %.2f m from tongue tip to tail, the shed %.2f m deep inside" % (TAIL - TONGUE_TIP, SZ1 - SZ0), fill="black")
     g.text((20, y - 20), "Hearse %.2f m over the hubs, %.2f m tongue tip to tail; team of two %.2f m wide; leaders turning on %.1f m" % (2 * HALF_W, TAIL - TONGUE_TIP, 2 * TEAM_HALF_W, R), fill="black")
     for label, least, who, at, din in out:
         g.text((20, y), "%s: least clearance %.2f m (%s, team at x %.1f z %.1f); run in by hand: %.2f m to the shed" % (label, least, who, at[0], at[1], din), fill="black")

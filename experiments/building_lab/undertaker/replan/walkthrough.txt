@@ -3,9 +3,9 @@ a bearer 0.50 m wide, a man walking 0.60 m; a body on a board 2.6 x 0.6 m betwee
 
 1. A body in from the hearse
   ok      up the side door's ramp, through the workroom and the body room's door, set down by the trap: least clearance 0.18 m (body_e wall, at x 7.2 z 7.3)
-  ok      set down inside the door, turned round over the trap by hand: least clearance 0.39 m (body_e wall, at x 9.4 z 9.3)
+  ok      set down inside the door, turned round over the trap by hand: least clearance 0.38 m (body_e wall, at x 9.3 z 9.3)
 2. Down the trap to the cellar
-  ok      lowered on the hoist through the trap: least clearance 0.15 m (the trap's opening, at x 9.4 z 9.3)
+  ok      lowered on the hoist through the trap: least clearance 0.12 m (the trap's opening, at x 9.3 z 9.3)
 3. Onto the embalming table
   ok      from under the trap round to the table's side: least clearance 0.05 m (the cellar's wall, at x 9.3 z 9.5)
 4. Up to the viewing room

@@ -1,5 +1,5 @@
 {
-	"_doc": "The undertaker and cabinetmaker's (#1141, Sean's brief; #1174 steps 2-6; the building lab's fifth). Format 1 (../../experiments/building_lab/FORMAT.md) with what a cellar of rooms needs (each marked NEW, built in step 3). Target sheet: experiments/building_lab/undertaker/sheet/ (Sean OK 2026-11-23, #1173); Sean's answers on #1171: white clapboard, near-black trim; a 32 x 50 ft one-storey false-front shop with a low loft on the lot's WEST half (re-planned 40 x 50 ft, #1857/#1864: the showroom and its long street window, the viewing room, the body room with the trap and the boxed stair, the workroom, his room and the stock room; the cellar one open room), the yard east with a wagon gate and the hearse shed at its back; the cellar under the back half by a steep stair through a hatch in the workroom and by bulkhead doors in the yard against the east wall. Sizes from this spec only, never off the pictures (README's list of where the sheet strays). Written by make_spec.py. SPACE: on its north-side lot the building faces south (facing 180), so its x runs from its EAST corner (the yard's) westward, its z back (north) from the front wall's outer stud face; the side walls are named by what they face, 'yard' (east) and 'alley' (west).",
+	"_doc": "The undertaker and cabinetmaker's (#1141, Sean's brief; #1174 steps 2-6; the building lab's fifth). Format 1 (../../experiments/building_lab/FORMAT.md) with what a cellar of rooms needs (each marked NEW, built in step 3). Target sheet: experiments/building_lab/undertaker/sheet/ (Sean OK 2026-11-23, #1173); Sean's answers on #1171: white clapboard, near-black trim; a 32 x 50 ft one-storey false-front shop with a low loft on the lot's WEST half (re-planned 40 x 50 ft, #1857/#1864: the showroom and its long street window, the viewing room, the body room with the corpse trap and the railed stair well, the workroom, his room and the stock room; the cellar one open room), the yard east with a wagon gate and the hearse shed at its back; the cellar under the back half by a steep stair down from the body room and by bulkhead doors in the yard against the east wall. Sizes from this spec only, never off the pictures (README's list of where the sheet strays). Written by make_spec.py. SPACE: on its north-side lot the building faces south (facing 180), so its x runs from its EAST corner (the yard's) westward, its z back (north) from the front wall's outer stud face; the side walls are named by what they face, 'yard' (east) and 'alley' (west).",
 	"format": 1,
 	"use": {
 		"years": 20,
@@ -334,9 +334,9 @@
 				{
 					"id": "trap",
 					"rect": [
-						8.9,
+						8.92,
 						8.2,
-						9.8,
+						9.76,
 						10.5
 					],
 					"hatch": 2,
@@ -1047,7 +1047,7 @@
 				4.32,
 				6.15
 			],
-			"use": "#1857: the dead laid out for viewing in an open coffin on a draped bier at the room's middle, a walk all round it; chairs along both walls and two rows behind; the drapes drawn, one lamp and the candles"
+			"use": "#1857: the dead laid out for viewing in an open coffin on a draped bier at the room's middle, a walk all round it; a row of chairs along the front wall and two rows behind the bier; the drapes drawn, one lamp and the candles"
 		},
 		{
 			"id": "workroom",
