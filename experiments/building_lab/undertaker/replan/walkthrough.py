@@ -143,6 +143,22 @@ for sb in SPEC["summer_beams"]:
         z = p["z"] if isinstance(p, dict) else p[0]
         SOLIDS["ground"].append(["a loft post", rect(sb["x"] - 0.06, z - 0.06, sb["x"] + 0.06, z + 0.06)])
 
+# The inside doors' leaves as they stand open (#1857: the first film's walker caught on work_f's leaf, which the plan
+# hadn't drawn): from the built building's members (build/undertaker_members.json, written by
+# test_building_undertaker), so the rehearsal checks the leaves the game hangs.
+MEMBERS = ROOT / "build/undertaker_members.json"
+if MEMBERS.exists():
+    for m in json.loads(MEMBERS.read_text())["members"]:
+        if m["kind"] == "door" and m["id"].split("/")[0] in ("view_w", "work_f", "body_e", "work_b"):
+            c, sz = m["c"], m["s"]
+            ax, az = m["x"], m["z"]
+            pts = []
+            for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                pts.append((c[0] + ax[0] * sz[0] / 2 * i + az[0] * sz[2] / 2 * j, c[2] + ax[2] * sz[0] / 2 * i + az[2] * sz[2] / 2 * j))
+            SOLIDS["ground"].append(["%s's leaf" % m["id"].split("/")[0], pts])
+else:
+    print("(no build/undertaker_members.json: run test_building_undertaker for the doors' leaves)")
+
 OUTSIDE = [["the yard", rect(-12, -3, 0, 18)]]  # (the side ramp and the walk are outside the house: drawn, not tested)
 
 
@@ -322,7 +338,7 @@ MOMENTS = [
     ]),
     ("5. A coffin out to the hearse", [
         Carry("off the bier, out of the viewing room, through the showroom and out of the street doors", "ground",
-              [(3.6, 2.6), (6.6, 2.6), (FRONT_X, 1.9), (FRONT_X, -0.6)],
+              [(3.6, 2.6), (8.2, 2.6), (FRONT_X, 1.5), (FRONT_X, -0.6)],
               *COFFIN, start_heading=(1, 0), ignore=("bier",)),
     ]),
     ("6. A family in the viewing room", [

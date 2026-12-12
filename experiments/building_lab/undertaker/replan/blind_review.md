@@ -18,7 +18,7 @@ one as an 1880s carpenter who has helped an undertaker. One round each.
 | 8 | The cellar stair is about 0.8 m between its rails, too tight for a coffin (both) | As meant: men walk it; bodies and coffins go by the trap (the walk-through's moments 2 and 4) |
 | 9 | The cellar as an embalming room needs a vent or area window, a drain or sump, and water to the pump (builder) | Dressing: a grating to a sump under the table, a vent shaft, a cistern pipe |
 | 10 | The upright coffins in the window show their backs to the room (player) | As meant: they face the street; the showroom's own stock is on the trestles |
-| 11 | A post stands in front of the body room's door (player) | As meant: the loft's summer-beam post, 0.7 m to the side of the door's line, clear of the coffin's way (moment 4: 0.10 m at its tightest, at the viewing door) |
+| 11 | A post stands in front of the body room's door (player) | **Fixed:** the loft's summer-beam post moved from the showroom (z 4.9) to z 6.438, on the body room's wall line behind the showroom's back wall. The first GPU film's walker caught on it on the way from the viewing room to the body room |
 | 12 | The bulkhead's walls read as a wall stub from the yard (player) | Dressing: its doors and frame (the art step) |
 
 ## Sean's choices

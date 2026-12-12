@@ -194,7 +194,7 @@ GP = lambda z: {"z": z, "girder": True, "size": 0.1}
 spec["summer_beams"] = [
     {"_doc": "the loft's joists break over two summer beams (6x10 cased in the ceiling) on the girders' lines: over the bearing partitions where they stand (the viewing room's wall; the body room's and stock room's), on 4x4 posts through slots in the floor on the girders elsewhere (one by the workroom's front wall, one in its middle, one in his room, one in the showroom), let into the back wall",
      "id": "loft_e", "x": SPLIT_X, "z": [0.1, r3(D - 0.1)], "section": [0.15, 0.235], "posts": [GP(6.438), GP(9.686), GP(13.34), [r3(D - 0.15), 0.1]]},
-    {"id": "loft_w", "x": BODY_X, "z": [0.1, r3(D - 0.1)], "section": [0.15, 0.235], "posts": [[0.05, 0.1], GP(4.9), [r3(D - 0.15), 0.1]]},
+    {"id": "loft_w", "x": BODY_X, "z": [0.1, r3(D - 0.1)], "section": [0.15, 0.235], "posts": [[0.05, 0.1], GP(6.438), [r3(D - 0.15), 0.1]], "_post_doc": "#1857: its middle post on the body room's wall line behind the showroom's back wall (at z 4.9 it stood in the showroom on the way from the viewing room's door to the body room's: the film's walker caught on it, the blind player named it)"},
 ]
 
 spec["ceilings"] = copy.deepcopy(DOC["ceilings"])
@@ -247,9 +247,9 @@ spec["walls"] = [
      "openings": [win(3.0, 0.76, 1.52, 0.76, drawn=0.3, _doc="the showroom's alley window (drapes tied back, the blind a third down)"), win(7.3, 0.91, 1.83, 0.66), win(13.6, 0.76, 1.37, 0.84)], "ribbon": False},
     # The ground floor's partitions (#1857).
     {"_doc": "the viewing room's wall, on the east girder's line: it carries the loft's joists over the front rooms; its door opposite the bier's middle (#1857 walk-through: a coffin carried straight in and onto it, and out again; behind the rows it could not turn)", "id": "view_w", "line": [[SPLIT_X, 0.1], [SPLIT_X, r3(FRONT_Z - 0.05)]], "partition": True, "level": "ground", "bearing": True,
-     "inside": PART, "openings": [{"type": "door", "at": 2.5, "width": 0.91, "height": 2.13}]},
+     "inside": PART, "openings": [{"type": "door", "at": 2.6, "width": 1.22, "height": 2.13, "leaves": 2, "leaf": "outward", "_doc": "#1857: a pair of parlour doors (4 ft) opening into the showroom, the coffin carried in between them; one leaf swung into the viewing room stood in the walk round the bier"}]},
     {"_doc": "the workroom's front wall across the width: the showroom's door, a coffin's width (the viewing room's door to the workroom shut up after the blind walk-through, #1857: the family heard the shop and walked into it); the body room's to the showroom (#1857 walk-through: a coffin up from the trap goes straight through to the viewing room, not round by the workroom's two doors)", "id": "work_f", "line": [[0.1, FRONT_Z], [r3(W - 0.1), FRONT_Z]], "partition": True, "level": "ground", "bearing": False,
-     "inside": PART, "openings": [{"type": "door", "at": 6.5, "width": 1.07, "height": 2.13}, {"type": "door", "at": 8.6, "width": 1.22, "height": 2.13, "_doc": "4 ft: a coffin and its bearers"}]},
+     "inside": PART, "openings": [{"type": "door", "at": 6.5, "width": 1.07, "height": 2.13}, {"type": "door", "at": 8.6, "width": 1.22, "height": 2.13, "hinge": "end", "_doc": "4 ft: a coffin and its bearers; its leaf hung on its west jamb, off the line from the viewing room's door (#1857: the film's walker caught on it)"}]},
     {"_doc": "the body room's wall, on the west girder's line (it carries the loft's joists): its door near the front, a coffin's width, from the workroom", "id": "body_e", "line": [[BODY_X, r3(FRONT_Z + 0.05)], [BODY_X, r3(WORK_Z1 - 0.05)]], "partition": True, "level": "ground", "bearing": True,
      "inside": PART, "openings": [{"type": "door", "at": 0.85, "width": 1.22, "height": 2.13, "_doc": "4 ft: a body on its board and its bearers"}]},
     {"_doc": "the back rooms' wall: his room's door from the workroom (at 4.2, off the line from the street doors through the showroom's: #1857's blind walk-through saw his cookstove from the street), the stock room's from the body room, clear of the trap", "id": "work_b", "line": [[0.1, WORK_Z1], [r3(W - 0.1), WORK_Z1]], "partition": True, "level": "ground", "bearing": False,
@@ -310,7 +310,7 @@ spec["lamps"] = {
     "_doc": "kit lamps hung on the walls, a room each (#824), lit by the clock; in the cellar (#1857: one room) three on its stone walls (`inset`: their backs on the stone's face, 0.4 m in from the wall's line): those a player stands in cast shadows",
     "kit": [
         {"room": "showroom", "kit": "reflector_lamp", "wall": "alley", "level": "ground", "at": 4.6, "height": 1.55, "energy": 1.3, "reach": 7.0, "shadows": True, "lit": [17, 22]},
-        {"room": "showroom", "kit": "reflector_lamp", "wall": "view_w", "side": "+", "level": "ground", "at": 3.3, "height": 1.6, "energy": 1.0, "reach": 6.0, "lit": [17, 22]},
+        {"room": "showroom", "kit": "reflector_lamp", "wall": "view_w", "side": "+", "level": "ground", "at": 4.3, "height": 1.6, "energy": 1.0, "reach": 6.0, "lit": [17, 22]},
         {"room": "viewing", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 4.6, "height": 1.75, "energy": 0.6, "reach": 5.0, "shadows": True, "lit": [16, 6], "_doc": "the one lamp kept lit by the dead all night, turned low, past the coffin's foot on the mourners' side"},
         {"room": "workroom", "kit": "reflector_lamp", "wall": "yard", "level": "ground", "at": 8.8, "height": 1.6, "energy": 1.4, "reach": 8.0, "shadows": True, "lit": [17, 21]},
         {"room": "workroom", "kit": "reflector_lamp", "wall": "body_e", "side": "-", "level": "ground", "at": 3.4, "height": 1.6, "energy": 1.0, "reach": 6.0, "lit": [17, 21]},

@@ -9,11 +9,11 @@ a bearer 0.50 m wide, a man walking 0.60 m; a body on a board 2.6 x 0.6 m betwee
 3. Onto the embalming table
   ok      from under the trap round to the table's side: least clearance 0.05 m (the cellar's wall, at x 9.3 z 9.5)
 4. Up to the viewing room
-  ok      a coffin hoisted up through the trap, slid over beside it, through the body room's door into the showroom, into the viewing room: least clearance 0.10 m (view_w wall, at x 5.7 z 2.6)
+  ok      a coffin hoisted up through the trap, slid over beside it, through the body room's door into the showroom, into the viewing room: least clearance 0.09 m (view_w's leaf, at x 6.3 z 2.6)
 5. A coffin out to the hearse
-  ok      off the bier, out of the viewing room, through the showroom and out of the street doors: least clearance 0.05 m (view_w wall, at x 5.5 z 2.3)
+  ok      off the bier, out of the viewing room, through the showroom and out of the street doors: least clearance 0.09 m (view_w's leaf, at x 3.1 z 2.6)
 6. A family in the viewing room
-  ok      in at the street doors, to the viewing room's door: least clearance 0.16 m (view_w wall, at x 4.4 z 2.6)
+  ok      in at the street doors, to the viewing room's door: least clearance 0.14 m (view_w's leaf, at x 4.9 z 2.6)
   ok      round the coffin: least clearance 0.05 m (bier, at x 0.8 z 2.2)
   ok      to a chair in the rows: least clearance 0.12 m (row1_2, at x 1.6 z 4.3)
 7. A customer in the showroom
