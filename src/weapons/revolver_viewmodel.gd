@@ -289,6 +289,7 @@ func _ready() -> void:
 	hand.name = "Hand"
 	add_child(hand)
 	_build_loading_hand()
+	carry = GunCarry.new(&"pistol")
 	_poses = {Pose.HIP: HeldHand.hold("colt.hip", POSES[Pose.HIP]), Pose.AIM: _aim_pose(),
 			Pose.LOADING: HeldHand.hold("colt.loading", POSES[Pose.LOADING])}
 	_aim_elbow = HeldHand.hold("colt.elbow_aim", AIM_ELBOW)
@@ -675,6 +676,9 @@ func _why_not(action: StringName) -> String:
 ## Squeeze the trigger. Cocked and ready, the shot leaves in the next physics tick (`_in_tick`);
 ## nearly ready, the squeeze is kept (`_kept_press`); otherwise the trigger's dead (`_dead_pull`).
 func pull_trigger() -> RevolverState.Shot:
+	# Carried low on the move (#1885): the squeeze waits for the gun to come up.
+	if _waits_to_raise():
+		return RevolverState.Shot.NONE
 	_trigger = 1.0
 	var shot := state.pull_trigger()
 	if shot != RevolverState.Shot.NONE:
@@ -694,6 +698,14 @@ func _ready_within(seconds: float) -> bool:
 	if state.hammer == RevolverState.Hammer.FULL_COCK:
 		return state.busy <= seconds
 	return Settings.auto_cock and state.hammer == RevolverState.Hammer.DOWN and state.busy + tuning.cock_time <= seconds
+
+
+func _raised_shot() -> void:
+	pull_trigger()
+
+
+func _working() -> bool:
+	return state.gate_open or _load_k > 0.0
 
 
 func _dead_pull() -> void:
@@ -809,6 +821,7 @@ func _animate(delta: float) -> void:
 	flash.step(delta)
 	tuck = lerpf(tuck, _tuck_target, 1.0 - exp(-delta * (tuning.tuck_in_rate if _tuck_target > tuck else tuning.tuck_out_rate)))
 	_dead = move_toward(_dead, 0.0, delta * 6.0)
+	_step_carry(delta)
 	_update_sway(delta)
 	_apply_pose(_draw)
 
@@ -1052,8 +1065,9 @@ func _apply_pose(drawn_amount: float) -> void:
 	# only, never its line: the ball goes by the sway and kick).
 	var start := sin(_dead * PI) * DEAD_START
 	var pos := draw_arc(HOLSTER_POS, _draw_via, _pose_pos.lerp(TUCK_POS, t), drawn_amount) \
-			+ Vector3(0.0, kick.back * 0.2, kick.back) + _body_pos() * drawn_amount + (start + _give_pos) * drawn_amount
-	var held := _pose_rot.lerp(TUCK_ROT, t)
+			+ Vector3(0.0, kick.back * 0.2, kick.back) + _body_pos() * drawn_amount + (start + _give_pos) * drawn_amount \
+			+ _carry_pos() * (1.0 - t) * drawn_amount
+	var held := _pose_rot.lerp(TUCK_ROT, t) + _carry_rot() * (1.0 - t)
 	var rot := _holster_rot.lerp(held, smoothstep(DRAW_TURN.x, DRAW_TURN.y, drawn_amount)) \
 			+ Vector3(kick.pitch, -kick.yaw, -kick.roll) * (1.0 - t) \
 			+ _sway_rotation() * (1.0 - t) * (0.0 if state.gate_open else 1.0) + _give_rot * (1.0 - t) \

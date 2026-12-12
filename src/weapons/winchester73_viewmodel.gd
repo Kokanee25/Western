@@ -123,6 +123,7 @@ func _ready() -> void:
 	if tuning == null:
 		tuning = load("res://config/winchester73.tres")
 	sway_factor = tuning.sway_hip
+	carry = GunCarry.new(&"rifle")
 	view_fov = RevolverViewmodel.VIEW_FOV
 	state = Winchester73State.new(tuning, hash(get_path()) + 73)
 	_rng.seed = 73
@@ -351,8 +352,20 @@ func is_loading() -> bool:
 func pull_trigger() -> Winchester73State.Shot:
 	if state.lever_open:
 		return Winchester73State.Shot.NONE
+	# Carried at the port on the move (#1885): the squeeze waits for the gun to come up.
+	if _waits_to_raise():
+		return Winchester73State.Shot.NONE
 	_trigger = 1.0
 	return state.pull_trigger()
+
+
+func _raised_shot() -> void:
+	if state.ready() and not state.lever_open:
+		pull_trigger()
+
+
+func _working() -> bool:
+	return _loading()
 
 
 func _why_not(action: StringName) -> String:
@@ -465,6 +478,7 @@ func _animate(delta: float) -> void:
 	kick.step(delta)
 	flash.step(delta)
 	tuck = lerpf(tuck, _tuck_target, 1.0 - exp(-delta * (16.0 if _tuck_target > tuck else 8.0)))
+	_step_carry(delta)
 	_update_sway(delta)
 	_apply_pose(_draw)
 	_animate_camera(delta, tuning.aim_fov)
@@ -539,7 +553,8 @@ func _apply_pose(drawn_amount: float) -> void:
 	var t := smoothstep(0.0, 1.0, tuck)
 	var away := smoothstep(0.0, 1.0, drawn_amount)
 	var pos := PUT_AWAY_POS.lerp(_pose_pos.lerp(TUCK_POS, t), away) + Vector3(0.0, kick.back * 0.2, kick.back) \
-			+ _body_pos() * drawn_amount
+			+ _body_pos() * drawn_amount + _carry_pos() * (1.0 - t) * away
 	var rot := PUT_AWAY_ROT.lerp(_pose_rot.lerp(TUCK_ROT, t), away) + Vector3(kick.pitch, -kick.yaw, -kick.roll) * (1.0 - t) \
+			+ _carry_rot() * (1.0 - t) * away \
 			+ _sway_rotation() * (1.0 - t) * (0.3 if _loading() else 1.0)
 	_set_view(pos, rot)
