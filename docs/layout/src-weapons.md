@@ -100,3 +100,12 @@
   [STICKS]`, `plunge [SPREAD]`, `dynamite X Y Z [FUSE] [STICKS]`. `BucketViewmodel` (4) is a water bucket: R fills it at a `water_source` (troughs),
   LMB throws it as drops on their own arcs, each handed to `FireSystem.douse()`; `armed` false (a
   held thing people don't take for a weapon: PlayerDeeds, the shout, OutlawBrain).
+  **Carrying it on the move** (#1885): `GunCarry` (one a gun, `WeaponViewmodel.carry`; dials `config/gun_carry.json`,
+  a block a gun, the shotgun `as` the rifle): an amount 0 (the ready: each gun's hip pose) .. 1 (carried) at
+  `raise_time`/`lower_time`, eased; the walk's carry and the run's blended by gait (`walk_pos/rot`, `run_pos/rot`,
+  offsets on the pose), a swing with the stride (`swing`, `swing_walk`), a jolt on landing (`PlayerMotion.landed`);
+  a kick (`PlayerShove.move`) pulls it in as at a run; aimed, loading (`_working`) or within `ready_hold` of a
+  shot at a walk it stays up. A squeeze with the gun down is kept (`_waits_to_raise`, `hold_shot`) and pulled once
+  it's up (`_raised_shot`); what's left of its turn goes on the shot's line (`aim_off`). `bob`/`lag` scale the
+  body's push on each gun. Posing: `game_views.gd --guns=revolver,winchester,shotgun --only=walk,run,run_swing`.
+  Empty hands running: `PlayerArmSwing` (src/player). Tests `test_gun_carry.gd`.
