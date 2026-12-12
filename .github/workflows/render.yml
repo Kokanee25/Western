@@ -227,8 +227,8 @@ jobs:
             if [ -f build/bundle.tar.zst ]; then bundle="--bundle=build/bundle.tar.zst"; mins=60; fi
             # A live game played from a session (#1853, tools/gpu/live_relay.py): it ends itself (its @max, idle).
             if grep -qE '^@live ' "$req"; then mins=100; fi
-            # A playthrough (#1855): the setup, then about 12 minutes a run at most.
-            if grep -qE '^@play ' "$req"; then mins=$(( 15 + 12 * $(grep -cE '^@play ' "$req") )); fi
+            # A playthrough (#1855): the game loading under Movie Maker, then about 15 minutes a run at most.
+            if grep -qE '^@play ' "$req"; then mins=$(( 20 + 15 * $(grep -cE '^@play ' "$req") )); fi
             python3 tools/gpu/runpod_job.py run $bundle --budget=build/gpu_budget.json --request="$req" \
               --out="build/gpu/$name" --name="$name-$RUN_NUMBER" --max-minutes=$mins || status=1
             echo "::endgroup::"

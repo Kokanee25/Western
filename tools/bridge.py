@@ -3,7 +3,7 @@
 
 Start the game with the bridge, send it commands, stop it:
 
-    python3 tools/bridge.py start [--size=960x540] [--headless] [--port=8737] [--fps=N] [--movie=OUT.avi]
+    python3 tools/bridge.py start [--size=960x540] [--headless] [--port=8737] [--fps=N] [--movie=OUT.avi] [--wait=180]
         [--game-args=--young-town,...] [--render-thread=on] [--driver=opengl3]   (the old town unless --game-args=--world=valley or a story --mission=)
     python3 tools/bridge.py "goto saloon_porch" "look saloon_door" "screenshot /tmp/a.png"
     python3 tools/bridge.py -f script.txt          # one command a line, # comments
@@ -96,7 +96,9 @@ def start(args):
     proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     with open(os.path.join(STATE, _per_port("pid", port)), "w") as f:
         f.write(str(proc.pid))
-    deadline = time.time() + 180
+    # --wait=S: how long the game may take to open its bridge (a valley under Movie Maker draws and
+    # writes every loading frame: longer than 3 minutes on a pod, #1855).
+    deadline = time.time() + float(_opt(args, "wait", 180))
     while time.time() < deadline:
         if proc.poll() is not None:
             print(f"the game exited ({proc.returncode}); see build/bridge/godot.log")
@@ -107,7 +109,7 @@ def start(args):
             print(f"game up (pid {proc.pid}, port {port})")
             return 0
         time.sleep(1)
-    print("the game didn't open its bridge in 3 minutes")
+    print(f"the game didn't open its bridge in {float(_opt(args, 'wait', 180)) / 60:.0f} minutes")
     return 1
 
 

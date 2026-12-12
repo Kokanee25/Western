@@ -273,7 +273,7 @@ def play(script, out, size="1280x720", fps=30, movie=True, headless=False, commi
     summary = {"chunk": os.path.basename(os.path.dirname(script)), "script": os.path.relpath(script, ROOT),
                "run": os.path.splitext(os.path.basename(script))[0], "title": title, "commit": commit,
                "finished": False, "stuck_at": "", "error": ""}
-    start = ["start", f"--size={size}", f"--fps={fps}", "--game-args=" + GAME_ARGS]
+    start = ["start", f"--size={size}", f"--fps={fps}", "--game-args=" + GAME_ARGS, "--wait=1200"]
     if movie:
         start.append(f"--movie={raw}")
     if headless:
@@ -335,6 +335,14 @@ def play(script, out, size="1280x720", fps=30, movie=True, headless=False, commi
                 pass
             break
     bot.short_notes()
+    # The film starts a second before the first beat: the loading frames (Movie Maker writes them too)
+    # are cut, and every caption moves with it.
+    beats = [e["t"] for e in bot.events if e["kind"] == "beat"]
+    cut = max(0.0, min(beats) - 1.0) if beats and movie else 0.0
+    for e in bot.events:
+        e["t"] = round(max(0.0, e["t"] - cut), 2)
+    t = max(0.0, t - cut)
+    summary["cut_s"] = round(cut, 1)
     bot.events.sort(key=lambda e: e["t"])
     summary.update({"film_s": round(t, 1), "wall_s": round(time.time() - wall0, 1),
                     "beats": [e for e in bot.events if e["kind"] == "beat"],
@@ -343,7 +351,7 @@ def play(script, out, size="1280x720", fps=30, movie=True, headless=False, commi
     open(os.path.join(out, "captions.ass"), "w").write(captions_ass(bot.events, w, h))
     open(os.path.join(out, "captions.vtt"), "w").write(captions_vtt(bot.events))
     if movie:
-        summary.update(encode(out, raw))
+        summary.update(encode(out, raw, cut))
     summary["line"] = summary_line(summary)
     json.dump(summary, open(os.path.join(out, "summary.json"), "w"), indent=1)
     # ok: the run was filmed (a stuck bot is a finding, not a failed job); finished: it got through.
@@ -352,13 +360,14 @@ def play(script, out, size="1280x720", fps=30, movie=True, headless=False, commi
     return 0
 
 
-def encode(out, raw):
-    """raw.avi -> film.mp4 (960 wide, H.264, AAC, the captions burned in) and a poster; the AVI deleted."""
+def encode(out, raw, cut=0.0):
+    """raw.avi from `cut` s -> film.mp4 (960 wide, H.264, AAC, the captions burned in) and a poster; the
+    AVI deleted."""
     if not os.path.exists(raw) or os.path.getsize(raw) < 10000:
         return {"film": "", "encode_error": "no film was written"}
     film = os.path.join(out, "film.mp4")
     ass = os.path.join(out, "captions.ass")
-    base = ["ffmpeg", "-y", "-loglevel", "error", "-i", raw]
+    base = ["ffmpeg", "-y", "-loglevel", "error", "-ss", "%.2f" % cut, "-i", raw]
     tail = ["-c:v", "libx264", "-preset", "medium", "-crf", "27", "-pix_fmt", "yuv420p", "-r", "30",
             "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", film]
     burned = True
