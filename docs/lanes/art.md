@@ -34,11 +34,11 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   **The general store (#858): steps 1-3 done**
   (`store/` README; its cellar 5.4 ms over; the rear wing and the brackets are Sean's calls).
 - **The church** (#1203, `church/` README r7): open truss nave. Open: #1217 (ceiling), #1202 q2 (pews).
-- **The hotel** (#1220, #1226, #1247; `hotel/` README, `make_spec.py`): layout A and the kitchen wing built in the lab (15.7k members, cap 16k); P7-P9 approved; Not on its lot till #1227. Next: P7's far hue, the dressing (prop lab), plaster #1225.
+- **The hotel** (#1220, #1226, #1247; `hotel/` README): layout A and kitchen wing in the lab (15.7k members, cap 16k); P7-P9 approved; not on its lot till #1227. Next: P7's far hue, dressing, plaster #1225.
 - **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README): built, on its lot, tested; its crowd is over the people budget (~2.5x) and the fall's worst frame over 100 ms (gameplay's). Not dressed: #1222.
 - **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged (R3, R4 unapproved). Left: golden light, thinner pines, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec. Not built: patches, shutter, guys.
-- **The undertaker's** (#1174, `undertaker/` README): built, cellar dug (`CellarDig`), props in. Grim (#1187): `PastStains`, CellarHaze. Damp: Sean (#1197); trim wants `painted_black_trim`. **Cellar lit** (#1502): `CellarAmbient` (`light.cellar_fill`), `CellarSeal`, flags in `courses`, RealLook `ssao_light_indoor`. Bounced by room (B1). Left: the floor's own stone (#928). **Re-plan (#1857):** plans A/B/C in `undertaker/replan/` (`plans.py` checks the walk), Sean's pick on #1864; then build it on `claude/art-undertaker-replan` (the AI walk's extras: the ramp, the side door's drop, the bulkhead doors, the cellar rim's daylight).
+- **The undertaker's** (#1174, `undertaker/` README): **plan B, 40 x 50 ft** (#1857, #1864): shell and blockout, walked (`replan/`: walkthrough.py, hearse.py, blind_review.md); Sean's choices A-C pending; old dressing in `replan/old_dressing_u22.py`. Trap: cellar bounces reach up through the floor (shadowless).
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1, PL1 new/few/old, PL2 new/few approved; PL2 old after
   slice. Traps: judge on the GPU runner; a sine hash on a lattice differs across triangles on the GPU (use `hi()`); never give
   `gpu_render.py run` the requests/render/<name>.txt itself (it empties it).

@@ -356,9 +356,11 @@ def main():
     (HERE / "walkthrough.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     draw(results)
+    draw([], clean=True)
 
 
-def draw(results):
+def draw(results, clean=False):
+    # clean: the plan alone (plan_B_built.png, for the blind reviewers and Sean), no moments or legend
     S = 52
     pad = 40
     pw = int((W + 1.0) * S)
@@ -391,6 +393,7 @@ def draw(results):
         else:
             g.rectangle([P(*STAIR[0]), P(*STAIR[2])], outline=(0, 90, 160), width=2)
             g.text(P(STAIR[0][0] - 0.2, STAIR[0][1] - 0.4), "stair", font=SMALL, fill=(0, 90, 160))
+            g.text(P(-0.45, 13.0), "bulkhead", font=SMALL, fill="black")
             g.rectangle([P(TRAP[0], TRAP[1]), P(TRAP[2], TRAP[3])], outline=(120, 60, 0), width=2)
         for e in SPEC["dressing"]["batches"]["U0"] + SPEC["dressing"]["batches"]["U1"]:
             if (e["at"][1] < -0.5) == (level == "cellar") and not e["id"].startswith(("chair_", "row")) and not e["id"].endswith("_coffin"):
@@ -420,6 +423,10 @@ def draw(results):
     img = Image.alpha_composite(img.convert("RGBA"), over).convert("RGB")
     g = ImageDraw.Draw(img)
     y = int((D + 2.4) * S) + 20
+    if clean:
+        g.text((pad, y), "40 x 50 ft (12.2 x 15.2 m), the street at the top, the yard (east) at the left. Furniture and the trade's big pieces only, no small dressing.", font=FONT, fill="black")
+        img.crop((0, 0, img.size[0], y + 40)).save(HERE / "plan_B_built.png")
+        return
     for title, legs in MOMENTS:
         col = cols[int(title.split(".")[0]) - 1]
         worst = min((r for r in results if r[0] == title), key=lambda r: r[2])

@@ -841,7 +841,7 @@
 			]
 		},
 		{
-			"_doc": "the workroom's front wall across the width: the viewing room's door and the showroom's, each a coffin's width; the body room's to the showroom (#1857 walk-through: a coffin up from the trap goes straight through to the viewing room, not round by the workroom's two doors)",
+			"_doc": "the workroom's front wall across the width: the showroom's door, a coffin's width (the viewing room's door to the workroom shut up after the blind walk-through, #1857: the family heard the shop and walked into it); the body room's to the showroom (#1857 walk-through: a coffin up from the trap goes straight through to the viewing room, not round by the workroom's two doors)",
 			"id": "work_f",
 			"line": [
 				[
@@ -867,13 +867,6 @@
 				}
 			],
 			"openings": [
-				{
-					"type": "door",
-					"at": 3.1,
-					"width": 1.07,
-					"height": 2.13,
-					"leaf": "outward"
-				},
 				{
 					"type": "door",
 					"at": 6.5,
@@ -926,7 +919,7 @@
 			]
 		},
 		{
-			"_doc": "the back rooms' wall: his room's door from the workroom, the stock room's from the body room, clear of the trap",
+			"_doc": "the back rooms' wall: his room's door from the workroom (at 4.2, off the line from the street doors through the showroom's: #1857's blind walk-through saw his cookstove from the street), the stock room's from the body room, clear of the trap",
 			"id": "work_b",
 			"line": [
 				[
@@ -954,7 +947,7 @@
 			"openings": [
 				{
 					"type": "door",
-					"at": 5.4,
+					"at": 4.2,
 					"width": 0.86,
 					"height": 2.03
 				},
