@@ -138,8 +138,8 @@ func next_hour_stop() -> void:
 ## "Time held at 12:00" / "Time x30": the overlay's toast.
 func describe_speed() -> String:
 	if held:
-		return "Time held at %s (T to let it run)" % get_clock_text()
-	return "Time running x%s at %s (T: %s)" % [str(time_scale), get_clock_text(),
+		return "Time held at %s (Ctrl+T to let it run)" % get_clock_text()
+	return "Time running x%s at %s (Ctrl+T: %s)" % [str(time_scale), get_clock_text(),
 			"faster" if _scale_index < config.debug_time_scales.size() - 1 else ("hold" if config.hold_clock else "x1")]
 
 

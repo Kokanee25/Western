@@ -1,7 +1,8 @@
 ## src/autoload
 
 - `src/autoload/` — `Events` (the event bus), `Settings` (user://settings.cfg), `Controls` (the input
-  map, built in code: keyboard/mouse and controller).
+  map, built in code: keyboard/mouse and controller; #1868: one key a verb, the test keys Ctrl + a letter
+  (`_debug`), the pad's Back a tap the next gun / held the holster (`_input`)).
 - **Comfort** (#1443, `Settings.COMFORT`, `set_comfort`, saved under `[comfort]`): `master_volume` (the
   Master bus; the game's buses are by place, so guns and voices can't be turned apart), `view_kick`,
   `view_bob`, `gun_sway`, 0..1. Never where the ball goes. The options screen is `OptionsPanel`

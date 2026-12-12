@@ -1,9 +1,11 @@
 class_name PlayerShove
 extends Node
 ## Your shove and kick (issue #479; Sean, 2026-10-28: "put bad men over and through furniture,
-## over rails and down stairs"). One key (E; the right stick's click): tapped, a two-handed shove,
-## quick and at arm's length; held and let go, a front kick, slower and harder, and a moment off
+## over rails and down stairs"). A two-handed shove, quick and at arm's length; a front kick,
+## slower and harder, and a moment off
 ## balance after. Both with a gun in hand: with the revolver up the shove is your left hand alone.
+## Since #1868 (Sean, 2026-12-11: "E is interact") each has its own key: V the shove (the pad's left
+## shoulder), F the kick (the right stick's click). E is only ever `interact`.
 ##
 ## Nothing canned: what it gives is worked out as a knock between the part of you behind it and
 ## what it lands on (ShoveTuning), and the rest is theirs: a man takes it by HumanBody.take_push
@@ -22,8 +24,6 @@ var tuning: ShoveTuning
 ## The move under way (&"shove", &"kick"), and how far into it (s); &"" when you're free.
 var move := &""
 var t := 0.0
-## How long the key's been held (s; -1 not held): long enough, it's a kick when let go.
-var holding := -1.0
 ## The last one's outcome (`landed`).
 var last := {}
 ## How many moves have come to something (landed, missed, couldn't): `last` alone can't say a new one
@@ -87,8 +87,6 @@ func leg() -> Vector2:
 		var out := clampf(t / maxf(tu.kick_hit_at, 0.01), 0.0, 1.0)
 		var back := clampf((t - tu.kick_hit_at - 0.08) / maxf(tu.kick_time - tu.kick_hit_at - 0.08, 0.01), 0.0, 1.0)
 		return Vector2(1.0 - back, out * (1.0 - back))
-	if holding >= 0.0 and holding >= tu.hold_for_kick * 0.5:
-		return Vector2(clampf((holding - tu.hold_for_kick * 0.5) / (tu.hold_for_kick * 0.8), 0.0, 1.0), 0.0)
 	return Vector2.ZERO
 
 
@@ -102,15 +100,11 @@ func _physics_process(delta: float) -> void:
 			_start(wants)
 			wants = &""
 		elif player.input_enabled:
-			if Input.is_action_just_pressed(&"shove"):
-				# A stick in hand by a wall: E sets it there (DynamiteViewmodel, #506).
-				holding = -1.0 if _planting() else 0.0
-			elif holding >= 0.0:
-				if Input.is_action_pressed(&"shove"):
-					holding += delta
-				else:
-					_start(&"kick" if holding >= tuning.hold_for_kick else &"shove")
-					holding = -1.0
+			# Their own keys (#1868): V shoves, F kicks, each on the press. E is never either.
+			if Input.is_action_just_pressed(&"kick"):
+				_start(&"kick")
+			elif Input.is_action_just_pressed(&"shove"):
+				_start(&"shove")
 	if move != &"":
 		t += delta
 		var hit_at := tuning.kick_hit_at if move == &"kick" else tuning.shove_hit_at
@@ -122,18 +116,6 @@ func _physics_process(delta: float) -> void:
 				_recover = tuning.kick_recover
 			move = &""
 	_show_hands()
-
-
-func _planting() -> bool:
-	var w := player.weapon
-	if w is DynamiteViewmodel and (w as DynamiteViewmodel).claims_use():
-		return true
-	# Something else E is for here (in the group `claims_use`, its `claims_use(player)`: the
-	# farmhouse's tied man, E held by him to cut him loose).
-	for n in get_tree().get_nodes_in_group(&"claims_use"):
-		if n.call(&"claims_use", player):
-			return true
-	return false
 
 
 func _start(kind: StringName) -> void:

@@ -31,7 +31,7 @@ func before_each() -> void:
 func after_each() -> void:
 	Settings.library_motion = true  # the game's (a test above may pin it off)
 	Events.exploded.disconnect(_on_boom)
-	for a in [&"fire", &"cock", &"aim", &"weapon_dynamite", &"shove"]:
+	for a in [&"fire", &"cock", &"aim", &"weapon_dynamite", &"interact", &"shove", &"kick"]:
 		Input.action_release(a)
 	world.queue_free()
 	await physics_frames(2)
@@ -906,7 +906,7 @@ func _facing_wall(off: float, pitch: float) -> Array:
 
 func _key(down: bool) -> void:
 	var ev := InputEventAction.new()
-	ev.action = &"shove"
+	ev.action = &"interact"
 	ev.pressed = down
 	ev.strength = 1.0 if down else 0.0
 	Input.parse_input_event(ev)
@@ -933,7 +933,6 @@ func test_held_by_a_wall_it_plants_and_lights_on_letting_go() -> void:
 	var set_down := _sticks()
 	check_eq(set_down.size(), 1, "a stick set down")
 	check_eq(player.shove.move, &"", "no shove or kick")
-	check(player.shove.holding < 0.0, "nor one wound up")
 	if set_down.size() == 1:
 		var s: DynamiteStick = set_down[0]
 		check(not s.lit, "unlit while you hold the key")
@@ -1029,14 +1028,14 @@ func test_on_a_stud_until_the_stud_goes() -> void:
 	check(s.global_position.y < stud.global_position.y + 0.3, "and it falls (%.2f)" % s.global_position.y)
 
 
-func test_aimed_at_nothing_in_reach_e_is_still_the_shove() -> void:
+func test_aimed_at_nothing_in_reach_e_does_nothing() -> void:
 	var player := await _player()
 	player.add_look(Vector2(0.0, -20.0 - player.get_pitch_degrees()), false)
 	await physics_frames(5)
 	check(not player.dynamite().claims_use(), "nothing to set it against")
 	_key(true)
 	await physics_frames(3)
-	check(player.shove.holding >= 0.0 or player.shove.move != &"", "E winds up the shove")
+	check_eq(player.shove.move, &"", "E is never a shove (#1868)")
 	_key(false)
 	await physics_frames(3)
 	check(_sticks().is_empty(), "no stick set down")

@@ -72,18 +72,18 @@ func tick(delta: float, t: float) -> void:
 				_phase("haul")
 		"haul":
 			if _shooting(delta):
-				bot._hold_action(&"shove", false)
+				bot._hold_action(&"interact", false)
 				return
 			_stop()
 			if fight.box_state != &"in":
-				bot._hold_action(&"shove", false)
+				bot._hold_action(&"interact", false)
 				_wait = 0.0
 				_phase("padlock" if take == "papers" else "shoulder")
 				return
 			if not fight.claims_use(player):
 				_follow([fight.hatch_top], delta)
 				return
-			bot._hold_action(&"shove", true)
+			bot._hold_action(&"interact", true)
 		"padlock":
 			_padlock(delta)
 		"open":
@@ -243,19 +243,19 @@ func _use_until(delta: float, done: Callable, next: String) -> void:
 	bot._run_taps()
 	bot._hold_action(&"aim", false)
 	if done.call():
-		bot._hold_action(&"shove", false)
+		bot._hold_action(&"interact", false)
 		_route = _way_out()
 		_phase(next)
 		return
 	var box := fight.box
 	if not fight.claims_use(player) and box and is_instance_valid(box):
-		bot._hold_action(&"shove", false)
+		bot._hold_action(&"interact", false)
 		_follow([box.global_position], delta)
 		return
 	_stop()
 	_wait += delta
 	# Let go and press again between each step (open, then take).
-	bot._hold_action(&"shove", fmod(_wait, 2.0) < 1.7)
+	bot._hold_action(&"interact", fmod(_wait, 2.0) < 1.7)
 
 
 ## East along the South Road to where the rimrock trail leaves it, and up it.

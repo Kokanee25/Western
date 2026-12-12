@@ -3,16 +3,16 @@ extends CanvasLayer
 ## F1 shows the controls, F3 shows clock/speed/resolution readouts.
 
 const HELP := """SALT CREEK — test street
-Guns (you start holstered; H draws): cock Q / wheel down / RB, fire LMB / RT, aim RMB / LT, reload R / X (hold), holster H / LB     Revolver 1, shotgun 2, dynamite 3, rifle 6, next wheel up / Y
+Move: WASD / left stick     Look: mouse / right stick     Jump: Space / A     Run: hold Shift / click left stick     Crouch: hold Ctrl, or C / B
+Use (pick up, press, carry, knock, sit, open, talk): E / X — held only where it says so     Kick: F / click right stick     Shove: V / LB
+Look toward a noise you heard but can't see: hold Tab / mouse 4 / d-pad right     Shout "Drop it!" (or call a man out, gun holstered): G / d-pad left
+Guns (you start holstered; H draws): cock Q / wheel down / RB, fire LMB / RT, aim RMB / LT, reload R / Y (hold), holster H / hold Back     Revolver 1, shotgun 2, dynamite 3, bucket 4, plunger 5, rifle 6, next wheel up / tap Back
 Rifle (Winchester 1873): Q works the lever (tap; hold to keep it open), middle mouse / Alt eases the hammer to half cock (safe) or back to full, R a round through the gate (hold), H slings it; the rope range is F5's last stop
-Dynamite: Q lights the fuse, hold LMB and let go to throw (longer = harder), RMB sets it down; don't hold it lit too long
-Move: WASD / left stick     Look: mouse / right stick
-Run: hold Shift / click left stick     Crouch: hold Ctrl, or C / B     Shove: tap E / click right stick (hold and let go: kick)
-Jump: Space / A     Time held / running / faster: T     Noon / afternoon / golden hour / night: 7     Light look (today, A, B, C): 8     Start again: Backspace     Debug readout: F3 / View     Movement light / middle / heavy: F
-Pixel size: F2 (last = native)     Pixel shading: F6     Texel size: F7     Tiles off/square/ragged: P     Jump to next place (street, store, saloon, range): F5     Bullet traces: F8
-The outlaw (range, F5): shoot at him and he fights back.  Shout "Drop it!": G / D-pad left
-Press on your wounds (hold for a belt): B / D-pad down     New outlaw: F9 / D-pad right     Bring the gang into town: U     Three gunmen in the saloon (A/B/C playtest): Y next run, X this run again, Z free play     Call a man out: G with your gun holstered     X-ray (see the anatomy): F10     Break the timber you're looking at: K (or F11)     Set it alight: L     Save a bug report: F12 / Back + Y     Tear a wound open: ; (semicolon)     Your notebook and watch: J / D-pad up     Reduced gore: F4     Look panel (sliders for the light and squares): N / Back + Start
-Release mouse: Esc     This help: F1"""
+Dynamite: Q lights the fuse, hold LMB and let go to throw (longer = harder), RMB sets it down, hold E by a wall to set it there; don't hold it lit too long
+Press on your wounds (hold for a belt): B / d-pad down     Your notebook and watch: J / d-pad up     Try again (a lost mission): Enter / Start     Release mouse: Esc
+Test keys — F2 pixel size, F3 readout, F4 reduced gore, F5 next place, F6 pixel shading, F7 texel size, F8 bullet traces, F9 new outlaw, F10 x-ray, F11 break the timber you look at, F12 bug report (or Back + Y)
+Test keys with Ctrl — K break, L set alight, ; tear a wound open, U the gang now, T time held / x1 / x30 / x180, 7 noon / afternoon / golden / night, 8 light look, 0 anti-aliasing, 9 movement light / middle / heavy, N look panel (or Back + Start), P tiles, O mosaic, I quantise, M blocks, Y / X / Z the saloon gunmen (next, again, free), Backspace start again
+This help: F1"""
 
 var _help: Label
 var _readout: Label
@@ -60,7 +60,7 @@ func _ready() -> void:
 	Events.time_scale_changed.connect(_show_time)
 	if GameReset.just_reset:
 		GameReset.just_reset = false
-		toast.call_deferred("Started again (Backspace)")
+		toast.call_deferred("Started again (Ctrl + Backspace)")
 	if DisplayServer.is_touchscreen_available():
 		_help.text = ("SALT CREEK  %s\n" % build_label().to_upper()) + "Left thumb: move   Right thumb: look\nButtons: cock, fire, load, aim, jump, crouch, run, time, gun (swap)"
 

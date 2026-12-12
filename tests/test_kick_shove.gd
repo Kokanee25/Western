@@ -1,8 +1,8 @@
 extends TestCase
 ## The player's shove and kick (PlayerShove, issue #479) and a man taking a push (HumanBody.
 ## take_push): a shove staggers him and he catches it; a kick puts him down; a wounded man goes
-## down to a shove; a rail or a step behind him takes his feet; the key's tap is a shove and its
-## hold a kick; a kick at a wall hurts your foot; a kick is a deed.
+## down to a shove; a rail or a step behind him takes his feet; V shoves, F kicks, E is
+## neither (#1868); a kick at a wall hurts your foot; a kick is a deed.
 
 var world: Node3D
 var player: Player
@@ -16,7 +16,8 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	Input.action_release(&"shove")
+	for a: StringName in [&"shove", &"kick", &"interact"]:
+		Input.action_release(a)
 	world.queue_free()
 	await physics_frames(2)
 
@@ -125,29 +126,39 @@ func _player() -> void:
 	await physics_frames(10)
 
 
-func test_the_key_tapped_shoves_and_held_kicks() -> void:
+func test_v_shoves_f_kicks_and_e_is_neither() -> void:
 	await _player()
 	var man := _man(Vector3(0, 0, -0.85))
 	man.global_rotation.y = 0.0
 	await physics_frames(10)
 	var got: Array[Dictionary] = []
 	player.shove.landed.connect(func(i: Dictionary) -> void: got.append(i))
+	# E (interact), tapped and held: never a shove or a kick (#1868, Sean: "E is interact").
+	for frames: int in [2, 40]:
+		Input.action_press(&"interact")
+		await physics_frames(frames)
+		Input.action_release(&"interact")
+		await physics_frames(30)
+		check_eq(player.shove.move, &"", "E held %d ticks is no move" % frames)
+	check(got.is_empty(), "E laid no hand on him: %s" % [got])
+	# V: the shove.
 	Input.action_press(&"shove")
 	await physics_frames(2)
 	Input.action_release(&"shove")
 	await physics_frames(30)
-	check(got.size() == 1 and got[0].move == &"shove", "a tap is a shove: %s" % [got])
+	check(got.size() == 1 and got[0].move == &"shove", "V is a shove: %s" % [got])
 	if got.size() == 1:
 		check_eq(got[0].what, &"man", "it lands on him")
 		check(float(got[0].momentum) > 40.0 and float(got[0].momentum) < 70.0, "two hands: %.0f N*s" % float(got[0].momentum))
 	await physics_frames(90)
 	man.global_position = Vector3(0, 0, -1.05)
 	await physics_frames(5)
-	Input.action_press(&"shove")
-	await physics_frames(int(player.shove.tuning.hold_for_kick * 60.0) + 6)
-	Input.action_release(&"shove")
+	# F: the kick, on the press.
+	Input.action_press(&"kick")
+	await physics_frames(2)
+	Input.action_release(&"kick")
 	await physics_frames(40)
-	check(got.size() == 2 and got[-1].move == &"kick", "held and let go, a kick: %s" % [got.back() if got.size() > 1 else null])
+	check(got.size() == 2 and got[-1].move == &"kick", "F is a kick: %s" % [got.back() if got.size() > 1 else null])
 	if got.size() == 2:
 		check(got[-1].result == &"down" and man.limp, "the kick puts him down (%s)" % got[-1].get("result"))
 

@@ -69,7 +69,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_cool = maxf(_cool - delta, 0.0)
 	_clock += delta
-	var pressed := player.input_enabled and Input.is_action_just_pressed(&"shove")
+	var pressed := player.input_enabled and Input.is_action_just_pressed(&"interact")
 	# Looked for a few times a second (and on E), not every tick: the doors are a search.
 	_look_t -= delta
 	if _look_t > 0.0 and not pressed:

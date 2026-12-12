@@ -95,14 +95,14 @@ func _run() -> void:
 		side.look_at(Vector3(0, 1.0, -at * 0.5))
 		side.fov = 50
 		side.current = true
-	# The move, as the key makes it: a kick is held past hold_for_kick and let go.
-	var hold := 0 if move == &"shove" else int(ceil(player.shove.tuning.hold_for_kick * 60.0)) + 8
-	Input.action_press(&"shove")
+	# The move, as its key makes it (V the shove, F the kick; #1868).
+	var hold := 1
+	Input.action_press(move)
 	var n := int(seconds * 60.0)
 	var k := 0
 	for i in n:
 		if i == maxi(hold, 1):
-			Input.action_release(&"shove")
+			Input.action_release(move)
 		await physics_frame
 		if i % every == 0:
 			await process_frame
