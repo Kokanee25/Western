@@ -225,9 +225,10 @@ class Bot:
         """A note for each line gone before it could be read; not for one only restacked or added to
         (the same words up again within a second: ScreenText logs the old label text as gone)."""
         said = set()
+        first = min((e["t"] for e in self.events if e["kind"] == "beat"), default=0.0)
         for a, b, text in self.shorts:
             words = text.strip()
-            if b - a < 0.3 or words in said:
+            if b - a < 0.3 or words in said or a < first:   # (not the loading screen's)
                 continue
             head = words.split("\n")[0][:40]
             again = any(k[0] != text and head in str(k[0]) and b - 0.3 <= sa <= b + 1.0
