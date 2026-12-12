@@ -88,12 +88,8 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   as it's drawn off (the core for #874's acts, coats hung up, a torn-shirt bandage). Into the game is
   gameplay's, on Sean's word (README: the part, a native skin shape).
 
-- **The factory men** (`tools/blender/factory.py`, free, ~15 s a man; #1843): oldtimer_factory (Sarge, the fiddler, the
-  undertaker, the preachers) and heavy_factory (Loudmouth, the pianist) rebuilt from `assets/people/people.json` with
-  collar hair and skin in the Studio men's range (their old skin was ~8x brighter in linear light: grey-white under the
-  real look). Needs Python 3.11 + bpy 5.0.1 (`uv venv -p 3.11 ~/bpyenv`), `fetch_makehuman.py` first. Judge with
-  `tools/characters/factory_shots.gd`. Left (after slice): plain pale sleeves, the vest's jagged shoulder edge; the roster's
-  shirt/vest colours lose to a model's own garments; stranger/young_factory not redone.
+- **The factory men** (`tools/blender/factory.py`, free; #1843): **stand-ins only, not the real characters** (Sean,
+  2026-12-12): fixed just enough not to read as mannequins (collar hair, skin in the Studio men's range); don't polish them.
 
 ## Traps
 - The town's gun_arms bench under lavapipe: ~45 min; move `crash_reports/` aside first (a notice draws over frame 1).
