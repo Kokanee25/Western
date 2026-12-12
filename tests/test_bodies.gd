@@ -932,3 +932,36 @@ func test_a_thrown_body_keeps_its_skin_drawn() -> void:
 			if not box.has_point(p):
 				return
 
+
+
+func test_a_factory_man_wears_his_own_skin_tone_and_hair() -> void:
+	# #1843: Sarge and Loudmouth (oldtimer_factory, heavy_factory) drew bald and grey-white. Their
+	# hands made and cached their skin before their model's tone was read, so every man without his
+	# own skin texture drew the default tone; and their recipe gave them a bald crown.
+	for model: StringName in [&"oldtimer_factory", &"heavy_factory"]:
+		var m := HumanBody.new()
+		m.body_model = model
+		m.person_id = StringName("tone_test_" + model)
+		m.hat_color = Color(0, 0, 0, 0)
+		world.add_child(m)
+		await physics_frames(1)
+		var want: Color = PeopleBodies.skin_tone_of(model)
+		check_near(m.skin_tone.r, want.r, 0.001, "%s: his model's skin tone" % model)
+		var skin: Texture2D = null
+		var hair_top := -INF
+		var head_top := -INF
+		for mi: MeshInstance3D in m.skeleton.find_children("*", "MeshInstance3D", true, false):
+			var n := String(mi.name)
+			if n.begins_with("Skin_") and skin == null:
+				skin = (mi.material_override as ShaderMaterial).get_shader_parameter(&"albedo_tex")
+			var top := mi.mesh.get_aabb().end.y
+			if n.begins_with("Hair_"):
+				hair_top = maxf(hair_top, top)
+			elif n.begins_with("Head_"):
+				head_top = maxf(head_top, top)
+		var img := skin.get_image()
+		img.resize(1, 1, Image.INTERPOLATE_BILINEAR)
+		var avg := img.get_pixel(0, 0)
+		check(absf(avg.r - want.r) < 0.12, "%s: his skin drawn in his tone (%.2f, his %.2f)" % [model, avg.r, want.r])
+		check(hair_top > head_top - 0.01, "%s: his hair over his crown (%.3f, head %.3f)" % [model, hair_top, head_top])
+		m.queue_free()
