@@ -58,20 +58,12 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   CI's export builds it into Windows/Linux (not web) **only once the `STUDIO_TOKEN` secret is set**.
 - **The guns in hand** (#1014, #1019, #1031): `ColtModel`, `view_fov` 54; holds in `config/fp_holds.json`; `MuzzleFlash`
   at the held muzzle; the held steel (`held_grade.py`, `GunParts.HELD_METALLIC`). Pose on `experiments/viewmodel_rig/game_views.gd`.
-- **The Colt to top tier** (#1455; the Colt only, Sean 2026-12-02): review `docs/reviews/2026-12-fp-view.md`
-  (ten faults, ranked), plan `docs/briefs/fp-view.md` (six steps). Step 1 in: the reload by Sean's videos (the
-  gun to the left hand, the right at the gate, rod and rounds: `RevolverViewmodel._animate_loading`,
-  `HandModel.set_loading`, holds `colt.r_load*`, `colt.loading`; the left hand's cradle and the fingers by contact, #1466) and the gun at rest in view
-  (`colt.hip`); step 2 done (#1546): the index straight on the rod (`ROD_INDEX`, `ROD_TURN`), the draw on an arc
-  (`draw_arc`, `DRAW_VIA`, `HOLSTER_ROT`). `game_views.gd --only=handoff,ejecting,loading,turning`, `--film=DIR`, `--walk=1.4`.
-  Trap: `gpu_render.py run FILE` with FILE at its own destination empties it (write it in `build/`). The GPU runner builds
-  the private hands (`render.yml`). Traps: the videos never in the repo; the bridge's `walk` after shots in town
-  gets you shot (film on the stage); a film's frames go in a folder named `frames`.
-- **The look in your hands** (#1557, brief steps 3-4): `fp_arms.py` fits cuff and sleeve to the wrist (grime in vertex
-  colour, sway in alpha) and paints the skin on a re-laid atlas; in the game `held_cloth.gdshader` + `SleeveSway`,
-  `HeldHand.SKIN_SCATTER`, the worn Colt (`saa_paint.py --worn`). Traps: reimport after every bake; lavapipe needs
-  `mesa-vulkan-drivers`; held meshes cast no shadow on each other (contact shade is SSAO and baked occlusion); the
-  grip fingers are data (`colt.grip_curl`); `--close` has a `_grip` camera.
+- **The Colt to top tier** (#1455; the Colt only): review `docs/reviews/2026-12-fp-view.md`, plan `docs/briefs/fp-view.md`
+  (six steps; 1-2 done: the reload by Sean's videos, the gun at rest, the index on the rod, the draw on an arc). Poses on
+  `experiments/viewmodel_rig/game_views.gd` (`--only=`, `--film=DIR`). Traps: `gpu_render.py run FILE` with FILE at its own
+  destination empties it (write it in `build/`); the videos never in the repo; film on the stage, not in town.
+- **The look in your hands** (#1557): `fp_arms.py` (cuff, sleeve, skin atlas); in the game `held_cloth.gdshader`,
+  `SleeveSway`, `HeldHand.SKIN_SCATTER`. Traps: reimport after every bake; held meshes cast no shadow on each other.
 - **Your own shot's smoke** (#1048): `GunSmoke.spawn(..., own=true)`, `SmokeTuning.own_*`.
 - **Harlan** (#692; a MetaHuman of his own, not the townsman): waiting on Sean's Unreal re-export with blend shapes
   (`Sean_blendshapes.zip` in the private `sean-metahuman` release).
@@ -95,6 +87,13 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 - **The garment handoff** (#895, a lab): `experiments/garment_handoff/`, a worn skinned glove becoming cloth
   as it's drawn off (the core for #874's acts, coats hung up, a torn-shirt bandage). Into the game is
   gameplay's, on Sean's word (README: the part, a native skin shape).
+
+- **The factory men** (`tools/blender/factory.py`, free, ~15 s a man; #1843): oldtimer_factory (Sarge, the fiddler, the
+  undertaker, the preachers) and heavy_factory (Loudmouth, the pianist) rebuilt from `assets/people/people.json` with
+  collar hair and skin in the Studio men's range (their old skin was ~8x brighter in linear light: grey-white under the
+  real look). Needs Python 3.11 + bpy 5.0.1 (`uv venv -p 3.11 ~/bpyenv`), `fetch_makehuman.py` first. Judge with
+  `tools/characters/factory_shots.gd`. Left (after slice): plain pale sleeves, the vest's jagged shoulder edge; the roster's
+  shirt/vest colours lose to a model's own garments; stranger/young_factory not redone.
 
 ## Traps
 - The town's gun_arms bench under lavapipe: ~45 min; move `crash_reports/` aside first (a notice draws over frame 1).
