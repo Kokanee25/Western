@@ -195,17 +195,72 @@ static func room_cot(building: Node3D, street: Node3D, d: Dictionary, made: Arra
 	return cot
 
 
-## A man laid on his back on `cot` (HumanBody's `on_back`), his feet at its foot (+z), his head on
-## the pillow (-z).
+## A man laid on his back in `cot` (HumanBody's `on_back`): his head on its pillow (-z), his length
+## down the mattress to its foot (+z), on its top; a blanket of his own over his legs (#1872: his feet
+## had been set a hand off its foot rail, and a tall man's head was at the headboard).
 static func lay_on(man: HumanBody, cot: KitProp) -> void:
 	var b := PropKit.bounds(cot.definition)
 	var seat: Dictionary = cot.definition.get("seat", {})
 	var top := float((seat.get("at", [0, 0.55, 0]) as Array)[1])
-	var foot := cot.global_transform * Vector3(0.0, top, b.end.z - 0.12)
-	var head := cot.global_transform * Vector3(0.0, top, b.position.z)
+	var pillow_z := b.position.z + 0.2
+	for m: Dictionary in cot.definition.get("members", []):
+		if m.get("id", "") == "pillow":
+			pillow_z = float((m.at as Array)[2])
+	# His head's middle over the pillow's: his feet his own height down from it (kept off the foot rail).
+	var head_up: float = man.anatomy.segment_center(&"head").y
+	var foot_z := minf(pillow_z + head_up, b.end.z - 0.06)
+	var foot := cot.global_transform * Vector3(0.0, top, foot_z)
+	var head := cot.global_transform * Vector3(0.0, top, foot_z - head_up)
 	# Facing his head's way the rig lies head toward his +z: turn him to face his feet.
 	man.global_transform = Transform3D(Basis(Vector3.UP, atan2(-(foot - head).x, -(foot - head).z)), foot)
 	man.set_pose(&"on_back")
+	_cover_legs(man, cot, top, foot_z)
+
+
+## A grey blanket over his legs, hips to feet, across the mattress and a hand down its sides (a cloth
+## draped as FolkIndoors.sheet_mesh drapes a body's sheet); gone when he's off the cot (limp, or out
+## of the world).
+static func _cover_legs(man: HumanBody, cot: KitProp, top: float, foot_z: float) -> void:
+	var old := cot.get_node_or_null(^"HisBlanket")
+	if old:
+		old.free()
+	var a := man.anatomy
+	var pts := PackedVector3Array()
+	for sid: StringName in [&"pelvis", &"thigh_l", &"thigh_r", &"shin_l", &"shin_r", &"foot_l", &"foot_r"]:
+		var c: Vector3 = a.segment_center(sid)
+		# Over him: his legs stand ~0.21 m off the mattress (the rig's 0.13 and their thickness), his toes higher.
+		var lift := 0.3 if String(sid).begins_with("foot") else 0.23
+		# (The rig's x is his right; lying face up toward his feet, the cot's x is his left.)
+		pts.append(cot.global_transform * Vector3(-c.x, top + lift - FolkIndoors.SHEET_PART_R, foot_z - c.y))
+	var from_z := foot_z - a.segment_center(&"pelvis").y
+	var z := from_z
+	while z <= foot_z + 0.05:
+		for x: float in [-BLANKET_HALF_W, BLANKET_HALF_W]:
+			pts.append(cot.global_transform * Vector3(x, top + 0.03 - FolkIndoors.SHEET_PART_R, z))
+		z += 0.15
+	var mi := MeshInstance3D.new()
+	mi.name = "HisBlanket"
+	mi.mesh = FolkIndoors.sheet_mesh(pts, 0.12, (cot.global_transform * Vector3(0.0, top - 0.15, 0.0)).y, cot.global_basis.z)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.36, 0.35, 0.33)  # grey wool, as the cot's own
+	mat.roughness = 1.0
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = mat
+	cot.add_child(mi)
+	mi.global_transform = Transform3D.IDENTITY
+	var gone := _blanket_gone.bind(mi.get_instance_id())
+	man.fell.connect(gone.unbind(1), CONNECT_ONE_SHOT)
+	man.tree_exiting.connect(gone, CONNECT_ONE_SHOT)
+
+
+static func _blanket_gone(id: int) -> void:
+	var mi := instance_from_id(id) as Node
+	if mi != null and is_instance_valid(mi):
+		mi.queue_free()
+
+
+## The blanket's edge either side of the cot's middle (m): the mattress's, a little in.
+const BLANKET_HALF_W := 0.37
 
 
 func _make_men() -> void:

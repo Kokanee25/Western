@@ -348,6 +348,18 @@ func _shoulder(m: HumanBody, on: bool) -> void:
 		# back, legs down your front), and set down as he hung he stood on his head and feet and
 		# toppled for a second or more (#1116: CI's lay 0.48 m up a second on). A quarter turn about
 		# the fold's fore-and-aft line lays the fold flat, on his side; he settles from there.
+		# Laid out straight on his back (#1872), across in front of you where there's room for him: laid
+		# as he hung, the fold turned flat on its side settled as a knot, his legs back over him, an arm
+		# under him (Sean's play, 2026-12-10). Only with no room anywhere is the fold laid as it hung.
+		var along := _lay_way(fwd)
+		if along != Vector3.ZERO:
+			var up := Vector3.UP
+			var rig := Basis(along.cross(-up).normalized(), along, -up)  # his head along `along`, his front up
+			var mid := m.anatomy.segment_center(&"pelvis").y
+			var at := player.global_position + fwd * (player.tuning.radius + LAY_CLEAR_M + LAY_HALF_W)
+			m.lay_straight(Transform3D(rig, at - along * mid))
+			ValleyFolk.move_body(m, Vector3(at.x, player.global_position.y, at.z))
+			return
 		var pivot := belly.global_position
 		var turn := Basis(fwd, deg_to_rad(LAY_TURN_DEG))
 		for v: Variant in m.parts.values():
@@ -363,8 +375,32 @@ func _shoulder(m: HumanBody, on: bool) -> void:
 		ValleyFolk.move_body(m, Vector3(to.x, player.global_position.y, to.z))
 
 
+## The way his length goes, laid out in front of you (his head that way): across your view either way,
+## or slanted, the first with a man's length clear of walls both ways from where his hips go; ZERO if none.
+func _lay_way(fwd: Vector3) -> Vector3:
+	var space := player.get_world_3d().direct_space_state if player.is_inside_tree() else null
+	if space == null:
+		return fwd.cross(Vector3.UP).normalized()
+	var mid := player.global_position + fwd * (player.tuning.radius + LAY_CLEAR_M + LAY_HALF_W) + Vector3.UP * 0.3
+	var right := fwd.cross(Vector3.UP).normalized()
+	for d: Vector3 in [-right, right, (fwd - right).normalized(), (fwd + right).normalized(), fwd]:
+		var clear := true
+		for k: float in [1.0, -1.0]:
+			var q := PhysicsRayQueryParameters3D.create(mid, mid + d * k * LAY_HALF_L, Layers.WORLD)
+			if not space.intersect_ray(q).is_empty():
+				clear = false
+				break
+		if clear:
+			return d
+	return Vector3.ZERO
+
+
 ## Laid down, his nearest part this far (m) past your capsule.
 const LAY_CLEAR_M := 0.15
+## Laid out straight (`_lay_way`): his half-width (his hips this far past that), and the room he needs
+## clear each way from his hips along his length (m: his feet ~0.95 from them, his head ~0.85).
+const LAY_HALF_W := 0.22
+const LAY_HALF_L := 1.05
 ## Laid down: the hang's fold turned this far onto his side (degrees about your forward).
 const LAY_TURN_DEG := 90.0
 
