@@ -36,9 +36,9 @@ FLAGS_TOP = round(CELLAR_FLOOR + 0.08, 3)
 CEL_Z0 = round(25 * FT, 3)                            # 7.62: the cellar under the back half
 T = 0.45                                              # the foundation's thickness
 # Two girders on the partitions' lines (each carries its wall and the loft's summer beam over it): the floor's 2x10
-# joists span 4.3, 3.6 and 4.29 m, inside the Wood Handbook's 4.47 m for Douglas fir 2x10 at 16 in (40 lb/ft2, L/360).
-GIRDERS = [4.3, 7.87]  # the west one on a floor board's middle (its wall's studs on one board over the joists' ends)
-SPLIT_X = 4.3                  # the viewing room (east, by the yard) | the showroom (west), a bearing wall
+# joists span 4.37, 3.5 and 4.32 m, inside the Wood Handbook's 4.47 m for Douglas fir 2x10 at 16 in (40 lb/ft2, L/360).
+GIRDERS = [4.37, 7.87]  # each on a floor board's middle (its wall's studs on one board over the joists' ends)
+SPLIT_X = 4.37                 # the viewing room (east, by the yard) | the showroom (west), a bearing wall
 BODY_X = 7.87                  # the workroom (east) | the body room and the stock room (west), a bearing wall
 FRONT_Z = 6.2                  # the front rooms' back wall (the workroom's front)
 WORK_Z1 = 11.9                 # the workroom's back wall (his room and the stock room behind)
@@ -52,7 +52,7 @@ STAIR_HOLE = [10.94, 8.0, 11.74, 10.4]   # the floor's opening over it, long eno
 BOX_X = 10.86                  # the well's rail along its open side (the body room's edge)
 SIDE_DOOR_Z = 10.36            # the workroom's side door to the yard ramp (its middle)
 BULK_Z = [12.8, 13.8]          # the bulkhead's passage through the east wall: behind the ramp, clear of its foot
-CELLAR_POSTS = [[4.3, 10.3], [7.87, 10.3], [4.3, 12.55], [7.87, 12.55]]
+CELLAR_POSTS = [[4.37, 10.3], [7.87, 10.3], [4.37, 12.55], [7.87, 12.55]]
 EMBALM_AT = (6.1, 11.43)       # the embalming table's middle: between the girders and the posts, 0.9 m clear round it
 # The yard's ground over the lot (README's probe: falls east ~0.12 m in 22 m, rises 0.6 m front to
 # back), as a plane in the building's space: y = a + b x + c z (x west, z back), y 0 the walk's street edge.
@@ -121,7 +121,7 @@ spec = {
         "roof_to": r3(D + 0.35),
     },
     "frame": copy.deepcopy(DOC["frame"]),
-    "girders": {"_doc": "Two lines front to back under the floor's joists (spans 4.3, 3.6, 4.29 m), on stone piers at 6 ft, under the two bearing partitions; in the cellar on four posts (#1857: one open room).", "x": GIRDERS},
+    "girders": {"_doc": "Two lines front to back under the floor's joists (spans 4.37, 3.5, 4.32 m), on stone piers at 6 ft, under the two bearing partitions; in the cellar on four posts (#1857: one open room).", "x": GIRDERS},
 }
 fr = spec["frame"]
 fr["_doc"] = "A balloon-framed one-storey shop (Bell 1858; Woodward 1865, 'Balloon Frames'): 2x4 studs at 16 in from the sill to a doubled plate, the floor's 2x10 joists on the sills and two girders, the false front's studs run up to its cornice, a roof of common rafters (Hodgson 1883) tied by the loft's joists, which break over two summer beams on posts (a 32 ft span). Dressed sizes, metres [width, depth]; spans to checks.gd's sizing (the Wood Handbook's figures, 40 lb/ft2, L/360). The cellar's walls rubble stone in lime, 18 in."
@@ -184,7 +184,8 @@ spec["floors"] = [
          {"id": "trap", "rect": TRAP, "hatch": 2, "shut": True, "_doc": "#1857: the body room's trap over the cellar, a coffin's length along z, its two leaves shut flush in the floor (opened to lower a body on the hoist)"},
          {"id": "stair", "rect": STAIR_HOLE, "_doc": "#1857: the cellar stair's well, boxed on its open side"},
      ],
-     "blocking": [{"z": [r3(BODY_X - 0.07), r3(BODY_X + 0.07)], "sole": True, "_doc": "#1857: the sole the body room's and stock room's bearing walls stand on, over the west girder (the hotel's, #1220)"}]},
+     "blocking": [{"z": [r3(SPLIT_X - 0.07), r3(SPLIT_X + 0.07)], "sole": True, "_doc": "#1857: the sole the viewing room's bearing wall stands on, over the east girder (the hotel's, #1220: its door's studs on one board bent it)"},
+                  {"z": [r3(BODY_X - 0.07), r3(BODY_X + 0.07)], "sole": True, "_doc": "#1857: the sole the body room's and stock room's bearing walls stand on, over the west girder"}]},
     {"_doc": "the loft over the whole building on frame.ceiling_joist (2x10), boarded: coffin boards seasoning; its scuttle in the workroom's ceiling", "id": "attic", "level": "upper", "rect": [0.02, 0.1, r3(W - 0.02), r3(D - 0.1)], "joists": "x", "joist": "ceiling_joist",
      "openings": [{"id": "scuttle", "rect": [5.6, 10.4, 6.4, 11.0], "leaves": 1}], "breaks": GIRDERS},
 ]
@@ -193,7 +194,7 @@ GP = lambda z: {"z": z, "girder": True, "size": 0.1}
 spec["summer_beams"] = [
     {"_doc": "the loft's joists break over two summer beams (6x10 cased in the ceiling) on the girders' lines: over the bearing partitions where they stand (the viewing room's wall; the body room's and stock room's), on 4x4 posts through slots in the floor on the girders elsewhere (one by the workroom's front wall, one in its middle, one in his room, one in the showroom), let into the back wall",
      "id": "loft_e", "x": SPLIT_X, "z": [0.1, r3(D - 0.1)], "section": [0.15, 0.235], "posts": [GP(6.438), GP(9.686), GP(13.34), [r3(D - 0.15), 0.1]]},
-    {"id": "loft_w", "x": BODY_X, "z": [0.1, r3(D - 0.1)], "section": [0.15, 0.235], "posts": [[0.05, 0.1], GP(4.408), [r3(D - 0.15), 0.1]]},
+    {"id": "loft_w", "x": BODY_X, "z": [0.1, r3(D - 0.1)], "section": [0.15, 0.235], "posts": [[0.05, 0.1], GP(4.9), [r3(D - 0.15), 0.1]]},
 ]
 
 spec["ceilings"] = copy.deepcopy(DOC["ceilings"])
@@ -245,12 +246,12 @@ spec["walls"] = [
      "id": "alley", "line": [[W, 0], [W, D]], "out": "+x", "top": "plate", "outside": LAP, "inside": ins3(0.1, r3(D - 0.1)),
      "openings": [win(3.0, 0.76, 1.52, 0.76, drawn=0.3, _doc="the showroom's alley window (drapes tied back, the blind a third down)"), win(7.3, 0.91, 1.83, 0.66), win(13.6, 0.76, 1.37, 0.84)], "ribbon": False},
     # The ground floor's partitions (#1857).
-    {"_doc": "the viewing room's wall, on the east girder's line: it carries the loft's joists over the front rooms; its door at the back, behind the mourners' rows", "id": "view_w", "line": [[SPLIT_X, 0.1], [SPLIT_X, r3(FRONT_Z - 0.05)]], "partition": True, "level": "ground", "bearing": True,
-     "inside": PART, "openings": [{"type": "door", "at": 5.25, "width": 0.91, "height": 2.13}]},
-    {"_doc": "the workroom's front wall across the width: the viewing room's door and the showroom's, each a coffin's width", "id": "work_f", "line": [[0.1, FRONT_Z], [r3(W - 0.1), FRONT_Z]], "partition": True, "level": "ground", "bearing": False,
-     "inside": PART, "openings": [{"type": "door", "at": 3.1, "width": 1.07, "height": 2.13, "leaf": "outward"}, {"type": "door", "at": 6.5, "width": 1.07, "height": 2.13}]},
+    {"_doc": "the viewing room's wall, on the east girder's line: it carries the loft's joists over the front rooms; its door opposite the bier's middle (#1857 walk-through: a coffin carried straight in and onto it, and out again; behind the rows it could not turn)", "id": "view_w", "line": [[SPLIT_X, 0.1], [SPLIT_X, r3(FRONT_Z - 0.05)]], "partition": True, "level": "ground", "bearing": True,
+     "inside": PART, "openings": [{"type": "door", "at": 2.5, "width": 0.91, "height": 2.13}]},
+    {"_doc": "the workroom's front wall across the width: the viewing room's door and the showroom's, each a coffin's width; the body room's to the showroom (#1857 walk-through: a coffin up from the trap goes straight through to the viewing room, not round by the workroom's two doors)", "id": "work_f", "line": [[0.1, FRONT_Z], [r3(W - 0.1), FRONT_Z]], "partition": True, "level": "ground", "bearing": False,
+     "inside": PART, "openings": [{"type": "door", "at": 3.1, "width": 1.07, "height": 2.13, "leaf": "outward"}, {"type": "door", "at": 6.5, "width": 1.07, "height": 2.13}, {"type": "door", "at": 8.6, "width": 1.22, "height": 2.13, "_doc": "4 ft: a coffin and its bearers"}]},
     {"_doc": "the body room's wall, on the west girder's line (it carries the loft's joists): its door near the front, a coffin's width, from the workroom", "id": "body_e", "line": [[BODY_X, r3(FRONT_Z + 0.05)], [BODY_X, r3(WORK_Z1 - 0.05)]], "partition": True, "level": "ground", "bearing": True,
-     "inside": PART, "openings": [{"type": "door", "at": 0.75, "width": 1.07, "height": 2.13}]},
+     "inside": PART, "openings": [{"type": "door", "at": 0.85, "width": 1.22, "height": 2.13, "_doc": "4 ft: a body on its board and its bearers"}]},
     {"_doc": "the back rooms' wall: his room's door from the workroom, the stock room's from the body room, clear of the trap", "id": "work_b", "line": [[0.1, WORK_Z1], [r3(W - 0.1), WORK_Z1]], "partition": True, "level": "ground", "bearing": False,
      "inside": PART, "openings": [{"type": "door", "at": 5.4, "width": 0.86, "height": 2.03}, {"type": "door", "at": 9.9, "width": 0.86, "height": 2.03}]},
     {"_doc": "his room | the stock room, on the west girder's line", "id": "back_x", "line": [[BODY_X, r3(WORK_Z1 + 0.05)], [BODY_X, r3(D - 0.1)]], "partition": True, "level": "ground", "bearing": True,
@@ -283,14 +284,14 @@ spec["rooms"] = [
 spec["well_rails"] = [[[BOX_X, STAIR_HOLE[1]], [BOX_X, r3(STAIR_HOLE[3] + 0.06)]], [[BOX_X, r3(STAIR_HOLE[3] + 0.06)], [r3(W - 0.15), r3(STAIR_HOLE[3] + 0.06)]]]
 spec["use_points"] = [
     {"id": "desk", "use": "work", "who": "undertaker", "at": [11.3, FLOOR, 4.95], "look": [11.3, 6.0], "_doc": "at his desk in the showroom's back corner"},
-    {"id": "choose", "use": "buy", "who": "anyone", "at": [6.2, FLOOR, 3.3], "look": [5.3, 3.3], "_doc": "the bereaved among the coffins"},
+    {"id": "choose", "use": "buy", "who": "anyone", "at": [8.5, FLOOR, 2.2], "look": [8.5, 3.4], "_doc": "the bereaved among the coffins"},
     {"id": "watch_street", "use": "watch", "who": "anyone", "at": [DOOR_X, FLOOR, 0.9], "look": [DOOR_X, -8.0]},
-    {"id": "families", "use": "sit", "who": "anyone", "prop": "settee", "at": [4.95, FLOOR, 1.45], "look": [6.5, 1.45], "_doc": "on the settee against the viewing room's wall"},
-    {"id": "view", "use": "stand", "who": "anyone", "at": [3.1, FLOOR, 2.6], "look": [2.2, 2.6], "_doc": "beside the bier"},
-    {"id": "mourn_1", "use": "sit", "who": "anyone", "prop": "chair_w1", "at": [0.4, FLOOR, 1.0], "look": [2.2, 2.6], "_doc": "the chairs along the viewing room's walls"},
-    {"id": "mourn_2", "use": "sit", "who": "anyone", "prop": "row1_2", "at": [1.6, FLOOR, 4.95], "look": [2.2, 2.6], "_doc": "a chair in the first row behind the coffin"},
-    {"id": "bench", "use": "work", "who": "undertaker", "at": [2.0, FLOOR, 9.2], "look": [2.0, 8.4], "tool": "bench", "_doc": "planing at the long bench, out in the workroom"},
-    {"id": "carcass", "use": "work", "who": "undertaker", "at": [6.75, FLOOR, 8.6], "look": [5.9, 8.6], "_doc": "fitting the coffin half made on its trestles"},
+    {"id": "families", "use": "sit", "who": "anyone", "prop": "settee", "at": [4.95, FLOOR, 4.75], "look": [6.5, 4.75], "_doc": "on the settee against the viewing room's wall"},
+    {"id": "view", "use": "stand", "who": "anyone", "at": [2.25, FLOOR, 3.55], "look": [2.25, 2.6], "_doc": "beside the bier"},
+    {"id": "mourn_1", "use": "sit", "who": "anyone", "prop": "chair_f1", "at": [0.75, FLOOR, 0.6], "look": [1.5, 2.6], "_doc": "the row along the viewing room's front wall"},
+    {"id": "mourn_2", "use": "sit", "who": "anyone", "prop": "row1_2", "at": [1.5, FLOOR, 4.95], "look": [2.2, 2.6], "_doc": "a chair in the first row behind the coffin"},
+    {"id": "bench", "use": "work", "who": "undertaker", "at": [1.45, FLOOR, 8.2], "look": [0.55, 8.2], "tool": "bench", "_doc": "planing at the long bench under the yard window"},
+    {"id": "carcass", "use": "work", "who": "undertaker", "at": [2.8, FLOOR, 8.1], "look": [2.8, 7.3], "_doc": "fitting the coffin half made on its trestles"},
     {"id": "side_door", "use": "watch", "who": "anyone", "at": [1.0, FLOOR, SIDE_DOOR_Z], "look": [-6.0, SIDE_DOOR_Z]},
     {"id": "trap", "use": "work", "who": "undertaker", "at": [9.35, FLOOR, 7.6], "look": [9.35, 9.4], "_doc": "#1857: at the trap's end, the hoist's fall in his hands"},
     {"id": "stock", "use": "work", "who": "undertaker", "at": [10.6, FLOOR, 13.3], "look": [10.6, 14.35], "_doc": "#1857: at the stock rack, a coffin off it for the hearse"},
@@ -372,19 +373,19 @@ def upright(id, kit, x, z, x_min, use=""):
 WIN_Z = 1.45   # the upright coffins' feet line (their lids lean out to ~0.8, their heads back to ~1.65)
 U0 = [
     {"id": "desk", "kit": "roll_top_desk", "at": [11.3, 0.0, 5.75], "facing": 180, "use": "his desk in the showroom's back corner"},
-    {"id": "settee", "kit": "settee", "at": [4.75, 0.0, 1.45], "facing": 90, "use": "a settee for the families, against the viewing room's wall"},
+    {"id": "settee", "kit": "settee", "at": [4.75, 0.0, 4.75], "facing": 90, "use": "a settee for the families, against the viewing room's wall"},
     {"id": "bed", "kit": "plank_bed", "at": [1.3, 0.0, 14.6], "facing": 90, "use": "his bed along the back wall"},
     {"id": "cookstove", "kit": "cookstove", "at": [5.0, 0.0, 14.6], "facing": 180, "use": "his cookstove against the back wall"},
     {"id": "table", "kit": "table", "fit": [0.9, 0.75, 0.6], "at": [3.5, 0.0, 13.2], "facing": 0},
     {"id": "chair", "kit": "chair", "at": [3.5, 0.0, 12.55], "facing": 0},
 ]
-# The viewing room's chairs: five along each wall facing the coffin, two rows of three behind it (an aisle to the door).
-for k in range(5):
-    U0.append({"id": "chair_w%d" % (k + 1), "kit": "chair", "at": [0.35, 0.0, r3(1.0 + 0.65 * k)], "facing": 90})
-    U0.append({"id": "chair_e%d" % (k + 1), "kit": "chair", "at": [3.95, 0.0, r3(1.0 + 0.65 * k)], "facing": 270})
+# The viewing room's chairs (#1857 walk-through): a row along the front wall facing the coffin's side, two rows behind
+# it facing it too; the coffin comes in on its long axis through the door opposite its middle, the way round it clear.
+for k in range(4):
+    U0.append({"id": "chair_f%d" % (k + 1), "kit": "chair", "at": [r3(0.75 + 0.9 * k), 0.0, 0.55], "facing": 0})
 for r, rz in enumerate([4.95, 5.6]):
-    for k in range(3):
-        U0.append({"id": "row%d_%d" % (r + 1, k + 1), "kit": "chair", "at": [r3(0.7 + 0.9 * k), 0.0, rz], "facing": 180})
+    for k in range(3):  # (three a row: the workroom's door behind them clear)
+        U0.append({"id": "row%d_%d" % (r + 1, k + 1), "kit": "chair", "at": [r3(0.7 + 0.8 * k), 0.0, rz], "facing": 180})
 U1 = [
     # The street window (#1806, #1864): three coffins stood up behind the glass and a body laid out before them.
     upright("window_1", "coffin_hex", 9.25, WIN_Z, -1.17, "stood up in the window"),
@@ -392,27 +393,27 @@ U1 = [
     upright("window_3", "coffin_pine", 11.25, WIN_Z, -1.17),
     {"id": "window_body", "kit": "sheeted_board", "at": [10.25, 0.0, 0.45], "facing": 0, "use": "a body laid out under a sheet, shown to the street"},
     # The showroom's range on trestles, the entry from the street doors (x 6.95-8.32) left clear to the workroom's door.
-    {"id": "display_1", "kit": "trestles", "at": [5.35, 0.0, 3.4], "facing": 90},
-    {"id": "display_1_coffin", "kit": "coffin_pine", "at": [5.35, TR, 3.4], "facing": 90, "use": "the plainest: a pine box"},
-    {"id": "display_2", "kit": "trestles", "at": [9.2, 0.0, 3.4], "facing": 90},
-    {"id": "display_2_coffin", "kit": "coffin_hex", "at": [9.2, TR, 3.4], "facing": 90, "use": "a stained coffin"},
-    {"id": "display_3", "kit": "trestles", "at": [10.6, 0.0, 3.4], "facing": 90},
-    {"id": "display_3_coffin", "kit": "casket_open", "at": [10.6, TR, 3.4], "facing": 90, "use": "the best: a casket shown open"},
+    {"id": "display_1", "kit": "trestles", "at": [5.6, 0.0, 4.95], "facing": 90},
+    {"id": "display_1_coffin", "kit": "coffin_pine", "at": [5.6, TR, 4.95], "facing": 90, "use": "the plainest: a pine box"},
+    {"id": "display_2", "kit": "trestles", "at": [9.6, 0.0, 3.4], "facing": 90},
+    {"id": "display_2_coffin", "kit": "coffin_hex", "at": [9.6, TR, 3.4], "facing": 90, "use": "a stained coffin"},
+    {"id": "display_3", "kit": "trestles", "at": [11.0, 0.0, 3.4], "facing": 90},
+    {"id": "display_3_coffin", "kit": "casket_open", "at": [11.0, TR, 3.4], "facing": 90, "use": "the best: a casket shown open"},
     # The viewing room: the bier at the middle, the open coffin on it.
-    {"id": "bier", "kit": "bier", "at": [2.175, 0.0, 2.6], "facing": 90, "use": "the viewing room's bier, its black drape"},
-    {"id": "bier_coffin", "kit": "coffin_hex_open", "at": [2.175, r3(TR + 0.03), 2.6], "facing": 90, "use": "the coffin open for viewing"},
+    {"id": "bier", "kit": "bier", "at": [2.25, 0.0, 2.6], "facing": 0, "use": "the viewing room's bier, its black drape"},
+    {"id": "bier_coffin", "kit": "coffin_hex_open", "at": [2.25, r3(TR + 0.03), 2.6], "facing": 0, "use": "the coffin open for viewing"},
     # The workroom.
-    {"id": "bench", "kit": "workbench", "at": [2.0, 0.0, 8.4], "facing": 0, "use": "his long bench with its vise, out in the workroom"},
-    {"id": "carcass_trestles", "kit": "trestles", "at": [5.3, 0.0, 8.6], "facing": 90},
-    {"id": "carcass", "kit": "coffin_pine", "at": [5.3, TR, 8.6], "facing": 90, "use": "a coffin half made on its trestles"},
-    {"id": "glue_stove", "kit": "box_stove", "at": [0.75, 0.0, 6.85], "facing": 90, "use": "the workroom's stove"},
-    {"id": "planks", "kit": "plank_stack", "at": [7.55, 0.0, 9.5], "facing": 90, "use": "his seasoning boards against the body room's wall"},
+    {"id": "bench", "kit": "workbench", "at": [0.55, 0.0, 7.8], "facing": 90, "use": "his long bench with its vise, under the yard window (#1857 walk-through: the floor clear from the side door to the body room's)"},
+    {"id": "carcass_trestles", "kit": "trestles", "at": [2.8, 0.0, 7.3], "facing": 0},
+    {"id": "carcass", "kit": "coffin_pine", "at": [2.8, TR, 7.3], "facing": 0, "use": "a coffin half made on its trestles"},
+    {"id": "glue_stove", "kit": "box_stove", "at": [6.9, 0.0, 11.3], "facing": 0, "use": "the workroom's stove"},
+    {"id": "planks", "kit": "plank_stack", "at": [2.6, 0.0, 11.6], "facing": 0, "use": "his seasoning boards against the back wall"},
     # The stock room.
     {"id": "stock_rack", "kit": "coffin_rack", "at": [10.6, 0.0, 14.35], "facing": 0, "use": "his stock: coffins made up on a rack"},
     # The cellar (one room).
     {"id": "embalming_table", "kit": "embalming_table", "at": [EMBALM_AT[0], CY, EMBALM_AT[1]], "facing": 0, "use": "the embalming table in the room's middle, its drain to the pail at the west end"},
     {"id": "pail", "kit": "zinc_pail", "at": [7.02, CY, EMBALM_AT[1]], "facing": 0},
-    {"id": "pump", "kit": "embalming_pump", "at": [8.6, CY, 12.4], "facing": 270, "use": "the hand pump, its tubes and jars on a stand"},
+    {"id": "pump", "kit": "embalming_pump", "at": [4.75, CY, 11.43], "facing": 90, "use": "the hand pump, its tubes and jars on a stand"},
     {"id": "cooling_board", "kit": "sheeted_board", "at": [3.0, CY, 14.4], "facing": 0, "use": "the cooling board against the back wall, a body under a sheet"},
     {"id": "fluids", "kit": "fluids_shelf", "at": [5.3, CY, 14.6], "facing": 180, "use": "the embalmer's shelf: jars and bottles of fluids"},
     {"id": "shrouds", "kit": "shroud_shelf", "at": [6.4, CY, 14.6], "facing": 180, "use": "shrouds folded on a shelf"},

@@ -241,9 +241,9 @@
 		}
 	},
 	"girders": {
-		"_doc": "Two lines front to back under the floor's joists (spans 4.3, 3.6, 4.29 m), on stone piers at 6 ft, under the two bearing partitions; in the cellar on four posts (#1857: one open room).",
+		"_doc": "Two lines front to back under the floor's joists (spans 4.37, 3.5, 4.32 m), on stone piers at 6 ft, under the two bearing partitions; in the cellar on four posts (#1857: one open room).",
 		"x": [
-			4.3,
+			4.37,
 			7.87
 		]
 	},
@@ -257,7 +257,7 @@
 		],
 		"posts": [
 			[
-				4.3,
+				4.37,
 				10.3
 			],
 			[
@@ -265,7 +265,7 @@
 				10.3
 			],
 			[
-				4.3,
+				4.37,
 				12.55
 			],
 			[
@@ -357,11 +357,19 @@
 			"blocking": [
 				{
 					"z": [
+						4.3,
+						4.44
+					],
+					"sole": true,
+					"_doc": "#1857: the sole the viewing room's bearing wall stands on, over the east girder (the hotel's, #1220: its door's studs on one board bent it)"
+				},
+				{
+					"z": [
 						7.8,
 						7.94
 					],
 					"sole": true,
-					"_doc": "#1857: the sole the body room's and stock room's bearing walls stand on, over the west girder (the hotel's, #1220)"
+					"_doc": "#1857: the sole the body room's and stock room's bearing walls stand on, over the west girder"
 				}
 			]
 		},
@@ -390,7 +398,7 @@
 				}
 			],
 			"breaks": [
-				4.3,
+				4.37,
 				7.87
 			]
 		}
@@ -399,7 +407,7 @@
 		{
 			"_doc": "the loft's joists break over two summer beams (6x10 cased in the ceiling) on the girders' lines: over the bearing partitions where they stand (the viewing room's wall; the body room's and stock room's), on 4x4 posts through slots in the floor on the girders elsewhere (one by the workroom's front wall, one in its middle, one in his room, one in the showroom), let into the back wall",
 			"id": "loft_e",
-			"x": 4.3,
+			"x": 4.37,
 			"z": [
 				0.1,
 				15.14
@@ -447,7 +455,7 @@
 					0.1
 				],
 				{
-					"z": 4.408,
+					"z": 4.9,
 					"girder": true,
 					"size": 0.1
 				},
@@ -798,15 +806,15 @@
 			"ribbon": false
 		},
 		{
-			"_doc": "the viewing room's wall, on the east girder's line: it carries the loft's joists over the front rooms; its door at the back, behind the mourners' rows",
+			"_doc": "the viewing room's wall, on the east girder's line: it carries the loft's joists over the front rooms; its door opposite the bier's middle (#1857 walk-through: a coffin carried straight in and onto it, and out again; behind the rows it could not turn)",
 			"id": "view_w",
 			"line": [
 				[
-					4.3,
+					4.37,
 					0.1
 				],
 				[
-					4.3,
+					4.37,
 					6.15
 				]
 			],
@@ -826,14 +834,14 @@
 			"openings": [
 				{
 					"type": "door",
-					"at": 5.25,
+					"at": 2.5,
 					"width": 0.91,
 					"height": 2.13
 				}
 			]
 		},
 		{
-			"_doc": "the workroom's front wall across the width: the viewing room's door and the showroom's, each a coffin's width",
+			"_doc": "the workroom's front wall across the width: the viewing room's door and the showroom's, each a coffin's width; the body room's to the showroom (#1857 walk-through: a coffin up from the trap goes straight through to the viewing room, not round by the workroom's two doors)",
 			"id": "work_f",
 			"line": [
 				[
@@ -871,6 +879,13 @@
 					"at": 6.5,
 					"width": 1.07,
 					"height": 2.13
+				},
+				{
+					"type": "door",
+					"at": 8.6,
+					"width": 1.22,
+					"height": 2.13,
+					"_doc": "4 ft: a coffin and its bearers"
 				}
 			]
 		},
@@ -903,9 +918,10 @@
 			"openings": [
 				{
 					"type": "door",
-					"at": 0.75,
-					"width": 1.07,
-					"height": 2.13
+					"at": 0.85,
+					"width": 1.22,
+					"height": 2.13,
+					"_doc": "4 ft: a body on its board and its bearers"
 				}
 			]
 		},
@@ -1015,7 +1031,7 @@
 			"id": "showroom",
 			"level": "ground",
 			"rect": [
-				4.35,
+				4.42,
 				0.1,
 				12.092,
 				6.15
@@ -1028,7 +1044,7 @@
 			"rect": [
 				0.1,
 				0.1,
-				4.25,
+				4.32,
 				6.15
 			],
 			"use": "#1857: the dead laid out for viewing in an open coffin on a draped bier at the room's middle, a walk all round it; chairs along both walls and two rows behind; the drapes drawn, one lamp and the candles"
@@ -1143,13 +1159,13 @@
 			"use": "buy",
 			"who": "anyone",
 			"at": [
-				6.2,
+				8.5,
 				1.15,
-				3.3
+				2.2
 			],
 			"look": [
-				5.3,
-				3.3
+				8.5,
+				3.4
 			],
 			"_doc": "the bereaved among the coffins"
 		},
@@ -1175,11 +1191,11 @@
 			"at": [
 				4.95,
 				1.15,
-				1.45
+				4.75
 			],
 			"look": [
 				6.5,
-				1.45
+				4.75
 			],
 			"_doc": "on the settee against the viewing room's wall"
 		},
@@ -1188,12 +1204,12 @@
 			"use": "stand",
 			"who": "anyone",
 			"at": [
-				3.1,
+				2.25,
 				1.15,
-				2.6
+				3.55
 			],
 			"look": [
-				2.2,
+				2.25,
 				2.6
 			],
 			"_doc": "beside the bier"
@@ -1202,17 +1218,17 @@
 			"id": "mourn_1",
 			"use": "sit",
 			"who": "anyone",
-			"prop": "chair_w1",
+			"prop": "chair_f1",
 			"at": [
-				0.4,
+				0.75,
 				1.15,
-				1.0
+				0.6
 			],
 			"look": [
-				2.2,
+				1.5,
 				2.6
 			],
-			"_doc": "the chairs along the viewing room's walls"
+			"_doc": "the row along the viewing room's front wall"
 		},
 		{
 			"id": "mourn_2",
@@ -1220,7 +1236,7 @@
 			"who": "anyone",
 			"prop": "row1_2",
 			"at": [
-				1.6,
+				1.5,
 				1.15,
 				4.95
 			],
@@ -1235,29 +1251,29 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				2.0,
+				1.45,
 				1.15,
-				9.2
+				8.2
 			],
 			"look": [
-				2.0,
-				8.4
+				0.55,
+				8.2
 			],
 			"tool": "bench",
-			"_doc": "planing at the long bench, out in the workroom"
+			"_doc": "planing at the long bench under the yard window"
 		},
 		{
 			"id": "carcass",
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				6.75,
+				2.8,
 				1.15,
-				8.6
+				8.1
 			],
 			"look": [
-				5.9,
-				8.6
+				2.8,
+				7.3
 			],
 			"_doc": "fitting the coffin half made on its trestles"
 		},
@@ -1982,7 +1998,7 @@
 					"at": [
 						4.75,
 						0.0,
-						1.45
+						4.75
 					],
 					"facing": 90,
 					"use": "a settee for the families, against the viewing room's wall"
@@ -2035,104 +2051,44 @@
 					"facing": 0
 				},
 				{
-					"id": "chair_w1",
+					"id": "chair_f1",
 					"kit": "chair",
 					"at": [
-						0.35,
+						0.75,
 						0.0,
-						1.0
+						0.55
 					],
-					"facing": 90
+					"facing": 0
 				},
 				{
-					"id": "chair_e1",
+					"id": "chair_f2",
 					"kit": "chair",
 					"at": [
-						3.95,
+						1.65,
 						0.0,
-						1.0
+						0.55
 					],
-					"facing": 270
+					"facing": 0
 				},
 				{
-					"id": "chair_w2",
+					"id": "chair_f3",
 					"kit": "chair",
 					"at": [
-						0.35,
+						2.55,
 						0.0,
-						1.65
+						0.55
 					],
-					"facing": 90
+					"facing": 0
 				},
 				{
-					"id": "chair_e2",
+					"id": "chair_f4",
 					"kit": "chair",
 					"at": [
-						3.95,
+						3.45,
 						0.0,
-						1.65
+						0.55
 					],
-					"facing": 270
-				},
-				{
-					"id": "chair_w3",
-					"kit": "chair",
-					"at": [
-						0.35,
-						0.0,
-						2.3
-					],
-					"facing": 90
-				},
-				{
-					"id": "chair_e3",
-					"kit": "chair",
-					"at": [
-						3.95,
-						0.0,
-						2.3
-					],
-					"facing": 270
-				},
-				{
-					"id": "chair_w4",
-					"kit": "chair",
-					"at": [
-						0.35,
-						0.0,
-						2.95
-					],
-					"facing": 90
-				},
-				{
-					"id": "chair_e4",
-					"kit": "chair",
-					"at": [
-						3.95,
-						0.0,
-						2.95
-					],
-					"facing": 270
-				},
-				{
-					"id": "chair_w5",
-					"kit": "chair",
-					"at": [
-						0.35,
-						0.0,
-						3.6
-					],
-					"facing": 90
-				},
-				{
-					"id": "chair_e5",
-					"kit": "chair",
-					"at": [
-						3.95,
-						0.0,
-						3.6
-					],
-					"facing": 270
+					"facing": 0
 				},
 				{
 					"id": "row1_1",
@@ -2148,7 +2104,7 @@
 					"id": "row1_2",
 					"kit": "chair",
 					"at": [
-						1.6,
+						1.5,
 						0.0,
 						4.95
 					],
@@ -2158,7 +2114,7 @@
 					"id": "row1_3",
 					"kit": "chair",
 					"at": [
-						2.5,
+						2.3,
 						0.0,
 						4.95
 					],
@@ -2178,7 +2134,7 @@
 					"id": "row2_2",
 					"kit": "chair",
 					"at": [
-						1.6,
+						1.5,
 						0.0,
 						5.6
 					],
@@ -2188,7 +2144,7 @@
 					"id": "row2_3",
 					"kit": "chair",
 					"at": [
-						2.5,
+						2.3,
 						0.0,
 						5.6
 					],
@@ -2245,9 +2201,9 @@
 					"id": "display_1",
 					"kit": "trestles",
 					"at": [
-						5.35,
+						5.6,
 						0.0,
-						3.4
+						4.95
 					],
 					"facing": 90
 				},
@@ -2255,9 +2211,9 @@
 					"id": "display_1_coffin",
 					"kit": "coffin_pine",
 					"at": [
-						5.35,
+						5.6,
 						0.56,
-						3.4
+						4.95
 					],
 					"facing": 90,
 					"use": "the plainest: a pine box"
@@ -2266,7 +2222,7 @@
 					"id": "display_2",
 					"kit": "trestles",
 					"at": [
-						9.2,
+						9.6,
 						0.0,
 						3.4
 					],
@@ -2276,7 +2232,7 @@
 					"id": "display_2_coffin",
 					"kit": "coffin_hex",
 					"at": [
-						9.2,
+						9.6,
 						0.56,
 						3.4
 					],
@@ -2287,7 +2243,7 @@
 					"id": "display_3",
 					"kit": "trestles",
 					"at": [
-						10.6,
+						11.0,
 						0.0,
 						3.4
 					],
@@ -2297,7 +2253,7 @@
 					"id": "display_3_coffin",
 					"kit": "casket_open",
 					"at": [
-						10.6,
+						11.0,
 						0.56,
 						3.4
 					],
@@ -2308,77 +2264,77 @@
 					"id": "bier",
 					"kit": "bier",
 					"at": [
-						2.175,
+						2.25,
 						0.0,
 						2.6
 					],
-					"facing": 90,
+					"facing": 0,
 					"use": "the viewing room's bier, its black drape"
 				},
 				{
 					"id": "bier_coffin",
 					"kit": "coffin_hex_open",
 					"at": [
-						2.175,
+						2.25,
 						0.59,
 						2.6
 					],
-					"facing": 90,
+					"facing": 0,
 					"use": "the coffin open for viewing"
 				},
 				{
 					"id": "bench",
 					"kit": "workbench",
 					"at": [
-						2.0,
+						0.55,
 						0.0,
-						8.4
+						7.8
 					],
-					"facing": 0,
-					"use": "his long bench with its vise, out in the workroom"
+					"facing": 90,
+					"use": "his long bench with its vise, under the yard window (#1857 walk-through: the floor clear from the side door to the body room's)"
 				},
 				{
 					"id": "carcass_trestles",
 					"kit": "trestles",
 					"at": [
-						5.3,
+						2.8,
 						0.0,
-						8.6
+						7.3
 					],
-					"facing": 90
+					"facing": 0
 				},
 				{
 					"id": "carcass",
 					"kit": "coffin_pine",
 					"at": [
-						5.3,
+						2.8,
 						0.56,
-						8.6
+						7.3
 					],
-					"facing": 90,
+					"facing": 0,
 					"use": "a coffin half made on its trestles"
 				},
 				{
 					"id": "glue_stove",
 					"kit": "box_stove",
 					"at": [
-						0.75,
+						6.9,
 						0.0,
-						6.85
+						11.3
 					],
-					"facing": 90,
+					"facing": 0,
 					"use": "the workroom's stove"
 				},
 				{
 					"id": "planks",
 					"kit": "plank_stack",
 					"at": [
-						7.55,
+						2.6,
 						0.0,
-						9.5
+						11.6
 					],
-					"facing": 90,
-					"use": "his seasoning boards against the body room's wall"
+					"facing": 0,
+					"use": "his seasoning boards against the back wall"
 				},
 				{
 					"id": "stock_rack",
@@ -2416,11 +2372,11 @@
 					"id": "pump",
 					"kit": "embalming_pump",
 					"at": [
-						8.6,
+						4.75,
 						-2.67,
-						12.4
+						11.43
 					],
-					"facing": 270,
+					"facing": 90,
 					"use": "the hand pump, its tubes and jars on a stand"
 				},
 				{

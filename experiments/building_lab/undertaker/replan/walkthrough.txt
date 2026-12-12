@@ -1,0 +1,24 @@
+#1857 plan B: the moments rehearsed in plan (walkthrough.py; the spec as built)
+a bearer 0.50 m wide, a man walking 0.60 m; a body on a board 2.6 x 0.6 m between two men, a coffin 2.7 x 0.7 m
+
+1. A body in from the hearse
+  ok      up the side door's ramp, through the workroom and the body room's door, set down by the trap: least clearance 0.18 m (body_e wall, at x 7.2 z 7.3)
+  ok      set down inside the door, turned round over the trap by hand: least clearance 0.39 m (body_e wall, at x 9.4 z 9.3)
+2. Down the trap to the cellar
+  ok      lowered on the hoist through the trap: least clearance 0.15 m (the trap's opening, at x 9.4 z 9.3)
+3. Onto the embalming table
+  ok      from under the trap round to the table's side: least clearance 0.05 m (the cellar's wall, at x 9.3 z 9.5)
+4. Up to the viewing room
+  ok      a coffin hoisted up through the trap, slid over beside it, through the body room's door into the showroom, into the viewing room: least clearance 0.10 m (view_w wall, at x 5.7 z 2.6)
+5. A coffin out to the hearse
+  ok      off the bier, out of the viewing room, through the showroom and out of the street doors: least clearance 0.05 m (view_w wall, at x 5.5 z 2.3)
+6. A family in the viewing room
+  ok      in at the street doors, to the viewing room's door: least clearance 0.16 m (view_w wall, at x 4.4 z 2.6)
+  ok      round the coffin: least clearance 0.05 m (bier, at x 0.8 z 2.2)
+  ok      to a chair in the rows: least clearance 0.12 m (row1_2, at x 1.6 z 4.3)
+7. A customer in the showroom
+  ok      in at the street doors, along the coffins on show, to the window: least clearance 0.12 m (display_3, at x 10.3 z 2.7)
+  ok      to his desk, and out: least clearance 0.12 m (display_3, at x 10.3 z 4.1)
+8. Down the stair and round the table
+  ok      the stair's head: least clearance 0.16 m (the well's rail, at x 11.3 z 7.9)
+  ok      round the table, to the bulkhead: least clearance 0.08 m (the cellar's wall, at x 11.3 z 11.2)

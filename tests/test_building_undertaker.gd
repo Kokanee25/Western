@@ -164,7 +164,7 @@ func test_a_man_walks_down_into_the_cellar_and_up_the_bulkhead() -> void:
 	var yard := float(bk.grade)
 	var ramp_z := float(spec.side_ramp.at)
 	# [x, the floor he's on (a guess the foot is found from), z]
-	var route: Array = [Vector3(3.8, g, 10.0), Vector3(3.8, g, 7.0), Vector3(6.9, g, 7.0), Vector3(8.8, g, 7.0), Vector3(11.34, g, 7.3), Vector3(11.34, g, 7.9),
+	var route: Array = [Vector3(5.0, g, 10.0), Vector3(5.0, g, 7.1), Vector3(6.9, g, 7.1), Vector3(8.8, g, 7.1), Vector3(11.34, g, 7.3), Vector3(11.34, g, 7.9),
 			Vector3(11.34, c, 11.2), Vector3(9.4, c, 11.2), Vector3(9.4, c, 13.3), Vector3(2.4, c, 13.3), Vector3(2.4, c, 9.7), Vector3(9.4, c, 9.7), Vector3(2.4, c, 9.7),
 			Vector3(2.4, c, bz), Vector3(1.2, c, bz), Vector3(0.2, c, bz), Vector3(-0.5, c, bz), Vector3(-float(bk.out) - 0.6, yard, bz),
 			Vector3(-float(bk.out) - 0.6, yard, 11.5), Vector3(-float(spec.side_ramp.run) - 1.0, yard + 0.05, ramp_z), Vector3(0.8, g, ramp_z)]
@@ -321,7 +321,7 @@ func test_the_cellar_is_stained_by_its_years_of_embalming() -> void:
 ## alike, one board a member (SpecBuilding._next_board_w); the body room's wall in them too (#1857).
 func test_the_workrooms_boards_are_mixed_widths() -> void:
 	var b: Structure = lab.building
-	for wall: String in ["alley/in_ground/s1", "body_e/m", "body_e/p"]:
+	for wall: String in ["alley/in_ground/s1", "body_e/p"]:
 		var ws: Array[float] = []
 		for i in 40:
 			var m := b.get_member(StringName("%s/%s/board/%03d_0" % [b.structure_id, wall, i]))
