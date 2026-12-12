@@ -117,7 +117,7 @@
  "triangles": {
   "skin": 5199,
   "head": 8348,
-  "hair": 2336,
+  "hair": 3072,
   "shirt": 1500,
   "trousers": 1200,
   "vest": 699
@@ -135,16 +135,16 @@
   ]
  },
  "skin_tone": [
-  0.7686,
-  0.5725,
-  0.4784
+  0.5529,
+  0.4118,
+  0.3451
  ],
  "shells": [
   "hair",
   "moustache",
   "beard"
  ],
- "seconds": 13.9,
+ "seconds": 11.5,
  "fit_joints": {
   "r-eye": [
    0.0317,

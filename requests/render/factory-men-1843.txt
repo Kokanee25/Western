@@ -1,0 +1,5 @@
+# #1843: the factory men (Sarge, Loudmouth) after the fix: saloon B at night (bar_night, man_close) and the factory men beside the barkeep, lamp and day, 1.6-10 m and heads close.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon --views=bar_night,man_close
+@godot --path . --rendering-driver vulkan -s res://tools/characters/factory_shots.gd -- --out=$OUT/lineup
+@godot --path . --rendering-driver vulkan -s res://tools/characters/factory_shots.gd -- --out=$OUT/heads --close
+@post 1843

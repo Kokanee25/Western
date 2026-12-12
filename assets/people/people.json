@@ -112,9 +112,9 @@
    "source": "factory",
    "archetype": "heavy_older",
    "targets": {},
-   "skin": "#c4927a", "hair_colour": "#8a8178", "brows": 0.8, "wear": 0.8,
-   "hair": "fringe", "moustache": "trimmed", "beard": "full",
-   "outfit": {"shirt": "#d8d0bc", "trousers": "#4a4038", "vest": "#5a2e24"}
+   "skin": "#8d6958", "hair_colour": "#2b231d", "brows": 0.8, "wear": 0.8,
+   "hair": "collar", "moustache": "trimmed", "beard": "full",
+   "outfit": {"shirt": "#a0927a", "trousers": "#4a4038", "vest": "#5a2e24"}
   },
   "young_factory": {
    "note": "A third factory man, the young archetype, from the same base head by settings only.",
@@ -130,9 +130,9 @@
    "source": "factory",
    "archetype": "old_timer",
    "targets": {},
-   "skin": "#a8765a", "hair_colour": "#b8b2a8", "brows": 0.9, "wear": 1.0,
-   "hair": "fringe", "moustache": "handlebar", "beard": "short",
-   "outfit": {"shirt": "#c2b49a", "trousers": "#3f362c", "vest": "#2e2a24"}
+   "skin": "#7e5944", "hair_colour": "#8e8880", "brows": 0.9, "wear": 1.0,
+   "hair": "collar", "moustache": "handlebar", "beard": "short",
+   "outfit": {"shirt": "#8a8172", "trousers": "#3f362c", "vest": "#2e2a24"}
   }
  }
 }
