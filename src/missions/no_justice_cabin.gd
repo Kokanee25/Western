@@ -36,6 +36,8 @@ var forced_by := ""  # "kick", "shot", "wall", "down" (he lay outside: no door)
 var kicked_j := 0.0
 var kicked := 0.0  # sound standing kicks' worth (kick_share)
 var kicks := 0
+var door_tells := 0  # the door's where told you (#1865): at the start, then while you're lost
+var _door_told_t := -INF
 var shot_him := false  # your ball in him after he gave up
 ## A shot at him (a ball past his head, his hat off) since he gave up: a warning, never thanked
 ## ("Bless you" is for Joe's yield, not your gun: #1531).
@@ -75,6 +77,10 @@ var _joe_way_t := 0.0
 var hat_dropped := false
 var _p_at_bargain := Vector3.INF
 var _bargain_looked := false
+## The ending's close (#1848: shooting Kett got "It's over." for six seconds and nothing else): Joe's
+## lines at the shack (`endings`' `before`), the ride home's card, and in town what's next.
+var _closing: Array = []
+var closed := false
 
 func begin() -> void:
 	if opts.get("set_up", false):
@@ -108,8 +114,8 @@ func begin() -> void:
 		prompt(String(_prompts().get("down", "")), 6.0)
 		_go(&"down")
 		return
-	prompt(String(_prompts().get("door", "")), 8.0)
 	_go(&"barred")
+	_tell_door(p, "door", 8.0)
 
 
 func _go(s: StringName) -> void:
@@ -247,15 +253,27 @@ func _physics_process(delta: float) -> void:
 				prompt(String(_prompts().get(REVENGE, "")), 6.0)
 				state_t = 0.0
 			if state_t > float(data.get("after_s", 8.0)) * _pace():
-				_release_joe()
 				_kett_saw_joe()  # (again at the end: cut down, he can die after the ending's called)
-				_finish(StringName(ending))
+				_close()
+		&"closing":
+			_closing_step(p, delta)
+		&"home":
+			if not card_up():
+				p.input_enabled = true
+				_at_home()
+		&"in_town":
+			_in_town_step(p, delta)
 
 
 ## At the barred door: his bluff as you come up, the kicks adding up (`_on_kick`), in when it's open.
 func _barred_step(p: Player) -> void:
-	if not _spoken.has("barred") and _flat(p.global_position, hideout._shack_door(0.0)) < float(data.get("barred_m", 7.0)):
+	var off := _flat(p.global_position, hideout._shack_door(0.0))
+	if not _spoken.has("barred") and off < float(data.get("barred_m", 7.0)):
 		_say_once(kett, "barred")
+	# Still not at it (#1865: the playtest walked all four sides for 2.5 min): where it is, again, and Joe says.
+	if kicks == 0 and off > float(data.get("door_lost_m", 4.0)) and door_tells < int(data.get("door_again_most", 3)) \
+			and t - _door_told_t > float(data.get("door_again_s", 20.0)) * _pace():
+		_tell_door(p, "door_again", 6.0)
 	# E at it before a kick's landed (#1630: the playtest never found that it wants a kick): told once.
 	if kicks == 0 and not Cues.told("kick") and p.input_enabled and Input.is_action_just_pressed(&"shove") \
 			and _flat(p.global_position, hideout._shack_door(0.0)) < float(Cues.data("kick").get("door_m", 1.8)):
@@ -266,6 +284,43 @@ func _barred_step(p: Player) -> void:
 			forced_by = "wall" if not door_open() else "shot"
 		_note("in (%s)" % forced_by)
 		_surrender()
+
+
+## Where the shack's door is from you, in words: in front of the shack, which way you'd turn and how
+## far; off the front, that it's round the front and which way that is (#1865).
+func door_where(p: Player) -> String:
+	var door := hideout._shack_door(0.0)
+	var to := door - p.global_position
+	to.y = 0.0
+	var basis := p.camera.global_basis if p.camera else p.global_basis
+	var fwd := -basis.z
+	fwd.y = 0.0
+	var right := basis.x
+	right.y = 0.0
+	var ang := rad_to_deg(atan2(to.dot(right.normalized()), to.dot(fwd.normalized())))
+	var dir := "ahead of you" if absf(ang) < 35.0 else "behind you" if absf(ang) > 145.0 else "to your right" if ang > 0.0 else "to your left"
+	var w: Dictionary = _prompts().get("door_where", {})
+	var key := "front" if on_the_front(p.global_position) else "round"
+	return String(w.get(key, "{dir}")).format({"dir": dir, "m": maxi(roundi(to.length()), 1)})
+
+
+## Out in front of the shack's door wall (its own -z side), where the door can be seen.
+func on_the_front(at: Vector3) -> bool:
+	return (shack.global_transform.affine_inverse() * at).z < -0.3
+
+
+## The door's where on the screen (`which`: the first prompt or the again), and Joe saying it.
+func _tell_door(p: Player, which: String, seconds: float) -> void:
+	door_tells += 1
+	_door_told_t = t
+	prompt(String(_prompts().get(which, "")).format({"where": door_where(p)}), seconds)
+	_note("the door's where told (%d): %s" % [door_tells, door_where(p)])
+	if joe_down() or joe_brain == null or joe_brain.turned:
+		return
+	if not on_the_front(p.global_position):
+		_say_again(joe, "joe_door_round")
+	elif door_tells > 1:
+		_say_again(joe, "joe_door")
 
 
 ## A kick lands: on the door, it counts against the bar (a barred door takes `bar_kicks` sound
@@ -379,6 +434,8 @@ func _surrender() -> void:
 ## then the question; meanwhile anything you do may answer.
 func _scene_step(p: Player, delta: float) -> void:
 	_kett_cornered(p, delta)
+	# The knife out and at Kett he stands his ground; coming in, he steps out of your way (#1848).
+	joe_brain.give_way = state == &"in"
 	if state in [&"in", &"knife"] and joe_down():
 		return  # (Kett waits cornered; Joe's to be got up: `_aid_step`)
 	if not joe.limp and not joe.prone and not joe.rising and (hideout.in_shack(joe.global_position) \
@@ -418,7 +475,6 @@ func _scene_step(p: Player, delta: float) -> void:
 					_say_once(kett, "bargain_table")
 					_next_t = t + _gap(line_preview("bargain_table"))
 			elif _spoken.has("bargain") and _bargain_looked and t >= _next_t and (_flat(joe.global_position, to) < 0.5 or there):
-				joe.face(p.camera.global_position)
 				_say_once(joe, "ask")
 				prompt(String(_prompts().get("answer", "")), 10.0)
 				gesture = HeadGesture.new()
@@ -426,7 +482,7 @@ func _scene_step(p: Player, delta: float) -> void:
 				_loose_t = -1.0
 				_go(&"ask")
 		&"ask":
-			joe.face(p.camera.global_position)
+			joe_brain.turn_toward(p.camera.global_position, delta)  # (to you, as a man turns: #1848)
 			_read_head(p, delta)
 			if ending == "" and answer == "" and state_t > float(data.get("answer_s", 25.0)) * _pace():
 				_answered("none")
@@ -481,14 +537,18 @@ func _read_doing(p: Player, delta: float) -> void:
 			return
 	else:
 		_between_t = 0.0
-	# Kett bound (G by him): you're taking him.
-	if kett_brain != null and kett_brain.arrested_by == p:
+	# Kett bound (G by him): you're taking him. (Once the knife's out: bound before it, Joe still draws
+	# and asks, #1848.)
+	if kett_brain != null and kett_brain.arrested_by == p and state != &"in":
 		_answered("tied")
 		return
 	# Your gun on one of them (anywhere on him, from his hips to his head: a man a metre off is a
-	# big target, #966's playtest drew on Joe close and it didn't count).
+	# big target, #966's playtest drew on Joe close and it didn't count). Only once he's asked, and
+	# his question's had a moment (#1848, Sean: in with the revolver still out from the fight, it was on
+	# Kett as he gave up, and that answered before Joe had drawn or asked: "Take him." from the
+	# doorway). Covering a man before the question isn't an answer to it.
 	var on := ""
-	if CompanionBrain._gun_out(p):
+	if CompanionBrain._gun_out(p) and state == &"ask" and state_t > float(data.get("drawn_after_ask_s", 1.2)) * _pace():
 		# The nearer of them in your sights (Kett stands behind Joe: it's Joe you're pointing at).
 		var near := INF
 		for who: HumanBody in [joe, kett]:
@@ -565,8 +625,9 @@ func _answered(how: String) -> void:
 
 ## Stopped: he steps back to the door with the knife put away; Kett's relief; then you take him (G).
 func _stop_step(p: Player, delta: float) -> void:
+	joe_brain.give_way = true
 	if forced_by != "down":
-		_walk(joe, _local(data.get("joe_back", [2.9, 0.8])), float(data.get("joe_walk", 1.1)), delta)
+		_walk(joe, _joe_back_spot(), float(data.get("joe_walk", 1.1)), delta)
 	_kett_cornered(p, delta)
 	if not _spoken.has("thanks") and t >= _next_t:
 		if warned:
@@ -579,6 +640,15 @@ func _stop_step(p: Player, delta: float) -> void:
 	if kett_brain != null and kett_brain.arrested_by == p and _spoken.has("thanks") and t >= _next_t:
 		_end(ARREST)
 		_ride_back()
+
+
+## Joe's spot stepped back from Kett (#1848: [1.6, 0.8] was the doorway's jamb, and he stood in it):
+## inside the front wall, clear of the doorway, on the side he's already on.
+func _joe_back_spot() -> Vector3:
+	var xz: Array = data.get("joe_back", [0.7, 0.9])
+	var a := _local(xz)
+	var b := _local([shack.width - float(xz[0]), xz[1]])
+	return a if _flat(a, joe.global_position) <= _flat(b, joe.global_position) else b
 
 
 ## Kett, given up: an OutlawBrain SURRENDERED (with nothing to say but the script's), so G binds him
@@ -606,6 +676,7 @@ func _give_up_kett() -> void:
 ## The shake: Joe's knife, on the wound system (stabs to the chest and belly, then across the neck),
 ## from where you are (nothing moves your view); then "Get the horses." and the long quiet.
 func _revenge_step(p: Player, delta: float) -> void:
+	joe_brain.give_way = _done_t >= 0.0
 	var sd: Dictionary = data.get("stab", {})
 	if _done_t >= 0.0:
 		joe.set_pose(&"stand")
@@ -833,6 +904,8 @@ var _over_t := 0.0
 func _walk(man: HumanBody, to: Vector3, speed: float, delta: float) -> bool:
 	if _flat(man.global_position, to) < 0.3 or man.limp:
 		return true
+	if man == joe and joe_brain.giving_way():
+		return false  # (out of your way first: CompanionBrain)
 	man.set_pose(&"stand")
 	return man.walk_to(to, speed, delta)
 
@@ -1039,7 +1112,6 @@ func _on_deed(actor: Node, kind: StringName, deed_target: Node, _at: Vector3) ->
 	if joe.is_inside_tree() and not joe.limp:
 		joe.set_pose(&"stand")
 	if joe_saw and not _spoken.has("murder"):
-		joe.face(player().camera.global_position)
 		_say_once(joe, "murder")
 	_go(&"shot")
 
@@ -1049,8 +1121,9 @@ func _on_deed(actor: Node, kind: StringName, deed_target: Node, _at: Vector3) ->
 ## cold or still on his feet (#1531: it waited for a death that didn't come, and the act kept him
 ## cornered with his hands up the while).
 func _shot_step(p: Player) -> void:
+	joe_brain.give_way = true
 	if joe_saw and joe.physiology.is_conscious():
-		joe.face(p.camera.global_position)
+		joe_brain.turn_toward(p.camera.global_position, get_physics_process_delta_time())
 	var wait := _gap(line_preview("murder")) if joe_saw else float(data.get("gap_min_s", 2.2)) * _pace()
 	if t - _shot_t >= wait:
 		_end(MURDER)
@@ -1101,10 +1174,7 @@ func _end(how: String, yours := false) -> void:
 	if how != REVENGE:
 		prompt(String(_prompts().get(how, "")), 6.0)
 	if how != ARREST:
-		if state in [&"barred", &"down", &"setup"] and how == OUTSIDE:
-			_release_joe()
-			_finish(StringName(how))
-			return
+		_put_knife_away()
 		_go(&"after")
 
 
@@ -1195,6 +1265,117 @@ func _jail_step(p: Player) -> void:
 		kett.visible = false  # (in his cell: the stand-in)
 		kett.global_position = _jail_local([8.9, 16.0]) + Vector3.UP * 0.7
 		_go(&"after")
+
+
+# --- The close: every ending seen through (#1848) -----------------------------------------------
+
+## The ending's entry in `endings` (outside split by whose ball: `outside_yours`).
+func _ending_entry() -> Dictionary:
+	var ed: Dictionary = data.get("endings", {})
+	var key := ending
+	if ending == OUTSIDE and hideout and hideout.kett_killer == player() and ed.has("outside_yours"):
+		key = "outside_yours"
+	return ed.get(key, {})
+
+
+## After the ending's quiet: Joe's lines at the shack (each once; the murder's though he didn't see it
+## fired: he sees the man now), then the ride home (the arrest's already in town).
+func _close() -> void:
+	_closing = (_ending_entry().get("before", []) as Array).duplicate()
+	_next_t = t
+	joe_brain.give_way = true
+	_go(&"closing")
+
+
+func _closing_step(p: Player, delta: float) -> void:
+	if joe.physiology.is_conscious() and not joe.limp:
+		joe_brain.turn_toward(p.camera.global_position, delta)
+	if t < _next_t:
+		return
+	while not _closing.is_empty():
+		var beat := String(_closing.pop_front())
+		if _spoken.has(beat) or beat == "mine" and hideout and hideout._spoken.has("mine"):
+			continue
+		if not joe.physiology.is_conscious():
+			continue
+		_say_once(joe, beat)
+		_next_t = t + _gap(line_preview(beat))
+		return
+	if ending == ARREST or _jail_building() == null:
+		_closed()
+		return
+	# The ride home: a card (riding isn't built, #478), the clock on by it.
+	var e := _ending_entry()
+	var metres := _flat(shack.global_position, _jail.global_position)
+	var secs := metres / float((data.get("jail", {}) as Dictionary).get("mps", 1.8))
+	var c := clock()
+	if c:
+		c.set_time(c.time_of_day + secs / 3600.0)
+	card(String(e.get("card", "You ride back to Salt Creek. %d minutes.")).replace("%d", str(roundi(secs / 60.0))), float(data.get("card_s", 8.0)) * _pace())
+	p.input_enabled = false
+	_go(&"home")
+
+
+func _jail_building() -> Node3D:
+	if _jail == null:
+		var bs: Variant = street.get(&"buildings") if street else null
+		_jail = (bs as Dictionary).get(String((data.get("jail", {}) as Dictionary).get("building", "jail"))) if bs is Dictionary else null
+	return _jail
+
+
+## In town after the card: you on Main Street before the jail; Joe by you, or gone home (`joe_home`:
+## the murder, back.murder_home).
+func _at_home() -> void:
+	var jd: Dictionary = data.get("jail", {})
+	var p := player()
+	var door := _jail_local(jd.get("door", [5.49, -0.6]))
+	var at := _jail_local(jd.get("you", [5.49, -7.0]))
+	p.global_position = at + Vector3.UP * 0.1
+	p.velocity = Vector3.ZERO
+	var to := door - at
+	p.rotation.y = atan2(-to.x, -to.z) + PI  # (your back to the jail: the street before you)
+	_let_joe_go()
+	if bool(_ending_entry().get("joe_home", false)):
+		_note("Joe gone home to the camp")
+		joe.visible = false
+		joe.process_mode = Node.PROCESS_MODE_DISABLED
+		joe.global_position = _jail_local([-40.0, -60.0]) + Vector3.DOWN * 30.0
+	elif joe.physiology.alive:
+		if joe.limp:
+			joe.get_up()
+		var ja := _jail_local(jd.get("joe", [4.1, -8.2]))
+		joe.global_position = ja + Vector3.UP * 0.05
+		joe.rotation.y = HumanBody.yaw_toward(ja, p.global_position)
+	_closing = (_ending_entry().get("in_town", []) as Array).duplicate()
+	_next_t = t + float(data.get("gap_min_s", 2.2)) * _pace()
+	_go(&"in_town")
+
+
+func _in_town_step(p: Player, _delta: float) -> void:
+	if t < _next_t:
+		return
+	while not _closing.is_empty():
+		var beat := String(_closing.pop_front())
+		if _spoken.has(beat) or not joe.visible or not joe.physiology.is_conscious():
+			continue
+		_say_once(joe, beat)
+		_next_t = t + _gap(line_preview(beat))
+		return
+	_closed()
+
+
+## The act's last word: what's next on the screen (the ending's `next`; #1847's notebook takes it from
+## `nojustice.ending` too), Joe his own man, and the act done.
+func _closed() -> void:
+	if closed:
+		return
+	closed = true
+	fact("nojustice.over", true)
+	var nx := String(_ending_entry().get("next", _prompts().get("next", "")))
+	if nx != "":
+		prompt(nx, 10.0)
+	_release_joe()
+	_finish(StringName(ending))
 
 
 # --- Lines --------------------------------------------------------------------------------------

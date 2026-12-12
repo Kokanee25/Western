@@ -47,7 +47,7 @@ const HELP := {
 	"plunge": "plunge [SPREAD] -> the plunger pushed home: every wired bundle goes (SPREAD physics ticks apart; default the dial)",
 	"ignite": "ignite [X Y Z] -> set fire to the timber nearest the point (or what you look at)",
 	"smoke": "smoke [X Y Z] -> each building's smoke (SmokeField): its box, how much, the thickest cell, drawn or not; with a point, how thick it is there",
-	"read": "read frame|player|people|look|places|counts|fetch|news|regard|all -> what's going on (fetch: the valley's runners for help, the doctor's calls; news: TownNews' records and each man's version; regard: each man's opinions of Harlan and band, what they showed, the barks said; room: the saloon's mood and bits; folk: each valley person's state, block, spot and book)",
+	"read": "read frame|player|people|look|places|counts|fetch|news|regard|screen [N]|all -> what's going on (screen: only what a player can read now, ScreenText: each card, prompt, subtitle and HUD line with when it came up and how long it has been up, the words in the world in view and big enough to read, and the last N gone (20) with how long each stayed, `short` if that was under a reading's time, and what overlapped it; fetch: the valley's runners for help, the doctor's calls; news: TownNews' records and each man's version; regard: each man's opinions of Harlan and band, what they showed, the barks said; room: the saloon's mood and bits; folk: each valley person's state, block, spot and book)",
 	"events": "events [N] -> the last N things that happened (shots, words, hits, deaths...)",
 	"moment": "moment NAME [key=value...] -> start a showcase moment (config/moments/NAME.json; animated=0: pose to pose, hour=H); one running is taken back first",
 	"moment_result": "moment_result [wait [S]] -> what the moment has done (wait: once it's over, up to S s, 40); a mission's too (the sheriff: -- --mission=sheriff)",
@@ -69,6 +69,7 @@ const HELP := {
 	"nod": "nod -> nod your head (the view down, up, down: HeadGesture's yes)",
 	"shake": "shake -> shake your head (the view left, right, left: HeadGesture's no)",
 	"world": "world [town|valley] -> which world is loaded (Settings.world; docs/briefs/valley-plan.md G1); with a name, that world loaded instead: it answers, then the scene reloads (tools/bridge.py waits for it and goes on)",
+	"pause": "pause [on|off] -> the game stood still (the tree paused, as the quit menu does) or let go; no word: on. The bridge still answers; `read screen`'s clock stops with it (the critic's relay pauses between turns, #1853)",
 	"quit": "quit -> close the game",
 }
 
@@ -91,6 +92,8 @@ var _held := {}  # action -> true
 var _was_awake := true
 var _lab_commands := {}  # command -> the BridgeLab that answers it
 var _labs := {}  # lab (its folder) -> its commands, or why it wasn't loaded
+## What a player can read on screen (#1853): `read screen`.
+var screen_text: ScreenText
 
 
 ## Add a bridge to the game if this run asked for one (and it's a debug build).
@@ -100,14 +103,44 @@ static func maybe_start(main_node: Node) -> DevBridge:
 		return null
 	var b := DevBridge.new()
 	b.name = "DevBridge"
+	if live != null and is_instance_valid(live):
+		live.rebind(main_node)  # a reload's new scene: the same bridge, its port and connections kept
+		return live
 	b.main = main_node
 	for a in args:
 		if a.begins_with("--bridge-port="):
 			b.port = int(a.get_slice("=", 1))
 		elif a.begins_with("--bridge-script="):
 			b.script_path = a.get_slice("=", 1)
-	main_node.add_child(b)
+	# Under the root, not the scene (#1865: the hideout's retry, Enter, reloads the scene and the bridge
+	# went with it: ~15 s with nothing listening while the valley was built again). It outlives every
+	# reload (a retry, Backspace, a load, `world`): its connections stay open, what's sent meanwhile waits
+	# for the new scene (`ping` answers at once, `loading`), and its log and `read screen` run on.
+	main_node.get_tree().root.add_child.call_deferred(b)
+	live = b
 	return b
+
+
+## The bridge the game runs (null in the tests, which make their own).
+static var live: DevBridge
+
+
+## The scene was reloaded under it: the new scene's world, player and events.
+func rebind(main_node: Node) -> void:
+	_unhook()
+	main = main_node
+	street = World.root(main)
+	player = main.find_child("Player", true, false) as Player
+	_was_awake = true
+	_free_camera = null
+	_arm_player.call_deferred()
+	_listen_to_events()
+	_log("bridge", "the scene was loaded again (%s); the bridge kept its connections" % (String(street.name) if street else "no world"))
+
+
+## Between scenes: the old one freed, the new one not yet up (commands wait; only `ping` answers).
+func between_scenes() -> bool:
+	return main == null or not is_instance_valid(main) or not main.is_inside_tree()
 
 
 func _ready() -> void:
@@ -124,6 +157,10 @@ func _ready() -> void:
 	_arm_player.call_deferred()
 	_listen_to_events()
 	_load_labs()
+	_size_headless_screen()
+	screen_text = ScreenText.new()
+	screen_text.name = "ScreenText"
+	add_child(screen_text)
 	_server = TCPServer.new()
 	var err := _server.listen(port, "127.0.0.1")
 	print("[bridge] %s on 127.0.0.1:%d" % ["listening" if err == OK else "can't listen (%s)" % error_string(err), port])
@@ -133,11 +170,35 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if live == self:
+		live = null
 	_unhook()
 	if _server:
 		_server.stop()
 	for p in _peers:
 		p.disconnect_from_host()
+
+
+## A headless run's window is a 64 px stand-in whatever `--resolution` says (#1865: No Justice's ride
+## cards, centred and word-wrapped to it, fell off it after their first layout and `read screen` logged
+## them up 0.02 s while they stayed their 5). Sized as the run asked (the player's 960x540 by default),
+## the screen's text lies where a player's would.
+func _size_headless_screen() -> void:
+	if DisplayServer.get_name() != "headless" or live != self:
+		return  # (a test's own bridge leaves the tests' window be)
+	get_tree().root.size = headless_size(OS.get_cmdline_args() + OS.get_cmdline_user_args())
+
+
+static func headless_size(args: PackedStringArray) -> Vector2i:
+	var at := args.find("--resolution")
+	var want := args[at + 1] if at >= 0 and at + 1 < args.size() else ""
+	for a in args:
+		if a.begins_with("--resolution="):
+			want = a.get_slice("=", 1)
+	var wh := want.split("x")
+	if wh.size() == 2 and wh[0].is_valid_int() and wh[1].is_valid_int() and int(wh[0]) >= 320 and int(wh[1]) >= 200:
+		return Vector2i(int(wh[0]), int(wh[1]))
+	return Vector2i(960, 540)
 
 
 ## The guns answer the bridge's presses without a captured mouse.
@@ -176,7 +237,9 @@ func _process(_delta: float) -> void:
 				_queue.append({"line": text.substr(0, i), "peer": p})
 				text = text.substr(i + 1)
 			_buffers[p] = text
-	if not _busy and not _queue.is_empty():
+	if between_scenes():
+		_answer_pings_between()
+	elif not _busy and not _queue.is_empty():
 		_run_next()
 	# Your own blackouts aren't an event the game sends: watched here so the log says so.
 	if player and player.wounds and player.wounds.physiology:
@@ -186,9 +249,21 @@ func _process(_delta: float) -> void:
 			_was_awake = awake
 
 
+## While the scene's being loaded again: a `ping` is answered at once, with `loading` (so a client
+## can tell the game's busy, not gone); everything else waits its turn for the new scene.
+func _answer_pings_between() -> void:
+	for job: Dictionary in _queue.duplicate():
+		if String(job.line).strip_edges().to_lower() != "ping":
+			continue
+		_queue.erase(job)
+		var text := JSON.stringify({"ok": true, "cmd": "ping", "loading": true, "t": snappedf(_game_seconds(), 0.01)})
+		if job.peer != null:
+			(job.peer as StreamPeerTCP).put_data((text + "\n").to_utf8_buffer())
+
+
 func _run_next() -> void:
 	_busy = true
-	while not _queue.is_empty():
+	while not _queue.is_empty() and not between_scenes():
 		var job: Dictionary = _queue.pop_front()
 		var line := String(job.line).strip_edges()
 		if line == "" or line.begins_with("#"):
@@ -285,8 +360,7 @@ func _cmd_world(a: Array) -> Dictionary:
 	if want == Settings.world:
 		return here
 	Settings.set_world(want)
-	# Answered first: the reload frees this bridge with the scene, and the new one listens once the
-	# new world is in.
+	# Answered first; the bridge outlives the reload (`maybe_start`): what's sent next waits for the new world.
 	(func() -> void: GameReset.reload_scene(get_tree(), "the bridge's world")).call_deferred()
 	return {"world": String(want), "was": here.world, "reloading": true}
 
@@ -1445,6 +1519,8 @@ func _cmd_read(a: Array) -> Dictionary:
 		out["people"] = _people()
 	if what in ["look", "all"]:
 		out["look"] = _looking_at()
+	if what == "screen":
+		out["screen"] = screen_text.report(int(a[1]) if a.size() > 1 else 20)
 	if what == "places":
 		var ps := {}
 		for n: StringName in _places().points:
@@ -1469,8 +1545,14 @@ func _cmd_read(a: Array) -> Dictionary:
 		var vf := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
 		out["room"] = vf.room.report() if vf != null and vf.room != null else {}
 	if out.is_empty():
-		return {"ok": false, "error": "read frame|player|people|look|places|counts|fetch|news|regard|room|folk|all"}
+		return {"ok": false, "error": "read frame|player|people|look|places|counts|fetch|news|regard|room|folk|screen [N]|all"}
 	return out
+
+
+func _cmd_pause(a: Array) -> Dictionary:
+	var on := a.is_empty() or String(a[0]).to_lower() in ["on", "1", "true", "yes"]
+	get_tree().paused = on
+	return {"paused": on, "screen_t": snappedf(screen_text.clock, 0.01)}
 
 
 func _cmd_events(a: Array) -> Dictionary:
@@ -1989,6 +2071,7 @@ func _hook(sig: Signal, f: Callable) -> void:
 
 func _unhook() -> void:
 	for h: Array in _hooks:
-		if (h[0] as Signal).is_connected(h[1]):
-			(h[0] as Signal).disconnect(h[1])
+		var sig := h[0] as Signal
+		if is_instance_valid(sig.get_object()) and sig.is_connected(h[1]):  # (a reload freed the old player's)
+			sig.disconnect(h[1])
 	_hooks.clear()

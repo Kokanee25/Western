@@ -146,6 +146,25 @@ static func collar(m: HumanBody) -> Vector3:
 	return m.global_position
 
 
+## A door held open to you with him (#1845: the doctor at his door, waiting for you to bring the sheriff
+## in; E there banged on it again instead of letting him down inside): the place's id, or &"". At that
+## door E lays him down; PlayerKnock leaves it be while you have him.
+var door_open_for := &""
+
+
+## A scene's E this tick or the last (#1845: a tap on the sheriff's wound took him up): set by the scene
+## (`claim_e`) while E's on what it has under your hand; a tap then doesn't take him up or lay him down.
+var _e_claim_frame := -10
+
+
+func claim_e() -> void:
+	_e_claim_frame = Engine.get_physics_frames()
+
+
+func e_claimed() -> bool:
+	return Engine.get_physics_frames() - _e_claim_frame <= 1
+
+
 ## E is for this: you have a man (to let him go), or one's down by you.
 func claims_use(p: Player) -> bool:
 	return p == player and (carrying() or man_here() != null)
@@ -175,7 +194,7 @@ func _physics_process(delta: float) -> void:
 	elif _e_held > 0.0 or tapped:
 		var tap := _e_held <= player.tuning.carry_tap_s
 		_e_held = 0.0
-		if tap and player.input_enabled:
+		if tap and player.input_enabled and not e_claimed():
 			use()
 			_look_t = 0.0
 			return
@@ -188,9 +207,9 @@ func _physics_process(delta: float) -> void:
 	var here := _near
 	if here != _told_for:
 		_told_for = here
-		if here != null and _told_ago > TOLD_GAP and player.wounds:
+		if here != null and _told_ago > TOLD_GAP and player.wounds and not e_claimed() \
+				and player.wounds.hint("E: take him up", 1.5):
 			_told_ago = 0.0
-			player.wounds.say("E: take him up", 1.5)
 
 
 ## What E does here: lay him down (unless you're at a door: PlayerKnock bangs on it), or take the man

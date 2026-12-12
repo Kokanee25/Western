@@ -347,7 +347,15 @@ def run(args):
         job["upload_s"] = round(time.time() - t)
         t = time.time()
         try:
-            rc = pod_.ssh("bash /job/pod_job.sh", timeout=args.max_minutes * 60)
+            if is_live(args.request):
+                # A live game played turn by turn over the job's own SSH tunnel (#1853, live_relay.py).
+                import live_relay
+                rc = live_relay.serve(pod_, args.request, args.out, job, log=log)
+                if rc == 3:
+                    job["error"] = "the pod's GPU gave no Vulkan surface"
+                    job["no_vulkan"] = True
+            else:
+                rc = pod_.ssh("bash /job/pod_job.sh", timeout=args.max_minutes * 60)
         except subprocess.TimeoutExpired:
             rc = 124
             job["error"] = f"the job passed {args.max_minutes} minutes and was stopped"
@@ -378,6 +386,33 @@ def run(args):
     if not job["terminated"]:
         return 5
     return 0 if job["ok"] else 1
+
+
+def is_live(request):
+    """A request whose first command is `@live`: a game played from a session (live_relay.py)."""
+    if not request or not os.path.exists(request):
+        return False
+    for line in open(request):
+        line = line.strip()
+        if line and not line.startswith("#"):
+            return line.startswith("@live ")
+    return False
+
+
+def run_once_more(args):
+    """run(), and for a live game whose pod gave no Vulkan surface, once more on another pod (#1853)."""
+    rc = run(args)
+    out_job = os.path.join(args.out, "job.json")
+    if rc != 0 and is_live(args.request) and os.path.exists(out_job):
+        first = json.load(open(out_job))
+        if first.get("no_vulkan"):
+            log("no Vulkan surface on that pod: trying one more")
+            args.name = args.name + "-b"
+            rc = run(args)
+            j = json.load(open(out_job))
+            j["first_try"] = {k: first.get(k) for k in ("gpu", "cloud", "pod_minutes", "cost_estimate", "error")}
+            json.dump(j, open(out_job, "w"), indent=1)
+    return rc
 
 
 def self_test():
@@ -433,7 +468,7 @@ def main():
         ok = terminate(a.pod)
         log("terminated:", ok)
         return 0 if ok else 5
-    return run(a)
+    return run_once_more(a)
 
 
 if __name__ == "__main__":

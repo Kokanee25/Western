@@ -36,7 +36,7 @@
       "test_town_day.gd", "test_town_layout.gd", "test_town_buildings.gd", "test_town_barks.gd",
       "test_town_news.gd", "test_town_script.gd", "test_street.gd", "test_places.gd", "test_gang.gd",
       "test_gunfight.gd", "test_standoff.gd", "test_outlaw_*", "test_chaos.gd", "test_senses.gd",
-      "test_reactions.gd", "test_bucket_line.gd", "test_flee_fire.gd", "test_hands_up.gd",
+      "test_reactions.gd", "test_bucket_line.gd", "test_flee_fire.gd", "test_hands_up.gd", "test_brain_tick_work.gd",
       "test_mop_floor.gd", "test_seating.gd", "test_people_*", "test_sight_world.gd",
       "test_perception_lab.gd", "test_barkeep_rag.gd", "test_come_round.gd", "test_commit.gd", "test_social_lab.gd", "test_town_law.gd", "test_town_happenings.gd", "test_wrong_lines.gd", "test_walk_home.gd"
     ],
@@ -64,7 +64,7 @@
       "test_library_motion.gd", "test_mocap_clean.gd", "test_post_pose.gd", "test_cloth_core.gd", "test_pinned_soft.gd",
       "test_come_round.gd", "test_kick_shove.gd", "test_hands_up.gd", "test_people_lod.gd",
       "test_walk_steps.gd", "test_hit_words.gd", "test_gunfight.gd", "test_town_day.gd",
-      "test_valley_folk.gd", "test_line_gesture.gd"
+      "test_valley_folk.gd", "test_line_gesture.gd", "test_brain_tick_work.gd"
     ],
     "weapons": [
       "test_revolver.gd", "test_shotgun.gd", "test_winchester.gd", "test_gun_*", "test_muzzle_flash.gd",

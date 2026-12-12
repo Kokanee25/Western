@@ -135,7 +135,9 @@
   if `nolaw.followed`, set by NoLawMurder when you follow Cody's walk off), the costume (`CompanionBrain.costume`;
   the look is characters'), S37 by looking at him, the trail read toward `hideout`, then `held` off. Facts
   nojustice.met, camp, knew_the_way, costume, trail. `-- --world=valley --mission=no_justice [--followed]`,
-  `moment no_justice_camp set_up=1 [at_camp=1 met=..]`; valley_bench spot `ute_camp`. Playtest brief
+  `moment no_justice_camp set_up=1 [at_camp=1 met=..]`; valley_bench spot `ute_camp`. Nothing waits silently (#1848): a
+  line of Joe's waits for you in earshot, else he comes to you (`come_after_s`, the screen at `come_tell_s`); a walk no
+  nearer for `stuck_s` takes its point as reached; a break's wait for quiet is said (`prompts.quiet`). Playtest brief
   `experiments/no_justice/PLAYTEST_CAMP.md`. Joe's lab dials: `--joe-tune=key:value+...` (CompanionBrain).
 - **No Justice's hideout fight** (#934, step 3 of #843's plan; `src/missions/no_justice_hideout.gd`,
   `NoJusticeHideout`, an `Act`; data `config/moments/no_justice_hideout.json`, lines from the script's ride and
@@ -165,7 +167,10 @@
   `hit` deed on him after he gave up, whatever was answered first (state `shot`; the ending after Joe's line, dead, out cold
   or standing: #1531); a ball past him (`shoot_at`, his hat) is a warning (`warned`: no thanks, his cry). Arrest: a card to town, Kett bound behind you to the jail's door (the cells
   a card). Facts nojustice.ending (arrest / revenge / murder / outside), answer, joe_trust, camp_trust, joe_saw,
-  bodies, jail.
+  bodies, jail, over. A gun on either answers only in `ask` (`drawn_after_ask_s`), Kett bound only once the knife's out
+  (#1848). **The close** (`endings`, #1848): after `after_s`, Joe's `before` lines at the shack, the ride home's card
+  (not the arrest's: it has the jail), you before the jail (`joe_home`: the murder, Joe gone), `in_town`, then `next`
+  on the screen, `nojustice.over`, done (`closed`).
 - **No Justice whole** (#979; `tests/test_no_justice_whole.gd`): `-- --world=valley --mission=no_justice` to each
   ending, the acts chained by `next_act` at pace 1 (~3 min each headless). The test walks by the keys (forward
   held, steered; `stalls` notes where it couldn't) and fights by your balls (the crew's deaths set, as the hideout's tests do: the fight's dice aren't its subject); it logs the

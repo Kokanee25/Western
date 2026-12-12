@@ -41,14 +41,16 @@ func _ready() -> void:
 	_bind(&"debug_hour", [KEY_7], [])  # noon / afternoon / golden hour / night (DayCycle.next_hour_stop)
 	_bind(&"light_look", [KEY_8], [])  # the light pass's looks: today / A / B / C (LightLooks)
 	_bind(&"reset_game", [KEY_BACKSPACE], [])  # the game back as it started (GameReset)
-	_bind(&"debug_teleport", [KEY_F5], [JOY_BUTTON_DPAD_UP])
+	_bind(&"debug_teleport", [KEY_F5], [])  # (the pad's d-pad up is the notebook's, #1847)
 	_bind(&"debug_traces", [KEY_F8], [])
 	_bind(&"debug_xray", [KEY_F10], [])
 	# Letters too: in a browser F11 is full screen and F12 opens the developer tools.
 	_bind(&"debug_break", [KEY_F11, KEY_K], [])
 	_bind(&"debug_ignite", [KEY_L], [])
 	_bind(&"bug_report", [KEY_F12], [])  # save a bug report (BugRecorder; controller: Back + Y)
-	_bind(&"debug_wound", [KEY_J], [])
+	_bind(&"debug_wound", [KEY_SEMICOLON], [])  # (J is the notebook's, #1847)
+	# Harlan's notebook and his watch (Notebook, #1847): J, or the pad's d-pad up.
+	_bind(&"notebook", [KEY_J], [JOY_BUTTON_DPAD_UP])
 	_bind(&"toggle_gore", [KEY_F4], [])
 	# The guns.
 	_bind(&"fire", [], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]], [MOUSE_BUTTON_LEFT])

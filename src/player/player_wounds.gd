@@ -201,7 +201,7 @@ func _on_spoke(speaker: Node, text: String) -> void:
 	if speaker is Node3D and (speaker as Node3D).global_position.distance_to(player.global_position) < 45.0:
 		var who := String((speaker as HumanBody).person_id).capitalize() if speaker is HumanBody else "Someone"
 		# Up as long as he takes to say it (his mouth, FaceSpeech), and a moment more.
-		_show("%s: \"%s\"" % [who, text], FaceSpeech.subtitle_seconds(text))
+		_show("%s: \"%s\"" % [who, text], FaceSpeech.read_seconds(text))  # (long enough to read, #1845)
 
 
 ## Two men talking near you (Overheard): the words as clearly as you hear them (`info.clarity`: whole
@@ -230,10 +230,65 @@ func say(text: String, seconds := 3.0, hold := false) -> void:
 	shown.emit(text)
 
 
+## A key's hint (what E does here, again and again): only on an empty line, never over what's being
+## said or told (#1845: "E: take him up" wrote over the sheriff's "Christ! That's it. Keep on it.").
+func hint(text: String, seconds := 1.5) -> bool:
+	if _message_time > 0.0:
+		return false
+	say(text, seconds)
+	return true
+
+
+## Seconds a line's still up for (and whether people's talk is kept off it: `held_s`).
+func line_left_s() -> float:
+	return _message_time
+
+
+func held_s() -> float:
+	return _held
+
+
+## A new line goes under any still up, each kept for its own time (#1845: a line said, then a prompt the
+## same tick, and the first was gone before it could be read); at most MAX_LINES, the oldest out first.
 func _show(text: String, seconds: float, hold := false) -> void:
-	_message.text = text
-	_message_time = seconds
+	_lines = _lines.filter(func(l: Array) -> bool: return float(l[1]) > 0.0 and String(l[0]) != text)
+	_lines.append([text, seconds])
+	while _lines.size() > MAX_LINES:
+		_lines.pop_front()
+	_draw_lines()
 	_held = seconds if hold else 0.0
+
+
+## The lines up now, oldest first: [text, seconds left].
+var _lines: Array = []
+const MAX_LINES := 3
+
+
+func _draw_lines() -> void:
+	var texts: PackedStringArray = []
+	_message_time = 0.0
+	for l: Array in _lines:
+		texts.append(String(l[0]))
+		_message_time = maxf(_message_time, float(l[1]))
+	_message.text = "\n".join(texts)
+
+
+## Each line's own time down; gone lines off the screen.
+func _lines_step(delta: float) -> void:
+	if _lines.is_empty():
+		if _message_time > 0.0:
+			_message_time -= delta
+			if _message_time <= 0.0:
+				_message.text = ""
+		return
+	var n := _lines.size()
+	for l: Array in _lines:
+		l[1] = float(l[1]) - delta
+	_lines = _lines.filter(func(l: Array) -> bool: return float(l[1]) > 0.0)
+	if _lines.size() != n:
+		_draw_lines()
+	else:
+		_message_time = maxf(_message_time - delta, 0.0)
 
 
 ## Ballistics reached the player's capsule. Traces the rest of the path through the body inside.
@@ -835,7 +890,7 @@ func _tell_gun() -> void:
 		_gun_told = now
 		var line := "You can't hold the gun: %s." % why
 		# What hit you (said the tick before) stays on with it.
-		say(line if _message_time <= 0.0 or _message.text.contains(line) else "%s\n%s" % [_message.text, line], 4.0)
+		say(line, 4.0)  # (what hit you, said the tick before, stays on above it: `_show`)
 
 
 ## Arm's reach of a man who's given himself up (or one you've arrested), in front of you: the
@@ -989,10 +1044,7 @@ func _physics_step(delta: float) -> void:
 	mat.set_shader_parameter(&"throb_t", _throb_t)
 	mat.set_shader_parameter(&"black", clampf(out_cold / 1.5, 0.0, 1.0) if out_cold > 0.0 else clampf((p.shock() - 0.8) * 2.0, 0.0, 0.6))
 	_held = maxf(_held - delta, 0.0)
-	if _message_time > 0.0:
-		_message_time -= delta
-		if _message_time <= 0.0:
-			_message.text = ""
+	_lines_step(delta)
 	if _heard_time > 0.0:
 		_heard_time -= delta
 		if _heard_time <= 0.0:

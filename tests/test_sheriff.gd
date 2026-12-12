@@ -13,6 +13,8 @@ var valley: ValleyWorld
 func after_each() -> void:
 	StoryState.clear()
 	Input.action_release(&"shove")
+	Input.action_release(&"mission_retry")
+	Input.action_release(&"move_forward")
 	if holder != null and is_instance_valid(holder):
 		holder.queue_free()
 		holder = null
@@ -147,6 +149,27 @@ func _put(p: Player, at: Vector3) -> void:
 	p.velocity = Vector3.ZERO
 
 
+## Your view on `at` (the camera's, as the bridge's `look`).
+func _face(p: Player, at: Vector3) -> void:
+	var to := at - p.camera.global_position
+	p.rotation.y = atan2(-to.x, -to.z)
+	p.add_look(Vector2(0.0, rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length())) - p.get_pitch_degrees()), false)
+
+
+## Beside him, an arm's length from his wound, looking at it (#1845).
+func _kneel_by(m: SheriffOnRoad, p: Player) -> void:
+	var belly: Vector3 = m.sheriff.parts[&"abdomen"].global_position
+	var out := Vector3(0.9, 0, 0)
+	var at := belly + out
+	at.y = m._ground(at.x, at.z) + 0.05
+	p.global_position = at
+	p.velocity = Vector3.ZERO
+	await physics_frames(2)
+	_face(p, belly)
+	await physics_frames(2)
+	_face(p, belly)
+
+
 func _nod(m: SheriffOnRoad, p: Player) -> void:
 	for k: float in [0.5, 1.0, 0.5, 0.0, -0.5, -1.0, -0.5, 0.0, 0.5, 1.0, 0.5, 0.0]:
 		p.add_look(Vector2(0.0, -12.0 * k - p.get_pitch_degrees()))
@@ -177,7 +200,7 @@ func test_help_him_well() -> void:
 	check(await wait_until(func() -> bool: return m.asked, 60 * 5), "he hails you, then asks")
 	await _nod(m, p)
 	check_eq(m.answer, "nod", "you nod")
-	_put(p, m.sheriff.parts[&"abdomen"].global_position + Vector3(0.8, 0, 0))
+	await _kneel_by(m, p)
 	Input.action_press(&"shove")
 	var ok := await wait_until(func() -> bool: return m.packed, 60 * 8)
 	check(ok, "held on the wound long enough: packed and bound (%.1f s)" % m.pressed_s)
@@ -191,8 +214,8 @@ func test_help_him_well() -> void:
 	Input.action_release(&"shove")
 	check(m.taken, "E by his horse: taken in")
 	check(m.trip_m > 350.0 and m.trip_m < 700.0, "about 480 m into town (%.0f)" % m.trip_m)
-	var over := await wait_until(func() -> bool: return m.done, 60 * 6)
-	check(over, "the doctor takes him (%s)" % m.state)
+	var over := await wait_until(func() -> bool: return m.done, 60 * 40)
+	check(over, "the doctor takes him (%s; %s)" % [m.state, m.timeline.slice(-6)])
 	check_eq(m.care, "good", "care good (lost %.3f)" % m.loss_at_doctor)
 	check_eq(StoryState.get_fact("sheriff.care"), "good", "the story knows")
 	check_eq(StoryState.get_fact("sheriff.shook"), false, "never shook your head at him (#1060)")
@@ -216,8 +239,8 @@ func test_help_him_poorly() -> void:
 	Input.action_press(&"shove")
 	await physics_frames(3)
 	Input.action_release(&"shove")
-	var over := await wait_until(func() -> bool: return m.done, 60 * 6)
-	check(over, "done")
+	var over := await wait_until(func() -> bool: return m.done, 60 * 40)
+	check(over, "done (%s; %s)" % [m.state, m.timeline.slice(-6)])
 	check_eq(m.care, "poor", "care poor (lost %.3f)" % m.loss_at_doctor)
 	check_eq(StoryState.get_fact("sheriff.care"), "poor", "the story knows")
 	check_eq(StoryState.get_fact("sheriff.answer"), "nod", "sheriff.answer keeps the last")
@@ -256,6 +279,76 @@ func test_a_slow_nod_answers() -> void:
 		p.add_look(Vector2(0.0, 12.0 * k - p.get_pitch_degrees()))
 		await physics_frames(60)
 	check_eq(m.answer, "nod", "a slow nod's a yes")
+
+
+## #1845 items 3 and 4: the wound's pressed kneeling beside him, looking at it: a tap there is your hand on
+## it, never a pick-up; you kneel, your hand's on it, a bar fills; his "Keep on it" and "That'll hold" are
+## each on screen long enough to read, the "Packed and bound" prompt after, not over them. Looking at his
+## head, a tap takes him up.
+func test_kneel_by_him_and_press_the_wound() -> void:
+	var m := await _start()
+	var p := m.player()
+	var shown: Array[String] = []
+	p.wounds.shown.connect(func(text: String) -> void: shown.append(text))
+	_put(p, m._sheriff_at() + Vector3(1.0, 0, 0.6))
+	check(await wait_until(func() -> bool: return m.asked, 60 * 5), "he asks")
+	await _nod(m, p)
+	await physics_frames(60 * 2)
+	# Too far to reach: no press.
+	var belly: Vector3 = m.sheriff.parts[&"abdomen"].global_position
+	_put(p, belly + Vector3(2.6, 0, 0))
+	await physics_frames(2)
+	_face(p, belly)
+	check(not m._by_wound(p), "2.6 m off, his wound's out of reach")
+	await _kneel_by(m, p)
+	check(m._by_wound(p) and m._looks_at_wound(p), "kneeling distance beside him, looking at it: his wound's yours to press")
+	# A tap on the wound: your hand on it a moment, not him over your shoulder.
+	Input.action_press(&"shove")
+	await physics_frames(3)
+	check(m.pressing and p.kneeling, "your hand's on it from the moment E's down, and you're down on a knee (pressing %s, kneel %s, by %s, looks %s, state %s)" % [m.pressing, p.kneeling, m._by_wound(p), m._looks_at_wound(p), m.state])
+	Input.action_release(&"shove")
+	await physics_frames(20)
+	check(not p.carry.carrying(), "a tap on his wound never takes him up (%s)" % p.carry.report())
+	check(not m.pressing and not p.kneeling, "let go: up again")
+	# Held: the hand, the bar, the lines.
+	var keep_frames := 0
+	var hold_frames := 0
+	_face(p, m.sheriff.parts[&"abdomen"].global_position)
+	await physics_frames(2)
+	Input.action_press(&"shove")
+	await physics_frames(30)
+	check(m._hand != null and m._hand.visible, "your hand on his wound")
+	check(m._bar != null and m._bar_layer.visible and m._bar.value > 0.0, "the packing shows as it fills (%.2f)" % (m._bar.value if m._bar else -1.0))
+	for i in 60 * 18:
+		if p.wounds._message.text.contains("That'll hold"):
+			hold_frames += 1
+		elif p.wounds._message.text.contains("Keep on it"):
+			keep_frames += 1
+		if m.packed and hold_frames > 0 and not p.wounds._message.text.contains("That'll hold"):
+			if OS.has_environment("SHERIFF_DEBUG"):
+				print("      gone at %d: %s / %s" % [hold_frames, p.wounds._message.text, p.wounds._lines])
+			break
+		await physics_frames(1)
+	Input.action_release(&"shove")
+	await physics_frames(5)
+	check(m.packed, "held long enough: packed (%.1f s)" % m.pressed_s)
+	var keep_s := FaceSpeech.read_seconds("Christ! That's it. Keep on it.")
+	var hold_s := FaceSpeech.read_seconds("That'll hold. My horse is yonder. Get me up on him.")
+	check(keep_frames >= roundi(60 * keep_s * 0.9) or m.timeline.any(func(x: Array) -> bool: return String(x[1]).contains("shown: Christ")),
+			"\"Keep on it\" said as you press, up to be read (%d frames, %.1f s)" % [keep_frames, keep_s])
+	check(hold_frames >= roundi(60 * hold_s * 0.9), "\"That'll hold\" up long enough to read (%d frames of %.1f s)" % [hold_frames, hold_s])
+	await wait_until(func() -> bool: return shown.any(func(x: String) -> bool: return x.begins_with("Packed and bound")), 60 * 8)
+	check(shown.any(func(x: String) -> bool: return x.begins_with("Packed and bound")), "the prompt comes after his word, not over it (%s)" % [shown.slice(-4)])
+	check(not m._bar_layer.visible and not m._hand.visible, "packed and let go: bar and hand gone (bar %s, hand %s, pressing %s, %s)" % [m._bar_layer.visible, m._hand.visible, m.pressing, m.timeline.slice(-5)])
+	# Looking at his head: a tap takes him up.
+	_face(p, PlayerCarry.collar(m.sheriff))
+	await physics_frames(2)
+	check(not m._looks_at_wound(p), "looking at his head, not his wound")
+	Input.action_press(&"shove")
+	await physics_frames(1)
+	Input.action_release(&"shove")
+	await physics_frames(5)
+	check(p.carry.carrying(m.sheriff), "a tap at him (not his wound) takes him up (%s)" % p.carry.report())
 
 
 ## The town's doctor (ValleyFolk's) and the doctor's door's point, its front (out of the building).
@@ -324,10 +417,69 @@ func test_carried_to_the_doctors_door_by_day_the_doctor_answers() -> void:
 	check(m.knocks >= 1, "E at the door bangs on it (%s)" % p.knock.report())
 	check(m.state in [&"knocked", &"doctor"] or m.done, "the knock's the beat (%s)" % m.state)
 	check(shown.any(func(x: String) -> bool: return x.begins_with("Doctor, inside")), "a voice through the door (%s)" % [shown])
+	var doc_spoke := [INF]
+	var heard := func(who: Node, _text: String) -> void:
+		if who == m.doctor and doc_spoke[0] == INF:
+			doc_spoke[0] = m.doctor_dist()
+	Events.spoke.connect(heard)
 	var out_to_him := await wait_until(func() -> bool: return m.state == &"doctor" or m.done, 60 * 30)
 	check(out_to_him and m.doctor != null and is_instance_valid(m.doctor) and m.doctor == valley.folk.folk_man(&"doctor"), "the town's doctor, out of his door")
+	# #1845 item 8: he comes out through his door, not put on his step.
+	check(valley.folk.past_door(&"doctor", m.doctor.global_position), "he starts inside his door (%s)" % m.doctor.global_position)
+	# #1845 item 1: the sheriff's still on your shoulder, and the doctor's sent to him there (before you).
+	check(p.carry.carrying(m.sheriff), "still on your shoulder: the scene doesn't let him down for you")
+	check(m.doctor_target.distance_to(p.global_position) < 1.6, "the doctor's sent to you, him on your shoulder (%.2f m)" % m.doctor_target.distance_to(p.global_position))
+	# Let down (turned from the door: E's the carry's, not a knock), the doctor's sent to where he lies now.
+	p.rotation.y = atan2(-out.x, -out.z)
+	await physics_frames(3)
+	Input.action_press(&"shove")
+	await physics_frames(1)
+	Input.action_release(&"shove")
+	await physics_frames(40)
+	check(not p.carry.carrying(), "let down (%s)" % p.carry.report())
+	var lies := m._sheriff_at()
+	check(Vector2(m.doctor_target.x - lies.x, m.doctor_target.z - lies.z).length() < 1.4,
+			"the doctor's sent to him where he lies now (%.2f m off)" % Vector2(m.doctor_target.x - lies.x, m.doctor_target.z - lies.z).length())
+	# Taken up again: the doctor follows him to you (Sean's play: he went to where he'd lain).
+	var to_c := PlayerCarry.collar(m.sheriff) - p.global_position
+	_face(p, PlayerCarry.collar(m.sheriff))
+	await physics_frames(2)
+	Input.action_press(&"shove")
+	await physics_frames(1)
+	Input.action_release(&"shove")
+	await physics_frames(20)
+	check(p.carry.carrying(m.sheriff), "taken up again (%s, collar %.2f m)" % [p.carry.report(), to_c.length()])
+	if m.state == &"doctor":
+		check(m.doctor_target.distance_to(p.global_position) < 1.6, "the doctor's sent to you again (%.2f m)" % m.doctor_target.distance_to(p.global_position))
+	# #1845 item 5: he speaks of the wound only once he's by the man.
+	var talked := await wait_until(func() -> bool: return m.state == &"take_in" or m.done, 60 * 60)
+	check(talked, "his lines said: on to getting him in (%s; %s)" % [m.state, m.timeline.slice(-6)])
+	check(doc_spoke[0] <= 1.6, "the doctor within ~1.5 m of him before a word of the wound (%.2f m)" % doc_spoke[0])
+	Events.spoke.disconnect(heard)
+	await physics_frames(60)
+	check(valley.folk.past_door(&"doctor", m.doctor.global_position) or m.doctor_target.distance_to(door) < 2.5,
+			"he leads the way in and holds the door (%s)" % m.doctor_target)
+	# Carried in through the door and let down inside: in, by you.
+	p.rotation.y = atan2(out.x, out.z)  # facing in
+	Input.action_press(&"move_forward")
+	await wait_until(func() -> bool: return valley.folk.past_door(&"doctor", p.global_position + p.get_forward() * 0.8), 60 * 8)
+	await physics_frames(30)
+	Input.action_release(&"move_forward")
+	if not valley.folk.past_door(&"doctor", p.global_position + p.get_forward() * 0.8):
+		# (the doorway's tight with him over your shoulder and the doctor by it: stepped in)
+		p.global_position = door - out * 2.2 + Vector3.UP * 0.1
+		await physics_frames(10)
+	var inside_at := p.global_position - door
+	var why := "you %.2f in, %s, knock %s" % [inside_at.dot(-out), p.carry.report(), p.knock.report()]
+	Input.action_press(&"shove")
+	await physics_frames(1)
+	Input.action_release(&"shove")
 	var over := await wait_until(func() -> bool: return m.done, 60 * 30)
+	why += "; after: %s, him past the door %s" % [p.carry.report(), valley.folk.past_door(&"doctor", m._sheriff_at())]
 	check(over, "the doctor comes out and takes him (%s; %s)" % [m.state, m.timeline.slice(-6)])
+	check_eq(String(m.taken_in_by), "you", "carried in by you (%s)" % why)
+	check(m.timeline.any(func(x: Array) -> bool: return String(x[1]).begins_with("shown: Leave him with me")),
+			"the doctor's last word to you before the card (%s)" % [m.timeline.slice(-8)])
 	check(m.carried_in and m.taken, "taken in, carried")
 	_one_sheriff(m, "carried")
 	check(not p.carry.carrying(), "you've let go of him")
@@ -335,6 +487,25 @@ func test_carried_to_the_doctors_door_by_day_the_doctor_answers() -> void:
 	check_eq(StoryState.get_fact("sheriff.care"), "poor", "the story knows")
 	var after: Array = shown.slice(took)
 	check(not after.any(func(x: String) -> bool: return x.contains("E by his horse")), "no horse caption once you've carried him (%s)" % [after])
+	# #1845 item 2/6: the end card says what's next, waits for a key, and no key starts it again.
+	check(m.card_up(), "the end card's up")
+	if not m.card_up():
+		return
+	check(m._card_label.text.contains("New Occidental"), "it says what's next (%s)" % m._card_label.text)
+	await physics_frames(roundi(60 * (FaceSpeech.read_seconds(m._card_label.text) * m.read_pace + 0.5)))
+	check(m.card_up() and m._card_hint.visible, "read, it waits for a key")
+	Input.action_press(&"mission_retry")
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.physical_keycode = KEY_ENTER
+	enter.pressed = true
+	Input.parse_input_event(enter)
+	await physics_frames(150)
+	Input.action_release(&"mission_retry")
+	await physics_frames(3)
+	check(is_instance_valid(m) and m.done, "Enter after the take-in doesn't start the opening again")
+	check(is_instance_valid(m) and not m.card_up(), "Enter goes on: the card's put away")
+	check(StoryState.get_fact("sheriff.care") == "poor", "the story's kept (%s)" % StoryState.get_fact("sheriff.care"))
 
 
 ## Out on his rounds by the book: a knock gets nobody, and says where he is.

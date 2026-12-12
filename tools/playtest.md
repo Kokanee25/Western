@@ -100,6 +100,73 @@ man who's given up) and *outside* (Kett killed in the fight, before the shack's 
 "Joe gone" ending (Sean, 2026-11-20, #1114): don't hunt for one. If Joe goes down hurt, your first aid
 (hold E by his wound) gets him up, and the cabin waits for him.
 
+## The mission critic: playing blind on the GPU pod (#1853)
+
+When you're told you're the **critic**, you play a mission the way a first-time player does, on a real
+graphics card, and the report is what a player would feel. You were given only "You've started a new
+game. Play it." (or the beat you start at). Someone else has already started the game for you; its name
+is in your prompt (`NAME` below).
+
+**Your eyes are the screen, nothing else:** the screenshots each turn brings back (open every one: they're
+images) and `read screen`, which lists exactly the words a player can read now (cards, prompts,
+subtitles, the HUD; each with how long it has been up) and the last ones gone (`up_s`: how long each
+stayed; `short`: shorter than a reading takes; `overlapped`: what was drawn over it). Never `events`,
+`read people/player/all`, `story` or the code: if it wasn't on the screen, you didn't see it.
+
+**Your hands are a player's:** `key NAME [SECONDS]` (a key, as typed: `key W 2` walks forward 2 s, `key E`,
+`key Space`, `key Enter`), `hold ACTION` / `release ACTION` (keep a key down across commands: `hold
+move_forward`, `hold run`, `hold shove` is E held), `press ACTION [SECONDS]`, `turn DEGREES [PITCH]` (the
+mouse: right by DEGREES, up by PITCH), `nod` / `shake` (your head), `wait SECONDS`. Nothing else: no
+`goto`, `walk`, `look`, `moment`.
+
+**Turns.** The game runs only while your turn's commands run; between turns it stands still, so take your
+time thinking. One turn:
+
+```sh
+python3 tools/pod_play.py turn NAME --blind "key W 3" "turn 30" "screenshot road" "wait 2" "read screen"
+```
+
+It answers each command, and always ends with a screenshot (`last.jpg`) and `read screen`. The pictures
+are saved in `build/play/NAME/<turn>/`: look at them before deciding the next turn. Keep turns short
+(a few seconds of game each) around anything that talks or moves, longer on a long walk. If an answer
+says the game stopped, send `python3 tools/pod_play.py turn NAME --blind "@restart START"` with the
+beat you were at (`opening`, `packed`: the wound just packed, `door`: at the doctor's with him) and
+say so in the report. When you're done: `python3 tools/pod_play.py end NAME`.
+
+**30 minutes of real time, then stop** (Sean, #1860). Note the clock (`date`) at your first turn. At 30
+minutes stop playing wherever you are, `end NAME`, and write the report with what you have; a run ends
+itself at 40 minutes, the valley's load included. One run; never start another.
+
+**Play every choice a beat offers** (#1860). A first-time player takes one branch; you take them all. Play
+the act through once your own way. Then, for each beat where the screen offered you choices (a prompt
+naming two or three things to do, a "Nod to ... shake to ... or ..."), go back with `@restart START` to the
+nearest start and play each choice you didn't take, at least once each, the way that prompt says (held
+keys held, tapped keys tapped). Say in the report which choices you played and which you ran out of time
+for. The starts: `opening` (a new game), `found` (at the man on the road, before you choose), `packed`
+(at him, the wound just bound), `door` (at the doctor's, after the trip). A `@restart` takes a few seconds;
+budget your 30 minutes: about 12 for the first play, the rest for the other choices, a few minutes each.
+
+**Find what the story says happened** (#1860). When a card, a line or a prompt says something was done or
+is so ("you take him in", "the doctor's seeing to him", "he's in the back"), go and look for it: walk to
+where it would be, open the doors, look in the rooms. Report what you found there, and plainly if it
+wasn't there or you couldn't reach it.
+
+**After every beat** (a line said to you, a choice, a card, arriving somewhere, a change of scene), write
+down in your notes, before your next turn: **"What do I do now?"** and your honest answer from what the
+screen told you. If you don't know, write that, and how long you stayed not knowing.
+
+**The critic's report** (`docs/playtests/<date>-<mission>-critic.md`, screenshots copied next to it):
+- **What I did**, in order, with game times.
+- **The choices**: each choice offered, which start you played it from, and what it did; any you ran
+  out of time for.
+- **What I looked for**: each thing the story said had happened, where you looked and what was there.
+- **What do I do now?**: every beat's question and answer, and each time you didn't know.
+- **What I couldn't read**: each line or card that was gone too soon, covered, too small or off where
+  you were looking (from `read screen`'s log: its `up_s`, `short`, `overlapped`), and lines you heard
+  of but never saw.
+- **What people did wrong**, **What broke**, **What was flat or confusing**, **What was fun**.
+- **The top three things to fix.** Short sentences; no guesses at causes in the code.
+
 ## The report
 
 Write `docs/playtests/<date>.md` (the date `playtest.py start` printed), in plain English, for

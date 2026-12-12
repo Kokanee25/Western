@@ -2,7 +2,7 @@ class_name DebugBreaker
 extends Node
 ## F11: break whatever member of a building you're looking at (a post, a stud, a beam), as if
 ## an axe or a charge had taken it out, and watch what the rest does. F12: set it alight.
-## J: tear a wound open in a person. F4: reduced gore on/off (a real setting, saved).
+## ; (semicolon): tear a wound open in a person. F4: reduced gore on/off (a real setting, saved).
 ## Debug only, for trying out structures and fire before there's dynamite.
 
 
@@ -17,7 +17,7 @@ func _process(_delta: float) -> void:
 		Settings.set_reduced_gore(not Settings.reduced_gore)
 
 
-## J: tear a big wound open in whoever you're looking at (a stand-in for point-blank buckshot or a
+## ; (semicolon): tear a big wound open in whoever you're looking at (a stand-in for point-blank buckshot or a
 ## blast until those exist), to see what's inside.
 func wound_looked_at(energy := 1500.0) -> Dictionary:
 	var player := get_tree().get_first_node_in_group(&"player") as Player

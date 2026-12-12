@@ -12,9 +12,10 @@ extends Node
 ## building is analysed again until it stands. Each analysis is begun here (what changed and what
 ## its loads reach: StructuralAnalysis.begin_update), its members' records copied a slice a frame,
 ## and the rest worked out on a worker (more-cores step 8), its results applied on a tick fixed by
-## how many members it has (`WORKER_MEMBERS_A_TICK`), never on whatever frame it's done: a seeded
-## run is the same with the worker and without (`-- --analysis-worker=off` does the same work on
-## the main thread on the same ticks). Anything else that analyses the building meanwhile (a
+## how many members it has (`WORKER_MEMBERS_A_TICK`), never before it: under World.deterministic
+## never after it either (the frame waits for a late worker), so a seeded run is the same with the
+## worker and without (`-- --analysis-worker=off` does the same work on the main thread on the same
+## ticks); in the game a late worker's results come on the tick it's done (#1867). Anything else that analyses the building meanwhile (a
 ## blast's settle: Structure.analysis_epoch), or asks it to settle, and the worker's results are of
 ## how it stood before: thrown away, and begun again.
 
@@ -174,6 +175,11 @@ func check_loads() -> void:
 		if _due >= 0:
 			# On the worker: its results on their tick.
 			if Engine.get_physics_frames() < _due:
+				return
+			if not World.deterministic and _check.running():
+				# The worker's late (a busy machine's cores): its results on the tick it's done, not a
+				# frame spent waiting for it (#1867: 24-38 ms of one frame in saloon B's fight, twice, on
+				# the nightly's 4 cores). Seeded runs (tests, labs) still take them on their fixed tick.
 				return
 			_due = -1
 			var t_w := Prof.start()

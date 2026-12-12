@@ -80,7 +80,7 @@
       "load": {"set_up": true, "arrive": true},
       "retry": {"set_up": true, "arrive": true},
       "near": {"place": "hideout", "m": 200.0, "opts": {"arrive": true}, "walked": {"stay": true}, "_doc": "Ridden or walked off mid-fight (left_m 260, the act done `left`): back within 200 m it starts again from its set, the crew as they were posted (#1621). Walked in, you and Joe where you are; ridden in, on the slope as the first ride."},
-      "sets": ["nojustice.started", "nojustice.hideout", "nojustice.kett", "nojustice.crew", "nojustice.seen", "nojustice.joe"]
+      "sets": ["nojustice.started", "nojustice.hideout", "nojustice.kett", "nojustice.crew", "nojustice.seen", "nojustice.joe", "nojustice.quit_dead", "nojustice.quit_shot"]
     },
     {
       "id": "no_justice_cabin",

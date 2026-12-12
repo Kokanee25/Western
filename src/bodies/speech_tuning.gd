@@ -47,6 +47,10 @@ extends Resource
 ## The subtitle stays up this long after he stops, and at least this long in all.
 @export var subtitle_hold := 0.7
 @export var subtitle_min := 1.5
+## Read, not only heard (#1845, Sean 2026-12-10: lines and cards went before he could read them): a
+## line on screen stays at least `read_base` s plus `read_per_word` s a word (about 240 words a minute).
+@export var read_base := 3.0
+@export var read_per_word := 0.25
 ## Timing from a recorded line's loudness (FaceSpeech.loudness): under `loud_gate` (of the line's
 ## loud level) is quiet, a gap this long between words is a pause, and his mouth opens between
 ## `loud_floor` and all of the shapes' opening with the loudness.

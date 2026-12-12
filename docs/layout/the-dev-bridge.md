@@ -3,7 +3,10 @@
 **The dev bridge** (`src/debug/dev_bridge.gd`, `tools/bridge.py`): drive the running game from a
 session or a script. Only in a debug build started with `-- --dev-bridge` (never in an export);
 listens on 127.0.0.1:8737; one command a line, one JSON line back, in order (a command that takes
-game time answers when it's done). `python3 tools/bridge.py start` runs the game under xvfb with
+game time answers when it's done). It lives under the root and outlives every reload (a retry, Backspace,
+a load, `world`; #1865): connections stay open, `ping` between scenes answers `loading`, other commands
+wait for the new scene (`rebind`). A headless run's window is sized to `--resolution` (960x540), so
+`read screen` lays text out as a player's screen would (the stub's 64 px dropped centred cards). `python3 tools/bridge.py start` runs the game under xvfb with
 the Vulkan renderer so screenshots work (`--size=960x540`, `--headless` for no drawing, `--fps=N`
 for a fixed step, `--movie=OUT.avi` records it all with sound through Godot's Movie Maker, 30 fps on game
 time; its log in `build/bridge/godot.log`); `stop` quits it; `run FILE` does start, the
@@ -16,7 +19,7 @@ ACTION [S]` (`why` when it does nothing), `hold`/`release`, `tend [PERSON] [S]` 
 it is at a point), `set`/`get ADDRESS` (a look value: `settings.mosaic`,
 `global.min_square_px`, `env.glow_intensity`, `day.exposure_night`, `hour`; `LookPreset`), `preset
 FILE`, `spawn outlaw|townsman X Y Z`, `gang`, `fight [NAME]`, `dynamite X Y Z [FUSE]`, `ignite [X Y
-Z]`, `read frame|player|people|look|places|counts|all` (people: `arrested` following|waiting), `events [N]`, `world [town|valley]` (which world; with a name it answers and the scene reloads in
+Z]`, `read frame|player|people|look|places|counts|all` (people: `arrested` following|waiting), `read screen [N]` (only what a player can read now, ScreenText: each card, prompt, subtitle, HUD line with how long it's been up; words in the world in view; the last N gone with `up_s`, `short`, `overlapped`), `pause [on|off]` (the tree stood still; `read screen`'s clock stops), `events [N]`, `world [town|valley]` (which world; with a name it answers and the scene reloads in
 that world, and `bridge.py` waits for the new bridge and goes on), `story [clear]` (the story's facts,
 StoryState), `nod`/`shake` (your head, by the view: HeadGesture), `glove MAN [toss_to X Y Z]` (a Studio man
 takes off a long glove: GloveAct; again while he's at it: its phase), `quit`. Facing is degrees
@@ -51,3 +54,12 @@ sheet; the `spec_*` arenas are in the building lab's saloon (`spec_saloon.gd`: b
 its places joined to the town's); `play.gd` (added by `main.gd` when the folder's there) lets you
 play it: Y the next setup in the new saloon, X again, Z the next variant, runs to
 `user://gunfight_runs/` (`PLAYTEST.md`).
+
+**Live on the GPU pod** (#1853, the mission critic): `python3 tools/pod_play.py start NAME [--start=opening|found|packed|door] [--max=40]`
+pushes `requests/render/play-NAME.txt` (`@live`); render.yml builds the game, takes a pod and runs it there with the
+bridge on the pod's 127.0.0.1:8737, reached only through the runner's SSH tunnel (the job's own key). Turns go
+over a branch `claude/play-NAME` (`tools/gpu/play_channel.py`: the session writes `in/NNNN.txt`, the runner
+`out/`): `pod_play.py turn NAME [--blind] "CMD"...` runs them with the game going, then a screenshot and `read
+screen`, then `pause on` till the next turn. `@restart START` starts it again from `tools/play_starts/START.txt`
+(driven, not a save: saves don't hold an act half played); `end NAME`, or idle/max minutes, ends it and terminates
+the pod; the record goes to `gpu-renders/play-NAME/`. The relay: `tools/gpu/live_relay.py`.

@@ -400,6 +400,17 @@ static func subtitle_seconds(text: String) -> float:
 	return maxf(float(plan(text, tu).seconds) + tu.subtitle_hold, tu.subtitle_min)
 
 
+## How long `text` stays on screen to be read (#1845): its subtitle's time, and at least `read_base`
+## plus `read_per_word` a word. The mouth's timing (Overheard's turns) is still `subtitle_seconds`.
+static func read_seconds(text: String) -> float:
+	var tu := _tuning()
+	return maxf(subtitle_seconds(text), tu.read_base + tu.read_per_word * words_in(text))
+
+
+static func words_in(text: String) -> int:
+	return text.split(" ", false).size()
+
+
 static func _tuning() -> SpeechTuning:
 	if _default_tuning == null:
 		_default_tuning = load("res://config/speech.tres")

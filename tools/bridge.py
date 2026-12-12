@@ -169,8 +169,8 @@ def send(lines, port=PORT, timeout=600):
             print(json.dumps(answer))
             sys.stdout.flush()
             if answer.get("reloading"):
-                # `world NAME`: the game reloads its scene and its bridge with it; go on once the
-                # new one is listening.
+                # `world NAME`: the game reloads its scene (the bridge outlives it, #1865); go on once
+                # it answers again.
                 s.close()
                 s = _reconnect(port, timeout)
                 if s is None:

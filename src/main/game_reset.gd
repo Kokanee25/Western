@@ -112,6 +112,7 @@ static func clear_for_retry() -> void:
 
 ## The world's statics (not the story): what a fresh start, a retry and a load all clear.
 static func clear_world() -> void:
+	ShaderWarmup.covering = false  # (a warm-up cut off with its world: #1847's cue would wait on it)
 	PropKit._made.clear()
 	SceneHold.live.clear()  # (a scene's hold goes with its scene; none carried over a reload)
 	PeopleGrid.clear()  # (the last world's men, freed, not handed to a look on the next one's first frame: #1412)

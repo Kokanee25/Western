@@ -133,6 +133,10 @@ func test_how_long_he_talks_is_how_long_the_line_shows() -> void:
 	check_near(FaceSpeech.subtitle_seconds("Put it on my tab. What tab? That's a good one."), long + tu.subtitle_hold, 0.01,
 			"the subtitle stays as long as he talks, and a little more")
 	check(FaceSpeech.subtitle_seconds("Smart.") >= tu.subtitle_min, "a short one long enough to read")
+	# Read, not only heard (#1845): up at least read_base and read_per_word a word.
+	var said := "That'll hold. My horse is yonder. Get me up on him."
+	check(FaceSpeech.read_seconds(said) >= tu.read_base + tu.read_per_word * 11 - 0.01, "a line's up long enough to read (%.1f s)" % FaceSpeech.read_seconds(said))
+	check(FaceSpeech.read_seconds("Smart.") >= 3.0, "even a word, 3 s")
 
 
 func test_a_dead_man_stops_talking() -> void:

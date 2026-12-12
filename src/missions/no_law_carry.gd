@@ -214,11 +214,17 @@ func _on_knocked(place: StringName, inside: Array, by: Node, _at: Vector3) -> vo
 		_go(&"knocked")
 	if doc_in and knocked_n <= 2:
 		_say(null, "carry.door_wait")
+	elif not doc_in and knocked_n <= 2:
+		# (#1845: he's out by the town's book; he's called, and comes from where he is, seen coming)
+		var where := String(folk.book.row(StringName(String(data.get("doctor", "doctor")))).get("in", "")).replace("_", " ")
+		var text := String((data.get("prompts", {}) as Dictionary).get("doctor_out", ""))
+		if text != "" and where != "":
+			prompt(text.replace("%s", where), 5.0)
 
 
 ## He opens it: out of his door (his body, ValleyFolk.call_out), to Earl.
 func _open_door() -> void:
-	doctor = folk.call_out(StringName(String(data.get("doctor", "doctor"))))
+	doctor = folk.call_out(StringName(String(data.get("doctor", "doctor"))), true)  # (out through his door, #1845)
 	if doctor == null:
 		_note("no doctor to open it")
 		_go(&"lay")
@@ -273,6 +279,8 @@ func _lay_step(p: Player) -> void:
 		_told_lay = true
 		prompt(String((data.get("prompts", {}) as Dictionary).get("lay", "")), 4.0)
 		_send_doctor_in()
+		if p.carry:
+			p.carry.door_open_for = StringName(String(data.get("building", "doctor")))  # (E in the doorway lays him down, #1845)
 	var at := ValleyFolk._body_at(earl)
 	var held := p.carry != null and p.carry.carrying(earl)
 	if not held and in_front_room(at) and not earl.physiology.alive:
@@ -299,12 +307,25 @@ func _laid(by: String) -> void:
 	_laid_by = by
 	folk.lay_out(earl.person_id, StringName(String(data.get("building", "doctor"))))
 	fact("nolaw.earl", "doctor's")
+	# The night's over, said (#1845: the beat ended silently and Sean didn't know what to do): the doctor's
+	# word if he's by you, else on the line.
+	if by == "you":
+		var p := player()
+		if doctor != null and is_instance_valid(doctor) and doctor.physiology.can_speak() and p != null \
+				and _flat(doctor.global_position, p.global_position) < float(data.get("done_m", 15.0)):
+			doctor.face(p.global_position + Vector3.UP * 1.5)
+			_say(doctor, "carry.done")
+		else:
+			var text := line("carry.done")
+			if text != "":
+				prompt("Doctor, from the hall: \"%s\"" % text, FaceSpeech.read_seconds(text))
 	_end(&"laid")
 
 
 func _end(s: StringName) -> void:
 	var p := player()
 	if p != null and p.carry != null:
+		p.carry.door_open_for = &""
 		if p.carry.blood_on_you >= float(data.get("blood_on_you", 0.5)):
 			fact("nolaw.blood_on_you", true)
 		if s == &"laid" and p.carry.carrying(earl):

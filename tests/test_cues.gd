@@ -125,7 +125,7 @@ func test_his_horse_is_told_near_it_and_the_saloon_once_he_s_in() -> void:
 	check(not Cues.told("evening"), "not under the end card")
 	check(await wait_until(func() -> bool: return Cues.told("evening"), 60 * 20), "then the saloon tonight (%s)" % [Cues.told_log])
 	var words: String = Cues.told_log.filter(func(x: Array) -> bool: return x[0] == "evening")[0][1]
-	check(words.contains("Salt Creek"), "names the saloon (%s)" % words)
+	check(words.contains("New Occidental"), "names the saloon by its sign (%s)" % words)
 	await physics_frames(60)
 	check_eq(_times("evening"), 1, "once")
 	check_eq(_times("horse"), 1, "the horse once")
@@ -136,7 +136,7 @@ func test_carried_to_his_horse_e_puts_him_across_the_saddle() -> void:
 	var p := _player()
 	check(p.carry.take(m.sheriff), "you take him up")
 	await physics_frames(10)
-	check(Cues.told("horse") and shown.any(func(x: String) -> bool: return x.begins_with("Get him to his horse")), "told to take him to his horse (%s)" % [shown])
+	check(Cues.told("horse") and shown.any(func(x: String) -> bool: return x.begins_with("Carry him to the doctor's") and x.contains("his horse")), "told the doctor's or his horse (#1845: not only the horse) (%s)" % [shown])
 	_put(m.horse.global_position + Vector3(1.5, 0, 0))
 	await physics_frames(5)
 	check(p.carry.carrying(m.sheriff), "still over your shoulder by the horse")

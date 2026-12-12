@@ -28,6 +28,9 @@ var burden := 1.0
 var can_sprint := true
 var can_jump := true
 var force_crouch := false
+## Down on a knee for something in your hands (#1845: pressing the sheriff's wound): a crouch nothing
+## else resets (PlayerWounds sets `force_crouch` each tick from your legs).
+var kneeling := false
 var is_crouching := false
 ## Flat on your belly (#737; is_crouching is true too): under a high boardwalk, a wagon, a low
 ## gap. `force_crawl` holds you there (the dev bridge, tests).
@@ -57,6 +60,8 @@ var carry: PlayerCarry
 var knock: PlayerKnock
 ## Sleeping in a bed: the night passes and the game is saved (E at a bed; #1148).
 var sleep: PlayerSleep
+## Harlan's notebook and watch (J; #1847).
+var notebook: Notebook
 ## Money in your pocket and a drink in your hand (#1292).
 var purse: PlayerPurse
 var drink: PlayerDrink
@@ -75,6 +80,7 @@ var _body_shape: CapsuleShape3D
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
+var _fov_applied := -1.0
 @onready var collision: CollisionShape3D = $CollisionShape3D
 @onready var body: PlayerBody = $Body
 
@@ -101,6 +107,8 @@ func _ready() -> void:
 	floor_max_angle = deg_to_rad(46.0)
 	Events.look_input.connect(add_look)
 	_arm()
+	apply_fov()
+	Settings.changed.connect(_on_settings_changed)
 
 
 var _step_n := 0
@@ -121,6 +129,21 @@ func _footsteps() -> void:
 		GameAudio.play(self, id, global_position, {"unit_size": 1.5, "max_db": 0.0, "walls": false, "delay": false,
 				"volume_db": db})
 		MenSounds.glass_under(self, global_position, db + 9.0)  # glass underfoot (C6)
+
+
+## The camera at Settings.fov (#1851), and each gun's resting FOV with it (WeaponViewmodel eases the
+## camera back to that after aiming).
+func apply_fov() -> void:
+	_fov_applied = Settings.fov
+	camera.fov = Settings.fov
+	for w: WeaponViewmodel in weapons:
+		w._base_fov = Settings.fov
+
+
+## Only a change of the FOV moves the camera (Settings.changed is every setting's).
+func _on_settings_changed() -> void:
+	if not is_equal_approx(Settings.fov, _fov_applied):
+		apply_fov()
 
 
 ## The revolver comes from the scene (Head/Camera3D/Gun); the shotgun, the rifle, the dynamite, a water
@@ -191,6 +214,10 @@ func _arm() -> void:
 	knock.name = "Knock"
 	knock.player = self
 	add_child(knock)
+	notebook = Notebook.new()
+	notebook.name = "Notebook"
+	notebook.player = self
+	add_child(notebook)
 	sleep = PlayerSleep.new()
 	sleep.name = "Sleep"
 	sleep.player = self
@@ -414,7 +441,7 @@ func _physics_step(delta: float) -> void:
 		# A man over your shoulder: a walk, no run, no jump (PlayerCarry).
 		wants_run = false
 		wants_jump = false
-	wants_crouch = wants_crouch or force_crouch or (shove != null and shove.slipped())
+	wants_crouch = wants_crouch or force_crouch or kneeling or (shove != null and shove.slipped())
 	var wants_crawl := force_crawl or (input_enabled and _crawl_toggled)
 
 	# On the floor where your chair went from under you: still a moment (PlayerSeat).

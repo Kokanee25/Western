@@ -164,3 +164,50 @@ func test_shake_and_stay() -> void:
 	check(over and m.state == &"declined", "he rides alone (%s)" % m.result())
 	check_eq(StoryState.get_fact("nojustice.met"), "declined", "nojustice.met")
 	check(not StoryState.has_fact("nojustice.camp"), "no camp")
+
+
+## #1848 (Sean: at the camp Joe walked about, then stood, and the scene never went on): from the ride's
+## end the camp reaches Joe walking with you on its own, even with you wandered off as you came in (his
+## line waits for you: he comes to you, and the screen says so), and every line he says to you he
+## says facing you (within 30 degrees, turning as a man does).
+func test_the_camp_plays_out_on_its_own_and_he_faces_you() -> void:
+	holder = Node.new()
+	holder.name = "Main"
+	add_child(holder)
+	valley = load("res://scenes/valley.tscn").instantiate()
+	holder.add_child(valley)
+	await physics_frames(5)
+	var m := Moment.start_named(&"no_justice_camp", valley, null, {"set_up": true, "at_camp": true, "no_next": true, "pace": 0.5}) as NoJusticeCamp
+	check(m != null and m.state == &"camp", "at the camp (%s)" % (m.result() if m else {}))
+	if m == null:
+		return
+	var p := _player()
+	# A stale walk from the office (followed out before he'd reached its end) is gone with the ride.
+	check(m._walk.is_empty(), "no walk left over from the office")
+	# You wander off 40 m back down the trail as you come in.
+	_put(m.camp_at - m.camp_on * 40.0)
+	var worst := 0.0
+	var spoke_at := {}  # line -> frame said
+	var said_n := 0
+	for i in 60 * 120:
+		await physics_frames(1)
+		if m.done:
+			break
+		var jl := _lines_of("joe")
+		if jl.size() > said_n:
+			for k in range(said_n, jl.size()):
+				spoke_at[jl[k]] = i
+			said_n = jl.size()
+		# A second into each line he says to you (not the trail's, said over the ground), he faces you.
+		for text: String in spoke_at:
+			if i - int(spoke_at[text]) == 60 and not text in ["They rode for the hills. That way."] \
+					and m.joe.pose == &"stand" and m._walk.is_empty() and not m.data.lines.trail.any.has(text):
+				worst = maxf(worst, m.joe_brain.off_facing(p.camera.global_position))
+	check(m.done, "it plays out on its own (%s)" % m.result())
+	var jl := _lines_of("joe")
+	check(jl.has("Wait here."), "he came to you for his first word (%s)" % [jl])
+	check(jl.has("They rode for the hills. That way."), "the survivors' account")
+	check(m.joe_brain.costume, "the hat and neckerchief")
+	check(not m.joe_brain.held, "walking with you again")
+	check_eq(StoryState.get_fact("nojustice.trail"), "hideout", "the trail read")
+	check(worst < 30.0, "he faces you as he talks to you (worst %.0f deg off)" % worst)

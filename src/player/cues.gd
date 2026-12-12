@@ -13,6 +13,13 @@ static var _data := {}
 static var told_log: Array = []
 
 
+## How long a line must stay up to be read (#1847, Sean: every card and line stays till it can be
+## read, never gone before): 3 s to see it's there, and a reading's time a word (ScreenText's
+## 0.33 s, about 180 words a minute from a standing start).
+static func read_s(text: String) -> float:
+	return 3.0 + 0.33 * float(text.split(" ", false).size())
+
+
 static func data(id: String) -> Dictionary:
 	if _data.is_empty():
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA))
@@ -41,5 +48,5 @@ static func tell(p: Player, id: String, key := "text", clock: DayCycle = null) -
 	if text == "":
 		return false
 	mark(id, text, clock)
-	p.wounds.say(text, float(d.get("seconds", 5.0)), true)
+	p.wounds.say(text, maxf(float(d.get("seconds", 5.0)), read_s(text)), true)
 	return true

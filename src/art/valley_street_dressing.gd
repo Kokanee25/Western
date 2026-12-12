@@ -28,6 +28,9 @@ static var dress_default := not "--no-street-dress" in OS.get_cmdline_user_args(
 ## Beyond this (m from the camera) a horse holds his pose even on screen: his idle (a weight shift,
 ## an ear flick) is under a texel there.
 const HORSE_AWAKE_M := 60.0
+## Within this, a horse is awake seen or not (#1851): beside you, out of a narrower view, you can still
+## walk into him, and a horse held in his pose there caught the player (the valley's door walk at 60°).
+const HORSE_NEAR_M := 5.0
 ## How often the horses' wake is looked at (s).
 const WAKE_EVERY := 0.25
 ## A horse's footprint in his own space (head toward -X), for keeping him off the ways.
@@ -438,7 +441,8 @@ func _process(delta: float) -> void:
 ## the pose he's in (the body where the mesh is: nothing seen or hit is out of step with it).
 func _wake(h: Horse, cam: Camera3D) -> void:
 	var at := h.global_position + Vector3.UP
-	var awake := cam.global_position.distance_to(at) < HORSE_AWAKE_M and cam.is_position_in_frustum(at)
+	var d := cam.global_position.distance_to(at)
+	var awake := d < HORSE_NEAR_M or (d < HORSE_AWAKE_M and cam.is_position_in_frustum(at))
 	if awake != h.is_processing():
 		h.set_process(awake)
 		h.set_physics_process(awake)

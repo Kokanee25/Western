@@ -1049,12 +1049,36 @@ func _exit_tree() -> void:
 		man.remove_ticker(self)
 
 
+## The most the world was asked (Cover.asked + Waypoints.asked: rays, sweeps and way steps) in any
+## one man's tick since it was last zeroed, and that man's last decision then (#1867). Everything
+## big he looks for is asked a piece a tick under the shared budgets (Cover.STEP_ASKS,
+## Waypoints.STEP_ASKS under World.deterministic), so one tick asks a few hundred at most; a whole
+## search or way asked in one tick (#1796's way to a down friend, #1827's drag spot) goes well over
+## (the test's drag spot: 903 whole, 416 spread), the frame a fight hitches on. test_brain_tick_work
+## holds the fights' ticks under it. And, while Prof is on (the lab, F3), his longest tick (ms) and
+## his last decision then: the gunfight lab's record names what the nightly's slowest tick was doing.
+static var _tick_asks_max := 0
+static var _tick_asks_why := ""
+static var _tick_ms_max := 0.0
+static var _tick_ms_why := ""
+
+
 func tick(delta: float) -> void:
 	var t := Prof.start()
+	var asked := Cover.asked + Waypoints.asked
 	if not _step.is_empty() and _step_lost():
 		_step = {}
 	_post_back = maxf(_post_back - delta, 0.0)
 	_physics_step(delta)
+	asked = Cover.asked + Waypoints.asked - asked
+	if asked > _tick_asks_max:
+		_tick_asks_max = asked
+		_tick_asks_why = "%s: %s" % [body.name, decision]
+	if t != 0:
+		var ms := (Time.get_ticks_usec() - t) / 1000.0
+		if ms > _tick_ms_max:
+			_tick_ms_max = ms
+			_tick_ms_why = "%s: %s (%d asked)" % [body.name, decision, asked]
 	Prof.stop(&"outlaw_brain", t)
 
 
@@ -3981,7 +4005,11 @@ func _flee(delta: float) -> void:
 	var arrived := body.walk_to(_flee_to, walk_speed if walking else run_speed * 1.1, delta)
 	_watch_stuck(delta)
 	if _stuck > 0.8:
+		# Stuck: look again for a clear way off, then give that one the same 0.8 s. A look that found
+		# none left him stuck, and he swept all nine ways again every tick he stood there (5-17 ms a
+		# tick in saloon B's bar room, #1867).
 		_pick_flight()
+		_stuck = 0.0
 	var d := t.global_position.distance_to(body.global_position) if t else 99.0
 	# Far enough: get his breath back, see to his wounds. (Not on the tick he set off: a man who
 	# stopped to tend, was shot at and ran again went back and forth between the two every tick,

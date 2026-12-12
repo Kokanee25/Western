@@ -453,6 +453,8 @@ func in_reach(at: Vector3) -> bool:
 
 ## What each man sees, hears and takes raises the alarm.
 func _watch(g: Dictionary) -> void:
+	if not Events.bullet_hit.is_connected(_on_bullet_hit):
+		Events.bullet_hit.connect(_on_bullet_hit)
 	var man := g.man as HumanBody
 	var brain := g.brain as OutlawBrain
 	man.hit.connect(func(_info: Dictionary) -> void:
@@ -461,9 +463,13 @@ func _watch(g: Dictionary) -> void:
 		if alarm_t < 0.0 and started == "":
 			started = "opened" if yours else "heard"
 		_alarm(brain, p.global_position if yours and p else man.global_position, "%s hit" % g.name))
-	man.died.connect(func(_c: StringName) -> void: _note("%s dead" % g.name))
+	man.died.connect(func(c: StringName) -> void:
+		_note("%s dead" % g.name)
+		if g.get("quit", false):
+			_quit_died(g, c))
 	brain.mood_changed.connect(func(mood: OutlawBrain.Mood) -> void:
 		if mood == OutlawBrain.Mood.SURRENDERED:
+			g["quit"] = true
 			# The last man's nerve breaking (fight.crew_quit): his words, said just after this.
 			if crew.all(func(o: Dictionary) -> bool: return o == g or is_out(o)):
 				brain.own_lines[&"surrender"] = [line_preview("quit")]
@@ -482,6 +488,42 @@ func _watch(g: Dictionary) -> void:
 				if started == "":
 					started = "heard"
 				_alarm(brain, at, "%s heard %s" % [g.name, kind]))).call_deferred()
+
+
+## A man who'd given up is dead (#1865: Pete and Amos died a minute after they quit, the screen silent,
+## and Joe's "That one is down." read as Joe finishing them). How: shot after he quit (by you, Joe or
+## one of his own) or bled out of what broke him. Joe says it where he can see or hear it, and the story
+## keeps it for the town (`nojustice.quit_dead`: name -> how; `nojustice.quit_shot`: who shot one, you first).
+var quit_dead := {}
+
+
+## Who put a ball in a man with his hands up (the body's own `hit` doesn't carry its shooter).
+func _on_bullet_hit(info: Dictionary) -> void:
+	var who: Variant = info.get("person")
+	if not info.get("shooter") is Node or not who is HumanBody:
+		return
+	for g: Dictionary in crew:
+		if g.man == who and g.get("quit", false):
+			g["shot_after_quit"] = info.shooter
+
+
+func _quit_died(g: Dictionary, _cause: StringName) -> void:
+	var by: Variant = g.get("shot_after_quit")
+	var how := "bled"
+	if by is Node and is_instance_valid(by):
+		how = "you" if by is Player else "joe" if by == joe else "them"
+	quit_dead[String(g.name)] = how
+	fact("nojustice.quit_dead", quit_dead.duplicate())
+	if how != "bled":
+		var was := String(StoryState.get_fact("nojustice.quit_shot")) if StoryState.has_fact("nojustice.quit_shot") else ""
+		if was != "you":
+			fact("nojustice.quit_shot", how)
+	_note("%s died after he gave up: %s" % [g.name, "bled out" if how == "bled" else "shot by " + how])
+	var man := g.man as HumanBody
+	if joe == null or not is_instance_valid(joe) or not joe.physiology.is_conscious() or joe_brain.turned \
+			or (not joe_brain.senses.sees(man) and joe.global_position.distance_to(man.global_position) > float(data.get("quit_heard_m", 25.0))):
+		return
+	_say(joe, line("quit_" + how).replace("{name}", String(g.name)))
 
 
 ## The alarm: the man who has it calls it (the script's), the rest go to it.

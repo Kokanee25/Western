@@ -1,5 +1,5 @@
 extends Node3D
-## F5 (or D-pad up) jumps the player between the Marker3D children: handy for reviewing places
+## F5 jumps the player between the Marker3D children: handy for reviewing places
 ## without walking there. Debug only. A marker with a `builds` meta (a script with a static
 ## `build(street)`) has that built the first time it's reached: a lab's building to walk.
 

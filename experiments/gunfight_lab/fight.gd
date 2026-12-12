@@ -244,6 +244,10 @@ func setup() -> String:
 	record["threads"] = Settings.people_threads
 	record["cap_far"] = PeopleTick.cap_far_on
 	Prof.on = true
+	OutlawBrain._tick_ms_max = 0.0  # the slowest outlaw tick and what he was doing (#1867)
+	OutlawBrain._tick_ms_why = ""
+	OutlawBrain._tick_asks_max = 0
+	OutlawBrain._tick_asks_why = ""
 	PhysicsWindow.add_to(get_tree().root)  # the frame as window, step and rest (per_system_ms)
 	_prof_last = Prof._sum.duplicate()
 	# You: where the scenario puts you, your gun out (or away, walking into an ambush).
@@ -1445,6 +1449,8 @@ func _perf() -> Dictionary:
 			"43": fu.filter(func(u: int) -> bool: return u > 43077).size()},
 		"worst": _worst, "first_shot_frame_ms": snappedf(_first_shot_ms, 0.01),
 		"outlaw_brain_max_ms": snappedf(_brain_max, 0.01), "outlaw_brain_long_frames": _brain_long,
+		"outlaw_tick_max_ms": snappedf(OutlawBrain._tick_ms_max, 0.01), "outlaw_tick_max_why": OutlawBrain._tick_ms_why,
+		"outlaw_tick_asks_max": OutlawBrain._tick_asks_max, "outlaw_tick_asks_why": OutlawBrain._tick_asks_why,
 		"probe": _probe_totals(n), "first_shot_frames": _first_frames, "align": _align}
 
 

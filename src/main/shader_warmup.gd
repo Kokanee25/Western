@@ -92,6 +92,8 @@ const AHEAD := 2.0
 
 ## The last warm-up's numbers: frames, ms, items, compiles, kinds, guard.
 static var last := {}
+## The load card is up (the notebook's cue waits under it, #1847).
+static var covering := false
 ## The shaders the last guard drew on a box (nothing else in the warm-up drew them).
 static var guarded := PackedStringArray()
 ## What was drawn by the end of the last warm-up (the world and the warm-up's things): `draw_keys`.
@@ -135,6 +137,7 @@ func _run(camera: Camera3D) -> void:
 	var t0 := Time.get_ticks_usec()
 	var before := _counters()
 	var shown := false
+	covering = true
 	if is_instance_valid(_screen):
 		shown = _screen.visible
 		_screen.visible = false  # (the viewport draws on: it updates always)
@@ -195,6 +198,7 @@ func _run(camera: Camera3D) -> void:
 	if is_instance_valid(_screen):
 		_screen.visible = shown
 	card.queue_free()
+	covering = false
 	last = {"frames": frames, "ms": roundi((Time.get_ticks_usec() - t0) / 1000.0), "items": _made.size(),
 			"compiles": seen - before, "kinds": kinds, "guard": guarded}
 	print("[warm-up] %d things drawn behind the load card over %d frames, %d ms, %d pipelines compiled (%s)" % [

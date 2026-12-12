@@ -1,0 +1,111 @@
+# #1851: the field-of-view sheet: five player-eye views at 75/65/60/55 degrees vertical, 1920x1080.
+# experiments/fov/README.md; the lab's commands in experiments/fov/bridge.gd.
+@start --size=1920x1080 --game-args=--world=valley
+world
+weapon none
+time 10
+wait 20
+# 1. the doctor at his door, from 2 m
+fov_hold doctor 74.6 0.72 -9.2 74.6 0.72 0
+goto 74.6 0.3 -5 180
+ans_close doctor 2
+look doctor head
+wait 1
+fov_hud off
+fov 75
+wait 0.3
+screenshot $OUT/fov/doctor_75.png
+fov 65
+wait 0.3
+screenshot $OUT/fov/doctor_65.png
+fov 60
+wait 0.3
+screenshot $OUT/fov/doctor_60.png
+fov 55
+wait 0.3
+screenshot $OUT/fov/doctor_55.png
+fov 75
+fov_hold doctor over
+# 3. Main Street looking west down it, townsfolk at 5-25 m
+goto -28 0.2 -3 270
+look -45 1.4 -7
+wait 1
+read people
+fov_hud off
+fov 75
+wait 0.3
+screenshot $OUT/fov/street_75.png
+fov 65
+wait 0.3
+screenshot $OUT/fov/street_65.png
+fov 60
+wait 0.3
+screenshot $OUT/fov/street_60.png
+fov 55
+wait 0.3
+screenshot $OUT/fov/street_55.png
+fov 75
+time 20.5
+wait 20
+# 5. the bar room from its front door
+goto 8.9 1.16 -10.4 0
+look 14 2.4 -16.5
+wait 1
+fov_hud off
+fov 75
+wait 0.3
+screenshot $OUT/fov/barroom_75.png
+fov 65
+wait 0.3
+screenshot $OUT/fov/barroom_65.png
+fov 60
+wait 0.3
+screenshot $OUT/fov/barroom_60.png
+fov 55
+wait 0.3
+screenshot $OUT/fov/barroom_55.png
+fov 75
+# 2. a man across the card table, seated (you in the north chair, a guest in the south)
+sit n
+cards guests
+wait 2
+look 11.18 2.3 -16.53
+wait 1
+fov_hud off
+fov 75
+wait 0.3
+screenshot $OUT/fov/cards_75.png
+fov 65
+wait 0.3
+screenshot $OUT/fov/cards_65.png
+fov 60
+wait 0.3
+screenshot $OUT/fov/cards_60.png
+fov 55
+wait 0.3
+screenshot $OUT/fov/cards_55.png
+fov 75
+stand
+read people
+# 4. the sheriff on the road, from 4 m
+moment the_sheriff
+wait 5
+ans_close sheriff 4
+look sheriff head
+wait 1
+fov_hud off
+fov 75
+wait 0.3
+screenshot $OUT/fov/sheriff_75.png
+fov 65
+wait 0.3
+screenshot $OUT/fov/sheriff_65.png
+fov 60
+wait 0.3
+screenshot $OUT/fov/sheriff_60.png
+fov 55
+wait 0.3
+screenshot $OUT/fov/sheriff_55.png
+fov 75
+read player
+@stop

@@ -302,7 +302,7 @@ func _animate(delta: float) -> void:
 	tuck = lerpf(tuck, _tuck_target, 1.0 - exp(-delta * 10.0))
 	_apply_pose(_draw)
 	_water.visible = litres > 0.0 or filling < FILL_TIME * 0.5 and filling > 0.0
-	_animate_camera(delta, _base_fov)
+	_animate_camera(delta, AIM_FOV_REFERENCE)  # no zoom (#1851)
 
 
 func _apply_pose(drawn_amount: float) -> void:

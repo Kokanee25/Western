@@ -25,6 +25,7 @@ written to the game's user://engine.cfg while it runs, then put back); without i
 --look=off: the look's maths in script, not native (Senses.native_look off, step 16, #1717), its A/B.
 --leans=off: a native man's leans summed joint by joint (HumanBody.sparse_leans off, step 18, #1762), its A/B.
 --threads=off: the men's first halves on the main thread, not the worker pool (Settings.people_threads, step 18).
+--yardstick: the machine's yardstick (yardstick.gd) timed before each fight, for saloon B's gate (#1867).
 --wallclock: the game's millisecond budgets, not --deterministic's counts (for the frame; C2, #1374).
 --render-thread=on|off: the renderer on its own thread or not for the fights (more-cores step 7;
 Godot's --render-thread separate|safe on each game's command line); without it, as the game is set.
@@ -87,6 +88,19 @@ def world_of(scenario):
         return json.load(fh)["scenarios"].get(scenario, {}).get("world", "town")
 
 
+def yardstick(out, name, godot):
+    """The machine's yardstick (yardstick.gd) timed just before a fight, nothing else of ours running
+    (--jobs=1): OUT/yardstick/NAME.json, the gate's scale (gate.py; #1867)."""
+    d = os.path.join(out, "yardstick")
+    os.makedirs(d, exist_ok=True)
+    cmd = [godot, "--headless", "--path", ROOT, "-s", "res://experiments/gunfight_lab/yardstick.gd", "--",
+           "--out=" + os.path.abspath(os.path.join(d, name + ".json"))]
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
+    except subprocess.TimeoutExpired:
+        pass
+
+
 def run_one(f, out, ports, max_s, godot):
     name = name_of(f)
     rec = os.path.join(out, "fights", name + ".json")
@@ -111,6 +125,8 @@ def run_one(f, out, ports, max_s, godot):
     render = opt(sys.argv[1:], "render-thread")
     if render:
         cmd[1:1] = ["--render-thread", "separate" if render == "on" else "safe"]
+    if "--yardstick" in sys.argv[1:]:
+        yardstick(out, name, godot)
     t0 = time.time()
     port = ports.get()
     cmd[cmd.index("--bridge-port=PORT")] = f"--bridge-port={port}"

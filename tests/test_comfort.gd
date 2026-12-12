@@ -19,6 +19,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Settings.fov = Settings.FOV_DEFAULT
 	for a in GUN_ACTIONS:
 		Input.action_release(a)
 	for k: StringName in Settings.COMFORT:
@@ -74,6 +75,36 @@ func test_each_setting_is_saved() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
 	Settings.set_comfort(&"view_kick", 3.0)
 	check_near(Settings.view_kick, 1.0, 0.0001, "held to 0..1")
+
+
+## The field of view (#1851): 60 the standard, saved, held to 55..90, and the camera follows it.
+func test_fov_is_saved_and_held_in_range() -> void:
+	check_near(Settings.FOV_DEFAULT, 60.0, 0.001, "60 the standard (Sean, 2026-12-11)")
+	Settings.set_fov(72.0)
+	Settings.save_to_disk(FILE)
+	Settings.fov = Settings.FOV_DEFAULT
+	Settings.load_from_disk(FILE)
+	check_near(Settings.fov, 72.0, 0.001, "saved and read back")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
+	Settings.set_fov(20.0)
+	check_near(Settings.fov, 55.0, 0.001, "held to 55 at least")
+	Settings.set_fov(140.0)
+	check_near(Settings.fov, 90.0, 0.001, "held to 90 at most")
+	check_near(Settings.fov_across(60.0), 91.5, 0.1, "60 up and down is about 91 across at 16:9")
+
+
+func test_fov_moves_the_camera_and_the_aim_by_its_share() -> void:
+	check_near(player.camera.fov, Settings.FOV_DEFAULT, 0.5, "the camera starts at the standard")
+	Settings.set_fov(80.0)
+	await physics_frames(30)
+	check_near(player.camera.fov, 80.0, 0.5, "the camera follows the setting")
+	Input.action_press(&"aim")
+	await physics_frames(90)
+	var want := 80.0 * gun.tuning.aim_fov / WeaponViewmodel.AIM_FOV_REFERENCE
+	check_near(player.camera.fov, want, 0.5, "aimed: the revolver's share of the set FOV (%.1f)" % want)
+	Input.action_release(&"aim")
+	await physics_frames(90)
+	check_near(player.camera.fov, 80.0, 0.5, "back to the set FOV")
 
 
 func test_volume_is_the_master_bus() -> void:

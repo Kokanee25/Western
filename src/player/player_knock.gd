@@ -50,6 +50,9 @@ func door_here(any := false) -> Dictionary:
 	for n: Node in player.get_tree().get_nodes_in_group(&"knock_doors"):
 		var d: Dictionary = n.call(&"door_near", player.global_position, fwd.normalized(), player.tuning.knock_reach)
 		if not d.is_empty():
+			if player.carry != null and player.carry.carrying() and player.carry.door_open_for != &"" \
+					and StringName(d.get("place", &"")) == player.carry.door_open_for:
+				continue  # (held open to you with him: E lays him down, PlayerCarry.door_open_for)
 			if not any and not bool(d.get("heard", true)) and not bool(d.get("hurt", false)) and not (player.carry != null and player.carry.carrying()):
 				continue
 			d["by"] = n

@@ -1,0 +1,3 @@
+# A new game: Harlan's homestead at dawn (the opening act's own start). The relay stands the game
+# still after this until the critic's first turn.
+moment_result

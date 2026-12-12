@@ -373,8 +373,8 @@ func take_in(man: HumanBody) -> void:
 		you.wounds.say("The doctor takes him in.", 4.0)
 
 
-## Lay a dead man out where he is for the night (a body under a sheet: `sheet` a drawn stand-in, a
-## pale box over him, no collision), moved first to `to` if it's given and you can't see him go.
+## Lay a dead man out where he is for the night (a body under a sheet: `sheet` a cloth draped over him,
+## shaped to his parts as they lie, no collision), moved first to `to` if it's given and you can't see him go.
 func lay_out(id: StringName, place: StringName, to := Vector3.INF) -> Node3D:
 	var man := vf.roster.folk_man(id)
 	if man == null:
@@ -386,12 +386,11 @@ func lay_out(id: StringName, place: StringName, to := Vector3.INF) -> Node3D:
 		(old.sheet as Node).queue_free()
 	var sheet := MeshInstance3D.new()
 	sheet.name = "Sheet_%s" % id
-	var box := BoxMesh.new()
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.86, 0.84, 0.78)
 	mat.roughness = 0.95
-	box.material = mat
-	sheet.mesh = box
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	sheet.material_override = mat
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	vf.get_parent().add_child(sheet)
 	_fit_sheet(man, sheet)
@@ -399,19 +398,115 @@ func lay_out(id: StringName, place: StringName, to := Vector3.INF) -> Node3D:
 	return sheet
 
 
-## The sheet over his parts as they lie (a box round them, a hand's breadth over).
+## The sheet over his parts as they lie (#1845: it was a pale box round him, Sean's "white box", him
+## inside it): a cloth draped on him, a grid over the ground under him a hand past his outline, each
+## point as high as the parts under it reach (each part a dome of SHEET_PART_R, falling off at
+## SHEET_FALL a metre of its edge, as cloth hangs off a body to the floor), the floor's height past them.
 func _fit_sheet(man: HumanBody, sheet: MeshInstance3D) -> void:
-	var lo := Vector3.INF
-	var hi := -Vector3.INF
+	sheet.mesh = sheet_mesh(man_points(man))
+	sheet.global_transform = Transform3D.IDENTITY
+
+
+## His parts' middles (world).
+static func man_points(man: HumanBody) -> PackedVector3Array:
+	var pts := PackedVector3Array()
 	for n: Variant in man.parts.values():
-		var at := (n as Node3D).global_position
-		lo = lo.min(at)
-		hi = hi.max(at)
-	var mid := (lo + hi) * 0.5
-	var floor_y := lo.y - 0.1
-	var size := Vector3(maxf(hi.x - lo.x, 0.3) + 0.35, maxf(hi.y - floor_y, 0.2) + 0.1, maxf(hi.z - lo.z, 0.3) + 0.35)
-	(sheet.mesh as BoxMesh).size = size
-	sheet.global_position = Vector3(mid.x, floor_y + size.y * 0.5, mid.z)
+		pts.append((n as Node3D).global_position)
+	return pts
+
+
+const SHEET_PART_R := 0.13
+const SHEET_FALL := 1.6
+const SHEET_STEP := 0.06
+const SHEET_PAST := 0.3
+
+
+## The draped sheet over `pts` (world), in world space: along his length (the two points furthest
+## apart) and across, the floor a little under his lowest part.
+static func sheet_mesh(pts: PackedVector3Array) -> ArrayMesh:
+	var a := pts[0]
+	var b := pts[0]
+	var far := -1.0
+	for p: Vector3 in pts:
+		for q: Vector3 in pts:
+			var d := Vector2(p.x - q.x, p.z - q.z).length()
+			if d > far:
+				far = d
+				a = p
+				b = q
+	var along := Vector3(b.x - a.x, 0.0, b.z - a.z)
+	along = along.normalized() if along.length() > 0.01 else Vector3.RIGHT
+	var across := along.cross(Vector3.UP)
+	var lo := INF
+	var u0 := INF
+	var u1 := -INF
+	var v0 := INF
+	var v1 := -INF
+	for p: Vector3 in pts:
+		lo = minf(lo, p.y)
+		u0 = minf(u0, p.dot(along))
+		u1 = maxf(u1, p.dot(along))
+		v0 = minf(v0, p.dot(across))
+		v1 = maxf(v1, p.dot(across))
+	var floor_y := lo - 0.1
+	u0 -= SHEET_PAST
+	u1 += SHEET_PAST
+	v0 -= SHEET_PAST
+	v1 += SHEET_PAST
+	var nu := maxi(2, ceili((u1 - u0) / SHEET_STEP) + 1)
+	var nv := maxi(2, ceili((v1 - v0) / SHEET_STEP) + 1)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var grid: Array[Vector3] = []
+	for i in nu:
+		for j in nv:
+			var u := lerpf(u0, u1, float(i) / (nu - 1))
+			var v := lerpf(v0, v1, float(j) / (nv - 1))
+			var at := along * u + across * v
+			var h := floor_y + 0.005
+			for p: Vector3 in pts:
+				var d := Vector2(p.x - at.x, p.z - at.z).length()
+				h = maxf(h, p.y + SHEET_PART_R - SHEET_FALL * maxf(d - SHEET_PART_R * 0.6, 0.0))
+			grid.append(Vector3(at.x, h, at.z))
+	for i in nu - 1:
+		for j in nv - 1:
+			var p00 := grid[i * nv + j]
+			var p10 := grid[(i + 1) * nv + j]
+			var p01 := grid[i * nv + j + 1]
+			var p11 := grid[(i + 1) * nv + j + 1]
+			for q: Vector3 in [p00, p01, p10, p10, p01, p11]:
+				st.set_uv(Vector2((q.dot(along) - u0) / 2.0, (q.dot(across) - v0) / 2.0))
+				st.add_vertex(q)
+	st.generate_normals()
+	var mesh := st.commit()
+	# Its face up (the winding's the cloth's outside): flipped if the normals came out under it.
+	var arr := mesh.surface_get_arrays(0)
+	var normals: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var up := 0.0
+	for n: Vector3 in normals:
+		up += n.y
+	if up < 0.0:
+		for k in normals.size():
+			normals[k] = -normals[k]
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		for k in range(0, verts.size(), 3):
+			var t := verts[k + 1]
+			verts[k + 1] = verts[k + 2]
+			verts[k + 2] = t
+			var tn := normals[k + 1]
+			normals[k + 1] = normals[k + 2]
+			normals[k + 2] = tn
+			var tu := uvs[k + 1]
+			uvs[k + 1] = uvs[k + 2]
+			uvs[k + 2] = tu
+		arr[Mesh.ARRAY_VERTEX] = verts
+		arr[Mesh.ARRAY_NORMAL] = normals
+		arr[Mesh.ARRAY_TEX_UV] = uvs
+		arr[Mesh.ARRAY_TANGENT] = null
+		mesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return mesh
 
 
 ## A limp body moved whole (every part by the same step) so his pelvis is over `to` and his lowest
