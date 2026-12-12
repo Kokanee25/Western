@@ -1,5 +1,5 @@
 {
-	"_doc": "The undertaker and cabinetmaker's (#1141, Sean's brief; #1174 steps 2-6; the building lab's fifth). Format 1 (../../experiments/building_lab/FORMAT.md) with what a cellar of rooms needs (each marked NEW, built in step 3). Target sheet: experiments/building_lab/undertaker/sheet/ (Sean OK 2026-11-23, #1173); Sean's answers on #1171: white clapboard, near-black trim; a 32 x 50 ft one-storey false-front shop with a low loft on the lot's WEST half, the yard east with a wagon gate and the hearse shed at its back; the cellar under the back half by a steep stair through a hatch in the workroom and by bulkhead doors in the yard against the east wall. Sizes from this spec only, never off the pictures (README's list of where the sheet strays). Written by make_spec.py. SPACE: on its north-side lot the building faces south (facing 180), so its x runs from its EAST corner (the yard's) westward, its z back (north) from the front wall's outer stud face; the side walls are named by what they face, 'yard' (east) and 'alley' (west).",
+	"_doc": "The undertaker and cabinetmaker's (#1141, Sean's brief; #1174 steps 2-6; the building lab's fifth). Format 1 (../../experiments/building_lab/FORMAT.md) with what a cellar of rooms needs (each marked NEW, built in step 3). Target sheet: experiments/building_lab/undertaker/sheet/ (Sean OK 2026-11-23, #1173); Sean's answers on #1171: white clapboard, near-black trim; a 32 x 50 ft one-storey false-front shop with a low loft on the lot's WEST half (re-planned 40 x 50 ft, #1857/#1864: the showroom and its long street window, the viewing room, the body room with the trap and the boxed stair, the workroom, his room and the stock room; the cellar one open room), the yard east with a wagon gate and the hearse shed at its back; the cellar under the back half by a steep stair through a hatch in the workroom and by bulkhead doors in the yard against the east wall. Sizes from this spec only, never off the pictures (README's list of where the sheet strays). Written by make_spec.py. SPACE: on its north-side lot the building faces south (facing 180), so its x runs from its EAST corner (the yard's) westward, its z back (north) from the front wall's outer stud face; the side walls are named by what they face, 'yard' (east) and 'alley' (west).",
 	"format": 1,
 	"use": {
 		"years": 20,
@@ -9,7 +9,7 @@
 	"id": "undertaker",
 	"identity": {
 		"owner": "the town's undertaker and cabinetmaker, a quiet careful man who came up from Denver with a wagon of tools in 1880; he makes the town's furniture and its coffins, and buries its dead",
-		"trade": "an undertaker and cabinetmaker (undertakers made the coffins): he sells coffins and furniture from the showroom, lays out the dead in the front parlour for viewing, builds coffins in the workroom, keeps and embalms the bodies in the cellar (an ice room, the embalming room, the coffin store), drives the hearse, and lives in the back room",
+		"trade": "an undertaker and cabinetmaker (undertakers made the coffins): he sells coffins and furniture from the showroom, shows the dead to the street in his long window, lays them out in the viewing room, builds coffins in the workroom, lowers the bodies through the body room's trap to the cellar (one room: the embalming table, the ice, the coffins), drives the hearse, and lives in the back room",
 		"means": "modest and steady: a frame shop of sawn lumber put up by himself in 1880, painted white with black trim as his trade wants, the cellar dug and walled before the frame went up",
 		"age_and_repair": "two years: the paint fresh in front and dusty at the foot, the yard side splashed; the workroom floor worn pale to the side door and the hatch; the cellar's lime wash stained with damp",
 		"clues": [
@@ -24,35 +24,35 @@
 		"now": 1882
 	},
 	"lot": {
-		"_doc": "valley.json town.north 'undertaker' (x 106.0-128.0, 22 m = 72 ft, depth 18): the building on the lot's WEST 32 ft against the junk alley (alley_n8, its siding's face 3 cm inside the lot's line, world x 106.03), the yard east of it to the lot's edge (world 128.0) where Main Street ends. The front wall's face on the town's front line (z -10.05). Its floor is its walk's top (walk.h 1.15 over the ground at the walk's street edge, ValleyTown), `at`'s y the ground there. No pad (Sean's walk 'on posts 1.15 m over the dirt'): the ground under it rises ~0.6 m front to back and falls ~0.1 m west to east (`ground.plane`, README's probe, checked by the test against ValleyTerrain); the foundation shows 0.75 m at the front, ~0.25 at the back.",
+		"_doc": "valley.json town.north 'undertaker' (x 106.0-128.0, 22 m = 72 ft, depth 18): the building on the lot's WEST 40 ft against the junk alley (#1857: 32 ft till Sean's plan B, #1864) (alley_n8, its siding's face 3 cm inside the lot's line, world x 106.03), the yard east of it to the lot's edge (world 128.0) where Main Street ends. The front wall's face on the town's front line (z -10.05). Its floor is its walk's top (walk.h 1.15 over the ground at the walk's street edge, ValleyTown), `at`'s y the ground there. No pad (Sean's walk 'on posts 1.15 m over the dirt'): the ground under it rises ~0.6 m front to back and falls ~0.1 m west to east (`ground.plane`, README's probe, checked by the test against ValleyTerrain); the foundation shows 0.75 m at the front, ~0.25 at the back.",
 		"valley_lot": "undertaker",
 		"side": "north",
 		"at": [
-			115.784,
+			118.222,
 			-0.4,
 			-10.05
 		],
 		"facing": 180,
-		"width": 9.754,
+		"width": 12.192,
 		"depth": 15.24,
 		"yard": [
-			-12.2,
+			-9.778,
 			0.0,
 			0.0,
 			18.0
 		],
 		"ground": {
 			"plane": [
-				0.0,
+				-0.0134,
 				0.0055,
 				0.034
 			],
 			"_doc": "the yard's ground (building space): y = a + b x + c z; the side fence, the ramp, the bulkhead and the hearse shed stand on it"
 		},
 		"footprint_with_stair": [
-			-12.2,
+			-9.778,
 			-0.3,
-			9.754,
+			12.192,
 			18.0
 		],
 		"walk_h": 1.15,
@@ -61,12 +61,12 @@
 			"_doc": "the walk ends at the building (valley.json undertaker walk.span); a picket fence on the front line with a wagon gate 10 ft wide on 4x4 posts (the hearse out to Main Street), a board fence down the yard's east edge where the street ends",
 			"fence_z": 0.0,
 			"gate": [
-				-7.6,
-				-4.55
+				-8.45,
+				-5.4
 			],
 			"side_fence": {
 				"_doc": "a 6 ft board fence down the yard's east edge, from the front line to the lot's back, its posts on the rising ground (lot.ground.plane)",
-				"x": -12.1,
+				"x": -9.678,
 				"z": [
 					0.0,
 					18.0
@@ -94,7 +94,7 @@
 		"roof_to": 15.59
 	},
 	"frame": {
-		"_doc": "A balloon-framed one-storey shop (Bell 1858; Woodward 1865, 'Balloon Frames'): 2x4 studs at 16 in from the sill to a doubled plate, the floor's 2x10 joists on the sills and two girders, the false front's studs run up to its cornice, a roof of common rafters (Hodgson 1883) tied by the loft's joists, which break over two summer beams on posts (a 32 ft span). Dressed sizes, metres [width, depth]; spans to checks.gd's sizing (the Wood Handbook's figures, 40 lb/ft2, L/360). The cellar's walls rubble stone in lime, 18 in.",
+		"_doc": "A balloon-framed one-storey shop (Bell 1858; Woodward 1865, 'Balloon Frames'): 2x4 studs at 16 in from the sill to a doubled plate, the floor's 2x10 joists on the sills and two girders, the false front's studs run up to its cornice, a roof of common rafters (Hodgson 1883) tied by the loft's joists, which break over two summer beams on the bearing partitions and posts (a 40 ft span, #1857). Dressed sizes, metres [width, depth]; spans to checks.gd's sizing (the Wood Handbook's figures, 40 lb/ft2, L/360). The cellar's walls rubble stone in lime, 18 in.",
 		"foundation": {
 			"_doc": "rubble stone laid in lime mortar, 18 in thick, 2 ft under the street edge's ground; where it walls the cellar, down to the cellar's floor",
 			"wood": "stone",
@@ -182,7 +182,7 @@
 			]
 		},
 		"ceiling_joist": {
-			"_doc": "the loft's floor joists, 2x10 at 16 in across the building on the plates, broken over the two summer beams (spans 3.25 m), each spiked to a rafter's foot: the roof's tie",
+			"_doc": "the loft's floor joists, 2x10 at 16 in across the building on the plates, broken over the two summer beams (spans to 4.3 m), each spiked to a rafter's foot: the roof's tie",
 			"section": [
 				0.05,
 				0.235
@@ -241,32 +241,36 @@
 		}
 	},
 	"girders": {
-		"_doc": "Two lines front to back under the floor's joists (spans 3.25 m), on stone piers at 6 ft; in the cellar on its posts and its two bearing walls (the cross wall, the ice room's).",
+		"_doc": "Two lines front to back under the floor's joists (spans 4.3, 3.6, 4.29 m), on stone piers at 6 ft, under the two bearing partitions; in the cellar on four posts (#1857: one open room).",
 		"x": [
-			3.25,
-			6.47
+			4.3,
+			7.87
 		]
 	},
 	"cellar": {
-		"_doc": "Under the back half (25 ft back to the back wall), 32 x 25 ft inside the house's foundation, rubble walls lime-washed, stone flags. Posts under the girders where no wall carries them. Its rooms are partitions on its level (walls of level 'cellar'): the coffin store across its front, the embalming room and the ice room behind. The stair down through the workroom's hatch (steep: 13 risers of 8 in on 8 1/4 in goings) lands in the coffin store; the bulkhead's passage comes in through its east wall (`bulkhead`).",
+		"_doc": "Under the back half (25 ft back to the back wall), 40 x 25 ft inside the house's foundation, rubble walls lime-washed, stone flags: ONE open room (#1857, Sean: the three plank rooms left no way to carry a body round). Four posts under the girders. The stair comes down the west wall from the body room's box (12 risers of 0.22 on 0.24 goings, 43 degrees), its foot by the table; the trap beside it (a body lowered on the hoist lands clear of everything); the bulkhead's passage in the east wall behind the ramp. The embalming table in the middle, a walk all round it; the stores along the walls.",
 		"rect": [
 			0.0,
 			7.62,
-			9.754,
+			12.192,
 			15.24
 		],
 		"posts": [
 			[
-				3.25,
-				9.2
+				4.3,
+				10.3
 			],
 			[
-				6.47,
-				9.2
+				7.87,
+				10.3
 			],
 			[
-				6.47,
-				13.0
+				4.3,
+				12.55
+			],
+			[
+				7.87,
+				12.55
 			]
 		],
 		"flag": 1.0,
@@ -276,39 +280,41 @@
 		"_dig": "NEW (CellarDig): in the valley the ground under it and the bulkhead's areaway is dug to its floor (Ground's dug tiles), the cut's edge inside the walls' stone",
 		"stair": {
 			"head": [
-				3.33,
-				9.4
+				10.94,
+				8.0
 			],
-			"dir": "-x",
+			"dir": "-z",
 			"width": 0.8,
-			"risers": 13,
-			"going": 0.21
+			"risers": 12,
+			"going": 0.24,
+			"rail": "both",
+			"_doc": "#1857: down toward the back along the alley wall, a rail round its well on the floor (along BOX_X and across its foot end), a rail each side of the stair"
 		}
 	},
 	"bulkhead": {
-		"_doc": "NEW (Bulkhead, the part): the cellar's outside door in the yard against the east wall, as the New England hatchway: a stone areaway (cheek walls and an end wall of the cellar's rubble, from its floor to a course over the yard), wooden steps down it (10 risers), a timber lintel over the passage through the foundation, and on the cheeks a pair of slanted plank doors on a frame, high at the house wall, low at the yard, hinged at the cheeks and standing open. Coffins in and out without the house's stair.",
+		"_doc": "The cellar's outside door in the yard against the east wall, as the New England hatchway: a stone areaway (cheek walls and an end wall of the cellar's rubble, from its floor to a course over the yard), wooden steps down it (10 risers), a timber lintel over the passage through the foundation, and on the cheeks a pair of slanted plank doors on a frame, high at the house wall, low at the yard, hinged at the cheeks and standing open. Coffins in and out without the house's stair. (#1857: behind the side door's ramp, its foot clear of the pit.)",
 		"wall": "yard",
 		"z": [
-			8.1,
-			9.1
+			12.8,
+			13.8
 		],
 		"out": 2.45,
-		"grade": 0.286,
+		"grade": 0.432,
 		"cheek": 0.3,
 		"risers": 10,
 		"going": 0.24,
 		"high": 0.723,
-		"low": 0.486,
+		"low": 0.632,
 		"lintel": 0.2,
 		"open": true,
 		"wood": "rough"
 	},
 	"side_ramp": {
-		"_doc": "NEW: the workroom's side door 'at grade (a short ramp)' (Sean, #1171): a plank ramp from the door's sill down to the yard, 1 in 5 (a coffin on a hand truck), on two stringers notched over the sill and footed on a stone in the yard; cleats across it for the feet.",
+		"_doc": "The workroom's side door 'at grade (a short ramp)' (Sean, #1171): a plank ramp from the door's sill down to the yard, 1 in 5 (a coffin on a hand truck), on two stringers notched over the sill and footed on a stone in the yard; cleats across it for the feet. The hearse stands at its foot.",
 		"wall": "yard",
-		"at": 10.9,
+		"at": 10.36,
 		"width": 1.6,
-		"run": 3.952,
+		"run": 4.111,
 		"dir": "-x",
 		"wood": "rough"
 	},
@@ -319,22 +325,43 @@
 			"rect": [
 				0.1,
 				0.1,
-				9.654,
+				12.092,
 				15.14
 			],
 			"joists": "x",
 			"look": "wood:int_floor",
 			"openings": [
 				{
-					"id": "hatch",
+					"id": "trap",
 					"rect": [
-						3.33,
-						9.35,
-						6.39,
-						10.25
+						8.9,
+						8.2,
+						9.8,
+						10.5
 					],
 					"hatch": 2,
-					"_doc": "the cellar's hatch in the workroom floor, girder to girder (no tail joists), its two leaves standing open"
+					"shut": true,
+					"_doc": "#1857: the body room's trap over the cellar, a coffin's length along z, its two leaves shut flush in the floor (opened to lower a body on the hoist)"
+				},
+				{
+					"id": "stair",
+					"rect": [
+						10.94,
+						8.0,
+						11.74,
+						10.4
+					],
+					"_doc": "#1857: the cellar stair's well, boxed on its open side"
+				}
+			],
+			"blocking": [
+				{
+					"z": [
+						7.8,
+						7.94
+					],
+					"sole": true,
+					"_doc": "#1857: the sole the body room's and stock room's bearing walls stand on, over the west girder (the hotel's, #1220)"
 				}
 			]
 		},
@@ -345,7 +372,7 @@
 			"rect": [
 				0.02,
 				0.1,
-				9.734,
+				12.172,
 				15.14
 			],
 			"joists": "x",
@@ -354,27 +381,27 @@
 				{
 					"id": "scuttle",
 					"rect": [
-						7.0,
-						10.2,
-						7.8,
-						10.8
+						5.6,
+						10.4,
+						6.4,
+						11.0
 					],
 					"leaves": 1
 				}
 			],
 			"breaks": [
-				3.25,
-				6.47
+				4.3,
+				7.87
 			]
 		}
 	],
 	"summer_beams": [
 		{
-			"_doc": "the loft's joists break over two summer beams (6x10 cased in the ceiling) on the girders' lines: over the parlour's wall in front (it carries them there) and behind it on 4x4 posts standing through slots in the floor on the girders (between two joists, clear of the boards: their load on the girder, not the floor); one in the workroom, one by each partition, one let into the back wall",
+			"_doc": "the loft's joists break over two summer beams (6x10 cased in the ceiling) on the girders' lines: over the bearing partitions where they stand (the viewing room's wall; the body room's and stock room's), on 4x4 posts through slots in the floor on the girders elsewhere (one by the workroom's front wall, one in its middle, one in his room, one in the showroom), let into the back wall",
 			"id": "loft_e",
-			"x": 3.25,
+			"x": 4.3,
 			"z": [
-				5.4,
+				0.1,
 				15.14
 			],
 			"section": [
@@ -383,17 +410,17 @@
 			],
 			"posts": [
 				{
-					"z": 5.626,
+					"z": 6.438,
 					"girder": true,
 					"size": 0.1
 				},
 				{
-					"z": 8.874,
+					"z": 9.686,
 					"girder": true,
 					"size": 0.1
 				},
 				{
-					"z": 12.122,
+					"z": 13.34,
 					"girder": true,
 					"size": 0.1
 				},
@@ -405,7 +432,7 @@
 		},
 		{
 			"id": "loft_w",
-			"x": 6.47,
+			"x": 7.87,
 			"z": [
 				0.1,
 				15.14
@@ -420,22 +447,7 @@
 					0.1
 				],
 				{
-					"z": 3.19,
-					"girder": true,
-					"size": 0.1
-				},
-				{
-					"z": 5.626,
-					"girder": true,
-					"size": 0.1
-				},
-				{
-					"z": 8.874,
-					"girder": true,
-					"size": 0.1
-				},
-				{
-					"z": 12.122,
+					"z": 4.408,
 					"girder": true,
 					"size": 0.1
 				},
@@ -461,7 +473,7 @@
 				"rect": [
 					0.46,
 					7.855,
-					9.294,
+					11.732,
 					14.78
 				],
 				"y": [
@@ -474,7 +486,7 @@
 	},
 	"walls": [
 		{
-			"_doc": "The front, to the street: the false front's studs to its cornice; a pair of glazed doors (4 ft 6 in) under a transom into the showroom, a big window either side (black blinds half drawn; the sample coffin in the showroom's).",
+			"_doc": "The front, to the street: the false front's studs to its cornice; a pair of glazed doors (4 ft 6 in) under a transom into the showroom; the showroom's long window west of them (#1857/#1864: 3.1 m, its sill low, the coffins stood up behind the glass and a body laid out in front of them), a smaller one east of them; the viewing room's, its drapes drawn.",
 			"id": "front",
 			"line": [
 				[
@@ -482,7 +494,7 @@
 					0
 				],
 				[
-					9.754,
+					12.192,
 					0
 				]
 			],
@@ -497,13 +509,13 @@
 				{
 					"level": "ground",
 					"from": 0.1,
-					"to": 9.654,
+					"to": 12.092,
 					"finish": "boards"
 				},
 				{
 					"level": "upper",
 					"from": 0.1,
-					"to": 9.654,
+					"to": 12.092,
 					"finish": "rough"
 				}
 			],
@@ -511,7 +523,7 @@
 				{
 					"type": "door",
 					"level": "ground",
-					"at": 5.2,
+					"at": 6.95,
 					"width": 1.37,
 					"height": 2.67,
 					"glazed": true,
@@ -522,29 +534,39 @@
 				{
 					"type": "window",
 					"level": "ground",
-					"at": 1.65,
+					"at": 2.15,
 					"width": 1.52,
 					"height": 2.13,
 					"sill": 0.46,
 					"lights": 4,
 					"drawn": 0.85,
-					"_doc": "the parlour's window (its blinds drawn; #1794: its drapes drawn, `drawn` the share of its sky they keep out, RoomLight)"
+					"_doc": "the viewing room's window (its drapes drawn: the share of its sky they keep out, RoomLight)"
 				},
 				{
 					"type": "window",
 					"level": "ground",
-					"at": 7.95,
-					"width": 1.52,
+					"at": 5.25,
+					"width": 1.22,
 					"height": 2.13,
 					"sill": 0.46,
 					"lights": 4,
-					"_doc": "the showroom's window: the sample coffin on its stand; bare (Sean, #1806: coffins will stand up in it to show dead outlaws)"
+					"_doc": "the showroom's small window east of the doors"
+				},
+				{
+					"type": "window",
+					"level": "ground",
+					"at": 10.25,
+					"width": 3.1,
+					"height": 2.23,
+					"sill": 0.3,
+					"lights": 6,
+					"_doc": "the showroom's long window: the dead shown to the street (Sean, #1806, #1864)"
 				}
 			],
 			"ribbon": false
 		},
 		{
-			"_doc": "The back, to the back lot: his room's door and window; the loft's small window in the gable.",
+			"_doc": "The back, to the back lot: the stock room's door (goods in) and his room's window; the loft's small window in the gable.",
 			"id": "back",
 			"line": [
 				[
@@ -552,7 +574,7 @@
 					15.24
 				],
 				[
-					9.754,
+					12.192,
 					15.24
 				]
 			],
@@ -567,13 +589,13 @@
 				{
 					"level": "ground",
 					"from": 0.1,
-					"to": 9.654,
+					"to": 12.092,
 					"finish": "boards"
 				},
 				{
 					"level": "upper",
 					"from": 0.1,
-					"to": 9.654,
+					"to": 12.092,
 					"finish": "rough"
 				}
 			],
@@ -581,7 +603,7 @@
 				{
 					"type": "door",
 					"level": "ground",
-					"at": 1.6,
+					"at": 8.5,
 					"width": 0.86,
 					"height": 2.03,
 					"leaf": "inward"
@@ -589,7 +611,7 @@
 				{
 					"type": "window",
 					"level": "ground",
-					"at": 7.9,
+					"at": 3.0,
 					"width": 0.76,
 					"height": 1.37,
 					"sill": 0.84,
@@ -598,7 +620,7 @@
 				{
 					"type": "window",
 					"level": "upper",
-					"at": 4.877,
+					"at": 6.096,
 					"width": 0.61,
 					"height": 0.76,
 					"sill": 0.5,
@@ -609,7 +631,7 @@
 			"ribbon": false
 		},
 		{
-			"_doc": "The east side, to his yard: the parlour's window, the workroom's window and its wide side door (a pair of plank leaves, 5 ft) at the ramp's head, his room's window. The bulkhead against its foundation (`bulkhead`).",
+			"_doc": "The east side, to his yard: the viewing room's window (drapes drawn), the workroom's window and its wide side door (a pair of plank leaves, 5 ft) at the ramp's head, his room's window. The bulkhead against its foundation behind the ramp (`bulkhead`).",
 			"id": "yard",
 			"line": [
 				[
@@ -632,18 +654,18 @@
 				{
 					"level": "ground",
 					"from": 0.1,
-					"to": 5.45,
+					"to": 6.2,
 					"finish": "boards"
 				},
 				{
 					"level": "ground",
-					"from": 5.45,
-					"to": 11.95,
+					"from": 6.2,
+					"to": 11.9,
 					"finish": "boards"
 				},
 				{
 					"level": "ground",
-					"from": 11.95,
+					"from": 11.9,
 					"to": 15.14,
 					"finish": "boards"
 				},
@@ -658,18 +680,18 @@
 				{
 					"type": "window",
 					"level": "ground",
-					"at": 2.75,
+					"at": 3.0,
 					"width": 0.91,
 					"height": 1.83,
 					"sill": 0.66,
 					"lights": 4,
 					"drawn": 0.85,
-					"_doc": "the parlour's yard window (#1794: its drapes drawn)"
+					"_doc": "the viewing room's yard window (its drapes drawn)"
 				},
 				{
 					"type": "window",
 					"level": "ground",
-					"at": 7.0,
+					"at": 7.8,
 					"width": 0.91,
 					"height": 1.83,
 					"sill": 0.66,
@@ -678,7 +700,7 @@
 				{
 					"type": "door",
 					"level": "ground",
-					"at": 10.9,
+					"at": 10.36,
 					"width": 1.52,
 					"height": 2.29,
 					"leaves": 2,
@@ -697,15 +719,15 @@
 			"ribbon": false
 		},
 		{
-			"_doc": "The west side, to the junk alley: a window a room.",
+			"_doc": "The west side, to the junk alley: the showroom's window, the body room's (light over the trap), the stock room's.",
 			"id": "alley",
 			"line": [
 				[
-					9.754,
+					12.192,
 					0
 				],
 				[
-					9.754,
+					12.192,
 					15.24
 				]
 			],
@@ -720,18 +742,18 @@
 				{
 					"level": "ground",
 					"from": 0.1,
-					"to": 5.45,
+					"to": 6.2,
 					"finish": "boards"
 				},
 				{
 					"level": "ground",
-					"from": 5.45,
-					"to": 11.95,
+					"from": 6.2,
+					"to": 11.9,
 					"finish": "boards"
 				},
 				{
 					"level": "ground",
-					"from": 11.95,
+					"from": 11.9,
 					"to": 15.14,
 					"finish": "boards"
 				},
@@ -746,18 +768,18 @@
 				{
 					"type": "window",
 					"level": "ground",
-					"at": 1.8,
+					"at": 3.0,
 					"width": 0.76,
 					"height": 1.52,
 					"sill": 0.76,
 					"lights": 4,
 					"drawn": 0.3,
-					"_doc": "the showroom's alley window (#1794: drapes tied back, the blind a third down)"
+					"_doc": "the showroom's alley window (drapes tied back, the blind a third down)"
 				},
 				{
 					"type": "window",
 					"level": "ground",
-					"at": 8.2,
+					"at": 7.3,
 					"width": 0.91,
 					"height": 1.83,
 					"sill": 0.66,
@@ -776,16 +798,16 @@
 			"ribbon": false
 		},
 		{
-			"_doc": "the parlour's wall, on the east girder's line: it carries the loft's joists over the front rooms; its door near the back into the showroom",
-			"id": "parlour_w",
+			"_doc": "the viewing room's wall, on the east girder's line: it carries the loft's joists over the front rooms; its door at the back, behind the mourners' rows",
+			"id": "view_w",
 			"line": [
 				[
-					3.25,
+					4.3,
 					0.1
 				],
 				[
-					3.25,
-					5.4
+					4.3,
+					6.15
 				]
 			],
 			"partition": true,
@@ -804,95 +826,23 @@
 			"openings": [
 				{
 					"type": "door",
-					"at": 4.4,
+					"at": 5.25,
 					"width": 0.91,
 					"height": 2.13
 				}
 			]
 		},
 		{
-			"_doc": "the office's corner in the showroom's back (his desk, the counter in front of it)",
-			"id": "office_e",
-			"line": [
-				[
-					6.65,
-					3.0
-				],
-				[
-					6.65,
-					5.4
-				]
-			],
-			"partition": true,
-			"level": "ground",
-			"bearing": false,
-			"inside": [
-				{
-					"side": "-",
-					"finish": "boards"
-				},
-				{
-					"side": "+",
-					"finish": "boards"
-				}
-			],
-			"openings": [
-				{
-					"type": "door",
-					"at": 1.3,
-					"width": 0.81,
-					"height": 2.03,
-					"leaf": "outward"
-				}
-			]
-		},
-		{
-			"id": "office_f",
-			"line": [
-				[
-					6.7,
-					3.0
-				],
-				[
-					9.654,
-					3.0
-				]
-			],
-			"partition": true,
-			"level": "ground",
-			"bearing": false,
-			"inside": [
-				{
-					"side": "-",
-					"finish": "boards"
-				},
-				{
-					"side": "+",
-					"finish": "boards"
-				}
-			],
-			"openings": [
-				{
-					"type": "hatch",
-					"at": 1.6,
-					"width": 1.2,
-					"height": 0.9,
-					"sill": 1.0,
-					"_doc": "the office's window on the showroom: the order book's counter under it"
-				}
-			]
-		},
-		{
-			"_doc": "the workroom's front wall across the width: the parlour's door (a coffin's width) and the showroom's",
+			"_doc": "the workroom's front wall across the width: the viewing room's door and the showroom's, each a coffin's width",
 			"id": "work_f",
 			"line": [
 				[
 					0.1,
-					5.45
+					6.2
 				],
 				[
-					9.654,
-					5.45
+					12.092,
+					6.2
 				]
 			],
 			"partition": true,
@@ -911,29 +861,64 @@
 			"openings": [
 				{
 					"type": "door",
-					"at": 1.6,
+					"at": 3.1,
 					"width": 1.07,
 					"height": 2.13,
 					"leaf": "outward"
 				},
 				{
 					"type": "door",
-					"at": 4.9,
-					"width": 0.91,
+					"at": 6.5,
+					"width": 1.07,
 					"height": 2.13
 				}
 			]
 		},
 		{
-			"_doc": "#1646: the lumber room's partition across the workroom, on the yard side: plain boards on studs, rough both sides, an open doorway (no leaf: a coffin carried through) on the walk from the side door to the cellar's stair",
-			"id": "work_lumber",
+			"_doc": "the body room's wall, on the west girder's line (it carries the loft's joists): its door near the front, a coffin's width, from the workroom",
+			"id": "body_e",
 			"line": [
 				[
-					2.6,
-					5.5
+					7.87,
+					6.25
 				],
 				[
-					2.6,
+					7.87,
+					11.85
+				]
+			],
+			"partition": true,
+			"level": "ground",
+			"bearing": true,
+			"inside": [
+				{
+					"side": "-",
+					"finish": "boards"
+				},
+				{
+					"side": "+",
+					"finish": "boards"
+				}
+			],
+			"openings": [
+				{
+					"type": "door",
+					"at": 0.75,
+					"width": 1.07,
+					"height": 2.13
+				}
+			]
+		},
+		{
+			"_doc": "the back rooms' wall: his room's door from the workroom, the stock room's from the body room, clear of the trap",
+			"id": "work_b",
+			"line": [
+				[
+					0.1,
+					11.9
+				],
+				[
+					12.092,
 					11.9
 				]
 			],
@@ -952,64 +937,34 @@
 			],
 			"openings": [
 				{
-					"type": "arch",
-					"at": 4.3,
-					"width": 1.07,
-					"height": 2.13,
-					"_doc": "the doorway on the side door's walk to the stair (z 9.8)"
-				}
-			]
-		},
-		{
-			"_doc": "his room's wall",
-			"id": "work_b",
-			"line": [
-				[
-					0.1,
-					11.95
-				],
-				[
-					9.654,
-					11.95
-				]
-			],
-			"partition": true,
-			"level": "ground",
-			"bearing": false,
-			"inside": [
-				{
-					"side": "-",
-					"finish": "boards"
+					"type": "door",
+					"at": 5.4,
+					"width": 0.86,
+					"height": 2.03
 				},
 				{
-					"side": "+",
-					"finish": "boards"
-				}
-			],
-			"openings": [
-				{
 					"type": "door",
-					"at": 4.9,
+					"at": 9.9,
 					"width": 0.86,
 					"height": 2.03
 				}
 			]
 		},
 		{
-			"_doc": "NEW: the cellar's cross wall between the coffin store and the back rooms, of planks on studs from the flags to the girders (it carries both where it crosses them); the embalming room's door",
-			"id": "cel_cross",
+			"_doc": "his room | the stock room, on the west girder's line",
+			"id": "back_x",
 			"line": [
 				[
-					0.47,
-					11.1
+					7.87,
+					11.95
 				],
 				[
-					9.284,
-					11.1
+					7.87,
+					15.14
 				]
 			],
 			"partition": true,
-			"level": "cellar",
+			"level": "ground",
 			"bearing": true,
 			"inside": [
 				{
@@ -1021,73 +976,28 @@
 					"finish": "boards"
 				}
 			],
-			"openings": [
-				{
-					"type": "door",
-					"at": 4.6,
-					"width": 0.91,
-					"height": 1.98
-				}
-			]
-		},
-		{
-			"_doc": "NEW: the ice room's wall under the east girder (it carries it): planked both sides, sawdust packed between, the thick door (`thick`) of two layers of planks",
-			"id": "cel_ice",
-			"line": [
-				[
-					3.25,
-					11.15
-				],
-				[
-					3.25,
-					14.77
-				]
-			],
-			"partition": true,
-			"level": "cellar",
-			"bearing": true,
-			"inside": [
-				{
-					"side": "-",
-					"finish": "boards"
-				},
-				{
-					"side": "+",
-					"finish": "boards"
-				}
-			],
-			"openings": [
-				{
-					"type": "door",
-					"at": 1.4,
-					"width": 0.86,
-					"height": 1.98,
-					"thick": 0.1,
-					"leaf": "outward",
-					"hinge": "end"
-				}
-			]
+			"openings": []
 		}
 	],
 	"stairs": [
 		{
-			"_doc": "his room's back step: three risers to the back lot",
+			"_doc": "the stock room's back step: three risers to the back lot",
 			"id": "back",
 			"head": [
-				1.0,
+				8.5,
 				16.14
 			],
 			"dir": "-z",
 			"width": 1.2,
-			"from": 0.561,
+			"from": 0.586,
 			"to": 1.15,
 			"risers": 3,
 			"going": 0.28,
 			"wood": "painted_white",
 			"stoop": [
-				1.0,
+				7.9,
 				15.24,
-				2.2,
+				9.1,
 				16.14
 			],
 			"ground_block": true
@@ -1105,56 +1015,67 @@
 			"id": "showroom",
 			"level": "ground",
 			"rect": [
-				3.35,
+				4.35,
 				0.1,
-				9.654,
-				5.4
+				12.092,
+				6.15
 			],
-			"use": "coffins and caskets on trestles for the bereaved to choose, chairs; his office in its back corner (the desk, the order book on the counter under the office's window); furniture for sale"
+			"use": "#1857: the dead shown to the street in its long window (coffins stood up, a body laid out); coffins and caskets on trestles for the bereaved to choose, from a pine box to a fine casket; his desk in its back corner; a settee for the families"
 		},
 		{
-			"id": "parlour",
+			"id": "viewing",
 			"level": "ground",
 			"rect": [
 				0.1,
 				0.1,
-				3.15,
-				5.4
+				4.25,
+				6.15
 			],
-			"use": "the dead laid out for viewing in an open coffin on a draped bier, chairs round the walls for the mourners, the blinds drawn, one lamp"
+			"use": "#1857: the dead laid out for viewing in an open coffin on a draped bier at the room's middle, a walk all round it; chairs along both walls and two rows behind; the drapes drawn, one lamp and the candles"
 		},
 		{
 			"id": "workroom",
 			"level": "ground",
 			"rect": [
-				2.7,
-				5.5,
-				9.654,
-				11.9
+				0.1,
+				6.25,
+				7.82,
+				11.85
 			],
-			"use": "coffins built: the long bench and its vise, planks, a coffin half made on trestles, the glue pot on the stove; the cellar's hatch"
+			"use": "coffins built: the long bench and its vise, planks, a coffin half made on trestles, the glue pot on the stove; the side door to the yard and its ramp (coffins and the dead in and out)"
 		},
 		{
-			"id": "lumber_room",
+			"id": "body_room",
 			"level": "ground",
 			"rect": [
-				0.1,
-				5.5,
-				2.5,
-				11.9
+				7.92,
+				6.25,
+				10.81,
+				11.85
 			],
-			"use": "#1646: his stock behind a board partition: coffin boards on bearers, the coffin rack with finished coffins on it, boards leant on the walls; the side door to the yard and its ramp (coffins out that way), the walk through to the cellar's stair"
+			"use": "#1857: the trap in its floor, the hoist's block over it on the loft's joists, a body lowered to the cellar and a coffin brought up; the cellar stair boxed along its alley wall"
 		},
 		{
-			"id": "back_room",
+			"id": "stock_room",
 			"level": "ground",
 			"rect": [
-				0.1,
-				12.0,
-				9.654,
+				7.92,
+				11.95,
+				12.092,
 				15.14
 			],
-			"use": "his room: his bed, a stove, a table and chair, his clothes on pegs; the back door"
+			"use": "#1857: his stock: coffins made up on a rack, boards; the back door (goods in from the back lot)"
+		},
+		{
+			"id": "his_room",
+			"level": "ground",
+			"rect": [
+				0.1,
+				11.95,
+				7.82,
+				15.14
+			],
+			"use": "his room: his bed, a stove, a table and chair, his clothes on pegs"
 		},
 		{
 			"id": "loft",
@@ -1162,87 +1083,73 @@
 			"rect": [
 				0.1,
 				0.1,
-				9.654,
+				12.092,
 				15.14
 			],
 			"use": "coffin boards seasoning on bearers; a place to look over the yard from the back window"
 		},
 		{
-			"id": "coffin_store",
+			"id": "cellar",
 			"level": "cellar",
 			"rect": [
 				0.47,
 				7.845,
-				9.284,
-				11.05
-			],
-			"use": "coffins stacked on racks, a child's among them; a body under a sheet on a board; the safety coffin; the stair's foot and the bulkhead's passage; the photographer's posing stand by the stair"
-		},
-		{
-			"id": "embalming",
-			"level": "cellar",
-			"rect": [
-				3.3,
-				11.15,
-				9.284,
+				11.722,
 				14.77
 			],
-			"use": "the embalming table (zinc-lined, sloped to its drain, a pail under it), the cooling board on trestles, the hand pump, tubes and jars, the carboys of fluid, shrouds on a shelf"
-		},
-		{
-			"id": "ice_room",
-			"level": "cellar",
-			"rect": [
-				0.47,
-				11.15,
-				3.2,
-				14.77
-			],
-			"use": "ice blocks packed in sawdust in a plank bin, the corpse cooler on trestles; the thick door shut on it"
+			"use": "#1857: one room: the embalming table in its middle under the lamp, a walk all round it; the stair's foot and the trap's landing at its west end, the bulkhead's passage in its east wall; along the walls the coffin rack, the ice bin and the corpse cooler, the cooling board, the fluids and shrouds, the safety coffin"
 		}
 	],
+	"well_rails": [
+		[
+			[
+				10.86,
+				8.0
+			],
+			[
+				10.86,
+				10.46
+			]
+		],
+		[
+			[
+				10.86,
+				10.46
+			],
+			[
+				12.042,
+				10.46
+			]
+		]
+	],
 	"use_points": [
-		{
-			"id": "counter",
-			"use": "serve",
-			"who": "undertaker",
-			"at": [
-				7.4,
-				1.15,
-				3.45
-			],
-			"look": [
-				7.4,
-				2.0
-			],
-			"_doc": "in the office at the counter under its window: the order book"
-		},
 		{
 			"id": "desk",
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				8.45,
+				11.3,
 				1.15,
-				4.4
+				4.95
 			],
 			"look": [
-				9.6,
-				4.4
-			]
+				11.3,
+				6.0
+			],
+			"_doc": "at his desk in the showroom's back corner"
 		},
 		{
 			"id": "choose",
 			"use": "buy",
 			"who": "anyone",
 			"at": [
-				5.4,
+				6.2,
 				1.15,
-				2.0
+				3.3
 			],
 			"look": [
-				4.4,
-				2.0
+				5.3,
+				3.3
 			],
 			"_doc": "the bereaved among the coffins"
 		},
@@ -1251,60 +1158,14 @@
 			"use": "watch",
 			"who": "anyone",
 			"at": [
-				7.95,
+				6.95,
 				1.15,
-				0.75
+				0.9
 			],
 			"look": [
-				7.95,
+				6.95,
 				-8.0
 			]
-		},
-		{
-			"id": "mourn_2",
-			"use": "sit",
-			"who": "anyone",
-			"prop": "chair_3",
-			"at": [
-				2.75,
-				1.15,
-				1.0
-			],
-			"look": [
-				1.6,
-				2.8
-			]
-		},
-		{
-			"id": "view",
-			"use": "stand",
-			"who": "anyone",
-			"at": [
-				2.5,
-				1.15,
-				3.3
-			],
-			"look": [
-				1.6,
-				3.0
-			],
-			"_doc": "beside the bier"
-		},
-		{
-			"id": "mourn_1",
-			"use": "sit",
-			"who": "anyone",
-			"prop": "chair_4",
-			"at": [
-				0.55,
-				1.15,
-				1.2
-			],
-			"look": [
-				1.6,
-				2.8
-			],
-			"_doc": "the parlour's chairs round the walls (#1794: its chair, by the yard wall)"
 		},
 		{
 			"id": "families",
@@ -1312,60 +1173,93 @@
 			"who": "anyone",
 			"prop": "settee",
 			"at": [
-				9.05,
+				4.95,
 				1.15,
-				1.72
+				1.45
 			],
 			"look": [
-				7.3,
-				1.35
+				6.5,
+				1.45
 			],
-			"_doc": "#1794: on the settee by the alley window, the open casket a metre before it (lengthways, so there's room for their knees)"
+			"_doc": "on the settee against the viewing room's wall"
+		},
+		{
+			"id": "view",
+			"use": "stand",
+			"who": "anyone",
+			"at": [
+				3.1,
+				1.15,
+				2.6
+			],
+			"look": [
+				2.2,
+				2.6
+			],
+			"_doc": "beside the bier"
+		},
+		{
+			"id": "mourn_1",
+			"use": "sit",
+			"who": "anyone",
+			"prop": "chair_w1",
+			"at": [
+				0.4,
+				1.15,
+				1.0
+			],
+			"look": [
+				2.2,
+				2.6
+			],
+			"_doc": "the chairs along the viewing room's walls"
+		},
+		{
+			"id": "mourn_2",
+			"use": "sit",
+			"who": "anyone",
+			"prop": "row1_2",
+			"at": [
+				1.6,
+				1.15,
+				4.95
+			],
+			"look": [
+				2.2,
+				2.6
+			],
+			"_doc": "a chair in the first row behind the coffin"
 		},
 		{
 			"id": "bench",
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				7.378,
+				2.0,
 				1.15,
-				7.602
+				9.2
 			],
 			"look": [
-				7.22,
-				6.583
+				2.0,
+				8.4
 			],
 			"tool": "bench",
-			"_doc": "planing at the long bench, out in the workroom (#1675: off the front wall; west of the middle, clear of the carcass's east trestle)"
-		},
-		{
-			"id": "lid",
-			"use": "work",
-			"who": "undertaker",
-			"at": [
-				3.2,
-				1.15,
-				7.6
-			],
-			"look": [
-				3.9,
-				7.6
-			]
+			"_doc": "planing at the long bench, out in the workroom"
 		},
 		{
 			"id": "carcass",
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				7.3,
+				6.75,
 				1.15,
-				9.1
+				8.6
 			],
 			"look": [
-				7.3,
-				8.35
+				5.9,
+				8.6
 			],
-			"_doc": "fitting the carcass on the trestles in front of the bench (#1520; #1552: moved with them, from its far side; #1692: with them 0.7 m back)"
+			"_doc": "fitting the coffin half made on its trestles"
 		},
 		{
 			"id": "side_door",
@@ -1374,12 +1268,42 @@
 			"at": [
 				1.0,
 				1.15,
-				9.6
+				10.36
 			],
 			"look": [
 				-6.0,
-				10.9
+				10.36
 			]
+		},
+		{
+			"id": "trap",
+			"use": "work",
+			"who": "undertaker",
+			"at": [
+				9.35,
+				1.15,
+				7.6
+			],
+			"look": [
+				9.35,
+				9.4
+			],
+			"_doc": "#1857: at the trap's end, the hoist's fall in his hands"
+		},
+		{
+			"id": "stock",
+			"use": "work",
+			"who": "undertaker",
+			"at": [
+				10.6,
+				1.15,
+				13.3
+			],
+			"look": [
+				10.6,
+				14.35
+			],
+			"_doc": "#1857: at the stock rack, a coffin off it for the hearse"
 		},
 		{
 			"id": "eat",
@@ -1387,13 +1311,13 @@
 			"who": "undertaker",
 			"prop": "chair",
 			"at": [
-				6.9,
+				3.5,
 				1.15,
-				12.95
+				12.55
 			],
 			"look": [
-				6.9,
-				13.8
+				3.5,
+				13.2
 			]
 		},
 		{
@@ -1401,13 +1325,13 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				5.6,
+				5.0,
 				1.15,
-				13.85
+				13.95
 			],
 			"look": [
-				5.6,
-				15.1
+				5.0,
+				15.0
 			]
 		},
 		{
@@ -1416,12 +1340,12 @@
 			"who": "undertaker",
 			"prop": "bed",
 			"at": [
-				8.6,
+				1.3,
 				1.15,
-				14.55
+				14.6
 			],
 			"look": [
-				8.6,
+				1.3,
 				13.0
 			]
 		},
@@ -1430,12 +1354,12 @@
 			"use": "stand",
 			"who": "anyone",
 			"at": [
-				4.877,
+				6.1,
 				4.76,
 				7.5
 			],
 			"look": [
-				4.877,
+				6.1,
 				3.0
 			]
 		},
@@ -1444,12 +1368,12 @@
 			"use": "shoot",
 			"who": "anyone",
 			"at": [
-				4.877,
+				6.1,
 				4.76,
 				14.6
 			],
 			"look": [
-				4.877,
+				6.1,
 				30.0
 			]
 		},
@@ -1458,28 +1382,28 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				2.0,
+				4.6,
 				-1.52,
-				8.95
+				9.75
 			],
 			"look": [
-				2.0,
-				10.1
+				4.6,
+				8.6
 			],
-			"_doc": "at the coffin racks (#1487: the rack 1.4 deep, its front at 9.39)"
+			"_doc": "at the coffin rack on the cellar's front wall"
 		},
 		{
 			"id": "stair_foot",
 			"use": "stand",
 			"who": "anyone",
 			"at": [
-				6.8,
+				11.34,
 				-1.52,
-				9.8
+				11.2
 			],
 			"look": [
-				5.0,
-				9.8
+				6.1,
+				11.43
 			]
 		},
 		{
@@ -1487,28 +1411,28 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				5.8,
+				6.1,
 				-1.52,
-				11.85
+				10.85
 			],
 			"look": [
-				5.8,
-				12.45
+				6.1,
+				11.43
 			],
-			"_doc": "at the embalming table's side (#1721: the table turned across the room)"
+			"_doc": "at the embalming table's side"
 		},
 		{
 			"id": "cool",
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				4.4,
+				3.0,
 				-1.52,
-				13.55
+				13.7
 			],
 			"look": [
-				4.4,
-				14.5
+				3.0,
+				14.4
 			]
 		},
 		{
@@ -1516,26 +1440,26 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				1.8,
+				1.9,
 				-1.52,
-				12.2
+				9.6
 			],
 			"look": [
-				1.8,
-				13.5
+				0.95,
+				9.6
 			],
 			"_doc": "at the ice bin"
 		}
 	],
 	"lamps": {
-		"_doc": "kit lamps hung on the walls, a room each (#824), lit by the clock; in the cellar a lamp each room on its plank walls (the sheet's hanging iron lantern waits for the props, #1174's next step): those a player stands in cast shadows",
+		"_doc": "kit lamps hung on the walls, a room each (#824), lit by the clock; in the cellar (#1857: one room) three on its stone walls (`inset`: their backs on the stone's face, 0.4 m in from the wall's line): those a player stands in cast shadows",
 		"kit": [
 			{
 				"room": "showroom",
 				"kit": "reflector_lamp",
 				"wall": "alley",
 				"level": "ground",
-				"at": 3.6,
+				"at": 4.6,
 				"height": 1.55,
 				"energy": 1.3,
 				"reach": 7.0,
@@ -1546,11 +1470,26 @@
 				]
 			},
 			{
-				"room": "parlour",
+				"room": "showroom",
+				"kit": "reflector_lamp",
+				"wall": "view_w",
+				"side": "+",
+				"level": "ground",
+				"at": 3.3,
+				"height": 1.6,
+				"energy": 1.0,
+				"reach": 6.0,
+				"lit": [
+					17,
+					22
+				]
+			},
+			{
+				"room": "viewing",
 				"kit": "reflector_lamp",
 				"wall": "yard",
 				"level": "ground",
-				"at": 4.2,
+				"at": 4.6,
 				"height": 1.75,
 				"energy": 0.6,
 				"reach": 5.0,
@@ -1559,14 +1498,14 @@
 					16,
 					6
 				],
-				"_doc": "the one lamp kept lit by the dead all night (#1794: turned low, 0.9 to 0.6: the candles at the head do the rest); #1502: on the yard wall past the coffin's foot, the mourners' side, over it (on the parlour's inner wall at 2.6 it stood behind the open coffin from the room, and the coffin's side and inside were black)"
+				"_doc": "the one lamp kept lit by the dead all night, turned low, past the coffin's foot on the mourners' side"
 			},
 			{
 				"room": "workroom",
 				"kit": "reflector_lamp",
-				"wall": "alley",
+				"wall": "yard",
 				"level": "ground",
-				"at": 6.3,
+				"at": 8.8,
 				"height": 1.6,
 				"energy": 1.4,
 				"reach": 8.0,
@@ -1579,26 +1518,42 @@
 			{
 				"room": "workroom",
 				"kit": "reflector_lamp",
-				"wall": "work_lumber",
-				"side": "+",
+				"wall": "body_e",
+				"side": "-",
 				"level": "ground",
-				"at": 3.0,
+				"at": 3.4,
 				"height": 1.6,
 				"energy": 1.0,
 				"reach": 6.0,
 				"lit": [
 					17,
 					21
-				],
-				"_doc": "#1646: on the lumber room's partition (it hung on the yard wall, behind it now)"
+				]
 			},
 			{
-				"room": "lumber_room",
+				"room": "body_room",
 				"kit": "reflector_lamp",
-				"wall": "yard",
+				"wall": "body_e",
+				"side": "+",
 				"level": "ground",
-				"at": 8.5,
+				"at": 3.9,
 				"height": 1.6,
+				"energy": 0.9,
+				"reach": 5.0,
+				"shadows": true,
+				"lit": [
+					17,
+					21
+				]
+			},
+			{
+				"room": "stock_room",
+				"kit": "reflector_lamp",
+				"wall": "back_x",
+				"side": "+",
+				"level": "ground",
+				"at": 1.5,
+				"height": 1.5,
 				"energy": 0.6,
 				"reach": 4.0,
 				"lit": [
@@ -1607,12 +1562,12 @@
 				]
 			},
 			{
-				"room": "back_room",
+				"room": "his_room",
 				"kit": "reflector_lamp",
 				"wall": "work_b",
 				"side": "+",
 				"level": "ground",
-				"at": 7.6,
+				"at": 3.0,
 				"height": 1.5,
 				"energy": 0.9,
 				"lit": [
@@ -1621,30 +1576,30 @@
 				]
 			},
 			{
-				"room": "coffin_store",
+				"room": "cellar",
 				"kit": "reflector_lamp",
-				"wall": "cel_cross",
-				"side": "-",
+				"wall": "yard",
 				"level": "cellar",
-				"at": 3.6,
+				"at": 11.6,
 				"height": 1.5,
-				"energy": 1.0,
+				"inset": 0.4,
+				"energy": 0.9,
 				"reach": 6.0,
 				"shadows": true,
 				"lit": [
 					0,
 					24
 				],
-				"_doc": "#1190: past the coffin rack's end (at 1.8 the rack, 1.55 m high, stood in front of it and the store was black)"
+				"_doc": "over the cooler, by the bulkhead's passage"
 			},
 			{
-				"room": "embalming",
+				"room": "cellar",
 				"kit": "reflector_lamp",
-				"wall": "cel_cross",
-				"side": "+",
+				"wall": "back",
 				"level": "cellar",
-				"at": 6.3,
+				"at": 6.1,
 				"height": 1.2,
+				"inset": 0.4,
 				"energy": 0.95,
 				"reach": 5.5,
 				"shadows": true,
@@ -1653,24 +1608,24 @@
 					24
 				],
 				"smoky": 0.7,
-				"_doc": "#1187: hung low over the work, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the boards over it (#1721: to be turned down once the lantern over the table is back, #1741)"
+				"_doc": "#1187: hung low behind the table, the wick high and smoking: a deeper flame, a halo in the cellar's air and soot up the stone over it"
 			},
 			{
-				"room": "ice_room",
+				"room": "cellar",
 				"kit": "reflector_lamp",
-				"wall": "cel_ice",
-				"side": "-",
+				"wall": "alley",
 				"level": "cellar",
-				"at": 2.6,
+				"at": 12.3,
 				"height": 1.5,
-				"energy": 0.7,
-				"reach": 4.0,
+				"inset": 0.4,
+				"energy": 0.8,
+				"reach": 5.5,
 				"shadows": true,
 				"lit": [
 					0,
 					24
 				],
-				"_doc": "#1502: shadowed: unshadowed its bin and cooler stood on the floor with no shadow under them"
+				"_doc": "at the stair's foot"
 			}
 		]
 	},
@@ -1716,24 +1671,24 @@
 	},
 	"outbuildings": [
 		{
-			"_doc": "NEW: the hearse shed at the yard's back, board and batten on a light frame (posts, girts, rafters), a gable roof, open-floored on the yard's dirt; wide double doors to the yard (standing open) for the box hearse, a stall on its west side for the hearse horse behind a plank side (Sean, #1171: 'a glass-sided box hearse, a stall'). The hearse itself is a prop (the next step).",
+			"_doc": "The hearse shed at the yard's back, board and batten on a light frame (posts, girts, rafters), a gable roof, open-floored on the yard's dirt; wide double doors to the yard (standing open) on the gate's line for the box hearse, a stall on its west side for the hearse horses behind a plank side (Sean, #1171: 'a glass-sided box hearse, a stall'; #1857: 5.6 m wide, was 6.6).",
 			"kind": "shed",
 			"id": "hearse_shed",
 			"rect": [
-				-11.7,
+				-9.26,
 				12.0,
-				-5.1,
+				-3.7,
 				17.6
 			],
 			"eave": 2.9,
 			"pitch": 30.0,
 			"door": {
-				"at": -9.4,
+				"at": -6.96,
 				"width": 2.6,
 				"height": 2.5
 			},
 			"stall": {
-				"x": -6.75,
+				"x": -5.5,
 				"z": [
 					13.0,
 					17.4
@@ -1742,7 +1697,7 @@
 			"wood": "rough",
 			"ground": [
 				0.344,
-				0.57
+				0.565
 			]
 		}
 	],
@@ -1840,7 +1795,7 @@
 					"age": "few",
 					"role": "wall"
 				},
-				"_why": "#1707: the workroom's walls whitewash-white on wide plain boards of mixed widths, as Sean's reference (the lumber room's partition too: it was rough dark boards, #1646, and killed the bounce)"
+				"_why": "#1707: the workroom's walls whitewash-white on wide plain boards of mixed widths, as Sean's reference (the body room's walls and the stair's box too, #1857)"
 			}
 		},
 		"surfaces": [
@@ -1861,16 +1816,8 @@
 				"inside_work"
 			],
 			[
-				"work_lumber/",
+				"body_e/",
 				"inside_work"
-			],
-			[
-				"cel_cross/",
-				"rough"
-			],
-			[
-				"cel_ice/",
-				"rough"
 			],
 			[
 				"bulkhead/",
@@ -2015,38 +1962,38 @@
 		}
 	},
 	"dressing": {
-		"_doc": "His furniture and props, placed by the building's own build (SpecBuilding._dressing, PropDressing). U0: what the kit already had (his desk, bed, stoves, table and chair, the mourners' bench). U1: the trade's own, the prop lab's batch (#1181, tools/props/undertaker.py, refs experiments/prop_lab/undertaker/README.md): coffins on trestles and racks, the bier and its drape, the bench and tool rack, the embalming table, pump, carboys, shelves, cooling board, ice bin and corpse cooler, the safety coffin, the posing stand, the hair wreath, the lantern, the box hearse and the stall's harness. U6 (#1503): the rooms dressed dense: chairs, a side table, a mourning card and flowers in the parlour; the instruments, bottles, linen, pails and a carboy in the embalming room; the ice tools, wet sawdust and meltwater; the rack's third tier, a floor stack, leant lids, boards and shavings in the coffin store. U7 (#1506): the front rooms dressed dense: the order counter, book and chair, the price board, the sample board of trimmings, linens, sawdust in the showroom; a coffin half made in its clamps, clamps on the wall, boards, shavings, a nail keg, a pine coffin made up in the workroom (#1646: the boards, the pine coffins on a coffin rack and more boards in the lumber room behind its partition). U10 (#1520): a coffin's carcass on trestles in the workroom's middle, shavings round it; the tool rack baked. U11 (#1540): shavings in drifts under the work and against the walls, a board ripped on a saw horse, a second stack of boards, a broom. U12 (#1547): the floor's litter between the works, shavings, offcuts and a dropped board. U13 (#1552): the work pulled together round the bench, the carcass and the saw horse in front of and behind it, a child's coffin on the bench. U22 (#1794): each front room dressed for what it is: the showroom selling (a range of coffins from a pine box to a rosewood casket shown open, the catalogue on its stand, his cards, a settee, side table and lamp for the families, drapes tied back), the viewing room in grief (drapes drawn, crepe over its door, a wreath, candles at the coffin's head, more chairs).",
+		"_doc": "#1857 (Sean's plan B, #1864): the BLOCKOUT: U0 the furniture and the viewing room's chairs, U1 the trade's working pieces where plan B puts them, for the walk-through Sean asked for before any dressing. The prop lab's U0-U22 (every small thing) are in experiments/building_lab/undertaker/replan/old_dressing_u22.py, in the old plan's coordinates, to be re-placed after it.",
 		"batches": {
 			"U0": [
 				{
 					"id": "desk",
 					"kit": "roll_top_desk",
 					"at": [
-						9.25,
+						11.3,
 						0.0,
-						4.4
+						5.75
 					],
-					"facing": 270,
-					"use": "his desk in the office"
+					"facing": 180,
+					"use": "his desk in the showroom's back corner"
 				},
 				{
-					"id": "mourners",
-					"kit": "wall_bench",
+					"id": "settee",
+					"kit": "settee",
 					"at": [
-						0.35,
+						4.75,
 						0.0,
-						3.2
+						1.45
 					],
 					"facing": 90,
-					"use": "the mourners' bench along the yard wall"
+					"use": "a settee for the families, against the viewing room's wall"
 				},
 				{
 					"id": "bed",
 					"kit": "plank_bed",
 					"at": [
-						8.6,
+						1.3,
 						0.0,
-						14.55
+						14.6
 					],
 					"facing": 90,
 					"use": "his bed along the back wall"
@@ -2055,7 +2002,7 @@
 					"id": "cookstove",
 					"kit": "cookstove",
 					"at": [
-						5.6,
+						5.0,
 						0.0,
 						14.6
 					],
@@ -2071,9 +2018,9 @@
 						0.6
 					],
 					"at": [
-						6.9,
+						3.5,
 						0.0,
-						13.6
+						13.2
 					],
 					"facing": 0
 				},
@@ -2081,270 +2028,387 @@
 					"id": "chair",
 					"kit": "chair",
 					"at": [
-						6.9,
+						3.5,
 						0.0,
-						12.95
+						12.55
 					],
 					"facing": 0
+				},
+				{
+					"id": "chair_w1",
+					"kit": "chair",
+					"at": [
+						0.35,
+						0.0,
+						1.0
+					],
+					"facing": 90
+				},
+				{
+					"id": "chair_e1",
+					"kit": "chair",
+					"at": [
+						3.95,
+						0.0,
+						1.0
+					],
+					"facing": 270
+				},
+				{
+					"id": "chair_w2",
+					"kit": "chair",
+					"at": [
+						0.35,
+						0.0,
+						1.65
+					],
+					"facing": 90
+				},
+				{
+					"id": "chair_e2",
+					"kit": "chair",
+					"at": [
+						3.95,
+						0.0,
+						1.65
+					],
+					"facing": 270
+				},
+				{
+					"id": "chair_w3",
+					"kit": "chair",
+					"at": [
+						0.35,
+						0.0,
+						2.3
+					],
+					"facing": 90
+				},
+				{
+					"id": "chair_e3",
+					"kit": "chair",
+					"at": [
+						3.95,
+						0.0,
+						2.3
+					],
+					"facing": 270
+				},
+				{
+					"id": "chair_w4",
+					"kit": "chair",
+					"at": [
+						0.35,
+						0.0,
+						2.95
+					],
+					"facing": 90
+				},
+				{
+					"id": "chair_e4",
+					"kit": "chair",
+					"at": [
+						3.95,
+						0.0,
+						2.95
+					],
+					"facing": 270
+				},
+				{
+					"id": "chair_w5",
+					"kit": "chair",
+					"at": [
+						0.35,
+						0.0,
+						3.6
+					],
+					"facing": 90
+				},
+				{
+					"id": "chair_e5",
+					"kit": "chair",
+					"at": [
+						3.95,
+						0.0,
+						3.6
+					],
+					"facing": 270
+				},
+				{
+					"id": "row1_1",
+					"kit": "chair",
+					"at": [
+						0.7,
+						0.0,
+						4.95
+					],
+					"facing": 180
+				},
+				{
+					"id": "row1_2",
+					"kit": "chair",
+					"at": [
+						1.6,
+						0.0,
+						4.95
+					],
+					"facing": 180
+				},
+				{
+					"id": "row1_3",
+					"kit": "chair",
+					"at": [
+						2.5,
+						0.0,
+						4.95
+					],
+					"facing": 180
+				},
+				{
+					"id": "row2_1",
+					"kit": "chair",
+					"at": [
+						0.7,
+						0.0,
+						5.6
+					],
+					"facing": 180
+				},
+				{
+					"id": "row2_2",
+					"kit": "chair",
+					"at": [
+						1.6,
+						0.0,
+						5.6
+					],
+					"facing": 180
+				},
+				{
+					"id": "row2_3",
+					"kit": "chair",
+					"at": [
+						2.5,
+						0.0,
+						5.6
+					],
+					"facing": 180
 				}
 			],
 			"U1": [
 				{
-					"id": "bier",
-					"kit": "bier",
+					"id": "window_1",
+					"kit": "coffin_hex",
 					"at": [
-						1.6,
-						0.0,
-						2.9
-					],
-					"facing": 90,
-					"use": "the parlour's bier, its black drape"
-				},
-				{
-					"id": "bier_coffin",
-					"kit": "coffin_hex_open",
-					"at": [
-						1.6,
-						0.59,
-						2.9
-					],
-					"facing": 90,
-					"use": "the coffin open for viewing (nobody in it)"
-				},
-				{
-					"id": "wreath",
-					"kit": "hair_wreath",
-					"at": [
-						3.19,
-						1.5,
-						2.0
+						9.25,
+						1.157,
+						1.45
 					],
 					"facing": 270,
-					"use": "a hair wreath under glass on the parlour's wall"
+					"tilt": 80.0,
+					"use": "stood up in the window"
+				},
+				{
+					"id": "window_2",
+					"kit": "coffin_rect",
+					"at": [
+						10.25,
+						1.275,
+						1.45
+					],
+					"facing": 270,
+					"tilt": 80.0
+				},
+				{
+					"id": "window_3",
+					"kit": "coffin_pine",
+					"at": [
+						11.25,
+						1.157,
+						1.45
+					],
+					"facing": 270,
+					"tilt": 80.0
+				},
+				{
+					"id": "window_body",
+					"kit": "sheeted_board",
+					"at": [
+						10.25,
+						0.0,
+						0.45
+					],
+					"facing": 0,
+					"use": "a body laid out under a sheet, shown to the street"
 				},
 				{
 					"id": "display_1",
 					"kit": "trestles",
 					"at": [
-						4.3,
+						5.35,
 						0.0,
-						2.2
+						3.4
 					],
 					"facing": 90
 				},
 				{
 					"id": "display_1_coffin",
-					"kit": "coffin_rect",
+					"kit": "coffin_pine",
 					"at": [
-						4.3,
+						5.35,
 						0.56,
-						2.2
+						3.4
 					],
 					"facing": 90,
-					"use": "a casket on its trestles"
+					"use": "the plainest: a pine box"
 				},
 				{
 					"id": "display_2",
 					"kit": "trestles",
 					"at": [
-						6.0,
+						9.2,
 						0.0,
-						1.5
+						3.4
 					],
 					"facing": 90
 				},
 				{
 					"id": "display_2_coffin",
-					"kit": "coffin_pine",
+					"kit": "coffin_hex",
 					"at": [
-						6.0,
+						9.2,
 						0.56,
-						1.5
+						3.4
 					],
 					"facing": 90,
-					"use": "the plainest: a pine box on its trestles"
+					"use": "a stained coffin"
 				},
 				{
 					"id": "display_3",
-					"kit": "trestles_short",
+					"kit": "trestles",
 					"at": [
-						8.95,
+						10.6,
 						0.0,
-						0.7
+						3.4
 					],
-					"facing": 0
+					"facing": 90
 				},
 				{
 					"id": "display_3_coffin",
-					"kit": "coffin_child",
+					"kit": "casket_open",
 					"at": [
-						8.95,
+						10.6,
 						0.56,
-						0.7
+						3.4
 					],
-					"facing": 0,
-					"use": "a child's coffin, white, by the window"
+					"facing": 90,
+					"use": "the best: a casket shown open"
+				},
+				{
+					"id": "bier",
+					"kit": "bier",
+					"at": [
+						2.175,
+						0.0,
+						2.6
+					],
+					"facing": 90,
+					"use": "the viewing room's bier, its black drape"
+				},
+				{
+					"id": "bier_coffin",
+					"kit": "coffin_hex_open",
+					"at": [
+						2.175,
+						0.59,
+						2.6
+					],
+					"facing": 90,
+					"use": "the coffin open for viewing"
 				},
 				{
 					"id": "bench",
 					"kit": "workbench",
 					"at": [
-						7.55,
+						2.0,
 						0.0,
-						6.85
-					],
-					"facing": 6.0,
-					"use": "his long bench with its vise, standing out in the workroom (#1675; it stood against the front wall at z 5.92)"
-				},
-				{
-					"id": "tool_rack",
-					"kit": "tool_rack",
-					"at": [
-						7.8,
-						1.85,
-						5.535
+						8.4
 					],
 					"facing": 0,
-					"use": "his saws, planes and square on the wall over the bench"
+					"use": "his long bench with its vise, out in the workroom"
 				},
 				{
-					"id": "lid_trestles",
+					"id": "carcass_trestles",
 					"kit": "trestles",
 					"at": [
-						3.9,
+						5.3,
 						0.0,
-						7.6
+						8.6
 					],
 					"facing": 90
 				},
 				{
-					"id": "planks",
-					"kit": "plank_stack",
+					"id": "carcass",
+					"kit": "coffin_pine",
 					"at": [
-						9.3,
-						0.0,
-						8.2
+						5.3,
+						0.56,
+						8.6
 					],
 					"facing": 90,
-					"use": "his seasoning boards"
+					"use": "a coffin half made on its trestles"
 				},
 				{
 					"id": "glue_stove",
 					"kit": "box_stove",
 					"at": [
-						8.9,
+						0.75,
 						0.0,
-						11.3
+						6.85
 					],
-					"facing": 0,
-					"use": "the workroom's stove (the glue pot stands on it)"
+					"facing": 90,
+					"use": "the workroom's stove"
 				},
 				{
-					"id": "glue_pot",
-					"kit": "glue_pot",
+					"id": "planks",
+					"kit": "plank_stack",
 					"at": [
-						8.9,
+						7.55,
 						0.0,
-						11.3
+						9.5
+					],
+					"facing": 90,
+					"use": "his seasoning boards against the body room's wall"
+				},
+				{
+					"id": "stock_rack",
+					"kit": "coffin_rack",
+					"at": [
+						10.6,
+						0.0,
+						14.35
 					],
 					"facing": 0,
-					"on": "glue_stove",
-					"use": "the glue pot on the stove"
+					"use": "his stock: coffins made up on a rack"
 				},
 				{
 					"id": "embalming_table",
 					"kit": "embalming_table",
 					"at": [
-						6.0,
+						6.1,
 						-2.67,
-						12.45
+						11.43
 					],
 					"facing": 0,
-					"use": "the embalming table across the room, its drain to the pail at the west end"
-				},
-				{
-					"id": "sawdust_a",
-					"kit": "sawdust_wet",
-					"at": [
-						7.35,
-						-2.67,
-						12.05
-					],
-					"facing": 0,
-					"use": "soaked sawdust at the table's foot"
-				},
-				{
-					"id": "sawdust_b",
-					"kit": "sawdust_wet",
-					"at": [
-						7.85,
-						-2.67,
-						12.05
-					],
-					"facing": 30
-				},
-				{
-					"id": "sawdust_c",
-					"kit": "sawdust_wet",
-					"at": [
-						7.75,
-						-2.67,
-						12.75
-					],
-					"facing": 70,
-					"use": "soaked sawdust past the drain's end"
-				},
-				{
-					"id": "sawdust_d",
-					"kit": "sawdust_pale",
-					"at": [
-						9.0,
-						-2.67,
-						14.5
-					],
-					"facing": 10,
-					"use": "sawdust swept into the corner"
-				},
-				{
-					"id": "sawdust_e",
-					"kit": "sawdust_pale",
-					"at": [
-						0.8,
-						-2.67,
-						11.5
-					],
-					"facing": 80,
-					"use": "sawdust swept into the ice room's corner"
-				},
-				{
-					"id": "rags",
-					"kit": "rags",
-					"at": [
-						7.2,
-						-2.67,
-						12.8
-					],
-					"facing": 20,
-					"use": "rags beside the pail"
-				},
-				{
-					"id": "mop_pail",
-					"kit": "mop_pail",
-					"at": [
-						6.9,
-						-2.67,
-						13.3
-					],
-					"facing": 0,
-					"use": "a mop in a bucket of pinkish water by the table"
+					"use": "the embalming table in the room's middle, its drain to the pail at the west end"
 				},
 				{
 					"id": "pail",
 					"kit": "zinc_pail",
 					"at": [
-						6.92,
+						7.02,
 						-2.67,
-						12.45
+						11.43
 					],
 					"facing": 0
 				},
@@ -2354,18 +2418,51 @@
 					"at": [
 						8.6,
 						-2.67,
-						11.95
+						12.4
+					],
+					"facing": 270,
+					"use": "the hand pump, its tubes and jars on a stand"
+				},
+				{
+					"id": "cooling_board",
+					"kit": "sheeted_board",
+					"at": [
+						3.0,
+						-2.67,
+						14.4
 					],
 					"facing": 0,
-					"use": "the hand pump, its tubes and jars on a stand"
+					"use": "the cooling board against the back wall, a body under a sheet"
+				},
+				{
+					"id": "fluids",
+					"kit": "fluids_shelf",
+					"at": [
+						5.3,
+						-2.67,
+						14.6
+					],
+					"facing": 180,
+					"use": "the embalmer's shelf: jars and bottles of fluids"
+				},
+				{
+					"id": "shrouds",
+					"kit": "shroud_shelf",
+					"at": [
+						6.4,
+						-2.67,
+						14.6
+					],
+					"facing": 180,
+					"use": "shrouds folded on a shelf"
 				},
 				{
 					"id": "carboy_1",
 					"kit": "carboy",
 					"at": [
-						9.0,
+						7.3,
 						-2.67,
-						12.5
+						14.45
 					],
 					"facing": 0,
 					"use": "a carboy of fluid"
@@ -2374,54 +2471,21 @@
 					"id": "carboy_2",
 					"kit": "carboy",
 					"at": [
-						9.0,
+						7.75,
 						-2.67,
-						12.98
+						14.45
 					],
 					"facing": 0
-				},
-				{
-					"id": "fluids",
-					"kit": "fluids_shelf",
-					"at": [
-						9.1,
-						-2.67,
-						13.75
-					],
-					"facing": 270,
-					"use": "the embalmer's shelf: jars and bottles of fluids"
-				},
-				{
-					"id": "shrouds",
-					"kit": "shroud_shelf",
-					"at": [
-						3.85,
-						-2.67,
-						11.33
-					],
-					"facing": 0,
-					"use": "shrouds folded on a shelf against the cross wall"
-				},
-				{
-					"id": "cooling_board",
-					"kit": "sheeted_board",
-					"at": [
-						4.6,
-						-2.67,
-						14.35
-					],
-					"facing": 0,
-					"use": "the cooling board on its legs against the back wall, a body under a sheet"
 				},
 				{
 					"id": "ice_bin",
 					"kit": "ice_bin",
 					"at": [
-						2.25,
+						0.95,
 						-2.67,
-						14.3
+						9.6
 					],
-					"facing": 0,
+					"facing": 90,
 					"use": "the ice bin, blocks packed in sawdust"
 				},
 				{
@@ -2430,7 +2494,7 @@
 					"at": [
 						0.85,
 						-2.67,
-						13.2
+						11.6
 					],
 					"facing": 90,
 					"use": "the corpse cooler along the east wall"
@@ -2439,1080 +2503,23 @@
 					"id": "rack",
 					"kit": "coffin_rack",
 					"at": [
-						1.9,
+						4.6,
 						-2.67,
-						10.09
+						8.55
 					],
 					"facing": 0,
-					"use": "a coffin rack along the cross wall"
-				},
-				{
-					"id": "rack_low",
-					"kit": "coffin_pine",
-					"at": [
-						1.9,
-						-2.33,
-						9.74
-					],
-					"facing": 0
-				},
-				{
-					"id": "rack_low_back",
-					"kit": "coffin_hex",
-					"at": [
-						1.9,
-						-2.33,
-						10.44
-					],
-					"facing": 0
-				},
-				{
-					"id": "rack_high",
-					"kit": "coffin_pine",
-					"at": [
-						1.9,
-						-1.73,
-						9.74
-					],
-					"facing": 0,
-					"use": "his stock: pine coffins made up, not yet stained (#1477: the target's pale coffins; the black casket read as a void)"
-				},
-				{
-					"id": "rack_high_back",
-					"kit": "coffin_pine",
-					"at": [
-						1.9,
-						-1.73,
-						10.44
-					],
-					"facing": 0
+					"use": "a coffin rack on the front wall"
 				},
 				{
 					"id": "safety",
 					"kit": "safety_coffin",
 					"at": [
-						8.85,
+						11.25,
 						-2.67,
-						8.7
+						13.4
 					],
 					"facing": 90,
 					"use": "the safety coffin with its bell on a frame (a sample)"
-				},
-				{
-					"id": "posing_stand",
-					"kit": "posing_stand",
-					"at": [
-						7.75,
-						-2.67,
-						10.7
-					],
-					"facing": 0,
-					"use": "the photographer's posing stand by the stair"
-				},
-				{
-					"id": "posing_chair",
-					"kit": "posing_chair",
-					"at": [
-						8.35,
-						-2.67,
-						10.7
-					],
-					"facing": 0
-				},
-				{
-					"id": "lantern",
-					"kit": "iron_lantern",
-					"at": [
-						6.47,
-						-0.94,
-						7.95
-					],
-					"facing": 0,
-					"light": 0.12,
-					"lit": [
-						0,
-						24
-					],
-					"energy": 0.9,
-					"reach": 5.5,
-					"shadows": true,
-					"_shadows": "#1502: shadowed, the coffins and the rack throw theirs across the flags (unshadowed it lit through them: the store flat)",
-					"use": "the iron lantern hung on a hook in the east girder, lit day and night (#1474: the coffin store was black)"
-				},
-				{
-					"id": "harness",
-					"kit": "harness_rack",
-					"at": [
-						-5.9,
-						0.914,
-						17.58
-					],
-					"facing": 180,
-					"use": "the stall's harness"
-				}
-			],
-			"U6": [
-				{
-					"id": "chair_1",
-					"kit": "chair",
-					"at": [
-						2.85,
-						0.0,
-						1.85
-					],
-					"facing": 270,
-					"use": "a mourner's chair facing the bier"
-				},
-				{
-					"id": "chair_2",
-					"kit": "chair",
-					"at": [
-						2.85,
-						0.0,
-						2.55
-					],
-					"facing": 270
-				},
-				{
-					"id": "chair_3",
-					"kit": "chair",
-					"at": [
-						2.75,
-						0.0,
-						1.0
-					],
-					"facing": 270
-				},
-				{
-					"id": "side_table",
-					"kit": "table",
-					"fit": [
-						0.55,
-						0.72,
-						0.42
-					],
-					"at": [
-						1.6,
-						0.0,
-						1.15
-					],
-					"facing": 0,
-					"use": "a side table at the coffin's head"
-				},
-				{
-					"id": "card",
-					"kit": "mourning_card",
-					"on": "side_table",
-					"at": [
-						1.6,
-						0.0,
-						1.17
-					],
-					"facing": 0,
-					"use": "the dead's mourning card on its easel"
-				},
-				{
-					"id": "crape_mirror",
-					"kit": "crape_mirror",
-					"at": [
-						3.19,
-						1.6,
-						3.35
-					],
-					"facing": 270,
-					"use": "the parlour's looking glass draped in crape"
-				},
-				{
-					"id": "flowers",
-					"kit": "flower_stand",
-					"at": [
-						2.8,
-						0.0,
-						0.45
-					],
-					"facing": 0,
-					"use": "a stand of dried flowers by the window"
-				},
-				{
-					"id": "instruments",
-					"kit": "instrument_tray",
-					"at": [
-						8.85,
-						-2.02,
-						11.85
-					],
-					"facing": 0,
-					"use": "the instruments laid out on a cloth by the pump"
-				},
-				{
-					"id": "pump_jar",
-					"kit": "drug_jar",
-					"at": [
-						8.85,
-						-2.02,
-						12.13
-					],
-					"facing": 0
-				},
-				{
-					"id": "pump_bottle",
-					"kit": "medicine_bottle_round",
-					"at": [
-						8.42,
-						-2.02,
-						12.13
-					],
-					"facing": 20
-				},
-				{
-					"id": "linen",
-					"kit": "linen_shelf",
-					"at": [
-						4.6,
-						-0.92,
-						14.77
-					],
-					"facing": 180,
-					"use": "folded linen on a shelf over the cooling board"
-				},
-				{
-					"id": "sheet_bench",
-					"kit": "table",
-					"fit": [
-						1.2,
-						0.5,
-						0.44
-					],
-					"at": [
-						6.75,
-						-2.67,
-						14.48
-					],
-					"facing": 0,
-					"use": "a bench of folded sheets"
-				},
-				{
-					"id": "sheets",
-					"kit": "linen_pile",
-					"on": "sheet_bench",
-					"at": [
-						6.75,
-						-2.67,
-						14.48
-					],
-					"facing": 0
-				},
-				{
-					"id": "pail_2",
-					"kit": "tin_pail",
-					"at": [
-						5.75,
-						-2.67,
-						14.1
-					],
-					"facing": 0
-				},
-				{
-					"id": "pail_3",
-					"kit": "zinc_pail",
-					"at": [
-						3.6,
-						-2.67,
-						13.85
-					],
-					"facing": 40
-				},
-				{
-					"id": "carboy_3",
-					"kit": "carboy",
-					"at": [
-						3.7,
-						-2.67,
-						13.35
-					],
-					"facing": 0
-				},
-				{
-					"id": "ice_tools",
-					"kit": "ice_tools",
-					"at": [
-						1.03,
-						-1.12,
-						14.77
-					],
-					"facing": 180,
-					"use": "tongs, an ice saw, a shovel and a pick on pegs"
-				},
-				{
-					"id": "melt_a",
-					"kit": "melt_sawdust",
-					"at": [
-						1.95,
-						-2.67,
-						13.6
-					],
-					"facing": 10,
-					"use": "wet sawdust and meltwater by the ice bin"
-				},
-				{
-					"id": "rack_top_a",
-					"kit": "coffin_child",
-					"at": [
-						1.35,
-						-1.13,
-						9.74
-					],
-					"facing": 0,
-					"use": "children's coffins on the rack's top tier"
-				},
-				{
-					"id": "rack_top_b",
-					"kit": "coffin_child",
-					"at": [
-						2.45,
-						-1.13,
-						9.74
-					],
-					"facing": 180
-				},
-				{
-					"id": "rack_top_back",
-					"kit": "coffin_pine",
-					"at": [
-						1.9,
-						-1.13,
-						10.44
-					],
-					"facing": 0
-				},
-				{
-					"id": "stack_low",
-					"kit": "coffin_pine",
-					"at": [
-						7.75,
-						-2.67,
-						9.375
-					],
-					"facing": 90,
-					"use": "coffins stacked on the floor, made ahead (off the store's walk at z 8.4 and x 6.9: the building test's route)"
-				},
-				{
-					"id": "stack_high",
-					"kit": "coffin_pine",
-					"at": [
-						7.75,
-						-2.222,
-						9.375
-					],
-					"facing": 270
-				},
-				{
-					"id": "lids",
-					"kit": "lids_leaning",
-					"at": [
-						7.82,
-						-2.67,
-						8.1
-					],
-					"facing": 0,
-					"use": "coffin lids leant on the wall"
-				},
-				{
-					"id": "planks_2",
-					"kit": "plank_stack",
-					"at": [
-						6.4,
-						-2.67,
-						10.85
-					],
-					"facing": 0,
-					"use": "coffin boards along the cross wall"
-				},
-				{
-					"id": "shavings_a",
-					"kit": "shavings",
-					"at": [
-						3.4,
-						-2.67,
-						8.5
-					],
-					"facing": 15,
-					"use": "shavings swept up by the coffins"
-				},
-				{
-					"id": "shavings_b",
-					"kit": "shavings",
-					"at": [
-						2.3,
-						-2.67,
-						8.12
-					],
-					"facing": 180
-				}
-			],
-			"U7": [
-				{
-					"id": "order_counter",
-					"kit": "store_counter",
-					"fit": [
-						1.4,
-						0.99,
-						0.5
-					],
-					"at": [
-						8.3,
-						0.0,
-						2.7
-					],
-					"facing": 180,
-					"use": "the order counter under the office's window"
-				},
-				{
-					"id": "order_book",
-					"kit": "ledger_book",
-					"on": "order_counter",
-					"at": [
-						8.05,
-						0.0,
-						2.68
-					],
-					"facing": 170,
-					"use": "his order book"
-				},
-				{
-					"id": "order_ink",
-					"kit": "ink_set",
-					"on": "order_counter",
-					"at": [
-						8.55,
-						0.0,
-						2.62
-					],
-					"facing": 180
-				},
-				{
-					"id": "order_chair",
-					"kit": "chair",
-					"at": [
-						8.0,
-						0.0,
-						2.08
-					],
-					"facing": 0,
-					"use": "a chair for the bereaved at the counter"
-				},
-				{
-					"id": "prices",
-					"kit": "price_board",
-					"at": [
-						3.9,
-						0.0,
-						0.55
-					],
-					"facing": 60,
-					"use": "his prices chalked on a board by the door"
-				},
-				{
-					"id": "trimmings",
-					"kit": "handle_board",
-					"at": [
-						3.31,
-						1.75,
-						2.3
-					],
-					"facing": 90,
-					"use": "the sample board of coffin handles and plates"
-				},
-				{
-					"id": "linen_table",
-					"kit": "table",
-					"fit": [
-						0.9,
-						0.75,
-						0.5
-					],
-					"at": [
-						6.07,
-						0.0,
-						5.1
-					],
-					"facing": 180,
-					"use": "linens laid out for the bereaved"
-				},
-				{
-					"id": "linens",
-					"kit": "linen_pile",
-					"on": "linen_table",
-					"at": [
-						6.07,
-						0.0,
-						5.1
-					],
-					"facing": 180
-				},
-				{
-					"id": "show_sawdust",
-					"kit": "sawdust_pale",
-					"at": [
-						4.05,
-						0.0,
-						6.2
-					],
-					"facing": 5,
-					"use": "sawdust swept up by the workroom's door"
-				},
-				{
-					"id": "coffin_half",
-					"kit": "coffin_half",
-					"at": [
-						3.9,
-						0.56,
-						7.6
-					],
-					"facing": 270,
-					"use": "a coffin half made, glued up in its clamps"
-				},
-				{
-					"id": "clamps",
-					"kit": "clamp_rack",
-					"at": [
-						6.1,
-						1.8,
-						5.52
-					],
-					"facing": 0,
-					"use": "his clamps on the wall by the bench"
-				},
-				{
-					"id": "planks_3",
-					"kit": "plank_stack",
-					"at": [
-						0.35,
-						0.0,
-						7.35
-					],
-					"facing": 90,
-					"use": "coffin boards on bearers in the lumber room"
-				},
-				{
-					"id": "shavings_c",
-					"kit": "shavings",
-					"at": [
-						7.202,
-						0.0,
-						7.369
-					],
-					"facing": 16.0,
-					"use": "shavings under the bench (#1675: moved with it)"
-				},
-				{
-					"id": "shavings_d",
-					"kit": "shavings",
-					"at": [
-						4.55,
-						0.0,
-						7.5
-					],
-					"facing": 95,
-					"use": "shavings by the coffin on the trestles"
-				},
-				{
-					"id": "nail_keg",
-					"kit": "nail_keg",
-					"at": [
-						6.3,
-						0.0,
-						5.8
-					],
-					"facing": 0
-				},
-				{
-					"id": "hatch_sawdust",
-					"kit": "sawdust_pale",
-					"at": [
-						3.05,
-						0.0,
-						9.0
-					],
-					"facing": 90,
-					"use": "sawdust trodden up from the cellar"
-				},
-				{
-					"id": "lumber_rack",
-					"kit": "coffin_rack",
-					"at": [
-						1.7,
-						0.0,
-						7.9
-					],
-					"facing": 90,
-					"use": "the coffin rack in the lumber room, his finished stock"
-				},
-				{
-					"id": "made_up",
-					"kit": "coffin_pine",
-					"at": [
-						1.35,
-						0.34,
-						7.9
-					],
-					"facing": 90,
-					"use": "a pine coffin made up, waiting for its stain"
-				},
-				{
-					"id": "made_up_2",
-					"kit": "coffin_pine",
-					"at": [
-						2.05,
-						0.34,
-						7.9
-					],
-					"facing": 90
-				},
-				{
-					"id": "made_up_3",
-					"kit": "coffin_hex",
-					"at": [
-						1.35,
-						0.94,
-						7.9
-					],
-					"facing": 90,
-					"use": "a toe-pincher made up"
-				},
-				{
-					"id": "glue_water",
-					"kit": "tin_pail",
-					"at": [
-						7.9,
-						0.0,
-						11.45
-					],
-					"facing": 0
-				},
-				{
-					"id": "coat",
-					"kit": "coat_pegs",
-					"at": [
-						6.05,
-						1.6,
-						5.52
-					],
-					"facing": 0,
-					"use": "his coat and hat on pegs"
-				},
-				{
-					"id": "boards_back",
-					"kit": "boards_leaning",
-					"at": [
-						6.4,
-						0.0,
-						11.67
-					],
-					"facing": 180,
-					"use": "coffin boards leant on the back wall"
-				},
-				{
-					"id": "boards_yard",
-					"kit": "boards_leaning",
-					"at": [
-						0.36,
-						0.0,
-						9.0
-					],
-					"facing": 90,
-					"use": "coffin boards leant on the yard wall"
-				},
-				{
-					"id": "boards_lumber",
-					"kit": "boards_leaning",
-					"at": [
-						2.27,
-						0.0,
-						11.1
-					],
-					"facing": 270,
-					"use": "coffin boards leant on the lumber room's partition (#1646)"
-				},
-				{
-					"id": "shavings_e",
-					"kit": "shavings",
-					"at": [
-						3.3,
-						0.0,
-						6.45
-					],
-					"facing": 35,
-					"use": "shavings planed off by the trestles"
-				}
-			],
-			"U10": [
-				{
-					"id": "mid_trestles",
-					"kit": "trestles",
-					"at": [
-						7.3,
-						0.0,
-						8.35
-					],
-					"facing": 0,
-					"use": "trestles in front of the bench"
-				},
-				{
-					"id": "carcass",
-					"kit": "coffin_carcass",
-					"at": [
-						7.3,
-						0.56,
-						8.35
-					],
-					"facing": 0,
-					"use": "a coffin's carcass being fitted, its sides bent round, its head on"
-				},
-				{
-					"id": "shavings_g",
-					"kit": "shavings",
-					"at": [
-						6.0,
-						0.0,
-						7.75
-					],
-					"facing": 8,
-					"use": "shavings round the trestles"
-				}
-			],
-			"U11": [
-				{
-					"id": "drift_bench",
-					"kit": "shavings_drift",
-					"at": [
-						8.195,
-						0.0,
-						7.245
-					],
-					"facing": 6.0,
-					"use": "shavings kicked under the bench (#1675: moved with it)"
-				},
-				{
-					"id": "drift_mid",
-					"kit": "shavings_drift",
-					"at": [
-						8.6,
-						0.0,
-						8.35
-					],
-					"facing": 90,
-					"use": "shavings swept against the carcass's trestles"
-				},
-				{
-					"id": "drift_half",
-					"kit": "shavings_drift",
-					"at": [
-						3.9,
-						0.0,
-						7.6
-					],
-					"facing": 90,
-					"use": "shavings under the coffin half made, between its trestles"
-				},
-				{
-					"id": "drift_wall",
-					"kit": "shavings_drift",
-					"at": [
-						9.42,
-						0.0,
-						6.1
-					],
-					"facing": 270,
-					"use": "shavings swept against the wall at the bench's end"
-				},
-				{
-					"id": "drift_corner",
-					"kit": "shavings_drift",
-					"at": [
-						3.95,
-						0.0,
-						11.62
-					],
-					"facing": 180,
-					"use": "shavings swept into the corner by the back door"
-				},
-				{
-					"id": "saw_horse",
-					"kit": "saw_horse",
-					"at": [
-						7.9,
-						0.0,
-						10.35
-					],
-					"facing": 8,
-					"use": "a coffin board being ripped on the saw horse"
-				},
-				{
-					"id": "boards_alley",
-					"kit": "boards_leaning",
-					"at": [
-						9.41,
-						0.0,
-						7.17
-					],
-					"facing": 270,
-					"use": "coffin boards leant on the alley wall by the bench's end"
-				},
-				{
-					"id": "broom",
-					"kit": "broom",
-					"at": [
-						5.72,
-						0.0,
-						5.75
-					],
-					"facing": 0,
-					"use": "his broom by the bench"
-				}
-			],
-			"U12": [
-				{
-					"id": "litter_bench",
-					"kit": "floor_litter",
-					"at": [
-						5.35,
-						0.0,
-						7.45
-					],
-					"facing": 5,
-					"use": "shavings and offcuts trailed from the carcass across the room"
-				},
-				{
-					"id": "litter_half",
-					"kit": "floor_litter",
-					"at": [
-						4.75,
-						0.0,
-						8.95
-					],
-					"facing": 175,
-					"use": "shavings and offcuts trailed on to the coffin half made"
-				}
-			],
-			"U13": [
-				{
-					"id": "coffin_bench",
-					"kit": "coffin_bench",
-					"at": [
-						8.182,
-						0.86,
-						6.743
-					],
-					"facing": 6.0,
-					"use": "a child's coffin glued up on the bench"
-				}
-			],
-			"U22": [
-				{
-					"id": "drapes_parlour",
-					"kit": "drapes_drawn_wide",
-					"at": [
-						1.65,
-						2.79,
-						0.11
-					],
-					"facing": 0,
-					"use": "the viewing room's drapes drawn"
-				},
-				{
-					"id": "drapes_parlour_yard",
-					"kit": "drapes_drawn_short",
-					"at": [
-						0.11,
-						2.69,
-						2.75
-					],
-					"facing": 90,
-					"use": "drawn over the yard window, to the bench's seat"
-				},
-				{
-					"id": "drapes_show_alley",
-					"kit": "drapes_tied_narrow",
-					"at": [
-						9.644,
-						2.48,
-						1.8
-					],
-					"facing": 270
-				},
-				{
-					"id": "crepe_door",
-					"kit": "crepe_swag",
-					"at": [
-						3.19,
-						2.3,
-						4.4
-					],
-					"facing": 270,
-					"use": "black crepe over the viewing room's door, on its side"
-				},
-				{
-					"id": "wreath_front",
-					"kit": "funeral_wreath",
-					"at": [
-						0.4,
-						1.95,
-						0.11
-					],
-					"facing": 0,
-					"use": "a wreath of cedar and lilies on the front wall"
-				},
-				{
-					"id": "candle_e",
-					"kit": "candle_stand",
-					"at": [
-						0.85,
-						0.0,
-						3.75
-					],
-					"facing": 0,
-					"light": 1.35,
-					"flame": 0.5,
-					"lit": [
-						0,
-						24
-					],
-					"energy": 0.28,
-					"reach": 2.2,
-					"shadows": false,
-					"use": "a candle at the coffin's head"
-				},
-				{
-					"id": "candle_w",
-					"kit": "candle_stand",
-					"at": [
-						2.4,
-						0.0,
-						3.8
-					],
-					"facing": 0,
-					"light": 1.35,
-					"flame": 0.5,
-					"lit": [
-						0,
-						24
-					],
-					"energy": 0.28,
-					"reach": 2.2,
-					"shadows": false
-				},
-				{
-					"id": "chair_4",
-					"kit": "chair",
-					"at": [
-						0.55,
-						0.0,
-						1.2
-					],
-					"facing": 90,
-					"use": "a mourner's chair by the yard wall"
-				},
-				{
-					"id": "chair_5",
-					"kit": "chair",
-					"at": [
-						0.55,
-						0.0,
-						4.6
-					],
-					"facing": 150,
-					"use": "a chair behind the bench, turned to the bier"
-				},
-				{
-					"id": "display_4",
-					"kit": "trestles",
-					"at": [
-						7.3,
-						0.0,
-						1.35
-					],
-					"facing": 90
-				},
-				{
-					"id": "display_4_casket",
-					"kit": "casket_open",
-					"at": [
-						7.3,
-						0.56,
-						1.35
-					],
-					"facing": 90,
-					"use": "the best: a rosewood casket shown open, lined in satin"
-				},
-				{
-					"id": "settee",
-					"kit": "settee",
-					"at": [
-						9.15,
-						0.0,
-						1.72
-					],
-					"facing": 270,
-					"use": "a settee for the families"
-				},
-				{
-					"id": "families_table",
-					"kit": "table",
-					"fit": [
-						0.45,
-						0.7,
-						0.45
-					],
-					"at": [
-						9.32,
-						0.0,
-						2.7
-					],
-					"facing": 270,
-					"use": "a side table by the settee"
-				},
-				{
-					"id": "families_lamp",
-					"kit": "oil_lamp",
-					"on": "families_table",
-					"at": [
-						9.32,
-						0.0,
-						2.7
-					],
-					"facing": 0,
-					"light": 0.2,
-					"energy": 0.5,
-					"reach": 3.5,
-					"shadows": false,
-					"lit": [
-						16,
-						23
-					],
-					"use": "its lamp"
-				},
-				{
-					"id": "catalogue",
-					"kit": "catalogue_stand",
-					"at": [
-						6.55,
-						0.0,
-						0.4
-					],
-					"facing": 0,
-					"use": "the coffin catalogue on its stand"
-				},
-				{
-					"id": "cards",
-					"kit": "card_case",
-					"at": [
-						7.8,
-						0.99,
-						2.62
-					],
-					"facing": 180,
-					"use": "his calling cards on the counter"
 				}
 			]
 		}
@@ -3520,7 +2527,7 @@
 	"past": [
 		{
 			"id": "embalming_years",
-			"_doc": "NEW (#1187, PastStains): the undertaker's cellar since 1868. `blood`: `soak` a stain soaked into the surface (FloorMarks), `r` round a point or `width` along `points`, ml a cell's worth over the patch; `drips` dried splats (Blood) every `every` m along `points` (velocity: the way the dead were carried); `splash` n splats round a point within `r`; `smear` splats run down a wall, found by a ray from `points` (inside the room) along `toward`, `y` over the level. ml ranges are drawn from the seeded rng. Not gore: the table and its pail, the board, the carrying path, the melt.",
+			"_doc": "NEW (#1187, PastStains): the undertaker's cellar since 1868. `blood`: `soak` a stain soaked into the surface (FloorMarks), `r` round a point or `width` along `points`, ml a cell's worth over the patch; `drips` dried splats (Blood) every `every` m along `points`; `splash` dried pools round a point; `smear` run down a wall. #1857: the one room's.",
 			"years": 14,
 			"seed": 1882,
 			"marks": [],
@@ -3657,7 +2664,7 @@
 						40.0,
 						90.0
 					],
-					"_doc": "dried pools under the drain's end, beside the heap"
+					"_doc": "dried pools under the drain's end"
 				},
 				{
 					"what": "splash",
@@ -3680,7 +2687,7 @@
 					],
 					"props": true,
 					"over": 1.1,
-					"_doc": "on the table's zinc: scrubbed after every one and still stained (judge r1: 'the table is spotless'; #1709, U17's critic: five big ones read as 'decal stains': three, smaller)"
+					"_doc": "on the table's zinc: scrubbed after every one and still stained"
 				},
 				{
 					"what": "splash",
@@ -3730,7 +2737,7 @@
 						1.5,
 						8.0
 					],
-					"_doc": "off the table's edge, between the heaps"
+					"_doc": "off the table's edge"
 				},
 				{
 					"what": "drips",
@@ -3772,7 +2779,7 @@
 					},
 					"r": 0.42,
 					"ml": 50,
-					"_doc": "under the board"
+					"_doc": "under the cooling board"
 				},
 				{
 					"what": "soak",
@@ -3842,17 +2849,17 @@
 					"level": "cellar",
 					"points": [
 						[
-							7.15,
-							11.4
+							5.5,
+							14.5
 						],
 						[
-							8.15,
-							11.4
+							6.7,
+							14.5
 						]
 					],
 					"toward": [
 						0,
-						-1
+						1
 					],
 					"y": [
 						0.7,
@@ -3869,13 +2876,13 @@
 					"level": "cellar",
 					"points": [
 						[
-							3.58,
-							9.8,
+							11.34,
+							8.25,
 							0.95
 						],
 						[
-							5.96,
-							9.8,
+							11.34,
+							10.78,
 							-1.52
 						]
 					],
@@ -3889,8 +2896,8 @@
 						5.0
 					],
 					"carry": [
-						1.0,
-						0
+						0,
+						1.0
 					],
 					"_doc": "down the stair's treads"
 				},
@@ -3899,30 +2906,22 @@
 					"level": "cellar",
 					"points": [
 						[
-							6.3,
-							9.8
+							11.3,
+							10.9
 						],
 						[
-							5.4,
-							10.4
+							9.8,
+							11.0
 						],
 						[
-							4.6,
-							10.95
-						],
-						[
-							4.85,
-							11.6
-						],
-						[
-							5.4,
-							11.85
+							8.3,
+							11.0
 						],
 						{
 							"by": "embalming_table",
 							"off": [
-								-0.9,
-								-0.5
+								0.95,
+								-0.45
 							]
 						}
 					],
@@ -3941,20 +2940,51 @@
 					"level": "cellar",
 					"points": [
 						[
+							9.35,
+							10.6
+						],
+						[
+							8.4,
+							10.8
+						],
+						{
+							"by": "embalming_table",
+							"off": [
+								0.95,
+								-0.5
+							]
+						}
+					],
+					"every": [
+						0.6,
+						1.2
+					],
+					"ml": [
+						1.0,
+						4.0
+					],
+					"carry": "path",
+					"_doc": "lowered through the trap"
+				},
+				{
+					"what": "drips",
+					"level": "cellar",
+					"points": [
+						[
 							0.7,
-							8.6
+							13.3
 						],
 						[
 							2.2,
-							9.3
+							12.9
 						],
 						[
-							3.5,
-							9.75
+							3.6,
+							12.3
 						],
 						[
-							4.5,
-							10.8
+							5.0,
+							11.95
 						]
 					],
 					"every": [
@@ -3975,26 +3005,22 @@
 						{
 							"by": "cooler",
 							"off": [
-								0.25,
-								-1.05
+								0.4,
+								0.9
 							]
 						},
 						[
-							1.9,
-							12.45
+							1.5,
+							12.7
 						],
 						[
-							3.25,
-							12.55
-						],
-						[
-							3.75,
-							12.5
+							1.2,
+							13.2
 						]
 					],
 					"width": 0.2,
 					"ml": 7,
-					"_doc": "the melt run under the ice room's door"
+					"_doc": "the cooler's melt"
 				},
 				{
 					"what": "soak",
@@ -4002,8 +3028,8 @@
 					"at": {
 						"by": "cooler",
 						"off": [
-							0.2,
-							-1.0
+							0.35,
+							0.8
 						]
 					},
 					"r": 0.22,
@@ -4015,7 +3041,7 @@
 					"at": {
 						"by": "cooler",
 						"off": [
-							0.25,
+							0.4,
 							0
 						]
 					},

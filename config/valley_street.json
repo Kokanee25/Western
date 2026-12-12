@@ -312,14 +312,14 @@
     "undertaker": [
       {
         "wagon": "hearse",
-        "along": 16.0,
+        "along": 19.6,
         "out": -4.0,
         "yaw": 0.0,
         "team": 2
       },
       {
         "kit": "plank_stack",
-        "along": 13.0,
+        "along": 16.3,
         "out": -1.9,
         "rows": 2,
         "layer": 0.22
