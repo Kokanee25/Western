@@ -4,20 +4,113 @@
  "run": "1_press_the_wound",
  "title": "Kneels and presses on his wound, then leads him in across his horse",
  "commit": "81c9e7965d5713b290bf72e2e206f74200a3e894",
- "finished": false,
+ "finished": true,
  "stuck_at": "",
- "error": "the game didn't start: the game didn't open its bridge in 3 minutes",
- "film_s": 0.0,
- "wall_s": 190.3,
- "beats": [],
- "notes": [
+ "error": "",
+ "cut_s": 0.0,
+ "film_s": 180.8,
+ "wall_s": 518.1,
+ "beats": [
   {
-   "t": 0.0,
-   "kind": "note",
-   "text": "The game stopped answering: the game didn't start: the game didn't open its b\u2026"
+   "t": 0.23,
+   "kind": "beat",
+   "text": "1/7  Waking at the homestead at dawn"
+  },
+  {
+   "t": 8.47,
+   "kind": "beat",
+   "text": "2/7  North past the ford, to where the shot came from"
+  },
+  {
+   "t": 85.67,
+   "kind": "beat",
+   "text": "3/7  Kneeling by the sheriff, pressing on the wound"
+  },
+  {
+   "t": 99.03,
+   "kind": "beat",
+   "text": "4/7  His horse: across the saddle and into town"
+  },
+  {
+   "t": 103.2,
+   "kind": "beat",
+   "text": "5/7  At the doctor's"
+  },
+  {
+   "t": 129.1,
+   "kind": "beat",
+   "text": "6/7  Carrying him in after the doctor"
+  },
+  {
+   "t": 172.57,
+   "kind": "beat",
+   "text": "7/7  The day's your own"
   }
  ],
- "film": "",
- "encode_error": "no film was written",
- "line": "Stuck (the game didn't start: the game didn't open its bridge in 3 minutes). 0:00 of play, 1 note, commit 81c9e79."
+ "notes": [
+  {
+   "t": 0.02,
+   "kind": "note",
+   "text": "Too quick to read (0.8 s): \"Loading\u2026\""
+  },
+  {
+   "t": 13.53,
+   "kind": "note",
+   "text": "67 s walking with nothing on screen to say where to go"
+  },
+  {
+   "t": 86.27,
+   "kind": "note",
+   "text": "Too quick to read (3.4 s): \"Nod to help him (look down, up, down at him), shake your he\u2026\""
+  },
+  {
+   "t": 89.7,
+   "kind": "note",
+   "text": "Too quick to read (1.1 s): \"Sheriff: \"Christ! That's it. Keep on it.\" / Sheriff: \"Stran\u2026\""
+  },
+  {
+   "t": 92.25,
+   "kind": "note",
+   "text": "Too quick to read (0.5 s): \"Sheriff: \"Stranger on a bald-faced sorrel. Rode up easy. Ca\u2026\""
+  },
+  {
+   "t": 92.78,
+   "kind": "note",
+   "text": "Too quick to read (5.2 s): \"Sheriff: \"That'll hold. My horse is yonder. Get me up on hi\u2026\""
+  },
+  {
+   "t": 98.02,
+   "kind": "note",
+   "text": "Too quick to read (2.0 s): \"Packed and bound. E by his horse to take him in, or tap E b\u2026\""
+  },
+  {
+   "t": 124.23,
+   "kind": "note",
+   "text": "Took 24 s to get \"take him up\""
+  },
+  {
+   "t": 126.1,
+   "kind": "note",
+   "text": "Too quick to read (0.3 s): \"Doctor: \"Somebody packed that wound, and packed it right. T\u2026\""
+  },
+  {
+   "t": 134.88,
+   "kind": "note",
+   "text": "Too quick to read (0.3 s): \"Help Doc get him inside: tap E at him to take him up, carry\u2026\""
+  },
+  {
+   "t": 135.18,
+   "kind": "note",
+   "text": "Too quick to read (1.2 s): \"E: bang on the door\""
+  },
+  {
+   "t": 169.5,
+   "kind": "note",
+   "text": "Took 38 s to get \"day's your own\""
+  }
+ ],
+ "film": "film.mp4",
+ "captions_burned": true,
+ "film_mb": 33.2,
+ "line": "Finished. 3:00 of play, 12 notes, commit 81c9e79."
 }
