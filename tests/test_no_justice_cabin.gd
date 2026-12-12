@@ -92,7 +92,10 @@ func _kick_in(m: NoJusticeCabin, most := 6, side := 0.0) -> void:
 		p.add_look(Vector2(0.0, -8.0 - p.get_pitch_degrees()))
 		await physics_frames(2)
 		var was := m.kicks
-		p.shove.wants = &"kick"
+		# F, the kick's own key (#1868).
+		Input.action_press(&"kick")
+		await physics_frames(2)
+		Input.action_release(&"kick")
 		await wait_until(func() -> bool: return m.kicks > was or p.shove.move == &"", 90)
 		await wait_until(func() -> bool: return p.shove.move == &"", 120)
 		await physics_frames(20)

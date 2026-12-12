@@ -524,4 +524,6 @@ func _animate_camera(delta: float, aim_fov: float) -> void:
 		_climb_left -= give
 		_player.add_look(Vector2(0.0, give), false)
 	var aimed := _base_fov * aim_fov / AIM_FOV_REFERENCE
-	cam.fov = lerpf(cam.fov, aimed if aiming else _base_fov, 1.0 - exp(-delta * 10.0))
+	# (And closed in a little while you look toward a noise: PlayerNoiseLook, #1868.)
+	var closer: float = _player.noise_look.zoom if _player and _player.noise_look else 1.0
+	cam.fov = lerpf(cam.fov, (aimed if aiming else _base_fov) * closer, 1.0 - exp(-delta * 10.0))

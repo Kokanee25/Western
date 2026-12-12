@@ -139,28 +139,28 @@ func _e_input(delta: float) -> void:
 	if player.seat != null and player.seat.seated():
 		# Sat (#1284): E takes up a glass set before you; with one in hand, E held throws it and a tap is the
 		# chair's (PlayerSeat).
-		if Input.is_action_just_pressed(&"shove") and not holding():
+		if Input.is_action_just_pressed(&"interact") and not holding():
 			var v := vessel_here()
 			if v != null:
 				take(v)
 			_e_t = -1.0
 		elif not holding():
 			_e_t = -1.0
-		elif Input.is_action_just_pressed(&"shove"):
+		elif Input.is_action_just_pressed(&"interact"):
 			_e_t = 0.0
-		elif _e_t >= 0.0 and Input.is_action_pressed(&"shove"):
+		elif _e_t >= 0.0 and Input.is_action_pressed(&"interact"):
 			_e_t += delta
 		elif _e_t >= 0.0:
 			if _e_t >= throw_hold_s():
 				throw()
 			_e_t = -1.0
 		return
-	if Input.is_action_just_pressed(&"shove"):
+	if Input.is_action_just_pressed(&"interact"):
 		_e_t = 0.0
 		_e_for = &"hand" if holding() else (&"glass" if vessel_here() != null else (&"bar" if bar_here() != null else &""))
 		if _e_for != &"hand" and player.carry != null and (player.carry.carrying() or player.carry.man_here() != null):
 			_e_for = &""  # a man down by you has E first (PlayerCarry)
-	elif _e_t >= 0.0 and Input.is_action_pressed(&"shove"):
+	elif _e_t >= 0.0 and Input.is_action_pressed(&"interact"):
 		var was := _e_t
 		_e_t += delta
 		if _e_for == &"bar":

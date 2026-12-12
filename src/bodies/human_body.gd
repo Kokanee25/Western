@@ -771,6 +771,11 @@ func _skin() -> StandardMaterial3D:
 # --- Building ----------------------------------------------------------------------------------
 
 func _build() -> void:
+	# His model's skin tone before his hands are made: _build_hand makes and caches his skin by his
+	# id, and a man without his own skin texture (the factory men) kept the default tone (#1843).
+	var tone: Variant = PeopleBodies.skin_tone_of(body_model)
+	if tone is Color:
+		skin_tone = tone
 	_rig = Node3D.new()
 	_rig.name = "Rig"
 	add_child(_rig)

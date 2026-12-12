@@ -27,7 +27,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	ValleyFolk.murder_auto = true
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 
 
 func _folk() -> ValleyFolk:

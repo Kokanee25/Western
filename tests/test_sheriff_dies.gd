@@ -21,7 +21,7 @@ func before_each() -> void:
 func after_each() -> void:
 	if Events.spoke.is_connected(_on_spoke):
 		Events.spoke.disconnect(_on_spoke)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	StoryState.clear()
 	if holder != null and is_instance_valid(holder):
 		holder.queue_free()
@@ -194,9 +194,9 @@ func _answer_and_end(m: SheriffDies, how: String) -> void:
 	var asked := await wait_until(func() -> bool: return m._wait == &"answer" or m._wait == &"hold", 60 * 60)
 	check(asked, "to your part (%s)" % m.result())
 	if m._wait == &"hold":
-		Input.action_press(&"shove")
+		Input.action_press(&"interact")
 		var held := await wait_until(func() -> bool: return m._wait != &"hold", 60 * 6)
-		Input.action_release(&"shove")
+		Input.action_release(&"interact")
 		check(held and m.held_him, "E: you hold him while Doc works")
 		# The shake comes as soon as he's said the oath, before its prompt (it counts: the playtest's).
 		asked = await wait_until(func() -> bool: return m._early_from or m._wait == &"answer", 60 * 30)

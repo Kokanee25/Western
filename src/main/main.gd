@@ -191,8 +191,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		Settings.set_quantise_once(not Settings.quantise_once)
 	elif event.is_action_pressed(&"debug_blocks"):
 		Settings.set_surface_blocks(not Settings.surface_blocks)
-	elif event.is_action_pressed(&"debug_probe_mosaic"):
-		Settings.set_probe_mosaic(not Settings.probe_mosaic)
 	elif event.is_action_pressed(&"reset_game"):
 		GameReset.reset(get_tree())
 

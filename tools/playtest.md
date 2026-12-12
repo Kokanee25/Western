@@ -54,10 +54,9 @@ whenever something is worth showing: good or bad.
 - `weapon revolver` / `weapon shotgun` / `weapon rifle` / `weapon dynamite` / `weapon none` — draw or put away.
   Drawing a gun is something people notice.
 - `shoot N` — cock and fire what's in your hands N times, wherever you're facing.
-- `shove` / `kick` — lay hands on whoever's in front of you (a tap of E in the game), or kick
-  (E held and let go). Arm's length is about 0.75 m, a kick's reach about 1 m. The answer and
-  `events` say what it did, a miss included. (Not `press shove`: drawn this slowly, a press is
-  held long enough to be a kick every time.)
+- `shove` / `kick` — lay hands on whoever's in front of you (V in the game), or kick (F).
+  Arm's length is about 0.75 m, a kick's reach about 1 m. The answer and `events` say what it
+  did, a miss included. E never shoves or kicks: it only uses things (#1868).
 - `tend [PERSON] [SECONDS]` — press on a man's wound (the game's "hold E on his wound"): you
   crouch by him, look at where he bleeds and hold E (4 s by default; the nearest bleeding man
   within 3 m if you name nobody). The answer gives his bleeding before and after.
@@ -67,7 +66,8 @@ whenever something is worth showing: good or bad.
   (hold ~3 s to load the revolver a round at a time), `holster`, `shout` (shout "Drop it!" with a
   gun out; with your gun holstered and facing an armed man, call him out to a duel), `crouch_toggle`,
   `jump`, `tend_wounds` (press on your wounds; hold to tie a belt), `debug_overlay` (frame-rate
-  readout on screen), `debug_help` (the key list on screen). For dynamite: `press cock` lights
+  readout on screen), `debug_help` (the key list on screen), `look_noise` (held: the view eases toward the last loud
+  sound you heard but couldn't see; the screen shows a small mark at its edge when there's one). For dynamite: `press cock` lights
   the fuse, `press fire 1` throws (hold longer to throw harder), `press aim` sets it down.
 - `read folk` — each townsperson of the valley: in or out, what his day says he's doing, how far he stands from his post (the town's doing, when you can't see it). `read room` (the saloon's mood, who's in, its bits), `read regard`, `read news`, `read fetch`.
 - `key E` — knock at a shut door when the screen says "E: bang on the door" (face it first), as the key does.
@@ -115,7 +115,7 @@ stayed; `short`: shorter than a reading takes; `overlapped`: what was drawn over
 
 **Your hands are a player's:** `key NAME [SECONDS]` (a key, as typed: `key W 2` walks forward 2 s, `key E`,
 `key Space`, `key Enter`), `hold ACTION` / `release ACTION` (keep a key down across commands: `hold
-move_forward`, `hold run`, `hold shove` is E held), `press ACTION [SECONDS]`, `turn DEGREES [PITCH]` (the
+move_forward`, `hold run`, `hold interact` is E held), `press ACTION [SECONDS]`, `turn DEGREES [PITCH]` (the
 mouse: right by DEGREES, up by PITCH), `nod` / `shake` (your head), `wait SECONDS`. Nothing else: no
 `goto`, `walk`, `look`, `moment`.
 

@@ -15,7 +15,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	if Events.spoke.is_connected(_on_spoke):
 		Events.spoke.disconnect(_on_spoke)
 	StoryState.clear()
@@ -101,9 +101,9 @@ func test_joe_down_gets_up_with_first_aid_and_the_cabin_waits() -> void:
 	_put(m._joe_wound_at() + m.shack.global_basis.x * 0.8, m._joe_wound_at())
 	await physics_frames(30)
 	check(_player().carry.claims_use(_player()) or m.claims_use(_player()), "E's for him here")
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	var bound := await wait_until(func() -> bool: return m.aided, 60 * 10)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	check(bound, "a held E by his wound binds him (%s)" % [m.timeline.slice(-3)])
 	check(not _player().carry.carrying(), "you didn't take him up (no carry: Sean)")
 	check(_player().shove.move == &"", "and letting go of E didn't kick")

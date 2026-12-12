@@ -1,6 +1,9 @@
 extends Node
 ## Builds the input map in code so every binding lives in one readable place.
 ## Keyboard + mouse and controller (Xbox names; any SDL-mapped pad works).
+## One key, one verb (#1868, Sean 2026-12-11): E only interacts, F kicks, V shoves, Tab (or mouse 4)
+## held looks toward the last loud sound you couldn't see (PlayerNoiseLook). The test keys that were
+## letters are Ctrl + the same letter (`_debug`), so a player never hits one by accident.
 
 const STICK_DEADZONE := 0.2
 
@@ -21,34 +24,40 @@ func _ready() -> void:
 	# Hold to crouch (Ctrl) or toggle (C, B button).
 	_bind(&"crouch", [KEY_CTRL], [])
 	_bind(&"crouch_toggle", [KEY_C], [JOY_BUTTON_B])
-	# Tap to shove, hold and let go to kick (PlayerShove; the right stick's click, as many shooters
-	# put their melee).
-	_bind(&"shove", [KEY_E], [JOY_BUTTON_RIGHT_STICK])
+	# E: use what's in front of you (pick up, press, carry, knock, sit, open, talk): nothing else. Held
+	# only where the prompt says so ("Hold E: press on the wound"). The pad's X (Square).
+	_bind(&"interact", [KEY_E], [JOY_BUTTON_X])
+	# Your feet and hands (PlayerShove): F a front kick (the right stick's click, where many shooters put
+	# their melee), V a two-handed shove (the left shoulder).
+	_bind(&"kick", [KEY_F], [JOY_BUTTON_RIGHT_STICK])
+	_bind(&"shove", [KEY_V], [JOY_BUTTON_LEFT_SHOULDER])
+	# Held: the view eases toward the last loud sound you couldn't see (PlayerNoiseLook). Never on its
+	# own. The pad's d-pad right.
+	_bind(&"look_noise", [KEY_TAB], [JOY_BUTTON_DPAD_RIGHT], [], [MOUSE_BUTTON_XBUTTON1])
 	_bind(&"release_mouse", [KEY_ESCAPE], [])
 	_bind(&"debug_help", [KEY_F1], [])
 	_bind(&"debug_resolution", [KEY_F2], [])
 	_bind(&"debug_pixel_shading", [KEY_F6], [])
-	_bind(&"debug_aa", [KEY_0], [])  # the real look's anti-aliasing, FSR2 <-> TAA (RealLook, #721)
+	_debug(&"debug_aa", KEY_0)  # the real look's anti-aliasing, FSR2 <-> TAA (RealLook, #721)
 	_bind(&"debug_texel_size", [KEY_F7], [])
-	_bind(&"debug_tiles", [KEY_P], [])
-	_bind(&"debug_mosaic", [KEY_O], [])  # the screen mosaic on/off (Settings.mosaic)
-	_bind(&"debug_quantise", [KEY_I], [])  # the quantise-once look on/off (Settings.quantise_once)
-	_bind(&"debug_blocks", [KEY_M], [])  # the surface-blocks look on/off (Settings.surface_blocks)
-	_bind(&"debug_probe_mosaic", [KEY_V], [])  # the probe mosaic trial on/off (Settings.probe_mosaic)
-	_bind(&"look_panel", [KEY_N], [])  # the live look panel (LookPanel; controller: Back + Start)
-	_bind(&"debug_overlay", [KEY_F3], [JOY_BUTTON_BACK])
-	_bind(&"debug_time_scale", [KEY_T], [])  # held / x1 / x30 / x180 (DayCycle.cycle_time_scale)
-	_bind(&"debug_hour", [KEY_7], [])  # noon / afternoon / golden hour / night (DayCycle.next_hour_stop)
-	_bind(&"light_look", [KEY_8], [])  # the light pass's looks: today / A / B / C (LightLooks)
-	_bind(&"reset_game", [KEY_BACKSPACE], [])  # the game back as it started (GameReset)
+	_debug(&"debug_tiles", KEY_P)
+	_debug(&"debug_mosaic", KEY_O)  # the screen mosaic on/off (Settings.mosaic)
+	_debug(&"debug_quantise", KEY_I)  # the quantise-once look on/off (Settings.quantise_once)
+	_debug(&"debug_blocks", KEY_M)  # the surface-blocks look on/off (Settings.surface_blocks)
+	_debug(&"look_panel", KEY_N)  # the live look panel (LookPanel; controller: Back + Start)
+	_bind(&"debug_overlay", [KEY_F3], [])  # (the pad's Back is the next gun and the holster since #1868)
+	_debug(&"debug_time_scale", KEY_T)  # held / x1 / x30 / x180 (DayCycle.cycle_time_scale)
+	_debug(&"debug_hour", KEY_7)  # noon / afternoon / golden hour / night (DayCycle.next_hour_stop)
+	_debug(&"light_look", KEY_8)  # the light pass's looks: today / A / B / C (LightLooks)
+	_debug(&"reset_game", KEY_BACKSPACE)  # the game back as it started (GameReset)
 	_bind(&"debug_teleport", [KEY_F5], [])  # (the pad's d-pad up is the notebook's, #1847)
 	_bind(&"debug_traces", [KEY_F8], [])
 	_bind(&"debug_xray", [KEY_F10], [])
-	# Letters too: in a browser F11 is full screen and F12 opens the developer tools.
-	_bind(&"debug_break", [KEY_F11, KEY_K], [])
-	_bind(&"debug_ignite", [KEY_L], [])
+	_bind(&"debug_break", [KEY_F11], [])
+	_debug(&"debug_break", KEY_K)
+	_debug(&"debug_ignite", KEY_L)
 	_bind(&"bug_report", [KEY_F12], [])  # save a bug report (BugRecorder; controller: Back + Y)
-	_bind(&"debug_wound", [KEY_SEMICOLON], [])  # (J is the notebook's, #1847)
+	_debug(&"debug_wound", KEY_SEMICOLON)  # (J is the notebook's, #1847)
 	# Harlan's notebook and his watch (Notebook, #1847): J, or the pad's d-pad up.
 	_bind(&"notebook", [KEY_J], [JOY_BUTTON_DPAD_UP])
 	_bind(&"toggle_gore", [KEY_F4], [])
@@ -56,8 +65,9 @@ func _ready() -> void:
 	_bind(&"fire", [], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]], [MOUSE_BUTTON_LEFT])
 	_bind(&"aim", [], [], [[JOY_AXIS_TRIGGER_LEFT, 1.0]], [MOUSE_BUTTON_RIGHT])
 	_bind(&"cock", [KEY_Q], [JOY_BUTTON_RIGHT_SHOULDER], [], [MOUSE_BUTTON_WHEEL_DOWN])
-	_bind(&"reload", [KEY_R], [JOY_BUTTON_X])
-	_bind(&"holster", [KEY_H], [JOY_BUTTON_LEFT_SHOULDER])
+	# (The pad's X is interact's since #1868: reload is Y, holster and the next gun are on Back.)
+	_bind(&"reload", [KEY_R], [JOY_BUTTON_Y])
+	_bind(&"holster", [KEY_H], [])
 	# The Winchester's hammer (#734): eased down to half cock (the safety) or thumbed back to full.
 	_bind(&"hammer", [KEY_ALT], [], [], [MOUSE_BUTTON_MIDDLE])
 	# What's in your hand: 1 the revolver, 2 the shotgun, 3 dynamite, or the next (wheel up / Y).
@@ -67,22 +77,65 @@ func _ready() -> void:
 	_bind(&"weapon_bucket", [KEY_4], [])  # a water bucket (BucketViewmodel): R fills it at a trough
 	_bind(&"weapon_plunger", [KEY_5], [])  # the plunger box (PlungerViewmodel): sets off the wired bundles (#647)
 	_bind(&"weapon_rifle", [KEY_6], [])  # the Winchester 1873 (Winchester73Viewmodel, #734)
-	_bind(&"weapon_next", [], [JOY_BUTTON_Y], [], [MOUSE_BUTTON_WHEEL_UP])
+	_bind(&"weapon_next", [], [], [], [MOUSE_BUTTON_WHEEL_UP])
 	# Hold to press on your wounds (a belt goes round a bleeding limb after a few seconds).
 	_bind(&"tend_wounds", [KEY_B], [JOY_BUTTON_DPAD_DOWN])
 	_bind(&"shout", [KEY_G], [JOY_BUTTON_DPAD_LEFT])
-	_bind(&"debug_reset_outlaw", [KEY_F9], [JOY_BUTTON_DPAD_RIGHT])
+	_bind(&"debug_reset_outlaw", [KEY_F9], [])
 	# Bring the gang into town now (they otherwise ride in after a while).
-	_bind(&"debug_gang", [KEY_U], [])
+	_debug(&"debug_gang", KEY_U)
 	# The gunfight lab's three gunmen, played (experiments/gunfight_lab/play.gd).
-	_bind(&"gunfight_next", [KEY_Y], [])
-	_bind(&"gunfight_again", [KEY_X], [])
-	_bind(&"gunfight_free", [KEY_Z], [])
-	# The player's movement presets, light / middle / heavy (Player.next_movement).
-	_bind(&"movement_preset", [KEY_F], [])
+	_debug(&"gunfight_next", KEY_Y)
+	_debug(&"gunfight_again", KEY_X)
+	_debug(&"gunfight_free", KEY_Z)
+	# The player's movement presets, light / middle / heavy (Player.next_movement; was F till #1868).
+	_debug(&"movement_preset", KEY_9)
 	# A lost mission's "try again" (FarmhouseMission): Enter or Start only. Not ui_accept, which is
 	# Space and A as well, the jump (issue #668: a jump after the rancher died reset the game).
 	_bind(&"mission_retry", [KEY_ENTER, KEY_KP_ENTER], [JOY_BUTTON_START])
+
+
+## The pad's Back (View) button: a tap the next gun, held past this (s) the holster. Neither when
+## another button went down while it was held (Back + Y a bug report, Back + Start the look panel).
+const BACK_HOLD_S := 0.35
+var _back_down := -1.0
+var _back_chorded := false
+
+
+func _input(event: InputEvent) -> void:
+	var b := event as InputEventJoypadButton
+	if b == null:
+		return
+	if b.button_index != JOY_BUTTON_BACK:
+		if b.pressed and _back_down >= 0.0:
+			_back_chorded = true
+		return
+	if b.pressed:
+		_back_down = Time.get_ticks_msec() / 1000.0
+		_back_chorded = false
+	elif _back_down >= 0.0:
+		var held := Time.get_ticks_msec() / 1000.0 - _back_down
+		_back_down = -1.0
+		if not _back_chorded:
+			_tap(&"holster" if held >= BACK_HOLD_S else &"weapon_next")
+
+
+## A press of `action` for one physics tick, as if its key had been tapped.
+func _tap(action: StringName) -> void:
+	Input.action_press(action)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release(action)
+
+
+## A test key: Ctrl + `key` (Ctrl is crouch's too: a test key crouches you for a moment).
+func _debug(action: StringName, key: Key) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action, STICK_DEADZONE)
+	var ev := InputEventKey.new()
+	ev.physical_keycode = key
+	ev.ctrl_pressed = true
+	InputMap.action_add_event(action, ev)
 
 
 func _bind(action: StringName, keys: Array, buttons: Array, axes: Array = [], mouse: Array = []) -> void:

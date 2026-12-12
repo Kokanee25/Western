@@ -161,9 +161,9 @@ static func build(anatomy: Anatomy, outfit: Dictionary, model: StringName) -> Di
 	if info.has("finger_bones"):
 		out["finger_bones"] = info.finger_bones
 	out["skeleton"] = generated.get("_skeleton", {})
-	if info.has("skin_tone"):
-		var t: Array = info.skin_tone
-		out["skin_tone"] = Color(t[0], t[1], t[2])
+	var tone: Variant = skin_tone_of(model)
+	if tone is Color:
+		out["skin_tone"] = tone
 	var bind := _shoulder_bind(model, anatomy)
 	if bind >= 0:
 		out["shoulders"] = {"bind": bind, "share": shoulder_share,
@@ -300,6 +300,15 @@ static func _is_whole(model: StringName) -> bool:
 ## (has_model, his levels, HumanBody's face, eyes and cuts), and parsing it each time slowed every
 ## man's set-up.
 static var _reports := {}
+
+
+## His model's skin tone (its report's `skin_tone`), or null if it gives none. HumanBody takes it
+## before his parts are built: his hands make and cache his skin's texture (#1843).
+static func skin_tone_of(model: StringName) -> Variant:
+	if not has_model(model):
+		return null
+	var t: Array = report(model).get("skin_tone", [])
+	return Color(t[0], t[1], t[2]) if t.size() >= 3 else null
 
 
 static func report(model: StringName) -> Dictionary:

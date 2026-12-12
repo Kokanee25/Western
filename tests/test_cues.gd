@@ -20,7 +20,7 @@ func before_each() -> void:
 func after_each() -> void:
 	ValleyFolk.murder_auto = true
 	StoryState.clear()
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	var p := _player()
 	if p:
 		p.input_enabled = true
@@ -58,9 +58,9 @@ func _times(id: String) -> int:
 
 
 func _tap_e() -> void:
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	await physics_frames(2)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	await physics_frames(3)
 
 
