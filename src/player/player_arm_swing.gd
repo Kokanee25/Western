@@ -48,12 +48,15 @@ func _process(delta: float) -> void:
 	var want := run_k if empty_handed() and player.is_on_floor() else 0.0
 	amount = move_toward(amount, want, delta * 3.0)
 	if amount <= 0.0:
-		if _arms:
+		if _arms and _arms.visible:
 			_arms.visible = false
+			_arms.process_mode = Node.PROCESS_MODE_DISABLED  # the hands' posing stops with them
 		return
 	if _arms == null:
 		_build()
-	_arms.visible = true
+	if not _arms.visible:
+		_arms.visible = true
+		_arms.process_mode = Node.PROCESS_MODE_INHERIT
 	var show := smoothstep(0.0, 1.0, amount)
 	var phase := sin(PI * player.motion.steps)
 	for h in _hands:
