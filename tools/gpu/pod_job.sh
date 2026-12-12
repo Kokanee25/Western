@@ -68,6 +68,11 @@ if [ -f /job/bundle.tar.zst ]; then
 		say "set up for a live game"
 		exit 0
 	fi
+	if grep -qE '^@play ' /job/request.txt && ! grep -q "present: xvfb ok" "$OUT/pod.txt"; then
+		# A playthrough (#1855) needs a drawn screen: runpod_job.py tries one more pod (as a live game does).
+		say "no Vulkan surface"
+		exit 3
+	fi
 	say "the request"
 	cd /job/game
 	LAB_FILM_OUT="$OUT" python3 tools/lab_film.py /job/request.txt

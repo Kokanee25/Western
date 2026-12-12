@@ -1,3 +1,4 @@
 # Playthrough: opening, 1 run (#1855, tools/playthrough.py)
+# Again (2026-12-12): the first pod had no Vulkan device; now a pod without one is tried once more.
 @post 1855
 @play tools/playthroughs/opening/1_press_the_wound.txt $OUT/run1 --commit=81c9e7965d5713b290bf72e2e206f74200a3e894
