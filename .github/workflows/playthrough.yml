@@ -1,0 +1,136 @@
+name: Playthrough video
+
+# On demand only (Sean, 2026-12-12, #1855: "just when we want to see where we're at"): GitHub ->
+# Actions -> "Playthrough video" -> Run workflow, pick the chunk and how many runs. The bot plays the
+# chunk with a player's controls on a GPU pod (render.yml, `play:`; tools/playthrough.py), filmed
+# with the game's sound and captioned where a player would be lost; each run's film goes on the
+# `playthrough` release and the phone page (/tour/ on Pages, tools/tour_page.py), and a comment on
+# #1855 gives the link and what the pod cost. The GPU's monthly cap (config/gpu_budget.json, main's)
+# refuses the pod before it starts if this could pass it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      chunk:
+        description: "Which chunk to film"
+        type: choice
+        default: opening
+        options: [opening, day1, no_law_night, no_justice, free_roam]
+      runs:
+        description: "How many runs (each its own video; about 4-8 minutes of GPU each)"
+        type: choice
+        default: "1"
+        options: ["1", "2", "3"]
+
+# Least by default (#1583): each job that writes says so itself.
+permissions:
+  contents: read
+
+concurrency:
+  group: playthrough
+  cancel-in-progress: false
+
+jobs:
+  # Before any pod: has this chunk a bot script yet?
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The chunk's runs
+        env:
+          CHUNK: ${{ inputs.chunk }}
+        run: |
+          python3 tools/playthrough.py --self-test
+          python3 tools/playthrough.py chunks
+          n=$(ls tools/playthroughs/"$CHUNK"/[0-9]*_*.txt 2>/dev/null | wc -l)
+          if [ "$n" = "0" ]; then
+            echo "::error::$CHUNK has no bot script yet (tools/playthroughs/$CHUNK/): nothing filmed, no pod started"
+            exit 1
+          fi
+
+  film:
+    needs: check
+    uses: ./.github/workflows/render.yml
+    with:
+      play: ${{ inputs.chunk }} ${{ inputs.runs }}
+    secrets: inherit
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+
+  publish:
+    needs: [check, film]
+    if: always() && needs.check.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write     # the playthrough release
+      issues: write       # the comment on #1855
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: gpu-render
+          path: build/gpu
+
+      - name: Onto the playthrough release
+        id: pub
+        run: |
+          mkdir -p build/gpu
+          python3 tools/playthrough.py publish build/gpu --run="${{ github.run_number }}" --repo="$REPO" | tee build/published.json
+          echo "films=$(python3 -c "import json; print(len([f for f in json.load(open('build/published.json'))['films'] if f['film']]))")" >> "$GITHUB_OUTPUT"
+
+      - name: The site, with the playthroughs and the tour
+        if: steps.pub.outputs.films != '0'
+        run: |
+          mkdir -p site/tour
+          python3 tools/tour_page.py site/tour --repo="$REPO" --root
+          ls -la site site/tour site/tour/plays
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pub.outputs.films != '0'
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        if: steps.pub.outputs.films != '0'
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Say so on #1855
+        if: always()
+        env:
+          PAGE: ${{ steps.deploy.outputs.page_url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CHUNK: ${{ inputs.chunk }}
+          RUNS: ${{ inputs.runs }}
+        run: |
+          python3 - <<'EOF' > build/comment.md
+          import json, os
+          p = json.load(open("build/published.json")) if os.path.exists("build/published.json") else {"films": []}
+          page = (os.environ.get("PAGE") or "").rstrip("/")
+          cost = p.get("cost")
+          lines = [f"**Playthrough: {os.environ['CHUNK']}, {os.environ['RUNS']} run(s)** ([the run]({os.environ['RUN_URL']}))"]
+          if page and any(f.get("film") for f in p["films"]):
+              lines.append(f"Watch: {page}/tour/")
+          for f in p["films"]:
+              lines.append(f"- `{f['name']}`: {f.get('line') or 'no film'}")
+          if p.get("error"):
+              lines.append(f"Not filmed: {p['error']}")
+          if cost is not None:
+              lines.append(f"Cost: ${float(cost):.2f} ({p.get('gpu')}, pod {p.get('pod_minutes')} min); this month "
+                           f"${p.get('month_spend_after') or 0:.2f} of the ${p.get('month_cap') or 0:.2f} cap.")
+          print("\n".join(lines) + "\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_")
+          EOF
+          cat build/comment.md >> "$GITHUB_STEP_SUMMARY"
+          gh api -X POST "repos/$REPO/issues/1855/comments" -F body=@build/comment.md > /dev/null

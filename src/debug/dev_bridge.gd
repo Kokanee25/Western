@@ -1737,6 +1737,8 @@ func _frame() -> Dictionary:
 		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"render_cpu_ms": snappedf(float(sec.get("render_cpu_ms", 0.0)), 0.01),
 		"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		# Frames drawn since the start: under Movie Maker one a film frame, so a film's clock (#1855).
+		"drawn": Engine.get_frames_drawn(),
 		"clock": _clock().get_clock_text() if _clock() else ""}
 
 

@@ -12,7 +12,8 @@ name: GPU render
 # the films, replies.jsonl with each command's seconds, the logs scrubbed of pod addresses, job.json
 # with the pod's minutes and cost: never the account's balance), never committed to the claude/
 # branch or main; the full PNGs as the run's artifact; and a comment on the issue or PR the request
-# names (`@post N`). A session reads them with `tools/gpu_render.py wait NAME`. A request starting
+# names (`@post N`). A playthrough (#1855) comes from playthrough.yml's button (workflow_call, `play:`),
+# its films published by that workflow. A session reads them with `tools/gpu_render.py wait NAME`. A request starting
 # `@live` (tools/pod_play.py, #1853) is a game played turn by turn from a session: the runner holds the
 # SSH tunnel to the pod's bridge and relays turns over a claude/play-<name> branch (live_relay.py). The budget is main's config/gpu_budget.json (#1565): a job is refused when the
 # month's billed pods plus a worst case for every running pod and for itself would pass the cap
@@ -33,6 +34,13 @@ on:
     inputs:
       request:
         description: "A request's path (requests/render/<name>.txt)"
+        required: true
+  # A playthrough (#1855, playthrough.yml): "CHUNK RUNS"; the request is written here
+  # (tools/playthrough.py request), never committed.
+  workflow_call:
+    inputs:
+      play:
+        type: string
         required: true
 
 permissions: {}
@@ -62,13 +70,21 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           INPUT_REQUEST: ${{ github.event.inputs.request }}
+          PLAY: ${{ inputs.play }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           # build/requests.txt: one request a line, each only requests/render/<name>.txt with a plain name
           # (#1583: a file name is data, never pasted into a script; git's pathspec * matches / too, and
           # out/<name>/pod.txt etc. had been run as requests, #1550).
           ok='^requests/render/[A-Za-z0-9_-][A-Za-z0-9._-]*\.txt$'
           mkdir -p build
-          if [ "$EVENT" = "workflow_dispatch" ]; then
+          if [ -n "$PLAY" ]; then
+            # A playthrough (#1855): "CHUNK RUNS", checked here; the request written from the chunk's scripts.
+            read -r chunk runs <<< "$PLAY"
+            echo "$chunk" | grep -qE '^[a-z0-9_]+$' && echo "$runs" | grep -qE '^[1-3]$' || { echo "not a playthrough: $PLAY"; exit 1; }
+            python3 tools/playthrough.py request "$chunk" "$runs" --name="play-$chunk-$RUN_NUMBER" \
+              --commit="$(git rev-parse HEAD)" > build/changed.txt
+          elif [ "$EVENT" = "workflow_dispatch" ]; then
             printf '%s\n' "$INPUT_REQUEST" > build/changed.txt
           else
             git -c core.quotepath=off diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'requests/render/*.txt' > build/changed.txt
@@ -182,6 +198,7 @@ jobs:
           python3 tools/gpu/runpod_job.py --self-test --budget=build/gpu_budget.json
           python3 tools/gpu/ledger.py --self-test
           python3 tools/gpu/live_relay.py
+          python3 tools/playthrough.py --self-test
           python3 -c "import json; b=json.load(open('build/gpu_budget.json')); print('cap', b['month_cap_usd'], 'max rate', b['max_rate_per_hour'], 'requests a run', b['max_requests_per_run'])"
 
       - name: Render on a GPU pod
@@ -210,6 +227,8 @@ jobs:
             if [ -f build/bundle.tar.zst ]; then bundle="--bundle=build/bundle.tar.zst"; mins=60; fi
             # A live game played from a session (#1853, tools/gpu/live_relay.py): it ends itself (its @max, idle).
             if grep -qE '^@live ' "$req"; then mins=100; fi
+            # A playthrough (#1855): the setup, then about 12 minutes a run at most.
+            if grep -qE '^@play ' "$req"; then mins=$(( 15 + 12 * $(grep -cE '^@play ' "$req") )); fi
             python3 tools/gpu/runpod_job.py run $bundle --budget=build/gpu_budget.json --request="$req" \
               --out="build/gpu/$name" --name="$name-$RUN_NUMBER" --max-minutes=$mins || status=1
             echo "::endgroup::"

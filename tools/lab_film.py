@@ -13,6 +13,7 @@ The request is the dev bridge's commands, one a line (# comments), and these of 
     @godot ARGS...                 godot ARGS (headless scripts: benches); its lines starting BENCH or RESULT (else its last 20) as the answer
     @shots DIR ARGS...             tools/screenshots.gd's views into DIR (Vulkan; xvfb unless DISPLAY), ARGS its own (--only=a,b --fresh --real)
     @golden DIR [--only=a,b]       tools/golden_check.py --render --out=DIR: the views as the goldens are made, then checked
+    @play SCRIPT DIR [ARGS...]     tools/playthrough.py play SCRIPT --out=DIR ARGS: a bot's run of a chunk, filmed (#1855)
 
 $OUT in a line is the out folder: the request's film/out, or LAB_FILM_OUT when set (the GPU runner's,
 #1411). @encode finds the frames' names itself (0000.png or f00000.png...). Every answer carries
@@ -107,6 +108,13 @@ def main(req: str) -> int:
             lines = (r.stdout + r.stderr).strip().splitlines()
             text = "\n".join(l for l in lines if not l.startswith("rendering:"))[-1500:]
             text += "\n" + json.dumps({"golden": w[1], "ok": r.returncode == 0})
+        elif w[0] == "@play":
+            # A playthrough run (#1855, tools/playthrough.py): the bot plays a chunk's script, filmed
+            # with its sound and captioned; one at a time, so never two games at once.
+            r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "playthrough.py"), "play", w[1],
+                                "--out=" + os.path.join(ROOT, w[2])] + w[3:], cwd=ROOT, capture_output=True, text=True)
+            lines = (r.stdout.strip() or r.stderr.strip()[-600:] or "{}").splitlines()
+            text = lines[-1] if lines[-1].startswith("{") else json.dumps({"ok": False, "error": "\n".join(lines)[-600:]})
         elif w[0] == "@godot":
             r = subprocess.run([os.environ.get("GODOT", "godot")] + w[1:], cwd=ROOT, capture_output=True, text=True)
             # Its BENCH/RESULT lines if it prints any, else its last 20 lines.
