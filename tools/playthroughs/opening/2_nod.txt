@@ -1,0 +1,27 @@
+# title: Nods to help him and leads him straight in on his horse (the blind critic's way, 2026-12-11)
+moment_result
+@beat Waking at the homestead at dawn
+wait 8
+@beat North past the ford, to where the shot came from
+walk sheriffs_horse run
+walk sheriff
+@expect Nod 15
+@beat A nod: "I'll help"
+look sheriff
+nod
+wait 3
+@beat His horse: across the saddle and into town
+walk sheriffs_horse
+press shove 0.1
+@expect saddle 15
+@beat At the doctor's
+@expect take him up 40   # "Help Doc get him inside: tap E at him to take him up..."
+walk sheriff
+look sheriff
+press shove 0.1
+@beat Carrying him in after the doctor
+walk doctor
+press shove 0.1
+@finish day's your own 60
+@beat The day's your own
+wait 8

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The tour's page on GitHub Pages (/tour/): the latest build's tour video to watch on a phone,
+"""The tour's page on GitHub Pages (/tour/): the playthroughs (#1855) and the latest build's tour video to watch on a phone,
 and links to the few before it on the "tour" release. Only the newest film goes on Pages, as
 latest.mp4 (#1458: the site has to stay under GitHub's 1 GB; every film kept made it 2 GB).
 
@@ -21,6 +21,87 @@ import sys
 
 KEEP = 8
 FILM = re.compile(r"build-(\d+)\.mp4")
+# The playthrough films (#1855, tools/playthrough.py): the newest on the page, first; the newest
+# PLAYS_ON_PAGES play there (in plays/), the rest link to the `playthrough` release.
+PLAYS_LISTED = 12
+PLAYS_ON_PAGES = 4
+PLAY = re.compile(r"play-(\d+)-([a-z0-9_]+)-(\d+)\.json")
+
+
+def _download(repo, asset_id, path):
+    with open(path, "wb") as out:
+        ok = subprocess.run(["gh", "api", f"repos/{repo}/releases/assets/{asset_id}",
+                             "-H", "Accept: application/octet-stream"], stdout=out).returncode == 0
+    if not ok and os.path.exists(path):
+        os.remove(path)
+    return ok
+
+
+def playthroughs(folder, repo):
+    """The playthroughs, newest first: [summary dicts with `src` (on the page or the release) and `vtt`]."""
+    plays = os.path.join(folder, "plays")
+    os.makedirs(plays, exist_ok=True)
+    if repo:
+        try:
+            out = subprocess.run(["gh", "api", f"repos/{repo}/releases/tags/playthrough", "--jq",
+                                  "[.assets[] | [.name, .id]]"], check=True, capture_output=True, text=True).stdout
+            assets = dict(json.loads(out))
+        except (OSError, subprocess.CalledProcessError, ValueError):
+            assets = {}   # no playthrough yet
+        names = sorted((n for n in assets if PLAY.fullmatch(n)), key=_play_key)[:PLAYS_LISTED]
+        for i, n in enumerate(names):
+            _download(repo, assets[n], os.path.join(plays, n))
+            stem = n[:-5]
+            if i < PLAYS_ON_PAGES:
+                for ext in (".mp4", ".vtt"):
+                    if stem + ext in assets:
+                        _download(repo, assets[stem + ext], os.path.join(plays, stem + ext))
+    found = sorted((n for n in os.listdir(plays) if PLAY.fullmatch(n)), key=_play_key)[:PLAYS_LISTED]
+    base = f"https://github.com/{repo}/releases/download/playthrough/" if repo else ""
+    out = []
+    for n in found:
+        try:
+            s = json.load(open(os.path.join(plays, n)))
+        except ValueError:
+            continue
+        stem = n[:-5]
+        here = os.path.exists(os.path.join(plays, stem + ".mp4"))
+        s["src"] = f"plays/{stem}.mp4" if here else (base + stem + ".mp4" if s.get("film") else "")
+        s["on_page"] = here
+        s["vtt"] = f"plays/{stem}.vtt" if here and os.path.exists(os.path.join(plays, stem + ".vtt")) else ""
+        out.append(s)
+    return out
+
+
+def _play_key(name):
+    m = PLAY.fullmatch(name)
+    return (-int(m.group(1)), int(m.group(3))) if m else (0, 0)
+
+
+def plays_html(plays):
+    if not plays:
+        return ""
+    rows = []
+    for s in plays:
+        head = (f'<p class="pt"><b>{html.escape(s.get("chunk", ""))}</b>, run {html.escape(str(s.get("run", "")))}: '
+                f'{html.escape(s.get("title", ""))} <span class="when">({html.escape(str(s.get("when", ""))[:10])}'
+                + (f', ${float(s["cost_pod"]):.2f} the pod' if s.get("cost_pod") is not None else "") + ")</span></p>")
+        if s.get("on_page"):
+            track = (f'<track kind="captions" src="{s["vtt"]}" srclang="en" label="The bot\'s notes">'
+                     if s.get("vtt") and not s.get("captions_burned") else "")
+            film = f'<video src="{s["src"]}" controls playsinline preload="metadata">{track}</video>'
+        elif s.get("src"):
+            film = f'<p><a href="{html.escape(s["src"])}">The film</a> (on the release)</p>'
+        else:
+            film = ""
+        notes = "".join(f'<li>{int(n["t"]) // 60}:{int(n["t"]) % 60:02d} {html.escape(n["text"])}</li>'
+                        for n in s.get("notes", []))
+        notes = f'<details><summary>The bot\'s notes ({len(s.get("notes", []))})</summary><ul>{notes}</ul></details>' \
+            if notes else ""
+        rows.append(f'<div class="play">{head}{film}<p class="cap">{html.escape(s.get("line", ""))}</p>{notes}</div>')
+    return ('<h2 id="plays" style="font-size:19px">Playthroughs</h2>\n<p class="note">The bot plays a chunk with a '
+            "player's keys; the yellow captions are where a player would be lost. Newest first.</p>\n"
+            + "\n".join(rows))
 
 
 def release_films(repo):
@@ -67,20 +148,26 @@ def main(argv):
     latest = (f'<video src="latest.mp4" controls playsinline preload="metadata"></video>'
               f'<p class="cap">Build {videos[0][0]}</p>') if videos else "<p>No tour yet.</p>"
     note = f'<p class="note">{html.escape(settings)}</p>' if settings else ""
+    plays = plays_html(playthroughs(folder, repo))
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Salt Creek tour</title>
+<title>Salt Creek: playthroughs and the tour</title>
 <style>
 body {{ margin: 0; padding: 16px; background: #15100c; color: #ead9bf; font: 16px/1.4 Georgia, serif; }}
 h1 {{ font-size: 22px; margin: 0 0 12px; }}
 video {{ width: 100%; max-width: 1280px; background: #000; border-radius: 4px; }}
 .cap {{ margin: 6px 0 16px; color: #c9a97a; }}
+.pt {{ margin: 18px 0 6px; }}
+.when {{ color: #9c8a70; font-size: 13px; }}
+details {{ margin: -8px 0 16px; font-size: 14px; }}
 .note {{ font-size: 13px; color: #9c8a70; }}
 a {{ color: #e8b56a; }}
 ul {{ padding-left: 20px; }}
 </style></head><body>
-<h1>Salt Creek: the tour</h1>
+<h1>Salt Creek</h1>
+{plays}
+<h2 style="font-size:19px">The tour</h2>
 {latest}
 {note}
 <h2 style="font-size:17px">Earlier builds</h2>
@@ -110,6 +197,7 @@ a {{ color: #e8b56a; }}
 </style></head><body>
 <h1>Salt Creek</h1>
 <ul>
+<li><a href="tour/#plays">Playthroughs</a>: the bot playing a chunk, filmed on demand (#1855).</li>
 <li><a href="tour/">The tour</a>: the latest build's camera tour, to watch on a phone.</li>
 <li><a href="{html.escape(release)}">The latest build</a>: Windows and Linux downloads.</li>
 </ul>

@@ -17,7 +17,7 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null 2>&1
 apt-get install -y -qq --no-install-recommends xvfb xauth libvulkan1 vulkan-tools ffmpeg zstd python3 \
 	python3-numpy python3-pil libxcursor1 libxinerama1 libxrandr2 libxi6 libgl1 libegl1 \
-	libfontconfig1 libasound2 libpulse0 >/dev/null 2>&1 || say "apt failed"
+	libfontconfig1 libasound2 libpulse0 fonts-dejavu-core >/dev/null 2>&1 || say "apt failed"
 
 # NVIDIA's Vulkan driver: the container toolkit mounts it when the pod asks for every driver
 # capability (NVIDIA_DRIVER_CAPABILITIES=all); its ICD file isn't always there, so write one.
@@ -67,6 +67,11 @@ if [ -f /job/bundle.tar.zst ]; then
 		grep -q "present: xvfb ok" "$OUT/pod.txt" || { say "no Vulkan surface"; exit 3; }
 		say "set up for a live game"
 		exit 0
+	fi
+	if grep -qE '^@play ' /job/request.txt && ! grep -q "present: xvfb ok" "$OUT/pod.txt"; then
+		# A playthrough (#1855) needs a drawn screen: runpod_job.py tries one more pod (as a live game does).
+		say "no Vulkan surface"
+		exit 3
 	fi
 	say "the request"
 	cd /job/game

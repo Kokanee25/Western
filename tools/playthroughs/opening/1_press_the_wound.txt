@@ -1,0 +1,30 @@
+# title: Kneels and presses on his wound, then leads him in across his horse
+# The opening as a careful player plays it (#1845 items 1-9). The game starts at the homestead at dawn.
+moment_result
+@beat Waking at the homestead at dawn
+wait 8
+@beat North past the ford, to where the shot came from
+walk sheriffs_horse run
+walk sheriff
+@expect hold E 15
+@beat Kneeling by the sheriff, pressing on the wound
+tend sheriff 9
+release
+@expect Packed 10
+wait 3
+@beat His horse: across the saddle and into town
+press crouch_toggle
+walk sheriffs_horse
+press shove 0.1
+@expect saddle 15
+@beat At the doctor's
+@expect take him up 40   # "Help Doc get him inside: tap E at him to take him up..."
+walk sheriff
+look sheriff
+press shove 0.1
+@beat Carrying him in after the doctor
+walk doctor
+press shove 0.1
+@finish day's your own 60
+@beat The day's your own
+wait 8
