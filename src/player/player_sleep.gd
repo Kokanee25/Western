@@ -167,7 +167,7 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	if player == null or sleeping:
 		return
-	var pressed := player.input_enabled and Input.is_action_just_pressed(&"shove")
+	var pressed := player.input_enabled and Input.is_action_just_pressed(&"interact")
 	# Looked for a few times a second (and on E), not every tick.
 	_look_t -= delta
 	_told_ago += delta

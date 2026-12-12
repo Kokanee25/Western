@@ -191,7 +191,7 @@ func _key(man: HumanBody) -> String:
 ## day waits (TownDrunk's way for Sarge).
 func step(_delta: float) -> void:
 	var p := _player()
-	if p != null and p.input_enabled and Input.is_action_just_pressed(&"shove"):
+	if p != null and p.input_enabled and Input.is_action_just_pressed(&"interact"):
 		var h := bound_in_reach(p)
 		if h != null and let_go_bound(h, p):
 			p.wounds.say("\"Go on. Get out of here.\"", 2.0)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NoiseLookTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/player/noise_look_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+loud_m = 25.0
+heard_share = 0.9
+remember_s = 6.0
+seen_share = 0.85
+turn_rate = 5.0
+turn_most = 240.0
+on_it_deg = 5.0
+zoom = 0.82
+zoom_rate = 3.0

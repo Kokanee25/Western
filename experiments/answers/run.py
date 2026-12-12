@@ -48,7 +48,7 @@ VERBS = {
              r"\bhole\b|wall|put (that|a ball)|\bball\b"),
     "stand": (["sit s", "wait 30"], ["stand"], r"leav|quit|go(ing)? so soon|money|cash|up and|walk(ing)? off"),
     "watch": (["goto 18.6 1.2 -17.4 90", "ans_close earl 1.6"], ["wait 0.1"], r"sit|chair|deal you|join|play|watch(ing)?|seat"),
-    "knock": (["walk saloonb_front_in", "turn 180"], ["press shove"], r"knock|door|bang"),
+    "knock": (["walk saloonb_front_in", "turn 180"], ["press interact"], r"knock|door|bang"),
     "crowd": (["goto 18.6 1.2 -17.4 90", "walk rancher"], ["ans_close rancher 0.6"], r"close|room|space|breath|back off|crowd"),
     # The bar (#1292): stood before the barkeep (`drink bar`), a whiskey asked for (E there), then drunk.
     "buy": (["drink bar"], ["drink buy whiskey"], r"whiskey|cents|pour|money|drink|glass|nickel"),
@@ -63,10 +63,10 @@ VERBS = {
     "warn": (["sit s", "moment no_law_murder", "ans_murder in 120", "look earl"], ["press shout"],
              r"warn|holler|behind you|look out|shout"),
     "grab": (["sit s", "moment no_law_murder", "ans_murder at 120", "ans_face cody"],
-             ["press shove", "wait 0.4", "ans_close cody 0.85", "ans_face cody", "press shove"],
+             ["press interact", "wait 0.4", "ans_close cody 0.85", "ans_face cody", "press interact"],
              r"hands on|laid hands|went for|grab|bare.?hand|jump"),
     # The stranger's whiskey, set before you (the bar's held that night): taken up, thrown at Cody.
-    "throw": (["sit s", "moment no_law_murder", "ans_murder at 120", "drink take", "ans_face cody"], ["press shove 0.9"],
+    "throw": (["sit s", "moment no_law_murder", "ans_murder at 120", "drink take", "ans_face cody"], ["press interact 0.9"],
               r"threw|throw|glass|bottle|let fly"),
     # The law's verbs (#1433): the badge on (`ans_badge`), by the rancher at the bar. A stranger given up before
     # you (`ans_outlaw`, spawned: the valley has no outlaw of its own on an evening) is G'd (the arrest), then
@@ -76,7 +76,7 @@ VERBS = {
     "arrest": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge", "ans_outlaw 1.6"],
                ["press shout"], r"arrest|took him|taken|law|deputy|badge|stranger|hands"),
     "let_go": (["goto 18.6 1.2 -17.4 90", "walk rancher", "look rancher chest", "ans_badge", "ans_outlaw 1.6", "press shout",
-                "wait 3"], ["press shove"], r"let (him|that|the)|go free|turned? (him )?loose|walk(ed)? off|let go"),
+                "wait 3"], ["press interact"], r"let (him|that|the)|go free|turned? (him )?loose|walk(ed)? off|let go"),
     # The jail: the arrest made at its door (`goto jail`; the bridge's walk can't route out of saloon B to it).
     "jail": (["goto jail", "turn 180", "ans_badge", "ans_outlaw 1.6"], ["press shout", "wait 4", "ans_law"],
              r"jail|lock|cell|behind bars|put (him )?(away|in)"),

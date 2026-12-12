@@ -34,7 +34,7 @@ func after_each() -> void:
 	ValleyFolk.murder_auto = true
 	if Events.spoke.is_connected(_on_spoke):
 		Events.spoke.disconnect(_on_spoke)
-	for a: StringName in [&"move_forward", &"move_back", &"move_left", &"move_right", &"shove"]:
+	for a: StringName in [&"move_forward", &"move_back", &"move_left", &"move_right", &"interact", &"shove", &"kick"]:
 		Input.action_release(a)
 
 
@@ -183,9 +183,9 @@ func _route_to(place: StringName) -> Array[Vector3]:
 
 ## E, as the key's tap.
 func _tap_e() -> void:
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	await physics_frames(1)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	await physics_frames(2)
 
 

@@ -24,7 +24,7 @@ func before_each() -> void:
 func after_each() -> void:
 	Engine.max_physics_steps_per_frame = _most
 	CatchUp.tick_ms = 0.0
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 
 
 func test_cheap_ticks_may_catch_up_and_dear_ones_may_not() -> void:
@@ -54,24 +54,24 @@ func test_a_tap_down_and_up_between_two_ticks_is_a_tap() -> void:
 	await physics_frames(2)
 	# Down and up in one go, as both come in one slow frame.
 	var down := InputEventAction.new()
-	down.action = &"shove"
+	down.action = &"interact"
 	down.pressed = true
 	Input.parse_input_event(down)
 	var up := InputEventAction.new()
-	up.action = &"shove"
+	up.action = &"interact"
 	up.pressed = false
 	Input.parse_input_event(up)
 	await physics_frames(3)
 	check_eq(c.used, 1, "the tap taken (never seen held)")
 	# A plain tap over a few ticks still is one; a long hold isn't.
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	await physics_frames(3)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	await physics_frames(2)
 	check_eq(c.used, 2, "a tap over three ticks")
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	await physics_frames(int(p.tuning.carry_tap_s * 60.0) + 10)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	await physics_frames(2)
 	check_eq(c.used, 2, "a hold isn't a tap")
 	c.queue_free()

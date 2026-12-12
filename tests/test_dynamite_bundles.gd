@@ -31,7 +31,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Events.exploded.disconnect(_on_boom)
-	for a in [&"fire", &"cock", &"aim", &"reload", &"shove", &"weapon_plunger"]:
+	for a in [&"fire", &"cock", &"aim", &"reload", &"interact", &"weapon_plunger"]:
 		Input.action_release(a)
 	world.queue_free()
 	await physics_frames(2)
@@ -186,9 +186,9 @@ func test_planted_it_waits_unlit_and_a_match_lights_it() -> void:
 	d.hold_bundle = true
 	await physics_frames(3)
 	check(d.claims_use(), "a wall in reach")
-	_key(&"shove", true)
+	_key(&"interact", true)
 	await physics_frames(int(bt.plant_time * 60.0) + 6)
-	_key(&"shove", false)
+	_key(&"interact", false)
 	await physics_frames(20)
 	var set_down := _bundles()
 	check_eq(set_down.size(), 1, "the bundle set down")

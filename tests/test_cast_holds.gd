@@ -30,7 +30,7 @@ func before_each() -> void:
 func after_each() -> void:
 	if Events.spoke.is_connected(_on_spoke):
 		Events.spoke.disconnect(_on_spoke)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	StoryState.clear()
 	ValleyFolk.murder_auto = true
 	if holder != null and is_instance_valid(holder):
@@ -79,9 +79,9 @@ func _put(at: Vector3, toward := Vector3.INF) -> void:
 
 
 func _tap_e() -> void:
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	await physics_frames(1)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	await physics_frames(3)
 
 

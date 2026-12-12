@@ -1005,7 +1005,7 @@ func _rescue_step(delta: float) -> void:
 	_prompt -= delta
 	if not hostage_brain.tied:
 		# Loose and out cold: by the collar while E's held, backing out with him.
-		if Input.is_action_pressed(&"shove"):
+		if Input.is_action_pressed(&"interact"):
 			hostage.dragged_by = p
 			var back := p.global_basis.z
 			back.y = 0.0
@@ -1019,7 +1019,7 @@ func _rescue_step(delta: float) -> void:
 				_prompt = 0.5
 				_say("He's out cold. Hold E to drag him", 0.6)
 		return
-	if Input.is_action_pressed(&"shove"):
+	if Input.is_action_pressed(&"interact"):
 		_free_hold += delta
 		if _prompt <= 0.0:
 			_prompt = 0.5

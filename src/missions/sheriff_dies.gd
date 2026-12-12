@@ -623,7 +623,7 @@ func _room_step(p: Player, delta: float) -> void:
 func _wait_step(p: Player, delta: float, near: bool) -> void:
 	match _wait:
 		&"hold":
-			if Input.is_action_pressed(&"shove") and claims_use(p):
+			if Input.is_action_pressed(&"interact") and claims_use(p):
 				_hold_s += delta
 			if _hold_s >= float(data.get("hold_s", 2.0)) or _wait_t > float(data.get("hold_wait_s", 12.0)):
 				held_him = _hold_s >= float(data.get("hold_s", 2.0))

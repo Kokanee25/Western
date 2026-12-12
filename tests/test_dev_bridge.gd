@@ -74,6 +74,15 @@ func test_commands_answer_in_order_and_move_you() -> void:
 	check(float(replies[5].t) - float(replies[4].t) >= 0.49, "wait lets game time pass (%.2f s)" % (float(replies[5].t) - float(replies[4].t)))
 
 
+## #1855: `read frame` says the frames drawn, a film's clock under Movie Maker (tools/playthrough.py).
+## (Headless nothing is drawn, so here it's only there and Godot's own count.)
+func test_read_frame_says_frames_drawn() -> void:
+	var replies := await _ask(["read frame"])
+	check_eq(replies.size(), 1, "one answer")
+	check(replies[0].frame.has("drawn"), "read frame has drawn: %s" % [replies[0].frame])
+	check(int(replies[0].frame.drawn) <= Engine.get_frames_drawn(), "Godot's count of frames drawn")
+
+
 ## #1853: the critic's eyes and its relay's pause, over the socket.
 func test_read_screen_and_pause() -> void:
 	var player: Player = street.get_node(^"Player")

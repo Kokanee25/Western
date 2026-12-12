@@ -403,9 +403,9 @@ func test_a_glass_thrown_at_a_man() -> void:
 		if a == p and k in [&"throw", &"throw_at"]:
 			deeds.append([k, tg])
 	Events.deed.connect(f)
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	await physics_frames(int(60 * (p.drink.throw_hold_s() + 0.2)))
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	await physics_frames(2)
 	check(not p.drink.holding() and p.drink.last == &"thrown", "E held: thrown (%s)" % p.drink.report())
 	await wait_until(func() -> bool: return glass.broken or deeds.size() >= 2, 60 * 2)

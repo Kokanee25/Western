@@ -18,8 +18,6 @@ extends Resource
 ## - Pushing: CCOHS (after Eastman Kodak's tables) puts a standing whole-body push at 225 N to
 ##   keep up; a shove is a short hard one, ~280 N over ~0.2 s by these numbers (55 N*s).
 
-## Held longer than this (s), it's a kick when you let go; shorter, a shove.
-@export var hold_for_kick := 0.22
 ## Your weight (kg), with the gun belt and boots.
 @export var mass := 80.0
 

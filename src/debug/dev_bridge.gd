@@ -19,7 +19,7 @@ const HELP := {
 	"ride": "ride [PLACE] -> \"ride there\" (#1120) from the tied horse you're at, as E and the list do: the fade, the clock on, you by your horse at PLACE's rail; answers the ride (or why not). Alone: what's offered from here and why not (goto horse_PLACE: by the horse there)",
 	"turn": "turn DEGREES [PITCH] -> turn right by DEGREES, pitch up by PITCH",
 	"walk": "walk X Z [run] | walk PLACE [run] | walk SPOT [run] | walk PERSON [run] -> walk there (SPOT: a folk spot, e.g. saloon_porch; `saloon_room`: the town's saloon room (`saloon` is its door); PERSON: within a shove's reach, facing his chest) (to a place or a point it routes round buildings, furniture and posts by the places, steps aside when caught; stops if stuck 4 s). It lets go in time to stop there and answers once you've stopped. A walk keeps your crouch; a run stands you up from it, as the run key does",
-	"key": "key NAME [SECONDS] -> a keyboard key down and up (8, F12, Backspace...: Godot's key names), as typed: for the keys no action names (the labs')",
+	"key": "key NAME [SECONDS] -> a keyboard key down and up (E, F12, Ctrl+8, Ctrl+Backspace...: Godot's key names; the test keys are Ctrl + a letter or digit since #1868), as typed: for the keys no action names (the labs')",
 	"crawl": "crawl [on|off] -> down flat and crawl (as holding C), or back up when there's room; no word: on",
 	"press": "press ACTION [SECONDS] -> hold an input action (fire, aim, cock, reload, holster, jump, crouch_toggle, shout, weapon_revolver...) then let go",
 	"hold": "hold ACTION -> press without letting go (release lets go)",
@@ -27,8 +27,8 @@ const HELP := {
 	"release": "release [ACTION] -> let go of a held action (all of them with none named)",
 	"shoot": "shoot [N] -> cock and fire the gun in hand N times (as the keys do)",
 	"weapon": "weapon revolver|shotgun|rifle|dynamite|bucket|plunger|none -> take that out (none: put it away)",
-	"shove": "shove -> a shove, as a tap of its key (E) does; answers what it did (a man, a prop, a wall, a miss)",
-	"kick": "kick -> a kick, as the key held and let go does; answers what it did",
+	"shove": "shove -> a shove, as its key (V) does; answers what it did (a man, a prop, a wall, a miss)",
+	"kick": "kick -> a kick, as its key (F) does; answers what it did",
 	"wait": "wait SECONDS -> let game time pass",
 	"time": "time HOUR -> set the clock",
 	"building_point": "building_point ID X Y Z -> a point in a spec building's own space (its id contains ID) in the world's (for `camera`)",
@@ -661,19 +661,25 @@ func _close_in(man: HumanBody) -> void:
 func _cmd_key(a: Array) -> Dictionary:
 	if a.is_empty():
 		return {"ok": false, "error": "key NAME"}
-	var code := OS.find_keycode_from_string(String(a[0]))
+	# `Ctrl+K`: the test keys are Ctrl + a letter since #1868.
+	var name := String(a[0])
+	var ctrl := name.to_lower().begins_with("ctrl+")
+	if ctrl:
+		name = name.substr(5)
+	var code := OS.find_keycode_from_string(name)
 	if code == KEY_NONE:
 		return {"ok": false, "error": "no key %s" % a[0]}
 	for down in [true, false]:
 		var ev := InputEventKey.new()
 		ev.keycode = code
 		ev.physical_keycode = code
+		ev.ctrl_pressed = ctrl
 		ev.pressed = down
 		Input.parse_input_event(ev)
 		await _settle()
 		if down:
 			await _seconds(float(a[1]) if a.size() > 1 else 0.1)
-	return {"key": OS.get_keycode_string(code)}
+	return {"key": ("Ctrl+" if ctrl else "") + OS.get_keycode_string(code)}
 
 
 func _cmd_crawl(a: Array) -> Dictionary:
@@ -734,9 +740,9 @@ func _cmd_tend(a: Array) -> Dictionary:
 	_face((man.parts[part] as Node3D).global_position)
 	await _physics_frames(1)
 	var rate0 := man.physiology.total_bleed_rate()
-	_act(true, &"shove")
+	_act(true, &"interact")
 	await _seconds(secs)
-	_act(false, &"shove")
+	_act(false, &"interact")
 	await _settle()
 	return {"tended": String(man.person_id), "part": String(part), "held_s": secs,
 			"bleed_ml_s": [snappedf(rate0, 0.01), snappedf(man.physiology.total_bleed_rate(), 0.01)]}
@@ -1737,6 +1743,8 @@ func _frame() -> Dictionary:
 		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"render_cpu_ms": snappedf(float(sec.get("render_cpu_ms", 0.0)), 0.01),
 		"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		# Frames drawn since the start: under Movie Maker one a film frame, so a film's clock (#1855).
+		"drawn": Engine.get_frames_drawn(),
 		"clock": _clock().get_clock_text() if _clock() else ""}
 
 

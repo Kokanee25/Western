@@ -51,8 +51,10 @@ var weapon: WeaponViewmodel
 var _switch_to: WeaponViewmodel
 ## What you do that people notice (drawing, aiming at them, crowding them...).
 var deeds: PlayerDeeds
-## Your shove and kick (E).
+## Your shove (V) and kick (F) (#1868: E only uses things).
 var shove: PlayerShove
+## The view eased toward a loud sound you couldn't see, while its key's held (Tab; #1868).
+var noise_look: PlayerNoiseLook
 ## Sitting in a kit chair (E by a free one; #766).
 var seat: PlayerSeat
 ## A downed man by the collar (PlayerCarry, #1057) and a door banged on (PlayerKnock).
@@ -202,6 +204,10 @@ func _arm() -> void:
 	shove.name = "Shove"
 	shove.player = self
 	add_child(shove)
+	noise_look = PlayerNoiseLook.new()
+	noise_look.name = "NoiseLook"
+	noise_look.player = self
+	add_child(noise_look)
 	seat = PlayerSeat.new()
 	seat.name = "Seat"
 	seat.player = self
