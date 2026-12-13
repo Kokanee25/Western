@@ -39,6 +39,17 @@ OUTER_T = 0.15
 
 # --- what stands on each floor ---------------------------------------------------------------------------------------
 
+def rot_yxz(deg):
+    """A kit member's `rot` (degrees, Godot's Basis.from_euler: Ry * Rx * Rz) as a matrix."""
+    x, y, z = (math.radians(v) for v in deg)
+    cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+    Ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]
+    Rx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]
+    Rz = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]
+    mm = lambda a, b: [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    return mm(mm(Ry, Rx), Rz)
+
+
 def kit_box(kit, tilt=0.0):
     """The kit prop's plan extent; `tilt` (degrees about its own z, as PropDressing stands a coffin up) folds its
     length up off the floor."""
@@ -50,10 +61,17 @@ def kit_box(kit, tilt=0.0):
     for m in json.loads(p.read_text()).get("members", []):
         c, s = m.get("at"), m.get("size")
         if c and s:
-            for x in (c[0] - s[0] / 2, c[0] + s[0] / 2):
-                for y in (c[1] - s[1] / 2, c[1] + s[1] / 2):
-                    xs.append(x * math.cos(t) - y * math.sin(t))
-            zs += [c[2] - s[2] / 2, c[2] + s[2] / 2]
+            B = rot_yxz(m.get("rot", [0, 0, 0]))   # (a member's turn: the stood-up coffins' walls, #1897)
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    for sz in (-1, 1):
+                        v = [s[0] / 2 * sx, s[1] / 2 * sy, s[2] / 2 * sz]
+                        x, y, z = (c[i] + sum(B[i][k] * v[k] for k in range(3)) for i in range(3))
+                        xs.append(x * math.cos(t) - y * math.sin(t))
+                        zs.append(z)
+    if not xs and p.exists() and "size" in json.loads(p.read_text()):
+        s = json.loads(p.read_text())["size"]   # (a prop of one shape, as the hung lantern: its size)
+        return (-s[0] / 2, s[0] / 2, -s[2] / 2, s[2] / 2)
     return (min(xs), max(xs), min(zs), max(zs)) if xs else (-0.25, 0.25, -0.25, 0.25)
 
 
@@ -125,10 +143,31 @@ for k, r in enumerate(SPEC["well_rails"]):
     (ax, az), (bx, bz) = r
     SOLIDS["ground"].append(["the well's rail", rect(min(ax, bx) - 0.03, min(az, bz) - 0.03, max(ax, bx) + 0.03, max(az, bz) + 0.03)])
 SOLIDS["ground"].append(["the stair's well", rect(*HOLE)])
-for e in SPEC["dressing"]["batches"]["U0"] + SPEC["dressing"]["batches"]["U1"]:
-    if e["id"].endswith("_coffin"):
-        continue  # (on its trestles: the trestles' outline is the coffin's)
+def kit_y(kit):
+    """The kit prop's height range over its origin (its members'; a kit of another kind: a lamp's 0.5 m)."""
+    p = ROOT / "assets/props/kit" / ("%s.json" % kit)
+    ys = []
+    if p.exists():
+        for m in json.loads(p.read_text()).get("members", []):
+            if m.get("at") and m.get("size"):
+                ys += [m["at"][1] - m["size"][1] / 2, m["at"][1] + m["size"][1] / 2]
+    if not ys and p.exists() and "size" in json.loads(p.read_text()):
+        return (0.0, float(json.loads(p.read_text())["size"][1]))
+    return (min(ys), max(ys)) if ys else (0.0, 0.5)
+
+
+ALL_DRESSING = [e for b in SPEC["dressing"]["batches"].values() for e in b]
+CELLAR_Y = SPEC["levels"]["cellar"]["top"] - SPEC["levels"]["ground"]["top"]   # the flags over the ground floor (-2.67)
+for e in ALL_DRESSING:
+    if e["id"].endswith("_coffin") or "on" in e:
+        continue  # (on its trestles or a stove: what it stands on is its outline)
+    if e["at"][0] < 0:
+        continue  # (the yard's: outside the house)
     lv = "cellar" if e["at"][1] < -0.5 else "ground"
+    y0, y1 = kit_y(e["kit"])
+    base = e["at"][1] - (CELLAR_Y if lv == "cellar" else 0.0)  # over its floor
+    if base + y0 > 1.85 or y1 - y0 < 0.08:
+        continue  # (over a man's head, or a few cm on the floor: walked over, as the drain's grating, rags, sawdust)
     SOLIDS[lv].append([e["id"], footprint(e)])
 # the cellar: its walls (its room's edges), its posts, the stair down into it (but its foot)
 cx0, cz0, cx1, cz1 = CROOM
@@ -338,7 +377,7 @@ class Room:
         self.name, self.level, self.of, self.side, self.deep, self.need = name, level, of, side, deep, need
 
     def band(self):
-        e = next(e for e in SPEC["dressing"]["batches"]["U1"] if e["id"] == self.of)
+        e = next(e for e in ALL_DRESSING if e["id"] == self.of)
         xs = [p[0] for p in footprint(e)]
         zs = [p[1] for p in footprint(e)]
         x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
@@ -501,7 +540,7 @@ def draw(results, clean=False):
             g.text(P(STAIR[0][0] - 0.2, STAIR[0][1] - 0.4), "stair", font=SMALL, fill=(0, 90, 160))
             g.text(P(-0.45, 13.0), "bulkhead", font=SMALL, fill="black")
             g.rectangle([P(TRAP[0], TRAP[1]), P(TRAP[2], TRAP[3])], outline=(120, 60, 0), width=2)
-        for e in SPEC["dressing"]["batches"]["U0"] + SPEC["dressing"]["batches"]["U1"]:
+        for e in ALL_DRESSING:
             if (e["at"][1] < -0.5) == (level == "cellar") and not e["id"].startswith(("chair_", "row")) and not e["id"].endswith("_coffin"):
                 g.text(P(e["at"][0] - 0.3, e["at"][2] - 0.1), e["id"].replace("_", " "), font=SMALL, fill=(90, 50, 10))
         k = 0

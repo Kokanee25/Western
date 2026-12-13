@@ -1235,6 +1235,180 @@ def casket_open():
                 ms, wood="walnut", splits_below=0.5)
 
 
+# --- The cellar's services and the hoist (#1897, Sean: "the drain, vent, water pipe, cellar light, the hoist over the
+# trap"; the cellar light is the iron lantern, hung over the table). Period refs: the Renouard manual (1878) on the
+# preparing room's water and drainage; hatchway vents and cast floor gratings from the builders' hardware lists of the
+# 1880s (Russell and Erwin 1865); the wall jib with its tackle from the warehouse and livery trade.
+def floor_drain():
+    # A cast-iron grating let into the flags over a dry well (a sump of rubble under the cellar), where the pail is
+    # emptied and the floor sluiced to: flush with the flags, its bars across a dark hole.
+    S, T = 0.36, 0.014
+    g = member("grate", "post", [S, T, S], [0, T * 0.5, 0], wood="iron", look=IRON)
+    hole = [box([0, T + 0.0005, 0], [S - 0.06, 0.001, S - 0.06])]
+    bars = [box([x, T + 0.002, 0], [0.018, 0.004, S - 0.05]) for x in (-0.11, -0.055, 0.0, 0.055, 0.11)]
+    rim = [box([0, T + 0.002, s * (S * 0.5 - 0.02)], [S - 0.02, 0.004, 0.03]) for s in (-1, 1)]
+    g["dress"] = [dress(EBONY, hole), dress(IRON, bars + rim)]
+    return prop("floor_drain", "The cellar's drain (#1897, Sean): a cast-iron grating 14 in square let into the flags over a dry well of rubble under the floor, by the embalming table's drain end: the pail emptied down it and the floor sluiced to it after each one; its bars across a dark hole, rusted. Flush with the flags (1.4 cm). 1 physics body. Written by tools/props/undertaker.py.",
+                [g], wood="iron")
+
+
+def cellar_vent():
+    # A barred opening through the foundation's top course to the yard, a plank frame round it inside and a board
+    # shutter hung open on its top edge (shut in a frost): the cellar's air, as the hatchway cellars had.
+    W, H, T = 0.56, 0.34, 0.07
+    f = member("frame", "trim", [W, H, T], [0, 0, T * 0.5], wood="weathered_pine", look=RAW)
+    f["dress"] = [dress(EBONY, [box([0, 0, T + 0.001], [W - 0.12, H - 0.1, 0.002])]),
+                  dress(IRON, [box([x, 0, T + 0.006], [0.016, H - 0.1, 0.016]) for x in (-0.15, -0.075, 0.0, 0.075, 0.15)]),
+                  dress(RAW, [box([0, H * 0.5 + 0.02, T + 0.09], [W - 0.04, 0.022, 0.2], rot=[-55, 0, 0])]),
+                  dress(IRON, [box([s * (W * 0.5 - 0.06), H * 0.5 + 0.015, T + 0.01], [0.04, 0.012, 0.03]) for s in (-1, 1)])]
+    return prop("cellar_vent", "The cellar's vent (#1897, Sean): a barred opening through the foundation's top course to the yard, under the sill: a rough plank frame round it on the stone inside, five iron bars across the dark, and a board shutter hung on its top edge on two strap hinges, propped open (shut in a frost). The cellar's air: the period's hatchway cellars had one or two. Hung on two nails into the stone's plugs. 1 physics body. Written by tools/props/undertaker.py.",
+                [f], wood="weathered_pine", hangs={"nails": [[-0.22, 0.0, 0.004], [0.22, 0.0, 0.004]]}, drawn_bounds=True)
+
+
+def water_pipe():
+    # A lead service pipe in from the yard's cistern barrel through the foundation, down the stone in iron straps to a
+    # brass bib-cock over the flags, a pail's height up: the cellar's water (Renouard: "plenty of water at hand").
+    L, R = 1.5, 0.026
+    # (its member the pine board the straps are nailed through, flat on the stone: a nail holds only what it goes
+    # through, #1794; the pipe drawn on it)
+    p = member("board", "trim", [0.1, L, 0.022], [0, 0, 0.011], wood="weathered_pine", look=RAW)
+    top = L * 0.5
+    p["dress"] = [dress(TIN, [box([0, 0, 0.05], [R, L, R]), box([-0.3, top - 0.013, 0.05], [0.6, R, R]), box([-0.6, top - 0.013, 0.025], [0.04, 0.05, 0.05])]),
+                  dress(IRON, [box([0, y, 0.04], [0.05, 0.02, 0.03]) for y in (-0.45, 0.0, 0.45)] + [box([-0.35, top - 0.013, 0.04], [0.02, 0.05, 0.03])]),
+                  dress(BRASS, [box([0, -top - 0.01, 0.08], [0.035, 0.035, 0.07]), box([0, -top - 0.04, 0.115], [0.022, 0.05, 0.022]),
+                                box([0, -top + 0.03, 0.09], [0.07, 0.014, 0.014])])]
+    return prop("water_pipe", "The cellar's water (#1897, Sean; Renouard 1878: water at hand in the preparing room): a lead service pipe in through the foundation from the cistern barrel in the yard, run along under the joists and down the stone in three iron straps to a brass bib-cock with a cross handle, a pail's height over the flags; the straps nailed through a pine board on the stone. Hung on its straps' nails. 1 physics body. Written by tools/props/undertaker.py.",
+                [p], wood="weathered_pine", hangs={"nails": [[0, -0.45, 0.004], [0, 0.45, 0.004]]}, drawn_bounds=True)
+
+
+HOIST = {"reach": 1.42, "post": 1.0, "arm_y": 0.42}
+
+
+def trap_hoist():
+    # A wall jib over the cellar trap: an oak post bolted to the partition's studs, an arm out over the trap's middle on a
+    # knee brace, an iron sheave block at its end; the fall rope run back along the arm and made off on a cleat on the post,
+    # coiled there (nothing hangs in the way until it is let down through the trap to the coffin's slings).
+    R, P, Y = HOIST["reach"], HOIST["post"], HOIST["arm_y"]
+    post = member("post", "post", [0.12, P, 0.1], [0, 0, 0.05], wood="oak", look=OAK)
+    arm = member("arm", "trim", [0.1, 0.14, R], [0, Y, 0.1 + R * 0.5], wood="oak", look=OAK)
+    arm["dress"] = [dress(OAK, [stick([0, -P * 0.5 + 0.08, 0.1], [0, Y - 0.07, 0.1 + R * 0.55], 0.08)]),
+                    dress(IRON, [box([0, Y - 0.07 - 0.09, R + 0.03], [0.06, 0.18, 0.12]),       # the block's cheeks
+                                 box([0, Y - 0.07 - 0.21, R + 0.03], [0.02, 0.07, 0.04]),      # its hook
+                                 box([0, Y + 0.075, R + 0.03], [0.12, 0.01, 0.06]),            # the strap over the arm
+                                 box([0, -0.15, 0.13], [0.03, 0.12, 0.05])]),                   # the cleat
+                    dress("prop:burlap", [stick([0, Y - 0.2, R + 0.06], [0, Y - 0.09, 0.2], 0.02),    # the fall run back under the arm
+                                          stick([0, Y - 0.09, 0.2], [0, -0.15, 0.17], 0.02),
+                                          box([0, -0.3, 0.16], [0.2, 0.22, 0.06])])]               # coiled on the cleat
+    return prop("trap_hoist", "The hoist over the cellar trap (#1897, Sean): a wall jib, as the livery's and the store's: an oak post bolted to the partition's studs, its arm 1.4 m out over the trap's middle on a knee brace, an iron sheave block hung from a strap at its end, the fall made off on a cleat on the post and coiled there: let down through the trap to a coffin's slings and hauled up hand over hand. 2 physics bodies. Hung on its bolts (two nails). Written by tools/props/undertaker.py.",
+                [post, arm], wood="oak", hangs={"nails": [[0, -0.35, 0.004], [0, 0.35, 0.004]]}, drawn_bounds=True)
+
+
+def plank_slide():
+    # Two 12 ft planks cleated a board's width apart: laid down the bulkhead's steps for a body on its board to be slid
+    # down to the cellar (#1897, Sean's B2), stowed flat in the yard by the areaway between times.
+    L, Wd, T, gap = 3.0, 0.25, 0.045, 0.3
+    ms = []
+    # (the cleats under, on the ground: the planks rest on them)
+    for k, x in enumerate((-1.3, 0.0, 1.3)):
+        ms.append(member("cleat%d" % k, "post", [0.08, 0.03, gap + 2 * Wd], [x, 0.015, 0], wood="weathered_pine", look=RAW))
+    for s, n in ((-1, "a"), (1, "b")):
+        ms.append(member("plank_" + n, "furniture_top", [L, T, Wd], [0, 0.03 + T * 0.5, s * (gap * 0.5 + Wd * 0.5)], wood="weathered_pine", look=RAW))
+    return prop("plank_slide", "The plank slide (#1897, Sean's B2: the body from the hearse straight down the bulkhead to the embalming table): two 12 ft pine planks, 10 in by 2, cleated a board's width apart on three cross cleats under them, worn smooth on top where the boards run; laid down the areaway's steps when a body comes, and stowed flat in the yard beside it between times. 5 physics bodies. Written by tools/props/undertaker.py.",
+                ms, wood="weathered_pine")
+
+
+# --- Coffins stood up (#1897): the window's three (Sean, #1864: "the upright coffins") built standing on their feet, so
+# their footing is their foot end: a closed coffin tilted up by its dressing kept its feet on its bottom board, its weight
+# off them, and went over as the building settled. The same members and baked parts turned as one (+x, the foot, down).
+def _rot_yxz(deg):
+    """Godot's Basis.from_euler (YXZ: Ry * Rx * Rz), degrees."""
+    x, y, z = (math.radians(v) for v in deg)
+    cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+    Ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]
+    Rx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]
+    Rz = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]
+    return _mm(_mm(Ry, Rx), Rz)
+
+
+def _mm(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def _mv(a, v):
+    return [sum(a[i][k] * v[k] for k in range(3)) for i in range(3)]
+
+
+def _euler_yxz(m):
+    """The YXZ Euler angles (degrees) of rotation `m`, as Godot's Basis.get_euler (checked by recomposing)."""
+    sx = max(-1.0, min(1.0, -m[1][2]))
+    x = math.asin(sx)
+    if abs(sx) < 0.9999:
+        y = math.atan2(m[0][2], m[2][2])
+        z = math.atan2(m[1][0], m[1][1])
+    else:
+        y = math.atan2(-m[2][0], m[0][0])
+        z = 0.0
+    e = [math.degrees(x), math.degrees(y), math.degrees(z)]
+    back = _rot_yxz(e)
+    assert all(abs(back[i][j] - m[i][j]) < 1e-6 for i in range(3) for j in range(3)), (m, e)
+    return e
+
+
+def stood_up(make, new_id, doc):
+    """`make`'s prop turned about its z so its +x end (the foot) is down, lifted to stand on it."""
+    d = make()
+    R = [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]   # +x -> -y, +y -> +x: the foot down, the lid to +x
+    lo = INF = float("inf")
+    for m in d["members"]:
+        B = _mm(R, _rot_yxz(m.get("rot", [0, 0, 0])))
+        h = [v * 0.5 for v in m["size"]]
+        c = _mv(R, m["at"])
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                for sz in (-1, 1):
+                    lo = min(lo, c[1] + _mv(B, [h[0] * sx, h[1] * sy, h[2] * sz])[1])
+    lift = -lo + 0.002
+    for m in d["members"]:
+        B = _mm(R, _rot_yxz(m.get("rot", [0, 0, 0])))
+        c = _mv(R, m["at"])
+        m["at"] = r([c[0], c[1] + lift, c[2]])
+        m["rot"] = r(_euler_yxz(B))
+        for dr in [m.get("draw")] + [x.get("draw") for x in m.get("dress", [])]:
+            if not dr or dr.get("shape") not in ("mesh", "lathe", "sweep"):
+                assert not dr or dr.get("shape") in ("profile", "panel", "cut", "disc"), dr
+                continue
+            D = _mm(R, _rot_yxz(dr.get("rot", [0, 0, 0])))
+            a = _mv(R, dr.get("at", [0, 0, 0]))
+            dr["rot"] = r(_euler_yxz(D))
+            dr["at"] = r([a[0], a[1] + lift, a[2]])
+    # Its footing (#1897): what now stands on the floor (the foot board, the edges of the bottom, sides and lid) is a post,
+    # the ground's; the rest (the head board, the head's sides) frame resting on them. As made, the bottom was the post
+    # and the walls stood on it: turned, nothing held the bottom up and the walls had nothing beneath them.
+    for m in d["members"]:
+        B = _rot_yxz(m["rot"])
+        h = [v * 0.5 for v in m["size"]]
+        bottom = min(m["at"][1] + _mv(B, [h[0] * sx, h[1] * sy, h[2] * sz])[1] for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1))
+        m["kind"] = "post" if bottom < 0.015 else "furniture_frame"
+    d["id"] = new_id
+    d["_doc"] = doc + " " + d["_doc"]
+    return d
+
+
+def coffin_hex_upright():
+    return stood_up(coffin_hex, "coffin_hex_upright", "Stood up on its foot for the window (#1897; Sean, #1864), its lid to the street:")
+
+
+def coffin_rect_upright():
+    return stood_up(coffin_rect, "coffin_rect_upright", "Stood up on its foot for the window (#1897; Sean, #1864), its lid to the street:")
+
+
+def coffin_pine_upright():
+    return stood_up(coffin_pine, "coffin_pine_upright", "Stood up on its foot for the window (#1897; Sean, #1864), its lid to the street:")
+
+
+BATCH_U23 = [floor_drain, cellar_vent, water_pipe, trap_hoist, plank_slide, coffin_hex_upright, coffin_rect_upright, coffin_pine_upright]
+
+
 BATCH_U22 = [drapes_drawn_wide, drapes_drawn_short, drapes_tied_wide, drapes_tied_narrow, crepe_swag, funeral_wreath, candle_stand,
              settee, catalogue_stand, card_case, casket_open]
 
@@ -1271,7 +1445,7 @@ def main():
     for a in sys.argv[1:]:
         if a.startswith("--only="):
             only = a.split("=", 1)[1].split(",")
-    for make in BATCH_U1 + BATCH_U6 + BATCH_U7 + BATCH_U10 + BATCH_U11 + BATCH_U12 + BATCH_U13 + BATCH_U18 + BATCH_U22:
+    for make in BATCH_U1 + BATCH_U6 + BATCH_U7 + BATCH_U10 + BATCH_U11 + BATCH_U12 + BATCH_U13 + BATCH_U18 + BATCH_U22 + BATCH_U23:
         if only and make.__name__ not in only:
             continue
         d = make()

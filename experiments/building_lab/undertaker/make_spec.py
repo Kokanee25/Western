@@ -276,7 +276,7 @@ spec["rooms"] = [
     {"id": "showroom", "level": "ground", "rect": [r3(SPLIT_X + 0.05), 0.1, r3(W - 0.1), r3(FRONT_Z - 0.05)], "use": "#1857: the dead shown to the street in its long window (coffins stood up, a body laid out); coffins and caskets on trestles for the bereaved to choose, from a pine box to a fine casket; his desk in its back corner; a settee for the families"},
     {"id": "viewing", "level": "ground", "rect": [0.1, 0.1, r3(SPLIT_X - 0.05), r3(FRONT_Z - 0.05)], "use": "#1857: the dead laid out for viewing in an open coffin on a draped bier at the room's middle, a walk all round it; a row of chairs along the front wall and two rows behind the bier; the drapes drawn, one lamp and the candles"},
     {"id": "workroom", "level": "ground", "rect": [0.1, r3(FRONT_Z + 0.05), r3(BODY_X - 0.05), r3(WORK_Z1 - 0.05)], "use": "coffins built: the long bench and its vise, planks, a coffin half made on trestles, the glue pot on the stove; the side door to the yard and its ramp (coffins and the dead in and out)"},
-    {"id": "body_room", "level": "ground", "rect": [r3(BODY_X + 0.05), r3(FRONT_Z + 0.05), r3(BOX_X - 0.05), r3(WORK_Z1 - 0.05)], "use": "#1857: the trap in its floor, the hoist's block over it on the loft's joists, a body lowered to the cellar and a coffin brought up; the cellar stair boxed along its alley wall"},
+    {"id": "body_room", "level": "ground", "rect": [r3(BODY_X + 0.05), r3(FRONT_Z + 0.05), r3(BOX_X - 0.05), r3(WORK_Z1 - 0.05)], "use": "#1857: the trap in its floor, the hoist's wall jib over it (#1897), a body lowered to the cellar and a coffin brought up; the cellar stair boxed along its alley wall"},
     {"id": "stock_room", "level": "ground", "rect": [r3(BODY_X + 0.05), r3(WORK_Z1 + 0.05), r3(W - 0.1), r3(D - 0.1)], "use": "#1857: his stock: coffins made up on a rack, boards; the back door (goods in from the back lot)"},
     {"id": "his_room", "level": "ground", "rect": [0.1, r3(WORK_Z1 + 0.05), r3(BODY_X - 0.05), r3(D - 0.1)], "use": "his room: his bed, a stove, a table and chair, his clothes on pegs"},
     {"id": "loft", "level": "upper", "rect": [0.1, 0.1, r3(W - 0.1), r3(D - 0.1)], "use": "coffin boards seasoning on bearers; a place to look over the yard from the back window"},
@@ -361,17 +361,17 @@ mt["stone"] = {"want": {"entry": "rubble_stone", "age": "few"}, "inside_age": "f
 TR = 0.56   # a trestle's top: what a coffin stands on
 
 
-def upright(id, kit, x, z, x_min, use=""):
-    """A coffin stood up on its foot, its lid to the street, leaning back 10 degrees (`tilt`: about its width, so its
-    length stands up), lifted so its lowest corner is on the floor (`x_min` its kit's foot end, metres)."""
-    lift = r3(-x_min * math.sin(math.radians(80.0)) + 0.005)
-    e = {"id": id, "kit": kit, "at": [x, lift, z], "facing": 270, "tilt": 80.0}
+def upright(id, kit, x, z, use=""):
+    """A coffin stood up on its foot, its lid to the street: the kit's stood-up make (`<kit>_upright`, tools/props/
+    undertaker.py, #1897: tilted up by `tilt` its feet stayed on its bottom board and it went over as the building settled),
+    its back at `z`."""
+    e = {"id": id, "kit": kit + "_upright", "at": [x, 0.0, z], "facing": 90}
     if use:
         e["use"] = use
     return e
 
 
-WIN_Z = 1.45   # the upright coffins' feet line (their lids lean out to ~0.8, their heads back to ~1.65)
+WIN_Z = 1.6    # the upright coffins' backs (their lids 0.46 nearer the glass)
 U0 = [
     {"id": "desk", "kit": "roll_top_desk", "at": [11.3, 0.0, 5.75], "facing": 180, "use": "his desk in the showroom's back corner"},
     {"id": "settee", "kit": "settee", "at": [4.75, 0.0, 4.75], "facing": 90, "use": "a settee for the families, against the viewing room's wall"},
@@ -389,9 +389,9 @@ for r, rz in enumerate([4.95, 5.6]):
         U0.append({"id": "row%d_%d" % (r + 1, k + 1), "kit": "chair", "at": [r3(0.7 + 0.8 * k), 0.0, rz], "facing": 180})
 U1 = [
     # The street window (#1806, #1864): three coffins stood up behind the glass and a body laid out before them.
-    upright("window_1", "coffin_hex", 9.25, WIN_Z, -1.17, "stood up in the window"),
-    upright("window_2", "coffin_rect", 10.25, WIN_Z, -1.29),
-    upright("window_3", "coffin_pine", 11.25, WIN_Z, -1.17),
+    upright("window_1", "coffin_hex", 9.25, WIN_Z, "stood up in the window"),
+    upright("window_2", "coffin_rect", 10.25, WIN_Z),
+    upright("window_3", "coffin_pine", 11.25, WIN_Z),
     {"id": "window_body", "kit": "sheeted_board", "at": [10.25, 0.0, 0.45], "facing": 0, "use": "a body laid out under a sheet, shown to the street"},
     # The showroom's range on trestles, the entry from the street doors (x 6.95-8.32) left clear to the workroom's door.
     {"id": "display_1", "kit": "trestles", "at": [5.6, 0.0, 4.95], "facing": 90},
@@ -425,8 +425,91 @@ U1 = [
     {"id": "rack", "kit": "coffin_rack", "at": [4.6, CY, 8.55], "facing": 0, "use": "a coffin rack on the front wall"},
     {"id": "safety", "kit": "safety_coffin", "at": [11.25, CY, 13.4], "facing": 90, "use": "the safety coffin with its bell on a frame (a sample)"},
 ]
-spec["dressing"] = {"_doc": "#1857 (Sean's plan B, #1864): the BLOCKOUT: U0 the furniture and the viewing room's chairs, U1 the trade's working pieces where plan B puts them, for the walk-through Sean asked for before any dressing. The prop lab's U0-U22 (every small thing) are in experiments/building_lab/undertaker/replan/old_dressing_u22.py, in the old plan's coordinates, to be re-placed after it.",
-                    "batches": {"U0": U0, "U1": U1}}
+# --- the dressing (#1897, Sean: "then go on to the dressing (the drain, vent, water pipe, cellar light, the hoist over the
+# trap)"): the prop lab's U0-U22 pieces (replan/old_dressing_u22.py) re-placed room by room into plan B, every moment's
+# way kept clear (replan/walkthrough.py reads every batch), and the cellar's services new (U23's kits, tools/props/undertaker.py).
+YARD = lambda x, z: r3(gy(x, z) - FLOOR)   # the yard's dirt, in the dressing's y (over the floor)
+LANTERN_Y = r3(FLOOR - BOARD - JOIST - FLOOR - 0.01 - 0.52)   # hung by its ring 1 cm under a ground joist's underside (a GlassProp's hook, #1474)
+RACK = (4.6, 8.55)        # the cellar's coffin rack (U1)
+STOCK = (10.6, 14.35)     # the stock room's rack (U1)
+TIER = [0.34, 0.94]       # the rack's tiers' tops
+RACK_TOP = 1.54
+PUMP_TOP = 0.65
+HOIST_Z = r3((TRAP[1] + TRAP[3]) * 0.5)
+U2 = [
+    # The cellar's services (#1897, Sean's list).
+    {"id": "drain", "kit": "floor_drain", "at": [r3(EMBALM_AT[0] + 1.33), CY, EMBALM_AT[1]], "facing": 0, "use": "the drain: a grating over a dry well past the table's drain end, the pail emptied down it"},
+    {"id": "table_lantern", "kit": "iron_lantern", "at": [EMBALM_AT[0], LANTERN_Y, 12.325], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.9, "reach": 5.0, "shadows": True,
+     "use": "the cellar's light over the embalming table, hung from a joist"},
+    {"id": "vent", "kit": "cellar_vent", "at": [9.3, r3(CY + 2.05), r3(CROOM[3])], "facing": 180, "use": "the cellar's vent through the back wall's top course, its shutter propped open"},
+    {"id": "water", "kit": "water_pipe", "at": [r3(CROOM[0]), r3(CY + 1.3), 14.35], "facing": 90, "use": "the water: a lead pipe in through the corner from the cistern barrel in the yard, a brass cock over the pail"},
+    {"id": "water_pail", "kit": "tin_pail", "at": [r3(CROOM[0] + 0.3), CY, 14.35], "facing": 0},
+    {"id": "hoist", "kit": "trap_hoist", "at": [r3(BODY_X + 0.05), 2.55, HOIST_Z], "facing": 90, "use": "the hoist over the trap: a wall jib, its block over the trap's middle, the fall coiled on its cleat"},
+    {"id": "cistern", "kit": "water_barrel", "at": [-0.45, YARD(-0.45, 14.85), 14.85], "facing": 0, "use": "the cistern barrel in the yard the cellar's water comes from"},
+    {"id": "slide", "kit": "plank_slide", "at": [-1.65, YARD(-1.65, 11.75), 11.75], "facing": 0, "use": "the plank slide stowed by the areaway, laid down its steps when a body comes (#1897, B2)"},
+]
+U3 = [
+    # The viewing room: drapes drawn, candles at the coffin's head, the wreath and the draped glass, flowers.
+    {"id": "drapes_view", "kit": "drapes_drawn_wide", "at": [2.15, 2.79, 0.11], "facing": 0, "use": "the viewing room's drapes drawn"},
+    {"id": "drapes_view_yard", "kit": "drapes_drawn_short", "at": [0.11, 2.69, 3.0], "facing": 90},
+    {"id": "candle_n", "kit": "candle_stand", "at": [1.6, 0.0, 1.95], "facing": 0, "light": 1.35, "flame": 0.5, "lit": [0, 24], "energy": 0.28, "reach": 2.2, "shadows": False, "use": "a candle each side of the coffin's head, inside the way round it"},
+    {"id": "candle_s", "kit": "candle_stand", "at": [1.6, 0.0, 3.25], "facing": 0, "light": 1.35, "flame": 0.5, "lit": [0, 24], "energy": 0.28, "reach": 2.2, "shadows": False},
+    {"id": "wreath", "kit": "hair_wreath", "at": [0.1, 1.5, 1.5], "facing": 90, "use": "a hair wreath under glass on the yard wall"},
+    {"id": "crape_mirror", "kit": "crape_mirror", "at": [4.32, 1.6, 4.9], "facing": 270, "use": "the looking glass draped in crape"},
+    {"id": "flowers", "kit": "flower_stand", "at": [4.0, 0.0, 0.45], "facing": 0, "use": "a stand of dried flowers by the window"},
+    {"id": "wreath_front", "kit": "funeral_wreath", "at": [0.45, 1.95, 0.11], "facing": 0, "use": "a wreath of cedar and lilies on the front wall"},
+    {"id": "crepe_door", "kit": "crepe_swag", "at": [4.42, 2.3, 2.6], "facing": 90, "use": "black crepe over the viewing room's doors, on the showroom's side"},
+    # The showroom: his prices, the trimmings, the catalogue, the desk's chair, drapes tied back at its east window.
+    {"id": "prices", "kit": "price_board", "at": [8.2, 0.0, 0.55], "facing": 0, "use": "his prices chalked on a board by the door, to the street"},
+    {"id": "catalogue", "kit": "catalogue_stand", "at": [5.1, 0.0, 0.85], "facing": 0, "use": "the coffin catalogue on its stand"},
+    {"id": "trimmings", "kit": "handle_board", "at": [4.42, 1.75, 1.0], "facing": 90, "use": "the sample board of coffin handles and plates"},
+    {"id": "drapes_show", "kit": "drapes_tied_wide", "at": [5.25, 2.79, 0.11], "facing": 0},
+]
+U4 = [
+    # The workroom: his tools and clamps on the front partition, the child's coffin glued up on the bench, shavings.
+    {"id": "tool_rack", "kit": "tool_rack", "at": [2.3, 1.85, r3(FRONT_Z + 0.05)], "facing": 0, "use": "his saws, planes and square on the wall"},
+    {"id": "clamps", "kit": "clamp_rack", "at": [4.4, 1.8, r3(FRONT_Z + 0.05)], "facing": 0},
+    {"id": "coat", "kit": "coat_pegs", "at": [5.55, 1.6, r3(FRONT_Z + 0.05)], "facing": 0, "use": "his coat and hat on pegs"},
+    {"id": "coffin_bench", "kit": "coffin_bench", "at": [0.55, 0.86, 8.4], "facing": 90, "use": "a child's coffin glued up on the bench"},
+    {"id": "nail_keg", "kit": "nail_keg", "at": [1.5, 0.0, 11.55], "facing": 0},
+    {"id": "broom", "kit": "broom", "at": [7.5, 0.0, 9.9], "facing": 90},
+    {"id": "boards_back", "kit": "boards_leaning", "at": [5.3, 0.0, 11.6], "facing": 180, "use": "coffin boards leant on the back partition"},
+    {"id": "shavings_bench", "kit": "shavings", "at": [1.05, 0.0, 7.6], "facing": 100, "use": "shavings under the bench"},
+    {"id": "drift_carcass", "kit": "shavings_drift", "at": [2.8, 0.0, 7.75], "facing": 0, "use": "shavings swept against the carcass's trestles"},
+    {"id": "litter", "kit": "floor_litter", "at": [1.2, 0.0, 9.5], "facing": 90, "use": "offcuts trailed from the bench"},
+    # The body room: lids leant on the back partition, the coffin slings coiled in the corner.
+    {"id": "lids", "kit": "lids_leaning", "at": [8.55, 0.0, 11.6], "facing": 180, "use": "coffin lids leant on the wall"},
+    {"id": "slings", "kit": "rope_coil", "at": [10.45, 0.0, 6.6], "facing": 0, "use": "the coffin slings coiled in the corner"},
+    # The stock room: coffins made up on the rack, boards against its partition.
+    # (#1897: one coffin a column: a coffin over another a tier down sat on its lid, through the bearers)
+    {"id": "stock_low", "kit": "coffin_pine", "at": [STOCK[0], TIER[0], r3(STOCK[1] - 0.35)], "facing": 0, "use": "his stock: pine coffins made up, not yet stained"},
+    {"id": "stock_high", "kit": "coffin_hex", "at": [STOCK[0], TIER[1], r3(STOCK[1] + 0.35)], "facing": 0},
+    {"id": "stock_top", "kit": "coffin_child", "at": [r3(STOCK[0] - 0.55), RACK_TOP, r3(STOCK[1] - 0.35)], "facing": 0, "use": "children's coffins on the top tier"},
+    {"id": "stock_top_2", "kit": "coffin_child", "at": [r3(STOCK[0] + 0.55), RACK_TOP, r3(STOCK[1] - 0.35)], "facing": 180},
+    {"id": "stock_boards", "kit": "boards_leaning", "at": [r3(BODY_X + 0.3), 0.0, 13.3], "facing": 90},
+]
+# (`on` reaches only its own batch: the stoves are U0's and U1's)
+U1.append({"id": "glue_pot", "kit": "glue_pot", "on": "glue_stove", "at": [6.9, 0.0, 11.3], "facing": 0, "use": "the glue pot on the stove"})
+U0.append({"id": "kettle", "kit": "tea_kettle", "on": "cookstove", "at": [5.0, 0.0, 14.6], "facing": 0, "use": "his kettle on the stove"})
+U5 = [
+    # The cellar's small things: what the work leaves.
+    {"id": "sawdust_drain", "kit": "sawdust_wet", "at": [r3(EMBALM_AT[0] + 0.45), CY, EMBALM_AT[1]], "facing": 20, "use": "soaked sawdust under the table's drain end"},
+    {"id": "rags", "kit": "rags", "at": [r3(EMBALM_AT[0] - 0.4), CY, EMBALM_AT[1]], "facing": 20, "use": "rags kicked under the table"},
+    {"id": "mop_pail", "kit": "mop_pail", "at": [8.4, CY, 14.4], "facing": 0, "use": "a mop in a bucket of pinkish water"},
+    {"id": "linen", "kit": "linen_shelf", "at": [3.0, r3(CY + 1.75), r3(CROOM[3])], "facing": 180, "use": "folded linen on a shelf over the cooling board"},
+    {"id": "ice_tools", "kit": "ice_tools", "at": [r3(CROOM[0]), r3(CY + 1.55), 9.6], "facing": 90, "use": "tongs, an ice saw, a shovel and a pick on pegs over the ice bin"},
+    {"id": "melt", "kit": "melt_sawdust", "at": [1.55, CY, 10.35], "facing": 10, "use": "wet sawdust and meltwater by the ice bin"},
+    {"id": "rack_low", "kit": "coffin_pine", "at": [RACK[0], r3(CY + TIER[0]), r3(RACK[1] - 0.35)], "facing": 0, "use": "coffins on the cellar's rack (one a column)"},
+    {"id": "rack_high", "kit": "coffin_hex", "at": [RACK[0], r3(CY + TIER[1]), r3(RACK[1] + 0.35)], "facing": 0},
+    {"id": "lids_cellar", "kit": "lids_leaning", "at": [7.0, CY, r3(CROOM[1] + 0.26)], "facing": 0, "use": "coffin lids leant on the front wall"},
+    {"id": "instruments", "kit": "instrument_tray", "at": [6.12, r3(CY + PUMP_TOP), 10.55], "facing": 0, "use": "the instruments laid out on a cloth on the pump's stand"},
+    {"id": "posing_stand", "kit": "posing_stand", "at": [9.6, CY, 14.45], "facing": 180, "use": "the photographer's posing stand, for the dead nobody claims"},
+    # The yard: the hearse run into its shed, the harness on the stall's wall (#1897, C1: one stall; the team unhitched in the yard).
+    {"id": "hearse", "kit": "hearse", "at": [-6.96, YARD(-6.96, 15.85), 15.85], "facing": 270, "use": "the box hearse run into its shed by hand"},
+    {"id": "harness", "kit": "harness_rack", "at": [-4.6, r3(YARD(-4.6, 17.55) + 1.5), 17.55], "facing": 180, "use": "the stall's harness"},
+]
+spec["dressing"] = {"_doc": "#1857 (Sean's plan B, #1864) and #1897: U0 the furniture and the viewing room's chairs, U1 the trade's working pieces (the blockout the walk-through rehearsed), U2 the cellar's services and the hoist (#1897: the drain, vent, water pipe, the light over the table, the jib over the trap; the plank slide and the cistern barrel in the yard), U3 the viewing room and the showroom, U4 the workroom, body room, stock room and his room, U5 the cellar's small things and the yard (the hearse in its shed). The prop lab's U0-U22 (replan/old_dressing_u22.py) re-placed into plan B; replan/walkthrough.py rehearses every batch.",
+                    "batches": {"U0": U0, "U1": U1, "U2": U2, "U3": U3, "U4": U4, "U5": U5}}
 
 # --- the building's past (#1187, Sean 2026-11-23: "more blood stained and gross down in the basement") ---
 # Fourteen years of embalming laid as old blood through the game's own Blood (dried splats: decals) and
@@ -462,8 +545,9 @@ spec["past"] = [{
         {"what": "soak", "level": "cellar", "at": BOARD(-0.65, 0), "r": 0.24, "ml": 18},
         {"what": "drips", "level": "cellar", "points": [BOARD(-0.8, -0.32), BOARD(0.85, -0.32)], "every": [0.35, 0.8], "ml": [1.5, 7.0], "_doc": "off its front edge"},
         {"what": "splash", "level": "cellar", "at": BOARD(0.2, 0), "r": [0.1, 0.5], "n": 3, "ml": [15.0, 45.0], "_doc": "dried under it"},
-        # The back wall behind the table: wiped hands and the pump's spatter, run down the stone's lime.
-        {"what": "smear", "level": "cellar", "points": [[5.5, 14.5], [6.7, 14.5]], "toward": [0, 1], "y": [0.7, 1.5], "n": 10, "ml": [10.0, 35.0]},
+        # The back wall by the fluids' shelf: wiped hands, run down the stone's lime (#1897: the stretch between the cooling
+        # board and the shelves, the wall's one bare stretch near the table).
+        {"what": "smear", "level": "cellar", "points": [[4.1, 14.5], [4.7, 14.5]], "toward": [0, 1], "y": [0.7, 1.5], "n": 10, "ml": [10.0, 35.0]},
         # The carrying paths: down the stair, from its foot and from under the trap to the table; in from the bulkhead.
         {"what": "drips", "level": "cellar", "points": [[STAIR_X, r3(STAIR_HEAD[1] + 0.25), FLOOR - 0.2], [STAIR_X, r3(STAIR_HEAD[1] + STAIR_RUN - 0.1), C_TOP]], "over": 0.35, "every": [0.4, 0.85], "ml": [1.0, 5.0], "carry": [0, 1.0], "_doc": "down the stair's treads"},
         {"what": "drips", "level": "cellar", "points": [[11.3, 10.9], [9.8, 11.0], [8.3, 11.0], TABLE(0.95, -0.45)], "every": [0.5, 1.1], "ml": [1.0, 5.0], "carry": "path"},

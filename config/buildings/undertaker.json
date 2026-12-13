@@ -1059,7 +1059,7 @@
 				10.81,
 				11.85
 			],
-			"use": "#1857: the trap in its floor, the hoist's block over it on the loft's joists, a body lowered to the cellar and a coffin brought up; the cellar stair boxed along its alley wall"
+			"use": "#1857: the trap in its floor, the hoist's wall jib over it (#1897), a body lowered to the cellar and a coffin brought up; the cellar stair boxed along its alley wall"
 		},
 		{
 			"id": "stock_room",
@@ -1968,7 +1968,7 @@
 		}
 	},
 	"dressing": {
-		"_doc": "#1857 (Sean's plan B, #1864): the BLOCKOUT: U0 the furniture and the viewing room's chairs, U1 the trade's working pieces where plan B puts them, for the walk-through Sean asked for before any dressing. The prop lab's U0-U22 (every small thing) are in experiments/building_lab/undertaker/replan/old_dressing_u22.py, in the old plan's coordinates, to be re-placed after it.",
+		"_doc": "#1857 (Sean's plan B, #1864) and #1897: U0 the furniture and the viewing room's chairs, U1 the trade's working pieces (the blockout the walk-through rehearsed), U2 the cellar's services and the hoist (#1897: the drain, vent, water pipe, the light over the table, the jib over the trap; the plank slide and the cistern barrel in the yard), U3 the viewing room and the showroom, U4 the workroom, body room, stock room and his room, U5 the cellar's small things and the yard (the hearse in its shed). The prop lab's U0-U22 (replan/old_dressing_u22.py) re-placed into plan B; replan/walkthrough.py rehearses every batch.",
 		"batches": {
 			"U0": [
 				{
@@ -2139,42 +2139,51 @@
 						5.6
 					],
 					"facing": 180
+				},
+				{
+					"id": "kettle",
+					"kit": "tea_kettle",
+					"on": "cookstove",
+					"at": [
+						5.0,
+						0.0,
+						14.6
+					],
+					"facing": 0,
+					"use": "his kettle on the stove"
 				}
 			],
 			"U1": [
 				{
 					"id": "window_1",
-					"kit": "coffin_hex",
+					"kit": "coffin_hex_upright",
 					"at": [
 						9.25,
-						1.157,
-						1.45
+						0.0,
+						1.6
 					],
-					"facing": 270,
-					"tilt": 80.0,
+					"facing": 90,
 					"use": "stood up in the window"
 				},
 				{
 					"id": "window_2",
-					"kit": "coffin_rect",
+					"kit": "coffin_rect_upright",
 					"at": [
 						10.25,
-						1.275,
-						1.45
+						0.0,
+						1.6
 					],
-					"facing": 270,
-					"tilt": 80.0
+					"facing": 90
 				},
 				{
 					"id": "window_3",
-					"kit": "coffin_pine",
+					"kit": "coffin_pine_upright",
 					"at": [
 						11.25,
-						1.157,
-						1.45
+						0.0,
+						1.6
 					],
-					"facing": 270,
-					"tilt": 80.0
+					"facing": 90
 				},
 				{
 					"id": "window_body",
@@ -2466,6 +2475,602 @@
 					],
 					"facing": 90,
 					"use": "the safety coffin with its bell on a frame (a sample)"
+				},
+				{
+					"id": "glue_pot",
+					"kit": "glue_pot",
+					"on": "glue_stove",
+					"at": [
+						6.9,
+						0.0,
+						11.3
+					],
+					"facing": 0,
+					"use": "the glue pot on the stove"
+				}
+			],
+			"U2": [
+				{
+					"id": "drain",
+					"kit": "floor_drain",
+					"at": [
+						7.45,
+						-2.67,
+						12.15
+					],
+					"facing": 0,
+					"use": "the drain: a grating over a dry well past the table's drain end, the pail emptied down it"
+				},
+				{
+					"id": "table_lantern",
+					"kit": "iron_lantern",
+					"at": [
+						6.12,
+						-0.787,
+						12.325
+					],
+					"facing": 0,
+					"light": 0.12,
+					"lit": [
+						0,
+						24
+					],
+					"energy": 0.9,
+					"reach": 5.0,
+					"shadows": true,
+					"use": "the cellar's light over the embalming table, hung from a joist"
+				},
+				{
+					"id": "vent",
+					"kit": "cellar_vent",
+					"at": [
+						9.3,
+						-0.62,
+						14.77
+					],
+					"facing": 180,
+					"use": "the cellar's vent through the back wall's top course, its shutter propped open"
+				},
+				{
+					"id": "water",
+					"kit": "water_pipe",
+					"at": [
+						0.47,
+						-1.37,
+						14.35
+					],
+					"facing": 90,
+					"use": "the water: a lead pipe in through the corner from the cistern barrel in the yard, a brass cock over the pail"
+				},
+				{
+					"id": "water_pail",
+					"kit": "tin_pail",
+					"at": [
+						0.77,
+						-2.67,
+						14.35
+					],
+					"facing": 0
+				},
+				{
+					"id": "hoist",
+					"kit": "trap_hoist",
+					"at": [
+						7.92,
+						2.55,
+						9.35
+					],
+					"facing": 90,
+					"use": "the hoist over the trap: a wall jib, its block over the trap's middle, the fall coiled on its cleat"
+				},
+				{
+					"id": "cistern",
+					"kit": "water_barrel",
+					"at": [
+						-0.45,
+						-0.661,
+						14.85
+					],
+					"facing": 0,
+					"use": "the cistern barrel in the yard the cellar's water comes from"
+				},
+				{
+					"id": "slide",
+					"kit": "plank_slide",
+					"at": [
+						-1.65,
+						-0.773,
+						11.75
+					],
+					"facing": 0,
+					"use": "the plank slide stowed by the areaway, laid down its steps when a body comes (#1897, B2)"
+				}
+			],
+			"U3": [
+				{
+					"id": "drapes_view",
+					"kit": "drapes_drawn_wide",
+					"at": [
+						2.15,
+						2.79,
+						0.11
+					],
+					"facing": 0,
+					"use": "the viewing room's drapes drawn"
+				},
+				{
+					"id": "drapes_view_yard",
+					"kit": "drapes_drawn_short",
+					"at": [
+						0.11,
+						2.69,
+						3.0
+					],
+					"facing": 90
+				},
+				{
+					"id": "candle_n",
+					"kit": "candle_stand",
+					"at": [
+						1.6,
+						0.0,
+						1.95
+					],
+					"facing": 0,
+					"light": 1.35,
+					"flame": 0.5,
+					"lit": [
+						0,
+						24
+					],
+					"energy": 0.28,
+					"reach": 2.2,
+					"shadows": false,
+					"use": "a candle each side of the coffin's head, inside the way round it"
+				},
+				{
+					"id": "candle_s",
+					"kit": "candle_stand",
+					"at": [
+						1.6,
+						0.0,
+						3.25
+					],
+					"facing": 0,
+					"light": 1.35,
+					"flame": 0.5,
+					"lit": [
+						0,
+						24
+					],
+					"energy": 0.28,
+					"reach": 2.2,
+					"shadows": false
+				},
+				{
+					"id": "wreath",
+					"kit": "hair_wreath",
+					"at": [
+						0.1,
+						1.5,
+						1.5
+					],
+					"facing": 90,
+					"use": "a hair wreath under glass on the yard wall"
+				},
+				{
+					"id": "crape_mirror",
+					"kit": "crape_mirror",
+					"at": [
+						4.32,
+						1.6,
+						4.9
+					],
+					"facing": 270,
+					"use": "the looking glass draped in crape"
+				},
+				{
+					"id": "flowers",
+					"kit": "flower_stand",
+					"at": [
+						4.0,
+						0.0,
+						0.45
+					],
+					"facing": 0,
+					"use": "a stand of dried flowers by the window"
+				},
+				{
+					"id": "wreath_front",
+					"kit": "funeral_wreath",
+					"at": [
+						0.45,
+						1.95,
+						0.11
+					],
+					"facing": 0,
+					"use": "a wreath of cedar and lilies on the front wall"
+				},
+				{
+					"id": "crepe_door",
+					"kit": "crepe_swag",
+					"at": [
+						4.42,
+						2.3,
+						2.6
+					],
+					"facing": 90,
+					"use": "black crepe over the viewing room's doors, on the showroom's side"
+				},
+				{
+					"id": "prices",
+					"kit": "price_board",
+					"at": [
+						8.2,
+						0.0,
+						0.55
+					],
+					"facing": 0,
+					"use": "his prices chalked on a board by the door, to the street"
+				},
+				{
+					"id": "catalogue",
+					"kit": "catalogue_stand",
+					"at": [
+						5.1,
+						0.0,
+						0.85
+					],
+					"facing": 0,
+					"use": "the coffin catalogue on its stand"
+				},
+				{
+					"id": "trimmings",
+					"kit": "handle_board",
+					"at": [
+						4.42,
+						1.75,
+						1.0
+					],
+					"facing": 90,
+					"use": "the sample board of coffin handles and plates"
+				},
+				{
+					"id": "drapes_show",
+					"kit": "drapes_tied_wide",
+					"at": [
+						5.25,
+						2.79,
+						0.11
+					],
+					"facing": 0
+				}
+			],
+			"U4": [
+				{
+					"id": "tool_rack",
+					"kit": "tool_rack",
+					"at": [
+						2.3,
+						1.85,
+						6.25
+					],
+					"facing": 0,
+					"use": "his saws, planes and square on the wall"
+				},
+				{
+					"id": "clamps",
+					"kit": "clamp_rack",
+					"at": [
+						4.4,
+						1.8,
+						6.25
+					],
+					"facing": 0
+				},
+				{
+					"id": "coat",
+					"kit": "coat_pegs",
+					"at": [
+						5.55,
+						1.6,
+						6.25
+					],
+					"facing": 0,
+					"use": "his coat and hat on pegs"
+				},
+				{
+					"id": "coffin_bench",
+					"kit": "coffin_bench",
+					"at": [
+						0.55,
+						0.86,
+						8.4
+					],
+					"facing": 90,
+					"use": "a child's coffin glued up on the bench"
+				},
+				{
+					"id": "nail_keg",
+					"kit": "nail_keg",
+					"at": [
+						1.5,
+						0.0,
+						11.55
+					],
+					"facing": 0
+				},
+				{
+					"id": "broom",
+					"kit": "broom",
+					"at": [
+						7.5,
+						0.0,
+						9.9
+					],
+					"facing": 90
+				},
+				{
+					"id": "boards_back",
+					"kit": "boards_leaning",
+					"at": [
+						5.3,
+						0.0,
+						11.6
+					],
+					"facing": 180,
+					"use": "coffin boards leant on the back partition"
+				},
+				{
+					"id": "shavings_bench",
+					"kit": "shavings",
+					"at": [
+						1.05,
+						0.0,
+						7.6
+					],
+					"facing": 100,
+					"use": "shavings under the bench"
+				},
+				{
+					"id": "drift_carcass",
+					"kit": "shavings_drift",
+					"at": [
+						2.8,
+						0.0,
+						7.75
+					],
+					"facing": 0,
+					"use": "shavings swept against the carcass's trestles"
+				},
+				{
+					"id": "litter",
+					"kit": "floor_litter",
+					"at": [
+						1.2,
+						0.0,
+						9.5
+					],
+					"facing": 90,
+					"use": "offcuts trailed from the bench"
+				},
+				{
+					"id": "lids",
+					"kit": "lids_leaning",
+					"at": [
+						8.55,
+						0.0,
+						11.6
+					],
+					"facing": 180,
+					"use": "coffin lids leant on the wall"
+				},
+				{
+					"id": "slings",
+					"kit": "rope_coil",
+					"at": [
+						10.45,
+						0.0,
+						6.6
+					],
+					"facing": 0,
+					"use": "the coffin slings coiled in the corner"
+				},
+				{
+					"id": "stock_low",
+					"kit": "coffin_pine",
+					"at": [
+						10.6,
+						0.34,
+						14.0
+					],
+					"facing": 0,
+					"use": "his stock: pine coffins made up, not yet stained"
+				},
+				{
+					"id": "stock_high",
+					"kit": "coffin_hex",
+					"at": [
+						10.6,
+						0.94,
+						14.7
+					],
+					"facing": 0
+				},
+				{
+					"id": "stock_top",
+					"kit": "coffin_child",
+					"at": [
+						10.05,
+						1.54,
+						14.0
+					],
+					"facing": 0,
+					"use": "children's coffins on the top tier"
+				},
+				{
+					"id": "stock_top_2",
+					"kit": "coffin_child",
+					"at": [
+						11.15,
+						1.54,
+						14.0
+					],
+					"facing": 180
+				},
+				{
+					"id": "stock_boards",
+					"kit": "boards_leaning",
+					"at": [
+						8.17,
+						0.0,
+						13.3
+					],
+					"facing": 90
+				}
+			],
+			"U5": [
+				{
+					"id": "sawdust_drain",
+					"kit": "sawdust_wet",
+					"at": [
+						6.57,
+						-2.67,
+						12.15
+					],
+					"facing": 20,
+					"use": "soaked sawdust under the table's drain end"
+				},
+				{
+					"id": "rags",
+					"kit": "rags",
+					"at": [
+						5.72,
+						-2.67,
+						12.15
+					],
+					"facing": 20,
+					"use": "rags kicked under the table"
+				},
+				{
+					"id": "mop_pail",
+					"kit": "mop_pail",
+					"at": [
+						8.4,
+						-2.67,
+						14.4
+					],
+					"facing": 0,
+					"use": "a mop in a bucket of pinkish water"
+				},
+				{
+					"id": "linen",
+					"kit": "linen_shelf",
+					"at": [
+						3.0,
+						-0.92,
+						14.77
+					],
+					"facing": 180,
+					"use": "folded linen on a shelf over the cooling board"
+				},
+				{
+					"id": "ice_tools",
+					"kit": "ice_tools",
+					"at": [
+						0.47,
+						-1.12,
+						9.6
+					],
+					"facing": 90,
+					"use": "tongs, an ice saw, a shovel and a pick on pegs over the ice bin"
+				},
+				{
+					"id": "melt",
+					"kit": "melt_sawdust",
+					"at": [
+						1.55,
+						-2.67,
+						10.35
+					],
+					"facing": 10,
+					"use": "wet sawdust and meltwater by the ice bin"
+				},
+				{
+					"id": "rack_low",
+					"kit": "coffin_pine",
+					"at": [
+						4.6,
+						-2.33,
+						8.2
+					],
+					"facing": 0,
+					"use": "coffins on the cellar's rack (one a column)"
+				},
+				{
+					"id": "rack_high",
+					"kit": "coffin_hex",
+					"at": [
+						4.6,
+						-1.73,
+						8.9
+					],
+					"facing": 0
+				},
+				{
+					"id": "lids_cellar",
+					"kit": "lids_leaning",
+					"at": [
+						7.0,
+						-2.67,
+						8.105
+					],
+					"facing": 0,
+					"use": "coffin lids leant on the front wall"
+				},
+				{
+					"id": "instruments",
+					"kit": "instrument_tray",
+					"at": [
+						6.12,
+						-2.02,
+						10.55
+					],
+					"facing": 0,
+					"use": "the instruments laid out on a cloth on the pump's stand"
+				},
+				{
+					"id": "posing_stand",
+					"kit": "posing_stand",
+					"at": [
+						9.6,
+						-2.67,
+						14.45
+					],
+					"facing": 180,
+					"use": "the photographer's posing stand, for the dead nobody claims"
+				},
+				{
+					"id": "hearse",
+					"kit": "hearse",
+					"at": [
+						-6.96,
+						-0.663,
+						15.85
+					],
+					"facing": 270,
+					"use": "the box hearse run into its shed by hand"
+				},
+				{
+					"id": "harness",
+					"kit": "harness_rack",
+					"at": [
+						-4.6,
+						0.908,
+						17.55
+					],
+					"facing": 180,
+					"use": "the stall's harness"
 				}
 			]
 		}
@@ -2795,11 +3400,11 @@
 					"level": "cellar",
 					"points": [
 						[
-							5.5,
+							4.1,
 							14.5
 						],
 						[
-							6.7,
+							4.7,
 							14.5
 						]
 					],

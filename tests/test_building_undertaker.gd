@@ -266,6 +266,40 @@ func test_a_body_is_carried_in_by_the_bulkhead_and_the_table_has_room() -> void:
 	check(bad.is_empty(), "the body's way 0.9 m wide, the table's sides 0.6 m clear, the coffin's way 0.8 m: %s" % [bad.slice(0, 8)])
 
 
+## #1897 (Sean: "no props floating or through walls"): every prop the spec dresses the building with stays where it is
+## put: the standing ones footed (none loose, none dropped, none of their members fallen), the hung ones on their nails or
+## hook (the jib over the trap, the cellar's pipe and vent, the lantern over the table), none moved more than 3 cm once the
+## building has settled (but a set-down of up to 6 cm onto what's under it, or up out of it). It caught the window's coffins tilted up
+## (they went over) and coffins over coffins on the racks (they sank through the bearers onto the lids below).
+func test_every_dressed_prop_stays_where_it_is_put() -> void:
+	var b: Structure = lab.building
+	var at := {}
+	for batch: String in b.dressed:
+		for id: String in b.dressed[batch]:
+			var n: Node3D = b.dressed[batch][id]
+			if is_instance_valid(n):
+				at[batch + "/" + id] = [n, n.global_position]
+	check(at.size() > 90, "the building is dressed (%d props)" % at.size())
+	await physics_frames(KitProp.SETTLE_FRAMES * 3 + 60)
+	var bad: Array = []
+	for k: String in at:
+		var n: Node3D = at[k][0]
+		if not is_instance_valid(n):
+			bad.append("%s gone" % k)
+			continue
+		# (set down onto what's under it, or up out of it, a few cm, as the game puts any prop down: the hearse on the yard's dirt)
+		var d: Vector3 = n.global_position - at[k][1]
+		if Vector2(d.x, d.z).length() > 0.03 or absf(d.y) > 0.06:
+			bad.append("%s moved %s" % [k, d])
+		if n is KitProp and (n as KitProp).loose:
+			bad.append("%s loose" % k)
+		if n is KitProp:
+			for m: StructureMember in (n as KitProp).get_members():
+				if m.broken:
+					bad.append("%s: %s fell" % [k, m.member_id])
+	check(bad.is_empty(), "every dressed prop stays put: %s" % [bad.slice(0, 12)])
+
+
 ## The yard (#1171): the hearse shed stands at its back with its stall, its doors open; the wagon
 ## gate in the front fence; the side fence on the rising ground.
 func test_the_yard_has_its_hearse_shed_and_gate() -> void:

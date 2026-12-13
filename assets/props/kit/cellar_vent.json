@@ -1,0 +1,191 @@
+{
+  "_doc": "The cellar's vent (#1897, Sean): a barred opening through the foundation's top course to the yard, under the sill: a rough plank frame round it on the stone inside, five iron bars across the dark, and a board shutter hung on its top edge on two strap hinges, propped open (shut in a frost). The cellar's air: the period's hatchway cellars had one or two. Hung on two nails into the stone's plugs. 1 physics body. Written by tools/props/undertaker.py.",
+  "id": "cellar_vent",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "frame",
+      "kind": "trim",
+      "size": [
+        0.56,
+        0.34,
+        0.07
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.035
+      ],
+      "wood": "weathered_pine",
+      "look": "wood:framing",
+      "dress": [
+        {
+          "look": "prop:ebony",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.44,
+                  0.24,
+                  0.002
+                ],
+                "at": [
+                  0.0,
+                  0.0,
+                  0.071
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "look": "prop:iron",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.016,
+                  0.24,
+                  0.016
+                ],
+                "at": [
+                  -0.15,
+                  0.0,
+                  0.076
+                ]
+              },
+              {
+                "size": [
+                  0.016,
+                  0.24,
+                  0.016
+                ],
+                "at": [
+                  -0.075,
+                  0.0,
+                  0.076
+                ]
+              },
+              {
+                "size": [
+                  0.016,
+                  0.24,
+                  0.016
+                ],
+                "at": [
+                  0.0,
+                  0.0,
+                  0.076
+                ]
+              },
+              {
+                "size": [
+                  0.016,
+                  0.24,
+                  0.016
+                ],
+                "at": [
+                  0.075,
+                  0.0,
+                  0.076
+                ]
+              },
+              {
+                "size": [
+                  0.016,
+                  0.24,
+                  0.016
+                ],
+                "at": [
+                  0.15,
+                  0.0,
+                  0.076
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "look": "wood:framing",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.52,
+                  0.022,
+                  0.2
+                ],
+                "at": [
+                  0.0,
+                  0.19,
+                  0.16
+                ],
+                "rot": [
+                  -55.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "look": "prop:iron",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.04,
+                  0.012,
+                  0.03
+                ],
+                "at": [
+                  -0.22,
+                  0.185,
+                  0.08
+                ]
+              },
+              {
+                "size": [
+                  0.04,
+                  0.012,
+                  0.03
+                ],
+                "at": [
+                  0.22,
+                  0.185,
+                  0.08
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "hangs": {
+    "nails": [
+      [
+        -0.22,
+        0.0,
+        0.004
+      ],
+      [
+        0.22,
+        0.0,
+        0.004
+      ]
+    ]
+  },
+  "drawn_bounds": true,
+  "factory": "tools/props/undertaker.py"
+}

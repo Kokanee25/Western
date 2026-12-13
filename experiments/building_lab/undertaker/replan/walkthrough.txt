@@ -21,8 +21,8 @@ a bearer 0.50 m wide, a man walking 0.60 m; a body on a board 2.6 x 0.6 m betwee
   ok      round the coffin: least clearance 0.05 m (bier, at x 0.8 z 2.2)
   ok      to a chair in the rows: least clearance 0.12 m (row1_2, at x 1.6 z 4.3)
 8. A customer in the showroom
-  ok      in at the street doors, along the coffins on show, to the window: least clearance 0.12 m (display_3, at x 10.3 z 2.7)
-  ok      to his desk, and out: least clearance 0.12 m (display_3, at x 10.3 z 4.1)
+  ok      in at the street doors, along the coffins on show, to the window: least clearance 0.11 m (display_3, at x 10.3 z 2.7)
+  ok      to his desk, and out: least clearance 0.11 m (display_3, at x 10.3 z 4.1)
 9. Down the stair and round the table
-  ok      the stair's head: least clearance 0.16 m (the well's rail, at x 11.3 z 7.9)
+  ok      the stair's head: least clearance 0.08 m (slings, at x 10.2 z 7.2)
   ok      from the stair's foot to the bulkhead: least clearance 0.08 m (the cellar's wall, at x 11.3 z 11.2)
