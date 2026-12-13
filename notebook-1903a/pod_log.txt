@@ -1,0 +1,139 @@
+pod: 0s packages
+pod: 12s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX 4000 Ada Generation, 595.112.07, 20475 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 4000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 4000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+128
+model name	: AMD EPYC 7702 64-Core Processor
+pod: 13s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 16s screen :42 up
+pod: 16s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 28s the request
+> @start --size=1920x1080 --game-args=--world=valley,--notebook  (86.2 s)
+game up (pid 860, port 8737)
+> weapon none  (89.0 s)
+{"cmd": "weapon none", "ok": true, "t": 1.52, "weapon": "revolver put away, 5 loaded, 24 on the belt, hammer down"}
+> time 10.33  (5.3 s)
+{"clock": "10:19", "cmd": "time 10.33", "ok": true, "t": 1.58}
+> wait 20  (30.6 s)
+{"cmd": "wait 20", "ok": true, "t": 21.62}
+> goto -28 0.2 -2 270  (0.2 s)
+{"at": [-28.0, 0.23, -2.0], "cmd": "goto -28 0.2 -2 270", "facing": 270.0, "ok": true, "t": 21.78}
+> look -38 1.4 -2  (0.1 s)
+{"cmd": "look -38 1.4 -2", "facing": 270.0, "ok": true, "pitch": -2.7, "t": 21.88}
+> wait 3  (3.1 s)
+{"cmd": "wait 3", "ok": true, "t": 25.0}
+> screenshot /job/out/nb/street_shut_1080.png  (1.1 s)
+{"cmd": "screenshot /job/out/nb/street_shut_1080.png", "ok": true, "path": "/job/out/nb/street_shut_1080.png", "size": [1920, 1080], "t": 25.27}
+> notebook write road sheriff_in 1 8.5  (0.4 s)
+{"cmd": "notebook write road sheriff_in 1 8.5", "entries": [{"day": 1, "list": [], "next": "Go and see. North, past the ford.", "part": "morning", "text": "Dawn. A shot, a while back, from down by the East Road."}, {"day": 1, "list": [], "next": "Doc says come back tonight. Till then the day's my own. After dark, cards at the New Occidental: the big saloon with the balcony and the sign, on the corner of Main Street. Its door's on the corner.", "part": "morning", "text": "Brought the sheriff in to Doc's, on Main Street. Gut-shot. Bad."}], "ok": true, "open": false, "t": 25.95}
+> notebook list Flour, 25 lb;Coffee, 2 lb;Cartridges, .44, a box;~Lamp oil  (0.2 s)
+{"cmd": "notebook list Flour, 25 lb;Coffee, 2 lb;Cartridges, .44, a box;~Lamp oil", "entries": [{"day": 1, "list": [], "next": "Go and see. North, past the ford.", "part": "morning", "text": "Dawn. A shot, a while back, from down by the East Road."}, {"day": 1, "list": [{"done": false, "text": "Flour, 25 lb"}, {"done": false, "text": "Coffee, 2 lb"}, {"done": false, "text": "Cartridges, .44, a box"}, {"done": true, "text": "Lamp oil"}], "next": "Doc says come back tonight. Till then the day's my own. After dark, cards at the New Occidental: the big saloon with the balcony and the sign, on the 
+> notebook open  (0.2 s)
+{"cmd": "notebook open", "entries": [{"day": 1, "list": [], "next": "Go and see. North, past the ford.", "part": "morning", "text": "Dawn. A shot, a while back, from down by the East Road."}, {"day": 1, "list": [{"done": false, "text": "Flour, 25 lb"}, {"done": false, "text": "Coffee, 2 lb"}, {"done": false, "text": "Cartridges, .44, a box"}, {"done": true, "text": "Lamp oil"}], "next": "Doc says come back tonight. Till then the day's my own. After dark, cards at the New Occidental: the big saloon with the balcony and the sign, on the corner of Main Street. Its door's on the corner.", "part": 
+> wait 1.5  (1.6 s)
+{"cmd": "wait 1.5", "ok": true, "t": 28.25}
+> screenshot /job/out/nb/street_open_1080.png  (1.2 s)
+{"cmd": "screenshot /job/out/nb/street_open_1080.png", "ok": true, "path": "/job/out/nb/street_open_1080.png", "size": [1920, 1080], "t": 28.57}
+> notebook shut  (0.4 s)
+{"cmd": "notebook shut", "entries": [{"day": 1, "list": [], "next": "Go and see. North, past the ford.", "part": "morning", "text": "Dawn. A shot, a while back, from down by the East Road."}, {"day": 1, "list": [{"done": false, "text": "Flour, 25 lb"}, {"done": false, "text": "Coffee, 2 lb"}, {"done": false, "text": "Cartridges, .44, a box"}, {"done": true, "text": "Lamp oil"}], "next": "Doc says come back tonight. Till then the day's my own. After dark, cards at the New Occidental: the big saloon with the balcony and the sign, on the corner of Main Street. Its door's on the corner.", "part": 
+> wait 0.08  (0.3 s)
+{"cmd": "wait 0.08", "ok": true, "t": 29.73}
+> screenshot /job/out/nb/street_closing_1080.png  (1.1 s)
+{"cmd": "screenshot /job/out/nb/street_closing_1080.png", "ok": true, "path": "/job/out/nb/street_closing_1080.png", "size": [1920, 1080], "t": 30.08}
+> wait 1  (1.2 s)
+{"cmd": "wait 1", "ok": true, "t": 31.77}
+> time 7.2  (0.3 s)
+{"clock": "07:12", "cmd": "time 7.2", "ok": true, "t": 31.95}
+> goto horse_harlan_homestead  (0.3 s)
+{"at": [414.44, 0.92, 435.77], "cmd": "goto horse_harlan_homestead", "facing": 270.0, "ok": true, "t": 32.22}
+> look 432 3 470  (1.7 s)
+{"cmd": "look 432 3 470", "facing": 153.0, "ok": true, "pitch": 0.7, "t": 32.55}
+> wait 8  (8.1 s)
+{"cmd": "wait 8", "ok": true, "t": 41.2}
+> screenshot /job/out/nb/homestead_shut_1080.png  (0.9 s)
+{"cmd": "screenshot /job/out/nb/homestead_shut_1080.png", "ok": true, "path": "/job/out/nb/homestead_shut_1080.png", "size": [1920, 1080], "t": 41.42}
+> notebook open  (0.3 s)
+{"cmd": "notebook open", "entries": [{"day": 1, "list": [], "next": "Go and see. North, past the ford.", "part": "morning", "text": "Dawn. A shot, a while back, from down by the East Road."}, {"day": 1, "list": [{"done": false, "text": "Flour, 25 lb"}, {"done": false, "text": "Coffee, 2 lb"}, {"done": false, "text": "Cartridges, .44, a box"}, {"done": true, "text": "Lamp oil"}], "next": "Doc says come back tonight. Till then the day's my own. After dark, cards at the New Occidental: the big saloon with the balcony and the sign, on the corner of Main Street. Its door's on the corner.", "part": 
+> wait 1.5  (1.5 s)
+{"cmd": "wait 1.5", "ok": true, "t": 43.88}
+> screenshot /job/out/nb/homestead_open_1080.png  (0.9 s)
+{"cmd": "screenshot /job/out/nb/homestead_open_1080.png", "ok": true, "path": "/job/out/nb/homestead_open_1080.png", "size": [1920, 1080], "t": 44.0}
+> @stop  (5.9 s)
+{"cmd": "quit", "ok": true, "t": 44.93}
+> @start --size=1280x800 --game-args=--world=valley,--notebook  (85.1 s)
+game up (pid 1061, port 8737)
+> weapon none  (16.8 s)
+{"cmd": "weapon none", "ok": true, "t": 1.52, "weapon": "revolver put away, 5 loaded, 24 on the belt, hammer down"}
+> time 10.33  (0.5 s)
+{"clock": "10:19", "cmd": "time 10.33", "ok": true, "t": 1.62}
+> wait 20  (24.5 s)
+{"cmd": "wait 20", "ok": true, "t": 21.65}
+> goto -28 0.2 -2 270  (0.2 s)
+{"at": [-28.0, 0.23, -2.0], "cmd": "goto -28 0.2 -2 270", "facing": 270.0, "ok": true, "t": 21.8}
+> look -38 1.4 -2  (0.1 s)
+{"cmd": "look -38 1.4 -2", "facing": 270.0, "ok": true, "pitch": -2.7, "t": 21.93}
+> notebook write road sheriff_in 1 8.5  (0.1 s)
+{"cmd": "notebook write road sheriff_in 1 8.5", "entries": [{"day": 1, "list": [], "next": "Go and see. North, past the ford.", "part": "morning", "text": "Dawn. A shot, a while back, from down by the East Road."}, {"day": 1, "list": [], "next": "Doc says come back tonight. Till then the day's my own. After dark, cards at the New Occidental: the big saloon with the balcony and the sign, on the corner of Main Street. Its door's on the corner.", "part": "morning", "text": "Brought the sheriff in to Doc's, on Main Street. Gut-shot. Bad."}], "ok": true, "open": false, "t": 22.07}
+> notebook list Flour, 25 lb;Coffee, 2 lb;Cartridges, .44, a box;~Lamp oil  (0.1 s)
+{"cmd": "notebook list Flour, 25 lb;Coffee, 2 lb;Cartridges, .44, a box;~Lamp oil", "entries": [{"day": 1, "list": [], "next": "Go and see. North, past the ford.", "part": "morning", "text": "Dawn. A shot, a while back, from down by the East Road."}, {"day": 1, "list": [{"done": false, "text": "Flour, 25 lb"}, {"done": false, "text": "Coffee, 2 lb"}, {"done": false, "text": "Cartridges, .44, a box"}, {"done": true, "text": "Lamp oil"}], "next": "Doc says come back tonight. Till then the day's my own. After dark, cards at the New Occidental: the big saloon with the balcony and the sign, on the 
+> notebook open  (0.1 s)
+{"cmd": "notebook open", "entries": [{"day": 1, "list": [], "next": "Go and see. North, past the ford.", "part": "morning", "text": "Dawn. A shot, a while back, from down by the East Road."}, {"day": 1, "list": [{"done": false, "text": "Flour, 25 lb"}, {"done": false, "text": "Coffee, 2 lb"}, {"done": false, "text": "Cartridges, .44, a box"}, {"done": true, "text": "Lamp oil"}], "next": "Doc says come back tonight. Till then the day's my own. After dark, cards at the New Occidental: the big saloon with the balcony and the sign, on the corner of Main Street. Its door's on the corner.", "part": 
+> wait 3  (3.1 s)
+{"cmd": "wait 3", "ok": true, "t": 25.5}
+> screenshot /job/out/nb/street_open_deck.png  (0.7 s)
+{"cmd": "screenshot /job/out/nb/street_open_deck.png", "ok": true, "path": "/job/out/nb/street_open_deck.png", "size": [1280, 800], "t": 25.72}
+> @stop  (5.1 s)
+{"cmd": "quit", "ok": true, "t": 26.7}
+pod: 407s done (0)
