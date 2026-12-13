@@ -1,0 +1,6 @@
+wait 6
+screenshot am
+key J
+wait 1
+screenshot an
+key J

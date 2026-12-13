@@ -1,0 +1,5 @@
+hold look_noise
+wait 1.5
+screenshot during
+release look_noise
+wait 0.3

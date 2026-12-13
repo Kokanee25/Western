@@ -1,0 +1,4 @@
+wait 5
+screenshot y
+wait 5
+screenshot y2

@@ -1,0 +1,7 @@
+turn 180 -60
+hold move_forward
+hold run
+wait 25
+release run
+release move_forward
+screenshot w5

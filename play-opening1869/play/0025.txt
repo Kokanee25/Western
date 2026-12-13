@@ -1,0 +1,10 @@
+key C
+turn 0 25
+screenshot s1
+turn 90
+screenshot s2
+turn 90
+screenshot s3
+turn 90
+screenshot s4
+turn 90

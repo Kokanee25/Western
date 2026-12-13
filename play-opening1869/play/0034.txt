@@ -1,0 +1,6 @@
+turn 30 -35
+wait 0.3
+screenshot aa
+key E
+wait 2
+screenshot ab

@@ -1,0 +1,7 @@
+turn 15
+hold move_forward
+wait 15
+screenshot d1
+wait 15
+release move_forward
+screenshot d2

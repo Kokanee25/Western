@@ -1,0 +1,4 @@
+turn -3
+key W 3
+screenshot k
+wait 2

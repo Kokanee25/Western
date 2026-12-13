@@ -1,0 +1,5 @@
+shake
+wait 3
+screenshot sh1
+wait 3
+screenshot sh2

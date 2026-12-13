@@ -1,0 +1,9 @@
+turn 0 70
+screenshot sh3
+hold move_forward
+hold run
+wait 10
+release run
+release move_forward
+turn 180
+screenshot sh4

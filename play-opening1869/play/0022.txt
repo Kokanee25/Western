@@ -1,0 +1,4 @@
+key C
+wait 1
+turn 0 -15
+screenshot p

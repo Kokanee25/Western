@@ -1,0 +1,9 @@
+turn 0 75
+screenshot w1
+turn 90
+screenshot w2
+turn 90
+screenshot w3
+turn 90
+screenshot w4
+turn 90

@@ -1,0 +1,8 @@
+turn 90
+screenshot before
+hold look_noise
+wait 1.5
+screenshot during
+release look_noise
+wait 0.5
+screenshot after

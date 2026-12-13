@@ -1,0 +1,4 @@
+turn -35 -10
+key W 0.8
+wait 1
+screenshot n

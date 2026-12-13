@@ -1,0 +1,4 @@
+wait 10
+key Q
+wait 1
+screenshot au

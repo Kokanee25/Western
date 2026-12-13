@@ -1,0 +1,3 @@
+turn 80
+key W 2.5
+screenshot aj

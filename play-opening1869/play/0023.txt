@@ -1,0 +1,7 @@
+turn -8 5
+read screen
+hold interact
+wait 4
+screenshot q
+release interact
+wait 1

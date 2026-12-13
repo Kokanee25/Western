@@ -1,0 +1,6 @@
+key Enter
+wait 1.5
+read screen
+key E
+wait 1.5
+screenshot ar

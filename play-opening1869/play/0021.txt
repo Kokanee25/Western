@@ -1,0 +1,3 @@
+nod
+wait 3
+screenshot o

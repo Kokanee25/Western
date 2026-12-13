@@ -1,0 +1,9 @@
+key A
+wait 1
+read screen
+press ui_accept
+wait 1
+read screen
+key Escape
+wait 1.5
+screenshot as

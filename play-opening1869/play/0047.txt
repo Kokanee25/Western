@@ -1,0 +1,5 @@
+key Space
+wait 2
+screenshot ap
+turn 180
+screenshot aq

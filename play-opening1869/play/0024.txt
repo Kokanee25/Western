@@ -1,0 +1,5 @@
+hold interact
+wait 8
+screenshot r
+release interact
+wait 1

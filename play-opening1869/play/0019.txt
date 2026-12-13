@@ -1,0 +1,3 @@
+turn -50
+screenshot m
+wait 1

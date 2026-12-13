@@ -1,0 +1,5 @@
+turn -10 -10
+key E
+wait 3
+screenshot al
+wait 3

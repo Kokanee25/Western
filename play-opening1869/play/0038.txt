@@ -1,0 +1,5 @@
+turn -25
+key W 2
+turn 10
+key W 2
+screenshot af

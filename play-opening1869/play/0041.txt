@@ -1,0 +1,7 @@
+key W 3
+screenshot ag
+turn -90
+screenshot ah
+turn 180
+screenshot ai
+turn -90

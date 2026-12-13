@@ -1,0 +1,8 @@
+nod
+wait 2
+turn 0 20
+wait 0.3
+read screen
+key E
+wait 2
+screenshot c1
