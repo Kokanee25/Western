@@ -52,6 +52,8 @@
     "joe_door_round": {"_doc": "#1865: Joe tells you where the door is when you're off the front (PROPOSED).", "any": ["Door's round the front. He's barred it.", "The front, Harlan. The door's in the middle."]},
     "joe_door": {"_doc": "#1865: in front but not at it (PROPOSED).", "any": ["There. The door. Put your boot to it."]},
     "barred": {"any": ["Stay out! I got a gun! I'll use it!", "I'll shoot through the door! I will!"]},
+    "kicked": {"_doc": "#1882: Kett as the kicks go on (PROPOSED).", "any": ["Quit that! You'll have the whole roof down!", "That's my door, damn you!"]},
+    "going": {"_doc": "#1882: Kett as the bar starts to go (PROPOSED).", "any": ["Hold, damn you. Hold!"]},
     "surrender": {"any": ["I'm done! I ain't heeled! You're law, ain't you? Then take me in!"]},
     "not_only": {"any": ["It weren't only me. Ask them. Ask any of them. Hell, they're dead, ain't they. It weren't only me."]},
     "bargain_table": {"_doc": "no_justice.json cabin.bargain_table: after cabin.bargain, when you haven't moved (#1362: he wasn't in the saloon, so it plays whatever you did at the table)", "any": ["His name, Deputy, I'll give you his name. Where he's at, who he pays, all of it. Just call him off. Call him off, Deputy!"]},

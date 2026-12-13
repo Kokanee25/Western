@@ -313,6 +313,10 @@ func _strike() -> void:
 		body = maxf(body, _fwd)
 	var v := _speed + body
 	var hit := _find(_eye() if kick else cam.global_position, fwd, reach)
+	if hit.is_empty() and kick:
+		# Looking low at a door's foot from a stride off, the look's line runs past the reach while the
+		# boot, driven out level at its own height, lands on it (#1882's playtest: "nothing within reach").
+		hit = _find(player.global_position + Vector3.UP * tu.kick_height - flat * 0.45, flat, reach)
 	var info := {"move": move, "speed": v, "mass": m_e, "one_hand": _one_hand}
 	if hit.is_empty():
 		info.what = &"miss"
@@ -500,7 +504,8 @@ func _on_door(leaf: DoorLeaf, at: Vector3, flat: Vector3, e: float, info: Dictio
 	info.joules = e
 	info.momentum = sqrt(2.0 * e * tuning.mass * tuning.kick_mass_share)
 	var stage := StringName(r.get("stage", &"held"))
-	info.result = &"burst" if stage == &"burst" else (&"gave" if stage in [&"gave", &"split", &"swung"] else &"held")
+	# (a door already in, or swinging free, gives no "held": the playtest's kicks after the burst said so)
+	info.result = &"burst" if stage == &"burst" else (&"open" if stage in [&"open", &"swung"] else (&"gave" if stage in [&"gave", &"split"] else &"held"))
 	match stage:
 		&"burst":
 			_contact(0.2, flat)

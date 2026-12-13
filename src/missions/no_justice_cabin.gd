@@ -383,10 +383,13 @@ func _on_kick(info: Dictionary) -> void:
 	_note("kick %d on the door: %.2f of a sound kick, %.0f J, the hold %.2f gone (%s)" % [kicks, share, e, hold, r.get("stage", "")])
 	if kicks == 1:
 		_say_again(kett, "barred")
+	elif kicks == 3 and not door_open():
+		_say_again(kett, "kicked")  # (#1882's playtest: he went quiet after the first kick)
 	if not door_open():
 		if kicks == 2 or (hold > 0.7 and not _gives_told):
 			if hold > 0.7:
 				_gives_told = true
+				_say_again(kett, "going")
 			prompt(String(_prompts().get("holds", "")), 2.5)
 		return
 	var p := player()
