@@ -15,6 +15,9 @@ extends Node
 const CONFIG := "res://config/doors.json"
 ## The valley stands its doors (off: every leaf hangs open as built, the town before #1883).
 static var town_default := true
+## Every leaf's body (its RID): a way's sweep passes them (Waypoints._walkable: a man opens a door as
+## he comes to it). Cleared as the doors go.
+static var passable: Array[RID] = []
 
 var cfg: Dictionary = {}
 var leaves: Array[DoorLeaf] = []
@@ -72,6 +75,10 @@ func _on_bullet(info: Dictionary) -> void:
 		d.lock_broken = true
 		if d.lock != &"none":
 			d.lock = &"latch"
+
+
+func _exit_tree() -> void:
+	passable.clear()
 
 
 # --- the leaves -----------------------------------------------------------------------------------
@@ -149,8 +156,9 @@ func add_buildings(buildings: Dictionary, folk: ValleyFolk = null) -> void:
 			leaves.append(d)
 			for m in d.members:
 				_of_member[m.get_instance_id()] = d
-			var mid := d.middle()
-			var c := _cell(mid)
+				passable.append(m.get_rid())
+			d.mid = d.middle()
+			var c := _cell(d.mid)
 			if not _grid.has(c):
 				_grid[c] = []
 			(_grid[c] as Array).append(d)
@@ -405,8 +413,8 @@ func _folk_step(dt: float) -> void:
 		for dx in range(-1, 2):
 			for dz in range(-1, 2):
 				for d: DoorLeaf in _grid.get(c + Vector2i(dx, dz), []):
-					var dist := Vector2(at.x, at.z).distance_to(Vector2(d.middle().x, d.middle().z))
-					if absf(at.y - d.middle().y) > 1.6:
+					var dist := Vector2(at.x, at.z).distance_to(Vector2(d.mid.x, d.mid.z))
+					if absf(at.y - d.mid.y) > 1.6:
 						continue
 					if dist < clear:
 						near[d] = true

@@ -448,6 +448,9 @@ static func _walkable(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3, 
 	var low := minf(a.y, b.y)
 	var from := Vector3(a.x, low, a.z)
 	var to := Vector3(b.x, low, b.z)
+	if not Doors.passable.is_empty():
+		# (a door's leaf is no wall: a man opens it as he comes, #1883)
+		exclude = exclude + Doors.passable
 	return not _centre_blocked(space, from, to, exclude) and Cover.path_clear(space, from, to, exclude, WIDTH) \
 			and _no_step_up(space, a, b, exclude)
 

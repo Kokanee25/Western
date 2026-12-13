@@ -52,6 +52,8 @@ var lock_broken := false
 ## Who opened it last (a node), and when (World.now()): a man's own door he shuts behind him.
 var opened_by: Node = null
 var opened_at := -INF
+## Its middle shut on the ground (world), kept (Doors' look for the folk by it: buildings don't move).
+var mid := Vector3.ZERO
 ## The inside: the side `open_dir` points to for a leaf that opens in (`into`, unit, flat).
 var into := Vector3.FORWARD
 

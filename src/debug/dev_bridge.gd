@@ -492,6 +492,8 @@ func _cmd_walk(a: Array) -> Dictionary:
 	if a.is_empty():
 		return {"ok": false, "error": "walk X Z [run] | walk PLACE [run] | walk PERSON [run]"}
 	var run := "run" in a
+	if player.doors:
+		player.doors.walk_opens = true  # (through a shut door on its way: a hand on it, #1883)
 	var points: Array[Vector3] = []
 	var place := StringName(a[0])
 	# `saloon_room`: the town's saloon room, saloon B's bar room (#1230; #1194: `walk saloon` stops at saloon B's

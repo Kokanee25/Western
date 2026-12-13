@@ -16,6 +16,9 @@ var _look_t := 0.0
 const LOOK_EVERY := 0.2
 var _told: DoorLeaf
 var _push_t := 0.0
+## A walk into a shut door opens it as a hand would (the dev bridge's `walk`, the playtest and the
+## critic's walks through doorways, #1849): off in play, where E does.
+var walk_opens := false
 
 
 func _ready() -> void:
@@ -142,7 +145,10 @@ func _pushes(ds: Doors, delta: float) -> void:
 		var c := player.get_slide_collision(i)
 		var d := ds.leaf_of(c.get_collider() as Node)
 		if d != null:
-			ds.pushed(d, player, v)
+			if walk_opens and d.is_shut():
+				use(d)
+			else:
+				ds.pushed(d, player, v)
 			_push_t = 0.15
 			return
 
