@@ -423,17 +423,23 @@ const SHEET_PAST := 0.3
 
 ## The draped sheet over `pts` (world), in world space: along his length (the two points furthest
 ## apart) and across, the floor a little under his lowest part.
-static func sheet_mesh(pts: PackedVector3Array) -> ArrayMesh:
+## `past`: how far past his outline it reaches (m); `floor_y`: where it stops falling (default a hand
+## under his lowest part): a blanket on a bed (#1872) reaches a little past the mattress and hangs short;
+## `length` its length's way (default the two points furthest apart: a bed's corners are a diagonal).
+static func sheet_mesh(pts: PackedVector3Array, past := SHEET_PAST, floor_y := NAN, length := Vector3.ZERO) -> ArrayMesh:
 	var a := pts[0]
 	var b := pts[0]
 	var far := -1.0
-	for p: Vector3 in pts:
-		for q: Vector3 in pts:
-			var d := Vector2(p.x - q.x, p.z - q.z).length()
-			if d > far:
-				far = d
-				a = p
-				b = q
+	if length != Vector3.ZERO:
+		b = a + length
+	else:
+		for p: Vector3 in pts:
+			for q: Vector3 in pts:
+				var d := Vector2(p.x - q.x, p.z - q.z).length()
+				if d > far:
+					far = d
+					a = p
+					b = q
 	var along := Vector3(b.x - a.x, 0.0, b.z - a.z)
 	along = along.normalized() if along.length() > 0.01 else Vector3.RIGHT
 	var across := along.cross(Vector3.UP)
@@ -448,11 +454,12 @@ static func sheet_mesh(pts: PackedVector3Array) -> ArrayMesh:
 		u1 = maxf(u1, p.dot(along))
 		v0 = minf(v0, p.dot(across))
 		v1 = maxf(v1, p.dot(across))
-	var floor_y := lo - 0.1
-	u0 -= SHEET_PAST
-	u1 += SHEET_PAST
-	v0 -= SHEET_PAST
-	v1 += SHEET_PAST
+	if is_nan(floor_y):
+		floor_y = lo - 0.1
+	u0 -= past
+	u1 += past
+	v0 -= past
+	v1 += past
 	var nu := maxi(2, ceili((u1 - u0) / SHEET_STEP) + 1)
 	var nv := maxi(2, ceili((v1 - v0) / SHEET_STEP) + 1)
 	var st := SurfaceTool.new()
