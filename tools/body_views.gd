@@ -2,11 +2,13 @@ extends SceneTree
 ## The opening's bodies at the doctor's (#1872), rendered: the road's sheriff laid on the sick room's cot
 ## (SheriffDies.room_cot and lay_on, his gut wound on him), and a dead man carried over Harlan's shoulder
 ## and let down in the front room (PlayerCarry). Each from a few cameras, after he's still.
-##   xvfb-run -a godot --path . --rendering-driver vulkan -s res://tools/body_views.gd -- --out=DIR [--hour=14]
+##   VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a godot --path . --rendering-driver vulkan \
+##       -s res://tools/body_views.gd -- --out=DIR [--hour=14] [--only=cot|front_room]
 ## The doctor's region only (ValleyRegion, ~10 GB under lavapipe); no folk.
 
 var out := "user://body_views"
 var hour := 14.0
+var only := ""  ## cot or front_room: one scene's views
 var valley: Node3D
 var building: Node3D
 var cam: Camera3D
@@ -23,6 +25,8 @@ func _run() -> void:
 			out = arg.substr(6)
 		elif arg.begins_with("--hour="):
 			hour = float(arg.substr(7))
+		elif arg.begins_with("--only="):
+			only = arg.substr(7)
 	DirAccess.make_dir_recursive_absolute(out)
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
@@ -54,8 +58,10 @@ func _run() -> void:
 	valley.add_child(cam)
 	for i in 40:
 		await physics_frame
-	await _cot_views()
-	await _front_room_views(player)
+	if only != "front_room":
+		await _cot_views()
+	if only != "cot":
+		await _front_room_views(player)
 	quit()
 
 

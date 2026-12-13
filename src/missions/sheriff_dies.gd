@@ -229,9 +229,12 @@ static func _cover_legs(man: HumanBody, cot: KitProp, top: float, foot_z: float)
 	for sid: StringName in [&"pelvis", &"thigh_l", &"thigh_r", &"shin_l", &"shin_r", &"foot_l", &"foot_r"]:
 		var c: Vector3 = a.segment_center(sid)
 		# Over him: his legs stand ~0.21 m off the mattress (the rig's 0.13 and their thickness), his toes higher.
-		var lift := 0.3 if String(sid).begins_with("foot") else 0.23
+		var lift := 0.36 if String(sid).begins_with("foot") else 0.25
 		# (The rig's x is his right; lying face up toward his feet, the cot's x is his left.)
 		pts.append(cot.global_transform * Vector3(-c.x, top + lift - FolkIndoors.SHEET_PART_R, foot_z - c.y))
+		# (And over the gap between his legs: a blanket bridges them, it doesn't sink between.)
+		if String(sid).ends_with("_l"):
+			pts.append(cot.global_transform * Vector3(0.0, top + lift - 0.03 - FolkIndoors.SHEET_PART_R, foot_z - c.y))
 	var from_z := foot_z - a.segment_center(&"pelvis").y
 	var z := from_z
 	while z <= foot_z + 0.05:
