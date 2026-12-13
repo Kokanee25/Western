@@ -26,6 +26,8 @@ var markers: ValleyMarkers
 var farmhouse: Farmhouse
 var mission: FarmhouseMission
 var folk: ValleyFolk
+## The town's doors (#1883).
+var doors: Doors
 ## The town's buildings built from their specs (#765: the doctor's first), by lot id.
 var buildings := {}
 ## The main line and its train (G3); `-- --no-railway`: the valley without them (the bench's before).
@@ -122,6 +124,13 @@ func _ready() -> void:
 			folk.halls = buildings
 			add_child(folk)
 			u = _took(&"folk", u)
+		# The town's doors (#1883): every leaf on its hinge, the book's hours and locks.
+		if Doors.town_default:
+			doors = Doors.new()
+			doors.name = "Doors"
+			add_child(doors)
+			doors.add_buildings(buildings, folk)
+			u = _took(&"doors", u)
 		# "Ride there" (#1120): a hitching rail at each place you can ride to, your horse at the nearest.
 		ride = RideThere.new()
 		ride.name = "RideThere"
@@ -473,6 +482,7 @@ func _make_buildings() -> void:
 				continue
 			b.set(&"spec_path", String(l.spec))
 			b.set(&"structure_id", StringName("valley_" + String(l.id)))
+			b.set(&"doors_on", Doors.town_default)  # (#1883: its ways in shut before its batch)
 			b.name = "Building_" + String(l.id)
 			var at: Array = (sp.lot as Dictionary).at
 			if not _spec_in_region(sp):
@@ -535,6 +545,7 @@ func _make_church() -> void:
 		b.free()
 		return
 	b.set(&"spec_path", path)
+	b.set(&"doors_on", Doors.town_default)
 	b.set(&"structure_id", &"valley_church")
 	b.name = "Building_church"
 	var at: Array = (sp.lot as Dictionary).at
@@ -570,6 +581,7 @@ func _make_homesteads() -> void:
 		if not ValleyRegion.has(at, 60.0):
 			continue
 		var h := Homestead.new()
+		h.doors_on = Doors.town_default
 		h.name = "Homestead_" + String(p.id)
 		h.site_path = String(p.site)
 		var terrain := ValleyTerrain.main()

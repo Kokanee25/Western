@@ -1,0 +1,151 @@
+class_name PlayerDoors
+extends Node
+## Your hand on a door (#1883, Doors). E with a door's leaf under the crosshair, within reach, opens it
+## or shuts it (it swings with weight: Doors' spring). Locked against you: "Locked." and a bang on it
+## (PlayerKnock: whoever's in may answer); its key held (Harlan's own cabin), it's unlocked and opened.
+## Barred: only from inside. A walk into a leaf that's ajar (or unlatched) pushes it on.
+## Leaves E alone with a man by the collar or down by you (PlayerCarry), or anything else's E
+## (a seat, a bed, a glass: the `claims_use` group's own).
+
+var player: Player
+## The leaf under the crosshair (looked for a few times a second, and on E).
+var aimed: DoorLeaf
+## The last E's outcome: &"open", &"shut", &"locked", &"barred", &"unlocked" (the tests read it).
+var last := &""
+var _look_t := 0.0
+const LOOK_EVERY := 0.2
+var _told: DoorLeaf
+var _push_t := 0.0
+
+
+func _ready() -> void:
+	add_to_group(&"claims_use")
+
+
+func doors() -> Doors:
+	return Doors.find(get_tree()) if is_inside_tree() else null
+
+
+## E is the door's: a leaf under the crosshair, and nothing nearer at hand wants E.
+func takes_e() -> bool:
+	return _aim() != null and not _other_e()
+
+
+func claims_use(p: Player) -> bool:
+	return p == player and takes_e()
+
+
+func _other_e() -> bool:
+	if player.carry != null and (player.carry.carrying() or player.carry.man_here() != null):
+		return true
+	for n: Node in get_tree().get_nodes_in_group(&"claims_use"):
+		if n == self or n == player.knock or not n.has_method(&"claims_use") or n.get_method_argument_count(&"claims_use") != 1:
+			continue
+		if bool(n.call(&"claims_use", player)):
+			return true
+	return false
+
+
+## The leaf under the crosshair within reach (Doors' `reach_m`), or null.
+func _aim() -> DoorLeaf:
+	var ds := doors()
+	if ds == null or player == null or not player.is_inside_tree() or player.camera == null:
+		return null
+	if player.seat != null and player.seat.seated():
+		return null
+	var cam := player.camera
+	var from := cam.global_position
+	var reach := float(ds.cfg.get("reach_m", 2.3))
+	var q := PhysicsRayQueryParameters3D.create(from, from - cam.global_basis.z * reach, Layers.WORLD)
+	q.exclude = [player.get_rid()]
+	var hit := World.space(player).intersect_ray(q)
+	if hit.is_empty():
+		return null
+	var d := ds.leaf_of(hit.collider as Node)
+	return d if d != null and not d.broken() else null
+
+
+func _physics_process(delta: float) -> void:
+	if player == null:
+		return
+	var ds := doors()
+	if ds == null:
+		return
+	_pushes(ds, delta)
+	var pressed := player.input_enabled and Input.is_action_just_pressed(&"interact")
+	_look_t -= delta
+	if _look_t > 0.0 and not pressed:
+		return
+	_look_t = LOOK_EVERY
+	aimed = _aim()
+	if aimed != null and aimed != _told and player.wounds and not _other_e():
+		_told = aimed
+		player.wounds.hint("E: %s the door" % ("shut" if not aimed.is_shut() else "open"), 1.2)
+	elif aimed == null:
+		_told = null
+	if pressed and aimed != null and not _other_e():
+		use(aimed)
+
+
+## E on `d`: open it or shut it, or say why not (and bang on it).
+func use(d: DoorLeaf) -> StringName:
+	var ds := doors()
+	if ds == null or d == null:
+		return &""
+	if not d.is_shut():
+		ds.shut(d, player)
+		last = &"shut"
+		return last
+	var side := d.side_of(player.global_position)
+	var key := ds.may_unlock(d, player)
+	if d.refuses(side, key):
+		last = &"barred" if d.lock == &"barred" else &"locked"
+		_say("Barred." if last == &"barred" else "Locked.")
+		_bang(d)
+		return last
+	var was := d.lock
+	ds.open(d, player)
+	last = &"unlocked" if was == &"locked" else &"open"
+	if last == &"unlocked":
+		_say("You unlock it.")
+	return last
+
+
+func _say(text: String) -> void:
+	if player.wounds:
+		player.wounds.say(text, 2.0)
+
+
+## A bang on a locked door of the town's book (PlayerKnock: whoever's in hears it).
+func _bang(d: DoorLeaf) -> void:
+	if player.knock == null or d.place == &"":
+		return
+	var at := player.knock.door_here(true)
+	if at.is_empty() or StringName(at.get("place", &"")) != d.place:
+		var folk := get_tree().get_first_node_in_group(&"valley_folk")
+		at = {"place": d.place, "at": d.middle()}
+		if folk:
+			at["by"] = folk
+	player.knock.bang(at)
+
+
+## A walk into a leaf: it swings on (Doors.pushed), at most a few times a second.
+func _pushes(ds: Doors, delta: float) -> void:
+	_push_t -= delta
+	if _push_t > 0.0:
+		return
+	var v := player.velocity
+	v.y = 0.0
+	if v.length() < 0.3:
+		return
+	for i in player.get_slide_collision_count():
+		var c := player.get_slide_collision(i)
+		var d := ds.leaf_of(c.get_collider() as Node)
+		if d != null:
+			ds.pushed(d, player, v)
+			_push_t = 0.15
+			return
+
+
+func report() -> Dictionary:
+	return {"aimed": String(aimed.id) if aimed else "", "last": String(last)}

@@ -323,7 +323,13 @@ func rebuild() -> void:
 	infer_supports()
 	BuildingAge.settle_in(self)  # how it has settled: a look, after the graph
 	bounds()  # (now, not on the first blast's frame: ~10 ms for the street's ~10,000 members)
+	_before_batch()
 	_batch_all()
+
+
+## Anything to stand as it will be drawn before the batch is made (a building's doors, #1883).
+func _before_batch() -> void:
+	pass
 
 
 ## Override: add members with add_member().

@@ -73,6 +73,8 @@ func _leaf(wall: Dictionary, o: Rect2, outward: bool, d: float, at_end := false,
 		leaf.set_meta(&"leaf_h", lh)
 		leaf.set_meta(&"leaf_y0", o.position.y + 0.01)
 		leaf.set_meta(&"leaf_w", lw + 0.03)
+		# Its wall (#1883, Doors: a partition's leaf is a room's door, a wall's a way in or out).
+		leaf.set_meta(&"door_wall", String(wall.name))
 
 
 

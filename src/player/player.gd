@@ -62,6 +62,8 @@ var seat: PlayerSeat
 ## A downed man by the collar (PlayerCarry, #1057) and a door banged on (PlayerKnock).
 var carry: PlayerCarry
 var knock: PlayerKnock
+## A hand on a door (#1883, PlayerDoors).
+var doors: PlayerDoors
 ## Sleeping in a bed: the night passes and the game is saved (E at a bed; #1148).
 var sleep: PlayerSleep
 ## Harlan's notebook and watch (J; #1847).
@@ -226,6 +228,10 @@ func _arm() -> void:
 	knock.name = "Knock"
 	knock.player = self
 	add_child(knock)
+	doors = PlayerDoors.new()
+	doors.name = "Doors"
+	doors.player = self
+	add_child(doors)
 	notebook = Notebook.new()
 	notebook.name = "Notebook"
 	notebook.player = self
