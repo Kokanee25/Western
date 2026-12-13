@@ -1,8 +1,12 @@
 class_name SheriffOnRoad
 extends Act
 ## The sheriff on the road (docs/missions/the-sheriff.md; issue #746): the first mission, rough, in
-## the valley. Dawn at Harlan's homestead; the ford path down to the East Road; the sheriff gut-shot
-## at `opening_site`, conscious, frightened, his horse standing off the road with its reins down.
+## the valley. Re-timed (#1869): ten in the morning at Harlan's homestead, supply day, a few small
+## things to do (the basin, his army trunk, the coffee: `home`); as he sets out down his track a shot
+## down the East Road, a real report placed in the world (`_fire_shot`: GameAudio, Events.noise, so
+## the look key turns you to it), and the sheriff, standing by his horse where the track meets the
+## road, is down gut-shot at `opening_site`, conscious, frightened, the shooter gone. The track is the
+## only road to town (valley.json, #1869), so the way to town is the way to him.
 ## Help him or leave him by a nod or a shake of the head (HeadGesture on your view); press on the
 ## wound (E held: your hand slows his bleed while it's there; pack_s of it and the wound's packed and
 ## bound, Physiology.apply_pressure); E by his horse and you take him in: a typed card (leading a
@@ -40,6 +44,11 @@ var pressed_s := 0.0  ## seconds of your hand on the wound, all told
 var pressing := false
 var packed := false
 var taken := false  ## up on his horse and into town
+var shot := false  ## the shot's gone off (#1869: before it he's standing on the road by his horse)
+var shot_t := -1.0
+var shot_at := Vector3.ZERO  ## where it was fired from
+## The morning's jobs done (#1869): chore id -> true.
+var chores := {}
 var left_him := false
 var care := ""
 var loss_at_doctor := -1.0
@@ -80,13 +89,17 @@ func begin() -> void:
 		clock().set_time_scale(clock_scale())
 	StoryState.clear("sheriff.")
 	StoryState.mark_checkpoint()  # its restart starts from the story as it is now (#864)
-	_place_player()
+	# The morning's begun, at its hour (#1869: the notebook's supply day waits for it; the critic's run
+	# had it written at the clock's noon before this set ten).
+	fact("sheriff.morning", true)
 	site = _site_point()
-	sheriff = _man(data.sheriff, site, site + _road_dir() * 3.0)
+	_place_player()
+	sheriff = _man(data.sheriff, site, site + _east() * 3.0)  # (facing the stranger who rode up)
 	phys = sheriff.physiology
 	horse = _horse()
 	_horse_place()
-	state = &"wounding"
+	# The morning at home till the shot (#1869); `shot_now` (the bridge, a test): straight to it.
+	state = &"wounding" if bool(opts.get("shot_now", false)) else &"home"
 	add_to_group(&"claims_use")
 	var sg: Dictionary = data.get("slow_nod", {})
 	slow_gesture.swing_deg = float(sg.get("swing_deg", 4.0))
@@ -119,10 +132,20 @@ func _on_ground(c: Vector2) -> Vector3:
 
 # --- Setting it up --------------------------------------------------------------------------------
 
-## You at Harlan's place at dawn, facing down his ford path.
+## You at Harlan's place (#1869: at the basin on his porch, looking out over the yard; else in the
+## yard facing down his track).
 func _place_player() -> void:
 	var p := player()
 	if p == null:
+		return
+	var spot := home_spot(String((data.get("home", {}) as Dictionary).get("start_at", "")))
+	if not spot.is_empty():
+		var at: Vector3 = spot.at
+		var la: Vector3 = spot.look
+		var look := Vector3(at.x - la.x, 0.0, at.z - la.z).normalized()  # (its look is the basin: your back to it, the yard before you)
+		p.global_transform = Transform3D(Basis(Vector3.UP, atan2(-look.x, -look.z)), at + Vector3.UP * 0.05)
+		p.velocity = Vector3.ZERO
+		p.add_look(Vector2(0.0, -p.get_pitch_degrees()), false)
 		return
 	var l := _layout()
 	var home := l.place_at(String(data.get("start", "harlan_homestead")))
@@ -134,7 +157,125 @@ func _place_player() -> void:
 	p.global_transform = Transform3D(Basis(Vector3.UP, ValleyWorld.yaw_of(heading)), _on_ground(at) + Vector3.UP * 0.05)
 	p.velocity = Vector3.ZERO
 	p.add_look(Vector2(0.0, -p.get_pitch_degrees()), false)  # level (a restart kept the last look)
-	prompt(String(data.get("dawn_line", "")), 7.0)
+
+
+# --- The morning at home and the shot (#1869) -------------------------------------------------------
+
+## A use point of Harlan's cabin (config/buildings/harlan_cabin.json `use_points`) in the world:
+## {at: where he stands, look: what he faces}; {} if the cabin isn't built (the old town, a test).
+func home_spot(id: String) -> Dictionary:
+	if id == "" or valley == null or not (valley.get(&"homesteads") is Dictionary):
+		return {}
+	var h: Node = (valley.homesteads as Dictionary).get(String(data.get("start", "harlan_homestead")))
+	if h == null or not is_instance_valid(h) or not (h.get(&"buildings") is Dictionary):
+		return {}
+	var b: Node3D = (h.buildings as Dictionary).get("cabin")
+	if b == null or not is_instance_valid(b) or not b.is_inside_tree():
+		return {}
+	var room: Node3D = b.get(&"_furnish") if b.get(&"_furnish") is Node3D else b
+	for u: Dictionary in (b.get(&"spec") as Dictionary).get("use_points", []):
+		if String(u.get("id", "")) != id or not u.has("at"):
+			continue
+		var at: Array = u.at
+		var lk: Array = u.get("look", [at[0], float(at[2]) - 1.0])
+		return {"at": room.to_global(Vector3(at[0], at[1], at[2])), "look": room.to_global(Vector3(lk[0], at[1], lk[1]))}
+	return {}
+
+
+## Till the shot: the morning's jobs (E by each, once), and the shot as you set out.
+var _home_e := false
+
+func _home_step() -> void:
+	var p := player()
+	if p == null:
+		return
+	var hd: Dictionary = data.get("home", {})
+	var c := _chore_by(p)
+	var e := Input.is_action_pressed(&"interact")
+	if not c.is_empty():
+		if e and not _home_e:
+			_do_chore(c)
+		elif not e:
+			_hint(String(c.get("hint", "E")), 0.3)
+	_home_e = e
+	if t <= 0.1:
+		return  # (his body built first)
+	var home := _layout().place_at(String(data.get("start", "harlan_homestead")))
+	var away := Vector2(p.global_position.x, p.global_position.z).distance_to(home)
+	if _flat(p.global_position, site) <= float(hd.get("shot_m", 290.0)) or away >= float(hd.get("away_m", 80.0)) \
+			or t >= float(hd.get("home_s", 300.0)):
+		_fire_shot()
+
+
+## The chore you're by (not yet done), {} none.
+func _chore_by(p: Player) -> Dictionary:
+	var hd: Dictionary = data.get("home", {})
+	var reach := float(hd.get("reach_m", 1.6))
+	for c: Dictionary in hd.get("chores", []):
+		if chores.has(String(c.id)):
+			continue
+		var spot := home_spot(String(c.id))
+		if spot.is_empty():
+			continue
+		var at: Vector3 = spot.at
+		if _flat(p.global_position, at) <= reach and absf(p.global_position.y - at.y) < 1.2:
+			return c
+	return {}
+
+
+func _do_chore(c: Dictionary) -> void:
+	chores[String(c.id)] = true
+	var text := String(c.get("line", ""))
+	prompt(text, Cues.read_s(text))
+	_note("chore: " + String(c.id))
+
+
+## The shot (#1869): a real report from the stranger in the saddle up the road east of him, heard as
+## any shot is (GameAudio's report and its roll, Events.noise at a gunshot's reach: the look key and
+## anyone near take it), and the ball in the sheriff's belly; he's down, the stranger gone.
+func _fire_shot() -> void:
+	if shot:
+		return
+	shot = true
+	shot_t = t
+	var sd: Dictionary = data.get("shot", {})
+	shot_at = site + _east() * float(sd.get("from_m", 5.0)) + Vector3.UP * float(sd.get("up_m", 2.3))
+	GameAudio.gunshot(street, shot_at)
+	Events.noise.emit(shot_at, DeedWatch.GUNSHOT, &"gunshot", null)
+	if sheriff != null and is_instance_valid(sheriff):
+		_wound_him()
+	fact("sheriff.shot", true)
+	state = &"road"
+	_note("the shot")
+	var p := player()
+	if p:
+		Cues.tell(p, "shot", "text", clock())
+
+
+## Along the East Road at the site, away from town (the way the stranger came and went).
+func _east() -> Vector3:
+	var along := _road_dir()
+	return along if along.x >= 0.0 else -along
+
+
+## The opening on a straight run, in game hours from its start to the doctor's (#1869: about noon):
+## the morning (`home.straight_s`), the walk down the track to him (`speeds.player_walk`), the
+## minutes with him (`straight.with_him_s`), the carry in (`straight.carry_mps`) and the doctor's
+## take-in (`straight.doctor_s`), all at the opening's clock (`clock_scale`).
+static func straight_run_hours(d: Dictionary, track_m: float, road_m: float, walk_mps: float, game_hour_s: float) -> float:
+	var hd: Dictionary = d.get("home", {})
+	var sr: Dictionary = d.get("straight", {})
+	var secs := float(hd.get("straight_s", 60.0)) + track_m / walk_mps + float(sr.get("with_him_s", 90.0)) \
+			+ road_m / float(sr.get("carry_mps", 1.2)) + float(sr.get("doctor_s", 90.0))
+	return secs * float(d.get("clock_scale", 0.25)) / game_hour_s
+
+
+## "Ride there" before the shot (#1869: the critic's horse said "something here to see through" with
+## nothing yet happened): the walk's the way in today; after it, the act's own word.
+func ride_refusal() -> String:
+	if state == &"home":
+		return String((data.get("home", {}) as Dictionary).get("ride_no", "You'll walk in today."))
+	return super()
 
 
 ## The East Road's way at the site (unit, in x/z as a Vector3).
@@ -226,6 +367,7 @@ func _wound_him() -> void:
 		var at := part.global_transform * Vector3(0.07, -0.03, -0.3)
 		sheriff.take_bullet(part, at, dir, 160.0, 0.0057, 0.0165, 4.0)
 	sheriff.go_limp()
+	sheriff.keep_down = true  # (#1869: fresh-shot, he's lost little; nothing gets a gut-shot man up and walking)
 	shape_wound(phys, w)
 	if not sheriff.wounds.is_empty():
 		(sheriff.wounds[-1] as Dictionary).bleeds = [0]
@@ -282,10 +424,11 @@ func _physics_process(delta: float) -> void:
 		_evening_cue()
 		return
 	match state:
+		&"home":
+			_home_step()
 		&"wounding":
 			if t > 0.1:
-				_wound_him()
-				state = &"road"
+				_fire_shot()
 		&"road":
 			_road_step(delta)
 		&"trip":
@@ -436,7 +579,11 @@ func said_all() -> bool:
 
 ## E for this scene: by him (your hand on his wound) or by his horse (taking him in).
 func claims_use(p: Player) -> bool:
-	if done or state != &"road" or p == null:
+	if done or p == null:
+		return false
+	if state == &"home":
+		return _chore_by(p) != {}
+	if state != &"road":
 		return false
 	return _by_wound(p) or _by_horse(p)
 
@@ -747,6 +894,7 @@ func _doctor_step() -> void:
 		if packed:
 			phys.treated.emit(&"pressure", &"abdomen")
 		sheriff.go_limp()
+		sheriff.keep_down = true  # (#1869: the critic saw him up and walking by the steps, then down)
 		_doc_said = 1
 		_doc_t = t
 		return

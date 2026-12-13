@@ -13,7 +13,7 @@
   "card_s": 2.0,
   "places": [
     {"id": "town", "name": "Salt Creek", "known": ["always"], "lot": "livery", "along": 13.2, "out": -3.4},
-    {"id": "harlan_homestead", "name": "your place", "known": ["always"], "road": "harlan_lane", "back_m": 30.0, "side_m": 3.2},
+    {"id": "harlan_homestead", "name": "your place", "known": ["always"], "road": "harlan_ford_path", "back_m": 30.0, "side_m": 3.2},
     {"id": "widow_homestead", "name": "the widow's place", "known": ["always"], "road": "widow_lane", "back_m": 70.0, "side_m": 3.0},
     {"id": "ute_community", "name": "the Ute camp", "known": ["been", "fact:nojustice.camp"], "road": "ute_trail", "back_m": 60.0, "side_m": 3.0},
     {"id": "hideout", "name": "the hideout on the mesa", "known": ["been", "fact:nojustice.trail=hideout", "fact:nojustice.hideout"], "road": "hideout_trail", "back_m": 120.0, "side_m": 3.0},

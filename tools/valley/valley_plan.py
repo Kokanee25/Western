@@ -880,7 +880,9 @@ def run_checks(plan):
 def extra_checks(plan, res, jr, vis):
 	sp = plan.speeds
 	jh = [j for j in jr if j["id"] == "harlan_homestead"][0]
-	plan.check(95 <= jh["canter"] <= 140, "Harlan: about a two-minute ride", "%.0f m by road: %s at a canter, %s at a trot (DECIDED: about two minutes)" % (
+	# (Sean, 2026-12-11, #1869: one road out, his track over the ford to the East Road: a little
+	# under three minutes now, where his old lane to the town bridge was two.)
+	plan.check(95 <= jh["canter"] <= 175, "Harlan: a two- or three-minute ride", "%.0f m by road: %s at a canter, %s at a trot (DECIDED: about two minutes; one road by the East Road since #1869)" % (
 		jh["road"], fmt_min(jh["canter"]), fmt_min(jh["trot"])))
 	crossed = any("Bridge B" in o for o in jh["obstacles"])
 	plan.check(not crossed, "Harlan: his daily ride doesn't cross the overpass (Nov 2 baseline)", "his way: " + " > ".join(jh["roads"]))
@@ -1611,7 +1613,7 @@ def draw_profiles(plan, res, path):
 	ax.legend(fontsize=9, frameon=False, loc="lower right")
 	ax.grid(alpha=0.3)
 	# 5-6 roads
-	for ax, ids in ((axs[2, 0], ("east_road", "harlan_lane", "south_road", "west_road")), (axs[2, 1], ("mine_road", "timber_road", "ranch_canyon_road", "hideout_trail"))):
+	for ax, ids in ((axs[2, 0], ("east_road", "harlan_ford_path", "south_road", "west_road")), (axs[2, 1], ("mine_road", "timber_road", "ranch_canyon_road", "hideout_trail"))):
 		for rid, col in zip(ids, ("#2a78d6", "#eb6834", "#1baf7a", "#6250d6")):
 			rd = plan.roads[rid]
 			x, z, y, s = plan.road_profile(rd["line"], cls=rd["class"], fills=rd.get("crosses", ()))

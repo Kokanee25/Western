@@ -69,10 +69,15 @@
   `src/missions/sheriff_on_road.gd` (`SheriffOnRoad`, an `Act`), data `config/moments/the_sheriff.json`.
   Valley only: `-- --world=valley --mission=sheriff` (ValleyWorld starts it 5 ticks in) or the bridge's
   `moment the_sheriff`; Enter when it's over (held 1.5 s any time) starts it again (`restart`). You at
-  `harlan_homestead` facing the ford path at 6.3 (first sun; the clock runs at `clock_scale` 0.25 of the day's rate till it's over, #1082); the sheriff (`sean_s3_talking`) shot through the
-  belly (`take_bullet` for the hole, then `shape_wound`: his body as the data has it: 450 ml lost, a
-  weeping wall bleed 2.4 ml/s to 1,350 ml that doesn't clot, 0.2 ml/s inside to 300 ml, the gut holed 2
-  game hours before; untended he passes out at ~0.41 lost and doesn't bleed to death: the gut kills him
+  his cabin's porch basin at 10:00 (#1869; the clock runs at `clock_scale` 0.25 of the day's rate till it's over, #1082;
+  a straight run reaches the doctor's about noon, `straight_run_hours`). State `home` (#1869): E at the cabin's use
+  points `wash`/`trunk`/`stove` (`home_spot`, `home.chores`); the sheriff stands by his horse at the site till the
+  shot (`_fire_shot`: GameAudio.gunshot and Events.noise from 5 m east of him, as you come within 290 m of him,
+  80 m from home or after 300 s; fact `sheriff.shot`; cue `shot`; `shot_now` in the options skips the morning).
+  Then the sheriff (`sean_s3_talking`) shot through the
+  belly (`take_bullet` for the hole, then `shape_wound`: his body as the data has it: 120 ml lost, a
+  weeping wall bleed 2.4 ml/s to 1,650 ml that doesn't clot, 0.2 ml/s inside to 300 ml, fresh-shot;
+  untended he passes out and doesn't bleed to death: the gut kills him
   ~30 game hours after the shot), limp and conscious 1.5 m off the East Road's middle at `opening_site`;
   his horse (`Horse`, reins to the ground) 8 m off. Lines by his band (Act): hail at 25 m, the ask at
   3.5 m, again every 14 s. Your answer: `HeadGesture` (`src/missions/head_gesture.gd`: three swings of
@@ -85,7 +90,7 @@
   his horse at the livery's front. Walk 45 m off once found (15 m) and you've left him: a card, 1,500 s on
   his body. `care_for`: left him / good (packed and lost <= 0.30 at the doctor's) / poor. Facts
   (`StoryState`, `src/missions/story_state.gd`: static, in memory, bridge `story [clear]`):
-  `sheriff.care`, `sheriff.blood_loss`, `sheriff.packed`, `sheriff.answer`. `tests/test_sheriff.gd`;
+  `sheriff.shot`, `sheriff.care`, `sheriff.blood_loss`, `sheriff.packed`, `sheriff.answer`. `tests/test_sheriff.gd`, `test_sheriff_opening.gd`;
   valley_bench spots `harlan_home`, `sheriff_site`. Also (#1081): a slow nod (`slow_nod`: 4 degrees, 8 s;
   nods only) answers; a tap of E by him takes him up over your shoulder (`PlayerCarry`), held by the wound
   presses it (not while you carry him); carried to the doctor's and E at his door (`ValleyFolk.knocked`, him
