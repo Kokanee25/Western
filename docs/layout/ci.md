@@ -41,6 +41,9 @@
   `film/out/` (mp4s, stills, `replies.jsonl`; a `.gdignore` keeps Godot off it) back to the branch, ~15
   min plus the film (~4 min a 7 s angle at 960x540). For workspaces that can't build the plugin (crates.io
   blocked) or fetch CI's artifacts (their host blocked). Its push builds nothing; pull before pushing again.
+- **Films only in the valley** (#1882; Sean, 2026-12-12): `tools/film_world.py` refuses a film started off the valley,
+  on a lab's set (`*_lab` commands, `@godot -s experiments/...`), or a command file without `# film: valley`; asked by
+  `gpu_render.py` (film and filmed `run`) and `lab_film.py`; `test_old_street_guard.gd` holds `experiments/*/film.txt` to it.
 - **The GPU runner** (`render.yml`, `tools/gpu_render.py`, `tools/gpu/`; #1411): real-GPU shots, films and
   frame numbers. `python3 tools/gpu_render.py shots|golden|film|bench|run|probe ...` on a `claude/` branch writes
   `requests/render/<name>.txt` (`tools/lab_film.py`'s format: `$OUT`, `@shots`, `@golden`, `@godot`, `@start`...,

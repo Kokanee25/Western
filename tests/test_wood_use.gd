@@ -65,7 +65,7 @@ func test_a_building_wears_by_its_use() -> void:
 			leaves += 1
 			check_eq(_role_of(mi), 3.0, "%s worn as a door's leaf" % id)
 			# The latch edge (away from the hinge) is the board's +Y.
-			var ey: Vector3 = mi.transform.basis.y
+			var ey: Vector3 = (m.transform.basis * mi.transform.basis.y).normalized()  # (the building's way: a plank is turned, #1882)
 			check(ey.dot(m.get_meta(&"latch")) > 0.5, "%s's latch at its board's +Y" % id)
 	check(treads > 0, "the doctor's stair treads take the library wood (%d)" % treads)
 	check(leaves > 0, "his doors' leaves too (%d)" % leaves)

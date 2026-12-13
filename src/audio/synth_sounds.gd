@@ -25,7 +25,7 @@ const ALL := [&"gunshot", &"shotgun", &"dynamite", &"fuse", &"match", &"ringing"
 	&"step_dirt_1", &"step_dirt_2", &"step_dirt_3", &"impact_wood", &"impact_dirt", &"impact_metal",
 	&"impact_stone", &"glance_wood", &"glance_dirt", &"glance_metal", &"glance_stone", &"thump", &"whoosh",
 	&"rifle", &"report_rifle", &"rolling_rifle", &"clock_tick", &"case_boards", &"case_dirt", &"body_fall_boards",
-	&"body_fall_dirt", &"gun_drop_boards", &"gun_drop_dirt", &"glass_crunch", &"page_open", &"page_close"]
+	&"body_fall_dirt", &"gun_drop_boards", &"gun_drop_dirt", &"glass_crunch", &"page_open", &"page_close", &"door_kick", &"wood_groan", &"wood_split"]
 
 
 ## Make every sound on a worker thread, so none is made mid-game. A sound asked for before its turn
@@ -124,6 +124,9 @@ static func _make(id: StringName) -> AudioStreamWAV:
 		&"crack": samples = _crack(rng)
 		&"ricochet": samples = _ricochet(rng)
 		&"timber_crack": samples = _timber_crack(rng)
+		&"door_kick": samples = _door_kick(rng)
+		&"wood_groan": samples = _wood_groan(rng)
+		&"wood_split": samples = _wood_split(rng)
 		&"timber_crash": samples = _timber_crash(rng)
 		&"fire": samples = _fire(rng)
 		&"splash": samples = _splash(rng)
@@ -1078,6 +1081,73 @@ static func _timber_crack(rng: RandomNumberGenerator) -> PackedFloat32Array:
 		var t := float(i) / RATE
 		out[i] += sin(TAU * (95.0 + 30.0 * sin(t * 9.0)) * t) * exp(-t / 0.25) * 0.35
 	return _normalise(out, 0.85)
+
+
+## A boot into a shut door (#1882, DoorKick): the leaf's own mass booming low in its frame (a hollow,
+## boxy thud: the planks as a drumhead), the heel's hard slap on top, the latch and hinges rattling.
+static func _door_kick(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	var n := int(RATE * 0.55)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp := 0.0
+	var f0 := rng.randf_range(62.0, 78.0)
+	var f1 := f0 * rng.randf_range(2.6, 2.9)
+	for i in n:
+		var t := float(i) / RATE
+		lp += (rng.randf_range(-1, 1) - lp) * 0.18
+		out[i] = sin(TAU * lerpf(f0 * 1.3, f0, minf(t / 0.05, 1.0)) * t) * exp(-t / 0.11) * 1.1 \
+				+ sin(TAU * f1 * t) * exp(-t / 0.05) * 0.35 + lp * exp(-t / 0.012) * 1.8
+	for k in 3:
+		var start := int(rng.randf_range(0.03, 0.14) * RATE)
+		var f := rng.randf_range(900.0, 1700.0)
+		for i in range(start, mini(n, start + int(RATE * 0.04))):
+			var t := float(i - start) / RATE
+			out[i] += sin(TAU * f * t) * exp(-t / 0.008) * 0.18
+	return _normalise(out, 0.9)
+
+
+## Wood under a load it won't take long: a bar bending in its brackets, a slow stick-slip creak
+## (fibres catching and letting go) over a low groan.
+static func _wood_groan(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	var n := int(RATE * 0.8)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var phase := 0.0
+	var f := rng.randf_range(150.0, 230.0)
+	var next := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var env := minf(t / 0.06, 1.0) * exp(-t / 0.35)
+		phase += TAU * f * (1.0 + 0.15 * sin(TAU * 3.0 * t)) / RATE
+		out[i] = (sin(phase) + 0.4 * sin(phase * 2.03)) * env * 0.5
+		if t >= next:
+			next = t + rng.randf_range(0.008, 0.03)
+			var len := int(RATE * 0.003)
+			for j in range(i, mini(n, i + len)):
+				out[j] += rng.randf_range(-1, 1) * env * 0.6
+	return _normalise(out, 0.8)
+
+
+## Wood splitting along its grain: a sharp crack, then a ripping run of fibres tearing, dry and
+## fast, dying out down the board.
+static func _wood_split(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	var n := int(RATE * 0.6)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var run := rng.randf_range(0.12, 0.3)
+	var t_next := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		if t < 0.004:
+			out[i] += rng.randf_range(-1, 1) * 1.2
+		if t > 0.004 and t < 0.004 + run and t >= t_next:
+			t_next = t + rng.randf_range(0.002, 0.012) * (1.0 + t * 4.0)
+			var level := rng.randf_range(0.3, 0.9) * (1.0 - (t - 0.004) / run)
+			for j in range(i, mini(n, i + int(RATE * 0.004))):
+				var tt := float(j - i) / RATE
+				out[j] += rng.randf_range(-1, 1) * exp(-tt / 0.0012) * level
+		out[i] += sin(TAU * 130.0 * t) * exp(-t / 0.09) * 0.25
+	return _normalise(out, 0.9)
 
 
 ## Heavy timber hitting the ground: a deep thump, clatter of boards after it.

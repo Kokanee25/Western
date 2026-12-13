@@ -39,6 +39,26 @@ var _speed := 0.0  ## the boot's or hands' own speed this move (a hurt leg's les
 var _recover := 0.0  ## s off balance left after a kick
 var _slipped := 0.0  ## s down on a stair after losing your footing
 var _rng := RandomNumberGenerator.new()
+## The kick's weight (#1882): the hit-stop left (s), how hard the last contact stopped you (0 it gave
+## all the way, 1 held fast), this kick's lunge (m) and your way along it as it started (m/s), the
+## jar back (a spring, m), the shake (degrees, dying), the stumble's roll, the wait before another.
+var _stop := 0.0
+var _hard := 0.0
+var _lunge := 0.0
+## How far the view may lunge before it meets what's in front (m): never through a door you're against.
+var _room := 99.0
+var _fwd := 0.0
+var _jar := PlayerMotion.Spring.new()
+var _roll := PlayerMotion.Spring.new()
+var _shake := 0.0
+var _again := 0.0
+## What's in your hands for this kick: &"" none, &"pistol" (one hand free), &"long" (both on it).
+var _held_kind := &""
+## The kick's phases as they came (the tests: wind-up, drive, contact, recovery), and the hit-stops held.
+var phases: Array[StringName] = []
+var hit_stops := 0
+## The camera's furthest lunge this kick (m forward), for the tests and the bridge.
+var lunge_seen := 0.0
 var _arms: Node3D
 var _hands: Array[HeldHand] = []
 
@@ -59,6 +79,8 @@ func _ready() -> void:
 func pace() -> float:
 	if _slipped > 0.0:
 		return 0.2
+	if move == &"kick" and not _struck and _fwd > 1.0:
+		return 1.0  # (from a run your body carries on into it: the lunge)
 	if move == &"kick" or _recover > 0.0:
 		return tuning.kick_pace
 	return 1.0
@@ -74,19 +96,93 @@ func slipped() -> bool:
 const KICK_LOOK := 10.0
 
 
+## Where the kick's beat is: &"windup", &"drive", &"contact" (held), &"recovery", or &"".
+func phase() -> StringName:
+	if move != &"kick":
+		return &""
+	if _stop > 0.0:
+		return &"contact"
+	if t < tuning.kick_windup:
+		return &"windup"
+	if t < tuning.kick_hit_at:
+		return &"drive"
+	return &"recovery"
+
+
+static func _ease(x: float) -> float:
+	x = clampf(x, 0.0, 1.0)
+	return x * x * (3.0 - 2.0 * x)
+
+
+## The kick's own move of your eyes (head space, m: x right, y up, z back): leaned back on the
+## wind-up, lunged forward and dipped as the boot drives, jarred back off what it hit, eased back.
+func view_offset() -> Vector3:
+	var off := Vector3(0.0, 0.0, _jar.x)
+	if move != &"kick":
+		return off
+	var tu := tuning
+	var w := maxf(tu.kick_windup, 0.01)
+	var h := maxf(tu.kick_hit_at, w + 0.01)
+	if t < w:
+		var s := _ease(t / w)
+		off += Vector3(0.0, tu.windup_up * s, tu.windup_back * s)
+	elif t < h:
+		var s := _ease((t - w) / (h - w))
+		off += Vector3(0.0, lerpf(tu.windup_up, -tu.lunge_dip, s), lerpf(tu.windup_back, -minf(_lunge, _room), s))
+	else:
+		var s := _ease((t - h) / maxf(tu.kick_time - h, 0.01))
+		off += Vector3(0.0, lerpf(-tu.lunge_dip, 0.0, s), lerpf(-minf(_lunge, _room), 0.0, s))
+	return off
+
+
+## Your eyes where they'd be without the kick's lean and lunge (the reach is measured from them: a
+## running kick's lunge took the view through the door you were against, and the boot found nothing).
+func _eye() -> Vector3:
+	return player.camera.global_position - player.global_basis * view_offset()
+
+
+## The room ahead for the lunge (m), cast from your eyes along your look while the leg drives in.
+func _lunge_room() -> float:
+	var fwd := -player.camera.global_basis.z
+	var from := _eye()
+	var q := PhysicsRayQueryParameters3D.create(from, from + fwd * (_lunge + 0.3), Layers.WORLD, [player.get_rid()])
+	var hit := World.space(player).intersect_ray(q)
+	return 99.0 if hit.is_empty() else maxf(from.distance_to(hit.position) - 0.22, 0.0)
+
+
+## The view's pitch from the kick (degrees, up): tipped back on the wind-up, down your leg as it goes
+## in, back up as it comes down; and the contact's shake.
 func view_pitch() -> float:
-	var l := leg()
-	return -KICK_LOOK * maxf(l.x, l.y)
+	var shake := _shake * sin(World.now() * 97.0)
+	if move != &"kick":
+		return shake
+	var tu := tuning
+	var w := maxf(tu.kick_windup, 0.01)
+	var h := maxf(tu.kick_hit_at, w + 0.01)
+	var p := 0.0
+	if t < w:
+		p = tu.windup_tip * _ease(t / w)
+	elif t < h:
+		p = lerpf(tu.windup_tip, -KICK_LOOK, _ease((t - w) / (h - w)))
+	else:
+		p = lerpf(-KICK_LOOK, 0.0, _ease((t - h) / maxf(tu.kick_time - h, 0.01)))
+	return p + shake
 
 
-## Your kicking leg (PlayerBody): drawn up (x, 0-1) as you hold the key, out straight (y, 0-1) as
-## it lands, and back down.
+## The view's roll from the kick (degrees, left): the shake, and a stumble on after a kick at nothing.
+func view_roll() -> float:
+	return _roll.x + _shake * 0.6 * sin(World.now() * 71.0 + 1.3)
+
+
+## Your kicking leg (PlayerBody): drawn up (x, 0-1) on the wind-up, out straight (y, 0-1) as it
+## drives in, held there through the contact, and back down.
 func leg() -> Vector2:
 	var tu := tuning
 	if move == &"kick":
-		var out := clampf(t / maxf(tu.kick_hit_at, 0.01), 0.0, 1.0)
-		var back := clampf((t - tu.kick_hit_at - 0.08) / maxf(tu.kick_time - tu.kick_hit_at - 0.08, 0.01), 0.0, 1.0)
-		return Vector2(1.0 - back, out * (1.0 - back))
+		var up := clampf(t / maxf(tu.kick_windup, 0.01), 0.0, 1.0)
+		var out := clampf((t - tu.kick_windup) / maxf(tu.kick_hit_at - tu.kick_windup, 0.01), 0.0, 1.0)
+		var back := clampf((t - tu.kick_hit_at - 0.06) / maxf(tu.kick_time - tu.kick_hit_at - 0.06, 0.01), 0.0, 1.0)
+		return Vector2(_ease(up) * (1.0 - back), _ease(out) * (1.0 - back))
 	return Vector2.ZERO
 
 
@@ -95,7 +191,11 @@ func _physics_process(delta: float) -> void:
 		return
 	_slipped = maxf(_slipped - delta, 0.0)
 	_recover = maxf(_recover - delta, 0.0)
-	if move == &"" and _slipped <= 0.0:
+	_again = maxf(_again - delta, 0.0)
+	_jar.step(0.0, delta, 4.5, 0.7)
+	_roll.step(0.0, delta, 2.2, 0.8)
+	_shake *= exp(-delta * 14.0)
+	if move == &"" and _slipped <= 0.0 and _again <= 0.0:
 		if wants != &"":
 			_start(wants)
 			wants = &""
@@ -106,14 +206,25 @@ func _physics_process(delta: float) -> void:
 			elif Input.is_action_just_pressed(&"shove"):
 				_start(&"shove")
 	if move != &"":
-		t += delta
+		if _stop > 0.0:
+			_stop -= delta  # (held on contact: the kick's own motion, not the world)
+		else:
+			t += delta
 		var hit_at := tuning.kick_hit_at if move == &"kick" else tuning.shove_hit_at
+		if move == &"kick" and not _struck:
+			_room = minf(_room, _lunge_room())
 		if not _struck and t >= hit_at:
 			_struck = true
 			_strike()
+		var ph := phase()
+		if ph != &"" and (phases.is_empty() or phases.back() != ph):
+			phases.append(ph)
+		if move == &"kick":
+			lunge_seen = maxf(lunge_seen, -view_offset().z)
 		if t >= (tuning.kick_time if move == &"kick" else tuning.shove_time):
 			if move == &"kick":
 				_recover = tuning.kick_recover
+				_again = tuning.kick_again
 			move = &""
 	_show_hands()
 
@@ -128,6 +239,18 @@ func _start(kind: StringName) -> void:
 			_tell({"move": kind, "what": &"cant"}, "Your leg won't take a kick.")
 			return
 		_speed = tuning.kick_speed * (p.muscle_strength("leg", "r") if p else 1.0)
+		# Your own way into it (the lunge: a running kick carries you further into it, and lands harder).
+		var look := -player.camera.global_basis.z if player.camera else player.get_forward()
+		var flat := Vector3(look.x, 0.0, look.z).normalized()
+		_fwd = maxf(player.velocity.dot(flat), 0.0)
+		_lunge = minf(tuning.lunge + tuning.lunge_per_mps * _fwd, tuning.lunge_most)
+		var w := player.weapon
+		var held := w != null and w.selected and w.drawn and not w.is_put_away()
+		_held_kind = (&"pistol" if (w is RevolverViewmodel or w is DynamiteViewmodel) else &"long") if held else &""
+		phases.clear()
+		lunge_seen = 0.0
+		_room = 99.0
+		_stop = 0.0
 		if _on_stair() and _rng.randf() < tuning.stair_slip:
 			_slipped = tuning.slip_time
 			player.motion.thump(tuning.thump_max)
@@ -183,14 +306,27 @@ func _strike() -> void:
 	var share := (tu.kick_mass_share if kick else tu.shove_mass_share) * (tu.shove_one_hand if _one_hand else 1.0)
 	var m_e := tu.mass * share
 	# Your own way along it adds to the hands' or boot's speed (a shove on the run is harder).
-	var v := _speed + maxf(player.velocity.dot(flat), 0.0)
-	var hit := _find(cam.global_position, fwd, reach)
+	# ... and a kick's lunge carries the run you came in with into the boot (#1882, Sean 2026-12-13: "your
+	# own speed goes into the boot"): the body's way at the kick's start, kept through the drive.
+	var body := maxf(player.velocity.dot(flat), 0.0)
+	if kick:
+		body = maxf(body, _fwd)
+	var v := _speed + body
+	var hit := _find(_eye() if kick else cam.global_position, fwd, reach)
+	if hit.is_empty() and kick:
+		# Looking low at a door's foot from a stride off, the look's line runs past the reach while the
+		# boot, driven out level at its own height, lands on it (#1882's playtest: "nothing within reach").
+		hit = _find(player.global_position + Vector3.UP * tu.kick_height - flat * 0.45, flat, reach)
 	var info := {"move": move, "speed": v, "mass": m_e, "one_hand": _one_hand}
 	if hit.is_empty():
 		info.what = &"miss"
 		GameAudio.play(player, &"whoosh", cam.global_position + flat * 0.5, {"volume_db": -10.0, "delay": false})
 		if kick:
 			player.motion.thump(0.15)
+			# Nothing there to stop you: you stumble on after it.
+			player.pushed(flat * (tu.stumble + _fwd * tu.carry_on))
+			_roll.kick(-tu.stumble_roll * 9.0 * (1.0 if _rng.randf() < 0.5 else -1.0))
+			info.stumbled = true
 		_tell(info)
 		return
 	var c: Object = hit.collider
@@ -299,6 +435,8 @@ func _on_man(man: HumanBody, part: Object, at: Vector3, flat: Vector3, kick: boo
 	Events.noise.emit(at, 8.0, &"scuffle", player)
 	GameAudio.play(player, &"thump", at, {"volume_db": -2.0 if kick else -8.0})
 	player.motion.thump(minf(p * tu.thump_per_ns, tu.thump_max))
+	if kick:
+		_contact(0.35, flat)  # (a man gives under it)
 	_tell(info)
 
 
@@ -316,6 +454,10 @@ func _on_member(m: StructureMember, at: Vector3, flat: Vector3, kick: bool, m_e:
 		return
 	info.what = &"wall"
 	var e := 0.5 * m_e * v * v
+	var leaf := door_leaf_of(m)
+	if kick and leaf != null and m.kind != &"glass":
+		_on_door(leaf, at, flat, e, info)
+		return
 	if s is Structure and m.kind == &"glass":
 		(s as Structure).break_member(m, flat * v)
 		info.result = &"broke"
@@ -333,9 +475,65 @@ func _on_member(m: StructureMember, at: Vector3, flat: Vector3, kick: bool, m_e:
 		Events.noise.emit(at, 14.0, &"crash", player)
 		Events.deed.emit(player, &"damage", null, at)
 		player.motion.thump(0.3)
+		_contact(0.25, flat)
 		_tell(info)
 		return
 	_held_fast(at, kick, v, info)
+
+
+## The door a member hangs in (a town's leaf, Doors; or one a mission hung itself: meta `door_leaf`).
+func door_leaf_of(m: StructureMember) -> DoorLeaf:
+	if m.has_meta(&"door_leaf"):
+		return m.get_meta(&"door_leaf") as DoorLeaf
+	var doors := Doors.find(get_tree())
+	return doors.leaf_of(m) if doors else null
+
+
+## A kick on a door (#1882): the door takes it (DoorKick) and shows it; you feel how much it gave. A
+## barred door jars you back off it; the one that bursts lets your leg on through it.
+func _on_door(leaf: DoorLeaf, at: Vector3, flat: Vector3, e: float, info: Dictionary) -> void:
+	var doors := Doors.find(get_tree())
+	var boot_y := player.global_position.y + tuning.kick_height
+	var r: Dictionary
+	if doors and doors.leaf_of(leaf.members[0] if not leaf.members.is_empty() else null) == leaf:
+		r = doors.kicked(leaf, at, flat, e, boot_y, player)
+	else:
+		r = DoorKick.of(leaf).take(at, flat, e, boot_y, player) if leaf.is_shut() or (leaf.kick and leaf.kick.burst) else {"stage": &"swung"}
+	info.door = r
+	info.leaf = leaf
+	info.joules = e
+	info.momentum = sqrt(2.0 * e * tuning.mass * tuning.kick_mass_share)
+	var stage := StringName(r.get("stage", &"held"))
+	# (a door already in, or swinging free, gives no "held": the playtest's kicks after the burst said so)
+	info.result = &"burst" if stage == &"burst" else (&"open" if stage in [&"open", &"swung"] else (&"gave" if stage in [&"gave", &"split"] else &"held"))
+	match stage:
+		&"burst":
+			_contact(0.2, flat)
+			if _fwd > 0.5:
+				player.pushed(flat * _fwd * tuning.carry_on)
+		&"swung", &"open":
+			_contact(0.1, flat)
+		_:
+			# How far it's gone tells in the jar: a fresh barred door stops you dead; a door about to
+			# go gives under the boot.
+			var hold := float(r.get("hold", 0.0))
+			_contact(clampf(0.95 - 0.45 * hold, 0.35, 0.95), flat)
+	_tell(info)
+
+
+## The contact felt (#1882): held a beat (the hit-stop, longer the harder), jarred back and shaken by
+## how hard it stopped you, a pad's rumble, and off something solid a half step back.
+func _contact(hard: float, flat: Vector3) -> void:
+	_hard = hard
+	var tu := tuning
+	_stop = tu.hit_stop + tu.hit_stop_hard * hard
+	hit_stops += 1
+	_jar.kick(tu.jar_back * hard * 30.0)
+	_shake = tu.shake_deg * hard
+	if hard > 0.5:
+		player.pushed(-flat * tu.step_back * (hard - 0.3))
+	for pad: int in Input.get_connected_joypads():
+		Input.start_joy_vibration(pad, 0.2 + 0.3 * hard, tu.rumble * hard, 0.1 + 0.12 * hard)
 
 
 ## It didn't give (a wall, a post, the bar): the boot stops dead on it, and your foot takes the
@@ -348,9 +546,11 @@ func _held_fast(at: Vector3, kick: bool, v: float, info: Dictionary) -> void:
 		# blow, not your foot; whoever claims it counts it (`landed`).
 		info.result = &"gave"
 		player.motion.thump(tuning.thump_max * 0.6)
+		_contact(0.8, _flat_look())
 		_tell(info)
 		return
 	if kick:
+		_contact(1.0, _flat_look())
 		var j := 0.5 * tuning.foot_mass * v * v
 		info.joules = j
 		var harm := player.wounds.physiology.blow(&"foot_r", j, _rng) if player.wounds else PackedStringArray()
@@ -361,6 +561,12 @@ func _held_fast(at: Vector3, kick: bool, v: float, info: Dictionary) -> void:
 	else:
 		player.motion.thump(0.1)
 	_tell(info)
+
+
+func _flat_look() -> Vector3:
+	var f := -player.camera.global_basis.z
+	f.y = 0.0
+	return f.normalized() if f.length() > 0.01 else player.get_forward()
 
 
 ## Something in the group `takes_kicks` says this kick, at `at`, lands on a thing that gives a
@@ -375,6 +581,9 @@ func _gives_a_little(at: Vector3, info: Dictionary) -> bool:
 ## Your hands going out for a shove (a Studio man's own, as on the guns: HeldHand), the left alone
 ## when the revolver's up; with the shotgun in both hands, the gun goes out instead.
 func _show_hands() -> void:
+	if move == &"kick" and _held_kind != &"long":
+		_balance_arms()
+		return
 	var out := 0.0
 	if move == &"shove":
 		var tu := tuning
@@ -393,6 +602,30 @@ func _show_hands() -> void:
 		var side := 1.0 if h.right else -1.0
 		h.visible = not (_one_hand and h.right)
 		h.position = Vector3(HAND_FROM.x * side, HAND_FROM.y, HAND_FROM.z).lerp(Vector3(HAND_TO.x * side, HAND_TO.y, HAND_TO.z), k)
+
+
+## Kicking with a hand or two free (#1882; Sean: "the arms swing for balance"): the free arms go out
+## and back against the leg (the left out wide at the frame's edge, the right back past your hip), the
+## revolver's hand stays on it (GunCarry pulls it in). Out with the leg, back as it comes down.
+const BALANCE_L := Vector3(-0.42, -0.3, -0.36)
+const BALANCE_R := Vector3(0.38, -0.5, -0.05)
+
+
+func _balance_arms() -> void:
+	var l := leg()
+	var k := _ease(maxf(l.x * 0.6, l.y))
+	if k <= 0.01:
+		if _arms:
+			_arms.visible = false
+		return
+	if _arms == null:
+		_build_hands()
+	_arms.visible = true
+	for h in _hands:
+		var side := 1.0 if h.right else -1.0
+		h.visible = not (_held_kind == &"pistol" and h.right)
+		var from := Vector3(HAND_FROM.x * side, HAND_FROM.y - 0.1, HAND_FROM.z)
+		h.position = from.lerp(BALANCE_R if h.right else BALANCE_L, k)
 
 
 func _build_hands() -> void:

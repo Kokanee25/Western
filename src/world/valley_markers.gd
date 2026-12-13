@@ -661,6 +661,8 @@ func _build_posts() -> void:
 		var id := StringName(String(p.id))
 		if p.has("site") and ValleyWorld.buildings_default:
 			continue  # built for real (#1126, Harlan's homestead): no greybox post in its yard
+		if String(p.get("cat", "")) == "mission":
+			continue  # (#1869: the critic found "Where Harlan finds the sheriff" on a red post over him: a story's place isn't signed)
 		posts.append({"id": String(p.id), "at": places.at(id) - Vector3.UP * 0.05, "name": String(p.get("name", p.id)), "cat": String(p.get("cat", ""))})
 	for f: Dictionary in ValleyMarks.fords(layout):
 		var c: Vector2 = f.at

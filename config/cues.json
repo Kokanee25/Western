@@ -25,11 +25,12 @@
       "door_m": 1.8, "seconds": 5.0,
       "text": "It's barred inside. Kick it: F."
     },
+    "shot": {"_doc": "#1869: the shot down the East Road (SheriffOnRoad._fire_shot), as it's heard: once, the moment it goes off.", "seconds": 7.0, "text": "A shot. Down by the East Road, where your track meets it: the way to town. Hold Tab to look toward it."},
     "horse": {
       "_doc": "The sheriff's horse (SheriffOnRoad): the first time you come within `near_m` of his horse once you've said yes (nodded, or your hand on his wound), or take him up, before he's taken in. E at the horse (him over your shoulder or down by you) puts him across the saddle.",
       "near_m": 6.0, "seconds": 6.0,
       "text": "His horse. E by it: put him across the saddle and lead him into town.",
-      "carried": "Carry him to the doctor's in town, east along the road: E at his door. Or to his horse: E by it puts him across the saddle."
+      "carried": "Carry him to the doctor's in town, west along the road: E at his door. Or to his horse: E by it puts him across the saddle."
     }
   }
 }

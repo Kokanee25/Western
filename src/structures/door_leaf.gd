@@ -49,6 +49,8 @@ var start_deg := 0.0
 var start_lock := &"latch"
 ## Its lock was shot or kicked off (#1882): it never locks again until mended.
 var lock_broken := false
+## Its kicks (#1882, DoorKick): made on its first, kept (what they did stays in the wood).
+var kick: DoorKick = null
 ## Who opened it last (a node), and when (World.now()): a man's own door he shuts behind him.
 var opened_by: Node = null
 var opened_at := -INF
@@ -111,6 +113,32 @@ func pose(a: float) -> void:
 		members[0].set_meta(&"posed_deg", a)
 
 
+## Where member `m` stands with the leaf at `a` degrees from shut (the structure's space).
+func rest_transform(m: StructureMember, a: float) -> Transform3D:
+	var i := members.find(m)
+	if i < 0:
+		return m.transform
+	var turn := Basis(_axis(), deg_to_rad(a - built_deg))
+	var t: Transform3D = _built[i]
+	return Transform3D(turn * t.basis, hinge + turn * (t.origin - hinge))
+
+
+## Its middle at its own height, where it is now (the structure's space).
+func middle_local() -> Vector3:
+	var p := hinge + dir_at(deg) * width * 0.5
+	p.y = y0 + height * 0.5
+	return p
+
+
+## These members no longer hang on it (kicked out of it, torn off with it): it swings without them.
+func drop_members(list: Array[StructureMember]) -> void:
+	for m in list:
+		var i := members.find(m)
+		if i >= 0:
+			members.remove_at(i)
+			_built.remove_at(i)
+
+
 ## The hinge's turning axis: from shut toward open.
 func _axis() -> Vector3:
 	var a := shut_dir.cross(open_dir)
@@ -163,10 +191,13 @@ func latch_point() -> Vector3:
 	return w * p
 
 
-## Its state as the save keeps it.
+## Its state as the save keeps it (a kicked door's kicks too: what they left in the wood).
 func to_dict() -> Dictionary:
-	return {"deg": snappedf(target, 0.1), "lock": String(lock), "lock_broken": lock_broken}
+	var d := {"deg": snappedf(target, 0.1), "lock": String(lock), "lock_broken": lock_broken}
+	if kick != null and kick.kicks > 0:
+		d["kick"] = kick.to_dict()
+	return d
 
 
 func changed() -> bool:
-	return absf(target - start_deg) > 1.0 or lock != start_lock or lock_broken
+	return absf(target - start_deg) > 1.0 or lock != start_lock or lock_broken or (kick != null and kick.kicks > 0)

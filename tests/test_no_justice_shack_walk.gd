@@ -91,7 +91,7 @@ func _kick_in(m: NoJusticeCabin, side: float) -> void:
 	var p := _player()
 	var along := m.shack.global_basis.x * side
 	var door := m.hideout._shack_door(0.0) + along
-	for i in 6:
+	for i in 9:
 		if m.door_open():
 			break
 		_put(m.hideout._shack_door(0.75) + along, door + Vector3.UP * 0.8)

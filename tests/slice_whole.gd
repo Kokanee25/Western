@@ -579,7 +579,7 @@ func _no_justice(m: NoJusticeCamp) -> bool:
 	check_eq(c.state, &"barred", "at the barred door (%s)" % c.result())
 	await _walk_to(c.hideout._shack_door(3.0))
 	var sdoor := c.hideout._shack_door(0.0)
-	for i in 6:
+	for i in 9:
 		if c.door_open():
 			break
 		_put(c.hideout._shack_door(0.75), sdoor + Vector3.UP * 0.8)

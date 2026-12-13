@@ -6,7 +6,7 @@
 script = ExtResource("1")
 loud_m = 25.0
 heard_share = 0.9
-remember_s = 6.0
+remember_s = 15.0
 seen_share = 0.85
 turn_rate = 5.0
 turn_most = 240.0

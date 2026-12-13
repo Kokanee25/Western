@@ -3,7 +3,7 @@
   "acts": [
     {
       "id": "the_sheriff",
-      "_doc": "The sheriff on the road, day 1 at dawn: Harlan's homestead, the ford path, the East Road (#746). A new game starts here.",
+      "_doc": "The sheriff on the road, day 1 from ten in the morning: Harlan's homestead, the shot as he sets out, his track, the East Road (#746, #1869). A new game starts here.",
       "by": "table",
       "at_start": true,
       "start": "moment",
@@ -11,7 +11,7 @@
       "unarmed": true,
       "needs": {"!sheriff.care": true, "!nolaw.murder": true},
       "flag": "sheriff",
-      "sets": ["sheriff.care", "sheriff.shook", "sheriff.packed", "sheriff.blood_loss", "sheriff.answer"]
+      "sets": ["sheriff.morning", "sheriff.shot", "sheriff.care", "sheriff.shook", "sheriff.packed", "sheriff.blood_loss", "sheriff.answer"]
     },
     {
       "id": "no_law_night",

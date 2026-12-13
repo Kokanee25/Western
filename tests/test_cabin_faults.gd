@@ -74,41 +74,40 @@ func _notes(m: NoJusticeCabin, has: String) -> bool:
 	return m.timeline.any(func(e: Array) -> bool: return String(e[1]).contains(has))
 
 
-func test_the_door_takes_a_set_count_of_kicks() -> void:
+## (#1882: the count is the door's own now, DoorKick: drawn per door and game in config/doors.json's
+## range, the same every time for the same door and game, fewer on the run, more on a hurt leg.)
+func _count(speed: float, grain: int) -> int:
+	var was := DoorKick.play_seed
+	DoorKick.play_seed = grain
 	var m := await _start()
-	if m == null:
-		return
-	var sound := _player().shove.tuning.kick_speed
-	var door := Vector3(m.shack.door_rect.get_center().x, 0.9, 0.0)
-	check(m._in_doorway(m.shack.global_transform * door), "the door's middle is in its doorway")
-	# Standing: three.
-	_kick_at(m, door, sound)
-	_kick_at(m, door, sound)
-	check(not m.door_open(), "two sound standing kicks don't do it (%s)" % m.result())
-	_kick_at(m, door, sound)
-	check(m.door_open() and not m.barred(), "the third does (%s)" % m.result())
-	check_eq(m.kicks, 3, "three kicks")
-	m.reset()
-	await physics_frames(5)
-	holder.queue_free()
-	await physics_frames(3)
-	# On the run: two.
-	m = await _start()
-	_kick_at(m, door, sound + 4.0)
-	check(not m.door_open(), "one running kick doesn't")
-	_kick_at(m, door, sound + 4.0)
-	check(m.door_open(), "two on the run do (%s)" % m.result())
-	m.reset()
-	await physics_frames(5)
-	holder.queue_free()
-	await physics_frames(3)
-	# A leg at 0.8 of its strength: 0.64 of a kick each, so five, every time.
-	m = await _start()
-	for i in 4:
-		_kick_at(m, door, sound * 0.8)
-	check(not m.door_open(), "four kicks on a hurt leg don't (%s)" % m.result())
-	_kick_at(m, door, sound * 0.8)
-	check(m.door_open(), "the fifth does (%s)" % m.result())
+	var n := -1
+	if m != null:
+		var door := Vector3(m.shack.door_rect.get_center().x, 0.9, 0.0)
+		check(m._in_doorway(m.shack.global_transform * door), "the door's middle is in its doorway")
+		for i in 14:
+			_kick_at(m, door, speed)
+			if m.door_open():
+				n = m.kicks
+				break
+		m.reset()
+		await physics_frames(5)
+		holder.queue_free()
+		await physics_frames(3)
+	DoorKick.play_seed = was
+	return n
+
+
+func test_the_door_takes_a_set_count_of_kicks() -> void:
+	var sound := ShoveTuning.t().kick_speed
+	var standing := await _count(sound, 41)
+	var again := await _count(sound, 41)
+	var running := await _count(sound + 4.0, 41)
+	var hurt := await _count(sound * 0.8, 41)
+	print("  kicks: standing %d (again %d), running %d, a hurt leg %d" % [standing, again, running, hurt])
+	check(standing >= 4 and standing <= 7, "a barred door takes four to seven sound kicks in its middle (%d)" % standing)
+	check_eq(again, standing, "the same door and game: the same count, not luck")
+	check(running > 0 and running < standing, "fewer on the run (%d)" % running)
+	check(hurt > standing, "more on a hurt leg (%d)" % hurt)
 
 
 func test_a_real_kick_on_the_door_spares_your_foot() -> void:
@@ -153,7 +152,9 @@ func test_a_kick_on_the_wall_says_where_the_door_is() -> void:
 ## In through the door to the ask (the door kicked by reports, then walked through).
 func _to_the_ask(m: NoJusticeCabin) -> bool:
 	var door := Vector3(m.shack.door_rect.get_center().x, 0.9, 0.0)
-	for i in 3:
+	for i in 9:
+		if m.door_open():
+			break
 		_kick_at(m, door, _player().shove.tuning.kick_speed)
 	check(m.door_open(), "the door's in (%s)" % m.result())
 	_put(m._local([2.1, 1.3]), m.kett.global_position)
