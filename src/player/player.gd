@@ -53,6 +53,8 @@ var _switch_to: WeaponViewmodel
 var deeds: PlayerDeeds
 ## Your shove (V) and kick (F) (#1868: E only uses things).
 var shove: PlayerShove
+## Your arms swinging as you run with nothing in your hands (#1885).
+var arm_swing: PlayerArmSwing
 ## The view eased toward a loud sound you couldn't see, while its key's held (Tab; #1868).
 var noise_look: PlayerNoiseLook
 ## Sitting in a kit chair (E by a free one; #766).
@@ -204,6 +206,10 @@ func _arm() -> void:
 	shove.name = "Shove"
 	shove.player = self
 	add_child(shove)
+	arm_swing = PlayerArmSwing.new()
+	arm_swing.name = "ArmSwing"
+	arm_swing.player = self
+	add_child(arm_swing)
 	noise_look = PlayerNoiseLook.new()
 	noise_look.name = "NoiseLook"
 	noise_look.player = self

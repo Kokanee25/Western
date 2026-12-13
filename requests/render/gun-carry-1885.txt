@@ -1,0 +1,70 @@
+# A film of experiments/gun_carry/film.txt on the GPU
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png
+time 10
+goto 99.7 1.41 -30 180
+weapon revolver
+wait 1.5
+hold move_forward
+wait 2.5
+hold run
+wait 2.5
+release run
+release move_forward
+wait 1.2
+hold aim
+wait 1.2
+release aim
+wait 0.6
+press kick
+wait 1.5
+hold move_forward
+hold run
+wait 1.5
+press fire
+wait 1.2
+release
+wait 1
+goto 99.7 1.41 -30 180
+weapon rifle
+wait 1.5
+hold move_forward
+wait 2.5
+hold run
+wait 2.5
+release run
+release move_forward
+wait 1.2
+hold aim
+wait 1.2
+release aim
+wait 0.6
+press kick
+wait 1.5
+goto 99.7 1.41 -30 180
+weapon shotgun
+wait 1.5
+hold move_forward
+wait 2.5
+hold run
+wait 2.5
+release run
+release move_forward
+wait 1.2
+hold aim
+wait 1.2
+release aim
+wait 0.6
+press kick
+wait 1.5
+goto 99.7 1.41 -30 180
+weapon none
+wait 1
+hold move_forward
+wait 1.5
+hold run
+wait 3
+release
+wait 1
+@stop
+@encode $OUT/frames $OUT/film.mp4 30
+@still $OUT/frames 0 $OUT/film_first.jpg

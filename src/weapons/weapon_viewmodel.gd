@@ -83,6 +83,8 @@ var _cam_base := Vector3.ZERO
 ## camera of `view_fov` would, with no second pass, and keeps its line through the screen's centre
 ## (the sights stay on it). Set by each gun (#1014).
 var view_fov := 0.0
+## How it's carried on the move (#1885, GunCarry; null: a thing that isn't, the bucket, the stick).
+var carry: GunCarry
 
 
 func _init() -> void:
@@ -261,6 +263,10 @@ func _physics_process(_delta: float) -> void:
 	for f in _due:
 		f.call()
 	_due.clear()
+	if carry and not (drawn and selected):
+		carry.held_shot = 0.0
+	elif carry and carry.take_shot() and is_ready_in_hand():
+		_raised_shot()
 	_tuck_target = _probe_wall()
 	_update_fill()
 
@@ -352,7 +358,10 @@ func _shot_line(muzzle: Vector3) -> Array:
 		# the last shot's kick (fire again before it's settled and it goes high). The line of sight
 		# is the camera's as the game means it: what the comfort settings held back of the view's
 		# kick and the head's lean is put back here, so they never move the ball (#1443).
-		var off := sway + Vector2(kick.yaw, kick.pitch) + comfort_held_back()
+		# And what's left of the carry's turn (#1885: a shot waits for the gun to come up, so it's
+		# a fraction of a degree, but it's where the barrel points).
+		var off := sway + Vector2(kick.yaw, kick.pitch) + comfort_held_back() \
+				+ (carry.aim_off() if carry else Vector2.ZERO)
 		aim_dir = cam.global_transform.basis * (Basis.from_euler(Vector3(deg_to_rad(off.y), deg_to_rad(-off.x), 0.0)) * Vector3.FORWARD)
 		var cartridge := _load()
 		if not cartridge.is_empty():
@@ -422,13 +431,59 @@ func _update_sway(delta: float) -> void:
 	var shake := (t.tremor + _wobble() * t.wobble_shake) * scale * shake_factor
 	var s := sway_model.step(delta, amp, breath, t.breath_rate, 1.0 + winded * 1.5, shake)
 	# The body carries the gun too: it lags your turns and rides your steps (PlayerMotion).
-	var body := _player.motion.hand_turn if _player else Vector2.ZERO
+	var body := _player.motion.hand_turn * (carry.lag() if carry else 1.0) if _player else Vector2.ZERO
 	sway = Vector2.ZERO if steady_hands else s + body
 
 
 ## Where the body has pushed the gun off its pose this frame (m: the steps, a landing, a push off).
 func _body_pos() -> Vector3:
-	return _player.motion.hand_pos if _player and not steady_hands else Vector3.ZERO
+	return _player.motion.hand_pos * (carry.bob() if carry else 1.0) if _player and not steady_hands else Vector3.ZERO
+
+
+## The carry this frame (#1885): from the player's gait, the sights and a kick. Call from the gun's
+## _process before posing it.
+func _step_carry(delta: float) -> void:
+	if carry == null:
+		return
+	if aiming:
+		carry.used()
+	var want := Vector2.ZERO
+	var steps := 0.0
+	var stride := 0.0
+	var landed := 0.0
+	if _player and not steady_hands:
+		var t := _tuning()
+		var speed := _player.get_horizontal_speed()
+		var kicking := _player.shove != null and _player.shove.move == &"kick"
+		want = carry.target(speed, t.walk_speed, t.run_speed, _player.is_crouching, aiming or _working(), kicking)
+		steps = _player.motion.steps
+		stride = clampf(speed / maxf(t.walk_speed, 0.01), 0.0, 1.0)
+		landed = _player.motion.landed
+	carry.step(delta, want, steps, stride, landed)
+
+
+## The carry's place and turn on top of the gun's pose (camera space: m, degrees as rotation_degrees).
+func _carry_pos() -> Vector3:
+	return carry.pos if carry else Vector3.ZERO
+
+
+func _carry_rot() -> Vector3:
+	return carry.rot if carry else Vector3.ZERO
+
+
+## A squeeze with the gun carried low (#1885): kept till it's up (GunCarry.hold_shot). True: wait.
+func _waits_to_raise() -> bool:
+	return carry != null and drawn and carry.hold_shot()
+
+
+## Working the gun (loading): held up in front, not carried.
+func _working() -> bool:
+	return false
+
+
+## The kept squeeze, now the gun's up: each gun pulls its trigger.
+func _raised_shot() -> void:
+	pass
 
 
 ## The body's turn of what's in your hands, for a held thing that doesn't sway (degrees).
@@ -485,6 +540,8 @@ func _ballistics() -> Ballistics:
 ## The shot's shove, from the gun's tuning (RevolverTuning / ShotgunTuning share the names):
 ## the gun climbs in your hands and your view goes with it, each a little different every shot.
 func _kick_shot(t: Resource) -> void:
+	if carry:
+		carry.used()
 	var vary := 1.0 + clampf(_kick_rng.randfn(0.0, float(t.get(&"kick_variation"))), -0.35, 0.35)
 	var held := float(t.get(&"kick_aimed")) if aiming else 1.0
 	kick.rise = float(t.get(&"kick_rise"))
