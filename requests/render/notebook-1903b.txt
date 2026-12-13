@@ -1,0 +1,40 @@
+# #1903 (B + D + E): Harlan's notebook as an 1882 pocket memorandum book, in the valley (never the old street): Main Street
+# by day and Harlan's homestead in the morning, the book shut and open, at 1080p and the Steam Deck's 1280x800.
+@start --size=1920x1080 --game-args=--world=valley,--notebook
+weapon none
+time 10.33
+wait 20
+goto -28 0.2 -2 270
+look -38 1.4 -2
+wait 3
+screenshot $OUT/nb/street_shut_1080.png
+notebook write road sheriff_in 1 8.5
+notebook list Flour, 25 lb;Coffee, 2 lb;Cartridges, .44, a box;~Lamp oil
+notebook open
+wait 1.5
+screenshot $OUT/nb/street_open_1080.png
+notebook shut
+wait 0.08
+screenshot $OUT/nb/street_closing_1080.png
+wait 1
+time 7.2
+goto horse_harlan_homestead
+look 432 3 470
+wait 8
+screenshot $OUT/nb/homestead_shut_1080.png
+notebook open
+wait 1.5
+screenshot $OUT/nb/homestead_open_1080.png
+@stop
+@start --size=1280x800 --game-args=--world=valley,--notebook
+weapon none
+time 10.33
+wait 20
+goto -28 0.2 -2 270
+look -38 1.4 -2
+notebook write road sheriff_in 1 8.5
+notebook list Flour, 25 lb;Coffee, 2 lb;Cartridges, .44, a box;~Lamp oil
+notebook open
+wait 3
+screenshot $OUT/nb/street_open_deck.png
+@stop
