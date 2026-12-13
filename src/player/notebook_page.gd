@@ -198,6 +198,7 @@ func _layout() -> void:
 
 
 func redraw() -> void:
+	_rows = lay_out()  # once, for the pencil and the watch's page
 	for c: Control in [_book, _leather, _paper, _ink, _pencil, _things]:
 		c.queue_redraw()
 
@@ -356,9 +357,8 @@ var _rows: Array = []
 
 
 func _draw_pencil() -> void:
-	_rows = lay_out()
 	var u := _u
-	var boxes := {}  # the "next" rows of today's page, to box
+	var boxes := {}  # today's "next" rows, a box a page
 	for row: Dictionary in _rows:
 		var r := _left() if int(row.page) == 0 else _right()
 		var base := r.position.y + (HEAD + RULE * (int(row.row) + 1)) * u - 7.0 * u
@@ -375,12 +375,12 @@ func _draw_pencil() -> void:
 		var w := HAND.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 		if String(row.kind) in ["struck", "done"]:
 			_strike(at + Vector2(-4.0 * u, -size * 0.28), w + 8.0 * u, text)
-		if String(row.kind) == "next" and int(row.page) == 1:
-			var b: Rect2 = boxes.get("b", Rect2(at.x, at.y - size * 0.8, 0.0, 0.0))
+		if String(row.kind) == "next":
+			var b: Rect2 = boxes.get(int(row.page), Rect2(at.x, at.y - size * 0.8, 0.0, 0.0))
 			b = b.expand(at + Vector2(w, size * 0.3)).expand(Vector2(at.x, at.y - size * 0.8))
-			boxes["b"] = b
-	if boxes.has("b"):
-		_box(boxes["b"].grow(9.0 * u))
+			boxes[int(row.page)] = b
+	for b: Rect2 in boxes.values():
+		_box(b.grow(9.0 * u))
 
 
 func _jitter(s: String) -> Vector2:
@@ -411,6 +411,9 @@ func _box(b: Rect2) -> void:
 ## His watch at the head of today's page, its hands at the hour (a steel open-face watch, drawn small).
 func _draw_watch() -> void:
 	var r := _right()
+	for row: Dictionary in _rows:
+		if String(row.kind) == "day" and int(row.page) == 0:
+			r = _left()
 	var u := _u
 	var c := Vector2(r.end.x - (MARGIN + 14.0) * u, r.position.y + (HEAD + RULE * 0.5) * u + 2.0 * u)
 	var rad := 20.0 * u
@@ -435,27 +438,25 @@ func _draw_watch() -> void:
 func lay_out() -> Array:
 	var rows_per_page := int((1000.0 - HEAD - 40.0) / RULE) - 1
 	var width := (PAGE_ASPECT * 1000.0 - 2.0 * MARGIN)
-	var out: Array = []
-	# Today's page.
-	var r := 0
-	out.append({"page": 1, "row": r, "text": "Day %d." % day, "size": HEAD_SIZE, "kind": "day"})
+	# Today's: the day, the watch's words, a line clear, the newest entry.
 	var tsize := TIME_SIZE
 	var tw := _words_w(Notebook.watch_words(hour), tsize)
 	if tw > width:
 		tsize *= width / tw
-	out.append({"page": 1, "row": r + 1, "text": Notebook.watch_words(hour), "size": tsize, "kind": "time"})
-	r += 3
+	var today: Array = [{"text": "Day %d." % day, "size": HEAD_SIZE, "kind": "day"},
+			{"text": Notebook.watch_words(hour), "size": tsize, "kind": "time"}, {}]
 	if entries.is_empty():
-		out.append({"page": 1, "row": r, "text": "Nothing written yet.", "size": HAND_SIZE, "kind": "text"})
+		today.append({"text": "Nothing written yet.", "size": HAND_SIZE, "kind": "text"})
+	else:
+		today.append_array(_entry_rows(entries[-1], width, true))
+	var out: Array = []
+	if today.size() > rows_per_page:
+		# Too long for one page: begun on the left page and carried over, as a man writes it; what
+		# came before is on the leaves before (and what won't go on two pages is cut).
+		_place_rows(out, today.slice(0, rows_per_page), 0)
+		_place_rows(out, today.slice(rows_per_page, rows_per_page * 2), 1)
 		return out
-	var newest: Dictionary = entries[-1]
-	for row: Dictionary in _entry_rows(newest, width, true):
-		if r >= rows_per_page:
-			break
-		row["page"] = 1
-		row["row"] = r
-		out.append(row)
-		r += 1
+	_place_rows(out, today, 1)
 	# The page before: the earlier entries, a blank line between, as many of the latest as fit.
 	var before: Array = []
 	for i in range(entries.size() - 2, -1, -1):
@@ -465,14 +466,19 @@ func lay_out() -> Array:
 		if not before.is_empty():
 			rows.append({})
 		before = rows + before
-	var n := 0
-	for row: Dictionary in before:
-		if not row.is_empty():
-			row["page"] = 0
-			row["row"] = n
-			out.append(row)
-		n += 1
+	_place_rows(out, before, 0)
 	return out
+
+
+## `rows` onto `page` from its first ruled line, blanks ({}) kept as a line clear.
+func _place_rows(out: Array, rows: Array, page: int) -> void:
+	for n in rows.size():
+		var row: Dictionary = rows[n]
+		if row.is_empty():
+			continue
+		row["page"] = page
+		row["row"] = n
+		out.append(row)
 
 
 func _words_w(s: String, size: float) -> float:
