@@ -296,3 +296,41 @@ func test_the_page_sound_is_a_short_rustle_not_silence() -> void:
 			if absi(d.decode_s16(i)) > 2000:
 				loud += 1
 		check(loud > 20, "%s is heard (%d loud samples)" % [id, loud])
+
+
+func test_the_time_is_pencilled_as_off_his_watch() -> void:
+	check_eq(NotebookPage.pencil_time(10.25), "¼ past 10 a.m.", "quarter past")
+	check_eq(NotebookPage.pencil_time(15.5), "½ past 3 p.m.", "half past, afternoon")
+	check_eq(NotebookPage.pencil_time(18.67), "20 to 7 p.m.", "twenty to")
+	check_eq(NotebookPage.pencil_time(11.75), "¼ to 12 p.m.", "a quarter to noon")
+	check_eq(NotebookPage.pencil_time(12.0), "noon", "noon")
+	check_eq(NotebookPage.pencil_time(23.99), "midnight", "midnight")
+	check_eq(NotebookPage.pencil_time(7.0), "7 a.m.", "on the hour")
+	check_eq(NotebookPage.pencil_time(0.5), "½ past 12 a.m.", "half past midnight")
+
+
+func test_a_long_entry_carries_over_and_its_list_stays_whole() -> void:
+	var long_next := " ".join(PackedStringArray(["Doc says come back tonight, and the rest of it."]).duplicate()).repeat(4)
+	book.page.entries = [{"day": 1, "part": "morning", "text": "Brought the sheriff in.", "next": long_next,
+			"list": [{"text": "Flour", "done": true}, {"text": "Coffee", "done": false}, {"text": "Oil", "done": false}]}]
+	var rows := book.page.lay_out()
+	var pages := {}
+	var day_at := []
+	var time_at := []
+	for r: Dictionary in rows:
+		if String(r.kind) in ["item", "done"]:
+			pages[int(r.page)] = true
+		if String(r.kind) == "day":
+			day_at = [r.page, r.row]
+		if String(r.kind) == "time":
+			time_at = [r.page, r.row]
+	check_eq(pages.size(), 1, "the list on one page: %s" % [pages.keys()])
+	check_eq(time_at, day_at, "the time on the day's line")
+
+
+func test_his_hand_writes_the_same_line_the_same_each_time() -> void:
+	var a := book.page.hand(null, "Brought the sheriff in", Vector2.ZERO, 30, Color.BLACK, 42)
+	var b := book.page.hand(null, "Brought the sheriff in", Vector2.ZERO, 30, Color.BLACK, 42)
+	check_eq(a, b, "same seed, same width")
+	var plain := NotebookPage.HAND.get_string_size("Brought the sheriff in", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	check(absf(a - plain) < plain * 0.06, "rough but the font's width: %.0f vs %.0f" % [a, plain])
