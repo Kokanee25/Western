@@ -146,6 +146,49 @@ def plan_a():
                      "where the stage was; room 6 let again"}
 
 
+def plan_a2():
+    """A2 (Sean, 2026-12-13: "no backstage entrance... move that card room upstairs, that could be a change room"): A, with the
+    room behind the stage a change room that opens straight onto the stage's back, and its own way in from the side street by
+    the stair hall, so the acts never cross the bar room; the card room (faro, wheel, a table) goes upstairs over the corner,
+    the old office, on the gallery by the open stair's head; the owner's office takes room 3."""
+    a = plan_a()
+    g, u = a["ground"], a["upper"]
+    g["doors"] = [d for d in g["doors"] if d != (7.39, 13.41, 8.91, 13.41)] + [
+        (6.25, 13.41, 7.2, 13.41),            # the stage door: from the change room straight onto the stage's back (stage level)
+        (10.0, 14.55, 10.0, 15.45)]           # the change room from the stair hall: the side street's door, the hall stair
+    g["things"] = [t for t in g["things"] if t[1] not in (R(7.3, 12.3, 8.05, 13.3), R(4.4, 0.5, 5.8, 1.4), R(7.0, 0.11, 8.3, 0.27))] + [
+        ("stair", R(6.25, 13.5, 7.2, 14.5), "steps up", False),          # four risers up to the stage door, inside the change room
+        ("thing", R(8.9, 13.55, 9.9, 14.05), "mirror", True), ("thing", R(9.4, 16.5, 9.9, 18.6), "rail", True),
+        ("thing", R(6.2, 18.4, 7.4, 19.4), "trunk", True)]
+    g["rooms"] = [r if r[0] != "green room (acts)" else ("change room", r[1]) for r in g["rooms"]]
+    u["things"] = [t for t in u["things"] if t[2] != "desk"] + [
+        ("thing", R(8.2, 0.6, 9.6, 1.5), "faro", True), ("thing", R(7.4, 2.4, 7.56, 3.6), "wheel", True),
+        ("thing", R(9.4, 19.0, 10.9, 19.7), "desk", True)] + table(10.3, 3.1)
+    u["rooms"] = [("card room 5.3 x 5.3", r[1]) if r[0] == "office" else ("office (owner)", r[1]) if r[0] == "room 3" else r
+                  for r in u["rooms"]]
+    a.update({
+        "id": "A2",
+        "title": "A2 (Sean's change): A with a change room behind the stage and its own way in; the card room upstairs",
+        "starts": {"ground": [(11.9, -0.8), (13.5, 14.4)], "upper": [(12.16, 14.6)]},
+        "routes": {
+            "ground": [("Cody: corner doors -> No Law's table", [(11.9, -0.8), (11.3, 1.3), (11.0, 5.5), (11.3, 6.6)]),
+                       ("an act in by the side street -> change room", [(13.5, 14.4), (11.0, 14.4), (10.9, 15.0), (8.0, 15.5)]),
+                       ("the Loudmouth: change room -> stage -> down among the tables", [(8.0, 15.5), (6.7, 15.0), (6.7, 13.9), (5.0, 12.0), (3.1, 11.6), (3.1, 9.7), (3.6, 9.3), (8.3, 7.5)]),
+                       ("the barkeep's round", [(1.2, 4.0), (1.2, 1.3), (3.4, 1.6), (8.2, 1.4), (8.3, 6.0), (6.0, 7.45), (3.4, 9.4), (3.4, 6.0)]),
+                       ("thrown down the open stair", [(8.05, 11.0), (8.05, 6.2), (8.2, 5.0)]),
+                       ("carrying Earl out", [(11.3, 6.6), (11.0, 5.0), (11.0, 2.4), (11.9, -0.8)])],
+            "upper": [("up the open stair, along the gallery to the card room", [(8.05, 11.8), (9.5, 12.6), (12.1, 12.6), (12.1, 6.2), (12.09, 5.0), (8.9, 3.1)]),
+                      ("up to a let room", [(8.05, 11.8), (8.05, 12.8), (9.0, 14.3), (7.14, 14.3), (7.14, 16.5)])]},
+        "kept": a["kept"].replace("the office, ", "").replace("to the green room", "to the change room") + "; the faro bank and the wheel (upstairs now)",
+        "moved": a["moved"].replace("the gaming room behind it becomes the green room (its arch the stage door); the faro to the front "
+                                    "windows, the wheel on the front wall",
+                                    "the gaming room behind it becomes the change room, with a stage door straight onto the stage's back "
+                                    "(four steps inside) and a door from the stair hall (the side street's door), the arch walled; the card "
+                                    "room (faro, wheel, a table) upstairs in the old office over the corner, on the gallery; the office to room 3"),
+    })
+    return a
+
+
 def plan_b():
     """B: the same shell, the stage stays upstairs but moves onto the well's back end, facing down the room."""
     D = 21.95
@@ -253,7 +296,7 @@ def plan_c():
                      "store, a side gallery; the four let rooms over the stage's back; the hall stair becomes an open stair in the hall"}
 
 
-PLANS = [plan_a, plan_b, plan_c]
+PLANS = [plan_a, plan_a2, plan_b, plan_c]
 
 
 # ---------------------------------------------------------------------------------------------------------------

@@ -22,6 +22,32 @@
   kept: the shell, the frame and the sawn girder (Payday Night), the bar and back bar (one bar section fewer), the six card tables and No Law's by the side windows, the well, the gallery, the office, the back rooms, the hall stair, the cellar; the stage's parts (floor, proscenium, curtain, footlights, the Baron's drop) moved down; the wing's trunk and the dressing room's things to the green room
   moved: the stage and its curtain to the bar room's back wall (x 2.4-7.3); the gaming room behind it becomes the green room (its arch the stage door); the faro to the front windows, the wheel on the front wall; the stair hall's door 0.9 m toward the side street; a new open stair (1.2 m, 21 risers) up the well's yard edge from the floor to the link; a bandstand in the dance hall where the stage was; room 6 let again
 
+== A2 (Sean's change): A with a change room behind the stage and its own way in; the card room upstairs
+  ground  bar room 12.6 x 13.3       12.6 x 13.3 m  reached (81 m2 to stand on)
+  ground  change room                 3.8 x  6.0 m  reached (14 m2 to stand on)
+  ground  stair hall                  2.6 x  8.4 m  reached (13 m2 to stand on)
+  ground  kitchen                     3.8 x  2.3 m  reached (6 m2 to stand on)
+  ground  store room                  6.0 x  8.4 m  reached (40 m2 to stand on)
+  upper   dance hall 7.2 x 13.3       7.2 x 13.3 m  reached (84 m2 to stand on)
+  upper   card room 5.3 x 5.3         5.3 x  5.3 m  reached (15 m2 to stand on)
+  upper   gallery                     1.2 x  7.8 m  reached (5 m2 to stand on)
+  upper   upper hall                 12.6 x  1.7 m  reached (16 m2 to stand on)
+  upper   room 6                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  upper   room 5                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  upper   room 4                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  upper   office (owner)              2.8 x  6.6 m  reached (7 m2 to stand on)
+  the stage seen from the bar room: 334 of 335 standing places (100%), seated 334 (100%); looking up 3-37 deg
+  ground  route: Cody: corner doors -> No Law's table                    every stop reachable
+  ground  route: an act in by the side street -> change room             every stop reachable
+  ground  route: the Loudmouth: change room -> stage -> down among the tables every stop reachable
+  ground  route: the barkeep's round                                     every stop reachable
+  ground  route: thrown down the open stair                              every stop reachable
+  ground  route: carrying Earl out                                       every stop reachable
+  upper   route: up the open stair, along the gallery to the card room   every stop reachable
+  upper   route: up to a let room                                        every stop reachable
+  kept: the shell, the frame and the sawn girder (Payday Night), the bar and back bar (one bar section fewer), the six card tables and No Law's by the side windows, the well, the gallery, the back rooms, the hall stair, the cellar; the stage's parts (floor, proscenium, curtain, footlights, the Baron's drop) moved down; the wing's trunk and the dressing room's things to the change room; the faro bank and the wheel (upstairs now)
+  moved: the stage and its curtain to the bar room's back wall (x 2.4-7.3); the gaming room behind it becomes the change room, with a stage door straight onto the stage's back (four steps inside) and a door from the stair hall (the side street's door), the arch walled; the card room (faro, wheel, a table) upstairs in the old office over the corner, on the gallery; the office to room 3; the stair hall's door 0.9 m toward the side street; a new open stair (1.2 m, 21 risers) up the well's yard edge from the floor to the link; a bandstand in the dance hall where the stage was; room 6 let again
+
 == B: the same shell; the stage stays upstairs but moves onto the well's back end, facing down the room
   ground  bar room 12.6 x 13.3       12.6 x 13.3 m  reached (93 m2 to stand on)
   ground  gaming room                 3.8 x  6.0 m  reached (18 m2 to stand on)
