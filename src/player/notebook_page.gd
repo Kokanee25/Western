@@ -387,8 +387,11 @@ func _draw_pencil() -> void:
 			_stroke(at + Vector2(4.0 * u, 12.0 * u), at + Vector2(w * 0.94, 11.5 * u + float(h % 4) * 0.6 * u), Color(PENCIL, 0.6), maxf(1.2, 1.6 * u), h + 1)
 			if not marked.has(int(row.page)):
 				marked[int(row.page)] = true
-				var nb_size := int(26.0 * u)
-				hand(_pencil, "N.B.", Vector2(r.position.x + 6.0 * u, at.y - 2.0 * u), nb_size, Color(PENCIL, 0.95), 7)
+				# In the margin, ended clear of the red rule.
+				var nb_size := int(22.0 * u)
+				var nb_w := hand(null, "N.B.", Vector2.ZERO, nb_size, PENCIL, 7)
+				var nb_x := maxf(r.position.x + 3.0 * u, r.position.x + (MARGIN - 25.0) * u - nb_w)
+				hand(_pencil, "N.B.", Vector2(nb_x, at.y - 2.0 * u), nb_size, Color(PENCIL, 0.95), 7)
 
 
 ## The time as he'd pencil it off his watch, to the nearest five minutes: "¼ past 10 a.m.",
