@@ -1406,7 +1406,23 @@ def coffin_pine_upright():
     return stood_up(coffin_pine, "coffin_pine_upright", "Stood up on its foot for the window (#1897; Sean, #1864), its lid to the street:")
 
 
-BATCH_U23 = [floor_drain, cellar_vent, water_pipe, trap_hoist, plank_slide, coffin_hex_upright, coffin_rect_upright, coffin_pine_upright]
+def trap_irons():
+    # The trap's ironwork (#1897; the first blind walk read the shut trap as a gap in the floor): two strap hinges from its
+    # hinged side across each leaf, and a drop ring in a plate at the other: laid on the leaves, flush.
+    L, Wd = 2.3, 0.84   # the trap: 2.3 along its leaves' joint (x here), 0.84 across (z)
+    T = 0.006
+    plate = member("plate", "post", [0.1, T, 0.1], [0, T * 0.5, -Wd * 0.5 + 0.11], wood="iron", look=IRON)
+    plate["dress"] = [dress(IRON, [stick([-0.045, T + 0.006, -Wd * 0.5 + 0.075], [0.045, T + 0.006, -Wd * 0.5 + 0.075], 0.012),
+                                   stick([-0.045, T + 0.006, -Wd * 0.5 + 0.075], [0, T + 0.006, -Wd * 0.5 + 0.02], 0.012),
+                                   stick([0.045, T + 0.006, -Wd * 0.5 + 0.075], [0, T + 0.006, -Wd * 0.5 + 0.02], 0.012)])]
+    ms = [plate]
+    for k, x in enumerate((-L * 0.5 + 0.2, -0.2, 0.2, L * 0.5 - 0.2)):
+        ms.append(member("strap%d" % k, "post", [0.045, T, 0.4], [x, T * 0.5, Wd * 0.5 - 0.2], wood="iron", look=IRON))
+    return prop("trap_irons", "The body room's trap's irons (#1897): four strap hinges, a pair a leaf, from its hinged side 0.4 m across the leaves, and a drop ring in a plate at the other side where the leaves meet, black iron, worn bright where hands and boots go. Laid flush on the shut leaves (6 mm). 5 physics bodies. Written by tools/props/undertaker.py.",
+                ms, wood="iron")
+
+
+BATCH_U23 = [trap_irons, floor_drain, cellar_vent, water_pipe, trap_hoist, plank_slide, coffin_hex_upright, coffin_rect_upright, coffin_pine_upright]
 
 
 BATCH_U22 = [drapes_drawn_wide, drapes_drawn_short, drapes_tied_wide, drapes_tied_narrow, crepe_swag, funeral_wreath, candle_stand,

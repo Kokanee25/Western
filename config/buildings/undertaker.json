@@ -1968,7 +1968,7 @@
 		}
 	},
 	"dressing": {
-		"_doc": "#1857 (Sean's plan B, #1864) and #1897: U0 the furniture and the viewing room's chairs, U1 the trade's working pieces (the blockout the walk-through rehearsed), U2 the cellar's services and the hoist (#1897: the drain, vent, water pipe, the light over the table, the jib over the trap; the plank slide and the cistern barrel in the yard), U3 the viewing room and the showroom, U4 the workroom, body room, stock room and his room, U5 the cellar's small things and the yard (the hearse in its shed). The prop lab's U0-U22 (replan/old_dressing_u22.py) re-placed into plan B; replan/walkthrough.py rehearses every batch.",
+		"_doc": "#1857 (Sean's plan B, #1864) and #1897: U0 the furniture and the viewing room's chairs, U1 the trade's working pieces (the blockout the walk-through rehearsed), U2 the cellar's services and the hoist (#1897: the drain, vent, water pipe, the light over the table, the jib over the trap and the trap's irons; the plank slide and the cistern barrel in the yard), U3 the viewing room and the showroom, U4 the workroom, body room, stock room and his room, U5 the cellar's small things and the yard (the hearse in its shed). The prop lab's U0-U22 (replan/old_dressing_u22.py) re-placed into plan B; replan/walkthrough.py rehearses every batch.",
 		"batches": {
 			"U0": [
 				{
@@ -2516,9 +2516,9 @@
 						24
 					],
 					"energy": 0.9,
-					"reach": 5.0,
+					"reach": 6.5,
 					"shadows": true,
-					"use": "the cellar's light over the embalming table, hung from a joist"
+					"use": "the cellar's light over the embalming table, hung from a joist (its reach the room's half-length and more: in the open room its bounces land on the walls)"
 				},
 				{
 					"id": "vent",
@@ -2562,6 +2562,17 @@
 					],
 					"facing": 90,
 					"use": "the hoist over the trap: a wall jib, its block over the trap's middle, the fall coiled on its cleat"
+				},
+				{
+					"id": "trap_irons",
+					"kit": "trap_irons",
+					"at": [
+						9.34,
+						0.0,
+						9.35
+					],
+					"facing": 90,
+					"use": "the trap's strap hinges and drop ring, on its shut leaves"
 				},
 				{
 					"id": "cistern",

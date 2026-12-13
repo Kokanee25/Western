@@ -439,12 +439,13 @@ HOIST_Z = r3((TRAP[1] + TRAP[3]) * 0.5)
 U2 = [
     # The cellar's services (#1897, Sean's list).
     {"id": "drain", "kit": "floor_drain", "at": [r3(EMBALM_AT[0] + 1.33), CY, EMBALM_AT[1]], "facing": 0, "use": "the drain: a grating over a dry well past the table's drain end, the pail emptied down it"},
-    {"id": "table_lantern", "kit": "iron_lantern", "at": [EMBALM_AT[0], LANTERN_Y, 12.325], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.9, "reach": 5.0, "shadows": True,
-     "use": "the cellar's light over the embalming table, hung from a joist"},
+    {"id": "table_lantern", "kit": "iron_lantern", "at": [EMBALM_AT[0], LANTERN_Y, 12.325], "facing": 0, "light": 0.12, "lit": [0, 24], "energy": 0.9, "reach": 6.5, "shadows": True,
+     "use": "the cellar's light over the embalming table, hung from a joist (its reach the room's half-length and more: in the open room its bounces land on the walls)"},
     {"id": "vent", "kit": "cellar_vent", "at": [9.3, r3(CY + 2.05), r3(CROOM[3])], "facing": 180, "use": "the cellar's vent through the back wall's top course, its shutter propped open"},
     {"id": "water", "kit": "water_pipe", "at": [r3(CROOM[0]), r3(CY + 1.3), 14.35], "facing": 90, "use": "the water: a lead pipe in through the corner from the cistern barrel in the yard, a brass cock over the pail"},
     {"id": "water_pail", "kit": "tin_pail", "at": [r3(CROOM[0] + 0.3), CY, 14.35], "facing": 0},
     {"id": "hoist", "kit": "trap_hoist", "at": [r3(BODY_X + 0.05), 2.55, HOIST_Z], "facing": 90, "use": "the hoist over the trap: a wall jib, its block over the trap's middle, the fall coiled on its cleat"},
+    {"id": "trap_irons", "kit": "trap_irons", "at": [r3((TRAP[0] + TRAP[2]) * 0.5), 0.0, HOIST_Z], "facing": 90, "use": "the trap's strap hinges and drop ring, on its shut leaves"},
     {"id": "cistern", "kit": "water_barrel", "at": [-0.45, YARD(-0.45, 14.85), 14.85], "facing": 0, "use": "the cistern barrel in the yard the cellar's water comes from"},
     {"id": "slide", "kit": "plank_slide", "at": [-1.65, YARD(-1.65, 11.75), 11.75], "facing": 0, "use": "the plank slide stowed by the areaway, laid down its steps when a body comes (#1897, B2)"},
 ]
@@ -508,7 +509,7 @@ U5 = [
     {"id": "hearse", "kit": "hearse", "at": [-6.96, YARD(-6.96, 15.85), 15.85], "facing": 270, "use": "the box hearse run into its shed by hand"},
     {"id": "harness", "kit": "harness_rack", "at": [-4.6, r3(YARD(-4.6, 17.55) + 1.5), 17.55], "facing": 180, "use": "the stall's harness"},
 ]
-spec["dressing"] = {"_doc": "#1857 (Sean's plan B, #1864) and #1897: U0 the furniture and the viewing room's chairs, U1 the trade's working pieces (the blockout the walk-through rehearsed), U2 the cellar's services and the hoist (#1897: the drain, vent, water pipe, the light over the table, the jib over the trap; the plank slide and the cistern barrel in the yard), U3 the viewing room and the showroom, U4 the workroom, body room, stock room and his room, U5 the cellar's small things and the yard (the hearse in its shed). The prop lab's U0-U22 (replan/old_dressing_u22.py) re-placed into plan B; replan/walkthrough.py rehearses every batch.",
+spec["dressing"] = {"_doc": "#1857 (Sean's plan B, #1864) and #1897: U0 the furniture and the viewing room's chairs, U1 the trade's working pieces (the blockout the walk-through rehearsed), U2 the cellar's services and the hoist (#1897: the drain, vent, water pipe, the light over the table, the jib over the trap and the trap\'s irons; the plank slide and the cistern barrel in the yard), U3 the viewing room and the showroom, U4 the workroom, body room, stock room and his room, U5 the cellar's small things and the yard (the hearse in its shed). The prop lab's U0-U22 (replan/old_dressing_u22.py) re-placed into plan B; replan/walkthrough.py rehearses every batch.",
                     "batches": {"U0": U0, "U1": U1, "U2": U2, "U3": U3, "U4": U4, "U5": U5}}
 
 # --- the building's past (#1187, Sean 2026-11-23: "more blood stained and gross down in the basement") ---

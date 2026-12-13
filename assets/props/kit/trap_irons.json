@@ -1,0 +1,142 @@
+{
+  "_doc": "The body room's trap's irons (#1897): four strap hinges, a pair a leaf, from its hinged side 0.4 m across the leaves, and a drop ring in a plate at the other side where the leaves meet, black iron, worn bright where hands and boots go. Laid flush on the shut leaves (6 mm). 5 physics bodies. Written by tools/props/undertaker.py.",
+  "id": "trap_irons",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "iron",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "plate",
+      "kind": "post",
+      "size": [
+        0.1,
+        0.006,
+        0.1
+      ],
+      "at": [
+        0.0,
+        0.003,
+        -0.31
+      ],
+      "wood": "iron",
+      "look": "prop:iron",
+      "dress": [
+        {
+          "look": "prop:iron",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "from": [
+                  -0.045,
+                  0.012,
+                  -0.345
+                ],
+                "to": [
+                  0.045,
+                  0.012,
+                  -0.345
+                ],
+                "thick": 0.012
+              },
+              {
+                "from": [
+                  -0.045,
+                  0.012,
+                  -0.345
+                ],
+                "to": [
+                  0.0,
+                  0.012,
+                  -0.4
+                ],
+                "thick": 0.012
+              },
+              {
+                "from": [
+                  0.045,
+                  0.012,
+                  -0.345
+                ],
+                "to": [
+                  0.0,
+                  0.012,
+                  -0.4
+                ],
+                "thick": 0.012
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "strap0",
+      "kind": "post",
+      "size": [
+        0.045,
+        0.006,
+        0.4
+      ],
+      "at": [
+        -0.95,
+        0.003,
+        0.22
+      ],
+      "wood": "iron",
+      "look": "prop:iron"
+    },
+    {
+      "id": "strap1",
+      "kind": "post",
+      "size": [
+        0.045,
+        0.006,
+        0.4
+      ],
+      "at": [
+        -0.2,
+        0.003,
+        0.22
+      ],
+      "wood": "iron",
+      "look": "prop:iron"
+    },
+    {
+      "id": "strap2",
+      "kind": "post",
+      "size": [
+        0.045,
+        0.006,
+        0.4
+      ],
+      "at": [
+        0.2,
+        0.003,
+        0.22
+      ],
+      "wood": "iron",
+      "look": "prop:iron"
+    },
+    {
+      "id": "strap3",
+      "kind": "post",
+      "size": [
+        0.045,
+        0.006,
+        0.4
+      ],
+      "at": [
+        0.95,
+        0.003,
+        0.22
+      ],
+      "wood": "iron",
+      "look": "prop:iron"
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}
