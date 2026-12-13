@@ -5,7 +5,7 @@
   "speaker_m": 9.0,
   "point_after_s": 20.0,
   "entries": [
-    {"id": "home", "needs": {"!sheriff.shot": true, "!sheriff.care": true, "!nolaw.murder": true},
+    {"id": "home", "needs": {"sheriff.morning": true, "!sheriff.shot": true, "!sheriff.care": true, "!nolaw.murder": true},
      "text": "Supply day. Into town for the month's goods.",
      "next": "Town by noon: down my track over the ford to the East Road, and west along it.",
      "list": ["Coffee", "Flour, 25 lb", "Lamp oil", "Cartridges, .45", "A hinge for the barn door"]},

@@ -15,6 +15,7 @@
     "away_m": 80.0,
     "home_s": 300.0,
     "straight_s": 60.0,
+    "ride_no": "Not today: you walk in. Down the track to the East Road.",
     "chores": [
       {"id": "wash", "hint": "E: wash", "line": "Cold water off the spring. The mirror's no kinder than it was last month."},
       {"id": "trunk", "hint": "E: your army trunk", "line": "The steward's kit, rolled the Army way, and the rest of it under. You shut the lid."},

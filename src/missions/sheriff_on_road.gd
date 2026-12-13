@@ -89,6 +89,9 @@ func begin() -> void:
 		clock().set_time_scale(clock_scale())
 	StoryState.clear("sheriff.")
 	StoryState.mark_checkpoint()  # its restart starts from the story as it is now (#864)
+	# The morning's begun, at its hour (#1869: the notebook's supply day waits for it; the critic's run
+	# had it written at the clock's noon before this set ten).
+	fact("sheriff.morning", true)
 	site = _site_point()
 	_place_player()
 	sheriff = _man(data.sheriff, site, site + _east() * 3.0)  # (facing the stranger who rode up)
@@ -267,6 +270,14 @@ static func straight_run_hours(d: Dictionary, track_m: float, road_m: float, wal
 	return secs * float(d.get("clock_scale", 0.25)) / game_hour_s
 
 
+## "Ride there" before the shot (#1869: the critic's horse said "something here to see through" with
+## nothing yet happened): the walk's the way in today; after it, the act's own word.
+func ride_refusal() -> String:
+	if state == &"home":
+		return String((data.get("home", {}) as Dictionary).get("ride_no", "You'll walk in today."))
+	return super()
+
+
 ## The East Road's way at the site (unit, in x/z as a Vector3).
 func _road_dir() -> Vector3:
 	var line := _layout().road_line("east_road")
@@ -356,6 +367,7 @@ func _wound_him() -> void:
 		var at := part.global_transform * Vector3(0.07, -0.03, -0.3)
 		sheriff.take_bullet(part, at, dir, 160.0, 0.0057, 0.0165, 4.0)
 	sheriff.go_limp()
+	sheriff.keep_down = true  # (#1869: fresh-shot, he's lost little; nothing gets a gut-shot man up and walking)
 	shape_wound(phys, w)
 	if not sheriff.wounds.is_empty():
 		(sheriff.wounds[-1] as Dictionary).bleeds = [0]
@@ -882,6 +894,7 @@ func _doctor_step() -> void:
 		if packed:
 			phys.treated.emit(&"pressure", &"abdomen")
 		sheriff.go_limp()
+		sheriff.keep_down = true  # (#1869: the critic saw him up and walking by the steps, then down)
 		_doc_said = 1
 		_doc_t = t
 		return

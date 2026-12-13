@@ -64,7 +64,9 @@ func test_every_where_names_a_place_a_man_would() -> void:
 # --- The slice, beat by beat -----------------------------------------------------------------------
 
 func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
-	# A new game: supply day at home (#1869), the list under it.
+	# A new game: supply day at home (#1869), the list under it, once the morning's begun at its hour.
+	check(not book.write(1, 12.0), "not before the opening's set its hour")
+	StoryState.set_fact("sheriff.morning", true, 1, 10.0)
 	check(book.write(1, 10.0), "book.write(1, 10.0)")
 	check_eq(_top(), "home", "_top(), 'home'")
 	check(book.cue_text().begins_with("Notebook: Town by noon"), "the first cue: %s" % book.cue_text())
@@ -274,6 +276,7 @@ func test_in_the_valley_a_new_game_writes_the_road_and_its_places_are_found() ->
 	await physics_frames(5)
 	var p := get_tree().get_first_node_in_group(&"player") as Player
 	check(p.notebook != null, "the player has a notebook")
+	StoryState.set_fact("sheriff.morning", true)  # (the opening's first fact, as its act sets it at its hour: #1869)
 	var waited := 0
 	while not StoryState.has_fact("note.home") and waited < 60:
 		await physics_frames(5)

@@ -16,6 +16,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Input.action_release(&"look_noise")
 	Notebook.forced = null
 	StoryState.clear()
 	Input.action_release(&"interact")
@@ -118,7 +119,9 @@ func test_ten_in_the_morning_at_home_and_the_sheriff_standing_on_the_road() -> v
 	check_eq(String(m.state), "home", "at home: no shot yet")
 	check(not m.shot and m.sheriff != null and not m.sheriff.limp, "the sheriff's up, on the road")
 	check(m.horse != null and m.horse.global_position.distance_to(m.site) < 12.0, "his horse by him")
-	check(StoryState.has_fact("note.home"), "his shopping list in the notebook")
+	check(await wait_until(func() -> bool: return StoryState.has_fact("note.home"), 60 * 2), "his shopping list in the notebook")
+	var w: Array = StoryState.when.get("note.home", [1, -1.0])
+	check(absf(float(w[1]) - float(_data().hour)) < 0.1, "written at ten, not the clock's noon before the act set it (%.2f)" % float(w[1]))
 	check(not StoryState.has_fact("note.road"), "nothing about a shot yet")
 	await physics_frames(60 * 3)
 	check(not m.sheriff.limp, "still standing a few seconds on (%s)" % m.state)
@@ -169,6 +172,17 @@ func test_the_shot_heard_from_the_track() -> void:
 	check(p.noise_look.has_target() and p.noise_look.at.distance_to(m.shot_at) < 1.0 and p.noise_look.kind == &"gunshot",
 		"the look key has it to turn to (%s, %s)" % [p.noise_look.heard, p.noise_look.kind])
 	check(Cues.told("shot"), "told where it came from")
+	await physics_frames(60 * 10)
+	check(p.noise_look.has_target(), "still there to turn to 10 s on, the cue read (#1869's critic held Tab after it)")
+	var off := func() -> float:
+		var to := m.shot_at - p.camera.global_position
+		return rad_to_deg(Vector2(-p.camera.global_basis.z.x, -p.camera.global_basis.z.z).angle_to(Vector2(to.x, to.z)))
+	var before := absf(off.call())
+	Input.action_press(&"look_noise")
+	await physics_frames(60 * 3)
+	var held := absf(off.call())
+	Input.action_release(&"look_noise")
+	check(before > 120.0 and held < 15.0, "Tab held: the view turns to it (%.0f deg off, then %.0f)" % [before, held])
 	check(StoryState.get_fact("sheriff.shot") == true, "the story knows")
 	check(await wait_until(func() -> bool: return StoryState.has_fact("note.road"), 60 * 2), "the notebook: go and see")
 	await physics_frames(30)
@@ -183,3 +197,53 @@ func test_lingering_at_home_the_shot_comes_anyway() -> void:
 	(m.data.home as Dictionary).home_s = 1.0
 	check(await wait_until(func() -> bool: return m.shot, 60 * 3), "after a while at home, the shot")
 	check(m.player().global_position.distance_to(m.site) > 250.0, "heard from home")
+
+
+## The end card at the doctor's ("any key: go on", #1845) goes with a key: the blind critic's run (#1869)
+## pressed Space, Enter, E and W at it and it stayed.
+func test_the_end_card_goes_on_a_key() -> void:
+	var m := await _start()
+	var p := m.player()
+	_put(p, m._sheriff_at() + Vector3(1.0, 0, 0.6), m._sheriff_at())
+	check(await wait_until(func() -> bool: return m.asked, 60 * 8), "he asks")
+	_put(p, m.horse.global_position + Vector3(1.5, 0, 0), m.horse.global_position)
+	await physics_frames(2)
+	Input.action_press(&"interact")
+	await physics_frames(3)
+	Input.action_release(&"interact")
+	check(m.taken, "E by his horse: taken in")
+	check(await wait_until(func() -> bool: return m.done, 60 * 60), "the doctor takes him (%s)" % m.state)
+	check(await wait_until(func() -> bool: return m._card_hint != null and m._card_hint.visible, 60 * 20), "the end card waits for a key")
+	await physics_frames(70)
+	for down: bool in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_SPACE
+		ev.physical_keycode = KEY_SPACE
+		ev.pressed = down
+		Input.parse_input_event(ev)
+		await physics_frames(3)
+	check(not m.card_up(), "Space: it goes (%s)" % [m.timeline.slice(-3)])
+
+
+## As in the game (#1869): an act in a bare SubViewport (main.tscn's GameViewport gets no input events)
+## still has its waiting card put away by a key: the window's input reaches it.
+func test_a_card_in_the_game_s_viewport_goes_on_a_key() -> void:
+	holder = Node.new()
+	add_child(holder)
+	var vp := SubViewport.new()
+	holder.add_child(vp)
+	var act := Act.new()
+	vp.add_child(act)
+	act.card("A card.", 0.1, true)
+	for i in 90:
+		act.card_step(1.0 / 60.0)
+		await physics_frames(1)
+	check(act.card_up(), "up, waiting for a key")
+	for down: bool in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_SPACE
+		ev.physical_keycode = KEY_SPACE
+		ev.pressed = down
+		Input.parse_input_event(ev)
+		await physics_frames(2)
+	check(not act.card_up() and act.card_keyed, "Space: it goes")

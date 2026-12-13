@@ -32,10 +32,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   mud dormant in saloon B; row 10 not built.
 - **The real card game** (#1294, #1483 `TableCheat`): unjudged on a real screen. Open: no tells; nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
-- **The opening** (#1845; `SheriffOnRoad`): pressed kneeling at the wound (`_looks_at_wound`, `claim_e`); the doctor
-  follows him (`_doctor_follow`), holds his door (`PlayerCarry.door_open_for`); end card waits (`Act.card(wait)`; the
-  read floor opt-in, `read_pace`); lines stack till read (`PlayerWounds._show`). The cot (#1872): `SheriffDies.lay_on`
-  (head on the pillow, his blanket); a man let down is laid straight (`HumanBody.lay_straight`); `joint_overrun` measures.
+- **The opening** (#1845, #1869; `SheriffOnRoad`): 10:00 at his porch basin, jobs at the cabin's use points (state
+  `home`), the shot as he sets out (`_fire_shot`, a real report; `shot_now` skips it); one road (`harlan_lane` gone:
+  re-bake both valley bakes after any valley.json edit); town ~noon (`straight_run_hours`). The wound pressed kneeling
+  (`_looks_at_wound`); the doctor follows and holds his door; the cot (#1872, `SheriffDies.lay_on`). Open: the doctor's
+  on his round till noon (a knock before can find him out); no horse rearing at the shot.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323; steps 1-19 done): the frame doesn't fit 14 at Sean's (render CPU ~7); caps wait on #1783.
 
@@ -45,10 +46,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   for E. Open: Sean confirms the pad layout (PR's sheet); no rebinding screen.
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`; LAYOUT "src/weapons"): walk/run/kick carries
   per gun, a squeeze waits for the gun to come up; `PlayerArmSwing` empty-handed. Open: Sean tunes the dials by the film.
-- **Harlan's notebook and watch** (#1847, `Notebook`, `config/notebook.json`; LAYOUT "src/player"): an entry a beat,
-  written when the facts hold, cued on top held till read (`Cues.read_s`), J opens it; lines PROPOSED. Open: the blind
-  run to the funeral (two runs stalled on the T clock left at x180, #1873's door and prompts); no entry for the
-  sheriff's clue; `cards_again` told once only.
 - **Doors** (#1883; `Doors`, `DoorLeaf`, `PlayerDoors`, `config/doors.json`; LAYOUT "src/structures"): every valley
   leaf swings; ways in shut on the latch, rooms' open; the store open in its hours, others locked at night (owners
   unlock); E opens/shuts, "Locked." bangs; townsfolk open and pull to; saved. Open: the jail's cage doors are lattice;
@@ -86,10 +83,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667); red opens
   `nightly red`. The town soak's node rule leaves the rubble out (#1366). Traps: a `.gdignore` drops its folder from the
   pack; a `route_to_point` or `Cover.find` in a tick goes stepped (`step_shared`).
-  Saloon B's gate (#1867): scaled by `yardstick.gd`; it names the slowest outlaw tick. Soak "stuck" = `tactic == MOVING`.
   Saloon B's gate (#1867): its scale is `yardstick.gd` (fixed work, not the game's people). A spike: the gate names
   the slowest outlaw tick and his decision; `test_brain_tick_work` caps a tick's asks. Soak "stuck" = `tactic == MOVING`.
-  The Windows smoke unpacks with `7z` (no `unzip`, #1815). A `route_to_point` or `Cover.find` in a tick goes stepped.
+  The Windows smoke unpacks with `7z` (no `unzip`, #1815).
 - **CI security** (#1583, LAYOUT "CI"). PR bot (#1592): pr_current on a schedule, pushes only with `PR_BOT_TOKEN`
   (else asks the session); pr_red sweeps held/green-unmerged PRs.
 - **The plugin's .so** (#1732): the GPU pod and release are built in `ubuntu:22.04` (`max-glibc`).
