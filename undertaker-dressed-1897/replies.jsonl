@@ -1,0 +1,80 @@
+{"command": "@start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley", "reply": "the game exited (1); see build/bridge/godot.log", "secs": 1.0}
+{"command": "time 15", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "goto 111.272 0.4 -3.5 0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 1.5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 112.222 2.950 -10.550", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2.0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 111.272 -11.550", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 107.972 1.750 -11.250", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2.0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 111.222 -12.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 107.922 1.550 -13.450", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 1.5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 113.022 -12.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 114.472 -12.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 114.472 -13.850", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 115.972 1.350 -12.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2.5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 114.472 -12.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 113.022 -12.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 111.622 -12.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 111.622 -15.750", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 111.622 -16.850", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 113.722 -18.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 117.222 1.750 -17.850", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2.0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 113.922 -21.050", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 113.922 -22.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 116.222 1.550 -24.450", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 1.5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 113.922 -21.050", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 112.722 -18.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 111.322 -17.150", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 109.722 -17.150", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 108.882 1.750 -19.400", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2.0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 107.872 -17.150", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 107.872 -21.350", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 108.222 -21.350", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 108.222 -22.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 107.622 1.750 -24.400", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 1.5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 108.222 -21.350", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 107.872 -21.350", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 107.872 -17.450", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 106.882 -17.450", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 106.882 -17.950", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 106.882 -0.250 -20.550", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 1.0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 106.882 -21.250", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 108.822 -21.250", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 108.822 -23.350", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 112.102 -1.020 -22.200", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 3.0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 113.622 -23.350", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 117.422 -23.350", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 120.222 -0.320 -23.350", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 1.0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 118.822 -23.350", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 121.822 -23.350", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 121.822 -21.050", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 124.722 -19.450", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 125.182 1.750 -24.550", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2.5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 119.422 0.950 -22.250", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2.0", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 123.202 -20.410", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 117.422 -20.410", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 115.222 -19.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 111.322 -17.150", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 109.522 -17.150", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 109.522 -16.850", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 109.522 -15.650", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 110.222 -12.050", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 111.272 -11.050", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "walk 111.272 -9.450", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "look 111.272 2.750 -4.050", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 1.5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "@stop", "reply": "", "secs": 0.0}
+{"command": "@encode /job/out/frames /job/out/film.mp4 30", "reply": "{\"encoded\": \"/job/out/film.mp4\", \"ok\": false, \"error\": \"[image2 @ 0x5cd776572440] Could find no file with path '/job/out/frames/%04d.png' and index in the range 0-4\\n/job/out/frames/%04d.png: No such file or directory\\n\"}", "secs": 0.1}
+{"command": "@still /job/out/frames 0 /job/out/film_first.jpg", "reply": "{\"still\": \"/job/out/film_first.jpg\", \"ok\": false}", "secs": 0.1}

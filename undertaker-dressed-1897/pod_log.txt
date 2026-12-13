@@ -1,0 +1,230 @@
+pod: 0s packages
+pod: 21s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 580.119.02, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so
+libnvidia-allocator.so.1
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.119.02
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.119.02
+libnvidia-glsi.so.580.119.02
+libnvidia-glvkspirv.so.580.119.02
+libnvidia-gpucomp.so.580.119.02
+libnvidia-gtk2.so.580.119.02
+libnvidia-gtk3.so.580.119.02
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.119.02
+libnvidia-pkcs11.so.580.119.02
+libnvidia-present.so.580.119.02
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.119.02
+libnvidia-sandboxutils.so
+libnvidia-sandboxutils.so.1
+libnvidia-tls.so.580.119.02
+libnvidia-vksc-core.so.1
+libnvidia-wayland-client.so.580.119.02
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 580.119.02
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 580.119.02
+## cpu
+48
+model name	: AMD EPYC 7402P 24-Core Processor
+pod: 22s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb FAILED (vkcube: ./cube/cube.c:1212: demo_prepare_buffers: Assertion `!err' failed. Aborted (core dumped) )
+pod: 24s screen :42 up
+pod: 24s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 32s the request
+> @start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley  (1.0 s)
+the game exited (1); see build/bridge/godot.log
+> time 15  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> goto 111.272 0.4 -3.5 0  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 1.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 112.222 2.950 -10.550  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2.0  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 111.272 -11.550  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 107.972 1.750 -11.250  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2.0  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 111.222 -12.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 107.922 1.550 -13.450  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 1.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 113.022 -12.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 114.472 -12.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 114.472 -13.850  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 115.972 1.350 -12.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 114.472 -12.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 113.022 -12.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 111.622 -12.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 111.622 -15.750  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 111.622 -16.850  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 113.722 -18.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 117.222 1.750 -17.850  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2.0  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 113.922 -21.050  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 113.922 -22.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 116.222 1.550 -24.450  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 1.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 113.922 -21.050  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 112.722 -18.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 111.322 -17.150  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 109.722 -17.150  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 108.882 1.750 -19.400  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2.0  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 107.872 -17.150  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 107.872 -21.350  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 108.222 -21.350  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 108.222 -22.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 107.622 1.750 -24.400  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 1.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 108.222 -21.350  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 107.872 -21.350  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 107.872 -17.450  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 106.882 -17.450  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 106.882 -17.950  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 106.882 -0.250 -20.550  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 1.0  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 106.882 -21.250  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 108.822 -21.250  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 108.822 -23.350  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 112.102 -1.020 -22.200  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 3.0  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 113.622 -23.350  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 117.422 -23.350  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 120.222 -0.320 -23.350  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 1.0  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 118.822 -23.350  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 121.822 -23.350  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 121.822 -21.050  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 124.722 -19.450  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 125.182 1.750 -24.550  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 119.422 0.950 -22.250  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2.0  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 123.202 -20.410  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 117.422 -20.410  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 115.222 -19.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 111.322 -17.150  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 109.522 -17.150  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 109.522 -16.850  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 109.522 -15.650  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 110.222 -12.050  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 111.272 -11.050  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> walk 111.272 -9.450  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> look 111.272 2.750 -4.050  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 1.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> @stop  (0.0 s)
+
+> @encode /job/out/frames /job/out/film.mp4 30  (0.1 s)
+{"encoded": "/job/out/film.mp4", "ok": false, "error": "[image2 @ 0x5cd776572440] Could find no file with path '/job/out/frames/%04d.png' and index in the range 0-4\n/job/out/frames/%04d.png: No such file or directory\n"}
+> @still /job/out/frames 0 /job/out/film_first.jpg  (0.1 s)
+{"still": "/job/out/film_first.jpg", "ok": false}
+pod: 36s done (1)
