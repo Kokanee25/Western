@@ -136,7 +136,9 @@ func _setup(d: DoorLeaf, bar_member: StructureMember) -> void:
 		var need := rng.randf_range(float(pr[0]), float(pr[1]))
 		if rng.randf() < float(cfg.get("knot_chance", 0.35)):
 			need *= float(cfg.get("knot", 0.65))  # (a knot across it: it goes there first)
-		planks.append({"m": m, "u0": span.x, "u1": span.y, "need": need, "dmg": 0.0, "split": -1.0})
+		planks.append({"m": m, "u0": span.x, "u1": span.y, "need": need, "dmg": 0.0, "split": -1.0,
+				"tw": 1.0 if (hash(String(m.member_id)) & 2) == 0 else -1.0})
+	_measure()
 
 
 # --- the leaf's own frame ---------------------------------------------------------------------------
@@ -179,11 +181,154 @@ func depth_at(u: float, v: float) -> float:
 	return d * way
 
 
-## A plank's own bow between the battens (m), and its split's latch half's further step in.
-func _plank_bow(p: Dictionary, v: float) -> float:
+## A plank's own give (m, the way the kicks drive it) at (u, v): pushed in off its nails by how hard
+## it's been hit, most between the battens; twisted on its length so one edge stands proud of the
+## next plank's (the leaf reads as boards, stepped, not one sheet); a split plank's latch half
+## further in (Sean, 2026-12-13: "the door to actually bow or bend").
+func _plank_bow(p: Dictionary, v: float, u := -1.0) -> float:
 	var h := maxf(leaf.height - 0.44, 0.3)
 	var t := clampf((v - 0.22) / h, 0.0, 1.0)
-	return minf(float(p.dmg), 1.2) * 0.022 * sin(PI * t) * way
+	var dm := minf(float(p.dmg), 1.2)
+	var s := sin(PI * t)
+	var d := dm * float(cfg.get("give_m", 0.03)) * (0.35 + 0.65 * s)
+	if u >= 0.0:
+		var u0 := float(p.u0)
+		var u1 := float(p.u1)
+		var across := clampf((u - u0) / maxf(u1 - u0, 0.01), 0.0, 1.0)
+		d += dm * float(cfg.get("twist_m", 0.012)) * (across * 2.0 - 1.0) * float(p.get("tw", 1.0)) * (0.5 + 0.5 * s)
+		if float(p.split) > 0.0 and across > float(p.split):
+			d += dm * float(cfg.get("split_step_m", 0.022)) * s
+	return d * way
+
+
+## The plank under u (the nearest, off the leaf's edges).
+func _plank_at(u: float) -> Dictionary:
+	var best := {}
+	var gap := INF
+	for p in planks:
+		var g := maxf(float(p.u0) - u, u - float(p.u1))
+		if g < gap:
+			gap = g
+			best = p
+	return best
+
+
+## How far in the leaf stands at (u, v) (m, the way the kicks drive it): the bulge, the dents, the
+## planks' own give, and the latch side rocked in on the hinges as the hold goes (a slit of dark at
+## the latch jamb); never further than what stands behind it, nor past the bar at its height.
+func field(u: float, v: float, pl: Variant = null) -> float:
+	var p: Dictionary = pl if pl != null else _plank_at(u)
+	var d := depth_at(u, v)
+	if not p.is_empty():
+		d += _plank_bow(p, v, u)
+	var across := clampf(u / maxf(width(), 0.1), 0.0, 1.0)
+	d += pow(clampf(hold, 0.0, 1.0), 1.5) * float(cfg.get("rock_m", 0.03)) * across * way
+	return _held_back(u, v, d)
+
+
+## `d` (m, along the leaf's normal) held to the room behind the leaf at (u, v) and to the bar.
+func _held_back(u: float, v: float, d: float) -> float:
+	var dw := d * way
+	if dw <= 0.0:
+		return d
+	dw = minf(dw, _room_at(u, v))
+	if _bar_leads():
+		var near := clampf(1.0 - (absf(v - hold_v()) - 0.08) / 0.3, 0.0, 1.0)
+		dw = lerpf(dw, minf(dw, bar_bend(u) + 0.004), near)
+	return dw * way
+
+
+## The bar's own bend at u (m, the way it's driven): bowed between its brackets as the hold goes.
+func bar_bend(u: float) -> float:
+	var lo := -0.12
+	var hi := width() + 0.12
+	var f := clampf((u - lo) / (hi - lo), 0.0, 1.0)
+	return pow(clampf(hold, 0.0, 1.0), 1.3) * float(cfg.get("bar_flex", 0.035)) * sin(PI * f)
+
+
+## The bar is on the side the kicks drive the leaf toward (else the leaf leaves it standing).
+func _bar_leads() -> bool:
+	if bar == null or not is_instance_valid(bar):
+		return false
+	return ((_bar_rest.origin - leaf.hinge).dot(_rest_normal()) - _mid) * way > 0.0
+
+
+# --- what stands behind the leaf (a wall, a chair, a man): the bend never goes into it ------------
+
+const ROOM_NU := 6
+const ROOM_NV := 8
+## The room behind the leaf (m the way it's driven, past its furthest part), on a grid over its face.
+var _room := PackedFloat32Array()
+## The planks' middle plane (m along the leaf's normal from the hinge) and the leaf's furthest part
+## beyond it each way (m: [the way +normal, the way -normal]).
+var _mid := 0.0
+var _reach := Vector2(0.04, 0.04)
+
+
+func _measure() -> void:
+	var n := _rest_normal()
+	var sum := 0.0
+	for p in planks:
+		sum += (leaf.rest_transform(p.m, _rest_deg).origin - leaf.hinge).dot(n)
+	_mid = sum / maxf(planks.size(), 1)
+	var r := Vector2.ZERO
+	for m in leaf.members:
+		if not is_instance_valid(m):
+			continue
+		var t := leaf.rest_transform(m, _rest_deg)
+		var off := (t.origin - leaf.hinge).dot(n) - _mid
+		var half := 0.5 * absf((t.basis * Vector3(m.size.x, 0, 0)).dot(n)) + 0.5 * absf((t.basis * Vector3(0, m.size.y, 0)).dot(n)) \
+				+ 0.5 * absf((t.basis * Vector3(0, 0, m.size.z)).dot(n))
+		r.x = maxf(r.x, off + half)
+		r.y = maxf(r.y, -off + half)
+	_reach = r
+
+
+## Cast the room behind the leaf afresh (after each kick: a man may have stepped up to it).
+func _cast_room() -> void:
+	_room.resize(ROOM_NU * ROOM_NV)
+	_room.fill(99.0)
+	if not b.is_inside_tree():
+		return
+	var space := b.get_world_3d().direct_space_state
+	var ex: Array[RID] = []
+	for m in leaf.members:
+		if is_instance_valid(m):
+			ex.append(m.get_rid())
+	if bar and is_instance_valid(bar):
+		ex.append(bar.get_rid())
+	var n := _rest_normal()
+	var dir := n * way
+	var reach := _reach.x if way > 0.0 else _reach.y
+	var w := b.global_transform
+	var along := leaf.dir_at(_rest_deg)
+	for j in ROOM_NV:
+		for i in ROOM_NU:
+			var u := width() * (0.06 + 0.88 * i / float(ROOM_NU - 1))
+			var v := leaf.height * (0.05 + 0.9 * j / float(ROOM_NV - 1))
+			var s := leaf.hinge + along * u + n * _mid
+			s.y = leaf.y0 + v
+			var from := w * s
+			var to := w * (s + dir * (reach + 0.4))
+			var q := PhysicsRayQueryParameters3D.create(from, to, Layers.WORLD | Layers.PEOPLE | Layers.DEBRIS, ex)
+			var hit := space.intersect_ray(q)
+			if not hit.is_empty():
+				_room[j * ROOM_NU + i] = maxf(from.distance_to(hit.position) - reach - 0.008, 0.0)
+
+
+## The room at (u, v): the grid's least about it (m).
+func _room_at(u: float, v: float) -> float:
+	if _room.is_empty():
+		return 99.0
+	var fi := clampf((u / maxf(width(), 0.1) - 0.06) / 0.88, 0.0, 1.0) * (ROOM_NU - 1)
+	var fj := clampf((v / maxf(leaf.height, 0.1) - 0.05) / 0.9, 0.0, 1.0) * (ROOM_NV - 1)
+	var i0 := int(floor(fi))
+	var j0 := int(floor(fj))
+	var i1 := mini(i0 + 1, ROOM_NU - 1)
+	var j1 := mini(j0 + 1, ROOM_NV - 1)
+	var a := lerpf(_room[j0 * ROOM_NU + i0], _room[j0 * ROOM_NU + i1], fi - i0)
+	var c := lerpf(_room[j1 * ROOM_NU + i0], _room[j1 * ROOM_NU + i1], fi - i0)
+	return lerpf(a, c, fj - j0)
 
 
 # --- a kick ------------------------------------------------------------------------------------------
@@ -249,6 +394,7 @@ func take(at: Vector3, dir: Vector3, joules: float, boot_y: float, by: Node = nu
 		_burst(at, n_w * way, k, u, v, by)
 		last.stage = &"burst"
 	else:
+		_cast_room()
 		_queue_bends()
 	_tick()
 	return last
@@ -571,30 +717,73 @@ func _bend(m: StructureMember) -> void:
 	elif m.get_meta(&"door_part", &"") == &"" and not is_bar and m.size.y > 1.0:
 		# A slab leaf: drawn in upright strips, so it bends across its width too.
 		boxes = _strips(m.size)
-	var hv := hold_v()
-	var lo_u := -0.12
-	var hi_u := width() + 0.12
+	# Which side of the planks it's on: a part ahead of them the way they're driven (the battens, the
+	# brace, kicked from outside) goes at least as far as the planks it lies on; one behind (the
+	# straps, the pull) no further: never through them.
+	var ahead := ((t.origin - leaf.hinge).dot(_rest_normal()) - _mid) * way > 0.0
 	var arrays := []
 	for bi in boxes.size():
 		var box: AABB = boxes[bi]
 		var c := box.get_center()
-		var latch_half := pl != null and float(pl.split) > 0.0 and bi == 1
 		var warp := func(q: Vector3) -> Vector3:
 			var lp := c + q
 			var s := t * lp
-			var p := uv(s) if not is_bar else Vector2((s - leaf.hinge).dot(leaf.shut_dir), hv)
 			var d := 0.0
 			if is_bar:
-				var win := clampf((p.x - lo_u) / 0.2, 0.0, 1.0) * clampf((hi_u - p.x) / 0.2, 0.0, 1.0)
-				d = depth_at(clampf(p.x, 0.0, width()), hv) * win
+				var bu := (s - leaf.hinge).dot(leaf.shut_dir)
+				d = bar_bend(bu) * way if _bar_leads() else 0.0
 			else:
-				d = depth_at(p.x, p.y)
+				var p := uv(s)
 				if pl != null:
-					d += _plank_bow(pl, p.y) * (1.6 if latch_half else 1.0)
+					d = field(p.x, p.y, pl)
+				else:
+					d = _carried(p.x, p.y, ahead)
 			return lp + to_local * (n * d)
-		var segs := clampi(int(ceil(maxf(box.size.x, maxf(box.size.y, box.size.z)) / 0.16)), 2, 14)
+		var segs := clampi(int(ceil(maxf(box.size.x, maxf(box.size.y, box.size.z)) / 0.08)), 2, 24)
 		arrays.append(MemberMesh.arrays_of(MemberMesh.warped(box.size, segs, warp)))
-	mi.mesh = MemberMesh.made(_joined(arrays))
+	arrays = [_smoothed(_joined(arrays))]
+	mi.mesh = MemberMesh.made(arrays[0])
+
+
+## Where a part laid over the planks stands at (u, v): with the plank under it that's gone furthest
+## (ahead of them) or least (behind), over its width, so it never sinks into one.
+func _carried(u: float, v: float, ahead: bool) -> float:
+	var best := 0.0
+	var first := true
+	for du: float in [-0.08, -0.05, -0.025, 0.0, 0.025, 0.05, 0.08]:
+		for dv: float in [-0.05, 0.0, 0.05]:
+			var x := clampf(u + du, 0.0, width())
+			var d := field(x, v + dv) * way
+			if first or (d > best if ahead else d < best):
+				best = d
+				first = false
+	if ahead:
+		best = minf(best, _room_at(u, v))  # (the window may reach past what stands behind it here)
+	return best * way
+
+
+## The bent faces shaded as they now lie (each face's normals from its own triangles: a bow catches
+## the light along it; the box's corners stay sharp).
+static func _smoothed(a: Array) -> Array:
+	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var was: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var acc := PackedVector3Array()
+	acc.resize(verts.size())
+	for i in range(0, idx.size(), 3):
+		var i0 := idx[i]
+		var i1 := idx[i + 1]
+		var i2 := idx[i + 2]
+		var f := (verts[i1] - verts[i0]).cross(verts[i2] - verts[i0])
+		if f.dot(was[i0]) < 0.0:
+			f = -f
+		acc[i0] += f
+		acc[i1] += f
+		acc[i2] += f
+	for i in acc.size():
+		acc[i] = acc[i].normalized() if acc[i].length_squared() > 1e-14 else was[i]
+	a[Mesh.ARRAY_NORMAL] = acc
+	return a
 
 
 func _rest_normal() -> Vector3:

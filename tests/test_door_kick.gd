@@ -109,7 +109,8 @@ func test_each_kick_drives_it_further_in() -> void:
 	check(mesh_after.size.z > mesh_before.size.z + 0.01 or mesh_after.size.x > mesh_before.size.x + 0.01,
 			"its planks are drawn bowed (the member's own mesh: %s -> %s)" % [mesh_before.size, mesh_after.size])
 	# The bar bends with it, its mesh too.
-	check(k.bar.drawn_node().get_aabb().size.length() > k.bar.size.length() + 0.005, "the bar's bent behind it")
+	var grew := k.bar.drawn_node().get_aabb().size - k.bar.size
+	check(maxf(grew.x, maxf(grew.y, grew.z)) > 0.01, "the bar's bent behind it (%s)" % grew)
 
 
 func test_the_bar_goes_on_a_kick_in_the_range() -> void:
@@ -215,3 +216,146 @@ func test_a_kicked_door_s_damage_is_saved() -> void:
 	k2._setup(d, d.kick.bar)
 	k2.from_dict(saved.kick)
 	check(absf(k2.hold - d.kick.hold) < 0.001 and absf(k2.bow - d.kick.bow) < 0.0001, "and put back as it was")
+
+
+## Every face of the leaf's parts after the kicks, in the structure's space: [point, normal, part].
+func _faces(d: DoorLeaf) -> Array:
+	var k := d.kick
+	var out := []
+	var parts: Array = d.members.duplicate()
+	if k.bar:
+		parts.append(k.bar)
+	for m: StructureMember in parts:
+		if not is_instance_valid(m) or m.broken:
+			continue
+		var mi := m.drawn_node()
+		var t: Transform3D = k._bar_rest if m == k.bar else d.rest_transform(m, k._rest_deg)
+		var a := mi.mesh.surface_get_arrays(0)
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var ns: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var part: StringName = &"bar" if m == k.bar else m.get_meta(&"door_part", &"")
+		for i in vs.size():
+			out.append([t * (mi.transform * vs[i]), (t.basis * (mi.transform.basis * ns[i])).normalized(), part])
+	return out
+
+
+## How far in a point stands (m the way the kicks drove it) and where on the leaf.
+func _depth(k: DoorKick, s: Vector3) -> float:
+	return (s - k.leaf.hinge).dot(k._rest_normal()) * k.way
+
+
+## Sean, 2026-12-13: "if there's something behind it it can't show through". However far the planks
+## are driven, the battens, the brace and the bar behind them are driven as far, and the straps and
+## the pull in front of them never sink into them.
+func test_nothing_behind_the_planks_shows_through() -> void:
+	for seed in 3:
+		var d := await _shack(300 + seed)
+		var k := d.kick
+		for i in 3:
+			_kick(d, 0.6 + 0.15 * i, 0.8 + 0.3 * i)
+		check(not k.burst, "seed %d: still standing" % seed)
+		k.bend_all()
+		var n := k._rest_normal() * k.way
+		var faces := _faces(d)
+		var front: Array = []  # (the planks' faces toward where they're driven, and away)
+		var back: Array = []
+		for f: Array in faces:
+			if f[2] == &"plank":
+				var c := (f[1] as Vector3).dot(n)
+				if c > 0.7:
+					front.append(f)
+				elif c < -0.7:
+					back.append(f)
+		var worst := 0.0
+		var what := ""
+		for f: Array in faces:
+			if f[2] == &"plank":
+				continue
+			var c := (f[1] as Vector3).dot(n)
+			var ahead: bool = f[2] in [&"batten", &"brace", &"bar"]
+			if (ahead and c > -0.7) or (not ahead and c < 0.7):
+				continue  # (only the face against the planks)
+			var at := k.uv(f[0])
+			var dq := _depth(k, f[0])
+			for g: Array in (front if ahead else back):
+				if k.uv(g[0]).distance_to(at) > 0.03:
+					continue
+				var over := (_depth(k, g[0]) - dq) if ahead else (dq - _depth(k, g[0]))
+				if over > worst:
+					worst = over
+					what = "%s at %s" % [f[2], at]
+		print("  seed %d: the most a part sinks into the planks %.1f mm (%s)" % [seed, worst * 1000.0, what])
+		check(worst < 0.004, "seed %d: nothing behind shows through (%.1f mm, %s)" % [seed, worst * 1000.0, what])
+		after_each()
+		await physics_frames(2)
+
+
+## Something standing close behind the door (a crate, a man): the bend stops at it.
+func test_the_bend_stops_at_what_stands_behind() -> void:
+	var d := await _shack(5)
+	var k := d.kick
+	var n := k._rest_normal()
+	var gap := 0.02
+	# (way is set by the first kick: kick once, then stand the crate there)
+	_kick(d, 0.8, 1.0)
+	var s := d.hinge + d.dir_at(k._rest_deg) * k.width() * 0.75 + n * k._mid + n * k.way * ((k._reach.x if k.way > 0.0 else k._reach.y) + gap)
+	s.y = d.y0 + 1.5
+	var crate := StaticBody3D.new()
+	crate.collision_layer = Layers.WORLD
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.5, 0.4, 0.5)
+	cs.shape = box
+	crate.add_child(cs)
+	d.building.add_child(crate)
+	crate.basis = Basis.looking_at(n, Vector3.UP)
+	crate.position = s + n * k.way * 0.25
+	await physics_frames(2)
+	for i in 3:
+		_kick(d, 0.75, 1.4)
+	k.bend_all()
+	check(not k.burst, "still standing")
+	var most := -1.0
+	for f: Array in _faces(d):
+		var at := k.uv(f[0])
+		if absf(at.y - 1.5) < 0.1 and absf(at.x - k.width() * 0.75) < 0.1:
+			most = maxf(most, _depth(k, f[0]) - _depth(k, s))
+	print("  the leaf's furthest part by the crate: %.1f mm past where it stood (the crate %.0f mm back)" % [most * 1000.0, gap * 1000.0])
+	check(most > -0.015 and most < 0.002, "it came up against the crate and stopped (%.1f mm)" % (most * 1000.0))
+	check(k.depth_at(k.width() * 0.75, 1.5) * k.way > gap + 0.01, "where, but for the crate, it would have gone on")
+
+
+## The bend reads: the planks stand stepped against each other, and the faces turn to the light.
+func test_the_planks_step_and_turn() -> void:
+	var d := await _shack(7)
+	var k := d.kick
+	for i in 3:
+		_kick(d, 0.7, 1.2)
+	k.bend_all()
+	var n := k._rest_normal() * k.way
+	var step := 0.0
+	var tilt := 0.0
+	var by_plank := {}
+	for p in k.planks:
+		var m: StructureMember = p.m
+		var t := d.rest_transform(m, k._rest_deg)
+		var mi := m.drawn_node()
+		var a := mi.mesh.surface_get_arrays(0)
+		for i in (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+			var q: Vector3 = t * (mi.transform * a[Mesh.ARRAY_VERTEX][i])
+			var nn: Vector3 = (t.basis * a[Mesh.ARRAY_NORMAL][i]).normalized()
+			if nn.dot(n) < -0.7:
+				tilt = maxf(tilt, rad_to_deg(acos(clampf(-nn.dot(n), -1.0, 1.0))))
+			if nn.dot(n) > 0.7 or nn.dot(n) < -0.7:
+				by_plank.get_or_add(m, []).append([k.uv(q), _depth(k, q), nn.dot(n) > 0.0])
+	# Where two planks meet, at the same height and face, how far one stands from the next.
+	var ps: Array = by_plank.keys()
+	for i in ps.size():
+		for j in range(i + 1, ps.size()):
+			for a: Array in by_plank[ps[i]]:
+				for c: Array in by_plank[ps[j]]:
+					if a[2] == c[2] and (a[0] as Vector2).distance_to(c[0]) < 0.02:
+						step = maxf(step, absf(float(a[1]) - float(c[1])))
+	print("  planks stand %.1f mm proud of each other; faces turned %.1f deg" % [step * 1000.0, tilt])
+	check(step > 0.004, "the planks are stepped, not one sheet (%.1f mm)" % (step * 1000.0))
+	check(tilt > 3.0, "the bent faces turn to the light (%.1f deg)" % tilt)

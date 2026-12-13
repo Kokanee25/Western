@@ -47,6 +47,9 @@ var _hard := 0.0
 var _lunge := 0.0
 ## How far the view may lunge before it meets what's in front (m): never through a door you're against.
 var _room := 99.0
+## How far ahead of your hips the kicking boot can go before it meets something (m, flat, from your
+## middle): the leg bends against a door rather than going through it (PlayerBody.kick_leg).
+var leg_room := 99.0
 var _fwd := 0.0
 var _jar := PlayerMotion.Spring.new()
 var _roll := PlayerMotion.Spring.new()
@@ -93,7 +96,7 @@ func slipped() -> bool:
 
 ## The view dipped as you kick (degrees, down): you look down your leg at him as it comes up, so
 ## you see it go in.
-const KICK_LOOK := 10.0
+const KICK_LOOK := 15.0
 
 
 ## Where the kick's beat is: &"windup", &"drive", &"contact" (held), &"recovery", or &"".
@@ -141,6 +144,16 @@ func _eye() -> Vector3:
 	return player.camera.global_position - player.global_basis * view_offset()
 
 
+## The room ahead of the boot (m, from your middle): cast level at the kick's height along your look.
+func _leg_room() -> float:
+	var look := -player.camera.global_basis.z
+	var flat := Vector3(look.x, 0.0, look.z).normalized()
+	var from := player.global_position + Vector3.UP * tuning.kick_height
+	var q := PhysicsRayQueryParameters3D.create(from, from + flat * 1.6, Layers.WORLD, [player.get_rid()])
+	var hit := World.space(player).intersect_ray(q)
+	return 99.0 if hit.is_empty() else from.distance_to(hit.position)
+
+
 ## The room ahead for the lunge (m), cast from your eyes along your look while the leg drives in.
 func _lunge_room() -> float:
 	var fwd := -player.camera.global_basis.z
@@ -181,7 +194,7 @@ func leg() -> Vector2:
 	if move == &"kick":
 		var up := clampf(t / maxf(tu.kick_windup, 0.01), 0.0, 1.0)
 		var out := clampf((t - tu.kick_windup) / maxf(tu.kick_hit_at - tu.kick_windup, 0.01), 0.0, 1.0)
-		var back := clampf((t - tu.kick_hit_at - 0.06) / maxf(tu.kick_time - tu.kick_hit_at - 0.06, 0.01), 0.0, 1.0)
+		var back := clampf((t - tu.kick_hit_at - 0.1) / maxf(tu.kick_time - tu.kick_hit_at - 0.1, 0.01), 0.0, 1.0)
 		return Vector2(_ease(up) * (1.0 - back), _ease(out) * (1.0 - back))
 	return Vector2.ZERO
 
@@ -213,6 +226,8 @@ func _physics_process(delta: float) -> void:
 		var hit_at := tuning.kick_hit_at if move == &"kick" else tuning.shove_hit_at
 		if move == &"kick" and not _struck:
 			_room = minf(_room, _lunge_room())
+		if move == &"kick":
+			leg_room = _leg_room()
 		if not _struck and t >= hit_at:
 			_struck = true
 			_strike()
