@@ -118,9 +118,12 @@ const POSES := {
 			&"upper_arm_l": Vector3(150, 0, -12), &"forearm_l": Vector3(25, 0, 0), &"head": Vector3(55, 0, 0)},
 	# On his back in a bed (No Law's dying sheriff on the doctor's cot, #796): the rig laid face up,
 	# his head toward his own +z (put him with his feet at the bed's foot, facing along it to its
-	# foot), arms down by his sides, his head a little up on the pillow.
-	&"on_back": {&"upper_arm_r": Vector3(6, 0, 6), &"forearm_r": Vector3(18, 0, 0),
-			&"upper_arm_l": Vector3(6, 0, -6), &"forearm_l": Vector3(18, 0, 0), &"head": Vector3(-18, 0, 0)},
+	# foot), arms down by his sides, his head a little up on the pillow. His arms a little back and out
+	# (forward is up, lying): they rest on the mattress beside him (#1872: forward and bent at the
+	# elbow, his hands stood a hand and a half off it).
+	&"on_back": {&"upper_arm_r": Vector3(-14, 0, 8), &"forearm_r": Vector3(8, 0, 0),
+			&"upper_arm_l": Vector3(-14, 0, -8), &"forearm_l": Vector3(8, 0, 0), &"neck": Vector3(-16, 0, 0),
+			&"head": Vector3(-12, 0, 0)},
 	&"lie": {&"upper_arm_r": Vector3(165, 0, 20), &"forearm_r": Vector3(60, 0, 0),
 			&"upper_arm_l": Vector3(165, 0, -20), &"forearm_l": Vector3(60, 0, 0), &"head": Vector3(20, 0, 0)},
 	# Bent over, walking backwards, both hands down on a man's collar, dragging him.
@@ -2650,6 +2653,7 @@ func _rebuild_rig() -> void:
 	_end_dying()
 	_apart.clear()
 	cone_frames.clear()
+	joint_frames.clear()
 	_brace_t = -1.0
 	_new_blocker()
 	limp = false
@@ -3969,7 +3973,9 @@ func _injury_targets() -> void:
 			_injury_now[StringName("upper_arm_" + side)] = [true, Vector3.ZERO]
 		if p.broken.has(StringName("patella_" + side)):
 			_injury_now[StringName("shin_" + side)] = [true, Vector3.ZERO]  # the knee won't bend
-	if p.torn.has(&"stomach") or p.torn.has(&"small_intestine") or p.torn.has(&"large_intestine"):
+	# (Lying in a bed, the mattress holds his trunk: a standing man's hunch over a gut wound sat him up
+	# off it, his head a foot over the pillow, #1872.)
+	if (p.torn.has(&"stomach") or p.torn.has(&"small_intestine") or p.torn.has(&"large_intestine")) and pose != &"on_back":
 		for sid: StringName in GUT_HUNCH:
 			var t: Array = _injury_now.get(sid, [false, Vector3.ZERO])
 			_injury_now[sid] = [t[0], (t[1] as Vector3) + (GUT_HUNCH[sid] as Vector3)]
@@ -6115,6 +6121,7 @@ func go_limp(push := Vector3.ZERO) -> void:
 		j.set_param(ConeTwistJoint3D.PARAM_TWIST_SPAN, deg_to_rad(lim[1]))
 		j.node_a = j.get_path_to(bodies[parent])
 		j.node_b = j.get_path_to(child)
+		_keep_frame(sid, parent, bodies, j.global_transform, &"cone", span, 0.0)
 		child.global_transform = now
 	_keep_apart(bodies)
 	_start_tone(bodies, conscious, joint_at)
@@ -7355,6 +7362,73 @@ func _hinge(sid: StringName, parent: StringName, bodies: Dictionary, at: Vector3
 	j.set_flag(HingeJoint3D.FLAG_USE_LIMIT, true)
 	j.set_param(HingeJoint3D.PARAM_LIMIT_LOWER, deg_to_rad(lower))
 	j.set_param(HingeJoint3D.PARAM_LIMIT_UPPER, deg_to_rad(upper))
+	_keep_frame(sid, parent, bodies, j.global_transform, &"hinge", lower, upper)
+
+
+## Each ragdoll joint's frame in its parent and its child as it was made, and its limits (#1872):
+## sid -> {"parent", "a", "b" (the joint's basis in each), "kind" (cone: "lo" its swing span;
+## hinge: "lo".."hi" its angle about Z, degrees)}. Measured by `joint_overrun`.
+var joint_frames := {}
+
+
+func _keep_frame(sid: StringName, parent: StringName, bodies: Dictionary, at: Transform3D, kind: StringName, lo: float, hi: float) -> void:
+	var pa := (bodies[parent] as Node3D).global_basis.orthonormalized()
+	var pb := (bodies[sid] as Node3D).global_basis.orthonormalized()
+	joint_frames[sid] = {"parent": parent, "a": pa.inverse() * at.basis.orthonormalized(),
+			"b": pb.inverse() * at.basis.orthonormalized(), "kind": kind, "lo": lo, "hi": hi}
+
+
+## His pose taken at once, rig and all (`set_pose` waits for his next tick, which a man far off or at
+## rest may not have soon: laid in a cot, he stood at its foot till then, #1872).
+func pose_now(p: StringName) -> void:
+	set_pose(p)
+	if limp or rising:
+		return
+	_apply_pose(0.0, true)
+	wake()
+
+
+## His ragdoll laid out straight (#1872): every part where the standing rig has it at rest (legs straight,
+## arms by his sides), under `rig` (his feet at its origin, his head along its +Y, his front its -Z), at
+## rest. A man let down off a shoulder: laid as he hung, folded double at the hips with his trunk down
+## your back, the fold lay on its side and settled as a knot (Sean's play, 2026-12-10), every joint at
+## its limit and nothing to unfold him. The rest pose is inside every joint's limits as made.
+func lay_straight(rig: Transform3D) -> void:
+	if not limp:
+		return
+	for sid: StringName in parts:
+		var rb := parts[sid] as RigidBody3D
+		if rb == null:
+			continue
+		rb.global_transform = rig * Transform3D(Basis.IDENTITY, anatomy.segment_center(sid))
+		rb.linear_velocity = Vector3.ZERO
+		rb.angular_velocity = Vector3.ZERO
+		rb.sleeping = false
+	_still_from.clear()
+
+
+## How far (degrees) each of his ragdoll's joints is past its limit now: a cone's swing (the angle
+## between the joint's X axis held by the parent and by the child) over its span, a hinge's angle
+## about its Z outside its range. Only the joints past it (by more than `over`). Limp men only.
+func joint_overrun(over := 0.0) -> Dictionary:
+	var out := {}
+	for sid: StringName in joint_frames:
+		var f: Dictionary = joint_frames[sid]
+		var pa := parts.get(f.parent) as Node3D
+		var pb := parts.get(sid) as Node3D
+		if pa == null or pb == null:
+			continue
+		var fa: Basis = pa.global_basis.orthonormalized() * (f.a as Basis)
+		var fb: Basis = pb.global_basis.orthonormalized() * (f.b as Basis)
+		var past := 0.0
+		if f.kind == &"cone":
+			past = rad_to_deg(fa.x.angle_to(fb.x)) - float(f.lo)
+		else:
+			var ang := rad_to_deg(fb.y.signed_angle_to(fa.y, fa.z))  # (Jolt's hinge angle: the child about the parent's Z)
+			past = maxf(float(f.lo) - ang, ang - float(f.hi))
+		if past > over:
+			out[sid] = snappedf(past, 0.1)
+	return out
 
 
 # --- Openings: bad wounds show what's inside --------------------------------------------------
