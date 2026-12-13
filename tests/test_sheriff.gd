@@ -139,7 +139,8 @@ func _start() -> SheriffOnRoad:
 	valley = load("res://scenes/valley.tscn").instantiate()
 	holder.add_child(valley)
 	await physics_frames(5)
-	var m := Moment.start_named(&"the_sheriff", valley, null, {"pace": 0.1}) as SheriffOnRoad
+	# (#1869: the shot at once, `shot_now`; the morning before it is test_sheriff_opening's)
+	var m := Moment.start_named(&"the_sheriff", valley, null, {"pace": 0.1, "shot_now": true}) as SheriffOnRoad
 	await physics_frames(10)
 	return m
 
@@ -176,7 +177,7 @@ func _nod(m: SheriffOnRoad, p: Player) -> void:
 		await physics_frames(3)
 
 
-func test_dawn_at_harlan_s_and_the_sheriff_on_the_road() -> void:
+func test_at_harlan_s_and_the_sheriff_shot_on_the_road() -> void:
 	var m := await _start()
 	check(m != null, "the scene starts in the valley")
 	if m == null:
@@ -184,7 +185,7 @@ func test_dawn_at_harlan_s_and_the_sheriff_on_the_road() -> void:
 	var p := m.player()
 	var home := ValleyLayout.main().place_at("harlan_homestead")
 	check(Vector2(p.global_position.x, p.global_position.z).distance_to(home) < 15.0, "you start at Harlan's place")
-	check_near(m.clock().time_of_day, float(_data().hour), 0.05, "at dawn")
+	check_near(m.clock().time_of_day, float(_data().hour), 0.05, "at the opening's hour")
 	check_eq(String(m.state), "road", "he's on the road")
 	check(m.sheriff.limp and m.phys.is_conscious(), "down, and with it")
 	var site := ValleyLayout.main().place_at("opening_site")

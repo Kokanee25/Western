@@ -1,13 +1,32 @@
 {
-  "_doc": "The sheriff on the road (docs/missions/the-sheriff.md; issue #746, the first mission, rough). Dawn at Harlan's homestead; he walks the ford path down to the East Road and finds the sheriff gut-shot at opening_site, his horse standing off the road with its reins down. Nod to help him, shake your head to leave him (the view's nod and shake, HeadGesture). Hold E on the wound to press it, long enough and it's packed and bound. E by his horse: the stand-in card (leading a horse isn't built), the walk into town run on his body (Physiology), the doctor at his greybox. sheriff.care = good (packed, and his blood loss at the doctor's at most care.good_max_loss) / poor (taken in otherwise) / left him (you walked off). Started in the valley by -- --world=valley --mission=sheriff, or the bridge's `moment the_sheriff`; Left on the road, Enter on the end card starts it again (\"start the opening again\"; or Enter held 1.5 s while he's still on the road); once he's in the doctor's hands no key does (#1845): the end card waits for any key and goes on. Lines are typed, chosen by his blood loss (Act: bands).",
+  "_doc": "The sheriff on the road (docs/missions/the-sheriff.md; issue #746, the first mission, rough; re-timed #1869). Ten in the morning at Harlan's homestead, the month's supply day (the list in his notebook): a few small things to do (`home`). As he sets out down his track (or after `home.home_s`) a shot, down the East Road (`shot`): heard and placed (GameAudio, Events.noise: the look key turns you toward it). The sheriff, standing by his horse on the road where the track meets it, is down with a ball in his belly, the shooter gone; Harlan finds him on his way to town. Nod to help him, shake your head to leave him (the view's nod and shake, HeadGesture). Hold E on the wound to press it, long enough and it's packed and bound. E by his horse: the stand-in card (leading a horse isn't built), the walk into town run on his body (Physiology), the doctor at his greybox. sheriff.care = good (packed, and his blood loss at the doctor's at most care.good_max_loss) / poor (taken in otherwise) / left him (you walked off). Started in the valley by -- --world=valley --mission=sheriff, or the bridge's `moment the_sheriff`; Left on the road, Enter on the end card starts it again (\"start the opening again\"; or Enter held 1.5 s while he's still on the road); once he's in the doctor's hands no key does (#1845): the end card waits for any key and goes on. Lines are typed, chosen by his blood loss (Act: bands).",
   "script": "res://src/missions/sheriff_on_road.gd",
-  "hour": 6.3,
+  "hour": 10.0,
   "clock_runs": true,
   "clock_scale": 0.25,
-  "_clock_doc": "The prologue's clock at clock_scale of the day's rate (Sean, #1082, option B): getting him in to the doctor's takes about an hour (about 08:00 there), not the morning. The card's walk in moves it the same share. The day's rate again once the scene's over.",
-  "dawn_line": "Dawn. A shot, a while back, from down by the East Road. North, past the ford.",
+  "_clock_doc": "The prologue's clock at clock_scale of the day's rate (Sean, #1082, option B; #1869): from ten, the morning at home, the walk down and getting him in take a straight run to about noon at the doctor's (SheriffOnRoad.straight_run_hours), so day 1's afternoon is the supply run. The card's walk in moves it the same share. The day's rate again once the scene's over.",
   "start": "harlan_homestead",
   "start_toward": "harlan_ford_path",
+  "home": {
+    "_doc": "#1869: the morning at home before the shot. You start at `start_at` (a use point of the cabin: the basin on its porch), facing the yard. Each chore is a use point of the cabin (config/buildings/harlan_cabin.json `use_points`): within `reach_m` of it, E does it once and its line shows (PROPOSED). The shot comes as you set out: within `shot_m` of the sheriff (inside the noise look's reach, so the look key finds it), or `away_m` from home any way, or after `home_s` (real seconds) at home whatever you do. `straight_s`: the morning's share of a straight run (StraightRun: a few chores and out).",
+    "start_at": "wash",
+    "reach_m": 1.6,
+    "shot_m": 290.0,
+    "away_m": 80.0,
+    "home_s": 300.0,
+    "straight_s": 60.0,
+    "chores": [
+      {"id": "wash", "hint": "E: wash", "line": "Cold water off the spring. The mirror's no kinder than it was last month."},
+      {"id": "trunk", "hint": "E: your army trunk", "line": "The steward's kit, rolled the Army way, and the rest of it under. You shut the lid."},
+      {"id": "stove", "hint": "E: coffee", "line": "The last of the coffee, grounds and all. Coffee's on the list."}
+    ]
+  },
+  "straight": {"_doc": "#1869: a straight run's pieces for SheriffOnRoad.straight_run_hours (with the morning's home.straight_s and the walk at the player's walk): the time with him (the talk, the nod, the packing), the carry in at the player's carry speed (config/movement, carry_speed) and the doctor's take-in. Town by about noon (test_sheriff_opening).", "with_him_s": 90.0, "carry_mps": 1.0, "doctor_s": 90.0},
+  "shot": {
+    "_doc": "#1869: the shot that fells him, a real report placed in the world (GameAudio.gunshot, Events.noise at DeedWatch.GUNSHOT: people and the look key hear it as any shot): from the stranger in the saddle `from_m` up the road east of him, `up_m` high. Then the cue (config/cues.json `shot`).",
+    "from_m": 5.0,
+    "up_m": 2.3
+  },
   "site": "opening_site",
   "doctor_lot": "doctor",
   "livery_lot": "livery",
@@ -16,12 +35,12 @@
   "doctor": {"id": "doctor", "name": "Doc", "model": "doctor_s2_talking", "seed": 747, "folk_id": "doctor"},
   "horse": {"off_m": 8.0, "along_m": 4.0},
   "wound": {
-    "_doc": "Gut-shot two game hours before dawn (shot_ago_s, real seconds: 112.5 a game hour): what he's lost lying there, a weeping wound in the belly wall (outer: shows, pressed and packed by you; it doesn't clot on its own) and a slow bleed inside (inner: nothing outside reaches it). Each stops by its limit (ml), so untreated and left he passes out (0.42 lost) but doesn't bleed to death on the road: by the wound rules a gut shot has hours (Physiology's gut_death_game_hours does for him later).",
-    "lost_before_ml": 450,
-    "outer": {"rate": 2.4, "limit_ml": 1350},
+    "_doc": "Gut-shot as you set out (#1869: fresh; shot_ago_s 0): the first gush (lost_before_ml), a weeping wound in the belly wall (outer: shows, pressed and packed by you; it doesn't clot on its own) and a slow bleed inside (inner: nothing outside reaches it). Each stops by its limit (ml), so untreated and left he passes out (0.42 lost) but doesn't bleed to death on the road: by the wound rules a gut shot has hours (Physiology's gut_death_game_hours does for him later).",
+    "lost_before_ml": 120,
+    "outer": {"rate": 2.4, "limit_ml": 1650},
     "inner": {"rate": 0.2, "limit_ml": 300},
     "pain": 0.9,
-    "shot_ago_s": 225
+    "shot_ago_s": 0
   },
   "care": {
     "_doc": "good: you packed it (pressed pack_s in all) and he'd lost no more than good_max_loss of his blood by the doctor's; poor: you took him in otherwise; left him: you walked off (found_m, then leave_m from him before he's on the horse).",
@@ -113,7 +132,7 @@
       "fading": ["Mm...", "..."]
     },
     "idle": {
-      "clear": ["Damn, it burns.", "Sun's coming up. Ain't that something.", "Don't you let me lie here.", "I know every rut in this road.", "Winchester's right there on my saddle. Never put a hand to it.", "My wife's got bread rising."],
+      "clear": ["Damn, it burns.", "Hot already. Ain't that something.", "Don't you let me lie here.", "I know every rut in this road.", "Winchester's right there on my saddle. Never put a hand to it.", "My wife's got bread rising."],
       "weak": ["I'm cold.", "Don't let me lie here.", "Stay where I can see you."],
       "fading": ["..."]
     },
