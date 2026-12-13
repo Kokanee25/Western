@@ -39,7 +39,7 @@ func test_sources_are_where_the_lamps_and_stoves_are() -> void:
 			check(near >= WearContext.MAX_SOURCES / 2, "%s: the sources are lamps' and stoves' (%d lamps by one)" % [path.get_file(), near])
 		# The undertaker's two stoves (his cookstove, the glue stove) are sources at full smoke.
 		if path == UNDERTAKER:
-			for at: Vector3 in [Vector3(5.6, 0.0, 14.6), Vector3(8.9, 0.0, 11.3)]:
+			for at: Vector3 in [Vector3(5.0, 0.0, 14.6), Vector3(6.9, 0.0, 11.3)]:
 				var found := false
 				for s: Vector4 in c.sources:
 					found = found or (Vector2(s.x, s.z).distance_to(Vector2(at.x, at.z)) < 0.05 and s.w >= 1.0)

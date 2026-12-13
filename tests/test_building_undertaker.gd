@@ -83,30 +83,25 @@ func test_what_the_undertakers_costs_to_draw() -> void:
 	check(true, "counted")
 
 
-## The cellar is rooms of members (#1141): its stone walls and flags, its two plank walls, the ice
-## room's thick door, and a lamp each room on its level (#824), as every room upstairs has.
+## The cellar is members (#1141): its stone walls and flags and its posts, one open room since #1857 (Sean's plan
+## B: a body carried round its table), and a lamp each room on its level (#824), as every room upstairs has.
 func test_the_cellar_is_rooms_and_every_room_is_lit() -> void:
 	var b = lab.building
 	var spec: Dictionary = lab.spec
 	var sid := String(b.structure_id) + "/"
-	var counts := {"flag": 0, "cel_cross": 0, "cel_ice": 0, "post": 0}
-	var ice_leaf: StructureMember = null
+	var counts := {"flag": 0, "post": 0, "plank wall": 0}
 	for m: StructureMember in b.get_members():
 		var id := String(m.member_id).trim_prefix(sid)
 		if id.begins_with("cellar/flag/"):
 			counts.flag += 1
 		elif id.begins_with("cellar/post/"):
 			counts.post += 1
-		elif id.begins_with("cel_cross/"):
-			counts.cel_cross += 1
-		elif id.begins_with("cel_ice/"):
-			counts.cel_ice += 1
-			if m.kind == &"door":
-				ice_leaf = m
+		elif id.begins_with("cel_"):
+			counts["plank wall"] += 1
 	print("  cellar: %s" % [counts])
-	for k: String in counts:
-		check(int(counts[k]) > (2 if k == "post" else 10), "the cellar's %s (%d)" % [k, counts[k]])
-	check(ice_leaf != null and ice_leaf.size[ice_leaf.size.min_axis_index()] > 0.08, "the ice room's door is thick")
+	check(int(counts.flag) > 10, "the cellar's flags (%d)" % counts.flag)
+	check(int(counts.post) >= 2, "the cellar's posts, one under each girder abreast of the table (%d; #1897)" % counts.post)
+	check(int(counts["plank wall"]) == 0, "one open room: no plank walls (%d)" % counts["plank wall"])
 	var lit := {}
 	for lamp: OilLamp in b.lamps:
 		var at: Vector3 = b.to_local(lamp.global_position)
@@ -155,9 +150,9 @@ func test_the_bulkhead_is_open_and_its_steps_go_down() -> void:
 
 
 ## A man walks (Waypoints' own test of a step: no step up he can't take, room for his body) from the
-## workroom down the stair into the coffin store, into the embalming room and the ice room, back,
-## through the passage and up the bulkhead into the yard, round to the side door's ramp and up it
-## into the workroom again (Sean, #1141: the cellar walkable).
+## workroom through the body room's door, down the stair along the alley wall into the cellar, all round the
+## embalming table (#1857, plan B: one room), through the passage and up the bulkhead into the yard, round to
+## the side door's ramp and up it into the workroom again (Sean, #1141: the cellar walkable).
 func test_a_man_walks_down_into_the_cellar_and_up_the_bulkhead() -> void:
 	var b = lab.building
 	var spec: Dictionary = lab.spec
@@ -169,12 +164,13 @@ func test_a_man_walks_down_into_the_cellar_and_up_the_bulkhead() -> void:
 	var yard := float(bk.grade)
 	var ramp_z := float(spec.side_ramp.at)
 	# [x, the floor he's on (a guess the foot is found from), z]
-	var route: Array = [Vector3(1.5, g, 9.8), Vector3(3.2, g, 9.8), Vector3(6.3, c, 9.8), Vector3(6.6, c, 10.6), Vector3(5.07, c, 10.6),
-			Vector3(5.07, c, 11.7), Vector3(4.0, c, 12.45), Vector3(2.6, c, 12.45), Vector3(4.0, c, 12.45), Vector3(5.07, c, 11.7), Vector3(5.07, c, 10.65),
-			Vector3(6.9, c, 10.65), Vector3(6.9, c, 8.4), Vector3(1.2, c, 8.4), Vector3(1.2, c, bz), Vector3(0.2, c, bz), Vector3(-0.5, c, bz), Vector3(-float(bk.out) - 0.6, yard, bz),
-			Vector3(-float(spec.side_ramp.run) - 1.0, yard + 0.05, ramp_z), Vector3(0.8, g, ramp_z)]
-	var names := ["workroom", "the stair's head", "the stair's foot", "coffin store", "the embalming door", "embalming room", "the ice door",
-			"ice room", "the ice door", "embalming room", "coffin store", "the store's east end", "past the posts", "the store's west end", "the passage", "the foundation", "the bulkhead's foot", "the yard",
+	var route: Array = [Vector3(5.0, g, 10.0), Vector3(5.0, g, 7.1), Vector3(6.9, g, 7.1), Vector3(8.8, g, 7.1), Vector3(11.34, g, 7.3), Vector3(11.34, g, 7.9),
+			Vector3(11.34, c, 11.2), Vector3(9.4, c, 11.2), Vector3(9.4, c, 13.3), Vector3(2.4, c, 13.3), Vector3(2.4, c, 9.7), Vector3(9.4, c, 9.7), Vector3(2.4, c, 9.7),
+			Vector3(2.4, c, bz), Vector3(1.2, c, bz), Vector3(0.2, c, bz), Vector3(-0.5, c, bz), Vector3(-float(bk.out) - 0.6, yard, bz),
+			Vector3(-float(bk.out) - 0.6, yard, 11.5), Vector3(-float(spec.side_ramp.run) - 1.0, yard + 0.05, ramp_z), Vector3(0.8, g, ramp_z)]
+	var names := ["workroom", "the workroom's front", "the body room's door", "the body room", "by the alley wall", "the stair's head",
+			"the stair's foot", "past the pump", "behind the table", "the cooling board", "the ice bin", "before the table", "the ice bin",
+			"the bulkhead's line", "the passage", "the foundation", "the bulkhead's foot", "the yard", "clear of the shed's corner",
 			"the ramp's foot", "workroom"]
 	var feet := func(p: Vector3) -> Vector3:
 		var at: Vector3 = b.to_global(p)
@@ -192,9 +188,116 @@ func test_a_man_walks_down_into_the_cellar_and_up_the_bulkhead() -> void:
 				bad.append("%s -> %s at %d/%d (%s to %s)" % [names[i], names[i + 1], k, n, b.to_local(prev).snappedf(0.01), b.to_local(here).snappedf(0.01)])
 				break
 			prev = here
-	var down: Vector3 = b.to_local(feet.call(route[3]))
+	var down: Vector3 = b.to_local(feet.call(route[7]))
 	check(absf(down.y - c) < 0.05, "down in the cellar on its flags (%.2f)" % down.y)
 	check(bad.is_empty(), "walked every stretch: %s" % [bad])
+
+
+## Sean's room in the embalming cellar (#1897), measured as built (the members and the props): a body on its board
+## between two men comes from the hearse down the bulkhead's steps (its slide), through the passage and along the way
+## in to abreast of the embalming table in a way 0.9 m wide (0.15 m each side of the 0.6 m board and the men), 1.8 m
+## high over its treads and flags; 0.6 m stands clear along both the table's long sides (one side to work at, the
+## other the way in); a coffin goes from beside the table to under the trap in a way 0.8 m wide. Fails if any of them
+## shrinks (experiments/building_lab/undertaker/replan/walkthrough.py rehearses the same moments in plan).
+func test_a_body_is_carried_in_by_the_bulkhead_and_the_table_has_room() -> void:
+	var b = lab.building
+	var spec: Dictionary = lab.spec
+	var space: PhysicsDirectSpaceState3D = b.get_world_3d().direct_space_state
+	var c := float(spec.levels.cellar.top)
+	var bk: Dictionary = spec.bulkhead
+	var bz := (float(bk.z[0]) + float(bk.z[1])) * 0.5
+	var table: Dictionary = {}
+	for e: Dictionary in spec.dressing.batches.U1:
+		if e.id == "embalming_table":
+			table = e
+	var tx := float(table.at[0])
+	var tz := float(table.at[2])
+	var trap: Array = []
+	for o: Dictionary in spec.floors[0].openings:
+		if o.id == "trap":
+			trap = o.rect
+	var trap_x := (float(trap[0]) + float(trap[2])) * 0.5
+	# What a box in the building's axes (centre and size in its space; its bottom `lift` over the treads or flags
+	# found under its middle) touches: the world and loose things, not the walkers' ramps.
+	var touches := func(at: Vector3, size: Vector3, lift: float) -> Array:
+		var g: Vector3 = b.to_global(Vector3(at.x, at.y + 1.0, at.z))
+		var foot := Waypoints._foot_height(space, g, g.y + 0.2, g.y - 3.0, [])
+		var floor_y: float = b.to_local(Vector3(g.x, foot, g.z)).y if foot != -INF else at.y
+		var box := BoxShape3D.new()
+		box.size = size
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = box
+		q.collision_mask = Layers.WORLD | Layers.DEBRIS
+		q.transform = Transform3D(b.global_transform.basis, b.to_global(Vector3(at.x, floor_y + lift + size.y * 0.5, at.z)))
+		var out := []
+		for h: Dictionary in space.intersect_shape(q, 8):
+			var n: Node = h.collider
+			out.append(String(n.name) if not n is StructureMember else String((n as StructureMember).member_id))
+		return out
+	# A way: slices 0.25 m long along its line, `wide` across, 1.8 m high from 0.1 m over its floor.
+	var way := func(name: String, pts: Array, wide: float, ignore: Array) -> Array:
+		var bad := []
+		for i in pts.size() - 1:
+			var a: Vector3 = pts[i]
+			var e: Vector3 = pts[i + 1]
+			var along := Vector2(e.x - a.x, e.z - a.z)
+			var n := maxi(1, ceili(along.length() / 0.25))
+			for k in n + 1:
+				var p := a.lerp(e, float(k) / n)
+				var size := Vector3(0.25, 1.7, wide) if absf(along.x) > absf(along.y) else Vector3(wide, 1.7, 0.25)
+				for hit: String in touches.call(p, size, 0.1):
+					if not ignore.any(func(s: String) -> bool: return hit.contains(s)):
+						bad.append("%s at %s: %s" % [name, p.snappedf(0.01), hit])
+		return bad
+	var bad := []
+	var out := float(bk.out)
+	# The body: from the areaway's top, down its steps and the passage, along the way in to the table's far end.
+	bad += way.call("the body's way", [Vector3(-out + 0.2, c, bz), Vector3(tx + 1.55, c, bz)], 0.9, ["bulkhead/stair/"])
+	# Room to work: 0.6 m clear along both long sides of the table, its length (the table and its pail beneath it apart).
+	var half := 0.88
+	for side: float in [-1.0, 1.0]:
+		for k in 8:
+			var x := tx - half + (2.0 * half) * (float(k) + 0.5) / 8.0
+			for hit: String in touches.call(Vector3(x, c, tz + side * (0.27 + 0.31)), Vector3(2.0 * half / 8.0, 1.7, 0.6), 0.1):
+				if not hit.contains("embalming_table") and not hit.contains("pail"):
+					bad.append("the table's %s side at x %.2f: %s" % ["south" if side < 0.0 else "north", x, hit])
+	# A coffin: from beside the table along the way in and round to under the trap.
+	bad += way.call("the coffin's way", [Vector3(tx, c, bz), Vector3(trap_x, c, bz), Vector3(trap_x, c, (float(trap[1]) + float(trap[3])) * 0.5)], 0.8, [])
+	check(bad.is_empty(), "the body's way 0.9 m wide, the table's sides 0.6 m clear, the coffin's way 0.8 m: %s" % [bad.slice(0, 8)])
+
+
+## #1897 (Sean: "no props floating or through walls"): every prop the spec dresses the building with stays where it is
+## put: the standing ones footed (none loose, none dropped, none of their members fallen), the hung ones on their nails or
+## hook (the jib over the trap, the cellar's pipe and vent, the lantern over the table), none moved more than 3 cm once the
+## building has settled (but a set-down of up to 6 cm onto what's under it, or up out of it). It caught the window's coffins tilted up
+## (they went over) and coffins over coffins on the racks (they sank through the bearers onto the lids below).
+func test_every_dressed_prop_stays_where_it_is_put() -> void:
+	var b: Structure = lab.building
+	var at := {}
+	for batch: String in b.dressed:
+		for id: String in b.dressed[batch]:
+			var n: Node3D = b.dressed[batch][id]
+			if is_instance_valid(n):
+				at[batch + "/" + id] = [n, n.global_position]
+	check(at.size() > 90, "the building is dressed (%d props)" % at.size())
+	await physics_frames(KitProp.SETTLE_FRAMES * 3 + 60)
+	var bad: Array = []
+	for k: String in at:
+		var n: Node3D = at[k][0]
+		if not is_instance_valid(n):
+			bad.append("%s gone" % k)
+			continue
+		# (set down onto what's under it, or up out of it, a few cm, as the game puts any prop down: the hearse on the yard's dirt)
+		var d: Vector3 = n.global_position - at[k][1]
+		if Vector2(d.x, d.z).length() > 0.03 or absf(d.y) > 0.06:
+			bad.append("%s moved %s" % [k, d])
+		if n is KitProp and (n as KitProp).loose:
+			bad.append("%s loose" % k)
+		if n is KitProp:
+			for m: StructureMember in (n as KitProp).get_members():
+				if m.broken:
+					bad.append("%s: %s fell" % [k, m.member_id])
+	check(bad.is_empty(), "every dressed prop stays put: %s" % [bad.slice(0, 12)])
 
 
 ## The yard (#1171): the hearse shed stands at its back with its stall, its doors open; the wagon
@@ -217,7 +320,7 @@ func test_the_yard_has_its_hearse_shed_and_gate() -> void:
 
 ## The cellar's old blood by the building's past (#1187, PastStains): laid from the spec's `past` through
 ## Blood (dried splats) and FloorMarks (stains soaked in) round the table, its pail, the cooling board,
-## down the stair and the carrying path, on the plank wall behind the table and in the ice room's melt;
+## down the stair and the carrying path, on the back wall behind the table and in the cooler's melt;
 ## dark and dry, the same every build, scrubbed off by a mop or a rag, and kept from Blood's cap.
 func test_the_cellar_is_stained_by_its_years_of_embalming() -> void:
 	var b = lab.building
@@ -257,7 +360,7 @@ func test_the_cellar_is_stained_by_its_years_of_embalming() -> void:
 		var up := d.global_basis.y.normalized().dot(Vector3.UP)
 		if up < 0.5:
 			where.wall += 1
-		elif p.y > flags + 0.1 and p.y < float(lab.spec.levels.ground.top) and p.x < 6.2 and p.z > 9.3 and p.z < 10.3:
+		elif p.y > flags + 0.1 and p.y < float(lab.spec.levels.ground.top) and p.x > 10.8 and p.z > 8.0 and p.z < 10.9:
 			where.stair += 1
 		elif p.y > flags + 0.6 and Vector2(p.x - t.x, p.z - t.z).length() < 1.0:
 			where.top += 1
@@ -278,8 +381,8 @@ func test_the_cellar_is_stained_by_its_years_of_embalming() -> void:
 	at_pail.y = b.to_global(Vector3(0, flags, 0)).y
 	var stain0 := float(fm.mess(at_pail, 0.35).stain)
 	check(stain0 > 20.0, "the flags round the pail soaked dark (%.0f ml)" % stain0)
-	var ice_door: Vector3 = b.to_global(Vector3(3.25, flags, 12.55))
-	check(float(fm.mess(ice_door, 0.3).stain) > 0.5, "the ice room's melt run under its door")
+	var melt: Vector3 = b.to_global(Vector3(1.5, flags, 12.7))
+	check(float(fm.mess(melt, 0.3).stain) > 0.5, "the cooler's melt run across the flags")
 	# The same every build.
 	var sig := func(n: Node) -> Array:
 		var out := []
@@ -322,10 +425,10 @@ func test_the_cellar_is_stained_by_its_years_of_embalming() -> void:
 
 
 ## #1707 (Sean, 2026-12-08): the workroom's walls in wide boards of mixed widths, 6-12 in, no two neighbours
-## alike, one board a member (SpecBuilding._next_board_w); the lumber room's partition in them too.
+## alike, one board a member (SpecBuilding._next_board_w); the body room's wall in them too (#1857).
 func test_the_workrooms_boards_are_mixed_widths() -> void:
 	var b: Structure = lab.building
-	for wall: String in ["alley/in_ground/s1", "work_lumber/p", "work_lumber/m"]:
+	for wall: String in ["alley/in_ground/s1", "body_e/p"]:
 		var ws: Array[float] = []
 		for i in 40:
 			var m := b.get_member(StringName("%s/%s/board/%03d_0" % [b.structure_id, wall, i]))
@@ -348,7 +451,7 @@ func test_the_workrooms_boards_are_mixed_widths() -> void:
 
 ## #1794: a window whose drapes are drawn (`drawn`, the share of its sky they keep out) lets that much less into its room
 ## (RoomLight sizes its opening's spot and the room's fill by `area`): the viewing room's two windows nearly shut, the
-## showroom's a third (its blinds), the workroom's open.
+## showroom's alley window a third (its blind), its street windows and the workroom's open (#1857: plan B's places).
 func test_drawn_drapes_let_in_their_open_share() -> void:
 	var seen := {}
 	for o: Dictionary in lab.building.light_openings():
@@ -358,10 +461,7 @@ func test_drawn_drapes_let_in_their_open_share() -> void:
 		var key := "%s@%.2f" % [o.wall, r.get_center().x]
 		seen[key] = float(o.get("area", r.get_area())) / r.get_area()
 	print("  window shares: %s" % seen)
-	var want := {"front@1.65": 0.15, "front@7.95": 1.0, "left@2.75": 0.15, "left@7.00": 1.0}
+	var want := {"front@2.15": 0.15, "front@5.25": 1.0, "front@10.25": 1.0, "left@3.00": 0.15, "left@7.80": 1.0, "right@3.00": 0.7}
 	for k: String in want:
-		var found := -1.0
-		for s: String in seen:
-			if s.get_slice("@", 1) == k.get_slice("@", 1) and (k.begins_with("front") == s.begins_with("front")):
-				found = seen[s]
+		var found := float(seen.get(k, -1.0))
 		check(absf(found - float(want[k])) < 0.01, "%s lets in %.2f of its sky (%.2f)" % [k, want[k], found])

@@ -1,0 +1,281 @@
+{
+  "_doc": "Stood up on its foot for the window (#1897; Sean, #1864), its lid to the street: A rectangular casket, closed (#1181; the new fashion of the 1880s, Habenstein and Lamers): covered in black broadcloth (#1709: its nap's sheen, silver-headed tacks in rows and a silvered braid, the plate raised on its bed), 2.00 m by 0.56, 0.44 deep, a lid with a raised moulded panel, three silvered bar handles a side. 6 physics bodies. Written by tools/props/undertaker.py.",
+  "id": "coffin_rect_upright",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "walnut",
+  "splits_below": 0.5,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "base",
+      "kind": "furniture_frame",
+      "size": [
+        2.0,
+        0.022,
+        0.56
+      ],
+      "at": [
+        0.011,
+        1.022,
+        0.0
+      ],
+      "look": "pbr:coffin_rect",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rect",
+        "part": "Base",
+        "rot": [
+          -0.0,
+          0.0,
+          -90.0
+        ],
+        "at": [
+          0.0,
+          1.022,
+          0.0
+        ]
+      },
+      "rot": [
+        -0.0,
+        0.0,
+        -90.0
+      ]
+    },
+    {
+      "id": "wall0",
+      "kind": "post",
+      "size": [
+        2.022,
+        0.44,
+        0.022
+      ],
+      "at": [
+        0.242,
+        1.022,
+        -0.28
+      ],
+      "rot": [
+        -0.0,
+        0.0,
+        -90.0
+      ],
+      "look": "pbr:coffin_rect",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rect",
+        "part": "Wall0",
+        "rot": [
+          -0.0,
+          0.0,
+          -90.0
+        ],
+        "at": [
+          0.0,
+          1.022,
+          0.0
+        ]
+      },
+      "dress": [
+        {
+          "look": "pbr:coffin_rect",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_rect",
+            "part": "Handles",
+            "rot": [
+              -0.0,
+              0.0,
+              -90.0
+            ],
+            "at": [
+              0.0,
+              1.022,
+              0.0
+            ]
+          }
+        },
+        {
+          "look": "pbr:coffin_rect",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_rect",
+            "part": "Tacks",
+            "rot": [
+              -0.0,
+              0.0,
+              -90.0
+            ],
+            "at": [
+              0.0,
+              1.022,
+              0.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wall1",
+      "kind": "post",
+      "size": [
+        0.582,
+        0.44,
+        0.022
+      ],
+      "at": [
+        0.242,
+        0.022,
+        0.0
+      ],
+      "rot": [
+        -90.0,
+        -90.0,
+        0.0
+      ],
+      "look": "pbr:coffin_rect",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rect",
+        "part": "Wall1",
+        "rot": [
+          -0.0,
+          0.0,
+          -90.0
+        ],
+        "at": [
+          0.0,
+          1.022,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "wall2",
+      "kind": "post",
+      "size": [
+        2.022,
+        0.44,
+        0.022
+      ],
+      "at": [
+        0.242,
+        1.022,
+        0.28
+      ],
+      "rot": [
+        -0.0,
+        180.0,
+        90.0
+      ],
+      "look": "pbr:coffin_rect",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rect",
+        "part": "Wall2",
+        "rot": [
+          -0.0,
+          0.0,
+          -90.0
+        ],
+        "at": [
+          0.0,
+          1.022,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "wall3",
+      "kind": "furniture_frame",
+      "size": [
+        0.582,
+        0.44,
+        0.022
+      ],
+      "at": [
+        0.242,
+        2.022,
+        0.0
+      ],
+      "rot": [
+        90.0,
+        90.0,
+        0.0
+      ],
+      "look": "pbr:coffin_rect",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rect",
+        "part": "Wall3",
+        "rot": [
+          -0.0,
+          0.0,
+          -90.0
+        ],
+        "at": [
+          0.0,
+          1.022,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "lid",
+      "kind": "post",
+      "size": [
+        2.04,
+        0.026,
+        0.6
+      ],
+      "at": [
+        0.475,
+        1.022,
+        0.0
+      ],
+      "look": "pbr:coffin_rect",
+      "draw": {
+        "shape": "mesh",
+        "model": "coffin_rect",
+        "part": "Lid",
+        "rot": [
+          -0.0,
+          0.0,
+          -90.0
+        ],
+        "at": [
+          0.0,
+          1.022,
+          0.0
+        ]
+      },
+      "dress": [
+        {
+          "look": "pbr:coffin_rect",
+          "draw": {
+            "shape": "mesh",
+            "model": "coffin_rect",
+            "part": "Plate",
+            "rot": [
+              -0.0,
+              0.0,
+              -90.0
+            ],
+            "at": [
+              0.0,
+              1.022,
+              0.0
+            ]
+          }
+        }
+      ],
+      "rot": [
+        -0.0,
+        0.0,
+        -90.0
+      ]
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

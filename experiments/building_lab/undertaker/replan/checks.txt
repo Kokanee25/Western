@@ -1,0 +1,30 @@
+== Now (built): 32 x 50 ft
+lot: the lot as it is
+(as built: parlour 3.05 x 5.3 m; showroom 6.3 x 5.3 less the office 2.95 x 2.4; hatch in the walk by the lumber arch, the side door and his room's door; cellar three rooms)
+
+== A: same lot, 6 ft deeper (32 x 56 ft)
+lot: the back wall 1.83 m nearer the back lot (its step ends 17.97 of the lot's 18); yard, shed, gate as they are
+ground: 36 capsule stops, all clear
+cellar: 13 capsule stops, all clear
+viewing room 4.05 x 6.50 m; the coffin's walk all round: 1.15 m (want >= 0.9)
+showroom 5.40 x 6.50 m = 35.1 m2: 5 coffins on trestles + 3 upright in the window
+trap 2.20 x 0.90 m: clear round it 1.00 m, the nearest door 1.15 m away
+cellar 8.81 x 8.53 m = 75 m2, one room; round the embalming table 1.74 m
+
+== B: 8 ft wider into the yard (40 x 50 ft)
+lot: the east wall 2.44 m into the yard: the yard 9.8 m wide (was 12.2); the bulkhead, ramp and gate move east with it, the hearse shed narrowed to 5 m
+ground: 32 capsule stops, all clear
+cellar: 12 capsule stops, all clear
+viewing room 4.45 x 6.10 m; the coffin's walk all round: 1.25 m (want >= 0.9)
+showroom 7.44 x 6.10 m = 45.4 m2: 6 coffins on trestles + 3 upright in the window
+trap 0.90 x 2.20 m: clear round it 0.90 m, the nearest door 1.67 m away
+cellar 11.25 x 6.70 m = 75 m2, one room; round the embalming table 1.87 m
+
+== C: the same 32 x 50 ft, re-cut
+lot: nothing moves; the lumber room goes to the loft and the hearse shed, his room shrinks to 3.5 x 4 m
+ground: 36 capsule stops, all clear
+cellar: 12 capsule stops, all clear
+viewing room 4.05 x 6.90 m; the coffin's walk all round: 1.15 m (want >= 0.9)
+showroom 5.40 x 6.90 m = 37.3 m2: 5 coffins on trestles + 3 upright in the window
+trap 0.85 x 2.20 m: clear round it 0.90 m, the nearest door 1.15 m away
+cellar 8.81 x 6.70 m = 59 m2, one room; round the embalming table 1.83 m

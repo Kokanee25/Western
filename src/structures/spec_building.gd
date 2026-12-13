@@ -78,7 +78,12 @@ func add_member(id_path: String, kind: StringName, wood: StringName, size: Vecto
 # --- the support ladder in bands ------------------------------------------------------------------
 
 func _tier(m: StructureMember) -> int:
-	return StructureMember.tier_of(m.kind) + 10 * maxi(m.band, 0)
+	# (Four rungs a tier, so a floor opening's framing sits between the joists and the boards (#1857): its
+	# headers on the trimmers, its tails on the headers, the boards on the tails as on any joist.)
+	var t := StructureMember.tier_of(m.kind) * 4
+	if m.has_meta(&"sub_tier"):
+		t = StructureMember.tier_of(&"joist") * 4 + int(m.get_meta(&"sub_tier"))
+	return t + 40 * maxi(m.band, 0)
 
 
 func _place_in_stack(m: StructureMember, box: AABB) -> void:
@@ -190,6 +195,7 @@ func build() -> void:
 	_upper_floors()
 	stairwork._balconies()
 	stairwork._gallery_rails()
+	stairwork._well_rails()
 	band = 4
 	_partitions("upper", 4)
 	_arches("upper")
@@ -1130,7 +1136,15 @@ func _floor(f: Dictionary, breaks: Array) -> void:
 				var ol0 := float(orr[1]) if along_z else float(orr[0])
 				var ol1 := float(orr[3]) if along_z else float(orr[2])
 				if q > oa0 and q < oa1 and ol0 < s1 and ol1 > s0:
-					parts = [[s0, ol0 - float(js[0]) * 0.5], [ol1 + float(js[0]) * 0.5, s1]]
+					# (cut out of every part it crosses: two openings in one bay, #1857's trap and stair)
+					var nxt: Array = []
+					for pr0: Array in parts:
+						if ol0 >= float(pr0[1]) or ol1 <= float(pr0[0]):
+							nxt.append(pr0)
+							continue
+						nxt.append([float(pr0[0]), ol0 - float(js[0]) * 0.5])
+						nxt.append([ol1 + float(js[0]) * 0.5, float(pr0[1])])
+					parts = nxt
 			for pr: Array in parts:
 				if float(pr[1]) - float(pr[0]) < 0.1:
 					continue
@@ -1146,7 +1160,9 @@ func _floor(f: Dictionary, breaks: Array) -> void:
 					size = Vector3(size.z, size.y, size.x)
 					c = Vector3(c.z, c.y, c.x)
 				# A joist cut short at an opening rests on its header (a tail: hung on it).
-				add_member("%s/joist/%03d" % [id, n], &"rafter" if cut else &"joist", &"framing", size, c)
+				var jm := add_member("%s/joist/%03d" % [id, n], &"rafter" if cut else &"joist", &"framing", size, c)
+				if cut:
+					jm.set_meta(&"sub_tier", 2)  # on its header; the boards on it
 				n += 1
 	# Solid blocking between the joists along a bearing wall's line over their support (#1220, the hotel's
 	# 28 ft wall: its studs stand on boards over blocks, not on a board spanning between two joists).
@@ -1206,14 +1222,16 @@ func _floor(f: Dictionary, breaks: Array) -> void:
 			if not along_z:
 				size = Vector3(size.z, size.y, size.x)
 				c = Vector3(c.z, c.y, c.x)
-			add_member("%s/%s/header_%d" % [id, o.id, e], &"beam", &"framing", size, c)
+			add_member("%s/%s/header_%d" % [id, o.id, e], &"beam", &"framing", size, c).set_meta(&"sub_tier", 1)
 		# The trap's leaves, hinged on its +x side and folded back flat on the floor.
 		var leaves := int(o.get("hatch", 0))
 		var ow := float(orr[2]) - float(orr[0])
 		var ol := float(orr[3]) - float(orr[1])
+		# `shut` (#1857, the undertaker's trap): the leaves laid in the opening, flush with the boards, on its headers.
+		var shut := bool(o.get("shut", false))
 		for k in leaves:
 			var ll := ol / leaves - 0.02
-			var c := Vector3(float(orr[2]) + ow * 0.5 + 0.01, top + 0.02, float(orr[1]) + (ll + 0.02) * (k + 0.5))
+			var c := Vector3((float(orr[0]) + float(orr[2])) * 0.5 if shut else float(orr[2]) + ow * 0.5 + 0.01, top - 0.02 if shut else top + 0.02, float(orr[1]) + (ll + 0.02) * (k + 0.5))
 			add_member("%s/%s/leaf_%d" % [id, o.id, k], &"door", &"floor", Vector3(ow - 0.02, 0.04, ll), c)
 		# A skylight over it (#1226, the hotel's over the grand stair: `skylight` its curb's height): a plank curb
 		# on the headers and trimmers round it, a frame of bars and the glass laid on it.
@@ -2459,6 +2477,20 @@ func _shed(o: Dictionary) -> void:
 			var s := (k + 0.5) * rl / nb - 0.15
 			var c := Vector3(cx + sg * (s * cos(ang)), ridge_y + 0.09 - s * sin(ang), (z0 + z1) * 0.5)
 			add_member("%s/roof_%d_%02d" % [id, side, k], &"roof_board", wood, Vector3(rl / nb - 0.004, 0.022, z1 - z0 + 0.5), c, rb)
+	# Barge boards up each gable's rakes, outside its boards, their top under the roof boards (#1897's blind review:
+	# the gable boards are cut square, a step each, and the sky showed in the triangles between them and the roof).
+	# (`barge`: the undertaker's; the jail's shed keeps its approved look till its own pass)
+	var bh := bw * tan(ang) + 0.08
+	for side in (2 if o.get("barge", false) else 0):
+		var sg := -1.0 if side == 0 else 1.0
+		var rb := Basis(Vector3.BACK, -sg * ang)
+		var dn := rb * Vector3.DOWN
+		var s := (half + 0.1) * 0.5
+		var top := Vector3(cx + sg * s, ridge_y + 0.078 - s * tan(ang), 0.0)
+		for end in 2:
+			var c := top + dn * bh * 0.5
+			c.z = z0 - 0.073 if end == 0 else z1 + 0.073
+			add_member("%s/barge_%d_%d" % [id, side, end], &"trim", wood, Vector3((half + 0.1) / cos(ang), bh, 0.022), c, rb)
 	# The stall: a plank side on two posts, a manger at its head (Harlan's).
 	var st: Dictionary = o.get("stall", {})
 	if not st.is_empty():

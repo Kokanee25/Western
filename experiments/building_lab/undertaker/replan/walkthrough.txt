@@ -1,0 +1,28 @@
+#1857 plan B: the moments rehearsed in plan (walkthrough.py; the spec as built)
+a bearer 0.50 m wide, a man walking 0.60 m; a body on a board 2.6 x 0.6 m between two men, a coffin 2.7 x 0.7 m
+
+1. A body from the hearse down the bulkhead
+  ok      down the bulkhead's slide, through its passage and straight along the way in to abreast of the table (0.15 m each side: a 0.9 m way): least clearance 0.20 m (the bulkhead's cheek, at x -3.5 z 13.3)
+2. Onto the embalming table
+  ok      set across onto the table from beside it: least clearance 0.46 m (a post, at x 6.1 z 12.2)
+3. Room to work at the table
+  ok      its south side, where he works, 0.6 m clear: least clearance 0.12 m (pail, at x 6.1 z 11.6)
+  ok      its north side, the way in, 0.6 m clear: least clearance 0.12 m (pail, at x 6.1 z 12.7)
+  ok      round the table: least clearance 0.05 m (a post, at x 4.8 z 11.5)
+4. A coffin up through the trap
+  ok      coffined beside the table, carried along the way in and round to under the trap: least clearance 0.40 m (embalming_table, at x 8.1 z 12.7)
+  ok      hoisted up through the trap: least clearance 0.11 m (the trap's opening, at x 9.3 z 9.3)
+5. Up to the viewing room
+  ok      a coffin hoisted up through the trap, slid over beside it, through the body room's door into the showroom, into the viewing room: least clearance 0.09 m (view_w's leaf, at x 6.3 z 2.6)
+6. A coffin out to the hearse
+  ok      off the bier, out of the viewing room, through the showroom and out of the street doors: least clearance 0.09 m (view_w's leaf, at x 3.1 z 2.6)
+7. A family in the viewing room
+  ok      in at the street doors, to the viewing room's door: least clearance 0.14 m (view_w's leaf, at x 4.9 z 2.6)
+  ok      round the coffin: least clearance 0.05 m (bier, at x 0.8 z 2.2)
+  ok      to a chair in the rows: least clearance 0.12 m (row1_2, at x 1.6 z 4.3)
+8. A customer in the showroom
+  ok      in at the street doors, along the coffins on show, to the window: least clearance 0.11 m (display_3, at x 10.3 z 2.7)
+  ok      to his desk, and out: least clearance 0.11 m (display_3, at x 10.3 z 4.1)
+9. Down the stair and round the table
+  ok      the stair's head: least clearance 0.08 m (slings, at x 10.2 z 7.2)
+  ok      from the stair's foot to the bulkhead: least clearance 0.08 m (the cellar's wall, at x 11.3 z 11.2)

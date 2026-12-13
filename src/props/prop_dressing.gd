@@ -15,6 +15,7 @@ extends RefCounted
 ##   `row`        {kits, count, step, skip, jitter, variants}: a row along `step` from `at`, the kits in
 ##                turn (a shelf of bottles), `skip` leaving gaps, each set down a little off by its id;
 ##                `variants` in turn as the kits are (a row of bottles' brands, #1222);
+##   `tilt`       degrees about its own z after `facing` (a coffin stood up on its foot, #1857);
 ##   `variant`    a glass prop's variant (which of its kit's labels it wears: a brand, #1222), else
 ##                the Nth made's.
 ## Member props (KitProp) get the building's structure id and the entry's (`<building>_dress_<id>`),
@@ -86,7 +87,12 @@ static func place(parent: Node3D, entries: Array, floor_y: float, structure_id :
 		var y := (0.0 if e.has("out") else floor_y) + float(e.at[1]) + float(e.get("lift", 0.0))
 		if e.has("on"):
 			y = float(tops[e.on]) + float(e.get("lift", 0.0))
-		node.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(e.get("facing", 0.0)))), Vector3(e.at[0], y, e.at[2]))
+		# `tilt` (#1857, the undertaker's window: coffins stood up on their feet): degrees about the prop's own z after its
+		# facing, its +x end up (its `at` y lifted by the spec so its foot is on the floor).
+		var basis := Basis(Vector3.UP, deg_to_rad(float(e.get("facing", 0.0))))
+		if e.has("tilt"):
+			basis = basis * Basis(Vector3.BACK, deg_to_rad(float(e.tilt)))
+		node.transform = Transform3D(basis, Vector3(e.at[0], y, e.at[2]))
 		parent.add_child(node)
 		if e.has("open") and node.has_method(&"open_hinge"):
 			node.call_deferred(&"open_hinge", String(e.open))

@@ -1,0 +1,93 @@
+{
+  "_doc": "The plank slide (#1897, Sean's B2: the body from the hearse straight down the bulkhead to the embalming table): two 12 ft pine planks, 10 in by 2, cleated a board's width apart on three cross cleats under them, worn smooth on top where the boards run; laid down the areaway's steps when a body comes, and stowed flat in the yard beside it between times. 5 physics bodies. Written by tools/props/undertaker.py.",
+  "id": "plank_slide",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "weathered_pine",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "cleat0",
+      "kind": "post",
+      "size": [
+        0.08,
+        0.03,
+        0.8
+      ],
+      "at": [
+        -1.3,
+        0.015,
+        0.0
+      ],
+      "wood": "weathered_pine",
+      "look": "wood:framing"
+    },
+    {
+      "id": "cleat1",
+      "kind": "post",
+      "size": [
+        0.08,
+        0.03,
+        0.8
+      ],
+      "at": [
+        0.0,
+        0.015,
+        0.0
+      ],
+      "wood": "weathered_pine",
+      "look": "wood:framing"
+    },
+    {
+      "id": "cleat2",
+      "kind": "post",
+      "size": [
+        0.08,
+        0.03,
+        0.8
+      ],
+      "at": [
+        1.3,
+        0.015,
+        0.0
+      ],
+      "wood": "weathered_pine",
+      "look": "wood:framing"
+    },
+    {
+      "id": "plank_a",
+      "kind": "furniture_top",
+      "size": [
+        3.0,
+        0.045,
+        0.25
+      ],
+      "at": [
+        0.0,
+        0.0525,
+        -0.275
+      ],
+      "wood": "weathered_pine",
+      "look": "wood:framing"
+    },
+    {
+      "id": "plank_b",
+      "kind": "furniture_top",
+      "size": [
+        3.0,
+        0.045,
+        0.25
+      ],
+      "at": [
+        0.0,
+        0.0525,
+        0.275
+      ],
+      "wood": "weathered_pine",
+      "look": "wood:framing"
+    }
+  ],
+  "factory": "tools/props/undertaker.py"
+}

@@ -11,9 +11,10 @@ const STANDING := [&"coffin_hex", &"coffin_hex_open", &"coffin_lid", &"coffin_re
 		&"melt_sawdust", &"shavings", &"lids_leaning", &"flower_stand", &"mourning_card",
 		&"price_board", &"linen_pile", &"coffin_half", &"boards_leaning", &"coffin_carcass",
 		&"shavings_drift", &"saw_horse", &"broom", &"coffin_bench",
-		&"candle_stand", &"settee", &"catalogue_stand", &"card_case", &"casket_open"]
+		&"candle_stand", &"settee", &"catalogue_stand", &"card_case", &"casket_open", &"floor_drain", &"plank_slide", &"coffin_hex_upright", &"coffin_rect_upright", &"coffin_pine_upright", &"trap_irons"]
 const HUNG := [&"tool_rack", &"hair_wreath", &"crape_mirror", &"harness_rack", &"ice_tools", &"linen_shelf", &"handle_board", &"clamp_rack",
-		&"drapes_drawn_wide", &"drapes_drawn_short", &"drapes_tied_wide", &"drapes_tied_narrow", &"crepe_swag", &"funeral_wreath"]
+		&"drapes_drawn_wide", &"drapes_drawn_short", &"drapes_tied_wide", &"drapes_tied_narrow", &"crepe_swag", &"funeral_wreath",
+		&"cellar_vent", &"water_pipe", &"trap_hoist"]
 var world: Node3D
 
 

@@ -323,6 +323,8 @@ func _kit_lamps(L: Dictionary) -> void:
 		# `side: "out"` on an outer wall (#886, saloon B's walks): on the siding's face, outside.
 		var out: bool = not partition and e.get("side", "") == "out"
 		var face_d := (FalseFrontBuilding.STUD_D * 0.5 + 0.02 if plus else -FalseFrontBuilding.STUD_D * 0.5 - 0.02) if partition else (FalseFrontBuilding.BOARD_T + 0.005 if out else -FalseFrontBuilding.STUD_D - 0.02)
+		# `inset` (#1857, the undertaker's one-room cellar): its back that much further in, on a cellar's stone face.
+		face_d -= float(e.get("inset", 0.0)) * (-1.0 if plus else 1.0)
 		var into := (wall.out as Vector3) if plus or out else -(wall.out as Vector3)
 		var level := String(e.get("level", "ground"))
 		var foot := (bu._lv[level] as float) + (0.08 if level == "cellar" else 0.0) + float(e.height)

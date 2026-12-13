@@ -1,0 +1,185 @@
+{
+  "_doc": "The hoist over the cellar trap (#1897, Sean): a wall jib, as the livery's and the store's: an oak post bolted to the partition's studs, its arm 1.4 m out over the trap's middle on a knee brace, an iron sheave block hung from a strap at its end, the fall made off on a cleat on the post and coiled there: let down through the trap to a coffin's slings and hauled up hand over hand. 2 physics bodies. Hung on its bolts (two nails). Written by tools/props/undertaker.py.",
+  "id": "trap_hoist",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "oak",
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "post",
+      "kind": "post",
+      "size": [
+        0.12,
+        1.0,
+        0.1
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.05
+      ],
+      "wood": "oak",
+      "look": "lib:furniture_oak/few"
+    },
+    {
+      "id": "arm",
+      "kind": "trim",
+      "size": [
+        0.1,
+        0.14,
+        1.42
+      ],
+      "at": [
+        0.0,
+        0.42,
+        0.81
+      ],
+      "wood": "oak",
+      "look": "lib:furniture_oak/few",
+      "dress": [
+        {
+          "look": "lib:furniture_oak/few",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "from": [
+                  0.0,
+                  -0.42,
+                  0.1
+                ],
+                "to": [
+                  0.0,
+                  0.35,
+                  0.881
+                ],
+                "thick": 0.08
+              }
+            ]
+          }
+        },
+        {
+          "look": "prop:iron",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "size": [
+                  0.06,
+                  0.18,
+                  0.12
+                ],
+                "at": [
+                  0.0,
+                  0.26,
+                  1.45
+                ]
+              },
+              {
+                "size": [
+                  0.02,
+                  0.07,
+                  0.04
+                ],
+                "at": [
+                  0.0,
+                  0.14,
+                  1.45
+                ]
+              },
+              {
+                "size": [
+                  0.12,
+                  0.01,
+                  0.06
+                ],
+                "at": [
+                  0.0,
+                  0.495,
+                  1.45
+                ]
+              },
+              {
+                "size": [
+                  0.03,
+                  0.12,
+                  0.05
+                ],
+                "at": [
+                  0.0,
+                  -0.15,
+                  0.13
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "look": "prop:burlap",
+          "draw": {
+            "shape": "boxes",
+            "boxes": [
+              {
+                "from": [
+                  0.0,
+                  0.22,
+                  1.48
+                ],
+                "to": [
+                  0.0,
+                  0.33,
+                  0.2
+                ],
+                "thick": 0.02
+              },
+              {
+                "from": [
+                  0.0,
+                  0.33,
+                  0.2
+                ],
+                "to": [
+                  0.0,
+                  -0.15,
+                  0.17
+                ],
+                "thick": 0.02
+              },
+              {
+                "size": [
+                  0.2,
+                  0.22,
+                  0.06
+                ],
+                "at": [
+                  0.0,
+                  -0.3,
+                  0.16
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "hangs": {
+    "nails": [
+      [
+        0,
+        -0.35,
+        0.004
+      ],
+      [
+        0,
+        0.35,
+        0.004
+      ]
+    ]
+  },
+  "drawn_bounds": true,
+  "factory": "tools/props/undertaker.py"
+}

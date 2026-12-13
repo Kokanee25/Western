@@ -38,8 +38,8 @@ const VIEWS := [
 	["inside_store_afternoon", 16.0, "general_store", Vector3(8.4, 2.75, 1.0), Vector3(8.4, 2.6, 10.0), 72.0, ""],
 	["inside_store_night", 22.0, "general_store", Vector3(8.4, 2.75, 1.0), Vector3(8.4, 2.6, 10.0), 72.0, ""],
 	# The undertaker's (his lab's front and showroom).
-	["undertaker_front", 17.0, "undertaker", Vector3(7.2, 1.7, -17.0), Vector3(3.0, 4.2, 0.0), 58.0, ""],
-	["undertaker_showroom", 15.0, "undertaker", Vector3(3.6, 2.7, 5.05), Vector3(7.5, 2.0, 0.4), 72.0, ""],
+	["undertaker_front", 17.0, "undertaker", Vector3(6.5, 1.7, -16.0), Vector3(6.1, 3.6, 0.0), 58.0, ""],
+	["undertaker_showroom", 15.0, "undertaker", Vector3(11.6, 2.75, 5.7), Vector3(8.0, 1.6, 0.6), 72.0, ""],
 	# The church (its lab's front and nave).
 	["church_front", 17.0, "church", Vector3(4.265, 3.0, -30.0), Vector3(4.265, 6.2, 0.0), 50.0, ""],
 	["church_nave", 14.0, "church", Vector3(4.265, 2.4, 1.0), Vector3(4.265, 2.6, 13.0), 72.0, ""],

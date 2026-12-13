@@ -158,7 +158,7 @@ func _stairs_inside() -> void:
 	if not bu.spec.has("cellar"):
 		return
 	var c: Dictionary = bu.spec.cellar.stair
-	_stair({"id": "cellar", "head": c.head, "dir": c.dir, "width": c.width, "risers": c.risers, "going": c.going},
+	_stair({"id": "cellar", "head": c.head, "dir": c.dir, "width": c.width, "risers": c.risers, "going": c.going, "rail": c.get("rail", "+x")},
 			bu._lv.cellar + 0.08, bu._lv.ground)
 
 
@@ -226,6 +226,16 @@ func _balconies() -> void:
 			Railing.build(bu, "%s/rail/%d" % [b.id, k], Vector3(r[0][0], top, r[0][1]), Vector3(r[1][0], top, r[1][1]),
 					{"height": 1.0, "spacing": 0.15, "wood": wood})
 	bu.band = 3
+
+
+## A guard rail round a floor's well (#1857, the undertaker's cellar stair: a rail on its open side, not a
+## wall on one floor board): `well_rails` [[[x, z], [x, z]], ...] on the ground floor's top.
+func _well_rails() -> void:
+	var rails: Array = bu.spec.get("well_rails", [])
+	for k in rails.size():
+		var r: Array = rails[k]
+		Railing.build(bu, "well/rail/%d" % k, Vector3(r[0][0], bu.floor_top, r[0][1]), Vector3(r[1][0], bu.floor_top, r[1][1]),
+				{"height": 0.95, "spacing": 0.15, "wood": &"framing"})
 
 
 func _gallery_rails() -> void:
