@@ -58,4 +58,4 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   SoftBody3D's mesh needs normals (without them it's drawn scrambled).
 
 ## Printable guns (#1027)
-- Studio `printing/guns/` (private; never in this repo). Colt done, untested by print: `colt/`, generator in `src/`. Winchester and coach gun next: same slice-the-game-model method (`src/lib.py`), halves with pockets, steel tube barrels.
+- Studio `printing/guns/` (private; never in this repo). Colt done (ejector rod + 6 loading rounds added 2026-12-13), untested by print: `colt/`, generator in `src/`. Winchester and coach gun next: same slice-the-game-model method (`src/lib.py`), halves with pockets, steel tube barrels.
