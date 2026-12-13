@@ -38,7 +38,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README): built, on its lot, tested; its crowd is over the people budget (~2.5x) and the fall's worst frame over 100 ms (gameplay's). Not dressed: #1222.
 - **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged (R3, R4 unapproved). Left: golden light, thinner pines, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec. Not built: patches, shutter, guys.
-- **The undertaker's** (#1174, `undertaker/` README): **plan B, 40 x 50 ft** (#1857, #1864): shell and blockout, walked (`replan/`: walkthrough.py, hearse.py, blind_review.md); Sean's choices A-C pending; old dressing in `replan/old_dressing_u22.py`. Trap: cellar bounces reach up through the floor (shadowless).
+- **The undertaker's** (#1174, `undertaker/` README): **plan B dressed** (#1857, #1864, #1897); `replan/`: walkthrough.py, walker.py (valley walk, film), blind_review.md. Traps: a dressing `tilt` leaves a kit prop's footing on its old bottom (a stood-up kit: `stood_up`, tools/props/undertaker.py); racks one coffin a column.
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1, PL1 new/few/old, PL2 new/few approved; PL2 old after
   slice. Traps: judge on the GPU runner; a sine hash on a lattice differs across triangles on the GPU (use `hi()`); never give
   `gpu_render.py run` the requests/render/<name>.txt itself (it empties it).

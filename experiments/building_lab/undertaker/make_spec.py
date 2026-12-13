@@ -464,7 +464,7 @@ U3 = [
     {"id": "prices", "kit": "price_board", "at": [8.2, 0.0, 0.55], "facing": 0, "use": "his prices chalked on a board by the door, to the street"},
     {"id": "catalogue", "kit": "catalogue_stand", "at": [5.1, 0.0, 0.85], "facing": 0, "use": "the coffin catalogue on its stand"},
     {"id": "trimmings", "kit": "handle_board", "at": [4.42, 1.75, 1.0], "facing": 90, "use": "the sample board of coffin handles and plates"},
-    {"id": "drapes_show", "kit": "drapes_tied_wide", "at": [5.25, 2.79, 0.11], "facing": 0},
+    {"id": "drapes_show", "kit": "drapes_tied_narrow", "at": [5.25, 2.79, 0.11], "facing": 0, "use": "tied back at the east window (the wide pair ran into the partition)"},
 ]
 U4 = [
     # The workroom: his tools and clamps on the front partition, the child's coffin glued up on the bench, shavings.

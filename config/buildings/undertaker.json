@@ -2748,13 +2748,14 @@
 				},
 				{
 					"id": "drapes_show",
-					"kit": "drapes_tied_wide",
+					"kit": "drapes_tied_narrow",
 					"at": [
 						5.25,
 						2.79,
 						0.11
 					],
-					"facing": 0
+					"facing": 0,
+					"use": "tied back at the east window (the wide pair ran into the partition)"
 				}
 			],
 			"U4": [
