@@ -1,0 +1,45 @@
+{"command": "@start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley,--mission=no_justice_cabin", "reply": "game up (pid 860, port 8737)", "secs": 61.1}
+{"command": "wait 3", "reply": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 3.07}", "secs": 97.4}
+{"command": "walk -443.0 2021.75", "reply": "{\"arrived\": true, \"at\": [-443.0, 86.1, 2021.83], \"carrying\": false, \"cmd\": \"walk -443.0 2021.75\", \"crouching\": false, \"facing\": 180.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 6.43, \"walked_m\": 8.3}", "secs": 37.0}
+{"command": "look -443.0 87.25 2023", "reply": "{\"cmd\": \"look -443.0 87.25 2023\", \"facing\": 180.0, \"ok\": true, \"pitch\": -22.7, \"t\": 6.52}", "secs": 0.8}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 8.07}", "secs": 16.1}
+{"command": "screenshot /job/out/k0_the_door.png", "reply": "{\"cmd\": \"screenshot /job/out/k0_the_door.png\", \"ok\": true, \"path\": \"/job/out/k0_the_door.png\", \"size\": [1280, 720], \"t\": 8.15}", "secs": 1.0}
+{"command": "kick", "reply": "{\"cmd\": \"kick\", \"did\": \"you kicked the door: it gave (barely)\", \"ok\": true, \"t\": 8.53}", "secs": 4.9}
+{"command": "wait 1.6", "reply": "{\"cmd\": \"wait 1.6\", \"ok\": true, \"t\": 10.2}", "secs": 16.7}
+{"command": "screenshot /job/out/k1_first_kick.png", "reply": "{\"cmd\": \"screenshot /job/out/k1_first_kick.png\", \"ok\": true, \"path\": \"/job/out/k1_first_kick.png\", \"size\": [1280, 720], \"t\": 10.28}", "secs": 1.0}
+{"command": "look -442.85 87.2 2023", "reply": "{\"cmd\": \"look -442.85 87.2 2023\", \"facing\": 173.0, \"ok\": true, \"pitch\": -22.7, \"t\": 10.35}", "secs": 0.6}
+{"command": "kick", "reply": "{\"cmd\": \"kick\", \"did\": \"you kicked the door: it gave (it's going)\", \"ok\": true, \"t\": 10.73}", "secs": 4.1}
+{"command": "wait 1.6", "reply": "{\"cmd\": \"wait 1.6\", \"ok\": true, \"t\": 12.4}", "secs": 16.2}
+{"command": "screenshot /job/out/k2_second.png", "reply": "{\"cmd\": \"screenshot /job/out/k2_second.png\", \"ok\": true, \"path\": \"/job/out/k2_second.png\", \"size\": [1280, 720], \"t\": 12.48}", "secs": 0.9}
+{"command": "look -443.1 87.3 2023", "reply": "{\"cmd\": \"look -443.1 87.3 2023\", \"facing\": 184.0, \"ok\": true, \"pitch\": -15.0, \"t\": 12.55}", "secs": 0.5}
+{"command": "kick", "reply": "{\"cmd\": \"kick\", \"did\": \"you kicked the door: it gave (it's going)\", \"ok\": true, \"t\": 12.93}", "secs": 3.8}
+{"command": "wait 1.6", "reply": "{\"cmd\": \"wait 1.6\", \"ok\": true, \"t\": 14.6}", "secs": 16.7}
+{"command": "screenshot /job/out/k3_third.png", "reply": "{\"cmd\": \"screenshot /job/out/k3_third.png\", \"ok\": true, \"path\": \"/job/out/k3_third.png\", \"size\": [1280, 720], \"t\": 14.68}", "secs": 1.0}
+{"command": "walk -443.0 2018.3", "reply": "{\"arrived\": true, \"at\": [-443.0, 86.0, 2018.27], \"carrying\": false, \"cmd\": \"walk -443.0 2018.3\", \"crouching\": false, \"facing\": 0.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 16.3, \"walked_m\": 3.5}", "secs": 16.3}
+{"command": "look -443.0 87.2 2023", "reply": "{\"cmd\": \"look -443.0 87.2 2023\", \"facing\": 180.0, \"ok\": true, \"pitch\": -5.3, \"t\": 16.38}", "secs": 0.7}
+{"command": "wait 0.5", "reply": "{\"cmd\": \"wait 0.5\", \"ok\": true, \"t\": 16.93}", "secs": 5.6}
+{"command": "hold run", "reply": "{\"cmd\": \"hold run\", \"holding\": [\"run\"], \"ok\": true, \"t\": 17.08}", "secs": 1.3}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"run\", \"move_forward\"], \"ok\": true, \"t\": 17.22}", "secs": 1.3}
+{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 18.07}", "secs": 8.7}
+{"command": "kick", "reply": "{\"cmd\": \"kick\", \"did\": \"you kicked the door: it gave (near gone)\", \"ok\": true, \"t\": 18.47}", "secs": 5.3}
+{"command": "release", "reply": "{\"cmd\": \"release\", \"holding\": [], \"ok\": true, \"t\": 18.62}", "secs": 2.0}
+{"command": "wait 1.6", "reply": "{\"cmd\": \"wait 1.6\", \"ok\": true, \"t\": 20.27}", "secs": 23.5}
+{"command": "screenshot /job/out/k4_running.png", "reply": "{\"cmd\": \"screenshot /job/out/k4_running.png\", \"ok\": true, \"path\": \"/job/out/k4_running.png\", \"size\": [1280, 720], \"t\": 20.35}", "secs": 1.4}
+{"command": "walk -443.0 2021.75", "reply": "{\"arrived\": true, \"at\": [-443.0, 86.16, 2022.2], \"carrying\": false, \"cmd\": \"walk -443.0 2021.75\", \"crouching\": false, \"facing\": 180.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 20.57, \"walked_m\": 0.0}", "secs": 3.2}
+{"command": "look -443.0 87.25 2023", "reply": "{\"cmd\": \"look -443.0 87.25 2023\", \"facing\": 180.0, \"ok\": true, \"pitch\": -34.4, \"t\": 20.65}", "secs": 0.9}
+{"command": "kick", "reply": "{\"cmd\": \"kick\", \"did\": \"you kicked the door: it burst in\", \"ok\": true, \"t\": 21.03}", "secs": 4.5}
+{"command": "wait 1.6", "reply": "{\"cmd\": \"wait 1.6\", \"ok\": true, \"t\": 22.7}", "secs": 22.5}
+{"command": "screenshot /job/out/k5_fifth.png", "reply": "{\"cmd\": \"screenshot /job/out/k5_fifth.png\", \"ok\": true, \"path\": \"/job/out/k5_fifth.png\", \"size\": [1280, 720], \"t\": 22.78}", "secs": 1.3}
+{"command": "look -443.0 87.25 2023", "reply": "{\"cmd\": \"look -443.0 87.25 2023\", \"facing\": 180.0, \"ok\": true, \"pitch\": -34.4, \"t\": 22.85}", "secs": 0.7}
+{"command": "kick", "reply": "{\"cmd\": \"kick\", \"did\": \"you kicked the door: it's already in\", \"ok\": true, \"t\": 23.23}", "secs": 5.1}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 25.8}", "secs": 30.6}
+{"command": "screenshot /job/out/k6_sixth.png", "reply": "{\"cmd\": \"screenshot /job/out/k6_sixth.png\", \"ok\": true, \"path\": \"/job/out/k6_sixth.png\", \"size\": [1280, 720], \"t\": 25.88}", "secs": 1.1}
+{"command": "walk -443.0 2023.3", "reply": "{\"arrived\": true, \"at\": [-443.45, 86.39, 2023.36], \"carrying\": false, \"cmd\": \"walk -443.0 2023.3\", \"crouching\": false, \"facing\": 87.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 27.57, \"walked_m\": 0.7}", "secs": 17.3}
+{"command": "screenshot /job/out/k7_in.png", "reply": "{\"cmd\": \"screenshot /job/out/k7_in.png\", \"ok\": true, \"path\": \"/job/out/k7_in.png\", \"size\": [1280, 720], \"t\": 27.65}", "secs": 1.0}
+{"command": "walk -443.6 2025.4", "reply": "{\"arrived\": true, \"at\": [-443.6, 86.32, 2025.41], \"carrying\": false, \"cmd\": \"walk -443.6 2025.4\", \"crouching\": false, \"facing\": 184.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 28.77, \"walked_m\": 2.1}", "secs": 10.9}
+{"command": "look kett", "reply": "{\"a_ball_goes_through\": [\"weathered_pine door at 2.2 m (a ball goes through its 2 cm)\"], \"clear_to\": [], \"cmd\": \"look kett\", \"facing\": 195.0, \"ok\": true, \"pitch\": -5.4, \"t\": 28.85}", "secs": 0.7}
+{"command": "wait 3", "reply": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 31.9}", "secs": 33.7}
+{"command": "screenshot /job/out/k8_kett.png", "reply": "{\"cmd\": \"screenshot /job/out/k8_kett.png\", \"ok\": true, \"path\": \"/job/out/k8_kett.png\", \"size\": [1280, 720], \"t\": 31.98}", "secs": 1.1}
+{"command": "wait 4", "reply": "{\"cmd\": \"wait 4\", \"ok\": true, \"t\": 36.03}", "secs": 44.5}
+{"command": "@stop", "reply": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 36.13}", "secs": 6.1}
+{"command": "@encode /job/out/frames /job/out/door_kick_1882.mp4 30", "reply": "{\"encoded\": \"/job/out/door_kick_1882.mp4\", \"ok\": true, \"error\": \"\"}", "secs": 26.2}
