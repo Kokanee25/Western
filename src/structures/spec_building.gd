@@ -30,6 +30,9 @@ var stairwork := BuildingStairs.new(self)
 var furnisher := BuildingFurnishing.new(self)
 var usepoints := BuildingUsePoints.new(self)
 var spec_path := SPEC
+## Its doors stood as the town stands them before the batch (#1883, Doors.pose_built: ways in shut):
+## set by the valley before it's added. Off, every leaf hangs as built (the labs, the old street).
+var doors_on := false
 var spec: Dictionary
 ## Furniture laid in on top of the spec's, for this building only (the gunfight lab's `dress`: more
 ## to hide behind in the hall, an experiment; the spec's own file is unchanged). Set before it is
@@ -3957,6 +3960,11 @@ func break_member(m: StructureMember, push := Vector3.ZERO) -> Array[StringName]
 ## open; `shut_leaf` puts its leaf to in the opening (a man pulling it to behind him), `open_leaf` swings
 ## it open again (a hand on the latch, or a kick: the latch gives).
 var _latched := {}
+
+
+func _before_batch() -> void:
+	if doors_on:
+		Doors.pose_built(self)
 
 
 # --- BuildingOpenings (building_openings.gd): its calls, as they were ------------------------

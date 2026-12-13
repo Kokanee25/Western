@@ -45,6 +45,14 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   for E. Open: Sean confirms the pad layout (PR's sheet); no rebinding screen.
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`; LAYOUT "src/weapons"): walk/run/kick carries
   per gun, a squeeze waits for the gun to come up; `PlayerArmSwing` empty-handed. Open: Sean tunes the dials by the film.
+- **Harlan's notebook and watch** (#1847, `Notebook`, `config/notebook.json`; LAYOUT "src/player"): an entry a beat,
+  written when the facts hold, cued on top held till read (`Cues.read_s`), J opens it; lines PROPOSED. Open: the blind
+  run to the funeral (two runs stalled on the T clock left at x180, #1873's door and prompts); no entry for the
+  sheriff's clue; `cards_again` told once only.
+- **Doors** (#1883; `Doors`, `DoorLeaf`, `PlayerDoors`, `config/doors.json`; LAYOUT "src/structures"): every valley
+  leaf swings; ways in shut on the latch, rooms' open; the store open in its hours, others locked at night (owners
+  unlock); E opens/shuts, "Locked." bangs; townsfolk open and pull to; saved. Open: the jail's cage doors are lattice;
+  keys can't be taken from a man yet; #1882's kick builds on `DoorLeaf`; batwings untouched (none in the valley).
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (lists struck when done); lines PROPOSED.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
@@ -61,23 +69,19 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   the dead go to the undertaker's out of view; the funeral gathers from 08:00. Open: the dead aren't in the
   undertaker's; a save between days 1 and 2 loads the folk's own sheriff; the doctor doesn't tend him.
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
-- **No stutter** (#1624, #1812, `ShaderWarmup`): no compile in play for the first shot, fire, glass, blast. Left: `world` 19 s cold.
-- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`; a new static holding world
-  state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
+- **No stutter** (#1624, #1812, `ShaderWarmup`): no compile in play. Left: `world` 19 s cold.
+- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; a new world static is cleared in `GameReset.clear_world`.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`. Missing: a plain pot wording (#1385).
 - **The old street** (#1753): `config/old_street_callers.json` may only shrink.
 - **Balls into walks and men** (#1459): items 3-10 open (after the slice). Cody holds fire with a man in his line (#1775).
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 
 ## Open problems
-- **The mission critic** (#1853, #1860; `tools/playtest.md`, `tools/pod_play.py`, starts `tools/play_starts/`): a blind
-  agent plays an act live on the GPU pod, every choice replayed, 30 min, `--max=40`, ~$0.10 a run. Sean (#1858, #1860):
-  a few acts a night in turn, not yet set up. Trap: GPU render queues behind main's builds for runners.
-- **Playthrough videos** (#1855; `tools/playthrough.py`, `tools/playthroughs/`, `playthrough.yml`; the-tour-video.md):
-  on demand (Actions -> Playthrough video -> Run workflow), the bot films 1-3 runs of a chunk on one GPU pod, the
-  films on the tour page. Only the opening is scripted. A pod's upload can take ~14 min. `press shove 0.1` is E
-  (`key E` didn't take the sheriff up).
-- **The valley's people tests** (#925): sample odds by starts shifted a few frames (#1248).
+- **The mission critic** (#1853, #1860; `tools/playtest.md`, `tools/pod_play.py`): a blind agent plays an act live on
+  the GPU pod, ~$0.10 a run; Sean wants a few acts a night, not set up. Trap: GPU renders queue behind main's builds.
+- **Playthrough videos** (#1855; `tools/playthrough.py`, `playthrough.yml`): on demand, 1-3 filmed runs of a chunk on
+  one pod; only the opening scripted. `press shove 0.1` is E.
+- **The valley's people tests** (#925): odds by starts shifted a few frames (#1248).
   Traps: `intersect_shape(q, N)` on `Layers.WORLD` counts standing members; CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667); red opens
   `nightly red`. The town soak's node rule leaves the rubble out (#1366). Traps: a `.gdignore` drops its folder from the

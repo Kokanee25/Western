@@ -1,0 +1,37 @@
+{
+ "_doc": "The town's doors (#1883, Doors; docs/PARTS.md 'Doors'). Every leaf the builder hangs in a valley building is a door: a way in or out (a wall's leaf) starts shut on its latch; a room's door (a partition's) stands open as built; saloon B's corner doors stand open. `places`, by the valley's building key (a lot's id, or 'homestead/building'): `shop` opens the way in and unlocks it in that shop's hours (ValleyFolk's shops), shuts and locks it out of them; `lock`: 'night' locked in `night`'s hours, 'always' locked, 'never' latched only; `key` the key that opens it. `keys`: who holds which (`player` is you, Harlan; the rest are person ids on the town's book). Each place's own people (its home or its day's `in` on the book) open its locked doors from inside as a key would (a man in his own house). PROPOSED numbers.",
+ "night": [21.0, 6.0],
+ "places": {
+  "general_store": {"shop": "general_store", "key": "store"},
+  "saloon": {"lock": "never"},
+  "doctor": {"lock": "night", "key": "doctor"},
+  "undertaker": {"lock": "night", "key": "undertaker"},
+  "jail": {"lock": "night", "key": "jail"},
+  "harlan_homestead/cabin": {"lock": "always", "key": "harlan"}
+ },
+ "default_lock": "night",
+ "keys": {
+  "player": ["harlan"],
+  "deputy": ["jail"],
+  "sheriff": ["jail"],
+  "storekeeper": ["store"],
+  "doctor": ["doctor"],
+  "undertaker": ["undertaker"]
+ },
+ "swing": {
+  "_doc": "A leaf's swing: a spring to where it's going (stiff, 1/s^2) damped (`damp`, of critical), at most `max_speed` deg/s: a hand's swing takes about a second, not a snap. `open_deg` a door opened by hand; `push_deg` how far a walk into an ajar leaf swings it on.",
+  "stiff": 30.0,
+  "damp": 1.0,
+  "max_speed": 170.0,
+  "open_deg": 88.0,
+  "push_deg": 70.0
+ },
+ "reach_m": 2.3,
+ "folk": {
+  "_doc": "A townsman opens a shut door he comes within `reach_m` of its middle (his way through it), and pulls it to behind him once nobody's within `clear_m` for `shut_after_s`. Looked at `every_s`.",
+  "reach_m": 1.7,
+  "clear_m": 1.9,
+  "shut_after_s": 1.6,
+  "every_s": 0.2
+ }
+}

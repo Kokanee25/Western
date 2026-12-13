@@ -115,6 +115,7 @@ static func clear_world() -> void:
 	ShaderWarmup.covering = false  # (a warm-up cut off with its world: #1847's cue would wait on it)
 	PropKit._made.clear()
 	SceneHold.live.clear()  # (a scene's hold goes with its scene; none carried over a reload)
+	Doors.passable.clear()  # (the last world's leaves, #1883)
 	PeopleGrid.clear()  # (the last world's men, freed, not handed to a look on the next one's first frame: #1412)
 	PropLibrary._made.clear()
 	Sight.clear_world()  # (each reload's world a new SightWorld: #1584)

@@ -17,6 +17,8 @@ extends Node3D
 
 const SITE := "res://config/buildings/harlan_homestead.json"
 
+## Its buildings' doors stood as the town stands them (#1883, SpecBuilding.doors_on).
+var doors_on := false
 var site_path := SITE
 var site: Dictionary
 ## World x, z -> ground y (the valley's terrain). Unset: the pad's level everywhere.
@@ -86,6 +88,7 @@ func _building(bd: Dictionary) -> void:
 	b.set(&"spec_path", String(bd.spec))
 	b.set(&"structure_id", StringName("%s_%s" % [site.get("id", "homestead"), bd.id]))
 	b.name = "Building_" + String(bd.id)
+	b.set(&"doors_on", doors_on)  # (#1883: its ways in shut before its batch)
 	var half := Vector3(float(sp.lot.width) * 0.5, 0.0, float(sp.lot.depth) * 0.5)
 	var basis := Basis(Vector3.UP, deg_to_rad(float(bd.get("facing", 0.0))))
 	var c := Vector3(float(bd.center[0]), float(bd.get("y", 0.0)), float(bd.center[1]))
