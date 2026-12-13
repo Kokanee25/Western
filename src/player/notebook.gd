@@ -6,8 +6,10 @@ extends Node
 ## `needs` the Missions table reads; `days_after`, `hours`): what happened in a line, what's to do in
 ## another. Written, its `next` comes up on screen as a cue ("Notebook: ..."), held till it can be read
 ## (`Cues.read_s`), never cut short; cues queue rather than write over each other. J (a pad's d-pad up)
-## opens it: the newest entry on top, the rest below, and the watch in the corner (the day cycle's
-## hour, told as a man reads a watch). An entry with a `where` sends a townsman's word when you're far
+## brings the book up (NotebookPage, #1886: a pocket memorandum book in pencil): today's page with the
+## day, his watch and the newest entry, what's to do boxed; the page before with what came earlier.
+## An entry's `list` (["Flour, 25 lb", {"text": ..., "done": {facts}}]) is pencilled under it, each
+## item struck through once its `done` holds. An entry with a `where` sends a townsman's word when you're far
 ## off ("Funeral's up at the graveyard..."), text only, once an entry.
 ##
 ## Written entries are StoryState facts (`note.<id>`, with their day and hour), so a sleep's save keeps
@@ -38,10 +40,8 @@ var _layer: CanvasLayer
 var _cue: Label
 var _watch_line: Label
 var _cue_back: PanelContainer
-var _book: PanelContainer
-var _watch: Label
-var _top: Label
-var _rest: Label
+## The book as he holds it open (NotebookPage, #1886).
+var page: NotebookPage
 
 ## What was cued this run, oldest first (the tests, the bridge).
 var cued: PackedStringArray = []
@@ -189,7 +189,7 @@ func write(day: int, hour: float) -> bool:
 	var first := not StoryState.has_fact("note._told")
 	if first:
 		StoryState.set_fact("note._told", true, day, hour)
-	cue("Notebook: %s%s" % [line, "   (J: read it)" if first else ""])
+	cue("Notebook: %s%s" % [line, "   (%s: read it)" % key_label() if first else ""])
 	_point_t = 0.0
 	return true
 
@@ -309,33 +309,58 @@ func _speaker() -> HumanBody:
 
 func toggle() -> void:
 	open = not open
-	_book.visible = open
 	# The banner waits under the open book (its time too: `covered`), not drawn over it.
 	_cue_back.visible = not open and _cue.text != "" and _cue_left > 0.0
 	if open:
 		_fill()
+	page.set_open(open)
+	_page_sound(open)
+
+
+## The leaves' rustle as it's opened (a turn and a settle) or shut, at his hands (GameAudio).
+func _page_sound(opening: bool) -> void:
+	if not is_inside_tree():
+		return
+	var ears := GameAudio.ears_of(self)
+	if ears == null:
+		return
+	GameAudio.play(self, &"page_open" if opening else &"page_close", ears.global_position + Vector3(0.0, -0.35, 0.0),
+			{"delay": false, "walls": false, "unit_size": 2.0, "volume_db": -4.0, "max_db": -2.0})
+
+
+## The key that opens and shuts the book, as the keyboard's cap reads ("J").
+static func key_label() -> String:
+	for ev: InputEvent in InputMap.action_get_events(&"notebook") if InputMap.has_action(&"notebook") else []:
+		var k := ev as InputEventKey
+		if k != null:
+			return OS.get_keycode_string(k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode)
+	return "J"
+
+
+## What's written, oldest first, as the page draws it: {day, part, text, next, list: [{text, done}]}.
+func page_entries() -> Array:
+	var out: Array = []
+	var w := written(_data)
+	for i in range(w.size() - 1, -1, -1):
+		var e: Dictionary = w[i]
+		var items: Array = []
+		for it: Variant in _entry(e.id).get("list", []):
+			var item: Dictionary = it if it is Dictionary else {"text": String(it)}
+			var done: Variant = item.get("done", false)
+			items.append({"text": String(item.get("text", "")),
+					"done": Missions.holds(done) if done is Dictionary else bool(done)})
+		out.append({"day": e.day, "part": _part(e.hour), "text": e.text, "next": e.next, "list": items})
+	return out
 
 
 func _fill() -> void:
 	var clock := _clock()
-	_watch.text = "Day %d, %s" % [clock.day, watch_words(clock.time_of_day)] if clock != null else ""
-	var w := written(_data)
-	if w.is_empty():
-		_top.text = "Nothing written yet."
-		_rest.text = ""
-		return
-	_top.text = _entry_text(w[0])
-	var lines: PackedStringArray = []
-	for i in range(1, w.size()):
-		lines.append(_entry_text(w[i]))
-	_rest.text = "\n\n".join(lines)
-
-
-func _entry_text(e: Dictionary) -> String:
-	var s := "Day %d, %s.\n%s" % [int(e.day), _part(float(e.hour)), e.text]
-	if String(e.next) != "":
-		s += "\n" + String(e.next)
-	return s
+	if clock != null:
+		page.day = clock.day
+		page.hour = clock.time_of_day
+	page.key = key_label()
+	page.entries = page_entries()
+	page.redraw()
 
 
 static func _part(hour: float) -> String:
@@ -382,54 +407,8 @@ func _build() -> void:
 	_watch_line.add_theme_color_override(&"font_color", Color(0.8, 0.75, 0.66))
 	_watch_line.add_theme_font_size_override(&"font_size", 15)
 	cue_col.add_child(_watch_line)
-	# The book: a page of paper in the middle of the screen.
-	_book = PanelContainer.new()
-	var paper := StyleBoxFlat.new()
-	paper.bg_color = Color(0.86, 0.81, 0.69, 0.97)
-	paper.border_color = Color(0.42, 0.3, 0.18)
-	paper.set_border_width_all(3)
-	paper.set_corner_radius_all(4)
-	paper.set_content_margin_all(26.0)
-	_book.add_theme_stylebox_override(&"panel", paper)
-	_book.anchor_left = 0.27
-	_book.anchor_right = 0.73
-	_book.anchor_top = 0.1
-	_book.anchor_bottom = 0.9
-	_book.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_book.visible = false
-	_layer.add_child(_book)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override(&"separation", 14)
-	_book.add_child(col)
-	var title := Label.new()
-	title.text = "Harlan, his book"
-	title.add_theme_color_override(&"font_color", Color(ink, 0.7))
-	title.add_theme_font_size_override(&"font_size", 15)
-	col.add_child(title)
-	# The watch, in the corner: the day and the hour as he'd read it off its face.
-	_watch = Label.new()
-	_watch.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_watch.add_theme_color_override(&"font_color", ink)
-	_watch.add_theme_font_size_override(&"font_size", 19)
-	col.add_child(_watch)
-	_top = Label.new()
-	_top.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_top.add_theme_color_override(&"font_color", ink)
-	_top.add_theme_font_size_override(&"font_size", 22)
-	col.add_child(_top)
-	var rule := ColorRect.new()
-	rule.color = Color(0.42, 0.3, 0.18, 0.6)
-	rule.custom_minimum_size = Vector2(0, 2)
-	col.add_child(rule)
-	_rest = Label.new()
-	_rest.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_rest.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_rest.add_theme_color_override(&"font_color", Color(ink, 0.78))
-	_rest.add_theme_font_size_override(&"font_size", 16)
-	col.add_child(_rest)
-	var foot := Label.new()
-	foot.text = "J: close"
-	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	foot.add_theme_color_override(&"font_color", Color(ink, 0.6))
-	foot.add_theme_font_size_override(&"font_size", 14)
-	col.add_child(foot)
+	# The book (#1886): drawn by NotebookPage, under the cue's layer.
+	page = NotebookPage.new()
+	page.key = key_label()
+	_layer.add_child(page)
+	_layer.move_child(page, 0)

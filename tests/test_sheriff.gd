@@ -645,3 +645,26 @@ func _one_sheriff(m: SheriffOnRoad, how: String) -> void:
 		if String(x[1]).begins_with("taken in ("):
 			shown += 1
 	check_eq(shown, 1, "%s: taken in once" % how)
+	# In the cot, not on it like a plank (#1872): every part over its mattress, none far up off it, his head
+	# at the pillow end, his hands lower than his chest.
+	var cot: Node3D = null
+	for n: Node in get_tree().get_nodes_in_group(&"structures"):
+		if n is KitProp and (n as KitProp).definition.get("id", "") == "iron_cot" \
+				and (cot == null or (n as Node3D).global_position.distance_to(man.global_position) < cot.global_position.distance_to(man.global_position)):
+			cot = n
+	check(cot != null and cot.global_position.distance_to(man.global_position) < 1.5, "%s: by a cot" % how)
+	if cot == null:
+		return
+	PartsSync.place(man)  # (his hitboxes where he's drawn, as a shot places them: parked, they're left as made)
+	var inv := cot.global_transform.affine_inverse()
+	var off := []
+	for sid: StringName in man.parts:
+		var q: Vector3 = inv * (man.parts[sid] as Node3D).global_position
+		if absf(q.x) > 0.41 or absf(q.z) > 0.96 or q.y > 0.55 + 0.3 or q.y < 0.5:
+			off.append("%s %s" % [sid, q.snappedf(0.01)])
+	check(off.is_empty(), "%s: all of him on the mattress (%s)" % [how, off])
+	var head: Vector3 = inv * (man.parts[&"head"] as Node3D).global_position
+	var chest: Vector3 = inv * (man.parts[&"chest"] as Node3D).global_position
+	check(absf(head.z + 0.74) < 0.15, "%s: his head on the pillow (%s)" % [how, head.snappedf(0.01)])
+	for h: StringName in [&"hand_l", &"hand_r"]:
+		check((inv * (man.parts[h] as Node3D).global_position).y < chest.y, "%s: his %s at his side, under his chest" % [how, h])
