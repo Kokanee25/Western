@@ -187,7 +187,30 @@ var _card_waited := 0.0
 ## A key on a waiting card (`wait`): it goes on (read or not, once it's been up CARD_KEY_AFTER_S),
 ## and the key's spent on it. Which key it was is the act's to read (`Input`): nothing here restarts
 ## anything. A card that doesn't wait is only timed (a walk's W doesn't put it away).
+## (#1869: the game's world is drawn in the GameViewport, a bare SubViewport that gets no input events,
+## so an act there never had its `_input`: the window's own input is read too, as the critic's run
+## found, the card staying up through Space, Enter, E and W.)
+func _enter_tree() -> void:
+	var w := get_tree().root
+	if not w.window_input.is_connected(_on_window_input):
+		w.window_input.connect(_on_window_input)
+
+
+func _exit_tree() -> void:
+	var w := get_tree().root
+	if w.window_input.is_connected(_on_window_input):
+		w.window_input.disconnect(_on_window_input)
+
+
+func _on_window_input(event: InputEvent) -> void:
+	_card_key(event)
+
+
 func _input(event: InputEvent) -> void:
+	_card_key(event)
+
+
+func _card_key(event: InputEvent) -> void:
 	if not card_up() or not _card_wait or _card_up_s < CARD_KEY_AFTER_S * minf(read_pace, 1.0):
 		return
 	var key := (event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo) \

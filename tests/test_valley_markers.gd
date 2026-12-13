@@ -40,7 +40,7 @@ func test_the_marks_on_the_ground() -> void:
 	check_eq(m.at(0.0, 0.0), ValleyMarks.STREET, "the crossroads is street")
 	check_eq(m.at(-60.0, 8.0), ValleyMarks.STREET, "Main Street across its width")
 	check_eq(m.at(1200.0, 270.0), ValleyMarks.WAGON, "the East Road")
-	check_eq(m.at(200.0, 250.0), ValleyMarks.LANE, "Harlan's lane")
+	check_eq(m.at(1767.5, -520.0), ValleyMarks.LANE, "the widow's lane")  # (Harlan's lane went, #1869: his track is his one road)
 	for f: Dictionary in ValleyMarks.fords(lay):
 		var c: Vector2 = f.at
 		check_eq(m.at(c.x, c.y), ValleyMarks.FORD, "the ford on %s" % f.road)
@@ -269,7 +269,7 @@ func test_goto_reaches_every_place_and_valley_view_every_viewpoint() -> void:
 func test_the_road_network_is_the_plan_s() -> void:
 	# docs/briefs/valley-tables.md "F. Travel from the crossroads", "By road (m)": the plan's own
 	# shortest ways, which ValleyRoads builds the same network for.
-	var table := {"harlan_homestead": 713, "opening_site": 553, "widow_homestead": 2620, "bridge_a": 1016,
+	var table := {"harlan_homestead": 913, "opening_site": 553, "widow_homestead": 2620, "bridge_a": 1016,
 		"vp_trestle_overlook": 1314, "ore_works": 1587, "mine": 2756, "timber_camp": 1701, "baron_ranch": 2023,
 		"baron_town_house": 244, "ute_community": 1899, "hideout": 2118, "cemetery": 243, "depot": 123, "east_exit": 3158}
 	var lay := ValleyLayout.main()

@@ -8,7 +8,8 @@ extends Resource
 @export var loud_m := 25.0
 ## And only if you're within its carry (a share of it: at its very edge you'd barely hear it).
 @export var heard_share := 0.9
-## How long it's kept to look toward (s) once heard.
+## How long it's kept to look toward (s) once heard (#1869: 15 in config/noise_look.tres, as long as a
+## line about it is up to be read and then some: at 6 the critic, reading "Hold Tab", was too late).
 @export var remember_s := 6.0
 ## On screen if it's within this share of the half-view from the middle (and nothing's in the way).
 @export var seen_share := 0.85

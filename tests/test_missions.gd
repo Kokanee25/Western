@@ -160,7 +160,7 @@ func test_a_retry_goes_through_the_table() -> void:
 
 # --- In the valley --------------------------------------------------------------------------------
 
-## A new game: the road, at Harlan's homestead at dawn.
+## A new game: the road, at Harlan's homestead mid-morning (#1869).
 func test_a_plain_start_brings_the_road() -> void:
 	Missions.forced = true
 	await _valley()
@@ -172,7 +172,7 @@ func test_a_plain_start_brings_the_road() -> void:
 	var p := get_tree().get_first_node_in_group(&"player") as Player
 	var home := ValleyLayout.main().place_at("harlan_homestead")
 	check(Vector2(p.global_position.x, p.global_position.z).distance_to(home) < 15.0, "at Harlan's place")
-	check(_clock().time_of_day > 5.5 and _clock().time_of_day < 7.0, "at dawn (%.2f)" % _clock().time_of_day)
+	check(_clock().time_of_day > 9.5 and _clock().time_of_day < 10.6, "mid-morning (%.2f)" % _clock().time_of_day)
 	check(p.lacks.has(&"revolver"), "unarmed")
 
 

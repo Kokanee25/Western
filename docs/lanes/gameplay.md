@@ -32,10 +32,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   mud dormant in saloon B; row 10 not built.
 - **The real card game** (#1294, #1483 `TableCheat`): unjudged on a real screen. Open: no tells; nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
-- **The opening** (#1845; `SheriffOnRoad`): pressed kneeling at the wound (`_looks_at_wound`, `claim_e`); the doctor
-  follows him (`_doctor_follow`), holds his door (`PlayerCarry.door_open_for`); end card waits (`Act.card(wait)`; the
-  read floor opt-in, `read_pace`); lines stack till read (`PlayerWounds._show`). The cot (#1872): `SheriffDies.lay_on`
-  (head on the pillow, his blanket); a man let down is laid straight (`HumanBody.lay_straight`); `joint_overrun` measures.
+- **The opening** (#1845, #1869; `SheriffOnRoad`): 10:00 at his porch basin, jobs at the cabin's use points (state
+  `home`), the shot as he sets out (`_fire_shot`, a real report; `shot_now` skips it); one road (`harlan_lane` gone:
+  re-bake both valley bakes after any valley.json edit); town ~noon (`straight_run_hours`). The wound pressed kneeling
+  (`_looks_at_wound`); the doctor follows and holds his door; the cot (#1872, `SheriffDies.lay_on`). Open: the doctor's
+  on his round till noon (a knock before can find him out); no horse rearing at the shot.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323; steps 1-19 done): the frame doesn't fit 14 at Sean's (render CPU ~7); caps wait on #1783.
 

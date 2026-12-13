@@ -7,7 +7,8 @@ and is written under it. **A townsman** says his line (text only, no voice) if y
 
 | # | When (the story's facts) | Written | Next (on screen) | A townsman, if you're far off |
 |---|---|---|---|---|
-| 1 `road` | !sheriff.care=True, !nolaw.murder=True | Dawn. A shot, a while back, from down by the East Road. | Go and see. North, past the ford. |  |
+| 1 `home` | sheriff.morning=True, !sheriff.shot=True, !sheriff.care=True, !nolaw.murder=True | Supply day. Into town for the month's goods. (The list: Coffee; Flour, 25 lb; Lamp oil; Cartridges, .45; A hinge for the barn door.) | Town by noon: down my track over the ford to the East Road, and west along it. |  |
+| 1b `road` | sheriff.shot=True, !sheriff.care=True, !nolaw.murder=True | A shot, close, down by the East Road. | Go and see. It's on my way: down the track, where it meets the East Road. |  |
 | 2 `sheriff_in` | sheriff.care=['good', 'poor'], cue.evening=True | Brought the sheriff in to Doc's, on Main Street. Gut-shot. Bad. | Doc says come back tonight. Till then the day's my own. After dark, cards at the New Occidental: the big saloon with the balcony and the sign, on the corner of Main Street. Its door's on the corner. |  |
 | 3 `sheriff_left` | sheriff.care=left him, cue.evening=True | Left the sheriff in the road. A freighter brought him in to Doc's. | After dark, cards at the New Occidental: the big saloon with the balcony and the sign, on the corner of Main Street. Its door's on the corner. |  |
 | 4 `tonight` | sheriff.care=*, !nolaw.murder=True; 19.5-2.0 h | Evening. | The card game's on at the New Occidental, on the corner of Main Street. Its door's on the corner. Sit in for a hand. | Cards tonight at the New Occidental. The corner saloon, door on the corner. |

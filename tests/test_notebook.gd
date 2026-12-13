@@ -64,17 +64,25 @@ func test_every_where_names_a_place_a_man_would() -> void:
 # --- The slice, beat by beat -----------------------------------------------------------------------
 
 func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
-	# A new game: the road.
-	check(book.write(1, 5.6), "book.write(1, 5.6)")
-	check_eq(_top(), "road", "_top(), 'road'")
-	check(book.cue_text().begins_with("Notebook: Go and see. North, past the ford."), "the first cue: %s" % book.cue_text())
+	# A new game: supply day at home (#1869), the list under it, once the morning's begun at its hour.
+	check(not book.write(1, 12.0), "not before the opening's set its hour")
+	StoryState.set_fact("sheriff.morning", true, 1, 10.0)
+	check(book.write(1, 10.0), "book.write(1, 10.0)")
+	check_eq(_top(), "home", "_top(), 'home'")
+	check(book.cue_text().begins_with("Notebook: Town by noon"), "the first cue: %s" % book.cue_text())
 	check(book.cue_text().contains("J: read it"), "the first cue says how to read the book")
-	check(not book.write(1, 5.7), "nothing new: nothing written")
+	check(Notebook.data().entries[0].get("list", []).has("Coffee"), "the shopping list")
+	check(not book.write(1, 10.1), "nothing new: nothing written")
+	# The shot as he sets out: the road.
+	StoryState.set_fact("sheriff.shot", true, 1, 10.2)
+	check(book.write(1, 10.2), "book.write(1, 10.2)")
+	check_eq(_top(), "road", "_top(), 'road'")
+	check(String(book.cued[-1]).begins_with("Notebook: Go and see."), "the shot's cue, after the list's: %s" % [book.cued])
 	# The sheriff in at Doc's.
-	StoryState.set_fact("sheriff.care", "good", 1, 7.6)
-	check(not book.write(1, 7.6), "not while the doctor still needs a hand: the take-in's end card says when")
-	StoryState.set_fact("cue.evening", true, 1, 7.7)
-	check(book.write(1, 7.7), "book.write(1, 7.7)")
+	StoryState.set_fact("sheriff.care", "good", 1, 11.9)
+	check(not book.write(1, 11.9), "not while the doctor still needs a hand: the take-in's end card says when")
+	StoryState.set_fact("cue.evening", true, 1, 12.0)
+	check(book.write(1, 12.0), "book.write(1, 12.0)")
 	check_eq(_top(), "sheriff_in", "_top(), 'sheriff_in'")
 	check(String(Notebook.written()[0].next).contains("New Occidental"), "says where tonight is, by the sign's name")
 	# Evening: the card game.
@@ -117,7 +125,7 @@ func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
 	check(not book.write(3, 14.0), "the funeral's day is free")
 	check(book.write(4, 9.0), "book.write(4, 9.0)")
 	check_eq(_top(), "doc_word", "_top(), 'doc_word'")
-	check_eq(Notebook.written().size(), 12, "every beat written once")
+	check_eq(Notebook.written().size(), 13, "every beat written once (#1869: supply day at home, then the road)")
 
 
 func test_left_on_the_road_and_earl_saved_have_their_own_words() -> void:
@@ -194,10 +202,11 @@ func test_the_watch_reads_as_a_man_reads_it() -> void:
 
 
 func test_the_book_opens_with_the_watch_and_the_newest_on_top() -> void:
-	book.write(1, 5.6)
-	StoryState.set_fact("sheriff.care", "good", 1, 7.6)
-	StoryState.set_fact("cue.evening", true, 1, 7.6)
-	book.write(1, 7.6)
+	StoryState.set_fact("sheriff.shot", true, 1, 10.2)
+	book.write(1, 10.2)
+	StoryState.set_fact("sheriff.care", "good", 1, 12.0)
+	StoryState.set_fact("cue.evening", true, 1, 12.0)
+	book.write(1, 12.0)
 	book.toggle()
 	check(book.open and book.page.visible, "book.open and book.page.visible")
 	var es: Array = book.page.entries
@@ -267,11 +276,12 @@ func test_in_the_valley_a_new_game_writes_the_road_and_its_places_are_found() ->
 	await physics_frames(5)
 	var p := get_tree().get_first_node_in_group(&"player") as Player
 	check(p.notebook != null, "the player has a notebook")
+	StoryState.set_fact("sheriff.morning", true)  # (the opening's first fact, as its act sets it at its hour: #1869)
 	var waited := 0
-	while not StoryState.has_fact("note.road") and waited < 60:
+	while not StoryState.has_fact("note.home") and waited < 60:
 		await physics_frames(5)
 		waited += 5
-	check(StoryState.has_fact("note.road"), "the road written in play")
+	check(StoryState.has_fact("note.home"), "supply day written in play (#1869: the road's after the shot)")
 	check(p.notebook.cue_text().begins_with("Notebook:"), "and cued: %s" % p.notebook.cue_text())
 	for place: String in ["saloon", "doctor", "cemetery"]:
 		check(p.notebook.place_at(place) != Vector3.INF, "%s found" % place)

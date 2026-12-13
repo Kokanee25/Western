@@ -2,6 +2,18 @@
 
 > **Since 2026-11-11 the story bible (docs/story/) wins over this card:** the sheriff's shooter is not the red shirt, Silas Kett (D, Sean 2026-11-13, #830, C16), and by his pick on #906 (C16 a, D) he is the stranger from the saloon table on a bald-faced sorrel who called the sheriff "friend", so this card's "the red shirt shot the sheriff" and the dying lines naming the red shirt are out of date; the sheriff was the county sheriff and the doctor, as coroner, keeps Harlan on as deputy until the county names a man (C12 a).
 
+> **Re-timed (Sean, 2026-12-11, #1869; built 2026-12-13):** day 1 is Harlan's monthly supply day. **10:00** at his
+> homestead, the basin on the porch, the pocket watch on him; a few small jobs (the basin, his army trunk, the
+> coffee: E at each) and the shopping list in his notebook (coffee, flour, lamp oil, cartridges, a hinge for the
+> barn door). **The shot** goes off as he sets out down his track (within 290 m of the sheriff, 80 m from home, or
+> after 5 minutes at home): a real report placed on the East Road where his track meets it (GameAudio, Events.noise:
+> the look key turns you to it), and the sheriff, who stood there by his horse, is down, fresh-shot, the stranger
+> gone. **One road:** his old lane to the town bridge is gone from `config/valley.json`; his track over the ford
+> joins the East Road into town, so the way to town is the way to him (a test: the shortest walk passes within
+> 10 m). He bleeds by the same rules from a fresh wound (120 ml in the first gush, the wall's weep to 1,650 ml).
+> **Town by about noon** on a straight run (the opening's clock at a quarter of the day's rate), then the day's
+> rate: the afternoon is the supply run (#1850). The lines below that say "dawn" are history.
+
 Other names: "Opening: the wounded sheriff" (`config/valley.json` `opening`), "Act 1, the sheriff"
 (DESIGN.md §5). Sources: DESIGN.md §1, §5, §11 signature features; PR #621 (Sean's lock 2026-11-03,
 not merged); `config/valley.json`; `docs/briefs/valley-plan.md` §6; `docs/briefs/showcase-moments.md`;
@@ -99,8 +111,8 @@ hasn't confirmed in words.)
 
 ## Where on the map
 
-- PROPOSED (`valley.json`): `opening_site` (530, 128), y -5.3, "on the East Road, where Harlan's ford
-  path meets it: route A, Sean #700"; `harlan_homestead` (432, 470); the doctor in `town`.
+- DECIDED (Sean, 2026-12-11, #1869): `opening_site` (530, 128), on the East Road where Harlan's track meets it,
+  the one way from `harlan_homestead` (432, 470) to town; the doctor in `town`.
 
 ## Which threads it moves
 
@@ -138,8 +150,8 @@ _PROPOSED: this session's reading of what the ways above need. Each line ends wi
 - OPEN: whether he can live. DESIGN.md (2026-10-01 spine): "how well you treat him decides whether he
   lives"; §5: "be saved by the doctor". Lock (Sean, 2026-11-03, PR #621, not merged): "**He dies
   whatever you do**: you can get him to the doctor, but he doesn't survive".
-- OPEN: dawn ride "into town" (DESIGN.md) / Harlan's dawn ride from his own homestead by the ford
-  (valley-plan) / no horse at the start, on foot (Sean's maybe, 2026-11-09).
+- SETTLED (#1869): late morning, on foot from his own homestead down his track (no horse of his at the start),
+  not a dawn ride.
 
 ## Sources
 
