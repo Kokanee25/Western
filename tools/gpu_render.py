@@ -39,6 +39,9 @@ import sys
 import tempfile
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import film_world  # noqa: E402  (films only in the valley, #1882)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REQ_DIR = os.path.join(ROOT, "requests", "render")
 OUT_DIR = os.path.join(REQ_DIR, "out")   # git-ignored: the results, copied from gpu-renders
@@ -79,7 +82,9 @@ def request_text(a, extra):
                 "-s res://tools/perf_bench.gd -- --render " + " ".join(extra)] + post
     if a.what == "film":
         lines = [l.rstrip() for l in open(a.arg).read().splitlines()]
-        game = f" --game-args={a.game_args}" if a.game_args else ""
+        # (the valley unless asked otherwise, and film_world refuses otherwise: bridge.py's own default is
+        # the old town, and the gun-carry film went out on it, #1885)
+        game = f" --game-args={a.game_args or '--world=valley'}"
         out = [f"# A film of {os.path.relpath(os.path.abspath(a.arg), ROOT)} on the GPU",
                f"@start --size={a.size} --fps={a.fps} --movie=$OUT/frames/f.png{game}"]
         out += [l for l in lines if l.strip() and not l.strip().startswith("@")]
@@ -99,6 +104,14 @@ def send(a, extra):
     name = a.name or f"{dt.datetime.now():%Y%m%d-%H%M%S}-{a.what}"
     print("a paid GPU job: only films, a look's final judged round, or what software can't draw "
           "(night interiors, lamplight, sky, materials); its cost goes in your status entry (#1565)")
+    # Films only in the valley (#1882; Sean, 2026-12-12): checked before anything is written or paid for.
+    if a.what == "film":
+        why = film_world.check_file(a.arg, film_mode_args=a.game_args or "--world=valley")
+    else:
+        text = request_text(a, extra)
+        why = film_world.check_lines(text) if film_world.is_film(text) else []
+    if why:
+        film_world.refuse(why, f"{a.what} {a.arg or ''}".strip())
     os.makedirs(REQ_DIR, exist_ok=True)
     open(os.path.join(ROOT, "requests", ".gdignore"), "w").close()
     path = os.path.join(REQ_DIR, name + ".txt")

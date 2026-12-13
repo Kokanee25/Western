@@ -97,5 +97,13 @@
   "tools/soak.gd": "tool: to the valley (a region) or retired",
   "tools/textures/draw_street.py": "tool: to the valley (a region) or retired",
   "tools/valley/valley_bench.gd": "tool: to the valley (a region) or retired"
+ },
+ "films": {
+  "_doc": "#1882 (Sean, 2026-12-12: films for Sean are shot in the valley): the labs' film command files tools/film_world.py refuses as they stand (the old street's points, or a lab's set). tests/test_old_street_guard.gd fails on a refused film not here and on one here that would now pass: the list only shrinks. Walk one in the valley, mark it `# film: valley`, take it off.",
+  "experiments/gun_carry/film.txt": "the old street's points (the #1885 film that went out on the old map)",
+  "experiments/gun_lab/film.txt": "the old street's points",
+  "experiments/masonry_lab/film.txt": "the masonry lab's set",
+  "experiments/movement_feel/film.txt": "the old street's points",
+  "experiments/train_lab/film.txt": "the train lab's set"
  }
 }
