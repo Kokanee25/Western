@@ -136,7 +136,7 @@ func refuses(side: int, holds_key := false) -> bool:
 		return false
 	match lock:
 		&"locked":
-			return not holds_key
+			return side < 0 and not holds_key  # (from inside, its bolt drawn back: nobody's locked in)
 		&"barred":
 			return side < 0
 	return false

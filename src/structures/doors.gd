@@ -429,8 +429,8 @@ func _folk_step(dt: float) -> void:
 		_opened_by_folk[d] = float(_opened_by_folk[d]) + dt
 		if float(_opened_by_folk[d]) >= after:
 			_opened_by_folk.erase(d)
-			if not _stands_open(d) and not (d.opened_by is Player):
-				shut(d, d.opened_by)
+			if not _stands_open(d) and not (is_instance_valid(d.opened_by) and d.opened_by is Player):
+				shut(d, d.opened_by if is_instance_valid(d.opened_by) else null)
 
 
 static func _on_feet(man: Node) -> bool:

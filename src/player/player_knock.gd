@@ -61,7 +61,7 @@ func door_here(any := false) -> Dictionary:
 
 
 func claims_use(p: Player) -> bool:
-	return p == player and not door_here(true).is_empty() and not _man_over() and not _door_hand()
+	return p == player and not door_here(true).is_empty() and not _man_over()
 
 
 ## A door's leaf under the crosshair: E is the hand on it (PlayerDoors, #1883: a locked one bangs).
