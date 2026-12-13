@@ -9,7 +9,7 @@ const HI_RATE := 44100
 ## Made at HI_RATE.
 const HI := [&"report", &"report_big", &"report_rifle", &"rolling", &"rolling_big", &"rolling_rifle", &"whirr", &"impact_wood", &"impact_dirt",
 	&"impact_metal", &"impact_stone", &"glance_wood", &"glance_dirt", &"glance_metal", &"glance_stone", &"blast",
-	&"blast_roll", &"fire_crackle", &"fire_roar", &"step_boards_0", &"step_boards_1", &"step_boards_2", &"step_boards_3", &"step_dirt_0", &"step_dirt_1", &"step_dirt_2", &"step_dirt_3"]
+	&"blast_roll", &"fire_crackle", &"fire_roar", &"step_boards_0", &"step_boards_1", &"step_boards_2", &"step_boards_3", &"step_dirt_0", &"step_dirt_1", &"step_dirt_2", &"step_dirt_3", &"page_open", &"page_close"]
 
 static var _cache := {}
 static var _lock := Mutex.new()
@@ -25,7 +25,7 @@ const ALL := [&"gunshot", &"shotgun", &"dynamite", &"fuse", &"match", &"ringing"
 	&"step_dirt_1", &"step_dirt_2", &"step_dirt_3", &"impact_wood", &"impact_dirt", &"impact_metal",
 	&"impact_stone", &"glance_wood", &"glance_dirt", &"glance_metal", &"glance_stone", &"thump", &"whoosh",
 	&"rifle", &"report_rifle", &"rolling_rifle", &"clock_tick", &"case_boards", &"case_dirt", &"body_fall_boards",
-	&"body_fall_dirt", &"gun_drop_boards", &"gun_drop_dirt", &"glass_crunch"]
+	&"body_fall_dirt", &"gun_drop_boards", &"gun_drop_dirt", &"glass_crunch", &"page_open", &"page_close"]
 
 
 ## Make every sound on a worker thread, so none is made mid-game. A sound asked for before its turn
@@ -154,6 +154,7 @@ static func _make(id: StringName) -> AudioStreamWAV:
 		&"body_fall_boards", &"body_fall_dirt": samples = _body_falls(rng, id == &"body_fall_boards")
 		&"gun_drop_boards", &"gun_drop_dirt": samples = _gun_lands(rng, id == &"gun_drop_boards")
 		&"glass_crunch": samples = _glass_crunch(rng)
+		&"page_open", &"page_close": samples = _page(rng, id == &"page_open")
 		_: samples = _clicks(rng, [0.0], 2000.0, 0.3)
 	var rate := HI_RATE if id in HI else RATE
 	var wav := _to_wav(_no_sub_bass(samples, rate), rate)
@@ -1181,3 +1182,40 @@ static func _to_wav(s: PackedFloat32Array, rate := RATE) -> AudioStreamWAV:
 	wav.stereo = false
 	wav.data = bytes
 	return wav
+
+
+## Harlan's notebook (#1886): the leaves' dry rustle. Opening: the book drawn out, a leaf slid over
+## and laid flat (two soft swells of paper hiss, crinkles in them); shutting: one swell and the
+## boards' soft pat. Paper is all top: the hiss is noise with its lows taken off, roughed by sparse
+## crinkles, under a slow envelope.
+static func _page(rng: RandomNumberGenerator, opening: bool) -> PackedFloat32Array:
+	var rate := HI_RATE
+	var dur := 0.46 if opening else 0.3
+	var n := int(rate * dur)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var swells: Array = [[0.03, 0.16, 0.7], [0.2, 0.18, 1.0]] if opening else [[0.0, 0.16, 0.9]]
+	var lp := 0.0
+	var lp2 := 0.0
+	var crink := 0.0
+	for i in n:
+		var t := float(i) / rate
+		var env := 0.0
+		for sw: Array in swells:
+			var x := (t - float(sw[0])) / float(sw[1])
+			if x > 0.0 and x < 1.0:
+				env += float(sw[2]) * sin(PI * x) * sin(PI * x)
+		var w := rng.randf_range(-1.0, 1.0)
+		lp += (w - lp) * 0.08
+		lp2 += (w - lp2) * 0.6
+		var hiss := lp2 - lp  # a band round 2-8 kHz
+		if rng.randf() < 0.004 * env:
+			crink = rng.randf_range(0.6, 1.0)
+		crink *= 0.93
+		out[i] = (hiss * (0.6 + 0.4 * rng.randf()) + crink * rng.randf_range(-1.0, 1.0)) * env
+	if not opening:  # the boards meeting
+		var at := int(rate * 0.17)
+		for i in range(at, n):
+			var t := float(i - at) / rate
+			out[i] += 0.5 * sin(TAU * 140.0 * t) * exp(-t / 0.025)
+	return _normalise(out, 0.5)
