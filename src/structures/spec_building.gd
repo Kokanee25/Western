@@ -3592,7 +3592,8 @@ func _library_finishes() -> void:
 		# Its use (#901, scan_wood's role: PropKit.LIB_ROLES), set where the member is made (`use_role`): a
 		# door's leaf, a tread, a walk's board, a door's jamb. A leaf's latch edge is turned to the board's +Y.
 		var role := float(m.get_meta(&"use_role", 0.0))
-		if m.has_meta(&"latch") and (m.get_meta(&"latch") as Vector3).dot(ey) < 0.0:
+		# (the latch is the building's way; a turned member's own axes aren't: a batten door's planks, #1882)
+		if m.has_meta(&"latch") and (m.transform.basis.inverse() * (m.get_meta(&"latch") as Vector3)).dot(ey) < 0.0:
 			ey = -ey
 			ez = -ez
 		var ground := gy + (_floor_under(m) if INSIDE_FINISHES.has(fname) or fname.begins_with("inside_") or role in [3.0, 9.0] else 0.0)
