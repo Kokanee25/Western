@@ -181,3 +181,10 @@ of it is in the game yet:
 - **"The Yellow Rose of Texas"** (Firth, Pond & Co., 1858), public domain: written out for Salt Creek in
   `experiments/sound_lab/fiddle/tunes/` (our own ABC; its notes checked against The Session's settings,
   which aren't copied or shipped).
+
+## Fonts (the gameplay session)
+
+- **Cedarville Cursive** (Kimberly Geswein, 2010; SIL Open Font License 1.1, `assets/fonts/OFL-CedarvilleCursive.txt`):
+  Harlan's pencil hand in his notebook (#1886, `src/player/notebook_page.gd`). From the google/fonts repository.
+- **IM Fell English** and **IM Fell English SC** (Igino Marini, 2010; SIL Open Font License 1.1,
+  `assets/fonts/OFL-IMFellEnglish.txt`): the notebook's printed matter (its "Memoranda" heads and the gilt on its board).

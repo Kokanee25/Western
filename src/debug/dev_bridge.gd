@@ -69,6 +69,7 @@ const HELP := {
 	"nod": "nod -> nod your head (the view down, up, down: HeadGesture's yes)",
 	"shake": "shake -> shake your head (the view left, right, left: HeadGesture's no)",
 	"world": "world [town|valley] -> which world is loaded (Settings.world; docs/briefs/valley-plan.md G1); with a name, that world loaded instead: it answers, then the scene reloads (tools/bridge.py waits for it and goes on)",
+	"notebook": "notebook [open|shut|write ID.. [DAY HOUR]|list ITEM;~DONE;..] -> Harlan's notebook (#1886): open or shut it (with its motion and sound, as J), write those entries of config/notebook.json now (at DAY HOUR; default the clock's), or give the newest entry a list (items split by ;, a leading ~ struck: a sample of #1850's shopping list for the look); answers what's written, oldest first, and open or not",
 	"pause": "pause [on|off] -> the game stood still (the tree paused, as the quit menu does) or let go; no word: on. The bridge still answers; `read screen`'s clock stops with it (the critic's relay pauses between turns, #1853)",
 	"quit": "quit -> close the game",
 }
@@ -1553,6 +1554,42 @@ func _cmd_read(a: Array) -> Dictionary:
 	if out.is_empty():
 		return {"ok": false, "error": "read frame|player|people|look|places|counts|fetch|news|regard|room|folk|screen [N]|all"}
 	return out
+
+
+func _cmd_notebook(a: Array) -> Dictionary:
+	var nb := player.notebook if player != null else null
+	if nb == null:
+		return {"ok": false, "error": "no notebook (the player has none)"}
+	var word := String(a[0]) if a.size() > 0 else ""
+	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	match word:
+		"open", "shut", "close":
+			if nb.open != (word == "open"):
+				nb.toggle()
+		"write":
+			var ids: Array = a.slice(1)
+			var day := clock.day if clock else 1
+			var hour := clock.time_of_day if clock else 8.0
+			if ids.size() >= 3 and String(ids[-1]).is_valid_float() and String(ids[-2]).is_valid_int():
+				day = int(ids[-2])
+				hour = float(ids[-1])
+				ids = ids.slice(0, ids.size() - 2)
+			for id: String in ids:
+				StoryState.set_fact(Notebook.FACT + id, true, day, hour)
+		"list":
+			var w := Notebook.written(nb._data)
+			if w.is_empty():
+				return {"ok": false, "error": "nothing written to hang a list on"}
+			var items: Array = []
+			for it: String in " ".join(PackedStringArray(a.slice(1))).split(";", false):
+				var t := it.strip_edges()
+				items.append({"text": t.trim_prefix("~"), "done": t.begins_with("~")})
+			for e: Dictionary in nb._data.get("entries", []):
+				if String(e.id) == String(w[0].id):
+					e["list"] = items
+	if nb.open:
+		nb._fill()
+	return {"open": nb.open, "entries": nb.page_entries()}
 
 
 func _cmd_pause(a: Array) -> Dictionary:

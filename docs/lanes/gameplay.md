@@ -45,10 +45,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   for E. Open: Sean confirms the pad layout (PR's sheet); no rebinding screen.
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`; LAYOUT "src/weapons"): walk/run/kick carries
   per gun, a squeeze waits for the gun to come up; `PlayerArmSwing` empty-handed. Open: Sean tunes the dials by the film.
-- **Harlan's notebook and watch** (#1847, `Notebook`, `config/notebook.json`; LAYOUT "src/player"): an entry a beat,
-  written when the facts hold, cued on top held till read (`Cues.read_s`), J opens it; lines PROPOSED. Open: the blind
-  run to the funeral (two runs stalled on the T clock left at x180, #1873's door and prompts); no entry for the
-  sheriff's clue; `cards_again` told once only.
+- **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
+  written when facts hold, cued till read; J brings up the 1881-diary book (lists struck when done); lines PROPOSED.
+  Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
 - **Stairs** (#1733, `test_stairs_walk.gd`): the ramp clears the nosings; `_step_up` for steps only; `_stoop` under
   low beams. Boxed-in stairs (stage steps at the gallery rail, the hotel's back stair, roof/tie over two heads): #1752.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep` (E at a bed), `ContinueCard`; hurt men

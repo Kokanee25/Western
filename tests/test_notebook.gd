@@ -1,6 +1,6 @@
 extends TestCase
 ## Harlan's notebook and watch (#1847; Notebook, config/notebook.json): each entry written once, the
-## moment the story's facts say so, the newest on top and cued on screen till it can be read; the slice
+## moment the story's facts say so, the newest on today's page and cued on screen till it can be read; the slice
 ## from a new game to the day after the funeral has an entry at every beat, each saying what's next;
 ## the watch tells the hour as a man reads it; the table names only facts the acts set; a load writes
 ## the past quietly and cues only the newest; in the valley, J opens it and its places are found.
@@ -199,11 +199,52 @@ func test_the_book_opens_with_the_watch_and_the_newest_on_top() -> void:
 	StoryState.set_fact("cue.evening", true, 1, 7.6)
 	book.write(1, 7.6)
 	book.toggle()
-	check(book.open and book._book.visible, "book.open and book._book.visible")
-	check(book._top.text.contains("Brought the sheriff in"), book._top.text)
-	check(book._rest.text.contains("A shot"), "the road below: %s" % book._rest.text)
+	check(book.open and book.page.visible, "book.open and book.page.visible")
+	var es: Array = book.page.entries
+	check(String(es[-1].text).contains("Brought the sheriff in"), "today's page: %s" % es[-1].text)
+	check(String(es[0].text).contains("A shot"), "the road on the page before: %s" % es[0].text)
+	# Today's page: the day, the watch's words, and the newest's next boxed (rows of kind "next");
+	# the road's next, gone by, struck on the page before.
+	var rows := book.page.lay_out()
+	var kinds := {}
+	for r: Dictionary in rows:
+		kinds["%d:%s" % [r.page, r.kind]] = true
+	for k: String in ["1:day", "1:time", "1:text", "1:next", "0:when", "0:text", "0:struck"]:
+		check(kinds.has(k), "a %s row: %s" % [k, kinds.keys()])
 	book.toggle()
-	check(not book._book.visible, "J again closes it")
+	check(book.page.visible, "it's put away with a motion, not gone at once")
+	book.page.settle()
+	check(not book.page.visible, "J again puts it away")
+
+
+func test_a_list_is_pencilled_and_crossed_off_as_it_s_done() -> void:
+	book._data = {"entries": [{"id": "shop", "needs": {}, "text": "Out of most things.", "next": "To Hayes's store.",
+			"list": ["Flour, 25 lb", {"text": "Coffee, 2 lb", "done": {"shop.coffee": true}}]}]}
+	book.write(1, 9.0)
+	StoryState.set_fact("shop.coffee", true, 1, 10.0)
+	var es := book.page_entries()
+	check_eq(es.size(), 1, "one entry")
+	check_eq(es[0].list.size(), 2, "two items")
+	check(not es[0].list[0].done and es[0].list[1].done, "the coffee bought, the flour not: %s" % [es[0].list])
+	book.page.entries = es
+	var kinds: Array = []
+	for r: Dictionary in book.page.lay_out():
+		kinds.append(String(r.kind))
+	check(kinds.has("item") and kinds.has("done"), "pencilled and struck: %s" % [kinds])
+
+
+func test_everything_fits_the_page_at_the_steam_deck_s_size_and_1080p() -> void:
+	# Lay the whole slice's entries out: every row is on a ruled line of its page.
+	for e: Dictionary in Notebook.data().entries:
+		StoryState.set_fact(Notebook.FACT + String(e.id), true, 1, 8.0)
+	book.page.entries = book.page_entries()
+	var rows_per_page := int((1000.0 - NotebookPage.HEAD - 40.0) / NotebookPage.RULE) - 1
+	var width := NotebookPage.PAGE_ASPECT * 1000.0 - 2.0 * NotebookPage.MARGIN
+	for r: Dictionary in book.page.lay_out():
+		check(int(r.row) < rows_per_page, "row %d on the page: %s" % [r.row, r.text])
+		if String(r.kind) != "time":
+			var w := NotebookPage.HAND.get_string_size(String(r.text), HORIZONTAL_ALIGNMENT_LEFT, -1, int(r.size)).x
+			check(w + float(r.get("indent", 0.0)) <= width + 1.0, "within the margins: %s (%.0f)" % [r.text, w])
 
 
 # --- Off where the story doesn't run ---------------------------------------------------------------
@@ -239,5 +280,19 @@ func test_in_the_valley_a_new_game_writes_the_road_and_its_places_are_found() ->
 	Input.action_release(&"notebook")
 	await physics_frames(2)
 	check(p.notebook.open, "J opens it")
-	check(p.notebook._watch.text.contains("Day 1"), "the watch: %s" % p.notebook._watch.text)
+	check_eq(p.notebook.page.day, 1, "the page's day")
 	p.notebook.toggle()
+
+
+func test_the_page_sound_is_a_short_rustle_not_silence() -> void:
+	for id: StringName in [&"page_open", &"page_close"]:
+		check(id in SynthSounds.ALL, "%s made ahead with the rest" % id)
+		var w := SynthSounds.get_sound(id)
+		var secs := w.get_length()
+		check(secs > 0.2 and secs < 0.6, "%s lasts %.2f s" % [id, secs])
+		var loud := 0
+		var d := w.data
+		for i in range(0, d.size() - 1, 64):
+			if absi(d.decode_s16(i)) > 2000:
+				loud += 1
+		check(loud > 20, "%s is heard (%d loud samples)" % [id, loud])
