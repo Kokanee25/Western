@@ -83,6 +83,7 @@ var _reload_held := 0.0
 
 func _ready() -> void:
 	sway_factor = 0.75  # shouldered: steadier than a revolver at arm's length
+	carry = GunCarry.new(&"shotgun")
 	add_to_group(&"shotgun")
 	if tuning == null:
 		tuning = load("res://config/shotgun.tres")
@@ -209,10 +210,21 @@ func _why_not(action: StringName) -> String:
 
 
 func pull_trigger() -> ShotgunState.Shot:
+	# Carried at the port on the move (#1885): the squeeze waits for the gun to come up.
+	if _waits_to_raise():
+		return ShotgunState.Shot.NONE
 	var shot := state.pull_trigger()
 	if state.last_barrel >= 0:
 		_triggers[state.last_barrel] = 1.0
 	return shot
+
+
+func _raised_shot() -> void:
+	pull_trigger()
+
+
+func _working() -> bool:
+	return state.open
 
 
 func toggle_holster() -> void:
@@ -287,6 +299,7 @@ func _animate(delta: float) -> void:
 	_pose_rot = _pose_rot.lerp(POSES[pose][1], k)
 	kick.step(delta)
 	tuck = lerpf(tuck, _tuck_target, 1.0 - exp(-delta * (16.0 if _tuck_target > tuck else 8.0)))
+	_step_carry(delta)
 	_update_sway(delta)
 	_apply_pose(_draw)
 
@@ -312,8 +325,9 @@ func _animate(delta: float) -> void:
 func _apply_pose(drawn_amount: float) -> void:
 	var t := smoothstep(0.0, 1.0, tuck)
 	var pos := PUT_AWAY_POS.lerp(_pose_pos.lerp(TUCK_POS, t), drawn_amount) + Vector3(0.0, kick.back * 0.2, kick.back) \
-			+ _body_pos() * drawn_amount
+			+ _body_pos() * drawn_amount + _carry_pos() * (1.0 - t) * drawn_amount
 	var rot := _pose_rot.lerp(TUCK_ROT, t) + Vector3(kick.pitch, -kick.yaw, -kick.roll) * (1.0 - t) \
+			+ _carry_rot() * (1.0 - t) \
 			+ _sway_rotation() * (1.0 - t) * (0.0 if state.open else 1.0)
 	position = pos
 	rotation_degrees = rot

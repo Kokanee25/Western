@@ -89,6 +89,8 @@
   view, or `Sight.clear` blocked); keeps the newest `remember_s`. Held `look_noise` (Tab, mouse 4, d-pad
   right) eases the view there (`add_look`, `turn_rate`, `turn_most`), then `zoom` (WeaponViewmodel takes
   it into the FOV); never on its own. A chevron at the screen's edge (`_Mark`) while there's one.
+- `PlayerArmSwing` (`player_arm_swing.gd`, #1885): running with nothing in your hands, two HeldHand fists swing
+  into the bottom corners with the stride (`config/gun_carry.json` "hands"); a gun in hand is carried by `GunCarry`.
 - `PlayerShove` (`player_shove.gd`, `ShoveTuning` in `config/shove.tres`; issue #479): V a shove,
   F a kick, each on the press (`leg()` poses `PlayerBody.kick_leg`, `view_pitch()` dips the view, the hands are two HeldHands
   under the camera). On the hit tick a sphere is cast from the eyes (`_find`, reach from your

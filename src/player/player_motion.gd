@@ -32,6 +32,8 @@ var push_out := 0.0
 var footfall := false
 ## The last landing's fall speed (m/s, for tests and the bridge).
 var last_landing := 0.0
+## This frame's landing's fall speed (m/s; 0 on any other frame): the gun's jolt (GunCarry).
+var landed := 0.0
 
 var _dip := Spring.new()
 var _eye := Spring.new()
@@ -123,8 +125,10 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	# The weight landing on each foot drops the head a little more; a landing a lot more.
 	if footfall:
 		_dip.kick(-t.step_thud * strength * lerpf(1.0, 1.6, run_k))
+	landed = 0.0
 	if on_floor and not _was_on_floor and fall_speed > 0.5:
 		last_landing = fall_speed
+		landed = fall_speed
 		var depth := minf(fall_speed * t.land_dip, t.land_dip_max)
 		_dip.kick(-depth * TAU * t.head_hz)
 	_was_on_floor = on_floor
