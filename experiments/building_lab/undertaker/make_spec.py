@@ -509,7 +509,7 @@ U5 = [
     {"id": "instruments", "kit": "instrument_tray", "at": [6.12, r3(CY + PUMP_TOP), 10.55], "facing": 0, "use": "the instruments laid out on a cloth on the pump's stand"},
     {"id": "posing_stand", "kit": "posing_stand", "at": [9.6, CY, 14.45], "facing": 180, "use": "the photographer's posing stand, for the dead nobody claims"},
     # The yard: the hearse run into its shed, the harness on the stall's wall (#1897, C1: one stall; the team unhitched in the yard).
-    {"id": "hearse", "kit": "hearse", "at": [-6.96, YARD(-6.96, 15.85), 15.85], "facing": 270, "use": "the box hearse run into its shed by hand"},
+    {"id": "hearse", "kit": "hearse", "at": [-6.96, YARD(-6.96, 15.85), 15.85], "facing": 270, "tilt": round(math.degrees(math.atan(PLANE[2])), 2), "use": "the box hearse run into its shed by hand (pitched to the yard's fall along it, #1905: level, one axle stood 4 cm off the valley's ground and the other under it, and it went loose)"},
     {"id": "harness", "kit": "harness_rack", "at": [-4.6, r3(YARD(-4.6, 17.55) + 1.5), 17.55], "facing": 180, "use": "the stall's harness"},
 ]
 spec["dressing"] = {"_doc": "#1857 (Sean's plan B, #1864) and #1897: U0 the furniture and the viewing room's chairs, U1 the trade's working pieces (the blockout the walk-through rehearsed), U2 the cellar's services and the hoist (#1897: the drain, vent, water pipe, the light over the table, the jib over the trap and the trap\'s irons; the plank slide and the cistern barrel in the yard), U3 the viewing room and the showroom, U4 the workroom, body room, stock room and his room, U5 the cellar's small things and the yard (the hearse in its shed). The prop lab's U0-U22 (replan/old_dressing_u22.py) re-placed into plan B; replan/walkthrough.py rehearses every batch.",

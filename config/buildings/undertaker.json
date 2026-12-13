@@ -3106,7 +3106,8 @@
 						15.85
 					],
 					"facing": 270,
-					"use": "the box hearse run into its shed by hand"
+					"tilt": 1.95,
+					"use": "the box hearse run into its shed by hand (pitched to the yard's fall along it, #1905: level, one axle stood 4 cm off the valley's ground and the other under it, and it went loose)"
 				},
 				{
 					"id": "harness",

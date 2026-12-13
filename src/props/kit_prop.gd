@@ -568,6 +568,20 @@ func _find_footing() -> void:
 				under.append([c, _floor_place(c)])
 			elif c is StaticBody3D and not c.has_meta(&"oil_lamp"):
 				under.append([null, Vector3.ZERO])  # the ground, a fixed floor: never goes
+		# A foot set down just on the valley's height field (a surface, not a solid: _set_down lands the nearest
+		# foot exactly on it) overlaps the box above by 2 mm, and Jolt finds nothing: look again for the ground
+		# alone, from the foot's reach under it to 2.5 cm over its bottom (#1905: the undertaker's hearse on the
+		# yard's fall, its touching wheels unfooted, went loose as the valley loaded).
+		if under.is_empty():
+			var deep := BoxShape3D.new()
+			deep.size = Vector3(box.size.x, FOOT_REACH + 0.025, box.size.z)
+			q.shape = deep
+			q.transform = Transform3D(global_basis, global_transform * Vector3((lo.x + hi.x) * 0.5, lo.y + (0.025 - FOOT_REACH) * 0.5, (lo.z + hi.z) * 0.5))
+			for hit in space.intersect_shape(q, 16):
+				var c: Object = hit.collider
+				if c is StaticBody3D and not c is StructureMember and not c.has_meta(&"oil_lamp"):
+					under.append([null, Vector3.ZERO])
+					break
 		_feet[m] = under
 	# Nothing at all under any foot: it was put down in the air.
 	if not _feet.is_empty() and _feet.values().all(func(u: Array) -> bool: return u.is_empty()):
