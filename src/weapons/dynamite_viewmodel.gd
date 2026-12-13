@@ -205,7 +205,7 @@ func _plant_tick(delta: float) -> void:
 		# Set; lit as the key comes up (or if you're no longer at the controls).
 		if not is_instance_valid(planted) or planted.lit:
 			planted = null
-		elif not Input.is_action_pressed(&"shove") or not _can_act():
+		elif not Input.is_action_pressed(&"interact") or not _can_act():
 			_light_planted()
 		return
 	var free := _can_act() and drawn and _draw >= 0.9 and has_stick() and not lit and lighting <= 0.0 \
@@ -217,13 +217,13 @@ func _plant_tick(delta: float) -> void:
 	var cam := _player.camera
 	plant_at = plant_spot(World.space(self), cam.global_position, -cam.global_basis.z, _bt.plant_reach, [_player.get_rid()], DynamiteStick.radius_of(in_hand()))
 	if planting >= 0.0:
-		if plant_at.is_empty() or not Input.is_action_pressed(&"shove"):
+		if plant_at.is_empty() or not Input.is_action_pressed(&"interact"):
 			planting = -1.0  # let go too soon, or turned away: nothing set
 			return
 		planting += delta
 		if planting >= _bt.plant_time:
 			plant(plant_at)
-	elif not plant_at.is_empty() and Input.is_action_just_pressed(&"shove"):
+	elif not plant_at.is_empty() and Input.is_action_just_pressed(&"interact"):
 		planting = 0.0
 
 

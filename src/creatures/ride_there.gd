@@ -564,7 +564,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if state != &"idle":
 		return
-	var pressed := p.input_enabled and Input.is_action_just_pressed(&"shove")
+	var pressed := p.input_enabled and Input.is_action_just_pressed(&"interact")
 	_look_t -= delta
 	if _look_t > 0.0 and not pressed:
 		return
@@ -606,7 +606,7 @@ func _menu_keys(p: Player) -> void:
 	elif Input.is_action_just_pressed(&"ui_up") or Input.is_action_just_pressed(&"move_forward"):
 		_pick = (_pick + _choices.size() - 1) % _choices.size()
 		_show_menu()
-	elif Input.is_action_just_pressed(&"shove") or Input.is_action_just_pressed(&"ui_accept"):
+	elif Input.is_action_just_pressed(&"interact") or Input.is_action_just_pressed(&"ui_accept"):
 		ride(_choices[_pick])
 
 

@@ -10,7 +10,7 @@ means a section of this index (its file).
 
 - [The dev bridge](layout/the-dev-bridge.md)
 - [The playtest](layout/the-playtest.md)
-- [The tour video](layout/the-tour-video.md)
+- [The tour video and the playthroughs](layout/the-tour-video.md)
 - [Bug reports](layout/bug-reports.md)
 - [The soak](layout/the-soak.md)
 - [Feel ranges](layout/feel-ranges.md)

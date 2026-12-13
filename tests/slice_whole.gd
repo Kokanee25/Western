@@ -41,7 +41,7 @@ func after_each() -> void:
 		print("  walk stalls: %s" % [stalls])
 	if Events.spoke.is_connected(_on_spoke):
 		Events.spoke.disconnect(_on_spoke)
-	for a: StringName in [&"move_forward", &"move_back", &"move_left", &"move_right", &"shove"]:
+	for a: StringName in [&"move_forward", &"move_back", &"move_left", &"move_right", &"interact", &"shove", &"kick"]:
 		Input.action_release(a)
 	var p := _player()
 	if p:
@@ -149,9 +149,9 @@ func _shake(p: Player) -> void:
 
 ## E, as the key's tap.
 func _tap_e() -> void:
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	await physics_frames(1)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	await physics_frames(2)
 
 
@@ -199,9 +199,9 @@ func _the_road() -> bool:
 	p.rotation.y = atan2(-to.x, -to.z)
 	p.add_look(Vector2(0.0, rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length())) - p.get_pitch_degrees()), false)
 	await physics_frames(2)
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	check(await wait_until(func() -> bool: return m.packed, 60 * 8), "packed and bound (%.1f s)" % m.pressed_s)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	await physics_frames(2)
 	_put(m.horse.global_position + Vector3(1.5, 0, 0))
 	await physics_frames(2)
@@ -424,9 +424,9 @@ func _day_two() -> bool:
 	var asked := await wait_until(func() -> bool: return m._wait == &"answer" or m._wait == &"hold", 60 * 60)
 	check(asked, "to your part (%s)" % m.result())
 	if m._wait == &"hold":
-		Input.action_press(&"shove")
+		Input.action_press(&"interact")
 		await wait_until(func() -> bool: return m._wait != &"hold", 60 * 6)
-		Input.action_release(&"shove")
+		Input.action_release(&"interact")
 		await wait_until(func() -> bool: return m._early_from or m._wait == &"answer", 60 * 30)
 	await _nod(p)
 	var over := await wait_until(func() -> bool: return m.done, 60 * 120)

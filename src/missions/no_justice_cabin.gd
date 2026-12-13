@@ -275,7 +275,7 @@ func _barred_step(p: Player) -> void:
 			and t - _door_told_t > float(data.get("door_again_s", 20.0)) * _pace():
 		_tell_door(p, "door_again", 6.0)
 	# E at it before a kick's landed (#1630: the playtest never found that it wants a kick): told once.
-	if kicks == 0 and not Cues.told("kick") and p.input_enabled and Input.is_action_just_pressed(&"shove") \
+	if kicks == 0 and not Cues.told("kick") and p.input_enabled and Input.is_action_just_pressed(&"interact") \
 			and _flat(p.global_position, hideout._shack_door(0.0)) < float(Cues.data("kick").get("door_m", 1.8)):
 		Cues.tell(p, "kick", "text", clock())
 	var in_by_door := door_open() and _flat(p.global_position, hideout._shack_door(-0.3)) < float(data.get("in_m", 1.0))
@@ -959,7 +959,7 @@ var _e_was := false
 
 ## E pressed (not held) by its shut door: you lift the latch.
 func _store_step(p: Player) -> void:
-	var e := p.input_enabled and Input.is_action_pressed(&"shove")
+	var e := p.input_enabled and Input.is_action_pressed(&"interact")
 	if e and not _e_was and _by_store_door(p.global_position, 1.1):
 		_open_store("latched")
 	_e_was = e
@@ -1004,7 +1004,7 @@ func _aid_step(p: Player, delta: float) -> void:
 		_aid_told_t = t
 		prompt(String(_prompts().get("joe_down", "Joe's down. Kneel by his wound and hold E.")), 4.0)
 	var tap_s := p.tuning.carry_tap_s if p.tuning else 0.35
-	var holding := p.input_enabled and Input.is_action_pressed(&"shove") and _by_joe(p) \
+	var holding := p.input_enabled and Input.is_action_pressed(&"interact") and _by_joe(p) \
 			and (p.carry == null or not p.carry.carrying())
 	_aid_e = _aid_e + delta if holding else 0.0
 	if _aid_e <= tap_s:

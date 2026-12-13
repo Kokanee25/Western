@@ -108,9 +108,9 @@ func test_sat_at_the_table_at_night_dealt_in() -> void:
 	await _behind("n")
 	check(p.seat.chair_here() == _chair("n"), "the north chair's the one E would sit you in (%s)" % p.seat.report())
 	# E, as the key: you sit.
-	Input.action_press(&"shove")
+	Input.action_press(&"interact")
 	await physics_frames(2)
-	Input.action_release(&"shove")
+	Input.action_release(&"interact")
 	await physics_frames(30)
 	check(p.seat.seated(), "E sat you down (%s)" % p.seat.report())
 	check(_chair("n").seated == p, "your weight's on its seat")

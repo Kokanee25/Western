@@ -356,6 +356,9 @@ def run(args):
                     job["no_vulkan"] = True
             else:
                 rc = pod_.ssh("bash /job/pod_job.sh", timeout=args.max_minutes * 60)
+                if rc == 3 and is_play(args.request):
+                    job["error"] = "the pod's GPU gave no Vulkan surface"
+                    job["no_vulkan"] = True
         except subprocess.TimeoutExpired:
             rc = 124
             job["error"] = f"the job passed {args.max_minutes} minutes and was stopped"
@@ -399,11 +402,17 @@ def is_live(request):
     return False
 
 
+def is_play(request):
+    """A playthrough's request (#1855, tools/playthrough.py): its runs need a drawn screen."""
+    return bool(request) and os.path.exists(request) and any(l.startswith("@play ") for l in open(request))
+
+
 def run_once_more(args):
-    """run(), and for a live game whose pod gave no Vulkan surface, once more on another pod (#1853)."""
+    """run(), and for a live game or a playthrough whose pod gave no Vulkan surface, once more on another
+    pod (#1853, #1855)."""
     rc = run(args)
     out_job = os.path.join(args.out, "job.json")
-    if rc != 0 and is_live(args.request) and os.path.exists(out_job):
+    if rc != 0 and (is_live(args.request) or is_play(args.request)) and os.path.exists(out_job):
         first = json.load(open(out_job))
         if first.get("no_vulkan"):
             log("no Vulkan surface on that pod: trying one more")

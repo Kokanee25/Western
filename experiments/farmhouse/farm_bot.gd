@@ -293,7 +293,7 @@ func _plant(delta: float) -> void:
 	if _hold_e <= 0.0:
 		_sticks0 = d.sticks
 	_hold_e += delta
-	bot._hold_action(&"shove", _hold_e < 1.2)
+	bot._hold_action(&"interact", _hold_e < 1.2)
 	if _hold_e > 1.3:
 		if d.sticks < _sticks0 or d.planted != null:
 			stats.planted = snappedf(_t, 0.01)
@@ -329,17 +329,17 @@ func _rescue(delta: float, shooting: bool) -> void:
 		return
 	if not mission.hostage_brain.tied:
 		stats.freed = snappedf(_t, 0.01)
-		bot._hold_action(&"shove", false)
+		bot._hold_action(&"interact", false)
 		_phase("out")
 		return
 	if shooting and not bot._reloading:
 		_stop()
-		bot._hold_action(&"shove", false)
+		bot._hold_action(&"interact", false)
 		return
 	var to := mission.hostage_at() - player.global_position
 	to.y = 0.0
 	if not mission.claims_use(player) or to.length() > mission.tuning.free_reach - 0.3:
-		bot._hold_action(&"shove", false)  # E away from him is a shove (or a kick)
+		bot._hold_action(&"interact", false)  # (E away from him is nothing since #1868)
 		if to.length() > 0.5:
 			_follow([mission.hostage_at()], delta)
 			return
@@ -347,7 +347,7 @@ func _rescue(delta: float, shooting: bool) -> void:
 		_stop()
 		return
 	_stop()
-	bot._hold_action(&"shove", true)
+	bot._hold_action(&"interact", true)
 
 
 ## Out with him out cold: by the collar (E held while he's in reach) along the way out, at a walk;
@@ -355,15 +355,15 @@ func _rescue(delta: float, shooting: bool) -> void:
 func _drag(delta: float) -> bool:
 	var h: HumanBody = mission.hostage
 	if h == null or not is_instance_valid(h) or not h.physiology.alive or not h.limp:
-		bot._hold_action(&"shove", false)
+		bot._hold_action(&"interact", false)
 		return false
 	if mission.claims_use(player):
-		bot._hold_action(&"shove", true)
+		bot._hold_action(&"interact", true)
 		if _follow(out_route, delta):
 			_phase("clear")
 			_stop()
 	else:
-		bot._hold_action(&"shove", false)
+		bot._hold_action(&"interact", false)
 		_follow([h.global_position], delta)
 	return true
 

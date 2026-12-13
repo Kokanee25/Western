@@ -81,9 +81,18 @@
   (PlayerComposure), `settle_scale` (WeaponViewmodel's settle), `nerve_scale` (flinch and rattle, steadier round
   one), past `body_from` the view drifts (`_body_sway`, add_look) and the walk weaves (`weave`, Player);
   `drunk()`. No blur or tint. Saved (`drink`). Bridge `drink [bar|buy K|take|sip N|set|drop]`, `read player`'s `drink`.
-- `PlayerShove` (`player_shove.gd`, `ShoveTuning` in `config/shove.tres`; issue #479): the `shove`
-  action (E, the right stick's click): tapped a shove, held past `hold_for_kick` and let go a kick
-  (`leg()` poses `PlayerBody.kick_leg`, `view_pitch()` dips the view, the hands are two HeldHands
+- **One key a verb** (#1868): `interact` (E, pad X) is every use (press, carry, knock, sit, sleep,
+  drink, ride, cut loose, plant a stick) and nothing else; the `claims_use` group is what E is for
+  where you stand. `PlayerShove` reads `shove` (V, LB) and `kick` (F, right stick click).
+- `PlayerNoiseLook` (`player_noise_look.gd`, `NoiseLookTuning` in `config/noise_look.tres`; #1868):
+  takes every `Events.noise` loud enough (`loud_m`), heard (within its carry) and unseen (off the
+  view, or `Sight.clear` blocked); keeps the newest `remember_s`. Held `look_noise` (Tab, mouse 4, d-pad
+  right) eases the view there (`add_look`, `turn_rate`, `turn_most`), then `zoom` (WeaponViewmodel takes
+  it into the FOV); never on its own. A chevron at the screen's edge (`_Mark`) while there's one.
+- `PlayerArmSwing` (`player_arm_swing.gd`, #1885): running with nothing in your hands, two HeldHand fists swing
+  into the bottom corners with the stride (`config/gun_carry.json` "hands"); a gun in hand is carried by `GunCarry`.
+- `PlayerShove` (`player_shove.gd`, `ShoveTuning` in `config/shove.tres`; issue #479): V a shove,
+  F a kick, each on the press (`leg()` poses `PlayerBody.kick_leg`, `view_pitch()` dips the view, the hands are two HeldHands
   under the camera). On the hit tick a sphere is cast from the eyes (`_find`, reach from your
   middle); `knock()` is the inelastic knock (the lab uses it too); men take `HumanBody.take_push`.
   `pace()`/`slipped()` slow you after a kick or a slip on a stair. `landed` (and `last`) report each
