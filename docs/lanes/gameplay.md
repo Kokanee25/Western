@@ -54,7 +54,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   unlock); E opens/shuts, "Locked." bangs; townsfolk open and pull to; saved. Open: the jail's cage doors are lattice;
   keys can't be taken from a man yet; #1882's kick builds on `DoorLeaf`; batwings untouched (none in the valley).
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
-  written when facts hold, cued till read; J brings up the 1881-diary book (lists struck when done); lines PROPOSED.
+  written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
 - **Stairs** (#1733, `test_stairs_walk.gd`): the ramp clears the nosings; `_step_up` for steps only; `_stoop` under
   low beams. Boxed-in stairs (stage steps at the gallery rail, the hotel's back stair, roof/tie over two heads): #1752.
