@@ -100,7 +100,7 @@ func test_the_cellar_is_rooms_and_every_room_is_lit() -> void:
 			counts["plank wall"] += 1
 	print("  cellar: %s" % [counts])
 	check(int(counts.flag) > 10, "the cellar's flags (%d)" % counts.flag)
-	check(int(counts.post) > 2, "the cellar's posts (%d)" % counts.post)
+	check(int(counts.post) >= 2, "the cellar's posts, one under each girder abreast of the table (%d; #1897)" % counts.post)
 	check(int(counts["plank wall"]) == 0, "one open room: no plank walls (%d)" % counts["plank wall"])
 	var lit := {}
 	for lamp: OilLamp in b.lamps:
@@ -191,6 +191,79 @@ func test_a_man_walks_down_into_the_cellar_and_up_the_bulkhead() -> void:
 	var down: Vector3 = b.to_local(feet.call(route[7]))
 	check(absf(down.y - c) < 0.05, "down in the cellar on its flags (%.2f)" % down.y)
 	check(bad.is_empty(), "walked every stretch: %s" % [bad])
+
+
+## Sean's room in the embalming cellar (#1897), measured as built (the members and the props): a body on its board
+## between two men comes from the hearse down the bulkhead's steps (its slide), through the passage and along the way
+## in to abreast of the embalming table in a way 0.9 m wide (0.15 m each side of the 0.6 m board and the men), 1.8 m
+## high over its treads and flags; 0.6 m stands clear along both the table's long sides (one side to work at, the
+## other the way in); a coffin goes from beside the table to under the trap in a way 0.8 m wide. Fails if any of them
+## shrinks (experiments/building_lab/undertaker/replan/walkthrough.py rehearses the same moments in plan).
+func test_a_body_is_carried_in_by_the_bulkhead_and_the_table_has_room() -> void:
+	var b = lab.building
+	var spec: Dictionary = lab.spec
+	var space: PhysicsDirectSpaceState3D = b.get_world_3d().direct_space_state
+	var c := float(spec.levels.cellar.top)
+	var bk: Dictionary = spec.bulkhead
+	var bz := (float(bk.z[0]) + float(bk.z[1])) * 0.5
+	var table: Dictionary = {}
+	for e: Dictionary in spec.dressing.batches.U1:
+		if e.id == "embalming_table":
+			table = e
+	var tx := float(table.at[0])
+	var tz := float(table.at[2])
+	var trap: Array = []
+	for o: Dictionary in spec.floors[0].openings:
+		if o.id == "trap":
+			trap = o.rect
+	var trap_x := (float(trap[0]) + float(trap[2])) * 0.5
+	# What a box in the building's axes (centre and size in its space; its bottom `lift` over the treads or flags
+	# found under its middle) touches: the world and loose things, not the walkers' ramps.
+	var touches := func(at: Vector3, size: Vector3, lift: float) -> Array:
+		var g: Vector3 = b.to_global(Vector3(at.x, at.y + 1.0, at.z))
+		var foot := Waypoints._foot_height(space, g, g.y + 0.2, g.y - 3.0, [])
+		var floor_y: float = b.to_local(Vector3(g.x, foot, g.z)).y if foot != -INF else at.y
+		var box := BoxShape3D.new()
+		box.size = size
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = box
+		q.collision_mask = Layers.WORLD | Layers.DEBRIS
+		q.transform = Transform3D(b.global_transform.basis, b.to_global(Vector3(at.x, floor_y + lift + size.y * 0.5, at.z)))
+		var out := []
+		for h: Dictionary in space.intersect_shape(q, 8):
+			var n: Node = h.collider
+			out.append(String(n.name) if not n is StructureMember else String((n as StructureMember).member_id))
+		return out
+	# A way: slices 0.25 m long along its line, `wide` across, 1.8 m high from 0.1 m over its floor.
+	var way := func(name: String, pts: Array, wide: float, ignore: Array) -> Array:
+		var bad := []
+		for i in pts.size() - 1:
+			var a: Vector3 = pts[i]
+			var e: Vector3 = pts[i + 1]
+			var along := Vector2(e.x - a.x, e.z - a.z)
+			var n := maxi(1, ceili(along.length() / 0.25))
+			for k in n + 1:
+				var p := a.lerp(e, float(k) / n)
+				var size := Vector3(0.25, 1.7, wide) if absf(along.x) > absf(along.y) else Vector3(wide, 1.7, 0.25)
+				for hit: String in touches.call(p, size, 0.1):
+					if not ignore.any(func(s: String) -> bool: return hit.contains(s)):
+						bad.append("%s at %s: %s" % [name, p.snappedf(0.01), hit])
+		return bad
+	var bad := []
+	var out := float(bk.out)
+	# The body: from the areaway's top, down its steps and the passage, along the way in to the table's far end.
+	bad += way.call("the body's way", [Vector3(-out + 0.2, c, bz), Vector3(tx + 1.55, c, bz)], 0.9, ["bulkhead/stair/"])
+	# Room to work: 0.6 m clear along both long sides of the table, its length (the table and its pail beneath it apart).
+	var half := 0.88
+	for side: float in [-1.0, 1.0]:
+		for k in 8:
+			var x := tx - half + (2.0 * half) * (float(k) + 0.5) / 8.0
+			for hit: String in touches.call(Vector3(x, c, tz + side * (0.27 + 0.31)), Vector3(2.0 * half / 8.0, 1.7, 0.6), 0.1):
+				if not hit.contains("embalming_table") and not hit.contains("pail"):
+					bad.append("the table's %s side at x %.2f: %s" % ["south" if side < 0.0 else "north", x, hit])
+	# A coffin: from beside the table along the way in and round to under the trap.
+	bad += way.call("the coffin's way", [Vector3(tx, c, bz), Vector3(trap_x, c, bz), Vector3(trap_x, c, (float(trap[1]) + float(trap[3])) * 0.5)], 0.8, [])
+	check(bad.is_empty(), "the body's way 0.9 m wide, the table's sides 0.6 m clear, the coffin's way 0.8 m: %s" % [bad.slice(0, 8)])
 
 
 ## The yard (#1171): the hearse shed stands at its back with its stall, its doors open; the wagon

@@ -52,8 +52,8 @@ STAIR_HOLE = [10.94, 8.0, 11.74, 10.4]   # the floor's opening over it, long eno
 BOX_X = 10.86                  # the well's rail along its open side (the body room's edge)
 SIDE_DOOR_Z = 10.36            # the workroom's side door to the yard ramp (its middle)
 BULK_Z = [12.8, 13.8]          # the bulkhead's passage through the east wall: behind the ramp, clear of its foot
-CELLAR_POSTS = [[4.37, 10.3], [7.87, 10.3], [4.37, 12.55], [7.87, 12.55]]
-EMBALM_AT = (6.1, 11.43)       # the embalming table's middle: between the girders and the posts, 0.9 m clear round it
+CELLAR_POSTS = [[4.37, 11.43], [7.87, 11.43]]  # one post a girder, abreast of the embalming table (#1897: the back pair at z 12.55 stood at the corners of the way from the bulkhead)
+EMBALM_AT = (6.12, 12.15)      # the embalming table's middle, along x beside the way in from the bulkhead (#1897: a body carried straight in and set across onto it; the posts beside its ends)
 # The yard's ground over the lot (README's probe: falls east ~0.12 m in 22 m, rises 0.6 m front to
 # back), as a plane in the building's space: y = a + b x + c z (x west, z back), y 0 the walk's street edge.
 # (The plane's a moves with the origin: 0.0055 m a metre east of the old corner.)
@@ -121,7 +121,7 @@ spec = {
         "roof_to": r3(D + 0.35),
     },
     "frame": copy.deepcopy(DOC["frame"]),
-    "girders": {"_doc": "Two lines front to back under the floor's joists (spans 4.37, 3.5, 4.32 m), on stone piers at 6 ft, under the two bearing partitions; in the cellar on four posts (#1857: one open room).", "x": GIRDERS},
+    "girders": {"_doc": "Two lines front to back under the floor's joists (spans 4.37, 3.5, 4.32 m), on stone piers at 6 ft, under the two bearing partitions; in the cellar on a post each, abreast of the embalming table (#1857: one open room; #1897: the way from the bulkhead clear): 8x10 for their 3.6 m spans.", "x": GIRDERS},
 }
 fr = spec["frame"]
 fr["_doc"] = "A balloon-framed one-storey shop (Bell 1858; Woodward 1865, 'Balloon Frames'): 2x4 studs at 16 in from the sill to a doubled plate, the floor's 2x10 joists on the sills and two girders, the false front's studs run up to its cornice, a roof of common rafters (Hodgson 1883) tied by the loft's joists, which break over two summer beams on posts (a 32 ft span). Dressed sizes, metres [width, depth]; spans to checks.gd's sizing (the Wood Handbook's figures, 40 lb/ft2, L/360). The cellar's walls rubble stone in lime, 18 in."
@@ -134,6 +134,7 @@ fr = spec["frame"]
 fr["_doc"] = "A balloon-framed one-storey shop (Bell 1858; Woodward 1865, 'Balloon Frames'): 2x4 studs at 16 in from the sill to a doubled plate, the floor's 2x10 joists on the sills and two girders, the false front's studs run up to its cornice, a roof of common rafters (Hodgson 1883) tied by the loft's joists, which break over two summer beams on the bearing partitions and posts (a 40 ft span, #1857). Dressed sizes, metres [width, depth]; spans to checks.gd's sizing (the Wood Handbook's figures, 40 lb/ft2, L/360). The cellar's walls rubble stone in lime, 18 in."
 fr["foundation"].update({"_doc": "rubble stone laid in lime mortar, 18 in thick, 2 ft under the street edge's ground; where it walls the cellar, down to the cellar's floor", "top": FOUND_TOP, "bottom": -0.6})
 fr["girder"]["pier_every"] = 1.83
+fr["girder"]["section"] = [0.2, 0.25]  # 8x10 (#1897: a post a girder in the cellar, its spans 3.6 m)
 fr["ceiling_joist"]["_doc"] = "the loft's floor joists, 2x10 at 16 in across the building on the plates, broken over the two summer beams (spans to 4.3 m), each spiked to a rafter's foot: the roof's tie"
 fr["rafters"].update({"_doc": "2x6 at 24 in, 6/12, birdsmouthed on the plates, against a 1x8 ridge board, a collar on every second pair; 1x6 boards across them; 12 in eaves at the sides; the front's gable behind the false front.", "collar_down": 0.1})
 
@@ -302,7 +303,7 @@ spec["use_points"] = [
     {"id": "loft_window", "use": "shoot", "who": "anyone", "at": [6.1, UPPER, 14.6], "look": [6.1, 30.0]},
     {"id": "coffins", "use": "work", "who": "undertaker", "at": [4.6, C, 9.75], "look": [4.6, 8.6], "_doc": "at the coffin rack on the cellar's front wall"},
     {"id": "stair_foot", "use": "stand", "who": "anyone", "at": [11.34, C, 11.2], "look": [6.1, 11.43]},
-    {"id": "embalm", "use": "work", "who": "undertaker", "at": [6.1, C, 10.85], "look": [6.1, 11.43], "_doc": "at the embalming table's side"},
+    {"id": "embalm", "use": "work", "who": "undertaker", "at": [6.12, C, 11.5], "look": [6.12, 12.15], "_doc": "at the embalming table's south side, the pump behind him"},
     {"id": "cool", "use": "work", "who": "undertaker", "at": [3.0, C, 13.7], "look": [3.0, 14.4]},
     {"id": "ice", "use": "work", "who": "undertaker", "at": [1.9, C, 9.6], "look": [0.95, 9.6], "_doc": "at the ice bin"},
 ]
@@ -411,16 +412,16 @@ U1 = [
     # The stock room.
     {"id": "stock_rack", "kit": "coffin_rack", "at": [10.6, 0.0, 14.35], "facing": 0, "use": "his stock: coffins made up on a rack"},
     # The cellar (one room).
-    {"id": "embalming_table", "kit": "embalming_table", "at": [EMBALM_AT[0], CY, EMBALM_AT[1]], "facing": 0, "use": "the embalming table in the room's middle, its drain to the pail at the west end"},
-    {"id": "pail", "kit": "zinc_pail", "at": [7.02, CY, EMBALM_AT[1]], "facing": 0},
-    {"id": "pump", "kit": "embalming_pump", "at": [4.75, CY, 11.43], "facing": 90, "use": "the hand pump, its tubes and jars on a stand"},
+    {"id": "embalming_table", "kit": "embalming_table", "at": [EMBALM_AT[0], CY, EMBALM_AT[1]], "facing": 0, "use": "the embalming table in the room's middle, its long side to the way in from the bulkhead (#1897: the body carried straight in and set across onto it; 0.6 m clear to work at both sides), its drain to the pail at the west end"},
+    {"id": "pail", "kit": "zinc_pail", "at": [r3(EMBALM_AT[0] + 0.8), CY, EMBALM_AT[1]], "facing": 0},
+    {"id": "pump", "kit": "embalming_pump", "at": [6.12, CY, 10.55], "facing": 0, "use": "the hand pump, its tubes and jars on a stand"},
     {"id": "cooling_board", "kit": "sheeted_board", "at": [3.0, CY, 14.4], "facing": 0, "use": "the cooling board against the back wall, a body under a sheet"},
     {"id": "fluids", "kit": "fluids_shelf", "at": [5.3, CY, 14.6], "facing": 180, "use": "the embalmer's shelf: jars and bottles of fluids"},
     {"id": "shrouds", "kit": "shroud_shelf", "at": [6.4, CY, 14.6], "facing": 180, "use": "shrouds folded on a shelf"},
     {"id": "carboy_1", "kit": "carboy", "at": [7.3, CY, 14.45], "facing": 0, "use": "a carboy of fluid"},
     {"id": "carboy_2", "kit": "carboy", "at": [7.75, CY, 14.45], "facing": 0},
     {"id": "ice_bin", "kit": "ice_bin", "at": [0.95, CY, 9.6], "facing": 90, "use": "the ice bin, blocks packed in sawdust"},
-    {"id": "cooler", "kit": "corpse_cooler", "at": [0.85, CY, 11.6], "facing": 90, "use": "the corpse cooler along the east wall"},
+    {"id": "cooler", "kit": "corpse_cooler", "at": [0.85, CY, 11.45], "facing": 90, "use": "the corpse cooler along the east wall"},
     {"id": "rack", "kit": "coffin_rack", "at": [4.6, CY, 8.55], "facing": 0, "use": "a coffin rack on the front wall"},
     {"id": "safety", "kit": "safety_coffin", "at": [11.25, CY, 13.4], "facing": 90, "use": "the safety coffin with its bell on a frame (a sample)"},
 ]

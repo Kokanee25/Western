@@ -132,8 +132,20 @@ for e in SPEC["dressing"]["batches"]["U0"] + SPEC["dressing"]["batches"]["U1"]:
     SOLIDS[lv].append([e["id"], footprint(e)])
 # the cellar: its walls (its room's edges), its posts, the stair down into it (but its foot)
 cx0, cz0, cx1, cz1 = CROOM
+BK = SPEC["bulkhead"]
+BZ0, BZ1 = BK["z"]
+BZ = (BZ0 + BZ1) / 2
 for a, b in poly_segs(rect(cx0, cz0, cx1, cz1)):
+    if abs(a[0] - cx0) < 1e-6 and abs(b[0] - cx0) < 1e-6:
+        # the east (yard) wall, open where the bulkhead's passage comes through it
+        lo, hi = min(a[1], b[1]), max(a[1], b[1])
+        SOLIDS["cellar"].append(["the cellar's wall", [(cx0, lo), (cx0, BZ0), (cx0, BZ0), (cx0, lo)]])
+        SOLIDS["cellar"].append(["the cellar's wall", [(cx0, BZ1), (cx0, hi), (cx0, hi), (cx0, BZ1)]])
+        continue
     SOLIDS["cellar"].append(["the cellar's wall", [a, b, b, a]])
+# the passage through the foundation and the areaway's cheek walls out to its end (its steps under the slide)
+SOLIDS["cellar"].append(["the bulkhead's cheek", rect(-BK["out"], BZ0 - BK["cheek"], cx0, BZ0)])
+SOLIDS["cellar"].append(["the bulkhead's cheek", rect(-BK["out"], BZ1, cx0, BZ1 + BK["cheek"])])
 for p in C.get("posts", []):
     x, z = p[0], p[1]
     SOLIDS["cellar"].append(["a post", rect(x - 0.1, z - 0.1, x + 0.1, z + 0.1)])
@@ -212,6 +224,8 @@ def line(pts, step=0.05):
 # --- the moments -----------------------------------------------------------------------------------------------------
 
 class Carry:
+    need = 0.0
+
     """Two bearers and a load between them, `length` (their centres apart) by `width`: the front man walks `path`,
     the rear man walks the same line behind him (bearers follow each other's steps, the load's ends on the line; at a
     corner it cuts across between them). `start_heading`: the way the load lies where he starts (the line runs back
@@ -290,6 +304,60 @@ class Turn:
         return least, self.at, who
 
 
+class Shift:
+    """A load set across by hand (a body lifted off its board's line onto the table beside it): its outline and its
+    bearers at its ends, slid from `a` to `b` (centres) with its length along `axis`."""
+
+    def __init__(self, name, level, a, b, axis, size, ignore=()):
+        self.name, self.level, self.a, self.b, self.axis, self.size, self.ignore = name, level, a, b, axis, size, ignore
+
+    def check(self):
+        least, at, who = 9.0, None, ""
+        L, Wd = self.size
+        ux, uz = self.axis
+        for k in range(21):
+            t = k / 20
+            c = (self.a[0] + (self.b[0] - self.a[0]) * t, self.a[1] + (self.b[1] - self.a[1]) * t)
+            ends = [(c[0] + ux * L / 2, c[1] + uz * L / 2), (c[0] - ux * L / 2, c[1] - uz * L / 2)]
+            nx, nz = -uz * Wd / 2, ux * Wd / 2
+            e0, e1 = ends
+            load = [(e1[0] + nx, e1[1] + nz), (e0[0] + nx, e0[1] + nz), (e0[0] - nx, e0[1] - nz), (e1[0] - nx, e1[1] - nz)]
+            for nm, sh in SOLIDS[self.level]:
+                if nm in self.ignore:
+                    continue
+                g = min(poly_gap(load, sh), disc_gap(e0, MAN_R, sh), disc_gap(e1, MAN_R, sh))
+                if g < least:
+                    least, at, who = g, c, nm
+        return least, at, who
+
+
+class Room:
+    """Room to work: a band `deep` wide along a side of `of` (a dressing entry's outline), free of everything."""
+
+    def __init__(self, name, level, of, side, deep, need=0.0):
+        self.name, self.level, self.of, self.side, self.deep, self.need = name, level, of, side, deep, need
+
+    def band(self):
+        e = next(e for e in SPEC["dressing"]["batches"]["U1"] if e["id"] == self.of)
+        xs = [p[0] for p in footprint(e)]
+        zs = [p[1] for p in footprint(e)]
+        x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+        return {"east": rect(x0 - self.deep, z0, x0, z1), "west": rect(x1, z0, x1 + self.deep, z1),
+                "front": rect(x0, z0 - self.deep, x1, z0), "back": rect(x0, z1, x1, z1 + self.deep)}[self.side]
+
+    def check(self):
+        b = self.band()
+        least, who = 9.0, ""
+        for nm, sh in SOLIDS[self.level]:
+            if nm == self.of:
+                continue
+            g = poly_gap(b, sh)
+            if g < least:
+                least, who = g, nm
+        c = ((b[0][0] + b[2][0]) / 2, (b[0][1] + b[2][1]) / 2)
+        return least, c, who
+
+
 class Drop:
     """A board lowered level through the trap: its outline in the trap's opening and in the cellar under it."""
 
@@ -318,42 +386,63 @@ BOARD = (2.6, 0.6)  # a body on a board (a cooling board, 6 ft 3 in, with its ha
 BOARD_ALONE = (2.0, 0.6)  # the board itself, slung under the hoist
 COFFIN = (2.7, 0.7)  # a coffin with its bearers at its ends
 
+TABLE_AT = next(e["at"] for e in SPEC["dressing"]["batches"]["U1"] if e["id"] == "embalming_table")
+TX, TZ = TABLE_AT[0], TABLE_AT[2]
+COFFIN_BOX = (2.0, 0.62)  # a coffin itself, slung under the hoist (6 ft 6 in)
+# Sean's clearances (#1897): the load's least clearance on the way from the bulkhead (0.15 m each side of a 0.6 m
+# body: a 0.9 m way), and 0.6 m clear at the table's working sides.
+NEED = {"path": 0.15, "work": 0.0}
+
+def needs(leg, n):
+    leg.need = n
+    return leg
+
+
 MOMENTS = [
-    ("1. A body in from the hearse", [
-        Carry("up the side door's ramp, through the workroom and the body room's door, set down by the trap", "ground",
-              [(-0.4, SIDE_Z), (1.6, SIDE_Z), (6.6, BODY_DOOR_Z), (10.45, BODY_DOOR_Z)],
-              *BOARD, start_heading=(1, 0)),
-        Turn("set down inside the door, turned round over the trap by hand", "ground", ((TRAP[0] + TRAP[2]) / 2, (TRAP[1] + TRAP[3]) / 2), BOARD_ALONE,
-             ignore=("the stair's well",)),
+    ("1. A body from the hearse down the bulkhead", [
+        needs(Carry("down the bulkhead's slide, through its passage and straight along the way in to abreast of the table (0.15 m each side: a 0.9 m way)", "cellar",
+              [(-BK["out"] + 0.3, BZ), (TX + BOARD[0] / 2, BZ)],
+              *BOARD, start_heading=(1, 0)), NEED["path"]),
     ]),
-    ("2. Down the trap to the cellar", [Drop("lowered on the hoist through the trap", BOARD_ALONE)]),
-    ("3. Onto the embalming table", [
-        Carry("from under the trap round to the table's side", "cellar", [(9.35, 10.85), (9.35, 12.0), (6.95, 12.0)], *BOARD,
-              start_heading=(0, 1), ignore=("embalming_table", "pail")),
+    ("2. Onto the embalming table", [
+        Shift("set across onto the table from beside it", "cellar", (TX, BZ), (TX, TZ), (1, 0), BOARD,
+              ignore=("embalming_table", "pail")),
     ]),
-    ("4. Up to the viewing room", [
+    ("3. Room to work at the table", [
+        Room("its south side, where he works, 0.6 m clear", "cellar", "embalming_table", "front", 0.6),
+        Room("its north side, the way in, 0.6 m clear", "cellar", "embalming_table", "back", 0.6),
+        Walk("round the table", "cellar", [(TX - 1.3, TZ - 0.62), (TX + 1.3, TZ - 0.62), (TX + 1.3, TZ + 0.62), (TX - 1.3, TZ + 0.62), (TX - 1.3, TZ - 0.62)],
+             ignore=()),
+    ]),
+    ("4. A coffin up through the trap", [
+        Carry("coffined beside the table, carried along the way in and round to under the trap", "cellar",
+              [(TX + COFFIN[0] / 2, BZ), ((TRAP[0] + TRAP[2]) / 2, BZ), ((TRAP[0] + TRAP[2]) / 2, (TRAP[1] + TRAP[3]) / 2 + 1.35)],
+              *COFFIN, start_heading=(1, 0)),
+        Drop("hoisted up through the trap", COFFIN_BOX),
+    ]),
+    ("5. Up to the viewing room", [
         Carry("a coffin hoisted up through the trap, slid over beside it, through the body room's door into the showroom, into the viewing room", "ground",
               [(8.7, 7.3), (8.7, 2.6), (0.95, 2.6)],
               *COFFIN, start_heading=(0, -1), ignore=("bier",)),
     ]),
-    ("5. A coffin out to the hearse", [
+    ("6. A coffin out to the hearse", [
         Carry("off the bier, out of the viewing room, through the showroom and out of the street doors", "ground",
               [(3.6, 2.6), (8.2, 2.6), (FRONT_X, 1.5), (FRONT_X, -0.6)],
               *COFFIN, start_heading=(1, 0), ignore=("bier",)),
     ]),
-    ("6. A family in the viewing room", [
+    ("7. A family in the viewing room", [
         Walk("in at the street doors, to the viewing room's door", "ground", [(FRONT_X, 0.2), (FRONT_X, 2.6), (VIEW_X - 0.45, 2.6)]),
         Walk("round the coffin", "ground", [(VIEW_X - 0.45, 2.6), (3.75, 1.4), (0.75, 1.4), (0.75, 3.8), (3.75, 3.8), (VIEW_X - 0.45, 2.6)]),
         Walk("to a chair in the rows", "ground", [(3.75, 3.8), (1.65, 4.3)]),
     ]),
-    ("7. A customer in the showroom", [
+    ("8. A customer in the showroom", [
         Walk("in at the street doors, along the coffins on show, to the window", "ground",
              [(FRONT_X, 0.2), (FRONT_X, 2.15), (11.6, 2.15), (10.3, 2.15), (10.3, 4.85)]),
         Walk("to his desk, and out", "ground", [(10.3, 4.85), (10.3, 2.15), (FRONT_X, 2.15), (FRONT_X, 0.2)]),
     ]),
-    ("8. Down the stair and round the table", [
+    ("9. Down the stair and round the table", [
         Walk("the stair's head", "ground", [(9.0, 7.0), (11.34, 7.3), (11.34, 7.9)], ignore=("the stair's well",)),
-        Walk("round the table, to the bulkhead", "cellar", [(11.34, 11.25), (9.4, 11.25), (9.4, 13.3), (2.4, 13.3), (2.4, 9.7), (9.4, 9.7), (9.4, 11.25)]),
+        Walk("from the stair's foot to the bulkhead", "cellar", [(11.34, 11.25), (9.4, 11.25), (9.4, BZ), (0.8, BZ), (-0.6, BZ)]),
     ]),
 ]
 
@@ -366,7 +455,8 @@ def main():
         lines.append(title)
         for leg in legs:
             g, at, who = leg.check()
-            ok = "ok" if g >= 0.0 else "BLOCKED"
+            need = getattr(leg, "need", 0.0)
+            ok = "ok" if g >= need else ("BLOCKED" if g < 0.0 else "TIGHT")
             lines.append("  %-7s %s: least clearance %.2f m (%s, at x %.1f z %.1f)" % (ok, leg.name, g, who, at[0], at[1]))
             results.append((title, leg, g, at, who))
     (HERE / "walkthrough.txt").write_text("\n".join(lines) + "\n")
@@ -384,7 +474,7 @@ def draw(results, clean=False):
     g = ImageDraw.Draw(img)
     over = Image.new("RGBA", img.size, (0, 0, 0, 0))
     o = ImageDraw.Draw(over)
-    cols = [(200, 40, 40), (40, 90, 200), (20, 140, 60), (170, 90, 10), (130, 40, 160), (0, 140, 150), (90, 90, 90), (200, 0, 120)]
+    cols = [(200, 40, 40), (40, 90, 200), (20, 140, 60), (170, 90, 10), (130, 40, 160), (0, 140, 150), (90, 90, 90), (200, 0, 120), (110, 70, 20)]
     for li, (level, title) in enumerate([("ground", "The ground floor (plan B, 40 x 50 ft)"), ("cellar", "The cellar: one room")]):
         ox = pad + li * (pw + pad)
         oz = pad + 30
@@ -429,6 +519,12 @@ def draw(results, clean=False):
             elif isinstance(leg, Turn):
                 rr2 = math.hypot(*leg.size) / 2
                 o.ellipse([P(leg.at[0] - rr2, leg.at[1] - rr2), P(leg.at[0] + rr2, leg.at[1] + rr2)], outline=col + (255,), width=2)
+            elif isinstance(leg, Shift):
+                for c in (leg.a, leg.b):
+                    L, Wd = leg.size
+                    o.rectangle([P(c[0] - Wd / 2, c[1] - L / 2), P(c[0] + Wd / 2, c[1] + L / 2)], outline=col + (255,), width=2)
+            elif isinstance(leg, Room):
+                o.polygon([P(*q) for q in leg.band()], outline=col + (255,), fill=col + (40,))
             else:
                 x0, z0, x1, z1 = TRAP
                 cx, cz = (x0 + x1) / 2, (z0 + z1) / 2

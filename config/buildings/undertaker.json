@@ -116,8 +116,8 @@
 		},
 		"girder": {
 			"section": [
-				0.15,
-				0.2
+				0.2,
+				0.25
 			],
 			"wood": "framing",
 			"pier_every": 1.83
@@ -241,7 +241,7 @@
 		}
 	},
 	"girders": {
-		"_doc": "Two lines front to back under the floor's joists (spans 4.37, 3.5, 4.32 m), on stone piers at 6 ft, under the two bearing partitions; in the cellar on four posts (#1857: one open room).",
+		"_doc": "Two lines front to back under the floor's joists (spans 4.37, 3.5, 4.32 m), on stone piers at 6 ft, under the two bearing partitions; in the cellar on a post each, abreast of the embalming table (#1857: one open room; #1897: the way from the bulkhead clear): 8x10 for their 3.6 m spans.",
 		"x": [
 			4.37,
 			7.87
@@ -258,19 +258,11 @@
 		"posts": [
 			[
 				4.37,
-				10.3
+				11.43
 			],
 			[
 				7.87,
-				10.3
-			],
-			[
-				4.37,
-				12.55
-			],
-			[
-				7.87,
-				12.55
+				11.43
 			]
 		],
 		"flag": 1.0,
@@ -1425,15 +1417,15 @@
 			"use": "work",
 			"who": "undertaker",
 			"at": [
-				6.1,
+				6.12,
 				-1.52,
-				10.85
+				11.5
 			],
 			"look": [
-				6.1,
-				11.43
+				6.12,
+				12.15
 			],
-			"_doc": "at the embalming table's side"
+			"_doc": "at the embalming table's south side, the pump behind him"
 		},
 		{
 			"id": "cool",
@@ -2349,20 +2341,20 @@
 					"id": "embalming_table",
 					"kit": "embalming_table",
 					"at": [
-						6.1,
+						6.12,
 						-2.67,
-						11.43
+						12.15
 					],
 					"facing": 0,
-					"use": "the embalming table in the room's middle, its drain to the pail at the west end"
+					"use": "the embalming table in the room's middle, its long side to the way in from the bulkhead (#1897: the body carried straight in and set across onto it; 0.6 m clear to work at both sides), its drain to the pail at the west end"
 				},
 				{
 					"id": "pail",
 					"kit": "zinc_pail",
 					"at": [
-						7.02,
+						6.92,
 						-2.67,
-						11.43
+						12.15
 					],
 					"facing": 0
 				},
@@ -2370,11 +2362,11 @@
 					"id": "pump",
 					"kit": "embalming_pump",
 					"at": [
-						4.75,
+						6.12,
 						-2.67,
-						11.43
+						10.55
 					],
-					"facing": 90,
+					"facing": 0,
 					"use": "the hand pump, its tubes and jars on a stand"
 				},
 				{
@@ -2448,7 +2440,7 @@
 					"at": [
 						0.85,
 						-2.67,
-						11.6
+						11.45
 					],
 					"facing": 90,
 					"use": "the corpse cooler along the east wall"
