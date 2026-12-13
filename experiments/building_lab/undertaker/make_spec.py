@@ -372,7 +372,7 @@ def upright(id, kit, x, z, use=""):
     return e
 
 
-WIN_Z = 1.0    # the upright coffins' backs (their lids 0.46 nearer the glass; #1897 blind review: at 1.6 they stood in the walk)
+WIN_Z = 1.25   # the upright coffins' backs (their lids 0.46 nearer the glass, clear of the window's sheeted body; #1897 blind review: at 1.6 they stood in the walk)
 U0 = [
     {"id": "desk", "kit": "roll_top_desk", "at": [11.3, 0.0, 5.75], "facing": 180, "use": "his desk in the showroom's back corner"},
     {"id": "settee", "kit": "settee", "at": [4.75, 0.0, 4.75], "facing": 90, "use": "a settee for the families, against the viewing room's wall"},

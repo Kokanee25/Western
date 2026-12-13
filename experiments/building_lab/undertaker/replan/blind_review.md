@@ -55,7 +55,7 @@ the plan: a player, an 1880s builder, and the art critic against the sheet (its 
 | A rust band across the hearse shed's door leaves' heads | player, builder | Their wood stretched over a 1.3 m box; leaves of planks don't carry each other in the load-path analysis (two tries): `after slice` |
 | The trap a blue-grey patch, "a texture fault" | player, builder | Its leaves took the plain floor wood (no surface rule matched `floor/ground/trap/leaf`): now the floor's own |
 | The stock room's rack "broken": a diagonal board, a post through a coffin | player, builder | Its bare upper-bay bearers, seen end-on; a stack of coffin boards on that bay (and the cellar rack's) |
-| Upright coffins standing in the showroom's walk | player | Moved up to the glass (their backs 1.0 m from the front, was 1.6) |
+| Upright coffins standing in the showroom's walk | player | Moved up to the glass (their backs 1.25 m from the front, was 1.6; at 1.0 they crowded the sheeted body laid in the window, found in round 2) |
 | No hoist over the trap | builder | It is there (a wall jib at 2.55 m, its block over the trap's middle), above the pictures' frame; lowering it blocks the coffin hoisted up (walkthrough: -0.25 m), so it stays |
 | The bulkhead has no doors; it reads as a dead end from below | player, builder | Its doors stand open, leant past upright over the cheeks (`bulkhead.gd`); the cellar's shot looked up the steps at the end wall. Kept |
 | The "pitcher pump" has no sink | builder | It is the arterial embalming pump on its stand, not a water pump; the water is the lead pipe's cock over the pail |
@@ -64,3 +64,16 @@ the plan: a player, an 1880s builder, and the art critic against the sheet (its 
 | A longer hearse with a rear door; a manger and harness pegs | builder | The hearse kit and the stall: `after slice` |
 | Interiors dark olive, not bright whitewash; hard lamp circles; the cellar too clean and evenly lit; the shed's wood charcoal | critic | The look's lighting and the material library's, not this building's: noted for the art lane's look pass |
 | No black mourning blinds | critic | The windows' blinds are drawn (the spec's); their colour is the library's: noted |
+
+## Round 2: confirming (the same two roles, fresh, on new pictures)
+
+Fixed by both: the sign, the cellar's daylight, no sky in the shed. The trap: fixed for the builder ("two
+leaves with a seam and iron strap hinges"), still too cold a grey for the player. Both still read the stock
+room's rack as broken: from the shot's low, close camera the bearers and the board stack cross the bottom
+coffin's lid in the picture; in the building nothing touches (the stays-put test, the coffins' boxes clear
+of the rails). Still open, for the art lane's next pass (`after slice`): the shed doors' rust band, a grey
+slab under the hearse, the sign's letters low behind the porch roof from close in, the bulkhead seen from
+below (its open doors lean outside the stair's frame), the hoist not in any shot, a ring to lift the trap.
+Found in round 2 and fixed: the window coffins, moved up to the glass, crowded the sheeted body laid in the
+window (backs now 1.25 m). The "perforated cooling board" in the showroom is that body, laid out under a
+sheet in the window as plan B's clues ask.
