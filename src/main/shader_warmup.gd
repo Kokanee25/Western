@@ -46,6 +46,7 @@ const EFFECT_SOURCES := {
 	"res://src/effects/gun_smoke.gd": "GunSmoke.warm_up: the puff, the impact bits, the flash, the hole, the blast",
 	"res://src/effects/blast_cloud.gd": "BlastCloud.warm_up (by GunSmoke.warm_up): every pool's materials",
 	"res://src/effects/impact_effects.gd": "burst, flash_mesh and muzzle_flash's light",
+	"res://src/structures/door_kick.gd": "DoorKick._dust: a kicked door's dust puffs",
 	"res://src/effects/blood.gd": "Blood.burst: the drops' trails; a splat decal",
 	"res://src/effects/blood_jet.gd": "Blood.drop_particles, as the jet makes them",
 	"res://src/weapons/muzzle_flash.gd": "a MuzzleFlash fired",
@@ -337,6 +338,8 @@ func _effects(world: Node3D, camera: Camera3D, at: Vector3) -> void:
 	mf.position = _spot(60)
 	mf.fire()
 	_keep(mf)
+	# A kicked door's dust (#1882, DoorKick._dust: the blast's puff on its own particles).
+	_keep(DoorKick._dust(world, at, Vector3.UP, Color(0.62, 0.56, 0.47), 2, 0.2, 0.2, 0.5))
 	# Blood: a burst of drops (trails), a jet's drops, a splat's decal.
 	_keep(_last_child(world, func() -> void: Blood.burst(world, at, Vector3.UP, 4, 0.5)))
 	var jet := Blood.drop_particles(4, 0.5)
