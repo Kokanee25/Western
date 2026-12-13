@@ -1,0 +1,99 @@
+# A film of build/walk/u_film.txt on the GPU
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley
+# #1897: a film for the record, the dressed undertaker's in the valley (walker.py)
+time 15
+goto 111.272 0.4 -3.5 0
+wait 1.5
+# the street
+look 112.222 2.950 -10.550
+wait 2.0
+# the showroom
+walk 111.272 -11.550
+look 107.972 1.750 -11.250
+wait 2.0
+# the showroom's range
+walk 111.222 -12.650
+look 107.922 1.550 -13.450
+wait 1.5
+# the viewing room
+walk 113.022 -12.650
+walk 114.472 -12.650
+walk 114.472 -13.850
+look 115.972 1.350 -12.650
+wait 2.5
+# the viewing room's door
+walk 114.472 -12.650
+walk 113.022 -12.650
+# the workroom
+walk 111.622 -12.650
+walk 111.622 -15.750
+walk 111.622 -16.850
+walk 113.722 -18.650
+look 117.222 1.750 -17.850
+wait 2.0
+# his room
+walk 113.922 -21.050
+walk 113.922 -22.650
+look 116.222 1.550 -24.450
+wait 1.5
+# the body room
+walk 113.922 -21.050
+walk 112.722 -18.650
+walk 111.322 -17.150
+walk 109.722 -17.150
+look 108.882 1.750 -19.400
+wait 2.0
+# the stock room
+walk 107.872 -17.150
+walk 107.872 -21.350
+walk 108.222 -21.350
+walk 108.222 -22.650
+look 107.622 1.750 -24.400
+wait 1.5
+# the stair's head
+walk 108.222 -21.350
+walk 107.872 -21.350
+walk 107.872 -17.450
+walk 106.882 -17.450
+walk 106.882 -17.950
+look 106.882 -0.250 -20.550
+wait 1.0
+# the cellar
+walk 106.882 -21.250
+walk 108.822 -21.250
+walk 108.822 -23.350
+look 112.102 -1.020 -22.200
+wait 3.0
+# the bulkhead
+walk 113.622 -23.350
+walk 117.422 -23.350
+look 120.222 -0.320 -23.350
+wait 1.0
+# the yard
+walk 118.822 -23.350
+walk 121.822 -23.350
+walk 121.822 -21.050
+walk 124.722 -19.450
+look 125.182 1.750 -24.550
+wait 2.5
+# the yard side of the house
+look 119.422 0.950 -22.250
+wait 2.0
+# the side door
+walk 123.202 -20.410
+walk 117.422 -20.410
+# the body room, again
+walk 115.222 -19.650
+walk 111.322 -17.150
+walk 109.522 -17.150
+# out to the street
+walk 109.522 -16.850
+walk 109.522 -15.650
+walk 110.222 -12.050
+walk 111.272 -11.050
+walk 111.272 -9.450
+look 111.272 2.750 -4.050
+wait 1.5
+@stop
+@encode $OUT/frames $OUT/film.mp4 30
+@still $OUT/frames 0 $OUT/film_first.jpg
