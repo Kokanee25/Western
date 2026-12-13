@@ -83,6 +83,8 @@ func _tier(m: StructureMember) -> int:
 	var t := StructureMember.tier_of(m.kind) * 4
 	if m.has_meta(&"sub_tier"):
 		t = StructureMember.tier_of(&"joist") * 4 + int(m.get_meta(&"sub_tier"))
+	elif m.has_meta(&"leaf_rung"):
+		t += int(m.get_meta(&"leaf_rung"))  # (a batten door's parts hang on its hinge plank: BattenDoor)
 	return t + 40 * maxi(m.band, 0)
 
 
@@ -97,6 +99,7 @@ func infer_supports() -> void:
 	_tilted_test = _fr.has("rafters")
 	_stacks_by_kind = true
 	infer_from_geometry()
+	BattenDoor.hang(self)
 
 
 # --- the build ------------------------------------------------------------------------------------
@@ -3932,12 +3935,25 @@ func shut_door(barred := true) -> void:
 	var wall: Dictionary = _barred.dict
 	var open := get_member(StringName("%s/%s/door_%d" % [structure_id, _barred.wall, int(o.position.x * 100)]))
 	if open != null and not open.broken and open.get_parent() == self:
-		unbatch(open)
-		remove_built(open)
-	var leaf := _wall_member("%s/door_shut" % _barred.wall, &"door", &"weathered_pine", wall, o.position.x + 0.01, o.end.x - 0.01,
-			o.position.y + 0.01, o.end.y - 0.01, -STUD_D, -STUD_D + 0.04)
-	if leaf and _barred.planks:
-		leaf.set_meta(&"planks", maxi(2, roundi(o.size.x / 0.24)))
+		for part in BattenDoor.parts(self, open):
+			unbatch(part)
+			remove_built(part)
+	# A batten door (#1882, BattenDoor): its planks, battens, brace and straps each a member, shut in
+	# the opening on the inside of the studs' line, the battens to the room (the bar bears on them).
+	var along: Vector3 = wall.along
+	var out: Vector3 = wall.out
+	var at_end := bool(_barred.get("hinge_end", false))
+	var hx := (o.end.x - 0.01) if at_end else (o.position.x + 0.01)
+	var hinge: Vector3 = wall.origin + along * hx + out * (-STUD_D + 0.02)
+	var shut := -along if at_end else along
+	var so: Dictionary = _barred.get("door", {})
+	var leaf := BattenDoor.build(self, "%s/door_shut" % _barred.wall, hinge, shut, -out, -out, 0.0, o.size.x - 0.02,
+			o.size.y - 0.02, o.position.y + 0.01, 0.0, {"planks": int(so.get("planks", 4)), "battens": int(so.get("battens", 2))})
+	if leaf:
+		leaf.set_meta(&"door_wall", String(_barred.wall))
+		leaf.set_meta(&"into", -out)
+		leaf.set_meta(&"open_deg", 88.0)
+		leaf.set_meta(&"mission_door", true)
 	if barred:
 		_wall_member("%s/door_bar" % _barred.wall, &"bar", &"framing", wall, o.position.x - 0.15, o.end.x + 0.15,
 				float(_barred.y), float(_barred.y) + 0.09, -STUD_D - 0.08, -STUD_D - 0.002)
@@ -4001,8 +4017,8 @@ func _before_batch() -> void:
 
 # --- BuildingOpenings (building_openings.gd): its calls, as they were ------------------------
 
-func _leaf(wall: Dictionary, o: Rect2, outward: bool, d: float, at_end := false, thick := 0.04) -> void:
-	doorways._leaf(wall, o, outward, d, at_end, thick)
+func _leaf(wall: Dictionary, o: Rect2, outward: bool, d: float, at_end := false, thick := 0.04, so := {}) -> void:
+	doorways._leaf(wall, o, outward, d, at_end, thick, so)
 
 func _corner_frame() -> Dictionary:
 	return doorways._corner_frame()

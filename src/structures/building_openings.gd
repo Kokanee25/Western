@@ -41,13 +41,13 @@ func _leaves(wall: Dictionary, o: Rect2, so: Dictionary, d: float) -> void:
 	var thick := float(so.get("thick", 0.04))
 	if int(so.get("leaves", 1)) == 2:
 		var half := o.size.x * 0.5
-		_leaf(wall, Rect2(o.position, Vector2(half, o.size.y)), outward, d, false, thick)
-		_leaf(wall, Rect2(o.position + Vector2(half, 0.0), Vector2(half, o.size.y)), outward, d, true, thick)
+		_leaf(wall, Rect2(o.position, Vector2(half, o.size.y)), outward, d, false, thick, so)
+		_leaf(wall, Rect2(o.position + Vector2(half, 0.0), Vector2(half, o.size.y)), outward, d, true, thick, so)
 	else:
-		_leaf(wall, o, outward, d, String(so.get("hinge", "start")) == "end", thick)
+		_leaf(wall, o, outward, d, String(so.get("hinge", "start")) == "end", thick, so)
 
 
-func _leaf(wall: Dictionary, o: Rect2, outward: bool, d: float, at_end := false, thick := 0.04) -> void:
+func _leaf(wall: Dictionary, o: Rect2, outward: bool, d: float, at_end := false, thick := 0.04, so := {}) -> void:
 	var lw := o.size.x - 0.05
 	var lh := o.size.y - 0.05
 	var into := (wall.out as Vector3) * (1.0 if outward else -1.0)
@@ -62,7 +62,15 @@ func _leaf(wall: Dictionary, o: Rect2, outward: bool, d: float, at_end := false,
 	var lid := "%s/door_%d" % [wall.name, int(o.position.x * 100)]
 	if bu.get_member(StringName(String(bu.structure_id) + "/" + lid)) != null:
 		lid += "_up"  # (a pair over a pair whose leaves meet on the same line: the hotel's French doors, #1220)
-	var leaf := bu.add_member(lid, &"door", &"painted_rust", size, c)
+	var leaf: StructureMember
+	if batten(so) or plank_door(String(bu.spec.get("id", "")), String(wall.name)):
+		# A plank door (#1882, BattenDoor): planks, battens, a Z brace and strap hinges, each its own
+		# member, hung open at right angles as the slab was.
+		leaf = BattenDoor.build(bu, lid, hinge + along * (0.025 * k), along * k, into, -(wall.out as Vector3), 0.03, lw,
+				lh, o.position.y + 0.01, 90.0, {"planks": int(so.get("planks", 0)) if so.has("planks") else maxi(2, roundi(lw / BattenDoor.PLANK_W)),
+				"battens": int(so.get("battens", 2)), "thick": maxf(thick, 0.04), "wood": String(so.get("wood", "weathered_pine"))})
+	else:
+		leaf = bu.add_member(lid, &"door", &"painted_rust", size, c)
 	# Its use (#901): hands at the latch, the edge away from the hinge.
 	if leaf:
 		leaf.set_meta(&"use_role", 3.0)
@@ -77,6 +85,21 @@ func _leaf(wall: Dictionary, o: Rect2, outward: bool, d: float, at_end := false,
 		leaf.set_meta(&"door_wall", String(wall.name))
 		leaf.set_meta(&"into", -(wall.out as Vector3))  # (the building's inside, whichever way it swings)
 
+
+
+static var _plank_doors := {}
+
+
+## A door in `wall_id` of the building `spec_id` that config/doors.json's `plank_doors` says is planks.
+static func plank_door(spec_id: String, wall_id: String) -> bool:
+	if _plank_doors.is_empty():
+		_plank_doors = (Doors.config().get("plank_doors", {"_": []}) as Dictionary).duplicate()
+	return (_plank_doors.get(spec_id, []) as Array).has(wall_id)
+
+
+## A plank door (`style: "batten"`, or one that `breaks: "planks"`): BattenDoor's, not a slab.
+static func batten(so: Dictionary) -> bool:
+	return String(so.get("style", "")) == "batten" or String(so.get("breaks", "")) == "planks"
 
 
 # --- the corner entrance (saloon B, #848) -------------------------------------------------------------
@@ -222,7 +245,8 @@ func _bar_brackets(wall: Dictionary, wall_id: String, o: Rect2, so: Dictionary) 
 	var y := o.position.y + float(bar.get("height", 1.05)) - 0.045  # the bar's underside
 	if wall_id == "front":
 		bu.door_rect = o
-	bu._barred = {"wall": wall_id, "rect": o, "y": y, "planks": so.get("breaks", "") == "planks", "dict": wall}
+	bu._barred = {"wall": wall_id, "rect": o, "y": y, "planks": so.get("breaks", "") == "planks", "dict": wall,
+			"hinge_end": String(so.get("hinge", "start")) == "end", "door": so}
 	if not bar.get("brackets", false):
 		return
 	for k in 2:
@@ -246,17 +270,29 @@ func shut_leaf(wall_id: String) -> void:
 	var o: Rect2 = e[1]
 	var open := bu.get_member(StringName("%s/%s/door_%d" % [bu.structure_id, wall_id, int(o.position.x * 100)]))
 	if open != null and not open.broken and open.get_parent() == bu:
-		bu.unbatch(open)
-		bu.remove_built(open)
+		for part in BattenDoor.parts(bu, open):
+			bu.unbatch(part)
+			bu.remove_built(part)
 	bu.wait_analysis()
-	var outward := String((e[2] as Dictionary).get("leaf", "inward")) == "outward"
+	var so: Dictionary = e[2]
+	var outward := String(so.get("leaf", "inward")) == "outward"
 	var d0 := 0.0 - 0.04 if outward else -FalseFrontBuilding.STUD_D
 	var was := bu.band
 	bu.band = 1
-	var leaf := bu._wall_member("%s/door_shut" % wall_id, &"door", &"weathered_pine", e[0], o.position.x + 0.01, o.end.x - 0.01,
-			o.position.y + 0.01, o.end.y - 0.01, d0, d0 + 0.04)
-	if leaf and String((e[2] as Dictionary).get("breaks", "")) == "planks":
-		leaf.set_meta(&"planks", maxi(2, roundi(o.size.x / 0.24)))
+	var wall: Dictionary = e[0]
+	if batten(so):
+		# Its batten leaf shut in the opening (#1882), hung on the jamb its spec says.
+		var along: Vector3 = wall.along
+		var out: Vector3 = wall.out
+		var at_end := String(so.get("hinge", "start")) == "end"
+		var hinge: Vector3 = wall.origin + along * ((o.end.x - 0.01) if at_end else (o.position.x + 0.01)) + out * (d0 + 0.02)
+		BattenDoor.build(bu, "%s/door_shut" % wall_id, hinge, -along if at_end else along, out if outward else -out, -out,
+				0.0, o.size.x - 0.02, o.size.y - 0.02, o.position.y + 0.01, 0.0, {"battens": int(so.get("battens", 2))})
+	else:
+		var leaf := bu._wall_member("%s/door_shut" % wall_id, &"door", &"weathered_pine", wall, o.position.x + 0.01, o.end.x - 0.01,
+				o.position.y + 0.01, o.end.y - 0.01, d0, d0 + 0.04)
+		if leaf and String(so.get("breaks", "")) == "planks":
+			leaf.set_meta(&"planks", maxi(2, roundi(o.size.x / 0.24)))
 	bu.band = was
 	bu.infer_supports()
 
@@ -267,8 +303,9 @@ func open_leaf(wall_id: String) -> void:
 	var e: Array = bu._latched[wall_id]
 	var shut := bu.get_member(StringName("%s/%s/door_shut" % [bu.structure_id, wall_id]))
 	bu.wait_analysis()
-	bu.unbatch(shut)
-	bu.remove_built(shut)
+	for part in BattenDoor.parts(bu, shut):
+		bu.unbatch(part)
+		bu.remove_built(part)
 	var was := bu.band
 	bu.band = 1
 	_leaves(e[0], e[1], e[2], -FalseFrontBuilding.STUD_D)

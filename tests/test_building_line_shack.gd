@@ -97,16 +97,25 @@ func test_the_kicked_door_falls_as_flat_planks() -> void:
 		check(leaf != null and bar != null, "run %d: shut and barred" % run)
 		if leaf == null or bar == null:
 			return
-		var inward := b.global_basis.z * 0.8
-		b.break_member(bar, inward)
-		b.break_member(leaf, inward)
+		# Kicked in (#1882, DoorKick): sound standing kicks at its latch side till it bursts.
+		DoorKick.play_seed = run
+		var d := DoorKick.hung(b, leaf, bar)
+		var door_ids: Array = []
+		for m in d.members:
+			door_ids.append(m.member_id)
+		door_ids.append(bar.member_id)
+		for i in 12:
+			var n := (b.global_transform.basis * d.kick.normal()).normalized()
+			d.kick.take(d.kick.face_point(0.8, 1.0), n, 686.0, b.global_position.y + d.y0 + 1.0)
+			if d.kick.burst:
+				break
 		await physics_frames(240)
 		var n := 0
 		var inv := b.global_transform.affine_inverse()
 		var floor_y := float(b.get(&"floor_top"))
 		for rb: Node in get_tree().get_nodes_in_group(&"rubble"):
 			var ids: Array = rb.get_meta(&"members", [])
-			if not (ids.has(leaf.member_id) or ids.has(bar.member_id)):
+			if not (rb.get_meta(&"members", []) as Array).any(func(x: Variant) -> bool: return door_ids.has(x)):
 				continue
 			n += 1
 			var top := -INF
@@ -125,8 +134,9 @@ func test_the_kicked_door_falls_as_flat_planks() -> void:
 		pieces = n
 		after_each()
 		await physics_frames(2)
+	DoorKick.play_seed = 0
 	print("  pieces %d; highest in the lane %.3f m, anywhere %.3f m above the floor" % [pieces, worst, worst_any])
-	check(pieces >= 5, "four planks and the bar's halves (%d)" % pieces)
+	check(pieces >= 2, "the bar and the planks that went, in their pieces (%d)" % pieces)
 	check(worst < 0.45, "every piece in the lane lies under a man's knee: nothing he must climb (%.2f m)" % worst)
 	check(worst_any < 1.0, "none stands up anywhere (%.2f m)" % worst_any)
 

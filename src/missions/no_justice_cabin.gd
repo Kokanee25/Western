@@ -195,9 +195,28 @@ func _door_member(which: String) -> StructureMember:
 	return m if m != null and not m.broken else null
 
 
-## The way in's open: the door's leaf gone (kicked in, shot to pieces), or you're inside anyway.
+## The shack's barred door as a leaf (#1882: a batten door, BattenDoor, kicked in by DoorKick): hung
+## by the mission, not the town's Doors (its bar is the mission's), made on first asking.
+var _leaf: DoorLeaf
+var _gives_told := false
+
+
+func door_leaf() -> DoorLeaf:
+	if _leaf != null and _leaf.members.size() > 0 and is_instance_valid(_leaf.members[0]) and _leaf.building == shack:
+		return _leaf
+	_leaf = null
+	var first := _door_member("door_shut")
+	if first == null:
+		return null
+	_leaf = DoorKick.hung(shack, first, _door_member("door_bar"))
+	return _leaf
+
+
+## The way in's open: the door kicked in (it burst), its leaf gone (shot to pieces), or you're inside.
 func door_open() -> bool:
-	return _door_member("door_shut") == null
+	if _door_member("door_shut") == null:
+		return true
+	return _leaf != null and _leaf.kick != null and _leaf.kick.burst
 
 
 func barred() -> bool:
@@ -267,6 +286,7 @@ func _physics_process(delta: float) -> void:
 
 ## At the barred door: his bluff as you come up, the kicks adding up (`_on_kick`), in when it's open.
 func _barred_step(p: Player) -> void:
+	door_leaf()  # (hung as a door the boot finds: PlayerShove.door_leaf_of)
 	var off := _flat(p.global_position, hideout._shack_door(0.0))
 	if not _spoken.has("barred") and off < float(data.get("barred_m", 7.0)):
 		_say_once(kett, "barred")
@@ -323,12 +343,11 @@ func _tell_door(p: Player, which: String, seconds: float) -> void:
 		_say_again(joe, "joe_door")
 
 
-## A kick lands: on the door, it counts against the bar (a barred door takes `bar_kicks` sound
-## standing kicks, an unbarred one `door_kicks`) and gives all at once, bar and leaf inward; his second
-## bluff at the first. Each kick counts by its speed against a sound standing kick's, squared (its
-## energy), up to `kick_most` for one on the run: a leg already hurt counts less, always by the same
-## amount, and the door takes the kick, not your foot (`takes_kick`: the count is the door's, not luck,
-## #1111). A kick on the shack's wall instead says where the door is.
+## A kick lands: on the door, the door takes it (#1882, DoorKick: the bar giving kick by kick, the
+## planks buckling and splitting, then bursting in; config/doors.json `kick`: a barred door ~4-6 sound
+## kicks, fewer on the run, a kick from the side or the hinge side less); his second bluff at the
+## first. A kick on its jamb or trim drives the door too (the bridge's playtest kicked the jamb); a
+## kick on the shack's wall instead says where the door is. `kicked` still counts sound kicks' worth.
 func _on_kick(info: Dictionary) -> void:
 	if done:
 		return
@@ -350,28 +369,31 @@ func _on_kick(info: Dictionary) -> void:
 		return
 	var e := 0.5 * float(info.get("mass", 0.0)) * pow(float(info.get("speed", 0.0)), 2.0)
 	var share := kick_share(float(info.get("speed", 0.0)))
+	var leaf := door_leaf()
+	var r: Dictionary = info.get("door", {})
+	if r.is_empty() and leaf != null and leaf.kick != null and not leaf.kick.burst:
+		# On the jamb, the trim, a piece by it: the boot drives the door all the same.
+		var p0 := player()
+		var into := (shack.global_basis * leaf.kick.normal()).normalized()
+		r = leaf.kick.take(at, into, e, at.y, p0)
 	kicked_j += e
 	kicked += share
 	kicks += 1
-	var need := float(data.get("bar_kicks", 3.0)) if barred() else float(data.get("door_kicks", 1.0))
-	_note("kick %d on the door: %.2f of a sound kick, %.0f J (%.2f of %.1f)" % [kicks, share, e, kicked, need])
+	var hold := float(r.get("hold", 0.0))
+	_note("kick %d on the door: %.2f of a sound kick, %.0f J, the hold %.2f gone (%s)" % [kicks, share, e, hold, r.get("stage", "")])
 	if kicks == 1:
 		_say_again(kett, "barred")
-	if kicked < need - 0.001:
-		if kicks == 2:
+	if not door_open():
+		if kicks == 2 or (hold > 0.7 and not _gives_told):
+			if hold > 0.7:
+				_gives_told = true
 			prompt(String(_prompts().get("holds", "")), 2.5)
 		return
 	var p := player()
-	var inward := shack.global_basis.z
-	for which: String in ["door_bar", "door_shut"]:
-		var m := _door_member(which)
-		if m != null:
-			shack.break_member(m, inward * float(data.get("door_falls_mps", 0.8)))  # (falls in: the bridge's run had it flying into both men's legs)
 	forced_by = "kick"
 	prompt(String(_prompts().get("gives", "")), 3.0)  # (over the kick's own "it holds")
-	GameAudio.play(p, &"timber_crack", hideout._shack_door(0.0) + Vector3.UP * 1.0, {"volume_db": 0.0})
 	Events.noise.emit(hideout._shack_door(0.0), 30.0, &"crash", p)
-	_note("the door gives")
+	_note("the door gives: %s" % [leaf.kick.how if leaf and leaf.kick else {}])
 
 
 ## A kick at `speed` m/s as a share of a sound standing kick (the shove's own kick_speed): its
@@ -396,6 +418,7 @@ func _in_doorway(at: Vector3) -> bool:
 ## The shack's door takes a kick (PlayerShove's `takes_kicks`): it gives a little each time while
 ## it's barred and shut, so your foot isn't hurt on it (the hurt foot made the count luck, #1111).
 func takes_kick(_p: Player, at: Vector3, _info: Dictionary) -> bool:
+	door_leaf()
 	return not done and state == &"barred" and not door_open() and _in_doorway(at)
 
 

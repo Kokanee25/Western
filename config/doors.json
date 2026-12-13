@@ -1,22 +1,54 @@
 {
  "_doc": "The town's doors (#1883, Doors; docs/PARTS.md 'Doors'). Every leaf the builder hangs in a valley building is a door: a way in or out (a wall's leaf) starts shut on its latch; a room's door (a partition's) stands open as built; saloon B's corner doors stand open. `places`, by the valley's building key (a lot's id, or 'homestead/building'): `shop` opens the way in and unlocks it in that shop's hours (ValleyFolk's shops), shuts and locks it out of them; `lock`: 'night' locked in `night`'s hours, 'always' locked, 'never' latched only; `key` the key that opens it. `keys`: who holds which (`player` is you, Harlan; the rest are person ids on the town's book). Each place's own people (its home or its day's `in` on the book) open its locked doors from inside as a key would (a man in his own house). PROPOSED numbers.",
- "night": [21.0, 6.0],
+ "night": [
+  21.0,
+  6.0
+ ],
  "places": {
-  "general_store": {"shop": "general_store", "key": "store"},
-  "saloon": {"lock": "never"},
-  "doctor": {"lock": "night", "key": "doctor"},
-  "undertaker": {"lock": "night", "key": "undertaker"},
-  "jail": {"lock": "night", "key": "jail"},
-  "harlan_homestead/cabin": {"lock": "always", "key": "harlan"}
+  "general_store": {
+   "shop": "general_store",
+   "key": "store"
+  },
+  "saloon": {
+   "lock": "never"
+  },
+  "doctor": {
+   "lock": "night",
+   "key": "doctor"
+  },
+  "undertaker": {
+   "lock": "night",
+   "key": "undertaker"
+  },
+  "jail": {
+   "lock": "night",
+   "key": "jail"
+  },
+  "harlan_homestead/cabin": {
+   "lock": "always",
+   "key": "harlan"
+  }
  },
  "default_lock": "night",
  "keys": {
-  "player": ["harlan"],
-  "deputy": ["jail"],
-  "sheriff": ["jail"],
-  "storekeeper": ["store"],
-  "doctor": ["doctor"],
-  "undertaker": ["undertaker"]
+  "player": [
+   "harlan"
+  ],
+  "deputy": [
+   "jail"
+  ],
+  "sheriff": [
+   "jail"
+  ],
+  "storekeeper": [
+   "store"
+  ],
+  "doctor": [
+   "doctor"
+  ],
+  "undertaker": [
+   "undertaker"
+  ]
  },
  "swing": {
   "_doc": "A leaf's swing: a spring to where it's going (stiff, 1/s^2) damped (`damp`, of critical), at most `max_speed` deg/s: a hand's swing takes about a second, not a snap. `open_deg` a door opened by hand; `push_deg` how far a walk into an ajar leaf swings it on.",
@@ -33,5 +65,95 @@
   "clear_m": 1.9,
   "shut_after_s": 1.6,
   "every_s": 0.2
+ },
+ "kick": {
+  "_doc": "A door kicked in (#1882, DoorKick; Sean 2026-12-11: buckling, never the same twice). A kick's worth is its energy against a sound standing kick's (`sound_j`, ShoveTuning's 0.35 of 80 kg at 7 m/s), times how square it lands (the cosine of the boot's way on the leaf's face, squared: `square_min` below that it barely counts) and where (`spot`: the latch side at the hold's height best, the hinge side `hinge_side` of it), most `most` of a sound kick (a running kick). The hold (the bar, the lock, the latch) breaks after `hold` sound kicks' worth at the best spot, drawn per door from that range (seeded by the door and the game), each kick a little more or less (`jitter`). Each plank takes the kick by how near it is (`spread` m) against its own `plank` range (a knot `knot_chance` of them, `knot` weaker): split along its grain at `split`, loose at 1. The leaf bulges in at the hold by `bow_m` a sound kick (most `bow_most`), dented where the boot lands (`dent_m`, `dent_r`), and shudders `shudder_deg` on its hinges (springing back, `shudder_hz`). At the hold's breaking the bar snaps where the boot drove it (`bar_snaps` of the time; else its far bracket tears out and it drops whole), the split and loose planks come away in their pieces, and the rest swings in hard (`burst_dps`) or, its hinges torn past `hinge_tear`, comes off whole (or, worked loose, `tear_loose` of how far they've gone). No piece of it from a kick under `min_piece_m` long. PROPOSED numbers.",
+  "sound_j": 686.0,
+  "square_min": 0.15,
+  "hinge_side": 0.72,
+  "most": 1.6,
+  "jitter": 0.05,
+  "spread": 0.2,
+  "plank": [
+   2.4,
+   4.2
+  ],
+  "knot_chance": 0.35,
+  "knot": 0.65,
+  "split": 0.42,
+  "bow_m": 0.018,
+  "bow_most": 0.075,
+  "dent_m": 0.012,
+  "dent_r": 0.22,
+  "shudder_deg": 2.2,
+  "shudder_hz": 7.0,
+  "bar_snaps": 0.65,
+  "hinge_tear": [
+   0.8,
+   1.5
+  ],
+  "burst_dps": 420.0,
+  "min_piece_m": 0.3,
+  "hold": {
+   "bar": [
+    4.2,
+    5.0
+   ],
+   "locked": [
+    2.2,
+    2.9
+   ],
+   "latch": [
+    1.3,
+    1.9
+   ],
+   "none": [
+    0.0,
+    0.0
+   ]
+  },
+  "tear_loose": 0.9
+ },
+ "plank_doors": {
+  "_doc": "Which buildings' doors are plank doors (#1882; BattenDoor: planks, battens, a Z brace and strap hinges, each a member, kicked in plank by plank), by the spec's id: its walls whose doors are (back and yard doors, the jail's, the homestead's, the railroad saloon's plank front). The rest hang painted panel leaves (a slab: it still buckles and bursts into plank-wide pieces). A spec's own opening may say so too (`style: batten`, or `breaks: planks`).",
+  "jail": [
+   "front",
+   "east",
+   "back"
+  ],
+  "harlan_cabin": [
+   "west"
+  ],
+  "farmhouse": [
+   "back",
+   "lean_back"
+  ],
+  "railroad_saloon": [
+   "front",
+   "back"
+  ],
+  "doctor": [
+   "back",
+   "yard"
+  ],
+  "saloon": [
+   "back"
+  ],
+  "saloon_b": [
+   "back",
+   "yard"
+  ],
+  "store": [
+   "back"
+  ],
+  "hotel": [
+   "wing_back",
+   "wing_alley",
+   "lane"
+  ],
+  "undertaker": [
+   "back",
+   "yard"
+  ]
  }
 }

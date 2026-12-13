@@ -288,7 +288,7 @@ func _the_fight(h: NoJusticeHideout, kett_out := false) -> NoJusticeCabin:
 func _kick_in(m: NoJusticeCabin) -> void:
 	var p := _player()
 	var door := m.hideout._shack_door(0.0)
-	for i in 6:
+	for i in 9:
 		if m.door_open():
 			break
 		_put(m.hideout._shack_door(0.75), door + Vector3.UP * 0.8)

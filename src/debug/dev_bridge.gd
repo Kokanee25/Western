@@ -806,6 +806,9 @@ func _shove_words(i: Dictionary) -> String:
 		&"thing":
 			return "%s something loose: it %s" % [you, i.get("result", "?")]
 		&"wall":
+			if i.has("door"):  # (#1882: a door kicked: DoorKick's stage)
+				var how := {&"burst": "it burst in", &"gave": "it gave", &"split": "a board split", &"held": "it held"}
+				return "%s the door: %s" % [you, how.get(i.get("result"), str(i.get("result")))]
 			if i.get("result") == &"broke":
 				return "%s %s: it broke" % [you, i.get("member", "it")]
 			return "%s something solid: it held%s" % [you, ", your foot hurts" if i.get("move") == &"kick" else ""]

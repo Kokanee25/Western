@@ -81,7 +81,7 @@ func _start(opts := {}) -> NoJusticeCabin:
 
 ## Kicks at the door from just outside it till it gives (at most `most`); `side` m along the front
 ## from its middle (0.55: at its jamb, as the bridge's playtest kicked).
-func _kick_in(m: NoJusticeCabin, most := 6, side := 0.0) -> void:
+func _kick_in(m: NoJusticeCabin, most := 9, side := 0.0) -> void:
 	var p := _player()
 	var along := m.shack.global_basis.x * side
 	var door := m.hideout._shack_door(0.0) + along
@@ -134,7 +134,8 @@ func test_the_barred_door_gives_to_kicks_and_he_surrenders_in_the_corner() -> vo
 	check(_lines_of("kett").has("I'll shoot through the door! I will!"), "his second bluff")
 	await _kick_in(m)
 	check(m.door_open() and not m.barred(), "it gives to more (%d kicks, %.0f J)" % [m.kicks, m.kicked_j])
-	check(m.kicks >= 2 and m.kicks <= 4, "two to four kicks (%d)" % m.kicks)
+	# (#1882: a barred batten door, ~4-6 good kicks at its latch side; these land in its middle)
+	check(m.kicks >= 4 and m.kicks <= 7, "four to seven kicks (%d)" % m.kicks)
 	check_eq(m.forced_by, "kick", "forced by kicks")
 	_put(m._local([2.1, 1.2]), m.kett.global_position)
 	await physics_frames(10)
