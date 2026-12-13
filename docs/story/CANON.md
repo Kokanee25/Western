@@ -86,7 +86,7 @@ ute-dress, valley-plan, church, town), `docs/missions/` (STORY, DECISIONS), `doc
 - P1. Nobody below has a name but those in P2; each is called by his role (R10).
 - P2. **Named by the bible:** Thomas Harlan, Joe, Silas Kett, Cody, Earl, Rourke, the Colters (Brody among them; "the Kid"), Blue (the widow's dog). **Named by Sean:** Claude Bérubé (P16). Names on signs and labels he approved: A. P. Hollis's store, Aug. Riedl's Salt Creek Brewery. `townsfolk.md §2; booze.md (Sean, 2026-11-24); #1207`
 - P3. **The sheriff** is the county sheriff; the county seat is down the line. He lived on his claim east of town, where he cut the ditch himself. Early fifties. `#830 C12 a; VOICES; Sean's note, 2026-11-12`
-- P4. He is shot in the belly on the East Road before dawn on day 1, and dies at the doctor's on day 2 whatever Harlan does; his last words follow how he was cared for. `OUTLINE Act I; #1059, 2026-11-18`
+- P4. He is shot in the belly on the East Road late in the morning of day 1 (Harlan hears the shot as he sets out for town; the shooter is gone when he gets there), and dies at the doctor's on day 2 whatever Harlan does; his last words follow how he was cared for. `OUTLINE Act I; #1059, 2026-11-18; #1869, 2026-12-11` (was: before dawn)
 - P5. **The man who shot him is the stranger at the card table, who is the Baron's foreman.** He rode a bald-faced sorrel and called the sheriff "friend". `#830 C10 b (2026-11-11); #906 (2026-11-13)` (was: the red shirt)
 - P6. **The foreman** is soft-spoken and mannerly, cocky, arrogant and a coward: "that's why the sheriff was only shot in the gut and not finished off". The cowardice is held to a mid-game reveal. `MISSIONS, newest 5 (2026-11-17)`
 - P7. **The man who shot the sheriff is not the man who killed Joe's wife.** `#830, 2026-11-13`
@@ -216,7 +216,7 @@ ute-dress, valley-plan, church, town), `docs/missions/` (STORY, DECISIONS), `doc
 
 ## 12. The missions' facts, in order
 
-- M1. **The sheriff on the road.** Dawn, day 1. A nod helps him, a shake leaves him; Harlan packs the wound and brings him in to the doctor's by about eight. If Harlan left him, a freighter brings him in. `OUTLINE Act I; #1075, 2026-11-19`
+- M1. **The sheriff on the road.** Day 1, Harlan's monthly supply day: a short morning at his homestead, the shot heard down the East Road as he sets out, the sheriff found fresh-shot on the one road to town (his track joins the East Road; his horse by him). A nod helps him, a shake leaves him; Harlan packs the wound and brings him in to the doctor's by about noon, and the afternoon is the supply run. If Harlan left him, a freighter brings him in. `OUTLINE Act I; #1075, 2026-11-19; #1869, 2026-12-11` (was: dawn, in by about eight)
 - M2. **No Law**, night one. The stranger asks Harlan to sit, buys the drink, and they talk of the sheriff ("a good man", who "didn't deserve that") for a minute. Cody comes in shouting, kicks Earl's chair out and shoots him: "Ain't no law left in this valley to save you now." `MISSIONS, newest 1; #796`
 - M3. Harlan can only act unarmed (a shout, a shove, a thrown bottle, the gun arm, nothing, or after Cody on foot). No townsman downs Cody before the player acts. `#344, 2026-10-28; #1050, 2026-11-17`
 - M4. Earl isn't dead at once: Harlan carries him over his shoulder to the doctor's and bangs on the door. He is dead by the door: "The man wants burying, not doctoring." He lies in the doctor's front room under a sheet next morning, his blood on Harlan's coat. `#1056, 2026-11-17; #1059, 2026-11-18`
