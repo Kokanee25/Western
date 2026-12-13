@@ -1,0 +1,223 @@
+pod: 0s packages
+pod: 12s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 595.112.13, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.13
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.13
+libnvidia-glsi.so.595.112.13
+libnvidia-glvkspirv.so.595.112.13
+libnvidia-gpucomp.so.595.112.13
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.13
+libnvidia-present.so.595.112.13
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.13
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.13
+libnvidia-tls.so.595.112.13
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.13
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.13
+## cpu
+128
+model name	: AMD EPYC 7702 64-Core Processor
+pod: 13s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 16s screen :42 up
+pod: 16s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 26s the request
+> @start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley  (86.2 s)
+game up (pid 860, port 8737)
+> time 15  (63.5 s)
+{"clock": "15:00", "cmd": "time 15", "ok": true, "t": 0.1}
+> goto 111.272 0.4 -3.5 0  (0.6 s)
+{"at": [111.27, 0.4, -3.5], "cmd": "goto 111.272 0.4 -3.5 0", "facing": 0.0, "ok": true, "t": 0.17}
+> wait 1.5  (31.1 s)
+{"cmd": "wait 1.5", "ok": true, "t": 1.7}
+> look 112.222 2.950 -10.550  (1.1 s)
+{"cmd": "look 112.222 2.950 -10.550", "facing": 8.0, "ok": true, "pitch": 14.7, "t": 1.78}
+> wait 2.0  (32.6 s)
+{"cmd": "wait 2.0", "ok": true, "t": 3.83}
+> walk 111.272 -11.550  (55.8 s)
+{"arrived": true, "at": [111.27, 0.72, -11.57], "carrying": false, "cmd": "walk 111.272 -11.550", "crouching": false, "facing": 360.0, "legs": 1, "ok": true, "slowed": "", "t": 7.4, "walked_m": 8.2}
+> look 107.972 1.750 -11.250  (1.1 s)
+{"cmd": "look 107.972 1.750 -11.250", "facing": 264.0, "ok": true, "pitch": -10.5, "t": 7.48}
+> wait 2.0  (36.3 s)
+{"cmd": "wait 2.0", "ok": true, "t": 9.53}
+> walk 111.222 -12.650  (11.8 s)
+{"arrived": true, "at": [111.22, 0.72, -12.69], "carrying": false, "cmd": "walk 111.222 -12.650", "crouching": false, "facing": 357.0, "legs": 1, "ok": true, "slowed": "", "t": 10.33, "walked_m": 1.1}
+> look 107.922 1.550 -13.450  (1.0 s)
+{"cmd": "look 107.922 1.550 -13.450", "facing": 283.0, "ok": true, "pitch": -13.5, "t": 10.42}
+> wait 1.5  (27.4 s)
+{"cmd": "wait 1.5", "ok": true, "t": 11.97}
+> walk 113.022 -12.650  (18.0 s)
+{"arrived": true, "at": [112.99, 0.72, -12.65], "carrying": false, "cmd": "walk 113.022 -12.650", "crouching": false, "facing": 91.0, "legs": 1, "ok": true, "slowed": "", "t": 13.0, "walked_m": 1.8}
+> walk 114.472 -12.650  (15.9 s)
+{"arrived": true, "at": [114.49, 0.72, -12.65], "carrying": false, "cmd": "walk 114.472 -12.650", "crouching": false, "facing": 90.0, "legs": 1, "ok": true, "slowed": "", "t": 13.93, "walked_m": 1.5}
+> walk 114.472 -13.850  (14.5 s)
+{"arrived": true, "at": [114.47, 0.72, -13.86], "carrying": false, "cmd": "walk 114.472 -13.850", "crouching": false, "facing": 359.0, "legs": 1, "ok": true, "slowed": "", "t": 14.77, "walked_m": 1.2}
+> look 115.972 1.350 -12.650  (1.2 s)
+{"cmd": "look 115.972 1.350 -12.650", "facing": 129.0, "ok": true, "pitch": -27.7, "t": 14.85}
+> wait 2.5  (35.6 s)
+{"cmd": "wait 2.5", "ok": true, "t": 17.4}
+> walk 114.472 -12.650  (12.1 s)
+{"arrived": true, "at": [114.47, 0.72, -12.65], "carrying": false, "cmd": "walk 114.472 -12.650", "crouching": false, "facing": 180.0, "legs": 1, "ok": true, "slowed": "", "t": 18.23, "walked_m": 1.2}
+> walk 113.022 -12.650  (16.4 s)
+{"arrived": true, "at": [112.98, 0.72, -12.65], "carrying": false, "cmd": "walk 113.022 -12.650", "crouching": false, "facing": 270.0, "legs": 1, "ok": true, "slowed": "", "t": 19.17, "walked_m": 1.5}
+> walk 111.622 -12.650  (15.2 s)
+{"arrived": true, "at": [111.58, 0.72, -12.65], "carrying": false, "cmd": "walk 111.622 -12.650", "crouching": false, "facing": 270.0, "legs": 1, "ok": true, "slowed": "", "t": 20.07, "walked_m": 1.4}
+> walk 111.622 -15.750  (22.7 s)
+{"arrived": true, "at": [111.62, 0.72, -15.73], "carrying": false, "cmd": "walk 111.622 -15.750", "crouching": false, "facing": 1.0, "legs": 1, "ok": true, "slowed": "", "t": 21.57, "walked_m": 3.1}
+> walk 111.622 -16.850  (23.4 s)
+{"arrived": true, "at": [111.96, 0.72, -16.63], "carrying": false, "cmd": "walk 111.622 -16.850", "crouching": false, "facing": 44.0, "legs": 1, "ok": true, "slowed": "", "t": 23.23, "walked_m": 1.0}
+> walk 113.722 -18.650  (17.2 s)
+{"arrived": true, "at": [113.74, 0.72, -18.67], "carrying": false, "cmd": "walk 113.722 -18.650", "crouching": false, "facing": 41.0, "legs": 1, "ok": true, "slowed": "", "t": 24.6, "walked_m": 2.7}
+> look 117.222 1.750 -17.850  (0.9 s)
+{"cmd": "look 117.222 1.750 -17.850", "facing": 103.0, "ok": true, "pitch": -9.7, "t": 24.68}
+> wait 2.0  (31.7 s)
+{"cmd": "wait 2.0", "ok": true, "t": 26.73}
+> walk 113.922 -21.050  (42.9 s)
+{"arrived": true, "at": [113.91, 0.72, -21.08], "carrying": false, "cmd": "walk 113.922 -21.050", "crouching": false, "facing": 327.0, "legs": 1, "ok": true, "slowed": "", "t": 29.27, "walked_m": 2.4}
+> walk 113.922 -22.650  (16.0 s)
+{"arrived": true, "at": [113.92, 0.72, -22.66], "carrying": false, "cmd": "walk 113.922 -22.650", "crouching": false, "facing": 1.0, "legs": 1, "ok": true, "slowed": "", "t": 30.23, "walked_m": 1.6}
+> look 116.222 1.550 -24.450  (1.2 s)
+{"cmd": "look 116.222 1.550 -24.450", "facing": 52.0, "ok": true, "pitch": -15.6, "t": 30.32}
+> wait 1.5  (23.7 s)
+{"cmd": "wait 1.5", "ok": true, "t": 31.87}
+> walk 113.922 -21.050  (14.3 s)
+{"arrived": true, "at": [113.92, 0.72, -21.08], "carrying": false, "cmd": "walk 113.922 -21.050", "crouching": false, "facing": 180.0, "legs": 1, "ok": true, "slowed": "", "t": 32.83, "walked_m": 1.6}
+> walk 112.722 -18.650  (21.1 s)
+{"arrived": true, "at": [112.72, 0.72, -18.65], "carrying": false, "cmd": "walk 112.722 -18.650", "crouching": false, "facing": 206.0, "legs": 1, "ok": true, "slowed": "", "t": 34.2, "walked_m": 2.7}
+> walk 111.322 -17.150  (19.4 s)
+{"arrived": true, "at": [111.32, 0.72, -17.15], "carrying": false, "cmd": "walk 111.322 -17.150", "crouching": false, "facing": 223.0, "legs": 1, "ok": true, "slowed": "", "t": 35.33, "walked_m": 2.1}
+> walk 109.722 -17.150  (17.0 s)
+{"arrived": true, "at": [109.73, 0.72, -17.15], "carrying": false, "cmd": "walk 109.722 -17.150", "crouching": false, "facing": 270.0, "legs": 1, "ok": true, "slowed": "", "t": 36.3, "walked_m": 1.6}
+> look 108.882 1.750 -19.400  (1.1 s)
+{"cmd": "look 108.882 1.750 -19.400", "facing": 339.0, "ok": true, "pitch": -14.3, "t": 36.38}
+> wait 2.0  (32.2 s)
+{"cmd": "wait 2.0", "ok": true, "t": 38.43}
+> walk 107.872 -17.150  (18.7 s)
+{"arrived": true, "at": [107.87, 0.72, -17.15], "carrying": false, "cmd": "walk 107.872 -17.150", "crouching": false, "facing": 270.0, "legs": 1, "ok": true, "slowed": "", "t": 39.5, "walked_m": 1.9}
+> walk 107.872 -21.350  (30.6 s)
+{"arrived": true, "at": [107.87, 0.72, -21.35], "carrying": false, "cmd": "walk 107.872 -21.350", "crouching": false, "facing": 0.0, "legs": 1, "ok": true, "slowed": "", "t": 41.4, "walked_m": 4.2}
+> walk 108.222 -21.350  (3.6 s)
+{"arrived": true, "at": [107.87, 0.72, -21.35], "carrying": false, "cmd": "walk 108.222 -21.350", "crouching": false, "facing": 0.0, "legs": 1, "ok": true, "slowed": "", "t": 41.63, "walked_m": 0.0}
+> walk 108.222 -22.650  (16.2 s)
+{"arrived": true, "at": [108.23, 0.72, -22.7], "carrying": false, "cmd": "walk 108.222 -22.650", "crouching": false, "facing": 9.0, "legs": 1, "ok": true, "slowed": "", "t": 42.67, "walked_m": 1.4}
+> look 107.622 1.750 -24.400  (1.0 s)
+{"cmd": "look 107.622 1.750 -24.400", "facing": 340.0, "ok": true, "pitch": -18.8, "t": 42.75}
+> wait 1.5  (24.4 s)
+{"cmd": "wait 1.5", "ok": true, "t": 44.3}
+> walk 108.222 -21.350  (13.8 s)
+{"arrived": true, "at": [108.22, 0.72, -21.3], "carrying": false, "cmd": "walk 108.222 -21.350", "crouching": false, "facing": 180.0, "legs": 1, "ok": true, "slowed": "", "t": 45.2, "walked_m": 1.4}
+> walk 107.872 -21.350  (3.3 s)
+{"arrived": true, "at": [108.22, 0.72, -21.3], "carrying": false, "cmd": "walk 107.872 -21.350", "crouching": false, "facing": 180.0, "legs": 1, "ok": true, "slowed": "", "t": 45.43, "walked_m": 0.0}
+> walk 107.872 -17.450  (27.3 s)
+{"arrived": true, "at": [107.88, 0.72, -17.49], "carrying": false, "cmd": "walk 107.872 -17.450", "crouching": false, "facing": 185.0, "legs": 1, "ok": true, "slowed": "", "t": 47.2, "walked_m": 3.8}
+> walk 106.882 -17.450  (14.5 s)
+{"arrived": true, "at": [106.85, 0.72, -17.45], "carrying": false, "cmd": "walk 106.882 -17.450", "crouching": false, "facing": 268.0, "legs": 1, "ok": true, "slowed": "", "t": 47.97, "walked_m": 1.0}
+> walk 106.882 -17.950  (4.2 s)
+{"arrived": true, "at": [106.85, 0.72, -17.46], "carrying": false, "cmd": "walk 106.882 -17.950", "crouching": false, "facing": 4.0, "legs": 1, "ok": true, "slowed": "", "t": 48.25, "walked_m": 0.0}
+> look 106.882 -0.250 -20.550  (1.0 s)
+{"cmd": "look 106.882 -0.250 -20.550", "facing": 1.0, "ok": true, "pitch": -40.2, "t": 48.32}
+> wait 1.0  (14.2 s)
+{"cmd": "wait 1.0", "ok": true, "t": 49.37}
+> walk 106.882 -21.250  (26.6 s)
+{"arrived": true, "at": [106.88, -1.95, -21.29], "carrying": false, "cmd": "walk 106.882 -21.250", "crouching": false, "facing": 0.0, "legs": 1, "ok": true, "slowed": "", "t": 51.13, "walked_m": 4.7}
+> walk 108.822 -21.250  (17.9 s)
+{"arrived": true, "at": [108.84, -1.95, -21.25], "carrying": false, "cmd": "walk 108.822 -21.250", "crouching": false, "facing": 91.0, "legs": 1, "ok": true, "slowed": "", "t": 52.23, "walked_m": 2.0}
+> walk 108.822 -23.350  (17.6 s)
+{"arrived": true, "at": [108.82, -1.95, -23.4], "carrying": false, "cmd": "walk 108.822 -23.350", "crouching": false, "facing": 359.0, "legs": 1, "ok": true, "slowed": "", "t": 53.4, "walked_m": 2.1}
+> look 112.102 -1.020 -22.200  (1.0 s)
+{"cmd": "look 112.102 -1.020 -22.200", "facing": 110.0, "ok": true, "pitch": -11.5, "t": 53.48}
+> wait 3.0  (44.7 s)
+{"cmd": "wait 3.0", "ok": true, "t": 56.53}
+> walk 113.622 -23.350  (32.8 s)
+{"arrived": true, "at": [113.67, -1.95, -23.35], "carrying": false, "cmd": "walk 113.622 -23.350", "crouching": false, "facing": 91.0, "legs": 1, "ok": true, "slowed": "", "t": 58.67, "walked_m": 4.9}
+> walk 117.422 -23.350  (26.6 s)
+{"arrived": true, "at": [117.41, -1.95, -23.35], "carrying": false, "cmd": "walk 117.422 -23.350", "crouching": false, "facing": 90.0, "legs": 1, "ok": true, "slowed": "", "t": 60.4, "walked_m": 3.7}
+> look 120.222 -0.320 -23.350  (0.7 s)
+{"cmd": "look 120.222 -0.320 -23.350", "facing": 90.0, "ok": true, "pitch": -0.3, "t": 60.48}
+> wait 1.0  (9.2 s)
+{"cmd": "wait 1.0", "ok": true, "t": 61.53}
+> walk 118.822 -23.350  (9.6 s)
+{"arrived": true, "at": [118.61, -1.55, -23.35], "carrying": false, "cmd": "walk 118.822 -23.350", "crouching": false, "facing": 90.0, "legs": 1, "ok": true, "slowed": "", "t": 62.5, "walked_m": 1.3}
+> walk 121.822 -23.350  (20.6 s)
+{"arrived": true, "at": [121.56, 0.02, -23.38], "carrying": false, "cmd": "walk 121.822 -23.350", "crouching": false, "facing": 90.0, "legs": 1, "ok": true, "slowed": "", "t": 64.33, "walked_m": 3.3}
+> walk 121.822 -21.050  (18.8 s)
+{"arrived": true, "at": [121.82, 0.08, -21.08], "carrying": false, "cmd": "walk 121.822 -21.050", "crouching": false, "facing": 165.0, "legs": 1, "ok": true, "slowed": "", "t": 65.67, "walked_m": 2.3}
+> walk 124.722 -19.450  (21.8 s)
+{"arrived": true, "at": [124.75, -0.12, -19.44], "carrying": false, "cmd": "walk 124.722 -19.450", "crouching": false, "facing": 119.0, "legs": 1, "ok": true, "slowed": "", "t": 67.27, "walked_m": 3.4}
+> look 125.182 1.750 -24.550  (0.9 s)
+{"cmd": "look 125.182 1.750 -24.550", "facing": 5.0, "ok": true, "pitch": 2.6, "t": 67.35}
+> wait 2.5  (42.2 s)
+{"cmd": "wait 2.5", "ok": true, "t": 69.9}
+> look 119.422 0.950 -22.250  (1.1 s)
+{"cmd": "look 119.422 0.950 -22.250", "facing": 298.0, "ok": true, "pitch": -5.4, "t": 69.98}
+> wait 2.0  (36.9 s)
+{"cmd": "wait 2.0", "ok": true, "t": 72.03}
+> walk 123.202 -20.410  (19.3 s)
+{"arrived": true, "at": [123.17, -0.08, -20.43], "carrying": false, "cmd": "walk 123.202 -20.410", "crouching": false, "facing": 302.0, "legs": 1, "ok": true, "slowed": "", "t": 73.1, "walked_m": 1.9}
+> walk 117.422 -20.410  (46.2 s)
+{"arrived": true, "at": [117.41, 0.72, -20.41], "carrying": false, "cmd": "walk 117.422 -20.410", "crouching": false, "facing": 270.0, "legs": 1, "ok": true, "slowed": "", "t": 75.67, "walked_m": 5.8}
+> walk 115.222 -19.650  (22.1 s)
+{"arrived": true, "at": [115.2, 0.72, -19.64], "carrying": false, "cmd": "walk 115.222 -19.650", "crouching": false, "facing": 251.0, "legs": 1, "ok": true, "slowed": "", "t": 76.9, "walked_m": 2.3}
+> walk 111.322 -17.150  (37.6 s)
+{"arrived": true, "at": [111.28, 0.72, -17.12], "carrying": false, "cmd": "walk 111.322 -17.150", "crouching": false, "facing": 237.0, "legs": 1, "ok": true, "slowed": "", "t": 78.97, "walked_m": 4.7}
+> walk 109.522 -17.150  (18.7 s)
+{"arrived": true, "at": [109.51, 0.72, -17.15], "carrying": false, "cmd": "walk 109.522 -17.150", "crouching": false, "facing": 271.0, "legs": 1, "ok": true, "slowed": "", "t": 80.0, "walked_m": 1.8}
+> walk 109.522 -16.850  (4.1 s)
+{"arrived": true, "at": [109.51, 0.72, -17.15], "carrying": false, "cmd": "walk 109.522 -16.850", "crouching": false, "facing": 271.0, "legs": 1, "ok": true, "slowed": "", "t": 80.23, "walked_m": 0.0}
+> walk 109.522 -15.650  (15.4 s)
+{"arrived": true, "at": [109.52, 0.72, -15.66], "carrying": false, "cmd": "walk 109.522 -15.650", "crouching": false, "facing": 179.0, "legs": 1, "ok": true, "slowed": "", "t": 81.17, "walked_m": 1.5}
+> walk 110.222 -12.050  (26.5 s)
+{"arrived": true, "at": [110.22, 0.72, -12.08], "carrying": false, "cmd": "walk 110.222 -12.050", "crouching": false, "facing": 169.0, "legs": 1, "ok": true, "slowed": "", "t": 82.87, "walked_m": 3.6}
+> walk 111.272 -11.050  (14.7 s)
+{"arrived": true, "at": [111.28, 0.72, -11.04], "carrying": false, "cmd": "walk 111.272 -11.050", "crouching": false, "facing": 134.0, "legs": 1, "ok": true, "slowed": "", "t": 83.8, "walked_m": 1.5}
+> walk 111.272 -9.450  (12.7 s)
+{"arrived": true, "at": [111.27, 0.72, -9.45], "carrying": false, "cmd": "walk 111.272 -9.450", "crouching": false, "facing": 180.0, "legs": 1, "ok": true, "slowed": "", "t": 84.77, "walked_m": 1.6}
+> look 111.272 2.750 -4.050  (0.9 s)
+{"cmd": "look 111.272 2.750 -4.050", "facing": 180.0, "ok": true, "pitch": 4.1, "t": 84.85}
+> wait 1.5  (23.5 s)
+{"cmd": "wait 1.5", "ok": true, "t": 86.4}
+> @stop  (7.5 s)
+{"cmd": "quit", "ok": true, "t": 86.5}
+> @encode /job/out/frames /job/out/film.mp4 30  (26.1 s)
+{"encoded": "/job/out/film.mp4", "ok": true, "error": ""}
+> @still /job/out/frames 0 /job/out/film_first.jpg  (0.1 s)
+{"still": "/job/out/film_first.jpg", "ok": true}
+pod: 1566s done (0)
