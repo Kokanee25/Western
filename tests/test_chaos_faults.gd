@@ -84,9 +84,11 @@ func test_joe_down_gets_up_with_first_aid_and_the_cabin_waits() -> void:
 	_down_joe(m)
 	await physics_frames(90)
 	check(m.joe_down() and not joe.physiology.can_stand(), "Joe's down and can't stand (%s)" % joe.physiology.broken.keys())
-	# The door in (three sound kicks' worth) and you in: Kett gives up; the knife waits for Joe.
+	# The door kicked in (sound kicks till it bursts, #1882) and you in: Kett gives up; the knife waits for Joe.
 	var door := Vector3(m.shack.door_rect.get_center().x, 0.9, 0.0)
-	for i in 3:
+	for i in 9:
+		if m.door_open():
+			break
 		m._on_kick({"move": &"kick", "what": &"wall", "speed": _player().shove.tuning.kick_speed, "mass": 28.0,
 				"at": m.shack.global_transform * door, "result": &"held"})
 	_put(m._local([2.1, 1.3]), m.kett.global_position)

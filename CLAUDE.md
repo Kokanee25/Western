@@ -224,6 +224,7 @@ paid on every turn of every session.
   - **Opus, high:** only after a medium session got stuck on the same thing.
   - **Fable:** whole-story or whole-codebase work, or a fault two sessions couldn't fix; never
     render-heavy loops.
+- Films and videos for Sean are shot in the valley, never the old street or a lab's ground (Sean, 2026-12-12).
 - **GPU only where it matters** (Sean, 2026-12-04, #1565): render on software (free) by default; `tools/gpu_render.py`
   only for films, a look's final judged round (the sheet for Sean), and what software can't draw (night interiors,
   lamplight, the sky, materials and lighting). Each GPU job's cost goes in your status entry. Cap: `config/gpu_budget.json`.

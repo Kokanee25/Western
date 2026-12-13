@@ -41,12 +41,17 @@ extends Resource
 ## The boot's speed at him (m/s) and the share of you behind it.
 @export var kick_speed := 7.0
 @export var kick_mass_share := 0.35
-## Let go, the boot lands this far into it (s); the leg's back down at kick_time; then you're off
-## balance a moment (s), moving at kick_pace of your speed.
-@export var kick_hit_at := 0.12
-@export var kick_time := 0.5
-@export var kick_recover := 0.5
+## The kick's beat (#1882; Sean, 2026-12-11: "weight behind the kick, not a leg that flies out in
+## front of you"): the knee comes up and you lean back (`kick_windup` s), then drive into it, the boot
+## landing at `kick_hit_at`; the leg's back down at kick_time; then you're off balance a moment (s),
+## moving at kick_pace of your speed, and can't kick again for `kick_again` s. A kick into a front
+## kick's time: ~0.2-0.3 s chamber, ~0.1 s extension (taekwon-do front kick timings, Pieter & Pieter).
+@export var kick_windup := 0.22
+@export var kick_hit_at := 0.33
+@export var kick_time := 0.62
+@export var kick_recover := 0.4
 @export var kick_pace := 0.3
+@export var kick_again := 0.12
 ## Kicking on a stair, this chance you lose your footing (and the kick goes nowhere), down on the
 ## tread for slip_time (s).
 @export var stair_slip := 0.35
@@ -56,6 +61,28 @@ extends Resource
 @export var foot_mass := 1.2
 
 @export_group("Feel")
+## The kick felt from your eyes (#1882): leaned back on the wind-up (m back, m up, degrees up), the
+## lunge into it (m forward standing, more by m a m/s of your own way along it, at most), the dip.
+@export var windup_back := 0.05
+@export var windup_up := 0.03
+@export var windup_tip := 3.0
+@export var lunge := 0.24
+@export var lunge_per_mps := 0.045
+@export var lunge_most := 0.42
+@export var lunge_dip := 0.05
+## On contact: held this long (s, the kick's own motion only: the world goes on), more the harder it
+## stopped you; the view jarred back (m) and shaken (degrees) by how hard; a pad's rumble.
+@export var hit_stop := 0.035
+@export var hit_stop_hard := 0.03
+@export var jar_back := 0.09
+@export var shake_deg := 1.6
+@export var rumble := 0.8
+## After: a half step back off something solid (m/s), a stumble on into a kick at nothing (m/s,
+## degrees of roll), and from a run the lunge carries you on a step (m/s, a share of your way).
+@export var step_back := 1.1
+@export var stumble := 1.3
+@export var stumble_roll := 5.0
+@export var carry_on := 0.55
 ## The eyes' jolt as it lands (m/s of the head's dip spring, per N*s given) and the most.
 @export var thump_per_ns := 0.004
 @export var thump_max := 0.6

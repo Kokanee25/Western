@@ -211,7 +211,8 @@ func test_a_kick_is_a_deed() -> void:
 	player.shove.wants = &"kick"
 	await physics_frames(40)
 	Events.deed.disconnect(on)
-	check(deeds.size() >= 1 and deeds[0][0] == &"kick" and deeds[0][1] == man, "kicking him is a deed: %s" % [deeds])
+	# (standing that close is a deed too, `crowd`, while the knee comes up: #1882's wind-up)
+	check(deeds.any(func(d: Array) -> bool: return d[0] == &"kick" and d[1] == man), "kicking him is a deed: %s" % [deeds])
 
 
 func test_a_kick_on_a_stair_can_cost_your_footing() -> void:
@@ -228,3 +229,92 @@ func test_a_kick_on_a_stair_can_cost_your_footing() -> void:
 	await physics_frames(5)
 	check(got.size() == 1 and got[0].what == &"slip", "on the stair the kick costs your footing: %s" % [got])
 	check(player.shove.slipped(), "and you're down on the tread a moment")
+
+
+## The kick's beat (#1882; Sean, 2026-12-11: "weight behind the kick"): the knee up and a lean back,
+## the drive forward into it, held on contact (the hit-stop), then the recovery; the view goes back,
+## forward 20-40 cm, and off something solid it jars you back a half step.
+func test_a_kick_has_its_beat() -> void:
+	await _player()
+	_box(Vector3(4, 3, 0.3), Vector3(0, 1.5, -1.05))
+	var got: Array[Dictionary] = []
+	player.shove.landed.connect(func(i: Dictionary) -> void: got.append(i))
+	player.shove.wants = &"kick"
+	var back := 0.0
+	var fwd := 0.0
+	var held := 0
+	for i in 60:
+		await physics_frames(1)
+		var o := player.shove.view_offset()
+		if player.shove.phase() == &"windup":
+			back = maxf(back, o.z)
+		fwd = maxf(fwd, -o.z)
+		held += 1 if player.shove.phase() == &"contact" else 0
+	var ph := player.shove.phases
+	print("  phases %s; back %.3f, forward %.3f m; held %d frames; %s" % [ph, back, fwd, held, got])
+	var want: Array[StringName] = [&"windup", &"drive", &"contact", &"recovery"]
+	check(ph == want, "wind-up, drive, contact, recovery: %s" % [ph])
+	check(back > 0.02, "you lean back as the knee comes up (%.3f m)" % back)
+	check(fwd >= 0.18 and fwd <= 0.45, "you lunge into it (%.2f m forward)" % fwd)
+	check(held >= 2 and held <= 6, "a few frames held on contact (%d)" % held)
+	check(player.shove.hit_stops == 1, "one hit-stop")
+	check(got.size() == 1 and got[0].result == &"held", "the wall holds: %s" % [got])
+
+
+func test_a_running_kick_lunges_further_and_lands_harder() -> void:
+	await _player()
+	var standing := {}
+	var running := {}
+	for run in [false, true]:
+		var man := _man(Vector3(0, 0, -1.05))
+		await physics_frames(10)
+		var got: Array[Dictionary] = []
+		var on := func(i: Dictionary) -> void: got.append(i)
+		player.shove.landed.connect(on)
+		if run:
+			player.velocity = -player.global_basis.z * 4.5
+		player.shove._start(&"kick")
+		await physics_frames(45)
+		player.shove.landed.disconnect(on)
+		var r := {"lunge": player.shove.lunge_seen, "speed": float(got[0].get("speed", 0.0)) if got.size() > 0 else 0.0,
+				"momentum": float(got[0].get("momentum", 0.0)) if got.size() > 0 else 0.0}
+		if run:
+			running = r
+		else:
+			standing = r
+		man.queue_free()
+		player.global_position = Vector3.ZERO
+		player.velocity = Vector3.ZERO
+		await physics_frames(30)
+	print("  standing %s; running %s" % [standing, running])
+	check(float(running.lunge) > float(standing.lunge) + 0.05, "from a run the view goes further into it (%.2f against %.2f m)" % [running.lunge, standing.lunge])
+	check(float(running.momentum) > float(standing.momentum) * 1.2, "and the boot lands with more behind it (%.0f against %.0f N*s)" % [running.momentum, standing.momentum])
+
+
+## #1882's film: run hard at a door you're nearly against and kick, and the lunge carried the view
+## through it, the reach was cast from past it, and the boot found nothing.
+func test_a_running_kick_up_against_a_wall_still_lands() -> void:
+	await _player()
+	_box(Vector3(4, 3, 0.1), Vector3(0, 1.5, -0.55))  # its face 0.5 m in front of you
+	await physics_frames(5)
+	var got: Array[Dictionary] = []
+	player.shove.landed.connect(func(i: Dictionary) -> void: got.append(i))
+	player.velocity = -player.global_basis.z * 5.0
+	player.shove._start(&"kick")
+	var eye_most := 99.0
+	for i in 45:
+		await physics_frames(1)
+		eye_most = minf(eye_most, player.camera.global_position.z + 0.5)
+	check(got.size() == 1 and got[0].what != &"miss", "the boot lands on it: %s" % [got])
+	check(eye_most > 0.05, "the view stops short of the wall (%.2f m off it at the closest)" % eye_most)
+
+
+func test_a_kick_at_nothing_stumbles_on() -> void:
+	await _player()
+	var got: Array[Dictionary] = []
+	player.shove.landed.connect(func(i: Dictionary) -> void: got.append(i))
+	player.shove.wants = &"kick"
+	await physics_frames(24)
+	check(got.size() == 1 and got[0].what == &"miss" and got[0].get("stumbled", false), "into air you stumble on after it: %s" % [got])
+	check(player.push_v.length() > 0.3, "carried on a step (%.2f m/s)" % player.push_v.length())
+	check(player.shove.hit_stops == 0, "nothing to hold on")

@@ -39,6 +39,8 @@ var _hour_t := 0.0
 var _opened_by_folk := {}
 ## Opened and shut, all told (the tests and the bridge's report).
 var swings := 0
+## This game's grain for its doors' wood (#1882, DoorKick): drawn for a new game (fixed by `town_seed`), kept by its save.
+var grain := 0
 
 
 static func find(tree: SceneTree) -> Doors:
@@ -55,6 +57,10 @@ static func config() -> Dictionary:
 
 func _ready() -> void:
 	add_to_group(&"doors")
+	if grain == 0:
+		# (as the town's run, ValleyFolk.run_seed: Engine's `town_seed` fixes it for the tests and a replay)
+		var fixed := Engine.has_meta(&"town_seed")
+		grain = 1 + (int(Engine.get_meta(&"town_seed")) if fixed else int(Time.get_ticks_usec() % 1000003))
 	if cfg.is_empty():
 		cfg = config()
 	for h: String in (cfg.get("keys", {}) as Dictionary):
@@ -91,7 +97,12 @@ static func leaves_of(b: Structure) -> Array[DoorLeaf]:
 			continue
 		var more: Array[StructureMember] = []
 		var sid := String(m.member_id)
-		if sid.ends_with("/panel"):
+		if m.has_meta(&"leaf_parts"):
+			# A batten door's (BattenDoor): every member under the hinge plank's id.
+			for o: StructureMember in BattenDoor.parts(b, m):
+				if o != m:
+					more.append(o)
+		elif sid.ends_with("/panel"):
 			var pre := sid.substr(0, sid.length() - 5)
 			for o: StructureMember in b.get_members():
 				if o != m and String(o.member_id).begins_with(pre):
@@ -354,7 +365,7 @@ func _settled(d: DoorLeaf) -> void:
 	for m in d.members:
 		if is_instance_valid(m) and not m.broken and m.get_parent() == d.building:
 			Sight.changed(m, true)
-			if m.kind != &"glass":
+			if m.kind != &"glass" and not m.has_meta(&"kicked"):
 				d.building._batch_new(m)
 
 
@@ -377,6 +388,29 @@ func _in_sweep(d: DoorLeaf, a0: float, a1: float, at: Vector3, r: float) -> bool
 	if a1 > a0:
 		return phi + pad > a0 + 0.5 and phi - pad < hi
 	return phi - pad < a0 - 0.5 and phi + pad > lo
+
+
+## A kick on `d` (#1882; PlayerShove): shut, the door takes it (DoorKick: it gives, buckles, bursts);
+## standing open, it's flung open on its hinges. `joules` behind the boot, the boot at `boot_y`.
+func kicked(d: DoorLeaf, at: Vector3, dir: Vector3, joules: float, boot_y: float, by: Node = null) -> Dictionary:
+	if d == null or (d.broken() and (d.kick == null or not d.kick.burst)):
+		return {}
+	if not d.is_shut() or (d.kick != null and d.kick.burst):
+		var w := d.building.global_transform.basis
+		var r := deg_to_rad(d.deg)
+		var n := w * (-d.shut_dir * sin(r) + d.open_dir * cos(r))
+		var to := d.max_deg if dir.dot(n) >= 0.0 else (-d.max_deg if d.both_ways else 0.0)
+		if d.kick == null or not d.kick.burst:
+			_moving.erase(d)
+			d.target = to
+			d.speed = signf(to - d.deg) * float((cfg.get("swing", {}) as Dictionary).get("max_speed", 170.0)) * 2.0
+			_start(d)
+		return {"stage": &"swung"}
+	_moving.erase(d)
+	var r := DoorKick.of(d).take(at, dir, joules, boot_y, by)
+	if d.kick.burst:
+		_opened_by_folk.erase(d)
+	return r
 
 
 ## A walk into an ajar or unlatched leaf (`by` moving `vel`) swings it on (PlayerDoors).
@@ -519,7 +553,7 @@ func save_dict() -> Dictionary:
 	for d in leaves:
 		if d.changed():
 			out[String(d.id)] = d.to_dict()
-	return {"doors": out, "keys": keys.duplicate(true), "period": _period.duplicate()}
+	return {"doors": out, "keys": keys.duplicate(true), "period": _period.duplicate(), "grain": grain}
 
 
 func load_dict(sd: Dictionary) -> void:
@@ -531,6 +565,7 @@ func load_dict(sd: Dictionary) -> void:
 			_period[k] = StringName(String(sd.period[k]))
 	if sd.has("keys"):
 		keys = (sd.keys as Dictionary).duplicate(true)
+	grain = int(sd.get("grain", grain))
 	# Every door as the town stands it, then the changed ones as they were.
 	for d in leaves:
 		d.lock = d.start_lock
@@ -544,6 +579,8 @@ func load_dict(sd: Dictionary) -> void:
 		d.lock = StringName(String(e.get("lock", d.lock)))
 		d.lock_broken = bool(e.get("lock_broken", false))
 		put(d, float(e.get("deg", d.start_deg)))
+		if e.has("kick"):
+			DoorKick.of(d).from_dict(e.kick)
 
 
 func report() -> Dictionary:

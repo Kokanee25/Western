@@ -31,6 +31,8 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import film_world  # noqa: E402  (films only in the valley, #1882)
 
 
 def _frames(d):
@@ -43,6 +45,13 @@ def _frames(d):
 
 
 def main(req: str) -> int:
+    # Films only in the valley (#1882; Sean, 2026-12-12): a filmed request on the old street or a lab's
+    # ground stops here, before a game starts.
+    lines = open(req).read().splitlines()
+    if film_world.is_film(lines):
+        why = film_world.check_lines(lines)
+        if why:
+            film_world.refuse(why, req)
     out_dir = os.environ.get("LAB_FILM_OUT") or os.path.join(os.path.dirname(os.path.abspath(req)), "out")
     os.makedirs(out_dir, exist_ok=True)
     # (Godot mustn't import the stills: their .import files would be new to every checkout.)

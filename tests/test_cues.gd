@@ -162,7 +162,7 @@ func test_the_barred_door_says_kick_and_g_is_shown_by_the_man_given_up() -> void
 	await physics_frames(2)
 	await _tap_e()
 	check(Cues.told("kick") and shown.any(func(x: String) -> bool: return x.contains("Kick it")), "E at the barred door: kick it (%s)" % [shown])
-	for i in 8:
+	for i in 9:
 		if m.door_open():
 			break
 		_put(m.hideout._shack_door(0.75), door + Vector3.UP * 0.8)

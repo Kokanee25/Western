@@ -10,6 +10,11 @@
   member's tier and kind worked out once; `tests/test_support_graph.gd` holds the old ways and
   checks the graph is identical, in order.
 - `doors.gd`, `door_leaf.gd` (#1883): the town's doors. `Doors` (one in the valley, `ValleyWorld.doors`; group `doors`) takes in every valley building's leaves (`add_buildings`), swings the moving ones (unbatched while they move, `_batch_new` at rest), opens a shut leaf a townsman comes within `folk.reach_m` of and shuts it once he's gone, stands each place's doors by the book's hours (`_stand_by_hours`), and is a save section (`doors`). `pose_built` runs in `Structure._before_batch` (SpecBuilding `doors_on`, set by the valley and Homestead). The player's side is `src/player/player_doors.gd` (PlayerKnock yields E to it at a leaf). Traps: a leaf's `posed_deg` meta is its angle now (DoorLeaf.of reads it as built); a mission's own doors (`_latched`, `_barred` walls) are left out.
+- `batten_door.gd`, `door_kick.gd` (#1882): a plank door's members (`BattenDoor.build`; `parts`, `hang`) and a leaf's kicks
+  (`DoorKick.of(leaf)`, `take`; the mission's own door: `DoorKick.hung`). Bends are each part's own mesh, a few a frame
+  (`KickTicker`); kicked parts stay out of the batch (meta `kicked`). Traps: a batten leaf is many members under its hinge
+  plank's id (`leaf_parts`): remove or move them all (`BattenDoor.parts`); `DoorKick.play_seed` is the tests' grain only
+  (the game's is `Doors.grain`, saved); pieces carry collision exceptions with the leaf they left.
 - `church_tower.gd` (#1142): the church's bell tower, belfry, louvres, spire and pointed window heads, called from `SpecBuilding.build` when the spec has a `tower`; the cemetery is `src/world/cemetery.gd` (`config/cemetery.json`), placed by `ValleyWorld._make_church` and `_make_cemetery`.
 - `src/structures/` — `Structure` + `StructureMember` (members with IDs, kinds, support tiers and an
   inferred support graph; `settle()` breaks/drops what can't stand, rubble), `StructuralAnalysis`

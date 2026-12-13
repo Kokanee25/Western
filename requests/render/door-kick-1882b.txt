@@ -1,0 +1,48 @@
+# #1882: kicking Kett's barred door in, from the player's eyes: three standing kicks, a running one, then
+# standing kicks till it goes; a still after each (the planks bowing, the bar bending, the splits), the
+# burst, and in through it to Kett. (Measured headless: the doorway is x -443.45 to -442.55, its face z 2022.5.)
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley,--mission=no_justice_cabin
+wait 3
+walk -443.0 2021.75
+look -443.0 87.25 2023
+wait 1.5
+screenshot $OUT/k0_the_door.png
+kick
+wait 1.6
+screenshot $OUT/k1_first_kick.png
+look -442.85 87.2 2023
+kick
+wait 1.6
+screenshot $OUT/k2_second.png
+look -443.1 87.3 2023
+kick
+wait 1.6
+screenshot $OUT/k3_third.png
+walk -443.0 2018.3
+look -443.0 87.2 2023
+wait 0.5
+hold run
+hold move_forward
+wait 0.8
+kick
+release
+wait 1.6
+screenshot $OUT/k4_running.png
+walk -443.0 2021.75
+look -443.0 87.25 2023
+kick
+wait 1.6
+screenshot $OUT/k5_fifth.png
+look -443.0 87.25 2023
+kick
+wait 2.5
+screenshot $OUT/k6_sixth.png
+walk -443.0 2023.3
+screenshot $OUT/k7_in.png
+walk -443.6 2025.4
+look kett
+wait 3
+screenshot $OUT/k8_kett.png
+wait 4
+@stop
+@encode $OUT/frames $OUT/door_kick_1882.mp4 30

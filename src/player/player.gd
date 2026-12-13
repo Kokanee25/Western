@@ -966,12 +966,14 @@ func _update_head(delta: float, falling: float) -> void:
 	# ride on the steps stays, and the shot's line keeps the lean's pitch: WeaponViewmodel).
 	var bob := Settings.view_bob
 	head.position = Vector3(motion.head_pos.x * bob, _eye_height + motion.head_pos.y * bob, 0.0)
+	if shove:
+		head.position += shove.view_offset()  # (the kick's lean back, lunge and jar, #1882: never scaled away)
 	# The lean's pitch (and a kick's look down) goes on top of yours by its change, so whoever else
 	# turns the head keeps it.
 	var kick_look := shove.view_pitch() if shove else 0.0
 	head.rotation.x += deg_to_rad(motion.head_turn.x * bob + kick_look - _tilt)
 	_tilt = motion.head_turn.x * bob + kick_look
-	head.rotation.z = deg_to_rad(motion.head_turn.z * bob)
+	head.rotation.z = deg_to_rad(motion.head_turn.z * bob + (shove.view_roll() if shove else 0.0))
 	var crouch_amount := inverse_lerp(tuning.stand_eye_height, tuning.crouch_eye_height, _eye_height)
 	# The legs: widest apart as each foot comes down.
 	body.update_pose(delta, speed, clampf(crouch_amount, 0.0, 1.0), grounded, motion.steps + 0.5, _pitch)
