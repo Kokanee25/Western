@@ -74,14 +74,21 @@ def write():
     check = ["# #1880: the walker through saloon B (walker.py)", "time 14", "wait 3", "goto %.3f %.3f %.3f 0" % (sx, G, sz)]
     shots = list(check)
     n = 0
+    prev = None   # where the last room's walk should have ended: each room starts there (goto), so one stop fails one room
     for part in (ROUTE, [("-", G, [], None)], CELLAR):
         for room, fy, legs, look in part:
             if room == "-":
                 gx, gz = w(2.5, 14.7)
                 check += ["# the cellar, apart", "goto %.3f %.3f %.3f 0" % (gx, G, gz)]
                 shots += ["goto %.3f %.3f %.3f 0" % (gx, G, gz)]
+                prev = None
                 continue
             check.append("# " + room)
+            if prev:
+                check.append("goto %.3f %.3f %.3f" % prev)
+            if legs:
+                gx, gz = w(*legs[-1])
+                prev = (gx, fy + 0.05, gz)
             for x, z in legs:
                 check.append("walk %.3f %.3f" % w(x, z))
             check.append("read player")

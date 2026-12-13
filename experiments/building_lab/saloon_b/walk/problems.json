@@ -1,0 +1,20 @@
+[
+ {"n": 1, "level": "ground", "x": 9.45, "z": 2.81},
+ {"n": 2, "level": "ground", "x": 1.08, "z": 3.42},
+ {"n": 3, "level": "ground", "x": 0.40, "z": 21.3},
+ {"n": 4, "level": "ground", "x": 2.1, "z": 21.7},
+ {"n": 5, "level": "ground", "x": 12.38, "z": 17.5},
+ {"n": 6, "level": "ground", "x": 10.96, "z": 13.41},
+ {"n": 7, "level": "ground", "x": 3.6, "z": 15.2},
+ {"n": 8, "level": "ground", "x": 11.66, "z": 20.6},
+ {"n": 9, "level": "ground", "x": 11.6, "z": 1.3},
+ {"n": 10, "level": "upper", "x": 4.0, "z": 12.0},
+ {"n": 11, "level": "upper", "x": 2.4, "z": 11.9},
+ {"n": 12, "level": "upper", "x": 6.6, "z": 11.25},
+ {"n": 13, "level": "upper", "x": 1.55, "z": 15.6},
+ {"n": 13, "level": "upper", "x": 7.43, "z": 15.6},
+ {"n": 14, "level": "upper", "x": 11.24, "z": 0.6},
+ {"n": 15, "level": "upper", "x": 12.1, "z": 9.0},
+ {"n": 16, "level": "upper", "x": 12.4, "z": 12.5},
+ {"n": 7, "level": "cellar", "x": 3.6, "z": 15.5}
+]
