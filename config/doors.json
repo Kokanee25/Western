@@ -7,7 +7,7 @@
   "doctor": {"lock": "night", "key": "doctor"},
   "undertaker": {"lock": "night", "key": "undertaker"},
   "jail": {"lock": "night", "key": "jail"},
-  "harlan/cabin": {"lock": "always", "key": "harlan"}
+  "harlan_homestead/cabin": {"lock": "always", "key": "harlan"}
  },
  "default_lock": "night",
  "keys": {
