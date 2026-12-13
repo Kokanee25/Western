@@ -65,9 +65,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   the dead go to the undertaker's out of view; the funeral gathers from 08:00. Open: the dead aren't in the
   undertaker's; a save between days 1 and 2 loads the folk's own sheriff; the doctor doesn't tend him.
 - **Bodies and memory** (#1327, `docs/reviews/2026-11-member-memory.md`): `test_valley` fails past 80% of `max_bodies`.
-- **No stutter** (#1624, #1812, `ShaderWarmup`): no compile in play for the first shot, fire, glass, blast. Left: `world` 19 s cold.
-- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; dials back in `after_all()`; a new static holding world
-  state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
+- **No stutter** (#1624, #1812, `ShaderWarmup`): no compile in play. Left: `world` 19 s cold.
+- **Leak check** (#1326, LAYOUT "tests"): leaks fail by name; a new world static is cleared in `GameReset.clear_world`.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`. Missing: a plain pot wording (#1385).
 - **The old street** (#1753): `config/old_street_callers.json` may only shrink.
 - **Balls into walks and men** (#1459): items 3-10 open (after the slice). Cody holds fire with a man in his line (#1775).
