@@ -20,6 +20,9 @@ import subprocess
 import sys
 
 KEEP = 8
+# The tour moved from the old test street to the valley after build 7000 (#1753, 2026-12-09): the films
+# before are the old map, never shown (Sean, 2026-12-12: the page showed the old map for days).
+FIRST_VALLEY_BUILD = 7001
 FILM = re.compile(r"build-(\d+)\.mp4")
 # The playthrough films (#1855, tools/playthrough.py): the newest on the page, first; the newest
 # PLAYS_ON_PAGES play there (in plays/), the rest link to the `playthrough` release.
@@ -126,7 +129,7 @@ def main(argv):
     local = [(int(m.group(1)), f, 0) for f in os.listdir(folder) if (m := FILM.fullmatch(f))]
     films = {n: (n, f, i) for n, f, i in (release_films(repo) if repo else [])}
     films.update({v[0]: v for v in local})
-    videos = sorted(films.values(), reverse=True)[:KEEP]
+    videos = sorted((v for v in films.values() if v[0] >= FIRST_VALLEY_BUILD), reverse=True)[:KEEP]
     base = f"https://github.com/{repo}/releases/download/tour/" if repo else ""
     if videos and repo and videos[0] not in local:
         with open(os.path.join(folder, videos[0][1]), "wb") as out:
@@ -146,7 +149,7 @@ def main(argv):
     rows = "\n".join(
         f'<li><a href="{base}{f}">Build {n}</a></li>' for n, f, _ in videos[1:])
     latest = (f'<video src="latest.mp4" controls playsinline preload="metadata"></video>'
-              f'<p class="cap">Build {videos[0][0]}</p>') if videos else "<p>No tour yet.</p>"
+              f'<p class="cap">Build {videos[0][0]}</p>') if videos else "<p>No valley tour yet: the camera tour is too slow to draw on the free runners since it moved to the valley.</p>"
     note = f'<p class="note">{html.escape(settings)}</p>' if settings else ""
     plays = plays_html(playthroughs(folder, repo))
     page = f"""<!doctype html>

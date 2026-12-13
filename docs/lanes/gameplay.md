@@ -6,8 +6,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 ## The slice's missions (LAYOUT "src/missions", "src/moments")
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's facts in and out, asked at a plain
   start, each dawn and after a load (`--missions`; tests `Missions.forced`); a `chain` act's `near` place starts it again
-  as you come back (#1621: the hideout). Played whole (#1390): `test_slice_whole*.gd`. Open: `Missions.now` says
-  `evening` on the camp's day till you meet Joe.
+  as you come back (#1621: the hideout). Played whole (#1390): `test_slice_whole*.gd`.
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
@@ -35,7 +34,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
 - **The opening** (#1845; `SheriffOnRoad`): pressed kneeling at the wound (`_looks_at_wound`, `claim_e`); the doctor
   follows him (`_doctor_follow`), holds his door (`PlayerCarry.door_open_for`); end card waits (`Act.card(wait)`; the
-  read floor opt-in, `read_pace`); lines stack till read (`PlayerWounds._show`). Open: the cot, the knot (#1872).
+  read floor opt-in, `read_pace`); lines stack till read (`PlayerWounds._show`). The cot (#1872): `SheriffDies.lay_on`
+  (head on the pillow, his blanket); a man let down is laid straight (`HumanBody.lay_straight`); `joint_overrun` measures.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323; steps 1-19 done): the frame doesn't fit 14 at Sean's (render CPU ~7); caps wait on #1783.
 
@@ -43,6 +43,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Controls** (#1868; `Controls`, `tests/test_controls.gd`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
   held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys are Ctrl + a letter. Tests press `interact`
   for E. Open: Sean confirms the pad layout (PR's sheet); no rebinding screen.
+- **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`; LAYOUT "src/weapons"): walk/run/kick carries
+  per gun, a squeeze waits for the gun to come up; `PlayerArmSwing` empty-handed. Open: Sean tunes the dials by the film.
 - **Harlan's notebook and watch** (#1847, `Notebook`, `config/notebook.json`; LAYOUT "src/player"): an entry a beat,
   written when the facts hold, cued on top held till read (`Cues.read_s`), J opens it; lines PROPOSED. Open: the blind
   run to the funeral (two runs stalled on the T clock left at x180, #1873's door and prompts); no entry for the
@@ -65,7 +67,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   state is cleared in `GameReset.clear_world` (#1584). Left: #1332.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`. Missing: a plain pot wording (#1385).
 - **The old street** (#1753): `config/old_street_callers.json` may only shrink.
-- **A render's region** (#1615, `ValleyRegion`): `--region=<place>[,r]` builds only what's near.
 - **Balls into walks and men** (#1459): items 3-10 open (after the slice). Cody holds fire with a man in his line (#1775).
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 
@@ -82,6 +83,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, the suite shuffled, saloon B's gate (#1667); red opens
   `nightly red`. The town soak's node rule leaves the rubble out (#1366). Traps: a `.gdignore` drops its folder from the
   pack; a `route_to_point` or `Cover.find` in a tick goes stepped (`step_shared`).
+  Saloon B's gate (#1867): scaled by `yardstick.gd`; it names the slowest outlaw tick. Soak "stuck" = `tactic == MOVING`.
   Saloon B's gate (#1867): its scale is `yardstick.gd` (fixed work, not the game's people). A spike: the gate names
   the slowest outlaw tick and his decision; `test_brain_tick_work` caps a tick's asks. Soak "stuck" = `tactic == MOVING`.
   The Windows smoke unpacks with `7z` (no `unzip`, #1815). A `route_to_point` or `Cover.find` in a tick goes stepped.
@@ -93,10 +95,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids, so bodies made and freed
   before shift it (#1357's `_churn`; #1755: 200 freed flipped the hotel's gallery). Look for a knife edge in the setup.
 - A man down for no reason: log his `take_blow`s. "Blocker" is his body's capsule, not a limb (#1364).
-- A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412, `--repeat=N`); alike to the
-  digit: a walker loop or a wall clock (#1568); green here every time: CI's glibc sends a chaotic fall elsewhere (#1676).
-- A dead man takes ~5 s to rest, up to ~15 s (a kneeling heap sagging); `HumanBody._lie_still` sleeps a heap creeping
-  < 3 cm/s for 1 s when Jolt won't (#1676).
+- A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412, `--repeat=N`); #1568, #1676.
+- A dead man rests in ~5-15 s (`HumanBody._lie_still`, #1676).
 - A test pressing E presses `interact`, never `shove` (V since #1868). A test placing you: mind E's reach (carry 1.4 m, knock 1.8 m); indoors use `floor_under`, never `ground` (the land under the floor, #1726).
 - Native plugin (#1585): lock with `sync::lock` (recovers poison), never `.lock().unwrap()`; `sort_by` floats with
   `total_cmp`; borrowed work across threads is `pool::each`, never threads spawned per call.

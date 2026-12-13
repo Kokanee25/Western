@@ -14,7 +14,7 @@ extends SceneTree
 ## before the autoloads).
 
 const POSES := ["idle", "aimed", "cocking", "firing", "reloading"]
-## --only= also takes the Colt reload's moments: handoff, ejecting, loading, turning, closing.
+## --only= also takes the carries (#1885): walk, run, walk_swing, run_swing; and the Colt reload's moments: handoff, ejecting, loading, turning, closing.
 
 var out := "build/vmg"
 var guns := ["revolver", "winchester"]
@@ -254,7 +254,7 @@ func _frames(n: int) -> void:
 ## A fresh viewmodel under the camera (its own state each pose).
 func _gun(g: String) -> Node3D:
 	var script: Script = load("res://src/weapons/revolver_viewmodel.gd") if g == "revolver" \
-			else load("res://src/weapons/winchester73_viewmodel.gd")
+			else (load("res://src/weapons/shotgun_viewmodel.gd") if g == "shotgun" else load("res://src/weapons/winchester73_viewmodel.gd"))
 	var vm: Node3D = script.new()
 	vm.name = "Gun"
 	vm.set(&"needs_captured_mouse", false)
@@ -320,6 +320,17 @@ func _shoot(vm: Node3D) -> void:
 func _pose(vm: Node3D, g: String, p: String) -> void:
 	var st: Object = vm.get(&"state")
 	_step(vm, 0.5)
+	# The carries on the move (#1885): walk and run held (GunCarry.forced), the stride's swing at its
+	# middle; `kick` as a run's.
+	if p in ["walk", "run", "walk_swing", "run_swing"]:
+		var c: Object = vm.get(&"carry")
+		c.set(&"forced", Vector2(1.0, 0.0 if p.begins_with("walk") else 1.0))
+		_step(vm, 0.1)
+		if p.ends_with("swing"):
+			# The stride's swing at its height (steps 0.5: a footfall's half-way).
+			c.call(&"step", 0.0, Vector2.ONE, 0.5, 1.0, 0.0)
+			vm.call(&"_apply_pose", 1.0)
+		return
 	if g == "revolver":
 		match p:
 			"aimed":
