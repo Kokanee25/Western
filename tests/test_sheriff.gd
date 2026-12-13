@@ -69,15 +69,18 @@ func test_a_gut_shot_has_hours_not_minutes() -> void:
 	check(not p.alive and p.cause_of_death == &"gut_wound", "the gut does for him on day 2 (%s)" % p.cause_of_death)
 
 
+## #1869: fresh-shot as you set out, about 290 m off: walked down that's ~2 minutes (240 s with a
+## look round), run ~1.
 func test_how_well_you_did_shows_in_his_blood_loss() -> void:
 	var good_max := float(_data().care.good_max_loss)
 	var walked_packed := _loss(240.0, 7.0)
-	var ran_packed := _loss(80.0, 7.0)
+	var ran_packed := _loss(60.0, 7.0)
 	var walked_unpacked := _loss(240.0, 0.0)
 	var dawdled_packed := _loss(240.0 + 420.0, 7.0)
-	check(walked_packed <= good_max, "walked down, packed it: good (%.3f)" % walked_packed)
+	check(walked_packed <= good_max - 0.05, "walked down, packed it: good (%.3f)" % walked_packed)
 	check(ran_packed < walked_packed, "ran down: less lost (%.3f)" % ran_packed)
-	check(walked_unpacked > good_max + 0.04, "walked down, never packed it: well past good (%.3f)" % walked_unpacked)
+	check(walked_unpacked > good_max, "walked down, never packed it: past good (%.3f)" % walked_unpacked)
+	check(walked_unpacked > walked_packed + 0.08, "the packing tells: %.3f unpacked, %.3f packed" % [walked_unpacked, walked_packed])
 	check(dawdled_packed > good_max, "seven minutes dawdling first: poor even packed (%.3f)" % dawdled_packed)
 	check(_loss(240.0, 3.0) > walked_packed, "your hand on it a few seconds, not packed: worse than packed")
 
@@ -376,8 +379,9 @@ func test_carried_to_the_doctors_door_by_day_the_doctor_answers() -> void:
 	check_eq(m.answer, "nod", "you nod")
 	m.clock().set_time(12.0)
 	valley.folk._look = 0.0
-	await physics_frames(60)
-	check(valley.folk.book.inside(&"doctor").has(&"doctor"), "noon: the doctor's in (%s)" % [valley.folk.book.inside(&"doctor")])
+	# (#1869: at ten he's on his morning round, maybe at the hotel: in for his dinner at noon, a walk back.)
+	var home := await wait_until(func() -> bool: return valley.folk.book.inside(&"doctor").has(&"doctor"), 60 * 60)
+	check(home, "noon: the doctor's in (%s)" % [valley.folk.book.inside(&"doctor")])
 	# Him lying at the foot of the doctor's door (moved whole: the 480 m is No Law's carry test's).
 	var d := _door()
 	var door: Vector3 = d[0]

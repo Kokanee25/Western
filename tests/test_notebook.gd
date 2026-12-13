@@ -75,7 +75,7 @@ func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
 	StoryState.set_fact("sheriff.shot", true, 1, 10.2)
 	check(book.write(1, 10.2), "book.write(1, 10.2)")
 	check_eq(_top(), "road", "_top(), 'road'")
-	check(book.cue_text().begins_with("Notebook: Go and see."), "the shot's cue: %s" % book.cue_text())
+	check(String(book.cued[-1]).begins_with("Notebook: Go and see."), "the shot's cue, after the list's: %s" % [book.cued])
 	# The sheriff in at Doc's.
 	StoryState.set_fact("sheriff.care", "good", 1, 11.9)
 	check(not book.write(1, 11.9), "not while the doctor still needs a hand: the take-in's end card says when")
