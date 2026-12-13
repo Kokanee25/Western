@@ -444,11 +444,13 @@ def publish(gpu_dir, run, repo):
         files.append(os.path.join(d, stem + ".json"))
         films.append(s)
     if files and repo:
+        # (gh's own output to stderr: this prints one JSON line, which the workflow reads, #1855's first run.)
         if subprocess.run(["gh", "release", "view", RELEASE, "--repo", repo], capture_output=True).returncode != 0:
             subprocess.run(["gh", "release", "create", RELEASE, "--repo", repo, "--title", "Playthrough videos",
                             "--notes", "The bot's playthrough films (#1855, tools/playthrough.py). Watch them on the "
-                            "site's /tour/.", "--latest=false"], check=True)
-        subprocess.run(["gh", "release", "upload", RELEASE, "--repo", repo, "--clobber"] + files, check=True)
+                            "site's /tour/.", "--latest=false"], check=True, stdout=sys.stderr)
+        subprocess.run(["gh", "release", "upload", RELEASE, "--repo", repo, "--clobber"] + files, check=True,
+                       stdout=sys.stderr)
     print(json.dumps({"films": [{k: f.get(k) for k in ("name", "line", "film")} for f in films],
                       "cost": job.get("cost_billed") or job.get("cost_estimate"), "gpu": job.get("gpu"),
                       "pod_minutes": job.get("pod_minutes"), "error": job.get("error") or job.get("refused") or "",

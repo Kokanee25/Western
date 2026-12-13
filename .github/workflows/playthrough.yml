@@ -87,7 +87,7 @@ jobs:
         id: pub
         run: |
           mkdir -p build/gpu
-          python3 tools/playthrough.py publish build/gpu --run="${{ github.run_number }}" --repo="$REPO" | tee build/published.json
+          python3 tools/playthrough.py publish build/gpu --run="${{ github.run_number }}" --repo="$REPO" | tail -1 | tee build/published.json
           echo "films=$(python3 -c "import json; print(len([f for f in json.load(open('build/published.json'))['films'] if f['film']]))")" >> "$GITHUB_OUTPUT"
 
       - name: The site, with the playthroughs and the tour
