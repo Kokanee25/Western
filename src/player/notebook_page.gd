@@ -41,10 +41,10 @@ const CLOSE_S := 0.22
 const LEATHER := Color(0.17, 0.14, 0.12)
 const PAPER := Color(0.9, 0.85, 0.73)
 const PAPER_EDGE := Color(0.78, 0.72, 0.6)
-const RULE_INK := Color(0.42, 0.52, 0.66, 0.38)
+const RULE_INK := Color(0.42, 0.52, 0.66, 0.28)
 const MARGIN_INK := Color(0.74, 0.3, 0.26, 0.5)
 const PRINT_INK := Color(0.17, 0.12, 0.09, 0.85)
-const PENCIL := Color(0.2, 0.2, 0.23, 0.92)
+const PENCIL := Color(0.3, 0.29, 0.29, 0.94)  ## graphite grey, not ink
 const GILT := Color(0.84, 0.72, 0.45)
 
 ## What's written: the day and hour now, and the entries oldest first:
@@ -83,7 +83,7 @@ func _init() -> void:
 	_dim.stretch_mode = TextureRect.STRETCH_SCALE
 	_dim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	var g := Gradient.new()
-	g.set_color(0, Color(0.03, 0.02, 0.01, 0.38))
+	g.set_color(0, Color(0.03, 0.02, 0.01, 0.46))
 	g.set_color(1, Color(0.02, 0.015, 0.01, 0.78))
 	var tex := GradientTexture2D.new()
 	tex.gradient = g
@@ -306,6 +306,10 @@ func _draw_ink() -> void:
 		var hw := PRINT.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x
 		_ink.draw_string(PRINT, Vector2(r.position.x + (r.size.x - hw) * 0.5, r.position.y + 58.0 * u), head,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, hs, PRINT_INK)
+		var ys := int(24.0 * u)
+		var yw := PRINT_RM.get_string_size("1882.", HORIZONTAL_ALIGNMENT_LEFT, -1, ys).x
+		var yx := r.end.x - 34.0 * u - yw if side == 1 else r.position.x + 34.0 * u
+		_ink.draw_string(PRINT_RM, Vector2(yx, r.position.y + 58.0 * u), "1882.", HORIZONTAL_ALIGNMENT_LEFT, -1, ys, PRINT_INK)
 		var hy := r.position.y + (HEAD - 16.0) * u
 		_ink.draw_line(Vector2(r.position.x + 10.0 * u, hy), Vector2(r.end.x - 10.0 * u, hy), MARGIN_INK, maxf(1.0, 1.3 * u))
 		_ink.draw_line(Vector2(r.position.x + 10.0 * u, hy + 5.0 * u), Vector2(r.end.x - 10.0 * u, hy + 5.0 * u), MARGIN_INK, maxf(1.0, 1.0 * u))
@@ -371,7 +375,12 @@ func _draw_pencil() -> void:
 			"struck", "done": col = Color(PENCIL, 0.55)
 		var text := String(row.text)
 		var at := Vector2(x, base + jit.y * u)
-		_pencil.draw_string(HAND, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+		# A hand's line drifts: a hair uphill or down, each its own (Sean's "pencil, not a font").
+		var h := hash(text + str(row.row))
+		var tilt := deg_to_rad((float(h % 9) - 4.0) * 0.12)
+		_pencil.draw_set_transform(at, tilt, Vector2.ONE)
+		_pencil.draw_string(HAND, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+		_pencil.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var w := HAND.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 		if String(row.kind) in ["struck", "done"]:
 			_strike(at + Vector2(-4.0 * u, -size * 0.28), w + 8.0 * u, text)
@@ -388,24 +397,45 @@ func _jitter(s: String) -> Vector2:
 	return Vector2(float(h % 7) - 3.0, float((h / 7) % 5) - 2.0) * 0.7
 
 
-## A pencil line through, not quite straight.
+## A pencil line through, quick and not straight: out and a shorter stroke back over it.
 func _strike(from: Vector2, w: float, s: String) -> void:
 	var h := hash(s)
-	var rise := (float(h % 5) - 2.0) * 0.8 * _u
-	var pts := PackedVector2Array([from, from + Vector2(w * 0.5, rise * 0.4 + 1.0 * _u), from + Vector2(w, rise)])
-	_pencil.draw_polyline(pts, Color(PENCIL, 0.85), maxf(1.5, 2.6 * _u), true)
+	var u := _u
+	var rise := (float(h % 5) - 2.0) * 1.2 * u
+	var pts := PackedVector2Array()
+	for i in 7:
+		var f := i / 6.0
+		var wob := sin(f * 9.0 + float(h % 13)) * 1.3 * u
+		pts.append(from + Vector2(w * f, rise * f + wob))
+	_pencil.draw_polyline(pts, Color(PENCIL, 0.8), maxf(1.5, 2.4 * u), true)
+	var back := PackedVector2Array()
+	for i in 5:
+		var f := 0.95 - i * 0.2
+		back.append(from + Vector2(w * f, rise * f + 2.2 * u + sin(f * 7.0) * 1.0 * u))
+	_pencil.draw_polyline(back, Color(PENCIL, 0.5), maxf(1.0, 1.5 * u), true)
 
 
-## The box round what's to do: four strokes overshooting their corners, as a hand draws it.
+## A stroke from `a` to `b` as a hand pulls it: bowed a little, wavering.
+func _stroke(a: Vector2, b: Vector2, c: Color, t: float, seed: int) -> void:
+	var pts := PackedVector2Array()
+	var n := (b - a).normalized().orthogonal()
+	for i in 9:
+		var f := i / 8.0
+		var off := sin(f * PI) * 2.5 * _u * (1.0 if seed % 2 == 0 else -1.0) + sin(f * 11.0 + seed) * 0.9 * _u
+		pts.append(a.lerp(b, f) + n * off)
+	_pencil.draw_polyline(pts, c, t, true)
+
+
+## The box round what's to do: four wavering strokes overshooting their corners, as a hand draws it.
 func _box(b: Rect2) -> void:
 	var u := _u
-	var c := Color(PENCIL, 0.8)
-	var t := maxf(1.5, 2.4 * u)
-	var o := 6.0 * u
-	_pencil.draw_line(b.position + Vector2(-o, 1.0 * u), Vector2(b.end.x + o, b.position.y - 1.5 * u), c, t, true)
-	_pencil.draw_line(Vector2(b.end.x, b.position.y - o), Vector2(b.end.x + 1.5 * u, b.end.y + o * 0.5), c, t, true)
-	_pencil.draw_line(Vector2(b.end.x + o * 0.5, b.end.y + 1.0 * u), Vector2(b.position.x - o * 0.6, b.end.y - 1.0 * u), c, t, true)
-	_pencil.draw_line(Vector2(b.position.x - 1.0 * u, b.end.y + o * 0.4), Vector2(b.position.x + 0.5 * u, b.position.y - o), c, t, true)
+	var c := Color(PENCIL, 0.75)
+	var t := maxf(1.5, 2.2 * u)
+	var o := 7.0 * u
+	_stroke(b.position + Vector2(-o, 2.0 * u), Vector2(b.end.x + o, b.position.y - 2.0 * u), c, t, 1)
+	_stroke(Vector2(b.end.x - 1.0 * u, b.position.y - o), Vector2(b.end.x + 2.0 * u, b.end.y + o * 0.5), c, t, 2)
+	_stroke(Vector2(b.end.x + o * 0.4, b.end.y + 1.5 * u), Vector2(b.position.x - o * 0.6, b.end.y - 1.0 * u), c, t, 3)
+	_stroke(Vector2(b.position.x - 1.5 * u, b.end.y + o * 0.4), Vector2(b.position.x + 1.0 * u, b.position.y - o), c, t, 4)
 
 
 ## His watch at the head of today's page, its hands at the hour (a steel open-face watch, drawn small).

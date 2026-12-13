@@ -64,7 +64,8 @@ void fragment() {
 		// Pencil: the lead skips the paper's pits.
 		float tooth = noise(p * 1.6);
 		float tooth2 = noise(p * 0.5 + 7.0);
-		c.a *= clamp(0.5 + 0.45 * tooth + 0.25 * tooth2, 0.0, 1.0);
+		c.a *= clamp(0.38 + 0.55 * tooth + 0.3 * tooth2, 0.0, 1.0);
+		c.rgb += vec3(0.08) * (1.0 - tooth);  // graphite's sheen where it skips
 	}
 	COLOR = c;  // (COLOR already carries the texture: a glyph's coverage)
 }
