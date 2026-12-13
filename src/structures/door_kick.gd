@@ -269,10 +269,13 @@ func _effects(at: Vector3, n_w: Vector3, k: float, stage: StringName, by: Node) 
 		if stage == &"split" or hold > 0.6:
 			GameAudio.play(host, &"wood_split", at, {"volume_db": -6.0 + hold * 5.0, "pitch": rng.randf_range(0.9, 1.15), "after": 0.05})
 	var dust := Color(0.62, 0.56, 0.47)
-	ImpactEffects.burst(b.get_parent() if b.get_parent() else b, at, -n_w * way, dust, int(8 + 14 * k), 0.9, 0.05)
+	var host2: Node = b.get_parent() if b.get_parent() else b
+	# A haze out of the cracks where the boot went in, and the dust of years shaken out of the head
+	# (soft puffs: ImpactEffects.burst's solid bits read as square chips falling, Sean 2026-12-13).
+	_dust(host2, at, -n_w * way, dust, int(4 + 6 * k), 0.6, 0.22, 1.6)
 	var head := b.global_transform * (leaf.hinge + leaf.dir_at(_rest_deg) * width() * 0.5)
 	head.y = b.global_transform.origin.y + leaf.y0 + leaf.height
-	ImpactEffects.burst(b.get_parent() if b.get_parent() else b, head, Vector3.DOWN, dust, int(6 + 10 * k), 0.5, 0.04)
+	_dust(host2, head, Vector3.DOWN, dust, int(3 + 5 * k), 0.25, 0.3, 2.2)
 	Events.noise.emit(at, 18.0 + 10.0 * k, &"crash", by)
 
 
@@ -358,7 +361,7 @@ func _burst(at: Vector3, push_dir: Vector3, k: float, u: float, v: float, by: No
 			GameAudio.play(by if by else b, &"wood_split", at, {"volume_db": 4.0})
 			GameAudio.play(by if by else b, &"timber_crack", mid + Vector3.UP * 0.4, {"volume_db": 2.0, "after": 0.04})
 			GameAudio.play(by if by else b, &"timber_crash", mid, {"volume_db": 0.0, "after": 0.32})
-		ImpactEffects.burst(b.get_parent() if b.get_parent() else b, mid + Vector3.UP * 0.4, push_dir, Color(0.6, 0.54, 0.46), 60, 1.6, 0.06)
+		_dust(b.get_parent() if b.get_parent() else b, mid + Vector3.UP * 0.4, push_dir, Color(0.6, 0.54, 0.46), 22, 1.4, 0.45, 2.6)
 		Events.noise.emit(at, 30.0, &"crash", by)
 		Events.deed.emit(by, &"damage", null, at)
 	b.mark_dirty(leaf.id)
@@ -739,3 +742,43 @@ func from_dict(d: Dictionary) -> void:
 		planks[i].split = float(pd[i][1])
 	_queue_bends()
 	bend_all()
+
+
+## Dust as dust (#1882): soft puffs (the blast's dust material) that swell, drift and thin out, sinking
+## slowly, not bits that drop like stones. `puff_m` a puff's side, `life` how long it hangs (s).
+static func _dust(parent: Node, at: Vector3, dir: Vector3, color: Color, count: int, speed: float, puff_m: float, life: float) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.emitting = false
+	p.one_shot = true
+	p.amount = maxi(count, 1)
+	p.lifetime = life
+	p.explosiveness = 0.85
+	p.local_coords = false
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = Vector3.UP
+	pm.spread = 60.0
+	pm.initial_velocity_min = speed * 0.3
+	pm.initial_velocity_max = speed
+	pm.damping_min = speed * 1.5
+	pm.damping_max = speed * 2.5
+	pm.gravity = Vector3(0, -0.2, 0)
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = 0.08
+	pm.scale_min = 0.6
+	pm.scale_max = 1.2
+	pm.scale_curve = BlastCloud._curve([Vector2(0.0, 0.4), Vector2(0.15, 1.0), Vector2(1.0, 2.2)])
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
+	pm.angular_velocity_min = -15.0
+	pm.angular_velocity_max = 15.0
+	var thick := Color(color.r, color.g, color.b, 0.45)
+	var thin := color.lerp(Color(0.9, 0.88, 0.84), 0.35)
+	thin.a = 0.0
+	pm.color_ramp = BlastCloud._ramp([[0.0, thick], [0.3, Color(color.r, color.g, color.b, 0.3)], [1.0, thin]])
+	p.process_material = pm
+	p.draw_pass_1 = BlastCloud._quad(puff_m)
+	parent.add_child(p)
+	p.global_transform = Transform3D(ImpactEffects._up_to(dir.normalized() if dir.length() > 0.01 else Vector3.UP), at)
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+	return p
