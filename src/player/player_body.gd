@@ -21,6 +21,8 @@ const SKIN := Color(0.65, 0.44, 0.36)
 var _hips: Node3D
 var _torso: Node3D
 var _thighs: Array[Node3D] = []
+## The painted legs (PlayerLegs), left then right, where the man's model is there.
+var legs: Array[PlayerLegs] = []
 var _knees: Array[Node3D] = []
 var _stride_amount := 0.0
 var _holstered_grip: MeshInstance3D
@@ -73,6 +75,15 @@ func _build() -> void:
 		_box(knee, "Boot", Vector3(0.11, 0.2, 0.27), Vector3(0.0, -SHIN + 0.02, -0.05), _mat(&"boot", Color(0.17, 0.1, 0.06)))
 		_thighs.append(thigh)
 		_knees.append(knee)
+		# The painted man's own leg and boot over the pivots (#1882), the capsules kept only where his
+		# model isn't there.
+		var leg := PlayerLegs.make(side, thigh, knee, HIP_HEIGHT)
+		if leg:
+			leg.position = thigh.position
+			_hips.add_child(leg)
+			legs.append(leg)
+			for n: Node in thigh.find_children("*", "MeshInstance3D", true, false):
+				(n as MeshInstance3D).visible = false
 
 
 ## Show the revolver's grip in the holster (holstered) or not (in your hand).
@@ -109,6 +120,8 @@ func update_pose(delta: float, speed: float, crouch: float, on_floor: bool, stri
 		var knee_angle := lerpf(-maxf(0.0, -s) * 1.4 - 0.05, deg_to_rad(-120.0), crouch)
 		_thighs[i].rotation.x = thigh_angle
 		_knees[i].rotation.x = knee_angle
+	_walk_thigh = _thighs[1].rotation.x
+	_walk_knee = _knees[1].rotation.x
 
 
 ## How far a kick drives your hip forward as the leg goes out (m).
@@ -118,16 +131,52 @@ const KICK_HIPS := 0.25
 ## Your right leg in a kick (PlayerShove.leg): drawn up (x: thigh forward, knee bent under it)
 ## and out straight (y: the knee opening, the boot out level with your hip at his belly), over
 ## whatever the walk had.
-func kick_leg(lift: Vector2) -> void:
+func kick_leg(lift: Vector2, room := 99.0) -> void:
 	if _thighs.size() < 2:
 		return
+	_kick_pose(lift)
+	# Against something close (a door) the boot stops at it and the knee stays bent: never through it.
+	if lift.y > 0.0 and legs.size() > 1 and _boot_ahead() > room - KICK_TOE:
+		var lo := 0.0
+		var hi := lift.y
+		for _i in 6:
+			var mid := (lo + hi) * 0.5
+			_kick_pose(Vector2(lift.x, mid))
+			if _boot_ahead() > room - KICK_TOE:
+				hi = mid
+			else:
+				lo = mid
+		_kick_pose(Vector2(lift.x, lo))
+
+
+## How far the kicking boot is ahead of your middle (m).
+func _boot_ahead() -> float:
+	var l := legs[1]
+	l.pose()
+	return -(_hips.transform * l.boot()).z
+
+
+## The kick's leg over the walk's: the walk's angles kept so a lift of zero leaves them.
+var _walk_thigh := 0.0
+var _walk_knee := 0.0
+
+
+func _kick_pose(lift: Vector2) -> void:
 	# A push kick drives the hip in behind the boot (the leg's root: the torso stays out of view).
 	_thighs[1].position.z = -KICK_HIPS * lift.y
 	if lift == Vector2.ZERO:
 		return
 	var up := maxf(lift.x, lift.y)
-	_thighs[1].rotation.x = lerpf(_thighs[1].rotation.x, deg_to_rad(lerpf(75.0, 90.0, lift.y)), up)
-	_knees[1].rotation.x = lerpf(_knees[1].rotation.x, deg_to_rad(lerpf(-105.0, -2.0, lift.y)), up)
+	_thighs[1].rotation.x = lerpf(_walk_thigh, deg_to_rad(lerpf(75.0, KICK_THIGH, lift.y)), up)
+	_knees[1].rotation.x = lerpf(_walk_knee, deg_to_rad(lerpf(-105.0, -6.0, lift.y)), up)
+
+
+## The thigh at the kick's full drive (degrees forward of hanging): the boot a little over the hip,
+## where you see it come in at the bottom of your view (Sean, 2026-12-13: "that kick is still not
+## looking good").
+const KICK_THIGH := 100.0
+## The boot's toe ahead of its ankle (m): what meets the door.
+const KICK_TOE := 0.14
 
 
 func _box(parent: Node3D, n: String, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:

@@ -978,4 +978,4 @@ func _update_head(delta: float, falling: float) -> void:
 	# The legs: widest apart as each foot comes down.
 	body.update_pose(delta, speed, clampf(crouch_amount, 0.0, 1.0), grounded, motion.steps + 0.5, _pitch)
 	if shove:
-		body.kick_leg(shove.leg())
+		body.kick_leg(shove.leg(), shove.leg_room if shove.move == &"kick" else 99.0)
