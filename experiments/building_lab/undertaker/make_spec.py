@@ -186,7 +186,8 @@ spec["floors"] = [
          {"id": "stair", "rect": STAIR_HOLE, "_doc": "#1857: the cellar stair's well, boxed on its open side"},
      ],
      "blocking": [{"z": [r3(SPLIT_X - 0.07), r3(SPLIT_X + 0.07)], "sole": True, "_doc": "#1857: the sole the viewing room's bearing wall stands on, over the east girder (the hotel's, #1220: its door's studs on one board bent it)"},
-                  {"z": [r3(BODY_X - 0.07), r3(BODY_X + 0.07)], "sole": True, "_doc": "#1857: the sole the body room's and stock room's bearing walls stand on, over the west girder"}]},
+                  {"z": [r3(BODY_X - 0.07), r3(BODY_X + 0.07)], "sole": True, "_doc": "#1857: the sole the body room's and stock room's bearing walls stand on, over the west girder"},
+                  [0.15, 0.2], [r3(W - 0.2), r3(W - 0.15)]]},  # (#1897 blind review: solid blocks between the joists' ends over the side walls' stone: the cellar saw daylight through each bay)
     {"_doc": "the loft over the whole building on frame.ceiling_joist (2x10), boarded: coffin boards seasoning; its scuttle in the workroom's ceiling", "id": "attic", "level": "upper", "rect": [0.02, 0.1, r3(W - 0.02), r3(D - 0.1)], "joists": "x", "joist": "ceiling_joist",
      "openings": [{"id": "scuttle", "rect": [5.6, 10.4, 6.4, 11.0], "leaves": 1}], "breaks": GIRDERS},
 ]
@@ -336,7 +337,7 @@ spec["light"]["cellar_haze"] = {"density": 0.05, "albedo": [0.62, 0.6, 0.55], "_
 SHED = [-9.26, 12.0, -3.7, 17.6]
 spec["outbuildings"] = [
     {"_doc": "The hearse shed at the yard's back, board and batten on a light frame (posts, girts, rafters), a gable roof, open-floored on the yard's dirt; wide double doors to the yard (standing open) on the gate's line for the box hearse, a stall on its west side for the hearse horses behind a plank side (Sean, #1171: 'a glass-sided box hearse, a stall'; #1857: 5.6 m wide, was 6.6).",
-     "kind": "shed", "id": "hearse_shed", "rect": SHED, "eave": 2.9, "pitch": 30.0, "door": {"at": -6.96, "width": 2.6, "height": 2.5}, "stall": {"x": -5.5, "z": [13.0, 17.4]}, "wood": "rough",
+     "kind": "shed", "id": "hearse_shed", "rect": SHED, "eave": 2.9, "pitch": 30.0, "barge": True, "door": {"at": -6.96, "width": 2.6, "height": 2.5}, "stall": {"x": -5.5, "z": [13.0, 17.4]}, "wood": "rough",
      "ground": [r3(gy(SHED[0], SHED[1])), r3(gy(SHED[2], SHED[3]))]},
 ]
 spec["materials"] = copy.deepcopy(DOC["materials"])
@@ -351,7 +352,7 @@ mt["finishes"]["inside_work"] = {"want": {"entry": "painted_white_wide", "age": 
                                  "_why": "#1707: the workroom's walls whitewash-white on wide plain boards of mixed widths, as Sean's reference (the body room's walls and the stair's box too, #1857)"}
 extra = [["yard/in_ground/s1/", "inside_work"], ["alley/in_ground/s1/", "inside_work"], ["work_f/p/", "inside_work"], ["work_b/m/", "inside_work"], ["body_e/", "inside_work"], ["floor/attic/board", "floor"], ["bulkhead/", "rough"], ["side_ramp/", "rough"], ["hearse_shed/", "rough"], ["cellar/", "rough"]]
 # (the yard's and cellar's own first: their doors' leaves would else take "/door_"'s pale inside paint)
-mt["surfaces"] = [e for e in extra if e[0] not in ("floor/attic/board",)] + mt["surfaces"] + [["floor/attic/board", "floor"]]
+mt["surfaces"] = [e for e in extra if e[0] not in ("floor/attic/board",)] + mt["surfaces"] + [["floor/attic/board", "floor"], ["floor/ground/trap/leaf", "floor"]]  # (#1897 blind review: the trap's leaves took the plain grey floor wood, "a texture fault")
 mt["stone"] = {"want": {"entry": "rubble_stone", "age": "few"}, "inside_age": "few", "_why": "the foundation's rubble outside (S1); the cellar's walls lime-washed rubble inside (the sheet's; inside_finish.regions 'cellar', PL2: #928)"}
 # --- the dressing: the BLOCKOUT (#1857, Sean on #1864: "a very thorough walk-through before any dressing") --------
 # Only what each room's use needs, where plan B puts it, to walk and rehearse the building's moments with: the coffins on
@@ -371,7 +372,7 @@ def upright(id, kit, x, z, use=""):
     return e
 
 
-WIN_Z = 1.6    # the upright coffins' backs (their lids 0.46 nearer the glass)
+WIN_Z = 1.0    # the upright coffins' backs (their lids 0.46 nearer the glass; #1897 blind review: at 1.6 they stood in the walk)
 U0 = [
     {"id": "desk", "kit": "roll_top_desk", "at": [11.3, 0.0, 5.75], "facing": 180, "use": "his desk in the showroom's back corner"},
     {"id": "settee", "kit": "settee", "at": [4.75, 0.0, 4.75], "facing": 90, "use": "a settee for the families, against the viewing room's wall"},
@@ -487,6 +488,7 @@ U4 = [
     {"id": "stock_high", "kit": "coffin_hex", "at": [STOCK[0], TIER[1], r3(STOCK[1] + 0.35)], "facing": 0},
     {"id": "stock_top", "kit": "coffin_child", "at": [r3(STOCK[0] - 0.55), RACK_TOP, r3(STOCK[1] - 0.35)], "facing": 0, "use": "children's coffins on the top tier"},
     {"id": "stock_top_2", "kit": "coffin_child", "at": [r3(STOCK[0] + 0.55), RACK_TOP, r3(STOCK[1] - 0.35)], "facing": 180},
+    {"id": "stock_planks", "kit": "plank_stack", "at": [STOCK[0], TIER[1], r3(STOCK[1] - 0.35)], "facing": 0, "use": "coffin boards seasoning on the rack's upper bay (#1897 blind review: its bare bearers read as a broken rack)"},
     {"id": "stock_boards", "kit": "boards_leaning", "at": [r3(BODY_X + 0.3), 0.0, 13.3], "facing": 90},
 ]
 # (`on` reaches only its own batch: the stoves are U0's and U1's)
@@ -502,6 +504,7 @@ U5 = [
     {"id": "melt", "kit": "melt_sawdust", "at": [1.55, CY, 10.35], "facing": 10, "use": "wet sawdust and meltwater by the ice bin"},
     {"id": "rack_low", "kit": "coffin_pine", "at": [RACK[0], r3(CY + TIER[0]), r3(RACK[1] - 0.35)], "facing": 0, "use": "coffins on the cellar's rack (one a column)"},
     {"id": "rack_high", "kit": "coffin_hex", "at": [RACK[0], r3(CY + TIER[1]), r3(RACK[1] + 0.35)], "facing": 0},
+    {"id": "rack_planks", "kit": "plank_stack", "at": [RACK[0], r3(CY + TIER[1]), r3(RACK[1] - 0.35)], "facing": 0, "use": "boards on the rack's upper bay"},
     {"id": "lids_cellar", "kit": "lids_leaning", "at": [7.0, CY, r3(CROOM[1] + 0.26)], "facing": 0, "use": "coffin lids leant on the front wall"},
     {"id": "instruments", "kit": "instrument_tray", "at": [6.12, r3(CY + PUMP_TOP), 10.55], "facing": 0, "use": "the instruments laid out on a cloth on the pump's stand"},
     {"id": "posing_stand", "kit": "posing_stand", "at": [9.6, CY, 14.45], "facing": 180, "use": "the photographer's posing stand, for the dead nobody claims"},

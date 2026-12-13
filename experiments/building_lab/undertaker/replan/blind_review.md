@@ -38,3 +38,29 @@ one.
 can't turn in the 9.8 m yard; it's unhitched and walked out. Either the second horse is hired from the livery
 (as now), or the shed gets a second stall and narrows the hearse's bay. The hearse's bay can't spare it: it's
 3.76 m for a 1.75 m hearse, so a second stall of 1.8 m leaves 1.96 m.
+
+# #1897: the dressed building, blind (2026-12-13)
+
+Three fresh agents saw only the 14 walk pictures (`walker.py`'s `u_shots.txt`), the two golden views and
+the plan: a player, an 1880s builder, and the art critic against the sheet (its report and crops in
+`docs/screenshots/judge/2026-12-13_undertaker_dressed_r1/`).
+
+## Round 1: what they found, and what was done
+
+| Found | By | Done |
+|---|---|---|
+| The sign board blank | player, builder | No lettering existed for UNDERTAKER: `tools/textures/painted_letters.py` draws it free (DejaVu Serif Bold, white lead, dark shade), "COFFINS · CASKETS · CABINET MAKING" under it |
+| Daylight between the joists over the cellar's side walls | player, builder | Solid blocking between the joists' ends over both side foundations (the floor's `blocking`) |
+| Sky in triangles between the hearse shed's gables and its roof | player, builder | Barge boards up each rake (`_shed`): the gable boards are cut square |
+| A rust band across the hearse shed's door leaves' heads | player, builder | Their wood stretched over a 1.3 m box; leaves of planks don't carry each other in the load-path analysis (two tries): `after slice` |
+| The trap a blue-grey patch, "a texture fault" | player, builder | Its leaves took the plain floor wood (no surface rule matched `floor/ground/trap/leaf`): now the floor's own |
+| The stock room's rack "broken": a diagonal board, a post through a coffin | player, builder | Its bare upper-bay bearers, seen end-on; a stack of coffin boards on that bay (and the cellar rack's) |
+| Upright coffins standing in the showroom's walk | player | Moved up to the glass (their backs 1.0 m from the front, was 1.6) |
+| No hoist over the trap | builder | It is there (a wall jib at 2.55 m, its block over the trap's middle), above the pictures' frame; lowering it blocks the coffin hoisted up (walkthrough: -0.25 m), so it stays |
+| The bulkhead has no doors; it reads as a dead end from below | player, builder | Its doors stand open, leant past upright over the cheeks (`bulkhead.gd`); the cellar's shot looked up the steps at the end wall. Kept |
+| The "pitcher pump" has no sink | builder | It is the arterial embalming pump on its stand, not a water pump; the water is the lead pipe's cock over the pail |
+| The viewing room's coffin empty | player | The mission's body goes there (No Law, No Justice); the room is dressed for it |
+| Double front doors, one long show window | builder | Plan B's (Sean, #1864): coffins go out by the side door's ramp; kept |
+| A longer hearse with a rear door; a manger and harness pegs | builder | The hearse kit and the stall: `after slice` |
+| Interiors dark olive, not bright whitewash; hard lamp circles; the cellar too clean and evenly lit; the shed's wood charcoal | critic | The look's lighting and the material library's, not this building's: noted for the art lane's look pass |
+| No black mourning blinds | critic | The windows' blinds are drawn (the spec's); their colour is the library's: noted |

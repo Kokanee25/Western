@@ -575,7 +575,7 @@ def draw(results, clean=False):
     g = ImageDraw.Draw(img)
     y = int((D + 2.4) * S) + 20
     if clean:
-        g.text((pad, y), "40 x 50 ft (12.2 x 15.2 m), the street at the top, the yard (east) at the left. Furniture and the trade's big pieces only, no small dressing.", font=FONT, fill="black")
+        g.text((pad, y), "40 x 50 ft (12.2 x 15.2 m), the street at the top, the yard (east) at the left. Dressed (#1897): what stands on the floors, hung things drawn thin.", font=FONT, fill="black")
         img.crop((0, 0, img.size[0], y + 40)).save(HERE / "plan_B_built.png")
         return
     for title, legs in MOMENTS:

@@ -3795,5 +3795,18 @@
   ],
   "strips": 0,
   "palette": []
+ },
+ "letters_undertaker": {
+  "kind": "lettering",
+  "metres": [
+   6.099,
+   0.854
+  ],
+  "texels": [
+   1171,
+   164
+  ],
+  "strips": 0,
+  "palette": []
  }
 }

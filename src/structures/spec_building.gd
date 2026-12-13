@@ -2474,6 +2474,20 @@ func _shed(o: Dictionary) -> void:
 			var s := (k + 0.5) * rl / nb - 0.15
 			var c := Vector3(cx + sg * (s * cos(ang)), ridge_y + 0.09 - s * sin(ang), (z0 + z1) * 0.5)
 			add_member("%s/roof_%d_%02d" % [id, side, k], &"roof_board", wood, Vector3(rl / nb - 0.004, 0.022, z1 - z0 + 0.5), c, rb)
+	# Barge boards up each gable's rakes, outside its boards, their top under the roof boards (#1897's blind review:
+	# the gable boards are cut square, a step each, and the sky showed in the triangles between them and the roof).
+	# (`barge`: the undertaker's; the jail's shed keeps its approved look till its own pass)
+	var bh := bw * tan(ang) + 0.08
+	for side in (2 if o.get("barge", false) else 0):
+		var sg := -1.0 if side == 0 else 1.0
+		var rb := Basis(Vector3.BACK, -sg * ang)
+		var dn := rb * Vector3.DOWN
+		var s := (half + 0.1) * 0.5
+		var top := Vector3(cx + sg * s, ridge_y + 0.078 - s * tan(ang), 0.0)
+		for end in 2:
+			var c := top + dn * bh * 0.5
+			c.z = z0 - 0.073 if end == 0 else z1 + 0.073
+			add_member("%s/barge_%d_%d" % [id, side, end], &"trim", wood, Vector3((half + 0.1) / cos(ang), bh, 0.022), c, rb)
 	# The stall: a plank side on two posts, a manger at its head (Harlan's).
 	var st: Dictionary = o.get("stall", {})
 	if not st.is_empty():

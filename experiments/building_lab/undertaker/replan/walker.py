@@ -43,7 +43,8 @@ ROUTE = [
     ("the stair's head", [(10.0, 11.3), (10.35, 11.3), (10.35, 7.4), (11.34, 7.4), (11.34, 7.9)], (11.34, -1.0, 10.5), 1.0, FLOOR_Y),
     ("the cellar", [(11.34, 11.2), (9.4, 11.2), (9.4, 13.3)], (6.12, 0.9, 12.15), 3.0, CELLAR_Y),
     ("the bulkhead", [(4.6, 13.3), (0.8, 13.3)], (-2.0, 1.6, 13.3), 1.0, CELLAR_Y),
-    ("the yard", [(-0.6, 13.3), (-3.6, 13.3), (-3.6, 11.0)], (-6.96, 1.4, 14.5), 2.5, YARD_Y),
+    ("the yard", [(-0.6, 13.3), (-3.6, 13.3), (-3.6, 11.0), (-6.5, 9.4)], (-6.96, 1.4, 14.5), 2.5, YARD_Y),
+    ("the yard side of the house", [], (-1.2, 0.6, 12.2), 2.0, YARD_Y),
     ("the side door", [(-4.98, 10.36), (0.8, 10.36)], None, 0.0, FLOOR_Y),
     ("the body room, again", [(3.0, 9.6), (6.9, 7.1), (8.7, 7.1)], None, 0.0, FLOOR_Y),
     ("out to the street", [(8.7, 6.8), (8.7, 5.6), (8.0, 2.0), (6.95, 1.0), (6.95, -0.6)], (6.95, 2.0, -6.0), 1.5, FLOOR_Y),
@@ -65,7 +66,11 @@ def write():
         for x, z in legs:
             check.append("walk %.3f %.3f" % w(x, z))
             film.append("walk %.3f %.3f" % w(x, z))
-            shots.append("walk %.3f %.3f" % w(x, z))
+        if legs and look:
+            # (the pictures put him there: the walk is the headless check's; drawn on lavapipe a frame is ~1 s, and
+            # his walk overshoots at that step)
+            gx, gz = w(*legs[-1])
+            shots.append("goto %.3f %.3f %.3f" % (gx, fy + 0.05, gz))
         if look:
             lx, lz = w(look[0], look[2])
             film.append("look %.3f %.3f %.3f" % (lx, fy + look[1], lz))

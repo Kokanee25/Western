@@ -362,7 +362,15 @@
 					],
 					"sole": true,
 					"_doc": "#1857: the sole the body room's and stock room's bearing walls stand on, over the west girder"
-				}
+				},
+				[
+					0.15,
+					0.2
+				],
+				[
+					11.992,
+					12.042
+				]
 			]
 		},
 		{
@@ -1688,6 +1696,7 @@
 			],
 			"eave": 2.9,
 			"pitch": 30.0,
+			"barge": true,
 			"door": {
 				"at": -6.96,
 				"width": 2.6,
@@ -1948,6 +1957,10 @@
 			[
 				"floor/attic/board",
 				"floor"
+			],
+			[
+				"floor/ground/trap/leaf",
+				"floor"
 			]
 		],
 		"floor": "wood:int_floor",
@@ -2160,7 +2173,7 @@
 					"at": [
 						9.25,
 						0.0,
-						1.6
+						1.0
 					],
 					"facing": 90,
 					"use": "stood up in the window"
@@ -2171,7 +2184,7 @@
 					"at": [
 						10.25,
 						0.0,
-						1.6
+						1.0
 					],
 					"facing": 90
 				},
@@ -2181,7 +2194,7 @@
 					"at": [
 						11.25,
 						0.0,
-						1.6
+						1.0
 					],
 					"facing": 90
 				},
@@ -2931,6 +2944,17 @@
 					"facing": 180
 				},
 				{
+					"id": "stock_planks",
+					"kit": "plank_stack",
+					"at": [
+						10.6,
+						0.94,
+						14.0
+					],
+					"facing": 0,
+					"use": "coffin boards seasoning on the rack's upper bay (#1897 blind review: its bare bearers read as a broken rack)"
+				},
+				{
 					"id": "stock_boards",
 					"kit": "boards_leaning",
 					"at": [
@@ -3028,6 +3052,17 @@
 						8.9
 					],
 					"facing": 0
+				},
+				{
+					"id": "rack_planks",
+					"kit": "plank_stack",
+					"at": [
+						4.6,
+						-1.73,
+						8.2
+					],
+					"facing": 0,
+					"use": "boards on the rack's upper bay"
 				},
 				{
 					"id": "lids_cellar",
