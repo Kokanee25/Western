@@ -150,6 +150,7 @@ func _cot_and_man() -> Array:
 
 ## Each of his parts' middles in the cot's own frame (its head at -z, its top at the seat's height).
 static func _in_cot(man: HumanBody, cot: Node3D) -> Dictionary:
+	PartsSync.place(man)  # (as a shot places a parked man's hitboxes)
 	var out := {}
 	for sid: StringName in man.parts:
 		out[sid] = cot.global_transform.affine_inverse() * (man.parts[sid] as Node3D).global_position

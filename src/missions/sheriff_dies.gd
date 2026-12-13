@@ -213,7 +213,7 @@ static func lay_on(man: HumanBody, cot: KitProp) -> void:
 	var head := cot.global_transform * Vector3(0.0, top, foot_z - head_up)
 	# Facing his head's way the rig lies head toward his +z: turn him to face his feet.
 	man.global_transform = Transform3D(Basis(Vector3.UP, atan2(-(foot - head).x, -(foot - head).z)), foot)
-	man.set_pose(&"on_back")
+	man.pose_now(&"on_back")
 	_cover_legs(man, cot, top, foot_z)
 
 
@@ -248,13 +248,20 @@ static func _cover_legs(man: HumanBody, cot: KitProp, top: float, foot_z: float)
 	mi.material_override = mat
 	cot.add_child(mi)
 	mi.global_transform = Transform3D.IDENTITY
-	var gone := _blanket_gone.bind(mi.get_instance_id())
-	man.fell.connect(gone.unbind(1), CONNECT_ONE_SHOT)
-	man.tree_exiting.connect(gone, CONNECT_ONE_SHOT)
+	man.set_meta(&"blanket", mi.get_instance_id())
+	var gone := _blanket_gone.bind(man.get_instance_id())
+	if not man.tree_exiting.is_connected(gone):
+		man.fell.connect(gone.unbind(1))
+		man.tree_exiting.connect(gone)
 
 
-static func _blanket_gone(id: int) -> void:
-	var mi := instance_from_id(id) as Node
+## His blanket gone (he's off the cot: limp, or out of the world). Laid again (day 2), he has a new one.
+static func _blanket_gone(man_id: int) -> void:
+	var man := instance_from_id(man_id) as Node
+	if man == null or not man.has_meta(&"blanket"):
+		return
+	var mi := instance_from_id(int(man.get_meta(&"blanket"))) as Node
+	man.remove_meta(&"blanket")
 	if mi != null and is_instance_valid(mi):
 		mi.queue_free()
 

@@ -655,6 +655,7 @@ func _one_sheriff(m: SheriffOnRoad, how: String) -> void:
 	check(cot != null and cot.global_position.distance_to(man.global_position) < 1.5, "%s: by a cot" % how)
 	if cot == null:
 		return
+	PartsSync.place(man)  # (his hitboxes where he's drawn, as a shot places them: parked, they're left as made)
 	var inv := cot.global_transform.affine_inverse()
 	var off := []
 	for sid: StringName in man.parts:

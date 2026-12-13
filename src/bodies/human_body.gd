@@ -7378,6 +7378,16 @@ func _keep_frame(sid: StringName, parent: StringName, bodies: Dictionary, at: Tr
 			"b": pb.inverse() * at.basis.orthonormalized(), "kind": kind, "lo": lo, "hi": hi}
 
 
+## His pose taken at once, rig and all (`set_pose` waits for his next tick, which a man far off or at
+## rest may not have soon: laid in a cot, he stood at its foot till then, #1872).
+func pose_now(p: StringName) -> void:
+	set_pose(p)
+	if limp or rising:
+		return
+	_apply_pose(0.0, true)
+	wake()
+
+
 ## His ragdoll laid out straight (#1872): every part where the standing rig has it at rest (legs straight,
 ## arms by his sides), under `rig` (his feet at its origin, his head along its +Y, his front its -Z), at
 ## rest. A man let down off a shoulder: laid as he hung, folded double at the hips with his trunk down
