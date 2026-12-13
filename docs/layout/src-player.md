@@ -118,9 +118,9 @@ notebook and watch. Each entry is written once (the StoryState fact `note.<id>`,
 newest written is cued at the top of the screen (`Notebook: <next>`, layer 96 over the acts' cards; queued, each up
 `Cues.read_s`, its time waiting while `ShaderWarmup.covering` or the Continue card is up). J (pad d-pad up) brings up the
 book, `notebook_page.gd` (`NotebookPage`, #1886): a pocket memorandum book drawn in code after an 1881 Colorado diary
-(leather boards, ruled pages, pencil in Cedarville Cursive; `notebook.gdshader` the leather, paper and pencil grain),
-risen from below over a dimmed world (0.3 s; `page_open`/`page_close` through GameAudio). Today's page: the day, his
-watch and `watch_words`, the newest entry, its `next` boxed, its `list` (items struck when their `done` holds); the
+(leather boards, ruled pages, pencil in Cedarville Cursive written a letter at a time by `hand`, rough; `notebook.gdshader` the leather, paper and pencil grain),
+risen from below over a dimmed world (0.3 s; `page_open`/`page_close` through GameAudio). Today's page: the day and the
+time pencilled (`pencil_time`, #1903), the newest entry, its `next` marked N.B. and underlined twice, its `list` (items struck when their `done` holds); the
 page before: earlier entries, their nexts struck. `lay_out()` gives the rows (tests). Bridge: `notebook`. An entry's `where`: a townsman within
 `speaker_m` says its `point` (Events.spoke, no voice) once, if you're beyond `far_m` of the place. On only in the valley
 with its folk and the story running (`active`; tests `Notebook.forced`). Tests `test_notebook.gd`.

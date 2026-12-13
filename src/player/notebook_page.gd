@@ -12,8 +12,9 @@ extends Control
 ## size; a pair of 2D hands would look cheaper than none. The book still comes up from below, as a
 ## man brings it out of his vest, and is put away the same way.
 ##
-## The right page is today's: the day and the time by his watch (with the watch's face), the newest
-## entry, and what's to do boxed in pencil so it's seen at a glance, then the entry's list if it has
+## The right page is today's: the day and the time off his watch pencilled at its head ("¼ past 10
+## a.m."), the newest entry, and what's to do marked as a man marks it, "N.B." in the margin and
+## underlined twice (Sean, #1903: B and D), so it's seen at a glance, then the entry's list if it has
 ## one. The left page holds the entries before it, oldest at the top; a "next" already gone by is
 ## struck through, as a man crosses off what's done. Every surface takes notebook.gdshader (leather,
 ## paper, pencil grain), drawn on three child controls so each gets its own kind.
@@ -28,7 +29,7 @@ const PAGE_H_OF_VIEW := 0.78  ## of the view's height
 const PAGE_ASPECT := 0.58  ## a page's width over its height (the 1881 diary's 3¼ x 5½ in.)
 const BOARD := 28.0  ## the boards' overhang round the pages
 const GUTTER := 14.0
-const MARGIN := 46.0  ## the writing's margin each side
+const MARGIN := 62.0  ## the writing's margin each side (room left of the red rule for an N.B.)
 const HEAD := 96.0  ## the printed head's band
 const RULE := 46.0  ## ruled line to line
 const HAND_SIZE := 40.0
@@ -313,7 +314,6 @@ func _draw_ink() -> void:
 		var hy := r.position.y + (HEAD - 16.0) * u
 		_ink.draw_line(Vector2(r.position.x + 10.0 * u, hy), Vector2(r.end.x - 10.0 * u, hy), MARGIN_INK, maxf(1.0, 1.3 * u))
 		_ink.draw_line(Vector2(r.position.x + 10.0 * u, hy + 5.0 * u), Vector2(r.end.x - 10.0 * u, hy + 5.0 * u), MARGIN_INK, maxf(1.0, 1.0 * u))
-	_draw_watch()
 
 
 ## His pencil, in its loop down the right board's edge: plain cedar, whittled to a point.
@@ -362,7 +362,7 @@ var _rows: Array = []
 
 func _draw_pencil() -> void:
 	var u := _u
-	var boxes := {}  # today's "next" rows, a box a page
+	var marked := {}  # the pages whose to-do already has its N.B.
 	for row: Dictionary in _rows:
 		var r := _left() if int(row.page) == 0 else _right()
 		var base := r.position.y + (HEAD + RULE * (int(row.row) + 1)) * u - 7.0 * u
@@ -374,22 +374,74 @@ func _draw_pencil() -> void:
 			"when": col = Color(PENCIL, 0.62)
 			"struck", "done": col = Color(PENCIL, 0.55)
 		var text := String(row.text)
+		if String(row.kind) == "time":  # at the head line's far end
+			x = r.end.x - MARGIN * u - _words_w(text, float(row.size)) * u
 		var at := Vector2(x, base + jit.y * u)
-		# A hand's line drifts: a hair uphill or down, each its own (Sean's "pencil, not a font").
-		var h := hash(text + str(row.row))
-		var tilt := deg_to_rad((float(h % 9) - 4.0) * 0.12)
-		_pencil.draw_set_transform(at, tilt, Vector2.ONE)
-		_pencil.draw_string(HAND, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
-		_pencil.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		var w := HAND.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var w := hand(_pencil, text, at, size, col, hash(text + str(row.row)))
 		if String(row.kind) in ["struck", "done"]:
 			_strike(at + Vector2(-4.0 * u, -size * 0.28), w + 8.0 * u, text)
 		if String(row.kind) == "next":
-			var b: Rect2 = boxes.get(int(row.page), Rect2(at.x, at.y - size * 0.8, 0.0, 0.0))
-			b = b.expand(at + Vector2(w, size * 0.3)).expand(Vector2(at.x, at.y - size * 0.8))
-			boxes[int(row.page)] = b
-	for b: Rect2 in boxes.values():
-		_box(b.grow(9.0 * u))
+			# Underlined twice, the second stroke shorter and looser, as a hand does it.
+			var h := hash(text)
+			_stroke(at + Vector2(-2.0 * u, 7.0 * u), at + Vector2(w + 3.0 * u, 6.0 * u + float(h % 3) * u), Color(PENCIL, 0.8), maxf(1.4, 2.0 * u), h)
+			_stroke(at + Vector2(4.0 * u, 12.0 * u), at + Vector2(w * 0.94, 11.5 * u + float(h % 4) * 0.6 * u), Color(PENCIL, 0.6), maxf(1.2, 1.6 * u), h + 1)
+			if not marked.has(int(row.page)):
+				marked[int(row.page)] = true
+				var nb_size := int(26.0 * u)
+				hand(_pencil, "N.B.", Vector2(r.position.x + 6.0 * u, at.y - 2.0 * u), nb_size, Color(PENCIL, 0.95), 7)
+
+
+## The time as he'd pencil it off his watch, to the nearest five minutes: "¼ past 10 a.m.",
+## "½ past 3 p.m.", "20 to 7 p.m.", "noon".
+static func pencil_time(hour: float) -> String:
+	var mins := int(roundf(fposmod(hour, 24.0) * 12.0)) * 5
+	var h := (mins / 60) % 24
+	var m := mins % 60
+	if m == 0 and h == 12:
+		return "noon"
+	if m == 0 and h == 0:
+		return "midnight"
+	var to := m > 30
+	var hh := (h + 1) % 24 if to else h
+	var ap := "a.m." if hh < 12 else "p.m."
+	var h12 := hh % 12
+	var hs := "12" if h12 == 0 else str(h12)
+	var mm := 60 - m if to else m
+	var part := {15: "¼", 30: "½"}.get(mm, str(mm)) as String
+	if m == 0:
+		return "%s %s" % [hs, ap]
+	return "%s %s %s %s" % [part, "to" if to else "past", hs, ap]
+
+
+## His hand: `text` written a letter at a time from `at` (its baseline's start), each letter a little
+## its own (height, lean, pressure; now and then pressed twice), the whole line leaning forward and
+## drifting off level (Sean, #1903: E, "a rougher hand"). Returns the width written. `seed` keeps a
+## line the same from one drawing to the next. `on` null: measure only.
+func hand(on: Control, text: String, at: Vector2, size: int, col: Color, seed: int) -> float:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var drift := rng.randf_range(-0.012, 0.012)  # the line's run off level
+	var lean := 0.2 + rng.randf_range(-0.04, 0.05)  # a forward slant (a skew, radians)
+	var pen := 0.0
+	for i in text.length():
+		var ch := text[i]
+		var adv := HAND.get_char_size(ch.unicode_at(0), size).x
+		if ch != " ":
+			var s := rng.randf_range(0.93, 1.07)
+			var rot := rng.randf_range(-0.05, 0.05) + drift
+			var dy := pen * drift + rng.randf_range(-0.035, 0.035) * size
+			var pressure := rng.randf_range(0.72, 1.0)
+			var t := Transform2D(rot, Vector2(s, s * rng.randf_range(0.95, 1.06)), -lean, at + Vector2(pen, dy))
+			var twice := rng.randf() < 0.22  # bore down on this one
+			if on != null:
+				on.draw_set_transform_matrix(t)
+				on.draw_char(HAND, Vector2.ZERO, ch, size, Color(col, col.a * pressure))
+				if twice:
+					on.draw_char(HAND, Vector2(0.35, 0.25) * maxf(1.0, size / 30.0), ch, size, Color(col, col.a * 0.35))
+		pen += adv * rng.randf_range(0.97, 1.03)
+	if on != null:
+		on.draw_set_transform_matrix(Transform2D.IDENTITY)
+	return pen
 
 
 func _jitter(s: String) -> Vector2:
@@ -426,67 +478,42 @@ func _stroke(a: Vector2, b: Vector2, c: Color, t: float, seed: int) -> void:
 	_pencil.draw_polyline(pts, c, t, true)
 
 
-## The box round what's to do: four wavering strokes overshooting their corners, as a hand draws it.
-func _box(b: Rect2) -> void:
-	var u := _u
-	var c := Color(PENCIL, 0.75)
-	var t := maxf(1.5, 2.2 * u)
-	var o := 7.0 * u
-	_stroke(b.position + Vector2(-o, 2.0 * u), Vector2(b.end.x + o, b.position.y - 2.0 * u), c, t, 1)
-	_stroke(Vector2(b.end.x - 1.0 * u, b.position.y - o), Vector2(b.end.x + 2.0 * u, b.end.y + o * 0.5), c, t, 2)
-	_stroke(Vector2(b.end.x + o * 0.4, b.end.y + 1.5 * u), Vector2(b.position.x - o * 0.6, b.end.y - 1.0 * u), c, t, 3)
-	_stroke(Vector2(b.position.x - 1.5 * u, b.end.y + o * 0.4), Vector2(b.position.x + 1.0 * u, b.position.y - o), c, t, 4)
-
-
-## His watch at the head of today's page, its hands at the hour (a steel open-face watch, drawn small).
-func _draw_watch() -> void:
-	var r := _right()
-	for row: Dictionary in _rows:
-		if String(row.kind) == "day" and int(row.page) == 0:
-			r = _left()
-	var u := _u
-	var c := Vector2(r.end.x - (MARGIN + 14.0) * u, r.position.y + (HEAD + RULE * 0.5) * u + 2.0 * u)
-	var rad := 20.0 * u
-	_ink.draw_circle(c + Vector2(1.5, 2.5) * u, rad + 3.0 * u, Color(0, 0, 0, 0.18))
-	_ink.draw_circle(c, rad + 2.5 * u, Color(0.55, 0.53, 0.5))  # the case
-	_ink.draw_circle(c, rad, Color(0.93, 0.91, 0.84))  # the enamel
-	_ink.draw_rect(Rect2(c + Vector2(-3.0 * u, -rad - 8.0 * u), Vector2(6.0 * u, 6.0 * u)), Color(0.55, 0.53, 0.5))  # the crown
-	for i in 12:
-		var a := TAU * i / 12.0
-		var d := Vector2(sin(a), -cos(a))
-		_ink.draw_line(c + d * rad * 0.78, c + d * rad * 0.92, Color(0.15, 0.12, 0.1), maxf(1.0, 1.2 * u))
-	var h := fposmod(hour, 12.0)
-	var m := fposmod(hour, 1.0)
-	var ha := TAU * h / 12.0
-	var ma := TAU * m
-	_ink.draw_line(c, c + Vector2(sin(ha), -cos(ha)) * rad * 0.5, Color(0.1, 0.08, 0.07), maxf(1.0, 2.2 * u), true)
-	_ink.draw_line(c, c + Vector2(sin(ma), -cos(ma)) * rad * 0.78, Color(0.1, 0.08, 0.07), maxf(1.0, 1.4 * u), true)
-
-
 ## Where every pencilled line goes (and so what fits): today's page first, then the page before
 ## filled from the bottom up with what came before, the oldest dropped if it won't all go.
 func lay_out() -> Array:
 	var rows_per_page := int((1000.0 - HEAD - 40.0) / RULE) - 1
 	var width := (PAGE_ASPECT * 1000.0 - 2.0 * MARGIN)
-	# Today's: the day, the watch's words, a line clear, the newest entry.
+	# Today's: the day and the time by his watch on the head line, a line clear, the newest entry.
+	var stamp := pencil_time(hour)
 	var tsize := TIME_SIZE
-	var tw := _words_w(Notebook.watch_words(hour), tsize)
-	if tw > width:
-		tsize *= width / tw
-	var today: Array = [{"text": "Day %d." % day, "size": HEAD_SIZE, "kind": "day"},
-			{"text": Notebook.watch_words(hour), "size": tsize, "kind": "time"}, {}]
+	var room := width - _words_w("Day %d." % day, HEAD_SIZE) - 30.0
+	var tw := _words_w(stamp, tsize)
+	if tw > room:
+		tsize *= room / tw
+	var today: Array = [{"text": "Day %d." % day, "size": HEAD_SIZE, "kind": "day"}, {}]
+	var time_row := {"text": stamp, "size": tsize, "kind": "time"}
 	if entries.is_empty():
 		today.append({"text": "Nothing written yet.", "size": HAND_SIZE, "kind": "text"})
 	else:
 		today.append_array(_entry_rows(entries[-1], width, true))
 	var out: Array = []
+	out.append(time_row)  # its page and row: the day's, set below
 	if today.size() > rows_per_page:
 		# Too long for one page: begun on the left page and carried over, as a man writes it; what
 		# came before is on the leaves before (and what won't go on two pages is cut).
-		_place_rows(out, today.slice(0, rows_per_page), 0)
-		_place_rows(out, today.slice(rows_per_page, rows_per_page * 2), 1)
+		# A list isn't split between pages: carried over whole from its blank line.
+		var k := rows_per_page
+		for g in today.size():
+			if String((today[g] as Dictionary).get("kind", "")) == "gap" and g < k and today.size() - g <= rows_per_page:
+				k = g + 1
+		_place_rows(out, today.slice(0, k), 0)
+		_place_rows(out, today.slice(k, k + rows_per_page), 1)
+		time_row["page"] = 0
+		time_row["row"] = 0
 		return out
 	_place_rows(out, today, 1)
+	time_row["page"] = 1
+	time_row["row"] = 0
 	# The page before: the earlier entries, a blank line between, as many of the latest as fit.
 	var before: Array = []
 	for i in range(entries.size() - 2, -1, -1):
@@ -527,8 +554,8 @@ func _entry_rows(e: Dictionary, width: float, today: bool) -> Array:
 		out.append({"text": line, "size": HAND_SIZE, "kind": "text"})
 	var nx := String(e.get("next", ""))
 	if nx != "":
-		for line in _wrap(nx, width - (24.0 if today else 0.0), HAND_SIZE):
-			out.append({"text": line, "size": HAND_SIZE, "kind": "next" if today else "struck", "indent": 12.0 if today else 0.0})
+		for line in _wrap(nx, width, HAND_SIZE):
+			out.append({"text": line, "size": HAND_SIZE, "kind": "next" if today else "struck"})
 	if today and nx != "" and not (e.get("list", []) as Array).is_empty():
 		out.append({"text": "", "size": HAND_SIZE, "kind": "gap"})
 	for it: Variant in e.get("list", []):
