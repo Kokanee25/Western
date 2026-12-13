@@ -3,7 +3,7 @@ shader_type canvas_item;
 // drawn position so it holds still as the book moves and keeps its size at any window size.
 // kind 0: the boards' leather (grain, wear, a scuffed edge); 1: the paper (mottling, fibres, a few
 // foxing spots); 2: pencil (graphite catching on the paper's tooth: broken, lighter in the pits).
-// Value noise from a hash (the usual lattice blend; nothing copied).
+// Value noise from an integer hash (the usual lattice blend; nothing copied).
 
 uniform int kind = 0;
 // Pixels to one "page unit" (the page's height / 1000): grain is laid out in page units.
@@ -16,10 +16,15 @@ void vertex() {
 	local = VERTEX;
 }
 
+// An integer hash of a lattice point: exact on every GPU. (A float hash, fract(p * k), came out
+// different at the two corners a cell shares on NVIDIA, where the compiler fuses the multiply-add
+// in one place and not the other: square patches in the paper, #1886's second judge.)
 float hash(vec2 p) {
-	p = fract(p * vec2(123.34, 456.21) + seed);
-	p += dot(p, p + 45.32);
-	return fract(p.x * p.y);
+	uvec2 q = uvec2(ivec2(p) + ivec2(65536)) + uvec2(uint(seed * 1000.0));
+	uint h = q.x * 1597334677u ^ q.y * 3812015801u;
+	h = (h ^ (h >> 15u)) * 2246822519u;
+	h ^= h >> 13u;
+	return float(h) * (1.0 / 4294967295.0);
 }
 
 float noise(vec2 p) {
