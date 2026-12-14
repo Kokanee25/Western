@@ -162,8 +162,8 @@ func _ask_step() -> void:
 				barkeep.face(ValleyFolk._body_at(earl))
 			_say(barkeep, "after.help")
 		prompt(String((data.get("prompts", {}) as Dictionary).get("take", "")), 3.0)
-	elif _asked == 1 and _state_t > help_at + float(data.get("nag_s", 25.0)):
-		_asked = 2
+	elif _asked in [1, 2] and _state_t > help_at + float(data.get("nag_s", 25.0)) * _asked:
+		_asked += 1  # (#1874, 3.3: his third word says where: "Doc's! Past the hotel! Go!")
 		if barkeep != null and is_instance_valid(barkeep) and barkeep.physiology.is_conscious():
 			_say(barkeep, "after.help")
 

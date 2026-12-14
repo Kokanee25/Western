@@ -1,9 +1,8 @@
 # The direction pass (#1874): who tells Harlan what to do next, at every beat
 
-**Status: PROPOSED.** Every new or changed line here comes from this session and is not in an OK'd script yet.
-Sean gives his Script OK on the `waiting on Sean` issue this pass opens (it also covers #1150 for these lines).
-Nothing in `config/` or the scripts' JSON changes until he does. Then the wiring session copies each line into its
-moment, CompanionBrain, the doctor or ValleyFolk, and the matching notebook entry into `config/notebook.json`.
+**Status: Script OK** (Sean, #1915, 2026-12-14: the lines as written; Kett's camp **A**, the stand-off, its own step on
+#1887; the doctor's at sundown **A**, kept). **Wired** (#1874 step 5): each line is in its owner (see "Where each line
+lives" at the end); this page is their copy for reading. Change a line in its owner's data and here.
 
 **The rules this pass follows** (Sean, 2026-12-11, #1874):
 - At every point where the player has to act (go somewhere, do something, wait, sleep), **a person says so**, in
@@ -167,3 +166,24 @@ more than these lines. **Option B** keeps today's creep-or-fire choice and adds 
 - Tests, one a beat: the line is said at its beat, and the again-line is said once the stall time passes without the
   act (and never once the act is done).
 - The cue `evening` and the end card's `next` are retired when 1.8 and 1.9 are in.
+
+## Where each line lives (wired, #1874 step 5)
+
+- **Said again on a stall:** `Stalls` (src/moments/stalls.gd), `Act.again` (`again_s.<beat>`, `lines.<beat>_again` in a
+  moment's data). Tests: `tests/test_direction.gd` (each beat's again-line once after its stall, never once done; every
+  line here in its owner; the sheriff's far calls and "Your hand, man", the foreman's man live), `test_companion.gd` (6.8).
+- **Act 1** (1.1-1.8): `config/moments/the_sheriff.json` (`ride_no`, `far`, `lines.far`, `press_again`, `horse_again`,
+  `saddle` on the trip card, `picked_up`, `west_again`, `bring_in`, `meet`, `doctor_done`); the end card's `next` and the
+  cue `evening` are gone. The carry prompt already said west (#1869's fix).
+- **The town's word** (1.9, 2.9, 2.8, 3.6's again, 3.7, 4.1, 5.3): `config/town_direction.json`, `TownDirection`
+  (src/people/town_direction.gd, run by ValleyFolk); the foreman's man is ValleyFolk's act man `hook_man`.
+- **Night 1:** `no_law_murder.json` (3.1 `stranger_sit_again`), `no_law_carry.json` (3.3's third word, 3.6's beds).
+- **Day 2:** `sheriff_dies.json` (`in_here_again`, `hold_again`, `funeral`, `sleep`, `widow_again`); the funeral:
+  `funeral.json` (`doc_tomorrow`, the doctor, to you).
+- **No Justice:** `no_justice_camp.json` (6.1 `door`, 6.3, 6.4 `wait` and `long_again`, 6.5 `mount`),
+  `no_justice_hideout.json` (6.5's `behind_again`, 6.6 `fury_1..3`, 6.7 B's `creep`), `companion_joe.json` (6.8
+  `down_leg`, `leg_again`), `no_justice_cabin.json` (6.9 `joe_barred`, 6.11 `tie_me`, 6.12 `joe_minute`, 6.13
+  `joe_horses`, 6.14 `jail_where` and the townsman's `jail_again`, 6.16 `part_arrest`, `part_revenge`).
+- **Not wired yet:** the errand pointers 2.1-2.6 (#1850 isn't merged: they go into its lines); 6.7 A, the stand-off
+  (#1887); 6.13's again and the walk to the horses (#1876 changes the arrest: Joe's line is said and the ride's card
+  follows); 6.15's again ("The horses."): the revenge's ending goes to its ride home by itself, nothing to stall on.

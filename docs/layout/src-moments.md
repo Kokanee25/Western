@@ -84,3 +84,8 @@ and the clock round to the day: `nolaw.morning`; Earl's body to the undertaker's
 once `nolaw.sheriff` is dead: SheriffDies' doctor says morning.body as you pass him, `_by_earl`); day folk at `post.lot` posts on the
 walks say lines by the story's facts (`says`, `ValleyFolk.story_holds`: a value, a list, "*", "!key");
 from `sheriff_from` the sheriff's last day starts (`start_sheriff_dies`).
+
+**Said again on a stall** (#1874, the direction pass; `src/moments/stalls.gd`): `Stalls.due(beat, waiting, now, after_s)`, one
+timer a beat, true once when `waiting` has held `after_s`, never once it stopped holding. `Act.again(beat, waiting, band)`
+reads `again_s.<beat>` (times `again_pace`) and says `lines.<beat>_again`; `Act.agains` is its Stalls. Every beat and its
+owner: `docs/scripts/direction.md` ("Where each line lives"); tests `tests/test_direction.gd`.

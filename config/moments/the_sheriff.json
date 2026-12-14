@@ -15,7 +15,7 @@
     "away_m": 80.0,
     "home_s": 300.0,
     "straight_s": 60.0,
-    "ride_no": "Not today: you walk in. Down the track to the East Road.",
+    "ride_no": "Not today. The mare's shy a shoe; you walk in.",
     "chores": [
       {"id": "wash", "hint": "E: wash", "line": "Cold water off the spring. The mirror's no kinder than it was last month."},
       {"id": "trunk", "hint": "E: your army trunk", "line": "The steward's kit, rolled the Army way, and the rest of it under. You shut the lid."},
@@ -70,8 +70,10 @@
   "hold_side_m": 0.8,
   "doctor_out": "Nobody answers. The doctor's out: at the %s.",
   "_door_doc": "Carried to the doctor's over your shoulder (PlayerCarry) and E at his door (PlayerKnock, ValleyFolk.knocked; #1081): with the sheriff within door_body_m of it and the doctor in by the town's book, a voice through the door (lines.door_wait), answer_s on he comes out to him (the town's doctor, ValleyFolk.call_out) and the scene goes on as at the end of the card's walk in (lines.doctor, doctor_after). Out by the book: doctor_out says where he is.",
-  "_next_doc": "What comes next, on the end card (#1845: Sean was left at a shut door not knowing). #1847's notebook takes the same line from here.",
-  "next": "The rest of the day's your own. Tonight there's a card game at the New Occidental, on the corner of Main Street.",
+  "_direction_doc": "The direction pass (#1874, docs/scripts/direction.md; Sean's Script OK on #1915): a person says each next step, and says it again in other words if it isn't done after its stall (Act.again: `again_s.<beat>` seconds, `lines.<beat>_again`). The end card's `next` and the cue `evening` are gone: the sheriff on the cot (`meet`), the doctor (`doctor_done`) and the foreman's man (ValleyFolk `hook_man`) say tonight.",
+  "again_s": {"press": 15.0, "horse": 20.0, "bring_in": 15.0, "west": 0.0},
+  "far": {"_doc": "1.2: from the shot until he's hailed you, the sheriff calls for help (lines.far by band, in turn), a voice placed at him (Events.noise at shout loudness: the look key finds it) and shown as heard from afar while you're within heard_m. The first first_s after the shot (the shot's cue read), then every every_s.", "first_s": 8.0, "every_s": 20.0, "heard_m": 360.0, "loud": 45.0},
+  "west_s": 30.0,
   "bands": {"clear": 0.22, "weak": 0.32, "fading": 0.5},
   "take_in": {"_doc": "#1526: after the doctor's words, he's to be got inside before \"The doctor takes him in\": you carry him past the doctor's door and let go, or the doctor gets him in himself out of your view (`unseen_s` with him not in your view within `seen_m`), else after `help_s` under the end card. Then the road's man is the town's dying sheriff (SheriffOnRoad._hand_in), on the sick room's cot.", "prompt": "Help Doc get him inside: tap E at him to take him up, carry him in after Doc and let him down there.", "prompt_carried": "Carry him in after Doc and let him down inside (E).", "prompt_s": 6.0, "seen_m": 40.0, "unseen_s": 5.0, "help_s": 40.0},
   "cards": {
@@ -122,9 +124,34 @@
       "weak": ["My horse..."],
       "fading": ["..."]
     },
+    "far": {
+      "clear": ["Hello the road! ... I'm shot! Somebody!", "Down here! On the road!", "Down here! On the road!"],
+      "weak": ["Down here... on the road!", "Somebody... please."],
+      "fading": ["Somebody... please."]
+    },
+    "press_again": {
+      "clear": ["Your hand, man. Here. Press, damn it."],
+      "weak": ["Press... on it."],
+      "fading": ["..."]
+    },
+    "horse_again": {
+      "clear": ["The horse. I can't sit him by myself."],
+      "weak": ["The horse... get me up."],
+      "fading": ["..."]
+    },
+    "saddle": {
+      "clear": ["Doc's. Main Street. Get me there."],
+      "weak": ["Doc's... Main Street."],
+      "fading": ["..."]
+    },
+    "west_again": {
+      "clear": ["West, Harlan. Town's west."],
+      "weak": ["West... town's west."],
+      "fading": ["..."]
+    },
     "picked_up": {
-      "clear": ["Don't let me lie here."],
-      "weak": ["Don't let me lie here."],
+      "clear": ["Don't let me lie here. Doc's... west, into town."],
+      "weak": ["Don't let me lie here. Doc's... west, into town."],
       "fading": ["..."]
     },
     "carried": {
@@ -153,9 +180,16 @@
       "good": ["Somebody packed that wound, and packed it right. That's bought him some hours."],
       "poor": ["He's lost more than he can spare."]
     },
+    "bring_in": {"any": ["Bring him in. Through here."]},
+    "bring_in_again": {"any": ["In here, man. The cot by the window."]},
+    "meet": {
+      "clear": ["The New Occidental... tonight. A man's waiting on me. Go in my place. Tell him I'm... held up."],
+      "weak": ["Occidental. Tonight. A man... Go for me."],
+      "fading": ["Occidental. Tonight. A man... Go for me."]
+    },
     "doctor_done": {
-      "good": ["Leave him with me now. Come back tonight."],
-      "poor": ["Leave him with me. I'll do what I can. It may not be much. Come back tonight."]
+      "good": ["He was to meet someone tonight. Didn't say who. Leave him with me now. Look in at sundown, if you like."],
+      "poor": ["He was to meet someone tonight. Didn't say who. Leave him with me. I'll do what I can. It may not be much. Look in at sundown, if you like."]
     }
   }
 }

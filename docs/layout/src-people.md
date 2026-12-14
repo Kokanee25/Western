@@ -514,3 +514,9 @@
   each act ended (done, gave up, trouble). Earl's line is said on arrival (`SAYS_ON_ARRIVAL`). The shove is
   `Player.pushed` (a push for the move, not fed into your walk), aside along the bar (`faces`).
   Tests `test_manners.gd` (lab), `test_manners_valley.gd` (the acts).
+
+**The town's word** (#1874, `TownDirection`, `src/people/town_direction.gd`; data `config/town_direction.json`): run by
+ValleyFolk on the physics frame (quiet while an act's card is up or the sheriff's scene runs). The foreman's man
+(`hook_man`, an act man) on the boardwalk on day 1 (`nolaw.asked`) and on the saloon's walk from the lamps' hour; the
+doctor at sundown on day 1 (`sheriff.sundown`); the barkeep closing up when Earl wasn't carried; the doctor's "go to bed";
+the barkeep's morning word; the doctor's word after a missed funeral (`nolaw.doc_word`). `said` lists what it said.

@@ -55,6 +55,10 @@ var _tend_end := -99.0
 var _brain_said := {}  # the gang brain's moments: kind -> when he last said it
 var _prone_up := 0.0  # getting up off his belly after the fight (s left kneeling)
 var _said_cant_stand := false
+## The direction pass (#1874, 6.8): his leg hit and he's said "Tie it off": not dressed `leg_again_s`
+## later (data), "Harlan. My leg." Once (Stalls).
+var leg_stalls := Stalls.new()
+var _leg_hit := false
 var _said_up := true  # (set false when he goes down)
 var _stuck_t := 0.0
 var _go_last := Vector3.INF
@@ -607,6 +611,8 @@ func _on_my_hit(info: Dictionary) -> void:
 	if info.get("shooter") != leader and info.get("kind", &"bullet") in [&"bullet", &"graze", &"pellet"]:
 		var leg := String(info.get("segment", "")).contains("thigh") or String(info.get("segment", "")).contains("shin")
 		_call(&"down_leg" if leg and not body.physiology.can_stand() else &"hit", null, 5.0)
+		if leg:
+			_leg_hit = true
 
 
 # --- His tick ---------------------------------------------------------------------------------
@@ -620,6 +626,8 @@ func _physics_step(delta: float) -> void:
 	if _fight_check <= 0.0:
 		_fight_check = 0.5
 		_fight_on = _a_fight_on()
+		if _leg_hit and leg_stalls.due("leg", leg_open(), _now, float(tune.get("leg_again_s", 15.0))):
+			_say_line(&"leg_again", true)
 	if p.spared_times > _spared_seen:
 		_spared_seen = p.spared_times
 		_down_hard = true
@@ -779,6 +787,16 @@ func _a_fight_on() -> bool:
 		if b == null or b is CompanionBrain or not (n as HumanBody).physiology.is_conscious():
 			continue
 		if b.mood in [Mood.FIGHTING, Mood.RELOADING] and (n as Node3D).global_position.distance_to(body.global_position) < FIGHT_NEAR:
+			return true
+	return false
+
+
+## A leg wound of his bleeding and not yet dressed (pressed and bound, or a tourniquet).
+func leg_open() -> bool:
+	for b: Dictionary in body.physiology.bleeds:
+		var seg := String(b.get("segment", ""))
+		if (seg.contains("thigh") or seg.contains("shin")) and not b.get("pressure", false) and not b.get("tourniquet", false) \
+				and float(b.get("rate", 0.0)) > 0.0 and body.physiology.alive:
 			return true
 	return false
 

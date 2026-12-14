@@ -53,6 +53,7 @@ var _said_nobody := false
 var _trail_to := Vector3.ZERO
 var _told := false  # the survivors' prompt up
 var _go_told := false  # the walk-in prompt up
+var _door_said := false  # (#1874, 6.1) the doctor's word at his door
 var _to_shoot: Array = []  # [kit prop, its damage entry]
 ## Where Joe looks while he stands (INF: at you, #1848): the trail as he points it out.
 var _look := Vector3.INF
@@ -67,6 +68,7 @@ var _quiet_told := -INF
 
 
 func begin() -> void:
+	again_pace = _pace()
 	folk = street.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk if street else null
 	var bs: Variant = street.get(&"buildings") if street else null
 	building = (bs as Dictionary).get(String(data.get("building", "doctor"))) if bs is Dictionary else null
@@ -245,6 +247,12 @@ func _physics_process(delta: float) -> void:
 			if not _go_told:
 				_go_told = true
 				prompt(String(_prompts().get("go", "")), 5.0)
+			# (#1874, 6.1) The doctor at his door as you come up: who's waiting.
+			if not _door_said and doctor != null and is_instance_valid(doctor) and doctor.physiology.can_speak() \
+					and _flat(p.global_position, doctor.global_position) < float(data.get("door_word_m", 12.0)):
+				_door_said = true
+				doctor.face(p.global_position + Vector3.UP * 1.5)
+				_say(doctor, line("door"))
 			# In past the door's swing (from the doorway the open door hides them), or up by Joe.
 			if _in_front_office(p.global_position) and _in_building(p.global_position).y > float(data.get("talk_in_m", 1.2)) \
 					or _flat(p.global_position, joe.global_position) < 3.0:
@@ -342,6 +350,7 @@ func _out_step(p: Player, delta: float) -> void:
 		_walk_joe(_joe_walk(), delta)
 	var outside := not _in_front_office(p.global_position) and _in_building(p.global_position).y < 0.0
 	var by_him := _flat(p.global_position, joe.global_position) < float(data.get("follow_m", 6.0))
+	_say(joe, again("horse", met == NOD and not (by_him and outside)))  # (#1874, 6.3)
 	if met == NOD and (by_him and outside or state_t > float(data.get("follow_s", 60.0)) * _pace()):
 		_ride()
 	elif met != NOD and outside and by_him and _walk.size() <= 1:
@@ -471,7 +480,7 @@ func _at_camp_start() -> void:
 			["joe", "way"]]
 	if StoryState.get_fact("nolaw.followed", false) == true:
 		_beats.append(["joe", "you_knew"])
-	_beats.append_array([["do", "costume"], ["joe", "disguise"], ["do", "trail"], ["do", "end"]])
+	_beats.append_array([["do", "costume"], ["joe", "disguise"], ["do", "trail"], ["joe", "mount"], ["do", "end"]])
 	_beat = 0
 	_next_t = t + 1.0
 	fact("nojustice.camp", "came")
@@ -689,6 +698,10 @@ func _camp_wait(p: Player, _delta: float) -> void:
 	var there := _walk.is_empty()
 	match _beat_name(_beat - 1):
 		"to_them":
+			# (#1874, 6.4) The wait's long: said once, `again_s.long` into it (camp.long).
+			var long_text := again("long", true)
+			if long_text != "":
+				_say(joe, long_text)
 			if there:
 				joe.set_pose(&"stand")
 				if not _told:

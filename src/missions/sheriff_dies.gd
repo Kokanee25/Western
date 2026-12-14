@@ -72,6 +72,7 @@ var _door_t := 0.0
 
 
 func begin() -> void:
+	again_pace = clampf(float(opts.get("pace", 1.0)), 0.05, 4.0)
 	folk = street.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk if street else null
 	var bs: Variant = street.get(&"buildings") if street else null
 	building = (bs as Dictionary).get(String(data.get("building", "doctor"))) if bs is Dictionary else null
@@ -459,6 +460,8 @@ func _lead_step(p: Player, delta: float) -> void:
 	if _lead.is_empty():
 		doctor.set_pose(&"stand")
 		doctor.face(sheriff.global_position + Vector3.UP * 0.6 if sheriff else cot.global_position)
+	# (#1874, 4.3) Not in the back room after his stall: from the inner door, "In here."
+	_say(doctor, again("in_here", started and not at_cot))
 	if started and state_t > float(data.get("lead_after_s", 2.5)) + 0.5 and not _followed:
 		_followed = true
 		prompt(String((data.get("prompts", {}) as Dictionary).get("follow", "")), 3.0)
@@ -580,6 +583,10 @@ func _beat_list() -> Array:
 	b.append(["doctor", "acting", "any"])
 	if String(StoryState.get_fact("nolaw.seen_from", "")) == "table":
 		b.append(["doctor", "not_enough", "any"])
+	# (#1874, 4.6 and 4.7) The funeral's hour and place, said; then sleep.
+	b.append(["doctor", "funeral", "any"])
+	b.append(["do", "funeral_told", ""])
+	b.append(["doctor", "sleep", "any"])
 	b.append(["do", "end", ""])
 	return b
 
@@ -635,6 +642,7 @@ func _wait_step(p: Player, delta: float, near: bool) -> void:
 		&"hold":
 			if Input.is_action_pressed(&"interact") and claims_use(p):
 				_hold_s += delta
+			_say(doctor, again("hold", _hold_s == 0.0))  # (#1874, 4.4: "Hold him, I said!")
 			if _hold_s >= float(data.get("hold_s", 2.0)) or _wait_t > float(data.get("hold_wait_s", 12.0)):
 				held_him = _hold_s >= float(data.get("hold_s", 2.0))
 				fact("nolaw.held_him", held_him)
@@ -688,6 +696,9 @@ func _do(what: String) -> void:
 			fact("death.sheriff", String(data.get("sheriff_death", "The sheriff.")))
 			_note("the sheriff dies (%s)" % (String(phys.cause_of_death) if phys else "?"))
 			_next_t = t + 3.0
+		"funeral_told":
+			fact("nolaw.funeral_told", true)
+			_next_t = t + 0.3
 		"end":
 			fact("nolaw.acting", "doctor")
 			_finish(&"done")
@@ -796,10 +807,21 @@ func _broken_step() -> void:
 ## After he's died (#1526: on day 4 he was still in the bed, his wife beside him): she sits with him
 ## (`after_min_s`), then, out of your sight, his body's taken to the undertaker's (the box, the grave
 ## tomorrow) and she goes home; the doctor goes back to his day as soon as you can't see him go.
+var _widow_said := false
+
+
 func _after_step(delta: float) -> void:
 	if folk == null or not is_instance_valid(folk) or StoryState.get_fact("nolaw.sheriff") != "dead":
 		return
 	_after_t += delta
+	# (#1874, 4.6's again) The widow, as you go from the room: "Tomorrow at ten."
+	var p := player()
+	if not _widow_said and p != null and cot != null and is_instance_valid(cot) and wife != null and is_instance_valid(wife) \
+			and wife.physiology.can_speak() and _flat(p.global_position, cot.global_position) > float(data.get("hear_m", 7.0)) \
+			and _flat(p.global_position, wife.global_position) < float(data.get("widow_m", 12.0)):
+		_widow_said = true
+		agains.due("widow", true, t, 0.0)
+		_say(wife, line("widow_again"))
 	var seen_m := float(data.get("after_seen_m", 25.0))
 	if not _doctor_gone and _gone_unseen(doctor, &"doctor", seen_m):
 		_doctor_gone = true

@@ -371,6 +371,8 @@
          {"from": 19.0, "in": "undertaker", "do": "home"},
          {"from": 22.0, "in": "undertaker", "do": "sleep"}]},
      "_doc": "On his walk by day. The morning after, Earl's laid out with him (ValleyFolk's morning: the body taken from the saloon, a recorded death)."},
+    {"id": "hook_man", "name": "Gentleman", "model": "storekeeper_s1_talking", "seed": 1874, "shirt": [0.86, 0.85, 0.82], "vest": [0.12, 0.12, 0.14], "act": "town_direction", "from": "hotel",
+     "_doc": "The foreman's man (#1874, Sean's C: the hook): steps up on the boardwalk on day 1 and asks Harlan to a drink at the New Occidental after dark, then waits on its walk from the lamps' hour (TownDirection, config/town_direction.json). Never says whom he works for (K11). A stand-in: the storekeeper's model in a white shirt and a dark vest."},
     {"id": "runner", "name": "Townsman", "model": "young_factory", "seed": 791, "shirt": [0.7, 0.62, 0.5], "vest": [0, 0, 0, 0], "act": "sheriff_dies", "from": "doctor",
      "_doc": "The young man the doctor sends to find you on day 2 (SheriffDies: \"Harlan! Doc's asking for you.\")."},
     {"id": "dying_sheriff", "name": "Sheriff", "model": "sean_s3_talking", "seed": 746, "shirt": [0.72, 0.68, 0.6], "vest": [0.22, 0.18, 0.14], "act": "sheriff_dies", "from": "doctor",
