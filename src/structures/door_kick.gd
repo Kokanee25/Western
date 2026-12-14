@@ -1,23 +1,23 @@
 class_name DoorKick
 extends RefCounted
-## A door taking kicks (#1882; Sean, 2026-12-11: "I'd like to see it's a door, and maybe it starts to
-## push in a little, deform a bit, so I have an idea something's about to happen, and I keep kicking
-## until it breaks in"; "buckling of the wood and not the same thing every time"). One a leaf
-## (`DoorLeaf.kick`), made on its first kick. Numbers: config/doors.json `kick`.
+## A door taking kicks (#1882; Sean, 2026-12-11: "I'd like to see it's a door ... I keep kicking
+## until it breaks in"; #1914, 2026-12-14: wood that cracks and splinters, never bends like rubber).
+## One a leaf (`DoorLeaf.kick`), made on its first kick. Numbers: config/doors.json `kick`.
 ##
 ## Each kick is worked out, not played: its worth (its energy against a sound standing kick's, how
 ## square it lands, where) goes into the hold (the bar, the lock, the latch: a range of kicks drawn per
 ## door), into each plank by how near the boot it is (each plank its own strength, some knotty and
-## weak), and into the hinges by how near them. What it's taken stays in the wood: the leaf bulges in
-## at the hold (the bar bending behind it), dented where the boot went, its planks bowed between the
-## battens and, past their strength, split along the grain where the boot drove them (a real gap,
-## two boxes where there was one); it shudders on its hinges and springs back short of where it was.
-## Drawn so: every part's own mesh bent by that field (MemberMesh.warped), the bar's with it. When the
-## hold goes the door bursts in: the bar snaps where the boot drove it (or tears its bracket and drops
-## whole), the split and loose planks come away in their pieces, the rest swings in hard on its
-## hinges or, those torn, comes off whole. Every piece a plank, half a plank, a batten (`min_piece_m`):
-## never chips. Seeded by the door's id and the game's `play_seed`, so a door's grain is its own and
-## a new game's differs, and a test's run is the same every time.
+## weak), and into the hinges by how near them. What it's taken stays in the wood as cracks
+## (WoodFracture, the member-level part every wooden thing breaks by): each plank cracked along its
+## grain from where the boot drove it, the cracks lengthening and opening kick by kick, branching, torn
+## fibres standing out of them; past its strength a plank splits its whole length, its strips rigid and
+## each set a little over on its own; the battens, the brace and the bar behind crack by how near the
+## boot was. Nothing bends: the leaf only shudders on its hinges and springs back. When the hold goes
+## the door bursts in: the bar snaps where the boot drove it (or tears its bracket and drops whole),
+## the split and loose planks come away in their pieces (torn through their fibres, never sawn square),
+## the rest swings in hard on its hinges or, those torn, comes off whole. Every piece a plank, half a
+## plank, a batten (`min_piece_m`): never chips. Seeded by the door's id and the game's `play_seed`, so
+## a door's grain is its own and a new game's differs, and a test's run is the same every time.
 
 const CONFIG_KEY := "kick"
 ## The tests' grain (0: the game's own, `Doors.grain`, drawn for a new game and kept by its save, so
@@ -41,10 +41,7 @@ var kicks := 0
 var burst := false
 ## How it burst: {bar: "snapped"/"dropped"/"", torn: bool, pieces: n, planks: [ids]}.
 var how := {}
-## The bulge in at the hold (m), the dents (u, v, depth m, radius m).
-var bow := 0.0
-var dents: Array[Vector4] = []
-## Its planks: {m, u0, u1, need, dmg, split (fraction across it, -1 whole)}.
+## Its planks: {m, u0, u1, need, dmg, split (1 split its whole length, -1 whole)}.
 var planks: Array[Dictionary] = []
 ## The bar across it, inside (barred: the cabin's), and its place before any kick.
 var bar: StructureMember
@@ -58,6 +55,7 @@ var _shudder_v := 0.0
 var _rest_deg := 0.0
 var _remesh: Array[StructureMember] = []
 var _swing_v := 0.0
+var _grain := 0
 var _ticker: Node
 
 
@@ -117,6 +115,7 @@ func _setup(d: DoorLeaf, bar_member: StructureMember) -> void:
 		var doors := Doors.find(b.get_tree())
 		grain = doors.grain if doors else 0
 	rng.seed = hash(String(d.id)) ^ (grain * 7919)
+	_grain = grain
 	bar = bar_member
 	if bar:
 		_bar_rest = bar.transform
@@ -136,9 +135,7 @@ func _setup(d: DoorLeaf, bar_member: StructureMember) -> void:
 		var need := rng.randf_range(float(pr[0]), float(pr[1]))
 		if rng.randf() < float(cfg.get("knot_chance", 0.35)):
 			need *= float(cfg.get("knot", 0.65))  # (a knot across it: it goes there first)
-		planks.append({"m": m, "u0": span.x, "u1": span.y, "need": need, "dmg": 0.0, "split": -1.0,
-				"tw": 1.0 if (hash(String(m.member_id)) & 2) == 0 else -1.0})
-	_measure()
+		planks.append({"m": m, "u0": span.x, "u1": span.y, "need": need, "dmg": 0.0, "split": -1.0, "cut": NAN})
 
 
 # --- the leaf's own frame ---------------------------------------------------------------------------
@@ -166,169 +163,48 @@ func hold_v() -> float:
 	return 1.0
 
 
-## How far in the leaf stands at (u, v) (m, the way the kicks drive it): the bulge at the hold
-## (most at the latch side, where nothing but the hold has it; the hinge side held by its straps but
-## giving with them) and the dents.
-func depth_at(u: float, v: float) -> float:
-	var w := maxf(width(), 0.1)
-	var across := clampf(u / w, 0.0, 1.0)
-	var up := clampf(absf(v - hold_v()) / maxf(leaf.height, 0.5), 0.0, 1.0)
-	var d := bow * (0.3 + 0.7 * across) * (1.0 - 0.45 * up * up)
-	for dn in dents:
-		var du := (u - dn.x) / dn.w
-		var dv := (v - dn.y) / (dn.w * 1.8)  # (the grain runs up: a dent is long along it)
-		d += dn.z * exp(-(du * du + dv * dv))
-	return d * way
-
-
-## A plank's own give (m, the way the kicks drive it) at (u, v): pushed in off its nails by how hard
-## it's been hit, most between the battens; twisted on its length so one edge stands proud of the
-## next plank's (the leaf reads as boards, stepped, not one sheet); a split plank's latch half
-## further in (Sean, 2026-12-13: "the door to actually bow or bend").
-func _plank_bow(p: Dictionary, v: float, u := -1.0) -> float:
-	var h := maxf(leaf.height - 0.44, 0.3)
-	var t := clampf((v - 0.22) / h, 0.0, 1.0)
-	var dm := minf(float(p.dmg), 1.2)
-	var s := sin(PI * t)
-	var d := dm * float(cfg.get("give_m", 0.03)) * (0.35 + 0.65 * s)
-	if u >= 0.0:
-		var u0 := float(p.u0)
-		var u1 := float(p.u1)
-		var across := clampf((u - u0) / maxf(u1 - u0, 0.01), 0.0, 1.0)
-		d += dm * float(cfg.get("twist_m", 0.012)) * (across * 2.0 - 1.0) * float(p.get("tw", 1.0)) * (0.5 + 0.5 * s)
-		if float(p.split) > 0.0 and across > float(p.split):
-			d += dm * float(cfg.get("split_step_m", 0.022)) * s
-	return d * way
-
-
-## The plank under u (the nearest, off the leaf's edges).
-func _plank_at(u: float) -> Dictionary:
-	var best := {}
-	var gap := INF
-	for p in planks:
-		var g := maxf(float(p.u0) - u, u - float(p.u1))
-		if g < gap:
-			gap = g
-			best = p
-	return best
-
-
-## How far in the leaf stands at (u, v) (m, the way the kicks drive it): the bulge, the dents, the
-## planks' own give, and the latch side rocked in on the hinges as the hold goes (a slit of dark at
-## the latch jamb); never further than what stands behind it, nor past the bar at its height.
-func field(u: float, v: float, pl: Variant = null) -> float:
-	var p: Dictionary = pl if pl != null else _plank_at(u)
-	var d := depth_at(u, v)
-	if not p.is_empty():
-		d += _plank_bow(p, v, u)
-	var across := clampf(u / maxf(width(), 0.1), 0.0, 1.0)
-	d += pow(clampf(hold, 0.0, 1.0), 1.5) * float(cfg.get("rock_m", 0.03)) * across * way
-	return _held_back(u, v, d)
-
-
-## `d` (m, along the leaf's normal) held to the room behind the leaf at (u, v) and to the bar.
-func _held_back(u: float, v: float, d: float) -> float:
-	var dw := d * way
-	if dw <= 0.0:
-		return d
-	dw = minf(dw, _room_at(u, v))
-	if _bar_leads():
-		var near := clampf(1.0 - (absf(v - hold_v()) - 0.08) / 0.3, 0.0, 1.0)
-		dw = lerpf(dw, minf(dw, bar_bend(u) + 0.004), near)
-	return dw * way
-
-
-## The bar's own bend at u (m, the way it's driven): bowed between its brackets as the hold goes.
-func bar_bend(u: float) -> float:
-	var lo := -0.12
-	var hi := width() + 0.12
-	var f := clampf((u - lo) / (hi - lo), 0.0, 1.0)
-	return pow(clampf(hold, 0.0, 1.0), 1.3) * float(cfg.get("bar_flex", 0.035)) * sin(PI * f)
-
-
-## The bar is on the side the kicks drive the leaf toward (else the leaf leaves it standing).
-func _bar_leads() -> bool:
-	if bar == null or not is_instance_valid(bar):
-		return false
-	return ((_bar_rest.origin - leaf.hinge).dot(_rest_normal()) - _mid) * way > 0.0
-
-
-# --- what stands behind the leaf (a wall, a chair, a man): the bend never goes into it ------------
-
-const ROOM_NU := 6
-const ROOM_NV := 8
-## The room behind the leaf (m the way it's driven, past its furthest part), on a grid over its face.
-var _room := PackedFloat32Array()
-## The planks' middle plane (m along the leaf's normal from the hinge) and the leaf's furthest part
-## beyond it each way (m: [the way +normal, the way -normal]).
-var _mid := 0.0
-var _reach := Vector2(0.04, 0.04)
-
-
-func _measure() -> void:
+## How far a split plank's strips may be set over (WoodFracture's `crack_room`, m: x the way the
+## kicks drive it, y back): no further than the parts nailed across them on either side (the battens and
+## brace one way, the straps and pull the other), a hair; free of them, a few mm.
+func _rooms() -> void:
 	var n := _rest_normal()
-	var sum := 0.0
+	var tight := float(cfg.get("nailed_m", 0.0015))
+	var free := float(cfg.get("free_m", 0.006))
 	for p in planks:
-		sum += (leaf.rest_transform(p.m, _rest_deg).origin - leaf.hinge).dot(n)
-	_mid = sum / maxf(planks.size(), 1)
-	var r := Vector2.ZERO
-	for m in leaf.members:
+		var m: StructureMember = p.m
 		if not is_instance_valid(m):
 			continue
-		var t := leaf.rest_transform(m, _rest_deg)
-		var off := (t.origin - leaf.hinge).dot(n) - _mid
-		var half := 0.5 * absf((t.basis * Vector3(m.size.x, 0, 0)).dot(n)) + 0.5 * absf((t.basis * Vector3(0, m.size.y, 0)).dot(n)) \
-				+ 0.5 * absf((t.basis * Vector3(0, 0, m.size.z)).dot(n))
-		r.x = maxf(r.x, off + half)
-		r.y = maxf(r.y, -off + half)
-	_reach = r
-
-
-## Cast the room behind the leaf afresh (after each kick: a man may have stepped up to it).
-func _cast_room() -> void:
-	_room.resize(ROOM_NU * ROOM_NV)
-	_room.fill(99.0)
-	if not b.is_inside_tree():
-		return
-	var space := b.get_world_3d().direct_space_state
-	var ex: Array[RID] = []
+		var mine := (leaf.rest_transform(m, _rest_deg).origin - leaf.hinge).dot(n)
+		var room := Vector2(free, free)
+		var parts: Array = leaf.members.duplicate()
+		if bar and is_instance_valid(bar):
+			parts.append(bar)
+		for o: StructureMember in parts:
+			if not is_instance_valid(o) or o == m or o.has_meta(&"leaf_span"):
+				continue
+			var t := _bar_rest if o == bar else leaf.rest_transform(o, _rest_deg)
+			var half := 0.5 * (absf((t.basis * Vector3(o.size.x, 0, 0)).dot(leaf.dir_at(_rest_deg))) \
+					+ absf((t.basis * Vector3(0, 0, o.size.z)).dot(leaf.dir_at(_rest_deg))) + absf((t.basis * Vector3(0, o.size.y, 0)).dot(leaf.dir_at(_rest_deg))))
+			var ou := uv(t.origin).x
+			if ou + half < float(p.u0) or ou - half > float(p.u1):
+				continue
+			if ((t.origin - leaf.hinge).dot(n) - mine) * way > 0.0:
+				room.x = tight
+			else:
+				room.y = tight
+		m.set_meta(&"crack_room", room)
 	for m in leaf.members:
-		if is_instance_valid(m):
-			ex.append(m.get_rid())
+		if is_instance_valid(m) and not m.has_meta(&"leaf_span"):
+			m.set_meta(&"crack_room", Vector2(tight, tight))
 	if bar and is_instance_valid(bar):
-		ex.append(bar.get_rid())
-	var n := _rest_normal()
-	var dir := n * way
-	var reach := _reach.x if way > 0.0 else _reach.y
-	var w := b.global_transform
-	var along := leaf.dir_at(_rest_deg)
-	for j in ROOM_NV:
-		for i in ROOM_NU:
-			var u := width() * (0.06 + 0.88 * i / float(ROOM_NU - 1))
-			var v := leaf.height * (0.05 + 0.9 * j / float(ROOM_NV - 1))
-			var s := leaf.hinge + along * u + n * _mid
-			s.y = leaf.y0 + v
-			var from := w * s
-			var to := w * (s + dir * (reach + 0.4))
-			var q := PhysicsRayQueryParameters3D.create(from, to, Layers.WORLD | Layers.PEOPLE | Layers.DEBRIS, ex)
-			var hit := space.intersect_ray(q)
-			if not hit.is_empty():
-				_room[j * ROOM_NU + i] = maxf(from.distance_to(hit.position) - reach - 0.008, 0.0)
+		bar.set_meta(&"crack_room", Vector2.ZERO)
 
 
-## The room at (u, v): the grid's least about it (m).
-func _room_at(u: float, v: float) -> float:
-	if _room.is_empty():
-		return 99.0
-	var fi := clampf((u / maxf(width(), 0.1) - 0.06) / 0.88, 0.0, 1.0) * (ROOM_NU - 1)
-	var fj := clampf((v / maxf(leaf.height, 0.1) - 0.05) / 0.9, 0.0, 1.0) * (ROOM_NV - 1)
-	var i0 := int(floor(fi))
-	var j0 := int(floor(fj))
-	var i1 := mini(i0 + 1, ROOM_NU - 1)
-	var j1 := mini(j0 + 1, ROOM_NV - 1)
-	var a := lerpf(_room[j0 * ROOM_NU + i0], _room[j0 * ROOM_NU + i1], fi - i0)
-	var c := lerpf(_room[j1 * ROOM_NU + i0], _room[j1 * ROOM_NU + i1], fi - i0)
-	return lerpf(a, c, fj - j0)
+## The nearest point of `m`'s box to `at` (world).
+static func _nearest(m: StructureMember, at: Vector3) -> Vector3:
+	var t := m.global_transform
+	var l := t.affine_inverse() * at
+	return t * l.clamp(-m.size * 0.5, m.size * 0.5)
 
 
 # --- a kick ------------------------------------------------------------------------------------------
@@ -363,25 +239,62 @@ func take(at: Vector3, dir: Vector3, joules: float, boot_y: float, by: Node = nu
 	else:
 		hold = 1.0
 	hinge += k * (0.3 + 0.7 * (1.0 - across)) * 0.22 / maxf(hinge_need, 0.1)
+	if kicks == 1:
+		_rooms()
 	var split: Array[int] = []
 	var spread := float(cfg.get("spread", 0.2))
+	var at_split := float(cfg.get("split", 0.42))
+	var mean_need := 0.5 * (float((cfg.get("plank", [2.4, 4.2]) as Array)[0]) + float((cfg.get("plank", [2.4, 4.2]) as Array)[1]))
+	var crack := float(cfg.get("crack", 1.0))
+	# The kick that bursts it breaks what goes (its pieces made ready on workers after the kicks before:
+	# `_ready_pieces`); what stays takes its cracks.
+	var bursting := hold >= 1.0 - 0.0001
 	for i in planks.size():
 		var pl := planks[i]
 		var c := (float(pl.u0) + float(pl.u1)) * 0.5
 		var near := exp(-pow((c - u) / spread, 2.0))
 		var was := float(pl.dmg)
 		pl.dmg = was + k * near / float(pl.need)
-		if was < float(cfg.get("split", 0.42)) and float(pl.dmg) >= float(cfg.get("split", 0.42)):
-			# Along its grain where the boot drove it (or near: the grain wanders).
-			var f := clampf((u - float(pl.u0)) / maxf(float(pl.u1) - float(pl.u0), 0.01) + rng.randf_range(-0.12, 0.12), 0.3, 0.7)
-			pl.split = f
+		var splits := was < at_split and float(pl.dmg) >= at_split
+		if splits:
+			pl.split = 1.0
 			split.append(i)
-	bow = minf(bow + float(cfg.get("bow_m", 0.018)) * k * rng.randf_range(0.8, 1.2), float(cfg.get("bow_most", 0.075)))
-	dents.append(Vector4(u, v, float(cfg.get("dent_m", 0.012)) * k * rng.randf_range(0.7, 1.3),
-			float(cfg.get("dent_r", 0.22)) * rng.randf_range(0.8, 1.2)))
-	if dents.size() > 8:
-		dents.remove_at(0)
-		dents[0].z += 0.004  # (the oldest kept in the bow)
+		var m: StructureMember = pl.m
+		if was <= 1.3 and float(pl.dmg) > 1.3 and is_instance_valid(m):
+			# Past its strength across: where it'll break across if the door goes (or not: it splits away whole).
+			var ax := WoodFracture.frame(m.size).x
+			var len := m.size[ax]
+			var least := float(cfg.get("min_piece_m", 0.3))
+			if rng.randf() < 0.55 and len > least * 2.0 + 0.2:
+				var along := (m.global_transform.affine_inverse() * at)[ax]
+				pl.cut = clampf(along + rng.randf_range(-0.1, 0.1), -len * 0.5 + least + 0.1, len * 0.5 - least - 0.1)
+		if is_instance_valid(m) and not m.broken and (not bursting or splits):
+			# Cracked from where the boot drove it (a weak, knotty plank more), split its length past its strength.
+			var r := WoodFracture.hit(m, _nearest(m, at), dir, k * near * crack * mean_need / float(pl.need), _grain, splits, false)
+			if not r.is_empty():
+				_queue_draw(m)
+	# The battens, the brace and the bar behind take it by how near the boot was (the bar as the hold goes).
+	var others: Array = leaf.members.duplicate()
+	if bar and is_instance_valid(bar) and not bar.broken:
+		others.append(bar)
+	for m: StructureMember in others:
+		if not is_instance_valid(m) or m.broken or m.has_meta(&"leaf_span") or not WoodFracture.can_crack(m):
+			continue
+		var q := _nearest(m, at)
+		var near := exp(-pow(q.distance_to(at) / float(cfg.get("behind_r", 0.3)), 2.0))
+		var hw := k * near * float(cfg.get("behind", 0.6))
+		if m == bar:
+			if bursting:
+				continue
+			hw = k * (0.25 + 0.75 * clampf(hold, 0.0, 1.0)) * float(cfg.get("behind", 0.6))
+			if hold > 0.4:
+				# Where it'll snap: where the boot drives it.
+				var ax := bar.axis_index()
+				var len := bar.size[ax]
+				var lo := -len * 0.5 + maxf(float(cfg.get("min_piece_m", 0.3)), len * 0.3)
+				_bar_cut = clampf((bar.global_transform.affine_inverse() * at)[ax] + rng.randf_range(-0.06, 0.06), lo, -lo)
+		if not WoodFracture.hit(m, q, dir, hw, _grain, false, false).is_empty():
+			_queue_draw(m)
 	# The shudder: a knock on the leaf's hinge spring, springing back.
 	var hz := float(cfg.get("shudder_hz", 7.0))
 	_shudder_v += deg_to_rad(float(cfg.get("shudder_deg", 2.2))) * TAU * hz * minf(k, 1.6) * way
@@ -394,10 +307,65 @@ func take(at: Vector3, dir: Vector3, joules: float, boot_y: float, by: Node = nu
 		_burst(at, n_w * way, k, u, v, by)
 		last.stage = &"burst"
 	else:
-		_cast_room()
-		_queue_bends()
+		_prepare_pieces()
 	_tick()
 	return last
+
+
+# --- the pieces made ready: each part's pieces as they'd go, built on a worker after each kick ------
+
+var _bar_cut := NAN
+## member id and cut -> [stamp (its cracks' hits, the cut, the split), task id, holder {job, out}]
+var _ready_pieces := {}
+
+
+func _stamp(m: StructureMember, job: Dictionary) -> String:
+	return "%d|%s|%s" % [int(WoodFracture.on(m).get("hits", 0)), job.cut, job.split]
+
+
+func _prepare_pieces() -> void:
+	var list := []
+	for pl in planks:
+		var m: StructureMember = pl.m
+		if is_instance_valid(m) and not m.broken and not m.has_meta(&"leaf_parts"):
+			list.append([m, _plank_pieces(pl)])
+	if bar and is_instance_valid(bar) and not bar.broken and hold > 0.4:
+		list.append([bar, WoodFracture.pieces_job(bar, false, _bar_cut, _grain)])  # (snapped)
+		list.append([bar, WoodFracture.pieces_job(bar, false, NAN, _grain)])  # (dropped whole)
+	WoodFracture.cfg()
+	for e: Array in list:
+		var m: StructureMember = e[0]
+		var job: Dictionary = e[1]
+		var key := _key(m, job)
+		var stamp := _stamp(m, job)
+		if _ready_pieces.has(key) and _ready_pieces[key][0] == stamp:
+			continue
+		if _ready_pieces.has(key):
+			WorkerThreadPool.wait_for_task_completion(int(_ready_pieces[key][1]))
+		var holder := {"job": job}
+		var id := WorkerThreadPool.add_task(func() -> void: holder["out"] = WoodFracture.pieces_of(holder.job), true, "door pieces")
+		_ready_pieces[key] = [stamp, id, holder]
+
+
+func _key(m: StructureMember, job: Dictionary) -> String:
+	return "%s|%s" % [m.member_id, "-" if is_nan(float(job.cut)) else "x"]
+
+
+## `m`'s pieces for `job`: the ones made ready if they're for it, else made now (with the rest, on workers).
+func _ready_for(m: StructureMember, job: Dictionary) -> Variant:
+	var key := _key(m, job)
+	if not _ready_pieces.has(key):
+		return null
+	var r: Array = _ready_pieces[key]
+	WorkerThreadPool.wait_for_task_completion(int(r[1]))
+	_ready_pieces.erase(key)
+	return (r[2] as Dictionary).get("out") if r[0] == _stamp(m, job) else null
+
+
+func _drop_ready() -> void:
+	for key: Variant in _ready_pieces:
+		WorkerThreadPool.wait_for_task_completion(int(_ready_pieces[key][1]))
+	_ready_pieces.clear()
 
 
 ## What a kick sounds and looks like: the boot and the door's mass, the hold groaning by how far
@@ -437,26 +405,21 @@ func _burst(at: Vector3, push_dir: Vector3, k: float, u: float, v: float, by: No
 	var speed := 1.0 + 0.7 * minf(k, 1.5)
 	var broke: Array[StringName] = []
 	how = {"bar": "", "torn": false, "pieces": 0, "planks": []}
+	var went := []  # [member, its pieces' job, throw]: made together, each on a worker
 	# The hold: the bar snaps where the boot drove it, or tears its far bracket and drops whole.
 	if bar and is_instance_valid(bar) and not bar.broken:
 		bar.transform = _bar_rest
 		if rng.randf() < float(cfg.get("bar_snaps", 0.65)):
 			var ax := bar.axis_index()
 			var len := bar.size[ax]
-			var along := (bar.global_transform.affine_inverse() * at)[ax]
-			var lo := -len * 0.5 + maxf(float(cfg.get("min_piece_m", 0.3)), len * 0.3)
-			along = clampf(along + rng.randf_range(-0.06, 0.06), lo, -lo)
-			var a := AABB(Vector3.ZERO, bar.size)
-			a.position = -bar.size * 0.5
-			var a1 := a
-			a1.size[ax] = along - a.position[ax]
-			var a2 := a
-			a2.position[ax] = along
-			a2.size[ax] = len * 0.5 - along
-			_to_pieces(bar, [a1, a2], push_dir * speed * 0.9, by)
+			var along := _bar_cut
+			if is_nan(along):
+				var lo := -len * 0.5 + maxf(float(cfg.get("min_piece_m", 0.3)), len * 0.3)
+				along = clampf((bar.global_transform.affine_inverse() * at)[ax] + rng.randf_range(-0.06, 0.06), lo, -lo)
+			went.append([bar, WoodFracture.pieces_job(bar, false, along, _grain), push_dir * speed * 0.9])
 			how.bar = "snapped"
 		else:
-			_to_pieces(bar, [AABB(-bar.size * 0.5, bar.size)], push_dir * speed * 0.6, by)
+			went.append([bar, WoodFracture.pieces_job(bar, false, NAN, _grain), push_dir * speed * 0.6])
 			how.bar = "dropped"
 		broke.append(bar.member_id)
 	# The planks that went (split, or loose): away in their pieces. At least the worst goes: a hold
@@ -476,12 +439,27 @@ func _burst(at: Vector3, push_dir: Vector3, k: float, u: float, v: float, by: No
 			continue  # (the hinge plank goes with the leaf)
 		if tear or (float(pl.dmg) < float(cfg.get("split", 0.42)) and i != worst):
 			continue  # (torn off its hinges, the door goes whole, its split planks with it)
-		var boxes := _plank_boxes(pl, v)
 		var throw := push_dir * speed * rng.randf_range(0.7, 1.1) + Vector3.UP * rng.randf_range(0.05, 0.3)
-		_to_pieces(m, boxes, throw, by)
+		went.append([m, _plank_pieces(pl), throw])
 		(how.planks as Array).append(String(m.member_id))
 		gone.append(m)
 		broke.append(m.member_id)
+	var jobs := []
+	var made := []
+	for w: Array in went:
+		var have: Variant = _ready_for(w[0], w[1])
+		made.append(have)
+		if have == null:
+			jobs.append(w[1])
+	var fresh := WoodFracture.pieces_many(jobs)
+	var fi := 0
+	for i in made.size():
+		if made[i] == null:
+			made[i] = fresh[fi]
+			fi += 1
+	_drop_ready()
+	for i in went.size():
+		_to_pieces(went[i][0], made[i], went[i][2], by)
 	leaf.drop_members(gone)
 	_take_fittings(gone)
 	# The rest: off its torn hinges whole, or swung in hard on them.
@@ -496,7 +474,6 @@ func _burst(at: Vector3, push_dir: Vector3, k: float, u: float, v: float, by: No
 			broke.append(m.member_id)
 		leaf.drop_members(rest)
 	else:
-		_queue_bends()
 		_swing_v = float(cfg.get("burst_dps", 420.0)) * minf(0.6 + 0.4 * k, 1.3)
 	how.pieces = _pieces_made
 	for id in broke:
@@ -514,42 +491,20 @@ func _burst(at: Vector3, push_dir: Vector3, k: float, u: float, v: float, by: No
 	b.settle_soon()
 
 
-## A plank's pieces (member space): split along its grain into two, and past `dmg` 1.3 sometimes
-## broken across where the boot drove it too; none shorter than `min_piece_m`.
-func _plank_boxes(pl: Dictionary, v: float) -> Array:
-	var m: StructureMember = pl.m
-	var s := m.size
-	var a := AABB(-s * 0.5, s)
-	var out := [a]
-	if float(pl.split) > 0.0:
-		var f := float(pl.split)
-		var l := a
-		l.size.x = s.x * f - 0.002
-		var r := a
-		r.position.x = -s.x * 0.5 + s.x * f + 0.002
-		r.size.x = s.x * (1.0 - f) - 0.002
-		out = [l, r]
-	var least := float(cfg.get("min_piece_m", 0.3))
-	if float(pl.dmg) > 1.3 and rng.randf() < 0.55:
-		var cut := clampf(v - s.y * 0.5 + rng.randf_range(-0.1, 0.1), -s.y * 0.5 + least, s.y * 0.5 - least)
-		var more := []
-		for box: AABB in out:
-			var lo := box
-			lo.size.y = cut - box.position.y
-			var hi := box
-			hi.position.y = cut
-			hi.size.y = box.end.y - cut
-			more.append_array([lo, hi])
-		out = more
-	return out
+## A plank's pieces' job (WoodFracture.pieces_job): split along its grain where it split, and broken
+## across where it was decided when it passed `dmg` 1.3 (`cut`), torn through its fibres; none shorter
+## than `min_piece_m`.
+func _plank_pieces(pl: Dictionary) -> Dictionary:
+	return WoodFracture.pieces_job(pl.m, float(pl.split) > 0.0, float(pl.get("cut", NAN)), _grain)
 
 
 var _pieces_made := 0
 var _made: Array[RigidBody3D] = []
 
 
-## `m` gone into the world as `boxes` (member space), each its own piece of rubble flung at `throw`.
-func _to_pieces(m: StructureMember, boxes: Array, throw: Vector3, by: Node) -> void:
+## `m` gone into the world as `pieces` (WoodFracture.pieces: each its arrays and box, member space), each
+## its own piece of rubble flung at `throw`.
+func _to_pieces(m: StructureMember, pieces: Array, throw: Vector3, by: Node) -> void:
 	var t := m.global_transform
 	b.unbatch(m)
 	m.broken = true
@@ -563,15 +518,28 @@ func _to_pieces(m: StructureMember, boxes: Array, throw: Vector3, by: Node) -> v
 	var whole := maxf(m.size.x * m.size.y * m.size.z, 1e-6)
 	var mass := m.weight(b.tuning) / 9.81
 	var i := 0
-	for box: AABB in boxes:
+	var wood_mat := m.drawn_material()
+	if wood_mat == null:
+		wood_mat = WoodMaterials.get_material(m.drawn_wood(), hash(String(m.member_id)))
+	for pc: Dictionary in pieces:
+		var box: AABB = pc.box
 		var rb: RigidBody3D = b._new_rubble([m.member_id])
-		rb.global_transform = t * Transform3D(Basis(), box.get_center())
+		rb.global_transform = t * Transform3D(Basis(), pc.at)
 		var mi := MeshInstance3D.new()
-		mi.mesh = MemberMesh.box(box.size)
-		mi.material_override = WoodMaterials.get_material(m.drawn_wood(), hash(String(m.member_id) + str(i)))
+		mi.mesh = MemberMesh.made(pc.wood)
+		mi.material_override = wood_mat
 		rb.add_child(mi)
+		if not (pc.raw[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+			var raw := MeshInstance3D.new()
+			raw.name = WoodFracture.RAW_NODE
+			var am := ArrayMesh.new()
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, pc.raw)
+			raw.mesh = am
+			raw.material_override = m._fresh_material()
+			mi.add_child(raw)
 		var cs := CollisionShape3D.new()
 		cs.shape = b._box_shape(box.size)
+		cs.position = box.get_center()
 		rb.add_child(cs)
 		m.pieces.append([mi, cs])
 		# Torn off the nails: it goes past the battens and the leaf it left, not caught on them.
@@ -676,114 +644,28 @@ func _tear_off(rest: Array[StructureMember], throw: Vector3, by: Node) -> void:
 
 # --- drawn ------------------------------------------------------------------------------------------
 
-func _queue_bends() -> void:
-	for m in leaf.members:
-		if is_instance_valid(m) and not m.broken and not _remesh.has(m):
-			_remesh.append(m)
-	if bar and is_instance_valid(bar) and not bar.broken and not _remesh.has(bar):
-		_remesh.append(bar)
+func _queue_draw(m: StructureMember) -> void:
+	if is_instance_valid(m) and not m.broken and not _remesh.has(m):
+		_remesh.append(m)
 
 
-## Bend everything waiting now (the tests; the ticker does a few a frame).
-func bend_all() -> void:
+## Draw every part waiting now (the tests, a load; the ticker hands them to workers).
+func draw_all() -> void:
+	WoodFracture.finish()
 	while not _remesh.is_empty():
-		_bend(_remesh.pop_front())
+		var m: StructureMember = _remesh.pop_front()
+		if is_instance_valid(m) and not m.broken and m.get_parent() == b:
+			m.set_meta(&"kicked", true)
+			WoodFracture.rebuild(m)
 
 
-## `m`'s mesh bent to where the kicks have left the leaf (its own frame at rest), split where its
-## plank split. Drawn on its own from now (out of its building's batch).
-func _bend(m: StructureMember) -> void:
+## `m` drawn as its cracks have it (WoodFracture: rigid, its strips set over), out of its building's
+## batch from now; never bent.
+func _draw(m: StructureMember) -> void:
 	if not is_instance_valid(m) or m.broken or m.get_parent() != b:
 		return
-	var mi := m.drawn_node()
-	if mi == null:
-		return
-	b.unbatch(m)
 	m.set_meta(&"kicked", true)
-	var is_bar := m == bar
-	var t := _bar_rest if is_bar else m.transform
-	if not is_bar:
-		# Its place with the leaf at rest (not mid-shudder).
-		t = leaf.rest_transform(m, _rest_deg)
-	var to_local := t.basis.inverse()
-	var n := normal() if not is_bar else _rest_normal()
-	var pl: Variant = null
-	for p in planks:
-		if p.m == m:
-			pl = p
-	var boxes: Array = [AABB(-m.size * 0.5, m.size)]
-	if pl != null and float(pl.split) > 0.0:
-		boxes = _plank_boxes({"m": m, "split": pl.split, "dmg": 0.0}, 0.0)
-	elif m.get_meta(&"door_part", &"") == &"" and not is_bar and m.size.y > 1.0:
-		# A slab leaf: drawn in upright strips, so it bends across its width too.
-		boxes = _strips(m.size)
-	# Which side of the planks it's on: a part ahead of them the way they're driven (the battens, the
-	# brace, kicked from outside) goes at least as far as the planks it lies on; one behind (the
-	# straps, the pull) no further: never through them.
-	var ahead := ((t.origin - leaf.hinge).dot(_rest_normal()) - _mid) * way > 0.0
-	var arrays := []
-	for bi in boxes.size():
-		var box: AABB = boxes[bi]
-		var c := box.get_center()
-		var warp := func(q: Vector3) -> Vector3:
-			var lp := c + q
-			var s := t * lp
-			var d := 0.0
-			if is_bar:
-				var bu := (s - leaf.hinge).dot(leaf.shut_dir)
-				d = bar_bend(bu) * way if _bar_leads() else 0.0
-			else:
-				var p := uv(s)
-				if pl != null:
-					d = field(p.x, p.y, pl)
-				else:
-					d = _carried(p.x, p.y, ahead)
-			return lp + to_local * (n * d)
-		var segs := clampi(int(ceil(maxf(box.size.x, maxf(box.size.y, box.size.z)) / 0.08)), 2, 24)
-		arrays.append(MemberMesh.arrays_of(MemberMesh.warped(box.size, segs, warp)))
-	arrays = [_smoothed(_joined(arrays))]
-	mi.mesh = MemberMesh.made(arrays[0])
-
-
-## Where a part laid over the planks stands at (u, v): with the plank under it that's gone furthest
-## (ahead of them) or least (behind), over its width, so it never sinks into one.
-func _carried(u: float, v: float, ahead: bool) -> float:
-	var best := 0.0
-	var first := true
-	for du: float in [-0.08, -0.05, -0.025, 0.0, 0.025, 0.05, 0.08]:
-		for dv: float in [-0.05, 0.0, 0.05]:
-			var x := clampf(u + du, 0.0, width())
-			var d := field(x, v + dv) * way
-			if first or (d > best if ahead else d < best):
-				best = d
-				first = false
-	if ahead:
-		best = minf(best, _room_at(u, v))  # (the window may reach past what stands behind it here)
-	return best * way
-
-
-## The bent faces shaded as they now lie (each face's normals from its own triangles: a bow catches
-## the light along it; the box's corners stay sharp).
-static func _smoothed(a: Array) -> Array:
-	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-	var was: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
-	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
-	var acc := PackedVector3Array()
-	acc.resize(verts.size())
-	for i in range(0, idx.size(), 3):
-		var i0 := idx[i]
-		var i1 := idx[i + 1]
-		var i2 := idx[i + 2]
-		var f := (verts[i1] - verts[i0]).cross(verts[i2] - verts[i0])
-		if f.dot(was[i0]) < 0.0:
-			f = -f
-		acc[i0] += f
-		acc[i1] += f
-		acc[i2] += f
-	for i in acc.size():
-		acc[i] = acc[i].normalized() if acc[i].length_squared() > 1e-14 else was[i]
-	a[Mesh.ARRAY_NORMAL] = acc
-	return a
+	WoodFracture.redraw(m)
 
 
 func _rest_normal() -> Vector3:
@@ -791,57 +673,17 @@ func _rest_normal() -> Vector3:
 	return (-leaf.shut_dir * sin(r) + leaf.open_dir * cos(r)).normalized()
 
 
-static func _strips(size: Vector3) -> Array:
-	var across := 0 if size.x >= size.z else 2
-	var n := 4
-	var out := []
-	for i in n:
-		var a := AABB(-size * 0.5, size)
-		a.size[across] = size[across] / n
-		a.position[across] = -size[across] * 0.5 + size[across] * i / n
-		out.append(a)
-	return out
-
-
-static func _joined(list: Array) -> Array:
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var uv2 := PackedVector2Array()
-	var idx := PackedInt32Array()
-	for a: Array in list:
-		var base := verts.size()
-		verts.append_array(a[Mesh.ARRAY_VERTEX])
-		normals.append_array(a[Mesh.ARRAY_NORMAL])
-		uvs.append_array(a[Mesh.ARRAY_TEX_UV])
-		if a[Mesh.ARRAY_TEX_UV2] != null:
-			uv2.append_array(a[Mesh.ARRAY_TEX_UV2])
-		for i: int in (a[Mesh.ARRAY_INDEX] as PackedInt32Array):
-			idx.append(base + i)
-	var out := []
-	out.resize(Mesh.ARRAY_MAX)
-	out[Mesh.ARRAY_VERTEX] = verts
-	out[Mesh.ARRAY_NORMAL] = normals
-	out[Mesh.ARRAY_TEX_UV] = uvs
-	if uv2.size() == verts.size():
-		out[Mesh.ARRAY_TEX_UV2] = uv2
-	out[Mesh.ARRAY_INDEX] = idx
-	return out
-
-
-# --- the moment after: shudder, the burst's swing, the bends drawn over a few frames ----------------
+# --- the moment after: shudder, the burst's swing, the cracks drawn over a few frames ----------------
 
 ## Busy (shuddering, swinging or bending still).
 func moving() -> bool:
-	return not _remesh.is_empty() or absf(_shudder) > 0.0005 or absf(_shudder_v) > 0.005 or absf(_swing_v) > 1.0
+	return not _remesh.is_empty() or WoodFracture.drawing() or absf(_shudder) > 0.0005 or absf(_shudder_v) > 0.005 or absf(_swing_v) > 1.0
 
 
 func step(delta: float) -> void:
-	# A couple of parts bent a frame (each ~0.3 ms): the work of a kick spread, nothing faked.
-	for i in 3:
-		if _remesh.is_empty():
-			break
-		_bend(_remesh.pop_front())
+	# The parts' cracks drawn on workers (WoodFracture.redraw), put on as each is done: nothing faked.
+	while not _remesh.is_empty():
+		_draw(_remesh.pop_front())
 	if absf(_swing_v) > 1.0:
 		var to := leaf.deg + _swing_v * delta
 		var top := leaf.max_deg
@@ -880,7 +722,7 @@ func _tick() -> void:
 	if _ticker != null and is_instance_valid(_ticker):
 		return
 	if not b.is_inside_tree():
-		bend_all()
+		draw_all()
 		return
 	_ticker = KickTicker.new()
 	_ticker.name = "DoorKick"
@@ -907,30 +749,32 @@ class KickTicker extends Node:
 func to_dict() -> Dictionary:
 	var pd := []
 	for p in planks:
-		pd.append([snappedf(float(p.dmg), 0.001), snappedf(float(p.split), 0.001)])
-	var dd := []
-	for d in dents:
-		dd.append([d.x, d.y, d.z, d.w])
-	return {"hold": hold, "hinge": hinge, "kicks": kicks, "burst": burst, "bow": bow, "way": way, "dents": dd, "planks": pd}
+		var c := float(p.get("cut", NAN))
+		pd.append([snappedf(float(p.dmg), 0.001), snappedf(float(p.split), 0.001), -99.0 if is_nan(c) else snappedf(c, 0.001)])
+	return {"hold": hold, "hinge": hinge, "kicks": kicks, "burst": burst, "way": way, "planks": pd}
 
 
-## Back as saved: its damage and its bends (a burst door's pieces are its building's to put back).
+## Back as saved: its damage (its cracks are its members', saved and drawn by their building:
+## WoodFracture.state; a burst door's pieces are its building's to put back).
 func from_dict(d: Dictionary) -> void:
 	hold = float(d.get("hold", 0.0))
 	hinge = float(d.get("hinge", 0.0))
 	kicks = int(d.get("kicks", 0))
 	burst = bool(d.get("burst", false))
-	bow = float(d.get("bow", 0.0))
 	way = float(d.get("way", 1.0))
-	dents.clear()
-	for e: Array in d.get("dents", []):
-		dents.append(Vector4(e[0], e[1], e[2], e[3]))
 	var pd: Array = d.get("planks", [])
 	for i in mini(pd.size(), planks.size()):
 		planks[i].dmg = float(pd[i][0])
 		planks[i].split = float(pd[i][1])
-	_queue_bends()
-	bend_all()
+		planks[i].cut = NAN if (pd[i] as Array).size() < 3 or float(pd[i][2]) <= -98.0 else float(pd[i][2])
+	if kicks > 0:
+		_rooms()
+	for m in leaf.members:
+		if WoodFracture.cracked(m):
+			_queue_draw(m)
+	if bar and WoodFracture.cracked(bar):
+		_queue_draw(bar)
+	draw_all()
 
 
 ## Dust as dust (#1882): soft puffs (the blast's dust material) that swell, drift and thin out, sinking
