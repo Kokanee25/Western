@@ -66,3 +66,32 @@ func test_member_mesh_cache_keeps_to_its_limit() -> void:
 	var a := MemberMesh.box(Vector3(0.2, 0.3, 0.4))
 	check(is_same(MemberMesh.box(Vector3(0.2, 0.3, 0.4)), a), "the same size twice: one mesh")
 	check_eq(MemberMesh.box(Vector3(0.2, 0.3, 0.4)).get_aabb().size.snappedf(0.001), Vector3(0.2, 0.3, 0.4), "its size")
+
+
+class _Two extends Structure:
+	func build() -> void:
+		for i in 2:
+			add_member("plank%d" % i, &"plank", &"pine", Vector3(0.2, 0.03, 2.0), Vector3(i * 1.0, 0.5, 0.0))
+
+
+## #924: the census counted two nodes held for every member at rest, but since #1262 a member at
+## rest frees its mesh and shape (kept as data), so "held" ran past the orphans (18,926 against
+## 3,009 at the start) and fell as members woke, and the rule saw a leak that wasn't there.
+func test_a_member_at_rest_holds_only_the_nodes_it_kept() -> void:
+	var s := _Two.new()
+	add_child(s)
+	await physics_frames(2)
+	var ms: Array = s.get_members()
+	var freed: StructureMember = ms[0]
+	var kept: StructureMember = ms[1]
+	for m: StructureMember in ms:
+		m.realise()
+	check(not freed.resting() and freed.held_nodes() == 0, "awake: holds nothing out of the tree")
+	freed.rest(true)
+	kept.rest(false)
+	check(freed.resting() and kept.resting(), "both at rest")
+	check_eq(freed.held_nodes(), 0, "at rest with its nodes freed: none held")
+	check_eq(kept.held_nodes(), 2, "at rest with its mesh and shape kept aside: two held")
+	s.queue_free()
+	await physics_frames(1)
+

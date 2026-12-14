@@ -262,6 +262,12 @@ func resting() -> bool:
 	return _rest_mesh != null or _rest_data != null
 
 
+## The nodes it keeps out of the tree at rest: its mesh and shape when they're kept aside, none when
+## they were freed and kept as data (`rest(true)`, #1262). The soak's orphan rule counts these (#924).
+func held_nodes() -> int:
+	return 2 if _rest_mesh != null else 0
+
+
 ## What its mesh node draws and how it's placed, read without making the node at rest (its batch).
 func drawn_mesh() -> Mesh:
 	if _rest_data != null:
