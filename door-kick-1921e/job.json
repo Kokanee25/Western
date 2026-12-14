@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-14T19:49:01+00:00",
+ "month_spend_before": 22.527175597399946,
+ "month_cap": 30.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "337",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/49373845727",
+ "branch": "claude/gameplay-door-kick-4",
+ "request": "requests/render/door-kick-1921e.txt",
+ "sha": "7e54976aa763c249cbd70174a1812395373158cb",
+ "published": "2026-12-14T19:49:10+00:00"
+}
