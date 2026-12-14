@@ -88,7 +88,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The valley's people tests** (#925): odds by starts shifted a few frames (#1248); CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, shuffled suite, saloon B's gate (#1667, #1867: `yardstick.gd`);
   red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a `route_to_point` in a tick goes
-  stepped (`step_shared`); the Windows smoke unpacks with `7z` (#1815).
+  stepped (`step_shared`); the Windows smoke unpacks with `7z` (#1815); the soak's "held" is `StructureMember.held_nodes()` (#924: members
+  at rest hold none since #1262); a Kid stuck leaving ~74:00 is a rare unreproduced flake (#924).
 - **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) pushes only with `PR_BOT_TOKEN`.
 - **The plugin's .so** (#1732): built in `ubuntu:22.04`.
 
