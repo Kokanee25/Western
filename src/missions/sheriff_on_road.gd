@@ -1395,7 +1395,6 @@ func _record() -> void:
 
 func _end(final_care: String) -> void:
 	_end_t = t
-	fact("sheriff.done", true)  # (the scene's over: the notebook writes what was said, #1874)
 	if horse != null and is_instance_valid(horse) and horse.has_meta(&"not_to_ride"):
 		horse.remove_meta(&"not_to_ride")  # (the scene's over: a horse like any)
 	if final_care == LEFT and is_instance_valid(sheriff):

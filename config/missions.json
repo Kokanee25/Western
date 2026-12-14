@@ -11,7 +11,7 @@
       "unarmed": true,
       "needs": {"!sheriff.care": true, "!nolaw.murder": true},
       "flag": "sheriff",
-      "sets": ["sheriff.morning", "sheriff.shot", "sheriff.care", "sheriff.shook", "sheriff.packed", "sheriff.blood_loss", "sheriff.answer", "sheriff.done"]
+      "sets": ["sheriff.morning", "sheriff.shot", "sheriff.care", "sheriff.shook", "sheriff.packed", "sheriff.blood_loss", "sheriff.answer"]
     },
     {
       "id": "no_law_night",
