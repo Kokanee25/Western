@@ -1,0 +1,189 @@
+pod: 0s packages
+pod: 12s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 570.211.01, 24576 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so
+libnvidia-allocator.so.1
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.570.211.01
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so
+libnvidia-fbc.so.1
+libnvidia-glcore.so.570.211.01
+libnvidia-glsi.so.570.211.01
+libnvidia-glvkspirv.so.570.211.01
+libnvidia-gpucomp.so.570.211.01
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.570.211.01
+libnvidia-pkcs11.so.570.211.01
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.570.211.01
+libnvidia-tls.so.570.211.01
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4210991 (1.4.303)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 570.211.01
+	apiVersion         = 4210991 (1.4.303)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 570.211.01
+## cpu
+16
+model name	: 11th Gen Intel(R) Core(TM) i7-11700F @ 2.50GHz
+pod: 13s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 15s screen :42 up
+pod: 15s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 20s the request
+> @start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley,--no-folk  (49.1 s)
+game up (pid 860, port 8737)
+> wait 3  (234.8 s)
+{"cmd": "wait 3", "ok": true, "t": 3.07}
+> time 11  (1.0 s)
+{"clock": "11:00", "cmd": "time 11", "ok": true, "t": 3.17}
+> weapon revolver  (6.0 s)
+{"cmd": "weapon revolver", "ok": true, "t": 3.73, "weapon": "revolver in hand, 5 loaded, 24 on the belt, hammer down"}
+> goto 13.0 0.14 -4.9 0  (1.0 s)
+{"at": [13.0, 0.08, -4.9], "cmd": "goto 13.0 0.14 -4.9 0", "facing": 0.0, "ok": true, "t": 3.83}
+> wait 1.5  (17.0 s)
+{"cmd": "wait 1.5", "ok": true, "t": 5.4}
+> screenshot /job/out/a0_the_rail.png  (1.1 s)
+{"cmd": "screenshot /job/out/a0_the_rail.png", "ok": true, "path": "/job/out/a0_the_rail.png", "size": [1280, 720], "t": 5.48}
+> hold aim  (1.4 s)
+{"cmd": "hold aim", "holding": ["aim"], "ok": true, "t": 5.62}
+> wait 1.2  (15.7 s)
+{"cmd": "wait 1.2", "ok": true, "t": 6.87}
+> look 13.0 1.235 -6.75  (0.7 s)
+{"cmd": "look 13.0 1.235 -6.75", "facing": 0.0, "ok": true, "pitch": -14.7, "t": 6.95}
+> wait 0.8  (10.9 s)
+{"cmd": "wait 0.8", "ok": true, "t": 7.8}
+> shoot 1  (11.0 s)
+{"clicked": 0, "cmd": "shoot 1", "fired": 1, "ok": true, "t": 8.75, "weapon": "revolver in hand, aimed, 4 loaded, 24 on the belt, hammer down"}
+> wait 1.2  (17.6 s)
+{"cmd": "wait 1.2", "ok": true, "t": 10.0}
+> release aim  (1.5 s)
+{"cmd": "release aim", "holding": [], "ok": true, "t": 10.15}
+> wait 0.6  (7.1 s)
+{"cmd": "wait 0.6", "ok": true, "t": 10.8}
+> screenshot /job/out/a1_square_shot.png  (1.0 s)
+{"cmd": "screenshot /job/out/a1_square_shot.png", "ok": true, "path": "/job/out/a1_square_shot.png", "size": [1280, 720], "t": 10.88}
+> camera 13.0 1.42 -6.2 13.0 1.23 -6.75 35  (0.6 s)
+{"at": [13.0, 1.42, -6.2], "camera": "free", "cmd": "camera 13.0 1.42 -6.2 13.0 1.23 -6.75 35", "looking": [0.0, -0.33, -0.95], "ok": true, "t": 10.93}
+> wait 2.5  (36.9 s)
+{"cmd": "wait 2.5", "ok": true, "t": 13.5}
+> screenshot /job/out/a2_square_hole_close.png  (1.1 s)
+{"cmd": "screenshot /job/out/a2_square_hole_close.png", "ok": true, "path": "/job/out/a2_square_hole_close.png", "size": [1280, 720], "t": 13.58}
+> camera player  (0.7 s)
+{"camera": "player", "cmd": "camera player", "ok": true, "t": 13.63}
+> goto 6.6 0.14 -6.75 90  (1.1 s)
+{"at": [6.6, 0.17, -6.75], "cmd": "goto 6.6 0.14 -6.75 90", "facing": 90.0, "ok": true, "t": 13.73}
+> wait 1  (12.1 s)
+{"cmd": "wait 1", "ok": true, "t": 14.8}
+> camera 11.2 1.55 -5.5 12.0 1.27 -6.75 50  (0.7 s)
+{"at": [11.2, 1.55, -5.5], "camera": "free", "cmd": "camera 11.2 1.55 -5.5 12.0 1.27 -6.75 50", "looking": [0.53, -0.19, -0.83], "ok": true, "t": 14.87}
+> wait 0.8  (9.5 s)
+{"cmd": "wait 0.8", "ok": true, "t": 15.73}
+> hold aim  (1.5 s)
+{"cmd": "hold aim", "holding": ["aim"], "ok": true, "t": 15.88}
+> wait 1.2  (18.2 s)
+{"cmd": "wait 1.2", "ok": true, "t": 17.13}
+> look 12.0 1.262 -6.75  (0.7 s)
+{"cmd": "look 12.0 1.262 -6.75", "facing": 90.0, "ok": true, "pitch": -14.0, "t": 17.22}
+> wait 0.5  (6.3 s)
+{"cmd": "wait 0.5", "ok": true, "t": 17.77}
+> slow 0.25  (0.7 s)
+{"cmd": "slow 0.25", "ok": true, "t": 17.83, "time_scale": 0.25}
+> shoot 1  (17.3 s)
+{"clicked": 0, "cmd": "shoot 1", "fired": 1, "ok": true, "t": 19.28, "weapon": "revolver in hand, aimed, 3 loaded, 24 on the belt, hammer down"}
+> wait 1.5  (19.9 s)
+{"cmd": "wait 1.5", "ok": true, "t": 20.83}
+> slow 1  (0.8 s)
+{"cmd": "slow 1", "ok": true, "t": 20.9, "time_scale": 1.0}
+> release aim  (1.5 s)
+{"cmd": "release aim", "holding": [], "ok": true, "t": 21.05}
+> screenshot /job/out/b1_grazing_quarter_speed.png  (1.1 s)
+{"cmd": "screenshot /job/out/b1_grazing_quarter_speed.png", "ok": true, "path": "/job/out/b1_grazing_quarter_speed.png", "size": [1280, 720], "t": 21.12}
+> camera 12.35 1.62 -6.4 12.0 1.27 -6.75 35  (0.7 s)
+{"at": [12.35, 1.62, -6.4], "camera": "free", "cmd": "camera 12.35 1.62 -6.4 12.0 1.27 -6.75 35", "looking": [-0.58, -0.58, -0.58], "ok": true, "t": 21.17}
+> wait 2.5  (35.9 s)
+{"cmd": "wait 2.5", "ok": true, "t": 23.73}
+> screenshot /job/out/b2_grazing_split_close.png  (1.1 s)
+{"cmd": "screenshot /job/out/b2_grazing_split_close.png", "ok": true, "path": "/job/out/b2_grazing_split_close.png", "size": [1280, 720], "t": 23.82}
+> camera 10.2 1.45 -6.75 12.5 1.27 -6.75 40  (1.3 s)
+{"at": [10.2, 1.45, -6.75], "camera": "free", "cmd": "camera 10.2 1.45 -6.75 12.5 1.27 -6.75 40", "looking": [1.0, -0.08, 0.0], "ok": true, "t": 23.87}
+> wait 2.5  (34.9 s)
+{"cmd": "wait 2.5", "ok": true, "t": 26.4}
+> screenshot /job/out/b3_along_the_rail.png  (1.2 s)
+{"cmd": "screenshot /job/out/b3_along_the_rail.png", "ok": true, "path": "/job/out/b3_along_the_rail.png", "size": [1280, 720], "t": 26.48}
+> camera player  (0.7 s)
+{"camera": "player", "cmd": "camera player", "ok": true, "t": 26.53}
+> weapon none  (9.9 s)
+{"cmd": "weapon none", "ok": true, "t": 27.4, "weapon": "revolver put away, 3 loaded, 24 on the belt, hammer down"}
+> goto 8.2 1.11 -17.6 140  (1.1 s)
+{"at": [8.2, 1.11, -17.6], "cmd": "goto 8.2 1.11 -17.6 140", "facing": 140.0, "ok": true, "t": 27.5}
+> wait 1.5  (19.4 s)
+{"cmd": "wait 1.5", "ok": true, "t": 29.07}
+> camera 9.0 2.3 -18.3 10.86 1.3 -20.2 55  (0.7 s)
+{"at": [9.0, 2.3, -18.3], "camera": "free", "cmd": "camera 9.0 2.3 -18.3 10.86 1.3 -20.2 55", "looking": [0.65, -0.35, -0.67], "ok": true, "t": 29.13}
+> wait 1.5  (19.3 s)
+{"cmd": "wait 1.5", "ok": true, "t": 30.7}
+> screenshot /job/out/c0_the_table.png  (0.9 s)
+{"cmd": "screenshot /job/out/c0_the_table.png", "ok": true, "path": "/job/out/c0_the_table.png", "size": [1280, 720], "t": 30.78}
+> slow 0.25  (0.5 s)
+{"cmd": "slow 0.25", "ok": true, "t": 30.83, "time_scale": 0.25}
+> fall 10.86 2.0 -20.0 4.0 90  (1.5 s)
+{"cmd": "fall 10.86 2.0 -20.0 4.0 90", "ok": true, "person": "fallen1", "t": 30.95}
+> wait 3  (29.3 s)
+{"cmd": "wait 3", "ok": true, "t": 34.0}
+> slow 1  (1.3 s)
+{"cmd": "slow 1", "ok": true, "t": 34.07, "time_scale": 1.0}
+> wait 2  (23.0 s)
+{"cmd": "wait 2", "ok": true, "t": 36.1}
+> screenshot /job/out/c1_man_onto_the_table.png  (0.9 s)
+{"cmd": "screenshot /job/out/c1_man_onto_the_table.png", "ok": true, "path": "/job/out/c1_man_onto_the_table.png", "size": [1280, 720], "t": 36.18}
+> read frame  (0.6 s)
+{"cmd": "read frame", "frame": {"clock": "11:00", "draw_calls": 5889.0, "drawn": 1087, "fps": 3.0, "frame_ms": 333.3, "nodes": 75360.0, "physics_ms": 6.42, "process_ms": 1.81, "render_cpu_ms": 5.47, "ticks": 2.0}, "ok": true, "t": 36.23}
+> camera 11.6 2.2 -19.3 11.1 1.85 -20.1 45  (0.6 s)
+{"at": [11.6, 2.2, -19.3], "camera": "free", "cmd": "camera 11.6 2.2 -19.3 11.1 1.85 -20.1 45", "looking": [-0.5, -0.35, -0.8], "ok": true, "t": 36.3}
+> wait 2.5  (27.9 s)
+{"cmd": "wait 2.5", "ok": true, "t": 38.87}
+> screenshot /job/out/c2_the_boards_close.png  (0.9 s)
+{"cmd": "screenshot /job/out/c2_the_boards_close.png", "ok": true, "path": "/job/out/c2_the_boards_close.png", "size": [1280, 720], "t": 38.95}
+> camera 9.0 2.6 -21.8 10.9 1.4 -20.2 55  (0.6 s)
+{"at": [9.0, 2.6, -21.8], "camera": "free", "cmd": "camera 9.0 2.6 -21.8 10.9 1.4 -20.2 55", "looking": [0.69, -0.43, 0.58], "ok": true, "t": 39.0}
+> wait 2.5  (29.3 s)
+{"cmd": "wait 2.5", "ok": true, "t": 41.57}
+> screenshot /job/out/c3_from_the_far_side.png  (0.9 s)
+{"cmd": "screenshot /job/out/c3_from_the_far_side.png", "ok": true, "path": "/job/out/c3_from_the_far_side.png", "size": [1280, 720], "t": 41.65}
+> @stop  (4.9 s)
+{"cmd": "quit", "ok": true, "t": 41.73}
+> @encode /job/out/frames /job/out/wood_1921d.mp4 30  (13.2 s)
+{"encoded": "/job/out/wood_1921d.mp4", "ok": true, "error": ""}
+pod: 791s done (0)
