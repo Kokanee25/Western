@@ -169,13 +169,7 @@ func step(delta: float, want: Vector2, steps: float, stride: float, landed: floa
 	# The stride: a swing once a step pair (left foot, right foot), the pitch once a step.
 	var sw := vec("swing_walk").lerp(vec("swing"), r) * c * clampf(stride, 0.0, 1.0)
 	var side := sin(PI * steps)
-	var pitch := -absf(side) * sw.x + sw.x * 0.5
-	if kind == &"pistol":
-		# One hand (#1911): the Colt swings with the arm, one wave a stride with a small accent as each
-		# foot lands, not a bounce on every step at full height.
-		var k := LocomotionTuning.current()
-		pitch = sw.x * (k.pistol_wave * side + k.pistol_accent * (0.5 - absf(side)))
-	rot += Vector3(pitch, side * sw.y, side * sw.z)
+	rot += Vector3(-absf(sin(PI * steps)) * sw.x + sw.x * 0.5, side * sw.y, side * sw.z)
 	rot.x += _jolt
 
 
