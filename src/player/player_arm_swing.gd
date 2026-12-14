@@ -15,7 +15,7 @@ var _hands: Array[HeldHand] = []
 var _linger := 0.0
 
 ## Where each fist hangs (camera space, the right's; the left's mirrored) at the back of its swing.
-const HANG := Vector3(0.28, -0.3, -0.28)
+const HANG := Vector3(0.28, -0.285, -0.265)
 
 
 ## Nothing in your hands to carry: no gun out, nothing held, not sat, not shoving or kicking.
@@ -79,6 +79,15 @@ static func pose(hands: Array[HeldHand], torso: PlayerTorso, show: float) -> voi
 		h.rotation_degrees = Vector3(-35.0 + r.x, 8.0 * side + r.y, r.z)
 		var sh := ShotgunViewmodel.SHOULDER_R if h.right else ShotgunViewmodel.SHOULDER_L
 		h.shoulder = sh + torso.shoulder(h.right)
+		# Loosely curled fingers (#1936): the index least, the little most, the fist opening a touch as it
+		# comes forward and closing as it goes back; the left a little looser than the right.
+		var k := LocomotionTuning.current()
+		var open := torso.fist[i] * (k.curl_open if torso.fist[i] > 0.0 else k.curl_close)
+		var loose := 0.0 if h.right else 4.0
+		h.grasp("index", k.curl_index - open - loose, 4.0)
+		h.grasp("middle", k.curl_middle - open - loose)
+		h.grasp("ring", k.curl_ring - open * 0.8 - loose)
+		h.grasp("little", k.curl_little - open * 0.6 - loose)
 
 
 func _build() -> void:
@@ -91,9 +100,7 @@ func _build() -> void:
 		_arms.add_child(h)
 		h.shoulder = ShotgunViewmodel.SHOULDER_R if right else ShotgunViewmodel.SHOULDER_L
 		h.elbow_pole = ShotgunViewmodel.ELBOW_POLE_R if right else ShotgunViewmodel.ELBOW_POLE_L
-		# Loose fists: the fingers curled.
-		for f: String in HeldHand.FINGERS:
-			h.grasp(f, 75.0, 0.0)
+		# Loose fists: the fingers curled (pose() sets them each frame).
 		_hands.append(h)
 	for mi in _arms.find_children("*", "MeshInstance3D", true, false):
 		Layers.hold(mi as MeshInstance3D)

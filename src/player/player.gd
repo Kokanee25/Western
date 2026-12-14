@@ -121,6 +121,7 @@ var _step_n := 0
 ## The footsteps' takes and their small differences, seeded (deterministic films and tests).
 var _step_rng := RandomNumberGenerator.new()
 var _step_take := -1
+var _step_prev := -1
 
 
 ## Footfalls people can hear: running carries, walking a little, creeping crouched hardly at all.
@@ -151,20 +152,67 @@ func _footsteps() -> void:
 	if landing >= 2.0:
 		db = maxf(db, lerpf(-8.0, -1.0, clampf((landing - 2.0) / 4.0, 0.0, 1.0)))
 	_step_sound(surface, db, 1.0)
-	if kind == &"plant" and motion.footfall:
-		_step_sound(surface, db - 9.0, 1.3, 0.06)  # the sole's scuff as it takes the stop
+	if motion.footfall:
+		_step_extras(surface, db, kind)
 	if landing >= 2.0:
 		_step_sound(surface, db - 3.0, 0.95, 0.05)  # the other foot
 	MenSounds.glass_under(self, global_position, db + 9.0)  # glass underfoot (C6)
 
 
+## What goes with a footfall besides the step (#1936; the sounds are the sound lane's SynthSounds): the sole's
+## scuff on a stop's plant, on a hard turn and now and then, and clothing and leather, more as he runs: a
+## rustle on some steps (never the same twice running), a creak of the belt or boot less often.
+func _step_extras(surface: String, db: float, kind: StringName) -> void:
+	if is_crawling:
+		return
+	var run_k := clampf(inverse_lerp(tuning.walk_speed, tuning.run_speed, get_horizontal_speed()), 0.0, 1.0)
+	var turning := absf(motion.turn_rate) > 140.0
+	if kind == &"plant":
+		_step_sound(surface, db - 9.0, 1.3, 0.06)  # the braking foot's drag
+	elif kind == &"settle" and _step_rng.randf() < 0.4:
+		_step_sound(surface, db - 4.0, 1.0, 0.05, "scuff")
+	elif turning or _step_rng.randf() < 0.07:
+		_step_sound(surface, db - 6.0 - (0.0 if turning else 3.0), _step_rng.randf_range(0.9, 1.1), 0.03, "scuff")
+	if is_crouching:
+		return
+	var cloth_p := lerpf(0.3, 0.6, run_k)
+	if _step_rng.randf() < cloth_p:
+		var take := (_cloth_take + 1 + _step_rng.randi_range(0, 2)) % 4
+		_cloth_take = take
+		_extra(StringName("cloth_%d" % take), db - 7.0 + 5.0 * run_k, 0.01)
+	if _step_rng.randf() < lerpf(0.1, 0.28, run_k):
+		var take := (_leather_take + 1 + _step_rng.randi_range(0, 2)) % 4
+		_leather_take = take
+		_extra(StringName("leather_%d" % take), db - 9.0 + 4.0 * run_k, 0.02)
+
+
+var _cloth_take := 0
+var _leather_take := 0
+
+
+func _extra(id: StringName, db: float, after: float) -> void:
+	GameAudio.play(self, id, global_position, {"unit_size": 1.2, "max_db": 0.0, "walls": false, "delay": false,
+			"volume_db": db + _step_rng.randf_range(-1.5, 1.0), "pitch": _step_rng.randf_range(0.93, 1.07), "after": after})
+
+
 ## One take of a footstep on `surface` (never the last one again), a touch different in pitch and level.
-func _step_sound(surface: String, db: float, pitch: float, after := 0.0) -> void:
+func _step_sound(surface: String, db: float, pitch: float, after := 0.0, kind := "step") -> void:
 	if _step_take < 0:
 		_step_rng.seed = 1927
 	_step_n += 1
-	_step_take = (maxi(_step_take, 0) + 1 + _step_rng.randi_range(0, 2)) % 4
-	var id := StringName("step_%s_%d" % [surface, _step_take])
+	var id: StringName
+	if kind == "scuff":
+		id = StringName("scuff_" + surface)
+	else:
+		# Eight takes a surface; the next is never the last and not any of the last three.
+		var next := _step_take
+		for _try in 6:
+			next = _step_rng.randi_range(0, 7)
+			if next != _step_take and next != _step_prev:
+				break
+		_step_prev = _step_take
+		_step_take = next
+		id = StringName("step_%s_%d" % [surface, _step_take])
 	GameAudio.play(self, id, global_position, {"unit_size": 1.5, "max_db": 0.0, "walls": false, "delay": false,
 			"volume_db": db + _step_rng.randf_range(-1.0, 1.0), "pitch": pitch * _step_rng.randf_range(0.96, 1.04),
 			"after": after})

@@ -9,7 +9,7 @@ const HI_RATE := 44100
 ## Made at HI_RATE.
 const HI := [&"report", &"report_big", &"report_rifle", &"rolling", &"rolling_big", &"rolling_rifle", &"whirr", &"impact_wood", &"impact_dirt",
 	&"impact_metal", &"impact_stone", &"glance_wood", &"glance_dirt", &"glance_metal", &"glance_stone", &"blast",
-	&"blast_roll", &"fire_crackle", &"fire_roar", &"step_boards_0", &"step_boards_1", &"step_boards_2", &"step_boards_3", &"step_dirt_0", &"step_dirt_1", &"step_dirt_2", &"step_dirt_3", &"page_open", &"page_close"]
+	&"blast_roll", &"fire_crackle", &"fire_roar", &"step_boards_0", &"step_boards_1", &"step_boards_2", &"step_boards_3", &"step_dirt_0", &"step_dirt_1", &"step_dirt_2", &"step_dirt_3", &"step_boards_4", &"step_boards_5", &"step_boards_6", &"step_boards_7", &"step_dirt_4", &"step_dirt_5", &"step_dirt_6", &"step_dirt_7", &"scuff_dirt", &"scuff_boards", &"cloth_0", &"cloth_1", &"cloth_2", &"cloth_3", &"leather_0", &"leather_1", &"leather_2", &"leather_3", &"page_open", &"page_close"]
 
 static var _cache := {}
 static var _lock := Mutex.new()
@@ -22,7 +22,7 @@ const ALL := [&"gunshot", &"shotgun", &"dynamite", &"fuse", &"match", &"ringing"
 	&"ricochet", &"timber_crack", &"timber_crash", &"fire", &"splash", &"fill", &"steam", &"report",
 	&"report_big", &"rolling", &"rolling_big", &"whirr", &"blast", &"blast_roll", &"fire_crackle",
 	&"fire_roar", &"step_boards_0", &"step_boards_1", &"step_boards_2", &"step_boards_3", &"step_dirt_0",
-	&"step_dirt_1", &"step_dirt_2", &"step_dirt_3", &"impact_wood", &"impact_dirt", &"impact_metal",
+	&"step_dirt_1", &"step_dirt_2", &"step_dirt_3", &"step_boards_4", &"step_boards_5", &"step_boards_6", &"step_boards_7", &"step_dirt_4", &"step_dirt_5", &"step_dirt_6", &"step_dirt_7", &"scuff_dirt", &"scuff_boards", &"cloth_0", &"cloth_1", &"cloth_2", &"cloth_3", &"leather_0", &"leather_1", &"leather_2", &"leather_3", &"impact_wood", &"impact_dirt", &"impact_metal",
 	&"impact_stone", &"glance_wood", &"glance_dirt", &"glance_metal", &"glance_stone", &"thump", &"whoosh",
 	&"rifle", &"report_rifle", &"rolling_rifle", &"clock_tick", &"case_boards", &"case_dirt", &"body_fall_boards",
 	&"body_fall_dirt", &"gun_drop_boards", &"gun_drop_dirt", &"glass_crunch", &"page_open", &"page_close", &"door_kick", &"wood_groan", &"wood_split"]
@@ -143,8 +143,13 @@ static func _make(id: StringName) -> AudioStreamWAV:
 		&"blast_roll": samples = _blast_roll(rng)
 		&"fire_crackle": samples = _fire_crackle(rng)
 		&"fire_roar": samples = _fire_roar(rng)
-		&"step_boards_0", &"step_boards_1", &"step_boards_2", &"step_boards_3": samples = _step(rng, true)
-		&"step_dirt_0", &"step_dirt_1", &"step_dirt_2", &"step_dirt_3": samples = _step(rng, false)
+		&"step_boards_0", &"step_boards_1", &"step_boards_2", &"step_boards_3", &"step_boards_4", &"step_boards_5", &"step_boards_6", &"step_boards_7":
+			samples = _step(rng, true)
+		&"step_dirt_0", &"step_dirt_1", &"step_dirt_2", &"step_dirt_3", &"step_dirt_4", &"step_dirt_5", &"step_dirt_6", &"step_dirt_7":
+			samples = _step(rng, false)
+		&"scuff_dirt", &"scuff_boards": samples = _scuff(rng, id == &"scuff_boards")
+		&"cloth_0", &"cloth_1", &"cloth_2", &"cloth_3": samples = _cloth(rng)
+		&"leather_0", &"leather_1", &"leather_2", &"leather_3": samples = _leather(rng)
 		&"impact_wood", &"impact_dirt", &"impact_metal", &"impact_stone":
 			samples = _impact(rng, StringName(String(id).trim_prefix("impact_")))
 		&"glance_wood", &"glance_dirt", &"glance_metal", &"glance_stone":
@@ -531,25 +536,95 @@ static func _fire_roar(rng: RandomNumberGenerator) -> PackedFloat32Array:
 ## A footfall (the sound lab): on `boards` the heel's knock and the plank's hollow ring under it; on
 ## `dirt` a soft crunch of grit and a dull thud. `variant` picks one of a few, so a walk doesn't tick.
 static func _step(rng: RandomNumberGenerator, boards: bool) -> PackedFloat32Array:
-	var n := int(HI_RATE * 0.22)
+	# #1936: every take differs (its pitch, length, grain, heel and toe), and dirt is soft: a slow attack,
+	# a dull thud and the grit after it, no hard transient (Sean: "remarkably similar", "pronounced, repetitive").
+	var n := int(HI_RATE * rng.randf_range(0.2, 0.26))
 	var out := PackedFloat32Array()
 	out.resize(n)
 	var lp := 0.0
-	var f0 := rng.randf_range(105.0, 135.0)
+	var lp2 := 0.0
+	var f0 := rng.randf_range(95.0, 150.0)
+	var cut := rng.randf_range(0.18, 0.32) if boards else rng.randf_range(0.06, 0.12)
+	var grit := rng.randf_range(0.2, 0.55)
+	var toe_at := rng.randf_range(0.045, 0.085)  # the toe following the heel
+	var toe := rng.randf_range(0.15, 0.5)
 	for i in n:
 		var t := float(i) / HI_RATE
 		var white := rng.randf_range(-1.0, 1.0)
-		lp += (white - lp) * (0.25 if boards else 0.12)
+		lp += (white - lp) * cut
+		lp2 += (white - lp2) * 0.03
 		var s := 0.0
 		if boards:
-			s = white * exp(-t / 0.0015) * 0.4 + lp * exp(-t / 0.01) * 0.6
+			var heel := white * exp(-t / 0.0012) * 0.3 + lp * exp(-t / rng.randf_range(0.008, 0.013)) * 0.6
 			for m: Array in [[1.0, 0.05, 0.6], [2.3, 0.03, 0.35], [4.4, 0.015, 0.2]]:
-				s += sin(TAU * f0 * float(m[0]) * t) * exp(-t / float(m[1])) * float(m[2])
+				heel += sin(TAU * f0 * float(m[0]) * t) * exp(-t / float(m[1])) * float(m[2]) * 0.8
+			var tt := maxf(t - toe_at, 0.0)
+			s = heel + (lp * exp(-tt / 0.008) * toe if t > toe_at else 0.0)
 		else:
-			var grains := lp * (1.0 if rng.randf() < 0.35 else 0.3) * exp(-t / 0.05) * minf(t / 0.008, 1.0)
-			s = grains * 1.2 + sin(TAU * 80.0 * t) * exp(-t / 0.025) * 0.35
+			var rise := minf(t / 0.014, 1.0)
+			var thud := sin(TAU * f0 * 0.62 * t) * exp(-t / 0.03) * 0.5 + lp2 * exp(-t / 0.05) * 1.4
+			var grains := lp * (1.0 if rng.randf() < grit else 0.18) * exp(-t / 0.06) * 0.7
+			var tt := maxf(t - toe_at, 0.0)
+			var toe_grit := lp * exp(-tt / 0.03) * toe * 0.6 if t > toe_at else 0.0
+			s = (thud + grains + toe_grit) * rise
 		out[i] = s
-	return _normalise(out, 0.6)
+	return _normalise(out, 0.5 if boards else 0.4)
+
+
+## A sole dragging: a longer, filtered rasp (a scuff on a turn or a stop).
+static func _scuff(rng: RandomNumberGenerator, boards: bool) -> PackedFloat32Array:
+	var n := int(HI_RATE * rng.randf_range(0.16, 0.24))
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp := 0.0
+	var cut := 0.34 if boards else 0.2
+	for i in n:
+		var t := float(i) / HI_RATE
+		lp += (rng.randf_range(-1.0, 1.0) - lp) * cut
+		var env := minf(t / 0.02, 1.0) * exp(-t / (0.05 if boards else 0.07))
+		var grain := 1.0 if rng.randf() < 0.5 else 0.35
+		out[i] = lp * env * grain
+	return _normalise(out, 0.35)
+
+
+## Clothing: a coat or trouser rustle, a breath of band-passed noise, no tonal part.
+static func _cloth(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	var n := int(HI_RATE * rng.randf_range(0.14, 0.26))
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp := 0.0
+	var lp2 := 0.0
+	var cut := rng.randf_range(0.14, 0.3)
+	var swell := rng.randf_range(0.35, 0.6)
+	for i in n:
+		var t := float(i) / HI_RATE
+		var white := rng.randf_range(-1.0, 1.0)
+		lp += (white - lp) * cut
+		lp2 += (white - lp2) * 0.02
+		var env := sin(PI * clampf(t / (float(n) / HI_RATE), 0.0, 1.0))
+		env = pow(env, 1.5)
+		var flutter := 0.6 + 0.4 * sin(t * 90.0 * swell)
+		out[i] = (lp - lp2) * env * flutter
+	return _normalise(out, 0.25)
+
+
+## Leather: a short creak (a quick falling squeak over a little friction) from a belt, holster or boot.
+static func _leather(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	var n := int(HI_RATE * rng.randf_range(0.1, 0.2))
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp := 0.0
+	var f := rng.randf_range(420.0, 760.0)
+	var slide := rng.randf_range(-0.35, 0.25)
+	var ph := 0.0
+	for i in n:
+		var t := float(i) / HI_RATE
+		lp += (rng.randf_range(-1.0, 1.0) - lp) * 0.2
+		ph += TAU * f * (1.0 + slide * t * 5.0) / HI_RATE
+		var env := minf(t / 0.015, 1.0) * exp(-t / 0.06)
+		var squeak := (sin(ph) + 0.4 * sin(ph * 2.01)) * 0.5
+		out[i] = (squeak * (0.6 + 0.4 * rng.randf()) + lp * 0.5) * env
+	return _normalise(out, 0.2)
 
 
 ## Dynamite: a hard crack, a heavy thump and a long roll back off the hills.

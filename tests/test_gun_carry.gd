@@ -62,7 +62,7 @@ func test_each_gun_has_its_carries() -> void:
 	check(pistol.rot.x < -20.0, "the pistol walks muzzle down (%.0f°)" % pistol.rot.x)
 	var rifle := GunCarry.new(&"rifle")
 	_settle(rifle, Vector2(1.0, 1.0), 2.0)
-	check(rifle.rot.x > 20.0 and rifle.rot.y > 20.0, "the rifle runs at the port, muzzle up and left (%s)" % rifle.rot)
+	check(rifle.rot.x > 12.0 and rifle.rot.y > 20.0, "the rifle runs at the port, muzzle up and left (%s)" % rifle.rot)
 	var shotgun := GunCarry.new(&"shotgun")
 	check_eq(shotgun.vec("run_rot"), rifle.vec("run_rot"), "the shotgun's carried as the rifle")
 

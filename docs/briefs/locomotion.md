@@ -98,6 +98,8 @@ stays cheap (#1911's motion step: 17 µs; perf_bench).
 
 ## Sessions
 
+(#1936, done: Sean's review of films A, B, C: weight in the base, 8-take footsteps with scuffs, cloth and leather, B's sprinting arms, C's sprint carry 35% nearer the walk's; films `experiments/locomotion/film_3_*.txt`. Next: Sean's eye, then any second pass.)
+
 1. **This one (#1927):** this brief; layers 1-5 first pass on the base; the arms' visibility dials;
    films A, B and C on the new base (B and C still phase 1's arms and guns); critic; Sean's eye on A.
 2. **Next:** Sean's word on A (and the jog key); layers 1-5 second pass (what the critic and Sean found:

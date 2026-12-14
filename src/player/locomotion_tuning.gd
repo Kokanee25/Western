@@ -65,7 +65,7 @@ static func current() -> LocomotionTuning:
 @export var surge_damping := 0.6
 ## A push off leaves the head back only this share as much (the body leans into it); a stop's carry
 ## is half at a walk, all of it from a run.
-@export var surge_push := 0.35
+@export var surge_push := 0.2
 @export var brake_nod := 0.08
 ## Stairs and slopes: from this rise over the way (m/m) the steps shorten, to `stair_step` (m: two
 ## treads) at `grade_full`, never quicker than `max_cadence` steps a second.
@@ -73,6 +73,27 @@ static func current() -> LocomotionTuning:
 @export var grade_full := 0.5
 @export var stair_step := 0.55
 @export var max_cadence := 3.6
+
+@export_group("Weight (#1936)")
+## A foot taking the weight: the head's drop on contact is this many times the step's thud (PlayerTuning
+## step_thud), on its own spring this share as quick as the landing's (lower: a longer compression) and
+## this much more damped (a gentler recovery, no rebound). The peak-to-peak bob is unchanged.
+@export var thud_mult := 1.3
+@export var foot_hz_mult := 0.8
+@export var foot_damping_add := 0.15
+## Setting off: the weight goes forward onto the front foot (the head drops this much, m/s kicked, and
+## pitches down a touch more: degrees per m/s of the push's pace) as the first step goes.
+@export var push_dip := 0.15
+## Easing to a stop: the last foot down takes the weight (m/s kicked, by the pace you braked from).
+@export var stop_dip := 0.8
+## A reversal or a strafe change carries the head on the old way (m per m/s² of the change, the most),
+## on the surge's spring.
+@export var lateral_carry := 0.0012
+@export var lateral_max := 0.014
+## Stepping up (a boardwalk's edge): the eyes' drop on the lift as the body takes the weight (m/s kicked
+## per m risen) and a slope's change gives the view a nod (degrees kicked per unit of grade change).
+@export var step_up_dip := 4.0
+@export var slope_nod := 14.0
 
 @export_group("Paces")
 ## The jog (no key of its own: the band between the walk and the run, docs/briefs/locomotion.md): the
@@ -128,8 +149,8 @@ static func current() -> LocomotionTuning:
 @export var arm_damping := 0.55
 ## The left arm is the lesser: its swing this share smaller and this share of a stride late (one
 ## stride = two steps), so the two aren't mirror images.
-@export var left_reach_less := 0.12
-@export var left_phase_late := 0.035
+@export var left_reach_less := 0.2
+@export var left_phase_late := 0.05
 ## The ends of the swing linger: 0 a plain sine, 1 a long hang at each end.
 @export_range(0.0, 1.0) var swing_ease := 0.35
 ## After a stop: how long (s) the swing takes to die away, and how long the last fist stays in sight
@@ -153,6 +174,24 @@ func arms_at(t: PlayerTuning, speed: float) -> float:
 	if speed <= jog_speed:
 		return lerpf(arms_walk, arms_jog, inverse_lerp(walk, jog_speed, speed))
 	return lerpf(arms_jog, arms_sprint, clampf(inverse_lerp(jog_speed, t.run_speed, speed), 0.0, 1.0))
+
+@export_group("Arms, the sprint's refinement (#1936)")
+## The forearm rolls through the stride (degrees each way, a quarter stride behind the swing), the elbow
+## stands out this far behind (m), the fist swings on an arc from the shoulder (m it rises towards either
+## end), and each fist's reach wanders by this share over a few strides (never the same twice, never
+## mirrored).
+@export var wrist_roll := 16.0
+@export var elbow_out := 0.03
+@export var swing_arc := 0.025
+@export var swing_vary := 0.15
+## The fingers: loosely curled (degrees at the knuckle, index to little; the fist opens this much at the
+## front of the swing and closes this much at the back), the index lead, per hand.
+@export var curl_index := 48.0
+@export var curl_middle := 62.0
+@export var curl_ring := 72.0
+@export var curl_little := 82.0
+@export var curl_open := 9.0
+@export var curl_close := 5.0
 
 @export_group("A gun in your hands")
 ## The torso's movement under the steady head carried to the gun (1 = all of it), and the twist's turn
