@@ -180,8 +180,9 @@ def s5():
     out.append(e("deer_head_front", "deer_head", [7.55, 2.6, 0.1], 0))
     # The house's Winchester on pegs over the back bar, between two sections' crests.
     out.append(e("rifle", "rifle_pegs", [0.1, 3.27, 6.9], 90, use="the bartender's gun, over the back bar"))
-    # Spittoons along the bar's front between the drinkers' places (3.4, 5.2, 7.4, 9.0, 10.6).
-    for i, z in enumerate([5.2, 6.4, 7.6, 8.8]):
+    # Spittoons along the bar's front between the drinkers' places (#1917: 4.6, 5.8, 7.0, 8.2, 9.4), clear
+    # of the two before the barkeep's posts (5.2, 8.8: where you stand to be served), one past each end.
+    for i, z in enumerate([4.0, 6.4, 7.6, 10.05]):
         out.append(e("spittoon_%d" % i, "spittoon", [BAR_X + 0.57, 0.0, z], 37 * i))
     # Hat and coat pegs by the way in (the cut corner): on the side street's wall's pier past its void
     # (z 0-2.44) and before the first window (3.54).
@@ -264,8 +265,10 @@ def s3():
 # Use points that now stand on a prop or by one that moved (Checks.people_fit leaves a use point's
 # `prop` out of its room).
 USE = {
-    "barman_a": {"at": [1.12, 0.95, 5.75]},
-    "barman_b": {"at": [1.12, 0.95, 8.75]},
+    # #1917: between the drinkers' places, so the man he serves stands between them; his reach as before
+    # the bar moved (0.32 m off the work boards' front, x 1.57: test_drink's glass within 1.6 m of him).
+    "barman_a": {"at": [1.25, 0.95, 5.2]},
+    "barman_b": {"at": [1.25, 0.95, 8.8]},
     "drinker_1": {"at": [3.39, 0.95, 4.6]},
     "drinker_2": {"at": [3.39, 0.95, 5.8]},
     "drinker_3": {"at": [3.39, 0.95, 7.0]},
