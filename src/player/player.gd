@@ -118,23 +118,56 @@ func _ready() -> void:
 
 
 var _step_n := 0
+## The footsteps' takes and their small differences, seeded (deterministic films and tests).
+var _step_rng := RandomNumberGenerator.new()
+var _step_take := -1
 
 
 ## Footfalls people can hear: running carries, walking a little, creeping crouched hardly at all.
-## One on each step the body takes (PlayerMotion), so the sound lands with the head's low.
+## One on each step the body takes (PlayerMotion), so the sound lands with the foot coming down (#1927,
+## layer 5): a different take each time, never the last one again; a stop's last foot set down softly,
+## or planted hard out of a jog or a run (a heel and the sole's scuff); a landing, both feet.
 func _footsteps() -> void:
-	if not motion.footfall:
+	var landing := motion.landed
+	if not motion.footfall and landing < 2.0:
 		return
+	var kind := motion.footfall_kind
 	var loud := (1.0 if is_crawling else 2.0) if is_crouching else (13.0 if is_running else 6.0)
+	if motion.footfall and kind == &"settle":
+		loud = minf(loud, 3.0)
+	elif motion.footfall and kind == &"plant":
+		loud = 6.0 if motion.plant < tuning.run_speed * 0.8 else 9.0
+	if landing >= 2.0:
+		loud = maxf(loud, 13.0 if landing > 4.0 else 6.0)
 	Events.noise.emit(global_position, loud, &"footsteps", self)
-	if GameAudio.enabled():
-		# The sound lab: on boards (any timber underfoot) a hollow knock, on the street's dirt a crunch.
-		_step_n += 1
-		var id := StringName("step_%s_%d" % [MenSounds.surface(self, global_position, [get_rid()]), _step_n % 4])
-		var db := -14.0 if is_crouching else (-4.0 if is_running else -9.0)
-		GameAudio.play(self, id, global_position, {"unit_size": 1.5, "max_db": 0.0, "walls": false, "delay": false,
-				"volume_db": db})
-		MenSounds.glass_under(self, global_position, db + 9.0)  # glass underfoot (C6)
+	if not GameAudio.enabled():
+		return
+	var surface := MenSounds.surface(self, global_position, [get_rid()])
+	var db := -14.0 if is_crouching else (-4.0 if is_running else -9.0)
+	if kind == &"settle":
+		db -= 6.0
+	elif kind == &"plant":
+		db = lerpf(-8.0, -3.0, clampf(motion.plant / tuning.run_speed, 0.0, 1.0))
+	if landing >= 2.0:
+		db = maxf(db, lerpf(-8.0, -1.0, clampf((landing - 2.0) / 4.0, 0.0, 1.0)))
+	_step_sound(surface, db, 1.0)
+	if kind == &"plant" and motion.footfall:
+		_step_sound(surface, db - 9.0, 1.3, 0.06)  # the sole's scuff as it takes the stop
+	if landing >= 2.0:
+		_step_sound(surface, db - 3.0, 0.95, 0.05)  # the other foot
+	MenSounds.glass_under(self, global_position, db + 9.0)  # glass underfoot (C6)
+
+
+## One take of a footstep on `surface` (never the last one again), a touch different in pitch and level.
+func _step_sound(surface: String, db: float, pitch: float, after := 0.0) -> void:
+	if _step_take < 0:
+		_step_rng.seed = 1927
+	_step_n += 1
+	_step_take = (maxi(_step_take, 0) + 1 + _step_rng.randi_range(0, 2)) % 4
+	var id := StringName("step_%s_%d" % [surface, _step_take])
+	GameAudio.play(self, id, global_position, {"unit_size": 1.5, "max_db": 0.0, "walls": false, "delay": false,
+			"volume_db": db + _step_rng.randf_range(-1.0, 1.0), "pitch": pitch * _step_rng.randf_range(0.96, 1.04),
+			"after": after})
 
 
 ## The camera at Settings.fov (#1851), and each gun's resting FOV with it (WeaponViewmodel eases the
@@ -952,12 +985,20 @@ func _set_collision_height(height: float, radius := -1.0) -> void:
 
 ## The eyes where the body carries them (PlayerMotion): steps, lean, dips, the crouch's spring.
 ## `falling` is how fast you were coming down before this frame's move (m/s).
+var _last_y := 0.0
+
 func _update_head(delta: float, falling: float) -> void:
 	var speed := get_horizontal_speed()
 	var grounded := is_on_floor()
 	var aiming := weapon != null and weapon.aiming
 	var winded := composure.winded if composure else 0.0
 	motion.crawling = is_crawling
+	# The ground's rise over the way you go (stairs, slopes), smoothed: the steps shorten on it.
+	var rose := global_position.y - _last_y
+	_last_y = global_position.y
+	var along := speed * delta
+	var g := clampf(rose / along, -1.5, 1.5) if grounded and along > 0.002 and absf(rose) < 0.5 else 0.0
+	motion.grade = lerpf(g, motion.grade, exp(-delta / 0.15))
 	motion.step(tuning, delta, global_basis.inverse() * velocity, grounded, is_crouching, aiming, winded, falling)
 	# Flat on the ground the body you see is under you, not round you: put away.
 	body.visible = not is_crawling
@@ -965,7 +1006,7 @@ func _update_head(delta: float, falling: float) -> void:
 	# The bob, lean and dips by the comfort setting `view_bob` (0: the eyes ride level; the gun's own
 	# ride on the steps stays, and the shot's line keeps the lean's pitch: WeaponViewmodel).
 	var bob := Settings.view_bob
-	head.position = Vector3(motion.head_pos.x * bob, _eye_height + motion.head_pos.y * bob, 0.0)
+	head.position = Vector3(motion.head_pos.x * bob, _eye_height + motion.head_pos.y * bob, motion.head_pos.z * bob)
 	if shove:
 		head.position += shove.view_offset()  # (the kick's lean back, lunge and jar, #1882: never scaled away)
 	# The lean's pitch (and a kick's look down) goes on top of yours by its change, so whoever else

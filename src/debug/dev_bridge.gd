@@ -22,7 +22,8 @@ const HELP := {
 	"key": "key NAME [SECONDS] -> a keyboard key down and up (E, F12, Ctrl+8, Ctrl+Backspace...: Godot's key names; the test keys are Ctrl + a letter or digit since #1868), as typed: for the keys no action names (the labs')",
 	"crawl": "crawl [on|off] -> down flat and crawl (as holding C), or back up when there's room; no word: on",
 	"press": "press ACTION [SECONDS] -> hold an input action (fire, aim, cock, reload, holster, jump, crouch_toggle, shout, weapon_revolver...) then let go",
-	"hold": "hold ACTION -> press without letting go (release lets go)",
+	"hold": "hold ACTION [STRENGTH] -> press without letting go (release lets go); STRENGTH 0..1 a part-pushed stick (a jog: move_forward 0.7 with run)",
+	"loco": "loco [DIAL VALUE] -> a locomotion dial (config/locomotion.tres, e.g. arms_jog 0) set for this run; no words: every dial",
 	"tend": "tend [PERSON] [SECONDS] -> press on a man's wound: crouch by him, look at where he bleeds and hold E (default 4 s; the nearest bleeding man within 3 m with none named). Answers his bleeding before and after",
 	"release": "release [ACTION] -> let go of a held action (all of them with none named)",
 	"shoot": "shoot [N] -> cock and fire the gun in hand N times (as the keys do)",
@@ -755,10 +756,25 @@ func _cmd_tend(a: Array) -> Dictionary:
 func _cmd_hold(a: Array) -> Dictionary:
 	if a.is_empty() or not InputMap.has_action(StringName(a[0])):
 		return {"ok": false, "error": "no action"}
-	_act(true, StringName(a[0]))
+	_act(true, StringName(a[0]), clampf(float(a[1]), 0.0, 1.0) if a.size() > 1 else 1.0)
 	_held[StringName(a[0])] = true
 	await _settle()
 	return {"holding": _held.keys().map(func(k): return String(k))}
+
+
+## A locomotion dial for this run (#1927: film A hides the arms with `loco arms_walk 0` and its kin).
+func _cmd_loco(a: Array) -> Dictionary:
+	var k := LocomotionTuning.current()
+	if a.size() < 2:
+		var all := {}
+		for p in k.get_property_list():
+			if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				all[p.name] = k.get(p.name)
+		return all
+	if not (a[0] in k):
+		return {"ok": false, "error": "no dial %s" % a[0]}
+	k.set(a[0], float(a[1]))
+	return {"ok": true, a[0]: k.get(a[0])}
 
 
 func _cmd_release(a: Array) -> Dictionary:
@@ -1958,11 +1974,11 @@ func _bearing(rel: Vector3) -> String:
 
 ## Press or let go of an action as a key would: through the input events (Input.action_press
 ## from a physics callback isn't "just pressed" to the guns, which read their keys in _process).
-func _act(down: bool, action: StringName) -> void:
+func _act(down: bool, action: StringName, strength := 1.0) -> void:
 	var ev := InputEventAction.new()
 	ev.action = action
 	ev.pressed = down
-	ev.strength = 1.0 if down else 0.0
+	ev.strength = strength if down else 0.0
 	Input.parse_input_event(ev)
 
 

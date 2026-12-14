@@ -30,6 +30,14 @@ var hand_turn := Vector2.ZERO
 var push_out := 0.0
 ## True on the frame a foot comes down.
 var footfall := false
+## What that footfall was (#1927, layer 5): &"step" in stride, &"settle" the trailing foot set down
+## as you stop (a stop ends on a foot), &"plant" a stop from a jog or more (the braking foot).
+var footfall_kind := &"step"
+## The pace a plant braked from (m/s; 0 on any other frame).
+var plant := 0.0
+## The ground's rise over the way you go (m per m, + up): stairs and slopes. The Player sets it
+## each frame from how far you rose; steps go shorter on it (layer 5).
+var grade := 0.0
 ## The last landing's fall speed (m/s, for tests and the bridge).
 var last_landing := 0.0
 ## This frame's landing's fall speed (m/s; 0 on any other frame): the gun's jolt (GunCarry).
@@ -51,6 +59,19 @@ var _last_velocity := Vector3.ZERO
 var _breath := 0.0
 ## The eyes still below where a step up put them (m, negative), easing back.
 var _step_lag := 0.0
+## The gait's strength (0 still .. 1 walking or faster), eased down so a stop's last step plays out.
+var _gait := 0.0
+## The fastest you've been lately (m/s, falling off over a second or so): what a stop braked from.
+var _recent := 0.0
+## The head carried on ahead by a stop, back by a push off (m, + back): its inertia (layer 4).
+var _surge := Spring.new()
+## Stood still on a foot: the next step from here is a setting off.
+var _still := true
+var _last_speed := 0.0
+## Braking hard from a jog or more, and whether this stop's plant has come down yet.
+var _braking := false
+var _planted := false
+var _aim_k := 1.0
 
 
 ## A damped spring (natural frequency in Hz, damping ratio 1 = no overshoot) for one number.
@@ -108,26 +129,77 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	var flat := Vector2(local_velocity.x, local_velocity.z)
 	var speed := flat.length()
 	var walk := maxf(t.walk_speed, 0.01)
-	# Steps: a footfall each time the count passes a whole number.
+	var k := loco
+	_recent = maxf(speed, _recent - delta * k.brake_memory)
+	# Braking hard out of a jog or a run: the next foot down is the plant (once a stop).
+	var slowing := (_last_speed - speed) / maxf(delta, 0.001)
+	_last_speed = speed
+	if slowing > k.plant_brake and _recent > k.plant_from and on_floor:
+		_braking = true
+	elif slowing < 0.5 and speed > 0.2:
+		_braking = false
+		_planted = false
+	# Steps (layer 2): a footfall each time the count passes a whole number, by the ground covered.
 	footfall = false
-	if on_floor and speed > 0.2:
+	footfall_kind = &"step"
+	plant = 0.0
+	var moving := on_floor and speed > 0.2
+	if moving:
+		if _still:
+			# Setting off from still: the first step is a short one, its foot down part of a step on.
+			_still = false
+			steps = floorf(steps) + k.first_step
 		var before := steps
-		steps += speed * delta / maxf(step_length(t, speed, crouching, crawling), 0.05)
+		steps += speed * delta / _step_on_grade(k, step_length(t, speed, crouching, crawling), speed)
 		footfall = floorf(steps) > floorf(before)
+		if footfall and _braking and not _planted:
+			_planted = true
+			footfall_kind = &"plant"
+			plant = _recent
+	elif on_floor:
+		# Stopping (#1927): the step you were in finishes, the trailing foot coming down beside the other,
+		# so a stop ends on a foot instead of freezing mid-stride; barely begun, it's taken back instead.
+		var ph := fposmod(steps, 1.0)
+		if ph > k.settle_back:
+			var before := steps
+			steps = minf(steps + k.settle_rate * delta, floorf(steps) + 1.0)
+			if floorf(steps) > floorf(before):
+				footfall = true
+				footfall_kind = &"settle"
+				if _braking and not _planted:
+					_planted = true
+					footfall_kind = &"plant"
+					plant = _recent
+		elif ph > 0.0:
+			steps = maxf(steps - k.settle_rate * delta, floorf(steps))
+		if fposmod(steps, 1.0) == 0.0 and _gait < 0.05:
+			_still = true
 	var phase := fposmod(steps, 1.0)
 	var run_k := clampf(inverse_lerp(t.walk_speed, t.run_speed, speed), 0.0, 1.0)
 	var strength := clampf(speed / walk, 0.0, 1.0) if on_floor else 0.0
 	if crouching:
 		strength *= t.bob_crouch
+	# The gait's strength comes up with the pace and goes down over the last step, not at once.
+	_gait = strength if strength >= _gait else lerpf(strength, _gait, exp(-delta / maxf(k.gait_fade_s, 0.01)))
+	if not on_floor:
+		_gait = 0.0
+	strength = _gait
 	var amp := lerpf(t.bob_walk, t.bob_run, run_k) * strength
-	# Low on the heel strike (phase 0), high over the planted foot; sharp makes the low a jolt.
-	var s := absf(sin(PI * phase))
-	var shape := lerpf(s * s, s, t.bob_sharpness)
-	var bob := 2.0 * amp * (shape - lerpf(0.5, 2.0 / PI, t.bob_sharpness))
-	var side := sin(PI * steps) * t.bob_side * strength * lerpf(1.0, 1.4, run_k)
-	# The weight landing on each foot drops the head a little more; a landing a lot more.
+	# The head's path over a step (layer 3): each footfall's contact shape, not a rectified sine. Walking
+	# the body is lowest just after the heel strikes and highest over the planted foot; running, lowest
+	# mid-stance a moment after the foot lands and highest in flight. Sharpness makes the fall into
+	# the low quicker than the rise out of it (a compression, then a slower recovery).
+	var sharp := t.bob_sharpness * lerpf(1.0, 0.5, run_k)  # (the run's flight evens it out)
+	var bob := amp * lerpf(_contact(phase, k.walk_low, k.walk_high, sharp),
+			_contact(phase, k.run_low, k.run_high, sharp), run_k)
+	# Over the planted foot once a stride: less at a run (the feet land nearer the line).
+	var side := sin(PI * steps) * t.bob_side * strength * lerpf(1.0, k.run_side, run_k)
+	# The weight landing on each foot drops the head a little more; a landing a lot more; a plant
+	# (braking out of a jog or a run) by how hard you were going.
 	if footfall:
 		_dip.kick(-t.step_thud * strength * lerpf(1.0, 1.6, run_k) * loco.head_keeps_bob)
+		if plant > 0.0:
+			_dip.kick(-t.step_thud * k.plant_dip * clampf(plant / maxf(t.run_speed, 0.01), 0.0, 1.0))
 	landed = 0.0
 	if on_floor and not _was_on_floor and fall_speed > 0.5:
 		last_landing = fall_speed
@@ -146,18 +218,28 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	var heave := sin(_breath * TAU) * t.breath_heave * winded
 	_step_lag *= exp(-delta * t.step_ease)
 	# The steady head (#1911): it keeps only part of the stride; the rest is the body moving under it.
-	head_pos = Vector3(side * loco.head_keeps_side, bob * loco.head_keeps_bob + dip + heave + _step_lag, 0.0)
-	# Lean: roll into a strafe and into a turn (turning right at speed, he leans right); pitch into
-	# a push off and back against a stop.
+	# Inertia (layer 4): a stop carries the head on a few cm and a push off leaves it back, on a spring
+	# that comes back past once and settles.
 	var accel := (local_velocity - _last_velocity) / maxf(delta, 0.001)
 	_last_velocity = local_velocity
+	var a_fwd := -accel.z if on_floor else 0.0  # + speeding up forward, - braking
+	var push := a_fwd * k.surge * (k.surge_push if a_fwd > 0.0 else lerpf(0.5, 1.0, clampf(_recent / maxf(t.run_speed, 0.01), 0.0, 1.0)))
+	var surge := _surge.step(clampf(push, -k.surge_max, k.surge_max), delta, k.surge_hz, k.surge_damping)
+	head_pos = Vector3(side * loco.head_keeps_side, bob * loco.head_keeps_bob + dip + heave + _step_lag, surge)
+	# Lean: roll into a strafe and into a turn (turning right at speed, he leans right); pitch down a
+	# touch into a push off, and a nod as a stop brakes you (the head's weight going on), then back.
 	var yaw_rate := _look.x / maxf(delta, 0.001) if on_floor else 0.0
 	var turn := clampf(yaw_rate / 180.0, -2.0, 2.0) * clampf(speed / maxf(t.run_speed, 0.01), 0.0, 1.0)
 	var stride_roll := sin(PI * steps) * t.bob_roll * strength
 	var roll_target := -local_velocity.x * t.strafe_lean - turn * t.turn_lean \
 			+ stride_roll * loco.head_keeps_roll
-	var tilt_target := clampf(accel.z * t.accel_tilt, -t.tilt_max, t.tilt_max) if on_floor else 0.0
-	var aim_k := t.aim_motion if aiming else 1.0
+	var tilt_target := 0.0
+	if on_floor:
+		tilt_target = clampf(-a_fwd * t.accel_tilt if a_fwd > 0.0 else a_fwd * k.brake_nod, -t.tilt_max, t.tilt_max)
+	# On the sights the body's motion shrinks to aim_motion: eased over a moment, never at once (#1927:
+	# raised mid-stride, the instant switch jumped the gun ~5 cm in a frame).
+	_aim_k = move_toward(_aim_k, t.aim_motion if aiming else 1.0, delta / 0.1)
+	var aim_k := _aim_k
 	torso.step(loco, delta, steps, on_floor and speed > 0.2, run_k, strength, -accel.z, yaw_rate, footfall,
 			Vector2(side * (1.0 - loco.head_keeps_side), bob * (1.0 - loco.head_keeps_bob)),
 			stride_roll * (1.0 - loco.head_keeps_roll))
@@ -175,6 +257,26 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	hand_turn = (Vector2(hx, hy) - Vector2(torso.twist * loco.gun_twist, 0.0)) * aim_k
 	hand_pos = (Vector3(side * t.hand_bob, (bob + dip) * t.hand_bob, hz) + torso.chest * loco.gun_rides_torso) * aim_k \
 			+ Vector3(0.0, 0.0, -push_out)
+
+
+## Up or down stairs and slopes the steps go shorter (a tread or two each), never quicker than a
+## sprint's cadence.
+func _step_on_grade(k: LocomotionTuning, length: float, speed: float) -> float:
+	var g := clampf((absf(grade) - k.grade_from) / maxf(k.grade_full - k.grade_from, 0.01), 0.0, 1.0)
+	if g <= 0.0:
+		return length
+	return maxf(lerpf(length, minf(k.stair_step, length), g), speed / maxf(k.max_cadence, 0.1))
+
+
+## The head's height over a step (-1 low .. 1 high) at `phase` (0 the footfall): lowest at `low`, highest
+## at `high` (shares of a step), a half-cosine up from the low and down into it; `sharp` 0..1 makes
+## the way down into the low quicker at its end (the weight taken), smooth at both ends either way.
+static func _contact(phase: float, low: float, high: float, sharp: float) -> float:
+	var rise := fposmod(high - low, 1.0)
+	var u := fposmod(phase - low, 1.0)
+	if u < rise:
+		return -cos(PI * u / maxf(rise, 0.01))
+	return cos(PI * pow((u - rise) / maxf(1.0 - rise, 0.01), 1.0 + sharp))
 
 
 func describe() -> String:
