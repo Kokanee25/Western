@@ -1,0 +1,80 @@
+{"command": "@start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley,--mission=no_justice_cabin", "reply": "game up (pid 860, port 8737)", "secs": 91.2}
+{"command": "wait 3", "reply": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 3.07}", "secs": 128.2}
+{"command": "walk -443.0 2021.45", "reply": "{\"arrived\": true, \"at\": [-443.0, 86.0, 2021.43], \"carrying\": false, \"cmd\": \"walk -443.0 2021.45\", \"crouching\": false, \"facing\": 180.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 6.3, \"walked_m\": 7.9}", "secs": 38.4}
+{"command": "look -443.0 87.25 2023", "reply": "{\"cmd\": \"look -443.0 87.25 2023\", \"facing\": 180.0, \"ok\": true, \"pitch\": -14.2, \"t\": 6.38}", "secs": 0.7}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 7.93}", "secs": 15.5}
+{"command": "screenshot /job/out/a0_the_door.png", "reply": "{\"cmd\": \"screenshot /job/out/a0_the_door.png\", \"ok\": true, \"path\": \"/job/out/a0_the_door.png\", \"size\": [1280, 720], \"t\": 8.02}", "secs": 1.0}
+{"command": "kick", "reply": "{\"cmd\": \"kick\", \"did\": \"you kicked the door: it gave (barely)\", \"ok\": true, \"t\": 8.43}", "secs": 4.6}
+{"command": "wait 0.4", "reply": "{\"cmd\": \"wait 0.4\", \"ok\": true, \"t\": 8.9}", "secs": 4.6}
+{"command": "read frame", "reply": "{\"cmd\": \"read frame\", \"frame\": {\"clock\": \"12:36\", \"draw_calls\": 1103.0, \"drawn\": 269, \"fps\": 3.0, \"frame_ms\": 333.3, \"nodes\": 80354.0, \"physics_ms\": 14.68, \"process_ms\": 2.77, \"render_cpu_ms\": 2.68, \"ticks\": 2.0}, \"ok\": true, \"t\": 8.97}", "secs": 0.7}
+{"command": "wait 1.6", "reply": "{\"cmd\": \"wait 1.6\", \"ok\": true, \"t\": 10.63}", "secs": 16.3}
+{"command": "screenshot /job/out/a1_first_kick.png", "reply": "{\"cmd\": \"screenshot /job/out/a1_first_kick.png\", \"ok\": true, \"path\": \"/job/out/a1_first_kick.png\", \"size\": [1280, 720], \"t\": 10.72}", "secs": 1.0}
+{"command": "walk -443.0 2021.45", "reply": "{\"arrived\": true, \"at\": [-443.0, 86.0, 2021.39], \"carrying\": false, \"cmd\": \"walk -443.0 2021.45\", \"crouching\": false, \"facing\": 180.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 10.93, \"walked_m\": 0.0}", "secs": 2.2}
+{"command": "look -443.0 87.25 2023", "reply": "{\"cmd\": \"look -443.0 87.25 2023\", \"facing\": 180.0, \"ok\": true, \"pitch\": -13.6, \"t\": 11.02}", "secs": 0.6}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 12.07}", "secs": 9.9}
+{"command": "slow 0.25", "reply": "{\"cmd\": \"slow 0.25\", \"ok\": true, \"t\": 12.13, \"time_scale\": 0.25}", "secs": 0.6}
+{"command": "wait 0.3", "reply": "{\"cmd\": \"wait 0.3\", \"ok\": true, \"t\": 12.5}", "secs": 3.4}
+{"command": "kick", "reply": "{\"cmd\": \"kick\", \"did\": \"you kicked at nothing: a miss (nothing within reach)\", \"ok\": true, \"t\": 14.03}", "secs": 15.0}
+{"command": "wait 6", "reply": "{\"cmd\": \"wait 6\", \"ok\": true, \"t\": 20.1}", "secs": 61.0}
+{"command": "slow 1", "reply": "{\"cmd\": \"slow 1\", \"ok\": true, \"t\": 20.17, \"time_scale\": 1.0}", "secs": 0.7}
+{"command": "screenshot /job/out/b2_second_quarter_speed.png", "reply": "{\"cmd\": \"screenshot /job/out/b2_second_quarter_speed.png\", \"ok\": true, \"path\": \"/job/out/b2_second_quarter_speed.png\", \"size\": [1280, 720], \"t\": 20.25}", "secs": 1.0}
+{"command": "walk -443.0 2021.45", "reply": "{\"arrived\": true, \"at\": [-443.0, 86.0, 2021.53], \"carrying\": false, \"cmd\": \"walk -443.0 2021.45\", \"crouching\": false, \"facing\": 180.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 20.47, \"walked_m\": 0.0}", "secs": 2.3}
+{"command": "look -443.0 87.25 2023", "reply": "{\"cmd\": \"look -443.0 87.25 2023\", \"facing\": 180.0, \"ok\": true, \"pitch\": -14.9, \"t\": 20.55}", "secs": 0.7}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 21.6}", "secs": 10.9}
+{"command": "camera -442.05 87.05 2021.85 -443.0 87.0 2022.45 55", "reply": "{\"at\": [-442.05, 87.05, 2021.85], \"camera\": \"free\", \"cmd\": \"camera -442.05 87.05 2021.85 -443.0 87.0 2022.45 55\", \"looking\": [-0.84, -0.04, 0.53], \"ok\": true, \"t\": 21.67}", "secs": 0.7}
+{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 22.53}", "secs": 9.9}
+{"command": "slow 0.25", "reply": "{\"cmd\": \"slow 0.25\", \"ok\": true, \"t\": 22.6, \"time_scale\": 0.25}", "secs": 0.8}
+{"command": "kick", "reply": "{\"cmd\": \"kick\", \"did\": \"you kicked the door: it gave (it's going)\", \"ok\": true, \"t\": 24.13}", "secs": 17.7}
+{"command": "wait 6", "reply": "{\"cmd\": \"wait 6\", \"ok\": true, \"t\": 30.2}", "secs": 69.8}
+{"command": "slow 1", "reply": "{\"cmd\": \"slow 1\", \"ok\": true, \"t\": 30.27, \"time_scale\": 1.0}", "secs": 0.8}
+{"command": "screenshot /job/out/c3_third_from_beside.png", "reply": "{\"cmd\": \"screenshot /job/out/c3_third_from_beside.png\", \"ok\": true, \"path\": \"/job/out/c3_third_from_beside.png\", \"size\": [1280, 720], \"t\": 30.35}", "secs": 1.2}
+{"command": "wait 0.5", "reply": "{\"cmd\": \"wait 0.5\", \"ok\": true, \"t\": 30.9}", "secs": 6.6}
+{"command": "camera -443.0 87.3 2021.85 -443.0 87.2 2022.5 50", "reply": "{\"at\": [-443.0, 87.3, 2021.85], \"camera\": \"free\", \"cmd\": \"camera -443.0 87.3 2021.85 -443.0 87.2 2022.5 50\", \"looking\": [0.0, -0.15, 0.99], \"ok\": true, \"t\": 30.97}", "secs": 0.8}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 33.53}", "secs": 34.4}
+{"command": "screenshot /job/out/d3_the_damage_close.png", "reply": "{\"cmd\": \"screenshot /job/out/d3_the_damage_close.png\", \"ok\": true, \"path\": \"/job/out/d3_the_damage_close.png\", \"size\": [1280, 720], \"t\": 33.62}", "secs": 1.3}
+{"command": "camera -442.95 87.15 2022.2 -442.95 87.1 2022.5 40", "reply": "{\"at\": [-442.95, 87.15, 2022.2], \"camera\": \"free\", \"cmd\": \"camera -442.95 87.15 2022.2 -442.95 87.1 2022.5 40\", \"looking\": [0.0, -0.16, 0.99], \"ok\": true, \"t\": 33.67}", "secs": 0.8}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 36.23}", "secs": 45.0}
+{"command": "screenshot /job/out/d3_macro.png", "reply": "{\"cmd\": \"screenshot /job/out/d3_macro.png\", \"ok\": true, \"path\": \"/job/out/d3_macro.png\", \"size\": [1280, 720], \"t\": 36.32}", "secs": 1.7}
+{"command": "camera player", "reply": "{\"camera\": \"player\", \"cmd\": \"camera player\", \"ok\": true, \"t\": 36.37}", "secs": 1.1}
+{"command": "walk -443.0 2021.45", "reply": "{\"arrived\": true, \"at\": [-443.0, 86.0, 2021.51], \"carrying\": false, \"cmd\": \"walk -443.0 2021.45\", \"crouching\": false, \"facing\": 180.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 36.6, \"walked_m\": 0.0}", "secs": 2.3}
+{"command": "look -443.0 87.25 2023", "reply": "{\"cmd\": \"look -443.0 87.25 2023\", \"facing\": 180.0, \"ok\": true, \"pitch\": -14.7, \"t\": 36.68}", "secs": 0.7}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 37.73}", "secs": 10.9}
+{"command": "kick", "reply": "{\"cmd\": \"kick\", \"did\": \"you kicked the door: it gave (it's going)\", \"ok\": true, \"t\": 38.17}", "secs": 4.5}
+{"command": "wait 0.4", "reply": "{\"cmd\": \"wait 0.4\", \"ok\": true, \"t\": 38.63}", "secs": 4.8}
+{"command": "read frame", "reply": "{\"cmd\": \"read frame\", \"frame\": {\"clock\": \"12:36\", \"draw_calls\": 1102.0, \"drawn\": 1161, \"fps\": 3.0, \"frame_ms\": 333.3, \"nodes\": 80368.0, \"physics_ms\": 14.26, \"process_ms\": 3.11, \"render_cpu_ms\": 2.6, \"ticks\": 2.0}, \"ok\": true, \"t\": 38.7}", "secs": 0.7}
+{"command": "wait 2", "reply": "{\"cmd\": \"wait 2\", \"ok\": true, \"t\": 40.77}", "secs": 21.0}
+{"command": "screenshot /job/out/e4_fourth.png", "reply": "{\"cmd\": \"screenshot /job/out/e4_fourth.png\", \"ok\": true, \"path\": \"/job/out/e4_fourth.png\", \"size\": [1280, 720], \"t\": 40.85}", "secs": 1.0}
+{"command": "walk -443.0 2021.45", "reply": "{\"arrived\": true, \"at\": [-443.0, 86.0, 2021.49], \"carrying\": false, \"cmd\": \"walk -443.0 2021.45\", \"crouching\": false, \"facing\": 180.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 41.07, \"walked_m\": 0.0}", "secs": 2.3}
+{"command": "look -443.0 87.25 2023", "reply": "{\"cmd\": \"look -443.0 87.25 2023\", \"facing\": 180.0, \"ok\": true, \"pitch\": -14.5, \"t\": 41.15}", "secs": 0.7}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 42.2}", "secs": 10.9}
+{"command": "camera -441.6 87.55 2020.9 -443.0 87.0 2023.2 60", "reply": "{\"at\": [-441.6, 87.55, 2020.9], \"camera\": \"free\", \"cmd\": \"camera -441.6 87.55 2020.9 -443.0 87.0 2023.2 60\", \"looking\": [-0.51, -0.2, 0.84], \"ok\": true, \"t\": 42.27}", "secs": 0.7}
+{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 43.13}", "secs": 8.9}
+{"command": "slow 0.5", "reply": "{\"cmd\": \"slow 0.5\", \"ok\": true, \"t\": 43.2, \"time_scale\": 0.5}", "secs": 0.7}
+{"command": "kick", "reply": "{\"cmd\": \"kick\", \"did\": \"you kicked the door: it gave (near gone)\", \"ok\": true, \"t\": 44.0}", "secs": 8.3}
+{"command": "wait 0.2", "reply": "{\"cmd\": \"wait 0.2\", \"ok\": true, \"t\": 44.27}", "secs": 2.8}
+{"command": "read frame", "reply": "{\"cmd\": \"read frame\", \"frame\": {\"clock\": \"12:36\", \"draw_calls\": 1166.0, \"drawn\": 1330, \"fps\": 3.0, \"frame_ms\": 333.3, \"nodes\": 80380.0, \"physics_ms\": 13.92, \"process_ms\": 3.0, \"render_cpu_ms\": 2.56, \"ticks\": 2.0}, \"ok\": true, \"t\": 44.33}", "secs": 0.7}
+{"command": "wait 5", "reply": "{\"cmd\": \"wait 5\", \"ok\": true, \"t\": 49.4}", "secs": 52.3}
+{"command": "slow 1", "reply": "{\"cmd\": \"slow 1\", \"ok\": true, \"t\": 49.47, \"time_scale\": 1.0}", "secs": 0.7}
+{"command": "screenshot /job/out/e5_fifth.png", "reply": "{\"cmd\": \"screenshot /job/out/e5_fifth.png\", \"ok\": true, \"path\": \"/job/out/e5_fifth.png\", \"size\": [1280, 720], \"t\": 49.55}", "secs": 1.0}
+{"command": "camera player", "reply": "{\"camera\": \"player\", \"cmd\": \"camera player\", \"ok\": true, \"t\": 49.6}", "secs": 0.6}
+{"command": "walk -443.0 2021.45", "reply": "{\"arrived\": true, \"at\": [-443.0, 86.0, 2021.48], \"carrying\": false, \"cmd\": \"walk -443.0 2021.45\", \"crouching\": false, \"facing\": 180.0, \"legs\": 1, \"ok\": true, \"slowed\": \"\", \"t\": 49.83, \"walked_m\": 0.0}", "secs": 2.4}
+{"command": "look -443.0 87.25 2023", "reply": "{\"cmd\": \"look -443.0 87.25 2023\", \"facing\": 180.0, \"ok\": true, \"pitch\": -14.4, \"t\": 49.92}", "secs": 0.7}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 50.97}", "secs": 11.0}
+{"command": "camera -441.6 87.55 2020.9 -443.0 87.0 2023.2 60", "reply": "{\"at\": [-441.6, 87.55, 2020.9], \"camera\": \"free\", \"cmd\": \"camera -441.6 87.55 2020.9 -443.0 87.0 2023.2 60\", \"looking\": [-0.51, -0.2, 0.84], \"ok\": true, \"t\": 51.03}", "secs": 0.7}
+{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 51.9}", "secs": 8.9}
+{"command": "slow 0.5", "reply": "{\"cmd\": \"slow 0.5\", \"ok\": true, \"t\": 51.97, \"time_scale\": 0.5}", "secs": 0.7}
+{"command": "kick", "reply": "{\"cmd\": \"kick\", \"did\": \"you kicked the door: it gave (near gone)\", \"ok\": true, \"t\": 52.77}", "secs": 8.3}
+{"command": "wait 0.2", "reply": "{\"cmd\": \"wait 0.2\", \"ok\": true, \"t\": 53.03}", "secs": 2.8}
+{"command": "read frame", "reply": "{\"cmd\": \"read frame\", \"frame\": {\"clock\": \"12:36\", \"draw_calls\": 1161.0, \"drawn\": 1593, \"fps\": 3.0, \"frame_ms\": 333.3, \"nodes\": 80379.0, \"physics_ms\": 14.2, \"process_ms\": 2.63, \"render_cpu_ms\": 2.68, \"ticks\": 2.0}, \"ok\": true, \"t\": 53.1}", "secs": 0.7}
+{"command": "wait 5", "reply": "{\"cmd\": \"wait 5\", \"ok\": true, \"t\": 58.17}", "secs": 52.1}
+{"command": "slow 1", "reply": "{\"cmd\": \"slow 1\", \"ok\": true, \"t\": 58.23, \"time_scale\": 1.0}", "secs": 0.7}
+{"command": "screenshot /job/out/e6_sixth.png", "reply": "{\"cmd\": \"screenshot /job/out/e6_sixth.png\", \"ok\": true, \"path\": \"/job/out/e6_sixth.png\", \"size\": [1280, 720], \"t\": 58.32}", "secs": 1.0}
+{"command": "camera -443.0 87.6 2020.6 -443.0 86.9 2023.5 60", "reply": "{\"at\": [-443.0, 87.6, 2020.6], \"camera\": \"free\", \"cmd\": \"camera -443.0 87.6 2020.6 -443.0 86.9 2023.5 60\", \"looking\": [0.0, -0.23, 0.97], \"ok\": true, \"t\": 58.37}", "secs": 0.6}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 60.93}", "secs": 27.8}
+{"command": "screenshot /job/out/e7_the_break_wide.png", "reply": "{\"cmd\": \"screenshot /job/out/e7_the_break_wide.png\", \"ok\": true, \"path\": \"/job/out/e7_the_break_wide.png\", \"size\": [1280, 720], \"t\": 61.02}", "secs": 1.1}
+{"command": "camera player", "reply": "{\"camera\": \"player\", \"cmd\": \"camera player\", \"ok\": true, \"t\": 61.07}", "secs": 0.7}
+{"command": "look -443.0 87.0 2023.5", "reply": "{\"cmd\": \"look -443.0 87.0 2023.5\", \"facing\": 180.0, \"ok\": true, \"pitch\": -17.6, \"t\": 61.15}", "secs": 0.7}
+{"command": "wait 2", "reply": "{\"cmd\": \"wait 2\", \"ok\": true, \"t\": 63.2}", "secs": 21.0}
+{"command": "screenshot /job/out/e8_through_it.png", "reply": "{\"cmd\": \"screenshot /job/out/e8_through_it.png\", \"ok\": true, \"path\": \"/job/out/e8_through_it.png\", \"size\": [1280, 720], \"t\": 63.28}", "secs": 1.0}
+{"command": "@stop", "reply": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 63.37}", "secs": 6.4}
+{"command": "@encode /job/out/frames /job/out/door_kick_1921c.mp4 30", "reply": "{\"encoded\": \"/job/out/door_kick_1921c.mp4\", \"ok\": true, \"error\": \"\"}", "secs": 31.8}
