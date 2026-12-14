@@ -1,0 +1,305 @@
+pod: 0s packages
+pod: 9s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 550.144.03, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-eglcore.so.550.144.03
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.550.144.03
+libnvidia-glsi.so.550.144.03
+libnvidia-glvkspirv.so.550.144.03
+libnvidia-gpucomp.so.550.144.03
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.550.144.03
+libnvidia-pkcs11.so.550.144.03
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.550.144.03
+libnvidia-tls.so.550.144.03
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+## cpu
+112
+model name	: AMD EPYC 7453 28-Core Processor
+pod: 10s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 12s screen :42 up
+pod: 12s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 18s the request
+> @start --size=1280x720 --fps=60 --movie=/job/out/frames/f.png --game-args=--world=valley,--no-folk,--crash-watch=120  (54.1 s)
+game up (pid 821, port 8737)
+> loco arms_walk 0  (62.6 s)
+{"arms_walk": 0.0, "cmd": "loco arms_walk 0", "ok": true, "t": 0.05}
+> loco arms_jog 0  (6.7 s)
+{"arms_jog": 0.0, "cmd": "loco arms_jog 0", "ok": true, "t": 0.08}
+> loco arms_sprint 0  (0.2 s)
+{"arms_sprint": 0.0, "cmd": "loco arms_sprint 0", "ok": true, "t": 0.1}
+> weapon none  (31.1 s)
+{"cmd": "weapon none", "ok": true, "t": 0.93, "weapon": "revolver put away, 5 loaded, 24 on the belt, hammer down"}
+> time 10  (2.1 s)
+{"clock": "10:00", "cmd": "time 10", "ok": true, "t": 1.0}
+> goto -4 0.6 -2.6 90  (1.9 s)
+{"at": [-4.0, 0.6, -2.6], "cmd": "goto -4 0.6 -2.6 90", "facing": 90.0, "ok": true, "t": 1.05}
+> wait 1.0  (29.5 s)
+{"cmd": "wait 1.0", "ok": true, "t": 2.07}
+> hold move_forward  (2.5 s)
+{"cmd": "hold move_forward", "holding": ["move_forward"], "ok": true, "t": 2.15}
+> wait 2.2  (66.2 s)
+{"cmd": "wait 2.2", "ok": true, "t": 4.38}
+> release move_forward  (2.5 s)
+{"cmd": "release move_forward", "holding": [], "ok": true, "t": 4.47}
+> wait 1.2  (37.5 s)
+{"cmd": "wait 1.2", "ok": true, "t": 5.7}
+> hold move_forward  (2.6 s)
+{"cmd": "hold move_forward", "holding": ["move_forward"], "ok": true, "t": 5.78}
+> wait 1.0  (31.5 s)
+{"cmd": "wait 1.0", "ok": true, "t": 6.82}
+> hold run  (2.6 s)
+{"cmd": "hold run", "holding": ["move_forward", "run"], "ok": true, "t": 6.9}
+> hold move_forward 0.7  (2.6 s)
+{"cmd": "hold move_forward 0.7", "holding": ["move_forward", "run"], "ok": true, "t": 6.98}
+> wait 2.2  (66.1 s)
+{"cmd": "wait 2.2", "ok": true, "t": 9.22}
+> hold move_forward  (2.4 s)
+{"cmd": "hold move_forward", "holding": ["move_forward", "run"], "ok": true, "t": 9.3}
+> wait 2.4  (68.0 s)
+{"cmd": "wait 2.4", "ok": true, "t": 11.73}
+> release run  (2.2 s)
+{"cmd": "release run", "holding": ["move_forward"], "ok": true, "t": 11.82}
+> release move_forward  (2.3 s)
+{"cmd": "release move_forward", "holding": [], "ok": true, "t": 11.9}
+> wait 1.4  (41.7 s)
+{"cmd": "wait 1.4", "ok": true, "t": 13.33}
+> hold move_forward  (2.3 s)
+{"cmd": "hold move_forward", "holding": ["move_forward"], "ok": true, "t": 13.42}
+> wait 1.0  (29.2 s)
+{"cmd": "wait 1.0", "ok": true, "t": 14.45}
+> release move_forward  (2.4 s)
+{"cmd": "release move_forward", "holding": [], "ok": true, "t": 14.53}
+> hold move_back  (2.5 s)
+{"cmd": "hold move_back", "holding": ["move_back"], "ok": true, "t": 14.62}
+> wait 0.9  (26.4 s)
+{"cmd": "wait 0.9", "ok": true, "t": 15.55}
+> release move_back  (2.3 s)
+{"cmd": "release move_back", "holding": [], "ok": true, "t": 15.63}
+> hold move_left  (2.3 s)
+{"cmd": "hold move_left", "holding": ["move_left"], "ok": true, "t": 15.72}
+> wait 0.6  (17.5 s)
+{"cmd": "wait 0.6", "ok": true, "t": 16.35}
+> release move_left  (2.4 s)
+{"cmd": "release move_left", "holding": [], "ok": true, "t": 16.43}
+> hold move_right  (2.4 s)
+{"cmd": "hold move_right", "holding": ["move_right"], "ok": true, "t": 16.52}
+> wait 0.6  (18.0 s)
+{"cmd": "wait 0.6", "ok": true, "t": 17.15}
+> release move_right  (2.4 s)
+{"cmd": "release move_right", "holding": [], "ok": true, "t": 17.23}
+> wait 0.5  (15.0 s)
+{"cmd": "wait 0.5", "ok": true, "t": 17.77}
+> hold move_forward  (2.3 s)
+{"cmd": "hold move_forward", "holding": ["move_forward"], "ok": true, "t": 17.85}
+> hold run  (2.3 s)
+{"cmd": "hold run", "holding": ["move_forward", "run"], "ok": true, "t": 17.93}
+> wait 2.0  (58.7 s)
+{"cmd": "wait 2.0", "ok": true, "t": 19.97}
+> turn 3  (1.5 s)
+{"cmd": "turn 3", "facing": 93.0, "ok": true, "pitch": 0.0, "t": 20.02}
+> turn 3  (1.5 s)
+{"cmd": "turn 3", "facing": 96.0, "ok": true, "pitch": 0.0, "t": 20.07}
+> turn 3  (1.5 s)
+{"cmd": "turn 3", "facing": 99.0, "ok": true, "pitch": 0.0, "t": 20.12}
+> turn 3  (1.5 s)
+{"cmd": "turn 3", "facing": 102.0, "ok": true, "pitch": 0.0, "t": 20.17}
+> turn 3  (1.4 s)
+{"cmd": "turn 3", "facing": 105.0, "ok": true, "pitch": 0.0, "t": 20.22}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 108.0, "ok": true, "pitch": 0.0, "t": 20.27}
+> turn 3  (1.4 s)
+{"cmd": "turn 3", "facing": 111.0, "ok": true, "pitch": 0.0, "t": 20.32}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 114.0, "ok": true, "pitch": 0.0, "t": 20.37}
+> turn 3  (1.4 s)
+{"cmd": "turn 3", "facing": 117.0, "ok": true, "pitch": 0.0, "t": 20.42}
+> turn 3  (1.4 s)
+{"cmd": "turn 3", "facing": 120.0, "ok": true, "pitch": 0.0, "t": 20.47}
+> turn 3  (1.4 s)
+{"cmd": "turn 3", "facing": 123.0, "ok": true, "pitch": 0.0, "t": 20.52}
+> turn 3  (1.4 s)
+{"cmd": "turn 3", "facing": 126.0, "ok": true, "pitch": 0.0, "t": 20.57}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 129.0, "ok": true, "pitch": 0.0, "t": 20.62}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 132.0, "ok": true, "pitch": 0.0, "t": 20.67}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 135.0, "ok": true, "pitch": 0.0, "t": 20.72}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 138.0, "ok": true, "pitch": 0.0, "t": 20.77}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 141.0, "ok": true, "pitch": 0.0, "t": 20.82}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 144.0, "ok": true, "pitch": 0.0, "t": 20.87}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 147.0, "ok": true, "pitch": 0.0, "t": 20.92}
+> turn 3  (1.4 s)
+{"cmd": "turn 3", "facing": 150.0, "ok": true, "pitch": 0.0, "t": 20.97}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 153.0, "ok": true, "pitch": 0.0, "t": 21.02}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 156.0, "ok": true, "pitch": 0.0, "t": 21.07}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 159.0, "ok": true, "pitch": 0.0, "t": 21.12}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 162.0, "ok": true, "pitch": 0.0, "t": 21.17}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 165.0, "ok": true, "pitch": 0.0, "t": 21.22}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 168.0, "ok": true, "pitch": 0.0, "t": 21.27}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 171.0, "ok": true, "pitch": 0.0, "t": 21.32}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 174.0, "ok": true, "pitch": 0.0, "t": 21.37}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 177.0, "ok": true, "pitch": 0.0, "t": 21.42}
+> turn 3  (1.3 s)
+{"cmd": "turn 3", "facing": 180.0, "ok": true, "pitch": 0.0, "t": 21.47}
+> wait 0.6  (15.6 s)
+{"cmd": "wait 0.6", "ok": true, "t": 22.1}
+> release run  (2.0 s)
+{"cmd": "release run", "holding": ["move_forward"], "ok": true, "t": 22.18}
+> release move_forward  (1.9 s)
+{"cmd": "release move_forward", "holding": [], "ok": true, "t": 22.27}
+> wait 1.2  (31.4 s)
+{"cmd": "wait 1.2", "ok": true, "t": 23.5}
+> goto 21.0 0.6 -34.0 180  (1.9 s)
+{"at": [21.0, 0.6, -34.0], "cmd": "goto 21.0 0.6 -34.0 180", "facing": 180.0, "ok": true, "t": 23.57}
+> wait 0.8  (23.8 s)
+{"cmd": "wait 0.8", "ok": true, "t": 24.4}
+> hold move_forward  (2.2 s)
+{"cmd": "hold move_forward", "holding": ["move_forward"], "ok": true, "t": 24.48}
+> wait 4.7  (140.9 s)
+{"cmd": "wait 4.7", "ok": true, "t": 29.22}
+> release move_forward  (2.7 s)
+{"cmd": "release move_forward", "holding": [], "ok": true, "t": 29.3}
+> wait 1.0  (33.6 s)
+{"cmd": "wait 1.0", "ok": true, "t": 30.33}
+> turn 6  (1.6 s)
+{"cmd": "turn 6", "facing": 186.0, "ok": true, "pitch": 0.0, "t": 30.38}
+> turn 6  (1.6 s)
+{"cmd": "turn 6", "facing": 192.0, "ok": true, "pitch": 0.0, "t": 30.43}
+> turn 6  (1.6 s)
+{"cmd": "turn 6", "facing": 198.0, "ok": true, "pitch": 0.0, "t": 30.48}
+> turn 6  (1.7 s)
+{"cmd": "turn 6", "facing": 204.0, "ok": true, "pitch": 0.0, "t": 30.53}
+> turn 6  (1.7 s)
+{"cmd": "turn 6", "facing": 210.0, "ok": true, "pitch": 0.0, "t": 30.58}
+> turn 6  (1.6 s)
+{"cmd": "turn 6", "facing": 216.0, "ok": true, "pitch": 0.0, "t": 30.63}
+> turn 6  (1.7 s)
+{"cmd": "turn 6", "facing": 222.0, "ok": true, "pitch": 0.0, "t": 30.68}
+> turn 6  (1.8 s)
+{"cmd": "turn 6", "facing": 228.0, "ok": true, "pitch": 0.0, "t": 30.73}
+> turn 6  (1.7 s)
+{"cmd": "turn 6", "facing": 234.0, "ok": true, "pitch": 0.0, "t": 30.78}
+> turn 6  (1.7 s)
+{"cmd": "turn 6", "facing": 240.0, "ok": true, "pitch": 0.0, "t": 30.83}
+> turn 6  (1.8 s)
+{"cmd": "turn 6", "facing": 246.0, "ok": true, "pitch": 0.0, "t": 30.88}
+> turn 6  (1.8 s)
+{"cmd": "turn 6", "facing": 252.0, "ok": true, "pitch": 0.0, "t": 30.93}
+> turn 6  (1.7 s)
+{"cmd": "turn 6", "facing": 258.0, "ok": true, "pitch": 0.0, "t": 30.98}
+> turn 6  (1.8 s)
+{"cmd": "turn 6", "facing": 264.0, "ok": true, "pitch": 0.0, "t": 31.03}
+> turn 6  (1.8 s)
+{"cmd": "turn 6", "facing": 270.0, "ok": true, "pitch": 0.0, "t": 31.08}
+> turn 6  (1.8 s)
+{"cmd": "turn 6", "facing": 276.0, "ok": true, "pitch": 0.0, "t": 31.13}
+> turn 6  (1.8 s)
+{"cmd": "turn 6", "facing": 282.0, "ok": true, "pitch": 0.0, "t": 31.18}
+> turn 6  (1.9 s)
+{"cmd": "turn 6", "facing": 288.0, "ok": true, "pitch": 0.0, "t": 31.23}
+> turn 6  (1.8 s)
+{"cmd": "turn 6", "facing": 294.0, "ok": true, "pitch": 0.0, "t": 31.28}
+> turn 6  (1.7 s)
+{"cmd": "turn 6", "facing": 300.0, "ok": true, "pitch": 0.0, "t": 31.33}
+> turn 6  (1.8 s)
+{"cmd": "turn 6", "facing": 306.0, "ok": true, "pitch": 0.0, "t": 31.38}
+> turn 6  (1.6 s)
+{"cmd": "turn 6", "facing": 312.0, "ok": true, "pitch": 0.0, "t": 31.43}
+> turn 6  (1.7 s)
+{"cmd": "turn 6", "facing": 318.0, "ok": true, "pitch": 0.0, "t": 31.48}
+> turn 6  (1.6 s)
+{"cmd": "turn 6", "facing": 324.0, "ok": true, "pitch": 0.0, "t": 31.53}
+> turn 6  (1.6 s)
+{"cmd": "turn 6", "facing": 330.0, "ok": true, "pitch": 0.0, "t": 31.58}
+> turn 6  (1.5 s)
+{"cmd": "turn 6", "facing": 336.0, "ok": true, "pitch": 0.0, "t": 31.63}
+> turn 6  (1.5 s)
+{"cmd": "turn 6", "facing": 342.0, "ok": true, "pitch": 0.0, "t": 31.68}
+> turn 6  (1.5 s)
+{"cmd": "turn 6", "facing": 348.0, "ok": true, "pitch": 0.0, "t": 31.73}
+> turn 6  (1.4 s)
+{"cmd": "turn 6", "facing": 354.0, "ok": true, "pitch": 0.0, "t": 31.78}
+> turn 6  (1.4 s)
+{"cmd": "turn 6", "facing": 360.0, "ok": true, "pitch": 0.0, "t": 31.83}
+> wait 0.4  (12.4 s)
+{"cmd": "wait 0.4", "ok": true, "t": 32.27}
+> hold move_forward  (2.4 s)
+{"cmd": "hold move_forward", "holding": ["move_forward"], "ok": true, "t": 32.35}
+> wait 3.6  (95.5 s)
+{"cmd": "wait 3.6", "ok": true, "t": 35.98}
+> release move_forward  (1.8 s)
+{"cmd": "release move_forward", "holding": [], "ok": true, "t": 36.07}
+> wait 1.0  (22.3 s)
+{"cmd": "wait 1.0", "ok": true, "t": 37.1}
+> goto -34.1 2.8 -72.2 330  (1.6 s)
+{"at": [-34.1, 2.61, -72.2], "cmd": "goto -34.1 2.8 -72.2 330", "facing": 330.0, "ok": true, "t": 37.17}
+> wait 0.8  (22.2 s)
+{"cmd": "wait 0.8", "ok": true, "t": 38.0}
+> hold move_forward  (2.2 s)
+{"cmd": "hold move_forward", "holding": ["move_forward"], "ok": true, "t": 38.08}
+> wait 2.5  (62.6 s)
+{"cmd": "wait 2.5", "ok": true, "t": 40.62}
+> hold run  (1.9 s)
+{"cmd": "hold run", "holding": ["move_forward", "run"], "ok": true, "t": 40.7}
+> hold move_forward 0.7  (1.9 s)
+{"cmd": "hold move_forward 0.7", "holding": ["move_forward", "run"], "ok": true, "t": 40.78}
+> wait 4.0  (99.5 s)
+{"cmd": "wait 4.0", "ok": true, "t": 44.82}
+> release run  (2.1 s)
+{"cmd": "release run", "holding": ["move_forward"], "ok": true, "t": 44.9}
+> release move_forward  (2.1 s)
+{"cmd": "release move_forward", "holding": [], "ok": true, "t": 44.98}
+> wait 1.2  (30.1 s)
+{"cmd": "wait 1.2", "ok": true, "t": 46.22}
+> @stop  (8.7 s)
+{"cmd": "quit", "ok": true, "t": 46.27}
+> @encode /job/out/frames /job/out/film.mp4 60  (23.6 s)
+{"encoded": "/job/out/film.mp4", "ok": true, "error": ""}
+> @still /job/out/frames 0 /job/out/film_first.jpg  (0.1 s)
+{"still": "/job/out/film_first.jpg", "ok": true}
+pod: 1465s done (0)
