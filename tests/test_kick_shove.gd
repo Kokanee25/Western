@@ -416,3 +416,33 @@ func test_the_contact_jars_nods_rebounds_and_settles() -> void:
 	check(on.eye > 0.05, "the eye never into the wall (%.2f m off its face)" % on.eye)
 	check(absf(off.nod) < 0.001 and absf(off.sink) < 0.001 and off.back < 0.001, "View kick 0: no jolt (%s)" % [off])
 
+
+## A hitching rail kicked short of breaking it cracks along its grain where the boot landed (#1921:
+## WoodFracture reused); the kick's still held; a harder one cracks it further; its building keeps them.
+func test_a_kicked_rail_cracks() -> void:
+	await _player()
+	var rail := HitchingRail.new()
+	world.add_child(rail)
+	rail.global_position = Vector3(-1.2, 0.0, -0.75)
+	await physics_frames(3)
+	var m := rail.get_member(StringName("%s/rail" % rail.structure_id))
+	if m == null:
+		for c in rail.get_children():
+			if c is StructureMember and String((c as StructureMember).member_id).ends_with("rail"):
+				m = c
+	check(m != null, "the rail's a member")
+	if m == null:
+		return
+	var got: Array[Dictionary] = []
+	player.shove.landed.connect(func(i: Dictionary) -> void: got.append(i))
+	var at := Vector3(0.0, m.global_position.y, m.global_position.z)
+	var e := 0.5 * 28.0 * 25.0  # (a light kick, 5 m/s: a sound one, 686 J, breaks a rail of 608 J)
+	player.shove._on_member(m, at, Vector3.FORWARD, true, 28.0, 5.0, {"move": &"kick"})
+	var one := WoodFracture.on(m).duplicate(true)
+	player.shove._on_member(m, at, Vector3.FORWARD, true, 28.0, 5.0, {"move": &"kick"})
+	var two := WoodFracture.on(m)
+	print("  capacity %.0f J against a kick's %.0f J; cracks %s then %s" % [BodyImpacts.capacity(rail, m), e, (one.get("list", []) as Array).size(), (two.get("list", []) as Array).size()])
+	check(not m.broken, "short of breaking it, it holds")
+	check(WoodFracture.cracked(m), "and cracks along its grain")
+	check(float(two.get("dmg", 0.0)) > float(one.get("dmg", 0.0)), "a second kick adds to it")
+	check((rail.to_dict().get("cracks", {}) as Dictionary).has(m.member_id), "its structure keeps its cracks")

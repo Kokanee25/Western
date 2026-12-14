@@ -526,6 +526,20 @@ func _on_member(m: StructureMember, at: Vector3, flat: Vector3, kick: bool, m_e:
 		_contact(0.25, flat)
 		_tell(info)
 		return
+	if kick and s is Structure and m.has_meta(&"kicks_crack") and WoodFracture.can_crack(m):
+		# Wood made to crack under a boot (#1921, WoodFracture's reuse: a hitching rail): short of breaking
+		# it, the kick stays in it as cracks along its grain where the boot landed, by how near breaking
+		# it came (a rail carved by a ball keeps its carve: WoodFracture skips drawing it).
+		var cap := BodyImpacts.capacity(s as Structure, m)
+		var r := WoodFracture.hit(m, at, flat, float(m.get_meta(&"kicks_crack")) * e / maxf(cap, 1.0), 0)
+		if not r.is_empty():
+			info.cracks = r
+			if int(r.get("new", 0)) > 0:
+				var rng := RandomNumberGenerator.new()
+				rng.seed = Engine.get_physics_frames()
+				WoodChips.spray(s.get_parent() if s.get_parent() else s, at, -flat, 2, rng, false, WoodFracture.raw_material(m))
+				GameAudio.play(player, &"wood_split", at, {"volume_db": -10.0, "after": 0.02})
+			(s as Structure).mark_dirty(m.member_id)
 	_held_fast(at, kick, v, info)
 
 
