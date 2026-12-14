@@ -30,7 +30,7 @@ var broken := {}  ## bone id -> true
 var torn := {}  ## organ id -> true
 var cut := {}  ## artery, vein or nerve id -> true
 var muscle_damage := {}  ## muscle id -> 0..1 torn
-## Legs bound up by someone's first aid ("r"/"l" -> true, `bind_up`): a broken bone splinted, the leg
+## Legs bound up by someone's first aid ("r"/"l" -> true, `bind_up`; "pelvis" by `brace`): a broken bone splinted, the leg
 ## dressed. He can stand and limp on it (`leg_ok`); the wound and the weakness stay (#1116: Joe).
 var splinted := {}
 var blind := {}  ## eye id -> true
@@ -361,6 +361,16 @@ func bind_up(segment: StringName) -> void:
 	if s.begins_with("thigh_") or s.begins_with("shin_") or s.begins_with("foot_"):
 		splinted[s.right(1)] = true
 	treated.emit(&"pressure", segment)
+
+
+## Up on what's broken (#1876: Joe, dressed, a minute after): both legs and a broken pelvis held as
+## splinted (`splinted` "r", "l", "pelvis"), so he stands and limps on them. A cut nerve or a foot gone
+## still won't hold him (leg_ok).
+func brace() -> void:
+	splinted["r"] = true
+	splinted["l"] = true
+	if broken.has(&"pelvis_bone"):
+		splinted["pelvis"] = true
 
 
 ## The player's mending (#1125; Sean on #1093: his wounds don't last, he's fully recovered within a
@@ -712,7 +722,7 @@ const SPLINTED_LEG := 0.3
 
 func leg_power(side: String) -> float:
 	var m := muscle_strength("leg", side)
-	return minf(m, SPLINTED_LEG) if splinted.has(side) else m
+	return minf(m, SPLINTED_LEG) if splinted.has(side) or splinted.has("pelvis") else m
 
 
 ## Walking pace left in the legs (1 = sound, lower = limping).
@@ -799,7 +809,7 @@ func leg_ok(side: String) -> bool:
 
 
 func can_stand() -> bool:
-	return is_conscious() and not legs_paralysed() and not broken.has(&"pelvis_bone") \
+	return is_conscious() and not legs_paralysed() and not (broken.has(&"pelvis_bone") and not splinted.has("pelvis")) \
 			and leg_ok("r") and leg_ok("l") and shock() < 0.85 and fever() < 0.9
 
 
