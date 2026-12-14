@@ -263,8 +263,9 @@ class Pod:
             raise RuntimeError(f"on the pod: {cmd[:80]} -> {r.returncode}")
         return r.returncode
 
-    def put(self, src, dst):
-        subprocess.run(["scp", "-P", str(self.port)] + self.opts + [src, f"root@{self.host}:{dst}"], check=True)
+    def put(self, src, dst, timeout=None):
+        subprocess.run(["scp", "-P", str(self.port)] + self.opts + [src, f"root@{self.host}:{dst}"], check=True,
+                       timeout=timeout)
 
     def get_dir(self, src, dst):
         os.makedirs(dst, exist_ok=True)
@@ -272,6 +273,10 @@ class Pod:
         p = subprocess.run(f"ssh -p {self.port} {' '.join(shlex.quote(o) for o in self.opts)} root@{self.host} "
                            f"'tar -C {shlex.quote(src)} -cf - .' | tar -C {shlex.quote(dst)} -xf -", shell=True)
         return p.returncode
+
+
+## The longest the game's bundle may take to reach a pod (minutes; it normally takes about 4).
+UPLOAD_MAX_MIN = 20
 
 
 def run(args):
@@ -341,7 +346,13 @@ def run(args):
         t = time.time()
         pod_.ssh("mkdir -p /job", check=True)
         if args.bundle and os.path.getsize(args.bundle) > 0:   # none: a probe (the GPU and Vulkan only)
-            pod_.put(args.bundle, "/job/bundle.tar.zst")
+            # (#1927: a pod's link stalled and the 3.3 GB bundle crawled for 115 minutes until the run's limit
+            # cancelled it and the two films queued behind it; it normally takes ~4. A slow pod is let go.)
+            try:
+                pod_.put(args.bundle, "/job/bundle.tar.zst", timeout=UPLOAD_MAX_MIN * 60)
+            except subprocess.TimeoutExpired:
+                job["error"] = f"the bundle's upload to the pod passed {UPLOAD_MAX_MIN} minutes (a slow pod): stopped"
+                raise RuntimeError(job["error"])
         pod_.put(args.request, "/job/request.txt")
         pod_.put(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pod_job.sh"), "/job/pod_job.sh")
         job["upload_s"] = round(time.time() - t)
