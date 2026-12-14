@@ -333,7 +333,7 @@
 				3.1,
 				13.51,
 				4.1,
-				15.75
+				16.41
 			]
 		},
 		"stair": {
@@ -542,9 +542,10 @@
 						3.1,
 						13.51,
 						4.1,
-						15.75
+						16.41
 					],
-					"hatch": 2
+					"hatch": 2,
+					"_doc": "#1917: the whole length of its stair (15 risers to z 16.31): 2.24 m long, a man going down met the floor's edge with his head"
 				}
 			]
 		},
@@ -744,7 +745,8 @@
 					"at": 11.58,
 					"width": 0.91,
 					"height": 2.13,
-					"_doc": "the office's door onto the balcony, over the corner"
+					"_doc": "the card room's door onto the balcony, over the corner; #1917: its leaf out onto the balcony, clear of the side door's (walk/README 14)",
+					"leaf": "outward"
 				}
 			]
 		},
@@ -1089,7 +1091,7 @@
 			]
 		},
 		{
-			"_doc": "The bar room's back wall (44 ft): the door behind the bar's end to the store room, the wide arch to the gaming room, the door to the stair hall.",
+			"_doc": "The bar room's back wall (42 ft): the door behind the bar's end to the store room, the stage against it (#1917) with its entrance from the change room at the stage's height, the door to the stair hall.",
 			"id": "bar_back",
 			"line": [
 				[
@@ -1124,9 +1126,11 @@
 				},
 				{
 					"type": "arch",
-					"at": 8.15,
-					"width": 1.52,
-					"height": 2.6
+					"at": 6.6,
+					"width": 0.85,
+					"height": 2.0,
+					"sill": 0.76,
+					"_doc": "#1917: the stage entrance, from the change room's steps onto the stage's back"
 				},
 				{
 					"type": "door",
@@ -1171,6 +1175,14 @@
 					"height": 2.13,
 					"hinge": "end",
 					"_hinge": "#1266: hung on its back jamb, its leaf clear of the kitchen door's way through"
+				},
+				{
+					"type": "door",
+					"at": 1.54,
+					"width": 0.86,
+					"height": 2.13,
+					"hinge": "end",
+					"_doc": "#1917: the change room's own door from the stair hall: the acts in by the side street's door"
 				}
 			]
 		},
@@ -1316,7 +1328,7 @@
 			"openings": []
 		},
 		{
-			"_doc": "the dance hall's back wall: the public door to the upper hall (x 8.43) and the wing's door (at 1.58, straight across the hall from the dressing room's at 1.58 on rooms_front); the stage stands against it (#902: the door at 3.56 went, it would be behind the stage)",
+			"_doc": "the dance hall's back wall: its two doors to the upper hall (x 1.68, the old wing's, and 6.7); the bandstand's corner against it (#1917: the stage went down to the bar room)",
 			"id": "dance_back",
 			"line": [
 				[
@@ -1347,7 +1359,6 @@
 					"at": 1.58,
 					"width": 0.86,
 					"height": 2.03,
-					"_doc": "#902: the wing's door, straight across the upper hall from the dressing room's (room_6's, x 1.58)",
 					"hinge": "end"
 				},
 				{
@@ -1355,42 +1366,12 @@
 					"at": 6.6,
 					"width": 0.91,
 					"height": 2.13,
-					"hinge": "end",
-					"_hinge": "#1266: hung on its far jamb, its leaf clear of the stage's steps (they end at x 8.26)",
-					"_doc": "#1644: the public door at the hall's west end, clear of the stage's steps (8.43 before)"
+					"hinge": "end"
 				}
 			]
 		},
 		{
-			"_doc": "#902: the wing, boarded off from the dance floor: the stage's backstage corner by the yard wall, three steps up onto the stage's end",
-			"id": "wing",
-			"line": [
-				[
-					0.1,
-					10.9
-				],
-				[
-					2.45,
-					10.9
-				]
-			],
-			"partition": true,
-			"level": "upper",
-			"bearing": false,
-			"inside": [
-				{
-					"side": "-",
-					"finish": "boards"
-				},
-				{
-					"side": "+",
-					"finish": "boards"
-				}
-			],
-			"openings": []
-		},
-		{
-			"_doc": "the rented rooms' doors off the upper hall, opening into the rooms",
+			"_doc": "the rooms' doors off the upper hall, their leaves into the rooms (#1917: out into the 5 ft 8 in hall they caught a man coming out)",
 			"id": "rooms_front",
 			"line": [
 				[
@@ -1420,29 +1401,25 @@
 					"type": "door",
 					"at": 1.58,
 					"width": 0.81,
-					"height": 2.03,
-					"leaf": "outward"
+					"height": 2.03
 				},
 				{
 					"type": "door",
 					"at": 4.25,
 					"width": 0.81,
-					"height": 2.03,
-					"leaf": "outward"
+					"height": 2.03
 				},
 				{
 					"type": "door",
 					"at": 7.14,
 					"width": 0.81,
-					"height": 2.03,
-					"leaf": "outward"
+					"height": 2.03
 				},
 				{
 					"type": "door",
 					"at": 10.03,
 					"width": 0.81,
-					"height": 2.03,
-					"leaf": "outward"
+					"height": 2.03
 				}
 			]
 		},
@@ -1591,7 +1568,7 @@
 	},
 	"stairs": [
 		{
-			"_doc": "The stair hall's stair, up the side street's wall to the upper hall: 21 risers of 7.4 in, 10 in treads (Hodgson 1884), 3 ft 3 in wide, its open side railed. The dancers come down it into the bar room.",
+			"_doc": "The stair hall's stair, up the side street's wall to the upper hall: 21 risers of 7.4 in, 10 in treads (Hodgson 1884), 3 ft 3 in wide, its open side railed: the lodgers' and the acts' way up (#1917).",
 			"id": "hall",
 			"head": [
 				11.66,
@@ -1616,6 +1593,23 @@
 					17.8
 				]
 			]
+		},
+		{
+			"_doc": "#1917: the open stair in the well, under the gallery's rail, from mid-room up to the link: the bar room's public way up (the gallery, the card room, the dance hall), in the room's sight (a man thrown down it lands among the tables). 21 risers of 7.4 in, 10 in treads, its open side railed.",
+			"id": "open",
+			"head": [
+				10.35,
+				12.19
+			],
+			"dir": "+z",
+			"width": 1.0,
+			"from": "ground",
+			"to": "upper",
+			"risers": 21,
+			"going": 0.254,
+			"rail": "-x",
+			"look": "wood:int_oak",
+			"stringer_look": "wood:int_timber"
 		},
 		{
 			"_doc": "The outside stair in the yard, up the east wall to the landing at the upper hall's door (the concept's 3: Payday Night's two men and a saw; seen from Main Street across the yard's gate): 26 risers of 7.4 in, 10 in treads, 3 ft 6 in wide, three posts' lines under it.",
@@ -2003,7 +1997,7 @@
 		}
 	],
 	"galleries": {
-		"_doc": "THE OPEN WELL (Sean's answer 1): 14 x 22 ft over the card tables, a 36 in turned rail round it (How to Build Houses 1889's height: a man leaning is held, a man thrown goes over), the gallery 4 ft wide along the side street's wall, the dance hall open to it along the west girder. 13 ft to the bar room's floor: a fall from height (#759).",
+		"_doc": "THE OPEN WELL (Sean's answer 1): 14 x 22 ft over the card tables, a 36 in turned rail round it (How to Build Houses 1889's height: a man leaning is held, a man thrown goes over), the gallery 4 ft wide along the side street's wall, the dance hall open to it along the west girder. 13 ft to the bar room's floor: a fall from height (#759). #1917: the link's rail open at the open stair's head (x 10.35-11.35).",
 		"well": [
 			7.31,
 			5.54,
@@ -2037,7 +2031,7 @@
 					12.25
 				],
 				[
-					11.54,
+					10.33,
 					12.25
 				]
 			]
@@ -2072,7 +2066,7 @@
 				12.7,
 				13.36
 			],
-			"use": "the bar down the yard wall, six card tables (two under the well by the side street's windows, three between the girders, one by the front windows), the faro bank by the arch, the piano",
+			"use": "the bar down the yard wall (20 ft), the stage on the back wall (#1917), six card tables, the open stair up the well under the gallery, the piano by the stair hall's door",
 			"open_to": "upper"
 		},
 		{
@@ -2084,10 +2078,10 @@
 				12.7,
 				21.85
 			],
-			"use": "the side street's own door, the stair up to the dance hall, the back door to the yard"
+			"use": "the side street's own door, the change room's door, the stair up to the rooms, the back door to the yard"
 		},
 		{
-			"id": "gaming_room",
+			"id": "change_room",
 			"level": "ground",
 			"rect": [
 				6.15,
@@ -2095,7 +2089,7 @@
 				9.95,
 				19.46
 			],
-			"use": "faro, the wheel, poker, behind the arch"
+			"use": "the acts' and the band's: dressing, waiting to go on; the stage's entrance up four steps, its own door from the stair hall (#1917)"
 		},
 		{
 			"id": "kitchen",
@@ -2139,10 +2133,10 @@
 				7.31,
 				13.36
 			],
-			"use": "dancing on payday night, the band on the stage against its back wall (#902); open to the well along its west side"
+			"use": "dancing on payday night, the band in its back corner (#1917: the stage is the bar room's now); open to the well along its west side"
 		},
 		{
-			"id": "office",
+			"id": "card_room",
 			"level": "upper",
 			"rect": [
 				7.36,
@@ -2150,7 +2144,7 @@
 				12.7,
 				5.44
 			],
-			"use": "the owner's office over the corner door, doors onto both streets' balcony"
+			"use": "the card room over the corner (#1917): the faro bank, the wheel, a table; off the gallery, doors onto both streets' balcony"
 		},
 		{
 			"id": "gallery",
@@ -2175,7 +2169,7 @@
 			"use": "from the stair's head to the dance hall's doors, the rooms' doors and the door to the outside stair"
 		},
 		{
-			"id": "room_3",
+			"id": "office",
 			"level": "upper",
 			"rect": [
 				8.74,
@@ -2183,7 +2177,7 @@
 				11.53,
 				21.85
 			],
-			"use": "let by the night"
+			"use": "the owner's office by the stair's head (#1917)"
 		},
 		{
 			"id": "room_4",
@@ -2216,18 +2210,7 @@
 				2.85,
 				21.85
 			],
-			"use": "the dressing room (#902): the acts' and the band's, across the hall from the wing's door; three rooms let"
-		},
-		{
-			"id": "wing",
-			"level": "upper",
-			"rect": [
-				0.1,
-				10.95,
-				2.45,
-				13.36
-			],
-			"use": "the stage's wing: the acts waiting to go on, a quick change"
+			"use": "let by the night (#1917: the change room downstairs is the acts')"
 		}
 	],
 	"use_points": [
@@ -2236,7 +2219,7 @@
 			"use": "serve",
 			"who": "barman",
 			"at": [
-				1.03,
+				1.12,
 				0.95,
 				4.0
 			],
@@ -2247,9 +2230,9 @@
 			"use": "serve",
 			"who": "barman",
 			"at": [
-				1.03,
+				1.12,
 				0.95,
-				8.5
+				7.0
 			],
 			"facing": 90
 		},
@@ -2258,9 +2241,9 @@
 			"use": "drink",
 			"who": "anyone",
 			"at": [
-				3.19,
+				3.39,
 				0.95,
-				3.4
+				2.9
 			],
 			"facing": -90
 		},
@@ -2269,9 +2252,9 @@
 			"use": "drink",
 			"who": "anyone",
 			"at": [
-				3.19,
+				3.39,
 				0.95,
-				5.2
+				4.2
 			],
 			"facing": -90
 		},
@@ -2280,9 +2263,9 @@
 			"use": "drink",
 			"who": "anyone",
 			"at": [
-				3.19,
+				3.39,
 				0.95,
-				7.4
+				5.5
 			],
 			"facing": -90
 		},
@@ -2291,9 +2274,9 @@
 			"use": "drink",
 			"who": "anyone",
 			"at": [
-				3.19,
+				3.39,
 				0.95,
-				9.0
+				6.8
 			],
 			"facing": -90
 		},
@@ -2302,9 +2285,9 @@
 			"use": "drink",
 			"who": "anyone",
 			"at": [
-				3.19,
+				3.39,
 				0.95,
-				10.6
+				8.1
 			],
 			"facing": -90
 		},
@@ -2331,9 +2314,9 @@
 			"use": "deal",
 			"who": "gambler",
 			"at": [
-				5.3,
-				0.95,
-				11.65
+				8.6,
+				4.91,
+				1.3
 			],
 			"facing": 0,
 			"prop": "faro_bar_chair"
@@ -2354,9 +2337,9 @@
 			"use": "deal",
 			"who": "gambler",
 			"at": [
-				7.0,
-				0.95,
-				18.4
+				8.2,
+				4.91,
+				4.1
 			],
 			"facing": -90
 		},
@@ -2365,11 +2348,12 @@
 			"use": "stand",
 			"who": "anyone",
 			"at": [
-				8.9,
-				0.95,
-				15.5
+				11.0,
+				4.91,
+				2.2
 			],
-			"facing": -90
+			"facing": -90,
+			"_doc": "#1917: watching the card room's game"
 		},
 		{
 			"id": "cook",
@@ -2409,21 +2393,21 @@
 			"use": "play",
 			"who": "fiddler",
 			"at": [
-				4.3,
-				5.67,
-				12.6
+				5.06,
+				1.71,
+				12.56
 			],
 			"facing": 180,
-			"_doc": "#902: the band on the stage, behind the curtain's line (z 11.24)"
+			"_doc": "#1917: the band on the stage in the bar room, behind the curtain's line"
 		},
 		{
 			"id": "band_2",
 			"use": "play",
 			"who": "anyone",
 			"at": [
-				4.9,
-				5.67,
-				12.7
+				5.66,
+				1.71,
+				12.66
 			],
 			"facing": 180
 		},
@@ -2432,9 +2416,9 @@
 			"use": "play",
 			"who": "anyone",
 			"at": [
-				5.25,
-				5.67,
-				12.25
+				6.01,
+				1.71,
+				12.21
 			],
 			"facing": 200
 		},
@@ -2443,9 +2427,9 @@
 			"use": "perform",
 			"who": "anyone",
 			"at": [
-				4.05,
-				5.67,
-				11.6
+				4.81,
+				1.71,
+				11.56
 			],
 			"facing": 180,
 			"_doc": "the act out front, in the footlights"
@@ -2455,11 +2439,12 @@
 			"use": "stand",
 			"who": "anyone",
 			"at": [
-				0.75,
-				4.91,
-				12.2
+				7.5,
+				0.95,
+				15.2
 			],
-			"facing": 90
+			"facing": 0,
+			"_doc": "#1917: the act waiting at the change room's steps (the wing went)"
 		},
 		{
 			"id": "dancer_1",
@@ -2506,11 +2491,11 @@
 			"use": "work",
 			"who": "owner",
 			"at": [
-				10.24,
+				10.1,
 				4.91,
-				1.2
+				20.65
 			],
-			"facing": 180,
+			"facing": 0,
 			"prop": "owner_chair"
 		},
 		{
@@ -2558,17 +2543,6 @@
 			]
 		},
 		{
-			"id": "room_3_bed",
-			"use": "sleep",
-			"who": "lodger",
-			"at": [
-				9.56,
-				4.91,
-				20.82
-			],
-			"prop": "bed_3"
-		},
-		{
 			"id": "room_4_bed",
 			"use": "sleep",
 			"who": "lodger",
@@ -2595,12 +2569,12 @@
 			"use": "dress",
 			"who": "anyone",
 			"at": [
-				1.7,
-				4.91,
-				18.1
+				9.3,
+				0.95,
+				18.3
 			],
-			"facing": -90,
-			"_doc": "#902: at the dressing table"
+			"facing": 90,
+			"_doc": "#1917: at the change room's dressing table"
 		},
 		{
 			"id": "balcony_fiddler",
@@ -2625,6 +2599,17 @@
 			],
 			"facing": 135,
 			"_doc": "over the crossroads: every road in view"
+		},
+		{
+			"id": "room_6_bed",
+			"use": "sleep",
+			"who": "lodger",
+			"at": [
+				1.48,
+				4.91,
+				20.82
+			],
+			"prop": "bed_6"
 		}
 	],
 	"fixtures": [
@@ -2632,12 +2617,12 @@
 			"_doc": "The bar down the yard wall (the concept's 34 ft: three 3 m kit sections), the customers to the west; the back bar against the wall, four 2.5 m sections. UNDER THE SAWN GIRDER'S PANEL.",
 			"kit": "bar",
 			"at": [
-				2.25,
+				2.45,
 				3.9
 			],
 			"facing": 90,
 			"repeat": {
-				"count": 3,
+				"count": 2,
 				"step": [
 					0,
 					3.0
@@ -2664,67 +2649,76 @@
 		{
 			"kit": "card_table",
 			"at": [
-				9.44,
-				7.3
-			],
-			"chairs": 4,
-			"id": "no_law_table"
-		},
-		{
-			"kit": "card_table",
-			"at": [
-				9.54,
-				10.2
-			],
-			"chairs": 4
-		},
-		{
-			"kit": "card_table",
-			"at": [
-				5.92,
-				3.0
-			],
-			"chairs": 4
-		},
-		{
-			"kit": "card_table",
-			"at": [
-				5.92,
+				8.75,
 				7.6
 			],
+			"chairs": 4,
+			"id": "no_law_table",
+			"_doc": "#1917: No Law's table in off the side windows for the open stair, under the well"
+		},
+		{
+			"kit": "card_table",
+			"at": [
+				9.1,
+				10.55
+			],
 			"chairs": 4
 		},
 		{
 			"kit": "card_table",
 			"at": [
-				5.98,
-				10.0
+				6.0,
+				2.9
 			],
-			"chairs": 4,
-			"facing": 32.0,
-			"_doc": "#1644 (O2's two more, the prop lab's): off-square by the faro bank"
+			"chairs": 4
 		},
 		{
 			"kit": "card_table",
 			"at": [
-				9.05,
-				3.6
+				5.95,
+				5.9
+			],
+			"chairs": 4
+		},
+		{
+			"kit": "card_table",
+			"at": [
+				5.55,
+				8.8
 			],
 			"chairs": 4,
-			"facing": -8.0,
-			"_doc": "#1644 (O2's two more): by the front windows, under the office"
+			"facing": 0.0
+		},
+		{
+			"kit": "card_table",
+			"at": [
+				9.3,
+				3.8
+			],
+			"chairs": 4,
+			"facing": 0.0
+		},
+		{
+			"kit": "card_table",
+			"at": [
+				10.4,
+				3.0
+			],
+			"chairs": 4,
+			"level": "upper",
+			"_doc": "#1917: the card room's table (the old office over the corner)"
 		}
 	],
 	"lamps": {
 		"_doc": "#824's rules: a building names its lamps, a room each, not an even row of sconces. The bar room: two lamps standing on the bar, a wheel of six over the card tables hung in the well from a truss (it lights the tables and the gallery), a reflector lamp by the card tables' windows, one by the piano, one at the bar's back door. Only the lamps where a player stands cast shadows. Outside (#886): four reflector lamps on the walks under the balcony, two on each street's wall (`side: \"out\"`), lit from dusk; only the one by the corner casts shadows.",
 		"on_bar": [
 			[
-				2.3,
+				2.5,
 				3.5
 			],
 			[
-				2.3,
-				9.6
+				2.5,
+				7.9
 			]
 		],
 		"on_tables": false,
@@ -2777,14 +2771,15 @@
 				"kit": "reflector_lamp",
 				"wall": "bar_back",
 				"level": "ground",
-				"at": 3.8,
+				"at": 1.95,
 				"height": 1.7,
 				"lit": [
 					17,
 					4
 				],
 				"energy": 0.4,
-				"reach": 4.0
+				"reach": 4.0,
+				"_doc": "#1917: over the bar's end by the store room's door (the stage's drop is where it hung)"
 			},
 			{
 				"room": "bar_room",
@@ -2801,7 +2796,7 @@
 				"_doc": "#1786: at 1.05 (1.3 before), the corner doors' other light (the bar sees who comes in by them: SightLight, test_saloon_room's hail)"
 			},
 			{
-				"room": "gaming_room",
+				"room": "change_room",
 				"kit": "reflector_lamp",
 				"wall": "bar_back",
 				"level": "ground",
@@ -2817,7 +2812,7 @@
 				"reach": 4.0
 			},
 			{
-				"room": "gaming_room",
+				"room": "change_room",
 				"kit": "reflector_lamp",
 				"wall": "store_wall",
 				"level": "ground",
@@ -2916,7 +2911,7 @@
 				"reach": 4.0
 			},
 			{
-				"room": "office",
+				"room": "card_room",
 				"kit": "reflector_lamp",
 				"wall": "office_e",
 				"level": "upper",
@@ -3012,7 +3007,7 @@
 				"energy": 0.9
 			},
 			{
-				"room": "room_3",
+				"room": "office",
 				"kit": "reflector_lamp",
 				"wall": "stair_wall",
 				"level": "upper",
@@ -3023,21 +3018,6 @@
 					23
 				],
 				"energy": 0.9
-			},
-			{
-				"room": "wing",
-				"kit": "reflector_lamp",
-				"wall": "wing",
-				"side": "+",
-				"level": "upper",
-				"at": 0.6,
-				"height": 1.7,
-				"lit": [
-					17,
-					4
-				],
-				"energy": 0.8,
-				"reach": 4.0
 			},
 			{
 				"room": "walks",
@@ -3470,12 +3450,12 @@
 		"motes": 70
 	},
 	"stage": {
-		"_doc": "#902 (Sean, 2026-11-13: 'put it where it fits best; 16 x 8 ft for now'; Payday Night's band plays there): the dance hall's stage against its back partition, 16 x 8 ft, 30 in high, built as a floor (legs, bearers, 2x8 joists at 16 in, the dance floor's boards), a boarded skirt on its front and open side, three steps down to the dance floor at the open side and three up from the wing at its other end. Clear of the sawn girder's panel (z 6.7 to 10.06). A proscenium of two posts and a header at its front, a red draw curtain on an iron rod between them (DrawCurtain: open_curtain / close_curtain), and the Baron's painted drop on the back wall (PaintedDrop: plain canvas till Sean OKs the painting). #1644: 10 x 8 ft in the 24 ft hall (its steps at its west end, the hall's door past them).",
-		"level": "upper",
+		"_doc": "#902, #1917 (Sean's pick A2 on #1912): the variety stage on the bar room's back wall, seen from the whole room (the Bird Cage's and Schieffelin Hall's place for it: walk/period.md), 16 x 8 ft less the west girder's post, 30 in high, built as a floor (legs, bearers, 2x8 joists at 16 in, boards), a boarded skirt on its front and ends; four steps down into the room at the bar's end; the acts come on from the change room behind it through the back wall (`bar_back`'s stage entrance, four steps up inside). A proscenium of two posts and a header, a red draw curtain (DrawCurtain: open_curtain / close_curtain), the Baron's painted drop on the back wall. Clear of the sawn girder's panel (z 6.71-10.06).",
+		"level": "ground",
 		"rect": [
-			2.5,
-			10.9,
-			5.6,
+			2.42,
+			10.86,
+			7.2,
 			13.3
 		],
 		"height": 0.76,
@@ -3493,30 +3473,31 @@
 		"bearers": 3,
 		"skirt": [
 			"front",
+			"-x",
 			"+x"
 		],
 		"steps": [
 			{
-				"_doc": "down to the dance floor at the open side, clear of the panel and of the door at 8.33",
+				"_doc": "down into the bar room at the bar's end, clear of the east girder's post (4.544, 10.06)",
 				"id": "stage",
 				"head": [
-					5.622,
-					11.25
+					2.6,
+					10.86
 				],
-				"dir": "-x",
+				"dir": "+z",
 				"width": 1.0,
 				"risers": 4,
 				"going": 0.25
 			},
 			{
-				"_doc": "up from the wing onto the stage's end",
-				"id": "wing",
+				"_doc": "up from the change room's floor to the stage entrance in the back wall",
+				"id": "change",
 				"head": [
-					2.5,
-					11.4
+					6.275,
+					13.47
 				],
-				"dir": "+x",
-				"width": 1.0,
+				"dir": "-z",
+				"width": 0.85,
 				"risers": 4,
 				"going": 0.25
 			}
@@ -3537,7 +3518,7 @@
 			]
 		},
 		"backdrop": {
-			"_doc": "15 x 7.5 ft: the room's height (2.59 m over the stage to the trusses' ties) leaves no 9 ft drop. `art`: Salt Creek as the Baron promises it (tools/textures/materials.json drop_baron; Sean's yes on #960, painted for $0.10, People run 133)",
+			"_doc": "15 x 7.5 ft on the bar room's back wall behind the stage (x 3.45-6.15, clear of the stage entrance at 6.25-7.15). `art`: Salt Creek as the Baron promises it (tools/textures/materials.json drop_baron; Sean's yes on #960, painted for $0.10, People run 133)",
 			"width": 2.7,
 			"height": 2.3,
 			"lift": 0.08,
@@ -3546,16 +3527,16 @@
 		}
 	},
 	"dressing": {
-		"_doc": "#902: the stage's footlights and the dressing room's table, chair and lamp (`stage`). #950: saloon B's props, batches S1-S3 (#866, #879, #892), placed by the building's own build (SpecBuilding._dressing, PropDressing: the valley and every lab read this one placement). Written by tools/props/saloon_b_dress.py (edit it there and re-run). Each entry a kit prop at [x, y over the ground floor, z], turned `facing` degrees (a prop faces +Z); `on`, `lift`, `light`, `row`: PropDressing's doc. The upper floor is 3.96 over the ground floor, #902's stage 4.72. #1030: batch S5, the walls (the back bar stocked, the wall clock, trophies, the rifle, spittoons, pegs) and the stage's and dressing room's props (#903).",
+		"_doc": "#902: the stage's footlights and the dressing room's table, chair and lamp (`stage`). #950: saloon B's props, batches S1-S3 (#866, #879, #892), placed by the building's own build (SpecBuilding._dressing, PropDressing: the valley and every lab read this one placement). Written by tools/props/saloon_b_dress.py (edit it there and re-run). Each entry a kit prop at [x, y over the ground floor, z], turned `facing` degrees (a prop faces +Z); `on`, `lift`, `light`, `row`: PropDressing's doc. The upper floor is 3.96 over the ground floor, the stage 0.76 (#1917). #1030: batch S5, the walls (the back bar stocked, the wall clock, trophies, the rifle, spittoons, pegs) and the stage's and dressing room's props (#903).",
 		"batches": {
 			"stage": [
 				{
 					"id": "foot_0",
 					"kit": "footlight",
 					"at": [
-						2.8,
-						4.72,
-						11.02
+						2.87,
+						0.76,
+						10.979999999999999
 					],
 					"facing": 180,
 					"light": 0.1,
@@ -3567,9 +3548,9 @@
 					"id": "foot_1",
 					"kit": "footlight",
 					"at": [
-						3.425,
-						4.72,
-						11.02
+						3.47,
+						0.76,
+						10.979999999999999
 					],
 					"facing": 180,
 					"light": 0.1,
@@ -3581,9 +3562,9 @@
 					"id": "foot_2",
 					"kit": "footlight",
 					"at": [
-						4.05,
-						4.72,
-						11.02
+						4.07,
+						0.76,
+						10.979999999999999
 					],
 					"facing": 180,
 					"light": 0.1,
@@ -3595,9 +3576,9 @@
 					"id": "foot_3",
 					"kit": "footlight",
 					"at": [
-						4.675,
-						4.72,
-						11.02
+						4.67,
+						0.76,
+						10.979999999999999
 					],
 					"facing": 180,
 					"light": 0.1,
@@ -3609,9 +3590,51 @@
 					"id": "foot_4",
 					"kit": "footlight",
 					"at": [
-						5.3,
-						4.72,
-						11.02
+						5.27,
+						0.76,
+						10.979999999999999
+					],
+					"facing": 180,
+					"light": 0.1,
+					"energy": 0.55,
+					"reach": 4.0,
+					"shadows": false
+				},
+				{
+					"id": "foot_5",
+					"kit": "footlight",
+					"at": [
+						5.87,
+						0.76,
+						10.979999999999999
+					],
+					"facing": 180,
+					"light": 0.1,
+					"energy": 0.55,
+					"reach": 4.0,
+					"shadows": false
+				},
+				{
+					"id": "foot_6",
+					"kit": "footlight",
+					"at": [
+						6.47,
+						0.76,
+						10.979999999999999
+					],
+					"facing": 180,
+					"light": 0.1,
+					"energy": 0.55,
+					"reach": 4.0,
+					"shadows": false
+				},
+				{
+					"id": "foot_7",
+					"kit": "footlight",
+					"at": [
+						7.07,
+						0.76,
+						10.979999999999999
 					],
 					"facing": 180,
 					"light": 0.1,
@@ -3628,31 +3651,31 @@
 						0.55
 					],
 					"at": [
-						0.43,
-						3.96,
-						17.2
+						9.67,
+						0.0,
+						18.3
 					],
-					"facing": 90,
-					"use": "the dressing table against the yard wall, between the door and the window (the mirror over it is the prop lab's)"
+					"facing": -90,
+					"use": "the change room's dressing table against the stair hall's wall (the mirror over it is the prop lab's)"
 				},
 				{
 					"id": "dress_chair",
 					"kit": "chair",
 					"at": [
-						1.08,
-						3.96,
-						17.2
+						9.02,
+						0.0,
+						18.3
 					],
-					"facing": -90
+					"facing": 90
 				},
 				{
 					"id": "dress_lamp",
 					"kit": "oil_lamp",
 					"on": "dress_table",
 					"at": [
-						0.35,
+						9.75,
 						0.0,
-						17.55
+						17.95
 					],
 					"facing": 0,
 					"light": 0.25
@@ -3663,40 +3686,29 @@
 					"id": "work_board_0",
 					"kit": "work_board",
 					"at": [
-						1.665,
+						1.865,
 						0.0,
 						3.9
 					],
 					"facing": 270,
-					"use": "the bartender's work board, its back on the bar's back boards (x 1.96)"
+					"use": "the bartender's work board, its back on the bar's back boards (x 2.16)"
 				},
 				{
 					"id": "work_board_1",
 					"kit": "work_board",
 					"at": [
-						1.665,
+						1.865,
 						0.0,
 						6.9
 					],
 					"facing": 270,
-					"use": "the bartender's work board, its back on the bar's back boards (x 1.96)"
-				},
-				{
-					"id": "work_board_2",
-					"kit": "work_board",
-					"at": [
-						1.665,
-						0.0,
-						9.9
-					],
-					"facing": 270,
-					"use": "the bartender's work board, its back on the bar's back boards (x 1.96)"
+					"use": "the bartender's work board, its back on the bar's back boards (x 2.16)"
 				},
 				{
 					"id": "slat_mat_0",
 					"kit": "slat_mat",
 					"at": [
-						1.03,
+						1.12,
 						0.0,
 						2.95
 					],
@@ -3706,7 +3718,7 @@
 					"id": "slat_mat_1",
 					"kit": "slat_mat",
 					"at": [
-						1.03,
+						1.12,
 						0.0,
 						4.85
 					],
@@ -3716,29 +3728,9 @@
 					"id": "slat_mat_2",
 					"kit": "slat_mat",
 					"at": [
-						1.03,
+						1.12,
 						0.0,
 						6.75
-					],
-					"facing": 90
-				},
-				{
-					"id": "slat_mat_3",
-					"kit": "slat_mat",
-					"at": [
-						1.03,
-						0.0,
-						8.65
-					],
-					"facing": 90
-				},
-				{
-					"id": "slat_mat_4",
-					"kit": "slat_mat",
-					"at": [
-						1.03,
-						0.0,
-						10.55
 					],
 					"facing": 90
 				},
@@ -3981,9 +3973,9 @@
 					"id": "bar_glass_0",
 					"kit": "shot_glass",
 					"at": [
-						2.5,
+						2.7,
 						1.095,
-						3.4
+						2.9
 					],
 					"facing": 0
 				},
@@ -3991,9 +3983,9 @@
 					"id": "bar_glass_1",
 					"kit": "schooner",
 					"at": [
-						2.5,
+						2.7,
 						1.095,
-						5.0
+						4.2
 					],
 					"facing": 0
 				},
@@ -4001,9 +3993,9 @@
 					"id": "bar_glass_2",
 					"kit": "schooner",
 					"at": [
-						2.5,
+						2.7,
 						1.095,
-						7.4
+						5.5
 					],
 					"facing": 0
 				},
@@ -4011,9 +4003,9 @@
 					"id": "bar_glass_3",
 					"kit": "shot_glass",
 					"at": [
-						2.5,
+						2.7,
 						1.095,
-						9.0
+						6.8
 					],
 					"facing": 0
 				},
@@ -4021,9 +4013,9 @@
 					"id": "bar_glass_4",
 					"kit": "shot_glass",
 					"at": [
-						2.5,
+						2.7,
 						1.095,
-						10.6
+						8.1
 					],
 					"facing": 0
 				},
@@ -4031,9 +4023,9 @@
 					"id": "bar_bottle",
 					"kit": "liquor_quart",
 					"at": [
-						2.4,
+						2.6,
 						1.095,
-						9.15
+						7.75
 					],
 					"facing": 0,
 					"variant": 0
@@ -4087,10 +4079,8 @@
 					],
 					"facing": 0,
 					"light": 0.33,
-					"shadows": true,
-					"energy": 2.5,
-					"halves": true,
-					"_doc_1786": "#1786: over a card table: shaded (two passes, split at its horizon) and at 2.5, so its table and the men at it are the room's brightest and the chairs' shadows make its pool on the floor"
+					"shadows": false,
+					"energy": 1.0
 				},
 				{
 					"id": "hanging_lamp_4",
@@ -4102,10 +4092,8 @@
 					],
 					"facing": 0,
 					"light": 0.33,
-					"shadows": true,
-					"energy": 2.5,
-					"halves": true,
-					"_doc_1786": "#1786: over a card table: shaded (two passes, split at its horizon) and at 2.5, so its table and the men at it are the room's brightest and the chairs' shadows make its pool on the floor"
+					"shadows": false,
+					"energy": 1.0
 				},
 				{
 					"id": "hanging_lamp_5",
@@ -4117,10 +4105,8 @@
 					],
 					"facing": 0,
 					"light": 0.33,
-					"shadows": true,
-					"energy": 2.5,
-					"halves": true,
-					"_doc_1786": "#1786: over a card table: shaded (two passes, split at its horizon) and at 2.5, so its table and the men at it are the room's brightest and the chairs' shadows make its pool on the floor"
+					"shadows": false,
+					"energy": 1.0
 				},
 				{
 					"id": "dance_lamp_0",
@@ -4163,20 +4149,20 @@
 					"id": "faro_bar",
 					"kit": "faro_table",
 					"at": [
-						5.3,
-						0.0,
-						12.35
+						8.6,
+						3.96,
+						2.0
 					],
 					"facing": 0,
-					"use": "faro_bank: the bank by the arch"
+					"use": "faro_bank: the card room's bank"
 				},
 				{
 					"id": "faro_bar_chair",
 					"kit": "chair",
 					"at": [
-						5.3,
-						0.0,
-						11.65
+						8.6,
+						3.96,
+						1.3
 					],
 					"facing": 0
 				},
@@ -4184,40 +4170,9 @@
 					"id": "lookout_bar",
 					"kit": "lookout_stool",
 					"at": [
-						6.05,
-						0.0,
-						11.55
-					],
-					"facing": 330
-				},
-				{
-					"id": "faro_gaming",
-					"kit": "faro_table",
-					"at": [
-						8.38,
-						0.0,
-						17.4
-					],
-					"facing": 0,
-					"use": "the gaming room's faro bank"
-				},
-				{
-					"id": "faro_gaming_chair",
-					"kit": "chair",
-					"at": [
-						8.38,
-						0.0,
-						16.7
-					],
-					"facing": 0
-				},
-				{
-					"id": "lookout_gaming",
-					"kit": "lookout_stool",
-					"at": [
-						8.84,
-						0.0,
-						16.65
+						9.35,
+						3.96,
+						1.2
 					],
 					"facing": 330
 				},
@@ -4225,12 +4180,12 @@
 					"id": "wheel",
 					"kit": "wheel_of_fortune",
 					"at": [
-						6.165,
-						1.9,
-						18.4
+						7.375,
+						5.86,
+						4.1
 					],
 					"facing": 90,
-					"use": "wheel: on the store room's wall, its middle at 1.9 m"
+					"use": "wheel: on the card room's wall to the dance hall, its middle at 1.9 m"
 				},
 				{
 					"id": "shaded_lamp_0",
@@ -4284,9 +4239,9 @@
 					"id": "deck_0",
 					"kit": "card_deck",
 					"at": [
-						9.32,
+						8.63,
 						0.77,
-						7.2
+						7.5
 					],
 					"facing": 20
 				},
@@ -4294,9 +4249,9 @@
 					"id": "chips_0",
 					"kit": "chip_stacks",
 					"at": [
-						9.62,
+						8.93,
 						0.77,
-						7.44
+						7.74
 					],
 					"facing": 0
 				},
@@ -4304,9 +4259,9 @@
 					"id": "deck_1",
 					"kit": "card_deck",
 					"at": [
-						9.42,
+						8.98,
 						0.77,
-						10.1
+						10.45
 					],
 					"facing": 55
 				},
@@ -4314,9 +4269,9 @@
 					"id": "chips_1",
 					"kit": "chip_stacks",
 					"at": [
-						9.72,
+						9.28,
 						0.77,
-						10.34
+						10.69
 					],
 					"facing": 10
 				},
@@ -4324,9 +4279,9 @@
 					"id": "deck_2",
 					"kit": "card_deck",
 					"at": [
-						5.8,
+						5.88,
 						0.77,
-						2.9
+						2.8
 					],
 					"facing": 90
 				},
@@ -4334,9 +4289,9 @@
 					"id": "chips_2",
 					"kit": "chip_stacks",
 					"at": [
-						6.1,
+						6.18,
 						0.77,
-						3.14
+						3.04
 					],
 					"facing": 20
 				},
@@ -4344,9 +4299,9 @@
 					"id": "deck_3",
 					"kit": "card_deck",
 					"at": [
-						5.8,
+						5.83,
 						0.77,
-						7.5
+						5.8
 					],
 					"facing": 125
 				},
@@ -4354,9 +4309,9 @@
 					"id": "chips_3",
 					"kit": "chip_stacks",
 					"at": [
-						6.1,
+						6.13,
 						0.77,
-						7.74
+						6.04
 					],
 					"facing": 30
 				},
@@ -4364,9 +4319,9 @@
 					"id": "no_law_glass_0",
 					"kit": "shot_glass",
 					"at": [
-						9.16,
+						8.47,
 						0.77,
-						7.5
+						7.8
 					],
 					"facing": 0
 				},
@@ -4374,9 +4329,9 @@
 					"id": "no_law_glass_1",
 					"kit": "shot_glass",
 					"at": [
-						9.72,
+						9.03,
 						0.77,
-						7.05
+						7.35
 					],
 					"facing": 0
 				},
@@ -4384,9 +4339,9 @@
 					"id": "no_law_bottle",
 					"kit": "liquor_quart",
 					"at": [
-						9.46,
+						8.77,
 						0.77,
-						7.38
+						7.68
 					],
 					"facing": 0,
 					"variant": 1
@@ -4448,9 +4403,9 @@
 					"id": "fiddle_rest",
 					"kit": "chair",
 					"at": [
-						3.4,
-						4.72,
-						13.05
+						3.2,
+						0.76,
+						13.0
 					],
 					"facing": 180
 				},
@@ -4458,9 +4413,9 @@
 					"id": "fiddle",
 					"kit": "fiddle",
 					"at": [
-						3.45,
+						3.25,
 						0.0,
-						13.05
+						13.0
 					],
 					"facing": 110,
 					"on": "fiddle_rest"
@@ -4469,9 +4424,9 @@
 					"id": "fiddle_bow",
 					"kit": "fiddle_bow",
 					"at": [
-						3.45,
+						3.25,
 						0.0,
-						13.05
+						13.0
 					],
 					"facing": 105,
 					"on": "fiddle_rest",
@@ -4655,21 +4610,21 @@
 					"facing": 95
 				},
 				{
-					"id": "bed_3",
+					"id": "bed_6",
 					"kit": "plank_bed",
 					"at": [
-						9.56,
+						1.48,
 						3.96,
 						20.82
 					],
 					"facing": 180,
-					"use": "room_3_bed"
+					"use": "room_6_bed"
 				},
 				{
-					"id": "pot_3",
+					"id": "pot_6",
 					"kit": "chamber_pot",
 					"at": [
-						10.31,
+						2.23,
 						3.96,
 						21.4
 					],
@@ -4721,18 +4676,18 @@
 					"id": "wash_room_3",
 					"kit": "washstand",
 					"at": [
-						8.96,
+						0.4,
 						3.96,
 						17.5
 					],
 					"facing": 90,
-					"use": "room 3's washstand on its east wall"
+					"use": "room 6's washstand on its yard wall (#1917: room 3's is the office's)"
 				},
 				{
 					"id": "basin_room_3",
 					"kit": "wash_basin",
 					"at": [
-						8.98,
+						0.42,
 						0.0,
 						17.5
 					],
@@ -4743,7 +4698,7 @@
 					"id": "pitcher_room_3",
 					"kit": "wash_pitcher",
 					"at": [
-						8.98,
+						0.42,
 						0.0,
 						17.5
 					],
@@ -4755,40 +4710,40 @@
 					"id": "owner_desk",
 					"kit": "owner_desk",
 					"at": [
-						10.24,
+						10.1,
 						3.96,
-						0.46
+						21.39
 					],
-					"facing": 0,
-					"use": "owner_desk: his flat-top, its back to the front wall"
+					"facing": 180,
+					"use": "owner_desk: his flat-top, its back to the back wall"
 				},
 				{
 					"id": "owner_chair",
 					"kit": "chair",
 					"at": [
-						10.24,
+						10.1,
 						3.96,
-						1.2
+						20.65
 					],
-					"facing": 180
+					"facing": 0
 				},
 				{
 					"id": "strongbox",
 					"kit": "strongbox",
 					"at": [
-						7.64,
+						11.2,
 						3.96,
-						2.0
+						18.5
 					],
-					"facing": 90
+					"facing": -90
 				},
 				{
 					"id": "wash_office",
 					"kit": "washstand",
 					"at": [
-						7.74,
+						8.98,
 						3.96,
-						4.3
+						17.5
 					],
 					"facing": 90
 				},
@@ -4796,9 +4751,9 @@
 					"id": "basin_office",
 					"kit": "wash_basin",
 					"at": [
-						7.76,
+						9.0,
 						0.0,
-						4.3
+						17.5
 					],
 					"facing": 0,
 					"on": "wash_office"
@@ -4807,9 +4762,9 @@
 					"id": "pitcher_office",
 					"kit": "wash_pitcher",
 					"at": [
-						7.76,
+						9.0,
 						0.0,
-						4.3
+						17.5
 					],
 					"facing": 160,
 					"on": "basin_office",
@@ -5597,8 +5552,8 @@
 					"id": "steer_skull_arch",
 					"kit": "steer_skull",
 					"at": [
-						8.25,
-						3.28,
+						9.0,
+						3.0,
 						13.36
 					],
 					"facing": 180
@@ -5628,9 +5583,9 @@
 					"id": "spittoon_0",
 					"kit": "spittoon",
 					"at": [
-						2.82,
+						3.02,
 						0.0,
-						4.3
+						3.55
 					],
 					"facing": 0
 				},
@@ -5638,9 +5593,9 @@
 					"id": "spittoon_1",
 					"kit": "spittoon",
 					"at": [
-						2.82,
+						3.02,
 						0.0,
-						6.3
+						4.85
 					],
 					"facing": 37
 				},
@@ -5648,9 +5603,9 @@
 					"id": "spittoon_2",
 					"kit": "spittoon",
 					"at": [
-						2.82,
+						3.02,
 						0.0,
-						8.2
+						6.15
 					],
 					"facing": 74
 				},
@@ -5658,9 +5613,9 @@
 					"id": "spittoon_3",
 					"kit": "spittoon",
 					"at": [
-						2.82,
+						3.02,
 						0.0,
-						9.8
+						7.45
 					],
 					"facing": 111
 				},
@@ -5678,52 +5633,42 @@
 					"id": "dressing_mirror",
 					"kit": "dressing_mirror",
 					"at": [
-						0.39,
-						3.96,
-						20.3
+						9.61,
+						0.0,
+						17.2
 					],
-					"facing": 90
+					"facing": -90
 				},
 				{
 					"id": "costume_pegs",
 					"kit": "costume_pegs",
 					"at": [
-						2.85,
-						5.68,
-						20.3
+						6.15,
+						1.72,
+						17.0
 					],
-					"facing": -90
+					"facing": 90
 				},
 				{
 					"id": "trunk_room_6",
 					"kit": "travelling_trunk",
 					"at": [
-						2.42,
-						3.96,
-						20.3
+						6.58,
+						0.0,
+						17.0
 					],
-					"facing": -90
+					"facing": 90,
+					"open": "lid"
 				},
 				{
 					"id": "dressing_screen",
 					"kit": "dressing_screen",
 					"at": [
-						1.5,
-						3.96,
-						21.35
+						7.0,
+						0.0,
+						19.1
 					],
-					"facing": 180
-				},
-				{
-					"id": "trunk_wing",
-					"kit": "travelling_trunk",
-					"at": [
-						0.52,
-						3.96,
-						11.4
-					],
-					"facing": 90,
-					"open": "lid"
+					"facing": 0
 				}
 			]
 		}
