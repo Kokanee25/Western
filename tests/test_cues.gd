@@ -108,7 +108,7 @@ func _sheriff() -> SheriffOnRoad:
 	return m
 
 
-func test_his_horse_is_told_near_it_and_the_sheriff_names_the_saloon() -> void:
+func test_his_horse_is_told_near_it_and_the_saloon_once_he_s_in() -> void:
 	var m := await _sheriff()
 	check(not Cues.told("horse"), "not yet: by him, not his horse")
 	var to_him := (m._sheriff_at() - m.horse.global_position)
@@ -122,12 +122,12 @@ func test_his_horse_is_told_near_it_and_the_sheriff_names_the_saloon() -> void:
 	await _tap_e()
 	check(m.taken, "E by his horse: taken in")
 	check(await wait_until(func() -> bool: return m.done, 60 * 30), "the doctor takes him (%s)" % m.state)
-	# (#1874: the cue `evening` is retired: the sheriff on the cot says tonight, and the doctor after him)
-	var said := m.timeline.map(func(x: Array) -> String: return String(x[1]))
-	check(said.any(func(x: String) -> bool: return x.begins_with("shown: ") and x.contains("Occidental")), "the sheriff names the saloon (%s)" % [said])
-	check(StoryState.get_fact("sheriff.meet", false) == true, "his errand's a fact (the notebook's)")
+	check(not Cues.told("evening"), "not under the end card")
+	check(await wait_until(func() -> bool: return Cues.told("evening"), 60 * 20), "then the saloon tonight (%s)" % [Cues.told_log])
+	var words: String = Cues.told_log.filter(func(x: Array) -> bool: return x[0] == "evening")[0][1]
+	check(words.contains("New Occidental"), "names the saloon by its sign (%s)" % words)
 	await physics_frames(60)
-	check(not Cues.told("evening"), "no evening cue any more")
+	check_eq(_times("evening"), 1, "once")
 	check_eq(_times("horse"), 1, "the horse once")
 
 

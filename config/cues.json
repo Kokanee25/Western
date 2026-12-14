@@ -8,6 +8,15 @@
       "in_town": "A boy runs down the street calling it: \"Burying the sheriff at ten! Up the hill past the church!\"",
       "away": "Word comes out from town: they bury the sheriff at ten this morning, up the hill past the church."
     },
+    "evening": {
+      "_doc": "Day 1, the sheriff's scene over (SheriffOnRoad): once its end card's down, a word sending you to the saloon tonight: the doctor's if he's within `doctor_m` of you, else a prompt. No Law's table sits from the evening; the murder's at 22:00.",
+      "doctor_m": 14.0, "seconds": 8.0, "after_s": 1.0,
+      "_ask": "#1874's C (Sean, 2026-12-11; built #1850): first the sheriff on the cot, you within `sheriff_m` of him, within `ask_window_s` of the card going (else the doctor's word alone); the doctor's word `ask_gap_s` after his. PROPOSED words (Sean's Script OK, #1150).",
+      "sheriff": "The New Occidental... tonight. A man's waiting on me. Go in my place. Tell him I'm... held up.",
+      "sheriff_m": 4.5, "ask_window_s": 8.0, "ask_gap_s": 5.0,
+      "doctor": "He was to meet someone tonight, at the New Occidental. Didn't say who. There's nothing more you can do here till dark: see to your own business, and come by after.",
+      "alone": "The day's your own. Come evening, there's a card game at the New Occidental, on the corner of Main Street: its door's on the corner."
+    },
     "law": {
       "_doc": "G, the law's word (PlayerWounds' G, TownLaw): the first time it would do something, a man who's given up within arrest reach before you (`arrest`) or a drunk G would walk to the jail (`drunk`). Looked for `every_s`.",
       "every_s": 0.25, "seconds": 5.0,

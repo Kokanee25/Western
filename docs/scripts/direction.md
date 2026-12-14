@@ -173,10 +173,12 @@ more than these lines. **Option B** keeps today's creep-or-fire choice and adds 
   moment's data). Tests: `tests/test_direction.gd` (each beat's again-line once after its stall, never once done; every
   line here in its owner; the sheriff's far calls and "Your hand, man", the foreman's man live), `test_companion.gd` (6.8).
 - **Act 1** (1.1-1.8): `config/moments/the_sheriff.json` (`ride_no`, `far`, `lines.far`, `press_again`, `horse_again`,
-  `saddle` on the trip card, `picked_up`, `west_again`, `bring_in`, `meet`, `doctor_done`); the end card's `next` and the
-  cue `evening` are gone. The carry prompt already said west (#1869's fix).
-- **The town's word** (1.9, 2.9, 2.8, 3.6's again, 3.7, 4.1, 5.3): `config/town_direction.json`, `TownDirection`
-  (src/people/town_direction.gd, run by ValleyFolk); the foreman's man is ValleyFolk's act man `hook_man`.
+  `saddle` on the trip card, `picked_up`, `west_again`, `bring_in`, `doctor_done`). 1.8 (the sheriff's ask on the cot) is
+  #1850's: the cue `evening`'s `sheriff`, after the end card, which keeps its `next` (#1922 merged first; its flow wins).
+  The carry prompt already said west (#1869's fix).
+- **The town's word** (2.9, 2.8, 3.6's again, 3.7, 4.1, 5.3): `config/town_direction.json`, `TownDirection`
+  (src/people/town_direction.gd, run by ValleyFolk). 1.9, the foreman's man's invite by day, is #1850's (`DayOne`,
+  `config/day_one.json` `invite`, `invite_man`); TownDirection puts the same man on the saloon's walk at dusk.
 - **Night 1:** `no_law_murder.json` (3.1 `stranger_sit_again`), `no_law_carry.json` (3.3's third word, 3.6's beds).
 - **Day 2:** `sheriff_dies.json` (`in_here_again`, `hold_again`, `funeral`, `sleep`, `widow_again`); the funeral:
   `funeral.json` (`doc_tomorrow`, the doctor, to you).
@@ -184,6 +186,8 @@ more than these lines. **Option B** keeps today's creep-or-fire choice and adds 
   `no_justice_hideout.json` (6.5's `behind_again`, 6.6 `fury_1..3`, 6.7 B's `creep`), `companion_joe.json` (6.8
   `down_leg`, `leg_again`), `no_justice_cabin.json` (6.9 `joe_barred`, 6.11 `tie_me`, 6.12 `joe_minute`, 6.13
   `joe_horses`, 6.14 `jail_where` and the townsman's `jail_again`, 6.16 `part_arrest`, `part_revenge`).
-- **Not wired yet:** the errand pointers 2.1-2.6 (#1850 isn't merged: they go into its lines); 6.7 A, the stand-off
+- **2.1-2.6, the errand pointers:** #1850's own lines say each (the notebook's `invited`, `store_done`, `goods_done`;
+  the store's hinge line to Hiram's; the barber's door; Z to pass the time), and #1850's win, so none added.
+- **Not wired yet:** 6.7 A, the stand-off
   (#1887); 6.13's again and the walk to the horses (#1876 changes the arrest: Joe's line is said and the ride's card
   follows); 6.15's again ("The horses."): the revenge's ending goes to its ride home by itself, nothing to stall on.

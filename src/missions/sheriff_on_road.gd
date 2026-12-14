@@ -68,6 +68,8 @@ var _closer_t := -9.0
 var _hail_t := -9.0
 var _wounds_seen: Array = []  # his wounds as they were on the road (drawn again at the doctor's)
 var _end_t := -1.0
+## When the sheriff asked you from the cot (#1850, #1874 C).
+var _asked_t := -INF
 var _knock_t := 0.0
 ## The direction pass (#1874): his calls for help heard down the road (1.2), how many; the cot's line
 ## said (1.8: tonight's meeting); carried, when you last got nearer town (1.6: "West, Harlan").
@@ -429,6 +431,7 @@ func _physics_process(delta: float) -> void:
 		if db:
 			db.hush(0.5)  # (his own brain's barks kept off while the scene speaks for him: "Somebody fetch Doc!")
 	if done:
+		_evening_cue()
 		return
 	match state:
 		&"home":
@@ -1122,16 +1125,11 @@ func _taken_inside(by: StringName) -> void:
 	_release_hold()
 	state = &"in"
 	_in_said = 0
-	# (1.8, #1874, Sean's C: the duty) He grips your arm on the cot: tonight's meeting is yours. Out of his
-	# senses, he can't; the foreman's man (ValleyFolk's hook) gives the night its reason all the same.
-	var band := band_of(phys)
-	if band in ["clear", "weak", "fading"] and sheriff != null and is_instance_valid(sheriff):
-		_line(sheriff, line("meet", band))
-		fact("sheriff.meet", true)
+	# (1.8, #1874, Sean's C: the duty: the sheriff's ask is the evening cue's, after the card, #1850.)
 	_in_step()
 
 
-## In (#1874): the sheriff's word read, the doctor's (`doctor_done`: whom he was to meet, look in at
+## In (#1874): the doctor's word read (`doctor_done`: leave him with me, look in at
 ## sundown), then the end card.
 func _in_step() -> void:
 	if not said_all():
@@ -1156,7 +1154,10 @@ func _end_card() -> void:
 	var cards: Dictionary = data.get("cards", {})
 	var end := "end_carried" if carried_in else "end"
 	var text := String(cards.get(end, "%s")).replace("%s", care)
-	card(text, 6.0 * pace, true)  # (#1874: no `next` on it: the sheriff and the doctor have said tonight)
+	var next := String(data.get("next", ""))  # (#1847's notebook will say it too: one place for it)
+	if next != "":
+		text += "\n\n" + next
+	card(text, 6.0 * pace, true)
 	_hand_in()
 	_end(care)
 
@@ -1455,6 +1456,55 @@ func _horse_cue(p: Player, dist: float) -> void:
 		Cues.tell(p, "horse", "carried", clock())
 	elif answer == "nod" and _flat(p.global_position, horse.global_position) < float(Cues.data("horse").get("near_m", 6.0)) and dist < 15.0:
 		Cues.tell(p, "horse", "text", clock())
+
+
+## Day 1 over: a word sending you to the saloon tonight (the playtest's 25 minutes with nothing to do),
+## once the end card's down: the doctor's if he's by you, else a prompt.
+func _evening_cue() -> void:
+	if Cues.told("evening") or card_up() or t - _end_t < float(Cues.data("evening").get("after_s", 1.0)) * pace:
+		return
+	var p := player()
+	if p == null or StoryState.has_fact("nolaw.murder"):
+		return
+	var d := Cues.data("evening")
+	# #1874's C (Sean, 2026-12-11; #1850): the sheriff on the cot asks you himself, you by him, before the
+	# doctor sends you out; the doctor's word waits `ask_gap_s` after it. Not by him within `ask_window_s`
+	# of the card going: the doctor's word alone.
+	if _ask_step(p, d):
+		return
+	var near := float(d.get("doctor_m", 14.0))
+	# (Seen, not through the wall of his house: there his word's muffled, and the prompt says it.)
+	if not left_him and doctor != null and is_instance_valid(doctor) and doctor.is_inside_tree() and doctor.physiology.can_speak() \
+			and valley != null and valley.folk != null and valley.folk._you_see(doctor.global_position, near) \
+			and not valley.folk.past_door(StringName(String(data.get("doctor_lot", "doctor"))), doctor.global_position):
+		var words := String(d.get("doctor", ""))
+		Cues.mark("evening", words, clock())
+		speak(doctor, words)
+		_note("doctor: " + words)
+	else:
+		Cues.tell(p, "evening", "alone", clock())
+
+
+## The sheriff's ask from the cot (`sheriff` words, said once): true while it holds the doctor's word back.
+func _ask_step(p: Player, d: Dictionary) -> bool:
+	if not d.has("sheriff") or left_him:
+		return false
+	if StoryState.has_fact("day1.asked"):
+		return t - _asked_t < float(d.get("ask_gap_s", 4.0)) * pace
+	if t - _end_t > float(d.get("ask_window_s", 8.0)) * pace:
+		return false
+	if sheriff == null or not is_instance_valid(sheriff) or not handed_in or not sheriff.physiology.alive \
+			or not sheriff.physiology.is_conscious() or not sheriff.physiology.can_speak():
+		return false
+	var flat := Vector2(p.global_position.x - sheriff.global_position.x, p.global_position.z - sheriff.global_position.z).length()
+	if flat > float(d.get("sheriff_m", 4.5)):
+		return true  # (a moment for you to be by him)
+	var words := String(d.sheriff)
+	speak(sheriff, words)
+	fact("day1.asked", true)
+	_asked_t = t
+	_note("sheriff: " + words)
+	return true
 
 
 ## Start again from dawn (#1845: Sean read the end card after a good take-in, pressed Enter to go on and

@@ -74,6 +74,7 @@
   "again_s": {"press": 15.0, "horse": 20.0, "bring_in": 15.0, "west": 0.0},
   "far": {"_doc": "1.2: from the shot until he's hailed you, the sheriff calls for help (lines.far by band, in turn), a voice placed at him (Events.noise at shout loudness: the look key finds it) and shown as heard from afar while you're within heard_m. The first first_s after the shot (the shot's cue read), then every every_s.", "first_s": 8.0, "every_s": 20.0, "heard_m": 360.0, "loud": 45.0},
   "west_s": 30.0,
+  "next": "The rest of the day's your own. Tonight there's a card game at the New Occidental, on the corner of Main Street.",
   "bands": {"clear": 0.22, "weak": 0.32, "fading": 0.5},
   "take_in": {"_doc": "#1526: after the doctor's words, he's to be got inside before \"The doctor takes him in\": you carry him past the doctor's door and let go, or the doctor gets him in himself out of your view (`unseen_s` with him not in your view within `seen_m`), else after `help_s` under the end card. Then the road's man is the town's dying sheriff (SheriffOnRoad._hand_in), on the sick room's cot.", "prompt": "Help Doc get him inside: tap E at him to take him up, carry him in after Doc and let him down there.", "prompt_carried": "Carry him in after Doc and let him down inside (E).", "prompt_s": 6.0, "seen_m": 40.0, "unseen_s": 5.0, "help_s": 40.0},
   "cards": {
@@ -182,14 +183,9 @@
     },
     "bring_in": {"any": ["Bring him in. Through here."]},
     "bring_in_again": {"any": ["In here, man. The cot by the window."]},
-    "meet": {
-      "clear": ["The New Occidental... tonight. A man's waiting on me. Go in my place. Tell him I'm... held up."],
-      "weak": ["Occidental. Tonight. A man... Go for me."],
-      "fading": ["Occidental. Tonight. A man... Go for me."]
-    },
     "doctor_done": {
-      "good": ["He was to meet someone tonight. Didn't say who. Leave him with me now. Look in at sundown, if you like."],
-      "poor": ["He was to meet someone tonight. Didn't say who. Leave him with me. I'll do what I can. It may not be much. Look in at sundown, if you like."]
+      "good": ["Leave him with me now. Look in at sundown, if you like."],
+      "poor": ["Leave him with me. I'll do what I can. It may not be much. Look in at sundown, if you like."]
     }
   }
 }

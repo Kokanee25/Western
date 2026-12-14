@@ -472,14 +472,10 @@ func test_a_town_day_saved_before_the_split_loads() -> void:
 	old_keys.sort()
 	check_eq(keys, old_keys, "the save's shape")
 	# (Where his sheet lies is his body's: the people section, not in this file, has it.)
-	# People added to the town since this file was made (#1874: the foreman's man) load in their
-	# first state, out, as a new game has them.
-	var added: Array = []
-	for id: Variant in (now.get("state", {}) as Dictionary):
-		if not (was.get("state", {}) as Dictionary).has(id):
-			added.append(id)
-			check_eq(String(now.state[id]), "out", "%s, new since the save, is out" % id)
-	_same(was, now, "the town's day", 1e-3, ["frame", "last_frame", "body", "laid"] + since + added)
+	# Men put in the roster after this file was made (#1850: day 1's foreman's man and the editor) aren't in
+	# it: an old save loads them as the roster has them.
+	var new_men := ["invite_man", "editor"]
+	_same(was, now, "the town's day", 1e-3, ["frame", "last_frame", "body", "laid"] + since + new_men)
 	check_eq(String(now.laid.barkeep.place), String(was.laid.barkeep.place), "laid out where he was")
 
 

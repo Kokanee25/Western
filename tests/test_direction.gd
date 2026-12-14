@@ -3,7 +3,7 @@ extends TestCase
 ## person says what to do, and once more in other words if it isn't done after the beat's stall
 ## (Stalls; Act.again). Each beat's again-line is said once after its stall without the act, and never
 ## once the act's done; each OK'd line is in its owner's data; and the beats played live: the sheriff's
-## far calls and his "Your hand, man", the foreman's man on the boardwalk and the saloon's walk, Joe's leg.
+## far calls and his "Your hand, man", the foreman's man on the saloon's walk, Joe's leg.
 
 var holder: Node
 var valley: ValleyWorld
@@ -109,9 +109,9 @@ const GIVEN := [
 	["config/moments/the_sheriff.json", "Doc's. Main Street. Get me there."],
 	["config/moments/the_sheriff.json", "Doc's... west, into town."],
 	["config/moments/the_sheriff.json", "Bring him in. Through here."],
-	["config/moments/the_sheriff.json", "The New Occidental... tonight. A man's waiting on me. Go in my place. Tell him I'm... held up."],
-	["config/moments/the_sheriff.json", "He was to meet someone tonight. Didn't say who."],
-	["config/town_direction.json", "You're the one brought the sheriff in. A man I work for would like to buy you a drink. The New Occidental, after dark."],
+	["config/cues.json", "The New Occidental... tonight. A man's waiting on me. Go in my place. Tell him I'm... held up."],
+	["config/moments/the_sheriff.json", "Look in at sundown, if you like."],
+	["config/day_one.json", "You're the one brought the sheriff in."],
 	["config/town_direction.json", "He's inside, at the table by the cards. Go on in."],
 	["config/town_direction.json", "His wife's with him. There's nothing here for you tonight. Go and meet your man."],
 	["config/town_direction.json", "Bar's shut, mister. Go home, or there's a room upstairs."],
@@ -149,10 +149,11 @@ func test_every_ok_d_line_is_in_its_owner() -> void:
 		check(text.contains(JSON.stringify(String(row[1])).trim_prefix("\"").trim_suffix("\"")), "%s has \"%s\"" % [row[0], row[1]])
 
 
-## The retired: the end card's `next` and the cue `evening` (the sheriff, the doctor and the man say it).
-func test_the_card_and_the_cue_that_said_tonight_are_gone() -> void:
-	check(not _json("res://config/moments/the_sheriff.json").has("next"), "no `next` on the end card")
-	check(not (_json("res://config/cues.json").get("cues", {}) as Dictionary).has("evening"), "no cue `evening`")
+## 1.8 is #1850's (the cue `evening`'s `sheriff`, after the end card): the cot's ask is said there, not twice.
+func test_the_sheriffs_ask_is_said_once_by_the_evening_cue() -> void:
+	var ev: Dictionary = (_json("res://config/cues.json").get("cues", {}) as Dictionary).get("evening", {})
+	check(String(ev.get("sheriff", "")).begins_with("The New Occidental... tonight."), "the cue says it")
+	check(not (_json("res://config/moments/the_sheriff.json").lines as Dictionary).has("meet"), "the road's scene doesn't")
 
 
 ## R11: no townsman says Harlan's name: the town's own word never does (only the doctor's `bed`).
@@ -210,9 +211,9 @@ func test_the_sheriff_calls_down_the_road_and_asks_for_your_hand() -> void:
 	check_eq(m.agains.said.count("press"), 1, "once")
 
 
-## 1.9 and 2.9: the foreman's man steps up as you come out of the doctor's (the sheriff brought in),
-## asks you to the New Occidental; at the lamps' hour he's on its walk and says where.
-func test_the_foremans_man_asks_you_and_waits_on_the_saloons_walk() -> void:
+## 2.9: the foreman's man, who asked you by day (DayOne's invite, #1850), is on the New Occidental's walk at
+## the lamps' hour and says where.
+func test_the_foremans_man_waits_on_the_saloons_walk() -> void:
 	await _valley()
 	var folk := valley.folk
 	check(folk != null and folk.direction != null, "the town's word is run")
@@ -221,14 +222,9 @@ func test_the_foremans_man_asks_you_and_waits_on_the_saloons_walk() -> void:
 	var c := folk._clock
 	c.set_time(13.0)
 	StoryState.set_fact("sheriff.care", "good", c.day, 12.0)
-	StoryState.set_fact("sheriff.meet", true, c.day, 12.0)
-	var door := folk.door(&"doctor")
-	_put(door + Vector3(0, 0, 2.5), door + Vector3(0, 0, 6.0))
-	check(await wait_until(func() -> bool: return StoryState.has_fact("nolaw.asked"), 60 * 6), "he's asked you")
-	check(heard.any(func(x: String) -> bool: return x.begins_with("You're the one brought the sheriff in.")), "his word (%s)" % [heard])
-	check(not heard.any(func(x: String) -> bool: return x.contains("Harlan")), "R11: no name")
-	await physics_frames(60)
-	check_eq(folk.direction.said.filter(func(x: Array) -> bool: return x[0] == "hook.boardwalk").size(), 1, "once")
+	StoryState.set_fact("day1.invited", true, c.day, 12.5)
+	await physics_frames(30)
+	check(folk.direction._hook_state == &"", "not by day")
 	# The lamps' hour: on the saloon's walk, out of your sight as he comes.
 	_put(Vector3(-120.0, 0, 0), Vector3(-200.0, 0, 0))
 	c.set_time(19.0)

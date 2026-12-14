@@ -71,7 +71,7 @@ func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
 	check_eq(_top(), "home", "_top(), 'home'")
 	check(book.cue_text().begins_with("Notebook: Town by noon"), "the first cue: %s" % book.cue_text())
 	check(book.cue_text().contains("J: read it"), "the first cue says how to read the book")
-	check(Notebook.data().entries[0].get("list", []).has("Coffee"), "the shopping list")
+	check((Notebook.data().entries[0].get("list", []) as Array).any(func(i: Variant) -> bool: return String(i.get("text", "") if i is Dictionary else i) == "Coffee"), "the shopping list")
 	check(not book.write(1, 10.1), "nothing new: nothing written")
 	# The shot as he sets out: the road.
 	StoryState.set_fact("sheriff.shot", true, 1, 10.2)
@@ -80,12 +80,10 @@ func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
 	check(String(book.cued[-1]).begins_with("Notebook: Go and see."), "the shot's cue, after the list's: %s" % [book.cued])
 	# The sheriff in at Doc's.
 	StoryState.set_fact("sheriff.care", "good", 1, 11.9)
-	check(not book.write(1, 11.9), "not while the doctor still needs a hand: the scene's end says when")
-	StoryState.set_fact("sheriff.meet", true, 1, 11.95)  # (#1874: his errand on the cot)
-	check(not book.write(1, 11.95), "not under the end card")
-	StoryState.set_fact("sheriff.done", true, 1, 12.0)
+	check(not book.write(1, 11.9), "not while the doctor still needs a hand: the take-in's end card says when")
+	StoryState.set_fact("cue.evening", true, 1, 12.0)
 	check(book.write(1, 12.0), "book.write(1, 12.0)")
-	check_eq(_top(), "sheriff_meet", "_top(), 'sheriff_meet'")
+	check_eq(_top(), "sheriff_in", "_top(), 'sheriff_in'")
 	check(String(Notebook.written()[0].next).contains("New Occidental"), "says where tonight is, by the sign's name")
 	# Evening: the card game.
 	check(not book.write(1, 15.0), "the afternoon is quiet")
@@ -132,7 +130,7 @@ func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
 
 func test_left_on_the_road_and_earl_saved_have_their_own_words() -> void:
 	StoryState.set_fact("sheriff.care", "left him", 1, 6.5)
-	StoryState.set_fact("sheriff.done", true, 1, 6.5)
+	StoryState.set_fact("cue.evening", true, 1, 6.5)
 	book.write(1, 6.5)
 	check_eq(_top(), "sheriff_left", "_top(), 'sheriff_left'")
 	StoryState.set_fact("nolaw.murder", "done", 1, 21.0)
@@ -144,19 +142,19 @@ func test_left_on_the_road_and_earl_saved_have_their_own_words() -> void:
 
 func test_a_missed_card_game_is_told_the_next_day() -> void:
 	StoryState.set_fact("sheriff.care", "good", 1, 7.6)
-	StoryState.set_fact("sheriff.done", true, 1, 7.7)
+	StoryState.set_fact("cue.evening", true, 1, 7.7)
 	book.write(1, 7.7)
 	book.write(1, 20.0)
 	check_eq(_top(), "tonight", "the evening's reminder")
 	check(not book.write(1, 23.0), "the same night: nothing new")
 	check(book.write(2, 6.5), "the next morning: told it was missed")
 	check_eq(_top(), "cards_again", "the missed game's entry on top, not day 1's evening")
-	check(String(Notebook.written()[0].next).contains("again tonight"), "and that he's there again")
+	check(String(Notebook.written()[0].next).contains("again tonight"), "and that he's there again (#1874)")
 
 
 func test_a_load_writes_the_past_quietly_and_cues_only_the_newest() -> void:
 	StoryState.set_fact("sheriff.care", "good", 1, 7.6)
-	StoryState.set_fact("sheriff.done", true, 1, 7.7)
+	StoryState.set_fact("cue.evening", true, 1, 7.7)
 	StoryState.set_fact("nolaw.murder", "done", 1, 21.0)
 	StoryState.set_fact("nolaw.earl_died", "door", 1, 21.1)
 	StoryState.set_fact("nolaw.morning", true, 2, 6.0)
@@ -207,7 +205,7 @@ func test_the_book_opens_with_the_watch_and_the_newest_on_top() -> void:
 	StoryState.set_fact("sheriff.shot", true, 1, 10.2)
 	book.write(1, 10.2)
 	StoryState.set_fact("sheriff.care", "good", 1, 12.0)
-	StoryState.set_fact("sheriff.done", true, 1, 12.0)
+	StoryState.set_fact("cue.evening", true, 1, 12.0)
 	book.write(1, 12.0)
 	book.toggle()
 	check(book.open and book.page.visible, "book.open and book.page.visible")

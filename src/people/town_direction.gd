@@ -1,13 +1,13 @@
 class_name TownDirection
 extends RefCounted
 ## What the town says to send Harlan on, outside any one act's scene (the direction pass, #1874;
-## docs/scripts/direction.md; data config/town_direction.json): the foreman's man on the boardwalk on
-## day 1 and on the saloon's walk from the lamps' hour (1.9, 2.9: Sean's C, the hook), the barkeep
+## docs/scripts/direction.md; data config/town_direction.json): the foreman's man on the saloon's walk
+## from the lamps' hour (2.9: Sean's C, the hook; his invite on the walk by day is DayOne's, #1850), the barkeep
 ## closing up when Earl wasn't carried (3.7), the doctor's "go to bed" (3.6's again), the barkeep's
 ## morning word (4.1) and the doctor's word after a missed funeral (5.3). Each once, by the story's facts
 ## (StoryState); the again-lines on a stall (Stalls). Run by ValleyFolk on the physics frame.
 
-const HOOK := &"hook_man"
+const HOOK := &"invite_man"  # (DayOne's, #1850: the man who asked you by day)
 
 var vf: ValleyFolk
 var data := {}
@@ -16,8 +16,7 @@ var said: Array = []
 var stalls := Stalls.new()
 var _t := 0.0
 var _tick := 0.0
-var _hook_state := &""  # "", "boardwalk", "going", "walk"
-var _hook_t := 0.0
+var _hook_state := &""  # "", "walk"
 var _walk_said_day := -1
 
 
@@ -99,7 +98,7 @@ func step(delta: float) -> void:
 
 # --- The foreman's man (1.9, 2.9) -------------------------------------------------------------------
 
-func _hook_step(p: Player, dt: float) -> void:
+func _hook_step(p: Player, _dt: float) -> void:
 	var hd := _sec("hook")
 	if hd.is_empty() or vf.roster._person(HOOK).is_empty():
 		return
@@ -107,27 +106,8 @@ func _hook_step(p: Player, dt: float) -> void:
 	var murder := StoryState.has_fact("nolaw.murder")
 	match _hook_state:
 		&"":
-			if murder:
-				return
-			if StoryState.has_fact("sheriff.care") and not StoryState.has_fact("nolaw.asked") and _boardwalk_here(p, hd):
-				_hook_up(p, hd)
-			elif StoryState.has_fact("sheriff.care") and _walk_hour(hd):
+			if not murder and StoryState.has_fact("day1.invited") and _walk_hour(hd):
 				_walk_up(hd)
-		&"boardwalk":
-			_hook_t += dt
-			if _hook_t > 1.0 and not StoryState.has_fact("nolaw.asked"):
-				var left := _fs("sheriff.care") == SheriffOnRoad.LEFT
-				if _can_talk(man):
-					man.face(p.global_position + Vector3.UP * 1.5)
-					_say(man, "hook.boardwalk", String(hd.get("boardwalk_left" if left else "boardwalk", "")))
-				_put_fact("nolaw.asked", true)
-				_hook_t = 0.0
-				_hook_state = &"going"
-		&"going":
-			_hook_t += dt
-			if man == null or not is_instance_valid(man) or (_hook_t > 6.0 and not vf.seen(man.global_position)) or _hook_t > float(hd.get("go_s", 25.0)):
-				vf.release(HOOK)
-				_hook_state = &""
 		&"walk":
 			if man == null or not is_instance_valid(man) or murder or not _walk_hour(hd):
 				if man == null or not is_instance_valid(man) or not vf.seen(man.global_position) or murder:
@@ -143,33 +123,8 @@ func _hook_step(p: Player, dt: float) -> void:
 				_put_fact("nolaw.hook_walk", day)
 
 
-## Day 1, the sheriff's scene over: out of the doctor's (taken in), or into Main Street (left him).
-func _boardwalk_here(p: Player, hd: Dictionary) -> bool:
-	if vf.town_day() != int((StoryState.when.get("sheriff.care", [vf.town_day()]) as Array)[0]):
-		return false
-	var at := p.global_position
-	if _fs("sheriff.care") == SheriffOnRoad.LEFT:
-		return absf(at.z) < float(hd.get("street_z_m", 12.0)) and absf(at.x) < float(hd.get("street_x_m", 150.0))
-	var door := vf.door(&"doctor")
-	return door != Vector3.ZERO and not vf.past_door(&"doctor", at) and _flat(at, door) < float(hd.get("door_m", 9.0))
-
-
 func _walk_hour(hd: Dictionary) -> bool:
 	return FolkDayBook.in_hours(vf.hour(), [float(hd.get("walk_h", 18.75)), float(hd.get("until_h", 2.0))])
-
-
-## He steps up beside you on the walk: `step_m` along the street from you, the side you aren't looking.
-func _hook_up(p: Player, hd: Dictionary) -> void:
-	var step := float(hd.get("step_m", 3.5))
-	var look := -p.global_basis.z
-	var side := Vector3(-1.0 if look.x > 0.0 else 1.0, 0.0, 0.0)
-	var at := p.global_position + side * step
-	at.y = vf.floor_under(at.x, at.z, p.global_position.y)
-	var man := vf.take(HOOK, at, p.global_position)
-	if man == null:
-		return
-	_hook_state = &"boardwalk"
-	_hook_t = 0.0
 
 
 func _walk_up(hd: Dictionary) -> void:

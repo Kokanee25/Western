@@ -2,17 +2,23 @@
   "_doc": "The direction pass (#1874, docs/scripts/direction.md; Sean's Script OK on #1915, 2026-12-14): what the town says to send Harlan on, outside any one act's scene (TownDirection, src/people/town_direction.gd, run by ValleyFolk). Text only (no voices till #836). R11: no townsman says Harlan's name; only the doctor does here. The numbers are PROPOSED, to be felt in play.",
   "every_s": 0.25,
   "hook": {
-    "_doc": "1.9 and 2.9, Sean's C on #1874 (the hook): the foreman's man (ValleyFolk act man `hook_man`). Day 1, once the sheriff's scene is over (no card up): taken in? as Harlan comes out of the doctor's (within door_m of its door, outside); left him? as Harlan reaches Main Street (within street_z_m of its middle line, street_x_m along it). He steps up beside you (step_m off you along the walk, out of your view if he can be), says `boardwalk` (or `boardwalk_left`) once, then goes (out of the world once he's out of your view, or after go_s). The fact nolaw.asked. From walk_h (the lamps' hour) on the evening of the sheriff's day, or any later evening while the card table's still to come, he stands on the saloon's walk (`walk_at`: [along the saloon's lot, off its front]); within say_m he says `walk` (a later evening: `walk_again`), once an evening. Gone once the murder's begun, or after until_h.",
-    "door_m": 9.0, "street_z_m": 12.0, "street_x_m": 150.0, "step_m": 3.5, "go_s": 25.0, "say_m": 7.0,
-    "walk_h": 18.75, "until_h": 2.0, "walk_at": [6.2, -1.7],
-    "boardwalk": "You're the one brought the sheriff in. A man I work for would like to buy you a drink. The New Occidental, after dark.",
-    "boardwalk_left": "You came in by the East Road this morning. A man I work for would like to buy you a drink. The New Occidental, after dark.",
+    "_doc": "2.9, Sean's C on #1874 (the hook): the foreman's man (`invite_man`, who asked you by day: DayOne, #1850, the fact day1.invited). From walk_h (the lamps' hour) on any evening while the card table's still to come, he stands on the saloon's walk (`walk_at`: [along the saloon's lot, off its front]; never put there in your sight); within say_m he says `walk` (a later evening than the sheriff's: `walk_again`), once an evening. Gone once the murder's begun, or after until_h.",
+    "say_m": 7.0,
+    "walk_h": 18.75,
+    "until_h": 2.0,
+    "walk_at": [
+      6.2,
+      -1.7
+    ],
     "walk": "He's inside, at the table by the cards. Go on in.",
     "walk_again": "He waited on you last night. He's inside again."
   },
   "sundown": {
     "_doc": "2.8 (Sean kept it, A on #1915): the doctor's evening scene from docs/scripts/sheriff_road.json (`evening`, its lines as written there), ended by the direction pass's line. Day 1, from from_h, before the night's card game: you in at his door or by it (door_m) with him up and within say_m of you, his lines in turn, each read before the next. Once. The fact sheriff.sundown.",
-    "from_h": 17.5, "door_m": 4.0, "say_m": 7.0, "gap_s": 0.8,
+    "from_h": 17.5,
+    "door_m": 4.0,
+    "say_m": 7.0,
+    "gap_s": 0.8,
     "good": "The ball's in the bowel. I can't get at it, and it would make no difference if I could. He'll not see another night.",
     "poor": "He's sinking. I've given him morphia. Tomorrow, I'd say.",
     "ball": "One ball, and low. Fired from a horse, by the line of it. Whoever it was didn't get down to make sure.",
@@ -20,13 +26,15 @@
   },
   "closing": {
     "_doc": "3.7: Earl not carried to the doctor's (dead, Cody down, no Cody), the night's scene over: in the saloon within say_m of the barkeep, he says `line`; still in the saloon `again_s` later, `again`. Not past the night (nolaw.morning).",
-    "say_m": 8.0, "again_s": 45.0,
+    "say_m": 8.0,
+    "again_s": 45.0,
     "line": "Bar's shut, mister. Go home, or there's a room upstairs.",
     "again": "I said we're shut."
   },
   "bed": {
     "_doc": "3.6's again: Earl laid in the doctor's front room, the night not over: within near_m of the doctor's door after again_s, the doctor's word (from his door if he's inside).",
-    "near_m": 25.0, "again_s": 60.0,
+    "near_m": 25.0,
+    "again_s": 60.0,
     "line": "Go to bed, Harlan. I'll send if he wants you."
   },
   "morning": {
@@ -36,7 +44,11 @@
   },
   "missed": {
     "_doc": "5.3: the funeral missed, or the doctor's word there not heard (no nolaw.doc_word): that evening (hours), a townsman within speaker_m (the notebook's speaker) brings the doctor's word, once.",
-    "hours": [16.0, 22.0], "speaker_m": 9.0,
+    "hours": [
+      16.0,
+      22.0
+    ],
+    "speaker_m": 9.0,
     "line": "Doc says come by in the morning. There's a man wants to see the deputy."
   }
 }
