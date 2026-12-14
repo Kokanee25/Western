@@ -57,8 +57,8 @@ def main():
     st["level"] = "ground"
     st["rect"] = STAGE
     st["skirt"] = ["front", "-x", "+x"]
-    st["steps"] = [{"_doc": "down into the bar room at the bar's end, clear of the east girder's post (4.544, 10.06)",
-                    "id": "stage", "head": [2.6, STAGE[1]], "dir": "+z", "width": 1.0, "risers": 4, "going": 0.25},
+    st["steps"] = [{"_doc": "down into the bar room past the bar's end, between it and the girder's post (4.544, 10.06); three steep risers so its foot stops short of Payday Night's panel (z 10.06)",
+                    "id": "stage", "head": [3.0, STAGE[1]], "dir": "+z", "width": 1.0, "risers": 3, "going": 0.23},
                    {"_doc": "up from the change room's floor to the stage entrance in the back wall",
                     "id": "change", "head": [6.275, 13.47], "dir": "-z", "width": 0.85, "risers": 4, "going": 0.25}]
     st["backdrop"]["_doc"] = ("15 x 7.5 ft on the bar room's back wall behind the stage (x 3.45-6.15, clear of the stage "
@@ -99,9 +99,14 @@ def main():
     spec["stairs"].insert(1, {
         "_doc": "#1917: the open stair in the well, under the gallery's rail, from mid-room up to the link: the bar room's "
                 "public way up (the gallery, the card room, the dance hall), in the room's sight (a man thrown down it lands "
-                "among the tables). 21 risers of 7.4 in, 10 in treads, its open side railed.",
+                "among the tables). 21 risers of 7.4 in, 10 in treads, its open side railed; a pair of posts under its middle, as the hall stair has.",
         "id": "open", "head": [10.35, 12.19], "dir": "+z", "width": 1.0, "from": "ground", "to": "upper",
-        "risers": 21, "going": 0.254, "rail": "-x", "look": "wood:int_oak", "stringer_look": "wood:int_timber"})
+        "risers": 21, "going": 0.254, "rail": "-x", "posts": [[10.43, 9.5], [11.27, 9.5]], "look": "wood:int_oak", "stringer_look": "wood:int_timber"})
+    # Its head lands on a beam at the well's back edge, as the hall stair's on its `stair_head`: from a post at the
+    # stair's west side to the gallery's post (11.58, 12.19).
+    spec["posts"]["free"].append([10.25, 12.19])
+    spec["beams"].append({"_doc": "#1917: under the link's edge at the open stair's head: its stringers land on it",
+                          "id": "open_head", "from": [10.25, 12.19], "to": [11.58, 12.19]})
     g = spec["galleries"]
     g["rails"] = [[[7.25, 5.6], [7.25, 12.25]], [[11.54, 5.6], [11.54, 12.25]], [[7.25, 12.25], [10.33, 12.25]]]
     g["_doc"] += " #1917: the link's rail open at the open stair's head (x 10.35-11.35)."
@@ -132,7 +137,8 @@ def main():
         elif r["id"] == "room_3":
             r["id"], r["use"] = "office", "the owner's office by the stair's head (#1917)"
         elif r["id"] == "room_6":
-            r["use"] = "let by the night (#1917: the change room downstairs is the acts')"
+            r["use"] = "let by the night"
+            r["_doc"] = "#1917: let again; the change room downstairs is the acts'"
         elif r["id"] == "dance_hall":
             r["use"] = "dancing on payday night, the band in its back corner (#1917: the stage is the bar room's now); open to the well along its west side"
         rooms.append(r)
@@ -152,23 +158,27 @@ def main():
     spec["lamps"]["kit"] = kit
 
     # --- furniture (walk/README 1: the corner door's way in) -------------------------------------------------
-    places = {(9.44, 7.3): ([8.75, 7.6], None), (9.54, 10.2): ([9.1, 10.55], None), (5.92, 3.0): ([6.0, 2.9], None),
-              (5.92, 7.6): ([5.95, 5.9], None), (5.98, 10.0): ([5.55, 8.8], 0.0), (9.05, 3.6): ([9.3, 3.8], 0.0)}
+    places = {(9.44, 7.3): ([8.65, 6.5], None), (9.54, 10.2): ([9.1, 10.55], None), (5.92, 3.0): ([6.0, 2.9], None),
+              (5.92, 7.6): ([5.95, 5.9], None), (5.98, 10.0): ([5.55, 8.8], 0.0), (9.05, 3.6): ([10.4, 3.0], None)}
     for f in spec["furniture"]:
-        to, facing = places[tuple(f["at"])]
+        old = tuple(f["at"])
+        to, facing = places[old]
         f["at"] = to
         if facing is not None:
             f["facing"] = facing
         f.pop("_doc", None)
-    spec["furniture"][0]["_doc"] = "#1917: No Law's table in off the side windows for the open stair, under the well"
-    spec["furniture"].append({"kit": "card_table", "at": [10.4, 3.0], "chairs": 4, "level": "upper",
-                              "_doc": "#1917: the card room's table (the old office over the corner)"})
+        if old == (9.05, 3.6):
+            # (it crowded No Law's south chair and the corner door's way in: the bar room keeps five tables)
+            f["level"] = "upper"
+            f["_doc"] = "#1917: the card room's table (the old office over the corner), up from inside the corner door"
+    spec["furniture"][0]["_doc"] = ("#1917: No Law's table off the side windows, its east chair's back clear of the open stair's foot "
+                                    "by Cody's kick (his spot 0.8 m behind it)")
 
     # --- use points (the dress script sets the ones on its props) --------------------------------------------
     sy = G + STAGE_H
     moved = {
         "fiddler": [5.06, sy, 12.56], "band_2": [5.66, sy, 12.66], "band_3": [6.01, sy, 12.21], "stage_act": [4.81, sy, 11.56],
-        "wing_wait": [7.5, G, 15.2], "gaming_watch": [11.0, 4.91, 2.2], "dressing": [9.3, G, 18.3],
+        "wing_wait": [7.5, G, 15.2], "gaming_watch": [11.0, 4.91, 2.2], "dressing": [9.02, G, 16.6],
     }
     for u in spec["use_points"]:
         if u["id"] in moved:
@@ -182,7 +192,8 @@ def main():
             u["_doc"] = "#1917: watching the card room's game"
         if u["id"] == "dressing":
             u["facing"] = 90
-            u["_doc"] = "#1917: at the change room's dressing table"
+            u["prop"] = "dress_chair"
+            u["_doc"] = "#1917: in the chair at the change room's dressing table"
     spec["use_points"].append({"id": "room_6_bed", "use": "sleep", "who": "lodger", "at": [1.48, 4.91, 20.82], "prop": "bed_6"})
     spec["use_points"] = [u for u in spec["use_points"] if u["id"] != "room_3_bed"]
 
@@ -191,10 +202,10 @@ def main():
     batch = [{"id": "foot_%d" % k, "kit": "footlight", "at": [x, STAGE_H, STAGE[1] + 0.12], "facing": 180, "light": 0.1,
               "energy": 0.55, "reach": 4.0, "shadows": False} for k, x in enumerate(feet)]
     batch += [
-        {"id": "dress_table", "kit": "table", "fit": [1.0, 0.76, 0.55], "at": [9.67, 0.0, 18.3], "facing": -90,
+        {"id": "dress_table", "kit": "table", "fit": [1.0, 0.76, 0.55], "at": [9.67, 0.0, 16.6], "facing": -90,
          "use": "the change room's dressing table against the stair hall's wall (the mirror over it is the prop lab's)"},
-        {"id": "dress_chair", "kit": "chair", "at": [9.02, 0.0, 18.3], "facing": 90},
-        {"id": "dress_lamp", "kit": "oil_lamp", "on": "dress_table", "at": [9.75, 0.0, 17.95], "facing": 0, "light": 0.25}]
+        {"id": "dress_chair", "kit": "chair", "at": [9.02, 0.0, 16.6], "facing": 90},
+        {"id": "dress_lamp", "kit": "oil_lamp", "on": "dress_table", "at": [9.75, 0.0, 16.25], "facing": 0, "light": 0.25}]
     spec["dressing"]["batches"]["stage"] = batch
 
     open(SPEC, "w").write(json.dumps(spec, indent="\t", ensure_ascii=False))

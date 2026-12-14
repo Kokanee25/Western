@@ -208,7 +208,7 @@ def blocked_grid(d, level, extra=()):
         if (frm == level or to == level or (level == d["stage"].get("level", "upper") and to == "stage")) and "steps" not in label:
             if level == "ground" and label == "cellar stair":
                 continue
-            box(x0, z0, x1, z1, pad=0.0)   # the stair's own floor: its run is walked on the stair, not the floor
+            box(x0, z0, x1, z1)   # the stair's own floor: its run is walked on the stair, not the floor (#1917: and a man stands clear of its sides)
     if level == "upper":
         wx0, wz0, wx1, wz1 = d["galleries"]["well"]
         box(wx0 - 0.06, wz0, wx1 + 0.06, wz1 + 0.06)          # the well and its rail

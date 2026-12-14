@@ -401,6 +401,10 @@
 			[
 				11.48,
 				20.4
+			],
+			[
+				10.25,
+				12.19
 			]
 		],
 		"wall": [
@@ -497,6 +501,18 @@
 			"to": [
 				12.7,
 				15.24
+			]
+		},
+		{
+			"_doc": "#1917: under the link's edge at the open stair's head: its stringers land on it",
+			"id": "open_head",
+			"from": [
+				10.25,
+				12.19
+			],
+			"to": [
+				11.58,
+				12.19
 			]
 		}
 	],
@@ -1595,7 +1611,7 @@
 			]
 		},
 		{
-			"_doc": "#1917: the open stair in the well, under the gallery's rail, from mid-room up to the link: the bar room's public way up (the gallery, the card room, the dance hall), in the room's sight (a man thrown down it lands among the tables). 21 risers of 7.4 in, 10 in treads, its open side railed.",
+			"_doc": "#1917: the open stair in the well, under the gallery's rail, from mid-room up to the link: the bar room's public way up (the gallery, the card room, the dance hall), in the room's sight (a man thrown down it lands among the tables). 21 risers of 7.4 in, 10 in treads, its open side railed; a pair of posts under its middle, as the hall stair has.",
 			"id": "open",
 			"head": [
 				10.35,
@@ -1608,6 +1624,16 @@
 			"risers": 21,
 			"going": 0.254,
 			"rail": "-x",
+			"posts": [
+				[
+					10.43,
+					9.5
+				],
+				[
+					11.27,
+					9.5
+				]
+			],
 			"look": "wood:int_oak",
 			"stringer_look": "wood:int_timber"
 		},
@@ -2210,7 +2236,8 @@
 				2.85,
 				21.85
 			],
-			"use": "let by the night (#1917: the change room downstairs is the acts')"
+			"use": "let by the night",
+			"_doc": "#1917: let again; the change room downstairs is the acts'"
 		}
 	],
 	"use_points": [
@@ -2221,7 +2248,7 @@
 			"at": [
 				1.12,
 				0.95,
-				4.0
+				5.75
 			],
 			"facing": 90
 		},
@@ -2232,7 +2259,7 @@
 			"at": [
 				1.12,
 				0.95,
-				7.0
+				8.75
 			],
 			"facing": 90
 		},
@@ -2243,7 +2270,7 @@
 			"at": [
 				3.39,
 				0.95,
-				2.9
+				4.6
 			],
 			"facing": -90
 		},
@@ -2254,7 +2281,7 @@
 			"at": [
 				3.39,
 				0.95,
-				4.2
+				5.8
 			],
 			"facing": -90
 		},
@@ -2265,7 +2292,7 @@
 			"at": [
 				3.39,
 				0.95,
-				5.5
+				7.0
 			],
 			"facing": -90
 		},
@@ -2276,7 +2303,7 @@
 			"at": [
 				3.39,
 				0.95,
-				6.8
+				8.2
 			],
 			"facing": -90
 		},
@@ -2287,7 +2314,7 @@
 			"at": [
 				3.39,
 				0.95,
-				8.1
+				9.4
 			],
 			"facing": -90
 		},
@@ -2569,12 +2596,13 @@
 			"use": "dress",
 			"who": "anyone",
 			"at": [
-				9.3,
+				9.02,
 				0.95,
-				18.3
+				16.6
 			],
 			"facing": 90,
-			"_doc": "#1917: at the change room's dressing table"
+			"_doc": "#1917: in the chair at the change room's dressing table",
+			"prop": "dress_chair"
 		},
 		{
 			"id": "balcony_fiddler",
@@ -2618,7 +2646,7 @@
 			"kit": "bar",
 			"at": [
 				2.45,
-				3.9
+				5.65
 			],
 			"facing": 90,
 			"repeat": {
@@ -2649,12 +2677,12 @@
 		{
 			"kit": "card_table",
 			"at": [
-				8.75,
-				7.6
+				8.65,
+				6.5
 			],
 			"chairs": 4,
 			"id": "no_law_table",
-			"_doc": "#1917: No Law's table in off the side windows for the open stair, under the well"
+			"_doc": "#1917: No Law's table off the side windows, its east chair's back clear of the open stair's foot by Cody's kick (his spot 0.8 m behind it)"
 		},
 		{
 			"kit": "card_table",
@@ -2692,21 +2720,13 @@
 		{
 			"kit": "card_table",
 			"at": [
-				9.3,
-				3.8
-			],
-			"chairs": 4,
-			"facing": 0.0
-		},
-		{
-			"kit": "card_table",
-			"at": [
 				10.4,
 				3.0
 			],
 			"chairs": 4,
+			"facing": -8.0,
 			"level": "upper",
-			"_doc": "#1917: the card room's table (the old office over the corner)"
+			"_doc": "#1917: the card room's table (the old office over the corner), up from inside the corner door"
 		}
 	],
 	"lamps": {
@@ -2714,11 +2734,11 @@
 		"on_bar": [
 			[
 				2.5,
-				3.5
+				5.25
 			],
 			[
 				2.5,
-				7.9
+				9.65
 			]
 		],
 		"on_tables": false,
@@ -3478,16 +3498,16 @@
 		],
 		"steps": [
 			{
-				"_doc": "down into the bar room at the bar's end, clear of the east girder's post (4.544, 10.06)",
+				"_doc": "down into the bar room past the bar's end, between it and the girder's post (4.544, 10.06); three steep risers so its foot stops short of Payday Night's panel (z 10.06)",
 				"id": "stage",
 				"head": [
-					2.6,
+					3.0,
 					10.86
 				],
 				"dir": "+z",
 				"width": 1.0,
-				"risers": 4,
-				"going": 0.25
+				"risers": 3,
+				"going": 0.23
 			},
 			{
 				"_doc": "up from the change room's floor to the stage entrance in the back wall",
@@ -3653,7 +3673,7 @@
 					"at": [
 						9.67,
 						0.0,
-						18.3
+						16.6
 					],
 					"facing": -90,
 					"use": "the change room's dressing table against the stair hall's wall (the mirror over it is the prop lab's)"
@@ -3664,7 +3684,7 @@
 					"at": [
 						9.02,
 						0.0,
-						18.3
+						16.6
 					],
 					"facing": 90
 				},
@@ -3675,7 +3695,7 @@
 					"at": [
 						9.75,
 						0.0,
-						17.95
+						16.25
 					],
 					"facing": 0,
 					"light": 0.25
@@ -3688,7 +3708,7 @@
 					"at": [
 						1.865,
 						0.0,
-						3.9
+						5.65
 					],
 					"facing": 270,
 					"use": "the bartender's work board, its back on the bar's back boards (x 2.16)"
@@ -3699,7 +3719,7 @@
 					"at": [
 						1.865,
 						0.0,
-						6.9
+						8.65
 					],
 					"facing": 270,
 					"use": "the bartender's work board, its back on the bar's back boards (x 2.16)"
@@ -3710,7 +3730,7 @@
 					"at": [
 						1.12,
 						0.0,
-						2.95
+						4.7
 					],
 					"facing": 90
 				},
@@ -3720,7 +3740,7 @@
 					"at": [
 						1.12,
 						0.0,
-						4.85
+						6.6
 					],
 					"facing": 90
 				},
@@ -3730,7 +3750,7 @@
 					"at": [
 						1.12,
 						0.0,
-						6.75
+						8.5
 					],
 					"facing": 90
 				},
@@ -3975,7 +3995,7 @@
 					"at": [
 						2.7,
 						1.095,
-						2.9
+						4.6
 					],
 					"facing": 0
 				},
@@ -3985,7 +4005,7 @@
 					"at": [
 						2.7,
 						1.095,
-						4.2
+						5.8
 					],
 					"facing": 0
 				},
@@ -3995,7 +4015,7 @@
 					"at": [
 						2.7,
 						1.095,
-						5.5
+						7.0
 					],
 					"facing": 0
 				},
@@ -4005,7 +4025,7 @@
 					"at": [
 						2.7,
 						1.095,
-						6.8
+						8.2
 					],
 					"facing": 0
 				},
@@ -4015,7 +4035,7 @@
 					"at": [
 						2.7,
 						1.095,
-						8.1
+						9.4
 					],
 					"facing": 0
 				},
@@ -4025,7 +4045,7 @@
 					"at": [
 						2.6,
 						1.095,
-						7.75
+						8.8
 					],
 					"facing": 0,
 					"variant": 0
@@ -4239,9 +4259,9 @@
 					"id": "deck_0",
 					"kit": "card_deck",
 					"at": [
-						8.63,
+						8.53,
 						0.77,
-						7.5
+						6.3
 					],
 					"facing": 20
 				},
@@ -4249,9 +4269,9 @@
 					"id": "chips_0",
 					"kit": "chip_stacks",
 					"at": [
-						8.93,
+						8.83,
 						0.77,
-						7.74
+						6.54
 					],
 					"facing": 0
 				},
@@ -4319,9 +4339,9 @@
 					"id": "no_law_glass_0",
 					"kit": "shot_glass",
 					"at": [
-						8.47,
+						8.37,
 						0.77,
-						7.8
+						6.6
 					],
 					"facing": 0
 				},
@@ -4329,9 +4349,9 @@
 					"id": "no_law_glass_1",
 					"kit": "shot_glass",
 					"at": [
-						9.03,
+						8.93,
 						0.77,
-						7.35
+						6.15
 					],
 					"facing": 0
 				},
@@ -4339,9 +4359,9 @@
 					"id": "no_law_bottle",
 					"kit": "liquor_quart",
 					"at": [
-						8.77,
+						8.67,
 						0.77,
-						7.68
+						6.48
 					],
 					"facing": 0,
 					"variant": 1
@@ -5585,7 +5605,7 @@
 					"at": [
 						3.02,
 						0.0,
-						3.55
+						5.2
 					],
 					"facing": 0
 				},
@@ -5595,7 +5615,7 @@
 					"at": [
 						3.02,
 						0.0,
-						4.85
+						6.4
 					],
 					"facing": 37
 				},
@@ -5605,7 +5625,7 @@
 					"at": [
 						3.02,
 						0.0,
-						6.15
+						7.6
 					],
 					"facing": 74
 				},
@@ -5615,7 +5635,7 @@
 					"at": [
 						3.02,
 						0.0,
-						7.45
+						8.8
 					],
 					"facing": 111
 				},
@@ -5635,7 +5655,7 @@
 					"at": [
 						9.61,
 						0.0,
-						17.2
+						17.55
 					],
 					"facing": -90
 				},
