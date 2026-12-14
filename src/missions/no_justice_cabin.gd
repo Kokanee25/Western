@@ -1437,6 +1437,8 @@ func _jail_step(p: Player) -> void:
 		_say_once(kett, "jail_kett")  # (the script's jail.kett; Joe has no word here in it)
 		kett.visible = false  # (in his cell: the stand-in)
 		kett.global_position = _jail_local([8.9, 16.0]) + Vector3.UP * 0.7
+		if kett_brain != null:
+			kett_brain.follow = false  # (#1876's playtest: locked up, he still walked after you outside its wall)
 		_go(&"after")
 
 

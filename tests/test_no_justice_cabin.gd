@@ -181,10 +181,12 @@ func test_the_nod_and_the_arrest_to_the_jail() -> void:
 	# (#1876) Down to their horses with him: the lane out of the shack, then the picket line.
 	var to_horses := await wait_until(func() -> bool: return m.state == &"horses", 60 * 3)
 	check(to_horses, "to the horses (%s)" % m.result())
-	var line_at := m.horses_near(p.global_position)
-	var near := line_at + (m.hideout._shack_door(1.0) - line_at).normalized() * 3.0
+	var out := m.hideout._shack_door(6.0)
+	out.y = NoJusticeHideout._ground(out.x, out.z)
+	var line_at := m.horses_near(out)
+	var near := line_at + (out - line_at).normalized() * 3.0
 	near.y = NoJusticeHideout._ground(near.x, near.z)
-	for to: Vector3 in [m._local([1.15, 4.4]), m._local([1.3, 3.0]), m._local([1.35, 1.3]), m._local([2.1, 0.35]), m._local([2.1, -0.8]), near]:
+	for to: Vector3 in [m._local([1.15, 4.4]), m._local([1.3, 3.0]), m._local([1.35, 1.3]), m._local([2.1, 0.35]), m._local([2.1, -0.5]), out, near]:
 		for i in 200:
 			var d := to - p.global_position
 			d.y = 0.0
