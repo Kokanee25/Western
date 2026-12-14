@@ -70,13 +70,13 @@
       "test_revolver.gd", "test_shotgun.gd", "test_winchester.gd", "test_gun_*", "test_muzzle_flash.gd",
       "test_ricochet.gd", "test_ballistics.gd", "test_body_impacts.gd", "test_bucket.gd", "test_mop*",
       "test_dynamite*", "test_held_*", "test_aimed_sights.gd", "test_feel.gd", "test_player.gd", "test_gunfight.gd", "test_standoff.gd",
-      "test_eased_edges.gd", "test_colt_trigger.gd", "test_comfort.gd", "test_composure.gd", "test_drop.gd", "test_ball_through_men.gd", "test_boardwalk_shot.gd", "test_gunfight_lab_saloon_b.gd"
+      "test_eased_edges.gd", "test_colt_trigger.gd", "test_comfort.gd", "test_composure.gd", "test_drop.gd", "test_ball_through_men.gd", "test_boardwalk_shot.gd", "test_gunfight_lab_saloon_b.gd", "test_locomotion.gd"
     ],
     "player": [
       "test_player.gd", "test_movement.gd", "test_composure.gd", "test_walk_steps.gd", "test_steps.gd",
       "test_stair_ramp.gd", "test_kick_shove.gd", "test_falls.gd", "test_outlaw_climb.gd", "test_feel.gd",
       "test_gun_feel.gd", "test_comfort.gd", "test_colt_trigger.gd", "test_ground.gd", "test_come_round.gd", "test_tone_fade.gd", "test_sleep.gd",
-      "test_aimed_sights.gd", "test_fp_look.gd", "test_card_seat.gd"
+      "test_aimed_sights.gd", "test_fp_look.gd", "test_card_seat.gd", "test_locomotion.gd", "test_gun_carry.gd"
     ],
     "props": [
       "test_props*", "test_prop_*", "test_*_props.gd", "test_barrel_contents.gd", "test_booze.gd",
@@ -130,7 +130,7 @@
     {"name": "bodies", "paths": ["src/bodies/**", "assets/animations/**", "experiments/mocap_walk/**", "config/anatomy.json", "config/physiology.tres", "config/skeleton.tres", "config/falls.tres", "config/face_life.tres", "config/post_step.tres", "config/shove.tres", "config/climb.tres"], "tests": ["@bodies", "@canary"]},
     {"name": "people's looks", "paths": ["assets/people/**"], "tests": ["test_studio_*", "test_garment_handoff.gd", "test_hat.gd", "test_people_lod.gd", "test_bodies.gd", "test_face_*", "test_valley_folk.gd", "test_valley_town.gd", "@canary"]},
     {"name": "weapons", "paths": ["src/weapons/**", "src/ballistics/**", "assets/weapons/**", "config/revolver.tres", "config/shotgun.tres", "config/winchester73.tres", "config/gun_hand.tres", "config/fp_holds.json", "config/ballistics.tres", "config/gun_carry.json", "experiments/gun_carry/**"], "tests": ["@weapons"]},
-    {"name": "the player", "paths": ["src/player/**", "config/player_tuning.tres", "config/movement/**", "config/feel_ranges.json"], "tests": ["@player"]},
+    {"name": "the player", "paths": ["src/player/**", "config/player_tuning.tres", "config/locomotion.tres", "config/movement/**", "config/feel_ranges.json"], "tests": ["@player"]},
     {"name": "the drink (#1292)", "paths": ["config/drink.json"], "tests": ["test_drink.gd", "test_card_game.gd", "test_save_game.gd"]},
     {"name": "the slice's cues (#1630)", "paths": ["config/cues.json"], "tests": ["test_cues.gd"]},
     {"name": "day 1's supply run (#1850)", "paths": ["config/day_one.json"], "tests": ["test_day_one.gd", "test_notebook.gd"]},
