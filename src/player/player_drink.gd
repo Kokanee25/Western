@@ -185,6 +185,9 @@ func _e_input(delta: float) -> void:
 
 
 func _price(kind: StringName) -> int:
+	var b := bar_here()
+	if b != null and b.has_method(&"price"):
+		return int(b.call(&"price", kind))  # (what he'll take: his surcharge in it, #1677)
 	return int(((d.get("drinks", {}) as Dictionary).get(String(kind), {}) as Dictionary).get("cents", 0))
 
 

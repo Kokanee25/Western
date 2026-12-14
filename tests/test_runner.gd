@@ -108,6 +108,8 @@ func test_one_runner_for_the_doctor_and_he_comes_with_his_bag() -> void:
 	var f0 := Engine.get_physics_frames()
 	Events.noise.emit(Vector3(0.0, 1.5, -4.0), DeedWatch.GUNSHOT, &"gunshot", null)
 	victim.body.physiology.alive = true
+	victim.body.prone = true  # (on the floor, and hurt: a man the doctor's fetched for, #1677)
+	victim.body.physiology.wounds += 1
 	Events.person_fell.emit(victim.body, false)
 	var left := await wait_until(func() -> bool: return fetch.trail.any(func(l: Array) -> bool: return l[1] == "doctor leaves"), 60 * 40)
 	check(left, "the doctor comes (%s)" % [fetch.report()])
@@ -204,6 +206,8 @@ func test_too_frightened_to_go_he_runs_once_he_comes_back_to_himself() -> void:
 	var timid := _man("timid", 85, Vector3(-3.0, 0.0, 5.0), Vector3(0.0, 1.5, 0.0), {"nerve": 0.3, "nosy": 0.2, "duty": 0.9})
 	await wait_until(func() -> bool: return timid.senses.sees(victim.body), 60 * 4)
 	Events.noise.emit(Vector3(0.0, 1.5, -3.0), DeedWatch.GUNSHOT, &"gunshot", null)
+	victim.body.prone = true  # (on the floor, and hurt: a man the doctor's fetched for, #1677)
+	victim.body.physiology.wounds += 1
 	Events.person_fell.emit(victim.body, false)
 	await physics_frames(60 * 4)
 	check(timid.reaction.choice in [&"hide", &"flee"], "close to it, he gets down (%s)" % timid.reaction.describe())
