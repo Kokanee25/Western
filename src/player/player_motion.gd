@@ -247,7 +247,7 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 		_pushing = false
 	# A reversal or strafe change carries the head on the old way.
 	var carry_to := clampf(-accel.x * k.lateral_carry, -k.lateral_max, k.lateral_max) if on_floor else 0.0
-	var carry := _carry.step(carry_to, delta, k.surge_hz, k.surge_damping)
+	var carry := _carry.step(carry_to, delta, k.surge_hz * 0.6, 0.9)
 	head_pos = Vector3(side * loco.head_keeps_side + carry, bob * loco.head_keeps_bob + dip + heave + _step_lag, surge)
 	# A slope that changes gives the view a nod (the crest, the foot of a rise).
 	if on_floor:

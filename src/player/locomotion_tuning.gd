@@ -83,16 +83,16 @@ static func current() -> LocomotionTuning:
 @export var foot_damping_add := 0.15
 ## Setting off: the weight goes forward onto the front foot (the head drops this much, m/s kicked, and
 ## pitches down a touch more: degrees per m/s of the push's pace) as the first step goes.
-@export var push_dip := 0.25
+@export var push_dip := 0.15
 ## Easing to a stop: the last foot down takes the weight (m/s kicked, by the pace you braked from).
-@export var stop_dip := 1.1
+@export var stop_dip := 0.8
 ## A reversal or a strafe change carries the head on the old way (m per m/s² of the change, the most),
 ## on the surge's spring.
-@export var lateral_carry := 0.0025
-@export var lateral_max := 0.03
+@export var lateral_carry := 0.0012
+@export var lateral_max := 0.014
 ## Stepping up (a boardwalk's edge): the eyes' drop on the lift as the body takes the weight (m/s kicked
 ## per m risen) and a slope's change gives the view a nod (degrees kicked per unit of grade change).
-@export var step_up_dip := 5.0
+@export var step_up_dip := 4.0
 @export var slope_nod := 14.0
 
 @export_group("Paces")
