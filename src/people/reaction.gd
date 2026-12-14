@@ -139,6 +139,8 @@ var errand := {}
 var told := false
 var _breathing := true
 var _shot_frame := -100000
+## When he set off running for help (#1677: a shot into the wall heard on the way became "Man shot").
+var _off_frame := -100000
 var _run_later := false
 var _run_look := 0.0
 
@@ -392,6 +394,15 @@ func _read() -> void:
 		fear = maxf(fear, _fear_of(kind, distance))
 	if down != null and (not is_instance_valid(down) or body.global_position.distance_to(down.global_position) > float(STIMULI[&"down"].reach) * 1.5):
 		down = null
+	# Back on his feet: no man down any more (#1677: Earl, up in 7 s, still a man down for the next fright).
+	if down is HumanBody and _up(down as HumanBody):
+		down = null
+	if far_down is HumanBody and is_instance_valid(far_down) and _up(far_down as HumanBody):
+		far_down = null
+
+
+static func _up(m: HumanBody) -> bool:
+	return is_instance_valid(m) and m.physiology.alive and not m.limp and not m.prone
 
 
 ## The choice, by his dials against the fear (the brief's table, §4).
@@ -515,6 +526,12 @@ func saw_down(man: Node3D) -> bool:
 	return man != null and (down == man or far_down == man)
 
 
+## Does his news have a shot in it: one he knew of before he set off, lately (#1677: a shot into the wall
+## heard on his way became "Man shot" for a man tipped out of his chair).
+func shot_news() -> bool:
+	return _shot_frame <= _off_frame and Engine.get_physics_frames() - _shot_frame < int(SHOT_TOLD * Engine.physics_ticks_per_second)
+
+
 ## Off for help if there's someone to run to and he's the one (FetchHelp.claim): true if he's off.
 func _try_run() -> bool:
 	_run_later = false
@@ -530,6 +547,7 @@ func _try_run() -> bool:
 	choice = &"run"
 	errand = e
 	told = false
+	_off_frame = Engine.get_physics_frames()
 	_breathing = man.physiology.alive
 	_calm_need = INF
 	_run_look = RUN_LOOK
@@ -586,7 +604,7 @@ func _run_step(delta: float) -> bool:
 				_go(_errand_point(), RUN)
 				return true
 		told = true
-		var shot := Engine.get_physics_frames() - _shot_frame < int(SHOT_TOLD * Engine.physics_ticks_per_second)
+		var shot := shot_news()
 		body.set_pose(&"stand")
 		var who_to: Node3D = errand.get("man")
 		body.face(who_to.global_position + Vector3.UP * 1.5 if who_to != null and is_instance_valid(who_to) else to_point)
