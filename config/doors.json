@@ -113,7 +113,7 @@
   "behind": 0.6,
   "behind_r": 0.3,
   "nailed_m": 0.0015,
-  "free_m": 0.006
+  "free_m": 0.03
  },
  "plank_doors": {
   "_doc": "Which buildings' doors are plank doors (#1882; BattenDoor: planks, battens, a Z brace and strap hinges, each a member, kicked in plank by plank), by the spec's id: its walls whose doors are (back and yard doors, the jail's, the homestead's, the railroad saloon's plank front). The rest hang painted panel leaves (a slab: it still buckles and bursts into plank-wide pieces). A spec's own opening may say so too (`style: batten`, or `breaks: planks`).",
