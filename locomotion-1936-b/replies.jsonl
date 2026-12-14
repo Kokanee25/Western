@@ -1,0 +1,126 @@
+{"command": "@start --size=1280x720 --fps=60 --movie=/job/out/frames/f.png --game-args=--world=valley,--no-folk,--crash-watch=120", "reply": "game up (pid 860, port 8737)", "secs": 44.1}
+{"command": "loco arms_walk 0", "reply": "{\"arms_walk\": 0.0, \"cmd\": \"loco arms_walk 0\", \"ok\": true, \"t\": 0.05}", "secs": 39.4}
+{"command": "loco arms_jog 0.45", "reply": "{\"arms_jog\": 0.45, \"cmd\": \"loco arms_jog 0.45\", \"ok\": true, \"t\": 0.07}", "secs": 2.5}
+{"command": "loco arms_sprint 1", "reply": "{\"arms_sprint\": 1.0, \"cmd\": \"loco arms_sprint 1\", \"ok\": true, \"t\": 0.08}", "secs": 3.3}
+{"command": "weapon none", "reply": "{\"cmd\": \"weapon none\", \"ok\": true, \"t\": 0.9, \"weapon\": \"revolver put away, 5 loaded, 24 on the belt, hammer down\"}", "secs": 24.6}
+{"command": "time 10", "reply": "{\"clock\": \"10:00\", \"cmd\": \"time 10\", \"ok\": true, \"t\": 0.97}", "secs": 1.8}
+{"command": "goto -4 0.6 -2.6 90", "reply": "{\"at\": [-4.0, 0.6, -2.6], \"cmd\": \"goto -4 0.6 -2.6 90\", \"facing\": 90.0, \"ok\": true, \"t\": 1.03}", "secs": 2.0}
+{"command": "wait 1.0", "reply": "{\"cmd\": \"wait 1.0\", \"ok\": true, \"t\": 2.07}", "secs": 26.1}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 2.15}", "secs": 2.0}
+{"command": "wait 2.2", "reply": "{\"cmd\": \"wait 2.2\", \"ok\": true, \"t\": 4.38}", "secs": 59.8}
+{"command": "release move_forward", "reply": "{\"cmd\": \"release move_forward\", \"holding\": [], \"ok\": true, \"t\": 4.47}", "secs": 2.4}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 5.7}", "secs": 33.8}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 5.78}", "secs": 2.3}
+{"command": "wait 1.0", "reply": "{\"cmd\": \"wait 1.0\", \"ok\": true, \"t\": 6.82}", "secs": 28.8}
+{"command": "hold run", "reply": "{\"cmd\": \"hold run\", \"holding\": [\"move_forward\", \"run\"], \"ok\": true, \"t\": 6.9}", "secs": 3.2}
+{"command": "hold move_forward 0.7", "reply": "{\"cmd\": \"hold move_forward 0.7\", \"holding\": [\"move_forward\", \"run\"], \"ok\": true, \"t\": 6.97}", "secs": 2.0}
+{"command": "wait 2.2", "reply": "{\"cmd\": \"wait 2.2\", \"ok\": true, \"t\": 9.2}", "secs": 60.0}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\", \"run\"], \"ok\": true, \"t\": 9.28}", "secs": 2.2}
+{"command": "wait 2.4", "reply": "{\"cmd\": \"wait 2.4\", \"ok\": true, \"t\": 11.72}", "secs": 62.8}
+{"command": "release run", "reply": "{\"cmd\": \"release run\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 11.8}", "secs": 2.1}
+{"command": "release move_forward", "reply": "{\"cmd\": \"release move_forward\", \"holding\": [], \"ok\": true, \"t\": 11.88}", "secs": 2.1}
+{"command": "wait 1.4", "reply": "{\"cmd\": \"wait 1.4\", \"ok\": true, \"t\": 13.32}", "secs": 37.1}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 13.4}", "secs": 2.1}
+{"command": "wait 1.0", "reply": "{\"cmd\": \"wait 1.0\", \"ok\": true, \"t\": 14.43}", "secs": 26.2}
+{"command": "release move_forward", "reply": "{\"cmd\": \"release move_forward\", \"holding\": [], \"ok\": true, \"t\": 14.52}", "secs": 2.2}
+{"command": "hold move_back", "reply": "{\"cmd\": \"hold move_back\", \"holding\": [\"move_back\"], \"ok\": true, \"t\": 14.6}", "secs": 2.2}
+{"command": "wait 0.9", "reply": "{\"cmd\": \"wait 0.9\", \"ok\": true, \"t\": 15.53}", "secs": 24.0}
+{"command": "release move_back", "reply": "{\"cmd\": \"release move_back\", \"holding\": [], \"ok\": true, \"t\": 15.62}", "secs": 2.1}
+{"command": "hold move_left", "reply": "{\"cmd\": \"hold move_left\", \"holding\": [\"move_left\"], \"ok\": true, \"t\": 15.7}", "secs": 2.1}
+{"command": "wait 0.6", "reply": "{\"cmd\": \"wait 0.6\", \"ok\": true, \"t\": 16.33}", "secs": 16.2}
+{"command": "release move_left", "reply": "{\"cmd\": \"release move_left\", \"holding\": [], \"ok\": true, \"t\": 16.42}", "secs": 2.1}
+{"command": "hold move_right", "reply": "{\"cmd\": \"hold move_right\", \"holding\": [\"move_right\"], \"ok\": true, \"t\": 16.5}", "secs": 2.1}
+{"command": "wait 0.6", "reply": "{\"cmd\": \"wait 0.6\", \"ok\": true, \"t\": 17.13}", "secs": 16.3}
+{"command": "release move_right", "reply": "{\"cmd\": \"release move_right\", \"holding\": [], \"ok\": true, \"t\": 17.22}", "secs": 2.1}
+{"command": "wait 0.5", "reply": "{\"cmd\": \"wait 0.5\", \"ok\": true, \"t\": 17.75}", "secs": 13.5}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 17.83}", "secs": 2.1}
+{"command": "hold run", "reply": "{\"cmd\": \"hold run\", \"holding\": [\"move_forward\", \"run\"], \"ok\": true, \"t\": 17.92}", "secs": 2.2}
+{"command": "wait 1.3", "reply": "{\"cmd\": \"wait 1.3\", \"ok\": true, \"t\": 19.25}", "secs": 34.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 93.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.3}", "secs": 1.3}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 96.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.35}", "secs": 1.4}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 99.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.38}", "secs": 0.9}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 102.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.43}", "secs": 1.3}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 105.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.48}", "secs": 1.3}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 108.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.53}", "secs": 1.3}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 111.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.58}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 114.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.63}", "secs": 1.3}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 117.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.68}", "secs": 1.3}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 120.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.73}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 123.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.78}", "secs": 1.3}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 126.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.83}", "secs": 1.3}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 129.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.88}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 132.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.93}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 135.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.98}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 138.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.03}", "secs": 1.3}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 141.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.08}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 144.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.13}", "secs": 1.3}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 147.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.18}", "secs": 1.3}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 150.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.23}", "secs": 1.3}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 153.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.28}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 156.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.33}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 159.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.38}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 162.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.43}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 165.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.48}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 168.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.53}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 171.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.58}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 174.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.63}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 177.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.68}", "secs": 1.2}
+{"command": "turn 3", "reply": "{\"cmd\": \"turn 3\", \"facing\": 180.0, \"ok\": true, \"pitch\": 0.0, \"t\": 20.73}", "secs": 1.2}
+{"command": "wait 0.15", "reply": "{\"cmd\": \"wait 0.15\", \"ok\": true, \"t\": 20.92}", "secs": 4.5}
+{"command": "release run", "reply": "{\"cmd\": \"release run\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 21.0}", "secs": 2.0}
+{"command": "release move_forward", "reply": "{\"cmd\": \"release move_forward\", \"holding\": [], \"ok\": true, \"t\": 21.08}", "secs": 2.0}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 22.32}", "secs": 27.8}
+{"command": "goto 21.0 0.6 -34.0 180", "reply": "{\"at\": [21.0, 0.6, -34.0], \"cmd\": \"goto 21.0 0.6 -34.0 180\", \"facing\": 180.0, \"ok\": true, \"t\": 22.38}", "secs": 1.7}
+{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 23.22}", "secs": 21.7}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 23.3}", "secs": 2.1}
+{"command": "wait 4.7", "reply": "{\"cmd\": \"wait 4.7\", \"ok\": true, \"t\": 28.03}", "secs": 128.0}
+{"command": "release move_forward", "reply": "{\"cmd\": \"release move_forward\", \"holding\": [], \"ok\": true, \"t\": 28.12}", "secs": 2.4}
+{"command": "wait 1.0", "reply": "{\"cmd\": \"wait 1.0\", \"ok\": true, \"t\": 29.15}", "secs": 30.1}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 186.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.2}", "secs": 1.4}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 192.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.25}", "secs": 1.5}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 198.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.3}", "secs": 1.5}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 204.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.35}", "secs": 1.5}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 210.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.4}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 216.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.45}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 222.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.5}", "secs": 1.5}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 228.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.55}", "secs": 1.5}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 234.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.6}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 240.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.65}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 246.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.7}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 252.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.75}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 258.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.8}", "secs": 1.7}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 264.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.85}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 270.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.9}", "secs": 1.7}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 276.0, \"ok\": true, \"pitch\": 0.0, \"t\": 29.95}", "secs": 1.7}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 282.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.0}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 288.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.05}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 294.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.1}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 300.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.15}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 306.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.2}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 312.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.25}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 318.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.3}", "secs": 1.6}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 324.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.35}", "secs": 1.5}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 330.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.4}", "secs": 1.5}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 336.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.45}", "secs": 1.4}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 342.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.5}", "secs": 1.4}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 348.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.55}", "secs": 1.4}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 354.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.6}", "secs": 1.4}
+{"command": "turn 6", "reply": "{\"cmd\": \"turn 6\", \"facing\": 360.0, \"ok\": true, \"pitch\": 0.0, \"t\": 30.65}", "secs": 1.3}
+{"command": "wait 0.4", "reply": "{\"cmd\": \"wait 0.4\", \"ok\": true, \"t\": 31.08}", "secs": 11.6}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 31.17}", "secs": 2.2}
+{"command": "wait 3.6", "reply": "{\"cmd\": \"wait 3.6\", \"ok\": true, \"t\": 34.8}", "secs": 89.2}
+{"command": "release move_forward", "reply": "{\"cmd\": \"release move_forward\", \"holding\": [], \"ok\": true, \"t\": 34.88}", "secs": 1.7}
+{"command": "wait 1.0", "reply": "{\"cmd\": \"wait 1.0\", \"ok\": true, \"t\": 35.92}", "secs": 20.8}
+{"command": "goto church", "reply": "{\"at\": [-52.5, 7.45, -141.0], \"cmd\": \"goto church\", \"facing\": 360.0, \"ok\": true, \"t\": 35.98}", "secs": 1.7}
+{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 36.82}", "secs": 17.7}
+{"command": "hold move_forward", "reply": "{\"cmd\": \"hold move_forward\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 36.9}", "secs": 1.8}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 39.43}", "secs": 55.9}
+{"command": "hold run", "reply": "{\"cmd\": \"hold run\", \"holding\": [\"move_forward\", \"run\"], \"ok\": true, \"t\": 39.52}", "secs": 1.9}
+{"command": "hold move_forward 0.7", "reply": "{\"cmd\": \"hold move_forward 0.7\", \"holding\": [\"move_forward\", \"run\"], \"ok\": true, \"t\": 39.6}", "secs": 1.8}
+{"command": "wait 4.0", "reply": "{\"cmd\": \"wait 4.0\", \"ok\": true, \"t\": 43.63}", "secs": 84.7}
+{"command": "release run", "reply": "{\"cmd\": \"release run\", \"holding\": [\"move_forward\"], \"ok\": true, \"t\": 43.72}", "secs": 1.7}
+{"command": "release move_forward", "reply": "{\"cmd\": \"release move_forward\", \"holding\": [], \"ok\": true, \"t\": 43.8}", "secs": 1.7}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 45.03}", "secs": 25.1}
+{"command": "@stop", "reply": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 45.08}", "secs": 6.0}
+{"command": "@encode /job/out/frames /job/out/film.mp4 60", "reply": "{\"encoded\": \"/job/out/film.mp4\", \"ok\": true, \"error\": \"\"}", "secs": 32.8}
+{"command": "@still /job/out/frames 0 /job/out/film_first.jpg", "reply": "{\"still\": \"/job/out/film_first.jpg\", \"ok\": true}", "secs": 0.1}
