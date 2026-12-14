@@ -91,7 +91,7 @@ func test_the_same_blows_crack_it_the_same_way() -> void:
 
 func test_broken_across_it_tears_through_its_fibres() -> void:
 	var m := _rail()
-	WoodFracture.hit(m, Vector3(0.0, 1.0, 0.02), Vector3(0, 0, -1), 1.2, 2, true)
+	WoodFracture.hit(m, Vector3(0.0, 1.0, 0.0), Vector3(0, 0, -1), 1.2, 2, true)
 	var ps := WoodFracture.pieces(m, true, 0.15, 2)
 	check(ps.size() == 4, "split along its grain and broken across: four pieces (%d)" % ps.size())
 	# At the break, the pieces' ends: fibres of different lengths, not one square cut.
@@ -126,8 +126,10 @@ func test_drawing_it_costs_the_frame_little() -> void:
 			(built[1][0] as PackedVector3Array).size()])
 	check(asked < 400, "asking for it is next to nothing (%d us)" % asked)
 	check(put < 1500, "putting it on fits the structures' 1 ms with room on a PC (%d us here)" % put)
-	var frames := 0
-	while WoodFracture.drawing(m) and frames < 120:
+	# (in real time: a headless frame isn't a sixtieth of a second, and the worker's build is real work)
+	var since := Time.get_ticks_msec()
+	while WoodFracture.drawing(m) and Time.get_ticks_msec() - since < 3000:
 		await physics_frames(1)
-		frames += 1
-	check(not WoodFracture.drawing(m), "drawn within a few frames (%d)" % frames)
+	var ms := Time.get_ticks_msec() - since
+	print("  drawn %d ms after it was asked for" % ms)
+	check(not WoodFracture.drawing(m) and ms < 500, "drawn within a few frames on a worker (%d ms)" % ms)

@@ -491,11 +491,12 @@ func _burst(at: Vector3, push_dir: Vector3, k: float, u: float, v: float, by: No
 	b.settle_soon()
 
 
-## A plank's pieces' job (WoodFracture.pieces_job): split along its grain where it split, and broken
-## across where it was decided when it passed `dmg` 1.3 (`cut`), torn through its fibres; none shorter
-## than `min_piece_m`.
+## A plank's pieces' job (WoodFracture.pieces_job): broken across where it was decided when it passed
+## `dmg` 1.3 (`cut`), torn through its fibres; none shorter than `min_piece_m`. A split plank comes away
+## whole across its width, its split drawn open in it: its strips apart are long sticks that come to
+## lean in the doorway over a man's knee (#1914, test_the_kicked_door_falls_as_flat_planks).
 func _plank_pieces(pl: Dictionary) -> Dictionary:
-	return WoodFracture.pieces_job(pl.m, float(pl.split) > 0.0, float(pl.get("cut", NAN)), _grain)
+	return WoodFracture.pieces_job(pl.m, false, float(pl.get("cut", NAN)), _grain)
 
 
 var _pieces_made := 0

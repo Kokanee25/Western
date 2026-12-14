@@ -1,5 +1,5 @@
 {
-"_doc": "Wood that cracks instead of bending (#1914, WoodFracture; Sean 2026-12-14: one fracture system for doors, chairs, tables, fences and crates). A blow's worth (a sound standing kick 1.0) on a wooden member opens `per_worth` new cracks a sound kick along its grain near where it landed (each `len_m` a sound kick long, opening `open_m`, most `open_most`), wandering `wander_m` and drifting `drift` across it, a `branch_chance` of them off a crack already there; the cracks near the blow grow `grow_m` longer and open further. At most `max_cracks` a member. A strip split free on both sides (a crack the whole length) is set over as a rigid piece by `set_m` a worth (most `set_most`) and turned `set_turn_deg`, never further than what stands behind or in front of it allows (the member's meta `crack_room`). Torn fibres stand out of the open cracks (`fibre_chance` a station, at most `fibres_most`). A member broken across tears through its fibres: each one ends within `tear_m` of the break, its end slanted up to `slant_m`. Drawn at stations `station_m` apart along it. PROPOSED numbers.",
+"_doc": "Wood that cracks instead of bending (#1914, WoodFracture; Sean 2026-12-14: one fracture system for doors, chairs, tables, fences and crates). A blow's worth (a sound standing kick 1.0) on a wooden member opens `per_worth` new cracks a sound kick along its grain near where it landed (each `len_m` a sound kick long, opening `open_m`, most `open_most`), wandering `wander_m` and drifting `drift` across it, a `branch_chance` of them off a crack already there; the cracks near the blow grow `grow_m` longer and open further. At most `max_cracks` a member. A strip split free on both sides (a crack the whole length) is set over as a rigid piece by `set_m` a worth (most `set_most`) and turned `set_turn_deg`, never further than what stands behind or in front of it allows (the member's meta `crack_room`). Torn fibres stand out of the open cracks (`fibre_chance` a station, at most `fibres_most`). A board comes apart along a crack only where both strips are `least_strip_m` wide. A member broken across tears through its fibres: each one ends within `tear_m` of the break, its end slanted up to `slant_m`. Drawn at stations `station_m` apart along it. PROPOSED numbers.",
 "station_m": 0.035,
 "per_worth": 1.6,
 "len_m": 0.55,
@@ -18,5 +18,6 @@
 "fibres_most": 60,
 "tear_m": 0.06,
 "slant_m": 0.025,
-"least_worth": 0.02
+"least_worth": 0.02,
+"least_strip_m": 0.035
 }

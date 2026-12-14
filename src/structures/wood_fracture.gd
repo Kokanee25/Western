@@ -590,8 +590,18 @@ static func pieces_of(job: Dictionary) -> Array:
 	if split:
 		var best := -1
 		var w := 0.0
+		# (never a sliver: a strip under `least_strip_m` wide stays on its board, #1914: a 2.4 cm stick
+		# two metres long came to lean in a doorway, over a man's knee)
+		var least := _c("least_strip_m", 0.035)
 		for k in list.size():
-			if _through(list[k], L) and float(list[k].w) > w:
+			var lw := 0.0
+			var rw := 0.0
+			for yy: float in [-L * 0.5, 0.0, L * 0.5]:
+				var xx := _x(list[k], yy)
+				lw = maxf(lw, xx + W * 0.5)
+				rw = maxf(rw, W * 0.5 - xx)
+			var narrow := lw < least or rw < least
+			if _through(list[k], L) and not narrow and float(list[k].w) > w:
 				w = float(list[k].w)
 				best = k
 		if best >= 0:
