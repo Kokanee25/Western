@@ -32,7 +32,7 @@
      "where": {"place": "livery", "far_m": 45.0, "point": "Livery's across the way. Big doors, feed sign."}},
     {"id": "goods_done", "needs": {"run.goods": true, "run.hinge": true, "!nolaw.murder": true}, "hours": [5.0, 19.5],
      "text": "The month's goods got.",
-     "next": "Till dark: a bath and a shave at the barber's, next door to Doc's; or sit a while on the hotel porch, or with a drink at the New Occidental. (Sat in a chair, Z lets the time pass.)"},
+     "next": "Till dark: a bath and a shave at the barber's, next door to Doc's; or sit a while, on the chairs out front of Hollis's or with a drink at the New Occidental. (Sat in a chair, Z lets the time pass.)"},
     {"id": "tonight", "needs": {"sheriff.care": "*", "!nolaw.murder": true}, "hours": [19.5, 2.0],
      "text": "Evening.",
      "next": "The card game's on at the New Occidental, on the corner of Main Street. Its door's on the corner. Sit in for a hand.",

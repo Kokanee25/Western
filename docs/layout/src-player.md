@@ -124,3 +124,7 @@ time pencilled (`pencil_time`, #1903), the newest entry, its `next` marked N.B. 
 page before: earlier entries, their nexts struck. `lay_out()` gives the rows (tests). Bridge: `notebook`. An entry's `where`: a townsman within
 `speaker_m` says its `point` (Events.spoke, no voice) once, if you're beyond `far_m` of the place. On only in the valley
 with its folk and the story running (`active`; tests `Notebook.forced`). Tests `test_notebook.gd`.
+- **Letting the time pass** (#1850; `PlayerSleep.pass_time`, `pass_time_from_seat`): sat in a chair by day, Z
+  (`pass_time`, no pad button yet) fades to dark and puts the clock to 19:30 (`EVENING_H`), refused at
+  evening (never over the card table or the murder's hour) and as a sleep is (danger, a scene); no save. The
+  barber's bath is the same pass, an hour, with lines shown over the dark (`during`, `last_line`).
