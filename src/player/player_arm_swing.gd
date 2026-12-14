@@ -39,15 +39,16 @@ func _process(delta: float) -> void:
 		return
 	var t := player.tuning
 	var k := player.motion.loco
-	var run_k := clampf(inverse_lerp(t.walk_speed, t.run_speed, player.get_horizontal_speed()), 0.0, 1.0)
+	# How much shows at this pace: a dial each for walk, jog and sprint (#1927: the arms are optional).
+	var pace := k.arms_at(t, player.get_horizontal_speed())
 	var free := empty_handed()
 	# In sight as you run; slowing out of a run the last fist stays a moment (`linger_s`) as the swing
 	# dies, then eases down; something else wanting the hands (a gun drawn, a shove) takes them at once.
-	if free and player.is_on_floor() and run_k > 0.0:
+	if free and player.is_on_floor() and pace > 0.0:
 		_linger = k.linger_s
 	else:
 		_linger = maxf(_linger - delta, 0.0)
-	var want := run_k if free and player.is_on_floor() else 0.0
+	var want := pace if free and player.is_on_floor() else 0.0
 	if not free:
 		amount = 0.0
 	elif want >= amount:

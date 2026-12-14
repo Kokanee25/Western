@@ -50,9 +50,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Controls** (#1868; `Controls`, `tests/test_controls.gd`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
   held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys are Ctrl + a letter. Tests press `interact`
   for E. Open: Sean confirms the pad layout (PR's sheet); no rebinding screen.
-- **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`; LAYOUT "src/weapons"): walk/run/kick carries
-  per gun, a squeeze waits for the gun to come up. **Locomotion 1** (#1911, `PlayerTorso`, `config/locomotion.tres`): a
-  torso under a steady head moves the fists and gun. Open: Sean's review; phases 2-3 (audio, braking) wait on him.
+- **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`): per gun. **Locomotion** (#1911, #1927;
+  `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers; 1-5 first pass (head contact path, stop on a foot
+  or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). Open: Sean on film A
+  and a jog key; layers 6-7. Trap: two GPU films a run (the 130 min limit).
 - **Doors** (#1883; `Doors`, `DoorLeaf`, `PlayerDoors`, `config/doors.json`; LAYOUT "src/structures"): every valley
   leaf swings; ways in shut on the latch, rooms' open; the store open in its hours, others locked at night (owners
   unlock); E opens/shuts, "Locked." bangs; townsfolk open and pull to; saved. Open: the jail's cage doors are lattice;
@@ -77,7 +78,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold.
 - **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
-- **Balls into walks and men** (#1459): items 3-10 after the slice.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 
 ## Open problems
