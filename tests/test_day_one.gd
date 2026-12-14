@@ -1,0 +1,239 @@
+extends TestCase
+## Day 1's supply run (#1850; DayOne, config/day_one.json): the foreman's man comes up to you outside in
+## town and asks you to the New Occidental; the store sells the month's goods on the book; the liveryman
+## talks of the sheriff's horse and the sorrel, sells the hinge; the barber's bath an hour in the dark; sat
+## in a chair, Z lets the day go to evening; the notebook's list struck through as it's bought; the town's
+## talk isn't held for the sheriff laid on the cot.
+
+var holder: Node
+var valley: ValleyWorld
+var said: Array = []
+var shown: Array[String] = []
+
+
+func before_each() -> void:
+	Notebook.forced = true
+	ValleyFolk.murder_auto = false
+	StoryState.clear()
+	said = []
+	shown.clear()
+	if not Events.spoke.is_connected(_on_spoke):
+		Events.spoke.connect(_on_spoke)
+
+
+func after_each() -> void:
+	Notebook.forced = null
+	if Events.spoke.is_connected(_on_spoke):
+		Events.spoke.disconnect(_on_spoke)
+	ValleyFolk.murder_auto = true
+	StoryState.clear()
+	Input.action_release(&"interact")
+	Input.action_release(&"pass_time")
+	var p := _player()
+	if p:
+		p.input_enabled = true
+	if holder != null and is_instance_valid(holder):
+		holder.queue_free()
+		holder = null
+		await physics_frames(3)
+
+
+func _on_spoke(who: Node, text: String) -> void:
+	said.append([String(who.get(&"person_id")) if who else "", text])
+
+
+func _player() -> Player:
+	return get_tree().get_first_node_in_group(&"player") as Player
+
+
+## The valley on day 1 at `hour`, the sheriff brought in (`care`), the evening's cue told.
+func _valley(hour: float, care := "good") -> DayOne:
+	StoryState.set_fact("sheriff.morning", true, 1, 10.0)
+	StoryState.set_fact("sheriff.shot", true, 1, 10.5)
+	StoryState.set_fact("sheriff.care", care, 1, 12.0)
+	StoryState.set_fact("cue.evening", true, 1, 12.1)
+	holder = Node.new()
+	holder.name = "Main"
+	add_child(holder)
+	valley = load("res://scenes/valley.tscn").instantiate()
+	holder.add_child(valley)
+	await physics_frames(5)
+	var c := valley.get_node(^"DayCycle") as DayCycle
+	c.set_time(hour)
+	valley.folk._look = 0.0
+	_player().wounds.shown.connect(func(text: String) -> void: shown.append(text))
+	await physics_frames(10)
+	var day := valley.folk.day_one
+	# (A copy to quicken: the data's read once for every DayOne.)
+	day.d = day.d.duplicate(true)
+	day.d.answer_s = 1.5
+	day.d.cps = 60.0
+	day.d.gap_s = 0.2
+	return day
+
+
+func _put(at: Vector3, look_at := Vector3.INF) -> void:
+	var p := _player()
+	p.global_position = at + Vector3.UP * 0.1
+	p.velocity = Vector3.ZERO
+	if look_at != Vector3.INF:
+		var to := look_at - at
+		p.rotation.y = atan2(-to.x, -to.z)
+		p.add_look(Vector2(0.0, -p.get_pitch_degrees()))
+
+
+func _tap(action: StringName) -> void:
+	Input.action_press(action)
+	await physics_frames(2)
+	Input.action_release(action)
+	await physics_frames(3)
+
+
+func _nod(p: Player) -> void:
+	for k: float in [0.5, 1.0, 0.5, 0.0, -0.5, -1.0, -0.5, 0.0, 0.5, 1.0, 0.5, 0.0]:
+		p.add_look(Vector2(0.0, -12.0 * k - p.get_pitch_degrees()))
+		await physics_frames(3)
+
+
+## A day man out in the world (called out of the book if he's in), stood still at `at`.
+func _man_out(id: StringName, at: Vector3) -> HumanBody:
+	var folk := valley.folk
+	var man := folk.roster.call_out(id)
+	if man == null:
+		return null
+	man.global_position = at
+	var b := man.get_node_or_null(^"Brain") as CivilianBrain
+	if b:
+		b.go_to(at)
+	await physics_frames(5)
+	folk.call_over(id)  # back on his day, but where we put him (the talk calls him again)
+	man.global_position = at
+	if b:
+		b.go_to(at)
+	await physics_frames(3)
+	return man
+
+
+## Main Street before `place`'s door: its door point, out a few metres into the street.
+func _street_by(place: StringName, out := 4.0) -> Vector3:
+	var d := valley.folk.places.at(place)
+	var z_mid := valley.folk.places.at(&"general_store").z * 0.0
+	var at := d + Vector3(0, 0, signf(z_mid - d.z) * out if absf(z_mid - d.z) > 0.1 else out)
+	return at
+
+
+func test_the_foreman_s_man_comes_up_outside_and_asks_you_to_the_new_occidental() -> void:
+	var day := await _valley(12.6)
+	day.d.approach.invite.after_s = 0.5
+	var p := _player()
+	var at := valley.folk.places.at(&"doctor")
+	_put(at + (valley.folk.places.at(&"hotel") - at).normalized() * 3.0, at + Vector3(0, 0, 10))
+	check(await wait_until(func() -> bool: return not day.cur.is_empty(), 60 * 10), "an approach begins (%s)" % [day.report()])
+	check_eq(String(day.cur.get("id", "")), "invite", "the invite first")
+	check(await wait_until(func() -> bool: return StoryState.has_fact("day1.invited"), 60 * 70), "he comes up and asks (%s)" % [day.report()])
+	check(await wait_until(func() -> bool: return said.any(func(x: Array) -> bool: return String(x[1]).contains("New Occidental")), 60 * 30),
+			"the New Occidental, after dark (%s)" % [said])
+	check(not said.any(func(x: Array) -> bool: return String(x[1]).contains("Baron") or String(x[1]).contains("foreman")), "never says who he works for")
+	check(await wait_until(func() -> bool: return day.cur.is_empty(), 60 * 60), "then he goes (%s)" % [day.report()])
+	check_eq(valley.folk.state.get(&"invite_man"), &"out", "out of the world, unseen")
+	check(await wait_until(func() -> bool: return StoryState.has_fact("note.invited"), 60 * 3), "the notebook: somebody to meet there tonight")
+	await physics_frames(60)
+	check(day.cur.is_empty() or String(day.cur.id) != "invite", "once")
+
+
+func test_the_store_sells_the_month_s_goods_on_the_book() -> void:
+	StoryState.set_fact("day1.invited", true, 1, 12.5)
+	var day := await _valley(13.5)
+	var p := _player()
+	var cents := p.purse.cents
+	var door := valley.folk.places.at(&"general_store")
+	var man := await _man_out(&"storekeeper", door + Vector3(1.5, 0, 0))
+	check(man != null, "the storekeeper's out")
+	_put(man.global_position + Vector3(0, 0, 1.6), man.global_position + Vector3.UP * 0.4)
+	await physics_frames(20)
+	check_eq(day.offer, "store", "E: the month's goods (%s)" % [day.report()])
+	await _tap(&"interact")
+	check_eq(String(day.cur.get("id", "")), "store", "E begins it")
+	check(await wait_until(func() -> bool: return StoryState.has_fact("run.coffee"), 60 * 5), "coffee, flour, lamp oil")
+	check(await wait_until(func() -> bool: return day.cur.is_empty(), 60 * 40), "he says his piece (%s)" % [day.report()])
+	for k: String in ["run.coffee", "run.flour", "run.lamp_oil", "run.cartridges", "run.goods"]:
+		check(StoryState.has_fact(k), k)
+	check(not StoryState.has_fact("run.hinge"), "no hinge: the livery")
+	check_eq(p.purse.cents, cents, "on the book: no money")
+	check(said.any(func(x: Array) -> bool: return String(x[1]).contains("Hiram at the livery")), "sends you to the livery")
+	check(valley.folk.state.get(&"storekeeper") != &"called", "back to his day")
+	await physics_frames(30)
+	check_eq(day.offer, "", "once")
+	p.notebook.step()
+	check(StoryState.has_fact("note.store_done"), "the notebook: a hinge, at the livery")
+	var list: Array = (p.notebook.page_entries().filter(func(e: Dictionary) -> bool: return not (e.list as Array).is_empty())[0] as Dictionary).list
+	check(list.filter(func(i: Dictionary) -> bool: return i.done).size() >= 4, "the list struck through (%s)" % [list])
+
+
+func test_the_liveryman_the_horse_s_feed_the_sorrel_and_the_hinge() -> void:
+	var day := await _valley(13.5)
+	var p := _player()
+	p.purse.cents = 200
+	var man := await _man_out(&"liveryman", valley.folk.places.at(&"livery"))
+	check(man != null, "the liveryman's out")
+	_put(man.global_position + Vector3(1.6, 0, 0), man.global_position + Vector3.UP * 0.4)
+	await physics_frames(20)
+	check_eq(day.offer, "livery", "E: talk to him (%s)" % [day.report()])
+	await _tap(&"interact")
+	check(await wait_until(func() -> bool: return String(day.cur.get("phase", "")) == "ask", 60 * 10), "who pays his feed? (%s)" % [day.report()])
+	await _nod(p)
+	check(await wait_until(func() -> bool: return day.cur.is_empty(), 60 * 40), "his piece said (%s)" % [day.report()])
+	check_eq(StoryState.get_fact("day1.feed"), "harlan", "you pay the sheriff's horse's feed")
+	check(StoryState.has_fact("day1.sorrel"), "the bald-faced sorrel off the East Road")
+	check(StoryState.has_fact("run.hinge"), "the hinge")
+	check_eq(p.purse.cents, 200 - 50 - 10, "fifty cents the week, a dime the hinge")
+
+
+func test_the_barber_s_bath_an_hour_heard_through_the_partition() -> void:
+	var day := await _valley(14.0)
+	var p := _player()
+	p.purse.cents = 100
+	var pt := day.door_point("barber")
+	check(pt != Vector3.INF, "the barber's door")
+	var c := valley.get_node(^"DayCycle") as DayCycle
+	_put(pt + Vector3(0, 0, 1.0 if pt.z < 0.0 else -1.0), pt + Vector3.UP * 1.2)
+	await physics_frames(10)
+	check(not p.knock.door_here().is_empty(), "a door to knock at (%s)" % [p.knock.report()])
+	await _tap(&"interact")
+	check_eq(String(day.cur.get("kind", "")), "door", "the knock's answered")
+	check(await wait_until(func() -> bool: return String(day.cur.get("phase", "")) == "ask", 60 * 10), "thirty-five for both")
+	var before := c.time_of_day
+	await _nod(p)
+	check(await wait_until(func() -> bool: return StoryState.has_fact("run.bath"), 60 * 30), "bathed and shaved (%s)" % [day.report()])
+	check_eq(p.purse.cents, 65, "thirty-five cents")
+	check(absf(fposmod(c.time_of_day - before, 24.0) - 1.0) < 0.1, "an hour gone (%s to %s)" % [before, c.time_of_day])
+	check(p.sleep.last_line == "" and day.log.any(func(x: Array) -> bool: return x[2] == "bathed"), "the talk heard, then the light")
+	check(p.input_enabled, "your hands back")
+
+
+func test_sat_in_a_chair_z_lets_the_day_go_to_evening() -> void:
+	await _valley(15.0)
+	var p := _player()
+	var chair := Seating.free_chair_near(get_tree(), valley.folk.roster.spot_point(valley.folk.roster.spot("store_bench"))[0] + Vector3.UP * 0.47, 4.0)
+	check(chair != null, "a chair by the store")
+	check(p.seat.sit(chair), "sat")
+	await physics_frames(5)
+	await _tap(&"pass_time")
+	var c := valley.get_node(^"DayCycle") as DayCycle
+	check(await wait_until(func() -> bool: return not p.sleep.sleeping and c.time_of_day > 19.0, 60 * 10), "evening (%s)" % c.get_clock_text())
+	check(absf(c.time_of_day - PlayerSleep.EVENING_H) < 0.05, "half past seven")
+	check(p.seat.seated(), "still sat")
+	await _tap(&"pass_time")
+	await physics_frames(5)
+	check(not p.sleep.sleeping and absf(c.time_of_day - PlayerSleep.EVENING_H) < 0.05, "not past the evening (%s)" % p.sleep.refused)
+
+
+func test_the_town_talks_with_the_sheriff_on_the_cot() -> void:
+	await _valley(13.0)
+	var folk := valley.folk
+	folk.state[&"dying_sheriff"] = &"act"
+	folk.taken_in["dying_sheriff"] = {"at": Vector3.ZERO, "t": 0}
+	check(not folk._story_on(), "the sheriff laid on the cot doesn't hold the town's talk")
+	folk.taken_in.erase("dying_sheriff")
+	check(folk._story_on(), "a scene's man does")
+	folk.state[&"dying_sheriff"] = &"out"

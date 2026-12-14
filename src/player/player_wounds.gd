@@ -199,7 +199,7 @@ func _on_spoke(speaker: Node, text: String) -> void:
 	if _held > 0.0:
 		return  # what you're being told matters more than what's said round you
 	if speaker is Node3D and (speaker as Node3D).global_position.distance_to(player.global_position) < 45.0:
-		var who := String((speaker as HumanBody).person_id).capitalize() if speaker is HumanBody else "Someone"
+		var who := _name_of(speaker) if speaker is HumanBody else "Someone"
 		# Up as long as he takes to say it (his mouth, FaceSpeech), and a moment more.
 		_show("%s: \"%s\"" % [who, text], FaceSpeech.read_seconds(text))  # (long enough to read, #1845)
 
@@ -1317,7 +1317,8 @@ func _what_still_hurts() -> String:
 ## A name to tell you by: a man's own name ("Brody"), what he is ("The storekeeper"), else
 ## "Somebody"; "" for nobody, or yourself.
 const CALLED := {&"outlaw": "The outlaw", &"kid": "The Kid", &"storekeeper": "The storekeeper",
-		&"barkeep": "The barkeep", &"widow": "The widow", &"sheriff": "The sheriff", &"doctor": "The doctor", &"colter": "The Colter"}
+		&"barkeep": "The barkeep", &"widow": "The widow", &"sheriff": "The sheriff", &"doctor": "The doctor", &"colter": "The Colter",
+		&"invite_man": "A well-dressed man"}
 
 
 ## "Brody", "Brody and Lyle", "Brody, Lyle and the Kid" (a name past the first lower-cased "The").

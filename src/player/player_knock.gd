@@ -64,6 +64,14 @@ func claims_use(p: Player) -> bool:
 	return p == player and not door_here(true).is_empty() and not _man_over()
 
 
+## A man before you with something to say on E (#1850, DayOne's talks: the storekeeper by his door): E is his.
+func _talk_first() -> bool:
+	for n: Node in player.get_tree().get_nodes_in_group(&"talks_first"):
+		if n.call(&"talk_offered", player):
+			return true
+	return false
+
+
 ## A door's leaf under the crosshair: E is the hand on it (PlayerDoors, #1883: a locked one bangs).
 func _door_hand() -> bool:
 	return player.doors != null and player.doors.takes_e()
@@ -90,7 +98,7 @@ func _physics_process(delta: float) -> void:
 			player.wounds.say("E: bang on the door", 1.5)
 		if place != &"":
 			_said_at[place] = now
-	if pressed and not _man_over() and not _door_hand():
+	if pressed and not _man_over() and not _door_hand() and not _talk_first():
 		var any := d if not d.is_empty() else door_here(true)
 		if not any.is_empty():
 			bang(any)

@@ -514,3 +514,14 @@
   each act ended (done, gave up, trouble). Earl's line is said on arrival (`SAYS_ON_ARRIVAL`). The shove is
   `Player.pushed` (a push for the move, not fed into your walk), aside along the bar (`faces`).
   Tests `test_manners.gd` (lab), `test_manners_valley.gd` (the acts).
+
+- **Day 1's supply run** (#1850; `DayOne` `src/people/day_one.gd`, `config/day_one.json`; lines `docs/scripts/day_one.md`):
+  ValleyFolk's child. Three kinds of beat list said to Harlan: `approach` (an act man of valley_folk.json, `invite_man`
+  or `editor`, `take`n out of your view at a town way point 12-26 m behind you, walked to you by `route_to_point`,
+  back the same way and `release`d unseen), `talk` (E at the storekeeper or liveryman: `call_out` stops him,
+  `call_over` after; in the store with Hollis on the book he comes to his counter, `_counter_step`), `door` (the
+  barber, no body: DayOne is in `knock_doors`, its knock a voice through the door; the bath is
+  `PlayerSleep.pass_time`). A beat says, may ask (HeadGesture), may pay (PlayerPurse), sets StoryState facts
+  (`run.*` strike the notebook's list, `day1.*`). In `talks_first`: E at the man beats the door behind him
+  (PlayerKnock). `FolkDayBook._story_on` skips act men `taken_in` (the sheriff on the cot held the town's
+  talk all afternoon). Test `test_day_one.gd`.
