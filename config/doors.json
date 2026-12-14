@@ -67,7 +67,7 @@
   "every_s": 0.2
  },
  "kick": {
-  "_doc": "A door kicked in (#1882, DoorKick; Sean 2026-12-11: buckling, never the same twice). A kick's worth is its energy against a sound standing kick's (`sound_j`, ShoveTuning's 0.35 of 80 kg at 7 m/s), times how square it lands (the cosine of the boot's way on the leaf's face, squared: `square_min` below that it barely counts) and where (`spot`: the latch side at the hold's height best, the hinge side `hinge_side` of it), most `most` of a sound kick (a running kick). The hold (the bar, the lock, the latch) breaks after `hold` sound kicks' worth at the best spot, drawn per door from that range (seeded by the door and the game), each kick a little more or less (`jitter`). Each plank takes the kick by how near it is (`spread` m) against its own `plank` range (a knot `knot_chance` of them, `knot` weaker): split along its grain at `split`, loose at 1. The leaf bulges in at the hold by `bow_m` a sound kick (most `bow_most`), dented where the boot lands (`dent_m`, `dent_r`), each plank pushed in off its nails by `give_m` at its damage and twisted on its length by `twist_m` (its edges stepping past its neighbours'), a split plank's latch half `split_step_m` further, the latch side rocked in `rock_m` as the hold goes, a bar bowing `bar_flex` between its brackets and holding the leaf at its height; never into what stands behind it (cast after each kick); and shudders `shudder_deg` on its hinges (springing back, `shudder_hz`). At the hold's breaking the bar snaps where the boot drove it (`bar_snaps` of the time; else its far bracket tears out and it drops whole), the split and loose planks come away in their pieces, and the rest swings in hard (`burst_dps`) or, its hinges torn past `hinge_tear`, comes off whole (or, worked loose, `tear_loose` of how far they've gone). No piece of it from a kick under `min_piece_m` long. PROPOSED numbers.",
+  "_doc": "A door kicked in (#1882, DoorKick; Sean 2026-12-11: never the same twice; #1914, 2026-12-14: wood that cracks and splinters, never bends). A kick's worth is its energy against a sound standing kick's (`sound_j`, ShoveTuning's 0.35 of 80 kg at 7 m/s), times how square it lands (the cosine of the boot's way on the leaf's face, squared: `square_min` below that it barely counts) and where (`spot`: the latch side at the hold's height best, the hinge side `hinge_side` of it), most `most` of a sound kick (a running kick). The hold (the bar, the lock, the latch) breaks after `hold` sound kicks' worth at the best spot, drawn per door from that range (seeded by the door and the game), each kick a little more or less (`jitter`). Each plank takes the kick by how near it is (`spread` m) against its own `plank` range (a knot `knot_chance` of them, `knot` weaker): cracked along its grain by that worth times `crack` (WoodFracture, config/wood_fracture.json), split its whole length at `split`, loose at 1. The battens, the brace and the bar behind crack by `behind` of the kick, within `behind_r` m of the boot (the bar by how far the hold's gone). A split plank's strips are set over rigid no further than `nailed_m` toward a part nailed across them, `free_m` where nothing is. The leaf shudders `shudder_deg` on its hinges (springing back, `shudder_hz`): nothing bends. At the hold's breaking the bar snaps where the boot drove it (`bar_snaps` of the time; else its far bracket tears out and it drops whole), the split and loose planks come away in their pieces, and the rest swings in hard (`burst_dps`) or, its hinges torn past `hinge_tear`, comes off whole (or, worked loose, `tear_loose` of how far they've gone). No piece of it from a kick under `min_piece_m` long. PROPOSED numbers.",
   "sound_j": 686.0,
   "square_min": 0.15,
   "hinge_side": 0.72,
@@ -81,15 +81,6 @@
   "knot_chance": 0.35,
   "knot": 0.65,
   "split": 0.42,
-  "bow_m": 0.026,
-  "bow_most": 0.1,
-  "dent_m": 0.016,
-  "dent_r": 0.22,
-  "give_m": 0.03,
-  "twist_m": 0.012,
-  "split_step_m": 0.022,
-  "rock_m": 0.03,
-  "bar_flex": 0.035,
   "shudder_deg": 2.2,
   "shudder_hz": 7.0,
   "bar_snaps": 0.65,
@@ -117,7 +108,12 @@
     0.0
    ]
   },
-  "tear_loose": 0.9
+  "tear_loose": 0.9,
+  "crack": 1.0,
+  "behind": 0.6,
+  "behind_r": 0.3,
+  "nailed_m": 0.0015,
+  "free_m": 0.03
  },
  "plank_doors": {
   "_doc": "Which buildings' doors are plank doors (#1882; BattenDoor: planks, battens, a Z brace and strap hinges, each a member, kicked in plank by plank), by the spec's id: its walls whose doors are (back and yard doors, the jail's, the homestead's, the railroad saloon's plank front). The rest hang painted panel leaves (a slab: it still buckles and bursts into plank-wide pieces). A spec's own opening may say so too (`style: batten`, or `breaks: planks`).",

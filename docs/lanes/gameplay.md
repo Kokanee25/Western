@@ -51,6 +51,12 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   keys can't be taken from a man yet; batwings untouched (none in the valley).
 - **Kicking doors in** (#1882; `BattenDoor`, `DoorKick`, `doors.json` "kick"): plank doors bow, split and burst; Kett's
   is mission-hung (`DoorKick.hung`), not in `Doors`; one field bends every part (`DoorKick.field`). Open: Sean's film (#1909).
+- **Kicking doors in** (#1882, #1914; `BattenDoor`, `DoorKick`, `WoodFracture`, `doors.json` "kick", `wood_fracture.json`):
+  plank doors are planks, battens, a Z brace and straps; each kick cracks them along the grain (never bends: seeded
+  cracks, raw faces, fibres, saved), splits planks, cracks the bar; it bursts into torn pieces (or tears off a hinge).
+  Meshes and burst pieces are built on workers (high priority). Kett's is mission-hung (`DoorKick.hung`). The kick's beat
+  (`ShoveTuning` kick_*): chamber, accelerating drive, one 45 ms hit-stop, recoil; the painted legs (`PlayerLegs`) take
+  the hips' extra reach so the boot meets the door. Open (#1921): debris VFX, camera, sound, crates/rails.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.

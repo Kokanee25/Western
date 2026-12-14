@@ -1,0 +1,33 @@
+Saloon B's moments rehearsed in plan, as built (main 3d916eca). Coordinates: the spec's (x from the yard wall, z from Main Street).
+
+1. Night 1, Cody's entrance: corner door -> No Law's table (9.44, 7.30): clear; widest body: 1.00 m
+   the chair on the yard side: >1.6 m free behind it
+   the chair on the back: 1.15 m free behind it
+   the chair on the window side: >1.6 m free behind it
+   the chair on the front: >1.6 m free behind it
+   the room watching: the table stands under the well; from the gallery over it the table is 4.9 m down.
+
+2. The Loudmouth on the stage (his head at 4.0, 11.8, 6.32 m over the bar room's floor): seen from 61 of 355 standing points in the bar room (17%).
+   seated (eye 1.2 m): 39 of 355. The stage faces Main Street (-z) across the dance hall, side-on to the well.
+   the stage: 3.1 x 2.4 m (10 x 8 ft), 0.76 m high, under an 11 ft ceiling: 2.59 m over the stage's boards to the ceiling.
+   its steps come down at x 6.37; the well's rail is at x 7.25: 0.88 m from the bottom step to the rail; the dance hall's door to the upper hall is at x 6.15-7.06 beside them.
+
+3. The barkeep's round (out from behind the bar, to each of the six tables, back): clear; the widest body that makes every leg: 0.60 m
+   behind the bar to the store room's door (x 1.27): clear
+
+4. A fight: from the gallery's rail (a man's eye 5.5 m up) the bar room's floor seen at chest height: 240 of 355 points (68%).
+   of them at the bar (x < 4): 55 of 85. The gallery is 1.16 m wide between the wall and the rail.
+   cover on the floor: the bar (8.4 m of it), six tables, two girder lines' posts, the piano, the faro bank, the stove.
+
+5. A man thrown down the stairs: the only inside stair is in the stair hall behind the bar room's back wall (z 13.41), 1.0 m wide, 21 risers;
+   it lands at z 20.32, 1.53 m before the back wall and its door; no one in the bar room sees it (a door at x 10.5-11.4 in the wall between).
+
+6. The musicians' corner: the piano at (9.8, 12.98) against the back wall, between the arch (x 7.39-8.91) and the stair hall's door (x 10.51-11.42);
+   the way from the tables to the stair hall's door past the piano stool: clear; widest body: 1.00 m
+   the band itself is upstairs on the stage (three use points on 3.1 x 2.4 m with an act); the bar room has the piano only.
+
+7. Carrying Earl out (two men and the body, 0.9 m across): No Law's table -> the corner doors: clear; widest body: 0.90 m
+
+8. The upstairs rooms: three let rooms 2.8 x 6.6 m and the dressing room, off a hall 1.73 m wide; the doors' leaves swing out into the hall (0.81 m).
+   the stair's head -> the hall -> the wing: clear
+   the stair's head -> the dance hall by its door at x 6.6: clear
