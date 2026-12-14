@@ -48,7 +48,7 @@ func test_everyone_stands_on_the_bar_rooms_floor_clear_of_posts_and_tables() -> 
 	var r: Array = s.room_rect
 	var tables: Array = []
 	for f: Dictionary in spec.furniture:
-		if f.has("at"):
+		if f.has("at") and String(f.get("level", "ground")) == "ground":   # (#1917: the card room's table is upstairs)
 			tables.append(Vector2(float(f.at[0]), float(f.at[1])))
 	var posts: Array = []
 	for p: Array in spec.posts.free:

@@ -29,10 +29,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 
 ## Open
 - **Main Street dressed** (#1304): `ValleyStreetDressing` (`config/valley_street.json`); width on #1307.
-- **Buildings in mission order** (#765): doctor's office done, in his paints (`experiments/building_lab/doctor/`,
-  `RECIPE.md`); **the jail done** (#811, steps 1-6; `experiments/building_lab/jail/` README, on its valley lot).
-  **The general store (#858): steps 1-3 done**
-  (`store/` README; its cellar 5.4 ms over; the rear wing and the brackets are Sean's calls).
+- **Buildings in mission order** (#765): the doctor's, the jail (#811) and the store's steps 1-3 (#858; its cellar 5.4 ms
+  over; the rear wing and brackets are Sean's) done; each building's README in `experiments/building_lab/<name>/`.
 - **The church** (#1203, `church/` README r7): open truss nave. Open: #1217 (ceiling), #1202 q2 (pews).
 - **The hotel** (#1220, #1226, #1247; `hotel/` README): layout A and kitchen wing in the lab (15.7k members, cap 16k); P7-P9 approved; not on its lot till #1227. Next: P7's far hue, dressing, plaster #1225.
 - **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README): built, on its lot, tested; its crowd is over the people budget (~2.5x) and the fall's worst frame over 100 ms (gameplay's). Not dressed: #1222.
@@ -47,8 +45,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Saloon B, the corner saloon** (#772, #886; `saloon_b/` README, `test_building_saloon_b.gd`): 6,937 members (#1644); valley
   bodies near Jolt's 32,768. Open with Sean: the roof; the cellar in the valley
   (#695). Traps: RECIPE "A two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short.
-  **Walked and re-planned** (#1880, `saloon_b/walk/` README): Sean picked A2 (#1912: the stage down, a change room, the card
-  room upstairs, the open stair under the gallery's rail). Next: build and walk it (#1917). S5 (#1030) waits.
+  **Built as A2** (#1917, #1912; `replan_a2.py`, traps in walk/README "A2 as built"). S5 (#1030) waits.
   **At night** (#1768, #1786; README "At night"): pools round the lamps (`light.lamps`), the three hung lamps over the card
   tables shaded in two passes (`OilLamp.shadow_halves`), the walls' at a third reaching 3 m, the gallery one pool. Traps: the
   corner doors' two lamps light the barkeep's hail (`SightLight`, test_saloon_room): no dimmer than 0.8. Over budget: #1799.
