@@ -363,7 +363,8 @@ func _stamp(m: StructureMember, job: Dictionary) -> String:
 func _prepare_pieces() -> void:
 	var list := []
 	if bar and is_instance_valid(bar) and not bar.broken and hold > 0.4:
-		list.append([bar, WoodFracture.pieces_job(bar, false, _bar_cut, _grain)])  # (snapped where it cracked)
+		# (snapped where it cracked, or whole off its torn bracket: whichever its grain has it do)
+		list.append([bar, WoodFracture.pieces_job(bar, false, _bar_cut if _bar_knot else NAN, _grain)])
 	WoodFracture.cfg()
 	for e: Array in list:
 		var m: StructureMember = e[0]
@@ -462,9 +463,11 @@ func _burst(at: Vector3, push_dir: Vector3, k: float, u: float, v: float, by: No
 			snap_at = bar.global_transform * where
 			var bracket := _bracket_near(snap_at)
 			if bracket:
-				b.break_member(bracket, push_dir * 0.8)
+				_tear_loose(bracket, push_dir * 0.8 + Vector3.DOWN * 0.2, by)
 				broke.append(bracket.member_id)
-			_to_pieces(bar, WoodFracture.pieces_of(WoodFracture.pieces_job(bar, false, NAN, _grain)), push_dir * 0.6 + Vector3.DOWN * 0.2, by)
+			var whole := WoodFracture.pieces_job(bar, false, NAN, _grain)
+			var ready: Variant = _ready_for(bar, whole)
+			_to_pieces(bar, ready if ready != null else WoodFracture.pieces_of(whole), push_dir * 0.6 + Vector3.DOWN * 0.2, by)
 			how.bar = "dropped"
 		broke.append(bar.member_id)
 	else:
@@ -482,7 +485,8 @@ func _burst(at: Vector3, push_dir: Vector3, k: float, u: float, v: float, by: No
 		Events.noise.emit(at, 30.0, &"crash", by)
 		Events.deed.emit(by, &"damage", null, at)
 	b.mark_dirty(leaf.id)
-	b.settle_soon()
+	# (no settle: nothing stands on a door's bar or its leaf, and a torn bracket settles itself, budgeted:
+	# the whole building's loads worked again was the burst's next frame, ~20 ms in a lab)
 
 
 ## The torn wood's look (a plank's: WoodFracture.raw_material).
@@ -491,6 +495,37 @@ func _raw() -> Material:
 		if is_instance_valid(p.m):
 			return WoodFracture.raw_material(p.m)
 	return null
+
+
+## `m` torn off whole as a loose piece (a bracket pulled off the jamb, its nails with it): its own mesh and
+## shape on a piece of rubble, no settle (nothing hangs on it: a whole building's loads worked again
+## was 50 ms on the burst's frame).
+func _tear_loose(m: StructureMember, throw: Vector3, by: Node) -> void:
+	var t := m.global_transform
+	b.unbatch(m)
+	var mi := m.drawn_node()
+	var cs: CollisionShape3D = null
+	for c in m.get_children():
+		if c is CollisionShape3D:
+			cs = c
+	m.broken = true
+	b.mark_dirty(m.member_id)
+	if mi == null or cs == null:
+		m.visible = false
+		return
+	var rb: RigidBody3D = b._new_rubble([m.member_id])
+	rb.global_transform = t
+	mi.reparent(rb, true)
+	cs.reparent(rb, true)
+	m.pieces = []
+	m.own_pieces()
+	m.pieces.append([mi, cs])
+	rb.mass = maxf(m.weight(b.tuning) / 9.81, 0.3)
+	rb.set_meta(&"broken_up", true)
+	rb.linear_velocity = throw
+	rb.angular_velocity = Vector3(rng.randf_range(-3, 3), rng.randf_range(-3, 3), rng.randf_range(-3, 3))
+	if by != null:
+		b.set_meta(&"broken_by", [by, Engine.get_physics_frames()])
 
 
 ## The building's bar bracket nearest `at` (world), if it has its own (BuildingOpenings `bar_bracket_N`).
