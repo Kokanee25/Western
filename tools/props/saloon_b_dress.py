@@ -269,11 +269,14 @@ USE = {
     # the bar moved (0.32 m off the work boards' front, x 1.57: test_drink's glass within 1.6 m of him).
     "barman_a": {"at": [1.25, 0.95, 5.2]},
     "barman_b": {"at": [1.25, 0.95, 8.8]},
-    "drinker_1": {"at": [3.39, 0.95, 4.6]},
-    "drinker_2": {"at": [3.39, 0.95, 5.8]},
+    # The drinkers a metre or more either side of those posts (#1917, PR #1930's CI: at 0.6 m the man served
+    # stood shoulder to shoulder with two, and the barkeep coming round to wipe his boots' mud found no way
+    # in to it; test_manners_valley). Three in the middle, one at each end of the counter (4.08-10.22).
+    "drinker_1": {"at": [3.39, 0.95, 4.2]},
+    "drinker_2": {"at": [3.39, 0.95, 6.2]},
     "drinker_3": {"at": [3.39, 0.95, 7.0]},
-    "drinker_4": {"at": [3.39, 0.95, 8.2]},
-    "drinker_5": {"at": [3.39, 0.95, 9.4]},
+    "drinker_4": {"at": [3.39, 0.95, 7.8]},
+    "drinker_5": {"at": [3.39, 0.95, 9.9]},
     "piano": {"at": [9.8, 0.95, 12.3], "facing": 0, "prop": "piano_stool"},
     "faro_bank": {"at": [8.6, 4.91, 1.3], "facing": 0, "prop": "faro_bar_chair"},
     "wheel": {"at": [8.2, 4.91, 4.1], "facing": -90},
