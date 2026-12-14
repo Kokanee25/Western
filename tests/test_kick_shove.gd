@@ -318,3 +318,60 @@ func test_a_kick_at_nothing_stumbles_on() -> void:
 	check(got.size() == 1 and got[0].what == &"miss" and got[0].get("stumbled", false), "into air you stumble on after it: %s" % [got])
 	check(player.push_v.length() > 0.3, "carried on a step (%.2f m/s)" % player.push_v.length())
 	check(player.shove.hit_stops == 0, "nothing to hold on")
+
+
+## The boot meets the door's face on the contact frame (#1914): no air between them, and not through it.
+## The wall stands at three distances a kick reaches; the toe is measured on the frame the kick lands.
+func test_the_boot_meets_what_it_kicks() -> void:
+	await _player()
+	for face: float in [0.7, 0.85, 1.0]:
+		var wall := _box(Vector3(4, 3, 0.1), Vector3(0, 1.5, -face - 0.05))
+		player.global_position = Vector3.ZERO
+		player.velocity = Vector3.ZERO
+		await physics_frames(5)
+		var gap := INF
+		var got: Array = []
+		var on := func(i: Dictionary) -> void: got.append(i)
+		player.shove.landed.connect(on)
+		var stops := player.shove.hit_stops
+		player.shove._start(&"kick")
+		for i in 40:
+			await physics_frames(1)
+			if not got.is_empty():
+				# (the frame it lands, once that frame's pose is drawn: the leg's posed with its reach)
+				await process_frames(1)
+				var l := player.body.legs[1] if player.body.legs.size() > 1 else null
+				if l:
+					l.pose()
+					var boot := player.body.global_transform * (player.body._hips.transform * l.boot())
+					var toe := boot + (-player.global_basis.z) * PlayerBody.KICK_TOE
+					gap = toe.z + face  # (+: short of the face, -: into it)
+				break
+		player.shove.landed.disconnect(on)
+		print("  the wall %.2f m ahead: the toe %.1f cm short of its face on the contact frame" % [face, gap * 100.0])
+		check(not got.is_empty(), "the kick lands on the wall %.2f m ahead" % face)
+		check(absf(gap) <= 0.03, "the boot meets the wall %.2f m ahead (%.1f cm %s)" % [face, absf(gap) * 100.0, "short" if gap > 0 else "in"])
+		check(player.shove.hit_stops - stops == 1, "one hit-stop a kick (%d)" % (player.shove.hit_stops - stops))
+		wall.queue_free()
+		await physics_frames(50)
+
+
+## The drive accelerates into the contact (#1914: "the boot decelerates visually into contact"): the boot
+## covers more ground each frame of the drive, the last the most.
+func test_the_drive_is_fastest_at_the_contact() -> void:
+	await _player()
+	var s := player.shove
+	var tu := s.tuning
+	var steps: Array[float] = []
+	var dt := 1.0 / 60.0
+	var at := tu.kick_windup
+	while at + dt <= tu.kick_hit_at + 1e-4:
+		steps.append(s.drive(at + dt) - s.drive(at))
+		at += dt
+	print("  the drive a frame: %s" % [steps])
+	for i in range(1, steps.size()):
+		check(steps[i] > steps[i - 1], "frame %d of the drive is faster than the one before (%s)" % [i, steps])
+	check(is_equal_approx(tu.kick_windup, 0.28) and is_equal_approx(tu.kick_hit_at, 0.365) and is_equal_approx(tu.kick_time, 0.82),
+			"the brief's beat: wind-up 0.28, contact 0.365, done 0.82")
+	var stop := tu.hit_stop + tu.hit_stop_hard
+	check(tu.hit_stop >= 0.045 - 1e-4 and stop <= 0.055 + 1e-4, "the hit-stop 45-55 ms (%.0f-%.0f)" % [tu.hit_stop * 1000.0, stop * 1000.0])
