@@ -7,7 +7,8 @@ extends SceneTree
 ## - memory or the node count still climbing at the end (not just higher: climbing),
 ## - nodes out of the tree piling up: the orphans less those held on purpose (a member at rest keeps
 ##   its mesh and shape aside, StructureMember.rest; so does rubble drawn by its cell, RubbleRest),
-##   climbing (#863: the count at the end was the rule, and members at rest are most of it),
+##   climbing (#863: the count at the end was the rule, and members at rest are most of it; #924:
+##   a member rested with its nodes freed, as all are since #1262, holds none, StructureMember.held_nodes),
 ## - the members' mesh cache past its limit (MemberMesh.CACHE_LIMIT),
 ## - anyone stuck (on his way somewhere and not a metre further in a minute),
 ## - anyone or any loose piece under the ground or off the map,
@@ -67,6 +68,8 @@ var _town
 var _player
 var _rng := RandomNumberGenerator.new()
 var _t := 0.0
+## The soak's picks (`--seed=N`).
+var soak_seed := 1882
 var _windows: Array = []  # {t, frame_ms, p99_ms, memory_mb, rss_mb, nodes, orphans, held, unheld, rubble, ...}
 var _kinds_first := {}  # node kind -> how many, at the first full window (what grew, at the end)
 var _kinds_last := {}
@@ -99,8 +102,10 @@ func _initialize() -> void:
 			_every = float(a.substr(8))
 		elif a.begins_with("--hang-at="):  # hang on purpose at this game second (for trying it)
 			_hang_at = float(a.substr(10))
+		elif a.begins_with("--seed="):  # the soak's own picks (who fights, what burns); the nightly's 1882
+			soak_seed = int(a.substr(7))
 	OS.add_logger(_catcher)
-	_rng.seed = 1882
+	_rng.seed = soak_seed
 	root.get_node(^"Settings").autosave = false
 	_main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(_main)
@@ -356,9 +361,11 @@ func _close_window() -> void:
 ## the mesh cache, and every kind of node counted (the report says which kinds grew).
 func _census() -> Dictionary:
 	var at_rest := 0
+	var members_held := 0
 	for m in _street.find_children("*", "StructureMember", true, false):
 		if m.resting():
 			at_rest += 1
+			members_held += m.held_nodes()
 	var rubble := root.get_tree().get_nodes_in_group(&"rubble")
 	var empty := 0
 	var rubble_nodes := 0
@@ -381,7 +388,7 @@ func _census() -> Dictionary:
 	if _windows.size() == 1:
 		_kinds_first = kinds
 	_kinds_last = kinds
-	return {"at_rest": at_rest, "held": at_rest * 2 + rest_held, "rubble": rubble.size(), "rubble_nodes": rubble_nodes, "rubble_empty": empty,
+	return {"at_rest": at_rest, "held": members_held + rest_held, "rubble": rubble.size(), "rubble_nodes": rubble_nodes, "rubble_empty": empty,
 			"rubble_rest": rr, "mesh_cache": load("res://src/structures/member_mesh.gd").cached()}
 
 
