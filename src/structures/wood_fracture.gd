@@ -113,7 +113,8 @@ static func hit(m: StructureMember, at: Vector3, dir: Vector3, worth: float, see
 		r.w = minf(float(r.w) + g * _c("open_m", 0.0035) * rng.randf_range(0.5, 1.3), most)
 	# New ones, from about where it landed (some off a crack already there).
 	var n := int(floor(worth * _c("per_worth", 1.6) + rng.randf()))
-	n = mini(n, int(_c("max_cracks", 9)) - list.size())
+	# (a caller may hold a member to fewer: its meta `crack_most`, #1921: a door's plank one crack that grows)
+	n = mini(n, mini(int(_c("max_cracks", 9)), int(m.get_meta(&"crack_most", 999))) - list.size())
 	var made := 0
 	for i in n:
 		var length := maxf(worth * _c("len_m", 0.55) * rng.randf_range(0.5, 1.5), 0.06)
@@ -157,6 +158,12 @@ static func hit(m: StructureMember, at: Vector3, dir: Vector3, worth: float, see
 	if mesh:
 		rebuild(m)
 	return {"new": made, "cracks": list.size(), "through": split_at(m) > -INF, "dmg": float(st.dmg)}
+
+
+## The torn wood's material: the member's fresh-cut wood (art's), dimmed by `fresh_dim` (#1921, Sean
+## 2026-12-14: "the exposed wood is excessively bright": torn grain deep in a crack is in its own shadow).
+static func raw_material(m: StructureMember) -> Material:
+	return m._fresh_material(_c("fresh_dim", 0.0))
 
 
 ## Where it's split its whole length (across, m from its middle, at its middle), -INF if it isn't.
@@ -357,7 +364,7 @@ static func apply(m: StructureMember, a: Array) -> void:
 	if raw == null:
 		raw = MeshInstance3D.new()
 		raw.name = RAW_NODE
-		raw.material_override = m._fresh_material()
+		raw.material_override = raw_material(m)
 		raw.layers = mi.layers
 		raw.cast_shadow = mi.cast_shadow
 		mi.add_child(raw)

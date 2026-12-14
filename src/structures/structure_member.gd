@@ -902,14 +902,18 @@ func apply_voxel_mesh(m: Array) -> void:
 		Sight.changed(self)  # sight sees through the hole as the ball does
 
 
-func _fresh_material() -> Material:
-	var key := wood
+## `dim` (0-1): darkened by that much (#1921: a crack's torn faces, in its own shadow and never as bright as
+## a clean saw cut; WoodFracture's `fresh_dim`). The colour itself is art's (`VoxelDamageTuning.fresh_wood`).
+func _fresh_material(dim := 0.0) -> Material:
+	var key := "%s|%.2f" % [wood, dim] if dim > 0.0 else String(wood)
 	if not _fresh.has(key):
 		var t := voxel_damage_tuning()
 		var stone := is_masonry()
 		var base := t.fresh_stone if stone else t.fresh_wood
 		if wood == &"dark_trim":
 			base = base.darkened(0.25)
+		if dim > 0.0:
+			base = base.darkened(dim)
 		var mat := PixelArt.material(_fresh_texture(base, not stone, hash(wood)))
 		# Cube faces far smaller than a texel: light each where it is (texel_grid.gdshaderinc).
 		mat.set_shader_parameter(&"cube_faces", true)
