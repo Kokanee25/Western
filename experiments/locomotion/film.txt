@@ -1,10 +1,10 @@
 # film: valley
 # #1911: the same path and inputs before and after: the street by the saloon's hitching rail (walk, run, a
 # running 90-degree turn, stop, two side steps, back), then saloon B's boardwalk (walk, run, stop at a
-# plank, two side steps, back); empty-handed, the Colt, the Winchester, the coach gun. 10:00, no townsfolk.
+# plank, two side steps, back); empty-handed, the Colt, the Winchester, the coach gun. 10:00, no townsfolk; the watchdog only past 120 s (the pod draws ~2 frames a second).
 time 10
 # --- none ---
-goto -4 0.6 -5.6 90
+goto -4 0.6 -2.6 90
 weapon none
 wait 1.2
 hold move_forward
@@ -41,7 +41,7 @@ turn 3
 turn 3
 turn 3
 turn 3
-wait 0.9
+wait 0.3
 release run
 release move_forward
 wait 1.4
@@ -79,7 +79,7 @@ wait 1.3
 release move_back
 wait 1.2
 # --- revolver ---
-goto -4 0.6 -5.6 90
+goto -4 0.6 -2.6 90
 weapon revolver
 wait 1.2
 hold move_forward
@@ -116,7 +116,7 @@ turn 3
 turn 3
 turn 3
 turn 3
-wait 0.9
+wait 0.3
 release run
 release move_forward
 wait 1.4
@@ -154,7 +154,7 @@ wait 1.3
 release move_back
 wait 1.2
 # --- rifle ---
-goto -4 0.6 -5.6 90
+goto -4 0.6 -2.6 90
 weapon rifle
 wait 1.2
 hold move_forward
@@ -191,7 +191,7 @@ turn 3
 turn 3
 turn 3
 turn 3
-wait 0.9
+wait 0.3
 release run
 release move_forward
 wait 1.4
@@ -229,7 +229,7 @@ wait 1.3
 release move_back
 wait 1.2
 # --- shotgun ---
-goto -4 0.6 -5.6 90
+goto -4 0.6 -2.6 90
 weapon shotgun
 wait 1.2
 hold move_forward
@@ -266,7 +266,7 @@ turn 3
 turn 3
 turn 3
 turn 3
-wait 0.9
+wait 0.3
 release run
 release move_forward
 wait 1.4
