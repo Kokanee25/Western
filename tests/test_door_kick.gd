@@ -1,8 +1,9 @@
 extends TestCase
 ## Kicking a door in (#1882; Sean, 2026-12-11): Kett's shack door is a batten door of members
-## (BattenDoor); each kick drives it further in (DoorKick: the bar bending, planks bowing and splitting),
-## the bar goes on a kick inside the data's range, it bursts into plank-sized pieces, and the same door
-## kicked from three spots with three seeds breaks three different ways.
+## (BattenDoor); each kick cracks it further (DoorKick and WoodFracture, #1914: the wood stays rigid,
+## cracks along the grain lengthen and open, planks split), the bar goes on a kick inside the data's
+## range, it bursts into plank-sized pieces torn through their fibres, and the same door kicked from
+## three spots with three seeds breaks three different ways.
 
 const Lab := preload("res://experiments/building_lab/lab.gd")
 const SHACK := "res://config/buildings/line_shack.json"
@@ -84,33 +85,82 @@ func test_kett_s_door_is_a_batten_door_of_members() -> void:
 	check(d.kick.bar != null and d.kick.hold_kind == &"bar", "barred: the bar holds it")
 
 
-func test_each_kick_drives_it_further_in() -> void:
+## The cracks in a part: how many, their length along it all told (m), their widest opening (m).
+func _cracks(m: StructureMember) -> Vector3:
+	var out := Vector3.ZERO
+	for r: Dictionary in WoodFracture.on(m).get("list", []):
+		out.x += 1.0
+		out.y += float(r.b) - float(r.a)
+		out.z = maxf(out.z, float(r.w))
+	return out
+
+
+func _all_cracks(d: DoorLeaf) -> Vector3:
+	var out := Vector3.ZERO
+	for m in d.members:
+		var c := _cracks(m)
+		out.x += c.x
+		out.y += c.y
+		out.z = maxf(out.z, c.z)
+	return out
+
+
+## Sean, 2026-12-14 (#1914): "wood that cracks and splinters instead of bending like rubber". Each kick
+## adds to the cracks (more, longer, wider), never starting again; the bar gives a little more.
+func test_each_kick_cracks_it_further() -> void:
 	var d := await _shack(3)
 	var k := d.kick
-	var plank: StructureMember = null
-	for m in d.members:
-		if m.get_meta(&"door_part", &"") == &"plank" and not m.has_meta(&"leaf_parts"):
-			plank = m
-	var before := k.depth_at(k.width() * 0.85, k.hold_v())
-	var mesh_before := plank.drawn_node().get_aabb()
 	var holds: Array[float] = []
-	var depths: Array[float] = []
+	var seen: Array[Vector3] = []
 	for i in 3:
 		_kick(d)
 		holds.append(k.hold)
-		depths.append(k.depth_at(k.width() * 0.85, k.hold_v()))
-	k.bend_all()
-	print("  the hold %s; in at the latch %s m" % [holds, depths])
+		seen.append(_all_cracks(d))
+	k.draw_all()
+	print("  the hold %s; cracks (n, m long, widest m) %s" % [holds, seen])
 	check(not k.burst, "three standing kicks don't burst a barred door")
-	check(depths[0] > before and depths[1] > depths[0] and depths[2] > depths[1], "each kick drives it further in: %s" % [depths])
+	check(seen[0].x >= 2.0, "the first kick cracks it (%s)" % seen[0])
+	check(seen[1].y > seen[0].y and seen[2].y > seen[1].y, "each kick cracks it further (m of cracks %s)" % [seen])
+	check(seen[2].z >= seen[0].z and seen[2].z > 0.004, "they open (widest %.1f mm)" % (seen[2].z * 1000.0))
 	check(holds[1] > holds[0] and holds[2] > holds[1], "the bar gives a little more each time: %s" % [holds])
-	check(depths[2] > 0.03, "you see it: it's in %.0f mm at the latch" % (depths[2] * 1000.0))
-	var mesh_after := plank.drawn_node().get_aabb()
-	check(mesh_after.size.z > mesh_before.size.z + 0.01 or mesh_after.size.x > mesh_before.size.x + 0.01,
-			"its planks are drawn bowed (the member's own mesh: %s -> %s)" % [mesh_before.size, mesh_after.size])
-	# The bar bends with it, its mesh too.
-	var grew := k.bar.drawn_node().get_aabb().size - k.bar.size
-	check(maxf(grew.x, maxf(grew.y, grew.z)) > 0.01, "the bar's bent behind it (%s)" % grew)
+	# Drawn: the torn faces in fresh wood beside the boards' own.
+	var raw := 0
+	for m in d.members:
+		var mi := m.drawn_node()
+		var f := mi.get_node_or_null(WoodFracture.RAW_NODE) as MeshInstance3D if mi else null
+		if f and f.mesh and f.mesh.get_surface_count() > 0:
+			raw += f.mesh.surface_get_array_len(0)
+	check(raw > 100, "the cracks' torn faces are drawn (%d vertices of fresh wood)" % raw)
+
+
+## No plank bends (#1914): every face of a board lies flat, at most a strip set over rigid where it's
+## split its whole length, a hair (`free_m`).
+func test_no_plank_bends() -> void:
+	var d := await _shack(4)
+	var k := d.kick
+	for i in 4:
+		_kick(d, 0.6 + 0.1 * i, 0.8 + 0.25 * i)
+	if k.burst:
+		return
+	k.draw_all()
+	var limit := float(DoorKick.config().get("free_m", 0.006)) + 0.0005
+	var worst := 0.0
+	var flat_worst := 0.0
+	for p in k.planks:
+		var m: StructureMember = p.m
+		var fa := WoodFracture.frame(m.size)
+		var half := m.size[fa.z] * 0.5
+		var whole := WoodFracture.split_at(m) == -INF
+		var a := m.drawn_node().mesh.surface_get_arrays(0)
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		for q in vs:
+			var off := absf(q[fa.z]) - half
+			worst = maxf(worst, off)
+			if whole:
+				flat_worst = maxf(flat_worst, absf(off))
+	print("  the most a board's face stands off its plane: %.2f mm (whole boards %.3f mm)" % [worst * 1000.0, flat_worst * 1000.0])
+	check(worst <= limit, "no plank bends past %.1f mm (%.2f mm)" % [limit * 1000.0, worst * 1000.0])
+	check(flat_worst < 0.0001, "a board not split through is dead flat (%.3f mm)" % (flat_worst * 1000.0))
 
 
 func test_the_bar_goes_on_a_kick_in_the_range() -> void:
@@ -215,7 +265,27 @@ func test_a_kicked_door_s_damage_is_saved() -> void:
 	var k2 := DoorKick.new()
 	k2._setup(d, d.kick.bar)
 	k2.from_dict(saved.kick)
-	check(absf(k2.hold - d.kick.hold) < 0.001 and absf(k2.bow - d.kick.bow) < 0.0001, "and put back as it was")
+	check(absf(k2.hold - d.kick.hold) < 0.001, "and put back as it was")
+	# Its cracks: kept by its building, the same drawn again in a fresh one.
+	var b := d.building
+	var bd := b.to_dict()
+	check((bd.get("cracks", {}) as Dictionary).size() >= 2, "its building keeps its cracked parts (%d)" % (bd.get("cracks", {}) as Dictionary).size())
+	check(not Structure.untouched(bd) and b.maybe_changed(), "a save asks for it")
+	var want := {}
+	for m in d.members:
+		if WoodFracture.cracked(m):
+			want[m.member_id] = [WoodFracture.on(m).duplicate(true), m.drawn_node().mesh.surface_get_array_len(0)]
+	after_each()
+	await physics_frames(2)
+	var d2 := await _shack(9)
+	d2.building.from_dict(bd)
+	var same := 0
+	for m in d2.members:
+		if want.has(m.member_id):
+			var w: Array = want[m.member_id]
+			if str(WoodFracture.on(m)) == str(w[0]) and m.drawn_node().mesh.surface_get_array_len(0) == int(w[1]):
+				same += 1
+	check(same == want.size() and same > 0, "loaded, every cracked part is as it was (%d of %d)" % [same, want.size()])
 
 
 ## Every face of the leaf's parts after the kicks, in the structure's space: [point, normal, part].
@@ -254,7 +324,7 @@ func test_nothing_behind_the_planks_shows_through() -> void:
 		for i in 3:
 			_kick(d, 0.6 + 0.15 * i, 0.8 + 0.3 * i)
 		check(not k.burst, "seed %d: still standing" % seed)
-		k.bend_all()
+		k.draw_all()
 		var n := k._rest_normal() * k.way
 		var faces := _faces(d)
 		var front: Array = []  # (the planks' faces toward where they're driven, and away)
@@ -290,72 +360,90 @@ func test_nothing_behind_the_planks_shows_through() -> void:
 		await physics_frames(2)
 
 
-## Something standing close behind the door (a crate, a man): the bend stops at it.
-func test_the_bend_stops_at_what_stands_behind() -> void:
-	var d := await _shack(5)
-	var k := d.kick
-	var n := k._rest_normal()
-	var gap := 0.02
-	# (way is set by the first kick: kick once, then stand the crate there)
-	_kick(d, 0.8, 1.0)
-	var s := d.hinge + d.dir_at(k._rest_deg) * k.width() * 0.75 + n * k._mid + n * k.way * ((k._reach.x if k.way > 0.0 else k._reach.y) + gap)
-	s.y = d.y0 + 1.5
-	var crate := StaticBody3D.new()
-	crate.collision_layer = Layers.WORLD
-	var cs := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(0.5, 0.4, 0.5)
-	cs.shape = box
-	crate.add_child(cs)
-	d.building.add_child(crate)
-	crate.basis = Basis.looking_at(n, Vector3.UP)
-	crate.position = s + n * k.way * 0.25
-	await physics_frames(2)
-	for i in 3:
-		_kick(d, 0.75, 1.4)
-	k.bend_all()
-	check(not k.burst, "still standing")
-	var most := -1.0
-	for f: Array in _faces(d):
-		var at := k.uv(f[0])
-		if absf(at.y - 1.5) < 0.1 and absf(at.x - k.width() * 0.75) < 0.1:
-			most = maxf(most, _depth(k, f[0]) - _depth(k, s))
-	print("  the leaf's furthest part by the crate: %.1f mm past where it stood (the crate %.0f mm back)" % [most * 1000.0, gap * 1000.0])
-	check(most > -0.015 and most < 0.002, "it came up against the crate and stopped (%.1f mm)" % (most * 1000.0))
-	check(k.depth_at(k.width() * 0.75, 1.5) * k.way > gap + 0.01, "where, but for the crate, it would have gone on")
-
-
-## The bend reads: the planks stand stepped against each other, and the faces turn to the light.
-func test_the_planks_step_and_turn() -> void:
+## The cracks read as wood (#1914): along the grain (long, wandering little across it), some branching,
+## some open wide enough to see through, torn fibres standing out of them.
+func test_the_cracks_follow_the_grain() -> void:
 	var d := await _shack(7)
 	var k := d.kick
 	for i in 3:
 		_kick(d, 0.7, 1.2)
-	k.bend_all()
-	var n := k._rest_normal() * k.way
-	var step := 0.0
-	var tilt := 0.0
-	var by_plank := {}
-	for p in k.planks:
-		var m: StructureMember = p.m
-		var t := d.rest_transform(m, k._rest_deg)
-		var mi := m.drawn_node()
-		var a := mi.mesh.surface_get_arrays(0)
-		for i in (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
-			var q: Vector3 = t * (mi.transform * a[Mesh.ARRAY_VERTEX][i])
-			var nn: Vector3 = (t.basis * a[Mesh.ARRAY_NORMAL][i]).normalized()
-			if nn.dot(n) < -0.7:
-				tilt = maxf(tilt, rad_to_deg(acos(clampf(-nn.dot(n), -1.0, 1.0))))
-			if nn.dot(n) > 0.7 or nn.dot(n) < -0.7:
-				by_plank.get_or_add(m, []).append([k.uv(q), _depth(k, q), nn.dot(n) > 0.0])
-	# Where two planks meet, at the same height and face, how far one stands from the next.
-	var ps: Array = by_plank.keys()
-	for i in ps.size():
-		for j in range(i + 1, ps.size()):
-			for a: Array in by_plank[ps[i]]:
-				for c: Array in by_plank[ps[j]]:
-					if a[2] == c[2] and (a[0] as Vector2).distance_to(c[0]) < 0.02:
-						step = maxf(step, absf(float(a[1]) - float(c[1])))
-	print("  planks stand %.1f mm proud of each other; faces turned %.1f deg" % [step * 1000.0, tilt])
-	check(step > 0.004, "the planks are stepped, not one sheet (%.1f mm)" % (step * 1000.0))
-	check(tilt > 3.0, "the bent faces turn to the light (%.1f deg)" % tilt)
+	k.draw_all()
+	var n := 0
+	var straight := 0
+	var lens: Array[float] = []
+	for m in d.members:
+		var fa := WoodFracture.frame(m.size)
+		var L := m.size[fa.x]
+		for r: Dictionary in WoodFracture.on(m).get("list", []):
+			n += 1
+			var long := float(r.b) - float(r.a)
+			lens.append(snappedf(long, 0.01))
+			var across := absf(WoodFracture._x(r, float(r.b)) - WoodFracture._x(r, float(r.a)))
+			if across < long * 0.2:
+				straight += 1
+	print("  %d cracks, along the grain %d; lengths %s" % [n, straight, lens])
+	check(n >= 4 and straight == n, "the cracks run along the grain (%d of %d)" % [straight, n])
+	var distinct := {}
+	for x in lens:
+		distinct[x] = true
+	check(distinct.size() >= mini(n, 3), "of different lengths, not one crack copied (%s)" % [lens])
+
+
+## Your own kick at the shack's door (#1914): the boot's contact, the cracks, the dust and the noise
+## all on the one frame; one hit-stop; the cracks drawn before the hit-stop lets go.
+func test_contact_cracks_dust_and_noise_on_one_frame() -> void:
+	var d := await _shack()
+	var k := d.kick
+	var dir := (d.building.global_transform.basis * k.normal()).normalized()
+	dir = Vector3(dir.x, 0.0, dir.z).normalized()
+	var face := k.face_point(0.8, 1.0)
+	var player: Player = load("res://scenes/player.tscn").instantiate()
+	lab.add_child(player)
+	player.global_position = Vector3(face.x, d.building.global_position.y + d.y0, face.z) - dir * 0.95
+	player.global_basis = Basis.looking_at(dir)
+	await physics_frames(10)
+	var at := {}
+	var planks: Array = d.kick.planks.map(func(p: Dictionary) -> StructureMember: return p.m)
+	var cracked := func() -> bool: return planks.any(func(m: StructureMember) -> bool: return WoodFracture.cracked(m))
+	var puffs := func() -> int: return lab.find_children("*", "GPUParticles3D", false, false).size()
+	var puffs0: int = puffs.call()
+	# (the frame it lands: what the door shows is looked at as the boot's contact is told)
+	var on_land := func(i: Dictionary) -> void:
+		if i.has("door") and not at.has("land"):
+			at.land = Engine.get_physics_frames()
+			if cracked.call():
+				at.cracks = at.land
+			if puffs.call() > puffs0:
+				at.dust = at.land
+	var on_noise := func(_p: Vector3, _r: float, kind: StringName, _by: Node) -> void:
+		if kind == &"crash" and not at.has("noise"):
+			at.noise = Engine.get_physics_frames()
+	player.shove.landed.connect(on_land)
+	Events.noise.connect(on_noise)
+	var stops := player.shove.hit_stops
+	player.shove._start(&"kick")
+	var drawn := -1
+	for i in 90:
+		await physics_frames(1)
+		var now := Engine.get_physics_frames()
+		if not at.has("cracks") and cracked.call():
+			at.cracks = now
+		if not at.has("dust") and puffs.call() > puffs0:
+			at.dust = now
+		if drawn < 0 and planks.any(func(m: StructureMember) -> bool:
+				var mi := WoodFracture.mesh_of(m)
+				return mi != null and mi.has_node(WoodFracture.RAW_NODE)):
+			drawn = now
+		if drawn >= 0 and at.has("land"):
+			break
+	player.shove.landed.disconnect(on_land)
+	Events.noise.disconnect(on_noise)
+	print("  frames: landed %s, cracks %s, dust %s, noise %s, drawn %s; hit-stop %.0f ms" % [at.get("land"), at.get("cracks"),
+			at.get("dust"), at.get("noise"), drawn, (player.shove.tuning.hit_stop + player.shove.tuning.hit_stop_hard) * 1000.0])
+	check(at.has("land"), "the kick lands on the door")
+	check(at.get("cracks") == at.get("land") and at.get("dust") == at.get("land") and at.get("noise") == at.get("land"),
+			"contact, cracks, dust and noise on one frame")
+	check(player.shove.hit_stops - stops == 1, "one hit-stop")
+	var stop_frames := ceili(player.shove.tuning.hit_stop * 60.0) + 1
+	check(drawn >= 0 and drawn - int(at.get("land", 0)) <= stop_frames, "the cracks drawn within the hit-stop (%d frames)" % (drawn - int(at.get("land", 0))))
+	player.queue_free()

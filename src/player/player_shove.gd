@@ -43,6 +43,7 @@ var _rng := RandomNumberGenerator.new()
 ## all the way, 1 held fast), this kick's lunge (m) and your way along it as it started (m/s), the
 ## jar back (a spring, m), the shake (degrees, dying), the stumble's roll, the wait before another.
 var _stop := 0.0
+var _stopped := false
 var _hard := 0.0
 var _lunge := 0.0
 ## How far the view may lunge before it meets what's in front (m): never through a door you're against.
@@ -130,7 +131,8 @@ func view_offset() -> Vector3:
 		var s := _ease(t / w)
 		off += Vector3(0.0, tu.windup_up * s, tu.windup_back * s)
 	elif t < h:
-		var s := _ease((t - w) / (h - w))
+		# The body drives in with the leg (#1914): on the leg's own accelerating curve, the hips behind the boot.
+		var s := lerpf(_ease((t - w) / (h - w)), drive(t), 0.6)
 		off += Vector3(0.0, lerpf(tu.windup_up, -tu.lunge_dip, s), lerpf(tu.windup_back, -minf(_lunge, _room), s))
 	else:
 		var s := _ease((t - h) / maxf(tu.kick_time - h, 0.01))
@@ -173,10 +175,11 @@ func view_pitch() -> float:
 	var w := maxf(tu.kick_windup, 0.01)
 	var h := maxf(tu.kick_hit_at, w + 0.01)
 	var p := 0.0
+	var wound := tu.windup_tip - tu.windup_look  # (leaned back, watching the knee come up: #1914)
 	if t < w:
-		p = tu.windup_tip * _ease(t / w)
+		p = wound * _ease(t / w)
 	elif t < h:
-		p = lerpf(tu.windup_tip, -KICK_LOOK, _ease((t - w) / (h - w)))
+		p = lerpf(wound, -KICK_LOOK, _ease((t - w) / (h - w)))
 	else:
 		p = lerpf(-KICK_LOOK, 0.0, _ease((t - h) / maxf(tu.kick_time - h, 0.01)))
 	return p + shake
@@ -188,15 +191,36 @@ func view_roll() -> float:
 
 
 ## Your kicking leg (PlayerBody): drawn up (x, 0-1) on the wind-up, out straight (y, 0-1) as it
-## drives in, held there through the contact, and back down.
+## drives in (#1914: accelerating to the contact, `drive`), held there through the contact, giving back
+## off it, the knee drawn back up, and the foot down.
 func leg() -> Vector2:
+	if move != &"kick":
+		return Vector2.ZERO
 	var tu := tuning
-	if move == &"kick":
-		var up := clampf(t / maxf(tu.kick_windup, 0.01), 0.0, 1.0)
-		var out := clampf((t - tu.kick_windup) / maxf(tu.kick_hit_at - tu.kick_windup, 0.01), 0.0, 1.0)
-		var back := clampf((t - tu.kick_hit_at - 0.1) / maxf(tu.kick_time - tu.kick_hit_at - 0.1, 0.01), 0.0, 1.0)
-		return Vector2(_ease(up) * (1.0 - back), _ease(out) * (1.0 - back))
-	return Vector2.ZERO
+	var w := maxf(tu.kick_windup, 0.01)
+	var h := maxf(tu.kick_hit_at, w + 0.01)
+	var up := _ease(t / w)
+	var out := drive(t)
+	if t >= h:
+		var r := t - h
+		var rt := maxf(tu.kick_recoil_time, 0.01)
+		var rc := maxf(tu.kick_rechamber, 0.01)
+		if r < rt:
+			out = 1.0 - tu.kick_recoil * _ease(r / rt)
+		else:
+			out = (1.0 - tu.kick_recoil) * (1.0 - _ease((r - rt) / rc))
+		# The foot goes down once the knee's on its way back.
+		var down_from := rt + rc * 0.5
+		up = 1.0 - _ease((r - down_from) / maxf(tu.kick_time - h - down_from, 0.01))
+	return Vector2(up, out)
+
+
+## How far out the boot's drive is at `at` s into the kick (0-1): x^power over the drive, so it's
+## fastest as it lands (#1914: "the boot decelerates visually into contact").
+func drive(at: float) -> float:
+	var w := tuning.kick_windup
+	var h := maxf(tuning.kick_hit_at, w + 0.01)
+	return pow(clampf((at - w) / (h - w), 0.0, 1.0), tuning.kick_drive_power)
 
 
 func _physics_process(delta: float) -> void:
@@ -293,6 +317,7 @@ func _start(kind: StringName) -> void:
 	move = kind
 	t = 0.0
 	_struck = false
+	_stopped = false
 
 
 func _tell(info: Dictionary, words := "") -> void:
@@ -539,6 +564,9 @@ func _on_door(leaf: DoorLeaf, at: Vector3, flat: Vector3, e: float, info: Dictio
 ## The contact felt (#1882): held a beat (the hit-stop, longer the harder), jarred back and shaken by
 ## how hard it stopped you, a pad's rumble, and off something solid a half step back.
 func _contact(hard: float, flat: Vector3) -> void:
+	if _stopped:
+		return  # (one hit-stop a move, #1914: never stacked)
+	_stopped = true
 	_hard = hard
 	var tu := tuning
 	_stop = tu.hit_stop + tu.hit_stop_hard * hard
