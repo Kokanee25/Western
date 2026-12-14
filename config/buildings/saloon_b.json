@@ -1416,25 +1416,29 @@
 					"type": "door",
 					"at": 1.58,
 					"width": 0.81,
-					"height": 2.03
+					"height": 2.03,
+					"leaf": "outward"
 				},
 				{
 					"type": "door",
 					"at": 4.25,
 					"width": 0.81,
-					"height": 2.03
+					"height": 2.03,
+					"leaf": "outward"
 				},
 				{
 					"type": "door",
 					"at": 7.14,
 					"width": 0.81,
-					"height": 2.03
+					"height": 2.03,
+					"leaf": "outward"
 				},
 				{
 					"type": "door",
 					"at": 10.03,
 					"width": 0.81,
-					"height": 2.03
+					"height": 2.03,
+					"leaf": "outward"
 				}
 			]
 		},

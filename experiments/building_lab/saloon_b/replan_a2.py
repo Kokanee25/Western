@@ -84,7 +84,7 @@ def main():
     rf = wall(spec, "rooms_front")
     rf["_doc"] = "the rooms' doors off the upper hall, their leaves into the rooms (#1917: out into the 5 ft 8 in hall they caught a man coming out)"
     for o in rf["openings"]:
-        o.pop("leaf", None)
+        o["leaf"] = "outward"  # (a partition's "outward" is away from the building's middle: here into the rooms)
     fr = wall(spec, "front")
     for o in fr["openings"]:
         if o.get("level") == "upper" and abs(o["at"] - 11.58) < 0.01:
