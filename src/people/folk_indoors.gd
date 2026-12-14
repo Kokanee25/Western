@@ -159,9 +159,11 @@ func knock(place: StringName, by: Node, at: Vector3) -> Array:
 
 
 ## Something of a building's broken by the player (`damage`, #1213: the store's glass broke and its
-## keeper, 1.7 m off, talked about the weather): whoever's it is, near enough to hear it, has his say
-## (his brain's `damage_mine`); the others near it look round on their own (CivilianBrain).
-func _on_damage(actor: Node, kind: StringName, _target: Node, at: Vector3) -> void:
+## keeper, 1.7 m off, talked about the weather): one of its people, the nearest that hears it, has his say
+## (his brain's `damage_mine`, glass words only for glass); the others near it look round on their own
+## (CivilianBrain). #1677: seven of saloon B's people said the glass and window lines at once for a kicked
+## chair: a prop (the deed's target a KitProp) is TownManners' (its chair rows), not the owner's here.
+func _on_damage(actor: Node, kind: StringName, target: Node, at: Vector3) -> void:
 	if kind != &"damage" or not actor is Player:
 		return
 	var place := &""
@@ -171,6 +173,8 @@ func _on_damage(actor: Node, kind: StringName, _target: Node, at: Vector3) -> vo
 		if d < best:
 			best = d
 			place = pn
+	if vf.room != null and vf.room.inside(at, 0.5):
+		place = &"saloon"  # (in saloon B's bar room, whatever its door's distance: its back bar's glass is 12 m in, #1677)
 	if place == &"":
 		return
 	# Small talk still to be said by men near it is dropped (it was picked before the crash).
@@ -179,6 +183,8 @@ func _on_damage(actor: Node, kind: StringName, _target: Node, at: Vector3) -> vo
 		return not (is_instance_valid(m) and m is HumanBody and (m as HumanBody).global_position.distance_to(at) < ValleyFolk.DAMAGE_HEARD_M)
 	vf._to_say = vf._to_say.filter(near_it)
 	vf._later = vf._later.filter(near_it)
+	var owner: HumanBody = null
+	var owner_id := &""
 	for id: StringName in vf.people:
 		var p := vf.roster._person(id)
 		var near := vf.roster.folk_man(id)
@@ -191,10 +197,15 @@ func _on_damage(actor: Node, kind: StringName, _target: Node, at: Vector3) -> vo
 		var man := vf.roster.folk_man(id)
 		if man == null or not man.physiology.is_conscious() or man.global_position.distance_to(at) > ValleyFolk.DAMAGE_HEARD_M:
 			continue
-		var br := man.get_node_or_null(^"Brain") as CivilianBrain
-		if br != null:
-			br.damaged_mine(at, actor as Node3D)
-		vf.damaged.append([Engine.get_physics_frames(), place, id])
+		if owner == null or man.global_position.distance_to(at) < owner.global_position.distance_to(at):
+			owner = man
+			owner_id = id
+	if owner == null or target is KitProp:
+		return
+	var br := owner.get_node_or_null(^"Brain") as CivilianBrain
+	if br != null:
+		br.damaged_mine(at, actor as Node3D, target is StructureMember and (target as StructureMember).kind == &"glass")
+	vf.damaged.append([Engine.get_physics_frames(), place, owner_id])
 
 
 ## Is `place` a shop (data `shops`) open now?

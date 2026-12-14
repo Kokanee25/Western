@@ -22877,7 +22877,7 @@
     {
      "id": "manners.price",
      "speaker": "barkeep",
-     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Said with the drink: dearer to the man who tracked mud in, or owes for damage",
+     "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. Said with the drink: dearer to the man who tracked mud in (what's owed for damage is `manners.owed`, #1677)",
      "when": "any",
      "condition": "",
      "delivery": "Taking the coin with a look.",
@@ -22887,11 +22887,23 @@
        "status": "new"
       },
       {
-       "text": "Plus what you owe me.",
-       "status": "new"
-      },
-      {
        "text": "Price went up. Floors don't mop themselves.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-03 (#1274)",
+     "takes": []
+    },
+    {
+     "id": "manners.owed",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED stand-in (#1274, the manners list; its own line since #1677: \"Floors don't mop themselves\" was said for broken chairs). Said with the drink that pays what's owed for damage (a chair broken)",
+     "when": "any",
+     "condition": "",
+     "delivery": "Taking the coin with a look.",
+     "words": [
+      {
+       "text": "Plus what you owe me.",
        "status": "new"
       }
      ],

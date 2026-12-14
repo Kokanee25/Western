@@ -47,8 +47,10 @@ const LINES := {
 			"It's going up! Clear out!"],
 	&"thanks": ["Obliged to you, mister. Truly.", "Thank God you came along.", "I owe you one, friend."],
 	&"damage": ["Hey! What the hell was that?", "That's somebody's property, mister.", "Easy, now. Who's paying for that?"],
-	&"damage_mine": ["My glass! You'll pay for that, mister.", "Hey! That's my window! What in God's name—",
-			"That's come all the way from St. Louis, that glass!", "You break it, you bought it. That's the rule here."],
+	# His own place's glass broken, and anything else of it (#1677: the glass lines for a kicked chair).
+	&"damage_mine_glass": ["My glass! You'll pay for that, mister.", "Hey! That's my window! What in God's name—",
+			"That's come all the way from St. Louis, that glass!"],
+	&"damage_mine": ["You break it, you bought it. That's the rule here."],
 	&"gun_out": ["Whoa, now. Easy with that iron.", "Put that away, mister.", "Hey now. There's no call for that."],
 	# A gun still on him as it goes quiet (#1529: "...They gone?" with Harlan's revolver at two metres): a
 	# covered man's words, the ones he has already (gun_out's, relief_you's, beg's).
@@ -83,11 +85,20 @@ const SAME_LINE_LONG_MS := {&"relief": 300000, &"relief_saw": 300000, &"relief_y
 const DAMAGE_SEEN := 15.0
 const DAMAGE_HEARD := 10.0
 var _mine_frame := -1
+## One bystander's word on a breakage (#1677: seven mouths at once): after one's said his, for this long
+## (ms) the others only look.
+const DAMAGE_ONE_MS := 3000
+static var _damage_said_ms := -100000
 
 
 func _damage_say(frame: int) -> void:
 	if _mine_frame != frame and is_instance_valid(body):
+		var now := Engine.get_physics_frames() * 1000 / Engine.physics_ticks_per_second
+		if now - _damage_said_ms < DAMAGE_ONE_MS and now >= _damage_said_ms:
+			return
 		say(&"damage")
+		if _since_said == 0.0:
+			_damage_said_ms = now
 ## Seen drawing within this (m), a gun makes him uneasy (not on him: `aim_at` is that).
 const GUN_SEEN := 9.0
 
@@ -424,7 +435,8 @@ func _on_deed(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void
 			# at who did it, and says so (its owner has his own say: `damaged_mine`).
 			fear += 0.05
 			show_look(_at, actor as Node3D, 4.0)
-			_damage_say.call_deferred(Engine.get_physics_frames())  # (after the owner's had his, if it's his)
+			if not target is KitProp:  # (a chair knocked over: the room's chair rows answer it, TownManners)
+				_damage_say.call_deferred(Engine.get_physics_frames())  # (after the owner's had his, if it's his)
 		elif kind == &"holster" and actor == _gun_seen:
 			_gun_watch = 0.0
 		return
@@ -1382,13 +1394,13 @@ const SHOW_FOR := {&"nod": 1.6, &"look_away": 1.8, &"turn": 3.0, &"clear": 6.0, 
 ## head and eyes only. Not his regard: nothing's kept of it.
 ## His own place's glass or boards broken (ValleyFolk._on_damage, #1213): he turns to it and whoever did
 ## it, and has his say, the owner's, not a bystander's.
-func damaged_mine(at: Vector3, who: Node3D) -> void:
+func damaged_mine(at: Vector3, who: Node3D, glass := false) -> void:
 	if not body.physiology.is_conscious():
 		return
 	fear += 0.05
 	show_look(at, who, 5.0)
 	_since_said = SAY_GAP  # his own glass: he speaks up, whatever he was saying
-	say(&"damage_mine")
+	say(&"damage_mine_glass" if glass else &"damage_mine")
 	_mine_frame = Engine.get_physics_frames()
 
 

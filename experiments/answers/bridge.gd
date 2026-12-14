@@ -380,7 +380,7 @@ func _cmd_ans_knock_chair(a: Array) -> Dictionary:
 			if String(m.member_id).contains("leg"):
 				chair.break_member(m)
 				break
-	Events.deed.emit(player, &"damage", null, chair.global_position)
+	Events.deed.emit(player, &"damage", chair, chair.global_position)  # (as PlayerShove names a prop it knocks over, #1677)
 	chair.go_loose(Vector3.ZERO, -chair.global_basis.z * 25.0, chair.global_position + Vector3.UP * 0.6)
 	await physics_frames(2)
 	return {"loose": chair.loose}

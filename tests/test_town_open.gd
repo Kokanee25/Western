@@ -248,14 +248,14 @@ func test_at_the_store_s_glass_e_knocks_and_broken_glass_is_noticed() -> void:
 	Events.spoke.connect(hook)
 	(pane.get_parent() as Structure).break_member(pane, -out)
 	Events.noise.emit(pane.global_position, 14.0, &"crash", p)
-	Events.deed.emit(p, &"damage", null, pane.global_position)
+	Events.deed.emit(p, &"damage", pane, pane.global_position)  # (the glass, as PlayerShove names it: #1677)
 	await physics_frames(60 * 2)
 	Events.spoke.disconnect(hook)
 	print("  said: %s; %s" % [lines, f.heard.slice(said)])
 	check(f.damaged.any(func(x: Array) -> bool: return x[1] == &"general_store" and x[2] == keeper), "the keeper takes it as his")
-	check(lines.any(func(x: Array) -> bool: return x[0] == "storekeeper" and CivilianBrain.LINES[&"damage_mine"].has(x[1])),
-			"and says so (%s)" % [lines])
-	check(not lines.any(func(x: Array) -> bool: return x[0] == "storekeeper" and not CivilianBrain.LINES[&"damage_mine"].has(x[1])),
+	check(lines.any(func(x: Array) -> bool: return x[0] == "storekeeper" and CivilianBrain.LINES[&"damage_mine_glass"].has(x[1])),
+			"and says so, of his glass (%s)" % [lines])
+	check(not lines.any(func(x: Array) -> bool: return x[0] == "storekeeper" and not CivilianBrain.LINES[&"damage_mine_glass"].has(x[1])),
 			"and not straight back to his small talk (%s)" % [lines])
 	var br := f.folk_man(keeper).get_node(^"Brain") as CivilianBrain
 	check(not br.showing.is_empty() or br.fear > 0.0, "he turns to it")
