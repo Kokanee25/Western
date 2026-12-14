@@ -2,26 +2,20 @@ class_name PlayerArmSwing
 extends Node
 ## Your arms running with nothing in your hands (#1885): the fists swing up into the bottom corners
 ## of the view with each stride, one forward as the other goes back, and drop out of sight as you
-## slow to a walk. Procedural, from dials (config/gun_carry.json "hands"): Studio hands (HeldHand),
-## as the shove's; built the first time you run empty-handed.
+## slow to a walk. Since #1911 the swing is the torso's (PlayerTorso: shoulders that turn, a curved
+## path, the elbow and wrist trailing, the left arm the lesser, a follow-through after a stop; dials in
+## config/locomotion.tres); this poses Studio hands (HeldHand) there, as the shove's, built the first
+## time you run empty-handed.
 
 var player: Player
 ## How much the arms show (0 none .. 1 a full run), eased.
 var amount := 0.0
 var _arms: Node3D
 var _hands: Array[HeldHand] = []
-var _d := {}
+var _linger := 0.0
 
 ## Where each fist hangs (camera space, the right's; the left's mirrored) at the back of its swing.
 const HANG := Vector3(0.28, -0.3, -0.28)
-
-
-func _ready() -> void:
-	_d = GunCarry.data(&"hands")
-
-
-func _num(key: String, fallback: float) -> float:
-	return float(_d.get(key, fallback))
 
 
 ## Nothing in your hands to carry: no gun out, nothing held, not sat, not shoving or kicking.
@@ -44,9 +38,22 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	var t := player.tuning
+	var k := player.motion.loco
 	var run_k := clampf(inverse_lerp(t.walk_speed, t.run_speed, player.get_horizontal_speed()), 0.0, 1.0)
-	var want := run_k if empty_handed() and player.is_on_floor() else 0.0
-	amount = move_toward(amount, want, delta * 3.0)
+	var free := empty_handed()
+	# In sight as you run; slowing out of a run the last fist stays a moment (`linger_s`) as the swing
+	# dies, then eases down; something else wanting the hands (a gun drawn, a shove) takes them at once.
+	if free and player.is_on_floor() and run_k > 0.0:
+		_linger = k.linger_s
+	else:
+		_linger = maxf(_linger - delta, 0.0)
+	var want := run_k if free and player.is_on_floor() else 0.0
+	if not free:
+		amount = 0.0
+	elif want >= amount:
+		amount = move_toward(amount, want, delta * k.show_rate)
+	elif _linger <= 0.0:
+		amount = move_toward(amount, want, delta * k.show_rate)
 	if amount <= 0.0:
 		if _arms and _arms.visible:
 			_arms.visible = false
@@ -57,15 +64,20 @@ func _process(delta: float) -> void:
 	if not _arms.visible:
 		_arms.visible = true
 		_arms.process_mode = Node.PROCESS_MODE_INHERIT
-	var show := smoothstep(0.0, 1.0, amount)
-	var phase := sin(PI * player.motion.steps)
-	for h in _hands:
+	pose(_hands, player.motion.torso, smoothstep(0.0, 1.0, amount))
+
+
+## Each fist where the torso has it (PlayerTorso.arm_pos/arm_rot, [right, left]), dropped out of sight
+## by `show` (0 gone .. 1 in sight). Static, for the posing tools.
+static func pose(hands: Array[HeldHand], torso: PlayerTorso, show: float) -> void:
+	for h in hands:
 		var side := 1.0 if h.right else -1.0
-		var f := side * phase  # 1: this fist at the front of its swing
-		var fwd := (f + 1.0) * 0.5
-		h.position = Vector3(HANG.x * side, HANG.y + _num("swing_up", 0.1) * fwd - (1.0 - show) * 0.3,
-				HANG.z - _num("swing_out", 0.16) * f)
-		h.rotation_degrees = Vector3(-35.0 + _num("swing_deg", 18.0) * f, 8.0 * side, 0.0)
+		var i := 0 if h.right else 1
+		h.position = Vector3(HANG.x * side, HANG.y - (1.0 - show) * 0.3, HANG.z) + torso.arm_pos[i]
+		var r := torso.arm_rot[i]
+		h.rotation_degrees = Vector3(-35.0 + r.x, 8.0 * side + r.y, r.z)
+		var sh := ShotgunViewmodel.SHOULDER_R if h.right else ShotgunViewmodel.SHOULDER_L
+		h.shoulder = sh + torso.shoulder(h.right)
 
 
 func _build() -> void:
