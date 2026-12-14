@@ -9,9 +9,9 @@ and is written under it. **A townsman** says his line (text only, no voice) if y
 |---|---|---|---|---|
 | 1 `home` | sheriff.morning=True, !sheriff.shot=True, !sheriff.care=True, !nolaw.murder=True | Supply day. Into town for the month's goods. (The list: Coffee; Flour, 25 lb; Lamp oil; Cartridges, .45; A hinge for the barn door.) | Town by noon: down my track over the ford to the East Road, and west along it. |  |
 | 2 `road` | sheriff.shot=True, !sheriff.care=True, !nolaw.murder=True | A shot, close, down by the East Road. | Go and see. It's on my way: down the track, where it meets the East Road. |  |
-| 3 `sheriff_in` | sheriff.care=['good', 'poor'], !sheriff.meet=True, !nolaw.asked=True, !nolaw.murder=True | Brought the sheriff in to Doc's, on Main Street. Gut-shot. Bad. | Doc's got him. Get the month's goods. |  |
-| 4 `sheriff_meet` | sheriff.meet=True, !nolaw.murder=True | Brought the sheriff in to Doc's, on Main Street. Gut-shot. Bad. | The sheriff asked me to meet a man for him at the New Occidental tonight. The corner saloon. After dark. |  |
-| 5 `sheriff_left` | sheriff.care=left him, !nolaw.murder=True | Left the sheriff in the road. A freighter brought him in to Doc's. | Get the month's goods. |  |
+| 3 `sheriff_in` | sheriff.care=['good', 'poor'], sheriff.done=True, !sheriff.meet=True, !nolaw.asked=True, !nolaw.murder=True | Brought the sheriff in to Doc's, on Main Street. Gut-shot. Bad. | Doc's got him. Get the month's goods. |  |
+| 4 `sheriff_meet` | sheriff.meet=True, sheriff.done=True, !nolaw.murder=True | Brought the sheriff in to Doc's, on Main Street. Gut-shot. Bad. | The sheriff asked me to meet a man for him at the New Occidental tonight. The corner saloon. After dark. |  |
+| 5 `sheriff_left` | sheriff.care=left him, sheriff.done=True, !nolaw.murder=True | Left the sheriff in the road. A freighter brought him in to Doc's. | Get the month's goods. |  |
 | 6 `asked` | nolaw.asked=True, !sheriff.meet=True, !nolaw.murder=True | A man stopped me on the boardwalk. | A man asked me to a drink at the New Occidental, after dark. He didn't say for whom. |  |
 | 7 `tonight` | sheriff.care=*, !nolaw.murder=True; 19.5-2.0 h | Evening. | The man's waiting at the New Occidental. The table by the cards. | Cards tonight at the New Occidental. The corner saloon, door on the corner. |
 | 8 `cards_again` | sheriff.care=*, !nolaw.murder=True; 6.0-2.0 h; the day after | Missed the meeting at the New Occidental. | He's there again tonight, they say. | Cards every night at the New Occidental. The corner saloon, door on the corner. |

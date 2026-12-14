@@ -483,7 +483,7 @@ func test_carried_to_the_doctors_door_by_day_the_doctor_answers() -> void:
 	why += "; after: %s, him past the door %s" % [p.carry.report(), valley.folk.past_door(&"doctor", m._sheriff_at())]
 	check(over, "the doctor comes out and takes him (%s; %s)" % [m.state, m.timeline.slice(-6)])
 	check_eq(String(m.taken_in_by), "you", "carried in by you (%s)" % why)
-	check(m.timeline.any(func(x: Array) -> bool: return String(x[1]).begins_with("shown: Leave him with me")),
+	check(m.timeline.any(func(x: Array) -> bool: return String(x[1]).begins_with("shown: He was to meet someone tonight")),
 			"the doctor's last word to you before the card (%s)" % [m.timeline.slice(-8)])
 	check(m.carried_in and m.taken, "taken in, carried")
 	_one_sheriff(m, "carried")
@@ -492,11 +492,14 @@ func test_carried_to_the_doctors_door_by_day_the_doctor_answers() -> void:
 	check_eq(StoryState.get_fact("sheriff.care"), "poor", "the story knows")
 	var after: Array = shown.slice(took)
 	check(not after.any(func(x: String) -> bool: return x.contains("E by his horse")), "no horse caption once you've carried him (%s)" % [after])
-	# #1845 item 2/6: the end card says what's next, waits for a key, and no key starts it again.
+	# #1845 item 2/6: what's next is said (#1874: the sheriff on the cot, then the doctor, not the card), the end
+	# card waits for a key, and no key starts it again.
 	check(m.card_up(), "the end card's up")
 	if not m.card_up():
 		return
-	check(m._card_label.text.contains("New Occidental"), "it says what's next (%s)" % m._card_label.text)
+	check(m.timeline.any(func(x: Array) -> bool: return String(x[1]).begins_with("shown: ") and String(x[1]).contains("Occidental")),
+			"tonight's errand said before the card (%s)" % [m.timeline.slice(-8)])
+	check(not m._card_label.text.contains("card game"), "the card only says what happened (%s)" % m._card_label.text)
 	await physics_frames(roundi(60 * (FaceSpeech.read_seconds(m._card_label.text) * m.read_pace + 0.5)))
 	check(m.card_up() and m._card_hint.visible, "read, it waits for a key")
 	Input.action_press(&"mission_retry")

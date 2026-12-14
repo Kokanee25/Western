@@ -1394,6 +1394,7 @@ func _record() -> void:
 
 func _end(final_care: String) -> void:
 	_end_t = t
+	fact("sheriff.done", true)  # (the scene's over: the notebook writes what was said, #1874)
 	if horse != null and is_instance_valid(horse) and horse.has_meta(&"not_to_ride"):
 		horse.remove_meta(&"not_to_ride")  # (the scene's over: a horse like any)
 	if final_care == LEFT and is_instance_valid(sheriff):
@@ -1439,7 +1440,7 @@ func _west_step(p: Player, band: String) -> void:
 	if to_doc < _west_best - 5.0 or _west_best == INF:
 		_west_best = to_doc
 		_west_t = t
-	_say(again("west", t - _west_t > float(data.get("west_s", 30.0)) * pace, band))
+	_say(again("west", t - _west_t > float(data.get("west_s", 30.0)), band))  # (your walk, not the scene's pace)
 
 
 # --- The cues (#1630; Cues, config/cues.json) -------------------------------------------------------
