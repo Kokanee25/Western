@@ -51,7 +51,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys are Ctrl + a letter. Tests press `interact`
   for E. Open: Sean confirms the pad layout (PR's sheet); no rebinding screen.
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`; LAYOUT "src/weapons"): walk/run/kick carries
-  per gun, a squeeze waits for the gun to come up; `PlayerArmSwing` empty-handed. Open: Sean tunes the dials by the film.
+  per gun, a squeeze waits for the gun to come up. **Locomotion 1** (#1911, `PlayerTorso`, `config/locomotion.tres`): a
+  torso under a steady head moves the fists and gun. Open: Sean's review; phases 2-3 (audio, braking) wait on him.
 - **Doors** (#1883; `Doors`, `DoorLeaf`, `PlayerDoors`, `config/doors.json`; LAYOUT "src/structures"): every valley
   leaf swings; ways in shut on the latch, rooms' open; the store open in its hours, others locked at night (owners
   unlock); E opens/shuts, "Locked." bangs; townsfolk open and pull to; saved. Open: the jail's cage doors are lattice;

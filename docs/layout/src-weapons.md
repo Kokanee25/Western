@@ -103,7 +103,8 @@
   **Carrying it on the move** (#1885): `GunCarry` (one a gun, `WeaponViewmodel.carry`; dials `config/gun_carry.json`,
   a block a gun, the shotgun `as` the rifle): an amount 0 (the ready: each gun's hip pose) .. 1 (carried) at
   `raise_time`/`lower_time`, eased; the walk's carry and the run's blended by gait (`walk_pos/rot`, `run_pos/rot`,
-  offsets on the pose), a swing with the stride (`swing`, `swing_walk`), a jolt on landing (`PlayerMotion.landed`);
+  offsets on the pose), a swing with the stride (`swing`, `swing_walk`; the pistol's pitch one wave a stride, #1911:
+  `LocomotionTuning.pistol_wave/accent`), a jolt on landing (`PlayerMotion.landed`);
   a kick (`PlayerShove.move`) pulls it in as at a run; aimed, loading (`_working`) or within `ready_hold` of a
   shot at a walk it stays up. A squeeze with the gun down is kept (`_waits_to_raise`, `hold_shot`) and pulled once
   it's up (`_raised_shot`); what's left of its turn goes on the shot's line (`aim_off`). `bob`/`lag` scale the
