@@ -333,7 +333,7 @@
 				3.1,
 				13.51,
 				4.1,
-				16.41
+				15.75
 			]
 		},
 		"stair": {
@@ -558,10 +558,9 @@
 						3.1,
 						13.51,
 						4.1,
-						16.41
+						15.75
 					],
-					"hatch": 2,
-					"_doc": "#1917: the whole length of its stair (15 risers to z 16.31): 2.24 m long, a man going down met the floor's edge with his head"
+					"hatch": 2
 				}
 			]
 		},

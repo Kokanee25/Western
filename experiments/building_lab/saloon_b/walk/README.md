@@ -78,7 +78,7 @@ Every 1880s source found puts the variety stage on the **ground floor at the bac
 - The throw-down gets a stair in plain sight.
 - The shell, the frame and Payday Night's girder are untouched.
 - The plan itself fixes 8, 10, 11 and 12.
-- The rest are fixed in the build, whichever plan is picked: the tables clear of the doors (1), the aisle widened to 0.9 m (2), the store corner (3), the stoops' ground (4), the hall's slot boarded (5), the doors (6, 13, 14, with gameplay), the trap lengthened for its stair (7), the gallery and side balcony (15, 16).
+- The rest are fixed in the build, whichever plan is picked: the tables clear of the doors (1), the aisle widened to 0.9 m (2), the store corner (3), the stoops' ground (4), the hall's slot boarded (5), the doors (6, 13, 14, with gameplay), the gallery and side balcony (15, 16).
 
 ## Sean's pick: A2 (2026-12-14, #1912)
 
@@ -86,4 +86,19 @@ A2 is plan A with three changes Sean asked for (`plans.py` `plan_a2`, `plan_A2.p
 
 - **A change room behind the stage.** It's the old gaming room, with a costume rail, a mirror and a trunk. A stage door in `bar_back` (x 6.25-7.2, sill at the stage's 0.76 m) opens onto the stage's back, with four steps up inside the room. A door from the stair hall (`hall_wall`, z 14.55-15.45) means acts come in by the side street and never cross the bar room. The arch is walled up.
 - **The card room upstairs.** The old office over the corner becomes the card room (5.3 x 5.3 m: the faro bank, the wheel and a table), off the gallery. The owner's office moves to room 3. Rooms 4, 5 and 6 are let, and the dance hall keeps a bandstand at its back.
-- **The open stair off the stage.** It runs along the side street's side under the gallery's rail, in the well: x 10.35-11.35, 21 risers climbing +z from z 7.1 to the link at 12.19 (head [10.85, 12.19], dir +z). The link's rail has a gap at its head. No Law's table and its neighbour come in to (8.75, 7.6) and (8.75, 10.5).
+- **The open stair off the stage.** It runs along the side street's side under the gallery's rail, in the well: x 10.35-11.35, 21 risers climbing +z from z 7.1 to the link at 12.19 (head [10.35, 12.19], dir +z: a stair's head is its corner). The link's rail has a gap at its head. No Law's table and its neighbour come in to (8.75, 7.6) and (8.75, 10.5).
+
+## A2 as built (#1917)
+
+`replan_a2.py` rewrites the spec once from main's; `tools/props/saloon_b_dress.py` re-places the props. To redo:
+`git checkout origin/main -- config/buildings/saloon_b.json && python3 experiments/building_lab/saloon_b/replan_a2.py && python3 tools/props/saloon_b_dress.py`.
+What the game's own checks changed from the plan:
+
+- **The open stair stands on a beam.** Its top landed on nothing, so its stringers were 11 times over their limit. It now has a head beam (`open_head`) on a post at (10.25, 12.19), like the hall stair's, and a pair of posts under its middle.
+- **Payday Night's panel is kept.** The sawn girder's panel (z 6.71-10.06) must fall on the bar and miss the stage. The bar's two sections move back 1.75 m (z 4.15-10.15), with its props and its people. The stage's front steps are three steep risers at x 3.0-4.0, stopping short of the panel.
+- **No Law's table is at (8.65, 6.4).** Cody kicks Earl's chair from behind, from 0.8 m toward the side street. With the table at (8.75, 7.6) he stood on the open stair's first tread: the kick broke a spindle and Earl stayed in his chair. The table that stood by the corner door goes up to the card room, because it crowded No Law's south chair. That leaves five tables in the bar room. The way round No Law's table now runs north of it.
+- **A furniture `level` is honoured.** The kit used to build every table on the ground floor, which put the card room's table in the corner doorway, so the stranger stuck there.
+- Gameplay's checks were re-placed with it: the ways, the stranger's approach, the gunfight lab's places, the band on the stage.
+
+- **The trap (7) stays as it was.** Lengthening it past the girder at z 15.775 let the game's player stand up under the girder and stick there (`test_stairs_walk`). At 2.24 m he stoops under the floor's edge and the girder together (#1733). It is the bridge's walker that doesn't stoop, not the player.
+- **The ways round No Law's table stay 2 m clear of the drifter's chair.** SitChore walks a man straight to his seat from 2 m out. The way past the north chair came within that, so he walked into the north chair; `saloonb_cards_n` is now at (9.3, 9.0), `_n_1` at (10.0, 7.6) and a new `saloonb_cards_w` at (7.2, 8.9). Ways must link only to places defined before them: the loader drops a link to a later one.

@@ -19,8 +19,7 @@ What it does (the plan: walk/plans.py plan_a2, walk/plan_A2.png):
 - Upstairs: the wing goes (its wall, its room, its lamp); the office over the corner is the card room (the
   faro bank, the wheel and a table: the dress script), room 3 the owner's office, room 6 let again.
 - The walk's fixes (walk/README.md's numbers): 1 the tables off the corner door, 2 the bar 0.2 m west (its
-  aisle 0.93 m), 7 the
-  trap the whole length of its stair (headroom), 13 the rooms' doors into the rooms, 14 the card room's
+  aisle 0.93 m), 13 the rooms' doors into the rooms, 14 the card room's
   balcony door onto the balcony.
 """
 from __future__ import annotations
@@ -111,14 +110,9 @@ def main():
     g["rails"] = [[[7.25, 5.6], [7.25, 12.25]], [[11.54, 5.6], [11.54, 12.25]], [[7.25, 12.25], [10.33, 12.25]]]
     g["_doc"] += " #1917: the link's rail open at the open stair's head (x 10.35-11.35)."
 
-    # --- the cellar's trap ---------------------------------------------------------------------------------
-    trap = [3.1, 13.51, 4.1, 16.41]
-    spec["cellar"]["trap"]["rect"] = trap
-    for f in spec["floors"]:
-        for o in f.get("openings", []):
-            if o.get("id") == "trap":
-                o["rect"] = trap
-                o["_doc"] = "#1917: the whole length of its stair (15 risers to z 16.31): 2.24 m long, a man going down met the floor's edge with his head"
+    # --- the cellar's trap: left as it was (#1917: lengthened past the girder at z 15.775, the game's player
+    # stood up under the girder and stuck there, test_stairs_walk; at 15.75 he stoops under the floor's edge
+    # and the girder together, #1733: the walker's bridge man doesn't stoop, the player does) -------------
 
     # --- rooms ---------------------------------------------------------------------------------------------
     rooms = []
