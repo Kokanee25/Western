@@ -12,8 +12,12 @@
 - `doors.gd`, `door_leaf.gd` (#1883): the town's doors. `Doors` (one in the valley, `ValleyWorld.doors`; group `doors`) takes in every valley building's leaves (`add_buildings`), swings the moving ones (unbatched while they move, `_batch_new` at rest), opens a shut leaf a townsman comes within `folk.reach_m` of and shuts it once he's gone, stands each place's doors by the book's hours (`_stand_by_hours`), and is a save section (`doors`). `pose_built` runs in `Structure._before_batch` (SpecBuilding `doors_on`, set by the valley and Homestead). The player's side is `src/player/player_doors.gd` (PlayerKnock yields E to it at a leaf). Traps: a leaf's `posed_deg` meta is its angle now (DoorLeaf.of reads it as built); a mission's own doors (`_latched`, `_barred` walls) are left out.
 - `batten_door.gd`, `door_kick.gd` (#1882): a plank door's members (`BattenDoor.build`; `parts`, `hang`) and a leaf's kicks
   (`DoorKick.of(leaf)`, `take`; the mission's own door: `DoorKick.hung`). Nothing bends (#1914): each part cracks by
-  `WoodFracture`, drawn on workers (`KickTicker` hands them over); the burst's pieces are made ready on workers after each
-  kick (`_prepare_pieces`); kicked parts stay out of the batch (meta `kicked`). Traps: a batten leaf is many members under its hinge
+  `WoodFracture`, drawn on workers (`KickTicker` hands them over). Restraint (#1921): kick 1 rattles, then one crack on
+  the plank under the boot grows (`crack_most`); the leaf loosens (`_give`); the burst breaks only the hold (`_burst`: the
+  bar snapped or dropped off its torn bracket, `_tear_loose`; a latch's keeper) and the leaf swings in whole (`step`:
+  hinge drag, the bang, `rebound`); the bar's pieces made ready on workers (`_prepare_pieces`); no settle on the burst.
+  Sound in layers: `door_sounds.gd` (`DoorSounds`, Sean's recordings in `assets/audio/door/` when they land); chips:
+  `wood_chips.gd` (`WoodChips`, pooled). Kicked parts stay out of the batch (meta `kicked`). Traps: a batten leaf is many members under its hinge
   plank's id (`leaf_parts`): remove or move them all (`BattenDoor.parts`); `DoorKick.play_seed` is the tests' grain only
   (the game's is `Doors.grain`, saved); pieces carry collision exceptions with the leaf they left.
 - `wood_fracture.gd` (#1914): wood that cracks instead of bending, for any wooden member (`WoodFracture.hit(m, at, dir,
