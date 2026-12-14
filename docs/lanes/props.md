@@ -13,6 +13,7 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   judged blind in its room (`experiments/prop_lab/doctor/dress.gd`).
 
 ## Open
+- **ChatGPT's asset brief** (#1931; `docs/briefs/chatgpt-assets.md`: paste-ready for Sean, then how we judge): first job the coffee grinder (replaces G2's `coffee_mill` stand-in), then the store's printed art. Conventions marked "proposed" are ours to confirm on the first delivery; LODs have no repo rule yet.
 - **The line shack's kit, L1 placed** (#1263; `tools/props/line_shack.py`, test `tests/test_line_shack_props.gd`; judge
   `docs/screenshots/judge/2026-11-26_line_shack_r2/`). Trap: the cabin test's player spot (3.5, 2.4) (README).
 - **The undertaker's props, U1-U22** (#1181 ... #1794; `tools/props/undertaker.py`, its `make_spec.py`'s batches; README
