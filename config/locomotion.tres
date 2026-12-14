@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="LocomotionTuning" format=3]
+
+[ext_resource type="Script" path="res://src/player/locomotion_tuning.gd" id="1_loco"]
+
+[resource]
+script = ExtResource("1_loco")
+head_keeps_bob = 0.75
+head_keeps_side = 0.5
+head_keeps_roll = 0.35
+horizon_limit = 0.3
+twist_walk = 2.0
+twist_run = 5.0
+weight_shift = 0.012
+footfall_sink = 0.09
+chest_hz = 3.0
+chest_damping = 0.55
+lean_per_accel = 0.9
+lean_max = 6.0
+lean_hz = 1.6
+lean_damping = 0.55
+turn_lag = 1.5
+turn_lag_max = 4.0
+twist_hz = 3.2
+twist_damping = 0.6
+shoulder_half_width = 0.2
+swing_reach = 0.13
+swing_rise = 0.12
+swing_inward = 0.025
+elbow_flex = 0.05
+rise_delay = 0.04
+wrist_hz = 6.0
+wrist_damping = 0.5
+wrist_deg = 14.0
+swing_deg = 18.0
+arm_hz = 5.0
+arm_damping = 0.55
+left_reach_less = 0.12
+left_phase_late = 0.035
+swing_ease = 0.35
+settle_s = 0.6
+linger_s = 0.2
+show_rate = 3.0
+gun_rides_torso = 0.6
+gun_twist = 0.15
+pistol_wave = 0.22
+pistol_accent = 0.12

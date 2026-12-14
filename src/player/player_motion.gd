@@ -34,6 +34,9 @@ var footfall := false
 var last_landing := 0.0
 ## This frame's landing's fall speed (m/s; 0 on any other frame): the gun's jolt (GunCarry).
 var landed := 0.0
+## The body under the head (#1911): the torso, shoulders and empty arms (PlayerTorso), and its dials.
+var torso := PlayerTorso.new()
+var loco := LocomotionTuning.current()
 
 var _dip := Spring.new()
 var _eye := Spring.new()
@@ -124,7 +127,7 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	var side := sin(PI * steps) * t.bob_side * strength * lerpf(1.0, 1.4, run_k)
 	# The weight landing on each foot drops the head a little more; a landing a lot more.
 	if footfall:
-		_dip.kick(-t.step_thud * strength * lerpf(1.0, 1.6, run_k))
+		_dip.kick(-t.step_thud * strength * lerpf(1.0, 1.6, run_k) * loco.head_keeps_bob)
 	landed = 0.0
 	if on_floor and not _was_on_floor and fall_speed > 0.5:
 		last_landing = fall_speed
@@ -142,17 +145,22 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	_breath += delta * t.breath_rate * (1.0 + winded * 1.5)
 	var heave := sin(_breath * TAU) * t.breath_heave * winded
 	_step_lag *= exp(-delta * t.step_ease)
-	head_pos = Vector3(side, bob + dip + heave + _step_lag, 0.0)
+	# The steady head (#1911): it keeps only part of the stride; the rest is the body moving under it.
+	head_pos = Vector3(side * loco.head_keeps_side, bob * loco.head_keeps_bob + dip + heave + _step_lag, 0.0)
 	# Lean: roll into a strafe and into a turn (turning right at speed, he leans right); pitch into
 	# a push off and back against a stop.
 	var accel := (local_velocity - _last_velocity) / maxf(delta, 0.001)
 	_last_velocity = local_velocity
 	var yaw_rate := _look.x / maxf(delta, 0.001) if on_floor else 0.0
 	var turn := clampf(yaw_rate / 180.0, -2.0, 2.0) * clampf(speed / maxf(t.run_speed, 0.01), 0.0, 1.0)
+	var stride_roll := sin(PI * steps) * t.bob_roll * strength
 	var roll_target := -local_velocity.x * t.strafe_lean - turn * t.turn_lean \
-			+ sin(PI * steps) * t.bob_roll * strength
+			+ stride_roll * loco.head_keeps_roll
 	var tilt_target := clampf(accel.z * t.accel_tilt, -t.tilt_max, t.tilt_max) if on_floor else 0.0
 	var aim_k := t.aim_motion if aiming else 1.0
+	torso.step(loco, delta, steps, on_floor and speed > 0.2, run_k, strength, -accel.z, yaw_rate, footfall,
+			Vector2(side * (1.0 - loco.head_keeps_side), bob * (1.0 - loco.head_keeps_bob)),
+			stride_roll * (1.0 - loco.head_keeps_roll))
 	head_turn = Vector3(_tilt.step(tilt_target, delta, t.lean_hz, t.lean_damping), 0.0,
 			_roll.step(roll_target * aim_k, delta, t.lean_hz, t.lean_damping))
 	# The gun: it lags the view's turn, rides the steps (down on the footfall, across with the
@@ -163,8 +171,10 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	var hx := _hand_x.step(lag.x + side * 100.0 * t.hand_bob_turn, delta, t.hand_hz, t.hand_damping)
 	var hy := _hand_y.step(lag.y + (bob + dip) * 100.0 * t.hand_bob_turn, delta, t.hand_hz, t.hand_damping)
 	var hz := _hand_z.step(clampf(-accel.z * t.hand_push, -0.04, 0.04) if on_floor else 0.0, delta, t.hand_hz, t.hand_damping)
-	hand_turn = Vector2(hx, hy) * aim_k
-	hand_pos = Vector3(side * t.hand_bob, (bob + dip) * t.hand_bob, hz) * aim_k + Vector3(0.0, 0.0, -push_out)
+	# ...and rides the torso under the steady head: its turn goes on the shot's line (hand_turn is the aim's).
+	hand_turn = (Vector2(hx, hy) - Vector2(torso.twist * loco.gun_twist, 0.0)) * aim_k
+	hand_pos = (Vector3(side * t.hand_bob, (bob + dip) * t.hand_bob, hz) + torso.chest * loco.gun_rides_torso) * aim_k \
+			+ Vector3(0.0, 0.0, -push_out)
 
 
 func describe() -> String:
