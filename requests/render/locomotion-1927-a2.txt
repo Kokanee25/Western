@@ -1,4 +1,5 @@
 # A film of experiments/locomotion/film_2_a.txt on the GPU
+# (sent again: the runner takes only requests a commit adds or changes, not renames)
 @start --size=1280x720 --fps=60 --movie=$OUT/frames/f.png --game-args=--world=valley,--no-folk,--crash-watch=120
 # film: valley
 # #1927, film A (no arms): locomotion's layers on the same path and inputs as films A, B and C (only the arms' dials
