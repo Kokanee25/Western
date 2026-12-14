@@ -25,6 +25,7 @@ surge = 0.003
 surge_max = 0.035
 surge_hz = 2.2
 surge_damping = 0.6
+surge_push = 0.35
 brake_nod = 0.08
 grade_from = 0.12
 grade_full = 0.5

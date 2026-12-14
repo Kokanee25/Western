@@ -223,7 +223,8 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	var accel := (local_velocity - _last_velocity) / maxf(delta, 0.001)
 	_last_velocity = local_velocity
 	var a_fwd := -accel.z if on_floor else 0.0  # + speeding up forward, - braking
-	var surge := _surge.step(clampf(a_fwd * k.surge, -k.surge_max, k.surge_max), delta, k.surge_hz, k.surge_damping)
+	var push := a_fwd * k.surge * (k.surge_push if a_fwd > 0.0 else lerpf(0.5, 1.0, clampf(_recent / maxf(t.run_speed, 0.01), 0.0, 1.0)))
+	var surge := _surge.step(clampf(push, -k.surge_max, k.surge_max), delta, k.surge_hz, k.surge_damping)
 	head_pos = Vector3(side * loco.head_keeps_side, bob * loco.head_keeps_bob + dip + heave + _step_lag, surge)
 	# Lean: roll into a strafe and into a turn (turning right at speed, he leans right); pitch down a
 	# touch into a push off, and a nod as a stop brakes you (the head's weight going on), then back.

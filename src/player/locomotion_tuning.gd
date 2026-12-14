@@ -63,6 +63,9 @@ static func current() -> LocomotionTuning:
 @export var surge_max := 0.035
 @export var surge_hz := 2.2
 @export var surge_damping := 0.6
+## A push off leaves the head back only this share as much (the body leans into it); a stop's carry
+## is half at a walk, all of it from a run.
+@export var surge_push := 0.35
 @export var brake_nod := 0.08
 ## Stairs and slopes: from this rise over the way (m/m) the steps shorten, to `stair_step` (m: two
 ## treads) at `grade_full`, never quicker than `max_cadence` steps a second.
