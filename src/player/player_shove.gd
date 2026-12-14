@@ -364,7 +364,9 @@ func _strike() -> void:
 	if hit.is_empty() and kick:
 		# Looking low at a door's foot from a stride off, the look's line runs past the reach while the
 		# boot, driven out level at its own height, lands on it (#1882's playtest: "nothing within reach").
-		hit = _find(player.global_position + Vector3.UP * tu.kick_height - flat * 0.45, flat, reach)
+		# (From 0.3 m behind your middle it reaches as far as a kick may land, reach + 0.15 (`_find`); from 0.45
+		# it fell 3 cm short, and a door that had given a little at the first kick was missed by the next, #1921.)
+		hit = _find(player.global_position + Vector3.UP * tu.kick_height - flat * 0.3, flat, reach)
 	var info := {"move": move, "speed": v, "mass": m_e, "one_hand": _one_hand}
 	if hit.is_empty():
 		info.what = &"miss"
