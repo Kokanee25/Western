@@ -3,7 +3,7 @@
   "status": "PROPOSED (#1850): every line here is this session's; the invite's and the sheriff's words are #1874's C as Sean decided them.",
   "cps": 15.0,
   "gap_s": 1.1,
-  "answer_s": 9.0,
+  "unseen_s": 10.0, "answer_s": 9.0,
   "talk_m": 2.8,
   "view_deg": 35.0,
   "leave_m": 7.0,
@@ -13,7 +13,7 @@
     "invite": {
       "who": "invite_man",
       "_doc": "#1874 C.2: after you leave the doctor's, a well-dressed man steps up on the walk. He never says who he works for (the stranger at the card table is the Baron's foreman, P5; night 1 begins with the Baron noticing Harlan).",
-      "needs": {"sheriff.care": "*", "!nolaw.murder": true},
+      "needs": {"sheriff.care": "*", "cue.evening": "*", "!nolaw.murder": true},
       "once": "day1.invited",
       "hours": [10.0, 19.4],
       "after_s": 12.0,

@@ -456,6 +456,12 @@ func _run(p: Player, delta: float) -> void:
 		_end(p)
 		return
 	var b: Dictionary = beats[i]
+	# A man come up to you talks on only once you've turned to him (the first beat's his hail: the
+	# critic, #1850, heard the whole invitation from a man he never saw); he waits `unseen_s` at most.
+	if i > 0 and man != null and String(cur.kind) == "approach" and not _seen(p, man.global_position) \
+			and float(cur.get("unseen", 0.0)) < _n("unseen_s", 10.0):
+		cur.unseen = float(cur.get("unseen", 0.0)) + delta
+		return
 	var words := String(b.get("say", ""))
 	_say(p, words)
 	_set_facts(b.get("facts", {}))
