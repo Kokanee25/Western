@@ -2,8 +2,9 @@ class_name LocomotionTuning
 extends Resource
 ## The dials of how Harlan's upper body moves under a steady head (#1911, phase 1): the torso that
 ## carries the shoulders, the arms swinging empty-handed, the gun riding the torso, and how much of the
-## body's bob and roll the head keeps. Animation only: speeds, stopping, timing, collision, noise and
-## aim are PlayerTuning's and the game's, untouched. Edit config/locomotion.tres, not code.
+## body's bob and roll the head keeps; and since #1927 (docs/briefs/locomotion.md) the gait's clock, the
+## head's contact path, a stop's inertia, the steps on stairs and the arms' visibility by pace. Speeds and
+## the momentum's rates are PlayerTuning's. Edit config/locomotion.tres, not code.
 ## PlayerMotion.steps is the clock everything here keeps time by (a footfall each whole step).
 
 const PATH := "res://config/locomotion.tres"
@@ -30,6 +31,50 @@ static func current() -> LocomotionTuning:
 @export_range(0.0, 1.0) var head_keeps_roll := 0.35
 ## The horizon's limit at a straight run (degrees of roll either way): a test holds the head to it.
 @export var horizon_limit := 0.3
+
+@export_group("Gait (layers 2-5, #1927)")
+## Setting off from still, the first foot comes down this share of a step on (a short first step).
+@export_range(0.0, 0.95) var first_step := 0.5
+## Stopping, the step you were in finishes (the trailing foot set down) at this many steps a second;
+## barely begun (under this share of a step) it's taken back instead, with no footfall.
+@export var settle_rate := 3.0
+@export_range(0.0, 0.9) var settle_back := 0.2
+## How long (s) the gait's strength takes to die away after the pace drops: the last step plays out.
+@export var gait_fade_s := 0.25
+## A stop from faster than this (m/s) ends on a plant: a harder dip and a heavier footfall. The pace a
+## stop braked from is the fastest you were lately, falling off this many m/s a second.
+@export var plant_from := 3.6
+@export var plant_dip := 1.0
+@export var brake_memory := 3.0
+## Slowing faster than this (m/s²) is braking: the next foot down is the plant.
+@export var plant_brake := 4.0
+## The head's path over a step (shares of a step after the footfall): walking lowest just after the heel
+## strikes and highest over the planted foot; running lowest mid-stance and highest in flight.
+@export_range(0.0, 1.0) var walk_low := 0.06
+@export_range(0.0, 1.0) var walk_high := 0.56
+@export_range(0.0, 1.0) var run_low := 0.24
+@export_range(0.0, 1.0) var run_high := 0.72
+## The side shift over the planted foot at a full run, a share of the walk's (the feet land nearer the line).
+@export var run_side := 0.8
+## A stop carries the head on, a push off leaves it back (m per m/s² of the change, the most), on a
+## spring (Hz, damping); a stop nods the head (degrees per m/s² of braking; a push off's pitch is
+## PlayerTuning's accel_tilt).
+@export var surge := 0.003
+@export var surge_max := 0.035
+@export var surge_hz := 2.2
+@export var surge_damping := 0.6
+@export var brake_nod := 0.08
+## Stairs and slopes: from this rise over the way (m/m) the steps shorten, to `stair_step` (m: two
+## treads) at `grade_full`, never quicker than `max_cadence` steps a second.
+@export var grade_from := 0.12
+@export var grade_full := 0.5
+@export var stair_step := 0.55
+@export var max_cadence := 3.6
+
+@export_group("Paces")
+## The jog (no key of its own: the band between the walk and the run, docs/briefs/locomotion.md): the
+## pace it's centred on (m/s), for the dials that go by walk, jog and sprint.
+@export var jog_speed := 4.2
 
 @export_group("Torso")
 ## Shoulders turning against the stride, the right forward as the left foot goes forward (degrees each
@@ -90,6 +135,21 @@ static func current() -> LocomotionTuning:
 @export var linger_s := 0.2
 ## How fast the arms come into sight as you speed up (share a second).
 @export var show_rate := 3.0
+## How much of the empty arms shows (0 hidden .. 1 in full) at a walk, a jog and a sprint (#1927: they're
+## optional; film A has all three at 0); between the paces it goes by speed.
+@export_range(0.0, 1.0) var arms_walk := 0.0
+@export_range(0.0, 1.0) var arms_jog := 0.45
+@export_range(0.0, 1.0) var arms_sprint := 1.0
+
+
+## How much of the arms shows at this speed (m/s), by the three dials.
+func arms_at(t: PlayerTuning, speed: float) -> float:
+	var walk := maxf(t.walk_speed, 0.01)
+	if speed <= walk:
+		return arms_walk * smoothstep(0.0, 1.0, speed / walk)
+	if speed <= jog_speed:
+		return lerpf(arms_walk, arms_jog, inverse_lerp(walk, jog_speed, speed))
+	return lerpf(arms_jog, arms_sprint, clampf(inverse_lerp(jog_speed, t.run_speed, speed), 0.0, 1.0))
 
 @export_group("A gun in your hands")
 ## The torso's movement under the steady head carried to the gun (1 = all of it), and the twist's turn
