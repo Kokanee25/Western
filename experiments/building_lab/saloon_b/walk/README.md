@@ -102,3 +102,23 @@ What the game's own checks changed from the plan:
 
 - **The trap (7) stays as it was.** Lengthening it past the girder at z 15.775 let the game's player stand up under the girder and stick there (`test_stairs_walk`). At 2.24 m he stoops under the floor's edge and the girder together (#1733). It is the bridge's walker that doesn't stoop, not the player.
 - **The ways round No Law's table stay 2 m clear of the drifter's chair.** SitChore walks a man straight to his seat from 2 m out. The way past the north chair came within that, so he walked into the north chair; `saloonb_cards_n` is now at (9.3, 9.0), `_n_1` at (10.0, 7.6) and a new `saloonb_cards_w` at (7.2, 8.9). Ways must link only to places defined before them: the loader drops a link to a later one.
+
+### A2 walked in the valley (#1917)
+
+`walker.py`'s A2 route, headless (`build/walk/sb_check.txt`, 129 walks over 34 rooms and legs):
+
+- **The last full run reached 29 of 34.**
+- **Expected stops (2):**
+  - Behind the bar, the barkeep stands in the 0.9 m aisle at his post, and a man can't pass him without a shove.
+  - The cellar: in the valley it isn't dug (#695, open with Sean). In the lab, `test_stairs_walk` walks it down and up.
+- **Doors that open toward you (3).** The bridge's `walk` opens a shut door on contact, and its leaf then swings into the walker. The walker opens them with E from a step back, as a player does. These are the side street's door, the stair hall's back door and the dance hall's back door. All three walk alone.
+- **Flaky in the full run (2).** The store's back door and the dance hall's back door each stopped once in the full run. Walked alone, 3 times each, both pass every time. The cause is not pinned down.
+- **The rooms' doors now swing into the rooms.** On this wall "outward" means into the rooms. With the default, the leaves swung into the 1.83 m hall and caught a man going in.
+- **Rehearsals:** `rehearse_a2.py` writes `rehearse_a2.txt`:
+  - The stage's middle is seen from at least 66% of the bar room's standing places. A plan has no heights, so the bar and the chairs count as blocking. On #1880's plan, the stage upstairs was seen from 17%.
+  - The stage is seen from every place along the gallery's rail.
+  - The open stair's foot is seen from 50% of the bar room.
+  - The acts' way in, from the yard to the stage, is clear.
+  - Carrying Earl out clears at 1.0 m.
+  - Every upstairs route is clear.
+- **Still open (README 4):** the back yard rises from 0.15 m at the wall to 1.5 m 5.5 m out. Both back steps come down into that cut. Walked straight, they work.
