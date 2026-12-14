@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "garment_id": "wool_test",
+  "kind": "sack_coat",
+  "rig_id": "fixture_static",
+  "glb": {
+    "file": "wool_test.glb",
+    "sha256": "b668f27add6b5d4cbc258e9194605a0a00c5cfa6b711910cbda08aad17550ddf"
+  },
+  "masks": {
+    "file": "wool_test.grip.bin",
+    "sha256": "1af7a2ee89928e0a9f1e69b975338b8943aacc6969771ef44c181437198d7621"
+  },
+  "layer": 30,
+  "covers": [
+    "shirt",
+    "waistcoat"
+  ],
+  "lod": 0,
+  "materials": {
+    "0": {
+      "thickness_m": 0.003,
+      "stiffness": 0.65,
+      "damping_ratio": 1.0,
+      "recovery_s": 0.18,
+      "wrinkle_m": 0.002
+    }
+  },
+  "regions": [
+    {
+      "id": "collar_right",
+      "anchor": {
+        "node": 0,
+        "primitive": 0,
+        "triangle": 13714,
+        "corners": [
+          6919,
+          6920,
+          7030
+        ],
+        "bary": [
+          0.4,
+          0.3,
+          0.3
+        ],
+        "normal": [
+          -0.12248309680015432,
+          -0.0008317454365953008,
+          0.9924702510391799
+        ],
+        "tangent": [
+          0.9924705943350516,
+          0.0,
+          0.12248313916710836
+        ]
+      },
+      "patches": [
+        {
+          "node": 0,
+          "primitive": 0,
+          "role": "shell",
+          "byte_offset": 0,
+          "count": 4009
+        }
+      ],
+      "shapes": {
+        "gather": "sc_grip_collar_right_gather"
+      },
+      "pad_offset_m": 0.0008,
+      "radius_m": 0.143,
+      "max_pull_m": 0.043,
+      "reach_m": 0.72
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "scene": "isolated generated panel",
+  "gpu": null,
+  "rr_crowd": null,
+  "runs": [
+    {
+      "demo_cpu": {
+        "max_us": 5777,
+        "mean_us": 1635.045,
+        "p50_us": 1452,
+        "p95_us": 3386,
+        "p99_us": 5428,
+        "ticks": 400
+      },
+      "first_demo_us": 8131,
+      "full_cpu": {
+        "max_us": 2262,
+        "mean_us": 1327.733,
+        "p50_us": 1287,
+        "p95_us": 1640,
+        "p99_us": 1878,
+        "ticks": 1000
+      },
+      "peak_over_start_bytes": 3031076,
+      "probes": {
+        "max_us": 296,
+        "mean_us": 29.18,
+        "p50_us": 25,
+        "p95_us": 48,
+        "p99_us": 121,
+        "ticks": 1000
+      },
+      "resident_delta_bytes": 787004,
+      "setup_us": 8292
+    },
+    {
+      "demo_cpu": {
+        "max_us": 3605,
+        "mean_us": 1491.5625,
+        "p50_us": 1414,
+        "p95_us": 1782,
+        "p99_us": 2505,
+        "ticks": 400
+      },
+      "first_demo_us": 8685,
+      "full_cpu": {
+        "max_us": 4609,
+        "mean_us": 1325.446,
+        "p50_us": 1262,
+        "p95_us": 1621,
+        "p99_us": 2409,
+        "ticks": 1000
+      },
+      "peak_over_start_bytes": 3031076,
+      "probes": {
+        "max_us": 154,
+        "mean_us": 28.317,
+        "p50_us": 26,
+        "p95_us": 38,
+        "p99_us": 105,
+        "ticks": 1000
+      },
+      "resident_delta_bytes": 787004,
+      "setup_us": 8200
+    },
+    {
+      "demo_cpu": {
+        "max_us": 3942,
+        "mean_us": 1479.595,
+        "p50_us": 1421,
+        "p95_us": 1736,
+        "p99_us": 2110,
+        "ticks": 400
+      },
+      "first_demo_us": 9607,
+      "full_cpu": {
+        "max_us": 12939,
+        "mean_us": 1308.972,
+        "p50_us": 1237,
+        "p95_us": 1536,
+        "p99_us": 2086,
+        "ticks": 1000
+      },
+      "peak_over_start_bytes": 3031076,
+      "probes": {
+        "max_us": 714,
+        "mean_us": 32.298,
+        "p50_us": 25,
+        "p95_us": 77,
+        "p99_us": 159,
+        "ticks": 1000
+      },
+      "resident_delta_bytes": 787004,
+      "setup_us": 8117
+    }
+  ]
+}
