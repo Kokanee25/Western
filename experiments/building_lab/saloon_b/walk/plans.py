@@ -166,25 +166,38 @@ def plan_a2():
         ("thing", R(9.4, 19.0, 10.9, 19.7), "desk", True)] + table(10.3, 3.1)
     u["rooms"] = [("card room 5.3 x 5.3", r[1]) if r[0] == "office" else ("office (owner)", r[1]) if r[0] == "room 3" else r
                   for r in u["rooms"]]
+    # The open stair off the stage (Sean, 2026-12-14: it crowded the stage): along the side street's side, under the gallery's
+    # rail in the well (headroom open above), climbing toward the back to the link; its foot mid-room toward the corner doors.
+    # No Law's table and its neighbour come in off the side windows to make room.
+    g["stairs"] = [(R(10.3, 7.1, 11.4, 12.19), "open stair up", "+z", "upper")] + [st for st in g["stairs"] if st[1] != "open stair up"]
+    chair = lambda t: t[0] == "thing" and t[2] == "" and abs(t[1][2] - t[1][0] - 0.44) < 1e-6 and abs(t[1][3] - t[1][1] - 0.44) < 1e-6
+    g["things"] = [t for t in g["things"] if t[0] != "table" and not chair(t)]
+    g["things"] += table(8.75, 7.6, label="No Law") + table(8.75, 10.5) + table(9.6, 4.2) + table(6.0, 2.9) + table(5.95, 5.9) + table(6.0, 9.0)
+    u["stairs"] = []
+    u["voids"] = [R(7.31, 5.54, 11.48, 12.19)]
+    u["rails"] = [(7.25, 5.6, 7.25, 12.25), (11.54, 5.6, 11.54, 12.25), (7.25, 12.25, 10.3, 12.25)]   # the gallery keeps its rail; the stair rises beside it in the well
     a.update({
         "id": "A2",
-        "title": "A2 (Sean's change): A with a change room behind the stage and its own way in; the card room upstairs",
-        "starts": {"ground": [(11.9, -0.8), (13.5, 14.4)], "upper": [(12.16, 14.6)]},
+        "title": "A2 (Sean's change): a change room behind the stage with its own way in, the card room upstairs, the open stair off the stage",
+        "starts": {"ground": [(11.9, -0.8), (13.5, 14.4)], "upper": [(12.16, 14.6), (10.85, 12.7)]},
         "routes": {
-            "ground": [("Cody: corner doors -> No Law's table", [(11.9, -0.8), (11.3, 1.3), (11.0, 5.5), (11.3, 6.6)]),
+            "ground": [("Cody: corner doors -> No Law's table", [(11.9, -0.8), (11.3, 1.3), (10.9, 5.5), (9.95, 6.7)]),
                        ("an act in by the side street -> change room", [(13.5, 14.4), (11.0, 14.4), (10.9, 15.0), (8.0, 15.5)]),
-                       ("the Loudmouth: change room -> stage -> down among the tables", [(8.0, 15.5), (6.7, 15.0), (6.7, 13.9), (5.0, 12.0), (3.1, 11.6), (3.1, 9.7), (3.6, 9.3), (8.3, 7.5)]),
+                       ("the Loudmouth: change room -> stage -> down among the tables", [(8.0, 15.5), (6.7, 15.0), (6.7, 13.9), (5.0, 12.0), (3.1, 11.6), (3.1, 9.7), (3.6, 9.3), (7.9, 9.05)]),
                        ("the barkeep's round", [(1.2, 4.0), (1.2, 1.3), (3.4, 1.6), (8.2, 1.4), (8.3, 6.0), (6.0, 7.45), (3.4, 9.4), (3.4, 6.0)]),
-                       ("thrown down the open stair", [(8.05, 11.0), (8.05, 6.2), (8.2, 5.0)]),
-                       ("carrying Earl out", [(11.3, 6.6), (11.0, 5.0), (11.0, 2.4), (11.9, -0.8)])],
-            "upper": [("up the open stair, along the gallery to the card room", [(8.05, 11.8), (9.5, 12.6), (12.1, 12.6), (12.1, 6.2), (12.09, 5.0), (8.9, 3.1)]),
-                      ("up to a let room", [(8.05, 11.8), (8.05, 12.8), (9.0, 14.3), (7.14, 14.3), (7.14, 16.5)])]},
-        "kept": a["kept"].replace("the office, ", "").replace("to the green room", "to the change room") + "; the faro bank and the wheel (upstairs now)",
+                       ("thrown down the open stair", [(10.85, 11.5), (10.85, 6.6), (10.9, 5.2)]),
+                       ("carrying Earl out", [(9.95, 6.7), (10.9, 5.2), (11.0, 2.4), (11.9, -0.8)])],
+            "upper": [("up the open stair, along the gallery to the card room", [(10.85, 12.7), (12.1, 12.6), (12.1, 6.2), (12.09, 5.0), (8.9, 3.1)]),
+                      ("up to a let room", [(10.85, 12.7), (10.0, 14.3), (7.14, 14.3), (7.14, 16.5)])]},
+        "kept": a["kept"].replace("the office, ", "").replace("to the green room", "to the change room").replace("and No Law's by the side windows", "re-placed") + "; the faro bank and the wheel (upstairs now)",
         "moved": a["moved"].replace("the gaming room behind it becomes the green room (its arch the stage door); the faro to the front "
                                     "windows, the wheel on the front wall",
                                     "the gaming room behind it becomes the change room, with a stage door straight onto the stage's back "
                                     "(four steps inside) and a door from the stair hall (the side street's door), the arch walled; the card "
-                                    "room (faro, wheel, a table) upstairs in the old office over the corner, on the gallery; the office to room 3"),
+                                    "room (faro, wheel, a table) upstairs in the old office over the corner, on the gallery; the office to room 3")
+                 .replace("a new open stair (1.2 m, 21 risers) up the well's yard edge from the floor to the link",
+                          "a new open stair (1.1 m, 21 risers) along the side street's side under the gallery's rail, from mid-room "
+                          "up to the link; No Law's table and its neighbour in from the side windows"),
     })
     return a
 
