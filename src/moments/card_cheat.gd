@@ -326,11 +326,26 @@ func _over_spot() -> Vector3:
 	axis = axis.normalized()
 	var side := axis.cross(Vector3.UP)
 	var best := head + axis * 0.75
+	var best_clear := false
 	for cand: Vector3 in [head + side * 0.7, head - side * 0.7, head + axis * 0.75]:
-		if cand.distance_to(victim.global_position) < best.distance_to(victim.global_position):
+		# The nearest with his gun's line to the head clear of what stands (#1917, PR #1930's CI: Earl down by
+		# the table's corner, the nearest spot across it and the ball in its top), else the nearest.
+		var clear := _clear_from(cand, head)
+		if (clear and not best_clear) or (clear == best_clear and cand.distance_to(victim.global_position) < best.distance_to(victim.global_position)):
 			best = cand
+			best_clear = clear
 	best.y = victim.global_position.y
 	return best
+
+
+## Nothing standing (a table, a wall) on the line from his gun's height over `at` to `head`.
+func _clear_from(at: Vector3, head: Vector3) -> bool:
+	var space := World.space(victim)
+	if space == null:
+		return true
+	var q := PhysicsRayQueryParameters3D.create(Vector3(at.x, victim.global_position.y + 1.3, at.z), head, Layers.WORLD)
+	var hit := space.intersect_ray(q)
+	return hit.is_empty() or hit.collider is RigidBody3D or cheater.parts.values().has(hit.collider)
 
 
 ## Cody walks to `target` this tick: on the walk clip (its travel, steered), else by walk_to.
