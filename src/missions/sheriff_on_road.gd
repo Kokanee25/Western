@@ -68,6 +68,8 @@ var _closer_t := -9.0
 var _hail_t := -9.0
 var _wounds_seen: Array = []  # his wounds as they were on the road (drawn again at the doctor's)
 var _end_t := -1.0
+## When the sheriff asked you from the cot (#1850, #1874 C).
+var _asked_t := -INF
 var _knock_t := 0.0
 var _said_picked_up := false
 var _e_down := 0.0  # how long E's been held
@@ -1388,6 +1390,11 @@ func _evening_cue() -> void:
 	if p == null or StoryState.has_fact("nolaw.murder"):
 		return
 	var d := Cues.data("evening")
+	# #1874's C (Sean, 2026-12-11; #1850): the sheriff on the cot asks you himself, you by him, before the
+	# doctor sends you out; the doctor's word waits `ask_gap_s` after it. Not by him within `ask_window_s`
+	# of the card going: the doctor's word alone.
+	if _ask_step(p, d):
+		return
 	var near := float(d.get("doctor_m", 14.0))
 	# (Seen, not through the wall of his house: there his word's muffled, and the prompt says it.)
 	if not left_him and doctor != null and is_instance_valid(doctor) and doctor.is_inside_tree() and doctor.physiology.can_speak() \
@@ -1399,6 +1406,28 @@ func _evening_cue() -> void:
 		_note("doctor: " + words)
 	else:
 		Cues.tell(p, "evening", "alone", clock())
+
+
+## The sheriff's ask from the cot (`sheriff` words, said once): true while it holds the doctor's word back.
+func _ask_step(p: Player, d: Dictionary) -> bool:
+	if not d.has("sheriff") or left_him:
+		return false
+	if StoryState.has_fact("day1.asked"):
+		return t - _asked_t < float(d.get("ask_gap_s", 4.0)) * pace
+	if t - _end_t > float(d.get("ask_window_s", 8.0)) * pace:
+		return false
+	if sheriff == null or not is_instance_valid(sheriff) or not handed_in or not sheriff.physiology.alive \
+			or not sheriff.physiology.is_conscious() or not sheriff.physiology.can_speak():
+		return false
+	var flat := Vector2(p.global_position.x - sheriff.global_position.x, p.global_position.z - sheriff.global_position.z).length()
+	if flat > float(d.get("sheriff_m", 4.5)):
+		return true  # (a moment for you to be by him)
+	var words := String(d.sheriff)
+	speak(sheriff, words)
+	fact("day1.asked", true)
+	_asked_t = t
+	_note("sheriff: " + words)
+	return true
 
 
 ## Start again from dawn (#1845: Sean read the end card after a good take-in, pressed Enter to go on and

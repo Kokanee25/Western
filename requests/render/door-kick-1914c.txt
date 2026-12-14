@@ -1,0 +1,66 @@
+# #1914: Kett's door in the valley, kicked in: wood that cracks (phase 1) and the kick's beat (phase 3).
+# A: the first kick at normal speed from your eyes. B: the second at a quarter speed. C: the third from
+# beside, at a quarter speed (the boot meeting the planks). D: the damage close. E: kicked till it goes,
+# then the break and its pieces. (The doorway is x -443.45 to -442.55, its face z 2022.5.)
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley,--mission=no_justice_cabin
+wait 3
+walk -443.0 2021.45
+look -443.0 87.25 2023
+wait 1.5
+screenshot $OUT/a0_the_door.png
+kick
+wait 1.6
+screenshot $OUT/a1_first_kick.png
+walk -443.0 2021.45
+look -443.0 87.25 2023
+slow 0.25
+wait 0.3
+kick
+wait 1.4
+slow 1
+screenshot $OUT/b2_second_quarter_speed.png
+camera -442.05 87.05 2021.85 -443.0 87.0 2022.45 55
+wait 0.8
+slow 0.25
+kick
+wait 1.4
+slow 1
+screenshot $OUT/c3_third_from_beside.png
+wait 0.5
+camera -443.0 87.3 2021.85 -443.0 87.2 2022.5 50
+wait 2.5
+screenshot $OUT/d3_the_damage_close.png
+camera -442.95 87.15 2022.2 -442.95 87.1 2022.5 40
+wait 2.5
+screenshot $OUT/d3_macro.png
+camera player
+look -443.0 87.25 2023
+wait 0.5
+kick
+wait 1.6
+screenshot $OUT/e4_fourth.png
+look -443.1 87.2 2023
+kick
+wait 1.6
+screenshot $OUT/e5_fifth.png
+look -443.0 87.25 2023
+kick
+wait 1.6
+screenshot $OUT/e6_sixth.png
+look -442.9 87.25 2023
+kick
+wait 1.6
+look -443.0 87.25 2023
+kick
+wait 2.5
+screenshot $OUT/e7_the_break.png
+walk -441.4 2020.2
+camera -443.0 87.6 2020.6 -443.0 86.9 2023.5 60
+wait 2
+screenshot $OUT/e7b_the_break_wide.png
+camera -441.9 87.4 2021.6 -443.0 86.6 2023.0 55
+wait 3
+screenshot $OUT/e8_its_pieces.png
+camera player
+@stop
+@encode $OUT/frames $OUT/door_kick_1914c.mp4 30

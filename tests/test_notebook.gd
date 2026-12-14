@@ -71,7 +71,7 @@ func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
 	check_eq(_top(), "home", "_top(), 'home'")
 	check(book.cue_text().begins_with("Notebook: Town by noon"), "the first cue: %s" % book.cue_text())
 	check(book.cue_text().contains("J: read it"), "the first cue says how to read the book")
-	check(Notebook.data().entries[0].get("list", []).has("Coffee"), "the shopping list")
+	check((Notebook.data().entries[0].get("list", []) as Array).any(func(i: Variant) -> bool: return String(i.get("text", "") if i is Dictionary else i) == "Coffee"), "the shopping list")
 	check(not book.write(1, 10.1), "nothing new: nothing written")
 	# The shot as he sets out: the road.
 	StoryState.set_fact("sheriff.shot", true, 1, 10.2)

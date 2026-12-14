@@ -11,7 +11,7 @@ const ONS := ["pass", "chat", "chat.reply", "knock", "knock.wait", "react.shot_f
 	# The small happenings (#993): each line is its own moment, said by TownHappenings.
 	"happen.debt.0", "happen.debt.1", "happen.debt.2", "happen.grudge.0", "happen.grudge.1", "happen.grudge.2", "happen.spill.0", "happen.spill.1", "happen.spill.2", "happen.walk", "happen.shove", "happen.settled", "happen.cowed", "happen.theft.cry.mine", "happen.theft.cry", "happen.theft.missed", "happen.theft.tell.mine", "happen.theft.tell", "happen.theft.tell.nobody.mine", "happen.theft.tell.nobody", "happen.theft.caught", "happen.theft.let_go"]
 const KNOWN := ["on", "once", "regard", "view", "fact", "day", "hour", "spot", "at", "whom", "who_you", "shaken", "indoors", "opinion", "you", "sober", "law"]
-const FACTS := ["news.", "nolaw.", "sheriff.", "nojustice.", "kett."]
+const FACTS := ["news.", "nolaw.", "sheriff.", "nojustice.", "kett.", "day1."]
 
 var world: Node3D
 

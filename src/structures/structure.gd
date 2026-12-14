@@ -2841,7 +2841,7 @@ func to_dict() -> Dictionary:
 		if m.char_depth > 0.0 or m.wet > 0.0 or m.consumed or m.burning:
 			fire[String(m.member_id)] = [m.char_depth, m.wet, m.consumed, m.burning]
 	var out := {"id": String(structure_id), "broken": broken_ids, "holes": holes, "rubble": pieces, "cuts": cuts,
-			"fire": fire, "dents": Dents.state(self)}
+			"fire": fire, "dents": Dents.state(self), "cracks": WoodFracture.state(self)}
 	if get(&"loose") == true:
 		out["loose"] = true  # (a kit prop knocked over: KitProp.go_loose)
 	return out
@@ -2854,14 +2854,14 @@ func maybe_changed() -> bool:
 		return true
 	for m in _order:
 		if m.broken or m.consumed or m.burning or m.fire_slot >= 0 or m.char_depth > 0.0 or m.wet > 0.0 \
-				or not m.holes.is_empty() or m.has_meta(&"cut") or m.has_meta(&"dents") or m.has_meta(&"dent_torn"):
+				or not m.holes.is_empty() or m.has_meta(&"cut") or m.has_meta(&"dents") or m.has_meta(&"dent_torn") or m.has_meta(WoodFracture.META):
 			return true
 	return false
 
 
 ## Is `d` (`to_dict`'s) a structure as authored: nothing a save need keep?
 static func untouched(d: Dictionary) -> bool:
-	for k: String in ["broken", "holes", "rubble", "cuts", "fire", "dents"]:
+	for k: String in ["broken", "holes", "rubble", "cuts", "fire", "dents", "cracks"]:
 		if not (d.get(k, {}) as Variant).is_empty():
 			return false
 	return not d.has("loose")
@@ -2976,6 +2976,7 @@ func from_dict(d: Dictionary) -> int:
 	if d.has("loose"):
 		set(&"loose", true)
 	Dents.restore(self, d.get("dents", {}))
+	WoodFracture.restore(self, d.get("cracks", {}))
 	invalidate_analysis()
 	settle_soon()
 	# (`_drop` wakes what's near and wakes it again a frame on: laid back where they lay, asleep.)
