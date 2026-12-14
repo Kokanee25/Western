@@ -387,3 +387,63 @@ func test_the_cracks_follow_the_grain() -> void:
 	for x in lens:
 		distinct[x] = true
 	check(distinct.size() >= mini(n, 3), "of different lengths, not one crack copied (%s)" % [lens])
+
+
+## Your own kick at the shack's door (#1914): the boot's contact, the cracks, the dust and the noise
+## all on the one frame; one hit-stop; the cracks drawn before the hit-stop lets go.
+func test_contact_cracks_dust_and_noise_on_one_frame() -> void:
+	var d := await _shack()
+	var k := d.kick
+	var dir := (d.building.global_transform.basis * k.normal()).normalized()
+	dir = Vector3(dir.x, 0.0, dir.z).normalized()
+	var face := k.face_point(0.8, 1.0)
+	var player: Player = load("res://scenes/player.tscn").instantiate()
+	lab.add_child(player)
+	player.global_position = Vector3(face.x, d.building.global_position.y + d.y0, face.z) - dir * 0.95
+	player.global_basis = Basis.looking_at(dir)
+	await physics_frames(10)
+	var at := {}
+	var planks: Array = d.kick.planks.map(func(p: Dictionary) -> StructureMember: return p.m)
+	var cracked := func() -> bool: return planks.any(func(m: StructureMember) -> bool: return WoodFracture.cracked(m))
+	var puffs := func() -> int: return lab.find_children("*", "GPUParticles3D", false, false).size()
+	var puffs0: int = puffs.call()
+	# (the frame it lands: what the door shows is looked at as the boot's contact is told)
+	var on_land := func(i: Dictionary) -> void:
+		if i.has("door") and not at.has("land"):
+			at.land = Engine.get_physics_frames()
+			if cracked.call():
+				at.cracks = at.land
+			if puffs.call() > puffs0:
+				at.dust = at.land
+	var on_noise := func(_p: Vector3, _r: float, kind: StringName, _by: Node) -> void:
+		if kind == &"crash" and not at.has("noise"):
+			at.noise = Engine.get_physics_frames()
+	player.shove.landed.connect(on_land)
+	Events.noise.connect(on_noise)
+	var stops := player.shove.hit_stops
+	player.shove._start(&"kick")
+	var drawn := -1
+	for i in 90:
+		await physics_frames(1)
+		var now := Engine.get_physics_frames()
+		if not at.has("cracks") and cracked.call():
+			at.cracks = now
+		if not at.has("dust") and puffs.call() > puffs0:
+			at.dust = now
+		if drawn < 0 and planks.any(func(m: StructureMember) -> bool:
+				var mi := WoodFracture.mesh_of(m)
+				return mi != null and mi.has_node(WoodFracture.RAW_NODE)):
+			drawn = now
+		if drawn >= 0 and at.has("land"):
+			break
+	player.shove.landed.disconnect(on_land)
+	Events.noise.disconnect(on_noise)
+	print("  frames: landed %s, cracks %s, dust %s, noise %s, drawn %s; hit-stop %.0f ms" % [at.get("land"), at.get("cracks"),
+			at.get("dust"), at.get("noise"), drawn, (player.shove.tuning.hit_stop + player.shove.tuning.hit_stop_hard) * 1000.0])
+	check(at.has("land"), "the kick lands on the door")
+	check(at.get("cracks") == at.get("land") and at.get("dust") == at.get("land") and at.get("noise") == at.get("land"),
+			"contact, cracks, dust and noise on one frame")
+	check(player.shove.hit_stops - stops == 1, "one hit-stop")
+	var stop_frames := ceili(player.shove.tuning.hit_stop * 60.0) + 1
+	check(drawn >= 0 and drawn - int(at.get("land", 0)) <= stop_frames, "the cracks drawn within the hit-stop (%d frames)" % (drawn - int(at.get("land", 0))))
+	player.queue_free()
