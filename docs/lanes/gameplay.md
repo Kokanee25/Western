@@ -53,8 +53,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Kicking doors in** (#1882; `BattenDoor`, `DoorKick`, `doors.json` "kick" and "plank_doors"): plank doors (Kett's,
   the jail's, back doors) are planks, battens, a Z brace and straps; each kick bows and dents them, splits planks, bends
   the bar; it bursts into its planks (or tears off a hinge). Kett's is mission-hung (`DoorKick.hung`), not in `Doors`.
-  The kick's beat (`PlayerShove` phases, `ShoveTuning.Feel`): wind-up, lunge (run = more), hit-stop, jar, stumble.
-  Open: Sean judges the film (#1909); the door's grain is per game (`Doors.grain`, saved).
+  One field bends every part (`DoorKick.field`): planks stepped and twisted, battens/brace/bar carried, never through;
+  rays behind stop it (`_cast_room`). Your legs are the Studio man's (`PlayerLegs`); the boot shows at the kick's peak.
+  Open: Sean judges the film (#1909).
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
