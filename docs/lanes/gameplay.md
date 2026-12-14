@@ -15,10 +15,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
   **The night after (#1527, #1528):** `NoLawMurder.night_over` at dawn or a sleep lets the table and its men go.
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
-  the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00). Lines PROPOSED. Open: who Harlan
-  meets (s26); the trio's banjo has no man; the dancer (stretch).
-- **The scripts' lines (#1060):** the OK'd scripts' words, callbacks gated on facts. Left: `docs/scripts/CHANGES.md`
-  (scenes not built; parts 8-9 wait on Script OK, #1385).
+  the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00). Lines PROPOSED. Open: the trio's
+  banjo has no man; the dancer (stretch).
+- **The scripts' lines (#1060):** callbacks gated on facts. Left: `docs/scripts/CHANGES.md` (parts 8-9 wait on #1385).
+- **The direction pass** (#1874, `docs/scripts/direction.md`): a beat sheet per act, a person saying each step and
+  again on a stall; PROPOSED, waiting on Sean (#1916). Then the wiring; the stand-off at Kett's camp (#1887) is its own step.
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`); a quit man's
   death is kept (#1865); the shack's door prompt says where (`door_where`). Open: the hideout fight's hard (C8); the
