@@ -1,0 +1,28 @@
+extends "res://tools/perf_bench.gd"
+## Run only via rr_crowd.py. Adds one synthetic CPU workload to the standard full room.
+func _rr_crowd(player: Node3D,n: int) -> Array:
+	var patrons: Array=await super._rr_crowd(player,n)
+	if "--grip-on" in OS.get_cmdline_user_args():
+		var probe:=Probe.new()
+		street.add_child(probe)
+		if not probe.setup():
+			push_error("Grip fixture failed to load")
+			quit(1)
+		print("GRIP_WORKLOAD_ACTIVE")
+	return patrons
+
+class Probe extends Node:
+	var g=preload("grip.gd").new()
+	var panel=preload("panel.gd").new()
+	var hand=preload("study_hand.gd").new()
+	var meter=preload("res://src/debug/prof.gd")
+	var tick:=0
+	func setup() -> bool:
+		return panel.load_fixture(g,"res://experiments/clothing_grab/private/wool_test") and g.begin(1,Vector3.ZERO,true,0)
+	func _physics_process(_dt: float) -> void:
+		var start: int=meter.start()
+		tick+=1
+		g.step(1.0/60,1,Vector3(.024*sin(.04*tick),0,.024))
+		panel.deform(g,true)
+		hand.track(g,panel)
+		meter.stop(&"cloth",start)
