@@ -190,7 +190,7 @@ def s5():
     # The change room's props (#903, #1917: the acts dress downstairs behind the stage): the mirror on the stair
     # hall's wall over the dressing table, the costume pegs on the store room's wall with the trunk at their
     # foot (open for the night), the screen in the back corner by the kitchen.
-    out.append(e("dressing_mirror", "dressing_mirror", [9.61, 0.0, 17.55], -90))
+    out.append(e("dressing_mirror", "dressing_mirror", [9.61, 0.0, 17.9], -90))
     out.append(e("costume_pegs", "costume_pegs", [6.15, 1.72, 17.0], 90))
     out.append(e("trunk_room_6", "travelling_trunk", [6.58, 0.0, 17.0], 90, open="lid"))
     out.append(e("dressing_screen", "dressing_screen", [7.0, 0.0, 19.1], 0))

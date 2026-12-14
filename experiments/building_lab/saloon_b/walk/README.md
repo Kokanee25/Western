@@ -122,3 +122,24 @@ What the game's own checks changed from the plan:
   - Carrying Earl out clears at 1.0 m.
   - Every upstairs route is clear.
 - **Still open (README 4):** the back yard rises from 0.15 m at the wall to 1.5 m 5.5 m out. Both back steps come down into that cut. Walked straight, they work.
+
+### The blind walk of A2 (`docs/walks/saloon_b/ai_walk_a2.md`, 12 problems)
+
+A fresh agent played it headless, unbriefed, with one goto. What became of each problem:
+
+- **Fixed in this build:**
+  - **2. The landing door.** It boxed in a man coming up the outside stair. It now opens into the hall.
+  - **7. "E: sit down" at the change room's door.** The dressing table and chair are now 3 m from the door, at z 17.9.
+- **Not found, though they are there:**
+  - **3. "No front steps".** The stage's three steps come down at the bar's end (x 3-4). The walker went down them.
+- **As before A2, and the walker had found them too:**
+  - **4. The barkeep in the aisle.**
+  - **1 and 12. The yard's cut along the back wall.** README 4: the valley's ground, open.
+  - **11. The store's back door across its stoop.**
+- **Gameplay's door and hit systems** (to raise with that lane, after the slice):
+  - **5 and 6. Leaves that stand across a doorway after E.**
+  - **8. The corner doors that won't shut.**
+  - **10. "Hitbox" and "Body" hits in empty air.**
+- **9. The stair hall's posts:** passable at the second try.
+
+Pictures in the valley (software render, 14:00): `a2_sheet.jpg`.

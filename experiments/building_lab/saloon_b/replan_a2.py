@@ -85,6 +85,11 @@ def main():
     rf["_doc"] = "the rooms' doors off the upper hall, their leaves into the rooms (#1917: out into the 5 ft 8 in hall they caught a man coming out)"
     for o in rf["openings"]:
         o["leaf"] = "outward"  # (a partition's "outward" is away from the building's middle: here into the rooms)
+    yd = wall(spec, "yard")
+    for o in yd["openings"]:
+        if o.get("level") == "upper" and o["type"] == "door":
+            o["leaf"] = "inward"
+            o["_doc"] = "#1917: the landing's door opens into the hall (outward, onto a landing barely wider than it, it boxed in a man coming up the outside stair: ai_walk_a2.md 2)"
     fr = wall(spec, "front")
     for o in fr["openings"]:
         if o.get("level") == "upper" and abs(o["at"] - 11.58) < 0.01:
@@ -172,7 +177,7 @@ def main():
     sy = G + STAGE_H
     moved = {
         "fiddler": [5.06, sy, 12.56], "band_2": [5.66, sy, 12.66], "band_3": [6.01, sy, 12.21], "stage_act": [4.81, sy, 11.56],
-        "wing_wait": [7.5, G, 15.2], "gaming_watch": [11.0, 4.91, 2.2], "dressing": [9.02, G, 16.6],
+        "wing_wait": [7.5, G, 15.2], "gaming_watch": [11.0, 4.91, 2.2], "dressing": [9.02, G, 17.9],
     }
     for u in spec["use_points"]:
         if u["id"] in moved:
@@ -191,15 +196,16 @@ def main():
     spec["use_points"].append({"id": "room_6_bed", "use": "sleep", "who": "lodger", "at": [1.48, 4.91, 20.82], "prop": "bed_6"})
     spec["use_points"] = [u for u in spec["use_points"] if u["id"] != "room_3_bed"]
 
-    # --- the stage's own batch: its footlights down with it, the dressing table to the change room -------------
+    # --- the stage's own batch: its footlights down with it, the dressing table to the change room (#1917: z 17.9, 3 m
+    # from the room's door, where E at the door offered its chair; clear of the kitchen door's swing to z 18.6) ---
     feet = [round(STAGE[0] + 0.45 + k * 0.6, 3) for k in range(8)]
     batch = [{"id": "foot_%d" % k, "kit": "footlight", "at": [x, STAGE_H, STAGE[1] + 0.12], "facing": 180, "light": 0.1,
               "energy": 0.55, "reach": 4.0, "shadows": False} for k, x in enumerate(feet)]
     batch += [
-        {"id": "dress_table", "kit": "table", "fit": [1.0, 0.76, 0.55], "at": [9.67, 0.0, 16.6], "facing": -90,
+        {"id": "dress_table", "kit": "table", "fit": [1.0, 0.76, 0.55], "at": [9.67, 0.0, 17.9], "facing": -90,
          "use": "the change room's dressing table against the stair hall's wall (the mirror over it is the prop lab's)"},
-        {"id": "dress_chair", "kit": "chair", "at": [9.02, 0.0, 16.6], "facing": 90},
-        {"id": "dress_lamp", "kit": "oil_lamp", "on": "dress_table", "at": [9.75, 0.0, 16.25], "facing": 0, "light": 0.25}]
+        {"id": "dress_chair", "kit": "chair", "at": [9.02, 0.0, 17.9], "facing": 90},
+        {"id": "dress_lamp", "kit": "oil_lamp", "on": "dress_table", "at": [9.75, 0.0, 17.55], "facing": 0, "light": 0.25}]
     spec["dressing"]["batches"]["stage"] = batch
 
     open(SPEC, "w").write(json.dumps(spec, indent="\t", ensure_ascii=False))
