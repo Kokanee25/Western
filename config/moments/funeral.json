@@ -27,7 +27,7 @@
     {"id": "rancher", "how": "borrow", "spot": [-1.2, -2.0]},
     {"id": "drifter", "how": "borrow", "spot": [-2.3, -2.2]}
   ],
-  "speakers": {"prayer": "preacher", "commit": "preacher", "amen": "preacher", "town_1": "loudmouth", "town_2": "barkeep", "offer": "baron", "refuse": "wife", "baron_you": "baron", "you_came": "wife", "baron_pardon": "baron", "baron_spring": "baron", "foreman": "foreman"},
+  "speakers": {"prayer": "preacher", "commit": "preacher", "amen": "preacher", "town_1": "loudmouth", "town_2": "barkeep", "offer": "baron", "refuse": "wife", "baron_you": "baron", "you_came": "wife", "doc_tomorrow": "doctor", "baron_pardon": "baron", "baron_spring": "baron", "foreman": "foreman"},
   "baron_to": [1.5, -2.9],
   "gather_min_s": 6.0,
   "gather_s": 150.0,
@@ -63,6 +63,7 @@
     "foreman": {"_doc": "funeral.foreman: the stranger, following the Baron out, if you sat at his table and wear the badge (nolaw.seen_from table, nolaw.deputy)", "any": ["Good morning to you, Deputy."]},
     "you_came_shake": {"_doc": "funeral.you_came_shake: in place of you_came when you shook your head at the oath (nolaw.accepted = shake)", "any": ["He told me you shook your head at him. It tickled him."]},
     "you_came_left": {"_doc": "funeral.you_came_left: in place of you_came when you left him on the road (sheriff.care = left)", "any": ["Mr. Harlan."]},
-    "its_time": {"any": ["It's time. They're burying him now, up the hill."]}
+    "its_time": {"any": ["It's time. They're burying him now, up the hill."]},
+    "doc_tomorrow": {"_doc": "#1874 (direction.md 5.2, Script OK on #1915): the doctor, as the mourners go: No Justice's way in. Not what it's about (K2: the camp is Joe's to tell). Missed or out of his hearing: TownDirection's `missed`.", "any": ["Come by the office tomorrow, middle of the morning. There's a man you should hear out."]}
   }
 }

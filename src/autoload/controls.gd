@@ -60,6 +60,7 @@ func _ready() -> void:
 	_debug(&"debug_wound", KEY_SEMICOLON)  # (J is the notebook's, #1847)
 	# Harlan's notebook and his watch (Notebook, #1847): J, or the pad's d-pad up.
 	_bind(&"notebook", [KEY_J], [JOY_BUTTON_DPAD_UP])
+	_bind(&"pass_time", [KEY_Z], [])  # sat in a chair: the time let pass till evening (PlayerSleep, #1850)
 	_bind(&"toggle_gore", [KEY_F4], [])
 	# The guns.
 	_bind(&"fire", [], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]], [MOUSE_BUTTON_LEFT])

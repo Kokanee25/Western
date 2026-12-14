@@ -36,6 +36,7 @@ const HELP := {
 	"wear_debug": "wear_debug N -> the buildings' wear layers in false colour (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust, 8 bands, 9 use; #1631)",
 	"library": "library on|off -> people moved by the library clips (Settings.library_motion, LibraryMotion; issue #529); answers what each man near is on",
 	"clock": "clock SCALE|on|off -> time runs at SCALE (1 = 45 min a day), or stops",
+	"slow": "slow F -> the whole game runs at F of its speed (Engine.time_scale; 0.25 a quarter-speed film, 1 back; #1914)",
 	"set": "set ADDRESS VALUE -> a look value (settings.X, global.X, env.X, day.X, hour; see LookPreset)",
 	"get": "get ADDRESS -> read one",
 	"preset": "preset FILE -> apply a look preset (JSON)",
@@ -965,6 +966,11 @@ func _cmd_library(a: Array) -> Dictionary:
 		if p is HumanBody and p._lib != null:
 			on[String((p as HumanBody).person_id)] = String(p._lib.move)
 	return {"library_motion": Settings.library_motion, "moves": on}
+
+
+func _cmd_slow(a: Array) -> Dictionary:
+	Engine.time_scale = clampf(float(a[0]) if a.size() > 0 else 1.0, 0.05, 4.0)
+	return {"time_scale": Engine.time_scale}
 
 
 func _cmd_clock(a: Array) -> Dictionary:

@@ -134,9 +134,14 @@ const KICK_HIPS := 0.25
 func kick_leg(lift: Vector2, room := 99.0) -> void:
 	if _thighs.size() < 2:
 		return
+	# Something to meet ahead, past the straight leg's reach: the hips drive in behind the boot (#1914), up
+	# to `kick_hip_reach`, so it lands on it, never short in the air.
+	_hip_extra = 0.0
+	if lift.y > 0.0 and room < 90.0 and legs.size() > 1:
+		_hip_extra = clampf(room - KICK_TOE - _reach_full(), 0.0, ShoveTuning.t().kick_hip_reach)
 	_kick_pose(lift)
 	# Against something close (a door) the boot stops at it and the knee stays bent: never through it.
-	if lift.y > 0.0 and legs.size() > 1 and _boot_ahead() > room - KICK_TOE:
+	if lift.y > 0.0 and legs.size() > 1 and _boot_ahead() > room - KICK_TOE + 0.005:
 		var lo := 0.0
 		var hi := lift.y
 		for _i in 6:
@@ -163,12 +168,38 @@ var _walk_knee := 0.0
 
 func _kick_pose(lift: Vector2) -> void:
 	# A push kick drives the hip in behind the boot (the leg's root: the torso stays out of view).
-	_thighs[1].position.z = -KICK_HIPS * lift.y
+	_thighs[1].position.z = -(KICK_HIPS + _hip_extra) * lift.y
+	# The painted leg (#1882) hangs from the hips where it was made: it takes only the reach's extra
+	# drive, so the boot lands on what's ahead (the capsules' KICK_HIPS was never his).
+	if legs.size() > 1:
+		legs[1].position.z = _thighs[1].position.z + KICK_HIPS * lift.y
 	if lift == Vector2.ZERO:
 		return
 	var up := maxf(lift.x, lift.y)
-	_thighs[1].rotation.x = lerpf(_walk_thigh, deg_to_rad(lerpf(75.0, KICK_THIGH, lift.y)), up)
-	_knees[1].rotation.x = lerpf(_walk_knee, deg_to_rad(lerpf(-105.0, -6.0, lift.y)), up)
+	_thighs[1].rotation.x = lerpf(_walk_thigh, deg_to_rad(lerpf(ShoveTuning.t().kick_chamber_thigh, KICK_THIGH, lift.y)), up)
+	_knees[1].rotation.x = lerpf(_walk_knee, deg_to_rad(lerpf(-112.0, -6.0, lift.y)), up)
+
+
+## How far ahead the boot's toe would be with the leg straight out (m, from your middle).
+func _reach_full() -> float:
+	var thigh := _thighs[1].rotation.x
+	var knee := _knees[1].rotation.x
+	var z := _thighs[1].position.z
+	_thighs[1].rotation.x = deg_to_rad(KICK_THIGH)
+	_knees[1].rotation.x = deg_to_rad(-6.0)
+	_thighs[1].position.z = -(KICK_HIPS + _hip_extra)
+	var lz := legs[1].position.z
+	legs[1].position.z = -_hip_extra
+	var far := _boot_ahead()
+	_thighs[1].rotation.x = thigh
+	_knees[1].rotation.x = knee
+	_thighs[1].position.z = z
+	legs[1].position.z = lz
+	return far
+
+
+## The hips' drive past `KICK_HIPS` this kick (m), to meet what's ahead.
+var _hip_extra := 0.0
 
 
 ## The thigh at the kick's full drive (degrees forward of hanging): the boot a little over the hip,

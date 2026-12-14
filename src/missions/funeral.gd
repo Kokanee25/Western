@@ -17,7 +17,7 @@ const ATTENDED := "attended"
 const DISTANCE := "distance"
 const MISSED := "missed"
 ## The beats said to you, only if you came and stood near.
-const TO_YOU := ["baron_you", "baron_spring", "foreman", "you_came"]
+const TO_YOU := ["baron_you", "baron_spring", "foreman", "you_came", "doc_tomorrow"]
 
 var folk: ValleyFolk
 var grave: Vector3
@@ -475,7 +475,7 @@ func _physics_process(delta: float) -> void:
 			if state_t > float(data.get("gather_min_s", 6.0)) * _pace() and ready and (near or waited > float(data.get("gather_s", 150.0)) * _pace()):
 				_beats = [["say", "prayer"], ["do", "lower"], ["say", "commit"], ["do", "lowered"], ["say", "amen"], ["say", "town_1"], ["say", "town_2"], ["walk", "baron"],
 						["say", "offer"], ["say", "refuse"], ["say", "baron_pardon"], ["do", "tally"], ["do", "baron_out"], ["say", "baron_you"],
-						["say", "baron_spring"], ["say", "foreman"], ["do", "baron_gone"], ["say", "you_came"], ["do", "to_grave"], ["do", "end"]]
+						["say", "baron_spring"], ["say", "foreman"], ["do", "baron_gone"], ["say", "you_came"], ["say", "doc_tomorrow"], ["do", "to_grave"], ["do", "end"]]
 				_beat = 0
 				_next_t = t + 1.5 * _pace()
 				_counting = true
@@ -542,6 +542,8 @@ func _service_step(p: Player) -> void:
 				offer_heard = did
 			if what == "baron_you" and did:
 				fact("baron.met", true)
+			if what == "doc_tomorrow" and did:
+				fact("nolaw.doc_word", "funeral")  # (#1874, 5.2: No Justice's way in, said)
 			_next_t = t + maxf(float(data.get("gap_min_s", 3.0)), float(text.length()) / float(data.get("cps", 13.0)) + 1.0) * _pace()
 		"walk":
 			var id := StringName(what)

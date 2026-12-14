@@ -55,6 +55,7 @@ var _down_t := -1.0
 
 
 func begin() -> void:
+	again_pace = _pace()
 	_rng.seed = 934
 	Events.shot_fired.connect(_on_shot)
 	folk = street.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk if street else null
@@ -626,6 +627,7 @@ func _trail_step(p: Player) -> void:
 	var joe_near := _flat(p.global_position, joe.global_position) < float(td.get("joe_m", 14.0))
 	# Once on the trail, Joe on the sheriff (no_justice.json ride.carried / ride.left): what he's
 	# heard of what you did on the road. The ride waits for him to have said it.
+	_say(joe, again("behind", true))  # (#1874: "They won't wait for us.")
 	var said := ride_line()
 	if said != "" and joe_near and on > 2.0 and not _spoken.has(said):
 		_say_once(joe, said)
@@ -699,9 +701,15 @@ func _approach_step(p: Player) -> void:
 	if state == &"approach":
 		if not _spoken.has("close") and state_t > float(data.get("close_s", 2.0)):
 			_say_once(joe, "close")
+			_next_said = t + _gap(line_preview("close"))
 			prompt(String(_prompts().get("up", "")), 5.0)
-		elif _spoken.has("close") and not _spoken.has("warn") and state_t > float(data.get("warn_s", 8.0)) * _pace():
-			_say_once(joe, "warn")
+		elif _spoken.has("close") and not _spoken.has("warn") and t > _next_said:
+			# (#1874, 6.6) His fury on the way up, a line at a time, then the warning.
+			for beat: String in ["fury_1", "fury_2", "fury_3", "warn"]:
+				if not _spoken.has(beat):
+					_say_once(joe, beat)
+					_next_said = t + _gap(line_preview(beat))
+					break
 		var w := spot(data.get("watch", [-58.0, -14.0]))
 		if _spoken.has("warn") and _flat(p.global_position, w) < float(data.get("watch_m", 7.0)) \
 				or _flat(p.global_position, centre) < _flat(w, centre) - 2.0:
@@ -714,10 +722,14 @@ func _approach_step(p: Player) -> void:
 		elif _spoken.has("count") and not _spoken.has("how") and t > _next_said:
 			joe.face(p.global_position + Vector3.UP * 1.5)
 			_say_once(joe, "how")
+			_how_from = _flat(p.global_position, centre)
 			prompt(String(_prompts().get("choose", "")), 5.0)
+		elif _spoken.has("how") and not _spoken.has("creep") and _flat(p.global_position, centre) < _how_from - float(data.get("creep_m", 6.0)):
+			_say_once(joe, "creep")  # (#1874, 6.7 B: creeping in, no shot yet)
 
 
 var _next_said := 0.0
+var _how_from := INF  # (#1874) how far from the camp you were when he asked how
 
 
 func line_preview(beat: String) -> String:

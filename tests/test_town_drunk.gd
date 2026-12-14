@@ -74,7 +74,10 @@ func test_the_pool() -> void:
 		var c: Dictionary = l.get("if", {})
 		var on := String(c.get("on", ""))
 		if on.begins_with("jibe") and on != "jibe.heard":
-			check(bool((c.get("fact", {}) as Dictionary).get("nolaw.deputy", false)), "%s: only once he wears the badge" % l.id)
+			var fc: Dictionary = c.get("fact", {})
+			# (#1850: or his first meeting with Harlan on day 1, the sheriff brought in, before the badge.)
+			check(bool(fc.get("nolaw.deputy", false)) or (fc.has("!nolaw.deputy") and fc.has("sheriff.care")),
+					"%s: only once he wears the badge, or day 1's meeting" % l.id)
 		if on in ["jibe", "jibe.first"] and String(l.get("gag", "")) == "britches":
 			britches += 1
 		for w: Dictionary in l.words:
@@ -88,6 +91,15 @@ func test_the_pool() -> void:
 		for id: String in TownScript.meta():
 			n += 1 if String((TownScript.meta()[id]["if"] as Dictionary).get("on", "")) == on else 0
 		check(n >= 1, "an answer for %s" % on)
+
+
+func test_day_one_he_starts_on_the_hermit_before_the_badge() -> void:
+	StoryState.set_fact("sheriff.care", "good")
+	var top := TownBarks.fitting("jibe", _ctx())
+	check(not top.is_empty() and String(top[0]).begins_with("drunk.hermit"), "the hermit first (%s)" % [top])
+	check(TownBarks.fitting("jibe.first", _ctx()).is_empty(), "the brevet waits for the badge")
+	StoryState.set_fact("nolaw.murder", "done")
+	check(TownBarks.fitting("jibe", _ctx()).is_empty(), "day 1's done with after the murder")
 
 
 func test_no_jibe_before_the_badge() -> void:

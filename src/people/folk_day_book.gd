@@ -1143,7 +1143,12 @@ func _story_on(in_room := false) -> bool:
 			and in_hours(hour(), [float(vf._murder_data.get("earliest", 20.0)) - 1.5, float(vf._murder_data.get("until", 2.0))]):
 		return true
 	if not in_room or vf.room == null:
-		return vf.state.values().has(&"act")
+		# (#1850: the sheriff laid on the doctor's cot from day 1's noon, `taken_in`, is an act's man all
+		# afternoon: the town's talk isn't held for him, only for a scene being played.)
+		for id: StringName in vf.state:
+			if vf.state[id] == &"act" and not vf.taken_in.has(String(id)):
+				return true
+		return false
 	for id: StringName in vf.state:
 		if vf.state[id] == &"act":
 			var man := vf.roster.folk_man(id)

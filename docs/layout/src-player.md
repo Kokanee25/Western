@@ -89,8 +89,16 @@
   view, or `Sight.clear` blocked); keeps the newest `remember_s`. Held `look_noise` (Tab, mouse 4, d-pad
   right) eases the view there (`add_look`, `turn_rate`, `turn_most`), then `zoom` (WeaponViewmodel takes
   it into the FOV); never on its own. A chevron at the screen's edge (`_Mark`) while there's one.
-- `PlayerArmSwing` (`player_arm_swing.gd`, #1885): running with nothing in your hands, two HeldHand fists swing
-  into the bottom corners with the stride (`config/gun_carry.json` "hands"); a gun in hand is carried by `GunCarry`.
+- `PlayerArmSwing` (`player_arm_swing.gd`, #1885): running with nothing in your hands, two HeldHand fists posed where
+  `PlayerTorso` has them (`pose()`), in sight by the run share, lingering `linger_s` after a run, gone at once when
+  something else wants the hands; a gun in hand is carried by `GunCarry`.
+- `PlayerTorso` (`player_torso.gd`, #1911, locomotion phase 1; `PlayerMotion.torso`, stepped in `PlayerMotion.step` on
+  `steps`): the body under a steady head: shoulders' `twist` against the stride and lagging turns, the chest's weight
+  shift, footfall sink and accel `lean` (springs), the part of the stride the head doesn't keep (`head_keeps_*`); the
+  fists' curved paths (`arm_pos`/`arm_rot`, [right, left]: in/up at the front, elbow flex, rise and wrist trailing, the
+  left lesser and later), on their own clock after a stop (follow-through, `settled()`). The gun rides the chest
+  (`gun_rides_torso`) and turns with the twist on the shot's line (`hand_turn`). Dials `config/locomotion.tres`
+  (`LocomotionTuning`); film `experiments/locomotion/`. Tests `test_locomotion.gd`.
 - `PlayerShove` (`player_shove.gd`, `ShoveTuning` in `config/shove.tres`; issue #479): V a shove,
   F a kick, each on the press (`leg()` poses `PlayerBody.kick_leg`, `view_pitch()` dips the view, the hands are two HeldHands
   under the camera). On the hit tick a sphere is cast from the eyes (`_find`, reach from your
@@ -124,3 +132,7 @@ time pencilled (`pencil_time`, #1903), the newest entry, its `next` marked N.B. 
 page before: earlier entries, their nexts struck. `lay_out()` gives the rows (tests). Bridge: `notebook`. An entry's `where`: a townsman within
 `speaker_m` says its `point` (Events.spoke, no voice) once, if you're beyond `far_m` of the place. On only in the valley
 with its folk and the story running (`active`; tests `Notebook.forced`). Tests `test_notebook.gd`.
+- **Letting the time pass** (#1850; `PlayerSleep.pass_time`, `pass_time_from_seat`): sat in a chair by day, Z
+  (`pass_time`, no pad button yet) fades to dark and puts the clock to 19:30 (`EVENING_H`), refused at
+  evening (never over the card table or the murder's hour) and as a sleep is (danger, a scene); no save. The
+  barber's bath is the same pass, an hour, with lines shown over the dark (`during`, `last_line`).

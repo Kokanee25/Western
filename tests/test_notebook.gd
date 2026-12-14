@@ -71,7 +71,7 @@ func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
 	check_eq(_top(), "home", "_top(), 'home'")
 	check(book.cue_text().begins_with("Notebook: Town by noon"), "the first cue: %s" % book.cue_text())
 	check(book.cue_text().contains("J: read it"), "the first cue says how to read the book")
-	check(Notebook.data().entries[0].get("list", []).has("Coffee"), "the shopping list")
+	check((Notebook.data().entries[0].get("list", []) as Array).any(func(i: Variant) -> bool: return String(i.get("text", "") if i is Dictionary else i) == "Coffee"), "the shopping list")
 	check(not book.write(1, 10.1), "nothing new: nothing written")
 	# The shot as he sets out: the road.
 	StoryState.set_fact("sheriff.shot", true, 1, 10.2)
@@ -149,7 +149,7 @@ func test_a_missed_card_game_is_told_the_next_day() -> void:
 	check(not book.write(1, 23.0), "the same night: nothing new")
 	check(book.write(2, 6.5), "the next morning: told it was missed")
 	check_eq(_top(), "cards_again", "the missed game's entry on top, not day 1's evening")
-	check(String(Notebook.written()[0].next).contains("every night"), "and that it's on again")
+	check(String(Notebook.written()[0].next).contains("again tonight"), "and that he's there again (#1874)")
 
 
 func test_a_load_writes_the_past_quietly_and_cues_only_the_newest() -> void:

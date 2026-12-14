@@ -58,8 +58,10 @@
     "_doc": "#1284 (DESIGN §2 pillar 6; Harlan unarmed that night: Sean, 2026-11-30): what you can do and how it's answered, in the scene's own beats, which then go on. G sat or stood within `shout_m` of the table, Cody in and Earl not yet shot: `warn_shout` (then `warn_again`); Earl, still in his chair with Cody not yet at the kick, gets up and turns to him (`earl_warned`; no kick then: Cody draws on him standing), Cody's `cody_warned` (then `cody_shut`). E sat and held with Cody within `grab_m` of you and within `grab_view_deg` of your view: up and at him (PlayerSeat, the shove); a glass thrown at him (PlayerDrink, E held): he's turned on you, his gun on you if it's out, his word (`cody_grabbed`, `cody_grabbed_again`, `cody_thrown`) for `answer_s` once he's on his feet (down past `rise_wait_s`, it ends: cody_down), the stranger's `stranger_grabbed` `stranger_after_s` after (once). Each moves the regard of the men within `room_m` of the table (TownRegard deeds `warned_earl`, `grabbed_cody`, `threw_at_cody`; sat still through it all, `sat_still`) and is news (TownNews.night). PROPOSED numbers; the lines wait on Sean's script OK (#1150).",
     "shout_m": 12.0, "grab_m": 2.3, "grab_view_deg": 75.0, "answer_s": 2.8, "rise_wait_s": 8.0, "stranger_after_s": 1.6, "room_m": 9.0
   },
+  "again_s": {"_doc": "#1874 (direction.md 3.1): in the room and not sat down with the stranger, this long before he says it again (`stranger_sit_again`); Cody waits for it.", "sit": 20.0},
   "lines": {
     "stranger_sit": ["Evening. Harlan, isn't it? Sit with me a while, if you've no objection."],
+    "stranger_sit_again": ["The chair's for you. I'd take it kindly."],
     "table_drink": ["What'll you take? ... No, put your money up. I asked you."],
     "table_talk": ["They tell me it was you brought the sheriff in. Carried him the best part of four miles. That's a deal of trouble to go to."],
     "table_talk_left": ["You'll have heard about the sheriff. Shot on the East Road this morning, not four miles from where we sit."],

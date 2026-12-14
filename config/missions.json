@@ -24,6 +24,13 @@
       "sets": ["nolaw.murder", "nolaw.seen_from", "nolaw.witnessed", "nolaw.followed", "nolaw.carried_earl", "nolaw.earl_died", "nolaw.earl"]
     },
     {
+      "id": "day_one",
+      "_doc": "Day 1's supply run (#1850, DayOne): from the sheriff brought in to the night's card game, free roam with the town's errands (the store, the livery, the barber) and the foreman's man and the editor coming up to you. Nothing starts it: ValleyFolk's DayOne offers each in its hours. After No Law's night in the table (`now` names the night as what's next), though it's played before it.",
+      "by": "free",
+      "needs": {"sheriff.care": "*", "!nolaw.murder": true},
+      "sets": ["day1.asked", "day1.invited", "day1.editor_met", "day1.editor", "day1.livery", "day1.feed", "day1.sorrel", "run.goods", "run.coffee", "run.flour", "run.lamp_oil", "run.cartridges", "run.hinge", "run.bath"]
+    },
+    {
       "id": "no_law_day",
       "_doc": "Day 2: the morning after, Earl to the undertaker's, the sheriff dies at the doctor's and swears you in (ValleyFolk's morning, SheriffDies).",
       "by": "folk",

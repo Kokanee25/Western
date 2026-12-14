@@ -39,10 +39,5 @@
 	},
 	"shotgun": {
 		"as": "rifle"
-	},
-	"hands": {
-		"swing_out": 0.12,
-		"swing_up": 0.14,
-		"swing_deg": 18.0
 	}
 }

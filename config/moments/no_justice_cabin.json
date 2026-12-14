@@ -51,6 +51,15 @@
   "lines": {
     "joe_door_round": {"_doc": "#1865: Joe tells you where the door is when you're off the front (PROPOSED).", "any": ["Door's round the front. He's barred it.", "The front, Harlan. The door's in the middle."]},
     "joe_door": {"_doc": "#1865: in front but not at it (PROPOSED).", "any": ["There. The door. Put your boot to it."]},
+    "joe_barred": {"_doc": "#1874 (direction.md 6.9, Script OK on #1915): first, as the shooting's stopped and he's barred in (within joe_says_m of you)", "any": ["He's barred the door. Kick it in."]},
+    "tie_me": {"_doc": "#1874, 6.11: Kett, after his thanks, not yet taken", "any": ["Well, Deputy? Tie me or don't."]},
+    "tie_me_again": {"_doc": "#1874, 6.11's again (again_s.tie_me)", "any": ["I'm waiting on you, Deputy. Hands behind me, is it?"]},
+    "joe_minute": {"_doc": "#1874, 6.12: Joe, bound up and down", "any": ["Give me a minute. I'll stand."]},
+    "joe_horses": {"_doc": "#1874, 6.13: Joe, as you take Kett: said, and on the ride back's card (#1876 makes the walk down to the horses)", "any": ["The horses are below. Put him up on his. We take him to your jail."]},
+    "jail_where": {"_doc": "#1874, 6.14: Kett, as you come into town", "any": ["Jail's across the street, Deputy, in case you've lost it."]},
+    "jail_again": {"_doc": "#1874, 6.14's again: a townsman (within townsman_m), not at the jail's door again_s.jail after", "any": ["Jail's yonder, Deputy."]},
+    "part_arrest": {"_doc": "#1874, 6.16: Joe, as you part in town (the arrest)", "any": ["He's yours now. I'm going home to my people."]},
+    "part_revenge": {"_doc": "#1874, 6.16: Joe, as you part in town (the revenge)", "any": ["Go home and sleep, Harlan. I'll go to mine."]},
     "barred": {"any": ["Stay out! I got a gun! I'll use it!", "I'll shoot through the door! I will!"]},
     "kicked": {"_doc": "#1882: Kett as the kicks go on (PROPOSED).", "any": ["Quit that! You'll have the whole roof down!", "That's my door, damn you!"]},
     "going": {"_doc": "#1882: Kett as the bar starts to go (PROPOSED).", "any": ["Hold, damn you. Hold!"]},
@@ -105,14 +114,17 @@
     "outside": "It's over. The red shirt's dead.",
     "next": "No Justice is over. Salt Creek will hear of it."
   },
+  "again_s": {"_doc": "#1874 (direction.md): each beat's stall before its again-line (Act.again).", "tie_me": 20.0, "jail": 30.0},
+  "joe_says_m": 30.0,
+  "townsman_m": 14.0,
   "cards": {
     "back": "You ride back to Salt Creek, Kett tied on his horse between you and Joe. %d minutes.",
     "jailed": "You lock Kett in a cell."
   },
   "endings": {
     "_doc": "#1848 (Sean: shooting Kett, 'nothing happened'): each ending seen through. After its quiet (after_s), Joe's lines at the shack (`before`: beats of `lines`, each said once, turning to you), the ride home's card (riding isn't built, #478; the arrest has its own, cards.back, and the jail), you on Main Street before the jail with Joe by you (`joe_home`: gone home to the camp), his line in town (`in_town`), then `next` on the screen and the act done (nojustice.over). The cards' and next's words are this session's, PROPOSED; #1847's notebook reads the ending from nojustice.ending.",
-    "arrest": {"before": [], "next": "No Justice is over. Kett's in a cell; the town will hear who brought him in."},
-    "revenge": {"before": ["done"], "card": "You ride back to Salt Creek with Joe. He doesn't say much. %d minutes.", "in_town": ["back_revenge"], "next": "No Justice is over. The bodies are left at the hideout; the town will hear of it."},
+    "arrest": {"before": ["part_arrest"], "next": "No Justice is over. Kett's in a cell; the town will hear who brought him in."},
+    "revenge": {"before": ["done"], "card": "You ride back to Salt Creek with Joe. He doesn't say much. %d minutes.", "in_town": ["back_revenge", "part_revenge"], "next": "No Justice is over. The bodies are left at the hideout; the town will hear of it."},
     "murder": {"before": ["murder", "back_murder_front", "back_murder_home"], "card": "You ride back to Salt Creek in front of Joe. Where the camp's trail leaves the road, he turns off for home. %d minutes.", "joe_home": true, "next": "No Justice is over. Joe's gone home; the town will hear of it."},
     "outside": {"before": ["back_outside_mother"], "card": "You ride back to Salt Creek with Joe. %d minutes.", "next": "No Justice is over. The red shirt's dead; the town will hear of it."},
     "outside_yours": {"before": ["mine", "back_outside_ahead"], "card": "You ride back to Salt Creek, Joe behind you. %d minutes.", "next": "No Justice is over. The red shirt's dead by your hand; the town will hear of it."}
