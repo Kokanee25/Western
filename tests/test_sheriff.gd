@@ -593,7 +593,7 @@ func test_carried_off_the_ground_no_trail_and_the_clock_at_its_rate() -> void:
 	check(head.dot(fwd) < 0.0, "his head down your back (%.2f along your view)" % head.dot(fwd))
 	check(p.carry.blood_on_you > 0.0, "his blood on you (%s)" % p.carry.report())
 	Events.spoke.disconnect(heard)
-	check(said.count("Don't let me lie here.") == 1 and said.size() == 1,
+	check(said.size() == 1 and String(said[0]).begins_with("Don't let me lie here."),
 			"over your shoulder: his word once as you take him up, then quiet a while (%s)" % [said])
 	# Laid down: in front of you, on the ground; his blood pools there again.
 	Input.action_press(&"interact")

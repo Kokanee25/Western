@@ -510,7 +510,16 @@ func _physics_process(delta: float) -> void:
 		cheater.keep_down = true
 	match state:
 		&"stranger":
-			var talked := (_talk_q.is_empty() and t >= _talk_t) or not _you_at_table()
+			# (#1874, 3.1) In the room and not sat down with him: after his stall, "The chair's for you."
+			var standing := _str_state == &"sat" and not _you_at_table() and _you_in_room() and stranger != null \
+					and is_instance_valid(stranger) and stranger.physiology.is_conscious()
+			if agains.due("sit", standing, t, float((data.get("again_s", {}) as Dictionary).get("sit", 20.0))):
+				var again_line := line("stranger_sit_again")
+				speak(stranger, again_line)
+				_note("again: sit")
+				_talk_t = t + _talk_gap(again_line)
+			var waiting_on_you := standing and not agains.was_said("sit")
+			var talked := ((_talk_q.is_empty() and t >= _talk_t) or not _you_at_table()) and not waiting_on_you
 			if _str_state in [&"sat", &"gone"] and ((_str_t > float(_cody.get("after_s", 3.0)) and talked) or _str_state == &"gone"):
 				_cody_in()
 			elif state_t > 60.0:

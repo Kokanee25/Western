@@ -18,8 +18,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00). Lines PROPOSED. Open: the trio's
   banjo has no man; the dancer (stretch).
 - **The scripts' lines (#1060):** callbacks gated on facts. Left: `docs/scripts/CHANGES.md` (parts 8-9 wait on #1385).
-- **The direction pass** (#1874, `docs/scripts/direction.md`): a beat sheet per act, a person saying each step and
-  again on a stall; PROPOSED, waiting on Sean (#1915). Then the wiring; the stand-off at Kett's camp (#1887) is its own step.
+- **The direction pass** (#1874, `docs/scripts/direction.md`, Script OK #1915): every beat's line in its owner, said
+  again on a stall (`Stalls`, `Act.again`); the town's word (`TownDirection`: the foreman's man at dusk, the doctor at
+  sundown, the barkeep closing). #1850's DayOne owns 1.8-1.9 and the errands. Open: the stand-off (#1887); 6.13's walk
+  to the horses (#1876). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`); a quit man's
   death is kept (#1865); the shack's door prompt says where (`door_where`). Open: the hideout fight's hard (C8); the

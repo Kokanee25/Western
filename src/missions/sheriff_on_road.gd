@@ -71,6 +71,13 @@ var _end_t := -1.0
 ## When the sheriff asked you from the cot (#1850, #1874 C).
 var _asked_t := -INF
 var _knock_t := 0.0
+## The direction pass (#1874): his calls for help heard down the road (1.2), how many; the cot's line
+## said (1.8: tonight's meeting); carried, when you last got nearer town (1.6: "West, Harlan").
+var far_calls := 0
+var _far_next := -1.0
+var _in_said := 0
+var _west_best := INF
+var _west_t := 0.0
 var _said_picked_up := false
 var _e_down := 0.0  # how long E's been held
 var _e_on_wound := false  # this press of E began looking at his wound (#1845): it's the wound's
@@ -84,6 +91,7 @@ func begin() -> void:
 	valley = street as ValleyWorld
 	pace = float(opts.get("pace", 1.0))
 	read_pace = pace
+	again_pace = pace
 	set_hour()
 	if clock() and bool(data.get("clock_runs", true)):
 		# The morning goes on while you're at it, slower than the day's own rate (Sean, #1082: getting
@@ -443,8 +451,7 @@ func _physics_process(delta: float) -> void:
 		&"take_in":
 			_take_in_step(delta)
 		&"in":
-			if said_all():
-				_end_card()
+			_in_step()
 		&"left":
 			if not card_up():
 				_end(LEFT)
@@ -472,6 +479,8 @@ func _road_step(delta: float) -> void:
 	var dist := _flat(p.global_position, _sheriff_at())
 	var dd: Dictionary = data.get("distances", {})
 	var band := band_of(phys)
+	if not hailed:
+		_far_call(p, dist, band)
 	if not found and dist < float(dd.get("found_m", 15.0)):
 		found = true
 		_note("found him")
@@ -507,6 +516,11 @@ func _road_step(delta: float) -> void:
 	_press_step(p, delta, band)
 	if taken:
 		return
+	# Said again on a stall (#1874): the wound not pressed after the nod; packed and not got onto his horse.
+	_say(again("press", answer == "nod" and pressed_s == 0.0 and not packed and not _have_him(p), band))
+	_say(again("horse", packed and not _have_him(p), band))
+	if _have_him(p):
+		_west_step(p, band)
 	_horse_cue(p, dist)
 	# Walked off: from found_m out past leave_m.
 	if found and dist > float(dd.get("leave_m", 45.0)):
@@ -798,7 +812,14 @@ func _take_him_in() -> void:
 	var tr: Dictionary = data.get("trip", {})
 	trip_s = float(tr.get("load_s", 60.0)) + trip_m / float(tr.get("lead_mps", 1.3))
 	_note("taken in: %.0f m, %.0f s" % [trip_m, trip_s])
-	card(String((data.get("cards", {}) as Dictionary).get("trip", "You take him into town.")).replace("%d", str(roundi(trip_s / 60.0))), 5.0 * pace)
+	# (1.6, #1874: his word as he's put across the saddle, on the card the walk in's told on)
+	var saddle := line("saddle", band_of(phys))
+	var trip_card := String((data.get("cards", {}) as Dictionary).get("trip", "You take him into town.")).replace("%d", str(roundi(trip_s / 60.0)))
+	if saddle != "" and saddle != "...":
+		_note("sheriff: " + saddle)
+		speak(sheriff, saddle)
+		trip_card = "\"%s\"\n\n%s" % [saddle, trip_card]
+	card(trip_card, 5.0 * pace)
 	# The walk in, on his body (your hand's on the reins now, not the wound) and the clock.
 	run_body(phys, trip_s)
 	_forward_clock(trip_s)
@@ -933,6 +954,7 @@ func _to_take_in() -> void:
 	state = &"take_in"
 	_note("-> take_in")
 	_doctor_leads()
+	_line(doctor, line("bring_in"))  # (1.7, #1874: he goes ahead and says where)
 	var ti: Dictionary = data.get("take_in", {})
 	var key := "prompt_carried" if _have_him(player()) else "prompt"
 	prompt(String(ti.get(key, ti.get("prompt", ""))), float(ti.get("prompt_s", 6.0)))
@@ -1076,6 +1098,9 @@ func _take_in_step(delta: float) -> void:
 	var ti: Dictionary = data.get("take_in", {})
 	var p := player()
 	_in_t += delta
+	var again_text := again("bring_in", true)  # (1.7: not in yet; the beat's closed as he's in)
+	if again_text != "" and doctor != null and is_instance_valid(doctor):
+		_line(doctor, again_text)
 	if p and p.carry and p.carry.carrying(sheriff):
 		return  # (yours to get in)
 	var at := _sheriff_at()
@@ -1096,13 +1121,27 @@ func _take_in_step(delta: float) -> void:
 func _taken_inside(by: StringName) -> void:
 	taken_in_by = by
 	_note("taken in (%s)" % by)
+	again_done("bring_in")
 	_release_hold()
 	state = &"in"
+	_in_said = 0
+	# (1.8, #1874, Sean's C: the duty: the sheriff's ask is the evening cue's, after the card, #1850.)
+	_in_step()
+
+
+## In (#1874): the doctor's word read (`doctor_done`: leave him with me, look in at
+## sundown), then the end card.
+func _in_step() -> void:
+	if not said_all():
+		return
 	var p := player()
-	if doctor != null and is_instance_valid(doctor) and p != null and doctor.physiology.can_speak():
-		doctor.face(p.global_position + Vector3.UP * 1.5)
-		_line(doctor, line("doctor_done", care))
-	else:
+	if _in_said == 0:
+		_in_said = 1
+		if doctor != null and is_instance_valid(doctor) and p != null and doctor.physiology.can_speak():
+			doctor.face(p.global_position + Vector3.UP * 1.5)
+			_line(doctor, line("doctor_done", care))
+			return
+	if said_all():
 		_end_card()
 
 
@@ -1365,6 +1404,43 @@ func _end(final_care: String) -> void:
 		card(String((data.get("cards", {}) as Dictionary).get("end_left", "left him")), 5.0 * pace, true)
 	_day_clock()
 	_finish(&"done")
+
+
+# --- Direction (#1874; docs/scripts/direction.md) --------------------------------------------------
+
+## 1.2: from the shot till he's hailed you, he calls for help down the road, fainter as he weakens: a
+## voice placed at him (Events.noise at a shout's loudness: the look key and anyone near take it), shown
+## as heard from afar while you're within `far.heard_m`.
+func _far_call(p: Player, dist: float, band: String) -> void:
+	var fd: Dictionary = data.get("far", {})
+	if not shot or band not in ["clear", "weak", "fading"] or sheriff == null or not is_instance_valid(sheriff):
+		return
+	if _far_next < 0.0:
+		_far_next = shot_t + float(fd.get("first_s", 8.0)) * pace
+	if t < _far_next:
+		return
+	_far_next = t + float(fd.get("every_s", 20.0)) * pace
+	var text := line("far", band)
+	if text == "" or text == "...":
+		return
+	far_calls += 1
+	_say_t = t
+	Events.noise.emit(_sheriff_at() + Vector3.UP * 0.6, float(fd.get("loud", DeedWatch.SHOUT)), &"shout", sheriff)
+	if dist < 45.0:
+		_line(sheriff, text)  # (near: his subtitle as any line)
+	elif dist < float(fd.get("heard_m", 360.0)):
+		prompt("A man's voice, down the road: \"%s\"" % text, FaceSpeech.read_seconds(text) + 1.0)
+	_note("far call: " + text)
+
+
+## 1.6: over your shoulder, the way to town: once you've gone `west_s` without getting nearer the
+## doctor's by 5 m (led off the wrong way, or stood), "West, Harlan." Once.
+func _west_step(p: Player, band: String) -> void:
+	var to_doc := _flat(p.global_position, _doctor_front())
+	if to_doc < _west_best - 5.0 or _west_best == INF:
+		_west_best = to_doc
+		_west_t = t
+	_say(again("west", t - _west_t > float(data.get("west_s", 30.0)), band))  # (your walk, not the scene's pace)
 
 
 # --- The cues (#1630; Cues, config/cues.json) -------------------------------------------------------

@@ -83,6 +83,7 @@ var _closing: Array = []
 var closed := false
 
 func begin() -> void:
+	again_pace = _pace()
 	if opts.get("set_up", false):
 		_set_up()
 	hideout = opts.get("hideout") as NoJusticeHideout if opts.get("hideout") is NoJusticeHideout else hideout
@@ -288,6 +289,9 @@ func _physics_process(delta: float) -> void:
 func _barred_step(p: Player) -> void:
 	door_leaf()  # (hung as a door the boot finds: PlayerShove.door_leaf_of)
 	var off := _flat(p.global_position, hideout._shack_door(0.0))
+	# (#1874, 6.9) Joe first, as it's gone quiet: what's to do.
+	if not _spoken.has("joe_barred") and kicks == 0 and _flat(p.global_position, joe.global_position) < float(data.get("joe_says_m", 30.0)):
+		_say_once(joe, "joe_barred")
 	if not _spoken.has("barred") and off < float(data.get("barred_m", 7.0)):
 		_say_once(kett, "barred")
 	# Still not at it (#1865: the playtest walked all four sides for 2.5 min): where it is, again, and Joe says.
@@ -663,7 +667,16 @@ func _stop_step(p: Player, delta: float) -> void:
 		_next_t = t + _gap(line_preview("thanks"))
 		if kett_brain == null or kett_brain.arrested_by != p:
 			prompt(String(_prompts().get("take", "")), 8.0)
-	if kett_brain != null and kett_brain.arrested_by == p and _spoken.has("thanks") and t >= _next_t:
+	var taken := kett_brain != null and kett_brain.arrested_by == p
+	# (#1874, 6.11) His thanks said and not taken: Kett waits on you; once more on a stall.
+	if not taken and _spoken.has("thanks") and t >= _next_t and not _spoken.has("tie_me"):
+		_say_once(kett, "tie_me")
+		_next_t = t + _gap(line_preview("tie_me"))
+	if _spoken.has("tie_me"):
+		var again_text := again("tie_me", not taken)
+		if again_text != "":
+			_say_again(kett, "tie_me_again")
+	if taken and _spoken.has("thanks") and t >= _next_t:
 		_end(ARREST)
 		_ride_back()
 
@@ -1064,6 +1077,7 @@ func _bind_joe() -> void:
 	_joe_way_t = 0.0
 	if not ph.can_stand():
 		prompt(String(_prompts().get("joe_bound", "Bound up. He can't stand yet.")), 3.0)
+		_say_once(joe, "joe_minute")  # (#1874, 6.12)
 	_note("Joe's wounds bound (%s); can stand: %s" % [", ".join(segs.keys().map(func(k: StringName) -> String: return String(k))), ph.can_stand()])
 
 
@@ -1238,7 +1252,12 @@ func _ride_back() -> void:
 		return
 	var metres := _flat(shack.global_position, _jail.global_position)
 	_ride_s = metres / float(jd.get("mps", 1.8))
-	card(String((data.get("cards", {}) as Dictionary).get("back", "You ride back to Salt Creek.")).replace("%d", str(roundi(_ride_s / 60.0))), float(data.get("card_s", 8.0)) * _pace())
+	var back := String((data.get("cards", {}) as Dictionary).get("back", "You ride back to Salt Creek.")).replace("%d", str(roundi(_ride_s / 60.0)))
+	# (#1874, 6.13) Joe says where he's to be taken, on the ride's card (#1876 makes the walk to the horses).
+	if joe.physiology.is_conscious() and not _spoken.has("joe_horses"):
+		_say_once(joe, "joe_horses")
+		back = "\"%s\"\n\n%s" % [line_preview("joe_horses"), back]
+	card(back, float(data.get("card_s", 8.0)) * _pace())
 	var c := clock()
 	if c:
 		c.set_time(c.time_of_day + _ride_s / 3600.0)
@@ -1276,6 +1295,14 @@ func _at_jail() -> void:
 
 func _jail_step(p: Player) -> void:
 	var jd: Dictionary = data.get("jail", {})
+	# (#1874, 6.14) Kett as you come in; a townsman's word if you're slow to the door.
+	if not _spoken.has("jail_where") and state_t > float(jd.get("kett_where_s", 1.5)) * _pace():
+		_say_once(kett, "jail_where")
+	var door_at := _jail_local(jd.get("door", [5.49, -0.6]))
+	if again("jail", _flat(p.global_position, door_at) > float(jd.get("near_m", 3.0))) != "":
+		var tm := _townsman_near(p)
+		if tm != null:
+			_say_again(tm, "jail_again")
 	if not _spoken.has("back_kett") and state_t > float(jd.get("kett_says_s", 4.0)) * _pace():
 		_say_once(kett, "back_kett")
 	if not _spoken.has("back_joe_kett") and state_t > float(jd.get("joe_says_s", 11.0)) * _pace():
@@ -1291,6 +1318,26 @@ func _jail_step(p: Player) -> void:
 		kett.visible = false  # (in his cell: the stand-in)
 		kett.global_position = _jail_local([8.9, 16.0]) + Vector3.UP * 0.7
 		_go(&"after")
+
+
+## A townsman by you, up and able to talk (the folk's; not Joe or Kett), or null.
+func _townsman_near(p: Player) -> HumanBody:
+	var folk := hideout.folk if hideout else null
+	if folk == null:
+		return null
+	var best: HumanBody = null
+	var best_d := float(data.get("townsman_m", 14.0))
+	for m: Variant in folk.people.values():
+		if not m is HumanBody or not is_instance_valid(m) or m == joe or m == kett:
+			continue
+		var h := m as HumanBody
+		if not h.physiology.alive or not h.physiology.can_speak() or h.limp:
+			continue
+		var d := _flat(h.global_position, p.global_position)
+		if d < best_d:
+			best = h
+			best_d = d
+	return best
 
 
 # --- The close: every ending seen through (#1848) -----------------------------------------------

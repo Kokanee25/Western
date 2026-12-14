@@ -137,6 +137,8 @@ func refuses_you(ids: Array) -> Array:
 	return out
 
 
+## What the town says to send you on (the direction pass, #1874; TownDirection).
+var direction: TownDirection
 ## The town drunk (TownDrunk, #1312) and his notes about town (DrunkNotes).
 var drunk: TownDrunk
 ## Day 1's supply run (DayOne, #1850).
@@ -315,6 +317,10 @@ func _ready() -> void:
 		drunk = TownDrunk.new(self, data.drunk)
 		notes = DrunkNotes.new(self)
 		add_child(notes)
+	# The direction pass (#1874): the foreman's man, the barkeep closing up, the doctor's word.
+	var dd := TownDirection.load_data()
+	if not dd.is_empty():
+		direction = TownDirection.new(self, dd)
 	# Day 1's supply run (#1850): the errands, the approaches, the barber's door.
 	if FileAccess.file_exists(DayOne.DATA):
 		day_one = DayOne.new(self)
@@ -404,6 +410,8 @@ func _physics_process(delta: float) -> void:
 		var th := Prof.start()
 		happen.step(delta)  # a dispute, a theft (#993): one check when none's planned or running
 		Prof.stop(&"happenings", th)
+	if direction:
+		direction.step(delta)
 	# The drunk and his notes (#1312): on the physics frame, as their sight and rays ask.
 	if drunk or notes:
 		var dt := Prof.start()

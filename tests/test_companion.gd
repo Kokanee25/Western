@@ -428,3 +428,29 @@ func test_he_holds_fire_on_a_man_who_gives_up() -> void:
 	Events.spoke.disconnect(hear)
 	var downs: Array = brain.data.lines.down
 	check(not said.any(func(l: String) -> bool: return l in downs), "no \"That one is down.\" for a man who'd quit (%s)" % [said])
+
+
+## The direction pass (#1874, 6.8): his leg hit, "Tie it off. Quick."; not dressed `leg_again_s` later,
+## "Harlan. My leg." once; dressed before it, never.
+func test_his_leg_not_tied_off_he_asks_again_once() -> void:
+	var said: Array[String] = []
+	var on_spoke := func(who: Node, text: String) -> void:
+		if who == joe:
+			said.append(text)
+	Events.spoke.connect(on_spoke)
+	brain.tune["leg_again_s"] = 0.6
+	joe.physiology._add_bleed(&"bullet", &"thigh_l", 1.0)
+	brain._on_my_hit({"segment": "thigh_l", "kind": &"bullet", "shooter": null})
+	check(await wait_until(func() -> bool: return said.has("Harlan. My leg."), 60 * 4), "asked again (%s)" % [said])
+	await physics_frames(90)
+	check_eq(said.count("Harlan. My leg."), 1, "once")
+	# Dressed before the stall: never.
+	brain.leg_stalls.clear()
+	said.clear()
+	brain.tune["leg_again_s"] = 2.0
+	await physics_frames(40)
+	for b: Dictionary in joe.physiology.bleeds:
+		b["pressure"] = true
+	await physics_frames(60 * 3)
+	check(not said.has("Harlan. My leg."), "dressed: not asked (%s)" % [said])
+	Events.spoke.disconnect(on_spoke)

@@ -86,6 +86,38 @@ func line(beat: String, band := "any") -> String:
 	return String(l)
 
 
+# --- Said again on a stall (the direction pass, #1874; Stalls) ---------------------------------------
+
+## `again_s.<beat>` in the data is the beat's stall (seconds, times `again_pace`), `lines.<beat>_again`
+## its line (by band, as `line`). `agains` (Stalls) holds what's been said.
+const AGAIN_DEFAULT_S := 20.0
+var again_pace := 1.0
+var agains := Stalls.new()
+
+
+## The beat's again-line, the tick its stall's passed with `waiting` still holding; else "".
+func again(beat: String, waiting: bool, band := "any") -> String:
+	var after := float((data.get("again_s", {}) as Dictionary).get(beat, AGAIN_DEFAULT_S)) * again_pace
+	if not agains.due(beat, waiting, t, after):
+		return ""
+	_note("again: " + beat)
+	return line(beat + "_again", band)
+
+
+## As `again`, and `man` says it.
+func say_again(beat: String, waiting: bool, man: Node, band := "any") -> String:
+	var text := again(beat, waiting, band)
+	if text != "" and text != "...":
+		speak(man, text)
+		_note("said again: " + text)
+	return text
+
+
+## The beat's closed (done before its stall): never said again.
+func again_done(beat: String) -> void:
+	agains.close(beat)
+
+
 ## A man says it (his mouth, FaceSpeech; the subtitle, PlayerWounds; DeedWatch hears it).
 func speak(man: Node, text: String) -> void:
 	if text != "" and man != null and is_instance_valid(man):

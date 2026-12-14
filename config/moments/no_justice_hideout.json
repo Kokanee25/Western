@@ -54,7 +54,12 @@
     "close": {"any": ["Fresh. We are close."]},
     "ride_carried": {"_doc": "no_justice.json ride.carried: once on the trail, if you packed the sheriff's wound (sheriff.care = good)", "any": ["The doctor says you know wounds. One of us will want that."]},
     "ride_left": {"_doc": "ride.left: in its place, if you left the sheriff on the road", "any": ["They say the sheriff called a name from the road, and the man kept walking. ... Don't walk off from me."]},
+    "fury_1": {"_doc": "#1874 (direction.md 6.6, Sean on #1887: Joe furious, wanting the red shirt): once each on the way up, before `warn`", "any": ["The red shirt. I want him. Not a rope. Not your judge. Him."]},
+    "fury_2": {"any": ["The others are nothing to me. If they stand back, they can stand back."]},
+    "fury_3": {"any": ["Don't tell me to be easy, Harlan. Not today."]},
     "warn": {"any": ["When we have him, don't watch."]},
+    "creep": {"_doc": "#1874, 6.7 B (till #1887's stand-off is built): after `how`, you go on down `creep_m` nearer with no shot fired", "any": ["Quiet, then. Down through the cedars. Stay by me."]},
+    "behind_again": {"_doc": "no_justice.json ride.behind (#1874, 6.5's again): on the trail and not gone on with him `again_s.behind` after", "any": ["Harlan. They won't wait for us."]},
     "count": {"any": ["Five. Six. There. By the fire. The red shirt."]},
     "how": {"any": ["How do you want it? Creep in, or shoot from here?"]},
     "alarm_hill": {"any": ["Riders! On the hill!"]},
@@ -67,6 +72,8 @@
     "joe_runs": {"any": ["Red shirt's running! The shack!"]},
     "mine": {"any": ["That was mine to take."]}
   },
+  "again_s": {"_doc": "#1874 (direction.md): each beat's stall before its again-line (Act.again).", "behind": 30.0},
+  "creep_m": 6.0,
   "prompts": {
     "trail": "Their trail goes on south-east, toward the rimrock: follow it with Joe.",
     "up": "The hideout's over the brow below you. Go up quiet.",

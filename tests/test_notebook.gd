@@ -149,7 +149,7 @@ func test_a_missed_card_game_is_told_the_next_day() -> void:
 	check(not book.write(1, 23.0), "the same night: nothing new")
 	check(book.write(2, 6.5), "the next morning: told it was missed")
 	check_eq(_top(), "cards_again", "the missed game's entry on top, not day 1's evening")
-	check(String(Notebook.written()[0].next).contains("every night"), "and that it's on again")
+	check(String(Notebook.written()[0].next).contains("again tonight"), "and that he's there again (#1874)")
 
 
 func test_a_load_writes_the_past_quietly_and_cues_only_the_newest() -> void:

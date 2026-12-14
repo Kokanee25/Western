@@ -58,8 +58,15 @@
     "shake_twice": {"_doc": "day2.shake.twice: clear, and sheriff.shook (a shake on the road too)", "clear": ["Second time you've shook your head at me. ... That ain't how it's done, son. Doc. Pin it on him."]},
     "for_now": {"_doc": "day2.for_now: after the badge's pinned on", "clear": ["It's only for now. The county commissioners name the next man. Till they do, Doc's coroner, so he's sheriff, and you're his deputy."], "fading": ["Only till the county... names a man. Doc... tell him."]},
     "not_enough": {"_doc": "day2.not_enough: after acting, if you sat with the stranger (nolaw.seen_from table)", "any": ["A sorrel horse and one word. I can't hang a man on that, Harlan."]},
-    "acting": {"any": ["He had it right. I'm the coroner, so I'm sheriff until the commissioners name one. Keep the badge on."]}
+    "acting": {"any": ["He had it right. I'm the coroner, so I'm sheriff until the commissioners name one. Keep the badge on."]},
+    "funeral": {"_doc": "#1874 (direction.md 4.6, Script OK on #1915): the funeral's hour and place, said by the doctor after `acting`", "any": ["We bury him tomorrow. Ten o'clock, up the hill past the church. Be there."]},
+    "sleep": {"_doc": "#1874, 4.7", "any": ["And get some sleep. You look worse than he did."]},
+    "widow_again": {"_doc": "#1874, 4.6's again: the widow, as you go from the room (within widow_m of her, out past hear_m from the cot), once", "any": ["Tomorrow at ten. He'd want you there."]},
+    "in_here_again": {"_doc": "#1874, 4.3: not by the cot `again_s.in_here` after he's led off", "any": ["In here. He hasn't long."]},
+    "hold_again": {"_doc": "#1874, 4.4: no hand on him `again_s.hold` into the hold", "any": ["Hold him, I said!"]}
   },
+  "again_s": {"_doc": "#1874 (direction.md): each beat's stall before its again-line (Act.again).", "in_here": 10.0, "hold": 6.0},
+  "widow_m": 12.0,
   "prompts": {
     "go": "The doctor's: east along Main Street, past the hotel.",
     "follow": "Follow him in.",
