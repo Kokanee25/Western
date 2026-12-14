@@ -279,7 +279,7 @@ func test_harlan_through_the_door() -> void:
 		check(room.ins.has(StringName(String(hails[0].by))), "from a man who's there (%s)" % hails[0].by)
 	# At the bar by the barkeep: a glass set down unasked.
 	var bk := f.folk_man(&"barkeep")
-	var at := f.hall_point("saloon", [3.3, 0.95, 4.0])  # before him at the bar (his barman_a)
+	var at := f.hall_point("saloon", [3.5, 0.95, 5.2])  # before him at the bar (his barman_a; #1917: the bar 0.2 m out, his post between the drinkers)
 	_player().global_position = at + Vector3.UP * 0.1
 	_player().rotation.y = atan2(-(bk.global_position.x - at.x), -(bk.global_position.z - at.z))
 	await physics_frames(60 * 8)

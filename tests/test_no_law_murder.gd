@@ -705,7 +705,9 @@ func _in_codys_line(m: NoLawMurder) -> void:
 func _answered_and_played_on(m: NoLawMurder) -> void:
 	var p := _player()
 	await physics_frames(60 * 3)
-	check(_lines_of("cody").has("Get your hands off me! Sit down, or you're next."), "Cody's word at you (%s)" % [_lines_of("cody")])
+	# (#1917: in saloon B's A2 room your boot can put him down against the open stair's foot: he has his say once he's up.)
+	var answered := await wait_until(func() -> bool: return _lines_of("cody").has("Get your hands off me! Sit down, or you're next."), 60 * 10)
+	check(answered, "Cody's word at you (%s)" % [_lines_of("cody")])
 	check(_lines_of("stranger").has("Sit down, friend. There's nothing you can do for him."), "the stranger's (%s)" % [_lines_of("stranger")])
 	var shot := await wait_until(func() -> bool: return m.shots > 0, 60 * 40)
 	check(shot, "and Cody goes back to Earl (%s)" % m.result())
