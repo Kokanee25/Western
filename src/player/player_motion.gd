@@ -71,6 +71,7 @@ var _last_speed := 0.0
 ## Braking hard from a jog or more, and whether this stop's plant has come down yet.
 var _braking := false
 var _planted := false
+var _aim_k := 1.0
 
 
 ## A damped spring (natural frequency in Hz, damping ratio 1 = no overshoot) for one number.
@@ -234,7 +235,10 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	var tilt_target := 0.0
 	if on_floor:
 		tilt_target = clampf(-a_fwd * t.accel_tilt if a_fwd > 0.0 else a_fwd * k.brake_nod, -t.tilt_max, t.tilt_max)
-	var aim_k := t.aim_motion if aiming else 1.0
+	# On the sights the body's motion shrinks to aim_motion: eased over a moment, never at once (#1927:
+	# raised mid-stride, the instant switch jumped the gun ~5 cm in a frame).
+	_aim_k = move_toward(_aim_k, t.aim_motion if aiming else 1.0, delta / 0.1)
+	var aim_k := _aim_k
 	torso.step(loco, delta, steps, on_floor and speed > 0.2, run_k, strength, -accel.z, yaw_rate, footfall,
 			Vector2(side * (1.0 - loco.head_keeps_side), bob * (1.0 - loco.head_keeps_bob)),
 			stride_roll * (1.0 - loco.head_keeps_roll))
