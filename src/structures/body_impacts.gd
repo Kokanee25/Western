@@ -100,6 +100,7 @@ func step(delta: float) -> Array[StructureMember]:
 		e[1] += delta
 		if e[1] > FORGET_AFTER or not is_instance_valid(m) or m.broken:
 			_tally.erase(m)
+			_cracked.erase(m)
 	# Falling fast he'd be through the near sphere between looks: it reaches as far as he'll go.
 	var fast := 0.0
 	if _pelvis != null and is_instance_valid(_pelvis):
@@ -145,6 +146,14 @@ func step(delta: float) -> Array[StructureMember]:
 			if s == null or s.tuning == null:
 				continue
 			if s.has_method(&"take_blow"):
+				# Coming down on its wood (a man falling onto a table, #1921): the work of stopping him on it,
+				# tallied as a board's from above, cracks it (WoodFracture.blow; its breaking stays take_blow's).
+				if n.y > 0.5 and WoodFracture.takes(m) and maxf(-before.y, _drop_was) >= s.tuning.body_above_speed:
+					var e: Array = _tally.get(m, [0.0, 0.0, {}])
+					e[0] += absf(j.y) * maxf((maxf(-before.y, 0.0) + maxf(-now.y, 0.0)) * 0.5, (_drop_was + _drop_v) * 0.5)
+					e[1] = 0.0
+					_tally[m] = e
+					_cracks(m, st.get_contact_collider_position(i), Vector3.DOWN, e[0], float(s.call(&"toughness_of", m)))
 				_kit_contact(kit, s, m, rb, n, before, st.get_contact_collider_position(i))
 				_kit_stop(s, m, rb, j, st.get_contact_collider_position(i))
 				continue
@@ -191,8 +200,23 @@ func step(delta: float) -> Array[StructureMember]:
 				_tally.erase(m)
 				s.break_member.call_deferred(m, before * 0.3)
 				_give_back(given, e[0], can_take)
+			else:
+				_cracks(m, st.get_contact_collider_position(i), -nl, e[0], can_take)
 	_kit_blows(kit, broke)
 	return broke
+
+
+## A man's blow on wood that takes cracks (WoodFracture.takes: a rail, a kit prop), short of breaking
+## it (#1921): cracked by its tally's share of what it takes, once a member a blow (its tally's peak:
+## the stop runs over a few ticks, each adding to the last).
+var _cracked := {}  ## member -> the tally it was cracked at
+
+
+func _cracks(m: StructureMember, at: Vector3, dir: Vector3, work: float, can_take: float) -> void:
+	if not WoodFracture.takes(m) or work <= float(_cracked.get(m, 0.0)) * 1.5:
+		return
+	if not WoodFracture.blow(m, at, dir, work - float(_cracked.get(m, 0.0)), can_take).is_empty():
+		_cracked[m] = work
 
 
 ## Boards a body landing from above can break (issue #759).
@@ -233,6 +257,8 @@ func _from_above(s: Structure, m: StructureMember, rb: RigidBody3D, j: Vector3, 
 	var can_take := capacity_above(s, m, at) if m.kind in ABOVE_KINDS else capacity(s, m)
 	if m.kind in ABOVE_KINDS:
 		peak_need = maxf(peak_need, e[0] / maxf(can_take / maxf(s.tuning.body_stop, 1e-6), 1e-6))
+	if e[0] <= can_take:
+		_cracks(m, at, Vector3.DOWN, e[0], can_take)
 	if e[0] > can_take:
 		broke.append(m)
 		_tally.erase(m)

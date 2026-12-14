@@ -256,7 +256,10 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 		info.member_id = member.member_id
 		info.shooter = b.shooter  # (whose ball's in the wall: ShotHoles, #1495)
 		if member.kind != &"glass" and _ricochet(b, hit, surface_of(member, hit.normal), info):
-			member.add_hole(hit.position, null, b.diameter * 0.5)  # a gouge where it glanced
+			# A gouge where it glanced; on wood made to crack, the glance splits it along its grain instead
+			# (#1921, WoodFracture.shot: what it spent glancing, the energy it lost).
+			if not WoodFracture.shot(member, hit.position, dir, maxf(e_before - b.energy(), 0.0)):
+				member.add_hole(hit.position, null, b.diameter * 0.5)
 			return remaining * b.velocity.length() / maxf(sqrt(2.0 * e_before / maxf(b.mass, 1e-6)), 1e-3)
 		if member.kind == &"glass":
 			var glass_cost := member.exit_distance(hit.position, dir) * 100.0 * float(tuning.resistance_by_wood.get(&"glass", 8.0))
@@ -284,15 +287,21 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 				# Down a hole already blown (a charge at contact: the pellets follow the first),
 				# the blast still tears its edges wider.
 				member.carve_hit(hit.position, hit.position + dir * out_at, true, dir, radius, 0.0, blast)
+		# A grazing ball along a wooden thing's grain splits it instead of a hole (#1921, WoodFracture.shot:
+		# Sean 2026-12-14); it spends what it would have, square on it's the carve.
+		var grazed := not runs.is_empty() and WoodFracture.shot(member, hit.position + dir * runs[0], dir,
+				minf(e, (runs[1] - runs[0]) * 100.0 * resistance))
 		for i in range(0, runs.size(), 2):
 			var cost := (runs[i + 1] - runs[i]) * 100.0 * resistance
 			var entry: Vector3 = hit.position + dir * runs[i]
 			if e > cost + 1.0:
-				member.carve_hit(entry, hit.position + dir * runs[i + 1], true, dir, radius, cost, blast)
+				if not grazed:
+					member.carve_hit(entry, hit.position + dir * runs[i + 1], true, dir, radius, cost, blast)
 				e -= cost
 				out_at = runs[i + 1]
 			else:
-				member.carve_hit(entry, entry + dir * (e / (100.0 * resistance)), false, dir, radius, e, blast)
+				if not grazed:
+					member.carve_hit(entry, entry + dir * (e / (100.0 * resistance)), false, dir, radius, e, blast)
 				b.alive = false
 				break
 			blast = 0.0

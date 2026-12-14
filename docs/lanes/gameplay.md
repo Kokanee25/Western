@@ -59,8 +59,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   keys can't be taken from a man yet; batwings untouched (none in the valley).
 - **Kicking doors in** (#1882, #1914, #1921; `DoorKick`, `WoodFracture`, `DoorSounds`, `WoodChips`; `doors.json` "kick"):
   restraint: kick 1 rattles, then one crack that grows, the door loosens; only the hold breaks (bar or keeper), the leaf
-  swings in whole, bangs, rebounds, settles. Camera beat in `PlayerShove`. Hitching rails crack under a kick. Open: Sean's
-  recordings (moves, settle, nails, chips silent); crates. Trap: the bridge's `wait` counts frames, not game time.
+  swings in whole, bangs, rebounds, settles. Camera beat in `PlayerShove`. Any wood (`WoodFracture.takes`: kit props, meta
+  `wood_cracks`) cracks by a kick, a man landing on it, a grazing shot (`blow`, `shot`). Open: Sean's recordings
+  (moves, settle, nails, chips silent); ChatGPT's card table v2 gets it as a kit prop. Trap: the bridge's `wait` counts frames, not game time.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.

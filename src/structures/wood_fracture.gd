@@ -51,6 +51,101 @@ static func can_crack(m: StructureMember) -> bool:
 	return m.size[f.x] >= 1.4 * m.size[f.y] and m.size[f.z] > 0.004
 
 
+## Whether `m` cracks by the blows and shots that reach it (#1921; Sean 2026-12-14: "control when it's
+## appropriate to use it"): wood that can crack, in a thing made to: every kit prop (furniture, crates:
+## a table brought in later gets it with nothing of its own), or a structure or member that asks (meta
+## `wood_cracks` true: a hitching rail; false keeps one out). A building's frame doesn't (its timber
+## breaks by its loads; its doors by DoorKick).
+static func takes(m: StructureMember) -> bool:
+	if not can_crack(m) or m.broken:
+		return false
+	if m.has_meta(&"wood_cracks"):
+		return bool(m.get_meta(&"wood_cracks"))
+	var s := m.get_parent()
+	if s == null:
+		return false
+	if s.has_meta(&"wood_cracks"):
+		return bool(s.get_meta(&"wood_cracks"))
+	return s is KitProp
+
+
+## A board thin enough to split its length (`split_t` m through it): a plank, a tabletop's board, a
+## crate's side; a rail or a post only cracks.
+static func board(m: StructureMember) -> bool:
+	return m.size[frame(m.size).z] <= _c("split_t", 0.045)
+
+
+## A blow on `m` short of breaking it (a kick, a man falling or thrown onto it: the same path):
+## `joules` of the `capacity` that would break it. Past `blow_from` of it the wood cracks along its
+## grain where it was struck, by `blow_worth` a share; past `blow_split` of it a board splits its length.
+## Chips and a split's sound where it tore; drawn on a worker. Returns `hit`'s answer, or {}.
+static func blow(m: StructureMember, at: Vector3, dir: Vector3, joules: float, capacity: float) -> Dictionary:
+	if not takes(m) or capacity <= 0.0:
+		return {}
+	var share := joules / capacity
+	if share < _c("blow_from", 0.3):
+		return {}
+	var r := hit(m, at, dir, share * _c("blow_worth", 1.8), 0, board(m) and share >= _c("blow_split", 0.8), false)
+	_after(m, at, dir, r, 2)
+	return r
+
+
+## How a ball meets `m` at `entry` going `dir` (world): (degrees off the face it came in on, degrees off
+## the grain along that face; 90 on an end).
+static func graze(m: StructureMember, entry: Vector3, dir: Vector3) -> Vector2:
+	var inv := m.global_transform.affine_inverse() if m.is_inside_tree() else m.transform.affine_inverse()
+	var lp := inv * entry
+	var ld := (inv.basis * dir).normalized()
+	var a := 0
+	var most := -1.0
+	for i in 3:
+		var r := absf(lp[i]) / maxf(m.size[i] * 0.5, 1e-4)
+		if r > most:
+			most = r
+			a = i
+	var off := rad_to_deg(asin(clampf(absf(ld[a]), 0.0, 1.0)))
+	var gx := frame(m.size).x
+	if a == gx:
+		return Vector2(off, 90.0)
+	var p := ld
+	p[a] = 0.0
+	var along := 90.0 if p.length() < 1e-4 else rad_to_deg(acos(clampf(absf(p[gx]) / p.length(), 0.0, 1.0)))
+	return Vector2(off, along)
+
+
+## A ball meeting `m` (Sean, 2026-12-14): square on it punches a hole (the voxel carve, the caller's);
+## at a grazing angle, within `graze_deg` of its face and `graze_along_deg` of its grain, it splits the
+## wood instead, a furrow torn along the grain and splinters thrown (a board split its length), worth
+## `graze_worth` and a sound kick a `graze_j` J it spent. True if it did (the caller carves nothing).
+static func shot(m: StructureMember, entry: Vector3, dir: Vector3, joules: float) -> bool:
+	if not takes(m) or dir.length() < 1e-4:
+		return false
+	var g := graze(m, entry, dir)
+	if g.x > _c("graze_deg", 20.0) or g.y > _c("graze_along_deg", 35.0):
+		return false
+	var r := hit(m, entry, dir, _c("graze_worth", 0.9) + joules / _c("graze_j", 400.0), 0, board(m), false)
+	_after(m, entry, dir, r, 4)
+	return not r.is_empty()
+
+
+## After a blow or a shot it took: drawn on a worker, chips where it tore, the split heard, saved.
+static func _after(m: StructureMember, at: Vector3, dir: Vector3, r: Dictionary, chips: int) -> void:
+	if r.is_empty():
+		return
+	redraw(m)
+	var s := m.get_parent() as Structure
+	if s:
+		s.mark_dirty(m.member_id)
+	if int(r.get("new", 0)) <= 0 or not m.is_inside_tree():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(m.member_id) ^ int(on(m).get("hits", 0))
+	var host: Node = s.get_parent() if s and s.get_parent() else m.get_parent()
+	WoodChips.spray(host, at, -dir if dir.length() > 0.01 else Vector3.UP, chips, rng, bool(r.get("through", false)), raw_material(m))
+	if GameAudio.enabled():
+		GameAudio.play(m, &"wood_split", at, {"volume_db": -8.0, "pitch": rng.randf_range(0.95, 1.2)})
+
+
 ## Its axes: x the grain (longest), y across it (the wider of the rest), z through it.
 static func frame(size: Vector3) -> Vector3i:
 	var la := 0
