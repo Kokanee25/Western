@@ -1,0 +1,7 @@
+key W 1.5
+turn 70
+screenshot r
+turn 70
+screenshot r2
+turn 70
+screenshot r3

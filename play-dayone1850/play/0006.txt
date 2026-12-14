@@ -1,0 +1,7 @@
+turn -10 20
+key W 1
+turn 0 -15
+screenshot near
+key E
+wait 2
+screenshot afterE3

@@ -1,0 +1,4 @@
+turn -25
+key W 2.5
+screenshot in1
+wait 1

@@ -1,0 +1,6 @@
+key S 0.5
+key E
+wait 1.5
+screenshot d
+key W 3
+screenshot out

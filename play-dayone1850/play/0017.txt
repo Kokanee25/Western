@@ -1,0 +1,7 @@
+turn -30
+screenshot l
+key W 1.5
+screenshot p
+turn 30
+key W 1.5
+screenshot back

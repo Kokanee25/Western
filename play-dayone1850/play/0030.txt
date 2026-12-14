@@ -1,0 +1,3 @@
+key Ctrl+T
+wait 0.3
+screenshot hold

@@ -1,0 +1,5 @@
+key Ctrl+T
+wait 0.5
+read screen
+turn -20
+screenshot look

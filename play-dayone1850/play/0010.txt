@@ -1,0 +1,4 @@
+key W 0.6
+turn 0 -10
+wait 0.3
+read screen

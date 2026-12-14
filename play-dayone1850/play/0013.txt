@@ -1,0 +1,4 @@
+wait 6
+screenshot after_card
+turn -90
+screenshot doc

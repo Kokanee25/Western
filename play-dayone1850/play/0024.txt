@@ -1,0 +1,8 @@
+turn -45
+key E
+wait 1
+key W 3
+key Ctrl+T
+wait 1
+read screen
+screenshot out

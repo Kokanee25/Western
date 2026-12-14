@@ -1,0 +1,5 @@
+key A 1.5
+hold run
+key W 10
+release run
+screenshot s2

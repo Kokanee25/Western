@@ -1,0 +1,8 @@
+turn -140
+key W 1.8
+wait 0.3
+read screen
+key E
+wait 1
+key W 1.5
+screenshot door

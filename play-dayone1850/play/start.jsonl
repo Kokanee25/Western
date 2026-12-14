@@ -1,0 +1,16 @@
+{"at": [536.31, -5.23, 121.99], "cmd": "goto sheriffs_horse", "facing": 0.0, "ok": true, "t": 2.12}
+{"arrived": true, "at": [531.23, -5.32, 127.11], "carrying": false, "cmd": "walk sheriff", "crouching": false, "facing": 207.0, "legs": 1, "ok": true, "slowed": "", "t": 5.13, "walked_m": 7.2}
+{"cmd": "wait 6", "ok": true, "t": 11.17}
+{"clear_to": ["head", "neck", "chest", "abdomen", "pelvis", "upper_arm_r", "upper_arm_l", "thigh_r", "thigh_l"], "cmd": "look sheriff", "facing": 169.0, "ok": true, "pitch": -68.6, "t": 11.43}
+{"cmd": "nod", "facing": 169.0, "ok": true, "pitch": -68.6, "t": 12.25}
+{"cmd": "wait 3", "ok": true, "t": 15.52}
+{"bleed_ml_s": [2.53, 0.78], "cmd": "tend sheriff 9", "held_s": 9.0, "ok": true, "part": "abdomen", "t": 25.33, "tended": "sheriff"}
+{"cmd": "release", "holding": [], "ok": true, "t": 25.85}
+{"cmd": "wait 2", "ok": true, "t": 28.37}
+{"action": "crouch_toggle", "cmd": "press crouch_toggle", "ok": true, "t": 29.2, "weapon": "revolver put away, 5 loaded, 24 on the belt, hammer down (you can't hold it: you haven't got one)"}
+{"arrived": true, "at": [536.55, -5.22, 121.74], "carrying": false, "cmd": "walk sheriffs_horse", "crouching": false, "facing": 45.0, "legs": 1, "ok": true, "slowed": "", "t": 32.52, "walked_m": 7.6}
+{"cmd": "key E", "key": "E", "ok": true, "t": 34.12}
+{"cmd": "wait 14", "ok": true, "t": 48.53}
+{"cmd": "turn 0 60", "facing": 16.0, "ok": true, "pitch": -11.9, "t": 48.97}
+{"answer": "nod", "asked": true, "band": "clear", "bleed_ml_s": 0.73, "blood_loss": 0.092, "by_horse": false, "by_wound": false, "care": "good", "carried_in": false, "cmd": "moment_result", "conscious": true, "done": false, "found": true, "handed_in": false, "horse_at": [-20.8, 7.1], "knocks": 0, "left": false, "loss_at_doctor": 0.092, "moment": "the_sheriff", "ok": true, "packed": true, "pressed_s": 8.98, "pressing": false, "sheriff_at": [75.7, -0.2, -5.1], "state": "doctor", "story": {"cue.horse": true, "cue.shot": true, "known.harlan_homestead": true, "known.town": true, "note._told": true, "note.home": true, "note.road": true, "sheriff.answer": "nod", "sheriff.blood_loss": 0.092, "sheriff.care": "good", "sheriff.morning": true, "sheriff.packed": true, "sheriff.shook": false, "sheriff.shot": true}, "t": 49.3, "taken": true, "taken_in_by": "", "timeline": [[16.12, "sheriff: Christ! That's it. Keep on it."], [22.12, "packed and bound"], [22.12, "shown: That'll hold. My horse is yonder. Get me up on him."], [22.12, "sheriff: That'll hold. My horse is yonder. Get me up on him."], [22.12, "shown: Packed and bound. E by his horse to take him in, or tap E by him to carry him"], [32.9, "taken in: 484 m, 433 s"], [32.9, "card: You get him up across his saddle and lead his horse down the East Road into town.\nIt's 7 minutes on foot."], [41.17, "fact sheriff.care = good"], [41.17, "fact sheriff.blood_loss = 0.092"], [41.17, "fact sheriff.packed = true"], [41.17, "fact sheriff.answer = nod"], [41.17, "fact sheriff.shook = false"]], "trip_m": 484.0, "trip_s": 433.0, "you_to_him_m": 2.4, "you_to_horse_m": 95.5}
+{"cmd": "pause on", "ok": true, "paused": true, "screen_t": 49.72, "t": 49.75}

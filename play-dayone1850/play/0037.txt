@@ -1,0 +1,5 @@
+key S 1.5
+key D 1.5
+key Space
+key W 2
+screenshot a

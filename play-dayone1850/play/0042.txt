@@ -1,0 +1,4 @@
+turn 180 40
+screenshot a
+wait 1
+read screen

@@ -1,0 +1,2 @@
+turn 150 10
+screenshot a

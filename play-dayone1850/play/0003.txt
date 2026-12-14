@@ -1,0 +1,4 @@
+key J
+turn 20 -30
+wait 2
+screenshot look

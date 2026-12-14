@@ -1,0 +1,4 @@
+turn 180
+screenshot b
+turn 60
+screenshot c

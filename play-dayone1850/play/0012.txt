@@ -1,0 +1,6 @@
+turn 180
+wait 2
+screenshot back
+turn 90
+wait 1
+screenshot right

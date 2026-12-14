@@ -1,0 +1,8 @@
+key Ctrl+T
+wait 0.3
+read screen
+key D 1
+hold run
+key W 6
+release run
+screenshot s

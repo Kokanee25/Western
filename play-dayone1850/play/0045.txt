@@ -1,0 +1,7 @@
+wait 3
+key Space
+wait 1
+key J
+wait 1
+screenshot nb
+key J
