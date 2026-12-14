@@ -126,6 +126,7 @@ static func clear_world() -> void:
 	Blood._dry_owed = 0.0
 	GunSmoke._clouds.clear()
 	StructureMember._chips.clear()
+	WoodChips.clear()  # (#1921: a kicked door's chips, pooled)
 	GlassProp._shards.clear()
 	# What men and props keep between them, by line, frame or building (review #1582 item 12, #1584):
 	# a line said before the reset isn't still too fresh to say after it, no freed prop or building

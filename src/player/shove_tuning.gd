@@ -75,7 +75,7 @@ extends Resource
 @export_group("Feel")
 ## The kick felt from your eyes (#1882): leaned back on the wind-up (m back, m up, degrees up), the
 ## lunge into it (m forward standing, more by m a m/s of your own way along it, at most), the dip.
-@export var windup_back := 0.05
+@export var windup_back := 0.07
 @export var windup_up := 0.03
 @export var windup_tip := 3.0
 ## ... and the view drops this far (degrees) on the wind-up to watch the knee come up (#1914).
@@ -83,7 +83,7 @@ extends Resource
 @export var lunge := 0.24
 @export var lunge_per_mps := 0.045
 @export var lunge_most := 0.42
-@export var lunge_dip := 0.05
+@export var lunge_dip := 0.07
 ## On contact: held this long (s, the kick's own motion only: the world goes on), more the harder it
 ## stopped you; the view jarred back (m) and shaken (degrees) by how hard; a pad's rumble.
 ## (#1914: 45-55 ms, one a kick.)
@@ -91,6 +91,18 @@ extends Resource
 @export var hit_stop_hard := 0.01
 @export var jar_back := 0.09
 @export var shake_deg := 1.6
+## The camera's beat at the contact (#1921 phase 4; Sean, 2026-12-14: "more convincing body weight"): the jar
+## springs back at `jar_hz` with `jar_damping` (under 1: a small rebound forward, then a damped return); the
+## head nods down (deg/s on its spring, by how hard) as the boot stops and the body comes on over it, and
+## sinks (m/s) as your weight comes down onto the planted leg. A door that gives way lurches you on (m/s
+## forward, deg/s down) after it. Never the eye into what you kicked (the lunge's room), and the jolts by the
+## comfort setting `view_kick`.
+@export var jar_hz := 4.5
+@export var jar_damping := 0.5
+@export var contact_nod := 70.0
+@export var contact_sink := 0.55
+@export var give_lurch := 1.6
+@export var give_nod := 60.0
 @export var rumble := 0.8
 ## After: a half step back off something solid (m/s), a stumble on into a kick at nothing (m/s,
 ## degrees of roll), and from a run the lunge carries you on a step (m/s, a share of your way).

@@ -375,3 +375,44 @@ func test_the_drive_is_fastest_at_the_contact() -> void:
 			"the brief's beat: wind-up 0.28, contact 0.365, done 0.82")
 	var stop := tu.hit_stop + tu.hit_stop_hard
 	check(tu.hit_stop >= 0.045 - 1e-4 and stop <= 0.055 + 1e-4, "the hit-stop 45-55 ms (%.0f-%.0f)" % [tu.hit_stop * 1000.0, stop * 1000.0])
+
+
+## The camera's beat after the contact (#1921 phase 4): the jar back off it, a small rebound, a nod down
+## and your weight sinking onto the planted leg, all back to nothing by the end; never the eye into the
+## wall; the jolts by the comfort setting `view_kick` (0: none of them).
+func test_the_contact_jars_nods_rebounds_and_settles() -> void:
+	var was := Settings.view_kick
+	var seen := {}
+	for vk in [1.0, 0.0]:
+		Settings.view_kick = vk
+		await _player()
+		_box(Vector3(4, 3, 0.3), Vector3(0, 1.5, -1.05))
+		player.shove.wants = &"kick"
+		var r := {"nod": 0.0, "sink": 0.0, "back": 0.0, "rebound": 0.0, "eye": 99.0}
+		var after := false
+		for i in 120:
+			await physics_frames(1)
+			var s := player.shove
+			if s.phase() == &"contact":
+				after = true
+			if after:
+				r.nod = minf(r.nod, s._nod.x)
+				r.sink = minf(r.sink, s._sink.x)
+				r.back = maxf(r.back, s._jar.x)
+				if r.back > 0.0:
+					r.rebound = minf(r.rebound, s._jar.x)
+			r.eye = minf(r.eye, player.camera.global_position.z + 0.9)
+		r.end = Vector3(player.shove._nod.x, player.shove._sink.x, player.shove._jar.x).length()
+		seen[vk] = r
+		print("  view_kick %.0f: %s" % [vk, r])
+		player.queue_free()
+		await physics_frames(2)
+	Settings.view_kick = was
+	var on: Dictionary = seen[1.0]
+	var off: Dictionary = seen[0.0]
+	check(on.back > 0.005 and on.nod < -0.5 and on.sink < -0.005, "jarred back, a nod down, the weight sinks: %s" % [on])
+	check(on.rebound < 0.0 and -on.rebound < on.back * 0.5, "a small rebound past rest (%.3f of %.3f m)" % [on.rebound, on.back])
+	check(on.end < 0.002, "all settled by the end (%.4f)" % on.end)
+	check(on.eye > 0.05, "the eye never into the wall (%.2f m off its face)" % on.eye)
+	check(absf(off.nod) < 0.001 and absf(off.sink) < 0.001 and off.back < 0.001, "View kick 0: no jolt (%s)" % [off])
+
