@@ -47,8 +47,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Saloon B, the corner saloon** (#772, #886; `saloon_b/` README, `test_building_saloon_b.gd`): 6,937 members (#1644); valley
   bodies near Jolt's 32,768. Open with Sean: the roof; the cellar in the valley
   (#695). Traps: RECIPE "A two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short.
-  **Walked and re-planned** (#1880, `saloon_b/walk/` README): 16 numbered problems; plans A/B/C wait on Sean (#1912, pick A:
-  the stage down on the bar room's back wall). No dressing until he picks; then build and test it to the end (as #1897). S5 (#1030) waits.
+  **Walked and re-planned** (#1880, `saloon_b/walk/` README): Sean picked A2 (#1912: the stage down, a change room, the card
+  room upstairs, the open stair under the gallery's rail). Next: build and walk it (#1917). S5 (#1030) waits.
   **At night** (#1768, #1786; README "At night"): pools round the lamps (`light.lamps`), the three hung lamps over the card
   tables shaded in two passes (`OilLamp.shadow_halves`), the walls' at a third reaching 3 m, the gallery one pool. Traps: the
   corner doors' two lamps light the barkeep's hail (`SightLight`, test_saloon_room): no dimmer than 0.8. Over budget: #1799.
