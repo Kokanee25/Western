@@ -1,0 +1,87 @@
+# #1921: Kett's door in the valley, kicked in with restraint (phase 2), the camera's beat (phase 4), the sound
+# layers (phase 5). A: the first kick at normal speed from your eyes (a rattle, no crack). B: the second at a
+# quarter speed (one small crack). C: the third from beside at a quarter speed (the boot meeting the planks).
+# D: the damage close. E: kicked till the hold goes, from beside at half speed: the bar's snap (or its bracket),
+# the leaf swinging in whole, its bang, the rebound and the settle. Each slow kick re-stands first (the bridge's
+# waits count frames, not game time: at `slow 0.25` a `wait 1.4` is 0.35 s of the kick). `read frame` after
+# the kicks for the frame's numbers. (The doorway is x -443.45 to -442.55, its face z 2022.5.)
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley,--mission=no_justice_cabin
+wait 3
+walk -443.0 2021.45
+look -443.0 87.25 2023
+wait 1.5
+screenshot $OUT/a0_the_door.png
+kick
+wait 0.4
+read frame
+wait 1.6
+screenshot $OUT/a1_first_kick.png
+walk -443.0 2021.45
+look -443.0 87.25 2023
+wait 1
+slow 0.25
+wait 0.3
+kick
+wait 6
+slow 1
+screenshot $OUT/b2_second_quarter_speed.png
+walk -443.0 2021.45
+look -443.0 87.25 2023
+wait 1
+camera -442.05 87.05 2021.85 -443.0 87.0 2022.45 55
+wait 0.8
+slow 0.25
+kick
+wait 6
+slow 1
+screenshot $OUT/c3_third_from_beside.png
+wait 0.5
+camera -443.0 87.3 2021.85 -443.0 87.2 2022.5 50
+wait 2.5
+screenshot $OUT/d3_the_damage_close.png
+camera -442.95 87.15 2022.2 -442.95 87.1 2022.5 40
+wait 2.5
+screenshot $OUT/d3_macro.png
+camera player
+walk -443.0 2021.45
+look -443.0 87.25 2023
+wait 1
+kick
+wait 0.4
+read frame
+wait 2
+screenshot $OUT/e4_fourth.png
+walk -443.0 2021.45
+look -443.0 87.25 2023
+wait 1
+camera -441.6 87.55 2020.9 -443.0 87.0 2023.2 60
+wait 0.8
+slow 0.5
+kick
+wait 0.2
+read frame
+wait 5
+slow 1
+screenshot $OUT/e5_fifth.png
+camera player
+walk -443.0 2021.45
+look -443.0 87.25 2023
+wait 1
+camera -441.6 87.55 2020.9 -443.0 87.0 2023.2 60
+wait 0.8
+slow 0.5
+kick
+wait 0.2
+read frame
+wait 5
+slow 1
+screenshot $OUT/e6_sixth.png
+camera -443.0 87.6 2020.6 -443.0 86.9 2023.5 60
+wait 2.5
+screenshot $OUT/e7_the_break_wide.png
+camera player
+look -443.0 87.0 2023.5
+wait 2
+screenshot $OUT/e8_through_it.png
+@stop
+@encode $OUT/frames $OUT/door_kick_1921b.mp4 30

@@ -18,7 +18,7 @@ ACTION [S]` (`why` when it does nothing), `hold`/`release`, `tend [PERSON] [S]` 
 `time H`, `clock SCALE|off`, `wear_debug N` (the buildings' wear layers in false colour, #1631: 0 off, 1 all), `smoke [X Y Z]` (each burning building's smoke field, or how thick
 it is at a point), `set`/`get ADDRESS` (a look value: `settings.mosaic`,
 `global.min_square_px`, `env.glow_intensity`, `day.exposure_night`, `hour`; `LookPreset`), `preset
-FILE`, `spawn outlaw|townsman X Y Z`, `gang`, `fight [NAME]`, `dynamite X Y Z [FUSE]`, `ignite [X Y
+FILE`, `spawn outlaw|townsman X Y Z`, `fall X Y Z [SPEED] [YAW]` (a limp man thrown down there, #1921), `gang`, `fight [NAME]`, `dynamite X Y Z [FUSE]`, `ignite [X Y
 Z]`, `read frame|player|people|look|places|counts|all` (people: `arrested` following|waiting), `read screen [N]` (only what a player can read now, ScreenText: each card, prompt, subtitle, HUD line with how long it's been up; words in the world in view; the last N gone with `up_s`, `short`, `overlapped`), `pause [on|off]` (the tree stood still; `read screen`'s clock stops), `events [N]`, `world [town|valley]` (which world; with a name it answers and the scene reloads in
 that world, and `bridge.py` waits for the new bridge and goes on), `story [clear]` (the story's facts,
 StoryState), `nod`/`shake` (your head, by the view: HeadGesture), `glove MAN [toss_to X Y Z]` (a Studio man

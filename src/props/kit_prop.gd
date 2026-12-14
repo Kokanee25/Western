@@ -922,6 +922,10 @@ func take_blow(m: StructureMember, at: Vector3, impulse: Vector3, blow_mass := 8
 			take_blow(next[0], next[1], impulse.normalized() * sqrt(2.0 * left_j / blow_mass) * blow_mass, blow_mass)
 			return result
 		big_m = mass() + load_kg
+	else:
+		# Short of breaking it, the blow stays in the wood as cracks along its grain, a board split (#1921:
+		# WoodFracture.blow, a kick's and a man landing on it the same).
+		WoodFracture.blow(m, at, impulse.normalized(), to_wood, toughness_of(m))
 	# From below (a knee coming up under a card table's rim as its man goes over backwards off his
 	# kicked chair, #1248): it lifts that side about its far feet against its weight, and drops back
 	# on them unless it's lifted over. The level part is the slope of what was struck from under (the

@@ -136,7 +136,7 @@ func test_the_kicked_door_falls_as_flat_planks() -> void:
 		await physics_frames(2)
 	DoorKick.play_seed = 0
 	print("  pieces %d; highest in the lane %.3f m, anywhere %.3f m above the floor" % [pieces, worst, worst_any])
-	check(pieces >= 2, "the bar and the planks that went, in their pieces (%d)" % pieces)
+	check(pieces >= 1, "the bar, snapped or whole (#1921: only the hold breaks, the leaf swings in whole) (%d)" % pieces)
 	check(worst < 0.45, "every piece in the lane lies under a man's knee: nothing he must climb (%.2f m)" % worst)
 	check(worst_any < 1.0, "none stands up anywhere (%.2f m)" % worst_any)
 
