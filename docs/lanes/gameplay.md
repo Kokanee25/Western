@@ -13,22 +13,23 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   under the crosshair; the doctor leads at your pace. Open: Earl laid on the floor, not "on the table"; carry.street,
   morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
-  **The night after (#1527, #1528):** `NoLawMurder.night_over` at dawn or a sleep lets the table and its men go.
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
   the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00). Lines PROPOSED. Open: the trio's
   banjo has no man; the dancer (stretch).
 - **The scripts' lines (#1060):** callbacks gated on facts. Left: `docs/scripts/CHANGES.md` (parts 8-9 wait on #1385).
 - **The direction pass** (#1874, `docs/scripts/direction.md`, Script OK #1915): every beat's line in its owner, said
   again on a stall (`Stalls`, `Act.again`); the town's word (`TownDirection`: the foreman's man at dusk, the doctor at
-  sundown, the barkeep closing). #1850's DayOne owns 1.8-1.9 and the errands. Open: the stand-off (#1887); 6.13's walk
-  to the horses (#1876). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
+  sundown, the barkeep closing). #1850's DayOne owns 1.8-1.9 and the errands. Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`); a quit man's
-  death is kept (#1865); the shack's door prompt says where (`door_where`). Open: the hideout fight's hard (C8); the
-  ride cards' 5 s under #1845's rule; HUD prompts ("E: sit down") write over story prompts; words PROPOSED.
+  death is kept (#1865). **The arrest** (#1876, `test_no_justice_arrest.gd`): bound in the storeroom Kett's led out
+  (`store_way`, `OutlawBrain.lead_through`); taken, the walk to the gang's picket line (`horses`), then the ride's card;
+  Joe dressed gets up `joe_up_s` on (`Physiology.brace`). Open: the hideout fight's hard (C8); HUD prompts ("E: sit
+  down") write over story prompts; a bound Kett can't be put on a horse (the card); words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
-- **The law's verbs** (#1433, `TownLaw`): lines PROPOSED.
+- **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
+  prisoner (meta `no_let_go`). Lines PROPOSED.
 - **Small happenings** (#993, `TownHappenings`; LAYOUT "src/people"): a dispute and a minor theft, at most two an
   evening; lines PROPOSED. Open: `goods` only by day, untried in the valley; no townsman resists the deputy.
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10.
@@ -66,7 +67,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
-- **Stairs** (#1733, `test_stairs_walk.gd`): boxed-in stairs open (#1752).
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
@@ -75,8 +75,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
-- **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold.
-- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`.
+- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. Stairs: #1733; warm-up: #1624.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 

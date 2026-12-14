@@ -365,7 +365,7 @@ func test_whole_to_the_arrest() -> void:
 	# (#1876) Taken: out of the shack and down to their horses, Kett walking bound behind you.
 	var to_horses := await wait_until(func() -> bool: return c.state == &"horses", _frames(20))
 	check(to_horses, "Joe says where: the horses (%s)" % c.result())
-	for xz: Array in [[1.35, 6.05], [1.15, 5.35], [1.15, 4.6], [1.3, 3.0], [1.35, 1.3], [2.1, 0.35], [2.1, -0.8]]:
+	for xz: Array in [[1.15, 4.6], [1.3, 3.0], [1.35, 1.3], [2.1, 0.35], [2.1, -0.8]]:
 		await _walk_to(c._local(xz), 0.4, 20.0)
 	var line_at := c.horses_near(p.global_position)
 	await _walk_to(line_at + (p.global_position - line_at).normalized() * 3.0, 0.6, 90.0, func() -> bool: return c.state != &"horses")

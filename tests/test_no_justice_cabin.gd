@@ -173,8 +173,8 @@ func test_the_nod_and_the_arrest_to_the_jail() -> void:
 	check(m.kett_brain != null and m.kett_brain.mood == OutlawBrain.Mood.SURRENDERED, "Kett's given up to the law (%s)" % m.result())
 	var thanks := await wait_until(func() -> bool: return _lines_of("kett").has("Bless you, Deputy. Bless you. I always did say a town wants law. I'll come quiet as a lamb."), 60 * 10)
 	check(thanks, "his relief (%s)" % m.result())
-	# G by him.
-	_put(m.kett.global_position + (m.joe.global_position - m.kett.global_position).normalized() * 0.9, m.kett.global_position + Vector3.UP * 1.0)
+	# G by him (from the room's side of the storeroom's door: #1876).
+	_put(m._store_door(0.9), m.kett.global_position + Vector3.UP * 1.0)
 	p.wounds._arrest(m.kett)
 	await physics_frames(3)
 	check(m.kett_brain.arrested_by == p, "bound (%s)" % m.result())
@@ -184,7 +184,7 @@ func test_the_nod_and_the_arrest_to_the_jail() -> void:
 	var line_at := m.horses_near(p.global_position)
 	var near := line_at + (m.hideout._shack_door(1.0) - line_at).normalized() * 3.0
 	near.y = NoJusticeHideout._ground(near.x, near.z)
-	for to: Vector3 in [m._local([1.35, 6.05]), m._local([1.15, 5.35]), m._local([1.15, 4.6]), m._local([1.3, 3.0]), m._local([1.35, 1.3]), m._local([2.1, 0.35]), m._local([2.1, -0.8]), near]:
+	for to: Vector3 in [m._local([1.15, 4.4]), m._local([1.3, 3.0]), m._local([1.35, 1.3]), m._local([2.1, 0.35]), m._local([2.1, -0.8]), near]:
 		for i in 200:
 			var d := to - p.global_position
 			d.y = 0.0
