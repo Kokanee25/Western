@@ -139,6 +139,8 @@ func refuses_you(ids: Array) -> Array:
 
 ## The town drunk (TownDrunk, #1312) and his notes about town (DrunkNotes).
 var drunk: TownDrunk
+## Day 1's supply run (DayOne, #1850).
+var day_one: DayOne
 var notes: DrunkNotes
 ## The card game at the set's table (CardGame, #766).
 var cards: CardGame
@@ -313,6 +315,10 @@ func _ready() -> void:
 		drunk = TownDrunk.new(self, data.drunk)
 		notes = DrunkNotes.new(self)
 		add_child(notes)
+	# Day 1's supply run (#1850): the errands, the approaches, the barber's door.
+	if FileAccess.file_exists(DayOne.DATA):
+		day_one = DayOne.new(self)
+		add_child(day_one)
 	var mpath := "res://config/moments/%s.json" % MURDER
 	if FileAccess.file_exists(mpath):
 		_murder_data = JSON.parse_string(FileAccess.get_file_as_string(mpath))

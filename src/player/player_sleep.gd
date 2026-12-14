@@ -17,6 +17,8 @@ extends Node
 ## In the group `claims_use`, so E at a bed isn't a shove.
 
 signal slept(result: Dictionary)
+## Time let pass awake (pass_time): how long and why (&"wait", &"bath").
+signal passed(hours: float, why: StringName)
 
 var player: Player
 ## The save slot a sleep writes (the title card's Continue reads it).
@@ -52,6 +54,14 @@ var _shot_at := -INF
 var _near: Node3D
 var _told_ago := INF
 const TOLD_GAP := 8.0
+## Z sat (#1850): by day the time goes to this hour (the evening: the card game's on from 19:30, the
+## notebook's `tonight`); from WAIT_FROM_H. Evening or night, an hour.
+const EVENING_H := 19.5
+const WAIT_FROM_H := 5.0
+var _line: Label
+## The last line shown over the dark (pass_time's `during`), for the tests.
+var last_line := ""
+var _sat_told_day := -1
 const LOOK_EVERY := 0.25
 var _look_t := 0.0
 var _layer: CanvasLayer
@@ -167,6 +177,7 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	if player == null or sleeping:
 		return
+	_wait_step()
 	var pressed := player.input_enabled and Input.is_action_just_pressed(&"interact")
 	# Looked for a few times a second (and on E), not every tick.
 	_look_t -= delta
@@ -184,6 +195,21 @@ func _physics_process(delta: float) -> void:
 			player.wounds.say("E: sleep till morning (saves the game)", 2.0)
 	if here != null and pressed:
 		sleep(here)
+
+
+## Sat in a chair (#1850): Z lets the time pass; said once a day as you sit, when it could.
+func _wait_step() -> void:
+	if player.seat == null or not player.seat.seated():
+		return
+	if InputMap.has_action(&"pass_time") and player.input_enabled and Input.is_action_just_pressed(&"pass_time"):
+		pass_time_from_seat()
+		return
+	if player.seat.last != &"sat" or player.wounds == null:
+		return
+	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	if clock and clock.day != _sat_told_day and hours_to_pass(clock.time_of_day) > 0.0 and why_not_wait() == "":
+		if player.wounds.hint("Z: let the time pass till evening", 3.0):
+			_sat_told_day = clock.day
 
 
 ## Hours from `hour` to the next wake (at least LEAST_HOURS).
@@ -267,6 +293,106 @@ func sleep(bed: Node3D = null) -> bool:
 		player.wounds.say(line, 4.0)
 	slept.emit(last)
 	return true
+
+
+## Time let pass awake (#1850): sat in a chair, Z lets the day go by till evening (`pass_time_from_seat`);
+## the barber's bath an hour (DayOne). The screen dark, `during` shown a line at a time over it (what you
+## hear meanwhile), the clock on `hours` (the town placed by its day, as a sleep's), no save; you're where
+## you were, sat or stood. False if a sleep or another pass is under way.
+func pass_time(hours: float, why: StringName, during: Array = [], line_s := 3.4) -> bool:
+	if sleeping or hours <= 0.0:
+		return false
+	sleeping = true
+	var stood := player.global_transform
+	var was_input := player.input_enabled
+	player.input_enabled = false
+	player.velocity = Vector3.ZERO
+	await _fade(1.0)
+	for line: Variant in during:
+		_show_line(String(line))
+		var w := 0.0
+		while w < line_s:
+			await player.get_tree().process_frame
+			w += player.get_process_delta_time()
+	_show_line("")
+	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	if clock:
+		clock.pass_hours(hours)
+		clock.apply_visuals()
+	Events.hours_passed.emit(hours, why)
+	var folk := player.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	if folk:
+		folk._look = 0.0
+	for i in DARK_FRAMES:
+		player.global_transform = stood
+		player.velocity = Vector3.ZERO
+		await player.get_tree().physics_frame
+	player.global_transform = stood
+	player.velocity = Vector3.ZERO
+	await _fade(0.0)
+	player.input_enabled = was_input
+	sleeping = false
+	passed.emit(hours, why)
+	return true
+
+
+## Hours from `hour` to the evening (EVENING_H); 0 if it's evening or night already (the time's let
+## pass only by day: never over the card table, the murder's hour or a sleep's night).
+static func hours_to_pass(hour: float) -> float:
+	if hour >= WAIT_FROM_H and hour < EVENING_H - 0.25:
+		return EVENING_H - hour
+	return 0.0
+
+
+## Why the time can't be let pass now ("" if it can): sat, and nothing going on (as a sleep's).
+func why_not_wait() -> String:
+	if player == null or player.seat == null or not player.seat.seated():
+		return "Sit down first."
+	if not player.seat.holds.is_empty():
+		return "Not now."
+	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	if clock and hours_to_pass(clock.time_of_day) <= 0.0:
+		return "It's evening already."
+	if player.wounds and player.wounds.physiology.total_bleed_rate() > 0.01:
+		return "You're bleeding."
+	if _t - _shot_at < SHOT_S:
+		return "Not with shooting this close."
+	if _hostile_near() != "":
+		return "Not now."
+	for m: Node in player.get_tree().get_nodes_in_group(&"moment"):
+		if m is Moment and not (m as Moment).done and m.is_inside_tree():
+			return "Not now: there's something going on."
+	return ""
+
+
+## Z sat in a chair: the time let pass (till evening by day, else an hour). False with the reason said.
+func pass_time_from_seat() -> bool:
+	refused = why_not_wait()
+	if refused != "":
+		if player.wounds:
+			player.wounds.say(refused, 2.0)
+		return false
+	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	var h := hours_to_pass(clock.time_of_day if clock else 12.0)
+	var ok: bool = await pass_time(h, &"wait")
+	if ok and player.wounds and clock:
+		player.wounds.say("You let the time go by. %s." % clock.get_clock_text(), 3.0)
+	return ok
+
+
+func _show_line(text: String) -> void:
+	if _line == null:
+		_line = Label.new()
+		_line.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_line.add_theme_font_size_override(&"font_size", 22)
+		_line.add_theme_color_override(&"font_color", Color(0.86, 0.82, 0.74))
+		_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_layer.add_child(_line)
+	_line.text = text
+	last_line = text
 
 
 ## The screen to black (1) or back (0) over FADE_S.

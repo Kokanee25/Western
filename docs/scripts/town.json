@@ -23594,6 +23594,307 @@
      "takes": []
     }
    ]
+  },
+  {
+   "id": "day_one",
+   "title": "Day 1: the supply run",
+   "when": "Day 1, from the sheriff brought in till the night's murder; the paper the morning after",
+   "built": true,
+   "reads": "TownDrunk (`jibe`: his first meeting with Harlan, before the badge) and FolkDayBook._talk_step (`pass`: the street staring; the Clarion's morning). The talks, the approaches and the barber are DayOne's (config/day_one.json).",
+   "setting": "Sean, 2026-12-11 (#1850): Harlan's monthly supply run. Nobody knows his name; some get it wrong (R11: never said right). The drunk clocks him as Army at once and starts his insults. What he told the editor is in the morning's paper.",
+   "lines": [
+    {
+     "id": "drunk.hermit",
+     "speaker": "town_drunk",
+     "trigger": "The first time he lays eyes on Harlan (day 1, before the badge): always his first",
+     "when": "once for good",
+     "if": {
+      "on": "jibe",
+      "fact": {
+       "sheriff.care": "*",
+       "!nolaw.deputy": true,
+       "!nolaw.murder": true
+      },
+      "once": "ever"
+     },
+     "condition": "",
+     "delivery": "Loud, for the whole walk, raising his glass at him.",
+     "words": [
+      {
+       "text": "The hermit's come down off his hill. Lock up your daughters and your conversation.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-14 (#1850)",
+     "who": "town_drunk",
+     "place": "street",
+     "tag": "proud",
+     "strength": 0.7
+    },
+    {
+     "id": "drunk.army",
+     "speaker": "town_drunk",
+     "trigger": "Another meeting on day 1, before the badge",
+     "when": "once a day",
+     "if": {
+      "on": "jibe",
+      "fact": {
+       "sheriff.care": "*",
+       "!nolaw.deputy": true,
+       "!nolaw.murder": true
+      }
+     },
+     "condition": "",
+     "delivery": "Squinting at him, then a bad salute.",
+     "words": [
+      {
+       "text": "Look at him stand. That's Army, that is: back like a ramrod and a face like a court-martial. What were you, son? Don't tell me. Commissary. You've the look of a man who counted beans and found one short.",
+       "status": "new"
+      },
+      {
+       "text": "I know that walk. Army walks like it's owed money. You were a sergeant, or I'm a Methodist.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-14 (#1850)",
+     "who": "town_drunk",
+     "place": "street",
+     "tag": "proud",
+     "strength": 0.6
+    },
+    {
+     "id": "drunk.lamp_oil",
+     "speaker": "town_drunk",
+     "trigger": "Another meeting on day 1, before the badge",
+     "when": "once a day",
+     "if": {
+      "on": "jibe",
+      "fact": {
+       "sheriff.care": "*",
+       "!nolaw.deputy": true,
+       "!nolaw.murder": true
+      }
+     },
+     "condition": "",
+     "delivery": "To the street, confidential, too loud.",
+     "words": [
+      {
+       "text": "Once a month he comes down for coffee and lamp oil. Lamp oil! What's a man alone up there want with light? Reading his letters from nobody.",
+       "status": "new"
+      },
+      {
+       "text": "Comes to town once a month, buys his flour, speaks to no one, goes home. A confirmed bachelor of the old school, gentlemen. Very old school.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-14 (#1850)",
+     "who": "town_drunk",
+     "place": "street",
+     "tag": "proud",
+     "strength": 0.5
+    },
+    {
+     "id": "drunk.carried",
+     "speaker": "town_drunk",
+     "trigger": "Day 1, the sheriff brought in alive, before the badge",
+     "when": "once a day",
+     "if": {
+      "on": "jibe",
+      "fact": {
+       "sheriff.care": [
+        "good",
+        "poor"
+       ],
+       "!nolaw.deputy": true,
+       "!nolaw.murder": true
+      }
+     },
+     "condition": "",
+     "delivery": "Almost kindly, which he covers at once.",
+     "words": [
+      {
+       "text": "Carried the sheriff in, they say. First thing in a month you've brought to town that wasn't flour. Don't let it go to your head; there's nothing up there to stop it.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-14 (#1850)",
+     "who": "town_drunk",
+     "place": "street",
+     "tag": "proud",
+     "strength": 0.6
+    },
+    {
+     "id": "stare.him",
+     "speaker": "townsman",
+     "trigger": "Harlan passes on day 1, the sheriff brought in",
+     "when": "once a day",
+     "if": {
+      "on": "pass",
+      "fact": {
+       "sheriff.care": [
+        "good",
+        "poor"
+       ],
+       "!nolaw.murder": true,
+       "!nolaw.morning": true
+      }
+     },
+     "condition": "",
+     "delivery": "Not to him: to whoever's beside him, not quite low enough.",
+     "words": [
+      {
+       "text": "That's him. The one brought the sheriff in.",
+       "status": "new"
+      },
+      {
+       "text": "Him, there. Carried the sheriff clear into Doc's, I heard.",
+       "status": "new"
+      },
+      {
+       "text": "That's the fella. Found the sheriff on the East Road.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-14 (#1850)"
+    },
+    {
+     "id": "stare.wrong_name",
+     "speaker": "townsman",
+     "trigger": "Harlan passes on day 1, the sheriff brought in: a man trying to place him",
+     "when": "once a day",
+     "if": {
+      "on": "pass",
+      "fact": {
+       "sheriff.care": [
+        "good",
+        "poor"
+       ],
+       "!nolaw.murder": true,
+       "!nolaw.morning": true
+      }
+     },
+     "condition": "",
+     "delivery": "Friendly, wrong, sure of himself.",
+     "words": [
+      {
+       "text": "Afternoon, Mr. Haskins. It is Haskins? From up the creek.",
+       "status": "new"
+      },
+      {
+       "text": "Hollister, ain't it? Your place is up past the ford.",
+       "status": "new"
+      },
+      {
+       "text": "You're the Swede's brother. No? Well, you've the look.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-14 (#1850)"
+    },
+    {
+     "id": "stare.left",
+     "speaker": "townsman",
+     "trigger": "Harlan passes on day 1, having left the sheriff in the road",
+     "when": "once a day",
+     "if": {
+      "on": "pass",
+      "fact": {
+       "sheriff.care": "left him",
+       "!nolaw.murder": true,
+       "!nolaw.morning": true
+      }
+     },
+     "condition": "",
+     "delivery": "Low, to the man beside him, watching Harlan.",
+     "words": [
+      {
+       "text": "That's the one walked on past him, they say. Left him lying in the road.",
+       "status": "new"
+      },
+      {
+       "text": "Him. Freighter found the sheriff after he'd gone by.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-14 (#1850)"
+    },
+    {
+     "id": "paper.told",
+     "speaker": "townsman",
+     "trigger": "The morning after: the Clarion has what Harlan nodded to",
+     "when": "once a day",
+     "if": {
+      "on": "pass",
+      "fact": {
+       "nolaw.morning": true,
+       "day1.editor": "told"
+      }
+     },
+     "condition": "",
+     "delivery": "Holding up the paper, tapping it.",
+     "words": [
+      {
+       "text": "You're in the Clarion. 'A homesteader of this valley, who would give his name to no one.' That's you to the life.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-14 (#1850)"
+    },
+    {
+     "id": "paper.named",
+     "speaker": "townsman",
+     "trigger": "The morning after: the Clarion says the sheriff named his man to Harlan (he nodded to it)",
+     "when": "once a day",
+     "if": {
+      "on": "pass",
+      "fact": {
+       "nolaw.morning": true,
+       "day1.editor": "named"
+      }
+     },
+     "condition": "",
+     "delivery": "Quiet, looking up and down the street first.",
+     "words": [
+      {
+       "text": "Paper says the sheriff named the man that shot him. To you. Half the town wants to know who, and the other half's afraid you'll say.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-14 (#1850)"
+    },
+    {
+     "id": "paper.nothing",
+     "speaker": "townsman",
+     "trigger": "The morning after: Harlan told the editor nothing",
+     "when": "once a day",
+     "if": {
+      "on": "pass",
+      "fact": {
+       "nolaw.morning": true,
+       "day1.editor": "nothing"
+      }
+     },
+     "condition": "",
+     "delivery": "Amused.",
+     "words": [
+      {
+       "text": "Clarion says the man who brought the sheriff in wouldn't say a word. Bérubé's sore as a boil about it.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-14 (#1850)"
+    }
+   ]
   }
  ]
 }

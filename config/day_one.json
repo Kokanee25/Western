@@ -1,0 +1,125 @@
+{
+  "_doc": "Day 1's supply run (#1850; Sean 2026-12-11 on #1850: Harlan's monthly run for the month's goods, interrupted by the sheriff; #1874's C: the reason to go to the saloon tonight). DayOne (src/people/day_one.gd), ValleyFolk's. Three kinds of beat, each a list of `beats` said by a man to Harlan: `approach` (a man comes up to you unbidden: the foreman's man outside Doc's, the editor in the street; an act man of config/valley_folk.json, walked up by the town's ways from out of your view, gone again the same way), `talk` (E at the man: the storekeeper, the liveryman; called off his day, he faces you, then goes back to it) and `door` (E at a door with nobody's body behind it: the barber, a voice through the door; his bath passes `pass_h` hours in the dark, PlayerSleep.pass_time, with `during` heard through the partition). A beat: `say` (his words, then a pause by their length at `cps` and `gap_s`); `ask` (an answer by a nod or a shake, HeadGesture, `answer_s` to give it: `nod`, `shake`, `none` his reply to each, `facts` by answer, `pay` by answer in cents); `pay` (cents from the purse, `short` said if you haven't it, and the beat's facts still set if `free_if_short`); `facts` (StoryState facts set as it's said). `needs` (StoryState facts, ValleyFolk.story_holds' shape) and `hours` say when it's offered; `once` the fact that marks it done for good (set at its first beat). An approach waits `after_s` from the moment its needs first hold, you outside (no building's door behind you) and in town (within `town_m` of Main Street's middle). Walk off past `leave_m` and the talk ends where it is. Lines are PROPOSED (docs/scripts/day_one.md; Sean's Script OK, #1150).",
+  "status": "PROPOSED (#1850): every line here is this session's; the invite's and the sheriff's words are #1874's C as Sean decided them.",
+  "cps": 15.0,
+  "gap_s": 1.1,
+  "answer_s": 9.0,
+  "talk_m": 2.8,
+  "view_deg": 35.0,
+  "leave_m": 7.0,
+  "town_m": 140.0,
+  "ask_prompt": "Nod (look down, up, down) or shake your head (look left, right, left)",
+  "approach": {
+    "invite": {
+      "who": "invite_man",
+      "_doc": "#1874 C.2: after you leave the doctor's, a well-dressed man steps up on the walk. He never says who he works for (the stranger at the card table is the Baron's foreman, P5; night 1 begins with the Baron noticing Harlan).",
+      "needs": {"sheriff.care": "*", "!nolaw.murder": true},
+      "once": "day1.invited",
+      "hours": [10.0, 19.4],
+      "after_s": 12.0,
+      "spawn_m": [12.0, 26.0],
+      "walk_mps": 1.35,
+      "stop_m": 1.7,
+      "come_s": 60.0,
+      "beats": [
+        {"say": "You're the one brought the sheriff in.", "facts": {"day1.invited": true}},
+        {"say": "A man I work for would like to buy you a drink. The New Occidental, after dark. He'll find you."},
+        {"say": "Good afternoon to you.", "_doc": "and he goes, touching his hat"}
+      ]
+    },
+    "editor": {
+      "who": "editor",
+      "_doc": "Sean: the Clarion's editor (Claude Bérubé, P16) stops him in the street; the paper's daily (Sean, 2026-12-11) and he needs the story by tonight. What you tell him is in tomorrow's paper: `day1.editor` (told: a nod to the road; named: a nod that the sheriff said who did it, a lie the town reads; nothing).",
+      "needs": {"day1.invited": true, "!nolaw.murder": true},
+      "once": "day1.editor_met",
+      "hours": [12.0, 18.5],
+      "after_s": 150.0,
+      "spawn_m": [12.0, 26.0],
+      "walk_mps": 1.5,
+      "stop_m": 1.8,
+      "come_s": 60.0,
+      "beats": [
+        {"say": "Mister! A moment. Bérubé, the Clarion. You're the man who brought the sheriff in.", "facts": {"day1.editor_met": true, "day1.editor": "nothing"}},
+        {"say": "They're saying on the East Road. Was it?", "ask": "road",
+         "nod": "The East Road. Good. I had it from the barber, which is to say I didn't have it.",
+         "shake": "No? Then half this street is lying to me, which is about the usual half.",
+         "none": "Not a talker. Well, I've printed silence before.",
+         "facts": {"nod": {"day1.editor": "told"}}},
+        {"say": "Did he say who did it?", "ask": "named",
+         "nod": "He did? Mon Dieu. Then that goes on the front, and you'd best mind your back.",
+         "shake": "No. No, they never do, when it matters.",
+         "none": "",
+         "facts": {"nod": {"day1.editor": "named"}}},
+        {"say": "It'll be in the morning's paper. I'll get it right; I always get it right. Good day, mister."}
+      ]
+    }
+  },
+  "talk": {
+    "store": {
+      "who": "storekeeper",
+      "_doc": "Sean: the store, the one man who knows him. Coffee, flour, lamp oil and cartridges, on the book (Hollis keeps half the valley's debts in it: people.json); no hinge: he sends you to the livery.",
+      "needs": {"sheriff.care": "*"},
+      "once": "run.goods",
+      "prompt": "E: the month's goods",
+      "beats": [
+        {"say": "Ah. The monthly visit. Coffee, flour, lamp oil, and not a word more than you have to.",
+         "facts": {"run.goods": true, "run.coffee": true, "run.flour": true, "run.lamp_oil": true}},
+        {"say": "And a box of .45s. On the book, as ever. You're one of the few who pays it down.", "facts": {"run.cartridges": true}},
+        {"say": "Heard you brought the sheriff in. Is it as bad as they're saying?", "ask": "bad",
+         "nod": "God help him. And the county'll send us some fool from down the line.",
+         "shake": "Well. That's something. Doc's good with a knife, whatever else he is.",
+         "none": "Not a word more than you have to. I did say."},
+        {"say": "Hinges I don't keep. Hiram at the livery pulls them off his old stalls, across the street. He'll sell you one for a dime and an hour's complaint."},
+        {"say": "It'll be sacked by the door for when you start home."}
+      ]
+    },
+    "livery": {
+      "who": "liveryman",
+      "_doc": "Sean: the sheriff's horse is there; the stableman wants to know who pays its feed now, and mentions who's been riding the East Road (a first thread: the bald-faced sorrel, P5, that the sheriff names on day 2). The hinge for the barn door.",
+      "needs": {"sheriff.care": "*"},
+      "once": "day1.livery",
+      "prompt": "E: talk to the liveryman",
+      "beats": [
+        {"say": "That's the sheriff's horse in the end stall. Somebody led him in off the East Road, saddle and all.", "facts": {"day1.livery": true}},
+        {"say": "Who pays his feed now? The county don't know where Salt Creek is. You?", "ask": "feed",
+         "nod": "Fifty cents the week, and he eats like a congressman. Obliged.",
+         "shake": "Then it's me, till somebody remembers him.",
+         "none": "Then it's me, till somebody remembers him.",
+         "pay": {"nod": 50},
+         "short": "Bring it when you have it. He'll eat either way.",
+         "facts": {"nod": {"day1.feed": "harlan"}, "shake": {"day1.feed": "hiram"}, "none": {"day1.feed": "hiram"}}},
+        {"say": "Funny thing. Only rider in off the East Road this morning, ahead of you, was a man on a bald-faced sorrel. Going like the devil was behind him. Never stopped here.", "facts": {"day1.sorrel": true}},
+        {"say": "A hinge? For a barn door? There's a strap hinge off the old box stall. A dime, and you never had it from me.",
+         "pay": 10, "free_if_short": true, "short": "Take it. Bring the dime next month.", "facts": {"run.hinge": true}}
+      ]
+    }
+  },
+  "door": {
+    "barber": {
+      "place": "barber",
+      "lot": "barber",
+      "_doc": "Sean: the barber and bathhouse: the monthly bath and shave; a place to overhear the town talking about the shooting and to pass an hour. The barber (Cassius Bell, people.json) answers through the door: no body is made for him (no stand-in of his).",
+      "needs": {"sheriff.care": "*", "!nolaw.murder": true},
+      "hours": [7.0, 19.0],
+      "reach_m": 2.4,
+      "speaker": "The barber, through the door",
+      "prompt": "E: knock at the barber's",
+      "beats": [
+        {"say": "It's on the latch. A bath's a quarter, a shave's a dime: thirty-five for both, and the water's hot.", "ask": "bath",
+         "nod": "Come in, then. Mind the step.",
+         "shake": "Another time, then.",
+         "none": "Another time, then.",
+         "pay": {"nod": 35},
+         "short": "Thirty-five cents, mister. Come back when you have it."}
+      ],
+      "bath": {"on": "nod", "pass_h": 1.0, "facts": {"run.bath": true},
+        "during": [
+          "The other tub: \"Gut-shot on the East Road, and him the law. What's the county pay a sheriff? Forty a month?\"",
+          "The barber, stropping: \"Not enough.\"",
+          "The other tub: \"Water. Out here it's always water. You mark me.\"",
+          "The barber: \"I'll mark you, Mr. Peck, if you don't hold still.\""
+        ],
+        "after": "Shaved close and scrubbed. The barber never asked you a thing."}
+    }
+  }
+}
