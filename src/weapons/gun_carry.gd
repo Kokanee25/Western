@@ -87,7 +87,9 @@ func _gnum(key: String, fallback: float) -> float:
 
 ## The carry as drawn: eased at both ends (no jump as it starts or stops moving).
 func eased() -> float:
-	return smoothstep(0.0, 1.0, amount)
+	# Smoother than a smoothstep at both ends (#1936: the critic saw a jump between the port and the rest).
+	var a := clampf(amount, 0.0, 1.0)
+	return a * a * a * (a * (a * 6.0 - 15.0) + 10.0)
 
 
 ## Up enough to shoot: what's left of the carry's turn is a fraction of a degree.
@@ -163,7 +165,7 @@ func step(delta: float, want: Vector2, steps: float, stride: float, landed: floa
 		_jolt_v += (-w * w * _jolt - 2.0 * 0.6 * w * _jolt_v) * h
 		_jolt += _jolt_v * h
 	var c := eased()
-	var r := smoothstep(0.0, 1.0, run)
+	var r := run * run * run * (run * (run * 6.0 - 15.0) + 10.0)
 	pos = vec("walk_pos").lerp(vec("run_pos"), r) * c
 	rot = vec("walk_rot").lerp(vec("run_rot"), r) * c
 	# The stride: a swing once a step pair (left foot, right foot), the pitch once a step.
