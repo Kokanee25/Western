@@ -79,3 +79,11 @@ Every 1880s source found puts the variety stage on the **ground floor at the bac
 - The shell, the frame and Payday Night's girder are untouched.
 - The plan itself fixes 8, 10, 11 and 12.
 - The rest are fixed in the build, whichever plan is picked: the tables clear of the doors (1), the aisle widened to 0.9 m (2), the store corner (3), the stoops' ground (4), the hall's slot boarded (5), the doors (6, 13, 14, with gameplay), the trap lengthened for its stair (7), the gallery and side balcony (15, 16).
+
+## Sean's pick: A2 (2026-12-14, #1912)
+
+A2 is plan A with three changes Sean asked for (`plans.py` `plan_a2`, `plan_A2.png`). The plan check passes: every room is reached, every route works, and the stage is seen from 100% of the bar room.
+
+- **A change room behind the stage.** It's the old gaming room, with a costume rail, a mirror and a trunk. A stage door in `bar_back` (x 6.25-7.2, sill at the stage's 0.76 m) opens onto the stage's back, with four steps up inside the room. A door from the stair hall (`hall_wall`, z 14.55-15.45) means acts come in by the side street and never cross the bar room. The arch is walled up.
+- **The card room upstairs.** The old office over the corner becomes the card room (5.3 x 5.3 m: the faro bank, the wheel and a table), off the gallery. The owner's office moves to room 3. Rooms 4, 5 and 6 are let, and the dance hall keeps a bandstand at its back.
+- **The open stair off the stage.** It runs along the side street's side under the gallery's rail, in the well: x 10.35-11.35, 21 risers climbing +z from z 7.1 to the link at 12.19 (head [10.85, 12.19], dir +z). The link's rail has a gap at its head. No Law's table and its neighbour come in to (8.75, 7.6) and (8.75, 10.5).
