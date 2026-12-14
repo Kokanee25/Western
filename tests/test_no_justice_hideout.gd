@@ -137,7 +137,7 @@ func test_from_the_camps_trail_the_ride_to_the_slope_above_the_hideout() -> void
 		check(c.time_of_day > was + 0.1, "the clock on by the ride (%.2f -> %.2f h)" % [was, c.time_of_day])
 	check(m.shack != null and m.props.size() >= 8 and m.crew.size() == 5 and m.kett != null, "the shack, the props, five men and Kett (%s)" % m.result())
 	check(not m.kett.has_gun, "Kett carries no gun")
-	await wait_until(func() -> bool: return _lines_of("joe").has("When we have him, don't watch."), 60 * 6)
+	await wait_until(func() -> bool: return _lines_of("joe").has("When we have him, don't watch."), 60 * 30)  # (#1874: his fury first, a line at a time)
 	check(_lines_of("joe").has("Fresh. We are close."), "Joe: close (%s)" % [_lines_of("joe")])
 	check(_lines_of("joe").has("When we have him, don't watch."), "Joe's warning")
 
