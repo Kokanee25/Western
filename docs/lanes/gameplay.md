@@ -57,12 +57,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   leaf swings; ways in shut on the latch, rooms' open; the store open in its hours, others locked at night (owners
   unlock); E opens/shuts, "Locked." bangs; townsfolk open and pull to; saved. Open: the jail's cage doors are lattice;
   keys can't be taken from a man yet; batwings untouched (none in the valley).
-- **Kicking doors in** (#1882, #1914; `BattenDoor`, `DoorKick`, `WoodFracture`, `doors.json` "kick", `wood_fracture.json`):
-  plank doors are planks, battens, a Z brace and straps; each kick cracks them along the grain (never bends: seeded
-  cracks, raw faces, fibres, saved), splits planks, cracks the bar; it bursts into torn pieces (or tears off a hinge).
-  Meshes and burst pieces are built on workers (high priority). Kett's is mission-hung (`DoorKick.hung`). The kick's beat
-  (`ShoveTuning` kick_*): chamber, accelerating drive, one 45 ms hit-stop, recoil; the painted legs (`PlayerLegs`) take
-  the hips' extra reach so the boot meets the door. Open (#1921): debris VFX, camera, sound, crates/rails.
+- **Kicking doors in** (#1882, #1914, #1921; `DoorKick`, `WoodFracture`, `DoorSounds`, `WoodChips`; `doors.json` "kick"):
+  restraint: kick 1 rattles, then one crack that grows, the door loosens; only the hold breaks (bar or keeper), the leaf
+  swings in whole, bangs, rebounds, settles. Camera beat in `PlayerShove`. Hitching rails crack under a kick. Open: Sean's
+  recordings (moves, settle, nails, chips silent); crates. Trap: the bridge's `wait` counts frames, not game time.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
