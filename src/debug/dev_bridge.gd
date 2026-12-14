@@ -42,6 +42,7 @@ const HELP := {
 	"get": "get ADDRESS -> read one",
 	"preset": "preset FILE -> apply a look preset (JSON)",
 	"spawn": "spawn outlaw|townsman X Y Z [YAW] -> a person there",
+	"fall": "fall X Y Z [SPEED] [YAW] -> a man limp, lying flat there (his length along YAW), thrown down at SPEED m/s (3.5): a man falling onto something (#1921)",
 	"gang": "gang -> the three riders come in from the west on their day",
 	"fight": "fight [NAME] -> the gang (or one man) turn on you, as if you'd shot at them",
 	"dynamite": "dynamite X Y Z [FUSE] [STICKS] -> a lit stick there (a bundle of STICKS)",
@@ -1044,6 +1045,30 @@ func _cmd_spawn(a: Array) -> Dictionary:
 	if kind == "townsman":
 		(man.get_node(^"Brain") as CivilianBrain).post = man.global_position
 	await _physics_frames(3)
+	return {"person": String(man.person_id)}
+
+
+## #1921's film: a man falling or thrown onto wood (a card table) without a fight to put him there. A man
+## (no mind) stood in at the point, laid flat and limp, every part moving down at SPEED.
+func _cmd_fall(a: Array) -> Dictionary:
+	if a.size() < 3:
+		return {"ok": false, "error": "fall X Y Z [SPEED] [YAW]"}
+	var man := HumanBody.new()
+	_spawned += 1
+	man.rng_seed = 500 + _spawned
+	man.person_id = StringName("fallen%d" % _spawned)
+	man.name = String(man.person_id).capitalize()
+	man.has_gun = false
+	var at := _vec(a, 0)
+	var yaw := deg_to_rad(-float(a[4])) if a.size() >= 5 else 0.0
+	man.enter(street, at, yaw)
+	await _physics_frames(2)
+	man.global_transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -PI * 0.5), at)
+	await _physics_frames(1)
+	man.go_limp()
+	var speed := float(a[3]) if a.size() >= 4 else 3.5
+	for rb: Variant in man.parts.values():
+		(rb as RigidBody3D).linear_velocity = Vector3(0.0, -speed, 0.0)
 	return {"person": String(man.person_id)}
 
 

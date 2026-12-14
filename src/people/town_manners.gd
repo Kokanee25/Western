@@ -316,6 +316,15 @@ func surcharge() -> int:
 	return c
 
 
+## Of the surcharge, what's owed for damage (cents; the rest is dearer drinks): its words are `manners.owed`.
+func owed() -> int:
+	var c := 0
+	var mine: Dictionary = (held.get(String(BarService.BARKEEP), {}) as Dictionary).get(HARLAN, {})
+	for row_id: String in mine:
+		c += int((mine[row_id] as Dictionary).get("owed", 0))
+	return c
+
+
 ## A drink bought at the surcharge: a dearer drink used up; anything owed paid (the `paid` regard).
 func paid() -> void:
 	var mine: Dictionary = (held.get(String(BarService.BARKEEP), {}) as Dictionary).get(HARLAN, {})

@@ -167,7 +167,8 @@ func order(p: Player, kind: StringName) -> Dictionary:
 		var men := _room_men()
 		var cents := int(dk.get("cents", 0)) if kind != &"round" else int(d.get("round_cents", 10)) * (men.size() + 1)
 		# What he holds against you (TownManners, #1274): dearer drinks for mud on his floor, the damage owed.
-		var extra := folk.manners.surcharge() if folk.manners != null and kind != &"round" and not dk.is_empty() else 0
+		var extra := _extra(kind)
+		var owed := folk.manners.owed() if extra > 0 else 0
 		cents += extra
 		out.cents = cents
 		if dk.is_empty():
@@ -178,15 +179,16 @@ func order(p: Player, kind: StringName) -> Dictionary:
 		else:
 			out.ok = true
 			p.purse.say_paid(cents, "A round for the house" if kind == &"round" else ("The bottle" if kind == &"bottle" else String(kind).capitalize()))
-			out.line = _say(man, "bar.round" if kind == &"round" else "bar.serve." + ("whiskey" if kind == &"round" else String(kind)), p)
-			_start_pour(p, &"whiskey" if kind == &"round" else kind)
-			_answers_to_order(p, kind, men)
+			# One line (#1677: "Fifteen cents" and "Price went up" together, at $1.15): at a surcharge, its
+			# words instead of the price's, the damage owed's if that's in it, else the dearer drink's.
 			if extra > 0:
 				out["extra"] = extra
 				folk.manners.paid()
-				var said := _say(man, "manners.price", p)
-				if said != "":
-					out.line = said
+				out.line = _say(man, "manners.owed" if owed > 0 else "manners.price", p)
+			else:
+				out.line = _say(man, "bar.round" if kind == &"round" else "bar.serve." + String(kind), p)
+			_start_pour(p, &"whiskey" if kind == &"round" else kind)
+			_answers_to_order(p, kind, men)
 			if kind == &"round" and folk.manners != null:
 				folk.manners.kindness(p, "round")
 	if out.why != "" and out.why in ["away", "held", "busy", "unknown"] and p.wounds:
@@ -195,6 +197,19 @@ func order(p: Player, kind: StringName) -> Dictionary:
 	log.append(out)
 	_orders += 1
 	return out
+
+
+## What he charges you for `kind` now (cents): its price and anything he holds against you (#1677: the
+## prompt said 15 cents and he took $1.15). A round's by the room (`order`).
+func price(kind: StringName) -> int:
+	var dk: Dictionary = (d.get("drinks", {}) as Dictionary).get(String(kind), {})
+	return int(dk.get("cents", 0)) + _extra(kind)
+
+
+## His surcharge on `kind` (TownManners, #1274): dearer drinks for mud on his floor, the damage owed. None on a round.
+func _extra(kind: StringName) -> int:
+	var known := ((d.get("drinks", {}) as Dictionary).has(String(kind)))
+	return folk.manners.surcharge() if folk != null and folk.manners != null and kind != &"round" and known else 0
 
 
 ## The men in the room with you (not him), for a round.

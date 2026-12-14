@@ -161,11 +161,11 @@ func test_the_sawn_girder_drops_the_dance_floor_over_the_bar() -> void:
 	var stage_down := []
 	for m: StructureMember in b.get_members():
 		var id := String(m.member_id).trim_prefix(sid)
-		if id.begins_with("stage/") or id.begins_with("stair/stage/") or id.begins_with("stair/wing/") or id.begins_with("wing/"):
+		if id.begins_with("stage/") or id.begins_with("stair/stage/") or id.begins_with("stair/change/"):
 			stage_n += 1
 			if m.broken:
 				stage_down.append(id)
-	check(stage_n > 100 and stage_down.is_empty(), "the stage, its steps and the wing stand when the panel falls (%d of %d down: %s)" % [stage_down.size(), stage_n, stage_down.slice(0, 6)])
+	check(stage_n > 60 and stage_down.is_empty(), "the stage and its steps stand when the panel falls (%d of %d down: %s)" % [stage_down.size(), stage_n, stage_down.slice(0, 6)])
 	check(b.curtain != null and b.curtain.is_inside_tree() and b.backdrop != null and b.backdrop.is_inside_tree(), "the curtain and the drop still hang")
 	for id: String in ["beam/east/1", "beam/east/3", "beam/west/2", "truss/3/tie"]:
 		check(not (b.get_member(StringName(sid + id)) as StructureMember).broken, "%s stands" % id)
@@ -247,7 +247,7 @@ func test_saloon_bs_stairs_are_climbed() -> void:
 	var b = lab.building
 	var space: PhysicsDirectSpaceState3D = b.get_world_3d().direct_space_state
 	var ramps: Array = b.find_children("Ramp_*", "StaticBody3D", false, false)
-	check(ramps.size() == 7, "seven stairs: the hall's, the outside stair, the cellar's, two back steps, the stage's two (%d)" % ramps.size())
+	check(ramps.size() == 8, "eight stairs: the hall's, the open stair, the outside stair, the cellar's, two back steps, the stage's two (%d)" % ramps.size())
 	for ramp: StaticBody3D in ramps:
 		var box := (ramp.get_child(0) as CollisionShape3D).shape as BoxShape3D
 		var on := 0
@@ -264,7 +264,7 @@ func test_saloon_bs_stairs_are_climbed() -> void:
 			var t := lo
 			lo = hi
 			hi = t
-		var floors: Array = [0.0, float(b._lv.cellar) + 0.08, float(b._lv.ground), float(b._lv.upper), float(b._lv.upper) + float(lab.spec.stage.height)]
+		var floors: Array = [0.0, float(b._lv.cellar) + 0.08, float(b._lv.ground), float(b._lv.upper), float(b._lv[String(lab.spec.stage.level)]) + float(lab.spec.stage.height)]
 		var near := func(y: float) -> bool: return floors.any(func(f: float) -> bool: return absf(f - y) < 0.3)
 		check(near.call(lo.y) and near.call(hi.y), "%s runs floor to floor (%.2f to %.2f)" % [ramp.get_meta(&"stair"), lo.y, hi.y])
 
@@ -380,23 +380,24 @@ func test_saloon_b_has_its_finishes_cornices_and_dust() -> void:
 		check(falling == 1, "a step above shakes one fall down (%d)" % falling)
 
 
-## The stage (#902; Sean, 2026-11-13: 16 x 8 ft, a wing and a dressing room, a curtain that opens on
-## a painted drop; the band plays there on Payday Night): against the dance hall's back partition,
-## 30 in high, of members, clear of the sawn girder's panel; the wing boarded off with its own door
-## across the hall from the dressing room's; room_6 the dressing room.
-func test_saloon_bs_stage_stands_clear_of_the_panel_with_its_wing_and_dressing_room() -> void:
+## The stage (#902; Sean, 2026-11-13: a curtain that opens on a painted drop; the band plays there on
+## Payday Night). #1917 (plan A2, Sean's pick on #1912): on the bar room's back wall, 30 in high, of
+## members, clear of the sawn girder's panel; the change room behind it, up four steps through an arch.
+func test_saloon_bs_stage_stands_clear_of_the_panel_with_its_change_room() -> void:
 	var b = lab.building
 	var sid := String(b.structure_id) + "/"
 	var spec: Dictionary = lab.spec
 	var girder: StructureMember = b.get_member(StringName(sid + String(spec.sabotage.girder)))
 	var gz1 := girder.position.z + girder.size.z * 0.5
-	var top := float(b._lv.upper) + float(spec.stage.height)
+	var floor_y := float(b._lv[String(spec.stage.level)])
+	check(String(spec.stage.level) == "ground", "#1917 (A2): the stage is on the bar room's floor")
+	var top := floor_y + float(spec.stage.height)
 	var counts := {"leg": 0, "bearer": 0, "joist": 0, "board": 0, "skirt": 0, "proscenium": 0}
 	var nearest := INF
 	var highest := -INF
 	for m: StructureMember in b.get_members():
 		var id := String(m.member_id).trim_prefix(sid)
-		if not (id.begins_with("stage/") or id.begins_with("stair/stage/") or id.begins_with("stair/wing/")):
+		if not (id.begins_with("stage/") or id.begins_with("stair/stage/") or id.begins_with("stair/change/")):
 			continue
 		var box: AABB = m.structure_aabb()
 		nearest = minf(nearest, box.position.z)
@@ -407,38 +408,35 @@ func test_saloon_bs_stage_stands_clear_of_the_panel_with_its_wing_and_dressing_r
 			highest = maxf(highest, box.end.y)
 	print("  stage: %s; its nearest edge z %.2f (the panel ends at %.2f); its top %.3f" % [counts, nearest, gz1, highest])
 	check(int(counts.board) >= 15 and int(counts.joist) >= 8 and int(counts.leg) >= 12 and int(counts.skirt) >= 8, "the stage is built as a floor: %s" % [counts])
-	check(nearest > gz1 + 0.2, "it and its steps stand clear of the sawn girder's panel (%.2f past %.2f)" % [nearest, gz1])
-	check(absf(highest - top) < 0.005 and absf(highest - float(b._lv.upper) - 0.762) < 0.01, "30 in over the dance floor (%.3f)" % (highest - float(b._lv.upper)))
+	check(nearest > gz1, "it and its steps stand clear of the sawn girder's panel (%.2f past %.2f)" % [nearest, gz1])
+	check(absf(highest - top) < 0.005 and absf(highest - floor_y - 0.762) < 0.01, "30 in over the bar room's floor (%.3f)" % (highest - floor_y))
 	check(int(counts.proscenium) == 4, "two posts, a header and the rod (%d)" % counts.proscenium)
-	# The wing's door and the hall's: one at 1.58 across from room_6's, the public one at 6.6 (#1644: past the stage's steps), none behind the stage.
-	var doors := []
+	# Its entrance from the change room: an arch in the bar room's back wall at the stage's height, behind the
+	# curtain's line; the change room's door from the stair hall.
+	var arch := {}
+	var hall_door := false
 	for w: Dictionary in spec.walls:
-		if w.id == "dance_back":
-			for o: Dictionary in w.openings:
-				doors.append(float(o.at))
-		if w.id == "rooms_front":
-			check(absf(float(w.openings[0].at) - 1.58) < 0.01, "room_6's door at 1.58")
-	check(doors == [1.58, 6.6], "the dance hall's doors: the wing's across from the dressing room's, the public one (%s)" % [doors])
-	var leaves := 0
-	for m: StructureMember in b.get_members():
-		if String(m.member_id).begins_with(sid + "dance_back/door_"):
-			leaves += 1
-	check(leaves == 2, "both its doors have their leaves (%d)" % leaves)
-	var wing_boards := 0
-	for m: StructureMember in b.get_members():
-		if String(m.member_id).begins_with(sid + "wing/"):
-			wing_boards += 1
-	check(wing_boards > 20, "the wing is boarded off from the dance floor (%d members)" % wing_boards)
-	var room_6: Dictionary = (spec.rooms as Array).filter(func(r: Dictionary) -> bool: return r.id == "room_6")[0]
-	check(String(room_6.use).begins_with("the dressing room"), "room_6 is the dressing room")
-	var let := (spec.rooms as Array).filter(func(r: Dictionary) -> bool: return String(r.use) == "let by the night").size()
+		for o: Dictionary in w.get("openings", []):
+			if w.id == "bar_back" and o.type == "arch":
+				arch = o
+			if w.id == "hall_wall" and o.type == "door" and absf(float(o.at) - 1.54) < 0.01:
+				hall_door = true
+	check(not arch.is_empty() and absf(float(arch.get("sill", 0.0)) - float(spec.stage.height)) < 0.01, "the stage's entrance in the back wall, its sill at the stage's boards (%s)" % [arch])
+	var ax := 0.1 + float(arch.get("at", 0.0))
+	check(ax > float(spec.stage.rect[0]) and ax < float(spec.stage.rect[2]), "and behind the stage (x %.2f)" % ax)
+	check(hall_door, "the change room's door from the stair hall")
+	var change: Array = (spec.rooms as Array).filter(func(r: Dictionary) -> bool: return r.id == "change_room")
+	check(change.size() == 1 and String(change[0].level) == "ground", "the change room behind the stage")
+	var let := (spec.rooms as Array).filter(func(r: Dictionary) -> bool: return String(r.get("use", "")) == "let by the night").size()
 	check(let == 3, "three rooms let (%d)" % let)
 	var dressed: Dictionary = b.dressed.get("stage", {})
 	for k: String in ["dress_table", "dress_chair", "dress_lamp", "foot_0", "foot_4"]:
 		check(dressed.has(k), "%s is placed" % k)
-	if dressed.has("dress_table"):
+	if dressed.has("dress_table") and change.size() == 1:
 		var at: Vector3 = b.to_local((dressed.dress_table as Node3D).global_position)
-		check(at.x < 2.85 and at.z > 15.29 and absf(at.y - float(b._lv.upper)) < 0.05, "the dressing table in room_6, on its floor (%s)" % at.snappedf(0.01))
+		var cr: Array = change[0].rect
+		check(at.x > float(cr[0]) and at.x < float(cr[2]) and at.z > float(cr[1]) and at.z < float(cr[3]) and absf(at.y - floor_y) < 0.05,
+				"the dressing table in the change room, on its floor (%s)" % at.snappedf(0.01))
 	if dressed.has("foot_0"):
 		var at: Vector3 = b.to_local((dressed.foot_0 as Node3D).global_position)
 		check(absf(at.y - top) < 0.02, "the footlights on the stage's boards (%.2f)" % at.y)
@@ -450,22 +448,21 @@ func test_saloon_bs_stage_stands_clear_of_the_panel_with_its_wing_and_dressing_r
 	check(band >= 4, "the band and the act have their places on the stage (%d)" % band)
 
 
-## A man can go the way Payday Night's acts do: up the outside stair's landing into the upper hall,
-## into the dressing room, back across to the wing's door, through the wing and up its steps, across
-## the stage behind the curtain and down its steps to the dance floor. Each stretch walked as the
-## town's people walk (Waypoints._walkable), a step at a time over whatever floor is there.
-func test_a_man_walks_from_the_yard_stair_through_the_dressing_room_and_wing_onto_the_stage() -> void:
+## A man can go the way the acts do (#1917, A2): in at the stair hall's back door, through the change
+## room's door, up its steps through the arch onto the stage, across behind the curtain and down its
+## front steps to the bar room's floor. Each stretch walked as the town's people walk
+## (Waypoints._walkable), a step at a time over whatever floor is there.
+func test_a_man_walks_from_the_stair_hall_through_the_change_room_onto_the_stage() -> void:
 	var b = lab.building
 	var space: PhysicsDirectSpaceState3D = b.get_world_3d().direct_space_state
-	var u := float(b._lv.upper)
-	var route: Array = [Vector2(-0.6, 14.43), Vector2(0.6, 14.43), Vector2(1.68, 14.45), Vector2(1.68, 16.3), Vector2(1.68, 14.45),
-			Vector2(1.68, 12.75), Vector2(1.0, 12.45), Vector2(1.0, 11.9), Vector2(1.3, 11.9), Vector2(2.9, 11.9), Vector2(4.0, 11.75), Vector2(5.3, 11.75),
-			Vector2(6.85, 11.75), Vector2(6.85, 8.0)]
-	var names := ["landing", "yard door", "hall", "dressing room", "hall", "wing door", "the wing's back", "wing", "wing steps' foot", "stage", "behind the curtain",
-			"stage's side", "steps' foot", "dance floor"]
+	var g := float(b._lv.ground)
+	var route: Array = [Vector2(10.72, 21.3), Vector2(10.6, 15.0), Vector2(9.3, 15.0), Vector2(6.7, 14.8), Vector2(6.7, 13.6),
+			Vector2(6.7, 12.9), Vector2(4.8, 11.9), Vector2(3.5, 11.2), Vector2(3.5, 9.7)]
+	var names := ["the back door", "the stair hall", "the change room", "the steps' foot", "the arch", "the stage", "behind the curtain",
+			"the front steps' head", "the bar room's floor"]
 	var feet := func(p: Vector2) -> Vector3:
 		# What's under his feet (past a board's gap, as the walkers look).
-		var at: Vector3 = b.to_global(Vector3(p.x, u, p.y))
+		var at: Vector3 = b.to_global(Vector3(p.x, g, p.y))
 		var y := Waypoints._foot_height(space, at, at.y + 1.2, at.y - 0.4, [])
 		return Vector3(at.x, y, at.z)
 	var bad := []
@@ -480,8 +477,8 @@ func test_a_man_walks_from_the_yard_stair_through_the_dressing_room_and_wing_ont
 				bad.append("%s -> %s at %d/%d (%s to %s)" % [names[i], names[i + 1], k, n, b.to_local(prev).snappedf(0.01), b.to_local(here).snappedf(0.01)])
 				break
 			prev = here
-	var on_stage: Vector3 = b.to_local(feet.call(route[10]))
-	check(absf(on_stage.y - u - float(lab.spec.stage.height)) < 0.02, "the walk is up on the stage behind the curtain (%.2f)" % on_stage.y)
+	var on_stage: Vector3 = b.to_local(feet.call(route[6]))
+	check(absf(on_stage.y - g - float(lab.spec.stage.height)) < 0.02, "the walk is up on the stage behind the curtain (%.2f)" % on_stage.y)
 	check(bad.is_empty(), "walked every stretch: %s" % [bad])
 
 
@@ -493,7 +490,8 @@ func test_the_stage_curtain_opens_closes_and_saves() -> void:
 	check(c != null, "the stage has its curtain")
 	if c == null:
 		return
-	var post_gap := 3.1 - 2.0 * 0.12
+	var r: Array = lab.spec.stage.rect
+	var post_gap := float(r[2]) - float(r[0]) - 2.0 * 0.12
 	check(absf(c.width - post_gap) < 0.01 and c.height > 1.9, "it fills the opening between the posts (%.2f x %.2f)" % [c.width, c.height])
 	check(not c.is_open() and c.half_width() > c.width * 0.5, "it hangs shut, its halves past the middle (%.2f of %.2f)" % [c.half_width(), c.width * 0.5])
 	var shut_box := _drawn(c)

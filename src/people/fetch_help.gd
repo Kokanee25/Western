@@ -110,6 +110,8 @@ func errand_for(down: HumanBody) -> Dictionary:
 			if you != null and you.global_position.distance_to(down.global_position) < 15.0:
 				return {}  # he's there already
 			return {"to": &"harlan", "at": harlan_at, "man": you}
+	elif not hurt(down):
+		return {}  # fallen and no harm done (#1677: tipped out of his chair, up in 7 s): nobody runs
 	var doc := doctor_errand()
 	if doc.is_empty():
 		return {}
@@ -136,7 +138,17 @@ func answered(down: HumanBody) -> bool:
 ## "He's hit! Get the doctor!" two seconds after Earl bled out, with the carry's barkeep's "Ain't
 ## nobody left to fetch" said).
 func wants_help(down: HumanBody) -> bool:
-	return down != null and is_instance_valid(down) and down.physiology.alive and not answered(down)
+	return down != null and is_instance_valid(down) and down.physiology.alive and hurt(down) and not answered(down)
+
+
+## A man down who's hurt, a doctor's case: out cold, or a wound that isn't a bruise or glass's scratch
+## (Physiology.injuries), or burnt. #1677: a card player tipped out of his kicked chair, no wound and up in
+## 7 s, had the barkeep run for Doc and the liveryman cry "Somebody fetch Doc!".
+static func hurt(down: HumanBody) -> bool:
+	if down == null or not is_instance_valid(down):
+		return false
+	var ph := down.physiology
+	return not ph.is_conscious() or ph.injuries() > 0 or ph.burns > 0.0
 
 
 ## A Reaction's man would run for this man down: is he the one? True and it's his (one runner an

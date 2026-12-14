@@ -21,14 +21,14 @@ import booze  # noqa: E402  (the game's own brands, #1222)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SPEC = os.path.join(ROOT, "config/buildings/saloon_b.json")
 
-STAGE = 4.72     # #902's stage's boards over the ground floor
+STAGE = 0.76     # the stage's boards over the ground floor (#1917: down from the dance hall, #902's 4.72)
 UP = 3.96        # the upper floor over the ground floor (4.91 - 0.95)
 CELLAR = -2.87   # the cellar's flags (-1.92) over the ground floor
 JOIST_UNDER = 3.635   # the dance floor's and rooms' joists' underside over the ground floor (4.585)
 TIE_UNDER = 7.31      # the trusses' ties' underside (8.26)
 LAMP_FOOT = 1.01      # a hanging lamp's hook is 1.0 over its foot: 1 cm under what it hangs from
-BAR_X = 2.25
-BAR_Z = [3.9, 6.9, 9.9]
+BAR_X = 2.45     # #1917: 0.2 m west, the aisle behind it 0.93 m (it was 0.73: one man, the barkeep, filled it)
+BAR_Z = [5.65, 8.65]   # #1917: two sections, 20 ft, z 4.15-10.15: under the whole of Payday Night's panel (6.71-10.06), the stage's steps past its end
 BACK_BAR_Z = [3.15, 5.65, 8.15, 10.65]
 COUNTER = 0.99   # the back bar's counter top
 SHELF0 = 1.465   # its lower shelves' top
@@ -84,10 +84,10 @@ def s1():
     for i, z in enumerate(BAR_Z):
         # No arm rail on the bar's top (Sean, #1041: the brass rail is for the feet; the bar's own
         # foot rail is drawn with the arm rail's tube).
-        out.append(e("work_board_%d" % i, "work_board", [1.665, 0.0, z], 270,
-                     use="the bartender's work board, its back on the bar's back boards (x 1.96)"))
-    for i, z in enumerate([2.95, 4.85, 6.75, 8.65, 10.55]):
-        out.append(e("slat_mat_%d" % i, "slat_mat", [1.03, 0.0, z], 90))
+        out.append(e("work_board_%d" % i, "work_board", [BAR_X - 0.585, 0.0, z], 270,
+                     use="the bartender's work board, its back on the bar's back boards (x 2.16)"))
+    for i, z in enumerate([4.7, 6.6, 8.5]):
+        out.append(e("slat_mat_%d" % i, "slat_mat", [1.12, 0.0, z], 90))
     # The back bar: the till and scales by it, a decanter each end, rows of glasses at the counter's
     # front (clear of its columns' bases, x < 0.36), a row of bottles on one shelf a section.
     out.append(e("till", "till_drawer", [0.47, COUNTER, 6.2], 90, use="the till on the back bar (no cash register in 1882 Colorado)"))
@@ -102,9 +102,9 @@ def s1():
         out.append({"id": "bottles_%d" % i, "row": dict(booze_row(LOWER[i]), count=5, step=[0, 0, 0.17], jitter=[0.01, 0.02, 30]),
                     "at": [0.3, SHELF0, c - 0.95], "facing": 90})
     # On the bar's top, where the drinkers stand (glasses on the bar for Payday Night's dust).
-    for i, (kit, z) in enumerate([("shot_glass", 3.4), ("schooner", 5.0), ("schooner", 7.4), ("shot_glass", 9.0), ("shot_glass", 10.6)]):
-        out.append(e("bar_glass_%d" % i, kit, [2.5, BAR_TOP, z], 0))
-    out.append(bottle("bar_bottle", Q, "burnt_hollow", [2.4, BAR_TOP, 9.15], 0))
+    for i, (kit, z) in enumerate([("shot_glass", 4.6), ("schooner", 5.8), ("schooner", 7.0), ("shot_glass", 8.2), ("shot_glass", 9.4)]):
+        out.append(e("bar_glass_%d" % i, kit, [BAR_X + 0.25, BAR_TOP, z], 0))
+    out.append(bottle("bar_bottle", Q, "burnt_hollow", [BAR_X + 0.15, BAR_TOP, 8.8], 0))
     # The hanging lamps: two rows of three under the dance floor's joists (they swing when it works and
     # fall with it: the sawn girder's panel is z 6.7-10.1), lit by the clock, no shadows (the room's
     # reflector lamps cast them). #1644: the second row over the card tables between the girders.
@@ -116,29 +116,26 @@ def s1():
         out.append(e("dance_lamp_%d" % i, "hanging_lamp", [x, TIE_UNDER - LAMP_FOOT, 6.1], 0,
                      light=0.33, shadows=False, energy=1.0))
     out.append(e("box_stove", "box_stove", [7.31, 0.0, 4.1], 0, use="between the west girder's posts (#1644: the cross aisle kept clear), its door toward the card tables, its pipe short of the joists"))
-    # Faro by the arch (west of it, clear of the way through) and in the gaming room; the dealer sits
-    # into the cut (-z), the lookout high at his elbow.
-    out.append(e("faro_bar", "faro_table", [5.3, 0.0, 12.35], 0, use="faro_bank: the bank by the arch"))
-    out.append(e("faro_bar_chair", "chair", [5.3, 0.0, 11.65], 0))
-    out.append(e("lookout_bar", "lookout_stool", [6.05, 0.0, 11.55], 330))
-    out.append(e("faro_gaming", "faro_table", [8.38, 0.0, 17.4], 0, use="the gaming room's faro bank"))
-    out.append(e("faro_gaming_chair", "chair", [8.38, 0.0, 16.7], 0))
-    out.append(e("lookout_gaming", "lookout_stool", [8.84, 0.0, 16.65], 330))
-    out.append(e("wheel", "wheel_of_fortune", [6.165, 1.9, 18.4], 90, use="wheel: on the store room's wall, its middle at 1.9 m"))
+    # #1917: faro and the wheel up in the card room over the corner (the old office): the bank by the dance hall's
+    # wall, the dealer into the room (-z), the lookout high at his elbow; the wheel on the dance hall's wall.
+    out.append(e("faro_bar", "faro_table", [8.6, UP, 2.0], 0, use="faro_bank: the card room's bank"))
+    out.append(e("faro_bar_chair", "chair", [8.6, UP, 1.3], 0))
+    out.append(e("lookout_bar", "lookout_stool", [9.35, UP, 1.2], 330))
+    out.append(e("wheel", "wheel_of_fortune", [7.375, UP + 1.9, 4.1], 90, use="wheel: on the card room's wall to the dance hall, its middle at 1.9 m"))
     for i, (x, z) in enumerate([(8.38, 17.4), (6.99, 17.1)]):
         out.append(e("shaded_lamp_%d" % i, "hanging_lamp_shaded", [x, JOIST_UNDER - LAMP_FOOT, joist_z(z)], 0,
                      light=0.33, shadows=False, energy=1.2))
     # The piano on the back wall between the arch and the stair hall's door, its stool before it.
     out.append(e("piano", "upright_piano", [9.8, 0.0, 12.98], 180, use="the bar room's upright, its back to the back wall"))
     out.append(e("piano_stool", "piano_stool", [9.8, 0.0, 12.3], 0, use="piano"))
-    # Cards and chips on the tables in play; No Law's (9.44, 7.3) set for the game: glasses and a bottle.
+    # Cards and chips on the tables in play; No Law's (8.2, 6.4; #1917) set for the game: glasses and a bottle.
     # (#1644: the two new tables, O2's, are bare till O2 dresses them.)
-    for i, (x, z) in enumerate([(9.44, 7.3), (9.54, 10.2), (5.92, 3.0), (5.92, 7.6)]):
+    for i, (x, z) in enumerate([(8.2, 6.4), (9.1, 10.55), (6.0, 2.9), (5.95, 5.9)]):
         out.append(e("deck_%d" % i, "card_deck", [x - 0.12, CARD_TOP, z - 0.1], 20 + 35 * i))
         out.append(e("chips_%d" % i, "chip_stacks", [x + 0.18, CARD_TOP, z + 0.14], 10 * i))
-    out.append(e("no_law_glass_0", "shot_glass", [9.16, CARD_TOP, 7.5], 0))
-    out.append(e("no_law_glass_1", "shot_glass", [9.72, CARD_TOP, 7.05], 0))
-    out.append(bottle("no_law_bottle", Q, "pettibone", [9.46, CARD_TOP, 7.38], 0))
+    out.append(e("no_law_glass_0", "shot_glass", [7.92, CARD_TOP, 6.6], 0))
+    out.append(e("no_law_glass_1", "shot_glass", [8.48, CARD_TOP, 6.15], 0))
+    out.append(bottle("no_law_bottle", Q, "pettibone", [8.22, CARD_TOP, 6.48], 0))
     return out
 
 
@@ -176,29 +173,27 @@ def s5():
     # and the drinkers read it (between the store room's door, x 0.82-1.73, and the lamp at 4.5).
     out.append(e("clock", "wall_clock", [2.9, 1.2, 13.36], 180, use="the bar room's clock: the town's time (#789)"))
     # Trophies: a deer's head over the store room's door, a longhorn's skull over the arch to the gaming
-    # room (the Studio's of 2026-10-24, the porch's twin), another head on the front wall's pier between
+    # room (the Studio's of 2026-10-24, the porch's twin; #1917: over the stage's proscenium now the arch is walled), another head on the front wall's pier between
     # the second and third windows (x 7.02-8.09, its lamp under it at 7.6; #1644).
     out.append(e("deer_head_door", "deer_head", [1.27, 2.72, 13.36], 180))
-    out.append(e("steer_skull_arch", "steer_skull", [8.25, 3.28, 13.36], 180))
+    out.append(e("steer_skull_arch", "steer_skull", [9.0, 3.0, 13.36], 180))
     out.append(e("deer_head_front", "deer_head", [7.55, 2.6, 0.1], 0))
     # The house's Winchester on pegs over the back bar, between two sections' crests.
     out.append(e("rifle", "rifle_pegs", [0.1, 3.27, 6.9], 90, use="the bartender's gun, over the back bar"))
-    # Spittoons along the bar's front between the drinkers' places (3.4, 5.2, 7.4, 9.0, 10.6).
-    for i, z in enumerate([4.3, 6.3, 8.2, 9.8]):
-        out.append(e("spittoon_%d" % i, "spittoon", [2.82, 0.0, z], 37 * i))
+    # Spittoons along the bar's front between the drinkers' places (#1917: 4.6, 5.8, 7.0, 8.2, 9.4), clear
+    # of the two before the barkeep's posts (5.2, 8.8: where you stand to be served), one past each end.
+    for i, z in enumerate([4.0, 6.4, 7.6, 10.05]):
+        out.append(e("spittoon_%d" % i, "spittoon", [BAR_X + 0.57, 0.0, z], 37 * i))
     # Hat and coat pegs by the way in (the cut corner): on the side street's wall's pier past its void
     # (z 0-2.44) and before the first window (3.54).
     out.append(e("coat_pegs", "coat_pegs", [12.7, 1.7, 3.0], -90))
-    # The stage's and dressing room's props (#903, README "Saloon B, the stage and dressing room"): the
-    # mirror against room 6's yard wall past its window (z 18.15-19.06), the costume pegs across from it
-    # with the trunk at their foot, the screen along the back wall; the wing's trunk open for the night.
-    out.append(e("dressing_mirror", "dressing_mirror", [0.39, UP, 20.3], 90))
-    out.append(e("costume_pegs", "costume_pegs", [2.85, UP + 1.72, 20.3], -90))
-    out.append(e("trunk_room_6", "travelling_trunk", [2.42, UP, 20.3], -90))
-    out.append(e("dressing_screen", "dressing_screen", [1.5, UP, 21.35], 180))
-    # (Against the wing's yard wall, its lid back toward it: by the dance hall's door, x 1.58, it stood in
-    # the door's way in.)
-    out.append(e("trunk_wing", "travelling_trunk", [0.52, UP, 11.4], 90, open="lid"))
+    # The change room's props (#903, #1917: the acts dress downstairs behind the stage): the mirror on the stair
+    # hall's wall over the dressing table, the costume pegs on the store room's wall with the trunk at their
+    # foot (open for the night), the screen in the back corner by the kitchen.
+    out.append(e("dressing_mirror", "dressing_mirror", [9.61, 0.0, 17.9], -90))
+    out.append(e("costume_pegs", "costume_pegs", [6.15, 1.72, 17.0], 90))
+    out.append(e("trunk_room_6", "travelling_trunk", [6.58, 0.0, 17.0], 90, open="lid"))
+    out.append(e("dressing_screen", "dressing_screen", [7.0, 0.0, 19.1], 0))
     for d in out:
         if d.get("use") is None:
             d.pop("use", None)
@@ -215,11 +210,11 @@ def s2():
     for i, z in enumerate([1.7, 6.4]):
         out.append(e("bench_yard_%d" % i, "wall_bench", [0.29, UP, z], 90))
     out.append(e("bench_balcony", "wall_bench", [4.35, UP, -0.25], 180, use="the balcony over Main Street (Balcony Ambush's men)"))
-    # The fiddler plays standing on #902's stage (his use point 4.3, 12.6): his fiddle and bow laid on a
-    # chair at the stage's back, behind him (on the floor at his place they'd stand in it).
-    out.append(e("fiddle_rest", "chair", [3.4, STAGE, 13.05], 180))
-    out.append(e("fiddle", "fiddle", [3.45, 0.0, 13.05], 110, on="fiddle_rest"))
-    out.append(e("fiddle_bow", "fiddle_bow", [3.45, 0.0, 13.05], 105, on="fiddle_rest", lift=0.09))
+    # The fiddler plays standing on the stage (his use point 5.06, 12.56; #1917: the bar room's): his fiddle and
+    # bow laid on a chair at the stage's back, behind him (on the floor at his place they'd stand in it).
+    out.append(e("fiddle_rest", "chair", [3.2, STAGE, 13.0], 180))
+    out.append(e("fiddle", "fiddle", [3.25, 0.0, 13.0], 110, on="fiddle_rest"))
+    out.append(e("fiddle_bow", "fiddle_bow", [3.25, 0.0, 13.0], 105, on="fiddle_rest", lift=0.09))
     out.append(e("handsaw", "handsaw", [3.6, 0.02, 20.9], 15, use="Payday Night's saw, in the store room till it's carried up the outside stair"))
     out.append(e("cookstove", "cookstove", [6.93, 0.0, 21.38], 180, use="the kitchen's range, its back to the back wall"))
     for i, (x, z) in enumerate([(4.6, 17.0), (5.0, 17.4), (4.6, 17.8)]):
@@ -242,22 +237,22 @@ def s3():
             out.append(e("%s_keg_%d" % (rid, k), "beer_keg_side_riedl", [x, y + sy, z - sx], 90))
     out.append(e("keg_floor_0", "beer_keg_side", [1.0, CELLAR, 13.0], 85))
     out.append(e("keg_floor_1", "beer_keg_side", [1.0, CELLAR, 13.7], 95))
-    # The rented rooms (room_6 is the dressing room, #902): a bed each, its head to the back wall.
-    for i, (room, x, kit) in enumerate([("room_3", 9.56, "plank_bed"), ("room_4", 6.48, "plank_bed"), ("room_5", 3.7, "iron_cot")]):
+    # The rented rooms (#1917: room 6 let again, room 3 the owner's office): a bed each, its head to the back wall.
+    for i, (room, x, kit) in enumerate([("room_6", 1.48, "plank_bed"), ("room_4", 6.48, "plank_bed"), ("room_5", 3.7, "iron_cot")]):
         bz = 21.85 - 1.01 - 0.02 if kit == "plank_bed" else 21.85 - 0.96 - 0.02
         out.append(e("bed_%s" % room[-1], kit, [x, UP, bz], 180, use="%s_bed" % room))
         out.append(e("pot_%s" % room[-1], "chamber_pot", [x + 0.75, UP, 21.4], 30 * i))
-    out.append(e("wash_room_3", "washstand", [8.96, UP, 17.5], 90, use="room 3's washstand on its east wall"))
-    out.append(e("basin_room_3", "wash_basin", [8.98, 0.0, 17.5], 0, on="wash_room_3"))
-    out.append(e("pitcher_room_3", "wash_pitcher", [8.98, 0.0, 17.5], 200, on="basin_room_3", lift=0.014))
-    # The owner's office: the desk's back to Main Street's wall between its window (x 12.5) and its door
-    # onto the balcony (11.58; #1644: 12.5 and 15.24 before), his chair, the strongbox, a washstand on the east wall.
-    out.append(e("owner_desk", "owner_desk", [10.24, UP, 0.46], 0, use="owner_desk: his flat-top, its back to the front wall"))
-    out.append(e("owner_chair", "chair", [10.24, UP, 1.2], 180))
-    out.append(e("strongbox", "strongbox", [7.64, UP, 2.0], 90))
-    out.append(e("wash_office", "washstand", [7.74, UP, 4.3], 90))
-    out.append(e("basin_office", "wash_basin", [7.76, 0.0, 4.3], 0, on="wash_office"))
-    out.append(e("pitcher_office", "wash_pitcher", [7.76, 0.0, 4.3], 160, on="basin_office", lift=0.014))
+    out.append(e("wash_room_3", "washstand", [0.4, UP, 17.5], 90, use="room 6's washstand on its yard wall (#1917: room 3's is the office's)"))
+    out.append(e("basin_room_3", "wash_basin", [0.42, 0.0, 17.5], 0, on="wash_room_3"))
+    out.append(e("pitcher_room_3", "wash_pitcher", [0.42, 0.0, 17.5], 200, on="basin_room_3", lift=0.014))
+    # The owner's office (#1917: room 3, by the stair's head; the room over the corner is the card room): the
+    # desk's back to the back wall under its window, his chair, the strongbox, a washstand on the east wall.
+    out.append(e("owner_desk", "owner_desk", [10.1, UP, 21.39], 180, use="owner_desk: his flat-top, its back to the back wall"))
+    out.append(e("owner_chair", "chair", [10.1, UP, 20.65], 0))
+    out.append(e("strongbox", "strongbox", [11.2, UP, 18.5], -90))
+    out.append(e("wash_office", "washstand", [8.98, UP, 17.5], 90))
+    out.append(e("basin_office", "wash_basin", [9.0, 0.0, 17.5], 0, on="wash_office"))
+    out.append(e("pitcher_office", "wash_pitcher", [9.0, 0.0, 17.5], 160, on="basin_office", lift=0.014))
     # Storage filled (#821): barrels and crates in the store room.
     out.append(e("whiskey_barrel_0", "whiskey_barrel_burnt_hollow", [5.5, 0.0, 14.2], 0))
     out.append(e("whiskey_barrel_1", "whiskey_barrel", [5.5, 0.0, 14.9], 40))
@@ -270,20 +265,26 @@ def s3():
 # Use points that now stand on a prop or by one that moved (Checks.people_fit leaves a use point's
 # `prop` out of its room).
 USE = {
-    "barman_a": {"at": [1.03, 0.95, 4.0]},
-    "barman_b": {"at": [1.03, 0.95, 8.5]},
-    "drinker_1": {"at": [3.19, 0.95, 3.4]},
-    "drinker_2": {"at": [3.19, 0.95, 5.2]},
-    "drinker_3": {"at": [3.19, 0.95, 7.4]},
-    "drinker_4": {"at": [3.19, 0.95, 9.0]},
-    "drinker_5": {"at": [3.19, 0.95, 10.6]},
+    # #1917: between the drinkers' places, so the man he serves stands between them; his reach as before
+    # the bar moved (0.32 m off the work boards' front, x 1.57: test_drink's glass within 1.6 m of him).
+    "barman_a": {"at": [1.25, 0.95, 5.2]},
+    "barman_b": {"at": [1.25, 0.95, 8.8]},
+    # The drinkers a metre or more either side of those posts (#1917, PR #1930's CI: at 0.6 m the man served
+    # stood shoulder to shoulder with two, and the barkeep coming round to wipe his boots' mud found no way
+    # in to it; test_manners_valley). The last stays at 9.4, off the stage steps' foot (z 10.17, x 2.5-3.5)
+    # and the saloon woman's `room_bar_end` (test_valley_folk's fullest room).
+    "drinker_1": {"at": [3.39, 0.95, 4.2]},
+    "drinker_2": {"at": [3.39, 0.95, 6.2]},
+    "drinker_3": {"at": [3.39, 0.95, 7.0]},
+    "drinker_4": {"at": [3.39, 0.95, 7.8]},
+    "drinker_5": {"at": [3.39, 0.95, 9.4]},
     "piano": {"at": [9.8, 0.95, 12.3], "facing": 0, "prop": "piano_stool"},
-    "faro_bank": {"at": [5.3, 0.95, 11.65], "facing": 0, "prop": "faro_bar_chair"},
-    "wheel": {"at": [7.0, 0.95, 18.4], "facing": -90},
+    "faro_bank": {"at": [8.6, 4.91, 1.3], "facing": 0, "prop": "faro_bar_chair"},
+    "wheel": {"at": [8.2, 4.91, 4.1], "facing": -90},
     "stores": {"at": [1.6, 0.95, 17.5], "facing": -90},
     "cellar_kegs": {"at": [1.9, -1.92, 10.2], "facing": -90},
-    "owner_desk": {"at": [10.24, 4.91, 1.2], "facing": 180, "prop": "owner_chair"},
-    "room_3_bed": {"at": [9.56, 4.91, 20.82], "prop": "bed_3"},
+    "owner_desk": {"at": [10.1, 4.91, 20.65], "facing": 0, "prop": "owner_chair"},
+    "room_6_bed": {"at": [1.48, 4.91, 20.82], "prop": "bed_6"},
     "room_4_bed": {"at": [6.48, 4.91, 20.82], "prop": "bed_4"},
     "room_5_bed": {"at": [3.7, 4.91, 20.87], "prop": "bed_5"},
 }
@@ -294,7 +295,9 @@ def main():
     for f in spec["fixtures"]:
         if f["kit"] == "bar":
             f["at"][0] = BAR_X
-    spec["lamps"]["on_bar"] = [[BAR_X + 0.05, 3.5], [BAR_X + 0.05, 9.6]]
+            f["at"][1] = BAR_Z[0]
+            f["repeat"]["count"] = len(BAR_Z)
+    spec["lamps"]["on_bar"] = [[BAR_X + 0.05, 5.25], [BAR_X + 0.05, 9.65]]
     for u in spec["use_points"]:
         u.update(USE.get(u["id"], {}))
     dressing = spec.get("dressing", {})
@@ -306,7 +309,7 @@ def main():
                 "(SpecBuilding._dressing, PropDressing: the valley and every lab read this one placement). "
                 "Written by tools/props/saloon_b_dress.py (edit it there and re-run). Each entry a kit prop at "
                 "[x, y over the ground floor, z], turned `facing` degrees (a prop faces +Z); `on`, `lift`, `light`, "
-                "`row`: PropDressing's doc. The upper floor is 3.96 over the ground floor, #902's stage 4.72. "
+                "`row`: PropDressing's doc. The upper floor is 3.96 over the ground floor, the stage 0.76 (#1917). "
                 "#1030: batch S5, the walls (the back bar stocked, the wall clock, trophies, the rifle, spittoons, "
                 "pegs) and the stage's and dressing room's props (#903).",
         "batches": batches,

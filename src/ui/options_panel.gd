@@ -11,7 +11,7 @@ const WIDTH := 420.0
 ## Each setting's words: [label, what it does].
 const ROWS := {
 	&"master_volume": ["Volume", "Everything you hear."],
-	&"view_kick": ["View kick", "How far the view jolts at a shot. The ball goes where it would."],
+	&"view_kick": ["View kick", "How far the view jolts at a shot or a kick's contact. The ball goes where it would."],
 	&"view_bob": ["View bob", "The head's bob, lean and dips as you move. The gun still rides your steps."],
 	&"gun_sway": ["Gun sway shown", "How much the gun in your hand is drawn wandering. The ball still wanders: off, the sights can lie."],
 }

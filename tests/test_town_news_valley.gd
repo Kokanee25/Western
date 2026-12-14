@@ -98,7 +98,9 @@ func test_a_man_shot_dead_is_taken_away_and_the_next_day_is_uneasy() -> void:
 	if wit == null:
 		return
 	var wb := wit.get_node(^"Brain") as CivilianBrain
-	var wat := at + Vector3(5.0, 0.0, 3.0)
+	# (#1917: by you, seeing what you see; 5 m off him the other way, saloon B's corner came between him
+	# and you once the barkeep's post moved along the bar, and he never saw who fired.)
+	var wat := at + Vector3(1.6, 0.0, 6.6)
 	wat.y = f.ground(wat.x, wat.z)
 	wit.global_position = wat
 	wb.post = wat

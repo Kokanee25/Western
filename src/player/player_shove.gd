@@ -54,6 +54,8 @@ var leg_room := 99.0
 var _fwd := 0.0
 var _jar := PlayerMotion.Spring.new()
 var _roll := PlayerMotion.Spring.new()
+var _nod := PlayerMotion.Spring.new()  ## the head's nod at the contact (deg)
+var _sink := PlayerMotion.Spring.new()  ## your weight coming down onto the planted leg (m)
 var _shake := 0.0
 var _again := 0.0
 ## What's in your hands for this kick: &"" none, &"pistol" (one hand free), &"long" (both on it).
@@ -121,7 +123,7 @@ static func _ease(x: float) -> float:
 ## The kick's own move of your eyes (head space, m: x right, y up, z back): leaned back on the
 ## wind-up, lunged forward and dipped as the boot drives, jarred back off what it hit, eased back.
 func view_offset() -> Vector3:
-	var off := Vector3(0.0, 0.0, _jar.x)
+	var off := Vector3(0.0, _sink.x, _jar.x)
 	if move != &"kick":
 		return off
 	var tu := tuning
@@ -137,6 +139,8 @@ func view_offset() -> Vector3:
 	else:
 		var s := _ease((t - h) / maxf(tu.kick_time - h, 0.01))
 		off += Vector3(0.0, lerpf(-tu.lunge_dip, 0.0, s), lerpf(-minf(_lunge, _room), 0.0, s))
+	# Never the eye into what it kicked (#1921): the jar's rebound and a lurch stop short of it.
+	off.z = maxf(off.z, -_room)
 	return off
 
 
@@ -168,7 +172,7 @@ func _lunge_room() -> float:
 ## The view's pitch from the kick (degrees, up): tipped back on the wind-up, down your leg as it goes
 ## in, back up as it comes down; and the contact's shake.
 func view_pitch() -> float:
-	var shake := _shake * sin(World.now() * 97.0)
+	var shake := _shake * sin(World.now() * 97.0) + _nod.x
 	if move != &"kick":
 		return shake
 	var tu := tuning
@@ -229,8 +233,10 @@ func _physics_process(delta: float) -> void:
 	_slipped = maxf(_slipped - delta, 0.0)
 	_recover = maxf(_recover - delta, 0.0)
 	_again = maxf(_again - delta, 0.0)
-	_jar.step(0.0, delta, 4.5, 0.7)
+	_jar.step(0.0, delta, tuning.jar_hz, tuning.jar_damping)
 	_roll.step(0.0, delta, 2.2, 0.8)
+	_nod.step(0.0, delta, 3.2, 0.45)
+	_sink.step(0.0, delta, 2.6, 0.6)
 	_shake *= exp(-delta * 14.0)
 	if move == &"" and _slipped <= 0.0 and _again <= 0.0:
 		if wants != &"":
@@ -250,6 +256,8 @@ func _physics_process(delta: float) -> void:
 		var hit_at := tuning.kick_hit_at if move == &"kick" else tuning.shove_hit_at
 		if move == &"kick" and not _struck:
 			_room = minf(_room, _lunge_room())
+		elif move == &"kick":
+			_room = _lunge_room()  # (after the contact: a door that gave way lets you on after it)
 		if move == &"kick":
 			leg_room = _leg_room()
 		if not _struck and t >= hit_at:
@@ -356,7 +364,9 @@ func _strike() -> void:
 	if hit.is_empty() and kick:
 		# Looking low at a door's foot from a stride off, the look's line runs past the reach while the
 		# boot, driven out level at its own height, lands on it (#1882's playtest: "nothing within reach").
-		hit = _find(player.global_position + Vector3.UP * tu.kick_height - flat * 0.45, flat, reach)
+		# (From 0.3 m behind your middle it reaches as far as a kick may land, reach + 0.15 (`_find`); from 0.45
+		# it fell 3 cm short, and a door that had given a little at the first kick was missed by the next, #1921.)
+		hit = _find(player.global_position + Vector3.UP * tu.kick_height - flat * 0.3, flat, reach)
 	var info := {"move": move, "speed": v, "mass": m_e, "one_hand": _one_hand}
 	if hit.is_empty():
 		info.what = &"miss"
@@ -489,6 +499,10 @@ func _on_member(m: StructureMember, at: Vector3, flat: Vector3, kick: bool, m_e:
 		info.result = (s as KitProp).take_blow(m, at, flat * m_e * v, m_e)
 		GameAudio.play(player, &"impact_wood", at, {"volume_db": -4.0})
 		Events.noise.emit(at, 10.0, &"crash", player)
+		if info.result != &"held":
+			# Knocked over or broken, the prop itself the deed's target (#1677: a chair's answers are
+			# TownManners' chair rows; nobody's "My glass!" for it): who did it is known (TownManners._who_did).
+			Events.deed.emit(player, &"damage", s, at)
 		player.motion.thump(minf(m_e * v * tuning.thump_per_ns * 0.5, tuning.thump_max))
 		_tell(info)
 		return
@@ -503,7 +517,7 @@ func _on_member(m: StructureMember, at: Vector3, flat: Vector3, kick: bool, m_e:
 		info.result = &"broke"
 		# Heard and seen (#1213: the store's door glass broke and nobody turned).
 		Events.noise.emit(at, 14.0, &"crash", player)
-		Events.deed.emit(player, &"damage", null, at)
+		Events.deed.emit(player, &"damage", m, at)  # (what broke: its keeper's words fit it, #1677)
 		_tell(info)
 		return
 	if kick and s is Structure and e > BodyImpacts.capacity(s as Structure, m):
@@ -513,11 +527,17 @@ func _on_member(m: StructureMember, at: Vector3, flat: Vector3, kick: bool, m_e:
 		info.joules = e
 		GameAudio.play(player, &"timber_crack", at, {"volume_db": -4.0})
 		Events.noise.emit(at, 14.0, &"crash", player)
-		Events.deed.emit(player, &"damage", null, at)
+		Events.deed.emit(player, &"damage", m, at)
 		player.motion.thump(0.3)
 		_contact(0.25, flat)
 		_tell(info)
 		return
+	if kick and s is Structure and WoodFracture.takes(m):
+		# Wood made to crack (#1921, WoodFracture.blow: a hitching rail; a kit prop's own take_blow does it):
+		# short of breaking it, the kick stays in it as cracks along its grain where the boot landed.
+		var r := WoodFracture.blow(m, at, flat, e, BodyImpacts.capacity(s as Structure, m))
+		if not r.is_empty():
+			info.cracks = r
 	_held_fast(at, kick, v, info)
 
 
@@ -549,6 +569,9 @@ func _on_door(leaf: DoorLeaf, at: Vector3, flat: Vector3, e: float, info: Dictio
 	match stage:
 		&"burst":
 			_contact(0.2, flat)
+			# It gives way: the weight you put behind the boot carries you on after it (a lurch, then caught).
+			_jar.kick(-tuning.give_lurch * Settings.view_kick)
+			_nod.kick(-tuning.give_nod * Settings.view_kick)
 			if _fwd > 0.5:
 				player.pushed(flat * _fwd * tuning.carry_on)
 		&"swung", &"open":
@@ -571,8 +594,12 @@ func _contact(hard: float, flat: Vector3) -> void:
 	var tu := tuning
 	_stop = tu.hit_stop + tu.hit_stop_hard * hard
 	hit_stops += 1
-	_jar.kick(tu.jar_back * hard * 30.0)
-	_shake = tu.shake_deg * hard
+	var vk := Settings.view_kick
+	_jar.kick(tu.jar_back * hard * 30.0 * vk)
+	_shake = tu.shake_deg * hard * vk
+	if move == &"kick":
+		_nod.kick(-tu.contact_nod * hard * vk)
+		_sink.kick(-tu.contact_sink * (0.4 + 0.6 * hard) * vk)
 	if hard > 0.5:
 		player.pushed(-flat * tu.step_back * (hard - 0.3))
 	for pad: int in Input.get_connected_joypads():

@@ -286,7 +286,7 @@ func test_payday_night_the_band_on_saloon_b_s_stage() -> void:
 		return
 	check(folk.props.has("stage_piano") and folk.props.has("chair_stage_piano"), "the stage's upright and its chair")
 	var sp: Vector3 = hall.to_local(folk.props.stage_piano.global_position)
-	check(sp.x > 2.5 and sp.x < 5.6 and sp.z > 10.9 and sp.z < 13.4 and absf(sp.y - 5.67) < 0.05, "the upright on the stage (%s)" % sp)
+	check(sp.x > 2.4 and sp.x < 7.2 and sp.z > 10.86 and sp.z < 13.4 and absf(sp.y - 1.71) < 0.05, "the upright on the stage (%s)" % sp)
 	var clock := valley.get_node(^"DayCycle") as DayCycle
 	clock.day = 13
 	clock.set_time(21.0)
@@ -297,12 +297,12 @@ func test_payday_night_the_band_on_saloon_b_s_stage() -> void:
 	check_eq(band.night, &"payday", "the town's payday")
 	for id: String in PARTS:
 		var at: Vector3 = hall.to_local(band.spot_of(StringName(id)))
-		check(at.x > 2.4 and at.x < 5.7 and at.z > 10.9 and at.z < 13.4 and at.y > 5.67, "%s's sound on the stage (%s)" % [id, at.snappedf(0.01)])
+		check(at.x > 2.4 and at.x < 7.2 and at.z > 10.86 and at.z < 13.4 and at.y > 1.71, "%s's sound on the stage (%s)" % [id, at.snappedf(0.01)])
 		check(band.can_play(StringName(id)), "%s plays Payday Night" % id)
 	var fiddler: HumanBody = folk.people.get(&"fiddler")
 	if fiddler:
 		var u: Vector3 = hall.to_local(fiddler.global_position)
-		check(Vector2(u.x, u.z).distance_to(Vector2(4.3, 12.6)) < 0.4 and absf(u.y - 5.67) < 0.15, "the fiddler at the stage's use point (%s)" % u.snappedf(0.01))
+		check(Vector2(u.x, u.z).distance_to(Vector2(5.06, 12.56)) < 0.4 and absf(u.y - 1.71) < 0.15, "the fiddler at the stage's use point (%s)" % u.snappedf(0.01))
 	var pianist: HumanBody = folk.people.get(&"pianist")
 	if pianist:
 		check(pianist.palm("l").distance_to(band.spot_of(&"piano")) < 1.0, "the pianist's hand at the stage's keys")
@@ -310,14 +310,14 @@ func test_payday_night_the_band_on_saloon_b_s_stage() -> void:
 	check(c != null and c.is_open(), "the curtain drawn open for them")
 	var on := await wait_until(func() -> bool: return float(band.players[&"fiddle"].gain) > 0.9, 60 * 8)
 	check(on, "the fiddle sounds")
-	# Heard from below (the bar room under the stage) and from the street.
+	# Heard in the bar room before the stage (#1917: the stage is the bar room's own) and from the street.
 	var cam := Camera3D.new()
 	holder.add_child(cam)
 	cam.make_current()
-	cam.global_position = hall.to_global(Vector3(5.0, 1.7, 11.5))
+	cam.global_position = hall.to_global(Vector3(6.0, 1.7, 7.0))
 	await physics_frames(30)
 	var below := String((band.players[&"fiddle"].sound as AudioStreamPlayer3D).bus)
-	check(below != "Master", "from the bar room under the stage, through its floor: not heard in the open (%s)" % below)
+	check(not (below in ["Muffled", "RoomMuffled", "RoomSmallMuffled"]), "from the bar room before the stage: heard plain, not through a wall (%s)" % below)
 	cam.global_position = hall.to_global(Vector3(8.0, 1.7, -6.0))
 	await physics_frames(30)
 	var street := String((band.players[&"fiddle"].sound as AudioStreamPlayer3D).bus)
@@ -328,7 +328,7 @@ func test_payday_night_the_band_on_saloon_b_s_stage() -> void:
 
 
 ## Payday Night, the clock running into it: the fiddler comes out of the saloon and walks to the
-## stage by the folk's ways (the yard, the outside stair, the upper hall, the wing, its steps).
+## stage by the folk's ways (#1917: in at the corner, the stair hall, the change room, its steps).
 func test_payday_night_the_fiddler_walks_up_to_the_stage() -> void:
 	ValleyFolk.murder_auto = false
 	holder = Node3D.new()
@@ -340,7 +340,7 @@ func test_payday_night_the_fiddler_walks_up_to_the_stage() -> void:
 	var folk: ValleyFolk = valley.folk
 	band = folk.band
 	var hall: Node3D = valley.buildings.get("saloon")
-	check(folk.places.has(&"saloonb_stage") and folk.places.is_stair(&"saloonb_stair_foot", &"saloonb_landing"), "saloon B's ways to the stage, up its outside stair")
+	check(folk.places.has(&"saloonb_stage") and folk.places.is_stair(&"saloonb_change_steps", &"saloonb_stage"), "saloon B's ways to the stage, up the change room's steps")
 	var clock := valley.get_node(^"DayCycle") as DayCycle
 	clock.day = 13
 	clock.set_time(18.95)

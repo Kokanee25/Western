@@ -13,10 +13,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   under the crosshair; the doctor leads at your pace. Open: Earl laid on the floor, not "on the table"; carry.street,
   morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
-  **The night after (#1527, #1528):** `NoLawMurder.night_over` at dawn or a sleep lets the table and its men go.
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
-  the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00). Lines PROPOSED. Open: the trio's
-  banjo has no man; the dancer (stretch).
+  the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00). Lines PROPOSED. Open: the dancer
+  (stretch).
 - **The scripts' lines (#1060):** callbacks gated on facts. Left: `docs/scripts/CHANGES.md` (parts 8-9 wait on #1385).
 - **The direction pass** (#1874, `docs/scripts/direction.md`, Script OK #1915): every beat's line in its owner, said
   again on a stall (`Stalls`, `Act.again`); the town's word (`TownDirection`: the foreman's man at dusk, the doctor at
@@ -31,7 +30,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The law's verbs** (#1433, `TownLaw`): lines PROPOSED.
 - **Small happenings** (#993, `TownHappenings`; LAYOUT "src/people"): a dispute and a minor theft, at most two an
   evening; lines PROPOSED. Open: `goods` only by day, untried in the valley; no townsman resists the deputy.
-- **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10.
+- **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
+  sees it. **Answers fit the deed** (#1677): `damage` names what broke (a prop: its chair rows answer; glass: the owner's
+  glass lines, one owner, one bystander); no doctor without a hurt (`FetchHelp.hurt`); a surcharge is one line, priced.
 - **The real card game** (#1294, #1483 `TableCheat`): open: no tells; nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
 - **The opening** (#1845, #1869; `SheriffOnRoad`): 10:00 at his porch basin, jobs at the cabin's use points (state
@@ -54,19 +55,13 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers; 1-5 first pass (head contact path, stop on a foot
   or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). #1936: weight (`thud_mult`, `push_dip`, `stop_dip`, `lateral_carry`, `step_up_dip`, `slope_nod`), 8 footstep takes + scuff/cloth/leather, B's arms refined (A walking, B sprinting), C's sprint 35% nearer the walk. Open: Sean's eye on films 3 A/B/C and a jog key. Trap: two GPU films a run (the 130 min limit).
 - **Doors** (#1883; `Doors`, `DoorLeaf`, `PlayerDoors`, `config/doors.json`; LAYOUT "src/structures"): every valley
-  leaf swings; ways in shut on the latch, rooms' open; the store open in its hours, others locked at night (owners
-  unlock); E opens/shuts, "Locked." bangs; townsfolk open and pull to; saved. Open: the jail's cage doors are lattice;
-  keys can't be taken from a man yet; batwings untouched (none in the valley).
-- **Kicking doors in** (#1882, #1914; `BattenDoor`, `DoorKick`, `WoodFracture`, `doors.json` "kick", `wood_fracture.json`):
-  plank doors are planks, battens, a Z brace and straps; each kick cracks them along the grain (never bends: seeded
-  cracks, raw faces, fibres, saved), splits planks, cracks the bar; it bursts into torn pieces (or tears off a hinge).
-  Meshes and burst pieces are built on workers (high priority). Kett's is mission-hung (`DoorKick.hung`). The kick's beat
-  (`ShoveTuning` kick_*): chamber, accelerating drive, one 45 ms hit-stop, recoil; the painted legs (`PlayerLegs`) take
-  the hips' extra reach so the boot meets the door. Open (#1921): debris VFX, camera, sound, crates/rails.
+  leaf swings, latched or locked by hours, saved; E opens/shuts. Open: the jail's cage doors; keys can't be taken.
+- **Kicking doors in** (#1882, #1914, #1921; `DoorKick`, `WoodFracture`, `DoorSounds`, `WoodChips`; `doors.json` "kick"):
+  kick 1 rattles, then a crack that grows; only the hold breaks; any wood cracks (`WoodFracture.takes`). Open: Sean's
+  recordings. Trap: the bridge's `wait` counts frames, not game time.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
-- **Stairs** (#1733, `test_stairs_walk.gd`): boxed-in stairs open (#1752).
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
@@ -74,7 +69,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
-- **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
 - **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold.
 - **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
@@ -83,14 +77,12 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 ## Open problems
 - **The mission critic** (#1853, #1860; `tools/playtest.md`, `tools/pod_play.py`): a blind agent plays an act live on
   the GPU pod, ~$0.10 a run; Sean wants a few acts a night, not set up. Trap: GPU renders queue behind main's builds.
-- **Playthrough videos** (#1855, `tools/playthrough.py`): on demand; only the opening scripted.
 - **The valley's people tests** (#925): odds by starts shifted a few frames (#1248); CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, shuffled suite, saloon B's gate (#1667, #1867: `yardstick.gd`);
   red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a `route_to_point` in a tick goes
   stepped (`step_shared`); the Windows smoke unpacks with `7z` (#1815); the soak's "held" is `StructureMember.held_nodes()` (#924: members
   at rest hold none since #1262); a Kid stuck leaving ~74:00 is a rare unreproduced flake (#924).
 - **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) pushes only with `PR_BOT_TOKEN`.
-- **The plugin's .so** (#1732): built in `ubuntu:22.04`.
 
 ## Traps
 - A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids (#1357, #1755).

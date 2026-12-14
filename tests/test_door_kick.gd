@@ -105,8 +105,8 @@ func _all_cracks(d: DoorLeaf) -> Vector3:
 	return out
 
 
-## Sean, 2026-12-14 (#1914): "wood that cracks and splinters instead of bending like rubber". Each kick
-## adds to the cracks (more, longer, wider), never starting again; the bar gives a little more.
+## Sean, 2026-12-14 (#1921): restraint. The first kick only rattles it; the second leaves one small
+## crack near the boot; the third grows that crack (longer, wider) and the door loosens; never a shredded plank.
 func test_each_kick_cracks_it_further() -> void:
 	var d := await _shack(3)
 	var k := d.kick
@@ -119,10 +119,12 @@ func test_each_kick_cracks_it_further() -> void:
 	k.draw_all()
 	print("  the hold %s; cracks (n, m long, widest m) %s" % [holds, seen])
 	check(not k.burst, "three standing kicks don't burst a barred door")
-	check(seen[0].x >= 2.0, "the first kick cracks it (%s)" % seen[0])
-	check(seen[1].y > seen[0].y and seen[2].y > seen[1].y, "each kick cracks it further (m of cracks %s)" % [seen])
-	check(seen[2].z >= seen[0].z and seen[2].z > 0.004, "they open (widest %.1f mm)" % (seen[2].z * 1000.0))
+	check(seen[0].x == 0.0, "the first kick only rattles it (%s)" % seen[0])
+	check(seen[1].x >= 1.0 and seen[1].x <= 2.0, "the second leaves a small crack or two (%s)" % seen[1])
+	check(seen[2].y > seen[1].y and seen[2].z >= seen[1].z, "the third grows it (m of cracks %s)" % [seen])
+	check(seen[2].x <= 3.0 and seen[2].y < 0.9 and seen[2].z <= 0.009, "never shredded: few, short, narrow (%s)" % seen[2])
 	check(holds[1] > holds[0] and holds[2] > holds[1], "the bar gives a little more each time: %s" % [holds])
+	check(k._give > 0.0, "it loosens: it sits %.2f deg further in" % rad_to_deg(k._give))
 	# Drawn: the torn faces in fresh wood beside the boards' own.
 	var raw := 0
 	for m in d.members:
@@ -130,7 +132,7 @@ func test_each_kick_cracks_it_further() -> void:
 		var f := mi.get_node_or_null(WoodFracture.RAW_NODE) as MeshInstance3D if mi else null
 		if f and f.mesh and f.mesh.get_surface_count() > 0:
 			raw += f.mesh.surface_get_array_len(0)
-	check(raw > 100, "the cracks' torn faces are drawn (%d vertices of fresh wood)" % raw)
+	check(raw > 20, "the crack's torn faces are drawn (%d vertices of fresh wood)" % raw)
 
 
 ## No plank bends (#1914): every face of a board lies flat, at most a strip set over rigid where it's
@@ -177,33 +179,34 @@ func test_the_bar_goes_on_a_kick_in_the_range() -> void:
 		check(n >= 4 and n <= 6, "a barred door takes 4-6 good kicks (%d)" % n)
 
 
-func test_it_bursts_into_planks_never_chips() -> void:
-	var least := float(DoorKick.config().get("min_piece_m", 0.3))
+## Sean, 2026-12-14 (#1921): "the most satisfying moment should be that heavy door suddenly giving way":
+## only the hold breaks (the bar snapped or dropped off its torn bracket), the leaf swings in whole, its
+## planks on it, bangs off what's behind it, rebounds a little and settles.
+func test_only_the_hold_breaks_and_it_swings_in_whole() -> void:
+	var ways := {}
 	for seed in 4:
 		var d := await _shack(200 + seed)
+		var parts := d.members.size()
 		var ids: Array = []
 		for m in d.members:
 			ids.append(m.member_id)
-		ids.append(d.kick.bar.member_id)
 		_kick_in(d)
-		await physics_frames(90)
+		var most := 0.0
+		for i in 150:
+			await physics_frames(1)
+			most = maxf(most, d.deg)
+		var whole := d.members.size() == parts and d.members.all(func(m: StructureMember) -> bool: return is_instance_valid(m) and not m.broken)
 		var pieces := _pieces_of(d, ids)
-		var smallest := INF
-		for rb in pieces:
-			# A piece is a body (a plank with its pull screwed on is one piece): its longest side.
-			var longest := 0.0
-			for c in rb.get_children():
-				if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
-					var sz := ((c as CollisionShape3D).shape as BoxShape3D).size
-					longest = maxf(longest, maxf(sz.x, maxf(sz.y, sz.z)))
-			smallest = minf(smallest, longest)
-		print("  seed %d: %d pieces, %s; the shortest %.2f m" % [seed, pieces.size(), d.kick.how, smallest])
-		check(pieces.size() >= 2, "seed %d: it comes away in pieces (%d)" % [seed, pieces.size()])
-		check(smallest >= least - 0.001, "seed %d: none shorter than %.2f m (%.2f)" % [seed, least, smallest])
-		var open := d.kick.burst and (d.members.is_empty() or d.deg > 30.0 or bool(d.kick.how.torn))
-		check(open, "seed %d: the way's open (swung in %.0f deg, torn %s)" % [seed, d.deg, d.kick.how.torn])
+		print("  seed %d: %s; swung to %.0f deg, settled at %.0f (max %.0f); leaf pieces %d" % [seed, d.kick.how, most, d.deg, d.max_deg, pieces.size()])
+		ways[d.kick.how.bar] = true
+		check(d.kick.burst and d.kick.bar.broken, "seed %d: the bar's gone (%s)" % [seed, d.kick.how.bar])
+		check(whole and pieces.is_empty(), "seed %d: the leaf is whole, every part on it (%d of %d)" % [seed, d.members.size(), parts])
+		check(most >= d.max_deg - 0.5, "seed %d: it swings in to what's behind it (%.0f)" % [seed, most])
+		check(d.deg < most - 3.0 and d.deg > most - 40.0, "seed %d: rebounds a little and settles (%.0f off it)" % [seed, most - d.deg])
+		check(not d.kick.moving(), "seed %d: at rest" % seed)
 		after_each()
 		await physics_frames(2)
+	check(ways.size() == 2, "the bar snaps or its bracket tears, by the door (%s)" % [ways.keys()])
 
 
 func test_never_the_same_twice() -> void:
@@ -215,21 +218,23 @@ func test_never_the_same_twice() -> void:
 			var first := -1
 			var kicks := 0
 			for i in 12:
-				var r := _kick(d, spot.x, spot.y)
+				_kick(d, spot.x, spot.y)
 				kicks += 1
-				if first < 0 and not (r.split as Array).is_empty():
-					first = int(r.split[0])
+				if first < 0:
+					for j in d.kick.planks.size():
+						if WoodFracture.cracked(d.kick.planks[j].m):
+							first = j
 				if d.kick.burst:
 					break
-			var how := "%d|%d|%s|%s|%s" % [first, kicks, d.kick.how.bar, d.kick.how.torn, d.kick.how.planks]
+			var how := "%d|%d|%s|%.2f" % [first, kicks, d.kick.how.bar, _all_cracks(d).y]
 			ways[how] = true
 			firsts[first] = true
 			check(kicks >= 3 and kicks <= 8, "spot %s seed %d: in the data's range from anywhere fair (%d)" % [spot, seed, kicks])
 			after_each()
 			await physics_frames(2)
-	print("  %d ways out of 9; first planks to split: %s" % [ways.size(), firsts.keys()])
+	print("  %d ways out of 9; first planks to crack: %s" % [ways.size(), firsts.keys()])
 	check(ways.size() >= 7, "three spots, three seeds: different breaks (%d of 9)" % ways.size())
-	check(firsts.size() >= 2, "a different plank goes first by where the boot lands: %s" % [firsts.keys()])
+	check(firsts.size() >= 2, "a different plank cracks first by where the boot lands: %s" % [firsts.keys()])
 
 
 func test_a_kick_from_the_side_counts_less() -> void:
@@ -260,8 +265,9 @@ func test_a_kicked_door_s_damage_is_saved() -> void:
 	var d := await _shack(9)
 	_kick(d)
 	_kick(d)
+	_kick(d)
 	var saved := d.to_dict()
-	check(saved.has("kick") and int(saved.kick.kicks) == 2, "its kicks kept: %s" % [saved.get("kick")])
+	check(saved.has("kick") and int(saved.kick.kicks) == 3, "its kicks kept: %s" % [saved.get("kick")])
 	var k2 := DoorKick.new()
 	k2._setup(d, d.kick.bar)
 	k2.from_dict(saved.kick)
@@ -269,7 +275,7 @@ func test_a_kicked_door_s_damage_is_saved() -> void:
 	# Its cracks: kept by its building, the same drawn again in a fresh one.
 	var b := d.building
 	var bd := b.to_dict()
-	check((bd.get("cracks", {}) as Dictionary).size() >= 2, "its building keeps its cracked parts (%d)" % (bd.get("cracks", {}) as Dictionary).size())
+	check((bd.get("cracks", {}) as Dictionary).size() >= 1, "its building keeps its cracked parts (%d)" % (bd.get("cracks", {}) as Dictionary).size())
 	check(not Structure.untouched(bd) and b.maybe_changed(), "a save asks for it")
 	var want := {}
 	for m in d.members:
@@ -382,7 +388,7 @@ func test_the_cracks_follow_the_grain() -> void:
 			if across < long * 0.2:
 				straight += 1
 	print("  %d cracks, along the grain %d; lengths %s" % [n, straight, lens])
-	check(n >= 4 and straight == n, "the cracks run along the grain (%d of %d)" % [straight, n])
+	check(n >= 1 and n <= 4 and straight == n, "the cracks run along the grain (%d of %d)" % [straight, n])
 	var distinct := {}
 	for x in lens:
 		distinct[x] = true
@@ -394,6 +400,8 @@ func test_the_cracks_follow_the_grain() -> void:
 func test_contact_cracks_dust_and_noise_on_one_frame() -> void:
 	var d := await _shack()
 	var k := d.kick
+	_kick(d)  # (the first only rattles it, #1921: the player's is the second, the one that cracks it)
+	await physics_frames(30)
 	var dir := (d.building.global_transform.basis * k.normal()).normalized()
 	dir = Vector3(dir.x, 0.0, dir.z).normalized()
 	var face := k.face_point(0.8, 1.0)
