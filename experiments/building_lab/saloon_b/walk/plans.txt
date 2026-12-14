@@ -1,0 +1,99 @@
+== A: the same shell; the stage comes down to the bar room's back wall, an open stair goes up the well
+  ground  bar room 12.6 x 13.3       12.6 x 13.3 m  reached (78 m2 to stand on)
+  ground  green room (acts)           3.8 x  6.0 m  reached (18 m2 to stand on)
+  ground  stair hall                  2.6 x  8.4 m  reached (13 m2 to stand on)
+  ground  kitchen                     3.8 x  2.3 m  reached (6 m2 to stand on)
+  ground  store room                  6.0 x  8.4 m  reached (40 m2 to stand on)
+  upper   dance hall 7.2 x 13.3       7.2 x 13.3 m  reached (84 m2 to stand on)
+  upper   office                      5.3 x  5.3 m  reached (22 m2 to stand on)
+  upper   gallery                     1.2 x  7.8 m  reached (5 m2 to stand on)
+  upper   upper hall                 12.6 x  1.7 m  reached (16 m2 to stand on)
+  upper   room 6                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  upper   room 5                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  upper   room 4                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  upper   room 3                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  the stage seen from the bar room: 318 of 319 standing places (100%), seated 318 (100%); looking up 3-37 deg
+  ground  route: Cody: corner doors -> No Law's table                    every stop reachable
+  ground  route: the barkeep's round                                     every stop reachable
+  ground  route: the Loudmouth: green room -> stage -> down among the tables every stop reachable
+  ground  route: thrown down the open stair                              every stop reachable
+  ground  route: carrying Earl out                                       every stop reachable
+  upper   route: up from the bar room to a room                          every stop reachable
+  kept: the shell, the frame and the sawn girder (Payday Night), the bar and back bar (one bar section fewer), the six card tables and No Law's by the side windows, the well, the gallery, the office, the back rooms, the hall stair, the cellar; the stage's parts (floor, proscenium, curtain, footlights, the Baron's drop) moved down; the wing's trunk and the dressing room's things to the green room
+  moved: the stage and its curtain to the bar room's back wall (x 2.4-7.3); the gaming room behind it becomes the green room (its arch the stage door); the faro to the front windows, the wheel on the front wall; the stair hall's door 0.9 m toward the side street; a new open stair (1.2 m, 21 risers) up the well's yard edge from the floor to the link; a bandstand in the dance hall where the stage was; room 6 let again
+
+== A2 (Sean's change): a change room behind the stage with its own way in, the card room upstairs, the open stair off the stage
+  ground  bar room 12.6 x 13.3       12.6 x 13.3 m  reached (82 m2 to stand on)
+  ground  change room                 3.8 x  6.0 m  reached (14 m2 to stand on)
+  ground  stair hall                  2.6 x  8.4 m  reached (13 m2 to stand on)
+  ground  kitchen                     3.8 x  2.3 m  reached (6 m2 to stand on)
+  ground  store room                  6.0 x  8.4 m  reached (40 m2 to stand on)
+  upper   dance hall 7.2 x 13.3       7.2 x 13.3 m  reached (84 m2 to stand on)
+  upper   card room 5.3 x 5.3         5.3 x  5.3 m  reached (15 m2 to stand on)
+  upper   gallery                     1.2 x  7.8 m  reached (5 m2 to stand on)
+  upper   upper hall                 12.6 x  1.7 m  reached (16 m2 to stand on)
+  upper   room 6                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  upper   room 5                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  upper   room 4                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  upper   office (owner)              2.8 x  6.6 m  reached (7 m2 to stand on)
+  the stage seen from the bar room: 343 of 344 standing places (100%), seated 343 (100%); looking up 3-37 deg
+  ground  route: Cody: corner doors -> No Law's table                    every stop reachable
+  ground  route: an act in by the side street -> change room             every stop reachable
+  ground  route: the Loudmouth: change room -> stage -> down among the tables every stop reachable
+  ground  route: the barkeep's round                                     every stop reachable
+  ground  route: thrown down the open stair                              every stop reachable
+  ground  route: carrying Earl out                                       every stop reachable
+  upper   route: up the open stair, along the gallery to the card room   every stop reachable
+  upper   route: up to a let room                                        every stop reachable
+  kept: the shell, the frame and the sawn girder (Payday Night), the bar and back bar (one bar section fewer), the six card tables re-placed, the well, the gallery, the back rooms, the hall stair, the cellar; the stage's parts (floor, proscenium, curtain, footlights, the Baron's drop) moved down; the wing's trunk and the dressing room's things to the change room; the faro bank and the wheel (upstairs now)
+  moved: the stage and its curtain to the bar room's back wall (x 2.4-7.3); the gaming room behind it becomes the change room, with a stage door straight onto the stage's back (four steps inside) and a door from the stair hall (the side street's door), the arch walled; the card room (faro, wheel, a table) upstairs in the old office over the corner, on the gallery; the office to room 3; the stair hall's door 0.9 m toward the side street; a new open stair (1.1 m, 21 risers) along the side street's side under the gallery's rail, from mid-room up to the link; No Law's table and its neighbour in from the side windows; a bandstand in the dance hall where the stage was; room 6 let again
+
+== B: the same shell; the stage stays upstairs but moves onto the well's back end, facing down the room
+  ground  bar room 12.6 x 13.3       12.6 x 13.3 m  reached (93 m2 to stand on)
+  ground  gaming room                 3.8 x  6.0 m  reached (18 m2 to stand on)
+  ground  stair hall                  2.6 x  8.4 m  reached (13 m2 to stand on)
+  ground  kitchen                     3.8 x  2.3 m  reached (6 m2 to stand on)
+  ground  store room                  6.0 x  8.4 m  reached (40 m2 to stand on)
+  upper   dance hall 7.2 x 13.3       7.2 x 13.3 m  reached (85 m2 to stand on)
+  upper   office                      5.3 x  5.3 m  reached (22 m2 to stand on)
+  upper   gallery                     1.2 x  7.8 m  reached (5 m2 to stand on)
+  upper   upper hall                 12.6 x  1.7 m  reached (16 m2 to stand on)
+  upper   dressing (6)                2.8 x  6.6 m  reached (13 m2 to stand on)
+  upper   room 5                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  upper   room 4                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  upper   room 3                      2.8 x  6.6 m  reached (10 m2 to stand on)
+  the stage seen from the bar room: 115 of 390 standing places (29%), seated 134 (34%); looking up 28-71 deg
+  ground  route: Cody: corner doors -> No Law's table                    every stop reachable
+  ground  route: carrying Earl out                                       every stop reachable
+  upper   route: the Loudmouth: dressing room -> hall -> stage           every stop reachable
+  upper   route: thrown down the stairs (still the hall stair)           every stop reachable
+  kept: everything on the ground floor as it stands (bar, tables, piano, faro, gaming room); the dance hall, gallery, office, rooms and the hall stair; the stage's parts moved over the well
+  moved: the stage off the dance hall's back wall onto the well's back end (x 7.45-11.4, z 9.75-12.19), its floor framed over the well (the well 14 x 14 ft, was 14 x 22); the wing and dressing room: the link behind it and room 6; a bandstand where the stage was
+
+== C: 20 ft deeper (42 x 92 ft): a variety hall behind the bar room, the stage at its back, boxes on its sides
+  ground  bar room 12.6 x 13.3       12.6 x 13.3 m  reached (95 m2 to stand on)
+  ground  hall 9.7 x 8.6 (tables)     9.7 x  8.5 m  reached (54 m2 to stand on)
+  ground  store (trap)                2.8 x 11.5 m  reached (25 m2 to stand on)
+  ground  dressing / backstage        6.2 x  2.9 m  reached (13 m2 to stand on)
+  ground  kitchen                     6.3 x  2.9 m  reached (14 m2 to stand on)
+  upper   dance hall                  7.2 x 13.3 m  reached (84 m2 to stand on)
+  upper   office                      5.3 x  5.3 m  reached (22 m2 to stand on)
+  upper   gallery                     1.2 x  7.8 m  reached (5 m2 to stand on)
+  upper   boxes (yard side)           2.8 x 10.1 m  reached (23 m2 to stand on)
+  upper   side gallery                1.2 x  6.3 m  reached (4 m2 to stand on)
+  upper   back gallery                8.4 x  1.3 m  reached (6 m2 to stand on)
+  upper   room 1                      3.0 x  2.9 m  reached (3 m2 to stand on)
+  upper   room 2                      3.0 x  2.9 m  reached (2 m2 to stand on)
+  upper   room 3                      3.1 x  2.9 m  reached (3 m2 to stand on)
+  upper   room 4                      3.1 x  2.9 m  reached (3 m2 to stand on)
+  upper   link                        5.4 x  1.2 m  reached (3 m2 to stand on)
+  the stage seen from the bar room: 220 of 398 standing places (55%), seated 220 (55%); looking up 2-5 deg
+  ground  route: Cody: corner doors -> No Law's table                    every stop reachable
+  ground  route: the Loudmouth: backstage -> stage -> the hall           every stop reachable
+  ground  route: thrown down the open stair                              every stop reachable
+  ground  route: carrying Earl out                                       every stop reachable
+  upper   route: up the stair to the boxes and rooms                     every stop reachable
+  upper   route: the dance hall to the boxes                             every stop reachable
+  kept: the bar room whole (bar, tables, piano, faro moved), the dance hall over it with the sawn girder, the well, gallery and office; the stage's parts (a bigger floor), curtain and drop; the frame's members by type
+  moved: the back 72 ft wall 20 ft back (the back yard 16.1 to 10 m deep, valley.json's pad and cellar); the stair hall, gaming room, kitchen and store re-laid as a variety hall 32 x 28 ft with three more card tables, the stage 32 x 10 ft at its back, the dressing room and kitchen behind it, a narrow store strip with the trap; boxes on the yard side over the store, a side gallery; the four let rooms over the stage's back; the hall stair becomes an open stair in the hall
+
