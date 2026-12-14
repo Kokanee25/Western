@@ -128,14 +128,14 @@ def s1():
     # The piano on the back wall between the arch and the stair hall's door, its stool before it.
     out.append(e("piano", "upright_piano", [9.8, 0.0, 12.98], 180, use="the bar room's upright, its back to the back wall"))
     out.append(e("piano_stool", "piano_stool", [9.8, 0.0, 12.3], 0, use="piano"))
-    # Cards and chips on the tables in play; No Law's (8.65, 6.4; #1917) set for the game: glasses and a bottle.
+    # Cards and chips on the tables in play; No Law's (8.2, 6.4; #1917) set for the game: glasses and a bottle.
     # (#1644: the two new tables, O2's, are bare till O2 dresses them.)
-    for i, (x, z) in enumerate([(8.65, 6.4), (9.1, 10.55), (6.0, 2.9), (5.95, 5.9)]):
+    for i, (x, z) in enumerate([(8.2, 6.4), (9.1, 10.55), (6.0, 2.9), (5.95, 5.9)]):
         out.append(e("deck_%d" % i, "card_deck", [x - 0.12, CARD_TOP, z - 0.1], 20 + 35 * i))
         out.append(e("chips_%d" % i, "chip_stacks", [x + 0.18, CARD_TOP, z + 0.14], 10 * i))
-    out.append(e("no_law_glass_0", "shot_glass", [8.37, CARD_TOP, 6.6], 0))
-    out.append(e("no_law_glass_1", "shot_glass", [8.93, CARD_TOP, 6.15], 0))
-    out.append(bottle("no_law_bottle", Q, "pettibone", [8.67, CARD_TOP, 6.48], 0))
+    out.append(e("no_law_glass_0", "shot_glass", [7.92, CARD_TOP, 6.6], 0))
+    out.append(e("no_law_glass_1", "shot_glass", [8.48, CARD_TOP, 6.15], 0))
+    out.append(bottle("no_law_bottle", Q, "pettibone", [8.22, CARD_TOP, 6.48], 0))
     return out
 
 
@@ -271,12 +271,13 @@ USE = {
     "barman_b": {"at": [1.25, 0.95, 8.8]},
     # The drinkers a metre or more either side of those posts (#1917, PR #1930's CI: at 0.6 m the man served
     # stood shoulder to shoulder with two, and the barkeep coming round to wipe his boots' mud found no way
-    # in to it; test_manners_valley). Three in the middle, one at each end of the counter (4.08-10.22).
+    # in to it; test_manners_valley). The last stays at 9.4, off the stage steps' foot (z 10.17, x 2.5-3.5)
+    # and the saloon woman's `room_bar_end` (test_valley_folk's fullest room).
     "drinker_1": {"at": [3.39, 0.95, 4.2]},
     "drinker_2": {"at": [3.39, 0.95, 6.2]},
     "drinker_3": {"at": [3.39, 0.95, 7.0]},
     "drinker_4": {"at": [3.39, 0.95, 7.8]},
-    "drinker_5": {"at": [3.39, 0.95, 9.9]},
+    "drinker_5": {"at": [3.39, 0.95, 9.4]},
     "piano": {"at": [9.8, 0.95, 12.3], "facing": 0, "prop": "piano_stool"},
     "faro_bank": {"at": [8.6, 4.91, 1.3], "facing": 0, "prop": "faro_bar_chair"},
     "wheel": {"at": [8.2, 4.91, 4.1], "facing": -90},

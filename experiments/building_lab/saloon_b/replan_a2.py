@@ -157,7 +157,7 @@ def main():
     spec["lamps"]["kit"] = kit
 
     # --- furniture (walk/README 1: the corner door's way in) -------------------------------------------------
-    places = {(9.44, 7.3): ([8.65, 6.5], None), (9.54, 10.2): ([9.1, 10.55], None), (5.92, 3.0): ([6.0, 2.9], None),
+    places = {(9.44, 7.3): ([8.2, 6.5], None), (9.54, 10.2): ([9.1, 10.55], None), (5.92, 3.0): ([6.0, 2.9], None),
               (5.92, 7.6): ([5.95, 5.9], None), (5.98, 10.0): ([5.55, 8.8], 0.0), (9.05, 3.6): ([10.4, 3.0], None)}
     for f in spec["furniture"]:
         old = tuple(f["at"])
@@ -170,8 +170,9 @@ def main():
             # (it crowded No Law's south chair and the corner door's way in: the bar room keeps five tables)
             f["level"] = "upper"
             f["_doc"] = "#1917: the card room's table (the old office over the corner), up from inside the corner door"
-    spec["furniture"][0]["_doc"] = ("#1917: No Law's table off the side windows, its east chair's back clear of the open stair's foot "
-                                    "by Cody's kick (his spot 0.8 m behind it)")
+    spec["furniture"][0]["_doc"] = ("#1917: No Law's table off the side windows, its east chair's back 1.15 m clear of the open stair's "
+                                    "newel (at 0.7 m you, carrying Earl out from where he fell between them, stuck on the newel and his "
+                                    "broken chair: test_no_law_carry, PR #1930's CI)")
 
     # --- use points (the dress script sets the ones on its props) --------------------------------------------
     sy = G + STAGE_H

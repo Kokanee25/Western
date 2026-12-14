@@ -2317,7 +2317,7 @@
 			"at": [
 				3.39,
 				0.95,
-				9.9
+				9.4
 			],
 			"facing": -90
 		},
@@ -2680,12 +2680,12 @@
 		{
 			"kit": "card_table",
 			"at": [
-				8.65,
+				8.2,
 				6.5
 			],
 			"chairs": 4,
 			"id": "no_law_table",
-			"_doc": "#1917: No Law's table off the side windows, its east chair's back clear of the open stair's foot by Cody's kick (his spot 0.8 m behind it)"
+			"_doc": "#1917: No Law's table off the side windows, its east chair's back 1.15 m clear of the open stair's newel (at 0.7 m you, carrying Earl out from where he fell between them, stuck on the newel and his broken chair: test_no_law_carry, PR #1930's CI)"
 		},
 		{
 			"kit": "card_table",
@@ -4262,7 +4262,7 @@
 					"id": "deck_0",
 					"kit": "card_deck",
 					"at": [
-						8.53,
+						8.08,
 						0.77,
 						6.3
 					],
@@ -4272,7 +4272,7 @@
 					"id": "chips_0",
 					"kit": "chip_stacks",
 					"at": [
-						8.83,
+						8.38,
 						0.77,
 						6.54
 					],
@@ -4342,7 +4342,7 @@
 					"id": "no_law_glass_0",
 					"kit": "shot_glass",
 					"at": [
-						8.37,
+						7.92,
 						0.77,
 						6.6
 					],
@@ -4352,7 +4352,7 @@
 					"id": "no_law_glass_1",
 					"kit": "shot_glass",
 					"at": [
-						8.93,
+						8.48,
 						0.77,
 						6.15
 					],
@@ -4362,7 +4362,7 @@
 					"id": "no_law_bottle",
 					"kit": "liquor_quart",
 					"at": [
-						8.67,
+						8.22,
 						0.77,
 						6.48
 					],
