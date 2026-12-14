@@ -1,0 +1,192 @@
+pod: 0s packages
+pod: 10s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 580.119.02, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so
+libnvidia-allocator.so.1
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.119.02
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.119.02
+libnvidia-glsi.so.580.119.02
+libnvidia-glvkspirv.so.580.119.02
+libnvidia-gpucomp.so.580.119.02
+libnvidia-gtk2.so.580.119.02
+libnvidia-gtk3.so.580.119.02
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.119.02
+libnvidia-pkcs11.so.580.119.02
+libnvidia-present.so.580.119.02
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.119.02
+libnvidia-sandboxutils.so
+libnvidia-sandboxutils.so.1
+libnvidia-tls.so.580.119.02
+libnvidia-vksc-core.so.1
+libnvidia-wayland-client.so.580.119.02
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 580.119.02
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 580.119.02
+## cpu
+48
+model name	: AMD EPYC 7402P 24-Core Processor
+pod: 11s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb FAILED (vkcube: ./cube/cube.c:1212: demo_prepare_buffers: Assertion `!err' failed. Aborted (core dumped) )
+pod: 13s screen :42 up
+pod: 13s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 21s the request
+> @start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley,--mission=no_justice_cabin  (88.2 s)
+game up (pid 858, port 8737)
+> wait 3  (167.9 s)
+{"cmd": "wait 3", "ok": true, "t": 3.07}
+> walk -443.0 2021.45  (37.3 s)
+{"arrived": true, "at": [-443.0, 86.0, 2021.43], "carrying": false, "cmd": "walk -443.0 2021.45", "crouching": false, "facing": 180.0, "legs": 1, "ok": true, "slowed": "", "t": 6.3, "walked_m": 7.9}
+> look -443.0 87.25 2023  (0.7 s)
+{"cmd": "look -443.0 87.25 2023", "facing": 180.0, "ok": true, "pitch": -13.9, "t": 6.38}
+> wait 1.5  (15.1 s)
+{"cmd": "wait 1.5", "ok": true, "t": 7.93}
+> screenshot /job/out/a0_the_door.png  (1.0 s)
+{"cmd": "screenshot /job/out/a0_the_door.png", "ok": true, "path": "/job/out/a0_the_door.png", "size": [1280, 720], "t": 8.02}
+> kick  (4.6 s)
+{"cmd": "kick", "did": "you kicked the door: it gave (barely)", "ok": true, "t": 8.43}
+> wait 1.6  (16.2 s)
+{"cmd": "wait 1.6", "ok": true, "t": 10.1}
+> screenshot /job/out/a1_first_kick.png  (1.0 s)
+{"cmd": "screenshot /job/out/a1_first_kick.png", "ok": true, "path": "/job/out/a1_first_kick.png", "size": [1280, 720], "t": 10.18}
+> slow 0.25  (0.6 s)
+{"cmd": "slow 0.25", "ok": true, "t": 10.23, "time_scale": 0.25}
+> look -443.0 87.25 2023  (0.6 s)
+{"cmd": "look -443.0 87.25 2023", "facing": 180.0, "ok": true, "pitch": -13.6, "t": 10.32}
+> wait 0.3  (3.4 s)
+{"cmd": "wait 0.3", "ok": true, "t": 10.67}
+> kick  (15.1 s)
+{"cmd": "kick", "did": "you kicked at nothing: a miss (nothing within reach)", "ok": true, "t": 12.2}
+> wait 1.4  (14.6 s)
+{"cmd": "wait 1.4", "ok": true, "t": 13.67}
+> slow 1  (0.6 s)
+{"cmd": "slow 1", "ok": true, "t": 13.73, "time_scale": 1.0}
+> screenshot /job/out/b2_second_quarter_speed.png  (1.0 s)
+{"cmd": "screenshot /job/out/b2_second_quarter_speed.png", "ok": true, "path": "/job/out/b2_second_quarter_speed.png", "size": [1280, 720], "t": 13.82}
+> camera -442.05 87.05 2021.85 -443.0 87.0 2022.45 55  (0.6 s)
+{"at": [-442.05, 87.05, 2021.85], "camera": "free", "cmd": "camera -442.05 87.05 2021.85 -443.0 87.0 2022.45 55", "looking": [-0.84, -0.04, 0.53], "ok": true, "t": 13.87}
+> wait 0.8  (9.1 s)
+{"cmd": "wait 0.8", "ok": true, "t": 14.73}
+> slow 0.25  (0.7 s)
+{"cmd": "slow 0.25", "ok": true, "t": 14.8, "time_scale": 0.25}
+> kick  (16.4 s)
+{"cmd": "kick", "did": "you kicked the door: it gave (it's going)", "ok": true, "t": 16.33}
+> wait 1.4  (15.6 s)
+{"cmd": "wait 1.4", "ok": true, "t": 17.8}
+> slow 1  (0.7 s)
+{"cmd": "slow 1", "ok": true, "t": 17.87, "time_scale": 1.0}
+> screenshot /job/out/c3_third_from_beside.png  (1.1 s)
+{"cmd": "screenshot /job/out/c3_third_from_beside.png", "ok": true, "path": "/job/out/c3_third_from_beside.png", "size": [1280, 720], "t": 17.95}
+> wait 0.5  (6.2 s)
+{"cmd": "wait 0.5", "ok": true, "t": 18.5}
+> camera -443.0 87.3 2021.85 -443.0 87.2 2022.5 50  (0.8 s)
+{"at": [-443.0, 87.3, 2021.85], "camera": "free", "cmd": "camera -443.0 87.3 2021.85 -443.0 87.2 2022.5 50", "looking": [0.0, -0.15, 0.99], "ok": true, "t": 18.57}
+> wait 2.5  (32.9 s)
+{"cmd": "wait 2.5", "ok": true, "t": 21.13}
+> screenshot /job/out/d3_the_damage_close.png  (1.3 s)
+{"cmd": "screenshot /job/out/d3_the_damage_close.png", "ok": true, "path": "/job/out/d3_the_damage_close.png", "size": [1280, 720], "t": 21.22}
+> camera -442.95 87.15 2022.2 -442.95 87.1 2022.5 40  (0.8 s)
+{"at": [-442.95, 87.15, 2022.2], "camera": "free", "cmd": "camera -442.95 87.15 2022.2 -442.95 87.1 2022.5 40", "looking": [0.0, -0.16, 0.99], "ok": true, "t": 21.27}
+> wait 2.5  (42.7 s)
+{"cmd": "wait 2.5", "ok": true, "t": 23.83}
+> screenshot /job/out/d3_macro.png  (1.7 s)
+{"cmd": "screenshot /job/out/d3_macro.png", "ok": true, "path": "/job/out/d3_macro.png", "size": [1280, 720], "t": 23.92}
+> camera player  (1.1 s)
+{"camera": "player", "cmd": "camera player", "ok": true, "t": 23.97}
+> look -443.0 87.25 2023  (0.6 s)
+{"cmd": "look -443.0 87.25 2023", "facing": 180.0, "ok": true, "pitch": -14.6, "t": 24.05}
+> wait 0.5  (5.7 s)
+{"cmd": "wait 0.5", "ok": true, "t": 24.6}
+> kick  (4.4 s)
+{"cmd": "kick", "did": "you kicked the door: it gave (it's going)", "ok": true, "t": 25.03}
+> wait 1.6  (17.2 s)
+{"cmd": "wait 1.6", "ok": true, "t": 26.7}
+> screenshot /job/out/e4_fourth.png  (1.0 s)
+{"cmd": "screenshot /job/out/e4_fourth.png", "ok": true, "path": "/job/out/e4_fourth.png", "size": [1280, 720], "t": 26.78}
+> look -443.1 87.2 2023  (0.6 s)
+{"cmd": "look -443.1 87.2 2023", "facing": 184.0, "ok": true, "pitch": -16.1, "t": 26.85}
+> kick  (4.5 s)
+{"cmd": "kick", "did": "you kicked the door: it gave (it's going)", "ok": true, "t": 27.27}
+> wait 1.6  (17.1 s)
+{"cmd": "wait 1.6", "ok": true, "t": 28.93}
+> screenshot /job/out/e5_fifth.png  (1.0 s)
+{"cmd": "screenshot /job/out/e5_fifth.png", "ok": true, "path": "/job/out/e5_fifth.png", "size": [1280, 720], "t": 29.02}
+> look -443.0 87.25 2023  (0.6 s)
+{"cmd": "look -443.0 87.25 2023", "facing": 180.0, "ok": true, "pitch": -14.3, "t": 29.08}
+> kick  (4.5 s)
+{"cmd": "kick", "did": "you kicked the door: it gave (near gone)", "ok": true, "t": 29.5}
+> wait 1.6  (17.0 s)
+{"cmd": "wait 1.6", "ok": true, "t": 31.17}
+> screenshot /job/out/e6_sixth.png  (1.0 s)
+{"cmd": "screenshot /job/out/e6_sixth.png", "ok": true, "path": "/job/out/e6_sixth.png", "size": [1280, 720], "t": 31.25}
+> look -442.9 87.25 2023  (0.6 s)
+{"cmd": "look -442.9 87.25 2023", "facing": 176.0, "ok": true, "pitch": -14.1, "t": 31.32}
+> kick  (4.5 s)
+{"cmd": "kick", "did": "you kicked the door: it gave (near gone)", "ok": true, "t": 31.73}
+> wait 1.6  (17.5 s)
+{"cmd": "wait 1.6", "ok": true, "t": 33.4}
+> look -443.0 87.25 2023  (0.7 s)
+{"cmd": "look -443.0 87.25 2023", "facing": 180.0, "ok": true, "pitch": -14.1, "t": 33.48}
+> kick  (4.5 s)
+{"cmd": "kick", "did": "you kicked the door: it burst in", "ok": true, "t": 33.9}
+> wait 2.5  (33.3 s)
+{"cmd": "wait 2.5", "ok": true, "t": 36.43}
+> screenshot /job/out/e7_the_break.png  (1.2 s)
+{"cmd": "screenshot /job/out/e7_the_break.png", "ok": true, "path": "/job/out/e7_the_break.png", "size": [1280, 720], "t": 36.52}
+> walk -441.4 2020.2  (12.2 s)
+{"arrived": true, "at": [-441.38, 86.0, 2020.18], "carrying": false, "cmd": "walk -441.4 2020.2", "crouching": false, "facing": 52.0, "legs": 1, "ok": true, "slowed": "", "t": 37.63, "walked_m": 2.1}
+> camera -443.0 87.6 2020.6 -443.0 86.9 2023.5 60  (0.7 s)
+{"at": [-443.0, 87.6, 2020.6], "camera": "free", "cmd": "camera -443.0 87.6 2020.6 -443.0 86.9 2023.5 60", "looking": [0.0, -0.23, 0.97], "ok": true, "t": 37.7}
+> wait 2  (22.1 s)
+{"cmd": "wait 2", "ok": true, "t": 39.77}
+> screenshot /job/out/e7b_the_break_wide.png  (1.0 s)
+{"cmd": "screenshot /job/out/e7b_the_break_wide.png", "ok": true, "path": "/job/out/e7b_the_break_wide.png", "size": [1280, 720], "t": 39.85}
+> camera -441.9 87.4 2021.6 -443.0 86.6 2023.0 55  (0.6 s)
+{"at": [-441.9, 87.4, 2021.6], "camera": "free", "cmd": "camera -441.9 87.4 2021.6 -443.0 86.6 2023.0 55", "looking": [-0.56, -0.41, 0.72], "ok": true, "t": 39.9}
+> wait 3  (28.9 s)
+{"cmd": "wait 3", "ok": true, "t": 42.97}
+> screenshot /job/out/e8_its_pieces.png  (0.9 s)
+{"cmd": "screenshot /job/out/e8_its_pieces.png", "ok": true, "path": "/job/out/e8_its_pieces.png", "size": [1280, 720], "t": 43.05}
+> camera player  (0.5 s)
+{"camera": "player", "cmd": "camera player", "ok": true, "t": 43.1}
+> @stop  (6.5 s)
+{"cmd": "quit", "ok": true, "t": 43.2}
+> @encode /job/out/frames /job/out/door_kick_1914b.mp4 30  (21.4 s)
+{"encoded": "/job/out/door_kick_1914b.mp4", "ok": true, "error": ""}
+pod: 753s done (0)
