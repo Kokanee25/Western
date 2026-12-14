@@ -11,3 +11,7 @@ A fresh sub-agent given only the sheets and the target. Its five, with my notes 
 B's arms: small skin-toned shapes at the bottom edges, asymmetric, one at a time, **no sleeve visible** and floating without matching
 camera sway. [So "a little more sleeve" is not met by what I could do without moving the hands in frame: the arms may not
 convince, in which case A's presentation stays (Sean).]
+
+Film C (my own look at a strip, no second critic round): the rifle still crosses the lower left at a sprint, now lower with its sleeve
+in view, and the other hand's fist at the lower right; less of the street hidden than round 2 but still a large shape. If it's
+still too much, `run_pos`/`run_rot` in `config/gun_carry.json` go further (nothing was lost by going 35%; Sean said 30-40%).
