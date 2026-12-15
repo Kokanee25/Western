@@ -1451,6 +1451,12 @@ func _horses_step(p: Player, delta: float) -> void:
 				and t - _kett_left_t > float(data.get("aid_told_every_s", 12.0)):
 			_kett_left_t = t
 			prompt(String(_prompts().get("kett_left", "")), 5.0)
+		# #1975 (the #1966 playtest: at the horses, no card, nothing said, till you walked back to him):
+		# on his feet and behind you, the ride waits for him, and the screen says so.
+		elif there and not kett_there and kett.physiology.alive and kett.physiology.can_stand() \
+				and t - _kett_left_t > float(data.get("aid_told_every_s", 12.0)):
+			_kett_left_t = t
+			prompt(String(_prompts().get("kett_behind", "")), 5.0)
 	if not there or not kett_there:
 		return
 	if joe_may_come():

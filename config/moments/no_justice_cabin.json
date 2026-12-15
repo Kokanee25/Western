@@ -123,6 +123,7 @@
     "horses_joe": "Joe's down by the shack. Get him up before you ride.",
     "kett_bleeding": "He'll not live to town bleeding like that: press on it. Kneel by his wound and hold E.",
     "kett_bleeding_carried": "He'll not live to town bleeding like that. Set him down (tap E), kneel by his wound and hold E.",
+    "kett_behind": "Kett's still back there. Wait here till he comes up.",
     "kett_left": "Kett's down back there. Bring him: tap E by him to take him up.",
     "kett_bound_up": "Bound up. He'll last to town.",
     "_kett_bleeding": "#1957: Kett's wounds run on over the ride (Physiology.pass_time, as RideThere does yours); if he'd bleed out on it, kett_bleeding before you ride (every aid_told_every_s, the ride held kett_hold_s from the first), E held by his wound for aid_s binds his outside bleeds. Then kett_bound_up. #1966: watched on the walk down too (E by his worst wound binds him standing, down or set down; kett_bleeding_carried while he's on your shoulder), the hold counts only at the horses; down and left behind, kett_left. The ride's card says if he died on it.",
