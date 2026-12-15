@@ -904,8 +904,9 @@ func _tell_gun() -> void:
 					say(not_now.substr(0, 1).to_upper() + not_now.substr(1) + ".", 2.5)
 				return
 	var tried := false
+	# (Only keys that were yours: 1 picking a place on the ride's list isn't the revolver, #1944.)
 	for a: StringName in [&"fire", &"aim", &"holster", &"reload", &"cock", &"weapon_revolver", &"weapon_shotgun"]:
-		if InputMap.has_action(a) and Input.is_action_just_pressed(a):
+		if player.input_enabled and InputMap.has_action(a) and Input.is_action_just_pressed(a):
 			tried = true
 	# The ones you're doing yourself (your hands on a wound; sat at a table, said only when you try
 	# the gun): nothing to tell.

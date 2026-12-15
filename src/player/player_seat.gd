@@ -150,7 +150,7 @@ func _physics_process(delta: float) -> void:
 		_told = true
 		if _told_ago > SIT_TOLD_GAP:
 			_told_ago = 0.0
-			player.wounds.say("E: sit down", 1.5)
+			player.wounds.say("E: sit down" + _buy_in_words(here), 2.0)
 	if player.input_enabled:
 		# A glass in your hand sat (#1284): E held throws it (PlayerDrink), so the chair's E is on a tap's release;
 		# one set before you, E takes it up.
@@ -354,3 +354,15 @@ func clamp_turn() -> void:
 func report() -> Dictionary:
 	return {"seated": seated(), "chair": String(chair.name) if seated() else "", "held": holds.keys().map(func(k: StringName) -> String: return String(k)),
 			"down_s": snappedf(down_t, 0.01), "last": String(last), "by_chair": String(chair_here().name) if chair_here() else ""}
+
+
+## A card table's chair: what sitting in will cost, said before it's paid (#1944): " (buy in: $1.00)".
+func _buy_in_words(c: Node) -> String:
+	if not is_inside_tree():
+		return ""
+	for n: Node in get_tree().get_nodes_in_group(&"card_game"):
+		var g := n as CardGame
+		if g != null and g.chairs.has(c):
+			var cents := g.buy_in_cents(player)
+			return " (buy in: %s)" % PlayerPurse.money(cents) if cents > 0 else ""
+	return ""

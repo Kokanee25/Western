@@ -734,7 +734,18 @@ func to_undertaker(id: StringName) -> void:
 	if id == &"earl":
 		_story("nolaw.earl", "undertaker")
 		var md: Dictionary = vf.data.get("morning", {})
-		_story("death.earl", String(md.get("earl_death_doctor" if lay.get("place", "") == "doctor" else "earl_death", md.get("earl_death", "Earl, shot."))))
+		_story("death.earl", earl_death_text(md, String(lay.get("place", "")), String(StoryState.get_fact("nolaw.earl_died", ""))))
+
+
+## Earl's record by where he really died (#1944: dead in Doc's front room, the morning said "on the way"):
+## `earl_death_<where>` (nolaw.earl_died: yard, street, door, front_room) if there's one, else laid out at
+## died on the way (the street, the door) or laid out at the doctor's, the doctor's ("Dead on the way"), else the plain one.
+static func earl_death_text(md: Dictionary, laid_place: String, died: String) -> String:
+	if died != "" and md.has("earl_death_" + died):
+		return String(md["earl_death_" + died])
+	if died in ["street", "door"] or (laid_place == "doctor" and died == ""):
+		return String(md.get("earl_death_doctor", md.get("earl_death", "Earl, shot.")))
+	return String(md.get("earl_death", "Earl, shot."))
 
 
 # --- What comes due while you ride (RideThere, #1120) ---------------------------------------------

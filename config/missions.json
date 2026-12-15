@@ -21,7 +21,7 @@
       "needs": {"!nolaw.murder": true},
       "hours": [22.0, 2.0],
       "flag": "no_law",
-      "sets": ["nolaw.murder", "nolaw.seen_from", "nolaw.witnessed", "nolaw.followed", "nolaw.carried_earl", "nolaw.earl_died", "nolaw.earl"]
+      "sets": ["nolaw.murder", "nolaw.seen_from", "nolaw.witnessed", "nolaw.followed", "nolaw.carried_earl", "nolaw.earl_died", "nolaw.earl", "nolaw.carry", "nolaw.up"]
     },
     {
       "id": "day_one",

@@ -126,6 +126,10 @@ var _line_at := {}
 var _gesture := HeadGesture.new()
 var _you_turn := false
 var _you_told := false
+## Another's line at the table (not the game's own talk: the stranger's, #1944) still being said till
+## this clock: your turn's wait stands still and its prompt waits.
+var _hush_until := -INF
+var _own_say := false
 var _you_warned := false  # the last seconds of your turn said (#773's playtest: a late nod folded unwarned)
 var _reach := {}  # id -> [side, point, until]
 var _odds_q: Array = []  # [id, round, he_draws, opp, won, n, rest]
@@ -177,15 +181,33 @@ func _ready() -> void:
 	Events.shot_fired.connect(_on_shot)
 	Events.exploded.connect(_on_blast)
 	Events.shouted.connect(_on_shouted)
+	Events.spoke.connect(_on_spoke)
 
 
 func _exit_tree() -> void:
+	if Events.spoke.is_connected(_on_spoke):
+		Events.spoke.disconnect(_on_spoke)
 	if Events.shot_fired.is_connected(_on_shot):
 		Events.shot_fired.disconnect(_on_shot)
 	if Events.exploded.is_connected(_on_blast):
 		Events.exploded.disconnect(_on_blast)
 	if Events.shouted.is_connected(_on_shouted):
 		Events.shouted.disconnect(_on_shouted)
+
+
+## A man's line by the table, not the game's own (#1944: the poker timer folded a hand while the stranger
+## talked): your turn waits till it's said.
+func _on_spoke(speaker: Node, text: String) -> void:
+	if _own_say or not speaker is HumanBody or speaker.is_in_group(&"player") or not is_inside_tree():
+		return
+	if (speaker as Node3D).global_position.distance_to(centre()) > float(data.get("hold_m", 2.5)) + 1.5:
+		return
+	_hush_until = maxf(_hush_until, _clock + FaceSpeech.subtitle_seconds(text) * speed)  # (the table's clock runs at `speed`)
+
+
+## Is a man by the table still saying his piece (your turn's wait stands still)?
+func hushed() -> bool:
+	return _clock < _hush_until
 
 
 ## The game's data (config/card_game.json), read once (PlayerCards' dials are in it too).
@@ -411,7 +433,8 @@ func step(dt: float) -> void:
 			return
 		if s.id == YOU and s.in and _sitter(s.chair) != s.who:
 			_fold(s, false)
-	_t -= dt
+	if not (state == &"bet" and _you_turn and hushed()):
+		_t -= dt
 	match state:
 		&"shuffle":
 			if _t <= 0.0:
@@ -482,6 +505,16 @@ func _buy_in() -> void:
 	stacks[YOU] = have + maxi(n, 0)
 
 
+## What sitting down here would cost you now (#1944: the $1 wasn't said till it was paid): the chips
+## `_buy_in` would buy, in cents (0: none to buy, or no purse).
+func buy_in_cents(p: Player) -> int:
+	if p == null or p.purse == null or _bought:
+		return 0
+	var chip := maxi(int(PlayerPurse.data().get("chip_cents", 5)), 1)
+	var want := maxi(int((data.get("stack", {}) as Dictionary).get("you", 20)) - int(stacks.get(YOU, 0)), 0)
+	return mini(want, floori(p.purse.cents / float(chip))) * chip
+
+
 ## Up from the table (#1292): your chips cashed back into your purse.
 func _cash_out() -> void:
 	var p := get_tree().get_first_node_in_group(&"player") as Player if is_inside_tree() else null
@@ -493,7 +526,7 @@ func _cash_out() -> void:
 	if n > 0:
 		p.purse.take(n * chip, &"chips")
 		if p.wounds:
-			p.wounds.say("Cashed %d chips: %s (%s on you)" % [n, PlayerPurse.money(n * chip), PlayerPurse.money(p.purse.cents)], 2.5)
+			p.wounds.say("Cashed %d chip%s: %s (%s on you)" % [n, "" if n == 1 else "s", PlayerPurse.money(n * chip), PlayerPurse.money(p.purse.cents)], 2.5)
 	stacks[YOU] = 0
 
 
@@ -739,6 +772,8 @@ func _bet_step(dt: float) -> void:
 	var s: Dictionary = seats[_turn]
 	var to_call := _round_bet - int(s.put)
 	if s.id == YOU:
+		if not _you_told and hushed():
+			return  # (his line has the room first: your turn's told after it)
 		if not _you_told:
 			_you_told = true
 			# What it costs and what you've got: the playtest couldn't tell the stakes.
@@ -1452,7 +1487,9 @@ func _say(who: Variant, kind: String, fill := {}, always := false) -> void:
 	_said[id] = _clock
 	# Timed on its own (inside `card_game`): its listeners are the faces', the subtitles', the news's.
 	var t0 := Prof.start()
+	_own_say = true
 	Events.spoke.emit(who, text)
+	_own_say = false
 	Prof.stop(&"card_say", t0)
 
 

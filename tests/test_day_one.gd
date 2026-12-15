@@ -189,6 +189,49 @@ func test_the_liveryman_the_horse_s_feed_the_sorrel_and_the_hinge() -> void:
 	check_eq(p.purse.cents, 200 - 50 - 10, "fifty cents the week, a dime the hinge")
 
 
+func test_e_by_the_tied_horse_facing_hiram_is_his_talk_only() -> void:
+	# (#1944: one E opened the ride's list and his talk at once.)
+	var day := await _valley(13.5)
+	var ride := valley.ride
+	check(ride != null and ride.horse != null, "your horse")
+	if ride == null or ride.horse == null:
+		return
+	ride.stand_horse(&"town")
+	var p := _player()
+	var stand: Vector3 = ride.spots[&"town"].stand
+	var horse_at := ride.horse.global_position
+	# Hiram by his shoulder, you facing them both.
+	var side := (horse_at - stand)
+	side.y = 0.0
+	var man := await _man_out(&"liveryman", stand + side.normalized() * 1.6 + side.normalized().cross(Vector3.UP) * 0.8)
+	check(man != null, "the liveryman's out")
+	_put(stand, man.global_position + Vector3.UP * 0.4)
+	await physics_frames(20)
+	check(ride.horse_here() != null, "the horse by you")
+	check_eq(day.offer, "livery", "E: talk to him (%s)" % [day.report()])
+	check(not ride.claims_use(p), "the horse doesn't claim E while he's there to talk")
+	check(not shown.has("E: ride somewhere"), "nor says so (%s)" % [shown])
+	await _tap(&"interact")
+	await physics_frames(5)
+	check_eq(String(day.cur.get("id", "")), "livery", "E is his talk")
+	check_eq(ride.state, &"idle", "and not the ride's list")
+	check(await wait_until(func() -> bool: return day.cur.is_empty() or String(day.cur.get("phase", "")) == "ask", 60 * 10), "his talk goes on")
+	check_eq(ride.state, &"idle", "the list never came up")
+
+
+func test_earl_s_record_says_where_he_died() -> void:
+	# (#1944: he died in Doc's front room; the morning's record said "on the way".)
+	var md: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://config/valley_folk.json")) as Dictionary).get("morning", {})
+	var room := FolkDayBook.earl_death_text(md, "doctor", "front_room")
+	check(room.contains("front room") and not room.contains("on the way"), "died in the front room: %s" % room)
+	check(FolkDayBook.earl_death_text(md, "doctor", "street").contains("on the way"), "died in the street: on the way")
+	check(FolkDayBook.earl_death_text(md, "doctor", "door").contains("on the way"), "died at the door: on the way")
+	check(FolkDayBook.earl_death_text(md, "", "street").contains("on the way"), "died in the street, let go of there (#1944's replay): on the way, not 'through the head'")
+	check(not FolkDayBook.earl_death_text(md, "", "yard").contains("doctor"), "died in the yard: never the doctor's")
+	for w: String in ["front_room", "street", "door", "yard", ""]:
+		check(FolkDayBook.earl_death_text(md, "doctor" if w != "yard" else "", w).contains("Cody"), "%s: names Cody" % w)
+
+
 func test_the_barber_s_bath_an_hour_heard_through_the_partition() -> void:
 	var day := await _valley(14.0)
 	var p := _player()

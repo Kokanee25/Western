@@ -90,7 +90,7 @@ func _face(p: Player, at: Vector3) -> void:
 
 
 func test_earl_stands_over_you_in_his_chair() -> void:
-	await _valley(19.3)  # (before Earl's come in: 19.5)
+	await _valley(18.8)  # (before Earl's come in: 19.0, #1944)
 	var chair := valley.folk.props.get("chair_w") as KitProp
 	check(chair != null and chair.seated == null, "Earl's chair, free")
 	if chair == null:
@@ -101,7 +101,7 @@ func test_earl_stands_over_you_in_his_chair() -> void:
 	check(p.seat.sit(chair), "you sit in it")
 	check(await _until(func() -> bool: return _said_by(&"barkeep", _words("manners.earls_chair.warn")), 6.0), "the barkeep warns you")
 	var c := valley.get_node(^"DayCycle") as DayCycle
-	c.set_time(19.55)
+	c.set_time(19.05)
 	var earl_over := func() -> bool:
 		var e := _man(&"earl")
 		return e != null and _m().acts.any(func(x: MannersAct) -> bool: return x.man == e and x.kind == "stand_over" and x.phase == &"over")
