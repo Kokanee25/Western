@@ -24,7 +24,7 @@ const HELP := {
 	"press": "press ACTION [SECONDS] -> hold an input action (fire, aim, cock, reload, holster, jump, crouch_toggle, shout, weapon_revolver...) then let go",
 	"hold": "hold ACTION [STRENGTH] -> press without letting go (release lets go); STRENGTH 0..1 a part-pushed stick (a jog: move_forward 0.7 with run)",
 	"loco": "loco [DIAL VALUE] -> a locomotion dial (config/locomotion.tres, e.g. arms_jog 0) set for this run; no words: every dial",
-	"tend": "tend [PERSON] [SECONDS] -> press on a man's wound: crouch by him, look at where he bleeds and hold E (default 4 s; the nearest bleeding man within 3 m with none named). Answers his bleeding before and after",
+	"tend": "tend [PERSON] [SECONDS] -> press on a man's wound: crouch by him, look at where he bleeds worst and hold E (default 4 s; the nearest bleeding man within 3 m with none named). Answers his bleeding before and after",
 	"release": "release [ACTION] -> let go of a held action (all of them with none named)",
 	"shoot": "shoot [N] -> cock and fire the gun in hand N times (as the keys do)",
 	"weapon": "weapon revolver|shotgun|rifle|dynamite|bucket|plunger|none -> take that out (none: put it away)",
@@ -734,9 +734,18 @@ func _cmd_tend(a: Array) -> Dictionary:
 					man = h
 	if man == null:
 		return {"ok": false, "error": "tend [PERSON] [SECONDS]: nobody bleeding within 3 m"}
+	# His worst outside bleed (#1966: the first one was pressed, a hand, while his thigh bled him out).
 	var part := &"abdomen"
-	if not man.physiology.bleeds.is_empty():
-		part = StringName(man.physiology.bleeds[0].get("segment", part))
+	var ph := man.physiology
+	var worst: Dictionary = {}
+	for b: Dictionary in ph.bleeds:
+		if b.get("kind", &"ooze") != &"internal" and not b.get(&"bandaged", false) \
+				and (worst.is_empty() or ph.bleed_rate(b) > ph.bleed_rate(worst)):
+			worst = b
+	if worst.is_empty() and not ph.bleeds.is_empty():
+		worst = ph.bleeds[0]
+	if not worst.is_empty():
+		part = StringName(worst.get("segment", part))
 	if not man.parts.has(part):
 		part = &"pelvis"
 	if not player.is_crouching:
