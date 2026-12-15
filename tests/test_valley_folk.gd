@@ -275,8 +275,8 @@ func test_each_finds_his_way_in() -> void:
 	await _at(9.9)
 	await _at(10.01)
 	check_eq(String(_folk().state[&"barkeep"]), "coming", "the barkeep walking in at ten (the saloon's day hours, #1167)")
-	await _at(19.0)  # (the drifter in from his day's errands: on the book at the hotel)
-	await _at(19.61)
+	await _at(18.9)  # (the drifter in from his day's errands: on the book at the hotel)
+	await _at(19.31)  # (Earl from 19.0, the drifter 19.25, the rancher 19.3: #1944, sat by half past seven)
 	var f := _folk()
 	for id: StringName in [&"rancher", &"earl", &"drifter"]:
 		check_eq(String(f.state[id]), "coming", "%s walking in" % id)
