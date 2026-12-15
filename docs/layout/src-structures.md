@@ -253,7 +253,10 @@
   where he lands, over the span between the supports either side, × `body_stop`); the span drops out
   (`cut_member`), the rest stays nailed; a board on no timber never breaks. Roof boards from
   ~3-3.5 m, a porch roof's ~2.5-3, floors ~6 feet first (`experiments/falls_lab/`). A post set in
-  the ground isn't nailed. **Railings** (`Railing.build(s, id, from, to, spec)`):
+  the ground isn't nailed. A man coming down on top of a kit prop (a chair, a card table; #1962) is a
+  landing (`_kit_land`): the work of stopping him on it, every part on it summed over the stop (Jolt's
+  contact impulses scaled to his real momentum change, `_land_scale`), goes to `KitProp.take_landing`
+  each tick; sideways rub as he lands isn't #446's shove. **Railings** (`Railing.build(s, id, from, to, spec)`):
   balusters (kind `baluster`, tier 5) on the floor under each or on given `posts` (a stair's
   treads), the rail on them in spans of up to 1.2 m (trim), level or sloped; the saloon's balcony
   and stair rails and the lab's 1 m railing (group Q) are built of it.

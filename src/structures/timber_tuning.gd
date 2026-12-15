@@ -94,6 +94,18 @@ extends Resource
 ## ... and only a part coming down this fast (m/s) counts (a fall of ~0.5 m; a man slumping or
 ## rolling on it, nothing).
 @export var body_above_speed := 3.0
+## A body landing on a kit prop, a chair or a table (#1962, KitProp.take_landing): the share of the
+## work of stopping him that goes into its wood (a boot's, a hard knock, is the kit file's
+## `blow_wood_share`, ~0.5: landing on it flat, his flesh gives far more and takes the rest). PROPOSED:
+## set so a man falling flat onto a kit chair or a card table breaks nothing at a slump and breaks it
+## by ~4 m/s (tests/test_fall_on_furniture.gd).
+@export var body_land_wood_share := 0.25
+## A board lying flat that he lands on (a tabletop's, a seat) splits along its grain at this share of
+## the work that breaks it across: wood is ~1/20 as strong across its grain as in bending (Wood
+## Handbook, clear white oak: tension perpendicular to the grain 5.5 MPa, modulus of rupture 105).
+## PROPOSED 0.04, a little under, so a man landing flat at ~3 m/s splits a card table's top board
+## every time, not only most (at 0.05 one fall in eight only cracked it).
+@export var board_cleave := 0.04
 
 
 func wood(id: StringName) -> Dictionary:
