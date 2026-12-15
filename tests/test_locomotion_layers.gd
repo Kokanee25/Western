@@ -306,3 +306,105 @@ func test_the_sprinting_arms_are_asymmetric_with_loose_fists() -> void:
 	check(differ > 100, "the two fists don't travel alike (%d of 240 frames)" % differ)
 	check(open_max > 0.3, "the fists open and close through the stride (%.2f)" % open_max)
 	check(k.curl_index < k.curl_little and k.curl_little < 100.0, "loosely curled: the index least, the little most")
+
+
+# --- #1961, round 4's experiments: the dials default to round 3 and a preset only moves what it names ---
+
+func test_round_four_dials_default_to_round_three() -> void:
+	var t := player.tuning
+	var k := LocomotionTuning.current()
+	check(t.decel_run == 0.0, "decel_run 0: one deceleration at every pace")
+	check(is_equal_approx(player._decel_at(t.run_speed), t.ground_decel), "so a run's stop is ground_decel's (%.1f)" % player._decel_at(t.run_speed))
+	check(k.foot_asym == 0.0 and k.stair_thud == 1.0 and k.stair_down_mult == 1.0 and k.stair_bob == 0.0, "the stair and foot dials are neutral")
+
+
+func test_the_presets_name_real_dials_and_control_names_none() -> void:
+	var k := LocomotionTuning.current()
+	for name in ["control", "b", "c", "d"]:
+		var path := "res://experiments/locomotion/presets/%s.json" % name
+		check(FileAccess.file_exists(path), "%s exists" % path)
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for n: String in d.player:
+			check(n in player.tuning, "%s: PlayerTuning has %s" % [name, n])
+		for n: String in d.loco:
+			check(n in k, "%s: LocomotionTuning has %s" % [name, n])
+		if name == "control":
+			check(d.player.is_empty() and d.loco.is_empty(), "control sets nothing")
+	var b: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://experiments/locomotion/presets/b.json"))
+	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://experiments/locomotion/presets/c.json"))
+	check(c.player.is_empty() and not b.player.is_empty(), "C moves no physical dial and B does")
+	check(not b.loco.has("thud_mult"), "B moves no camera dial of C's")
+
+
+func test_a_faster_decel_at_a_run_takes_the_speed_off_quicker_and_the_walk_is_unchanged() -> void:
+	var t := player.tuning
+	var walk := player._decel_at(t.walk_speed)
+	t.ground_decel = 11.0
+	t.decel_run = 22.0
+	check_near(player._decel_at(t.walk_speed), 11.0, 0.001, "at a walk, ground_decel")
+	check_near(player._decel_at(t.run_speed), 22.0, 0.001, "at a full run, decel_run")
+	check(player._decel_at(4.4) > 11.0 and player._decel_at(4.4) < 22.0, "between, in between")
+	t.ground_decel = walk
+	t.decel_run = 0.0
+
+
+func test_stairs_have_a_rhythm_and_a_descent_lands_firmer() -> void:
+	var k := LocomotionTuning.current()
+	var t := player.tuning
+	k.stair_thud = 1.3
+	k.stair_down_mult = 1.4
+	k.stair_bob = 0.9
+	var lows := {}
+	for g in [0.0, 0.5, -0.5]:
+		var m := PlayerMotion.new()
+		m.loco = k
+		m.grade = g
+		var low := 0.0
+		for i in 240:
+			m.step(t, 1.0 / 60.0, Vector3(0, 0, -t.walk_speed), true, false, false, 0.0, 0.0)
+			m.grade = g
+			low = minf(low, m.head_pos.y)
+		lows[g] = low
+	check(lows[0.5] < lows[0.0] - 0.001, "climbing, each step is felt more than flat (%.4f vs %.4f)" % [lows[0.5], lows[0.0]])
+	check(lows[-0.5] < lows[0.5], "and a descent lands firmer than a climb (%.4f vs %.4f)" % [lows[-0.5], lows[0.5]])
+	k.stair_thud = 1.0
+	k.stair_down_mult = 1.0
+	k.stair_bob = 0.0
+
+
+func test_the_two_feet_land_a_little_differently_when_asked() -> void:
+	var k := LocomotionTuning.current()
+	var t := player.tuning
+	k.foot_asym = 0.1
+	var m := PlayerMotion.new()
+	m.loco = k
+	var kicks := []
+	var last_v := 0.0
+	for i in 400:
+		m.step(t, 1.0 / 60.0, Vector3(0, 0, -t.walk_speed), true, false, false, 0.0, 0.0)
+		if m.footfall:
+			kicks.append(m._foot.v)
+	k.foot_asym = 0.0
+	check(kicks.size() >= 6, "%d footfalls" % kicks.size())
+	var even := absf(float(kicks[2]))
+	var odd := absf(float(kicks[3]))
+	check(absf(even - odd) > 0.01 * maxf(even, odd), "alternate feet differ (%.4f, %.4f)" % [even, odd])
+
+
+func test_the_round_four_key_switches_blind_numbers_and_back_to_the_games_own() -> void:
+	var own_walk := player.tuning.walk_speed
+	var own_thud := LocomotionTuning.current().thud_mult
+	var seen := {}
+	for i in 4:
+		var n := LocoExperiment.next(player)
+		check(n == i + 1, "press %d is blind number %d" % [i + 1, n])
+		seen[LocoExperiment.name_of(n)] = true
+	check(seen.size() == 4, "the four numbers are four different presets")
+	check(LocoExperiment.next(player) == 1, "and round again")
+	# Each switch starts from the game's own: control puts every dial back.
+	LocoExperiment.apply(player, "d")
+	check_near(player.tuning.walk_speed, 2.0, 0.001, "D walks at 2.0")
+	LocoExperiment.apply(player, "control")
+	check_near(player.tuning.walk_speed, own_walk, 0.001, "control puts the walk back")
+	check_near(LocomotionTuning.current().thud_mult, own_thud, 0.001, "and the camera dials")
+	LocoExperiment.number = 0

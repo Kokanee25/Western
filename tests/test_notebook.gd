@@ -98,8 +98,9 @@ func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
 	check(book.write(1, 21.0), "book.write(1, 21.0)")
 	check_eq(_top(), "earl_shot", "_top(), 'earl_shot'")
 	check(String(Notebook.written()[0].next).contains("Doc's"), "String(Notebook.written()[0].next).contains('Doc's')")
-	StoryState.set_fact("nolaw.earl_died", "door", 1, 21.2)
+	StoryState.set_fact("nolaw.earl_died", "street", 1, 21.2)
 	StoryState.set_fact("nolaw.murder", "done", 1, 21.3)
+	StoryState.set_fact("nolaw.carry", "left_on_way", 1, 21.3)
 	check(book.write(1, 21.3), "book.write(1, 21.3)")
 	check_eq(_top(), "earl_dead", "_top(), 'earl_dead'")
 	check(String(Notebook.written()[0].next).contains("Sleep"), "says to sleep")
@@ -168,6 +169,114 @@ func test_the_rescue_holds_till_earl_is_laid_at_doc_s_dead_or_left() -> void:
 	check(book.write(1, 22.8), "laid at Doc's")
 	check_eq(_top(), "earl_at_docs", "_top(), 'earl_at_docs'")
 	check(not StoryState.has_fact("note.night_over"), "never the plain night's")
+
+
+## The night up to the carry, Earl shot and breathing on your shoulder (#1970's setup).
+func _carrying_earl() -> void:
+	StoryState.set_fact("sheriff.care", "good", 1, 12.0)
+	StoryState.set_fact("cue.evening", true, 1, 12.0)
+	book.write(1, 19.6)
+	StoryState.set_fact("nolaw.murder", "done", 1, 21.9)
+	StoryState.set_fact("nolaw.earl", "alive", 1, 21.9)
+	StoryState.set_fact("nolaw.carry", "on", 1, 21.9)
+	StoryState.set_fact("nolaw.up", true, 1, 21.9)
+	check(book.write(1, 21.9), "up: get Earl to Doc's")
+	check_eq(_top(), "earl_shot", "the rescue's entry")
+
+
+## Nothing in the cue queue or the newest entry says sleep.
+func _no_sleep(why: String) -> void:
+	check(not String(Notebook.written()[0].next).contains("Sleep"), "%s: the newest entry doesn't say sleep: %s" % [why, Notebook.written()[0].next])
+	for c: String in book.cued:
+		check(not c.contains("Sleep"), "%s: no sleep cue: %s" % [why, c])
+
+
+func test_earl_dead_at_doc_s_door_after_the_knock_waits_for_doc() -> void:
+	# (#1970: the knock, Earl died on your shoulder, and "Nothing more to do tonight. Sleep" 19 s before
+	# Doc said carry him in.)
+	_carrying_earl()
+	StoryState.set_fact("nolaw.knocked", true, 1, 22.75)
+	check(not book.write(1, 22.75), "the knock alone: still the rescue")
+	StoryState.set_fact("nolaw.earl_died", "door", 1, 22.77)
+	check(book.write(1, 22.77), "dead at the door: told")
+	check_eq(_top(), "earl_dead_door", "the door's entry")
+	check(String(Notebook.written()[0].next).contains("Doc"), "wait for Doc: %s" % Notebook.written()[0].next)
+	check(not String(book.cued[-1]).contains("breathing"), "never 'he's breathing' after he's dead")
+	_no_sleep("Doc at the door")
+	check(not book.write(1, 22.9), "Doc's lines, his word to carry him in: nothing new")
+	# Laid in the front room: then the night's over, once.
+	StoryState.set_fact("nolaw.earl", "doctor's", 1, 23.0)
+	StoryState.set_fact("nolaw.carry", "laid", 1, 23.0)
+	check(book.write(1, 23.0), "laid: told")
+	check_eq(_top(), "earl_laid_out", "laid out at Doc's")
+	check(String(Notebook.written()[0].next).contains("Sleep"), "now sleep")
+	check_eq(Array(book.cued).filter(func(c: String) -> bool: return c.contains("Sleep")).size(), 1, "one sleep cue")
+	check(not StoryState.has_fact("note.earl_dead") and not StoryState.has_fact("note.night_over"), "not the plain ones as well")
+
+
+func test_earl_dead_on_the_street_while_carried_says_go_on_or_leave_him() -> void:
+	_carrying_earl()
+	StoryState.set_fact("nolaw.earl_died", "street", 1, 22.5)
+	check(book.write(1, 22.5), "dead on the way: told")
+	check_eq(_top(), "earl_died_carrying", "dead before Doc's")
+	_no_sleep("dead on the street, still held")
+	# Carried on to the door and knocked: Doc's coming.
+	StoryState.set_fact("nolaw.knocked", true, 1, 22.7)
+	check(book.write(1, 22.7), "the knock")
+	check_eq(_top(), "earl_dead_door", "wait for Doc")
+	_no_sleep("knocked with him dead")
+
+
+func test_earl_dead_and_let_go_on_the_way_ends_the_night() -> void:
+	_carrying_earl()
+	StoryState.set_fact("nolaw.earl_died", "street", 1, 22.5)
+	book.write(1, 22.5)
+	StoryState.set_fact("nolaw.carry", "left_on_way", 1, 22.6)
+	check(book.write(1, 22.6), "left where he lies: the night's over")
+	check_eq(_top(), "earl_dead", "the plain death")
+	check(String(Notebook.written()[0].next).contains("Sleep"), "sleep")
+
+
+func test_earl_dead_in_the_front_room_and_never_carried() -> void:
+	_carrying_earl()
+	StoryState.set_fact("nolaw.earl_died", "front_room", 1, 22.9)
+	check(book.write(1, 22.9), "dead in the doorway, still held (no knock: E in the doorway)")
+	_no_sleep("in the front room, still held")
+	StoryState.set_fact("nolaw.earl", "doctor's", 1, 22.95)
+	StoryState.set_fact("nolaw.carry", "laid", 1, 22.95)
+	check(book.write(1, 22.95), "laid")
+	check_eq(_top(), "earl_laid_out", "laid out")
+	# Never carried: he dies on the saloon floor (the carry's `left`).
+	StoryState.wipe()
+	book.cued.clear()
+	_carrying_earl()
+	StoryState.set_fact("nolaw.earl_died", "yard", 1, 22.0)
+	StoryState.set_fact("nolaw.carry", "left", 1, 22.0)
+	check(book.write(1, 22.0), "left on the floor")
+	check_eq(_top(), "earl_dead", "the plain death, sleep")
+
+
+func test_the_evening_cue_doesn_t_say_he_s_there_before_he_is() -> void:
+	# (#1970: at 19:30 "The man's waiting at the New Occidental" and he came at ~21:14.)
+	StoryState.set_fact("sheriff.care", "good", 1, 12.0)
+	StoryState.set_fact("cue.evening", true, 1, 12.0)
+	StoryState.set_fact("day1.invited", true, 1, 13.0)
+	StoryState.set_fact("run.goods", true, 1, 13.5)
+	StoryState.set_fact("run.hinge", true, 1, 14.0)
+	book.write(1, 14.0)
+	check(book.write(1, 19.5), "19:30: the evening's entry")
+	check_eq(_top(), "tonight", "tonight")
+	check(not String(book.cued[-1]).contains("waiting"), "not 'waiting' before he's come: %s" % book.cued[-1])
+	check(String(book.cued[-1]).contains("He'll find me"), "the invitation's word: %s" % book.cued[-1])
+	# Never invited (missed the messenger): a plain reason to go, no invitation implied.
+	StoryState.wipe()
+	book.cued.clear()
+	StoryState.set_fact("sheriff.care", "left him", 1, 12.0)
+	StoryState.set_fact("cue.evening", true, 1, 12.0)
+	book.write(1, 14.0)
+	check(book.write(1, 19.6), "19:36")
+	check(not String(book.cued[-1]).contains("He'll find") and not String(book.cued[-1]).contains("waiting"), book.cued[-1])
+	check(String(book.cued[-1]).contains("New Occidental"), book.cued[-1])
 
 
 func test_between_the_stand_and_the_carry_the_night_isn_t_over() -> void:

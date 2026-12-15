@@ -46,6 +46,8 @@ func begin() -> void:
 	barkeep = folk.folk_man(StringName(data.get("barkeep", "barkeep")))
 	if earl == null or not earl.physiology.alive:
 		_note("no Earl, or dead already")
+		if StoryState.get_fact("nolaw.carry", "") == "due":
+			fact("nolaw.carry", "no_earl")  # (#1970: dead before the carry began: the night's over, not waiting on it)
 		_finish(&"no_earl")
 		return
 	folk.carry_act = self
@@ -243,15 +245,21 @@ func _open_door() -> void:
 		var from := doctor.global_position - to
 		from.y = 0.0
 		brain.go_to(to + (from.normalized() if from.length() > 0.1 else Vector3.BACK) * float(data.get("doctor_at_m", 1.1)), to)
-	_beats = ["carry.door"]
-	var care := String(StoryState.get_fact("sheriff.care", ""))
-	if care in ["good", "poor"]:
-		_beats.append("carry.two")
-	elif care == "left":
-		_beats.append("carry.this_one")
-	_beats.append_array(["carry.lay", "carry.lay"])
+	_beats = door_beats(String(StoryState.get_fact("sheriff.care", "")))
 	_next_t = -1.0
 	_go(&"door")
+
+
+## The doctor's lines at the door, by how the sheriff came to him this morning: two carried to his door by
+## you, or this one only (the morning's "left him"; #1970: it checked "left" and never said it).
+static func door_beats(care: String) -> Array:
+	var beats: Array = ["carry.door"]
+	if care in ["good", "poor"]:
+		beats.append("carry.two")
+	elif care in [SheriffOnRoad.LEFT, "left"]:  # ("left" kept for any older save)
+		beats.append("carry.this_one")
+	beats.append_array(["carry.lay", "carry.lay"])
+	return beats
 
 
 ## The doctor at Earl: he looks, says it, and the rest in turn.
