@@ -213,8 +213,8 @@
     ],
     "saloon": [
       {
-        "rail": 6.0,
-        "along": 6.5,
+        "rail": 5.4,
+        "along": 6.4,
         "out": -3.3,
         "horses": 3,
         "_why": "#1873: its rail clear of the corner door's steps (door_x 8.9): a blind player had a hitched horse's head in his face at the door (was 6.9 m at 5.4, 4 horses)"
