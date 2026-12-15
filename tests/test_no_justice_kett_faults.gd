@@ -271,6 +271,9 @@ func test_the_doctor_says_the_legs() -> void:
 	check(w._worst_for_doctor().begins_with("Your back's broken. The doctor's"), "a broken back alone")
 	check_eq(w.doctor_says(), "The doctor says you'll be right in a day.", "right in a day")
 	ph.broken.erase(&"thoracic_spine")
+	ph.broken[&"humerus_r"] = true  # (#1980's playtest: "right in a day", then "You can't hold the gun")
+	check(w.doctor_says().contains("hold a gun in that hand again in 12 hours"), "a broken arm: the gun (%s)" % w.doctor_says())
+	ph.broken.erase(&"humerus_r")
 
 
 ## Fault 5: Joe bound and still down: "Joe's down" isn't said again (it took turns with "Bound up" every

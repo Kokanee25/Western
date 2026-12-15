@@ -1294,7 +1294,7 @@ func _come_round() -> void:
 	var left := _what_still_hurts()
 	if left != "":
 		lines.append(left)
-	if left != "" or physiology.legs_paralysed():
+	if left != "" or doctor_says() != "The doctor says you'll be right in a day.":
 		lines.append(doctor_says())
 	say("\n".join(lines), 10.0, true)
 
@@ -1456,10 +1456,25 @@ func mend_hours(hours: float) -> void:
 ## feel your legs: you can only drag yourself"): the cord joins half way through the day's mending
 ## (`mend_hours`, Physiology.mend), so a man who can't feel his legs is told when they come back.
 func doctor_says() -> String:
-	if physiology.legs_paralysed():
-		return "The doctor says you'll feel your legs again in %d hours, and be right in a day. Till then you drag yourself." \
-				% roundi(RECOVER_HOURS * 0.5)
-	return "The doctor says you'll be right in a day."
+	var p := physiology
+	var back: PackedStringArray = []  # what comes back as the bones knit and the cord joins (mend, half way)
+	if p.legs_paralysed():
+		back.append("feel your legs")
+	var legs := false
+	var arms := false
+	for bone: StringName in p.broken:
+		var b := String(bone)
+		legs = legs or b.begins_with("femur") or b.begins_with("tibia") or b.begins_with("patella") or b == "pelvis_bone"
+		arms = arms or b.begins_with("humerus") or b.begins_with("radius") or b.begins_with("ulna")
+	if legs and not p.legs_paralysed():
+		back.append("walk on that leg")
+	if arms:
+		back.append("hold a gun in that hand")  # (#1980's playtest: "right in a day", then "You can't hold the gun")
+	if back.is_empty():
+		return "The doctor says you'll be right in a day."
+	var what := back[0] if back.size() == 1 else ", ".join(back.slice(0, back.size() - 1)) + " and " + back[-1]
+	return "The doctor says you'll %s again in %d hours, and be right in a day." % [what, roundi(RECOVER_HOURS * 0.5)] \
+			+ (" Till then you drag yourself." if p.legs_paralysed() else "")
 
 
 ## What you still carry, in a line ("" if nothing much).

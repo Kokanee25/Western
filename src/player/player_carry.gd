@@ -119,7 +119,8 @@ func man_here() -> HumanBody:
 static func reach_clear(p: Player, m: HumanBody) -> bool:
 	for sid: StringName in REACH_PARTS:
 		var n := m.parts.get(sid) as Node3D
-		if n != null and point_clear(p, n.global_position):
+		# (A hand's width over him: the ground he lies on isn't between, a wall still is.)
+		if n != null and point_clear(p, n.global_position + Vector3.UP * REACH_OVER_M):
 			return true
 	return false
 
@@ -134,6 +135,9 @@ static func point_clear(p: Player, at: Vector3) -> bool:
 	return p.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+## How far over a part `reach_clear` aims (m): #1980's first try aimed at the part and the ground under
+## a man lying in the dirt was "between" (test_no_justice_loose_ends).
+const REACH_OVER_M := 0.3
 ## The parts `reach_clear` looks for (the collar's and the body's).
 const REACH_PARTS: Array[StringName] = [&"neck", &"chest", &"abdomen", &"pelvis", &"head"]
 
