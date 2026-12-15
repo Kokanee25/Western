@@ -36,24 +36,24 @@ func _ready() -> void:
 	_bind(&"look_noise", [KEY_TAB], [JOY_BUTTON_DPAD_RIGHT], [], [MOUSE_BUTTON_XBUTTON1])
 	_bind(&"release_mouse", [KEY_ESCAPE], [])
 	_bind(&"debug_help", [KEY_F1], [])
-	_bind(&"debug_resolution", [KEY_F2], [])
-	_bind(&"debug_pixel_shading", [KEY_F6], [])
+	_debug(&"debug_resolution", KEY_F2, false)
+	_debug(&"debug_pixel_shading", KEY_F6, false)
 	_debug(&"debug_aa", KEY_0)  # the real look's anti-aliasing, FSR2 <-> TAA (RealLook, #721)
-	_bind(&"debug_texel_size", [KEY_F7], [])
+	_debug(&"debug_texel_size", KEY_F7, false)
 	_debug(&"debug_tiles", KEY_P)
 	_debug(&"debug_mosaic", KEY_O)  # the screen mosaic on/off (Settings.mosaic)
 	_debug(&"debug_quantise", KEY_I)  # the quantise-once look on/off (Settings.quantise_once)
 	_debug(&"debug_blocks", KEY_M)  # the surface-blocks look on/off (Settings.surface_blocks)
 	_debug(&"look_panel", KEY_N)  # the live look panel (LookPanel; controller: Back + Start)
-	_bind(&"debug_overlay", [KEY_F3], [])  # (the pad's Back is the next gun and the holster since #1868)
+	_debug(&"debug_overlay", KEY_F3, false)  # (the pad's Back is the next gun and the holster since #1868)
 	_debug(&"debug_time_scale", KEY_T)  # held / x1 / x30 / x180 (DayCycle.cycle_time_scale)
 	_debug(&"debug_hour", KEY_7)  # noon / afternoon / golden hour / night (DayCycle.next_hour_stop)
 	_debug(&"light_look", KEY_8)  # the light pass's looks: today / A / B / C (LightLooks)
 	_debug(&"reset_game", KEY_BACKSPACE)  # the game back as it started (GameReset)
-	_bind(&"debug_teleport", [KEY_F5], [])  # (the pad's d-pad up is the notebook's, #1847)
-	_bind(&"debug_traces", [KEY_F8], [])
-	_bind(&"debug_xray", [KEY_F10], [])
-	_bind(&"debug_break", [KEY_F11], [])
+	_debug(&"debug_teleport", KEY_F5, false)  # (the pad's d-pad up is the notebook's, #1847)
+	_debug(&"debug_traces", KEY_F8, false)
+	_debug(&"debug_xray", KEY_F10, false)
+	_debug(&"debug_break", KEY_F11, false)
 	_debug(&"debug_break", KEY_K)
 	_debug(&"debug_ignite", KEY_L)
 	_bind(&"bug_report", [KEY_F12], [])  # save a bug report (BugRecorder; controller: Back + Y)
@@ -82,7 +82,7 @@ func _ready() -> void:
 	# Hold to press on your wounds (a belt goes round a bleeding limb after a few seconds).
 	_bind(&"tend_wounds", [KEY_B], [JOY_BUTTON_DPAD_DOWN])
 	_bind(&"shout", [KEY_G], [JOY_BUTTON_DPAD_LEFT])
-	_bind(&"debug_reset_outlaw", [KEY_F9], [])
+	_debug(&"debug_reset_outlaw", KEY_F9, false)
 	# Bring the gang into town now (they otherwise ride in after a while).
 	_debug(&"debug_gang", KEY_U)
 	# The gunfight lab's three gunmen, played (experiments/gunfight_lab/play.gd).
@@ -129,14 +129,66 @@ func _tap(action: StringName) -> void:
 	Input.action_release(action)
 
 
-## A test key: Ctrl + `key` (Ctrl is crouch's too: a test key crouches you for a moment).
-func _debug(action: StringName, key: Key) -> void:
+## Whether the test keys are bound (#1873: a blind player hunting for a map pressed M and the game
+## went down): in a debug build; in a release build only when asked for (`--test-keys`, or the
+## options' "Test keys" box, kept in TEST_KEYS_FILE: Sean's own testing on PC). Off, the actions are
+## there (the code asks after them) with no key on them, so no test key does anything.
+static var debug_keys := OS.is_debug_build() or "--test-keys" in OS.get_cmdline_user_args() or _saved_test_keys()
+const TEST_KEYS_FILE := "user://controls.cfg"
+
+
+static func _saved_test_keys() -> bool:
+	var cfg := ConfigFile.new()
+	return cfg.load(TEST_KEYS_FILE) == OK and bool(cfg.get_value("keys", "test_keys", false))
+
+
+## The options' box: the test keys on or off, kept for the next run.
+func save_test_keys(on: bool) -> void:
+	set_debug_keys(on)
+	var cfg := ConfigFile.new()
+	cfg.load(TEST_KEYS_FILE)
+	cfg.set_value("keys", "test_keys", on)
+	cfg.save(TEST_KEYS_FILE)
+## Every test key bound: [action, key, ctrl].
+var _debug_binds: Array = []
+
+
+## A test key: Ctrl + `key` (Ctrl is crouch's too: a test key crouches you for a moment); `ctrl`
+## false for the F keys. Bound only with `debug_keys`.
+func _debug(action: StringName, key: Key, ctrl := true) -> void:
 	if not InputMap.has_action(action):
 		InputMap.add_action(action, STICK_DEADZONE)
+	_debug_binds.append([action, key, ctrl])
+	if debug_keys:
+		InputMap.action_add_event(action, _debug_event(key, ctrl))
+
+
+func _debug_event(key: Key, ctrl: bool) -> InputEventKey:
 	var ev := InputEventKey.new()
 	ev.physical_keycode = key
-	ev.ctrl_pressed = true
-	InputMap.action_add_event(action, ev)
+	ev.ctrl_pressed = ctrl
+	return ev
+
+
+## The test keys on or off (a release build's are off from the start; the tests turn them off to
+## see a release build's keys).
+func set_debug_keys(on: bool) -> void:
+	debug_keys = on
+	for b: Array in _debug_binds:
+		var ev := _debug_event(b[1], b[2])
+		if InputMap.action_has_event(b[0], ev):
+			InputMap.action_erase_event(b[0], ev)
+		if on:
+			InputMap.action_add_event(b[0], ev)
+
+
+## The test keys' actions (each has a key only in a debug build).
+func debug_actions() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for b: Array in _debug_binds:
+		if not b[0] in out:
+			out.append(b[0])
+	return out
 
 
 func _bind(action: StringName, keys: Array, buttons: Array, axes: Array = [], mouse: Array = []) -> void:

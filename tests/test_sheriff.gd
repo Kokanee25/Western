@@ -680,3 +680,60 @@ func _one_sheriff(m: SheriffOnRoad, how: String) -> void:
 	check(absf(head.z + 0.74) < 0.15, "%s: his head on the pillow (%s)" % [how, head.snappedf(0.01)])
 	for h: StringName in [&"hand_l", &"hand_r"]:
 		check((inv * (man.parts[h] as Node3D).global_position).y < chest.y, "%s: his %s at his side, under his chest" % [how, h])
+
+
+## #1873: the blind critic heard "Hold it! Who's that?" and took five turns to find him. Coming down
+## Harlan's track to the East Road, a man looking his way with a level head has him on the screen with
+## nothing between (25, 15 and 8 m), and his hail is a voice placed at him: with your back to him the
+## look key has him to turn to.
+func test_found_from_the_track_and_his_hail_turns_the_look_key() -> void:
+	var m := await _start()
+	if m == null:
+		return
+	var p := m.player()
+	var track := ValleyLayout.main().road_line("harlan_ford_path")
+	var from := track[track.size() - 2]
+	var him := m._sheriff_at()
+	var to := Vector2(him.x, him.z)
+	# His far call, shown as heard 100 m off ("A man's voice, down the road"): the look key has it too.
+	var far := to + (from - to).normalized() * 100.0
+	_put(p, Vector3(far.x, m._ground(far.x, far.y), far.y))
+	await physics_frames(2)
+	var eye_f := p.camera.global_position
+	p.rotation.y = atan2(-(eye_f.x - him.x), -(eye_f.z - him.z))  # (facing away)
+	await physics_frames(2)
+	p.noise_look.heard = false
+	var calls := m.far_calls
+	m._far_next = m.t
+	await physics_frames(3)
+	check(m.far_calls > calls, "he called down the road")
+	check(p.noise_look.has_target() and p.noise_look.at.distance_to(m._sheriff_at()) < 2.0, "a far call heard: the look key has him (%s)" % p.noise_look.at)
+	for d: float in [25.0, 15.0, 8.0]:
+		var at2 := to + (from - to).normalized() * d
+		_put(p, Vector3(at2.x, m._ground(at2.x, at2.y), at2.y))
+		await physics_frames(3)
+		var eye := p.camera.global_position
+		p.rotation.y = atan2(-(him.x - eye.x), -(him.z - eye.z))
+		p.add_look(Vector2(0.0, -p.get_pitch_degrees()), false)
+		await physics_frames(2)
+		var chest: Vector3 = m.sheriff.parts[&"chest"].global_position
+		check(p.camera.is_position_in_frustum(chest), "at %d m, looking his way level, he's on the screen" % d)
+		var q := PhysicsRayQueryParameters3D.create(p.camera.global_position, chest, Layers.WORLD)
+		var hit := p.get_world_3d().direct_space_state.intersect_ray(q)
+		check(hit.is_empty(), "at %d m nothing's between (%s)" % [d, hit.get("collider")])
+	# His hail, your back to him: the look key has him.
+	var m2 := m
+	m2._far_next = 1e9  # (his far calls are a voice too, #1874: only the hail here)
+	var away := to + (from - to).normalized() * 20.0
+	_put(p, Vector3(away.x, m._ground(away.x, away.y), away.y))
+	await physics_frames(2)
+	var eye2 := p.camera.global_position
+	p.rotation.y = atan2(-(eye2.x - him.x), -(eye2.z - him.z))  # (facing away)
+	await physics_frames(2)
+	p.noise_look.heard = false
+	m2.hailed = false
+	await physics_frames(3)
+	check(m2.hailed, "he's hailed you")
+	var now := m2._sheriff_at()
+	check(p.noise_look.has_target() and p.noise_look.at.distance_to(now) < 2.0, "the look key turns you to him (%s, %.2f m from him)" % [p.noise_look.at, p.noise_look.at.distance_to(now)])
+	check(String(p.noise_look.kind) == "shout", "his voice (%s)" % p.noise_look.kind)

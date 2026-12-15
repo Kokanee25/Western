@@ -488,6 +488,9 @@ func _road_step(delta: float) -> void:
 		hailed = true
 		_hail_t = t
 		_say(line("hail", band))
+		# His "Hold it! Who's that?" is a voice placed at him (#1873: a blind player heard it and took
+		# five turns to find him): the look key turns you to it if he's off the screen.
+		Events.noise.emit(_sheriff_at() + Vector3.UP * 0.4, DeedWatch.SHOUT, &"shout", sheriff)
 	var near := dist < float(dd.get("ask_m", 3.5))
 	if near and not asked and band != "out" and t - _hail_t > 2.5:
 		asked = true
@@ -1446,6 +1449,8 @@ func _far_call(p: Player, dist: float, band: String) -> void:
 		_line(sheriff, text)  # (near: his subtitle as any line)
 	elif dist < float(fd.get("heard_m", 360.0)):
 		prompt("A man's voice, down the road: \"%s\"" % text, FaceSpeech.read_seconds(text) + 1.0)
+		if p.noise_look:
+			p.noise_look.hear(_sheriff_at() + Vector3.UP * 0.6, &"shout")  # (#1873: heard, so the look key has it)
 	_note("far call: " + text)
 
 

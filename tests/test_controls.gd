@@ -212,3 +212,88 @@ func test_a_wall_in_the_way_hides_it_in_front_of_you() -> void:
 	await physics_frames(3)
 	Events.noise.emit(player.camera.global_position - player.global_basis.z * 12.0, DeedWatch.GUNSHOT, &"gunshot", null)
 	check(player.noise_look.has_target(), "a shot behind the wall ahead: heard, not seen")
+
+
+## #1873: a blind player looking for a map pressed M and the game went down. In a release build (the
+## test keys off: Controls.set_debug_keys(false)) no test key has a key on it, and Ctrl + every
+## letter and F2-F11 sets off none of their actions; the actions are still there for the code.
+func test_a_release_build_has_no_test_keys() -> void:
+	var was: bool = Controls.debug_keys
+	Controls.set_debug_keys(false)
+	var actions: Array[StringName] = Controls.debug_actions()
+	check(actions.size() >= 20 and &"debug_blocks" in actions and &"debug_time_scale" in actions, "the test keys are known (%d)" % actions.size())
+	for action in actions:
+		check(InputMap.has_action(action), "%s is still an action" % action)
+		for e in InputMap.action_get_events(action):
+			check(not (e is InputEventKey), "%s has no key in a release build" % action)
+	var fired := []
+	var keys: Array = range(KEY_A, KEY_Z + 1) + [KEY_0, KEY_7, KEY_8, KEY_9, KEY_SEMICOLON, KEY_BACKSPACE]
+	for k: int in keys:
+		for ctrl in [true, false]:
+			var ev := InputEventKey.new()
+			ev.physical_keycode = k as Key
+			ev.ctrl_pressed = ctrl
+			ev.pressed = true
+			for action in actions:
+				if InputMap.event_is_action(ev, action):
+					fired.append("%s%s: %s" % ["Ctrl+" if ctrl else "", OS.get_keycode_string(k), action])
+	for k: int in range(KEY_F2, KEY_F11 + 1):
+		var ev := InputEventKey.new()
+		ev.physical_keycode = k as Key
+		ev.pressed = true
+		for action in actions:
+			if InputMap.event_is_action(ev, action):
+				fired.append("%s: %s" % [OS.get_keycode_string(k), action])
+	check(fired.is_empty(), "no key sets off a test key's action: %s" % [fired])
+	Controls.set_debug_keys(was)
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_M
+	ev.ctrl_pressed = true
+	check(InputMap.event_is_action(ev, &"debug_blocks") == was, "and back as they were")
+	# And in a debug build, Ctrl+M and Ctrl+I (each a whole scene's reload) do nothing under the real look.
+	var real: bool = Settings.real_look
+	Settings.real_look = true
+	check(not load("res://src/main/main.gd").old_look_key_reloads(), "under the real look Ctrl+M reloads nothing")
+	Settings.real_look = real
+
+
+## #1873: "Closer: kneel by his wound" was up 0.35 s and 1.25 s, pushed off by the lines after it. A
+## line is up at least its floor (1.5 s, more for more words), even asked for less; pressed for room by
+## newer lines it stays at least 1.5 s, and they wait till then.
+func test_a_line_stays_up_long_enough_to_read() -> void:
+	await _player()
+	var w := player.wounds
+	var short := "Closer: kneel by his wound"
+	check(PlayerWounds.floor_s(short) >= 1.5, "a short line's floor %.2f s" % PlayerWounds.floor_s(short))
+	check(PlayerWounds.floor_s("one") >= 1.5, "never under 1.5 s")
+	check(PlayerWounds.floor_s(short + " and then hold E on it till it's packed") > PlayerWounds.floor_s(short), "longer for more words")
+	w.hint(short, 0.3)
+	var up := 0.0
+	var seen := {}
+	# Four more lines straight after it: the screen holds three; the first isn't pushed off.
+	for i in 4:
+		w.say("Line %d, said straight after." % i, 0.5)
+	var t := 0.0
+	while t < 12.0 and (seen.size() < 4 or w._message.text.contains(short)):
+		if w._message.text.contains(short):
+			up = t
+		for i in 4:
+			if w._message.text.contains("Line %d," % i):
+				seen[i] = true
+		await physics_frames(1)
+		t += 1.0 / Engine.physics_ticks_per_second
+	# Pressed for room it gives way at the least time, not before (its longer floor is kept while
+	# there's room: below).
+	check(up >= PlayerWounds.MIN_LINE_S - 0.05, "the hint up %.2f s pressed (least %.2f)" % [up, PlayerWounds.MIN_LINE_S])
+	check_eq(seen.size(), 4, "each line after it was shown in its turn")
+	w.clear_lines()
+	var long := short + " and then hold E on it till it's packed"
+	w.say(long, 0.3)
+	up = 0.0
+	t = 0.0
+	while t < 12.0 and w._message.text.contains(long):
+		up = t
+		await physics_frames(1)
+		t += 1.0 / Engine.physics_ticks_per_second
+	check(up >= PlayerWounds.floor_s(long) - 0.05, "a line alone up %.2f s (its floor %.2f)" % [up, PlayerWounds.floor_s(long)])
+	w.clear_lines()

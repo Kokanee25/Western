@@ -12,6 +12,11 @@ extends Resource
 @export var hold_clock := true
 ## T cycles through these multipliers, then back to held (when hold_clock), then round again.
 @export var debug_time_scales: Array[float] = [1.0, 30.0, 180.0]
+## A fast clock set by T goes back to x1 after this many game hours (#1873: a blind player at x180
+## raced from Day 1's morning to Day 12 between looks at the screen).
+@export var fast_most_hours := 6.0
+## T presses closer than this (real s) are one press (#1873: taps seemed to stack).
+@export var key_gap_s := 0.25
 ## The hour key's stops (DayCycle.next_hour_stop): noon, afternoon, golden hour, night, to
 ## compare the light looks at each.
 @export var hour_stops: Array[float] = [12.0, 15.5, 17.6, 21.5]

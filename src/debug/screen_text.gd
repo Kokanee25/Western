@@ -97,6 +97,8 @@ func step(delta: float) -> void:
 		for j in range(i + 1, keys.size()):
 			var a: Dictionary = _up[keys[i]]
 			var b: Dictionary = _up[keys[j]]
+			if String(a.key).get_slice(":", 0) == String(b.key).get_slice(":", 0):
+				continue  # (one label's own lines)
 			if (a.rect as Rect2).intersects(b.rect as Rect2):
 				a.overlapped[b.text] = float(a.overlapped.get(b.text, 0.0)) + delta
 				b.overlapped[a.text] = float(b.overlapped.get(a.text, 0.0)) + delta
@@ -154,8 +156,22 @@ func visible_lines() -> Array[Dictionary]:
 		alive.append(n)
 		if n is Control:
 			var e := _line_of(n as Control)
-			if not e.is_empty():
+			if e.is_empty():
+				continue
+			# One label's lines each their own (#1873: the bottom lines are one label, so a line joining
+			# it logged the block before as gone "short": the critic's 0.35 s that wasn't).
+			var lines := String(e.text).split("\n", false)
+			if lines.size() <= 1:
 				out.append(e)
+				continue
+			for t: String in lines:
+				t = t.strip_edges()
+				if t == "":
+					continue
+				var one := e.duplicate()
+				one.text = t
+				one.key = "%d:%s" % [n.get_instance_id(), t]
+				out.append(one)
 	_nodes = alive
 	return out
 

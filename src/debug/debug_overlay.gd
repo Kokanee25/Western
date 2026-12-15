@@ -86,8 +86,8 @@ func _show_look() -> void:
 ## T and 7: the clock held or running, and the hour.
 func _show_time(_scale: float) -> void:
 	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
-	if clock == null:
-		return
+	if clock == null or not clock.last_by_key:
+		return  # (a scene's own clock isn't the test key's: #1873)
 	toast(clock.describe_speed())
 
 
@@ -109,6 +109,11 @@ func _show_movement(preset: StringName) -> void:
 func _process(delta: float) -> void:
 	var vp_size := get_viewport().get_visible_rect().size
 	_corner.position = Vector2(vp_size.x - _corner.size.x - 8.0, vp_size.y - _corner.size.y - 4.0)
+	# A fast clock from Ctrl+T stays on the screen while it runs (#1873: nothing showed the speed).
+	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	if clock and clock.fast_by_key and not clock.held:
+		_toast.text = "%s, day %d" % [clock.describe_speed(), clock.day]
+		_toast_timer = maxf(_toast_timer, 0.2)
 	if _toast_timer > 0.0:
 		_toast_timer -= delta
 		_toast.visible = _toast_timer > 0.0
