@@ -97,8 +97,9 @@
   },
   "prompts": {
     "door": "The red shirt's barred in the shack. The door's {where}. Force it: kick it (F), right up to it.",
-    "door_where": {"_doc": "#1865 (the playtest walked all four sides for 2.5 min): where the door is from you, at the start and again while you're lost (door_again_s, at most door_again_most, while you're over door_lost_m off it and no kick's landed). PROPOSED.", "front": "{dir}, {m} m off, in the middle of the front: the side facing the fire", "round": "round the front, the side facing the fire: {dir} ({m} m)", "_front": "#1953 (the playtest came up the side and hunted the front for 100 s): a fixed landmark, the camp's fire (NoJusticeHideout `fire`, north-west of the shack, before its front)."},
+    "door_where": {"_doc": "#1865 (the playtest walked all four sides for 2.5 min): where the door is from you, at the start and again while you're lost (door_again_s, at most door_again_most, while you're over door_lost_m off it and no kick's landed). PROPOSED.", "front": "{dir}, {m} m off, in the middle of the north side, facing the fire", "round": "round the front, the north side facing the fire: {dir} ({m} m)", "_front": "#1953 (the playtest came up the side and hunted the front for 100 s): a fixed landmark, the camp's fire (NoJusticeHideout `fire`, north-west of the shack, before its front)."},
     "door_hint": "F: kick the door",
+    "door_hint_closer": "Closer, right up to it: then F to kick the door.",
     "_door_hint": "#1953: while the shut door is under your crosshair within door_hint_m (only on an empty line, PlayerWounds.hint). PROPOSED.",
     "bound": "Kett's bound. Joe's coming.",
     "bound_joe_far": "Joe's on his way ({m} m). Kett waits, bound.",

@@ -198,7 +198,8 @@ func _on_scorched(who: Node, amount: float) -> void:
 func _on_spoke(speaker: Node, text: String) -> void:
 	if _held > 0.0:
 		return  # what you're being told matters more than what's said round you
-	if speaker is Node3D and (speaker as Node3D).global_position.distance_to(player.global_position) < 45.0:
+	# (A man giving up is heard further: #1953's second playtest lost two surrenders from 50 m.)
+	if speaker is Node3D and (speaker as Node3D).global_position.distance_to(player.global_position) < (70.0 if _gives_up(speaker) else 45.0):
 		var who := _name_of(speaker) if speaker is HumanBody else "Someone"
 		# Up as long as he takes to say it (his mouth, FaceSpeech), and a moment more. A man giving up is
 		# kept up over the fight's barks (#1953: "I quit! Don't shoot!" went under three shouts and he

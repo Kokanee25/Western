@@ -307,7 +307,11 @@ func _barred_step(p: Player) -> void:
 	# The door under your crosshair, near enough to reach: what to do with it (#1953: the playtest found it
 	# by scanning the front wall a step at a time).
 	if not door_open() and p.wounds != null and aimed_at_door(p):
-		p.wounds.hint(String(_prompts().get("door_hint", "F: kick the door")), 1.0)
+		# Only within a kick's reach it's F; further off, closer first (#1953's playtest: six kicks
+		# missed from 1.4-1.6 m with "F" up).
+		var reach := (p.shove.tuning.kick_reach if p.shove and p.shove.tuning else 1.0) + float(data.get("door_kick_slack_m", 0.1))
+		var near := _flat(p.global_position, hideout._shack_door(0.0)) <= reach
+		p.wounds.hint(String(_prompts().get("door_hint" if near else "door_hint_closer", "F: kick the door")), 1.0)
 	# E at it before a kick's landed (#1630: the playtest never found that it wants a kick): told once.
 	if kicks == 0 and not Cues.told("kick") and p.input_enabled and Input.is_action_just_pressed(&"interact") \
 			and _flat(p.global_position, hideout._shack_door(0.0)) < float(Cues.data("kick").get("door_m", 1.8)):
