@@ -170,6 +170,16 @@ func test_the_rescue_holds_till_earl_is_laid_at_doc_s_dead_or_left() -> void:
 	check(not StoryState.has_fact("note.night_over"), "never the plain night's")
 
 
+func test_between_the_stand_and_the_carry_the_night_isn_t_over() -> void:
+	# (#1944's replay: "Nothing more to do tonight" for 4 s after the stand prompt, before the barkeep's word.)
+	StoryState.set_fact("nolaw.murder", "done", 1, 21.9)
+	StoryState.set_fact("nolaw.earl", "alive", 1, 21.9)
+	StoryState.set_fact("nolaw.carry", "due", 1, 21.9)
+	StoryState.set_fact("nolaw.up", true, 1, 21.9)
+	check(not book.write(1, 21.95), "shot and breathing, the carry to come: nothing yet")
+	check(not StoryState.has_fact("note.night_over"), "no 'nothing more to do'")
+
+
 func test_earl_left_or_never_carried_ends_the_night() -> void:
 	StoryState.set_fact("nolaw.murder", "done", 1, 21.9)
 	StoryState.set_fact("nolaw.earl", "alive", 1, 21.9)

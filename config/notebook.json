@@ -55,7 +55,7 @@
     {"id": "earl_at_docs", "needs": {"nolaw.earl": "doctor's", "!nolaw.earl_died": true},
      "text": "Got Earl to Doc's.",
      "next": "Nothing more to do tonight. Sleep in a bed (a room upstairs at the New Occidental, or home past the ford) and the story goes on."},
-    {"id": "night_over", "needs": {"nolaw.murder": ["done", "broken", "cody_down", "no_cody"], "!nolaw.earl_died": true, "nolaw.earl": {"not": "doctor's"}, "nolaw.carry": {"not": "on"}},
+    {"id": "night_over", "needs": {"nolaw.murder": ["done", "broken", "cody_down", "no_cody"], "!nolaw.earl_died": true, "nolaw.earl": {"not": "doctor's"}, "nolaw.carry": {"not": ["on", "due"]}},
      "text": "A bad night at the New Occidental.",
      "next": "Nothing more to do tonight. Sleep in a bed (a room upstairs at the New Occidental, or home past the ford) and the story goes on."},
     {"id": "morning", "needs": {"nolaw.morning": true, "!nolaw.sheriff": true},

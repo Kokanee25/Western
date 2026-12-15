@@ -226,6 +226,7 @@ func test_earl_s_record_says_where_he_died() -> void:
 	check(room.contains("front room") and not room.contains("on the way"), "died in the front room: %s" % room)
 	check(FolkDayBook.earl_death_text(md, "doctor", "street").contains("on the way"), "died in the street: on the way")
 	check(FolkDayBook.earl_death_text(md, "doctor", "door").contains("on the way"), "died at the door: on the way")
+	check(FolkDayBook.earl_death_text(md, "", "street").contains("on the way"), "died in the street, let go of there (#1944's replay): on the way, not 'through the head'")
 	check(not FolkDayBook.earl_death_text(md, "", "yard").contains("doctor"), "died in the yard: never the doctor's")
 	for w: String in ["front_room", "street", "door", "yard", ""]:
 		check(FolkDayBook.earl_death_text(md, "doctor" if w != "yard" else "", w).contains("Cody"), "%s: names Cody" % w)
