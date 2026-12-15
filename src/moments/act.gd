@@ -121,7 +121,12 @@ func again_done(beat: String) -> void:
 ## A man says it (his mouth, FaceSpeech; the subtitle, PlayerWounds; DeedWatch hears it).
 func speak(man: Node, text: String) -> void:
 	if text != "" and man != null and is_instance_valid(man):
+		var p := player()
+		if p and p.wounds:
+			p.wounds.pin_next_talk = true  # (the story's own line: kept over barks, #1953)
 		Events.spoke.emit(man, text)
+		if p and p.wounds:
+			p.wounds.pin_next_talk = false
 
 
 ## A line on screen for the player (what a key does here): up at least as long as it takes to read

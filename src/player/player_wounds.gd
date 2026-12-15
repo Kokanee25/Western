@@ -195,6 +195,10 @@ func _on_scorched(who: Node, amount: float) -> void:
 
 
 ## Subtitles for anyone talking within earshot.
+## The next line said is a scene's own (Act.speak sets it round its emit): pinned as its prompts are.
+var pin_next_talk := false
+
+
 func _on_spoke(speaker: Node, text: String) -> void:
 	if _held > 0.0:
 		return  # what you're being told matters more than what's said round you
@@ -204,7 +208,7 @@ func _on_spoke(speaker: Node, text: String) -> void:
 		# Up as long as he takes to say it (his mouth, FaceSpeech), and a moment more. A man giving up is
 		# kept up over the fight's barks (#1953: "I quit! Don't shoot!" went under three shouts and he
 		# was shot after it).
-		_show("%s: \"%s\"" % [who, text], FaceSpeech.read_seconds(text), false, _gives_up(speaker))  # (#1845)
+		_show("%s: \"%s\"" % [who, text], FaceSpeech.read_seconds(text), false, pin_next_talk or _gives_up(speaker))  # (#1845)
 
 
 ## He's given himself up and isn't taken yet (his words then matter more than the fight's).
