@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-15T18:23:07+00:00",
+ "month_spend_before": 24.60673802810652,
+ "month_cap": 30.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "364",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/49608829703",
+ "branch": "claude/gameplay-locomotion-4",
+ "request": "requests/render/locomotion-1961-1s.txt",
+ "sha": "dbe14eec943e5b6b98f7588d29553a7259dfe078",
+ "published": "2026-12-15T18:23:15+00:00"
+}
