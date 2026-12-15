@@ -281,22 +281,29 @@ func test_the_road_network_is_the_plan_s() -> void:
 			check_near(float(j.length), float(table[id]), maxf(5.0, float(table[id]) * 0.01), "%s %.0f m by road (the plan's %d)" % [id, j.length, table[id]])
 
 
-## #1873: a blind player read "Salt Creek (town)" floating by the saloon and found a red post on the
-## road. The posts and their names are a test's aid: built (`posts` filled, for the tools) but not
-## shown in play.
-func test_no_post_or_name_shows_in_play() -> void:
+## The posts and their names are the grey box's marks, where each thing happens (Sean, 2026-12-15):
+## up by default, down with `--no-posts` or `show_posts(false)`; no mission's red post among them (#1869).
+func test_the_grey_box_s_posts_show_and_can_go() -> void:
 	var mk := _markers()
-	check(not ValleyMarkers.posts_default, "posts off in play (no --posts)")
+	check(ValleyMarkers.posts_default, "posts up by default (no --no-posts)")
 	check(mk.posts.size() > 10, "the posts are known (%d)" % mk.posts.size())
+	var posts := mk.get_node_or_null(^"Posts") as Node3D
+	check(posts != null and posts.is_visible_in_tree(), "the posts' mesh shows")
+	check(not _names_shown(mk).is_empty(), "the places' names show")
+	mk.show_posts(false)
+	check(not posts.is_visible_in_tree() and _names_shown(mk).is_empty(), "show_posts(false) takes them all down")
+	mk.show_posts(true)
+	check(posts.is_visible_in_tree(), "and back up")
+	for p: Dictionary in mk.posts:
+		check(String(p.cat) != "mission", "no mission's post (%s)" % p.name)
+
+
+func _names_shown(mk: Node) -> Array:
 	var shown := []
 	for n: Node in mk.find_children("*", "Label3D", true, false):
 		if (n as Label3D).is_visible_in_tree() and n.is_in_group(&"valley_posts"):
 			shown.append((n as Label3D).text)
-	var posts := mk.get_node_or_null(^"Posts") as Node3D
-	check(posts != null and not posts.is_visible_in_tree(), "the posts' mesh is hidden")
-	check(shown.is_empty(), "no place's name floats in the valley: %s" % [shown])
-	for p: Dictionary in mk.posts:
-		check(String(p.cat) != "mission", "no mission's post (%s)" % p.name)
+	return shown
 
 
 ## #1873: "North, past the ford" and the critic saw a dip with a rock. Water lies in Salt Creek's bed
