@@ -655,9 +655,11 @@ func _physics_step(delta: float) -> void:
 	_watch_line(delta)
 	if p.is_conscious():
 		_watch_fight()
-	if p.alive and p.is_conscious() and not _fight_on and _calm_t > 2.0 and (body.limp or body.prone):
+	if p.alive and p.is_conscious() and (_tended or not _fight_on and _calm_t > 2.0) and (body.limp or body.prone):
 		_get_back_up(delta)
 		return
+	if not body.limp and not body.prone:
+		_tended = false
 	if _line_step > 0.0 and not body.limp and not body.prone and p.is_conscious() and body.stumbling <= 0.0:
 		_step_out_of_line(delta)
 		return
@@ -802,6 +804,18 @@ func leg_open() -> bool:
 
 
 ## Up after it's over: off the ground if his legs will have him; else he says so.
+## Your first aid in the fight (#1966: the hideout's held E by his wound): he's brought round (out cold
+## only while it's on, `_down_hard`) and gets up if his legs hold him, fight or no fight.
+func tended() -> void:
+	_down_hard = false
+	body.physiology.concussion = 0.0
+	_tended = true
+	_said_cant_stand = false
+
+
+var _tended := false
+
+
 func _get_back_up(delta: float) -> void:
 	if body.limp:
 		if body.physiology.can_stand():

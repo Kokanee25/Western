@@ -179,3 +179,53 @@ func test_the_ride_card_is_at_the_horses_not_short_of_them() -> void:
 	_put(by)
 	var rode := await wait_until(func() -> bool: return m.state in [&"ride", &"jail"], 60 * 3)
 	check(rode, "by a horse: the ride's card (%s)" % m.result())
+
+
+## The playtest (#1966): Joe shot down in the fight lay 77 s, nothing said, E by his wound did nothing.
+## Now: said once he's down `aid_told_after_s` and you're near (never while he's up), and E held by his
+## wound binds him and brings him round; he gets up.
+func test_joe_down_in_the_fight_is_said_and_e_gets_him_up() -> void:
+	holder = Node.new()
+	holder.name = "Main"
+	add_child(holder)
+	valley = load("res://scenes/valley.tscn").instantiate()
+	holder.add_child(valley)
+	await physics_frames(5)
+	var p := _player()
+	p.wounds.shown.connect(_on_shown)
+	var m := Moment.start_named(&"no_justice_hideout", valley, null, {"set_up": true, "pace": 0.25, "no_next": true, "arrive": true}) as NoJusticeHideout
+	check(m != null and not m.done, "it starts")
+	if m == null:
+		return
+	await physics_frames(10)
+	var dt := 1.0 / 60.0
+	var joe := m.joe
+	_put(joe.global_position + Vector3(1.0, 0.0, 0.0))
+	for i in 60 * 4:
+		m._joe_aid_step(p, dt)
+	check(not _shown_has("Joe's down"), "Joe up: never said (%s)" % [shown.slice(-2)])
+	joe.physiology._add_bleed(&"chest_cut", &"chest", 0.8, &"vein")
+	joe.physiology.concussion = 600.0  # (out cold, as a ball that would have killed him leaves him)
+	joe.go_limp()
+	await physics_frames(5)
+	for i in 60:
+		m._joe_aid_step(p, dt)
+	check(not _shown_has("Joe's down"), "a second down: not yet")
+	for i in 120:
+		m._joe_aid_step(p, dt)
+	check(_shown_has("Joe's down"), "down a moment, you by him: said (%s)" % [shown.slice(-2)])
+	var at := (joe.parts.get(m.joe_wound()) as Node3D).global_position
+	_put(Vector3(at.x + 0.8, joe.global_position.y, at.z))
+	await physics_frames(2)
+	check(m._by_joe_wound(p) and m.claims_use(p) == (m.state == &"fight"), "by his wound (%s)" % m.joe_wound())
+	Input.action_press(&"interact")
+	for i in 60 * 6:
+		m._joe_aid_step(p, dt)
+		if m.joe_tended > 0:
+			break
+	Input.action_release(&"interact")
+	check_eq(m.joe_tended, 1, "E held by his wound bound him")
+	check(joe.physiology.is_conscious(), "brought round")
+	check(_shown_has("Bound up"), "said (%s)" % [shown.slice(-2)])
+	var up := await wait_until(func() -> bool: return joe.rising or not joe.limp, 60 * 6)
+	check(up, "and he gets up (can stand %s)" % joe.physiology.can_stand())
