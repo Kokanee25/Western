@@ -709,6 +709,14 @@ func _answered_and_played_on(m: NoLawMurder) -> void:
 	var answered := await wait_until(func() -> bool: return _lines_of("cody").has("Get your hands off me! Sit down, or you're next."), 60 * 10)
 	check(answered, "Cody's word at you (%s)" % [_lines_of("cody")])
 	check(_lines_of("stranger").has("Sit down, friend. There's nothing you can do for him."), "the stranger's (%s)" % [_lines_of("stranger")])
+	# Stood where you kicked him, Earl can fall (his chair kicked out) with you in Cody's line, and he holds his fire
+	# while you're there (#1775): step off it, as `_in_codys_line` does (#1954's CI: the kick's slower beat moved who
+	# stood where; the rule it met is the game's, not this test's subject).
+	var stepped := await wait_until(func() -> bool: return m.shots > 0 or m.in_the_way == p, 60 * 20)
+	if stepped and m.in_the_way == p:
+		var off := Vector3(p.global_position.x - m.victim.global_position.x, 0.0, p.global_position.z - m.victim.global_position.z)
+		p.global_position += off.cross(Vector3.UP).normalized() * 1.6
+		p.velocity = Vector3.ZERO
 	var shot := await wait_until(func() -> bool: return m.shots > 0, 60 * 40)
 	check(shot, "and Cody goes back to Earl (%s)" % m.result())
 	var over := await wait_until(func() -> bool: return m.done, 60 * 60)
