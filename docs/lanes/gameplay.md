@@ -25,8 +25,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   death is kept (#1865). **The arrest** (#1876, `test_no_justice_arrest.gd`): bound in the storeroom Kett's led out
   (`store_way`, `OutlawBrain.lead_through`); taken, the walk to the gang's picket line (`horses`), then the ride's card;
   Joe dressed gets up `joe_up_s` on (`Physiology.brace`). #1953 (`test_no_justice_after.gd`): prompts pinned (`Act.prompt`),
-  G named per man, never quiet over `quiet_s`. #1957 (`test_no_justice_leftovers.gd`): wounds run on over the ride,
-  Kett bleeding holds it till bound. Open: C8 (fight hard); Kett on a horse and in a cell are cards; words PROPOSED.
+  G named per man, never quiet over `quiet_s`. #1957/#1966 (`test_no_justice_leftovers.gd`, `_loose_ends`): wounds run on
+  over the ride; Kett bleeding is bound by E held at his worst wound anywhere on the walk (carried: "set him down"); the card by a horse. Open: C8 (fight hard); Kett on a horse and in a cell are cards; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -56,7 +56,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   with Esc's "Test keys" box (#1873, `Controls.debug_keys`). A line's floor: `PlayerWounds.floor_s`. Open: pad layout.
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`): per gun. **Locomotion** (#1911, #1927;
   `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers; 1-5 first pass (head contact path, stop on a foot
-  or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). #1936: weight (`thud_mult`, `push_dip`, `stop_dip`, `lateral_carry`, `step_up_dip`, `slope_nod`), 8 footstep takes + scuff/cloth/leather, B's arms refined (A walking, B sprinting), C's sprint 35% nearer the walk. Open: Sean's eye on films 3 A/B/C and a jog key. Trap: two GPU films a run (the 130 min limit).
+  or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). #1936: weight dials, 8 footstep takes, B's arms. Open: Sean's eye on films 3 A/B/C and a jog key. Trap: two GPU films a run (the 130 min limit).
 - **Doors** (#1883; `Doors`, `DoorLeaf`, `PlayerDoors`, `config/doors.json`; LAYOUT "src/structures"): every valley
   leaf swings, latched or locked by hours, saved; E opens/shuts. Open: the jail's cage doors; keys can't be taken.
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`; `doors.json` "kick"): a slow, heavy beat;
