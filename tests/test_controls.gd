@@ -258,8 +258,8 @@ func test_a_release_build_has_no_test_keys() -> void:
 
 
 ## #1873: "Closer: kneel by his wound" was up 0.35 s and 1.25 s, pushed off by the lines after it. A
-## line is up at least its floor (1.5 s, more for more words), even asked for less, and a line not yet
-## read isn't pushed off by newer ones: they wait for room.
+## line is up at least its floor (1.5 s, more for more words), even asked for less; pressed for room by
+## newer lines it stays at least 1.5 s, and they wait till then.
 func test_a_line_stays_up_long_enough_to_read() -> void:
 	await _player()
 	var w := player.wounds
@@ -282,5 +282,18 @@ func test_a_line_stays_up_long_enough_to_read() -> void:
 				seen[i] = true
 		await physics_frames(1)
 		t += 1.0 / Engine.physics_ticks_per_second
-	check(up >= PlayerWounds.floor_s(short) - 0.05, "the hint up %.2f s (its floor %.2f)" % [up, PlayerWounds.floor_s(short)])
+	# Pressed for room it gives way at the least time, not before (its longer floor is kept while
+	# there's room: below).
+	check(up >= PlayerWounds.MIN_LINE_S - 0.05, "the hint up %.2f s pressed (least %.2f)" % [up, PlayerWounds.MIN_LINE_S])
 	check_eq(seen.size(), 4, "each line after it was shown in its turn")
+	w.clear_lines()
+	var long := short + " and then hold E on it till it's packed"
+	w.say(long, 0.3)
+	up = 0.0
+	t = 0.0
+	while t < 12.0 and w._message.text.contains(long):
+		up = t
+		await physics_frames(1)
+		t += 1.0 / Engine.physics_ticks_per_second
+	check(up >= PlayerWounds.floor_s(long) - 0.05, "a line alone up %.2f s (its floor %.2f)" % [up, PlayerWounds.floor_s(long)])
+	w.clear_lines()
