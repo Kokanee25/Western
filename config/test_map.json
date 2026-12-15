@@ -28,7 +28,7 @@
       "test_slice_whole*", "test_cast_holds.gd", "test_card_answers.gd", "test_card_play.gd", "test_card_seat.gd", "test_card_regulars.gd", "test_card_you_cheat.gd", "test_table_cheat.gd"
     ],
     "valley": [
-      "test_valley*", "test_world_places.gd", "test_drink.gd", "test_town_*_valley.gd", "test_town_open.gd",
+      "test_valley*", "test_world_places.gd", "test_drink.gd", "test_night_one_drink.gd", "test_town_*_valley.gd", "test_town_open.gd",
       "test_town_streets.gd", "test_undertaker_valley.gd", "test_save_game.gd", "test_saloon_room.gd", "test_first_night_arrival.gd", "test_overheard.gd", "test_answers.gd", "test_manners*",
       "test_band.gd", "test_sleep.gd", "test_spot_chore.gd", "test_scene_hold.gd", "test_wall_clock.gd", "test_doctors_door.gd", "test_saloon_night_after.gd", "test_town_drunk.gd", "test_shot_hole.gd", "test_shot_hole_news.gd", "test_next_evening.gd"
     ],
