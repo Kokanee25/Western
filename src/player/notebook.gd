@@ -23,6 +23,8 @@ const FACT := "note."
 
 ## Tests: on (true) or off (false) whatever the command line; null: by `active`.
 static var forced: Variant = null
+## The clock's hour at the last look (an entry's `next_by` hours; -1: not looked yet, any).
+static var now_hour := -1.0
 
 var player: Player
 ## Is the book open?
@@ -110,7 +112,7 @@ static func written(d: Dictionary = {}) -> Array:
 		var k := FACT + String(e.id)
 		if StoryState.has_fact(k):
 			var w: Array = StoryState.when.get(k, [1, 0.0])
-			out.append({"id": String(e.id), "text": String(e.get("text", "")), "next": String(e.get("next", "")),
+			out.append({"id": String(e.id), "text": String(e.get("text", "")), "next": next_of(e),
 					"day": int(w[0]), "hour": float(w[1]), "order": i})
 		i += 1
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -120,6 +122,20 @@ static func written(d: Dictionary = {}) -> Array:
 			return a.hour > b.hour
 		return a.order > b.order)
 	return out
+
+
+## What's to do under entry `e` now: the first of its `next_by` whose facts and hours hold (#1944: the
+## invitation kept pointing at the store with the goods got), else its `next`.
+static func next_of(e: Dictionary, hour := now_hour) -> String:
+	for nb: Variant in e.get("next_by", []):
+		if not nb is Dictionary:
+			continue
+		var hs: Array = (nb as Dictionary).get("hours", [])
+		if hs.size() >= 2 and (hour < 0.0 or not ValleyFolk.in_hours(hour, hs)):
+			continue
+		if Missions.holds((nb as Dictionary).get("needs", {})):
+			return String((nb as Dictionary).get("next", ""))
+	return String(e.get("next", ""))
 
 
 ## Is entry `e` so now (its facts, its day, its hours)?
@@ -163,8 +179,8 @@ func _process(delta: float) -> void:
 ## True if anything was written.
 func step(dt := 0.5) -> bool:
 	var clock := _clock()
-	if clock == null:
-		return false
+	if clock == null or SaveGame.load_waits():
+		return false  # (#1944: a load's story is put back before its clock: nothing written against noon of day 1)
 	var any := write(clock.day, clock.time_of_day)
 	_point_step(dt, clock)
 	return any
@@ -172,6 +188,7 @@ func step(dt := 0.5) -> bool:
 
 ## Write every entry that's come true at `day`, `hour`; cue the newest. True if any was written.
 func write(day: int, hour: float) -> bool:
+	now_hour = hour
 	var fresh: Array = []
 	for e: Dictionary in _data.get("entries", []):
 		if StoryState.has_fact(FACT + String(e.id)):
@@ -183,7 +200,7 @@ func write(day: int, hour: float) -> bool:
 		return false
 	# A load or a story start can bring several true at once: only the newest is cued.
 	var e: Dictionary = fresh[-1]
-	var line := String(e.get("next", ""))
+	var line := next_of(e, hour)
 	if line == "":
 		line = String(e.get("text", ""))
 	var first := not StoryState.has_fact("note._told")
@@ -228,7 +245,7 @@ func _cue_step(delta: float) -> void:
 
 ## Is the cue covered (the open book, the load card, the start's Continue card)?
 func covered() -> bool:
-	return open or ShaderWarmup.covering or (is_inside_tree() and get_tree().get_first_node_in_group(&"continue_card") != null)
+	return open or ShaderWarmup.covering or SaveGame.load_waits() or (is_inside_tree() and get_tree().get_first_node_in_group(&"continue_card") != null)
 
 
 ## The cue on screen now ("" if none).
@@ -246,7 +263,7 @@ func _point_step(dt: float, clock: DayCycle) -> void:
 	var where: Dictionary = e.get("where", {})
 	if where.is_empty() or StoryState.has_fact(FACT + "point." + String(e.id)) or player == null:
 		return
-	if not holds(e, clock.day, clock.time_of_day):
+	if not holds(e, clock.day, clock.time_of_day) or not Missions.holds(where.get("needs", {})):
 		return
 	_point_t += dt
 	if _point_t < float(_data.get("point_after_s", 20.0)):

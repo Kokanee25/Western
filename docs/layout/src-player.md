@@ -115,7 +115,7 @@ timed (`--real`, `--sdfgi=on|off`, `--limit-ms=` for a real GPU) with the spikes
 `cues.gd` (`Cues`, #1630; `config/cues.json`, PROPOSED lines): the slice's cues, each once a game (the StoryState fact
 `cue.<id>`; `Cues.tell` a prompt, `Cues.mark` when a man says it): `funeral` (FolkDayBook._funeral_cue, from
 `from_h` on its day), `evening` (SheriffOnRoad, after day 1's end card: the doctor's word if seen, else a prompt),
-`law` (PlayerWounds._law_cue: a given-up man in reach or a drunk G would lead), `kick` (NoJusticeCabin: E at the
+`law` (PlayerWounds._law_cue: a given-up man in reach or a drunk G would lead; after it each new man given up in reach gets `BIND_LINE` once, and a bind is confirmed, `BOUND_LINE`, #1953), `kick` (NoJusticeCabin: E at the
 barred door before a kick), `horse` (SheriffOnRoad: near his horse, or him taken up; E at the horse with him carried
 takes him in; the horse has the meta `not_to_ride` till the scene ends, so RideThere leaves him be).
 `Cues.read_s(text)`: how long any line must stay up to be read (3 s and 0.33 s a word; #1847); `Cues.tell` holds at least that.
@@ -124,15 +124,18 @@ takes him in; the horse has the meta `not_to_ride` till the scene ends, so RideT
 notebook and watch. Each entry is written once (the StoryState fact `note.<id>`, saved, put back by a retry) when its
 `needs` hold (`Missions.holds`), its `days_after` has come and the clock's in its `hours`; asked twice a second. The
 newest written is cued at the top of the screen (`Notebook: <next>`, layer 96 over the acts' cards; queued, each up
-`Cues.read_s`, its time waiting while `ShaderWarmup.covering` or the Continue card is up). J (pad d-pad up) brings up the
+`Cues.read_s`, its time waiting while `ShaderWarmup.covering`, the Continue card or a load is up; nothing written while
+`SaveGame.load_waits()`, #1944). An entry's `next_by` ([{needs, hours, next}], the first that holds) picks its `next` now. J (pad d-pad up) brings up the
 book, `notebook_page.gd` (`NotebookPage`, #1886): a pocket memorandum book drawn in code after an 1881 Colorado diary
 (leather boards, ruled pages, pencil in Cedarville Cursive written a letter at a time by `hand`, rough; `notebook.gdshader` the leather, paper and pencil grain),
 risen from below over a dimmed world (0.3 s; `page_open`/`page_close` through GameAudio). Today's page: the day and the
 time pencilled (`pencil_time`, #1903), the newest entry, its `next` marked N.B. and underlined twice, its `list` (items struck when their `done` holds); the
-page before: earlier entries, their nexts struck. `lay_out()` gives the rows (tests). Bridge: `notebook`. An entry's `where`: a townsman within
+page before: earlier entries, their nexts struck. `lay_out()` gives the rows (tests). Bridge: `notebook`. An entry's `where` (its own `needs` too): a townsman within
 `speaker_m` says its `point` (Events.spoke, no voice) once, if you're beyond `far_m` of the place. On only in the valley
 with its folk and the story running (`active`; tests `Notebook.forced`). Tests `test_notebook.gd`.
 - **Letting the time pass** (#1850; `PlayerSleep.pass_time`, `pass_time_from_seat`): sat in a chair by day, Z
   (`pass_time`, no pad button yet) fades to dark and puts the clock to 19:30 (`EVENING_H`), refused at
   evening (never over the card table or the murder's hour) and as a sleep is (danger, a scene); no save. The
   barber's bath is the same pass, an hour, with lines shown over the dark (`during`, `last_line`).
+- The screen's lines (#1953, `PlayerWounds._show`): at most three; a pinned line (Act.prompt's story prompts, up their
+  `FaceSpeech.read_seconds` at least; a given-up man's words) is pushed off only by another pinned one, never by talk.

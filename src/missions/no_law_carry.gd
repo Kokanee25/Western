@@ -50,6 +50,9 @@ func begin() -> void:
 		return
 	folk.carry_act = self
 	folk.knocked.connect(_on_knocked)
+	# The rescue's on till it's settled (#1944: the notebook said the night was over with Earl on your
+	# shoulder): laid at Doc's, dead, or left.
+	fact("nolaw.carry", "on")
 	_go(&"ask")
 
 
@@ -332,6 +335,8 @@ func _end(s: StringName) -> void:
 			p.carry.drop(&"laid")
 	if folk != null and is_instance_valid(folk) and folk.knocked.is_connected(_on_knocked):
 		folk.knocked.disconnect(_on_knocked)
+	if StoryState.get_fact("nolaw.carry", "") == "on":
+		fact("nolaw.carry", String(s))
 	_note("ends: %s" % s)
 	_finish(s)
 

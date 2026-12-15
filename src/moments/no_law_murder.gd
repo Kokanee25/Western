@@ -938,6 +938,8 @@ func _release_you() -> void:
 	if _let_go:
 		return
 	_let_go = true
+	if played:
+		fact("nolaw.up", true)  # (#1944: what's to do with Earl waits till you're let up, the notebook's)
 	var p := player()
 	if p != null and p.seat != null:
 		p.seat.let_go(&"cody")
@@ -983,6 +985,8 @@ func _after_step(delta: float) -> void:
 				# Sat still at the table while Cody shot Earl (#1060's playtest: never mentioned again).
 				_answered(&"sat_still", null)
 			fact("nolaw.earl", "dead" if cheater != null and is_instance_valid(cheater) and not cheater.physiology.alive else "alive")
+			if shots > 0 and cheater != null and is_instance_valid(cheater) and cheater.physiology.alive and not StoryState.has_fact("nolaw.carry"):
+				fact("nolaw.carry", "due")  # (#1944's replay: shot and breathing, the carry's to come: the night's not over)
 		_finish(end_reason)
 
 

@@ -21,7 +21,7 @@
       "needs": {"!nolaw.murder": true},
       "hours": [22.0, 2.0],
       "flag": "no_law",
-      "sets": ["nolaw.murder", "nolaw.seen_from", "nolaw.witnessed", "nolaw.followed", "nolaw.carried_earl", "nolaw.earl_died", "nolaw.earl"]
+      "sets": ["nolaw.murder", "nolaw.seen_from", "nolaw.witnessed", "nolaw.followed", "nolaw.carried_earl", "nolaw.earl_died", "nolaw.earl", "nolaw.carry", "nolaw.up"]
     },
     {
       "id": "day_one",
@@ -100,7 +100,7 @@
       "flag_opts": {"set_up": true},
       "load": {"set_up": true, "kett": "@nojustice.kett"},
       "retry": {"set_up": true, "arrive": true},
-      "sets": ["nojustice.answer", "nojustice.ending", "nojustice.joe_trust", "nojustice.camp_trust", "nojustice.joe_saw", "nojustice.bodies", "nojustice.jail", "nojustice.kett_saw_joe"]
+      "sets": ["nojustice.answer", "nojustice.ending", "nojustice.joe_trust", "nojustice.camp_trust", "nojustice.joe_saw", "nojustice.bodies", "nojustice.jail", "nojustice.kett_saw_joe", "nojustice.over"]
     },
     {
       "id": "coach",

@@ -24,8 +24,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`); a quit man's
   death is kept (#1865). **The arrest** (#1876, `test_no_justice_arrest.gd`): bound in the storeroom Kett's led out
   (`store_way`, `OutlawBrain.lead_through`); taken, the walk to the gang's picket line (`horses`), then the ride's card;
-  Joe dressed gets up `joe_up_s` on (`Physiology.brace`). Open: the hideout fight's hard (C8); HUD prompts ("E: sit
-  down") write over story prompts; a bound Kett can't be put on a horse (the card); words PROPOSED.
+  Joe dressed gets up `joe_up_s` on (`Physiology.brace`). #1953 (`test_no_justice_after.gd`): prompts pinned (`Act.prompt`),
+  G named per man, never quiet over `quiet_s`. Open: C8 (fight hard); Kett on a horse and in a cell are cards; the
+  ride's card doesn't run Kett's wounds on; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -45,7 +46,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Day 1's supply run** (#1850; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`; LAYOUT "src/people"):
   the sheriff's ask on the cot (#1874 C), the foreman's man and the editor come up to you; E at Hollis (on the book,
   he comes to his counter) and Hiram; the barber's knock and bath (an hour, `PlayerSleep.pass_time`); Z sat lets the
-  day go to 19:30; the notebook's list struck by `run.*`. Lines PROPOSED. Open: no pad button for Z; stand-in men.
+  day go to 19:30; the notebook's list struck by `run.*`; a man's talk beats a horse's E (#1944). Lines PROPOSED. Open: no pad button for Z; stand-in men.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323): render CPU ~7 at Sean's; caps wait on #1783.
 
@@ -63,6 +64,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   recordings; a man thrown on a valley card table: no crack below ~4.3 m/s, smashed above. Trap: `wait` counts frames.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
+  #1944: `next_by`; the rescue held by `nolaw.carry`/`nolaw.up`; nothing written while `SaveGame.load_waits()`.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
@@ -72,9 +74,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
-- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. Stairs: #1733; warm-up: #1624.
-- **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold.
 - **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`.
+- **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 

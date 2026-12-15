@@ -19,6 +19,8 @@ func before_each() -> void:
 
 func after_each() -> void:
 	StoryState.wipe()
+	SaveGame.coming_in = false
+	Notebook.now_hour = -1.0
 	Notebook.forced = null
 	Missions.forced = null
 	if book != null and is_instance_valid(book):
@@ -91,6 +93,8 @@ func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
 	check_eq(_top(), "tonight", "_top(), 'tonight'")
 	# The murder; Earl shot and carried; he dies.
 	StoryState.set_fact("nolaw.murder", "earl", 1, 21.0)
+	StoryState.set_fact("nolaw.carry", "on", 1, 21.0)
+	StoryState.set_fact("nolaw.up", true, 1, 21.0)
 	check(book.write(1, 21.0), "book.write(1, 21.0)")
 	check_eq(_top(), "earl_shot", "_top(), 'earl_shot'")
 	check(String(Notebook.written()[0].next).contains("Doc's"), "String(Notebook.written()[0].next).contains('Doc's')")
@@ -138,6 +142,97 @@ func test_left_on_the_road_and_earl_saved_have_their_own_words() -> void:
 	book.write(1, 21.2)
 	check_eq(_top(), "earl_at_docs", "_top(), 'earl_at_docs'")
 	check(not StoryState.has_fact("note.night_over"), "the plain night's entry is for an Earl not brought in")
+
+
+func test_the_rescue_holds_till_earl_is_laid_at_doc_s_dead_or_left() -> void:
+	# (#1944: at 21:52 the murder's end wrote "Nothing more to do tonight" with Earl still on your shoulder.)
+	StoryState.set_fact("sheriff.care", "good", 1, 12.0)
+	StoryState.set_fact("cue.evening", true, 1, 12.0)
+	book.write(1, 19.6)
+	check_eq(_top(), "tonight", "the evening's entry")
+	StoryState.set_fact("nolaw.murder", "earl", 1, 21.5)
+	StoryState.set_fact("nolaw.carry", "on", 1, 21.6)
+	check(not book.write(1, 21.6), "nothing while the stranger keeps you sat (his hand on you, not yet the stand prompt)")
+	StoryState.set_fact("nolaw.up", true, 1, 21.8)
+	check(book.write(1, 21.8), "let up: get Earl to Doc's")
+	check_eq(_top(), "earl_shot", "_top(), 'earl_shot'")
+	# The murder's over and its facts set while you carry him (Earl still breathing, not at Doc's).
+	StoryState.set_fact("nolaw.murder", "done", 1, 21.87)
+	StoryState.set_fact("nolaw.earl", "alive", 1, 21.87)
+	StoryState.set_fact("nolaw.carried_earl", "yes", 1, 21.9)
+	check(not book.write(1, 22.65), "carrying him at 22:39: no 'nothing more to do tonight'")
+	check_eq(_top(), "earl_shot", "still: get him up to Doc's")
+	# Laid at Doc's: that's what's said.
+	StoryState.set_fact("nolaw.earl", "doctor's", 1, 22.8)
+	StoryState.set_fact("nolaw.carry", "laid", 1, 22.8)
+	check(book.write(1, 22.8), "laid at Doc's")
+	check_eq(_top(), "earl_at_docs", "_top(), 'earl_at_docs'")
+	check(not StoryState.has_fact("note.night_over"), "never the plain night's")
+
+
+func test_between_the_stand_and_the_carry_the_night_isn_t_over() -> void:
+	# (#1944's replay: "Nothing more to do tonight" for 4 s after the stand prompt, before the barkeep's word.)
+	StoryState.set_fact("nolaw.murder", "done", 1, 21.9)
+	StoryState.set_fact("nolaw.earl", "alive", 1, 21.9)
+	StoryState.set_fact("nolaw.carry", "due", 1, 21.9)
+	StoryState.set_fact("nolaw.up", true, 1, 21.9)
+	check(not book.write(1, 21.95), "shot and breathing, the carry to come: nothing yet")
+	check(not StoryState.has_fact("note.night_over"), "no 'nothing more to do'")
+
+
+func test_earl_left_or_never_carried_ends_the_night() -> void:
+	StoryState.set_fact("nolaw.murder", "done", 1, 21.9)
+	StoryState.set_fact("nolaw.earl", "alive", 1, 21.9)
+	StoryState.set_fact("nolaw.carry", "on", 1, 21.9)
+	check(not book.write(1, 22.0), "the carry on: not over")
+	StoryState.set_fact("nolaw.carry", "no_earl", 1, 22.1)
+	check(book.write(1, 22.1), "the carry gone: the night's over")
+	check_eq(_top(), "night_over", "_top(), 'night_over'")
+
+
+func test_the_invitation_keeps_the_meeting_and_points_at_what_s_left() -> void:
+	# (#1944: invited at 13:20 with the goods got, the notebook sent you back to Hollis.)
+	StoryState.set_fact("sheriff.care", "good", 1, 12.0)
+	StoryState.set_fact("cue.evening", true, 1, 12.0)
+	for k: String in ["run.coffee", "run.flour", "run.lamp_oil", "run.cartridges", "run.goods"]:
+		StoryState.set_fact(k, true, 1, 12.8)
+	StoryState.set_fact("run.hinge", true, 1, 13.0)
+	book.write(1, 13.0)
+	StoryState.set_fact("day1.invited", true, 1, 13.33)
+	check(book.write(1, 13.33), "the invitation written")
+	check_eq(_top(), "invited", "_top(), 'invited'")
+	var next := String(Notebook.written()[0].next)
+	check(not next.contains("Hollis's store"), "not back to the store: %s" % next)
+	check(next.contains("barber"), "the bath's what's left: %s" % next)
+	check(String(book.cued[-1]).contains("barber"), "and that's the cue: %s" % book.cued[-1])
+	check(String(Notebook.written()[0].text).contains("New Occidental"), "the meeting kept in the book")
+	StoryState.set_fact("run.bath", true, 1, 15.0)
+	check(not Notebook.next_of(Notebook.data().entries.filter(func(e: Dictionary) -> bool: return e.id == "invited")[0], 15.0).contains("barber"), "bathed: not the barber's")
+	var inv: Dictionary = Notebook.data().entries.filter(func(e: Dictionary) -> bool: return e.id == "invited")[0]
+	check_eq(Notebook.next_of(inv, 20.5), "He'll find me at the New Occidental. Might as well sit in.", "at night")
+	# Not yet to the store: the store, and its townsman's word.
+	StoryState.facts.erase("run.goods")
+	check(Notebook.next_of(inv, 13.5).contains("Hollis's store"), "goods not got: the store")
+	check(Missions.holds(inv.where.get("needs", {})), "the way to Hollis's only while the goods aren't got")
+
+
+func test_a_load_s_story_waits_for_its_clock() -> void:
+	# (#1944: Continue cued Doc's with "Day 1, noon by the watch" beside the save's Day 2, 06:00.)
+	holder = Node.new()
+	add_child(holder)
+	var clock := DayCycle.new()
+	holder.add_child(clock)
+	clock.day = 1
+	clock.set_time(12.0)
+	StoryState.set_fact("sheriff.morning", true, 1, 10.0)
+	SaveGame.coming_in = true
+	check(not book.step(), "a load coming in: nothing written against the clock not yet put back")
+	check(book.covered(), "and a cue waits under it")
+	SaveGame.coming_in = false
+	clock.day = 2
+	clock.set_time(6.0)
+	check(book.step(), "the clock back: written")
+	check(book._watch_line.text.begins_with("Day 2"), "the watch reads the save's day: %s" % book._watch_line.text)
 
 
 func test_a_missed_card_game_is_told_the_next_day() -> void:

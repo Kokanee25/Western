@@ -542,7 +542,8 @@ func _answer(g: String, band: String) -> void:
 		_wound_beat = t
 		_said_shot_by = false
 		_say(line("nod", band))
-		prompt(String(data.get("nod_prompt", "Hold E on the wound to press it. E by his horse to take him in")), 6.0)
+		prompt(String(data.get("nod_prompt", "Hold E on the wound to press it. E by his horse to take him in")) \
+				.replace("%d", str(ceili(float((data.get("care", {}) as Dictionary).get("pack_s", 6.0))))), 6.0)  # (the hold's length, #1944)
 	else:
 		_say(line("shake", band))
 
@@ -643,6 +644,9 @@ func _by_horse(p: Player) -> bool:
 	return _flat(p.global_position, horse.global_position) <= reach
 
 
+var _short_until := 0.0  # (let go too soon: that said, not the plain hint over it)
+
+
 func _press_step(p: Player, delta: float, band: String) -> void:
 	var e := Input.is_action_pressed(&"interact")
 	# Over your shoulder your hands are on him, not on his wound (#1081: held E at the doctor's door
@@ -657,9 +661,14 @@ func _press_step(p: Player, delta: float, band: String) -> void:
 	var now := e and not have and (_by_wound(p) if pressing else (_e_on_wound and aimed))
 	if p.carry and (aimed or now or (e and _e_on_wound)):
 		p.carry.claim_e()
-	if aimed and not e and not pressing:
-		_hint(String(data.get("press_hint", "Hold E: press on the wound")), 1.5)
+	var pack_s := float((data.get("care", {}) as Dictionary).get("pack_s", 6.0))
+	if aimed and not e and not pressing and t >= _short_until:
+		# (#1944: the playtest held 5 s of 6 and was marked poor: the hold's length said up front)
+		_hint(String(data.get("press_hint", "Hold E: press on the wound")).replace("%d", str(ceili(pack_s - pressed_s))), 1.5)
 	if now != pressing:
+		if pressing and not now and not packed and pressed_s > 0.0:
+			_hint(String(data.get("press_short", "Not packed yet: hold E on it %d seconds more")).replace("%d", str(maxi(ceili(pack_s - pressed_s), 1))), 2.5)
+			_short_until = t + 2.5
 		pressing = now
 		if not phys.bleeds.is_empty():
 			phys.bleeds[0].hand = now
@@ -741,7 +750,8 @@ var _bar_layer: CanvasLayer
 
 
 func _packing_bar(p: Player) -> void:
-	var show := pressing and not packed
+	var short := not pressing and not packed and t < _short_until and pressed_s > 0.0  # (let go too soon: still shown, #1944)
+	var show := (pressing or short) and not packed
 	if not show and _bar == null:
 		return
 	if _bar == null:
@@ -757,6 +767,7 @@ func _packing_bar(p: Player) -> void:
 		_bar.modulate = Color(0.9, 0.82, 0.68, 0.85)
 		_bar_layer.add_child(_bar)
 		var label := Label.new()
+		label.name = "Words"
 		label.text = "Packing the wound"
 		label.position = Vector2(0, -24)
 		label.add_theme_font_size_override(&"font_size", 16)
@@ -764,6 +775,11 @@ func _packing_bar(p: Player) -> void:
 	_bar_layer.visible = show
 	_bar.max_value = float((data.get("care", {}) as Dictionary).get("pack_s", 6.0))
 	_bar.value = pressed_s
+	var words := _bar.get_node_or_null(^"Words") as Label
+	if words:
+		var more := maxi(ceili(_bar.max_value - pressed_s), 1)
+		words.text = String(data.get("press_short", "Not packed yet: hold E on it %d seconds more")).replace("%d", str(more)) if short \
+				else "Packing the wound: hold E, %d s more" % more
 
 
 ## The packing's share done (the tests, the bar).
