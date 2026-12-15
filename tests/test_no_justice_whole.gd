@@ -368,7 +368,7 @@ func test_whole_to_the_arrest() -> void:
 	for xz: Array in [[1.15, 4.6], [1.3, 3.0], [1.35, 1.3], [2.1, 0.35], [2.1, -0.8]]:
 		await _walk_to(c._local(xz), 0.4, 20.0)
 	var line_at := c.horses_near(p.global_position)
-	await _walk_to(line_at + (p.global_position - line_at).normalized() * 3.0, 0.6, 90.0, func() -> bool: return c.state != &"horses")
+	await _walk_to(line_at + (p.global_position - line_at).normalized() * 1.8, 0.6, 90.0, func() -> bool: return c.state != &"horses")
 	var town := await wait_until(func() -> bool: return c.state == &"jail", _frames(60))
 	check(town, "the ride back and in town (%s)" % c.result())
 	if not town:

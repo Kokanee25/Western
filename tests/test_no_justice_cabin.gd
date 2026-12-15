@@ -184,7 +184,7 @@ func test_the_nod_and_the_arrest_to_the_jail() -> void:
 	var out := m.hideout._shack_door(6.0)
 	out.y = NoJusticeHideout._ground(out.x, out.z)
 	var line_at := m.horses_near(out)
-	var near := line_at + (out - line_at).normalized() * 3.0
+	var near := line_at + (out - line_at).normalized() * 1.8  # (#1966: by a horse)
 	near.y = NoJusticeHideout._ground(near.x, near.z)
 	for to: Vector3 in [m._local([1.15, 4.4]), m._local([1.3, 3.0]), m._local([1.35, 1.3]), m._local([2.1, 0.35]), m._local([2.1, -0.5]), out, near]:
 		for i in 200:
