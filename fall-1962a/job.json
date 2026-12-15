@@ -1,0 +1,23 @@
+{
+ "ok": false,
+ "started": "2026-12-15T14:44:43+00:00",
+ "gpu": "NVIDIA RTX A4000",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.25,
+ "data_center": null,
+ "ready_s": 6,
+ "pod_minutes": 20.19,
+ "terminated": true,
+ "cost_estimate": 0.0841,
+ "month_spend_before": 24.279654111062882,
+ "month_spend_after": 24.306759332354886,
+ "month_cap": 30.0,
+ "wall_s": 1215,
+ "error": "the bundle's upload to the pod passed 20 minutes (a slow pod): stopped",
+ "run": "361",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/49562831340",
+ "branch": "claude/gameplay-fall-on-furniture",
+ "request": "requests/render/fall-1962a.txt",
+ "sha": "b0cd474a594c33ab006d0fdcf8cdef1d575034a0",
+ "published": "2026-12-15T15:05:01+00:00"
+}
