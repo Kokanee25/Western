@@ -856,7 +856,7 @@ func _fits(height: float, along: Vector3) -> bool:
 func _momentum(horizontal: Vector2, target: Vector2, delta: float) -> Vector2:
 	var t := tuning
 	if target.length() < 0.01:
-		return horizontal.move_toward(Vector2.ZERO, t.ground_decel * delta)
+		return horizontal.move_toward(Vector2.ZERO, _decel_at(horizontal.length()) * delta)
 	var dir := target.normalized()
 	var along := horizontal.dot(dir)
 	var across := horizontal - dir * along
@@ -865,12 +865,20 @@ func _momentum(horizontal: Vector2, target: Vector2, delta: float) -> Vector2:
 	if along < 0.0:
 		rate = t.reverse_decel
 	elif along > goal:
-		rate = t.ground_decel
+		rate = _decel_at(along)
 	elif along < t.walk_speed * move_factor:
 		rate = t.ground_accel
 	along = move_toward(along, goal, rate * delta)
 	across = across.move_toward(Vector2.ZERO, t.turn_grip * delta)
 	return dir * along + across
+
+
+## How hard the boots take speed off at this pace (m/s²): one rate, or easing up towards a run's (`decel_run`).
+func _decel_at(speed: float) -> float:
+	var t := tuning
+	if t.decel_run <= 0.0:
+		return t.ground_decel
+	return lerpf(t.ground_decel, t.decel_run, clampf(inverse_lerp(t.walk_speed, t.run_speed, speed), 0.0, 1.0))
 
 
 func _stick_look(delta: float) -> void:

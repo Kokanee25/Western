@@ -23,6 +23,8 @@ const HELP := {
 	"crawl": "crawl [on|off] -> down flat and crawl (as holding C), or back up when there's room; no word: on",
 	"press": "press ACTION [SECONDS] -> hold an input action (fire, aim, cock, reload, holster, jump, crouch_toggle, shout, weapon_revolver...) then let go",
 	"hold": "hold ACTION [STRENGTH] -> press without letting go (release lets go); STRENGTH 0..1 a part-pushed stick (a jog: move_forward 0.7 with run)",
+	"loco_preset": "loco_preset NAME -> a locomotion experiment's dials (experiments/locomotion/presets/NAME.json: player, loco) for this run (#1961)",
+	"loco_at": "loco_at -> where you are, your speed and your steps now (a film's route checked, #1961)",
 	"loco": "loco [DIAL VALUE] -> a locomotion dial (config/locomotion.tres, e.g. arms_jog 0) set for this run; no words: every dial",
 	"tend": "tend [PERSON] [SECONDS] -> press on a man's wound: crouch by him, look at where he bleeds and hold E (default 4 s; the nearest bleeding man within 3 m with none named). Answers his bleeding before and after",
 	"release": "release [ACTION] -> let go of a held action (all of them with none named)",
@@ -777,6 +779,38 @@ func _cmd_loco(a: Array) -> Dictionary:
 		return {"ok": false, "error": "no dial %s" % a[0]}
 	k.set(a[0], float(a[1]))
 	return {"ok": true, a[0]: k.get(a[0])}
+
+
+## A round-4 preset (#1961): the movement dials of the PlayerTuning and the LocomotionTuning it names, set for this run
+## only (config/ is never touched). `loco_preset control` sets nothing.
+func _cmd_loco_at(_a: Array) -> Dictionary:
+	if player == null:
+		return {"ok": false, "error": "no player"}
+	var p := player.global_position
+	return {"ok": true, "at": [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01)],
+			"speed": snappedf(player.get_horizontal_speed(), 0.01), "steps": snappedf(player.motion.steps, 0.01)}
+
+
+func _cmd_loco_preset(a: Array) -> Dictionary:
+	if a.is_empty():
+		return {"ok": false, "error": "loco_preset NAME"}
+	var path := "res://experiments/locomotion/presets/%s.json" % a[0]
+	if not FileAccess.file_exists(path):
+		return {"ok": false, "error": "no preset %s" % a[0]}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not d is Dictionary:
+		return {"ok": false, "error": "bad preset"}
+	var set_n := 0
+	var k := LocomotionTuning.current()
+	for name: String in (d.get("loco", {}) as Dictionary):
+		if name in k:
+			k.set(name, float(d.loco[name]))
+			set_n += 1
+	for name: String in (d.get("player", {}) as Dictionary):
+		if player != null and name in player.tuning:
+			player.tuning.set(name, float(d.player[name]))
+			set_n += 1
+	return {"ok": true, "preset": a[0], "dials": set_n}
 
 
 func _cmd_release(a: Array) -> Dictionary:

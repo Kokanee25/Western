@@ -1,0 +1,14 @@
+{
+ "player": {
+  "walk_speed": 2.0,
+  "ground_decel": 11.0,
+  "decel_run": 22.0,
+  "run_build": 8.0,
+  "reverse_decel": 20.0,
+  "turn_grip": 24.0,
+  "step_walk": 0.8
+ },
+ "loco": {
+  "jog_speed": 4.0
+ }
+}

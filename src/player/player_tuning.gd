@@ -71,6 +71,9 @@ const MOVEMENT_GROUPS := ["Body", "Speed (m/s)", "Steps", "Head bob", "Lean (deg
 @export var ground_accel := 9.0
 @export var run_build := 4.5
 @export var ground_decel := 9.0
+## Slowing from a full run the boots take the speed off at this (m/s²), the rate easing from `ground_decel` at
+## a walk (0: the one rate, `ground_decel`, at every pace; round 4's experiments, #1961).
+@export var decel_run := 0.0
 @export var reverse_decel := 14.0
 ## Across the way you want to go (a turn at speed), how fast your boots take the speed off (m/s²).
 @export var turn_grip := 16.0
