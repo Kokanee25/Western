@@ -1,0 +1,54 @@
+# #1954 (1954c's pod had no Vulkan; again) (Sean 2026-12-15 on #1949, B: the baize tears): saloon B's card tables in the valley, no townsfolk. A: a man
+# limp and thrown down at 4.6 m/s onto the edge of card table 6 (12.2, -16.55), a quarter speed from beside: its rim
+# splits, its curved shape cut along the split. B: a ball grazing along the top of card table 26 (14.85, -18.85; its
+# boards run north-south) from 3.55 m south, a quarter speed from beside: the middle board splits its length and the
+# baize tears over it, ragged, the wood showing; then close (1 m) and from above.
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley,--no-folk
+wait 3
+time 11
+goto 9.5 1.11 -14.5 120
+wait 1
+camera 13.6 2.4 -15.2 12.2 1.7 -16.55 55
+wait 1.5
+screenshot $OUT/c0_table_6.png
+slow 0.25
+fall 12.05 2.15 -16.55 4.6 90
+wait 3
+slow 1
+wait 2
+screenshot $OUT/c1_man_onto_table_6.png
+cracks 12.2 1.6 -16.55 1.0
+camera 12.2 2.5 -16.0 12.2 1.85 -16.6 50
+wait 2.5
+screenshot $OUT/c2_table_6_close.png
+camera player
+weapon revolver
+goto 14.85 1.11 -15.2 0
+wait 1.5
+camera 16.4 2.3 -17.9 14.85 1.85 -18.6 55
+wait 1
+hold aim
+wait 1.2
+look 14.85 1.862 -18.75
+wait 0.8
+slow 0.25
+shoot 1
+wait 1.5
+slow 1
+release aim
+wait 1
+screenshot $OUT/d1_grazing_shot_slow.png
+cracks 14.85 1.6 -18.85 1.0
+camera 14.85 2.55 -18.15 14.85 1.86 -18.85 50
+wait 2.5
+screenshot $OUT/d2_the_tear_at_1m.png
+camera 15.35 2.05 -18.45 14.85 1.86 -18.95 40
+wait 2.5
+screenshot $OUT/d3_the_tear_close.png
+camera 14.85 3.2 -18.85 14.85 1.86 -18.86 45
+wait 2.5
+screenshot $OUT/d4_from_above.png
+@stop
+@encode $OUT/frames $OUT/wood_1954e.mp4 30
+@post 1954
+@post 1954

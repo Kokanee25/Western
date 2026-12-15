@@ -16,7 +16,7 @@ static var _next := 0
 
 ## `n` chips at `at` (world) thrown out along `dir` (and up a little), drawn in `mat` (the wood's torn
 ## face: WoodFracture.raw_material), bigger for a break (`big`).
-static func spray(parent: Node, at: Vector3, dir: Vector3, n: int, rng: RandomNumberGenerator, big := false, mat: Material = null) -> void:
+static func spray(parent: Node, at: Vector3, dir: Vector3, n: int, rng: RandomNumberGenerator, big := false, mat: Material = null, speed := 1.0) -> void:
 	if parent == null or not parent.is_inside_tree() or n <= 0:
 		return
 	var live: Array[RigidBody3D] = []
@@ -37,7 +37,7 @@ static func spray(parent: Node, at: Vector3, dir: Vector3, n: int, rng: RandomNu
 		chip.global_transform = Transform3D(Basis.from_euler(Vector3(rng.randf() * TAU, rng.randf() * TAU, rng.randf() * TAU)),
 				at + Vector3(rng.randf_range(-0.03, 0.03), rng.randf_range(-0.03, 0.03), rng.randf_range(-0.03, 0.03)))
 		var scatter := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.0, 1.0), rng.randf_range(-1, 1)) * 0.5
-		chip.linear_velocity = (d + scatter).normalized() * rng.randf_range(0.6, 1.8)
+		chip.linear_velocity = (d + scatter).normalized() * rng.randf_range(0.6, 1.8) * speed
 		chip.angular_velocity = Vector3(rng.randf_range(-18, 18), rng.randf_range(-18, 18), rng.randf_range(-18, 18))
 		chip.set_meta(&"thrown", Engine.get_physics_frames())
 		chip.get_tree().create_timer(SETTLE_S, true, true).timeout.connect(_settle.bind(chip, Engine.get_physics_frames()))

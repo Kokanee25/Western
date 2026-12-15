@@ -67,7 +67,7 @@
   "every_s": 0.2
  },
  "kick": {
-  "_doc": "A door kicked in (#1882, DoorKick; Sean 2026-12-11: never the same twice; #1914: wood that cracks, never bends; #1921, Sean 2026-12-14: restraint: the door keeps its silhouette, only its hold fails). A kick's worth is its energy against a sound standing kick's (`sound_j`, ShoveTuning's 0.35 of 80 kg at 7 m/s), times how square it lands (the cosine of the boot's way on the leaf's face, squared: `square_min` below that it barely counts) and where (`spot`: the latch side at the hold's height best, the hinge side `hinge_side` of it), most `most` of a sound kick (a running kick). The hold breaks after `hold` sound kicks' worth at the best spot, drawn per door from that range (seeded by the door and the game), each kick a little more or less (`jitter`). From the USDA Wood Handbook (ch. 8, nail withdrawal p = 54.12 G^2.5 D N/mm: a 10d cut nail 50 mm into pine ~1.2-1.5 kN; ch. 5, a 2x4 bar on the flat over a 1 m door, rupture ~5 kN clear, half that at a knot) against a boot's 3-6 kN: a latch's keeper (short screws in the jamb) goes in about two kicks, a lock's strike in three, a bar in its brackets in four or five (the brackets' nails drawn a little each kick, or the bar split at a knot). The first kick only rattles it (`shudder_deg` on its hinges, `shudder_hz`) and shakes dust out of its head; from kick `crack_from` the plank under the boot takes one crack (`crack_most`; `cracks_late` once the hold's past `late`) that grows kick by kick, by its worth times `crack`; the battens, the brace and the bar behind crack only within `behind_r` m of the boot by `behind` of it (the bar by how far the hold's gone). A plank splits its length at most `splits_most` times, only past `late`, at `split` of its own strength (`plank`, a `knot_chance` of them `knot` weaker). The leaf sits `give_deg` further in as the hold goes (it loosens). At the hold's breaking the bar snaps where the boot drove it (`bar_snaps` of bars have a knot there, drawn by the door's grain; else its bracket's nails pull out of the jamb and it drops whole), or the latch's keeper or the lock's strike tears out of the frame: a few chips (`chips`) at the boot and the break, and the leaf swings in whole at `burst_dps`, slowed by its hinges (`hinge_drag` deg/s/s), off what's behind it by `rebound` of its speed, and settles. No planks come off. `nailed_m`/`free_m`: how far a split plank's strips may be set over. PROPOSED numbers.",
+  "_doc": "A door kicked in (#1882, DoorKick; Sean 2026-12-11: never the same twice; #1914: wood that cracks, never bends; #1921, Sean 2026-12-14: restraint: the door keeps its silhouette, only its hold fails). A kick's worth is its energy against a sound standing kick's (`sound_j`, ShoveTuning's 0.35 of 80 kg at 7 m/s), times how square it lands (the cosine of the boot's way on the leaf's face, squared: `square_min` below that it barely counts) and where (`spot`: the latch side at the hold's height best, the hinge side `hinge_side` of it), most `most` of a sound kick (a running kick). The hold breaks after `hold` sound kicks' worth at the best spot, drawn per door from that range (seeded by the door and the game), each kick a little more or less (`jitter`). From the USDA Wood Handbook (ch. 8, nail withdrawal p = 54.12 G^2.5 D N/mm: a 10d cut nail 50 mm into pine ~1.2-1.5 kN; ch. 5, a 2x4 bar on the flat over a 1 m door, rupture ~5 kN clear, half that at a knot) against a boot's 3-6 kN: a latch's keeper (short screws in the jamb) goes in about two kicks, a lock's strike in three, a bar in its brackets in four or five (the brackets' nails drawn a little each kick, or the bar split at a knot). The first kick only rattles it (`shudder_deg` on its hinges, `shudder_hz`) and shakes dust out of its head; from kick `crack_from` the plank under the boot takes one crack (`crack_most`; `cracks_late` once the hold's past `late`) that grows kick by kick, by its worth times `crack`; the battens, the brace and the bar behind crack only within `behind_r` m of the boot by `behind` of it (the bar by how far the hold's gone). A plank splits its length at most `splits_most` times, only past `late`, at `split` of its own strength (`plank`, a `knot_chance` of them `knot` weaker). The leaf sits `give_deg` further in as the hold goes (it loosens). At the hold's breaking the bar snaps where the boot drove it (`bar_snaps` of bars have a knot there, drawn by the door's grain; else its bracket's nails pull out of the jamb and it drops whole), or the latch's keeper or the lock's strike tears out of the frame: a few chips (`chips`) at the boot and the break, and the leaf swings in whole at `burst_dps`, slowed by its hinges (`hinge_drag` deg/s/s), off what's behind it by `rebound` of its speed, and settles. #1954 (Sean 2026-12-15: \"the burst isn't dramatic\"): a heavy, sudden moment: the bar's halves (or the torn bracket) thrown in at `burst_throw` of the drive, `burst_chips` more chips at `burst_chip_speed` of a kick's, dust shaken down the latch jamb (`burst_dust` puffs) and out of the head; on its stop a hard bang and the leaf shudders (`bang_shudder_deg`). No planks come off. `nailed_m`/`free_m`: how far a split plank's strips may be set over. PROPOSED numbers.",
   "sound_j": 686.0,
   "square_min": 0.15,
   "hinge_side": 0.72,
@@ -84,7 +84,7 @@
   "shudder_deg": 2.6,
   "shudder_hz": 7.0,
   "bar_snaps": 0.55,
-  "burst_dps": 420.0,
+  "burst_dps": 600.0,
   "hold": {
    "bar": [
     3.2,
@@ -114,9 +114,14 @@
   "late": 0.7,
   "splits_most": 1,
   "give_deg": 1.4,
-  "rebound": 0.2,
-  "hinge_drag": 260.0,
-  "chips": 3
+  "rebound": 0.12,
+  "hinge_drag": 200.0,
+  "chips": 3,
+  "burst_throw": 2.6,
+  "burst_chips": 4,
+  "burst_chip_speed": 2.2,
+  "burst_dust": 4,
+  "bang_shudder_deg": 2.0
  },
  "plank_doors": {
   "_doc": "Which buildings' doors are plank doors (#1882; BattenDoor: planks, battens, a Z brace and strap hinges, each a member, kicked in plank by plank), by the spec's id: its walls whose doors are (back and yard doors, the jail's, the homestead's, the railroad saloon's plank front). The rest hang painted panel leaves (a slab: it still buckles and bursts into plank-wide pieces). A spec's own opening may say so too (`style: batten`, or `breaks: planks`).",

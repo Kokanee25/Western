@@ -1,0 +1,54 @@
+# #1954 (Sean 2026-12-15 on door-kick-1921f: the kick has no power, the damage hard to see, the burst not dramatic):
+# Kett's door in the valley at NORMAL SPEED, from your eyes: the kick slowed and heavier (a long chamber, the drive, a
+# held contact), the one crack longer, wider, lighter and splintered, read at 1 m; the fifth kick bursts the bar: the
+# leaf flung in, a hard bang, the bar thrown, the frame's dust. Each kick from the same spot (goto) on the latch side.
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley,--mission=no_justice_cabin
+wait 3
+goto -443.25 86.0 2021.6 180
+look -443.25 87.25 2023
+wait 1.5
+screenshot $OUT/a0_the_door.png
+kick
+wait 2.2
+screenshot $OUT/a1_first_kick.png
+goto -443.25 86.0 2021.6 180
+look -443.25 87.25 2023
+wait 1
+kick
+wait 2.2
+screenshot $OUT/a2_second.png
+goto -443.25 86.0 2021.6 180
+look -443.25 87.25 2023
+wait 1
+kick
+wait 2.2
+screenshot $OUT/a3_third.png
+camera -443.25 87.25 2022.05 -443.25 86.95 2023 55
+wait 2
+screenshot $OUT/a3_the_damage_at_1m.png
+camera player
+goto -443.25 86.0 2021.6 180
+look -443.25 87.25 2023
+wait 1
+kick
+wait 2.2
+screenshot $OUT/a4_fourth.png
+camera -443.25 87.25 2022.05 -443.25 86.95 2023 55
+wait 2
+screenshot $OUT/a4_the_damage_at_1m.png
+camera player
+goto -443.25 86.0 2021.6 180
+look -443.25 87.25 2023
+wait 1
+kick
+wait 0.6
+read frame
+wait 3
+screenshot $OUT/a5_fifth_the_burst.png
+look -443.0 87.0 2023.5
+wait 2
+screenshot $OUT/a6_through_it.png
+@stop
+@encode $OUT/frames $OUT/door_kick_1954a.mp4 30
+@post 1954
+@post 1954
