@@ -95,6 +95,16 @@ static func current() -> LocomotionTuning:
 @export var step_up_dip := 4.0
 @export var slope_nod := 14.0
 
+@export_group("Round 4 experiments (#1961; 0 and 1 keep round 3)")
+## The left and right foot land a little differently, deterministically: the right this share heavier, the
+## left this share lighter (0: alike).
+@export var foot_asym := 0.0
+## Stairs and slopes (past `grade_from`): each step's contact is this many times a flat step's (1: as flat),
+## a descent's firmer again by `stair_down_mult`, and the head's bob over each step this much more (the climb's rhythm).
+@export var stair_thud := 1.0
+@export var stair_down_mult := 1.0
+@export var stair_bob := 0.0
+
 @export_group("Paces")
 ## The jog (no key of its own: the band between the walk and the run, docs/briefs/locomotion.md): the
 ## pace it's centred on (m/s), for the dials that go by walk, jog and sprint.
