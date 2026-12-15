@@ -204,6 +204,7 @@ static func _apply_section(tree: SceneTree, world: Node3D, section: String, sd: 
 		"story":
 			StoryState.restore(sd)
 			StoryState.checkpoint = (sd.get("checkpoint", {}) as Dictionary).duplicate(true)
+			CoffinStock.sync(tree)  # (#1744: a coffin carried out for a burial isn't in his showroom)
 		"clock":
 			var clock := _clock(tree)
 			if clock and not (sd as Dictionary).is_empty():
