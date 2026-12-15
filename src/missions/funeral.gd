@@ -29,6 +29,10 @@ var _leaving := {}  # id -> seconds since he turned to go
 var _go_at := {}  # id -> when he turns to go (one by one)
 var _stays := {}
 var coffin: Node3D
+## The sheriff's coffin carried up from the undertaker's showroom (#1744, CoffinStock); null where
+## there's no undertaker's (the old street): a plain box stands by the grave.
+var carry: CoffinCarry
+var _clock_n: DayCycle
 var boards: Array[Node3D] = []
 var open_grave: Node3D
 var earth: Node3D
@@ -75,7 +79,10 @@ func begin() -> void:
 	_add_ways()
 	_make_place()
 	if opts.get("over", false):
-		# The clock went past it unseen: buried without you.
+		# The clock went past it unseen: buried without you (in his coffin from the shop).
+		if carry:
+			carry.put_down(street, _day(), _hour())
+			coffin = carry.coffin
 		_fill()
 		outcome = MISSED
 		fact("nolaw.funeral", MISSED)
@@ -222,7 +229,9 @@ func _make_place() -> void:
 	spade.reparent(earth)
 	for bx: float in [-0.7, 0.7]:
 		boards.append(_block("GraveBoard", Vector3(0.18, 0.04, 1.5), spot([bx, 0.0], 0.02), old_wood, false))
-	coffin = _block("PineBox", Vector3(1.95, 0.4, 0.6), spot([0.0, 0.0], 0.06), wood)
+	carry = _carry_for()
+	if carry == null:
+		coffin = _block("PineBox", Vector3(1.95, 0.4, 0.6), spot([0.0, 0.0], 0.06), wood)
 	# After: the earth back over him and a new board.
 	filled = Node3D.new()
 	filled.name = "SheriffsGrave"
@@ -284,12 +293,14 @@ func _gather() -> void:
 				if not _called:
 					_called = true
 					_say(man, line("its_time"), 8.0)
-			elif not _spot_seen(at):
+			elif not _bears(id) and not _spot_seen(at):
 				man.global_position = at  # (#1526: only where you see neither him go nor him come)
 		else:
 			# Into the world at his own door and up the lane on foot (#1526: nine mourners popped in at the
 			# grave at 10:00); at his spot only when you can't see it.
 			var from := at if not _spot_seen(at) else _door_of(id, at)
+			if _bears(id):
+				from = carry.door if not folk._you_see(carry.door, 120.0) else _door_of(id, at)  # (#1744: he's to fetch it)
 			man = folk.folk_man(id)
 			if man == null:
 				man = folk.take(id, from, look) if kind == "take" else folk.borrow(id, from, look)
@@ -338,6 +349,67 @@ func _door_of(id: StringName, at: Vector3) -> Vector3:
 	return folk.door(place, p)
 
 
+## The sheriff's coffin from the undertaker's stock (#1744): the one claimed for him (CoffinStock), its
+## bearers (`bearers`: the undertaker and his help) to fetch it from the shop's door on the morning and
+## carry it up here. Null where there's no shop or nothing left in it (a plain box then).
+func _carry_for() -> CoffinCarry:
+	var shop := CoffinStock.shop(street.get_tree())
+	if shop == null or CoffinStock.claim("sheriff", _day(), _hour()) == "":
+		return null
+	if CoffinStock.prop(shop, CoffinStock.coffin_of("sheriff")) == null:
+		return null
+	var c := CoffinCarry.new()
+	c.folk = folk
+	c.shop = shop
+	var b: Array = data.get("bearers", ["undertaker", "townsman"])
+	c.door = _door_of(StringName(b[0]), grave)
+	c.near = spot(data.get("carry_to", [2.0, 1.0]), 0.05)
+	c.rest = Transform3D(Basis.IDENTITY, spot([0.0, 0.0], 0.06))
+	return c
+
+
+## One of the coffin's bearers, while it's still being carried.
+func _bears(id: StringName) -> bool:
+	return carry != null and not carry.done() and StringName(id) in (data.get("bearers", []) as Array).map(func(x: String) -> StringName: return StringName(x))
+
+
+func _carry_step(delta: float) -> void:
+	if carry == null or carry.done():
+		return
+	var b: Array = data.get("bearers", ["undertaker", "townsman"])
+	carry.lead = man(StringName(b[0]))
+	carry.help = man(StringName(b[1]))
+	if _clock_n == null or not is_instance_valid(_clock_n):
+		_clock_n = clock()  # (once: Act.clock looks it up through the tree)
+	carry.step(street, delta, _clock_n.day if _clock_n else 1, _clock_n.time_of_day if _clock_n else -1.0, not _spot_seen(grave))
+	if carry.coffin != null:
+		coffin = carry.coffin
+	if carry.done():
+		_carried()
+
+
+## Set down: the bearers are mourners again, off to their places by the grave.
+func _carried() -> void:
+	coffin = carry.coffin
+	_note("the coffin's on its boards (%s)" % CoffinStock.coffin_of("sheriff"))
+	for id: String in data.get("bearers", []):
+		var br := _brain(StringName(id))
+		if br:
+			br.walk_speed = CivilianBrain.WALK
+			br.go_to(spot(_spot_xz(StringName(id)), 0.05), grave + Vector3.UP * 0.3)
+			br.rest_pose = &"mourn"
+
+
+func _day() -> int:
+	var c := clock()
+	return c.day if c else 1
+
+
+func _hour() -> float:
+	var c := clock()
+	return c.time_of_day if c else -1.0
+
+
 ## Could you see this spot by the grave: near enough (`seen_m`) with the hill not between, or in front
 ## of you within it.
 func _spot_seen(at: Vector3) -> bool:
@@ -353,7 +425,7 @@ func _spot_seen(at: Vector3) -> bool:
 func _arrive_step() -> void:
 	for id: StringName in men:
 		var m := man(id)
-		if m == null or not m.is_inside_tree() or how.get(id) == "day" and folk.state.get(id) != &"act":
+		if m == null or not m.is_inside_tree() or how.get(id) == "day" and folk.state.get(id) != &"act" or _bears(id):
 			continue
 		var at := spot(_spot_xz(id), 0.05)
 		if _flat(m.global_position, at) < float(data.get("placed_m", 25.0)):
@@ -459,6 +531,7 @@ func _physics_process(delta: float) -> void:
 	if _counting:
 		_count(p, delta)
 	_foreman_step(delta)
+	_carry_step(delta)
 	match state:
 		&"gather":
 			if fmod(state_t, 2.0) < get_physics_process_delta_time() and state_t > 1.0:
@@ -472,6 +545,13 @@ func _physics_process(delta: float) -> void:
 			# (Not without the widow, the preacher and the doctor at the grave, #1526: walking up, they're
 			# waited for, `gather_s` at most.)
 			var ready := waited > float(data.get("gather_s", 150.0)) * _pace() or _stayers_there()
+			# (Nor without him: the coffin on its boards; waited for as long as the rest, then it's there.)
+			if carry and not carry.done():
+				if waited <= float(data.get("gather_s", 150.0)) * _pace():
+					ready = false
+				elif ready and (near or waited > float(data.get("gather_s", 150.0)) * _pace()):
+					carry.put_down(street, _day(), _hour())
+					_carried()
 			if state_t > float(data.get("gather_min_s", 6.0)) * _pace() and ready and (near or waited > float(data.get("gather_s", 150.0)) * _pace()):
 				_beats = [["say", "prayer"], ["do", "lower"], ["say", "commit"], ["do", "lowered"], ["say", "amen"], ["say", "town_1"], ["say", "town_2"], ["walk", "baron"],
 						["say", "offer"], ["say", "refuse"], ["say", "baron_pardon"], ["do", "tally"], ["do", "baron_out"], ["say", "baron_you"],
@@ -776,6 +856,10 @@ func result() -> Dictionary:
 func reset() -> void:
 	if Events.shot_fired.is_connected(_on_shot):
 		Events.shot_fired.disconnect(_on_shot)
+	if carry and not carry.done():
+		for m: HumanBody in [carry.lead, carry.help]:
+			if m != null and is_instance_valid(m) and m.get_node_or_null(^"Brain") is CivilianBrain:
+				(m.get_node(^"Brain") as CivilianBrain).held = false
 	if folk and is_instance_valid(folk):
 		for id: StringName in men.keys():
 			if how.get(id) == "day":
