@@ -48,7 +48,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Day 1's supply run** (#1850; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`; LAYOUT "src/people"):
   the sheriff's ask on the cot (#1874 C), the foreman's man and the editor come up to you; E at Hollis (on the book,
   he comes to his counter) and Hiram; the barber's knock and bath (an hour, `PlayerSleep.pass_time`); Z sat lets the
-  day go to 19:30; the notebook's list struck by `run.*`; a man's talk beats a horse's E (#1944). Lines PROPOSED. Open: no pad button for Z; stand-in men.
+  day go to 19:30; the notebook's list struck by `run.*`; a man's talk beats a horse's E (#1944). #1970: a beat's `by`
+  words by the story (walked past the sheriff: nobody credits you); an approach's man walking off is `leaving`, not
+  `cur` (E is Hollis's). Lines PROPOSED. Open: no pad button for Z; stand-in men.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323): render CPU ~7 at Sean's; caps wait on #1783.
 
@@ -72,6 +74,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   #1944: `next_by`; the rescue held by `nolaw.carry`/`nolaw.up`; nothing written while `SaveGame.load_waits()`.
+  #1970: Earl dead while the carry's on is `earl_died_carrying`/`earl_dead_door` (no sleep till laid or left).
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
@@ -100,7 +103,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids (#1357, #1755).
 - A man down for no reason: log his `take_blow`s (#1364).
 - A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412, `--repeat=N`); #1568, #1676.
-- A test pressing E presses `interact`, never `shove` (V since #1868). A test placing you: mind E's reach (carry 1.4 m, knock 1.8 m); indoors use `floor_under`, never `ground` (the land under the floor, #1726).
+- E is `interact`, never `shove` (V, #1868), in tests and playthrough scripts (`key E`, #1970). Mind E's reach (carry 1.4 m, knock 1.8 m); indoors `floor_under`, never `ground` (#1726).
 - A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.
 - Never measure two games at once. `--deterministic` keeps the workers' merges off: threaded crashes need runs without it.
 - After merging main: `godot --headless --import` (a new class_name breaks every script). A `.gd` copy under `build/`

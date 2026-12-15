@@ -23966,7 +23966,11 @@
       "on": "pass",
       "fact": {
        "nolaw.morning": true,
-       "day1.editor": "nothing"
+       "day1.editor": "nothing",
+       "sheriff.care": [
+        "good",
+        "poor"
+       ]
       }
      },
      "condition": "",
@@ -23979,6 +23983,30 @@
      ],
      "takes": [],
      "added": "2026-12-14 (#1850)"
+    },
+    {
+     "id": "paper.nothing_left",
+     "speaker": "townsman",
+     "trigger": "The morning after: Harlan walked past the sheriff and told the editor nothing",
+     "when": "once a day",
+     "if": {
+      "on": "pass",
+      "fact": {
+       "nolaw.morning": true,
+       "day1.editor": "nothing",
+       "sheriff.care": "left him"
+      }
+     },
+     "condition": "",
+     "delivery": "Amused.",
+     "words": [
+      {
+       "text": "Clarion says the man who rode past the sheriff wouldn't say a word to the paper either. Bérubé's sore as a boil about it.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-15 (#1970)"
     }
    ]
   }

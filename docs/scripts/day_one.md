@@ -16,17 +16,19 @@ Harlan never speaks: a question is answered by a nod or a shake (or nothing).
 ## approach: invite (invite_man)
 
 - "You're the one brought the sheriff in."
+  - walked past him (#1970): "You were on the East Road this morning, they say."
 - "A man I work for would like to buy you a drink. The New Occidental, after dark. He'll find you."
 - "Good afternoon to you."
 
 ## approach: editor (editor)
 
 - "Mister! A moment. Bérubé, the Clarion. You're the man who brought the sheriff in."
-- "They're saying on the East Road. Was it?"
+  - walked past him (#1970): "Mister! A moment. Bérubé, the Clarion. You were on the East Road this morning, they tell me, before the freighter found him."
+- "They're saying on the East Road. Was it?" (walked past him: "Is that where he was lying? The East Road?")
   - nod: "The East Road. Good. I had it from the barber, which is to say I didn't have it."
   - shake: "No? Then half this street is lying to me, which is about the usual half."
   - none: "Not a talker. Well, I've printed silence before."
-- "Did he say who did it?"
+- "Did he say who did it?" (walked past him: "Was he talking, when you came on him? Did he say who did it?")
   - nod: "He did? Mon Dieu. Then that goes on the front, and you'd best mind your back."
   - shake: "No. No, they never do, when it matters."
 - "It'll be in the morning's paper. I'll get it right; I always get it right. Good day, mister."
@@ -36,6 +38,7 @@ Harlan never speaks: a question is answered by a nod or a shake (or nothing).
 - "Ah. The monthly visit. Coffee, flour, lamp oil, and not a word more than you have to."
 - "And a box of .45s. On the book, as ever. You're one of the few who pays it down."
 - "Heard you brought the sheriff in. Is it as bad as they're saying?"
+  - walked past him (#1970): "A freighter brought the sheriff in, they say, and you were on that road. Is it as bad as they're saying?"
   - nod: "God help him. And the county'll send us some fool from down the line."
   - shake: "Well. That's something. Doc's good with a knife, whatever else he is."
   - none: "Not a word more than you have to. I did say."
@@ -96,6 +99,8 @@ Harlan never speaks: a question is answered by a nod or a shake (or nothing).
   - "Paper says the sheriff named the man that shot him. To you. Half the town wants to know who, and the other half's afraid you'll say."
 - `paper.nothing` (The morning after: Harlan told the editor nothing):
   - "Clarion says the man who brought the sheriff in wouldn't say a word. Bérubé's sore as a boil about it."
+- `paper.nothing_left` (#1970: walked past the sheriff, told the editor nothing):
+  - "Clarion says the man who rode past the sheriff wouldn't say a word to the paper either. Bérubé's sore as a boil about it."
 
 Wrong names (Haskins, Hollister, the Swede's brother) are on purpose: nobody in town knows his name (R11: never said right).
 The paper: Sean made the Clarion daily (2026-12-11); people.json's card still says weekly, Thursday.
