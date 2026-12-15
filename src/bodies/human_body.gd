@@ -2661,11 +2661,18 @@ func _rebuild_rig() -> void:
 	set_process(false)
 
 
+## Stepping aside for the player (PlayerGiveWay, #1939): while held, only its own walk (`give_way_go`) moves him.
+var give_way_hold := false
+var give_way_go := false
+
+
 ## Walk (or run, or crawl) towards a point on the ground, this tick. Stops short of walls and
 ## people; slides along them; climbs a step up to a boardwalk. Returns true on arrival.
 func walk_to(target: Vector3, speed: float, delta: float, facing := true) -> bool:
 	if limp or rising or (stumbling > 0.0 and not _stumble.get("steering", false)):
 		return false
+	if give_way_hold and not give_way_go:
+		return false  # stepped aside for the player (PlayerGiveWay, #1939): his own walk waits till he's by
 	if not SceneHold.live.is_empty():
 		target = SceneHold.steer(self, target)  # a scene's quiet zone: off its marks, chairs, actors (#1050)
 	var to := target - global_position

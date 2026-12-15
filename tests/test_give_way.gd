@@ -1,0 +1,314 @@
+extends TestCase
+## Never stuck behind a man (#1939, PlayerGiveWay; config/give_way.json): a man in a doorway gives way and you're
+## through within a set time; walking into a man you slide round him (no dead stop); a man who won't or can't
+## move gets a gentle push, never a hostile one; done often it's a small deed (`rude`); nobody's pushed through a
+## wall; a packed bar on payday night is crossed from the door to the bar without a V shove.
+const SpecBuilding := preload("res://src/structures/spec_building.gd")
+var world: Node3D
+var player: Player
+
+
+func before_each() -> void:
+	world = Node3D.new()
+	world.name = "GiveWayWorld"
+	add_child(world)
+	_box(Vector3(80, 1, 80), Vector3(0, -0.5, 0))
+
+
+func after_each() -> void:
+	for a: StringName in [&"move_forward", &"shove"]:
+		Input.action_release(a)
+	world.queue_free()
+	await physics_frames(2)
+
+
+func _box(size: Vector3, at: Vector3) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	b.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	b.add_child(shape)
+	b.position = at
+	world.add_child(b)
+	return b
+
+
+func _man(at: Vector3, facing_deg := 0.0) -> HumanBody:
+	var man := HumanBody.new()
+	man.position = at
+	man.rotation.y = deg_to_rad(facing_deg)
+	world.add_child(man)
+	return man
+
+
+func _player(at: Vector3, face: Vector3) -> Player:
+	player = load("res://scenes/player.tscn").instantiate()
+	world.add_child(player)
+	player.global_position = at
+	player.velocity = Vector3.ZERO
+	_face(face)
+	await physics_frames(4)
+	return player
+
+
+func _face(target: Vector3) -> void:
+	var to := target - player.global_position
+	player.global_rotation.y = atan2(-to.x, -to.z)
+
+
+## Walk at `target` (turned to it each tick) till within `near` m of it or `seconds` are out: the time taken
+## (INF if not there).
+func _walk(target: Vector3, seconds: float, near := 0.5) -> float:
+	Input.action_press(&"move_forward")
+	var t := 0.0
+	var dt := 1.0 / Engine.physics_ticks_per_second
+	while t < seconds:
+		_face(target)
+		await physics_frames(1)
+		t += dt
+		var flat := target - player.global_position
+		flat.y = 0.0
+		if flat.length() < near:
+			Input.action_release(&"move_forward")
+			return t
+	Input.action_release(&"move_forward")
+	return INF
+
+
+## Is his walk's sweep (a ball at his middle) inside a wall or anything fixed?
+func _in_a_wall(man: HumanBody) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var s := SphereShape3D.new()
+	s.radius = HumanBody.WALK_RADIUS - 0.04
+	q.shape = s
+	q.transform = Transform3D(Basis.IDENTITY, man.global_position + Vector3.UP * 0.75)
+	q.collision_mask = Layers.WORLD
+	return not World.space(man).intersect_shape(q, 1).is_empty()
+
+
+func test_walking_into_a_man_you_slide_round_him() -> void:
+	# Hostile: he won't step aside or be pushed, so all the headway is your squeeze round him.
+	var man := _man(Vector3(0, 0, -2.0))
+	man.set_meta(&"hostile", true)
+	await _player(Vector3(0.03, 0, 0), Vector3(0, 0, -6))
+	await physics_frames(10)
+	var start := man.global_position
+	var took := await _walk(Vector3(0.03, 0, -4.0), 5.0)
+	check(took < 4.0, "past him in %.1f s (not a dead stop)" % took)
+	check(man.global_position.distance_to(start) < 0.1, "he stood his ground (%.2f m)" % man.global_position.distance_to(start))
+	check_eq(int(player.give_way.stats.nudged), 0, "a hostile man's never nudged")
+	check(int(player.give_way.stats.squeezed) > 0, "you squeezed round him")
+
+
+func test_a_man_ahead_steps_aside() -> void:
+	var man := _man(Vector3(0.15, 0, -2.5))
+	await _player(Vector3(0, 0, 0), Vector3(0, 0, -6))
+	await physics_frames(10)
+	var took := await _walk(Vector3(0, 0, -5.0), 5.0)
+	check(took < 3.6, "by him at a near walk's pace in %.1f s" % took)
+	check(man.global_position.x > 0.4, "he stepped aside to his own side (x %.2f)" % man.global_position.x)
+	check_eq(int(player.give_way.stats.nudged), 0, "no push needed")
+	await physics_frames(60)
+	check(not man.give_way_hold, "and once you're by, his own day has him again")
+
+
+func test_a_hostile_man_in_a_doorway_doesnt_yield() -> void:
+	# A wall with a 1 m gap: he stands in it.
+	_box(Vector3(6, 2.4, 0.2), Vector3(-3.5, 1.2, -2.0))
+	_box(Vector3(6, 2.4, 0.2), Vector3(3.5, 1.2, -2.0))
+	var man := _man(Vector3(0, 0, -2.0))
+	man.set_meta(&"hostile", true)
+	await _player(Vector3(0, 0, 0), Vector3(0, 0, -6))
+	await physics_frames(10)
+	var start := man.global_position
+	var took := await _walk(Vector3(0, 0, -4.0), 4.0)
+	check(took == INF, "he keeps you out")
+	check(man.global_position.distance_to(start) < 0.1, "he didn't give an inch (%.2f m)" % man.global_position.distance_to(start))
+	check(player.global_position.z > -1.7, "and you didn't go through him (z %.2f)" % player.global_position.z)
+	check_eq(int(player.give_way.stats.nudged), 0, "nor push him")
+
+
+func test_a_man_in_a_doorway_backs_out_and_you_are_through() -> void:
+	_box(Vector3(6, 2.4, 0.2), Vector3(-3.5, 1.2, -2.0))
+	_box(Vector3(6, 2.4, 0.2), Vector3(3.5, 1.2, -2.0))
+	var man := _man(Vector3(0.05, 0, -2.0))
+	await _player(Vector3(0, 0, 0), Vector3(0, 0, -6))
+	await physics_frames(10)
+	var took := await _walk(Vector3(0, 0, -4.0), 6.0)
+	check(took < 5.0, "through the doorway in %.1f s" % took)
+	check(not _in_a_wall(man), "he's not in the wall (%s)" % man.global_position)
+	check(absf(man.global_position.z + 2.0) > 0.3, "he backed out of it (z %.2f)" % man.global_position.z)
+
+
+func test_a_slow_man_in_a_narrow_way_gets_a_gentle_push() -> void:
+	# A gap 1.1 m wide and 1.6 m long (between a stove and a counter); he's drunk and busy (slow to move), so
+	# you're on him before he steps.
+	_box(Vector3(0.2, 2.4, 1.6), Vector3(-0.65, 1.2, -1.3))
+	_box(Vector3(0.2, 2.4, 1.6), Vector3(0.65, 1.2, -1.3))
+	var man := _man(Vector3(0.0, 0, -1.0))
+	man.set_meta(&"drunk", true)
+	man.set_meta(&"busy", true)
+	await _player(Vector3(0, 0, 0.2), Vector3(0, 0, -6))
+	await physics_frames(4)
+	var pushes: Array = []
+	player.give_way.nudged.connect(func(m: HumanBody, rude: bool) -> void: pushes.append([m, rude]))
+	var took := await _walk(Vector3(0, 0, -5.0), 8.0)
+	check(pushes.size() >= 1, "a hand on his shoulder (%d)" % pushes.size())
+	check(took < 6.0, "and you're through in %.1f s" % took)
+	check(not _in_a_wall(man), "not pushed into the wall (%s)" % man.global_position)
+	check_eq(player.shove.phase(), &"", "never V's shove")
+
+
+func test_pushing_by_often_is_rude() -> void:
+	var men: Array[HumanBody] = []
+	for i in 4:
+		men.append(_man(Vector3(i * 3.0, 0, -0.7)))
+	await _player(Vector3(0, 0, 0), Vector3(0, 0, -6))
+	await physics_frames(10)
+	var deeds: Array = []
+	var on := func(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void:
+		if actor == player:
+			deeds.append([kind, target])
+	Events.deed.connect(on)
+	for i in 4:
+		player.global_position = men[i].global_position + Vector3(0, 0, 0.7)
+		await physics_frames(2)
+		player.give_way.nudge(men[i], Vector3(0, 0, -1))
+		await physics_frames(2)
+	Events.deed.disconnect(on)
+	var rude := deeds.filter(func(x: Array) -> bool: return x[0] == &"rude")
+	check_eq(int(player.give_way.stats.nudged), 4, "four nudges")
+	check_eq(rude.size(), 2, "the third and fourth are rude (%d)" % rude.size())
+	check(deeds.filter(func(x: Array) -> bool: return x[0] == &"shove").is_empty(), "never a shove deed")
+	var hostile := _man(Vector3(20, 0, 0))
+	hostile.set_meta(&"hostile", true)
+	await physics_frames(2)
+	check(not player.give_way.nudge(hostile, Vector3(0, 0, -1)), "a hostile man's never nudged")
+
+
+## The doctor's house as the valley builds it, its street door open, and a man stood in it (#1944: ChatGPT's day 1
+## playtest found Doc in his own doorway and walking forward got nowhere).
+func test_doc_in_his_own_doorway_lets_you_in() -> void:
+	var b := SpecBuilding.new()
+	b.load_spec("res://config/buildings/doctor.json")
+	b.spec_path = "res://config/buildings/doctor.json"
+	b.structure_id = &"t_doctor"
+	b.doors_on = true
+	world.add_child(b)
+	var doors := Doors.new()
+	world.add_child(doors)
+	doors.add_buildings({"doctor": b})
+	await physics_frames(3)
+	var d: DoorLeaf = null
+	for x in doors.leaves:
+		if x.outside and x.walled and (d == null or x.middle().z < d.middle().z):
+			d = x
+	check(d != null, "the street door")
+	if d == null:
+		return
+	d.lock = &"none"
+	doors.swing(d, 95.0)
+	await physics_frames(90)
+	var into := (b.global_transform.basis * d.into).normalized()
+	into.y = 0.0
+	into = into.normalized()
+	var mid := d.middle()
+	var doc := _man(mid + into * 0.1, rad_to_deg(atan2(into.x, into.z)))  # facing out at you
+	# His stoop (the valley's ground comes up to his door; here, flat ground and a box under it).
+	_box(Vector3(2.4, mid.y, 2.4), Vector3(mid.x, mid.y * 0.5, mid.z) - into * 1.45)
+	await _player(mid - into * 1.2 + Vector3.UP * 0.05, mid + into * 3.0)
+	await physics_frames(10)
+	var took := await _walk(mid + into * 1.8, 6.0, 0.4)
+	check(took < 5.0, "in past him in %.1f s (%s)" % [took, player.give_way.describe()])
+	check(not _in_a_wall(doc), "he's not in his wall (%s)" % doc.global_position)
+	check_eq(int(player.give_way.stats.rude), 0, "and nothing rude in getting by him")
+
+
+## Saloon B packed on a payday night (#1939, Sean: "especially if we do crowded bar nights"): sixteen men stood
+## between the corner doors and the bar; you cross from the doors to the bar within a set time, no V shove, nobody
+## pushed into a wall, and men part for you.
+func test_a_packed_bar_is_crossed_door_to_bar() -> void:
+	var b := SpecBuilding.new()
+	b.load_spec("res://config/buildings/saloon_b.json")
+	b.spec_path = "res://config/buildings/saloon_b.json"
+	b.structure_id = &"t_saloon_b"
+	world.add_child(b)
+	await physics_frames(5)
+	var xf := b.global_transform
+	var floor_y := 0.96
+	# The corner doors' inside, a turn at the front windows, and the bar's front (barman_a's counter).
+	var start := xf * Vector3(10.6, floor_y, 1.5)
+	var turn := xf * Vector3(3.7, floor_y, 1.5)
+	var lane := xf * Vector3(3.6, floor_y, 6.4)  # down the lane in front of the bar
+	var bar := xf * Vector3(2.9, floor_y, 7.0)
+	var space := World.space(b)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1939
+	var spots: Array[Vector3] = []
+	var cands: Array[Vector3] = []
+	for zi in 7:
+		for xi in 10:
+			cands.append(Vector3(4.2 + xi * 0.62 + rng.randf_range(-0.12, 0.12), floor_y, 0.75 + zi * 0.3 * 2.0 * 0.5 + rng.randf_range(-0.1, 0.1)))
+	for zi in 10:
+		for xi in 3:
+			cands.append(Vector3(2.75 + xi * 0.7 + rng.randf_range(-0.1, 0.1), floor_y, 2.6 + zi * 0.6 + rng.randf_range(-0.1, 0.1)))
+	for i in range(cands.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var t := cands[i]
+		cands[i] = cands[j]
+		cands[j] = t
+	for c: Vector3 in cands:
+		if spots.size() >= 16:
+			break
+		var at := xf * c
+		if at.distance_to(start) < 1.3 or at.distance_to(bar) < 0.5:
+			continue
+		var crowded := false
+		for s: Vector3 in spots:
+			if s.distance_to(at) < 0.75:
+				crowded = true
+		if crowded:
+			continue
+		var q := PhysicsShapeQueryParameters3D.new()
+		var sph := SphereShape3D.new()
+		sph.radius = 0.32
+		q.shape = sph
+		q.transform = Transform3D(Basis.IDENTITY, at + Vector3.UP * 0.75)
+		q.collision_mask = Layers.WORLD
+		if not space.intersect_shape(q, 1).is_empty():
+			continue
+		spots.append(at)
+	check(spots.size() >= 14, "a payday crowd between the doors and the bar (%d men)" % spots.size())
+	for id: StringName in [&"cloth_0", &"cloth_1", &"cloth_2", &"cloth_3"]:
+		SynthSounds.get_sound(id)  # (made ahead, as the game's start does: SynthSounds.warm_all)
+	var men: Array[HumanBody] = []
+	for s: Vector3 in spots:
+		men.append(_man(s, rng.randf_range(0.0, 360.0)))
+	await _player(start + Vector3.UP * 0.05, turn)
+	player.give_way.profile = true
+	await physics_frames(20)
+	var t1 := await _walk(turn, 12.0, 0.6)
+	var t2 := INF
+	if t1 < INF:
+		t2 = await _walk(lane, 12.0, 0.6)
+	if t2 < INF:
+		t2 += await _walk(bar, 6.0, 0.6)
+	var took := t1 + t2
+	print("  the bar crossed in %.1f s (%.1f + %.1f): %s" % [took, t1, t2, player.give_way.describe()])
+	check(took < 16.0, "from the doors to the bar in %.1f s" % took)
+	check_eq(player.shove.phase(), &"", "never V's shove")
+	var walled := men.filter(func(m: HumanBody) -> bool: return _in_a_wall(m))
+	check(walled.is_empty(), "nobody pushed into a wall or the bar (%d)" % walled.size())
+	var moved := men.filter(func(m: HumanBody) -> bool: return m.global_position.distance_to(spots[men.find(m)]) > 0.3)
+	check(moved.size() >= 2, "men parted for you (%d moved)" % moved.size())
+	var gw := player.give_way
+	var n := maxf(gw.cost_ticks, 1.0)
+	var ticks := gw.own_ticks.duplicate()
+	ticks.sort()
+	var median := ticks[ticks.size() / 2] if not ticks.is_empty() else 0
+	var p95 := ticks[int(ticks.size() * 0.95)] if not ticks.is_empty() else 0
+	var own := float(gw.cost_us - gw.walk_us - gw.grid_us) / n
+	print("  give way's own cost a tick: median %d us, p95 %d, mean %.1f, most %d (a sound's play, a side tried); the men's walks aside %.1f, the grid's look %.1f" % [median, p95, own, ticks[-1] if not ticks.is_empty() else 0, gw.walk_us / n, gw.grid_us / n])
+	check(median < 80 and p95 < 300, "its own work is cheap with a full bar: median %d us, p95 %d (the men's walks are the people's)" % [median, p95])

@@ -2643,6 +2643,80 @@
      "takes": []
     },
     {
+     "id": "give_way.nudge",
+     "speaker": "townsman",
+     "trigger": "Harlan's hand on his shoulder to get by (#1939, PlayerGiveWay)",
+     "when": "any",
+     "if": {
+      "on": "give_way.nudge"
+     },
+     "condition": "",
+     "delivery": "Over his shoulder, stepping aside.",
+     "words": [
+      {
+       "text": "Watch it.",
+       "status": "new"
+      },
+      {
+       "text": "All right, all right.",
+       "status": "new"
+      },
+      {
+       "text": "Mind your elbows, mister.",
+       "status": "new"
+      },
+      {
+       "text": "Plenty of room, friend.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "give_way.nudge.woman",
+     "speaker": "townswoman",
+     "trigger": "Harlan's hand on her shoulder to get by (#1939)",
+     "when": "any",
+     "if": {
+      "on": "give_way.nudge"
+     },
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Well, excuse me.",
+       "status": "new"
+      },
+      {
+       "text": "Mind yourself.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "give_way.rude",
+     "speaker": "townsman",
+     "trigger": "Harlan pushing by again and again (#1939): rude",
+     "when": "any",
+     "if": {
+      "on": "give_way.rude"
+     },
+     "condition": "",
+     "delivery": "Not moving quite so quick this time.",
+     "words": [
+      {
+       "text": "Where's the fire?",
+       "status": "new"
+      },
+      {
+       "text": "You in a hurry, or just ill-raised?",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
      "id": "react.shove.woman",
      "speaker": "townswoman",
      "trigger": "Saw Harlan shove a man (#1272)",
