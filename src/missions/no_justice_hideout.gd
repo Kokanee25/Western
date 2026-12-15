@@ -986,10 +986,9 @@ func _fight_step(p: Player, _delta: float) -> void:
 		return
 	var kett_settled := kett_state in [HOLED_UP, DEAD_OUTSIDE, DEAD_INSIDE] or kett_state == DOWN_OUTSIDE \
 			and (not kett.physiology.can_stand() or not kett.physiology.is_conscious())
-	# Over: every man out of it, or none of them has fired in `quiet_s` and none is up fighting.
+	# Over: every man out of it, or none of them has fired in `quiet_s` and none is still up in it.
 	var quiet := t - maxf(_their_shot_t, alarm_t) > float(data.get("quiet_s", 20.0)) * _pace() \
-			and not crew.any(func(g: Dictionary) -> bool: return not is_out(g) and (g.brain as OutlawBrain).mood == OutlawBrain.Mood.FIGHTING \
-				and not (g.man as HumanBody).limp)
+			and not crew.any(still_up_in_it)
 	if (crew_out() >= crew.size() or quiet) and kett_settled:
 		if _over_t < 0.0:
 			_over_t = t
@@ -1039,6 +1038,19 @@ func is_out(g: Dictionary) -> bool:
 	if (man.limp or man.prone) and (man.held_gun == null or not b.mood in [OutlawBrain.Mood.FIGHTING, OutlawBrain.Mood.RELOADING]):
 		return true
 	return man.held_gun == null and b.mood != OutlawBrain.Mood.FIGHTING
+
+
+## Up on his feet and not out of it: whatever his mood. #1975 (game A of the #1966 playtest): three
+## men who'd lost you for good stood down (`OutlawBrain`: "lost you for good", CALM, back to their
+## posts) with their guns on them, 63-72 m off, and the old rule (only a FIGHTING man held it) said
+## "It's quiet out here". A man who's lost you hasn't given up: he's still in it till he's down, has
+## given up or run, or has no gun. Down off his feet and not shooting (limp) lets it go quiet, and so
+## does a man gone past `left_m` of the hideout (#1975's playtest: Pete "fighting" 545 m off held it for
+## good), as you'd have left it there.
+func still_up_in_it(g: Dictionary) -> bool:
+	if is_out(g) or (g.man as HumanBody).limp:
+		return false
+	return _flat((g.man as HumanBody).global_position, centre) <= float(data.get("left_m", 260.0))
 
 
 func crew_out() -> int:

@@ -249,7 +249,12 @@ func say(text: String, seconds := 3.0, hold := false, pin := false) -> void:
 ## or in place of what's being said or told (#1845: "E: take him up" wrote over the sheriff's "Christ!
 ## That's it. Keep on it."); not while a line waits or a held line keeps talk off (#1873: a scene's talk
 ## kept the screen from ever being empty, and the hint never came).
+## Said once a showing (#1975: the door's hint, renewed each tick, went to `shown` and the bridge's
+## `events` ~100 times in 2 s): while it's still up it's only kept up.
 func hint(text: String, seconds := 1.5) -> bool:
+	if _lines.any(func(l: Array) -> bool: return String(l[0]) == text):
+		_show(text, seconds)
+		return true
 	if _held > 0.0 or not _waiting.is_empty() or _lines.size() >= MAX_LINES:
 		return false
 	say(text, seconds)
@@ -1293,19 +1298,32 @@ func _come_round() -> void:
 	say("\n".join(lines), 10.0, true)
 
 
-## The worst thing you came in with, as the doctor tells it ("" if nothing past a bleed bound up):
-## read from the physiology before `_patch_up` clears it.
+## The worst thing you came in with, as the doctor tells it, then in the same line what else was
+## serious ("" if nothing past a bleed bound up): read from the physiology before `_patch_up` clears it.
+## #1975 (the #1966 playtest): the lung was said, the broken back on the retry card wasn't.
 func _worst_for_doctor() -> String:
 	var p := physiology
+	var found: Array = []  # [the doctor's words, as one more thing]
 	if not p.lung_damage.is_empty():
-		return "A ball holed your lung. The doctor's sealed it; every breath tells you where."
+		found.append(["A ball holed your lung. The doctor's sealed it; every breath tells you where.", "the lung"])
 	if p.gut_seconds >= 0.0:
-		return "You were gut-shot. The doctor's sewn the gut shut."
+		found.append(["You were gut-shot. The doctor's sewn the gut shut.", "the gut"])
 	if p.neck_seconds >= 0.0:
-		return "Your throat was torn. The doctor's stitched it."
+		found.append(["Your throat was torn. The doctor's stitched it.", "the throat"])
+	if p.broken.has(&"cervical_spine"):
+		found.append(["Your neck's broken. The doctor's braced it.", "your broken neck"])
+	if p.broken.has(&"thoracic_spine") or p.broken.has(&"lumbar_spine"):
+		found.append(["Your back's broken. The doctor's strapped you to a board.", "your broken back"])
 	if p.blood_loss() > 0.35:
-		return "You came in near bled white. The doctor says another minute and you'd not have."
-	return ""
+		found.append(["You came in near bled white. The doctor says another minute and you'd not have.", "the blood you lost"])
+	if found.is_empty():
+		return ""
+	var rest: Array[String] = []
+	for f: Array in found.slice(1):
+		rest.append(String(f[1]))
+	if rest.is_empty():
+		return String(found[0][0])
+	return "%s He's seen to %s too." % [String(found[0][0]), _and_list(rest)]
 
 
 ## What the patching did: every bleed tied off and bound, the belts off, a holed lung sealed, the
