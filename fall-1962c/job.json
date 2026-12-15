@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-15T16:16:18+00:00",
+ "month_spend_before": 24.587304624020362,
+ "month_cap": 30.0,
+ "error": "the Runpod balance is under $0.50: Sean adds credit (Billing in the Runpod console)",
+ "run": "363",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/49581815920",
+ "branch": "claude/gameplay-fall-on-furniture",
+ "request": "requests/render/fall-1962c.txt",
+ "sha": "403a7bdde18cf8336d933ea16e2614a6e438482c",
+ "published": "2026-12-15T16:16:21+00:00"
+}
