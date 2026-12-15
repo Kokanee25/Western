@@ -255,10 +255,15 @@ func _by(man: HumanBody) -> void:
 
 ## Walk (the forward key, steered) by `way` to its end, stepping back and round when held with a man
 ## on your shoulder (test_no_law_carry's): false if it took over `max_s`.
-func _walk(way: Array[Vector3], max_s: float) -> bool:
+## `replan` (optional, from where you are to the same end): taken after three dodges at one point
+## (#1873: with Earl on your shoulder at the open stair's foot in saloon B, the route's next point was
+## round the newel and the dodges went back and forth there for two minutes till he died).
+func _walk(way: Array[Vector3], max_s: float, replan := Callable()) -> bool:
 	var p := _player()
 	var stuck := 0
 	var dodges := 0  # (each one the other side and wider: #1568)
+	var at_point := 0  # dodges at the point it's walking to now
+	var point := way[0] if not way.is_empty() else Vector3.INF
 	var last := p.global_position
 	for i in int(max_s * 60.0):
 		while not way.is_empty() and Vector2(p.global_position.x - way[0].x, p.global_position.z - way[0].z).length() < 0.6:
@@ -286,6 +291,16 @@ func _walk(way: Array[Vector3], max_s: float) -> bool:
 				Input.action_press(&"move_right" if right else &"move_left")
 				await physics_frames(mini(50 * ((dodges + 1) / 2), 150))
 				Input.action_release(&"move_right" if right else &"move_left")
+				at_point = at_point + 1 if not way.is_empty() and way[0] == point else 1
+				point = way[0] if not way.is_empty() else Vector3.INF
+				if at_point >= 3 and replan.is_valid():
+					var stuck_on := point
+					way = replan.call()
+					# (not that point again: from where you are, the next one past it)
+					while way.size() > 1 and Vector2(way[0].x - stuck_on.x, way[0].z - stuck_on.z).length() < 0.3:
+						way.pop_front()
+					at_point = 0
+					point = way[0] if not way.is_empty() else Vector3.INF
 			if stuck >= 10:
 				stalls.append(["carry", p.global_position])
 				break
@@ -358,7 +373,8 @@ func _no_law_night() -> bool:
 	check(p.carry.carrying(earl), "you have him (%s)" % p.carry.report())
 	var there := false
 	for attempt in 3:
-		there = await _walk(f.places.route(World.space(p), p.global_position, &"doctor"), 200.0)
+		var to_doc := func() -> Array[Vector3]: return f.places.route(World.space(p), p.global_position, &"doctor")
+		there = await _walk(to_doc.call(), 200.0, to_doc)
 		if not is_instance_valid(earl):
 			check(false, "Earl's body gone on the way (%s)" % f.state.get(&"earl"))
 			return false
