@@ -195,13 +195,26 @@ func _on_scorched(who: Node, amount: float) -> void:
 
 
 ## Subtitles for anyone talking within earshot.
+## The next line said is a scene's own (Act.speak sets it round its emit): pinned as its prompts are.
+var pin_next_talk := false
+
+
 func _on_spoke(speaker: Node, text: String) -> void:
 	if _held > 0.0:
 		return  # what you're being told matters more than what's said round you
-	if speaker is Node3D and (speaker as Node3D).global_position.distance_to(player.global_position) < 45.0:
+	# (A man giving up is heard further: #1953's second playtest lost two surrenders from 50 m.)
+	if speaker is Node3D and (speaker as Node3D).global_position.distance_to(player.global_position) < (70.0 if _gives_up(speaker) else 45.0):
 		var who := _name_of(speaker) if speaker is HumanBody else "Someone"
-		# Up as long as he takes to say it (his mouth, FaceSpeech), and a moment more.
-		_show("%s: \"%s\"" % [who, text], FaceSpeech.read_seconds(text))  # (long enough to read, #1845)
+		# Up as long as he takes to say it (his mouth, FaceSpeech), and a moment more. A man giving up is
+		# kept up over the fight's barks (#1953: "I quit! Don't shoot!" went under three shouts and he
+		# was shot after it).
+		_show("%s: \"%s\"" % [who, text], FaceSpeech.read_seconds(text), false, pin_next_talk or _gives_up(speaker))  # (#1845)
+
+
+## He's given himself up and isn't taken yet (his words then matter more than the fight's).
+static func _gives_up(speaker: Node) -> bool:
+	var b := speaker.get_node_or_null(^"Brain") as OutlawBrain if speaker is HumanBody else null
+	return b != null and b.mood == OutlawBrain.Mood.SURRENDERED and b.arrested_by == null
 
 
 ## Two men talking near you (Overheard): the words as clearly as you hear them (`info.clarity`: whole
@@ -224,9 +237,11 @@ func _on_overheard(speaker: Node, text: String, info: Dictionary) -> void:
 	last_heard = [String(speaker.get("person_id")) if speaker.get("person_id") != null else "", shown, c]
 
 
-## Show a line; `hold` keeps people's talk from writing over it while it shows.
-func say(text: String, seconds := 3.0, hold := false) -> void:
-	_show(text, seconds, hold)
+## Show a line; `hold` keeps people's talk off the screen while it shows; `pin` (a story's prompt,
+## Act.prompt) keeps it up its whole time, never pushed off by talk (#1953: "The red shirt's barred
+## himself in the shack" was gone under the gang's barks in under 2 s).
+func say(text: String, seconds := 3.0, hold := false, pin := false) -> void:
+	_show(text, seconds, hold, pin)
 	shown.emit(text)
 
 
@@ -251,29 +266,44 @@ func held_s() -> float:
 ## A new line goes under any still up, each kept for its own time (#1845: a line said, then a prompt the
 ## same tick, and the first was gone before it could be read); at most MAX_LINES. Each is up at least
 ## `floor_s` (#1873: "Closer: kneel by his wound" flashed for 0.35 s and 1.25 s, pushed off by newer
-## lines): when the screen's full of lines not yet read, a new one waits for the first to go.
-func _show(text: String, seconds: float, hold := false) -> void:
-	var least := floor_s(text)
-	seconds = maxf(seconds, least)
+## lines). When the screen's full a line already read (and not pinned) makes room; a pinned line (a
+## story's prompt, a man giving up: #1953) may push talk off; otherwise the new line waits for room,
+## and talk with only pinned lines up isn't shown (#1953).
+func _show(text: String, seconds: float, hold := false, pin := false) -> void:
+	seconds = maxf(seconds, floor_s(text))
+	if hold:
+		_held = maxf(_held, seconds)  # (a later unheld line doesn't end it)
 	for l: Array in _lines:
 		if String(l[0]) == text:
 			l[1] = maxf(float(l[1]), seconds)  # (said again: kept up, not put back at the bottom)
-			_held = maxf(_held, seconds) if hold else _held
+			l[4] = bool(l[4]) or pin
 			return
 	_waiting = _waiting.filter(func(w: Array) -> bool: return String(w[0]) != text)
 	if _lines.size() >= MAX_LINES:
-		var read := -1
+		var room := _room_for(pin)
+		if room < 0:
+			if pin or not _lines.all(func(l: Array) -> bool: return bool(l[4])):
+				_waiting.append([text, seconds, pin])
+			return
+		_lines.remove_at(room)
+	_lines.append([text, seconds, 0.0, floor_s(text), pin])
+	_draw_lines()
+
+
+## Which line up makes room for a new one (-1: none yet): one read and not pinned, then for a pinned
+## line any talk, then one pinned and read.
+func _room_for(pin: bool) -> int:
+	for i in _lines.size():
+		if not bool(_lines[i][4]) and float(_lines[i][2]) >= float(_lines[i][3]):
+			return i
+	if pin:
+		for i in _lines.size():
+			if not bool(_lines[i][4]):
+				return i
 		for i in _lines.size():
 			if float(_lines[i][2]) >= float(_lines[i][3]):
-				read = i
-				break
-		if read < 0:
-			_waiting.append([text, seconds, hold])
-			return
-		_lines.remove_at(read)
-	_lines.append([text, seconds, 0.0, least])
-	_draw_lines()
-	_held = seconds if hold else 0.0
+				return i
+	return -1
 
 
 ## The least time a line is up (s): MIN_LINE_S, and longer for more words (a slow reader's pace from
@@ -282,9 +312,18 @@ static func floor_s(text: String) -> float:
 	return maxf(MIN_LINE_S, 1.0 + 0.3 * float(text.split(" ", false).size()))
 
 
-## The lines up now, oldest first: [text, seconds left, seconds up, its floor].
+## Lines pinned up now (story prompts, a man giving up).
+func pinned_lines() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for l: Array in _lines:
+		if bool(l[4]):
+			out.append(String(l[0]))
+	return out
+
+
+## The lines up now, oldest first: [text, seconds left, seconds up, its floor, pinned].
 var _lines: Array = []
-## Lines waiting for room: [text, seconds, hold].
+## Lines waiting for room: [text, seconds, pinned].
 var _waiting: Array = []
 const MAX_LINES := 3
 const MIN_LINE_S := 1.5
@@ -317,9 +356,7 @@ func _lines_step(delta: float) -> void:
 	var changed := _lines.size() != n
 	while not _waiting.is_empty() and _lines.size() < MAX_LINES:
 		var w: Array = _waiting.pop_front()
-		_lines.append([w[0], w[1], 0.0, floor_s(String(w[0]))])
-		if w[2]:
-			_held = maxf(_held, float(w[1]))
+		_lines.append([w[0], w[1], 0.0, floor_s(String(w[0])), w[2]])
 		changed = true
 	if changed:
 		_draw_lines()
@@ -962,15 +999,27 @@ func _given_up_in_reach() -> HumanBody:
 var _law_cue_t := 0.0
 
 
+## After that, each man who gives up in reach is named once with it (#1953: Kett gave up at the shack's
+## door and nothing said G; the one "G: bind him" seen had been for Pete, 140 s before).
+var _bind_told := {}
+
+
 func _law_cue(delta: float) -> void:
-	if Cues.told("law") or not player.input_enabled:
+	if not player.input_enabled:
 		return
 	_law_cue_t -= delta
 	if _law_cue_t > 0.0:
 		return
 	_law_cue_t = float(Cues.data("law").get("every_s", 0.25))
-	if _given_up_in_reach() != null:
-		Cues.tell(player, "law", "arrest", _day_cycle as DayCycle)
+	var h := _given_up_in_reach()
+	if h != null and (h.get_node(^"Brain") as OutlawBrain).arrested_by == null and not _bind_told.has(h.get_instance_id()):
+		_bind_told[h.get_instance_id()] = true
+		if not Cues.told("law"):
+			Cues.tell(player, "law", "arrest", _day_cycle as DayCycle)
+		else:
+			say(BIND_LINE % _name_of(h), 4.0, false, true)
+		return
+	if Cues.told("law"):
 		return
 	for n: Node in get_tree().get_nodes_in_group(&"shout_takers"):
 		var vf := n as ValleyFolk
@@ -981,17 +1030,26 @@ func _law_cue(delta: float) -> void:
 			return
 
 
+const BIND_LINE := "%s's given up. G: bind him."
+const BOUND_LINE := "%s's bound. He follows you; G again and he waits."
+const FOLLOWS_LINE := "(%s follows you.)"
+const WAITS_LINE := "(%s waits. G: he follows.)"
+
+
 func _arrest(h: HumanBody) -> void:
 	var b := h.get_node(^"Brain") as OutlawBrain
 	var again := b.arrested_by == player
 	if not b.arrest(player):
 		return
+	# What G did, on the screen (#1953: the bind showed nothing, and a second G made him wait unseen).
+	var who := _name_of(h)
 	if not again:
 		say("\"Hands behind your back.\"", 2.5)
+		say(BOUND_LINE % who, 4.0, false, true)
 	elif b.follow:
-		say("\"Come on. Walk.\"", 2.0)
+		say("\"Come on. Walk.\" " + FOLLOWS_LINE % who, 3.0, false, true)
 	else:
-		say("\"Wait here.\"", 2.0)
+		say("\"Wait here.\" " + WAITS_LINE % who, 3.0, false, true)
 	Events.deed.emit(player, &"arrest", h, player.camera.global_position)
 
 

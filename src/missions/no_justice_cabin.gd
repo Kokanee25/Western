@@ -72,6 +72,7 @@ var aid_s := 0.0
 var joe_up_at := -1.0
 var _aid_told_t := -INF
 var _joe_way_t := 0.0
+var _quiet_t := 0.0  # (#1953) nothing on the screen this long, Kett bound and Joe coming
 
 
 ## Joe's dropped the cowboy's hat (cabin.knife); where you stood at Kett's bargain, and whether he's
@@ -303,6 +304,14 @@ func _barred_step(p: Player) -> void:
 	if kicks == 0 and off > float(data.get("door_lost_m", 4.0)) and door_tells < int(data.get("door_again_most", 3)) \
 			and t - _door_told_t > float(data.get("door_again_s", 20.0)) * _pace():
 		_tell_door(p, "door_again", 6.0)
+	# The door under your crosshair, near enough to reach: what to do with it (#1953: the playtest found it
+	# by scanning the front wall a step at a time).
+	if not door_open() and p.wounds != null and aimed_at_door(p):
+		# Only within a kick's reach it's F; further off, closer first (#1953's playtest: six kicks
+		# missed from 1.4-1.6 m with "F" up).
+		var reach := (p.shove.tuning.kick_reach if p.shove and p.shove.tuning else 1.0) + float(data.get("door_kick_slack_m", 0.1))
+		var near := _flat(p.global_position, hideout._shack_door(0.0)) <= reach
+		p.wounds.hint(String(_prompts().get("door_hint" if near else "door_hint_closer", "F: kick the door")), 1.0)
 	# E at it before a kick's landed (#1630: the playtest never found that it wants a kick): told once.
 	if kicks == 0 and not Cues.told("kick") and p.input_enabled and Input.is_action_just_pressed(&"interact") \
 			and _flat(p.global_position, hideout._shack_door(0.0)) < float(Cues.data("kick").get("door_m", 1.8)):
@@ -331,6 +340,23 @@ func door_where(p: Player) -> String:
 	var w: Dictionary = _prompts().get("door_where", {})
 	var key := "front" if on_the_front(p.global_position) else "round"
 	return String(w.get(key, "{dir}")).format({"dir": dir, "m": maxi(roundi(to.length()), 1)})
+
+
+## Your crosshair on the shack's door (its leaf, from the front), within `door_hint_m`.
+func aimed_at_door(p: Player) -> bool:
+	if shack == null or not is_instance_valid(shack) or p.camera == null or not on_the_front(p.global_position):
+		return false
+	var inv := shack.global_transform.affine_inverse()
+	var o := inv * p.camera.global_position
+	var d := inv.basis * -p.camera.global_basis.z
+	if d.z <= 0.01:
+		return false  # (looking away from the front wall)
+	var k := -o.z / d.z
+	if k > float(data.get("door_hint_m", 4.0)):
+		return false
+	var hit := o + d * k
+	var r := shack.door_rect
+	return absf(hit.x - r.get_center().x) <= r.size.x * 0.5 + 0.15 and hit.y >= r.position.y - 0.3 and hit.y <= r.end.y + 0.2
 
 
 ## Out in front of the shack's door wall (its own -z side), where the door can be seen.
@@ -469,6 +495,7 @@ func _surrender() -> void:
 ## then the question; meanwhile anything you do may answer.
 func _scene_step(p: Player, delta: float) -> void:
 	_kett_cornered(p, delta)
+	_bound_wait(p, delta)
 	# The knife out and at Kett he stands his ground; coming in, he steps out of your way (#1848).
 	joe_brain.give_way = state == &"in"
 	if state in [&"in", &"knife"] and joe_down():
@@ -483,7 +510,10 @@ func _scene_step(p: Player, delta: float) -> void:
 	match state:
 		&"in":
 			var at := _joe_in_spot()
-			if _joe_go(at, float(data.get("joe_walk", 1.1)) * 1.3, delta) \
+			# Kett bound already: Joe comes at a run (#1953: 50-75 s from his place in the fight).
+			var joe_speed := float(data.get("joe_hurry", 2.4)) if _bound_early(p) and _flat(joe.global_position, at) > float(data.get("joe_near_m", 7.0)) \
+					else float(data.get("joe_walk", 1.1)) * 1.3
+			if _joe_go(at, joe_speed, delta) \
 					or _flat(joe.global_position, at) < 0.6 or _joe_stuck(at, delta):
 				joe.face(kett.global_position + Vector3.UP * 1.3)
 				if t >= _next_t and not _spoken.has("not_only"):
@@ -527,6 +557,35 @@ func _scene_step(p: Player, delta: float) -> void:
 				_answered("none")
 	if answer == "" and state in [&"in", &"knife", &"ask"]:
 		_read_doing(p, delta)
+
+
+## Kett bound by you before Joe's had his say (the binding answers him once he asks, #1848).
+func _bound_early(p: Player) -> bool:
+	return answer == "" and kett_brain != null and kett_brain.arrested_by == p
+
+
+## Bound before Joe's asked (#1953: then 50-75 s with nothing on the screen while Joe came over, drew and
+## asked): Kett's word and the screen's at once, and while Joe's still coming, never more than
+## `quiet_s` with nothing up.
+func _bound_wait(p: Player, delta: float) -> void:
+	if not _bound_early(p) or not state in [&"in", &"knife"]:
+		_quiet_t = 0.0
+		return
+	if not _spoken.has("bound_wait"):
+		_say_once(kett, "bound_wait")
+		prompt(String(_prompts().get("bound", "")), 5.0)
+		_note("Kett bound before Joe asked")
+		_quiet_t = 0.0
+		return
+	if p.wounds == null or p.wounds.line_left_s() > 0.0:
+		_quiet_t = 0.0
+		return
+	_quiet_t += delta
+	if _quiet_t > float(data.get("quiet_s", 6.0)) * _pace():
+		_quiet_t = 0.0
+		var m := roundi(_flat(joe.global_position, kett.global_position))
+		var key := "bound_joe_far" if m > float(data.get("joe_near_m", 7.0)) else "bound_joe_here"
+		prompt(String(_prompts().get(key, "")).replace("{m}", str(m)), 4.0)
 
 
 func _loose_gesture() -> HeadGesture:
@@ -1570,7 +1629,16 @@ func _closed() -> void:
 	if nx != "":
 		prompt(nx, 10.0)
 	_release_joe()
+	_part_with_joe()
 	_finish(StringName(ending))
+
+
+## It's over: Joe's his own man and no longer rides with you (#1953: the hideout's horse said "Not
+## without Joe: he's not up with you yet." after he'd gone home, and you were stranded 2 km out).
+func _part_with_joe() -> void:
+	if joe_brain != null and is_instance_valid(joe_brain):
+		joe_brain.leader = null
+		joe_brain.wait_at = Vector3.INF
 
 
 # --- Lines --------------------------------------------------------------------------------------
