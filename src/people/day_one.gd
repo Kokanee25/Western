@@ -27,6 +27,9 @@ var t := 0.0
 ## What's being said now: {kind, id, a (its data), man, i (beat), wait, phase (come, talk, ask, go, dark),
 ## route, ri, began, answer}. Empty when nothing is.
 var cur := {}
+## An approach's man walking off once he's said his piece (#1970: while he was `cur` he held E and the
+## talks, so Hollis, by the door the messenger left by, wouldn't sell for as long as you watched him go).
+var leaving := {}
 ## What happened: [kind, id, what, t].
 var log: Array = []
 ## The talk or door offered to you now ("" none) and its man.
@@ -89,6 +92,8 @@ func _physics_process(delta: float) -> void:
 	var p := _player()
 	if p == null or folk == null or d.is_empty():
 		return
+	if not leaving.is_empty():
+		_go_step(p, delta)
 	if not cur.is_empty():
 		_run(p, delta)
 		return
@@ -138,7 +143,8 @@ func _approach_look(p: Player) -> void:
 		if id.begins_with("_"):
 			continue
 		var a: Dictionary = d.approach[id]
-		if not offered(a) or folk._story_on() or not out_in_town(p) or (p.sleep != null and p.sleep.sleeping):
+		if not offered(a) or folk._story_on() or not out_in_town(p) or (p.sleep != null and p.sleep.sleeping) \
+				or not leaving.is_empty():
 			_since.erase(id)
 			continue
 		var since: float = _since.get_or_add(id, t)
@@ -246,31 +252,41 @@ func _come_step(p: Player, delta: float) -> void:
 	man.walk_to(target, float(a.get("walk_mps", 1.4)), delta)
 
 
+## The approach's man off the way he came: `leaving` now, not `cur` (the town's talks go on meanwhile).
+func _leave(ri: int) -> void:
+	cur.phase = "go"
+	cur.go_t = t
+	cur.ri = ri
+	leaving = cur
+	cur = {}
+
+
 func _go_step(p: Player, delta: float) -> void:
-	var man: HumanBody = cur.man
-	var a: Dictionary = cur.a
-	var r: Array = cur.route
-	var ri := int(cur.ri)
-	var gone := t - float(cur.get("go_t", t)) > 40.0
+	var man: HumanBody = leaving.man
+	var a: Dictionary = leaving.a
+	if man == null or not is_instance_valid(man):
+		leaving = {}
+		return
+	var r: Array = leaving.route
+	var ri := int(leaving.ri)
+	var gone := t - float(leaving.get("go_t", t)) > 40.0
 	if not gone and ri >= 0 and ri < r.size():
 		if man.walk_to(r[ri], float(a.get("walk_mps", 1.4)), delta) or _flat(man.global_position, r[ri]) < 0.5:
-			cur.ri = ri - 1
+			leaving.ri = ri - 1
 	elif not gone:
-		man.walk_to(cur.from, float(a.get("walk_mps", 1.4)), delta)
+		man.walk_to(leaving.from, float(a.get("walk_mps", 1.4)), delta)
 	# Out of the world once you can't see him and he's a way off (or it's taking too long and you can't).
 	if (_flat(man.global_position, p.global_position) > 14.0 or gone or ri < 0) and not _seen(p, man.global_position):
 		folk.release(StringName(String(a.who)))
-		_note("approach", String(cur.id), "gone")
-		cur = {}
+		_note("approach", String(leaving.id), "gone")
+		leaving = {}
 
 
 func _give_up(p: Player, why: String) -> void:
 	_note(String(cur.kind), String(cur.id), "gave up: " + why)
 	if String(cur.kind) == "approach":
 		_since[String(cur.id)] = t  # (again later)
-		cur.phase = "go"
-		cur.go_t = t
-		cur.ri = int(cur.ri) - 1
+		_leave(int(cur.ri) - 1)
 		return
 	_end(p)
 
@@ -431,9 +447,6 @@ func _run(p: Player, delta: float) -> void:
 		"come":
 			_come_step(p, delta)
 			return
-		"go":
-			_go_step(p, delta)
-			return
 		"dark":
 			return
 	# Walked off: it ends where it is (the facts said so far are kept).
@@ -455,7 +468,7 @@ func _run(p: Player, delta: float) -> void:
 	if i >= beats.size():
 		_end(p)
 		return
-	var b: Dictionary = beats[i]
+	var b := beat_of(beats[i])
 	# A man come up to you talks on only once you've turned to him (the first beat's his hail: the
 	# critic, #1850, heard the whole invitation from a man he never saw); he waits `unseen_s` at most.
 	if i > 0 and man != null and String(cur.kind) == "approach" and not _seen(p, man.global_position) \
@@ -477,6 +490,20 @@ func _run(p: Player, delta: float) -> void:
 	cur.wait = _say_s(words)
 
 
+## Beat `b` as the story has it now (#1970: walked past the sheriff and three men said you brought him in):
+## its first `by` whose `needs` hold (ValleyFolk.story_holds) puts its own words (`say`, `nod`, `shake`,
+## `none`) over the beat's; its facts and asks stay the beat's own.
+static func beat_of(b: Dictionary) -> Dictionary:
+	for alt: Dictionary in b.get("by", []):
+		if ValleyFolk.story_holds(alt.get("needs", {})):
+			var out := b.duplicate()
+			for k: String in alt:
+				if k != "needs" and k != "_doc":
+					out[k] = alt[k]
+			return out
+	return b
+
+
 func _ask_step(p: Player, delta: float) -> void:
 	cur.ask_t = float(cur.ask_t) + delta
 	var g := gesture.feed(rad_to_deg(p.rotation.y), p.get_pitch_degrees(), delta)
@@ -495,7 +522,7 @@ func _ask_step(p: Player, delta: float) -> void:
 	if ans == "":
 		return
 	var beats: Array = (cur.a as Dictionary).get("beats", [])
-	var b: Dictionary = beats[int(cur.i)]
+	var b := beat_of(beats[int(cur.i)])
 	var reply := String(b.get(ans, ""))
 	var paid := true
 	var pays: Variant = b.get("pay", {})
@@ -572,9 +599,7 @@ func _end(p: Player) -> void:
 	match kind:
 		"approach":
 			_set_facts({String(a.get("once", "")): true} if a.has("once") and not StoryState.has_fact(String(a.once)) else {})
-			cur.phase = "go"
-			cur.go_t = t
-			cur.ri = (cur.route as Array).size() - 1
+			_leave((cur.route as Array).size() - 1)
 			return
 		"talk":
 			folk.call_over(StringName(String(a.who)))
@@ -615,4 +640,5 @@ func _note(kind: String, id: String, what: String) -> void:
 
 func report() -> Dictionary:
 	return {"cur": {} if cur.is_empty() else {"kind": cur.kind, "id": cur.id, "phase": cur.phase, "i": cur.i},
+			"leaving": "" if leaving.is_empty() else String(leaving.id),
 			"offer": offer, "log": log.slice(-12), "since": _since.duplicate(), "counter": String(_counter)}

@@ -738,7 +738,7 @@ func to_undertaker(id: StringName) -> void:
 
 
 ## Earl's record by where he really died (#1944: dead in Doc's front room, the morning said "on the way"):
-## `earl_death_<where>` (nolaw.earl_died: yard, street, door, front_room) if there's one, else laid out at
+## `earl_death_<where>` (nolaw.earl_died: yard, street, door (#1970: "on the doctor's step"), front_room) if there's one, else
 ## died on the way (the street, the door) or laid out at the doctor's, the doctor's ("Dead on the way"), else the plain one.
 static func earl_death_text(md: Dictionary, laid_place: String, died: String) -> String:
 	if died != "" and md.has("earl_death_" + died):

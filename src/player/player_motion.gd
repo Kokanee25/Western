@@ -194,7 +194,8 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	if not on_floor:
 		_gait = 0.0
 	strength = _gait
-	var amp := lerpf(t.bob_walk, t.bob_run, run_k) * strength
+	var on_stairs := clampf((absf(grade) - k.grade_from) / maxf(k.grade_full - k.grade_from, 0.01), 0.0, 1.0)
+	var amp := lerpf(t.bob_walk, t.bob_run, run_k) * strength * (1.0 + k.stair_bob * on_stairs)
 	# The head's path over a step (layer 3): each footfall's contact shape, not a rectified sine. Walking
 	# the body is lowest just after the heel strikes and highest over the planted foot; running, lowest
 	# mid-stance a moment after the foot lands and highest in flight. Sharpness makes the fall into
@@ -207,7 +208,10 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	# The weight landing on each foot drops the head a little more; a landing a lot more; a plant
 	# (braking out of a jog or a run) by how hard you were going.
 	if footfall:
-		_foot.kick(-t.step_thud * strength * lerpf(1.0, 1.6, run_k) * loco.head_keeps_bob * k.thud_mult)
+		# The two feet differ a little (the right heavier), and on stairs each step is felt: a descent's firmer.
+		var foot := 1.0 + (k.foot_asym if int(floorf(steps)) % 2 == 0 else -k.foot_asym)
+		var stair := lerpf(1.0, k.stair_thud * (k.stair_down_mult if grade < 0.0 else 1.0), on_stairs)
+		_foot.kick(-t.step_thud * strength * lerpf(1.0, 1.6, run_k) * loco.head_keeps_bob * k.thud_mult * foot * stair)
 		if plant > 0.0:
 			_foot.kick(-t.step_thud * k.plant_dip * clampf(plant / maxf(t.run_speed, 0.01), 0.0, 1.0))
 		elif footfall_kind == &"settle":
