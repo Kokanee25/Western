@@ -1,0 +1,47 @@
+{"command": "@start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley,--no-folk", "reply": "game up (pid 855, port 8737)", "secs": 84.3}
+{"command": "wait 3", "reply": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 3.07}", "secs": 294.9}
+{"command": "time 11", "reply": "{\"clock\": \"11:00\", \"cmd\": \"time 11\", \"ok\": true, \"t\": 3.17}", "secs": 2.0}
+{"command": "goto 9.5 1.11 -14.5 120", "reply": "{\"at\": [9.5, 1.11, -14.5], \"cmd\": \"goto 9.5 1.11 -14.5 120\", \"facing\": 120.0, \"ok\": true, \"t\": 3.27}", "secs": 2.2}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 4.3}", "secs": 19.3}
+{"command": "camera 13.6 2.4 -15.2 12.2 1.7 -16.55 55", "reply": "{\"at\": [13.6, 2.4, -15.2], \"camera\": \"free\", \"cmd\": \"camera 13.6 2.4 -15.2 12.2 1.7 -16.55 55\", \"looking\": [-0.68, -0.34, -0.65], \"ok\": true, \"t\": 4.37}", "secs": 1.1}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 5.93}", "secs": 26.4}
+{"command": "screenshot /job/out/c0_table_6.png", "reply": "{\"cmd\": \"screenshot /job/out/c0_table_6.png\", \"ok\": true, \"path\": \"/job/out/c0_table_6.png\", \"size\": [1280, 720], \"t\": 6.02}", "secs": 1.7}
+{"command": "slow 0.25", "reply": "{\"cmd\": \"slow 0.25\", \"ok\": true, \"t\": 6.07, \"time_scale\": 0.25}", "secs": 1.0}
+{"command": "fall 12.05 2.15 -16.55 4.6 90", "reply": "{\"cmd\": \"fall 12.05 2.15 -16.55 4.6 90\", \"ok\": true, \"person\": \"fallen1\", \"t\": 6.18}", "secs": 3.6}
+{"command": "wait 3", "reply": "{\"cmd\": \"wait 3\", \"ok\": true, \"t\": 9.23}", "secs": 55.2}
+{"command": "slow 1", "reply": "{\"cmd\": \"slow 1\", \"ok\": true, \"t\": 9.3, \"time_scale\": 1.0}", "secs": 1.3}
+{"command": "wait 2", "reply": "{\"cmd\": \"wait 2\", \"ok\": true, \"t\": 11.37}", "secs": 37.8}
+{"command": "screenshot /job/out/c1_man_onto_table_6.png", "reply": "{\"cmd\": \"screenshot /job/out/c1_man_onto_table_6.png\", \"ok\": true, \"path\": \"/job/out/c1_man_onto_table_6.png\", \"size\": [1280, 720], \"t\": 11.45}", "secs": 1.8}
+{"command": "cracks 12.2 1.6 -16.55 1.0", "reply": "{\"cmd\": \"cracks 12.2 1.6 -16.55 1.0\", \"cracked\": [{\"broken\": false, \"cracks\": 1, \"id\": \"valley_saloon_card_table_6/rim5\", \"split\": false, \"torn\": false}], \"near\": 65, \"of\": {\"valley_saloon\": [20.4, 0.16, -10.05], \"valley_saloon_card_table_6\": [12.2, 1.11, -16.55], \"valley_saloon_chair_7\": [11.98, 1.11, -17.37], \"valley_saloon_chair_8\": [11.38, 1.11, -16.33], \"valley_saloon_chair_9\": [12.42, 1.11, -15.73], \"valley_saloon_dress_deck_0\": [12.32, 1.87, -16.35]}, \"ok\": true, \"t\": 11.5, \"tables\": {\"ValleySaloonCardTable21\": {\"at\": [14.45, 1.11, -15.95], \"broken\": 0, \"cracked\": 0, \"loose\": false, \"yaw\": -165.0}, \"ValleySaloonCardTable6\": {\"at\": [12.2, 1.11, -16.55], \"broken\": 0, \"cracked\": 1, \"loose\": false, \"yaw\": -165.0}}}", "secs": 1.4}
+{"command": "camera 12.2 2.5 -16.0 12.2 1.85 -16.6 50", "reply": "{\"at\": [12.2, 2.5, -16.0], \"camera\": \"free\", \"cmd\": \"camera 12.2 2.5 -16.0 12.2 1.85 -16.6 50\", \"looking\": [0.0, -0.73, -0.68], \"ok\": true, \"t\": 11.57}", "secs": 1.2}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 14.13}", "secs": 53.3}
+{"command": "screenshot /job/out/c2_table_6_close.png", "reply": "{\"cmd\": \"screenshot /job/out/c2_table_6_close.png\", \"ok\": true, \"path\": \"/job/out/c2_table_6_close.png\", \"size\": [1280, 720], \"t\": 14.22}", "secs": 2.0}
+{"command": "camera player", "reply": "{\"camera\": \"player\", \"cmd\": \"camera player\", \"ok\": true, \"t\": 14.27}", "secs": 1.3}
+{"command": "weapon revolver", "reply": "{\"cmd\": \"weapon revolver\", \"ok\": true, \"t\": 14.83, \"weapon\": \"revolver in hand, 5 loaded, 24 on the belt, hammer down\"}", "secs": 14.5}
+{"command": "goto 14.85 1.11 -15.2 0", "reply": "{\"at\": [15.16, 1.19, -15.28], \"cmd\": \"goto 14.85 1.11 -15.2 0\", \"facing\": 0.0, \"ok\": true, \"t\": 14.93}", "secs": 2.3}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 16.5}", "secs": 34.9}
+{"command": "camera 16.4 2.3 -17.9 14.85 1.85 -18.6 55", "reply": "{\"at\": [16.4, 2.3, -17.9], \"camera\": \"free\", \"cmd\": \"camera 16.4 2.3 -17.9 14.85 1.85 -18.6 55\", \"looking\": [-0.88, -0.26, -0.4], \"ok\": true, \"t\": 16.57}", "secs": 1.4}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 17.63}", "secs": 21.7}
+{"command": "hold aim", "reply": "{\"cmd\": \"hold aim\", \"holding\": [\"aim\"], \"ok\": true, \"t\": 17.78}", "secs": 2.8}
+{"command": "wait 1.2", "reply": "{\"cmd\": \"wait 1.2\", \"ok\": true, \"t\": 19.03}", "secs": 25.9}
+{"command": "look 14.85 1.862 -18.75", "reply": "{\"cmd\": \"look 14.85 1.862 -18.75\", \"facing\": 0.0, \"ok\": true, \"pitch\": 0.0, \"t\": 19.12}", "secs": 1.4}
+{"command": "wait 0.8", "reply": "{\"cmd\": \"wait 0.8\", \"ok\": true, \"t\": 19.97}", "secs": 18.2}
+{"command": "slow 0.25", "reply": "{\"cmd\": \"slow 0.25\", \"ok\": true, \"t\": 20.03, \"time_scale\": 0.25}", "secs": 1.4}
+{"command": "shoot 1", "reply": "{\"clicked\": 0, \"cmd\": \"shoot 1\", \"fired\": 1, \"ok\": true, \"t\": 21.48, \"weapon\": \"revolver in hand, aimed, 4 loaded, 24 on the belt, hammer down\"}", "secs": 29.0}
+{"command": "wait 1.5", "reply": "{\"cmd\": \"wait 1.5\", \"ok\": true, \"t\": 23.03}", "secs": 32.9}
+{"command": "slow 1", "reply": "{\"cmd\": \"slow 1\", \"ok\": true, \"t\": 23.1, \"time_scale\": 1.0}", "secs": 1.4}
+{"command": "release aim", "reply": "{\"cmd\": \"release aim\", \"holding\": [], \"ok\": true, \"t\": 23.25}", "secs": 3.0}
+{"command": "wait 1", "reply": "{\"cmd\": \"wait 1\", \"ok\": true, \"t\": 24.3}", "secs": 22.7}
+{"command": "screenshot /job/out/d1_grazing_shot_slow.png", "reply": "{\"cmd\": \"screenshot /job/out/d1_grazing_shot_slow.png\", \"ok\": true, \"path\": \"/job/out/d1_grazing_shot_slow.png\", \"size\": [1280, 720], \"t\": 24.38}", "secs": 2.2}
+{"command": "cracks 14.85 1.6 -18.85 1.0", "reply": "{\"cmd\": \"cracks 14.85 1.6 -18.85 1.0\", \"cracked\": [], \"near\": 62, \"of\": {\"valley_saloon\": [20.4, 0.16, -10.05], \"valley_saloon_card_table_26\": [14.85, 1.11, -18.85], \"valley_saloon_chair_27\": [14.63, 1.11, -19.67], \"valley_saloon_chair_28\": [14.03, 1.11, -18.63], \"valley_saloon_chair_29\": [15.07, 1.11, -18.03], \"valley_saloon_chair_30\": [15.67, 1.11, -19.07]}, \"ok\": true, \"t\": 24.43, \"tables\": {\"ValleySaloonCardTable21\": {\"at\": [14.45, 1.11, -15.95], \"broken\": 0, \"cracked\": 0, \"loose\": false, \"yaw\": -165.0}, \"ValleySaloonCardTable26\": {\"at\": [14.85, 1.11, -18.85], \"broken\": 0, \"cracked\": 0, \"loose\": false, \"yaw\": -180.0}}}", "secs": 1.5}
+{"command": "camera 14.85 2.55 -18.15 14.85 1.86 -18.85 50", "reply": "{\"at\": [14.85, 2.55, -18.15], \"camera\": \"free\", \"cmd\": \"camera 14.85 2.55 -18.15 14.85 1.86 -18.85 50\", \"looking\": [0.0, -0.7, -0.71], \"ok\": true, \"t\": 24.5}", "secs": 1.4}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 27.07}", "secs": 59.1}
+{"command": "screenshot /job/out/d2_the_tear_at_1m.png", "reply": "{\"cmd\": \"screenshot /job/out/d2_the_tear_at_1m.png\", \"ok\": true, \"path\": \"/job/out/d2_the_tear_at_1m.png\", \"size\": [1280, 720], \"t\": 27.15}", "secs": 2.3}
+{"command": "camera 15.35 2.05 -18.45 14.85 1.86 -18.95 40", "reply": "{\"at\": [15.35, 2.05, -18.45], \"camera\": \"free\", \"cmd\": \"camera 15.35 2.05 -18.45 14.85 1.86 -18.95 40\", \"looking\": [-0.68, -0.26, -0.68], \"ok\": true, \"t\": 27.2}", "secs": 1.5}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 29.77}", "secs": 54.5}
+{"command": "screenshot /job/out/d3_the_tear_close.png", "reply": "{\"cmd\": \"screenshot /job/out/d3_the_tear_close.png\", \"ok\": true, \"path\": \"/job/out/d3_the_tear_close.png\", \"size\": [1280, 720], \"t\": 29.85}", "secs": 2.1}
+{"command": "camera 14.85 3.2 -18.85 14.85 1.86 -18.86 45", "reply": "{\"at\": [14.85, 3.2, -18.85], \"camera\": \"free\", \"cmd\": \"camera 14.85 3.2 -18.85 14.85 1.86 -18.86 45\", \"looking\": [0.0, -1.0, -0.01], \"ok\": true, \"t\": 29.9}", "secs": 1.3}
+{"command": "wait 2.5", "reply": "{\"cmd\": \"wait 2.5\", \"ok\": true, \"t\": 32.47}", "secs": 59.6}
+{"command": "screenshot /job/out/d4_from_above.png", "reply": "{\"cmd\": \"screenshot /job/out/d4_from_above.png\", \"ok\": true, \"path\": \"/job/out/d4_from_above.png\", \"size\": [1280, 720], \"t\": 32.55}", "secs": 2.4}
+{"command": "@stop", "reply": "{\"cmd\": \"quit\", \"ok\": true, \"t\": 32.63}", "secs": 10.8}
+{"command": "@encode /job/out/frames /job/out/wood_1954g.mp4 30", "reply": "{\"encoded\": \"/job/out/wood_1954g.mp4\", \"ok\": true, \"error\": \"\"}", "secs": 26.3}
