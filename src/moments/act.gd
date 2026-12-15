@@ -121,14 +121,21 @@ func again_done(beat: String) -> void:
 ## A man says it (his mouth, FaceSpeech; the subtitle, PlayerWounds; DeedWatch hears it).
 func speak(man: Node, text: String) -> void:
 	if text != "" and man != null and is_instance_valid(man):
+		var p := player()
+		if p and p.wounds:
+			p.wounds.pin_next_talk = true  # (the story's own line: kept over barks, #1953)
 		Events.spoke.emit(man, text)
+		if p and p.wounds:
+			p.wounds.pin_next_talk = false
 
 
-## A line on screen for the player (what a key does here).
+## A line on screen for the player (what a key does here): up at least as long as it takes to read
+## (FaceSpeech.read_seconds) and pinned, never pushed off by people's talk (#1953: the hideout's
+## "barred himself in the shack" was up under 2 s, under the gang's barks).
 func prompt(text: String, seconds := 2.0, hold := false) -> void:
 	var p := player()
 	if p and p.wounds and text != "":
-		p.wounds.say(text, seconds, hold)
+		p.wounds.say(text, maxf(seconds, FaceSpeech.read_seconds(text)), hold, true)
 
 
 ## A typed card: the screen goes black with a line for `seconds` (a stand-in for what isn't built:

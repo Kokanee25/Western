@@ -523,6 +523,10 @@ func _quit_died(g: Dictionary, _cause: StringName) -> void:
 	var man := g.man as HumanBody
 	if joe == null or not is_instance_valid(joe) or not joe.physiology.is_conscious() or joe_brain.turned \
 			or (not joe_brain.senses.sees(man) and joe.global_position.distance_to(man.global_position) > float(data.get("quit_heard_m", 25.0))):
+		# Joe didn't see it: the screen says, if you're about (#1953: Dutch bled out in `events` only).
+		var p := player()
+		if p != null and p.global_position.distance_to(man.global_position) < float(data.get("quit_told_m", 45.0)):
+			prompt(String(_prompts().get("quit_dead", "{name}'s dead. He'd given up.")).replace("{name}", String(g.name)), 4.0)
 		return
 	_say(joe, line("quit_" + how).replace("{name}", String(g.name)))
 

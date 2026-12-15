@@ -120,3 +120,18 @@ func test_a_man_with_no_hat_has_nothing_to_shoot_off() -> void:
 	await physics_frames(2)
 	check(man.hat_body == null, "no hat, no hat hitbox")
 	check(man.knock_hat_off() == null, "and nothing to knock off")
+
+
+## His own ball out past his brim (#1953's playtest: "amos shot amos's hat off") leaves it on.
+func test_a_mans_own_ball_never_takes_his_own_hat() -> void:
+	var man: HumanBody = await _man(false)
+	var crown_top: Vector3 = man.hat_body.global_position + Vector3.UP * 0.05
+	var gun := RevolverTuning.new()
+	var b := ballistics.fire(crown_top + Vector3(0, 0, 6.0), Vector3.FORWARD, gun.muzzle_velocity, gun.bullet_mass, gun.bullet_diameter)
+	b.shooter = man
+	for i in 30:
+		if not b.alive:
+			break
+		await physics_frames(1)
+	check(not man.hat_off, "his hat's still on")
+	check(b.hits.all(func(h: Dictionary) -> bool: return not h.get("hat", false)), "the ball went on past it (%s)" % [b.hits])
