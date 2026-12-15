@@ -1,0 +1,49 @@
+# #1954: the slow takes of the same door. Kicks 1, 3 and 4 at normal speed to bring it on; the second at a third of
+# its speed from your eyes (the beat: the knee up, the lean back, the drive, the hold on contact, the nod and sink);
+# the fifth, the burst, at a third of its speed from beside (the leaf flung in, the bang and shudder, the bar thrown,
+# dust down the jamb and out of the head).
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley,--mission=no_justice_cabin
+wait 3
+goto -443.25 86.0 2021.6 180
+look -443.25 87.25 2023
+wait 1.5
+kick
+wait 2.2
+goto -443.25 86.0 2021.6 180
+look -443.25 87.25 2023
+wait 1
+slow 0.33
+wait 0.3
+kick
+wait 5
+slow 1
+screenshot $OUT/b2_second_slow_from_your_eyes.png
+goto -443.25 86.0 2021.6 180
+look -443.25 87.25 2023
+wait 1
+kick
+wait 2.2
+goto -443.25 86.0 2021.6 180
+look -443.25 87.25 2023
+wait 1
+kick
+wait 2.2
+goto -443.25 86.0 2021.6 180
+look -443.25 87.25 2023
+wait 1
+camera -441.6 87.55 2020.9 -443.0 87.0 2023.2 60
+wait 0.8
+slow 0.33
+kick
+wait 0.4
+read frame
+wait 6
+slow 1
+screenshot $OUT/b5_fifth_the_burst_slow.png
+camera -443.0 87.6 2020.6 -443.0 86.9 2023.5 60
+wait 2.5
+screenshot $OUT/b6_the_break_wide.png
+@stop
+@encode $OUT/frames $OUT/door_kick_1954b.mp4 30
+@post 1954
+@post 1954

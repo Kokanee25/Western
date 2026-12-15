@@ -387,6 +387,7 @@ static func mesh_of(m: StructureMember) -> MeshInstance3D:
 ## Drawn again from its record: the wood's faces on its own mesh, the torn faces and fibres on a child
 ## in the fresh wood. A member carved by shots keeps its carve (its cracks wait in the record).
 static func rebuild(m: StructureMember) -> void:
+	_tear(m)
 	if _drawable(m):
 		apply(m, build(m.size, on(m), String(m.member_id).hash(), m.get_meta(&"crack_room", Vector2(0.01, 0.01))))
 
@@ -399,12 +400,18 @@ static func _drawable(m: StructureMember) -> bool:
 ## Drawn as a shape, not its box (a kit member's `draw`: a top cut round, a turned leg, a curved rim; or
 ## a `dress` laid on it: baize): the cracks are built on the box, so redrawn it lost its shape and its
 ## strips set over came up through the baize (#1921: the card table's green top turned to bare boards,
-## its rim to straight sticks). Its cracks stay in its record (they weaken it, are saved, throw chips).
+## its rim to straight sticks). Its cracks stay in its record (they weaken it, are saved, throw chips); split
+## its whole length, its shape is cut along the split and its dress torn over it (DressTear, #1954).
 static func shaped(m: StructureMember) -> bool:
 	if not m.has_meta(&"kit"):
 		return false
 	var spec: Variant = m.get_meta(&"kit")
 	return spec is Dictionary and ((spec as Dictionary).has("draw") or (spec as Dictionary).has("dress"))
+
+
+static func _tear(m: StructureMember) -> void:
+	if is_instance_valid(m) and not m.broken and shaped(m) and split_at(m) > -INF:
+		DressTear.tear(m)
 
 
 ## Drawn again on a worker (`build` is pure: a cracked board's few thousand vertices are a few ms of
@@ -414,6 +421,7 @@ static var _jobs := []  # [member, task id, holder {out}, stamp]
 
 
 static func redraw(m: StructureMember) -> void:
+	_tear(m)
 	if not _drawable(m):
 		return
 	cfg()
@@ -459,6 +467,7 @@ static func _collect(wait := false) -> void:
 
 static func finish() -> void:
 	_collect(true)
+	DressTear.finish()
 
 
 ## Put a built mesh ([wood, raw] arrays) on its member.
@@ -653,9 +662,10 @@ static func _fibres(g: _Geo, size: Vector3, list: Array, z: float, seed: int) ->
 			left -= 1
 			var side := 1.0 if _n(s, i * 3 + 2) > 0.0 else -1.0  # from the left edge across (+), or the right (-)
 			var xw := es[k * 2] if side > 0.0 else es[k * 2 + 1]
-			var face := z if _n(s, i * 3 + 5) > -0.4 else -z  # (out of the far face, mostly)
+			# (out of the far face, mostly; `fibres_near` of them out of the face you kicked, where you see them: #1954)
+			var face := z if _n(s, i * 3 + 5) * 0.5 + 0.5 >= _c("fibres_near", 0.3) else -z
 			var zf := face * T * 0.5
-			var length := 0.025 + 0.05 * absf(_n(s, i * 3 + 7))
+			var length := _c("fibre_len_m", 0.025) * (1.0 + absf(_n(s, i * 3 + 7)))
 			var a := Vector3(xw, y, zf)
 			var b := Vector3(xw, y + length, zf)
 			var c := Vector3(xw - side * minf(0.004, T * 0.2), y + length * 0.5, zf - face * minf(0.004, T * 0.3))

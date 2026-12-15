@@ -439,6 +439,8 @@ func _burst(at: Vector3, push_dir: Vector3, k: float, u: float, v: float, by: No
 	var broke: Array[StringName] = []
 	var host2: Node = b.get_parent() if b.get_parent() else b
 	var snap_at := at
+	# Thrown (#1954, Sean 2026-12-15: "a heavy, sudden moment"): what held it goes with the boot's drive.
+	var throw_k := float(cfg.get("burst_throw", 1.0)) * minf(0.7 + 0.3 * k, 1.3)
 	if bar and is_instance_valid(bar) and not bar.broken:
 		bar.transform = _bar_rest
 		var ax := bar.axis_index()
@@ -454,7 +456,7 @@ func _burst(at: Vector3, push_dir: Vector3, k: float, u: float, v: float, by: No
 			where[ax] = along
 			snap_at = bar.global_transform * where
 			# Broken over the boot's drive: its halves go in and down off their brackets.
-			_to_pieces(bar, have if have != null else WoodFracture.pieces_of(job), push_dir * 0.9 + Vector3.DOWN * 0.3, by)
+			_to_pieces(bar, have if have != null else WoodFracture.pieces_of(job), (push_dir * 0.9 + Vector3.DOWN * 0.3) * throw_k, by)
 			how.bar = "snapped"
 		else:
 			# The far bracket torn off the jamb (the latch side: the kicks worked its nails out): the bar drops whole.
@@ -463,18 +465,22 @@ func _burst(at: Vector3, push_dir: Vector3, k: float, u: float, v: float, by: No
 			snap_at = bar.global_transform * where
 			var bracket := _bracket_near(snap_at)
 			if bracket:
-				_tear_loose(bracket, push_dir * 0.8 + Vector3.DOWN * 0.2, by)
+				_tear_loose(bracket, (push_dir * 0.8 + Vector3.UP * 0.2) * throw_k, by)
 				broke.append(bracket.member_id)
 			var whole := WoodFracture.pieces_job(bar, false, NAN, _grain)
 			var ready: Variant = _ready_for(bar, whole)
-			_to_pieces(bar, ready if ready != null else WoodFracture.pieces_of(whole), push_dir * 0.6 + Vector3.DOWN * 0.2, by)
+			_to_pieces(bar, ready if ready != null else WoodFracture.pieces_of(whole), (push_dir * 0.6 + Vector3.UP * 0.1) * throw_k, by)
 			how.bar = "dropped"
 		broke.append(bar.member_id)
 	else:
 		# The latch's keeper (the lock's strike) torn out of the jamb at the hold's height.
 		snap_at = face_point(1.0, hold_v()) - b.global_transform.basis * normal() * way * 0.05
 	_drop_ready()
-	WoodChips.spray(host2, snap_at, push_dir, int(cfg.get("chips", 3)) + 2, rng, true, _raw())
+	# The keeper's splinters (or the bracket's) flung in hard, and the jamb's dust of years shaken out down its
+	# height and out of the head (#1954).
+	WoodChips.spray(host2, snap_at, push_dir, int(cfg.get("chips", 3)) + int(cfg.get("burst_chips", 2)), rng, true, _raw(),
+			float(cfg.get("burst_chip_speed", 1.0)))
+	_jamb_dust(host2, push_dir, k)
 	_swing_v = float(cfg.get("burst_dps", 420.0)) * minf(0.6 + 0.4 * k, 1.3)
 	_banged = false
 	how.pieces = _pieces_made
@@ -487,6 +493,21 @@ func _burst(at: Vector3, push_dir: Vector3, k: float, u: float, v: float, by: No
 	b.mark_dirty(leaf.id)
 	# (no settle: nothing stands on a door's bar or its leaf, and a torn bracket settles itself, budgeted:
 	# the whole building's loads worked again was the burst's next frame, ~20 ms in a lab)
+
+
+## The dust of years shaken out of the frame as the hold goes (#1954): puffs down the latch jamb, blown in
+## with the leaf, and a heavier fall out of the head.
+func _jamb_dust(host: Node, push_dir: Vector3, k: float) -> void:
+	if not b.is_inside_tree():
+		return
+	var dust := Color(0.6, 0.55, 0.47)
+	var n := int(cfg.get("burst_dust", 4))
+	for i in n:
+		var v := leaf.height * (0.15 + 0.75 * float(i) / maxf(n - 1, 1))
+		_dust(host, face_point(1.0, v) - push_dir * 0.03, push_dir + Vector3.UP * 0.3, dust, int(3 + 2 * k), 0.5, 0.14, 1.8)
+	var head := b.global_transform * (leaf.hinge + leaf.dir_at(_rest_deg) * width() * 0.5)
+	head.y = b.global_transform.origin.y + leaf.y0 + leaf.height
+	_dust(host, head, Vector3.DOWN + push_dir * 0.4, dust, int(5 + 3 * k), 0.3, 0.16, 2.2)
 
 
 ## The torn wood's look (a plank's: WoodFracture.raw_material).
@@ -654,6 +675,7 @@ func step(delta: float) -> void:
 			if not _banged and b.is_inside_tree():
 				_banged = true
 				DoorSounds.bang(b, b.global_transform * leaf.middle_local(), _swing_v)
+				_on_bang()
 			_swing_v = -_swing_v * float(cfg.get("rebound", 0.28))
 		elif to <= 0.0:
 			to = 0.0
@@ -677,6 +699,9 @@ func step(delta: float) -> void:
 		_shudder = 0.0
 		_shudder_v = 0.0
 	if burst:
+		# Come to rest against what stopped it, it shudders there a moment off the bang (#1954).
+		if _shudder != 0.0 or _shudder_v != 0.0:
+			leaf.pose(_rest_deg + rad_to_deg(_shudder))
 		return
 	# Rattling on its hinges round where the hold lets it sit now (loosened kick by kick: `_give`); the
 	# bar behind it carried as far as the leaf drives it (it never draws the leaf back).
@@ -691,6 +716,19 @@ func step(delta: float) -> void:
 			bar.transform = turn * _bar_rest
 		else:
 			bar.transform = _bar_rest
+
+
+## The leaf's bang on what stopped it (#1954): the frame and the leaf shudder off it, dust shaken out of the
+## head, a crash heard further than a kick.
+func _on_bang() -> void:
+	var hz := float(cfg.get("shudder_hz", 7.0))
+	var hard := clampf(absf(_swing_v) / maxf(float(cfg.get("burst_dps", 420.0)), 1.0), 0.3, 1.3)
+	_shudder_v -= deg_to_rad(float(cfg.get("bang_shudder_deg", 2.0))) * TAU * hz * hard * signf(_swing_v)
+	var host: Node = b.get_parent() if b.get_parent() else b
+	var head := b.global_transform * (leaf.hinge + leaf.dir_at(0.0) * width() * 0.5)
+	head.y = b.global_transform.origin.y + leaf.y0 + leaf.height
+	_dust(host, head, Vector3.DOWN, Color(0.6, 0.55, 0.47), int(3 + 3 * hard), 0.25, 0.14, 2.0)
+	Events.noise.emit(b.global_transform * leaf.middle_local(), 26.0 + 10.0 * hard, &"crash", null)
 
 
 func _tick() -> void:

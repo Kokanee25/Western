@@ -43,6 +43,7 @@ const HELP := {
 	"preset": "preset FILE -> apply a look preset (JSON)",
 	"spawn": "spawn outlaw|townsman X Y Z [YAW] -> a person there",
 	"fall": "fall X Y Z [SPEED] [YAW] -> a man limp, lying flat there (his length along YAW), thrown down at SPEED m/s (3.5): a man falling onto something (#1921)",
+	"cracks": "cracks X Y Z [R] -> the wood within R m (0.8) that's cracked: each member's cracks, split its length or not, its dress torn; the structures there; the card tables near, broken or not (#1954)",
 	"gang": "gang -> the three riders come in from the west on their day",
 	"fight": "fight [NAME] -> the gang (or one man) turn on you, as if you'd shot at them",
 	"dynamite": "dynamite X Y Z [FUSE] [STICKS] -> a lit stick there (a bundle of STICKS)",
@@ -1070,6 +1071,54 @@ func _cmd_fall(a: Array) -> Dictionary:
 	for rb: Variant in man.parts.values():
 		(rb as RigidBody3D).linear_velocity = Vector3(0.0, -speed, 0.0)
 	return {"person": String(man.person_id)}
+
+
+## #1954: what the wood near a point took (a man onto a card table, a kicked door), read without drawing it.
+func _cmd_cracks(a: Array) -> Dictionary:
+	if a.size() < 3:
+		return {"ok": false, "error": "cracks X Y Z [R]"}
+	var at := _vec(a, 0)
+	var radius := float(a[3]) if a.size() >= 4 else 0.8
+	var q := PhysicsShapeQueryParameters3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = radius
+	q.shape = sphere
+	q.transform = Transform3D(Basis(), at)
+	q.collide_with_areas = false
+	var out := []
+	var seen := {}
+	var found := []
+	var others := {}
+	for hit: Dictionary in World.space(player).intersect_shape(q, 256):
+		var c: Object = hit.get("collider")
+		if c is StructureMember:
+			found.append(c)
+		elif c is Structure:
+			# (members at rest are drawn and held by their structure)
+			for m: StructureMember in (c as Structure).members.values():
+				if m.global_position.distance_to(at) <= radius + 0.6:
+					found.append(m)
+	for m: StructureMember in found:
+		if seen.has(m) or not WoodFracture.cracked(m):
+			continue
+		seen[m] = true
+		out.append({"id": String(m.member_id), "cracks": (WoodFracture.on(m).get("list", []) as Array).size(),
+				"split": WoodFracture.split_at(m) > -INF, "torn": DressTear.torn(m), "broken": m.broken})
+	var names := {}
+	for m: StructureMember in found:
+		var sp := m.get_parent() as Node3D
+		names[String(m.member_id).get_slice("/", 0)] = _arr(sp.global_position) if sp else []
+	for t in get_tree().root.find_children("*CardTable*", "KitProp", true, false):
+		var kp := t as KitProp
+		if kp.global_position.distance_to(at) < radius + 2.0:
+			var broken := 0
+			var cr := 0
+			for m: StructureMember in kp.members.values():
+				broken += int(m.broken)
+				cr += int(WoodFracture.cracked(m))
+			others[String(kp.name)] = {"at": _arr(kp.global_position), "yaw": snappedf(rad_to_deg(kp.global_rotation.y), 0.1), "loose": kp.loose,
+					"broken": broken, "cracked": cr}
+	return {"cracked": out, "near": found.size(), "of": names, "tables": others}
 
 
 var _moment: Moment
