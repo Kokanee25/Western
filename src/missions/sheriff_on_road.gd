@@ -542,7 +542,8 @@ func _answer(g: String, band: String) -> void:
 		_wound_beat = t
 		_said_shot_by = false
 		_say(line("nod", band))
-		prompt(String(data.get("nod_prompt", "Hold E on the wound to press it. E by his horse to take him in")), 6.0)
+		prompt(String(data.get("nod_prompt", "Hold E on the wound to press it. E by his horse to take him in")) \
+				.replace("%d", str(ceili(float((data.get("care", {}) as Dictionary).get("pack_s", 6.0))))), 6.0)  # (the hold's length, #1944)
 	else:
 		_say(line("shake", band))
 

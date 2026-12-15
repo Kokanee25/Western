@@ -57,7 +57,7 @@
   "left": {"found_after_s": 1500.0},
   "say_gap_s": 14.0,
   "ask_prompt": "Nod to help him (look down, up, down at him), shake your head to leave him (look left, right, left). Or kneel and hold E on his wound",
-  "nod_prompt": "Kneel by him, look at his wound and hold E to press it. E by his horse to take him in, or tap E at him (not his wound) to carry him to the doctor's",
+  "nod_prompt": "Kneel by him, look at his wound and hold E to press it (%d seconds to pack it). E by his horse to take him in, or tap E at him (not his wound) to carry him to the doctor's",
   "press_hint": "Hold E: press on the wound (%d seconds to pack it)",
   "press_short": "Not packed yet: hold E on it %d seconds more",
   "slow_nod": {"_doc": "A deliberate nod or shake, slower or smaller than HeadGesture's plain one (6 degrees, 1.4 s): read as well (#1081: the playtester's view moved down and up a second or two apart).", "swing_deg": 4.0, "window_s": 8.0},

@@ -124,12 +124,13 @@ takes him in; the horse has the meta `not_to_ride` till the scene ends, so RideT
 notebook and watch. Each entry is written once (the StoryState fact `note.<id>`, saved, put back by a retry) when its
 `needs` hold (`Missions.holds`), its `days_after` has come and the clock's in its `hours`; asked twice a second. The
 newest written is cued at the top of the screen (`Notebook: <next>`, layer 96 over the acts' cards; queued, each up
-`Cues.read_s`, its time waiting while `ShaderWarmup.covering` or the Continue card is up). J (pad d-pad up) brings up the
+`Cues.read_s`, its time waiting while `ShaderWarmup.covering`, the Continue card or a load is up; nothing written while
+`SaveGame.load_waits()`, #1944). An entry's `next_by` ([{needs, hours, next}], the first that holds) picks its `next` now. J (pad d-pad up) brings up the
 book, `notebook_page.gd` (`NotebookPage`, #1886): a pocket memorandum book drawn in code after an 1881 Colorado diary
 (leather boards, ruled pages, pencil in Cedarville Cursive written a letter at a time by `hand`, rough; `notebook.gdshader` the leather, paper and pencil grain),
 risen from below over a dimmed world (0.3 s; `page_open`/`page_close` through GameAudio). Today's page: the day and the
 time pencilled (`pencil_time`, #1903), the newest entry, its `next` marked N.B. and underlined twice, its `list` (items struck when their `done` holds); the
-page before: earlier entries, their nexts struck. `lay_out()` gives the rows (tests). Bridge: `notebook`. An entry's `where`: a townsman within
+page before: earlier entries, their nexts struck. `lay_out()` gives the rows (tests). Bridge: `notebook`. An entry's `where` (its own `needs` too): a townsman within
 `speaker_m` says its `point` (Events.spoke, no voice) once, if you're beyond `far_m` of the place. On only in the valley
 with its folk and the story running (`active`; tests `Notebook.forced`). Tests `test_notebook.gd`.
 - **Letting the time pass** (#1850; `PlayerSleep.pass_time`, `pass_time_from_seat`): sat in a chair by day, Z

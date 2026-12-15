@@ -315,7 +315,7 @@ func test_kneel_by_him_and_press_the_wound() -> void:
 	check(not p.carry.carrying(), "a tap on his wound never takes him up (%s)" % p.carry.report())
 	check(not m.pressing and not p.kneeling, "let go: up again")
 	# (#1944: the hold's length said: held 5 s of 6 and marked poor.)
-	check(shown.any(func(x: String) -> bool: return x.begins_with("Hold E: press on the wound (") and x.contains("seconds to pack it")), "how long it takes, said up front (%s)" % [shown])
+	check(shown.any(func(x: String) -> bool: return x.contains("hold E") and x.contains("seconds to pack it") or x.contains("Hold E") and x.contains("seconds to pack it")), "how long it takes, said up front (%s)" % [shown])
 	var short_words := m._bar.get_node_or_null(^"Words") as Label if m._bar else null
 	check(shown.any(func(x: String) -> bool: return x.begins_with("Not packed yet")) or (m._bar_layer.visible and short_words != null and short_words.text.begins_with("Not packed yet")),
 			"let go too soon: said so (%s / %s)" % [shown, short_words.text if short_words else "no bar"])
