@@ -168,7 +168,7 @@
     {"id": "earl", "name": "Earl", "model": "old_rancher_s3_talking", "seed": 764, "shirt": [0.6, 0.55, 0.45], "vest": [0.25, 0.2, 0.15], "home": "saloon_annex_back",
      "day": [
        {"from": 2.0, "in": "saloon_annex_back", "do": "away"},
-       {"from": 19.5, "at": "card_w", "do": "play"}],
+       {"from": 19.0, "at": "card_w", "do": "play", "_from": "#1944: sat by half past seven, when the notebook says the man is waiting at the table (the playtest found it empty till 20:01)."}],
      "_doc": "At the card table (the card cheat's Earl: No Law's card player). In from Back Street, round by the corner door (#1230)."},
     {"id": "drifter", "name": "Drifter", "model": "young_drifter_s3_talking", "seed": 765, "dials": {"nerve": 0.4, "nosy": 0.6, "duty": 0.2}, "shirt": [0.62, 0.62, 0.56], "vest": [0, 0, 0, 0], "home": "hotel",
      "day": [
@@ -180,7 +180,7 @@
        {"from": 15.0, "do": "lean", "round": [{"at": "hotel_steps", "do": "lean", "stay": [100, 180]}, {"at": "saloon_porch", "do": "lean", "stay": [40, 90]}]},
        {"from": 16.5, "do": "lean", "round": [{"at": "saloon_porch2", "do": "lean", "stay": [90, 200]}, {"at": "saloon_walk", "do": "stand", "stay": [40, 90]}, {"in": "hotel", "do": "home", "stay": [40, 90]}]},
        {"from": 18.0, "in": "hotel", "do": "supper"},
-       {"from": 19.6, "at": "card_e", "do": "play"}],
+       {"from": 19.25, "at": "card_e", "do": "play"}],
      "_doc": "Across the card table from Earl. From the night after No Law's (#1427) the miner sits south and the loudmouth in Earl's west chair; the north chair stays free for Harlan."},
     {"id": "fiddler", "name": "Fiddler", "model": "oldtimer_factory", "seed": 799, "dials": {"nerve": 0.4, "nosy": 0.5, "duty": 0.2}, "shirt": [0.72, 0.66, 0.52], "vest": [0.32, 0.22, 0.16], "home": "saloon", "plays": "fiddle",
      "day": {
@@ -762,6 +762,6 @@
     ],
     "unseen_m": 30.0,
     "sheriff_from": 7.5,
-    "earl_death_doctor": "Earl, the card player. Shot by Cody at the saloon's card table, the night after the sheriff was shot; a room full of witnesses, and nobody stopped him. Dead on the way to the doctor's; laid out in his front room overnight, then at the undertaker's.", "earl_death": "Earl, the card player. Shot through the head by Cody at the saloon's card table, the night after the sheriff was shot; a room full of witnesses, and nobody stopped him. Laid out at the undertaker's."
+    "earl_death_doctor": "Earl, the card player. Shot by Cody at the saloon's card table, the night after the sheriff was shot; a room full of witnesses, and nobody stopped him. Dead on the way to the doctor's; laid out in his front room overnight, then at the undertaker's.", "earl_death_front_room": "Earl, the card player. Shot by Cody at the saloon's card table, the night after the sheriff was shot; a room full of witnesses, and nobody stopped him. Died in the doctor's front room; laid out there overnight, then at the undertaker's.", "_earl_death_front_room": "PROPOSED (#1944): the doctor's line with where he died put right; the others unchanged.", "earl_death": "Earl, the card player. Shot through the head by Cody at the saloon's card table, the night after the sheriff was shot; a room full of witnesses, and nobody stopped him. Laid out at the undertaker's."
   }
 }

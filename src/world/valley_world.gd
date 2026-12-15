@@ -328,6 +328,7 @@ func _start_act(a: Dictionary, opts: Dictionary) -> void:
 func _load_pending() -> void:
 	var d := SaveGame.pending
 	SaveGame.pending = {}
+	SaveGame.coming_in = true
 	ContinueCard.done = true
 	var cover := CanvasLayer.new()
 	cover.layer = 96
@@ -344,6 +345,7 @@ func _load_pending() -> void:
 	for i in LOAD_AFTER_FRAMES:
 		await get_tree().physics_frame
 	var report := SaveGame.apply(get_tree(), d)
+	SaveGame.coming_in = false
 	report["day"] = int((d.get("clock", {}) as Dictionary).get("day", 0))
 	SaveGame.last_load = report
 	if not (report.missed as Array).is_empty():

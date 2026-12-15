@@ -29,6 +29,8 @@ static var loading := false
 ## A save to put on the valley as it's next built (#1148: Continue, the bridge's `load`): set by
 ## `load_slot`, taken by ValleyWorld once its folk are in (`ValleyWorld._load_pending`).
 static var pending := {}
+## True from a load's valley built till its save's on it (ValleyWorld._load_pending: the frames before `apply`).
+static var coming_in := false
 ## The last load's `apply` report ({missed, ms}) and the slot it came from, for the bridge and tests.
 static var last_load := {}
 
@@ -37,6 +39,12 @@ static var last_load := {}
 ## statics cleared and the story put back as the save had it (a load is a retry's shape: the story
 ## restored, never wiped), the scene reloaded, the rest applied once the fresh valley's in. False
 ## (and `last_error`) if there's no save to load.
+## A load under way: the story's put back, its clock and world not yet (#1944: the notebook cued Doc's with
+## "Day 1, noon by the watch" beside the save's day 2 for a few seconds after Continue).
+static func load_waits() -> bool:
+	return not pending.is_empty() or coming_in or loading
+
+
 static func load_slot(tree: SceneTree, slot := "slot1") -> bool:
 	var d := read(slot)
 	if d.is_empty():

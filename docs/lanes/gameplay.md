@@ -46,7 +46,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Day 1's supply run** (#1850; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`; LAYOUT "src/people"):
   the sheriff's ask on the cot (#1874 C), the foreman's man and the editor come up to you; E at Hollis (on the book,
   he comes to his counter) and Hiram; the barber's knock and bath (an hour, `PlayerSleep.pass_time`); Z sat lets the
-  day go to 19:30; the notebook's list struck by `run.*`. Lines PROPOSED. Open: no pad button for Z; stand-in men.
+  day go to 19:30; the notebook's list struck by `run.*`; a man's talk beats a horse's E (#1944). Lines PROPOSED. Open: no pad button for Z; stand-in men.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323): render CPU ~7 at Sean's; caps wait on #1783.
 
@@ -64,6 +64,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   recordings. Trap: the bridge's `wait` counts frames, not game time.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
+  #1944: `next_by`; the rescue held by `nolaw.carry`/`nolaw.up`; nothing written while `SaveGame.load_waits()`.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
@@ -75,6 +76,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. Stairs: #1733; warm-up: #1624.
 - **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold; `-- --no-warmup` for bridge runs here.
+- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`.
+- **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 
