@@ -58,9 +58,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). #1936: weight (`thud_mult`, `push_dip`, `stop_dip`, `lateral_carry`, `step_up_dip`, `slope_nod`), 8 footstep takes + scuff/cloth/leather, B's arms refined (A walking, B sprinting), C's sprint 35% nearer the walk. Open: Sean's eye on films 3 A/B/C and a jog key. Trap: two GPU films a run (the 130 min limit).
 - **Doors** (#1883; `Doors`, `DoorLeaf`, `PlayerDoors`, `config/doors.json`; LAYOUT "src/structures"): every valley
   leaf swings, latched or locked by hours, saved; E opens/shuts. Open: the jail's cage doors; keys can't be taken.
-- **Kicking doors in** (#1882, #1914, #1921; `DoorKick`, `WoodFracture`, `DoorSounds`, `WoodChips`; `doors.json` "kick"):
-  kick 1 rattles, then a crack that grows; only the hold breaks; any wood cracks (`WoodFracture.takes`). Open: Sean's
-  recordings. Trap: the bridge's `wait` counts frames, not game time.
+- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`; `doors.json` "kick"): a slow, heavy beat;
+  one crack that grows; only the hold breaks; any wood cracks; a dressed board split through tears its baize. Open: the
+  recordings; a man thrown on a valley card table: no crack below ~4.3 m/s, smashed above. Trap: `wait` counts frames.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
