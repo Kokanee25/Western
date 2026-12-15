@@ -26,7 +26,7 @@ const HELP := {
 	"loco_preset": "loco_preset NAME -> a locomotion experiment's dials (experiments/locomotion/presets/NAME.json: player, loco) for this run (#1961)",
 	"loco_at": "loco_at -> where you are, your speed and your steps now (a film's route checked, #1961)",
 	"loco": "loco [DIAL VALUE] -> a locomotion dial (config/locomotion.tres, e.g. arms_jog 0) set for this run; no words: every dial",
-	"tend": "tend [PERSON] [SECONDS] -> press on a man's wound: crouch by him, look at where he bleeds and hold E (default 4 s; the nearest bleeding man within 3 m with none named). Answers his bleeding before and after",
+	"tend": "tend [PERSON] [SECONDS] -> press on a man's wound: crouch by him, look at where he bleeds worst and hold E (default 4 s; the nearest bleeding man within 3 m with none named). Answers his bleeding before and after",
 	"release": "release [ACTION] -> let go of a held action (all of them with none named)",
 	"shoot": "shoot [N] -> cock and fire the gun in hand N times (as the keys do)",
 	"weapon": "weapon revolver|shotgun|rifle|dynamite|bucket|plunger|none -> take that out (none: put it away)",
@@ -45,7 +45,7 @@ const HELP := {
 	"preset": "preset FILE -> apply a look preset (JSON)",
 	"spawn": "spawn outlaw|townsman X Y Z [YAW] -> a person there",
 	"fall": "fall X Y Z [SPEED] [YAW] -> a man limp, lying flat there (his length along YAW), thrown down at SPEED m/s (3.5): a man falling onto something (#1921)",
-	"cracks": "cracks X Y Z [R] -> the wood within R m (0.8) that's cracked: each member's cracks, split its length or not, its dress torn; the structures there; the card tables near, broken or not (#1954)",
+	"cracks": "cracks X Y Z [R] -> the wood within R m (0.8) that's cracked: each member's cracks, split its length or not, its dress torn; the structures there; the card tables near, broken or not (#1954), and the chairs within R + 0.5 (#1962)",
 	"gang": "gang -> the three riders come in from the west on their day",
 	"fight": "fight [NAME] -> the gang (or one man) turn on you, as if you'd shot at them",
 	"dynamite": "dynamite X Y Z [FUSE] [STICKS] -> a lit stick there (a bundle of STICKS)",
@@ -736,9 +736,18 @@ func _cmd_tend(a: Array) -> Dictionary:
 					man = h
 	if man == null:
 		return {"ok": false, "error": "tend [PERSON] [SECONDS]: nobody bleeding within 3 m"}
+	# His worst outside bleed (#1966: the first one was pressed, a hand, while his thigh bled him out).
 	var part := &"abdomen"
-	if not man.physiology.bleeds.is_empty():
-		part = StringName(man.physiology.bleeds[0].get("segment", part))
+	var ph := man.physiology
+	var worst: Dictionary = {}
+	for b: Dictionary in ph.bleeds:
+		if b.get("kind", &"ooze") != &"internal" and not b.get(&"bandaged", false) \
+				and (worst.is_empty() or ph.bleed_rate(b) > ph.bleed_rate(worst)):
+			worst = b
+	if worst.is_empty() and not ph.bleeds.is_empty():
+		worst = ph.bleeds[0]
+	if not worst.is_empty():
+		part = StringName(worst.get("segment", part))
 	if not man.parts.has(part):
 		part = &"pelvis"
 	if not player.is_crouching:
@@ -1128,17 +1137,19 @@ func _cmd_cracks(a: Array) -> Dictionary:
 	for m: StructureMember in found:
 		var sp := m.get_parent() as Node3D
 		names[String(m.member_id).get_slice("/", 0)] = _arr(sp.global_position) if sp else []
-	for t in get_tree().root.find_children("*CardTable*", "KitProp", true, false):
+	var chairs := {}
+	for t in get_tree().root.find_children("*", "KitProp", true, false):
 		var kp := t as KitProp
-		if kp.global_position.distance_to(at) < radius + 2.0:
+		var table := String(kp.name).contains("CardTable")
+		if (table or String(kp.name).contains("Chair")) and kp.global_position.distance_to(at) < radius + (2.0 if table else 0.5):
 			var broken := 0
 			var cr := 0
 			for m: StructureMember in kp.members.values():
 				broken += int(m.broken)
 				cr += int(WoodFracture.cracked(m))
-			others[String(kp.name)] = {"at": _arr(kp.global_position), "yaw": snappedf(rad_to_deg(kp.global_rotation.y), 0.1), "loose": kp.loose,
+			(others if table else chairs)[String(kp.name)] = {"at": _arr(kp.global_position), "yaw": snappedf(rad_to_deg(kp.global_rotation.y), 0.1), "loose": kp.loose,
 					"broken": broken, "cracked": cr}
-	return {"cracked": out, "near": found.size(), "of": names, "tables": others}
+	return {"cracked": out, "near": found.size(), "of": names, "tables": others, "chairs": chairs}
 
 
 var _moment: Moment
@@ -1917,6 +1928,8 @@ func _player_state() -> Dictionary:
 		out["seat"] = player.seat.report()
 	if player.carry:
 		out["carry"] = player.carry.report()
+	if player.give_way:
+		out["give_way"] = player.give_way.describe()  # #1939: men stepping aside, contact, counts
 	if player.knock:
 		out["knock"] = player.knock.report()
 		out["sleep"] = player.sleep.report()

@@ -64,6 +64,8 @@ var carry: PlayerCarry
 var knock: PlayerKnock
 ## A hand on a door (#1883, PlayerDoors).
 var doors: PlayerDoors
+## Never stuck behind a man (#1939, PlayerGiveWay): they give way, you squeeze past, a gentle push.
+var give_way: PlayerGiveWay
 ## Sleeping in a bed: the night passes and the game is saved (E at a bed; #1148).
 var sleep: PlayerSleep
 ## Harlan's notebook and watch (J; #1847).
@@ -313,6 +315,10 @@ func _arm() -> void:
 	doors.name = "Doors"
 	doors.player = self
 	add_child(doors)
+	give_way = PlayerGiveWay.new()
+	give_way.name = "GiveWay"
+	give_way.player = self
+	add_child(give_way)
 	notebook = Notebook.new()
 	notebook.name = "Notebook"
 	notebook.player = self
@@ -582,6 +588,8 @@ func _physics_step(delta: float) -> void:
 	wish.y = 0.0
 	if drink:
 		wish = drink.weave(wish)  # drunk, your walk weaves (#1292)
+	if give_way:
+		wish = give_way.steer(wish, delta)  # round a man in your way, not stopped dead by him (#1939)
 	speed *= move_factor * burden * (shove.pace() if shove else 1.0) * (carry.pace(wish) if carry else 1.0)
 	var target := Vector2(wish.x, wish.z) * speed
 
@@ -604,6 +612,7 @@ func _physics_step(delta: float) -> void:
 	else:
 		velocity.y -= tuning.gravity * delta
 	var falling := -velocity.y
+	var walked := Vector3(velocity.x, 0.0, velocity.z)
 	_wade()
 	if on_floor and _step_up(delta):
 		# Up onto the step and this frame's way along it; the slide only settles him there.
@@ -613,6 +622,7 @@ func _physics_step(delta: float) -> void:
 		velocity = keep
 	else:
 		move_and_slide()
+	_push_light(walked)
 	velocity -= shoved
 	_stoop(wish)
 	if not on_floor and is_on_floor() and wounds:
@@ -693,6 +703,21 @@ func _shove_aside(rb: RigidBody3D, shape: int, way: Vector3) -> void:
 		return  # (held by something else: a prop's own; it stays let through, unpushed)
 	rb.sleeping = false
 	rb.apply_central_impulse(dir * (want - has) * rb.mass)
+
+
+## On your feet, walking into a light loose piece (rubble no heavier than `wade_max_kg`: a chair a man fell
+## on and knocked over) pushes it on ahead of you, as your shin would, never through you; what's underfoot
+## you stand on. (#1962's CI: a fallen chair by saloon B's open stair held you and Earl on your shoulder
+## there for a minute and more: a CharacterBody3D stops at a rigid body as at a wall.)
+func _push_light(way: Vector3) -> void:
+	if is_crawling or way.length() < 0.1:
+		return
+	for k in get_slide_collision_count():
+		var col := get_slide_collision(k)
+		var rb := col.get_collider() as RigidBody3D
+		if rb == null or rb.mass > tuning.wade_max_kg or not rb.is_in_group(&"rubble") or absf(col.get_normal().y) > 0.5:
+			continue
+		_shove_aside(rb, col.get_collider_shape_index(), way)
 
 
 ## Is this piece let through you now (`_wade`)?

@@ -19,14 +19,16 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The scripts' lines (#1060):** callbacks gated on facts. Left: `docs/scripts/CHANGES.md` (parts 8-9 wait on #1385).
 - **The direction pass** (#1874, `docs/scripts/direction.md`, Script OK #1915): every beat's line in its owner, said
   again on a stall (`Stalls`, `Act.again`); the town's word (`TownDirection`: the foreman's man at dusk, the doctor at
-  sundown, the barkeep closing). #1850's DayOne owns 1.8-1.9 and the errands. Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
+  sundown, the barkeep closing). Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`); a quit man's
   death is kept (#1865). **The arrest** (#1876, `test_no_justice_arrest.gd`): bound in the storeroom Kett's led out
   (`store_way`, `OutlawBrain.lead_through`); taken, the walk to the gang's picket line (`horses`), then the ride's card;
   Joe dressed gets up `joe_up_s` on (`Physiology.brace`). #1953 (`test_no_justice_after.gd`): prompts pinned (`Act.prompt`),
-  G named per man, never quiet over `quiet_s`. Open: C8 (fight hard); Kett on a horse and in a cell are cards; the
-  ride's card doesn't run Kett's wounds on; words PROPOSED.
+  G named per man, never quiet over `quiet_s`. #1957/#1966 (`test_no_justice_leftovers.gd`, `_loose_ends`): wounds run on
+  over the ride; Kett bleeding is bound by E held at his worst wound anywhere on the walk (carried: "set him down"); the card by a horse.
+  #1975 (`test_no_justice_fight_leftovers.gd`): "quiet" held by any man up and not out (`still_up_in_it`: men who lost
+  you stand down CALM, armed); `kett_behind` at the horses; a hint once a showing. Open: C8 (fight hard); Kett on a horse and in a cell are cards; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -56,12 +58,17 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   with Esc's "Test keys" box (#1873, `Controls.debug_keys`). A line's floor: `PlayerWounds.floor_s`. Open: pad layout.
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`): per gun. **Locomotion** (#1911, #1927;
   `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers; 1-5 first pass (head contact path, stop on a foot
-  or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). #1936: weight (`thud_mult`, `push_dip`, `stop_dip`, `lateral_carry`, `step_up_dip`, `slope_nod`), 8 footstep takes + scuff/cloth/leather, B's arms refined (A walking, B sprinting), C's sprint 35% nearer the walk. Open: Sean's eye on films 3 A/B/C and a jog key. Trap: two GPU films a run (the 130 min limit).
+  or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). #1936: weight dials, 8 footstep takes, B's arms. Open: Sean's eye on films 3 A/B/C and a jog key. Trap: two GPU films a run (the 130 min limit).
+- **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"): men stood in your
+  path step aside (a doorway: back out), you squeeze round a man at 0.6 pace, a held-forward nudge (no `shove` deed;
+  the third in 90 s `rude`). Open: a walking man isn't stopped for you; numbers and grumbles PROPOSED.
 - **Doors** (#1883; `Doors`, `DoorLeaf`, `PlayerDoors`, `config/doors.json`; LAYOUT "src/structures"): every valley
   leaf swings, latched or locked by hours, saved; E opens/shuts. Open: the jail's cage doors; keys can't be taken.
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`; `doors.json` "kick"): a slow, heavy beat;
   one crack that grows; only the hold breaks; any wood cracks; a dressed board split through tears its baize. Open: the
-  recordings; a man thrown on a valley card table: no crack below ~4.3 m/s, smashed above. Trap: `wait` counts frames.
+  recordings. Trap: `wait` counts frames.
+- **Falling on furniture** (#1962; `KitProp.take_landing`, `test_fall_on_furniture`): by how hard he lands (chair breaks
+  by ~4 m/s; card table cracks, splits and tears ~3, smashes 4.5+). Trap: Jolt's contact impulses read ~2x.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   #1944: `next_by`; the rescue held by `nolaw.carry`/`nolaw.up`; nothing written while `SaveGame.load_waits()`.
@@ -69,15 +76,13 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
-  No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor). Payday Night: `SpecBuilding.saw_girder()` with the dancers' weight on the dance floor's boards.
+  No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor).
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. Stairs: #1733; warm-up: #1624.
 - **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold; `-- --no-warmup` for bridge runs here.
-- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`.
-- **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 
@@ -86,9 +91,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   the GPU pod, ~$0.10 a run; Sean wants a few acts a night, not set up. Trap: GPU renders queue behind main's builds.
 - **The valley's people tests** (#925): odds by starts shifted a few frames (#1248); CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, shuffled suite, saloon B's gate (#1667, #1867: `yardstick.gd`);
-  red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a `route_to_point` in a tick goes
-  stepped (`step_shared`); the Windows smoke unpacks with `7z` (#1815); the soak's "held" is `StructureMember.held_nodes()` (#924: members
-  at rest hold none since #1262); a Kid stuck leaving ~74:00 is a rare unreproduced flake (#924).
+  red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
+  (`step_shared`); the Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
+  a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
 - **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) pushes only with `PR_BOT_TOKEN`.
 
 ## Traps

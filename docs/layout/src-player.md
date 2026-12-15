@@ -106,6 +106,15 @@
   `pace()`/`slipped()` slow you after a kick or a slip on a stair. `landed` (and `last`) report each
   one; the lab and tests set `wants`. Lab: the ragdoll lab's group O via `experiments/kick_shove/`
   (`run.py` 20 seeds, `tally.py`, `fp_view.gd` first-person frames).
+- `PlayerGiveWay` (`player_give_way.gd`, `config/give_way.json`; #1939): never stuck behind a man. A man stood in
+  your path (`see_m`, `lane_m`) steps aside after his reaction (slower drunk, busy, hemmed in; a hostile one never), to
+  his side, the other, a diagonal back, or straight back out of a doorway (`_spot`, `room()` casts his walk's sweep);
+  `HumanBody.give_way_hold` holds his own walk till you're by (a man walking on his way is never held). Pressed
+  into a man, `steer()` turns your walk round him at `squeeze_pace` (a brush: his look, `cloth_*`, a bump); no
+  headway for `nudge_after_s`, `nudge()` (take_push, a stagger; not V's shove, no `shove` deed) and his grumble
+  (TownBarks `give_way.nudge`/`give_way.rude`); the `rude_after`-th in `rude_window_s` is a `rude` deed and the
+  regard's `manners_jostle`. Meta on a man: `hostile`, `drunk`, `busy`, `no_give_way`. Tests `test_give_way.gd`
+  (Doc in his doorway, a packed saloon B door to bar).
 
 Even steps (#643): `tests/test_walk_steps.gd` walks 30 steps down Main Street headless (each step's
 length to `user://walk_steps.csv`; none over 1.15x the median, no tick's travel over 1.15x). A

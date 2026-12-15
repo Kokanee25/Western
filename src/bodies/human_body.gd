@@ -2661,11 +2661,18 @@ func _rebuild_rig() -> void:
 	set_process(false)
 
 
+## Stepping aside for the player (PlayerGiveWay, #1939): while held, only its own walk (`give_way_go`) moves him.
+var give_way_hold := false
+var give_way_go := false
+
+
 ## Walk (or run, or crawl) towards a point on the ground, this tick. Stops short of walls and
 ## people; slides along them; climbs a step up to a boardwalk. Returns true on arrival.
 func walk_to(target: Vector3, speed: float, delta: float, facing := true) -> bool:
 	if limp or rising or (stumbling > 0.0 and not _stumble.get("steering", false)):
 		return false
+	if give_way_hold and not give_way_go:
+		return false  # stepped aside for the player (PlayerGiveWay, #1939): his own walk waits till he's by
 	if not SceneHold.live.is_empty():
 		target = SceneHold.steer(self, target)  # a scene's quiet zone: off its marks, chairs, actors (#1050)
 	var to := target - global_position
@@ -2799,10 +2806,14 @@ func drag_toward(holder: Vector3, delta: float) -> void:
 
 ## Move by `motion` (flat), stopping at and sliding along whatever's in the way. Motion under
 ## `least` (m) isn't cast (a played clip's slow path is cast down to a hundredth of a mm, #1704).
+## His walk's sweep: a ball this big (m) at his middle (#924: a brain asking where he can step asks with it).
+const WALK_RADIUS := 0.26
+
+
 func _slide(motion: Vector3, least := 0.0005) -> Vector3:
 	var space := World.space(self)
 	var shape := SphereShape3D.new()
-	shape.radius = 0.26
+	shape.radius = WALK_RADIUS
 	var exclude: Array[RID] = []
 	if _blocker and is_instance_valid(_blocker):
 		exclude.append(_blocker.get_rid())

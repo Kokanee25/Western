@@ -944,6 +944,136 @@ func take_blow(m: StructureMember, at: Vector3, impulse: Vector3, blow_mass := 8
 	return result
 
 
+## A man landing on top of it (BodyImpacts._kit_land, #1962): `on` the members he came down on, each
+## with the impulse it took from him; `joules` the work of stopping him on it so far this landing
+## (summed over the stop, his weight behind every part on it); `impulse` all it took (N·s, down),
+## bearing at `at` (world); `him` kg. Unlike a knock (`take_blow`) it can't move off under him: the floor
+## holds it. So what stopping him costs goes into his flesh and its wood, through the members he's on and down every tier of what carries them to the floor
+## (`load_path`). The member furthest past what its wood takes (`toughness_of`) breaks, and he goes
+## on through; once he's still on it (`settled`), what it took short of that stays as cracks along the
+## grain, a board split its length (WoodFracture.blow: the card table's top board split, its baize
+## torn over it, #1954). His weight and its bearing outside its feet, it goes over under him. Returns
+## {result: &"broke" | &"moved" | &"held", member: what broke, held: the share of the stop it really
+## took (its wood's over what it was given: the rest goes back to him)}. Its wood's share of the work is
+## TimberTuning.body_land_wood_share (a body's soft; a boot's is `blow_wood_share`).
+func take_landing(on: Dictionary, at: Vector3, joules: float, impulse: Vector3, him := 75.0, settled := false) -> Dictionary:
+	var out := {"result": &"held", "member": null, "held": 1.0}
+	if loose or joules <= 0.0:
+		return out
+	wake()
+	var to_wood := joules * tuning.body_land_wood_share
+	var load := load_path(on, at)
+	var worst: StructureMember = null
+	var most := 0.0
+	for m: StructureMember in load:
+		var r := to_wood * float(load[m]) / maxf(toughness_of(m), 1e-3)
+		if r > most:
+			most = r
+			worst = m
+	if most > 1.0 and worst != null:
+		# (Pushed down and out from under him, at the speed he's still coming at.)
+		var v_down := impulse.length() / maxf(him, 1.0)
+		var out_dir := worst.global_position - at
+		out_dir.y = 0.0
+		break_member(worst, (Vector3.DOWN + out_dir.normalized() * 0.5) * minf(v_down, 4.0))
+		out.result = &"broke"
+		out.member = worst
+		out.held = 1.0 / most
+		return out
+	if settled:
+		for m: StructureMember in load:
+			if m.broken:
+				continue
+			# A board he came down on splits along its grain long before it breaks across (`board_cleave`).
+			var cap := toughness_of(m)
+			if on.has(m) and _lies_flat(m):
+				cap *= tuning.board_cleave
+			WoodFracture.blow(m, _nearest_on(m, at), Vector3.DOWN, minf(to_wood * float(load[m]), cap * LAND_MOST), cap)
+		return out
+	# Over its edge: his weight so far (what it took from him) and its own, over the stop, bear outside
+	# its feet.
+	var hull := footprint()
+	if hull.size() < 3 or hung():
+		return out
+	var kg := mass()
+	var cw := centre_of_weight()
+	var its := kg * 9.81 * LAND_STILL_ITS
+	var la := to_local(at)
+	var c := (Vector2(la.x, la.z) * impulse.length() + Vector2(cw.x, cw.z) * its) / maxf(impulse.length() + its, 1e-3)
+	if not PropKit.inside(hull, c):
+		go_loose()
+		out.result = &"moved"
+	return out
+
+
+## The most of a member's capacity a landing that didn't break it cracks it by (a split board is split).
+const LAND_MOST := 1.2
+## How long its own weight counts against his, bearing outside its feet (s: about a landing's stop).
+const LAND_STILL_ITS := 0.15
+
+
+## What carries the members he landed on (`on`: member -> the impulse it took) down to the floor
+## (#1962): member -> its share of his load. Those he's on share it by what each took; each passes its
+## share on to what it rests on, shared by nearness to `at` (world, in plan: 1 / (distance +
+## LOAD_NEAR)), and so on down to what stands on the floor: each tier carries the whole of it (the
+## same force goes down through every tier).
+const LOAD_NEAR := 0.15
+
+
+func load_path(on: Dictionary, at: Vector3) -> Dictionary:
+	var total := 0.0
+	var tier := {}
+	for m: Variant in on:
+		if is_instance_valid(m) and not (m as StructureMember).broken and members.has((m as StructureMember).member_id):
+			tier[m] = float(on[m])
+			total += float(on[m])
+	var load := {}
+	if total <= 0.0:
+		return load
+	for m: Variant in tier:
+		tier[m] = float(tier[m]) / total
+		load[m] = tier[m]
+	for depth in 5:
+		var next := {}
+		for t: StructureMember in tier:
+			if t.grounded:
+				continue
+			var under: Array[StructureMember] = []
+			var w: Array[float] = []
+			var sum := 0.0
+			for id: StringName in t.supported_by:
+				var o := get_member(id)
+				if o == null or o.broken:
+					continue
+				var p := _nearest_on(o, at)
+				var k := 1.0 / (Vector2(p.x - at.x, p.z - at.z).length() + LOAD_NEAR)
+				under.append(o)
+				w.append(k)
+				sum += k
+			for i in under.size():
+				next[under[i]] = float(next.get(under[i], 0.0)) + float(tier[t]) * w[i] / sum
+		if next.is_empty():
+			break
+		for o: StructureMember in next:
+			load[o] = float(load.get(o, 0.0)) + float(next[o])
+		tier = next
+	return load
+
+
+## A board lying flat (its thin way up): a tabletop's, a seat; not a chair's back or its posts.
+static func _lies_flat(m: StructureMember) -> bool:
+	if not WoodFracture.board(m):
+		return false
+	var thin := m.global_basis[WoodFracture.frame(m.size).z]
+	return absf(thin.normalized().y) > 0.7
+
+
+## The point of `m`'s box nearest `at` (world).
+static func _nearest_on(m: StructureMember, at: Vector3) -> Vector3:
+	var box := m.world_aabb()
+	return at.clamp(box.position, box.end)
+
+
 ## A blow of `up` N·s straight up at `at` (world), from something of `blow_mass` kg: does it lift
 ## it over its far feet? It turns about the edge of its footprint furthest from the blow (its centre's
 ## side), as a rigid body (I about that edge ~ M (a² + h²), a little more for its spread), and goes

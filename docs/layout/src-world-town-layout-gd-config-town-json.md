@@ -91,7 +91,7 @@
   its own. **`ValleyMarkers`** (`valley_markers.gd`, ValleyWorld's child `Markers`; `-- --no-markers`
   leaves it and the marks out): a solid block for each building volume (lots of kind `building` from
   the fronts back by their `depth`, extras with a size, places with a `block`; LOT_H 6 m), a post and
-  a Label3D name for every place, ford and bridge (one MultiMesh; hidden in play, `--posts` shows them, #1873),
+  a Label3D name for every place, ford and bridge (one MultiMesh; the grey box's marks, up by default, `--no-posts` takes them down),
   `ford_water` (`ValleyFordWater`: shallow water in Salt Creek's bed 45 m each side of its fords), Bridge A (`RoadBridge.spanning`,
   two spans on a log crib: `cribs_at`) and the town bridge; `places` (Waypoints: every place, bridge,
   viewpoint and town lot by id, stepped out of any block) is what the dev bridge's `goto`/`look`/`read
@@ -110,7 +110,7 @@
   `main@x`, each door (the lot's id) and `<id>_steps`, each passage's mouth (its id) and
   `<id>_back`, `back@x`, `rear@x`, `ns@z`, `creek@x`, split where long or the ground rises over
   0.3 m (`a>b~k`); a viewpoint on a walk is linked to its door. `ValleyMarkers.surface(x, z)`: a
-  walk's planks or the ground. `tests/test_valley_town.gd` walks every door and passage.
+  walk's planks or the ground. `tests/test_valley_town.gd` walks every door and passage. A walled yard's gates (a spec's `yard_walls`, the jail's, #1957): `ValleyWorld._add_yard_ways` adds `<lot>_gate<k>_out`/`_in` and `<lot>_yard`, the out joined to the nearest place within 16 m.
 - **Main Street dressed** (#1304, art's): `ValleyStreetDressing` (`src/art/valley_street_dressing.gd`,
   ValleyWorld's `MainStreetDressing`, made after RideThere; `-- --no-street-dress` leaves it out) from
   `config/valley_street.json` (its own file: an edit to valley.json means re-baking the heights and ground

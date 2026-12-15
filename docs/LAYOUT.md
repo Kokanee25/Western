@@ -8,6 +8,7 @@ means a section of this index (its file).
 
 ## Sections (one file each; read the one you need)
 
+- [How we work (CLAUDE.md's detail: lanes, merging, issues, handover, models, helper agents, commands)](layout/how-we-work.md)
 - [The dev bridge](layout/the-dev-bridge.md)
 - [The playtest](layout/the-playtest.md)
 - [The tour video and the playthroughs](layout/the-tour-video.md)

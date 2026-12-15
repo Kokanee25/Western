@@ -154,7 +154,7 @@ func test_bound_in_the_storeroom_he_follows_you_out_the_front() -> void:
 	check(_shown_has("horses on the picket line"), "the prompt says where (%s)" % [shown.slice(-4)])
 	# Down to the picket line, Kett along behind: the ride's card.
 	var line_at := m.horses_near(p.global_position)
-	var near := line_at + (p.global_position - line_at).normalized() * 3.0
+	var near := line_at + (p.global_position - line_at).normalized() * 1.8  # (#1966: by a horse)
 	near.y = NoJusticeHideout._ground(near.x, near.z)
 	await _walk([near])
 	var rode := await wait_until(func() -> bool: return m.state in [&"ride", &"jail"], 60 * 30)

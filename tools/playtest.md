@@ -14,6 +14,11 @@ one line of JSON; screenshots are PNG files you can open and look at. The game r
 slowly drawn (about one frame a second here), so a screenshot shows what's on screen at that
 moment.
 
+> **For the session that starts a playtest or a critic** (Sean, 2026-12-15, #1976): run one only at a
+> milestone, when a chunk of gameplay is finished, not after every fix; one critic round, a second only if
+> the first fails. Brief it tightly: this file, the build (or the mission and beat) and the question, never
+> the session's whole context. The player below needn't read this note.
+
 ## Starting and stopping
 
 ```sh
@@ -101,6 +106,8 @@ man who's given up) and *outside* (Kett killed in the fight, before the shack's 
 (hold E by his wound) gets him up, and the cabin waits for him.
 
 ## The mission critic: playing blind on the GPU pod (#1853)
+
+(Run once a mission or chunk is finished, one round, a second only if the first fails: the note at the top, #1976.)
 
 When you're told you're the **critic**, you play a mission the way a first-time player does, on a real
 graphics card, and the report is what a player would feel. You were given only "You've started a new

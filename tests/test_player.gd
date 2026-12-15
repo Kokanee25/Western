@@ -337,6 +337,26 @@ func _piece(kg: float, size: Vector3, at: Vector3, basis := Basis()) -> RigidBod
 	return rb
 
 
+## On your feet, a fallen chair in your way (#1962's CI: one by saloon B's stair foot held you and Earl on
+## your shoulder there a minute and more): walking into it pushes it on ahead of you. A heavy piece holds.
+func test_walking_into_a_fallen_chair_pushes_it_on() -> void:
+	var at := player.global_position
+	var chair := _piece(5.0, Vector3(0.44, 0.45, 0.42), at + Vector3(0, 0.23, -1.2), Basis())
+	var safe := _piece(60.0, Vector3(0.6, 0.9, 0.6), at + Vector3(3.0, 0.45, -1.2), Basis())
+	await physics_frames(10)
+	Input.action_press(&"move_forward")
+	await physics_frames(120)
+	Input.action_release(&"move_forward")
+	check(player.global_position.z < at.z - 1.5, "you walk on through where it stood (z %.2f)" % (player.global_position.z - at.z))
+	check(chair.global_position.z < at.z - 1.5, "pushing it on ahead of you (z %.2f)" % (chair.global_position.z - at.z))
+	player.global_position = at + Vector3(3.0, 0.0, 0.0)
+	await physics_frames(5)
+	Input.action_press(&"move_forward")
+	await physics_frames(90)
+	Input.action_release(&"move_forward")
+	check(safe.global_position.distance_to(at + Vector3(3.0, 0.45, -1.2)) < 0.05, "a 60 kg piece holds you")
+
+
 ## Down on your belly in a broken chair's pieces (#834): one lying in and on you doesn't shove you
 ## about (the engine moves a CharacterBody3D out of whatever's in it, and a chair's seat on a man
 ## downed by its going carried him half a metre with his own speed nil); you push it off you.

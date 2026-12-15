@@ -326,12 +326,51 @@ func _check() -> void:
 			tr = {"at": man.global_position, "since": _t}
 		elif _t - float(tr.since) > STUCK_SECONDS:
 			var step: Dictionary = b.agenda[0] if not b.agenda.is_empty() else {}
-			_problem("stuck", "%s hasn't moved a metre in %.0f s (%s, %s) at %s, going to %s; %s; route %s, brain %s" % [
+			_problem("stuck", "%s hasn't moved a metre in %.0f s (%s, %s) at %s, going to %s; %s; route %s, brain %s; %s" % [
 					man.person_id, _t - float(tr.since), OB.Mood.keys()[b.mood], step.get("do", OB.Tactic.keys()[b.tactic]),
 					_v(man.global_position), step.get("to", "?"), b.describe(), b._route.map(_v),
-					"on" if b.is_physics_processing() else "off"])
+					"on" if b.is_physics_processing() else "off",
+					_hemmed(man, b._route[0] if not b._route.is_empty() else man.global_position)])
 			tr = {"at": man.global_position, "since": _t}
 		_track[key] = tr
+
+
+## What a stuck man stands on and what's in his way (#924: Lyle stood on something 0.6 m above the
+## street, and the log said only where): the thing under his feet, and what a step's sweep (his walk's,
+## HumanBody._slide) meets toward his next point and to each side.
+func _hemmed(man: Node3D, toward: Vector3) -> String:
+	var LAYERS: Script = load("res://src/bodies/layers.gd")
+	var space := man.get_world_3d().direct_space_state
+	var p := man.global_position
+	var ex: Array[RID] = []
+	if man is CollisionObject3D:
+		ex.append((man as CollisionObject3D).get_rid())
+	var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.5, p + Vector3.DOWN * 1.0, LAYERS.STAND)
+	ray.exclude = ex
+	var under := space.intersect_ray(ray)
+	var out := "on %s" % (_describe(under.collider) if not under.is_empty() and under.collider is Node else "nothing")
+	var dir := toward - p
+	dir.y = 0.0
+	dir = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
+	var shape := SphereShape3D.new()
+	shape.radius = 0.26
+	for turn in [0.0, 90.0, 180.0, 270.0]:
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = shape
+		q.transform = Transform3D(Basis.IDENTITY, p + Vector3.UP * 0.75)
+		q.motion = dir.rotated(Vector3.UP, deg_to_rad(turn)) * 0.5
+		q.collision_mask = LAYERS.STAND | LAYERS.PEOPLE
+		q.exclude = ex
+		var frac := space.cast_motion(q)
+		if frac[0] >= 1.0:
+			out += "; %.0f deg clear" % turn
+			continue
+		q.transform.origin += q.motion * frac[1]
+		q.motion = Vector3.ZERO
+		var hit := space.get_rest_info(q)
+		var who: Object = instance_from_id(hit.collider_id) if not hit.is_empty() else null
+		out += "; %.0f deg %.2f m: %s" % [turn, frac[0] * 0.5, _describe(who) if who is Node else "?"]
+	return out
 
 
 static func _v(p: Vector3) -> String:
