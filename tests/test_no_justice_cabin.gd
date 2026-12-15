@@ -670,7 +670,7 @@ func test_the_door_prompt_says_where_the_door_is() -> void:
 	check(m.state == &"barred", "barred (%s)" % m.result())
 	check(m.on_the_front(p.global_position), "set up in front of the door")
 	var first := shown.filter(func(s: String) -> bool: return s.begins_with("The red shirt's barred"))
-	check(not first.is_empty() and "in the middle of the front" in first[0] and " m off" in first[0], "the first prompt says where (%s)" % [first])
+	check(not first.is_empty() and "in the middle of the north side" in first[0] and " m off" in first[0], "the first prompt says where (%s)" % [first])
 	check(not first.is_empty() and "ahead of you" in first[0], "set up facing it: ahead of you (%s)" % [first])
 	# Behind the shack, facing away from it: lost.
 	var back := m.shack.global_transform * Vector3(m.shack.width * 0.5, 0.0, m.hideout.shack_depth + 6.0)

@@ -115,7 +115,7 @@ timed (`--real`, `--sdfgi=on|off`, `--limit-ms=` for a real GPU) with the spikes
 `cues.gd` (`Cues`, #1630; `config/cues.json`, PROPOSED lines): the slice's cues, each once a game (the StoryState fact
 `cue.<id>`; `Cues.tell` a prompt, `Cues.mark` when a man says it): `funeral` (FolkDayBook._funeral_cue, from
 `from_h` on its day), `evening` (SheriffOnRoad, after day 1's end card: the doctor's word if seen, else a prompt),
-`law` (PlayerWounds._law_cue: a given-up man in reach or a drunk G would lead), `kick` (NoJusticeCabin: E at the
+`law` (PlayerWounds._law_cue: a given-up man in reach or a drunk G would lead; after it each new man given up in reach gets `BIND_LINE` once, and a bind is confirmed, `BOUND_LINE`, #1953), `kick` (NoJusticeCabin: E at the
 barred door before a kick), `horse` (SheriffOnRoad: near his horse, or him taken up; E at the horse with him carried
 takes him in; the horse has the meta `not_to_ride` till the scene ends, so RideThere leaves him be).
 `Cues.read_s(text)`: how long any line must stay up to be read (3 s and 0.33 s a word; #1847); `Cues.tell` holds at least that.
@@ -136,3 +136,5 @@ with its folk and the story running (`active`; tests `Notebook.forced`). Tests `
   (`pass_time`, no pad button yet) fades to dark and puts the clock to 19:30 (`EVENING_H`), refused at
   evening (never over the card table or the murder's hour) and as a sleep is (danger, a scene); no save. The
   barber's bath is the same pass, an hour, with lines shown over the dark (`during`, `last_line`).
+- The screen's lines (#1953, `PlayerWounds._show`): at most three; a pinned line (Act.prompt's story prompts, up their
+  `FaceSpeech.read_seconds` at least; a given-up man's words) is pushed off only by another pinned one, never by talk.

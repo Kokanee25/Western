@@ -86,7 +86,10 @@
     {"id": "fought", "needs": {"nojustice.hideout": "fought", "!nojustice.ending": true},
      "text": "The hideout's taken. Kett's barred in the line shack.",
      "next": "Get him out of there."},
-    {"id": "kett_done", "needs": {"nojustice.ending": "*"},
+    {"id": "kett_taken", "needs": {"nojustice.ending": "arrest", "!nojustice.over": true},
+     "text": "Kett's bound. Joe rides back with us.",
+     "next": "The jail on Main Street: walk him in and lock him up."},
+    {"id": "kett_done", "needs": {"nojustice.over": true},
      "text": "Done with Kett.",
      "next": "Home, and sleep."}
   ]

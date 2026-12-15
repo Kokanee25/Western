@@ -79,6 +79,8 @@
     "up": "The hideout's over the brow below you. Go up quiet.",
     "choose": "Creep in, or open fire.",
     "barred": "The red shirt's barred himself in the shack.",
+    "quit_dead": "{name}'s dead. He'd given up.",
+    "_quit_dead": "#1953: a man who gave up dies and Joe didn't see it (his quit_ line), you within quit_told_m (45): on the screen. PROPOSED.",
     "over_holed_up": "It's quiet out here. The red shirt's barred in the shack.",
     "over_dead": "It's quiet. The red shirt's dead.",
     "over_down": "It's quiet. The red shirt's down in the dirt, alive.",
