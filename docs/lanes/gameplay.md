@@ -76,6 +76,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
+- **The room walker** (#1849; `tools/room_walker.gd`, `walk_rooms.gd`, `walk_sheet.py`; `docs/walks/README.md`): every slice building walked by the player's own body from the street door; CI: `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it when a room is meant to change). Open: the jail's cells, the Silver Spike's stair, the undertaker's loft (#1849's Sean issue); stairs in #1752.
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. Stairs: #1733; warm-up: #1624.
 - **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold; `-- --no-warmup` for bridge runs here.
@@ -97,7 +98,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - A man down for no reason: log his `take_blow`s (#1364).
 - A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412, `--repeat=N`); #1568, #1676.
 - A test pressing E presses `interact`, never `shove` (V since #1868). A test placing you: mind E's reach (carry 1.4 m, knock 1.8 m); indoors use `floor_under`, never `ground` (the land under the floor, #1726).
-- A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.
+- A `-s` script names no game class at compile time (autoloads): `load()` them when it runs (tools/walk_rooms.gd), and GameQuit.
 - Never measure two games at once. `--deterministic` keeps the workers' merges off: threaded crashes need runs without it.
 - After merging main: `godot --headless --import` (a new class_name breaks every script). A `.gd` copy under `build/`
   takes over its `class_name`: keep backups outside the project.
