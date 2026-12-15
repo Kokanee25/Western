@@ -88,9 +88,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   the GPU pod, ~$0.10 a run; Sean wants a few acts a night, not set up. Trap: GPU renders queue behind main's builds.
 - **The valley's people tests** (#925): odds by starts shifted a few frames (#1248); CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, shuffled suite, saloon B's gate (#1667, #1867: `yardstick.gd`);
-  red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a `route_to_point` in a tick goes
-  stepped (`step_shared`); the Windows smoke unpacks with `7z` (#1815); the soak's "held" is `StructureMember.held_nodes()` (#924: members
-  at rest hold none since #1262); a Kid stuck leaving ~74:00 is a rare unreproduced flake (#924).
+  red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
+  (`step_shared`); the Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
+  a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
 - **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) pushes only with `PR_BOT_TOKEN`.
 
 ## Traps

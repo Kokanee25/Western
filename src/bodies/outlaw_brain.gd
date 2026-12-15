@@ -1432,7 +1432,8 @@ func _go_about(delta: float) -> void:
 			done = _walk_route(delta, walk_speed)
 			_ease_off(delta)
 		&"wait":
-			body.set_pose(&"stand")
+			# Resting (a leave that came to nothing, `_leave_failed`): sat on the ground a while.
+			body.set_pose(&"sit_ground" if step.get("rest", false) else &"stand")
 			if step.has("face"):
 				body.face(step.face)
 			done = _step_time >= float(step.get("seconds", 5.0))
@@ -1453,8 +1454,7 @@ func _go_about(delta: float) -> void:
 				# No way out from here, or stuck short of it (#562: freed where he stood, in a
 				# room or in the street): he stays, and works the way out again in a while.
 				body.set_pose(&"stand")
-				_step_started = false
-				_leave_retry = LEAVE_RETRY_S
+				_leave_failed()
 			elif _step_time < 0.0:
 				body.set_pose(&"stand")
 			_ease_off(delta)
@@ -1502,7 +1502,7 @@ func _begin_step(step: Dictionary) -> void:
 				_route = places.route(space, body.global_position, step.to, _exclude())
 		&"leave":
 			if places:
-				_route = places.route(space, body.global_position, &"west_edge", _exclude())
+				_route = _leave_way(space)
 		&"drink":
 			if step.get("first", true):
 				_say_again = _think.randf_range(1.0, 4.0)
@@ -1513,6 +1513,97 @@ const WAY_OUT_M := 3.0
 ## A man who couldn't get out looks for the way again after this long (s).
 const LEAVE_RETRY_S := 5.0
 var _leave_retry := 0.0
+
+
+## Leaves that came to nothing in a row (no nearer the road out than his best), and the nearest he's
+## been to it (m) since he set out: after LEAVE_TRIES he gives up for a while (`_leave_failed`).
+var _leave_tries := 0
+var _leave_best := INF
+const LEAVE_TRIES := 3
+## Given up leaving: sat down this long (s), then he tries again, afresh.
+const LEAVE_REST_S := 90.0
+## The step out of a spot where the way's blocked (m): far enough to clear what stopped him.
+const LEAVE_SIDESTEP_M := 1.6
+
+
+## The way to the road out. The first time, the town's way (Waypoints: straight to the nearest point he
+## can walk to, then along the links). After a try that came to nothing he goes another way: a step
+## to the side his walk can clear, the one most toward the road out, and the town's way on from there
+## (#924: Lyle stood 12 minutes behind something, his way out asked and walked into again every 9 s,
+## the same two points each time; the Kid, 61 s, the same way, Dec 10 and 13).
+func _leave_way(space: PhysicsDirectSpaceState3D) -> Array[Vector3]:
+	var from := body.global_position
+	if _leave_tries == 0 or not places.has(&"west_edge"):
+		return places.route(space, from, &"west_edge", _exclude())
+	var out := places.at(&"west_edge") - from
+	out.y = 0.0
+	var toward := out.normalized() if out.length() > 0.01 else Vector3.FORWARD
+	# The steps he can take (a sweep each), most toward the road out first; the town's way asked on
+	# from each in that order until one has one. Round the compass from a turn that differs each try.
+	var steps: Array = []
+	var start := _think.randf() * TAU
+	for i in 8:
+		var dir := toward.rotated(Vector3.UP, start + i * TAU / 8.0)
+		var side := _clear_step(space, from, dir * LEAVE_SIDESTEP_M)
+		if side != Vector3.INF:
+			steps.append([dir.dot(toward), side])
+	steps.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	for s: Array in steps:
+		var on := places.route(space, s[1], &"west_edge", _exclude())
+		if not on.is_empty():
+			var way: Array[Vector3] = [s[1]]
+			way.append_array(on)
+			return way
+	return places.route(space, from, &"west_edge", _exclude())
+
+
+## Where a step of `move` from `from` ends if his walk's own sweep (HumanBody._slide: its ball, height and
+## layers, his blocker left out) goes the whole way and there's ground to stand on that isn't a climb;
+## Vector3.INF if not. The walk's ball exactly: Jolt's sweep passes through what it starts inside, and
+## a bigger one, starting in the wall he'd been walked against, swept straight through it (#924's test).
+func _clear_step(space: PhysicsDirectSpaceState3D, from: Vector3, move: Vector3) -> Vector3:
+	var ex := _exclude()
+	if body._blocker != null and is_instance_valid(body._blocker):
+		ex.append(body._blocker.get_rid())
+	var q := PhysicsShapeQueryParameters3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = HumanBody.WALK_RADIUS
+	q.shape = shape
+	q.transform = Transform3D(Basis.IDENTITY, from + Vector3.UP * 0.75)
+	q.motion = move
+	q.collision_mask = Layers.STAND | Layers.PEOPLE
+	q.exclude = ex
+	if space.cast_motion(q)[0] < 1.0:
+		return Vector3.INF
+	var to := from + move
+	var ray := PhysicsRayQueryParameters3D.create(to + Vector3.UP * 0.5, to + Vector3.DOWN * 1.0, Layers.STAND)
+	ray.exclude = ex
+	var hit := space.intersect_ray(ray)
+	if hit.is_empty() or (hit.position as Vector3).y - from.y > HumanBody.STEP_UP_MAX:
+		return Vector3.INF
+	return hit.position
+
+
+## A leave that ended short of the road out. Nearer than he'd been: the way's worth another go as it
+## is. No nearer, LEAVE_TRIES times running: he sits down a while (LEAVE_REST_S), then sets out again
+## afresh; never stood frozen, walking into the same thing for good (#924).
+func _leave_failed() -> void:
+	var d := INF
+	if places != null and places.has(&"west_edge"):
+		var v := places.at(&"west_edge") - body.global_position
+		v.y = 0.0
+		d = v.length()
+	if d < _leave_best - 1.0:
+		_leave_best = d
+		_leave_tries = 0
+	_leave_tries += 1
+	_step_started = false
+	if _leave_tries < LEAVE_TRIES:
+		_leave_retry = LEAVE_RETRY_S
+		return
+	_leave_tries = 0
+	_leave_best = INF
+	agenda.push_front({"do": &"wait", "seconds": LEAVE_REST_S, "rest": true})
 
 
 ## Is he at the road out of town (the leave step's end)? Only there is he gone (#562).

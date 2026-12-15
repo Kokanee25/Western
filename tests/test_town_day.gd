@@ -361,6 +361,71 @@ func test_with_no_way_out_he_stays() -> void:
 	check(left, "with a way, he walks out")
 
 
+## #924: Lyle, hurt, lost the player, stood down and meant to leave, and stood 12 minutes walking into
+## the same thing: his way out asked and walked into again every 9 s. A man leaving moves: where Lyle
+## stood, and boxed in by a wall on three sides (the road out behind the back one), he gets out, or
+## after tries that come to nothing sits down a while, never stood frozen in "leave".
+func test_hurt_and_lost_you_he_leaves_and_isnt_frozen() -> void:
+	town.bring_gang([&"lyle"])
+	var lyle := _man(&"lyle")
+	var b := _brain(&"lyle")
+	lyle.physiology.wounds += 1
+	var gone := [false]
+	b.left_town.connect(func() -> void: gone[0] = true)
+	# Where he stood in the nightly (#81, 94:48).
+	lyle.global_position = Vector3(-39.1, 1.5, -8.3)
+	b._set_mood(OutlawBrain.Mood.CALM)
+	b._after_fight()
+	check(b.agenda[0].do == &"leave", "lost you: he means to leave")
+	var start := lyle.global_position
+	await wait_until(func() -> bool: return gone[0] or not is_instance_valid(lyle) or lyle.global_position.distance_to(start) > 1.0, 60 * 30)
+	check(gone[0] or not is_instance_valid(lyle) or lyle.global_position.distance_to(start) > 1.0, "from Lyle's spot he's on his way within 30 s")
+
+
+func test_boxed_in_leaving_he_gets_out_or_sits() -> void:
+	town.bring_gang([&"lyle"])
+	var lyle := _man(&"lyle")
+	var b := _brain(&"lyle")
+	lyle.physiology.wounds += 1
+	# A pen of three walls (rubble against a corner, say), open away from the road out (west).
+	var at := Vector3(-20.0, 0.0, -8.4)
+	var pen := StaticBody3D.new()
+	pen.collision_layer = Layers.WORLD
+	street.add_child(pen)
+	for w: Array in [[Vector3(-1.1, 1.0, 0.0), Vector3(0.3, 2.0, 2.6)], [Vector3(0.0, 1.0, -1.1), Vector3(2.4, 2.0, 0.3)],
+			[Vector3(0.0, 1.0, 1.1), Vector3(2.4, 2.0, 0.3)]]:
+		var c := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = w[1]
+		c.shape = box
+		c.position = at + (w[0] as Vector3)
+		pen.add_child(c)
+	await physics_frames(2)
+	lyle.global_position = at
+	b._set_mood(OutlawBrain.Mood.CALM)
+	b._after_fight()
+	var gone := [false]
+	b.left_town.connect(func() -> void: gone[0] = true)
+	# The soak's rule: on his way (leaving) and not a metre further in a minute is stuck. Every 50 s
+	# he's either moved a metre since the last look, or he's sat down resting, or he's gone.
+	var last := lyle.global_position
+	var out := false
+	for look in 4:
+		await physics_frames(60 * 50)
+		if gone[0] or not is_instance_valid(lyle):
+			out = true
+			break
+		var step: StringName = b.agenda[0].do if not b.agenda.is_empty() else &""
+		var resting: bool = step == &"wait" and b.agenda[0].get("rest", false)
+		check(resting or lyle.global_position.distance_to(last) > 1.0, "look %d: moving or resting, not frozen in %s at %s" % [look, step, lyle.global_position])
+		last = lyle.global_position
+		if Vector2(lyle.global_position.x - at.x, lyle.global_position.z - at.z).length() > 2.0:
+			out = true
+			break
+	check(out, "out of the pen")
+	pen.queue_free()
+
+
 func test_in_a_fight_they_work_together() -> void:
 	town.bring_gang()
 	for g in town.gang:

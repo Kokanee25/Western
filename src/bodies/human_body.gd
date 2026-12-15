@@ -2799,10 +2799,14 @@ func drag_toward(holder: Vector3, delta: float) -> void:
 
 ## Move by `motion` (flat), stopping at and sliding along whatever's in the way. Motion under
 ## `least` (m) isn't cast (a played clip's slow path is cast down to a hundredth of a mm, #1704).
+## His walk's sweep: a ball this big (m) at his middle (#924: a brain asking where he can step asks with it).
+const WALK_RADIUS := 0.26
+
+
 func _slide(motion: Vector3, least := 0.0005) -> Vector3:
 	var space := World.space(self)
 	var shape := SphereShape3D.new()
-	shape.radius = 0.26
+	shape.radius = WALK_RADIUS
 	var exclude: Array[RID] = []
 	if _blocker and is_instance_valid(_blocker):
 		exclude.append(_blocker.get_rid())
