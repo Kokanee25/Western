@@ -249,19 +249,45 @@ func held_s() -> float:
 
 
 ## A new line goes under any still up, each kept for its own time (#1845: a line said, then a prompt the
-## same tick, and the first was gone before it could be read); at most MAX_LINES, the oldest out first.
+## same tick, and the first was gone before it could be read); at most MAX_LINES. Each is up at least
+## `floor_s` (#1873: "Closer: kneel by his wound" flashed for 0.35 s and 1.25 s, pushed off by newer
+## lines): when the screen's full of lines not yet read, a new one waits for the first to go.
 func _show(text: String, seconds: float, hold := false) -> void:
-	_lines = _lines.filter(func(l: Array) -> bool: return float(l[1]) > 0.0 and String(l[0]) != text)
-	_lines.append([text, seconds])
-	while _lines.size() > MAX_LINES:
-		_lines.pop_front()
+	var least := floor_s(text)
+	seconds = maxf(seconds, least)
+	for l: Array in _lines:
+		if String(l[0]) == text:
+			l[1] = maxf(float(l[1]), seconds)  # (said again: kept up, not put back at the bottom)
+			_held = maxf(_held, seconds) if hold else _held
+			return
+	_waiting = _waiting.filter(func(w: Array) -> bool: return String(w[0]) != text)
+	if _lines.size() >= MAX_LINES:
+		var read := -1
+		for i in _lines.size():
+			if float(_lines[i][2]) >= float(_lines[i][3]):
+				read = i
+				break
+		if read < 0:
+			_waiting.append([text, seconds, hold])
+			return
+		_lines.remove_at(read)
+	_lines.append([text, seconds, 0.0, least])
 	_draw_lines()
 	_held = seconds if hold else 0.0
 
 
-## The lines up now, oldest first: [text, seconds left].
+## The least time a line is up (s): MIN_LINE_S, and longer for more words (a slow reader's pace from
+## a standing start).
+static func floor_s(text: String) -> float:
+	return maxf(MIN_LINE_S, 1.0 + 0.3 * float(text.split(" ", false).size()))
+
+
+## The lines up now, oldest first: [text, seconds left, seconds up, its floor].
 var _lines: Array = []
+## Lines waiting for room: [text, seconds, hold].
+var _waiting: Array = []
 const MAX_LINES := 3
+const MIN_LINE_S := 1.5
 
 
 func _draw_lines() -> void:
@@ -270,12 +296,14 @@ func _draw_lines() -> void:
 	for l: Array in _lines:
 		texts.append(String(l[0]))
 		_message_time = maxf(_message_time, float(l[1]))
+	for w: Array in _waiting:
+		_message_time = maxf(_message_time, float(w[1]))
 	_message.text = "\n".join(texts)
 
 
-## Each line's own time down; gone lines off the screen.
+## Each line's own time down; gone lines off the screen, and the waiting in their room.
 func _lines_step(delta: float) -> void:
-	if _lines.is_empty():
+	if _lines.is_empty() and _waiting.is_empty():
 		if _message_time > 0.0:
 			_message_time -= delta
 			if _message_time <= 0.0:
@@ -284,8 +312,16 @@ func _lines_step(delta: float) -> void:
 	var n := _lines.size()
 	for l: Array in _lines:
 		l[1] = float(l[1]) - delta
+		l[2] = float(l[2]) + delta
 	_lines = _lines.filter(func(l: Array) -> bool: return float(l[1]) > 0.0)
-	if _lines.size() != n:
+	var changed := _lines.size() != n
+	while not _waiting.is_empty() and _lines.size() < MAX_LINES:
+		var w: Array = _waiting.pop_front()
+		_lines.append([w[0], w[1], 0.0, floor_s(String(w[0]))])
+		if w[2]:
+			_held = maxf(_held, float(w[1]))
+		changed = true
+	if changed:
 		_draw_lines()
 	else:
 		_message_time = maxf(_message_time - delta, 0.0)

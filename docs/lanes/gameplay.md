@@ -33,15 +33,15 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Small happenings** (#993, `TownHappenings`; LAYOUT "src/people"): a dispute and a minor theft, at most two an
   evening; lines PROPOSED. Open: `goods` only by day, untried in the valley; no townsman resists the deputy.
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
-  sees it. **Answers fit the deed** (#1677): `damage` names what broke (a prop: its chair rows answer; glass: the owner's
-  glass lines, one owner, one bystander); no doctor without a hurt (`FetchHelp.hurt`); a surcharge is one line, priced.
+  sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
 - **The real card game** (#1294, #1483 `TableCheat`): open: no tells; nobody draws over a hand.
 - **A hole you shot in the saloon** (#1495, `ShotHoles`): told the next evening. Open: only saloon B's room.
 - **The opening** (#1845, #1869; `SheriffOnRoad`): 10:00 at his porch basin, jobs at the cabin's use points (state
   `home`), the shot as he sets out (`_fire_shot`, a real report; `shot_now` skips it); one road (`harlan_lane` gone:
   re-bake both valley bakes after any valley.json edit); town ~noon (`straight_run_hours`). The wound pressed kneeling
-  (`_looks_at_wound`); the doctor follows and holds his door; the cot (#1872, `SheriffDies.lay_on`). Open: the doctor's
-  on his round till noon (a knock before can find him out); no horse rearing at the shot.
+  (`_looks_at_wound`); the doctor follows and holds his door; the cot (#1872, `SheriffDies.lay_on`). His hail and every
+  call shown as heard give Tab his place (#1873, `PlayerNoiseLook.hear`). Open: the doctor's on his round till noon; no
+  horse rearing at the shot.
 - **Day 1's supply run** (#1850; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`; LAYOUT "src/people"):
   the sheriff's ask on the cot (#1874 C), the foreman's man and the editor come up to you; E at Hollis (on the book,
   he comes to his counter) and Hiram; the barber's knock and bath (an hour, `PlayerSleep.pass_time`); Z sat lets the
@@ -51,8 +51,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 
 ## Systems the slice leans on
 - **Controls** (#1868; `Controls`, `tests/test_controls.gd`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
-  held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys are Ctrl + a letter. Tests press `interact`
-  for E. Open: Sean confirms the pad layout (PR's sheet); no rebinding screen.
+  held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys Ctrl + a letter, only in a debug build or
+  with Esc's "Test keys" box (#1873, `Controls.debug_keys`). A line's floor: `PlayerWounds.floor_s`. Open: pad layout.
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`): per gun. **Locomotion** (#1911, #1927;
   `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers; 1-5 first pass (head contact path, stop on a foot
   or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). #1936: weight (`thud_mult`, `push_dip`, `stop_dip`, `lateral_carry`, `step_up_dip`, `slope_nod`), 8 footstep takes + scuff/cloth/leather, B's arms refined (A walking, B sprinting), C's sprint 35% nearer the walk. Open: Sean's eye on films 3 A/B/C and a jog key. Trap: two GPU films a run (the 130 min limit).
@@ -73,8 +73,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   days 1 and 2 loads the folk's own sheriff.
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. Stairs: #1733; warm-up: #1624.
-- **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold.
-- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`.
+- **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold; `-- --no-warmup` for bridge runs here.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 

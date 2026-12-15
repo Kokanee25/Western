@@ -98,6 +98,8 @@ func test_the_clock_starts_held_at_noon() -> void:
 
 
 func test_debug_time_scale() -> void:
+	clock.config = clock.config.duplicate()
+	clock.config.fast_most_hours = 48.0  # (a whole day at speed: the fall back to x1 is its own test)
 	check_eq(clock.time_scale, 1.0, "starts at normal speed")
 	clock.cycle_time_scale()
 	check(clock.time_scale > 1.0, "debug key speeds time up")
@@ -202,3 +204,32 @@ func test_no_stars_while_the_sun_is_up() -> void:
 		check(clock.get_sun_direction(h).y > 0.0, "the sun's up at %.1f" % h)
 		check_eq(clock.get_starlight(h), 0.0, "no stars at %.1f" % h)
 	check_near(clock.get_starlight(0.0), 1.0, 0.001, "all of them at midnight")
+
+
+## #1873: a blind player's Ctrl+T raced from Day 1 to Day 12. A fast clock from the key runs at most
+## fast_most_hours game hours and is back at x1; a scene's own speed (the opening's x0.25, its x1 at
+## the end) puts T's cycle where it is and shows no test toast; the overlay's toast is the key's only.
+func test_a_fast_clock_from_the_key_comes_back_to_x1() -> void:
+	clock.cycle_time_scale()
+	check(clock.time_scale > 1.0 and clock.fast_by_key and clock.last_by_key, "T: fast, by the key")
+	var day0 := clock.day
+	var most := clock.config.fast_most_hours
+	# A long while unwatched (a minute of real time at a time, as an agent's turn): no race.
+	for i in 60:
+		clock.advance(60.0)
+	check_eq(clock.time_scale, 1.0, "back at x1 after %s game hours" % most)
+	check(not clock.fast_by_key, "no longer fast")
+	var hours_run := (clock.day - day0) * 24.0
+	check(hours_run <= 48.0, "an hour of real time at most a day or two on, not eleven (%s h)" % hours_run)
+
+
+func test_a_scene_s_speed_isn_t_the_key_s() -> void:
+	clock.set_time_scale(0.25)
+	check(not clock.last_by_key, "a scene's speed: no test toast")
+	clock.set_time_scale(1.0)
+	check(not clock.last_by_key and not clock.fast_by_key, "x1 by the scene")
+	clock.cycle_time_scale()
+	check_eq(clock.time_scale, clock.config.debug_time_scales[1], "T from a scene's x1 goes to the next speed, not round from where it was")
+	clock.set_time_scale(0.25)
+	clock.cycle_time_scale()
+	check_eq(clock.time_scale, clock.config.debug_time_scales[0], "from a speed off the list, T's first")

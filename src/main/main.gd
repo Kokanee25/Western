@@ -187,12 +187,31 @@ func _unhandled_input(event: InputEvent) -> void:
 		Settings.cycle_tile_look()
 	elif event.is_action_pressed(&"debug_mosaic"):
 		Settings.set_mosaic(not Settings.mosaic)
-	elif event.is_action_pressed(&"debug_quantise"):
-		Settings.set_quantise_once(not Settings.quantise_once)
-	elif event.is_action_pressed(&"debug_blocks"):
-		Settings.set_surface_blocks(not Settings.surface_blocks)
+	elif event.is_action_pressed(&"debug_quantise") or event.is_action_pressed(&"debug_blocks"):
+		_old_look_key(&"debug_blocks" if event.is_action_pressed(&"debug_blocks") else &"debug_quantise")
 	elif event.is_action_pressed(&"reset_game"):
 		GameReset.reset(get_tree())
+
+
+## Ctrl+I and Ctrl+M, the quantise-once and surface-blocks looks: each reloads the whole scene (#671).
+## Under the real look neither is drawn, and the reload is a second valley built while the first is
+## still in memory (#1873: a blind player's M on the GPU pod and the game went down): there they only
+## say so. With the real look off (the pixel looks' tests) they work as before.
+func _old_look_key(action: StringName) -> void:
+	if not old_look_key_reloads():
+		var overlay := get_node_or_null(^"DebugOverlay")
+		if overlay and overlay.has_method(&"toast"):
+			overlay.toast("%s: that look isn't drawn under the real look (no reload)" % ("Ctrl+M" if action == &"debug_blocks" else "Ctrl+I"))
+		return
+	if action == &"debug_blocks":
+		Settings.set_surface_blocks(not Settings.surface_blocks)
+	else:
+		Settings.set_quantise_once(not Settings.quantise_once)
+
+
+## Whether Ctrl+I and Ctrl+M do anything now (not under the real look).
+static func old_look_key_reloads() -> bool:
+	return not Settings.real_look
 
 
 func _exit_tree() -> void:
