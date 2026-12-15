@@ -42,3 +42,6 @@ The side-by-side needs all four, so it waits for film 1.
 
 **Observed:** the walking segments of the two slower-walk presets take longer on the stairs (scaled by 2.8/2.0); every film completes the same route.
 **Branch:** not merged: nothing goes into production movement until Sean's review. The new dials default to round 3, so merging the branch alone changes nothing.
+
+**Film 1, after the credit was added:** three more pods failed, none of it the film: no free GPU of any allowed type (nothing spent), a slow upload that
+passed 20 minutes ($0.08), and a pod whose Vulkan had no surface extension ($0.03). Film 1 is still missing; total spent on this round about $0.49.
