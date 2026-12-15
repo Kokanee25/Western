@@ -792,25 +792,11 @@ func _cmd_loco_at(_a: Array) -> Dictionary:
 
 
 func _cmd_loco_preset(a: Array) -> Dictionary:
-	if a.is_empty():
+	if a.is_empty() or player == null:
 		return {"ok": false, "error": "loco_preset NAME"}
-	var path := "res://experiments/locomotion/presets/%s.json" % a[0]
-	if not FileAccess.file_exists(path):
+	if not FileAccess.file_exists("res://experiments/locomotion/presets/%s.json" % a[0]):
 		return {"ok": false, "error": "no preset %s" % a[0]}
-	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not d is Dictionary:
-		return {"ok": false, "error": "bad preset"}
-	var set_n := 0
-	var k := LocomotionTuning.current()
-	for name: String in (d.get("loco", {}) as Dictionary):
-		if name in k:
-			k.set(name, float(d.loco[name]))
-			set_n += 1
-	for name: String in (d.get("player", {}) as Dictionary):
-		if player != null and name in player.tuning:
-			player.tuning.set(name, float(d.player[name]))
-			set_n += 1
-	return {"ok": true, "preset": a[0], "dials": set_n}
+	return {"ok": true, "preset": a[0], "dials": LocoExperiment.apply(player, String(a[0]))}
 
 
 func _cmd_release(a: Array) -> Dictionary:

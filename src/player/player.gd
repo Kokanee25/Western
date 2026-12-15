@@ -498,6 +498,8 @@ func _physics_step(delta: float) -> void:
 	_update_weapon_switch()
 	if input_enabled and Input.is_action_just_pressed(&"movement_preset"):
 		next_movement()
+	if input_enabled and Input.is_action_just_pressed(&"loco_round4"):
+		LocoExperiment.next(self)
 	var move := Vector2.ZERO
 	var wants_jump := false
 	var wants_run := false

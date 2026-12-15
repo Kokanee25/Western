@@ -389,3 +389,22 @@ func test_the_two_feet_land_a_little_differently_when_asked() -> void:
 	var even := absf(float(kicks[2]))
 	var odd := absf(float(kicks[3]))
 	check(absf(even - odd) > 0.01 * maxf(even, odd), "alternate feet differ (%.4f, %.4f)" % [even, odd])
+
+
+func test_the_round_four_key_switches_blind_numbers_and_back_to_the_games_own() -> void:
+	var own_walk := player.tuning.walk_speed
+	var own_thud := LocomotionTuning.current().thud_mult
+	var seen := {}
+	for i in 4:
+		var n := LocoExperiment.next(player)
+		check(n == i + 1, "press %d is blind number %d" % [i + 1, n])
+		seen[LocoExperiment.name_of(n)] = true
+	check(seen.size() == 4, "the four numbers are four different presets")
+	check(LocoExperiment.next(player) == 1, "and round again")
+	# Each switch starts from the game's own: control puts every dial back.
+	LocoExperiment.apply(player, "d")
+	check_near(player.tuning.walk_speed, 2.0, 0.001, "D walks at 2.0")
+	LocoExperiment.apply(player, "control")
+	check_near(player.tuning.walk_speed, own_walk, 0.001, "control puts the walk back")
+	check_near(LocomotionTuning.current().thud_mult, own_thud, 0.001, "and the camera dials")
+	LocoExperiment.number = 0
