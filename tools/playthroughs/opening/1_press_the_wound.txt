@@ -15,16 +15,20 @@ wait 3
 @beat His horse: across the saddle and into town
 press crouch_toggle
 walk sheriffs_horse
-press shove 0.1
+key E
 @expect saddle 15
 @beat At the doctor's
 @expect take him up 40   # "Help Doc get him inside: tap E at him to take him up..."
 walk sheriff
 look sheriff
-press shove 0.1
+key E
 @beat Carrying him in after the doctor
+wait 6   # (#1970: Doc in through his door first)
 walk doctor
-press shove 0.1
+walk 74.3 -12.0   # (in past his door, by the cot: let go on his step and it's his 40 s fallback, not yours)
+key E
 @finish day's your own 60
 @beat The day's your own
 wait 8
+moment_result
+story

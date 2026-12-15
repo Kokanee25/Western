@@ -1,0 +1,52 @@
+# #1962 (fall-1962a: a slow pod; again) (Sean 2026-12-15: "why aren't the chairs breaking anymore when the body falls on them"; 2A on #1960: a man's
+# fall on a card table splits a top board and tears the baize before it smashes): saloon B in the valley, no townsfolk,
+# each fall a quarter speed from beside, then close. A: a man limp and lying flat thrown down at 3 m/s onto card table 6
+# (12.2, -16.55): its middle top board splits its length and the baize tears over it; the table stands. B: at 4.6 m/s
+# onto chair 20 of table 16 (15.22, -13.17): it breaks. C: at 6 m/s onto card table 11 (11.3, -20.6): it smashes.
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley,--no-folk
+wait 3
+time 11
+goto 9.5 1.11 -14.5 120
+wait 1
+camera 14.0 2.35 -14.9 12.2 1.7 -16.55 55
+wait 1.5
+screenshot $OUT/a0_table_6.png
+slow 0.25
+fall 11.38 2.1 -17.02 3.0 120
+wait 3
+slow 1
+wait 2
+screenshot $OUT/a1_man_onto_table_6.png
+cracks 12.2 1.6 -16.55 0.7
+camera 12.75 2.65 -16.1 12.2 1.88 -16.55 50
+wait 2.5
+screenshot $OUT/a2_table_6_close.png
+camera 17.2 2.3 -14.9 15.22 1.5 -13.17 55
+wait 1.5
+screenshot $OUT/b0_chair_20.png
+slow 0.25
+fall 15.3 2.25 -12.22 4.6 0
+wait 3
+slow 1
+wait 2
+screenshot $OUT/b1_man_onto_chair_20.png
+cracks 15.22 1.4 -13.17 0.45
+camera 16.3 2.0 -13.9 15.22 1.2 -13.17 45
+wait 2.5
+screenshot $OUT/b2_chair_20_close.png
+camera 13.3 2.4 -18.8 11.3 1.6 -20.6 55
+wait 1.5
+screenshot $OUT/c0_table_11.png
+slow 0.25
+fall 10.48 2.1 -21.08 6.0 120
+wait 3
+slow 1
+wait 2
+screenshot $OUT/c1_man_onto_table_11.png
+cracks 11.3 1.6 -20.6 0.7
+camera 12.3 2.5 -19.9 11.3 1.5 -20.6 50
+wait 2.5
+screenshot $OUT/c2_table_11_close.png
+@stop
+@encode $OUT/frames $OUT/fall_1962c.mp4 30
+@post 1962

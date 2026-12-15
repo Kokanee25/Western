@@ -576,3 +576,18 @@ func test_the_sheet_is_draped_on_him_not_a_box() -> void:
 		if absf(v.z) < 0.04 and absf(v.x - 1.5) < 0.05:
 			legs = maxf(legs, v.y)
 	check(chest > legs + 0.05, "shaped to him: over his chest %.2f, his legs %.2f" % [chest, legs])
+
+
+## #1970 (ChatGPT's playtest, 2026-12-15): the morning records walking away as "left him" and the
+## doctor's door checked "left", so "This one you carried." never played on that road.
+func test_the_doctor_at_the_door_knows_how_the_sheriff_came_to_him() -> void:
+	for care: String in ["good", "poor"]:
+		var b := NoLawCarry.door_beats(care)
+		check(b.has("carry.two") and not b.has("carry.this_one"), "%s: two carried to his door (%s)" % [care, b])
+	for care: String in [SheriffOnRoad.LEFT, "left"]:
+		var b := NoLawCarry.door_beats(care)
+		check(b.has("carry.this_one") and not b.has("carry.two"), "%s: this one you carried (%s)" % [care, b])
+	var none := NoLawCarry.door_beats("")
+	check(not none.has("carry.two") and not none.has("carry.this_one"), "no morning: neither (%s)" % [none])
+	check_eq(none[0], "carry.door", "his first word's always the door's")
+	check_eq(none.count("carry.lay"), 2, "and the lay's two")

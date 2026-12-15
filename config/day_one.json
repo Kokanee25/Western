@@ -1,5 +1,5 @@
 {
-  "_doc": "Day 1's supply run (#1850; Sean 2026-12-11 on #1850: Harlan's monthly run for the month's goods, interrupted by the sheriff; #1874's C: the reason to go to the saloon tonight). DayOne (src/people/day_one.gd), ValleyFolk's. Three kinds of beat, each a list of `beats` said by a man to Harlan: `approach` (a man comes up to you unbidden: the foreman's man outside Doc's, the editor in the street; an act man of config/valley_folk.json, walked up by the town's ways from out of your view, gone again the same way), `talk` (E at the man: the storekeeper, the liveryman; called off his day, he faces you, then goes back to it) and `door` (E at a door with nobody's body behind it: the barber, a voice through the door; his bath passes `pass_h` hours in the dark, PlayerSleep.pass_time, with `during` heard through the partition). A beat: `say` (his words, then a pause by their length at `cps` and `gap_s`); `ask` (an answer by a nod or a shake, HeadGesture, `answer_s` to give it: `nod`, `shake`, `none` his reply to each, `facts` by answer, `pay` by answer in cents); `pay` (cents from the purse, `short` said if you haven't it, and the beat's facts still set if `free_if_short`); `facts` (StoryState facts set as it's said). `needs` (StoryState facts, ValleyFolk.story_holds' shape) and `hours` say when it's offered; `once` the fact that marks it done for good (set at its first beat). An approach waits `after_s` from the moment its needs first hold, you outside (no building's door behind you) and in town (within `town_m` of Main Street's middle). Walk off past `leave_m` and the talk ends where it is. Lines are PROPOSED (docs/scripts/day_one.md; Sean's Script OK, #1150).",
+  "_doc": "Day 1's supply run (#1850; Sean 2026-12-11 on #1850: Harlan's monthly run for the month's goods, interrupted by the sheriff; #1874's C: the reason to go to the saloon tonight). DayOne (src/people/day_one.gd), ValleyFolk's. Three kinds of beat, each a list of `beats` said by a man to Harlan: `approach` (a man comes up to you unbidden: the foreman's man outside Doc's, the editor in the street; an act man of config/valley_folk.json, walked up by the town's ways from out of your view, gone again the same way), `talk` (E at the man: the storekeeper, the liveryman; called off his day, he faces you, then goes back to it) and `door` (E at a door with nobody's body behind it: the barber, a voice through the door; his bath passes `pass_h` hours in the dark, PlayerSleep.pass_time, with `during` heard through the partition). A beat: `say` (his words; `by` [{needs, say, nod, shake, none}]: the first whose needs hold puts its words over the beat's, #1970: the walk-away morning, then a pause by their length at `cps` and `gap_s`); `ask` (an answer by a nod or a shake, HeadGesture, `answer_s` to give it: `nod`, `shake`, `none` his reply to each, `facts` by answer, `pay` by answer in cents); `pay` (cents from the purse, `short` said if you haven't it, and the beat's facts still set if `free_if_short`); `facts` (StoryState facts set as it's said). `needs` (StoryState facts, ValleyFolk.story_holds' shape) and `hours` say when it's offered; `once` the fact that marks it done for good (set at its first beat). An approach waits `after_s` from the moment its needs first hold, you outside (no building's door behind you) and in town (within `town_m` of Main Street's middle). Walk off past `leave_m` and the talk ends where it is. Lines are PROPOSED (docs/scripts/day_one.md; Sean's Script OK, #1150).",
   "status": "PROPOSED (#1850): every line here is this session's; the invite's and the sheriff's words are #1874's C as Sean decided them.",
   "cps": 15.0,
   "gap_s": 1.1,
@@ -22,7 +22,8 @@
       "stop_m": 1.7,
       "come_s": 60.0,
       "beats": [
-        {"say": "You're the one brought the sheriff in.", "facts": {"day1.invited": true}},
+        {"say": "You're the one brought the sheriff in.", "facts": {"day1.invited": true},
+         "by": [{"needs": {"sheriff.care": "left him"}, "say": "You were on the East Road this morning, they say."}]},
         {"say": "A man I work for would like to buy you a drink. The New Occidental, after dark. He'll find you."},
         {"say": "Good afternoon to you.", "_doc": "and he goes, touching his hat"}
       ]
@@ -39,13 +40,14 @@
       "stop_m": 1.8,
       "come_s": 60.0,
       "beats": [
-        {"say": "Mister! A moment. Bérubé, the Clarion. You're the man who brought the sheriff in.", "facts": {"day1.editor_met": true, "day1.editor": "nothing"}},
-        {"say": "They're saying on the East Road. Was it?", "ask": "road",
+        {"say": "Mister! A moment. Bérubé, the Clarion. You're the man who brought the sheriff in.", "facts": {"day1.editor_met": true, "day1.editor": "nothing"},
+         "by": [{"needs": {"sheriff.care": "left him"}, "say": "Mister! A moment. Bérubé, the Clarion. You were on the East Road this morning, they tell me, before the freighter found him."}]},
+        {"say": "They're saying on the East Road. Was it?", "ask": "road", "by": [{"needs": {"sheriff.care": "left him"}, "say": "Is that where he was lying? The East Road?"}],
          "nod": "The East Road. Good. I had it from the barber, which is to say I didn't have it.",
          "shake": "No? Then half this street is lying to me, which is about the usual half.",
          "none": "Not a talker. Well, I've printed silence before.",
          "facts": {"nod": {"day1.editor": "told"}}},
-        {"say": "Did he say who did it?", "ask": "named",
+        {"say": "Did he say who did it?", "ask": "named", "by": [{"needs": {"sheriff.care": "left him"}, "say": "Was he talking, when you came on him? Did he say who did it?"}],
          "nod": "He did? Mon Dieu. Then that goes on the front, and you'd best mind your back.",
          "shake": "No. No, they never do, when it matters.",
          "none": "",
@@ -66,6 +68,7 @@
          "facts": {"run.goods": true, "run.coffee": true, "run.flour": true, "run.lamp_oil": true}},
         {"say": "And a box of .45s. On the book, as ever. You're one of the few who pays it down.", "facts": {"run.cartridges": true}},
         {"say": "Heard you brought the sheriff in. Is it as bad as they're saying?", "ask": "bad",
+         "by": [{"needs": {"sheriff.care": "left him"}, "say": "A freighter brought the sheriff in, they say, and you were on that road. Is it as bad as they're saying?"}],
          "nod": "God help him. And the county'll send us some fool from down the line.",
          "shake": "Well. That's something. Doc's good with a knife, whatever else he is.",
          "none": "Not a word more than you have to. I did say."},

@@ -58,6 +58,7 @@ func begin() -> void:
 	again_pace = _pace()
 	_rng.seed = 934
 	Events.shot_fired.connect(_on_shot)
+	add_to_group(&"claims_use")  # (#1966: E held by Joe down in the fight is your hands on his wound)
 	folk = street.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk if street else null
 	var l := ValleyLayout.main()
 	var at2 := l.place_at(String(data.get("place", "hideout")))
@@ -617,10 +618,107 @@ func _physics_process(delta: float) -> void:
 			_kett_step(delta)
 		&"fight":
 			_kett_step(delta)
+			_joe_aid_step(p, delta)
+			if done:
+				return
 			_fight_step(p, delta)
 		&"after":
 			_kett_step(delta)
 			_after_step(p)
+
+
+# --- Joe down in the fight (#1966) -------------------------------------------------------------
+
+## Down `aid_told_after_s` (not knocked off his feet unhurt and getting up), as NoJusticeCabin's.
+func joe_down_for_aid() -> bool:
+	if not joe.physiology.alive or not (joe.limp or joe.prone) or joe.rising:
+		_joe_down_s = 0.0
+		return false
+	return _joe_down_s >= float(data.get("aid_told_after_s", 2.5)) and not (joe.limp and joe.rise_ok and joe.physiology.can_stand())
+
+
+var _joe_down_s := 0.0
+var _joe_told_t := -INF
+var _joe_aid_e := 0.0
+## Seconds of your hands on his wound this time (`aid_s` binds him).
+var joe_aid_s := 0.0
+## Times you've bound him up in the fight.
+var joe_tended := 0
+
+
+## His worst outside bleed's part, else his head (out cold), else his chest.
+func joe_wound() -> StringName:
+	var ph := joe.physiology
+	var worst: Dictionary = {}
+	for b: Dictionary in ph.bleeds:
+		if b.get("kind", &"ooze") != &"internal" and not b.get(&"bandaged", false) \
+				and (worst.is_empty() or ph.bleed_rate(b) > ph.bleed_rate(worst)):
+			worst = b
+	if not worst.is_empty():
+		return StringName(worst.segment)
+	for side: String in ["r", "l"]:
+		if not ph.leg_ok(side):
+			return StringName("thigh_" + side)
+	return &"head" if joe.parts.has(&"head") else &"chest"
+
+
+func _by_joe_wound(p: Player) -> bool:
+	var n := joe.parts.get(joe_wound()) as Node3D
+	var at := n.global_position if n != null else joe.global_position
+	return _flat(p.global_position, at) <= float(data.get("aid_reach_m", 2.0)) and absf(p.global_position.y - at.y) < 2.0
+
+
+## Joe down in the fight: within `aid_told_m` the screen says so (only then, every
+## `aid_told_every_s`); E held by his wound (past a tap, the carry's) for `aid_s` binds every outside
+## bleed and splints a leg (Physiology.bind_up) and brings him round: up if his legs hold him
+## (CompanionBrain.tended), else the screen says he can't stand yet.
+func _joe_aid_step(p: Player, delta: float) -> void:
+	if not (joe.limp or joe.prone) or joe.rising or not joe.physiology.alive:
+		_joe_down_s = 0.0
+		joe_aid_s = 0.0
+		_joe_aid_e = 0.0
+		return
+	_joe_down_s += delta
+	if not joe_down_for_aid():
+		return
+	if _flat(p.global_position, joe.global_position) < float(data.get("aid_told_m", 8.0)) \
+			and t - _joe_told_t > float(data.get("aid_told_every_s", 12.0)):
+		_joe_told_t = t
+		prompt(String(_prompts().get("joe_down", "Joe's down. Kneel by his wound and hold E.")), 4.0)
+	var tap_s := p.tuning.carry_tap_s if p.tuning else 0.35
+	var holding := p.input_enabled and Input.is_action_pressed(&"interact") and _by_joe_wound(p) \
+			and (p.carry == null or not p.carry.carrying())
+	_joe_aid_e = _joe_aid_e + delta if holding else 0.0
+	if _joe_aid_e <= tap_s:
+		return
+	var seg := joe_wound()
+	joe.physiology.apply_pressure(seg)
+	joe_aid_s += delta
+	if joe_aid_s < float(data.get("aid_s", 5.0)):
+		return
+	joe_aid_s = 0.0
+	_joe_aid_e = -INF  # (one bind a hold: let go and hold again for another)
+	var ph := joe.physiology
+	var segs := {seg: true}
+	for b: Dictionary in ph.bleeds:
+		if b.get("kind", &"ooze") != &"internal":
+			segs[StringName(b.segment)] = true
+	for side: String in ["r", "l"]:
+		if not ph.leg_ok(side):
+			segs[StringName("thigh_" + side)] = true
+	for s2: StringName in segs:
+		ph.bind_up(s2)
+	joe_tended += 1
+	if joe_brain:
+		joe_brain.tended()
+	var up := ph.can_stand()
+	prompt(String(_prompts().get("joe_bound" if up else "joe_bound_down", "")), 3.0)
+	_note("Joe bound up in the fight (%s; can stand %s)" % [", ".join(segs.keys().map(func(k: StringName) -> String: return String(k))), up])
+
+
+## E is your hands on Joe's wound while he's down in the fight and you're by it (no shove on letting go).
+func claims_use(p: Player) -> bool:
+	return not done and state == &"fight" and joe != null and is_instance_valid(joe) and joe_down_for_aid() and _by_joe_wound(p)
 
 
 ## From the camp: on along the trail with Joe, and the card.
@@ -888,10 +986,9 @@ func _fight_step(p: Player, _delta: float) -> void:
 		return
 	var kett_settled := kett_state in [HOLED_UP, DEAD_OUTSIDE, DEAD_INSIDE] or kett_state == DOWN_OUTSIDE \
 			and (not kett.physiology.can_stand() or not kett.physiology.is_conscious())
-	# Over: every man out of it, or none of them has fired in `quiet_s` and none is up fighting.
+	# Over: every man out of it, or none of them has fired in `quiet_s` and none is still up in it.
 	var quiet := t - maxf(_their_shot_t, alarm_t) > float(data.get("quiet_s", 20.0)) * _pace() \
-			and not crew.any(func(g: Dictionary) -> bool: return not is_out(g) and (g.brain as OutlawBrain).mood == OutlawBrain.Mood.FIGHTING \
-				and not (g.man as HumanBody).limp)
+			and not crew.any(still_up_in_it)
 	if (crew_out() >= crew.size() or quiet) and kett_settled:
 		if _over_t < 0.0:
 			_over_t = t
@@ -941,6 +1038,19 @@ func is_out(g: Dictionary) -> bool:
 	if (man.limp or man.prone) and (man.held_gun == null or not b.mood in [OutlawBrain.Mood.FIGHTING, OutlawBrain.Mood.RELOADING]):
 		return true
 	return man.held_gun == null and b.mood != OutlawBrain.Mood.FIGHTING
+
+
+## Up on his feet and not out of it: whatever his mood. #1975 (game A of the #1966 playtest): three
+## men who'd lost you for good stood down (`OutlawBrain`: "lost you for good", CALM, back to their
+## posts) with their guns on them, 63-72 m off, and the old rule (only a FIGHTING man held it) said
+## "It's quiet out here". A man who's lost you hasn't given up: he's still in it till he's down, has
+## given up or run, or has no gun. Down off his feet and not shooting (limp) lets it go quiet, and so
+## does a man gone past `left_m` of the hideout (#1975's playtest: Pete "fighting" 545 m off held it for
+## good), as you'd have left it there.
+func still_up_in_it(g: Dictionary) -> bool:
+	if is_out(g) or (g.man as HumanBody).limp:
+		return false
+	return _flat((g.man as HumanBody).global_position, centre) <= float(data.get("left_m", 260.0))
 
 
 func crew_out() -> int:

@@ -75,6 +75,11 @@
   },
   "again_s": {"_doc": "#1874 (direction.md): each beat's stall before its again-line (Act.again).", "behind": 30.0},
   "creep_m": 6.0,
+  "aid_told_after_s": 2.5,
+  "aid_told_m": 8.0,
+  "aid_told_every_s": 12.0,
+  "aid_reach_m": 2.0,
+  "aid_s": 5.0,
   "prompts": {
     "trail": "Their trail goes on south-east, toward the rimrock: follow it with Joe.",
     "up": "The hideout's over the brow below you. Go up quiet.",
@@ -85,6 +90,10 @@
     "over_holed_up": "It's quiet out here. The red shirt's barred in the shack.",
     "over_dead": "It's quiet. The red shirt's dead.",
     "over_down": "It's quiet. The red shirt's down in the dirt, alive.",
+    "joe_down": "Joe's down. Kneel by his wound and hold E.",
+    "joe_bound": "Bound up. He's coming round.",
+    "joe_bound_down": "Bound up. He can't stand yet: he'll lie low till it's over.",
+    "_joe_down": "#1966: Joe down in the fight (down aid_told_after_s, not knocked off his feet unhurt), you within aid_told_m: joe_down every aid_told_every_s; E held by his wound (aid_reach_m) for aid_s binds him and brings him round (CompanionBrain.tended). PROPOSED.",
     "retry": "You went down at the hideout. Enter: ride back out with Joe and try it again."
   },
   "cards": {

@@ -146,16 +146,17 @@ func step(delta: float) -> Array[StructureMember]:
 			if s == null or s.tuning == null:
 				continue
 			if s.has_method(&"take_blow"):
-				# Coming down on its wood (a man falling onto a table, #1921): the work of stopping him on it,
-				# tallied as a board's from above, cracks it (WoodFracture.blow; its breaking stays take_blow's).
-				if n.y > 0.5 and WoodFracture.takes(m) and maxf(-before.y, _drop_was) >= s.tuning.body_above_speed:
-					var e: Array = _tally.get(m, [0.0, 0.0, {}])
-					e[0] += absf(j.y) * maxf((maxf(-before.y, 0.0) + maxf(-now.y, 0.0)) * 0.5, (_drop_was + _drop_v) * 0.5)
-					e[1] = 0.0
-					_tally[m] = e
-					_cracks(m, st.get_contact_collider_position(i), Vector3.DOWN, e[0], float(s.call(&"toughness_of", m)))
-				_kit_contact(kit, s, m, rb, n, before, st.get_contact_collider_position(i))
-				_kit_stop(s, m, rb, j, st.get_contact_collider_position(i))
+				# Coming down on top of it (a man falling onto a chair or a table): a landing, his weight
+				# behind it summed over the stop (`_kit_land`, #1962), not a knock.
+				if n.y > 0.5:
+					_landings.append([s, m, rb, j, before, now, st.get_contact_collider_position(i)])
+					# (Its rub as he lands, sideways, is no shove: summed by #446's hold, a man landing flat
+					# on a card table pushed it over by the friction of his chest and hips spreading on it.)
+					if Vector2(j.x, j.z).length() > j.y:
+						_kit_stop(s, m, rb, j, st.get_contact_collider_position(i))
+				else:
+					_kit_contact(kit, s, m, rb, n, before, st.get_contact_collider_position(i))
+					_kit_stop(s, m, rb, j, st.get_contact_collider_position(i))
 				continue
 			if m.is_upright() and not m.grounded and _top_free(s, m):
 				# Free at the top it holds nothing up: leaning on it or lying across it, any way he
@@ -203,6 +204,7 @@ func step(delta: float) -> Array[StructureMember]:
 			else:
 				_cracks(m, st.get_contact_collider_position(i), -nl, e[0], can_take)
 	_kit_blows(kit, broke)
+	_kit_lands(broke, before_all, delta)
 	return broke
 
 
@@ -426,6 +428,103 @@ func _kit_stops(broke: Array[StructureMember]) -> void:
 				if is_instance_valid(rb):
 					(rb as RigidBody3D).apply_central_impulse(-(given[rb] as Vector3) * keep)
 			_kit_held.erase(s)
+
+
+## Issue #1962: a man coming down on top of a kit prop (falling onto a chair, a card table) is a
+## landing, not a knock. Taken as a knock (`_kit_contact`), only the parts touching it on the first
+## tick were the blow, and KIT_AGAIN shut out the rest of him: a hand landing first left a chair
+## standing under a 4.6 m/s fall while a 2 m/s one could knock it over, by luck of which part
+## touched first, and no fall ever broke one. Here the work of stopping him on it (the impulse off its
+## top on each part times the speed that part, or his middle if faster, was coming down at: his
+## weight coming on through the parts on it) is summed over the stop, every part on it, and given
+## to it each tick (KitProp.take_landing: it breaks or goes over by its wood, with the floor under
+## it); it's done with once nothing of him has come down on it for LAND_STILL (s). A slow slump, or
+## his weight lying on it, brings it nothing (nothing's coming down).
+## Jolt's contact impulses run high, ~2x what stops him (25 N·s a tick under a man lying still, his
+## weight 13), so each tick's are scaled by what really stopped him: the change in all his parts'
+## momentum up, gravity's taken out, over what all his contacts report (`_land_scale`).
+const LAND_STILL := 0.1
+## KitProp -> [joules, seconds since a part came down on it, {part: impulse it took}, {member: impulse
+## it took}, where he bears (impulse-weighted), that weight, the impulse it took (N·s), done]
+var _kit_landing := {}
+var _landings: Array = []  ## this tick's contacts coming down on a kit prop: [s, m, rb, j, before, now, at]
+
+
+func _kit_land(s: Structure, m: StructureMember, rb: RigidBody3D, j: Vector3, before: Vector3, now: Vector3,
+		at: Vector3, scale: float) -> void:
+	if s.get(&"loose") or j.y <= 0.0:
+		return
+	var e: Array = _kit_landing.get(s, [0.0, 0.0, {}, {}, at, 0.0, Vector3.ZERO, false])
+	if e[7]:
+		return
+	var down := maxf((maxf(-before.y, 0.0) + maxf(-now.y, 0.0)) * 0.5, (_drop_was + _drop_v) * 0.5)
+	if down < QUIET_SPEED:
+		return
+	var jy := j.y * scale
+	e[0] = float(e[0]) + jy * down
+	e[1] = 0.0
+	var given: Dictionary = e[2]
+	given[rb] = (given.get(rb, Vector3.ZERO) as Vector3) + Vector3(0.0, jy, 0.0)
+	var on: Dictionary = e[3]
+	on[m] = float(on.get(m, 0.0)) + jy
+	e[4] = ((e[4] as Vector3) * float(e[5]) + at * jy) / (float(e[5]) + jy)
+	e[5] = float(e[5]) + jy
+	e[6] = (e[6] as Vector3) - Vector3(0.0, jy, 0.0)
+	_kit_landing[s] = e
+
+
+## What all his contacts report up this tick against what stopped him (each part's momentum change up,
+## gravity's taken out: his joints pull among his parts and cancel), 1 if nothing's reported.
+func _land_scale(before_all: PackedVector3Array, delta: float) -> float:
+	var real := 0.0
+	var told := 0.0
+	for k in _rbs.size():
+		var rb := _rbs[k]
+		if not is_instance_valid(rb) or not rb.is_inside_tree():
+			continue
+		real += rb.mass * (_last_v[k].y - before_all[k].y + 9.81 * delta)
+		var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
+		if st == null:
+			continue
+		for i in st.get_contact_count():
+			told += maxf(st.get_contact_impulse(i).y, 0.0)
+	if told <= 1e-3 or real <= 0.0:
+		return 1.0
+	return clampf(real / told, 0.1, 1.0)
+
+
+func _kit_lands(broke: Array[StructureMember], before_all: PackedVector3Array, delta: float) -> void:
+	if not _landings.is_empty():
+		var scale := _land_scale(before_all, delta)
+		for c: Array in _landings:
+			if is_instance_valid(c[0]) and is_instance_valid(c[1]) and is_instance_valid(c[2]):
+				_kit_land(c[0], c[1], c[2], c[3], c[4], c[5], c[6], scale)
+		_landings.clear()
+	for s: Variant in _kit_landing.keys():
+		var e: Array = _kit_landing[s]
+		var fresh := float(e[1]) == 0.0
+		e[1] = float(e[1]) + delta
+		if not is_instance_valid(s) or s.get(&"loose"):
+			_kit_landing.erase(s)
+			continue
+		if float(e[1]) > LAND_STILL:
+			# His stop on it is over: what it took short of breaking stays in its wood as cracks.
+			if not e[7]:
+				s.call(&"take_landing", e[3], e[4], float(e[0]), e[6], _mass(), true)
+			_kit_landing.erase(s)
+			continue
+		if not fresh or e[7]:
+			continue
+		var r: Dictionary = s.call(&"take_landing", e[3], e[4], float(e[0]), e[6], _mass(), false)
+		if r.get("result", &"held") == &"held":
+			continue
+		e[7] = true  # done with: broken or gone over, he goes on with it
+		_kit_last[s] = 0.0
+		if r.result == &"broke":
+			broke.append(r.member)
+		# Held rigid until it gave, it stopped him harder than it could: the rest goes back to the
+		# parts it stopped (`_give_back`), and he carries on through, or over with it.
+		_give_back(e[2], 1.0, float(r.get("held", 1.0)))
 
 
 ## His weight (the parts watched).

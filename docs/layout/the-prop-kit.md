@@ -23,7 +23,11 @@
   (an inelastic knock: the wood's share of the energy lost against its `toughness` x section x
   `blow_span` (the stretch that bends: a leg below the seat) breaks
   it, else what's left moves, or holds under a seated man unless it'd slide `hold` out from under
-  him); `Events.exploded` (what the blast didn't break is thrown: each member pushed by `Blast.face_impulse` at
+  him); `take_landing(on, at, joules, impulse, him, settled)` (#1962: a man landing on it; the floor holds
+  it, so TimberTuning `body_land_wood_share` of the work goes down `load_path` (the members he's on, then
+  each tier they rest on, by nearness), the member furthest past its toughness breaks, else cracks once he's
+  still, a flat board he's on splitting at `board_cleave` of it (a card table's top and baize); bearing
+  outside its feet, it goes over); `Events.exploded` (what the blast didn't break is thrown: each member pushed by `Blast.face_impulse` at
   itself, through `Blast.shielding`, a frame after it goes loose; under `LOOSE_FROM` it stays put;
   out of reach, or short of it even at `Blast.most_face_impulse` a member, nothing is walked,
   #538); every prop's breaks heard
