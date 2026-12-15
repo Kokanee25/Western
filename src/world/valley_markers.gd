@@ -76,10 +76,10 @@ var town: ValleyTown
 static var town_default := not "--no-town" in OS.get_cmdline_user_args()
 ## Water in the creek's bed at its fords (#1873).
 var ford_water: ValleyFordWater
-## The posts and their names shown (#1873: a blind player read "Salt Creek (town)" floating by the
-## saloon, and a red post on the road): a test's aid, never the game's. Off in play; `--posts` (or
-## `show_posts`, the tools that plan the valley) puts them up. `posts` is filled either way.
-static var posts_default := "--posts" in OS.get_cmdline_user_args()
+## The posts and their names shown: the grey box's marks, where each thing happens (Sean, 2026-12-15:
+## #1873 hid them as a debug aid, and they're the grey boxing's). Up by default; `--no-posts` (or
+## `show_posts`) takes them down for a clean shot. `posts` is filled either way.
+static var posts_default := not "--no-posts" in OS.get_cmdline_user_args()
 var body: StaticBody3D
 var build_ms := {}
 
