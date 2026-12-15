@@ -23,8 +23,12 @@ walk sheriff
 look sheriff
 key E
 @beat Carrying him in after the doctor
+wait 6   # (#1970: Doc in through his door first)
 walk doctor
+walk 74.3 -12.0   # (in past his door, by the cot: let go on his step and it's his 40 s fallback, not yours)
 key E
 @finish day's your own 60
 @beat The day's your own
 wait 8
+moment_result
+story

@@ -15,3 +15,5 @@ wait 6
 walk 475 120 run
 @finish a freighter 60   # "You leave him on the road. Later that morning a freighter ..."
 wait 4
+moment_result
+story
