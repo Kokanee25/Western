@@ -24,8 +24,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`); a quit man's
   death is kept (#1865). **The arrest** (#1876, `test_no_justice_arrest.gd`): bound in the storeroom Kett's led out
   (`store_way`, `OutlawBrain.lead_through`); taken, the walk to the gang's picket line (`horses`), then the ride's card;
-  Joe dressed gets up `joe_up_s` on (`Physiology.brace`). Open: the hideout fight's hard (C8); HUD prompts ("E: sit
-  down") write over story prompts; a bound Kett can't be put on a horse (the card); words PROPOSED.
+  Joe dressed gets up `joe_up_s` on (`Physiology.brace`). #1953 (`test_no_justice_after.gd`): prompts pinned (`Act.prompt`),
+  G named per man, never quiet over `quiet_s`. Open: C8 (fight hard); Kett on a horse and in a cell are cards; the
+  ride's card doesn't run Kett's wounds on; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
