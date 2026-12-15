@@ -240,7 +240,7 @@ func _physics_process(delta: float) -> void:
 		return
 	joe.wake()
 	kett.wake()
-	if _kett_died():
+	if _kett_died() or _kett_died_taken():
 		return
 	if answer == "" and state in [&"barred", &"down", &"in", &"knife"] or state == &"horses":
 		_aid_step(p, delta)
@@ -1314,6 +1314,19 @@ func _kett_died() -> bool:
 		_end(REVENGE)
 	else:
 		_end(OUTSIDE, by == player())
+	return true
+
+
+## Taken and dead before the cell (#1957's playtest: he bled out at the horses, nothing said, no
+## ending): said, and it ends as the red shirt dead (`outside`), of your ball if it was yours.
+func _kett_died_taken() -> bool:
+	if ending != ARREST or kett.physiology.alive or not state in [&"horses", &"ride", &"jail"]:
+		return false
+	var by: Variant = kett.get_meta(&"last_hit_by") if kett.has_meta(&"last_hit_by") else null
+	_note("Kett died taken (%s, %s)" % [state, kett.physiology.cause_of_death])
+	ending = ""
+	_end(OUTSIDE, by == player())
+	prompt(String(_prompts().get("died_taken", "Kett's dead. He bled out before you got him to a cell.")), 6.0)
 	return true
 
 

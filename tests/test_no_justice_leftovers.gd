@@ -151,3 +151,34 @@ func test_the_doctor_says_the_worst() -> void:
 	w.physiology.lung_damage[&"lung_r"] = 0.0
 	w.physiology.break_bone(&"femur_r")
 	check(w._worst_for_doctor().contains("lung"), "the lung's the worst (%s)" % w._worst_for_doctor())
+
+
+## #1957 1: the jail's walled yard has its gates in the places: from the corner the playtest was caught
+## in (19.5, 11.2), the way to the street goes out by a gate, and walked it gets there.
+func test_the_jail_yard_has_a_way_out() -> void:
+	await _valley()
+	var places := valley.markers.places
+	check(places.has(&"jail_yard") and places.has(&"jail_gate0_out") and places.has(&"jail_gate0_in"), "the yard and its gates are places")
+	var p := _player()
+	_put(Vector3(19.5, NoJusticeHideout._ground(19.5, 11.2), 11.2))
+	await physics_frames(5)
+	var to := Vector3(26.7, p.global_position.y, 8.1)
+	var way := places.route_to_point(World.space(p), p.global_position, to, [p.get_rid()])
+	check(way.size() >= 2, "a way out (%s)" % [way])
+	var by_gate := way.any(func(v: Vector3) -> bool: return v.distance_to(places.at(&"jail_gate0_out")) < 0.5 \
+			or places.has(&"jail_gate1_out") and v.distance_to(places.at(&"jail_gate1_out")) < 0.5)
+	check(by_gate, "by a gate (%s)" % [way])
+
+
+## Taken and dead before the cell (the leftovers' playtest: he bled out at the horses, nothing said):
+## the screen says so and it ends as `outside`.
+func test_kett_dead_after_the_bind_ends_and_is_said() -> void:
+	var m := await _start(&"no_justice_cabin") as NoJusticeCabin
+	if m == null:
+		return
+	m.ending = NoJusticeCabin.ARREST
+	m.state = &"horses"
+	m.kett.physiology._die(&"blood_loss")
+	await physics_frames(5)
+	check(_shown_has("bled out before you got him to a cell"), "said (%s)" % [shown.slice(-3)])
+	check_eq(StoryState.get_fact("nojustice.ending"), NoJusticeCabin.OUTSIDE, "the ending")

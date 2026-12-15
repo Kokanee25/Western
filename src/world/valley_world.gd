@@ -475,7 +475,7 @@ const YARD_GATE_OUT := 1.5
 
 func _add_yard_ways() -> void:
 	var places := markers.places if markers else null
-	if places == null:
+	if places == null or markers.town == null:
 		return
 	for id: String in buildings.keys():
 		var b := buildings[id] as Node3D
@@ -488,11 +488,11 @@ func _add_yard_ways() -> void:
 		if yw.is_empty() or yard.size() < 4:
 			continue
 		var t := float(yw.get("thick", 0.45))
+		var town := markers.town
+		var on_xz := func(c2: Vector2) -> Vector3: return Vector3(c2.x, town.surface(c2.x, c2.y) + 0.05, c2.y)
 		var on := func(l: Vector3) -> Vector3:
 			var w := b.global_transform * l
-			var g := get_node_or_null(^"Ground") as Ground
-			w.y = (g.height_at(w.x, w.z) if g and g.has_method(&"height_at") else w.y) + 0.05
-			return w
+			return on_xz.call(Vector2(w.x, w.z))
 		var mid := StringName("%s_yard" % id)
 		var c := Vector3((float(yard[0]) + float(yard[2])) * 0.5, 0.0, (float(yard[1]) + float(yard[3])) * 0.5)
 		var ins: Array[StringName] = []
@@ -509,7 +509,7 @@ func _add_yard_ways() -> void:
 				var gout := StringName("%s_gate%d_out" % [id, k])
 				places.add(gin, on.call(at - out * (t + YARD_GATE_OUT)))
 				places.add(gout, on.call(at + out * YARD_GATE_OUT))
-				places.link(gin, gout)
+				markers.town._line(places, gin, gout, on_xz)
 				var near := &""
 				var nd := YARD_JOIN_M
 				for n: StringName in places.points:
@@ -526,7 +526,7 @@ func _add_yard_ways() -> void:
 			continue
 		places.add(mid, on.call(c))
 		for gin: StringName in ins:
-			places.link(gin, mid)
+			markers.town._line(places, gin, mid, on_xz)  # (split where the yard's ground falls, as the town's ways)
 
 
 func _make_buildings() -> void:

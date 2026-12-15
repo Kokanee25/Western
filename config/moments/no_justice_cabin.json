@@ -125,6 +125,7 @@
     "kett_bound_up": "Bound up. He'll last to town.",
     "_kett_bleeding": "#1957: Kett's wounds run on over the ride (Physiology.pass_time, as RideThere does yours); if he'd bleed out on it, kett_bleeding before you ride (every aid_told_every_s, the ride held kett_hold_s from the first), E held by his wound for aid_s binds his outside bleeds. Then kett_bound_up. The ride's card says if he died on it.",
     "ride_died": "Kett bled out on the trail.",
+    "died_taken": "Kett's dead. He bled out before you got him to a cell.",
     "jail": "Walk him to the jail's door.",
     "revenge": "It's over. The bodies are left where they lie.",
     "murder": "It's over.",

@@ -109,7 +109,7 @@
   `main@x`, each door (the lot's id) and `<id>_steps`, each passage's mouth (its id) and
   `<id>_back`, `back@x`, `rear@x`, `ns@z`, `creek@x`, split where long or the ground rises over
   0.3 m (`a>b~k`); a viewpoint on a walk is linked to its door. `ValleyMarkers.surface(x, z)`: a
-  walk's planks or the ground. `tests/test_valley_town.gd` walks every door and passage.
+  walk's planks or the ground. `tests/test_valley_town.gd` walks every door and passage. A walled yard's gates (a spec's `yard_walls`, the jail's, #1957): `ValleyWorld._add_yard_ways` adds `<lot>_gate<k>_out`/`_in` and `<lot>_yard`, the out joined to the nearest place within 16 m.
 - **Main Street dressed** (#1304, art's): `ValleyStreetDressing` (`src/art/valley_street_dressing.gd`,
   ValleyWorld's `MainStreetDressing`, made after RideThere; `-- --no-street-dress` leaves it out) from
   `config/valley_street.json` (its own file: an edit to valley.json means re-baking the heights and ground
