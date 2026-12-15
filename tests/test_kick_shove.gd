@@ -168,7 +168,7 @@ func test_a_miss_is_a_miss() -> void:
 	var got: Array[Dictionary] = []
 	player.shove.landed.connect(func(i: Dictionary) -> void: got.append(i))
 	player.shove.wants = &"kick"
-	await physics_frames(30)
+	await physics_frames(45)  # (#1954: the boot lands at 0.53 s)
 	check(got.size() == 1 and got[0].what == &"miss", "nothing there: %s" % [got])
 
 
@@ -179,7 +179,7 @@ func test_a_kick_at_a_wall_hurts_your_foot() -> void:
 	player.shove.landed.connect(func(i: Dictionary) -> void: got.append(i))
 	var pain := player.wounds.physiology.wound_pain
 	player.shove.wants = &"kick"
-	await physics_frames(30)
+	await physics_frames(45)  # (#1954: the boot lands at 0.53 s)
 	check(got.size() == 1 and got[0].result == &"held", "the wall holds: %s" % [got])
 	check(player.wounds.physiology.wound_pain > pain, "and your foot feels it")
 	check(player.wounds.physiology.broken.is_empty(), "a little: nothing broken")
@@ -192,7 +192,7 @@ func test_a_hurt_leg_wont_kick() -> void:
 	var got: Array[Dictionary] = []
 	player.shove.landed.connect(func(i: Dictionary) -> void: got.append(i))
 	player.shove.wants = &"kick"
-	await physics_frames(30)
+	await physics_frames(45)  # (#1954: the boot lands at 0.53 s)
 	var weak: bool = got.size() == 1 and (got[0].what == &"cant" or float(got[0].get("speed", 99.0)) < player.shove.tuning.kick_speed * 0.5)
 	check(weak, "a torn thigh kicks weakly or not at all: %s" % [got])
 
@@ -243,7 +243,7 @@ func test_a_kick_has_its_beat() -> void:
 	var back := 0.0
 	var fwd := 0.0
 	var held := 0
-	for i in 60:
+	for i in 80:
 		await physics_frames(1)
 		var o := player.shove.view_offset()
 		if player.shove.phase() == &"windup":
@@ -256,7 +256,7 @@ func test_a_kick_has_its_beat() -> void:
 	check(ph == want, "wind-up, drive, contact, recovery: %s" % [ph])
 	check(back > 0.02, "you lean back as the knee comes up (%.3f m)" % back)
 	check(fwd >= 0.18 and fwd <= 0.45, "you lunge into it (%.2f m forward)" % fwd)
-	check(held >= 2 and held <= 6, "a few frames held on contact (%d)" % held)
+	check(held >= 3 and held <= 8, "a few frames held on contact (%d)" % held)
 	check(player.shove.hit_stops == 1, "one hit-stop")
 	check(got.size() == 1 and got[0].result == &"held", "the wall holds: %s" % [got])
 
@@ -314,7 +314,7 @@ func test_a_kick_at_nothing_stumbles_on() -> void:
 	var got: Array[Dictionary] = []
 	player.shove.landed.connect(func(i: Dictionary) -> void: got.append(i))
 	player.shove.wants = &"kick"
-	await physics_frames(24)
+	await physics_frames(40)
 	check(got.size() == 1 and got[0].what == &"miss" and got[0].get("stumbled", false), "into air you stumble on after it: %s" % [got])
 	check(player.push_v.length() > 0.3, "carried on a step (%.2f m/s)" % player.push_v.length())
 	check(player.shove.hit_stops == 0, "nothing to hold on")
@@ -371,10 +371,12 @@ func test_the_drive_is_fastest_at_the_contact() -> void:
 	print("  the drive a frame: %s" % [steps])
 	for i in range(1, steps.size()):
 		check(steps[i] > steps[i - 1], "frame %d of the drive is faster than the one before (%s)" % [i, steps])
-	check(is_equal_approx(tu.kick_windup, 0.28) and is_equal_approx(tu.kick_hit_at, 0.365) and is_equal_approx(tu.kick_time, 0.82),
-			"the brief's beat: wind-up 0.28, contact 0.365, done 0.82")
+	# #1954 (Sean: "maybe the kick just needs to be slowed down"): a long chamber, a short drive, a heavy finish.
+	check(is_equal_approx(tu.kick_windup, 0.4) and is_equal_approx(tu.kick_hit_at, 0.53) and is_equal_approx(tu.kick_time, 1.08),
+			"the slowed beat: wind-up 0.4, contact 0.53, done 1.08")
+	check(tu.kick_hit_at - tu.kick_windup <= 0.15, "the drive stays a drive (%.2f s): the boot lands at its speed" % (tu.kick_hit_at - tu.kick_windup))
 	var stop := tu.hit_stop + tu.hit_stop_hard
-	check(tu.hit_stop >= 0.045 - 1e-4 and stop <= 0.055 + 1e-4, "the hit-stop 45-55 ms (%.0f-%.0f)" % [tu.hit_stop * 1000.0, stop * 1000.0])
+	check(tu.hit_stop >= 0.06 - 1e-4 and stop <= 0.11 + 1e-4, "the hit-stop 60-110 ms (%.0f-%.0f)" % [tu.hit_stop * 1000.0, stop * 1000.0])
 
 
 ## The camera's beat after the contact (#1921 phase 4): the jar back off it, a small rebound, a nod down
