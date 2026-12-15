@@ -243,6 +243,8 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 		# it was low enough).
 		var wearer: HumanBody = collider.get_meta(&"hat_of")
 		b.exclude.append((collider as CollisionObject3D).get_rid())
+		if wearer == b.shooter:
+			return remaining  # (his own ball out past his brim: #1953's playtest, "amos shot amos's hat off")
 		_set_energy(b, wearer.take_hat_shot(hit.position, dir, e_before, b.shooter, b.mass))
 		info.person = wearer
 		info.hat = true
