@@ -1294,7 +1294,8 @@ func _come_round() -> void:
 	var left := _what_still_hurts()
 	if left != "":
 		lines.append(left)
-		lines.append("The doctor says you'll be right in a day.")
+	if left != "" or physiology.legs_paralysed():
+		lines.append(doctor_says())
 	say("\n".join(lines), 10.0, true)
 
 
@@ -1313,7 +1314,14 @@ func _worst_for_doctor() -> String:
 	if p.broken.has(&"cervical_spine"):
 		found.append(["Your neck's broken. The doctor's braced it.", "your broken neck"])
 	if p.broken.has(&"thoracic_spine") or p.broken.has(&"lumbar_spine"):
-		found.append(["Your back's broken. The doctor's strapped you to a board.", "your broken back"])
+		# (#1980: "He's seen to your broken back too", then "You can't feel your legs": the cord's said.)
+		if p.legs_paralysed():
+			found.append(["Your back's broken, and the cord in it: you can't feel your legs. The doctor's strapped you to a board.",
+					"your broken back"])
+		else:
+			found.append(["Your back's broken. The doctor's strapped you to a board.", "your broken back"])
+	elif p.legs_paralysed():
+		found.append(["The ball hurt the cord in your back: you can't feel your legs.", "the cord in your back"])
 	if p.blood_loss() > 0.35:
 		found.append(["You came in near bled white. The doctor says another minute and you'd not have.", "the blood you lost"])
 	if found.is_empty():
@@ -1442,6 +1450,16 @@ func mend_hours(hours: float) -> void:
 		recovering = -1.0
 		_mend_from.clear()
 		say("You're mended: nothing hurts now.", 4.0)
+
+
+## The doctor's word on how long (#1980, the #1975 playtest: "you'll be right in a day", then "You can't
+## feel your legs: you can only drag yourself"): the cord joins half way through the day's mending
+## (`mend_hours`, Physiology.mend), so a man who can't feel his legs is told when they come back.
+func doctor_says() -> String:
+	if physiology.legs_paralysed():
+		return "The doctor says you'll feel your legs again in %d hours, and be right in a day. Till then you drag yourself." \
+				% roundi(RECOVER_HOURS * 0.5)
+	return "The doctor says you'll be right in a day."
 
 
 ## What you still carry, in a line ("" if nothing much).
