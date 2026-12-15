@@ -1906,6 +1906,8 @@ func _player_state() -> Dictionary:
 		out["seat"] = player.seat.report()
 	if player.carry:
 		out["carry"] = player.carry.report()
+	if player.give_way:
+		out["give_way"] = player.give_way.describe()  # #1939: men stepping aside, contact, counts
 	if player.knock:
 		out["knock"] = player.knock.report()
 		out["sleep"] = player.sleep.report()

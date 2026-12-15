@@ -1,0 +1,460 @@
+class_name PlayerGiveWay
+extends Node
+## Never stuck behind a man (#1939, Sean 2026-12-14: "you never get stuck by a person standing in front of you
+## like in a door way or in the saloon"). Three things, as people do it; numbers in `config/give_way.json`:
+##   - **They give way.** A man ahead in your path (a doorway, between tables, at the bar) steps aside after his
+##     reaction: to the side he's already on, the other if that has no room, else back along your way (out of a
+##     doorway, into the room). A drunk, a busy man and a man in a crowd are slower; a hostile man never does.
+##     He's held there (`HumanBody.give_way_hold`: his own walk waits) till you're by, then his day has him back.
+##     A man walking on his way isn't stopped for it (his walk's sweep slides round you as yours does round him,
+##     and a brain's route never stalls on it); once he stands, he's asked like any other.
+##   - **You squeeze past.** Walking into a man you slide round him at a reduced pace, not a dead stop: your walk
+##     into him turned along him (the side you're on). Both of you give a little: he looks round, a cloth's brush,
+##     a small bump on your view. The world's collision still has you both (never through a wall).
+##   - **A gentle push** when he won't or can't move: held forward into him with no headway, a hand on his
+##     shoulder (not V's shove, PlayerShove): he stumbles a step aside (HumanBody.take_push, a stagger that his
+##     own sweep stops at a wall) and grumbles (TownBarks `give_way.nudge`). Done often it's rude: a small deed.
+##     Never a hostile man's: that's a confrontation, not a crowd.
+## Only the player's own tick drives it (one PeopleGrid look a tick, a few casts while a man's in the way).
+
+var player: Player
+var d: Dictionary = {}
+## The men giving way now: man -> {t (s; below 0 still reacting), way (your heading when asked), spot (where he
+## steps to, INF till chosen), side}.
+var aside: Dictionary = {}
+## The man you're pressed against, and how long you've had no headway into him.
+var contact: HumanBody
+var _side := 0.0
+var _stuck_t := 0.0
+## Nudges given (times, s) for the rude count, and each man's last (instance id -> s).
+var _nudges: Array[float] = []
+var _nudged_at := {}
+var _brushed_at := {}
+var _now := 0.0
+## What happened, for the tests and the bridge: counts and the last nudge.
+var stats := {"asked": 0, "squeezed": 0, "nudged": 0, "rude": 0, "refused": 0}
+## Its own cost: microseconds spent and ticks counted (the packed bar's test holds the mean under a ceiling).
+var cost_us := 0
+var cost_ticks := 0
+## Of it: the people grid's look (its gather, if first in the frame), and the men's own walks aside (people's).
+var grid_us := 0
+var walk_us := 0
+## Each tick's own cost (µs, less the men's walks and the grid's look), kept only while `profile` is on (tests).
+var profile := false
+var own_ticks := PackedInt32Array()
+var _tick_own := 0
+signal nudged(man: HumanBody, rude: bool)
+## The dials read every tick, taken from `d` once (`_ready`, `retune`).
+var _see_m := 2.4
+var _lane_m := 0.8
+var _contact_m := 0.08
+var _past_m := 0.5
+var _hold_s := 5.0
+var _again_m := 1.3
+var _moves_most := 4.0
+var _walking_mps := 0.4
+var _squeeze_pace := 0.6
+var _stuck_mps := 0.3
+var _nudge_after_s := 0.6
+
+
+func _ready() -> void:
+	d = _load()
+	retune()
+	process_physics_priority = -1  # (the men stepping aside move before your own step)
+
+
+## The men stepping aside move every tick, whatever you're doing (sat, on a ladder: they're let go as ever).
+func _physics_process(delta: float) -> void:
+	if profile and cost_ticks > 0:
+		own_ticks.append(_tick_own)
+	_tick_own = 0
+	var t0 := Time.get_ticks_usec()
+	var w0 := walk_us
+	_now += delta
+	_drive(delta)
+	var dt := Time.get_ticks_usec() - t0
+	cost_us += dt
+	_tick_own += dt - (walk_us - w0)
+	cost_ticks += 1
+
+
+func _exit_tree() -> void:
+	for m: Variant in aside.keys():
+		if is_instance_valid(m):
+			_let_go(m)
+	aside.clear()
+
+
+static func _load() -> Dictionary:
+	var f := FileAccess.open("res://config/give_way.json", FileAccess.READ)
+	if f == null:
+		return {}
+	var v: Variant = JSON.parse_string(f.get_as_text())
+	return v if v is Dictionary else {}
+
+
+func _n(k: String, dflt: float) -> float:
+	return float(d.get(k, dflt))
+
+
+## Take the dials read every tick from `d` again (after a test or the bridge changes it).
+func retune() -> void:
+	_see_m = _n("see_m", 2.4)
+	_lane_m = _n("lane_m", 0.8)
+	_contact_m = _n("contact_m", 0.08)
+	_past_m = _n("past_m", 0.5)
+	_hold_s = _n("hold_s", 5.0)
+	_again_m = _n("again_m", 1.3)
+	_moves_most = _n("moves_most", 4.0)
+	_walking_mps = _n("walking_mps", 0.4)
+	_squeeze_pace = _n("squeeze_pace", 0.6)
+	_stuck_mps = _n("stuck_mps", 0.3)
+	_nudge_after_s = _n("nudge_after_s", 0.6)
+
+
+## Your walk this tick (`wish`, flat, its length your stick: 1 a full walk) as it goes past the men in your way:
+## turned along a man you're pressed against, and slowed. Called by Player._physics_step before the pace.
+func steer(wish: Vector3, delta: float) -> Vector3:
+	var t0 := Time.get_ticks_usec()
+	var g0 := grid_us
+	var out := _steer(wish, delta)
+	var dt := Time.get_ticks_usec() - t0
+	cost_us += dt
+	_tick_own += dt - (grid_us - g0)
+	return out
+
+
+func _steer(wish: Vector3, delta: float) -> Vector3:
+	var flat := Vector3(wish.x, 0.0, wish.z)
+	if flat.length() < 0.1 or player == null or not player.is_on_floor() or player.ladder != null:
+		_stuck_t = 0.0
+		contact = null
+		return wish
+	var way := flat.normalized()
+	var me := player.global_position
+	var r_me: float = player.tuning.radius if player.tuning else 0.3
+	var see := _see_m
+	var lane := _lane_m
+	var touch := _contact_m
+	var near_man: HumanBody = null
+	var near_d := INF
+	var tg := Time.get_ticks_usec()
+	var near_list := PeopleGrid.near(player.get_tree(), me, see)
+	grid_us += Time.get_ticks_usec() - tg  # (the frame's gather, when this is its first look: Senses' in the game)
+	for i: int in near_list:
+		var man := PeopleGrid.people[i] as HumanBody
+		if man == null:
+			continue
+		# Where he is first (cheap), then whether he's on his feet (his body's state).
+		var off := man.global_position - me
+		off.y = 0.0
+		var dist := off.length()
+		if dist < 0.02 or dist > see:
+			continue
+		var along := off.dot(way)
+		var lateral := (off - way * along).length()
+		if along <= 0.0 or lateral > lane or not upright(man):
+			continue
+		if not aside.has(man):
+			_ask(man, way)
+		if dist < r_me + BLOCKER_R + touch and dist < near_d:
+			near_man = man
+			near_d = dist
+	if near_man == null:
+		contact = null
+		_stuck_t = 0.0
+		return wish
+	if near_man != contact:
+		contact = near_man
+		_stuck_t = 0.0
+		_side = 0.0
+		_brush(near_man)
+	var n := near_man.global_position - me
+	n.y = 0.0
+	n = n.normalized()
+	var into := way.dot(n)
+	if into < 0.2:
+		return wish  # glancing: the slide has it
+	if _side == 0.0:
+		_side = _pick_side(near_man, way, n)
+	var tangent := Vector3(-n.z, 0.0, n.x) * _side
+	var turned := (way - n * into) + tangent * into
+	stats.squeezed += 1
+	# No headway into him (a doorway he fills, a crowd's wall): after a beat, a hand on his shoulder.
+	if player.get_horizontal_speed() < _stuck_mps:
+		_stuck_t += delta
+	else:
+		_stuck_t = maxf(_stuck_t - delta, 0.0)
+	if _stuck_t >= _nudge_after_s:
+		_stuck_t = 0.0
+		nudge(near_man, way)
+	return turned.normalized() * flat.length() * _squeeze_pace
+
+
+## The man's blocker's radius (HumanBody._new_blocker).
+const BLOCKER_R := 0.28
+
+
+## On his feet and himself: a man who can step aside or be squeezed past (not down, sat, staggering or held
+## out of it by his act: meta `no_give_way`).
+static func upright(man: HumanBody) -> bool:
+	if not is_instance_valid(man) or man.limp or man.rising or man.prone or man.stumbling > 0.0:
+		return false
+	if String(man.pose).begins_with("sit") or man.get_meta(&"no_give_way", false):
+		return false
+	# (A man out or off his legs is already limp or prone: his body's flags, not physiology's sums each tick.)
+	return man.physiology != null and man.physiology.alive
+
+
+## Hostile to you: he stands his ground (meta `hostile`, or his brain's stance at a warning or past it).
+func hostile(man: HumanBody) -> bool:
+	if man.has_meta(&"hostile"):
+		return bool(man.get_meta(&"hostile"))
+	var ob := man.get_node_or_null(^"Brain") as OutlawBrain
+	if ob != null and ob.relations != null and ob.relations.stance(player) >= Relations.Stance.WARNING:
+		return true
+	return false
+
+
+## Drunk (meta `drunk`, else the town's law's reading of his day: TownLaw.drunk).
+func drunk(man: HumanBody) -> bool:
+	if man.has_meta(&"drunk"):
+		return bool(man.get_meta(&"drunk"))
+	var folk := player.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk if player.is_inside_tree() else null
+	return folk != null and folk.law != null and folk.law.drunk(man)
+
+
+## Busy: a bit in hand, a chore that has him, held by a scene, or one of the gang's (his own business).
+static func busy(man: HumanBody) -> bool:
+	if man.has_meta(&"busy"):
+		return bool(man.get_meta(&"busy"))
+	var cb := man.get_node_or_null(^"Brain") as CivilianBrain
+	if cb != null:
+		return cb.held or not cb.bit.is_empty() or (cb.chore != null and cb.chore.has_method(&"busy") and cb.chore.busy())
+	return man.get_node_or_null(^"Brain") is OutlawBrain
+
+
+## How long till he moves (s): his reaction, slower drunk, busy or hemmed in.
+func react_s(man: HumanBody) -> float:
+	var s := _n("react_s", 0.2)
+	if drunk(man):
+		s += _n("drunk_s", 0.9)
+	if busy(man):
+		s += _n("busy_s", 0.5)
+	var crowd := 0
+	for i: int in PeopleGrid.near(player.get_tree(), man.global_position, _n("crowd_m", 1.2)):
+		var o := PeopleGrid.people[i]
+		if o != man and o is HumanBody:
+			crowd += 1
+	return s + _n("crowd_s", 0.15) * mini(crowd, int(_n("crowd_most", 6.0)))
+
+
+func _ask(man: HumanBody, way: Vector3) -> void:
+	if hostile(man):
+		stats.refused += 1
+		aside[man] = {"t": -INF, "way": way, "spot": Vector3.INF, "refused": true, "pace": 0.0}
+		return
+	stats.asked += 1
+	var pace := _n("step_mps", 1.3) * (_n("drunk_pace", 0.6) if drunk(man) else 1.0)
+	aside[man] = {"t": -react_s(man), "way": way, "spot": Vector3.INF, "refused": false, "pace": pace}
+
+
+## The men stepping aside, this tick: each walks to his spot once his reaction's done (his own walk held), and is
+## let go once you're by him or it's been `hold_s`.
+func _drive(delta: float) -> void:
+	if aside.is_empty():
+		return
+	var me := player.global_position if player != null else Vector3.ZERO
+	for man: Variant in aside.keys():
+		var e: Dictionary = aside[man]
+		if not is_instance_valid(man):
+			aside.erase(man)
+			continue
+		var m := man as HumanBody
+		var rel := m.global_position - me
+		rel.y = 0.0
+		var way: Vector3 = e.way
+		var past := rel.dot(way) < -_past_m
+		var gone := rel.length() > _see_m + 1.5
+		e.t += delta
+		if past or gone or e.t > _hold_s or not upright(m) and m.stumbling <= 0.0:
+			_let_go(m)
+			continue
+		if e.refused or e.t < 0.0 or m.stumbling > 0.0:
+			continue
+		if not m.give_way_hold and m.move_speed > _walking_mps:
+			e.t = 0.0  # on his way somewhere (his sweep slides round you, you round him): not stopped for it
+			continue
+		if not m.give_way_hold:
+			m.give_way_hold = true
+			_spot(m, e, me)
+			_look(m, 1.6)
+		var spot: Vector3 = e.spot
+		if spot == Vector3.INF:
+			continue
+		m.give_way_go = true
+		var tw := Time.get_ticks_usec()
+		var there := m.walk_to(spot, float(e.pace), delta, false)
+		walk_us += Time.get_ticks_usec() - tw
+		if there:
+			e.spot = Vector3.INF  # there: he stands
+			# Still in your way (backed out of a doorway only to its end, a crowd behind him): again from here,
+			# a side free now, or further back.
+			if rel.length() < _again_m and int(e.get("moves", 0)) < int(_moves_most):
+				e.moves = int(e.get("moves", 0)) + 1
+				_spot(m, e, me)
+		m.give_way_go = false
+		if e.spot == Vector3.INF:
+			_turn_side_on(m, way)
+
+
+func _let_go(m: HumanBody) -> void:
+	if is_instance_valid(m):
+		m.give_way_hold = false
+		m.give_way_go = false
+	aside.erase(m)
+
+
+## Where he steps to: `aside_m` to the side he's on (the other if it has no room), else a diagonal back, else
+## `back_m` straight back along your way (out of a doorway into the room). No room at all: he turns side-on.
+func _spot(m: HumanBody, e: Dictionary, me: Vector3) -> void:
+	var way: Vector3 = e.way
+	var rel := m.global_position - me
+	rel.y = 0.0
+	var side := Vector3(-way.z, 0.0, way.x)
+	if side.dot(rel) < 0.0:
+		side = -side
+	var a := _n("aside_m", 0.65)
+	var back := _n("back_m", 1.1)
+	for c: Array in [[side, a], [-side, a], [(side + way).normalized(), a * 1.2], [(way - side).normalized(), a * 1.2], [way, back]]:
+		var dir: Vector3 = c[0]
+		var want: float = c[1]
+		var got := room(m, dir, want)
+		if got >= want * 0.85:
+			e.spot = m.global_position + dir * got
+			return
+	e.spot = Vector3.INF
+
+
+## How far he could step along `dir` (up to `want` m) before his walk's sweep meets something (a wall, a man,
+## you), from where he stands.
+func room(m: HumanBody, dir: Vector3, want: float) -> float:
+	var space := World.space(m)
+	var q := PhysicsShapeQueryParameters3D.new()
+	var s := SphereShape3D.new()
+	s.radius = HumanBody.WALK_RADIUS
+	q.shape = s
+	q.transform = Transform3D(Basis.IDENTITY, m.global_position + Vector3.UP * 0.75)
+	q.motion = dir * want
+	q.collision_mask = Layers.STAND | Layers.PEOPLE
+	var ex: Array[RID] = []
+	var blk := m.get_node_or_null(^"Blocker") as CollisionObject3D
+	if blk != null:
+		ex.append(blk.get_rid())
+	q.exclude = ex
+	var frac := space.cast_motion(q)
+	return want * frac[0]
+
+
+func _turn_side_on(m: HumanBody, way: Vector3) -> void:
+	# His shoulder to your line, as a man flattens to let you by.
+	var f := -m.global_basis.z
+	f.y = 0.0
+	var s := Vector3(-way.z, 0.0, way.x)
+	if f.dot(s) < 0.0:
+		s = -s
+	var want := atan2(-s.x, -s.z)
+	var now := m.global_rotation.y
+	if absf(angle_difference(now, want)) > deg_to_rad(3.0):  # (turned, he's left be: a turn moves his whole rig)
+		m.global_rotation.y = lerp_angle(now, want, 0.2)
+
+
+## Round him by the side you're on; dead on, the side with more room for you.
+func _pick_side(man: HumanBody, way: Vector3, n: Vector3) -> float:
+	var t := Vector3(-n.z, 0.0, n.x)
+	var lat := (man.global_position - player.global_position)
+	lat.y = 0.0
+	var cross := way.cross(lat).y
+	if absf(cross) > 0.06:
+		return -1.0 if cross > 0.0 else 1.0
+	var xf := player.global_transform
+	var l := 0.0 if player.test_move(xf, t * 0.5) else 1.0
+	var r := 0.0 if player.test_move(xf, -t * 0.5) else 1.0
+	return 1.0 if l >= r else -1.0
+
+
+## Brushed past: he looks round at you; a cloth's brush; a small bump on your view. Once a man in `brush_gap_s`.
+func _brush(man: HumanBody) -> void:
+	var id := man.get_instance_id()
+	if _now - float(_brushed_at.get(id, -INF)) < _n("brush_gap_s", 2.0):
+		return
+	_brushed_at[id] = _now
+	_look(man, 1.4)
+	if player.motion != null:
+		player.motion.thump(0.12)
+	GameAudio.play(player, StringName("cloth_%d" % (randi() % 4)), man.global_position + Vector3.UP * 1.1,
+			{"volume_db": _n("brush_db", -16.0)})
+
+
+## A hand on his shoulder: he stumbles a step the way that has room and grumbles; the `rude_after`-th in
+## `rude_window_s` is a small deed. Not a hostile man's (his ground's his), not one nudged `nudge_gap_s` ago.
+func nudge(man: HumanBody, way: Vector3) -> bool:
+	if hostile(man) or not upright(man):
+		return false
+	var id := man.get_instance_id()
+	if _now - float(_nudged_at.get(id, -INF)) < _n("nudge_gap_s", 1.5):
+		return false
+	var e: Dictionary = aside.get(man, {})
+	var rel := man.global_position - player.global_position
+	rel.y = 0.0
+	var side := Vector3(-way.z, 0.0, way.x)
+	if side.dot(rel) < 0.0:
+		side = -side
+	var best := Vector3.ZERO
+	var best_room := 0.12
+	for dir: Vector3 in [side, (side + way).normalized(), -side, (way - side).normalized(), way]:
+		var got := room(man, dir, 0.5)
+		if got > best_room + 0.05:
+			best = dir
+			best_room = got
+	if best == Vector3.ZERO:
+		return false  # nowhere for him to go
+	_nudged_at[id] = _now
+	var v := minf(_n("nudge_mps", 0.5), man.catch_speed() * 0.7)
+	var chest := man.parts.get(&"chest") as Node3D
+	var at := chest.global_position if chest else man.global_position + Vector3.UP * 1.3
+	man.take_push(at, best, man._body_mass() * v, 0.0, player)
+	if not e.is_empty() and not bool(e.refused):
+		e.t = maxf(float(e.t), 0.0)  # after it, he goes on stepping aside
+		e.spot = Vector3.INF
+		man.give_way_hold = false  # chosen again from where he stumbled to
+	_nudges.append(_now)
+	while not _nudges.is_empty() and _now - _nudges[0] > _n("rude_window_s", 90.0):
+		_nudges.remove_at(0)
+	var rude := _nudges.size() >= int(_n("rude_after", 3.0))
+	stats.nudged += 1
+	if rude:
+		stats.rude += 1
+		Events.deed.emit(player, &"rude", man, at)
+		var folk := player.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+		if folk != null and folk.regard != null and man.person_id != &"":
+			folk.regard.minded(man.person_id, "manners_jostle")
+	GameAudio.play(player, StringName("cloth_%d" % (randi() % 4)), at, {"volume_db": _n("brush_db", -16.0) + 4.0})
+	_look(man, 2.5)
+	var cb := man.get_node_or_null(^"Brain") as CivilianBrain
+	if cb != null and cb.bark.is_valid():
+		cb.bark.call(cb, "give_way.rude" if rude else "give_way.nudge", {})
+	nudged.emit(man, rude)
+	return true
+
+
+## He looks round at you (a townsman's brain shows it; another's, nothing).
+func _look(man: HumanBody, seconds: float) -> void:
+	var cb := man.get_node_or_null(^"Brain") as CivilianBrain
+	if cb != null and not cb.held and cb.bit.is_empty() and cb.showing.is_empty():
+		cb.show_look(player.global_position + Vector3.UP * 1.5, player, seconds)
+
+
+func describe() -> String:
+	return "aside %d, contact %s, %s" % [aside.size(), contact.person_id if contact else "-", str(stats)]

@@ -57,6 +57,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`): per gun. **Locomotion** (#1911, #1927;
   `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers; 1-5 first pass (head contact path, stop on a foot
   or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). #1936: weight dials, 8 footstep takes, B's arms. Open: Sean's eye on films 3 A/B/C and a jog key. Trap: two GPU films a run (the 130 min limit).
+  or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). #1936: weight (`thud_mult`, `push_dip`, `stop_dip`, `lateral_carry`, `step_up_dip`, `slope_nod`), 8 footstep takes + scuff/cloth/leather, B's arms refined (A walking, B sprinting), C's sprint 35% nearer the walk. Open: Sean's eye on films 3 A/B/C and a jog key. Trap: two GPU films a run (the 130 min limit).
+- **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"): men stood in your
+  path step aside (a doorway: back out), you squeeze round a man at 0.6 pace, a held-forward nudge (no `shove` deed;
+  the third in 90 s `rude`). Open: a walking man isn't stopped for you; numbers and grumbles PROPOSED.
 - **Doors** (#1883; `Doors`, `DoorLeaf`, `PlayerDoors`, `config/doors.json`; LAYOUT "src/structures"): every valley
   leaf swings, latched or locked by hours, saved; E opens/shuts. Open: the jail's cage doors; keys can't be taken.
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`; `doors.json` "kick"): a slow, heavy beat;
@@ -76,8 +80,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. Stairs: #1733; warm-up: #1624.
 - **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold; `-- --no-warmup` for bridge runs here.
-- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`.
-- **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 

@@ -64,6 +64,8 @@ var carry: PlayerCarry
 var knock: PlayerKnock
 ## A hand on a door (#1883, PlayerDoors).
 var doors: PlayerDoors
+## Never stuck behind a man (#1939, PlayerGiveWay): they give way, you squeeze past, a gentle push.
+var give_way: PlayerGiveWay
 ## Sleeping in a bed: the night passes and the game is saved (E at a bed; #1148).
 var sleep: PlayerSleep
 ## Harlan's notebook and watch (J; #1847).
@@ -313,6 +315,10 @@ func _arm() -> void:
 	doors.name = "Doors"
 	doors.player = self
 	add_child(doors)
+	give_way = PlayerGiveWay.new()
+	give_way.name = "GiveWay"
+	give_way.player = self
+	add_child(give_way)
 	notebook = Notebook.new()
 	notebook.name = "Notebook"
 	notebook.player = self
@@ -580,6 +586,8 @@ func _physics_step(delta: float) -> void:
 	wish.y = 0.0
 	if drink:
 		wish = drink.weave(wish)  # drunk, your walk weaves (#1292)
+	if give_way:
+		wish = give_way.steer(wish, delta)  # round a man in your way, not stopped dead by him (#1939)
 	speed *= move_factor * burden * (shove.pace() if shove else 1.0) * (carry.pace(wish) if carry else 1.0)
 	var target := Vector2(wish.x, wish.z) * speed
 
