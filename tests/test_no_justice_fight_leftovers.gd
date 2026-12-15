@@ -95,6 +95,11 @@ func test_a_man_who_lost_you_still_armed_holds_the_quiet() -> void:
 	(g0.brain as OutlawBrain).mood = OutlawBrain.Mood.SURRENDERED
 	var over := await wait_until(func() -> bool: return m.state != &"fight", int(quiet_for * 1.5))
 	check(over, "given up: over (%s)" % m.state)
+	(g0.brain as OutlawBrain).mood = OutlawBrain.Mood.FIGHTING
+	var was := man.global_position
+	man.global_position = m.centre + Vector3(0.0, 0.0, float(m.data.get("left_m", 260.0)) + 50.0)
+	check(not m.still_up_in_it(g0), "fighting, but gone past left_m: lets it go quiet")
+	man.global_position = was
 	man.go_limp()
 	(g0.brain as OutlawBrain).mood = OutlawBrain.Mood.CALM
 	check(not m.still_up_in_it(g0), "down off his feet, not shooting: lets it go quiet")
@@ -158,3 +163,33 @@ func test_the_doctor_says_the_back_after_the_lung() -> void:
 	said = _player().wounds._worst_for_doctor()
 	check(said.begins_with("Your back's broken"), "the back alone (%s)" % said)
 	ph.broken.erase(&"thoracic_spine")
+
+
+## The #1975 playtest's game 1: Kett dead outside, the rest given up, one fled armed far off (FLEEING
+## past `fled_m`): the fight's over and it's said.
+func test_fled_far_and_kett_dead_ends_it() -> void:
+	await _valley()
+	var m := Moment.start_named(&"no_justice_hideout", valley, null, {"set_up": true, "pace": 0.25, "no_next": true, "arrive": true}) as NoJusticeHideout
+	check(m != null and not m.done, "it starts")
+	if m == null:
+		return
+	await physics_frames(10)
+	for g: Dictionary in m.crew:
+		(g.brain as Node).process_mode = Node.PROCESS_MODE_DISABLED
+		(g.brain as OutlawBrain).mood = OutlawBrain.Mood.SURRENDERED
+	var g0: Dictionary = m.crew[0]
+	var man := g0.man as HumanBody
+	if man.held_gun == null:
+		man.draw_gun()
+		await physics_frames(2)
+	(g0.brain as OutlawBrain).mood = OutlawBrain.Mood.FLEEING
+	man.global_position = m.centre + Vector3(0.0, 0.0, -float(m.data.get("fled_m", 90.0)) - 40.0)
+	m.alarm_t = m.t
+	m._go(&"fight")
+	m.kett.physiology.alive = false
+	await physics_frames(3)
+	check(m.is_out(g0), "fled far, armed: out")
+	var over := await wait_until(func() -> bool: return m.state != &"fight", 60 * 15)
+	check(over, "over (%s, kett %s, out %d of %d)" % [m.state, m.kett_state, m.crew_out(), m.crew.size()])
+	await physics_frames(5)
+	check(_shown_has("quiet"), "said (%s; %s, kett %s, done %s)" % [shown.slice(-3), m.state, m.kett_state, m.done])

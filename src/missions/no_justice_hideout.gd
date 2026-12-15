@@ -1044,9 +1044,13 @@ func is_out(g: Dictionary) -> bool:
 ## men who'd lost you for good stood down (`OutlawBrain`: "lost you for good", CALM, back to their
 ## posts) with their guns on them, 63-72 m off, and the old rule (only a FIGHTING man held it) said
 ## "It's quiet out here". A man who's lost you hasn't given up: he's still in it till he's down, has
-## given up or run, or has no gun. Down off his feet and not shooting (limp) lets it go quiet.
+## given up or run, or has no gun. Down off his feet and not shooting (limp) lets it go quiet, and so
+## does a man gone past `left_m` of the hideout (#1975's playtest: Pete "fighting" 545 m off held it for
+## good), as you'd have left it there.
 func still_up_in_it(g: Dictionary) -> bool:
-	return not is_out(g) and not (g.man as HumanBody).limp
+	if is_out(g) or (g.man as HumanBody).limp:
+		return false
+	return _flat((g.man as HumanBody).global_position, centre) <= float(data.get("left_m", 260.0))
 
 
 func crew_out() -> int:
