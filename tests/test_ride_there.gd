@@ -242,6 +242,32 @@ func test_the_list_opens_and_rides() -> void:
 	check(p.input_enabled and ride.state == &"idle", "Esc: stay")
 
 
+func test_a_number_on_the_list_isn_t_the_revolver() -> void:
+	# (#1944: 1 for home on the list said "You can't hold the gun: you haven't got one".)
+	await _by_horse(&"town")
+	var p := _player()
+	var told: Array[String] = []
+	p.wounds.shown.connect(func(text: String) -> void: told.append(text))
+	p.lacks[&"revolver"] = true  # (No Law's day 1: unarmed)
+	await physics_frames(30)
+	told.clear()
+	StoryState.set_fact("known.harlan_homestead", true, 1, 8.0)
+	check(ride.open_menu(), "the list")
+	Input.action_press(&"weapon_revolver")
+	await physics_frames(2)
+	Input.action_release(&"weapon_revolver")
+	await physics_frames(3)
+	check(not told.any(func(t: String) -> bool: return t.contains("gun")), "nothing about a gun (%s)" % [told])
+	ride.close_menu()
+	await physics_frames(3)
+	Input.action_press(&"weapon_revolver")
+	await physics_frames(2)
+	Input.action_release(&"weapon_revolver")
+	await physics_frames(3)
+	check(told.any(func(t: String) -> bool: return t.contains("haven't got one")), "1 on foot is the revolver, said (%s)" % [told])
+	p.lacks.erase(&"revolver")
+
+
 func test_the_funeral_due_on_the_way_happens() -> void:
 	var folk := valley.folk
 	check(folk != null, "the valley's folk")

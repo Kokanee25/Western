@@ -162,6 +162,49 @@ func test_sat_at_the_table_at_night_dealt_in() -> void:
 	check(not g.you_in(), "you're out of the hand")
 
 
+func test_the_buy_in_said_first_your_turn_waits_on_a_man_s_word_and_one_chip_s_one() -> void:
+	# (#1944: the $1 said only once paid; the decision timer folded a hand while the stranger talked;
+	# "Cashed 1 chips".)
+	await _night()
+	var p := _player()
+	var g := _game()
+	var shown: Array[String] = []
+	var on_shown := func(t: String) -> void: shown.append(t)
+	p.wounds.shown.connect(on_shown)
+	p.purse.cents = 500
+	await _behind("n")
+	p.seat._told = false
+	p.seat._told_ago = INF
+	await physics_frames(5)
+	check(shown.any(func(t: String) -> bool: return t.begins_with("E: sit down") and t.contains("$1.00")), "the buy-in said before you sit (%s)" % [shown])
+	check_eq(p.purse.cents, 500, "nothing paid yet")
+	check_eq(p.seat.use(), &"sat", "sat")
+	await physics_frames(10)
+	check_eq(p.purse.cents, 400, "the dollar paid as you sit")
+	# Your turn, a man at the table talking: the wait stands still.
+	var turn := await wait_until(func() -> bool: return g._you_turn, 60 * 90)
+	check(turn, "your turn comes (%s)" % g.report())
+	if turn:
+		var left := g._t
+		var man := _chair("w").seated as HumanBody
+		check(man != null, "a man at the table")
+		if man != null:
+			Events.spoke.emit(man, "Don't. Not a word, not a hand off this table. Sit there and look at your cards, friend.")
+			check(g.hushed(), "his line: the table hushed")
+			await physics_frames(60)
+			check(g._you_turn and absf(g._t - left) < 0.01, "your wait stood still while he talked (%.2f of %.2f)" % [g._t, left])
+			await wait_until(func() -> bool: return not g.hushed(), 60 * 10)
+			await physics_frames(10)
+			check(g._t < left, "then it runs again (%.2f of %.2f)" % [g._t, left])
+	# Up with one chip: one chip.
+	g.stacks[CardGame.YOU] = 1
+	g._turn = -1
+	p.seat.stand()
+	await physics_frames(10)
+	check(shown.any(func(t: String) -> bool: return t.begins_with("Cashed 1 chip:")), "one chip's one (%s)" % [shown])
+	p.wounds.shown.disconnect(on_shown)
+
+
 func test_an_act_holds_you_in_your_seat() -> void:
 	await _night()
 	var p := _player()

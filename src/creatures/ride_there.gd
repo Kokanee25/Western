@@ -245,7 +245,20 @@ func horse_here(reach := -1.0, facing := true) -> Horse:
 
 
 func claims_use(p: Player) -> bool:
-	return p == _player() and (state != &"idle" or horse_here() != null)
+	return p == _player() and (state != &"idle" or (horse_here() != null and not talk_first(p)))
+
+
+## A man before you with something to say on E (DayOne's talks: Hiram by the tied horse, #1944: one
+## press opened the ride's list and his talk at once): E and its prompt are his, not the horse's.
+func talk_first(p: Player) -> bool:
+	if p == null or not is_inside_tree():
+		return false
+	for n: Node in get_tree().get_nodes_in_group(&"talks_first"):
+		if n.has_method(&"talk_offered") and bool(n.call(&"talk_offered", p)):
+			return true
+		if n.has_method(&"claims_use") and bool(n.call(&"claims_use", p)):
+			return true
+	return false
 
 
 # --- Where you can go ---------------------------------------------------------------------------
@@ -570,6 +583,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_look_t = LOOK_EVERY
 	var h := horse_here()
+	if h != null and talk_first(p):
+		h = null  # (the man's E, and his prompt: the horse's once you turn from him)
 	# A man over your shoulder or down by you: E is his (PlayerCarry), and you're told why not.
 	var carry_has_e := p.carry != null and (p.carry.carrying() or p.carry.man_here() != null)
 	if h != _told_for:

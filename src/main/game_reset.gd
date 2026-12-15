@@ -113,6 +113,8 @@ static func clear_for_retry() -> void:
 ## The world's statics (not the story): what a fresh start, a retry and a load all clear.
 static func clear_world() -> void:
 	ShaderWarmup.covering = false  # (a warm-up cut off with its world: #1847's cue would wait on it)
+	SaveGame.coming_in = false  # (a load cut off with its world: the notebook would wait on it, #1944)
+	Notebook.now_hour = -1.0  # (the last world's clock, the notebook's `next_by`)
 	PropKit._made.clear()
 	SceneHold.live.clear()  # (a scene's hold goes with its scene; none carried over a reload)
 	Doors.passable.clear()  # (the last world's leaves, #1883)

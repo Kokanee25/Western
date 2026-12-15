@@ -938,6 +938,8 @@ func _release_you() -> void:
 	if _let_go:
 		return
 	_let_go = true
+	if played:
+		fact("nolaw.up", true)  # (#1944: what's to do with Earl waits till you're let up, the notebook's)
 	var p := player()
 	if p != null and p.seat != null:
 		p.seat.let_go(&"cody")
