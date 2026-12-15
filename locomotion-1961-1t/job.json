@@ -1,0 +1,23 @@
+{
+ "ok": false,
+ "started": "2026-12-15T18:55:58+00:00",
+ "gpu": "NVIDIA RTX A4000",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.25,
+ "data_center": null,
+ "ready_s": 6,
+ "pod_minutes": 20.21,
+ "terminated": true,
+ "cost_estimate": 0.0842,
+ "month_spend_before": 24.60673802810652,
+ "month_spend_after": 24.60673802810652,
+ "month_cap": 30.0,
+ "wall_s": 1217,
+ "error": "the bundle's upload to the pod passed 20 minutes (a slow pod): stopped",
+ "run": "365",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/49614648274",
+ "branch": "claude/gameplay-locomotion-4",
+ "request": "requests/render/locomotion-1961-1t.txt",
+ "sha": "c2b8b798e23650ce7bcc0b30fa85597ee6426e2c",
+ "published": "2026-12-15T19:16:19+00:00"
+}
