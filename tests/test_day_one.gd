@@ -134,7 +134,7 @@ func test_the_foreman_s_man_comes_up_outside_and_asks_you_to_the_new_occidental(
 	check(await wait_until(func() -> bool: return said.any(func(x: Array) -> bool: return String(x[1]).contains("New Occidental")), 60 * 30),
 			"the New Occidental, after dark (%s)" % [said])
 	check(not said.any(func(x: Array) -> bool: return String(x[1]).contains("Baron") or String(x[1]).contains("foreman")), "never says who he works for")
-	check(await wait_until(func() -> bool: return day.cur.is_empty(), 60 * 60), "then he goes (%s)" % [day.report()])
+	check(await wait_until(func() -> bool: return day.cur.is_empty() and day.leaving.is_empty(), 60 * 60), "then he goes (%s)" % [day.report()])
 	check_eq(valley.folk.state.get(&"invite_man"), &"out", "out of the world, unseen")
 	check(await wait_until(func() -> bool: return StoryState.has_fact("note.invited"), 60 * 3), "the notebook: somebody to meet there tonight")
 	await physics_frames(60)
@@ -168,6 +168,79 @@ func test_the_store_sells_the_month_s_goods_on_the_book() -> void:
 	check(StoryState.has_fact("note.store_done"), "the notebook: a hinge, at the livery")
 	var list: Array = (p.notebook.page_entries().filter(func(e: Dictionary) -> bool: return not (e.list as Array).is_empty())[0] as Dictionary).list
 	check(list.filter(func(i: Dictionary) -> bool: return i.done).size() >= 4, "the list struck through (%s)" % [list])
+
+
+## #1970 (ChatGPT's playtest): walked past the sheriff ("left him"), and the messenger, Hollis and Bérubé
+## each said you brought him in, seconds after the loudmouth said you left him lying. Each beat's `by`
+## picks the walk-away words; the rescue's keep theirs; the facts and asks are the same either way.
+func test_the_town_s_words_follow_how_the_sheriff_came_in() -> void:
+	var d := DayOne.load_data()
+	var firsts := {"invite": (d.approach.invite.beats as Array)[0], "editor": (d.approach.editor.beats as Array)[0]}
+	var hollis: Dictionary = (d.talk.store.beats as Array).filter(func(b: Dictionary) -> bool: return b.get("ask", "") == "bad")[0]
+	for care: String in ["good", "poor", "left him"]:
+		StoryState.set_fact("sheriff.care", care, 1, 12.0)
+		var left := care == "left him"
+		for who: String in firsts:
+			var b := DayOne.beat_of(firsts[who])
+			var credits := String(b.say).contains("brought the sheriff in")
+			check(credits != left, "%s, %s: %s" % [who, care, b.say])
+			check_eq(b.get("facts"), (firsts[who] as Dictionary).get("facts"), "%s, %s: the same facts" % [who, care])
+		var h := DayOne.beat_of(hollis)
+		check(String(h.say).begins_with("Heard you brought") != left, "Hollis, %s: %s" % [care, h.say])
+		check(left == String(h.say).contains("freighter"), "Hollis, %s: the freighter's if you left him" % care)
+		check_eq(h.ask, "bad", "the same ask")
+		for e: Dictionary in d.approach.editor.beats:
+			var eb := DayOne.beat_of(e)
+			check(not (left and String(eb.say).contains("brought the sheriff in")), "Bérubé never credits you, %s: %s" % [care, eb.say])
+			check_eq(eb.get("ask"), e.get("ask"), "Bérubé's asks the same")
+
+
+func test_walked_past_him_hollis_sells_and_doesn_t_say_you_brought_him() -> void:
+	StoryState.set_fact("day1.invited", true, 1, 12.5)
+	var day := await _valley(13.5, "left him")
+	var p := _player()
+	var door := valley.folk.places.at(&"general_store")
+	var man := await _man_out(&"storekeeper", door + Vector3(1.5, 0, 0))
+	check(man != null, "the storekeeper's out")
+	_put(man.global_position + Vector3(0, 0, 1.6), man.global_position + Vector3.UP * 0.4)
+	await physics_frames(20)
+	await _tap(&"interact")
+	check_eq(String(day.cur.get("id", "")), "store", "E begins it")
+	check(await wait_until(func() -> bool: return String(day.cur.get("phase", "")) == "ask" or day.cur.is_empty(), 60 * 30), "his question (%s)" % [day.report()])
+	check(await wait_until(func() -> bool: return day.cur.is_empty(), 60 * 40), "his piece said (%s)" % [day.report()])
+	check(said.any(func(x: Array) -> bool: return String(x[1]).contains("A freighter brought the sheriff in")), "the freighter's (%s)" % [said])
+	check(not said.any(func(x: Array) -> bool: return String(x[1]).contains("Heard you brought")), "never 'you brought him'")
+	for k: String in ["run.coffee", "run.flour", "run.lamp_oil", "run.cartridges", "run.goods"]:
+		check(StoryState.has_fact(k), k)
+
+
+## #1970: Hollis wouldn't sell while the foreman's man walked off in view (his approach held E and the
+## talks till he was out of sight). The man going is his own; E at Hollis is Hollis's.
+func test_hollis_sells_while_the_foreman_s_man_walks_off() -> void:
+	var day := await _valley(12.6, "left him")
+	day.d.approach.invite.after_s = 0.5
+	var door := valley.folk.places.at(&"general_store")
+	_put(_street_by(&"general_store"), _street_by(&"general_store") + Vector3(0, 0, 10))
+	check(await wait_until(func() -> bool: return String(day.cur.get("id", "")) == "invite", 60 * 10), "the foreman's man comes (%s)" % [day.report()])
+	check(await wait_until(func() -> bool: return not day.leaving.is_empty() or (day.cur.is_empty() and StoryState.has_fact("day1.invited")), 60 * 90), "he says his piece and goes (%s)" % [day.report()])
+	check(StoryState.has_fact("day1.invited"), "invited (%s)" % [day.report()])
+	var words: Array = day.log.filter(func(l: Array) -> bool: return l.size() > 3 and l[2] == "said").map(func(l: Array) -> String: return String(l[3]))
+	check(words.any(func(w: String) -> bool: return w.contains("East Road this morning")), "walked past him: the East Road, not 'brought him in' (%s)" % [words])
+	check(not words.any(func(w: String) -> bool: return w.contains("brought the sheriff in")), "never credited")
+	check(not day.leaving.is_empty(), "still walking off (%s)" % [day.report()])
+	check(day.cur.is_empty(), "his going isn't a talk")
+	var man := await _man_out(&"storekeeper", door + Vector3(1.5, 0, 0))
+	check(man != null, "the storekeeper's out")
+	if man == null:
+		return
+	_put(man.global_position + Vector3(0, 0, 1.6), man.global_position + Vector3.UP * 0.4)
+	await physics_frames(20)
+	var going := not day.leaving.is_empty()
+	print("    the man still going at the tap: %s" % going)
+	check_eq(day.offer, "store", "Hollis's on offer (the man still going: %s) (%s)" % [going, day.report()])
+	await _tap(&"interact")
+	check_eq(String(day.cur.get("id", "")), "store", "E at Hollis begins his (%s)" % [day.report()])
+	check(await wait_until(func() -> bool: return day.leaving.is_empty(), 60 * 60), "the man's gone in time (%s)" % [day.report()])
 
 
 func test_the_liveryman_the_horse_s_feed_the_sorrel_and_the_hinge() -> void:
@@ -225,7 +298,8 @@ func test_earl_s_record_says_where_he_died() -> void:
 	var room := FolkDayBook.earl_death_text(md, "doctor", "front_room")
 	check(room.contains("front room") and not room.contains("on the way"), "died in the front room: %s" % room)
 	check(FolkDayBook.earl_death_text(md, "doctor", "street").contains("on the way"), "died in the street: on the way")
-	check(FolkDayBook.earl_death_text(md, "doctor", "door").contains("on the way"), "died at the door: on the way")
+	var door := FolkDayBook.earl_death_text(md, "doctor", "door")
+	check(door.contains("doctor's step") and not door.contains("on the way"), "died at the door: on the doctor's step (#1970, Sean): %s" % door)
 	check(FolkDayBook.earl_death_text(md, "", "street").contains("on the way"), "died in the street, let go of there (#1944's replay): on the way, not 'through the head'")
 	check(not FolkDayBook.earl_death_text(md, "", "yard").contains("doctor"), "died in the yard: never the doctor's")
 	for w: String in ["front_room", "street", "door", "yard", ""]:

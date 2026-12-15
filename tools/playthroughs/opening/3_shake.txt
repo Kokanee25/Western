@@ -11,5 +11,7 @@ look sheriff
 shake
 wait 6
 @beat Walking on, toward town
-turn 180
-wait 20
+# (#1970: a turn and a wait never left him: walking past the leave distance does, and the card says so)
+walk 475 120 run
+@finish a freighter 60   # "You leave him on the road. Later that morning a freighter ..."
+wait 4
