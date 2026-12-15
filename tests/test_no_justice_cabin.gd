@@ -536,6 +536,14 @@ func test_you_walk_in_through_the_door_standing() -> void:
 	await _kick_in(m)
 	check(m.door_open(), "the door's in")
 	await physics_frames(30)
+	# (#1581: on CI the whole leaf, 22 kg, came off as one frozen rubble piece propped in the doorway.
+	# Since #1933 only its hold breaks: the leaf swings in on its hinges, its boards still the building's,
+	# and lies open clear of the way.)
+	var lf := m.door_leaf() if m._leaf == null else m._leaf
+	check(lf != null and lf.members.all(func(x: StructureMember) -> bool: return is_instance_valid(x) and not x.broken and x.get_parent() == m.shack),
+			"the leaf's boards still hung on the shack, none loose rubble")
+	if lf != null:
+		check(lf.deg >= 60.0, "swung in clear of the doorway (%.0f deg)" % lf.deg)
 	var p := _player()
 	_put(m.hideout._shack_door(2.0), m.hideout._shack_door(-3.0) + Vector3.UP * 1.6)
 	p.add_look(Vector2(0.0, -p.get_pitch_degrees()))
