@@ -91,6 +91,8 @@ func _ready() -> void:
 	_debug(&"gunfight_free", KEY_Z)
 	# The player's movement presets, light / middle / heavy (Player.next_movement; was F till #1868).
 	_debug(&"movement_preset", KEY_9)
+	# Round 4's four unarmed movements, blind numbered 1-4 (LocoExperiment, #1961).
+	_debug(&"loco_round4", KEY_6)
 	# A lost mission's "try again" (FarmhouseMission): Enter or Start only. Not ui_accept, which is
 	# Space and A as well, the jump (issue #668: a jump after the rancher died reset the game).
 	_bind(&"mission_retry", [KEY_ENTER, KEY_KP_ENTER], [JOY_BUTTON_START])

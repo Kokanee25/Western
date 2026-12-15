@@ -13,6 +13,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   under the crosshair; the doctor leads at your pace. Open: Earl laid on the floor, not "on the table"; carry.street,
   morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
+- **The funeral's coffin** (#1744; `CoffinStock`, `CoffinCarry`): the sheriff's is the showroom's stained coffin, carried up by the
+  undertaker and the townsman, one fewer after (saved). Open: no hands on it; Earl's stays in the showroom (the window, #1744's comments).
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
   the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00). Lines PROPOSED. Open: the dancer
   (stretch).
@@ -57,7 +59,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   with Esc's "Test keys" box (#1873, `Controls.debug_keys`). A line's floor: `PlayerWounds.floor_s`. Open: pad layout.
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`): per gun. **Locomotion** (#1911, #1927;
   `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers; 1-5 first pass (head contact path, stop on a foot
-  or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). #1936: weight dials, 8 footstep takes, B's arms. Open: Sean's eye on films 3 A/B/C and a jog key. Trap: two GPU films a run (the 130 min limit).
+  or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). #1936: weight dials, 8 footstep takes, B's arms. Round 4 (#1961): four blind unarmed movements, `experiments/locomotion/presets/`, Ctrl+6 in the game (test keys) cycles 1-4, `tools/locomotion_measure.gd`; open: Sean picks (key in `round4_key.json`, unread), film 1 not made. Also open: Sean's eye on films 3 A/B/C and a jog key. Trap: two GPU films a run (the 130 min limit).
 - **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"): men stood in your
   path step aside (a doorway: back out), you squeeze round a man at 0.6 pace, a held-forward nudge (no `shove` deed;
   the third in 90 s `rude`). Open: a walking man isn't stopped for you; numbers and grumbles PROPOSED.

@@ -1,0 +1,153 @@
+# A film of experiments/locomotion/film_4_4.txt on the GPU (#1961, round 4: blind number 4)
+@start --size=1280x720 --fps=60 --movie=$OUT/frames/f.png --game-args=--world=valley,--no-folk,--crash-watch=120
+# film: valley
+# #1961, round 4: the unarmed route. Standing 2 s, walk, a stop, walk to a jog to a sprint (4+ s), a release, a reversal,
+# side steps, a running corner, the outside stair up and down, uneven ground by the church, a last sprint and stop.
+# Same positions and headings at each segment's start for every preset; no hands, no weapon; 10:00, no townsfolk.
+loco arms_walk 0
+loco arms_jog 0
+loco arms_sprint 0
+loco_preset c
+weapon none
+time 10
+# --- 1. Main Street: idle 2 s, a walk and a stop; walk, jog, sprint, a release from the sprint ---
+goto -4 0.6 -2.6 90
+wait 2.0
+hold move_forward
+wait 2.14
+release move_forward
+wait 1.2
+hold move_forward
+wait 1.00
+release move_forward
+hold run
+hold move_forward 0.7
+wait 1.90
+hold move_forward
+wait 4.40
+release run
+release move_forward
+wait 1.6
+# --- 2. Direction changes: a walk then back; side steps; a jog and a running corner ---
+goto -4 0.6 -2.6 90
+wait 0.6
+hold move_forward
+wait 1.07
+release move_forward
+hold move_back
+wait 0.89
+release move_back
+hold move_left
+wait 0.6
+release move_left
+hold move_right
+wait 0.6
+release move_right
+wait 0.5
+hold run
+hold move_forward
+wait 2.0
+release move_forward
+hold move_back
+wait 0.7
+release move_back
+release run
+wait 0.8
+goto -4 0.6 -2.6 90
+wait 0.4
+hold move_forward
+hold run
+wait 1.3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+turn 3
+wait 0.15
+release run
+release move_forward
+wait 1.2
+# --- 3. Saloon B's outside stair: up at a walk, stop on the landing; turn and down ---
+goto 21.0 0.6 -34.0 180
+wait 0.8
+hold move_forward
+wait 4.70
+release move_forward
+wait 1.0
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+turn 6
+wait 0.4
+hold move_forward
+wait 3.60
+release move_forward
+wait 1.0
+# --- 4. Uneven ground at the church: a walk, a jog, then a last sprint and stop ---
+goto church
+wait 0.8
+hold move_forward
+wait 1.79
+release move_forward
+hold run
+hold move_forward 0.7
+wait 1.67
+hold move_forward
+wait 3.0
+release run
+release move_forward
+wait 1.6
+@stop
+@encode $OUT/frames $OUT/film.mp4 60
+@still $OUT/frames 0 $OUT/film_first.jpg
