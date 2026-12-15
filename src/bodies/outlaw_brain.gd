@@ -3961,7 +3961,7 @@ func _start_fleeing() -> void:
 		pass
 	elif crew.any_in_earshot(_now) and crew.since(&"fall_back", _now) > 3.0 and crew.may_say(&"fall_back", _now, 30.0):
 		callout(&"fall_back", _find_target())
-	elif _now - _fled_said > 6.0:
+	elif _now - _fled_said > 45.0:  # (#1876: two runners shouted "I'm gone!" every ~3 s for 20 minutes)
 		_fled_said = _now
 		say(&"flee")
 	_set_mood(Mood.FLEEING)
@@ -4163,6 +4163,13 @@ func arrest(by: Node3D) -> bool:
 		body.set_pose(&"hands_bound")
 	Events.person_arrested.emit(body, by)
 	return true
+
+
+## Bound and following, the way he walks from here (#1876: an act's way out, the line shack's storeroom
+## round its door's leaf and out its front), in place of your steps so far; your steps from now on
+## after it.
+func lead_through(points: Array[Vector3]) -> void:
+	_trail = points.duplicate()
 
 
 ## Given up, hands up, not yet taken: a man with a gun coming right at him, he backs off out of his

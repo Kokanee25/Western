@@ -173,12 +173,29 @@ func test_the_nod_and_the_arrest_to_the_jail() -> void:
 	check(m.kett_brain != null and m.kett_brain.mood == OutlawBrain.Mood.SURRENDERED, "Kett's given up to the law (%s)" % m.result())
 	var thanks := await wait_until(func() -> bool: return _lines_of("kett").has("Bless you, Deputy. Bless you. I always did say a town wants law. I'll come quiet as a lamb."), 60 * 10)
 	check(thanks, "his relief (%s)" % m.result())
-	# G by him.
-	_put(m.kett.global_position + (m.joe.global_position - m.kett.global_position).normalized() * 0.9, m.kett.global_position + Vector3.UP * 1.0)
+	# G by him (from the room's side of the storeroom's door: #1876).
+	_put(m._store_door(0.9), m.kett.global_position + Vector3.UP * 1.0)
 	p.wounds._arrest(m.kett)
 	await physics_frames(3)
 	check(m.kett_brain.arrested_by == p, "bound (%s)" % m.result())
-	var rode := await wait_until(func() -> bool: return m.state in [&"ride", &"jail"], 60 * 3)
+	# (#1876) Down to their horses with him: the lane out of the shack, then the picket line.
+	var to_horses := await wait_until(func() -> bool: return m.state == &"horses", 60 * 3)
+	check(to_horses, "to the horses (%s)" % m.result())
+	var out := m.hideout._shack_door(6.0)
+	out.y = NoJusticeHideout._ground(out.x, out.z)
+	var line_at := m.horses_near(out)
+	var near := line_at + (out - line_at).normalized() * 3.0
+	near.y = NoJusticeHideout._ground(near.x, near.z)
+	for to: Vector3 in [m._local([1.15, 4.4]), m._local([1.3, 3.0]), m._local([1.35, 1.3]), m._local([2.1, 0.35]), m._local([2.1, -0.5]), out, near]:
+		for i in 200:
+			var d := to - p.global_position
+			d.y = 0.0
+			if d.length() < 0.3 or m.state != &"horses":
+				break
+			var at := p.global_position + d.normalized() * minf(0.12, d.length())
+			_put(Vector3(at.x, to.y, at.z), at + d.normalized() + Vector3.UP * 1.5)
+			await physics_frames(3)
+	var rode := await wait_until(func() -> bool: return m.state in [&"ride", &"jail"], 60 * 30)
 	check(rode, "the ride back's card (%s)" % m.result())
 	check_eq(StoryState.get_fact("nojustice.ending"), "arrest", "nojustice.ending")
 	check_eq(StoryState.get_fact("nojustice.joe_trust"), "strained", "Joe's trust")
@@ -519,6 +536,14 @@ func test_you_walk_in_through_the_door_standing() -> void:
 	await _kick_in(m)
 	check(m.door_open(), "the door's in")
 	await physics_frames(30)
+	# (#1581: on CI the whole leaf, 22 kg, came off as one frozen rubble piece propped in the doorway.
+	# Since #1933 only its hold breaks: the leaf swings in on its hinges, its boards still the building's,
+	# and lies open clear of the way.)
+	var lf := m.door_leaf() if m._leaf == null else m._leaf
+	check(lf != null and lf.members.all(func(x: StructureMember) -> bool: return is_instance_valid(x) and not x.broken and x.get_parent() == m.shack),
+			"the leaf's boards still hung on the shack, none loose rubble")
+	if lf != null:
+		check(lf.deg >= 60.0, "swung in clear of the doorway (%.0f deg)" % lf.deg)
 	var p := _player()
 	_put(m.hideout._shack_door(2.0), m.hideout._shack_door(-3.0) + Vector3.UP * 1.6)
 	p.add_look(Vector2(0.0, -p.get_pitch_degrees()))

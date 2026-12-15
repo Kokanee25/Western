@@ -19,7 +19,7 @@ extends RefCounted
 ## `follow`) walked to the jail's door goes in (`jailed`): a townsman out of the world on the book (as
 ## Sarge sleeping it off, his day waiting), any other man put on a cell's bunk (`jail_cell`, the jail's own
 ## use point) where he waits. Kept on the book (`kept`) till let go, and saved with the folk. **Let go**
-## (`let_go`): G at the cell (`jail_cell_door`, else the jail's door) or E at a bound man frees him; he walks
+## (`let_go`): G at the cell (`jail_cell_door`, else the jail's door) or a held E at a bound man (#1876) frees him; he walks
 ## off. Each answered as the arrest is: the news (`jailed`, `let_go`), regard (`jailed`/`jailed_him`;
 ## `let_go_shooter` costs trust, `let_go_man` is liked, `let_go_him`), the witnesses' `react.jailed` and
 ## `react.let_go`. A scene's man is never walked in or let go here.
@@ -191,10 +191,7 @@ func _key(man: HumanBody) -> String:
 ## day waits (TownDrunk's way for Sarge).
 func step(_delta: float) -> void:
 	var p := _player()
-	if p != null and p.input_enabled and Input.is_action_just_pressed(&"interact"):
-		var h := bound_in_reach(p)
-		if h != null and let_go_bound(h, p):
-			p.wounds.say("\"Go on. Get out of here.\"", 2.0)
+	_let_go_step(p, _delta)
 	for i in range(_bound.size() - 1, -1, -1):
 		var m := _bound[i]
 		var b := _brain(m)
@@ -406,9 +403,52 @@ func bound_in_reach(p: Player) -> HumanBody:
 	return h if b != null and b.arrested_by == p else null
 
 
-## E is this (PlayerShove's `claims_use`): a bound man of Harlan's in reach. TownLaw's step lets him go.
+## E is this (PlayerDoors' `claims_use`): a bound man of Harlan's in reach he may let go, and E not
+## another thing's (a door under the crosshair, a man in your arms). Held, TownLaw's step lets him go.
 func claims_use(p: Player) -> bool:
-	return bound_in_reach(p) != null
+	return may_let_go(p) != null
+
+
+## The bound man a held E would let go (#1876: E pressed for a door or a man in your arms let Kett go
+## twice, unwarned): in reach and before you, not an act's prisoner (the meta `no_let_go`: No Justice's
+## Kett), and E not wanted by a door under the crosshair or the carry. Else null.
+func may_let_go(p: Player) -> HumanBody:
+	var h := bound_in_reach(p)
+	if h == null or h.has_meta(&"no_let_go"):
+		return null
+	if p.carry != null and (p.carry.carrying() or p.carry.man_here() != null):
+		return null
+	if p.doors != null and p.doors._aim() != null:
+		return null
+	return h
+
+
+var _let_go_e := 0.0
+var _let_go_man: HumanBody
+var _let_go_told_t := -INF
+
+
+## Letting a bound man go is its own act (#1876): a held E (`let_go_hold_s`) at him, a prompt saying so
+## while he's before you. A tap does nothing; a press begun for something else never runs on into it.
+func _let_go_step(p: Player, delta: float) -> void:
+	var h := may_let_go(p) if p != null and p.input_enabled else null
+	var e := p != null and p.input_enabled and Input.is_action_pressed(&"interact")
+	if h == null or h != _let_go_man:
+		_let_go_man = h
+		# (a press already held when he came before you isn't for him)
+		_let_go_e = -INF if e else 0.0
+	if h == null:
+		return
+	if folk._ran - _let_go_told_t > _n("let_go_told_s", 4.0) and p.wounds and p.wounds.hint("Hold E: untie him and let him go", 2.0):
+		_let_go_told_t = folk._ran
+	if not e:
+		_let_go_e = 0.0
+		return
+	_let_go_e += delta
+	if _let_go_e >= _n("let_go_hold_s", 1.2):
+		_let_go_e = -INF
+		if let_go_bound(h, p):
+			p.wounds.say("\"Go on. Get out of here.\"", 2.0)
 
 
 func _player() -> Player:

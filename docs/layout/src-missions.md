@@ -170,8 +170,10 @@
   `HeadGesture` plain (nod/shake) and loose (`loose`: "Is that a yes?"), or doing (between, gun on either: a nod;
   walked out, silence: a shake). Revenge: `take_knife` stabs and a neck slash till he's down. Murder: your
   `hit` deed on him after he gave up, whatever was answered first (state `shot`; the ending after Joe's line, dead, out cold
-  or standing: #1531); a ball past him (`shoot_at`, his hat) is a warning (`warned`: no thanks, his cry). Arrest: a card to town, Kett bound behind you to the jail's door (the cells
-  a card). Facts nojustice.ending (arrest / revenge / murder / outside), answer, joe_trust, camp_trust, joe_saw,
+  or standing: #1531); a ball past him (`shoot_at`, his hat) is a warning (`warned`: no thanks, his cry). Arrest (#1876, `test_no_justice_arrest.gd`): bound in the storeroom he's led out
+  (`store_way` then the spec's lane: `OutlawBrain.lead_through`); state `horses`, Joe's line and the prompt, the walk to
+  the gang's picket line (`horses_near`), then a card to town, Kett bound behind you to the jail's door (the cells
+  a card). E never frees him (meta `no_let_go`, TownLaw). Joe dressed and still down: up `joe_up_s` on (`Physiology.brace`). Facts nojustice.ending (arrest / revenge / murder / outside), answer, joe_trust, camp_trust, joe_saw,
   bodies, jail, over. A gun on either answers only in `ask` (`drawn_after_ask_s`), Kett bound only once the knife's out
   (#1848). **The close** (`endings`, #1848): after `after_s`, Joe's `before` lines at the shack, the ride home's card
   (not the arrest's: it has the jail), you before the jail (`joe_home`: the murder, Joe gone), `in_town`, then `next`

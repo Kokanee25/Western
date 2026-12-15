@@ -68,6 +68,8 @@ var _clear_at := Vector2.INF
 ## wait till he's there. No carry, no arm round him.
 var aided := false
 var aid_s := 0.0
+## Dressed and still down (#1876): `t` he gets himself up at (Physiology.brace), else -1.
+var joe_up_at := -1.0
 var _aid_told_t := -INF
 var _joe_way_t := 0.0
 
@@ -239,9 +241,10 @@ func _physics_process(delta: float) -> void:
 	kett.wake()
 	if _kett_died():
 		return
-	if answer == "" and state in [&"barred", &"down", &"in", &"knife"]:
+	if answer == "" and state in [&"barred", &"down", &"in", &"knife"] or state == &"horses":
 		_aid_step(p, delta)
 	_store_step(p)
+	_bound_step()
 	_warning_step()
 	match state:
 		&"barred":
@@ -257,6 +260,8 @@ func _physics_process(delta: float) -> void:
 			_shot_step(p)
 		&"revenge":
 			_revenge_step(p, delta)
+		&"horses":
+			_horses_step(p, delta)
 		&"ride":
 			if not card_up():
 				p.input_enabled = true
@@ -467,6 +472,10 @@ func _scene_step(p: Player, delta: float) -> void:
 	# The knife out and at Kett he stands his ground; coming in, he steps out of your way (#1848).
 	joe_brain.give_way = state == &"in"
 	if state in [&"in", &"knife"] and joe_down():
+		# Kett bound and Joe can't come for good (out cold, or his minute's up and he still can't stand):
+		# the binding's the answer, as it is once the knife's out (#1876: the arrest never waits forever).
+		if kett_brain != null and kett_brain.arrested_by == p and not joe_may_come():
+			_answered("tied")
 		return  # (Kett waits cornered; Joe's to be got up: `_aid_step`)
 	if not joe.limp and not joe.prone and not joe.rising and (hideout.in_shack(joe.global_position) \
 			or _flat(joe.global_position, kett.global_position) < float(data.get("joe_near_m", 7.0))):
@@ -678,7 +687,7 @@ func _stop_step(p: Player, delta: float) -> void:
 			_say_again(kett, "tie_me_again")
 	if taken and _spoken.has("thanks") and t >= _next_t:
 		_end(ARREST)
-		_ride_back()
+		_to_horses()
 
 
 ## Joe's spot stepped back from Kett (#1848: [1.6, 0.8] was the doorway's jamb, and he stood in it):
@@ -707,6 +716,7 @@ func _give_up_kett() -> void:
 	kett.add_child(b)
 	kett.move_child(b, 0)
 	kett_brain = b
+	kett.set_meta(&"no_let_go", true)  # (#1876: E by a door or Joe let him go twice; TownLaw never does here)
 	(func() -> void:
 		if is_instance_valid(b) and b.mood != OutlawBrain.Mood.SURRENDERED:
 			b._surrender()).call_deferred()
@@ -994,6 +1004,38 @@ func _open_store(how: String) -> void:
 
 
 var _e_was := false
+var _led_out := false
+
+
+## Bound in the storeroom (#1876: he stood at its shut door for 100 s, till a wall was kicked in): he
+## backs the latch up with his tied hands, and walks out through its doorway before your steps.
+func _bound_step() -> void:
+	if _led_out or kett_brain == null or kett_brain.arrested_by == null or not kett_brain.follow:
+		return
+	if not hideout.in_storeroom(kett.global_position):
+		_led_out = true
+		return
+	_led_out = true
+	_open_store("backed open by Kett")
+	# Round the open leaf (it lies against the storeroom's west wall, where he crouched behind it), then
+	# the spec's lane (Joe's walk to him) back out to the doorstep.
+	var way: Array[Vector3] = []
+	var at := shack.global_transform.affine_inverse() * kett.global_position
+	var bw: Array = data.get("store_way", [[0.45, 6.15], [1.35, 6.05]])
+	if at.x < float(bw[1][0]) - 0.3:
+		if at.x < float(bw[0][0]) + 0.4 and at.z < float(bw[0][1]) - 0.3:
+			way.append(_local(bw[0]))
+		way.append(_local(bw[1]))
+	var lane := hideout.shack_lane()
+	lane.reverse()
+	for xz: Array in lane:
+		way.append(_local(xz) if float(xz[1]) >= 0.0 else _ground_at(_local(xz)))
+	kett_brain.lead_through(way)
+	_note("Kett bound in the storeroom: led out by %d points" % way.size())
+
+
+func _ground_at(at: Vector3) -> Vector3:
+	return Vector3(at.x, NoJusticeHideout._ground(at.x, at.z), at.z)
 
 
 ## E pressed (not held) by its shut door: you lift the latch.
@@ -1038,6 +1080,11 @@ func _aid_step(p: Player, delta: float) -> void:
 	if not joe_down():
 		aid_s = 0.0
 		return
+	# His minute up (#1876): he gets himself up on it, CompanionBrain's `_get_back_up` ("I can walk").
+	if joe_up_at >= 0.0 and t >= joe_up_at:
+		joe_up_at = -1.0
+		joe.physiology.brace()
+		_note("Joe's minute: up on it (can stand: %s)" % joe.physiology.can_stand())
 	var near := _flat(p.global_position, joe.global_position) < float(data.get("aid_told_m", 8.0))
 	if near and not aided and t - _aid_told_t > float(data.get("aid_told_every_s", 12.0)):
 		_aid_told_t = t
@@ -1078,6 +1125,7 @@ func _bind_joe() -> void:
 	if not ph.can_stand():
 		prompt(String(_prompts().get("joe_bound", "Bound up. He can't stand yet.")), 3.0)
 		_say_once(joe, "joe_minute")  # (#1874, 6.12)
+		joe_up_at = t + float(data.get("joe_up_s", 70.0)) * _pace()
 	_note("Joe's wounds bound (%s); can stand: %s" % [", ".join(segs.keys().map(func(k: StringName) -> String: return String(k))), ph.can_stand()])
 
 
@@ -1241,6 +1289,78 @@ func _let_joe_go() -> void:
 
 # --- The arrest's way back ----------------------------------------------------------------------
 
+## Joe down but still to come (#1876): awake, and either not yet dressed or dressed with his minute
+## still to run.
+func joe_may_come() -> bool:
+	if not joe_down() or not joe.physiology.is_conscious():
+		return false
+	return not aided or joe_up_at >= 0.0
+
+
+## The picket line's two ends (NoJusticeHideout's `horses.line`), on the ground; [] with none.
+func horses_line() -> Array:
+	var la: Array = (hideout.data.get("horses", {}) as Dictionary).get("line", [])
+	if la.size() < 2:
+		return []
+	var a := hideout.spot(la[0])
+	var b := hideout.spot(la[1])
+	a.y = NoJusticeHideout._ground(a.x, a.z)
+	b.y = NoJusticeHideout._ground(b.x, b.z)
+	return [a, b]
+
+
+## The nearest point of the picket line to `at` (flat), or INF with none.
+func horses_near(at: Vector3) -> Vector3:
+	var ln := horses_line()
+	if ln.is_empty():
+		return Vector3.INF
+	var a: Vector3 = ln[0]
+	var b: Vector3 = ln[1]
+	var ab := Vector2(b.x - a.x, b.z - a.z)
+	var k := clampf(Vector2(at.x - a.x, at.z - a.z).dot(ab) / maxf(ab.length_squared(), 0.01), 0.0, 1.0)
+	return a.lerp(b, k)
+
+
+## Taken (#1876, direction.md 6.13): Joe says where (the horses below), the prompt too; then the walk.
+func _to_horses() -> void:
+	if horses_near(player().global_position) == Vector3.INF:
+		_ride_back()
+		return
+	_let_joe_go()  # (he comes along: CompanionBrain, hurt as he is)
+	if joe.physiology.is_conscious():
+		_say_once(joe, "joe_horses")
+	_tell_horses(8.0)
+	_go(&"horses")
+
+
+func _tell_horses(seconds: float) -> void:
+	var p := player()
+	var m := roundi(_flat(p.global_position, horses_near(p.global_position)))
+	prompt(String(_prompts().get("horses", "")).replace("{m}", str(m)), seconds)
+
+
+## Walking Kett down: at the line with him by you (and Joe up, or down for good), the ride's card.
+func _horses_step(p: Player, delta: float) -> void:
+	var hd: Dictionary = data.get("horses", {})
+	var at := horses_near(p.global_position)
+	var there := _flat(p.global_position, at) < float(hd.get("near_m", 6.0))
+	var kett_there := not kett.physiology.can_stand() or _flat(kett.global_position, p.global_position) < float(hd.get("kett_m", 8.0))
+	if again("joe_horses", not there) != "":
+		_say_again(joe, "joe_horses_again")
+		_tell_horses(6.0)
+	if not there or not kett_there:
+		return
+	if joe_may_come():
+		if t - _joe_told_t > float(data.get("aid_told_every_s", 12.0)):
+			_joe_told_t = t
+			prompt(String(_prompts().get("horses_joe", "")), 5.0)
+		return
+	again_done("joe_horses")
+	_ride_back()
+
+
+var _joe_told_t := -INF
+
 ## The ride back's a card (riding isn't built, #478): the shack to the jail at a walk, the clock on.
 func _ride_back() -> void:
 	var jd: Dictionary = data.get("jail", {})
@@ -1317,6 +1437,8 @@ func _jail_step(p: Player) -> void:
 		_say_once(kett, "jail_kett")  # (the script's jail.kett; Joe has no word here in it)
 		kett.visible = false  # (in his cell: the stand-in)
 		kett.global_position = _jail_local([8.9, 16.0]) + Vector3.UP * 0.7
+		if kett_brain != null:
+			kett_brain.follow = false  # (#1876's playtest: locked up, he still walked after you outside its wall)
 		_go(&"after")
 
 
