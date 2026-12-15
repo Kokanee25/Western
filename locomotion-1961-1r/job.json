@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-15T16:14:31+00:00",
+ "month_spend_before": 24.572668855534175,
+ "month_cap": 30.0,
+ "error": "the Runpod balance is under $0.50: Sean adds credit (Billing in the Runpod console)",
+ "run": "360",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/49556916857",
+ "branch": "claude/gameplay-locomotion-4",
+ "request": "requests/render/locomotion-1961-1r.txt",
+ "sha": "d452b876c545bc9fbdce62d301fc37a8ec666d30",
+ "published": "2026-12-15T16:14:34+00:00"
+}
