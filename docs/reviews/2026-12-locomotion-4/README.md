@@ -31,3 +31,14 @@ camera dials add head travel (vertical +2 to +5 mm, lateral +6 mm) and a touch o
 needed. C's `foot_hz_mult` 1.0 and lower damping didn't move the footfall-to-low timing (the contact path decides it: 17 ms at a walk).
 
 **Not done / by eye:** the audio is unchanged in all four (round 3's). The 4-film GPU cost and the films' own findings are below.
+
+## Films and cost
+
+Estimate before rendering: $0.60-0.70 (round 3's films ran $0.13-0.18 each). Actual: film 2 $0.15, film 3 $0.10, film 4 $0.10, film 1's first pod
+$0.03 (no graphics queue on the pod), so $0.38 spent. **Film 1's retry (`locomotion-1961-1r`) was refused: the Runpod balance is under $0.50**
+(the runner's floor; Sean adds credit in the Runpod console). Films 2, 3 and 4 are on the `gpu-renders` branch (`locomotion-1961-N/film.mp4`).
+Once credit is added, re-push `requests/render/locomotion-1961-1r.txt` under a new name (the runner takes only requests a commit adds or changes).
+The side-by-side needs all four, so it waits for film 1.
+
+**Observed:** the walking segments of the two slower-walk presets take longer on the stairs (scaled by 2.8/2.0); every film completes the same route.
+**Branch:** not merged: nothing goes into production movement until Sean's review. The new dials default to round 3, so merging the branch alone changes nothing.
